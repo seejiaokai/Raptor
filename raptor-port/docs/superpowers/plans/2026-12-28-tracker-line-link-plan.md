@@ -3,8 +3,10 @@
 28 Dec 26, chat 628, written by Opus before any app code changed. His word: "yes, fix those two faults in talon". Tier FULL, high
 risk (saved data). Part A is built first. Part B waits for his look at its picture (his D1625).
 
-**NOT TO BE BUILT AS IT STANDS (28 Dec 26, 14:40).** Both readers, blind to each other, say the rule is right and the way §2 enforces it is
-wrong. By his D4340 and D4597 a fresh Fable finds the cause and redesigns it, then Opus builds. §6 and §7 are what the redesign must meet.
+**REDESIGNED 28 Dec 26 by a fresh Fable (D4340, D4597), its whole report `D:/raptor-work/629/readers/redesign-fable-report.md`. NOT TO BE BUILT until
+this version is read again (Astra, then a fresh Opus, blind to each other) and the plan check has cleared it.** §2 to §5 are the redesign, word for word;
+§6 to §8 are what it had to meet; §9 holds each find against it; §10 what could still go wrong; §11 the host's notes on it. The version it
+replaces is in git (`3eae201190`).
 
 ## 1. What is wrong (pressed, and in a failing test)
 A chart is stored as two records: the **event list** (each event and its prerequisites) and the **layout** (where each ball stands,
@@ -25,56 +27,217 @@ So the chart left without saving comes back with half the edit. `src/tracker/trk
 | Duplicate, "No — only in the copy" | the chart it came from holds the line and not the prerequisite |
 | "Revert edits only" after a saved line (no leaving) | the line, no prerequisite |
 
+## 1a. The cause (the redesign)
+The layout record holds two kinds of fact under two save rules (a ball's place saves itself; lines, the made-list, bends, merges and letter sizes wait for ✓ Save changes). The Tracker keeps ONE working object for both (`layout`, with `edgeMeta` / `merges` / `unmerges` beside it) and ONE writer, `saveLayout`, which stores that whole working object whenever either kind changes. So the store never holds "the saved chart": it holds whatever the draft was at the last write of any kind. There is no line between the draft and the saved chart. Everything the readers found about saving follows:
+- an Undo step is one whole picture `{syl, lay}` that also writes (`applyHistData` → `saveLayout`), so the Undo of a move re-stores structure and the Undo of structure re-stores places;
+- the readers that need "the saved chart" or "the chart on screen" read a mix by truthiness (`layoutSnapshotFor`: `live || saved || own`; `trkStore.restore` and `trkWriteRecords` re-read the layout from the store);
+- an absent key means three things (never set, so use what ships; emptied on purpose; never placed) and the loaders fill by absence or by emptiness (`loadLineDefaults`, `loadEdgeMeta`), so a list emptied on purpose comes back as the shipped one (S1).
+
+One level deeper, and independent of saving: a drawn line and its prerequisite are ONE fact written in TWO places (the line and `__derived` in the layout, the prerequisite in the event list) with no single keeper. `deriveLineLinks` runs after some line edits only; `saveEdit`, `saveSylText`, the arrow delete in `wireBoard` and `applyEndSnap` change prerequisites without it; and it silently skips a pair that would loop. So a perfect save can still store a line with no link (find 4). Beside that, four handle presses change the draft before taking their Undo picture (`.lend` and `.lvert` in `wireBoard`: find 2), and no press is ended before a save or a load reads the draft (find 3).
+
 ## 2. Part A — the design
-**One rule in one place: while a structure edit waits, the stored layout keeps its last saved lines, bends, merges, fonts and list of
-made prerequisites, and takes only the places of the balls that were moved. ✓ Save changes stores the whole layout in the same one
-write as the event list.** All in `core.js`.
 
-- **A1. `saveLayout`.** With nothing unsaved (`sylDirty` false) it stores the layout whole, as today. With something unsaved it reads
-  the stored record, sets on it the place of each ball that is in the SAVED event list, still on the chart on screen, and has a place of
-  its own there, and stores that. Nothing else on the record changes. Where the result is what is stored already, it writes nothing. So:
-  a ball deleted and not saved keeps its stored place; a ball added and not saved is not stored; a ball that has no place of its own on
-  screen (after ↺ Reset layout) keeps its stored one.
-- **A2. `persistSyl`** (✓ Save changes) stores the layout, whole, inside the same gesture that stores the event list. The layout's text is
-  taken at the same moment as the event list's, before the sweep's reads. Refused, neither is stored and the edit still waits.
-- **A3. A refused save** (`trkStore.capture` / `restore`). Today a refusal reads the layout back from the store, which was right while the
-  store held every edit. Now that would drop his unsaved lines from the screen and leave their prerequisites. So where an edit waits,
-  `capture` also keeps the layout on screen with its bends and merges (references, not copies), and `restore` lays them back, each saved
-  ball's place read from the store: the refused move goes back, the unsaved edit stays. `trkWriteRecords` does the same for a layout
-  record that arrives while an edit waits. With nothing unsaved, both are as today.
-- **A4. `layoutSnapshotFor`** (Export, Duplicate). It reads the chart on screen. It gets a third argument, `onScreen`: Duplicate and the
-  load's own repair pass true; Export does not, so while an edit waits the file is made from what is stored. With nothing unsaved the two
-  are the same.
-- **A5. ↺ Reset layout becomes a structure edit.** It deletes every drawn line, yet it stored itself at once and lit nothing. It now lights
-  ✓ Save changes and stores nothing until that press. Its question, its words and its Undo are unchanged. Left without saving: lines,
-  links and places as they were. This is the one change in what a person sees: the button he already knows lights after a Reset.
-- **A6. "Revert edits only"** ("throw away your edits and keep the shipped version") also takes the `__` names off the stored layout, inside
-  the same gesture, so the shipped lines, bends and fonts come back with the shipped events. The balls' places stay: they save themselves.
+**The rule, in one place.** The SAVED chart is the two stored records. The DRAFT is what is in memory (`SYL`, `layout`, `edgeMeta`, `merges`, `unmerges`). While nothing is unsaved the draft is exactly what loading the saved chart gives. A chart edit changes the draft alone. Exactly two things write the layout record of the chart on screen: a finished ball move, which sets or removes only the places of the balls it names; and ✓ Save changes, which writes the whole draft with the event list in one command. Every chart edit passes one keeper (`settleChart`) that holds a line and its link together.
 
-**Not changed:** every word, colour and size; what Undo takes back; marks; the file's format; a chart already stored with a line and no link
-(demo data, his D56). **Left as found, named:** an edit made during the moment ✓ Save changes is reading (`clearDirty` drops the mark
-over it), which is so today for the event list as well.
+All in `src/tracker/app/core.js` unless said.
 
-## 3. Part B — Export, after his look
-**His answer, 28 Dec 26: "ok tick them all" (D4670).** The approved drawing: `raptor-port/docs/mock/2026-12-28-tracker-export/index.html`.
+### A0. Every writer of a layout record, and its kind
+| Writer (function) | Kind | Reads | Writes, when |
+|---|---|---|---|
+| `storePlaces` (from `finishMove` in `endDrag` / `endGroupDrag` / `releaseFirstFinger` / `endPressesOnRedraw`; from `applyMoveStep` in `step`) | PLACES | the stored record (`mem`) | the named balls' places only, at the drop or the Undo/Redo of a move |
+| `persistSyl` (✓ Save changes, and every "Save them") | WHOLE | the draft, once, at the press | the whole draft layout + event list + the marks sweep, one gesture |
+| `loadCourseNow` repair (custom chart short of places) | WHOLE | the draft just loaded (nothing unsaved) | once, at that load |
+| `dupSyl` | WHOLE, new id | the draft (`draftLayoutCopy`) | the copy's records, one gesture |
+| `addSyl` | WHOLE, new id | nothing | `{}` |
+| `delSyl`, "Revert edits only" | WHOLE | the stored record | places of shipped events only, in the sweep's gesture |
+| `delSyl`, delete | delete | nothing | the record removed, in its gesture (unchanged) |
+| `applyCharts` (Import) | WHOLE | the file | the file's layout (unchanged) |
+No other function writes a layout record. `saveLayout` is deleted.
 
-Ticking **Students & courses** also ticks every syllabus. Unticking it puts the list back as it was, unless he has changed the list since.
-The window opens as today (Charts on, Students off, the chart on screen ticked) and its words stay, now true. The one press changes two of the
-window's three boxes, so the list is counted against what the window itself last set (`useTrkFormCount`): one tick, then Escape, still
-closes without asking (his D3349, D3613; pinned in `msq-guard-discard-tracker.test.tsx`).
+### A1. One loader rule — `effectiveLayout(stored, sylId)` (new, synchronous)
+Takes the parsed stored record (or `{}`) and a chart id. Returns a NEW object: every key of `stored`, plus, for each of `__lines, __derived, __font, __edgeMeta, __merges, __unmerges` that is ABSENT (`!(k in stored)`), a `structuredClone` of the chart's shipped value (`defaultLayoutOf(sylId)[k]`) or, where there is none, an empty one (`[]`, `[]`, `{}`, `{}`, `[]`, `[]`). A key that is present is taken as written, empty or not.
+- `loadLayout`, `trkReloadCurrentFromMem`, `trkWriteRecords`: `layout = effectiveLayout(sParse(…, {}, 'object'), curSylId()); loadEdgeMeta()`.
+- `loadEdgeMeta` loses its shipped fallback: `edgeMeta = layout.__edgeMeta; merges = new Set(layout.__merges); unmerges = new Set(layout.__unmerges)`. `loadLineDefaults` is deleted (folded in). `LINES()` and `DERIVED()` keep their bodies but never fire: the draft always holds all six keys.
+- Consequence: a stored record with a place and nothing else (`{"ACG-07":{…}}`) still takes the chart's own lines; a record ✓ Save wrote carries all six keys and is read back exactly. A layout already stored with an empty `__edgeMeta` on a shipped chart no longer pulls the shipped bends: stored data, D56.
+
+### A2. The draft's picture
+- `draftSnap()` → `saveEdgeMeta(); return { syl: JSON.stringify(SYL), lay: JSON.stringify(layout) }`. The one function that takes the draft's picture: `notePress`, `holdFirstFinger`, `startDrag`, `startGroupDrag` use it.
+- `applyDraft(s)` → `SYL = JSON.parse(s.syl); byid rebuilt; layout = JSON.parse(s.lay); loadEdgeMeta(); selEdge = null`. Writes nothing, marks nothing.
+- `let clean = null` — the draft's picture at the moment the first edit since the last save began. Set by `editChart`; nulled by `clearDirty`, `loadCourseNow`, `emptyForMove`.
+
+### A3. The keeper — `settleChart(had)` (replaces `deriveLineLinks`)
+`had` is the Set of prerequisite pairs (`p▸c`) as they stood before the edit. Works on the draft only. Returns `{ added: ['P → K', …], loop: 'P → K' | null }`. "Implied" is `lineComponents()`' src × dst, as today.
+Repeat N1 to N3 until nothing changes:
+- **N1, every reference names something on the chart.** A place, a `__font` entry or an `edgeMeta` key of an event not in `SYL` goes; an `edgeMeta` key whose prerequisite is not in the list goes; a line end on a missing ball comes loose (`L[k] = null`); a line end on an arrow (`t:'edge'`) whose prerequisite `p▸c` is not in the list comes loose; a `__derived` entry naming a missing event goes; a merge or unmerge pair naming a missing event or a line that is gone goes. (This is `deleteEvents`' clean-up block, generalised: delete it there.)
+- **N2, the list leads.** A pair that is implied now, is NOT in the list now and WAS in `had`: an editor took it out, so the drawing stops saying it. In the component implying it: one source and one destination → delete that component's lines; else one destination → the source-side ends at `p` come loose; else one source → the destination-side ends at `q` come loose; else (several of both) → the destination-side ends at `q` come loose, and every other pair this un-implies is RELEASED: its `__derived` entry is dropped, its prerequisite stays as a plain one.
+- **N3, the lines lead.** A `__derived` entry that is no longer implied and was not released: its prerequisite is removed from the list and the entry dropped (today's rule). A `__derived` entry whose prerequisite is not in the list is dropped.
+Then once, AFTER N3 (the order matters: turning an arrowhead removes P▸K before K▸P is tried):
+- **N4.** A pair implied now, not in the list, not in `had`: if `wouldCycle(p, c)` return `{ loop: 'p → c' }` at once; else add the prerequisite and the `__derived` entry, and name it in `added`. A pair already in the list is never claimed.
+The shipped charts hold this rule as shipped (counted by a script of mine from `data/layouts.js` and `data/syllabi.js`: implied-not-linked 0, derived-not-implied 0, bad anchors 0, on all four), so the first edit on an untouched chart changes nothing but the edit.
+
+### A4. The one way a chart edit happens — `editChart(change, before = draftSnap())`
+```
+const had = linkSet();                 // 'p▸c' of every prerequisite, O(links)
+if (change) change();
+const r = settleChart(had);
+if (r.loop) { applyDraft(before); return { ok: false, loop: r.loop }; }
+const now = draftSnap();
+if (now.syl === before.syl && now.lay === before.lay) return { ok: true, same: true, made: [] };
+if (!sylDirty) clean = before;
+pushStep({ syl: before.syl, lay: before.lay });     // a CHART step
+markDirty();
+return { ok: true, made: r.added };
+```
+No store write. `markDirty()` is called from here and from a chart step's Undo/Redo, nowhere else in app code. The caller redraws and says its own hint. Each of these becomes `editChart(…)`, its own refusals kept in front as today:
+`mergeClick`, `insertBend`, `finishLine`, `deleteLine`, `applyEndSnap` (both branches; its three refusals and their words unchanged, `trk-refusals` pins them), the arrow delete in `wireBoard` (`.edgehit` with the Delete tool), `connectClick`, `addModule`, `saveEdit` (its `saveEventInfo()` stays as it is: details save themselves, D126), `saveSylText`, `arrowClick` (both kinds), `setFont`, `resetLayoutClick`, `deleteEvents`.
+Where `r.loop`: `finishLine`, the `.lend` drop and `arrowClick` on a drawn line say `flashHint('That would create a loop.')` (the words `applyEndSnap` already uses) and the chart is as it was.
+
+**The four handle presses** (`.linehandle`, `.endhandle`, `.lvert`, `.lend` in `wireBoard`): each takes `const before = draftSnap()` as the first statement of its pointerdown, before it touches anything. Its lift is `editChart(finalChange, before)`; its cancel is `applyDraft(before); renderBoard()`. The `.linehandle`'s step-at-press and its `meta0 / u0 / r0 / mine` bookkeeping go; the `.lvert`'s and `.lend`'s `pushUndo()` after the change goes (find 2).
+
+### A5. A ball's place — `storePlaces(places)` (new)
+`places` is `{ id: {x,y} | null }`; null takes the stored place away. Reads `sParse(memGet(kLayout()), {}, 'object')`. For each id that is on the SAVED chart (`sylSource(curSylId())`) and does not start with `__`: notes `prev[id]` (the stored place, or null), then sets or deletes it. If nothing changed, writes nothing. If the record is left with no key at all it is removed (`delKey`), else `sSet(kLayout(), …)`: one command. While `saveFlight` (A7) is set for this chart, each id written is also noted in `saveFlight.places`. Returns `{ ok: TRK_REFUSED_N unchanged, prev }`. It never adds a `__` key and never looks at the draft.
+
+**A move.** At the first movement (`moveBall`, `moveGroup`, where `pushChartStep(drag.snap)` is today): `mv = { entry: { mv: { was: {id: the ball's own place in the draft, or null}, st: null } }, snap: drag.snap, redo: redoStack, dirty: sylDirty, ids }` and `pushStep(mv.entry)`.
+`finishMove(mv)` (from `endDrag` / `endGroupDrag`, in place of `saveLayout()`):
+- a first finger still held (`firstFinger`): `firstFinger.move = mv; return` (`releaseFirstFinger` runs `finishMove(f.move)`; a take-back simply drops it). This replaces `firstFinger.save`.
+- `r = storePlaces(the draft places of mv.ids)`; ok → `mv.entry.mv.st = r.prev`.
+- refused → the press never happened: `applyDraft(mv.snap)`; if the top of the Undo list is `mv.entry`, pop it and `redoStack = mv.redo`; `sylDirty = mv.dirty`; redraw. (`lastPush`, `chartStepIsNoop`, `dropRefusedStep` are deleted: the move knows its own step.)
+- `endPressesOnRedraw`: a ball's or a group's press ended by a redraw runs `finishMove` first, so "what it had done stands, as at a lift" is true of the store too.
+
+### A6. The history — one list, three kinds of step
+- CHART step `{ syl, lay, t }`: apply = `applyDraft(u); markDirty()`. Stores nothing and runs NO command.
+- MOVE step `{ mv: { was, st }, t }`: `applyMoveStep(u, rev)` = `layout = Object.assign({}, layout)` (copy first, so a refusal puts the old object back); each id still on the chart takes `was[id]` or loses its own place; `rev.mv.st = storePlaces(u.mv.st || {}).prev`. Does NOT mark the chart unsaved.
+- MARK and GROUP steps: unchanged.
+- `reverseOf(u)`: for a move, `{ mv: { was: the draft's own places of the same ids now, st: null }, t }` (its `st` is filled by `applyMoveStep`); for a chart step, `draftSnap()` with `t`.
+- `step()`: a chart step, or a move step with nothing to store, applies directly. A move, mark or group step runs inside the one restore command exactly as today (`tracker.undo` / `tracker.redo`, `trkStore` enlisted, refused → everything back, said).
+- `whatOf` unchanged (a move still reads "a chart edit").
+- `clearDirty`, `parkedHist`, `liveEntry`: unchanged, plus `clean = null` in `clearDirty`.
+
+### A7. ✓ Save changes — `persistSyl()`
+```
+if (cancelGestures()) { renderBoard(); notify(); }      // a press in the hand never reaches the store
+const id = curSylId(), c0 = course;
+if (!sylDirty) → exactly today's lines for "nothing unsaved"; the layout is never written here
+const at = draftSnap();
+if (clean && at.syl === clean.syl && at.lay === clean.lay) { clearDirty(); redraw; 'no changes to save'; return true; }   // find 9
+const def = JSON.parse(at.syl), lay = JSON.parse(at.lay);     // the ONE image this save stores
+gone = saved events not in def; shipped as today
+const flight = saveFlight = { id, places: new Map() };
+try { await sweepChart(id, new Set(gone), saved, def, () => {
+        customDefs[id] = def (or deleted where it is the shipped list, as today); sSet(kSyls(c0), …);
+        for (const [b, p] of flight.places) { if (p) lay[b] = p; else delete lay[b]; }   // a ball dropped while the save was reading (S4)
+        sSet(kLayoutFor(c0, id), JSON.stringify(lay));
+      }); } finally { saveFlight = null; }
+refused (TRK_REFUSED_N moved) → sylDirty = true; notify(); return false;        // as today
+if (curSylId() === id && course === c0) {
+  const now = draftSnap();
+  if (now.syl === at.syl && now.lay === JSON.stringify(lay)) clearDirty();
+  else { undoStack = []; redoStack = []; clean = { syl: at.syl, lay: JSON.stringify(lay) }; sylDirty = true; notify(); }   // the chart moved on meanwhile: ✓ Save stays lit
+}
+```
+Marks sweep, event list and layout are one gesture, one saved group. The key is the id taken at the press.
+
+### A8. A refused command — `trkStore.capture` / `restore`
+- `capture` adds four references: `lay: layout, em: edgeMeta, mg: merges, un: unmerges`. Nothing copied: as cheap as it is.
+- `restore`: as today, then `if (snap.sylDirty) { layout = snap.lay; edgeMeta = snap.em; merges = snap.mg; unmerges = snap.un; }`. With nothing unsaved it is exactly today's (re-read from the store). With an edit waiting, the draft he had is put back by reference, as `SYL` already is. The one caller that changes the draft in place before its command, a ball's move, puts its own change back (`finishMove`).
+- `trkWriteRecords`, a layout record of the chart on screen arriving: nothing unsaved → as today; an edit waiting → only the places that differ between the record before and after are laid onto the draft (copy first), nothing else. `LEAVE others-change`: this is the least that does not make it worse, not a design of it.
+
+### A9. Two readers, never mixed (replaces `layoutSnapshotFor`'s `live || saved || own`)
+- `savedLayoutFor(sylId, events)` (async; keep the exported name `layoutSnapshotFor` for it): `eff = effectiveLayout(stored record of that chart, sylId)`; each event's place `eff[id] || map[id] || auto[id] || 60,60` (map and auto as today); the six keys cloned from `eff`. Never reads `layout`. Used by `collectCharts` (Export) only.
+- `draftLayoutCopy()` (sync): each event of `SYL` at `layout[id] || map[id] || auto[id] || 60,60` (map = `defaultLayoutOf(curSylId()) || bestDefaultLayout(evs)`, auto = `computeFlow(copy).pos`, computed here, not read from `BORROW` / `AUTO`); the six keys cloned from the draft after `saveEdgeMeta()`. Never reads the store. Used by `dupSyl` and the load's repair. `snapshotLayout` is deleted.
+
+### A10. ↺ Reset layout — `resetLayoutClick`
+`cancelGestures()` first; the question and its words as today; then `editChart(resetDraft)`. It is now a chart edit: it lights ✓ Save changes and stores nothing until that press; its Undo is a chart step.
+`resetDraft()`, one function, two switches (his to decide, part 4; the default below is today's look and needs no new word):
+```
+const dl = defaultLayoutOf(curSylId()); saveEdgeMeta();
+layout = { __edgeMeta: layout.__edgeMeta, __merges: layout.__merges, __unmerges: layout.__unmerges,   // arrows' bends and merges stay, as today
+           __font: dl && dl.__font ? structuredClone(dl.__font) : {},                                // the chart's own letter sizes
+           __lines: RESET_APP_LINES_BACK && dl ? structuredClone(dl.__lines || []) : [],
+           __derived: [] };                                                                           // every prerequisite stays, as a plain one
+if (RESET_OWN_LINKS_GO) remove from the list each old __derived pair that is not in dl.__derived;
+loadEdgeMeta();
+```
+Default: both switches off. `__lines: []` and `__derived: []` are both explicit, so the saved Reset is read back as it showed (S1, find 7). With `RESET_APP_LINES_BACK`: `__derived` starts as the shipped list cut to the pairs still in the event list, and a shipped line whose pair would loop is dropped rather than the Reset refused.
+
+### A11. "Revert edits only" — `delSyl`, the `alt` branch
+Inside the sweep's own gesture, beside the event list: `rec` = the stored layout record; keep only the places of events in the shipped list; every `__` key and every other place goes; an empty result removes the record. So the shipped lines, made-list, bends and letter sizes come back by absence, his moved balls stay, and a place of an event the revert removes goes with it (find 11). Reads the store, never the draft. Words unchanged.
+
+### A12. A press in the hand
+- `persistSyl`, `dupSyl`, `resetLayoutClick`, `delSyl` and `openCopy` begin with `if (cancelGestures()) { renderBoard(); notify(); }`.
+- `loadCourseNow` begins by stopping every live press WITHOUT putting its picture back (stop each, clear `pressSnap`, `firstFinger`, `fingerStop`, `pan`): split that half out of `cancelGestures`. A late lift then finds no listener (find 3's second case). The restoring `cancelGestures` must not run there: it would set the unsaved mark back after the caller cleared it.
+- The pinch's take-back (`takeBackFirstFinger`, D134) and Escape's (`escHeld`, D1581) are unchanged; both only ever touched the draft.
+- `toggleArrange`, leaving: `selLine = null` (the plan's "found beside them").
+
+### A13. Requirement 5, one by one
+| | Reads | Writes | When |
+|---|---|---|---|
+| ↺ Reset | the draft | the draft only | at the OK; the store at ✓ Save |
+| "Revert edits only" | the stored layout, the shipped list | event list back to shipped, layout cut to shipped events' places, the removed events' marks | one gesture, at the choice |
+| Duplicate | the draft (`draftLayoutCopy`), after "Yes — save them on both" has saved | the copy's event list, layout, details, catalogue entry | one gesture, after the name |
+| Add | nothing | `[]` and `{}` under a new id | one gesture; the unsaved edits were asked about first (`leaveFlowEdits`) |
+| Delete syllabus | the stored keys | every record under the id removed | one gesture (unchanged) |
+| Import | the file | each chart's layout whole, as the file has it | after `leaveFlowEdits`' Discard (unchanged) |
+| Export | the store only (`sylSource`, `savedLayoutFor`) | a file | after its question; "Save, then export" saves first |
+| Pick of another squadron, the view switch, sign-out | — | "Save them" = `persistSyl`; "Discard them" = the chart re-read from the store, self-saved places kept | at the answer; the press cancelled first, as today |
+| Load's own repair | the draft just loaded | the whole layout, every event placed (`draftLayoutCopy`) | at the load of a custom chart short of places, nothing unsaved |
+
+### A14. What the design deletes
+`saveLayout`; `loadLineDefaults`; `loadEdgeMeta`'s shipped fallback; `snapshotLayout` and the three-way mix in `layoutSnapshotFor`; `deriveLineLinks`; `deleteEvents`' clean-up block; `applyHistData`'s write; `lastPush`, `chartStepIsNoop`, `dropRefusedStep`; `firstFinger.save`; the `.linehandle`'s cancel bookkeeping and the `.lvert` / `.lend` own put-backs; `pushUndo` (every caller goes through `editChart`).
+
+### A15. What a person newly meets (no new box, word or button except the loop hint)
+- After ↺ Reset: ✓ Save changes lights, and every leaving question he already knows now asks (another chart or course, Export, Duplicate, Import, Logout, a pick, the view switch, closing the page). A saved Reset on a shipped chart is final.
+- After the Undo of a ball's move: ✓ Save changes no longer lights (today `applyHistData` lights it for nothing).
+- A prerequisite taken out in the event's window or in Edit events takes its drawn line with it, or leaves that line's end loose where the drawing carries other links.
+- A line that would make a loop is not drawn, turned or joined; the hint bar says "That would create a loop."
+- "Revert edits only" also drops his drawn lines, bends and letter sizes on that chart (D464: told before "merge live", with the export reminder).
+Not changed: every word, colour and size; marks; the file's format; the stored records' shape.
+
+## 3. Part B — Export (his D4670, the approved drawing)
+`core.js`: `let copyFill = null`.
+- `setCopyOpt('students', true)`: `copyFill = { before: copyPick, touched: false }`, then every syllabus ticked.
+- `setCopyOpt('students', false)`: `if (copyFill && !copyFill.touched) copyPick = copyFill.before; copyFill = null`.
+- `setCopyPick`, `setCopyPickAll`: `if (copyFill) copyFill.touched = true`.
+- `openCopy`, `closeCopy`: `copyFill = null`.
+- `copyListForCount()` → `(copyFill && !copyFill.touched) ? copyFill.before : copyPick`: the list as HE last set it.
+`components/Modals.jsx`, `CopyModalInner`: `ticks` is built from `core.copyListForCount()`; `opened` stays the window's opening state for its whole visit; nothing else changes. So the list counts as his box only while the list he set himself differs from how the window opened (D3613): one tick then Escape is one box; a list he changed before the tick, or after it, is his second box. "Changed by hand in between" is read as any press on the list after the tick, even one that leaves it all ticked: a reading, to be named to him.
+The window's words are untouched. Astra's 12 (both boxes ticked, one syllabus unticked by hand, the window still says "Tick both for a full backup") stays open as D4670 leaves it: any new wording is a picture first.
 
 ## 4. Tests
-- `trk-line-link.test.tsx`: the 18 cases there (13 fail today); and, for part B, one tick ticks all, untick puts back, a list he changed is
-  left, one tick then Escape asks nothing, the file is called a full backup.
-- `scripts/tracker/smoke.mjs`, "Reset layout": it expected the stored lines gone at once after ↺ Reset, and back in the store after Undo. It
-  will expect: gone on screen at once, gone from the store only after ✓ Save changes, back on screen after Undo. By the 9 Sep 26 rule above.
-- Every Tracker test file, and the whole set on GitHub. Break tests: each of A1 to A6 taken out, its case fails.
+**The four files pass whole** (`trk-line-link`, `trk-chart-edits`, `trk-chart-halves`, `trk-export-full`). I traced every case against the design and think none expects the wrong thing.
+
+**Tests whose expectation turns round (D4503).** Each is allowed by the owner's 9 Sep 26 rule in `docs/ui-contracts.md`, "The STORE is the record" (a structure edit waits for ✓ Save changes and is then written to the store), and his word of 28 Dec 26, "yes, fix those two faults".
+| Test | Expected | Expects now |
+|---|---|---|
+| `scripts/tracker/smoke.mjs`, "Reset layout really does clear the lines" / "Undo brings the lines back" | the STORED lines 0 right after Reset, back in the store after Undo | gone ON SCREEN at once, back on screen after Undo; then Reset again and ✓ Save changes: the stored lines 0 (order: Reset, Undo, Reset, Save, since Save empties Undo) |
+| `trk-restore.test.ts`, "a chart edit (the ball font) taken back: its layout row, one group, one batch" | the Undo of a font change writes the layout row, one group, `tracker.undo` | the Undo of a font change writes nothing (no group); "one group, one batch, its layout row, `tracker.undo`" is held by a ball's move undone |
+| `undo-grey-words.test.tsx`, "a chart put back to its first layout counts as a change like any mark" (asserts a step and nothing unsaved after Reset) | Reset leaves a step and nothing unsaved | Reset leaves something unsaved; the case keeps its point with a ball moved (a step, nothing unsaved) |
+| `undo-grey-words.test.tsx`, "its chart changed, and that undone on the Tracker…: 151 goes" | Reset on 151 stores at once, so 142's Undo sends him to 151 | the same with a ball moved; with Reset the pick would now ask about unsaved edits |
+| `msq-fix2-trksave.test.tsx`, "a refused chart edit that lights ✓ Save changes (the Font box) leaves neither the step nor the button" | a font change on a Tracker that takes nothing is refused at once, said, no step, no button | the font change stands as an unsaved edit (button lit, step kept, nothing stored, nothing said); ✓ Save changes is refused and said, the edit still waits, the corner never reads "saved"; with the refusal lifted the same press saves |
+The last one is the order's point 6 ("the refusals pinned today stay as they are") and cannot stay as written under ANY design in which a font change stores nothing before ✓ Save: there is nothing to refuse at the edit. It needs a man moved between squadrons (`man-moved`). Keeping it as written would need a new "may this Tracker be saved into now?" question to the permissions module before every chart edit, built for something nobody can do today; I did not design that (D4568). The other three cases of that file, all of `trk-refusals` and all of `msq-warfix-trk-refused` pass unchanged, by my trace: a refused move is said, stores nothing, lights nothing and leaves no step; the Undo of a move is refused and said; a refused ✓ Save keeps the edit.
+The third `undo-grey-words` Reset case ("nothing left on its chart, then a chart saved on 142's own Tracker: 151 goes") passes UNCHANGED, and only because ✓ Save writes nothing when the chart is what it was (A7).
+
+**Likely to need a look, not read by me:** any case in the wider Tracker suite or the smoke that undoes a ball's move and then expects ✓ Save changes or its question (the smoke undoes its ST-01 drag); any that reads a `:lay:` row after a line, font or merge edit with no Save; `msq-night-press-held`'s drawn-line set-up.
+
+**Tests to add** (each fails on today's code or guards the new rule):
+1. A prerequisite a shipped line stands for but did not make: chart 2026, take INT(S)-2 out of BFM-1's links in the event's window, draw any line: BFM-1 does not need INT(S)-2 again. (The four files only hold pairs the line made.)
+2. A joined drawing: on shipped 2026 take one prerequisite out of a drawing with several sources and destinations (2026 ships one of 4×2, one of 3×2, one of 2×3, one of 4×1, four of 2×1): exactly that one prerequisite is gone, every other stands, and no line implies a pair the list lacks.
+3. After each of the 16 edits: every implied pair is in the list, `__derived` is inside both, every line end names something there.
+4. ✓ Save changes is one saved group holding the chart row AND the layout row; "Save them" at a pick and at Logout stores both.
+5. A ball's drag ended by a redraw is stored where it was dropped.
+6. A move finished while a first finger is still counted, then taken back by a second finger: nothing stored, the chart as before.
+7. Reset, Save, Export all, the store emptied, Import: the chart is what the Reset showed (each shipped chart).
+8. The loop refusal at each of its three places (Line, a line's end dropped, Arrow on a drawn line), with its hint, the chart unchanged.
+Break tests: each of A1, A3 (N2, N3, N4 apart), A5, A6, A7's clean check and its `saveFlight`, A8, A9, A10's two explicit keys, A11 and A12 taken out, its case fails.
 
 ## 5. Order
-Part A, its tests, the contract's words in `ui-contracts.md` (with what waits and what does not) → pull request → scenarios by Astra and a fresh
-Opus → the walk → two Astra reads and one Opus → fixes → part B on his yes, in the same pull request and check.
+1. Now, beside the build: the Reset question (part 4) and the loop hint's picture to him (D1625). The build does not wait on the Reset answer: the default is today's look.
+2. Part A in one change: A1 and A2 first (no behaviour change), then A3 to A8 together (the moment the editors stop writing, ✓ Save must write), then A9 to A12; the turned tests and the added ones; the contract's words in `ui-contracts.md` (what waits: every structure edit, ↺ Reset among them, and the Undo of one; what does not: a moved ball and the Undo of its move), written by Opus and read by a fresh Opus; a line in `data-schema.md` that a layout record holds all six keys once ✓ Save has written it and only places before.
+3. Part B in the same pull request, before the walk (its drawing is approved; Astra's 13).
+4. Pull request → scenarios by Astra and a fresh Opus → the walk (two Opus walkers: saved data) → two Astra reads and one Opus → fixes → his look.
+5. Before "merge live": he is told of A15's last line with the export reminder (D464), and of each turned test (D4503).
 
-## 6. What its first reader asks (28 Dec 26), to be worked into the sections above before anything is built
+## 6. What the first version's Opus reader asked (28 Dec 26), met by the redesign above
 The Opus reader's whole report: `D:/raptor-work/628/readers/plan-opus-report.md`. It HOLDS this version. The host agrees with each; S1 is
 proven (77 prerequisites lost, the test "↺ Reset layout kept, the chart opened again").
 - **S1, for A5.** Reset must store an empty line list AND an empty list of made prerequisites (and say so for fonts), or the load takes the
@@ -131,5 +294,55 @@ left unsaved, saved, and undone then saved; the whole chart compared), `trk-char
 | S4, a line drawn in the moment ✓ Save changes reads | **WRONG today** | the line stays, its prerequisite is lost; milliseconds wide |
 
 **Found beside them:** a line picked in Edit chart layout keeps its blue highlight on the ordinary chart after Done (`selLine` is not cleared).
+
+## 9. Every find against the redesign
+| Find | Met by |
+|---|---|
+| Astra 1 / S3, the Undo of a first move, a group move, a move after Reset | A5, A6: a move step carries each ball's stored place or its absence; `storePlaces` writes by name |
+| Astra 2, a line's end or bend dragged, then Undo | A4: the four presses take their picture before touching anything |
+| Astra 3, ✓ Save with an end in the other hand | A12: `persistSyl` ends the press first |
+| Astra 3, another chart picked with an end in the hand | A12: `loadCourseNow` stops every press |
+| Astra 4, the event's window, Edit events, the arrow delete | A3 N2, run by A4 from every editor |
+| Astra 4, an event taken out in Edit events | A3 N1 |
+| Astra 4, a line that would make a loop | A3 N4, A4's refusal |
+| Astra 5, a refused move leaves a bend nobody made | A5: `finishMove` puts the whole pre-press picture back. The pinned cases hold. Its cause in the drawing code (`linePts` writes back) is NOT cured: part 6 |
+| Astra 6 / S2, a copy after a Reset | A9: `draftLayoutCopy` never reads the store |
+| Astra 6, a file after an unsaved Reset | A9: `savedLayoutFor` never reads the draft |
+| Astra 7 / S1, Reset loses the made-list; old bends put back | A10 (both lists explicit; bends and merges stay on purpose, said) and A1 (present means as written) |
+| Astra 7, which prerequisites Reset keeps | his to decide, part 4; A10's two switches |
+| Astra 8, what follows a refused save | `LEAVE man-moved`. Not designed. Not made worse: every write still sits in one gesture |
+| Astra 9, a stored layout nobody made | A7's `clean` check; A5 stores places only; A6's chart Undo stores nothing |
+| Astra 10 / U4, the Export window's count | §3 `copyListForCount` |
+| Astra 11, Revert leaves a removed event's place | A11 |
+| Astra 12, "full backup" words with a syllabus unticked | not built; open in D4670; a picture first |
+| Astra 13 / S6 / S7 / S8, the tests and what he sees | §4's table, A15, §5 |
+| Astra 14, [TRK-BACKUP-HIDDEN-CHART] | its own job; §3 claims nothing new and touches neither `collectStudents` nor the import |
+| S4, a ball dropped while ✓ Save reads | A7 `saveFlight` |
+| S4, a line drawn while ✓ Save reads | A7: one image stored, ✓ Save stays lit |
+| S5, a refusal after a Reset | A8 (the draft kept by reference) and A5 |
+| S5, `dropRefusedStep`'s exact-text match | deleted: the move owns its step |
+| S5, an arriving record | `LEAVE others-change`; A8's last line only |
+| S9, Reset keeps prerequisites, pinned | A10 default; `trk-chart-halves` "the Reset itself takes no prerequisite" |
+| U3 / D464, he is told first | A15, §5 step 5 |
+| §8's extra, the blue line left after Done | A12, `selLine = null` |
+
+## 10. What could still go wrong with it, the likeliest first
+1. **The keeper cuts the wrong thing on a joined drawing** (A3 N2: several lines meeting, or a line resting on an arrow). A prerequisite he did not remove could be lost, or a line could go on implying one he did remove. Shown by tests to add 2 and 3 on shipped 2026 and A/G - A/A 2026 (which ships a 1×4 and a 4×1), comparing the whole list of prerequisites before and after.
+2. **The draft and the store drift apart with nothing marked unsaved**, through a road that changes a place in one and not the other: a press ended by a redraw, a move held under a first finger, a group move that includes a ball not yet saved, a refused move while an edit waits, a move's Undo inside a refused restore. Shown by tests to add 5 and 6, and by one long case: Reset, move A, group-move A and B, Undo, draw a line, Undo, Undo, then leave without saving and compare every ball's drawn place with what the screen showed before leaving.
+3. **A reader or loader still fills by emptiness or truthiness** (the import, the stored-id migration `translate…` code near line 1579, the fold in `src/tracker/fold.ts`, any test helper), so a list emptied on purpose comes back shipped, or export → wipe → import differs. Shown by test to add 7 on all four shipped charts, and by emptying every bend and merge by hand, saving and reopening.
+A fourth, smaller: the `clean` check and the "moved on" check compare text. A false "changed" only writes a save that was not needed or leaves ✓ Save lit once more; a false "unchanged" cannot happen, since equal text is an equal draft. It does lean on the drawing code leaving an unchanged chart's text unchanged (part 6).
+
+## 11. The host's notes on the redesign (chat 629)
+- **Agreed as written:** the cause, the draft and the saved chart kept apart, the one keeper of a line and its link, a move that names its balls.
+- **The Font-box case of `msq-fix2-trksave`** is turned round as §4 says, never held by a new gate question before every edit: a refusal takes a man
+  moved between squadrons (`man-moved`), and the rule that a font waits for ✓ Save is older than the case. Told to him with the others (D4503).
+- **Found by the redesign, each to be pressed or put in a test before it is believed:** a prerequisite a shipped line stands for, taken out in the
+  event's window, comes back with the next line drawn (§4, to add 1); the Undo of a ball's move lights ✓ Save changes with nothing to save;
+  Edit events takes a list whose prerequisites loop (not this job: to file); a line joined to a moved ball may be routed differently when the
+  chart is opened again (`linePts`, not cured here: to file).
+- **To settle in the plan's next read:** does anything count the Tracker's Undo commands, now that a chart edit's Undo runs none
+  (`state/undo-wire.ts` `trackerWork`, `undo-bridge.js`)? Do the smoke suite or a wider test lean on the Undo of a move lighting ✓ Save changes?
+- **His to decide:** what ↺ Reset layout does (§2 A10's two switches), the page in `raptor-port/docs/mock/2026-12-28-tracker-reset/`; and A15's other
+  lines, shown to him before they are built (D1625).
 
 Files it changes: raptor-port/src/tracker/trk-restore.test.ts, raptor-port/src/tracker/msq-fix2-trksave.test.tsx, raptor-port/src/tracker/undo-grey-words.test.tsx, raptor-port/src/tracker/app/core.js, raptor-port/src/tracker/components/Modals.jsx, raptor-port/src/tracker/trk-line-link.test.tsx, raptor-port/src/tracker/trk-chart-testkit.ts, raptor-port/src/tracker/trk-chart-edits.test.tsx, raptor-port/src/tracker/trk-chart-halves.test.tsx, raptor-port/src/tracker/trk-export-full.test.tsx, raptor-port/scripts/tracker/smoke.mjs, raptor-port/scripts/handpass/trk-line-link-press.mjs, raptor-port/docs/ui-contracts.md, raptor-port/docs/file-map.md

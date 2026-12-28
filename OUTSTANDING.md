@@ -273,6 +273,8 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [TRK-LINE-LOSES-LINK] — LIVE NOW, found 28 Dec 26, his "yes" to fix it: a line drawn between two Tracker events is kept at once but the prerequisite it makes is not, so a reload without ✓ Save changes leaves the line and drops the prerequisite. Next, with the item below.
 - [TRK-EXPORT-NOT-FULL] — LIVE NOW, found 28 Dec 26, his "yes" to fix it: the Tracker's Export says "Tick both for a full backup" but has only the chart on screen ticked, so that file is not one.
 - [TRK-PICKED-LINE-STAYS] — a line picked in Edit chart layout keeps its blue highlight on the ordinary chart after Done.
+- [TRK-EDIT-EVENTS-LOOP] — the Tracker's Edit events takes a list in which two events each need the other; the event's own window refuses it.
+- [TRK-LINE-REROUTED] — a drawn line joined to a moved ball may be drawn another way when the chart is opened again.
 - [TRK-BACKUP-HIDDEN-CHART] — LIVE NOW, found 26 Dec 26: after a backup puts one of the app's own charts away with students on it, the next backup brings no student's marks back in.
 - [TRK-GONE-EMPTY-CHART] — LIVE NOW, rare: a man deleted while he stands on a new chart with no events yet stays on it for good; answered (D4591: he leaves it), its small cure tried, to build.
 - [TRK-GONE-OLD-BACKUP] — LIVE NOW, rare: a deleted man who left a course comes back on it when an old backup is imported; answered (D4591: a backup from before his delete never adds him), to build, with the backup's date on the Import question and who was left out, drawn and approved (D4611).
@@ -2517,6 +2519,12 @@ the tidiness audit ([CODE-TIDY-AUDIT]).
 
 ### [TRK-PICKED-LINE-STAYS] A picked line stays blue after Edit chart layout is closed (found 28 Dec 26, chat 629) — OPEN, small
 **Presses:** Tracker, Edit chart layout, Edit lines, press a drawn line, leave Edit chart layout. **Seen (in a test, not yet pressed in the app):** the line is drawn thick and blue on the ordinary chart until another tool or line is picked. **Cause:** `toggleArrange` (`src/tracker/app/core.js`) clears Connect's first ball and not the picked line (`selLine`) or arrow (`selEdge`). Looks only; it may ride with [TRK-LINE-LOSES-LINK] if that build touches the same lines.
+
+### [TRK-EDIT-EVENTS-LOOP] Edit events accepts prerequisites that go round in a circle (found 28 Dec 26 by the line fix's redesign) — OPEN, small
+**Presses (read in the code, not pressed):** Tracker, Edit chart layout, Edit events: make ACG-05 need ACG-07 and ACG-07 need ACG-05, Save. **Seen:** taken; neither can ever be plannable. **Should be:** refused, as the event's own window does ("Those links would create a loop."). **Cause:** `saveSylText` (`src/tracker/app/core.js`) checks ids and types only. First a failing test.
+
+### [TRK-LINE-REROUTED] A line joined to a moved ball may be drawn another way after the chart is opened again (found 28 Dec 26 by the line fix's redesign) — OPEN, looks only
+**Cause (read, not pressed):** `linePts` (`src/tracker/app/core.js`) writes the route it worked out back into the line each time it draws, so what is drawn depends on what was drawn before. The cure is to make it read only; it touches the drawing code and the three handle drags, so it is a job of its own, after [TRK-LINE-LOSES-LINK]. First a failing test.
 
 ### [TRK-BACKUP-HIDDEN-CHART] A backup made after one of the app's own charts was put away by a file brings no student's marks back (found 26 Dec 26, chat 599) — OPEN
 **Presses, on the live app:** Tracker: delete the built-in chart 2024. File → Export every chart (the file remembers 2024 as deleted, D127). Reorder → Restore 2024, put a student on it. Import that file: 2024 is put away again, its students kept out of sight. File → Export every chart with students. Import that file, yes to students.

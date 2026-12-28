@@ -3,7 +3,7 @@
      HP_SHOTS=<folder on D> WALK_PORT=auto node --import ./scripts/pc-browser.mjs scripts/handpass/trk-reset-question.mjs
    Each state is a fresh browser; the pictures are the chart alone, at twice the size. Prints what it read; it judges nothing. */
 import { resolve } from 'node:path'
-import { open, SHOTS, dlgUp, dlgText, dlg, tool, arrangeOn, arrangeOff, saveLit, sleep, center, ball, reveal, tapBall, DESK, finishWalk } from './trk-w1-lib.mjs'
+import { open, BASE, SHOTS, login, toTracker, dlgUp, dlgText, dlg, tool, arrangeOn, arrangeOff, arranging, saveLit, sleep, center, ball, reveal, tapBall, DESK, finishWalk } from './trk-w1-lib.mjs'
 
 const P = 'ACG-05', K = 'ACG-07'
 const say = (k, v) => console.log(k + ': ' + (typeof v === 'string' ? v : JSON.stringify(v)))
@@ -55,10 +55,14 @@ const only = process.env.ONLY ? process.env.ONLY.split(',') : Object.keys(STATES
 let code = 0
 try {
   await Promise.all(only.map(async name => {
-    const { browser, page, errors } = await open({ size: DESK })
-    const cdp = await page.context().newCDPSession(page)
-    await cdp.send('Emulation.setDeviceMetricsOverride', { width: DESK.width, height: DESK.height, deviceScaleFactor: 2, mobile: false })
+    const { browser, ctx, errors } = await open({ size: DESK, tracker: false })
+    await ctx.close()   /* the pictures need twice the size, which a window is only given when it is made */
+    const page = await (await browser.newContext({ viewport: DESK, deviceScaleFactor: 2 })).newPage()
+    page.on('pageerror', e => errors.push('PAGEERROR ' + e.message))
+    await page.goto(BASE + '/'); await login(page); await toTracker(page)
     await STATES[name](page)
+    /* nothing left picked: a picked line keeps its blue on the ordinary chart ([TRK-PICKED-LINE-STAYS]) */
+    if (await arranging(page)) await tool(page, 'Move')
     await arrangeOff(page); await sleep(300)
     await round(page, name + '--top', K, TOP)
     await round(page, name + '--bfm', 'BFM-3', BFM)
