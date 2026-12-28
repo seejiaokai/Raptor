@@ -8,6 +8,10 @@ this version is read again (Astra, then a fresh Opus, blind to each other) and t
 A10 set to his answers of 28 Dec 26 by chat 630 (D4672); §6 to §8 are what it had to meet; §9 holds each find against it; §10 what could still go wrong; §11 the host's notes on it. The version it
 replaces is in git (`3eae201190`).
 
+**HELD AGAIN 28 Dec 26 by its second read (Astra, and a fresh Opus, blind; reports `D:/raptor-work/630/readers/plan2-*-report.md`).** The saving half stands (§2 A0 to
+A2, A5 to A9, A11 to A13, §3), with their corrections still to be written in. **A3, A4 and A10 are not to be built:** a fresh Opus and a fresh Astra each
+redesign them (D4597), order `raptor-port/docs/superpowers/briefs/2026-12-28-tracker-keeper-redesign-brief.md`.
+
 ## 1. What is wrong (pressed, and in a failing test)
 A chart is stored as two records: the **event list** (each event and its prerequisites) and the **layout** (where each ball stands,
 and under names starting `__` the drawn lines, the list of prerequisites those lines made, bends, merges and font sizes).
