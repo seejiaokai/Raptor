@@ -1,9 +1,9 @@
-# Plan never counts as a squadron's last admin (D4639): the design to draw for him, then build — chat 632, 28 Dec 26
+# Plan never counts as a squadron's last admin (D4720): the design to draw for him, then build — chat 632, 28 Dec 26
 
-Nothing here is ruled but what the full row of D4639 says; the rest is the chat's proposal, to be drawn, checked by a fresh reader and put to him. Build only after he answers.
+**Approved 28 Dec 26, "1A" (D4720, which replaces D4639): build Version 2.** What stands under "When it happens" and below is the first page's design, kept for its history; where it differs from Version 2 (the note's words, the bell line, its question), it is not built.
 
 ## Version 2 (28 Dec 26, 16:25): built around 150 getting an admin of its own. Where it differs, it goes before all below
-**Why.** After the page he wrote: "Technically hunter as a plan of 150 also cant create new admins. so does it matter if hes gone from it?" (he means Ranger) and "I thought the focus should be for the master admin to create an admin in 150?" Then he had Fable and Astra review the page: `2026-12-28-plan-not-last-admin-reviews.md`. Both, blind to each other: the page and its question are about the wrong moment; 150 has no admin of its own from the day it is made; drop the bell line; the note must say what changed; "150 has an admin again" after Enable is untrue; "+ New squadron" says the opposite of D4639 today. Proposed, not ruled: it changes D4639's approved note, D2306's sentence and D2308's label, so he must say yes to the drawing.
+**Why.** After the page he wrote: "Technically hunter as a plan of 150 also cant create new admins. so does it matter if hes gone from it?" (he means Ranger) and "I thought the focus should be for the master admin to create an admin in 150?" Then he had Fable and Astra review the page: `2026-12-28-plan-not-last-admin-reviews.md`. Both, blind to each other: the page and its question are about the wrong moment; 150 has no admin of its own from the day it is made; drop the bell line; the note must say what changed; "150 has an admin again" after Enable is untrue; "+ New squadron" says the opposite of D4639 today. **Approved: "1A", 28 Dec 26 (D4720).** It changes D4639's approved note, D2306's sentence and D2308's label.
 
 The words below were drafted by the chat, then reviewed and adjusted by a fresh Opus (28 Dec 26, 16:35, D4345).
 

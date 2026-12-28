@@ -295,7 +295,7 @@ tomorrow counting (`state/units-model.ts unitsAtPlace`) — and its time zone fo
 - **"+ New squadron"** (b1-9, b1-10 — D2308, D2298): the button gives way to a row "New squadron / Not saved yet" with
   "Squadron number" (a faded "150"), "Place" (ending "+ New place…" as above) and "First admin" ("Pick an admin…", then
   the admins `state/units.ts firstAdminProblem` would take — never a master admin, nobody moving squadron tomorrow; §15
-  D14 — as "Hunter · 142"); its line "Hunter gets Plan of 150, full access to it, so 150 starts with an admin." (D2306;
+  D14 — as "Hunter · 142"); its line "Hunter gets Plan of 150, full access to it, so 150 starts with an admin." (D2306; D4720, not built, changes the label to "Give Plan to", that sentence and the refusal, and adds a reminder to the row of a squadron with no admin of its own;
   "The first admin" before one is picked, the number typed filled in, the faded 150 until then), "Saved together: 150 and
   its new place, Northern base." before it where a new place is typed (b1-10). Save makes the squadron, its place row, a
   new place and the first admin's Plan through `addUnit` — ONE command, one Undo step; a refusal stays in the form, said
