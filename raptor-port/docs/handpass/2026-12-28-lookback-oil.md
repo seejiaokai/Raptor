@@ -202,5 +202,5 @@ Each blind to the others and to the walks; the brief `docs/superpowers/briefs/20
 - **Run 52165340397 on `935be872c1`:** all green. **Run 52168030012 on `d9dcb8067b`:** one group red on two tests of other work that wait on a slow machine (`changes-doors.test.tsx`, a 20 s limit in a file that took 979 s; `undo-grey-tap.test.tsx`, a double tap), no app code moved since the green run before it; both green in the next.
 - **Run on `e956fbbeed`, the walk's cures in it:** ALL GREEN, 28 passed, 4 skipped (read 06:20, 28 Dec 26).
 - **Run 52191026628 on `e9a6aad5db`:** one test red on desktop and phone, `e2e/leavewar.spec.ts` "D4062 1 and 3": find 20, a real fault, cured after it; the nine D4062 tests green on his PC on the cured build.
-- **Run 52199516812 on `47e559079d`:** ALL GREEN, 26 passed, 2 skipped (read 10:33). **Run 52214414468 on `b104ef1af7`** (the amount's redesign, `main` with the faster checks brought in): RUN4_OPEN
-- **The last commit**, two tests and these records: RUN5_OPEN
+- **Run 52199516812 on `47e559079d`:** ALL GREEN, 26 passed, 2 skipped (read 10:33). **Run 52214414468 on `b104ef1af7`** (the amount's redesign, `main` with the faster checks brought in): ALL GREEN, 29 passed, 2 skipped (read 11:47).
+- **The last commit**, two tests and these records, `main` brought in once more (`93b5418e99`, a Tracker fix that touches none of these files): its run is read before his look is asked for, and nothing goes live unless it is green.
