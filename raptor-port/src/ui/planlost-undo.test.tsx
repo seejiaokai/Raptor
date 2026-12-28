@@ -9,6 +9,7 @@ import { $, app, doing, goAdmin, guardTeardown, press, typeIn } from '../test-su
 import { accountById, accountsLoad, levelIn, saveAccess, updateAccount } from '../state/accounts'
 import { addUnit, setGrant, todayIso, unitRows, unitsLoad } from '../state/units'
 import { globalRedo, globalUndo } from '../undo/timeline'
+import { planNotBack } from '../state/planlost'
 import { clearToast, toast, toastShowing } from './toast'
 import { HOOKS } from '../engine/hooks'
 
@@ -103,6 +104,16 @@ describe('the Undo of "made a member", its Plan of 150 left out', () => {
     await doing(() => { ok(globalUndo()) })
     expect(levelIn(ACCT.kestrel, u, todayIso())).toBe('view')
     expect([note().msg!.includes('Only a master admin'), note().warn]).toEqual([false, false])
+  })
+  /* no presses are known that reach this one: the question is asked straight */
+  it('a holder who is a master admin now plans 150 by that: nothing to say', () => {
+    signInAs('saber')
+    ok(saveAccess(ACCT.ranger, { role: 'admin' }))
+    const u = ok(addUnit('150', 'p1', ACCT.ranger)).id, rows = [{ unit: u, account: ACCT.ranger }]
+    ok(saveAccess(ACCT.ranger, { role: 'main' })); ok(saveAccess(ACCT.ranger, { role: 'admin' }))
+    expect(planNotBack(rows as any), 'the premise').toEqual([u])
+    ok(saveAccess(ACCT.ranger, { role: 'admin', master: true } as any))
+    expect(planNotBack(rows as any)).toEqual([])
   })
   it('with a second holder of the Plan: 150 can still be planned, so the plain note', async () => {
     await demoted('hunter', true)

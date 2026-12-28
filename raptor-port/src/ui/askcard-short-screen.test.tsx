@@ -10,6 +10,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { AskCard } from './AskCard'
+import { readSchedulerCss } from '../testing/scheduler-css'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 const real = Element.prototype.getBoundingClientRect
@@ -149,6 +150,20 @@ describe('its amber line, on a short screen (D4723)', () => {
     tall = 144
     await act(async () => { root.render(page(true)) })
     expect([stands(), side()], 'and gone again').toEqual([[149, 293], 'ac-below'])
+  })
+  it.each([['its question alone', 'Delete Kestrel now?', 'Days he flew keep his puck.'], ['its grey line alone', 'Delete Kestrel?', 'He is deleted by the app on 15 Jul.']])('%s changes while it stands: placed again as well', async (_n, question, sub) => {
+    size(568, 320); control = rect(80, 100, 100, 40); tall = 144
+    const words = (card: boolean, q: string, s: string) => <div><button type="button" data-testid="pressed">Delete</button>
+      {card && <AskCard at={tid('pressed')} onCancel={() => {}} testid="ask" label="q" question={q} sub={s}><button type="button" className="abtn primary">Cancel</button></AskCard>}</div>
+    await act(async () => { root.render(words(false, '', '')) }); await act(async () => { root.render(words(true, 'Delete Kestrel?', 'Days he flew keep his puck.')) })
+    expect([stands(), side()], 'the premise').toEqual([[149, 293], 'ac-below'])
+    tall = 187
+    await act(async () => { root.render(words(true, question, sub)) })
+    expect([stands(), side()]).toEqual([[125, 312], 'ac-free'])
+  })
+  it('its look: a line of its own, 9 under the grey one, in the sheet\'s amber', () => {
+    const rule = readSchedulerCss().split('\n').find(l => l.startsWith('.askcard-warn{')) ?? ''
+    for (const v of ['display:block', 'line-height:1.4', 'color:#F2C879', 'margin-top:9px', 'text-wrap:wrap']) expect(rule).toContain(v)
   })
   it('taller than the screen: it scrolls with the grey line, in the one part that scrolls; the question and the answers never do', async () => {
     size(568, 240); control = rect(80, 100, 100, 36); tall = 300
