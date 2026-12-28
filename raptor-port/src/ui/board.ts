@@ -885,7 +885,7 @@ export function sortAllCommit() {
      wrote its words by its old place */
   const typing = document.activeElement as HTMLElement | null
   if (typing && typing !== document.body && (typing.isContentEditable || typing.getAttribute('contenteditable') === 'true' || /^(INPUT|TEXTAREA)$/.test(typing.tagName))) typing.blur()
-  const d = DAYS[di], was = ordersOf(di)
+  const d = DAYS[di], was = ordersOf(di), byHand = !!d.gman
   HIST.lock = true
   let any = false
   try { any = sortDay(di) } finally { HIST.lock = false }
@@ -894,11 +894,11 @@ export function sortAllCommit() {
      all of it by construction — the same shape as HIST.lock above, and for the
      same reason: this was one action. */
   /* (sortDay also says yes where only Ground's stored order or its by-hand flag changed: that is kept, but nobody saw a row move,
-     so neither the history nor the note says anything was sorted — as Ground's own Auto sort) */
+     so the history says nothing, and the note only that Ground follows its times again — as Ground's own Auto sort) */
   const words = `Every section on ${d.dow} sorted`, moved = any && logOrders(di, was, words)
   if (any) afterSchedMutate()
   else notify()
-  toast(moved ? words : 'Already in order')
+  toast(moved ? words : byHand && !DAYS[di].gman ? 'Ground programme back to time order' : 'Already in order')
 }
 
 /* A STRUCTURAL CHANGE — a line, wave, row or note added or removed — said

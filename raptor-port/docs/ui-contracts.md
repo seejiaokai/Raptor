@@ -1572,10 +1572,11 @@ history).
   D4078, one body `ui/rowlines.ts`). A mark is its ROW's change, as a cancel is (D4572): "VL BFM · #2 · red box off → on", "Ground · SODB
   · information only no → yes"; a press goes to the row, whose box wears the dot, and the bubble, headed by the row's name, says "red
   box off → on", on an input's own row too (`changesmodel.ts inputMarkWord`); that heading is the row's name TODAY, so a marked jet
-  dragged above its neighbour reads #1, and the name written only once the row is gone (`histbubble.ts nameOf`). A row drag and a sort name each list whose DRAWN order changed, "AM · order changed" (a wave's flying
+  dragged above its neighbour reads #1, whichever of its lines is the newest (a remark, a store or a seat of it too, "VL · #1 remarks"),
+  and the name written only once the row is gone (`histbubble.ts nameOf`; pin `ui/boxwords.test.tsx`). A row drag and a sort name each list whose DRAWN order changed, "AM · order changed" (a wave's flying
   lines), under "The day"; an Auto sort says "Ground · Auto sorted", Sort all one line for the day. No list anyone sees moved: no line,
-  Sort all's included, and its note says "Already in order" (Ground's stored order or by-hand flag alone may have changed: that is saved,
-  one Undo). Looking at the order changes nothing: a row is given an id only once something moved. An In-time line dragged keeps its own line. A new mover or mark calls `logOrders` or `logMark` BEFORE `afterSchedMutate`,
+  Sort all's included, and its note says "Already in order" (Ground's stored order alone may have changed: that is saved, one Undo) —
+  or, where it handed a Ground list set by hand back to its times, "Ground programme back to time order", as Ground's own Auto sort. Looking at the order changes nothing: a row is given an id only once something moved. An In-time line dragged keeps its own line. A new mover or mark calls `logOrders` or `logMark` BEFORE `afterSchedMutate`,
   so the edit and its line are one Undo. Pins: `ui/marklines.test.tsx`, `ui/marktold.test.tsx`, `ui/orderwho.test.tsx`.
 - **Every list that can be put in another order is named once**, in `engine/orderplaces.ts` (28 Dec 26, after the day's notes and a sorted
   wave's In-time lines were counted and written while "To go out" said "earlier"): the count (`units.ts`), the writer (`rowlines.ts`) and the
@@ -5467,6 +5468,12 @@ branch ever calls `markEdit`:
   was deleted and retyped (fixed 8 Aug 26, `engine/stores.ts`'s `addStore`
   comment has the full account, `stores.test.ts`'s
   "re-adding a deleted standard store" block pins it).
+- **A store never takes the typed box's key** (28 Dec 26, two code reads). `opts.bombs` holds the words typed in a jet's bombs box, so a
+  store added as "BOMBS" is kept as `storebombs` (`addStore`), and a saved list naming `bombs` loads without that row: under the shared
+  key its chip read as ticked on every jet with typed bombs, and a press wiped them. A lone "—" typed in that box is an empty box, as in
+  every other text box (`txtSet`), and a store cannot be renamed to a name with no letter or number. A store since taken off the list is
+  said in "To go out" by the name it went by (`goneStore`: "2 TKS"; one the squadron added by its key, "LGBKIT"), never `tk2`. Pins:
+  `ui/boxwords.test.tsx`.
 - **A single ✕ removes — no arm-step.** Edit quals arms its six engine-read
   flags before letting them go, because removing one changes what a rule
   sees. Nothing in `validate.ts` reads a store (the module comment in

@@ -1,5 +1,5 @@
 import { HOOKS } from '../engine/hooks'
-import { elogAllFor, elogWhen, elogWho, elogVal, elogKeySet, ELOG, rowTouches, dateOfDi } from '../engine/editlog'
+import { elogAllFor, elogWhen, elogWho, elogVal, elogKeySet, ELOG, keyLabel, rowTouches, dateOfDi } from '../engine/editlog'
 import { lineIds, lineIsOneMans, lineNames } from '../engine/lineinput'
 import { posKey, ridKey } from '../engine/rowids'
 import { seatRow, iuParts } from '../engine/keys'
@@ -359,10 +359,12 @@ function sentenceOf(r: ELogRow): string {
 }
 /* A ROW CANCELLED OR RESTORED (D4572): its line carries the row's name and what happened. The bubble's head names the row, so
    the line under it says what happened alone, "CX DUE WX". The name is the row's TODAY, as the changes window has it (changesmodel.ts
-   itemOf): a marked jet dragged above its neighbour is #1 now, whatever it was when marked. A row that is gone keeps the name written. */
+   itemOf): a marked jet dragged above its neighbour is #1 now, whatever it was when marked. So is a value typed in a jet's own
+   boxes or seats, whose name holds that number. A row that is gone keeps the name written. */
+const JET_KEY = /^(fr:|st:|[^:]+$)/
 const nameOf = (r: ELogRow): string => {
-  const at = isCx(r) || markWord(r) ? posKey(r.key, DAYS) : null
-  return at ? rowName(at).trim().replace(/ ·$/, '') : nameThen(r)
+  const marked = isCx(r) || markWord(r), at = marked || (r.from || r.to) && JET_KEY.test(r.key) ? posKey(r.key, DAYS) : null
+  return !at ? nameThen(r) : marked ? rowName(at).trim().replace(/ ·$/, '') : keyLabel(at)
 }
 const nameThen = (r: ELogRow): string => isCx(r) ? r.lbl.slice(0, -cxWords(r).length).replace(/ · $/, '').trim() : r.lbl.slice(0, r.lbl.length - (markWord(r) && ` · ${markWord(r)}`).length)
 function chgHTML(r: ELogRow) {

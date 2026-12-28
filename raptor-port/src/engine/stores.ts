@@ -55,9 +55,18 @@ export function storesText(o: any): string {
   return on.join(', ')
 }
 
+/* THE TYPED BOX'S OWN KEY IS NO STORE'S (28 Dec 26): `opts.bombs` holds the words typed in a jet's bombs box, and a store added as
+   "BOMBS" took that key, so its chip read as ticked on every jet with typed bombs and a press on it wiped the words. It is a store
+   like another, under a key of its own. */
+const BOMBS = 'bombs'
+
+/* what a jet's store is called once the squadron has taken it off its list: a shipped one by its shipped name, one they added by its
+   key, which is its name without the spaces. Never the hidden key of a shipped one ("tk2"). */
+export const goneStore = (key: string): string => STORE_STD.find(([k]) => k === key)?.[1] ?? key.replace(/^store(?=bombs$)/, '').toUpperCase()
+
 export function addStore(name: string): string | null {
   const label = name.trim().toUpperCase()
-  const derived = storeKey(name)
+  const typed = storeKey(name), derived = typed === BOMBS ? 'store' + BOMBS : typed
   if (!derived) return 'A store needs a letter or a number in its name'
   if (label.length > MAX_LABEL) return `A store name is at most ${MAX_LABEL} characters`
   /* Two of the six shipped keys do NOT equal storeKey(their own label):
@@ -99,6 +108,7 @@ export function renameStore(key: string, label: string): string | null {
   if (i < 0) return `${key} is not on the list`
   const lab = label.trim().toUpperCase()
   if (!lab) return 'A store needs a name'
+  if (!storeKey(lab)) return 'A store needs a letter or a number in its name'
   if (lab.length > MAX_LABEL) return `A store name is at most ${MAX_LABEL} characters`
   /* TWO STORES CANNOT WEAR ONE NAME (audit, 12 Aug 26). addStore has always
      refused a duplicate; renaming never made the same check, so the rename
@@ -149,7 +159,7 @@ export function storesLoad() {
     if (!Array.isArray(row) || row.length !== 2) continue
     const [k, l] = row
     if (typeof k !== 'string' || typeof l !== 'string') continue
-    if (!KEY_OK.test(k) || seen.has(k)) continue
+    if (!KEY_OK.test(k) || k === BOMBS || seen.has(k)) continue
     const lab = l.trim()
     if (!lab || lab.length > MAX_LABEL) continue
     seen.add(k)

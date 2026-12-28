@@ -563,7 +563,9 @@ function boxLeft(e: FocusEvent) {
        blur. Initialising it here inserted opts:{} into DAYS outside any command
        for a jet with no opts, dirtying the baseline on a plain tab-through. The
        init happens inside the command below, only when the value actually changes. */
-    const o = a.opts || {}; const nv = bo.textContent!.trim()
+    /* (a dash alone is the empty-field mark, as in every other box — txtSet: kept as words, it waited to go out with no line of
+       the history, which reads an empty box as a dash too) */
+    const o = a.opts || {}, nv = bo.textContent!.trim().replace(/^—$/, '')
     /* the WHOLE stores load either side, not just the bombs text: the chips and
        this box share one address (`st:` is per-aircraft, because the amendment
        mark is), so a log row naming only half of it would carry the same label
