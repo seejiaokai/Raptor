@@ -99,16 +99,12 @@ When-needed guide: §Walks and his PC.
 - Once a test has passed, do not run it again unless something that could affect it has changed. Compare speeds only where the job needs it. The bug check stays whole. Runs that a guide, GitHub's checks or a reader's brief ask for also stay, as do repeats to see whether an unsteady test is steady (the agent's reading) [D4373].
 - Clearing the demo data is approved whenever it is the simpler path; a rule's cost to the demo data is never a reason against it — the demo data is remade to fit the rules [D22, D2616].
 
-### Where walks and tests run
-- A live walk, desktop or phone, expected over about 15 minutes goes to Claude's cloud at once. A shorter one runs on his PC, one at a time, going there if its wait is known to be over 5 minutes or reaches 5. A medium- or high-risk walk's extra Opus walker goes at once. Its chat starts it unasked, one-time, his connected apps off, and tells him. No limit yet. Fit, wrapping, exact looks and failed starts stay on his PC. First open `raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md`. Trial over [D4424, D4368, D1797, D3997, D4008, D4009].
-
 ### A screen with an approved drawing
 - A screen with an approved drawing is built to it and checked beside it as it is built and after every fix, not only at the walk; a departure is made only on purpose, for a better design, and is named to him with its picture and its reason — never left for him to find; his latest approved drawing wins [D1424, D1426, D1478, D3271, D4182].
 - Differences found after the build go to him side by side, each marked, and he chooses which go back — an outright fault is fixed without asking, unless it can cause harm only in parts of the web build that go at the move to the database, below [D1426, D4182]. Any part he approved in a drawing is drawn again from that drawing — the sole source — and checked beside it before a page goes to him, in a later mock-up round as in a build; only what a later ruling requires is added, named and shown beside it [D1478, D3271].
 
 ### A fault he finds, and the closing report
-- The day he finds a fault a walk missed, without asking him, show it in a failing test first, fix it and log why the walk missed it in §7.11. Check all lessons once at sizing, give each walker only those for its part and check the combined results cover all [D4057, D4182].
-- If the harm is confined to parts of the web build that go at the move to the database on Microsoft's platform, leave the fault or finding unfixed and build no check for it. Mark it accepted where it is recorded and say why. Still fix faults that would cause harm after the move [D4182].
+- A fault he finds that a walk missed, and any fault or finding that can cause harm only in parts of the web build that go at the move to the database on Microsoft's platform: do as `.claude/rules/bug-check.md` §A fault he finds that the walk missed says. Still fix what would cause harm after the move [D4057, D4182].
 - Every closing report must say plainly under `Not checked:` what was not tested or looked at and why. The following are the agent's readings. Name gaps a person could meet. Leave out unrelated gaps. If none remain, say so and name what was covered. Claim only what the checks show [D4301].
 
 ## Secrets and the repo

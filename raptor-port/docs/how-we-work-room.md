@@ -54,7 +54,9 @@ never needs his yes.
 A figure goes up, or held room is taken, only with this line rewritten in the same change: the date, what was tidied or
 which job's lines came in, and who compared before and after.
 
-**Last tidied:** 28 Dec 26 (chat 616), a third time, for D4647, §Readers and checks standing 230 bytes over: the change-over to Model C, finished, left for the archive (`archive/how-we-work-guide-lines-2026-12-24.md`), and two lines on the counts were shortened; no figure raised. One fresh Opus read the new line and worded the two shorter ones; another compared those before and after.
+**Last tidied:** 28 Dec 26 (chat 628), for D4692's line, the page standing full: the line on where a live walk runs moved word for word to §Walks and his PC, which the page's top list opens before a walk; the two lines on a fault he finds, which `.claude/rules/bug-check.md` says in every chat too, joined into one that points there; no figure raised. A fresh Opus's compare is owed before this goes live.
+
+**Before that:** 28 Dec 26 (chat 616), a third time, for D4647, §Readers and checks standing 230 bytes over: the change-over to Model C, finished, left for the archive (`archive/how-we-work-guide-lines-2026-12-24.md`), and two lines on the counts were shortened; no figure raised. One fresh Opus read the new line and worded the two shorter ones; another compared those before and after.
 
 **Before that:** 28 Dec 26 (chat 616), a second time, for D4644: the two lines on a stopped or spent Astra joined, two more shortened, the page's line on it cut to its own two rulings; §Readers and checks still 200 bytes short, so 9,500 to 9,700; read by one fresh Opus. Earlier that night, as the multi-squadron build came in from `main`: §Readers and checks taken as chat 605 had tidied it the day before, whole, and the line of D4643 added (D4642 until that night); its figure raised, 7,817 to 9,500, for that line alone. That one compared before and after by two fresh Opuses, 28 Dec 26.
 
