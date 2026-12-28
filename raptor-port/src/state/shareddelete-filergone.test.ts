@@ -6,21 +6,27 @@
    D762 — its one OIL question is its filer's.
    The delete looked only at the inputs he was IN, so one he had filed and left (or never stood in) kept his name, and its
    OIL question was on nobody's bell.
+   The second reads of 28 Dec 26: what passes is the right to change it and its OIL question, so only an input of a kind that gives
+   its filer either (D655); and only to a scheduler who presses the delete. One that runs by itself passed it to whoever had put in
+   the newest person: to a man a scheduler had taken out of it, or to one who is gone (perms.ts filerAfter).
    The world and the doors: test-support/shareddelete-bell-kit.ts. */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { withThird, signInAs, signOut, on, PID } from '../test-support/msq-world'
-import { DAY, HEX, HUNTER, OUTLAW, RANGER, SABER, added, filed, iid, people, readers, the } from '../test-support/shareddelete-bell-kit'
+import { DAY, DRIFTER, HEX, HUNTER, OUTLAW, RANGER, SABER, TALLY, added, deleted, filed, iid, people, readers, the } from '../test-support/shareddelete-bell-kit'
 import { INPUTS, idsOf } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
 import { inputItemKey, oilEvidence } from '../engine/oilev'
 import { dayHasChanges, dayApproved, setDayApproved, signOf } from '../engine/publish'
 import { commitInput, draftOf } from '../ui/inputedit'
 import { oilFigureFor, toggleOilPerson } from '../ui/oilmode'
-import { leaveInputAt, oilPendingFor, postOut, runPoOutcomes } from '../leavewar/sync'
-import { setBidStates, setCell } from '../leavewar/state/store'
+import { alsoSince, leaveInputAt, oilOpenOn, oilPendingFor, postOut, runPoOutcomes } from '../leavewar/sync'
+import { getState, setBidStates, setCell } from '../leavewar/state/store'
+import { placedLine } from '../ui/placedline'
+import { globalUndo } from '../undo'
 import { NOTICES } from './notices'
-import { accountByName, addPersonAndAccount } from './accounts'
+import { accountByName, addAccount, addPersonAndAccount } from './accounts'
 import { deletePerson } from './person-delete'
+import { mayDeleteInput, mayEditInput } from './perms'
 
 withThird()
 beforeEach(() => { NOTICES.length = 0 })
@@ -63,6 +69,27 @@ describe('an input he filed and is not in passes on when he is deleted (D759 (7)
   })
 })
 
+describe('leave and a medical entry give their filer no right and no question, so they keep the name of who placed them (D655, D759 (7))', () => {
+  const LL = { type: 'LL', allday: true, sTime: '', eTime: '', title: '' }
+  it('leave Hunter filed for Hex: after Saber deletes Hunter it is still "Placed by Hunter", and Saber still reads it as added since he last looked', () => {
+    const since = Date.now() - 1000
+    on(15, 10); filed('hunter', [HEX], LL); signInAs('saber')
+    const p = getState().period
+    const also = () => alsoSince(since, p.start, p.end, SABER).filter(a => a.personId === HEX).map(a => [a.what, a.by])
+    expect(also(), 'the premise').toEqual([['inputs', HUNTER]])
+    on(15, 11); expect(deletePerson(HUNTER)).toBeNull()
+    expect(also()).toEqual([['inputs', HUNTER]])
+    expect(placedLine(the())).toMatch(/^Placed by Hunter for Hex · /)
+  })
+  it('an ATT C he filed for Hex, and what is left for Outlaw of leave he filed for them both, are still his to have placed', () => {
+    filed('hunter', [HEX], { ...LL, type: 'ATT C', docIds: ['d1'] }); const sick = iid()
+    filed('hunter', [HUNTER, OUTLAW], LL)
+    signInAs('saber'); expect(deletePerson(HUNTER)).toBeNull()
+    expect([idsOf(the()).map(String), String(the().by)]).toEqual([[OUTLAW], HUNTER])
+    expect(String((INPUTS.find((r: { iid: string }) => r.iid === sick) as { by?: string }).by)).toBe(HUNTER)
+  })
+})
+
 describe('a leave the Leave War approved keeps the name of who approved it: that is what its "by" says there', () => {
   it('Hunter approves Hex’s bid, then Saber deletes Hunter: it still reads as Hunter’s approval', () => {
     signInAs('hunter')
@@ -90,15 +117,46 @@ describe('the delete is never refused for an input of a squadron its admin holds
   })
 })
 
-describe('a posting’s Delete that runs by itself on its date, nobody signed in (D759 (7): byAfterLeaving)', () => {
-  const runs = (): void => {
-    signInAs('saber'); expect(postOut(RANGER, '2026-07-20', 'delete')).toBe(true)
-    signOut(); on(20); runPoOutcomes()
-    expect(gone(RANGER), 'the premise: it ran').toBe(true)
+/* nobody may change it as a member, and its OIL question waits on the day's open OIL list, on no bell */
+const nobodys = (): void => {
+  expect(asked(), 'on no scheduler’s bell').toEqual([])
+  expect(oilOpenOn(SAT, SAT).map(o => o.iid), 'met on the day').toContain(iid())
+  signInAs('saber'); expect(addAccount('tally', TALLY, 'main')).toBeNull()       // (Hex and Outlaw have the demo's own)
+  for (const name of ['hex', 'outlaw', 'tally']) {
+    signInAs(name); expect([mayEditInput(the()), mayDeleteInput(the())], name).toEqual([false, false])
   }
-  it('to the scheduler who put in the newest person not his own', () => {
-    filedAndLeft(); runs()
-    expect([idsOf(the()).map(String), String(the().by)]).toEqual([[HEX, OUTLAW], SABER])
+}
+
+describe('a posting’s Delete that runs by itself on its date, nobody signed in: nobody presses it, so it passes to nobody (D759 (7), D4492)', () => {
+  const runs = (pid: string = RANGER): void => {
+    signInAs('saber'); expect(postOut(pid, '2026-07-20', 'delete')).toBe(true)
+    signOut(); on(20); runPoOutcomes()
+    expect(gone(pid), 'the premise: it ran').toBe(true)
+  }
+  it('it keeps his name, whoever else was put in; a scheduler changes it, and its OIL question is met on the day (D762 (3), D711 (4), D2294)', () => {
+    filedAndLeft({ type: 'Duty', start: SAT, title: '' }); runs()
+    expect([idsOf(the()).map(String), String(the().by)]).toEqual([[HEX, OUTLAW], RANGER])
+    nobodys()
+  })
+  it('never back to a man a scheduler took out: Hunter took Ranger out, then goes himself, and Ranger may still not change it (D4239)', () => {
+    filed('ranger', [RANGER, HEX, OUTLAW])
+    expect(people('hunter', [HEX, OUTLAW])).toBe(true)
+    expect(String(the().by), 'the premise').toBe(HUNTER)
+    runs(HUNTER)
+    signInAs('ranger'); expect([mayEditInput(the()), mayDeleteInput(the())]).toEqual([false, false])
+    expect(String(the().by)).toBe(HUNTER)
+  })
+  it('never to one who is gone: Hunter, who put in the newest person, was deleted first', () => {
+    filed('ranger', [HEX]); added('saber', [OUTLAW]); on(16); added('hunter', [DRIFTER])
+    signInAs('saber'); expect(deletePerson(HUNTER)).toBeNull()
+    runs()
+    expect(String(the().by)).toBe(RANGER)
+  })
+  it('a Post out saved with its date already come runs in the admin’s own press: it passes to him', () => {
+    filedAndLeft()
+    signInAs('hunter'); expect(postOut(RANGER, '2026-07-15', 'delete')).toBe(true)
+    expect(gone(RANGER), 'the premise: it ran at once').toBe(true)
+    expect(String(the().by)).toBe(HUNTER)
   })
   it('with nobody in it put in by another there is no one to pass it to: it keeps his name, as one he stood in does', () => {
     filed('ranger', [RANGER, HEX]); const stood = iid()
@@ -106,6 +164,17 @@ describe('a posting’s Delete that runs by itself on its date, nobody signed in
     runs()
     expect(String(the().by)).toBe(RANGER)
     expect(String((INPUTS.find((r: { iid: string }) => r.iid === stood) as { by?: string }).by)).toBe(RANGER)
+  })
+})
+
+describe('an Undo that brings back an input whose filer was deleted since (D299, D350, D762 (3))', () => {
+  it('goes through: the input is as it was, with his name, and nobody’s to change but a scheduler’s', () => {
+    filed('ranger', [HEX, OUTLAW], { type: 'Duty', start: SAT, title: '' })
+    expect(deleted('saber')).toBe(true)
+    expect(deletePerson(RANGER)).toBeNull()
+    expect(globalUndo().ok).toBe(true)
+    expect([idsOf(the()).map(String), String(the().by)]).toEqual([[HEX, OUTLAW], RANGER])
+    nobodys()
   })
 })
 

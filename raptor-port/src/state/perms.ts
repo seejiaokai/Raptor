@@ -31,6 +31,7 @@ import { INPUTS, inpMeta, typeGroup, isLeave, isSansAvail, needsDoc, peopleOf, i
 import { dayNamedIds } from '../engine/publish'
 import { dayIso } from '../engine/verid'
 import { deriveActor } from '../command/actor'
+import { stampWho } from './inputstamp'
 import { voidedOil } from '../engine/oil'
 import { elogStepId, elogStepUnits, joinRuns, lineDays, lineRuns, type DayRun } from '../engine/editlog'
 import { isHistPage } from '../engine/histclass'
@@ -543,18 +544,20 @@ const filerOf = (pid: string, row: any): boolean =>
 const takesOn = (pid: string, before: any, after: any): boolean =>
   !!before && !!after && idsOf(before).length === 1 && String(onlyNamed(before) ?? '') === pid
   && idsOf(after).length > 1 && holds(after, pid) && String(after.by ?? '') === pid
-/* WHO FILED IT ONCE A PERSON WHO IS DELETED HAS LEFT IT (Fable's read of the one-rule plan, F13; the plan §4.5 "By Saber"):
-   unchanged unless he is its filer; then whoever put in the NEWEST entry that is not his own — so "who may change it" and
-   the bell's OIL question go to someone still involved. ONLY A DELETE PASSES IT ON SO (state/person-delete.ts): a filer who
-   takes HIMSELF out stays its filer (his D4492, 24 Dec 26), so no member's save writes this and the save check excuses none. */
-export function byAfterLeaving(rec: any, pid: string): any {
-  if (!rec || String(rec.by ?? '') !== String(pid)) return rec ? rec.by : undefined
-  let pick: any = null
-  for (const e of peopleOf(rec)) {
-    if (!e || String(e.p) === String(pid) || e.by == null || String(e.by) === String(pid)) continue
-    if (!pick || Number(e.at || 0) >= Number(pick.at || 0)) pick = e
-  }
-  return pick ? pick.by : rec.by
+/* WHO FILED IT, AFTER ITS FILER HAS LEFT: THE ONE ANSWER, asked by every door that takes a person out of an input and by the
+   delete (D759 reading 7, D4492, D4239, D762 reading 3; the rule in words: docs/engine-rules.md, "The filer"). `was`: the
+   input as it stood. `leaving`: who this change takes out of it or, with `deleted`, the man being deleted, in it or not.
+   It passes to the signed-in scheduler whose press this is, and to nobody else. So it is told no name: a door cannot hand it to
+   the wrong person. Until 28 Dec 26 six doors each decided alone, and a delete that ran by itself passed it to whoever had put
+   in the newest person, a man taken out of it or gone included. */
+export function filerAfter(was: any, leaving: readonly any[], deleted = false): any {
+  const by = was ? was.by : undefined
+  if (by == null || by === '' || was.lw) return by                        // none recorded (D56); on a leave the Leave War approved it is who approved it
+  if (!leaving.some(p => String(p) === String(by))) return by             // somebody else left: nothing passes
+  const who = stampWho()                                                  // none for the app's own act, an Undo or a Redo
+  if (who == null || who !== me() || who === String(by) || !mayEditOwnPage()) return by   // nobody's press; he left by himself (D4492); not a scheduler
+  if (deleted && (!memberFilesForOthers(was.type) || inputWhoProblemNow(was, { ...was, by: who }))) return by   // a kind whose filer has no right to pass on; or the admin holds none there
+  return who
 }
 export function filedForOther(pid: string, before: any, after: any): boolean {
   if (!before && !after) return false
@@ -1900,24 +1903,21 @@ export function inputWhoProblem(a: Actor, rows: UnitRows, before: any, after: an
      naming nobody with no stamp is read by its filer's squadron (the placeholder entry's `by`, else the record's), so a
      filer written onto it — 149's Kestrel on 142's meeting — then a bare take-out, landed it on 149's schedule. A changed
      `by`, or placeholder's `by`, on an input that stood before is one more squadron the actor must hold rights in: the
-     new filer's, on the input's first day. Not judged: the actor himself; the handover an admin's DELETE of its filer writes
-     (state/person-delete.ts, byAfterLeaving — a member's save passes no filing on: his D4492); a restore's verified replay, which puts back what its step recorded. */
+     new filer's, on the input's first day. Not judged: the actor himself, which is every passing of it the app writes
+     (`filerAfter`, above); a restore's verified replay, which puts back what its step recorded. */
   const newFilerUnits = (): Array<{ pid: string | null; unit: string }> => {
     if (!was || !is || typeof was !== 'object' || typeof is !== 'object' || replayed) return []
     const d0 = (inputSpanIso(is) ?? [today, today])[0]
     const str = (x: any): string => (x == null ? '' : String(x))
-    const stays = new Set(idsOf(is).map(String))
-    const gone = idsOf(was).map(String).filter(p => !stays.has(p))
-    const handed = new Set(a.role === 'admin' ? gone.map(p => str(byAfterLeaving(was, p))) : [])
     const out: Array<{ pid: string | null; unit: string }> = []
-    const judge = (by: string, free: boolean) => {
-      if (!by || by === me || free) return
+    const judge = (by: string) => {
+      if (!by || by === me) return
       const u = home.on(by, d0)
       if (u) out.push({ pid: null, unit: u })
     }
-    if (str(is.by) !== str(was.by)) judge(str(is.by), handed.has(str(is.by)))
+    if (str(is.by) !== str(was.by)) judge(str(is.by))
     const pb = str(placeholderOf(is)?.by), pw = str(placeholderOf(was)?.by)
-    if (pb !== pw) judge(pb, false)
+    if (pb !== pw) judge(pb)
     return out
   }
   /* (his own part only — the gate's `ownPart`: nothing but his entry differs. Forward,
@@ -5224,7 +5224,7 @@ function planLineViolation(env: CommitEnvelope): string | null {
      and people as saved BEFORE the command, the input's own name, day, people and squadron, signed by the actor, dated now;
      one a reader an input;
    - or, for a scheduler the same save puts IN, the part owed on his own "You were added" line (`joined`): that line there,
-     signed by the actor, with exactly his people after its first part; and no such part on a line nothing owes it to;
+     signed by the actor, with the input's own name and day and exactly his people after its first part; and no such part on a line nothing owes it to;
    - none missing: a delete that leaves a scheduler untold is refused whole. Not asked of what the timeline vouches for
      (an Undo of a filing takes the input away and tells nobody), nor of another device's change;
    - an Undo or Redo: the step's own line taken away, or put back on a man still one of those schedulers, only as the verified
@@ -5272,6 +5272,7 @@ function sqInpLineViolation(env: CommitEnvelope): string | null {
     // any: a stored line's fields are unchecked until here
     const n = c.after as any
     const i = owed.findIndex((l, j) => l.joined && !used.has(j) && l.to === String(n.to) && l.iid === String(n.iid) && String(n.by) === self
+      && l.name === String(n.name) && l.day === String(n.day)
       && deepEqual(l.what, n.what.slice(1).filter((p: any) => p?.k !== 'rbid')))
     if (c.before != null || i < 0) return `a scheduler's line of a shared input nothing in this command owes (${c.collection}/${c.id})`
     used.add(i)

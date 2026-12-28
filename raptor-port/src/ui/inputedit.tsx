@@ -42,7 +42,7 @@ import { rosterOf, rosterToday } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
 import { keyToIso, mondayOf } from './weeknav'
 import { canEditOwn, canEditSched } from '../state/auth'
-import { me, isMe, mayEditInput, mayDeleteInput, mayFileInputFor, membersFileOn, memberFilesForOthers, filerSwitchedOff, filedForOther, mayMovePlace, pageUnit, inputWhoProblemNow } from '../state/perms'
+import { me, isMe, mayEditInput, mayDeleteInput, mayFileInputFor, membersFileOn, memberFilesForOthers, filerAfter, filerSwitchedOff, filedForOther, mayMovePlace, pageUnit, inputWhoProblemNow } from '../state/perms'
 import { accountOfPid, isAdminAccount } from '../state/accounts'
 import { unitById, homeOn, homeChangesOn } from '../state/units'
 import { pageIsHome } from '../state/inputsqn'
@@ -1691,12 +1691,9 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
     const handed = draft.person !== wasPerson && idsOf(r).length <= 1
     const unitWas = inputUnitOf(r)
     if (handed) { if (Array.isArray(r.people)) swapPerson(r, wasPerson, draft.person, stampOf()); else r.person = draft.person }
-    /* …AND WHO FILED IT PASSES TO THE SCHEDULER WHO REPLACES ITS FILER (his D759 reading 7, D755 (2)), as the swap of one man of
-       several does (reassignInput, commitInput). Here, so every door that hands one person's input over has it: its window, its
-       Unavailable row, a medical's question. Until 28 Dec 26 the man replaced stayed its filer, and with D4239 could change and
-       delete it for whoever was put in after him. A man replaced who did not file it leaves the filer as he was.
-       (Whoever reaches here is a scheduler: a member's hand-over was refused above.) */
-    if (handed && me() != null && String(r.by ?? '') === String(wasPerson)) r.by = String(me())
+    /* …and who filed it, where he did (perms.ts filerAfter). Here, so every door that hands one person's input over has it: its
+       window, its Unavailable row, its row on the schedule, a medical's question */
+    if (handed) { const by = filerAfter(r, [wasPerson]); if (by !== r.by) r.by = by }
     /* (handed to ALL AVAIL / ALL alone, it stays on the squadron it was — C3; handed to a man, it follows him) */
     settleStamp(r, unitWas)
     r.type = draft.type; r.allday = draft.allday
@@ -2093,8 +2090,6 @@ export function reassignInput(iid: any, personId: any): boolean {
   if (idsOf(r).length > 1) {
     if (holds(r, personId)) { HOOKS.toast(`${PEOPLE[personId].cs} is already on this input`, 'warn'); return false }
     if (!normalizeInputDraft({ ...draftOf(r), person: personId }, r)) return false
-    /* (who filed it passes to the scheduler who swaps its FILER out — D759 reading 7, as the window's save does it in
-       commitInput; the Opus trial read, claim 9, reproduced red in leavewar/trialread.test.ts) */
     /* (THE OIL QUESTION FIRST — oilFirst, above: the input keeps its ONE answer through this swap, D762, so there is a
        question only where it has none yet; then the swap waits on it and is made with the answer) */
     return oilFirst({
@@ -2102,8 +2097,7 @@ export function reassignInput(iid: any, personId: any): boolean {
       same: x => holds(x, from) && !holds(x, personId),
       make: (x, oil) => {
         if (!saveBatch(() => {
-          const by = me()
-          if (by != null && String(x.by ?? '') === String(from)) { toPeople(x); x.by = String(by) }
+          { const by = filerAfter(x, [from]); if (by !== x.by) { toPeople(x); x.by = by } }
           swapPerson(x, from, personId, stampOf())
           if (oil) x.oil = mergeOil(x, oil)
           stampChanged(x)
@@ -2599,10 +2593,7 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
            documents only), never saw the change */
         const unitWas = inputUnitOf(r)
         if (says && !commitInputEdit(r, { ...draft, person: leadOf(r) }, undefined, undefined, { ...opts, peopleAfter: next })) stop()
-        /* who filed it passes to the scheduler who takes its filer out (D759 reading 7). A filer who takes HIMSELF out, alone,
-           with others or with someone added, stays its filer: he arranged it (his D4492) */
-        const filer = r.by == null ? null : String(r.by)
-        if (filer && gone.includes(filer)) { toPeople(r); if (scheduler && mine != null) r.by = String(mine) }
+        { const by = filerAfter(r, gone); if (by !== r.by) { toPeople(r); r.by = by } }   // who filed it (state/perms.ts)
         for (const p of gone) takePerson(r, p)
         const st: any = added.length ? stampOf() : null
         /* only the person added can be late: his own date, where this save is the input's own window and falls after
@@ -2624,7 +2615,8 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
         if (r.acc === 'u' && isPlaceholderInput(r)) { delete r.acc; markMoved(r) }
         /* THE ONE PERSON OF AN INPUT WHO MAKES IT AN INPUT OF SEVERAL IS WHO FILED THAT (state/perms.ts takesOn — as before
            the build, where the group he made named him its filer): so he can go on changing who is in it, and its OIL
-           question comes to his bell. An admin's add leaves who filed it alone. */
+           question comes to his bell. An admin's add leaves who filed it alone. (A filing,
+           not a passing: see perms.ts filerAfter.) */
         if (!scheduler && mine != null && added.length && !gone.length && have.length === 1 && have[0] === String(mine) && String(r.by ?? '') !== String(mine)) r.by = String(mine)
         if (gone.length || added.length) stampChanged(r)
         /* everyone replaced: the newcomer has not answered, so he is asked when his own day asks (chat 507's row 16: he

@@ -6,14 +6,20 @@
    The schedule's row (ui/reqdoor.ts) and the swap of one man of several (ui/inputedit.tsx reassignInput) passed the filing on; an
    input of ONE person re-pointed by its window, by its Unavailable row or by a medical's question did not, so the man replaced kept a
    filer's right over other people's input. All of them save through commitInputEdit, which passes it on now.
+   The second reads of 28 Dec 26: the schedule's row wrote the scheduler over a filer who was NOT the man replaced, so two doors
+   answered one act differently; and a leave the Leave War approved lost its approver. One function answers for every door
+   (perms.ts filerAfter; its own table: filer-after.test.ts).
    The world and the doors: test-support/shareddelete-bell-kit.ts. */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { withThird, signInAs } from '../test-support/msq-world'
-import { DAY, HEX, OUTLAW, RANGER, SABER, filed, iid, people, the } from '../test-support/shareddelete-bell-kit'
+import { DAY, HEX, HUNTER, OUTLAW, RANGER, SABER, filed, iid, people, the } from '../test-support/shareddelete-bell-kit'
 import { INPUTS, idsOf, leadOf } from '../engine/inputs'
 import { DAYS } from '../engine/data'
-import { commitEditMedChoices, commitEditUpchit, commitInputEdit, draftOf, medAskFor, reassignInput, removeInput } from '../ui/inputedit'
+import { commitEditMedChoices, commitEditUpchit, commitInput, commitInputEdit, draftOf, medAskFor, reassignInput, removeInput, setInpField } from '../ui/inputedit'
 import { rowPut } from '../ui/reqdoor'
+import { leaveInputAt } from '../leavewar/sync'
+import { setBidStates, setCell } from '../leavewar/state/store'
+import { placedFacts } from '../leavewar/ui/placedfacts'
 import { NOTICES } from './notices'
 import { mayDeleteInput, mayEditInput } from './perms'
 import { globalRedo, globalUndo } from '../undo'
@@ -23,17 +29,19 @@ beforeEach(() => { NOTICES.length = 0 })
 const now = () => [idsOf(the()).map(String), String(the().by)]
 const may = () => [mayEditInput(the()), mayDeleteInput(the())]
 
+/* [the door, what was filed for one man, what Saber does: Outlaw in his place] */
+const LEAVE = { type: 'LL', allday: true, sTime: '', eTime: '', title: '' }
+const DOORS: Array<[string, Record<string, unknown>, () => boolean]> = [
+  ['its window', {}, () => commitInputEdit(the(), { ...draftOf(the()), person: OUTLAW })],
+  ['its Unavailable row', { type: 'Other', goes: 'u' }, () => reassignInput(iid(), OUTLAW)],
+  ['a leave’s Unavailable row', LEAVE, () => reassignInput(iid(), OUTLAW)],
+  ['its row on the schedule', { start: '2026-07-15' }, () => {
+    const at = DAYS[2]!.ground.findIndex((g: { src?: string } | null) => !!g && g.src === iid())
+    return at >= 0 && rowPut(`g:2.${at}`, OUTLAW) === 'done'
+  }],
+]
+
 describe('the filing passes to the scheduler who replaces the only person, who filed it (D759 (7), D755 (2))', () => {
-  /* [the door, what Ranger filed for himself, what Saber does] */
-  const DOORS: Array<[string, Record<string, unknown>, () => boolean]> = [
-    ['its window', {}, () => commitInputEdit(the(), { ...draftOf(the()), person: OUTLAW })],
-    ['its Unavailable row', { type: 'Other', goes: 'u' }, () => reassignInput(iid(), OUTLAW)],
-    ['a leave’s Unavailable row', { type: 'LL', allday: true, sTime: '', eTime: '', title: '' }, () => reassignInput(iid(), OUTLAW)],
-    ['its row on the schedule', { start: '2026-07-15' }, () => {
-      const at = DAYS[2]!.ground.findIndex((g: { src?: string } | null) => !!g && g.src === iid())
-      return at >= 0 && rowPut(`g:2.${at}`, OUTLAW) === 'done'
-    }],
-  ]
   for (const [door, over, replace] of DOORS) {
     it(`by ${door}: Saber is its filer, Ranger may not change or delete it, for Outlaw alone or with Hex added; Undo and Redo carry the filer`, () => {
       filed('ranger', [RANGER], over)
@@ -74,13 +82,52 @@ describe('the filing passes to the scheduler who replaces the only person, who f
   })
 })
 
-describe('who filed it is left alone (D759 (7), D4239)', () => {
-  it('a scheduler replaces a man who did not file it: Ranger, who filed it for Hex, keeps it', () => {
-    filed('ranger', [HEX])
-    signInAs('saber')
-    expect(commitInputEdit(the(), { ...draftOf(the()), person: OUTLAW })).toBe(true)
+describe('who filed it is left alone (D759 (7), D4239, D4492)', () => {
+  for (const [door, over, replace] of DOORS) {
+    const leave = over === LEAVE                                              // (a leave for another is an admin's to file)
+    it(`a scheduler replaces a man who did not file it, by ${door}: whoever filed it for him keeps it`, () => {
+      filed(leave ? 'hunter' : 'ranger', [HEX], over)
+      signInAs('saber'); expect(replace()).toBe(true)
+      expect(now()).toEqual([[OUTLAW], leave ? HUNTER : RANGER])
+      if (leave) return
+      signInAs('ranger'); expect(may()).toEqual([true, true])
+    })
+  }
+  it('…and one who took himself out first: Saber drops Outlaw on Hex’s puck, and Ranger may still change and delete it (D4492)', () => {
+    filed('ranger', [RANGER, HEX], { start: '2026-07-15' })
+    expect(people('ranger', [HEX])).toBe(true)
+    signInAs('saber'); expect(DOORS[3]![2]()).toBe(true)
     expect(now()).toEqual([[OUTLAW], RANGER])
     signInAs('ranger'); expect(may()).toEqual([true, true])
+  })
+  /* on a leave the Leave War approved, `by` with `at` is who approved it and when (leavewar/ui/placedfacts.ts) */
+  for (const [door, put] of [
+    ['its Unavailable row', (r: { iid: string }) => reassignInput(r.iid, OUTLAW)],
+    ['its window', (r: { iid: string }) => commitInputEdit(r, { ...draftOf(r), person: OUTLAW })],
+    ['the save of a list of people', (r: { iid: string }) => commitInput(r, draftOf(r), [OUTLAW])],
+  ] as const) {
+    it(`a leave Hunter bid for and approved himself, handed on by ${door}: it still says Hunter approved it`, () => {
+      signInAs('hunter')
+      expect(setCell(HUNTER, DAY, 'LL')).toBe(true)
+      setBidStates([{ personId: HUNTER, date: DAY }], 'approved')
+      const l = leaveInputAt(HUNTER, DAY) as unknown as { iid: string; by?: string; lw?: string }
+      expect([String(l.by), !!l.lw], 'the premise').toEqual([HUNTER, true])
+      const approval = placedFacts(HUNTER, DAY)[0]!.decided!
+      expect(approval.what).toBe('Approved')
+      signInAs('saber'); expect(put(l)).toBe(true)
+      const r = INPUTS.find((x: { iid: string }) => x.iid === l.iid) as typeof l
+      expect([idsOf(r).map(String), String(r.by)]).toEqual([[OUTLAW], HUNTER])
+      expect(placedFacts(OUTLAW, DAY).map(f => f.decided)).toEqual([approval])
+    })
+  }
+  it('one man’s part cut into an input of his own is no taking-out: the rest and his own piece are both still Ranger’s (D759 (4))', () => {
+    filed('ranger', [RANGER, HEX], { type: 'OD', allday: true, sTime: '', eTime: '', title: '' })
+    const was = new Set(INPUTS.map((r: { iid: string }) => r.iid))
+    signInAs('saber')
+    expect(setInpField(the(), 'rmks', 'via Darwin', RANGER)).not.toBe(false)
+    const own = INPUTS.filter((r: { iid: string }) => !was.has(r.iid))
+    expect(own.map((r: { by?: string }) => [idsOf(r).map(String), String(r.by)]), 'his own piece').toEqual([[[RANGER], RANGER]])
+    expect(now()).toEqual([[HEX], RANGER])
   })
   it('a scheduler changes its hours or its words, not its person', () => {
     filed('ranger', [RANGER])

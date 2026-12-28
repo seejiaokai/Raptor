@@ -1637,7 +1637,7 @@ not written, `by` IS the filer, and `commitGroup`, `entriesOf` and `SHARED_FIELD
 facesOf`; (2) stands, on the one record — `inputBreach` also holds the list's own tests (nobody's entry forged or
 re-stamped; taking yourself out is yours, putting yourself in is not; D763) and refuses a member's change to a
 scheduler's mark (D760), and "this change is his own part" is ONE predicate, `ownPart`; (3) stands — and who filed it
-passes on only to a scheduler who takes its filer out, and at a delete of its filer (`byAfterLeaving`): since 28 Dec 26 a
+passes on only to a scheduler who takes its filer out or deletes him, by his own press (`state/perms.ts filerAfter`, which every door asks): since 28 Dec 26 a
 filer who takes himself out stays its filer, and a scheduler's add takes nothing from him (D4492, D4239); (4) is gone — every field of the record is everyone's, and what is one
 person's own is a field of HIS entry in `people` (`by`, `at`, `mod`, `h`). What one record may hold is ONE body,
 `engine/inputs.ts shapeProblem`, held at the save boundary for every command, an Undo's restore included. The seams

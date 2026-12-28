@@ -1840,7 +1840,7 @@ flagged correctly and still swept the man out of the crew palette.
     `HOOKS.inputRow`, and the probe bridge). WHICH row is `engine/overlay.ts requestOfBox`. Its answers are `'none'`
     (not an input's row — written as before), `'done'` (the INPUT was changed in ONE command; the caller writes
     nothing) and `'refused'`. `rowPut`: a person put anywhere on the row JOINS the input; put on the puck of the
-    input's ONLY entry he REPLACES him (D755 (2)) — who filed it passes to whoever did it, the OIL answer is voided
+    input's ONLY entry he REPLACES him (D755 (2)) — who filed it passes to whoever did it only where the man replaced filed it (`perms.ts filerAfter`), the OIL answer is voided
     and asked again, and dragged from a seat elsewhere it is a swap in the same command; already in it, refused
     ("Tally is already on this input"). `rowTake`: a puck taken off LEAVES the input; the last is refused ("Ranger is
     the last on this input — use ✕ to take it off the programme, or delete it in its own window").
@@ -4695,13 +4695,18 @@ D763, D760) — `perms.ts` and `docs/data-model.md` §11 with `INPUT_FILER_NOTE`
   (reading R19).
 - **The filer** changes and deletes it for everyone, also after a scheduler has put someone in (D4239, built 28 Dec 26; the old
   lock, `allPutBy` / `filedWhole` and its sentence, is gone), and after he has taken himself out of it, alone or with others
-  (D4492): `by` stays his, and the save check excuses no change of it (`ownPart`, `inputBreach`). A scheduler who takes the
-  filer out becomes its filer (D759 reading 7), and so does one who replaces him as its only person, by its window, its
-  Unavailable row, its row on the schedule or a medical's question (`commitInputEdit`, `reqdoor.ts replace`); a deleted filer's passes to
-  the admin who deletes him, whether or not he is in it, where any day of it is on or after his last; a delete that runs by
-  itself passes it by `byAfterLeaving`, to whoever put in the newest entry not his own (none: it keeps his name). One for
-  men of a squadron the admin holds no right in stays as it is, and so does a leave the Leave War approved, whose `by` is
-  its approver (`person-delete.ts applyDelete`). What still stops him: the kinds and the members' switch (D655, D658), and
+  (D4492): `by` stays his, and the save check excuses no change of it (`ownPart`, `inputBreach`). It passes on in one case only,
+  answered by the one function every door asks (`state/perms.ts filerAfter`): a scheduler takes its filer out of it, replaces him as
+  its only person, or deletes him, and it is then filed by that scheduler (D759 reading 7) — by its window, its Unavailable row,
+  its row on the schedule, a medical's question or the delete. A scheduler who takes out or replaces a man who did not file it
+  leaves its filer as he was, at every door. It passes to nobody else: not to whoever added someone (D4492), not to a member,
+  not to a man who is gone. A delete passes it only for a kind a member may file for others, where a day of it is on or after
+  his last and the admin holds the right over it; on leave, a medical entry, an upchit and SANS availability `by` is the
+  record of who placed it and is left. A delete nobody presses (a posting on its date) passes nothing. A leave the Leave War
+  approved keeps its `by` through everything: it is who approved it. Where it does not pass, the input keeps his name and has
+  no filer: a scheduler changes it, and its OIL question is on no bell and is met on the day's open OIL list and at the
+  sign-off (D762 reading 3, D711 reading 4, D2294). An Undo that brings back an input whose filer was deleted since leaves it
+  so. A piece cut from an input carries its filer. What still stops him: the kinds and the members' switch (D655, D658), and
   where a scheduler moved it (D1388, D1398). Every scheduler in the squadron but the one who pressed Delete is told once anyone
   has deleted it (D4347, D4490, built 28 Dec 26: `state/notices.ts sqInpLinesOwed`). Why the filer may not, said to him and to everyone who may not
   (`ui/inputedit.tsx sharedRefusal`, D4345): "This is LL, so only an admin can change it for everyone" first, then the switch's

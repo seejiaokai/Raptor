@@ -79,6 +79,8 @@ describe('Undo and Redo, and the save check', () => {
       ['the line missing', () => { NOTICES.splice(NOTICES.indexOf(his()[0]!), 1) }],
       ['another man', () => { what()[1]!.who = [HEX] }],
       ['one man too many', () => { what()[1]!.who = [OUTLAW, HEX] }],
+      ['the day of no such meeting', () => { his()[0]!.day = '2026-07-22' }],
+      ['another meeting’s name', () => { his()[0]!.name = 'Sports' }],
     ]
     for (const [name, tamper] of cases) {
       filed('ranger', brief); added('saber', [OUTLAW]); signInAs('ranger')

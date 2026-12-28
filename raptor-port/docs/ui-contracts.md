@@ -10397,7 +10397,8 @@ above with these — it is left as written:*
   also after a scheduler has put someone in beside others (D4239) and after he has taken himself out of it (D4492), both
   since 28 Dec 26. Every scheduler in the squadron but the one who pressed Delete is told once anyone has deleted it (D4347,
   D4490, built 28 Dec 26: the bell's section). A scheduler who replaces its only person, who filed it, is its filer from
-  then on (D759 reading 7), by any door. An input for several people, or for ALL AVAIL, is nobody's own.*
+  then on (D759 reading 7), by any door; one who replaces a man who did not file it leaves its filer as he was, by any
+  door (`state/perms.ts filerAfter`). An input for several people, or for ALL AVAIL, is nobody's own.*
 - *Someone who is in it but may not change it — he did not file it, or he is the only named person beside ALL AVAIL /
   ALL (D770) — reads it and has ONE thing of his own: "Take me out" (`ui/inputedit.tsx`, `inped-takeout` — a
   `commitInput` with himself left off the list, which that writer lets through for him alone). He adds nobody
