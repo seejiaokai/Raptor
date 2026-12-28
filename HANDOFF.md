@@ -20,6 +20,23 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/checks-each-merge-631 -->
+### CHAT 635 — GITHUB'S CHECKS AT EACH MERGE, STEP 1: built, read and tried; pull request 1098 waits for his "merge live" — written 28 Dec 26, 19:20 (compacted once, about 17:50) — verify before use
+- **Where it started:** chat 631 designed it and he ruled D4700 to D4703, "all as recommended". Chat 635 has step 1 of [CHECKS-EACH-MERGE] only: quick checks while a job is fixed (D4701).
+- **Shipped:** nothing until pull request 1098 is merged (`gh pr view 1098 --json state,mergedAt`); then all of step 1.
+- **What it is:** a draft pull request gets a quick check (about 6 minutes) and can never be merged; marked ready it gets the full one by itself. What fails and then passes with no app file changed is named on the run's page and by `node raptor-port/scripts/ci/unsteady.mjs list`. How a chat uses it: `raptor-port/docs/shipping-steps.md` §"The loop, change by change".
+- **The plan, cleared** (V-0aafbf76): `raptor-port/docs/superpowers/plans/2026-12-28-checks-step1-plan.md`; its §3.4 and §6 are overtaken by `raptor-port/docs/superpowers/briefs/2026-12-28-checks-step1-redesign.md` (a fresh Fable's redesign, D4340; every read, what was taken and what was accepted and why; the trial's results).
+- **Next, in this order:**
+  1. The last full check of pull request 1098 green on its last commit, then his look and "merge live"; the four merge steps.
+  2. Once live: one line to every running chat (D4401), naming the open drafts 884, 1021, 1022, 1076: a draft now gets a quick check only. The next handoff removes the block of `claude/report-notes-616` (merged) and this one.
+  3. [LW-APPROVALS-PHONE-FLAKE], a job of its own that changes the app: a fault, not a test's: the Leave War's phone grid goes blank for a moment (evidence `raptor-port/docs/superpowers/briefs/2026-12-28-grid-goes-blank-after-approvals.md`). A fresh Fable finds the cause. It must be live before the next.
+  4. [RED-MAIN-REFUSED], step 2 of the four; then the wider split and the notes (the order: `raptor-port/docs/superpowers/plans/2026-12-28-checks-each-merge-order.md`).
+- **To tell him with the look:** no real merge was tried in the trial; two of the three unsteady tests were steady already and the third is the fault of 3.
+- **Branch:** `claude/checks-each-merge-631`; worked on in D:/raptor-work/chats/Raptor/confident-lovelace-5df57f; work files D:/raptor-work/635-checks/.
+- **Open questions for him:** none but his look. **Settled with other chats:** none open; chat 630's send-back hook is in force (a report with `Walk:` and `Not checked:` carries `report.mjs`'s print).
+- **Rulings:** none new; D4704 to D4719 are this job's to use · **Walk:** none, no app change · **Next chat number:** 636 (check the live titles) · **Model:** Opus 5.6, high.
+<!-- /now -->
+
 <!-- now:claude/report-notes-616 -->
 ### CHAT 630 (after 616): THE PRINTED CLOSING REPORT, PART B ([REPORT-PRINTED]; his D4643, D4647) — written 28 Dec 26, 15:17 — verify before use
 - **After a compaction: re-read this block, the plan and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).**

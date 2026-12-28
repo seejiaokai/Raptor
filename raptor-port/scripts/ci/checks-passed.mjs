@@ -12,7 +12,7 @@
 //
 //   node checks-passed.mjs changes   < file list   → writes code=true|false to $GITHUB_OUTPUT; exit 1 when docs-guard.yml
 //                                                     no longer says what its held copy says
-//   node checks-passed.mjs verdict                 → reads NEEDS (the run's `needs` as JSON) and EVENT; exit 0 or 1
+//   node checks-passed.mjs verdict                 → reads NEEDS (the run's `needs` as JSON), EVENT and DRAFT; exit 0 or 1
 // Tests: node --test raptor-port/scripts/ci/checks-passed.test.mjs (the Docs guard runs them on every pull request)
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -28,18 +28,31 @@ export const NOTES_ONLY = [
   'raptor-port/scripts/records-merge*',
   '.github/workflows/docs-guard.yml',
 ];
-/** Files under a note's pattern that are NOT notes ([HELD-BY-RUNNERS], his D3392): the register of rules held by
- *  tests names the tests the runner guard must see pass, so a change to it alone still runs every test and the guard
- *  (the plan's F-H2). The push trigger lists them last, after its `!` lines (a test compares the two). */
-export const EXCEPT = ['raptor-port/docs/held-by-tests.md'];
+/** What stands under a note's pattern and is NOT a note, patterns as above, because a test reads it: a change to it alone
+ *  runs every test. The register of rules held by tests ([HELD-BY-RUNNERS], his D3392; the plan's F-H2); since 28 Dec 26
+ *  ([CHECKS-EACH-MERGE] step 1) the documents a test holds against the app or a guard, the guards, and the settings two
+ *  guards' tests read. The push triggers list them last, after their `!` lines (a test compares them). So that this list
+ *  cannot go stale, deploy.yml's test parts download no other .md file: a test that reads one more fails there.
+ *  And everything in the app's public folder, which goes out with the app as it stands, a document there too. */
+export const EXCEPT = [
+  'raptor-port/docs/held-by-tests.md',
+  'raptor-port/docs/data-model.md',
+  'raptor-port/docs/engine-rules.md',
+  'raptor-port/docs/find-your-way.md',
+  'raptor-port/docs/remarks-vocabulary.md',
+  'raptor-port/docs/walk-scripts.md',
+  '.claude/hooks/**',
+  '.claude/settings.json',
+  'raptor-port/public/**',
+];
 /** GitHub's pattern rules: `**` crosses folders, `*` does not. */
 const toRe = (g) => new RegExp('^' + g.split(/(\*\*|\*)/).map((p) => (p === '**' ? '.*' : p === '*' ? '[^/]*' : p.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))).join('') + '$');
-const PATTERNS = NOTES_ONLY.map(toRe);
+const PATTERNS = NOTES_ONLY.map(toRe), READ = EXCEPT.map(toRe);
 
 /** True when every file is a note; an empty list (nothing could be read) is never notes-only — the gates run. */
 export function notesOnly(files) {
   const list = files.map((f) => f.trim()).filter(Boolean);
-  return list.length > 0 && list.every((f) => !EXCEPT.includes(f) && PATTERNS.some((re) => re.test(f)));
+  return list.length > 0 && list.every((f) => !READ.some((re) => re.test(f)) && PATTERNS.some((re) => re.test(f)));
 }
 
 /* 'held-by-runners' ([HELD-BY-RUNNERS], his D3392): the guard that reads which named tests ran and passed. In SPLIT too,
@@ -48,8 +61,11 @@ const GATES = ['pc', 'build', 'unit', 'geometry', 'held-by-runners', 'tracker', 
 const SPLIT = ['build', 'unit', 'geometry', 'held-by-runners', 'tracker'];
 
 /** { ok, why } for a run's `needs`. A job skipped by its condition reports success to GitHub, so a skipped gate is
- *  never taken as a pass: a code change passes only when the PC's whole run, or every split job, passed. */
-export function verdict(needs, event) {
+ *  never taken as a pass: a code change passes only when the PC's whole run, or every split job, passed.
+ *  A DRAFT GETS A QUICK CHECK (his D4701): its build and its code check. That is never enough to go live. Three things keep
+ *  it so: GitHub merges no draft; on a draft this job bears another name than the one GitHub requires (deploy.yml); and
+ *  the first job's answer, `quick`, must say what GitHub's own event says, `draft`, or nothing passes. */
+export function verdict(needs, event, draft) {
   const n = needs && typeof needs === 'object' ? needs : {};
   const r = (k) => (n[k] && n[k].result) || 'missing';
   if (r('changes') !== 'success') return { ok: false, why: `the first job, which decides what changed, ended "${r('changes')}"` };
@@ -57,9 +73,14 @@ export function verdict(needs, event) {
   if (bad.length) return { ok: false, why: `${bad.map((k) => `${k} ${r(k)}`).join(', ')}` };
   // only a plain "false" is notes only: a first job that passed without writing its answer (its step id or output
   // renamed) would otherwise skip every gate and pass (the Opus read, 8 Nov 26)
-  const code = String(n.changes.outputs && n.changes.outputs.code);
+  const code = String(n.changes.outputs && n.changes.outputs.code), quick = String(n.changes.outputs && n.changes.outputs.quick);
+  if (!['true', 'false'].includes(quick) || quick !== String(draft)) return { ok: false, why: `the first job and GitHub do not both say whether this is a draft (quick "${quick}", draft "${draft}")` };
   if (code === 'false') return { ok: true, why: 'notes only — the gates skip a change of only notes' };
   if (code !== 'true') return { ok: false, why: `the first job gave no answer on what changed (code "${code}")` };
+  if (quick === 'true') {
+    const lacks = ['build', 'code-check'].filter((k) => r(k) !== 'success');
+    return lacks.length ? { ok: false, why: lacks.map((k) => `${k} ${r(k)}`).join(', ') } : { ok: true, why: 'quick check passed: not enough to go live. Mark the pull request ready for its full check' };
+  }
   if (r('pc') !== 'success' && !SPLIT.every((k) => r(k) === 'success')) {
     return { ok: false, why: `no whole gate run passed (pc ${r('pc')}; ${SPLIT.map((k) => `${k} ${r(k)}`).join(', ')})` };
   }
@@ -91,14 +112,48 @@ export function heldLines(file, text) {
     return keep;
   });
 }
-/* the job name GitHub requires, in any spelling of the line; the gates are not held, so one of them could take it */
-const NAMED = /^\s*["']?name["']?\s*:\s*["']?checks passed["']?\s*(#.*)?$/;
+/* the job name GitHub requires, in any spelling of the line and inside an expression too; the gates are not held, so one of them could take it */
+const NAMED = /^\s*["']?name["']?\s*:.*checks\s+passed/i;
+/* the names that are no plain words, each known letter for letter and its own job's alone */
+const KNOWN = {
+  unit: "    name: unit (${{ matrix.project }}${{ matrix.shard && format(' {0}', matrix.shard) || '' }})",
+  geometry: "    name: geometry (${{ matrix.project }}${{ (matrix.shard || matrix.part) && format(' {0}', matrix.shard || matrix.part) || '' }})",
+  'checks-passed': "    name: ${{ github.event.pull_request.draft && 'quick check only' || 'checks passed' }}",
+};
+const PLAIN = /^ {4}name: [A-Za-z0-9][A-Za-z0-9 (),'-]*$/;
+/** '' when deploy.yml has the one shape in which no job's name can say anything but what it seems to; else the line that has not. It does not
+ *  look for bad spellings, which have no end: it asks that "jobs:" stands once, that a job opens alone on its line, two spaces in, with its own keys
+ *  exactly four in and plain, and that a name is one line of plain words, or that job's known one. It catches a slip: whoever may edit
+ *  deploy.yml may edit this file too. */
+export function oddShape(text) {
+  const all = text.split(LINE_END).filter((l) => !/^[ \t]*(#|$)/.test(l)), from = all.indexOf('jobs:');
+  if (from < 0 || all.filter((l) => /^["']?jobs["']?\s*:/.test(l)).length !== 1) return 'it has not one single line "jobs:"';
+  const lines = all.slice(from + 1), show = (why, l) => `${why}, ${JSON.stringify(l)}`;
+  let job = null, named = false;
+  for (const [i, l] of lines.entries()) {
+    const next = lines[i + 1] ?? '', depth = /^ */.exec(l)[0].length;
+    if (depth < 4) {
+      job = /^ {2}([a-z][a-z0-9-]*):$/.exec(l)?.[1]; named = false;
+      if (!job) return show('it has a job that does not open alone on its line', l);
+      if (!/^ {4}\S/.test(next)) return show(`the keys of its job "${job}" do not stand four spaces in`, next);
+    } else if (depth === 4) {
+      if (!/^ {4}[a-z][a-z-]*:( |$)/.test(l)) return show(`its job "${job}" has a line that is no plain key`, l);
+      if (!/^ {4}name:/.test(l)) continue;
+      if (named) return show(`its job "${job}" has two names`, l);
+      named = true;
+      if (/^ {5}/.test(next) || (l !== KNOWN[job] && (job === 'checks-passed' || !PLAIN.test(l) || /checks\s+passed/i.test(l)))) return show(`its job "${job}" has a name that is not plain words on one line`, l);
+    }
+  }
+  return '';
+}
 /** '' when the workflow's text says what its copy says; else the first line that differs, and what to do about it. */
 export function differs(file, text, copy) {
   const named = text.split(LINE_END).filter((l) => NAMED.test(l)).length;
   if (file === DEPLOY && named !== 1) return `${file} names ${named} jobs "checks passed", the name GitHub requires (D4270). Give that name to the job "checks-passed" and to no other job`;
   const now = heldLines(file, text), was = heldLines(file, copy);
   const at = Array.from({ length: Math.max(now.length, was.length) }, (_, i) => i).find((i) => now[i]?.[0] !== was[i]?.[0]);
+  const odd = at === undefined && file === DEPLOY && oddShape(text);
+  if (odd) return `${file}: ${odd}. Another spelling could say "checks passed", the name GitHub requires (D4270). Write it out as the other jobs have it`;
   if (at === undefined) return '';
   const show = (x) => (x ? `line ${x[1]}, ${JSON.stringify(x[0])}` : 'its end');
   return `${file} is what a check GitHub requires rests on (D4270), and it no longer says what its held copy says. The workflow has ${show(now[at])} where ${basename(copyOf(file))} has ${show(was[at])}. If this change is meant, make the same change in raptor-port/scripts/ci/${basename(copyOf(file))}, in this pull request; if it is not, put the workflow back as it was`;
@@ -122,7 +177,7 @@ if (process.argv[1] && basename(process.argv[1]) === basename(fileURLToPath(impo
   } else if (mode === 'verdict') {
     let needs = null;
     try { needs = JSON.parse(process.env.NEEDS || 'null'); } catch { needs = null; }
-    const v = verdict(needs, process.env.EVENT);
+    const v = verdict(needs, process.env.EVENT, process.env.DRAFT);
     console.log(`${v.ok ? 'PASSED' : 'FAILED'}: ${v.why}`);
     process.exit(v.ok ? 0 : 1);
   } else {

@@ -369,7 +369,7 @@ export const say = {
         'Cannot push from here? Run the breaks whose tests are one file by their numbers (each is a small job), or name the list in your report for the host.')
     } else {
       lines.push(`PC DOOR — NOT RUN HERE (D4430): the pull request's own run does this (${kind}).`,
-        'Push, never while its checks are running, and read its run; with no pull request into main, open one (a branch without one, or based on another branch, runs no checks).',
+        'Push, never while its checks are running, and read its full run (a draft\'s quick check does not hold this: mark it ready); with no pull request into main, open one (a branch without one, or based on another branch, runs no checks).',
         'Cannot push from here? Name it in your report for the host.')
     }
     if (facts.warning) lines.push(facts.warning)

@@ -17,8 +17,17 @@ on:
       - '!raptor-port/scripts/records-merge*'
       - '!.github/workflows/docs-guard.yml'
       - 'raptor-port/docs/held-by-tests.md'
+      - 'raptor-port/docs/data-model.md'
+      - 'raptor-port/docs/engine-rules.md'
+      - 'raptor-port/docs/find-your-way.md'
+      - 'raptor-port/docs/remarks-vocabulary.md'
+      - 'raptor-port/docs/walk-scripts.md'
+      - '.claude/hooks/**'
+      - '.claude/settings.json'
+      - 'raptor-port/public/**'
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
 permissions:
   contents: read
@@ -32,6 +41,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       code: ${{ steps.c.outputs.code }}
+      quick: ${{ github.event_name == 'pull_request' && github.event.pull_request.draft }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,7 +60,7 @@ jobs:
             echo "code=true" >> "$GITHUB_OUTPUT"
           fi
   checks-passed:
-    name: checks passed
+    name: ${{ github.event.pull_request.draft && 'quick check only' || 'checks passed' }}
     needs: [changes, pc, build, unit, geometry, held-by-runners, tracker, code-check]
     if: always() && github.event_name == 'pull_request'
     runs-on: ubuntu-latest
@@ -66,4 +76,5 @@ jobs:
         env:
           NEEDS: ${{ toJSON(needs) }}
           EVENT: ${{ github.event_name }}
+          DRAFT: ${{ github.event.pull_request.draft }}
         run: node raptor-port/scripts/ci/checks-passed.mjs verdict

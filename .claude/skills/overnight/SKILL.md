@@ -220,6 +220,9 @@ and checked, so a short night leaves that pull request as its checked jobs.
   walk or the read, whichever is first (D1086); stop watching it at once. Write, commit and push the block BEFORE opening it (the block names the pull request "to
   be opened"), then open it and push nothing more until step 1's command shows no run of the last pushed commit going
   — read it again a few minutes after a push: GitHub has listed a push's runs five minutes late.
+  Make it a draft before the first fix is pushed (`gh pr ready <n> --undo`, a quick check each push) and ready again after the
+  last (`gh pr ready <n>`, the full check), the night's block pushed first if that branch carries it: `raptor-port/docs/shipping-steps.md` §"The loop" (D4701). A night ends with each built
+  job ready and its full check green, or the morning report says it is not.
   A job cut from another unmerged branch gets none at night: the morning report
   offers him one pull request carrying the related work (D822).
 - **Stop starting new jobs** when the time he gave is nearly up (keep the last hour for the report), or when his
@@ -231,18 +234,21 @@ and checked, so a short night leaves that pull request as its checked jobs.
   block before it runs out, and carry on after it resets. A job half built at a stop is committed, pushed and written
   into the block as unfinished — never left in a state its tests do not describe.
 - **Never** what the head says the command is not, nor a job step 4 holds that his reply did not settle, nor a second
-  notification. If truly blocked — nothing he selected can continue — that is the one
+  notification, but for a failed repeat of a merge the link already shows, told at once (D4638). If truly blocked — nothing he selected can continue — that is the one
   notification.
 
 ## Part 3 — the morning report
 
-- **Read every pull request's checks first** (step 1's command), so the report never says green on a guess.
-- **The block in `HANDOFF.md`** is rewritten by the session-handoff guide, and pushed. The guard goes back on:
+- **The block in `HANDOFF.md`** is rewritten by the session-handoff guide, and pushed before the pull request whose branch
+  carries it is marked ready for its last full check.
+- **Then read every pull request's checks on its last pushed commit** (step 5 of §"The loop" in `shipping-steps.md`), so the report
+  never says green on a guess. Had something to be pushed after all, read them again. The guard goes back on:
   `node "$(git rev-parse --show-toplevel)/.claude/hooks/compact-ready.mjs" --back` (D872). Then, as the run's last
   command, the branch is released in this checkout (`git switch --detach`), so the morning chat's switch to it works
   (D975). If he then gives this chat more work (his answers, a fix), it switches back first (`git switch
   claude/<name>`); if a new chat already holds the branch, the work goes to that chat.
-- **One notification**, one line: done, or blocked, and where to look.
+- **One notification**, one line: done, or blocked, and where to look. Besides it only a failed repeat of a merge the link already
+  shows, told at once (D4638).
 - **The report**, short, plain words, in this order:
   1. what is ready for his look — per job: what it does in the app, the preview link, the pictures (several pictures go
      as one Artifact page, sharp, tap to zoom); a list written during the night — differences from a drawing, findings —
@@ -285,5 +291,5 @@ and checked, so a short night leaves that pull request as its checked jobs.
 - [ ] Every job has its evidence sheet with a `Walk:` line, or is reported as not checked.
 - [ ] All owed reads listed by the Part 1 rule, including missing required code seats (D4341).
 - [ ] Every new ruling is recorded; the `Rulings:` line is filled.
-- [ ] One notification sent, no more. Nothing merged, unless he gave "auto merge live" for the night (D1093, D1980);
+- [ ] One notification sent, no more, but for a failed repeat of a merge the link already shows (D4638). Nothing merged, unless he gave "auto merge live" for the night (D1093, D1980);
       nothing pushed to `main`.
