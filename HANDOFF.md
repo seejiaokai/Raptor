@@ -101,7 +101,7 @@ the later merge keeps both (D78).
 - **Told to him already:** keep off ↺ Reset layout, and draw or change no lines, on a chart he cares about until this is live. **To tell him before "merge live" (D464):** export a copy first; "Revert edits only" also drops the lines, bends and fonts he added; a saved Reset is final; each turned test (D4503).
 - **After it is live:** offer him a fresh copy of the stand-alone Tracker for his colleague (`D:/raptor-work/Tracker-standalone.zip` and its folder have the faults; LEAVE both until he says).
 - **For the tally:** third read: Astra 13 finds (8 STOP), Opus 12 (4 STOP), about 475,000 tokens. Fable's two views about 318,000 and 397,000 tokens; Astra's view 6 breaks, 4 reproduced by the host (1, 2, 3, 6).
-- **Branch:** `claude/nostalgic-tu-23cd72`, `main` in to 28 Dec 16:30, no pull request. **Running:** none. **Rulings:** D4672, D4673 (free here: D4674 to D4679, check every branch). **Walk:** none yet. **Not checked:** the fourth version by any reader; anything in the running app. **Reads owed:** none beyond step 1. **Next chat number:** 647 (live titles ran to 645 at 23:55; check them).
+- **Branch:** `claude/nostalgic-tu-23cd72`, `main` in to 28 Dec 16:30, no pull request. **Running (chat 646, since 29 Dec 26, 00:03):** step 1's two readers, orders and reports in `D:/raptor-work/646/readers/` (`plan4-*`), their copies `D:/raptor-work/646/read-A` and `read-O`. Chat 636 is archived. **Rulings:** D4672, D4673 (free here: D4674 to D4679, check every branch). **Walk:** none yet. **Not checked:** the fourth version by any reader; anything in the running app. **Reads owed:** none beyond step 1. **Next chat number:** 647 (live titles ran to 645 at 23:55; check them).
 <!-- /now -->
 
 ## Next, in order
