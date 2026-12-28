@@ -84,6 +84,8 @@ A fresh Opus held version 1 on two rulings: it reached ordinary talk (D4643; now
 
 **After the first reads of the code (28 Dec, about 15:20), version 3.** Opus: "PR" and "merging" were not seen; an old print quoted in an answer came back, though his ruling leaves ordinary talk alone, so rule 3 now holds for a closing report alone; §9 did not say what else sends a report back; the night guide and the guide for chats without hooks name the print too. Astra: a table's cells, numbers and other dress; a code box begun on a list's line; a saved print dated ahead or cut off; one print pasted into another; a long message whose signs were cut in two on their way in; a message of empty lines that took it past its 10 seconds; another copy of the project taken for GitHub. All taken, in one rewrite that reads line by line.
 
-**The guides' lines, as written:** the one for How we work was left out: that page is full, and `record-decisions.md`, which every chat loads too, says the same. The when-needed guide's was cut to fit.
+**After the second reads (15:40):** Opus: nothing stops it; Astra: four stops, all dress that no real message of 4,983 wears, or a folder whose link is not GitHub's (all 19 here are). Left as they are, listed in the backlog item. The ten jobs of section 9 and what ends them are the agent's reading, not his ruling: to tell him.
+
+**The guides' lines, as written** (they win over section 5; §9 also says what else comes back): the one for How we work was left out: that page is full, and `record-decisions.md`, which every chat loads too, says the same. The when-needed guide's was cut to fit.
 
 Files it changes: .claude/hooks/report-printed.mjs, .claude/hooks/report-printed.test.mjs, .claude/settings.json, raptor-port/scripts/report.mjs, raptor-port/scripts/report.test.mjs, .github/workflows/docs-guard.yml, raptor-port/scripts/ci/docs-guard.held.yml, raptor-port/docs/file-map.md
