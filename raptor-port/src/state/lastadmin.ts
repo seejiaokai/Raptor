@@ -48,8 +48,8 @@ type PersonOf = (pid: string) => any
    the squadron it was given in, so an admin who moved squadron is a member of the one he joined and is not counted as
    its admin — Kestrel, 149's only admin, was let be suspended once Hunter had arrived from 142). A master admin's level
    is admin wherever he is at home. */
-const isAdmin = (x: LockAccount, person: PersonOf): boolean => isAdminRole(x) && x.pid != null && onRoster(person(String(x.pid)))
-export const canSignIn = (x: LockAccount, person: PersonOf): boolean => isAdmin(x, person) && x.on !== false
+const adminHeld = (x: LockAccount, person: PersonOf): boolean => isAdminRole(x) && x.pid != null && onRoster(person(String(x.pid)))
+export const canSignIn = (x: LockAccount, person: PersonOf): boolean => adminHeld(x, person) && x.on !== false
 const able = (l: readonly LockAccount[], person: PersonOf): LockAccount[] => l.filter(x => canSignIn(x, person))
 const atHome = (x: LockAccount, u: string, d: string, r: UnitRows, fallback: string | null): boolean => homeUnitOn(r, String(x.pid), d, fallback) === u
 const home = (x: LockAccount, u: string, d: string, r: UnitRows, fallback: string | null): boolean =>
@@ -66,7 +66,7 @@ export function plannersOn(rows: UnitRows, accounts: readonly LockAccount[], per
 /* has it an admin of its own on `date`, his man on the roster, WHETHER OR NOT his sign-in is suspended — the reminder's
    question (D4720's choice: a suspended one still ends it, his row showing it); a master admin at home counts */
 export const hasOwnAdmin = (rows: UnitRows, accounts: readonly LockAccount[], person: PersonOf, unit: string, date: string, fallback: string | null): boolean =>
-  accounts.some(x => isAdmin(x, person) && home(x, unit, date, rows, fallback))
+  accounts.some(x => adminHeld(x, person) && home(x, unit, date, rows, fallback))
 
 export function lastAdminBreach(w: LockWorld): LockBreach | null {
   const ableB = able(w.acctB, w.personB), ableA = able(w.acctA, w.personA)
