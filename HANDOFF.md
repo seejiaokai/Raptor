@@ -20,6 +20,16 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/plan-not-last-admin-632 -->
+### CHAT 632: PLAN NEVER COUNTS AS A SQUADRON'S LAST ADMIN (C10, his D4639) — written 28 Dec 26, 15:25 — verify before use
+- **After a compaction: re-read this block, the brief below and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).**
+- **Where it stands:** the drawing, not yet made. The design, every word, the question, the pictures wanted and the build's traps: `raptor-port/docs/superpowers/briefs/2026-12-28-plan-not-last-admin-drawing.md`. No app code is changed.
+- **Next, in order:** (1) this copy's own packages (`npm run pc -- ci` from `raptor-port`, its log in `D:/raptor-work/632/`) and a build into `D:/raptor-work/632/built-main`; (2) a helper draws the pictures and the page to the brief; (3) a fresh Opus reviews the words, a different fresh one clears the page (`ask-gate.mjs hold`); (4) to him, with the readings on D4639's row; (5) his answers recorded, then the plan, its two reads, the build, the FULL check, the pull request.
+- **Before touching `state/perms.ts` or `state/accounts.ts`:** message chat 624 (pull request 1090); it keeps the parts listed in `D:/raptor-work/622/c10/keep-out.md`. The design on `claude/plan-holder-master-622` is not used. Every other multi-squadron fix stays held.
+- **Reading files here is dear:** opening a file under `raptor-port/src/ui`, `src/leavewar` or `src/state` loads several area pages; this chat was at 80% before drawing anything. Give the wide reading to helpers.
+- **Rulings:** none yet; take numbers after a check of every branch (`DECISIONS.md`) · **Walk:** none yet (no app change) · **Reads owed:** none · **Next chat number:** 633 · **Model:** Opus 5.6, high.
+<!-- /now -->
+
 <!-- now:claude/printed-report-616 -->
 ### CHAT 616: ONE STANDARD, PROOF BEFORE "CHECKED" ([PLAN-GATE] live as a trial, then [REPORT-PRINTED] part A; his D4643, D4647) — written 28 Dec 26, 12:34 — verify before use
 - **After a compaction: re-read this block, the guide in use and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).**
