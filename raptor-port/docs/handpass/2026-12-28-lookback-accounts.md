@@ -44,6 +44,13 @@ Three fresh Opus walkers in Claude's cloud, on high thinking, blind to each othe
 | Two: the cards, the Leave War, a published day, Quals, LATE | B1 to B16, 16 | 15 pass; B1 fails in one window (a SANS commitment's: its card hangs below the short window) | 713 |
 | Three: the breaker | C1 to C20, 20 | 17 pass, 2 only recorded (C14, C15), and the hunt (C20): three small finds | 889 |
 
+**After each round of fixes,** a fresh Opus walker on his PC, only what the round touched:
+
+| Walk | Build | Rows | Result | Pictures |
+|---|---|---|---|---|
+| Re-walk 1 | `29e03323d4` | R1 to R8 | 7 pass; R4 fails: the question scrolls off with the button it hangs from (a Leave War sheet 240 high; an opened day of 13 inputs) | 391 |
+| Re-walk 2 | `e9127a71cb` | S1 to S8, R4's cases among them | all pass, but a third quick press off the card closes the question (safe, nothing deleted; filed) | 424 |
+
 ## Carried by tests
 | Case | Test | What it proves |
 |---|---|---|
@@ -72,6 +79,10 @@ Three fresh Opus walkers in Claude's cloud, on high thinking, blind to each othe
 | `onerecord-perms`, a member who filed a duty for two others | nobody but those in it told of the delete | the squadron's schedulers too | D4347, D4490 |
 | `msq-s4-posting` PT5, `postout-date-delete`, `e2e/msq-s4-posting-leavewar`, `e2e/inputs-leavewar-question-cards` | the posting's Delete dashed grey | red | D4660 |
 | `shareddelete-bell` (written tonight), a man given an input of his own by a hand-made save | nothing owed | the scheduler's line owed | D4493 |
+| `msq-input-member-who-for`, Hex's duty turned to himself in the pop-up | refused | saved | D763, D4239 |
+| `askcard-fixread`, a second press at once ON the card | it answers | it answers nothing | D4347, D287 (3) |
+| `shareddelete-filergone`, a posting that deletes a man on its date | his filings pass to a scheduler | they keep his name | D759 (7), D4492 |
+| the words where ALL AVAIL stays on a SANS man's input | "counts you only when you are on the programme" | "only when you are free and on the programme that day" | D2329, D4345 |
 
 ## Found on the way
 Fixed in this job, each shown by a failing test first (`D:/raptor-work/624/fix1/`):
@@ -88,9 +99,19 @@ Fixed in this job, each shown by a failing test first (`D:/raptor-work/624/fix1/
 | The window carried to the schedule said its people are changed on the Inputs page, over a people picker that worked | walker three |
 | Two of the project's source scans were red: a role compared, and the inputs read, in the wrong file | GitHub |
 
+Then, by the reads and re-walks of the fixes themselves:
+
+| What a person met | Found by | Cured |
+|---|---|---|
+| A double tap on Delete, on a screen so short that the card covers its button, deleted for everyone | both Astras | a fresh Fable's redesign: the press that raised a question never answers it |
+| The question left the screen with the button it hung from | both Astras, re-walk 1 | the same redesign: the card stays whole inside what shows |
+| A filing passed to a deleted man, back to the man taken out, or to the wrong scheduler | all three readers | a fresh Fable's redesign: one rule, `perms.ts filerAfter` |
+| An approved leave made a Meeting kept its approval, unseen: Hunter could change Outlaw's Meeting, and nobody could be added to it | all three readers | two fresh designs, the same answer: the approval ends with the leave (D4597) |
+
 Filed, not fixed: the list in `OUTSTANDING.md` [SHARED-INPUT-SMALL].
 
 ## The reads
 **The joined work (`9a722d88e6`):** two Astra sessions and one Opus with the security read, blind to each other and to the walks. Astra 1: three finds; Astra 2: four, two of them the same; Opus: two small ones, the rights sound, no test weakened, nobody newly sees what he should not. All reproduced and fixed, above.
+**Each round of fixes** was read alone, by two fresh Astra sessions and a fresh Opus, blind: round 1 (`29e03323d4`), round 2 (`e9127a71cb`), round 3 (`cb0f7dc46f`). Their finds are above or filed. After round 3 no reader found a right gained or lost.
 
 ## What was not walked, and why
