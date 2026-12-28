@@ -200,7 +200,7 @@ test('MADE UP: a step after the merge that failed, by GitHub\'s or Vercel\'s own
 
 test('MADE UP: nothing done yet, and what could not be read is said apart', () => {
   assert.equal(live({ checks: [], guard: [], link: [], vercel: null }), `Live: NOT CHECKED. ${AT} Done: nothing yet. Not done yet: the checks, GitHub's link, the document check. Could not be read: Vercel.`)
-  for (const not of [{ shown: null }, { served: null }]) assert.equal(live(not), `Live: NOT CHECKED. ${AT} Done: the checks, the document check, Vercel. Could not be read: GitHub's link.`)
+  assert.equal(live({ shown: null }), `Live: NOT CHECKED. ${AT} Done: the checks, the document check, Vercel. Could not be read: GitHub's link.`)
   assert.equal(live({}, null), `Live: NOT CHECKED. ${AT} Done: nothing yet. Could not be read: the list of its files.`)
 })
 
@@ -209,7 +209,7 @@ test('MADE UP: a build Vercel\'s daily limit refused is behind, never done, and 
   assert.equal(live({ vercel: LIMIT }, NOTE), 'Live: yes, merged 28 Dec 03:00. Done: the document check. Vercel is behind: its daily limit refused the build.')
   const again = (status, conclusion) => ({ ...shows('early'), checks: [{ ...passed(T, U)[0], status, conclusion }] })
   assert.equal(live(again('in_progress', null)), `Live: NOT CHECKED. ${AT} Done: GitHub's link, the document check, Vercel. Not done yet: the checks.`, 'on the link early is not live')
-  assert.equal(live(again('completed', 'failure')), `Live: FAILED. ${AT} The checks: its own repeat ended in failure; the link already shows it.`)
+  assert.equal(live(again('completed', 'failure')), `Live: FAILED. ${AT} The checks: ended in failure; the link already shows it.`)
   assert.equal(live({ vercel: LIMIT, link: [] }), `Live: NOT CHECKED. ${AT} Done: the checks, the document check. Not done yet: GitHub's link. Vercel is behind: its daily limit refused the build.`)
   assert.equal(live({ vercel: LIMIT, shown: null }), `Live: NOT CHECKED. ${AT} Done: the checks, the document check. Could not be read: GitHub's link. Vercel is behind: its daily limit refused the build.`)
 })
@@ -505,7 +505,7 @@ test('gather: to "Live: yes", GitHub answering only for the right project, its w
     [`${api}git/blobs/${blob} -H Accept: application/vnd.github.raw`, OK(raw)], [`${api}commits/${DONE}/status`, OK('{"statuses":[{"context":"Vercel","state":"success","description":"Deployment has completed"}]}')],
     [`${api}compare/${DONE}~1...${DONE}`, NO(1, 'taking too long')], [`${api}git/ref/heads/main`, OK(JSON.stringify({ object: { sha: MAIN } }))]]), w = world({}, MERGED), other = [], pages = []
   const run = async (c, a) => { const q = [c, ...a].join(' '); if (c !== 'gh' || a[0] === 'pr') return w.run(c, a); if (!answers.has(q)) other.push(q); return answers.get(q) ?? NO(1) }
-  const f = await asks({ run }, { get: async url => { pages.push(url.replace(/\?.*/, '')); return { ok: url.startsWith('https://o.github.io/r/main-link.json?'), text: async () => raw } } })
+  const f = await asks({ run }, { get: async url => { pages.push(url.replace(/\?.*/, '')); return { ok: url.startsWith('https://o.github.io/r/main-link.json?'), arrayBuffer: async () => new TextEncoder().encode(raw).buffer } } })
   assert.deepEqual(other, []); assert.deepEqual(pages, ['https://o.github.io/r/main-link.json'])
   assert.deepEqual(f.lines, ['Job 7: x', 'Live: yes, merged 28 Dec 03:01. Done: the checks, GitHub\'s link, the document check, Vercel.', PLAN])
 })

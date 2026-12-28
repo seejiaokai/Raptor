@@ -139,7 +139,7 @@ Rejected: Opus's three hand-over rules with the wide grammar (sound by his 102,0
 - A read that fails or cannot be parsed is asked three times, 10 seconds apart; a clear "no" is never asked again. Anything still unread is "not proved". The reason goes to the log and the step summary. The link then waits for main's own run, as today.
 - **After the build, before the write:** `early-link.mjs still` reads 5 and 6 again; "no" skips the publish.
 - On `workflow_run` and by hand the job's lines are exactly today's; the early proof is never used there.
-- `mainLinkGo` is not changed. After a green repeat the normal route publishes the same commit: `unchanged`.
+- (Replaced: `2026-12-28-live-check-redesign.md`.) `mainLinkGo` is not changed. After a green repeat the normal route publishes the same commit: `unchanged`.
 
 **Tests** (`scripts/ci/early-link.test.mjs`, run by a new step in the `build` job, so `docs-guard.yml` and `raptor-port/scripts/ci/docs-guard.held.yml` do not change): each proof failing alone; notes-only run (`build` skipped); a fork; a squash; first parent not `BEFORE`; two records; record of another tree; 31 jobs over two pages; a failed and a cancelled repeat, at the decision and at `still`; main moved on; a re-run with old start times; unread answers.
 
