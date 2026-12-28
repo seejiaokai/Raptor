@@ -4852,8 +4852,13 @@ test('the event window: no gap before a published day is named, and the dates an
   expect(await moved(still), 'the line come').toBe(false)
   await press(tid('event-day-2026-01-20')); await press(tid('event-day-2026-01-21'))
   expect(await moved(still), 'more dates').toBe(false)
-  /* the presets are out of sight by now on the short screen: swiped back to them first, as he would */
-  await tid('event-quick-1').scrollIntoViewIfNeeded()
+  /* the published day again, so the line stands when Off day is pressed and is seen to go */
+  await press(tid('event-day-2026-01-13'))
+  expect((await line())[0], 'the line back').toContain('Tue 13 Jan')
+  /* the presets are out of sight by now on the short screen: swiped back to them first, as he would, to just under the window's top, so that a move either way would
+     show. Playwright's own scroll left the button half under the window's heading in GitHub's letters, and its tap then scrolled once more before the finger landed:
+     read as the app's move (29 Dec 26) */
+  await tid('event-sheet').evaluate(s => { s.scrollTop = 20 })
   const back = await at()
   await press(tid('event-quick-1'))
   expect([await line(), await moved(back)], 'an Off day: the line gone, its room kept').toEqual([['', tall], false])
