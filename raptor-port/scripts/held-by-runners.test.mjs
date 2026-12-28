@@ -328,12 +328,14 @@ test('Fable 21: a unit result with no title of its own is never matched by its d
   assert.equal(fails(register(['src/a.test.ts', 'D1 it holds']), run({ unit1: [f] })).length, 1)
 })
 
-test('the real deploy.yml names twelve unit legs and eight browser legs — the scheduler\'s four split by time, the phone set in two', async () => {
+test('the real deploy.yml names fourteen unit legs and nine browser legs — the scheduler\'s five split by time, the phone set in two', async () => {
   const { readFileSync } = await import('node:fs')
   const yml = readFileSync(new URL('../../.github/workflows/deploy.yml', import.meta.url), 'utf8')
-  assert.equal(legsOf(yml, 'unit').length, 12)
+  assert.deepEqual(legsOf(yml, 'unit'), [
+    ...Array.from({ length: 10 }, (_, i) => `unit-raptor-${i + 1}of10`), ...Array.from({ length: 4 }, (_, i) => `unit-leavewar-${i + 1}of4`),
+  ])
   assert.deepEqual(legsOf(yml, 'geometry'), [
-    'geometry-raptor-part1of4', 'geometry-raptor-part2of4', 'geometry-raptor-part3of4', 'geometry-raptor-part4of4',
+    'geometry-raptor-part1of5', 'geometry-raptor-part2of5', 'geometry-raptor-part3of5', 'geometry-raptor-part4of5', 'geometry-raptor-part5of5',
     'geometry-lw-phone-1of2', 'geometry-lw-phone-2of2', 'geometry-lw-desktop-1of2', 'geometry-lw-desktop-2of2',
   ])
 })

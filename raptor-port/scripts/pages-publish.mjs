@@ -9,7 +9,7 @@
  * Called by `.github/workflows/pages.yml` only: a chat never pushes gh-pages by hand any more (the old one-preview-at-a-
  * time force-push would wipe the main link and every other preview).
  *
- *   node pages-publish.mjs --slot main  --dist <dir> --remote <url> [--message <text>]
+ *   node pages-publish.mjs --slot main  --dist <dir> --remote <url> [--message <text>] [--early]
  *   node pages-publish.mjs --slot pr-912 --dist <dir> --remote <url> [--message <text>]
  *   node pages-publish.mjs --slot pr-912 --remove   --remote <url> [--message <text>]
  *
@@ -18,6 +18,9 @@
  * per push would grow the repository by that each time): the new tree is committed with no parent and pushed with a
  * lease on the commit it was built from, so two publishes at once can never lose each other's folder — the later one's
  * push is refused, and it starts again from the branch as it now stands (up to five times).
+ *
+ * --early: the main link shown before main's own checks have passed (ci/early-link.mjs, 28 Dec 26). Right before EVERY push, a try after a
+ * refused one too, that script is asked whether its proofs still hold, and a "no", or no answer, ends it with nothing published.
  *
  * Tests: node --test raptor-port/scripts/pages-publish.test.mjs */
 import { execFileSync } from 'node:child_process'
@@ -30,6 +33,18 @@ import { notesOnly } from './ci/checks-passed.mjs'
 export const BRANCH = 'gh-pages'
 const KEEP_AT_ROOT = new Set(['.git', 'pr', '.nojekyll'])
 
+/* WHAT THE MAIN LINK SHOWS, WRITTEN BESIDE ITS PAGE (28 Dec 26): one line, the commit and by which right it is there, "checked" (its own
+   checks on main had passed) or "early" (its pull request had tested the same files: ci/early-link.mjs). In the page's own commit, so the two
+   cannot disagree, and with no time or run number, so the same publish twice changes nothing. live-check.mjs reads it. */
+export const RECORD = 'main-link.json'
+const RIGHTS = ['checked', 'early']
+/** the record of a publish of the main link: `early`, the command was told to ask the proof before every write */
+export const recordFor = (sha, early) => ({ sha, by: early ? 'early' : 'checked' })
+const recordOf = r => { if (typeof r.sha !== 'string' || !/^[0-9a-f]{40}$/.test(r.sha) || !RIGHTS.includes(r.by)) throw new Error('the main link needs the whole commit id it shows, and its right (checked or early)'); return JSON.stringify({ sha: r.sha, by: r.by }) + '\n' }
+/** the record those bytes are, or null: only the very bytes recordOf writes for that commit and right, the newline too (JSON.parse alone keeps
+    the last of two fields of one name and says nothing) */
+export const recordIn = text => { try { const { sha, by } = JSON.parse(text); return recordOf({ sha, by }) === text ? { sha, by } : null } catch { return null } }
+
 /* 'main' → the root; 'pr-<n>' → pr/<n>. Anything else is refused: a slot names a place on the live site. */
 export function slotDir(slot) {
   if (slot === 'main') return ''
@@ -40,15 +55,16 @@ export function slotDir(slot) {
 
 /* Lay one slot into a checked-out copy of the branch (work), from dist — or take it away (remove), leaving nothing in
    its place (his D3367: no closing note, nothing a preview reads about another). Pure file work. */
-export function applySlot(work, { slot, dist, remove = false }) {
+export function applySlot(work, { slot, dist, remove = false, record }) {
   const dir = slotDir(slot)
+  if (record && dir !== '') throw new Error('a record is for the main link alone')
+  /* before anything is taken away or copied. The record is the publisher's own to write, so no build may hold one, a preview's neither */
+  for (const name of remove ? [] : readdirSync(dist)) if (name === RECORD || (dir === '' && KEEP_AT_ROOT.has(name))) throw new Error('the build holds ' + name + ', a name the branch keeps for itself')
   if (dir === '') {
     if (remove) throw new Error('the main link is never removed')
     for (const name of readdirSync(work)) if (!KEEP_AT_ROOT.has(name)) rmSync(join(work, name), { recursive: true, force: true })
-    for (const name of readdirSync(dist)) {
-      if (KEEP_AT_ROOT.has(name)) throw new Error('the build holds ' + name + ', a name the branch keeps for itself')
-      cpSync(join(dist, name), join(work, name), { recursive: true })
-    }
+    for (const name of readdirSync(dist)) cpSync(join(dist, name), join(work, name), { recursive: true })
+    if (record) writeFileSync(join(work, RECORD), recordOf(record))
   } else {
     const target = join(work, dir)
     rmSync(target, { recursive: true, force: true })
@@ -74,8 +90,8 @@ function gitIn(cwd) {
 }
 
 /* One attempt: fetch the branch as it stands, lay the slot in, push a parentless commit leased on what was fetched.
-   Returns 'pushed', 'unchanged' or 'refused' (the branch moved under it). beforePush: a test's hook. */
-export function publishOnce({ remote, slot, dist, remove = false, message, beforePush }) {
+   Returns 'pushed', 'unchanged', 'refused' (the branch moved under it) or 'stopped' (`still` said no). beforePush: a test's hook. */
+export function publishOnce({ remote, slot, dist, remove = false, message, beforePush, still, record }) {
   const work = mkdtempSync(join(tmpdir(), 'pages-publish-'))
   try {
     const g = gitIn(work)
@@ -91,12 +107,13 @@ export function publishOnce({ remote, slot, dist, remove = false, message, befor
       if (/couldn't find remote ref|could not find remote ref/i.test(String(e.stderr || e.message))) lease = ''
       else throw e
     }
-    applySlot(work, { slot, dist, remove })
+    applySlot(work, { slot, dist, remove, record })
     g('add', '-A')
     const tree = g('write-tree')
     if (lease && g('rev-parse', lease + '^{tree}') === tree) return 'unchanged'
     const commit = g('commit-tree', tree, '-m', message || ('Publish ' + slot))
     if (beforePush) beforePush()
+    if (still && !still()) return 'stopped'
     try {
       g('push', '-q', '--force-with-lease=refs/heads/' + BRANCH + ':' + lease, remote, commit + ':refs/heads/' + BRANCH)
     } catch (e) {
@@ -109,11 +126,11 @@ export function publishOnce({ remote, slot, dist, remove = false, message, befor
   }
 }
 
-export function publish({ remote, slot, dist, remove = false, message, attempts = 5, beforePush, sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms) }) {
+export function publish({ remote, slot, dist, remove = false, message, attempts = 5, beforePush, still, record, sleep = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms) }) {
   slotDir(slot)
   if (!remove) checkDist(dist)
   for (let i = 1; i <= attempts; i++) {
-    const r = publishOnce({ remote, slot, dist, remove, message, beforePush: i === 1 ? beforePush : undefined })
+    const r = publishOnce({ remote, slot, dist, remove, message, beforePush: i === 1 ? beforePush : undefined, still, record })
     if (r !== 'refused') return r
     sleep(500 * i + Math.floor(Math.random() * 500))
   }
@@ -159,7 +176,15 @@ if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(proce
   console.error('[pages-publish] main link: ' + (r.go ? 'publish ' + r.sha.slice(0, 9) : 'nothing published — ' + r.why))
 } else if (process.argv[1] && resolve(fileURLToPath(import.meta.url)) === resolve(process.argv[1])) {
   const remove = process.argv.includes('--remove')
-  const r = publish({ remote: arg('remote'), slot: arg('slot'), dist: arg('dist') && resolve(arg('dist')), remove, message: arg('message') })
+  const early = process.argv.includes('--early')
+  if (early && arg('slot') !== 'main') throw new Error('--early is for the main link alone')
+  /* the commit the page was built from: the step's own SHA, on every way in. Refused here, before any git work, where it is not whole */
+  const record = arg('slot') === 'main' && !remove ? recordFor(process.env.SHA, early) : undefined
+  if (record) recordOf(record)
+  /* SHA, UNTIL, REPO and GH_TOKEN are the step's own; anything but a plain yes is a no */
+  const still = early ? () => { try { execFileSync(process.execPath, [fileURLToPath(new URL('./ci/early-link.mjs', import.meta.url)), 'still'], { stdio: 'inherit' }); return true } catch { return false } } : undefined
+  const r = publish({ remote: arg('remote'), slot: arg('slot'), dist: arg('dist') && resolve(arg('dist')), remove, message: arg('message'), still, record })
   const where = slotDir(arg('slot'))
-  console.log('[pages-publish] ' + (remove ? 'removed ' : 'published ') + (where || 'the root (main)') + ': ' + r)
+  if (r === 'stopped') console.log('[pages-publish] main link: nothing published — the proof for showing it early no longer holds: main\'s own checks come first')
+  else console.log('[pages-publish] ' + (remove ? 'removed ' : 'published ') + (where || 'the root (main)') + ': ' + r)
 }
