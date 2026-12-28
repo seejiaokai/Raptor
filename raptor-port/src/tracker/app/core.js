@@ -3525,7 +3525,7 @@ function pushGroupUndo(ss, what) {
 }
 /* `field` coalesces: the date and down-days boxes fire on every keystroke, and
    nine undo steps for one typed date would be absurd. Keystrokes into the SAME
-   box within two seconds of the first are one step (the first snapshot is the
+   box within two seconds of the last one are one step (the first snapshot is the
    one kept — it holds the value before any of them) — unless something waits in
    Redo: then it is a step of its own, and ends Redo as any new change does
    (D4590, D372: after an Undo the newest step can be this box's again, and the
