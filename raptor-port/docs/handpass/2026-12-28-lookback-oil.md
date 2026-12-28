@@ -102,6 +102,8 @@ Each walker's own table, with its deciding pictures: `docs/handpass/parts/2026-1
 | r2, the re-walk, second | `e956fbbeed` | S1 to S6: what can come between two taps, a line that flies for a while, ranges pressed badly, Undo past someone deleted, 149, a plain-user round | 6 of 6; S4 was marked failed by a wrong line of the order: OIL for 13 Jul may come back to someone deleted from the 15th, being before the delete (D4491); for the 20th it does not |
 | r3, the re-walk of the first reads' cures (fresh Opus, cloud) | `e9a6aad5db` | T1 to T5: two taps with a refusal, two taps with a credit, Give pressed twice, the amount a range opens on, "Blocked:" and new days | 5 of 5, D and P, by finger where a finger drags |
 | r4, the same, what can come between | `e9a6aad5db` | U1 to U5: a reload, a week, Undo, a plan or an amendment between two taps; the last press after a switch; the Approvals note; bad amounts and ranges; a round of its own | 4 of 5: on Approvals a second Approve within about 0.7 s did nothing (find 20) |
+| v1, the re-walk of the fix round's cures (fresh Opus, cloud) | `47e559079d` | V1 to V4: Astra's road to the lost OIL through two amendments; two taps with twelve steps between; quick decisions on Approvals; Give pressed twice by mouse and finger | 4 of 4, D and P: both on SPARE earn nothing, also after a reload; 38 Undos (29 on the phone) brought back every state; every press on a line that had not moved decided it; the grant stood |
+| v2, the same, the amounts and a round of its own | `47e559079d` | X1 to X4: "All 3 days" with AM; reason and giver as the days change; the same days dragged again; quick double taps on a phone | 3 of 4; X4's one failed line is older and outside: the day's "No OIL earned" switch moves from under the finger (find 26) |
 
 The host opened the deciding pictures of every find and of the re-walk, and pressed finds 4 to 7 and 7a itself on the build before and after its cure (`D:/raptor-work/623/repro/`).
 
@@ -141,7 +143,7 @@ Each blind to the others and to the walks; the brief `docs/superpowers/briefs/20
 |---|---|---|---|
 | 1, the whole change, each reader with a second pass after its own list | `0a53363038` | no wrong OIL from the three fixes themselves; not yet | five in the cures of the walk's finds (14 to 18), one older and outside (19) |
 | 2, the cures alone | `e9a6aad5db` | the fresh Opus: may go live; the two Astras: not yet | two in the cures (14 again, 20), three older beside them (21 to 23) |
-| 3, the last cures alone | READ3_OPEN | | |
+| 3, the last cures alone (`e9a6aad5db` to it) | `47e559079d` | the fresh Opus: may go live; the two Astras: not yet, each for one thing outside the two taps | **all three hold the two taps** (one by a model of its own, twelve decisions deep), Give twice, the note and Approvals; one piece left, the amount in "other" typed and cleared (25); one older and outside (27) |
 
 ## 11. What was found, and each disposition
 | # | Found by | What | Disposition |
@@ -172,6 +174,9 @@ Each blind to the others and to the walks; the brief `docs/superpowers/briefs/20
 | 22 | round 2; the host | **LIVE TOO** for that road, new for a range: several days opened with the reason and giver of the tapped day's own award | cured, red first (`BidPicker.tsx`) |
 | 23 | round 2; the host | **LIVE TOO.** The same days dragged again kept the half day the app had picked for AM, under Whole day | cured, red first (`SelectSheet.tsx`) |
 | 24 | r3, r4 | Words and small things, older | filed, [OIL-WALK-LEADS-623] (13) to (16) |
+| 25 | round 3, two of the three readers; the host | **LIVE TOO.** Grant OIL over several days: an amount typed in "other" and cleared again after the days or the Duration had changed gave an FO over mornings, or an HO over whole days; the button said so before the press | AMOUNT_OPEN |
+| 26 | v1, v2 | OLDER: on a phone the day's "No OIL earned" switch drops 26 px at the first tap when the day's one warning goes with it, so two quick taps leave the day earning nobody any OIL, the note saying so; on Approvals a quick second Approve on a line that has just moved up does nothing and says nothing; the shift's third press says "SC earns OIL again" though it is back at its own rule | filed, [OIL-WALK-LEADS-623] (18) to (20) |
+| 27 | round 3, one reader; the host | OLDER: "Load onto working copy" takes a refusal made void by a hand-over there and back for a live one | filed, [LOAD-VOID-REFUSAL], with its two red tests |
 
 ## 12. Not walked, and why
 - **His iPhone.** The phone was WebKit on a Linux machine: letters, the real keyboard and a real finger's double tap are his look.
