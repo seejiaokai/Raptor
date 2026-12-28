@@ -3425,7 +3425,7 @@ Opened on an input of several — from its row, or its line under Personal Input
 people picker, one Save through `commitInput`, "Delete" asked for everyone, and one OIL line for the input's one
 answer. Who may change it is `state/perms.ts mayEditInput(record)`; for anyone else the form is `inert` and the foot
 says who can. A person who is in it but may not change it for everyone — he did not file it and it was not first filed for
-him alone (D4665), or he is the only named person beside ALL AVAIL / ALL — has one thing of his own there, "Take me out"; he adds nobody and gives no OIL answer
+him alone (D4665) — has one thing of his own there, "Take me out"; he adds nobody and gives no OIL answer
 of his own. A cancelled input's dialog wears the small red CX tag and its reason beside its title (`inped-cx`), a mark
 and never a control. In full: "A member edits only their own personal inputs" and the input's window under "The
 Inputs calendar", below.)*
