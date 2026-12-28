@@ -1,0 +1,121 @@
+// @vitest-environment jsdom
+/* THE ONE A SHARED INPUT WAS FIRST FILED FOR, AFTER A RELOAD ([SHARED-INPUT-WHO], 28 Dec 26; the plan
+   docs/superpowers/plans/2026-12-28-shared-input-who-plan.md §6.2). His D4665: Hex, whom Ranger filed it for alone, may still
+   change it for everyone, whoever is added, and Ranger stays its filer. That is one mark on Hex's entry (`first`), so it must be in
+   the TEXT the app saves and be read back from it: sharedinput-who.test.ts reads the records of one page life only.
+   Each test files by the window's own save on a real saved store, empties the page's memory and starts the app again from the
+   stored rows, as main.tsx does (storage boot, hydrate, initStore), as state/grouprow-entry.test.ts does.
+   Also here: a row stored before the list of people (one `person`), which carries no mark and is read as first filed for him. */
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { INPUTS, firstOf, idsOf } from '../engine/inputs'
+import { PEOPLE, indexCallsigns } from '../engine/people'
+import { HOOKS, storeBackend } from '../engine/hooks'
+import { stashClear } from '../engine/weekstash'
+import { initStore, resetSession, weekDirty, weekStashSnap } from './store'
+import { sessionFor, signIn } from './accounts'
+import { setSession } from './auth'
+import { mayDeleteInput, mayEditInput } from './perms'
+import { hydrate, wirePersist } from './persist'
+import { installGlobalUndo } from './undo-wire'
+import { _resetTimeline } from '../undo/timeline'
+import { bootStorage } from '../storage/boot'
+import { settingsAdapter } from '../storage/adapters'
+import { MemoryBackend } from '../storage/memory'
+import { SCHEMA_VERSION } from '../storage/reset'
+import { commitInput, draftOf } from '../ui/inputedit'
+
+const RANGER = 'bane', HEX = 'rocky', OUTLAW = 'casper', TITLE = 'Range safety brief'
+const SIGN = { ranger: ['us', 'us'], hex: ['hex', 'x'], outlaw: ['outlaw', 'x'] } as const
+// any: an input record is untyped (a verbatim port, src/engine/inputs.ts)
+type Rec = any
+const INPUTS0 = JSON.stringify(INPUTS), PEOPLE0 = JSON.stringify(PEOPLE)
+const toast = HOOKS.toast
+let be: MemoryBackend
+
+/** the page closed: nothing of it left in memory */
+function emptied(): void {
+  setSession(null)
+  INPUTS.length = 0
+  for (const r of JSON.parse(INPUTS0) as Rec[]) INPUTS.push(r)
+  for (const k of Object.keys(PEOPLE)) delete PEOPLE[k]
+  Object.assign(PEOPLE, JSON.parse(PEOPLE0)); indexCallsigns()
+  stashClear()
+}
+async function start(): Promise<void> {
+  if (!be.peek('settings', 'schema')) be.seed({ settings: { schema: JSON.stringify(SCHEMA_VERSION) } })
+  const p = bootStorage(be)
+  await vi.advanceTimersByTimeAsync(be.latency)
+  const { wb } = await p
+  storeBackend.impl = settingsAdapter(wb)
+  hydrate(wb)
+  initStore()
+  wirePersist(wb, { weekSnap: weekStashSnap, weekDirty })
+  _resetTimeline(); installGlobalUndo()
+}
+/** the save lands, the page is closed, and the app starts again; `stored` may change the row's saved text in between */
+async function reload(stored?: (r: Rec) => void): Promise<void> {
+  await vi.advanceTimersByTimeAsync(1000)
+  const id = String(the().iid), text = be.peek('inputs', id)
+  expect(text, 'the premise: its row is saved').toBeTruthy()
+  if (stored) { const r = JSON.parse(text!) as Rec; stored(r); be.seed({ inputs: { [id]: JSON.stringify(r) } }) }
+  emptied()
+  expect(INPUTS.some((r: Rec) => r.title === TITLE), 'the premise: gone from the page').toBe(false)
+  await start()
+}
+const as = (who: keyof typeof SIGN): void => { const [name, pw] = SIGN[who]; resetSession(sessionFor(signIn(name, pw))) }
+const the = (): Rec => { const l = INPUTS.filter((r: Rec) => r.title === TITLE); expect(l, 'one input').toHaveLength(1); return l[0] }
+const people = (who: keyof typeof SIGN, ...ids: string[]): boolean => { as(who); return commitInput(the(), draftOf(the()), ids) }
+const may = (who: keyof typeof SIGN): boolean[] => { as(who); return [mayEditInput(the()), mayDeleteInput(the())] }
+const filed = (...ids: string[]): void => {
+  as('ranger')
+  expect(commitInput(null, { type: 'Meeting', allday: false, half: '', start: '2026-07-21', end: '', sTime: '09:00', eTime: '10:00', title: TITLE, remarks: '', sans: null, docIds: [] }, ids), 'the premise: filed').toBe(true)
+}
+const marks = (): string[] => (the().people as Rec[]).filter(e => 'first' in e).map(e => `${e.p}:${e.first}`)
+
+beforeEach(async () => {
+  vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 6, 15, 9, 0, 0))
+  emptied(); HOOKS.toast = () => {}
+  be = new MemoryBackend()
+  await start()
+})
+afterEach(() => { HOOKS.toast = toast; _resetTimeline(); vi.useRealTimers(); emptied(); storeBackend.impl = null })
+
+describe('the mark, the filer and the right come back from the saved text (D4665)', () => {
+  it('Ranger files for Hex alone; after a reload Hex adds Outlaw; after another both still change it, Outlaw does not', async () => {
+    filed(HEX)
+    await reload()
+    expect([marks(), firstOf(the()), the().by]).toEqual([[`${HEX}:true`], HEX, RANGER])
+    expect(people('hex', HEX, OUTLAW)).toBe(true)
+    await reload()
+    expect([idsOf(the()), marks(), the().by]).toEqual([[HEX, OUTLAW], [`${HEX}:true`], RANGER])
+    expect([may('ranger'), may('hex'), may('outlaw')]).toEqual([[true, true], [true, true], [false, false]])
+    as('hex')
+    expect(commitInput(the(), { ...draftOf(the()), remarks: 'room 4' }, [HEX, OUTLAW]), 'and his change saves').toBe(true)
+  })
+  it('one filed for the two of them comes back with nobody first', async () => {
+    filed(HEX, OUTLAW)
+    await reload()
+    expect([marks(), firstOf(the()), may('hex'), may('ranger')]).toEqual([[], null, [false, false], [true, true]])
+  })
+})
+
+describe('a row stored before the list of people: one person, no mark (D4665, D56)', () => {
+  const toOld = (more: Rec = {}) => (r: Rec): void => { r.person = HEX; delete r.people; delete r.leftAt; Object.assign(r, more) }
+  it('is read as first filed for its one person; his adding Outlaw gives it its list with the mark, and that is what is saved', async () => {
+    filed(HEX)
+    await reload(toOld())
+    expect([the().person, the().people, firstOf(the()), the().by]).toEqual([HEX, undefined, HEX, RANGER])
+    expect(people('hex', HEX, OUTLAW)).toBe(true)
+    await reload()
+    expect([the().person, idsOf(the()), marks(), the().by]).toEqual([undefined, [HEX, OUTLAW], [`${HEX}:true`], RANGER])
+    expect([may('ranger'), may('hex'), may('outlaw')]).toEqual([[true, true], [true, true], [false, false]])
+  })
+  it('…and one that says somebody was in it before him makes him nobody’s first', async () => {
+    filed(HEX)
+    await reload(toOld({ leftAt: { [OUTLAW]: 1 }, hand: 1 }))
+    expect(firstOf(the())).toBeNull()
+    expect(people('hex', HEX, OUTLAW)).toBe(true)
+    await reload()
+    expect([marks(), may('hex'), may('ranger')]).toEqual([[], [false, false], [true, true]])
+  })
+})
