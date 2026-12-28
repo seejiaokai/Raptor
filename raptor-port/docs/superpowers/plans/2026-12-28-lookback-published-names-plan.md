@@ -144,4 +144,6 @@ shares its original's. The app kept only the order of presses and guessed the re
 - **Not taken:** the simple rule (whoever switched or copied last is named for all that waits). It names people for what they did not do (D99).
 - **An older wrong name it cures as well:** once the history had passed its 2,000 lines, whoever came back to a plan was named for another's change.
   It reads "earlier" now. The Fable's cure for a cleared stretch of history is left out (§4, D4182).
-- **If a wrong name round plans turns up once more: stop and tell him** (D4721).
+- **A wrong name round plans turned up again at the code reads (28 Dec 26), and he was told.** His answer, D4780: "To go out" finds the name by what a change belongs to (its plan, the whole day, or the
+  meeting or person it is about), and says "earlier" where the app can't be sure. This plan is rewritten for it before it is built. **If a wrong name round plans turns up once more after that, stop and
+  tell him** (D4721, until this job is live); the simple rule, whoever switched last, is no longer the one to recommend: he turned it down.

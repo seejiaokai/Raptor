@@ -1594,7 +1594,7 @@ history).
     changed it, however often somebody looks at another plan between, and in one change of several parts what was typed since wins over what
     the plan brought (the agent's readings of D99). **"+ Alt Plan" brings nothing in, so it takes nobody's name** (D4721). The step that sets a
     plan aside and the step that brings one in each say so on their history line (`park`, `put`), and `waiting.ts lineOf` only follows those:
-    never work out from plan ids or the order of presses which plan a change was made on (an id is used again after a delete). A link missing: "earlier".
+    never work out from plan ids or the order of presses which plan a change was made on (an id is used again after a delete). A link missing: "earlier". Ruled 29 Dec 26, not built yet (D4780): the name goes by what the change belongs to: its plan, the whole day, or the input or person it is about. A change to the whole day, an input or a person since the day went out keeps its maker's name whichever plan is picked, and where the app can't be sure it says "earlier".
   - **A row deleted** says only who still stood on it: a person moved off it before is theirs who moved them. A scheduler note's "Make
     public" is told apart from its words, so clearing and typing them again takes nobody's name.
   - **A person deleted** is off their days by the deletion, on any week, open or not: whoever deleted them, or set the posting out that did,
