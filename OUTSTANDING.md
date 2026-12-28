@@ -133,7 +133,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [MASTER-ROW-GREYED] — a master admin's account controls greyed for an admin who is not one, with "Only a master admin can change a master admin's account." (his D4217).
 - [DATA-CLEAR-NAMES-SQN] — Admin → Data's clear names the squadron in view (his D4218).
 - [LW-PH-EVENT-WARNS] — the Leave War's public-holiday event warns of published working days before Save (his D4219).
-- [EVENT-WINDOW-LEADS] — making a public holiday, ten small things the holiday warning's walk and reads met: an Off day named PH stays one, a refusal that outlives its cause, Save just out of sight on a phone with Other… and a range (chat 623, 28 Dec 26).
+- [EVENT-WINDOW-LEADS] — making a public holiday, eleven small things the holiday warning's walk and reads met: an Off day named PH stays one, a refusal that outlives its cause, Save just out of sight on a phone with Other… and a range (chat 623, 28 Dec 26).
 - [PH-MOVE-IMPORT-WARNS] — the same green words before a public holiday is moved, imported or made by a preset (his D4671); drawn and shown to him first.
 - [OWN-ROW-PHONE-LINE] — a phone tap on one's own row on Admin → Users shows why it does not open (his D4221).
 - [HOLIDAY-WARNING-WORDS] — the holiday warning on the Holidays form gets his D4215 words ("Mon 21 Dec was published as a working day. Publish it again so the crew earn OIL."); words only.
@@ -4812,6 +4812,7 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 8. **A refusal stays in the event window after what it refused is put right** ("Every Event row is already used on those dates…" beside new, free dates; "#" put right to "FT"): Save goes through, but someone may first add an Event row they do not need. Cure: it goes at the next change, as in the Holidays form.
 9. **The Holidays form waiting for a leave period:** its amber box goes at the next tap on a date, so on a phone the dates move that once. Cured with pull request 1092 (the room stays).
 10. **Dates across a year's end with no leave period on either side** (30 Dec 2028 to 2 Jan 2029, Save): the form offers "Create the 2028 leave period", which cannot cover them; pressed, it makes the holiday impossible and says so ("Those dates run past 31 Dec 28…"). Cure to weigh: offer nothing, and say to add each part to its own year. Words, shown to him first.
+11. **The name of a preset typed letter by letter moves the Name box:** Leave War, an empty Event cell, type "P", then "H": the preset's words ("Public holiday · work on it earns OIL") come between the presets and the Name box. On a phone with the keyboard up the box goes down 19 px and back at the next letter; on a computer it goes up 79 px at the first letter, as the Kinds come. It stays in sight. The live app does the same (measured 28 Dec 26, chat 636, `D:/raptor-work/636/walk/live/`). Cure to weigh, drawn first: that line's room kept.
 **Place:** (1), (7) and (8) first, with the next Leave War batch; the rest with it.
 
 ### [PH-MOVE-IMPORT-WARNS] The green holiday words also before a public holiday is moved, imported or made by a preset (his D4671) (28 Dec 26, chat 623) — OPEN, to draw first, then build
