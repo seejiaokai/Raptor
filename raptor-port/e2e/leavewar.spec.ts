@@ -4797,6 +4797,47 @@ test('the Holidays form: every message in sight above the buttons, the dates, Sa
   expect([await said(), await moved(end)], '4 to 12 Jan now: the wait is over, the 4th still named, the dates where they were').toEqual([[['hol-outdate', true]], false])
 })
 
+/* THE SAME FORM ON A PHONE HELD SIDEWAYS (28 Dec 26): the three messages and the buttons were taller than the form, so Kind, Name and every date lay under them,
+   whatever he swiped, and Save's foot was cut off. On a screen that low what is said takes part of the form and scrolls inside itself */
+test('the Holidays form on a phone held sideways: a holiday kept waiting leaves every box and date within reach, and Save whole', async ({ page }) => {
+  test.skip(!isPhone(), 'a phone held sideways')
+  await page.setViewportSize({ width: 402, height: 700 })
+  await lwRole(page, 'admin')
+  await raptorRole(page, 'admin')
+  const tid = (id: string) => page.locator(`[data-testid="${id}"]`)
+  await page.evaluate(() => { const w = window as any; w.loadWeek('03/01/2028'); Object.assign(w.signOf(1), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); w.setDayApproved(1, true) })
+  await tid('settings-open').tap(); await tid('settings-days').tap()
+  await tid('days-tab-holidays').tap(); await tid('hol-add').tap()
+  for (let i = 0; i < 40 && !(await tid('holcal-day-2028-01-04').count()); i++) await tid('holcal-next').tap()
+  await tid('holcal-day-2028-01-04').tap(); await tid('hol-save').tap()
+  await expect(tid('hol-waiting')).toBeVisible()
+  /* a control's middle, brought up by the scroll of the box it lies in, as a swipe brings it: is it the thing under the finger there? */
+  const reach = (id: string) => page.evaluate(id => {
+    const e = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!
+    let box = e.parentElement!
+    while (box.scrollHeight <= box.clientHeight + 1 || !/auto|scroll/.test(getComputedStyle(box).overflowY)) { if (box === document.body) return 'no box that scrolls'; box = box.parentElement! }
+    const from = box.scrollTop
+    for (let y = 0; y <= box.scrollHeight; y += 10) {
+      box.scrollTop = y
+      const b = e.getBoundingClientRect(), hit = (v: number) => { const t = document.elementFromPoint(b.left + b.width / 2, v); return !!t && (t === e || e.contains(t)) }
+      if (hit(b.top + 3) && hit(b.bottom - 3)) { box.scrollTop = from; return 'reached' }
+    }
+    box.scrollTop = from
+    return 'never'
+  }, id)
+  for (const height of [402, 340]) {
+    await page.setViewportSize({ width: 740, height })
+    await page.waitForTimeout(300)
+    for (const id of ['hol-kind-off', 'hol-name', 'hol-short', 'holcal-day-2028-01-04', 'holcal-day-2028-01-31', 'hol-wait-create']) expect(await reach(id), `${id}, ${height} high`).toBe('reached')
+    const whole = await page.evaluate(() => {
+      const w = document.querySelector('[data-testid="win-holiday"]')!.getBoundingClientRect(), s = document.querySelector('[data-testid="hol-save"]')!.getBoundingClientRect(), g = document.querySelector('[data-testid="hol-outdate"]')!.getBoundingClientRect()
+      const t = document.elementFromPoint(g.left + 20, g.top + 6)
+      return { save: s.bottom <= w.bottom, said: (t as HTMLElement | null)?.dataset.testid }
+    })
+    expect(whole, `${height} high`).toEqual({ save: true, said: 'hol-outdate' })
+  }
+})
+
 // UNDO AND REDO LEAVE THE GRID WHERE IT IS (owner, D670, 8 Oct 26 — his phone pictures: an LL put on 9 Feb, Undo, and
 // the screen snapped 9 Feb to the left edge; "if the change was already in view for the undo and redo, the screen should
 // just remain there … I understand if u scroll away from the screen and press undo/redo and it snaps back to 9feb it's

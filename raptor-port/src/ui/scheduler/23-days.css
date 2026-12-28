@@ -161,6 +161,9 @@
 .holwin .hol-room:not(:empty){border-top:1px solid var(--edge);padding-top:9px}
 .holwin .hol-room > *{margin:0}
 .holwin .hol-room > * + *{margin-top:8px}
+/* A PHONE HELD SIDEWAYS: a holiday kept waiting said more than the whole form is tall, so no box and no date could be reached. There what is said takes part of the
+   form and scrolls inside itself, its first lines in sight (e2e/leavewar.spec.ts, "held sideways") */
+@media (max-height:500px){.holwin .hol-room{max-height:56px;max-height:max(56px,calc(100dvh - 300px));overflow-y:auto}}
 /* a holiday that waits for a leave period: what is kept, and the way to make the period */
 .hol-wait{padding:9px 11px;border:1px solid rgba(229,168,59,.45);border-radius:10px;background:rgba(229,168,59,.08)}
 .hol-waiting{margin:0 0 8px;font-size:12.5px;line-height:1.4;color:var(--ink)}
