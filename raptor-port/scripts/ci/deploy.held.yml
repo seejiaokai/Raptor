@@ -23,7 +23,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.pull_request.number) || 'pages' }}
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.pull_request.number) || github.event_name == 'push' && github.run_attempt == 1 && 'pages' || format('pages-hand-{0}', github.run_id) }}
   cancel-in-progress: true
 jobs:
   changes:

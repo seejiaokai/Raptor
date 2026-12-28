@@ -82,7 +82,7 @@ on failure and Finish before reporting. Use the project rules for roles and appr
 14. **Walk** — open **§7.3 to §7.10**: surfaces, not rulings; every order and state table; a gesture asserted as the person
     sees it; what each engine does; the picture right after a press, pinned cells, the build beside its drawing, a close-up
     of each new control. Open **§4** (the fan-out paragraphs, the table of what each part holds still, and "before a brief
-    leaves" for every walker's brief whose scenario has an EXPECTED line): helpers walk in their own worlds and the host
+    leaves" for every walker's brief whose scenario has an EXPECTED line; each brief cleared before its walker starts, `walk-scripts.md` §2): helpers walk in their own worlds and the host
     opens every deciding picture and reproduces every finding. Open **§10** (its anti-pattern 21): a mark, outline or
     highlight asserted as PAINTED, by a computed style on each element it must cover; a mark of more than one colour per
     man, against his own item; every picture a step saves opened before the step counts as looked at.

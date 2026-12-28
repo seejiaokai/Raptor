@@ -483,7 +483,7 @@ export const orderKey = (title, own, files) => ({ of: [...new Set([`title ${word
 export const shownFor = (looked, { of, n }) => { const has = new Set(of); return looked.filter((l) => l.ids?.length && l.of?.length && l.of.every((x) => has.has(x)) && n - l.n <= MORE).at(-1)?.ids ?? null }
 /** The files an order names, read for the rulings they name: no guide of the project, but its briefs and plans; twelve at most. */
 export const orderFiles = (own) => [...new Set(namedFiles(own).map((f) => f.path).filter((p) => !guide(p) || /\/raptor-port\/docs\/superpowers\//.test(p)))].slice(0, 12)
-export const namedIn = (text) => String(text).match(/\bD\d{2,}\b/g) ?? []
+export const namedIn = (text) => String(text).match(/\bD\d+\b/g) ?? []
 /** A page's list and its body. White space, `</body>`, `</html>` and comments are taken off the end of the file one by one: a comment
  *  with a line that opens with a ruling or signs a version is the list; any other, and the closers, are the page's own and stay in the
  *  body. White space between them is no part of a page. `arrow`: the list holds an arrow (--> or --!>), which would close it before its end. */
@@ -893,8 +893,8 @@ export function boxContext({ finds, list }) {
 
 /* ---------- a chat's log ---------- */
 const textOf = (c) => (typeof c === 'string' ? [c] : Array.isArray(c) ? c.filter((x) => x?.type === 'text').map((x) => String(x.text ?? '')) : []).filter((t) => !/^\s*<system-reminder/.test(t)).join('\n').trim()
-/** What he typed or pressed himself, oldest first: { at, text }. `lines`: the log's lines, or those of them that say "human". */
-export function hisLines(lines) {
+/** What he typed or pressed himself, oldest first: { at, text }. `lines`: the log's lines, or those of them that say "human". `wordless`: a picture sent alone too, its text ''. */
+export function hisLines(lines, wordless = false) {
   const out = []
   for (const l of lines) {
     let j
@@ -903,7 +903,7 @@ export function hisLines(lines) {
     const queued = j.type === 'attachment' && j.attachment?.type === 'queued_command' ? j.attachment : null
     if ((!queued && j.type !== 'user') || (queued ?? j).origin?.kind !== 'human' || j.isMeta || j.isSidechain || j.isCompactSummary) continue
     const text = textOf(queued ? queued.prompt : j.message?.content)
-    if (text) out.push({ at: Date.parse(j.timestamp), text })
+    if (text || wordless) out.push({ at: Date.parse(j.timestamp), text })
   }
   return out
 }

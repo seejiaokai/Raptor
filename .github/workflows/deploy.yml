@@ -1,11 +1,11 @@
 # THE CHECKS: build the React port and run every gate — on each pull request into main, so a red pull request is
 # caught BEFORE the merge (owner ask, 5 Aug 26), and on each push to main. This workflow PUBLISHES NOTHING: the GitHub
-# link and each pull request's preview are published by pages.yml once this workflow's run passes (D3353, D3356), and
-# Vercel builds `main` only by itself (vercel.json at the repo root, D3355).
-# It once also published to GitHub Pages; that site is gone since the repo first went private (D59, 23 Sep 26) and is
-# not coming back (D343) — the `deploy` job at the end is that publish, switched off, kept with its story. The
-# workflow's `name:` and its concurrency group (`pages`, `pages-pr-<n>`) keep their Pages-era words on purpose:
-# GitHub and other places know the checks by them ([DEPLOY-DOCS], 21 Oct 26).
+# link and each pull request's preview are published by pages.yml (D3353, D3356), and Vercel builds `main` only by
+# itself (vercel.json at the repo root, D3355).
+# The GitHub Pages site is back since 5 Dec 26 (D3356; it was gone from 23 Sep 26, D59 and D343), served from the
+# gh-pages branch that pages.yml writes. The `deploy` job at the end is the OLD publish, switched off, kept with its
+# story. The workflow's `name:` and its concurrency group (`pages`, `pages-pr-<n>`) keep their Pages-era words on
+# purpose: GitHub and other places know the checks by them ([DEPLOY-DOCS], 21 Oct 26).
 # Where the gates run: on GitHub's machines while the repo is public (D106, D1086), on his own PC once it is private
 # again (the `pc` job — D89); `.claude/rules/shipping.md` §The checks, raptor-port/docs/gates-and-deploy.md.
 #
@@ -68,6 +68,12 @@
 # scripts/unit-times.mjs from a green run). A file the times do not know — a new one — goes to the share its
 # path's hash names; src/testing/shard-plan.test.ts proves every unit file lands in exactly one share of the
 # shares listed below. No shard (the PC job, `npm test`): every file, vitest's own order.
+#
+# TODAY, since 28 Dec 26 (chat 622; every figure above is of its own day): the scheduler's unit set in TEN parts and the
+# Leave War's in FOUR, the scheduler's browser set in FIVE and the Leave War's phone and desktop sets in TWO each — 23 test
+# parts and six other jobs, more than the 20 machines the free plan gives at once, so the long parts start first (D4638, the
+# note above `build`). The counts were chosen on a model of the queue fed with three runs' times: more parts only wait
+# longer for a machine. A count changes together with scripts/held-by-runners.test.mjs, which names every part.
 name: Deploy to GitHub Pages
 
 # Docs-only changes skip the whole workflow (15 Aug 26): nothing under these
@@ -122,9 +128,12 @@ permissions:
 # older main run still going (cancel-in-progress), it does not queue behind it — so of two
 # merges a minute apart only the second's main run finishes. Pull request runs get a
 # group per pull request instead of joining it, so a new push to one pull request
-# cancels only that pull request's older run, never main's.
+# cancels only that pull request's older run, never main's. A run started by hand, and a run
+# of main started AGAIN by hand (its second attempt on), gets a group of its own (28 Dec 26): in
+# main's group an older one cancelled a newer merge's run, and with it the link's update; it
+# cancels nothing, and nothing cancels it.
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.pull_request.number) || 'pages' }}
+  group: ${{ github.event_name == 'pull_request' && format('pages-pr-{0}', github.event.pull_request.number) || github.event_name == 'push' && github.run_attempt == 1 && 'pages' || format('pages-hand-{0}', github.run_id) }}
   cancel-in-progress: true
 
 jobs:
@@ -292,7 +301,7 @@ jobs:
   # Type-check + bundle and the 728-assertion parity suite. Under a minute; the
   # test jobs run beside it. On a push to main it still uploads the Pages bundle
   # the switched-off `deploy` job would publish — nothing reads it today.
-  # LONG PARTS FIRST (his D4632, 27 Dec 26): GitHub runs about 20 of our jobs at once, and there are more; in run 52067014252
+  # LONG PARTS FIRST (his D4638, first given 27 Dec 26): GitHub runs about 20 of our jobs at once, and there are more; in run 52067014252
   # three unit parts of 12 to 13 minutes waited 2 to 5 for a machine while jobs of 4 to 8 minutes had one. So the unit parts
   # start at once, and `build`, `geometry` and `tracker` wait for the code check (about 2 minutes), then run whatever it said:
   # `!cancelled()`, since without it a red or skipped code check (it is skipped on every run of main) would skip them too.
@@ -329,6 +338,26 @@ jobs:
             /raptor-port/scripts/handpass/**/*break*.mjs
             /raptor-port/scripts/handpass/**/*break*.py
             /raptor-port/scripts/handpass/not_run.py
+      # WHICH FILES THIS RUN TESTED (28 Dec 26, [MAIN-REPEAT-RUN]): every job of a pull request's run checks out one commit, GitHub's
+      # trial merge into main. Git's id of its whole contents is kept as the name of a small record, so that pages.yml can
+      # prove, when the merge lands, that main holds exactly the files these tests passed on (raptor-port/scripts/ci/
+      # early-link.mjs) and show it on the GitHub link at once. No record, or another id: the link waits for main's own run.
+      - name: Record which files this run tests
+        if: github.event_name == 'pull_request'
+        id: tested
+        run: |
+          set -euo pipefail
+          tree=$(git rev-parse 'HEAD^{tree}')
+          echo "tree=$tree" >> "$GITHUB_OUTPUT"
+          echo "$tree" > "$RUNNER_TEMP/tested-tree.txt"
+      - if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: tested-tree-${{ steps.tested.outputs.tree }}
+          path: ${{ runner.temp }}/tested-tree.txt
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 2
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -367,6 +396,16 @@ jobs:
       - name: Chosen tests send
         working-directory: raptor-port
         run: node --test scripts/ci/tests-send.test.mjs
+      # the tests' faster search (src/testing/fast-select.ts): a run of its own over files with a planted difference, each of which must
+      # come out red however the error was swallowed (seconds)
+      - name: The faster search's alarm
+        working-directory: raptor-port
+        run: node --test scripts/ci/search-alarm.test.mjs
+      # the GitHub link's early update: its six proofs, each broken by itself (seconds; the live check's own tests run in the
+      # Docs guard)
+      - name: Early link
+        working-directory: raptor-port
+        run: node --test scripts/ci/early-link.test.mjs
       # The PC's door asks whether GitHub could take this folder: a commit shared with origin/main, which this download of one
       # commit has not got ([PC-DOOR], D4430). Its own commit stands in.
       - name: Give the door a main to compare with
@@ -397,9 +436,9 @@ jobs:
       || github.actor != github.repository_owner
       || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository))
     runs-on: ubuntu-latest
-    # a time limit (see build's note): each raptor part was 13 to 20 minutes in six (25 Dec 26), so about 10 to 15 in eight;
-    # 30, not 20, since 27 Dec 26: with the day count in, two parts were cut at 20 with every test passed (run 52062614216);
-    # one file alone, src/ui/histjump.test.tsx, takes 10 to 14 minutes
+    # a time limit (see build's note): 30, not 20, since 27 Dec 26, when two parts of eight were cut at 20 with every test
+    # passed (run 52062614216) and one file alone, src/ui/histjump.test.tsx, took 10 to 14 minutes. Since 28 Dec 26 the parts
+    # are ten and the tests' own tools faster (src/testing/fast-select.ts, react-traces.ts); the limit stays until that is old news
     timeout-minutes: 30
     strategy:
       fail-fast: false
@@ -410,23 +449,27 @@ jobs:
           # by a hash of the path, since 21 Oct 26 (see the header) — both projects
           # raptor in EIGHT since 25 Dec 26: the multi-squadron guard's own tests had brought the six to 13 to 20 minutes,
           # and on slow machines a share was cut at the 20 below with every test passed (runs 51662793620, 51666938937,
-          # 51719703703)
+          # 51719703703); in TEN since 28 Dec 26 (the header's last note)
           - project: raptor
-            shard: 1/8
+            shard: 1/10
           - project: raptor
-            shard: 2/8
+            shard: 2/10
           - project: raptor
-            shard: 3/8
+            shard: 3/10
           - project: raptor
-            shard: 4/8
+            shard: 4/10
           - project: raptor
-            shard: 5/8
+            shard: 5/10
           - project: raptor
-            shard: 6/8
+            shard: 6/10
           - project: raptor
-            shard: 7/8
+            shard: 7/10
           - project: raptor
-            shard: 8/8
+            shard: 8/10
+          - project: raptor
+            shard: 9/10
+          - project: raptor
+            shard: 10/10
           # the Leave War in four too (13 Oct 26, the first run with the split above): its heavier half took 15m28s on that
           # run - 4 to 8 minutes on the day's earlier ones - and was the slowest leg by seven minutes. Tried in THREE on
           # 11 Dec 26 ([CI-SPEED]) to free a machine: a share then took 11.1 minutes of tests, not the 6.3 its file times
@@ -570,15 +613,18 @@ jobs:
           # tests but 682 to 1401 s of test time (run 48618863064), so the run waited on the heaviest; a `part` is a
           # list of whole files of about equal measured time (scripts/ci/e2e-parts.mjs, its times scripts/ci/e2e-times.json,
           # refreshed by scripts/e2e-times.mjs). The Leave War phone set, one leg of 7 to 9 minutes, is in two shards like
-          # the desktop set (its one large file stops a split by file; a count of its many tests splits it evenly).
+          # the desktop set (its one large file stops a split by file; a count of its many tests splits it evenly). The
+          # scheduler's in FIVE parts since 28 Dec 26 (the header's last note).
           - project: raptor
-            part: 1/4
+            part: 1/5
           - project: raptor
-            part: 2/4
+            part: 2/5
           - project: raptor
-            part: 3/4
+            part: 3/5
           - project: raptor
-            part: 4/4
+            part: 4/5
+          - project: raptor
+            part: 5/5
           - project: lw-phone
             shard: 1/2
           - project: lw-phone

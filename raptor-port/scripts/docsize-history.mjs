@@ -2,7 +2,8 @@
    The list buys speed only. Check every Git trace independently of that list. */
 import { spawnSync } from 'node:child_process'
 import { readdirSync, readFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const documents = [
   'OUTSTANDING.md', 'OUTSTANDING-ARCHIVE.md', 'HANDOFF.md', 'DECISIONS.md', 'DECISIONS-ARCHIVE.md',
@@ -69,12 +70,11 @@ function missing(ids) {
   })
 }
 
-function download() {
-  const start = Date.now()
-  if (git(['config', '--bool', '--get', 'remote.origin.promisor'], undefined, true) !== 'true')
-    return console.log('Full copy. No history download needed.')
-  const ids = needed(), want = missing(ids)
-  console.log('Document versions needed ' + ids.length + ', already held ' + (ids.length - want.length))
+/** Does this copy leave file texts out? */
+export const partial = () => git(['config', '--bool', '--get', 'remote.origin.promisor'], undefined, true) === 'true'
+
+/** Fetches these file texts in one go, those this copy holds already left out. The plan check's step brings its own the same way. */
+export function bring(ids, want = missing(ids)) {
   for (let i = 0; i < want.length; i += 5000) {
     const batch = want.slice(i, i + 5000)
     for (let attempt = 1; attempt <= 2; attempt++) {
@@ -89,6 +89,14 @@ function download() {
       }
     }
   }
+}
+
+function download() {
+  const start = Date.now()
+  if (!partial()) return console.log('Full copy. No history download needed.')
+  const ids = needed(), want = missing(ids)
+  console.log('Document versions needed ' + ids.length + ', already held ' + (ids.length - want.length))
+  bring(ids, want)
   console.log('Document versions fetched ' + want.length + ' in ' + ((Date.now() - start) / 1000).toFixed(2) + ' s')
 }
 
@@ -143,8 +151,8 @@ function prove(dir) {
   console.log('History reads checked.')
 }
 
-const [, , command, dir] = process.argv
-try {
+const [, script, command, dir] = process.argv
+if (script && basename(script) === basename(fileURLToPath(import.meta.url))) try {
   if (command === 'fetch') download()
   else if (command === 'prove') prove(dir)
   else throw new Error('Use fetch or prove <trace folder>.')

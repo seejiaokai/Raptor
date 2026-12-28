@@ -30,7 +30,8 @@ jobs:
     runs-on: ubuntu-latest
     # On 19 and 20 Dec 26 the whole job took 170 to 248 seconds in one process and 105 to 143 in four parts.
     # Fifteen again since 23 Dec 26 (his D4519): on a branch of 2,400 commits the inventory step alone passed five minutes, and
-    # the job was stopped at eight with nothing wrong. A timeout fails the check.
+    # the job was stopped at eight with nothing wrong. The plan check's step (D4643) counts
+    # in it too. A timeout fails the check.
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -67,6 +68,11 @@ jobs:
       # runs them — a check that said LIVE too early, or never ended, would show nowhere else.
       - name: The live check's tests
         run: node --test raptor-port/scripts/live-check.test.mjs
+      # The printed check of a closing report's own tests ([REPORT-PRINTED], his D4643, 28 Dec 26): about three seconds, no
+      # network and no sign-in. Here so every pull request runs them — a print that said PASSED or live and was wrong would
+      # show nowhere else.
+      - name: The printed report's tests
+        run: node --test raptor-port/scripts/report.test.mjs
       # The lean working copies' own tests (chat 134, 22 Nov 26 — his D2290, [HELPER-COPIES-NO-PICTURES]): each builds a
       # throwaway repo and makes real linked copies (about 30 s). Here so every pull request runs them — a copy that
       # silently kept the pictures, or one that lost a file, would show nowhere else.
@@ -113,6 +119,14 @@ jobs:
         run: node --test raptor-port/scripts/ask-gate.test.mjs
       - name: The ask gate's guard's tests
         run: node --test .claude/hooks/ask-gate.test.mjs
+      # The plan check's own tests ([PLAN-GATE], his D4643, 27 Dec 26): the guard that starts no walker on an order no
+      # fresh helper has held against his rulings. It fails open too.
+      - name: The plan check's rules and commands' tests
+        run: node --test raptor-port/scripts/plan-gate.test.mjs
+      - name: The plan check's guard's tests
+        run: node --test .claude/hooks/plan-gate.test.mjs
+      - name: The plan check's count's tests
+        run: node --test raptor-port/scripts/plan-gate-count.test.mjs
       - name: The history download and proof tests
         run: node --test raptor-port/scripts/docsize-history.test.mjs
       - name: Download the old document versions together
@@ -141,3 +155,9 @@ jobs:
           node-version: 22
       - name: The Power Apps build check's tests
         run: node --test raptor-port/scripts/powerapps-build-check.test.mjs
+      # The plan check's refusal (his D4643): over 40 lines of code under no cleared plan, and with no "start it unchecked" of his, stay
+      # out of main, by whatever road they come. Last, so that its red hides no other. For three days after it came to main it only counts;
+      # where it breaks it is red from its first day. A push to main has nothing left to refuse.
+      - name: No large change of code without a cleared plan
+        if: github.event_name == 'pull_request'
+        run: node raptor-port/scripts/plan-gate-count.mjs

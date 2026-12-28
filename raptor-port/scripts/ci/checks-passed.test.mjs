@@ -40,8 +40,11 @@ test('the runner guard is a gate: skipped while code changed, or red, fails the 
   assert.equal(verdict(needs(true, SPLIT), PR).ok, true);
 });
 
-test('the notes-only list is the same as the workflow push trigger\'s paths list: everything, less the notes, the register put back last', () => {
-  const yml = readFileSync(fileURLToPath(new URL('../../../.github/workflows/deploy.yml', import.meta.url)), 'utf8');
+// Two workflows start on a push to main, and only on one that starts the checks: deploy.yml, and pages.yml, which may show the merge on
+// the GitHub link before those checks end (early-link.mjs, 28 Dec 26). With another list the link would ask about a merge main never tests.
+for (const file of ['deploy.yml', 'pages.yml']) test(`the notes-only list is the same as the push trigger's paths list in ${file}: everything, less the notes, the register put back last`, () => {
+  const yml = readFileSync(fileURLToPath(new URL('../../../.github/workflows/' + file, import.meta.url)), 'utf8');
+  assert.match(yml, /\n  push:\n    branches: \[main\]\n/);
   const push = /\n  push:\n[\s\S]*?\n    paths:\n((?:      - .*\r?\n)+)/.exec(yml);
   assert.ok(push, 'the push trigger has a paths list');
   assert.ok(!/\n  push:\n(?:    .*\n|    #.*\n)*?    paths-ignore:/.test(yml), 'no paths-ignore beside it: GitHub refuses both on one trigger');
@@ -220,7 +223,7 @@ test('the refusal names the first line that differs, in the workflow and in the 
   const said = differs(GUARD, swap(guard, limit + '\n', limit + '\n    if: false\n'), copy(GUARD));
   assert.ok(said.includes(`The workflow has line ${at + 1}, "    if: false" where docs-guard.held.yml has line `), said);
   assert.ok(said.includes('"    steps:"') && said.endsWith('. If this change is meant, make the same change in raptor-port/scripts/ci/docs-guard.held.yml, in this pull request; if it is not, put the workflow back as it was'), said);
-  assert.match(differs(GUARD, swap(guard, '        run: node --test raptor-port/scripts/powerapps-build-check.test.mjs\n', ''), copy(GUARD)), /The workflow has its end where/);
+  assert.match(differs(GUARD, swap(guard, '        run: node raptor-port/scripts/plan-gate-count.mjs\n', ''), copy(GUARD)), /The workflow has its end where/);
   // a difference in white space alone can be seen
   const runs = '    runs-on: ubuntu-latest\n';
   assert.match(differs(GUARD, swap(guard, runs, '    runs-on: ubuntu-latest \n'), copy(GUARD)), /"    runs-on: ubuntu-latest " where .*"    runs-on: ubuntu-latest"/);
