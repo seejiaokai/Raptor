@@ -2870,7 +2870,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
     /* HIS OWN NAME PRESSED AGAIN folds the row — over two or more boxes changed it asks "Discard what you typed?" first, the
        card under the name (G1-5 part (g) — his D3492, card 160 A); fewer, it folds quietly as before. Discard folds it, where
        it is still his open row; Keep editing leaves it */
-    if (editing === pid && (rowPlace === null || rowPlace === at)) { if (!closeAsking()) pressName(pid); return }
+    if (editing === pid && (rowPlace === null || rowPlace === at)) { closeAsking(); return }
     /* ANOTHER ROW OPENED IN THE PLACE OF A HALF-TYPED ONE ASKS FIRST (G1-5 — his D3413 139 A, D3349; round two's picture
        03): the open row, whole or archived, with two or more boxes changed → "Discard what you typed?" under the row
        pressed, named by its callsign (a short row holds one box: it never asks). Keep editing — nothing opens. Discard —
@@ -2981,13 +2981,13 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      or more boxes changed → "Discard what you typed?"; Discard closes it where it is still the row asked about; fewer, it
      closes at once as before (D2396 (p), as his D3413 140 A and D3492 narrowed it). Never inside closeRow, which is the
      doors' quiet closer too (the G1-6 check's F3) */
-  /* (answers whether it asked: false, the row is closed) */
-  const closeAsking = (at?: HTMLElement | null): boolean => {
+  /* (closed with nothing asked, by his name: `pressName`, above; Escape is a key, which it leaves alone) */
+  const closeAsking = (at?: HTMLElement | null) => {
     const was = editing
     const asked = was ? askDiscardAt({}, ['userrow', 'archrow'], at ?? undefined) : null
-    if (!asked) { closeRow(); return false }
+    if (was && !asked) pressName(was)
+    if (!asked) { closeRow(); return }
     void asked.go.then(go => { const l = latest.current; if (go && l && l.work.row?.pid === was) l.closeRow() })
-    return true
   }
   /* …and "Add a person" at Escape (card 159 A — the card at the form's top right corner); never inside shutAdd, its Cancel
      and the doors' quiet closer */
