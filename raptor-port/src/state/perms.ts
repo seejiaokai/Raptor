@@ -5279,7 +5279,7 @@ function planLineViolation(env: CommitEnvelope): string | null {
      and people as saved BEFORE the command, the input's own name, day, people and squadron, signed by the actor, dated now;
      one a reader an input;
    - what a scheduler the same save put in or took off reads on his own "You were added" or "You were taken off" line (`joined`) is
-     the pass's line, judged here as every ordinary line is: what it says is for the server's rules (D4182);
+     the pass's line, judged as every ordinary line is: what it says is for the server's rules (D4182);
    - none missing: a delete that leaves a scheduler untold is refused whole. Not asked of what the timeline vouches for
      (an Undo of a filing takes the input away and tells nobody), nor of another device's change;
    - an Undo or Redo: the step's own line taken away, or put back on a man still one of those schedulers, only as the verified
