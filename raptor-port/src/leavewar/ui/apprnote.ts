@@ -22,7 +22,9 @@ export function decisionWords(done: ApprLine[], total: number, to: 'approved' | 
 
 export const emptyPeriodWords = (name: string) => `Nothing pending in ${name}.`
 
-export function useDecisionNote(visit: string, visible: boolean) {
+/** `oncePress`: what guards the second tap of the press that brings the note, and of the press on its Undo, where the page has no guard of its own. The
+ *  Approvals page has (apprmotion.ts): it spares a line that did not move, so two decisions pressed quickly on neighbouring lines both count. */
+export function useDecisionNote(visit: string, visible: boolean, oncePress?: () => void) {
   const [note, setNote] = useState<Note | null>(null)
   const live = useRef<Note | null>(null)
   const button = useRef<HTMLButtonElement>(null)
@@ -33,12 +35,14 @@ export function useDecisionNote(visit: string, visible: boolean) {
   }
   function show(step: number, words: string) {
     if (step !== undoMark()) return
+    oncePress?.()
     replaceToast()
     live.current = { step, words, visit }
     setNote(live.current)
   }
   function take() {
     if (!current || live.current !== current) return
+    oncePress?.()
     retire()
     undoDecision(current.step)
   }

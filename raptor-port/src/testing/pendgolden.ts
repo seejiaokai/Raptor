@@ -34,9 +34,11 @@ export function goldenCase(name: string) {
   if (n) { const { al, retired } = issued(); out.al = mark(JSON.stringify(al)); out.retired = mark(JSON.stringify(retired)) }
   return out
 }
-export function goldenDay(seed: number): string {
+/* `read`: what is done to each whole text before its fingerprint is taken, in this order: the items, the list drawn, what is stored
+   and signed over. Nothing, but where a test takes out a difference his rulings asked for since (engine/unitswitch.test.ts). */
+export function goldenDay(seed: number, read = (text: string) => text): string {
   randomDay(seed)
-  return [dayPendingItems(WED).length, dayDiscardCount(WED), items(), mark(pendListHTML(WED)), mark(JSON.stringify(kept()))].join(' ')
+  return [dayPendingItems(WED).length, dayDiscardCount(WED), mark(read(JSON.stringify(dayPendingItems(WED)))), mark(read(pendListHTML(WED))), mark(read(JSON.stringify(kept())))].join(' ')
 }
 export function golden() {
   const cases: Record<string, any> = {}, days: string[] = []
