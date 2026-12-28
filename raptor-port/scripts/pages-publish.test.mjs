@@ -115,14 +115,52 @@ test('refuses a build with no index.html, a build holding pr/, and removing the 
   } finally { w.done() }
 })
 
+/* What starts pages.yml: its block `on:` as GitHub reads it, every line of it, without the comments and the empty lines */
+const triggers = yml => {
+  const lines = yml.split('\n').map(l => l.replace(/(^|\s)#.*$/, '').trimEnd()).filter(Boolean), at = lines.flatMap((l, i) => (/^['"]?on['"]?\s*:/.test(l) ? [i] : []))
+  assert.equal(at.length, 1, 'one block of triggers')
+  const rest = lines.slice(at[0]), end = rest.findIndex((l, i) => i > 0 && /^\S/.test(l))
+  return rest.slice(0, end).join('\n')
+}
+const TRIGGERS = `on:
+  push:
+    branches: [main]
+    paths:
+      - '**'
+      - '!**.md'
+      - '!.claude/**'
+      - '!.impeccable/**'
+      - '!raptor-port/scripts/docsize*.mjs'
+      - '!raptor-port/scripts/backlog-archive.mjs'
+      - '!raptor-port/scripts/records-merge*'
+      - '!.github/workflows/docs-guard.yml'
+      - 'raptor-port/docs/held-by-tests.md'
+  workflow_run:
+    workflows: ['Deploy to GitHub Pages']
+    types: [completed]
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+  workflow_dispatch:`
+test('a trigger of the preview workflow taken out, commented out, added or written another way is seen', () => {
+  const yml = readFileSync(new URL('../../.github/workflows/pages.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n'), types = '    types: [opened, synchronize, reopened, closed]\n'
+  assert.equal(triggers(yml), TRIGGERS)
+  const cases = {
+    'the pull request\'s events commented out': [types, '    # types: [opened, synchronize, reopened, closed]\n'], 'the closing event taken out': [types, '    types: [opened, synchronize, reopened]\n'],
+    'a second push, its name in quotes': ['\n  workflow_run:\n', '\n  \'push\':\n  workflow_run:\n'], 'one more trigger, its name in quotes': ['\n  workflow_dispatch:\n', '\n  workflow_dispatch:\n  "schedule":\n    - cron: "0 0 * * *"\n'],
+    'a path filter on a pull request': [types, types + '    paths-ignore: ["**.md"]\n'], 'the push to main commented out': ['\n  push:\n    branches: [main]\n', '\n  # push:\n    # branches: [main]\n'], 'the push to any branch': ['\n  push:\n    branches: [main]\n', '\n  push:\n'],
+  }
+  for (const [what, [a, b]] of Object.entries(cases)) { assert.equal(yml.split(a).length, 2, what + ': its place'); assert.notEqual(triggers(yml.replace(a, () => b)), TRIGGERS, what) }
+  // a comment, an empty line: not one
+  assert.equal(triggers(yml.replace(types, '\n    # a word\n' + types.trimEnd() + ' # another\n')), TRIGGERS)
+})
+
 test('the preview workflow: notes-only told by the main checks\' own helper, every close runs, no preview without its own data', () => {
   const here = dirname(fileURLToPath(import.meta.url))
   const yml = readFileSync(join(here, '..', '..', '.github', 'workflows', 'pages.yml'), 'utf8').replace(/\r\n/g, '\n')
-  /* no path filter on a pull request: it would skip the closing event of a notes-only one and leave its preview up (the push to
-     main has one, the checks' own: early-link.mjs, held equal in checks-passed.test.mjs) */
-  const on = yml.slice(yml.indexOf('\non:\n'), yml.indexOf('\npermissions:\n')).split(/\n(?=  [a-z_]+:)/), pulls = on.filter(t => t.startsWith('  pull_request:'))
-  assert.equal(pulls.length, 1); assert.match(pulls[0], /types: \[opened, synchronize, reopened, closed\]/)
-  for (const t of on.filter(t => !t.startsWith('  push:'))) assert.doesNotMatch(t.replace(/^ *#.*$/gm, ''), /paths-ignore|paths:/)
+  /* what starts it, whole. No path filter on a pull request: it would skip the closing event of a notes-only one and leave its preview up
+     (the push to main has one, the checks' own: early-link.mjs, held equal in checks-passed.test.mjs) */
+  assert.equal(triggers(yml), TRIGGERS)
   assert.match(yml, /node raptor-port\/scripts\/ci\/checks-passed\.mjs changes/)
   /* the preview is refused unless its page's own entry file carries the separation code itself (dataspace.ts's
      installer) and its own space — never the build setting alone: Vite writes `VITE_DATA_SPACE:` into every bundle
