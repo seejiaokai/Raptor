@@ -270,6 +270,18 @@ describe('a heading folded with the page at its foot, where the list comes down 
     expect(isOpen(), 'the heading twice').toBe(true)
   })
 })
+it('a jump pressed twice quickly: the page glides under the finger, and nobody it brings there is opened; the jump itself is heard again', async () => {
+  await app('saber'); await goAdmin()
+  const jump = () => $('#page-admin [data-jump="others"]')
+  await tapAt(jump()); await tapAt(name(HUNTER), 102, 101)
+  expect(openRow(), 'the man passing').toBeNull()
+  await later(600); await tapAt(name(HUNTER), 102, 101)
+  expect(openRow(), 'a slow press opens him').toBe(HUNTER)
+  await press($('#accEdCancel')); await later(600)
+  const heard: string[] = []; jump()!.addEventListener('click', () => heard.push('jump'))
+  await tapAt(jump()); await tapAt(jump(), 102, 101)
+  expect(heard, 'the jump, still under the finger').toHaveLength(2)
+})
 it('“What each role allows” folded twice quickly: the second press does nothing on what the shorter page brings; on the heading it is its own', async () => {
   await opened()
   const roles = () => $('details[data-testid="acc-roles"]') as HTMLDetailsElement, head = () => roles().querySelector<HTMLElement>('summary')!

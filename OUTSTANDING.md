@@ -5076,6 +5076,8 @@ Found by the ten walkers of D4720's job, none made by it, each with its code pla
 - (29) Picking None or View on the access line moves Save up (24px on a desktop, 41 on a phone).
 - (30) Read in the code, 29 Dec 26, not pressed: Admin → Users, "Waiting for access", "Give access", "New person", "Add person and give access", then Undo: it goes to Quals, where the new man has no row any more; the request put back on Users is not shown (D672).
 - (31) A phone, Admin's list of pages: after one press on "Squadrons" the "142" row stands under the finger, so a second quick press would open it (measured 29 Dec 26, the double press not made).
+- (32) Quals: "Later" pressed twice quickly on "Outlaw is back" puts away the next man's card ("Hex is back") too, so nobody is asked to check his quals; a computer two of two, a phone once (the walk of 29 Dec 26, part a; live too, by the code).
+- (33) A phone: ☰ pressed twice quickly opens the squadron list inside the menu, and "Admin" pressed twice then lands on "Switch to the member view" (three of three; "Quals" twice opened the Tracker). ☰ pressed once, all is well (the same walk).
 **Place:** with the next job on Admin → Users; (23) with the Leave War's. A failing test first for each; what a person would see is drawn first (D1625).
 
 ### [UNDO-SMALL-ONES] iPhone typing at Undo, untrue displays, and nine unsure ones (his D4360, 22 Dec 26, chat 515) — OPEN, after [UNDO-BOXES-FOLLOW]

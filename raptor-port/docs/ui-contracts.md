@@ -2182,8 +2182,8 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   the form's own "Give access" or "Add person and give access" and its Cancel; "+ Add a person", its Cancel, and an add that went through; an
   archived man's "Save name", whose place "Delete" takes; "Clear" by the Filter's count; "Edit on 142 →"; and a heading that folds ("Archived",
   a squadron, "Outgoing", "Incoming", "From other squadrons", "View only", "What each role allows"), where the heading itself is spared
-  (`pressHead`). Refused by the app, each keeps its button and its second press. Left alone, for nothing that can be pressed comes under the
-  finger, or the same button stays there: the jumps, the Filter's button, ticks and "Clear all", None / View / Plan, and unfolding.
+  (`pressHead`); and a jump, for on a phone the page glides under the finger, the jump itself spared (`ui/UsersJumps.tsx press`, the walk of 29 Dec 26). Refused by the app, each keeps its button and its second press. Left alone, for nothing that can be pressed comes under the
+  finger, or the same button stays there: the Filter's button, ticks and "Clear all", None / View / Plan, and unfolding.
 - **A press that closes what took the page away is one press, however fast he makes it twice** (lesson 51): the list says a question, a sheet or a shaded
   window was closed by a press in it, and the second half of that double tap is eaten (`AskCard.tsx eatAnswerTwin`), judged by when he pressed,
   not by when a busy page heard it. Where something else comes under his finger in its place, the half second runs from when he can see it:
