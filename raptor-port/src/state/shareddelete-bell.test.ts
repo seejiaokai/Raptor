@@ -5,7 +5,8 @@
                   but the one who pressed Delete; the people in it and its filer are told as before, one line each, never two;
    D4495 — the same for an input for ALL AVAIL (or ALL) alone;
    D4493, D4662 — a member who filed an input and takes off someone a scheduler added: that scheduler alone is told, also
-                  when the filer empties the input to that person and then deletes it.
+                  when the filer empties the input to that person and then deletes it (D4663 replaced D4493 on 28 Dec 26:
+                  ALL AVAIL told to every scheduler, the one it was first filed for as its filer — sharedinput-who-bell.test.ts).
    The words are the ones agreed (D4662) or reviewed for him (D4345). Undo and Redo, and each reader's right ending between
    them: shareddelete-bell-undo.test.ts. A tap: ui/shareddelete-belltap.test.tsx.
    The world: three squadrons (withThird). 142's schedulers are Saber (master admin) and Hunter; every press is by the real
@@ -228,18 +229,18 @@ describe('the scheduler whose person is taken off by the member who filed it (D4
     expect(people('ranger', without(RANGER))).toBe(true)
     expect(lines()).toEqual([])
   })
-  it('an ALL AVAIL a scheduler put in, taken off by the filer, tells that scheduler nothing: not ruled yet, as it is today', () => {
+  it('an ALL AVAIL a scheduler put in, taken off by the filer, is told to every scheduler, not to him alone (D4663; every case: sharedinput-who-bell.test.ts)', () => {
     filed('ranger', brief); added('saber', [AVAIL])
     expect(people('ranger', brief)).toBe(true)
-    expect(told(SABER)).toEqual([])
+    expect([told(SABER), told(HUNTER)]).toEqual([['ALL AVAIL taken off · Ranger'], ['ALL AVAIL taken off · Ranger']])
   })
-  it('emptied to Outlaw and then deleted: "Deleted with only Outlaw left in it" to Saber alone', () => {
+  it('emptied to Outlaw and then deleted: "Deleted, with only Outlaw in it" to Saber alone (D4664)', () => {
     filed('ranger', [RANGER, HEX]); added('saber', [OUTLAW])
     expect(people('ranger', [OUTLAW])).toBe(true)
     expect(lines()).toEqual([])
     NOTICES.length = 0
     expect(deleted('ranger')).toBe(true)
-    expect([toldWhole(SABER), told(HUNTER), told(OUTLAW)]).toEqual([['Safety brief · Tue 21 Jul — Deleted with only Outlaw left in it · Ranger'], [], ['Deleted · Ranger']])
+    expect([toldWhole(SABER), told(HUNTER), told(OUTLAW)]).toEqual([['Safety brief · Tue 21 Jul — Deleted, with only Outlaw in it · Ranger'], [], ['Deleted · Ranger']])
   })
   it('deleted with others still in it: the squadron’s line alone, for Saber too', () => {
     filed('ranger', [RANGER, HEX]); added('saber', [OUTLAW])

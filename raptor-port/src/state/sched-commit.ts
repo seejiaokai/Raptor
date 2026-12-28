@@ -527,8 +527,8 @@ function tellPass(): void {
   const from = NOTICES.length
   const list: readonly any[] = INPUTS                  // read once, for the two passes below
   noticePass(t.before, list, { actor: pid, app: APP_ACTS.has(env.type), skipLw: warDoor(env.type), replaced: replacedBidsOf(env) })
-  /* …AND THE SQUADRON'S SCHEDULERS, OF A SHARED INPUT DELETED (his D4347, D4490, D4495), AND THE ONE WHOSE PERSON ITS FILER
-     TOOK OFF (D4493): worked out from the same two images, taken back and written afresh with the rest at a later end, so a command tells
+  /* …AND THE SQUADRON'S SCHEDULERS, OF A SHARED INPUT DELETED (his D4347, D4490, D4495), AND OF SOMEONE A MEMBER
+     WHO MAY CHANGE IT TOOK OFF IT (D4663): worked out from the same two images, taken back and written afresh with the rest at a later end, so a command tells
      each of them once */
   if (pid) {
     const live = new Map<string, unknown>()

@@ -126,12 +126,12 @@ describe('the scheduler whose person was taken off, undone and redone (D4493)', 
     ok(globalUndo(), 'Undo again')
     expect(adder()).toBe(HUNTER)
   })
-  it('emptied to Outlaw and deleted: Undo and Redo the same', () => {
+  it('emptied to Outlaw and deleted: Undo and Redo the same (the words, D4664)', () => {
     filed('ranger', [RANGER]); added('hunter', [OUTLAW])
     expect(people('ranger', [OUTLAW])).toBe(true); NOTICES.length = 0
     expect(deleted('ranger')).toBe(true)
     const bell = structuredClone(NOTICES)
-    expect(told(HUNTER)).toEqual(['Deleted with only Outlaw left in it · Ranger'])
+    expect(told(HUNTER)).toEqual(['Deleted, with only Outlaw in it · Ranger'])
     ok(globalUndo(), 'Undo'); expect([adder(), NOTICES]).toEqual([HUNTER, []])
     ok(globalRedo(), 'Redo'); expect([the(), NOTICES]).toEqual([null, bell])
   })
