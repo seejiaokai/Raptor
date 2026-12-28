@@ -7,6 +7,7 @@
 
 **The choice (D4597: two fresh designers on extra thinking, blind to each other, both chose it):** one rule for the whole app, in `src/ui/escape.ts`, the first listener: a repeated Enter presses nothing and saves nothing; a fresh one always works. Allowed on purpose: more lines in a long text box where the press began, the Leave War's flying figures walked by Enter, the Tracker's Find.
 **Why not on the night it was designed:** it reaches every button and box of the app, so it takes a walk of its own (this item said so on 20 Dec 26), and an hour was left.
+**D4416 does not cure it by itself:** a second press on a button that asks twice counts only after about half a second (his ruling, not built; both buttons are on its list), and a held key goes on repeating past that. Build the two together or this one first.
 **To settle when it is built:** how a box says it is walked by Enter (Opus: a mark on the box; Astra: named in the guard, the figures' cells only while untouched); whether Space is covered too (Opus: yes, one clause). The two small card fixes both designs carry are already in (chat 624).
 
 ## The first design (Opus)
