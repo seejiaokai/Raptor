@@ -1,3 +1,4 @@
+// Approved as drawn, with the three of make2.py: his D4761, 28 Dec 26. The pictures: img/.
 // The drawings of [SHARED-INPUT-KEEPS] (his D4760), put onto the running app. Usage: shoot.mjs p|d
 // Real: every window, card and bell. Drawn in: what the draw functions add, each marked data-drawn.
 import { readFileSync, writeFileSync } from 'node:fs'
