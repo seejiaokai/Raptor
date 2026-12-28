@@ -6,7 +6,7 @@
 **How far to trust this:** seen once or a few times, on a Microsoft trial account, with made-up data, on practice pages or a throwaway copy of TALON. The workplace has its own rules and speed. TALON's real database part is not built.
 
 ## 1. The answer
-So far, TALON's plan works with Microsoft's database: nothing we tried was impossible, though some things work only in a certain way. Still open: signing out, what your IT side allows, and what can only be tried once built.
+So far, TALON's plan works with Microsoft's database: nothing we tried was impossible, though some things work only in a certain way. Still open: what your IT side allows, and what can only be tried once built.
 
 ## 2. By feature
 
@@ -50,11 +50,13 @@ So far, TALON's plan works with Microsoft's database: nothing we tried was impos
 - **The few master admins,** TALON's developers, may also go into the database directly. That is a separate right, which IT gives.
 *So when we build it (decided, D4643):* TALON alone decides who may do what; its admins choose each person's account type. TALON checks every rule at every save, against the person's rights then, and keeps squadrons apart (D2209). A refused change leaves the screen, with TALON's own words. Licences stay with IT.
 
-**Signing in and out: Works in this way.** Only Sign out in Microsoft's purple bar signed you out. After Microsoft's general sign-out page, TALON still opened without asking.
-*So when we build it:* TALON's Logout must really sign out, above all on shared PCs. The best idea, a tiny "Sign out" app, is not tried.
+**Signing in and out: Works in this way.** On 28 December a tiny Power App of our own, "Sign out", with one button, really signed you out on your PC: TALON's link then asked for the account and its password. Sign out in Microsoft's purple bar does it too. After Microsoft's general sign-out page, TALON still opened without asking.
+- **One click more:** Microsoft first asks which account to sign out of. Somebody who walks away before that click may still be signed in.
+- **A TALON tab left open** still showed the schedule, and you could still change it, until it was reloaded. Then it asked who you are.
+*So when we build it:* TALON's Logout first locks TALON in every open tab*, then opens the Sign out app* and tells the person to finish there*. This matters most on shared PCs.
 
 **The purple bar: Works in this way.** An addition to the address hid it on your iPhone. The setting for everyone is not tried.
-*So when we build it:* hide it only once TALON has its own way to sign out or change account.
+*So when we build it:* hide it only once TALON's Logout signs people out of Microsoft as above.
 
 **A screen left on the wall: Not tried as such.** One page left open for 8 hours 45 minutes never showed Microsoft's "Sign in required" box; another, open from 9 to 11 Dec, did.
 *So when we build it:* TALON cannot stop it. Show "Not up to date since 14:20" in large letters.
@@ -109,7 +111,7 @@ Most of this is built when TALON moves to the database. Each new screen or butto
 | Word search | Looks through everything | Recent months first, then "Search older" | Decided |
 | Old data and files | Stay, but an admin can clear old calendar pucks and day notes | Archived by period; deleted up to a chosen date*. No Undo for a delete | Decided |
 | Signing in | TALON's own username and password | Microsoft's sign-in, matched once by work email | Decided |
-| Logout | Leaves TALON | Must also sign out of Microsoft | You asked for it; no way proven yet |
+| Logout | Leaves TALON | Locks TALON in every open tab*, then signs out of Microsoft through a small "Sign out" app* | You asked for it; the small app tried by hand, works |
 | Purple bar | Not there | Hidden, once Logout works* | Decided |
 | No internet | An open page carries on | Changes wait, and the screen says so* | Not tried at Microsoft |
 
@@ -165,6 +167,7 @@ One account seems held to about one message a second. In small groups at a stead
 ## 6. Not tried
 - **Needs TALON's real database part:** holding a day, publishing, signatures, Undo between two people, first sign-in by email, rights removed while a page is open, OIL following a published day, two squadrons sharing a line, an empty or slow database.
 - **Adding a person:** TALON starting the job by itself, finding the person by work email, opening TALON through the group.
+- **Signing out:** on a phone, as an ordinary member, TALON's Logout opening the small app, and whether a tab left open could still save to the real database.
 - **Teams:** a link to the exact question, sending to many different people (all went to two test people), a kept chat that stops working, Android, the job switched off for a while (a message saved then is not expected to go later).
 - **The count of what is new:** two years of lines (about 177,000 for one squadron), a phone, two people on two PCs saving at the same moment.
 - **The postings job:** midnight itself, the job and a person at the same moment, the job off for days.
