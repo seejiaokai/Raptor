@@ -46,3 +46,11 @@ Passed to both planners. Pro is $4 a month (his picture of GitHub's page), not y
 > fable and astra can u review the questions
 
 (After the four choices were put to him. A fresh Fable and a fresh Astra, apart; the order: `D:/raptor-work/631/review-order.md`.) GitHub ran 40 of the project's jobs at once that afternoon, from about 15:50: Pro is working.
+
+## His answers (28 Dec 26, late afternoon, to chat 631)
+
+Asked in between, both answered in the chat: *"actually whats the purpose of 2. like a full check again on the same files"* and *"is there anyway to split the longest chat to even shorter pieces?"* (told: about 8 minutes is the floor; start with Astra's smaller cut, then try Fable's, keep what is really faster without holding up the other chats, then measure what makes the slowest tests slow and come back to him).
+
+> all as recommended
+
+To the third version of the choices (`2026-12-28-checks-choices-v3.md`): **1 A, 2 B, 3 A, 4 A**, and the extras named there, which he was asked to refuse if he disagreed: the unsteady tests mended first, the two gaps closed, 30 minutes the least before the old version goes back, the two habits, and the order 1, the two safety rules (D4680, D4681), 4, 3.
