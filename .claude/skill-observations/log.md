@@ -3471,3 +3471,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The full row's open point named one case (leave and a job at one hour). The handoff block restated it from memory as two cases, and the page's maker drew the second, which an older ruling had already settled. The page was well made and its pictures were real, so the chat's own look passed it. Only the second helper, who opened a ruling not on its list, caught it.
 **Suggested improvement:** Where the block parks a question, copy the open point word for word from the row that holds it and name the row. Before a page is drawn from it, run the example with each cause alone: if one of the two changes nothing by itself, the question is not the open one.
 **Principle:** A question is copied from its source, never retold; and an example with two causes is tried with each cause alone before it is asked.
+
+### Observation 1664: A new guide route was first pressed on GitHub, and its made-up name was already taken
+
+**Status:** OPEN
+**Date:** 28 Dec 26
+**Session context:** D4720, the walk of a squadron's first admin (chats 637, 639)
+**Skill:** the project's bug-check checklist, step 7 (a route put in `docs/find-your-way.md`)
+**Type:** open-source
+**Phase/Area:** build, before the first push
+
+**Issue:** The builder wrote a new click-by-click route, checked only that its page was in step, and said "the new route was not pressed". Its invented person had a name the demo data already uses, so the app refused him and GitHub's browser group went red eleven minutes later. One local run of that route's own test takes twelve seconds.
+**Suggested improvement:** Step 7: a new or changed route is pressed once by its own test, filtered to its id, before the first push; a name it makes up is searched for in the seed data first.
+**Principle:** A written route is a claim until it is pressed; press the one new route locally before the whole suite does it slowly.
