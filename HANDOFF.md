@@ -21,13 +21,15 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/checks-each-merge-631 -->
-### CHAT 635 — GITHUB'S CHECKS AT EACH MERGE, STEP 1: its plan written, being read — written 28 Dec 26 — verify before use
+### CHAT 635 — GITHUB'S CHECKS AT EACH MERGE, STEP 1: the plan read twice and mended, the build next — written 28 Dec 26, evening — verify before use
 - **Where it started:** chat 631 designed it and he ruled D4700 to D4703, "all as recommended". Chat 635 has step 1 of [CHECKS-EACH-MERGE] only: quick checks while a job is fixed (D4701).
 - **Shipped:** nothing live. On this branch, notes only so far.
-- **The plan:** `raptor-port/docs/superpowers/plans/2026-12-28-checks-step1-plan.md`; its §2 holds the facts measured, so none needs measuring again. The plan check: `node raptor-port/scripts/plan-gate.mjs check|state|build <plan>`; its order opens the Opus reader's prompt.
-- **Unfinished:** the plan's two reads (Astra; a fresh, blind Opus, who is the plan check's checker too), one round; then the build in the plan's §10 order; the code read (two Astra, one Opus); the trial (§7) on this job's own pull request; the rules (§8) with their reads.
-- **Found on the way:** a check started by hand on a branch leaves a skipped "checks passed", which GitHub counts as passed (§2; mended in this step). Two of the three unsteady tests were already mended on `main` by pull request 826.
-- **Branch:** `claude/checks-each-merge-631`, level with `main` of 16:41 (pull request 1096 in); no pull request yet; worked on in D:/raptor-work/chats/Raptor/confident-lovelace-5df57f.
+- **The plan, version 2:** `raptor-port/docs/superpowers/plans/2026-12-28-checks-step1-plan.md`; its §2 holds the facts measured, so none needs measuring again. Its two reads and what was taken of each: `raptor-port/docs/superpowers/briefs/2026-12-28-checks-step1-plan-reads.md`.
+- **Pick up here:** `node raptor-port/scripts/plan-gate.mjs state <plan>`. Cleared: `… plan-gate.mjs build <plan>` writes its slip, committed with the work, and the build starts in the plan's §10 order, red tests first. Held: mend, `check` again, the same helper. Not checked: `check` prints the words that start the checker.
+- **Then:** the code read (two Astra, one Opus, high risk); the pull request and the trial (§7); the rules (§8) with their reads; green; his look and "merge live".
+- **To tell him:** the "gap that exists today" he was told of in chat 635 was wrong: GitHub's own page says a check started by hand never counts for a merge. And no real merge is tried in the trial (§7, last paragraph).
+- **Settled:** two of the three unsteady tests were already mended on `main` by pull request 826; the Approvals phone test is this step's (§5).
+- **Branch:** `claude/checks-each-merge-631`, level with `main` of 16:41 (pull request 1096 in); no pull request yet; worked on in D:/raptor-work/chats/Raptor/confident-lovelace-5df57f; work files D:/raptor-work/635-checks/.
 - **Gates:** none run: no code changed.
 - **Open questions for him:** none. **Settled with other chats:** none open; chat 630's send-back hook is in force (a report with `Walk:` and `Not checked:` carries `report.mjs`'s print).
 - **Rulings:** none new; D4704 to D4719 are this job's to use · **Walk:** none, no app change · **Next chat number:** 636 (check the live titles) · **Model:** Opus 5.6, high.
