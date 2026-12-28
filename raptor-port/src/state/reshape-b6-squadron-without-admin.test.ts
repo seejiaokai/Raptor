@@ -20,7 +20,7 @@ useWorld()
 const adminsOf = (unit: string) => ACCOUNTS_LIST.filter(a => !isMasterAccount(a.id) && a.on && levelIn(a.id, unit, rosterToday()) === 'admin').map(a => a.id)
 
 describe('B6 — a squadron is never made with no admin', () => {
-  it('"+ New squadron" with no first admin is refused', () => {
+  it('"+ New squadron" with nobody picked to give Plan to is refused', () => {
     signInAs('ad', 'a')
     const r = addUnit('150', 'p1')
     expect(r.ok, 'a squadron made with no admin').toBe(false)

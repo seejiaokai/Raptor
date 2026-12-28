@@ -267,7 +267,7 @@ describe('D2952 — what the ruling does not order, pinned as it stands today', 
   })
   /* "+ New squadron"'s first admin keeps its own lines (the ruling's last words): he is picked from the existing admins
      and given Plan — no sign-in is made, so no "Made an admin" */
-  it('"+ New squadron": Saber makes 151 with Kestrel its first admin — Kestrel reads its own line, "Given Plan of 151…", and no "Made an admin"', () => {
+  it('"+ New squadron": Saber makes 151 and gives Kestrel Plan of it — Kestrel reads its own line, "Given Plan of 151…", and no "Made an admin"', () => {
     signInAs('saber'); reload()
     const made = addUnit('151', 'p1', ACCT.kestrel)
     expect(made.ok, JSON.stringify(made)).toBe(true)

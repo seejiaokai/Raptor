@@ -93,7 +93,7 @@ describe('V5 — who gives and ends Plan of 149, at the doors (D2626)', () => {
     expect(said(setGrant(ACCT.hunter, third.u150, 'admin', PID.hunter))).toBe(PLAN('150'))
     expect(grants()).toBe(g0)
   })
-  it('a squadron whose only admin is its unmoved first admin: only Saber gives; once moved in, the first admin gives and ends', () => {
+  it('a squadron nobody but its Plan holder runs, no admin of its own yet: only Saber gives; once he has moved in, as its admin, he gives and ends', () => {
     signInAs('saber')
     expect(updateAccount(ACCT.ranger, { role: 'admin' })).toBeNull()
     const made = addUnit('151', 'p1', ACCT.ranger)
