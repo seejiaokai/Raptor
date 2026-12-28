@@ -28,3 +28,13 @@ A lean and a question, not yet a decision: Pro would change D4631 (the free plan
 > help me tell fable and astra too, that if i plan to buy the pro to accelerate the development, Now i can split the checks to even more machines to cut down the time. But also in the meantime we can think of how to shorten the time taken to do checks as what I mentioned earlier.
 
 Passed to both planners. Pro is $4 a month (his picture of GitHub's page), not yet bought when he wrote. It reopens both halves of D4631 (the free plan; the longest test files not split): nothing is changed until he chooses from the plan.
+
+## His later messages, the same afternoon (28 Dec 26, to chat 631)
+
+> Are we able to split the 12 minute checks into smaller pieces too?
+
+> so if we have pro, whats the estimated time eventually
+
+> Pro is on, can the other chats make use of the benefits already? while we work on shortening the timing and priortise the areas we can skip checks
+
+**GitHub Pro is on (28 Dec 26).** This ends the free-plan half of D4631. The rule is written with his answers to the plan's choices, at the end of this round of questions (D4172). Its other half (the longest test files not split) and D1089 (areas are not skipped) stand until he chooses; he has asked that what can be skipped comes first.
