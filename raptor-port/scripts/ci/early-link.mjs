@@ -44,18 +44,18 @@ export function asker({ repo, get, sleep }) {
   const R = 'repos/' + repo
   /* `take` turns an answer into what is wanted, or into undefined where it is not a whole answer: that is asked again */
   const ask = async take => { for (let i = 1; ; i++) { const got = await take(); if (got !== undefined) return got; if (i === TRIES) return null; await sleep(PAUSE) } }
-  /* a whole list, or nothing: every page, each entry once and whole, as many as GitHub says there are */
+  /* a whole list, or nothing: every page, each entry whole, as many received as GitHub says there are, and none twice (of two about one
+     thing the later would hide the earlier) */
   const list = (path, key, whole) => ask(async () => {
-    const all = new Map(); let total = null
-    for (let page = 1; total === null || all.size < total; page++) {
+    const all = [], ids = new Set(); let total = null
+    for (let page = 1; total === null || all.length < total; page++) {
       const got = await get(`${R}/${path}${path.includes('?') ? '&' : '?'}per_page=${PAGE}&page=${page}`)
       if (!Number.isInteger(got?.total_count) || !Array.isArray(got[key]) || (total !== null && got.total_count !== total) || !got[key].every(x => Number.isInteger(x?.id) && whole(x))) return undefined
       total = got.total_count
-      const had = all.size
-      for (const x of got[key]) all.set(x.id, x)
-      if (all.size === had) break
+      if (!got[key].length) break
+      for (const x of got[key]) { if (ids.has(x.id)) return undefined; ids.add(x.id); all.push(x) }
     }
-    return all.size === total ? [...all.values()] : undefined
+    return all.length === total ? all : undefined
   })
   /* a run of the checks, for the very event and commit asked for */
   const runs = (event, sha) => list(`actions/workflows/deploy.yml/runs?event=${event}&head_sha=${sha}`, 'workflow_runs', r => known(r) && r.event === event && r.head_sha === sha

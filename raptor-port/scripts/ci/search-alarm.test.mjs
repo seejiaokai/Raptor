@@ -24,15 +24,30 @@ const ran = await (async () => {
 })()
 const file = name => { const f = ran.files.find(x => x.name.replaceAll('\\', '/').endsWith(`/search-alarm/${name}.case.ts`)); assert.ok(f, `${name} ran: ${ran.said.slice(-600)}`); return f }
 
-test('the run as a whole is red, and holds every case', () => { assert.notEqual(ran.code, 0); assert.equal(ran.files.length, 6) })
-test('with nothing planted the file is green', () => { assert.equal(file('nothing').status, 'passed', file('nothing').message) })
-for (const [name, how] of [
-  ['expected', 'in a test that is expected to fail'], ['caught', 'by a catch in the test'], ['again', 'by a test run again until it passes'],
-  ['before', 'in a hook before the tests'], ['after', 'in the file\'s own last hook'],
-]) test(`a difference swallowed ${how} leaves the file red, for that difference`, () => {
+const ONCE = 'it was thrown at the search itself'
+/* every test of every file, in order, with how it must end: one missing, skipped, more or other is no proof */
+const CASES = {
+  nothing: { how: 'nothing planted', tests: { 'searches as any test does': 'passed' } },
+  expected: { how: 'in a test that is expected to fail', tests: { 'a fault known already, and nothing to do with a search': 'passed', [ONCE]: 'passed' } },
+  caught: { how: 'by a catch in the test', tests: { swallowed: 'failed', [ONCE]: 'passed' } },
+  again: { how: 'by a test run again until it passes', tests: { 'swallowed the first time, nothing the second': 'passed', [ONCE]: 'passed' } },
+  before: { how: 'in a hook before the tests', tests: { 'the first test after it': 'passed', [ONCE]: 'passed' } },
+  after: { how: 'in the file\'s own last hook', tests: { 'a test': 'passed' } },
+  returned: { how: 'in what a beforeAll gives back, run after every other hook', tests: { 'a test': 'passed' } },
+}
+const words = name => `[fast-select] querySelectorAll differs from jsdom for [data-planted-${name}]: 0 elements against 0 elements`
+
+test('the run as a whole is red, and holds every case and no other', () => { assert.notEqual(ran.code, 0); assert.equal(ran.files.length, Object.keys(CASES).length) })
+for (const [name, { how, tests }] of Object.entries(CASES)) test(name === 'nothing' ? 'with nothing planted the file is green' : `a difference swallowed ${how} leaves the file red, for that difference`, () => {
   const f = file(name)
-  assert.equal(f.status, 'failed')
-  assert.match(f.message, new RegExp(`the searches of this file differed from jsdom's:\\s+\\[fast-select\\] querySelectorAll differs from jsdom for \\[data-planted-${name}\\]`))
-  // and it is the alarm alone that is red: every test of the file ended as it says it should, but the one it happened in
-  for (const t of f.assertionResults) if (t.status === 'failed') assert.match(t.failureMessages.join(' '), new RegExp(`^[^]*differs from jsdom for \\[data-planted-${name}\\]`), t.title)
+  assert.deepEqual(f.assertionResults.map(t => [t.title, t.status]), Object.entries(tests))
+  // the file's own end is red for that difference, in full, and for nothing before it
+  assert.equal(f.status, name === 'nothing' ? 'passed' : 'failed')
+  assert.equal(f.message, name === 'nothing' ? '' : '[fast-select] the searches of this file differed from jsdom\'s:\n' + words(name))
+  for (const t of f.assertionResults) {
+    // told once where the difference was: a test run again keeps what its first try failed for
+    const its = t.status === 'failed' || t.title.startsWith('swallowed')
+    assert.equal(t.failureMessages.length, its ? 1 : 0, t.title)
+    if (its) assert.ok(t.failureMessages[0].startsWith('Error: ' + words(name) + '\n'), t.failureMessages[0])
+  }
 })

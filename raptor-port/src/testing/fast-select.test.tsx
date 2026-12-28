@@ -102,7 +102,7 @@ describe('made-up searches over made-up pages', () => {
     }
     expect(bad.length, `${bad.length} of ${did} differ:\n${bad.slice(0, 12).join('\n')}`).toBe(0)
     for (const m of METHODS) expect(answered()[m] - before[m], m).toBeGreaterThan(PAGES)
-  }, process.env.FAST_SELECT_PAGES ? 600_000 : undefined)
+  }, PAGES > 120 ? 600_000 : undefined)
 })
 
 describe('the cases the readers found, by name', () => {
