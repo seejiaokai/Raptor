@@ -24,10 +24,12 @@ const M = 'a'.repeat(40)
 const passed = (from, to) => [{ sha: M, status: 'completed', conclusion: 'success', created: his(from), updated: his(to) }]
 const VERCEL = [{ state: 'success', text: 'Deployment has completed', own: true }], BUILDING = [{ state: 'pending', text: 'Vercel is deploying your app', own: true }]
 const LIMIT = [{ state: 'failure', text: 'Deployment rate limited — retry in 24 hours', own: true }]
-/* a merge as live-check's asker gives it, every step done unless said otherwise */
+/* the record beside the link's page (pages-publish.mjs): the version it shows, and by which right */
+const shows = (by = 'checked') => { const raw = `{"sha":"${M}","by":"${by}"}\n`; return { shown: { sha: M, by, holds: true, raw }, served: raw } }
+/* a merge as live-check's asker gives it, every step done unless said otherwise; with no link run the link shows nothing of it */
 const steps = (at, now, files, more) => ({
   sha: M, at: his(at), now: his(now), tip: M, files, checks: passed(at, now), guard: passed(at, now),
-  link: [{ ...passed(now, now)[0], published: M, holds: true }], page: 'the page', served: 'the page', vercel: VERCEL, ...more })
+  link: [{ ...passed(now, now)[0], event: 'workflow_run' }], ...(more?.link ? { shown: false, served: '' } : shows()), vercel: VERCEL, ...more })
 const merged = (n, title, at, now, files = APP, more = {}) => ({ n, title, state: 'merged', base: 'main', merged: his(at), files, plan: OFF, live: steps(at, now, files, { checks: files === NOTE ? [] : passed(at, now), ...more }) })
 
 const INTIME = 'A wave\'s In-time lines read by one rule, two notes, and a typed title that turns the wave [INTIME-ONE-RULE]'
@@ -198,15 +200,18 @@ test('MADE UP: a step after the merge that failed, by GitHub\'s or Vercel\'s own
 
 test('MADE UP: nothing done yet, and what could not be read is said apart', () => {
   assert.equal(live({ checks: [], guard: [], link: [], vercel: null }), `Live: NOT CHECKED. ${AT} Done: nothing yet. Not done yet: the checks, GitHub's link, the document check. Could not be read: Vercel.`)
-  assert.equal(live({ page: null }), `Live: NOT CHECKED. ${AT} Done: the checks, the document check, Vercel. Could not be read: GitHub's link.`)
+  for (const not of [{ shown: null }, { served: null }]) assert.equal(live(not), `Live: NOT CHECKED. ${AT} Done: the checks, the document check, Vercel. Could not be read: GitHub's link.`)
   assert.equal(live({}, null), `Live: NOT CHECKED. ${AT} Done: nothing yet. Could not be read: the list of its files.`)
 })
 
 test('MADE UP: a build Vercel\'s daily limit refused is behind, never done, and live only with all else done (D2906)', () => {
   assert.equal(live({ vercel: LIMIT }), 'Live: yes, on GitHub\'s link, merged 28 Dec 03:00. Vercel is behind: its daily limit refused the build.')
   assert.equal(live({ vercel: LIMIT }, NOTE), 'Live: yes, merged 28 Dec 03:00. Done: the document check. Vercel is behind: its daily limit refused the build.')
+  const again = (status, conclusion) => ({ ...shows('early'), checks: [{ ...passed('27 11:22:00', '27 11:36:00')[0], status, conclusion }] })
+  assert.equal(live(again('in_progress', null)), `Live: NOT CHECKED. ${AT} Done: GitHub's link, the document check, Vercel. Not done yet: the checks.`, 'on the link early is not live')
+  assert.equal(live(again('completed', 'failure')), `Live: FAILED. ${AT} The checks: its own repeat ended in failure; the link already shows it.`)
   assert.equal(live({ vercel: LIMIT, link: [] }), `Live: NOT CHECKED. ${AT} Done: the checks, the document check. Not done yet: GitHub's link. Vercel is behind: its daily limit refused the build.`)
-  assert.equal(live({ vercel: LIMIT, page: null }), `Live: NOT CHECKED. ${AT} Done: the checks, the document check. Could not be read: GitHub's link. Vercel is behind: its daily limit refused the build.`)
+  assert.equal(live({ vercel: LIMIT, shown: null }), `Live: NOT CHECKED. ${AT} Done: the checks, the document check. Could not be read: GitHub's link. Vercel is behind: its daily limit refused the build.`)
 })
 
 test('MADE UP: GitHub\'s checks failed, passed under a clash, or not begun', () => {
@@ -493,15 +498,15 @@ test('gather: which later run holds the merge is asked of git, for GitHub will n
 })
 
 test('gather: to "Live: yes", GitHub answering only for the right project, its workflows and its address', async () => {
-  const api = 'gh api repos/o/r/', runs = (...r) => OK(JSON.stringify({ workflow_runs: r.map(([id, from, to]) => ({ id, head_sha: DONE, event: 'push', run_attempt: 1, status: 'completed', conclusion: 'success', created_at: `2026-12-27T19:${from}:00Z`, updated_at: `2026-12-27T19:${to}:00Z` })) }))
+  const api = 'gh api repos/o/r/', raw = `{"sha":"${DONE}","by":"checked"}\n`, blob = 'b'.repeat(40), runs = (...r) => OK(JSON.stringify({ workflow_runs: r.map(([id, from, to, event = 'push']) => ({ id, head_sha: DONE, event, run_attempt: 1, status: 'completed', conclusion: 'success', created_at: `2026-12-27T19:${from}:00Z`, updated_at: `2026-12-27T19:${to}:00Z` })) }))
   const answers = new Map([[`${api}commits/${DONE}`, OK(JSON.stringify({ commit: { committer: { date: MERGED.mergedAt } }, files: [] }))],
     [`${api}actions/workflows/deploy.yml/runs?branch=main&event=push&per_page=20`, runs([1, '02', '12'])], [`${api}actions/workflows/docs-guard.yml/runs?branch=main&event=push&per_page=20`, runs([2, '02', '05'])],
-    [`${api}actions/workflows/pages.yml/runs?branch=main&per_page=20`, runs([3, '12', '14'])], ['gh run view 3 --repo o/r --log', OK(` SHA: ${DONE}\n[pages-publish] published the root (main)`)],
-    [`${api}contents/index.html?ref=gh-pages -H Accept: application/vnd.github.raw`, OK('the page')], [`${api}commits/${DONE}/status`, OK('{"statuses":[{"context":"Vercel","state":"success","description":"Deployment has completed"}]}')],
-    [`${api}git/ref/heads/main`, OK(JSON.stringify({ object: { sha: MAIN } }))]]), w = world({}, MERGED), other = [], pages = []
+    [`${api}actions/workflows/pages.yml/runs?branch=main&per_page=20`, runs([3, '12', '14', 'workflow_run'])], [`${api}git/trees/gh-pages`, OK(JSON.stringify({ truncated: false, tree: [{ path: 'index.html', sha: HEAD }, { path: 'main-link.json', sha: blob }] }))],
+    [`${api}git/blobs/${blob} -H Accept: application/vnd.github.raw`, OK(raw)], [`${api}commits/${DONE}/status`, OK('{"statuses":[{"context":"Vercel","state":"success","description":"Deployment has completed"}]}')],
+    [`${api}compare/${DONE}~1...${DONE}`, NO(1, 'taking too long')], [`${api}git/ref/heads/main`, OK(JSON.stringify({ object: { sha: MAIN } }))]]), w = world({}, MERGED), other = [], pages = []
   const run = async (c, a) => { const q = [c, ...a].join(' '); if (c !== 'gh' || a[0] === 'pr') return w.run(c, a); if (!answers.has(q)) other.push(q); return answers.get(q) ?? NO(1) }
-  const f = await asks({ run }, { get: async url => { pages.push(url.replace(/\?.*/, '')); return { ok: url.startsWith('https://o.github.io/r/?'), text: async () => 'the page' } } })
-  assert.deepEqual(other, []); assert.deepEqual(pages, ['https://o.github.io/r/'])
+  const f = await asks({ run }, { get: async url => { pages.push(url.replace(/\?.*/, '')); return { ok: url.startsWith('https://o.github.io/r/main-link.json?'), text: async () => raw } } })
+  assert.deepEqual(other, []); assert.deepEqual(pages, ['https://o.github.io/r/main-link.json'])
   assert.deepEqual(f.lines, ['Job 7: x', 'Live: yes, merged 28 Dec 03:01. Done: the checks, GitHub\'s link, the document check, Vercel.', PLAN])
 })
 
@@ -568,7 +573,7 @@ test('the command, with gh out of reach', () => {
 test('without the plan check\'s files it runs all the same and no count is made up; with them the count and what is small are theirs', () => {
   const home = mkdtempSync(join(tmpdir(), 'report-')), scripts = join(home, 'raptor-port', 'scripts'), play = (...args) => spawnSync(process.execPath, [join(scripts, 'report.mjs'), ...args], { encoding: 'utf8', cwd: home, env: { ...process.env, HOME: home, USERPROFILE: home } })
   try {
-    mkdirSync(join(scripts, 'ci'), { recursive: true }); for (const f of ['report.mjs', 'live-check.mjs', 'vercel-ignore.mjs', 'ci/checks-passed.mjs']) cpSync(new URL(`./${f}`, import.meta.url), join(scripts, f))
+    mkdirSync(join(scripts, 'ci'), { recursive: true }); for (const f of ['report.mjs', 'live-check.mjs', 'pages-publish.mjs', 'vercel-ignore.mjs', 'ci/checks-passed.mjs', 'ci/early-link.mjs']) cpSync(new URL(`./${f}`, import.meta.url), join(scripts, f))
     const r = play(); assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /\n- \*\*END OF PRINTED CHECK\. /)
     const none = play('--count', MAIN, HEAD); assert.notEqual(none.status, 0); assert.equal(none.stdout, '')
     writeFileSync(join(scripts, 'plan-gate-lib.mjs'), 'export const SMALL = 7\n'); writeFileSync(join(scripts, 'docsize-history.mjs'), 'export const partial = () => true, bring = () => {}\n')

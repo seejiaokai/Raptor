@@ -106,6 +106,18 @@ describe('the unit tests split across GitHub’s machines by time', () => {
     }
   })
 
+  /* A part's machine runs three files at once (vitest's three workers there), so one file longer than a worker's share of the
+     part can hold the whole part up. The red is a call to look, never an order to cut: on 28 Dec 26 cutting the four longest
+     files was worth a quarter of a minute of a run, and times gone stale made the longest look twice as long as they were */
+  it('no file is longer than one worker’s share of its part, and a quarter', () => {
+    for (const [project, { count }] of shares) {
+      const known = files[project as 'raptor' | 'leavewar'].filter(p => p in UNIT_TIMES)
+      const share = known.reduce((t, p) => t + UNIT_TIMES[p] + PER_FILE_MS, 0) / count / 3
+      const long = known.filter(p => UNIT_TIMES[p] > share * 1.25).map(p => `${p} ${Math.round(UNIT_TIMES[p] / 1000)}s`)
+      expect(long, `${project}, one worker's share ${Math.round(share / 1000)}s: refresh the times first (scripts/unit-times.mjs); cut the file only if it still stands on fresh times in two runs and that part finishes last`).toEqual([])
+    }
+  })
+
   it('without --shard (his PC, npm test) every file is kept; a Windows path keys the same as a Linux one', async () => {
     const ctx = { config: { root: PORT, shard: undefined } } as unknown as Vitest
     const specs = files.raptor.slice(0, 5).map(p => ({ moduleId: `${PORT}/${p}` }) as unknown as TestSpecification)
