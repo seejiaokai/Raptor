@@ -5,8 +5,8 @@
  * Run alone: node --test raptor-port/scripts/pages-publish.test.mjs */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { chmodSync, existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, readdirSync, readFileSync } from 'node:fs'
-import { delimiter, join, dirname } from 'node:path'
+import { existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, readdirSync, readFileSync } from 'node:fs'
+import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -420,23 +420,31 @@ test('a publish that must still be proved asks before every try, one after a ref
     assert.equal(w.read('index.html'), 'EARLY'); assert.equal(w.read('pr/7/index.html'), 'PR 7')
   } finally { w.done() }
 })
-/* The command's surroundings in these tests: a `gh` of their own that is never signed in and refuses every question, no other one in reach, and
-   none of this machine's keys to GitHub. On Windows a `gh` that is no program cannot be run, which is the same refusal; so every folder that
-   holds the real one is left out of the search there */
+/* The command's surroundings in these tests: ci/gh-stand-in.mjs takes every call of `gh` it or a script it starts makes, on Windows as on Linux,
+   and writes it down (asked(w)); none of this machine's keys to GitHub is handed on; git is found where it always is */
 function alone(w, over = {}) {
-  const bin = w.build('gh-of-its-own', { gh: '#!/bin/sh\necho "asked: $*" >> "$(dirname "$0")/asked.txt"\necho "a stand-in: nobody is asked" >&2\nexit 1\n' })
-  chmodSync(join(bin, 'gh'), 0o755)
-  const env = { ...process.env }, path = Object.entries(env).find(([k]) => k.toUpperCase() === 'PATH')?.[1] ?? ''
-  for (const k of Object.keys(env)) if (k.toUpperCase() === 'PATH' || /^(GH|GITHUB)_/i.test(k)) delete env[k]
-  const others = path.split(delimiter).filter(d => d && !(process.platform === 'win32' && ['gh.exe', 'gh.com', 'gh.cmd', 'gh.bat'].some(f => existsSync(join(d, f)))))
-  return { ...env, PATH: [bin, ...others].join(delimiter), GH_CONFIG_DIR: bin, SHA: '', UNTIL: '', REPO: 'o/r', GITHUB_STEP_SUMMARY: '', GITHUB_OUTPUT: '', ...over }
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^(GH|GITHUB)_/i.test(k)))
+  return { ...env, NODE_OPTIONS: [env.NODE_OPTIONS, '--import=' + new URL('./ci/gh-stand-in.mjs', import.meta.url)].filter(Boolean).join(' '), GH_STAND_IN: join(w.root, 'asked.txt'), GH_CONFIG_DIR: w.root,
+    SHA: '', UNTIL: '', REPO: 'o/r', GITHUB_STEP_SUMMARY: '', GITHUB_OUTPUT: '', ...over }
 }
-test('the refusals below never reach this machine\'s own gh, nor its keys', () => {
+const asked = w => { const f = join(w.root, 'asked.txt'); return existsSync(f) ? readFileSync(f, 'utf8').trim().split('\n') : [] }
+/* what the proof asks of a commit right before a write, where nothing answers: main's own run of it, three times, ten seconds apart */
+const REFUSED = sha => { const q = `asked: api repos/o/r/actions/workflows/deploy.yml/runs?event=push&head_sha=${sha}&per_page=100&page=1`; return [q, 'paused: 10000', q, 'paused: 10000', q] }
+test('the stand-in for gh takes every way a script calls it, lets git through, and is in no script\'s way unasked', () => {
   const w = world()
   try {
-    const env = alone(w), r = spawnSync('gh', ['--version'], { encoding: 'utf8', env })
-    assert.notEqual(r.status, 0, 'the machine\'s own gh answered: ' + r.stdout); assert.ok(r.error?.code === 'ENOENT' || /a stand-in/.test(r.stderr))
-    assert.deepEqual(Object.keys(env).filter(k => /TOKEN/i.test(k) && /^(GH|GITHUB)_/i.test(k)), [])
+    const file = join(w.root, 'calls.mjs'), run = env => spawnSync(process.execPath, [file], { encoding: 'utf8', env })
+    writeFileSync(file, `import { execFile, execFileSync, spawn, spawnSync } from 'node:child_process'
+const said = []
+for (const [n, f] of Object.entries({ execFileSync, spawn, spawnSync })) for (const gh of ['gh', 'C:/x/gh.exe', '/usr/bin/gh']) try { f(gh, ['--version', n]); said.push('LET THROUGH ' + n) } catch (e) { if (!/a stand-in/.test(e.message)) said.push(n + ' ' + e.message) }
+await new Promise(z => execFile('gh', ['--version', 'execFile'], { encoding: 'utf8' }, (e, out) => { if (!e || out !== '') said.push('LET THROUGH execFile'); z() }))
+if (!/^git version/.test(execFileSync('git', ['--version'], { encoding: 'utf8' }))) said.push('no git')
+console.log(JSON.stringify(said))
+`)
+    const r = run(alone(w)); assert.equal(r.status, 0, r.stderr); assert.equal(r.stdout, '[]\n')
+    assert.deepEqual(asked(w), [...['execFileSync', 'spawn', 'spawnSync'].flatMap(n => Array(3).fill('asked: --version ' + n)), 'asked: --version execFile'])
+    assert.deepEqual(Object.keys(alone(w)).filter(k => /TOKEN/i.test(k) && /^(GH|GITHUB)_/i.test(k)), [])
+    assert.match(run({ ...alone(w), GH_STAND_IN: '' }).stderr, /names no file/)
   } finally { w.done() }
 })
 test('--early: where GitHub cannot be asked nothing is published and the step does not fail; it is for the main link alone', () => {
@@ -448,8 +456,7 @@ test('--early: where GitHub cannot be asked nothing is published and the step do
     const r = go('--slot', 'main', '--early')
     assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /\[pages-publish\] main link: nothing published/); assert.doesNotMatch(r.stdout, /published the root/)
     assert.equal(w.read('index.html'), 'MAIN')
-    // the question went to the stand-in, where one can be run at all
-    if (process.platform !== 'win32') assert.match(readFileSync(join(env.GH_CONFIG_DIR, 'asked.txt'), 'utf8'), /asked: api repos\/o\/r\//)
+    assert.deepEqual(asked(w), REFUSED('d'.repeat(40)), 'asked of the stand-in, and of nobody else')
     assert.notEqual(go('--slot', 'pr-3', '--early').status, 0); assert.ok(!w.files().some(f => f.startsWith('pr/')))
     assert.equal(go('--slot', 'main').status, 0); assert.equal(w.read('index.html'), 'EARLY')
   } finally { w.done() }
@@ -510,7 +517,7 @@ test('a "no" from the proof writes no record: the one before stands', () => {
   try {
     main(w, w.build('m', { 'index.html': 'MAIN' }), A, 'checked'); const early = w.build('e', { 'index.html': 'EARLY' })
     assert.equal(main(w, early, B, 'early', { still: () => false }), 'stopped'); assert.equal(bytes(w), words(A, 'checked')); assert.equal(w.read('index.html'), 'MAIN')
-    assert.equal(cli(w, early, { SHA: B }, '--slot', 'main', '--early').status, 0); assert.equal(bytes(w), words(A, 'checked'))
+    assert.equal(cli(w, early, { SHA: B }, '--slot', 'main', '--early').status, 0); assert.equal(bytes(w), words(A, 'checked')); assert.deepEqual(asked(w), REFUSED(B))
   } finally { w.done() }
 })
 test('no whole commit id, nothing pushed; a build holding main-link.json is refused', () => {
