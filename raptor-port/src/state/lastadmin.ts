@@ -14,7 +14,7 @@
    - THE RULE (his D4720, 28 Dec 26): a squadron is protected from the moment it has its first admin of its own, and only
      its own admins count, never one who only holds Plan of it. A squadron standing before and after the step is judged
      only where it has, TODAY and before the step, an admin at home; then, on each date it had one at home before, it keeps
-     one at home after. One with none of its own today is not judged on any date (the agent's reading, told to him), so a
+     one at home after. One with none of its own today is not judged on any date, so a
      Plan holder may be made a member, suspended, archived or lose his Plan, and a first admin's move in may be taken back;
      the app says so after the save instead (state/planlost.ts). A squadron NEW in this step needs an admin at home or a (non-master)
      Plan holder on every judged date (Opus M4, B6) — a Plan holder is one whose LEVEL there that day is admin by a right,
