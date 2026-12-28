@@ -609,17 +609,6 @@ export const mayDeleteInput = (row: any): boolean => mayChangeInput(row, 'D')
    (engine/inputs.ts placeHeld). The window's Goes to and the save ask it; the commit gate (inputBreach) holds every
    member's command to it. No session → true, as every question here. */
 export const mayMovePlace = (row: any): boolean => roleOf() === null || mayEditSched() || !placeHeld(row)
-/* WHY THE FILER MAY NOT, for the screens' words (owner D731 (8), 10 Oct 26). With the members' switch off, the member
-   who FILED a shared input was told "Only Ranger — who filed it — or an admin can change this" — and he is Ranger. This
-   answers one thing: is the signed-in member this input's filer — or named in it, whose right the same switch holds (his
-   D4760) — kept from it by the switch alone? It grants and
-   refuses NOTHING — `mayEditInput` / `mayDeleteInput` above are the rule, asked first by every door; a door that has
-   already been refused asks this to choose its sentence. An admin, a person without access and a headless context: never. */
-export function filerSwitchedOff(rows: readonly any[]): boolean {
-  const pid = roleOf() === 'member' ? me() : null
-  if (pid == null || membersFileOn() || !rows || !rows.length) return false
-  return rows.some(r => filerOf(String(pid), r) || namedHere(String(pid), r, r)) && rows.every(r => !!r && memberFilesForOthers(r.type))
-}
 /* §11's own-row note for `Input`, word for word — perms.test.ts fails when docs/data-model.md says anything else
    (D200: "the server's rules at the database step are a translation of an agreed list") */
 export const INPUT_FILER_NOTE = 'or — while the squadron\'s members-file-for-others setting is on — a Duty & other commitments input (not SANS Availability) that I FILED (`filedBy` = my person; D654, D655, D658), also after a scheduler has added people to it (D4239) and after I have taken myself out of it (D4492), but not once a scheduler has taken me out, who then becomes its filer (D759): I may create, change and delete it, change who is in it, and give its one OIL answer for everyone in it (D660, D762); the same, whoever filed it, of an input I am NAMED IN (one of its `InputPerson` rows is mine), as it stood before the change (D4760), save that I never hand an input holding me alone to somebody else; nobody behind ALL AVAIL or ALL is named; adding people never changes who filed it (D4665); an input I neither filed nor am named in is changed and deleted only by whoever filed it, those named in it and an admin (D4239, D4760); from an input I am in I may always take myself out, and I put neither myself nor anybody else into an input I may not change (D755, D4760); the scheduler\'s marks on an input — cancelled with its reason, the red box, information only, its LATE mark dropped (`lateMarkDropped`, D1586) — are never mine to set or clear, on my own input too (D760), save that my own later change of it takes a dropped LATE mark off (D1620); where an input stands — on the Ground Programme, under Unavailable or rejected — is never mine to change once a scheduler has moved it (`movedByScheduler`), by its Goes to or by changing its kind, on my own input too, and that mark is never mine to set or clear (D1388); an input filed for ALL AVAIL / ALL counts as filed for another person — one of seven kinds, one day (D700, D711, D712, D713, D778)'

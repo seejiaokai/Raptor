@@ -577,8 +577,8 @@ describe('the OIL question — ONE answer for everyone in the input, given by wh
     expect(feb()).toHaveLength(1)
   })
   /* THE RULE CHANGED (D762). "One man then changes his own answer; the others' are untouched" — a man in a shared input
-     has no answer of his own to change. BY HIS D4760 (29 Dec 26) the input's one answer is his to change, for everyone, as its
-     filer's; one not in it is refused and it stands. */
+     has no answer of his own to change. BY HIS D4760 (29 Dec 26) he changes the input's one answer, for everyone, as its
+     filer does; one not in it is refused and it stands. */
   it('a man in it gives no answer of his own: he changes the input\'s, for everyone; one not in it is refused and it stands (D762, D4760)', () => {
     expect(commitInput(null, sat(), ['bane', 'rocky'], { oil: { [SAT]: 0.5 } })).toBe(true)
     outlaw()

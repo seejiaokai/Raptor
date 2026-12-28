@@ -19,18 +19,18 @@ const parts = (ids: readonly string[]) => ({
  *  hand it to another is no taking off), nobody off, or one alone whom he unpicked himself. Two or more are always asked about, ALL
  *  AVAIL or ALL counting as one; one alone where the "Several people" switch dropped him (`switched`), for that press names nobody. */
 export function offAsked(r: any, picks: readonly string[], switched: readonly string[]): string[] {
-  const has = r ? idsOf(r).map(String) : [], keep = new Set(picks.map(String))
+  const has = r ? idsOf(r).map(String) : [], keep = new Set(picks.map(String)), sw = new Set(switched)
   if (has.length < 2) return []
   const off = has.filter(p => !keep.has(p))
-  return off.length > 1 || off.some(p => switched.includes(p)) ? off : []
+  return off.length > 1 || off.some(p => sw.has(p)) ? off : []
 }
 
 /** …AND WHOM THE SWITCH DROPPED, kept as he picks: turned off, it drops all but the first, and a name then chosen from the list drops the one
  *  before it. Picked again, by whatever way, he is dropped no more; one unpicked with the switch on never was. */
 export function switchDrops(was: readonly string[], sevWas: boolean, now: readonly string[], sevNow: boolean, sw: { off: boolean; out: readonly string[] }): { off: boolean; out: string[] } {
-  const off = !sevNow && (sw.off || sevWas)
+  const off = !sevNow && (sw.off || sevWas), here = new Set(now)
   const out = off ? [...new Set([...sw.out, ...was])] : [...sw.out]
-  return { off, out: out.filter(p => !now.includes(p)) }
+  return { off, out: out.filter(p => !here.has(p)) }
 }
 
 export interface TakeOffWords { question: string; names: string; yes: string; no: string }
@@ -54,8 +54,8 @@ export function takeOffWords(off: readonly string[]): TakeOffWords {
 /** THE PEOPLE AS "KEEP THEM" LEAVES THEM: those taken off are picked again beside everyone he has, new names too. An input holds ALL AVAIL or
  *  ALL, never both (D753), so the one that comes back takes the other out. */
 export function keptPeople(picks: readonly string[], off: readonly string[]): string[] {
-  const back = off.some(p => isSpecial(p))
-  return [...picks.filter(p => !off.includes(p) && !(back && isSpecial(p))), ...off]
+  const back = off.some(p => isSpecial(p)), gone = new Set(off)
+  return [...picks.filter(p => !gone.has(p) && !(back && isSpecial(p))), ...off]
 }
 
 /** …and the note that says so where the window does not show it. `unsaved`: something else of his is not saved yet; without it "yet"
