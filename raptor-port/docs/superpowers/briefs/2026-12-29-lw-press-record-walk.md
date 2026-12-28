@@ -29,7 +29,7 @@ Saber signs in as `ad`, the admin; Ranger as `us`, a member (`open({who})` types
 
 ## Not faults, or being mended elsewhere
 
-The Events list's ✕ double-tapped on a phone opening the bell's list, and a tap on the same spot straight after an event window was closed by a tap on the grid beside it (both left so on purpose). A counter's Delete and an Events line's ✕ pressed twice deleting at once. A request's dates on Approvals pressed twice, Approve all and the drag window's Delete pressed twice on a busy page: another job has them. The grid sliding after DEC or after opening: another job. Anything wrong only in data already stored.
+The Events list's ✕ double-tapped on a phone opening the bell's list, and a tap on the same spot straight after an event window, the one-day window or any other Leave War window was closed by a tap on the grid beside it, which opens that day (both left so on purpose). While a question card is up, the first press off it only closes the card, on a text box too; the next press there, even a quick one, is an ordinary press: not a dead press, and not a second tap getting through [D3286, D3225]. A counter's Delete and an Events line's ✕ pressed twice deleting at once. A request's dates on Approvals pressed twice, Approve all and the drag window's Delete pressed twice on a busy page: another job has them. The grid sliding after DEC or after opening: another job. Anything wrong only in data already stored.
 
 ## The promise [the plan's step 3; the owner's D262, D1984, D1985, D3286, D3292]
 
@@ -39,7 +39,7 @@ About 90 minutes in all; if time runs out, stop at a finished scenario and mark 
 
 **PB. An ordinary half hour, Saber, P (touch), without the where-to-click guide.** On the Leave War: place LL, approve, refuse, delete, Undo; drag over days; a person's window; Approvals and Back; Manning; ⚙ and a counter; Open for bidding; Legend; the Calendar. On Inputs: add one, change it, close it with words typed, delete it. Admin: open a person, close. The board: open a puck's window, close it. At an ordinary person's pace, quick taps included. Reload once and look again. Write down every dead press, stray window and thing done unasked, wanted or not.
 
-**W1. The page busy at the first press** (Saber, P, Chromium, `busyOnce(page, 300)` then `twice` at 200 ms). The way out of: the day panel, a person's window, the one-day window, Open for bidding, the number pad's Done, the Required panel, the Calendar window, the slim Approvals bar, the move banner's Cancel. Put a day of the grid under the ✕ where one can stand there; else write "no grid there". EXPECTED: nothing opens. Then `busyOnce(page, 700, 'click')`, the same.
+**W1. The page busy at the first press** (Saber, P, Chromium, `busyOnce(page, 300)` then `twice` at 200 ms). The way out, always the window's own ✕ or button, never a tap beside it, of: the day panel, a person's window, the one-day window, Open for bidding, the number pad's Done, the Required panel, the Calendar window, the slim Approvals bar, the move banner's Cancel. Put a day of the grid under the ✕ where one can stand there; else write "no grid there". EXPECTED: nothing opens. Then `busyOnce(page, 700, 'click')`, the same.
 
 **W2. The same, the second finger 20 px off, and 60 px off on another day.** EXPECTED: 20 px, nothing; 60 px, his own tap, that day opens.
 
@@ -51,15 +51,15 @@ About 90 minutes in all; if time runs out, stop at a finished scenario and mark 
 
 **W6. The hand's ways** (Saber, P, the day panel's ✕). Lift to lift 80, 200, 400, 550 ms; three quick taps, page at full speed and busy; two fingers put down together, one on ✕. D: a mouse's double click on ✕, then one click at once on the day behind; Escape, then the same spot at once. EXPECTED: within 0.6 s and 32 px nothing opens; the single click and the tap after Escape work. The third tap, and two fingers: RECORD.
 
-**W6b. Move pressed twice** (Saber, P and D; quick and with W1's busy page). A leave's one-day window, and the drag window over days with leave, another day of the grid under Move: Move twice at 200 ms, then one press on a day further off. EXPECTED: the leave is picked up, nothing lands or shows as landing at the second press; the later press lands it [D262].
+**W6b. Move pressed twice** (Saber, P and D; quick and with W1's busy page). A leave's one-day window, and the drag window over days with leave, another day of the grid under Move: Move twice at 200 ms, then one press on a free day further off in the same period, with room for the whole block. EXPECTED [D262]: the leave is picked up and the second press at 200 ms lands nothing. D: the move bar stays (the day under the mouse is lit as he moves, which is no landing), and the later press lands it. P: the second press shows no landing and brings no Confirm; the later press shows the landing with Confirm, and Confirm lands it.
 
 **W7. Undo pressed twice quickly** (P and D; busy and not). Two leaves placed before. EXPECTED: two steps go back, one a press.
 
 **W8. Back at ordinary things after all that** (P). A month button, ⚙, the bell, a tab, a page change, each pressed at once after a window's ✕. EXPECTED: each works at its first press.
 
-**W9. What is saved** (Saber, P). LL placed by a double tap on LL with W1's busy page, then at once Approvals, Balances, Grid; then "Delete" of an entry tapped twice; reload. EXPECTED: one leave made, on the right person and day; then that one gone and nothing else. Count that person's and his neighbours' leave before and after, on the Inputs page too.
+**W9. What is saved** (Saber, P). LL placed by a double tap on LL with W1's busy page, then at once Approvals, Balances, Grid; then "Delete" of that entry, in its one-day window or the day's list (not the drag window, whose Delete asks first), tapped twice; reload. EXPECTED: one leave made, on the right person and day; then that one gone and nothing else. Count that person's and his neighbours' leave before and after, on the Inputs page too.
 
-**W11. The bell under a full-page window's way out** (Saber, P, both builds). ⚙, the Events list, its ✕ tapped twice at 200 ms; the same with W1's busy page; then the bell pressed once 0.7 s after the ✕, and once 0.2 s after it but 60 px away. RECORD whether the bell's list opens, each time; the last two must work at their first press.
+**W11. The bell under a full-page window's way out** (Saber, P, both builds). ⚙, the Events list, its ✕ tapped twice at 200 ms; the same with W1's busy page; then the bell pressed once 0.7 s after the ✕, and, 0.2 s after the ✕, one press on another top-bar button at least 40 px from it (name it). RECORD whether the bell's list opens, each time; the last two must work at their first press.
 
 **W10. A member** (Ranger, P). His own Remarks window's ✕ twice, and his bid's window's, with W1's busy page; a colleague's day under the finger. EXPECTED: nothing opens.
 
