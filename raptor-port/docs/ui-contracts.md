@@ -1579,16 +1579,24 @@ history).
   or, where it handed a Ground list set by hand back to its times, "Ground programme back to time order", as Ground's own Auto sort. Looking at the order changes nothing: a row is given an id only once something moved. An In-time line dragged keeps its own line. A new mover or mark calls `logOrders` or `logMark` BEFORE `afterSchedMutate`,
   so the edit and its line are one Undo. Pins: `ui/marklines.test.tsx`, `ui/marktold.test.tsx`, `ui/orderwho.test.tsx`.
 - **Every list that can be put in another order is named once**, in `engine/orderplaces.ts` (28 Dec 26, after the day's notes and a sorted
-  wave's In-time lines were counted and written while "To go out" said "earlier"): the count (`units.ts`), the writer (`rowlines.ts`) and the
-  reader (`pendlist.ts orderEdit`) all take it from there. A new list goes there first; `ui/orderplaces.test.tsx` fails until it has a reader
-  and a door, and fails where a row's name box grows a part its history is not asked about (`pendlist.ts BOX_PARTS`). A wave's In-time and
-  traffic lines have no ids, so a line is followed back through each change (`lineOrderEdit`): one retimed since is still that line. An order
-  made by deleting a line and typing it again names nobody: no change shows it, and a guess could name the wrong hand.
-- **"To go out" names whoever made the change that stands** (D4585): a mark by its own fact, apart from the row's words and cancel; a new
-  order PAIR BY PAIR (`pendlist.ts rowOrderEdit`), so a row of your own dragged to the top never puts your name on two rows someone else
-  swapped, and a Ground pair its times alone turned is nobody's; a person's own part of a shared input deleted, rejected or moved off the
-  day by whoever did that, not by whoever gave them the part (`partGone`), and by nobody where no line says who (a posting out that runs
-  by itself). Pins: `ui/marklines.test.tsx`, `ui/pendpart.test.tsx`.
+  wave's In-time lines were counted and written while "To go out" said "earlier"): the count (`units.ts`) and the
+  writer (`rowlines.ts`) take it from there. A new list goes there first; `ui/orderplaces.test.tsx` fails until it has a door and the record
+  of an act keeps it. Two notes with the same words that change places write no line: nothing anyone can see moved.
+- **"To go out" names whoever made the change that stands** (D99; redesigned 28 Dec 26, D4597), from what each act did to the day, never from
+  the history's sentences. Each step that changes a day that is out keeps what it changed there, before and after, on its first history line
+  (`did`; `state/changelines.ts elogDidNow`, from the command's own record, so no control says it). `engine/waiting.ts` compares as the
+  count does and names the newest act that made the change stand: a box part by part (a jet's stores each by itself), a new order PAIR BY
+  PAIR, so a row of your own dragged to the top never puts your name on two rows someone else swapped, and a Ground pair its times alone
+  turned is nobody's; of lines that read the same, by how many there are. A plan switched in, or an older version loaded, names whoever did
+  that for all it brought (D4167; the loader is the agent's reading). Where something changed and no act tells of it, nobody is named.
+  - **A change saved before its line was given** (words typed in the Traffic window, saved by something else before the box is left) waits for
+    its maker's next line; another's change to that day, an Undo or a publish ends the wait.
+  - **A new control needs nothing but its history line, in its command.** `src/testing/record-rule.ts`, beside every scheduler test, fails a
+    step that changes a published day and leaves no record.
+  - An input's own facts and a person's own part still come from the input's lines: a part deleted, rejected or moved off the day is whoever
+    did that, not whoever gave it (`partGone`); one handed on since is whoever handed it on; nobody where no line says who.
+  Pins: `ui/whodid.test.tsx`, `ui/whodid-doors.test.tsx`, `ui/whodid-random.test.tsx`, `engine/waiting.test.ts`, `ui/marklines.test.tsx`,
+  `ui/pendpart.test.tsx`.
 - **A day note's lines follow the note** (28 Dec 26): through a delete or a drag of another, an Undo, a day template and a switch of plans,
   by the note's own id (`engine/editlog.ts lineKey`). A reader asks `lineKey(r)`, never `r.key`, where a line stands. The note gone, its
   line is listed, is no button and wears no dot. Pins: `ui/notelines.test.tsx`.

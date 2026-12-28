@@ -23,7 +23,7 @@ keeps its lines in "All changes"; they cannot be pressed and no gold dot stands 
 ## 3. The red box, "information only" and a new order leave a line
 - Each press of the red box or "information only" writes one line, "red box off → on", "information only no → yes" (D4135), under the row's own
   name in the changes window, a press going to that row, as a cancelled item's does (D4572). An input's own row keeps the line it had already.
-- A list put in another order by a drag writes "‹list› · order changed" under "The day" (D4135). One section's Auto sort writes "‹list› · Auto sorted"
+- A list put in another order by a drag writes "‹list› · order changed" under "The day" (D4135); an In-time line dragged keeps its own line and words, as before. One section's Auto sort writes "‹list› · Auto sorted"
   and Sort all one line for the day (D4078). A new order of a day's own notes on the schedule writes the line too (the agent's reading of D4135);
   a new order of the Inputs calendar's notes writes none (D4203).
 - No list anyone sees moved: no line, and Sort all says "Already in order" (the agent's choice, to be told him).
@@ -32,6 +32,7 @@ keeps its lines in "All changes"; they cannot be pressed and no gold dot stands 
   changed. His picture of 16 Dec (D4135) has "RED BOX" in the heading: a departure, to be shown him side by side at the close.
 
 ## 4. "To go out" names who made a new order, and who made a mark
+**Replaced where it differs, 28 Dec 26, by `2026-12-28-lookback-published-names-plan.md`: a line typed again names who typed it, an older version who loaded it.**
 - A mark is compared by itself, apart from the name and the cancel: Saber renames, Hunter puts the red box on, and the newest that stands is named (D4585).
 - A new order is judged pair by pair: of the rows on the issued day and today, for each pair standing the other way round, the last act that turned that pair;
   the newest of those is named. A row of Hunter's own dragged to the top does not take Saber's swap from him.

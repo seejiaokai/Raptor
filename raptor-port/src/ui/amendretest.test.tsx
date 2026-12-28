@@ -20,6 +20,7 @@ import { readSchedulerCss } from '../testing/scheduler-css'
      (and so the admin's View-as-member flip, which changes page) left them armed, so the
      second tap after coming back skipped the warning (walk S13; Fable 5-8, Astra rank 33). */
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest'
+import { noRecordAsked } from '../testing/record-rule'
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { DAYS } from '../engine/data'
@@ -167,6 +168,7 @@ describe('AM23 — every count of a day\'s unpublished changes agrees with the d
   })
 
   it('switching plans on a published day reports the same number the day head shows', () => {
+    noRecordAsked('its one row is put on the day by hand')
     ;(DAYS[SAT] as any).ground = [{ prog: 'FAMILY DAY', str: '09:00', end: '17:00', who: 'bane' }]
     ensureRowIds(DAYS)
     publishDay(SAT)

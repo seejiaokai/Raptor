@@ -600,9 +600,13 @@ a press on a change follows a person's part of an input by it (`src/ui/changesju
 database step: `step` a text column, `rv` a choice, `steps` a short list (usually one). A line saved before 11 Dec 26 has
 none.
 
-`{ seq, t, who, pid, di, date, end?, wdate?, wend?, runs?, wruns?, iid?, iids?, itype?, iname?, part?, sect?, sub?, one?, all?, step?, rv?, steps?, pl?, pv?, page?, affects?, key, lbl, from, to }` — the line's number (only rises,
+`{ seq, t, who, pid, di, date, end?, wdate?, wend?, runs?, wruns?, iid?, iids?, itype?, iname?, part?, sect?, sub?, one?, all?, step?, rv?, steps?, pl?, pv?, did?, page?, affects?, key, lbl, from, to }` — the line's number (only rises,
 **Since 12 Dec 26 ([DRAFT-COUNT-HANDOVER], D3466, D3954–D3957)** both cell edits (`logEdit`, with a `key`) and actions
 (`logAction`) can carry two optional fields. `pl` names the place. Where the displayed `from` and `to` need more detail,
+**`did`** (28 Dec 26, D4597): what the line's step did to each day that is out, by calendar day, on the first line kept of the step
+alone: `at`, each place that changed as `[before, after]` (a row there or not, a part of a box, how many times a person stands on a
+place), and `of`, each list whose lines or order changed, `{ was, now, as? }` whole. "To go out" names a change's maker from it
+(`src/engine/waiting.ts DayDid`). A day in it that does not read whole is dropped on load, and names nobody.
 `pv` holds the underlying values as two strings, `[before, after]`. `elogLoad` keeps both fields on the same line.
 
 - A cell keeps its `key`. A day's note also stores `note:<rid>`, and since 28 Dec 26 its place on the day is worked out from that

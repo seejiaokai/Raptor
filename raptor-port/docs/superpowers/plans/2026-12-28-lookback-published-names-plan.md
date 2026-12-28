@@ -24,7 +24,9 @@ what was pressed, not what became different. Each act the sentences could not ex
 3. **Where something changed and no record was kept, nobody is named** ("earlier", or blank where the list is blank today). Never a guess (D99).
 4. The old reader of sentences in `ui/pendlist.ts` goes. What stays from the lines: an input's own facts, a person's own part, hidden warnings.
 5. Two day notes with the same words that change places write no history line, for nothing anyone can see moved.
-6. Deleting a person empties seats after its command: that act says itself how it leaves each day (`owesDay`).
+6. A change saved before its line was given (words typed in the Traffic window and saved by something else before the box is left) waits for its
+   maker's next line. Another's change to that day, an automatic one, an Undo or a publish ends the wait, and nobody is named.
+7. Deleting a person empties seats after its command: that act says itself how it leaves each day (`owesDay`).
 
 ## 3. The eleven faults and what the list will say
 | | What happens | Named |
