@@ -349,14 +349,28 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
      lands on something that answers no tap, and WebKit then moves the tap to the nearest thing near the finger that does
      — on the posting sheet the SANS chip the card hangs over, which saved SANS. An element with its own tap handler is
      one WebKit counts as answering, so the tap stays on the card and does nothing. React's own handlers sit on the
-     app's root, not here, so this one is put on the element itself; it does nothing. */
+     app's root, not here, so this one is put on the element itself.
+     A CLICK ON ITS WORDS OR ITS BARE SURFACE STOPS HERE (the second blind reads of 28 Dec 26): the card is drawn inside what it hangs in, and
+     in the opened day that is an input's own card, which opens on any click not on a button: reading the names opened the input under
+     them. A click on an answer goes on as ever, for the page's own listeners. So whatever is pressed on a card is a button. */
   useLayoutEffect(() => {
     const el = card.current
     if (!el) return
-    el.onclick = () => {}
+    el.onclick = e => { if (!(e.target as Element).closest('button')) e.stopPropagation() }
     /* ENTER HELD DOWN ON THE BUTTON THAT RAISED IT answers nothing: its repeat pressed Keep, the keys went back to the button, and the next
-       repeat raised the card again, over and over until he let go. An answer takes a press of its own (D4347) */
-    el.onkeydown = e => { if (e.key === 'Enter' && e.repeat) e.preventDefault() }
+       repeat raised the card again, over and over until he let go. An answer takes a press of its own (D4347).
+       AND THE KEYS SCROLL THE NAMES where they are longer than the card shows (.ac-tall): the card holds Tab on its answers, so nothing else
+       could reach the last names without a mouse or a finger, and the keys moved the page behind instead */
+    el.onkeydown = e => {
+      if (e.key === 'Enter' && e.repeat) { e.preventDefault(); return }
+      const n = el.querySelector<HTMLElement>('.askcard-sub')
+      if (!n || n.scrollHeight <= n.clientHeight || e.ctrlKey || e.altKey || e.metaKey) return
+      const to = e.key === 'ArrowDown' ? n.scrollTop + 32 : e.key === 'ArrowUp' ? n.scrollTop - 32
+        : e.key === 'PageDown' ? n.scrollTop + n.clientHeight - 16 : e.key === 'PageUp' ? n.scrollTop - n.clientHeight + 16
+        : e.key === 'End' ? n.scrollHeight : e.key === 'Home' ? 0 : null
+      if (to == null) return
+      e.preventDefault(); n.scrollTop = to
+    }
     return () => { el.onclick = null; el.onkeydown = null }
   }, [])
 

@@ -246,3 +246,40 @@ test('D4347, D1628 on a desktop: the opened day\'s list wheeled away under the w
   await wheel(-200); expect(await out(), 'the premise').toBe('under'); await whole('wheeled to the head')
   await w.context.close()
 })
+
+test('D4347 on a desktop: a click on the names in the opened day\'s warning opens nothing under it', async ({ browser, baseURL }) => {
+  const w = await at(browser, baseURL, 1536, 864), { page } = w
+  await login(page, 'user'); await file(w, ['Hex', 'Ranger']); await byKey(w)
+  const ask = page.locator(t('idy-ask')); await expect(ask).toBeVisible()
+  await ask.locator('.askcard-sub').click(); await ask.locator('.askcard-q').click()
+  await expect(ask).toBeVisible(); await expect(page.locator(WIN)).toHaveCount(0)
+  await w.context.close()
+})
+
+test('D4347 by the keyboard on a screen 568 by 240: End, Home and the Page keys move the names, nothing behind the warning; Enter held on Delete never answers it', async ({ browser, baseURL }) => {
+  test.setTimeout(90_000)
+  const w = await at(browser, baseURL, 568, 240), { page } = w
+  await login(page, 'user'); await file(w, ['Hex', 'Ranger'], ['pilots', 'wsos', 'personnel'])
+  const before = await kept(page)
+  await byKey(w)
+  const names = page.locator(t('idy-ask') + ' .askcard-sub')
+  await expect(page.locator(t('idy-del-no'))).toBeFocused()
+  expect(await names.evaluate(e => e.scrollHeight > e.clientHeight), 'the premise: more names than fit').toBe(true)
+  const behind = () => page.evaluate(() => [scrollY, document.querySelector('[data-testid="idy-list"]')!.scrollTop])
+  const stood = await behind()
+  const left = () => names.evaluate(e => Math.round(e.scrollHeight - e.clientHeight - e.scrollTop))
+  await page.keyboard.press('End'); await expect.poll(left).toBeLessThanOrEqual(1)
+  await page.keyboard.press('Home'); await expect.poll(() => names.evaluate(e => e.scrollTop)).toBe(0)
+  await page.keyboard.press('PageDown'); await expect.poll(() => names.evaluate(e => e.scrollTop)).toBeGreaterThan(0)
+  expect(await behind(), 'nothing behind it moved').toEqual(stood)
+  await page.keyboard.press('Escape')
+  if (await page.locator(t('win-inputsday-x')).count()) await w.press(t('win-inputsday-x'))
+
+  await open(w); await page.locator('#inpEditDel').focus()
+  const ask = page.locator(t('inped-delall'))
+  for (let i = 0; i < 6; i++) { await page.keyboard.down('Enter'); await expect(ask, `held, ${i + 1}`).toBeVisible() }
+  await page.keyboard.up('Enter')
+  await expect(page.locator(t('inped-delall-no'))).toBeFocused(); expect(await kept(page)).toEqual(before)
+  await page.keyboard.press('Enter'); await expect(ask, 'pressed afresh it is Keep').toHaveCount(0); expect(await kept(page)).toEqual(before)
+  await w.context.close()
+})

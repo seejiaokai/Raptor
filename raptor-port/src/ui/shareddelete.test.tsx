@@ -294,6 +294,13 @@ describe('typing not saved, at the window’s card (D4347)', () => {
 
 /* Astra's second read of 28 Dec 26: the window counted people to choose its save, so one man picked for the one man left went to the
    one-person hand-over, a scheduler's alone */
+it('on the opened day, a click on the warning’s names opens nothing under it: the warning stays, the input as it was (D4347)', async () => {
+  const id = await shared([RANGER, HEX])
+  await as('member'); await DOORS[1].ask(id)
+  await click(tid('idy-ask')!.querySelector('.askcard-sub'))
+  expect([win(), !!tid('idy-ask'), inIt(id)]).toEqual([null, true, [RANGER, HEX]])
+})
+
 describe('one man for another in the people picker, by whoever may change its list (D4239, D4492, D763)', () => {
   const MOVED = 'Only a scheduler can move an input to another person'
   const face = (p: string) => click(tid('pp')!.querySelector(`[data-pp="${p}"]`))

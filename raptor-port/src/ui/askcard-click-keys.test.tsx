@@ -1,0 +1,59 @@
+// @vitest-environment jsdom
+/* WHAT A QUESTION CARD DOES WITH ITS OWN CLICKS AND KEYS ([ASTRA-LOOK-BACK-FAULTS] R7-1, the second blind reads of 28 Dec 26; his D4347: a
+   warning naming everyone, read before it is answered). A click on its words went through it to whatever it was drawn inside: in the
+   opened day that opened the input under it. And names longer than the card could be scrolled by a finger or a wheel, never by the keyboard, which the card
+   holds. In a real browser: e2e/inputs-shared-delete.spec.ts. */
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { AskCard } from './AskCard'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+afterEach(cleanup)
+
+const t = (id: string) => screen.getByTestId(id)
+/* the names' box, `shown` tall of `all` (jsdom lays nothing out) */
+function names(shown: number, all: number): HTMLElement {
+  const n = t('ask').querySelector<HTMLElement>('.askcard-sub')!
+  Object.defineProperty(n, 'clientHeight', { value: shown, configurable: true }); Object.defineProperty(n, 'scrollHeight', { value: all, configurable: true })
+  return n
+}
+const card = (go = () => {}) => (
+  <AskCard at={null} testid="ask" label="q" question="Delete this input for all 32 people?" sub="Ammo, Blaze and you" onCancel={() => {}}>
+    <button type="button" className="abtn danger" data-testid="go" onClick={go}><span data-testid="word">Delete</span></button>
+    <button type="button" className="abtn primary" data-testid="keep">Keep</button>
+  </AskCard>)
+
+it('a click on the card’s words or its bare surface reaches nothing it stands in; one on an answer reaches all it did', () => {
+  const under = vi.fn(), page = vi.fn(), go = vi.fn()
+  document.addEventListener('click', page)
+  try {
+    // eslint-disable-next-line react-doctor/no-static-element-interactions, react-doctor/click-events-have-key-events -- a stand-in for the opened day's card, which opens on a click anywhere on it
+    render(<div onClick={under}>{card(go)}</div>)
+    for (const el of [t('ask'), t('ask').querySelector('.askcard-q')!, t('ask').querySelector('.askcard-sub')!, t('ask').querySelector('.askcard-btns')!]) act(() => { fireEvent.click(el, { detail: 1 }) })
+    expect([under.mock.calls.length, page.mock.calls.length]).toEqual([0, 0])
+    act(() => { fireEvent.click(t('word'), { detail: 1 }) })
+    expect([go.mock.calls.length, under.mock.calls.length, page.mock.calls.length]).toEqual([1, 1, 1])
+  } finally { document.removeEventListener('click', page) }
+})
+
+describe('names longer than the card shows are scrolled by the keys (D4347)', () => {
+  it('End, Home, the arrows and the Page keys move them, and move nothing behind the card', () => {
+    render(card())
+    const n = names(100, 400)
+    const key = (k: string) => { const went = fireEvent.keyDown(t('keep'), { key: k }); return [went, n.scrollTop] }
+    expect(key('ArrowDown')).toEqual([false, 32])
+    expect(key('PageDown')).toEqual([false, 116])
+    expect(key('ArrowUp')).toEqual([false, 84])
+    expect(key('PageUp')).toEqual([false, 0])
+    expect(key('End')).toEqual([false, 400])                   // (a browser stops at the last line)
+    expect(key('Home')).toEqual([false, 0])
+  })
+  it('a shortcut is the browser’s; every other key, and all of them where the names all show, are as before', () => {
+    render(card())
+    const n = names(100, 400)
+    for (const more of [{ ctrlKey: true }, { altKey: true }, { metaKey: true }]) expect(fireEvent.keyDown(t('keep'), { key: 'End', ...more })).toBe(true)
+    for (const k of ['a', 'Shift', 'ArrowLeft']) expect(fireEvent.keyDown(t('keep'), { key: k }), k).toBe(true)
+    names(100, 100)
+    for (const k of ['End', 'Home', 'ArrowDown', 'PageDown']) expect(fireEvent.keyDown(t('keep'), { key: k }), k).toBe(true)
+    expect(n.scrollTop).toBe(0)
+  })
+})
