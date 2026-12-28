@@ -46,7 +46,7 @@ never needs his yes.
 | Any other section | 6,000 |
 | §The rules diet | 16,500 |
 | §The platform and the database | 12,000 |
-| §Readers and checks | 7,817 |
+| §Readers and checks | 9,700 |
 | §Order of work | 16,700 |
 | §Multi-squadron reads and one-offs | 10,654 |
 | §Mock-ups and question pages | 7,200 |
@@ -54,7 +54,9 @@ never needs his yes.
 A figure goes up, or held room is taken, only with this line rewritten in the same change: the date, what was tidied or
 which job's lines came in, and who compared before and after.
 
-**Last tidied:** 28 Dec 26 (chat 622), for D4638’s line, §Order of work standing 239 bytes over: the two lines of the multi-squadron build’s finish line and stop rules, spent once that build was live, joined into one that keeps what still binds; no figure raised. Compared before and after by a fresh Opus, 28 Dec 26.
+**Last tidied:** 28 Dec 26 (chat 616), a second time, for D4644: the two lines on a stopped or spent Astra joined, two more shortened, the page's line on it cut to its own two rulings; §Readers and checks still 200 bytes short, so 9,500 to 9,700; read by one fresh Opus. Earlier that night, as the multi-squadron build came in from `main`: §Readers and checks taken as chat 605 had tidied it the day before, whole, and the line of D4643 added (D4642 until that night); its figure raised, 7,817 to 9,500, for that line alone. That one compared before and after by two fresh Opuses, 28 Dec 26.
+
+**Before that:** 28 Dec 26 (chat 622), for D4638’s line, §Order of work standing 239 bytes over: the two lines of the multi-squadron build’s finish line and stop rules, spent once that build was live, joined into one that keeps what still binds; no figure raised. Compared before and after by a fresh Opus, 28 Dec 26.
 
 **Before that:** 27 Dec 26 (chat 605), as the day count's release came in from `main`: §Readers and checks stood 288 bytes over with D4618's line, and was made room for, its figure kept at 7,817: the high-risk list now points to the page's top, a sentence on plan and guide reads that the page already states left, six lines were shortened. The day count's four finished one-offs left §Multi-squadron reads and one-offs for the archive, its figure down from 12,568 to 10,654, and their names the page. No figure raised. Compared before and after by a fresh Opus, 27 Dec 26. Of the figures chat 603 raised for the practice join, §Readers and checks' (7,800 to 7,817) stands.
 

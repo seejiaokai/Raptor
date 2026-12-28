@@ -106,7 +106,7 @@ function launcherAt(w, here) {
  *    `given` (a shell, or the launcher, was handed this text) says when that is asked. `typedKey`: the PC's key is typed for it.
  *  - `place`: where in the typed text the launcher would go: { at, lead } (in front of the outer shell, for what one is given to
  *    run), or { no: why there is none }; `own`: a lock or record set in front of that; `loop`: it stands in one. */
-function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, launcher = null, left = false, leaves = false, given = false, there = null, lost: lostIn = '', stood: stoodIn = null } = {}) {
+export function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, launcher = null, left = false, leaves = false, given = false, there = null, lost: lostIn = '', stood: stoodIn = null } = {}) {
   const out = [], ps = /powershell/i.test(tool || ''), all = parse(cmd, tool), amp = leftRunning(all, tool)
   const known = { ...vars }
   // The folder: `before` is where Bash's `cd -` goes back to, `kept` what popd does. The three are one thing: `shells` holds them as
@@ -187,8 +187,9 @@ function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, laun
 }
 
 // ---- the push --------------------------------------------------------------------------------------------------------
-/** A push in a step: { cwd, remote, refspecs, flags, cfg } — or null when the step is not a push. */
-function pushOf(step) {
+/** A git command in a step: { word, i, gi, cwd, lost, cfg }: its word (`push`, `commit`), where it and `git` stand, and the folder it is run
+ *  on. Null where the step starts no git. plan-gate.mjs asks it too, which branch has just been committed to. */
+export function gitOf(step) {
   const w = step.w; const gi = w.findIndex(isGit);
   if (gi < 0) return null;
   // a variable an earlier step set is read for what it holds ($B, ${B}), in the push's own words and in the folder -C names; one it
@@ -201,7 +202,13 @@ function pushOf(step) {
     else if (w[i] === '-c') { const kv = w[i + 1] || ''; const e = kv.indexOf('='); if (e > 0) cfg[kv.slice(0, e).toLowerCase()] = kv.slice(e + 1); i += 2; }
     else i += 1;
   }
-  if (w[i] !== 'push') return null;
+  return { word: w[i], i, gi, cwd, lost, cfg, fill };
+}
+/** A push in a step: { cwd, remote, refspecs, flags, cfg } — or null when the step is not a push. */
+function pushOf(step) {
+  const git = gitOf(step);
+  if (git?.word !== 'push') return null;
+  const { i, gi, cwd, lost, cfg, fill } = git, w = step.w;
   const flags = []; const pos = []; const q = step.q || [];
   for (let j = i + 1; j < w.length; j++) {
     const a = fill(w[j]);
