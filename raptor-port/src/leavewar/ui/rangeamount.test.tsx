@@ -152,6 +152,21 @@ it('all days of an OD, Grant OIL opened on the day alone and the Duration presse
   expect(awards(PISTON)).toEqual([[], [0.5], [0.5], [0.5], []])
 })
 
+it('one range straight to another: the days are named by their last as by their first, so the Duration lit then counts', () => {
+  signInAs('saber')
+  opened(PISTON, 1)
+  click('span-range')
+  day(3)
+  click('bid-oil')
+  day(2)
+  click('portion-am')
+  expect(give(), 'the days unchanged').toBe('Give FO')
+  day(4)
+  expect(give()).toBe('Give HO')
+  click('oil-give')
+  expect(awards(PISTON)).toEqual([[], [], [0.5], [0.5], [0.5]])
+})
+
 it('several days open with no reason and no giver, whatever the day tapped holds: nobody chose them for the others (D1394); the one day keeps its own', () => {
   signInAs('saber')
   act(() => { expect(setDayAward(PISTON, DAYS[1], 1, { note: 'Sat sim', givenBy: 'Boss' })).toBeNull() })
