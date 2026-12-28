@@ -1,20 +1,20 @@
-# A failed `main`: every line to change for D4663 and D4664 (chat 622, 28 Dec 26)
+# A failed `main`: every line to change for D4680 and D4681 (chat 622, 28 Dec 26)
 
-Linked from the backlog item [RED-MAIN-REFUSED]. Where the check below asks whether the old version goes back at any hour: he has answered, at any hour (D4663). His words: `2026-12-28-questions-622-his-words.md` beside this. The rules and the agent's readings: their full rows in `.claude/decisions-full/how-we-work.md`.
+Linked from the backlog item [RED-MAIN-REFUSED]. Where the check below asks whether the old version goes back at any hour: he has answered, at any hour (D4680). His words: `2026-12-28-questions-622-his-words.md` beside this. The rules and the agent's readings: their full rows in `.claude/decisions-full/how-we-work.md`.
 
-**D4663, the lines to change (now → instead):**
-- `.claude/rules/shipping.md`: "except for notes as set out here (D1093, D4063)" → "except for notes as set out here and the old version put back after a failed repeat (D1093, D4063, D4663)".
-- `raptor-port/docs/shipping-steps.md`, the failed-repeat bullet: step 3 "otherwise it parks the question and goes on with work that needs no merge (D596, D1093)" → "otherwise it starts step 4 and goes on with work that needs no merge (D4663)"; step 3's last sentence ("Putting the old version back waits for his word too…") → the rule sentence; step 4 "on his word, and only while" → "by D4663, and only while"; "mend forward" → "it waits for him".
-- `raptor-port/docs/how-we-work-when-needed.md`: line 319, "Ruled, not in force until…", becomes the rule in force; line 107, and `how-we-work.md`'s `/overnight` line and `doc-budget.md` §5: add "but the old version put back (D4663)".
+**D4680, the lines to change (now → instead):**
+- `.claude/rules/shipping.md`: "except for notes as set out here (D1093, D4063)" → "except for notes as set out here and the old version put back after a failed repeat (D1093, D4063, D4680)".
+- `raptor-port/docs/shipping-steps.md`, the failed-repeat bullet: step 3 "otherwise it parks the question and goes on with work that needs no merge (D596, D1093)" → "otherwise it starts step 4 and goes on with work that needs no merge (D4680)"; step 3's last sentence ("Putting the old version back waits for his word too…") → the rule sentence; step 4 "on his word, and only while" → "by D4680, and only while"; "mend forward" → "it waits for him".
+- `raptor-port/docs/how-we-work-when-needed.md`: line 319, "Ruled, not in force until…", becomes the rule in force; line 107, and `how-we-work.md`'s `/overnight` line and `doc-budget.md` §5: add "but the old version put back (D4680)".
 - `.claude/skills/overnight/SKILL.md`: the head's "It is NOT permission", Part 1's "Nothing merges and nothing touches the live app", the last list. A working guide: two readers.
 - His private global instructions: ask him to add this exception himself; never edited by a chat.
-**D4664, the lines to change (now → instead):**
+**D4681, the lines to change (now → instead):**
 - `raptor-port/docs/shipping-steps.md`, merge step 2: "A newer run or a re-run still going is no reason to wait" → "A newer run still going is no reason to wait; a re-run of a failed one is"; its command reads `--event push` only → also the runs started by hand on `main`.
-- `.claude/rules/shipping.md`, "Before every merge": "(one still running is fine;" → "(a newer one still running is fine, a re-run of a failed one is not;"; "D4638, the agent's reading" → "D4664".
+- `.claude/rules/shipping.md`, "Before every merge": "(one still running is fine;" → "(a newer one still running is fine, a re-run of a failed one is not;"; "D4638, the agent's reading" → "D4681".
 - Both: after a mend that starts no check on `main` (notes or `.claude/` alone), the chat starts it by hand there, and that result counts.
 - The refusal: to build in the push-and-lock guard with its test; a hook, live on his "merge live".
 
-**The marks, with that change:** NARROWED BY D4663 on D60, D596, D1093, D1407, D1742, D1980; NARROWED BY D4664 on D1093, D1407, D1742, D4230, D4638 (its reading (3)); D4638's open reading becomes READING, ANSWERED BY D4663. The rulings command then lists each page line to cite them on.
+**The marks, with that change:** NARROWED BY D4680 on D60, D596, D1093, D1407, D1742, D1980; NARROWED BY D4681 on D1093, D1407, D1742, D4230, D4638 (its reading (3)); D4638's open reading becomes READING, ANSWERED BY D4680. The rulings command then lists each page line to cite them on.
 **Seen in the files, 28 Dec:** merge step 2 of `shipping-steps.md` reads only runs a push started and lets a merge through while a failed check is run again; `deploy.yml` starts no check on `main` for `**.md` or `.claude/**`, so a mend of those alone leaves it reading failed.
 
 ## The fresh reader's check of the two rules, whole (28 Dec 26)
