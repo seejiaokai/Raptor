@@ -400,11 +400,11 @@ jobs:
       - name: The faster search's alarm
         working-directory: raptor-port
         run: node --test scripts/ci/search-alarm.test.mjs
-      # the GitHub link's early update: its six proofs, each broken by itself, and the put-back of an app change whose repeat
-      # fails (seconds; the live check's own tests run in the Docs guard)
-      - name: Early link and put-back
+      # the GitHub link's early update: its six proofs, each broken by itself (seconds; the live check's own tests run in the
+      # Docs guard)
+      - name: Early link
         working-directory: raptor-port
-        run: node --test scripts/ci/early-link.test.mjs scripts/ci/put-back.test.mjs
+        run: node --test scripts/ci/early-link.test.mjs
       # The PC's door asks whether GitHub could take this folder: a commit shared with origin/main, which this download of one
       # commit has not got ([PC-DOOR], D4430). Its own commit stands in.
       - name: Give the door a main to compare with

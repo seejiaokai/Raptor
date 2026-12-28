@@ -27,8 +27,7 @@
 # within minutes, and the proofs that can change are asked again before every write. Anything not proved publishes nothing
 # there. Main's own run still tests every merge and, when green, comes here as it always did: the way that needs no such
 # proof, which after an early update publishes the same page and changes the record from "early" to "checked". If that run is red
-# after an early update the link already shows the merge: raptor-port/scripts/live-check.mjs says so to the chat that merged it, and ci/put-back.mjs takes the app
-# change back out.
+# after an early update the link already shows the merge: raptor-port/scripts/live-check.mjs says so to the chat that merged it.
 # That way waits for main's own checks and publishes main's newest commit when it is the checked one or only notes came after
 # it (a notes-only merge starts no checks, so it must not strand an app merge — chat 293's code reads); a late re-run of
 # an older check never puts an older build back (Fable's scenario 16), and a rebuild by hand publishes only a commit
