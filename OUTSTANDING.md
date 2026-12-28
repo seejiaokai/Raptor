@@ -364,7 +364,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [PUTBACK-EMPTY-VALUES] — on a published day a box typed and cleared again where there was never anything still says "1 pending" (a Config box, a store chip, an area); older, a job and a check of its own.
 - [LANDING-LEFTOVERS] — small things left where a pressed change lands: a needless jump on a phone with the crew list out, a short freeze on a slow phone, the phone Board's last row under the bar.
 - [SHARED-INPUT-WHO] — his three answers of 28 Dec 26 on shared inputs: every admin told when ALL AVAIL is taken off, one bell line reworded, and the person an input was first filed for keeps the right to change it.
-- [SHARED-INPUT-SMALL] — twenty-three small things the walks of the shared inputs met (28 Dec 26): a question card under a short window, an OIL question asked before a refusal, a note naming the wrong number, "Take me out" on two lines.
+- [SHARED-INPUT-SMALL] — twenty-four small things the walks of the shared inputs met (28 Dec 26): a question card under a short window, an OIL question asked before a refusal, a note naming the wrong number, "Take me out" on two lines.
 - [SANS-EDGE-OVER-FOOT] — a SANS puck's purple edge shows through the Input window's bottom bar, desktop and phone — small.
 - [VEILED-WINDOWS-BAR] — both parts BUILT and live: the Escape part 3 Nov 26, the bar part (his D1645, D1647) 6 Nov 26 (pull request 636). Left: on a PC an input's own window opens below the bar, which stays pressable, where D1645 says that window keeps the bar covered (seen 8 Nov 26, chat 28's walk) — for Undo and Redo on the Inputs page answered by his D4359 (they work with the window open); the bar's other buttons still to check against D1645, then fix or put to him (low).
 - [SCHED-CTRL-Z] — the schedule pages have no Ctrl+Z (only the Tracker has one): a question for him, not put until he says (D994).
@@ -732,6 +732,7 @@ On the night of 23 Dec 26 chat 536's builders spent roughly 2 hours of 6 hours 4
 (u) The last person picked in an input's window does not let go when pressed, and nothing says why (`who-four`, W13a). On purpose, an input is never for nobody; a few words would help, drawn for him first.
 (v) A titled Meeting saved as LL and made a Meeting again has lost its title (`who-two`, E4); two Undos bring it back.
 (w) Seen in passing (`who-one`): Changes heads a deleted input of two "Hex" over a line that names both; the Undo of taking Hex off says only "Undid: Tally's To delete"; the document viewer heads an input of two with one name and leaves out its title.
+(x) The one-name refusal ends without a full stop as a passing note ("Only Ranger — who filed it — or an admin can delete this for everyone"), the two-name one with it (`who-three`, C11a-03, C11a-05); older.
 Records only: `src/state/accounts.ts`'s head comment says two sign-ins keep their passwords, the code has five; old walk scripts in `scripts/handpass/` still look for the words changed on 28 Dec 26.
 
 ### [SANS-EDGE-OVER-FOOT] A SANS puck's purple edge shows through the Input window's bottom bar (found 22 Dec 26, chat 511) — OPEN
