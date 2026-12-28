@@ -5,7 +5,8 @@ export const WORDS = {
   masterSave: "Saved. 150 now has no admin. You can make one on 150's Admin → Users.",
   masterUndo: "Undid: Plan of 150 given · Ranger. 150 now has no admin. You can make one on 150's Admin → Users.",
   masterPosting: day => `150 will have no admin from ${day}. You can make one on 150's Admin → Users.`,
-  bellWhat: 'Now has no admin · Hunter. Tap to make one.',
+  bellWhat: '150 now has no admin · Hunter. Tap to make one.',
+  bellAgain: '150 has an admin again · Hunter',
 }
 /* the app's passing note, raised by the app's own code (window.toast), amber, in its own place */
 export async function note(page, words) {
@@ -20,19 +21,24 @@ export async function postingLine(page, words) {
   const was = await page.evaluate(w => { const e = [...document.querySelectorAll('[data-testid="po-blocked"]')].find(e => e.getClientRects().length); const was = e.textContent; e.textContent = w; return was }, words)
   console.log('POSTING LINE', JSON.stringify({ was, now: words }))
 }
-/* the bell, choice A: a copy of a real line of the list, its words changed, put first; no squadron number on it */
-export async function bellLine(page, day, what) {
-  const r = await page.evaluate(([day, what]) => {
-    const src = document.querySelector('[data-testid="bell-list"] .bl-line.unread'), c = src.cloneNode(true)
-    c.setAttribute('data-testid', 'bell-line-new')
-    c.querySelectorAll('.bl-sqn, .bl-col').forEach(e => e.remove())
-    c.querySelector('.bl-name').textContent = '150'
+/* the bell, choice A: a copy of a real line of the list (the one named `from`), its title, day and words changed, put first.
+   The squadron's number stands where the bell itself draws it (state/belltap.ts): in its own column in front while more
+   than one squadron is on; else grey, straight after the title, on a line of a squadron switched off. */
+export async function bellLine(page, { from, num, day, what, read }) {
+  const r = await page.evaluate(({ from, num, day, what, read }) => {
+    const src = [...document.querySelectorAll('[data-testid="bell-list"] .bl-line')].find(l => l.querySelector('.bl-name').textContent === from), c = src.cloneNode(true)
+    c.removeAttribute('data-testid'); c.dataset.drawn = what.includes('again') ? 'again' : 'new'
+    if (read) c.classList.remove('unread')
+    const name = c.querySelector('.bl-name'); name.textContent = 'Admins'
+    c.querySelectorAll('.bl-t > .bl-sqn').forEach(e => e.remove())
+    const col = c.querySelector('.bl-col > .bl-sqn')
+    if (col) { if (col.textContent !== num) throw new Error('the copied line is not of ' + num) } else { const s = document.createElement('span'); s.className = 'bl-sqn'; s.textContent = num; name.after(s) }
     c.querySelector('.bl-day').textContent = day
     const w = c.querySelectorAll('.bl-what'); w[0].textContent = what; for (const x of [...w].slice(1)) x.remove()
     c.querySelector('.bl-ago').textContent = 'now'
-    src.parentElement.prepend(c); src.parentElement.scrollTop = 0
-    return { from: src.innerText, to: c.innerText }
-  }, [day, what])
+    const box = document.querySelector('[data-testid="bell-list"] .bl-scroll'); box.prepend(c); box.scrollTop = 0
+    return { from: src.innerText, markup: c.querySelector('.bl-t').outerHTML, words: c.innerText }
+  }, { from, num, day, what, read })
   console.log('BELL LINE', JSON.stringify(r))
 }
 /* the mark: one thin box on the element itself (an outline takes no room) */

@@ -3,7 +3,7 @@
    given Plan of 150 first. The same press then really goes through, 142's Users page looks as it will, and only the note's
    words are put in. */
 import * as L from './lib.mjs'
-import { WORDS, note, postingLine, bellLine, mark } from './words.mjs'
+import { WORDS, note, postingLine, mark } from './words.mjs'
 const kind = process.argv[2], phone = kind === 'phone'
 const parts = process.argv.slice(3), want = p => !parts.length || parts.includes(p)
 const { browser, page } = await L.open(kind)
@@ -105,8 +105,7 @@ try {
     await calm()
     const cutBell = async name => { const b = await rectOf('[data-testid="bell-list"]'); await shot(name, phone ? { x: 0, y: 0, w: 402, h: b.b + 14 } : { x: b.x - 14, y: 0, w: 1536 - b.x + 14, h: b.b + 14 }) }
     await cutBell('6b-bell-without')
-    await bellLine(page, dayWords(day0), WORDS.bellWhat); await mark(page, '[data-testid="bell-line-new"]', -2); await cutBell('6a-bell-with'); await mark(page, null)
-    await page.evaluate(() => document.querySelector('[data-testid="bell-line-new"]').remove())
+    /* (the pictures of choice A, 6a, 6c and 6d: draw-bell.mjs) */
     /* the check: 150 on under Show, Saber did not press */
     await page.locator('[data-testid="bell-show"] button', { hasText: '150' }).click(); await L.wait(page, 500)
     console.log('SABER BELL, 150 ON', JSON.stringify(await L.bellText(page), null, 1)); await shot('check-150-on')
