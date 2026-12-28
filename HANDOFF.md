@@ -21,19 +21,18 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/checks-each-merge-631 -->
-### CHAT 635 — GITHUB'S CHECKS AT EACH MERGE, STEP 1: built; its reads, its trial and his look to come — written 28 Dec 26, evening — verify before use
+### CHAT 635 — GITHUB'S CHECKS AT EACH MERGE, STEP 1: built and read; the trial's end, the last full check and his look to come — written 28 Dec 26, 19:00 (compacted once, about 17:50) — verify before use
 - **Where it started:** chat 631 designed it and he ruled D4700 to D4703, "all as recommended". Chat 635 has step 1 of [CHECKS-EACH-MERGE] only: quick checks while a job is fixed (D4701).
-- **Shipped:** nothing live.
-- **The plan, version 4, cleared** (V-0aafbf76; its slip `.claude/plan-clearances/V-0aafbf76.md`): `raptor-port/docs/superpowers/plans/2026-12-28-checks-step1-plan.md`. The later readers' brief: "Hold the finished work against the slip: what it does that the plan does not say, and what the plan says that it does not do."
-- **Built, each test file run alone on his PC and green:** §3 and §4 in `deploy.yml`, `pages.yml`, `docs-guard.yml`, both held copies, `checks-passed.mjs` (27), `reading-tests.mjs` (3), `early-link.test.mjs` (24), `report.mjs` (63); §6 in `unsteady.mjs` (18) and the job `failed then passed`, tried on a real run's two tries (51961627092); the older tests that spell out the workflow's lines: `held-by-runners.test.mjs` (33), `pages-publish.test.mjs` (27). §8: `shipping.md` (its limit 123 to 129), `shipping-steps.md`, the bug-check order and checklist, the overnight and handoff guides, `how-we-work-when-needed.md`, `gates-and-deploy.md`, `file-map.md`; marks in the full rows of D1086, D1089, D902, D1742, D4638 and D84.
-- **The third "unsteady" test is no test's fault (§5):** 80 recorded returns show the app blanking the phone grid for a moment. The test stands as on `main`; the fault is [LW-APPROVALS-PHONE-FLAKE], its evidence `raptor-port/docs/superpowers/briefs/2026-12-28-grid-goes-blank-after-approvals.md`. It must be mended before [RED-MAIN-REFUSED], a job of its own that changes the app.
+- **Shipped:** nothing live. Pull request 1098.
+- **The plan, version 4, cleared** (V-0aafbf76; its slip `.claude/plan-clearances/V-0aafbf76.md`): `raptor-port/docs/superpowers/plans/2026-12-28-checks-step1-plan.md`. Its §3.4 and §6 are overtaken by a fresh Fable's redesign (D4340): `raptor-port/docs/superpowers/briefs/2026-12-28-checks-step1-redesign.md`, whose head says what was done with every finding; the first reads: `…-build-reads.md` beside it.
+- **The trial (§7), in GitHub's own answers:** a quick run 6 minutes 15 seconds, never the name GitHub requires; marked ready with a test broken on purpose in a slow part, "blocked" at every one of 142 readings, ended red; marked ready while the quick run went, "blocked" at every reading, the quick one cancelled. **To finish:** the second run's failed parts run again (the planted test passes on a second try and must be named on the run's page and by `node raptor-port/scripts/ci/unsteady.mjs list`); then the planted test out.
 - **Next, in this order:**
-  1. The pull request, opened ready: its first full check (`gh pr list --head claude/checks-each-merge-631`), during the reads.
-  2. The reads: the code (high risk: two Astra sessions, one fresh Opus, blind to each other); the rule lines (a fresh Opus); the working guides (Astra, and a fresh Opus). Their orders and reports: D:/raptor-work/635-checks/. Fix what they find.
-  3. The trial (§7), green.
+  1. The planted test out (`raptor-port/src/trial-635.test.ts`, its commit begins "TRIAL 635"): it must not be in the branch when he looks.
+  2. The last reads' findings mended (reports and orders: D:/raptor-work/635-checks/, its `state.md` says how far).
+  3. A draft while fixing, `main` brought in, then `gh pr ready 1098`: the last full check, green.
   4. His look and "merge live". Once live: one line to every running chat (D4401), naming the open drafts 884, 1021, 1022, 1076; the next handoff removes the block of `claude/report-notes-616` (merged).
-- **To tell him:** no real merge is tried in the trial (§7, last paragraph); one of the three tests was not mended, and why; the grid fault, and that it comes before step 2.
-- **Branch:** `claude/checks-each-merge-631`, holds `main` of 16:41 (pull request 1096 in); worked on in D:/raptor-work/chats/Raptor/confident-lovelace-5df57f; work files D:/raptor-work/635-checks/.
+- **To tell him:** no real merge is tried in the trial (§7, last paragraph); one of the three unsteady tests was not mended, and why; the grid fault [LW-APPROVALS-PHONE-FLAKE] (its evidence `raptor-port/docs/superpowers/briefs/2026-12-28-grid-goes-blank-after-approvals.md`) must be mended before [RED-MAIN-REFUSED], a job of its own that changes the app: a fresh Fable for the cause.
+- **Branch:** `claude/checks-each-merge-631`; worked on in D:/raptor-work/chats/Raptor/confident-lovelace-5df57f; work files D:/raptor-work/635-checks/.
 - **Open questions for him:** none. **Settled with other chats:** none open; chat 630's send-back hook is in force (a report with `Walk:` and `Not checked:` carries `report.mjs`'s print).
 - **Rulings:** none new; D4704 to D4719 are this job's to use · **Walk:** none, no app change · **Next chat number:** 636 (check the live titles) · **Model:** Opus 5.6, high.
 <!-- /now -->

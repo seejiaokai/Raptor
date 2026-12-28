@@ -67,19 +67,19 @@ test('a test file that could not be loaded names itself, and one name used twice
   assert.equal(testsOf('unit-raptor-1of10', twice).find(t => t.name === 'same').state, 'failed')
 })
 
-test('a part is taken down with the step that failed; one cut off at its own limit too; one cancelled with its whole run is not', () => {
+test('a part is taken down with the step that failed; one cut off at its own limit too', () => {
   const cut = (name, start) => job(name, start, { conclusion: 'cancelled', steps: [{ name: 'Smoke', conclusion: 'cancelled' }] })
   const jobs = [failed('build', 0, 'Early link'), cut('tracker (smoke)', 0), job('code check', 0), failed('checks passed', 3), failed('quick check only', 3), failed('failed then passed', 3), job('unit (raptor 2/10)', 0, { status: 'in_progress', conclusion: null }), job('lost', 0, { conclusion: 'failure', steps: [] })]
-  const names = l => l.map(f => [f.part, f.step]), got = partsOf(jobs, at(0), false)
+  const names = l => l.map(f => [f.part, f.step]), got = partsOf(jobs, at(0))
   assert.deepEqual(names(got.failed), [['build', 'Early link'], ['tracker (smoke)', 'Smoke'], ['lost', '']])
-  assert.deepEqual(names(partsOf(jobs, at(0), true).failed), [['build', 'Early link'], ['lost', '']])
   assert.ok(got.passed.some(p => p.part === 'code check' && p.step === 'Test'))
   assert.ok(got.passed.some(p => p.part === 'code check' && p.step === ''), 'a part that passed whole')
   assert.ok(!got.passed.some(p => p.part === 'build' && p.step === ''), 'a part that failed did not pass whole')
   assert.equal(got.failed[0].over, at(5), 'over when GitHub says the part was')
 })
 
-test('a cancelled part tells a part cut off from a run cancelled only while no failed part stops its sisters', () => {
+test('deploy.yml: a cancelled part means its own limit cut it off: the job does not run in a run cancelled whole, and no failed part stops its sisters', () => {
+  assert.match(WORKFLOW.slice(WORKFLOW.indexOf('\n  failed-then-passed:\n')).split(/\n {4}steps:/)[0], /\n {4}if: \$\{\{ !cancelled\(\) && \(needs\.changes\.outputs\.code == 'true' \|\| needs\.changes\.result == 'failure'\) \}\}\n/)
   assert.equal(WORKFLOW.match(/^ {4}strategy:/gm).length, WORKFLOW.match(/^ {6}fail-fast: false/gm).length)
 })
 
@@ -147,7 +147,7 @@ test('a report kept before this try began is an earlier try\'s: the part\'s own 
   assert.deepEqual(said(two), []); assert.deepEqual(two.kept.failed.map(f => f.say), [`the part "${leg}", step "Geometry"`], 'the crash, not the old report\'s test')
   const three = await w.go(1, 3, 40, [job(leg, 40, { steps: [{ name: 'Geometry', conclusion: 'success' }] })], { [name]: browser(40, { t: 'expected', u: 'expected', v: 'expected' }) })
   assert.deepEqual(said(three).sort(), ['lw-phone, e2e/x.spec.ts: "a group › u"', `the part "${leg}", step "Geometry"`, `the part "${leg}", step "Geometry"`], 'both tries\' failures of that step')
-  const old = own({ began: at(60), jobs: [job('build', 0)], mine: [{ name, created_at: at(44) }], reports: { [name]: browserReport({ v: 'expected' }) }, cancelled: false })
+  const old = own({ began: at(60), jobs: [job('build', 0)], mine: [{ name, created_at: at(44) }], reports: { [name]: browserReport({ v: 'expected' }) } })
   assert.deepEqual([...old.passes], []); assert.deepEqual(old.failed, [])
 })
 
@@ -201,7 +201,9 @@ test('this try\'s failures are on disk before the first question about earlier t
 test('what GitHub does not answer: what was read is still written down, with a word on what was not', async () => {
   const name = 'geometry-lw-phone-1of2', now = { id: ID, run: 1, attempt: 2, began: at(0), jobs: [failed('build', 0)], mine: [{ name, created_at: at(4) }], reports: { [name]: browserReport({ t: 'flaky' }) }, keep: () => {} }
   const dead = await note({ ...now, store: { runs: async () => null, kept: async () => null, open: async () => null } })
-  assert.equal(said(dead).length, 1); assert.equal(dead.kept.failed.length, 1); assert.deepEqual(dead.unread, ['the earlier runs of these files', 'the files an earlier run kept'])
+  assert.equal(said(dead).length, 1); assert.equal(dead.kept.failed.length, 1); assert.deepEqual(dead.unread, ['the earlier runs of these files'])
+  const half = await note({ ...now, store: { runs: async () => [7], kept: async () => null, open: async () => null } })
+  assert.equal(said(half).length, 1); assert.deepEqual(half.unread, ['the files an earlier run kept'])
   const shut = await note({ ...now, store: { runs: async () => [7], kept: async () => [{ name: tryName(1) }], open: async () => null } })
   assert.equal(said(shut).length, 1); assert.deepEqual(shut.unread, ['the failures of an earlier try'])
   const odd = await note({ ...now, store: { runs: async () => [7], kept: async () => [{ name: tryName(1) }], open: async () => ({ failed: 'x', found: [{ key: 4 }, null] }) } })
@@ -212,10 +214,22 @@ test('what GitHub does not answer: what was read is still written down, with a w
   assert.equal(said(other).length, 1, 'a try of other app files answers nothing')
 })
 
+test('a run\'s own earlier tries are read from the list already had: a second question unanswered loses nothing', async () => {
+  const one = { id: ID, run: 1, attempt: 1, began: at(0), failed: [{ key: '["part","build","Test"]', say: 'x', over: at(5) }], found: [] }
+  const r = await note({ id: ID, run: 1, attempt: 2, began: at(20), jobs: [job('build', 20)], mine: [{ name: tryName(1), created_at: at(9) }], reports: {}, keep: () => {}, store: { runs: async () => [], kept: async () => null, open: async () => one } })
+  assert.deepEqual(said(r), ['x']); assert.deepEqual(r.unread, [])
+})
+
+test('a report GitHub lists and the download did not bring, or the other way round, is told', async () => {
+  const name = 'unit-quick', go = (mine, reports) => note({ id: ID, run: 1, attempt: 2, began: at(20), jobs: [], mine, reports, keep: () => {}, store: { runs: async () => [], kept: async () => [], open: async () => null } }).then(r => r.unread)
+  assert.deepEqual(await go([{ name, created_at: at(24) }], {}), ['a test report of this try']); assert.deepEqual(await go([], { [name]: unitReport({ t: 'failed' }) }), ['a test report of this try'])
+  assert.deepEqual(await go([{ name, created_at: at(24) }], { [name]: unitReport({ t: 'failed' }) }), []); assert.deepEqual(await go([{ name, created_at: at(4) }], {}), [], 'one an earlier try left is not missed')
+})
+
 test('at most six questions stand at once', async () => {
   let open = 0, most = 0
   const slow = async v => { most = Math.max(most, ++open); await new Promise(z => setTimeout(z, 1)); open--; return v }
-  await note({ id: ID, run: 99, attempt: 1, began: at(0), jobs: [], mine: [], reports: {}, keep: () => {}, store: { runs: () => slow(Array.from({ length: 40 }, (_, i) => i)), kept: () => slow([{ name: tryName(1) }, { name: tryName(2) }]), open: () => slow(null) } })
+  await note({ id: ID, run: 99, attempt: 1, began: at(0), jobs: [], mine: null, reports: {}, keep: () => {}, store: { runs: () => slow(Array.from({ length: 40 }, (_, i) => i)), kept: () => slow([{ name: tryName(1) }, { name: tryName(2) }]), open: () => slow(null) } })
   assert.equal(most, 6)
 })
 
@@ -242,7 +256,7 @@ function script(args, answers = [], reports = {}, env = {}) {
     writeFileSync(f('says'), JSON.stringify(answers))
     for (const [leg, r] of Object.entries(reports)) writeFileSync(join(f('reports'), leg + '.json'), JSON.stringify(r))
     const r = spawnSync(process.execPath, ['--import', new URL('./gh-stand-in.mjs', import.meta.url).href, fileURLToPath(new URL('./unsteady.mjs', import.meta.url)), ...args],
-      { cwd: dir, encoding: 'utf8', env: { ...process.env, GH_STAND_IN: f('asked'), GH_STAND_IN_SAYS: f('says'), REPO: 'o/r', RUN: '5', ATTEMPT: '1', RUN_CANCELLED: '', GITHUB_OUTPUT: f('output'), GITHUB_STEP_SUMMARY: f('page'), ...env } })
+      { cwd: dir, encoding: 'utf8', env: { ...process.env, GH_STAND_IN: f('asked'), GH_STAND_IN_SAYS: f('says'), REPO: 'o/r', RUN: '5', ATTEMPT: '1', GITHUB_OUTPUT: f('output'), GITHUB_STEP_SUMMARY: f('page'), ...env } })
     const read = n => (existsSync(f(n)) ? readFileSync(f(n), 'utf8') : null)
     return { status: r.status, out: r.stdout, asked: read('asked'), output: read('output'), page: read('page'), app: read('kept/app.txt'), kept: JSON.parse(read('kept/try.json')), found: read('kept/found.txt') }
   } finally { rmSync(dir, { recursive: true, force: true }) }
@@ -272,11 +286,6 @@ test('the script: what it found goes to its files, the page and the log, and a t
   assert.equal(quiet.kept, null); assert.equal(quiet.found, null); assert.equal(quiet.page, '')
 })
 
-test('the script: a run cancelled whole says nothing of its cancelled parts', () => {
-  const cut = job('tracker (smoke)', 0, { conclusion: 'cancelled', steps: [{ name: 'Smoke', conclusion: 'cancelled' }] }), says = [jobsAre(cut), BEGAN, ['/artifacts?', none]]
-  assert.equal(script(NOTE, says).kept.failed.length, 1); assert.equal(script(NOTE, says, {}, { RUN_CANCELLED: 'true' }).kept, null)
-})
-
 test('the script: a file kept by a run of a stranger\'s copy, or gone, is never opened', () => {
   const go = (marker, its) => script(NOTE, [jobsAre(job('build', 0)), BEGAN, ['runs/77/artifacts', { artifacts: [its] }], ['name=app-', { artifacts: [marker] }], ['/artifacts?', none]]).asked
   const id = `app-${script(['id', 'kept']).app.trim()}`, ours = file(id, 0), its = file(tryName(1), 0)
@@ -295,19 +304,20 @@ test('deploy.yml: the job is no part of any verdict, can never turn a run red, a
   assert.deepEqual(its.slice(rights + 1, rights + 4), ['      contents: read', '      actions: read', '    runs-on: ubuntu-latest'], 'it may read, and no more')
   /* and on each step: the early link reads GitHub's list of the parts, where a job that failed could stand as failed though its run is green */
   const steps = its.join('\n').trimEnd().split(/\n {6}- /).slice(1)
-  assert.equal(steps.length, 8)
+  assert.equal(steps.length, 7)
   for (const s of steps) assert.match(s, /\n {8}continue-on-error: true(?:\n|$)/, s)
-  const [, app, marker, cancelled, gather, noted, tried, found] = steps
+  /* a job cut off at its limit stands as cancelled in that list: each step that asks somebody has a limit of its own, all together under the job's */
+  const limits = steps.map(s => Number(/\n {8}timeout-minutes: (\d+)\n/.exec(s)?.[1] ?? 0)), whole = Number(/^ {4}timeout-minutes: (\d+)$/m.exec(its.join('\n'))[1])
+  assert.deepEqual(limits, [1, 0, 1, 1, 5, 1, 1]); assert.ok(limits.reduce((a, b) => a + b) + 3 < whole)
+  const [, app, marker, gather, noted, tried, found] = steps
   assert.match(app, /\n {8}id: app\n[\s\S]*\n {8}run: node raptor-port\/scripts\/ci\/unsteady\.mjs id kept$/)
   assert.match(marker, /\n {8}if: always\(\) && steps\.app\.outputs\.id\n[\s\S]*\n {10}name: app-\$\{\{ steps\.app\.outputs\.id \}\}\n {10}path: kept\/app\.txt\n {10}overwrite: true\n {10}retention-days: 14$/)
-  assert.match(cancelled, /\n {8}if: cancelled\(\)\n[\s\S]*\n {8}run: echo RUN_CANCELLED=true >> "\$GITHUB_ENV"$/)
   assert.match(gather, /\n {10}pattern: '\{unit,geometry\}-\*'\n/)
   assert.match(noted, /\n {8}timeout-minutes: 5\n[\s\S]*\n {8}run: node raptor-port\/scripts\/ci\/unsteady\.mjs note reports kept$/)
   assert.match(tried, /\n {10}name: unsteady-try-\$\{\{ github\.run_attempt \}\}\n {10}path: kept\/try\.json\n {10}if-no-files-found: ignore\n {10}retention-days: 90$/)
   assert.ok(!tried.includes('overwrite'), 'a try\'s file is never written over')
   assert.match(found, /\n {10}name: failed-then-passed\n {10}path: kept\/found\.txt\n {10}if-no-files-found: ignore\n {10}overwrite: true\n {10}retention-days: 90$/)
   for (const s of [steps[0], app, marker, gather, noted, tried, found]) assert.match(s, /\n {8}if: always\(\)(?:\n| && )/, 'a cancelled run\'s real failures are kept too: ' + s)
-  assert.ok(its.some(l => l.startsWith('    if: always()')), 'whatever the parts did')
   const needs = its.find(l => l.startsWith('    needs:'))
   for (const n of ['changes', 'build', 'unit', 'geometry', 'held-by-runners', 'tracker', 'code-check']) assert.ok(needs.includes(n), n)
   assert.ok(!needs.includes('checks-passed'))

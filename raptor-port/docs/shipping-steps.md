@@ -89,7 +89,8 @@ lands on the short form, which names the section here. The rulings behind each l
      none, so bring `main` in. The ready mark does not start the document check: a cancelled one is run again (`gh run rerun <run>`).
   5. Green means "checks passed" on the last pushed commit, and the run has ended: the link's early update asks for a finished
      run. `gh pr checks <n>` shows "checks passed" and "docs-guard", both with "pass", and the run list in "Never push while"
-     below none going. Only then ask for his look; one already asked for or given is not asked for again (D1097, D1640).
+     below none going. Only then ask for his look. Where only another merge was brought in (step 6), one already
+     asked for or given is not asked for again (D1097, D1640).
      **A full check is red, the first or the last:** read which parts failed. One that fell over by chance: its evidence filed,
      and one re-run (`gates-and-deploy.md`, "An intermittent gate stop"). A fault: from step 2, and before marking it ready run
      the very tests that failed. A quick check runs none of the app's unit tests but those that only read files, no browser test

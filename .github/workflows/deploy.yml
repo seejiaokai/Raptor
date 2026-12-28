@@ -981,17 +981,21 @@ jobs:
   failed-then-passed:
     name: failed then passed
     needs: [changes, pc, build, unit, geometry, held-by-runners, tracker, code-check]
-    if: always() && needs.changes.outputs.code == 'true'
+    # not in a run a newer one cancelled: every part of it would be named, and the newer run would wait for this. Where the first job itself
+    # failed nobody knows what changed: its own failure is kept all the same
+    if: ${{ !cancelled() && (needs.changes.outputs.code == 'true' || needs.changes.result == 'failure') }}
     continue-on-error: true
     permissions:
       contents: read
       actions: read
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    # more than its steps' own limits together, so it is never the job that is cut off: the early link reads a job cut off as one not green
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         if: always()
         continue-on-error: true
+        timeout-minutes: 1
         with:
           persist-credentials: false
           sparse-checkout-cone-mode: false
@@ -1008,20 +1012,17 @@ jobs:
       - name: Keep the id
         if: always() && steps.app.outputs.id
         continue-on-error: true
+        timeout-minutes: 1
         uses: actions/upload-artifact@v4
         with:
           name: app-${{ steps.app.outputs.id }}
           path: kept/app.txt
           overwrite: true
           retention-days: 14
-      # GitHub says "cancelled" of a part cut off at its limit and of every part of a run a newer one cancelled: only here are they told apart
-      - name: The whole run was cancelled
-        if: cancelled()
-        continue-on-error: true
-        run: echo RUN_CANCELLED=true >> "$GITHUB_ENV"
       - name: Gather the test reports
         if: always()
         continue-on-error: true
+        timeout-minutes: 1
         uses: actions/download-artifact@v4
         with:
           pattern: '{unit,geometry}-*'
@@ -1041,6 +1042,7 @@ jobs:
       - name: Keep what this try saw
         if: always()
         continue-on-error: true
+        timeout-minutes: 1
         uses: actions/upload-artifact@v4
         with:
           name: unsteady-try-${{ github.run_attempt }}
@@ -1050,6 +1052,7 @@ jobs:
       - name: Mark a run that found something
         if: always()
         continue-on-error: true
+        timeout-minutes: 1
         uses: actions/upload-artifact@v4
         with:
           name: failed-then-passed

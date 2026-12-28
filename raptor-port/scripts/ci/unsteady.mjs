@@ -5,8 +5,8 @@
  * nothing: no verdict reads it, and it ends well whatever GitHub answers.
  *
  *   node unsteady.mjs id <out folder>                       one id for the run's app files: to GITHUB_OUTPUT and <out>/app.txt
- *   node unsteady.mjs note <reports folder> <out folder>    REPO, RUN and ATTEMPT in the environment, RUN_CANCELLED where the whole run was
- *                                cancelled. Writes, where there is something to keep, <out>/try.json and <out>/found.txt
+ *   node unsteady.mjs note <reports folder> <out folder>    REPO, RUN and ATTEMPT in the environment. Writes, where there is something to
+ *                                keep, <out>/try.json and <out>/found.txt
  *   node unsteady.mjs list [--days 14]                      for a person: each, how often, when it last failed
  *
  * THE ONE RULE. A failure is "then passed" when a try that BEGAN AFTER THE FAILURE WAS OVER holds a pass of the same thing: that very test,
@@ -22,7 +22,7 @@
  *   failed-then-passed    90 days: this run found something. Its name is all it says
  *
  * NOT KNOWN HERE: a failure whose app files then changed (the chat judges that one itself); a pass in a run begun before the failure was
- * over; a part cut off at its limit whose run was then cancelled. Two runs that read one failure in the same moment may both name it on
+ * over; whatever failed in a run that was then cancelled whole, where this does not run. Two runs that read one failure in the same moment may both name it on
  * their pages: the list counts it once.
  * Tests: node --test raptor-port/scripts/ci/unsteady.test.mjs (deploy.yml's job `build` runs them) */
 import { execFile, execFileSync } from 'node:child_process'
@@ -38,7 +38,7 @@ export const FOUND = 'failed-then-passed'
 export const FILE_ITSELF = '(the file itself)'
 export const tryName = attempt => `unsteady-try-${attempt}`
 export const appName = id => `app-${id}`
-const TRY = /^unsteady-try-\d+$/
+const TRY = /^unsteady-try-\d+$/, REPORT = /^(?:unit|geometry)-/
 /* the summary jobs, which repeat what a part said, and this job */
 const NO_PART = ['checks passed', 'quick check only', 'failed then passed']
 /* so many questions at once; and none is begun after four minutes, for the step has five */
@@ -94,10 +94,10 @@ export function testsOf(leg, report) {
 /* ---------- this try ---------- */
 
 /** { failed, passed } of the parts this try ran, each by part and step ('' the part whole). GitHub calls a part cut off at its own limit
- *  "cancelled", as it does each part of a run a newer one cancelled (measured 28 Dec 26, runs 48833907609 and 52242896841): only where the run
- *  was not cancelled does it say something of the part. */
-export function partsOf(jobs, began, cancelled) {
-  const failed = [], passed = [], bad = ['failure', 'timed_out', ...(cancelled ? [] : ['cancelled'])]
+ *  "cancelled", as it does each part of a run a newer one cancelled (measured 28 Dec 26, runs 48833907609 and 52242896841): deploy.yml does not
+ *  start this in a cancelled run, whose parts would all be named here (measured in the trial, run 52278074835), so here it means the first. */
+export function partsOf(jobs, began) {
+  const failed = [], passed = [], bad = ['failure', 'timed_out', 'cancelled']
   for (const j of jobs) {
     if (j.status !== 'completed' || NO_PART.includes(j.name) || !(time(j.started_at) >= time(began))) continue
     const steps = j.steps ?? []
@@ -117,8 +117,8 @@ const sayOf = x => (x.part === undefined ? `${x.project}, ${x.file}: "${x.name}"
 
 /** What this try holds of its own: { failed, retried: [{ key, say, over }], passes: Set of keys }. `mine` is GitHub's list of the run's kept files,
  *  null where it gave none: then no report can be told for this try's, and the parts alone speak. */
-export function own({ began, jobs, mine, reports, cancelled }) {
-  const parts = partsOf(jobs, began, cancelled), failed = [], retried = [], passes = new Set(parts.passed.map(keyOf))
+export function own({ began, jobs, mine, reports }) {
+  const parts = partsOf(jobs, began), failed = [], retried = [], passes = new Set(parts.passed.map(keyOf))
   for (const [leg, report] of Object.entries(reports)) {
     const kept = (mine ?? []).find(a => a.name === leg && time(a.created_at) >= time(began))
     if (!kept || !report) continue
@@ -140,10 +140,10 @@ const goodTry = t => t && isText(t.id) && Number.isInteger(t.run) && Number.isIn
 /* one failure, wherever it is met again */
 const same = f => JSON.stringify([f.key, f.run, f.attempt])
 
-/** The kept tries of these runs: [try…], and in `unread` what could not be read. `store.kept(run)` lists a run's kept files, `store.open(run, name)` reads
+/** The kept tries of these runs: [try…], and in `unread` what could not be read. `known` holds a run's list where it is had already. `store.kept(run)` lists a run's kept files, `store.open(run, name)` reads
  *  one; each answers null where GitHub gave no answer. */
-async function triesOf(runs, store, unread) {
-  const lists = await each(runs, async run => ({ run, files: await store.kept(run) }))
+async function triesOf(runs, store, unread, known = {}) {
+  const lists = await each(runs, async run => ({ run, files: known[run] ?? await store.kept(run) }))
   if (lists.some(l => !l.files)) unread.push('the files an earlier run kept')
   const names = lists.flatMap(l => (l.files ?? []).filter(a => TRY.test(a.name)).map(a => ({ run: l.run, name: a.name })))
   const tries = await each(names, a => store.open(a.run, a.name))
@@ -154,14 +154,17 @@ async function triesOf(runs, store, unread) {
 /** This try, read against what earlier tries of the same app files left. `store.runs(name)` lists the runs of this project that hold a kept file of that
  *  name. `keep(what)` puts this try's file on disk: once before the first question about earlier tries, and again with what they brought.
  *  Gives { kept, fresh, unread }: the file (null: nothing to keep), what is new, what GitHub did not answer. */
-export async function note({ id, run, attempt, began, jobs, mine, reports, cancelled = false, store, keep }) {
-  const unread = mine ? [] : ["this run's kept files"], me = own({ began, jobs, mine, reports, cancelled })
+export async function note({ id, run, attempt, began, jobs, mine, reports, store, keep }) {
+  const unread = mine ? [] : ["this run's kept files"], me = own({ began, jobs, mine, reports })
+  /* a report GitHub lists and the download did not bring, or the other way round: its tests are not known here by name */
+  const legs = (mine ?? []).filter(a => REPORT.test(a.name))
+  if (mine && (legs.some(a => time(a.created_at) >= time(began) && !reports[a.name]) || Object.keys(reports).some(leg => !legs.some(a => a.name === leg)))) unread.push('a test report of this try')
   const found = me.retried.map(f => ({ ...f, run, attempt, how: 'its one retry' }))
   const file = () => (me.failed.length || found.length ? { id, run, attempt, began, failed: me.failed, found } : null)
   if (file()) keep(file())
   const runs = await store.runs(appName(id))
   if (!runs) unread.push('the earlier runs of these files')
-  const tries = (await triesOf([...new Set([run, ...(runs ?? [])])], store, unread)).filter(t => t.id === id && !(t.run === run && t.attempt === attempt))
+  const tries = (await triesOf([...new Set([run, ...(runs ?? [])])], store, unread, mine ? { [run]: mine } : {})).filter(t => t.id === id && !(t.run === run && t.attempt === attempt))
   const has = new Set([...found, ...tries.flatMap(t => t.found.filter(goodFound))].map(same))
   for (const t of tries) for (const f of t.failed.filter(goodFailure)) {
     const e = { key: f.key, say: f.say, over: f.over, run: t.run, attempt: t.attempt, how: 'a later try of the same app files' }
@@ -244,7 +247,7 @@ async function noteRun(reportsDir, outDir, env) {
   if (!(time(about?.run_started_at) > 0) || !jobs) throw new Error('GitHub did not say when this try began, or did not list its parts')
   const reports = {}
   for (const f of existsSync(reportsDir) ? readdirSync(reportsDir) : []) try { reports[f.replace(/\.json$/, '')] = JSON.parse(readFileSync(join(reportsDir, f), 'utf8')) } catch { console.log(`::warning::${calm(f)} could not be read`) }
-  const got = await note({ id: idNow(), run, attempt, began: about.run_started_at, jobs, mine: await store.kept(run), reports, cancelled: env.RUN_CANCELLED === 'true', store,
+  const got = await note({ id: idNow(), run, attempt, began: about.run_started_at, jobs, mine: await store.kept(run), reports, store,
     keep: what => put(outDir, 'try.json', JSON.stringify(what, null, 1)) })
   if (got.fresh.length) put(outDir, 'found.txt', `${got.fresh.length}\n`)
   for (const f of got.fresh) console.log(`::warning title=Failed then passed::${calm(f.say)} failed and then passed, on ${f.how}, with no app file changed`)

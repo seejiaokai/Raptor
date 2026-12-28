@@ -9,8 +9,15 @@ cause and redesign (D4340). The first reads: `2026-12-28-checks-step1-build-read
   condition on a test "meant to pass" left out, for the last try's own result says it.
 - *The document check's start at the ready mark* (three readers): taken back, not kept. Its own test forbids it, and a check cancelled by hand is run again by hand.
 - *The guides' findings*: all taken.
-- Two expectations of this branch's own new tests are turned round by the redesign, none ever live: a pass in a run begun beside the failing one is no
-  "then passed" any more; the guard that failed with a leg is named too, under the parts.
+- *The step that asked "was the whole run cancelled?"*: gone again. The trial (run 52278074835) and the next read both showed it says no inside that job, so a
+  cancelled run's parts were kept as failed. The job does not run in a cancelled run at all.
+- Three expectations of this branch's own new tests are turned round, none ever live: a pass in a run begun beside the failing one is no
+  "then passed" any more; the guard that failed with a leg is named too, under the parts; a cancelled part is read as one cut off at its limit, whatever it had run, for a cancelled run is
+  not read at all.
+- **The redesign was read again** by two fresh Astras and a fresh Opus (commit be77a24f4d; at the end here). All taken, but: *the early link and the printed
+  report should leave the list's job out of what they judge* (both Astras): not taken. Each step of the job has its own limit now, all together under the job's, so
+  it cannot be cut off; should it still fail, the link waits for `main`'s own check: slower, never wrong, and the strict proof stays whole. *GitHub's totals
+  held against what it gave*, and the ten rules no test holds that the Opus lists: accepted, for they cost a line on a list that only informs.
 - 31 rules were taken out in turn: a test went red for 29; the other two showed the condition that was then left out.
 - Tried on real runs: 51961627092 (its recovery named), 52242896841 (cancelled whole: nothing), 48833907609 (cut off at its limit: named).
 
@@ -463,3 +470,215 @@ FIND 2 | NOT THE APP | raptor-port/scripts/ci/checks-passed.mjs, the name guard
 FIND 3-4 | NOT THE APP | .github/workflows/deploy.yml: download lists; steps "The guards' own tests", "Keep their report"
 FIND 5 | NOT THE APP | raptor-port/scripts/ci/reading-tests.mjs
 FIND 6 | NOT THE APP | no test reads the other workflow files for a job named "checks passed"
+
+## The redesign read: Astra 1, the gate
+
+**NOT READY**
+
+Chat 635 · Blind review · High thinking · `be77a24f4d`
+
+I found no demonstrated route from a quick check alone to a live app change. Three issues remain.
+
+##### 1. Should fix — STILL THERE. The reporting job can hold up the early link.
+
+`deploy.yml:990–1059`, `early-link.mjs:125`, `report.mjs:52`
+
+Every required check passes. The reporting job stalls while downloading the project or gathering reports. Its ten minutes expire. The early link refuses the cancelled job, and the printed report says FAILED.
+
+The five-minute limit covers only the recording script. The downloads and uploads have no separate limits. [GitHub expressly warns that downloading sources with `always()` can hang until timeout](https://docs.github.com/en/actions/reference/workflows-and-actions/expressions#always).
+
+I reproduced both refusals in memory, keeping the overall run successful. Using the existing early-link test helpers:
+
+```js
+const extra = job('failed then passed',
+  { conclusion: 'cancelled' })
+assert.equal((await tried({
+  jobs: { 11: [...jobs(), extra] }
+})).ok, true)
+```
+
+This fails.
+
+Give the network steps individual limits that fit comfortably within the job limit. Keep this informational job outside both verdicts, while retaining every required check.
+
+##### 2. Small — A failure of the first job disappears.
+
+`deploy.yml:207–233,984`
+
+The first job fails downloading the project. It never answers whether code changed. The reporting job therefore skips. The same commit passes on its second attempt, but the earlier failure was never recorded.
+
+I simulated both attempts. The existing condition produced an empty list. Allowing recording after the first job failed correctly named its download step.
+
+Use:
+
+```yaml
+if: always() && (needs.changes.outputs.code == 'true' || needs.changes.result == 'failure')
+```
+
+Add the two-attempt case to the tests.
+
+##### 3. Small — The new ordering test misses an ordinary spelling.
+
+`checks-passed.test.mjs:343–347`
+
+The guards are correctly last today. But move the earlier recording test below them as:
+
+```yaml
+      - run: node --test raptor-port/scripts/ci/unsteady.test.mjs
+```
+
+A failed guard now hides that test. I reproduced the change in memory. Both the ordering assertion and the held-copy comparison accepted it.
+
+Check both `run:` beneath a named step and `- run:` opening a step.
+
+##### Checked and sound
+
+- GitHub still requires both named checks. Both held copies match.
+- All 78,125 combinations of seven gate results gave no improper full approval.
+- Draft naming, contradictory answers, missing answers, skipped gates and the absence of early-link proof on quick runs.
+- Both push lists, all three download lists, public documents and the 36 reading tests.
+- Earlier name-guard cases, carried-over reports, later attempts, separate records and the exclusion of earlier passes.
+- **180 tests passed across seven files.** Another 31 could not create temporary folders.
+
+Rulings: none this session.
+
+**Not checked:** A real merge, the live trial, an actual reporting-job timeout, browser tests or the full suite. GitHub listed no check runs for the requested revision and later refused further questions at its request limit. No files changed.
+
+FIND 1 | NOT THE APP | deploy.yml, early-link.mjs, report.mjs  
+FIND 2 | NOT THE APP | deploy.yml  
+FIND 3 | NOT THE APP | checks-passed.test.mjs
+
+## The redesign read: Astra 2, the lists
+
+**NOT READY** — Chat 635 · Blind review · High thinking · `be77a24f4d`
+
+I found no demonstrated way for a quick check alone to let an app change merge. The reporting job still has four faults.
+
+##### 1. Should fix — A cancelled run records failures that never happened
+
+`deploy.yml:1018–1021`, `unsteady.mjs:99–107`
+
+**Road.** Mark the draft ready while its quick check is running. GitHub cancels the quick check. The reporting job starts afterwards and skips “The whole run was cancelled”. It therefore treats the cancelled parts as timeouts.
+
+**Proof.** This happened in [run 52278074835](https://github.com/seejiaokai/Raptor/actions/runs/52278074835/job/161672239386). GitHub explicitly says a newer request cancelled the build. The cancellation step was skipped and a failure record was uploaded.
+
+Replaying its job answers produced two false failures, `build / Reference suite` and `deploy`. The full run starting at 10:43:36 correctly recovered neither, because the cancellation finished at 10:43:52. A subsequent pass at 11:00 falsely recovered Reference suite.
+
+**Change.** Check GitHub’s reason for each cancelled job. Count a timeout only when positively identified. Test this exact run alongside 48833907609.
+
+##### 2. Should fix — STILL THERE. The reporting job can cost the early link
+
+`deploy.yml:990–1059`, `early-link.mjs:125`, `report.mjs:52`
+
+**Road.** The tests pass. Gathering the reports stalls until the reporting job reaches its ten-minute limit. Its five-minute limit covers only the later script.
+
+**Proof.** I supplied an otherwise successful run with that job alone marked `cancelled` or `timed_out`. Both answers refused early publication and printed FAILED. Changing it to success passed both. GitHub’s actual ten-minute outcome for this particular job remains unverified.
+
+**Change.** Bound the download and upload steps as well. Keep this informational job outside both assessments of individual job failures, retaining every required check.
+
+##### 3. Small — A second unanswered question loses a known recovery
+
+`unsteady.mjs:145–164,247`
+
+**Road.** Try one fails. Try two passes. GitHub’s first list of this run’s files includes `unsteady-try-1`. The script requests that same list again. GitHub now gives no answer.
+
+**Proof.** With the existing test helpers, supply `mine: [{name:tryName(1)}]`, an earlier failure through `store.open`, and `store.kept: async()=>null`. I reproduced zero recoveries instead of one. Returning `[]` instead loses even the warning.
+
+**Change.** Use `mine` for this run’s earlier tries, as the redesign specifies.
+
+##### 4. Small — Incomplete answers can silently lose test names
+
+`unsteady.mjs:122–131,201–208,245–252`
+
+**Road.** A draft test fails. Its report is listed but the download fails, or the report arrives but GitHub’s list omits it. The full run passes that test but never runs the draft’s corresponding step.
+
+**Proof.** Both combinations retained only the failed step and returned `unread: []`. A reply promising two files but containing one was also accepted as complete.
+
+**Change.** Compare the downloaded reports against the current try’s listed reports, check returned totals and warn on discrepancies. Preserve everything that can be read.
+
+##### Checked and sound
+
+- Run 51961627092’s second try recovered Geometry and excluded carried-over passes. The timing comparison correctly rejects overlapping passes.
+- All 36 reading files are present and distinct, including scaffold. The required names, held copies and restored download lists passed their available checks.
+- No confirmed stranger’s record entered the list. The job has read-only rights.
+- Five individual test files yielded 112 passes and nine temporary-folder refusals.
+
+Rulings: none this session.
+
+**Not checked:** Downloaded GitHub record contents required authentication. Further GitHub questions reached the shared limit. No real merge, completed trial, browser, build or full suite. No files changed.
+
+FIND 1 | NOT THE APP | deploy.yml and unsteady.mjs  
+FIND 2 | NOT THE APP | deploy.yml, early-link.mjs and report.mjs  
+FIND 3-4 | NOT THE APP | unsteady.mjs
+
+## The redesign read: a fresh Opus, security, the tests and the words
+
+### The redesign: fresh Opus
+
+**NOT READY.** One finding should be fixed. It is confirmed on a real run of this code and has a one-line cure. I found no security fault and no road to `main` on a quick check.
+
+#### Findings
+
+**1. SHOULD FIX. A cancelled run fills the list with false names; the redesign brought this back.**
+- **Where:** `deploy.yml`, job `failed-then-passed`, step "The whole run was cancelled"; `unsteady.mjs`, `partsOf`.
+- **Cause:** the job starts after the run was cancelled, so inside it `cancelled()` is false. The flag is never set.
+- **Proof on GitHub:** run 52278074835 was cancelled by the ready mark.
+  - That step reads "skipped".
+  - Its kept `unsteady-try-1` holds two failures: `build`, step "Reference suite", and `deploy`.
+- **Road:** a run is cancelled. Any run of the same app files that begins later passes, such as `main`'s after the merge or a re-run. Its page then says "Failed and then passed. Look into each today". I fed the real kept file to `note()` with a green run, and it named `the part "build", step "Reference suite"`.
+- **Size:** I read run 52231361249, a full check cancelled midway, through `partsOf`. It gives 25 failures. 7 of the last 100 pull request runs were cancelled.
+- **A working flag would not be enough.** With it set, "held by the runners" is still named: it runs on `always()` and fails for want of reports. It ended "failure" in 6 of the 12 cancelled runs I looked at.
+- **The tests miss it:** the new one sets `RUN_CANCELLED: 'true'` by hand. The old one expected a part cancelled after 12 of its 30 minutes to be left out with no flag. That is a third turned expectation, not named in the brief's head (D4503).
+- **Change:** on the job, `if: ${{ !cancelled() && needs.changes.outputs.code == 'true' }}`.
+  - In run 52242896841 the jobs with `!cancelled()` did not run.
+  - It also removes a wait: here the next run began only when this job ended, 31 seconds after the summary job.
+  - Lost: real failures inside a cancelled run. That costs less than the false names.
+  - Not measured: whether the job still runs after a part is cut off at its own limit. If not, that part goes unnamed, which is harmless.
+- **Failing test:** `assert.ok(its.some(l => /^ {4}if: \$\{\{ !cancelled\(\) && /.test(l)))`, in place of the `if: always()` line.
+
+**2. SMALL. A hanging upload or download can cost the early link.**
+- **Where:** the same job. Only the `note` step has its own limit.
+- **Road (worked out, not run):** "Gather the test reports" hangs, and the job is cut off at 10 minutes. GitHub lists it as cancelled, so `early-link.mjs` proof 3 refuses the run. The link then waits for `main`'s own check, which is safe but slow.
+- **Change:** `timeout-minutes: 1` on each upload and download step. A step's failure is already forgiven.
+
+**3. SMALL. The loop reads two ways.**
+- **Where:** `shipping-steps.md`, step 5: a look "already asked for or given is not asked for again".
+- **Road:** he asks for a change. Step 6 says "from step 2 again, and his look again", which leads back to step 5, which says not to ask. D1742 wants the look asked again.
+- **Change:** "…is not asked for again where only another merge was brought in (step 6)".
+
+**4. ACCEPT. Rules no test holds.** I took these ten out together and all 29 tests stayed green:
+- the 4-minute stop on new questions (both places)
+- the second asking
+- the 30-second limit on a call
+- pages past 100
+- the exact file name
+- `runs`' date filter
+- the write through a temporary file
+- `calm` in the printed list
+- exit 3
+
+Their loss costs a line on the list, no verdict. In `oddShape`, two rules can each go alone unseen (one single `jobs:`, a job opening alone on its line), because the others catch the same samples.
+
+#### Checked and sound
+- **Rights:** `contents: read` and `actions: read` only. Changed to write, a test fails.
+- **A stranger's kept files:** filtered in both lists before anything is opened. Without the filter, a test fails.
+- **Test names:** none reaches a shell, a step's output or a GitHub command. On the page every active sign is escaped.
+- **Taken out, and a test failed:**
+  - the list: began-after rule, report and part times, counted once, own pass needed, failures on disk first, expired files, the same app files, always ending well
+  - the name guard: next line, two names, plain key, four spaces, plain words, borrowed name
+  - the reading list: a file that is gone
+- **Tests asking for less:** only finding 1, beyond the two named and what the redesign drops by name.
+- **Draft and ready:** names, verdict and event agree. The real cancelled quick run left no "checks passed", and the ready mark started a full check by itself.
+- **Guides:** every finding of the two guide reads is mended, apart from the new wording in 3. D1097, D1640, D1742, D1746, D4638 and D4701 are otherwise cited rightly.
+
+#### Not checked
+- The trial's full run (52278340723), still going when I stopped, and its second try.
+- A real merge, or a real part cut off at its limit.
+- The `early-link`, `pages-publish`, `report` and guards' tests.
+
+My breaks were made in a scratch copy; nothing in the project was changed.
+
+FIND 1 | NOT THE APP | `.github/workflows/deploy.yml` (job `failed-then-passed`), `raptor-port/scripts/ci/unsteady.mjs`, `unsteady.test.mjs`
+FIND 2 | NOT THE APP | `.github/workflows/deploy.yml`
+FIND 3 | NOT THE APP | `raptor-port/docs/shipping-steps.md`
+FIND 4 | NOT THE APP | `raptor-port/scripts/ci/unsteady.test.mjs`, `checks-passed.test.mjs`
