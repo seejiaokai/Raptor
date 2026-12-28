@@ -470,6 +470,26 @@ describe('the Holidays form says the same', () => {
   })
 })
 
+/* a phone's browser leaves the window about 690 tall: the calendar and the line's room no longer fit, and what does not fit goes below the foot */
+it('the calendar opened in a window already at its full height: Save stays where it stood, the window scrolls to it', () => {
+  at142(WED); open(WED)
+  const win = el('event-sheet'), box = Element.prototype.getBoundingClientRect
+  const over = () => !screen.queryByTestId('event-picker') ? 0 : screen.queryByTestId('event-outofdate') ? 67 : 19
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    if (this === win) return new DOMRect(0, 72, 402, 688)
+    if (this.classList.contains('evactions')) return new DOMRect(0, 700 + over() - win.scrollTop, 402, 44)
+    return box.call(this)
+  }
+  try {
+    /* the window measured once as it stands, before the press */
+    press(PH)
+    press('event-scope-range')
+    expect(win.scrollTop, 'the calendar opened').toBe(67)
+    press(NO_LEAVE); expect(screen.queryByTestId('event-outofdate'), 'its room goes').toBeNull()
+    expect(win.scrollTop, 'a preset pressed moves nothing').toBe(67)
+  } finally { Element.prototype.getBoundingClientRect = box }
+})
+
 /* the height itself, which no test without a layout can see: two lines, three where a phone's row is narrower */
 it('the room kept for the line is two lines, and three on a phone, in both forms', () => {
   for (const [file, rule] of [['src/leavewar/ui/eventsheet.css', '.bidsheet .evoutofdate.kept'], ['src/ui/scheduler/23-days.css', '.hol-saved.kept,.every-err.kept']] as const) {

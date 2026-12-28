@@ -70,6 +70,7 @@ import { discardStanding } from '../../ui/discard'
 import { outOfDateSaid } from '../../ui/oilday'
 import { holidayOutOfDate } from '../sync'
 import { shortSpan } from './dates'
+import { useKeepBelowStill } from './keepbelow'
 import { useVersion } from './useStore'
 import './eventsheet.css'
 
@@ -175,6 +176,11 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
        Done moved 23px, and the release fell on the sentence (the press lost; three presses to leave). */
   const typesErr = useRef('')
   const leaving = useRef(false)
+  /* SAVE KEEPS ITS PLACE AS THE CALENDAR OPENS. The window stands on its foot and grows upward until it is as tall as the screen lets it be (an iPhone's
+     browser: about 690px); from there the calendar and the published days' room would push Save below the foot, out of sight, so its contents are
+     scrolled by just that much. Only at that press: a preset pressed with the calendar up must stay under the finger. */
+  const actsRow = useRef<HTMLDivElement>(null)
+  useKeepBelowStill(actsRow, scope)
   const pressing = useRef(false)
   useEffect(() => {
     if (view !== 'types') return
@@ -661,7 +667,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
           not the green `approve` the scope toggles use, so it reads as the one
           commit button. A problem note keeps its place on the LEFT (margin-right
           :auto) so the error never shoves the buttons around. */}
-      <div className="bidsheet-row evactions">
+      <div className="bidsheet-row evactions" ref={actsRow}>
         {problem && <span className="note warn" data-testid="event-problem">{problem}</span>}
         {/* MOVE an existing event (owner, 31 Aug 26 — "drag an existing event to
             move it, like LL"). Shown only for a placed event/band; it hands the
