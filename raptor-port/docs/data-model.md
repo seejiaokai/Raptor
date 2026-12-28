@@ -1897,7 +1897,7 @@ verdict are the same answer. It compares what a step found with what it leaves, 
 right's day from today on. An admin counts who can sign in: the admin role, switched on, his man on the roster — not
 archived, deleted or a placeholder. A squadron with an admin of its own at home keeps one at home: a Plan holder from
 another squadron never counts for it (D2247), and a master admin counts only at home in his own squadron, never as a Plan
-holder. A squadron with none at home keeps an admin at home or a Plan holder who is not a master admin, so a new squadron
+holder. *(D4639, 28 Dec 26, not built: a Plan holder never counts; a squadron with no admin of its own is not judged, "+ New squadron" still naming its first admin. Correct this paragraph at that build.)* A squadron with none at home keeps an admin at home or a Plan holder who is not a master admin, so a new squadron
 can start; a squadron made by the step needs one on every day judged — "+ New squadron" names its first admin — and one
 the step removes whole is not judged. The app keeps one admin at all. It is asked of every change of an account, a
 person or a home, and of a right taken or lowered, a re-link's drop and a new squadron. Its words: "Kestrel is 149's last
