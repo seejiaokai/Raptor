@@ -34,4 +34,6 @@ The plan's version 3 was cleared again by its checker, **after the code** (V-279
 ## What it cannot do (told to him)
 A wrong job named, or one of several left out: the titles show. False words beside a true print. A report without its two lines, or that says nothing of GitHub or of going live. A chat that sends the same message again when asked. A print up to 15 minutes old: its time stands in its first line. A report written after another hook had sent the turn back. The first message stays above the mended one.
 
-**Not checked:** a chat in the app itself with the hook in force (chats take their hooks from the main folder, which gets it only once this is live); how a report sent twice looks on his phone; a cloud chat.
+**In force since 28 Dec 26, 16:42:** the main folder brought level with `main`; a throwaway chat there, with the project's own settings, forgot the print, was asked once and sent the report again with it.
+
+**Not checked:** how a report sent twice looks on his phone; a cloud chat.
