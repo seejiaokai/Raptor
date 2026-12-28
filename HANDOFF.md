@@ -27,11 +27,11 @@ the later merge keeps both (D78).
 - **His order (28 Dec 26):** a fresh Fable finds the cause, Opus builds, a failing test first, then the full bug check. Nothing goes live without his "merge live".
 - **In hand:** two fresh Fables find the causes, each blind, in copies of their own: `D:/raptor-work/642/blank` and `D:/raptor-work/642/tap` (packages installed); their orders `D:/raptor-work/642/order-blank.md`, `order-tap.md`. Nothing is built yet.
 - **To settle first:** the browser test holds the grid's scroll events back before the return. Whether a person can meet the blank with them let through is asked of the first; the backlog's "a fault of the app" rests on recordings made with them held.
-- **Shared file:** chat 639 (`claude/plan-not-last-admin-632`, "A squadron's first admin of its own") changes the posting windows' props in `leavewar/ui/Matrix.tsx`; told 28 Dec, 20:20, what this job touches there (the drawing, and the double-tap guard).
+- **Shared file:** chat 639 (`claude/plan-not-last-admin-632`, "A squadron's first admin of its own") changes the posting windows' props in `leavewar/ui/Matrix.tsx`; told 28 Dec, 20:20, what this job touches there (the drawing, and the double-tap guard); agreed, no overlap. Chat 643 takes that job over (pull request 1099): send anything further there. Whichever goes live second brings `main` in and re-runs what the two touch together.
 - **Chat 635** is not archived: the app's permission check refused it. Nothing links into its folder, and its branch is pushed.
 - **Usage at the start (for the tally, `raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md`):** weekly 56%, Fable 26%, six other chats open.
 - **After this job, in order:** [RED-MAIN-REFUSED], step 2 of [CHECKS-EACH-MERGE]'s four; then the wider split and the notes (`raptor-port/docs/superpowers/plans/2026-12-28-checks-each-merge-order.md`). Chat 635's work files: `D:/raptor-work/635-checks/`.
-- **Rulings:** none new · **Walk:** not yet · **Reads owed:** none · **Next chat number:** 643, or the next free one by the live titles · **Model:** Opus 5.6, high.
+- **Rulings:** none new · **Walk:** not yet · **Reads owed:** none · **Next chat number:** 644, or the next free one by the live titles · **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/plan-holder-master-622 -->
