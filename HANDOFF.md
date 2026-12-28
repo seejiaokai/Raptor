@@ -22,12 +22,20 @@ the later merge keeps both (D78).
 ## Now
 <!-- now:claude/lw-approvals-phone-639 -->
 ### CHAT 642 (after 635) — [LW-APPROVALS-PHONE-FLAKE], BOTH PARTS: the Leave War's phone grid blank after Approvals, and the double tap on "Open for bidding" — BOTH BUILT, pull request 1100, the bug check to come — written 28 Dec 26, 22:58 — verify before use
+- **THE NIGHT OF 29 DEC 26, 12 hours, to about 12:00, Medium. LISTED TO HIM, NOT STARTED.** After a compaction: re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).
+  - **His words,** read at their source in chat 644 (`list_events`): "Medium to all" and "U haven't told all chats overnight 12". No job of this chat was picked by him there, and no "auto merge live": NOTHING MERGES.
+  - **Who runs it (D4579):** chat 642 has compacted, so a fresh chat is to run the night. If he has not started one within 30 minutes of the list, chat 642 runs it here and the morning report says so. Before either starts: look for the other (`list_sessions`, `git worktree list`), never both.
+  - **Job 1, this pull request, 1100,** on this branch (about 5 hours, a guess): the steps under NEXT, from 10 on. `main` clashes with it in `raptor-port/scripts/docsize.mjs` alone (29 Dec, 00:17; no app file), and a clashing pull request runs no checks: bring `main` in before counting on any.
+  - **Job 2, the older Leave War faults that break a ruling, and Move pressed twice** (about 6 hours, a guess): step 11. A branch of its own cut from this one, no pull request of its own at night; its own plan, failing tests first, walk, reads. If the night runs short its last faults are left, never a check.
+  - **Not tonight:** [RED-MAIN-REFUSED] and [CHECKS-EACH-MERGE] (they change how chats work); the older faults with no ruling found (step 9: B3, B4, B9, B11, A6, A7), put to him in the morning, each with its picture.
+  - **The two failing tests are not on the branch:** `git apply D:/raptor-work/642/f3-red.patch` at the repo root puts them back.
+  - **Questions waiting for him:** none yet.
 - **After a compaction:** re-read this block, `raptor-port/docs/handpass/2026-12-28-lw-grid-blank.md` and the files of the step in hand; note the compaction here with its time (`date`).
 - **Branch:** `claude/lw-approvals-phone-639`, from `main` at `a25e251724` with `claude/checks-notes-635` merged in (its block removed: `main`'s own check of pull request 1098's merge was read green and Vercel built it, 28 Dec 20:05). The number in its name is only a name: this chat is 642.
 - **His order (28 Dec 26):** a fresh Fable finds the cause, Opus builds, a failing test first, then the full bug check. Nothing goes live without his "merge live".
 - **Part 2, the double tap: BUILT, its tests green** (the sheet, §2 and §3; the report `D:/raptor-work/642/report-tap.md`): the unit files, and both browser files on his PC, 36 of 36.
 - **Part 1, the blank grid: BUILT, its two unit tests red first and each mend proved alone** (the sheet, §2 and §3; the report `D:/raptor-work/642/report-blank.md`). The fault is any jump to a month not drawn, not Approvals; not met in Chromium unless scroll events are held back, met in Playwright's WebKit.
-- **Compacted twice,** 28 Dec, about 21:40 and 22:53.
+- **Compacted four times:** 28 Dec, about 21:40, 22:53 and 23:55; 29 Dec, 00:15.
 - **NEXT, in order** (written 28 Dec, about 22:30):
   1. **The plan: CLEARED** (V-440df17f, its slip committed). Pull request 1100's first full check on `2052ab988e`: every test green; only the code check stopped it, for a missing reason in a comment, since written. It is a draft now: each push is a quick check.
   2. **40 times on GitHub, at full speed and slowed 3 times: DONE, all green.** The blank grid's three phone tests 240 of 240 (run 52310178058); every double-tap test of both files, 36 of them, 2,880 of 2,880 (run 52315603577), after the test's own counting was mended (`e2e/app.ts` `fingerDoubleTap`: 4 of 40 lost before, 19 of 160 when watched, never the app's doing). The spare branch is deleted.
@@ -65,7 +73,7 @@ the later merge keeps both (D78).
 - **Usage at the start (for the tally, `raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md`):** weekly 56%, Fable 26%, six other chats open. The double tap's Fable: about 420k tokens, 54 minutes; the blank grid's: about 470k, 76 minutes.
 - **To delete once live:** `D:/raptor-work/642/blank` and `tap` (git worktrees with packages of their own, no links), `built-main`. **Stay:** the reports, orders, `tap-work`, `blank-work`.
 - **After this job, in order:** [RED-MAIN-REFUSED], step 2 of [CHECKS-EACH-MERGE]'s four; then the wider split and the notes (`raptor-port/docs/superpowers/plans/2026-12-28-checks-each-merge-order.md`). Chat 635's work files: `D:/raptor-work/635-checks/`.
-- **Rulings:** none new · **Walk:** not yet · **Reads owed:** none · **Next chat number:** 644, or the next free one by the live titles · **Model:** Opus 5.6, high.
+- **Rulings:** none new · **Walk:** not yet · **Reads owed:** none · **Next chat number:** 648, or the next free one by the live titles · **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/plan-holder-master-622 -->
