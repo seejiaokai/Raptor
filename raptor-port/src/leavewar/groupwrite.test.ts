@@ -548,7 +548,7 @@ describe('whose input it is (§3.13 "Who the entry\'s filer is" — one filing, 
   })
 })
 
-describe('the OIL question — ONE answer for everyone in the input, given by whoever filed it or an admin (D660, D762)', () => {
+describe('the OIL question — ONE answer for everyone in the input (D660, D762), given by whoever may change it (D4760)', () => {
   const sat = (o: Record<string, any> = {}) => D({ start: SAT, ...o })
   const bell = (p: string) => oilPendingFor(p).filter(x => x.iid === the().iid)
   /* THE RULE CHANGED (owner D762, 11 Oct 26: "for an input with several people the OIL question has one answer, for

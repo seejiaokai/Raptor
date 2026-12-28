@@ -3,7 +3,7 @@
    F4, F5).
 
    Owner, D756 (11 Oct 26): "an input is stored as ONE record with the list of its people". D762: "one OIL answer for
-   everyone in an input, given by whoever filed it or an admin". D755 (3): a person in it "may always withdraw himself".
+   everyone in an input, given by whoever filed it or an admin" (D4760: everyone named in it too). D755 (3): a person in it "may always withdraw himself".
    D655: "the man himself, whoever filed it and an admin may change or delete it".
 
    The one writer `commitInput` files, changes and re-peoples the ONE record in ONE command; `ownInputOf` gives one man
