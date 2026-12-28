@@ -10446,7 +10446,8 @@ no Save; what differs is the foot and what stands outside the form:*
   several, or one that holds ALL AVAIL / ALL, it is the one body every door says, `ui/inputedit.tsx sharedRefusal`:
   "Only Saber — who filed it — or an admin can change this for everyone."; where the one it was first filed for alone may
   change it too, "Only Hex, Ranger (who filed it) or an admin can change this for everyone." (D4666), its filer left out where he
-  is an admin or can sign in no more, "Only Hex or an admin can change this for everyone.", and Hex left out where he is an admin
+  is an admin, can sign in no more or holds no right in the input's squadron any more (`perms.ts filerStillOfIt`: his Plan of it ended;
+  left out of the other sentences for that too), "Only Hex or an admin can change this for everyone.", and Hex left out where he is an admin
   himself or suspended (one with no sign-in at all is named, as in a one-man input's sentence); where a member filed it and its kind is one only
   an admin files for others (a scheduler made it LL), "This is LL, so only an admin can change it for everyone." (move, delete
   at those doors), to everyone; else, the members' switch off, "Filing for other people is switched off — an admin can change

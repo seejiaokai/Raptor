@@ -38,7 +38,7 @@ import { isHistPage } from '../engine/histclass'
 import { homeChangesOf } from '../engine/roster'
 /* the seeded accounts, read only by the posting pass's first-write rule below (accounts.ts imports this file; the call is
    made only when a command is judged, never as the module loads) */
-import { seedAccounts, ACCOUNTS_LIST, isMasterAccount, accountBefore, levelAcct, madeAdminAcct, readAccounts, adminLineAudience, type Account } from './accounts'
+import { seedAccounts, ACCOUNTS_LIST, isMasterAccount, accountBefore, levelAcct, madeAdminAcct, readAccounts, adminLineAudience, accountOfPid, isAdminAccount, type Account } from './accounts'
 import { SQNCOL_PFX, isHexColour } from './sqncolour'
 import { unitRowsBefore, unitRowsAfter, levelBefore, homeBefore, homeChangesBefore, todayIso, homeOn, levelOfAccount, setNewHomeUnit, grantBefore, grantRowHolds, datedBreach, lockBreach, everOfBefore, units as storeUnits, unitById as storeUnitById, mayGivePlanOn, madeAdminsNow } from './units'
 import { PEOPLE, sansStart, sansStop } from '../engine/people'
@@ -1988,6 +1988,16 @@ export function inputWhoProblem(a: Actor, rows: UnitRows, before: any, after: an
 /* the same question asked by a door, for the person signed in, over the live rows (the picker, the save door) */
 export const inputWhoProblemNow = (before: any, after: any): InputWho | null =>
   inputWhoProblem(deriveActor(), unitRowsBefore([]), before, after)
+/* DOES ITS FILER STILL HOLD THE RIGHTS A SAVE OF THIS INPUT ASKS IN ITS SQUADRON — for the sentences that name him as one who can
+   change it (ui/inputedit.tsx sharedRefusal, oneManRefusal; his D2944). Osprey, 149's man, files in 142 while an admin with
+   Plan of it; made a member again, his Plan ends (D2250) and the save would refuse him. It asks the save's own body as he
+   would be asked today: by his sign-in and the role it gives him. One with no sign-in holds no rights to read: yes, as before. */
+export function filerStillOfIt(pid: string, row: any): boolean {
+  const acct = accountOfPid(pid)
+  if (!acct || !row) return true
+  /* (`_save`: a change that says nothing — the body passes over two images that are the same) */
+  return !inputWhoProblem({ id: acct.id, role: isAdminAccount(acct) ? 'admin' : 'member', personId: pid, session: null }, unitRowsBefore([]), row, { ...row, _save: 1 })
+}
 
 // D2310, D2621, D762. Price one answer-only change against the same people as the save.
 // A sole owner can answer even when he no longer administers every day of the input.

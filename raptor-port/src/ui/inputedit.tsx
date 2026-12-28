@@ -42,7 +42,7 @@ import { rosterOf, rosterToday } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
 import { keyToIso, mondayOf } from './weeknav'
 import { canEditOwn, canEditSched } from '../state/auth'
-import { me, isMe, mayEditInput, mayDeleteInput, mayFileInputFor, membersFileOn, memberFilesForOthers, filerAfter, filerSwitchedOff, filedForOther, mayMovePlace, pageUnit, inputWhoProblemNow } from '../state/perms'
+import { me, isMe, mayEditInput, mayDeleteInput, mayFileInputFor, membersFileOn, memberFilesForOthers, filerAfter, filerSwitchedOff, filedForOther, filerStillOfIt, mayMovePlace, pageUnit, inputWhoProblemNow } from '../state/perms'
 import { accountOfPid, isAdminAccount } from '../state/accounts'
 import { unitById, homeOn, homeChangesOn } from '../state/units'
 import { pageIsHome } from '../state/inputsqn'
@@ -2386,7 +2386,8 @@ export function upchitDeleteAsk(r: any): { who: string; dateLabel: string; effec
    sentence: "Only Hex, Ranger (who filed it) or an admin can change this for everyone." — while the rule lets him
    (state/perms.ts filedForOther) and he is not its filer himself. As in a one-man input's sentence (oneManRefusal) he is
    left out once he can no longer sign in, and named where he never had an account; its filer beside him only while he can
-   sign in. One who is an admin is never named, he or its filer: "an admin" says it, and with the first left out today's
+   sign in. A filer who holds no right in the input's squadron any more is left out of every one of these sentences, as one who
+   can no longer sign in is (filerOut). One who is an admin is never named, he or its filer: "an admin" says it, and with the first left out today's
    words stand. */
 export const FILING_OFF = 'Filing for other people is switched off — an admin can change this.'
 export function sharedRefusal(rows: any[], what: string): string {
@@ -2397,11 +2398,12 @@ export function sharedRefusal(rows: any[], what: string): string {
   if (filerSwitchedOff(rows)) return FILING_OFF
   const held = rows.find(r => r && firstOf(r) != null), first = held ? String(firstOf(held)) : ''
   if (held && first !== String(by ?? '') && PEOPLE[first] && !signedOut(first) && !isAdminAccount(accountOfPid(first)) && filedForOther(first, held, held)) {
-    const filer = by != null && signsIn(String(by)) && filedForOther(String(by), held, held) ? `, ${PEOPLE[by].cs} (who filed it)` : ''
+    const filer = by != null && signsIn(String(by), held) && filedForOther(String(by), held, held) ? `, ${PEOPLE[by].cs} (who filed it)` : ''
     return `Only ${PEOPLE[first].cs}${filer} or an admin can ${what}.`
   }
-  /* a filer who can no longer sign in — his account suspended, or he archived — is left out (his D2947, 29 Nov 26) */
-  if (PEOPLE[by] && signedOut(String(by))) return `Only an admin can ${what}`
+  /* a filer who can no longer sign in — his account suspended, or he archived — is left out (his D2947, 29 Nov 26), and so is
+     one who has lost the squadron: said before the switch, which is not what stops him */
+  if (PEOPLE[by] && rows.some(r => r && filerOut(String(by), r))) return `Only an admin can ${what}`
   if (!membersFileOn() && PEOPLE[by] && !adminFiled) return FILING_OFF
   return `Only ${PEOPLE[by] ? PEOPLE[by].cs : 'whoever filed it'} — who filed it — or an admin can ${what}`
 }
@@ -2411,22 +2413,26 @@ const signedOut = (id: string): boolean => {
   const p = PEOPLE[id], a = accountOfPid(id)
   return !!p && (!!p.archived || !!p.deleted || (!!a && a.on === false))
 }
-/* …and CAN SIGN IN AS A MEMBER, for a filer named beside "or an admin": he has a member's account, on, and is neither
-   archived nor deleted */
-const signsIn = (id: string): boolean => { const a = accountOfPid(id); return !!a && !isAdminAccount(a) && !!PEOPLE[id] && !signedOut(id) }
+/* A FILER WHO CAN NO LONGER CHANGE THIS INPUT, HOWEVER HE LOST IT: the above, or his rights in its squadron gone — his Plan of it
+   ended, or he was made a member again (state/perms.ts filerStillOfIt, the rights the save asks). The one body for the filer in
+   every sentence here. */
+const filerOut = (id: string, r: any): boolean => signedOut(id) || !filerStillOfIt(id, r)
+/* …and CAN SIGN IN AS A MEMBER, for a filer named beside "or an admin": he has a member's account, on, is neither
+   archived nor deleted, and still holds the input's squadron */
+const signsIn = (id: string, r: any): boolean => { const a = accountOfPid(id); return !!a && !isAdminAccount(a) && !!PEOPLE[id] && !filerOut(id, r) }
 /* WHO MAY CHANGE A ONE-MAN INPUT, SAID TO SOMEONE WHO MAY NOT (his D2856 and D2855, round 3's F3 — the window's foot;
    D2944, 29 Nov 26 — the change, delete and move refusals, which said "You can only edit your own inputs", "…delete your
    own inputs" and "Only a scheduler can move someone else's input"). Its man; whoever filed it for him, named only while
    he may change it (the members' switch on, a kind he may file for others — state/perms.ts filedForOther, the rule's
    own test; an admin filer is already "an admin"); an admin. "Ace" stands for the man, "Ranger" for the filer.
    Named only while he can sign in as a member to do it — his account on, he neither archived nor deleted (Fable's scenario
-   design for the FULL check, 29 Nov 26, M7) — and of the record's two filer marks (`by`, `grpBy` — the rule accepts
+   design for the FULL check, 29 Nov 26, M7), and his rights in the input's squadron still held — and of the record's two filer marks (`by`, `grpBy` — the rule accepts
    either, perms.ts filerOf), the one who may (M8). */
 export function oneManRefusal(r: any, what: 'change this' | 'delete this input'): string {
   const cs = (id: any) => (PEOPLE[id] ? PEOPLE[id].cs : String(id ?? ''))
   const lead = leadOf(r)
   const by = r ? [r.by, r.grpBy].filter((x: any) => x != null).map(String)
-    .find((x: string) => x !== String(lead) && signsIn(x) && filedForOther(x, r, r)) : undefined
+    .find((x: string) => x !== String(lead) && signsIn(x, r) && filedForOther(x, r, r)) : undefined
   /* …and the man himself is left out once he can no longer sign in (his D2947 — Astra's read of the FULL check) */
   const man = lead != null && signedOut(String(lead)) ? '' : (cs(lead) || 'its owner')
   return by ? `Only ${man ? man + ', ' : ''}${cs(by)} (who filed it) or an admin can ${what}.`

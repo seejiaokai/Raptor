@@ -6,19 +6,19 @@
    The rule itself: state/sharedinput-who.test.ts. The world: test-support/shareddelete-bell-kit.ts. */
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { withThird, signInAs } from '../test-support/msq-world'
-import { AVAIL, HEX, HUNTER, OUTLAW, RANGER, TALLY, added, filed, iid, people, the } from '../test-support/shareddelete-bell-kit'
+import { withThird, signInAs, ACCT, PID } from '../test-support/msq-world'
+import { AVAIL, DRIFTER, HEX, HUNTER, OUTLAW, RANGER, TALLY, added, draft, filed, iid, people, the } from '../test-support/shareddelete-bell-kit'
 import { $, app, press, tid, guardTeardown } from '../test-support/msq-guard-testkit'
-import { idsOf } from '../engine/inputs'
+import { INPUTS, idsOf } from '../engine/inputs'
 import { HOOKS } from '../engine/hooks'
 import { NOTICES } from '../state/notices'
-import { accountOfPid, accountsLoad, updateAccount } from '../state/accounts'
+import { accountOfPid, accountsLoad, saveAccess, updateAccount } from '../state/accounts'
 import { unitsLoad } from '../state/units'
 import { setMembersFile } from '../state/memberfile'
-import { notify } from '../state/store'
+import { enterSquadron, notify, writeInputs } from '../state/store'
 import { setCalMonth, setInpMode, setInpView, setPage } from '../state/view'
 import { archivePerson } from '../leavewar/sync'
-import { FILING_OFF, commitInput, draftOf, removeInput, sharedRefusal } from './inputedit'
+import { FILING_OFF, commitInput, draftOf, oneManRefusal, removeInput, sharedRefusal } from './inputedit'
 import { commitChipMove } from './caldrag'
 import { setDocView, setInpEdit } from './pops'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -93,6 +93,59 @@ describe('the sentence (D4666)', () => {
     filed('saber', [HEX]); added('hex', [OUTLAW]); switchOff()
     signInAs('hex'); expect(foot()).toBe(FILING_OFF)
     signInAs('outlaw'); expect(foot()).toBe('Only Saber — who filed it — or an admin can change this for everyone')
+  })
+})
+
+describe('a filer who holds no right in the input’s squadron any more is not named, in any of these sentences (D2944, D2947, D4666; the code reads of 28 Dec 26)', () => {
+  const one = (): string => oneManRefusal(the(), 'change this')
+  /** Saber gives or ends 142's Plan, and the role it needs, on the sign-in of Osprey, 149's man */
+  const osprey = (role: 'admin' | 'main', u142: 'plan' | 'none'): void => {
+    signInAs('saber')
+    expect(saveAccess(ACCT.osprey, { role, ...(role === 'admin' ? { grants: { u142 } } : {}) }), 'the premise: his access saved').toBeNull()
+    unitsLoad(); accountsLoad()
+  }
+  /** Osprey, an admin with Plan of 142, files there for these people */
+  const byOsprey = (list: readonly string[]): void => {
+    osprey('admin', 'plan'); filed('osprey', list)
+    expect(String(the().by), 'the premise').toBe(PID.osprey)
+  }
+  it('made a member again, his Plan ended: the shared sentence names Hex and an admin; with nobody first, an admin alone', () => {
+    byOsprey([HEX]); added('hex', [OUTLAW]); osprey('main', 'none'); signInAs('outlaw')
+    expect(foot()).toBe('Only Hex or an admin can change this for everyone.')
+    byOsprey([HEX, TALLY]); signInAs('outlaw')
+    expect(foot(), 'while he holds Plan').toBe('Only Osprey — who filed it — or an admin can change this for everyone')
+    osprey('main', 'none'); signInAs('outlaw')
+    expect(foot()).toBe('Only an admin can change this for everyone')
+    /* for ALL AVAIL alone it is the squadron's he had picked, which its stamp says */
+    osprey('admin', 'plan'); signInAs('osprey'); enterSquadron('u142')
+    const had = new Set(INPUTS.map(r => r.iid))
+    expect(commitInput(null, draft(), [AVAIL])).toBe(true)
+    const all = INPUTS.find(r => !had.has(r.iid))
+    const said = (): string => { signInAs('outlaw'); return sharedRefusal([all], 'change this for everyone') }
+    expect([all?.u, said()]).toEqual(['u142', 'Only Osprey — who filed it — or an admin can change this for everyone'])
+    osprey('main', 'none')
+    expect(said()).toBe('Only an admin can change this for everyone')
+  })
+  it('…and the one-person sentence the same', () => {
+    byOsprey([HEX]); osprey('main', 'none'); signInAs('outlaw')
+    expect(one()).toBe('Only Hex or an admin can change this.')
+  })
+  it('still an admin, of 149 alone: he is no admin of this one either', () => {
+    byOsprey([HEX, TALLY]); osprey('admin', 'none'); signInAs('outlaw')
+    expect(foot()).toBe('Only an admin can change this for everyone')
+  })
+  it('with the members’ switch off as well: it is not the switch that stops him', () => {
+    byOsprey([HEX, TALLY]); osprey('main', 'none'); switchOff(); signInAs('outlaw')
+    expect(foot()).toBe('Only an admin can change this for everyone')
+  })
+  it('a filer who never had a sign-in is said as before; Ranger, 142’s own, is named by both', () => {
+    filed('ranger', [HEX, TALLY]); signInAs('saber')
+    expect(writeInputs(() => { the().by = DRIFTER })).toBe(true)
+    expect(accountOfPid(DRIFTER), 'the premise').toBeUndefined()
+    signInAs('outlaw')
+    expect(foot()).toBe('Only Drifter — who filed it — or an admin can change this for everyone')
+    filed('ranger', [HEX]); signInAs('outlaw')
+    expect(one()).toBe('Only Hex, Ranger (who filed it) or an admin can change this.')
   })
 })
 
