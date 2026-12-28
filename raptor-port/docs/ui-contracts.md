@@ -8792,10 +8792,13 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   useKeepBelowStill`, its third argument). His own scroll is never taken back. Pin: `ui/eventsheet-outofdate.test.tsx`.
 - **The Holidays form has one status row, under its calendar, and it answers for now, not for the last press:** the green
   line names a day exactly when a Save pressed now, or the wait's own Save, puts it out of date; a refusal stands as long as
-  it is true (an Event row freed on the grid takes it away and the days are named again); else "Saved: …". Its room, two
-  lines (three on a phone), is kept while Public holiday is lit and from the first Save on. Dates with a leave period
-  inside them can never be one holiday, so they are refused at once ("Those dates run into …"), never kept; a wait ends for
-  good when a period makes it impossible. Pins: `src/ui/holidaystatus.test.tsx`, `src/leavewar/holidays.test.ts`.
+  it is true (an Event row freed on the grid, or a deleted holiday back by Undo, takes it away and the days are named again);
+  else "Saved: …". The form remembers one thing, the reason it was last given, and asks the store the rest at every paint;
+  a press that changes nothing (the kind already lit, the day already picked) takes nothing down. Its room starts at two
+  lines (three on a phone) under either kind, grows with what stands there and never shrinks while the form is open, so the
+  dates stay under the finger (`.hol-room`). Dates with a leave period inside them can never be one holiday, so they are
+  refused at once ("Those dates run into …"), never kept; a wait ends for good when a period makes it impossible, and only a
+  new Save starts one again. Pins: `src/ui/holidaystatus.test.tsx`, `src/leavewar/holidays.test.ts`.
 - **Opening an event never changes it.** A preset is lit only when its NAME matches the text AND its kind is the event's
   real kind; anything else — a name of its own, a "PH" someone tagged Off day, an event whose preset was since renamed,
   re-kinded or deleted — opens on "Other…" with its real kind lit. A Save with nothing changed writes the same text, tag
