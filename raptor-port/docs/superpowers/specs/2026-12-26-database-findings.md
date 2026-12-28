@@ -50,10 +50,10 @@ So far, TALON's plan works with Microsoft's database: nothing we tried was impos
 - **The few master admins,** TALON's developers, may also go into the database directly. That is a separate right, which IT gives.
 *So when we build it (decided, D4643):* TALON alone decides who may do what; its admins choose each person's account type. TALON checks every rule at every save, against the person's rights then, and keeps squadrons apart (D2209). A refused change leaves the screen, with TALON's own words. Licences stay with IT.
 
-**Signing in and out: Works in this way.** On 28 December a tiny Power App of our own, "Sign out", with one button, really signed you out on your PC: TALON's link then asked for the account and its password. Sign out in Microsoft's purple bar does it too. After Microsoft's general sign-out page, TALON still opened without asking.
+**Signing in and out: Works in this way.** On 28 December a tiny Power App of our own, "Sign out", with one button, really signed you out on your PC, tried once in a private window: TALON's link then asked for the account and its password. Sign out in Microsoft's purple bar does it too. After Microsoft's general sign-out page, TALON still opened without asking.
 - **One click more:** Microsoft first asks which account to sign out of. Somebody who walks away before that click may still be signed in.
 - **A TALON tab left open** still showed the schedule, and you could still change it, until it was reloaded. Then it asked who you are.
-*So when we build it:* TALON's Logout first locks TALON in every open tab*, then opens the Sign out app* and tells the person to finish there*. This matters most on shared PCs.
+*So when we build it:* TALON's Logout first asks about anything not saved, as you decided (D129, D2592, D2594, D3436). Our plan: it then locks TALON in every open tab, so that nobody can see or change anything there, opens the Sign out app, and tells the person to finish there. This matters most on shared PCs.
 
 **The purple bar: Works in this way.** An addition to the address hid it on your iPhone. The setting for everyone is not tried.
 *So when we build it:* hide it only once TALON's Logout signs people out of Microsoft as above.
@@ -111,7 +111,7 @@ Most of this is built when TALON moves to the database. Each new screen or butto
 | Word search | Looks through everything | Recent months first, then "Search older" | Decided |
 | Old data and files | Stay, but an admin can clear old calendar pucks and day notes | Archived by period; deleted up to a chosen date*. No Undo for a delete | Decided |
 | Signing in | TALON's own username and password | Microsoft's sign-in, matched once by work email | Decided |
-| Logout | Leaves TALON | Locks TALON in every open tab*, then signs out of Microsoft through a small "Sign out" app* | You asked for it; the small app tried by hand, works |
+| Logout | Leaves TALON | Asks first about anything not saved. Then locks TALON in every open tab*, and signs out of Microsoft through a small "Sign out" app* | You asked for it; the small app tried by hand, works |
 | Purple bar | Not there | Hidden, once Logout works* | Decided |
 | No internet | An open page carries on | Changes wait, and the screen says so* | Not tried at Microsoft |
 
@@ -162,12 +162,12 @@ One account seems held to about one message a second. In small groups at a stead
 1. Who may switch a kind of Teams message off for a whole squadron. My suggestion: master admins.
 2. The schedule on a wall screen all day: which account it is signed in with, who may start it, and whether it shows the published schedule or the working copy. My suggestion for the account: one that may only look in TALON.
 
-**Waiting for IT:** one account for TALON that may own the group, so that a job adds and removes people; whether everyone in the group may have this same access to TALON's data; whether their basic right reaches TALON's change history; whether Microsoft's record of who changed what covers TALON's tables; how they take the jobs (one IT person refuses a file that cannot be looked inside), which account owns them, and its licence; whether TALON may send Teams messages; whether files are kept in TALON's database or in SharePoint (you decided that a document opens inside TALON).
+**Waiting for IT:** one account for TALON that may own the group, so that a job adds and removes people; whether everyone in the group may have this same access to TALON's data; whether their basic right reaches TALON's change history; whether Microsoft's record of who changed what covers TALON's tables; how they take the jobs (one IT person refuses a file that cannot be looked inside), which account owns them, and its licence; whether TALON may send Teams messages; whether TALON may have the small Sign out app, open to the same group; whether files are kept in TALON's database or in SharePoint (you decided that a document opens inside TALON).
 
 ## 6. Not tried
 - **Needs TALON's real database part:** holding a day, publishing, signatures, Undo between two people, first sign-in by email, rights removed while a page is open, OIL following a published day, two squadrons sharing a line, an empty or slow database.
 - **Adding a person:** TALON starting the job by itself, finding the person by work email, opening TALON through the group.
-- **Signing out:** on a phone, as an ordinary member, TALON's Logout opening the small app, and whether a tab left open could still save to the real database.
+- **Signing out:** in an ordinary window, on a phone, as an ordinary member, TALON's Logout opening the small app, and whether a tab left open could still save to the real database.
 - **Teams:** a link to the exact question, sending to many different people (all went to two test people), a kept chat that stops working, Android, the job switched off for a while (a message saved then is not expected to go later).
 - **The count of what is new:** two years of lines (about 177,000 for one squadron), a phone, two people on two PCs saving at the same moment.
 - **The postings job:** midnight itself, the job and a person at the same moment, the job off for days.
