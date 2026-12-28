@@ -3,6 +3,9 @@
 28 Dec 26, chat 628, written by Opus before any app code changed. His word: "yes, fix those two faults in talon". Tier FULL, high
 risk (saved data). Part A is built first. Part B waits for his look at its picture (his D1625).
 
+**NOT TO BE BUILT AS IT STANDS (28 Dec 26, 14:40).** Both readers, blind to each other, say the rule is right and the way §2 enforces it is
+wrong. By his D4340 and D4597 a fresh Fable finds the cause and redesigns it, then Opus builds. §6 and §7 are what the redesign must meet.
+
 ## 1. What is wrong (pressed, and in a failing test)
 A chart is stored as two records: the **event list** (each event and its prerequisites) and the **layout** (where each ball stands,
 and under names starting `__` the drawn lines, the list of prerequisites those lines made, bends, merges and font sizes).
@@ -84,5 +87,19 @@ proven (77 prerequisites lost, the test "↺ Reset layout kept, the chart opened
 - **For part B (his D3613).** The list counts as changed also when he had changed it himself before the tick.
 - **S6, S7, tests.** `trk-restore.test.ts`, `msq-fix2-trksave.test.tsx` and `undo-grey-words.test.tsx` change too, each told to him (D4503);
   the smoke order is Reset, Undo, Reset, Save; the tests to add are in the report's §3.
+
+## 7. What Astra's read adds (28 Dec 26; whole: `D:/raptor-work/628/readers/plan-astra-report.md`, 14 finds, none yet reproduced by the host)
+Its finds 1, 6 and 13 are S3, S2 and S6 above, and its 10 is part B's count, found by both. New, each to be put in a failing test before it is believed:
+- **Undo of a dragged line end or bend** holds half the edit: the step is recorded after the end was let go (find 2; live today).
+- **✓ Save pressed while a line's end is held** by another finger stores the loose end (3).
+- **The event editor and Edit events** can take away a prerequisite and leave its drawn line; a line that would make a loop is drawn, unlinked (4).
+- **A refused ball move** can leave a bend nobody made: drawing changes a line's stored points (5; the refusal has to be forced).
+- **Reset** keeps the prerequisites the lines had made, and may put old bends back (7). Which prerequisites Reset keeps is HIS to decide: the Opus
+  reader holds that they stay, as plain arrows, and that the shipped ones must; put it to him with the redesign, with a picture.
+- **"Save, then export", Duplicate and Revert go on after a refused save** (8; forced).
+- **Font, Undo, Save on an untouched chart** stores a whole copy of the shipped layout, which can stop his Undo of adding a squadron (9).
+- **Revert** leaves the places of events it removes; a later event with that code takes them (11).
+- **Export with both boxes ticked and a syllabus unticked by hand** still reads "full backup" until after the file is made (12).
+- [TRK-BACKUP-HIDDEN-CHART] stays its own job: part B must not claim more than it gives (14).
 
 Files it changes: raptor-port/src/tracker/trk-restore.test.ts, raptor-port/src/tracker/msq-fix2-trksave.test.tsx, raptor-port/src/tracker/undo-grey-words.test.tsx, raptor-port/src/tracker/app/core.js, raptor-port/src/tracker/components/Modals.jsx, raptor-port/src/tracker/trk-line-link.test.tsx, raptor-port/scripts/tracker/smoke.mjs, raptor-port/scripts/handpass/trk-line-link-press.mjs, raptor-port/docs/ui-contracts.md, raptor-port/docs/file-map.md
