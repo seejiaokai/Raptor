@@ -148,7 +148,7 @@ const github = (over = {}) => async args => {
   throw new Error('not expected: ' + p)
 }
 /* the public address, answering the record with `text` */
-const address = text => async url => ({ ok: true, status: 200, text: async () => (url.startsWith('https://x/main-link.json?') ? text : 'the page') })
+const address = text => async url => new Response(url.startsWith('https://x/main-link.json?') ? text : 'the page')
 const asked = (over, get = address(words(M))) => asker('o/r', 'https://x/', M, github(over), get)
 const judged = async a => judge({ ...(await a.facts()), now: at('17:50') })
 
@@ -431,7 +431,7 @@ test('nothing is rebuilt from runs: no log and no copy of the page is asked for'
   assert.deepEqual(put.filter(p => /run view|index\.html|^https:\/\/x\/\?/.test(p)), []); assert.equal(put.filter(p => /^https:\/\/x\/main-link\.json\?live-check=\d+$/.test(p)).length, 1)
 })
 test('a branch with no record is a page from before it: it waits as not yet published, never unread, six looks running', async () => {
-  const a = asked({ 'git/trees/gh-pages': JSON.stringify({ truncated: false, tree: [{ path: 'index.html', type: 'blob', sha: 'a page' }] }), 'pages.yml': listed() }, async () => ({ ok: false, status: 404, text: async () => 'Not Found' }))
+  const a = asked({ 'git/trees/gh-pages': JSON.stringify({ truncated: false, tree: [{ path: 'index.html', type: 'blob', sha: 'a page' }] }), 'pages.yml': listed() }, async () => new Response('Not Found', { status: 404 }))
   assert.equal((await a.facts()).shown, false)
   let looks = 0, now = at('17:31'); const r = await watch({ facts: async () => { looks++; return { ...(await a.facts()), now } }, history: async () => usual([{ mins: 20, attempt: 1 }]), now: () => now, sleep: async ms => { now += ms }, say: () => {} })
   assert.equal(r.code, 2); assert.ok(looks > 6, String(looks))
@@ -454,9 +454,15 @@ test('a record in any other bytes than the publisher writes is not read: a field
   for (const by of ['checked', 'early']) assert.notEqual(part(await judged(asked({ 'git/blobs/': words(M, by) }, address(words(M, by)))), 'GitHub link').state, 'unread', by)
 })
 test('the address without the record yet, or with the one before, waits; an address out of reach is not read', async () => {
-  const of = (status, text) => async () => ({ ok: status === 200, status, text: async () => text })
+  const of = (status, text) => async () => new Response(text, { status })
   for (const get of [of(404, 'Not Found'), of(200, words(OTHER)), of(200, words(M, 'early'))]) { const r = await judged(asked({}, get)); assert.equal(r.result, 'waiting'); assert.match(part(r, 'GitHub link').say, /the address still shows the page before it/) }
   for (const get of [of(500, ''), of(503, words(M)), async () => { throw new Error('offline') }]) assert.equal(part(await judged(asked({}, get)), 'GitHub link').state, 'unread')
+})
+test('the address is held to the record byte for byte: a mark at its start, which reading as text drops without a word, is not the record', async () => {
+  const marked = new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode(words(M))]), torn = new Uint8Array([...new TextEncoder().encode(words(M)), 0xff])
+  const r = await judged(asked({}, address(marked))); assert.equal(r.result, 'waiting'); assert.match(part(r, 'GitHub link').say, /the address still shows the page before it/)
+  assert.equal(part(await judged(asked({}, address(torn))), 'GitHub link').state, 'unread', 'bytes that are no text')
+  assert.equal((await judged(asked({}, address(new TextEncoder().encode(words(M)))))).result, 'live')
 })
 test('the record\'s commit counts only if it holds the merge', async () => {
   says({ shown: record(OTHER, 'checked', false), link: [] }, 'waiting', 'GitHub link', 'wait', /not started yet/)

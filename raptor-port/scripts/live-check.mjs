@@ -210,8 +210,10 @@ export function asker(repo, site, sha, ask = gh, get = fetch) {
     const h = await holds(r.sha)
     return h === null ? null : { ...r, holds: h, raw }
   }
-  /* the same words at the public address; '' where it has none yet. The query is new each time: the address keeps an answer ten minutes */
-  const served = () => get(`${site}${RECORD}?live-check=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(20_000) }).then(r => (r.status === 404 ? '' : r.ok ? r.text() : null)).catch(() => null)
+  /* the same words at the public address; '' where it has none yet. Its very bytes, as the branch's are: text() would drop a mark at their
+     start. The query is new each time: the address keeps an answer ten minutes */
+  const exact = async r => new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await r.arrayBuffer())
+  const served = () => get(`${site}${RECORD}?live-check=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(20_000) }).then(r => (r.status === 404 ? '' : r.ok ? exact(r) : null)).catch(() => null)
   return {
     async facts() {
       commit ??= await api(`${R}/commits/${sha}`); if (!commit) throw new Error('GitHub does not know the commit ' + short(sha) + ', or could not be reached')
