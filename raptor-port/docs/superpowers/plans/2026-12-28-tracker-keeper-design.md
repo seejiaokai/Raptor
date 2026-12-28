@@ -1,14 +1,14 @@
 # How a drawn line and its prerequisite are held together: the mix (his D4673)
 
 [TRK-LINE-LOSES-LINK]. 28 Dec 26, written by chat 636 after "yes for the mix". The module that parts A3, A4 and A10 of `2026-12-28-tracker-line-link-plan.md` build; where the two differ the plan stands.
-**The fifth version (29 Dec 26). NOT TO BE BUILT until its changes are read, and `plan-gate.mjs` has cleared the plan with it.** The fourth (`d72f15e26d` in git) was read whole by Astra and a fresh Opus, blind to each other (`D:/raptor-work/646/readers/plan4-*-report.md`); another fresh Opus mended it.
-**Only the changes are to be read:** §1's second and third lines, §2's list, and in §4 `since`, `read` (`via`), `aside`, `runOn`, `edit`, `work`, `leftBy`, `turn`, `fit`. The design before the mix is in git, `5caefbc677`; three reads broke it, each in a new place.
+**The sixth version (29 Dec 26). NOT TO BE BUILT until its changes are read, and `plan-gate.mjs` has cleared the plan with it.** The fourth (`d72f15e26d` in git) was read whole by Astra and a fresh Opus, the fifth (`3c4c6418cb`) by two fresh checkers, one on the plan and one on this module (`D:/raptor-work/646/readers/plan4-*-report.md`, `plan5-check-plan.md`, `plan5-check-module.md`). Both held the fifth for one cause, its own wider rule ("a line adds what a road over anything changed since the last save says"); it is gone, by the host's decision. A fresh Opus wrote this version.
+**Only the changes from the fifth, `3c4c6418cb`, are to be read:** §1's first four lines, §2's last row and list, §3, and in §4 `since`, `meet`, `reseat`, `runOn`'s last line, `edit`, `work`, `turn`. The design before the mix is in git, `5caefbc677`; three reads broke it, each in a new place.
 
 ## 1. The rule
-- **The list becomes what was SAVED (or typed since) + what the lines show now.** Worked out afresh after every line edit. Nothing is remembered for a line: no way of its own, no owner.
-- **"What the lines show now" is every pair with a road over something he drew, moved or turned since the last save** (`since`: a line the saved chart has not; another arrowhead; an end on something else). It is worked out from two things only, the saved chart's lines and the lines as they stand, so a line drawn and taken away leaves the list exactly as it was, whatever else the drawing seems to say.
-- **What the lines left from the saved chart seem to say by themselves is a by-product:** neither added nor cut. (Before this version a by-product was told by what the drawing said just before the edit; a trial prerequisite could then outlive its line, and a line drawn over a by-product could add nothing: Astra 3, Opus 7.)
-- **A pair only a line made, not saved yet, goes when no line shows it.** `__derived` names those pairs, in the draft only. The saved chart, an import and a chart the app ships have none (`load` empties it).
+- **An edit of a line adds what the line in his hand shows, and nothing else:** every pair with a road over what THIS edit drew, moved, turned or joined (`since`, against the chart just before the edit). A line put back where it was saved links again; a line taken away adds nothing. Nothing is remembered for a line: no way of its own, no owner.
+- **What the other lines seem to say without it is a by-product:** neither added nor cut, however it came about (a neighbour deleted, a Reset, an event out).
+- **A pair only a line made, not saved yet, goes when no line shows it.** Lines standing just as they were saved, or just as the app ships them, that seem to say a pair their own chart's list has not, do not hold it: that is their by-product too (`stays`). `__derived` names the trial pairs, in the draft only. The saved chart, an import and a chart the app ships have none (`load` empties it).
+- **The one case this does not reach:** a trial pair that went because a later line hid it does not come back when that later line is taken away again, though its own line still shows it (the plan's §10.1, with its presses and counts). By this edit alone it looks the same as a by-product. Undo brings it back; so does the line let go and put back.
 - **A saved pair never goes because a line changed.** It stays and the app draws its own arrow for it; `edit` names it in `kept`, for the button that offers to remove it (`leftBy`: gathered over his line edits since the last save, while the list still holds the pair and no line shows it).
 - **An edit of the list** (the event's window, Edit events, Connect, Delete on an arrow, an event out) changes the pairs it names and no other; the drawing is then cut to fit, never the list.
 
@@ -25,42 +25,49 @@ From the ends and the arrowheads alone, never from where the balls stand.
 | a plain line joined to the side of an arrow | leads on into that arrow |
 | one of the app's own arrows a line rests on | an arrowed line from its first event to its second; its own pair is the arrow's and is never said by the lines on it |
 | a stretch no arrowhead touches | says nothing by itself; goes on showing what is SAVED between its events (chart 2024's four, his to decide) |
-| the flow comes back to where it began | the edit is refused: "That would create a loop." |
+| the flow comes back to where it began | a pair that would loop is refused ("That would create a loop."); a line that only brings the flow back links nothing, and what was saved shows as plain arrows |
 
 - The flow is followed line by line, never taken for the whole drawing: an arrow between two drawings adds no pair that would run against it (Astra). **No road runs back along an arrow:** where on it each line joins and leaves is compared exactly, and two joints count as one point only within rounding (a millionth of a stretch; the shipped charts' are at the very same point or a twentieth apart).
 - **What looks joined is joined, narrowly** (Astra's safeguard): a loose end of another line whose tip lies on the line just drawn or re-ended (3 px) joins it in the same step, where it meets it from the side or at that line's own end; never where the two run along each other, and never on an Arrow press. If joining is what would make a loop, the end stays loose and his line is taken.
+  It is joined straight on from its own last stretch (`meet`), and what rests on its line stays where it stood (`reseat`): no other line and no other arrowhead changes (the pictures' J1).
   A line never rests, directly or through others, on itself (`ring`).
-- **A line taken away is never refused.** A pair that what is left would say and that would loop is left out.
-- **Arrow on a line of the saved chart that stands for a saved pair** (one with a road over that line) never adds a pair: a state is offered only if it is the line's own saved arrowhead, or hides it, or (on a line saved without one) changes nothing. All others are passed over (`stands`).
+- **In a drawing he touches, an end on the very tip of a line that itself stands on a line or an arrow is put on that** (`under`), so it brings all that meets there, and what stood on the tip he moved goes along. The two are one point: nothing is drawn another way. For a neighbour's end this is no change of his (`base`).
+- **An arrow that leads nowhere yet (its head loose) counts as leading on** where another line joins it further along. It rights itself once that line is finished.
+- **A line taken away adds nothing and is never refused.**
+- **Arrow on a line of the saved chart, or one a Reset put back, that stands for a saved pair** (one with a road over that line, now or as it was saved, so also after a neighbour is gone) never adds a pair: a state is offered only if it is the line's own saved arrowhead, or hides it, or (on a line saved without one) changes nothing. All others are passed over (`stands`, always given; `passed`).
 - **A line with no length is not taken** (`point`), and a line drawn as one point keeps two, so it is drawn again once its balls part.
 - **An event's name may hold ▸.** Inside the keeper a pair is written with a sign no name can hold, and never cut at ▸, so a pair cannot hang on another event (Astra 6). The rest of the app still cuts at ▸: refusing such a name is [TRK-EVENT-RESERVED-NAME].
 
 ## 3. Checked (29 Dec 26, on §4's module; data only: nothing pressed, no picture looked at, the changes read by nobody yet)
-`D:/raptor-work/646/mend/` (`keeper.mjs` is §4's module, byte for byte; the app's own drawing, snapping and end-dragging code is lifted from `core.js`; set `RAPTOR_PORT`; each script a minute or two; two at once at most on his PC).
+`D:/raptor-work/646/mend2/` (`keeper.mjs` is §4's module, byte for byte; the app's own drawing, snapping and end-dragging code is lifted from `core.js`; set `RAPTOR_PORT`; each script a minute to four; two at once at most on his PC).
 - **All four shipped charts, and a copy of each, read exactly as their lists have them:** 84 pairs on 2024, 78 on 2026, 77 on Tx 2026, 65 on A/G - A/A, none that the list has not (`t-read.mjs`).
+- **Every end put back links again** (`host5.mjs`, the host's own script that stopped the fifth): 76 of 76 on 2026, 75 of 75 on Tx 2026, 66 of 66 on A/G - A/A, 69 of 88 on 2024. The other 19 are the event ends of 2024's four drawings with no arrowhead, which link nothing by themselves (`names19.mjs`: AVI-02 to AVI-05 with IAT-01; AVI-06, AVI-09, IAT-02 and AVI-10; AAW-01 to AAW-05; AAW-03 to AAW-05 with IAT-06 and ST-16B).
+- **The sweeps** (`sweeps.mjs`), the four charts and (but for the Reset ones) a copy of each, each try with no save, with one after any one step, and with one after each of the first two: every line deleted and drawn again; every end (170, 153, 151 and 132) let go and put back; both also with "Remove them" between, the ends also with the prerequisite taken out in the event's window first; every line deleted, saved, Reset, then each neighbour deleted (788 deletions); Arrow four times on every line, as shipped, after each neighbour's deletion, and after a delete, Save, Reset.
+  **A saved pair lost 0, one added that nobody saved, typed or drew 0, a drawn one not added 0.** Named apart: 2024's drawings with no arrowhead; one line of 2024 that nobody can draw again (`Lmrt0obrkteg`: it ships resting on a line that rests on it); an event's window that has trimmed neighbours, whose pairs one line put back no longer shows; and Arrow on what is left of a drawing once a neighbour's deletion is SAVED (the plan's §10.7).
 - **`judge.mjs`** (each prerequisite, event, line and moved ball in turn, a Reset, a second Reset, a copy's Reset): right on all four, one row aside, on each of the three 2026 charts: the bar over AVI-02 to AVI-04 deleted leaves ST-03's arrow on AVI-01's loose line, a by-product, not added.
-- **Random edits of every kind, two judges.** `fuzz.mjs`, the host's judge with its second reader corrected, a missed pair looked for after a deletion too: 22,128 edits, the four charts and a copy of each (seeds 43, 47). `runs.mjs`, twenty edits a run with saves, Undo and Resets between, ends placed by the app's own snapping, judged by a second reader that shares no code with the keeper (`second.mjs`):
-  27,559 edits on the four charts and their copies (seeds 101, 103) and 294,938 on two small crowded ones (105, 107). **Nothing wrong in any:** no saved pair lost by a line edit; none in the list that was neither saved, typed nor drawn; no list edit that touched another pair; a line drawn and deleted left list and lines as they were; no Arrow press on a saved line that added a pair but those of lines he had joined to it since;
-  nothing for the button after a Reset or a list edit; no line left with one point; no end on nothing; no Reset that lost a pair or differed the second time. Earlier seeds had found several slips, each cured, and all was run again on the cured module.
-- **`back.mjs`** (seed 31): 8 random line edits, then every line put back press by press: the chart's own list 1,745 times of 1,745 that could be put back. On 2024, 40 runs could not: it ships two lines that rest on each other and one drawn as a single point, which nobody can draw again.
+- **Random edits of every kind, three judges.** `runs6.mjs`, the module checker's own runs, with saves, Undo and Resets between and ends placed by the app's own snapping; what is his is told by the log of the presses. Two judges that share no code with the keeper: `eye.mjs` (the checker's, by the drawn points alone) and `second.mjs`. 22,580 edits on the four charts and two copies (seeds 301 to 306, 309, 310), 229,274 on two small crowded ones (307, 308). `fuzz.mjs`, the host's judge: 11,343 more on the four charts and a copy (53 to 56).
+  No saved pair lost by a line edit; none in the list that was neither saved, typed nor drawn; none that an edit drew and the list has not; no deletion that added one or was refused; no list edit that touched another pair; no Arrow press on a line standing for a saved pair that added one. Two flags on the small chart, both a plain line on the very end of a line whose end he then puts on an event: by §2 it joins that line, by the drawn points alone it only touches the event.
+  Earlier seeds had found several slips, each cured, and all of this was run again on the cured module.
+- **A loose end joined changes no other line** (`s-join.mjs`, the pictures' J1; every line between two events near a loose end, any side to any side): 383 joins on the four charts, no other line's points and no arrowhead changed. A line that stood on that loose end's very tip goes along with it, 0.9 at most. (Before: up to 112 of 170 joins on 2024 moved another line, and 41 arrowheads turned on 2026.) On the crowded small chart one join in some 2,000 still moved a third line by 1.2.
+- **`back.mjs`** (seeds 41 to 44): 8 random line edits, then every line put back press by press, the same point counting as the same place: the chart's own list 1,540 times of 1,540 that could be put back. 51 runs on 2024 could not (it ships two lines that rest on each other and one drawn as a single point), and 2 of 471 on 2026: there an end already at its point stood on the very line still to be put back, which is refused as a ring until that end is moved.
 - **His picture** (`build-pic.mjs`): 23 lines, 20 prerequisites, drawn again in 40 mixed orders: right in all. One line drawn from its wrong end, deleted and drawn right: nothing wrong left in 46 tries.
 - **Arrow, four presses on every line of the four charts** (`counts.mjs arrow`), before → now: lines where a press adds a prerequisite 76 of 92 → 0, 76 of 82 → 0, 75 of 81 → 0, 62 of 69 → 0; nothing to change on 30, 12, 12, 10. On two of 2024's lines, which stand for no pair (AVI-07's and AVI-08's, never joined to their bar), it goes round all three states and adds nothing.
   A saved line turned round by hand, deleted, "Remove them", drawn the other way (`advice-own.mjs`): all 180 lines joined to no other; of 142 in joined drawings 119, the other 23 being held by their neighbours.
 - **An event out** (`counts.mjs out`), each of the 833 in turn: prerequisites that stay and lose their line, 52, 53, 52 and 51 on the four charts → 0; after a Reset the same.
 - **The readers' own cases** (`cases.mjs`, `seams.mjs`, `imports.mjs`): each reproduced on the version before, and gone, or as the plan's A15 and §10 now say.
 
-**Not proved.** The seams with `core.js` (the plan's §10.9), and what any cut, run-on or joined line looks like. The second reader follows the same table (§2), so a wrong line in that table would pass both. A drawing with more than 5,000 roads from one event is followed place by place: no pair is lost, one too many may be said; no run met one. A prerequisite of his left out because it would loop may
-come in at a later line edit, once the loop is gone (seen twice in over a million edits, both on the crowded chart). Two lines of the same id are not looked for.
+**Not proved.** The seams with `core.js` (the plan's §10.11), and what any cut, run-on or joined line looks like. Both judges follow the same table (§2), so a wrong line in that table would pass them; and the one that goes by the drawn points was silent where a ball moved since had left a line drawn otherwise than stored (an eighth of the edits on the four charts), which the other judged alone. The case of §1's last line is right by the rule and wrong to the eye.
+A drawing with more than 5,000 steps from one event is followed place by place: no saved pair is lost, one too many may be said, and one he drew could be missed; no run met one. Two lines of the same id are not looked for.
 
 ## 4. The module: `src/tracker/app/keeper.js`
 ```js
 /* THE KEEPER OF A DRAWN LINE AND ITS PREREQUISITE (his D4673). The event list alone says what needs what; a drawing shows it.
-   - an edit of a LINE: the list becomes what was SAVED (or typed since) + what the lines show now that he drew, moved or turned since the last
-     save. Worked out afresh each time from the saved lines and the lines as they stand, so a line drawn and taken away leaves the list as it was.
-     A saved pair never goes: where no line shows it any more the app draws its own arrow for it.
+   - an edit of a LINE adds what the line in his hand shows: a pair with a road over what THIS edit drew, moved or turned. What the other lines
+     seem to say without it is a by-product, never added. A pair only such a line made, not saved yet, goes when no line shows it any more. A
+     saved pair never goes: the app draws its own arrow for it.
    - an edit of the LIST changes the pairs it names, and the drawing is cut to what the list still holds.
    - anything else (a ball's place, a bend, letters, a merge) reaches neither.
-   __derived ("made") = the pairs of the draft that are in the list only because of such lines. The saved chart has none.
+   __derived ("made") = the pairs of the draft that are in the list only because of a line not saved yet. The saved chart has none.
    Nothing here draws, stores or keeps anything. */
 const SEP = '\u25b8', LK = '\u0000L', ENDS = ['a', 'b'], other = e => (e === 'a' ? 'b' : 'a')
 /* a pair, 'c needs p'. The app writes it 'p▸c', and an event's name may itself hold ▸; inside the keeper it is 'p\u0001c', which no name holds, so a
@@ -71,13 +78,14 @@ export const head = L => (L.arrow == null ? (L.b && L.b.t === 'ball' ? 0 : 2) : 
 const NEAR = 1e-6, at = an => (an.i | 0) + Math.max(0, Math.min(1, an.u == null ? 0.5 : an.u))   /* two joints at one point: rounding alone */
 const push = (m, k, x) => { if (!m.has(k)) m.set(k, []); m.get(k).push(x) }
 
-/* what is different in the lines `ls` since they were `base`: a line not there or with another arrowhead; an end put on something else, or on another
-   place of an arrow (where on a plain line it stands says nothing) */
+/* what is different in the lines `ls` since they were `base`: a line not there or with another arrowhead (one that went only because its end was let
+   go is no turn of his); an end put on something else, or on another place of an arrow (where on a plain line it stands says nothing) */
 function since(base, ls) {
   const was = new Map(base.map(L => [L.id, L])), now = new Map(ls.map(L => [L.id, L]))
-  const on = (an, m) => JSON.stringify(!an ? null : an.t === 'ball' || (an.t === 'line' && m.has(an.id) && head(m.get(an.id)) === 2) ? [an.id] : [an.t, an.id, an.p, an.c, an.i, an.u])
-  const line = L => { const o = was.get(L.id); return !o || head(o) !== head(L) }
-  return { line, end: (L, e) => line(L) || on(was.get(L.id)[e], was) !== on(L[e], now) }
+  const flat = (m, id) => m.has(id) && head(m.get(id)) === 2
+  const like = (x, y) => (!x || !y ? !x === !y : ['t', 'id', 'p', 'c'].every(k => x[k] === y[k]) && (x.t === 'ball' || (x.i === y.i && x.u === y.u) || (x.t === 'line' && (flat(was, x.id) || flat(now, x.id)))))
+  const line = L => { const o = was.get(L.id); return !o || (head(o) !== head(L) && !(!L.b && o.b && L.arrow == null && o.arrow == null)) }
+  return { line, end: (L, e) => line(L) || !like(was.get(L.id)[e], L[e]) }
 }
 const NOTHING = { line: () => false, end: () => false }
 
@@ -119,7 +127,7 @@ export function read(ls, on, list, his = NOTHING) {
     }
   }
   /* every road from one event on to what it leads to. A road never comes back onto a plain line it is on or has left, nor onto a stretch of an arrow it
-     has passed. f = something of `his` is on the way. (After 5,000 steps it goes on place by place: no pair is lost, and one may be said that only such a road says) */
+     has passed. f = something of `his` is on the way. After 5,000 steps it goes on place by place: no pair is lost, one may be said that only such a road says, and `via` may miss one */
   const pairs = new Set(), via = new Set(), ends = []   /* ends: each line's end that stands on an event or on an app arrow, and whether it comes before or after */
   const walk = (p, go, only) => {
     let steps = 0; const road = new Map(), seen = new Map(), reach = (c, f) => { const k = key(p, c); if (!only || only.has(k)) { pairs.add(k); if (f) via.add(k) } }
@@ -220,9 +228,17 @@ const aside = (P, Q, e) => {
   const up = Math.abs(q.x - r.x) < 0.5, c = up ? 'y' : 'x', way = z => (r[c] - q[c]) * (z[c] - q[c]) > 1   /* way(z): z lies on the side Q comes from */
   return P.slice(1).every((b, i) => { const a = P[i]; return !lies([a, b], q) || (Math.abs(a.x - b.x) < 0.5) !== up || !(way(a) || way(b)) })
 }
+/* where on P the loose end `e` of Q joins it, or null: straight on from Q's last stretch where P can be met so within 3, else the nearest place */
+const meet = (P, Q, e) => {
+  const q = tipOf(Q, e), r = Q[e === 'a' ? 1 : Q.length - 2] || q, up = Math.abs(q.x - r.x) < 0.5; let best = null
+  P.slice(1).forEach((b, i) => { const { u } = nearestOn([P[i], b], q), z = pointAt(P, i + u), d = Math.hypot(z.x - q.x, z.y - q.y), far = d + (Math.abs(up ? z.x - q.x : z.y - q.y) < 0.5 ? 0 : 3); if (d < 3 && (!best || far < best.far)) best = { i, u, far } })
+  return best && { i: best.i, u: best.u }
+}
 const two = P => (P.length > 1 ? P : [P[0], P[0]]).map(p => ({ x: p.x, y: p.y }))   /* a line drawn as one point keeps its two ends, so it is drawn again once they part */
 const reroute = (d, L, P) => { L.pts = two(P); d.route.set(L.id, L.pts); d.cut.add(L.id) }
 const drop = (d, L) => { d.ls.splice(d.ls.indexOf(L), 1) }
+/* L is drawn otherwise than it was (P): what rests on it stays where it stood */
+const reseat = (ls, L, P, Q) => { for (const { L: R, e } of resting(ls, L.id)) { const z = pointAt(P, placeOn(P, R[e])), y = pointAt(Q, placeOn(Q, R[e])); if (Math.hypot(z.x - y.x, z.y - y.y) > 1e-6) R[e] = { ...R[e], ...nearestOn(Q, z) } } }
 const letGo = (d, L, e) => { pin(L); L[e] = null; reroute(d, L, d.route.get(L.id)) }   /* loose, where it is drawn */
 /* end `e` of L stops joining: L is cut back from there to the nearest line that rests on it. With nothing resting on it L goes, and with it
    what that leaves hanging (a stub, a tail past the last joint) */
@@ -292,7 +308,7 @@ function runOn(d, list, arrow) {
       pin(r.L)
       r.L[r.e] = { t: 'ball', id: r.back ? p : c, side: r.back ? way.from : way.to }
       if (!r.back && r.L.arrow === 2) r.L.arrow = r.e === 'b' ? 0 : 1
-      reroute(d, r.L, thin(r.e === 'b' ? [...P, ...rest] : [...rest.reverse(), ...P]))
+      reroute(d, r.L, thin(r.e === 'b' ? [...P, ...rest] : [...rest.reverse(), ...P])); reseat(d.ls, r.L, P, d.route.get(r.L.id))
     }
   }
   if (gone.size) runOn(d, list, arrow)   /* what a cut line left on the same arrow */
@@ -331,17 +347,18 @@ const fill = (chart, shipped) => {
    is saved, so no pair is a line's to take ---- */
 export function load(chart, shipped) { const c = fill(chart, shipped); c.layout.__derived = []; return c }
 
-/* ---- ONE EDIT. `saved` = the lines of the chart as it is SAVED now ([] = never saved).
+/* ---- ONE EDIT. `others` = the charts whose lines are not his since the last save, each { SYL, layout }: the chart as it is SAVED now, and the one the app
+   ships, as a Reset puts it (none on a copy or a chart someone made).
    { ok, chart, kept, joined }: kept = saved pairs this edit left without a line; joined = loose ends it joined.
    { ok: false, .. }: loop, way = the pair refused and the way round it would close; ring = an end put on what hangs from its own line; point = a
    line with no length ---- */
 const OF_THE_LIST = new Set(['delEvent', 'delLink', 'addLink', 'listEdit', 'addEvent'])
-export function edit(chart, kind, change, lib, saved = []) {
+export function edit(chart, kind, change, lib, others = []) {
   const was = fill(chart), raw = copy(was); change(raw)
-  const r = work(was, copy(raw), kind, lib, saved, kind !== 'turnLine')
-  return r.ok || !r.joins ? r : work(was, raw, kind, lib, saved, false)   /* refused, and loose ends had been joined by eye: they stay loose, and only a loop of his own is refused */
+  const r = work(was, copy(raw), kind, lib, others, kind !== 'turnLine')
+  return r.ok || !r.joins ? r : work(was, raw, kind, lib, others, false)   /* refused, and loose ends had been joined by eye: they stay loose, and only a loop of his own is refused */
 }
-function work(was, now, kind, lib, saved, byEye) {
+function work(was, now, kind, lib, others, byEye) {
   const L0 = was.layout.__lines, before = new Map(L0.map(L => [L.id, L])), prior = listOf(was), on0 = eventsOf(was), on = eventsOf(now), lay = now.layout
   if (OF_THE_LIST.has(kind)) lay.__lines = copy(L0)
   lay.__derived = copy(was.layout.__derived)
@@ -354,8 +371,8 @@ function work(was, now, kind, lib, saved, byEye) {
 
   const made = madeOf(was, prior), held = less(prior, made)   /* held: what is saved, or typed since */
   const said0 = says1(L0, on0, held), wrong = less(said0, prior)   /* said before this edit and not in the list: not its doing, and left alone */
-  const { route, arrow } = stage(was, lib)
-  let list = byHand, joins = 0, d = { ls: lay.__lines, route, spoke: speaking(L0, on0, held), cut: new Set() }
+  const { route, arrow } = stage(was, lib), joined = []
+  let list = byHand, d = { ls: lay.__lines, route, spoke: speaking(L0, on0, held), cut: new Set() }
   if (took) {
     runOn(d, list, arrow)   /* first: a line from the event itself that rested on the arrow would else draw it again, and an event that is gone can no longer be read */
     d = follow(d, list, less(list, made), wrong, taken, on)
@@ -364,25 +381,43 @@ function work(was, now, kind, lib, saved, byEye) {
     if (touched.length) lib.use(now)
     for (const L of touched) route.set(L.id, lib.linePts(L, 1))
     lib.use(was)
+    /* an end he puts on the very tip of a line that itself stands on a line or an arrow is put on that: it brings, or gets, all that meets there, and so does
+       what stood on the tip he has just put there. Nothing is drawn another way by it: the two are one point */
+    const under = (L, e) => { for (let n = 0; n < 9 && L[e] && L[e].t === 'line'; n++) {
+      const H = d.ls.find(x => x.id === L[e].id), P = H ? route.get(H.id) : [], s = P.length > 1 && placeOn(P, L[e]), x = P.length < 2 ? null : s <= NEAR ? 'a' : s >= P.length - 1 - NEAR ? 'b' : null
+      if (!x || !H[x] || H[x].t === 'ball' || (H[x].t === 'line' && rests(d.ls, H[x].id, L.id))) return
+      L[e] = { ...H[x] }
+    } }
+    const set = (L, e) => { under(L, e); if (L[e] && L[e].t !== 'ball') for (const r of resting(d.ls, L.id)) under(r.L, r.e) }
     if (kind !== 'turnLine') for (const L of touched) {
       const o = before.get(L.id), one = ENDS.every(e => L[e] && L[e].t === 'ball') && L.a.id === L.b.id
       if (one) return { ok: false, loop: told(key(L.a.id, L.a.id)), way: [L.a.id] }
       if (route.get(L.id).length < 2) return { ok: false, point: true }
       if (ENDS.some(e => L[e] && L[e].t === 'line' && !(o && same(o[e], L[e])) && d.ls.some(x => x.id === L[e].id) && rests(d.ls, L[e].id, L.id))) return { ok: false, ring: true }
+      for (const e of ENDS) if (!(o && same(o[e], L[e]))) set(L, e)
       /* WHAT LOOKS JOINED IS JOINED: a loose end that lies on the line in his hand joins it there, unless that line rests on it */
       if (byEye) for (const M of d.ls) if (M !== L) for (const e of ENDS) {
-        const P = route.get(L.id), Q = route.get(M.id), q = !M[e] && tipOf(Q, e)
-        if (q && lies(P, q) && aside(P, Q, e) && !rests(d.ls, L.id, M.id)) { pin(M); M[e] = { t: 'line', id: L.id, ...nearestOn(P, q) }; M.pts = two(Q); joins++ }
+        const P = route.get(L.id), Q = route.get(M.id), z = !M[e] && meet(P, Q, e)
+        if (z && aside(P, Q, e) && !rests(d.ls, L.id, M.id)) { pin(M); M[e] = { t: 'line', id: L.id, ...z }; M.pts = two(Q); joined.push(M); set(M, e) }
       }
     }
-    /* a pair is a line's where a road to it runs over something he drew, moved or turned since the last save. What the lines left from the saved
-       chart seem to say by themselves is a by-product: neither added nor cut */
-    const mine = read(d.ls, on, held, since(saved, d.ls)).via, hand = read(d.ls, on, held, since(L0, d.ls)).via
-    list = new Set([...prior].filter(k => !made.has(k) || mine.has(k)))
-    for (const k of mine) if (!list.has(k) && (!wrong.has(k) || hand.has(k))) {
+    /* the other ends of the drawings he has touched are told the same way; as that is no doing of this edit, so are they in the chart before it */
+    const base = copy(L0), twin = new Map(base.map(L => [L.id, L]))
+    if (kind !== 'turnLine') for (const g of drawings(d.ls)) if (g.some(L => touched.includes(L))) for (const R of g) for (const e of ENDS) { const z = R[e], o = twin.get(R.id); under(R, e); if (o && !same(z, R[e]) && same(o[e], z)) o[e] = copy(R[e]) }
+    /* hand = what the line in his hand says: the pairs with a road over what THIS edit drew, moved, turned or joined. What the others say without it is
+       a by-product, neither added nor cut. (A line taken away puts nothing there: it adds nothing, and is never refused.)
+       A pair a line made stays while the lines show it, but for one that lines standing just as they were saved, or just as the app ships them, seem to say
+       by themselves and that chart's own list has not: a by-product too, which holds no trial pair */
+    const hand = read(d.ls, on, held, since(base, d.ls)).via, now1 = says1(d.ls, on, held), his = others.map(c => [listOf(c), read(d.ls, on, held, since(c.layout.__lines, d.ls)).via])
+    const stays = k => now1.has(k) && his.every(([list1, via]) => list1.has(k) || via.has(k))
+    list = new Set([...prior].filter(k => !made.has(k) || stays(k)))
+    for (const k of hand) if (!list.has(k) && stays(k)) {
       const way = round(list, k)
-      if (!way) { list.add(k); made.add(k) } else if (hand.has(k)) return { ok: false, loop: told(k), way, joins }   /* (a line taken away is never refused) */
+      if (way) return { ok: false, loop: told(k), way, joins: joined.length }
+      list.add(k); made.add(k)
     }
+    /* a loose end joined by eye runs on by up to 3: what rests on its line stays where it stood, so no other line is drawn another way */
+    if (joined.length) { lib.use(now); for (const M of joined) reseat(d.ls, M, route.get(M.id), lib.linePts(M, 1)); lib.use(was) }
   }
   const stood = said => [...list].filter(k => said0.has(k) && !said.has(k))   /* what a line stood for and the app's own arrow does now */
   const own = less(list, made)
@@ -399,7 +434,7 @@ function work(was, now, kind, lib, saved, byEye) {
   for (const m of ['__merges', '__unmerges']) lay[m] = lay[m].filter(mk => mk.split('|').every(there))
   /* an arrow in a line's place hops over what is left of the drawing it was part of: drawn flush, a crossing reads as a junction */
   if (risen.length) for (const g of drawings(L0)) { const p0 = says1(g, on0, held); for (const k of risen) if (p0.has(k)) for (const L of g) { const mk = [app(k), LK + L.id].sort().join('|'); if (lines.has(L.id) && !lay.__unmerges.includes(mk)) lay.__unmerges.push(mk) } }
-  return { ok: true, kept: took ? [] : risen.map(app), joined: joins, chart: now }
+  return { ok: true, kept: took ? [] : risen.map(app), joined: joined.length, chart: now }
 }
 /* what the button "Remove them" names: the saved pairs his LINE edits left without a line since the last save, while the list still holds them and
    no line shows them. left = those so far ([] after a save, and after a Reset); r = the edit just made. A list edit or an event out adds none */
@@ -408,18 +443,21 @@ export function leftBy(left, r) {
   return [...new Set([...left, ...(r.kept || [])])].filter(k => list.has(k) && !shown.has(k))
 }
 
-/* THE ARROW BUTTON on a drawn line: the next of its three states that makes no loop (loop, way = the one passed over). On a line of the saved chart
-   that a saved pair runs along it adds nothing: it only hides the arrowhead and shows it again as it was (stands = those pairs, given when a state
-   was passed over). ok: false = no other state is left, and nothing changes */
-export function turn(chart, id, lib, saved = []) {
-  const c = fill(chart), ls = c.layout.__lines, h = head(ls.find(L => L.id === id)), list = listOf(c), held = less(list, madeOf(c, list)), o = saved.find(L => L.id === id)
-  const stands = o ? [...read(ls, eventsOf(c), held, { line: L => L.id === id, end: () => false }).via].filter(k => held.has(k)).map(app) : []
-  let past = null
+/* THE ARROW BUTTON on a drawn line: the next of its three states that makes no loop (loop, way = the one passed over). On a line as saved, or put back
+   by a Reset, that a saved pair runs along it adds nothing: it only hides the arrowhead and shows it again as it was. stands = those pairs, always
+   given: what the line says now, and, while its ends are where they were or loose, what it said then (a neighbour taken away frees no arrowhead).
+   passed = a state was passed over. ok: false = no other state is left, and nothing changes */
+export function turn(chart, id, lib, others = []) {
+  const c = fill(chart), ls = c.layout.__lines, L = ls.find(x => x.id === id), h = head(L), list = listOf(c), held = less(list, madeOf(c, list)), on = eventsOf(c)
+  const then = others.map(c => c.layout.__lines).find(x => x.some(z => z.id === id)), o = then && then.find(x => x.id === id), only = { line: x => x.id === id, end: () => false }
+  const there = o && ENDS.every(e => !L[e] || !since(then, ls).end({ ...L, arrow: head(o) }, e))
+  const stands = !o ? [] : [...new Set([...read(ls, on, held, only).via, ...(there ? read(then, on, held, only).via : [])])].filter(k => held.has(k)).map(app)
+  let past = { stands, passed: false }
   for (const n of [1, 2]) {
-    const to = (h + n) % 3, r = edit(chart, 'turnLine', x => { x.layout.__lines.find(L => L.id === id).arrow = to }, lib, saved)
+    const to = (h + n) % 3, r = edit(chart, 'turnLine', x => { x.layout.__lines.find(L => L.id === id).arrow = to }, lib, others)
     const bare = () => !less(listOf(r.chart), list).size && (to === 2 || (head(o) === 2 && !r.kept.length))   /* hidden, or shown on a line saved without one, and nothing changes */
     if (r.ok && (!stands.length || to === head(o) || bare())) return { ...r, ...past }
-    past = past || { stands, ...(r.ok ? {} : { loop: r.loop, way: r.way }) }
+    if (!past.passed) past = { stands, passed: true, ...(r.ok ? {} : { loop: r.loop, way: r.way }) }
   }
   return { ok: false, ...past }
 }

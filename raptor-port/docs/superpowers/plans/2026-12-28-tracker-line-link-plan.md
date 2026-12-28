@@ -3,13 +3,13 @@
 28 Dec 26, written by Opus before any app code changed. His word: "yes, fix those two faults in talon". Tier FULL, high
 risk (saved data). Part A is this job; part B, Export, is built apart (§3).
 
-**The fifth version (29 Dec 26). NOT TO BE BUILT until its changes are read and the plan check has cleared it.** The fourth was read whole by Astra and a fresh Opus, blind to each other (`D:/raptor-work/646/readers/plan4-astra-report.md`,
-`plan4-opus-report.md`); another fresh Opus mended it. **Only the changes are to be read:** this file against `d72f15e26d`, and the design's §1, §2 and module. A find of the fourth read is written "R4 Astra 3", "R4 Opus 7"; a bare A3 is a section of this plan. The saving half is a fresh Fable's
+**STOPPED on 29 Dec 26, 04:35 (D4597): his to say how it goes on, see `HANDOFF.md`. §10.1 is why: a drawn line can still stand with nothing linked.** **The sixth version (29 Dec 26). NOT TO BE BUILT until its changes are read and the plan check has cleared it.** The fourth was read whole by Astra and a fresh Opus, blind to each other (`D:/raptor-work/646/readers/plan4-astra-report.md`, `plan4-opus-report.md`); the fifth by two fresh checkers, one on the plan and one on the module
+(`plan5-check-plan.md`, `plan5-check-module.md` there), who held it; another fresh Opus wrote this one. **Only the changes from the fifth, `3c4c6418cb`, are to be read,** in this file and in the design. A find is written "R4 Astra 3", "R4 Opus 7" (the fourth read), "R5 plan 3", "R5 module 2" (the fifth's); a bare A3 is a section of this plan. The saving half is a fresh Fable's
 redesign (`D:/raptor-work/629/readers/redesign-fable-report.md`), corrected by four readers. What holds a drawn line and its prerequisite together (A3, A4, A10) is his D4673, "yes for the mix" (28 Dec 26), designed after
 D4597's stop on his word: `raptor-port/docs/superpowers/plans/2026-12-28-tracker-keeper-design.md`, whose §4 is the module to build. Where the two differ, this plan stands.
-If a reader finds a saved prerequisite lost by a line edit, or one added that nobody saved, typed or drew, stop and tell him.
+**If a reader finds a saved prerequisite lost by a line edit, or one added that nobody saved, typed or drew, stop and tell him.** Both kinds of stop have been met: Astra found one added in the fourth version (Astra 1, a road back along an arrow; Astra 3, one that outlived its line), the module's checker one in the fifth (R5 module 1, after a Reset). Nothing of it was built. He is told of all three, with what was changed, on the page of pictures (§5 step 1). If the same kind is found in this version, no seventh is written: the job stops (D4597).
 §2 to §5 are the design, the tests and the order; §6 to §8 what the first version's readers asked; §9 the later reads' finds against this version; §10 what could still go wrong; §11 the host's
-notes. Earlier versions are in git (`3eae201190`, `538d744852`, `5caefbc677`; the fourth, `d72f15e26d`).
+notes. Earlier versions are in git (`3eae201190`, `538d744852`, `5caefbc677`; the fourth, `d72f15e26d`; the fifth, `3c4c6418cb`).
 
 ## 1. What is wrong (pressed, and in a failing test)
 A chart is stored as two records: the **event list** (each event and its prerequisites) and the **layout** (where each ball stands,
@@ -54,7 +54,7 @@ All in `src/tracker/app/core.js` unless said.
 | `addSyl` | WHOLE, new id | nothing | `{}` |
 | `delSyl`, "Revert edits only" | WHOLE | the stored record | places of shipped events only, in the sweep's gesture |
 | `delSyl`, delete | delete | nothing | the record removed, in its gesture (unchanged) |
-| `applyCharts` (Import) | WHOLE | the file; where the file brings no layout, the stored record | the file's layout, `__derived` empty; with none in the file, the stored one cut to the file's list (A9) |
+| `applyCharts` (Import) | WHOLE | the file; where the file brings no layout, the stored record | the file's layout, `__derived` empty; with none in the file, the stored one cut to the file's list, and written only if the cut changed something (A9) |
 No other function writes a layout record. `saveLayout` is deleted.
 
 ### A1. One loader rule — `effectiveLayout(stored, sylId, events)` (new, synchronous)
@@ -77,8 +77,8 @@ How: `load({ SYL: events, layout: stored }, shippedChart(sylId)).layout`. It onl
 | Exported | Takes | Returns |
 |---|---|---|
 | `load(chart, shipped)` | a chart as stored | the six keys filled, `__derived` emptied |
-| `edit(chart, kind, change, lib, saved)` | the draft before; the raw edit; the lines of the chart as SAVED | `{ ok, chart, kept, joined }`: `kept` = saved pairs this edit left without a line, `joined` = loose ends it joined. Or `ok: false` with one of `loop` (and `way`, the events of the loop, in order), `ring`, `point` (a line of no length) |
-| `turn(chart, id, lib, saved)` | a drawn line | the Arrow button's next state, as `edit`; `stands` = the saved pairs the line stands for, given when a state was passed over; `loop`, `way` = the loop passed over; `ok: false` = no other state is left |
+| `edit(chart, kind, change, lib, others)` | the draft before; the raw edit; `others` = the chart as SAVED and as the app ships it (`notHis()` below) | `{ ok, chart, kept, joined }`: `kept` = saved pairs this edit left without a line, `joined` = loose ends it joined. Or `ok: false` with one of `loop` (and `way`, the events of the loop, in order), `ring`, `point` (a line of no length) |
+| `turn(chart, id, lib, others)` | a drawn line | the Arrow button's next state, as `edit`; `stands` = the saved pairs the line stands for, **always given** (empty for a line that stands for none); `passed` = a state was passed over; `loop`, `way` = the loop passed over; `ok: false` = no other state is left |
 | `leftBy(left, r)` | what the button named; the edit just made | what it names now |
 | `resetWith(chart, shipped, lib)` | the draft; the app's chart or null | `{ chart, off }`; `off` = app prerequisites that would loop with one he made |
 | `fit(chart, lib)` | a drawing over a list it was not drawn for, **every event placed** | the drawing cut to that list |
@@ -93,16 +93,17 @@ const LIB = { use(c) { SYL = c.SYL; byid = {}; SYL.forEach(e => byid[e.id] = e);
 /* the app's globals lent to the keeper, and put back */
 function keep(fn) { const k = [SYL, byid, layout, edgeMeta, merges, unmerges]; try { return fn(); } finally { [SYL, byid, layout, edgeMeta, merges, unmerges] = k; } }
 const shippedChart = id => { const b = baseOf(id); return b && DEFAULT_LAYOUTS[b] ? { SYL: SYLLABI[b], layout: DEFAULT_LAYOUTS[b] } : null; };
-/* the lines of the chart as it is SAVED now: the stored record's, or, with none stored, the ones it ships with */
-const savedLines = () => { const r = sParse(memGet(kLayout()), {}, 'object'), d = defaultLayoutOf(curSylId()); return Array.isArray(r.__lines) ? r.__lines : (d && d.__lines) || []; };
+/* the charts whose lines are not his since the last save: the one SAVED now, and the one the app ships, as a Reset puts it (none on a copy or a chart he made) */
+const notHis = () => { const id = curSylId(), ship = shippedChart(id), SYL = sylSource(id) || []; return [{ SYL, layout: effectiveLayout(sParse(memGet(kLayout()), {}, 'object'), id, SYL) }, ...(ship ? [ship] : [])]; };
 ```
-- `savedLines()` is read at each line edit, before the change, never kept: a third of a millisecond on the largest chart, and nothing to go stale.
+- `notHis()` is read at each line edit, before the change, never kept: nothing to go stale. It says two things only: which pairs those charts' own lists hold, and which lines stand just as they did there.
 - `stage` may take an arrow's points from `edgePts(p, c)` directly; in the module they are sampled through `anchorPt`.
 - `lineCoveredPairs()` = `says({ SYL, layout })` less the arrows some line rests on. `lineFlow`, `lineComponents`, `deriveLineLinks` and `DERIVED` go.
 - **`snapAnchor` passes over the line in hand and every line that rests on it, directly or through others** (third read, Opus 4), so a junction's dot is never put on what hangs from it. `ring` is the keeper's own guard behind it.
+- The keeper may write an end of a line in the drawing he touches, where it stands on another line's very tip, as standing on what that tip stands on (the design's §2): the same point, so nothing on screen moves. So a line drawn onto such a drawing and deleted leaves every line where it was, but may leave ✓ Save something to write.
 - **While an end is held (`.lend`), an arrow that was not drawn before the lift is not offered** (R4 Opus 4): the handle keeps `lineCoveredPairs()` from its press and `nearestEdgePoint` passes those pairs over. Else an end pulled back up its own line lands on the arrow that line was hiding, and the trial prerequisite stays.
 - **`left`, what the button "Remove them" names** (R4 Astra 5, Opus 3): the saved pairs his LINE edits left without a line since the last save, while the list still holds them and no line shows them. A module `let`, part of the draft's picture (A2), so Undo and Redo bring it back. After every edit `left = leftBy(left, r)`; a list edit or an event out
-  adds none; a Reset, a save (`clearDirty`) and another chart empty it. An ordinary arrow a line merely rested on is never one.
+  adds none; a Reset (one that changes nothing too), a save (`clearDirty`) and another chart empty it. Done does not: the row goes with Edit chart layout and is there again on coming back in, while the edit is unsaved. An ordinary arrow a line merely rested on is never one.
 - **`removeLeft()`** (the button): one `editChart('listEdit', …)` that filters exactly those pairs.
 
 **Drawing never changes the chart (Astra 5):**
@@ -117,14 +118,14 @@ const savedLines = () => { const r = sParse(memGet(kLayout()), {}, 'object'), d 
 function editChart(kind, change, before) {
   if (!before) { if (liveGestures.size && cancelGestures()) renderBoard(); before = draftSnap(); }     // a press in the hand ends first; a handle's own lift hands in its `before`
   /* inside `change` every line and event is found again by its id: the chart handed over is a fresh copy (Astra 7, Opus 7) */
-  const saved = savedLines();
-  return settle(before, keep(() => edit(draftOf(before), kind, c => { LIB.use(c); loadEdgeMeta(); change(); saveEdgeMeta(); c.SYL = SYL; c.layout = layout; }, LIB, saved)));
+  const others = notHis();
+  return settle(before, keep(() => edit(draftOf(before), kind, c => { LIB.use(c); loadEdgeMeta(); change(); saveEdgeMeta(); c.SYL = SYL; c.layout = layout; }, LIB, others)));
 }
 function settle(before, r) {
-  const say = { loop: r.loop, way: r.way, stands: r.stands, off: r.off, made: [], gone: [] };
+  const say = { loop: r.loop, way: r.way, stands: r.stands, passed: r.passed, off: r.off, made: [], gone: [] };
   if (!r.ok) { applyDraft(before); return { ok: false, ...say }; }
   const now = { ...textOf(r.chart), left: r.off ? [] : leftBy(before.left, r) };     // `off` comes from a Reset alone
-  if (now.syl === before.syl && now.lay === before.lay) { applyDraft(before); return { ok: true, same: true, ...say }; }
+  if (now.syl === before.syl && now.lay === before.lay) { applyDraft(now); return { ok: true, same: true, ...say }; }     // `now`, not `before`: a Reset that changes nothing still empties `left`
   applyDraft(now); pushStep({ ...before }); markDirty();
   return { ok: true, ...say, made: /* pairs in now's list and not in before's, as 'P → K' */, gone: /* the other way round */ };
 }
@@ -134,9 +135,9 @@ function settle(before, r) {
 | Editor | Kind | Its raw change, and nothing more |
 |---|---|---|
 | `finishLine` | drawLine | push the line |
-| `deleteLine` | delLine | remove that line only; its loosening of others goes. Its hint names `gone` and `made` (A15) |
+| `deleteLine` | delLine | remove that line only; its loosening of others goes. Its hint names `gone` (A15) |
 | `.lend` lift | moveEnd | set `L.pts` and `L[key]` |
-| `arrowClick`, drawn line | none | `settle(before, keep(() => turn(draftOf(before), id, LIB, saved)))`, `saved` as in `editChart` |
+| `arrowClick`, drawn line | none | `settle(before, keep(() => turn(draftOf(before), id, LIB, others)))`, `others` as in `editChart` |
 | `arrowClick` on an ordinary arrow, `insertBend`, `.lvert`, `.linehandle`, `applyEndSnap` on the same event | bend | as today |
 | `applyEndSnap` to another event | listEdit | move the prerequisite and its bend; its three refusals stay in front |
 | `.edgehit` with Delete | delLink | filter the prerequisite |
@@ -147,12 +148,12 @@ function settle(before, r) {
 
 - **The four handle presses** take `before = draftSnap()` as their first statement. Their cancel is `applyDraft(before); renderBoard()`.
 - **A refusal** can only come from a line drawn, turned or re-ended, and `settle` puts the chart back: a new line is not drawn, an end goes back where it was. A loop is said: `flashHint('That would create a loop.')`. `ring` and `point` say nothing: the line in his hand simply goes back.
-- **A deletion is never refused:** a pair it would link that loops is left out (the design's §2).
+- **A deletion is never refused, and links nothing** (the design's §1).
 
 - **A pinch still takes back what its first finger did (D134; Astra 6, Opus 3).** Delete, Merge's second line and the tap that ends a drawn line edit at the finger's landing: `editChart` cancels only a LIVE drag (`liveGestures.size`), so
   `firstFinger` and its picture stand and `takeBackFirstFinger` finds them. Its own comparison is made on `draftSnap()`'s text, never on a raw `JSON.stringify(layout)`.
-- **One thing is picked at a time (Astra 9; R4 Astra 12):** `pick({ line, edge, balls })` sets all three, the two not named emptied. Every place that picks calls it (`finishLine`, `.edgehit`, `.linehit`, `.lend`, `.lvert`, the Merge and Edit-lines picks, `startDrag`, `startGroupDrag`, the selection box, `selectAllClick`), so Select all, then a drawn line, then Delete
-  takes the line and never asks about the events. The pinch puts back its own three, as today. `arrowClick` empties the hand, then finds its line, then takes `before`.
+- **One thing is picked at a time (Astra 9; R4 Astra 12):** `pick({ line, edge, balls })` sets all three, the two not named emptied. Every place that picks calls it (`finishLine`, `.edgehit`, `.linehit`, `.lend`, `.lvert`, the Merge and Edit-lines picks, `startGroupDrag` where it takes up a ball that was not picked, the selection box, `selectAllClick`), so Select all, then a drawn line, then Delete
+  takes the line and never asks about the events. **A drag with Move is no pick:** `startDrag` leaves the three as they are, as today, so Select all, such a drag, then Font still sets them all (R5 plan 4). The pinch puts back its own three, as today. `arrowClick` empties the hand, then finds its line, then takes `before`.
 - **The hand is empty first (Astra 12).** An edit from anywhere but the handle's own lift ends every press still held (`cancelGestures`, which puts the chart back as it was before that press) before it takes its picture. So Font, Arrow or Done pressed with a line's end in the other hand never takes in the loose end; `toggleArrange` begins with the same.
 
 ### A5. A ball's place — `storePlaces(at, places)` (new)
@@ -215,18 +216,20 @@ return true;      // every asker (Logout, a pick, Duplicate, Export) goes on onl
 - `savedLayoutFor(sylId, events)` (async; keep the exported name `layoutSnapshotFor` for it): `eff = effectiveLayout(stored record of that chart, sylId, events)`; each event's place `eff[id] || map[id] || auto[id] || 60,60` (map and auto as today); the six keys cloned from `eff`. Never reads `layout`. Used by `collectCharts` (Export) only.
 - `draftLayoutCopy()` (sync): each event of `SYL` at `layout[id] || map[id] || auto[id] || 60,60` (map = `defaultLayoutOf(curSylId()) || bestDefaultLayout(evs)`, auto = `computeFlow(copy).pos`, computed here, not read from `BORROW` / `AUTO`); the six keys cloned from the draft after `saveEdgeMeta()`. Never reads the store. Used by `dupSyl` and the load's repair. `snapshotLayout` is deleted.
 - `placeAll(lay, sylId, events)` (new, both use it): `lay[id] || map[id] || auto[id] || 60,60` for each event, map and auto as above for THAT chart. It returns the layout with every event placed.
-- **Import, "Replace it", with a chart that brings an event list and no layout (R4 Astra 11, Opus 6):** in the import's gesture, `eff = effectiveLayout(stored record, target, events)`, then `keep(() => fit({ SYL: events, layout: placeAll(eff, target, events) }, LIB))`, and what is stored is its layout less every place `eff` had not. So a record with one moved ball keeps the chart's own lines, a chart never stored is cut too,
-  and the result is the same whatever chart is on screen (with every event placed, `nodePos` never looks past `layout`).
+- **Import, "Replace it", with a chart that brings an event list and no layout (R4 Astra 11, Opus 6):** in the import's gesture, `eff = effectiveLayout(stored record, target, events)`, then `keep(() => fit({ SYL: events, layout: placeAll(eff, target, events) }, LIB))`. **Only if `fit` changed something** (its lines, bends, merges or letter sizes against `eff`'s) is a layout stored: what it gives, less every place `eff` had not.
+  Else no layout record is written, and a chart never stored stays so (R5 plan 10). So a record with one moved ball keeps the chart's own lines, a chart never stored is cut too, and the result is the same whatever chart is on screen (with every event placed, `nodePos` never looks past `layout`).
 - **Every layout Import and Duplicate store has `__derived` empty** (R4 Astra 11, Opus 10): the file's or the copy's whole list is saved.
 - **The file's reader** (`fileFormat.js`, `readFile`) drops, from each layout's `__lines`, a line that is not an object with a text `id` and a non-empty `pts` whose every point has a finite `x` and `y` (R4 Astra 11: one empty point stops the whole chart being drawn). The rest of the chart comes in.
 
 ### A10. ↺ Reset layout — `resetLayoutClick` (his D4672, 28 Dec 26: 1A, 2A)
-`cancelGestures()`; the question; then `settle(before, { ok: true, ...keep(() => resetWith(draftOf(before), shippedChart(curSylId()), LIB)) })`. It stores nothing until ✓ Save changes. In the app, `resetWith`'s first loop is simply `delete lay[k]`: on a shipped chart no place and the map's place are the same.
+`cancelGestures()`; the question; **then `before = draftSnap()`, taken after the answer** (a save that ends while the question stands would else leave its old made-list in the Undo step: R5 plan 8); then `settle(before, { ok: true, ...keep(() => resetWith(draftOf(before), shippedChart(curSylId()), LIB)) })`. It stores nothing until ✓ Save changes. In the app, `resetWith`'s first loop is simply `delete lay[k]`: on a shipped chart no place and the map's place are the same.
 
 1. **Every chart:** places go; letter sizes are the chart's own; his bends and his arrow-with-arrow crossings stay; every prerequisite in the list stays and none is a line's to take any more. On a copy or a chart he made every line goes.
 2. **A chart the app ships:** the app's lines come back as shipped, and each app prerequisite the list lacks comes back unless it would loop.
 3. **An app line still cannot come back in two cases only:** its own event is deleted, or the whole of one side of its drawing is; or it would loop with a prerequisite in his list. Nothing of his gives way. A line that rested on an arrow of the deleted event comes back running on to the event the arrow led to (R4 Astra 9, Opus 5):
    with any one event out, on all four charts, what stays off is that event's own lines and lines that stood for its prerequisites alone, and every prerequisite that stays and had a line keeps one.
+   **D4672's full row still carries the agent's older reading, which this replaces** (D201; the host's to correct, a ruling's row is not this plan's to write): "an app line's end on an event since deleted, or on a prerequisite since taken out, comes loose; a joined drawing left with no event at one side, or that would make prerequisites go round in a circle, is left out whole". It should say: such an end runs on
+   to the event the arrow led to, or the drawing is trimmed to what the list still holds; what would loop is left off and named.
 4. **An event that needs exactly what the shipped one needs takes the shipped order** (Opus 6), so the chart does not go on reading "✎ edited".
 
 If `off` is not empty, the hint names it (A15).
@@ -264,20 +267,22 @@ Inside the sweep's own gesture, beside the event list: `rec` = the stored layout
 
 ### A15. What a person newly meets
 **One new button, and new words, each shown to him first (D1625, D4673):**
-- **After a line edit that leaves saved prerequisites without a line** a row names them (`left`, A3) and offers the button: "Kept as plain arrows: AVI-06 → IAT-02, AVI-06 → AVI-10." and "Remove them"; for one, "Kept as a plain arrow: ST-02 → ACG-02." and "Remove it". It stands while any is left over, through further edits, till ✓ Save changes, ↺ Reset, another chart or Done; joining the
+- **After a line edit that leaves saved prerequisites without a line** a row names them (`left`, A3) and offers the button: "Kept as plain arrows: AVI-06 → IAT-02, AVI-06 → AVI-10." and "Remove them"; for one, "Kept as a plain arrow: ST-02 → ACG-02." and "Remove it". It stands while any is left over, through further edits, till ✓ Save changes, ↺ Reset or another chart; Done puts it away with the tools, and coming back in before a save shows it again (A3). Joining the
   lines again takes it away by itself. Undo brings back what it removed, and the row.
-  **Its home, proposed, his to choose from the pictures:** a row of its own at the foot of the chart, in `App.jsx`'s `.boardcol` between `<Board />` and the zoom control, the button in the look of Details mode's "Turn off" (`.hintoff`). One place for a computer, a phone and the short screen, where the hint line steps aside and
-  `ArrangeTools.jsx`'s one-line hint cuts long words. It takes real space and covers nothing; the chart's top does not move when it comes or goes. The whole list is always there, wrapped; past three lines it scrolls inside the row, the button staying in view. It stands outside the chart, so a finger on it is no part of a pinch and D134's take-back is as it was.
-- **An Arrow press on a line of the saved chart that stands for a saved prerequisite** (`stands`) never adds one and never turns it round. Three outcomes:
-  1. the arrowhead goes: "ST-02 → ACG-02 is saved. Arrow only hides and shows this line’s arrowhead. To turn it round: delete it, press Remove it, draw it the other way.";
-  2. the next press shows it again as it was saved: "Arrow at the finish end." (today's words), linking again only what lines he drew onto it since the last save bring along it. A line saved without an arrowhead may take one where that changes no prerequisite (AVI-08 onto its bar, 2026);
-  3. **nothing to change** (30, 12, 12 and 10 lines of the four charts, plain branches of joined drawings): "AVI-06 → IAT-02 and 3 more are saved, and an arrowhead here would change them." and the advice.
+  **Its home, proposed, his to choose from the pictures:** a row of its own at the foot of the chart, in `App.jsx`'s `.boardcol` right after `<Board />` (the zoom control is not on screen while the layout is edited), the button in the look of Details mode's "Turn off" (`.hintoff`). One place for a computer, a phone and the short screen, where the hint line steps aside and
+  `ArrangeTools.jsx`'s one-line hint cuts long words. It takes real space and covers nothing; the chart's top does not move when it comes or goes. **The row grows until the whole list shows, on every screen: nothing in it is cut and nothing in it scrolls;** the button follows the last name. It stands outside the chart, so a finger on it is no part of a pinch and D134's take-back is as it was.
+  **The chart's window is cut anew when the row comes, goes or changes height** (R5 plan 6): the row's own effect calls `refitArrange()` (while `pinching`, at the pinch's end), which keeps the chart's middle point where it was. Else the canvas, cut before React adds the row, stands taller than its box and scrolls.
+- **An Arrow press on a line of the saved chart, or one a Reset put back, that stands for a saved prerequisite** (`stands` not empty) never adds one and never turns it round, also after a line beside it is deleted. Three outcomes, **the words picked by the arrowhead the line shows after the press** (`lineArrow`, never by whether a state was passed over: R5 plan 3):
+  1. none shows: "ST-02 → ACG-02 is saved. Arrow only hides and shows this line’s arrowhead. To turn it round: delete it, press Remove it, draw it the other way.";
+  2. one shows, as it was saved: today's words, "Arrow at the finish end." or, for a line saved with its head at the start, "Arrow at the start end.", linking again only what lines he drew onto it since the last save bring along it. A line saved without an arrowhead may take one where that changes no prerequisite (AVI-08 onto its bar, 2026);
+  3. **nothing to change** (`ok: false`; 30, 12, 12 and 10 lines of the four charts, plain branches of joined drawings): "AVI-06 → IAT-02 and 3 more are saved, and an arrowhead here would change them." and the advice.
   The advice must work, so it has two forms. **A line joined to no other line:** "To turn it round: delete it, press Remove it, draw it the other way." (180 such lines on the four charts, each tried press by press, each turned round.) **A line of a joined drawing:** "To change them, open the event and change its prerequisites.", since its neighbours also say which way it links: deleted
   and drawn again, 119 of 142 linked another way and 23 did not. These hints stay six seconds; on the short screen, whose one-line hint (`.foldhint`) cuts long words, a hint said by a press wraps while it stands.
-- **"No arrow — using the direction it was drawn in."** is no longer true and becomes "No arrowhead on this line.", with what that unlinked or linked.
+- **"No arrow — using the direction it was drawn in."** is no longer true and becomes "No arrowhead on this line.", and names what that press unlinked: "No arrowhead on this line. Unlinked ACG-07 → ACG-05." (ACG-05 → ACG-07 drawn, Arrow twice). The other two states name both, as today: "Arrow at the start end. Linked ACG-07 → ACG-05. Unlinked ACG-05 → ACG-07."
+- **The hint after a line's first click** ends today "…other lines snap onto them, and everything meeting there flows top to bottom." Height no longer says anything (R5 plan 5). Proposed, on his page with the others: "Loose ends (amber dots) are junction points — other lines snap onto them, and one arrowhead gives the flow of them all." The rest of that hint stays.
 - **A stretch of plain lines with no arrowhead**, drawn new: "Line drawn. Add an arrow to show which way it goes." Nothing is linked until then. Its saved prerequisites stand.
-- **Loose ends joined by the line just drawn** are named with what it linked, as today's "Linked …".
-- **A line deleted:** "Line deleted — any prerequisites it created are removed with it." is no longer true of a saved one and becomes "Line deleted.", then "Unlinked ACG-05 → ACG-07." where an unsaved one went with it, and "Linked …" where what is left now says a pair (rare: only among lines he has drawn or moved since the last save).
+- **Loose ends joined by the line just drawn** are named with what it linked, as today's "Linked …"; what a line drawn or re-ended unlinked is named after it, "Unlinked …" (§10.1's second line: "Linked T-02 → T-03, … Unlinked T-02 → IAT-02, T-02 → AVI-10.").
+- **A line deleted:** "Line deleted — any prerequisites it created are removed with it." is no longer true of a saved one and becomes "Line deleted.", then "Unlinked ACG-05 → ACG-07." where an unsaved one went with it. A deletion links nothing.
 - **"That would create a loop."** where a line is drawn, joined or turned.
 - **Reset's question** (A10) and its hint for an app line that stays off: "Left off, as it would create a loop: OPS-04 → T-05."
 - ↺ Reset on a chart the app ships brings the app's own lines back at once and takes only the lines a person drew (D4672), and its question says so in new words. An app line can still stay off in two cases: its own event was deleted (or every event of one side of its drawing), or it would loop with a prerequisite he made himself. Where an event of a joined app drawing was deleted, the rest of that drawing comes back trimmed.
@@ -285,7 +290,7 @@ Inside the sweep's own gesture, beside the event list: `rec` = the stored layout
 - After ↺ Reset: ✓ Save changes lights, and every leaving question he already knows now asks (another chart or course, Export, Duplicate, Import, Logout, a pick, the view switch, closing the page). A saved Reset on a shipped chart is final. A Reset that changes nothing lights nothing and makes no Undo step.
 - After the Undo of a ball's move: ✓ Save changes no longer lights (today `applyHistData` lights it for nothing). A letter size chosen again unchanged makes no step and lights nothing.
 - Taking out an arrow or an event leaves the lines that rested on it, now running to the event itself. Taking one prerequisite out of a joined drawing, in the event's window or in Edit events, trims that branch; the app draws plain arrows for whatever else the trimmed branch stood for. A single line goes with its prerequisite.
-- Until ✓ Save changes a prerequisite follows its line; once saved it stays, as a plain arrow, whatever is done to the line (D4673). Every event that meets where a line is joined is linked, as today and as the Line hint says. A line whose path crosses the very tip of a loose end is joined there, as it looks (§10.7).
+- Until ✓ Save changes a prerequisite follows its line; once saved it stays, as a plain arrow, whatever is done to the line (D4673). Every event that meets where a line is joined is linked, also where a line begins on the point at which one line meets another or an arrow (today only the first line's events: 2026, from where ST-02's line meets ACG-01 → ACG-02 to ACG-04 now links both). A line whose path crosses the very tip of a loose end is joined there, as it looks (§10.8); no other line moves or turns its arrowhead for it.
 - A line or an end let go where it would have no length at all (two ports at one point) is not taken: the chart stays as it was.
 - A line that would make a loop is not drawn or joined; the hint bar says "That would create a loop." Turning one passes over the way that would loop.
 - Where a ball stands never changes what a line says; lines keep their shape when a ball is moved and moved back. An event's window saved with only its crew or note changed lights nothing (Opus 12).
@@ -339,16 +344,20 @@ test 3 below needs an event edit before "Revert edits only" is offered. The smok
 `fileFormat.test.ts`: a file with a line without points, one with an empty point and one without an `id` opens, without those lines, the rest whole.
 
 **Tests to add** (each fails on today's code or guards the new rule):
-1. `keeper.test.ts`, no screen, written BEFORE the module is built and failing on today's code, **its judge a second reader that follows the lines and shares no code with the keeper** (Fable, Astra; the trial's is `roads` in
-   `D:/raptor-work/646/mend/second.mjs`, its runs `runs.mjs`): on each of the four shipped charts and a copy of it, one edit at a time, then runs of twenty with a fixed seed: every prerequisite out (by the arrow and by the list), every event out, every arrow re-ended, every line deleted, turned,
-   re-ended (on an event, a line, an arrow, loose, each place by the app's own snapping) and put back, every ball moved then any edit. After each: a line edit takes out no saved pair; the list holds nothing that is not saved, typed or drawn; a list edit changes only the pairs it names; **every pair the lines say is in the list, or is a by-product: no road to it runs over
-   a line drawn, moved or turned since the last save, or it would loop**; a line drawn and deleted leaves list and lines as they were; no Arrow press on a line that stands for a saved pair adds one; every end is on something there; every line has two points; every line put back gives the chart's own list; a Reset loses nothing, a second one is identical. About a minute: four files of cases, side by side.
+1. `keeper.test.ts`, no screen, written BEFORE the module is built and failing on today's code, **its judge a second reader that follows the lines and shares no code with the keeper** (Fable, Astra; the trial's are `roads` in
+   `D:/raptor-work/646/mend2/second.mjs`, by how far along each joint is stored, and `eye.mjs`, by the drawn points alone). **What is his is told from the test's own log of the presses, never by comparing lines, as the keeper does** (R5 module 1: a judge that compares shares the keeper's mistake). On each of the four shipped charts and a copy of it, one edit at a time, then runs of twenty with a fixed seed (`runs6.mjs`, `sweeps.mjs`):
+   every prerequisite out (by the arrow and by the list), every event out, every arrow re-ended, every line deleted, turned, re-ended (on an event, a line, an arrow, loose, each place by the app's own snapping), every ball moved then any edit, with saves, Undo and Resets between. After each: a line edit takes out no saved pair; the list holds nothing that is not saved, typed or drawn; a list edit changes only the pairs it names;
+   **every pair with a road over what this edit drew, turned, re-ended or joined is in the list, or would loop; a deletion adds none**; no Arrow press on a line that stands for a saved pair adds one; every end is on something there; every line has two points; a Reset loses nothing, a second one is identical. About a minute: four files of cases, side by side.
+1a. **The sweeps, on the four charts, with a save between any two of the steps** (`sweeps.mjs`): every line deleted and drawn again in place, its pairs taken out with the button between and not; every end let go and put back, the same, and with its pairs taken out in the event's window first; every line deleted, saved, Reset, then every neighbour deleted; every line's Arrow pressed four times, as shipped, after each neighbour's deletion and after a delete, Save, Reset.
+   A saved pair lost, one added that nobody saved, typed or drew, a drawn one not added: none, but for 2024's four drawings with no arrowhead (listed by name) and its two lines that rest on each other.
 2. The same through the real buttons, on shipped 2026: ACG-02 keeps exactly ST-02 by all four roads (Astra 2: the event's window, the arrow deleted, ACG-01 deleted, the arrow's end put elsewhere); T-04 out of TR(S)-1 leaves ST-04, ST-05, OPS-02 and OPS-03 (Opus STOP 1).
 3. AVI-06 moved down level with AVI-10, reopened, a letter size, ✓ Save: no prerequisite changed; with Undo, Redo and "Revert edits only" (Astra 1). A ball joined by a new line moved below the joint: the next edit works (Opus STOP 2).
 4. After each of the 16 edits, on the small chart and on shipped 2026 after a ball's move: every pair a drawing says is in the list or a by-product as test 1 has it, `__derived` is inside both, every line end names something there.
-5. A line drawn then deleted before Save: list and lines as before. The same after Save: its prerequisite stays as a plain arrow, the button names it, one press removes it, Undo brings it back, and it goes away by itself when the line is drawn again.
+5. A line drawn then deleted before Save: the list as before, every line drawn as before. The same after Save: its prerequisite stays as a plain arrow, the button names it, one press removes it, Undo brings it back, and it goes away by itself when the line is drawn again.
 5a. R4 Astra 3's four presses on the three 2026 charts, saved and not: the bar over AVI-02 to AVI-04 deleted, (Save), ST-03 → AVI-01 drawn and deleted: the prerequisite came with the line and went with it. With ST-03's own line let go in an empty place and then put on AVI-01 (R4 Opus 7): linked.
+   And with nothing of his drawn (R5 module 1): ST-03's line deleted, Save, ↺ Reset, the bar over AVI-02 to AVI-04 deleted: ST-03 → AVI-01 is not added.
 5b. The button shows nothing after a Reset on a copy, a prerequisite taken out in either editor, or an event out; on 2024 ST-02's line, which rests on the arrow ACG-01 → ACG-02, deleted names ST-02 → ACG-02 alone, and OPS-03's names OPS-03 → TR(S)-1 alone, never the arrow (R4 Astra 5).
+   **The row** (A15): 2026, the bar between AVI-06's and AVI-09's lines deleted, on a phone and a computer: all eight pairs and the button can be read, nothing in the row scrolls, and the chart's canvas is no taller than its box. A first finger that deletes that saved line and a second that takes it back: the row goes and the canvas fits again. Done, then Edit chart layout again before a save: the row is back; a Reset that changes nothing empties it (R5 plan 6, 7, 9).
 5c. A drawn A → D, not saved, its end pulled back up its own line and let go: loose, the prerequisite gone, never joined to the arrow the line was hiding (R4 Opus 4).
 6. An app line deleted, its prerequisite removed with the button, joined by hand, Reset, Undo, Redo, Save, reopened, Reset again, the line deleted: his prerequisite stays (Astra 3, Opus S2). The same with his own line drawn in its place.
 7. The third read's find: OPS-04 → T-05's line loosened and turned, his own line T-05 → OPS-04, in both orders: **his line is refused, "That would create a loop."**, while the saved OPS-04 → T-05 stands; Reset shows all 82 lines. With that prerequisite taken out first (the button, or the event's window) his line is taken, Reset shows 81, his prerequisite stays, and the hint names OPS-04 → T-05.
@@ -358,9 +367,10 @@ test 3 below needs an event edit before "Revert edits only" is offered. The smok
 7b. A drawing of plain lines alone links nothing; one arrowhead then links every event before it to every event after it; on 2024 the four such drawings go on hiding the 22 arrows they stand for, and a prerequisite taken out between two of their events trims that branch.
 7c. An import that brings 2026's own list and no layout, over a chart with a saved line of his own: his line goes, his moved balls stay (Astra 5). Over a chart that stored one moved ball and nothing else, and over one never stored: 82 lines, and with ACG-01 → ACG-02 left out of the file's list none of them says it; the same bytes whether 2026, 2024 or Tx 2026 is on screen (R4 Astra 11, Opus 6).
 7d. Loose ends: a line that crosses the tip of one is joined there and the hint names all it linked (2026, CFT-03 to EPT-02); one that runs along it, or passes 3 or more away, is not; an Arrow press joins nothing (the same line drawn with CFT-03 14 higher, the ball put back, Save, Arrow). A line refused only for what it passed over is drawn, the other end left loose (R4 Astra 4, Opus 2).
+   **No other line changes** (the pictures' J1): after each line that joins a loose end, on the four charts (`s-join.mjs`'s sweep), every other line's drawn points and arrowhead direction are as before, and the joined line's too but for its own joined end. A line from where ST-02's line meets the arrow ACG-01 → ACG-02 to ACG-04 links both ST-02 and ACG-01 to it (R5 module 2).
 7e. A line let go where two ports meet is not drawn, an end dropped there goes back; a stub whose ball is moved onto its bar and away again is drawn again (R4 Astra 7, Opus 9).
-8. A line over ACG-06 → ACG-07, not saved, Arrow pressed four times: "no arrow" is reached and nothing turns (Astra 11). On every line of the four charts, saved, Arrow pressed four times: no prerequisite comes or goes on a line that stands for one, and the three outcomes of A15 each show their words (R4 Astra 8, Opus 1).
-8a. Select all, then a drawn line, then Delete: the line goes, nothing is asked about events; the same with an arrow and with one ball (R4 Astra 12).
+8. A line over ACG-06 → ACG-07, not saved, Arrow pressed four times: "no arrow" is reached and nothing turns (Astra 11). On every line of the four charts, saved, Arrow pressed four times: no prerequisite comes or goes on a line that stands for one, and the three outcomes of A15 each show their words (R4 Astra 8, Opus 1). Among them 2026's TR-1(P) line, saved with its head at the start: hidden, then "Arrow at the start end." (R5 plan 3); and IAT-02's stub after the bar between AVI-06's and AVI-09's lines is deleted: nothing is linked (R5 module 3).
+8a. Select all, then a drawn line, then Delete: the line goes, nothing is asked about events; the same with one ball picked. With an arrow picked, nothing is asked and nothing goes, as today (R4 Astra 12, R5 plan 4). Select all, a ball dragged with Move, Font: every letter size changes, as today.
 9. A ball moved, then a bend handle dragged; a ball moved, then two lines merged: the line does not jump. ST-02 moved and undone, a letter size, ✓ Save: the stored lines are the shipped ones (Astra 5). A source guard: `linePts`, `allRoutes`, `computeFlow` and `renderBoard` leave the chart's text unchanged.
 10. A plain line drawn into a joined drawing, a ball moved past its other end, export, wipe, import: the same prerequisites and picture; `__derived` empty in the file.
 11. Undo, a Reset and a chart switch, each after the first half of Connect, Merge and Line; a clean switch from 2026 to 2024 with AAM-12 picked in Connect (Astra 7); a line drawn, Undo, then Delete: the tool comes on (Opus S3).
@@ -368,16 +378,16 @@ test 3 below needs an event edit before "Revert edits only" is offered. The smok
 12. A line's end held away, then Font, Arrow, Done, Escape and ✓ Save by the other hand: the end is back where it was, the edit alone is a step (Astra 12).
 13. ✓ Save against the saved chart (Astra 4): Reset, Save, reopened, Font 12, ACG-07 moved, Reset, Save, reopened: the Reset holds. A ball moved, Font, Undo, Undo, Save: nothing stored; the same on a newly added squadron, whose adding can still be undone.
 14. ✓ Save changes is one saved group holding the chart row AND the layout row; "Save them" at a pick and at Logout stores both. With delayed reads: a second Save pressed meanwhile; a ball of an event being added moved meanwhile; one of an event being deleted (Astra 14). "Save them" at Logout and at a pick goes on; refused, it does not (Astra 8). With delayed reads too (R4 Astra 10, Opus 10): an event just added is moved and that undone (saved where the Undo left it); a prerequisite typed meanwhile, then a line elsewhere deleted (it stays); a ball in the hand at the end of the save (it goes back).
-14a. 2026, ACG-07 and ACG-06 placed for it: ACG-05 → ACG-07 drawn, Save; its finish carried to ACG-06, "Remove it" pressed, the finish carried back; Save ("no changes to save"); the line deleted: ACG-05 → ACG-07 stays (R4 Astra 2).
+14a. 2026, ACG-07 and ACG-06 placed for it: ACG-05 → ACG-07 drawn, Save; its finish carried to ACG-06, "Remove it" pressed, the finish carried back; Save ("no changes to save"); the line deleted: ACG-05 → ACG-07 stays (R4 Astra 2). The same through the real buttons for one app line of each kind on 2026 (ST-02's onto an arrow, IAT-02's stub, the bar): let go, "Remove them", put back: linked again, and with a Save after any of the steps (R5 plan 1; test 1a has every end of every chart).
 15. A ball's drag ended by a redraw is stored where it was dropped. A move finished while a first finger is still counted, then taken back by a second finger: nothing stored, the chart as before. An event called `__practice` moved: its place is stored (Astra 13's part of A5).
 16. Reset, Save, Export all, the store emptied, Import: the chart is what the Reset showed (each shipped chart). A file whose layout holds `"__edgeMeta": null` still draws (Opus S5).
 17. D4672, on each of the four shipped charts: an app line deleted, one bent out of shape, one of his own drawn, a ball moved, Reset: every line, live crossing and place is the app's, his line is gone, its prerequisite stands, and the deleted app line's prerequisite is there. Each event out in turn, then Reset: every prerequisite that stays and had a line has one (R4 Astra 9, Opus 5). (Live crossings only: A/G - A/A ships eight that name no line and 2024 two; they are left as they are.) On a copy of 2026: Reset takes all 82 lines and no prerequisite.
 18. The loop refusal at each of its places (Line, a line's end dropped), with its hint, the chart unchanged.
 19. A source guard: `.prereqs =`, `.prereqs.push` and `__lines` are written only inside an `editChart` change, `keeper.js` or the file's reader.
-Break tests: `follow`, `runOn` and its place before `follow`, `unhook`, `fit`, the joining of loose ends (`aside`, the second try without it), `since` (what counts as his), `turn`'s strictness, `leftBy` and the emptied `__derived` in `keeper.js`; A5, A6, A7's compare with the saved chart and its `saveFlight`, A8, A9, A11, `pick`, `keepPicks`, `clearPicks`, the `.lend` snap and the empty hand of A4, each taken out: its case fails.
+Break tests: `follow`, `runOn` and its place before `follow`, `unhook`, `fit`, the joining of loose ends (`aside`, `meet`, `reseat`, the second try without it), `under`, `since` (against the chart before the edit; against `others`, in `stays`), `turn`'s strictness and its look at the saved lines, `leftBy` and the emptied `__derived` in `keeper.js`; `refitArrange` for the row; A5, A6, A7's compare with the saved chart and its `saveFlight`, A8, A9, A11, `pick`, `keepPicks`, `clearPicks`, the `.lend` snap and the empty hand of A4, each taken out: its case fails.
 
 ## 5. Order
-1. Beside the build: the page of pictures to him (D1625) of the new words of A15 and what each looks like. **The words wait for his answer; what the parts do is built meanwhile only where D4672 or his 9 Sep 26 rule already settles it.** What Reset does is answered (D4672).
+1. **First, before anything of this plan is built, he sees the pictures** (D4673: "he sees pictures before anything is built"; D1625): the page with the new words of A15 and what each looks like, the questions of §11 and the stops the head names. Building starts on his answer. What Reset does is answered (D4672).
 2. Part A in one change: A1, A2 and the drawing made read only first (no behaviour change), then `keeper.js` with test 1, then A3 to A8 together (the moment the editors stop writing, ✓ Save must write), then A9 to A12; the turned tests and the added ones; the contract's words in `ui-contracts.md` (what waits: every structure edit, ↺ Reset among them, and the Undo of one; what does not: a moved ball and the Undo of its move), written by Opus and read by a fresh Opus; in `data-schema.md` and `data-model.md`: that `__derived` is stored empty, and that a layout record holds all six keys once ✓ Save, Duplicate, an import or the custom chart's repair has written it, and only places before.
 3. Part B is not in this pull request (§3).
 4. Pull request → scenarios by Astra and a fresh Opus → the walk (two Opus walkers: saved data; it looks at each cut, trimmed and run-on line by eye, D4692 as the checklist now orders it) → fixes → two Astra reads and one Opus → fixes → his look.
@@ -488,8 +498,8 @@ The reports: `D:/raptor-work/630/readers/plan2-opus-report.md`, `plan2-astra-rep
 | Astra, A9's repair and a file with no layout | A0: today's condition stays, said; the file, A9 |
 | **Fourth read** (`D:/raptor-work/646/readers/`): Astra 1, a road back along an arrow | the design's §2: joints on an arrow are compared exactly |
 | Astra 2, the equal picture leaves a saved pair a line's | A7; test 14a |
-| Astra 3, Opus 7: a by-product hides or keeps a trial prerequisite | the design's §1: only what he drew, moved or turned since the last save adds; A3 `savedLines`; test 5a |
-| Astra 4, Opus 2: joined by eye | the design's §2, narrowed; §10.7; test 7d |
+| Astra 3, Opus 7: a by-product hides or keeps a trial prerequisite | the design's §1: only what this edit draws, moves or turns adds, and a by-product holds no trial pair; A3 `notHis`; test 5a |
+| Astra 4, Opus 2: joined by eye | the design's §2, narrowed; §10.8; test 7d |
 | Astra 5, Opus 3: "Remove them" names what no line of his left | A3 `left`; test 5b |
 | Astra 6: a name holding the separator | [TRK-EVENT-RESERVED-NAME], its own job; inside the keeper a pair can no longer hang on another event |
 | Astra 7, Opus 9: a line of no length | A4, `point`; the module keeps two points; test 7e |
@@ -501,15 +511,33 @@ The reports: `D:/raptor-work/630/readers/plan2-opus-report.md`, `plan2-astra-rep
 | Astra 13, Opus 8 | §4 |
 | Opus 4: an end dropped on the arrow its own line hid | A3, `.lend`; test 5c |
 | Opus 10, the rest | A1, A4, A9, A11, this table, the list of files |
+| **The fifth version's checkers.** Plan 1 and module 1, both STOP: a line put back links nothing; a Reset's line adds | the fifth's wider rule is gone: the design's §1; tests 1a, 5a, 14a |
+| Plan 2: building before he has seen the pictures | §5 step 1 |
+| Plan 3: the Arrow hint could say the head goes when it comes back | A3 `turn` (`stands` always given), A15; test 8 |
+| Plan 4: `pick` and a drag; the Delete key on an arrow | A4; test 8a |
+| Plan 5: a Line hint that becomes untrue | A15, new words for his page |
+| Plan 6: the row leaves the canvas too tall | A15, `refitArrange`; the row's test under 5b |
+| Plan 7: a Reset that changes nothing leaves the button | A4 `settle` |
+| Plan 8, 9, 10, 11 | A10; A3 and A15; A0, A9 and A10.3; the head |
+| Module 2: a line begun on a line's very tip | the design's §2 (`under`); test 7d |
+| Module 3: Arrow adds once a neighbour is gone | the design's §2, A15; test 8 |
+| Module 4, 5, 6 | the design's §2 (its last row; an arrow that leads nowhere), §3 |
+| **The second pictures** (`D:/raptor-work/646/page/report-2.md`): J1, a joined loose end turns its neighbours' arrowheads | the design's §2 (`meet`, `reseat`); test 7d |
+| J2, two saved arrows vanish | not cured: §10.9 |
+| N1; the row cut on a phone; "above the zoom control" | A15 |
 
 ## 10. What could still go wrong with it, the likeliest first
-1. **An editor does more than it names** (old clean-up left in it), so the keeper reads the extra changes as his. Shown by tests 1 and 19 run through the real buttons.
-2. **Something still leans on `L.pts` being the drawn points** once drawing is read only: a handle, a merge, a crossing, the search's landing. Shown by test 9.
-3. **The draft and the store drift apart with nothing marked unsaved**, through a road that changes a place in one and not the other: a press ended by a redraw, a move held under a first finger, a group move that includes a ball not yet saved, a refused move while an edit waits. Shown by test 15 and by one long case: Reset, move A, group-move A and B, Undo, draw a line, Undo, Undo, then leave without saving and compare every ball's drawn place with what the screen showed before leaving.
-4. **`__derived` reaches the store, or is emptied in a draft that was not saved** (a refused save, a save the chart moved on under), **or `savedLines()` is not the saved chart:** a pair is then taken that was saved, or stays that was only tried. Shown by tests 5, 5a, 13, 14 and 14a.
-5. **A reader or loader still fills by emptiness or truthiness** (the import, the stored-id migration `translate…`, the fold in `src/tracker/fold.ts`, a test helper), so a list emptied on purpose comes back shipped. Shown by test 16, and by emptying every bend and merge by hand, saving and reopening.
-6. **The drawing left after a line is deleted can read as something the list has not** (a by-product: the bar over AVI-02 to AVI-04 deleted leaves ST-03's arrow on AVI-01's loose line, one line on each of the three 2026 charts). Nothing is added, and the chart may be saved so; the loose dot and the button's row are all that show it. It becomes a prerequisite only when he draws, moves or turns a line on the road between the two.
-7. **A line drawn across the very tip of a loose end is joined to it, and links every event of that drawing.** It looks joined, so it is; the hint names all it linked, and Undo or Delete takes it back. Counted over every line with one corner from an event down to another, both within 260 of a loose end (`counts.mjs eye`; before the rule was narrowed → now):
+1. **KNOWN, and not reached by the rule: a second line led on from a bar and taken away again leaves the first line without its prerequisites, until he touches it.** 2026: T-02 drawn to the bar over IAT-02 and AVI-10 (links both); from that bar a second line on to T-03 (the bar now leads on, so the two go); that second line deleted. T-02's line stands with its arrowhead and shows both; the list has neither. Only the second line's own hint had named them as unlinked.
+   Undo brings them back, and so does T-02's line let go and put back, or drawn again. Counted over an unsaved line onto each bar that arrows only lead into, a second line on from it, and that one deleted (`s-slip.mjs`): 89 of 89 on 2024, 2 of 2 on 2026 and on Tx 2026, no such bar on A/G - A/A. Told by this edit alone, it looks the same as a by-product (the bar over AVI-02 to AVI-04 deleted), which must not be added.
+   D4673 says "a slip put right leaves nothing wrong behind": here a drawn line is left with nothing behind it. For the host, before the page.
+2. **An editor does more than it names** (old clean-up left in it), so the keeper reads the extra changes as his. Shown by tests 1 and 19 run through the real buttons.
+3. **Something still leans on `L.pts` being the drawn points** once drawing is read only: a handle, a merge, a crossing, the search's landing. Shown by test 9.
+4. **The draft and the store drift apart with nothing marked unsaved**, through a road that changes a place in one and not the other: a press ended by a redraw, a move held under a first finger, a group move that includes a ball not yet saved, a refused move while an edit waits. Shown by test 15 and by one long case: Reset, move A, group-move A and B, Undo, draw a line, Undo, Undo, then leave without saving and compare every ball's drawn place with what the screen showed before leaving.
+5. **`__derived` reaches the store, or is emptied in a draft that was not saved** (a refused save, a save the chart moved on under), **or `notHis()` is not the saved chart and the app's:** a pair is then taken that was saved, or stays that was only tried. Shown by tests 5, 5a, 13, 14 and 14a.
+6. **A reader or loader still fills by emptiness or truthiness** (the import, the stored-id migration `translate…`, the fold in `src/tracker/fold.ts`, a test helper), so a list emptied on purpose comes back shipped. Shown by test 16, and by emptying every bend and merge by hand, saving and reopening.
+7. **The drawing left after a line is deleted can read as something the list has not** (a by-product: the bar over AVI-02 to AVI-04 deleted leaves ST-03's arrow on AVI-01's loose line, one line on each of the three 2026 charts). Nothing is added, and the chart may be saved so; the loose dot and the button's row are all that show it. It becomes a prerequisite only by an edit that draws, moves or turns a line on the road between the two.
+   And once such a deletion is SAVED, what is left of the drawing is a drawing of its own: an arrowhead put on a plain stub that stands for nothing any more links what it then shows (2026, the bar between AVI-06's and AVI-09's lines deleted, ✓ Save, Arrow on IAT-02's stub: IAT-02 → AVI-10), as on a line he drew.
+8. **A line drawn across the very tip of a loose end is joined to it, and links every event of that drawing.** It looks joined, so it is; the hint names all it linked, and Undo or Delete takes it back. Counted over every line with one corner from an event down to another, both within 260 of a loose end (`counts.mjs eye`; before the rule was narrowed → now):
    | Chart | Loose ends | Such lines | Joined one | Linked more than was drawn | Wrongly refused as a loop |
    |---|---|---|---|---|---|
    | 2024 | 14 | 2,285 | 210 → 49 | 171 → 40 | 49 → 0 |
@@ -518,8 +546,10 @@ The reports: `D:/raptor-work/630/readers/plan2-opus-report.md`, `plan2-astra-rep
    | A/G - A/A 2026 | 6 | 387 | 9 → 9 | 0 → 0 | 0 → 0 |
 
    Astra's four examples are true crossings and still join: 2024, AVI-03 to T-02 (also AVI-02 and AVI-04 to T-02; its drawing's six pairs, until then shown by no arrowhead, become plain arrows and the button's row names them); 2026 and Tx 2026, CFT-03 to EPT-02 (also CFT-03 to TR-1(P)); A/G - A/A, ACG-01 to ACG-06 (also ACG-03, ACG-04 and ACG-05). For the walk, and in the pictures.
-8. **By eye:** what `follow`, `runOn` and `unhook` leave was looked at in two drawings only, by the version before. The app's own arrow may run partly along what is left of a drawing, as two of its arrows already may. The walk looks at each kind.
-9. **The seams between the module and `core.js` were read, never run:** `editChart`, `settle`, `left`, `savedLines`, the save, the import, the `.lend` snap, `pick`. The module alone is what §3 of the design proves.
+9. **Such a line can also take a saved arrow off the chart without a word** (the pictures' J2). 2024, AVI-03 bottom to T-02 top: it joins the drawing of AVI-02 to AVI-05 and IAT-01, which has no arrowhead, so by D4673's flow (one arrowhead for all that meets) that drawing now says IAT-01 → T-02 and AVI-05 → T-02 too; both are saved and were drawn as plain arrows, and neither is drawn any more. Nothing is lost from the list.
+   Not cured: no few words in the module tell "shown to the eye" from "shown by the flow" and still draw the shipped charts as they are. Counted over every line between two events (`s-join.mjs`): one event down to another, 13 lines on 2024 take 22 such arrows away, none on the other three charts; any side to any side, 40 and 64 on 2024, none on the others.
+10. **By eye:** what `follow`, `runOn` and `unhook` leave was looked at in two drawings only, by the version before. The app's own arrow may run partly along what is left of a drawing, as two of its arrows already may. The walk looks at each kind.
+11. **The seams between the module and `core.js` were read, never run:** `editChart`, `settle`, `left`, `notHis`, the row and `refitArrange`, the save, the import, the `.lend` snap, `pick`. The module alone is what §3 of the design proves.
 
 ## 11. The host's notes on the redesign (chat 629)
 - **Agreed as written:** the cause, the draft and the saved chart kept apart, the one keeper of a line and its link, a move that names its balls.
@@ -530,7 +560,7 @@ The reports: `D:/raptor-work/630/readers/plan2-opus-report.md`, `plan2-astra-rep
   Edit events takes a list whose prerequisites loop (not this job: filed); a line joined to a moved ball may be routed differently when the
   chart is opened again (cured here, A3: [TRK-LINE-REROUTED]).
 - **Decided, 28 Dec 26:** what ↺ Reset layout does (1A, 2A, D4672; the page he answered: `raptor-port/docs/mock/2026-12-28-tracker-reset/`). **Still to show him
-  before they are built (D1625):** A15's button, its home and every new word, each with its picture. **To ask him with them:** Arrow on a saved line (only hides and shows, recommended, or turns it round and links anew, as today); 2024's four drawings with no arrowhead (an arrowhead each, recommended, or left as they are); and Reset keeping the prerequisite of a line not yet saved (the agent's reading of D4672: yes).
+  before anything of this plan is built (D4673, D1625):** A15's button, its home and every new word, the Line hint's among them, each with its picture. **To ask him with them:** Arrow on a saved line (only hides and shows, recommended, or turns it round and links anew, as today); 2024's four drawings with no arrowhead (an arrowhead each, recommended, or left as they are); and Reset keeping the prerequisite of a line not yet saved (the agent's reading of D4672: yes).
 - **Settled by the second read:** nothing counts an Undo of the Tracker that a chart edit no longer runs (`trackerWork`): a chart edit and its Undo write nothing, a move writes once and its
   Undo once, a record A5 removes reads as nothing. Both readers traced it; Astra's exception, a needless whole-chart save, is met by A7. Nothing leans on a move's Undo lighting ✓ Save changes.
 - **The host's checks of the module:** the design document's §3. Data only: no picture of a cut line has been looked at by the host.
