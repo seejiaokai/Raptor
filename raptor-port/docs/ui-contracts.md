@@ -10412,8 +10412,8 @@ above with these — it is left as written:*
   D4490, built 28 Dec 26: the bell's section). A scheduler who replaces its only person, who filed it, is its filer from
   then on (D759 reading 7), by any door; one who replaces a man who did not file it leaves its filer as he was, by any
   door (`state/perms.ts filerAfter`). An input for several people, or for ALL AVAIL, is nobody's own.*
-- *Someone who is in it but may not change it — he did not file it and it was not first filed for him alone, or he is the only named person beside ALL AVAIL /
-  ALL (D770) — reads it and has ONE thing of his own: "Take me out" (`ui/inputedit.tsx`, `inped-takeout` — a
+- *Someone who is in it but may not change it — he did not file it and it was not first filed for him alone (D4665;
+  D770, where ALL AVAIL / ALL was in it from the start) — reads it and has ONE thing of his own: "Take me out" (`ui/inputedit.tsx`, `inped-takeout` — a
   `commitInput` with himself left off the list, which that writer lets through for him alone). He adds nobody
   (D763) and gives no OIL answer of his own: the input has ONE answer, given by whoever may change it (D762).*
 - *The scheduler's marks on an input — cancelled with its reason, the red box, information only — are never a
@@ -10441,7 +10441,7 @@ after pictures are on the small-fixes look card — kept on his look (D364, 29 S
 input window draws its locked fields as values"); walked `scripts/handpass/sf/sf-g4-readonly.mjs`.
 *(As of the one-rule build, 12 Oct 26 — D755, D756, D762, D763, D770, D771: "another man's input" is any input its
 reader may not change — `!mayEditInput(record)` — and that now includes an input of several he is IN but did not file (one first filed for him alone he may change, D4665),
-and one where he is the only named person beside ALL AVAIL / ALL. The form is `inert` as before, with no Delete and
+and one where he is the only named person beside ALL AVAIL / ALL, unless he filed it or it was first filed for him alone. The form is `inert` as before, with no Delete and
 no Save; what differs is the foot and what stands outside the form:*
 - *The sentence. For an input of ONE person it is still "Only Tally or an admin can change this." For an input of
   several, or one that holds ALL AVAIL / ALL, it is the one body every door says, `ui/inputedit.tsx sharedRefusal`:
