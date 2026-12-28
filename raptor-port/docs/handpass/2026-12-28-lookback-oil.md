@@ -104,6 +104,7 @@ Each walker's own table, with its deciding pictures: `docs/handpass/parts/2026-1
 | r4, the same, what can come between | `e9a6aad5db` | U1 to U5: a reload, a week, Undo, a plan or an amendment between two taps; the last press after a switch; the Approvals note; bad amounts and ranges; a round of its own | 4 of 5: on Approvals a second Approve within about 0.7 s did nothing (find 20) |
 | v1, the re-walk of the fix round's cures (fresh Opus, cloud) | `47e559079d` | V1 to V4: Astra's road to the lost OIL through two amendments; two taps with twelve steps between; quick decisions on Approvals; Give pressed twice by mouse and finger | 4 of 4, D and P: both on SPARE earn nothing, also after a reload; 38 Undos (29 on the phone) brought back every state; every press on a line that had not moved decided it; the grant stood |
 | v2, the same, the amounts and a round of its own | `47e559079d` | X1 to X4: "All 3 days" with AM; reason and giver as the days change; the same days dragged again; quick double taps on a phone | 3 of 4; X4's one failed line is older and outside: the day's "No OIL earned" switch moves from under the finger (find 26) |
+| v3, the amounts after their redesign (fresh Opus, cloud) | `b104ef1af7` | Z1 to Z4: an amount typed, the days changed, the amount rubbed out; the same cells dragged four times; a day that holds 2 days; a round of its own | 4 of 4 walked, 712 pictures, D, P and finger: **the grid held what the button had said every time.** Z3's failed line was the order's own (an award that had a reason keeps needing one); Z4's three finds are older, small and filed |
 
 The host opened the deciding pictures of every find and of the re-walk, and pressed finds 4 to 7 and 7a itself on the build before and after its cure (`D:/raptor-work/623/repro/`).
 
@@ -117,6 +118,10 @@ The host opened the deciding pictures of every find and of the re-walk, and pres
 | Two taps put back a credit given by hand, through a reload, Undo, a hand-over, a plan | `src/ui/oilkeepcredit.test.tsx` (10) | The board's own taps |
 | Grant OIL over a picked range, with someone deleted in it too | `src/leavewar/ui/rangegrantoil.test.tsx` (5) | Yes, the one-day window |
 | The Undo list goes on past an OIL award that can never come back, and past nothing else | `src/leavewar/deletedaward-undolist.test.ts` (5) | No: the list itself |
+| Two taps on a puck in OIL Earn are no tap at all, whatever stood before and whatever moved under it | `src/ui/oiltwotapsall.test.tsx` (15) | The board's own taps |
+| Give pressed twice fast gives once; the note's Undo pressed twice takes back one step; two quick decisions on Approvals both count | `src/leavewar/ui/givetwice.test.tsx` (11) | Yes, in a browser without layout |
+| What Grant OIL opens on over several days, and what a change of the days or the Duration does | `src/leavewar/ui/rangeamount.test.tsx` (15) | Yes, the one-day window and the drag's |
+| Every order of picks, typing, days, Duration and repeated drags, both windows | `src/leavewar/ui/grantoilpanel.test.tsx` (17) | Yes, beside a small model that only replays the presses |
 
 ## 8. The drawings beside the build
 The note and the "Blocked:" line (`docs/mock/2026-12-24-lookback-questions/img/q1-a-*`, `q1-none-*`), 28 Dec 26, by
@@ -135,6 +140,7 @@ one left being a wrong new test, put right and rerun on his PC with its two neig
 hand ends every Redo (D4590); the new midnight test holds it.
 **The cures of the walk's finds: 14 more (65 to 78), every one CAUGHT** (runs 52173376745, where the first ten were 65 to 72, 75 and 76, and 52175175711): 78 in the list.
 **The cures of the first three reads: 8 more and 13 rewritten, 21 of 21 CAUGHT** (run 52191045956). **The cures of the fix round's reads: 21 new or rewritten (94 in the list), 21 of 21 CAUGHT** (run 52199521530).
+**The amount's redesign: 13 re-aimed and 3 new, 15 of 16 CAUGHT** (run 52214602448). The one that slipped (88: "All n days" and the day not seen as a change) had no test for a Duration pressed in between; it has one now, and so has the Opus reader's (98): each red with its line broken by hand, green with it back. 98 in the list.
 
 ## 10. The reads (D4341: two Astra sessions, one fresh Opus)
 Each blind to the others and to the walks; the brief `docs/superpowers/briefs/2026-12-28-lookback-oil-reader-brief.md`, the fix rounds' `2026-12-28-lookback-oil-fix-read-brief.md`. The host reproduced every find before it counted; each cure had a test that failed first.
@@ -144,6 +150,7 @@ Each blind to the others and to the walks; the brief `docs/superpowers/briefs/20
 | 1, the whole change, each reader with a second pass after its own list | `0a53363038` | no wrong OIL from the three fixes themselves; not yet | five in the cures of the walk's finds (14 to 18), one older and outside (19) |
 | 2, the cures alone | `e9a6aad5db` | the fresh Opus: may go live; the two Astras: not yet | two in the cures (14 again, 20), three older beside them (21 to 23) |
 | 3, the last cures alone (`e9a6aad5db` to it) | `47e559079d` | the fresh Opus: may go live; the two Astras: not yet, each for one thing outside the two taps | **all three hold the two taps** (one by a model of its own, twelve decisions deep), Give twice, the note and Approvals; one piece left, the amount in "other" typed and cleared (25); one older and outside (27) |
+| 4, the amount's redesign alone (`756d108fde` to it; one new Astra session, one fresh Opus) | `777c9d4eb5` | the fresh Opus: may go live; Astra: not yet | none in the change. **Astra's four are older or a matter of reading, each run by the host:** (1) a range narrowed to one other day adds an award beside that day's own (also the walk's): awards add up (D82), filed; (2) the box emptied on a day that holds 2 days gives the FO that is lit and named: as designed, the walk's Z3 (c); (3) `1e-10` typed is taken for a half, by the shared half-step check: filed; (4) "1" typed over a lit FO counts as a changed box: it does not look as it did (D3613), and only a second changed box makes it ask. The Opus: one test gap (one range straight to another), closed |
 
 ## 11. What was found, and each disposition
 | # | Found by | What | Disposition |
@@ -174,7 +181,7 @@ Each blind to the others and to the walks; the brief `docs/superpowers/briefs/20
 | 22 | round 2; the host | **LIVE TOO** for that road, new for a range: several days opened with the reason and giver of the tapped day's own award | cured, red first (`BidPicker.tsx`) |
 | 23 | round 2; the host | **LIVE TOO.** The same days dragged again kept the half day the app had picked for AM, under Whole day | cured, red first (`SelectSheet.tsx`) |
 | 24 | r3, r4 | Words and small things, older | filed, [OIL-WALK-LEADS-623] (13) to (16) |
-| 25 | round 3, two of the three readers; the host | **LIVE TOO.** Grant OIL over several days: an amount typed in "other" and cleared again after the days or the Duration had changed gave an FO over mornings, or an HO over whole days; the button said so before the press | AMOUNT_OPEN |
+| 25 | round 3, two of the three readers; the host | **LIVE TOO.** Grant OIL over several days: an amount typed in "other" and cleared again after the days or the Duration had changed gave an FO over mornings, or an HO over whole days; the button said so before the press | cured by a redesign (a fresh Fable, D4340; `reads/FB-1.md`), built by the host: one hook for both windows, `leavewar/ui/useGrantOil.ts`, keeps only what was pressed or typed and works out the rest; the five tests that failed before pass |
 | 26 | v1, v2 | OLDER: on a phone the day's "No OIL earned" switch drops 26 px at the first tap when the day's one warning goes with it, so two quick taps leave the day earning nobody any OIL, the note saying so; on Approvals a quick second Approve on a line that has just moved up does nothing and says nothing; the shift's third press says "SC earns OIL again" though it is back at its own rule | filed, [OIL-WALK-LEADS-623] (18) to (20) |
 | 27 | round 3, one reader; the host | OLDER: "Load onto working copy" takes a refusal made void by a hand-over there and back for a live one | filed, [LOAD-VOID-REFUSAL], with its two red tests |
 
@@ -193,3 +200,5 @@ Each blind to the others and to the walks; the brief `docs/superpowers/briefs/20
 - **Run 52165340397 on `935be872c1`:** all green. **Run 52168030012 on `d9dcb8067b`:** one group red on two tests of other work that wait on a slow machine (`changes-doors.test.tsx`, a 20 s limit in a file that took 979 s; `undo-grey-tap.test.tsx`, a double tap), no app code moved since the green run before it; both green in the next.
 - **Run on `e956fbbeed`, the walk's cures in it:** ALL GREEN, 28 passed, 4 skipped (read 06:20, 28 Dec 26).
 - **Run 52191026628 on `e9a6aad5db`:** one test red on desktop and phone, `e2e/leavewar.spec.ts` "D4062 1 and 3": find 20, a real fault, cured after it; the nine D4062 tests green on his PC on the cured build.
+- **Run 52199516812 on `47e559079d`:** ALL GREEN, 26 passed, 2 skipped (read 10:33). **Run 52214414468 on `b104ef1af7`** (the amount's redesign, `main` with the faster checks brought in): RUN4_OPEN
+- **The last commit**, two tests and these records: RUN5_OPEN
