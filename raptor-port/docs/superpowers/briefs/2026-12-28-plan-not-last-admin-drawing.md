@@ -5,19 +5,25 @@ Nothing here is ruled but what the full row of D4639 says; the rest is the chat'
 ## Version 2 (28 Dec 26, 16:25): built around 150 getting an admin of its own. Where it differs, it goes before all below
 **Why.** After the page he wrote: "Technically hunter as a plan of 150 also cant create new admins. so does it matter if hes gone from it?" (he means Ranger) and "I thought the focus should be for the master admin to create an admin in 150?" Then he had Fable and Astra review the page: `2026-12-28-plan-not-last-admin-reviews.md`. Both, blind to each other: the page and its question are about the wrong moment; 150 has no admin of its own from the day it is made; drop the bell line; the note must say what changed; "150 has an admin again" after Enable is untrue; "+ New squadron" says the opposite of D4639 today. Proposed, not ruled: it changes D4639's approved note, D2306's sentence and D2308's label, so he must say yes to the drawing.
 
-**1. A standing reminder, true from what is saved now, never from an event.** From the day 150 is made until an admin of its own can sign in; it comes back should that ever end. Restored Plan never clears it.
-- Admin → Squadrons, 150's row, master admins only: "No admin of its own yet." and a button "Make its admin", which moves him to 150's Admin → Users by the same door as picking 150 in the Schedules menu.
-- 150's Admin → Users, at the top, to a master admin: "150 has no admin of its own yet. Add a person as Admin, or open a member and set Role to Admin." To anyone else who may open the page (a Plan holder): "150 has no admin of its own yet. Only a master admin can make one."
+The words below were drafted by the chat, then reviewed and adjusted by a fresh Opus (28 Dec 26, 16:35, D4345).
 
-**2. "+ New squadron".** The label "First admin" becomes "Give Plan to"; the sentence becomes "Ranger gets Plan of 150, full access to it. Next, make 150's own admin on its Admin → Users." (before a pick: "The admin you pick gets Plan of 150, …"). The new-place form keeps its opening "Saved together: 150 and its new place, …".
+**1. A standing reminder, true from what is saved now, never from an event.** From the day 150 is made until an admin of its own can sign in; it comes back should that ever end (so never "yet"). Restored Plan never clears it.
+- Admin → Squadrons, 150's row, master admins only: "No admin of its own." Where no Plan holder can sign in either: "No admin of its own. Only a master admin can plan it."
+- The button on that row: "Make an admin on 150 →" (as the app's "Edit on 142 →"); it moves him to 150's Admin → Users by the same door as picking 150 in the Schedules menu.
+- The top of 150's Admin → Users, a master admin: "150 has no admin of its own. Add a person with a sign-in, or open a member, then set Role to Admin." A Plan holder: "You plan 150, but it has no admin of its own. Ask a master admin to make one."
+- 150's only own admin suspended (a suspended member made its admin): on Users "Osprey is 150's only admin of its own, and the sign-in is suspended. Open the row and press Enable."; on the row "Its admin's sign-in is suspended."
 
-**3. The note after a save that leaves nobody holding Plan** (Save, Suspend, Archive, Delete, Undo, Redo; one press, one note, amber, the receipt first as before):
-- to anyone else: "Saved. Nobody plans 150 now. Only a master admin can make its admin."
-- to a master admin: "Saved. Nobody plans 150 now. Make its admin on 150's Admin → Users."
-- the posting sheet: "Nobody plans 150 from Mon 4 Jan. Only a master admin can make its admin." ("from today")
-- two squadrons: "Nobody plans 150 and 151 now. Only a master admin can make their admins."
-- "plans" is the app's own word on his row: "also plans 150".
-- No note where the Plan holder is made a master admin: he keeps full access (Astra).
+**2. "+ New squadron".** The label "First admin" becomes "Give Plan to"; the sentence "Ranger gets Plan of 150, full access to it, but cannot make its admins. Once saved, make one on 150's Admin → Users." (before a pick "The admin you pick gets …"; a new place keeps "Saved together: …" in front). The refusal "Name the squadron's first admin." becomes "Pick an admin to give Plan to."
+
+**3. The note after a save that leaves 150 with no admin of its own and nobody holding Plan who can sign in, where somebody could before** (Save, Suspend, Archive, Delete, Undo, Redo; one press, one note, amber, the receipt first). None where the Plan holder is made a master admin: he keeps full access.
+| Where | Anyone else | A master admin |
+|---|---|---|
+| After Save | Saved. Only a master admin can plan 150 now. Ask one to make an admin of 150. | Saved. Only a master admin can plan 150 now. Make an admin of 150 on its Admin → Users. |
+| Suspend, Archive, Delete, Undo, Redo | the receipt as today, a full stop, the same two sentences | the same |
+| Two squadrons | Saved. Only a master admin can plan 150 and 151 now. Ask one to make an admin of each. | Saved. Only a master admin can plan 150 and 151 now. Make an admin of each on its own Admin → Users. |
+| Posting sheet | From Mon 4 Jan, only a master admin can plan 150. Ask one to make an admin of 150. | From Mon 4 Jan, only a master admin can plan 150. Make an admin of 150 on its Admin → Users. |
+| The same, today or earlier | From today, only … | From today, only … |
+- The posting sheet's date is the day the last usable Plan ends, not always the posting picked (two Plan holders posted out on different days); the sheet's check is not given the picked date today.
 
 **4. No new bell line.** The cost, to be told: a master admin who opens neither page is not told on the day a posting runs. Today's "Plan of 150 ended" line stays as it is.
 
