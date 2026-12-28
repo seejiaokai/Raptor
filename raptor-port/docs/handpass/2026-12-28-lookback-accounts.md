@@ -25,17 +25,24 @@
 ## The roll-call
 | Place | Has it | Shown by |
 |---|---|---|
-| **The right:** the window from a List row, a calendar bar, the opened day, a bell line, the document viewer, the Leave War's clash note, the label on Edit Schedule and the Board | | |
-| a drag of its bar; Delete and Backspace in the opened day; the OIL question; Undo and Redo; the save check | | |
-| **The warning:** the window's Delete; the Delete key; a SANS commitment for several | | |
-| one person's own, ALL AVAIL alone from the window, an upchit | must not change (D792, D1022) | |
-| **The bell:** the list, the light, the count, Mark all read, Show buttons, the member view, a tap, the Board's bell, the phone's bar, Display's preview | | |
-| **The card:** the Input window's four, the Delete key's, "Discard what you typed?" on each page, the posting's four | | |
-| the Leave War's leave and bid sheets' Delete | must not change: dashed grey (D332) | |
-| **LATE:** the List, the schedule, the Board, hidden and shown | must not change (D4494) | |
-| **Quals:** the SXO heading, its ✕'s note | | |
+| **The right:** the window from a List row, a calendar bar, the opened day, a bell line, the document viewer, the Leave War's clash note, the label on Edit Schedule and the Board | yes; the clash note leads to the same window | A0, A5, A9, B12, C12, C13 |
+| a drag of its bar; Delete and Backspace in the opened day; the OIL question; Undo and Redo; the save check | yes | A5, A6, A8, A16, B14, A2, C8; the save check: `shareddelete-perms.test.ts` |
+| **The warning:** the window's Delete; the Delete key; a SANS commitment for several | yes | A1, A4, A8, A10, A11, B11, B16 |
+| one person's own, ALL AVAIL alone from the window, an upchit | must not change (D792, D1022): each still goes as it did | A12, B15 |
+| **The bell:** the list, the light, the count, Mark all read, Show buttons, the member view, a tap, the Board's bell, the phone's bar, Display's preview | yes; the light carries no number | A1 to A4, A12 to A15, A18, B13, C1 to C8 |
+| **The card:** the Input window's four, the Delete key's, "Discard what you typed?" on each page, the posting's four | yes | B1 to B5, B11 |
+| the Leave War's leave and bid sheets' Delete | must not change: dashed grey (D332) | B4; `e2e/posting-delete-red-leavewar.spec.ts` |
+| **LATE:** the List, the schedule, the Board, hidden and shown | must not change (D4494) | B8; `late-takeoff.test.ts` |
+| **Quals:** the SXO heading, its ✕'s note | yes | B9, B10 |
 
 ## The walks
+Three fresh Opus walkers in Claude's cloud, on high thinking, blind to each other, on `9a722d88e6` (the five pieces joined), 28 Dec 26, 06:16 to about 07:20. Phone (WebKit, 402) and desktop. The host opened the deciding pictures. Pictures: `D:/raptor-work/624/walks/`, the few that decide in `kept/2026-12-28-lookback-accounts/`.
+
+| Walker | Rows | Result | Pictures |
+|---|---|---|---|
+| One: the rights, the warning, the bell | A0 to A18, 19 | 19 pass; the words for a bar that may not be moved were never seen, for it does not lift | 508 |
+| Two: the cards, the Leave War, a published day, Quals, LATE | B1 to B16, 16 | 15 pass; B1 fails in one window (a SANS commitment's: its card hangs below the short window) | 713 |
+| Three: the breaker | C1 to C20, 20 | 17 pass, 2 only recorded (C14, C15), and the hunt (C20): three small finds | 889 |
 
 ## Carried by tests
 | Case | Test | What it proves |
@@ -46,6 +53,11 @@
 | Every question card in one style, none taller than before, Tab kept inside | `e2e/inputs-leavewar-question-cards.spec.ts`, `src/ui/qcard-one-style.test.tsx` | the drawn card at each size |
 | A take-off after the cut-off never touches LATE | `src/ui/late-takeoff.test.ts` | the stored mark |
 | SXO's words, the ✕'s second press, Undo | `src/ui/quals-sxo-words.test.ts` | the words and the column |
+| Who is owed which bell line, made up, altered or left out; Undo and Redo of each; a tap on it | `src/state/shareddelete-bell.test.ts`, `shareddelete-bell-undo.test.ts`, `src/ui/shareddelete-belltap.test.tsx` | the writer and the save check agree |
+| One line for a scheduler put in by the save that takes his man off | `src/state/shareddelete-bell-joined.test.ts` | "You were added, Outlaw taken off" |
+| Who files an input after its only person is replaced, and after its filer is deleted | `src/state/shareddelete-handover.test.ts`, `shareddelete-filergone.test.ts` | the right passes on; the delete is never refused; no OIL answer or switch lost |
+| The card on a screen too short for it | `src/ui/askcard-short-screen.test.tsx`, `e2e/inputs-shared-delete.spec.ts` | the answers stay on the screen, the names scroll |
+| The posting's Delete red, the leave and bid sheets' as they were | `e2e/posting-delete-red-leavewar.spec.ts` | the drawn colours |
 
 ## Tests that now expect the opposite (D4503)
 | Test | It expected | It expects now | Allowed by |
@@ -57,9 +69,28 @@
 | `batch2`, `groupeditor` | "all 2 people" | "both people" | D4347, words reviewed (D4345) |
 | `placeholderdoors`, `placeholderlist` | "You are out of this input" with ALL AVAIL left | "Your name is off this input. ALL AVAIL still counts you when you are free." | words reviewed (D4345), D757 |
 | `qcard-one-style` | Tab over two answers | over three | D4347 |
+| `onerecord-perms`, a member who filed a duty for two others | nobody but those in it told of the delete | the squadron's schedulers too | D4347, D4490 |
+| `msq-s4-posting` PT5, `postout-date-delete`, `e2e/msq-s4-posting-leavewar`, `e2e/inputs-leavewar-question-cards` | the posting's Delete dashed grey | red | D4660 |
+| `shareddelete-bell` (written tonight), a man given an input of his own by a hand-made save | nothing owed | the scheduler's line owed | D4493 |
 
 ## Found on the way
+Fixed in this job, each shown by a failing test first (`D:/raptor-work/624/fix1/`):
+
+| What a person met | Found by |
+|---|---|
+| Saber replaces Ranger, an input's only person, by Outlaw: Ranger stayed its filer and could still delete it | both Astras |
+| Ranger takes Outlaw off and puts Saber in, one save: Saber never heard of Outlaw | Astra |
+| "Take only me out", then Save of one other man picked: refused as a scheduler's act; on a Saturday, after the OIL question had been asked and answered | Astra, walker two |
+| On a phone held sideways the warning's answers stood under the screen's edge | both Astras |
+| A SANS man out of an input was told ALL AVAIL still counts him when he is free | Astra |
+| A filer who had taken himself out, then deleted: the input stayed his, its OIL question on nobody's bell | the host, the Opus reader |
+| A hand-made save could leave a scheduler's bell line out | the Opus reader |
+| The window carried to the schedule said its people are changed on the Inputs page, over a people picker that worked | walker three |
+| Two of the project's source scans were red: a role compared, and the inputs read, in the wrong file | GitHub |
+
+Filed, not fixed: the list in `OUTSTANDING.md` [SHARED-INPUT-SMALL].
 
 ## The reads
+**The joined work (`9a722d88e6`):** two Astra sessions and one Opus with the security read, blind to each other and to the walks. Astra 1: three finds; Astra 2: four, two of them the same; Opus: two small ones, the rights sound, no test weakened, nobody newly sees what he should not. All reproduced and fixed, above.
 
 ## What was not walked, and why
