@@ -117,6 +117,15 @@ Cannot apply: 8 (nothing new to see), 16, 38, 41 (no typed box or focus ring cha
 
 ## 11. What was not walked, and why
 
+From the two scenario lists, set aside before the walk:
+- **The Calendar's offer to make a missing period, and the weekend-work warning's** (Astra 18): both open the same New period sheet and land by the same road as A12, which is walked.
+- **Undo of an award, of a Required figure and of a day's class** (Astra 13, in part): all come back by the one landing; A4 drives it with a leave and with an event.
+- **The Grades window and the document viewer over the Leave War:** each stops a second tap by a guard of its own, not changed here.
+- **A guest's visit:** there is no guest view any more (D2239).
+
+Not reachable here:
+- **His own iPhone:** the order in which its Safari delivers a tap and a scroll, and a real flick of the finger. Safari's engine on a PC stands in for it; it is not the phone.
+
 ## 12. The reads
 
 ## 13. The gate counts
