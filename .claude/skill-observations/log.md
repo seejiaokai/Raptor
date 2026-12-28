@@ -3471,3 +3471,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The full row's open point named one case (leave and a job at one hour). The handoff block restated it from memory as two cases, and the page's maker drew the second, which an older ruling had already settled. The page was well made and its pictures were real, so the chat's own look passed it. Only the second helper, who opened a ruling not on its list, caught it.
 **Suggested improvement:** Where the block parks a question, copy the open point word for word from the row that holds it and name the row. Before a page is drawn from it, run the example with each cause alone: if one of the two changes nothing by itself, the question is not the open one.
 **Principle:** A question is copied from its source, never retold; and an example with two causes is tried with each cause alone before it is asked.
+
+### Observation 1663: "As today" read off the screen, not off a reopened page
+
+**Status:** OPEN
+**Date:** 28 Dec 26
+**Session context:** a questions page on the Tracker's Reset layout ([TRK-LINE-LOSES-LINK], chat 629)
+**Skill:** brainstorming
+**Type:** open-source
+**Phase/Area:** mock-ups and question pages, the "today" picture
+
+**Issue:** the page's choice B was headed "as today" from pictures taken right after the press. Its checker found in the code that the thing said to be gone comes back when the page is opened again, so B was a new, lasting loss offered as no change. A test then showed it.
+**Suggested improvement:** before a choice is called "as today", record today's state twice: right after the press, and after leaving and coming back (a reload where the thing is saved); name both on the page where they differ.
+**Principle:** the current behaviour of anything saved is what a person meets after reopening it, not only what the screen shows at the press.
