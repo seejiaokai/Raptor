@@ -505,6 +505,8 @@ test('a later merge\'s failure names the version the link really shows', () => {
   const checks = [run(LATER, 'completed', 'failure', '17:31', '17:44'), run(M, 'completed', 'cancelled', '17:13', '17:31')], said = `the link shows ${M.slice(0, 9)}, from before it`
   says({ checks, link: [early()], tip: LATER }, 'problem', 'checks', 'bad', new RegExp('^of a later merge, 438637c1a: ended in failure; ' + said + '$'))
   says({ checks, link: [], shown: record(LATER), tip: LATER }, 'problem', 'checks', 'bad', /ended in failure; the link already shows it$/)
+  // asked about the first of three: the version shown is named, not the one asked about
+  says({ checks: [checks[0], run(OTHER, 'completed', 'cancelled', '17:20', '17:31'), checks[1]], link: [], shown: record(OTHER), tip: LATER }, 'problem', 'checks', 'bad', /ended in failure; the link shows ccccccccc, from before it$/)
 })
 test('the record\'s commit counts only if it holds the merge', async () => {
   says({ shown: OLDER, link: [] }, 'waiting', 'GitHub link', 'wait', /not started yet/)
