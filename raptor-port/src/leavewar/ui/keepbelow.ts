@@ -36,9 +36,11 @@ export function useKeepRowStill(change: unknown) {
   }
 }
 
-/** `row`: the first row that must not move (the Duration row). `line`: what stands in the line above it ('' for none). */
-export function useKeepBelowStill(row: RefObject<HTMLElement | null>, line: string): void {
-  const at = useRef<{ line: string; fromFoot: number } | null>(null)
+/** `row`: the first row that must not move (the Duration row). `line`: what stands in the line above it ('' for none).
+    `across`: the row may leave the window and come back (the event window's presets): its place is kept meanwhile, and read again at every
+    press, as what is above it may have moved without this component drawn anew (the calendar's own month). */
+export function useKeepBelowStill(row: RefObject<HTMLElement | null>, line: string, across = false): void {
+  const at = useRef<{ line: string; fromFoot: number; away?: boolean } | null>(null)
   const measure = (): { sheet: HTMLElement; fromFoot: number } | null => {
     const el = row.current
     const sheet = el?.closest<HTMLElement>('.bidsheet')
@@ -47,10 +49,11 @@ export function useKeepBelowStill(row: RefObject<HTMLElement | null>, line: stri
   }
   useLayoutEffect(() => {
     const m = measure()
-    if (!m) { at.current = null; return }
+    /* gone with its view: its place is kept, and its coming back is a change whatever the line then says */
+    if (!m) { if (across && at.current) at.current.away = true; else at.current = null; return }
     const was = at.current
     let fromFoot = m.fromFoot
-    if (was && was.line !== line && Math.abs(fromFoot - was.fromFoot) > 0.5) {
+    if (was && (was.away || was.line !== line) && Math.abs(fromFoot - was.fromFoot) > 0.5) {
       /* the row stands lower (nearer the foot) by the new line's height, or higher by the one that went: scroll it back */
       m.sheet.scrollTop += was.fromFoot - fromFoot
       fromFoot = measure()?.fromFoot ?? fromFoot
@@ -63,7 +66,8 @@ export function useKeepBelowStill(row: RefObject<HTMLElement | null>, line: stri
     if (!sheet) return
     const follow = () => { const m = measure(); if (m && at.current) at.current.fromFoot = m.fromFoot }
     sheet.addEventListener('scroll', follow, { passive: true })
-    return () => sheet.removeEventListener('scroll', follow)
+    if (across) sheet.addEventListener('click', follow, true)
+    return () => { sheet.removeEventListener('scroll', follow); sheet.removeEventListener('click', follow, true) }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- the window's own element, there for the window's life
   }, [])
 }

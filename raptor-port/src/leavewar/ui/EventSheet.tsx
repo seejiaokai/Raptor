@@ -176,11 +176,6 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
        Done moved 23px, and the release fell on the sentence (the press lost; three presses to leave). */
   const typesErr = useRef('')
   const leaving = useRef(false)
-  /* SAVE KEEPS ITS PLACE AS THE CALENDAR OPENS. The window stands on its foot and grows upward until it is as tall as the screen lets it be (an iPhone's
-     browser: about 690px); from there the calendar and the published days' room would push Save below the foot, out of sight, so its contents are
-     scrolled by just that much. Only at that press: a preset pressed with the calendar up must stay under the finger. */
-  const actsRow = useRef<HTMLDivElement>(null)
-  useKeepBelowStill(actsRow, scope)
   const pressing = useRef(false)
   useEffect(() => {
     if (view !== 'types') return
@@ -339,6 +334,17 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     : scope === 'range' && mode === 'merge' && bandOverlaps(others, line, range.from, range.to))
   const outOfDate = savesHoliday && daysSaved && !refused
     ? outOfDateSaid(holidayOutOfDate(daysSaved.from, daysSaved.to).map(x => ({ ...x, days: x.days.filter(iso => !skipped(iso)) }))) : ''
+
+  /* SAVE KEEPS ITS PLACE. The window stands on its foot and grows upward until it is as tall as the screen lets it be (an iPhone's browser: about
+     690px with the calendar up); from there whatever comes above Save — the calendar, the published days' line, a preset's words, a refusal, the
+     event's own rows back from the presets — would push it below the foot, out of sight, so the contents are scrolled by just that much, whatever
+     was pressed and in any order (the bid windows' own part: D2031, D4185). His own scroll is never taken back. */
+  const saveRef = useRef<HTMLButtonElement>(null)
+  useKeepBelowStill(saveRef, [view, scope, pick, otherKind, outOfDate, problem, range?.from, range?.to].join('|'), true)
+  /* THE PUBLISHED WORKING DAYS this holiday puts out of date, a row of its own, whole width: directly above Save, as drawn for him (D4219), and with
+     the calendar up directly above the calendar. The window grows upward, so only what stands above the line moves as it comes, goes or
+     grows; the dates and Save stay under the finger, and no empty room is kept when it is silent (his D4185, D2030). */
+  const pastLine = outOfDate ? <p className="evoutofdate" data-testid="event-outofdate">{outOfDate}</p> : null
 
   const apply = () => {
     setProblem('')
@@ -639,6 +645,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
               Repeat each day
             </button>
           </div>
+          {pastLine}
           <div className="bidsheet-row">
             <RangePicker
               testid="event"
@@ -652,14 +659,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
         </>
       )}
 
-      {/* THE PUBLISHED WORKING DAYS this holiday puts out of date — a row of its own directly above Save, whole width, as
-          drawn for him (D4219). The Save row's own error note keeps its place in that row.
-          WITH THE CALENDAR UP ITS ROOM IS KEPT (two lines, three on a phone) while a public holiday is lit, named yet or not, said or not: the window stands on its foot, so a line coming
-          and going under the calendar moved the dates by almost a whole row between the first tap and the second (42px of
-          44 on a phone, measured 28 Dec 26) — and a control tapped again must not move under the finger (2 Sep 26). */}
-      {(outOfDate || (scope === 'range' && (savesHoliday || kindSaved === 'off'))) && (
-        <p className={`evoutofdate${scope === 'range' ? ' kept' : ''}`} data-testid="event-outofdate">{outOfDate}</p>
-      )}
+      {scope !== 'range' && pastLine}
 
       {/* Save + Delete sit at the RIGHT of the footer, Save in the app's cyan
           (owner, 31 Aug 26 — "move the save and delete buttons to the right …
@@ -667,7 +667,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
           not the green `approve` the scope toggles use, so it reads as the one
           commit button. A problem note keeps its place on the LEFT (margin-right
           :auto) so the error never shoves the buttons around. */}
-      <div className="bidsheet-row evactions" ref={actsRow}>
+      <div className="bidsheet-row evactions">
         {problem && <span className="note warn" data-testid="event-problem">{problem}</span>}
         {/* MOVE an existing event (owner, 31 Aug 26 — "drag an existing event to
             move it, like LL"). Shown only for a placed event/band; it hands the
@@ -686,7 +686,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
             Move…
           </button>
         )}
-        <button className="dchip save" data-testid="event-apply" onClick={apply}>
+        <button ref={saveRef} className="dchip save" data-testid="event-apply" onClick={apply}>
           Save
         </button>
         {!fresh && (band || (day && day.events[line])) && (

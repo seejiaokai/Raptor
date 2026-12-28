@@ -70,12 +70,11 @@ room, out of sight; at 700, 62 and 114. Something pushed off the screen is an ou
 inside the foot at both heights. A preset pressed with the calendar up scrolls nothing. "Other…" pressed with the calendar up is as on the live app, filed (7).
 
 ## 7. The drawing beside the build
-**Pictures kept** (`kept/2026-12-28-holiday-warning/`, D3391): the everyday Holidays form with five days named; the event window for one day, as drawn; the kept space with nothing to say, and the line in it with the dates still (phone); the same with the space taken out, the dates a row higher.
+**Pictures kept** (`kept/2026-12-28-holiday-warning/`, D3391): the everyday Holidays form with five days named; the event window for one day, as drawn; the window with the calendar up, no line and then five days, the dates in the same place (phone); the same at an iPhone browser's height, after his own swipe up to the presets (Save a swipe below, filed).
 
-The line stands where the approved drawing put it (P3 A, `D:/raptor-work/452/qpage/`), a row of its own directly above Save, whole width, in the form's
-green, size and weight, with D4215's later words. **One departure, to be shown to him:** with the calendar up and a public holiday picked, the row keeps two
-lines of room (three on a phone) even when it has nothing to say. The window stands on its foot, so the line coming and going moved the dates 42 px between
-two taps on a phone. The Holidays form keeps the same room while Public holiday is lit.
+**With the calendar up the line stands above the calendar, which his drawing did not show** (it has one day and no calendar, and is built as drawn). Under the calendar, just above Save, the line's coming moved the dates 52 px, a whole row, between two taps on a phone. A first
+cure kept three empty lines of room there; it pushed Save out of sight (§6, (7)) and went against his D4185 (no empty space when there is no note; only what is above a note moves). Above the calendar neither the dates nor Save move, and nothing is kept empty. To be named to him with its picture.
+The Holidays form's own status row stays under its calendar and keeps its room while Public holiday is lit.
 
 ## 8. The reads
 Medium risk (D4341): one Astra and one fresh Opus a round, blind to each other and to the walk; briefs `D:/raptor-work/623/job2/brief-*.md`, reports `D:/raptor-work/623/reads/PH*.md`. Every find was reproduced before it counted.
@@ -84,6 +83,8 @@ Medium risk (D4341): one Astra and one fresh Opus a round, blind to each other a
 |---|---|---|---|
 | 1 | `cfa86aa32c` | the fresh Opus: may go live; Astra: not yet | both: what Save writes is the same as before (483,600 and 1,716 combinations beside the old window; 405 of rows and dates beside Save). Astra: days Save refuses were still named; no room under "Other…" before a name. The Opus: nothing in the change; three lines no test held, the form's own green line among them; "Saved" took its row away at the next tap (older). All cured, red first |
 | 2, the cures alone (a third, of the cure of (7) alone: §10) | `8689ab6063` | the fresh Opus: may go live; Astra: not yet | the same two by both, rare: a run from a year with no leave period into one that has its own; a refusal in a second row beside the green line. Cured, red first (`f532e611a0`). The Opus: two more missing tests, added; the waiting box of a holiday with no period, filed (9) |
+| 3, the two last cures (`8689ab6063` to it; a new Astra, a fresh Opus) | `264a97d636` | the fresh Opus: may go live; Astra: not yet | **both cures fell short.** Save: "A range" first and then PH, or Edit presets and Done, still put it 54 px (760 tall) and 124 (690) under the foot. The form's line: hidden behind a refusal that was true no more; blind to an Event row added or taken away; days named for dates that run round a whole short leave period; "saved by itself" promised where it never could be. By D4340 two fresh Fables designed (`D:/raptor-work/623/reads/FB-2.md`, `FB-2b.md`, `FB-3.md`), the host built, each red first. Set aside: a refusal for "#" stays while he pages the calendar, as it is still true |
+| 4, those designs alone | READ4_COMMIT | READ4_OPEN |
 
 **Set aside, with a test that says so:** a short form that is none ("#") does not silence the green line: it is one box to put right, and the same Save goes through a moment later on the same days.
 
@@ -95,5 +96,5 @@ Medium risk (D4341): one Astra and one fresh Opus a round, blind to each other a
 
 ## 10. Gates
 - **Tests of the change:** `eventsheet-outofdate.test.tsx` 37, `holidayspanel.test.tsx` 59, `holidays-by-place.test.ts` 8, `holidays.test.ts` 47: green on his PC. **Breaks tried by hand:** nine lines of the two forms, one at a time; two slipped through at first and got a real test; all nine then turned a test red.
-- **Pull request 1092's full runs:** 52195070589 on `ddf114eb03`, 52203349339 on `cfa86aa32c`, 52210463956 on `8689ab6063`: each ALL GREEN. Run 52214980906 on `2bb2a3a693`, with `main` brought in: RUN3_OPEN
-- **The cure of (7) alone:** 37 tests in its file; the read of it, one Astra: READ3_OPEN. The run on it: LASTRUN_OPEN
+- **Pull request 1092's full runs:** 52195070589 on `ddf114eb03`, 52203349339 on `cfa86aa32c`, 52210463956 on `8689ab6063`: each ALL GREEN. Run 52214980906 on `2bb2a3a693`, with `main` brought in: ALL GREEN, 30 passed (read 12:29).
+- **The last cures** (§8, round 3), `main` brought in: the event window's file 45 tests, the form's new one 11, `holidays.test.ts` 48, their neighbours green on his PC, build and changed-code check clean. Their full run on GitHub is read before his look is asked for, and nothing goes live unless it is green.

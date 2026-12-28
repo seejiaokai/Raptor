@@ -120,6 +120,13 @@ describe('add', () => {
     expect(bands('y2026')).toEqual([]); expect(bands('y2027')).toEqual([])
   })
 
+  it('dates that start where no period is and run into one are refused for good, naming the first they meet, not as "not yet"', () => {
+    const run = (from: string, to: string) => holidayCheck({ kind: 'ph', name: '', from, to })
+    expect(run('2025-12-30', '2026-01-01')).toMatchObject({ ok: false, reason: 'crosses', message: expect.stringMatching(/^Those dates run into 1 Jan 26, the start of the leave period ".+" — add each part to its own period\.$/) })
+    expect(run('2025-12-30', '2027-02-01')).toMatchObject({ reason: 'crosses', message: expect.stringContaining('1 Jan 26') })
+    expect(run('2025-12-30', '2025-12-31'), 'up to the day before it: none covers them yet').toMatchObject({ ok: false, reason: 'noperiod' })
+  })
+
   it('a date no period covers is refused, and says which', () => {
     const r = holidayAdd(one('2028-08-09'))
     expect(r).toMatchObject({ ok: false, reason: 'noperiod' })

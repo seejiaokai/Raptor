@@ -204,25 +204,15 @@ describe('its days are the ones Save would write', () => {
     press(`event-day-${TUE}`); expect(said(), 'a fresh start on a day not published').toBeNull()
   })
 
-  it('with the calendar up a holiday keeps the line’s room, said or not, so the dates do not move between two taps; nothing else does', () => {
+  it('with the calendar up the line stands directly above the calendar, and there is no empty room when it is silent (D4185)', () => {
     at142(WED)
-    const room = () => screen.queryByTestId('event-outofdate')?.classList.contains('kept') ?? false
     open(THU)
-    press('event-scope-range'); expect(room(), 'nothing picked').toBe(false)
-    press(OFF_DAY); expect(room()).toBe(false)
-    press(PH); expect([said(), room()], 'Thursday is not published: the room, no words').toEqual([null, true])
-    press(`event-day-${WED}`); expect([said(), room()]).toEqual([ONE, true])
-    press(`event-day-${TUE}`); expect([said(), room()]).toEqual([null, true])
-    press('event-scope-day'); expect(room(), 'no calendar, no room').toBe(false)
-  })
-
-  it('"Other…" with Public holiday lit keeps the room before a name is typed too', () => {
-    at142(WED)
-    open(WED)
-    press('event-other'); press('event-tag-off'); press('event-scope-range')
-    expect([said(), el('event-outofdate').classList.contains('kept')], 'no name, nothing to save: the room, no words').toEqual([null, true])
-    type('event-text', 'Fete'); expect(said()).toBe(ONE)
-    type('event-text', ''); expect([said(), el('event-outofdate').classList.contains('kept')]).toEqual([null, true])
+    /* what stands between the line and the foot is the calendar and the Save row, so the dates and Save lie below it and do not move */
+    const below = () => { const l = screen.queryByTestId('event-outofdate'); if (!l) return null; const o: string[] = []; for (let n = l.nextElementSibling; n; n = n.nextElementSibling) o.push(n.querySelector('[data-testid="event-picker"]') ? 'calendar' : n.classList.contains('evactions') ? 'Save' : n.className); return o }
+    press('event-scope-range'); press(PH); expect([said(), below()], 'Thursday is not published: no line, no room').toEqual([null, null])
+    press(`event-day-${WED}`); expect([said(), below()]).toEqual([ONE, ['calendar', 'Save']])
+    press(`event-day-${TUE}`); expect(below()).toBeNull()
+    press(`event-day-${WED}`); press('event-scope-day'); expect(below(), 'opened on Thursday').toBeNull()
   })
 
   it('"One merged bar" over another merged bar, which Save refuses, names no day; beside it, it does', () => {
@@ -470,32 +460,62 @@ describe('the Holidays form says the same', () => {
   })
 })
 
-/* a phone's browser leaves the window about 690 tall: the calendar and the line's room no longer fit, and what does not fit goes below the foot */
-it('the calendar opened in a window already at its full height: Save stays where it stood, the window scrolls to it', () => {
-  at142(WED); open(WED)
-  const win = el('event-sheet'), box = Element.prototype.getBoundingClientRect
-  const over = () => !screen.queryByTestId('event-picker') ? 0 : screen.queryByTestId('event-outofdate') ? 67 : 19
-  Element.prototype.getBoundingClientRect = function (this: Element) {
-    if (this === win) return new DOMRect(0, 72, 402, 688)
-    if (this.classList.contains('evactions')) return new DOMRect(0, 700 + over() - win.scrollTop, 402, 44)
-    return box.call(this)
+/* A PHONE'S BROWSER leaves the window about 690 tall: with the calendar up it is as tall as it can be, its contents scroll inside it, and what
+   makes them taller would push Save below its foot. Laid out here by a small model of that window (no browser): its rows' heights, its
+   greatest height, and a scroll that stops at its end. */
+describe('in a window already at its full height Save stays where it stood, whatever is pressed, in any order', () => {
+  const MAX = 618, FOOT = 760, PLACE = 43
+  const window690 = (fn: (w: { place: () => number; swipe: (up: number) => void }) => void) => {
+    at142(TUE, WED); open(WED)
+    const box = Element.prototype.getBoundingClientRect, win = el('event-sheet')
+    const has = (t: string) => !!win.querySelector(`[data-testid="${t}"]`)
+    const tall = () => has('types-done') ? 300 : 420 + (has('event-picker') ? 290 : 0) + (has('event-outofdate') ? 42 : 0) + (has('event-readout') ? 97 : 0) + (has('event-problem') ? 23 : 0)
+    let at = 0
+    const end = () => Math.max(0, tall() - MAX), held = () => (at = Math.min(Math.max(at, 0), end()))
+    Object.defineProperty(win, 'scrollTop', { configurable: true, get: held, set: (v: number) => { at = v; held() } })
+    const place = () => PLACE + held() - end()
+    Element.prototype.getBoundingClientRect = function (this: Element) {
+      if (this === win) return new DOMRect(0, FOOT - Math.min(tall(), MAX), 402, Math.min(tall(), MAX))
+      if (this.getAttribute('data-testid') === 'event-apply') return new DOMRect(300, FOOT - place(), 60, 30)
+      return box.call(this)
+    }
+    try {
+      press(OFF_DAY); press(OFF_DAY)   // measured once as it stands
+      fn({ place, swipe: up => { win.scrollTop = held() - up; fireEvent.scroll(win) } })
+    } finally { Element.prototype.getBoundingClientRect = box; delete (win as { scrollTop?: number }).scrollTop }
   }
-  try {
-    /* the window measured once as it stands, before the press */
-    press(PH)
-    press('event-scope-range')
-    expect(win.scrollTop, 'the calendar opened').toBe(67)
-    press(NO_LEAVE); expect(screen.queryByTestId('event-outofdate'), 'its room goes').toBeNull()
-    expect(win.scrollTop, 'a preset pressed moves nothing').toBe(67)
-  } finally { Element.prototype.getBoundingClientRect = box }
+  const RANGE = 'event-scope-range', DAY = 'event-scope-day', EDIT = 'event-edit-types', DONE = 'types-done', d = (iso: string) => `event-day-${iso}`
+  it.each([
+    ['PH, A range', [PH, RANGE]],
+    ['A range, PH', [RANGE, PH]],
+    ['A range, PH, another preset, PH again', [RANGE, PH, NO_LEAVE, PH, OFF_DAY, PH]],
+    ['PH, A range, This day, A range', [PH, RANGE, DAY, RANGE]],
+    ['PH, A range, dates tapped that bring and take the line', [PH, RANGE, d(THU), d(TUE), d(WED), d(THU)]],
+    ['PH, A range, Edit presets and Done', [PH, RANGE, EDIT, DONE]],
+    ['A range, Edit presets and Done, PH', [RANGE, EDIT, DONE, PH]],
+    ['PH, A range, repeated and merged', [PH, RANGE, 'event-mode-repeat', 'event-mode-merge']],
+  ])('%s', (_, presses) => window690(w => {
+    /* (read after every press: the presets are shorter than the window, so a browser puts it back at its top) */
+    for (const p of presses) { press(p); const at = w.place(); if (p !== EDIT) expect(at, `after ${p}`).toBe(PLACE) }
+  }))
+  it('a refusal beside Save leaves the button in its place', () => window690(w => {
+    press(PH); press(RANGE); type('event-short', '#'); press('event-apply')
+    expect(el('event-problem')).toBeTruthy()
+    expect(w.place()).toBe(PLACE)
+  }))
+  it('his own swipe is his: nothing typed or pressed takes it back, and what comes above Save moves it no further', () => window690(w => {
+    press(PH); press(RANGE); w.swipe(30)
+    const his = w.place()
+    expect(his).toBe(PLACE - 30)
+    press('event-mode-repeat'); press(d(THU)); type('event-text', 'Fete'); press(NO_LEAVE); press(PH)
+    expect(w.place()).toBe(his)
+  }))
 })
 
-/* the height itself, which no test without a layout can see: two lines, three where a phone's row is narrower */
-it('the room kept for the line is two lines, and three on a phone, in both forms', () => {
-  for (const [file, rule] of [['src/leavewar/ui/eventsheet.css', '.bidsheet .evoutofdate.kept'], ['src/ui/scheduler/23-days.css', '.hol-saved.kept,.every-err.kept']] as const) {
-    const css = readFileSync(file, 'utf8').replace(/\s+/g, '')
-    const at = rule.replace(/\s+/g, '')
-    expect(css.match(new RegExp(at.replace(/\./g, '\\.') + '\\{[^}]*min-height:2lh')), file).toBeTruthy()
-    expect(css.match(new RegExp('@media\\(max-width:620px\\)\\{' + at.replace(/\./g, '\\.') + '\\{[^}]*min-height:3lh')), file).toBeTruthy()
-  }
+/* the height itself, which no test without a layout can see: two lines, three where a phone's row is narrower. The event window keeps none (D4185) */
+it('the room kept for the Holidays form’s line is two lines, and three on a phone; the event window keeps none', () => {
+  const css = readFileSync('src/ui/scheduler/23-days.css', 'utf8').replace(/\s+/g, ''), at = '\\.hol-saved\\.kept,\\.every-err\\.kept'
+  expect(css.match(new RegExp(at + '\\{[^}]*min-height:2lh'))).toBeTruthy()
+  expect(css.match(new RegExp('@media\\(max-width:620px\\)\\{' + at + '\\{[^}]*min-height:3lh'))).toBeTruthy()
+  expect(readFileSync('src/leavewar/ui/eventsheet.css', 'utf8')).not.toContain('.evoutofdate.kept')
 })

@@ -8775,8 +8775,8 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   "Other…". This day / A range, the merge choice, the calendar, Save, Move and Delete are as they were. The header's
   button reads **Edit presets**; its view gives each preset a short-form box.
 - **A public holiday on days already published as working days is said before Save (his D4219, D4215; 28 Dec 26).** In a
-  row of its own directly above the Save row, whole width, in the Holidays form's green, size and weight
-  (`.evoutofdate`, as `.hol-saved`): "Wed 15 Jul was published as a working day. Publish it again so the crew earn OIL."
+  row of its own, whole width: directly above the Save row, as drawn for him, and with the calendar up directly above the
+  calendar. In the Holidays form's green, size and weight (`.evoutofdate`, as `.hol-saved`): "Wed 15 Jul was published as a working day. Publish it again so the crew earn OIL."
   — several days: "Wed 15 Jul and Thu 16 Jul were published as working days. Publish them again so the crews earn OIL."
   One sentence for both forms (`ui/oilday.ts outOfDateSaid` over `leavewar/sync.ts holidayOutOfDate`). It stands while
   what Save would write is a public holiday, by preset, by name or by "Other…" and its Kind (with no name yet, Save would
@@ -8785,9 +8785,17 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   writes (`kindSaved`), never worked out a second time. It names its own squadron's days only (D2195), never a weekend or
   a day already a holiday, and only days that WENT OUT as working days, read from the issued copy: a day published as a
   holiday, the holiday taken off and put back, is not one. Days Save would refuse (one merged bar over another, no Event row free, past the leave period's end) are not named, in either form; a box to put right does not silence it. It asks nothing
-  and Save is not held by it. While the calendar is up a
-  holiday keeps the row's room, two lines (three on a phone), said or not, and so does the Holidays form's status row while Public holiday is lit, and from its first Save on (its "Saved: …" stands in that row, and a refusal takes the row until the next press): the window stands on its foot, so a row coming and going moved the
-  dates by almost a whole line between two taps. Pin: `ui/eventsheet-outofdate.test.tsx`.
+  and Save is not held by it. No room is kept for it when it is silent (D4185): the window stands on its foot and grows
+  upward, so only what is above the line moves as it comes and goes, and the dates and Save stay under the finger (D2030).
+  **Where the window is already as tall as the screen lets it be** (an iPhone's browser with the calendar up) Save keeps its
+  place all the same: the contents are scrolled by what it moved, whatever was pressed (`ui/keepbelow.ts
+  useKeepBelowStill`, its third argument). His own scroll is never taken back. Pin: `ui/eventsheet-outofdate.test.tsx`.
+- **The Holidays form has one status row, under its calendar, and it answers for now, not for the last press:** the green
+  line names a day exactly when a Save pressed now, or the wait's own Save, puts it out of date; a refusal stands as long as
+  it is true (an Event row freed on the grid takes it away and the days are named again); else "Saved: …". Its room, two
+  lines (three on a phone), is kept while Public holiday is lit and from the first Save on. Dates with a leave period
+  inside them can never be one holiday, so they are refused at once ("Those dates run into …"), never kept; a wait ends for
+  good when a period makes it impossible. Pins: `src/ui/holidaystatus.test.tsx`, `src/leavewar/holidays.test.ts`.
 - **Opening an event never changes it.** A preset is lit only when its NAME matches the text AND its kind is the event's
   real kind; anything else — a name of its own, a "PH" someone tagged Off day, an event whose preset was since renamed,
   re-kinded or deleted — opens on "Other…" with its real kind lit. A Save with nothing changed writes the same text, tag

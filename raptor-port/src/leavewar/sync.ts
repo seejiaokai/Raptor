@@ -4939,8 +4939,9 @@ let WF_SIG: readonly unknown[] = []
 const FACTS = new Map<string, WarDayFacts>()
 export function warFactsVersion(): number {
   const s = getState()
-  /* the Required rows' names too (D1193): the calendars and the war's rows name them, so a rename must move this */
-  const sig: unknown[] = [s.people, s.requirements, s.eventDefs, s.reqNames, ...s.wars]
+  /* the Required rows' names too (D1193): the calendars and the war's rows name them, so a rename must move this; and how many
+     Event rows there are, which decides whether a holiday has a row to go on (holidayCheck) */
+  const sig: unknown[] = [s.people, s.requirements, s.eventDefs, s.reqNames, s.eventRows, ...s.wars]
   if (sig.length !== WF_SIG.length || sig.some((x, i) => x !== WF_SIG[i])) {
     WF_SIG = sig
     WF_VER += 1

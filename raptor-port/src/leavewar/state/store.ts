@@ -5158,7 +5158,12 @@ function holidayPlan(h: HolidayDraft, replacing: HolidayRef | null, wars: LeaveW
   }
   const draft: HolidayDraft = { kind: h.kind, name, from: h.from, to: h.to, ...(short ? { short } : {}) }
   const target = warHolding(wars, draft.from)
-  if (!target) return holFail('noperiod', `No leave period covers ${holDate(draft.from)} yet.`)
+  if (!target) {
+    /* a period that starts inside the dates: no period made later can take them whole, so they are never "not yet" */
+    const inside = wars.map(w => w.period).filter(p => p.start > draft.from && p.start <= draft.to).sort((a, b) => (a.start < b.start ? -1 : 1))[0]
+    if (inside) return holFail('crosses', `Those dates run into ${holDate(inside.start)}, the start of the leave period "${inside.name}" — add each part to its own period.`)
+    return holFail('noperiod', `No leave period covers ${holDate(draft.from)} yet.`)
+  }
   if (draft.to > target.period.end) return holFail('crosses', `Those dates run past ${holDate(target.period.end)}, the end of the leave period "${target.period.name}" — add each part to its own period.`)
   const base = source && source === target ? cleared! : target.period
   const line = freeEventLine(base, state.eventRows, draft.from, draft.to)

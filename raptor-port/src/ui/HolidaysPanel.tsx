@@ -323,8 +323,21 @@ export function HolidayForm({ line, year, onClose }: {
      closes it and drops what was typed, until G1 asks first, D3349); a holiday refused because no leave period covers it
      is still held here, waiting, so it still counts */
   const [touched, setTouched] = useState(false)
-  /* refused because no leave period covers its first day: it is kept, and saved by itself once one does */
-  const [waiting, setWaiting] = useState(false)
+  /* WHAT THE LAST SAVE CAME TO, till the next change of the form: refused, or kept because no leave period covers its dates (it is then
+     saved by itself once one does). Never the sentence: what stands in the way is asked of the writer at every paint (`ans`), so an
+     Event row freed on the grid behind takes the refusal away, and the days are named again before the Save that will go through */
+  const [asked, setAsked] = useState<'' | 'refused' | 'kept'>('')
+  /* what a save would hold, or the sentence that says what is missing */
+  const draft = (): HolidayDraft | string => {
+    if (!range) return 'Pick its day — or its first and last day — on the calendar.'
+    const d: HolidayDraft = { kind, name, from: range.from, to: range.to }
+    if (line ? shortTouched : short.trim() !== '') d.short = short
+    return d
+  }
+  const held = draft()
+  const ans: HolidayResult = typeof held === 'string' ? { ok: false, reason: 'bad', message: held } : holidayCheck(held, line)
+  const waiting = asked === 'kept' && !ans.ok && ans.reason === 'noperiod'
+  const why = err || (asked && !ans.ok ? ans.message : '')
   /* …and which kind of holiday it is: a new one, a changed one, or a new one kept waiting for a leave period. The guard's
      note named the form by it ("cancel the new holiday, or create its leave period" — D2729) until KR-5 took those words
      out; nothing reads it now — kept for G1-1 (KR-5 brief, Part B; ui/guard.ts workSay) */
@@ -337,58 +350,54 @@ export function HolidayForm({ line, year, onClose }: {
     + (JSON.stringify(range) !== JSON.stringify(base.range) ? 1 : 0) })
   /* any edit takes the last complaint — and the last "Saved" note — down: they were about what the form held then. And
      it ends a wait: what is saved by itself is only ever what the form held when he pressed Save */
-  const edit = () => { setErr(''); setSaved(''); setWaiting(false); setTouched(true) }
-  /* what a save would hold, or the sentence that says what is missing */
-  const draft = (): HolidayDraft | string => {
-    if (!range) return 'Pick its day — or its first and last day — on the calendar.'
-    const d: HolidayDraft = { kind, name, from: range.from, to: range.to }
-    if (line ? shortTouched : short.trim() !== '') d.short = short
-    return d
-  }
-  const refused = (r: HolidayResult): boolean => {
-    if (r.ok) return false
-    setErr(r.message); setWaiting(r.reason === 'noperiod')
-    return true
-  }
+  const edit = () => { setErr(''); setSaved(''); setAsked(''); setTouched(true) }
   /* eslint-disable react-doctor/no-adjust-state-on-prop-change -- Save is pressed by him, or once by the wait below the
      moment a period covers the day (THE WAIT): the press he already made, carried out — not state set after a prop
      changed; the form shows what that Save said, as it would have at his press */
   const save = (more: boolean) => {
     setPressed(true)
     const d = draft()
-    if (typeof d === 'string') { setSaved(''); setWaiting(false); setErr(d); return }
-    if (refused(line ? holidayChange(line, d) : holidayAdd(d))) { setSaved(''); return }
-    setWaiting(false)
+    setErr('')
+    const r: HolidayResult = typeof d === 'string' ? { ok: false, reason: 'bad', message: d } : line ? holidayChange(line, d) : holidayAdd(d)
+    if (!r.ok || typeof d === 'string') { setSaved(''); setAsked(!r.ok && r.reason === 'noperiod' ? 'kept' : 'refused'); return }
+    setAsked('')
     if (!more) { onClose(); return }
     /* "Save and add another": the kind stays, the calendar is on the month of the day after with nothing picked, the
        name and its short form are cleared */
     const next = addDays(d.to, 1)
-    setErr(''); setSaved(`Saved: ${name.trim() || holidayWord(kind)}, ${when(d.from, d.to)}.`)
+    setSaved(`Saved: ${name.trim() || holidayWord(kind)}, ${when(d.from, d.to)}.`)
     setName(''); setShort(''); setShortTouched(false); setRange(null); setAnchor(next); setCalKey(k => k + 1); setTouched(false)
     setBase({ kind, name: '', short: '', range: null })
   }
   /* eslint-enable react-doctor/no-adjust-state-on-prop-change */
-  const remove = () => { if (line && !refused(holidayRemove(line))) onClose() }
+  const remove = () => {
+    if (!line) return
+    const r = holidayRemove(line)
+    if (r.ok) onClose()
+    else { setAsked(''); setErr(r.message) }
+  }
 
   /* THE WAIT. While it waits, the run of uncovered dates its first day sits in is read at every paint (Days repaints on
-     the war's signal); the moment there is none — a period now holds that day — the same Save is pressed for him.
-     Refused again for another reason (the period ends before its last day), it says so and stops waiting. */
+     the war's signal); the moment a period holds its dates, the same Save is pressed for him. Refused by then for another reason
+     (a period made inside its dates), it says so and stops waiting for good: a later change elsewhere never saves it unasked. */
   const gap = waiting ? gapOf(from) : null
-  /* only a public holiday moves OIL — an Off day earns nothing (D21) */
-  /* …and only on days that can take it: a Save refused for its dates (every Event row used, past the period's end) puts no day out of date.
-     No period yet is no such refusal, as it is kept and saved once one is made (unless its last day has a period of its own, which no new one can take in); nor is a box to put right (a name, On grid), so the dates alone are asked */
-  const noPeriod = (from: string, to: string) => { const c = holidayCheck({ kind, name: '', from, to }, line); return !c.ok && c.reason === 'noperiod' }
-  const takes = (r: Range) => holidayCheck({ kind, name: '', from: r.from, to: r.to }, line).ok || (noPeriod(r.from, r.to) && noPeriod(r.to, r.to))
-  const outdate = kind === 'ph' && range && takes(range) ? outOfDateSaid(holidayOutOfDate(range.from, range.to)) : ''
-  const coveredNow = waiting && validIso(from) && !gap
+  /* only a public holiday moves OIL — an Off day earns nothing (D21) — and only on days that can take it: dates a Save would refuse
+     (every Event row used, a period's edge inside them) put no day out of date. Dates no period covers yet are no such refusal, as they are
+     kept and saved once one is made; nor is a box to put right (a name, On grid), so the dates alone are asked */
+  const dates = kind === 'ph' && range ? holidayCheck({ kind, name: '', from: range.from, to: range.to }, line) : null
+  const outdate = range && dates && (dates.ok || dates.reason === 'noperiod') ? outOfDateSaid(holidayOutOfDate(range.from, range.to)) : ''
+  const now = ans.ok ? 'ok' : ans.reason
   useEffect(() => {
-    if (coveredNow) save(false)
+    if (asked !== 'kept' || now === 'noperiod') return
+    if (now === 'ok') save(false)
+    // eslint-disable-next-line react-doctor/no-adjust-state-on-prop-change -- the wait he asked for ends for good the moment a period makes it impossible: read off `now` alone it would start again by itself once that period went, and save a holiday nobody was still told is kept
+    else setAsked('refused')
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fires on the moment of cover; `save` is this paint's own
-  }, [coveredNow])
+  }, [asked, now])
   const createYear = () => {
     const y = from.slice(0, 4)
-    const why = createWhy(createOilPeriodFor(y), y)
-    if (why) { setWaiting(false); setErr(why) }
+    const no = createWhy(createOilPeriodFor(y), y)
+    if (no) { setAsked(''); setErr(no) }
   }
 
   /* its ✕ and Escape ask "Discard what you typed?" at two boxes changed, Cancel never (his D3413 140 A — FloatWindow's `asks`) */
@@ -438,15 +447,15 @@ export function HolidayForm({ line, year, onClose }: {
         <RangePicker key={calKey} testid="holcal" anchor={anchor} value={range} onChange={r => { edit(); setRange(r) }} />
       </div>
 
-      {/* THE FORM'S ONE STATUS ROW — why the last Save was refused, until the next press; else R32: the published days, named before the save in the form's own
-          status line (no new kind of mark — D1625); else "Saved". Its room is kept while a public holiday is lit, and from the first Save on, said or not, as in the Leave War's event window: on a phone
+      {/* THE FORM'S ONE STATUS ROW — why the last Save was refused, as long as that is true or until the next change; else R32: the published days, named before the save in the form's own
+          status line (no new kind of mark — D1625); else "Saved". Its room is kept while a public holiday is lit, and from the first Save on, said or not: on a phone
           a line coming or going slid the dates 20px under the finger, and a quick second press took another date (28 Dec 26; the rule of 2 Sep 26) */}
-      {err && !(waiting && outdate) ? <p className="every-err kept" data-testid="hol-err" role="alert">{err}</p>
+      {why && !(waiting && outdate) ? <p className="every-err kept" data-testid="hol-err" role="alert">{why}</p>
         : outdate ? <p className="hol-saved kept" data-testid="hol-outdate" role="status">{outdate}</p>
           : saved ? <p className="hol-saved kept" data-testid="hol-saved" role="status">{saved}</p>
             : (kind === 'ph' || pressed) && <p className="hol-saved kept" />}
       {/* kept for want of a period, with a box of its own below: the days are still to be named, as it saves itself once there is one */}
-      {err && waiting && outdate && <p className="every-err" data-testid="hol-err" role="alert">{err}</p>}
+      {why && waiting && outdate && <p className="every-err" data-testid="hol-err" role="alert">{why}</p>}
       {waiting && gap && (
         <div className="hol-wait">
           {/* his D2900 (settling D2837's words): the waiting holiday is held only by this open form — its ✕, the Calendar's ✕
