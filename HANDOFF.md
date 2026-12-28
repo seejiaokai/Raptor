@@ -26,7 +26,7 @@ the later merge keeps both (D78).
 - **This branch holds notes only,** and goes in with the next job's merge: the next chat on this work merges `claude/checks-notes-635` into its own branch first, then removes this block.
 - **To see once:** `main`'s own check of the merge (run 52287067830) green, and Vercel built or refused by its daily limit.
 - **Next, in this order:**
-  1. [LW-APPROVALS-PHONE-FLAKE], a job of its own that changes the app (a card stands on his screen, in chat 635): the Leave War's phone grid goes blank for a moment; with it the double tap on "Open for bidding". A fresh Fable finds the cause. It must be live before the next.
+  1. [LW-APPROVALS-PHONE-FLAKE], a job of its own that changes the app (he was given its opening line in chat 635): the Leave War's phone grid goes blank for a moment; with it the double tap on "Open for bidding". A fresh Fable finds the cause. It must be live before the next.
   2. [RED-MAIN-REFUSED], step 2 of [CHECKS-EACH-MERGE]'s four; then the wider split and the notes (the order: `raptor-port/docs/superpowers/plans/2026-12-28-checks-each-merge-order.md`).
 - **Work files:** D:/raptor-work/635-checks/. **Records:** `raptor-port/docs/superpowers/briefs/2026-12-28-checks-step1-redesign.md` (the reads, the trial, what was accepted).
 - **Open questions for him:** none · **Rulings:** none new; D4704 to D4719 were set aside for this job and none is used · **Walk:** none, no app change · **Next chat number:** 639 (two chats are titled 638; check the live titles) · **Model:** Opus 5.6, high.
