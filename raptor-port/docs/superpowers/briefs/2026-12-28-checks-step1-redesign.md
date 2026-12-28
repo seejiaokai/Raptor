@@ -25,6 +25,20 @@ cause and redesign (D4340). The first reads: `2026-12-28-checks-step1-build-read
 - 31 rules were taken out in turn: a test went red for 29; the other two showed the condition that was then left out.
 - Tried on real runs: 51961627092 (its recovery named), 52242896841 (cancelled whole: nothing), 48833907609 (cut off at its limit: named).
 
+## The trial (the plan's §7), on pull request 1098, 28 Dec 26, 10:00 to 11:13 UTC
+
+GitHub's answers on whether it could be merged were read both ways it gives them, every 2 seconds for 3 minutes after a mark, then every 15. Nothing was merged.
+1. **A quick run** (52271105543): 6 minutes 15 seconds, the quick parts only, no "checks passed" on its commit.
+2. **A test broken on purpose in a slow part** (52272437363): green as a draft. A step of the list's job failing on purpose: GitHub lists the job as passed.
+3. **Marked ready with that test in and the document check green** (52273778023): the full check began by itself 3 seconds on. 142 readings, all BLOCKED, to its
+   red end. (An earlier read had seen "unstable" before "checks passed" answered: not met once.)
+4. **Marked ready while the quick run went** (52278074835, then 52278340723): BLOCKED at every reading, the quick run cancelled, the full one begun by itself; it went red on
+   the planted test alone.
+5. **Its failed part run again, no file changed:** BLOCKED until "checks passed" was green, CLEAN at that very reading. The planted test and its part were named on
+   the run's page and by `unsteady.mjs list`, once each.
+6. A change to a document a test reads, or to a guard, counts as an app change: the script's tests.
+Not tried: a real merge; a part cut off at its own limit inside a whole run.
+
 ## Astra 1, the gate
 
 NOT READY

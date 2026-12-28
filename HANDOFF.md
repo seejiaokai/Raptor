@@ -21,19 +21,19 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/checks-each-merge-631 -->
-### CHAT 635 — GITHUB'S CHECKS AT EACH MERGE, STEP 1: built and read; the trial's end, the last full check and his look to come — written 28 Dec 26, 19:00 (compacted once, about 17:50) — verify before use
+### CHAT 635 — GITHUB'S CHECKS AT EACH MERGE, STEP 1: built, read and tried; pull request 1098 waits for his "merge live" — written 28 Dec 26, 19:20 (compacted once, about 17:50) — verify before use
 - **Where it started:** chat 631 designed it and he ruled D4700 to D4703, "all as recommended". Chat 635 has step 1 of [CHECKS-EACH-MERGE] only: quick checks while a job is fixed (D4701).
-- **Shipped:** nothing live. Pull request 1098.
-- **The plan, version 4, cleared** (V-0aafbf76; its slip `.claude/plan-clearances/V-0aafbf76.md`): `raptor-port/docs/superpowers/plans/2026-12-28-checks-step1-plan.md`. Its §3.4 and §6 are overtaken by a fresh Fable's redesign (D4340): `raptor-port/docs/superpowers/briefs/2026-12-28-checks-step1-redesign.md`, whose head says what was done with every finding; the first reads: `…-build-reads.md` beside it.
-- **The trial (§7), in GitHub's own answers:** a quick run 6 minutes 15 seconds, never the name GitHub requires; marked ready with a test broken on purpose in a slow part, "blocked" at every one of 142 readings, ended red; marked ready while the quick run went, "blocked" at every reading, the quick one cancelled. **To finish:** the second run's failed parts run again (the planted test passes on a second try and must be named on the run's page and by `node raptor-port/scripts/ci/unsteady.mjs list`); then the planted test out.
+- **Shipped:** nothing until pull request 1098 is merged (`gh pr view 1098 --json state,mergedAt`); then all of step 1.
+- **What it is:** a draft pull request gets a quick check (about 6 minutes) and can never be merged; marked ready it gets the full one by itself. What fails and then passes with no app file changed is named on the run's page and by `node raptor-port/scripts/ci/unsteady.mjs list`. How a chat uses it: `raptor-port/docs/shipping-steps.md` §"The loop, change by change".
+- **The plan, cleared** (V-0aafbf76): `raptor-port/docs/superpowers/plans/2026-12-28-checks-step1-plan.md`; its §3.4 and §6 are overtaken by `raptor-port/docs/superpowers/briefs/2026-12-28-checks-step1-redesign.md` (a fresh Fable's redesign, D4340; every read, what was taken and what was accepted and why; the trial's results).
 - **Next, in this order:**
-  1. The planted test out (`raptor-port/src/trial-635.test.ts`, its commit begins "TRIAL 635"): it must not be in the branch when he looks.
-  2. The last reads' findings mended (reports and orders: D:/raptor-work/635-checks/, its `state.md` says how far).
-  3. A draft while fixing, `main` brought in, then `gh pr ready 1098`: the last full check, green.
-  4. His look and "merge live". Once live: one line to every running chat (D4401), naming the open drafts 884, 1021, 1022, 1076; the next handoff removes the block of `claude/report-notes-616` (merged).
-- **To tell him:** no real merge is tried in the trial (§7, last paragraph); one of the three unsteady tests was not mended, and why; the grid fault [LW-APPROVALS-PHONE-FLAKE] (its evidence `raptor-port/docs/superpowers/briefs/2026-12-28-grid-goes-blank-after-approvals.md`) must be mended before [RED-MAIN-REFUSED], a job of its own that changes the app: a fresh Fable for the cause.
+  1. The last full check of pull request 1098 green on its last commit, then his look and "merge live"; the four merge steps.
+  2. Once live: one line to every running chat (D4401), naming the open drafts 884, 1021, 1022, 1076: a draft now gets a quick check only. The next handoff removes the block of `claude/report-notes-616` (merged) and this one.
+  3. [LW-APPROVALS-PHONE-FLAKE], a job of its own that changes the app: a fault, not a test's: the Leave War's phone grid goes blank for a moment (evidence `raptor-port/docs/superpowers/briefs/2026-12-28-grid-goes-blank-after-approvals.md`). A fresh Fable finds the cause. It must be live before the next.
+  4. [RED-MAIN-REFUSED], step 2 of the four; then the wider split and the notes (the order: `raptor-port/docs/superpowers/plans/2026-12-28-checks-each-merge-order.md`).
+- **To tell him with the look:** no real merge was tried in the trial; two of the three unsteady tests were steady already and the third is the fault of 3.
 - **Branch:** `claude/checks-each-merge-631`; worked on in D:/raptor-work/chats/Raptor/confident-lovelace-5df57f; work files D:/raptor-work/635-checks/.
-- **Open questions for him:** none. **Settled with other chats:** none open; chat 630's send-back hook is in force (a report with `Walk:` and `Not checked:` carries `report.mjs`'s print).
+- **Open questions for him:** none but his look. **Settled with other chats:** none open; chat 630's send-back hook is in force (a report with `Walk:` and `Not checked:` carries `report.mjs`'s print).
 - **Rulings:** none new; D4704 to D4719 are this job's to use · **Walk:** none, no app change · **Next chat number:** 636 (check the live titles) · **Model:** Opus 5.6, high.
 <!-- /now -->
 
