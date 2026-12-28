@@ -137,6 +137,21 @@ for (const [type, half] of [['OD', 'am'], ['OML', 'pm']] as const) it(`all days 
   expect(awards(PISTON)).toEqual([[], [0.5], [0.5], [0.5], []])
 })
 
+it('all days of an OD, Grant OIL opened on the day alone and the Duration pressed after: "All 3 days" takes the Duration lit then', () => {
+  signInAs('saber')
+  fileAbsence(PISTON, 'OD', DAYS[1], DAYS[3])
+  act(() => { notify() })
+  opened(PISTON, 2)
+  click('scope-day')
+  click('bid-oil')
+  click('portion-am')
+  expect(give(), 'a Duration pressed with the days unchanged moves nothing').toBe('Give FO')
+  click('scope-all')
+  expect(give()).toBe('Give HO')
+  click('oil-give')
+  expect(awards(PISTON)).toEqual([[], [0.5], [0.5], [0.5], []])
+})
+
 it('several days open with no reason and no giver, whatever the day tapped holds: nobody chose them for the others (D1394); the one day keeps its own', () => {
   signInAs('saber')
   act(() => { expect(setDayAward(PISTON, DAYS[1], 1, { note: 'Sat sim', givenBy: 'Boss' })).toBeNull() })
