@@ -30,11 +30,11 @@ It reads the last message and the folder where part A keeps its prints (`~/.clau
 
 **What the chat is told.** First, which of the two:
 - `This closing report has no print of the program's (his D4643).`
-- `The print in this message is not one that the program made in the last 15 minutes, line for line (his D4643). Each of its lines must stand whole, on a line of its own, outside a code box.`
+- `The print in this message is not one that the program made in the last 15 minutes, line for line (his D4643).`
 
-Then, for both: `Run: node <the program's full path> <the number of every pull request it speaks of; none if there is none>, with --test "<words of its title>" for each test it says was written. Put right whatever the print contradicts. Paste the print in unchanged, above what he does next, and send the WHOLE message again, its links and question too: he reads only the last one. No second notification to his phone. If the program does not run, write NOT CHECKED and why in its place. If this is no closing report, or the print is only an example, send the same message again as it was. You are asked once.`
+Then, for both: `Run: node "<the program's full path>" <the number of every pull request it speaks of; none if there is none>, with --test "<words of its title>" for each test it says was written. Put right whatever the print contradicts. Paste the print in unchanged, above what he does next, each of its lines whole and on a line of its own, never in a code box, and send the WHOLE message again, its links and question too: he reads only the last one. No second notification to his phone. If the program does not run, write NOT CHECKED and why in its place. If this is no closing report, or the print is only an example, send the same message again as it was. You are asked once.`
 
-The path is worked out from the hook's own place: every chat's hooks run from the main folder, and 16 of the 23 chat folders on his PC do not hold the program yet. It reads the folder the chat stands in all the same.
+The path, in quotes and with forward slashes so that either shell takes it, is worked out from the hook's own place: every chat's hooks run from the main folder, and 16 of the 23 chat folders on his PC do not hold the program yet. It reads the folder the chat stands in all the same.
 
 **The setting:** one more entry under `Stop` in `.claude/settings.json`, written like the code check's (no file or no `node`: nothing happens), 10 seconds at most, no message while it runs; the file's own description gets a sentence.
 
