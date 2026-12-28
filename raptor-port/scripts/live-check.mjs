@@ -86,7 +86,7 @@ function checksPart(f, runs) {
   if (!runs) return unread
   const g = gate(f, runs), r = decides(runs), on = f.shown?.holds
   if (on && !r) return wait('the check of the version shown, ' + short(f.shown.sha) + ', is not listed yet')
-  return { ...g, say: (r && r.sha !== f.sha ? 'of a later merge, ' + short(r.sha) + ': ' : '') + g.say + (on && g.state === 'bad' ? '; the link already shows it' : '') }
+  return { ...g, say: (r && r.sha !== f.sha ? 'of a later merge, ' + short(r.sha) + ': ' : '') + g.say + (on && g.state === 'bad' ? (r.sha === f.shown.sha ? '; the link already shows it' : '; the link shows ' + short(f.shown.sha) + ', from before it') : '') }
 }
 function linkPart(f, runs) {
   if (!f.link || !runs || f.shown === null) return unread
@@ -96,7 +96,7 @@ function linkPart(f, runs) {
   const p = publishing(f, passed); return on ? { ...p, say: 'serves it, but the checked version is still to come: ' + p.say } : p
 }
 function publishing(f, passed) {
-  const at = f.link.findIndex(r => r.title === after(passed)); if (at < 0) return wait('not started yet')
+  const at = f.link.findIndex(r => r.event === 'workflow_run' && r.title === after(passed)); if (at < 0) return wait('not started yet')
   const later = f.checks.slice(0, f.checks.indexOf(passed)).some(going) // a later merge's own publishing then takes the place of a cancelled one
   const g = gate({ ...f, tip: later ? null : f.tip }, f.link.slice(0, at + 1).filter((r, i) => i === at || r.event === 'workflow_dispatch'))
   return g.state === 'ok' ? wait('published, but the address still shows the page before it') : g.state === 'bad' ? bad('its publish step ' + g.say) : g
@@ -198,7 +198,8 @@ export function asker(repo, site, sha, ask = gh, get = fetch) {
   const compared = async () => { const got = (await api(`${R}/compare/${sha}~1...${sha}`))?.files; return got ? [...names(got), ...(got.length >= 300 ? [MORE] : [])] : null }
   const allFiles = async () => { const all = []; for (let page = 1; page <= 10; page++) { const got = page === 1 ? commit.files : (await api(`${R}/commits/${sha}?page=${page}`))?.files; if (!got) return null; all.push(...got); if (got.length < 300) return all.length ? names(all) : compared() } return null }
   /* what the link shows: the record as the public address answers it, in the very bytes the publisher writes; false where it has none, null not
-     read. Its bytes, not text(), which would drop a mark at their start. The query is new each time: the address keeps an answer ten minutes */
+     read. Its bytes, not text(), which would drop a mark at their start. GitHub keeps an answer up to ten minutes, whatever the query, and
+     clears it when its own page build ends; no-store keeps this PC from doing the same */
   const record = async () => {
     const text = await get(`${site}${RECORD}?live-check=${Date.now()}`, { cache: 'no-store', signal: AbortSignal.timeout(20_000) })
       .then(async r => (r.status === 404 ? false : r.ok ? new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await r.arrayBuffer()) : null)).catch(() => null)

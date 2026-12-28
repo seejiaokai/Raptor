@@ -2,6 +2,8 @@
 
 Item: `OUTSTANDING.md` [MAIN-REPEAT-RUN]. His ruling: D4638. Why a redesign: the same kind of wrong `LIVE` came back after the first one, so a fresh Opus and a fresh Astra each redesigned the piece, blind to each other, and the chat picked the Opus one (D4597). It replaces the `live-check.mjs` part of `2026-12-28-faster-checks-plan.md` §4, and that section's "`mainLinkGo` is not changed".
 
+Files it changes: .github/workflows/pages.yml, .github/workflows/deploy.yml, raptor-port/scripts/live-check.mjs, raptor-port/scripts/pages-publish.mjs, raptor-port/scripts/ci/early-link.mjs, raptor-port/scripts/ci/gh-stand-in.mjs
+
 ## The cause
 - The check asked "did some run that holds this merge pass?" and then mended the answer for what the link shows. Each wrong `LIVE` came through a mend that was missing.
 - The publisher put up the newest notes commit after a checked merge. That commit never has a check of its own, and finding it needed a list of files, which GitHub cuts at 300.
@@ -59,3 +61,7 @@ All by D4638: "the link shows any other merge only once that check passes".
 - The run's name on a real run of `pages.yml` (the documentation allows it). If it were missing, LIVE would still be right, and a failed publishing would wait to the stop.
 - Runs from before this change keep the old group when started again.
 - A record on the branch that is not in the publisher's own bytes, which only a hand could leave, stops the ordinary way, loudly, until an early update writes a new one.
+
+## What the readers of the code found (28 Dec 26; Astra and a fresh Opus, blind)
+Both accept the design; no way to a wrong page or a wrong LIVE. Mended, each with a test: a run of another event carrying the publishing run's name was taken for it; a later merge's failure was worded as if that version were on the link; the guard "a listed run whose place on `main` could not be read makes the list not read" had no test.
+Known, and left: a merge from before this change, published by hand after it, runs its own older publisher; the page's own address follows GitHub's page build, which every newer preview push replaces before it ends (on 28 Dec one such build took 34 minutes to come), so "within minutes" is at the mercy of that queue.

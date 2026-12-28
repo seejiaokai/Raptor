@@ -156,6 +156,12 @@ test('main\'s newest commit is read, and Vercel\'s word on the merge\'s own comm
   const f = await asked().facts(); assert.equal(f.tip, M); assert.deepEqual(f.vercel, [{ state: 'success', text: 'Deployment has completed', own: true }])
   assert.equal((await judged(asked({ 'git/ref/heads/main': null }))).result, 'live', 'not read, it holds nothing up')
 })
+test('a listed run whose place on main could not be read makes the whole list not read: it is never dropped without a word', async () => {
+  const row = (id, sha, status, conclusion) => ({ id, head_sha: sha, event: 'push', run_attempt: 1, display_title: 'x', status, conclusion, created_at: '2026-12-24T17:13:00Z', run_started_at: '2026-12-24T17:13:00Z', updated_at: '2026-12-24T17:20:00Z' })
+  const runs = JSON.stringify({ workflow_runs: [row(9, LATER, 'in_progress', null), row(1, M, 'completed', 'cancelled')] })
+  const r = await judged(asked({ [`compare/${M}...${LATER}`]: null, 'deploy.yml': runs }))
+  assert.equal(r.result, 'waiting'); assert.equal(part(r, 'checks').state, 'unread')
+})
 test('one answer that fails is not read, never a problem and never done; and it is asked again', async () => {
   for (const k of ['deploy.yml', 'docs-guard.yml', 'pages.yml', '/status']) {
     let first = true; const good = github(), a = asked({ [k]: p => { if (first) { first = false; return null } return good(p.split(' ')) } })
@@ -209,6 +215,13 @@ test('its publishing is known by the name of the check it follows, never by the 
   for (const r of others) {
     says({ link: [r] }, 'waiting', 'GitHub link', 'wait', /not started yet/)
     says({ link: [of('workflow_run', mine), r] }, 'problem', 'GitHub link', 'bad', /its publish step ended in failure/)
+  }
+  // another event's run under the very same name (a pull request's run shows its title) is not it, whichever stands first and however it ended
+  const its = (status, c) => ({ ...run(M, status, c, '17:30', '17:31'), event: 'workflow_run', title: mine, published: null })
+  for (const event of ['pull_request', 'push']) {
+    says({ link: [of(event, mine, 'skipped'), its('in_progress', null)] }, 'waiting', 'GitHub link', 'wait', /running/)
+    says({ link: [of(event, mine, 'success'), its('completed', 'failure')] }, 'problem', 'GitHub link', 'bad', /its publish step ended in failure/)
+    says({ link: [of(event, mine)] }, 'waiting', 'GitHub link', 'wait', /not started yet/)
   }
   // hours late, or skipped although its check passed, it is this merge's all the same
   says({ now: at('21:00'), link: [of('workflow_run', mine, 'failure', '20:00')] }, 'problem', 'GitHub link', 'bad', /ended in failure/)
@@ -487,6 +500,11 @@ test('the address is held to the record byte for byte: a mark at its start, whic
   const marked = new Uint8Array([0xef, 0xbb, 0xbf, ...new TextEncoder().encode(words(M))]), torn = new Uint8Array([...new TextEncoder().encode(words(M)), 0xff])
   for (const [what, bytes] of Object.entries({ 'a mark': marked, 'bytes that are no text': torn })) assert.equal(part(await judged(asked({}, address(bytes))), 'GitHub link').state, 'unread', what)
   assert.equal((await judged(asked({}, address(new TextEncoder().encode(words(M)))))).result, 'live')
+})
+test('a later merge\'s failure names the version the link really shows', () => {
+  const checks = [run(LATER, 'completed', 'failure', '17:31', '17:44'), run(M, 'completed', 'cancelled', '17:13', '17:31')], said = `the link shows ${M.slice(0, 9)}, from before it`
+  says({ checks, link: [early()], tip: LATER }, 'problem', 'checks', 'bad', new RegExp('^of a later merge, 438637c1a: ended in failure; ' + said + '$'))
+  says({ checks, link: [], shown: record(LATER), tip: LATER }, 'problem', 'checks', 'bad', /ended in failure; the link already shows it$/)
 })
 test('the record\'s commit counts only if it holds the merge', async () => {
   says({ shown: OLDER, link: [] }, 'waiting', 'GitHub link', 'wait', /not started yet/)
