@@ -16,8 +16,9 @@ import { accountByName, accountsLoad, addPersonAndAccount, saveAccess, setMaster
 import { addUnit, removeGrant, setGrant, unitsLoad } from '../state/units'
 import { switchRoleView } from '../state/store'
 import { CURPAGE, setPage } from '../state/view'
+import { HOOKS } from '../engine/hooks'
 import { UNIT } from '../engine/unitview'
-import { globalUndo } from '../undo/timeline'
+import { globalRedo, globalUndo } from '../undo/timeline'
 import { noAdminLine } from './squadrons-model'
 import { openAdminUsers } from './adminopen'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -271,6 +272,32 @@ describe('"Make an admin on 150 →": 150\'s Admin → Users, whole and at its t
     ok(globalUndo())
     await s.answer(true); await waited()
     expect([UNIT, row(u151), usersOpen()]).toEqual(['u142', null, false])
+  })
+})
+
+describe('"+ New squadron", the admin picked for "Give Plan to" no longer one the list offers', () => {
+  const pick = () => ($('#sqNewAdmin') as HTMLSelectElement).value
+  const says = () => $('#sqNewNote')!.textContent
+  /* the walk of 28 Dec 26 (its D2): Osprey made an admin, picked, and that step undone with the form open. The box went back
+     to "Pick an admin…" while the sentence still gave him the Plan, and Save said "This change could not be saved."
+     (an undone value never returns by itself: his D4360, 22 Dec 26) */
+  it('the box, the sentence and Save all say nobody is picked, after a Redo too; another pick saves', async () => {
+    const osprey = ACCT.osprey
+    await app('saber')
+    await doing(() => { ok(saveAccess(osprey, { role: 'admin' })) })
+    await goAdmin('Squadrons'); await press($('#sqNew'), '+ New squadron')
+    await typeIn('#sqNewNum', '151'); await typeIn('#sqNewAdmin', osprey)
+    expect([pick(), says()], 'SET-UP').toEqual([osprey, "Osprey gets Plan of 151, full access to it, but cannot make its admins. Once saved, make one on 151's Admin → Users."])
+    await doing(() => { ok(globalUndo()) })
+    await goAdmin('Squadrons')
+    expect([pick(), says()]).toEqual(['', "The admin you pick gets Plan of 151, full access to it, but cannot make its admins. Once saved, make one on 151's Admin → Users."])
+    await press($('#sqNewSave'), 'Save')
+    expect(vi.mocked(HOOKS.toast).mock.calls.at(-1)).toEqual(['Pick an admin to give Plan to.', 'warn'])
+    await doing(() => { ok(globalRedo()) })
+    await goAdmin('Squadrons')
+    expect([pick(), says()!.startsWith('The admin you pick gets Plan of 151')]).toEqual(['', true])
+    await typeIn('#sqNewAdmin', ACCT.kestrel); await press($('#sqNewSave'), 'Save')
+    expect([...document.querySelectorAll('#sqList .acc-name')].map(e => e.textContent)).toContain('151')
   })
 })
 

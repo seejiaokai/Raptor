@@ -252,6 +252,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [INPUT-WALK-SMALL-FINDS] — eight small things the second walk of the input window met (a question out of sight, a note that blames the dates); none loses anything.
 - [HOLIDAY-SAVE-REFUSED-QUIET] — a holiday the app refuses to save would be reported as saved; first find whether anyone can meet it.
 - [UNDO-SMALL-ONES] — iPhone typing at Undo, untrue displays, nine unsure (his D4360); after [UNDO-BOXES-FOLLOW].
+- [FIRST-ADMIN-WALK-LEADS] — eleven small, older things the walk of 28 Dec met on Users, the Undo and the Leave War.
 - [INPUT-CHOICE-POPUP] — the box asking which change to keep, for somebody else's change: its new design, and on the schedule too; at the database step.
 - [UNDO-NAMES-PART] — the Undo note names which part of an input it took back ("Undid: Saint's Appointment, remarks"); Inputs only, later, by his word.
 - [LW-FILE-OTHER-SQN-OIL] — several men of another squadron filed at once on the Leave War: the OIL question opens for the first of them only (read in the code, not yet run).
@@ -5016,6 +5017,21 @@ is untold. To name both, `holidayTodo` would split the run at each change of hol
 **What:** a box, form or window that stays open does not notice his own Undo or Redo; a later Save, or leaving the box, writes the undone value back. **The list,** his yes to all of it: `raptor-port/docs/superpowers/briefs/2026-12-22-undo-boxes-list.md` (group 1; OIL first). Read in the code by five readers, none pressed: a failing test first, each. Of his six, "a squadron's place" was read again and is no fault (a move starts tomorrow, the row shows today's place); a PLACE's name and time zone, on the same page, is.
 **The design,** one shared part and builders who never touch the same file: `raptor-port/docs/superpowers/plans/2026-12-22-undo-boxes-design.md`, read by Astra and a fresh Opus. Closes [HOLIDAY-FORM-AFTER-UNDO]. High risk: OIL, the members switch, saved inputs.
 **28 Dec 26 (chat 618, the notes’ trim):** before building, the design also changes its §1 and §2: `restoresSince` hands back, for every record each step wrote, its value before and after, and the input window follows those (`raptor-port/docs/superpowers/plans/2026-12-22-msq-faults-486-fix-design-5.md`, "for the next job"). Its two tests, "two undos and redo" and "drag is not undo", are only in `D:/raptor-work/515/reads/tests3/proof.test.tsx`: keep that folder. The "Change a holiday" form left open on old values ([HOLIDAY-FORM-AFTER-UNDO]) belongs in this job (D4360).
+
+### [FIRST-ADMIN-WALK-LEADS] Small, older things the first-admin walk met (28 Dec 26, chat 643)
+Found by the ten walkers of D4720's job, none made by it, each with its code place in `D:/raptor-work/643/leads.md` (the numbers are that list's):
+- (5) Admin → Users: a quick second press on Save or Suspend opens another man's row, as the list moves up.
+- (7) An admin who is no master admin makes a Plan holder a member, then Undo: the role is back, the Plan is not (D2626), and "Undid: Ranger's role" does not say so. D2402's words, ruled and not built, would be untrue here: their builder needs this case.
+- (10) Archive then Restore: the note does not say his Plan of another squadron stays ended (D2311).
+- (16) A posting's date a year or more off prints no year: "On 3 Jan", "From Mon 3 Jan", "POSTING OUT 3 JAN" for 2028.
+- (17) A press that lets another man's waiting posting run archives or deletes him and says only its own receipt; the bell line tells it (D1547).
+- (21) An Undo from the Scheduler Board opens Users at its top, the person changed out of sight, against D672.
+- (22) "Switch back to the admin view to undo that." still stands some seconds after he has switched back.
+- (23) Leave War, JAN - DEC 27: 1 Jan wears the ring today wears (it marks the day the grid was brought to); on the phone engine some people are missing for some seconds.
+- (24) A phone on its side: Admin's list of pages is a box about 195 high that scrolls by itself.
+- (26) On a phone a row in the Archived group shows no role; a desktop shows it.
+- (29) Picking None or View on the access line moves Save up (24px on a desktop, 41 on a phone).
+**Place:** with the next job on Admin → Users; (23) with the Leave War's. A failing test first for each; what a person would see is drawn first (D1625).
 
 ### [UNDO-SMALL-ONES] iPhone typing at Undo, untrue displays, and nine unsure ones (his D4360, 22 Dec 26, chat 515) — OPEN, after [UNDO-BOXES-FOLLOW]
 

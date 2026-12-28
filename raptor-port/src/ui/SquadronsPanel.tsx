@@ -141,6 +141,10 @@ function NewSquadron(p: { onClose: () => void; onMade: (id: string) => void }) {
   useGuardOpen('newsqn', true, p.onClose, num !== '' || admin !== '' || JSON.stringify(pick) !== JSON.stringify(pick0),
     { boxes: (num !== '' ? 1 : 0) + (admin !== '' ? 1 : 0) + pickBoxes(pick, pick0) })
   const admins = firstAdminChoices(todayIso())
+  /* THE ONE PICKED IS OFFERED NO LONGER — the step that made him an admin undone with the form open (the walk of 28 Dec 26):
+     the pick goes, so the box, the line under it and Save say one thing ("Pick an admin to give Plan to."), and a Redo does
+     not bring it back (an undone value never returns by itself — his D4360). Put right while rendering, never a frame late */
+  if (admin && !admins.some(a => a.id === admin)) setAdmin('')
   const fa = admin ? accountById(admin) : undefined
   const faCs = fa ? String((PEOPLE as any)[fa.pid]?.cs ?? '') : null
   const save = () => run(addUnit(num, pickOf(pick), admin || undefined), null, r => { if (r.id) p.onMade(r.id) })
