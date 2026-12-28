@@ -12,7 +12,7 @@ import { resetSched, setDayApproved, signOf } from '../../engine/publish'
 import { stashClear } from '../../engine/weekstash'
 import { UNIT } from '../../engine/unitview'
 import { switchUnit } from '../../state/store'
-import { getState, setDayEvent, worldUnit } from '../state/store'
+import { addEventBand, deleteEvent, getState, setDayEvent, worldUnit } from '../state/store'
 import { dayFacts, publishedDaysOf } from '../sync'
 import { askLw } from './lwnav'
 import { Matrix } from './Matrix'
@@ -40,10 +40,10 @@ const el = (tid: string) => screen.getByTestId(tid)
 const press = (tid: string) => fireEvent.click(el(tid))
 const type = (tid: string, value: string) => fireEvent.change(el(tid), { target: { value } })
 const said = () => screen.queryByTestId('event-outofdate')?.textContent || null
-/* the window as a tap on a date's Event cell opens it: an empty one at once, a filled one through its small box's Edit */
-const open = (iso: string, line = 0) => {
-  if (!screen.queryByTestId(`event-${line}-${iso}`)) render(<Matrix />)
-  press(`event-${line}-${iso}`)
+/* the window as a tap on a date's Event cell opens it: an empty one at once, a filled one through its small box's Edit; `cell`: another cell's id, a merged bar's */
+const open = (iso: string, line = 0, cell = `event-${line}-${iso}`) => {
+  if (!screen.queryByTestId(cell)) render(<Matrix />)
+  press(cell)
   const edit = screen.queryByTestId('event-peek-edit')
   if (edit) fireEvent.click(edit)
   expect(el('event-sheet')).toBeTruthy()
@@ -140,6 +140,40 @@ describe('its days are the ones Save would write', () => {
     expect(said(), 'a public holiday already').toBeNull()
     press('event-scope-range'); press(`event-day-${FRI}`)
     expect(said()).toBe('Thu 16 Jul and Fri 17 Jul were published as working days. Publish them again so the crews earn OIL.')
+  })
+
+  /* (a blind scenario designer's two finds, 28 Dec 26) */
+  it('a day published AS a holiday is not called a working day when the holiday is taken off and put back', () => {
+    signInAs('saber')
+    act(() => { setDayEvent(WED, 0, 'PH') })
+    publish(WED, THU)
+    act(() => { expect(deleteEvent(0, WED)).toBe(true) })
+    expect(dayFacts(WED).kind, 'a working day today').toBeNull()
+    open(WED)
+    press(PH); expect(said(), 'it went out as a holiday').toBeNull()
+    press('event-scope-range'); press(`event-day-${THU}`)
+    expect(said(), 'Thursday alone went out as a working day').toBe('Thu 16 Jul was published as a working day. Publish it again so the crew earn OIL.')
+  })
+
+  it('"Repeat each day" names no day it would skip: one that carries a merged event on the same line', () => {
+    at142(WED, THU, FRI)
+    act(() => { addEventBand(0, THU, FRI, 'Ex Valiant') })
+    open(WED)
+    press(PH); press('event-scope-range'); press('event-mode-repeat'); press(`event-day-${FRI}`)
+    expect(said()).toBe(ONE)
+    press('event-apply')
+    expect(screen.queryByTestId('event-sheet')).toBeNull()
+    expect([WED, THU, FRI].map(d => dayFacts(d).kind), 'as said: Wednesday alone').toEqual(['ph', null, null])
+  })
+
+  it('a merged bar made a repeat over its own days names them all: its own bar is not another', () => {
+    at142(WED, THU, FRI)
+    act(() => { addEventBand(0, WED, FRI, 'Ex Valiant') })
+    open(WED, 0, `event-band-0-${WED}`)
+    press(PH); expect(said()).toBe(THREE)
+    press('event-mode-repeat'); expect(said()).toBe(THREE)
+    press('event-apply')
+    expect([WED, THU, FRI].map(d => dayFacts(d).kind)).toEqual(['ph', 'ph', 'ph'])
   })
 
   it('"This day" and "A range": it follows the dates picked, merged or repeated alike', () => {

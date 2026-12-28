@@ -8780,9 +8780,11 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   — several days: "Wed 15 Jul and Thu 16 Jul were published as working days. Publish them again so the crews earn OIL."
   One sentence for both forms (`ui/oilday.ts outOfDateSaid` over `leavewar/sync.ts holidayOutOfDate`). It stands while
   what Save would write is a public holiday, by preset, by name or by "Other…" and its Kind (with no name yet, Save would
-  write nothing and it says nothing), for the days Save would write: this day, or the dates picked. The kind is the one
-  value Save itself writes (`kindSaved`), never worked out a second time. It names its own squadron's days only (D2195),
-  never a weekend or a day already a holiday; it asks nothing and Save is not held by it. While the calendar is up a
+  write nothing and it says nothing), for the days Save would write: this day, or the dates picked, less the days a
+  "Repeat each day" skips because another merged event stands on them in that row. The kind is the one value Save itself
+  writes (`kindSaved`), never worked out a second time. It names its own squadron's days only (D2195), never a weekend or
+  a day already a holiday, and only days that WENT OUT as working days, read from the issued copy: a day published as a
+  holiday, the holiday taken off and put back, is not one. It asks nothing and Save is not held by it. While the calendar is up a
   holiday keeps the row's room, two lines, said or not: the window stands on its foot, so a row coming and going moved the
   dates by almost a whole line between two taps. Pin: `ui/eventsheet-outofdate.test.tsx`.
 - **Opening an event never changes it.** A preset is lit only when its NAME matches the text AND its kind is the event's

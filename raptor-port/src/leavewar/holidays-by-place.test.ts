@@ -13,15 +13,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { HOOKS, storeBackend } from '../engine/hooks'
 import { DAYS } from '../engine/data'
-import { setDayApproved, signOf } from '../engine/publish'
-import { initStore as raptorInitStore, resetSession, notify } from '../state/store'
+import { resetSched, setDayApproved, signOf } from '../engine/publish'
+import { initStore as raptorInitStore, loadWeek, resetSession, notify } from '../state/store'
 import { setSession } from '../state/auth'
 import { signIn, sessionFor } from '../state/accounts'
 import { moveUnit, setPlace } from '../state/units'
 import { _resetTimeline } from '../undo/timeline'
 import { installGlobalUndo } from '../state/undo-wire'
 import { projectPeople } from './state/raptorRoster'
-import { getState, holidayAdd, initStore as lwInitStore, lwHistInit, rawState, setPeople, setRole, worldUnit } from './state/store'
+import { getState, holidayAdd, initStore as lwInitStore, lwHistInit, rawState, setDayEvent, setPeople, setRole, worldUnit } from './state/store'
 import { memoryBackend, type StorageBackend } from './state/storage'
 import { dayFacts, holidayOutOfDate, nonWorkingFor, setWarWorldDoor, swapWarWorld, wireLeaveWarSync } from './sync'
 import { outOfDateSaid } from '../ui/oilday'
@@ -140,6 +140,18 @@ describe('R32 (D2184, D4215): a new public holiday names, before it is saved, it
     expect(outOfDateSaid(holidayOutOfDate(WED, THU))).toBe('Wed 15 Jul and Thu 16 Jul were published as working days. Publish them again so the crews earn OIL.')
     expect(holidayAdd(one(WED))).toEqual({ ok: true })
     expect(holidayOutOfDate(WED, WED), 'already a holiday: nothing more goes out of date').toEqual([])
+  })
+
+  it('a day that went out AS a holiday was not published as a working day, whatever the list says of it now (D4215)', () => {
+    resetSched()   // no issue kept from the case before
+    setDayEvent(WED, 0, 'PH')
+    publish(WED_DI); publish(THU_DI)
+    setDayEvent(WED, 0, '')
+    expect(nonWorkingFor('u142', WED), 'a working day today').toBe(false)
+    expect(holidayOutOfDate(WED, THU), 'Thursday alone').toEqual([{ unit: 'u142', days: [THU] }])
+    loadWeek('20/07/2026')
+    expect(holidayOutOfDate(WED, THU), 'the same read from another week').toEqual([{ unit: 'u142', days: [THU] }])
+    loadWeek('13/07/2026')
   })
 
   it('149\'s form names none of 142\'s published days: the holiday never reaches them (D2195)', () => {
