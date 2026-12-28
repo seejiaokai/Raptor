@@ -36,14 +36,15 @@ The rule gives **WALK**. He asked for the full bug check (28 Dec 26), so it is d
 - Browser: `e2e/grid-jump-leavewar.spec.ts`, four tests, 12 of 12 on the mended app (three times each, his PC). Broken on purpose, twice each: without (a) the return and the month press red ("2027-10 drawn, no day in view", the recorded blank itself), 4 of 4; without (b) the second road red, 2 of 2; without the wake its own test red, 2 of 2; nothing else red in any.
 - **A test replaced (D4503):** "on a phone the grid shown again after Approvals draws the month in view by itself (his picture, 28 Oct 26)" in `e2e/leavewar.spec.ts` looked once, after fixed waits. The return test in the new file walks the same road and asks more: a drawn day in view at every look. The wake it no longer held has its own test, on a desktop.
 - **Safari's engine** (Playwright's WebKit as an iPhone, nothing held back, the roster folded, real builds side by side): before the mend 7 of 24 month presses lost their days after showing them, after it 0 of 24 (`D:/raptor-work/642/blank-work/wk-watch.mjs`). It is not his iPhone.
-- **Not done yet:** 40 of 40 on GitHub, slowed too.
+- **On GitHub's machines** (28 Dec, run 52310178058, no retries): the return, the month press and Approvals pressed as a month lands, each 40 of 40 at full speed and 40 of 40 slowed 3 times.
+- **By real finger taps in Safari's engine, the host** (the roster folded, `D:/raptor-work/642/walk/host/calib.mjs`): the live app lost the days in 19 of 20 presses, the mended one in 0 of 40.
 
 **The double-tap guard** (`leavewar/ui/Matrix.tsx` `guardGrid`; `ui/madeat.ts`). Its moment is asked of the press by the browser's own stamp, with no timer; a press counts as fresh while one of its own events is still being heard, however late. Every pass the guard gave stands (the report's table, checked line by line against the code).
 - Failing first: `src/leavewar/ui/doubletap-busy.test.tsx`, 4 of its 5 red on the code before (run here), 5 of 5 green after. The fifth holds what must not change.
 - The eight guard test files after the mend: 121 passed.
 - Browser: three new tests, the page held busy at the chosen moment; red on the app before the mend in the investigator's run (not repeated here). Both guard files on the mended app, his PC, phone project: 36 passed, 0 failed (28 Dec, `D:/raptor-work/642/e2e-tap.log`).
 - **A test that tells time another way (D4503):** `src/leavewar/ui/doubletap.test.tsx`, "a finger's second tap 0.5 s after the close…": it used to move only the page's timers; now it moves the page's clock too. It expects the same two answers at the same two times. No test's expected answer turned.
-- **The browser tests' double tap** (`e2e/app.ts` `fingerDoubleTap`, both guard files): a finger's, 0.2 s apart by its own stamps, nothing read between.
+- **The browser tests' double tap** (`e2e/app.ts` `fingerDoubleTap`, both guard files): a finger's, 0.2 s apart by its own stamps, nothing read between. It first counted the lifts by the touch, and lost one on a busy machine (4 of 40 on GitHub, 19 of 160 watched): both taps heard before the window went, the second finger's `touchend` went to what was no longer on the page. It counts the pointer's lift now. Then all 36 tests of both files, 40 times at full speed and 40 slowed 3 times: 2,880 of 2,880 (run 52315603577, no retries).
 
 ## 4. The roll-call
 
