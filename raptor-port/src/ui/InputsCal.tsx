@@ -923,14 +923,14 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
       const r = it.rows[0]
       askedWho.current = askedOf(r)
       /* AN INPUT OF SEVERAL PEOPLE (the plan §3.13; on the one record — owner D756, D755 (3): a person in it "may always
-         withdraw himself" — the one-rule plan §4.9): whoever may delete it for everyone (its filer, the one it was
-         first filed for alone, an admin — perms.ts mayDeleteInput, asked of the RECORD) is asked about everyone; a person IN it who may not is asked
-         about himself; anyone else is told who can. "Several" is how many are in it — never how many records. */
+         withdraw himself" — the one-rule plan §4.9): whoever may delete it for everyone (its filer, everyone named in
+         it — D4760 — an admin: perms.ts mayDeleteInput, asked of the RECORD) is asked about everyone; a person IN it who may not (a shared leave,
+         the members' switch off) is asked about himself; anyone else is told who can. "Several" is how many are in it — never how many records. */
       if (it.people.length > 1) {
         const all = mayDeleteInput(r)
         if (!all && !it.people.some(p => isMe(p))) {
-          /* one body with every other door's (ui/inputedit.tsx sharedRefusal; to its filer, the switch off: D731 (8)) */
-          HOOKS.toast(sharedRefusal([r], 'delete this for everyone'), 'warn'); return
+          /* one body with every other door's (ui/inputedit.tsx sharedRefusal) */
+          HOOKS.toast(sharedRefusal(r, 'delete'), 'warn'); return
         }
         askedAll.current = all
         setDelAsk(it.key); return
@@ -942,9 +942,9 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
            find: a member files for ALL AVAIL only while it is on, D702) — `sharedRefusal`, the one body. An input of
            one named person says F3's delete line — the man, its filer while he may, an admin (his D2944; Fable's scenario
            design for the FULL check, 29 Nov 26, M1: this door still said "Only Hex or an admin …", no filer) — the one
-           body every other door says (ui/inputedit.tsx oneManRefusal). One filed for ALL AVAIL / ALL says "delete this for
-           everyone", as the input of several above and every other door do (the FULL check's walk, chat 214, W13). */
-        HOOKS.toast(isPlaceholderInput(r) ? sharedRefusal([r], 'delete this for everyone')
+           body every other door says (ui/inputedit.tsx oneManRefusal). One filed for ALL AVAIL / ALL says the shared
+           sentence, as the input of several above and every other door do (the FULL check's walk, chat 214, W13). */
+        HOOKS.toast(isPlaceholderInput(r) ? sharedRefusal(r, 'delete')
           : oneManRefusal(r, 'delete this input'), 'warn'); return
       }
       askedAll.current = false

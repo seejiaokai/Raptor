@@ -197,10 +197,6 @@ export type InputPerson = {
   /** The input's `hand` when he was put in: a scheduler's OIL switch about him made under an earlier holding reads as
    *  nothing (engine/oilev.ts pruneHandedOverDecisions). Absent = 0, in it from the filing. */
   h?: number
-  /** The input was FIRST FILED FOR HIM ALONE (his D4665, 28 Dec 26): written once, by the filing (engine/inputown.ts
-   *  markFirst), on one entry at most, and gone with it. While he is in the input he may change it for everyone
-   *  (state/perms.ts filedForOther), whoever else is added. Read through engine/inputs.ts firstOf. */
-  first?: true
 }
 
 /** One filed input (leave / away / medical / activity). */

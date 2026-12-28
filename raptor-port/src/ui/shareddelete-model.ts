@@ -3,10 +3,10 @@
    window's Delete (ui/InputWindow.tsx) and the Delete key on an opened day's line (ui/InputsCal.tsx). Each had its own words, its
    own count and its own way to take a person out until 28 Dec 26. The card itself: ui/SharedDeleteCard.tsx. No right is decided
    here: commitInput and removeInput ask state/perms.ts. */
-import { INPUTS, idsOf, inputSpanIso } from '../engine/inputs'
+import { INPUTS, idsOf, inputSpanIso, peopleOf } from '../engine/inputs'
 import { PEOPLE, isSpecial, sansOn } from '../engine/people'
 import { HOOKS } from '../engine/hooks'
-import { isMe, me } from '../state/perms'
+import { isMe, mayEditInput, me } from '../state/perms'
 import { commitInput, draftOf, howMany, removeInput } from './inputedit'
 import { peopleAZ } from './inputscal-model'
 
@@ -29,6 +29,13 @@ export const askedOf = (r: any): string => (r ? idsOf(r).map(String).sort().join
 
 /** The input as it stands now: an Undo behind an open question hands back another object for the same one. */
 export const liveOf = (r: any): any => (INPUTS.indexOf(r) >= 0 ? r : r?.iid != null ? INPUTS.find((x: any) => x.iid === r.iid) ?? null : null)
+
+/** MAY HE STILL CHANGE IT ONCE HE HAS LEFT IT (D4760, D4761): whoever filed it and an admin, never one who might only because he was named
+ *  in it. The one rule asked of the input without him; his unsaved changes are his to save after, or lost with the right. */
+export function keepsAfterLeaving(r: any): boolean {
+  const live = liveOf(r)
+  return !!live && mayEditInput({ ...live, people: peopleOf(live).filter((e: any) => !isMe(e.p)) })
+}
 
 /** HE TAKES HIMSELF OUT, by any of the three doors ("Take me out" in the window and on the Delete key's question, "Take only me out"
  *  on the warning): the one writer with everyone but him. It never becomes a delete: with nobody else left there is nothing to

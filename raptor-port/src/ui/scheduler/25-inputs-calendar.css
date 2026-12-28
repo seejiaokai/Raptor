@@ -590,10 +590,6 @@ body.in-cal{padding-bottom:0}
   .pp-puck{min-height:36px;align-items:center}
 }
 
-/* a man's own two things in a shared input he did not file, under the read-only form */
-.inped-own{display:flex;flex-direction:column;gap:8px;margin:8px 12px 0}
-.inped-own .inped-ask{margin:0}
-
 /* NARROWER THAN 390px (an iPhone SE or mini at 375, a small Android at 360) the row of D705 does not fit at its sizes
    — the gear fell alone onto a line of its own. The arrows, the name's box, Today and the row's buttons are a little
    narrower there instead, by the same figures as the SANS head (24-sans-calendar.css), so the row stays ONE line and

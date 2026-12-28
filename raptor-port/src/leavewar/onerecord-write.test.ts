@@ -200,21 +200,22 @@ describe('who may change the one record (the plan §4.9 — Fable F4, F5; D655, 
     expect(commitInput(r, { ...draftOf(r), remarks: 'mine' }, ['bane'])).toBe(true)
     expect(the().remarks).toBe('mine')
   })
-  /* D770 (owner, 12 Oct 26 — R19 put to him and ruled so): "A person who is the only named person in an input that also
-     holds ALL AVAIL or ALL reads the input and may take himself out, but does not change it for everyone — whoever filed
-     it, or a scheduler, does." NO TEST HELD THIS until the job's check (the records helper's register pass, 12 Oct 26:
-     the four cases of ui/placeholderdoors.test.tsx on "a member beside ALL AVAIL" were written before he ruled and pass
-     EITHER way). Broken on purpose — `onlyNamed` made to ignore the placeholder — this case goes red. */
-  it('the only NAMED person beside ALL AVAIL does not change it for everyone — he reads it and may take himself out (D770) (OR29)', () => {
+  /* TURNED BY HIS D4760 (29 Dec 26). D770 (12 Oct 26) had him read it and take himself out alone; everyone NAMED in it now
+     changes it for everyone, ALL AVAIL beside him or not. Nobody behind ALL AVAIL is named: he reads it. */
+  it('the only NAMED person beside ALL AVAIL changes it for everyone; once out of it, behind ALL AVAIL alone, he reads it (D4760) (OR29)', () => {
     expect(commitInput(null, D({ type: 'Duty', start: SAT }), ['bane', 'allavail'], { oil: { [SAT]: 0.5 } })).toBe(true)
     ranger()
-    const r = the('Duty'), was = copy(r)
-    expect(mayEditInput(r), 'not his to change for everyone').toBe(false)
-    expect(mayDeleteInput(r), 'nor to delete').toBe(false)
-    expect(commitInput(r, { ...draftOf(r), remarks: 'mine' }, ['bane', 'allavail']), 'a re-word is refused').toBe(false)
-    expect(copy(the('Duty'))).toEqual(was)
+    const r = the('Duty')
+    expect(mayEditInput(r)).toBe(true)
+    expect(mayDeleteInput(r)).toBe(true)
+    expect(commitInput(r, { ...draftOf(r), remarks: 'mine' }, ['bane', 'allavail']), 'a re-word').toBe(true)
+    expect(the('Duty').remarks).toBe('mine')
     expect(commitInput(r, draftOf(r), ['allavail']), 'taking himself out is his').toBe(true)
     expect(idsOf(the('Duty'))).toEqual(['allavail'])
+    const was = copy(the('Duty'))
+    expect([mayEditInput(the('Duty')), mayDeleteInput(the('Duty'))], 'out of it, he reads it').toEqual([false, false])
+    expect(commitInput(r, { ...draftOf(r), remarks: 'again' }, ['allavail'])).toBe(false)
+    expect(copy(the('Duty'))).toEqual(was)
     saber()
     expect(mayEditInput(the('Duty')), 'the scheduler changes it').toBe(true)
   })
@@ -231,8 +232,8 @@ describe('who may change the one record (the plan §4.9 — Fable F4, F5; D655, 
     hex()
     const r = the(), was = copy(r)
     const had = new Set(NOTICES.map(n => n.id)), told = () => NOTICES.filter(n => !had.has(n.id))
-    expect(mayEditInput(r), 'not his to change for everyone').toBe(false)
     expect(commitInput(r, draftOf(r), ['bane', 'casper'])).toBe(true)
+    expect(mayEditInput(the()), 'out of it, he changes nothing more').toBe(false)
     expect(idsOf(the())).toEqual(['bane', 'casper'])
     expect(told().map(n => `${n.to} by ${n.by}: ${noticeWords(n).what}`).sort(), 'the two left in it and its filer, by Hex').toEqual(
       ['bane', 'casper', 'stiff'].map(p => `${p} by rocky: ${PEOPLE.rocky.cs} taken off`).sort())
@@ -243,18 +244,25 @@ describe('who may change the one record (the plan §4.9 — Fable F4, F5; D655, 
     expect(idsOf(the())).toEqual(['bane', 'casper'])
     expect(told().map(n => n.to).sort(), 'the Redo tells them again').toEqual(['bane', 'casper', 'stiff'])
   })
-  it('he changes nothing else of it, and someone who is not in it changes nothing at all', () => {
-    expect(commitInput(null, D(), ['bane', 'rocky', 'casper'])).toBe(true)
-    hex()
-    const r = the(), was = copy(r)
-    expect(commitInput(r, { ...draftOf(r), remarks: 'hex was here' }, ['bane', 'rocky', 'casper'])).toBe(false)
-    expect(commitInput(r, draftOf(r), ['rocky', 'casper']), 'nor takes another man out').toBe(false)
-    /* a hand-made write past the door is rolled back by the check on what a member's command really changed */
-    expect(writeInputs(() => { the().remarks = 'forged' })).toBe(false)
-    expect(writeInputs(() => { the().people = the().people.filter((e: any) => e.p !== 'bane') })).toBe(false)
-    outlaw()
-    expect(writeInputs(() => { the().people = the().people.filter((e: any) => e.p !== 'rocky') })).toBe(false)
-    expect(copy(the())).toEqual(was)
+  /* TURNED BY HIS D4760 (29 Dec 26) for one in it; it held that he changes nothing else of it. In a shared LEAVE that still stands
+     (its reading 2: a leave, a medical kind or SANS for several stays the admins'), and it is held there, whole */
+  it('in a shared leave he changes nothing else of it, and someone who is not in it changes nothing at all, in one of any kind (D4760)', () => {
+    const forged = (what: string, mine: boolean) => {
+      const r = the(what), was = copy(r)
+      if (mine) hex(); else outlaw()
+      expect(commitInput(r, { ...draftOf(r), remarks: 'was here' }, ['bane', 'rocky', 'nick'])).toBe(false)
+      expect(commitInput(r, draftOf(r), ['rocky', 'nick']), 'nor takes another man out').toBe(false)
+      /* a hand-made write past the door is rolled back by the check on what a member's command really changed */
+      expect(writeInputs(() => { the(what).remarks = 'forged' })).toBe(false)
+      expect(writeInputs(() => { the(what).people = the(what).people.filter((e: any) => e.p !== 'bane') })).toBe(false)
+      expect(copy(the(what))).toEqual(was)
+    }
+    expect(commitInput(null, D(), ['bane', 'rocky', 'nick'])).toBe(true)
+    const kind = the().type
+    forged(kind, false)
+    saber()
+    expect(commitInput(the(), { ...draftOf(the()), type: 'LL', allday: true, half: '', sTime: '', eTime: '', title: '' }, ['bane', 'rocky', 'nick']), said.join(' | ')).toBe(true)
+    forged('LL', true); forged('LL', false)
   })
 })
 

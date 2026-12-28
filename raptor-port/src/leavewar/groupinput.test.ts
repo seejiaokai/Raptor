@@ -120,7 +120,7 @@ describe('a member files for another man — a duty or a commitment, and nothing
     const r = one('rocky')
     expect(idsOf(r), 'the man it is for — and nobody else').toEqual(['rocky'])
     expect(r).toMatchObject({ by: 'bane', at: t, modBy: 'bane', modAt: t })
-    expect(peopleOf(r), 'his entry says who put him in, and when, and that it was first filed for him alone (D4665)').toEqual([{ p: 'rocky', by: 'bane', at: t, first: true }])
+    expect(peopleOf(r), 'his entry says who put him in, and when, and nothing else (D4760)').toEqual([{ p: 'rocky', by: 'bane', at: t }])
     for (const k of ['person', 'grp', 'grpBy']) expect(k in r, `no \`${k}\` of the old shape`).toBe(false)
     none('bane')
   })

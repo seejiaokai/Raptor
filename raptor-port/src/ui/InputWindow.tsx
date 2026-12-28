@@ -46,8 +46,8 @@ import { useSheet } from './sheetfocus'
 import { AskCard, eatAnswerTwin, useQuestion } from './AskCard'
 import { discardStanding } from './discard'
 import { backToHisBox } from './DiscardCard'
-import { SharedDeleteCard } from './SharedDeleteCard'
-import { deleteForAll, takeMeOutOf } from './shareddelete-model'
+import { CardLines, SharedDeleteCard } from './SharedDeleteCard'
+import { deleteForAll, keepsAfterLeaving, takeMeOutOf } from './shareddelete-model'
 import { lastPressed } from './lastpress'
 import { useGuardCount } from './guard'
 import { staysRejected, rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilSaid, oilStands, oilAnswered, oilUnansweredWords, oilSummary, inputAfter, goesOf, draftSaved, sayCut, OIL_BELL_SAID, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage, stayThenJoin } from './inputedit'
@@ -324,7 +324,7 @@ export function InputEditor() {
   const basePpl = useRef<string[]>([])
   const entryIds = useRef<string[]>([])
   const [delAll, setDelAll] = useState(false)
-  /* his own "Take only me out" just changed who is in the input (D4347): followed below as every change of it is, but no news to him */
+  /* his own "Take me out" or "Take only me out" just changed who is in the input (D4347, D4761): followed below as every change of it is, but no news to him */
   const tookMe = useRef(false)
   /* THE QUESTIONS HANG FROM THE BUTTON PRESSED (owner D1626, D1627, 4 Nov 26): "Delete this input for all N people?" from
      Delete, "Take yourself out?" from Take me out, "Open the other input and lose them?" from the other input pressed on
@@ -1008,14 +1008,17 @@ export function InputEditor() {
     setDelAll(false)
     if (deleteForAll(r)) close(); else stay()
   }
-  /* "TAKE ONLY ME OUT" (D4347) is done at once. With something of his not saved the window stays with it, and nothing of it is saved
-     by this press: not a word, nor anyone picked. */
+  /* HE TAKES HIMSELF OUT: "Take me out" (his D4761, drawing 9), and "Take only me out" on the warning before a delete (D4347), one body.
+     Nothing of his that is not saved is saved by this press, not a word, nor anyone picked. Whoever may still change the input once he is
+     out of it (keepsAfterLeaving: whoever filed it, an admin) keeps the window with it; everyone else's right goes with him, so the
+     window closes, and the question he answered had said that it would be lost (`losesWork`). Until 29 Dec 26 the window stayed
+     with words no Save would take. */
   const meOut = () => {
     if (held) return
-    setDelAll(false)
-    const typed = unsavedNow()
-    tookMe.current = typed
-    if (!takeMeOutOf(r)) { tookMe.current = false; stay() } else if (!typed) close()
+    setDelAll(false); setTakeOut(false)
+    const keep = unsavedNow() && keepsAfterLeaving(r)
+    tookMe.current = keep
+    if (!takeMeOutOf(r)) { tookMe.current = false; stay() } else if (!keep) close()
   }
   /* WHO THE WINDOW IS TITLED BY: its one person; for several, the first A TO Z and how many more — never whoever joined
      first (the card and the OIL question in this same window name them A to Z — D721, D727; found re-expressing the
@@ -1026,7 +1029,6 @@ export function InputEditor() {
      another man's input — the calendar's chip, the day popover's row — was shown Delete and Save, each refused only
      when pressed. The write path's own rule (perms.ts mayEditInput), asked before the form is drawn: he may still
      READ it (D211 — type, remarks, documents), with nothing offered that he cannot use. */
-  const canAll = rows.length ? mayEditInput(r) : true
   /* …AND AN ADMIN READS ANOTHER SQUADRON'S INPUT READ ONLY (step A — the second-half plan §2): Hunter, 142's admin with View
      of 149, opening Osprey's input on 149's View-only Sched was offered Save and Delete, each refused at the save door.
      Where the input's own squadron (engine/inputs.ts inputUnitOf — the squadron its save is judged in first) is one he is
@@ -1072,16 +1074,11 @@ export function InputEditor() {
   /* WHERE IT GOES IS A SCHEDULER'S once he has moved it (his D1388): the member's window shows where it stands, picked,
      and offers neither button — as a rejected one already does (G5) */
   const goesLocked = !isNew && !!r && !mayMovePlace(r)
-  /* A MAN IN A SHARED INPUT WHO DID NOT FILE IT, nor was first filed for alone (D4665; D655, reading 2) reads it, and has exactly two things of his own: take
-     himself out, and his own OIL answer. Anyone else only reads it. */
-  /* (since the one-rule build: ONE thing of his own — take himself out. The OIL answer is the input's, given by
-     whoever may change it; no man gives an answer of his own — owner D762, D755 (3).) */
-  const mineRow = recPpl.length > 1 && !canAll && recPpl.some(p => isMe(p)) ? r : null
-  const takeMeOut = () => {
-    if (held) return
-    setTakeOut(false)
-    if (mineRow && takeMeOutOf(mineRow)) close(); else stay()
-  }
+  /* "TAKE ME OUT" IS OFFERED TO EVERYONE NAMED in an input of several (his D4761, drawing 9; D755 (3)): one who may change it for everyone,
+     an admin among them, and one who may only read it (a shared leave, the members' switch off), for whom it is the one thing of his. */
+  const inIt = recPpl.length > 1 && recPpl.some(p => isMe(p))
+  /* …and leaving it would lose what he has not saved, for the right to save it goes with him */
+  const losesWork = inIt && !readOnly && unsavedNow() && !keepsAfterLeaving(r)
   /* THE DATES OF A SAVED SHARED INPUT ARE CHANGED HERE (owner D681, 9 Oct 26 — `[CAL-SHARED-DATES]`, found by Astra's
      read of the calendar job's bug check). "One shared input, shown and edited as one thing" (D655) — and no door
      changed its dates: the List's shared row opens this window (it has no edit in place: that would act on the first
@@ -1545,40 +1542,37 @@ export function InputEditor() {
               ? 'The dates are changed on the Inputs page.'
               : 'The person and the dates are changed on the Inputs page.')}
         </div>}
-        {/* HIS ONE THING in an input he is in but may not change — "Take me out" (D755 (3), D762) — outside the read-only
-            form, so it is live */}
-        {mineRow && draft && (
-          <div className="inped-own">
-            {takeOut && (
-              <AskCard at={outBtn.current} onCancel={() => setTakeOut(false)} testid="inped-takeout-ask" label="Take yourself out?"
-                question={<>Take yourself out of this input? It stays for {recPpl.some(p => isSpecial(p)) ? howMany(recPpl.filter(p => !isMe(p))) : `the other ${recPpl.length - 1 === 1 ? 'person' : `${recPpl.length - 1} people`}`}.</>}>
-                <button type="button" className="abtn danger" data-testid="inped-takeout-yes" onClick={takeMeOut}>Take me out</button>
-                <button type="button" className="abtn primary" data-testid="inped-takeout-no" onClick={() => setTakeOut(false)}>Stay in</button>
-              </AskCard>
-            )}
-          </div>
+        {/* "Take me out"'s question — outside the form, so it is live over a read-only one */}
+        {inIt && draft && takeOut && (
+          <AskCard at={outBtn.current} onCancel={() => setTakeOut(false)} testid="inped-takeout-ask" label="Take yourself out?"
+            question={<>Take yourself out of this input? It stays for {recPpl.some(p => isSpecial(p)) ? howMany(recPpl.filter(p => !isMe(p))) : `the other ${recPpl.length - 1 === 1 ? 'person' : `${recPpl.length - 1} people`}`}.</>}
+            sub={losesWork ? <CardLines loses /> : undefined}>
+            <button type="button" className="abtn danger" data-testid="inped-takeout-yes" onClick={meOut}>Take me out</button>
+            <button type="button" className="abtn primary" data-testid="inped-takeout-no" onClick={() => setTakeOut(false)}>Stay in</button>
+          </AskCard>
         )}
         {delAll && (
-          <SharedDeleteCard r={r} at={delBtn.current} ids={DEL_IDS} onDelete={delEntry} onMeOut={meOut} onKeep={() => setDelAll(false)} />
+          <SharedDeleteCard r={r} at={delBtn.current} ids={DEL_IDS} loses={losesWork} onDelete={delEntry} onMeOut={meOut} onKeep={() => setDelAll(false)} />
         )}
         <div className="airpop-foot">
           {/* nothing to delete on a row that does not exist yet (the board's
               + Add) — the button is simply absent in that mode */}
           {!isNew && !readOnly && <button className="abtn danger" id="inpEditDel" ref={delBtn} aria-expanded={delAll || undefined} onClick={del}>Delete</button>}
           {/* it stays in sight while its question hangs from it (D1627); pressed again, the question stays */}
-          {mineRow && <button className="abtn" data-testid="inped-takeout" ref={outBtn} aria-expanded={takeOut || undefined} onClick={() => setTakeOut(true)}>Take me out</button>}
+          {inIt && <button className="abtn" data-testid="inped-takeout" ref={outBtn} aria-expanded={takeOut || undefined} onClick={() => setTakeOut(true)}>Take me out</button>}
           {/* ITS DOCUMENT, OPENED FROM HERE ([INPUT-LIST-AS-DAY-CARD], 10 Oct 26 — Astra's scenario 60). The paperclip of the
               List's row is how a medical input's paperwork is read — by EVERY account (owner, 27 Aug 26) — and a phone's
               card carries no paperclip (D723): the form above names a document and cannot open it, and for a reader who
               may not change the input the form is inert besides. So the paperclip stands here, beside the buttons and
-              outside the form, for any saved input that has a document; it opens the same viewer. */}
-          {!isNew && r && rowDocIds(r).some(id => !!docGet(id)) && <button type="button" className="abtn inped-doc" data-testid="inped-docview"
+              outside the form, for any saved input that has a document; it opens the same viewer.
+              ONLY FOR ONE WHO MAY ONLY READ (his D4761, "It goes, as you agreed"; D3177): whoever may change the input opens its files by
+              their names under Document in the form, and "Take me out" has the room. */}
+          {readOnly && !isNew && r && rowDocIds(r).some(id => !!docGet(id)) && <button type="button" className="abtn inped-doc" data-testid="inped-docview"
             aria-label="View the document" title="View the document" onClick={() => { setDocView({ row: r }); notify() }}><ClipIcon /></button>}
           {readOnly && <span className="inped-ro" data-testid="inped-ro">{recPpl.length > 1 || (!!r && isPlaceholderInput(r))
-            /* an input of several, or one for ALL AVAIL, names whoever may change it for everyone: its filer, the one it was
-               first filed for alone (D4666) or an admin; where its filer may not, why — its kind, or the members' switch (D731 (8), D4345). One body with every other door:
-               `sharedRefusal`, above. */
-            ? sharedRefusal([r], 'change this for everyone') + (/[.!]$/.test(sharedRefusal([r], 'change this for everyone')) ? '' : '.')
+            /* an input of several, or one for ALL AVAIL, says who may change it for everyone, or why nobody but an admin may —
+               its kind, or the members' switch. One body with every other door: ui/inputedit.tsx sharedRefusal (D4761). */
+            ? sharedRefusal(r, 'change')
             /* one man's: him, whoever filed it for him while he may, an admin (his D2856, D2855 — round 3's F3) */
             : r ? oneManRefusal(r, 'change this') : `Only ${who || 'its owner'} or an admin can change this.`}</span>}
           <span style={{ flex: 1 }}></span>

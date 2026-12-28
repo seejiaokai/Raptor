@@ -81,16 +81,15 @@ afterEach(async () => {
 })
 
 describe('its window, for whoever may change it and whoever may not (D4239, D4492)', () => {
-  it('its filer, after a scheduler has added Outlaw: Save and Delete, no refusal at the foot; a man in it reads it, with "Take me out"', async () => {
-    const id = await shared([RANGER, HEX], {}, [OUTLAW])
-    await as('member'); await openOn(id)
-    expect([!!$('#inpEditSave'), !!$('#inpEditDel'), tid('inped-ro')]).toEqual([true, true, null])
-    for (const who of ['hex', 'outlaw'] as const) {
+  it('its filer, after a scheduler has added Hex, and Hex himself: Save and Delete, no refusal at the foot; a man not in it reads it (D4760, D4761)', async () => {
+    const id = await shared([RANGER, DRIFTER], {}, [HEX])
+    for (const who of ['member', 'hex'] as const) {
       await as(who); await openOn(id)
-      expect([$('#inpEditSave'), $('#inpEditDel')], who).toEqual([null, null])
-      expect(tid('inped-ro')!.textContent).toBe('Only Ranger — who filed it — or an admin can change this for everyone.')
-      expect(tid('inped-takeout')).toBeTruthy()
+      expect([!!$('#inpEditSave'), !!$('#inpEditDel'), tid('inped-ro')], who).toEqual([true, true, null])
     }
+    await as('outlaw'); await openOn(id)
+    expect([$('#inpEditSave'), $('#inpEditDel'), tid('inped-takeout')]).toEqual([null, null, null])
+    expect(tid('inped-ro')!.textContent).toBe('Only the people named in it or an admin can change this.')
   })
   it('its filer no longer in it, a scheduler’s man among those left: still Save and Delete (D4492)', async () => {
     const id = await shared([HEX], {}, [OUTLAW])
@@ -117,9 +116,9 @@ describe('its window, for whoever may change it and whoever may not (D4239, D449
     await switchOff()
     for (const who of ['member', 'hex'] as const) { await as(who); await openOn(id); expect(tid('inped-ro')!.textContent, who).toBe(FILING_OFF) }
   })
-  it('the document viewer offers "Edit input" to whoever may change it: its filer not first in it, never a man merely first in it (D655)', async () => {
-    const id = await shared([HEX, RANGER])
-    for (const [who, offered] of [['member', true], ['hex', false], ['admin', true]] as const) {
+  it('the document viewer offers "Edit input" to whoever may change it: its filer, one named in it, an admin; never a man not in it (D655, D4760)', async () => {
+    const id = await shared([HEX, DRIFTER])
+    for (const [who, offered] of [['member', true], ['hex', true], ['outlaw', false], ['admin', true]] as const) {
       await as(who); await act(async () => { setDocView({ row: live(id) }); notify() })
       expect(tid('docview-placed') || $('#docViewDone'), 'the viewer is up').toBeTruthy()
       expect(!!$('#docViewEdit'), who).toBe(offered)
@@ -373,7 +372,7 @@ describe('the foot of the window carried to the schedule says only what is chang
   })
   it('as before: whoever may not reads the old words', async () => {
     const id = await shared([RANGER, HEX], { type: 'Duty' })
-    await as('hex'); await openOn(id); await toSchedule()
+    await as('outlaw'); await openOn(id); await toSchedule()
     expect([$('#inpEditSave'), foot()]).toEqual([null, 'The person and the dates are changed on the Inputs page.'])
   })
   it('…and so does he over his own one-person input, whose person he may not change: no picker is drawn there', async () => {
@@ -394,9 +393,11 @@ describe('the inputs the warning is not for (D792, D4347)', () => {
       expect([live(id), tid('inped-delall')]).toEqual([undefined, null])
     }
   })
-  it('a man in it who did not file it: the key asks "Take yourself out of this input?", as the window does, and says the same after', async () => {
+  /* (asked by the key of whoever is in it but may not delete it: since his D4760, 29 Dec 26, with the members' switch off, or in a
+     shared leave. Until then of everyone in it who did not file it) */
+  it('a man in it who may not delete it, the switch off: the key asks "Take yourself out of this input?", as the window does, and says the same after (D4760)', async () => {
     const id = await shared([RANGER, HEX, 'allavail'])
-    await as('hex'); await DOORS[1].ask(id)
+    await switchOff(); await as('hex'); await DOORS[1].ask(id)
     expect(parts(DOORS[1])).toEqual(['Take yourself out of this input?', '', ['Take me out', 'Stay in']])
     said.length = 0; await click(tid('idy-del-yes'))
     expect([inIt(id), said]).toEqual([[RANGER, 'allavail'], ['Your name is off this input. ALL AVAIL still counts you when you are free.']])

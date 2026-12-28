@@ -31,7 +31,7 @@
    (state/noticeseen.ts): were reading to write to the notice, the maker's Undo of his change would be refused —
    "Ranger changed this after your action" — by the read of the very person it told. */
 import { PEOPLE, sansOnP } from '../engine/people'
-import { odOut, isOD, dateOrd, inpLabel, isFly, titleOf, toOf, isUnavail, namedOf, placeholderOf, remarksTyped, tillTurned, inputSpanIso, inputSquadrons, inputUnitOf, idsOf, firstOf, holds } from '../engine/inputs'
+import { odOut, isOD, dateOrd, inpLabel, isFly, titleOf, toOf, isUnavail, namedOf, placeholderOf, remarksTyped, tillTurned, inputSpanIso, inputSquadrons, inputUnitOf, idsOf, holds } from '../engine/inputs'
 import { homeHandle } from '../engine/roster'
 import { hhmm } from '../engine/time'
 import { mayEditSched, lwUnitNow } from './perms'
@@ -715,7 +715,7 @@ export interface SqInpLine { to: string; iid: string; name: string; day: string;
  *  (engine/inputs.ts inputUnitOf — nobody can name men of two squadrons in one today), less whoever pressed, less whoever is
  *  told of it today: the people in it and its filer read "Deleted", and nobody reads two lines for one press (D4490).
  *  By whatever door it goes: a person deleted or posted out never takes one whole, since the others keep it.
- *  A MEMBER WHO MAY CHANGE IT — its filer, or the one it was first filed for alone (D4665) — TAKES SOMEONE OFF IT (his
+ *  A MEMBER WHO MAY CHANGE IT — its filer, or anyone named in it as it stood (D4760) — TAKES SOMEONE OFF IT (his
  *  D4663, 28 Dec 26, in place of D4493):
  *    · ALL AVAIL OR ALL, whoever put it there: every scheduler of the squadron ("ALL AVAIL taken off");
  *    · A PERSON A SCHEDULER ADDED: that scheduler alone, of his own people only — who added a person is that person's own
@@ -735,7 +735,8 @@ export function sqInpLinesOwed(changes: Iterable<readonly [any, any]>, actor: { 
   const line = (to: string, iid: string, r: any, part: NoticePart, u: string, joined?: 'in' | 'out') => { out.push({ to, iid, name: String(inpLabel(r)), day: firstDay(r), what: [part], u, ...(joined ? { joined } : {}) }) }
   for (const [b, a] of changes) {
     if (!b) continue
-    const id = String(b.iid), his = actor.member && ((b.by != null && String(b.by) === me) || firstOf(b) === me)
+    // eslint-disable-next-line react-doctor/js-set-map-lookups -- one look in each changed input's own short list of people, for the one who made the change
+    const id = String(b.iid), his = actor.member && ((b.by != null && String(b.by) === me) || ids(b).includes(me))
     if (a) {
       if (!his) continue
       const is = new Set(ids(a)), was = new Set(ids(b))

@@ -298,13 +298,16 @@ describe('the input\'s own save takes it too (the plan §4.5 — what its window
     expect(commitInput(rec(), draftOf(rec()), ['bane', 'allavail'])).toBe(true)
     expect(people()).toEqual(['bane', 'allavail'])
   })
-  it('a person in a shared input he did not file adds nobody — ALL AVAIL neither (D763) (OR24)', async () => {
+  it('a person in a shared input he did not file adds ALL AVAIL to it (D4760); one not in it adds nobody (OR24)', async () => {
     await boot()
     file(['bane', 'pike'])
-    member('pike')
+    member('rocky')
     const was = JSON.stringify(INPUTS)
     expect(commitInput(rec(), draftOf(rec()), ['bane', 'pike', 'allavail'])).toBe(false)
     expect(JSON.stringify(INPUTS)).toBe(was)
+    member('pike')
+    expect(commitInput(rec(), draftOf(rec()), ['bane', 'pike', 'allavail'])).toBe(true)
+    expect(people()).toEqual(['bane', 'pike', 'allavail'])
   })
 })
 
