@@ -70,13 +70,10 @@ the later merge keeps both (D78).
 <!-- /now -->
 
 <!-- now:claude/shared-input-keeps-right -->
-### NEXT JOB, for a fresh chat — [SHARED-INPUT-KEEPS]: whoever has a shared input to himself and adds people keeps the right to change it (his "7A", D4669) — verify before use
-- **State:** NOT STARTED. The branch holds chat 624's records only (the ruling, the item, this block), on top of pull request 1090. No pull request yet.
-- **Read first:** the item in `OUTSTANDING.md`, the full rows of D4669 and D4665, the evidence sheet `raptor-port/docs/handpass/2026-12-28-shared-input-who.md` (its roll-call and scenarios are this job's starting list), and the two judgements, `D:/raptor-work/624/reports/fable-readings.md` and `astra-q7.md`.
-- **HOLD: question 8 is with him** (28 Dec 26, about 21:40): may everyone named in a shared input change it? It may replace this whole job; the item holds his words. Ask him for his answer before anything below.
-- **FIRST: a ruling of his to write** (28 Dec 26, about 21:20): the only named person beside ALL AVAIL may change the input too, for he is usually the one in charge. His words and what they replace (D770) are in the item; write the row and the page lines, a fresh Opus checking them, before the plan.
-- **Next, in order:** (1) see that pull request 1090 is live, then bring `main` in; if it is not, ask him, do not build on it as if it were. (2) The plan, high risk: the same saved mark set at one more moment; read by Astra and a fresh Opus, cleared by the plan check. (3) Build, tests first; draft and ready as `raptor-port/docs/shipping-steps.md` says (D4701); reads, fixes, then the walk (D4692: the second of the ten jobs counted in `walk-ledger.md`). (4) His look, his "merge live".
-- **Nothing new on screen but a name:** the line of D4666 with this person's name in it.
+### NEXT JOB, for a fresh chat — [SHARED-INPUT-KEEPS]: everyone named in a shared input may edit it (his "8A", D4760) — verify before use
+- **State:** NOT STARTED. The branch holds chat 624's records only (the ruling, the item, this block), on top of pull request 1090. No pull request yet. Its rulings range: D4760 to D4769 (D4760 used).
+- **Read first:** the item in `OUTSTANDING.md`, the full rows of D4760, D4665, D4239 and D762, the evidence sheet `raptor-port/docs/handpass/2026-12-28-shared-input-who.md` (its roll-call and scenarios are this job's starting list), and the two judgements, `D:/raptor-work/624/reports/named-fable.md` and `named-astra.md`.
+- **Next, in order:** (1) see that pull request 1090 is live, then bring `main` in; if it is not, ask him. (2) The drawings and words of what is new on screen (the item lists them), shown to him. (3) The plan, high risk, read by Astra and a fresh Opus, cleared by the plan check. (4) Build, tests first; draft and ready as `raptor-port/docs/shipping-steps.md` says (D4701); reads, fixes, then the walk (D4692: the second of the ten jobs counted in `walk-ledger.md`). (5) His look, his "merge live".
 - **After it, recommended:** [HELD-KEY-MOVES] (5) with [SHARED-INPUT-SMALL] (s), both faults live today.
 <!-- /now -->
 

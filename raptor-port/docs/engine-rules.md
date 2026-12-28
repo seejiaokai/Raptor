@@ -4730,8 +4730,8 @@ D763, D760) — `perms.ts` and `docs/data-model.md` §11 with `INPUT_FILER_NOTE`
   (`ui/inputedit.tsx sharedRefusal`, D4345): "This is LL, so only an admin can change it for everyone" first, then the switch's
   sentence; an admin's own filing still names him. The only person of an input someone
   else filed may add people to it, and adding people never changes who filed it (D4665): one it was not first filed for (put in
-  another's place, or the last left of several) then only takes himself out (as built; by his D4669, not built, [SHARED-INPUT-KEEPS], he
-  keeps the right while in it); a hand-over of his own one-person
+  another's place, or the last left of several) then only takes himself out (as built; by his D4760, not built, [SHARED-INPUT-KEEPS],
+  everyone named in it may change it, and this whole passage changes with the build); a hand-over of his own one-person
   input to another person by a member is refused; one man for another in an input he filed for others is a change of its list,
   and his (D763).
 - **The scheduler's marks on an input** — cancelled with its reason, the red box, information only — are never a
