@@ -12,7 +12,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { App } from './App'
 import { initStore, setSession, notify, writeInputsBatch } from '../state/store'
-import { INPUTS, inpId, inputCoversDate, idsOf } from '../engine/inputs'
+import { INPUTS, inpId, inputCoversDate, idsOf, leadOf } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
 import { isSpecial } from '../engine/people'
 import { SCHED, dayFilingFingerprint } from '../engine/publish'
@@ -57,7 +57,7 @@ const place = (di: number, inp: any, dest: any) => { if (inp.acc === 'g') unacce
    isUnavail type, no acc needed to show under Unavailable) and vinci
    (Meeting — an ordinary type, so a fresh copy is filed with acc:'u' where a
    test needs that specific shape rather than reusing the seed's own). */
-const divot = () => INPUTS.find((i: any) => i.person === 'divot' && i.date === MON)!
+const divot = () => INPUTS.find((i: any) => leadOf(i) === 'divot' && i.date === MON)!
 
 let TOASTS: string[] = []
 const origToast = HOOKS.toast
@@ -141,7 +141,7 @@ describe('the dialog — a Person field, admin only', () => {
       $('#inpEditPerson').dispatchEvent(new Event('change', { bubbles: true }))
     })
     await click($('#inpEditSave'))
-    expect(inp.person).toBe('bane')
+    expect(idsOf(inp)).toEqual(['bane'])
     expect(inp.acc, 'stays filed under Unavailable').toBe('u')
     expect(INPEDIT).toBe(null)
     await act(async () => { removeInput(inp); notify() })
@@ -164,7 +164,7 @@ describe('reassignInput — the shared write both the dialog and the puck use', 
     afterSchedMutate()
     const iid = inp.iid
     expect(reassignInput(iid, 'stiff')).toBe(true)
-    expect(inp.person).toBe('stiff')
+    expect(idsOf(inp)).toEqual(['stiff'])
     expect(inp.acc, 'still filed under Unavailable').toBe('u')
     expect(inp.iid, 'the SAME input record, not a replacement').toBe(iid)
     expect(INPUTS.indexOf(inp)).toBeGreaterThanOrEqual(0)
@@ -232,7 +232,7 @@ describe('a filed (acc:"u") input survives an edit of any field — regression p
     afterSchedMutate()
     const draft = draftOf(inp); draft.person = 'stiff'
     expect(commitInputEdit(inp, draft)).toBe(true)
-    expect(inp.person).toBe('stiff')
+    expect(idsOf(inp)).toEqual(['stiff'])
     expect(inp.acc, 'the Unavailable filing survives a PERSON edit').toBe('u')
     scrap(inp)
   })
@@ -249,7 +249,7 @@ describe('a multi-day filing stays filed on every covered day after a person cha
     const filedOn = () => [1, 2, 3].map(di => dayFilingFingerprint(di)[token])
     expect(filedOn()).toEqual(['u', 'u', 'u'])
     expect(reassignInput(token, 'bane')).toBe(true)
-    expect(inp.person).toBe('bane')
+    expect(idsOf(inp)).toEqual(['bane'])
     expect(inp.acc).toBe('u')
     expect(filedOn(), 'every covered day still reads the filing').toEqual(['u', 'u', 'u'])
     expect(Object.keys(SCHED.pending).filter(k => k.startsWith('inp:')), 'and none carries a mark').toEqual([])
@@ -279,7 +279,7 @@ describe('markup — who gets the plant/drop address', () => {
 /* ---- (d) the puck as a live plant/drop target, on both surfaces ---------- */
 describe('the puck itself — armed tap, and drag, on both surfaces', () => {
   it('an armed tap onto the week\'s Unavailable puck reassigns it, and the board shows the same row', async () => {
-    const row = divot()                               // captured once — its .person is about to change
+    const row = divot()                               // captured once — whose it is is about to change
     const iid = row.iid
     const seat = () => $(`#eWeek .day[data-day="0"] [data-inpseat="${iid}"]`)
     expect(seat(), 'the target renders').toBeTruthy()
@@ -291,7 +291,7 @@ describe('the puck itself — armed tap, and drag, on both surfaces', () => {
     await click(next)                                 // plant — reassigns
 
     expect(view.armedKey(), 'the arm is put down by the plant').toBe('')
-    expect(row.person, 'the seed row itself moved').toBe(next.dataset.person)
+    expect(idsOf(row), 'the seed row itself moved').toEqual([next.dataset.person])
     expect(seat().querySelector('.puck')?.getAttribute('data-person'), 'the week repainted with the new puck').toBe(next.dataset.person)
 
     /* the board opened on the SAME day reads the SAME record back */
@@ -342,7 +342,7 @@ describe('the puck itself — armed tap, and drag, on both surfaces', () => {
       expect(document.body.classList.contains('ros-open'), 'arming opened the drawer').toBe(true)
       const next = $$('#eRoster .rpuck[data-person]').find(p => p.dataset.person !== 'divot' && !isSpecial(p.dataset.person))!
       await click(next)
-      expect(row.person, 'handed over').toBe(next.dataset.person)
+      expect(idsOf(row), 'handed over').toEqual([next.dataset.person])
       expect(document.body.classList.contains('ros-open'), 'a made hand-over parks the drawer').toBe(false)
       await act(async () => { reassignInput(iid, 'divot'); notify() })
 
@@ -377,7 +377,7 @@ describe('the puck itself — armed tap, and drag, on both surfaces', () => {
     const src = $$('#sbRoster .rpuck[data-person]').find(p => p.dataset.person !== 'bane' && !isSpecial(p.dataset.person))!
     await dnd(src, target)
 
-    expect(inp.person).toBe(src.dataset.person)
+    expect(idsOf(inp)).toEqual([src.dataset.person])
     expect(inp.acc, 'no eligibility bar, no side effect on any schedule seat — a pure data edit').toBe('u')
     await click($('#sbDone'))
 

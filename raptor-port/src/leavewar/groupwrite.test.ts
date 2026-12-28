@@ -299,32 +299,37 @@ describe('a man added, a man taken off, the hours changed — one command each (
 })
 
 describe('whose input it is (§3.13 "Who the entry\'s filer is" — one filing, `by`, on the one record)', () => {
-  /* THE RULE CHANGED (owner D755 (3), 11 Oct 26: "changing it for everyone, once the scheduler has added others, is the
-     scheduler's"). This case ended with the member who filed it still changing and DELETING the whole of it after an
-     admin had added a man; he no longer may. (His change refused, and what he is told: onerecord-perms.test.ts. Kept
-     here: the delete, by its own door, and the admin's entry staying the admin's.) */
-  it('an admin adds a man to a member\'s input — the member who filed it no longer deletes the whole of it (D755 (3)); the admin\'s entry is the admin\'s (OR22)', () => {
+  /* THE RULE CHANGED TWICE. From 11 Oct 26 (D755 (3)'s last clause) the member who filed it could no longer delete it once an
+     admin had added a man, and was told "A scheduler has changed who is in this…". His D4239 (13 Dec 26, built 28 Dec 26)
+     ends that: whoever filed it and a scheduler delete it, also after a scheduler has added people. Kept here: the
+     delete, by its own door, a man in it refused in the shared sentence, and the admin's entry staying the admin's. */
+  it('an admin adds a man to a member\'s input — the member who filed it still deletes the whole of it (D4239); the admin\'s entry is the admin\'s (OR22)', () => {
     ranger()
     expect(commitInput(null, D(), ['bane', 'rocky'])).toBe(true)
     saber()
     expect(commitInput(the(), D(), THREE)).toBe(true)
     expect(the().by, 'still Ranger\'s filing').toBe('bane')
     expect(entryOf(the(), 'casper').by, 'who put Outlaw in is Saber').toBe('stiff')
-    ranger()
+    outlaw()
     const was = copy(the())
     expect(mayDeleteInput(the())).toBe(false)
     said = []
-    expect(removeInput(the()), 'the Delete door').toBe(false)
-    /* WHAT HE IS TOLD is the shared sentence now (step 6 of the one-rule build, 12 Oct 26 — the dead code out). An input
+    expect(removeInput(the()), 'the Delete door, to the man the admin added').toBe(false)
+    /* WHAT HE IS TOLD is the shared sentence (step 6 of the one-rule build, 12 Oct 26 — the dead code out). An input
        of several was always refused in these words at the window's "Delete for everyone" (the old `removeEntry`); only
        this bare door still said "You can only delete your own inputs" of an input that is NOT one man's own. The two
-       are one door since `removeEntry` was folded into `removeInput`, so it says what the window says — and, a
-       scheduler having added a man, that is D755 (3)'s sentence, the same one his refused change gets
-       (onerecord-perms.test.ts). "Your own inputs" is kept for an input of ONE person: pinned two cases below. */
-    expect(said, 'one sentence, the shared one').toEqual(['A scheduler has changed who is in this — ask an admin to change it for everyone'])
+       are one door since `removeEntry` was folded into `removeInput`, so it says what the window says.
+       "Your own inputs" is kept for an input of ONE person: pinned two cases below. */
+    expect(said, 'one sentence, the shared one').toEqual(['Only Ranger — who filed it — or an admin can delete this for everyone'])
     expect(said.join(' ')).not.toMatch(/only delete your own/)
     expect(raw(() => { INPUTS.splice(INPUTS.indexOf(the()), 1) }), 'nor by a hand-made call').toBe(false)
     expect(copy(the())).toEqual(was)
+    ranger()
+    expect(mayDeleteInput(the())).toBe(true)
+    expect(removeInput(the()), 'its filer deletes it for everyone').toBe(true)
+    expect(feb()).toHaveLength(0)
+    expect(globalUndo().ok).toBe(true)
+    expect(copy(the()), 'back whole, the admin\'s entry still the admin\'s').toEqual(was)
     saber()
     expect(removeInput(the()), 'an admin deletes it for everyone').toBe(true)
     expect(feb()).toHaveLength(0)
@@ -495,7 +500,9 @@ describe('whose input it is (§3.13 "Who the entry\'s filer is" — one filing, 
     expect(the().by, 'no filer invented').toBeUndefined()
     expect(the()).toMatchObject({ modBy: 'stiff', modAt: t2 })
     hex()
-    expect(mayEditInput(the()), 'nobody filed it: not Hex\'s to change for everyone').toBe(false)
+    /* (his D4665, 28 Dec 26: the one person of a record in the old shape is read as the one it was first filed for, and marked
+       as its list is written — until then nobody but a scheduler could change this one once it held two) */
+    expect(mayEditInput(the()), 'nobody filed it, and it was first Hex\'s alone: his to change for everyone still (D4665)').toBe(true)
   })
   /* HIS OWN REQUEST, WHOEVER FILED IT (owner D655; D763 reading 2: "the one person of a one-person input may always
      change it, whoever filed it — that is his own request"; the one-rule plan §4.9: the ONLY named person of an input

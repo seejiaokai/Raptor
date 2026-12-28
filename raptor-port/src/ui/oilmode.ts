@@ -281,8 +281,8 @@ export function oilOffReason(di: any, person: any, item: string): { why: OilOffW
   const dec = personDecision(ev, String(person), item)
   if (dec === 'deny') return { why: 'denied', what: '' }
   /* A MAN'S OWN INPUT — he is its only person: the answer is HIS, and the words say so ("answered No", "has not
-     answered yet"). An input of several, and the men behind ALL AVAIL, follow ONE answer that is whoever filed it's
-     or an admin's (owner D762): the words say that, never that the man refused (the one-rule build, step 2 (d)). */
+     answered yet"). An input of several, and the men behind ALL AVAIL, follow ONE answer that is whoever filed it's,
+     the one's it was first filed for alone (D4667) or an admin's (owner D762): the words say that, never that the man refused (the one-rule build, step 2 (d)). */
   // eslint-disable-next-line react-doctor/js-set-map-lookups -- each input's own short list of people, searched once for one man
   const inp = ev.inputs.find(i => inputItemKey(i.iid) === item && claimPeople(i).includes(String(person)))
   if (inp && claimPeople(inp).length === 1 && !claimPh(inp)) {

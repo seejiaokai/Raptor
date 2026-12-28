@@ -50,6 +50,10 @@ export const PAGES = {
 const T = id => `[data-testid="${id}"]`
 const openBoard = { tap: '#eWeek [data-sbday="4"]', say: 'Press the day\'s **date** in its heading (here **Jul 17**, Friday)' }
 
+/* the shared input the 'file-shared' route files, wherever the list draws it (a desktop's row, a phone's card) */
+const shared = who => `#intbl [data-iid]:has-text("Range brief")${who}, #inList .icard:has-text("Range brief")${who}`
+const SHARED = shared('')
+
 export const ROUTES = [
   /* ---------- getting around ---------- */
   {
@@ -301,6 +305,53 @@ export const ROUTES = [
       phone: { see: '#inList .icard:has-text("Blade"):has-text("CSE"):has-text("till 23 Jul")', say: 'The window closes and his card is in the list, under its first day', also: [{ gone: '#inpEditPop' }] },
     },
     trap: 'The example is a course (**CSE**). Leave or a medical type asks for its document after **Add**, and nothing is filed until you answer: **No document** files it; **Upload** goes back to the form, where you attach the document and press **Add** again. **+ Input** is only on **List**; on **Calendar** press a date first (next route). A member gets the choice of person only for duties and commitments, never for leave or medical.',
+  },
+  {
+    id: 'file-shared', area: 'inputs', task: 'File one input for several people — a meeting, an event', who: 'member', start: 'inputs',
+    steps: [
+      { tap: '#inListBtn', say: 'Press **List** (on a phone, the list icon)' },
+      { tap: '#inNew', say: 'Press **+ Input**' },
+      { pick: '#inpEditType', option: 'Meeting', say: 'Choose the **Type**' },
+      { tap: T('pp-several'), say: 'Press **Several people**' },
+      { tap: '#inpEditPop [data-pp="rocky"]', say: 'Press each person\'s puck (here Hex; you are picked already)' },
+      { tap: '#inpEditPop [data-pp="casper"]', say: 'And Outlaw' },
+      { type: '#inpEditOwnTitle', text: 'Range brief', say: 'Type a **Title**, if it wants one' },
+      { tap: T('inpEdCal-day-2026-07-22'), say: 'Press the first date' },
+      { tap: T('inpEdCal-day-2026-07-22'), say: 'Press the last date (the same one, for a day)' },
+      { tap: '#inpEditSave', say: 'Press **Add**' },
+    ],
+    shows: { see: SHARED, text: 'Hex', say: 'One line for all three, in the list on its date', also: [{ gone: '#inpEditPop' }] },
+    trap: 'A member files for others only while his squadron\'s setting allows it, and never leave or a medical type. One who may not finds nobody else to press.',
+  },
+  {
+    id: 'change-shared', area: 'inputs', task: 'Change who is in a shared input', who: 'member', start: 'inputs', after: 'file-shared',
+    steps: [
+      { tap: SHARED, say: 'Press the input in the list' },
+      { tap: '#inpEditPop [data-pp="rocky"]', say: 'Press a person\'s puck to take him out or put him in (here Hex, out)' },
+      { tap: '#inpEditSave', say: 'Press **Save**' },
+    ],
+    shows: { gone: shared(':has-text("Hex")'), say: 'The line without him', also: [{ see: SHARED, text: 'Outlaw' }, { gone: '#inpEditPop' }] },
+    trap: 'Only whoever filed it, the one person it was first filed for alone and an admin can. Anyone else in it reads it, and the foot of its window says who can change it.',
+  },
+  {
+    id: 'leave-shared', area: 'inputs', task: 'Take only yourself out of a shared input', who: 'member', start: 'inputs', after: 'file-shared',
+    steps: [
+      { tap: SHARED, say: 'Press the input in the list' },
+      { tap: '#inpEditDel', say: 'Press **Delete** (it asks first)' },
+      { tap: T('inped-delall-me'), say: 'Press **Take only me out**' },
+    ],
+    shows: { see: '#toastEl', text: 'You are out of this input', say: 'A note, **You are out of this input**; it stays for the others', also: [{ gone: '#inpEditPop' }] },
+    trap: 'Where you may not change it for everyone there is no **Delete**: press **Take me out** at the foot of its window, then **Take me out** again. A member\'s list shows his own inputs, so the line goes from it: choose **Everyone** in **Person** to see it.',
+  },
+  {
+    id: 'delete-shared', area: 'inputs', task: 'Delete a shared input for everyone', who: 'member', start: 'inputs', after: 'file-shared',
+    steps: [
+      { tap: SHARED, say: 'Press the input in the list' },
+      { tap: '#inpEditDel', say: 'Press **Delete**' },
+      { tap: T('inped-delall-yes'), say: 'Read who it goes for, then press **Delete**' },
+    ],
+    shows: { gone: SHARED, say: 'The input gone from the list', also: [{ gone: '#inpEditPop' }] },
+    trap: 'Only whoever filed it, the one person it was first filed for alone and an admin can. Undo brings it back whole.',
   },
   {
     id: 'input-from-date', area: 'inputs', task: 'Start an input from a date on the calendar', who: 'member', start: 'inputs',

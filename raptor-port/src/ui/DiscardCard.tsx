@@ -9,8 +9,7 @@
    - THE WORDS: his question; the form's name on the lighter second line, two joined by "·" (ui/discard-names.ts — new
      words, adjusted by a fresh Fable, D2441; wrapped, never cut: NamesLine below); Discard (the danger button, left), Keep editing (filled, right, holding the keys —
      the safe answer last).
-   - THE LOOK: look A, "Panel" (his D3614), for this card alone (F7): AskCard's `look`. Every other question card keeps
-     today's look until [QCARD-REDESIGN] makes look A the default — two looks stand until then.
+   - THE LOOK: every question card's one style (his D4346; ui/scheduler/27-ask-card.css .ac-panel): this card has none of its own.
    - THE KEYS: Escape = Keep editing, heard before any other Escape (the menus' own — it is the newest of the app's Escape
      list, ui/sheetfocus.ts escCloses); Enter presses the button that holds the keys (Keep editing, never Discard by
      default); Tab and Shift+Tab stay inside the card; a press off the card is Keep editing (AskCard, D3225).
@@ -241,7 +240,7 @@ export function DiscardCard() {
   const go = () => s.answer(true)
   const host = s.at?.closest<HTMLElement>(MENU_HOSTS) ?? null
   const card = (
-    <AskCard at={s.at} onCancel={keep} portal={!host} look="panel" testid="discard-card" label="Discard what you typed?"
+    <AskCard at={s.at} onCancel={keep} portal={!host} testid="discard-card" label="Discard what you typed?"
       question="Discard what you typed?" sub={<NamesLine names={s.forms.map(f => f.name)} />}>
       <button type="button" className="abtn danger" data-testid="discard-go" onClick={go}>Discard</button>
       <button type="button" className="abtn primary" data-testid="discard-stay" onClick={keep}>Keep editing</button>

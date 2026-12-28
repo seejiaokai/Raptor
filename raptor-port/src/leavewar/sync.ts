@@ -547,8 +547,8 @@ let approving: ReadonlySet<string> | undefined
 
 /** The Input a war door may act on for one item — it must BE that person's
  *  war-approved LEAVE covering that date (Codex AS4-R2-002/003): a stale or
- *  mismatched id, or an lw-tagged row an admin retyped to a medical / course /
- *  duty, is never moved, un-approved or deleted from the war. */
+ *  mismatched id, or an lw-tagged row that is no leave (an admin retyping it to a medical / course /
+ *  duty takes the tag off since 28 Dec 26; one stored before may carry it), is never moved, un-approved or deleted from the war. */
 function warLeaveRow(it: { personId: string; date: string; iid: string }): WarInput | null {
   const row = warInputs().find(r => String(r.iid) === it.iid)
   if (!row || !row.lw || !isLeave(row.type)) return null
@@ -1537,7 +1537,8 @@ export function oilPendingFor(personId: string | null | undefined): { iid: strin
      question has one answer, for everyone in it: whoever filed it, or an admin, gives it; no man in it gives an answer
      of his own"; step 2 (a) of the one-rule build). So "an input he answers for" is ONE test: its only person is he —
      his own request, whoever filed it — or it holds anyone else (several people, ALL AVAIL) and he is its filer, while
-     he may still change it. A man who is merely IN a shared input is not asked. */
+     he may still change it. A man who is merely IN a shared input is not asked — the one it was first filed for neither: he
+     may give or change its answer (his D4667, 28 Dec 26), and the owed question stays on its filer's bell. */
   const filedByHim = (row: WarInput) => (idsOf(row).length > 1 || isPlaceholderInput(row)) && row.by != null && String(row.by) === String(personId)
     && (session == null || String(session) === String(personId)) && mayEditInput(row)
   const ownOf = (row: WarInput) => idsOf(row).length === 1 && onlyNamed(row) === personId

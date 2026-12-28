@@ -250,7 +250,8 @@ unanswered and the question on the filer's bell). Where the answer is No, the ad
   Meeting") counts named people and says "+ ALL AVAIL" (`inputscal-model.ts barText`); the CSV export writes one line
   per named person and one for the placeholder. The person filter passes an input when any of its people passes, or
   its placeholder does (`ph:`).
-- **"By Saber"** (D724, D729): the input's `by`. It passes to the scheduler who replaces the only person (the swap) or
+- **"By Saber"** (D724, D729) *(narrowed since by D4239 and D4492; the rule now is `perms.ts filerAfter`, 28 Dec 26: only the
+  filer's own leaving passes it, by a scheduler's press)*: the input's `by`. It passes to the scheduler who replaces the only person (the swap) or
   takes the filer out of an input he filed for himself (D759 reading 7) — so the bell's OIL question and "who may
   change it" go to someone still involved. **And when the filer takes HIMSELF out of an input a scheduler has put
   someone in (Fable F13):** `by` passes to whoever put in the newest entry that is not the filer's own — otherwise it

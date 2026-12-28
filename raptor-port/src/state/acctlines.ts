@@ -232,6 +232,11 @@ export function accessWas(): AccessWas {
   WAS_ROWS.set(was, { rows, accounts, roster: savedRoster() })
   return was
 }
+/** A SQUADRON'S SCHEDULERS AS SAVED, for the lines another store's command owes them (a shared input deleted — D4347;
+ *  state/sched-commit.ts tellPass): the stored accounts and the people as saved, the world the save check reads (perms.ts
+ *  buildWorlds), so the writer and the check name the same readers whatever the page holds in memory. */
+export const schedulersAsSaved = (u: string): string[] =>
+  adminLineAudience(u, todayIso(), unitRows(), storedAccounts(), id => { const s = storedPerson(id); return s !== undefined ? s : savedPerson(id) })
 const TOLD = new WeakMap<object, Set<string>>()
 /** the lines the step owes, written INSIDE its command, after its writes: one a change, to the account's man, signed by
  *  whoever made it (acctByApp), dated today; the scheduler store (the bell) enlisted only where a line is owed.

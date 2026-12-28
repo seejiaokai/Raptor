@@ -167,13 +167,17 @@ describe('Q1 A2 — a second finger during the press off the card', () => {
     })
 })
 
-describe('Q2 — a press ON the card is never eaten, the twin check included', () => {
-  it('within 400 ms of the raising click, a press on the card\'s Delete answers Delete', () => {
+/* until 28 Dec 26 the card never lay under the point pressed, and a press on it was never eaten. On a short screen it does, its Delete where
+   the Delete was, and the warning must be answered by a press of its own (D4347, D287 (3)): askcard-answer-guard.test.tsx */
+describe('Q2 — a press ON the card is eaten only where it is the raising press made again', () => {
+  it('within 400 ms of the raising click, 2 px from it: nothing, the card stays; 25 px from it, the card\'s Delete answers Delete', () => {
     const log: string[] = []
     render(<Harness log={log} raise="click" />)
     act(() => { press(screen.getByTestId('del'), 'mouse', 1, 50, 50) })
     clock += 100
     act(() => { press(screen.getByTestId('go'), 'mouse', 2, 52, 52) })
+    expect([up(), log]).toEqual([true, ['raise']])
+    act(() => { press(screen.getByTestId('go'), 'mouse', 1, 77, 52) })
     expect([up(), log]).toEqual([false, ['raise', 'go']])
   })
 })

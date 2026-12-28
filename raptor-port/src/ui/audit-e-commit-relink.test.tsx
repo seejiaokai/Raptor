@@ -221,8 +221,9 @@ describe('removeInput — filed copies and undo coherence', () => {
    rebuilt fixture: the red box is set as a scheduler sets it, through the row's door (ui/reqdoor.ts rowMark), and it
    is still there after the edit, on the input and on its row (`true`, as the door writes it, where the hand-written
    fixture said `1`).
-   What D755 (3) changed with it: once a scheduler has put someone in beside him, the member's own change of the
-   request for everyone ends — the edit that used to throw the scheduler's work away is now refused. */
+   What came with it: the member's own edit of the request once a scheduler has put someone in beside him. It was refused from
+   12 Oct 26 (D755 (3)); since his D4239 (built 28 Dec 26) it goes through, and it throws none of the scheduler's work
+   away: the man he added stays in the input and on its row, the red box stays the input's. */
 const live = (inp: any): any => INPUTS.find((r: any) => r.iid === inp.iid)
 const keyOfRow = (inp: any) => { const g = groundRows().find(x => x.row.src === inpId(inp))!; return `g:${g.di}.${DAYS[g.di].ground.indexOf(g.row)}` }
 const onRow = (inp: any) => { const r = rowsFor(inp)[0].row; return [r.who, ...(r.more || [])].filter(Boolean) }
@@ -254,7 +255,7 @@ describe('a person put on the row through the door is in the input — he and th
     scrap(live(inp))
   })
 
-  it('the member’s own edit of the request he filed, once a scheduler has put someone in beside him, is refused — nothing changes and nobody is taken off (D755 (3))', () => {
+  it('the member’s own edit of the request he filed, once a scheduler has put someone in beside him, goes through — nobody is taken off, the red box stays (D4239)', () => {
     member('bane')
     expect(commitNewInput(draftOf({ person: 'bane', type: 'Meeting', date: 'Jul 13', yr: 2026, allday: false, s: 600, e: 660, remarks: 'mine' }))).toBe(true)
     const inp: any = INPUTS.find((r: any) => r.remarks === 'mine')
@@ -269,9 +270,8 @@ describe('a person put on the row through the door is in the input — he and th
     member('bane')
     TOASTS = []
     d = draftOf(live(inp)); d.remarks = 'mine — retouched'
-    expect(commitInputEdit(live(inp), d), 'the request is no longer wholly his').toBe(false)
-    expect(TOASTS.length, 'and he is told').toBeGreaterThan(0)
-    expect(live(inp).remarks, 'nothing was saved').toBe('mine — first')
+    expect(commitInputEdit(live(inp), d), 'he filed it: his to change').toBe(true)
+    expect(live(inp).remarks).toBe('mine — retouched')
     expect(idsOf(live(inp)), 'Havoc is still in the input').toEqual(['bane', 'boosh'])
     expect(onRow(inp), 'and on its row').toEqual(['bane', 'boosh'])
     expect([live(inp).flag, rowsFor(inp)[0].row.flag], 'the red box is where it was').toEqual([true, true])

@@ -25,6 +25,7 @@ import { warSheetCounts, askDiscardAt } from '../state/guard'
 import './guard'
 import { EventSheet } from '../leavewar/ui/EventSheet'
 import { withThird } from '../test-support/msq-world'
+import { placeOn } from '../test-support/pressplace'
 import { notify as raptorNotify } from '../state/store'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -51,8 +52,8 @@ const oilRecord = () => JSON.stringify(getState())
 async function click(el: Element | null, what: string) {
   expect(el, `${what} is drawn`).not.toBeNull()
   await act(async () => {
-    el!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 5, pointerType: 'mouse', isPrimary: true }))
-    el!.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerId: 5, pointerType: 'mouse', isPrimary: true }))
+    el!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 5, pointerType: 'mouse', isPrimary: true, ...placeOn(el!) }))
+    el!.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerId: 5, pointerType: 'mouse', isPrimary: true, ...placeOn(el!) }))
     fireEvent.click(el!, { detail: 1 })
   })
   await settle()

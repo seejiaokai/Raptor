@@ -51,7 +51,7 @@ leans to combining leave as well.)
 - **Reading by name:** a big group (6–8 men on an OD) is a tall row of pucks; the row grows downward (D743).
 - **Faults it removes:** the family of faults from one input drawn as several rows (OUTSTANDING
   `[SHARED-ROW-HELD-LEFTOVERS]` (1), (2), (4)–(6)) stops arising for these kinds; it stays for medical.
-- **Members:** who is in an input is changed only by its filer or a scheduler, each man free to take himself out; a
+- **Members:** who is in an input is changed only by its filer, the one it was first filed for alone (D4665) or a scheduler, each man free to take himself out; a
   member files for others only duties and commitments, never leave or medical (the Inputs rulings).
 
 ## The survey — where a second person cannot be added by a drop today
