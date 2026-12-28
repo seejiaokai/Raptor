@@ -134,7 +134,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [DATA-CLEAR-NAMES-SQN] — Admin → Data's clear names the squadron in view (his D4218).
 - [LW-PH-EVENT-WARNS] — the Leave War's public-holiday event says before Save which days are already published (his D4740, D4742); pull request 1092.
 - [EVENT-WINDOW-SAVE-FOOT] — the Leave War's event window: Save held at the window's foot (his D4743); drawn and shown to him first.
-- [EVENT-WINDOW-LEADS] — making a public holiday, eighteen small things the holiday warning's walk and reads met: an Off day named PH stays one, a refusal that outlives its cause, Save just out of sight on a phone with Other… and a range (chat 623, 28 Dec 26).
+- [EVENT-WINDOW-LEADS] — making a public holiday, nineteen small things the holiday warning's walk and reads met: an Off day named PH stays one, a refusal that outlives its cause, Save just out of sight on a phone with Other… and a range (chat 623, 28 Dec 26).
 - [PH-MOVE-IMPORT-WARNS] — the same green words before a public holiday is moved, imported or made by a preset (his D4671); drawn and shown to him first.
 - [OWN-ROW-PHONE-LINE] — a phone tap on one's own row on Admin → Users shows why it does not open (his D4221).
 - [HOLIDAY-WARNING-WORDS] — the holiday warning's new words, and the Holidays form's messages held above its buttons (his D4740, D4741); pull request 1092.
@@ -4861,7 +4861,8 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 16. **"Save and add another" pressed twice quickly says the save failed:** the holiday is saved once, but the second press finds an empty form and puts "Pick its day — or its first and last day — on the calendar." in red where "Saved: Four, Mon 20 Jul." stood (walk q, chat 639). Cure to weigh: a Save with nothing changed since the last one takes nothing down.
 17. **A holiday saved in another year than the list shows is saved without a word:** the form closes and the list beside it still shows 2026, for a plain Save and for one that waited (then "Save and add another" closes the form too). Walks p and q, chat 639. Cure to weigh, drawn first: the list turns to the holiday's year.
 18. **A second quick press on "Create the 2028 leave period" falls through the closed form** and opens a day's window on the Inputs calendar behind (a desktop; nothing is changed). Walk p, chat 639.
-**Place:** (1), (7) and (8) first, with the next Leave War batch; the rest with it.
+19. **Two neighbouring days of one name but different "On grid" letters lose the second one's:** the Holidays form, "Unity", On grid U1, 15 Jul, Save and add another; "Unity", U2, 16 Jul, Save; the list shows them as one line; open it, Save with nothing changed: Thu 16 now prints U1, with no word (Undo brings U2 back). Astra's read, chat 639, 29 Dec 26, its failing test `D:/raptor-work/639/readers/RD7-A/raptor-port/src/zz-639-RD7-A/`. Cure: the list joins days only where their own short forms match too, as the Leave War's Events list does (`leavewar/sync.ts holidaysIn`); red first.
+**Place:** (1), (7), (8) and (19) first, with the next Leave War batch; the rest with it.
 
 ### [EVENT-WINDOW-SAVE-FOOT] The Leave War's event window: Save held at the window's foot (his D4743) (28 Dec 26, chat 639) — OPEN, to draw first, then build
 **What:** on an iPhone, with the calendar up, a name typed instead of a preset tapped leaves Save about two rows of dates further down once the keyboard has closed; it is the same on the live app. His D4743: Save held at the window's foot, everything else sliding behind it, as in the Holidays form. It would also cure [EVENT-WINDOW-LEADS] (7) and (12); (11) is drawn beside it.

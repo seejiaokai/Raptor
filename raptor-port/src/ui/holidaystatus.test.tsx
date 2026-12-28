@@ -7,13 +7,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { signInAs, useMsqWorld } from '../test-support/msq-world'
 import { resetSched, setDayApproved, signOf } from '../engine/publish'
 import { stashClear } from '../engine/weekstash'
-import { createWar, deleteEvent, getState, holidayAdd, lwRedo, lwUndo, saveEvent } from '../leavewar/state/store'
+import { createWar, deleteEvent, getState, holidayAdd, lwRedo, lwUndo, saveEvent, selectWar } from '../leavewar/state/store'
 import { dayFacts } from '../leavewar/sync'
 import { Topbar } from '../leavewar/ui/Chrome'
 import { Matrix } from '../leavewar/ui/Matrix'
 import { loadWeek, notify } from '../state/store'
 import { setPage } from '../state/view'
 import { DaysWindow } from './DaysWindow'
+import { formCount } from './guard'
 import { setDaysWin } from './pops'
 
 useMsqWorld()
@@ -234,6 +235,21 @@ describe('"Saved: …" after "Save and add another"', () => {
     act(() => { saveEvent({ line: 0, date: '2026-07-15', scope: 'merge', from: '2026-07-15', to: FRI, text: 'Three', kind: 'off' }); notify() }); expect(saved()).toBeNull()
     act(() => { lwUndo(); notify() }); expect(saved()).toBe('Saved: Three, Wed 15 – Thu 16 Jul.')
   })
+  const RUN = ['2026-07-20', '2026-07-22'] as const, addRun = () => { fireEvent.change(el('hol-name'), { target: { value: 'Run' } }); pick(...RUN); press('hol-save-more') }
+  it('two runs alike, the second undone; one shortened from its front on the grid', () => {
+    addRun(); addRun(); expect(saved()).toBe('Saved: Run, Mon 20 – Wed 22 Jul.')
+    act(() => { lwUndo(); notify() }); expect(saved(), 'its twin on the row above is not it').toBeNull()
+    addRun(); expect(saved()).toBe('Saved: Run, Mon 20 – Wed 22 Jul.')
+    act(() => { saveEvent({ line: 1, date: RUN[0], scope: 'merge', from: '2026-07-21', to: RUN[1], text: 'Run', kind: 'off' }); notify() }); expect(saved()).toBeNull()
+  })
+  it('in a leave period that is not the one on the grid: said, gone at its Undo, back at Redo', () => {
+    const shown = getState().currentId
+    act(() => { createWar('JAN - DEC 28', '2028-01-01', '2028-12-31'); selectWar(shown); notify() })
+    pick('2028-01-04'); press('hol-save-more')
+    expect([saved(), getState().currentId]).toEqual(['Saved: PH, Tue 4 Jan.', shown])
+    act(() => { lwUndo(); notify() }); expect(saved()).toBeNull()
+    act(() => { lwRedo(); notify() }); expect(saved()).toBe('Saved: PH, Tue 4 Jan.')
+  })
   it('the same word in other letters on the day before, deleted, takes nothing down', () => {
     act(() => { holidayAdd({ kind: 'ph', name: 'Founders', from: '2026-07-16', to: '2026-07-16' }) })
     add('FOUNDERS'); expect(saved()).toBe('Saved: FOUNDERS, Fri 17 Jul.')
@@ -288,4 +304,15 @@ describe('A holiday deleted on the grid while its own line is open', () => {
     fireEvent.change(el('hol-short'), { target: { value: '#' } }); press('hol-delete')
     expect(said().why).toBe(GONE)
   })
+})
+
+/* ITS CHANGED BOXES (his D3613): On grid of a holiday opened to be changed counts only while it differs from what it held */
+it('a holiday opened to be changed: no box counted, On grid rubbed out one, typed back none', () => {
+  const FRI = '2026-07-17', boxes = () => formCount('holiday')?.boxes
+  setPage('viewsched'); render(<DaysWindow />)
+  act(() => { holidayAdd({ kind: 'ph', name: 'National Day', from: FRI, to: FRI, short: 'XX' }); setDaysWin(FRI); notify() })
+  if (q('days-tab-holidays')) press('days-tab-holidays')
+  fireEvent.click(document.querySelector(`.hol-line[data-from="${FRI}"]`)!); expect(boxes()).toBe(0)
+  fireEvent.change(el('hol-short'), { target: { value: '' } }); expect(boxes()).toBe(1)
+  fireEvent.change(el('hol-short'), { target: { value: 'xx' } }); expect(boxes()).toBe(0)
 })
