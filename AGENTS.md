@@ -34,7 +34,7 @@ or change anything.**
   A drawing, or a page that shows him a drawing or a question, also needs a list, in a comment at the end of the page's file: each ruling the look shows, marked follows, differs (the page says so) or does not touch this; its fresh reviewer checks it (D4594): `hold <each file to be sent>`. No page reaches him before a second, fresh helper has cleared that exact version (D4599). Your order from `astra-rules.mjs` holds the lines your report ends with.
 - **Record his rulings the moment he makes them, BEFORE the work they imply** — the three steps at the head of
   `DECISIONS.md` (for a file converted to a page, the steps for a converted area just below them), then `node raptor-port/scripts/backlog-archive.mjs --rulings`. Ask yourself on EVERY message of his:
-  is this a decision, a preference, a correction, a "leave it", a no? Every closing report carries a `Rulings:` line and a `Not checked:` line (D4301).
+  is this a decision, a preference, a correction, a "leave it", a no? Every closing report carries a `Rulings:` line and a `Not checked:` line (D4301), and one on a job the program's print of it (`raptor-port/docs/bug-check-order.md` §9, D4643).
   **Take the next free number after checking the live rulings, the archived numbers and the ranges held by parallel
   branches.** A number named in `HANDOFF.md` is a hint to verify, never permission to reuse one.
 - **Run the document check before you end any turn that changed a document:** `cd raptor-port && npm run docsize`.

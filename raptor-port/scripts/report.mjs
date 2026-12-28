@@ -27,7 +27,7 @@ const clock = ms => { const t = new Date(ms + 8 * 3600e3).toISOString(); return 
 /** What somebody typed on GitHub, as text of one line, an address alone hidden: a title is public, and a key in one must be changed, not masked (D3904). */
 const plain = t => String(t).replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, ' ').replace(/\b[a-z][\w+.-]*:\/\/\S+|\bwww\.\S+|\S+@\S+\.\w+/gi, '(an address)').replace(/\s+/g, ' ').trim()
 /* a title without its tags and its ruling numbers; the space before a tag goes with it where a sign follows ("starts (D3024); no", pull request 1041) */
-const GONE = '\uE000', title = t => plain(t.replace(/\([\s.,;:&]*(?:\[[^\]]*\][\s.,;:&]*)+\)|\[[^\]]*\]/g, GONE).replace(/\([\s\uE000]*(?:,\s*(?:his\s+)?)?D\d+(?:(?:\s*[,;&–-]\s*|\s+(?:and|to)\s+)D\d+)*\s*\)/g, GONE)
+const GONE = '\uE000', title = t => plain(t.replace(/\([\s.,;:&]*(?:\[[^\]]*\][\s.,;:&]*)+\)|\[[^\]]*\]/g, GONE).replace(/\([\s\uE000]*(?:,[\s\uE000]*(?:his\s+)?)?D\d+(?:(?:[\s\uE000]*[,;&–-][\s\uE000]*|[\s\uE000]+(?:and|to)[\s\uE000]+)D\d+)*[\s\uE000]*\)/g, GONE)
   .replace(/\s*\uE000[\s\uE000]*(?=[;:,.])/g, '').replaceAll(GONE, '')) || plain(t)
 const many = (n, one, more) => `${n.toLocaleString('en')} ${n === 1 ? one : more}`
 const STEP = { checks: 'the checks', 'GitHub link': 'GitHub\'s link', 'notes check': 'the document check', Vercel: 'Vercel', 'the merge\'s files': 'the list of its files' }
@@ -129,7 +129,7 @@ async function folder(git, cwd, tip, main) {
   const its = tip ? await git(cwd, 'merge-base', '--is-ancestor', tip, 'HEAD') : { code: 0 }, here = await git(cwd, 'rev-parse', '--verify', 'HEAD')
   if (here.code !== 0 || its.code === null || its.code) return here.code !== 0 || its.code === null ? null : { other: true }
   const count = (...not) => git(cwd, 'rev-list', '--count', ...not).then(r => r.code === 0 ? whole(r.out) : null)
-  const [status, unsent, apart] = await Promise.all([git(cwd, 'status', '--porcelain=v1', '-z', '--untracked-files=all'), count('HEAD', '--not', '--remotes', ...(tip ? [tip] : [])),
+  const [status, unsent, apart] = await Promise.all([git(cwd, 'status', '--porcelain=v1', '-z', '--untracked-files=all'), count('HEAD', '--not', '--remotes=origin', ...(tip ? [tip] : [])),
     tip ? count('HEAD', '--not', tip, main) : 0])
   const rows = cells(status.out)   // a file moved stands there twice, its old name behind it
   return status.code !== 0 || unsent === null || apart === null ? null : { unsaved: rows.filter((_, i) => !/^(?:[RC].|.[RC]) /.test(rows[i - 1] ?? '')).length, unsent, apart }

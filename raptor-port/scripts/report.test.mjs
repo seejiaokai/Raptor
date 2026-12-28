@@ -306,6 +306,7 @@ test('MADE UP: a title is text: one line, no tag, no ruling number, no address; 
   assert.equal(title('Backlog: three small phone faults ([PHONE-SMALL-FINDS])'), 'Job 1: Backlog: three small phone faults'); assert.equal(title('gather() asks ( [X-Y], [Z]. ) again'), 'Job 1: gather() asks again', 'a bracket nobody emptied stays')
   assert.equal(title('Leave War: a thin line where each month starts (D3024); no SANS choice for a man already SANS (D2163)'), 'Job 1: Leave War: a thin line where each month starts; no SANS choice for a man already SANS', 'pull request 1041')
   assert.equal(title('a [X-Y] , b ([Z]) [W]: c (D1) [V] . d'), 'Job 1: a, b: c. d'); assert.equal(title('a ; b , c [X] d'), 'Job 1: a ; b , c d', 'a space that somebody typed stays')
+  assert.equal(title('Fix (D1, [TAG] D2)'), 'Job 1: Fix'); assert.equal(title('Fix (D1 [TAG] and D2); more'), 'Job 1: Fix; more')
   assert.equal(title('[ONLY-A-TAG]'), 'Job 1: [ONLY-A-TAG]')
   assert.equal(dressed(['first', 'Job 1: **b** _i_ `c` <img src=x> [l](u) & | ~ \\', 'last']),
     '- **first**\n- Job 1: \\*\\*b\\*\\* \\_i\\_ \\`c\\` \\<img src=x\\> \\[l\\](u) \\& \\| \\~ \\\\\n- **last**\n')
@@ -361,7 +362,7 @@ test('gather: an open job: every question, word for word', async () => {
     `git (the project) diff --no-renames --no-ext-diff --no-color --name-only -z ${MAIN}...${HEAD}`,
     `git (the project) diff --no-renames --no-ext-diff --no-color -U0 ${MAIN}...${HEAD} -- *.test.ts *.test.tsx *.test.mjs *.spec.ts *selftest.mjs`,
     'git (his folder) rev-parse --verify HEAD', `git (his folder) merge-base --is-ancestor ${HEAD} HEAD`, 'git (his folder) status --porcelain=v1 -z --untracked-files=all',
-    `git (his folder) rev-list --count HEAD --not --remotes ${HEAD}`, `git (his folder) rev-list --count HEAD --not ${HEAD} ${MAIN}`].sort())
+    `git (his folder) rev-list --count HEAD --not --remotes=origin ${HEAD}`, `git (his folder) rev-list --count HEAD --not ${HEAD} ${MAIN}`].sort())
   assert.equal(w.said.at(-1), view, 'the version is asked again last of all'); assert.equal(w.said.filter(x => x === view).length, 2)
 })
 test('gather: with several jobs the last look comes after the last of all other questions', async () => {
