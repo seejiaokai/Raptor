@@ -124,6 +124,8 @@ The host opened the deciding pictures of every find and of the re-walk, and pres
 | Every order of picks, typing, days, Duration and repeated drags, both windows | `src/leavewar/ui/grantoilpanel.test.tsx` (17) | Yes, beside a small model that only replays the presses |
 
 ## 8. The drawings beside the build
+**Pictures kept** (`kept/2026-12-28-lookback-oil/`, D3391): the everyday board with a holiday declared; a cancelled SPARE with no green edge; the note after OIL given over someone deleted (phone); Grant OIL over a picked range, before (phone) and after. The rest: `D:/raptor-work/623/walks/`, two weeks past merge live.
+
 The note and the "Blocked:" line (`docs/mock/2026-12-24-lookback-questions/img/q1-a-*`, `q1-none-*`), 28 Dec 26, by
 `scripts/handpass/lbo619-note.mjs`: desktop (Chromium, 1536) and phone (WebKit, 402), all 18 steps pass, no page errors. Same words, place, box
 and wrapping as drawn; "Give FO" does not move when the refusal comes. The refusal's letters are serif in the phone stand-in alone: Windows
