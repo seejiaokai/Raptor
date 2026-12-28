@@ -4751,6 +4751,52 @@ test('a holiday on dates no leave period covers waits: the Leave War’s New-per
   await expect(tid('days-tag-2031-08-09'), 'its short form, made from the name').toHaveText('ND')
 })
 
+/* THE HOLIDAYS FORM'S MESSAGES STAND JUST ABOVE ITS BUTTONS, ALWAYS IN SIGHT, AND NOTHING MOVES AS THEY COME AND GO (his D4741 — his ruling, ask him before changing).
+   What only a layout can say: on a phone's short screen they stood under the buttons, unseen, and on a taller one the amber box pushed Save down, so a quick
+   second tap made a leave period (28 Dec 26). Every message is read where it stands, and the dates, Save and the window hold their pixel through all of them */
+test('the Holidays form: every message in sight above the buttons, the dates, Save and the window on the same pixel throughout', async ({ page }) => {
+  if (isPhone()) await page.setViewportSize({ width: 402, height: 700 })
+  await lwRole(page, 'admin')
+  await raptorRole(page, 'admin')
+  const tid = (id: string) => page.locator(`[data-testid="${id}"]`)
+  const press = (l: Locator) => (isPhone() ? l.tap() : l.click())
+  /* Tue 4 Jan 28 published, in a year no leave period reaches */
+  await page.evaluate(() => { const w = window as any; w.loadWeek('03/01/2028'); Object.assign(w.signOf(1), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); w.setDayApproved(1, true) })
+  await press(tid('settings-open')); await press(tid('settings-days'))
+  if (await tid('days-tab-holidays').count()) await press(tid('days-tab-holidays'))
+  await press(tid('hol-add'))
+  for (let i = 0; i < 40 && !(await tid('holcal-day-2028-01-04').count()); i++) await press(tid('holcal-next'))
+  const at = () => page.evaluate(() => {
+    const y = (id: string) => document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect().top
+    const w = document.querySelector('[data-testid="win-holiday"]')!.getBoundingClientRect()
+    return [y('holcal-day-2028-01-12'), y('hol-save'), w.top, w.bottom]
+  })
+  /* under a pixel is the browser rounding a foot that sticks (seen on a phone, a third of a pixel at a time), not a move */
+  const moved = async (from: number[]) => (await at()).some((v, k) => Math.abs(v - from[k]!) >= 1)
+  /* what is said, and whether each piece is the thing seen at its own top and foot */
+  const said = () => page.evaluate(() => [...document.querySelectorAll('[data-testid="hol-room"] p, [data-testid="hol-room"] button')].map(e => {
+    const b = e.getBoundingClientRect(), hit = (y: number) => { const t = document.elementFromPoint(b.left + 20, y); return !!t && e.contains(t) }
+    return [(e as HTMLElement).dataset.testid, hit(b.top + 5) && hit(b.bottom - 4)]
+  }))
+  const still = await at()
+  await press(tid('hol-save'))
+  expect([await said(), await moved(still)], 'no date picked').toEqual([[['hol-err', true]], false])
+  await press(tid('holcal-day-2028-01-04'))
+  expect([await said(), await moved(still)], 'the published day').toEqual([[['hol-outdate', true]], false])
+  await press(tid('hol-save'))
+  const all = [['hol-outdate', true], ['hol-err', true], ['hol-waiting', true], ['hol-wait-create', true]]
+  expect([await said(), await moved(still)], 'kept waiting: the three together').toEqual([all, false])
+  await press(tid('hol-save'))
+  expect([await said(), await moved(still)], 'Save pressed again where it stood: still kept, no leave period made').toEqual([all, false])
+  /* swiped to its end, the last dates come out from under it, and a date tapped there that takes the amber box away stays where it was */
+  await page.evaluate(() => { document.querySelector('[data-testid="win-holiday"] .win-body')!.scrollTop = 9999 })
+  const clear = await page.evaluate(() => document.querySelector('.hol-cal')!.getBoundingClientRect().bottom - document.querySelector('.hol-foot')!.getBoundingClientRect().top)
+  expect(clear, 'the calendar whole above what is said').toBeLessThanOrEqual(0.5)
+  const end = await at()
+  await press(tid('holcal-day-2028-01-12'))
+  expect([await said(), await moved(end)], '4 to 12 Jan now: the wait is over, the 4th still named, the dates where they were').toEqual([[['hol-outdate', true]], false])
+})
+
 // UNDO AND REDO LEAVE THE GRID WHERE IT IS (owner, D670, 8 Oct 26 — his phone pictures: an LL put on 9 Feb, Undo, and
 // the screen snapped 9 Feb to the left edge; "if the change was already in view for the undo and redo, the screen should
 // just remain there … I understand if u scroll away from the screen and press undo/redo and it snaps back to 9feb it's
