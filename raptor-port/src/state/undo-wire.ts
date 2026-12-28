@@ -35,7 +35,7 @@ import { isAccessChange } from './access-change'
 import { endedOf, moveIn } from './undo-ended'
 import { HOOKS } from '../engine/hooks'
 import { begunNote, endedNote } from '../undo/notes'
-import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, stepSeqs, outOfBandWords, changedByWords, globalUndo, globalRedo, type LeaveConflict, type PendingLanding } from '../undo/timeline'
+import { verifiedReplay, verifiedWarRestore, restoreOffAt, restoreDir, applyingRestore, stepSeqs, outOfBandWords, changedByWords, switchBackWords, globalUndo, globalRedo, type LeaveConflict, type PendingLanding } from '../undo/timeline'
 import { filedForOther, ownPart, setInputReplayCheck, lwClosedKeys, setLwRestoreCheck, restoreRedated, restoreStood, setRestoreOffAt, setRestoreDir, setRestoreLine, lwUnitNow, trkUnitNow, pageUnit, isAdmin, restoreLeavesOut, setRestoreGrantCtx, madeAsAdmin, inputWhoProblem, pageOffered, myUnit, type RestoreGrantCtx } from './perms'
 import { refuse, saidNote, UNSAID, closeOpen, askDiscardAt, closeWarWork, type DiscardWhich } from './guard'
 import type { RecordCtx, UndoEntry } from '../undo/types'
@@ -47,13 +47,13 @@ import { todayIso } from './units'
 import { schedStore, schedPostRestore } from './sched-commit'
 import { weekstashStore, loadWeek, stepPage, notify } from './store'
 import { HIST } from './history'
-import { armDrop, prunePreviews, SBDAY, CURPAGE, setBoardDay, focusQualsRow, requestAdminUsers, requestAdminSquadrons, setSecDefOffer, setInpView, setInpMode, setCalMonth, INPVIEW, CALMONTH, clearInpReveal, requestInpReveal, requestPlanReveal } from './view'
+import { VIEW_RESET, armDrop, prunePreviews, SBDAY, CURPAGE, setBoardDay, focusQualsRow, requestAdminUsers, requestAdminSquadrons, setSecDefOffer, setInpView, setInpMode, setCalMonth, INPVIEW, CALMONTH, clearInpReveal, requestInpReveal, requestPlanReveal } from './view'
 import { canEditSched, SESSION } from './auth'
 import { bringDayIntoView } from '../ui/highlights'
 import { boardTab } from '../ui/board'
 import { boardLandKeys, bringBoardChangeOnScreen } from '../ui/boardland'
 import { bringManOnScreen } from '../ui/onscreen'
-import { toast, toastShowing } from '../ui/toast'
+import { clearToast, toast, toastShowing } from '../ui/toast'
 import { CURWEEK } from '../engine/waves'
 import { PEOPLE } from '../engine/people'
 import { parseVerId, dayIso } from '../engine/verid'
@@ -1265,6 +1265,14 @@ export function undoNoteReplaced(says: readonly string[]): void {
   if (n.says.size === had) return
   if (up) toast(noteWords(n), n.kind)
 }
+
+/* "SWITCH BACK TO THE ADMIN VIEW TO UNDO THAT." GOES ONCE HE HAS (the walk of 28 Dec 26, lead 22): it stood on for the rest of its time, telling
+   him to do what he had just done. That note alone, and only while it is the one showing: any other stands its full time. (No note shows
+   while notes are hushed, ui/toast.ts hushToast, so this never lifts the hush) */
+VIEW_RESET.push({ name: 'SWITCHBACKNOTE', scopes: ['admin'], reset: () => {
+  const up = toastShowing()?.msg
+  if (up === switchBackWords('undo') || up === switchBackWords('redo')) clearToast()
+} })
 
 export function installGlobalUndo(): void {
   installUndo()

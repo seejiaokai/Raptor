@@ -627,12 +627,14 @@ function keySet(entry: UndoEntry): Set<string> {
 function currentActor(): Actor {
   return hooks.currentActor ? hooks.currentActor() : deriveActor()
 }
+/* his own admin step, pressed in the member view: true only until he is back in the admin view, so its note goes then (state/undo-wire.ts) */
+export const switchBackWords = (dir: 'undo' | 'redo'): string => `Switch back to the admin view to ${dir} that.`
 /* why a step is not his to reverse, in his words ([POST-OUT-OUTCOMES], D292 — Fable F12): a step he made AS ADMIN,
    refused while he is in the member view, is his own — he is told to switch back, not that it was someone else's */
 function reverseRefusal(entry: UndoEntry, dir: 'undo' | 'redo'): string {
   const cur = currentActor()
   if (entry.actor.role === 'admin' && cur.role !== 'admin' && cur.personId != null && entry.actor.personId === cur.personId)
-    return `Switch back to the admin view to ${dir} that.`
+    return switchBackWords(dir)
   /* his own step, holding an input he filed for another man, and the filer's rule says no: the members' switch has
      been turned off since (the plan §3.13) — he is told that, not that the change was someone else's */
   if (cur.role !== 'admin' && isOwn(entry, cur) && othersInputs(entry, cur).length)
