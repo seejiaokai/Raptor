@@ -12,7 +12,7 @@
    A phone only (the lw-phone project, an iPhone by touch): on a desktop the same guard is held by the unit tests' mouse
    double click. */
 import { expect, test, type Page } from '@playwright/test'
-import { elevenCounters, fingerDoubleTap, lwRole, openLeaveWar } from './app'
+import { elevenCounters, fingerDoubleTap, lwRole, openLeaveWar, secondClickHeard, secondTapMet, tapTrace, type SecondTap } from './app'
 
 const T = (id: string) => `[data-testid="${id}"]`
 const isPhone = () => test.info().project.name === 'lw-phone'
@@ -60,14 +60,17 @@ async function dayUnder(page: Page, sel: string) {
 
 /** the double tap: the first tap closes the window, the second lands where the button stood. Nothing of the page is read
  *  between the two: on a slow runner the reads made here turned the double tap into two taps a second apart
- *  ([LW-APPROVALS-PHONE-FLAKE], 28 Dec 26). `opened`: what is open once the page has heard both and had the time a window
+ *  ([LW-APPROVALS-PHONE-FLAKE], 28 Dec 26). That the first tap closed it and what the second met (`how`, app.ts SecondTap) are asked of
+ *  what the page heard of the two (app.ts secondTapMet), read once both are over. `opened`: what is open once the page has heard both and had the time a window
  *  needs; `under`: what the grid holds there; `top`: what stands at the place (the full-screen windows' ✕ stands over
  *  the top bar) */
-async function doubleTap(page: Page, sel: string) {
+async function doubleTap(page: Page, sel: string, how: SecondTap) {
   const p = await centre(page, sel)
   await fingerDoubleTap(page, p, sel)
+  await secondClickHeard(page, how)
   await page.waitForTimeout(700)
   const opened = await openNow(page)
+  secondTapMet(await tapTrace(page), how, sel)
   const under = await behind(page, p.x, p.y)
   const top = await page.evaluate(({ x, y }) => {
     const h = document.elementFromPoint(x, y)
@@ -92,21 +95,23 @@ test.beforeEach(async ({ page }) => {
   await lwRole(page, 'admin')
 })
 
-/* each window: opened as a person opens it, a day brought under its closing button, the button double-tapped */
-const CLOSERS: [string, string, (page: Page) => Promise<void>][] = [
-  ['the person window\'s ✕', 'pw-close', async page => { await page.locator(T('person-slipway')).first().click(); await expect(page.locator(T('person-window'))).toBeVisible() }],
-  ['⚙ Settings\' ✕', 'settings-close', async page => { await page.locator(T('settings-open')).click(); await expect(page.locator(T('settings-sheet'))).toBeVisible() }],
-  ['the counter form\'s ✕', 'cform-close', async page => { await page.locator(T('settings-open')).click(); await page.locator(T('counter-add')).click(); await expect(page.locator(T('counter-form'))).toBeVisible() }],
-  ['the counter form\'s Cancel', 'cform-cancel', async page => { await page.locator(T('settings-open')).click(); await page.locator(T('counter-add')).click(); await expect(page.locator(T('counter-form'))).toBeVisible() }],
-  ['the Manning sheet\'s ✕', 'manning-info-close', async page => { await elevenCounters(page); await page.locator(T('manning-info-sets')).first().click(); await expect(page.locator(T('manning-sheet'))).toBeVisible() }],
-  ['the event window\'s ✕', 'event-cancel', async page => { await page.locator(T((await emptyEventCell(page))!)).click(); await expect(page.locator(T('event-sheet'))).toBeVisible() }],
+/* each window: opened as a person opens it, a day brought under its closing button, the button double-tapped. What its second tap meets
+   is said for each (app.ts SecondTap, measured 29 Dec 26): only the person window leaves the page working behind it, so there the
+   grid's guard is what holds; the others take the page away, and the second press is eaten as it lands */
+const CLOSERS: [string, string, SecondTap, (page: Page) => Promise<void>][] = [
+  ['the person window\'s ✕', 'pw-close', 'grid', async page => { await page.locator(T('person-slipway')).first().click(); await expect(page.locator(T('person-window'))).toBeVisible() }],
+  ['⚙ Settings\' ✕', 'settings-close', 'eaten', async page => { await page.locator(T('settings-open')).click(); await expect(page.locator(T('settings-sheet'))).toBeVisible() }],
+  ['the counter form\'s ✕', 'cform-close', 'eaten', async page => { await page.locator(T('settings-open')).click(); await page.locator(T('counter-add')).click(); await expect(page.locator(T('counter-form'))).toBeVisible() }],
+  ['the counter form\'s Cancel', 'cform-cancel', 'eaten', async page => { await page.locator(T('settings-open')).click(); await page.locator(T('counter-add')).click(); await expect(page.locator(T('counter-form'))).toBeVisible() }],
+  ['the Manning sheet\'s ✕', 'manning-info-close', 'eaten', async page => { await elevenCounters(page); await page.locator(T('manning-info-sets')).first().click(); await expect(page.locator(T('manning-sheet'))).toBeVisible() }],
+  ['the event window\'s ✕', 'event-cancel', 'eaten', async page => { await page.locator(T((await emptyEventCell(page))!)).click(); await expect(page.locator(T('event-sheet'))).toBeVisible() }],
 ]
-for (const [name, closer, open] of CLOSERS) {
+for (const [name, closer, how, open] of CLOSERS) {
   test(`${name}, double-tapped: the second tap opens nothing behind it`, async ({ page }) => {
     await open(page)
     const day = await dayUnder(page, T(closer))
     expect(day, 'a day stands under the button').toMatch(OPENS)
-    const r = await doubleTap(page, T(closer))
+    const r = await doubleTap(page, T(closer), how)
     expect(r.opened, `the second tap on ${r.under}`).toEqual([])
     expect(r.under, 'the window had gone: the grid stands where the button stood').toMatch(OPENS)
   })
@@ -118,7 +123,7 @@ test('the event window\'s Save and its Delete, double-tapped: nothing opens behi
   await page.locator(T('event-text')).fill('Range day')
   await page.locator(T('event-text')).blur()
   expect(await dayUnder(page, T('event-apply')), 'a day under Save').toMatch(/^cell-/)
-  const saved = await doubleTap(page, T('event-apply'))
+  const saved = await doubleTap(page, T('event-apply'), 'eaten')
   expect(saved.under).toMatch(/^cell-/)
   expect(saved.opened, 'after Save').toEqual([])
   await expect(page.locator(T(cell))).not.toHaveText('')
@@ -128,21 +133,21 @@ test('the event window\'s Save and its Delete, double-tapped: nothing opens behi
   await page.locator(T('event-peek-edit')).click()
   await expect(page.locator(T('event-sheet'))).toBeVisible()
   expect(await dayUnder(page, T('event-delete')), 'a day under Delete').toMatch(/^cell-/)
-  const gone = await doubleTap(page, T('event-delete'))
+  const gone = await doubleTap(page, T('event-delete'), 'eaten')
   expect(gone.under).toMatch(/^cell-/)
   expect(gone.opened, 'after Delete').toEqual([])
 })
 
 /* THE WINDOWS THAT FILL A PHONE'S SCREEN: the Events list (a full page from the top — D1511) and the OIL tracker (the whole
-   screen). Their ✕ stands over the app's top bar, not the grid — measured 11 Nov 26: the second tap meets the top bar's bell
-   (`notifyBell`) and opens its list. That is not the grid's and not this guard's (it never eats a press on the top bar);
-   what a double tap there should do is the owner's, put to him. Held here: nothing of the grid's opens. These two were
-   green before the guard was widened — the fall-through onto the grid could not be made on a phone. */
+   screen). Their ✕ stands over the app's top bar, not the grid: the second tap falls on the bell (`notifyBell`) and opened its list
+   (measured 11 Nov 26). Since 23 Dec 26 its press is eaten as it lands (measured 29 Dec 26), save where a slow page hears it before the
+   first tap's click: the bell's list opens then. Held here: nothing of the grid's opens, and the second press is eaten when it is heard
+   in its turn. These two were green before the guard was widened — the fall-through onto the grid could not be made on a phone. */
 test('the Events list\'s ✕, double-tapped: nothing of the grid\'s opens', async ({ page }) => {
   await page.locator(T('settings-open')).click()
   await page.locator(T('settings-events')).click()
   await expect(page.locator(T('events-sheet'))).toBeVisible()
-  const ev = await doubleTap(page, T('events-close'))
+  const ev = await doubleTap(page, T('events-close'), 'eaten, no grid behind')
   expect(ev.under, 'no part of the grid stands under this ✕').toBeNull()
   expect(ev.opened, `after the Events list's ✕ (the second tap met ${ev.top})`).toEqual([])
 })
@@ -150,7 +155,7 @@ test('the Events list\'s ✕, double-tapped: nothing of the grid\'s opens', asyn
 test('the OIL tracker\'s ✕, double-tapped: nothing of the grid\'s opens', async ({ page }) => {
   await page.locator(T('oil-tracker')).click()
   await expect(page.locator(T('oil-sheet'))).toBeVisible()
-  const oil = await doubleTap(page, T('oil-close'))
+  const oil = await doubleTap(page, T('oil-close'), 'eaten, no grid behind')
   expect(oil.under, 'no part of the grid stands under this ✕').toBeNull()
   expect(oil.opened, `after the OIL tracker's ✕ (the second tap met ${oil.top})`).toEqual([])
 })
@@ -166,7 +171,7 @@ test('the event box\'s Edit, double-tapped: the event window opens and nothing b
   await page.waitForTimeout(700)
   await page.locator(T(cell)).click()
   await expect(page.locator(T('event-peek'))).toBeVisible()
-  const r = await doubleTap(page, T('event-peek-edit'))
+  const r = await doubleTap(page, T('event-peek-edit'), 'eaten, no grid behind')
   expect(r.opened.filter(w => w !== 'event-sheet'), `the second tap on ${r.under}`).toEqual([])
 })
 

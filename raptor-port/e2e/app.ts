@@ -334,6 +334,13 @@ export async function lwView(page: Page, id: string | null) {
   await page.waitForTimeout(150)
 }
 
+/** One thing the page heard of a finger's double tap. `id`: the finger's own number, a new one for each tap and the same on its click; `made` and
+ *  `heard`: when the browser says it was made, and when the page got to it; `on`: what it landed on; `inGone`: that lies in what the first tap takes
+ *  away; `there`: that was still on the page; `onGrid`: it landed on the grid itself; `refused`: the app took it for itself (its default prevented). */
+export interface TapHeard { what: 'pointerdown' | 'pointerup' | 'click'; id: number; made: number; heard: number; on: string; inGone: boolean; there: boolean; onGrid: boolean; refused?: boolean }
+/** `goneAfter`: how many of them the page had heard when what closes went, null while it stands. */
+export interface TapTrace { heard: TapHeard[]; goneAfter: number | null }
+
 /* A FINGER'S DOUBLE TAP, SAID IN THE BROWSER'S OWN TIME ([LW-APPROVALS-PHONE-FLAKE], its second part — 28 Dec 26). Two presses at
    one point, the second landing `gap` ms after the first, each lifted 50 ms after it lands. Every event carries the time it was
    MADE (the `timestamp` of the browser's own input command), so the gap is the gesture's and no machine's: a slow runner hears
@@ -346,18 +353,37 @@ export async function lwView(page: Page, id: string | null) {
    (`afterTheMoment` waits on it), and the taps heard are counted, so the caller waits on the page and never on a guess. They are
    counted by the POINTER's lift, never the touch's: a touch belongs to what it landed on for its whole life, so where a busy page
    heard the second finger land on the ✕ before it ran the first tap's click, the window went from under that finger and its
-   `touchend` never reached the page's own listeners (19 of 160 runs on GitHub's machines; the pointer's lift came in each). */
+   `touchend` never reached the page's own listeners (19 of 160 runs on GitHub's machines; the pointer's lift came in each).
+   WHAT THE PAGE HEARD IS WRITTEN DOWN (29 Dec 26: two blind reads — a first tap lost and a second that closed the window, or a
+   second that never came, left every line of the callers green, and no second tap had met the guard). Each press, lift and
+   click is noted by the page as it hears it, ahead of the app's own listeners, and nothing is changed by the noting:
+   `tapTrace` reads it once both taps are over, `secondTapMet` asks it. */
 export async function fingerDoubleTap(page: Page, p: { x: number; y: number }, gone: string, gap = 200) {
   await page.evaluate(sel => {
     const w = window as any
     w.__tapsOff?.()
     w.__lifts = 0
     w.__goneAt = null
-    const lift = () => { w.__lifts++ }
-    const seen = new MutationObserver(() => { if (w.__goneAt === null && !document.querySelector(sel)) w.__goneAt = performance.now() })
-    window.addEventListener('pointerup', lift, true)
+    const trace: TapTrace = w.__tapTrace = { heard: [], goneAfter: null }
+    const events: Event[] = w.__tapEvents = []
+    /* (the window's own capture, taken before the first tap: the app's eater of a second press is armed later, so it is heard after this) */
+    const note = (e: Event) => {
+      const p = e as PointerEvent, on = e.target instanceof Element ? e.target : null
+      if (e.type === 'pointerup') w.__lifts++
+      events.push(e)
+      trace.heard.push({
+        what: e.type as TapHeard['what'], id: p.pointerId, made: Math.round(e.timeStamp), heard: Math.round(performance.now()),
+        on: on?.closest('[data-testid]')?.getAttribute('data-testid') ?? on?.closest('[id]')?.id ?? on?.tagName ?? '',
+        inGone: !!on?.closest(sel), there: !!document.querySelector(sel),
+        /* the grid as its own guard means it: never a window or a bar drawn over it, nor the month buttons in its table */
+        onGrid: !!on?.closest('.mx') && !on.closest('.bidsheet, .evpeek, .floatwin, .flypad, .flyedit, .umlist, .mv-banner, .appr-slim, .mstripe'),
+      })
+    }
+    const seen = new MutationObserver(() => { if (w.__goneAt === null && !document.querySelector(sel)) { w.__goneAt = performance.now(); trace.goneAfter = trace.heard.length } })
+    const HEARD = ['pointerdown', 'pointerup', 'click']
+    for (const t of HEARD) window.addEventListener(t, note, { capture: true, passive: true })
     seen.observe(document.documentElement, { childList: true, subtree: true })
-    w.__tapsOff = () => { window.removeEventListener('pointerup', lift, true); seen.disconnect() }
+    w.__tapsOff = () => { for (const t of HEARD) window.removeEventListener(t, note, true); seen.disconnect() }
   }, gone)
   const cdp = await page.context().newCDPSession(page)
   const t0 = Date.now()
@@ -370,6 +396,62 @@ export async function fingerDoubleTap(page: Page, p: { x: number; y: number }, g
   await cdp.detach()
   /* the page has heard both lifts: what the second tap does, it does from here on */
   await page.waitForFunction(() => (window as any).__lifts >= 2)
+}
+/** WHAT THE SECOND TAP OF A DOUBLE TAP MEETS once the first has closed a window, by the window (measured on each, 29 Dec 26):
+ *  `grid`: the window leaves the page working behind it (the person window, the Required rows' panel and number pad, the day panel, the
+ *  move banners, the Calendar window, the slim Approvals bar). The browser makes the second tap's click and it lands on the grid:
+ *  only the grid's own guard (Matrix.tsx guardGrid) stops it.
+ *  `eaten`: the window took the page away. The app takes the second PRESS for itself as it lands (ui/AskCard.tsx eatAnswerTwin; where
+ *  another window comes in its place, gridguard.ts eatSecondTap) and the browser makes no click of it, so the grid's guard is never asked.
+ *  `eaten, no grid behind`: the same, where the top bar or another window stands under the button. */
+export type SecondTap = 'grid' | 'eaten' | 'eaten, no grid behind'
+/** Wait, once the page has heard both lifts, for the second tap's click where the browser makes one: always for `grid`; for `eaten` only if the
+ *  second finger landed before the window went (`secondTapMet`). One that never comes is not waited for past 5 s: the trace then says so. */
+export async function secondClickHeard(page: Page, how: SecondTap) {
+  await page.waitForFunction(grid => {
+    const h = ((window as any).__tapTrace as TapTrace).heard, second = h.filter(x => x.what === 'pointerdown')[1]
+    return !!second && ((!grid && !second.there) || h.some(x => x.what === 'click' && x.id === second.id))
+  }, how === 'grid', { timeout: 5000 }).catch(() => {})
+}
+/** What the page heard of the last `fingerDoubleTap`, in its order. */
+export const tapTrace = (page: Page): Promise<TapTrace> => page.evaluate(() => {
+  const w = window as any, t = w.__tapTrace as TapTrace
+  return { goneAfter: t.goneAfter, heard: t.heard.map((h, i) => ({ ...h, refused: (w.__tapEvents as Event[])[i]!.defaultPrevented })) }
+})
+/** the trace in words, for a failure: each thing with when it was made and when it was heard, in ms from the first press */
+function tapWords({ heard, goneAfter }: TapTrace): string {
+  const ids = [...new Set(heard.map(h => h.id))], t0 = heard[0]?.made ?? 0
+  const lines = heard.map(h => `tap ${ids.indexOf(h.id) + 1} ${h.what}, made at ${h.made - t0}, heard at ${h.heard - t0}, on ${h.on}${h.refused ? ', refused' : ''}`)
+  if (goneAfter === null) lines.push('(it never went)'); else lines.splice(goneAfter, 0, '-- it went --')
+  return lines.join('\n  ')
+}
+/** THE DOUBLE TAP WAS ONE, AND ITS SECOND TAP MET WHAT IT MUST (`how`, above). First: two presses, two fingers' numbers, the second made after the
+ *  first was lifted; the first landed on what closes, and its click alone was heard before that went. Judged by the CLICKS and by when each
+ *  press was made, never by the order the page heard the presses in: a slow page may hear the second finger land on the button BEFORE it hears
+ *  the first tap's click (19 of 160 runs on GitHub's machines). The app is right then too, and the second tap's click still comes, once the window
+ *  has gone, on what stands behind (measured on all of these windows, the page held busy as the first press landed: 32 of 32). In
+ *  that order a window that eats the second press has nothing to eat yet: its second click must have come, and the grid's guard is what met it. */
+export function secondTapMet(t: TapTrace, how: SecondTap, what: string) {
+  const say = (s: string) => `${what}: ${s}. The page heard:\n  ${tapWords(t)}\n`
+  const of = (type: TapHeard['what']) => t.heard.filter(h => h.what === type)
+  const presses = of('pointerdown'), [one, two] = presses
+  expect(presses.length, say('two presses, no more and no fewer')).toBe(2)
+  const lift = of('pointerup').find(h => h.id === one!.id)
+  expect(two!.id !== one!.id && !!lift && two!.made > lift.made, say('the second is a press of its own, made after the first was lifted')).toBe(true)
+  expect(one!.inGone, say('the first press landed on the button')).toBe(true)
+  expect(t.goneAfter, say('the window went')).not.toBeNull()
+  const closers = t.heard.slice(0, t.goneAfter!).filter(h => h.what === 'click')
+  expect(closers.map(h => ({ tap: h.id === one!.id ? 'first' : 'second', on: h.inGone })), say('the first tap\'s click, on the button, closed it, and no other click had come')).toEqual([{ tap: 'first', on: true }])
+  const after = t.heard.slice(t.goneAfter!).filter(h => h.what === 'click')
+  /* (the second finger landed while the button still stood: nothing was there yet to eat its press) */
+  if (how === 'grid' || two!.there) {
+    expect(after.map(h => ({ tap: h.id === two!.id ? 'second' : 'first', onGrid: h.onGrid })),
+      say(how === 'eaten, no grid behind' ? 'the second tap\'s click came after it went, and not on the grid' : 'the second tap\'s click came after it went, on the grid: the grid\'s guard met it'))
+      .toEqual([{ tap: 'second', onGrid: how !== 'eaten, no grid behind' }])
+  } else {
+    expect(two!.refused, say('the second press was eaten as it landed')).toBe(true)
+    expect(after, say('no click was made of the second press')).toEqual([])
+  }
 }
 /** Wait until the double-tap guard's moment is over on the page's own clock: 0.65 s since `fingerDoubleTap`'s `gone` went. */
 export async function afterTheMoment(page: Page) {
