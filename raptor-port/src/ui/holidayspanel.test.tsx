@@ -66,6 +66,8 @@ const shown = () => [...t('hol-list').querySelectorAll('.hol-line')].map(n => [n
 const FREE = 2031
 function open(iso = '2026-11-02') { render(<DaysWindow />); act(() => { setDaysWin(iso); notify() }) }
 const add = () => fireEvent.click(t('hol-add'))
+/* the room kept under the calendar for the published days a public holiday puts out of date (D4215) */
+const room = () => !!document.querySelector('.hol-saved.kept')
 /* THE DATES ARE PICKED ON THE LEAVE WAR'S OWN RANGE CALENDAR (D671): walk it to a month, tap a day */
 const MONTHS_L = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 /* the month shown, in words ("October 2026"): the calendar's title, its small arrow left out — the app's one date
@@ -384,6 +386,13 @@ describe('"+ Add"', () => {
     expect(line(2026, '2026-12-28')).toMatchObject({ kind: 'off', name: 'Stand-down', to: '2026-12-30' })
     expect(shown()).toContainEqual(['Mon 28 – Wed 30 Dec', 'Stand-down', 'OFF'])
   })
+  it('while Public holiday is lit the form keeps the room of its green line, said or not, so the dates never move between two taps (2 Sep 26); an Off day has none', () => {
+    open(); add()
+    expect(room()).toBe(true)
+    fireEvent.click(t('hol-kind-off')); expect(room()).toBe(false)
+    fireEvent.click(t('hol-kind-ph')); expect(room()).toBe(true)
+  })
+
   it('no name typed: the box shows the kind’s usual word, and that is what is saved', () => {
     open(); add()
     const usual = t('hol-name').getAttribute('placeholder')!

@@ -39,6 +39,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   bandAt,
+  bandOverlaps,
   classifyEvent,
   dayEventKind,
   dayEventShort,
@@ -320,14 +321,15 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      (his D4219, D4215): those days earn their crews no OIL until they are published again. Read from what Save would
      write and from nothing else — the kind above, or with no tag the preset its name matches (as every reader of a saved
      event takes it); no name yet, nothing would be saved — and the days Save would write: this day, or the dates picked,
-     less those a repeat skips (another merged bar on this line). Its own squadron's days alone (D2195 —
+     less those a repeat skips (another merged bar on this line; one merged over it is refused, so nothing). Its own squadron's days alone (D2195 —
      holidayOutOfDate). A line, never a question: Save is not held by it. */
   const daysSaved = scope === 'day' ? { from: date, to: date } : range
   const savesHoliday = !!textNow && (kindSaved ?? classifyEvent(defs, textNow)) === 'off'
   const others = period.bands.filter(b => b !== band)
-  /* (saveEvent's own test; a new event from the list goes on a line free on every date, so it skips none) */
+  /* (saveEvent's own two tests; a new event from the list goes on a line free on every date, so it meets no other bar) */
   const skipped = (iso: string) => !fresh && scope === 'range' && mode === 'repeat' && !!bandAt(others, line, iso)
-  const outOfDate = savesHoliday && daysSaved
+  const refused = !fresh && scope === 'range' && mode === 'merge' && !!range && bandOverlaps(others, line, range.from, range.to)
+  const outOfDate = savesHoliday && daysSaved && !refused
     ? outOfDateSaid(holidayOutOfDate(daysSaved.from, daysSaved.to).map(x => ({ ...x, days: x.days.filter(iso => !skipped(iso)) }))) : ''
 
   const apply = () => {

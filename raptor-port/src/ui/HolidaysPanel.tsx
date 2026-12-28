@@ -431,8 +431,10 @@ export function HolidayForm({ line, year, onClose }: {
         <RangePicker key={calKey} testid="holcal" anchor={anchor} value={range} onChange={r => { edit(); setRange(r) }} />
       </div>
 
-      {/* R32: named before the save, in the form's own status line (no new kind of mark — D1625) */}
-      {outdate && <p className="hol-saved" data-testid="hol-outdate" role="status">{outdate}</p>}
+      {/* R32: named before the save, in the form's own status line (no new kind of mark — D1625). Its room is kept while a public holiday
+          is lit, said or not, as in the Leave War's event window: on a phone its coming slid the dates 20px under the finger, and a
+          quick second press took another date (28 Dec 26; the rule of 2 Sep 26) */}
+      {outdate ? <p className="hol-saved kept" data-testid="hol-outdate" role="status">{outdate}</p> : kind === 'ph' && <p className="hol-saved kept" />}
       {saved && <p className="hol-saved" data-testid="hol-saved" role="status">{saved}</p>}
       {err && <p className="every-err" data-testid="hol-err" role="alert">{err}</p>}
       {waiting && gap && (

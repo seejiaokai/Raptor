@@ -200,6 +200,16 @@ describe('its days are the ones Save would write', () => {
     press('event-scope-day'); expect(room(), 'no calendar, no room').toBe(false)
   })
 
+  it('"One merged bar" over another merged bar, which Save refuses, names no day; beside it, it does', () => {
+    at142(WED, THU, FRI)
+    act(() => { addEventBand(0, THU, FRI, 'Ex Valiant') })
+    open(WED)
+    press(PH); press('event-scope-range'); expect(said()).toBe(ONE)
+    press(`event-day-${FRI}`); expect(said(), 'nothing would be saved').toBeNull()
+    press('event-apply')
+    expect([!!screen.queryByTestId('event-problem'), dayFacts(WED).kind]).toEqual([true, null])
+  })
+
   it('a drag over several dates opens on them', () => {
     at142(WED, THU, FRI)
     render(<EventSheet line={0} date={TUE} to={SAT} onClose={() => {}} />)

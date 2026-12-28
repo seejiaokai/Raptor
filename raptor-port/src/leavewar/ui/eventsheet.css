@@ -293,10 +293,14 @@
   font-weight: 700;
   color: #7FDCA0;
 }
-/* with the calendar above it, two lines' room whether it speaks or not, so the dates never move between two taps */
+/* with the calendar above it, two lines' room (three on a phone) whether it speaks or not, so the dates never move between two taps */
 .bidsheet .evoutofdate.kept {
   min-height: 32px;
   min-height: 2lh;
+}
+/* a phone's narrower row: three lines, for four published days and more */
+@media (max-width: 620px) {
+  .bidsheet .evoutofdate.kept { min-height: 48px; min-height: 3lh; }
 }
 
 /* Save + Delete sit at the RIGHT of the footer (owner, 31 Aug 26 — "move the

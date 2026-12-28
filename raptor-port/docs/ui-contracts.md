@@ -8784,8 +8784,9 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   "Repeat each day" skips because another merged event stands on them in that row. The kind is the one value Save itself
   writes (`kindSaved`), never worked out a second time. It names its own squadron's days only (D2195), never a weekend or
   a day already a holiday, and only days that WENT OUT as working days, read from the issued copy: a day published as a
-  holiday, the holiday taken off and put back, is not one. It asks nothing and Save is not held by it. While the calendar is up a
-  holiday keeps the row's room, two lines, said or not: the window stands on its foot, so a row coming and going moved the
+  holiday, the holiday taken off and put back, is not one. One merged bar over another, which Save refuses, names none. It asks nothing
+  and Save is not held by it. While the calendar is up a
+  holiday keeps the row's room, two lines (three on a phone), said or not, and so does the Holidays form while Public holiday is lit: the window stands on its foot, so a row coming and going moved the
   dates by almost a whole line between two taps. Pin: `ui/eventsheet-outofdate.test.tsx`.
 - **Opening an event never changes it.** A preset is lit only when its NAME matches the text AND its kind is the event's
   real kind; anything else — a name of its own, a "PH" someone tagged Off day, an event whose preset was since renamed,
