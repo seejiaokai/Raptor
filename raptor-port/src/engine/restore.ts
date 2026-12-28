@@ -25,6 +25,10 @@ export function waveValue(w:Wave,label=w.label){
    scheduler's eye goes. Structured values (opts, intimes, traffic, areas) are
    JSON so null stays distinct from '' — the area cells derive a fallback at
    render time and baking it in would mark cells nobody edited. */
+/* A JET'S STORES, AS THEY ARE COMPARED (D98 — the look-back's R2-7, 28 Dec 26): the ticked stores and the typed bombs, by the store's own
+   key in A to Z, so a store ticked and unticked (`{tk2:false}`) is none, and moving or renaming one in the squadron's list changes no
+   jet. The history keeps the same text beside a stores line (ui/pendlist.ts), so its hand is found whatever that list says since. */
+export function storesValue(o:any):string{const out:any={};Object.keys(o||{}).sort().forEach((k:any)=>{if(o[k])out[k]=k==='bombs'?String(o[k]):true;});return JSON.stringify(out);}
 export function dayKeys(d:any,di:any){
   const m=new Map<string,string>();
   const S=(v:any)=>String(v==null?'':v);
@@ -50,11 +54,6 @@ export function dayKeys(d:any,di:any){
      JSON only if this class ever bites there. */
   const P=(v:any)=>{const s=S(v);return whoId(s)||s;};
   const T=(v:any)=>{const s=S(v);const min=parseHM(s);return min==null?s:hhmm(min);};
-  /* A JET'S STORES ARE COMPARED BY WHAT IT CARRIES (D98 — the look-back's R2-7, 28 Dec 26): one ticked and unticked is left
-     as `{tk2:false}` where the day went out with nothing, and read as a change that could never be put back. The ticked
-     stores and the typed bombs, the keys in their own A to Z: never the squadron's list order, for the four signatures
-     are given over this text and moving a store up that list changes no jet. */
-  const O=(o:any)=>{const out:any={};Object.keys(o||{}).sort().forEach((k:any)=>{if(o[k])out[k]=k==='bombs'?S(o[k]):true;});return J(out);};
   (d.notes||[]).forEach((t:any,ni:any)=>m.set(`dn:${di}.${ni}`,S(noteText(t))));
   /* a note made public (D1588, D1592) rides its note's own address as a composite, as a row's CX does on its name: a
      choice made after the day went out reads as that note pending, and a note never made public compares as before */
@@ -106,7 +105,7 @@ export function dayKeys(d:any,di:any){
       (f.aircraft||[]).forEach((a:any,ai:any)=>{
         m.set(`${di}.${gi}.${li}.${ai}.p`,P(a.p)); m.set(`${di}.${gi}.${li}.${ai}.w`,P(a.w));
         m.set(`fr:${di}.${gi}.${li}.${ai}`,S(a.rmks)+'␟'+(a.cx?1:0)+'␟'+S(a.cxr)+'␟'+(a.flag?1:0)+'␟'+S(a.role)+'␟'+(a.spare?1:0)+(a.fly?'␟F':''));   // a standby row's hand Flies tick ([STANDBY-FLIES], D1061) — only when set, so every other row's key is as it was
-        m.set(`st:${di}.${gi}.${li}.${ai}`,O(a.opts));
+        m.set(`st:${di}.${gi}.${li}.${ai}`,storesValue(a.opts));
       });
     });
   });

@@ -8,6 +8,7 @@ import { onCommon } from './grouprows'
 import { match, pairLines, pairOff, remembered, replaced, sameLines, type Entry } from './listmatch'
 import { noteText } from './note'
 import { groundOrder } from './order'
+import { ROW_LISTS } from './orderplaces'
 import { whoId } from './people'
 import { intimeFold, lineRead, parseReportingLines } from './reporting'
 import { posKey, ridKey, rowsOf } from './rowids'
@@ -74,7 +75,7 @@ export function aspectOf(addr: string): Address {
     case 'dn': return field('dn:' + path(2), 'what', a.length === 2)
     case 'sn': case 'pn': case 'dtn': case 'gn': return field(p + ':' + a[0], 'what', a.length === 1)
     case 'mov': return field(addr, 'order', a.length === 2 &&
-      ['wave', 'programme', 'ground', 'dutyblock', 'sim', 'formation', 'aircraft', 'duty'].includes(a[1]))
+      ROW_LISTS.some(k => k === a[1]))
     default: return { item: addr, aspect: 'what', unknown: true }
   }
 }

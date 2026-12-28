@@ -19,6 +19,7 @@ import { reconcileIssuedMarks } from '../engine/drafts'
 import { intimeFold } from '../engine/events'
 import { callsignsOf, reportingLinesTyped } from '../engine/reporting'
 import { storesText } from '../engine/stores'
+import { storesValue } from '../engine/restore'
 import { validate } from '../engine/validate'
 import { afterSchedMutate } from '../state/view'
 import * as view from '../state/view'
@@ -568,9 +569,9 @@ function boxLeft(e: FocusEvent) {
        mark is), so a log row naming only half of it would carry the same label
        as a chip toggle and contradict it. storesText is the engine's own
        rendering of that cell — see stores.ts. */
-    const stWas = storesText(o)
+    const stWas = storesText(o), svWas = storesValue(o)
     if (nv !== (o.bombs || '')) {
-      commitText(`st:${di}.${gi}.${li}.${ai}`, () => { const opts = (a.opts = a.opts || {}); opts.bombs = nv; markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(opts)) })
+      commitText(`st:${di}.${gi}.${li}.${ai}`, () => { const opts = (a.opts = a.opts || {}); opts.bombs = nv; markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(opts), { pl: 'stores', pv: [svWas, storesValue(opts)] }) })
       /* the save CONFIRM (owner, 26 Aug 26 — "no indication or feedback…
          idk if it's saved or not"): the box saves on blur with nothing
          shown, so a commit that changed the load pulses the box green.

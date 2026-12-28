@@ -74,6 +74,9 @@ On his PC, one file a run, 28 Dec 26: `lint:changed` no new finding; `rulecheck`
 `storesback` (6), `briefleadblank` (8), `pendpart` (11) green.
 GitHub's run of pull request 1088 on `7c58964500`: every job green but two unit parts, one test each (§12, 2 and 3); `histjump` 171 of 171 green there.
 After the mends, on his PC: `vconf-readers` (2), `marklines` (12), `interact` (50), `rowdrag` (35), `changes-kept` (60) green; the type check and `lint:changed` clean.
+After the redesign (finds 4 to 10), 21 files, one a run, all green: `orderplaces` (23), `orderwho` (6), `marktold` (3), `marklines`, `notelines`, `pendpart`, `pendwho`, `pendprint`,
+`changes-kept`, `interact`, `histbubble`, `changesmodel`, `unitswitch-words`, `-lines`, `-doors`, `units`, `editlog`, `audit-a-editlog`, `restore`, `storesback`, `stores-edit`, `vconf-readers`.
+Not run here since: `histjump`, `changes-doors`, `putback-marks`, `intimesplit`, `intimehide`, `rowdrag` and the whole suite: GitHub's run.
 
 ## 12. What the check found, and what became of it
 | # | Found by | What | What became of it |
@@ -81,3 +84,11 @@ After the mends, on his PC: `vconf-readers` (2), `marklines` (12), `interact` (5
 | 1 | `histjump.test.tsx`, before the walk | A history line with no place at all crashed the new lookup, and with it the gold dots and Edit Schedule's week. No line the app writes or loads lacks one (it is blank, never absent); the test's own hand-made lines do | Mended in `editlog.ts noteOf`; every older reader allowed for it |
 | 2 | GitHub's run of pull request 1088 (`interact.test.tsx`, "changes nothing and marks nothing on a day already in order") | Sort all on a day already in order gave rows their hidden ids, outside any command, only by looking at the order (`rowlines.ts ordersOf`). In the running app every row already has one, so nothing showed | Mended in the code, the test untouched: `ordersOf` only looks; ids are asked for in `logOrders`, once something moved |
 | 3 | The same run (`vconf-readers.test.ts`) | The new read of the brief setting (`publish.ts briefBind`) was not on the list of who reads the settings held in memory | Listed, as the test asks: the schedule in view's, the same kind as the read beside it |
+| 4 | Both scenario designers, blind to each other (`../superpowers/briefs/2026-12-28-lookback-published-scenarios-opus.md`, `…-astra.md`), before the walk | A new order of the day's notes: the line is written, "To go out" says "earlier" | Red first (`orderwho.test.tsx`). The fix of R2-3 had failed once, so a fresh Fable found the cause and redesigned it (D4340; `…-redesign-fable.md`): three places each kept their own list of lists. One list now, `engine/orderplaces.ts`, and a test that fails on a list with no reader |
+| 5 | Both | In-time lines put in order by Auto sort or Sort all: "earlier" | Red first; the same redesign (`pendlist.ts lineOrderEdit`) |
+| 6 | Both | Sort all with nothing anyone sees moved wrote "Every section on Monday sorted" | Red first; no line, and the note says "Already in order" (the host's choice, to be told him) |
+| 7 | Astra | The bubble on an input's own row: a bare "off → on" | Red first (`marktold.test.tsx`); it says "red box off → on" |
+| 8 | Astra | A marked jet dragged above its neighbour: the bubble still headed "#2" | Red first; headed by the row's name today, a cancelled row's too |
+| 9 | Astra | Stores ticked by Hunter, then the squadron's store list put in another order: "earlier" | Red first; kept and matched by the stores' own keys |
+| 10 | Fable, reading | An In-time line dragged, then another line of the wave retimed: "earlier" | Same redesign; `orderplaces.test.tsx`, "dragged by Saber, then another line retimed by Hunter" |
+| 11 | Astra | With OIL Earn on, a row's name is a switch, so a mark's dot and bubble are not there | Not this job's: every name box in that mode, cancels too. The walk RECORDS it; filed, [DRAFT-COUNT-PREEXISTING] (36) |

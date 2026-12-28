@@ -18,7 +18,6 @@ import { standsOn } from '../engine/overlay'
 import { markEdit, markDeletion, deletionWasIssued, markStructuralAdd, alAttr, dayApproved, dayCurVer, dayShownPendCount, dayHasChanges, verLabel, nextSeq, dropRowMarks, protectedWeek, dayVersions, publishReadPass } from '../engine/publish'
 import { keyLabel, logAction } from '../engine/editlog'
 import { logMark, logOrders, ordersOf, rowName } from './rowlines'
-import { groundOrder } from '../engine/order'
 import { waveValue } from '../engine/restore'
 import { hideHistBub } from './histbubble'
 import { touchDragBusy } from './drag'
@@ -894,8 +893,12 @@ export function sortAllCommit() {
      paths mark keys without changing a value, so the log stays silent through
      all of it by construction — the same shape as HIST.lock above, and for the
      same reason: this was one action. */
-  if (any) { logOrders(di, was, `Every section on ${d.dow} sorted`); afterSchedMutate(); toast(`Every section on ${d.dow} sorted`) }
-  else { notify(); toast('Already in order') }
+  /* (sortDay also says yes where only Ground's stored order or its by-hand flag changed: that is kept, but nobody saw a row move,
+     so neither the history nor the note says anything was sorted — as Ground's own Auto sort) */
+  const words = `Every section on ${d.dow} sorted`, moved = any && logOrders(di, was, words)
+  if (any) afterSchedMutate()
+  else notify()
+  toast(moved ? words : 'Already in order')
 }
 
 /* A STRUCTURAL CHANGE — a line, wave, row or note added or removed — said
@@ -1047,10 +1050,9 @@ export function boardMbtn(e: MouseEvent) {
        equal copy of the day's rows in place, so "the same array" no longer tells a reorder from none */
     const gSig = (r: any) => JSON.stringify([r && r.prog, r && r.str, r && r.end, r && r.src])
     const gWasMan = !!(gDay && gDay.gman), gRowsBefore: string[] = gDay ? (gDay.ground || []).map(gSig) : []
-    /* the Ground Programme's rows as they are DRAWN: in time order by themselves until someone drags one, so a sort of the
-       stored rows alone moves nothing anyone sees */
-    const gDrawn = () => (gDay ? groundOrder(gDay.ground, gDay.gman).map((x: any) => x.row).filter((r: any) => !onCommon(r)) : [])
-    const gWas = gDrawn(), was = ordersOf(n[0]!)
+    /* (the Ground Programme's rows as they are DRAWN — in time order by themselves until someone drags one — so a sort of the
+       stored rows alone moves nothing anyone sees, and leaves no line: ui/rowlines.ts) */
+    const was = ordersOf(n[0]!)
     let changed = false
     /* a wave's ⇅ orders its In-time / Rally lines too (D594) — both run, never one short-circuiting the other */
     if (kind === 'w') { const f = sortWave(n[0], n[1]); const l = sortInTimes(n[0], n[1]); changed = f || l }
@@ -1064,7 +1066,7 @@ export function boardMbtn(e: MouseEvent) {
          command; only where a row moved */
       const list = kind === 'w' ? DAYS[n[0]].waves[n[1]].label || 'Wave' : kind === 'd' ? keyLabel(`dl:${n[0]}.${n[1]}`)
         : kind === 's' ? `Sim · ${rest[1]!.toUpperCase()}` : kind === 'g' ? 'Ground' : 'Programme'
-      if (kind !== 'g' || gDrawn().some((r: any, i: number) => r !== gWas[i])) logOrders(n[0]!, was, `${list} · Auto sorted`)
+      logOrders(n[0]!, was, `${list} · Auto sorted`)
       afterSchedMutate(); notify()
       const before = new Set(gRowsBefore)
       const gNow = kind === 'g' ? ((DAYS[n[0]] || {}).ground || []).map(gSig).filter((x: string) => before.has(x)) : []

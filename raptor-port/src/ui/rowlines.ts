@@ -8,6 +8,7 @@ import { keyLabel, logAction } from '../engine/editlog'
 import { onCommon } from '../engine/grouprows'
 import { keyDay } from '../engine/keys'
 import { groundOrder } from '../engine/order'
+import { orderPlace } from '../engine/orderplaces'
 import { ensureRowIds, ridKey } from '../engine/rowids'
 
 /* A ROW'S NAME, as its other lines of the history have it — "Ground · PLANNING · ", a jet of a line of two "RU ACM · #2 " — with
@@ -36,38 +37,39 @@ export type Orders = Order[]
 type Row = { rid?: string }
 export function ordersOf(di: number): Orders {
   const d: any = DAYS[di], out: Orders = []
-  const add = (at: string | (() => string), words: string, rows: Row[] | undefined) => {
+  const add = (kind: string, words: string, rows: Row[] | undefined, ...parents: Row[]) => {
     const held = [...(rows || [])]
-    out.push({ at: () => `order:${typeof at === 'string' ? at : at()}`, words, ids: () => held.map(r => String(r?.rid || '')) })
+    out.push({ at: () => orderPlace(kind, ...parents.map(p => String(p.rid))), words, ids: () => held.map(r => String(r?.rid || '')) })
   }
   add('wave', 'Flying waves', d.waves)
   for (const [gi, w] of (d.waves || []).entries()) {
-    add(() => `formation.${w.rid}`, w.label || 'Wave', w.formations)
-    for (const f of w.formations || []) add(() => `aircraft.${w.rid}.${f.rid}`, `${f.cs || 'Line'} ${f.msn || ''}`.trim(), f.aircraft)
+    add('formation', w.label || 'Wave', w.formations, w)
+    for (const f of w.formations || []) add('aircraft', `${f.cs || 'Line'} ${f.msn || ''}`.trim(), f.aircraft, w, f)
     /* (lines of words, with no ids: they stand for themselves) */
     const lines = (w.intimes || []).map(String)
-    out.push({ at: () => `order:intimes.${w.rid}`, words: keyLabel(`it:${di}.${gi}`), ids: () => lines })
+    out.push({ at: () => orderPlace('intimes', String(w.rid)), words: keyLabel(`it:${di}.${gi}`), ids: () => lines })
   }
   add('dutyblock', 'Duties', d.dutywaves)
-  for (const [wi, b] of (d.dutywaves || []).entries()) add(() => `duty.${b.rid}`, keyLabel(`dl:${di}.${wi}`), b.rows)
-  for (const kind of Object.keys(d.sims || {})) add(`sim.${kind}`, `Sim · ${kind.toUpperCase()}`, d.sims[kind])
+  for (const [wi, b] of (d.dutywaves || []).entries()) add('duty', keyLabel(`dl:${di}.${wi}`), b.rows, b)
+  for (const kind of Object.keys(d.sims || {})) add('sim', `Sim · ${kind.toUpperCase()}`, d.sims[kind], { rid: kind })
   add('programme', 'Programme', d.allhands)
   add('ground', 'Ground', groundOrder(d.ground || [], d.gman).map((x: any) => x.row).filter((r: any) => !onCommon(r)))
   add('note', 'Day notes', d.notes)
   return out
 }
 /* what a mover or a sorter did to the lists since `was`: one line, naming each list whose drawn order changed. `words`: a sort's own
-   (it says itself, "Ground · Auto sorted"), whether or not a list is named. Nothing moved and no words: no line. An In-time line dragged
-   has a line of its own (engine/reorder.ts moveInTime), so only a sort's names those lists. */
-export function logOrders(di: number, was: Orders, words?: string): void {
+   (it says itself, "Ground · Auto sorted"). No list anyone sees moved: no line, whatever the words, and the answer is false. An In-time
+   line dragged has a line of its own (engine/reorder.ts moveInTime), so only a sort's names those lists. */
+export function logOrders(di: number, was: Orders, words?: string): boolean {
   ensureRowIds(DAYS as any)
   const before = new Map(was.map(o => [o.at(), o.ids()]))
   const moved = ordersOf(di).flatMap(o => {
     const at = o.at(), now = o.ids(), old = before.get(at)
     return old && old.join('␟') !== now.join('␟') && (words || !at.startsWith('order:intimes.')) ? [{ at, words: o.words, now, old }] : []
   })
-  if (!moved.length && !words) return
-  logAction(di, words ?? `${moved.map(m => m.words).join(', ')} · order changed`, moved.length ? {
+  if (!moved.length) return false
+  logAction(di, words ?? `${moved.map(m => m.words).join(', ')} · order changed`, {
     pl: moved.map(m => m.at).join('|'), pv: [JSON.stringify(moved.map(m => m.old)), JSON.stringify(moved.map(m => m.now))],
-  } : undefined)
+  })
+  return true
 }

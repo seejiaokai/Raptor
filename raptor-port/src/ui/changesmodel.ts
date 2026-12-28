@@ -203,6 +203,9 @@ export const cxWords = (r: ELogRow) => (!isCx(r) ? '' : r.pv?.[1] ? cxText({ cxr
 /* A RED BOX'S OR AN INFORMATION-ONLY LINE (ui/rowlines.ts logMark): the mark's own words, "red box"; '' for any other line. It is a
    change of its row, as a cancel is, tagged by its words, its two states before and after (his D4135) */
 export const markWord = (r: ELogRow): string => { const m = r.key ? /^mark:(\w+):/.exec(r.pl || '')?.[1] : ''; return m ? MARKS[m as Mark]?.[0] ?? '' : '' }
+/* …and the same mark pressed on a row that came from an input, whose line is the input's own (state/changelines.ts) and keeps its whole
+   words: only the bubble asks for the mark's name, to say "red box off → on" there too */
+export const inputMarkWord = (r: ELogRow): string => { const m = r.iid ? /^inp:.*:(flag|info)$/.exec(r.pl || '')?.[1] : ''; return m ? MARKS[m as Mark][0] : '' }
 
 export function itemOf(r: ELogRow, day?: string | null): Item {
   const date = day || r.date || ''

@@ -1571,10 +1571,18 @@ history).
 - **The red box, information only and a new order have a history line** (28 Dec 26, [ASTRA-LOOK-BACK-FAULTS] R2-3; the words D4135,
   D4078, one body `ui/rowlines.ts`). A mark is its ROW's change, as a cancel is (D4572): "VL BFM · #2 · red box off → on", "Ground · SODB
   · information only no → yes"; a press goes to the row, whose box wears the dot, and the bubble, headed by the row's name, says "red
-  box off → on". A row drag, the arrows and a sort name each list whose DRAWN order changed, "AM · order changed" (a wave's flying
-  lines), under "The day"; an Auto sort says "Ground · Auto sorted", Sort all one line for the day. Nothing moved: no line from a drag or
-  the arrows. An In-time line dragged keeps its own line. A new mover or mark calls `logOrders` or `logMark` BEFORE `afterSchedMutate`,
-  so the edit and its line are one Undo. Pins: `ui/marklines.test.tsx`.
+  box off → on", on an input's own row too (`changesmodel.ts inputMarkWord`); that heading is the row's name TODAY, so a marked jet
+  dragged above its neighbour reads #1, and the name written only once the row is gone (`histbubble.ts nameOf`). A row drag and a sort name each list whose DRAWN order changed, "AM · order changed" (a wave's flying
+  lines), under "The day"; an Auto sort says "Ground · Auto sorted", Sort all one line for the day. No list anyone sees moved: no line,
+  Sort all's included, and its note says "Already in order" (Ground's stored order or by-hand flag alone may have changed: that is saved,
+  one Undo). Looking at the order changes nothing: a row is given an id only once something moved. An In-time line dragged keeps its own line. A new mover or mark calls `logOrders` or `logMark` BEFORE `afterSchedMutate`,
+  so the edit and its line are one Undo. Pins: `ui/marklines.test.tsx`, `ui/marktold.test.tsx`, `ui/orderwho.test.tsx`.
+- **Every list that can be put in another order is named once**, in `engine/orderplaces.ts` (28 Dec 26, after the day's notes and a sorted
+  wave's In-time lines were counted and written while "To go out" said "earlier"): the count (`units.ts`), the writer (`rowlines.ts`) and the
+  reader (`pendlist.ts orderEdit`) all take it from there. A new list goes there first; `ui/orderplaces.test.tsx` fails until it has a reader
+  and a door, and fails where a row's name box grows a part its history is not asked about (`pendlist.ts BOX_PARTS`). A wave's In-time and
+  traffic lines have no ids, so a line is followed back through each change (`lineOrderEdit`): one retimed since is still that line. An order
+  made by deleting a line and typing it again names nobody: no change shows it, and a guess could name the wrong hand.
 - **"To go out" names whoever made the change that stands** (D4585): a mark by its own fact, apart from the row's words and cancel; a new
   order PAIR BY PAIR (`pendlist.ts rowOrderEdit`), so a row of your own dragged to the top never puts your name on two rows someone else
   swapped, and a Ground pair its times alone turned is nobody's; a person's own part of a shared input deleted, rejected or moved off the
@@ -1585,7 +1593,8 @@ history).
   line is listed, is no button and wears no dot. Pins: `ui/notelines.test.tsx`.
 - **Nothing to go out** (28 Dec 26, D98): stores ticked and unticked back to what went out; a changed "Brief before take-off" on a day
   whose flights print no suggested brief, one with no take-off included (D186, D4205). The four names fall with that setting where the
-  working copy alone prints one (`publish.ts briefBind`, D103). A store is said by its name, "2 TKS". Pins: `engine/storesback.test.ts`,
+  working copy alone prints one (`publish.ts briefBind`, D103). A store is said by its name, "2 TKS", and its hand is
+  found by the store's own key (`restore.ts storesValue`), whatever the squadron's store list is called or ordered since. Pins: `engine/storesback.test.ts`,
   `engine/briefleadblank.test.ts`.
 - **A tap on an input's line** lands on its row wherever it is drawn NOW — the programme, Unavailable, or Personal Inputs
   (whose folded panel it opens on that day) — on the chosen day when it is drawn there, else the first day it is (a line

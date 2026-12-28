@@ -30,6 +30,7 @@ import { askWarSwitch } from '../leavewar/ui/sheetask'
 import { scrollToWarnFocus, queueHold, warnWeekId, bringIntoView, bringDayIntoView } from './highlights'
 import { landChange } from './changeland'
 import { STORE_CFG, addStore, delStore, renameStore, moveStore, storesSave, storesText } from '../engine'
+import { storesValue } from '../engine/restore'
 import { logAction } from '../engine/editlog'
 import { esc } from '../state/view'
 import { setDayPop, setAirKey, airWaves, setDrawer, setInpEdit } from './pops'
@@ -618,9 +619,9 @@ function openStoresMenu(anchor: HTMLElement, key: string) {
        amendment mark the `st:` key stands for (stores.ts's storesText) */
     schedWrite(SCHED_TYPES.stores, () => {
       a.opts = a.opts || {}
-      const stWas = storesText(a.opts)
+      const stWas = storesText(a.opts), svWas = storesValue(a.opts)
       a.opts[key2] = !a.opts[key2]
-      markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(a.opts))
+      markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(a.opts), { pl: 'stores', pv: [svWas, storesValue(a.opts)] })
       reconcileIssuedMarks()   // a chip put back as it went out keeps no waiting mark (D98; no epilogue follows to do it)
     })
     paint()
@@ -2349,8 +2350,8 @@ export function routeClick(e: MouseEvent) {
        stays outside. */
     schedWrite(SCHED_TYPES.stores, () => {
       a.opts = a.opts || {}
-      const stWas = storesText(a.opts)                  // before the toggle — see the popup's own branch
-      a.opts[k!] = !a.opts[k!]; markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(a.opts))
+      const stWas = storesText(a.opts), svWas = storesValue(a.opts)   // before the toggle — see the popup's own branch
+      a.opts[k!] = !a.opts[k!]; markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(a.opts), { pl: 'stores', pv: [svWas, storesValue(a.opts)] })
       reconcileIssuedMarks()   // as the popup's own branch
     })
     notify()

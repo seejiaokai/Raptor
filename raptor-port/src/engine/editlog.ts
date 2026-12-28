@@ -670,7 +670,8 @@ function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string, war?: string,
   hold(keep)
 }
 
-export type EditField = 'role' | 'fly' | { waveBefore: string }
+/* (`pl` with `pv`: a change whose words on screen are not what it is known by — a jet's stores, kept by the stores' own keys) */
+export type EditField = 'role' | 'fly' | { waveBefore: string } | { pl: string; pv: [string, string] }
 
 /* Record one value change. Called from the two choke points every schedule
    write already passes through — noteChange() in slots.ts and markEdit() in
@@ -697,6 +698,7 @@ export function logEdit(key: any, from: any, to: any, field?: EditField) {
   const row: Omit<ELogRow, 'seq' | 'lineId'> = { t: Date.now(), who: HOOKS.whoami(), pid: HOOKS.whoamiId(), di, date: dateOfDi(di), key: store, lbl: keyLabel(key), from: a, to: b }
   if (note) row.pl = 'note:' + note
   else if (typeof field === 'string') row.pl = field
+  else if (field && 'pl' in field) { row.pl = field.pl; row.pv = field.pv }
   else if (di != null && store.startsWith('wl:')) {
     // B1 (D3466): keep each editor's words for the window. Only the picker can also change the kind.
     const pos = posKey(store, DAYS)

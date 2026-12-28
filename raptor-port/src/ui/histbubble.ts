@@ -1,7 +1,7 @@
 import { HOOKS } from '../engine/hooks'
 import { elogAllFor, elogWhen, elogWho, elogVal, elogKeySet, ELOG, rowTouches, dateOfDi } from '../engine/editlog'
 import { lineIds, lineIsOneMans, lineNames } from '../engine/lineinput'
-import { ridKey } from '../engine/rowids'
+import { posKey, ridKey } from '../engine/rowids'
 import { seatRow, iuParts } from '../engine/keys'
 import { rowPlaces, rowRef, slotVal } from '../engine/slots'
 import { rowItemKey } from '../engine/oil'
@@ -11,7 +11,8 @@ import { inpById, inpLabel, idsOf, listedUnavail } from '../engine/inputs'
 import type { ELogRow } from '../engine/editlog'
 import { HISTMODE, SBDAY, esc } from '../state/view'
 import { screenBox } from './kbscroll'
-import { cxWords, isCx, markWord } from './changesmodel'
+import { cxWords, inputMarkWord, isCx, markWord } from './changesmodel'
+import { rowName } from './rowlines'
 
 /* THE HISTORY BUBBLE (owner, 11 Aug 26) — with History on, one detail tells
    you what it was, who changed it and when.
@@ -357,15 +358,21 @@ function sentenceOf(r: ELogRow): string {
   return lbl
 }
 /* A ROW CANCELLED OR RESTORED (D4572): its line carries the row's name and what happened. The bubble's head names the row, so
-   the line under it says what happened alone, "CX DUE WX" */
-const nameOf = (r: ELogRow): string => isCx(r) ? r.lbl.slice(0, -cxWords(r).length).replace(/ · $/, '').trim() : r.lbl.slice(0, r.lbl.length - (markWord(r) && ` · ${markWord(r)}`).length)
+   the line under it says what happened alone, "CX DUE WX". The name is the row's TODAY, as the changes window has it (changesmodel.ts
+   itemOf): a marked jet dragged above its neighbour is #1 now, whatever it was when marked. A row that is gone keeps the name written. */
+const nameOf = (r: ELogRow): string => {
+  const at = isCx(r) || markWord(r) ? posKey(r.key, DAYS) : null
+  return at ? rowName(at).trim().replace(/ ·$/, '') : nameThen(r)
+}
+const nameThen = (r: ELogRow): string => isCx(r) ? r.lbl.slice(0, -cxWords(r).length).replace(/ · $/, '').trim() : r.lbl.slice(0, r.lbl.length - (markWord(r) && ` · ${markWord(r)}`).length)
 function chgHTML(r: ELogRow) {
   if (isCx(r)) return esc(cxWords(r))
   if (!r.from && !r.to) return esc(sentenceOf(r))
   /* a person is said by his live callsign (the log keeps his id — Fable F4, 28 Sep 26) */
   const from = elogVal(r, 'from'), to = elogVal(r, 'to')
   /* (a mark says which it is, since the row's box tells all its marks: "red box off → on") */
-  if (markWord(r)) return `${esc(markWord(r))} <b>${esc(from)}</b> <i class="hbar">→</i> <b>${esc(to)}</b>`
+  const mark = markWord(r) || inputMarkWord(r)
+  if (mark) return `${esc(mark)} <b>${esc(from)}</b> <i class="hbar">→</i> <b>${esc(to)}</b>`
   return from === '—'
     ? `set to <b>${esc(to)}</b>`
     : `<b>${esc(from)}</b> <i class="hbar">→</i> <b>${esc(to)}</b>`

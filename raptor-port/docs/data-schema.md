@@ -614,7 +614,10 @@ none.
 - A list of a day put in another order (28 Dec 26, `src/ui/rowlines.ts logOrders`) stores `order:<kind>[.<parent rids>]`: `wave`,
   `formation.<wave>`, `aircraft.<wave>.<formation>`, `intimes.<wave>`, `dutyblock`, `duty.<block>`, `sim.<kind>`, `programme`, `ground`
   or `note`. Several lists moved by one press join with `|`. Each value in `pv` is a JSON list with one entry a list, in the order `pl`
-  names them: its rows' ids as drawn (an In-time line, which has no id, by its words). It has no `key`.
+  names them: its rows' ids as drawn (an In-time line, which has no id, by its words). It has no `key`. The addresses are written and read
+  through `src/engine/orderplaces.ts` alone.
+- A jet's stores changed (28 Dec 26) store `stores` beside their `key` (`st:`), and in `pv` the stores by their own keys, A to Z, with the
+  typed bombs, as JSON (`restore.ts storesValue`), e.g. `{"tk2":true}`: `from` and `to` stay the words shown then.
 - A warning hidden or flagged again stores `hide-row:<rid>:<mute key>` if every contributor belongs to one row.
   Otherwise the row is `*`. Older lines and lines without a matching warning keep `hide:<mute key>`.
   The values are `'h'` and `''`. A clash's mute key includes both items.
