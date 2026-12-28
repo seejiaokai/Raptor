@@ -20,14 +20,14 @@ Scheduler unit parts in the second: 8.8 to 12.0 minutes (before: 11 to 20). Test
 Each test of run 52148323426 (project, file, full title, outcome) against run 52186133138: 9 gone, all of the replaced tool's own file; 63 new, all this job's; no other difference in outcome or count; nothing retried.
 
 ## The proof of the search tool
-Run 52190280085 on `claude/faster-checks-622-proof` (`437ed6105b`), 14 of 14 unit parts green, the tools as at `9117981867` and `94b40e0019`. Every answer the tool gave was asked of jsdom too:
+Run 52196744500 on `claude/faster-checks-622-proof` (`6824df1737`), 14 of 14 unit parts green, the tools as they go live (`605afd144c`). Every answer the tool gave was asked of jsdom too:
 
 | Compared, none different | querySelectorAll | querySelector | closest | matches |
 |---|---|---|---|---|
-| Scheduler | 186,446 | 140,803 | 8,659,661 | 3,105,913 |
-| Leave War | 19,326 | 110,988 | 28,200 | 602,158 |
+| Scheduler | 186,305 | 137,437 | 8,668,896 | 3,105,917 |
+| Leave War | 19,326 | 110,980 | 28,200 | 602,158 |
 
-12,853,495 in all. **How to run it again:** a spare branch with `FAST_QSA_VERIFY: '1'` on the unit job in `deploy.yml`, its limit at 60 minutes, `testTimeout` 90,000, `hookTimeout` 60,000 and three retries in `vite.config.ts`, the checks started by hand on it. A retry cannot hide a difference: `scripts/ci/search-alarm.test.mjs` holds that. Two earlier proof runs were red with none different: the app eats a second tap for half a second, and asking every search twice used that time up in two double-tap tests; on the proof branch alone that test's pause was shortened.
+12,859,219 in all. The run before it (52190280085, the tools before their last mend) compared 12,853,495, none different. **How to run it again:** a spare branch with `FAST_QSA_VERIFY: '1'` on the unit job in `deploy.yml`, its limit at 60 minutes, `testTimeout` 90,000, `hookTimeout` 60,000 and three retries in `vite.config.ts`, the checks started by hand on it. A retry cannot hide a difference: `scripts/ci/search-alarm.test.mjs` holds that. Two earlier proof runs were red with none different: the app eats a second tap for half a second, and asking every search twice used that time up in two double-tap tests; on the proof branch alone that test's pause was shortened.
 
 ## Broken on purpose
 Each cure's test was seen red first (the builder's reports). 34 of the first fix round's guards were taken out one at a time: 32 turned a test red, the two others' tests were tightened, and then all 34 did.
