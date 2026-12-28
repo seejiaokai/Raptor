@@ -134,7 +134,7 @@ By a fresh Opus that built nothing (chat 623; its report: `docs/handpass/parts/2
 one left being a wrong new test, put right and rerun on his PC with its two neighbours, 3 of 3. No app code and no assertion of an older test changed. **One of ours was hollow:** "an award given before the delete and undone never comes back by Redo" stays green without the Redo check, because a delete by
 hand ends every Redo (D4590); the new midnight test holds it.
 **The cures of the walk's finds: 14 more (65 to 78), every one CAUGHT** (runs 52173376745, where the first ten were 65 to 72, 75 and 76, and 52175175711): 78 in the list.
-**The cures of the first three reads: 8 more and 13 rewritten, 21 of 21 CAUGHT** (run 52191045956). **The cures of the fix round's reads:** BREAKS_OPEN
+**The cures of the first three reads: 8 more and 13 rewritten, 21 of 21 CAUGHT** (run 52191045956). **The cures of the fix round's reads: 21 new or rewritten (94 in the list), 21 of 21 CAUGHT** (run 52199521530).
 
 ## 10. The reads (D4341: two Astra sessions, one fresh Opus)
 Each blind to the others and to the walks; the brief `docs/superpowers/briefs/2026-12-28-lookback-oil-reader-brief.md`, the fix rounds' `2026-12-28-lookback-oil-fix-read-brief.md`. The host reproduced every find before it counted; each cure had a test that failed first.
