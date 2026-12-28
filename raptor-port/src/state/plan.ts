@@ -39,7 +39,7 @@ export function withPlanCalUnit<T>(unit: string, fn: () => T): T {
   try { return fn() } finally { CAL_UNIT = was }
 }
 const mayWriteCal = (): boolean => adminOfUnit(CAL_UNIT ?? UNIT)
-import { PEOPLE } from '../engine/people'
+import { PEOPLE, deletedOn } from '../engine/people'
 
 /* one SECTION dropped on a day, addressed by its own id rather than its
    position, the same reason inpId exists (engine/inputs.ts): an array a
@@ -95,7 +95,7 @@ const hasWords = (p: any) => !!String(p.text == null ? '' : p.text).trim()
    dragged forward, carried him onto a later day). The delete itself takes him off the notes of those days
    (state/person-delete.ts); these keep every later write from putting him back: a move is refused whole, an add
    leaves him out. */
-const goneOn = (personId: string, iso: string) => { const p: any = (PEOPLE as any)[personId]; return !!p && !!p.deleted && String(iso) >= String(p.deletedFrom || '') }
+const goneOn = (personId: string, iso: string) => deletedOn(personId, iso)
 /** A DELETED MAN TAKEN OFF A CALENDAR'S NOTES — the one body for the calendar loaded (state/person-delete.ts step 3c) and
  *  every other squadron's (its stored half, the same file — the reshape plan §6.2 B1): `pid` off each note of `notes`
  *  dated on or after `cutoff`, a GAP, never a splice (the surviving pucks keep their places), the trailing blanks trimmed —
