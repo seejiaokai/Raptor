@@ -117,13 +117,14 @@ lands on the short form, which names the section here. The rulings behind each l
   `node raptor-port/scripts/live-check.mjs <pull request>`, and for a merge that changes the app also the same command
   with `--link`, both at once. Each reads every part the bullet after the next names, also for a merge
   of notes alone and one that leaves the app the same, and always ends; wait for the finish notice, never poll it.
-  `ON THE LINK` (from `--link`): the link shows the merge, its files proven to be the ones that passed, and Vercel is finished
-  with it; `main`'s repeat is still going. Send the one notification below, saying so; the other command sees the repeat through (D4638).
+  `ON THE LINK` (from `--link`): the link shows the merge, and Vercel is finished
+  with it; `main`'s check of the version shown is going, or a later merge's in its place. Send the one notification below, saying so; the other command sees the repeat through (D4638).
   `LIVE`: the job is done. Send the one notification below unless either command's ending already sent it; then one line in the chat.
   Either ending: an unattended run keeps the notification for its one at the end (D596); if its Vercel part says BEHIND, report that and catch up as below.
   `PROBLEM`: look at once at the part it names, or at why GitHub could not be read. If it names `main`'s own checks, read `main-link.json` (`gates-and-deploy.md`):
   where the link already shows the merge, or an earlier merge marked `early` whose checks this one's run also decided, follow
-  the next bullet, once for both commands. `STILL GOING`: past its stop, about
+  the next bullet, once for both commands. "Cancelled, and nothing took its place" is no failure: run it again whole, `gh run rerun <run>`, tell him
+  in the chat, and start the live check again (the agent's reading). `STILL GOING`: past its stop, about
   half as long again as usual: a part is still going, or something never started. Look why, tell him in the chat (no
   notification), and start it again. Any other ending: it could not start; read its message. Tell him at the merge the usual time it prints
   (`--once` prints it at once, and its `STILL GOING` then means only not live yet). The bullet after the next says what each part
@@ -132,7 +133,8 @@ lands on the short form, which names the section here. The rulings behind each l
   1. Tell him at once, with a notification of its own: the link may show a fault. Where a later merge's run failed for both,
      that later merge's chat messages the other, sends the one notification and does the rest.
   2. Run the failed part again, once: `gh run rerun <run> --failed`, only when `main` has no newer run of the app's checks (a
-     newer one holds this merge too). Either way, start the live check again, without `--link`. `LIVE`: done, one line in the chat, no notification.
+     newer one holds this merge too). Then start the live check again, without `--link`: for this merge after its re-run, for the newer merge
+     where that one's run goes instead (asked about this one, it says PROBLEM until the link shows a version that passed). `LIVE`: done, one line in the chat, no notification.
   3. Red again, or a real fault: tell him what shows wrong and what you would do. This stop waits on him, so it gets its one
      notification (D1097); an unattended run whose "auto merge live" still covers the fix makes it and merges it; otherwise it
      parks the question and goes on with work that needs no merge (D596, D1093). The fix
@@ -160,9 +162,9 @@ lands on the short form, which names the section here. The rulings behind each l
   brings it up to date once its limit allows, by the way
   [VERCEL-CATCH-UP] sets — open until built, nothing pushed to `main` for it meanwhile — no Promote asked of him (D2906,
   D3356) → one notification, with the GitHub link, saying so if the repeat is still running (D143, D3356) → done once `main`'s
-  own run is green (D4638, the agent's reading); if it fails after the link showed the merge, the bullet above. When it is not early, the main link publishes main's newest commit once the
-  checked one, or one only notes came after, passed its checks; a rebuild by hand (Actions → "GitHub link and previews"
-  → Run workflow) publishes `main`'s newest app change, with any notes after it, only once its checks passed; until then it publishes nothing, so it never puts the old version back. A merge whose every changed file Vercel
+  own run is green (D4638, the agent's reading); if it fails after the link showed the merge, the bullet above. When it is not early, the main link publishes the merge once `main`'s own
+  check of it has passed, whatever was merged after it; a rebuild by hand (Actions → "GitHub link and previews"
+  → Run workflow) publishes the newest merge whose check passed. Neither writes over a later version, so the old version is never put back. A merge whose every changed file Vercel
   counts as a note — the "only notes" list, and anything under `raptor-port/docs/`, a working guide there included
   (`raptor-port/scripts/vercel-ignore.mjs`) — normally starts no build on Vercel (D2032): a confirmed skip shows as
   Canceled and leaves the existing app serving — check it as `gates-and-deploy.md` "A notes-only push skips its build"
