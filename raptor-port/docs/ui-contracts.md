@@ -2109,7 +2109,8 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   has a look of its own: the Leave War posting's Delete is the red one too since D4660 (below). `AskCard` keeps a card 4 inside its window and
   narrows it to a window of 312 to 327; a narrower window is no frame and the card keeps 8 from the screen's edges. On a screen so short that it
   fits neither below nor above its control it is moved up to 8 from the lower edge, over the control if it must be, with no pointer (`ac-free`); a Leave War sheet, which cuts off what reaches past it, counts as the screen's edge does;
-  taller than the screen less 8 at each edge, the names scroll inside it and the question and the answers stay in view (`ac-tall`): `ui/askcard-short-screen.test.tsx`,
+  **the press that raised a card, made again at once, answers nothing**, on the card as off it, and nor does an Enter held down (D4347, D287 (3): a warning is answered by a press of its own;
+  within 24 of the press before it and half a second, D4272, D4416: `useOffCard`, `ui/askcard-answer-guard.test.tsx`); taller than the screen less 8 at each edge, the names scroll inside it and the question and the answers stay in view (`ac-tall`): `ui/askcard-short-screen.test.tsx`,
   `e2e/inputs-shared-delete.spec.ts`, 568 by 320 and by 240. Held by
   `e2e/inputs-leavewar-question-cards.spec.ts` and `ui/qcard-one-style.test.tsx`. A window that fills the screen, such as the OIL question, keeps its own look.
 - **Which answers.** The newest in sight: opened, brought forward by a press (every movable window, the Leave War's own that leave the grid working

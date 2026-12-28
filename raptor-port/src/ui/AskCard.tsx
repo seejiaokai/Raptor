@@ -25,7 +25,8 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
    a tap off the card that lands on another control closes the card only and presses nothing, a second tap an ordinary
    one — before it, another chip on the posting sheet both closed the card and was pressed). Heard on the window, in the capture phase, ahead of every other listener on the page — the
    sheets' and windows' own "a press outside closes me" (document, capture), React's (the app's root) — so a press off
-   the card reaches none of them: the window or sheet it stands in stays up. A press ON the card is the card's, untouched.
+   the card reaches none of them: the window or sheet it stands in stays up. A press ON the card is the card's, untouched, but for the press
+   that raised it made again (ONE DOUBLE-CLICK IS ONE PRESS, below).
 
    THE REST OF THAT ONE PRESS IS EATEN — `swallowRest`, RESHAPED (chat 266; the plan and why:
    docs/superpowers/plans/2026-12-05-msq-s2-u6d-pressoff-reshape.md — three rounds of reads had each found new faults in
@@ -109,7 +110,12 @@ function swallowRest(id: number): void {
    timer or by a save's answer has none, whatever was clicked just before (GPT-6 Astra 3). Kept by reference, so a later
    click never stands in for it. Heard on the window from this file's load, ahead of any card's own listener. Its second
    half is a press by the same kind of pointer and the same button (`kind`, `button` — the plan's read, GPT-6 Astra 2: a
-   right or middle press, or a finger after a mouse, on the same spot is a press off the card like any other). */
+   right or middle press, or a finger after a mouse, on the same spot is a press off the card like any other).
+   ON THE CARD TOO (the second blind reads of 28 Dec 26; D4347, D287 (3): the warning is answered by a press of its own). On a short screen the
+   card stands over the button that raised it, its own Delete where that button's was, and the second tap deleted. So the raising press made
+   again on the card answers nothing, nor does each one made again after it at once: within 24 px of the press before it and half a second
+   (ANSWER_TWIN_MS, his figure for a second press at one place: D4272, D4416) of its let-go, or of the card's drawing if that came later. Any
+   other press ends it: 25 px away, or half a second on, the card answers at once as it always did. */
 const DOUBLE_MS = 400, DOUBLE_PX = 24
 interface Press { x: number; y: number; end: number | null; kind: string; button: number; id: number }
 /* WHEN HE PRESSED, not when the page got round to hearing it (walk W5's G5-02, 23 Dec 26): an answer that changes the squadron keeps the page busy,
@@ -243,7 +249,8 @@ export function useNoTextUndoBehind(on: boolean): void {
   }, [on])
 }
 
-/** a press anywhere off `card` answers the card so (its Cancel), and presses nothing else — while `cancel` is given */
+/** a press anywhere off `card` answers the card so (its Cancel), and presses nothing else — while `cancel` is given. And the press that
+ *  raised the card, made again at once, answers nothing, on it or off it */
 export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: (() => void) | null | undefined): void {
   const cancelRef = useRef(cancel)
   useLayoutEffect(() => { cancelRef.current = cancel })
@@ -254,13 +261,28 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
     if (!on) return
     /* the press that raised this card (above), or none: its double-click's second half is not a press off it */
     const raiser = live
+    /* when the card was drawn: a press made before he could see it is never aimed at it */
+    const drawn = performance.now()
+    /* the raising press, then each press that made it again at once. Any other press ends it */
+    let rep: Press | null = raiser
     let twinChecked = false
+    const again = (p: Press | null, e: PointerEvent, from: number, ms: number): boolean =>
+      !!p && p.end !== null && e.pointerType === p.kind && e.button === p.button
+      && madeAt(e) - from < ms && Math.hypot(e.clientX - p.x, e.clientY - p.y) < DOUBLE_PX
+    const eat = (e: PointerEvent) => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); swallowRest(e.pointerId) }
     const down = (e: PointerEvent) => {
       const c = card.current
       const t = e.target as Node | null
-      if (!c || !c.isConnected || (t && c.contains(t))) return
       /* (a second finger or button during one press is that press's) */
-      if (e.isPrimary === false) return
+      if (!c || !c.isConnected || e.isPrimary === false) return
+      const p = rep
+      rep = null
+      if (t && c.contains(t)) {
+        if (!again(p, e, Math.max(p?.end ?? 0, drawn), ANSWER_TWIN_MS)) return
+        rep = lastPress   // this press's own record: the listener that keeps it, on the window since this file loaded, ran first
+        eat(e)
+        return
+      }
       /* (a press on ANOTHER question card — two up at once, reached by the keys: the ✕ card up and the opened day's Delete
          key pressed — is that card's: this one goes as its Cancel, the press goes on to the button it landed on — the
          scenario design's Fable 36, chat 253; asked before the twin, so it is never taken for this card's double-click's
@@ -274,13 +296,10 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
          fresh Opus F1, chat 275). Never a question this card stands INSIDE: a press there, off the card, is still a
          press off it) */
       if (t instanceof Element) { const q = t.closest(BLOCKING_QUESTION); if (q && !q.contains(c)) { cancelRef.current?.(); return } }
-      e.stopPropagation()
-      if (e.cancelable) e.preventDefault()
-      swallowRest(e.pointerId)
+      eat(e)
       if (!twinChecked) {
         twinChecked = true
-        if (raiser && raiser.end !== null && e.pointerType === raiser.kind && e.button === raiser.button
-          && madeAt(e) - raiser.end < DOUBLE_MS && Math.hypot(e.clientX - raiser.x, e.clientY - raiser.y) < DOUBLE_PX) return
+        if (again(raiser, e, raiser?.end ?? 0, DOUBLE_MS)) { rep = lastPress; return }
       }
       cancelRef.current?.()
     }
@@ -335,7 +354,10 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
     const el = card.current
     if (!el) return
     el.onclick = () => {}
-    return () => { el.onclick = null }
+    /* ENTER HELD DOWN ON THE BUTTON THAT RAISED IT answers nothing: its repeat pressed Keep, the keys went back to the button, and the next
+       repeat raised the card again, over and over until he let go. An answer takes a press of its own (D4347) */
+    el.onkeydown = e => { if (e.key === 'Enter' && e.repeat) e.preventDefault() }
+    return () => { el.onclick = null; el.onkeydown = null }
   }, [])
 
   useLayoutEffect(() => {

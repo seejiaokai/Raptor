@@ -10,8 +10,7 @@ const WIN = '[data-testid="win-inputedit"]', ISO = '2026-07-15', TITLE = 'Range 
 const t = (id: string) => `[data-testid="${id}"]`
 const TWELVE = ['Diesel', 'Drifter', 'Gambit', 'Hunter', 'Outlaw', 'Piston', 'Ratchet', 'Sidewinder', 'Talisman', 'Trident', 'Wildcard', 'Ranger']
 
-async function at(browser: Browser, baseURL: string | undefined, width: number, height: number) {
-  const phone = width <= 620
+async function at(browser: Browser, baseURL: string | undefined, width: number, height: number, phone = width <= 620) {
   const context = await browser.newContext({ baseURL, viewport: { width, height }, ...(phone ? { isMobile: true, hasTouch: true } : {}) })
   await context.clock.setFixedTime(new Date('2026-07-06T09:00:00+08:00'))
   const page = await context.newPage()
@@ -183,6 +182,32 @@ for (const height of [320, 240]) {
     }
     await open(w); await press('#inpEditDel'); await see('inped-delall', 'inped-delall-no'); await press('#inpEditCancel')
     await byKey(w); await see('idy-ask', 'idy-del-no')
+    await w.context.close()
+  })
+}
+
+/* THE WARNING IS ANSWERED BY A PRESS OF ITS OWN (the second blind reads of 28 Dec 26; D4347, D287 (3), D4272): on so short a screen it stands over
+   the Delete that raised it, its own Delete there, and the second tap of a double tap deleted for everybody */
+for (const [how, touch] of [['a finger', true], ['a mouse', false]] as const) {
+  test(`D4347 on a screen 568 by 240: Delete pressed two and three times quickly on one spot, by ${how}, only asks; one press half a second on deletes`, async ({ browser, baseURL }) => {
+    test.setTimeout(90_000)
+    const w = await at(browser, baseURL, 568, 240, touch), { page } = w
+    await login(page, 'user'); await file(w, ['Hex', 'Ranger'], ['pilots', 'wsos', 'personnel'])
+    const before = await kept(page)
+    const ask = page.locator(t('inped-delall'))
+    for (const times of [2, 3]) for (const across of [0.35, 0.65]) {
+      await open(w)
+      const b = (await page.locator('#inpEditDel').boundingBox())!, x = Math.round(b.x + b.width * across), y = Math.round(b.y + b.height - 12)
+      if (touch) for (let i = 0; i < times; i++) await page.touchscreen.tap(x, y); else await page.mouse.click(x, y, { clickCount: times, delay: 20 })
+      await expect(ask, `${times} times, ${across} across it`).toBeVisible()
+      expect(await kept(page)).toEqual(before)
+      expect(await page.evaluate(([px, py]) => !!document.elementFromPoint(px!, py!)?.closest('[data-testid="inped-delall"]'), [x, y]), 'the premise: the card lies under the point pressed').toBe(true)
+      if (times === 3 && across === 0.65) break
+      await page.keyboard.press('Escape'); await expect(ask).toHaveCount(0); await w.press('#inpEditCancel')
+    }
+    await page.waitForTimeout(600)
+    await w.press(t('inped-delall-yes')); await isKept(page, null)
+    expect(w.errors).toEqual([])
     await w.context.close()
   })
 }

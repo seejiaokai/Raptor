@@ -163,3 +163,31 @@ for (const width of [340, 351, 354, 359]) {
     await w.context.close()
   })
 }
+
+/* THE SAME CARD OVER THE BUTTON THAT RAISED IT, AND SCROLLED FROM UNDER (the second blind reads of 28 Dec 26; D287 (3): a man's delete is asked a second
+   time; D4346). Static's posting, on a screen so short that "Delete Static?" stands over Post out */
+async function posting(w: World) {
+  const { page } = w
+  await openLeaveWar(page, 'a')
+  await page.locator('[data-testid="month-DEC"]').evaluate((e: HTMLElement) => e.click())
+  const cell = page.locator('[data-testid="cell-snap-2026-12-14"]')
+  await cell.scrollIntoViewIfNeeded(); await cell.click()
+  await pressMore(page, 'bid-postout'); await page.getByTestId('po-delete').click()
+}
+test('D287 (3) on a phone 568 by 240: Post out tapped twice and three times quickly on one spot only asks "Delete Static?"', async ({ browser, baseURL }) => {
+  test.setTimeout(60_000)
+  const w = await at(browser, baseURL, 568, 700), { page } = w
+  await posting(w)
+  await page.setViewportSize({ width: 568, height: 240 })
+  const post = page.getByTestId('po-confirm'), ask = page.locator(t('po-delete-ask'))
+  for (const times of [2, 3]) {
+    await post.evaluate(e => e.scrollIntoView({ block: 'end' }))
+    const b = (await post.boundingBox())!, x = Math.round(b.x + 32), y = Math.round(b.y + 7)
+    for (let i = 0; i < times; i++) await page.touchscreen.tap(x, y)
+    await expect(ask, `${times} taps`).toBeVisible(); await expect(page.locator(t('po-delete-cancel'))).toBeVisible()
+    expect(await page.evaluate(([px, py]) => !!document.elementFromPoint(px!, py!)?.closest('[data-testid="po-delete-go"]'), [x, y]), 'the premise: the card\'s Delete lies under the point tapped').toBe(true)
+    await page.waitForTimeout(600); await page.locator(t('po-delete-cancel')).tap(); await expect(ask).toHaveCount(0)
+  }
+  expect(await page.evaluate(() => !!(window as any).PEOPLE.snap.deleted)).toBe(false)
+  await w.context.close()
+})
