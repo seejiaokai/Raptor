@@ -99,7 +99,7 @@ const sameDraft = (a: ReqDraft, b: ReqDraft) =>
 export type UnkeptWords = { words: ReqDraft; own: boolean; till: boolean; kept: { t: string; till: boolean | undefined; docs: ReadonlySet<string> } }
 /** WHAT A CLOSING WINDOW HANDS TO A FRESH DRAG OF THE SAME CELLS: those words, and a Grant OIL he had begun to fill, which nothing
  *  asked about and nothing saved */
-export type Carried = { unkept: UnkeptWords | null; oil: { pick: OilPick; other: string; note: string; given: string } | null }
+export type Carried = { unkept: UnkeptWords | null; oil: { pick: OilPick; other: string; note: string; given: string; own: boolean } | null }
 
 const PORTIONS: { portion: Portion; label: string; testid: string }[] = [
   { portion: 'full', label: 'Whole day', testid: 'sel-portion-full' },
@@ -297,7 +297,8 @@ export function SelectSheet({
   const blockedRow = (at: Slot) => blocked?.at === at && <div className="bidsheet-row">{blockedAt(at)}</div>
   /* the amount the app picked as Grant OIL opened (G1-1: an auto-filled box is not counted until he changes it) */
   const [oilAt, setOilAt] = useState<OilPick>('1')
-  const openOil = () => { begin(); const at: OilPick = portion === 'full' ? '1' : '0.5'; setOilPick(at); setOilAt(at); setOilOther(''); setOilErr(''); confirming.current = null; setOilOpen(true) }
+  const oilOwn = useRef(!!carry?.oil?.own)   // …and whether the amount is his own
+  const openOil = () => { begin(); const at: OilPick = portion === 'full' ? '1' : '0.5'; oilOwn.current = false; setOilPick(at); setOilAt(at); setOilOther(''); setOilErr(''); confirming.current = null; setOilOpen(true) }
   const giveOil = () => {
     begin('oil')
     confirming.current = null
@@ -578,7 +579,8 @@ export function SelectSheet({
     if (w.kept === 'refused') HOOKS.toast(refusalText('head', w.refusal, { remark: unsaved() }), 'blocked')
     return {
       unkept: w.kept === 'refused' || w.kept === 'nowhere' ? { words, own: ownNow(), till: ownTill(), kept: kept.current } : null,
-      oil: oilOpen && (oilNote || oilGiven || oilOther || oilPick !== '1') ? { pick: oilPick, other: oilOther, note: oilNote, given: oilGiven } : null,
+      /* an amount the app picked goes with the Duration it was picked for (D1394): the new drag starts on Whole day, so on a day */
+      oil: oilOpen && (oilNote || oilGiven || oilOwn.current) ? { pick: oilOwn.current ? oilPick : '1', other: oilOther, note: oilNote, given: oilGiven, own: oilOwn.current } : null,
     }
   }
   if (flushRef) flushRef.current = flushWords
@@ -839,8 +841,8 @@ export function SelectSheet({
           </div>
           {blockedRow('oil')}
           <OilAmount testPrefix="sel-oil" pick={oilPick} other={oilOther} err={oilErr}
-            onPick={p => { setOilErr(''); setOilPick(p); setOilOther('') }}
-            onOther={v => { setOilErr(''); setOilOther(v) }}
+            onPick={p => { oilOwn.current = true; setOilErr(''); setOilPick(p); setOilOther('') }}
+            onOther={v => { oilOwn.current = true; setOilErr(''); setOilOther(v) }}
             onGive={giveOil} />
         </>
       )}

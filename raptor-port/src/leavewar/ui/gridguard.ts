@@ -6,7 +6,7 @@
    it when one of its windows goes, through `useGuardOnClose`. Kept in a file of its own so those files reach it without
    importing `Matrix` (which draws them).
    A WINDOW OR A NOTE THAT TAKES ITS PLACE has its own arrival: what arrives arms the app's one eater (ui/AskCard.tsx
-   eatAnswerTwin), and arming it again replaces the one standing — the left-out note's is in apprnote.ts. */
+   eatAnswerTwin), and arming it again replaces the one standing — the left-out note's is in OilLeftNote.tsx. */
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { eatAnswerTwin } from '../../ui/AskCard'
 

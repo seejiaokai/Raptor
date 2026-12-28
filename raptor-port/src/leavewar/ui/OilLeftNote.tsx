@@ -3,15 +3,23 @@
    one (apprnote.ts). It keeps its state here and not in Matrix, so its coming and going never redraws the grid; the windows that
    give OIL close as they give it, so they say it through `sayOilLeft` (oilleftsay.ts). */
 import { useEffect, useEffectEvent, useSyncExternalStore } from 'react'
+import { eatAnswerTwin } from '../../ui/AskCard'
 import { isLwOnScreen, subLwScreen } from '../state/screen'
 import { useDecisionNote } from './apprnote'
 import { isPhoneWidth } from './cellinsight'
 import { onSayOilLeft } from './oilleftsay'
 import './approvals.css'
 
+/* WHAT BRINGS THE NOTE OR TAKES IT IS ONE PRESS (his design lesson 51; the look-back's OIL check, 28 Dec 26). The second tap of a double tap
+   presses nothing on what came or on what was under it: Give FO pressed twice took the OIL straight back by the note's Undo, and that Undo
+   pressed twice opened a day of the grid. Nothing "stood under the finger" before, so nothing is spared; a key arms nothing; an Undo pressed
+   on purpose a moment later works (givetwice.test.tsx). */
+const nothingStood = () => false
+const oncePress = () => eatAnswerTwin(nothingStood)
+
 export function OilLeftNote({ visit }: { visit: string }) {
   const onScreen = useSyncExternalStore(subLwScreen, isLwOnScreen)
-  const { current: note, show, take, button } = useDecisionNote(visit, onScreen)
+  const { current: note, show, take, button } = useDecisionNote(visit, onScreen, oncePress)
   const say = useEffectEvent(show)
   useEffect(() => onSayOilLeft((step, words) => say(step, words)), [])
   if (!note) return null

@@ -16,7 +16,8 @@ import { setLwOnScreen } from '../state/screen'
 import { Matrix } from './Matrix'
 
 useMsqWorld()
-afterEach(() => { cleanup(); setLwOnScreen(false); setConflictChecker(null as any) })
+const pointed = document.elementFromPoint
+afterEach(() => { cleanup(); setLwOnScreen(false); setConflictChecker(null as any); document.elementFromPoint = pointed })
 
 const RANGER = 'bane', PISTON = 'pump'
 const DAYS = ['2026-07-13', '2026-07-14', '2026-07-15', '2026-07-16', '2026-07-17'] as const
@@ -116,4 +117,75 @@ it('the amount the app picked is nothing he typed: only the boxes he changed are
   expect(boxes(), 'FO is his').toEqual([3])
   click('oil-pick-ho')
   expect(boxes(), 'back as it opened').toEqual([2])
+})
+
+/* "ALL 3 DAYS" OF AN ENTRY FILED ON THE INPUTS PAGE GRANTS AS A DRAG DOES (D1565, D1394), SO IT OPENS AS ONE (a blind reader, 28 Dec 26) */
+for (const [type, half] of [['OD', 'am'], ['OML', 'pm']] as const) it(`all days of an ${type}, Duration ${half}: "Give HO", and that on each; the day alone picked, the day's own amount`, () => {
+  signInAs('saber')
+  fileAbsence(PISTON, type, DAYS[1], DAYS[3])
+  act(() => { notify() })
+  opened(PISTON, 2)
+  expect(el('scope-all').getAttribute('aria-pressed')).toBe('true')
+  click('portion-' + half)
+  click('bid-oil')
+  expect(give()).toBe('Give HO')
+  click('scope-day')
+  expect(give(), 'one day: as it was, a day').toBe('Give FO')
+  click('scope-all')
+  expect(give()).toBe('Give HO')
+  click('oil-give')
+  expect(awards(PISTON)).toEqual([[], [0.5], [0.5], [0.5], []])
+})
+
+it('several days open with no reason and no giver, whatever the day tapped holds: nobody chose them for the others (D1394); the one day keeps its own', () => {
+  signInAs('saber')
+  act(() => { expect(setDayAward(PISTON, DAYS[1], 1, { note: 'Sat sim', givenBy: 'Boss' })).toBeNull() })
+  opened(PISTON, 1)
+  const words = () => ['oil-why', 'oil-given-by'].map(id => (el(id) as HTMLInputElement).value)
+  click('bid-oil')
+  expect(words()).toEqual(['Sat sim', 'Boss'])
+  click('span-range'); day(3)
+  expect(words()).toEqual(['', ''])
+  expect(warSheetCounts().map(c => c.boxes), 'the range alone is his').toEqual([1])
+  act(() => { fireEvent.change(el('oil-why'), { target: { value: 'Recalled' } }) })
+  day(1)
+  click('span-range')
+  expect(words(), 'what he typed stays, the giver is the day’s again').toEqual(['Recalled', 'Boss'])
+  click('span-range'); day(3)
+  click('oil-give')
+  expect(DAYS.map(d => awardsOnDay(PISTON, d).map(a => [a.amount, a.reason, a.givenBy ?? '']))).toEqual(
+    [[], [[1, 'Sat sim', 'Boss'], [1, 'Recalled', '']], [[1, 'Recalled', '']], [[1, 'Recalled', '']], []])
+})
+
+/* THE DRAG WINDOW, THE SAME DAYS DRAGGED AGAIN: the window starts afresh on Whole day and keeps what he typed (a blind reader, 28 Dec 26: AM had
+   picked HO, the second drag kept HO beside "Whole day", and three days were given as three halves; the same on the live app) */
+function dragged() {
+  const from = el('cell-pump-' + DAYS[1]), to = el('cell-pump-' + DAYS[3])
+  document.elementFromPoint = () => to
+  const at = { pointerId: 1, pointerType: 'mouse', button: 0, isPrimary: true, clientX: 30, clientY: 40, bubbles: true }
+  act(() => {
+    fireEvent.pointerDown(from, at)
+    fireEvent.pointerMove(window, { ...at, clientX: 100 })
+    fireEvent.pointerUp(window, { ...at, clientX: 100 })
+    fireEvent.click(to, { ...at, clientX: 100, detail: 1 })
+  })
+}
+for (const own of [false, true]) it(`the same days dragged again: ${own ? 'an amount he picked himself stays' : 'the amount the app had picked for AM goes with the AM'}`, () => {
+  signInAs('saber')
+  setLwOnScreen(true)
+  render(<Matrix />)
+  dragged()
+  click('sel-portion-am')
+  click('sel-oil')
+  expect(el('sel-oil-give').textContent).toBe('Give HO')
+  act(() => { fireEvent.change(el('sel-oil-why'), { target: { value: 'Recalled' } }) })
+  if (own) { click('sel-oil-pick-fo'); click('sel-oil-pick-ho') }
+  dragged()
+  expect(el('sel-portion-full').getAttribute('aria-pressed'), 'the Duration starts afresh').toBe('true')
+  expect((el('sel-oil-why') as HTMLInputElement).value, 'the reason he typed stays').toBe('Recalled')
+  expect(el('sel-oil-give').textContent).toBe(own ? 'Give HO' : 'Give FO')
+  expect(warSheetCounts().map(c => c.boxes), 'the reason, and his own amount').toEqual([own ? 2 : 1])
+  click('sel-oil-give')
+  const each = own ? 0.5 : 1
+  expect(awards(PISTON)).toEqual([[], [each], [each], [each], []])
 })

@@ -2,7 +2,6 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { subscribeUndo, undoMark } from '../../undo'
 import { undoDecision } from '../../ui/topstate'
 import { onToast, replaceToast } from '../../ui/toast'
-import { eatAnswerTwin } from '../../ui/AskCard'
 import { codeInWords } from '../engine'
 import type { ApprLine } from '../approvals'
 import { getState } from '../state/store'
@@ -23,13 +22,9 @@ export function decisionWords(done: ApprLine[], total: number, to: 'approved' | 
 
 export const emptyPeriodWords = (name: string) => `Nothing pending in ${name}.`
 
-/* WHAT BRINGS THE NOTE OR TAKES IT IS ONE PRESS (his design lesson 51; the look-back's OIL check, 28 Dec 26). The second tap of a double tap
-   presses nothing on what came or on what was under it: Give FO pressed twice took the OIL straight back by the note's Undo, and that Undo
-   pressed twice opened a day of the grid. Held here, not on a button, so every note built on this hook has it. Nothing "stood under the
-   finger" before, so nothing is spared; a key or a timer arms nothing; an Undo pressed on purpose a moment later works (givetwice.test.tsx). */
-const nothingStood = () => false
-
-export function useDecisionNote(visit: string, visible: boolean) {
+/** `oncePress`: what guards the second tap of the press that brings the note, and of the press on its Undo, where the page has no guard of its own. The
+ *  Approvals page has (apprmotion.ts): it spares a line that did not move, so two decisions pressed quickly on neighbouring lines both count. */
+export function useDecisionNote(visit: string, visible: boolean, oncePress?: () => void) {
   const [note, setNote] = useState<Note | null>(null)
   const live = useRef<Note | null>(null)
   const button = useRef<HTMLButtonElement>(null)
@@ -40,14 +35,14 @@ export function useDecisionNote(visit: string, visible: boolean) {
   }
   function show(step: number, words: string) {
     if (step !== undoMark()) return
-    eatAnswerTwin(nothingStood)
+    oncePress?.()
     replaceToast()
     live.current = { step, words, visit }
     setNote(live.current)
   }
   function take() {
     if (!current || live.current !== current) return
-    eatAnswerTwin(nothingStood)
+    oncePress?.()
     retire()
     undoDecision(current.step)
   }

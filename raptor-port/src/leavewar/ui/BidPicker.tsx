@@ -391,18 +391,23 @@ export function BidPicker({
   const start = oilStart(credit?.days)
   const [oilPick, setOilPick] = useState<OilPick>(start.pick)
   const [oilOther, setOilOther] = useState(start.other)
-  /* THE AMOUNT THE APP PICKED, until he picks or types his own: this day's own award, or a day; over a range picked, what a drag over those days
-     opens on — an FO for Whole day, an HO for a morning or afternoon (D1394, D335; SelectSheet's openOil). Picked as Grant OIL opens and as the
-     range changes under it; the Duration pressed afterwards moves nothing, as in the drag window. Never counted as typed (`count`, below) */
-  const [oilAt, setOilAt] = useState<[OilPick, string]>([start.pick, start.other])
-  const oilOwn = useRef(false)
-  const pickOil = (days: Range | null) => {
-    if (oilOwn.current) return
-    const at: [OilPick, string] = isSpan(days) ? [portion === 'full' ? '1' : '0.5', ''] : [start.pick, start.other]
-    setOilPick(at[0]); setOilOther(at[1]); setOilAt(at)
+  /* WHAT GRANT OIL OPENS ON, each box until he picks or types in it: on the one day, that day's own award, or a day; over several days — a range
+     picked, or "All" of an entry filed on the Inputs page, which grant as a drag does (D335, D1565) — what a drag over them opens on: an FO for
+     Whole day, an HO for a morning or afternoon (D1394; SelectSheet's openOil), with no reason and no giver. Picked as Grant OIL opens and as the
+     days change under it; the Duration pressed afterwards moves nothing, as in the drag window. Never counted as typed (`count`, below) */
+  const dayOil = { pick: start.pick, other: start.other, note: credit?.note ?? '', given: credit?.givenBy ?? '' }
+  const [oilAt, setOilAt] = useState(dayOil)
+  const oilOwn = useRef({ amount: false, note: false, given: false })
+  const pickOil = (days: Range | null, scope = pick) => {
+    const several = isSpan(days) || (run?.kind === 'held' && scope === 'all')
+    const at = several ? { pick: portion === 'full' ? '1' as const : '0.5' as const, other: '', note: '', given: '' } : dayOil
+    if (!oilOwn.current.amount) { setOilPick(at.pick); setOilOther(at.other) }
+    if (!oilOwn.current.note) setOilNote(at.note)
+    if (!oilOwn.current.given) setOilGiven(at.given)
+    setOilAt(at)
   }
   /* the days are others now: what the last press said of the old ones goes ("Blocked: … Pick only days before 15 Jul." stood on after he had) */
-  const daysMoved = (days: Range | null) => { setOilErr(''); if (oilOpen) pickOil(days) }
+  const daysMoved = (days: Range | null, scope = pick) => { setOilErr(''); if (oilOpen) pickOil(days, scope) }
   const oilDays = oilAmountText(oilPick, oilOther)
   const oilN = oilNumber(oilDays)
   const oilCode: 'FO' | 'HO' = Number.isFinite(oilN) && oilN > 0 && oilN < 1 ? 'HO' : 'FO'
@@ -528,7 +533,7 @@ export function BidPicker({
   /* G1-1 — EACH BOX AS THE WINDOW OPENED (his D3613 Q-B: a box counts while it differs from how the form opened): read once,
      from the very values the boxes above were seeded with — a Duration on its own half, the Grant OIL boxes filled from the
      day's award (an auto-filled box is not counted until changed) — so a box put back as it opened counts nothing */
-  const [opened] = useState(() => ({ portion, pick, oilNote, oilGiven, poDate, piDate }))
+  const [opened] = useState(() => ({ portion, pick, poDate, piDate }))
   /** The cells a range covers, for the store's questions about them. */
   const spanCells = (r: Range) => {
     const out: { personId: string; date: string }[] = []
@@ -968,7 +973,7 @@ export function BidPicker({
   const count: FormCount = {
     boxes: changedBoxes(
       [newBid.remarks, newBid.till, newBid.docIds, portion, span, pick, oilNote, oilGiven, [oilPick, oilOther], poChoice.picked, poDate, piDate],
-      [wasBid.remarks, wasBid.till, wasBid.docIds, opened.portion, null, opened.pick, opened.oilNote, opened.oilGiven, oilAt, poChoice.opened, opened.poDate, opened.piDate],
+      [wasBid.remarks, wasBid.till, wasBid.docIds, opened.portion, null, opened.pick, oilAt.note, oilAt.given, [oilAt.pick, oilAt.other], poChoice.opened, opened.poDate, opened.piDate],
     ),
     ...(newBid.docIds.length ? { always: true } : {}),
     ...(heldWar ? { record: { coll: 'lw.cell', id: `${heldWar.period.id}:${personId}:${date}` } } : {}),
@@ -1143,7 +1148,7 @@ export function BidPicker({
                 aria-pressed={pick === k}
                 /* named in full for a screen reader — the dates, the month (the scenario designer's G11) */
                 aria-label={k === 'all' ? `All ${run.dates.length} days, ${compactSpan(run.from, run.to).replace(/\s*–\s*/, ' to ')}` : `Only ${dayLabel(date)}`}
-                onClick={() => { setPick(k); setNote(''); setClearAsked(false); clearIds.current = []; setMoveErr(''); confirming.current = null }}
+                onClick={() => { setPick(k); daysMoved(range, k); setNote(''); setClearAsked(false); clearIds.current = []; setMoveErr(''); confirming.current = null }}
               >
                 {k === 'all' ? `All ${run.dates.length} days` : dayLabel(date).split(' ').slice(0, 2).join(' ')}
               </button>
@@ -1251,19 +1256,19 @@ export function BidPicker({
             <input
               className="oil-text" maxLength={MAX_REASON}
               data-testid="oil-why" aria-label="Reason" placeholder="why — any reason"
-              value={oilNote} onChange={e => { setOilErr(''); setOilNote(e.target.value) }}
+              value={oilNote} onChange={e => { oilOwn.current.note = true; setOilErr(''); setOilNote(e.target.value) }}
             />
             <input
               className="oil-text given" maxLength={MAX_GIVEN_BY}
               data-testid="oil-given-by" aria-label="Given by" placeholder="given by (optional)"
-              value={oilGiven} onChange={e => { setOilErr(''); setOilGiven(e.target.value) }}
+              value={oilGiven} onChange={e => { oilOwn.current.given = true; setOilErr(''); setOilGiven(e.target.value) }}
             />
           </div>
           {/* THE ONE AMOUNT CONTROL (his D1392, D1395 H, D1397): HO · 0.5 and FO · 1 to pick, a box for any other amount, the button
               naming what it gives; no morning / afternoon row (D1391) */}
           <OilAmount pick={oilPick} other={oilOther} err={oilErr}
-            onPick={p => { oilOwn.current = true; setOilErr(''); setOilPick(p); setOilOther('') }}
-            onOther={v => { oilOwn.current = true; setOilErr(''); setOilOther(v) }}
+            onPick={p => { oilOwn.current.amount = true; setOilErr(''); setOilPick(p); setOilOther('') }}
+            onOther={v => { oilOwn.current.amount = true; setOilErr(''); setOilOther(v) }}
             onGive={grantOil} />
         </>
       )}

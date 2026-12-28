@@ -8,13 +8,15 @@ import { useMsqWorld,signInAs } from '../../test-support/msq-world'
 import { deletePerson } from '../../state/person-delete'
 import { notify } from '../../state/store'
 import { setLwOnScreen } from '../state/screen'
-import { awardsOnDay } from '../state/store'
+import { awardsOnDay, recordsAt, setCell } from '../state/store'
+import { ApprovalsPage } from './ApprovalsPage'
+import { setApprMode } from './lwnav'
 import { Matrix } from './Matrix'
 import { resetAnswerTwin } from '../../ui/AskCard'
 import { undoMark } from '../../undo'
 useMsqWorld()
 const original=document.elementFromPoint
-afterEach(()=>{cleanup();setLwOnScreen(false);document.elementFromPoint=original;resetAnswerTwin()})
+afterEach(()=>{cleanup();setLwOnScreen(false);document.elementFromPoint=original;resetAnswerTwin();setApprMode('off')})
 const el=(id:string)=>screen.getByTestId(id)
 const awards=()=>['bane','pump'].map(pid=>[14,15,16].map(d=>awardsOnDay(pid,'2026-07-'+d).length))
 const granted=[[1,0,0],[1,1,1]]
@@ -112,4 +114,40 @@ it('Give pressed by the keyboard: the note is no second half of anything, and a 
   released=performance.now()
   await tap('oil-left-undo',1,window.innerWidth/2+200,window.innerHeight-47)
   expect(awards()).toEqual([[0,0,0],[0,0,0]])
+},30000)
+it.each(['mouse','touch'])('the Undo on the very spot, pressed on purpose 0.7 s after Give, takes it back (%s)',async kind=>{
+  ready()
+  const x=window.innerWidth/2+200,y=window.innerHeight-47
+  await tap('sel-oil-give',1,x,y,kind,7)
+  expect(awards()).toEqual(granted)
+  await act(async()=>{await new Promise(resolve=>setTimeout(resolve,700))})
+  released=performance.now()
+  await tap('oil-left-undo',1,x,y,kind,8)
+  expect(awards()).toEqual([[0,0,0],[0,0,0]])
+},30000)
+/* THE APPROVALS PAGE'S NOTE IS NOT THIS ONE'S: the page has a guard of its own (apprmotion.ts), which spares a line that did not move (D4036, D4062).
+   Two decisions pressed quickly on two neighbouring lines both count, however near the second press is to the first (a blind reader, 28 Dec 26). */
+it.each([22,45])('Approvals: refused one line, and at once the line above it, %i px away: both are refused',async px=>{
+  signInAs('saber')
+  for(const d of [20,22])expect(setCell('bane','2026-07-'+d,'LL')).toBe(true)
+  setLwOnScreen(true)
+  render(<ApprovalsPage shown={true}/>)
+  fireEvent.click(el('appr-m-2026-07'))
+  const [above,below]=screen.getAllByTestId('appr-refuse')
+  const states=()=>[20,22].map(d=>recordsAt('bane','2026-07-'+d).find(r=>r.kind==='request')?.state).sort()
+  const start=performance.now()-450
+  const press=async(target:HTMLElement,time:number,y:number)=>{
+    document.elementFromPoint=()=>target
+    const at={pointerType:'mouse',pointerId:1,isPrimary:true,bubbles:true,cancelable:true,button:0,clientX:1000,clientY:y,detail:1}
+    for(const [type,later] of [['pointerdown',0],['pointerup',35],['click',36]] as const){
+      const ev=new PointerEvent(type,at)
+      Object.defineProperty(ev,'timeStamp',{value:time+later})
+      await act(async()=>{fireEvent(target,ev)})
+    }
+  }
+  await press(below!,start,302)
+  expect(states()).toEqual(['pending','refused'])
+  expect(el('appr-note-undo')).toBeTruthy()
+  await press(above!,start+255,302-px)
+  expect(states()).toEqual(['refused','refused'])
 },30000)
