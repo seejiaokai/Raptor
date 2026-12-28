@@ -11,6 +11,8 @@
    - A squadron's row opens only for an admin of it (the move door's own check, units.ts mayMoveUnit): its Place list,
      ending "+ New place…", which opens the new place's name and time zone in the same form (D2298) — the move and its
      new place one command — and D2306's line "Saved at once. The new place applies from tomorrow." (D2119, D2160).
+   - A squadron with no admin of its own says so on its row, to a master admin alone, with "Make an admin on 150 →" beside
+     the row's own button (his D4720 — makeAdminOn, below; drawn docs/mock/2026-12-28-no-admin-v2/).
    - A place's row opens for every admin: its name and time zone; where the door would refuse him (units.ts
      placeChangeProblem — an admin of every squadron at it, today or from a later day, a master admin always) both
      boxes and Save are greyed and the door's own words say why (D2336). The drawing greyed only the time zone (p7); the
@@ -31,7 +33,11 @@ const AT_CORNER = { position: 'relative' } as const
 const Corner = () => <span data-ask-corner="" aria-hidden="true" style={ASK_CORNER} />
 import { useEscRow } from './sheetfocus'
 import { notify } from '../state/store'
-import { addUnit, moveUnit, setPlace, placeChangeProblem, mayMoveUnit, placeById, placeOfOn, places, todayIso, type UnitSave, type NewPlace } from '../state/units'
+import { pickSquadron } from '../state/pick'
+import { isAdmin, me } from '../state/perms'
+import { UNIT } from '../engine/unitview'
+import { openAdminUsers } from './adminopen'
+import { addUnit, moveUnit, setPlace, placeChangeProblem, mayMoveUnit, placeById, placeOfOn, places, todayIso, unitById, type UnitSave, type NewPlace } from '../state/units'
 import { accountById } from '../state/accounts'
 import { PEOPLE } from '../engine/people'
 import { actorIsMaster } from './useraccess-model'
@@ -49,6 +55,22 @@ const run = (r: UnitSave, ok: string | null, then: (r: UnitSave) => void) => {
     notify(); then(x)
   }
   if (r.pending) void r.pending.then(done); else done(r)
+}
+/* "MAKE AN ADMIN ON 150 →" (his D4720): 150 brought into view by the pick's own door, then its Admin → Users, whole and at
+   its top (`whole` — state/view.ts ADMINOPEN), where the line at the top says how. As "Edit on 142 →" (ui/UsersPanel.tsx
+   editOnPress): judged at the press, by the pick after every wait ("Discard what you typed?", a save, the Tracker's
+   question) before anything closes, and once more as it lands — with 150 in view already too, where the pick returns at
+   once and asks nothing. The judgement: the same person signed in, still a master admin with the role in force, the squadron
+   still there. Not so: nothing picked or opened, and the page drawn again, so the button goes; no words of its own.
+   (actorIsMaster reads the account's switch alone, so the role in force is asked beside it) */
+const mayMakeOn = (u: string): boolean => actorIsMaster() && isAdmin() && !!unitById(u)
+function makeAdminOn(u: string): void {
+  if (!mayMakeOn(u)) { notify(); return }
+  const who = me()
+  const landed = () => { if (UNIT === u && me() === who && mayMakeOn(u)) openAdminUsers({ whole: true }) }
+  const r = pickSquadron(u, { still: () => me() === who && mayMakeOn(u), gone: () => notify() })
+  if (r) void r.then(landed)
+  else landed()
 }
 /* the app's just-added mark's six seconds (state/view.ts FRESH_MS; Users' acc-ring) */
 const RING_MS = 6000
@@ -209,7 +231,7 @@ export function SquadronsPanel({ shown = true }: { shown?: boolean } = {}) {
     const t = setTimeout(() => setRing(null), RING_MS)
     return () => clearTimeout(t)
   }, [ring])
-  const master = actorIsMaster()
+  const master = actorIsMaster(), reminds = master && isAdmin()
   const sq = squadronRows(today)
   const pls = placeRows(today)
   const making = !!open && open.kind === 'new'
@@ -285,8 +307,10 @@ export function SquadronsPanel({ shown = true }: { shown?: boolean } = {}) {
                 title={may ? `Change ${r.num}'s place` : `Only an admin of ${r.num} can change its place.`}>
                 <span className="acc-name">{r.num}</span>
                 <span className="acc-sub">{r.sub}</span>
+                {reminds && r.noAdmin && <span className="acc-sub">{r.noAdmin === 'nobody' ? 'No admin of its own. Only a master admin can plan it.' : 'No admin of its own.'}</span>}
               </button>
               <span className="od-rc" />
+              {reminds && r.noAdmin && <span className="acc-acts"><button type="button" className="acc-jump" onClick={() => makeAdminOn(r.id)}>{`Make an admin on ${r.num} →`}</button></span>}
               {on && <MoveEditor unit={r.id} onClose={close} />}
             </div>
           )

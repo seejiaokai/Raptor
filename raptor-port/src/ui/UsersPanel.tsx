@@ -2498,7 +2498,7 @@ function SquadronParts(p: {
 }
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function, react-doctor/no-giant-component -- the page holds the one record of open work, its press paths and the bell's landing in one set of state; split, the order its hooks and effects run in would move under the security-read guard; the per-squadron edit-rights branching; U3's folds and the open row's place (one opened row a page) took it past 300 lines, and they read the same state; the split filed for the tidiness audit before the database step ([USERS-PANEL-SPLIT], D486)
-export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; jumpsAt?: HTMLElement | null; openUsers?: () => void } = {}) {
+export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; whole?: number; jumpsAt?: HTMLElement | null; openUsers?: () => void } = {}) {
   /* ALL OPEN WORK — the open row and Give access, each with what it was started on, its copy and what he typed (OpenWork,
      the plan's §1.1): the one record, judged on every draw by useOpenWorkJudged, which alone writes it in a draw */
   const [work, setWork] = useState<OpenWork>(NO_WORK)
@@ -2579,12 +2579,16 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      another Admin card shows (this list stays mounted there). Until 5 Dec they carried over a pick, the builder's choice
      when the Squadron ticks were retired (D2654). Within one squadron nothing here runs: a jump (D3305, D3289) and a bell
      line about a man of the squadron in view (D3007) keep what they keep. Held while drawing, as UsersJumps holds its
-     `unitWas`, so no frame draws the new squadron narrowed; read by the landing below in this same draw (`moved`). */
+     `unitWas`, so no frame draws the new squadron narrowed; read by the landing below in this same draw (`moved`).
+     …AND WHERE HE ASKED FOR THE PAGE WHOLE (`whole` — "Make an admin on 150 →", his D4720), its squadron in view already or
+     not: the line at the top tells him to open a member, whom an old search could hide. Each press by its number, once. */
   const unitNow = pageUnit('own')
   const [listUnit, setListUnit] = useState(unitNow)
-  const moved = listUnit !== unitNow
+  const [wholeSeen, setWholeSeen] = useState(0)
+  const whole = p.whole ?? 0
+  const moved = listUnit !== unitNow || (whole !== 0 && whole !== wholeSeen)
   if (moved) {
-    setListUnit(unitNow)
+    setListUnit(unitNow); setWholeSeen(whole)
     if (find) setFind('')
     if (filt !== NO_FILTER) setFilt(NO_FILTER)
     setFolds(fo => (Object.keys(fo.q).length ? { ...fo, q: {} } : fo))
@@ -3106,12 +3110,17 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
   if (p.ring && p.ring.seq !== lastTap) setLastTap(p.ring.seq)
   const tapSeq = p.ring ? p.ring.seq : lastTap
   const ringBefore = useRef(tapSeq)
+  /* (…and the page asked for whole — `whole`, above — is put at its top the same way, whether its squadron came with the
+     press, a draw before it, or was in view already) */
+  const wholeBefore = useRef(0)
   useEffect(() => {
     const was = unitBefore.current
     unitBefore.current = unit
     const ringWas = ringBefore.current
     ringBefore.current = tapSeq
-    if (was === unit || !shown || (tapSeq && tapSeq !== ringWas)) return
+    const asked = shown && whole !== 0 && whole !== wholeBefore.current
+    if (asked) wholeBefore.current = whole
+    if (!asked && (was === unit || !shown || (tapSeq && tapSeq !== ringWas))) return
     if (window.scrollY) window.scrollTo(0, 0)
     /* (his own scroll by the jumps' one rule — a wheel or finger aimed at the page, a key that scrolls it, never a letter
        typed or Shift: the second round's narrow read, Astra 1 and the fresh Opus; the stop, which a jump press calls
@@ -3130,7 +3139,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
       pickFrame.current = requestAnimationFrame(() => { stop(); again() })
     })
     return stop
-  }, [unit, shown, tapSeq])
+  }, [unit, shown, tapSeq, whole])
   return (
     <>
       {p.jumpsAt && wide && createPortal(

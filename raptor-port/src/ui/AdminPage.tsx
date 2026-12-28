@@ -38,6 +38,7 @@ import { UsersIcon, SlidersIcon, DatabaseIcon, MapPinIcon, PaletteIcon } from '.
 import { DisplayPanel } from './DisplayPanel'
 import { displayHasSection } from '../state/displaycolours'
 import { SquadronsPanel } from './SquadronsPanel'
+import { noAdminLine } from './squadrons-model'
 import { DateBox } from './DateBox'
 import { DateCal } from './DateCal'
 import { sayDateYY } from './daysfmt'
@@ -275,7 +276,7 @@ const RING_MS = 6000
    timer. (A hook of its own, out of AdminPage, so the page's own control flow stays small — the code check.) */
 function useAdminIntent(
   setCat: (c: string) => void, setDrilled: (d: boolean) => void, setOpenNew: (n: number) => void,
-  setRing: (r: { seq: number; pid: string; on: boolean; open?: true } | null) => void,
+  setRing: (r: { seq: number; pid: string; on: boolean; open?: true } | null) => void, setWhole: (n: number) => void,
 ): void {
   const intentSeq = ADMINOPEN ? ADMINOPEN.seq : 0
   const [taken, setTaken] = useState(0)
@@ -285,6 +286,8 @@ function useAdminIntent(
     /* (Users, or the panel the intent names — Squadrons for an Undo of "+ New squadron", the fix read's A3) */
     setCat(it.cat ?? 'users'); setDrilled(true)
     setOpenNew(it.newPerson ? it.seq : 0)
+    /* (`whole` — "Make an admin on 150 →": Users whole and at its top — his D4720) */
+    setWhole(it.whole ? it.seq : 0)
     /* (`open` — "Edit on 142 →" (S2's step U3): his row opened as well as ringed — Users opens it, decisions 6 and 12) */
     setRing(it.person ? { seq: it.seq, pid: it.person, on: true, ...(it.open ? { open: it.open } : {}) } : null)
   }
@@ -304,6 +307,8 @@ export function AdminPage() {
   /* a man to bring into view and ring on Users (a bell's posting line — [POSTOUT-RUN-NOTICE]): `seq` the tap, `on` while his
      row wears the just-added mark — its six seconds */
   const [ring, setRing] = useState<{ seq: number; pid: string; on: boolean; open?: true } | null>(null)
+  /* Users asked for whole and at its top, by the press's number (state/view.ts ADMINOPEN `whole`); 0 for every other way in */
+  const [whole, setWhole] = useState(0)
   /* the Users entry's place for the list of jumps, handed down as state through a callback ref — a parent's ref is not yet
      set when its child first draws (S2's step U6 — its brief's decision 2) */
   const [jumpsAt, setJumpsAt] = useState<HTMLElement | null>(null)
@@ -321,7 +326,10 @@ export function AdminPage() {
      keyed on its `seq`, so it works whether this page was just mounted or was already up
      (on Squadron config, say), and a second press is a new intent. `drilled` is inert on a
      desktop (the rail and the pane sit side by side there). */
-  useAdminIntent(setCat, setDrilled, setOpenNew, setRing)
+  useAdminIntent(setCat, setDrilled, setOpenNew, setRing, setWhole)
+  /* (spent once this page stops being drawn for him — the member view: a Users list drawn afresh as he comes back would take
+     a kept press as a new one) */
+  if (!admin && whole) setWhole(0)
   /* THE RING'S SIX SECONDS, an effect of its own keyed on the tap: the intent's effect above runs again the moment ADMINOPEN
      is cleared, and a timer it cleaned up there left the ring on for good (the walk's B4); keyed here, a second tap starts
      its own six seconds and a page left takes its timer with it */
@@ -345,6 +353,7 @@ export function AdminPage() {
   const cats = catsFor(me() == null ? null : String(me()))
   const active = cats.find(c => c.id === cat) || cats[0]!
   const cur = active.id
+  const noAdmin = cur === 'users' ? noAdminLine() : null
   return (
     <div className="adm-inner">
       <div className={'adm-shell' + (drilled ? ' drilled' : '')}>
@@ -384,6 +393,10 @@ export function AdminPage() {
             <h3>{paneTitle(active)}</h3>
           </div>
           <div className="adm-pane-body">
+            {/* THE PAGE'S SQUADRON HAS NO ADMIN OF ITS OWN (his D4720; drawn docs/mock/2026-12-28-no-admin-v2/img, 3 and 4):
+                Squadron config's grey line, above the marker below, so the marker still stands right over the top row, and 16px
+                over it, the room that row paints in the card's colour above itself (postout.css .od-topwrap::before) */}
+            {noAdmin && <p className="adm-note" id="accNoAdmin" style={{ margin: '0 0 16px' }}>{noAdmin}</p>}
             {/* THE MARK AT THE HEAD OF THE OPEN PAGE (S2's step U6 — his D3102; Pass 0 §8 answer 1): 1px, taking no room,
                 standing where Admin → Users' top row stands at rest; read by one watcher, only while Users is on his
                 screen, that says when the row is stuck under the top bar, so its hairline shows only then
@@ -400,7 +413,7 @@ export function AdminPage() {
               {/* (`jumpsAt` — the Users entry's empty place for the list of jumps; `openUsers` — a jump pressed while
                   another Admin page is open opens Users, the run asked once Users is shown (his D3104). The list standing
                   never makes Users count as on his screen: `shown` is unchanged — D216, D227) */}
-              <UsersPanel shown={onScreen('users')} openNew={openNew} ring={ring} jumpsAt={jumpsAt} openUsers={openUsers} />
+              <UsersPanel shown={onScreen('users')} openNew={openNew} ring={ring} whole={whole} jumpsAt={jumpsAt} openUsers={openUsers} />
             </section>
             {/* ---- Squadrons — each squadron and its place, the places and their time zones, "+ New squadron" for a
                 master admin (ui/SquadronsPanel.tsx) ---- */}
