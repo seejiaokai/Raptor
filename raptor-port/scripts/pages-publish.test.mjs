@@ -10,7 +10,7 @@ import { join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { publish, slotDir, BRANCH, mainLinkGo } from './pages-publish.mjs'
+import { publish, slotDir, BRANCH, mainLinkGo, recordFor } from './pages-publish.mjs'
 
 const noSleep = () => {}
 
@@ -387,7 +387,7 @@ test('--early: where GitHub cannot be asked nothing is published and the step do
   try {
     publish({ remote: w.remote, slot: 'main', dist: w.build('m', { 'index.html': 'MAIN' }), sleep: noSleep })
     const dist = w.build('early', { 'index.html': 'EARLY' }), me = fileURLToPath(new URL('./pages-publish.mjs', import.meta.url))
-    const go = (...a) => spawnSync(process.execPath, [me, '--dist', dist, '--remote', w.remote, ...a], { encoding: 'utf8', timeout: 60_000, env: { ...process.env, SHA: '', UNTIL: '', REPO: 'o/r', GITHUB_STEP_SUMMARY: '', GITHUB_OUTPUT: '' } })
+    const go = (...a) => spawnSync(process.execPath, [me, '--dist', dist, '--remote', w.remote, ...a], { encoding: 'utf8', timeout: 60_000, env: { ...process.env, SHA: 'd'.repeat(40), UNTIL: '', REPO: 'o/r', GITHUB_STEP_SUMMARY: '', GITHUB_OUTPUT: '' } })
     const r = go('--slot', 'main', '--early')
     assert.equal(r.status, 0, r.stderr); assert.match(r.stdout, /\[pages-publish\] main link: nothing published/); assert.doesNotMatch(r.stdout, /published the root/)
     assert.equal(w.read('index.html'), 'MAIN')
@@ -400,4 +400,75 @@ test('pages.yml: only a push\'s publish is told to ask again; one that wrote not
   const push = runStep(name, { SHA: S, EVENT: 'push', UNTIL: 'x' }), other = runStep(name, { SHA: S, EVENT: 'workflow_run', UNTIL: '' })
   assert.match(push.calls, /--slot main --dist raptor-port\/dist --early --remote/); assert.match(other.calls, /--slot main --dist raptor-port\/dist --remote/); assert.doesNotMatch(other.calls, /--early/)
   assert.doesNotMatch(push.summary, /The main GitHub link: https/)
+})
+
+/* THE RECORD BESIDE THE PAGE (28 Dec 26): main-link.json says which commit the main link shows and by which right, "checked" or "early". It is
+   what live-check.mjs goes by, so it is written in the page's own commit and by nothing else */
+const A = 'a'.repeat(40), B = 'b'.repeat(40), RECORD = 'main-link.json', words = (sha, by) => `{"sha":"${sha}","by":"${by}"}\n`
+/* the branch's own bytes (read() trims) */
+const bytes = (w, f = RECORD) => execFileSync('git', ['--git-dir', w.remote, 'show', BRANCH + ':' + f], { encoding: 'utf8' })
+const main = (w, dist, sha, by, more = {}) => publish({ remote: w.remote, slot: 'main', dist, sleep: noSleep, record: { sha, by }, ...more })
+/* the command as the step runs it */
+const cli = (w, dist, env, ...a) => spawnSync(process.execPath, [fileURLToPath(new URL('./pages-publish.mjs', import.meta.url)), '--dist', dist, '--remote', w.remote, ...a], { encoding: 'utf8', timeout: 60_000, env: { ...process.env, SHA: '', UNTIL: '', REPO: 'o/r', GITHUB_STEP_SUMMARY: '', GITHUB_OUTPUT: '', ...env } })
+test('the main link carries its commit and its right in the same commit as the page', () => {
+  const w = world()
+  try {
+    assert.deepEqual([recordFor(A, true), recordFor(A, false)], [{ sha: A, by: 'early' }, { sha: A, by: 'checked' }])
+    assert.equal(publish({ remote: w.remote, slot: 'main', dist: w.build('m', { 'index.html': 'MAIN' }), sleep: noSleep, record: recordFor(A, true) }), 'pushed')
+    assert.equal(bytes(w), words(A, 'early')); assert.equal(w.read('index.html'), 'MAIN')
+    assert.equal(w.g('rev-list', '--count', BRANCH), '1', 'one commit, no parent: the two cannot disagree')
+    assert.equal(cli(w, w.build('n', { 'index.html': 'NEXT' }), { SHA: B }, '--slot', 'main').status, 0)
+    assert.equal(bytes(w), words(B, 'checked')); assert.equal(w.read('index.html'), 'NEXT')
+    assert.deepEqual(w.files(), ['.nojekyll', 'index.html', RECORD])
+  } finally { w.done() }
+})
+test('the same page from a newer commit, or by the other right, is pushed; the same commit by the same right is unchanged', () => {
+  const w = world()
+  try {
+    const dist = w.build('m', { 'index.html': 'MAIN' })
+    assert.equal(main(w, dist, A, 'early'), 'pushed'); assert.equal(main(w, dist, A, 'early'), 'unchanged')
+    assert.equal(main(w, dist, A, 'checked'), 'pushed'); assert.equal(bytes(w), words(A, 'checked')); assert.equal(main(w, dist, A, 'checked'), 'unchanged')
+    assert.equal(main(w, dist, B, 'checked'), 'pushed'); assert.equal(bytes(w), words(B, 'checked')); assert.equal(w.read('index.html'), 'MAIN')
+  } finally { w.done() }
+})
+test('a preview published, rebuilt, removed or racing leaves main-link.json byte for byte and gets none of its own', () => {
+  const w = world()
+  try {
+    const dist = w.build('m', { 'index.html': 'MAIN' }), pr = n => w.build('pr' + n, { 'index.html': 'PR ' + n })
+    main(w, dist, A, 'checked')
+    const same = what => { assert.equal(bytes(w), words(A, 'checked'), what); assert.deepEqual(w.files().filter(f => f.endsWith(RECORD)), [RECORD], what) }
+    publish({ remote: w.remote, slot: 'pr-5', dist: pr(5), sleep: noSleep }); same('published')
+    publish({ remote: w.remote, slot: 'pr-5', dist: pr('5b'), sleep: noSleep }); same('rebuilt')
+    assert.equal(cli(w, pr(6), {}, '--slot', 'pr-6').status, 0); same('by the command, which needs no commit id')
+    publish({ remote: w.remote, slot: 'pr-5', remove: true, sleep: noSleep }); same('removed')
+    // a main publish lands between a preview's read of the branch and its push
+    publish({ remote: w.remote, slot: 'pr-7', dist: pr(7), sleep: noSleep, beforePush: () => main(w, dist, B, 'checked') })
+    assert.equal(bytes(w), words(B, 'checked')); assert.equal(w.read('pr/7/index.html'), 'PR 7')
+  } finally { w.done() }
+})
+test('a "no" from the proof writes no record: the one before stands', () => {
+  const w = world()
+  try {
+    main(w, w.build('m', { 'index.html': 'MAIN' }), A, 'checked'); const early = w.build('e', { 'index.html': 'EARLY' })
+    assert.equal(main(w, early, B, 'early', { still: () => false }), 'stopped'); assert.equal(bytes(w), words(A, 'checked')); assert.equal(w.read('index.html'), 'MAIN')
+    assert.equal(cli(w, early, { SHA: B }, '--slot', 'main', '--early').status, 0); assert.equal(bytes(w), words(A, 'checked'))
+  } finally { w.done() }
+})
+test('no whole commit id, nothing pushed; a build holding main-link.json is refused', () => {
+  const w = world()
+  try {
+    const dist = w.build('m', { 'index.html': 'MAIN' })
+    for (const SHA of ['', 'abc', A + 'a', A.toUpperCase(), 'main']) { const r = cli(w, dist, { SHA }, '--slot', 'main'); assert.notEqual(r.status, 0, SHA); assert.match(r.stderr, /whole commit id/, SHA) }
+    for (const record of [{ sha: 'abc', by: 'checked' }, { sha: A, by: 'sure' }, { sha: A }]) assert.throws(() => publish({ remote: w.remote, slot: 'main', dist, sleep: noSleep, record }), /whole commit id/)
+    assert.throws(() => main(w, w.build('own', { 'index.html': 'x', [RECORD]: words(B, 'checked') }), A, 'checked'), /keeps for itself/)
+    assert.throws(() => publish({ remote: w.remote, slot: 'pr-5', dist, sleep: noSleep, record: { sha: A, by: 'checked' } }), /main link alone/)
+    assert.throws(() => w.g('rev-parse', '--verify', 'refs/heads/' + BRANCH))
+  } finally { w.done() }
+})
+test('pages.yml: the publish step hands the script the commit it built, on every event; the words it prints are as they were', () => {
+  const yml = readFileSync(new URL('../../.github/workflows/pages.yml', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
+  const at = yml.indexOf('name: Publish at the root, keeping every preview'), step = yml.slice(at, yml.indexOf('\n  preview:\n', at)), build = yml.slice(0, at)
+  assert.match(step, /\n          SHA: \$\{\{ steps\.newest\.outputs\.sha \}\}\n/); assert.match(build, /\n          ref: \$\{\{ steps\.newest\.outputs\.sha \}\}\n/)
+  const w = world()
+  try { assert.equal(cli(w, w.build('m', { 'index.html': 'MAIN' }), { SHA: A }, '--slot', 'main').stdout, '[pages-publish] published the root (main): pushed\n'); assert.equal(bytes(w), words(A, 'checked')) } finally { w.done() }
 })
