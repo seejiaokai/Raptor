@@ -704,8 +704,8 @@ const toldFiler = (b: any, a: any, actor: string | null): string => { const f = 
 
 /* ---- a shared input deleted, or someone taken off it (his D4347, D4490, D4495; D4663) ----------------------------- */
 export type SqInpPart = Extract<NoticePart, { k: 'sqinp' }>
-/** `joined` — not a line of its own: the part `what` stands on the line the pass writes him for being put in or taken off, after its "You were added" or "You were taken off" */
-export interface SqInpLine { to: string; iid: string; name: string; day: string; what: NoticePart[]; u: string; joined?: true }
+/** `joined` — not a line of its own: the part `what` stands on the line the pass writes him for being put in or taken off, after its "You were added" (`in`) or "You were taken off" (`out`): which of the two is owed with it */
+export interface SqInpLine { to: string; iid: string; name: string; day: string; what: NoticePart[]; u: string; joined?: 'in' | 'out' }
 /** WHICH LINES A PERSON'S OWN COMMAND OWES THE SCHEDULERS — the ONE body, asked by the writer (state/sched-commit.ts tellPass)
  *  and by the save check (state/perms.ts sqInpLineViolation), so the two cannot disagree. `changes` — each input the command
  *  may have changed, as it stood before and as it stands after (null: not there). `actor` — the person whose command
@@ -732,7 +732,7 @@ export function sqInpLinesOwed(changes: Iterable<readonly [any, any]>, actor: { 
   const out: SqInpLine[] = []
   if (!actor) return out
   const me = actor.pid
-  const line = (to: string, iid: string, r: any, part: NoticePart, u: string, joined?: true) => { out.push({ to, iid, name: String(inpLabel(r)), day: firstDay(r), what: [part], u, ...(joined ? { joined } : {}) }) }
+  const line = (to: string, iid: string, r: any, part: NoticePart, u: string, joined?: 'in' | 'out') => { out.push({ to, iid, name: String(inpLabel(r)), day: firstDay(r), what: [part], u, ...(joined ? { joined } : {}) }) }
   for (const [b, a] of changes) {
     if (!b) continue
     const id = String(b.iid), his = actor.member && ((b.by != null && String(b.by) === me) || firstOf(b) === me)
@@ -748,7 +748,7 @@ export function sqInpLinesOwed(changes: Iterable<readonly [any, any]>, actor: { 
         if (to === me || (was.has(to) && is.has(to))) continue
         const off = [...gone.filter((e: any) => String(e.by) === to && String(e.p) !== to).map((e: any) => String(e.p)), ...crowd]
         if (!off.length) continue
-        if (is.has(to) || was.has(to)) line(to, id, a, { k: 'rem', who: off }, u, true)
+        if (is.has(to) || was.has(to)) line(to, id, a, { k: 'rem', who: off }, u, is.has(to) ? 'in' : 'out')
         else if (to !== filer) line(to, id, a, { k: 'sqinp', iid: id, ids: off, c: 'off' }, u)
       }
       continue
@@ -771,7 +771,7 @@ export function noticeSqInp(owed: readonly SqInpLine[], by: string, from: number
   for (const l of owed) {
     if (!l.joined) { NOTICES.push({ id: mint(at), to: l.to, by, at, iid: l.iid, name: l.name, day: l.day, what: [...l.what], u: l.u }); continue }
     /* (the line the pass just wrote him for being put in or taken off; before the bid of his it replaced, which is said last) */
-    const n = now.find(x => x.to === l.to && x.iid === l.iid && inOrOut(x))
+    const n = now.find(x => x.to === l.to && x.iid === l.iid && x.what[0]?.k === l.joined)
     if (n) n.what = [n.what[0]!, ...l.what, ...n.what.slice(1)]
   }
 }

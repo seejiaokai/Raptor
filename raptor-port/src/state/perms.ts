@@ -53,7 +53,7 @@ import { oilPlanOf } from './inputgate-hook'
 import type { Actor, Change, CommitEnvelope } from '../command/types'
 import { deepEqual } from '../command/util'
 /* (notices.ts reads this module too — mayEditSched; each side calls the other only at run time, never at load) */
-import { noticeAboutHim, noticeLeftBell, filerTold, filerVia, foldedInto, joinFilerImgs, dayOfAt, changeFiler, APP_ACTS, passMade, warMade, holMade, shareMade, AT_SLACK_MS, NOTICES, isAcctNotice, isPlanLine, isSqInpLine, isJoinedLine, sqInpLinesOwed, poFailedLineId, lineName } from './notices'
+import { noticeAboutHim, noticeLeftBell, filerTold, filerVia, foldedInto, joinFilerImgs, dayOfAt, changeFiler, APP_ACTS, passMade, warMade, holMade, shareMade, AT_SLACK_MS, NOTICES, isAcctNotice, isPlanLine, isSqInpLine, isJoinedLine, replacedBidsOf, sqInpLinesOwed, poFailedLineId, lineName } from './notices'
 import { accessIn, accessParts, movedParts, acctByApp, movedLineId, MOVES_TOLD_DAYS, planLinesOf, planEndHow, deletedParts, planMovedLineId, moveTold, moveTellingsOwed, movesRead, moveHeld, newSignInWas, rowsForNewSignIn, type AcctPart } from './acctlines'
 import { addDays } from './flyplan-model'
 /* (the roster as saved — people-settings-commit.ts imports nothing of this file) */
@@ -5269,7 +5269,8 @@ function planLineViolation(env: CommitEnvelope): string | null {
      and people as saved BEFORE the command, the input's own name, day, people and squadron, signed by the actor, dated now;
      one a reader an input;
    - or, for a scheduler the same save puts IN or takes OFF, the part owed on his own "You were added" or "You were taken off" line (`joined`): that line there,
-     signed by the actor, with the input's own name and day and exactly his people after its first part; and no such part on a line nothing owes it to;
+     signed by the actor, with the input's own name and day, saying which of the two happened to him, then exactly his people, then the
+     bids of his this command replaced (notices.ts replacedBidsOf, as the line's writer reads them) and nothing else; and no such part on a line nothing owes it to;
    - none missing: a delete that leaves a scheduler untold is refused whole. Not asked of what the timeline vouches for
      (an Undo of a filing takes the input away and tells nobody), nor of another device's change;
    - an Undo or Redo: the step's own line taken away, or put back on a man still one of those schedulers, only as the verified
@@ -5318,7 +5319,7 @@ function sqInpLineViolation(env: CommitEnvelope): string | null {
     const n = c.after as any
     const i = owed.findIndex((l, j) => l.joined && !used.has(j) && l.to === String(n.to) && l.iid === String(n.iid) && String(n.by) === self
       && l.name === String(n.name) && l.day === String(n.day)
-      && deepEqual(l.what, n.what.slice(1).filter((p: any) => p?.k !== 'rbid')))
+      && deepEqual([{ k: l.joined }, ...l.what, ...(replacedBidsOf(env)?.get(l.iid)?.get(l.to) ?? []).map(c => ({ k: 'rbid', c }))], n.what))
     if (c.before != null || i < 0) return `a scheduler's line of a shared input nothing in this command owes (${c.collection}/${c.id})`
     used.add(i)
   }

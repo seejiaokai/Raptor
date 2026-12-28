@@ -11,8 +11,9 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { withThird, signInAs, ACCT } from '../test-support/msq-world'
 import { ALL, AVAIL, DRIFTER, HEX, HUNTER, KESTREL, MEETING, NOMAD, OUTLAW, RANGER, SABER, TALLY, added, approved, deleted, filed, forged, iid, lines, people, readers, the, told, toldWhole } from '../test-support/shareddelete-bell-kit'
 import { idsOf } from '../engine/inputs'
-import { takePerson } from '../engine/inputown'
-import { NOTICES } from './notices'
+import { putPerson, takePerson } from '../engine/inputown'
+import { activeEnvelope } from '../command/commit'
+import { NOTICES, noteReplacedBid } from './notices'
 import { accountsLoad, saveAccess, updateAccount } from './accounts'
 import { unitsLoad } from './units'
 import { commitInput, draftOf } from '../ui/inputedit'
@@ -230,6 +231,34 @@ describe('a scheduler taken off by the very save reads it all on his one line (D
     filed('ranger', [HEX, SABER, AVAIL]); added('saber', [OUTLAW])
     expect(people('hunter', [HEX])).toBe(true)
     expect([his(), told(HUNTER)]).toEqual([['You were taken off · Hunter'], []])
+  })
+  it('which of the two it says is checked, both ways: a hand-made save that tells him he was added when he was taken off, or the other way round, is refused whole', () => {
+    const line = () => NOTICES.find(n => n.to === SABER)!
+    const cases: Array<[string, string[], () => void, 'in' | 'out']> = [
+      ['taken off, told he was added', [HEX, SABER], () => { takePerson(the(), SABER); takePerson(the(), OUTLAW) }, 'in'],
+      ['added, told he was taken off', [HEX, TALLY], () => { takePerson(the(), OUTLAW); putPerson(the(), SABER, { by: RANGER, at: Date.now() }) }, 'out'],
+    ]
+    for (const [what, first, change, told] of cases) {
+      filed('ranger', first); added('saber', [OUTLAW]); signInAs('ranger')
+      const r = forged(() => { line().what[0] = { k: told } }, change)
+      expect([r.ok, inIt(), NOTICES.length], `${what}: ${r.why}`).toEqual([false, [...first, OUTLAW], 0])
+      expect(forged(() => {}, change), `${what}: the control`).toEqual({ ok: true, why: '' })
+      expect(line().what, what).toEqual([{ k: told === 'in' ? 'out' : 'in' }, { k: 'rem', who: [OUTLAW] }])
+    }
+  })
+  /* (only a leave or a medical replaces a bid, and a member files neither for another man, so no save a member can make by a door
+     writes this one today; the check holds the line to the bids the command itself noted, as its writer does) */
+  it('"replaces your LL bid" on that line only where the save replaced a bid of his, and never left out', () => {
+    const line = () => NOTICES.find(n => n.to === SABER)!
+    const change = (): void => { takePerson(the(), OUTLAW); putPerson(the(), SABER, { by: RANGER, at: Date.now() }) }
+    const replaced = (): void => { noteReplacedBid(activeEnvelope(), iid(), SABER, 'LL'); change() }
+    filed('ranger', [HEX, TALLY]); added('saber', [OUTLAW]); signInAs('ranger')
+    expect(forged(() => { line().what.push({ k: 'rbid', c: 'LL' }) }, change).ok, 'he had no bid').toBe(false)
+    expect(forged(() => { line().what.pop() }, replaced).ok, 'left out').toBe(false)
+    expect(forged(() => { line().what[2] = { k: 'rbid', c: 'OL' } }, replaced).ok, 'another kind').toBe(false)
+    expect([inIt(), NOTICES.length], 'nothing kept').toEqual([[HEX, TALLY, OUTLAW], 0])
+    expect(forged(() => {}, replaced), 'the control').toEqual({ ok: true, why: '' })
+    expect(his()).toEqual(['You were added, Outlaw taken off · replaces your LL bid · Ranger'])
   })
   it('a hand-made save that leaves the second part out, or names another man in it, is refused; Undo and Redo carry it whole', () => {
     const at = (): number => NOTICES.findIndex(n => n.to === SABER)
