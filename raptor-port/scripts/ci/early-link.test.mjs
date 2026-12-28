@@ -200,6 +200,24 @@ test('runs GitHub lists that are not of the commit asked for are never counted',
   await refused({ pushes: [push({ head_sha: LATER })] }, '5 the repeat', /could not be read/)
 })
 
+/* the same id twice: two answers about one thing, and the later one could hide the earlier. Counted as received, on one page or over two */
+test('an entry GitHub lists twice is no answer, whichever of the two comes first, at the decision and before the write', async () => {
+  const red = push({ status: 'completed', conclusion: 'failure' }), again = push({ run_attempt: 2 })
+  for (const [a, b] of [[red, push()], [push(), red], [again, push()], [push(), again], [push(), push()]]) for (const say of [undefined, w => (w.endsWith('/runs') ? 1 : undefined)]) {
+    const over = { pushes: [a, b], ...(say && { total: say, pulls: [pull()] }) }
+    await refused(over, '5 the repeat', /could not be read/)
+    assert.equal(holds(await still({ sha: M, until: hoursAgo(-1), now: () => NOW, ask: world(over).ask })), false)
+  }
+  const bad = pull({ conclusion: 'failure' }), all = jobs()
+  await refused({ pulls: [bad, pull()] }, '2 its run', /could not be read/)
+  const kept = artifact('tested-tree-' + TREE); await refused({ artifacts: { 11: [{ ...kept, name: 'tested-tree-' + LATER }, kept] } }, '2 its record', /could not be read/)
+  // over two pages: the first entry of the first page once more at the head of the second
+  const many = [...all, ...Array.from({ length: 100 - all.length }, (_, i) => job('unit ' + i)), { ...all[0] }]
+  await refused({ jobs: { 11: [{ ...all[0], conclusion: 'failure' }, ...many.slice(1)] } }, '3 its jobs', /could not be read/)
+  // more entries than GitHub says there are is no whole answer either
+  await refused({ jobs: { 11: jobs() }, total: w => (w.endsWith('/jobs') ? jobs().length - 1 : undefined) }, '3 its jobs', /could not be read/)
+})
+
 /* pages.yml is what acts on the answer: on a push the proof alone decides, and it is asked again after the build */
 test('pages.yml: a push to main is decided by the proof alone, asked again before the write; the other ways in are as they were', () => {
   const yml = readFileSync(new URL('../../../.github/workflows/pages.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
