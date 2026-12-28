@@ -316,6 +316,8 @@ export function HolidayForm({ line, year, onClose }: {
   const from = range ? range.from : ''
   const [err, setErr] = useState('')
   const [saved, setSaved] = useState('')
+  /* Save has been pressed here: the status row keeps its room from then on, so the next tap, which takes the note down, moves nothing */
+  const [pressed, setPressed] = useState(false)
   /* ANYTHING TYPED OR CHANGED in it since it opened (or since "Save and add another" saved what it held): the guard
      counts the form then (ui/guard.ts — his D2654 E1; the Calendar stayed open for it until his D2825 — a door now
      closes it and drops what was typed, until G1 asks first, D3349); a holiday refused because no leave period covers it
@@ -352,6 +354,7 @@ export function HolidayForm({ line, year, onClose }: {
      moment a period covers the day (THE WAIT): the press he already made, carried out — not state set after a prop
      changed; the form shows what that Save said, as it would have at his press */
   const save = (more: boolean) => {
+    setPressed(true)
     const d = draft()
     if (typeof d === 'string') { setSaved(''); setWaiting(false); setErr(d); return }
     if (refused(line ? holidayChange(line, d) : holidayAdd(d))) { setSaved(''); return }
@@ -434,12 +437,14 @@ export function HolidayForm({ line, year, onClose }: {
         <RangePicker key={calKey} testid="holcal" anchor={anchor} value={range} onChange={r => { edit(); setRange(r) }} />
       </div>
 
-      {/* R32: named before the save, in the form's own status line (no new kind of mark — D1625). Its room is kept while a public holiday
-          is lit, said or not, as in the Leave War's event window: on a phone its coming slid the dates 20px under the finger, and a
-          quick second press took another date (28 Dec 26; the rule of 2 Sep 26) */}
-      {outdate ? <p className="hol-saved kept" data-testid="hol-outdate" role="status">{outdate}</p> : kind === 'ph' && <p className="hol-saved kept" />}
-      {saved && <p className="hol-saved" data-testid="hol-saved" role="status">{saved}</p>}
-      {err && <p className="every-err" data-testid="hol-err" role="alert">{err}</p>}
+      {/* THE FORM'S ONE STATUS ROW — R32: the published days, named before the save in the form's own status line (no new kind of mark — D1625), else what the
+          last Save said. Its room is kept while a public holiday is lit, and from the first Save on, said or not, as in the Leave War's event window: on a phone
+          a line coming or going slid the dates 20px under the finger, and a quick second press took another date (28 Dec 26; the rule of 2 Sep 26) */}
+      {outdate ? <p className="hol-saved kept" data-testid="hol-outdate" role="status">{outdate}</p>
+        : saved ? <p className="hol-saved kept" data-testid="hol-saved" role="status">{saved}</p>
+          : err ? <p className="every-err kept" data-testid="hol-err" role="alert">{err}</p>
+            : (kind === 'ph' || pressed) && <p className="hol-saved kept" />}
+      {outdate && err && <p className="every-err" data-testid="hol-err" role="alert">{err}</p>}
       {waiting && gap && (
         <div className="hol-wait">
           {/* his D2900 (settling D2837's words): the waiting holiday is held only by this open form — its ✕, the Calendar's ✕

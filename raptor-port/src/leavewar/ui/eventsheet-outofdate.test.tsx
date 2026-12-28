@@ -11,9 +11,10 @@ import { signInAs, useMsqWorld } from '../../test-support/msq-world'
 import { resetSched, setDayApproved, signOf } from '../../engine/publish'
 import { stashClear } from '../../engine/weekstash'
 import { UNIT } from '../../engine/unitview'
-import { switchUnit } from '../../state/store'
-import { addEventBand, deleteEvent, getState, setDayEvent, worldUnit } from '../state/store'
+import { loadWeek, switchUnit } from '../../state/store'
+import { addEventBand, deleteEvent, getState, holidayAdd, setDayEvent, worldUnit } from '../state/store'
 import { dayFacts, publishedDaysOf } from '../sync'
+import { dayEventKind } from '../engine/period'
 import { askLw } from './lwnav'
 import { Matrix } from './Matrix'
 import { EventSheet } from './EventSheet'
@@ -58,6 +59,16 @@ const at142 = (...days: string[]) => {
   publish(...days)
 }
 const PH = 'event-quick-0', OFF_DAY = 'event-quick-1', NO_LEAVE = 'event-quick-2', SC = 'event-quick-3'
+/* the Holidays form, the other door to the same sentence */
+const formSaid = () => screen.queryByTestId('hol-outdate')?.textContent || null
+const holidays = () => {
+  setPage('viewsched')
+  render(<DaysWindow />)
+  act(() => { setDaysWin(WED); notify() })
+  if (screen.queryByTestId('days-tab-holidays')) press('days-tab-holidays')
+}
+const newHoliday = () => { holidays(); press('hol-add') }
+afterEach(() => setDaysWin(null))
 
 describe('it stands while what Save would write is a public holiday', () => {
   it('the PH preset: nothing before it is picked, the sentence once it is, gone at every other preset', () => {
@@ -223,6 +234,31 @@ describe('its days are the ones Save would write', () => {
     expect([!!screen.queryByTestId('event-problem'), dayFacts(WED).kind]).toEqual([true, null])
   })
 
+  it.each(['merge', 'repeat'])('a new event from the Events list goes on a free row, so a bar on the first row skips and refuses nothing (%s)', mode => {
+    at142(WED, THU, FRI)
+    act(() => { addEventBand(0, THU, FRI, 'Ex Valiant') })
+    render(<EventSheet line={0} date="2026-07-01" fresh onClose={() => {}} />)
+    press(PH); press(`event-mode-${mode}`); press(`event-day-${WED}`); press(`event-day-${FRI}`)
+    expect(said()).toBe(THREE)
+    press('event-apply')
+    expect([WED, THU, FRI].map(d => dayFacts(d).kind)).toEqual(['ph', 'ph', 'ph'])
+  })
+
+  it('an event saved with a kind of its own keeps it when opened again and saved as it stands, whatever its name follows', () => {
+    at142(WED)
+    act(() => { setDayEvent(WED, 0, 'PH', 'free') })   // an Off day under the name PH: it is no holiday
+    expect(dayFacts(WED).kind).toBe('off')
+    open(WED)
+    expect(said()).toBeNull()
+    press('event-apply')
+    expect(dayFacts(WED).kind, 'saved as it stood').toBe('off')
+    /* …and a holiday tagged on the event itself keeps its tag, so it stays one if the preset of its name ever changes */
+    const tag = () => dayEventKind(getState().period.days.find(d => d.date === WED)!, 0)
+    act(() => { setDayEvent(WED, 0, 'PH', 'off') })
+    open(WED); press('event-apply')
+    expect([dayFacts(WED).kind, tag()]).toEqual(['ph', 'off'])
+  })
+
   it('a drag over several dates opens on them', () => {
     at142(WED, THU, FRI)
     render(<EventSheet line={0} date={TUE} to={SAT} onClose={() => {}} />)
@@ -291,6 +327,7 @@ describe('only its own squadron’s days (D2195)', () => {
 /* DAYS SAVE WOULD REFUSE ARE NOT NAMED, in either form: nothing would be saved on them. A box to be put right (a short form
    that is none) does not silence the line: the same Save goes through a moment later on the same days */
 describe('days that cannot take the holiday are not named', () => {
+  afterEach(() => act(() => { loadWeek('13/07/2026') }))
   /* both Event rows of Wednesday hold something */
   const full = () => act(() => { setDayEvent(WED, 0, 'SC'); setDayEvent(WED, 1, 'SC') })
   const newEvent = (...days: string[]) => {
@@ -300,16 +337,6 @@ describe('days that cannot take the holiday are not named', () => {
     for (let i = 0; i < 12 && !screen.queryByTestId(`event-day-${WED}`); i++) press('event-next')
     for (const d of days) press(`event-day-${d}`)
   }
-  const formSaid = () => screen.queryByTestId('hol-outdate')?.textContent || null
-  const newHoliday = () => {
-    setPage('viewsched')
-    render(<DaysWindow />)
-    act(() => { setDaysWin(WED); notify() })
-    if (screen.queryByTestId('days-tab-holidays')) press('days-tab-holidays')
-    press('hol-add')
-  }
-  afterEach(() => setDaysWin(null))
-
   it('a new event from the Events list, every Event row used on its dates', () => {
     at142(WED)
     newEvent(WED, THU); expect(said(), 'a row is free').toBe(ONE)
@@ -336,6 +363,21 @@ describe('days that cannot take the holiday are not named', () => {
     press(`holcal-day-${THU}`); expect(formSaid(), 'Thursday alone has a free row').toBe('Thu 16 Jul was published as a working day. Publish it again so the crew earn OIL.')
   })
 
+  it('the Holidays form: a day no leave period covers yet is named, as the holiday is kept and saved once the period is made', () => {
+    const jan = '2028-01-05'
+    expect(getState().wars.some(w => w.period.start <= jan && jan <= w.period.end), 'no period holds it').toBe(false)
+    signInAs('saber')
+    act(() => { loadWeek('03/01/2028') })
+    publish(WED)   // the same day of the week on screen: Wed 5 Jan 28
+    expect(publishedDaysOf('u142', jan, jan)).toEqual([jan])
+    newHoliday()
+    for (let i = 0; i < 24 && !screen.queryByTestId(`holcal-day-${jan}`); i++) press('holcal-next')
+    press(`holcal-day-${jan}`)
+    expect(formSaid()).toBe('Wed 5 Jan was published as a working day. Publish it again so the crew earn OIL.')
+    press('hol-save')
+    expect([el('hol-err').textContent!.startsWith('No leave period covers'), !!formSaid()], 'kept, and still named').toEqual([true, true])
+  })
+
   it('a short form that is none keeps the line in both, as Save goes through once it is put right', () => {
     at142(WED)
     open(WED)
@@ -343,5 +385,53 @@ describe('days that cannot take the holiday are not named', () => {
     cleanup()
     newHoliday()
     press(`holcal-day-${WED}`); type('hol-short', '#'); expect(formSaid()).toBe(ONE)
+  })
+})
+
+/* D4215's first home is the Holidays form; the cases above are the event window's (D4219) */
+describe('the Holidays form says the same', () => {
+  it('named once the day is picked, one and several; never for an Off day; gone with Save', () => {
+    at142(WED, THU, FRI)
+    newHoliday()
+    expect(formSaid(), 'nothing picked yet').toBeNull()
+    press(`holcal-day-${WED}`); expect(formSaid()).toBe(ONE)
+    press('hol-kind-off'); expect(formSaid(), 'an Off day earns nothing (D21)').toBeNull()
+    press('hol-kind-ph'); expect(formSaid()).toBe(ONE)
+    press(`holcal-day-${FRI}`); expect(formSaid()).toBe(THREE)
+    press('hol-save')
+    expect([formSaid(), dayFacts(WED).kind, dayFacts(FRI).kind]).toEqual([null, 'ph', 'ph'])
+  })
+
+  it('a day published while the form stands open is named at once', () => {
+    at142()
+    newHoliday()
+    press(`holcal-day-${WED}`); expect(formSaid()).toBeNull()
+    publish(WED); act(() => { notify() })
+    expect(formSaid()).toBe(ONE)
+  })
+
+  it('an Off day of the list made a public holiday is named; a holiday opened as it stands is not', () => {
+    at142(WED, THU)
+    act(() => { holidayAdd({ kind: 'off', name: 'Rest', from: WED, to: WED }); holidayAdd({ kind: 'ph', name: 'Nat', from: THU, to: THU }) })
+    holidays()
+    const line = (iso: string) => fireEvent.click([...document.querySelectorAll('.hol-line')].find(n => n.getAttribute('data-from') === iso)!)
+    line(WED); expect(formSaid()).toBeNull()
+    press('hol-kind-ph'); expect(formSaid()).toBe(ONE)
+    press('hol-cancel'); line(THU); expect(formSaid()).toBeNull()
+  })
+
+  /* a control tapped again does not move under the finger (2 Sep 26): on a phone the form stands on its foot */
+  const rows = () => { const out: string[] = []; for (let n = el('hol-dates').nextElementSibling; n && !n.classList.contains('every-acts'); n = n.nextElementSibling) out.push(n.className.replace(/hol-saved|every-err/, 'row')); return out }
+  it.each(['ph', 'off'])('%s: "Saved" and a refusal leave their room when the next tap takes them away', kind => {
+    at142()
+    newHoliday()
+    press(`hol-kind-${kind}`); press(`holcal-day-${WED}`); press('hol-save-more')
+    expect(el('hol-saved').textContent).toContain('Wed 15 Jul')
+    const saved = rows()
+    press(`holcal-day-${THU}`); expect([rows(), screen.queryByTestId('hol-saved')]).toEqual([saved, null])
+    press('hol-save-more'); press('hol-save')
+    expect(el('hol-err').textContent).toContain('Pick its day')
+    const refused = rows()
+    press(`holcal-day-${FRI}`); expect([rows(), screen.queryByTestId('hol-err')]).toEqual([refused, null])
   })
 })
