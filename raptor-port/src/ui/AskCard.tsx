@@ -364,6 +364,40 @@ export function useQuestion(card: React.RefObject<HTMLElement | null>, cancel: (
   useStands(card, on, cancel, { holds: 'each' })
 }
 
+/* where a key takes the words that scroll, and the side of it the browser may round to. BY WHAT SHOWS NOW, NEVER BY COUNT FROM A LINE: the place is
+   read afresh at each press, for a wheel, a finger, End and the browser's own rounding all leave the words off a line's edge (the reads of 29 Dec 26:
+   counted from the nearest line, a key went by a line cut at the foot; at two-thirds zoom both keys up stuck; in a part lower than a line a key down
+   stopped short of End and went back from it). `cut` is the first line in the way of travel not whole in sight, and no key goes past it: down no
+   further than its top, up no further than its foot on the foot of what shows. Within that an arrow lands on the second line's top and a page keeps
+   one line in sight, never less than an arrow. Where the cut line is at the edge already (the part is lower than it), by what shows.
+   THE LINES AS THEY STAND, the grey ones and, 9 under them and a little taller, the amber (his D4723). `dot`: one pixel, the page's or the screen's,
+   the larger: a place is rounded by up to that, so a landing is more than that away, and going up a line's top has that much to spare */
+function lineOn(n: HTMLElement, way: 1 | -1, page: boolean): { to: number; side: 1 | -1 } {
+  const px = (v: string, or: number) => parseFloat(v) || or
+  const amber = n.querySelector<HTMLElement>('.askcard-warn'), css = amber && getComputedStyle(amber), box = amber?.getBoundingClientRect()
+  const all = n.getBoundingClientRect(), at = n.scrollTop, room = all.height || n.clientHeight   // (parts of a pixel kept: clientHeight is whole)
+  const under = box ? box.top - all.top + at : 0
+  const lines: { top: number; end: number }[] = []
+  const add = (top: number, tall: number, line: number) => { for (let i = 0; i < Math.round(tall / line); i++) lines.push({ top: top + i * line, end: top + (i + 1) * line }) }
+  add(0, css ? under - px(css.marginTop, 0) : n.scrollHeight, px(getComputedStyle(n).lineHeight, 16))
+  if (css && box) add(under, box.height, px(css.lineHeight, 17))
+  const dot = Math.max(1, 1 / (window.devicePixelRatio || 1)), tops = (y: number) => lines.filter(l => l.top < y).length   // how many lines start above y
+  if (way > 0) {
+    const cut = lines.findIndex(l => l.end > at + room + 0.01), first = lines.findIndex(l => l.top > at + dot)
+    if (cut < 0) return { to: n.scrollHeight, side: -1 }               // every foot is in sight: the end, as End
+    if (first < 0 || first > cut) return { to: at + room, side: -1 }   // the cut line is at the top already
+    const to = Math.min(first + 1, cut)
+    return { to: lines[page ? Math.max(to, cut - 1) : to]!.top, side: -1 }
+  }
+  const cut = tops(at - 0.01) - 1
+  if (cut < 0) return { to: 0, side: 1 }
+  const least = lines[cut]!.end - room, far = tops(least + dot), near = tops(at - dot) - 1   // the furthest and the nearest line a key up can land on
+  if (far > near) return { to: least < at - dot ? least : at - room, side: 1 }
+  let to = Math.max(near - 1, far)
+  if (page) { const keep = lines[cut + 1], k = keep ? tops(keep.end - room + dot) : far; to = Math.min(to, k <= near ? k : far) }
+  return { to: lines[to]!.top, side: -1 }
+}
+
 export function AskCard({ at, onCancel, portal, testid, label, question, sub, warn, children }: AskCardProps) {
   const card = useRef<HTMLDivElement>(null)
   const placeNow = useRef<(() => void) | null>(null)
@@ -382,19 +416,19 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, wa
     if (!el) return
     el.onclick = e => { if (!(e.target as Element).closest('button')) e.stopPropagation() }
     /* THE KEYS SCROLL THE NAMES where they are longer than the card shows (.ac-tall): the card holds Tab on its answers, so nothing else
-       could reach the last names without a mouse or a finger, and the keys moved the page behind instead. They move by WHOLE LINES from
-       a line's edge, so on the way down each is whole in sight at some step: two lines, or the one where no more show whole; a page is what shows whole less one
-       line kept in sight, never less than a step. By what shows, with a line and a half in sight, the second line went by in halves; less 16 of it, with one, nothing moved */
+       could reach the last names without a mouse or a finger, and the keys moved the page behind instead. Each line comes whole into sight at
+       some stop, down and up, from wherever the words stand (lineOn). */
     el.onkeydown = e => {
       const n = el.querySelector<HTMLElement>('.askcard-sub')
       if (!n || n.scrollHeight <= n.clientHeight || e.ctrlKey || e.altKey || e.metaKey) return
-      const line = parseFloat(getComputedStyle(n).lineHeight) || 16, fit = Math.max(1, Math.floor(n.clientHeight / line)) * line
-      const step = Math.min(2 * line, fit), pg = Math.max(step, fit - line), from = Math.round(n.scrollTop / line) * line
-      const to = e.key === 'ArrowDown' ? from + step : e.key === 'ArrowUp' ? from - step
-        : e.key === 'PageDown' ? from + pg : e.key === 'PageUp' ? from - pg
-        : e.key === 'End' ? n.scrollHeight : e.key === 'Home' ? 0 : null
-      if (to == null) return
-      e.preventDefault(); n.scrollTop = to
+      const way = e.key === 'ArrowDown' || e.key === 'PageDown' ? 1 : e.key === 'ArrowUp' || e.key === 'PageUp' ? -1 : 0
+      const go = way ? lineOn(n, way, e.key.startsWith('Page')) : e.key === 'End' ? { to: n.scrollHeight, side: -1 } : e.key === 'Home' ? { to: 0, side: 1 } : null
+      if (!go) return
+      e.preventDefault(); n.scrollTop = go.to
+      /* THE BROWSER ROUNDS THE PLACE to a pixel of the screen, up or down (at two-thirds zoom by three quarters of a pixel of the page): gone past the
+         place asked, it would cut the line after all, or go by the one behind. One pixel of the screen back, and a hair, for a browser that rounds
+         one way only; an engine that keeps whole pixels of the page, one of those */
+      for (const back of [1 / (window.devicePixelRatio || 1), 1]) if ((n.scrollTop - go.to) * go.side < -0.01) n.scrollTop += go.side * back * 1.01
     }
     return () => { el.onclick = null; el.onkeydown = null }
   }, [])
