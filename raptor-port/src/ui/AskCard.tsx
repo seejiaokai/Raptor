@@ -369,7 +369,8 @@ export function useQuestion(card: React.RefObject<HTMLElement | null>, cancel: (
    counted from the nearest line, a key went by a line cut at the foot; at two-thirds zoom both keys up stuck; in a part lower than a line a key down
    stopped short of End and went back from it). `cut` is the first line in the way of travel not whole in sight, and no key goes past it: down no
    further than its top, up no further than its foot on the foot of what shows. Within that an arrow lands on the second line's top and a page keeps
-   one line in sight, never less than an arrow. Where the cut line is at the edge already (the part is lower than it), by what shows.
+   one line in sight, never less than an arrow. Where the cut line is within a pixel of the edge already (the part is lower than it, or less than a pixel taller), by what shows: a smaller move would
+   look like a dead key, and at most about a pixel of the line's edge is cut there, never a letter gone by.
    THE LINES AS THEY STAND, the grey ones and, 9 under them and a little taller, the amber (his D4723). `dot`: one pixel, the page's or the screen's,
    the larger: a place is rounded by up to that, so a landing is more than that away, and going up a line's top has that much to spare */
 function lineOn(n: HTMLElement, way: 1 | -1, page: boolean): { to: number; side: 1 | -1 } {
