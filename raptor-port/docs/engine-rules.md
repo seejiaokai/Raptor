@@ -1875,8 +1875,8 @@ flagged correctly and still swept the man out of the crew palette.
     for is refused. A row nobody filed, a `kept` row (D363), a row whose request is gone or taken off the programme
     and a read-only request's row are written as any ground row is; so are the re-make, a landing, Accept, a load, a
     day template, Undo's restore, a delete's strip and a rename.
-  - **Who is in an input is changed only by whoever filed it or a scheduler (D763);** anyone in it may take himself
-    out. The list's own writes are `engine/inputown.ts` (`toPeople`, `putPerson`, `takePerson`, `swapPerson`,
+  - **Who is in an input is changed only by whoever filed it, the one it was first filed for alone (D4665) or a
+    scheduler (D763);** anyone in it may take himself out. The list's own writes are `engine/inputown.ts` (`toPeople`, `putPerson`, `takePerson`, `swapPerson`,
     `ownInputOf`) and its one saver `ui/inputedit.tsx commitInput` — which calls `commitInputEdit` / `commitNewInput`
     for what the input SAYS. Leaving is a holding of its own: `hand` moves on and `leftAt[him]` says where; put back
     in, his entry's `h` says it and the stamp is dropped.
@@ -2878,7 +2878,7 @@ were `FS`/`HS` until the 28 Aug 26 rename.
     its placeholder who is not named in it — follows the input's one answer for the day: more than 0, he earns; 0 or
     not answered, he does not. It ends "each man may still change his own answer" (D660 reading 3, D655 reading 2,
     D682 reading 2), leaves D744 nothing to ask and changes D731 (4)'s line. The answer is given by whoever filed the
-    input or an admin; nobody in it gives one of his own and the filer does not pick people out.
+    input, the one it was first filed for alone (D4667) or an admin; nobody in it gives one of his own and the filer does not pick people out.
   - **Only the scheduler leaves one person out,** in OIL Earn on the day — the switch `<person>|i:<iid>`, unchanged.
     It ends when he leaves the input, also where he then stands behind its ALL AVAIL (`leftAt`, the entry's `h`);
     switched off again after that, it stands (reading R20). A crowd man's switch is read against the placeholder's

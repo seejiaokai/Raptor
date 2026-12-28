@@ -1072,7 +1072,7 @@ export function InputEditor() {
   /* WHERE IT GOES IS A SCHEDULER'S once he has moved it (his D1388): the member's window shows where it stands, picked,
      and offers neither button — as a rejected one already does (G5) */
   const goesLocked = !isNew && !!r && !mayMovePlace(r)
-  /* A MAN IN A SHARED INPUT WHO DID NOT FILE IT (D655, reading 2) reads it, and has exactly two things of his own: take
+  /* A MAN IN A SHARED INPUT WHO DID NOT FILE IT, nor was first filed for alone (D4665; D655, reading 2) reads it, and has exactly two things of his own: take
      himself out, and his own OIL answer. Anyone else only reads it. */
   /* (since the one-rule build: ONE thing of his own — take himself out. The OIL answer is the input's, given by
      whoever may change it; no man gives an answer of his own — owner D762, D755 (3).) */
@@ -1575,8 +1575,8 @@ export function InputEditor() {
           {!isNew && r && rowDocIds(r).some(id => !!docGet(id)) && <button type="button" className="abtn inped-doc" data-testid="inped-docview"
             aria-label="View the document" title="View the document" onClick={() => { setDocView({ row: r }); notify() }}><ClipIcon /></button>}
           {readOnly && <span className="inped-ro" data-testid="inped-ro">{recPpl.length > 1 || (!!r && isPlaceholderInput(r))
-            /* an input of several, or one for ALL AVAIL, names whoever may change it for everyone: its filer or an admin; where
-               its filer may not, why — its kind, or the members' switch (D731 (8), D4345). One body with every other door:
+            /* an input of several, or one for ALL AVAIL, names whoever may change it for everyone: its filer, the one it was
+               first filed for alone (D4666) or an admin; where its filer may not, why — its kind, or the members' switch (D731 (8), D4345). One body with every other door:
                `sharedRefusal`, above. */
             ? sharedRefusal([r], 'change this for everyone') + (/[.!]$/.test(sharedRefusal([r], 'change this for everyone')) ? '' : '.')
             /* one man's: him, whoever filed it for him while he may, an admin (his D2856, D2855 — round 3's F3) */

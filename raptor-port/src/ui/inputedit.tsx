@@ -1193,7 +1193,7 @@ export function oilUnansweredWords(row: any): string {
  *  row its "OIL?" button, for an input of ONE person and of SEVERAL alike (ui/InputsPage.tsx). ONE body for the three,
  *  so they cannot disagree about an input.
  *  WHO SEES IT is who the input's own window offers "Answer…" to (state/perms.ts mayEditInput): its only person, whoever
- *  filed it for others while he may still change it, an admin. That is what closes the gap the one-rule job's walk
+ *  filed it for others and the one it was first filed for alone (D4667) while they may still change it, an admin. That is what closes the gap the one-rule job's walk
  *  found (A8, H4, H7; the Opus trial read, claim 3): a scheduler puts someone into a member's input and shuts the
  *  question — the member may no longer answer, no bell asks (D762 reading 3), and the List said nothing to the one
  *  person who could. A man merely IN a shared input sees none: he has no answer of his own to give (D762). */
@@ -1571,7 +1571,7 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
      relink) stay person-scoped to the row's own person, so a member's cascade
      is their own row and still passes; a sessionless test/boot context is not
      a member and is not gated. */
-  if (!mayEditInput(r)) {   // [ACCOUNTS]: the one rule, perms.ts (the man, whoever filed it for him, an admin — no one else)
+  if (!mayEditInput(r)) {   // [ACCOUNTS]: the one rule, perms.ts (the man, whoever filed it, the one it was first filed for alone (D4665), an admin — no one else)
     /* an input of several, or one a scheduler has since changed, says who CAN (sharedRefusal — one body with the window) */
     HOOKS.toast(idsOf(r).length > 1 || isPlaceholderInput(r) ? sharedRefusal([r], 'change this for everyone') : oneManRefusal(r, 'change this'), 'warn')   // D2944
     return false
@@ -2475,8 +2475,8 @@ function dropInputRow(r: any) {
    single input can be missed for one of several.
 
    WHO MAY (state/perms.ts — the one module): an admin; the input's only named person; its filer, for a kind he may file
-   for others. ANYONE IN IT may take HIMSELF out, and nothing else (D755 (3)); a person in it who did not file it adds
-   nobody (D763).
+   for others, and under the same limits the one it was first filed for alone while he is in it (D4665). ANYONE IN IT may
+   take HIMSELF out (D755 (3)); one who is none of these does nothing else, and adds nobody (D763).
 
    A PERSON PUT IN LATER is stamped with who put him in and when, and — where the save is the input's own window, after
    the input's own late date — with a late date of his own: only the person added can be late; the input's own date and
