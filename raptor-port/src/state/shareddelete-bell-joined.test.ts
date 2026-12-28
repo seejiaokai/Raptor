@@ -71,29 +71,11 @@ describe('Undo and Redo, and the save check', () => {
     expect(globalRedo().ok).toBe(true)
     expect([idsOf(the()).map(String), NOTICES]).toEqual([[...brief, SABER], bell])
   })
-  it('a save made by hand that leaves the second part out, names another man, or makes one up is refused whole', () => {
-    const swap = () => { takePerson(the(), OUTLAW); putPerson(the(), SABER, { by: RANGER, at: Date.now() }) }
-    const what = () => his()[0]!.what as Array<{ k: string; who?: string[] }>
-    const cases: Array<[string, () => void]> = [
-      ['left out', () => { what().splice(1, 1) }],
-      ['the line missing', () => { NOTICES.splice(NOTICES.indexOf(his()[0]!), 1) }],
-      ['another man', () => { what()[1]!.who = [HEX] }],
-      ['one man too many', () => { what()[1]!.who = [OUTLAW, HEX] }],
-      ['the day of no such meeting', () => { his()[0]!.day = '2026-07-22' }],
-      ['another meeting’s name', () => { his()[0]!.name = 'Sports' }],
-    ]
-    for (const [name, tamper] of cases) {
-      filed('ranger', brief); added('saber', [OUTLAW]); signInAs('ranger')
-      const r = forged(tamper, swap)
-      expect(r.ok, `${name}: ${r.why}`).toBe(false)
-      expect([idsOf(the()).includes(OUTLAW), NOTICES.length], `${name}: nothing kept`).toEqual([true, 0])
-    }
+  /* A save made by hand that drops this line, leaves its second part out, names another man, another day or another meeting in it, or
+     makes a second part up is the server's to refuse, as it is for every ordinary line: no press makes one, and the app's own save
+     check does not look (his D4182; [SHARED-INPUT-SMALL] (r)). This test asked for that refusal until 28 Dec 26. */
+  it('the save check lets the line through as the app writes it (one changed by hand is the server’s to refuse, D4182)', () => {
     filed('ranger', brief); added('saber', [OUTLAW]); signInAs('ranger')
-    expect(forged(() => {}, swap), 'the control: as the app writes it').toEqual({ ok: true, why: '' })
-    /* …and made up where nothing is owed: Drifter was Ranger's own to add */
-    filed('ranger', [...brief, DRIFTER]); signInAs('ranger')
-    const r = forged(() => { his()[0]!.what.push({ k: 'rem', who: [DRIFTER] }) },
-      () => { takePerson(the(), DRIFTER); putPerson(the(), SABER, { by: RANGER, at: Date.now() }) })
-    expect([r.ok, /nothing in this command owes/.test(r.why)], r.why).toEqual([false, true])
+    expect(forged(() => {}, () => { takePerson(the(), OUTLAW); putPerson(the(), SABER, { by: RANGER, at: Date.now() }) })).toEqual({ ok: true, why: '' })
   })
 })

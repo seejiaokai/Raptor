@@ -5773,7 +5773,8 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   Outlaw in it · Ranger" (D4664), the tap as above. None from a scheduler's own change, nor where today's line says it: he was
   in the input and stays in it, or he is its filer and not in it. Put into it by that very save, he reads one line, "You were
   added, Outlaw taken off · Ranger"; taken off by it, "You were taken off, Outlaw taken off · Ranger", ALL AVAIL named too where
-  it went, himself never (D4668). The save check asks for the second part as for any owed line (`SqInpLine.joined`). Undo, Redo, the right and the member view as the line above.
+  it went, himself never (D4668). That second part (`SqInpLine.joined`) stands on his ordinary line, so the save check does not judge
+  it: a hand-made save that drops or changes it is the server's to refuse (D4182, [SHARED-INPUT-SMALL] (r)). Undo, Redo, the right and the member view as the line above.
   Built: `state/notices.ts sqInpLinesOwed` (the one body), `state/sched-commit.ts tellPass`, `state/perms.ts
   sqInpLineViolation`. Pins: `state/shareddelete-bell.test.ts`, `state/shareddelete-bell-joined.test.ts`, `state/shareddelete-bell-undo.test.ts`,
   `state/sharedinput-who-bell.test.ts`, `ui/shareddelete-belltap.test.tsx`.

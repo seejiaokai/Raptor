@@ -763,7 +763,6 @@ export function sqInpLinesOwed(changes: Iterable<readonly [any, any]>, actor: { 
   }
   return out
 }
-const inOrOut = (n: { what: readonly NoticePart[] }): boolean => n.what[0]?.k === 'in' || n.what[0]?.k === 'out'
 /** …written, inside the command that owes them, signed by whoever made it. `from` — where this command's own lines begin in
  *  NOTICES (the pass has just written them) */
 export function noticeSqInp(owed: readonly SqInpLine[], by: string, from: number, at: number = Date.now()): void {
@@ -775,8 +774,6 @@ export function noticeSqInp(owed: readonly SqInpLine[], by: string, from: number
     if (n) n.what = [n.what[0]!, ...l.what, ...n.what.slice(1)]
   }
 }
-/** is this "You were added" or "You were taken off" line one that says more: who was taken off by the same save (`joined`, above)? */
-export const isJoinedLine = (n: any): boolean => !!n && Array.isArray(n.what) && inOrOut(n) && n.what.some((p: any) => p && p.k === 'rem')
 /** is this one of those lines? */
 export const isSqInpLine = (n: any): boolean => !!n && Array.isArray(n.what) && n.what.some((p: any) => p && p.k === 'sqinp')
 

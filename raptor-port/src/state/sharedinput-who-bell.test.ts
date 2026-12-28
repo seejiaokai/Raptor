@@ -7,13 +7,14 @@
    reads two lines for one press. D4668 (his "6A") — ALL AVAIL is named beside a count, never counted as a person; and a
    scheduler taken off by the very save reads on that one line whom of his it took off, and ALL AVAIL.
    The world and the doors: test-support/shareddelete-bell-kit.ts. */
-import { beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { withThird, signInAs, ACCT } from '../test-support/msq-world'
 import { ALL, AVAIL, DRIFTER, HEX, HUNTER, KESTREL, MEETING, NOMAD, OUTLAW, RANGER, SABER, TALLY, added, approved, deleted, filed, forged, iid, lines, people, readers, the, told, toldWhole } from '../test-support/shareddelete-bell-kit'
 import { idsOf } from '../engine/inputs'
 import { putPerson, takePerson } from '../engine/inputown'
 import { activeEnvelope } from '../command/commit'
 import { NOTICES, noteReplacedBid } from './notices'
+import { setStoredRowProbe } from './perms'
 import { accountsLoad, saveAccess, updateAccount } from './accounts'
 import { unitsLoad } from './units'
 import { commitInput, draftOf } from '../ui/inputedit'
@@ -232,45 +233,86 @@ describe('a scheduler taken off by the very save reads it all on his one line (D
     expect(people('hunter', [HEX])).toBe(true)
     expect([his(), told(HUNTER)]).toEqual([['You were taken off · Hunter'], []])
   })
-  it('which of the two it says is checked, both ways: a hand-made save that tells him he was added when he was taken off, or the other way round, is refused whole', () => {
+  /* A save made by hand that changes this one line — "added" said for "taken off", the second part left out, another man named in
+     it, a replaced bid made up or dropped — is the server's to refuse, as it is for every ordinary line: no press makes one, and the
+     app's own save check does not look (his D4182; [SHARED-INPUT-SMALL] (r)). The next three tests asked for that refusal until
+     28 Dec 26; they hold what the app writes. */
+  it('which of the two it says: added when the save put him in, taken off when it took him off (a hand-made line that swaps the two is the server’s to refuse, D4182)', () => {
     const line = () => NOTICES.find(n => n.to === SABER)!
     const cases: Array<[string, string[], () => void, 'in' | 'out']> = [
-      ['taken off, told he was added', [HEX, SABER], () => { takePerson(the(), SABER); takePerson(the(), OUTLAW) }, 'in'],
-      ['added, told he was taken off', [HEX, TALLY], () => { takePerson(the(), OUTLAW); putPerson(the(), SABER, { by: RANGER, at: Date.now() }) }, 'out'],
+      ['taken off', [HEX, SABER], () => { takePerson(the(), SABER); takePerson(the(), OUTLAW) }, 'out'],
+      ['added', [HEX, TALLY], () => { takePerson(the(), OUTLAW); putPerson(the(), SABER, { by: RANGER, at: Date.now() }) }, 'in'],
     ]
-    for (const [what, first, change, told] of cases) {
+    for (const [what, first, change, says] of cases) {
       filed('ranger', first); added('saber', [OUTLAW]); signInAs('ranger')
-      const r = forged(() => { line().what[0] = { k: told } }, change)
-      expect([r.ok, inIt(), NOTICES.length], `${what}: ${r.why}`).toEqual([false, [...first, OUTLAW], 0])
-      expect(forged(() => {}, change), `${what}: the control`).toEqual({ ok: true, why: '' })
-      expect(line().what, what).toEqual([{ k: told === 'in' ? 'out' : 'in' }, { k: 'rem', who: [OUTLAW] }])
+      expect(forged(() => {}, change), what).toEqual({ ok: true, why: '' })
+      expect(line().what, what).toEqual([{ k: says }, { k: 'rem', who: [OUTLAW] }])
     }
   })
   /* (only a leave or a medical replaces a bid, and a member files neither for another man, so no save a member can make by a door
-     writes this one today; the check holds the line to the bids the command itself noted, as its writer does) */
-  it('"replaces your LL bid" on that line only where the save replaced a bid of his, and never left out', () => {
-    const line = () => NOTICES.find(n => n.to === SABER)!
-    const change = (): void => { takePerson(the(), OUTLAW); putPerson(the(), SABER, { by: RANGER, at: Date.now() }) }
-    const replaced = (): void => { noteReplacedBid(activeEnvelope(), iid(), SABER, 'LL'); change() }
+     writes this one today) */
+  it('"replaces your LL bid" is said last on that line where the save replaced a bid of his (one made up, dropped or changed by hand is the server’s to refuse, D4182)', () => {
+    const replaced = (): void => { noteReplacedBid(activeEnvelope(), iid(), SABER, 'LL'); takePerson(the(), OUTLAW); putPerson(the(), SABER, { by: RANGER, at: Date.now() }) }
     filed('ranger', [HEX, TALLY]); added('saber', [OUTLAW]); signInAs('ranger')
-    expect(forged(() => { line().what.push({ k: 'rbid', c: 'LL' }) }, change).ok, 'he had no bid').toBe(false)
-    expect(forged(() => { line().what.pop() }, replaced).ok, 'left out').toBe(false)
-    expect(forged(() => { line().what[2] = { k: 'rbid', c: 'OL' } }, replaced).ok, 'another kind').toBe(false)
-    expect([inIt(), NOTICES.length], 'nothing kept').toEqual([[HEX, TALLY, OUTLAW], 0])
-    expect(forged(() => {}, replaced), 'the control').toEqual({ ok: true, why: '' })
+    expect(forged(() => {}, replaced)).toEqual({ ok: true, why: '' })
     expect(his()).toEqual(['You were added, Outlaw taken off · replaces your LL bid · Ranger'])
   })
-  it('a hand-made save that leaves the second part out, or names another man in it, is refused; Undo and Redo carry it whole', () => {
-    const at = (): number => NOTICES.findIndex(n => n.to === SABER)
-    const off = (): void => { takePerson(the(), SABER); takePerson(the(), OUTLAW) }
+  it('Undo and Redo carry the line whole, its second part too (a hand-made save that leaves that part out, or names another man in it, is the server’s to refuse, D4182)', () => {
     filed('ranger', [HEX, SABER, TALLY]); added('saber', [OUTLAW]); signInAs('ranger')
-    expect(forged(() => { NOTICES[at()]!.what = [{ k: 'out' }] }, off).ok).toBe(false)
-    expect(forged(() => { NOTICES[at()]!.what = [{ k: 'out' }, { k: 'rem', who: [TALLY] }] }, off).ok).toBe(false)
     expect(inIt()).toEqual([HEX, SABER, TALLY, OUTLAW])
     expect(people('ranger', [HEX, TALLY])).toBe(true)
     const bell = structuredClone(NOTICES)
     expect(his()).toEqual(['You were taken off, Outlaw taken off · Ranger'])
     globalUndo(); expect([inIt(), his()]).toEqual([[HEX, SABER, TALLY, OUTLAW], []])
     globalRedo(); expect([inIt(), NOTICES]).toEqual([[HEX, TALLY], bell])
+  })
+})
+
+/* The save check looks at a command twice where the saved row differs from the page's copy (perms.ts storedRowViolation), the
+   second time on a copy of the command. An honest save must pass both looks. */
+describe('an honest save judged a second time, against the saved row', () => {
+  afterEach(() => setStoredRowProbe(null))
+  /** the saved row is the input as it stands now, less a mark the page alone carries, so the two differ */
+  const differs = (): void => {
+    const saved = JSON.stringify(the()); the().acc = 'g'          // the landing's own mark, never saved
+    setStoredRowProbe((col, id) => (col === 'inputs' && id === iid() ? saved : null))
+  }
+  it('a scheduler put in, a bid of his replaced: saved, his one line whole', () => {
+    filed('ranger', [HEX, TALLY]); added('saber', [OUTLAW]); signInAs('ranger')
+    differs()
+    const change = (): void => { noteReplacedBid(activeEnvelope(), iid(), SABER, 'LL'); takePerson(the(), OUTLAW); putPerson(the(), SABER, { by: RANGER, at: Date.now() }) }
+    expect(forged(() => {}, change)).toEqual({ ok: true, why: '' })
+    expect(told(SABER)).toEqual(['You were added, Outlaw taken off · replaces your LL bid · Ranger'])
+  })
+  it('two schedulers in one save, one put in and one taken off, each losing a person he had added, and ALL AVAIL gone: at a first look and at a second', () => {
+    for (const second of [false, true]) {
+      setStoredRowProbe(null)
+      filed('ranger', [HEX, HUNTER, AVAIL]); added('saber', [OUTLAW]); added('hunter', [TALLY]); signInAs('ranger')
+      if (second) differs()
+      const change = (): void => {
+        for (const p of [HUNTER, OUTLAW, TALLY, AVAIL]) takePerson(the(), p)
+        putPerson(the(), SABER, { by: RANGER, at: Date.now() })
+      }
+      expect(forged(() => {}, change), `second look: ${second}`).toEqual({ ok: true, why: '' })
+      expect([told(SABER), told(HUNTER)], `second look: ${second}`).toEqual([['You were added, Outlaw, ALL AVAIL taken off · Ranger'], ['You were taken off, Tally, ALL AVAIL taken off · Ranger']])
+    }
+  })
+})
+
+describe('a scheduler’s whole line is still held to the letter (D4663)', () => {
+  it('its reader made a list, another part put before it, or a copy sent to one not owed it: refused whole', () => {
+    // any: a hand-made line, wrong on purpose
+    const line = (): any => NOTICES.find(n => n.to === HUNTER)!
+    const cases: Array<[string, () => void]> = [
+      ['its reader a list of one', () => { line().to = [HUNTER] }],
+      ['another part first', () => { line().what.unshift({ k: 'rbid', c: 'LL' }) }],
+      ['a copy to Outlaw', () => { NOTICES.push({ ...structuredClone(line()), id: `${line().id}x`, to: OUTLAW }) }],
+    ]
+    for (const [name, tamper] of cases) {
+      filed('ranger', [HEX, OUTLAW, AVAIL]); signInAs('ranger')
+      const r = forged(tamper, () => { takePerson(the(), AVAIL) })
+      expect([r.ok, r.why.includes('a scheduler\'s line of a shared input nothing in this command owes')], `${name}: ${r.why}`).toEqual([false, true])
+      expect([inIt(), NOTICES.length], `${name}: nothing kept`).toEqual([[HEX, OUTLAW, AVAIL], 0])
+    }
   })
 })
