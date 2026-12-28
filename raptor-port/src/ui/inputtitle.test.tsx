@@ -20,7 +20,7 @@ import { initStore, notify, setSession, undo, writeInputs } from '../state/store
 import { setCalMonth, setInpMode, setInpView, setPage } from '../state/view'
 import { setMe } from '../state/auth'
 import { me } from '../state/perms'
-import { INPUTS, INPUT_TYPES, titledKind, offWord, idsOf, inputLines, leadOf } from '../engine/inputs'
+import { INPUTS, INPUT_TYPES, titledKind, offWord, idsOf, inputLines } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
 import { HOOKS, storeBackend } from '../engine/hooks'
 import { ELOG } from '../engine/editlog'
@@ -629,7 +629,7 @@ describe('a titled input handed to another man (Sol 3)', () => {
     const other = Object.keys(PEOPLE).find(id => !PEOPLE[id].special && !PEOPLE[id].archived && !PEOPLE[id].deleted && !PEOPLE[id].san && !PEOPLE[id].pers && id !== admin && id !== member)!
     const log = ELOG.rows.length
     await act(async () => { expect(reassignInput(r.iid, other)).toBeTruthy(); notify() })
-    expect([leadOf(live(r.iid)), live(r.iid).title]).toEqual([other, 'Sports day'])
+    expect([idsOf(live(r.iid)), live(r.iid).title]).toEqual([[other], 'Sports day'])
     const whose = ELOG.rows.slice(log).find(l => / · whose$/.test(l.lbl)) as any
     expect(whose, 'the hand-over wrote its line').toBeTruthy()
     expect(whose.lbl).toMatch(/^Sports day /)

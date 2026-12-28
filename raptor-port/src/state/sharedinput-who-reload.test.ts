@@ -92,6 +92,12 @@ describe('the mark, the filer and the right come back from the saved text (D4665
     as('hex')
     expect(commitInput(the(), { ...draftOf(the()), remarks: 'room 4' }, [HEX, OUTLAW]), 'and his change saves').toBe(true)
   })
+  it('a member who files for himself: saved, and the mark is on his own entry after a load', async () => {
+    filed(RANGER)
+    await reload()
+    expect([idsOf(the()), marks(), firstOf(the()), the().by]).toEqual([[RANGER], [`${RANGER}:true`], RANGER, RANGER])
+    expect([may('ranger'), may('hex')]).toEqual([[true, true], [false, false]])
+  })
   it('one filed for the two of them comes back with nobody first', async () => {
     filed(HEX, OUTLAW)
     await reload()

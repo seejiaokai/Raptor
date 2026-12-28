@@ -12,7 +12,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { App } from './App'
 import { initStore, setSession, notify, writeInputsBatch, HIST, loadWeek } from '../state/store'
-import { INPUTS, oilAsks, inpId, holds, leadOf } from '../engine/inputs'
+import { INPUTS, oilAsks, inpId, holds, idsOf } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
 import { DAYS } from '../engine/data'
 import { inputItemKey, oilEvidence } from '../engine/oilev'
@@ -266,7 +266,7 @@ describe('the answers belong to the acknowledged commitment', () => {
     setOilBar(null)
     expect(reassignInput(r.iid, 'stiff')).toBe(false)
     expect(answerOilWait({ '2026-07-18': 0 }), 'answered: handed over').toBe(true)
-    expect(leadOf(live())).toBe('stiff')
+    expect(idsOf(live())).toEqual(['stiff'])
     expect(live().oil, "the new holder's own answer — the old holder's is gone").toEqual({ '2026-07-18': 0 })
     setOilWait(null); setOilBar(null)
 
