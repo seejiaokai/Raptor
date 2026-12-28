@@ -427,6 +427,10 @@ jobs:
       - name: Reading tests list
         working-directory: raptor-port
         run: node --test scripts/ci/reading-tests.test.mjs
+      # the list of what fails and then passes (the job `failed then passed`, below)
+      - name: Failed then passed
+        working-directory: raptor-port
+        run: node --test scripts/ci/unsteady.test.mjs
       # five guards of the chats' commands whose tests nothing ran until 28 Dec 26 ([CHECKS-EACH-MERGE] step 1; half a minute). Their
       # sisters: push-guard and copy-place-guard below, ask-gate and plan-gate in the Docs guard
       - name: The guards' own tests
@@ -939,6 +943,65 @@ jobs:
       - name: Code check — no new finding
         working-directory: raptor-port
         run: npm run lint:changed
+
+  # WHAT FAILED AND THEN PASSED WITH NO APP FILE CHANGED, BY NAME (28 Dec 26, [CHECKS-EACH-MERGE] step 1; the plan
+  # raptor-port/docs/superpowers/plans/2026-12-28-checks-step1-plan.md §6; the script's own head says how). It runs on every
+  # run, quick, full and main's, after the test parts, whatever they did. IT JUDGES NOTHING and can never turn a run red:
+  # `continue-on-error` stands on the job itself, the script ends well whatever GitHub answers, "checks passed" does not
+  # wait for it and nothing else reads it (unsteady.test.mjs holds these lines). `actions: read` is for the run's own list
+  # of parts and the files earlier tries kept. Read them with: node raptor-port/scripts/ci/unsteady.mjs list
+  failed-then-passed:
+    name: failed then passed
+    needs: [changes, pc, build, unit, geometry, held-by-runners, tracker, code-check]
+    if: always() && needs.changes.outputs.code == 'true'
+    continue-on-error: true
+    permissions:
+      contents: read
+      actions: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /raptor-port/scripts/ci/
+            /raptor-port/scripts/held-by-runners.mjs
+            /raptor-port/scripts/held-by-tests.mjs
+            /.github/workflows/deploy.yml
+      - name: Gather the test reports
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          pattern: '{unit,geometry}-*'
+          path: reports
+          merge-multiple: true
+      - name: What failed and then passed
+        id: note
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN: ${{ github.run_id }}
+          ATTEMPT: ${{ github.run_attempt }}
+        run: node raptor-port/scripts/ci/unsteady.mjs note reports kept
+      # a pull request is run again within days; the list for a person looks back 14
+      - name: Keep this try's failures
+        if: steps.note.outputs.failed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.note.outputs.name }}
+          path: kept/failed/failed.json
+          overwrite: true
+          retention-days: 14
+      - name: Keep the record
+        if: steps.note.outputs.log == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: unsteady-tests
+          path: kept/log/unsteady-tests.json
+          overwrite: true
+          retention-days: 90
 
   # THE ONE CHECK GITHUB CAN REQUIRE ([TESTS-REQUIRED-ON-MAIN], chat 19, 8 Nov 26). It runs on every pull request, after
   # every gate, whatever they did (`always()`, so a cancelled run fails here instead of being skipped — a skipped job

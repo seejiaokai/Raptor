@@ -262,7 +262,8 @@ test('…and so is any such line of deploy.yml above the jobs, in its first job 
     [always, "    if: github.event_name == 'pull_request'\n"],
     [always, ''],
     [always, always + '    continue-on-error: true\n'],
-    ['held-by-runners, tracker, code-check]', 'held-by-runners, code-check]'],
+    // with the line below it: the job "failed then passed" waits for the same parts
+    ['held-by-runners, tracker, code-check]\n' + always, 'held-by-runners, code-check]\n' + always],
     [verdictStep, verdictStep + '        if: false\n'],
     [verdictStep, verdictStep + '        continue-on-error: true\n'],
     ['checks-passed.mjs verdict\n', 'checks-passed.mjs verdict || true\n'],

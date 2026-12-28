@@ -1,4 +1,4 @@
-# Step 1 of [CHECKS-EACH-MERGE], version 3: quick checks while a job is fixed (his D4701, 28 Dec 26, chat 635)
+# Step 1 of [CHECKS-EACH-MERGE], version 4: quick checks while a job is fixed (his D4701, 28 Dec 26, chat 635)
 
 The order of the four steps: `2026-12-28-checks-each-merge-order.md`. High risk: it changes what may go live. No app code changes, so no walk; GitHub itself is the thing tried (§7). Version 1's two reads, and what was taken: `../briefs/2026-12-28-checks-step1-plan-reads.md`.
 
@@ -11,7 +11,7 @@ A job's pull request gets one full check when it is built, a quick one (about 5 
 - `deploy.yml` does not start when a draft is marked ready.
 - On recent green runs: code check 0.7 min, starting at 0.2; build with its small tests 4.1 to 4.3, after it: about 5.5 from start to end. The document check, beside it, 3.5 to 5.
 - About 21 unit test files only read the project's files: 1.3 s in all by the times file.
-- Two of the three unsteady tests are already mended on `main` (pull request 826, 01:33 that day): the month line and the flash. All 7 month-line failures read were of older versions. The third is not: §5.
+- Two of the three unsteady tests are already mended on `main` (pull request 826, 01:33 that day): the month line and the flash. All 7 month-line failures read were of older versions. The third is no unsteady test: §5.
 - Seven of the guards' test files are run by no workflow: `ask-gate-clear`, `ask-gate-list`, `bg-cwd-guard`, `code-check-stop`, `compact-hooks`, `install-guard`, `script-guard`.
 
 ## 3. The quick check: a draft
@@ -38,8 +38,12 @@ A job's pull request gets one full check when it is built, a quick one (about 5 
 - **So that the list cannot go stale:** `unit`, `geometry` and `tracker` download no `.md` file but those in `EXCEPT`. A test that reads one more then fails there, file not found. Only `.md`: everything else stays, for one test lists the workflows and would quietly read fewer. A test holds the three download lists to `EXCEPT`. Before this is relied on, the list of every test and its result is compared with `main`'s. Not caught: a test that passes when its file is missing (none found by either reader), and `build`'s own tests, which keep every file; those were searched by hand.
 - The guards' tests: the two `ask-gate` ones join their sister in the document check, which always runs; the other five join `build`. Timed first; `build`'s limit goes from 10 to 15 minutes. One that cannot run on Linux is named in the report and filed, never skipped in silence.
 
-## 5. The unsteady test
-`e2e/leavewar.spec.ts`, "on a phone the grid shown again after Approvals…": it waits for "no stripes", then counts the drawn days once. A grid with nothing drawn yet has no stripes either, so the wait ends too early (6 failures read, all "drawn days in view: 0"). **The mend:** one wait for both, no stripes AND days drawn, in the same 4 seconds; then both looked at once more, so a grid that shows and goes again still fails. Nothing is loosened (D4503). **Proof:** the app's own wake on being shown broken on purpose: red. 40 repeats on GitHub's machines before and after; the month line and the flash 40 times each too.
+## 5. The unsteady tests: two steady, the third no test's fault (version 4)
+Measured on GitHub's machines, 28 Dec 26:
+- The month line and the flash: 80 passes of 80 each. Mended on `main` already, and steady.
+- "on a phone the grid shown again after Approvals…": **version 3 had its cause wrong.** Its mend was built and tried and failed as often as the test on `main` (5 and 4 of 40; slowed three times, 10 and 6), so it is taken back. A recording of every frame shows why: the app itself draws the days, then blanks the grid (29 stripes, no day) and draws them again. The test goes red when its look falls into that moment.
+
+So the test stays as it is on `main`: waiting past the blank would hide a fault a person can see (D4503). The fault goes into the backlog as an app fault with its recordings, a job of its own, for this one changes no app code. Until it is mended the test can still go red now and then; §6 names it each time.
 
 ## 6. Everything that fails and then passes, by name
 A last small job, `failed then passed`, on every run, quick, full and `main`'s, after the test parts and whatever they did, never after "checks passed". It has `actions: read` and is no part of any verdict. It can never turn a run red: `continue-on-error: true` stands on the job itself (a test holds that line), and the script ends well whatever GitHub answers. It runs `scripts/ci/unsteady.mjs note`:
@@ -79,6 +83,6 @@ Every answer is GitHub's own, read by a script; nothing is merged by it.
 Step 2's rules on a failed `main`, D4702's notes list, any split of tests, the hold-back of the short parts (D4638): each its own step. `NOTES_ONLY` is not widened. A hand run of the checks can hide a full result from the printed report, which then says "not checked": older than this, and safe. Asked today about an old merge of `data-model.md` alone, the live check waits for a run that never was: accepted. Taking step 1 back is one line: `quick` always false, the name plain.
 
 ## 10. Order of building
-Red tests first for §3 and §4, then the workflow and its held copy; §5; §6; the rules; then the pull request. Mid-build review: none, each piece is undone by one commit; the code read at the end is the high-risk one (two Astra, one Opus).
+Red tests first for §3 and §4, then the workflow and its held copy; §6; the rules; then the pull request. Mid-build review: none, each piece is undone by one commit; the code read at the end is the high-risk one (two Astra, one Opus).
 
-Files it changes: .github/workflows/deploy.yml, .github/workflows/pages.yml, .github/workflows/docs-guard.yml, raptor-port/scripts/ci/deploy.held.yml, raptor-port/scripts/ci/docs-guard.held.yml, raptor-port/scripts/ci/checks-passed.mjs, raptor-port/scripts/ci/checks-passed.test.mjs, raptor-port/scripts/ci/early-link.test.mjs, raptor-port/scripts/ci/reading-tests.mjs, raptor-port/scripts/ci/reading-tests.test.mjs, raptor-port/scripts/ci/unsteady.mjs, raptor-port/scripts/ci/unsteady.test.mjs, raptor-port/scripts/report.mjs, raptor-port/scripts/report.test.mjs, raptor-port/e2e/leavewar.spec.ts, raptor-port/docs/file-map.md
+Files it changes: .github/workflows/deploy.yml, .github/workflows/pages.yml, .github/workflows/docs-guard.yml, raptor-port/scripts/ci/deploy.held.yml, raptor-port/scripts/ci/docs-guard.held.yml, raptor-port/scripts/ci/checks-passed.mjs, raptor-port/scripts/ci/checks-passed.test.mjs, raptor-port/scripts/ci/early-link.test.mjs, raptor-port/scripts/ci/reading-tests.mjs, raptor-port/scripts/ci/reading-tests.test.mjs, raptor-port/scripts/ci/unsteady.mjs, raptor-port/scripts/ci/unsteady.test.mjs, raptor-port/scripts/report.mjs, raptor-port/scripts/report.test.mjs, raptor-port/scripts/held-by-runners.test.mjs, raptor-port/scripts/pages-publish.test.mjs, raptor-port/docs/file-map.md
