@@ -1,5 +1,5 @@
 import { afterAll, it } from 'vitest'
-import { swallowed } from './plant'
+import { atOnce, swallowed } from './plant'
 
-afterAll(() => { swallowed('after') })
+afterAll(() => { swallowed('after'); atOnce('after') })
 it('a test', () => {})

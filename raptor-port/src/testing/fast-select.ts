@@ -35,7 +35,7 @@
      caught the throw, expected that test to fail or ran it again (scripts/ci/search-alarm.test.mjs).
 
    It goes in as this file is loaded, by marks-guard.ts first of all. FAST_SELECT=0 turns it off. FAST_SELECT_STATS=1 prints, at each file's end, what was handed to jsdom, by shape, with its count and time. */
-import { afterAll, afterEach } from 'vitest'
+import { afterEach, aroundAll } from 'vitest'
 
 /** the versions of jsdom and its selector engine the whole suite was last run against with FAST_QSA_VERIFY=1 */
 export const PROVED_ON = { jsdom: '30.0.1', '@asamuzakjp/dom-selector': '8.3.0' }
@@ -175,7 +175,7 @@ let since: string[] = []
 const FOUND = new Set<string>()
 /** the hook at the end of every test: what was found in it is thrown there too, whatever caught it */
 function endOfTest(): void { const told = since; since = []; if (told.length) throw new Error([...new Set(told)].join('\n')) }
-/** the file's last hook of all: one difference anywhere in it, and it is red */
+/** once the whole file has run, every hook and what each gave back: one difference anywhere in it, and it is red */
 function endOfFile(): void { if (FOUND.size) throw new Error('[fast-select] the searches of this file differed from jsdom\'s:\n' + [...FOUND].join('\n')) }
 let planted = false
 /** for the tool's own tests: the next search compared counts as different */
@@ -282,7 +282,9 @@ export function installFastSelect(): void {
   canary()
   for (const m of METHODS) COUNTS[m] = Object.assign(COUNTS[m], none())
   afterEach(endOfTest)
-  afterAll(() => {
+  /* around the file, not an afterAll: what a beforeAll gives back runs after every one of those */
+  aroundAll(async run => {
+    await run()
     if (verify) console.log('[fast-select] ' + METHODS.map(m => `${m}: answered ${COUNTS[m].answered}, compared ${COUNTS[m].compared}, handed over ${COUNTS[m].handed}, differ ${COUNTS[m].differ}`).join('; '))
     if (stats) console.log(['[fast-select] handed to jsdom', ...[...HANDED].sort((a, b) => Number(b[1].ns - a[1].ns)).slice(0, 40).map(([k, h]) => `  ${(Number(h.ns) / 1e6).toFixed(0).padStart(7)} ms  ${String(h.count).padStart(7)} times  ${k}`)].join('\n'))
     endOfFile()
