@@ -16,7 +16,7 @@ import { ensureRowIds } from '../engine/rowids'
 import { INPUTS } from '../engine/inputs'
 import { stashClear } from '../engine/weekstash'
 import { HOOKS } from '../engine/hooks'
-import { addStore, delStore, renameStore, storesLoad, storesReset, STORE_CFG } from '../engine/stores'
+import { addStore, delStore, renameStore, storesLoad, storesReset, storesSave, STORE_CFG } from '../engine/stores'
 import { globalRedo, globalUndo } from '../undo/timeline'
 import { askSortAll, boardMbtn, sortAllCommit } from './board'
 import { hideHistBub, pinHistBubAt } from './histbubble'
@@ -85,6 +85,24 @@ it('a store added as BOMBS is a chip of its own: the typed bombs stay through ad
   /* taken off and added again it is the same store, and a second is refused as any other */
   delStore(key); expect(addStore('bombs')).toBeNull(); expect(STORE_CFG.at(-1)).toEqual([key, 'BOMBS'])
   expect(addStore('BOMBS')).toMatch(/already on the list/)
+})
+it('BOMBS and STORE BOMBS are two stores: neither wears the other\'s tick or name, in either order, on the list or off it, and both come back from a saved list', async () => {
+  as('saber', 8); jet().opts = {}; settleWorld(); out()
+  for (const [first, second] of [['STORE BOMBS', 'BOMBS'], ['BOMBS', 'STORE BOMBS']] as const) {
+    const keyOf = (l: string) => STORE_CFG.find(([, x]) => x === l)![0]
+    expect(addStore(first)).toBeNull(); expect(addStore(second)).toBeNull()
+    const one = keyOf(first), two = keyOf(second)
+    expect(one).not.toBe(two); expect([one, two]).not.toContain('bombs')
+    storesSave(); storesLoad(); expect([keyOf(first), keyOf(second)]).toEqual([one, two])
+    const m = menu()
+    m(`[data-cfg="${one}"]`).click(); await turn()
+    expect(list()).toEqual([[`#1 stores · ${first}`, 'Saber']]); expect(jet().opts[two]).toBeFalsy()
+    delStore(one); delStore(two); expect(list().map(x => String(x[0]).replace(/ /g, ''))).toEqual([`#1 stores · ${first}`.replace(/ /g, '')])
+    expect(addStore(second)).toBeNull(); expect(jet().opts[keyOf(second)], 'the other one is not ticked by it').toBeFalsy()
+    expect(addStore(first)).toBeNull(); expect(keyOf(first)).toBe(one)
+    menu()(`[data-cfg="${one}"]`).click(); await turn(); expect(list()).toEqual([])
+    storesReset()
+  }
 })
 it('a saved list naming the bombs box as a store loads without that row', () => {
   store.set('stores', [['tpod', 'TPOD'], ['bombs', 'BOMBS']]); storesLoad()

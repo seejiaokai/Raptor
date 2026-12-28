@@ -13,16 +13,22 @@ import { storeLoaded } from './entry-checker'
 import type { Day } from '../engine/schema'
 
 let wired = false, let_by = false
-const owed: { step: string; iso: string; what: string }[] = []
+const owed: { step: string; iso: string; who: string; lost?: boolean; what: string }[] = []
 export const noRecordAsked = (why: string): void => { let_by = !!why }
 /** what was found since the test began, handed over: for the rule's own test */
 export const takeOwed = (): string[] => owed.splice(0).map(w => w.what)
 
 const before = HOOKS.elogKept   // the rules set before this one: each is handed every line
-/* a record on a line of the step, or on its maker's next line, which tells what no line had (state/changelines.ts UNTOLD) */
+/* a record on a line of the step, or on its maker's next line, which tells what no line had. Somebody else's line for that day
+   between them ends the wait (state/changelines.ts UNTOLD): from then on no line can tell it, and it is owed for good */
 HOOKS.elogKept = (r, kind) => {
   before(r, kind)
-  if (r.did) for (let i = owed.length - 1; i >= 0; i--) if (r.step === owed[i]!.step || r.did[owed[i]!.iso]) owed.splice(i, 1)
+  if (r.did) for (let i = owed.length - 1; i >= 0; i--) {
+    const w = owed[i]!
+    if (!r.did[w.iso]) continue
+    if (r.step === w.step || (!w.lost && String(r.pid) === w.who)) owed.splice(i, 1)
+    else w.lost = true
+  }
 }
 
 beforeAll(async () => {
@@ -41,7 +47,7 @@ beforeAll(async () => {
       if (unit !== V.UNIT || week !== W.CURWEEK || !B.dayApproved(di) || (book && JSON.stringify(book.before?.cv) !== JSON.stringify(book.after?.cv))) continue
       const did = K.whatChanged(c.before as Day, c.after as Day, di)
       const step = E.elogStepId(env.seq), iso = I.dayIso(week!, di)
-      if (did && !E.ELOG.rows.some(r => r.step === step && r.did?.[iso])) owed.push({ step, iso, what: `${env.type}, day ${di}: ${JSON.stringify(did).slice(0, 260)}` })
+      if (did && !E.ELOG.rows.some(r => r.step === step && r.did?.[iso])) owed.push({ step, iso, who: String(env.actor.personId), what: `${env.type}, day ${di}: ${JSON.stringify(did).slice(0, 260)}` })
     }
   })
 }, 60_000)
