@@ -24,7 +24,7 @@ import { HOOKS } from '../engine/hooks'
 import { stampChanged } from '../state/inputstamp'
 import { notify, heldWindowBand, switchRoleView } from '../state/store'
 import { canEditOwn } from '../state/auth'
-import { me, isMe, mayEditInput, mayMovePlace, pageUnit, adminOfUnit, pageOffered, heldByMemberView } from '../state/perms'
+import { me, isMe, mayEditInput, mayFileGroup, mayMovePlace,pageUnit, adminOfUnit, pageOffered, heldByMemberView } from '../state/perms'
 import { todayIso } from '../engine/editlog'
 import { UNIT } from '../engine/unitview'
 import { MoveBandView } from './MoveBand'
@@ -387,8 +387,10 @@ export function InputEditor() {
   /* …OR ONE MAN PICKED FOR ANOTHER BY A MEMBER WHO MAY CHANGE ITS LIST (Astra's second read, 28 Dec 26; his D4239, D4492, D763): Ranger's
      meeting held only Hex once he had pressed "Take only me out", with Outlaw picked in his place, and the count of one on each side
      sent his Save to the one-person hand-over, a scheduler's alone, which refused it. It is a change of its list, as it is while a
-     second person is still in it. His OWN one-person input stays a scheduler's to move, whoever filed it. */
+     second person is still in it. His OWN one-person input stays a scheduler's to move, whoever filed it; so does one whose kind he has
+     made a man's own, leave or a medical (D655): asked as a list, its Save spoke of people who were not picked. */
   const relisted = !isNew && !canEditOwn() && ppl.length === 1 && recPpl.length === 1 && !isMe(recPpl[0]) && !samePeople(ppl, recPpl) && mayEditInput(r)
+    && !!draft && mayFileGroup(draft.type)
   const grouped = picker && (ppl.length > 1 || recPpl.length > 1 || relisted)
   const csOf = (p: any) => (PEOPLE[p] ? PEOPLE[p].cs : String(p ?? ''))
   /* the placeholder among them, if any: whom its kind is judged for, by the Save and by "Goes to" alike */

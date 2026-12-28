@@ -330,6 +330,17 @@ describe('one man for another in the people picker, by whoever may change its li
     await click($('#inpEditSave'))
     expect([inIt(id), live(id).by, !!win(), said]).toEqual([[RANGER], by, true, [MOVED]])
   })
+  /* (a list of people is asked of the kinds he may file for others alone; before, he was told to take out people who were not picked) */
+  for (const kind of ['ATT C', 'LL']) it(`himself for Hex with the kind made ${kind}, a man’s own: only a scheduler can do it (D655)`, async () => {
+    const id = await shared([HEX])
+    await as('member'); await openOn(id); await swap(HEX, RANGER)
+    const s = $('#inpEditType') as HTMLSelectElement
+    await act(async () => { s.value = kind; s.dispatchEvent(new Event('change', { bubbles: true })) })
+    said.length = 0; await click($('#inpEditSave'))
+    /* (such a kind asks for its document first, as every one-person save of it does) */
+    if (tid('docconf-nodoc')) await click(tid('docconf-nodoc'))
+    expect([inIt(id), live(id).type, !!win(), said]).toEqual([[HEX], 'Meeting', true, [MOVED]])
+  })
   it('a scheduler’s one man for another stays the hand-over: Outlaw’s, filed by him now (D759 (7))', async () => {
     const id = await shared([RANGER])
     await as('admin'); await openOn(id); await swap(RANGER, OUTLAW)
