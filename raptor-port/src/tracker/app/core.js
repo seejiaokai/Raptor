@@ -3526,12 +3526,15 @@ function pushGroupUndo(ss, what) {
 /* `field` coalesces: the date and down-days boxes fire on every keystroke, and
    nine undo steps for one typed date would be absurd. Keystrokes into the SAME
    box within two seconds of the first are one step (the first snapshot is the
-   one kept — it holds the value before any of them). A grade or a failure
-   count passes no field, so each press is its own step. */
+   one kept — it holds the value before any of them) — unless something waits in
+   Redo: then it is a step of its own, and ends Redo as any new change does
+   (D4590, D372: after an Undo the newest step can be this box's again, and the
+   typing that joined it left Redo lit, to put the old pace back over the new).
+   A grade or a failure count passes no field, so each press is its own step. */
 function pushMarkUndo(s, what, field) {
   if (!s) return;
   const top = undoStack[undoStack.length - 1];
-  if (field && top && top.who === s && top.field === field && Date.now() - top.t < 2000) { top.t = Date.now(); return; }
+  if (field && !redoStack.length && top && top.who === s && top.field === field && Date.now() - top.t < 2000) { top.t = Date.now(); return; }
   const e = markSnap(s, what); if (field) e.field = field;
   undoStack.push(e); trimUndo(); redoStack = []; notify();
 }
