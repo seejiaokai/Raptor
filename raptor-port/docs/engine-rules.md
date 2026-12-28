@@ -4682,10 +4682,10 @@ record, who placed it never forged, another man's OIL answers only as the days a
 `docs/superpowers/plans/2026-10-07-inputs-sans-redesign-plan.md` §3.13.
 **AMENDED 12 Oct 26 by the one-rule build (`[ALL-AVAIL-AS-MEMBER]` step 2 (f), steps 3 and 4; owner D755 (3), D762,
 D763, D760) — `perms.ts` and `docs/data-model.md` §11 with `INPUT_FILER_NOTE`, changed together (D200):**
-- "each man may change his own answer afterwards" has ENDED: an input has one OIL answer, given by whoever filed it or
-  an admin (D762).
-- **Who is in an input is changed only by whoever filed it or a scheduler** (D763): a person in an input he did not
-  file adds nobody. `groupStood` is gone; the commit gate's own tests of the list are in `inputBreach` (nobody's entry
+- "each man may change his own answer afterwards" has ENDED: an input has one OIL answer, given by whoever filed it, the one it
+  was first filed for alone (D4667) or an admin (D762).
+- **Who is in an input is changed only by whoever filed it, the one it was first filed for alone (D4665, below) or a
+  scheduler** (D763): anyone else in it adds nobody. `groupStood` is gone; the commit gate's own tests of the list are in `inputBreach` (nobody's entry
   forged or re-stamped; taking yourself out is yours, putting yourself in is not).
 - **"This change is his own part" is ONE predicate — `ownPart`** (used by the commit gate and by Undo's "may he reverse
   it"): his own one-person input, or the two images differing only in his own entry being in one list and not the
@@ -4693,8 +4693,15 @@ D763, D760) — `perms.ts` and `docs/data-model.md` §11 with `INPUT_FILER_NOTE`
 - **"The man himself" is an input's ONE person, with nobody and nothing beside him** (`inputs.ts onlyNamed`): the only
   named person beside ALL AVAIL does not change the input for everyone — he reads it and may take himself out
   (reading R19).
-- **TO BUILD (his D4665, 28 Dec 26; [SHARED-INPUT-WHO]):** the person an input was first filed for alone keeps the right
-  beside its filer while he is in it, its one OIL answer with it (D4667), and adding people changes no filer. Below is what is built.
+- **The one it was first filed for, alone** (his D4665, built 28 Dec 26, [SHARED-INPUT-WHO]): an input filed for one named person,
+  nobody and no ALL AVAIL or ALL beside him, may still be changed and deleted for everyone by him too while he is in it, whoever adds
+  others and whatever they add (this narrows D770 for him alone), its one OIL answer with it (D4667 — the owed question stays on its
+  filer's bell alone). `first: true` on his entry says so, written once by the filing (`engine/inputown.ts markFirst`) and read
+  through `engine/inputs.ts firstOf`, from the input as it stood before the change; `perms.ts filedForOther` is the one test, for the
+  doors, the save check and Undo. The filer's limits bind him too: the kinds, the members' switch, a place a scheduler set. The right
+  goes with his entry: once out of it, or replaced, he has none, put back or not; only the Undo of that change gives it back. Where it
+  holds him alone he may not hand it to another. Everyone else reads "Only Hex, Ranger (who filed it) or an admin can change this for
+  everyone." (D4666). Pins: `state/sharedinput-who.test.ts`, `state/sharedinput-who-bell.test.ts`, `ui/sharedinput-who.test.tsx`.
 - **The filer** changes and deletes it for everyone, also after a scheduler has put someone in (D4239, built 28 Dec 26; the old
   lock, `allPutBy` / `filedWhole` and its sentence, is gone), and after he has taken himself out of it, alone or with others
   (D4492): `by` stays his, and the save check excuses no change of it (`ownPart`, `inputBreach`). It passes on in one case only,
@@ -4714,7 +4721,8 @@ D763, D760) — `perms.ts` and `docs/data-model.md` §11 with `INPUT_FILER_NOTE`
   has deleted it (D4347, D4490, built 28 Dec 26: `state/notices.ts sqInpLinesOwed`). Why the filer may not, said to him and to everyone who may not
   (`ui/inputedit.tsx sharedRefusal`, D4345): "This is LL, so only an admin can change it for everyone" first, then the switch's
   sentence; an admin's own filing still names him. The only person of an input someone
-  else filed may add people to it, and is its filer from then on (`takesOn`); a hand-over of his own one-person
+  else filed may add people to it, and adding people never changes who filed it (D4665): one it was not first filed for (put in
+  another's place, or the last left of several) then only takes himself out; a hand-over of his own one-person
   input to another person by a member is refused; one man for another in an input he filed for others is a change of its list,
   and his (D763).
 - **The scheduler's marks on an input** — cancelled with its reason, the red box, information only — are never a

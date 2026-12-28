@@ -20,12 +20,12 @@ const ALLOWED: Record<string, { is: string[]; why: string }> = {
   'tracker/app/core.js': { is: ['rec.by = by'], why: 'the Tracker’s own record of a mark, no input' },
   'state/person-delete.ts': { is: ['r.by = by'], why: 'filerAfter’s answer at a delete' },
   'ui/inputedit.tsx': {
-    is: ['out.by = String(mine)', 'e.by = row.by', 'r.by = by', 'x.by = by', 'r.by = by', 'r.by = String(mine)'],
-    why: 'in order: a draft’s image (never saved); a new input’s first person’s entry; filerAfter’s answer three times (a hand-over, a swap, a save of its list); the one person of an input who adds people to it, who files that group (perms.ts takesOn)',
+    is: ['out.by = String(mine)', 'e.by = row.by', 'r.by = by', 'x.by = by', 'r.by = by'],
+    why: 'in order: a draft’s image (never saved); a new input’s first person’s entry; filerAfter’s answer three times (a hand-over, a swap, a save of its list). Adding people writes none (his D4665)',
   },
 }
 
-describe('who filed an input is decided in one place (D759 (7), D4492, D4239)', () => {
+describe('who filed an input is decided in one place (D759 (7), D4492, D4239, D4665)', () => {
   it('every write of a `by` is one listed here with its reason', () => {
     const found = Object.fromEntries(Object.entries(text).map(([f, s]) => [f, writes(s)] as const).filter(([, w]) => w.length))
     expect(found, 'a door that says who filed an input: ask perms.ts filerAfter, or list it with its reason')

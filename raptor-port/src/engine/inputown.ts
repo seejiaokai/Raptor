@@ -10,7 +10,7 @@
    THE OLD SHAPE IS WRITTEN FORWARD, NEVER BACK (D759, D56): a record stored before this build carries one `person`. It
    reads as a one-person input for ever (inputs.ts peopleOf) and is rewritten with `people` the first time one of these
    bodies changes who is in it — `person`, the group fields and `leftAt` go, and what `leftAt` said about its one
-   person rides his entry's `h`.
+   person rides his entry's `h`; the one it was first filed for is marked on his entry (`first`, his D4665, 28 Dec 26).
 
    `hand` AND `h` — the holding stamps a scheduler's OIL switch is read against (engine/oilev.ts
    pruneHandedOverDecisions; ui/oilmode.ts stamps a switch with the input's `hand` when it is made). `hand` counts every
@@ -24,7 +24,7 @@
    two orders earned differently (found by the re-expressed OIL tests). So leaving is a holding of its own: `hand`
    moves on and `leftAt[him]` says where; a switch about him made before that reads as nothing, one made after it —
    about him as a man of the crowd — stands. Put back in, his entry's `h` says the same and the stamp is dropped. */
-import { INPUTS, idsOf, entryOf, holds } from './inputs'
+import { INPUTS, idsOf, entryOf, firstOf, holds, onlyNamed } from './inputs'
 import { newId } from './newid'
 import { noteRowCut, noteRowSwap } from './rowinput'
 import { HOOKS } from './hooks'
@@ -41,9 +41,23 @@ export function toPeople(r: any): any {
   /* a decision about him made before the request last left him is void (the old shape's `leftAt`) */
   const left = r.leftAt && r.person != null ? r.leftAt[String(r.person)] : null
   if (left != null) e.h = Number(left)
+  /* he is the one it was first filed for, where the record says nobody was in it before him (inputs.ts firstOf): read before
+     the fields that say so go */
+  if (firstOf(r) != null) e.first = true
   r.people = r.person != null && r.person !== '' ? [e] : []
   delete r.person; delete r.grp; delete r.grpBy; delete r.leftAt
   return r
+}
+/** WHOM IT IS FIRST FILED FOR, ALONE (his D4665, 28 Dec 26) — called by the doors that FILE an input, once it holds everyone it
+    is filed for: its one named person, with nobody and no ALL AVAIL or ALL beside him, is marked, and nobody else ever is.
+    Never called again on the record: adding, taking out and handing over change who is in it, not who was first. */
+export function markFirst(r: any): void {
+  if (!r || !Array.isArray(r.people)) return
+  const only = onlyNamed(r)
+  r.people = r.people.map((e: any) => {
+    const { first: _was, ...rest } = e
+    return only != null && String(e.p) === String(only) ? { ...rest, first: true } : rest
+  })
 }
 /* he has left: the holding moves on, and says where (above) */
 const left = (r: any, p: any): void => {

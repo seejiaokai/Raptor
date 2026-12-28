@@ -500,7 +500,9 @@ describe('whose input it is (§3.13 "Who the entry\'s filer is" — one filing, 
     expect(the().by, 'no filer invented').toBeUndefined()
     expect(the()).toMatchObject({ modBy: 'stiff', modAt: t2 })
     hex()
-    expect(mayEditInput(the()), 'nobody filed it: not Hex\'s to change for everyone').toBe(false)
+    /* (his D4665, 28 Dec 26: the one person of a record in the old shape is read as the one it was first filed for, and marked
+       as its list is written — until then nobody but a scheduler could change this one once it held two) */
+    expect(mayEditInput(the()), 'nobody filed it, and it was first Hex\'s alone: his to change for everyone still (D4665)').toBe(true)
   })
   /* HIS OWN REQUEST, WHOEVER FILED IT (owner D655; D763 reading 2: "the one person of a one-person input may always
      change it, whoever filed it — that is his own request"; the one-rule plan §4.9: the ONLY named person of an input

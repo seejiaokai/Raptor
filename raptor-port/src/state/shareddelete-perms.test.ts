@@ -6,7 +6,7 @@
    D4492 — whoever filed it stays its filer after taking himself out of it, even where a scheduler has added someone.
    What stays, each with its case here: the kinds and the members' switch (D655, D658), where a scheduler moved it
    (D1388, D1398), a scheduler who takes the filer out becomes its filer (D759 reading 7), the one person left in it who
-   adds someone becomes its filer (D655, D763), a deleted man's hand-over (leavewar/trialread.test.ts, claim 9).
+   adds someone leaves who filed it (his D4665, 28 Dec 26 — until then he became its filer), a deleted man's hand-over (leavewar/trialread.test.ts, claim 9).
    Why he may not, said to him and to the others: the kind first, then the switch (the final words, D4345; D2947, D731 (8)).
 
    Through the real doors over both wired stores, as leavewar/onerecord-perms.test.ts does. Saber (`stiff`) is the admin;
@@ -223,13 +223,13 @@ describe('the filer who takes himself out stays its filer (D4492)', () => {
     ranger()
     expect([mayEditInput(the()), mayDeleteInput(the())]).toEqual([false, false])
   })
-  it('the one person left in it who adds someone becomes its filer, as before (D655, D763)', () => {
+  it('the one person left in it who adds someone does not become its filer: it is still Ranger’s, and he only takes himself out (D4665)', () => {
     filedThenAdded([R])
     ranger(); expect(put([O])).toBe(true)
     outlaw(); expect(put([O, T]), said.join(' | ')).toBe(true)
-    expect([idsOf(the()), the().by]).toEqual([[O, T], O])
-    expect(mayDeleteInput(the())).toBe(true)
-    ranger(); expect(mayDeleteInput(the())).toBe(false)
+    expect([idsOf(the()), the().by]).toEqual([[O, T], R])
+    expect(mayDeleteInput(the())).toBe(false)
+    ranger(); expect(mayDeleteInput(the())).toBe(true)
   })
 })
 
@@ -263,7 +263,7 @@ describe('why the filer may not, said truly to him and to the others (the final 
   })
   it('the note the server’s rules are translated from says it (D200; docs/data-model.md §11 word for word: perms.test.ts)', () => {
     expect(INPUT_FILER_NOTE).toContain('also after a scheduler has added people to it (D4239) and after I have taken myself out of it (D4492), but not once a scheduler has taken me out, who then becomes its filer (D759): I may create, change and delete it')
-    expect(INPUT_FILER_NOTE).toContain('an input that is neither mine alone nor filed by me is changed and deleted only by whoever filed it and an admin (D4239); from an input I am in I may always take myself out, and I add nobody to an input I did not file (D755, D763)')
+    expect(INPUT_FILER_NOTE).toContain('an input that is neither mine alone, nor filed by me, nor first filed for me alone is changed and deleted only by whoever filed it, the one it was first filed for alone, and an admin (D4239, D4665); from an input I am in I may always take myself out, and I add nobody to an input I may not change (D755, D763)')
     expect(INPUT_FILER_NOTE).not.toContain('put in by me')
   })
 })

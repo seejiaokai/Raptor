@@ -29,7 +29,7 @@ let IID = ''
 export const the = (): any => INPUTS.find((r: any) => r.iid === IID) ?? null
 export const iid = (): string => IID
 /** `who` signs in and files one input for these people; the bell is then emptied, so a test reads only what follows */
-export function filed(who: Who, people: readonly string[], over: Record<string, unknown> = {}): any {
+export function filed(who: Who | string, people: readonly string[], over: Record<string, unknown> = {}): any {
   signInAs(who)
   const had = new Set(INPUTS.map((r: any) => r.iid))
   expect(commitInput(null, draft(over), [...people]), 'the premise: filed').toBe(true)
@@ -52,17 +52,17 @@ export function approved(pid: string): void {
 export const MEETING = { type: 'Meeting', allday: false, half: '', sTime: '09:00', eTime: '10:00', title: 'Safety brief' }
 export const LEAVE = { type: 'LL', allday: true, half: '', sTime: '', eTime: '', title: '' }
 /** `who` saves it with exactly these people in it, through its window's own save */
-export function people(who: Who, want: readonly string[], over: Record<string, unknown> = {}): boolean {
+export function people(who: Who | string, want: readonly string[], over: Record<string, unknown> = {}): boolean {
   signInAs(who)
   return commitInput(the(), { ...draftOf(the()), ...over }, [...want])
 }
 /** `who` adds these to it (its bell lines dropped: they are the set-up's) */
-export function added(who: Who, more: readonly string[]): void {
+export function added(who: Who | string, more: readonly string[]): void {
   expect(people(who, [...idsOf(the()).map(String), ...more]), 'the premise: added').toBe(true)
   NOTICES.length = 0
 }
 /** `who` presses Delete on it */
-export function deleted(who: Who): boolean {
+export function deleted(who: Who | string): boolean {
   signInAs(who)
   return removeInput(the())
 }
