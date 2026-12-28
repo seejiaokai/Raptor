@@ -1,0 +1,211 @@
+// @vitest-environment jsdom
+import {beforeEach, afterAll, expect, it} from 'vitest'
+import * as core from '../tracker/app/core.js'
+import {setStorageImpl} from '../tracker/storage.js'
+import {setPeople, setGonePeople, getGonePeople} from '../tracker/people.js'
+import {Whiteboard} from '../storage/whiteboard'
+import {trackerTarget} from '../storage/adapters'
+import {wireRows} from '../state/persist'
+import {projectForTracker,deletedForTracker} from '../tracker/peoplewire'
+const C:any=core, W:any=window
+let wb:Whiteboard
+const board=document.createElement('div')
+const tick=()=>new Promise(r=>setTimeout(r,0))
+const settle=async()=>{await C.whenLoaded();await tick();await tick()}
+const reboot=async()=>{C.resetInitForTests(); await C.init();await settle();expect(C.ready).toBe(true)}
+const people:any=Object.fromEntries(Array.from({length:12},(_,i)=>['p'+i,{cs:'MAN'+i,seat:'FCP',q:'OCU'}]))
+async function push(){setPeople(projectForTracker(people) as any);setGonePeople(deletedForTracker(people));await settle()}
+async function del(id:string){people[id].archived=true; people[id].deleted=true;await push();expect(getGonePeople()).toContain(id)}
+beforeEach(async()=>{
+  C.resetInitForTests();wb=new Whiteboard()
+  for(const p of Object.values<any>(people)){delete p.archived;delete p.deleted}
+  wireRows(wb);setStorageImpl(trackerTarget(wb));board.id='board';document.body.appendChild(board)
+  await push();await C.init();await settle()
+})
+afterAll(()=>{board.remove();setStorageImpl(null)})
+async function answer(action:()=>Promise<any>,how:(m:string)=>any=()=>true){
+  const msgs:string[]=[]
+  let done=false
+  const p=action().finally(()=>{done=true})
+  for(let i=0;i<500&&!done;i++){
+    if(C.dlg){const m=C.dlg.msg;msgs.push(m);C.dlgClose(how(m))}
+    await tick()
+  }
+  expect(done,msgs.join(' ')).toBe(true);await p;await settle();return msgs
+}
+const addCourse=async(n:string)=>{await answer(C.addCourse,()=>n);expect(C.curCourseName()).toBe(n);return C.course}
+const blank=async(n:string)=>{await answer(C.addSyl,()=>n);expect(C.curSylName()).toBe(n);expect(C.SYL).toEqual([]);return C.curSylId()}
+const add=async(pid:string)=>{await answer(C.addStudent,()=>({pick:pid}));return C.roster.find((e:any)=>e.pid===pid).id}
+const raw=(k:string)=>C.storedRecordForTests('v3:'+k)
+const names=async(c:string,s:string)=>JSON.parse(await raw(c+':'+s+':roster')||'[]').map((e:any)=>e.pid)
+const event=async(id:string,save=true)=>{
+  expect(await C.saveSylText(JSON.stringify(id?[{id,type:'sim',seq:1,phase:'P',prereqs:[]}]:[]))).toBeNull()
+  if(save)expect(await C.persistSyl()).toBe(true)
+  await settle()
+}
+const mark=async(id:string,s:string)=>{C.setActive(id);C.openPop(s,{clientX:1,clientY:1});await C.popGrade('dco');await settle();expect(C.gradeOf(id,s)).toBe('dco')}
+function snapshot(){return wb.keys('tracker').sort().map(k=>[k,wb.get('tracker',k)])}
+const full=async()=>{await C.openCopy();C.setCopyOpt('students',true);return write()}
+async function write(){
+  const before=snapshot()
+  let text=''
+  W.__pickSaveForTests=async(name:string)=>({name,createWritable:async()=>({write:async(t:string)=>{text=t},close:async()=>{}})})
+  try{const msgs=await answer(C.saveCopyClick);expect(snapshot()).toEqual(before);return {file:text?JSON.parse(text):null,msg:msgs.join(' ')}}finally{delete W.__pickSaveForTests}
+}
+async function imp(file:any,asNew=''){
+  W.__pickOpenForTests=async()=>({name:'review.json',text:JSON.stringify(file)})
+  try{return (await answer(C.importClick,m=>m.startsWith('Name for')?asNew:asNew&&m.includes('already exists')&&m.includes('“'+asNew.slice(0,-4)+'”')?'__alt__':true)).join(' ')}
+  finally{delete W.__pickOpenForTests}
+}
+it('ordered choices, cancellations, undo, redo, no choices and students only',async()=>{
+  const c=await addCourse('ALPHA'),s=await blank('FIRST'),x=await add('p0')
+  await event('X');await mark(x,'X')
+  const before=snapshot()
+  await C.openCopy()
+  expect(Object.keys(C.copyPick).filter(k=>C.copyPick[k])).toEqual([s])
+  C.setCopyPickAll(false);C.setCopyPick(s,true);C.setCopyOpt('students',true)
+  expect(snapshot()).toEqual(before)
+  expect(await C.doUndo()).toBe(true);expect(C.gradeOf(x,'X')).toBeFalsy()
+  expect(await C.doRedo()).toBe(true);expect(C.gradeOf(x,'X')).toBe('dco')
+  C.setCopyOpt('students',false);expect((await write()).file.charts.order).toEqual([s])
+  await C.openCopy();C.setCopyOpt('students',true);C.setCopyPickAll(false)
+  expect(await write()).toMatchObject({file:null,msg:'Tick at least one syllabus.'})
+  C.setCopyOpt('charts',false)
+  const peopleOnly=(await write()).file
+  expect(peopleOnly.charts).toBeFalsy();expect(peopleOnly.students.byCourse[c].bySyllabus[s].marks[x].X.g).toBe('dco')
+  await C.openCopy();C.setCopyOpt('students',true);C.closeCopy()
+  const added=await blank('SECOND');await answer(C.renSyl,()=>'RENAMED')
+  await C.saveOrderList(C.orderedSylNames().reverse())
+  const ids=C.orderedSylIds()
+  const {file}=await full()
+  expect(file.charts.order).toEqual(ids);expect(file.charts.sylcat[0]).toMatchObject({id:added,name:'RENAMED'})
+  await C.openCopy();C.setCopyOpt('students',true);C.setCopyPick(s,false)
+  const partial=(await write()).file
+  expect(partial.charts.order).toEqual(ids.filter((k:string)=>k!==s))
+  expect(partial.students.byCourse[c].bySyllabus[s].marks[x].X.g).toBe('dco')
+  await answer(C.delSyl);expect(C.orderedSylIds()).not.toContain(added)
+  await C.openCopy();C.setCopyOpt('students',true);C.setCopyPickAll(true);C.setCopyOpt('students',false)
+  const charts=(await write()).file;expect(charts.charts.order).toEqual(C.orderedSylIds());expect(charts.students).toBeFalsy()
+})
+it('finished plus empty, archive stays, two starts, actual old and current backups both ways',async()=>{
+  const c=await addCourse('BRAVO'),s=await blank('DONE'),id=await add('p1')
+  await event('F');await mark(id,'F')
+  const b=await blank('BLANK');expect(await add('p1')).toBe(id);await add('p2')
+  await C.setLastCurr(id,'2026-01-02');await C.setEpw(id,7);C.openLullPicker(id);await C.lullDayClick('2026-01-02');await C.lullDayClick('2026-01-03')
+  const records=()=>Promise.all([s+':m:',b+':m:',b+':d:','pace:','lulls:'].map(k=>raw(c+':'+k+id)))
+  const before=await records();expect(before.every(Boolean)).toBe(true)
+  const old=(await full()).file
+  people.p2.archived=true;await push();expect(await names(c,b)).toEqual(['p1','p2'])
+  await del('p1');expect(await names(c,b)).toEqual(['p2']);expect(await names(c,s)).toEqual(['p1'])
+  expect(await records()).toEqual(before);expect(C.canUndo()).toBe(false)
+  const latest=(await full()).file
+  for(const file of [latest,old]){
+    expect(await imp(file)).toMatch(/students & marks restored/)
+    const n=file===old?'BRAVO2':'BRAVO1'
+    const newName='BLANK '+n.slice(-1)+'XX'
+    expect(await imp(file,newName)).toMatch(/students & marks restored/)
+    expect(C.sylIdOf(newName)).toBeTruthy();expect(await names(c,C.sylIdOf(newName))).toEqual(['p2'])
+    expect(await names(c,b)).toEqual(['p2']);expect(await names(c,s)).toEqual(['p1'])
+  }
+  await C.switchSyllabus(b);await event('Y',false);await C.doUndo();expect(C.SYL).toEqual([])
+  await C.doRedo();expect(C.SYL[0].id).toBe('Y');await C.persistSyl()
+  await reboot();await reboot();expect(await names(c,b)).toEqual(['p2']);expect(await names(c,s)).toEqual(['p1']);expect(await records()).toEqual(before)
+})
+it('events removed before delete versus after a finished delete',async()=>{
+  const c=await addCourse('CHARLIE'),s=await blank('CHANGING'),a=await add('p3'),b=await add('p4')
+  await event('ONE');await mark(a,'ONE');await mark(b,'ONE');await del('p3')
+  expect(await names(c,s)).toEqual(['p3','p4'])
+  await event('');await del('p4');await reboot();await reboot()
+  expect(await names(c,s)).toEqual(['p3'])
+})
+it('pre-delete backup with completed marks must not re-enrol a man removed from a now-empty chart',async()=>{
+  const c=await addCourse('DELTA'),s=await blank('EARLIER'),id=await add('p5');await add('p6')
+  await event('LAST');await mark(id,'LAST')
+  const old=(await full()).file
+  expect(old.students.byCourse[c].bySyllabus[s].marks[id].LAST.g).toBe('dco')
+  await event('');await del('p5');expect(await names(c,s)).toEqual(['p6'])
+  expect(await imp(old)).toMatch(/students & marks restored/);await reboot();await reboot()
+  expect(await names(c,s)).toEqual(['p6'])
+})
+it('full export with a built-in put away by import restores the live students',async()=>{
+  const c=await addCourse('ECHO'),s=await blank('VISIBLE'),x=await add('p7')
+  await event('E');await mark(x,'E')
+  const hidden=C.sylIdOf('2024');await C.switchSyllabus(hidden);await answer(C.delSyl)
+  await C.openCopy();C.setCopyPickAll(true);const earlier=(await write()).file
+  expect(earlier.charts.deleted).toContain(hidden)
+  await C.restoreHiddenSyl(hidden);await C.switchSyllabus(hidden);await event('');await add('p8');await add('p9')
+  await imp(earlier);expect(C.orderedSylIds()).not.toContain(hidden)
+  await del('p8');expect(await names(c,hidden)).toEqual(['p9'])
+  const {file,msg}=await full();expect(msg).toContain('a full backup')
+  expect(file.students.byCourse[c].bySyllabus[s].marks[x].E.g).toBe('dco')
+  await C.switchSyllabus(s);await answer(()=>C.removeStudent(x));expect(await names(c,s)).toEqual([])
+  const said=await imp(file);await reboot();await reboot()
+  expect(await names(c,s),said).toEqual(['p7'])
+})
+it('the gone-kept first-event test sequence actually undoes the event',async()=>{
+  const c=await addCourse('FOXTROT'),s=await blank('TEST UNDO')
+  const gone=await add('p10'),live=await add('p11')
+  C.setActive(gone);await settle();await del('p10')
+  expect(await names(c,s)).toEqual(['p11'])
+  await event('EV-1');await mark(live,'EV-1')
+  expect(C.canUndo()).toBe(true)
+  while(C.canUndo())await C.doUndo()
+  await settle();expect(C.gradeOf(live,'EV-1')).toBeFalsy()
+  expect(await names(c,s)).toEqual(['p11'])
+  expect(C.SYL.map((e:any)=>e.id)).toEqual([])
+})
+it('forced live catalogue change under Export must use displayed order and identities',async()=>{
+  await addCourse('GOLF')
+  const s=await blank('OPEN')
+  await C.openCopy();C.setCopyOpt('students',true)
+  await answer(C.renSyl,()=>'ALTERED')
+  await C.saveOrderList(C.orderedSylNames().reverse())
+  expect(C.copyOpen).toBe(true)
+  const all=C.orderedSylIds(),a=await write()
+  expect(a.file.charts.sylcat.find((e:any)=>e.id===s).name).toBe('ALTERED')
+  expect.soft(a.file.charts.order).toEqual(all)
+  await C.openCopy();C.setCopyOpt('students',true)
+  const fresh=await blank('MORE')
+  expect(C.copyPick[fresh]).toBeFalsy()
+  await C.switchSyllabus(s);await answer(C.delSyl)
+  expect(C.copyOpen).toBe(true)
+  const displayed=C.orderedSylIds().filter((id:string)=>C.copyPick[id])
+  const b=await write()
+  expect(b.file.charts.order).toEqual(displayed)
+  expect.soft(b.msg).toContain('NOT a full backup')
+  expect.soft(b.file.charts.deleted).toBeUndefined()
+  expect.soft(b.file.charts.flex).toBeUndefined()
+})
+it('pre-delete Add as new cannot put the deleted student back either',async()=>{
+  const c=await addCourse('HOTEL'),s=await blank('ORIGINAL'),x=await add('p0')
+  await event('SINGLE');await mark(x,'SINGLE')
+  const f=(await full()).file
+  await event('');await del('p0');expect(await names(c,s)).toEqual([])
+  expect(await imp(f,'ORIGINAL NEW')).toMatch(/students & marks restored/)
+  const t=C.sylIdOf('ORIGINAL NEW')
+  expect(t).toBeTruthy();await reboot();await reboot()
+  expect(await names(c,s)).toEqual([])
+  expect(await names(c,t)).toEqual([])
+})
+it('fresh store full round trip restores the hidden definition and students after Restore',async()=>{
+  const c=await addCourse('INDIA'),s=await blank('PRESENT'),x=await add('p6')
+  await event('NEW');await mark(x,'NEW')
+  const hidden=C.sylIdOf('2026');await C.switchSyllabus(hidden);await answer(C.delSyl)
+  await C.openCopy();C.setCopyPickAll(true);const earlier=(await write()).file
+  expect(earlier.charts.deleted).toContain(hidden)
+  await C.restoreHiddenSyl(hidden);await C.switchSyllabus(hidden);await event('MYEVENT');await add('p9')
+  await imp(earlier);expect(C.orderedSylIds()).not.toContain(hidden)
+  const {file,msg}=await full()
+  expect(msg).toContain('a full backup')
+  expect(file.students.byCourse[c].bySyllabus[hidden].roster[0].pid).toBe('p9')
+  const clean=new Whiteboard()
+  wireRows(clean);setStorageImpl(trackerTarget(clean))
+  await reboot()
+  expect(C.sylIdOf('PRESENT')).toBeFalsy()
+  const said=await imp(file);await reboot();await reboot()
+  expect(C.orderedSylIds()).not.toContain(hidden)
+  expect.soft(await names(c,s),said).toEqual(['p6'])
+  await C.restoreHiddenSyl(hidden);await C.switchSyllabus(hidden);await settle()
+  expect.soft(C.SYL.map((e:any)=>e.id).slice(0,3)).toEqual(['MYEVENT'])
+  expect.soft(await names(c,hidden)).toEqual(['p9'])
+})
