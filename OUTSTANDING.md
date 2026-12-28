@@ -324,7 +324,6 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [DB-STEP-FIRST-BOOT] — at the database step: the first boot must give every person already in the shared store a squadron.
 - [TRIM-SMALL-LEADS] — small leads kept from archived items: sightings never reproduced, tidiness notes, and one question for him (an admin’s bell line when a member files late).
 - [BACKLOG-STALE-WORDS] — about 60 open items still carry old status words ("not live", "after the multi-squadron build"); each is listed with what is true, to be put right as its job is taken up.
-- [LIVE-CHECK-EMPTY-LIST] — the shared live check calls a very big merge "notes alone", so it could say LIVE before the app is up; one line and its test.
 - [MSQ-S2-U7] — Admin → Users' last step: the note for a callsign held by another squadron's archived man ("Is this him?" / "Someone new"), ruled and drawn, not built; then the section's browser test file.
 - [UNDO-REFRESH-ANSWERS] — his ten answers of 19 Dec 26 on the grey Undo, the Refresh card, a waiting posting and an OIL award's blank lines (D4247–D4256), drawn; to build on the multi-squadron batch after [LW-UNDO-LANDING-GAPS].
 - [LAST-ADMIN-GUARD] — his D4280 of 20 Dec 26: any save that would leave a squadron with no admin able to sign in asks for a replacement first; drawings first, then a FULL check; after chats 485 and 486 have joined the batch.
