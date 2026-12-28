@@ -11944,9 +11944,12 @@ own rows are unchanged.
   shift the two are one event, so his SPARE standing by wears the edge his MAIN earns and OIL Earn shows the same on both;
   a tap on either switches his OIL for the shift. His cancelled SPARE row wears none and a tap on it takes nothing away, as
   on any flying line where he sits on two rows, one cancelled. Built 28 Dec 26: `ui/oilmode.ts oilItemOfKey`,
-  `oilev.ts spanDefault`; pinned by `ui/oilseatrow.test.tsx`. Two taps put back what stood, always: a credit given by
-  hand on the SPARE is still there once he leaves MAIN, a refusal on MAIN still there once he is back on it
-  (`toggleOilPerson`, `oild.kept`; every road in `ui/oiltwotaps.test.tsx`).) Green now means "this
+  `oilev.ts spanDefault`; pinned by `ui/oilseatrow.test.tsx`. Two taps are no tap: a tap away from the rule's answer
+  lays a decision on top, a tap back to it takes the top one off, and what lay under it stands again, however many
+  (`toggleOilPerson`, `oild.kept`; every road in `ui/oiltwotapsall.test.tsx`). So a credit given by hand on the SPARE
+  is still there once he leaves MAIN, a refusal on MAIN still there once he is back on it. A decision made while the
+  shift's own switch was on stays when the switch goes back, and on a published day it waits for the next amendment,
+  though no puck looks different (D24, D45).) Green now means "this
   row counted towards his day", which is what the mode already says when a puck is
   tapped off. The owner asked for this on being shown an ⓘ row wearing a bar: *"I
   thought the green should show for individual pucks on individual events?"* The

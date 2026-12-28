@@ -1713,8 +1713,8 @@ D450–D452:
      so a hand-over writes the request alone, and A → B → A cannot revive A's old refusal. **It is NOT dropped at the day's
      next save** (corrected — both reviewers of the phase-6 plan agree): kept inert, an Undo of the hand-over brings it
      back; dropped, the Undo would silently pay a man a scheduler had refused.
-     A decision tapped over the opposite one also says so (`oild.kept`, 28 Dec 26), so the next tap puts that one back: the
-     table's row for the switch needs that one yes/no beside its answer, voided with it, read by nothing else.
+     A decision tapped over others also says how many lie under it (`oild.kept`, 28 Dec 26), so taps can put them back one by
+     one: the table's row for the switch needs that whole number beside its answer, voided with it, read by nothing else.
    - **A callsign rename, Quals, an archive, a SANS move, an OIL award:** their own tables only.
    So a Delete or a posting never waits for a held day and never fails because of one.
 10. **No lock outside the schedule** — Inputs, the Leave War, Quals, the Tracker and the planning calendar keep the

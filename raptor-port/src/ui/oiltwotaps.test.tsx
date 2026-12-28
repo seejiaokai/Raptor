@@ -3,8 +3,7 @@
    steps, from a man on SPARE alone (the rule says no) and from one on MAIN and SPARE (the rule says yes). "M" moves the
    rule: MAIN given or taken away. "T" is a tap on his puck. At every state reached:
      1. a tap changes what his puck shows;
-     2. two taps leave the decision, and the day's compared key, as they were — and the stored day byte for byte, bar a
-        memory that was already void (its decision says what the rule says);
+     2. two taps leave the day's compared key as it was, and the stored day byte for byte;
      3. after the two taps the OIL is the same whichever way his rows go next;
      4. nothing is remembered without a decision beside it, and somebody nobody decided about has nothing stored. */
 import { expect, it } from 'vitest'
@@ -37,14 +36,6 @@ const put = (s: string, main: boolean) => {
   shift().aircraft[0].p = main ? MAN : ''
   settleWorld()
 }
-/* the memory is void where its decision says what the rule says */
-const voidMem = () => {
-  const d: any = DAYS[SAT].oild, dec = d && d.people && d.people[key()]
-  if (!d || !d.kept || d.kept[key()] !== 1 || !dec) return false
-  const rule = onMain()          // MAIN and SPARE: the rule says yes; SPARE alone: no
-  return (dec === 'allow') === rule
-}
-const bare = (s: string) => { const v = JSON.parse(s); if (v) delete v.kept; return JSON.stringify(v) }
 function world(main: boolean) {
   signInAs('hunter')
   setPage('editsched')
@@ -76,7 +67,7 @@ for (const main of [false, true]) it(`every road of seven steps, starting ${main
     const at = `${stored()} ${onMain()}`
     if (seen.has(at)) continue
     seen.add(at)
-    const was = stored(), wasMain = onMain(), wasShown = shown(), wasFig = figure(), wasKey = oilDecisionsKey(DAYS[SAT].oild), wasVoid = voidMem()
+    const was = stored(), wasMain = onMain(), wasShown = shown(), wasFig = figure(), wasKey = oilDecisionsKey(DAYS[SAT].oild)
     const d: any = DAYS[SAT].oild
     /* 4 */
     if (d && d.kept) for (const k of Object.keys(d.kept)) expect(d.people && d.people[k], `${road}: remembered beside a decision`).toBeTruthy()
@@ -90,8 +81,7 @@ for (const main of [false, true]) it(`every road of seven steps, starting ${main
     expect(shown(), `${road}: two taps`).toBe(wasShown)
     expect(figure(), `${road}: two taps, the figure`).toBe(wasFig)
     expect(oilDecisionsKey(DAYS[SAT].oild), `${road}: two taps, the compared key`).toBe(wasKey)
-    if (wasVoid) expect(bare(stored()), `${road}: two taps, stored (a void memory aside)`).toBe(bare(was))
-    else expect(stored(), `${road}: two taps, stored`).toBe(was)
+    expect(stored(), `${road}: two taps, stored`).toBe(was)
     /* 3 */
     move()
     expect(figure(), `${road}: two taps, then his rows change`).toBe(figMoved)
@@ -99,7 +89,7 @@ for (const main of [false, true]) it(`every road of seven steps, starting ${main
     put(was, wasMain); tap(); const one = stored(); tap(); tap()
     expect(stored(), `${road}: three taps are one`).toBe(one)
     tap()
-    if (!wasVoid) expect(stored(), `${road}: four taps are none`).toBe(was)
+    expect(stored(), `${road}: four taps are none`).toBe(was)
   }
   /* nobody decided about him: nothing stored after two taps */
   world(main); tap(); tap()

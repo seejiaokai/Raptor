@@ -373,7 +373,7 @@ function tidyDay(d: any): void {
   /* a holding stamp lives only beside its decision (phase 6 (a)) */
   if (dec.pa) for (const k of Object.keys(dec.pa)) if (!dec.people || dec.people[k] == null) delete dec.pa[k]
   if (dec.pa && !Object.keys(dec.pa).length) delete dec.pa
-  /* what a decision was tapped over is remembered only beside it (toggleOilPerson) */
+  /* how many decisions lie under one is counted only beside it (toggleOilPerson) */
   if (dec.kept) for (const k of Object.keys(dec.kept)) if (!dec.people || dec.people[k] == null) delete dec.kept[k]
   if (dec.kept && !Object.keys(dec.kept).length) delete dec.kept
   if (dec.people && !Object.keys(dec.people).length) delete dec.people
@@ -442,63 +442,66 @@ export function toggleOilItem(di: any, item: string): boolean {
   return !oilItemMasked(di, item)
 }
 
-/** Toggle ONE MAN on ONE item — the three-state write (§9.1). It records `deny`
- *  or `allow` only where that differs from the ordinary rule; where the tap
- *  merely restores the rule's own answer the override is REMOVED instead, so the
- *  member's word comes back and the record stays as small as the decision is.
+/** HOW MANY EARLIER DECISIONS LIE UNDER THE ONE THAT STANDS (`kept`). Storage is untrusted: anything but a whole number of
+ *  1 or more reads as none. */
+const underOf = (dec: OilDecisions, k: string): number => {
+  const n = dec.kept && dec.kept[k]
+  return typeof n === 'number' && Number.isInteger(n) && n > 0 ? n : 0
+}
+
+/** Toggle ONE MAN on ONE item — the three-state write (§9.1).
  *
- *  TWO TAPS PUT BACK WHAT STOOD (D24, D103; redesigned 28 Dec 26 after two halves of one fault: the look-back's OIL walk,
- *  find B7, and its three blind reads). The rule moves under a decision (a MAIN given or taken away, FLIES ticked), so a
- *  decision can come to say the same as the rule: a credit given on SPARE alone, on MAIN too since; a refusal on MAIN, on
- *  SPARE alone since. Tapped away, it cannot be told from no decision at all, and the tap back stored nothing: the credit,
- *  or the refusal, was gone with no word. So the decision tapped over it says so (`kept`), one level deep. Four cases:
- *    nothing stands ............................ the opposite of the rule is stored;
- *    a decision stands and agrees with the rule . the opposite, remembering it;
- *    …stands against the rule, remembering ..... the one it was tapped over, back;
- *    …stands against the rule, alone ........... nothing stored, the rule answers again.
- *  `stood` is the decision AS IT STANDS (personDecision), so one voided by a hand-over is never brought back. Every road
- *  of taps and moves: oiltwotaps.test.tsx. */
+ *  TWO TAPS ARE NO TAP (D24, D45, D103; the third design of it, 28 Dec 26). THE RULE is what he earns with nothing decided;
+ *  it moves under a decision (MAIN given or taken away, FLIES ticked, the line switched on). So every tap is one of two, and
+ *  each is the other's exact reverse:
+ *    AWAY FROM THE RULE — a decision is laid on top. What stood under it stays there, counted in `kept`.
+ *    BACK TO THE RULE — the decision on top comes off, and what lay under it stands again: the opposite decision, or nothing.
+ *  A decision is only ever laid over one that agrees with the rule, so it is always the opposite of the one below: the pile
+ *  alternates, and its height is all there is to store. ANY FIXED DEPTH FAILS: refused, credited over it, tapped off and on —
+ *  a memory of one gave the credit back without the refusal under it, and the person earned where their neighbour did not.
+ *  Nothing has to be told when the rule moves, which is what lets a hand-over or an answer write no day at all (D450).
+ *
+ *  `stood` is the decision AS IT STANDS (personDecision): one voided by a hand-over is nothing, so a tap lays its decision on
+ *  nothing and never brings the void one back. Every road: oiltwotapsall.test.tsx. */
 export function toggleOilPerson(di: any, person: any, item: string): boolean {
   if (!item || !person) return false
-  /* A TAP UNDER A MASK MUST NOT REWRITE WHAT THE MASK HIDES (Astra + Fable,
-     21 Sep 26 — both found it independently, and it is the sharpest bug in the
-     mode). The blanket and the item switch MASK the decisions beneath them
-     (§9.1); `oilPersonOn` therefore answers false for every man under one,
-     whatever his own decision says. Reading that masked false back as the man's
-     own answer meant a tap DELETED a stored `deny` — or wrote an `allow` over a
-     member's own No — while the puck stayed dim and said nothing. Lift the mask
-     weeks later and he earns a day nobody granted him.
+  /* A TAP UNDER A MASK MUST NOT REWRITE WHAT THE MASK HIDES (21 Sep 26). The
+     blanket and the item switch MASK the decisions beneath them (§9.1);
+     `oilPersonOn` therefore answers false for every man under one, whatever his
+     own decision says. Reading that masked false back as the man's own answer
+     meant a tap DELETED a stored `deny` — or wrote an `allow` over a member's own
+     No — while the puck stayed dim and said nothing. Lift the mask weeks later
+     and he earns a day nobody granted him.
      The guard sits BEFORE decOf so a masked tap does not even mint an empty
      record. The board refuses the gesture and says which mask is on; this is the
      writer's own belt, so no future caller can repeat it. */
   if (oilItemMasked(di, item)) return false
-  const want = !oilPersonOn(di, person, item)
-  const stood = personDecision(evOf(di), String(person), item)
-  /* the read above and the guards before it run OUTSIDE the command; only the
+  const ev = evOf(di), want = !oilPersonOn(di, person, item)
+  const stood = personDecision(ev, String(person), item)
+  const back = want === effectiveDefault(di, ev, String(person), item)
+  /* the reads above and the guards before them run OUTSIDE the command; only the
      write is inside it, so a refused tap leaves nothing to undo */
   schedWrite(SCHED_TYPES.oil, () => {
-    const dec = decOf(di)
-    const dflt = effectiveDefault(di, evOf(di), String(person), item)
+    const dec = decOf(di), k = `${person}|${item}`
     dec.people = dec.people || {}
-    const k = `${person}|${item}`
-    const over = !!stood && (stood === 'allow') !== dflt    // a decision stands, and says other than the rule
-    const mem = over && !!dec.kept && dec.kept[k] === 1     // …and was tapped over the opposite decision
-    if (dec.kept) delete dec.kept[k]                        // spent by every tap on this puck
-    if (over && !mem) delete dec.people[k]
-    else {
-      if (stood && !over) { dec.kept = dec.kept || {}; dec.kept[k] = 1 }
-      dec.people[k] = want ? 'allow' : 'deny'
-      /* A DECISION ABOUT A REQUEST SAYS WHICH HOLDING OF IT IT WAS MADE UNDER ([DB-READINESS] group A, phase 6 (a)) —
-         the request's hand-over count now. It is void once the request has LEFT the man it names since then (the
-         request's `leftAt`, written by the hand-over — engine/oilev.ts pruneHandedOverDecisions): handing it away and
-         back cannot bring it back to life. A man the scheduler put on the row as an extra (D18) keeps his refusal when
-         the request is handed TO him (it never left him — Fable's red team of the phase-6 plan, F2), and loses it once
-         it leaves him, exactly as the old write-side clear decided. A row item (`r:`) has no holder to change. */
-      if (item.startsWith('i:')) {
-        const inp: any = (INPUTS as any[]).find(r => r && String(inpId(r)) === item.slice(2))
-        dec.pa = dec.pa || {}
-        dec.pa[k] = Number((inp && inp.hand) || 0)
-      }
+    /* how many will lie under what is on top after this tap; below none, nothing is left on top either */
+    const under = back ? underOf(dec, k) - 1 : stood ? underOf(dec, k) + 1 : 0
+    if (under < 0) delete dec.people[k]
+    else dec.people[k] = want ? 'allow' : 'deny'
+    if (under > 0) (dec.kept = dec.kept || {})[k] = under
+    else if (dec.kept) delete dec.kept[k]
+    /* A DECISION ABOUT A REQUEST SAYS WHICH HOLDING OF IT IT WAS MADE UNDER ([DB-READINESS] group A, phase 6 (a)) —
+       the request's hand-over count now. It is void once the request has LEFT the man it names since then (the
+       request's `leftAt`, written by the hand-over — engine/oilev.ts pruneHandedOverDecisions): handing it away and
+       back cannot bring it back to life. A man the scheduler put on the row as an extra (D18) keeps his refusal when
+       the request is handed TO him (it never left him — the phase-6 plan, F2), and loses it once it leaves him, exactly
+       as the old write-side clear decided. A row item (`r:`) has no holder to change.
+       One stamp for the whole pile: it was all made while he held it, and whatever voids it sets a holding above today's,
+       so a stamp renewed by a tap and one left alone are never told apart. */
+    if (under >= 0 && item.startsWith('i:')) {
+      const inp: any = (INPUTS as any[]).find(r => r && String(inpId(r)) === item.slice(2))
+      dec.pa = dec.pa || {}
+      dec.pa[k] = Number((inp && inp.hand) || 0)
     }
     tidy(di)
     afterSchedMutate()

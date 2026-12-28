@@ -80,6 +80,9 @@ Also passing with the design: `board`, `refusal`, `twotaps`, `twotaps-live`, `oi
 
 **Cause.** The rule "the second tap of a double tap presses nothing on what arrives" was hung on one button of the note, when it belongs to the note's arriving and leaving.
 
+**The two taps (piece 1) CHANGED too:** one remembered decision was not enough, so `kept` counts them. Two fresh redesigns, blind to each other (D4597),
+reached the same count; the one built is `ui/oilmode.ts toggleOilPerson`, its proof `ui/oiltwotapsall.test.tsx`, and the other's proof passed on it.
+
 **CHANGED the same day, after the fix round's reads:** the two calls are handed to the hook by `OilLeftNote.tsx` alone (`oncePress`). In the hook they
 stood on the Approvals page too and ate a quick press on a neighbouring line, which that page's own guard spares (D4036, D4062).
 

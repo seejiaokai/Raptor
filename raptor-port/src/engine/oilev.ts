@@ -83,10 +83,12 @@ export interface OilDecisions {
    *  (pruneHandedOverDecisions), so handing a request on writes no day at all — and A → B → A cannot bring A's old refusal
    *  back. A `people` entry with no `pa` entry reads as made under the first holding (0). */
   pa?: Record<string, number>
-  /** `<personId>|<itemKey>` → 1: the decision beside it was tapped over the OPPOSITE decision, which the next tap puts back
-   *  (ui/oilmode.ts toggleOilPerson, the one place that reads it; 28 Dec 26). A memory, never a decision: nobody is credited
-   *  or refused from it and oilDecisionsKey does not read it, so it is no change to a day. It lives only beside its decision. */
-  kept?: Record<string, 1>
+  /** `<personId>|<itemKey>` → HOW MANY EARLIER DECISIONS LIE UNDER THE ONE IN `people`: 1 or more, absent = none. Each was
+   *  tapped over by its opposite, so they alternate, and this one number is all that stood before, whole: a credit with 2 is a
+   *  credit, over a refusal, over a credit. Written and read by ui/oilmode.ts toggleOilPerson alone. A memory, never a
+   *  decision: nobody is credited or refused from it, and oilDecisionsKey does not read it, so it is no change to a day.
+   *  It lives only beside its decision and is void with it. */
+  kept?: Record<string, number>
 }
 
 /* ---- the derived halves (issued snapshots only) -------------------------- */
