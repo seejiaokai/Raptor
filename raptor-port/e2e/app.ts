@@ -342,7 +342,7 @@ export interface TapHeard { what: 'pointerdown' | 'pointerup' | 'click'; id: num
 export interface TapTrace { heard: TapHeard[]; goneAfter: number | null }
 
 /* A FINGER'S DOUBLE TAP, SAID IN THE BROWSER'S OWN TIME ([LW-APPROVALS-PHONE-FLAKE], its second part — 28 Dec 26). Two presses at
-   one point, the second landing `gap` ms after the first, each lifted 50 ms after it lands. Every event carries the time it was
+   one point (`second`: the second at a point of its own), the second landing `gap` ms after the first, each lifted 50 ms after it lands. Every event carries the time it was
    MADE (the `timestamp` of the browser's own input command), so the gap is the gesture's and no machine's: a slow runner hears
    the presses late, as a slow tablet does, and they are still a double tap. NOTHING OF THE PAGE IS READ BETWEEN THE TWO — a
    read waits for the page, and on GitHub's slower machines the old helper's two reads made its "double tap" two taps 0.7 to
@@ -358,7 +358,7 @@ export interface TapTrace { heard: TapHeard[]; goneAfter: number | null }
    second that never came, left every line of the callers green, and no second tap had met the guard). Each press, lift and
    click is noted by the page as it hears it, ahead of the app's own listeners, and nothing is changed by the noting:
    `tapTrace` reads it once both taps are over, `secondTapMet` asks it. */
-export async function fingerDoubleTap(page: Page, p: { x: number; y: number }, gone: string, gap = 200) {
+export async function fingerDoubleTap(page: Page, p: { x: number; y: number }, gone: string, gap = 200, second = p) {
   await page.evaluate(sel => {
     const w = window as any
     w.__tapsOff?.()
@@ -387,12 +387,12 @@ export async function fingerDoubleTap(page: Page, p: { x: number; y: number }, g
   }, gone)
   const cdp = await page.context().newCDPSession(page)
   const t0 = Date.now()
-  const send = async (type: 'touchStart' | 'touchEnd', ms: number) => {
+  const send = async (type: 'touchStart' | 'touchEnd', ms: number, at = p) => {
     await new Promise<void>(r => setTimeout(r, Math.max(0, t0 + ms - Date.now())))
-    await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchStart' ? [{ x: p.x, y: p.y }] : [], timestamp: (t0 + ms) / 1000 })
+    await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchStart' ? [{ x: at.x, y: at.y }] : [], timestamp: (t0 + ms) / 1000 })
   }
   /* each goes at its own time, none waiting for the page's answer to the one before */
-  await Promise.all([send('touchStart', 0), send('touchEnd', 50), send('touchStart', gap), send('touchEnd', gap + 50)])
+  await Promise.all([send('touchStart', 0), send('touchEnd', 50), send('touchStart', gap, second), send('touchEnd', gap + 50)])
   await cdp.detach()
   /* the page has heard both lifts: what the second tap does, it does from here on */
   await page.waitForFunction(() => (window as any).__lifts >= 2)
@@ -469,6 +469,19 @@ export async function busyAfterItGoes(page: Page, gone: string, ms: number) {
     })
     seen.observe(document.documentElement, { childList: true, subtree: true })
   }, { sel: gone, ms })
+}
+/** …and held busy, once, AS IT HEARS A FINGER LAND: for `ms`. A finger's click is made only once the page has answered its touch, so
+ *  the second tap of a double tap is then heard — down, and past about a quarter of a second lifted too — BEFORE the first tap's
+ *  click (measured in Chromium, 29 Dec 26: busy 0.26 s and more, 11 of 11). */
+export async function busyAtThePress(page: Page, ms: number) {
+  await page.evaluate(ms => {
+    const hold = () => {
+      window.removeEventListener('pointerdown', hold, true)
+      const until = performance.now() + ms
+      while (performance.now() < until) { /* busy */ }
+    }
+    window.addEventListener('pointerdown', hold, true)
+  }, ms)
 }
 /** …and held busy, once, between a finger's lift and the click the browser makes of it: for `ms`, as the page hears the lift. */
 export async function busyBeforeTheClick(page: Page, ms: number) {

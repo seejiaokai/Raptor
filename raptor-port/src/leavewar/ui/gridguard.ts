@@ -10,7 +10,7 @@
 import { useEffect, useLayoutEffect, useRef } from 'react'
 import { eatAnswerTwin } from '../../ui/AskCard'
 
-/* WHERE A PRESS COUNTS AS INSIDE A WINDOW — read by `Matrix`'s press listener. The guard arms only for a window closed
+/* WHERE A PRESS COUNTS AS INSIDE A WINDOW — asked by `Matrix`'s guard of what stood round each press (ui/presses.ts). The guard arms only for a window closed
    by a press inside it (a tap beside it, on the grid, is the grid's own — the built guard's N1): every Leave War window
    is a `.bidsheet` (Sheet.tsx — the Required panel and rename form, New period and Open for bidding among them); the
    event box is its own small box (`.evpeek`); the day panel the app's movable window (`.lwday`); the Required number pad
@@ -18,8 +18,8 @@ import { eatAnswerTwin } from '../../ui/AskCard'
    (`.appr-slim`) and the scheduler's Calendar window, opened from ⚙ (`.dayswin`) — the two blind reads of 15 Nov 26. */
 export const WINDOW_PRESS = '.bidsheet, .evpeek, .lwday, .flypad, .umlist, .mv-banner, .appr-slim, .dayswin'
 
-/* HAS A KEY GONE DOWN SINCE THAT PRESS (Astra's F1, 15 Nov 26)? A window closed by a key leaves no press to guard (the built guard's N2). `Matrix`
-   keeps the count with each press, and a press whose count has moved on closed nothing since. A count, not a time. It is the app's one Escape
+/* HAS A KEY GONE DOWN SINCE THAT PRESS (Astra's F1, 15 Nov 26)? A window closed by a key leaves no press to guard (the built guard's N2). The
+   app's record of presses (ui/presses.ts) keeps the count with each, and a press whose count has moved on closed nothing since. A count, not a time. It is the app's one Escape
    list that counts, before it answers (ui/sheetfocus.ts keysDown): a listener of this file's own was heard after it, when the number pad
    had already gone and the guard had asked, so a day he meant to open was eaten (23 Dec 26). */
 export { keysDown as keyCount } from '../../ui/sheetfocus'

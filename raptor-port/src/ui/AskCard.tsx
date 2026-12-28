@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { madeAt } from './madeat'
+import { pressNow, pressOf, pressesSince, resetPresses, type Press as MadePress } from './presses'
 import { onAnswered, useStands } from './sheetfocus'
 
 /* A QUESTION HANGS FROM THE CONTROL PRESSED (owner D1626, 3 Nov 26 — "if u want to close, you position your hand to reach
@@ -169,11 +170,19 @@ const ANSWER_TWIN_MS = 500
 let answerOff: (() => void) | null = null
 // eslint-disable-next-line react-doctor/only-export-components -- it reads the press this file's own twin rule keeps (lastPress, live); moved out, that press record would have to leave its one home and be shared by two files
 export function eatAnswerTwin(stood?: (e: PointerEvent) => boolean): void {
+  /* THE SECOND TAP MAY ALREADY BE DOWN (the cause read of 29 Dec 26; ui/presses.ts). A finger's click is made only once the page has answered its
+     touch, so on a busy page the second press's down, and sometimes its lift, are heard before the first press's click (measured in Chromium, the
+     page busy 0.2 to 0.4 s at the first press). Then the newest press is not the one that answered: it was still down and nothing was armed, or it
+     had let go and was itself taken for the answer, and its click pressed what arrived. So the answer is put down to the press being heard, and a
+     press made after it that still waits for its click is the second tap: `eatSecond`. After a card's answer a third is his own, as ever; where
+     something came in its place (`stood`) a third is eaten too, that second one still down or not. */
+  const answer = pressNow(), second = answer && answer.up !== null ? pressesSince(answer)[0] : undefined
+  if (second) { eatSecond(second, controlOf(second.path[0])); if (!stood) return }
   /* (asked again for the same answer, or after its press is over: nothing changes) */
   const p = lastPress
-  if (!p || p.end === null || live !== p) return
+  if (!p || (!second && (p.end === null || live !== p))) return
   answerOff?.()
-  let until = p.end + ANSWER_TWIN_MS
+  let until = (p.end ?? 0) + ANSWER_TWIN_MS
   if (stood) {
     const seen = () => { until = performance.now() + ANSWER_TWIN_MS }
     seen(); requestAnimationFrame(seen)
@@ -200,6 +209,30 @@ export function eatAnswerTwin(stood?: (e: PointerEvent) => boolean): void {
   window.addEventListener('pointerdown', down, true)
   window.addEventListener('keydown', key, true)
 }
+/* A PRESS THAT WENT DOWN BEFORE THE FIRST ONE'S CLICK WAS HEARD, its lift or its click still to come: the first of those that lands on anything but
+   `spare` is eaten, and the rest of the press with it (`swallowRest`). `spare`, at an answer: the control it went down on. Where that stands under
+   it yet it is pressed as ever (Undo pressed twice); where it does not, what he pressed has gone from under his finger. At a card just raised: none
+   (useOffCard). Watched until its click, or until the next press goes down: its lift may fall on the control and its click on what came. Till
+   then a mouse press is its tap's own, made with its click (refused: a box that came takes no keys). */
+const CONTROL = 'button, a, input, select, textarea, label, [role="button"]'
+const controlOf = (n: unknown): Element | null => (n instanceof Element ? n.closest(CONTROL) ?? n : null)
+const OF_A_TAP = ['pointerdown', 'pointerup', 'mousedown', 'click'] as const
+let secondOff: (() => void) | null = null
+function eatSecond(b: MadePress, spare: Element | null): void {
+  secondOff?.()
+  const judge = (e: Event) => {
+    if (e.type === 'pointerdown') return off()
+    if (e.type !== 'mousedown' && pressOf(e) !== b) return
+    if (spare && controlOf(e.target) === spare) { if (e.type === 'click') off(); return }
+    off()
+    e.stopPropagation()
+    if (e.type !== 'pointerup') e.preventDefault()
+    swallowRest(b.id)
+  }
+  const off = () => { if (secondOff === off) secondOff = null; for (const t of OF_A_TAP) window.removeEventListener(t, judge, true) }
+  secondOff = off
+  for (const t of OF_A_TAP) window.addEventListener(t, judge, true)
+}
 /* EVERY QUESTION'S ANSWER, NOT "DISCARD"'S ALONE (walks W2 and W3, 23 Dec 26: "Keep editing" twice switched on what stood under it, "Back" twice
    changed the day behind): the app's one list says when a thing that took the page away was closed by a press in it, a card, a question
    sheet, a window with a shade */
@@ -211,11 +244,13 @@ onAnswered(() => eatAnswerTwin())
 // eslint-disable-next-line react-doctor/only-export-components -- the eater's own off switch, beside the eater whose state it ends (answerOff lives only here)
 export function resetAnswerTwin(): void {
   answerOff?.()
+  secondOff?.()
   restOff?.()
   /* …and the press heard last: in the app it raises nothing once its turn of the page's work is over, and every click has a press of its own;
      one test follows another inside that turn, and some click with no press before it */
   lastPress = null
   live = null
+  resetPresses()
 }
 
 /* NOTHING MOVES BEHIND A QUESTION BEFORE HIS ANSWER (G1-fix2 item 14 — the full check's C-G07(i) on a desktop and a phone,
@@ -270,6 +305,11 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
     /* the raising press, then each press that made it again at once. Any other press ends it */
     let rep: Press | null = raiser
     let twinChecked = false
+    /* …AND THE SECOND TAP ALREADY DOWN AS THE CARD CAME UP (29 Dec 26; ui/presses.ts): on a busy page it is heard before the click that raised the
+       card, so no press goes down for this to hear, and its click answered the card come under the finger. He made it before there was a card to
+       see: it answers nothing and presses nothing, wherever it falls, and it is that press made again, so a third at once answers nothing either */
+    const by = pressNow(), early = by ? pressesSince(by)[0] : undefined
+    if (early) { eatSecond(early, null); rep = lastPress; twinChecked = true }
     const again = (p: Press | null, e: PointerEvent, from: number, ms: number): boolean =>
       !!p && p.end !== null && e.pointerType === p.kind && e.button === p.button
       && madeAt(e) - from < ms && Math.hypot(e.clientX - p.x, e.clientY - p.y) < DOUBLE_PX

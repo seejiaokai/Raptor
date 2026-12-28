@@ -14,7 +14,7 @@
    The phone project only (an iPhone by touch), as the built guard's; Open for bidding is also driven at a tablet's width
    by touch, the one place its window leaves the grid under its ✕. */
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { afterTheMoment, busyAfterItGoes, busyBeforeTheClick, elevenCounters, fingerDoubleTap, lwRole, openLeaveWar, openManning, raptorRole, secondClickHeard, secondTapMet, tapTrace, type SecondTap } from './app'
+import { afterTheMoment, busyAfterItGoes, busyAtThePress, busyBeforeTheClick, elevenCounters, fingerDoubleTap, lwRole, openLeaveWar, openManning, raptorRole, secondClickHeard, secondTapMet, tapTrace, type SecondTap } from './app'
 
 const T = (id: string) => `[data-testid="${id}"]`
 const isPhone = () => test.info().project.name === 'lw-phone'
@@ -351,6 +351,71 @@ test('Open for bidding\'s ✕ on a tablet\'s width, tapped again 0.58 s later wh
   expect(await dayUnder(page, T('open-dates-close'))).toMatch(OPENS)
   await busyAfterItGoes(page, T('open-dates-close'), 700)
   await guarded(page, T('open-dates-close'), 'Open for bidding\'s ✕, the second tap 0.58 s after the first', 'grid', 0.5, 580)
+})
+
+/* THE SECOND TAP HEARD BEFORE THE FIRST TAP'S CLICK (29 Dec 26, chat 648; src/ui/presses.ts). The page busy as it hears the first
+   finger land: the browser makes that finger's click only once the page has answered, so the second finger's down and lift are heard
+   first. The guard took the newest press for the one that closed the window. On the ✕ itself Chromium's click still said its lift's
+   time and was eaten; a finger a little off the ✕, on the open grid beside the panel, was "a press on the grid": nothing was
+   guarded, and the date heading 31 px above the ✕'s middle opened the day panel again. Each test asks that the browser did send that
+   order: the second finger landed while the panel still stood. */
+const landedBeforeItWent = async (page: Page) => {
+  const second = (await tapTrace(page)).heard.filter(h => h.what === 'pointerdown')[1]
+  expect(second?.there, 'the second finger was heard to land before the panel went').toBe(true)
+}
+test('the day panel\'s ✕ double-tapped, the page busy 0.4 s as it hears the first finger land: nothing opens behind it', async ({ page }) => {
+  await page.locator(T('head-2026-01-12')).tap()
+  await expect(page.locator(T('win-lwday'))).toBeVisible()
+  await page.waitForTimeout(650)
+  expect(await dayUnder(page, T('win-lwday-x'))).toMatch(OPENS)
+  await busyAtThePress(page, 400)
+  await guarded(page, T('win-lwday-x'), 'the day panel\'s ✕, the second tap heard before the first click', 'grid')
+  await landedBeforeItWent(page)
+})
+
+test('the day panel\'s ✕ tapped, then the open grid within 32 px of it, the page busy 0.4 s as it hears the first finger land: what stands beside the ✕ stays shut', async ({ page }) => {
+  await page.locator(T('head-2026-01-12')).tap()
+  await expect(page.locator(T('win-lwday'))).toBeVisible()
+  await page.waitForTimeout(650)
+  /* a point on the ✕ and a point within 32 px of it that is the open grid's, something a tap opens standing there (on a phone the date
+     heading above the panel, 31 px from the ✕'s middle): the page moved until there is one */
+  type Hit = { p: { x: number; y: number }; q: { x: number; y: number }; id: string }
+  const find = (): Promise<Hit | null> => page.evaluate(({ sel, opens }) => {
+    const b = document.querySelector(sel)!.getBoundingClientRect(), R = new RegExp(opens)
+    /* (a finger on the ✕ a third of the way in from an edge, never on the edge itself: Chromium sends an edge tap's click to the panel) */
+    for (const px of [b.left + b.width / 2, b.left + b.width / 3, b.right - b.width / 3]) for (const py of [b.top + b.height / 2, b.top + b.height / 3, b.bottom - b.height / 3])
+      for (const [dx, dy] of [[0, -28], [28, 0], [-28, 0], [0, 28], [20, -20], [-20, -20], [20, 20], [-20, 20], [0, -31], [31, 0]] as const) {
+        const on = document.elementFromPoint(px, py), q = document.elementFromPoint(px + dx, py + dy)
+        if (!on?.closest(sel) || !q?.closest('.mx') || q.closest('.bidsheet, .evpeek, .floatwin, .flypad, .flyedit, .umlist, .mv-banner, .appr-slim')) continue
+        const id = q.closest('[data-testid]')?.getAttribute('data-testid') ?? ''
+        if (R.test(id)) return { p: { x: px, y: py }, q: { x: px + dx, y: py + dy }, id }
+      }
+    return null
+  }, { sel: T('win-lwday-x'), opens: OPENS.source })
+  let hit: Hit | null = null
+  for (let i = 0; i < 40 && !hit; i++) {
+    hit = await find()
+    if (!hit) { await page.evaluate(() => window.scrollBy(0, 19)); await page.waitForTimeout(40); continue }
+    /* (read again once the page and the panel have come to rest: a point read as they moved is not where a finger would land) */
+    await page.waitForTimeout(400)
+    const again = await find()
+    if (!again || again.id !== hit.id || Math.abs(again.p.y - hit.p.y) > 0.5 || Math.abs(again.p.x - hit.p.x) > 0.5) hit = null
+  }
+  expect(hit, 'something a tap opens, on the open grid within 32 px of the ✕').not.toBeNull()
+  await busyAtThePress(page, 400)
+  await fingerDoubleTap(page, hit!.p, T('win-lwday-x'), 200, hit!.q)
+  await secondClickHeard(page, 'grid')
+  await page.waitForTimeout(700)
+  const opened = await openNow(page)
+  const trace = await tapTrace(page)
+  secondTapMet(trace, 'grid', 'the day panel\'s ✕, then the grid beside it')
+  await landedBeforeItWent(page)
+  expect(trace.heard.filter(h => h.what === 'pointerdown')[1]!.on, 'the second finger landed beside the ✕').toBe(hit!.id)
+  expect(opened, `the second tap, on ${hit!.id} beside the ✕, opens nothing`).toEqual([])
+  /* the place is live, and his once the moment has passed */
+  await afterTheMoment(page)
+  await page.touchscreen.tap(hit!.q.x, hit!.q.y)
+  await expect.poll(() => openNow(page), { message: `a tap on ${hit!.id} after the moment opens it` }).not.toEqual([])
 })
 
 /* a phone's fills the screen: its ✕ stands over the app's top bar, never the grid — held so it stays so */

@@ -2164,7 +2164,12 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   else: `drag.ts dropDragInHand`, `rowdrag.ts cancelRowDrags`.
 - **A press that closes what took the page away is one press, however fast he makes it twice** (lesson 51): the list says a question, a sheet or a shaded
   window was closed by a press in it, and the second half of that double tap is eaten (`AskCard.tsx eatAnswerTwin`), judged by when he pressed,
-  not by when a busy page heard it. Where something else comes under his finger in its place, the half second runs from when he can see it:
+  not by when a busy page heard it. **Which press did what is asked of the app's one record of the last presses (`ui/presses.ts`), never of the
+  newest one:** on a busy page the second finger is heard to land before the first tap's click. What closed a window or gave an answer is the press
+  whose event is being heard (`pressNow`); a click belongs to its own press (`pressOf`) and is as old as that press (`clickMadeAt`). A press already
+  down by then was made before he could see what came, so it presses nothing there: not what stands behind a closed window (the Leave War
+  grid's own guard, `leavewar/ui/Matrix.tsx guardGrid`), nor a question card come under the finger (`useOffCard`). Pins: `presses.test.ts`,
+  `askcard-second-down-first.test.tsx`, `leavewar/ui/doubletap-busy.test.tsx`. Where something else comes under his finger in its place, the half second runs from when he can see it:
   one Leave War window in another's place at a press (`leavewar/ui/gridguard.ts useSwapGuard`: the day's list to the one-day window,
   the one-day window to the list, and the others whose state lives in `Matrix.tsx`), and the next entry of the day's list after "Delete",
   "OK, seen" or "Add to the …" took its own away (`daylist-double-tap.test.tsx`). What stood there before the first press, unmoved, did not
