@@ -6,17 +6,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { isAbsolute } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { refusal, realDeps } from './script-guard.mjs';
 
-const ROOT = 'C:/Users/User/projects/Raptor';
+/* a whole path on the machine that runs this: GitHub's Linux machines run it too since 28 Dec 26, where a drive letter begins no path */
+const ROOT = process.platform === 'win32' ? 'C:/Users/User/projects/Raptor' : '/home/user/projects/Raptor';
 /* git is never asked in these tests: `tracked` answers from this list (paths as the guard resolves them) */
 const TRACKED = new Set([`${ROOT}/raptor-port/src/x.ts`, `${ROOT}/OUTSTANDING.md`, `${ROOT}/raptor-port/src/ui/board.ts`]);
 const asked = [];
 const deps = {
   tracked: (files, cwd) => {
     asked.push({ files, cwd });
-    return files.some((f) => TRACKED.has((/^[A-Za-z]:\//.test(f) ? f : `${cwd}/${f}`).replace(/\/\.\//g, '/')));
+    return files.some((f) => TRACKED.has((isAbsolute(f) ? f : `${cwd}/${f}`).replace(/\/\.\//g, '/')));
   },
 };
 const bash = (command, extra = {}) => ({ tool_name: 'Bash', cwd: ROOT, tool_input: { command, ...extra } });

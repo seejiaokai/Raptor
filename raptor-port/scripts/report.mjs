@@ -16,7 +16,7 @@ import { notesOnly } from './ci/checks-passed.mjs'
 const SELF = fileURLToPath(import.meta.url), ROOT = fileURLToPath(new URL('../..', import.meta.url))
 export const ASKING = 94_000 /* of the 100 seconds: the rest is for starting, writing down and ending */
 const PLAN_CHECK = 'raptor-port/scripts/plan-gate-count.mjs', TESTS = ['*.test.ts', '*.test.tsx', '*.test.mjs', '*.spec.ts', '*selftest.mjs']
-const SUMMARY = 'checks passed', GUARD = 'docs-guard', REQUIRED = ['Deploy to GitHub Pages', 'Docs guard'], OWN = { [SUMMARY]: REQUIRED[0], [GUARD]: REQUIRED[1] } /* the two workflows GitHub requires, and the part of each that it requires */
+const SUMMARY = 'checks passed', QUICK = 'quick check only' /* the summary's name on a draft (his D4701) */, GUARD = 'docs-guard', REQUIRED = ['Deploy to GitHub Pages', 'Docs guard'], OWN = { [SUMMARY]: REQUIRED[0], [GUARD]: REQUIRED[1] } /* the two workflows GitHub requires, and the part of each that it requires */
 /* ---------- the words ---------- */
 const WHY = { silent: 'GitHub did not answer.', git: 'git did not answer.', broken: 'The program broke on this job.', moved: 'The job changed on GitHub while this was being read.', joins: 'The version this job joins changed while this was being read.',
   inside: 'It came in with another job: name that one.', other: 'It was not merged the project\'s usual way.',
@@ -53,6 +53,7 @@ function checksLine({ state, base, runs, clash, files }) {
   if (bad.length) return `FAILED ${last(ran)}: ${[...new Set(parts.map(r => plain(r.name.replace(/\s*\([^)]*\)/g, '')) || plain(r.name)))].join(', ') || 'GitHub\'s own summary'}.`
   if (going.length) return `${NOT}Still running, started ${clock(Math.min(...runs.map(r => r.started).filter(Boolean)))}.`
   if (green.length === 2) return `PASSED ${last(green)}.${files && notesOnly(files) ? ' Notes only: the document check.' : ''}${clash ? ' But it now clashes with the live version.' : unsure}`
+  if (ran.some(r => r.name === QUICK)) return NOT + 'Only the quick check has run: not enough to go live.'
   if (ran.length) return `${NOT}No result so far. The parts that ran ended by ${last(ran)}.`
   return NOT + (clash ? 'Nothing has started: this version clashes with the live one.' : 'Nothing has started yet.' + unsure)
 }

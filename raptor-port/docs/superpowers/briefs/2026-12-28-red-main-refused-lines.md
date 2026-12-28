@@ -8,6 +8,7 @@ Linked from the backlog item [RED-MAIN-REFUSED]. Where the check below asks whet
 - `raptor-port/docs/how-we-work-when-needed.md`: line 319, "Ruled, not in force until…", becomes the rule in force; line 107, and `how-we-work.md`'s `/overnight` line and `doc-budget.md` §5: add "but the old version put back (D4680)".
 - `.claude/skills/overnight/SKILL.md`: the head's "It is NOT permission", Part 1's "Nothing merges and nothing touches the live app", the last list. A working guide: two readers.
 - His private global instructions: ask him to add this exception himself; never edited by a chat.
+**D4703 (28 Dec 26, chat 631) narrows D4680:** the old version goes back only once its checks have passed AND 30 minutes have gone since he was told the fault is real, if he has not answered by then. Every line above that says "before its checks pass" takes it, and the second notification says the time it may go back. The line in the when-needed guide moved to its §Secrets and the repo. Build it after the unsteady tests are mended ([CHECKS-EACH-MERGE], step 1).
 **D4681, the lines to change (now → instead):**
 - `raptor-port/docs/shipping-steps.md`, merge step 2: "A newer run or a re-run still going is no reason to wait" → "A newer run still going is no reason to wait; a re-run of a failed one is"; its command reads `--event push` only → also the runs started by hand on `main`.
 - `.claude/rules/shipping.md`, "Before every merge": "(one still running is fine;" → "(a newer one still running is fine, a re-run of a failed one is not;"; "D4638, the agent's reading" → "D4681".
