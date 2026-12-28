@@ -123,8 +123,12 @@ lands on the short form, which names the section here. The rulings behind each l
   Either ending: an unattended run keeps the notification for its one at the end (D596); if its Vercel part says BEHIND, report that and catch up as below.
   `PROBLEM`: look at once at the part it names, or at why GitHub could not be read. If it names `main`'s own checks, read `main-link.json` (`gates-and-deploy.md`):
   where the link already shows the merge, or an earlier merge marked `early` whose checks this one's run also decided, follow
-  the next bullet, once for both commands. "Cancelled, and nothing took its place" is no failure: run it again whole, `gh run rerun <run>`, tell him
-  in the chat, and start the live check again (the agent's reading). `STILL GOING`: past its stop, about
+  the next bullet, once for both commands. But where it says "cancelled, and nothing took its place", of any part,
+  first look why: `gh run view <run>`. "Exceeded the maximum execution time" there is a failure, though GitHub calls it cancelled,
+  and so is a second cancellation: the next bullet where the link shows the merge, else a red check like any other. Otherwise it is
+  no failure: only if nothing newer has started, the chat whose merge the run belongs to runs it again whole, once,
+  `gh run rerun <run>`, tells him in the chat, and starts the live check again, without `--link` if he has had the one
+  notification (the agent's reading). `STILL GOING`: past its stop, about
   half as long again as usual: a part is still going, or something never started. Look why, tell him in the chat (no
   notification), and start it again. Any other ending: it could not start; read its message. Tell him at the merge the usual time it prints
   (`--once` prints it at once, and its `STILL GOING` then means only not live yet). The bullet after the next says what each part
@@ -134,7 +138,7 @@ lands on the short form, which names the section here. The rulings behind each l
      that later merge's chat messages the other, sends the one notification and does the rest.
   2. Run the failed part again, once: `gh run rerun <run> --failed`, only when `main` has no newer run of the app's checks (a
      newer one holds this merge too). Then start the live check again, without `--link`: for this merge after its re-run, for the newer merge
-     where that one's run goes instead (asked about this one, it says PROBLEM until the link shows a version that passed). `LIVE`: done, one line in the chat, no notification.
+     where that one's run goes instead (asked about this one, it says PROBLEM until the link shows the newer merge). `LIVE`: done, one line in the chat, no notification.
   3. Red again, or a real fault: tell him what shows wrong and what you would do. This stop waits on him, so it gets its one
      notification (D1097); an unattended run whose "auto merge live" still covers the fix makes it and merges it; otherwise it
      parks the question and goes on with work that needs no merge (D596, D1093). The fix
