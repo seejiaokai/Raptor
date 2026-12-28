@@ -163,7 +163,7 @@ Rejected: Opus's three hand-over rules with the wide grammar (sound by his 102,0
 **On a red repeat** (28 Dec 26: `put-back.mjs` was built, read, and taken out before the merge, for nothing uses it while the early update is off; its reads found it could lose files in rare cases. The steps carry the work by hand, in a fresh copy.)
 1. Tell him at once.
 2. `gh run rerun <id> --failed`, once, **only when no newer main run exists**; otherwise watch the newer one, which holds the merge.
-3. Red again, or a real fault: **put back the app's own files only.** A branch level with main; every file the merge changed that is not a note goes back to what it was at the merge's first parent (added ones removed); every note stays; one line in the job's handoff block and backlog item says the app change is out. `scripts/ci/put-back.mjs <merge>` does the file work (`notesOnly` decides, `--no-renames`), its test beside the early link's. Pull request, full check, merge under the lock; the link follows by its own proof.
+3. Red again, or a real fault: **put back the app's own files only.** A branch level with main; every file the merge changed that is not a note goes back to what it was at the merge's first parent (added ones removed); every note stays; one line in the job's handoff block and backlog item says the app change is out. The files are laid back by hand, as described here (the script for it was taken out on 28 Dec 26, `80a60218ad`; it is in git at `f3c19d628e`). Pull request, full check, merge under the lock; the link follows by its own proof.
 - Its limits, said plainly: the fault can show for about 45 minutes (repeat, one re-run, the put-back's own check) · with another app merge on top it is not used; fix forward · the job's branch must undo the put-back before it lands again · if the docs guard objects to a note that names a removed file, that note is mended in the same pull request · Vercel follows main as always.
 - (Set aside 28 Dec 26: the put-back waits for his "merge live" until he says otherwise, D4638's open reading.) Authority: the put-back merge needs no fresh "merge live" (his approved words of 03:37: "fixes a real fault or puts the old version back"); a fix does. This is a named exception for D4638 and `shipping.md`, written by Opus, checked by a fresh Opus, and told to him in the report.
 
@@ -187,7 +187,7 @@ Rejected: ancestry reasoning in place of the record · the proof tried on by-han
 | | **Push, open the pull request: R1.** Then §1c's look; then the tools are frozen | |
 | | **P** on the proof branch, started as soon as R1 is green and the tools are frozen | |
 | 5 | Parts 10 and 5; times from R1; the share assertion; `held-by-runners.test.mjs`; the by-hand group with `deploy.held.yml`; `deploy.yml` head | the assertion; the leg-count test |
-| 6 | The record step; `early-link.mjs`, `put-back.mjs`, their tests and the `build` step; `live-check.mjs` | their cases |
+| 6 | The record step; `early-link.mjs` (`put-back.mjs` taken out again), their tests and the `build` step; `live-check.mjs` | their cases |
 | 7 | **The switch:** `push:` in `pages.yml` with its path list, the extended list test, and every rule and step that speaks of the early link | the list test |
 | | **Push: R2**, then `gh run rerun` of it: **R3** | |
 | 8 | Records, minutes from R2 and R3, times from both, evidence sheet | Docs guard |
