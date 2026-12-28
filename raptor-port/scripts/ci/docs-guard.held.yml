@@ -44,6 +44,8 @@ jobs:
         run: node --test raptor-port/scripts/live-check.test.mjs
       - name: The printed report's tests
         run: node --test raptor-port/scripts/report.test.mjs
+      - name: The printed report's hook's tests
+        run: node --test .claude/hooks/report-printed.test.mjs
       - name: The lean working copies' tests
         run: node --test raptor-port/scripts/lean-copy.test.mjs
       - name: The Find your way page is what its routes say
