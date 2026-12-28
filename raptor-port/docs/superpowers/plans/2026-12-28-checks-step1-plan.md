@@ -1,4 +1,4 @@
-# Step 1 of [CHECKS-EACH-MERGE], version 2: quick checks while a job is fixed (his D4701, 28 Dec 26, chat 635)
+# Step 1 of [CHECKS-EACH-MERGE], version 3: quick checks while a job is fixed (his D4701, 28 Dec 26, chat 635)
 
 The order of the four steps: `2026-12-28-checks-each-merge-order.md`. High risk: it changes what may go live. No app code changes, so no walk; GitHub itself is the thing tried (§7). Version 1's two reads, and what was taken: `../briefs/2026-12-28-checks-step1-plan-reads.md`.
 
@@ -42,8 +42,8 @@ A job's pull request gets one full check when it is built, a quick one (about 5 
 `e2e/leavewar.spec.ts`, "on a phone the grid shown again after Approvals…": it waits for "no stripes", then counts the drawn days once. A grid with nothing drawn yet has no stripes either, so the wait ends too early (6 failures read, all "drawn days in view: 0"). **The mend:** one wait for both, no stripes AND days drawn, in the same 4 seconds; then both looked at once more, so a grid that shows and goes again still fails. Nothing is loosened (D4503). **Proof:** the app's own wake on being shown broken on purpose: red. 40 repeats on GitHub's machines before and after; the month line and the flash 40 times each too.
 
 ## 6. Everything that fails and then passes, by name
-A last small job, `failed then passed`, on every run, quick, full and `main`'s, after all parts and whatever they did. It has `actions: read`, is no part of any verdict, and always ends green. It runs `scripts/ci/unsteady.mjs note`:
-- **What it takes down:** from the runners' reports each failed test by project, file and whole name with its groups; a browser test that passed on its one retry; and from GitHub's own list of the run's parts each failed or cut-off part and its step. So the Tracker's set, the probes, `build`'s tests, the guards and a part with no report are named by part and step.
+A last small job, `failed then passed`, on every run, quick, full and `main`'s, after the test parts and whatever they did, never after "checks passed". It has `actions: read` and is no part of any verdict. It can never turn a run red: `continue-on-error: true` stands on the job itself (a test holds that line), and the script ends well whatever GitHub answers. It runs `scripts/ci/unsteady.mjs note`:
+- **What it takes down:** from the runners' reports each failed test by project, file and whole name with its groups; a browser test that passed on its one retry; and from GitHub's own list of the run's parts each failed part and its step, and each part cut off at its own time limit. Parts cancelled because a newer run cancelled their whole run are left out: they say nothing (both cases tested). So the Tracker's set, the probes, `build`'s tests, the guards and a part with no report are named by part and step.
 - **When it is "failed then passed":** the run's app files get one id (git's list of the tested tree, notes left out). Failures are kept under that id, each attempt apart. When a later attempt or run of the same id really passes that very test, or that part and step, it goes once on the record `unsteady-tests` (kept 90 days), on the run's page and as a warning. A part passing says nothing of a test: a test needs its own pass.
 - `unsteady.mjs list [--days 14]`: each, how often, when last.
 - Not covered: a failure whose app files then changed. The chat judges that one itself.
@@ -66,8 +66,8 @@ Every answer is GitHub's own, read by a script; nothing is merged by it.
 2. Before the first fix is pushed: `gh pr ready <n> --undo`. Each push is then a quick check. The job's own tests go beside it with the chosen-tests send.
 3. The last fix in: still a draft, bring `main` in and save the closing records.
 4. `gh pr ready <n>` once no run of that commit is going. See within two minutes that a full check has started; if none has, or it was cancelled, draft and ready again.
-5. "Green" means "checks passed" on the last pushed commit, never "quick check only". Only then his look.
-6. A change he asks for, or another job's app change brought in: from 2 again.
+5. "Green" means "checks passed" on the last pushed commit, never "quick check only", and the run has ended (the early link asks for a finished run). Only then his look.
+6. A change he asks for, or a clash whose settling changed this job's own app code: from 2 again (D1742, D1746). Another job's change brought in before his "merge live": from 3. After it: bring `main` in with the job still ready, nothing else saved, one full check, then the four steps; his word stands.
 7. At the merge the four steps stand, the level check above all, and the merge names the commit whose checks were read: `gh pr merge <PR> --merge --match-head-commit <commit>`.
 - The two habits: `main` brought in just before his look is asked, and again only if another merge leaves it behind; chats suggest who goes first, the order stays his.
 - The day it is live every running chat gets one line (D4401), the open drafts named (884, 1021, 1022, 1076): their next save is a quick check, and they need the ready mark for a full one.
