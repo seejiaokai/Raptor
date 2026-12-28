@@ -30,6 +30,11 @@ The rule gives **WALK**. He asked for the full bug check (28 Dec 26), so it is d
 
 ## 3. What was built, and the failing tests first
 
+**The blank grid** (`leavewar/ui/Matrix.tsx`). (a) Where a jump lands with its redraw, the view is read again right after its scroll: one line, no scroll written. (b) A scroll event that finds the grid hidden is not read: the grid's place is then 0, the year's start (the second road; the host's own design, not the report's).
+- Failing first: `src/leavewar/ui/jump-view.test.tsx`, both red before. The second was red for the wrong reason at first (it did not wait for the grid to rest) and was mended before it was believed. Each mend taken out alone turns its own test red and no other; both in, 2 of 2.
+- The 14 other Leave War unit files that scroll the grid: all passed. Types clean.
+- **Not done yet:** the browser tests (the return with every frame watched, a month press, the wake on a desktop), the present test's replacement, WebKit on the mended app, and the second road pressed in a browser.
+
 **The double-tap guard** (`leavewar/ui/Matrix.tsx` `guardGrid`; `ui/madeat.ts`). Its moment is asked of the press by the browser's own stamp, with no timer; a press counts as fresh while one of its own events is still being heard, however late. Every pass the guard gave stands (the report's table, checked line by line against the code).
 - Failing first: `src/leavewar/ui/doubletap-busy.test.tsx`, 4 of its 5 red on the code before (run here), 5 of 5 green after. The fifth holds what must not change.
 - The eight guard test files after the mend: 121 passed.

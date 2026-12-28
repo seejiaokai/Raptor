@@ -1180,7 +1180,8 @@ export function Matrix() {
     // event does: its first beat after the window change can land before that
     // event, and reading the stale pre-jump view it would see a window "nowhere
     // near the view" and replace it — undoing the jump. The scroll event then
-    // confirms the same months.
+    // confirms the same months. (A month not drawn yet: the redraw's own
+    // re-measure writes over this, so the view is read again where it lands.)
     liveVisRef.current = { lo: mi, hi: mi }
     viewMonthRef.current = mi
     if (win && (mi < win.lo || mi > win.hi)) {
@@ -3019,6 +3020,11 @@ export function Matrix() {
   // event: no layout read, no render.
   const scrollSpeedRef = useRef({ v: 0, t: 0, sl: 0 })
   const onWrapScroll = () => {
+    /* A HIDDEN GRID STANDS NOWHERE ([LW-APPROVALS-PHONE-FLAKE], 28 Dec 26): Approvals pressed while a jump's scroll event
+       was on its way had the event read here once the grid was hidden, its place then 0, the year's start. The hidden grid
+       drew on toward January and he came back to a blank month. Shown again, the view is read afresh ("SHOWN AGAIN"). Only
+       a place of 0 is asked about, so a scroll under his finger costs no box read. */
+    if (wrapRef.current?.scrollLeft === 0 && wrapRef.current.getBoundingClientRect().width === 0) return
     const now = Date.now()
     /* the person's scroll leaves a jump's landing (the "landed" mark above — fix read 4's claim 5): a scroll the grid's
        own write raised stands where that write left it */
@@ -3408,6 +3414,11 @@ export function Matrix() {
         jumpAtRef.current = Date.now()
         landOnEdge(wrap, cell)
         landedRef.current = true
+        // THE VIEW READ AGAIN WHERE THE JUMP HAS JUST LEFT IT ([LW-APPROVALS-PHONE-FLAKE], 28 Dec 26): this commit's
+        // re-measure (the layout effect above) read it before this scroll was made, so the drawing's note of the months in
+        // view named the months just left. A beat that ran before the scroll's own event, as Safari's timer can, threw the
+        // months just drawn away for those: the days went blank and came back. No scroll is written here.
+        measureStrip()
       }
       return
     }
