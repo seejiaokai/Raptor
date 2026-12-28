@@ -70,6 +70,8 @@ room, out of sight; at 700, 62 and 114. Something pushed off the screen is an ou
 inside the foot at both heights. A preset pressed with the calendar up scrolls nothing. "Other…" pressed with the calendar up is as on the live app, filed (7).
 
 ## 7. The drawing beside the build
+**Pictures kept** (`kept/2026-12-28-holiday-warning/`, D3391): the everyday Holidays form with five days named; the event window for one day, as drawn; the kept space with nothing to say, and the line in it with the dates still (phone); the same with the space taken out, the dates a row higher.
+
 The line stands where the approved drawing put it (P3 A, `D:/raptor-work/452/qpage/`), a row of its own directly above Save, whole width, in the form's
 green, size and weight, with D4215's later words. **One departure, to be shown to him:** with the calendar up and a public holiday picked, the row keeps two
 lines of room (three on a phone) even when it has nothing to say. The window stands on its foot, so the line coming and going moved the dates 42 px between
