@@ -71,7 +71,7 @@
 #
 # TODAY, since 28 Dec 26 (chat 622; every figure above is of its own day): the scheduler's unit set in TEN parts and the
 # Leave War's in FOUR, the scheduler's browser set in FIVE and the Leave War's phone and desktop sets in TWO each — 23 test
-# parts and six other jobs, more than the 20 machines the free plan gives at once, so the long parts start first (D4632, the
+# parts and six other jobs, more than the 20 machines the free plan gives at once, so the long parts start first (D4638, the
 # note above `build`). The counts were chosen on a model of the queue fed with three runs' times: more parts only wait
 # longer for a machine. A count changes together with scripts/held-by-runners.test.mjs, which names every part.
 name: Deploy to GitHub Pages
@@ -300,7 +300,7 @@ jobs:
   # Type-check + bundle and the 728-assertion parity suite. Under a minute; the
   # test jobs run beside it. On a push to main it still uploads the Pages bundle
   # the switched-off `deploy` job would publish — nothing reads it today.
-  # LONG PARTS FIRST (his D4632, 27 Dec 26): GitHub runs about 20 of our jobs at once, and there are more; in run 52067014252
+  # LONG PARTS FIRST (his D4638, first given 27 Dec 26): GitHub runs about 20 of our jobs at once, and there are more; in run 52067014252
   # three unit parts of 12 to 13 minutes waited 2 to 5 for a machine while jobs of 4 to 8 minutes had one. So the unit parts
   # start at once, and `build`, `geometry` and `tracker` wait for the code check (about 2 minutes), then run whatever it said:
   # `!cancelled()`, since without it a red or skipped code check (it is skipped on every run of main) would skip them too.

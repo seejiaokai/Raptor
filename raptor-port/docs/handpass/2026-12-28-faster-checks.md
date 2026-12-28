@@ -37,7 +37,8 @@ Each cure's test was seen red first (the builder's reports). 34 of the first fix
 |---|---|---|---|
 | the search tool's own | `.puck[data-person]` and `[data-slot="1"]` left to jsdom | answered, as jsdom answers | his go of 28 Dec, 03:37, to faster tools that give the same answers (D4638) |
 | the same | an answered search is a plain list (an Array) | jsdom's own kind of list | the same |
-TURNED-ROUND-2
+| `scripts/live-check.test.mjs`, "which version a link step published is read off the words it prints" | the live check works out from GitHub's logs what the link shows | gone: the link carries a record of it, and the check reads that; "nothing is rebuilt from runs" holds it | the same go (D4638); a read found the logs could give a wrong LIVE |
+| the same file, "the page is asked for after the link runs", and the line on a log that would not open | an old copy of the page read before the publish is not live | gone with the logs; "the address without the record yet, or with the one before, waits" holds the same promise | the same |
 | `scripts/held-by-runners.test.mjs` | 12 unit and 8 browser reports | 14 and 9 | the same go |
 
 ## The reads
@@ -45,13 +46,15 @@ Two blind reads of the plan (Astra 22 points, a fresh Opus 15), all answered in 
 
 The first fix round (`f9875cbd2c`) by a fresh Astra (7 points) and a fresh Opus (3; it broke 26 lines of the cures one at a time, 25 turned a test red, the last cannot be reached). Both found the live check still able to hide or say the wrong thing about what the link shows, the same kind of fault after a fix, so a fresh Fable found the cause (nothing recorded which commit the link shows) and redesigned that piece. The rest was cured in the second round.
 
-READS-OF-ROUND-2
+The second fix round (`f3c19d628e`) by a fresh Astra (7 points) and a fresh Opus (2). Five of the nine were in the tool that puts an old version back, which nothing uses while the early update is off: it was taken out. The other four were small and are cured in the third round (`80a60218ad`): the record counts only in the exact bytes the publisher writes, no build may hold a file of the record's name, the preview workflow's events are held by a test again, and the publisher's tests no longer ask the machine's own GitHub sign-in.
+
+READS-OF-ROUND-3
 
 ## What was not walked or checked, and why
 - No walk: nothing in the app changes.
 - The early update on a real push to `main`: it is not switched on by this merge. A small pull request of its own switches it on once this merge has shown the link's new record.
 - The record's first real write and first serving: only on `main`, so this job's own merge is their first trial. If the write fails, the link stays on the old version and the live check says so.
-- Three of the link's jobs waiting at once, and a put-back's passage through the document check: held by tests or by reading, never acted out on GitHub.
+- Three of the link's jobs waiting at once: held by reading, never acted out on GitHub.
 - A run with GitHub's machines to itself.
 
 `Walk: NOT DONE — no app change.`

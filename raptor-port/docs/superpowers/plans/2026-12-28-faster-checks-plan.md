@@ -160,7 +160,7 @@ Rejected: Opus's three hand-over rules with the wide grammar (sound by his 102,0
 - Every chat, before every merge: the steps' first act under the lock reads main's newest app run (`gh run list --workflow deploy.yml --branch main --event push --limit 1`). Red, timed out, or cancelled with nothing after it: nobody merges onto it; look, tell him.
 - Not built tonight: any hook or setting. A session-start line saying main's newest app run is red is a later proposal to him.
 
-**On a red repeat**
+**On a red repeat** (28 Dec 26: `put-back.mjs` was built, read, and taken out before the merge, for nothing uses it while the early update is off; its reads found it could lose files in rare cases. The steps carry the work by hand, in a fresh copy.)
 1. Tell him at once.
 2. `gh run rerun <id> --failed`, once, **only when no newer main run exists**; otherwise watch the newer one, which holds the merge.
 3. Red again, or a real fault: **put back the app's own files only.** A branch level with main; every file the merge changed that is not a note goes back to what it was at the merge's first parent (added ones removed); every note stays; one line in the job's handoff block and backlog item says the app change is out. `scripts/ci/put-back.mjs <merge>` does the file work (`notesOnly` decides, `--no-renames`), its test beside the early link's. Pull request, full check, merge under the lock; the link follows by its own proof.
