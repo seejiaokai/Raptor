@@ -20,6 +20,21 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/checks-each-merge-631 -->
+### CHAT 631 — GITHUB'S CHECKS AT EACH MERGE: designed and ruled, nothing built — written 28 Dec 26, 16:36 — verify before use
+- **Where it started:** chat 622 started it for his idea of 28 Dec. He wants the checks shorter now, what can be skipped first, and a way to live without GitHub's machines once private. A Fable and an Astra planned apart, a fresh pair reviewed the choices at his ask, and he answered "all as recommended".
+- **Shipped:** nothing live. On this branch, notes only: his words, both plans, both reviews, the choices, D4700 to D4703.
+- **Unfinished:** the whole build, in four steps: [CHECKS-EACH-MERGE]; the order and every find to build in: `raptor-port/docs/superpowers/plans/2026-12-28-checks-each-merge-order.md`; step 2 is [RED-MAIN-REFUSED].
+- **GitHub Pro is on** (28 Dec 26): 40 of the project's jobs were seen running at once.
+- **Branch:** `claude/checks-each-merge-631`, level with `main` of 16:22 that day; no pull request yet; released here.
+- **Gates:** none run: no code changed. The document check passed on his PC.
+- **Open questions for him:** none.
+- **Running when written:** none.
+- **Pick up here:** step 1 of [CHECKS-EACH-MERGE]. Write its plan first (`raptor-port/docs/superpowers/plans/`): it changes what may go live, so it is high risk. Astra and a fresh, blind Opus read it, and it must be cleared for the check on plans (more than 40 lines of workflow and scripts). Then build. Read `checks-passed.mjs`, `early-link.mjs` and `deploy.yml` whole before the plan.
+- **Settled with other chats:** chat 630 (the send-back hook, pull request 1096) goes first where we share `shipping-steps.md`, the when-needed guide and the overnight guide; it touches none of push-guard, `shipping.md`, `deploy.yml` or `pages.yml`. Chat 628's D4692 is live: D4701 keeps the first full check during the walk or the read, whichever is first.
+- **Rulings:** D4700 to D4703 (D4631 replaced); D4704 to D4719 are this job's to use · **Walk:** none, no app change · **Not checked:** the planners' times are models; since Pro only two full checks were timed · **Reads owed:** none · **Next chat number:** 634 (check the live titles) · **Model:** Opus 5.6, high.
+<!-- /now -->
+
 <!-- now:claude/printed-report-616 -->
 ### CHAT 616: ONE STANDARD, PROOF BEFORE "CHECKED" ([PLAN-GATE] live as a trial, then [REPORT-PRINTED] part A; his D4643, D4647) — written 28 Dec 26, 12:34 — verify before use
 - **After a compaction: re-read this block, the guide in use and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).**
