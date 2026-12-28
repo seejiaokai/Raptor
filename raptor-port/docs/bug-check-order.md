@@ -461,9 +461,9 @@ again under load; a wrong order costs a false finding or a mixed walk):
 | A unit test | the source | nothing |
 | A document edit | — | the documents the document check reads |
 
-The order that follows: the reader (handed a commit) and the walker (on a frozen folder) together, with the documents
-and the NEW tests written meanwhile; then the break tests — after the reader has finished, since it may still run a
-unit file from the tree; then the build and the browser tests; then the gates.
+The order that follows: the reader (handed a commit) and the walker (on a frozen folder), one after the other as §5 says,
+with the documents and the NEW tests written meanwhile. Run break tests only while no reader is using that checkout.
+Follow §5 and the checklist for their place in the job. After them the build and the browser tests; then the gates.
 
 **FROM 5 OCT 26 THE WALKERS ARE SONNET 5.5 (owner, D588 — "Walk, checks, chores + one trial fix").** A walk's helpers
 are Sonnet 5.5, each in its own world as above; running the check set and reading its results, and documents-only
@@ -513,7 +513,7 @@ the other, whatever the risk (above).*
 
 ## 4a. How this fits the Claudex loop
 
-They do not compete. **Claudex covers the plan and the code; this order covers the running app** (D11).
+They do not compete. **Claudex covers the plan and the code; this order covers the running app** (D4692).
 Claudex's independent reviewer is never bypassed (`.claude/rules/raptor-executor.md`). The chat that wrote the code
 never reviews it. Use §4's current reader assignments, including a separate fresh session for any Astra build (D4341).
 This order adds checks; it never removes one of Claudex's.
@@ -527,10 +527,10 @@ This order adds checks; it never removes one of Claudex's.
 
 **Three things this order changes about how Claudex is used:**
 
-1. **The WALK goes BEFORE the final inspection, not after.** Walk first and fix what it finds, then
-   give the readers the finished code and the same brief. Keep every other report out (D4341). Reading for absence
-   works when there is a roll-call in hand; reading cold does not. On the OIL build the inspection
-   ran first, passed, and three unwired surfaces went out behind it.
+1. **§5 says which comes first, the walk or the final inspection (D4692).** Fix what the first finds, then
+   give the second the finished code. Readers get the same brief, every other report kept out (D4341). Reading for
+   absence works when there is a roll-call in hand; reading cold does not. On the OIL build the inspection
+   ran first, passed, and three unwired surfaces went out behind it: a passed inspection never drops or shrinks the walk.
 2. **Use the reader seats for the actual risk (§4, D4341).** Keep the separate jobs and independence
    required at that risk. The earlier independent reads caught five defects the walk likely missed.
 3. **The inspection brief gets the finder wording from §4.** Claudex's inspector is asked whether
@@ -541,19 +541,14 @@ This order adds checks; it never removes one of Claudex's.
 bug check never re-opens an approved plan. If the walk finds behaviour the plan never decided,
 that is a question for the owner (§11), not a change made under cover of a fix.
 
-**In one line:** run Claudex to harden the plan, build, then **walk the app**, then run Claudex's
-inspection under §4 and only then report with the `Walk:` line.
+**In one line:** run Claudex to harden the plan, build, then **walk the app** and run Claudex's inspection under §4,
+in §5's order, and only then report with the `Walk:` line.
 
 ---
 
 ## With the Claudex loop
 
-They do not compete (D11): Claudex covers the PLAN and the CODE, this order covers the RUNNING APP, and
-Claudex has no step that runs it. Order of operations: harden the plan with Claudex → build →
-**WALK THE APP** → then Claudex's final inspection → report. Walk first and fix what it finds, then
-give the readers the finished code and the same brief under §4's current blindness and staffing rules (D4341).
-On the OIL build inspection came first, passed and missed three unwired surfaces. Never bypass independent
-review or let a session review its own work. See §4a.
+Follow §4a and §5. Independent inspection and the walk are both required wherever the job calls for them.
 
 ## 5. Which checks for which change
 
@@ -614,19 +609,40 @@ people now (a wrong published record, wrong earned leave, lost data) is still fi
 before the database step (D473), ONE check of the whole app is run; its shape is designed when it is due.
 
 **Which machine runs the gates (owner D1086, 20 Oct 26):** while the repo is public, GitHub's run of the pull request is
-the gate set — the pull request opened once the job is built, so it runs during the walk; on his PC only the touched tests
+the gate set — the pull request opened once the job is built, so it runs during the walk or the read, whichever is first; on his PC only the touched tests
 and the walk's build. Once the repo is private again, the gates run on his PC (`.claude/rules/shipping.md` §The checks).
 
 **Before building any change, a fix included — does it add something he will see? (owner D1625, 3 Nov 26 — "U didn’t show me a mock up right before u built this").** A question box, a message, a mark, a button — new to the screen, even one that is only part of a fault fix or copies a look the app already has — is drawn as a mock-up and shown to him before it is built (D541, D853). The Inputs batch's F2 put a new "Close it and lose them?" box into the input window, its look copied from the swap question, as part of a fix; he saw it first in the walk's pictures.
 
-**Order of steps in FULL:** build → open the pull request into `main` (GitHub's run is the gates; it goes during the walk)
-→ roll-call and door check → **the sizing step (§7.0)** → walk, and fix what it finds (the touched tests on his PC; the
-fixes pushed once the run in progress has finished, D151) → required reads of finished code with the same brief under §4 → fix
-→ re-walk only what the fixes touched → GitHub's run green on the last pushed commit → finish the sheet → the owner's look
-→ his "merge live". Once the repo is private again, each "gates" step is the full set on his PC (D1086).
+**Which comes first, the walk or the read (owner, D4692, 28 Dec 26; it replaces D11's one order).** Where a job needs
+both, choose once for the whole job, from the eight answers:
 
-The walk goes **before** the reads, so the reviewers read the final code and can check the
-roll-call for gaps — reading for absence works when there is a list in hand.
+| The job | Order |
+|---|---|
+| FULL, questions 5 and 6 both NO, no mark on a screen or kind of row that did not show it before (an old mark giving a new answer is not new: the agent's reading), **and** it changes only what the app works out, saves or allows (how earned leave is counted) | **read → fix → walk** |
+| Every other job: a YES to 5 or 6 (a new window for filing leave), a mark in a new place, a WALK, and any job mixed or in doubt | **walk → fix → read** |
+
+- **Read first.** Before the readers start, the host presses the job's main route once on the built app, to check it
+  works: a quick look, never the walk or its sign-off. A MISSING the roll-call already shows is settled before they start
+  (the agent's reading). The readers get what §4 gives them, and the roll-call and the door check, their rows marked not
+  yet walked; they are asked what is MISSING. Each fault they prove becomes a scenario of the walk;
+  a walker never gets a reader's report. Size the walk after the readers' fixes (§7.0): it is never smaller, or dropped,
+  because a read came first.
+- **Whichever is second finds a fault:** a failing test, the fix, a fresh read of the fix (D4341), and the routes it
+  touches walked. No check is dropped in either order (D5).
+- **Ten jobs are counted,** in the walk ledger's sizing step, line 5; then he is told whether this saved repeat work.
+
+(The agent's readings, in D4692's full row: a WALK, a batch and a mixed job walk first; what readers who come first are
+handed; their faults becoming scenarios; the walk sized after their fixes; how the ten jobs are counted.)
+
+**Order of steps in FULL:** build → open the pull request into `main` (GitHub's run is the gates; it goes during the first
+check) → roll-call and door check → the walk and the required reads (the same brief under §4) in the order above, **the
+sizing step (§7.0)** before the walk; what the first finds is fixed before the second starts (the touched tests on his PC;
+the fixes pushed once the run in progress has finished, D151) → fix what the second finds → re-walk only what the fixes
+touched → GitHub's run green on the last pushed commit → finish the sheet → the owner's look → his "merge live". Once the
+repo is private again, each "gates" step is the full set on his PC (D1086).
+
+The roll-call comes before both: reading for absence works when there is a list in hand.
 
 **Between fix rounds, run the touched surface's own suite — not once at the end** (23 Sep 26). Two fixes that
 are each right can contradict each other: a hint that names a door, beside a fix that removed that door. And
@@ -795,7 +811,7 @@ inside the puck, over exactly the strip the mark occupies (column 3).
 
 **7.0 Size the walk before it starts (owner, D607, 7 Oct 26; the wording approved D608).** A walk is the dearest
 part of a bug check and the only part that finds a screen nobody wired up, so its size is decided for THIS change —
-never by habit, in either direction. After the roll-call and before any walker starts, Opus (the host when the host
+never by habit, in either direction. After the roll-call (and the readers' fixes, where §5 puts the read first) and before any walker starts, Opus (the host when the host
 is Opus, an Opus helper otherwise) writes the five sizing lines of `docs/walk-ledger.md` into the evidence sheet —
 the type of change, what only a walk could find here, what the ledger says about walks of that type, the walk
 chosen, and its row added afterwards. Once all affected places are listed and before walking, tell him the firm size,
