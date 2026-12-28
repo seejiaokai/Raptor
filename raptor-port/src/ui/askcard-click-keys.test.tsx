@@ -47,6 +47,14 @@ describe('names longer than the card shows are scrolled by the keys (D4347)', ()
     expect(key('End')).toEqual([false, 400])                   // (a browser stops at the last line)
     expect(key('Home')).toEqual([false, 0])
   })
+  it('with one line of them showing, each key moves them by that line: never by nothing, never past one unseen', () => {
+    render(card())
+    const n = names(16, 400)
+    const key = (k: string) => { fireEvent.keyDown(t('keep'), { key: k }); return n.scrollTop }
+    expect([key('PageDown'), key('PageDown'), key('PageUp'), key('ArrowDown'), key('ArrowUp'), key('PageUp')]).toEqual([16, 32, 16, 32, 16, 0])
+    names(40, 400)
+    expect([key('PageDown'), key('ArrowDown')], 'a page is a step at least, and no more than what shows').toEqual([32, 64])
+  })
   it('a shortcut is the browser’s; every other key, and all of them where the names all show, are as before', () => {
     render(card())
     const n = names(100, 400)

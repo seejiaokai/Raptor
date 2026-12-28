@@ -368,12 +368,15 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
     if (!el) return
     el.onclick = e => { if (!(e.target as Element).closest('button')) e.stopPropagation() }
     /* THE KEYS SCROLL THE NAMES where they are longer than the card shows (.ac-tall): the card holds Tab on its answers, so nothing else
-       could reach the last names without a mouse or a finger, and the keys moved the page behind instead */
+       could reach the last names without a mouse or a finger, and the keys moved the page behind instead. A step is two lines, or what
+       shows where that is less, so none goes by unseen; a page keeps 16 of the last one in sight and is never less than a step: with one line
+       showing, Page Down moved them by nothing */
     el.onkeydown = e => {
       const n = el.querySelector<HTMLElement>('.askcard-sub')
       if (!n || n.scrollHeight <= n.clientHeight || e.ctrlKey || e.altKey || e.metaKey) return
-      const to = e.key === 'ArrowDown' ? n.scrollTop + 32 : e.key === 'ArrowUp' ? n.scrollTop - 32
-        : e.key === 'PageDown' ? n.scrollTop + n.clientHeight - 16 : e.key === 'PageUp' ? n.scrollTop - n.clientHeight + 16
+      const step = Math.min(32, n.clientHeight), pg = Math.max(step, n.clientHeight - 16)
+      const to = e.key === 'ArrowDown' ? n.scrollTop + step : e.key === 'ArrowUp' ? n.scrollTop - step
+        : e.key === 'PageDown' ? n.scrollTop + pg : e.key === 'PageUp' ? n.scrollTop - pg
         : e.key === 'End' ? n.scrollHeight : e.key === 'Home' ? 0 : null
       if (to == null) return
       e.preventDefault(); n.scrollTop = to
