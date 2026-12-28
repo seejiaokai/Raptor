@@ -5156,6 +5156,14 @@ function holidayPlan(h: HolidayDraft, replacing: HolidayRef | null, wars: LeaveW
   if (state.role !== 'admin') return holFail('forbidden', 'Only an admin can change the holidays.')
   if (!h || typeof h !== 'object' || (h.kind !== 'ph' && h.kind !== 'off') || !validDate(h.from) || !validDate(h.to) || h.to < h.from)
     return holFail('bad', 'Choose public holiday or Off day, and a first and last day — the last cannot be before the first.')
+  /* the line being changed, gone since it was opened, is said before any box to put right: Delete says the same (`holidayRemove`), and the
+     form shows a refusal only while this planner still gives it (ui/HolidaysPanel.tsx) */
+  let source: LeaveWar | undefined, cleared: Period | null = null
+  if (replacing) {
+    source = wars.find(w => w.period.id === replacing.warId)
+    cleared = source ? withoutHoliday(source.period, replacing, state.eventDefs) : null
+    if (!source || !cleared) return holFail('gone', 'That holiday is no longer there — it was changed on the Leave War.')
+  }
   const typed = typeof h.name === 'string' ? h.name.trim().replace(/\s+/g, ' ') : ''
   if (typed.length > MAX_HOLIDAY_NAME) return holFail('bad', `A holiday's name is at most ${MAX_HOLIDAY_NAME} letters.`)
   /* no name typed: the squadron's own word for the kind (its first event type of that kind), else the standard one */
@@ -5165,11 +5173,7 @@ function holidayPlan(h: HolidayDraft, replacing: HolidayRef | null, wars: LeaveW
   if (badShort(h.short)) return holFail('bad', SHORT_RULE)
   let short = normShort(h.short)
 
-  let source: LeaveWar | undefined, cleared: Period | null = null
-  if (replacing) {
-    source = wars.find(w => w.period.id === replacing.warId)
-    cleared = source ? withoutHoliday(source.period, replacing, state.eventDefs) : null
-    if (!source || !cleared) return holFail('gone', 'That holiday is no longer there — it was changed on the Leave War.')
+  if (replacing && source) {
     /* A CHANGE THAT NAMES NO SHORT FORM KEEPS THE ONE THE HOLIDAY HAD — while its name stands. Under a new name the
        old one would mis-name it, so it goes and the new name's own prints. */
     if (h.short === undefined && defKey(name) === defKey(replacing.name)) {
@@ -5187,7 +5191,7 @@ function holidayPlan(h: HolidayDraft, replacing: HolidayRef | null, wars: LeaveW
   if (!target) {
     /* a period that starts inside the dates: no period made later can take them whole, so they are never "not yet" */
     const inside = wars.map(w => w.period).filter(p => p.start > draft.from && p.start <= draft.to).sort((a, b) => (a.start < b.start ? -1 : 1))[0]
-    if (inside) return holFail('crosses', `Those dates run into ${holDate(inside.start)}, the start of the leave period "${inside.name}" — add each part to its own period.`)
+    if (inside) return holFail('crosses', `Those dates run into ${holDate(inside.start)}, the start of the leave period “${inside.name}” — add each part as its own holiday.`)
     return holFail('noperiod', `No leave period covers ${holDate(draft.from)} yet.`)
   }
   if (draft.to > target.period.end) return holFail('crosses', `Those dates run past ${holDate(target.period.end)}, the end of the leave period "${target.period.name}" — add each part to its own period.`)

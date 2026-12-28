@@ -151,7 +151,8 @@
    inside the form (leavewar/ui/RangePicker.tsx); it fills the form's width */
 .hol-cal .dcal-inline{max-width:none}
 .hol-saved{margin:10px 0 0;font-size:12.5px;font-weight:700;color:#7FDCA0}
-/* the published days' line keeps its room while Public holiday is lit (HolidaysPanel.tsx; the event window keeps none: there the line stands above the calendar, D4185) */
+/* the status line keeps its room, said or not, and what stood under the calendar at its tallest stays kept (HolidaysPanel.tsx `room`; flow-root: the margins count; the event window keeps none: there the line stands above the calendar, D4185) */
+.hol-room{display:flow-root}
 .hol-saved.kept,.every-err.kept{margin-top:10px;min-height:32px;min-height:2lh}
 @media (max-width:620px){.hol-saved.kept,.every-err.kept{min-height:48px;min-height:3lh}}
 /* a holiday that waits for a leave period: what is kept, and the way to make the period */

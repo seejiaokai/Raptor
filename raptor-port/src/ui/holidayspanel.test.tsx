@@ -386,10 +386,10 @@ describe('"+ Add"', () => {
     expect(line(2026, '2026-12-28')).toMatchObject({ kind: 'off', name: 'Stand-down', to: '2026-12-30' })
     expect(shown()).toContainEqual(['Mon 28 – Wed 30 Dec', 'Stand-down', 'OFF'])
   })
-  it('while Public holiday is lit the form keeps the room of its green line, said or not, so the dates never move between two taps (2 Sep 26); an Off day has none', () => {
+  it('the form keeps the room of its status line, said or not, under Public holiday and Off day alike, so the dates never move between two taps (2 Sep 26)', () => {
     open(); add()
     expect(room()).toBe(true)
-    fireEvent.click(t('hol-kind-off')); expect(room()).toBe(false)
+    fireEvent.click(t('hol-kind-off')); expect(room()).toBe(true)
     fireEvent.click(t('hol-kind-ph')); expect(room()).toBe(true)
   })
 
