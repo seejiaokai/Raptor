@@ -923,8 +923,8 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
       const r = it.rows[0]
       askedWho.current = askedOf(r)
       /* AN INPUT OF SEVERAL PEOPLE (the plan §3.13; on the one record — owner D756, D755 (3): a person in it "may always
-         withdraw himself" — the one-rule plan §4.9): whoever may delete it for everyone (its filer, an admin —
-         perms.ts mayDeleteInput, asked of the RECORD) is asked about everyone; a person IN it who may not is asked
+         withdraw himself" — the one-rule plan §4.9): whoever may delete it for everyone (its filer, the one it was
+         first filed for alone, an admin — perms.ts mayDeleteInput, asked of the RECORD) is asked about everyone; a person IN it who may not is asked
          about himself; anyone else is told who can. "Several" is how many are in it — never how many records. */
       if (it.people.length > 1) {
         const all = mayDeleteInput(r)

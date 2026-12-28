@@ -812,7 +812,7 @@ function acctLineLeftOut(c: Change, dir: 'undo' | 'redo', entry: UndoEntry, chan
   })
   return rows.length > 0 && rows.every(x => grantLeftOut(x, dir, entry, changes))
 }
-/* …AND A SCHEDULER'S LINE OF A SHARED INPUT (his D4347, D4493): the Redo of the change that owed it puts it back only on a man who is among that
+/* …AND A SCHEDULER'S LINE OF A SHARED INPUT (his D4347, D4663): the Redo of the change that owed it puts it back only on a man who is among that
    squadron's schedulers today. One suspended, made a member or whose Plan ended between the Undo and the Redo is left
    out, never the whole Redo refused: the save check owes the line to that audience alone (perms.ts sqInpLineViolation) */
 const sqInpLineLeftOut = (c: Change): boolean => c.collection === 'notices' && c.op === 'put' && isSqInpLine(c.after)

@@ -2326,8 +2326,8 @@ export function removeInput(r: any) {
      schedule — not the role literal 'member', which no account carries and
      which left this gate inert in production. */
   if (!mayDeleteInput(r)) {   // [ACCOUNTS]: the one rule, perms.ts
-    /* an input of several, or one for ALL AVAIL, is deleted for everyone by whoever filed it or an admin — said in the
-       shared sentence (the old removeEntry's, folded in here with the dead code, step 6 of the one-rule build) */
+    /* an input of several, or one for ALL AVAIL, is deleted for everyone by whoever filed it, the one it was first
+       filed for or an admin — said in the shared sentence (the old removeEntry's, folded in here with the dead code, step 6 of the one-rule build) */
     HOOKS.toast(idsOf(r).length > 1 || isPlaceholderInput(r) ? sharedRefusal([r], 'delete this for everyone') : oneManRefusal(r, 'delete this input'), 'warn')   // D2944
     return false
   }
@@ -2453,7 +2453,8 @@ function dropInputRow(r: any) {
 
 /* ---- THE ONE WRITER OF AN INPUT ([ALL-AVAIL-AS-MEMBER] step 2 (a), 12 Oct 26 — owner D756: "an input is stored as ONE
    record with the list of its people"; D762: one OIL answer for everyone in it; D755 (3): a person in it "may always
-   withdraw himself"; D763: "who is in an input is changed only by whoever filed it or by a scheduler"; the plan
+   withdraw himself"; D763: "who is in an input is changed only by whoever filed it or by a scheduler" — and, his
+   D4665, by the one it was first filed for alone; the plan
    docs/superpowers/plans/2026-10-11-one-rule-plan.md §4.4 "The writer") -------------------------------------------------
    `rec` — the input's record, or null for a new filing. `draft` — what it should say (its `person` is not read).
    `people` — who it should hold, in the order wanted; someone already in it keeps his place and his entry, someone new

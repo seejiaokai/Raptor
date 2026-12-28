@@ -261,7 +261,7 @@ export function placeholderOf(r:any):any{return peopleOf(r).find((e:any)=>e&&isP
    means by "its person". onlyNamed — the man whose own request it is: its ONE person, with nobody and nothing beside
    him (F4: "the man himself, whoever filed it", D655 — an input for ALL AVAIL alone, or for several, is nobody's own;
    AND SO IS ONE THAT HOLDS A MAN AND ALL AVAIL, step 3 of the one-rule build, 12 Oct 26: it reaches everyone behind the
-   puck, and D755 (3) leaves changing it for everyone to whoever filed it or a scheduler — found by the re-expressed
+   puck, and D755 (3) leaves changing it for everyone to whoever filed it or a scheduler (D4665: and to firstOf's man) — found by the re-expressed
    tests, where the window offered the man Save and the save refused him). holds — is this id in it. */
 export function idsOf(r:any):any[]{return peopleOf(r).filter((e:any)=>e&&e.p!=null&&e.p!=='').map((e:any)=>e.p);}
 export function leadOf(r:any):any{const ids=idsOf(r);return ids.length?ids[0]:undefined;}

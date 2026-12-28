@@ -331,7 +331,7 @@ export const ROUTES = [
       { tap: '#inpEditSave', say: 'Press **Save**' },
     ],
     shows: { gone: shared(':has-text("Hex")'), say: 'The line without him', also: [{ see: SHARED, text: 'Outlaw' }, { gone: '#inpEditPop' }] },
-    trap: 'Only whoever filed it and an admin can. Anyone else in it reads it, and the foot of its window says who can change it.',
+    trap: 'Only whoever filed it, the one person it was first filed for alone and an admin can. Anyone else in it reads it, and the foot of its window says who can change it.',
   },
   {
     id: 'leave-shared', area: 'inputs', task: 'Take only yourself out of a shared input', who: 'member', start: 'inputs', after: 'file-shared',
@@ -341,7 +341,7 @@ export const ROUTES = [
       { tap: T('inped-delall-me'), say: 'Press **Take only me out**' },
     ],
     shows: { see: '#toastEl', text: 'You are out of this input', say: 'A note, **You are out of this input**; it stays for the others', also: [{ gone: '#inpEditPop' }] },
-    trap: 'Where someone else filed it there is no **Delete**: press **Take me out** at the foot of its window, then **Take me out** again. A member\'s list shows his own inputs, so the line goes from it: choose **Everyone** in **Person** to see it.',
+    trap: 'Where you may not change it for everyone there is no **Delete**: press **Take me out** at the foot of its window, then **Take me out** again. A member\'s list shows his own inputs, so the line goes from it: choose **Everyone** in **Person** to see it.',
   },
   {
     id: 'delete-shared', area: 'inputs', task: 'Delete a shared input for everyone', who: 'member', start: 'inputs', after: 'file-shared',
@@ -351,7 +351,7 @@ export const ROUTES = [
       { tap: T('inped-delall-yes'), say: 'Read who it goes for, then press **Delete**' },
     ],
     shows: { gone: SHARED, say: 'The input gone from the list', also: [{ gone: '#inpEditPop' }] },
-    trap: 'Only whoever filed it and an admin can. Undo brings it back whole.',
+    trap: 'Only whoever filed it, the one person it was first filed for alone and an admin can. Undo brings it back whole.',
   },
   {
     id: 'input-from-date', area: 'inputs', task: 'Start an input from a date on the calendar', who: 'member', start: 'inputs',
