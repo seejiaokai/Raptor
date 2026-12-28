@@ -21,7 +21,7 @@ import { PEOPLE } from '../engine/people'
 import { DEMO_149_PEOPLE } from './demoseed'
 /* the last-admin lock's words for a step's draft (accounts.ts imports this file; the call is at run time, never at load) */
 import { lockProblemFor, accountById, masterChangeProblem, signedInAccount, otherSquadronPersonProblem, adminNow, levelAcct, MASTER_ONLY_WORDS, mayGivePlanNow, planWords } from './accounts'
-import { lastAdminBreach, type LockWorld, type LockBreach } from './lastadmin'
+import { lastAdminBreach, plannersOn, hasOwnAdmin, type LockAccount, type LockWorld, type LockBreach } from './lastadmin'
 import {
   UNIT_PFX, PLACE_PFX, UNITPLACE_PFX, GRANT_PFX, HOME_PFX, UNIT_ROW_PREFIXES,
   rowsFrom, placeIdOn, homeUnitOn, homeChangesIn, stintsIn, grantOn, grantHolds, datedRowsBreach, unitIn, placeIn, levelFrom, moveFrom, schedTickHolds, mayGivePlanAt, madeAdminsIn,
@@ -49,7 +49,8 @@ const SEED: UnitRows = {
 }
 let SEEDS_ON = true
 export function setUnitSeeds(on: boolean): void { SEEDS_ON = on; ROWS = null }
-const fallbackHome = () => (SEEDS_ON ? DEMO_HOME : null)
+/* (exported for a pure body that is handed it — the last-admin rule's, asked over a date to come: leavewar/sync.ts) */
+export const fallbackHome = () => (SEEDS_ON ? DEMO_HOME : null)
 
 /* today, the viewer's own date — as the Inputs calendar's Today (ui/daysfmt.ts isoToday; not imported: ui is above state) */
 export const todayIso = (): string => {
@@ -173,6 +174,12 @@ export const datedBreach = (before: UnitRows, after: UnitRows, today: string, op
    its admin at home; lastadmin.ts's own `home` asks levelFrom for it, the accounts handed in whole, their `adminOf` /
    `adminFrom` with them) */
 export const lockBreach = (w: Omit<LockWorld, 'fallback'>): LockBreach | null => lastAdminBreach({ ...w, fallback: fallbackHome() })
+/* who can plan a squadron on a date, and whether it has an admin of its own (state/lastadmin.ts — his D4720), with this
+   store's fallback home, over the rows and accounts handed in */
+export const plannersIn = (rows: UnitRows, accts: readonly LockAccount[], person: (pid: string) => any, unit: string, iso: string): { own: LockAccount[]; plan: LockAccount[] } =>
+  plannersOn(rows, accts, person, unit, iso, fallbackHome())
+export const ownAdminIn = (rows: UnitRows, accts: readonly LockAccount[], person: (pid: string) => any, unit: string, iso: string): boolean =>
+  hasOwnAdmin(rows, accts, person, unit, iso, fallbackHome())
 /* a step's draft of the rows: these rows with some taken away and some laid on (a row of the same id replaced) — what a
    door hands the lock, so it judges the rows the step would leave, as the gate does */
 export function rowsDraft(r: UnitRows, d: { units?: Unit[]; unitplaces?: UnitRows['unitplaces']; grants?: Grant[]; homes?: UnitRows['homes']; dropGrants?: (g: Grant) => boolean }): UnitRows {
@@ -398,7 +405,9 @@ export function setGrant(account: string, unit: string, level: GrantLevel, accou
      unitRowViolation) */
   const gives = !had || (had.level === 'view' && level === 'admin')
   if (gives && homeOn(accountPid, moveFrom(todayIso())) !== homeOn(accountPid, todayIso())) return no('He moves squadron tomorrow — give this after the move')
-  /* a squadron's only Plan lowered to View leaves it no admin (B6 — the one last-admin rule, state/lastadmin.ts) */
+  /* THE LOCK STAYS THOUGH A PLAN NEVER COUNTS AS A LAST ADMIN (his D4720): the Plan "+ New squadron" gave (`first`) is what
+     makes its holder that squadron's own admin on the day he moves in, so lowering it before then can still leave a
+     protected squadron with none on that later date (state/lastadmin.ts judges every date) */
   if (had && had.level === 'admin' && level !== 'admin') {
     const lock = lockProblemFor({ rows: rowsDraft(unitRows(), { grants: [{ id: had.id, account, unit, level, from: todayIso() }] }) })
     if (lock) return no(lock)
@@ -416,7 +425,7 @@ export function removeGrant(account: string, unit: string): UnitSave {
   const had = grantOn(unitRows(), holderOf(account), unit, todayIso(), fallbackHome())
   if (!had) return no('He has no right there to take away')
   if (had.level === 'admin' && !mayGivePlanNow(unit)) return no(planWords(unit))
-  /* a squadron's only Plan taken away leaves it no admin (B6 — the one last-admin rule, state/lastadmin.ts) */
+  /* (the lock kept for the same case as a Plan lowered — setGrant above) */
   if (had.level === 'admin') {
     const lock = lockProblemFor({ rows: rowsDraft(unitRows(), { dropGrants: x => x.id === had.id }) })
     if (lock) return no(lock)

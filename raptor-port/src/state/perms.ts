@@ -3251,8 +3251,9 @@ function rightOutlivesAccount(env: CommitEnvelope, w: Worlds): string | null {
    postingLock); this is the backstop.
    ONE BODY WITH THE DOORS (the reshape plan §5.2, Piece C — B3, B6): the rule, its dates (today and every home row's and
    right's `from` from today on, either side), who counts and the squadron made or removed whole are state/lastadmin.ts's,
-   which every door asks too — so a door never lets through what this refuses. It now runs for a command that changes a
-   right or adds a squadron as well (a squadron's only Plan taken away, "+ New squadron" with no admin — B6). The app's
+   which every door asks too — so a door never lets through what this refuses. A squadron is protected from its first admin
+   of its own, a Plan holder never counting (his D4720). It runs for a command that changes a right or adds a squadron as
+   well: "+ New squadron" with nobody given Plan (B6), and the Plan a man needs to be its admin on the day he moves in. The app's
    other commands (none writes an account, a home, a right or a squadron) stay outside it. */
 function lastAdminViolation(env: CommitEnvelope): string | null {
   const a = env.actor
