@@ -50,6 +50,7 @@ Three fresh Opus walkers in Claude's cloud, on high thinking, blind to each othe
 |---|---|---|---|---|
 | Re-walk 1 | `29e03323d4` | R1 to R8 | 7 pass; R4 fails: the question scrolls off with the button it hangs from (a Leave War sheet 240 high; an opened day of 13 inputs) | 391 |
 | Re-walk 2 | `e9127a71cb` | S1 to S8, R4's cases among them | all pass, but a third quick press off the card closes the question (safe, nothing deleted; filed) | 424 |
+| Re-walk 3 | `cb0f7dc46f` | T1 to T7: an approved leave made a Meeting, Undo, Redo, a reload; Enter held on the ✕; the names by the keys | all pass, no finds | 173 |
 
 ## Carried by tests
 | Case | Test | What it proves |
@@ -108,10 +109,20 @@ Then, by the reads and re-walks of the fixes themselves:
 | A filing passed to a deleted man, back to the man taken out, or to the wrong scheduler | all three readers | a fresh Fable's redesign: one rule, `perms.ts filerAfter` |
 | An approved leave made a Meeting kept its approval, unseen: Hunter could change Outlaw's Meeting, and nobody could be added to it | all three readers | two fresh designs, the same answer: the approval ends with the leave (D4597) |
 
+| Under two lines of names in sight, some line went by without ever being whole | Astra | by whole lines: on the way down all are seen; on the way back up one may still be missed under about 60 px (filed, left after two designs, D4597) |
+| A mouse on the words of the Input window's own question took the keys off its answers | Astra | the guard is every question card's |
+
+**Older, and live today: one long press of Enter asks and answers itself.** Pressed in a real browser: Admin → Users, a person deleted; Admin → Data, the edit history cleared; "Keep editing" held, the draft saved. Two blind designs chose one rule for the whole app; not built here, for it needs a walk of its own over every page: [HELD-KEY-MOVES].
+
 Filed, not fixed: the list in `OUTSTANDING.md` [SHARED-INPUT-SMALL].
 
 ## The reads
 **The joined work (`9a722d88e6`):** two Astra sessions and one Opus with the security read, blind to each other and to the walks. Astra 1: three finds; Astra 2: four, two of them the same; Opus: two small ones, the rights sound, no test weakened, nobody newly sees what he should not. All reproduced and fixed, above.
-**Each round of fixes** was read alone, by two fresh Astra sessions and a fresh Opus, blind: round 1 (`29e03323d4`), round 2 (`e9127a71cb`), round 3 (`cb0f7dc46f`). Their finds are above or filed. After round 3 no reader found a right gained or lost.
+**Each round of fixes** was read alone, by two fresh Astra sessions and a fresh Opus, blind: round 1 (`29e03323d4`), round 2 (`e9127a71cb`), round 3 (`cb0f7dc46f`). Their finds are above or filed. After round 3 no reader found a right gained or lost. The last small card fix (`737440c192`) was read by the same three seats: the mouse guard sound; the names' way back up, above.
 
 ## What was not walked, and why
+- The last small card fix (the names by whole lines; the mouse on the ✕ question): its own browser tests, red before and green after, no walker.
+- His iPhone, a real finger and Safari's own keyboard: his look. The phone was WebKit at 402, some touches in Chromium.
+- An input holding people of two squadrons: nobody can make one today (`shared-entry`, D4568).
+- A shared input on a published day: walked for a Meeting (B7, before the fixes), not for each kind, nor again after them; the fixes do not touch the published record.
+- How often a filer's name moves on inputs stored before this job: demo data (D56).

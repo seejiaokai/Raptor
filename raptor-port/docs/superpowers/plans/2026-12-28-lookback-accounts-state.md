@@ -1,5 +1,7 @@
 # The look-back accounts and shared-inputs job: where it stands (chat 621, 28 Dec 26)
 
+**BUILT AND CHECKED the same day by chat 624 (pull request 1090); what follows is the state before it.** Today's state: this chat's block in `HANDOFF.md`, and the evidence sheet `../../handpass/2026-12-28-lookback-accounts.md`.
+
 For [ASTRA-LOOK-BACK-FAULTS], Part B3. The plan: `2026-12-24-lookback-accounts-fix-plan.md` (on `origin/claude/lookback-notes-569`, with the briefs; read them with
 `git show`, `MSYS_NO_PATHCONV=1` first in Git Bash). The chat's block in `HANDOFF.md` points here; this page holds the detail. His go for this job is given (the session that started this chat said so). Nothing goes live without his "merge live".
 
