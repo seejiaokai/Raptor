@@ -21,7 +21,11 @@ You advised a role-based account to run our automated jobs. Can TALON have its o
 3. What that account may do
 Can it do these two things?
 a) Send Teams notifications to our members. They would come from "TALON", and Microsoft allows a normal account 300 messages every 5 minutes, against 25 for its own bot.
-b) Own the Microsoft group that gives people access to TALON, so it can add and remove people. I tested this on my own trial account. It worked without admin rights, because the account owned the group.
+b) Own the Microsoft group that gives people access to TALON, and add and remove people with an automatic Power Automate flow:
+- I add a person in TALON, which saves it in Dataverse.
+- That new record starts the flow by itself.
+- The flow uses the "Microsoft Entra ID" connector to add the person to the group. When I remove someone in TALON, it takes them out.
+On my own trial account, a flow I started by hand added and removed a person without admin rights, because the account owned the group. Is this flow and connector allowed in TALON's environment, or is there another way you prefer?
 
 4. What people in that group get
 What role does someone get when they are added to the group, and what is the highest you would allow?
