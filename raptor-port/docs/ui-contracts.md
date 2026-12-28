@@ -9118,9 +9118,12 @@ view. Unless it's outside the screen view then it's ok to snap into view."
   man, read from the step's own records (`state/undo-wire.ts menOf`). Pressed on another page it opens Users at his row, ringed: the landing a
   bell line's makes (`requestAdminUsers(false, person)`), an archived man's or another squadron's heading opened for him. Until then Users
   opened at its top with him out of sight. **Pressed on Admin itself nothing closes and nothing is let go of:** the open row, what is typed, the
-  search and the ticks stay, no ring is drawn, and the page only scrolls, only where he is drawn and wholly out of view, by the least movement,
-  stopping under the pinned rows (`ui/onscreen.ts bringManOnScreen`). A step that names nobody on the list (a request declined and put back)
-  opens Users at its top, where the requests stand. Only a step that went through points at anyone. Pins: `ui/undo-lands-on-man.test.tsx`,
+  search and the ticks stay, no ring is drawn, and the page only scrolls, only where he is drawn and not WHOLLY on screen (D672's reading 6; half hidden moves it), by the least movement,
+  stopping under the pinned rows (`ui/onscreen.ts bringManOnScreen`). A row taller than the room is in view while it fills it; where he stands
+  in two places, one wholly in view is enough. **A refused request put back** is brought on screen the same way when pressed on Admin
+  (`bringRequestOnScreen`), and its Redo moves nothing; from another page it opens Users at its top, where the requests stand. **An archived
+  man has no row on Quals**, so a step that leaves him archived ("Save name" undone or redone) lands at his row in the Archived list here;
+  every other name, CAT or qual change lands on Quals. Only a step that went through points at anyone. Pins: `ui/undo-lands-on-man.test.tsx`,
   `e2e/users-fit.spec.ts`.
 - **Already so, unaltered:** Edit Schedule's week steps sideways to the changed day only when that day is not on screen
   (`ui/highlights.ts bringDayIntoView`, 28 Sep 26); the Scheduler Board changes day only when the change is on another

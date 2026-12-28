@@ -21,7 +21,7 @@ import { roleStore, invalidateRoleTargets } from './mission-roles'
 import { decodeRoleId } from '../engine/mission-role'
 import { peopleStore, settingsStore } from './people-settings-commit'
 import { rosterRestoreProblem } from './roster-restore'
-import { seedAccounts, seedAccountRow, levelIn, accountById, ACCOUNT_PFX, signedInAccount, adminNow, masterRightLeft, plansOnMembers, accountsAfter, ACCOUNTS_LIST, mayGivePlanNow, mayGivePlanByAccount, makeAdminUndoWords, readAccounts, madeAdminAcct, adminLineAudience } from './accounts'
+import { seedAccounts, seedAccountRow, levelIn, accountById, ACCOUNT_PFX, REQ_PFX, signedInAccount, adminNow, masterRightLeft, plansOnMembers, accountsAfter, ACCOUNTS_LIST, mayGivePlanNow, mayGivePlanByAccount, makeAdminUndoWords, readAccounts, madeAdminAcct, adminLineAudience } from './accounts'
 import { unitRows, seedUnitRow, homeOn, unitRowsBefore, unitRowsAfter, unitById, madeAdminsNow, grantRowHolds, datedBreach } from './units'
 import { trackerWaitsOn } from '../tracker/undo-bridge.js'
 import { setDescribeUnits } from '../undo/describe'
@@ -52,7 +52,7 @@ import { canEditSched, SESSION } from './auth'
 import { bringDayIntoView } from '../ui/highlights'
 import { boardTab } from '../ui/board'
 import { boardLandKeys, bringBoardChangeOnScreen } from '../ui/boardland'
-import { bringManOnScreen } from '../ui/onscreen'
+import { bringManOnScreen, bringRequestOnScreen } from '../ui/onscreen'
 import { clearToast, toast, toastShowing } from '../ui/toast'
 import { CURWEEK } from '../engine/waves'
 import { PEOPLE } from '../engine/people'
@@ -401,7 +401,7 @@ function loadContext(ctx: RecordCtx, entry: UndoEntry): void {
    cancel reasons are edited on the board and the week, so they stay. `also` = the pages an undo may stay on because the
    change shows there too — only an input's: the loaded week it lands on (walk S16) and, for an absence, the Leave War
    (step4-leavewar's ATT C cut). null = stay where you are. */
-type Landing = { primary: string | null; also: string[]; then?: () => void; men?: string[] }
+type Landing = { primary: string | null; also: string[]; then?: () => void; men?: string[]; reqs?: string[] }
 const inputRows = (c: { before?: unknown; after?: unknown }) => [c.before, c.after].filter(v => v && typeof v === 'object') as any[]
 /* the loaded week's day an input covers — its day on Edit Schedule */
 function inputDayOf(entry: UndoEntry): number | null {
@@ -423,8 +423,8 @@ function flyDateOf(entry: UndoEntry, dayOnly = false): string | null {
 }
 /* WHOSE ROW ON ADMIN → USERS A STEP CHANGED (his D672; the walk of 28 Dec 26, lead 21): the man of each account, right and home squadron the
    step holds, read from its own records, the image this press puts back first. One save changes one man, so there is one; where a step ever
-   holds several they stand in its own order, and the first is the one landed on. A request put back or taken off names nobody: it stands in
-   "Waiting for access", at the top of Users. A deleted man has no row to land on. An archived man and another squadron's have theirs, under a
+   holds several they stand in its own order, and the first is the one landed on. A request put back or taken off names nobody of the
+   list (reqsOf, below). A deleted man has no row to land on. An archived man and another squadron's have theirs, under a
    heading the landing opens for them (ui/UsersPanel.tsx landWrites) */
 function menOf(entry: UndoEntry, dir: 'undo' | 'redo'): string[] {
   const out = new Set<string>()
@@ -438,12 +438,16 @@ function menOf(entry: UndoEntry, dir: 'undo' | 'redo'): string[] {
   }
   return [...out]
 }
+/* …AND THE REQUESTS THIS PRESS PUTS BACK in "Waiting for access" ("Refuse", then Undo) — one taken off again names none */
+const reqsOf = (entry: UndoEntry, dir: 'undo' | 'redo'): string[] => entry.forward
+  .filter(c => c.collection === 'settings' && localOf(c.id).startsWith(REQ_PFX) && (dir === 'undo' ? c.before : c.after) != null)
+  .map(c => localOf(c.id).slice(REQ_PFX.length))
 function landingOf(entry: UndoEntry, dir:'undo'|'redo'): Landing | null {
   const fwd = entry.forward, m = entry.scope.module
   const also: string[] = []
   let primary: string | null = null
   let then: (() => void) | undefined
-  let men: string[] | undefined
+  let men: string[] | undefined, reqs: string[] | undefined
   if (m === 'lw') primary = 'leavewar'
   else if (m === 'sched' || m === 'insights') primary = canEditSched() ? 'editsched' : null
   else if (m === 'inputs' || m === 'plan') {
@@ -485,7 +489,11 @@ function landingOf(entry: UndoEntry, dir:'undo'|'redo'): Landing | null {
   } else if (m === 'people') {
     primary = 'quals'
     const person = fwd.find(c => c.collection === 'people')
-    if (person) then = () => focusQualsRow(person.id)
+    /* (AN ARCHIVED MAN HAS NO ROW ON QUALS: a step that leaves him archived — his "Save name" — lands at his row in the Archived list on
+       Admin → Users, as his other changes there do, menOf) */
+    const left = person && ((dir === 'undo' ? person.before : person.after) as { archived?: unknown; deleted?: unknown } | null | undefined)
+    if (person && left?.archived && !left.deleted) { primary = 'admin'; then = () => requestAdminUsers(false); men = [person.id] }
+    else if (person) then = () => focusQualsRow(person.id)
   } else if (m === 'settings') {
     /* each setting by its plain name: a unit's is named with its unit (`u149@rules` — step 2) */
     const ids = fwd.filter(c => c.collection === 'settings').map(c => localOf(c.id))
@@ -499,7 +507,7 @@ function landingOf(entry: UndoEntry, dir:'undo'|'redo'): Landing | null {
          Asking for Users here put the squadron's going out of sight. Every other step of these rows opens Users. */
       const squadrons = ids.some(k => k.startsWith(UNIT_PFX) || k.startsWith(PLACE_PFX) || k.startsWith(UNITPLACE_PFX))
       then = squadrons ? () => requestAdminSquadrons() : () => requestAdminUsers(false)
-      if (!squadrons) men = menOf(entry, dir)
+      if (!squadrons) { men = menOf(entry, dir); reqs = reqsOf(entry, dir) }
     }
     else if (ids.includes('rules') || ids.includes('insights')) {
       primary = 'logic'
@@ -551,7 +559,7 @@ function landingOf(entry: UndoEntry, dir:'undo'|'redo'): Landing | null {
     if (canEditSched() && inputDayOf(entry) != null) also.push('editsched')
     if (fwd.some(c => c.collection === 'inputs' && inputRows(c).some(r => warCounts(r)) /* a commitment under Unavailable shows on the war too (D1357) */)) also.push('leavewar')
   }
-  return primary || also.length ? { primary, also, then, men } : null
+  return primary || also.length ? { primary, also, then, men, reqs } : null
 }
 
 function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void | PendingLanding {
@@ -595,7 +603,7 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void | PendingLanding
   /* THE MAN CHANGED ON ADMIN → USERS BROUGHT ON SCREEN (his D672 — menOf, above), once the step has gone through, so a refused one points at
      nobody. From another page: the page's own landing at his row, ringed, as a bell line's. PRESSED ON ADMIN ITSELF nothing closes and nothing is
      let go of: a landing at a man closes another's open row and clears the search, so there the page only scrolls, and only where he is drawn
-     and wholly out of view (ui/onscreen.ts bringManOnScreen) — after the draw, as the board's box is */
+     and not wholly on screen (ui/onscreen.ts bringManOnScreen) — after the draw, as the board's box is */
   const men = land?.men
   if (men?.length) return {
     accept: () => null,
@@ -604,6 +612,9 @@ function snapView(entry: UndoEntry, dir: 'undo' | 'redo'): void | PendingLanding
       else setTimeout(() => bringManOnScreen(men), 0)
     },
   }
+  /* …and a request put back, the same way (a step that names a man too lands at him). From another page Users opens at its top, where it is */
+  const reqs = land?.reqs
+  if (reqs?.length && from === 'admin') return { accept: () => null, land: () => { setTimeout(() => bringRequestOnScreen(reqs), 0) } }
   if (CURPAGE !== 'editsched') return
   const di = schedDayOf(entry) ?? inputDayOf(entry)
   if (di == null) return

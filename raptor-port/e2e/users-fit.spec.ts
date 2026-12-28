@@ -552,3 +552,83 @@ test('"What each role allows" pressed twice quickly does not close the row whose
   expect(await page.locator('details.acc-roles').evaluate(e => (e as HTMLDetailsElement).open)).toBe(false)
   expect(await pressedAt(page, at.x, at.y, '.acc-tap'), 'his name came under the finger').toBe(true)
 })
+
+/* D672'S READING 6 — "in view" is WHOLLY on screen — on Users itself; a refused request put back; an archived man's name (chat 644, 29 Dec 26) */
+const topBar = (page: Page, word: string) => page.locator(`.topbar button[aria-label="${word}"]`).click()
+const wholeOn = (page: Page, sel: string) => page.locator(sel).first().evaluate(r => {
+  const b = r.getBoundingClientRect(), pin = document.querySelector('#accTop input')!.getBoundingClientRect()
+  return b.bottom <= window.innerHeight + 1 && b.top >= Math.max(pin.bottom, document.querySelector('.topbar')!.getBoundingClientRect().bottom) - 1
+})
+for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const) {
+  test(`D672: the changed man half hidden at the foot is brought wholly on screen, by the least movement (${tag})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    const last = page.locator('#accList .acc-row').last(), pid = await last.getAttribute('data-person')
+    await last.locator('.acc-tap').click()
+    await page.fill('#accGiveName', 'last.man@mail')
+    await page.click('#accGive')
+    const his = `#accList .acc-row[data-person="${pid}"]`
+    await expect(page.locator(his + ' .acc-sub')).toContainText('last.man@mail')
+    /* half his row under the foot */
+    await page.evaluate(q => { const b = document.querySelector(q)!.getBoundingClientRect(); window.scrollBy(0, b.top + b.height / 2 - window.innerHeight) }, his)
+    expect(await wholeOn(page, his), 'premise: half hidden').toBe(false)
+    const y = await page.evaluate(() => window.scrollY), tall = await page.locator(his).evaluate(e => e.getBoundingClientRect().height)
+    await topBar(page, 'Undo')
+    await expect(page.locator(his + ' .acc-sub')).toContainText('no sign-in')
+    await expect.poll(() => wholeOn(page, his)).toBe(true)
+    const moved = await page.evaluate(() => window.scrollY) - y
+    expect(moved).toBeGreaterThan(0)
+    expect(moved, 'no further than it takes').toBeLessThanOrEqual(tall)
+  })
+  test(`D672: a refused request put back out of sight is brought on screen; its Redo moves nothing (${tag})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await asksForAccess(page, 'Fitter')
+    await login(page)
+    await users(page)
+    await page.click('#admWaiting [data-decline]')
+    await expect(page.locator('#admWaiting')).toHaveCount(0)
+    await page.evaluate(() => window.scrollTo(0, 1500))
+    await topBar(page, 'Undo')
+    const his = '#admWaiting [data-req]'
+    await expect(page.locator(his)).toHaveCount(1)
+    await expect.poll(() => wholeOn(page, his)).toBe(true)
+    await expect(page.locator('#page-admin .acc-ring')).toHaveCount(0)
+    /* wholly on screen: the Redo, and the Undo after it, leave the page where it is */
+    const y = await page.evaluate(() => window.scrollY)
+    await topBar(page, 'Redo')
+    await expect(page.locator(his)).toHaveCount(0)
+    await topBar(page, 'Undo')
+    await expect(page.locator(his)).toHaveCount(1)
+    await page.waitForTimeout(200)
+    expect(await page.evaluate(() => window.scrollY)).toBe(y)
+  })
+  test(`D672: an archived man's name taken back lands at his row in the Archived list, not on Quals (${tag})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.locator('#accList [data-person="rocky"] .acc-tap').click()
+    await page.click('#accEdArchive')
+    await page.click('#accArchToggle')
+    await page.locator('#accArchList [data-person="rocky"] .acc-tap').click()
+    await page.fill('#accArCs', 'Hx')
+    await page.click('#accArSave')
+    const his = '#accArchList .acc-row[data-person="rocky"]'
+    await expect(page.locator(his + ' .acc-name')).toHaveText('Hx')
+    /* pressed on Users itself, the list at its top */
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await topBar(page, 'Undo')
+    await page.waitForFunction(() => !document.querySelector('#accArchList .acc-row[data-person="rocky"] .acc-name')?.textContent?.includes('Hx'))
+    expect(await page.evaluate(() => (window as any).CURPAGE)).toBe('admin')
+    await expect.poll(() => wholeOn(page, his)).toBe(true)
+    await expect(page.locator('#page-admin .acc-ring')).toHaveCount(0)
+    /* …and from another page */
+    await page.evaluate(() => (window as any).go('editsched'))
+    await page.waitForFunction(() => (window as any).CURPAGE === 'editsched')
+    await topBar(page, 'Redo')
+    await page.waitForFunction(() => (window as any).CURPAGE === 'admin')
+    await expect(page.locator(his)).toHaveClass(/acc-ring/)
+    await expect(page.locator(his + ' .acc-name')).toHaveText('Hx')
+    expect(await wholeOn(page, his)).toBe(true)
+  })
+}

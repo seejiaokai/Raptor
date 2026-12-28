@@ -2,7 +2,7 @@
 /* AN UNDO OR REDO OF A CHANGE MADE ON ADMIN → USERS LANDS AT THE MAN IT CHANGED (his D672: the screen moves to the change when it is out of
    view; the walk of 28 Dec 26, lead 21: pressed on the Scheduler Board, it opened Users at its top, the changed man out of sight). From another
    page his row is brought on screen, wearing the ring a bell line's landing draws. Pressed on Admin nothing closes and nothing is let go of: the
-   page only scrolls, and only where he is on the list as drawn and wholly out of view. jsdom draws no layout, so the scrolling test hands the
+   page only scrolls, and only where he is on the list as drawn and not wholly on screen (D672's reading 6). jsdom draws no layout, so the scrolling test hands the
    rows their boxes; the real scroll is held in e2e/users-fit.spec.ts. */
 import { act } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -13,16 +13,19 @@ import { PEOPLE } from '../engine/people'
 import { ACCESS_REQS, accountById, accountOfPid, addAccount, approveRequest, declineRequest, requestAccess, saveAccess, updateAccount } from '../state/accounts'
 import { CURPAGE, setBoardDay, setPage } from '../state/view'
 import { clearToast } from './toast'
+import { bringManOnScreen } from './onscreen'
+import { archivePerson } from '../leavewar/sync'
+import { updatePersonField, type QualsOp } from '../state/quals-write'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 useMsqWorld()
 const real = HOOKS.toast
-let scrolled: { pid: string; block: unknown }[] = []
+let scrolled: { pid: string; block: unknown }[] = [], brought: Element[] = []
 const scroll0 = Element.prototype.scrollIntoView
 beforeEach(() => {
   HOOKS.toast = (() => {}) as any
   scrolled = []
-  Element.prototype.scrollIntoView = function (this: Element, o?: any) { const pid = (this as HTMLElement).dataset.person; if (pid) scrolled.push({ pid, block: o?.block }) }
+  Element.prototype.scrollIntoView = function (this: Element, o?: any) { const { person, req } = (this as HTMLElement).dataset, pid = person ?? req; if (pid) { scrolled.push({ pid, block: o?.block }); brought.push(this) } }
 })
 afterEach(async () => { vi.restoreAllMocks(); Element.prototype.scrollIntoView = scroll0; clearToast(); HOOKS.toast = real; await guardTeardown() })
 
@@ -40,9 +43,10 @@ const ok = (r: unknown) => expect(r, 'SET-UP').toBeNull()
 const elsewhere = async (page = 'editsched') => { await doing(() => setPage(page)); expect(CURPAGE).toBe(page) }
 
 /* the rows' boxes, in place of a layout: a window 800 high, every row 40 high, the man `pid` at `top` */
-const boxes = (pid: string, top: number, h = 40) => {
+const boxes = (pid: string, top: number, h = 40, second = top) => {
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
-    const t = this.matches('.acc-row') ? ((this as HTMLElement).dataset.person === pid ? top : 300) : 0, hh = this.matches('.acc-row') ? h : 0
+    const { person, req } = (this as HTMLElement).dataset, his = (person ?? req) === pid, isRow = this.matches('.acc-row')
+    const t = !isRow ? 0 : !his ? 300 : req || this === row(pid) ? top : second, hh = isRow ? h : 0
     return { top: t, bottom: t + hh, height: hh, width: 100, left: 0, right: 100, x: 0, y: t, toJSON: () => ({}) } as DOMRect
   })
   Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true })
@@ -132,7 +136,9 @@ describe('pressed on Users itself', () => {
     expect([openRow(), ($('#accEdName') as HTMLInputElement)?.value, $('#accFilter')?.textContent]).toEqual(before)
     expect([($('#accFind') as HTMLInputElement).value, ringed()]).toEqual(['n', []])
   })
-  it.each([['above the screen', -200, 40, true], ['below its foot', 900, 40, true], ['in view', 300, 40, false], ['partly in view', 780, 40, false]] as const)(
+  it.each([['above the screen', -200, 40, true], ['below its foot', 900, 40, true], ['in view', 300, 40, false],
+    ['half hidden under the top', -10, 40, true], ['half hidden at the foot', 780, 40, true], ['taller than the room, filling it', -50, 900, false],
+    ['taller than the room, its head low', 100, 900, true], ['taller than the room, its foot high', -300, 900, true]] as const)(
     'the changed man %s', async (_w, top, h, moves) => {
       await world()
       scrolled = []
@@ -152,6 +158,19 @@ describe('pressed on Users itself', () => {
     document.documentElement.style.removeProperty('--pin-band')
     expect(scrolled).toEqual([{ pid: RANGER, block: 'nearest' }])
   })
+  it.each([['one wholly on screen is enough', 900, 300, null], ['neither: the nearer one is brought', 3000, 900, 1]] as const)(
+    'standing in two places, %s', async (_w, first, second, which) => {
+      await app('saber')
+      await doing(() => ok(saveAccess(ACCT.kestrel, { grants: { u142: 'plan' } } as any)))
+      await goAdmin()
+      await press($('[data-fold="u149"]'), '149')
+      const all = [...document.querySelectorAll(`#page-admin .acc-row[data-person="${KESTREL}"]`)]
+      expect(all.length, 'premise: two places').toBe(2)
+      brought = []
+      boxes(KESTREL, first, 40, second)
+      await doing(() => bringManOnScreen([KESTREL]))
+      expect(brought).toEqual(which == null ? [] : [all[which]])
+    })
   it('a man the search hides moves nothing, and the search stays', async () => {
     await world()
     await typeIn('#accFind', 'hunter')
@@ -160,6 +179,63 @@ describe('pressed on Users itself', () => {
     await pair('Undo')
     expect([scrolled, ($('#accFind') as HTMLInputElement).value, openRow()]).toEqual([[], 'hunter', HUNTER])
   })
+})
+/* A REQUEST PUT BACK (29 Dec 26): "Refuse", the list scrolled down, then Undo: it came back out of sight and nothing moved */
+describe('a refused request put back, Undo pressed on Users itself', () => {
+  it.each([['out of sight above', -900, true], ['half hidden', -10, true], ['wholly on screen', 300, false]] as const)('%s', async (_w, top, moves) => {
+    signInAs('newface@mail'); ok(requestAccess({ cs: 'Newface', ini: 'NF', seat: 'FCP', cat: 'C' } as any, 'u142'))
+    await app('saber'); await goAdmin()
+    const id = ACCESS_REQS[0]!.id
+    await press($(`[data-decline="${id}"]`), 'Refuse')
+    expect(ACCESS_REQS.length, 'premise').toBe(0)
+    scrolled = []
+    boxes(id, top)
+    await pair('Undo')
+    expect([ACCESS_REQS.map(r => r.id), scrolled, ringed()]).toEqual([[id], moves ? [{ pid: id, block: 'nearest' }] : [], []])
+    scrolled = []
+    await pair('Redo')
+    expect([ACCESS_REQS.length, scrolled, CURPAGE]).toEqual([0, [], 'admin'])
+  })
+})
+/* AN ARCHIVED MAN HAS NO ROW ON QUALS (29 Dec 26): the Undo of his "Save name" went there, and pointed at nobody */
+describe('an archived man’s name', () => {
+  const cs = () => (PEOPLE as any)[RANGER].cs
+  const renamed = async () => {
+    await app('saber')
+    await doing(() => { expect(archivePerson(RANGER).bad).toBeNull() })
+    await goAdmin(); await press($('#accArchToggle'), 'Archived'); await press($(`#page-admin .acc-row[data-person="${RANGER}"] .acc-tap`), 'his row')
+    const was = cs()
+    await typeIn('#accArCs', 'Rangerold'); await press($('#accArSave'), 'Save name')
+    expect(cs(), 'premise').toBe('Rangerold')
+    return was
+  }
+  it('from another page its Undo and Redo open Users at his row in the Archived list, ringed', async () => {
+    const was = await renamed()
+    for (const [which, name, from] of [['Undo', was, 'editsched'], ['Redo', 'Rangerold', 'quals']] as const) {
+      await elsewhere(from)
+      boxes(RANGER, 900)
+      await pair(which)
+      expect([CURPAGE, cs(), ringed(), $('#accArchToggle')?.getAttribute('aria-expanded')], which).toEqual(['admin', name, [RANGER], 'true'])
+    }
+  })
+  it('pressed on Users itself it stays there, and only scrolls where he is not wholly on screen', async () => {
+    await renamed()
+    await press($(`#page-admin .acc-row[data-person="${HUNTER}"] .acc-tap`), 'Hunter’s row')
+    for (const [which, top, want] of [['Undo', 900, 1], ['Redo', 300, 0]] as const) {
+      scrolled = []
+      boxes(RANGER, top)
+      await pair(which)
+      expect([CURPAGE, openRow(), ringed(), scrolled.length], which).toEqual(['admin', HUNTER, [], want])
+    }
+  })
+  it.each([['name', { callsign: 'Rangertwo' }], ['CAT', { cat: 'D' }], ['qual', { tick: 'nvg' }]] as [string, QualsOp][])(
+    'a man who is not archived: his %s lands on Quals as ever', async (_w, op) => {
+      await app('saber')
+      await doing(() => ok(updatePersonField(RANGER, op)))
+      await elsewhere()
+      await pair('Undo')
+      expect(CURPAGE).toBe('quals')
+    })
 })
 describe('pressed on another part of Admin', () => {
   it('opens Users with a row held open there still open, and no ring', async () => {
