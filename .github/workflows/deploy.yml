@@ -423,6 +423,14 @@ jobs:
       - name: Early link
         working-directory: raptor-port
         run: node --test scripts/ci/early-link.test.mjs
+      # which unit tests a draft's quick check runs: the rule, and the project's own list (seconds)
+      - name: Reading tests list
+        working-directory: raptor-port
+        run: node --test scripts/ci/reading-tests.test.mjs
+      # five guards of the chats' commands whose tests nothing ran until 28 Dec 26 ([CHECKS-EACH-MERGE] step 1; half a minute). Their
+      # sisters: push-guard and copy-place-guard below, ask-gate and plan-gate in the Docs guard
+      - name: The guards' own tests
+        run: node --test .claude/hooks/bg-cwd-guard.test.mjs .claude/hooks/code-check-stop.test.mjs .claude/hooks/compact-hooks.test.mjs .claude/hooks/install-guard.test.mjs .claude/hooks/script-guard.test.mjs
       # The PC's door asks whether GitHub could take this folder: a commit shared with origin/main, which this download of one
       # commit has not got ([PC-DOOR], D4430). Its own commit stands in.
       - name: Give the door a main to compare with

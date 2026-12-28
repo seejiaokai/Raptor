@@ -25,14 +25,11 @@ the later merge keeps both (D78).
 - **Where it started:** chat 631 designed it and he ruled D4700 to D4703, "all as recommended". Chat 635 has step 1 of [CHECKS-EACH-MERGE] only: quick checks while a job is fixed (D4701).
 - **Shipped:** nothing live.
 - **The plan, version 3, cleared** (V-b5449032; its slip `.claude/plan-clearances/V-b5449032.md`): `raptor-port/docs/superpowers/plans/2026-12-28-checks-step1-plan.md`. Follow it; its §2 holds the facts measured. Its reads: `raptor-port/docs/superpowers/briefs/2026-12-28-checks-step1-plan-reads.md`. The later readers' brief: "Hold the finished work against the slip: what it does that the plan does not say, and what the plan says that it does not do."
-- **Built and green on his PC:** §3 and §4 in `deploy.yml`, `pages.yml`, `deploy.held.yml`, `checks-passed.mjs`, tests first (27 of 27, `node --test raptor-port/scripts/ci/checks-passed.test.mjs`).
+- **Built and green on his PC, tests first (each file run alone, as the PC's rule asks):** §3 and §4 in `deploy.yml`, `pages.yml`, `docs-guard.yml`, both held copies, `checks-passed.mjs` (27), `reading-tests.mjs` (3; its list holds 23 files), `early-link.test.mjs` (24, the script itself unchanged), `report.mjs` (63). The seven guards' tests are wired in: two in the document check, five in `build`; all pass on his PC, 65 seconds in all, not yet seen on Linux. The 23 file-reading tests themselves are not run yet: the PC sends them to GitHub.
 - **Still to build, in this order:**
-  1. `raptor-port/scripts/ci/reading-tests.mjs` with its test: `deploy.yml`'s job `build` already calls `node scripts/ci/reading-tests.mjs run` on a quick run. The rule: plan §3 point 4.
-  2. The two `ask-gate` guards' tests into `docs-guard.yml` and its held copy; the other five into `build` (§4), timed first, one file at a time (several at once need the PC's lock).
-  3. `early-link.test.mjs`: a quick run proves nothing; a quick and a full green run of one commit are proved by the full one. `report.mjs`: the line for a quick run, test first (§3).
-  4. The unsteady phone test (§5), its proofs on GitHub's machines.
-  5. `raptor-port/scripts/ci/unsteady.mjs`, its test and the job `failed then passed` (§6; `continue-on-error: true` on the job).
-  6. The rules and guides (§8), the marks in the full rows, `file-map.md`.
+  1. The unsteady phone test (§5): `e2e/leavewar.spec.ts`, "on a phone the grid shown again after Approvals…"; its proofs on GitHub's machines (packages are installed here).
+  2. `raptor-port/scripts/ci/unsteady.mjs`, its test and the job `failed then passed` (§6; `continue-on-error: true` on the job; needs the test parts, never "checks passed"; its test run by `build`; `checks-passed.mjs` refuses a job name made by an expression, so write this one out).
+  3. The rules and guides (§8), the marks in the full rows, `file-map.md` (new files: `reading-tests`, `unsteady`, with their tests).
 - **Then:** the code read (two Astra, one Opus, high risk); the pull request, opened ready; the trial (§7); green; his look and "merge live".
 - **To tell him:** no real merge is tried in the trial (§7, last paragraph). The wrong "gap that exists today" was already put right with him.
 - **Branch:** `claude/checks-each-merge-631`, level with `main` of 16:41 (pull request 1096 in); no pull request yet; worked on in D:/raptor-work/chats/Raptor/confident-lovelace-5df57f; work files D:/raptor-work/635-checks/.

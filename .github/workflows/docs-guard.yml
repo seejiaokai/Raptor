@@ -122,7 +122,7 @@ jobs:
       - name: The ask gate's rules and commands' tests
         run: node --test raptor-port/scripts/ask-gate.test.mjs
       - name: The ask gate's guard's tests
-        run: node --test .claude/hooks/ask-gate.test.mjs
+        run: node --test .claude/hooks/ask-gate.test.mjs .claude/hooks/ask-gate-clear.test.mjs .claude/hooks/ask-gate-list.test.mjs
       # The plan check's own tests ([PLAN-GATE], his D4643, 27 Dec 26): the guard that starts no walker on an order no
       # fresh helper has held against his rulings. It fails open too.
       - name: The plan check's rules and commands' tests
