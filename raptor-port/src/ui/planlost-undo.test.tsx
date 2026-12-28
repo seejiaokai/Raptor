@@ -6,8 +6,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { useMsqWorld, signInAs, ACCT, PID } from '../test-support/msq-world'
 import { $, app, doing, goAdmin, guardTeardown, press, typeIn } from '../test-support/msq-guard-testkit'
-import { accountById, accountsLoad, levelIn, saveAccess } from '../state/accounts'
-import { addUnit, setGrant, todayIso, unitsLoad } from '../state/units'
+import { accountById, accountsLoad, levelIn, saveAccess, updateAccount } from '../state/accounts'
+import { addUnit, setGrant, todayIso, unitRows, unitsLoad } from '../state/units'
 import { globalRedo, globalUndo } from '../undo/timeline'
 import { clearToast, toast, toastShowing } from './toast'
 import { HOOKS } from '../engine/hooks'
@@ -52,6 +52,19 @@ describe('the Undo of "made a member", its Plan of 150 left out', () => {
     clearToast()
     await doing(() => { ok(globalUndo()) })
     expect([accountById(ACCT.ranger)!.role, levelIn(ACCT.ranger, u, todayIso())]).toEqual(['admin', 'admin'])
+    expect(note()).toEqual({ msg: 'Undid: Ranger’s role', warn: false })
+  })
+  it('a suspended holder made a member, undone by a master admin: his Plan is back, so nothing is left out — the plain note', async () => {
+    signInAs('saber')
+    ok(saveAccess(ACCT.ranger, { role: 'admin' }))
+    const u = ok(addUnit('150', 'p1', ACCT.ranger)).id
+    ok(updateAccount(ACCT.ranger, { on: false }))
+    await app('saber')
+    HOOKS.toast = toast as any
+    await doing(() => { ok(saveAccess(ACCT.ranger, { role: 'main' })) })
+    clearToast()
+    await doing(() => { ok(globalUndo()) })
+    expect([accountById(ACCT.ranger)!.role, unitRows().grants.some(g => g.account === ACCT.ranger && g.unit === u && g.level === 'admin')]).toEqual(['admin', true])
     expect(note()).toEqual({ msg: 'Undid: Ranger’s role', warn: false })
   })
   it('with a second holder of the Plan: 150 can still be planned, so the plain note', async () => {

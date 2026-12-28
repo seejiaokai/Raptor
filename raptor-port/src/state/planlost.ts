@@ -10,7 +10,7 @@
    - Who can plan it is read by the last-admin rule's own questions (lastadmin.ts plannersOn), never a second reading here.
    Reads only; nothing is stored. */
 import { PEOPLE } from '../engine/people'
-import { ACCOUNTS_LIST, accountById, mayGivePlanNow } from './accounts'
+import { ACCOUNTS_LIST, accountById, levelIn, mayGivePlanNow } from './accounts'
 import { canSignIn } from './lastadmin'
 import { inSquadronOrder } from './perms'
 import { plannersIn, todayIso, unitById, unitRows, units } from './units'
@@ -37,9 +37,10 @@ export function planLost(was: PlansWas): string[] {
 /** THE PLANS A STEP'S UNDO WOULD HAVE BROUGHT BACK AND DID NOT (the code read of 28 Dec 26): `rows`, the Plans among what
  *  the step holds; the squadrons of those that stand no more, where nobody but a master admin can plan them now. "Made a
  *  member" undone by an admin who may not give that Plan puts the role back alone (D2626), and he reads why it is not all
- *  mended. One whose holder is a master admin now has lost nothing, as above */
+ *  mended. A Plan that did come back is none of them, though its holder's sign-in be suspended still: the step left nothing
+ *  out (Astra's read of the fixes). One whose holder is a master admin now has lost nothing, as above */
 export const planNotBack = (rows: readonly { unit: string; account: string }[]): string[] =>
-  inSquadronOrder([...new Set(rows.filter(r => unitById(r.unit) && !planners(r.unit).length && !masterNow(r.account)).map(r => r.unit))])
+  inSquadronOrder([...new Set(rows.filter(r => unitById(r.unit) && levelIn(r.account, r.unit, todayIso()) !== 'admin' && !planners(r.unit).length && !masterNow(r.account)).map(r => r.unit))])
 
 const numOf = (unit: string): string => String(unitById(unit)?.num ?? unit)
 /** "150", "150 and 151", "150, 151 and 152" — every one named (his D2336) */
