@@ -45,7 +45,7 @@ Combined by the host from the two blind lists beside this file (`…-scenarios-o
 
 **A6. Two and three squadrons in one press** · Hunter, then Saber · D and P
 - **Setup:** 151 made first, then 150, both with Plan given to Ranger.
-- **Presses:** (a) Hunter suspends Ranger. (b) a fresh world, Saber does. (c) a fresh world: Kestrel given Plan of 151 as well, then Hunter suspends Ranger. (d) Saber, both of Ranger's lines to **None** in one **Save**. (e) a fresh world, a third squadron, 152, too, and Hunter suspends Ranger. (f) as (a), but 151 first given an admin of its own.
+- **Presses:** (a) Hunter suspends Ranger. (b) a fresh world, Saber does. (c) a fresh world: Kestrel given Plan of 151 as well, then Hunter suspends Ranger. (d) a fresh world, the setup again: Saber, both of Ranger's lines to **None** in one **Save**. (e) a fresh world, a third squadron, 152, too, and Hunter suspends Ranger. (f) a fresh world, as (a), but 151 first given an admin of its own.
 - **EXPECTED:** (a) "Ranger suspended. Only a master admin can plan 150 and 151 now. Ask one to make an admin of each."; (b) "… Make an admin of each on its own Admin → Users."; (c) 150 alone is named; (d) both, after "Saved."; (e) "… Only a master admin can plan 150, 151 and 152 now. Ask one to make an admin of each."; (f) 150 alone (D4720, D2336). The numbers stand smallest first.
 - **RECORD:** are (e)'s words all in sight on the phone?
 - **DISPROVED BY:** a squadron left out, or named though somebody can still plan it.
@@ -53,8 +53,8 @@ Combined by the host from the two blind lists beside this file (`…-scenarios-o
 
 **A7. Where the note must stay away** · Saber · D
 - **Presses:** fresh worlds. (a) MAKE 150; make Ranger a master admin, **Save**; look at 150's row; **Undo**; **Redo**; take master admin off him again. (b) MAKE 150; change only his sign-in name. (c) MAKE 150; open his row, change nothing, close it. (d) MAKE 150; archive somebody of 142 who holds nothing. (e) a press that is refused: suspend Kestrel, 149's only admin.
-- **EXPECTED:** no word of 150 in (a) to (d), at any press (D4720: he keeps full access). (a): "Saved" alone; 150's row then reads "No admin of its own. Only a master admin can plan it."; at taking master admin off again "Saved" alone, and he holds no Plan of 150. (e) only "Kestrel is 149's last admin. Make another admin of 149 first."
-- **DISPROVED BY:** any note of 150.
+- **EXPECTED:** at no press of (a) to (d) the two sentences "Only a master admin can plan 150 now. …" (D4720: he keeps full access). The Undo's and the Redo's own words may name "Plan of 150 ended" (D2402). (a): "Saved" alone; 150's row then reads "No admin of its own. Only a master admin can plan it."; at taking master admin off again "Saved" alone, and he holds no Plan of 150. (e) only "Kestrel is 149's last admin. Make another admin of 149 first."
+- **DISPROVED BY:** those two sentences at any press.
 - **DECIDES:** (a)'s first note and row.
 
 **A8. A round of your own, 5 minutes** · anyone · P, then D
@@ -187,7 +187,7 @@ Combined by the host from the two blind lists beside this file (`…-scenarios-o
 **C7. A refused Undo, and the next press** · Saber · P and D
 - **Setup:** MAKE 150; Ranger's Plan taken, on 142's Users.
 - **Presses:** PICK 149, tap **Undo**: read. On 149's Edit Schedule add one note to a day (nothing on Admin or Quals: a change to who may do what ends the older Undo for good, D4590), **Undo** it: read. PICK 142, **Undo**: read. Then a fresh world: MAKE 150; Ranger's Plan taken; Hunter then given Plan; name badge to the member view, **Undo**: read; badge back, **Undo**: read.
-- **EXPECTED:** "Pick 142 to undo your last change there."; then the note's own words alone; then Ranger's Plan is back, with no word of 150. In the second world "Switch back to the admin view to undo that."; then the Undo ends "MAKE", once.
+- **EXPECTED:** "Pick 142 to undo your last change there."; then the day note's own words alone; then "Undid: Plan of 150 ended · Ranger" and nothing after it, his Plan back. In the second world "Switch back to the admin view to undo that."; then "Undid: Plan of 150 given · Hunter. MAKE", once.
 - **DISPROVED BY:** the two sentences after a press that did nothing to 150.
 - **DECIDES:** the note at each press.
 
@@ -228,8 +228,8 @@ Combined by the host from the two blind lists beside this file (`…-scenarios-o
 
 **D3. The button, by every road** · Saber · D and P
 - **Setup:** MAKE 150; PEOPLE OF 150, and enough more people that 150's list scrolls.
-- **Presses:** (a) 142 in view: Users scrolled down, a search typed, a Filter tick; Squadrons; 150's button. (b) on 150's Users: scroll down, type a search that finds nobody, a Filter tick, shut a group; Squadrons; the button again (150 is already in view). (c) (b) again, at once twice. (d) from 142 with Squadrons itself scrolled to its foot. (e) with the Tracker holding an unsaved change, if you can make one. (f) 150's Users with the reminder standing: flick to the foot and back; stop with the reminder half under the search row; part-way down, type a letter in the search, clear it, tick and untick a Filter, reading the page's place each time; after the button lands, press Space, then Tab. (g) after the button lands, PICK 142 with Users up.
-- **EXPECTED:** each time 150's Users, whole, at its very top, the reminder line first and in sight, the search and the ticks empty, Magpie to be seen in the list (D4720; that the search goes with 150 already in view, (b) and (c), rests on a reading of the agent's: RECORDED, never PASS). (f) nothing shows through the search row, the page does not jump, Space presses nothing unseen. (g) 142's list at its top, no reminder (D3226).
+- **Presses:** (a) 142 in view: Users scrolled down, a search typed, a Filter tick; Squadrons; 150's button. (b) on 150's Users: scroll down, type a search that finds nobody, a Filter tick, shut a group; Squadrons; the button again (150 is already in view). (c) (b) again, at once twice. (d) from 142 with Squadrons itself scrolled to its foot. (e) with the Tracker holding an unsaved change, if you can make one: its own question comes first; answer it so that you go on. (f) 150's Users with the reminder standing: flick to the foot and back; stop with the reminder half under the search row; part-way down, type a letter in the search, clear it, tick and untick a Filter, reading the page's place each time; after the button lands, press Space, then Tab. (g) after the button lands, PICK 142 with Users up.
+- **EXPECTED:** each time 150's Users, whole, at its very top, the reminder line first and in sight, the search and the ticks empty, Magpie to be seen in the list (D4720; that the search goes with 150 already in view, (b) and (c), and the Filter's ticks with it, rests on a reading of the agent's: RECORDED, never PASS). A group he shut stays shut, by any road: that is no fault (D3319); Magpie's list has no fold. (f) nothing shows through the search row; Space presses nothing unseen. RECORDED: the page's place while the letter or the tick stands, as a shorter list may bring the page up (D2647). (g) 142's list at its top, no reminder (D3226).
 - **DISPROVED BY:** landing part-way down; the old search still typed; 142's people.
 - **DECIDES:** the page at 0.1 s and settled, each road.
 
@@ -267,14 +267,14 @@ Combined by the host from the two blind lists beside this file (`…-scenarios-o
 
 **E1. Saved, or only shown** · Saber, Hunter · D and P
 - **Presses:** MAKE 150. Then a chain, with a reload and a fresh sign-in after **each** step: Hunter suspends Ranger; Saber enables him; Hunter makes him a member; Saber makes him an admin again; Saber gives him Plan of 150 again; Saber archives him; restores him; gives Plan again; Hunter deletes him.
-- **EXPECTED:** before and after each reload the same: his row, 150's row, 150's Users, whom the Schedules menu offers 150. At each step that leaves nobody, the note, once (D4720). Archive ends his Plan for good; Restore does not bring it back (D2311).
+- **EXPECTED:** before and after each reload the same: his row, 150's row, 150's Users, whom the Schedules menu offers 150. At each step that leaves nobody, where somebody could plan it just before (Ranger suspended, made a member, archived, deleted), the note, once (D4720). Archive ends his Plan for good; Restore does not bring it back (D2311).
 - **DISPROVED BY:** the screen and what is saved differing at any step.
 - **DECIDES:** the rows before and after each reload.
 
 **E2. The last button after a switch** · Saber · D and P
 - **Setup:** MAKE 150, 151 with Plan given to Ranger too; people added to both.
-- **Presses:** a row of 150's Users open and changed, not saved: PICK 151 from the menu; answer; the button for 150 on Squadrons; the button for 151 at once after it, while the first is still landing. Ranger's Plan of 150 set to None and not saved, Squadrons, back, **Save**. **Delete** armed on a person of 150 (pressed once), then the button for 151, then back: press the same place again.
-- **EXPECTED:** each change lands on the squadron and the person it was begun on, or is dropped with a word. The reminder always names the squadron whose people are listed. An armed Delete never deletes after a switch.
+- **Presses:** a row of 150's Users open and **two** boxes changed, not saved: PICK 151 from the menu; answer; back, the same with **one** box changed: PICK 151; the button for 150 on Squadrons; the button for 151 at once after it, while the first is still landing. Ranger's Plan of 150 set to None and not saved, Squadrons, back, **Save**. **Delete** armed on a person of 150 (pressed once), then the button for 151, then back: press the same place again.
+- **EXPECTED:** each change lands on the squadron and the person it was begun on, or is dropped: with two or more boxes changed "Discard what you typed?" asks first; with one the row closes with no question and no note, and that is right (D3349). The reminder always names the squadron whose people are listed. An armed Delete never deletes after a switch.
 - **DISPROVED BY:** 150's line over 151's people; a change saved on the wrong squadron.
 - **DECIDES:** the page after each switch.
 
