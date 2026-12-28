@@ -342,7 +342,7 @@ export interface TapHeard { what: 'pointerdown' | 'pointerup' | 'click'; id: num
 export interface TapTrace { heard: TapHeard[]; goneAfter: number | null }
 
 /* A FINGER'S DOUBLE TAP, SAID IN THE BROWSER'S OWN TIME ([LW-APPROVALS-PHONE-FLAKE], its second part — 28 Dec 26). Two presses at
-   one point, the second landing `gap` ms after the first, each lifted 50 ms after it lands. Every event carries the time it was
+   one point (`second`: the second at a point of its own), the second landing `gap` ms after the first, each lifted 50 ms after it lands. Every event carries the time it was
    MADE (the `timestamp` of the browser's own input command), so the gap is the gesture's and no machine's: a slow runner hears
    the presses late, as a slow tablet does, and they are still a double tap. NOTHING OF THE PAGE IS READ BETWEEN THE TWO — a
    read waits for the page, and on GitHub's slower machines the old helper's two reads made its "double tap" two taps 0.7 to
@@ -358,7 +358,7 @@ export interface TapTrace { heard: TapHeard[]; goneAfter: number | null }
    second that never came, left every line of the callers green, and no second tap had met the guard). Each press, lift and
    click is noted by the page as it hears it, ahead of the app's own listeners, and nothing is changed by the noting:
    `tapTrace` reads it once both taps are over, `secondTapMet` asks it. */
-export async function fingerDoubleTap(page: Page, p: { x: number; y: number }, gone: string, gap = 200) {
+export async function fingerDoubleTap(page: Page, p: { x: number; y: number }, gone: string, gap = 200, second = p) {
   await page.evaluate(sel => {
     const w = window as any
     w.__tapsOff?.()
@@ -387,12 +387,12 @@ export async function fingerDoubleTap(page: Page, p: { x: number; y: number }, g
   }, gone)
   const cdp = await page.context().newCDPSession(page)
   const t0 = Date.now()
-  const send = async (type: 'touchStart' | 'touchEnd', ms: number) => {
+  const send = async (type: 'touchStart' | 'touchEnd', ms: number, at = p) => {
     await new Promise<void>(r => setTimeout(r, Math.max(0, t0 + ms - Date.now())))
-    await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchStart' ? [{ x: p.x, y: p.y }] : [], timestamp: (t0 + ms) / 1000 })
+    await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchStart' ? [{ x: at.x, y: at.y }] : [], timestamp: (t0 + ms) / 1000 })
   }
   /* each goes at its own time, none waiting for the page's answer to the one before */
-  await Promise.all([send('touchStart', 0), send('touchEnd', 50), send('touchStart', gap), send('touchEnd', gap + 50)])
+  await Promise.all([send('touchStart', 0), send('touchEnd', 50), send('touchStart', gap, second), send('touchEnd', gap + 50)])
   await cdp.detach()
   /* the page has heard both lifts: what the second tap does, it does from here on */
   await page.waitForFunction(() => (window as any).__lifts >= 2)
@@ -400,7 +400,7 @@ export async function fingerDoubleTap(page: Page, p: { x: number; y: number }, g
 /** WHAT THE SECOND TAP OF A DOUBLE TAP MEETS once the first has closed a window, by the window (measured on each, 29 Dec 26):
  *  `grid`: the window leaves the page working behind it (the person window, the Required rows' panel and number pad, the day panel, the
  *  move banners, the Calendar window, the slim Approvals bar). The browser makes the second tap's click and it lands on the grid:
- *  only the grid's own guard (Matrix.tsx guardGrid) stops it.
+ *  only the grid's own guard (leavewar/ui/gridguard.ts) stops it, and it must have: the click is `refused`.
  *  `eaten`: the window took the page away. The app takes the second PRESS for itself as it lands (ui/AskCard.tsx eatAnswerTwin; where
  *  another window comes in its place, gridguard.ts eatSecondTap) and the browser makes no click of it, so the grid's guard is never asked.
  *  `eaten, no grid behind`: the same, where the top bar or another window stands under the button. */
@@ -430,7 +430,8 @@ function tapWords({ heard, goneAfter }: TapTrace): string {
  *  press was made, never by the order the page heard the presses in: a slow page may hear the second finger land on the button BEFORE it hears
  *  the first tap's click (19 of 160 runs on GitHub's machines). The app is right then too, and the second tap's click still comes, once the window
  *  has gone, on what stands behind (measured on all of these windows, the page held busy as the first press landed: 32 of 32). In
- *  that order a window that eats the second press has nothing to eat yet: its second click must have come, and the grid's guard is what met it. */
+ *  that order a window that eats the second press has nothing to eat yet: its second click must have come, and the app refuses it by its press. ON THE GRID THE
+ *  SECOND CLICK MUST HAVE BEEN REFUSED (29 Dec 26, a blind read): one let through onto a place whose tap opens nothing read the same as one stopped. */
 export function secondTapMet(t: TapTrace, how: SecondTap, what: string) {
   const say = (s: string) => `${what}: ${s}. The page heard:\n  ${tapWords(t)}\n`
   const of = (type: TapHeard['what']) => t.heard.filter(h => h.what === type)
@@ -446,12 +447,19 @@ export function secondTapMet(t: TapTrace, how: SecondTap, what: string) {
   /* (the second finger landed while the button still stood: nothing was there yet to eat its press) */
   if (how === 'grid' || two!.there) {
     expect(after.map(h => ({ tap: h.id === two!.id ? 'second' : 'first', onGrid: h.onGrid })),
-      say(how === 'eaten, no grid behind' ? 'the second tap\'s click came after it went, and not on the grid' : 'the second tap\'s click came after it went, on the grid: the grid\'s guard met it'))
+      say(how === 'eaten, no grid behind' ? 'the second tap\'s click came after it went, and not on the grid' : 'the second tap\'s click came after it went, on the grid'))
       .toEqual([{ tap: 'second', onGrid: how !== 'eaten, no grid behind' }])
+    if (how !== 'eaten, no grid behind') expect(after[0]!.refused, say('the app refused the second tap\'s click')).toBe(true)
   } else {
     expect(two!.refused, say('the second press was eaten as it landed')).toBe(true)
     expect(after, say('no click was made of the second press')).toEqual([])
   }
+}
+/** The page heard the second finger land BEFORE the first tap's click: the order a busy page sends, which `busyAtThePress` is there to make. */
+export function secondHeardFirst(t: TapTrace, what: string) {
+  const [one, two] = t.heard.filter(h => h.what === 'pointerdown')
+  const landed = t.heard.indexOf(two!), clicked = t.heard.findIndex(h => h.what === 'click' && h.id === one!.id)
+  expect(landed >= 0 && clicked > landed, `${what}: the second finger was heard to land before the first tap's click. The page heard:\n  ${tapWords(t)}\n`).toBe(true)
 }
 /** Wait until the double-tap guard's moment is over on the page's own clock: 0.65 s since `fingerDoubleTap`'s `gone` went. */
 export async function afterTheMoment(page: Page) {
@@ -469,6 +477,19 @@ export async function busyAfterItGoes(page: Page, gone: string, ms: number) {
     })
     seen.observe(document.documentElement, { childList: true, subtree: true })
   }, { sel: gone, ms })
+}
+/** …and held busy, once, AS IT HEARS A FINGER LAND: for `ms`. A finger's click is made only once the page has answered its touch, so
+ *  the second tap of a double tap is then heard — down, and past about a quarter of a second lifted too — BEFORE the first tap's
+ *  click (measured in Chromium, 29 Dec 26: busy 0.26 s and more, 11 of 11). */
+export async function busyAtThePress(page: Page, ms: number) {
+  await page.evaluate(ms => {
+    const hold = () => {
+      window.removeEventListener('pointerdown', hold, true)
+      const until = performance.now() + ms
+      while (performance.now() < until) { /* busy */ }
+    }
+    window.addEventListener('pointerdown', hold, true)
+  }, ms)
 }
 /** …and held busy, once, between a finger's lift and the click the browser makes of it: for `ms`, as the page hears the lift. */
 export async function busyBeforeTheClick(page: Page, ms: number) {

@@ -2164,7 +2164,14 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   else: `drag.ts dropDragInHand`, `rowdrag.ts cancelRowDrags`.
 - **A press that closes what took the page away is one press, however fast he makes it twice** (lesson 51): the list says a question, a sheet or a shaded
   window was closed by a press in it, and the second half of that double tap is eaten (`AskCard.tsx eatAnswerTwin`), judged by when he pressed,
-  not by when a busy page heard it. Where something else comes under his finger in its place, the half second runs from when he can see it:
+  not by when a busy page heard it. **Which press did what is asked of the app's one record of presses (`ui/presses.ts`, which says how a click
+  finds its press), never of the newest one:** on a busy page the second finger is heard to land before the first tap's click. What gave an answer is
+  the press whose event is being heard (`pressNow`); what closed a Leave War window is the click made inside that very window, found when it goes; a
+  click is as old as its own press (`clickMadeAt`). A press already down by then was made before he could see what came, so it is refused by its own number
+  (`refuse`), whatever is pressed meanwhile: not what stands behind a closed window (the Leave War grid's own guard, `leavewar/ui/gridguard.ts`), nor a
+  question card come under the finger (`useOffCard`). A press the app ate, or one dragged, makes no click, so it is never given a later one's
+  (`noClick`). The grid's guard is asked on the window, before Move's own listener: Move pressed twice moves nothing. Pins: `presses.test.ts`,
+  `leavewar/ui/gridguard.test.tsx`, `askcard-second-down-first.test.tsx`, `leavewar/ui/doubletap-busy.test.tsx`. Where something else comes under his finger in its place, the half second runs from when he can see it:
   one Leave War window in another's place at a press (`leavewar/ui/gridguard.ts useSwapGuard`: the day's list to the one-day window,
   the one-day window to the list, and the others whose state lives in `Matrix.tsx`), and the next entry of the day's list after "Delete",
   "OK, seen" or "Add to the …" took its own away (`daylist-double-tap.test.tsx`). What stood there before the first press, unmoved, did not

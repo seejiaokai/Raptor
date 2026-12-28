@@ -341,3 +341,18 @@ describe('the plan\'s read (GPT-6 Astra)', () => {
     expect(log).toEqual(['cancel', 'seat-menu'])
   })
 })
+
+/* A PRESS OFF THE CARD, ITS CLICK STILL TO COME AS THE NEXT PRESS LANDS (the blind pair's redesign, 29 Dec 26): the next press ends the eating of the first
+   one's rest (rule 3), and set its click free with it: the control was pressed twice */
+it('a press off the card owns its late click: the next press is his, and presses once', () => {
+  const log: string[] = []
+  const s = cardUp(log)
+  act(() => { fireEvent.pointerDown(s, P('touch', 7, { buttons: 1 })); fireEvent.pointerUp(s, P('touch', 7, { buttons: 0 })) })
+  expect(log).toEqual(['cancel'])
+  clock += 120
+  const named = (id: number) => new PointerEvent('click', { ...P('touch', id), bubbles: true, cancelable: true, detail: 1 })
+  act(() => { fireEvent.pointerDown(s, P('touch', 8, { buttons: 1 })); s.dispatchEvent(named(7)) })
+  expect(log).toEqual(['cancel'])
+  act(() => { fireEvent.pointerUp(s, P('touch', 8, { buttons: 0 })); s.dispatchEvent(named(8)) })
+  expect(log).toEqual(['cancel', 'seat-click'])
+})

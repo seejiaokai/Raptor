@@ -1,6 +1,5 @@
 import { lwEscCloses } from './lwescape'
 import { escHeld } from '../../ui/sheetfocus'
-import { madeAt } from '../../ui/madeat'
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefCallback, type TouchEvent } from 'react'
 import { dayLabel, shortDate, shortSpan } from './dates'
 import { isCommitCode, isLeaveCode, isSickCode, touchesAM, touchesPM, winsOf, type Contrib, type DayView } from '../engine/dayview'
@@ -60,7 +59,7 @@ import { DayListSheet } from './DayList'
 import { PersonRow, type RowApi } from './MatrixRows'
 import { GROUP_DRAG, GROUP_PRIO_DRAG, MANNING_DRAG, NO_QUALS, type QualPill, type RowDragCfg, freeHalfBeside, inputsFilledDay, nameLines, ownAwardAlone, setPhWidth } from './matrixrowparts'
 import { rowInWindow } from './rowinwindow'
-import { keyCount, setGridGuard, useGuardOnClose, useSwapGuard, WINDOW_PRESS } from './gridguard'
+import { guardShow, noGridPress, useGuardOnClose, useSwapGuard, watchGrid } from './gridguard'
 import { bubbleParts, bubbleWords, worsenedRows, type BubbleFlags, type FiledKind } from './bubblewords'
 import { warInputs, type WarInput } from '../absences'
 import { ReorderIcon } from '../../ui/icons'
@@ -392,7 +391,7 @@ export function Matrix() {
   useLayoutEffect(() => {
     const a = takeLwAsk()
     if (!a) return
-    if (a.kind === 'grid') setOilTracker(null)
+    if (a.kind === 'grid') { noGridPress(); setOilTracker(null) }
     /* "0 ›" on the Balances page or in a person window opens THAT man's tracker (D1255, D1209) */
     else if (a.kind === 'oil') setOilTracker({ person: a.id ?? null })
     else if (a.kind === 'settings') setSettings(true)
@@ -417,12 +416,11 @@ export function Matrix() {
      closes it rather than closing and re-opening it. */
   const [evPeek, setEvPeek] = useState<{ line: number; date: string; tid: string; x: number; y: number } | null>(null)
   /* THE BOX DISMISSED WITHOUT A CLOSING PRESS — Escape, a scroll, a resize, a pinch's start (the event box's own effect and
-     the pinch, below). It forgets the last press first: an earlier tap INSIDE the box (on the event's name) is not the
-     press that closed it, and the double-tap guard, armed whenever the box goes, would have swallowed the next tap on a
-     day near that old place (the fix round's F1 — the box's Escape is caught on `window`, so the key's own reset in the
-     guard's listener never ran). Edit, a press outside and the cell's own toggle keep the plain `setEvPeek(null)`: Edit
-     IS a closing press and must arm the guard. Stable, so the effects that use it never re-run for it. */
-  const dropEvPeek = useCallback(() => { lastPressRef.current = null; setEvPeek(null) }, [])
+     the pinch, below). An earlier tap INSIDE the box (on the event's name) is not the press that closed it, and the
+     double-tap guard, armed whenever the box goes, would have swallowed the next tap on a day near that old place (the fix
+     round's F1): `noGridPress` says so. Edit, a press outside and the cell's own toggle keep the plain `setEvPeek(null)`:
+     Edit IS a closing press and must arm the guard. Stable, so the effects that use it never re-run for it. */
+  const dropEvPeek = useCallback(() => { noGridPress(); setEvPeek(null) }, [])
   // Which manning count row's explainer is open (owner, 19 Aug 26 — a tap on
   // the row's name says what it counts and where its colours turn on).
   const [manningInfo, setManningInfo] = useState<string | null>(null)
@@ -1732,103 +1730,11 @@ export function Matrix() {
     setBubble(null)
     /* a second quick press lands where the note stood — on the grid — and opened that day's window (the night's walk, F2):
        the clicks of the next moment are swallowed, the press that moved him up being the one he meant */
-    guardGrid(false)
+    guardShow()
   }
-  /* THE MOMENT AFTER A PRESS THAT TOOK SOMETHING OFF THE GRID: the clicks of the next moment on the grid are swallowed, the
-     press that did it being the one he meant. Only a pointer's click on the grid — a key's click (detail 0), a click on the
-     top bar or a pop-up, and the month buttons (`.mstripe`, drawn inside the grid's table — the walk's S4e, 6 Nov 26: a
-     month tapped just after a leave was placed did nothing) go through (the night's code read, R6). Armed by "Show ›" (F2:
-     every pointer click on the grid, 450 ms) and by a window over the grid closing (below, (d)) — `second`: then only a
-     SECOND press is swallowed: a finger's (touch or pen) or a click the browser counts as a double (detail 2 and more),
-     landing within 32 px of the press that closed the window, for 600 ms (the walk's S2 met Chromium's touch click about
-     440 ms after the close). A mouse's single click, and a finger's quick tap anywhere else, go through at once — as move
-     mode's own guard asks a place as well as a time (D262 — "a time alone also dropped a deliberate click made quickly on
-     another day"); the code read's F3. */
-  const guardGrid = (second: boolean) => {
-    unswallowRef.current?.()
-    const from = second ? lastPressRef.current : null
-    /* only a window closed by a press INSIDE it (a leave, its ✕, a Delete) is guarded: a tap on the grid that closed it is
-       the grid's own, and the same day tapped again at once is a press he meant (the fix's narrow read, N1); a window closed
-       by a key leaves no press (N2). The same for the other windows the guard covers ([LW-DOUBLETAP-OTHER-WINDOWS], below).
-       AND THE PRESS MUST BE FRESH (the fix round's F4): a window that went WITHOUT a press just before it — the period
-       changed, the top row asked for the grid, a scroll took the event box — leaves no place to guard, and an old press
-       inside a window armed the guard at a stale place, eating a tap he meant. A close follows its press within a frame;
-       1000 ms is slack for a slow phone. The time counts from the press's RELEASE (`pointerup`, below), so a ✕ held a
-       second and then let go still counts. */
-    /* …AND NO KEY SINCE IT: a key that closed the window, even one a window's own listener stopped before this file's
-       listener heard it (gridguard.ts `keyCount` — Astra's F1 of 15 Nov 26) */
-    /* …FRESH BY THE PRESS ITSELF WHERE IT CAN SAY SO ([LW-APPROVALS-PHONE-FLAKE], 28 Dec 26): a close that runs while one of
-       the press's own events is still being heard (its down, its lift, its click — `ev`, below) was made by that press,
-       however long the page took to get to it. A page busy 1.1 s between a ✕'s lift and its click called the press stale
-       by its own clock, armed nothing, and the second tap opened the day behind (measured, 4 in 4). The 1000 ms stay for a
-       close that comes a little after its press's events are over. */
-    if (second && !(from?.inWin && (from.ev.eventPhase !== 0 || performance.now() - from.t < 1000) && keyCount() === from.k)) return
-    /* THE MOMENT IS ASKED OF THE PRESS, NEVER KEPT BY A TIMER (the same day; the question cards' rule, ui/AskCard.tsx
-       eatAnswerTwin): it runs from the close for 600 ms (450 for "Show ›"), and a click is inside it when its press was
-       LIFTED inside it by the browser's own stamp (ui/madeat.ts) — not when the page got round to hearing it. A timer ran
-       out while a slow tablet redrew the grid: a second tap made 0.2 s after the first was heard 0.7 s after the close and
-       opened the day behind (the day panel's ✕, the page 6 times slower: 2 in 12; held busy 0.6 s: 12 in 12). And a timer
-       the busy page could not run in time ate a tap made after the moment, his own (2 in 4). The first click made after
-       the moment ends the guard and goes through; until one comes the listener costs one comparison a click. */
-    const until = performance.now() + (second ? 600 : 450)
-    const swallow = (e: Event) => {
-      if (!(e instanceof MouseEvent) || e.detail <= 0 || !(e.target instanceof Element)) return
-      const now = lastPressRef.current
-      /* (the click of a press this file heard is as old as that press's lift; any other says its own time) */
-      if ((now && now !== from && now.up !== null ? now.up : madeAt(e)) > until) { off(); return }
-      if (!e.target.closest('.mx') || e.target.closest('.mstripe')) return
-      if (from) {
-        if (!(now?.finger || e.detail >= 2)) return
-        const at = now && now !== from ? now : { x: e.clientX, y: e.clientY }
-        if (Math.hypot(at.x - from.x, at.y - from.y) > 32) return
-      }
-      e.stopPropagation(); e.preventDefault()
-    }
-    const off = () => { document.removeEventListener('click', swallow, true); if (unswallowRef.current === off) unswallowRef.current = null }
-    document.addEventListener('click', swallow, true)
-    unswallowRef.current = off
-  }
-  /* every press, where and by what — read by the guard above; always listening (the code read's F4: a listener added only
-     once the guard was armed could miss a second press that came first) */
-  /* `up`: when the browser says the press was lifted (ui/madeat.ts), none while it is down; `ev`: the newest of its own
-     events — its down, its lift, its click — which says for itself whether it is still being heard (the guard's two asks,
-     above: [LW-APPROVALS-PHONE-FLAKE], 28 Dec 26) */
-  const lastPressRef = useRef<{ x: number; y: number; finger: boolean; inWin: boolean; t: number; k: number; id: number; up: number | null; ev: Event } | null>(null)
-  useEffect(() => {
-    const down = (e: PointerEvent) => {
-      /* inside a window: every Leave War window is a `.bidsheet` (Sheet.tsx); the event box is its own small box
-         (`.evpeek`), and its Edit is a press inside it that takes it away ([LW-DOUBLETAP-OTHER-WINDOWS]); the day panel,
-         the number pad, the under-manned list and the move banners are their own boxes too ([LW-DOUBLETAP-MORE-WINDOWS]) —
-         the list, `WINDOW_PRESS`, in gridguard.ts */
-      const inWin = e.target instanceof Element && !!e.target.closest(WINDOW_PRESS)
-      lastPressRef.current = { x: e.clientX, y: e.clientY, finger: e.pointerType === 'touch' || e.pointerType === 'pen', inWin, t: performance.now(), k: keyCount(), id: e.pointerId, up: null, ev: e }
-    }
-    /* the remembered press's age counts from its release (the fix round's F4): the same record, its time moved on — the
-       guard tells one press from the next by the record itself */
-    const up = (e: PointerEvent) => { const p = lastPressRef.current; if (p && p.id === e.pointerId) { p.t = performance.now(); p.k = keyCount(); p.up = madeAt(e); p.ev = e } }
-    /* the click a pointer makes follows its own press, nothing between: it is that press's last event (a key's click, `detail` 0, is no press's) */
-    const click = (e: MouseEvent) => { const p = lastPressRef.current; if (p && e.detail > 0) p.ev = e }
-    /* a touch the browser took over for a scroll or a pinch was no press on anything: forget it, as a key is forgotten —
-       but only THAT touch: a finger resting on the screen and taken over while another taps a ✕ must not forget the ✕
-       press, or the second tap on it reaches the grid (the narrow read of the fix round) */
-    const cancel = (e: PointerEvent) => { if (lastPressRef.current?.id === e.pointerId) lastPressRef.current = null }
-    const key = () => { lastPressRef.current = null }
-    document.addEventListener('pointerdown', down, true)
-    document.addEventListener('pointerup', up, true)
-    document.addEventListener('click', click, true)
-    document.addEventListener('pointercancel', cancel, true)
-    document.addEventListener('keydown', key, true)
-    return () => {
-      document.removeEventListener('pointerdown', down, true)
-      document.removeEventListener('pointerup', up, true)
-      document.removeEventListener('click', click, true)
-      document.removeEventListener('pointercancel', cancel, true)
-      document.removeEventListener('keydown', key, true)
-    }
-  }, [])
-  /* the guard ends with the grid, never outliving it */
-  const unswallowRef = useRef<(() => void) | null>(null)
-  useEffect(() => () => unswallowRef.current?.(), [])
+  /* THE MOMENT AFTER A PRESS THAT TOOK SOMETHING OFF THE GRID (gridguard.ts, the whole guard: what it stops and what it lets through), while the grid
+     is drawn */
+  useLayoutEffect(watchGrid, [])
   /* A DOUBLE TAP ON A LEAVE BUTTON ([LW-NIGHT1025-OLDER] (d), the night of 25 Oct 26's walker 1, S21.2): a leave pressed
      places it and closes the window, and the finger's second tap a moment later fell through to the grid where the button
      had stood — a man's CAT pop-up, his figures, a day's window. Whenever the one-day window or the drag window closes (a
@@ -1838,26 +1744,18 @@ export function Matrix() {
      state lives here in `Matrix`: the person window, ⚙ Settings, the event window, the Events list, the Manning sheet, the
      counter form, the OIL tracker and the event box. A finger's second tap on their ✕, Cancel, Save or Delete fell through
      the same way — on a phone onto the day under the button, or onto the pinned dates under a tall window's ✕ (the day
-     panel opened). Each is one bit, and a bit that was up and is now down arms `guardGrid` (what it swallows and what it
-     lets through: its own comment, above) — so a window closing while another stays up (the person window does not block
+     panel opened). Each is one bit, and a bit that was up and is now down arms the guard — so a window closing while another stays up (the person window does not block
      the grid) is guarded too, and one window handing over to the next (Settings to the counter form) costs nothing. The
      one-day and drag windows stay ONE bit, as they were (the one handing over to the other arms nothing).
      …AND SIX MORE ([LW-DOUBLETAP-MORE-WINDOWS]): the move banners are two bits here (their Confirm and Cancel end the
      move from inside the banner); the windows whose state lives outside `Matrix` — the Required rows' panel, rename form
      and number pad (`FlyRows`), the day-details panel (`DayPanelHost`), the under-manned days list and Open for bidding
-     (`StageBar`), New period (`Topbar`) — keep bits of their own and reach this same guard through one door
-     (`gridguard.ts`), which `Matrix` hands it to below. `doubletap-windows.test.tsx`, `doubletap-more.test.tsx`,
+     (`StageBar`), New period (`Topbar`) — keep bits of their own and tell the same guard (`gridguard.ts`
+     useGuardOnClose). `doubletap-windows.test.tsx`, `doubletap-more.test.tsx`,
      `e2e/doubletap-leavewar.spec.ts`. */
   const winsUp = (open || sel ? 1 : 0) | (who ? 2 : 0) | (settings ? 4 : 0) | (eventEdit ? 8 : 0) | (eventsOpen ? 16 : 0)
     | (manningInfo ? 32 : 0) | (counterEdit !== false ? 64 : 0) | (oilTracker ? 128 : 0) | (evPeek ? 256 : 0)
     | (moveSel ? 512 : 0) | (eventMoveSel ? 1024 : 0)
-  /* the door: the guard handed over while the grid is drawn — `guardGrid` reads only refs, so the first render's is good
-     for the grid's whole life */
-  useEffect(() => {
-    setGridGuard(() => guardGrid(true))
-    return () => setGridGuard(null)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
   useGuardOnClose(winsUp)
   useEffect(() => {
     if (sheetUp) { if (!beforeRef.current) beforeRef.current = flaggedNow(); return }

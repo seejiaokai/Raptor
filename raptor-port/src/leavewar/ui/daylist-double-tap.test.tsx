@@ -110,6 +110,27 @@ describe('the second tap of a double tap presses nothing on what took the listâ€
     expect(onDay()).toEqual(['refused Dentist'])
     expect(has('bid-picker'), 'and the window is still there').toBe(true)
   })
+  /* THE SECOND FINGER DOWN BEFORE THE FIRST TAP'S CLICK IS HEARD (the cause read of 29 Dec 26, chat 648; ui/presses.ts): a finger's click is made
+     only once the page has answered its touch, so on a busy phone the second press is heard, down on "Delete", before the first click takes the
+     list away. The newest press was asked whether it had let go: it had not, nothing was armed, and its click placed leave. */
+  it('"Delete", the second finger down on it before the first tap\'s click is heard: its lift and its click fall on the window come under it and place nothing', () => {
+    beside()
+    const del = button('Bank', 'delete')
+    const f = (id: number) => ({ bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', isPrimary: true, button: 0, clientX: 300, clientY: 700 })
+    const clicked = (at: Element) => act(() => { at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, button: 0, clientX: 300, clientY: 700 })) })
+    act(() => { del.dispatchEvent(new PointerEvent('pointerdown', f(2))) }); act(() => { del.dispatchEvent(new PointerEvent('pointerup', f(2))) })
+    act(() => { del.dispatchEvent(new PointerEvent('pointerdown', f(3))) })
+    clicked(del)
+    expect([has('daylist'), has('bid-picker')], 'the one-day window came in its place').toEqual([false, true])
+    act(() => { el('bid-CCL').dispatchEvent(new PointerEvent('pointerup', f(3))) })
+    clicked(el('bid-CCL'))
+    expect(onDay()).toEqual(['refused Dentist'])
+    expect(has('bid-picker'), 'and the window is still there').toBe(true)
+    /* â€¦and a third at once, as "Refuse" tapped three times (25 Dec 26) */
+    act(() => { el('bid-CCL').dispatchEvent(new PointerEvent('pointerdown', f(4))) }); act(() => { el('bid-CCL').dispatchEvent(new PointerEvent('pointerup', f(4))) })
+    clicked(el('bid-CCL'))
+    expect(onDay(), 'the third').toEqual(['refused Dentist'])
+  })
   it('a slower press, or one elsewhere in the window, places it as ever', async () => {
     beside()
     tap(button('Bank', 'delete'))
