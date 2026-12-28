@@ -64,6 +64,8 @@ traps of their own selectors are in `docs/handpass/README.md`. Written 13 Oct 26
 
 ## 2. The walker's brief
 
+- **It is one file, cleared before its walker starts** (D4643): `node raptor-port/scripts/plan-gate.mjs check <file>`, a fresh helper started
+  with the words that prints, then `state <file>` prints the walker's whole start. A walk by Astra the same: nothing stops one that skips it.
 - Supply roll-call ids. Return each id with what showed, worked and was painted, the scenario and picture.
   After restart verify ownership and resume required refreshes or reacquire before resuming work.
 - **It names this file, and carries the machine's traps itself** — a helper loads none of the host's memory. A script

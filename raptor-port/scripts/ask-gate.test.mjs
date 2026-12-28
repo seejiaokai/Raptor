@@ -304,6 +304,15 @@ inWorld('find 2.11: a number archived on one branch does not hide another ruling
   assert.match((await go(w, 'row', 'D5')).out, /^\| D5 .*about the kettle[\s\S]*REPLACED OR SPENT, not in force:\n\| D5 .*time limit/)
   assert.match((await go(w, 'row', 'D2')).out, /^REPLACED OR SPENT/)
 })
+inWorld('D4643: the list keeps where a row stands: one on another branch alone is said to be so by `near` and `row`; for the page check one replaced there stays replaced', async (w) => {
+  const git = project(w); git('checkout', '-qb', 'third', 'other'); git('commit', '-qm', 'c', '--allow-empty', '--date', '2030-01-01T00:00:00Z'); git('update-ref', 'refs/remotes/origin/third', 'third'); git('checkout', '-q', 'main'); await go(w, 'list', '--refresh')
+  const l = S.buildList({ root: w.app, now: w.now }), D7 = l.units.find((u) => u.id === 'D7'); assert.equal(D7.on.length, 2); assert.equal(D7.on[1], 1); assert.equal(l.units.find((u) => u.id === 'D1').on, undefined)
+  const said = /NOT ON THIS BUILD: its row stands on (?:other|third) and 1 more/; assert.match((await go(w, 'near', 'a rule on another branch alone')).out, new RegExp(`^D7 [^\\n]*${said.source}`, 'm')); assert.match((await go(w, 'row', 'D7')).out, said)
+  for (const c of [['near', 'the first rule as it stands'], ['row', 'D1']]) { const its = /^(?:\| )?D1 [^\n]*/m.exec((await go(w, ...c)).out)?.[0]; assert.ok(its, c[0]); assert.doesNotMatch(its, /NOT ON THIS BUILD/) }
+  const two = (await go(w, 'row', 'D2')).out; assert.match(two, /^REPLACED OR SPENT/); assert.match(two, /Replaced on (?:other|third) and 1 more only: in force on this build:\n\| D2 [^\n]*stands until it is replaced/)
+  // in the folder of the branch that holds it, the row is of that build; so is one written here a moment ago
+  git('checkout', '-q', 'other'); assert.doesNotMatch((await go(w, 'row', 'D7')).out, /NOT ON THIS BUILD/); assert.doesNotMatch((await go(w, 'row', 'D2')).out, /in force on this build/)
+})
 inWorld('find 3.6: reading the list anew never asks the network, and leaves no lock', async (w) => {
   const git = project(w)
   git('remote', 'add', 'origin', `${w.dir}/nowhere`)

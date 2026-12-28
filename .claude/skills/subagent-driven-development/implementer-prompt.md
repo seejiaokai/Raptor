@@ -8,6 +8,7 @@ Subagent (general-purpose):
   model: [MODEL — REQUIRED: choose per SKILL.md Model Selection, and set
          the thinking level too; left out, both fall to defaults]
   prompt: |
+    Not a walk: a build
     You are implementing Task N: [task name]
 
     ## Task Description
