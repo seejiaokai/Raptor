@@ -20,13 +20,21 @@ what was pressed, not what became different. Each act the sentences could not ex
    worked out in one place, from the command's own record, so no button has to remember it. Not for a day that is not out, nor for the step that
    puts a version out or takes one back. It is kept only for the squadron the line belongs to, so no squadron learns more than its lines say today.
 2. **The name comes from those records alone** (`engine/waiting.ts`), using the count's own matcher. A waiting change names the newest act that made it
-   stand as it does now. Where a change has several parts, each part is asked by itself and the newest answer is named.
+   stand as it does now. Where a change has several parts, each part is asked by itself and the newest answer is named. A new order is asked
+   pair by pair of the day that went out, matched by the count after each act, so lines that read alike never stand in for one another.
 3. **Where something changed and no record was kept, nobody is named** ("earlier", or blank where the list is blank today). Never a guess (D99).
 4. The old reader of sentences in `ui/pendlist.ts` goes. What stays from the lines: an input's own facts, a person's own part, hidden warnings.
 5. Two day notes with the same words that change places write no history line, for nothing anyone can see moved.
 6. A change saved before its line was given (words typed in the Traffic window and saved by something else before the box is left) waits for its
    maker's next line. Another's change to that day, an automatic one, an Undo or a publish ends the wait, and nobody is named.
-7. Deleting a person empties seats after its command: that act says itself how it leaves each day (`owesDay`).
+7. A person deleted is off their days by the deletion itself, on any week: "To go out" names whoever deleted them, or set the posting out
+   that did. A posting out that runs by itself writes its lines with no name (D2808).
+8. A row deleted tells only of the people still on it. "Make public" is told apart from the note's words. A warning hidden, or shown again
+   by a version loaded, is told in the same record.
+9. **A plan left and come back to as it was left (a reading, told to him at the close).** The switch names who switched, for what stood on
+   the plan as the day went out. What was changed on it since stays theirs who changed it: looking at another plan takes nobody's name (D99).
+10. **An input's own changes are not in these records.** A meeting's row is worked out from its input, whose history lines already say who
+   changed what, on every day. "To go out" reads those, as today.
 
 ## 3. The eleven faults and what the list will say
 | | What happens | Named |
@@ -37,7 +45,7 @@ what was pressed, not what became different. Each act the sentences could not ex
 | 4 | Two notes with the same words change places after Saber's real move | Saber, and no new line |
 | 5 | An input filed since the day went out is handed to another man by Hunter | Hunter |
 | 6 | Two lines swapped by typing over both boxes: In-time, Traffic, day notes | who typed the second |
-| 7 | Plan B, then A, then B again by Hunter | Hunter, for the order and the red box |
+| 7 | Plan B, then A, then B again by Hunter | Hunter, for what stood on B as the day went out; whoever changed B since, for that |
 | 8 | An older issued version is loaded over a newer one | who loaded it |
 | 9 | Saber ticks TPOD; Hunter ticks NAV and unticks it | Saber |
 | 10 | Saber cut Hex's part out; Hunter hands it to another man | Hunter, on both lines |
@@ -51,15 +59,17 @@ switcher; it does not say who is named. The load has its own history line and ma
 - Two lines that read the same: which copy is whose cannot be told, so each waiting line names one hand whose act on that wording still stands. The day
   went out with "Alpha" twice: Saber takes one and Hunter the other, one line each; Hunter takes the other and types it back, one line, Saber's.
 - An order has one name, the newest hand among the pairs still turned (as today).
+- "What this day earns" names nobody, as today, even where one press did it: filed as [OIL-DECISION-NAME].
 
 ## 5. Tests, written first
-New file `ui/whodid.test.tsx` and `engine/waiting.test.ts`:
+New files `ui/whodid*.test.tsx` and `engine/waiting.test.ts`:
 - each of the eleven, by the button or box that does it where a test can press it; the Traffic window's own boxes for fault 6;
 - every order of two hands over a swap, and of three hands over three lines (all 216 runs of three new orders, held against a simple check of its own);
 - one hand, three hands and plan switches at random, a fixed seed: never a wrong name, never a blank;
 - Undo and Redo, a reload, the week left and come back to, Publish and Unpublish, the 2,000 limit, an unreadable record, a refused act, another squadron;
 - every control in the design's §4, one hand: that hand is named;
-- **the standing rule:** a step that changes a published day leaves a record on one of its own lines, held in every test beside `test-support/history-rule`;
+- **the standing rule:** a step that changes a published day leaves a record on a history line, held in every scheduler test (`testing/record-rule.ts`, its own test beside it). A test that writes straight
+  into a day, as no control does, says so in words (`noRecordAsked`): four do;
 - the lines that stood are crossed exactly where the count says "new order"; the count is the same with and without this build.
 
 Two tests change what they expect (D4503), both to be told him: the test that each box has a table of its parts (`BOX_PARTS`, whose table goes) becomes "every
@@ -67,7 +77,8 @@ kind of waiting change has its place in the record"; and `orderplaces.test.tsx`'
 
 ## 6. Speed and size
 About 2 ms more for an edit on a published day, measured in the test runner on his PC; opening the list gets quicker. To be timed on a phone-sized
-run before the walk. A usual record is some 120 letters, a plan switch some 2,000. About 77 lines fewer in the app.
+run before the walk. A list of 40 lines re-ordered 40 times opens in 5 to 8 ms, against 11 before the build. A usual record is 70 to 800
+letters, a plan switch some 2,000; one full stop put to one of eight long day notes keeps some 2,000 (each line kept once).
 
 ## 7. The papers it corrects
 `ui-contracts.md` (a line deleted and typed again "names nobody": now its hand), `data-schema.md` and `data-model.md` (the record on a history line),
@@ -76,3 +87,13 @@ run before the walk. A usual record is some 120 letters, a plan switch some 2,00
 ## 8. The check
 A fresh Astra and a fresh Opus read this plan and its trial code before it is built (D4340). After it: two Astras and one Opus, blind (D4341), with the
 small fixes of 28 Dec. Then the walk, with a case for each row of §3.
+
+## 9. What its two readers found (28 Dec 26), and what became of it
+Both read the plan and the trial blind. Astra: twelve finds, "do not build unchanged". The Opus: five, "build with these changes". The host reproduced
+each on the built code, then cured it, its test first (`ui/whodid-twohands.test.tsx`, `ui/whodid.test.tsx`).
+- **Cured:** a move credited to whoever deleted the empty row; a posting out at midnight naming whoever was signed in, two of them keeping one record,
+  a deletion with another week open; "Make public" passing to whoever retyped the note; two swaps among lines alike; a version bringing back a hidden
+  warning; the last blank Traffic line taken off with no history line; a plan looked at taking another's name; a damaged record stopping the list; the
+  whole list kept twice; the long list's speed.
+- **Not built:** a day record for an input's own changes (§2, 10). A store named "—" is refused since 28 Dec. "No OIL earned" has no name today either:
+  filed.

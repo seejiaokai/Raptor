@@ -175,10 +175,19 @@ describe('what happens to the record of an act', () => {
     as('hunter', 11); writeText('ap:0.2.str', '05:25'); expect(hands()).toEqual(['Hunter'])
     commitUnpublish(di); settleWorld(); expect(hands()).toEqual(['Hunter', 'Hunter', 'Saber'])
   })
-  it('the same value in both plans keeps the hand that brought it', () => {
+  it('a plan come back to as it was left: what was changed on it is still theirs who changed it, whatever was done on the other', () => {
     as('saber', 8); const { a, b } = twoPlans(); out()
     as('saber', 9); writeText('ap:0.0.str', '05:05'); as('hunter', 10); plan(a); expect(waits()).toEqual([]); writeText('ap:0.0.str', '05:05'); expect(hands()).toEqual(['Hunter'])
-    as('saber', 12); plan(b); expect(hands()).toEqual(['Hunter'])
+    as('saber', 12); plan(b); expect(hands()).toEqual(['Saber'])
+  })
+  it('Saber puts Plan B in and works on it, Hunter looks at Plan A and comes back: the plan is Hunter\'s, the work on it Saber\'s', () => {
+    as('saber', 8); const { a, b } = twoPlans(); writeText('ap:0.3.rmks', 'ON PLAN B'); settleWorld(); plan(a); out()
+    as('saber', 9); plan(b); writeText('ap:0.0.str', '05:05'); arrow('mv:p.0.1', 'mv:p.0.2'); settleWorld()
+    const lines = () => waits().map(l => l.slice(0, 2)).sort(), before = lines(), by = () => Object.fromEntries(waits().map(l => [/ON PLAN B/.test(l[1]) ? 'plan' : /order changed/i.test(l[0]) ? 'order' : 'time', l[2]]))
+    expect(by()).toEqual({ plan: 'Saber', order: 'Saber', time: 'Saber' })
+    as('hunter', 10); plan(a); expect(waits()).toEqual([]); as('hunter', 11); plan(b); expect(lines()).toEqual(before)
+    expect(by()).toEqual({ plan: 'Hunter', order: 'Saber', time: 'Saber' })
+    as('hunter', 12); plan(a); writeText('ap:0.4.str', '05:35'); plan(b); expect(lines()).toEqual(before); expect(by()).toEqual({ plan: 'Hunter', order: 'Saber', time: 'Saber' })
   })
   it('the oldest lines gone past the history\'s limit read "earlier", the newest still name', () => {
     start(); const cap = ELOG.cap; ELOG.cap = 2

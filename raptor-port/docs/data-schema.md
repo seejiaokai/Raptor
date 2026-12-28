@@ -605,7 +605,8 @@ none.
 (`logAction`) can carry two optional fields. `pl` names the place. Where the displayed `from` and `to` need more detail,
 **`did`** (28 Dec 26, D4597): what the line's step did to each day that is out, by calendar day, on the first line kept of the step
 alone: `at`, each place that changed as `[before, after]` (a row there or not, a part of a box, how many times a person stands on a
-place), and `of`, each list whose lines or order changed, `{ was, now, as? }` whole. "To go out" names a change's maker from it
+place, a warning hidden or not), `of`, each list whose lines or order changed, `{ lines, was, now }`: each line once, and the two lists as
+places in `lines`, and `plan`, the plan left and the one put in. "To go out" names a change's maker from it
 (`src/engine/waiting.ts DayDid`). A day in it that does not read whole is dropped on load, and names nobody.
 `pv` holds the underlying values as two strings, `[before, after]`. `elogLoad` keeps both fields on the same line.
 

@@ -291,7 +291,7 @@ function wordsAdded(short: string[], long: string[], grown: (i: number, j: numbe
 /* `worded` and `formed`: a line's words and the formations it names, on each day; `clocks`: its clock times, in minutes;
    `apart`: its words with a mark where each clock stood, for Q1's words alone (`spoken`). */
 export function sameLines(a: string[], b: string[], worded: [Naming, Naming], formed?: [Naming, Naming],
-  like: Like = () => 0, clocks: (line: string) => number[] = () => [], apart: [Naming, Naming] = worded): { places: Place[], whole: boolean, known: Place[] } {
+  like: Like = () => 0, clocks: (line: string) => number[] = () => [], apart: [Naming, Naming] = worded): { places: Place[], whole: boolean } {
   // A line without a wording goes by its reading: it can stand, and is never a line that was retimed.
   const wordings = (lines: string[], name: Naming) => lines.map(x => {
     const words = name(x)
@@ -325,13 +325,11 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
     (names !== null && names[0][i] !== null && names[0][i] === names[1][j]) || grown(0)(i, j) || grown(1)(j, i)
   const alone = (side: Side) => side ? b.map((_, j) => !a.some((_x, i) => kin(i, j))) : a.map((_, i) => !b.some((_y, j) => kin(i, j)))
   const typed = a.length > b.length ? null : wordsAdded(a, b, grown(0), alone(0), like)
-  // `known`: the places less those of 1B. A line typed over by something unlike it stands in the count of lines alone: whoever typed it brought it.
-  const known = (places: Place[]) => places.filter(([i, j]) => kin(i, j))
-  if (typed) return { places: typed, whole: false, known: known(typed) }
+  if (typed) return { places: typed, whole: false }
   const deleted = b.length > a.length ? null : wordsAdded(b, a, grown(1), alone(1), (x, y) => like(y, x))
   if (deleted) {
     const places = deleted.map(([j, i]): Place => [i, j])
-    return { places, whole: false, known: known(places) }
+    return { places, whole: false }
   }
   const shared = a.length - looseA.length
 
@@ -434,7 +432,7 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
   // THE TESTS. Nothing is left over but what they left.
   const still = (side: Side, words: string, state: string): [string, number][] => spare(side, words) ? [[state, 0]] : []
   const tests = walk({ leave: still, known: (_was, _is, state) => state })
-  if (tests) return { places: tests.places, whole: false, known: tests.places }
+  if (tests) return { places: tests.places, whole: false }
 
   // Q2. The tests' lines cross. No new order where the ones that passed each other are all look-alikes and the number is the
   // same without: as few of them as can be are let go, one removed and one added for each. `state` says how many of which
@@ -450,7 +448,7 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
     // Between two look-alikes let go only their own look-alikes stand: nothing else passed them.
     known: (was, is, state) => !state || [was, is].every(words => words === owing(state)[1]) ? state : null }
   const slipped = walk(slip, lines => lines === newOrder)
-  if (slipped) return { places: slipped.places, whole: true, known: slipped.places }
+  if (slipped) return { places: slipped.places, whole: true }
 
   // Q3. A new order. The number is the same whichever look-alike became which. Of each wording, two questions, one after the
   // other. WHICH COPIES STOOD: of each reading as many as both days hold, the ones nearest their place among the look-alikes.
@@ -487,7 +485,7 @@ export function sameLines(a: string[], b: string[], worded: [Naming, Naming], fo
   const left = (list: string[], words: string, side: Side) =>
     list.findIndex((x, at) => x === words && !taken.some(place => place[side] === at))
   for (const [was, is] of linked) taken.push([left(wordsA, was, 0), left(wordsB, is, 1)])
-  return { places: taken, whole: false, known: taken }
+  return { places: taken, whole: false }
 }
 
 /* The lines of a wave and the day's notes: what is left between the same two standing lines pairs one for one, as many

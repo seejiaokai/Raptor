@@ -8,7 +8,7 @@ import { shortYear } from '../engine/inputs'
 import { dayCount, isStandalone } from '../engine/waves'
 import { validate, withOfficialWarn, versionFaceWarn } from '../engine/validate'
 import { isDraftVer } from '../engine/drafts'
-import { markEdit } from '../engine/publish'
+import { markLines } from '../engine/publish'
 import { esc, afterSchedMutate, dayDisplaysOfficial, CURPAGE, DPREV } from '../state/view'
 import { HOOKS } from '../engine/hooks'
 import { SCHED_MOVE_WORDS } from '../state/typing-hold'
@@ -117,7 +117,6 @@ function airWave(): any {
    undo pressed in the top bar, 30 Oct 26): kept from before it, the next line
    typed would be logged as changed from a value the undo had already taken away. */
 let TRWAS: string[] = []
-function trText(g: any) { return (((g && g.traffic) || []) as any[]).join(' · ') }
 /* WHO MAY CHANGE TRAFFIC, AND WHERE (owner D1647, 5 Nov 26 — "Go" on the mock-up page's question 3): an admin, on Edit
    Schedule and the Scheduler Board (which opens over it) only. View-only Sched changes nothing and carries no Undo, yet an
    admin's window there had its typing boxes, ✕, Add row and Done — a change made there could not be taken back from that
@@ -134,7 +133,9 @@ function airEdit() {
   /* a line left as it stood marks nothing (his D4436): on a published day its mark, put on and taken off again, was an Undo
      step that took nothing back */
   const list = (g.traffic || []) as any[]
-  if (list.length !== TRWAS.length || list.some((a, i) => a !== TRWAS[i])) markEdit(`tr:${+di!}.${+gi!}`, TRWAS.join(' · '), trText(g))
+  /* a dash alone is an empty line, as in every other text box: the history says an empty one so */
+  list.forEach((x, i) => { if (String(x).trim() === '—') list[i] = '' })
+  if (list.length !== TRWAS.length || list.some((a, i) => a !== TRWAS[i])) markLines(`tr:${+di!}.${+gi!}`, TRWAS, list, ' · ')
   TRWAS = ((g.traffic || []) as any[]).slice()
   afterSchedMutate(); notify()
 }

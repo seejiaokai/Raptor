@@ -24,7 +24,8 @@ let SNAP = ''
 /** the seed week, nothing published, no input */
 export function freshDay() {
   SNAP ||= JSON.stringify(DAYS)
-  DAYS.length = 0; JSON.parse(SNAP).forEach((d: any) => DAYS.push(d)); ensureRowIds(DAYS as any)
+  const seed: any[] = JSON.parse(SNAP)
+  DAYS.length = 0; DAYS.push(...seed); ensureRowIds(DAYS as any)
   ;(INPUTS as any[]).splice(0)
   DAYS[di].ground = DAYS[di].ground.filter((g: any) => !g.src)
   Object.assign(SCHED, { pending: {}, changes: {}, added: {}, als: [], al: 0, dayOK: {}, sign: {}, orig: {}, cur: {}, signBind: {}, drafts: {}, curDraft: {}, retired: {}, correcting: {} })

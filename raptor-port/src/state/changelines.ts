@@ -1284,43 +1284,51 @@ export function elogStepNow(): number | null {
    their line is given when the box is left: any save in between took the words with it, and the line came with the command after, which had
    changed no day. So the two are told as one, from the day before the first to the day after the last. Only his own, one straight after the
    other: another's change to that day, an automatic one, an Undo, or a version out or taken back ends the wait, and nobody is named. */
-const UNTOLD = new Map<string, { pid: string; was: Day; now: Day }>()     // by the day's own record
+type Untold = { pid: string; was: any; now: any }
+const UNTOLD = { days: new Map<string, Untold>(), off: new Map<string, Untold>(), plan: new Map<string, Untold>() }     // each by the day's own record
 const TAKEN = new WeakSet<CommitEnvelope>()
 function takeIn(env: CommitEnvelope): void {
   if (TAKEN.has(env)) return
   TAKEN.add(env)
   const pid = env.origin === 'user' ? env.actor?.personId : null
-  for (const c of env.changes) {
-    if (c.collection !== 'days') continue
-    const id = String(c.id), t = UNTOLD.get(id), book: any = env.changes.find(b => b.collection === 'sched.book' && b.id === c.id)
-    if (pid == null || !c.before || !c.after || (book && !same(book.before?.cv, book.after?.cv))) UNTOLD.delete(id)
-    else UNTOLD.set(id, { pid: String(pid), was: t && t.pid === String(pid) && same(t.now, c.before) ? t.was : c.before as Day, now: c.after as Day })
+  const tell = (of: Map<string, Untold>, id: string, was: any, now: any) => {
+    const t = of.get(id)
+    if (pid == null || was == null || now == null) of.delete(id)
+    else of.set(id, { pid: String(pid), was: t && t.pid === String(pid) && same(t.now, was) ? t.was : was, now })
   }
-}
-/* …and a step whose change to a day is worked out after it, and is in no command's record (a person deleted: state/person-delete.ts),
-   says itself how it will leave the day, in the command that does it */
-const DID_OWED = new WeakMap<CommitEnvelope, Record<string, DayDid>>()
-export function owesDay(di: number, after: Day): void {
-  const env = activeEnvelope(), did = env && dayApproved(di) ? whatChanged(DAYS[di] as Day, after, di) : null
-  if (env && did) DID_OWED.set(env, { ...DID_OWED.get(env), [dayIso(CURWEEK, di)]: did })
+  for (const c of env.changes as any[]) {
+    const id = String(c.id)
+    if (c.collection === 'days') tell(UNTOLD.days, id, c.before, c.after)
+    /* the warnings hidden on it: a hide, and what a version loaded or a plan put in its place brought with it */
+    else if (c.collection === 'sched.mutes') tell(UNTOLD.off, id, c.before ?? [], c.after ?? [])
+    else if (c.collection === 'sched.book' && !same(c.before?.cd, c.after?.cd)) tell(UNTOLD.plan, id, c.before?.cd, c.after?.cd)
+  }
+  for (const c of env.changes as any[]) if (c.collection === 'sched.book' && !same(c.before?.cv, c.after?.cv)) for (const of of Object.values(UNTOLD)) of.delete(String(c.id))
 }
 /** for a line of this person's, now being kept: all he did to the days that are out that no line has told */
 export function elogDidNow(pid: string | null): Record<string, DayDid> | null {
   const env = activeEnvelope()
   if (!env || pid == null || env.origin === 'restore') return null
   if (env.type !== 'elog.line') takeIn(env)
-  const out: Record<string, DayDid> = { ...DID_OWED.get(env) }, its = new Set(env.changes.map(c => String(c.id)))
-  DID_OWED.delete(env)
-  for (const [id, t] of [...UNTOLD]) {
-    const { unit, local } = split(id), [week, n] = local.split('#'), di = +n!
-    if (t.pid !== String(pid) || unit !== UNIT) continue
-    /* (as the day stands: a day put in its place since, by no command, is not what he left) */
-    if (week === CURWEEK && dayApproved(di) && (its.has(id) || same(t.now, DAYS[di]))) {
-      const did = whatChanged(t.was, t.now, di)
-      if (did) out[dayIso(week, di)] = did
+  const out: Record<string, DayDid> = {}, its = new Set(env.changes.map(c => String(c.id)))
+  const told = (of: Map<string, Untold>, did: (t: Untold, di: number, id: string) => DayDid | null) => {
+    for (const [id, t] of [...of]) {
+      const { unit, local } = split(id), [week, n] = local.split('#'), di = +n!
+      if (t.pid !== String(pid) || unit !== UNIT) continue
+      of.delete(id)
+      const now = week === CURWEEK && dayApproved(di) ? did(t, di, id) : null
+      if (!now) continue
+      const iso = dayIso(week!, di), had = out[iso]
+      out[iso] = { ...had, ...now, ...((had?.at || now.at) && { at: { ...had?.at, ...now.at } }) }
     }
-    UNTOLD.delete(id)
   }
+  /* (as the day stands: a day put in its place since, by no command, is not what he left) */
+  told(UNTOLD.days, (t, di, id) => its.has(id) || same(t.now, DAYS[di]) ? whatChanged(t.was, t.now, di) : null)
+  told(UNTOLD.off, t => {
+    const [a, b]: Set<string>[] = [new Set(t.was), new Set(t.now)], moved = [...new Set([...a, ...b])].filter(k => a.has(k) !== b.has(k))
+    return moved.length ? { at: Object.fromEntries(moved.map(k => ['h|' + k, a.has(k) ? ['h', ''] : ['', 'h']])) } : null
+  })
+  told(UNTOLD.plan, t => ({ plan: [String(t.was), String(t.now)] }))
   return Object.keys(out).length ? out : null
 }
 

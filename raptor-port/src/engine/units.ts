@@ -157,9 +157,9 @@ export function waveMatch(intime: boolean, was: Wave, is: Wave, from: string[], 
   // D4532. The same words with a mark where each clock stood: only figures that stand side by side are one number (sameLines).
   const apart = (line: string) => line.trim() ? read.get(line)!.apart : null
   const like = remembered()
-  const { places, whole, known } = sameLines(from, to, [worded, worded],
+  const { places, whole } = sameLines(from, to, [worded, worded],
     intime ? [formationsNamed(was, is, from), formationsNamed(is, was, to)] : undefined, like, line => read.get(line)!.times, [apart, apart])
-  return { a, b, known, ...matchLines(a, b, places, like, whole) }
+  return { a, b, ...matchLines(a, b, places, like, whole) }
 }
 
 // D4165. Matched by their words, as a wave's lines are. Hidden ids and words

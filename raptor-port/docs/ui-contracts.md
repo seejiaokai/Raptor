@@ -1586,16 +1586,25 @@ history).
   the history's sentences. Each step that changes a day that is out keeps what it changed there, before and after, on its first history line
   (`did`; `state/changelines.ts elogDidNow`, from the command's own record, so no control says it). `engine/waiting.ts` compares as the
   count does and names the newest act that made the change stand: a box part by part (a jet's stores each by itself), a new order PAIR BY
-  PAIR, so a row of your own dragged to the top never puts your name on two rows someone else swapped, and a Ground pair its times alone
-  turned is nobody's; of lines that read the same, by how many there are. A plan switched in, or an older version loaded, names whoever did
-  that for all it brought (D4167; the loader is the agent's reading). Where something changed and no act tells of it, nobody is named.
+  PAIR of the day that went out, so a row of your own dragged to the top never puts your name on two rows someone else swapped, two swaps
+  among lines alike are two, and a Ground pair its times alone turned is nobody's; of lines that read the same, by how many there are. An
+  older version loaded names whoever loaded it, the warnings it hides or shows again too (the agent's reading of D4167). Where something
+  changed and no act tells of it, nobody is named.
+  - **A plan switched in** names whoever switched for what stood on it as the day went out; what was changed on it since stays theirs who
+    changed it, however often somebody looks at another plan between (`onThisPlan`; the agent's reading of D99).
+  - **A row deleted** says only who still stood on it: a person moved off it before is theirs who moved them. A scheduler note's "Make
+    public" is told apart from its words, so clearing and typing them again takes nobody's name.
+  - **A person deleted** is off their days by the deletion, on any week, open or not: whoever deleted them, or set the posting out that did,
+    is named (`pendlist.ts deletedBy`). A posting out that runs by itself writes its seats' history lines with no name (`editlog.ts unsigned`,
+    D2808), never that of whoever is signed in as the day turns.
   - **A change saved before its line was given** (words typed in the Traffic window, saved by something else before the box is left) waits for
     its maker's next line; another's change to that day, an Undo or a publish ends the wait.
   - **A new control needs nothing but its history line, in its command.** `src/testing/record-rule.ts`, beside every scheduler test, fails a
     step that changes a published day and leaves no record.
-  - An input's own facts and a person's own part still come from the input's lines: a part deleted, rejected or moved off the day is whoever
+  - An input's own facts (a meeting's time, remark, red box, people, days) and a person's own part come from the input's lines, not from
+    these records: a part deleted, rejected or moved off the day is whoever
     did that, not whoever gave it (`partGone`); one handed on since is whoever handed it on; nobody where no line says who.
-  Pins: `ui/whodid.test.tsx`, `ui/whodid-doors.test.tsx`, `ui/whodid-random.test.tsx`, `engine/waiting.test.ts`, `ui/marklines.test.tsx`,
+  Pins: `ui/whodid.test.tsx`, `ui/whodid-twohands.test.tsx`, `ui/whodid-doors.test.tsx`, `ui/whodid-random.test.tsx`, `engine/waiting.test.ts`, `ui/marklines.test.tsx`,
   `ui/pendpart.test.tsx`.
 - **A day note's lines follow the note** (28 Dec 26): through a delete or a drag of another, an Undo, a day template and a switch of plans,
   by the note's own id (`engine/editlog.ts lineKey`). A reader asks `lineKey(r)`, never `r.key`, where a line stands. The note gone, its

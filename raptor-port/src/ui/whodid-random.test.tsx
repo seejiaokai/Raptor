@@ -59,13 +59,13 @@ describe('at random', { timeout: 60_000 }, () => {
     for (const s of SEEDS) { start(); out(); go('hunter', dice(s), 7); for (const l of mine()) { seen++; if (l[2] !== 'Hunter') bad.push([s, l]) } }
     expect(seen).toBeGreaterThan(40); expect(bad).toEqual([])
   })
-  it('Saber works, Hunter puts that plan away and works on the one that went out: nothing is Saber\'s; brought back, all of it came with the switch', () => {
+  it('Saber works, Hunter puts that plan away and works on the one that went out: nothing is Saber\'s; brought back, all of it is Saber\'s again', () => {
     const bad: unknown[] = []
     for (const s of SEEDS) {
       start(); const { a, b } = twoPlans(); out()
-      const r = dice(s); go('saber', r, 5); tick('hunter'); plan(a); expect(dayPendingItems(di)).toHaveLength(0)
-      if (s % 2) go('hunter', r, 4); else { tick('hunter'); plan(b) }
-      for (const l of mine()) if (l[2] !== 'Hunter') bad.push([s, l])
+      const r = dice(s); go('saber', r, 5); const before = waits(); tick('hunter'); plan(a); expect(dayPendingItems(di)).toHaveLength(0)
+      if (s % 2) { go('hunter', r, 4); for (const l of mine()) if (l[2] !== 'Hunter') bad.push([s, l]) }
+      tick('hunter'); plan(b); if (JSON.stringify(waits()) !== JSON.stringify(before)) bad.push([s, before, waits()])
     }
     expect(bad).toEqual([])
   })
@@ -100,6 +100,8 @@ describe('at random', { timeout: 60_000 }, () => {
           const a: string[] = x.was[key], b: string[] = x.now[key]
           if (u.aspect !== 'order') return (at.to != null && n(b, at.to) > n(a, at.to)) || (at.from != null && n(b, at.from) < n(a, at.from))
           const to: string[] = JSON.parse(at.to!)
+          /* (a line of the day that went out taken off can make another line that one, moved: then the taking made the order) */
+          if ((JSON.parse(at.from!) as string[]).some(w => n(b, w) < n(a, w) && !to.includes(w))) return true
           return to.some((x1, i) => to.slice(i + 1).some(y => x1 !== y && over(b, x1, y) > over(a, x1, y)))
         }
         const hands = log.filter(touched).map(x => x.who)

@@ -78,7 +78,7 @@ function EntryChange({ e }: { e: Entry }) {
   )
 }
 function EntryLine({ e, title, onGo, go: may }: { e: Entry; title?: string; onGo: (e: Entry) => void; go: boolean }) {
-  const who = <span className="cw-who">{e.line.who} · {elogWhen(e.t)}</span>
+  const who = <span className="cw-who">{[e.line.who, elogWhen(e.t)].filter(Boolean).join(' · ')}</span>
   const change = <EntryChange e={e} />
   /* the men of one filing, listed once under its line (D663 — ui/changesmodel.ts mergeFiled) */
   const names = e.names ? <span className="cw-names" data-testid="cw-names">{e.names.join(' · ')}</span> : null
@@ -391,7 +391,7 @@ export function ChangesWindow() {
             <div className="cw-g" key={g.key}>
               <button className="cw-gh" aria-expanded={open} onClick={() => fold(g.key, open)}>
                 <span className="cw-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
-                <span className="cw-ghname">{g.who} · {g.lines.length} entr{g.lines.length === 1 ? 'y' : 'ies'}</span>
+                <span className="cw-ghname">{g.who && `${g.who} · `}{g.lines.length} entr{g.lines.length === 1 ? 'y' : 'ies'}</span>
                 <span className="cw-ghwhen">{when}</span>
               </button>
               {/* Who keeps its sittings, its lines item-first — a move once, under the item he reached (D345) */}

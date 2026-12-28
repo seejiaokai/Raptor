@@ -1722,7 +1722,13 @@ export function markEdit(key?:any,was?:any,now?:any,field?:EditField){
 export function markInTimes(di:any,gi:any,was?:string[]){
   const key=`it:${di}.${gi}`; if(!was){markEdit(key);return;}
   const now:string[]=DAYS[di].waves[gi].intimes, sep=was.join(' / ')===now.join(' / ')?', ':' / ';
-  markEdit(key,was.join(sep),now.join(sep));
+  markLines(key,was,now,sep);
+}
+/* …and a wave's Traffic lines. No line and one blank line read the same joined, so taking the last blank one off left no history: there
+   the blank is said, in "To go out"'s own word for it. */
+export function markLines(key:any,was:string[],now:string[],sep:string){
+  const say=(l:string[])=>l.join(sep), blank=(l:string[])=>l.map(x=>x||'(blank)').join(sep), alike=say(was)===say(now);
+  markEdit(key,(alike?blank:say)(was),(alike?blank:say)(now));
 }
 /* THE VERSION ON SCREEN, for "which published marks are older" ([AL-LOOK] step 2 — his D2618, D2970, D2971; the rule
    table: docs/superpowers/briefs/2026-12-01-al-look-step2-table-fable.md). A day's newest amendment is the sequence of

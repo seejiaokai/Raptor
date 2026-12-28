@@ -315,8 +315,9 @@ let OVER: ELogRow[] = []
 /* what its step did, as stored: a day that does not read whole is left out, and nobody is named by it */
 function didIn(v: any): Record<string, DayDid> | undefined {
   const obj = (x: any) => !!x && typeof x === 'object' && !Array.isArray(x), words = (x: any) => Array.isArray(x) && x.every(w => typeof w === 'string')
-  const good = (d: any) => obj(d) && (!d.at || (obj(d.at) && Object.values(d.at).every((p: any) => words(p) && p.length === 2)))
-    && (!d.of || (obj(d.of) && Object.values(d.of).every((l: any) => obj(l) && words(l.was) && words(l.now) && (!l.as || Array.isArray(l.as)))))
+  const pair = (x: any) => words(x) && x.length === 2, places = (x: any, of: any[]) => Array.isArray(x) && x.every(i => Number.isInteger(i) && i >= 0 && i < of.length)
+  const good = (d: any) => obj(d) && (!d.at || (obj(d.at) && Object.values(d.at).every(pair))) && (!d.plan || pair(d.plan))
+    && (!d.of || (obj(d.of) && Object.values(d.of).every((l: any) => obj(l) && words(l.lines) && places(l.was, l.lines) && places(l.now, l.lines))))
   const days = obj(v) ? Object.entries(v).filter(([iso, d]) => isoOk(iso) && good(d)) as [string, DayDid][] : []
   return days.length ? Object.fromEntries(days) : undefined
 }
@@ -725,6 +726,13 @@ export function logEdit(key: any, from: any, to: any, field?: EditField) {
     }
   }
   push(row)
+}
+
+/* LINES OF AN ACT NOBODY PRESSED (a posting out that runs by itself on its date, D2808): they carry no name. */
+export function unsigned(write: () => void): void {
+  const { whoami, whoamiId } = HOOKS
+  HOOKS.whoami = () => ''; HOOKS.whoamiId = () => null
+  try { write() } finally { HOOKS.whoami = whoami; HOOKS.whoamiId = whoamiId }
 }
 
 /* Record something that is not a value change — a line, wave, row or note

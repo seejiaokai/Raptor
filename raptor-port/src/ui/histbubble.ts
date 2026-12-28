@@ -412,7 +412,7 @@ function paint(all: ELogRow[]) {
   b.innerHTML = `<div class="hb-what">${esc(inp ? `${whose} · ${inpLabel(inp)}` : nameOf(row))}</div>`
     + `<ol class="hb-all">` + rows.map(r =>
       `<li><span class="hb-chg">${chgHTML(r)}</span>`
-      + `<span class="hb-who">${esc(elogWho(r))} · ${esc(elogWhen(r.t))}</span></li>`).join('') + `</ol>`
+      + `<span class="hb-who">${esc([elogWho(r), elogWhen(r.t)].filter(Boolean).join(' · '))}</span></li>`).join('') + `</ol>`
   /* THE ONE TAPPABLE THING ON A PHONE (owner, 11 Aug 26 — "I change the
      option to click on the bubble to expand the history"). It is a child
      with pointer-events:auto inside a bubble that keeps pointer-events:none,

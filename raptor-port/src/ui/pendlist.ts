@@ -397,10 +397,6 @@ function historyFor(di: number) {
     const did = r.did?.[iso]
     if (did) acts.push({ by: r, did })
     if (r.iid) input(r)
-    else if (iso && r.date === iso && /^hide(-row)?:/.test(r.pl || '')) {
-      const [a, b] = r.pv || [plainValue(r.from), plainValue(r.to)]
-      put(r, placeKey('hide', r.pl!.replace(/^hide-row:[^:]*:|^hide:/, '')), a, b)
-    }
   }
 
   const get = (key: string, value: string) => { const e = facts.get(key); return e?.value === value ? e.row : null }
@@ -504,6 +500,13 @@ function partGone(h: PendingHistory, by: ELogRow, person: string, seen: Set<stri
   return newest(went) || undefined
 }
 
+/* A PERSON DELETED is off each day from their last by the deletion, on every week, open or not, and no act on a day says so (state/person-delete.ts):
+   whoever deleted them, or set the posting out that did. The day's own acts are asked first: taken off by hand before, they are not here. */
+function deletedBy(h: PendingHistory, person: string): ELogRow | null {
+  const p: any = (PEOPLE as any)[person], iso = weekDates(CURWEEK)[h.di]
+  return p?.deleted && iso && iso >= String(p.deletedFrom || '') ? h.marks.get(placeKey(person, 'deleted')) || h.postings.get(person) || null : null
+}
+
 function personEdit(h: PendingHistory, it: PendItem): ELogRow | null {
   const u = it.unit!
   if (it.own) return inputEdit(h, it, it.was, it.own, true)
@@ -532,7 +535,7 @@ function personEdit(h: PendingHistory, it: PendItem): ELogRow | null {
           found.push(h.get(placeKey('day', input.iid), now))
         }
       } else {
-        const by = h.hands.person(u, place, person, on)
+        const by = h.hands.person(u, place, person, on) || (!on && deletedBy(h, person))
         if (by) found.push(by)
         else if (by === null) unknown = true
       }
@@ -557,8 +560,7 @@ function editRowOf(
 
   if (it.kind === 'hide') {
     const key = it.jump[0]?.replace(/^warnline:/, '')
-    return key ? h.get(placeKey('hide', key),
-      it.entry?.to === 'hidden' ? 'h' : '') : null
+    return key ? h.hands.hide(key, it.entry?.to === 'hidden') : null
   }
   if (it.kind === 'oil' || it.kind === 'warn') return null
 
