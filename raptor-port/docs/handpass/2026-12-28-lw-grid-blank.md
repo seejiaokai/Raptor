@@ -100,9 +100,54 @@ Cannot apply: 8 (nothing new to see), 16, 38, 41 (no typed box or focus ring cha
 
 ## 6. The orders walked
 
+Two fresh Opus on the frozen build `977ebd21fc`, each fault tried on `main` too. Their reports whole: `D:/raptor-work/642/walk/report-a.md` and `report-b.md`.
+
+**A, the grid** (Chromium and Safari's engine, phone and desktop; about 65 minutes):
+
+| | Order | Result |
+|---|---|---|
+| A1 | October pressed, Approvals 13 to 593 ms later, back | right every time: 16, 7 slowed 4 times, 15 in Safari's engine; `main` blank on return 4 of 5 there |
+| A2 | Approvals, 27 picked, 26 picked back, Grid; and by Balances | nothing lost, 12 of 12 |
+| A3 | a request's dates; the bell's line | day at the names' edge, ringed, its row in view |
+| A4, A5 | Undo and Redo, the change in view and out of view, and in the other period | right; in view, the screen stays still (D672) |
+| A6 | 15 jumps an engine, groups folded and not | nothing lost |
+| A7 | month then month, request then month, a month then his own finger or wheel | the last action wins, 0 of his scrolls undone |
+| A8, A9 | DEC and SEP on a desktop, wide, slowed 4 and 10 times | SEP right; **DEC slides back, older** (section 14) |
+| A10 | a month pressed while an entry is being moved | Move stays on, lands, one Undo |
+| A11 | the phone turned, 6 turns an engine | in view, no blank; the first day ends behind the names, older |
+| A12 | every other road of the roll-call | right, but for the two older faults of section 14 |
+| A13 | the pinned dates against the grid, 12 jumps | out of step in 0 of about 160 frames each |
+| A14, A15 | as Ranger; the records after a reload | right; the counts the same three times |
+
+**B, the second tap** (phone, tablet widths, desktop; about 72 minutes):
+
+| | Order | Result |
+|---|---|---|
+| B1, B2, B3 | a window's ✕ twice, 200 to 580 ms, full speed and slowed 4 and 6 times | opened nothing: 0 of 36, 0 of 6, 0 of 24; `main` slowed 6 times opened the day 9 of 12, 2 of 3, 2 of 4 |
+| B4 | about 45 ways out of a window, once each | right over the grid; over ⚙ and MY LEAVE the second tap opens what stands there, older |
+| B5 | Move twice | right at 200 ms; at about 450 ms the second press is taken as the landing, **older** |
+| B6, B7 | what must still get through | 40 px away, another day, a month, the top bar, a key: all worked; the same spot 0.8 s later on a page slowed 6 times lost 1 of 8 (`main` 4 of 6) |
+| B8 to B11 | "Show ›", a request's dates, "Back ▴", the bell's line, each twice | nothing decided; three older faults (section 14) |
+| B12 to B15 | the Discard question, as Ranger, over midnight, the records | right |
+
+The two plain-user rounds: 77 and 65 pictures, every everyday task worked; what they met is in section 14.
+
 ## 7. The cases carried by a test
 
+| Case | Test | What it proves |
+|---|---|---|
+| 80 returns from Approvals, 80 month presses, 80 of Approvals pressed as a month lands, half of them slowed 3 times | `e2e/grid-jump-leavewar.spec.ts` on GitHub (run 52310178058) | 240 of 240: no look without a drawn day once the days show |
+| each double tap 80 times, half of them slowed 3 times | both double-tap browser files on GitHub (run 52315603577) | 2,880 of 2,880 opened nothing |
+| what each window's second tap meets: the grid's guard, or its press eaten as it lands | `e2e/app.ts` `secondTapMet`, asked in both files since 29 Dec 26 | the first tap closed the window and the second really met the guard |
+
 ## 8. The pictures
+
+1,466, on D: `D:/raptor-work/642/walks/2026-12-28-lw-grid/a/` (464) and `b/` (1,002). Kept here, `kept/2026-12-28-lw-grid-blank/`:
+- `double-tap-main.png` and `double-tap-new.png`: the day panel's ✕ tapped twice, 0.2 s apart, the page slowed 6 times. On the live app Cinch's Saturday opens; on the mended one nothing does.
+- `back-from-approvals-new.png`: October back from Approvals, Safari's engine, whole.
+- `dec-slides-back.png`: the older DEC fault, DEC pressed and the grid slid back to 24 Oct to 15 Dec.
+- `everyday.png`: the grid after the plain-user round.
+The blank itself lasts 0.05 to 0.3 s and is held by the recorder's counts, not by a picture.
 
 ## 9. The break tests
 
@@ -111,9 +156,18 @@ Cannot apply: 8 (nothing new to see), 16, 38, 41 (no typed box or focus ring cha
 | the view read again at the landing | unit: the month press; browser: the return, the month press | the rest |
 | the hidden grid's scroll event left unread | unit: the event heard hidden; browser: Approvals pressed as a month lands | the rest |
 | the wake on being shown again (older code) | browser: the desktop's year | the rest |
+| the first tap's click swallowed (browser, 29 Dec 26) | 33 of the 36 double-tap tests | the 3 that are no double tap |
+| the grid's guard off for second taps | exactly the 15 tests whose second tap reaches the grid | the other 21 |
+| no second click made | the same 15, and the day panel's › | the other 20 |
+| the other eater off (`eatAnswerTwin`) | 16 of the 17 whose second press is eaten as it lands | the event box's Edit, which has a guard of its own |
+| the roster's day cells hidden, the headings left; one striped cell shown | all 4 phone tests of the grid's jumps | the desktop's wake |
+| OIL's ✕ closing to the Grid | the return, at its D1506 line | the other 4 |
+| the wake | both wake tests, phone and desktop | the rest |
 | the double-tap mend (the code before it) | 4 of 5 in `doubletap-busy.test.tsx`; the three new browser tests, by the investigator | the fifth |
 
 ## 10. Errors seen
+
+None on either build in either walk. (A page crashed once, on the live app, in the host's own script with the PC full: not looked into.)
 
 ## 11. What was not walked, and why
 
@@ -128,6 +182,11 @@ Not reachable here:
 
 ## 12. The reads
 
+On `4e1af43064`, 29 Dec 26, each blind to the walk and to the other: one Astra and one fresh Opus (medium risk). Reports: `D:/raptor-work/642/read/astra-report.md`, `opus-report.md`.
+- **Of this job, both reproduced in a failing test by the host:** the second finger down before the first tap's click is heard, on the ✕ (Opus, F3) or 20 px beside it (Astra, 5): the day could still open. A fresh Fable was given the cause and the redesign (D4340).
+- **Of this job's tests, mended 29 Dec 26:** the double tap's helper could pass with the guard never asked (both readers), and the test that took the old one's place held less than it (both readers).
+- **Older:** filed, [LW-GRID-LANDINGS] 7 and [LW-DOUBLETAP-LEFTOVERS] 8.
+
 ## 13. The gate counts
 
 ## 14. What was found, and what became of each
@@ -137,3 +196,6 @@ Not reachable here:
 | The guard judged a tap by when the page heard it | mended, above |
 | A tap 0.9 s after a ✕ on a device about ten times slower, because the window still shows (4 of 4) | filed, [LW-GUARD-FROM-THE-DRAW] |
 | A call of the guard that does not qualify takes a standing guard away: read in the code, no presses reach it | noted there |
+| The walk: 7 older faults of the grid's landing (A) and 11 of the second tap (B), all on `main` too, each seen again by the host | filed with its ruling: [LW-GRID-LANDINGS], [LW-DOUBLETAP-LEFTOVERS] 8; the ones that break a ruling are the night's job 2 |
+| A second finger down before the first tap's click is heard: the guard asked the wrong press (the reads) | being redesigned (section 12) |
+| On a phone busy about half a second, the ✕ of the OIL tracker or Open for bidding tapped twice opens the bell's list (the tests' own trace, 29 Dec 26, the page held busy) | the Events list's is accepted (D1984); these two noted in [LW-DOUBLETAP-LEFTOVERS] 8 |
