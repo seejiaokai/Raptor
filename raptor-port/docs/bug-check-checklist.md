@@ -108,7 +108,7 @@ on failure and Finish before reporting. Use the project rules for roles and appr
     Any evidence handed to a reader follows §4’s blindness rules. Readers are asked for what is
     missing; before the sheet goes to anyone, every test or file a "proved by" cell names is checked to exist (§9). **Whatever the tier:** a change that touches sign-in, who may do or see what, or what one
     person can see of another gets the security read too (§5, D1411).
-18. **Fix what the second check found. Have each fix read afresh and re-walk what it touched** (§5: the re-walk, a fix is new code, the touched suite between rounds).
+18. **Fix what the last check found (the second, or the only one). Have each fix read afresh and re-walk what it touched** (§5: the re-walk, a fix is new code, the touched suite between rounds).
 19. **The gates green on the last pushed commit** (§5; `.claude/rules/shipping.md` §The checks).
 20. **The evidence sheet, closed** (**§9**): the closing report carries the `Walk:` line (or `Walk: NOT DONE — <reason>`),
     `Not checked:` (what went unchecked and why, D4301), `Guide:` on a change people see (the routes added or
