@@ -378,6 +378,20 @@ describe('days that cannot take the holiday are not named', () => {
     expect([el('hol-err').textContent!.startsWith('No leave period covers'), !!formSaid()], 'kept, and still named').toEqual([true, true])
   })
 
+  it('the Holidays form: a run from a year with no period into one that has its own can never be one holiday, so it names none', () => {
+    const last = '2026-01-02'
+    signInAs('saber')
+    act(() => { loadWeek('29/12/2025') })
+    publish(FRI)   // the same day of the week on screen: Fri 2 Jan 26
+    expect([publishedDaysOf('u142', last, last), getState().wars.some(w => w.period.start <= '2025-12-31' && '2025-12-31' <= w.period.end)]).toEqual([[last], false])
+    newHoliday()
+    for (let i = 0; i < 24 && !screen.queryByTestId('holcal-day-2025-12-31'); i++) press('holcal-prev')
+    press('holcal-day-2025-12-31'); press('holcal-next'); press(`holcal-day-${last}`)
+    expect([el('hol-dates').getAttribute('data-from'), el('hol-dates').getAttribute('data-to')]).toEqual(['2025-12-31', last])
+    expect(formSaid()).toBeNull()
+    press(`holcal-day-${last}`); expect(formSaid(), 'the covered day alone').toBe('Fri 2 Jan was published as a working day. Publish it again so the crew earn OIL.')
+  })
+
   it('a short form that is none keeps the line in both, as Save goes through once it is put right', () => {
     at142(WED)
     open(WED)
@@ -433,5 +447,15 @@ describe('the Holidays form says the same', () => {
     expect(el('hol-err').textContent).toContain('Pick its day')
     const refused = rows()
     press(`holcal-day-${FRI}`); expect([rows(), screen.queryByTestId('hol-err')]).toEqual([refused, null])
+  })
+
+  it('a refusal takes the line’s own row until the next press, so there is one row and nothing moves', () => {
+    at142(WED)
+    newHoliday()
+    press(`holcal-day-${WED}`); expect(formSaid()).toBe(ONE)
+    const one = rows()
+    type('hol-short', '#'); press('hol-save')
+    expect([rows(), formSaid(), !!el('hol-err').textContent, dayFacts(WED).kind]).toEqual([one, null, true, null])
+    press(`holcal-day-${THU}`); expect([rows(), formSaid(), screen.queryByTestId('hol-err')]).toEqual([one, ONE, null])
   })
 })

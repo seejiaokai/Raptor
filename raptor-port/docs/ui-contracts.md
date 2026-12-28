@@ -8786,7 +8786,7 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   a day already a holiday, and only days that WENT OUT as working days, read from the issued copy: a day published as a
   holiday, the holiday taken off and put back, is not one. Days Save would refuse (one merged bar over another, no Event row free, past the leave period's end) are not named, in either form; a box to put right does not silence it. It asks nothing
   and Save is not held by it. While the calendar is up a
-  holiday keeps the row's room, two lines (three on a phone), said or not, and so does the Holidays form's status row while Public holiday is lit, and from its first Save on (its "Saved: …" and its refusals stand in that row): the window stands on its foot, so a row coming and going moved the
+  holiday keeps the row's room, two lines (three on a phone), said or not, and so does the Holidays form's status row while Public holiday is lit, and from its first Save on (its "Saved: …" stands in that row, and a refusal takes the row until the next press): the window stands on its foot, so a row coming and going moved the
   dates by almost a whole line between two taps. Pin: `ui/eventsheet-outofdate.test.tsx`.
 - **Opening an event never changes it.** A preset is lit only when its NAME matches the text AND its kind is the event's
   real kind; anything else — a name of its own, a "PH" someone tagged Off day, an event whose preset was since renamed,
