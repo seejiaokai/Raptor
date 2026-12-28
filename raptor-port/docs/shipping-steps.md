@@ -41,9 +41,9 @@ lands on the short form, which names the section here. The rulings behind each l
   1. Take the merge lock — the Bash call's timeout 600000 — and go on only once it prints `gatelock: taken`:
      `RAPTOR_GATE_LOCK='C:/Users/User/.raptor-merge-lock' node raptor-port/scripts/gatelock.mjs take "<branch> — merge <PR>"`
   2. Read `main`'s newest check of the app: `gh run list --workflow deploy.yml --branch main --event push --limit 1`.
-     Failed, timed out or cancelled: release the lock and merge nothing, notes included, until a newer run or a re-run is
-     green. Only the merge that mends it or puts the old version back goes ahead. Its own chat runs it again and tells him:
-     message that chat, and if it has closed or does not answer, do both yourself. Still going is no reason to wait (D4638, the agent's readings). Then
+     Failed, timed out or cancelled: release the lock and merge nothing, notes included, while that is its newest result.
+     Only the merge that mends it or puts the old version back goes ahead, on the word it needs (§"Done" means LIVE). Its own chat runs it again and tells him:
+     message that chat, and if it has closed or does not answer, do both yourself. A newer run or a re-run still going is no reason to wait (D4638, the agent's readings). Then
      `git fetch origin main <branch>`, and `git merge-base --is-ancestor origin/main origin/<branch> && echo level || echo behind`.
      Behind: release the lock; once no run of the branch is queued or in progress (D151), bring `main` in, wait for that
      run to pass and start again at 1. His word still stands unless settling a clash changed this branch's own app code,
@@ -115,36 +115,38 @@ lands on the short form, which names the section here. The rulings behind each l
   a repeat that fails after the link showed the merge gets its own, at once, there too (D4638, the agent's reading).
 - **Right after a merge, start the shared live check in the background — never a watch of your own (D4555):**
   `node raptor-port/scripts/live-check.mjs <pull request>`, and for a merge that changes the app also the same command
-  with `--link`, both at once. Each reads every part the next bullet names, also for a merge
+  with `--link`, both at once. Each reads every part the bullet after the next names, also for a merge
   of notes alone and one that leaves the app the same, and always ends; wait for the finish notice, never poll it.
   `ON THE LINK` (from `--link`): the link shows the merge, its files proven to be the ones that passed, and Vercel is finished
-  with it; `main`'s repeat is still going. Send the one notification below, saying so (an unattended run keeps it for its
-  one at the end, D596); the other command sees the repeat through (D4638).
+  with it; `main`'s repeat is still going. Send the one notification below, saying so; the other command sees the repeat through (D4638).
   `LIVE`: the job is done. Send the one notification below unless either command's ending already sent it; then one line in the chat.
-  Either ending: if its Vercel part says BEHIND, report that and catch up as below.
+  Either ending: an unattended run keeps the notification for its one at the end (D596); if its Vercel part says BEHIND, report that and catch up as below.
   `PROBLEM`: look at once at the part it names, or at why GitHub could not be read. If it names `main`'s own checks, read `main-link.json` (`gates-and-deploy.md`):
-  where the link already shows the merge, follow the next bullet, once for both commands. `STILL GOING`: past its stop, about
+  where the link already shows the merge, or an earlier merge marked `early` whose checks this one's run also decided, follow
+  the next bullet, once for both commands. `STILL GOING`: past its stop, about
   half as long again as usual: a part is still going, or something never started. Look why, tell him in the chat (no
   notification), and start it again. Any other ending: it could not start; read its message. Tell him at the merge the usual time it prints
   (`--once` prints it at once, and its `STILL GOING` then means only not live yet). The bullet after the next says what each part
   means, and is followed by hand where the check cannot run.
-- **If `main`'s repeat fails after the link has shown the merge (D4638):**
+- **If `main`'s checks fail after the link has shown the merge, or an earlier one they also decide (D4638):**
   1. Tell him at once, with a notification of its own: the link may show a fault. Where a later merge's run failed for both,
      that later merge's chat messages the other, sends the one notification and does the rest.
   2. Run the failed part again, once: `gh run rerun <run> --failed`, only when `main` has no newer run of the app's checks (a
-     newer one holds this merge too). Either way, start the live check again. `LIVE`: done, one line in the chat, no notification.
+     newer one holds this merge too). Either way, start the live check again, without `--link`. `LIVE`: done, one line in the chat, no notification.
   3. Red again, or a real fault: tell him what shows wrong and what you would do. This stop waits on him, so it gets its one
-     notification (D1097); an unattended run parks the question and goes on with work that needs no merge (D596). The fix
+     notification (D1097); an unattended run whose "auto merge live" still covers the fix makes it and merges it; otherwise it
+     parks the question and goes on with work that needs no merge (D596, D1093). The fix
      waits for his "merge live", or an "auto merge live" that still covers it (D1093; the agent's reading). Putting the old
      version back waits for his word too, until he has answered whether it must (D4638, a reading still open).
   4. To put the old version back, on his word, and only while `main`'s newest run of the app's checks is still this merge's
      own (otherwise a later app change has gone in: mend forward). In a fresh copy of the project, on a new branch level with `main`:
      - List the files: `git diff --no-renames --name-status <merge>^1 <merge>`. Leave out the docs-only list (§The checks,
-       "Docs-only changes skip the gates"): those all stay.
+       "Docs-only changes skip the gates"): those all stay, but a hook or setting under `.claude/` that calls a file you put
+       back goes back with it, and joins the list.
      - `M` or `D`: `git checkout <merge>^1 -- <file>`. `A`: `git rm <file>`. Commit.
      - Check: `git diff --name-only <merge>^1 HEAD` names only files on that list.
      - In a second commit, say in the job's block and its backlog item that the app change is out, and correct any document
-       that says it is live. Then a pull request, its full check, and the four merge steps.
+       that says it is live, the route guide (`find-your-way.md`, by its script) and `file-map.md` among them. Then a pull request, its full check, and the four merge steps.
      The job's own branch must bring `main` in and `git revert` the first commit before it lands again.
 - A green check is not done, and a merged pull request is not done. Once he has said "merge live" — never before —
   carry it the whole way without checking in: merge when the pull request's checks are green → the "GitHub link and
