@@ -58,13 +58,12 @@ export function slotDir(slot) {
 export function applySlot(work, { slot, dist, remove = false, record }) {
   const dir = slotDir(slot)
   if (record && dir !== '') throw new Error('a record is for the main link alone')
+  /* before anything is taken away or copied. The record is the publisher's own to write, so no build may hold one, a preview's neither */
+  for (const name of remove ? [] : readdirSync(dist)) if (name === RECORD || (dir === '' && KEEP_AT_ROOT.has(name))) throw new Error('the build holds ' + name + ', a name the branch keeps for itself')
   if (dir === '') {
     if (remove) throw new Error('the main link is never removed')
     for (const name of readdirSync(work)) if (!KEEP_AT_ROOT.has(name)) rmSync(join(work, name), { recursive: true, force: true })
-    for (const name of readdirSync(dist)) {
-      if (KEEP_AT_ROOT.has(name) || name === RECORD) throw new Error('the build holds ' + name + ', a name the branch keeps for itself')
-      cpSync(join(dist, name), join(work, name), { recursive: true })
-    }
+    for (const name of readdirSync(dist)) cpSync(join(dist, name), join(work, name), { recursive: true })
     if (record) writeFileSync(join(work, RECORD), recordOf(record))
   } else {
     const target = join(work, dir)

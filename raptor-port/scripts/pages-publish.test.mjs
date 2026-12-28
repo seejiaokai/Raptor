@@ -5,12 +5,12 @@
  * Run alone: node --test raptor-port/scripts/pages-publish.test.mjs */
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs'
-import { join, dirname } from 'node:path'
+import { existsSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, readdirSync, readFileSync } from 'node:fs'
+import { delimiter, join, dirname } from 'node:path'
 import { tmpdir } from 'node:os'
 import { execFileSync, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { publish, slotDir, BRANCH, mainLinkGo, recordFor } from './pages-publish.mjs'
+import { publish, applySlot, slotDir, BRANCH, mainLinkGo, recordFor } from './pages-publish.mjs'
 
 const noSleep = () => {}
 
@@ -460,6 +460,21 @@ test('no whole commit id, nothing pushed; a build holding main-link.json is refu
     assert.throws(() => main(w, w.build('own', { 'index.html': 'x', [RECORD]: words(B, 'checked') }), A, 'checked'), /keeps for itself/)
     assert.throws(() => publish({ remote: w.remote, slot: 'pr-5', dist, sleep: noSleep, record: { sha: A, by: 'checked' } }), /main link alone/)
     assert.throws(() => w.g('rev-parse', '--verify', 'refs/heads/' + BRANCH))
+  } finally { w.done() }
+})
+test('a preview\'s build holding main-link.json is refused too, and for either link before anything is taken away or copied', () => {
+  const w = world()
+  try {
+    const own = w.build('own', { 'a.js': 'a', 'index.html': 'x', [RECORD]: words(B, 'checked') })
+    main(w, w.build('m', { 'index.html': 'MAIN' }), A, 'checked'); publish({ remote: w.remote, slot: 'pr-5', dist: w.build('p', { 'index.html': 'PR 5' }), sleep: noSleep })
+    const was = w.g('rev-parse', BRANCH)
+    assert.throws(() => publish({ remote: w.remote, slot: 'pr-5', dist: own, sleep: noSleep }), /keeps for itself/); assert.equal(w.g('rev-parse', BRANCH), was)
+    for (const slot of ['main', 'pr-5']) {
+      const work = w.build('work-' + slot, { 'index.html': 'MAIN', 'pr/5/index.html': 'PR 5' })
+      assert.throws(() => applySlot(work, { slot, dist: own, ...(slot === 'main' ? { record: { sha: A, by: 'checked' } } : {}) }), /keeps for itself/)
+      assert.deepEqual(readdirSync(work, { recursive: true }).map(f => f.replace(/\\/g, '/')).sort(), ['index.html', 'pr', 'pr/5', 'pr/5/index.html'], slot)
+      assert.equal(readFileSync(join(work, 'pr/5/index.html'), 'utf8'), 'PR 5')
+    }
   } finally { w.done() }
 })
 test('pages.yml: the publish step hands the script the commit it built, on every event; the words it prints are as they were', () => {
