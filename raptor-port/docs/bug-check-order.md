@@ -609,7 +609,8 @@ people now (a wrong published record, wrong earned leave, lost data) is still fi
 before the database step (D473), ONE check of the whole app is run; its shape is designed when it is due.
 
 **Which machine runs the gates (owner D1086, 20 Oct 26):** while the repo is public, GitHub's run of the pull request is
-the gate set — the pull request opened once the job is built, so it runs during the walk or the read, whichever is first; on his PC only the touched tests
+the gate set — the pull request opened once the job is built, so it runs during the walk or the read, whichever is first. Each save that
+fixes something then gets a quick check, and the whole set runs once more on the final files (`docs/shipping-steps.md` §"The loop", D4701); on his PC only the touched tests
 and the walk's build. Once the repo is private again, the gates run on his PC (`.claude/rules/shipping.md` §The checks).
 
 **Before building any change, a fix included — does it add something he will see? (owner D1625, 3 Nov 26 — "U didn’t show me a mock up right before u built this").** A question box, a message, a mark, a button — new to the screen, even one that is only part of a fault fix or copies a look the app already has — is drawn as a mock-up and shown to him before it is built (D541, D853). The Inputs batch's F2 put a new "Close it and lose them?" box into the input window, its look copied from the swap question, as part of a fix; he saw it first in the walk's pictures.
@@ -638,8 +639,8 @@ handed; their faults becoming scenarios; the walk sized after their fixes; how t
 **Order of steps in FULL:** build → open the pull request into `main` (GitHub's run is the gates; it goes during the first
 check) → roll-call and door check → the walk and the required reads (the same brief under §4) in the order above, **the
 sizing step (§7.0)** before the walk; what the first finds is fixed before the second starts (the touched tests on his PC;
-the fixes pushed once the run in progress has finished, D151) → fix what the second finds → re-walk only what the fixes
-touched → GitHub's run green on the last pushed commit → finish the sheet → the owner's look → his "merge live". Once the
+the fixes pushed as a draft once the run in progress has finished, D151, D4701) → fix what the second finds → re-walk only what the fixes
+touched → finish and push the sheet and the closing records → a draft marked ready (a job that needed no fix is ready already), GitHub's full check green on the last pushed commit (never the quick one, D4701) → the owner's look → his "merge live". Once the
 repo is private again, each "gates" step is the full set on his PC (D1086).
 
 The roll-call comes before both: reading for absence works when there is a list in hand.
@@ -1591,7 +1592,7 @@ must be a fact.
 It holds: the eight answers and the tier · the roll-call table · **the five sizing lines (§7.0)** · the
 orders walked, with what the screen said and what the money said · **the cases carried by a test, each
 with its test and what that test proves** · the pictures · the break tests · errors seen · **what was NOT
-walked and why** · the gate counts · what the walk found and each disposition.
+walked and why** · the gate counts so far (the last full check's go in the report, D4701) · what the walk found and each disposition.
 
 Before signing off, tally passes, failures and notes from raw results. Account for every failed line and
 match row ids to what showed, worked and was painted, with scenarios and pictures. Use the Finish row of

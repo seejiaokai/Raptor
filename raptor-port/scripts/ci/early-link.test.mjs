@@ -92,6 +92,20 @@ test('2: the run\'s record names exactly the merge\'s files: none, two, an old o
   await refused({ ...two, artifacts: { 11: [], 12: [old] } }, '2 its record', /other files/)
 })
 
+/* A draft's quick check (his D4701): green, on the very commit a merge takes, and it has tested next to nothing. */
+test('a quick run proves nothing, not even with a record; a full run of the same commit beside it proves the merge', async () => {
+  const quickJobs = [job('what changed'), job('build'), job('code check'), job('quick check only'), ...['unit', 'geometry', 'held by the runners', 'tracker (smoke)'].map(n => job(n, { conclusion: 'skipped' }))].map(j => ({ ...j, run_id: 12 }))
+  const quick = pull({ id: 12 }), its = (...a) => a.map(name => artifact(name, { workflow_run: { id: 12 } }))
+  await refused({ pulls: [quick], artifacts: { 12: its('unsteady') }, jobs: { 12: quickJobs } }, '2 its record', /no record/)
+  await refused({ pulls: [quick], artifacts: { 12: its('tested-tree-' + TREE) }, jobs: { 12: quickJobs } }, '3 its jobs', /0 jobs "checks passed"|"held by the runners" is skipped/)
+  for (const pulls of [[quick, pull()], [pull(), quick]]) {
+    const r = await tried({ pulls, artifacts: { 11: [artifact('tested-tree-' + TREE)], 12: its('unsteady') }, jobs: { 11: jobs(), 12: quickJobs } })
+    assert.equal(r.ok, true, JSON.stringify(r.told))
+  }
+  assert.equal((await tried({ pulls: [pull(), pull({ id: 12, conclusion: 'cancelled' })] })).ok, true)   // a quick run cancelled by the ready mark
+  await refused({ pulls: [pull(), pull({ id: 12, conclusion: 'failure' })] }, '2 its run', /ended in failure/)   // a red one: the ordinary wait
+})
+
 test('3: a run whose own jobs are not all green or skipped, or that lacks one of the named, is refused', async () => {
   for (const name of JOBS) {
     await refused({ jobs: { 11: jobs().filter(j => j.name !== name) } }, '3 its jobs', new RegExp('0 jobs "' + name.replace(/[()]/g, '.')))
@@ -276,9 +290,9 @@ test('pages.yml: a push to main is decided by the proof alone, asked again befor
   // every run waits its turn: with GitHub's own rule, one waiting at most, an old push run again could take the place of the one that must publish
   assert.match(job, /\n    concurrency:\n      group: ghlink-main\n      cancel-in-progress: false\n      queue: max\n/)
 })
-test('deploy.yml keeps the record under the name the proof looks for, on a pull request alone', () => {
+test('deploy.yml keeps the record under the name the proof looks for, on a pull request\'s full run alone', () => {
   const yml = readFileSync(new URL('../../../.github/workflows/deploy.yml', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
-  assert.match(yml, new RegExp(`      - if: github\\.event_name == 'pull_request'\\n        uses: actions/upload-artifact@v4\\n        with:\\n          name: ${RECORD}\\$\\{\\{ steps\\.tested\\.outputs\\.tree \\}\\}\\n`))
+  assert.match(yml, new RegExp(`      - if: github\\.event_name == 'pull_request' && needs\\.changes\\.outputs\\.quick != 'true'\\n        uses: actions/upload-artifact@v4\\n        with:\\n          name: ${RECORD}\\$\\{\\{ steps\\.tested\\.outputs\\.tree \\}\\}\\n`))
   assert.match(yml, /tree=\$\(git rev-parse 'HEAD\^\{tree\}'\)\n/)
 })
 

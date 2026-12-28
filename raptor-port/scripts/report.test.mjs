@@ -227,6 +227,10 @@ test('MADE UP: GitHub\'s checks failed, passed under a clash, or not begun', () 
   assert.equal(checks({ runs: [good[0], run('checks passed', 'STALE', T, U)] }), over)
   assert.equal(checks({ runs: [good[0], run('what changed', 'SUCCESS', T, U)] }), over, 'between two parts nothing runs')
   assert.equal(checks({ runs: [run('all gates (your PC)', 'SKIPPED', T, U)] }), 'GitHub\'s checks: NOT CHECKED. Nothing has started yet.')
+  // a draft's quick check (his D4701): green, and not enough; its failure and its running read as any other's
+  const quick = [good[0], run('build', 'SUCCESS', T, U), run('quick check only', 'SUCCESS', T, U)]
+  assert.equal(checks({ runs: quick }), 'GitHub\'s checks: NOT CHECKED. Only the quick check has run: not enough to go live.')
+  assert.match(checks({ runs: [...quick, run('code check', 'FAILURE', T, U)] }), /^GitHub's checks: FAILED .*code check/)
   assert.equal(checks({ runs: [...good, run('unit (raptor 1/8)', '', T)] }), going, 'a part asked for again beside an old green summary')
   assert.equal(checks({ runs: [good[0], run('checks passed', 'FAILURE', T, U), run('unit (raptor 1/8)', '', T)] }), going, 'the same beside an old red one')
 })
@@ -404,7 +408,7 @@ test('gather: each workflow alone, the worse winning', async () => {
 })
 test('the two workflows are named as the project\'s own files name them', () => {
   const flow = f => readFileSync(new URL(`../../.github/workflows/${f}.yml`, import.meta.url), 'utf8')
-  assert.match(flow('deploy'), new RegExp(`^name: ${DEPLOY}$`, 'm')); assert.match(flow('deploy'), /^ {4}name: checks passed$/m)
+  assert.match(flow('deploy'), new RegExp(`^name: ${DEPLOY}$`, 'm')); assert.match(flow('deploy'), /^ {4}name: \$\{\{ github\.event\.pull_request\.draft && 'quick check only' \|\| 'checks passed' \}\}$/m)
   assert.match(flow('docs-guard'), new RegExp(`^name: ${GUARD}$`, 'm')); assert.match(flow('docs-guard'), /^ {2}docs-guard:$/m)
 })
 
