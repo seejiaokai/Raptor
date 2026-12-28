@@ -18,7 +18,7 @@ export const ASKING = 94_000 /* of the 100 seconds: the rest is for starting, wr
 const PLAN_CHECK = 'raptor-port/scripts/plan-gate-count.mjs', TESTS = ['*.test.ts', '*.test.tsx', '*.test.mjs', '*.spec.ts', '*selftest.mjs']
 const SUMMARY = 'checks passed', GUARD = 'docs-guard', REQUIRED = ['Deploy to GitHub Pages', 'Docs guard'], OWN = { [SUMMARY]: REQUIRED[0], [GUARD]: REQUIRED[1] } /* the two workflows GitHub requires, and the part of each that it requires */
 /* ---------- the words ---------- */
-const WHY = { silent: 'GitHub did not answer.', git: 'git did not answer.', broken: 'The program broke on this job.', moved: 'The job changed on GitHub while this was being read.',
+const WHY = { silent: 'GitHub did not answer.', git: 'git did not answer.', broken: 'The program broke on this job.', moved: 'The job changed on GitHub while this was being read.', joins: 'The version this job joins changed while this was being read.',
   inside: 'It came in with another job: name that one.', other: 'It was not merged the project\'s usual way.',
   unheld: 'This PC does not hold that version.', none: 'No job named adds those words to a test file, in what GitHub holds.' }
 const NOT = 'NOT CHECKED. ', BEHIND = ' Vercel is behind: its daily limit refused the build.', MONTHS = 'Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' ')
@@ -26,7 +26,9 @@ const NOT = 'NOT CHECKED. ', BEHIND = ' Vercel is behind: its daily limit refuse
 const clock = ms => { const t = new Date(ms + 8 * 3600e3).toISOString(); return `${+t.slice(8, 10)} ${MONTHS[t.slice(5, 7) - 1]} ${t.slice(11, 16)}` }
 /** What somebody typed on GitHub, as text of one line, an address alone hidden: a title is public, and a key in one must be changed, not masked (D3904). */
 const plain = t => String(t).replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, ' ').replace(/\b[a-z][\w+.-]*:\/\/\S+|\bwww\.\S+|\S+@\S+\.\w+/gi, '(an address)').replace(/\s+/g, ' ').trim()
-const title = t => plain(t.replace(/\([\s.,;:&]*(?:\[[^\]]*\][\s.,;:&]*)+\)|\[[^\]]*\]/g, '').replace(/\(\s*(?:,\s*(?:his\s+)?)?D\d+(?:(?:\s*[,;&–-]\s*|\s+(?:and|to)\s+)D\d+)*\s*\)/g, '')) || plain(t)
+/* a title without its tags and its ruling numbers; the space before a tag goes with it where a sign follows ("starts (D3024); no", pull request 1041) */
+const GONE = '\uE000', title = t => plain(t.replace(/\([\s.,;:&]*(?:\[[^\]]*\][\s.,;:&]*)+\)|\[[^\]]*\]/g, GONE).replace(/\([\s\uE000]*(?:,\s*(?:his\s+)?)?D\d+(?:(?:\s*[,;&–-]\s*|\s+(?:and|to)\s+)D\d+)*\s*\)/g, GONE)
+  .replace(/\s*\uE000[\s\uE000]*(?=[;:,.])/g, '').replaceAll(GONE, '')) || plain(t)
 const many = (n, one, more) => `${n.toLocaleString('en')} ${n === 1 ? one : more}`
 const STEP = { checks: 'the checks', 'GitHub link': 'GitHub\'s link', 'notes check': 'the document check', Vercel: 'Vercel', 'the merge\'s files': 'the list of its files' }
 function liveLine(j) {
@@ -58,7 +60,8 @@ function planLine({ plan }) {
   const code = n => many(n, 'line of code', 'lines of code'), its = plan?.slips.filter(s => s.lines) ?? [], wrote = its.reduce((a, s) => a + s.wrote, 0)
   if (!plan || (plan.total > plan.small && its.some(s => s.wrote === null))) return NOT + 'The count could not be read.'
   if (plan.total <= plan.small) return plan.total ? `not needed, a small change (${code(plan.total)}).` : 'not needed, no code changed.'
-  if (plan.open > plan.small) return `${NOT}${code(plan.open)} under no checked plan.`
+  const under = 'under no plan that the plan check has cleared'
+  if (plan.open > plan.small) return NOT + (plan.files?.some(f => f.left && f.why) ? `Code ${under}, not all of it countable.` : `${code(plan.open)} ${under}.`)
   if (its.some(s => s.commit)) return NOT + 'Let by on your word "start it unchecked".'
   return `checked by a second helper ${wrote ? `after ${many(wrote, 'line', 'lines')} of the code were written` : 'before the code was written'}.`
 }
@@ -66,7 +69,7 @@ function folderLine(pc) {
   if (!pc || pc.other) return pc ? 'not looked at. This folder holds other work.' : NOT + WHY.git
   const files = pc.unsaved ? many(pc.unsaved, 'file', 'files') + ' changed and not saved' : ''
   // the job's own later changes, not sent yet, are said as such; more than those went out on another branch, and the job lacks them all the same
-  if (pc.apart > pc.unsent) return `this folder holds ${many(pc.apart, 'saved change that is', 'saved changes that are')} not in this job.${pc.unsent ? ` ${pc.unsent.toLocaleString('en')} of them not yet sent to GitHub.` : ''}${files ? ` ${files}.` : ''}`
+  if (pc.apart > pc.unsent) return `this folder holds ${many(pc.apart, 'saved change that is', 'saved changes that are')} not in this job.${pc.unsent ? ` ${pc.unsent.toLocaleString('en')} of them not yet sent to GitHub.` : ` This PC last saw ${pc.apart === 1 ? 'it' : 'them all'} on GitHub.`}${files ? ` ${files}.` : ''}`
   return `${files || 'nothing unsaved'}, ${pc.unsent ? many(pc.unsent, 'saved change', 'saved changes') + ' not yet sent to GitHub' : 'nothing unsent'}.`
 }
 function jobLines(j) {
@@ -183,7 +186,7 @@ export async function gather({ jobs, tests = [], cwd, run, look = run, get = fet
   const again = its.some(j => j.onto) ? mainId(look) : null
   await Promise.all(its.map(async j => {
     if (!j.tip || j.state === 'merged') return; const [p, onto] = await Promise.all([view(j.n, look), j.onto && again])
-    Object.assign(j, { runs: p.runs, clash: p.clash, gone: !p.tip ? 'silent' : p.state !== j.state || p.tip !== j.tip || p.base !== j.base || p.from !== j.from || (onto && onto !== j.onto) ? 'moved' : j.onto && !onto ? 'git' : null })
+    Object.assign(j, { runs: p.runs, clash: p.clash, gone: !p.tip ? 'silent' : p.state !== j.state || p.tip !== j.tip || p.base !== j.base ? 'moved' : !p.from || !j.from ? 'silent' : p.from !== j.from || (onto && onto !== j.onto) ? 'joins' : j.onto && !onto ? 'git' : null })
   }))
   const found = text => {
     const w = same(text), why = j => j.state === 'silent' || j.state === 'broken' ? j.state : j.gone ?? j.odd ?? (j.tip && !words.get(j.n) ? 'unheld' : null)
