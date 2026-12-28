@@ -100,6 +100,8 @@ Each walker's own table, with its deciding pictures: `docs/handpass/parts/2026-1
 | His PC, the drawings and the window sizes | `3ab3ff5ed7` | 6 rows | 6 of 6 (§8) |
 | r1, the re-walk of the cures, first (fresh Opus, cloud) | `e956fbbeed` | R1 to R6: two taps, a published day, a range, ranges over other days, the note, the neighbours | 6 of 6, D and P |
 | r2, the re-walk, second | `e956fbbeed` | S1 to S6: what can come between two taps, a line that flies for a while, ranges pressed badly, Undo past someone deleted, 149, a plain-user round | 6 of 6; S4 was marked failed by a wrong line of the order: OIL for 13 Jul may come back to someone deleted from the 15th, being before the delete (D4491); for the 20th it does not |
+| r3, the re-walk of the first reads' cures (fresh Opus, cloud) | `e9a6aad5db` | T1 to T5: two taps with a refusal, two taps with a credit, Give pressed twice, the amount a range opens on, "Blocked:" and new days | 5 of 5, D and P, by finger where a finger drags |
+| r4, the same, what can come between | `e9a6aad5db` | U1 to U5: a reload, a week, Undo, a plan or an amendment between two taps; the last press after a switch; the Approvals note; bad amounts and ranges; a round of its own | 4 of 5: on Approvals a second Approve within about 0.7 s did nothing (find 20) |
 
 The host opened the deciding pictures of every find and of the re-walk, and pressed finds 4 to 7 and 7a itself on the build before and after its cure (`D:/raptor-work/623/repro/`).
 
@@ -130,8 +132,16 @@ By a fresh Opus that built nothing (chat 623; its report: `docs/handpass/parts/2
 one left being a wrong new test, put right and rerun on his PC with its two neighbours, 3 of 3. No app code and no assertion of an older test changed. **One of ours was hollow:** "an award given before the delete and undone never comes back by Redo" stays green without the Redo check, because a delete by
 hand ends every Redo (D4590); the new midnight test holds it.
 **The cures of the walk's finds: 14 more (65 to 78), every one CAUGHT** (runs 52173376745, where the first ten were 65 to 72, 75 and 76, and 52175175711): 78 in the list.
+**The cures of the first three reads: 8 more and 13 rewritten, 21 of 21 CAUGHT** (run 52191045956). **The cures of the fix round's reads:** BREAKS_OPEN
 
 ## 10. The reads (D4341: two Astra sessions, one fresh Opus)
+Each blind to the others and to the walks; the brief `docs/superpowers/briefs/2026-12-28-lookback-oil-reader-brief.md`, the fix rounds' `2026-12-28-lookback-oil-fix-read-brief.md`. The host reproduced every find before it counted; each cure had a test that failed first.
+
+| Round | On | Verdict | Finds that were real |
+|---|---|---|---|
+| 1, the whole change, each reader with a second pass after its own list | `0a53363038` | no wrong OIL from the three fixes themselves; not yet | five in the cures of the walk's finds (14 to 18), one older and outside (19) |
+| 2, the cures alone | `e9a6aad5db` | the fresh Opus: may go live; the two Astras: not yet | two in the cures (14 again, 20), three older beside them (21 to 23) |
+| 3, the last cures alone | READ3_OPEN | | |
 
 ## 11. What was found, and each disposition
 | # | Found by | What | Disposition |
@@ -151,6 +161,17 @@ hand ends every Redo (D4590); the new midnight test holds it.
 | 11 | w1c, on the phone; the host's walker on both builds | **LIVE TOO.** A tap just under the ALL AVAIL puck picks the puck, and the person chosen next replaces it: 1 HO in place of 46 | filed first of [OIL-WALK-LEADS-623]: the board's own strip, one cause with a sim's extra place |
 | 12 | r1, r2 | Words and small things, older: "earns OIL again" on a first credit or with nobody earning; a cancelled row's reason does not say it is cancelled; a range picked backwards starts again at the earlier day while the title still names the day tapped | filed, [OIL-WALK-LEADS-623] (6), (10), (11) |
 | 13 | r2 | A typed reason, the only box filled, goes when another person's day is pressed | no fault today: one box alone goes unasked (D3613); D4480 has it ask once the Save button is built |
+| 14 | the reads, round 1; again in round 2; the host | **LIVE TOO.** Two taps on a puck in OIL Earn did not always end where they began: first a refusal could go (the other half of 7), then, that cured, an earlier choice under the choice. After about twelve presses with the line's own switch between, an amendment paid Ranger half a day and Piston, in the same case, nothing | the same fault twice after a cure: two blind redesigns (D4597), REDESIGN_OPEN |
+| 15 | round 1; the host | **NEW, this job's note.** Give pressed twice, fast, with the window moved so that the note's Undo came under the finger: the whole grant went straight back | cured, red first (`OilLeftNote.tsx`); r3 T3, by mouse and finger |
+| 16 | round 1; the host | **NEW with 7a's cure.** AM or PM over a picked range opened on whole days | cured, red first (`BidPicker.tsx`, D1394); r3 T4 |
+| 17 | round 1; the host | **NEW with 7a's cure.** "Blocked: …" stood on after the days were put right, and under Give in the one-day window | cured, red first (`OilAmount.tsx`, `BidPicker.tsx`); r3 T5. On a phone with the calendar up the line pushes Give below the window's foot till the days change; the window scrolls: filed |
+| 18 | round 1; the host | A save refused with nobody left out read as given | cured, red first (`store.ts grantOilDays`) |
+| 19 | round 1; the host | **LIVE TOO, not this job's files.** The desktop preview of the days past Sunday draws no green OIL edge | filed, [OIL-WALK-LEADS-623] (12) |
+| 20 | round 2; r4 U3; GitHub's own quick-press test, desktop and phone | **NEW with 15's cure.** Its guard stood on the Approvals page too: a second Approve within about 0.7 s did nothing and said nothing | cured, red first: the guard belongs to the left-out note alone (`apprnote.ts`, `OilLeftNote.tsx`) |
+| 21 | round 2; the host | **LIVE TOO.** "All 3 days" of an entry from the Inputs page, AM lit: Grant OIL opened on whole days | cured, red first (`BidPicker.tsx`; D1565, D1394) |
+| 22 | round 2; the host | **LIVE TOO** for that road, new for a range: several days opened with the reason and giver of the tapped day's own award | cured, red first (`BidPicker.tsx`) |
+| 23 | round 2; the host | **LIVE TOO.** The same days dragged again kept the half day the app had picked for AM, under Whole day | cured, red first (`SelectSheet.tsx`) |
+| 24 | r3, r4 | Words and small things, older | filed, [OIL-WALK-LEADS-623] (13) to (16) |
 
 ## 12. Not walked, and why
 - **His iPhone.** The phone was WebKit on a Linux machine: letters, the real keyboard and a real finger's double tap are his look.
@@ -166,3 +187,4 @@ hand ends every Redo (D4590); the new midnight test holds it.
 - **Why nobody saw it before the push:** the 296 "neighbouring" files were chosen by name and area; this one reads the OIL key through the pending list. (For the lessons at the close.)
 - **Run 52165340397 on `935be872c1`:** all green. **Run 52168030012 on `d9dcb8067b`:** one group red on two tests of other work that wait on a slow machine (`changes-doors.test.tsx`, a 20 s limit in a file that took 979 s; `undo-grey-tap.test.tsx`, a double tap), no app code moved since the green run before it; both green in the next.
 - **Run on `e956fbbeed`, the walk's cures in it:** ALL GREEN, 28 passed, 4 skipped (read 06:20, 28 Dec 26).
+- **Run 52191026628 on `e9a6aad5db`:** one test red on desktop and phone, `e2e/leavewar.spec.ts` "D4062 1 and 3": find 20, a real fault, cured after it; the nine D4062 tests green on his PC on the cured build.

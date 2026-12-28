@@ -11294,7 +11294,8 @@ a flex sibling and squeezed in beside the number it explains.
   from an earlier posting out. Given to several at once (`store.ts grantOilDays`), everyone else gets theirs, the window closes, and
   the app's note names who was left out and for which days (`engine/oilleft.ts oilPartWords`, `ui/OilLeftNote.tsx`: the Approvals
   page's note, its Undo taking back that one grant and no other step; the second tap of the press that brings the note, or takes it,
-  presses nothing: `ui/apprnote.ts`, `givetwice.test.tsx`). With nothing left to give, nothing is given, the window stays
+  presses nothing: `ui/OilLeftNote.tsx oncePress`, `givetwice.test.tsx`; the Approvals page keeps its own guard, which spares a
+  line that did not move, so two quick decisions on neighbouring lines both count). With nothing left to give, nothing is given, the window stays
   and the grey "Blocked:" note stands above Days in either window, so Give stays under the finger (`oilNoneWords`, `OilAmount.tsx`). The barred days are taken out before any other check is asked.
   Every other door that gives an award refuses such a day (`setDayAward`, `grantTo`, `updateLedgerEntry`), the save check refuses it
   whoever sends it (`state/perms.ts deletedAwardViolation`), and an Undo or Redo that would bring one back is passed over whole
@@ -13711,9 +13712,11 @@ Built on `claude/leave-war-m4-planning-d18224` from `docs/superpowers/plans/2026
   within the period (`store.ts heldRunAt`, a run of `kind: 'held'` with no records of the war's own): its dates in the title,
   its days marked, "All <n> days" (picked) or the day tapped in place of "Pick a range". On "All", Grant OIL gives one award
   on each day, one reason for all (`grantOilDays`, as the drag window does, D1394 — awards add up, D82), and so it does over a
-  range picked on a one-day window (D335; built 28 Dec 26, until then the day tapped alone got it: `rangegrantoil.test.tsx`), opening
-  there on what a drag opens on, an FO for Whole day and an HO for AM or PM (D1394), picked again as the range changes until he picks
-  his own, and never counted as typed; new days take away what the last press said of the old ones (`rangeamount.test.tsx`);
+  range picked on a one-day window (D335; built 28 Dec 26, until then the day tapped alone got it: `rangegrantoil.test.tsx`). Over
+  several days, by either road, it opens on what a drag opens on: an FO for Whole day and an HO for AM or PM (D1394), no reason and no
+  giver, whatever the day tapped holds; the one day alone opens on its own award. Each box is filled again as the days change until he
+  picks or types in it, and is never counted as typed; new days take away what the last press said of the old ones; dragged again over
+  the same days, an amount the app had picked goes with the Duration it was picked for (`rangeamount.test.tsx`);
   on a leave placed on the war "All" is for Approve, Refuse, Move and Delete, and Grant OIL gives the day tapped; CSE, OD and the ⋯'s
   filings file over every day; a leave button, where the war takes leave over the entry (an OD, a course, an Other), places
   it on every day; the grey date after Remarks reads the entry's last day. On the day tapped, everything is as on a one-day

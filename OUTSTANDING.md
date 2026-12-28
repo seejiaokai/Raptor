@@ -5165,6 +5165,11 @@ defaulting to today's real date (C); the shared toasts end with no full stop whe
 9. **Phone:** "— name —" in the APPROVED BY box runs into its arrow; "— FCP empty —" breaks onto a second line in OIL Earn.
 10. **An idea, left by the OIL plan (§2, "Seen, left"):** with one person alone on MAIN and SPARE, the shift's own name in OIL Earn reads "Part of this row earns", so the first press switches the whole shift on ("SC earns OIL again") and only the second stops their OIL; on a phone no hover says so. Counting by the person in `engine/oilev.ts itemState` makes the first press stop it (tried 28 Dec 26, one test red then green, commit 804e5898ec, taken out again: D4497 speaks of the pucks and the green mark, not of this switch). With them already tapped off, the first press says "SC earns OIL again" while nobody on it earns.
 11. **A range picked backwards in the Leave War's one-day window:** open 16 Jul, Pick a range, press 14 Jul: the range starts again at 14, alone, while the window's title still names Thu 16 Jul; Grant OIL or a leave then goes on the 14th only. The range button does say so. And with a range picked, the amount boxes never say it is for each day: HO over three days is a day and a half; the drag's window says "3 days".
+12. **The desktop preview of the days past Sunday draws no green OIL edge** (`ui/peek.ts peekPuck`), so next week's Saturday reads as if nobody earns.
+13. **"Not published yet, so nobody earns OIL for this day. Publish it before the day is out." also shows on a day long past,** where publishing still gives the OIL: a person may think it is too late.
+14. **Phone, the one-day window with its calendar up:** when "Blocked: …" comes, Give goes below the window's foot until the days change (18 to 43 px); the window scrolls to it.
+15. **An amount the app refuses still names the green button:** 0.3 typed, the button reads "Give HO"; the press is refused, nothing wrong is given.
+16. **To pick 15 to 16 Jul in a window opened on the 14th,** 15 must be pressed twice, then 16: the first press makes 14 to 15. One gesture with (11).
 **Place:** (1) with the next board batch, before [SANS-STANDBY-WALK-LEADS]' others; the words with [UI-SLEEK-PASS]; the rest with the job each names.
 
 ### [OIL-EARN-HOVER-WORDS] OIL Earn's hovers name nobody as the one who answered (his D2948, 29 Nov 26)

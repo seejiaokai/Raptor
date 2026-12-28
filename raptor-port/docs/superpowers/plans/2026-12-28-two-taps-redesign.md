@@ -80,7 +80,10 @@ Also passing with the design: `board`, `refusal`, `twotaps`, `twotaps-live`, `oi
 
 **Cause.** The rule "the second tap of a double tap presses nothing on what arrives" was hung on one button of the note, when it belongs to the note's arriving and leaving.
 
-**Design.** In `leavewar/ui/apprnote.ts useDecisionNote`:
+**CHANGED the same day, after the fix round's reads:** the two calls are handed to the hook by `OilLeftNote.tsx` alone (`oncePress`). In the hook they
+stood on the Approvals page too and ate a quick press on a neighbouring line, which that page's own guard spares (D4036, D4062).
+
+**Design, as first built.** In `leavewar/ui/apprnote.ts useDecisionNote`:
 - `show()` calls `eatAnswerTwin(() => false)` after its `step !== undoMark()` guard.
 - `take()` calls it before `retire()`.
 - `OilLeftNote.tsx` loses its own call, `nothingStood` and the import.
