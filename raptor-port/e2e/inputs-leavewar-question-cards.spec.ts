@@ -188,7 +188,7 @@ test('D287 (3) on a phone 568 by 240: Post out tapped twice and three times quic
     expect(await page.evaluate(([px, py]) => !!document.elementFromPoint(px!, py!)?.closest('[data-testid="po-delete-go"]'), [x, y]), 'the premise: the card\'s Delete lies under the point tapped').toBe(true)
     await page.waitForTimeout(600); await page.locator(t('po-delete-cancel')).tap(); await expect(ask).toHaveCount(0)
   }
-  expect(await page.evaluate(() => !!(window as any).PEOPLE.snap.deleted)).toBe(false)
+  await expect(page.locator(t('cell-snap-2026-12-14')), 'nobody posted out').not.toHaveClass(/gone/)
   await w.context.close()
 })
 test('D287 (3), D1628 on a desktop: the posting sheet wheeled under "Delete Static?": the question stays whole inside the sheet', async ({ browser, baseURL }) => {
@@ -214,3 +214,48 @@ test('D287 (3), D1628 on a desktop: the posting sheet wheeled under "Delete Stat
   expect(Math.max(...seen) - Math.min(...seen), 'the premise: it did scroll').toBeGreaterThan(60)
   await w.context.close()
 })
+
+/* A PRACTISED HAND IS NEVER HELD BACK (D4347, D4272): the press that raised a question, made again, answers nothing (above), but an answer that hangs clear
+   of its control is taken as fast as he presses it. The two points nearest each other, the control's and the answer's, 0.3 s apart */
+async function nearest(page: Page, control: string, answer: string) {
+  return page.evaluate(([a, b]) => {
+    const r = document.querySelector(a!)!.getBoundingClientRect(), q = document.querySelector(b!)!.getBoundingClientRect(), into = (v: number, lo: number, hi: number) => Math.min(Math.max(v, lo + 1), hi - 1)
+    const x = into((q.left + q.right) / 2, r.left + 9, r.right - 9), y = into((q.top + q.bottom) / 2, r.top, r.bottom), to = { x: into(x, q.left + 9, q.right - 9), y: into(y, q.top, q.bottom) }   // (off its rounded corners)
+    return { from: { x, y }, to, apart: Math.hypot(to.x - x, to.y - y), on: !!document.elementFromPoint(to.x, to.y)?.closest(b!) }
+  }, [control, answer])
+}
+for (const [name, width, height] of [['his iPhone\'s width, 402', 402, 874], ['a desktop', 1536, 864]] as const) {
+  test(`D4347, D4346 at ${name}: a question answered 0.3 s after it is raised, at the answer's nearest point: the Input window's cross, and the posting's "Delete Static?"`, async ({ browser, baseURL }) => {
+    test.setTimeout(90_000)
+    const w = await at(browser, baseURL, width, height), { page } = w, phone = w.tall === TODAY.phone
+    const at2 = (p: { x: number; y: number }) => (phone ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y))
+    /* raised once to see where the answer hangs, put back by Escape; then the two presses */
+    const fast = async (control: string, answer: string, ask: string) => {
+      await w.press(control); await expect(page.locator(t(ask))).toBeVisible(); await page.waitForTimeout(350)
+      const p = await nearest(page, control, t(answer))
+      expect(p.apart, 'the premise: it hangs clear of its control').toBeGreaterThanOrEqual(24); expect(p.on, 'the premise: the point is the answer').toBe(true)
+      await page.keyboard.press('Escape'); await expect(page.locator(t(ask))).toHaveCount(0); await page.waitForTimeout(600)
+      await at2(p.from); await page.waitForTimeout(300); expect(await page.locator(t(ask)).count(), 'raised').toBe(1); await at2(p.to)
+      await expect(page.locator(t(ask)), `${answer}: answered`).toHaveCount(0)
+    }
+    await login(page); await file(w); await open(w)
+    await page.fill('#inpEditOwnTitle', TITLE + ' 2')
+    await fast(t('win-inputedit-x'), 'inped-escask-stay', 'inped-escask')
+    await expect(page.locator('#inpEditOwnTitle'), 'Keep editing kept it').toHaveValue(TITLE + ' 2')
+    await page.waitForTimeout(600)
+    await fast(t('win-inputedit-x'), 'inped-escask-go', 'inped-escask'); await expect(page.locator(WIN)).toHaveCount(0)
+    await w.context.close()
+
+    const v = await at(browser, baseURL, width, height)
+    await posting(v)
+    const pg = v.page, tap = (p: { x: number; y: number }) => (phone ? pg.touchscreen.tap(p.x, p.y) : pg.mouse.click(p.x, p.y))
+    await v.press(t('po-confirm')); await expect(pg.locator(t('po-delete-ask'))).toBeVisible(); await pg.waitForTimeout(350)
+    const p = await nearest(pg, t('po-confirm'), t('po-delete-go'))
+    expect(p.apart, 'the premise: it hangs clear of its control').toBeGreaterThanOrEqual(24); expect(p.on, 'the premise: the point is the answer').toBe(true)
+    await v.press(t('po-delete-cancel')); await pg.waitForTimeout(600)
+    await tap(p.from); await pg.waitForTimeout(300); expect(await pg.locator(t('po-delete-ask')).count(), 'raised').toBe(1); await tap(p.to)
+    await expect(pg.locator(t('po-delete-ask'))).toHaveCount(0)
+    await expect(pg.locator(t('cell-snap-2026-12-14')), 'Delete was pressed: posted out from that day').toHaveClass(/gone/)
+    await v.context.close()
+  })
+}

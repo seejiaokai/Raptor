@@ -212,6 +212,10 @@ onAnswered(() => eatAnswerTwin())
 // eslint-disable-next-line react-doctor/only-export-components -- the eater's own off switch, beside the eater whose state it ends (answerOff lives only here)
 export function resetAnswerTwin(): void {
   answerOff?.()
+  /* …and the press heard last: in the app it raises nothing once its turn of the page's work is over, and every click has a press of its own;
+     one test follows another inside that turn, and some click with no press before it */
+  lastPress = null
+  hear(null)
 }
 
 /* NOTHING MOVES BEHIND A QUESTION BEFORE HIS ANSWER (G1-fix2 item 14 — the full check's C-G07(i) on a desktop and a phone,
