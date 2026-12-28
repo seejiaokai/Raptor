@@ -1,5 +1,6 @@
 import { lwEscCloses } from './lwescape'
 import { escHeld } from '../../ui/sheetfocus'
+import { madeAt } from '../../ui/madeat'
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefCallback, type TouchEvent } from 'react'
 import { dayLabel, shortDate, shortSpan } from './dates'
 import { isCommitCode, isLeaveCode, isSickCode, touchesAM, touchesPM, winsOf, type Contrib, type DayView } from '../engine/dayview'
@@ -1700,24 +1701,43 @@ export function Matrix() {
        second and then let go still counts. */
     /* …AND NO KEY SINCE IT: a key that closed the window, even one a window's own listener stopped before this file's
        listener heard it (gridguard.ts `keyCount` — Astra's F1 of 15 Nov 26) */
-    if (second && !(from?.inWin && performance.now() - from.t < 1000 && keyCount() === from.k)) return
+    /* …FRESH BY THE PRESS ITSELF WHERE IT CAN SAY SO ([LW-APPROVALS-PHONE-FLAKE], 28 Dec 26): a close that runs while one of
+       the press's own events is still being heard (its down, its lift, its click — `ev`, below) was made by that press,
+       however long the page took to get to it. A page busy 1.1 s between a ✕'s lift and its click called the press stale
+       by its own clock, armed nothing, and the second tap opened the day behind (measured, 4 in 4). The 1000 ms stay for a
+       close that comes a little after its press's events are over. */
+    if (second && !(from?.inWin && (from.ev.eventPhase !== 0 || performance.now() - from.t < 1000) && keyCount() === from.k)) return
+    /* THE MOMENT IS ASKED OF THE PRESS, NEVER KEPT BY A TIMER (the same day; the question cards' rule, ui/AskCard.tsx
+       eatAnswerTwin): it runs from the close for 600 ms (450 for "Show ›"), and a click is inside it when its press was
+       LIFTED inside it by the browser's own stamp (ui/madeat.ts) — not when the page got round to hearing it. A timer ran
+       out while a slow tablet redrew the grid: a second tap made 0.2 s after the first was heard 0.7 s after the close and
+       opened the day behind (the day panel's ✕, the page 6 times slower: 2 in 12; held busy 0.6 s: 12 in 12). And a timer
+       the busy page could not run in time ate a tap made after the moment, his own (2 in 4). The first click made after
+       the moment ends the guard and goes through; until one comes the listener costs one comparison a click. */
+    const until = performance.now() + (second ? 600 : 450)
     const swallow = (e: Event) => {
-      if (!(e instanceof MouseEvent) || e.detail <= 0 || !(e.target instanceof Element) || !e.target.closest('.mx') || e.target.closest('.mstripe')) return
+      if (!(e instanceof MouseEvent) || e.detail <= 0 || !(e.target instanceof Element)) return
+      const now = lastPressRef.current
+      /* (the click of a press this file heard is as old as that press's lift; any other says its own time) */
+      if ((now && now !== from && now.up !== null ? now.up : madeAt(e)) > until) { off(); return }
+      if (!e.target.closest('.mx') || e.target.closest('.mstripe')) return
       if (from) {
-        const now = lastPressRef.current
         if (!(now?.finger || e.detail >= 2)) return
         const at = now && now !== from ? now : { x: e.clientX, y: e.clientY }
         if (Math.hypot(at.x - from.x, at.y - from.y) > 32) return
       }
       e.stopPropagation(); e.preventDefault()
     }
+    const off = () => { document.removeEventListener('click', swallow, true); if (unswallowRef.current === off) unswallowRef.current = null }
     document.addEventListener('click', swallow, true)
-    const t = window.setTimeout(() => unswallowRef.current?.(), second ? 600 : 450)
-    unswallowRef.current = () => { window.clearTimeout(t); document.removeEventListener('click', swallow, true); unswallowRef.current = null }
+    unswallowRef.current = off
   }
   /* every press, where and by what — read by the guard above; always listening (the code read's F4: a listener added only
      once the guard was armed could miss a second press that came first) */
-  const lastPressRef = useRef<{ x: number; y: number; finger: boolean; inWin: boolean; t: number; k: number; id: number } | null>(null)
+  /* `up`: when the browser says the press was lifted (ui/madeat.ts), none while it is down; `ev`: the newest of its own
+     events — its down, its lift, its click — which says for itself whether it is still being heard (the guard's two asks,
+     above: [LW-APPROVALS-PHONE-FLAKE], 28 Dec 26) */
+  const lastPressRef = useRef<{ x: number; y: number; finger: boolean; inWin: boolean; t: number; k: number; id: number; up: number | null; ev: Event } | null>(null)
   useEffect(() => {
     const down = (e: PointerEvent) => {
       /* inside a window: every Leave War window is a `.bidsheet` (Sheet.tsx); the event box is its own small box
@@ -1725,11 +1745,13 @@ export function Matrix() {
          the number pad, the under-manned list and the move banners are their own boxes too ([LW-DOUBLETAP-MORE-WINDOWS]) —
          the list, `WINDOW_PRESS`, in gridguard.ts */
       const inWin = e.target instanceof Element && !!e.target.closest(WINDOW_PRESS)
-      lastPressRef.current = { x: e.clientX, y: e.clientY, finger: e.pointerType === 'touch' || e.pointerType === 'pen', inWin, t: performance.now(), k: keyCount(), id: e.pointerId }
+      lastPressRef.current = { x: e.clientX, y: e.clientY, finger: e.pointerType === 'touch' || e.pointerType === 'pen', inWin, t: performance.now(), k: keyCount(), id: e.pointerId, up: null, ev: e }
     }
     /* the remembered press's age counts from its release (the fix round's F4): the same record, its time moved on — the
        guard tells one press from the next by the record itself */
-    const up = (e: PointerEvent) => { const p = lastPressRef.current; if (p && p.id === e.pointerId) { p.t = performance.now(); p.k = keyCount() } }
+    const up = (e: PointerEvent) => { const p = lastPressRef.current; if (p && p.id === e.pointerId) { p.t = performance.now(); p.k = keyCount(); p.up = madeAt(e); p.ev = e } }
+    /* the click a pointer makes follows its own press, nothing between: it is that press's last event (a key's click, `detail` 0, is no press's) */
+    const click = (e: MouseEvent) => { const p = lastPressRef.current; if (p && e.detail > 0) p.ev = e }
     /* a touch the browser took over for a scroll or a pinch was no press on anything: forget it, as a key is forgotten —
        but only THAT touch: a finger resting on the screen and taken over while another taps a ✕ must not forget the ✕
        press, or the second tap on it reaches the grid (the narrow read of the fix round) */
@@ -1737,11 +1759,13 @@ export function Matrix() {
     const key = () => { lastPressRef.current = null }
     document.addEventListener('pointerdown', down, true)
     document.addEventListener('pointerup', up, true)
+    document.addEventListener('click', click, true)
     document.addEventListener('pointercancel', cancel, true)
     document.addEventListener('keydown', key, true)
     return () => {
       document.removeEventListener('pointerdown', down, true)
       document.removeEventListener('pointerup', up, true)
+      document.removeEventListener('click', click, true)
       document.removeEventListener('pointercancel', cancel, true)
       document.removeEventListener('keydown', key, true)
     }

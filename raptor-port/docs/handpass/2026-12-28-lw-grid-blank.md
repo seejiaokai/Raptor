@@ -19,7 +19,18 @@ The rule gives **WALK**. He asked for the full bug check (28 Dec 26), so it is d
 
 ## 2. The causes (two fresh Fables, each blind)
 
+**The double tap: the app's fault, and the test's too** (the report: `D:/raptor-work/642/report-tap.md`; the recordings beside it in `tap-work/`). The grid's guard kept its 0.6 s by a timer of the page and judged a click by when the page heard it, not by when the finger pressed. A slow device hears late: the timer has run, and the second tap opens the day behind. The same delay between a ✕'s lift and its click (over 1 s) armed no guard at all; and a tap made after the moment, his own, could be eaten.
+- **Who can meet it:** a person on a phone or tablet about six times slower than his PC, by a plain double tap on the ✕ of a window that draws no shade: the day panel (2 of 12 at 6 times slower, 5 of 12 at 10), the number pad's Done, a move banner, the person window, the Calendar window, the slim Approvals bar. On "Open for bidding" itself a real double tap is always eaten by a second guard; only a second tap 0.5 to 0.6 s after the first gets through. Harm small: a window opens, nothing is saved.
+- **The failed run on GitHub:** the test's own two reads of the page between its taps made them 0.7 s or more apart on a slow machine (reproduced, 1 of 8 at 5 times slower, 8 of 8 at 8).
+
 ## 3. What was built, and the failing tests first
+
+**The double-tap guard** (`leavewar/ui/Matrix.tsx` `guardGrid`; `ui/madeat.ts`). Its moment is asked of the press by the browser's own stamp, with no timer; a press counts as fresh while one of its own events is still being heard, however late. Every pass the guard gave stands (the report's table, checked line by line against the code).
+- Failing first: `src/leavewar/ui/doubletap-busy.test.tsx`, 4 of its 5 red on the code before (run here), 5 of 5 green after. The fifth holds what must not change.
+- The eight guard test files after the mend: 121 passed.
+- Browser: three new tests, the page held busy at the chosen moment; red before by the investigator's run, to be run here.
+- **A test that tells time another way (D4503):** `src/leavewar/ui/doubletap.test.tsx`, "a finger's second tap 0.5 s after the close…": it used to move only the page's timers; now it moves the page's clock too. It expects the same two answers at the same two times. No test's expected answer turned.
+- **The browser tests' double tap** (`e2e/app.ts` `fingerDoubleTap`, both guard files): a finger's, 0.2 s apart by its own stamps, nothing read between.
 
 ## 4. The roll-call
 
@@ -42,3 +53,9 @@ The rule gives **WALK**. He asked for the full bug check (28 Dec 26), so it is d
 ## 13. The gate counts
 
 ## 14. What was found, and what became of each
+
+| Find | What became of it |
+|---|---|
+| The guard judged a tap by when the page heard it | mended, above |
+| A tap 0.9 s after a ✕ on a device about ten times slower, because the window still shows (4 of 4) | filed, [LW-GUARD-FROM-THE-DRAW] |
+| A call of the guard that does not qualify takes a standing guard away: read in the code, no presses reach it | noted there |

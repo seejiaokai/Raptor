@@ -334,6 +334,69 @@ export async function lwView(page: Page, id: string | null) {
   await page.waitForTimeout(150)
 }
 
+/* A FINGER'S DOUBLE TAP, SAID IN THE BROWSER'S OWN TIME ([LW-APPROVALS-PHONE-FLAKE], its second part — 28 Dec 26). Two presses at
+   one point, the second landing `gap` ms after the first, each lifted 50 ms after it lands. Every event carries the time it was
+   MADE (the `timestamp` of the browser's own input command), so the gap is the gesture's and no machine's: a slow runner hears
+   the presses late, as a slow tablet does, and they are still a double tap. NOTHING OF THE PAGE IS READ BETWEEN THE TWO — a
+   read waits for the page, and on GitHub's slower machines the old helper's two reads made its "double tap" two taps 0.7 to
+   1.3 s apart (measured, the processor slowed 5 and 8 times), which is two taps, and which a guard that judges a press by when
+   it was made rightly lets through. Playwright's own `touchscreen.tap` waits for the page between a press's landing and its lift
+   too. No event is sent before its time: a stamp in the future is no stamp.
+   `gone`: what the first tap takes away (the button itself, or its window). The page's own clock is noted as it goes
+   (`afterTheMoment` waits on it), and the taps heard are counted, so the caller waits on the page and never on a guess. */
+export async function fingerDoubleTap(page: Page, p: { x: number; y: number }, gone: string, gap = 200) {
+  await page.evaluate(sel => {
+    const w = window as any
+    w.__tapsOff?.()
+    w.__lifts = 0
+    w.__goneAt = null
+    const lift = () => { w.__lifts++ }
+    const seen = new MutationObserver(() => { if (w.__goneAt === null && !document.querySelector(sel)) w.__goneAt = performance.now() })
+    window.addEventListener('touchend', lift, true)
+    seen.observe(document.documentElement, { childList: true, subtree: true })
+    w.__tapsOff = () => { window.removeEventListener('touchend', lift, true); seen.disconnect() }
+  }, gone)
+  const cdp = await page.context().newCDPSession(page)
+  const t0 = Date.now()
+  const send = async (type: 'touchStart' | 'touchEnd', ms: number) => {
+    await new Promise<void>(r => setTimeout(r, Math.max(0, t0 + ms - Date.now())))
+    await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchStart' ? [{ x: p.x, y: p.y }] : [], timestamp: (t0 + ms) / 1000 })
+  }
+  /* each goes at its own time, none waiting for the page's answer to the one before */
+  await Promise.all([send('touchStart', 0), send('touchEnd', 50), send('touchStart', gap), send('touchEnd', gap + 50)])
+  await cdp.detach()
+  /* the page has heard both lifts: what the second tap does, it does from here on */
+  await page.waitForFunction(() => (window as any).__lifts >= 2)
+}
+/** Wait until the double-tap guard's moment is over on the page's own clock: 0.65 s since `fingerDoubleTap`'s `gone` went. */
+export async function afterTheMoment(page: Page) {
+  await page.waitForFunction(() => { const at = (window as any).__goneAt; return at !== null && performance.now() - at > 650 })
+}
+/** THE PAGE HELD BUSY, ONCE, as a slow tablet's redraw holds it — for `ms`, in the same turn of its work in which `gone` leaves
+ *  the page (a window closing), so the page hears nothing that is pressed meanwhile until it is free again. */
+export async function busyAfterItGoes(page: Page, gone: string, ms: number) {
+  await page.evaluate(({ sel, ms }) => {
+    const seen = new MutationObserver(() => {
+      if (document.querySelector(sel)) return
+      seen.disconnect()
+      const until = performance.now() + ms
+      while (performance.now() < until) { /* busy */ }
+    })
+    seen.observe(document.documentElement, { childList: true, subtree: true })
+  }, { sel: gone, ms })
+}
+/** …and held busy, once, between a finger's lift and the click the browser makes of it: for `ms`, as the page hears the lift. */
+export async function busyBeforeTheClick(page: Page, ms: number) {
+  await page.evaluate(ms => {
+    const hold = () => {
+      window.removeEventListener('touchend', hold, true)
+      const until = performance.now() + ms
+      while (performance.now() < until) { /* busy */ }
+    }
+    window.addEventListener('touchend', hold, true)
+  }, ms)
+}
+
 /* OPEN AND CLOSE THE DATES the way a person does (D1177, D1168 — 21 Oct 26: the stages went; the admin opens the days
    the squadron may bid on in the "Open for bidding" window). The one chip — "Open for bidding 1 Jan – 31 Mar" on a
    desktop, "Open 1 Jan – 31 Mar" on a phone, "Bidding closed" with nothing open — opens the window at every size; a tap

@@ -5,14 +5,14 @@
    tracker and the event box. What only a browser can see: a real touch — its press, then the click the browser makes of it —
    landing a moment after the window has gone, on the day that stood under the button.
 
-   The gesture is the walk's own (`scripts/handpass/lw-f1106-host.mjs`): a tap, a short gap, a second tap at the same point.
-   The gap is the gesture itself, not a wait for the page — the guard's moment is 600 ms from the close, so the second tap
-   goes at once (D87 does not apply to it); the pause after it is the time a window would have needed to open.
+   The gesture is a finger's: a tap, 0.2 s, a second tap at the same point, each press carrying the time it was made
+   (app.ts fingerDoubleTap). The gap is the gesture itself, not a wait for the page (D87 does not apply to it); the pause
+   after it is the time a window would have needed to open.
 
    A phone only (the lw-phone project, an iPhone by touch): on a desktop the same guard is held by the unit tests' mouse
    double click. */
 import { expect, test, type Page } from '@playwright/test'
-import { elevenCounters, lwRole, openLeaveWar } from './app'
+import { elevenCounters, fingerDoubleTap, lwRole, openLeaveWar } from './app'
 
 const T = (id: string) => `[data-testid="${id}"]`
 const isPhone = () => test.info().project.name === 'lw-phone'
@@ -58,20 +58,22 @@ async function dayUnder(page: Page, sel: string) {
   return `no day: ${seen}`
 }
 
-/** the double tap: the first tap closes the window, the second lands where the button stood. `under`: what the grid
- *  holds there; `top`: what the second tap meets, whatever it is (the full-screen windows' ✕ stands over the top bar) */
+/** the double tap: the first tap closes the window, the second lands where the button stood. Nothing of the page is read
+ *  between the two: on a slow runner the reads made here turned the double tap into two taps a second apart
+ *  ([LW-APPROVALS-PHONE-FLAKE], 28 Dec 26). `opened`: what is open once the page has heard both and had the time a window
+ *  needs; `under`: what the grid holds there; `top`: what stands at the place (the full-screen windows' ✕ stands over
+ *  the top bar) */
 async function doubleTap(page: Page, sel: string) {
   const p = await centre(page, sel)
-  await page.touchscreen.tap(p.x, p.y)
-  await page.waitForTimeout(80)
+  await fingerDoubleTap(page, p, sel)
+  await page.waitForTimeout(700)
+  const opened = await openNow(page)
   const under = await behind(page, p.x, p.y)
   const top = await page.evaluate(({ x, y }) => {
     const h = document.elementFromPoint(x, y)
     return h ? (h.closest('[data-testid], [id]')?.getAttribute('data-testid') || h.closest('[id]')?.id || String(h.className)) : null
   }, p)
-  await page.touchscreen.tap(p.x, p.y)
-  await page.waitForTimeout(700)
-  return { under, top, opened: await openNow(page), at: p }
+  return { under, top, opened, at: p }
 }
 
 /** an Event row's first empty cell on screen, clear of the grid's frozen names */
@@ -105,8 +107,8 @@ for (const [name, closer, open] of CLOSERS) {
     const day = await dayUnder(page, T(closer))
     expect(day, 'a day stands under the button').toMatch(OPENS)
     const r = await doubleTap(page, T(closer))
-    expect(r.under, 'the window had gone: the second tap landed on the grid').toMatch(OPENS)
     expect(r.opened, `the second tap on ${r.under}`).toEqual([])
+    expect(r.under, 'the window had gone: the grid stands where the button stood').toMatch(OPENS)
   })
 }
 

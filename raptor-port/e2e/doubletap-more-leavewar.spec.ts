@@ -14,7 +14,7 @@
    The phone project only (an iPhone by touch), as the built guard's; Open for bidding is also driven at a tablet's width
    by touch, the one place its window leaves the grid under its ✕. */
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { elevenCounters, lwRole, openLeaveWar, openManning, raptorRole } from './app'
+import { afterTheMoment, busyAfterItGoes, busyBeforeTheClick, elevenCounters, fingerDoubleTap, lwRole, openLeaveWar, openManning, raptorRole } from './app'
 
 const T = (id: string) => `[data-testid="${id}"]`
 const isPhone = () => test.info().project.name === 'lw-phone'
@@ -57,27 +57,32 @@ async function dayUnder(page: Page, sel: string, fx = 0.5) {
   return `no day: ${seen}`
 }
 
-/** the double tap: the first tap closes the window, the second lands where the button stood */
-async function doubleTap(page: Page, sel: string, fx = 0.5) {
+/** the double tap: the first tap closes the window, the second lands where the button stood — a finger's, the second press
+ *  `gap` ms after the first by the browser's own stamps, nothing of the page read between them (app.ts fingerDoubleTap: on
+ *  a slow runner the two reads this helper made between its taps turned the double tap into two taps a second apart —
+ *  [LW-APPROVALS-PHONE-FLAKE], 28 Dec 26). What stands there is read once the page has heard both taps and had the time a
+ *  window needs to open. */
+async function doubleTap(page: Page, sel: string, fx = 0.5, gap = 200) {
   const p = await centre(page, sel, fx)
-  await page.touchscreen.tap(p.x, p.y)
-  await page.waitForTimeout(80)
-  const under = await behind(page, p.x, p.y)
-  /* what the second tap meets, whatever it is: the grid, or still the window (a close that came late) */
-  const onGrid = await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.mx'), p)
-  await page.touchscreen.tap(p.x, p.y)
+  await fingerDoubleTap(page, p, sel, gap)
   await page.waitForTimeout(700)
-  return { under, onGrid, opened: await openNow(page), at: p }
+  const opened = await openNow(page)
+  const under = await behind(page, p.x, p.y)
+  /* what stands at the place now, whatever it is: the grid, or still the window (a first tap that closed nothing) */
+  const onGrid = await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.mx'), p)
+  return { under, onGrid, opened, at: p }
 }
 /** the double tap whose second tap must land on a day, and open nothing */
-async function guarded(page: Page, sel: string, what: string, fx = 0.5) {
+async function guarded(page: Page, sel: string, what: string, fx = 0.5, gap = 200) {
   expect(await dayUnder(page, sel, fx), `${what}: a day stands under the button`).toMatch(OPENS)
-  const r = await doubleTap(page, sel, fx)
-  expect(r.under, `${what}: a day under the button`).toMatch(OPENS)
-  expect(r.onGrid, `${what}: the window had gone — the second tap landed on the grid`).toBe(true)
+  const r = await doubleTap(page, sel, fx, gap)
   expect(r.opened, `${what}: the second tap on ${r.under}`).toEqual([])
+  expect(r.under, `${what}: a day under the button`).toMatch(OPENS)
+  expect(r.onGrid, `${what}: the window had gone — the grid stands where the button stood`).toBe(true)
   /* THE PROOF THE PLACE IS LIVE, and the guard's moment over: the same place tapped again opens what it holds (a day whose
-     tap opens nothing would hold the line above whatever the guard did) */
+     tap opens nothing would hold the line above whatever the guard did). The moment is waited out on the page's own clock,
+     from the window's going — a slow runner closes it late */
+  await afterTheMoment(page)
   await page.touchscreen.tap(r.at.x, r.at.y)
   await expect.poll(() => openNow(page), { message: `${what}: a tap on ${r.under} after the moment opens it` }).not.toEqual([])
 }
@@ -304,6 +309,45 @@ test('Open for bidding\'s ✕ on a tablet\'s width, by touch, double-tapped: not
   await page.locator(T('open-chip')).tap()
   await expect(page.locator(T('open-dates'))).toBeVisible()
   await guarded(page, T('open-dates-close'), 'Open for bidding\'s ✕')
+})
+
+/* ---- A PAGE TOO BUSY TO HEAR THE SECOND TAP IN TIME ([LW-APPROVALS-PHONE-FLAKE], its second part — 28 Dec 26) ----
+   The guard kept its 0.6 s by a timer of the page and asked it of the moment the page HEARD the click. A slow tablet redraws
+   the grid for longer than that after a window closes: the second tap of a real double tap was heard after the timer had run,
+   and opened the day behind (measured: the day panel's ✕ with the processor slowed 6 times, 2 in 12; slowed 10 times, 5 in
+   12; the page held busy 0.6 s after the close at full speed, 12 in 12). And a page busy for a second between a ✕'s lift and
+   its click armed no guard at all (4 in 4). Here the page is HELD busy at the chosen moment, so the test says the same on a
+   fast machine and a slow one; the taps are a finger's, 0.2 s apart by the browser's own stamps. The day panel draws no
+   shade, so only the grid's guard stands between its ✕ and the day behind; Open for bidding's second tap is also eaten
+   whole when made within half a second of the first's lift (ui/AskCard.tsx eatAnswerTwin), so its case is the slow second
+   tap, 0.58 s after the first: past that half second, and lifted 0.63 s after the first landed — inside the 0.6 s that
+   run from the close, which no machine makes sooner than the first lift at 0.05 s. */
+test('the day panel\'s ✕ double-tapped while the page redraws for 0.7 s after it closes: nothing opens behind it', async ({ page }) => {
+  await page.locator(T('head-2026-01-12')).tap()
+  await expect(page.locator(T('win-lwday'))).toBeVisible()
+  await page.waitForTimeout(650)          // past the moment of whatever the way here closed
+  expect(await dayUnder(page, T('win-lwday-x'))).toMatch(OPENS)
+  await busyAfterItGoes(page, T('win-lwday-x'), 700)
+  await guarded(page, T('win-lwday-x'), 'the day panel\'s ✕, the page busy after the close')
+})
+
+test('the day panel\'s ✕ double-tapped, the page busy 1.1 s between the first lift and its click: nothing opens behind it', async ({ page }) => {
+  await page.locator(T('head-2026-01-12')).tap()
+  await expect(page.locator(T('win-lwday'))).toBeVisible()
+  await page.waitForTimeout(650)
+  expect(await dayUnder(page, T('win-lwday-x'))).toMatch(OPENS)
+  await busyBeforeTheClick(page, 1100)
+  await guarded(page, T('win-lwday-x'), 'the day panel\'s ✕, the page busy before its click')
+})
+
+test('Open for bidding\'s ✕ on a tablet\'s width, tapped again 0.58 s later while the page redraws for 0.7 s: nothing opens behind it', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await page.waitForTimeout(300)
+  await page.locator(T('open-chip')).tap()
+  await expect(page.locator(T('open-dates'))).toBeVisible()
+  expect(await dayUnder(page, T('open-dates-close'))).toMatch(OPENS)
+  await busyAfterItGoes(page, T('open-dates-close'), 700)
+  await guarded(page, T('open-dates-close'), 'Open for bidding\'s ✕, the second tap 0.58 s after the first', 0.5, 580)
 })
 
 /* a phone's fills the screen: its ✕ stands over the app's top bar, never the grid — held so it stays so */

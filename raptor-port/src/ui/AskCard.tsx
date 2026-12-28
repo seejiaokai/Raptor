@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { madeAt } from './madeat'
 import { onAnswered, useStands } from './sheetfocus'
 
 /* A QUESTION HANGS FROM THE CONTROL PRESSED (owner D1626, 3 Nov 26 — "if u want to close, you position your hand to reach
@@ -109,10 +110,7 @@ function swallowRest(id: number): void {
    right or middle press, or a finger after a mouse, on the same spot is a press off the card like any other). */
 const DOUBLE_MS = 400, DOUBLE_PX = 24
 interface Press { x: number; y: number; end: number | null; kind: string; button: number; id: number }
-/* WHEN HE PRESSED, not when the page got round to hearing it (walk W5's G5-02, 23 Dec 26): an answer that changes the squadron keeps the page busy,
-   and the second tap, made 60 to 180 ms after the first, was heard 0.6 to 0.8 s after it. The browser writes the time on the press itself; a
-   made-up press that carries another clock's time is taken as made when heard */
-const madeAt = (e: Event): number => { const now = performance.now(); return e.timeStamp > 0 && e.timeStamp <= now ? e.timeStamp : now }
+/* (WHEN HE PRESSED, not when the page got round to hearing it: `madeAt`, in madeat.ts) */
 let lastPress: Press | null = null
 let live: Press | null = null
 let liveOff = 0
