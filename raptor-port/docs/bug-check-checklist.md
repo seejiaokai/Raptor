@@ -23,8 +23,9 @@ on failure and Finish before reporting. Use the project rules for roles and appr
    target, mode or button), a new surface, roles, the warning list (what warnings say, or how a rule is read); a question
    not answerable NO with a written reason is YES. YES to 1, 2, 3, 7 or 8 → FULL; else YES to 4, 5 or 6 → WALK; else
    cosmetic on one surface → LOOK; words only → NONE. A cosmetic change to a shared drawer is never LOOK.
-3. **Tell him at once, in one block, the tier and its checks** (§0a step 3, D4059), and whether the walk or the reads
-   come first (§5, D4692). For a walk give a first estimate
+3. **Tell him at once, in one block, the tier and its checks** (§0a step 3, D4059). Where both are due, say which
+   comes first (§5, D4692). Read first only on FULL when 5 and 6 are NO, no mark appears in a new place and only what
+   the app works out, saves or allows changes. Otherwise, or in doubt, walk first. For a walk give a first estimate
    of size and time — from the last recorded run or "not measured". Once all affected places are listed and before
    walking, tell him the firm size, why and how long it should take (step 10). He reads it. He does not choose it.
    A FULL check names its chats too when its start plus what its area pages will load (`docsize.mjs --reads`) leaves
@@ -66,12 +67,16 @@ on failure and Finish before reporting. Use the project rules for roles and appr
 9. **The door check** (a new gesture or mode): every action the data allows → the control that does it, in every state
    and order (§3, §2a).
 
-   **Steps 10 to 18 run in §5's order (D4692).** Walk first: as numbered. Read first: the host's one press of the main
-   route, then 17 and 18, then 10 to 16, then 18 again.
+**When both checks are due (§5, D4692):**
+- **Walk first:** 10–16 → fix what the walk found → 17 → 18.
+- **Read first:** press the main route once on the built app (step 13's build), to check it works, a quick look without
+  signing off → 17 → fix what the readers found → 10–16 → 18. Include each confirmed fault in the walk.
+- Every fix starts with a failing test and gets its fresh read (§5). No walk starts before sizing and clearance of its brief.
 
 10. **Size the walk** — open **§7.0**, **§2a** whole (its table: what must be covered for each kind of work this change
     is; the words under it: what the day that has everything on it is for the Tracker and the Leave War, and that a new
-    area writes its own once) and the walk ledger's sizing step (`docs/walk-ledger.md` §Before any walk). Five lines
+    area writes its own once) and the walk ledger's sizing step (`docs/walk-ledger.md` §Before any walk); where it
+    runs: How we work's guide, §Walks and his PC. Five lines
     into the sheet; a WALK or FULL never has no walk; a screen with an approved drawing gets the drawing check; a test
     carries only repeated cases of a route already walked; resize when the evidence changes. **Check the scenarios
     against every lesson of §7.11 once at sizing** (D4057). In the sizing lines name the scenario or test for each,
@@ -103,7 +108,7 @@ on failure and Finish before reporting. Use the project rules for roles and appr
     Any evidence handed to a reader follows §4’s blindness rules. Readers are asked for what is
     missing; before the sheet goes to anyone, every test or file a "proved by" cell names is checked to exist (§9). **Whatever the tier:** a change that touches sign-in, who may do or see what, or what one
     person can see of another gets the security read too (§5, D1411).
-18. **After either check, fix; each fix gets a fresh read, and what it touched is walked** (§5: the re-walk, a fix is new code, the touched suite between rounds).
+18. **Fix what the second check found. Have each fix read afresh and re-walk what it touched** (§5: the re-walk, a fix is new code, the touched suite between rounds).
 19. **The gates green on the last pushed commit** (§5; `.claude/rules/shipping.md` §The checks).
 20. **The evidence sheet, closed** (**§9**): the closing report carries the `Walk:` line (or `Walk: NOT DONE — <reason>`),
     `Not checked:` (what went unchecked and why, D4301), `Guide:` on a change people see (the routes added or

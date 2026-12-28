@@ -462,8 +462,8 @@ again under load; a wrong order costs a false finding or a mixed walk):
 | A document edit | — | the documents the document check reads |
 
 The order that follows: the reader (handed a commit) and the walker (on a frozen folder), one after the other as §5 says,
-with the documents and the NEW tests written meanwhile; then the break tests — after the reader has finished, since it may still run a
-unit file from the tree; then the build and the browser tests; then the gates.
+with the documents and the NEW tests written meanwhile. Run break tests only while no reader is using that checkout.
+Follow §5 and the checklist for their place in the job. After them the build and the browser tests; then the gates.
 
 **FROM 5 OCT 26 THE WALKERS ARE SONNET 5.5 (owner, D588 — "Walk, checks, chores + one trial fix").** A walk's helpers
 are Sonnet 5.5, each in its own world as above; running the check set and reading its results, and documents-only
@@ -548,12 +548,7 @@ in §5's order, and only then report with the `Walk:` line.
 
 ## With the Claudex loop
 
-They do not compete (D4692): Claudex covers the PLAN and the CODE, this order covers the RUNNING APP, and
-Claudex has no step that runs it. Order of operations: harden the plan with Claudex → build →
-**WALK THE APP** and Claudex's final inspection, in §5's order → report. Fix what the first finds before the second;
-the readers get the same brief under §4's current blindness and staffing rules (D4341).
-On the OIL build inspection came first, passed and missed three unwired surfaces: it never stands in for the walk. Never bypass independent
-review or let a session review its own work. See §4a.
+Follow §4a and §5. Independent inspection and the walk are both required wherever the job calls for them.
 
 ## 5. Which checks for which change
 
@@ -624,17 +619,21 @@ both, choose once for the whole job, from the eight answers:
 
 | The job | Order |
 |---|---|
-| FULL, questions 5 and 6 both NO, and no mark shows in a place it did not show before: it changes only what the app works out, saves or allows (how earned leave is counted) | **read → fix → walk** |
+| FULL, questions 5 and 6 both NO, no mark on a screen or kind of row that did not show it before (an old mark giving a new answer is not new: the agent's reading), **and** it changes only what the app works out, saves or allows (how earned leave is counted) | **read → fix → walk** |
 | Every other job: a YES to 5 or 6 (a new window for filing leave), a mark in a new place, a WALK, and any job mixed or in doubt | **walk → fix → read** |
 
-- **Read first.** Before the readers start, the host presses the job's main route once on the built app, phone and
-  desktop: a look, never the walk, no sign-off. The readers get what §4 gives them, and the roll-call and the door check,
-  their rows marked not yet walked; they are asked what is MISSING. Each fault they prove becomes a scenario of the walk;
+- **Read first.** Before the readers start, the host presses the job's main route once on the built app, to check it
+  works: a quick look, never the walk or its sign-off. A MISSING the roll-call already shows is settled before they start
+  (the agent's reading). The readers get what §4 gives them, and the roll-call and the door check, their rows marked not
+  yet walked; they are asked what is MISSING. Each fault they prove becomes a scenario of the walk;
   a walker never gets a reader's report. Size the walk after the readers' fixes (§7.0): it is never smaller, or dropped,
   because a read came first.
 - **Whichever is second finds a fault:** a failing test, the fix, a fresh read of the fix (D4341), and the routes it
   touches walked. No check is dropped in either order (D5).
 - **Ten jobs are counted,** in the walk ledger's sizing step, line 5; then he is told whether this saved repeat work.
+
+(The agent's readings, in D4692's full row: a WALK, a batch and a mixed job walk first; what readers who come first are
+handed; their faults becoming scenarios; the walk sized after their fixes; how the ten jobs are counted.)
 
 **Order of steps in FULL:** build → open the pull request into `main` (GitHub's run is the gates; it goes during the first
 check) → roll-call and door check → the walk and the required reads (the same brief under §4) in the order above, **the
