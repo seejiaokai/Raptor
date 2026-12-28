@@ -47,6 +47,45 @@ The rule gives **WALK**. He asked for the full bug check (28 Dec 26), so it is d
 
 ## 4. The roll-call
 
+**The thing (1): the grid after a jump of its own.** Every road that moves it to a day ends in one place (`Matrix.tsx` `jumpTo`), so each has the mend. "Shows": once the day's month has shown, it stays. The marks are the walk's.
+
+| # | The road, as he presses it | Can the month be one not drawn? | Works | What else is painted there | Walked |
+|---|---|---|---|---|---|
+| J1 | a month button, phone | YES | | the lit month; the pinned names | |
+| J2 | a month button, desktop, while the year still fills in | YES | | the same | |
+| J3 | a request's dates on Approvals | YES | | the slim "Back to Approvals" bar, the day's ring | |
+| J4 | Undo, the change on a month out of view | YES | | the ring | |
+| J5 | Redo, the same | YES | | the ring | |
+| J6 | back from Approvals after another period was picked | YES, phone (his picture of 28 Oct 26) | | nothing | |
+| J7 | back from Balances or the OIL tab, the same way | YES | | nothing | |
+| J8 | the bell's Leave War line | YES | | the ring | |
+| J9 | a line of My leave, in his person window | YES | | the person window | |
+| J10 | a clash's line | YES | | the day's window, opened | |
+| J11 | a day of the under-manned list | YES | | the list closes; its guard | |
+| J12 | "Show" on the manning note | NO, it moves up the page, not along the days (its place in the walk: that it still does) | | the Manning rows | |
+| J13 | a period picked on the grid; a new period made; the first visit | NO, the months are drawn round the landing in the same step | | nothing | |
+| J14 | the Leave War left for another page, a jump kept meanwhile, and back | YES | | nothing | |
+| J15 | a month button while an entry is being moved | YES | | the move banner, the cells that take it | |
+| J16 | Approvals, Balances, OIL or another page pressed in the moment a month lands | YES, the second road | | the page over it | |
+
+**The thing (2): the second tap after a window's way out.** One guard (`guardGrid`), armed by every window over the grid through one door.
+
+| # | The window, its way out | Second guard of its own? | Works | Walked |
+|---|---|---|---|---|
+| G1 | the day panel's ✕ | NO, this guard alone | | |
+| G2 | the number pad's Done | NO | | |
+| G3 | the move banner's Confirm and Cancel; the event's | NO | | |
+| G4 | the person window's ✕ | NO | | |
+| G5 | the Calendar window's ✕ (from ⚙) | NO | | |
+| G6 | the slim "Back to Approvals" bar's ✕ | NO | | |
+| G7 | the one-day window; the drag window | YES | | |
+| G8 | ⚙ Settings; the event window; the Events list; the Manning sheet; a counter's window; the OIL tracker; the event box | some | | |
+| G9 | the Required rows' panel and rename form; the under-manned list; New period; Open for bidding | YES | | |
+| G10 | "Show ›" on the manning note (0.45 s, by any press) | NO | | |
+| G11 | what must still get through: a later tap on the spot, a quick tap elsewhere, a month button, the top bar, a key, a tap after a window closed by a key, a scroll or the grid itself | must not be eaten, because each is his own press | | |
+
+The question cards (`ui/AskCard.tsx`) read the same clock, moved to a file of its own and not changed: held by their own tests.
+
 ## 5. The walk's five sizing lines
 
 ## 6. The orders walked
