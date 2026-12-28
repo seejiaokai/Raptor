@@ -88,6 +88,15 @@ The question cards (`ui/AskCard.tsx`) read the same clock, moved to a file of it
 
 ## 5. The walk's five sizing lines
 
+1. **The type of change:** C (a gesture: what a second tap does) and a shared path drawn on every road that jumps the grid. Medium risk: many controls share both. No money, permission, published record or saved data.
+2. **What only a walk could find:** whether each road and each window really ends in the two mended places; an order of presses nobody listed; a blank of 0.05 to 0.3 s in Safari's engine, which no unit test draws. Already held by tests: the landing's re-read and the hidden scroll event (`jump-view.test.tsx`, `e2e/grid-jump-leavewar.spec.ts`, 240 of 240 on GitHub, half of them slowed 3 times); the guard's rules (eight unit files, 121; both double-tap browser files).
+3. **What the ledger says:** the guard's two earlier walks (11 and 15 Nov 26) took one walker each, 144 and 315 pictures, and a re-walk each, because the reads found windows and ways the first walk had not pressed. So every window and every road is named here.
+4. **The walk chosen:** two fresh Opus side by side on the frozen build `977ebd21fc` (`index-BnlRoc12.js`): A the grid (15 scenarios), B the second tap (15), a plain-user round each (A on a phone, B on a desktop), about 90 minutes, an estimate. Beyond the required sizes: a phone on its side, 1024 and 768 wide by touch, 2560 wide. Each fault tried on `main` too. The orders: `raptor-port/docs/superpowers/briefs/2026-12-28-lw-grid-blank-walk-a.md` and `-b.md`; the two lists they come from beside them. Carried by a test, not walked again: 40 returns each way.
+5. **After the walk:** its row in `raptor-port/docs/walk-ledger.md`. This job is walk first, so it is not one of the ten that need both checks counted under D4692 unless §5 of the order says so at the close.
+
+**The lessons of the order's §7.11, checked once against the scenarios.** 1: A1, A2, A10, A13. 2, 20: A7, B6. 3: A10, B8. 4: B4. 5, 28: B9, A12. 6, 7, 21: his iPhone's look (the order of Safari's events, a real fling). 9, 15, 24: A13. 10, 46: A1, A2, A7. 11: A8. 12: A12, B4. 13, 26: A8. 14, 35, 36: B7. 17, 40: A6, A11. 19: B4, B12. 22, 30: the recorder; each phone tap's picture. 23, 32: B7, A2. 25: A12. 27: B9, B10. 29: B14. 31, 37: A8, A9. 44, 49, 54: B1, B2, B3, B6. 45, 52: A4, A7. 47: A11. 48: A6. 51: A7, B6. 55: B12. 56: B7. 57: A7. 59, 61: B4. 60: A10, B7. 63: B15. 66: A10.
+Cannot apply: 8 (nothing new to see), 16, 38, 41 (no typed box or focus ring changed), 18 (no print), 23b, 33 (no words or layout), 34, 39 (no pinned part changed; A13 looks), 42, 43, 50, 53 (no saved-data guard or count), 58, 62 (rights cannot be taken away meanwhile today). Lessons 64, 65 and any past 66: to be read against the scenarios before the sheet is closed.
+
 ## 6. The orders walked
 
 ## 7. The cases carried by a test
