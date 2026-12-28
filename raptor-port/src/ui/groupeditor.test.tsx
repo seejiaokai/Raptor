@@ -32,6 +32,7 @@ import { setCalMonth, setInpMode, setInpView, setPage } from '../state/view'
 import { setMe } from '../state/auth'
 import { me } from '../state/perms'
 import { INPUTS, entryOf, idsOf , remarksShown } from '../engine/inputs'
+import { markFirst } from '../engine/inputown'
 import { PEOPLE } from '../engine/people'
 import { HOOKS, storeBackend } from '../engine/hooks'
 import { ELOG } from '../engine/editlog'
@@ -92,6 +93,7 @@ const single = async (over: any = {}) => {
   const { person = others()[0], ...rest } = over
   const row: any = { iid: 'gs' + (++n), type: 'Meeting', date: 'Oct 13', yr: 2026, allday: false, s: 600, e: 660, remarks: 'solo', mod: '2026-09-01', ...rest }
   row.people = [{ p: person, ...(row.by != null ? { by: row.by } : {}), ...(row.at != null ? { at: row.at } : {}) }]
+  markFirst(row)   // as the filing does (D4665)
   await act(async () => { writeInputs(() => { INPUTS.push(row) }); notify() })
   return live(row.iid)
 }
@@ -294,8 +296,9 @@ describe('an input already filed, read by a member', () => {
   /* …AND THE ADD ITSELF, where SOMEONE ELSE filed his input for him (the one-rule plan §4.9: the ONLY named person of an
      input changes it in full — "its fields, its people, its OIL answer" — whoever filed it; D763 reading 2: "the one
      person of a one-person input may always change it … that is his own request"). The input of several he makes of
-     it is HIS filing — who filed it passes to him in the same save — so he can go on changing who is in it. */
-  it('the only person of an input an admin filed for him adds a man: saved, the same record holds both, and it is his to go on changing (D763) (OR25)', async () => {
+     it stays the admin's filing, and was first filed for him alone, so he can go on changing who is in it (his D4665,
+     28 Dec 26 — until then who filed it passed to him in the same save). */
+  it('the only person of an input an admin filed for him adds a man: saved, the same record holds both, and it is his to go on changing (D763, D4665) (OR25)', async () => {
     const r = await single({ person: member, by: admin, at: T0 })
     const b = others()[0]
     await as('member')
@@ -306,7 +309,7 @@ describe('an input already filed, read by a member', () => {
     expect(said.join(' | ')).not.toMatch(/Blocked:|not saved|not yours/i)
     expect(win(), 'saved: the window has closed').toBeNull()
     expect(inIt(r.iid)).toEqual([member, b])
-    expect(String(live(r.iid).by), 'the input of several is his filing').toBe(member)
+    expect(String(live(r.iid).by), 'still the admin\'s filing: adding people never changes who filed it (D4665)').toBe(admin)
     expect(String(entryOf(live(r.iid), b).by), 'he put the other man in').toBe(member)
     await openOn(r)
     expect($('#inpEditSave'), 'still his to change').toBeTruthy()
