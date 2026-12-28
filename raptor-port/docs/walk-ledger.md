@@ -27,6 +27,10 @@ Once all affected places are listed, tell him the fourth line, why and how long 
    with its test and what that test proves. A test that changes the data directly never stands in for pressing a
    control on screen (the order's §7.0 — the wording approved D608).
 5. **After the walk:** its row is added to the record below, with what it found — before the closing report.
+   **Until ten jobs are counted (D4692; the order's §5):** for a job that needed both the walk and the code read, the row
+   also says which came first and what the second made the first repeat (a re-walk, another read, nothing). Add the job
+   to the list here. The chat that adds the tenth tells him whether the new order saved repeat work, writes the answer
+   into D4692's full row and takes this paragraph out. **Counted, 0 of 10:** none yet.
 
 ## The types of change
 

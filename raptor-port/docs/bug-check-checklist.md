@@ -23,7 +23,8 @@ on failure and Finish before reporting. Use the project rules for roles and appr
    target, mode or button), a new surface, roles, the warning list (what warnings say, or how a rule is read); a question
    not answerable NO with a written reason is YES. YES to 1, 2, 3, 7 or 8 → FULL; else YES to 4, 5 or 6 → WALK; else
    cosmetic on one surface → LOOK; words only → NONE. A cosmetic change to a shared drawer is never LOOK.
-3. **Tell him at once, in one block, the tier and its checks** (§0a step 3, D4059). For a walk give a first estimate
+3. **Tell him at once, in one block, the tier and its checks** (§0a step 3, D4059), and whether the walk or the reads
+   come first (§5, D4692). For a walk give a first estimate
    of size and time — from the last recorded run or "not measured". Once all affected places are listed and before
    walking, tell him the firm size, why and how long it should take (step 10). He reads it. He does not choose it.
    A FULL check names its chats too when its start plus what its area pages will load (`docsize.mjs --reads`) leaves
@@ -64,6 +65,10 @@ on failure and Finish before reporting. Use the project rules for roles and appr
    drawn inside another surface by a different owner, a second answer to a question the app already answers.
 9. **The door check** (a new gesture or mode): every action the data allows → the control that does it, in every state
    and order (§3, §2a).
+
+   **Steps 10 to 18 run in §5's order (D4692).** Walk first: as numbered. Read first: the host's one press of the main
+   route, then 17 and 18, then 10 to 16, then 18 again.
+
 10. **Size the walk** — open **§7.0**, **§2a** whole (its table: what must be covered for each kind of work this change
     is; the words under it: what the day that has everything on it is for the Tracker and the Leave War, and that a new
     area writes its own once) and the walk ledger's sizing step (`docs/walk-ledger.md` §Before any walk). Five lines
@@ -92,13 +97,13 @@ on failure and Finish before reporting. Use the project rules for roles and appr
     writes, red first, one break test per wired surface. A change that removes, renames, skips or loosens a test or
     assertion: search `docs/held-by-tests.md` for its file first — one the register names gets proved cover in the
     same change, or its rule's line goes back on its rulings page (§8, its point 9; D3306).
-17. **The reads, after the walk** (FULL, and any job that needs a code read) — open **§4** ("Who reads the finished code
+17. **The reads, in §5's order** (FULL, and any job that needs a code read) — open **§4** ("Who reads the finished code
     now", the brief, "What to do with what they hand back") and **§4a**. Follow How we work §Models and readers.
     Give the same brief and each reader's role. No walk report, no other reader's report (D4341).
     Any evidence handed to a reader follows §4’s blindness rules. Readers are asked for what is
     missing; before the sheet goes to anyone, every test or file a "proved by" cell names is checked to exist (§9). **Whatever the tier:** a change that touches sign-in, who may do or see what, or what one
     person can see of another gets the security read too (§5, D1411).
-18. **Fix, then re-walk what the fixes touched** (§5: the re-walk, a fix is new code, the touched suite between rounds).
+18. **After either check, fix; each fix gets a fresh read, and what it touched is walked** (§5: the re-walk, a fix is new code, the touched suite between rounds).
 19. **The gates green on the last pushed commit** (§5; `.claude/rules/shipping.md` §The checks).
 20. **The evidence sheet, closed** (**§9**): the closing report carries the `Walk:` line (or `Walk: NOT DONE — <reason>`),
     `Not checked:` (what went unchecked and why, D4301), `Guide:` on a change people see (the routes added or

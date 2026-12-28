@@ -23,11 +23,11 @@ Then, before you execute anything:
 3. **Tell him at once, in one short block, which checks apply.** If a walk is due, give a first estimate of its size
    and time (D607, D608, D4059). He reads it. He does not have to choose it. If he wants less, he will say so — his
    call to make, not yours to assume.
-4. **Run the steps that apply in §5 order.** Start with the roll-call and door check where required. Once all affected
-   places are listed, size the walk (`raptor-port/docs/walk-ledger.md`). Before walking, tell him the firm size, why
-   and how long it should take (D4059). Then walk → gates → the model reads → fix → re-walk what the fixes touched →
-   evidence sheet → his look. Sizing never means no walk, and a test that changes the data directly never stands in
-   for pressing a control on screen (the order's §7.0 — D607, D608).
+4. **Run the steps that apply in §5 order.** Start with the roll-call and door check where required. §5 says which comes
+   first, the walk or the model reads, and what each fix then needs (D4692). Once all affected places are listed, size the
+   walk (`raptor-port/docs/walk-ledger.md`). Before walking, tell him the firm size, why and how long it should take
+   (D4059). Then gates → evidence sheet → his look. Sizing never means no walk, and a test that changes the data directly
+   never stands in for pressing a control on screen (the order's §7.0 — D607, D608).
 
 ## A fault he finds that the walk missed (D4057, D4182)
 
