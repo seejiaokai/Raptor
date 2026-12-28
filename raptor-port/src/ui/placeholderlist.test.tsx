@@ -41,7 +41,7 @@ import { deriveActor } from '../command/actor'
 import { invariants } from '../command/harness'
 import { setCalMonth, setInpMode, setInpView, setPage } from '../state/view'
 import { setMe } from '../state/auth'
-import { INPUTS, idsOf } from '../engine/inputs'
+import { INPUTS, idsOf, leadOf } from '../engine/inputs'
 import { voidedOil } from '../engine/oil'
 import { PEOPLE } from '../engine/people'
 import { HOOKS, storeBackend } from '../engine/hooks'
@@ -280,11 +280,11 @@ describe('the List row, and the window it opens (the pencil editor\'s cases — 
     expect([...person().options].map(o => o.value), 'both are offered for a kind that may carry one').toEqual(expect.arrayContaining(['allavail', 'all']))
     await pick(person(), 'allavail')
     await save()
-    expect(live(r.iid).person, said.join(' | ')).toBe('allavail')
+    expect(leadOf(live(r.iid)), said.join(' | ')).toBe('allavail')
     await openRow(r.iid)
     await pick(person(), others()[1])
     await save()
-    expect(live(r.iid).person).toBe(others()[1])
+    expect(leadOf(live(r.iid))).toBe(others()[1])
   })
 
   /* ASTRA'S READ OF THE CODE (9 Oct 26): an edit keeps a request's "filed under Unavailable" — right for a man, and
@@ -307,7 +307,7 @@ describe('the List row, and the window it opens (the pencil editor\'s cases — 
       await openRow(r.iid)
       await pick(person(), ph)
       await save()
-      expect(live(r.iid).person, said.join(' | ')).toBe(ph)
+      expect(leadOf(live(r.iid)), said.join(' | ')).toBe(ph)
       expect(live(r.iid).acc, 'no longer under Unavailable').not.toBe('u')
     })
   }

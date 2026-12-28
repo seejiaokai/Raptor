@@ -4,7 +4,7 @@
    New file only — no source or existing test is touched. */
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { DAYS } from './data'
-import { INPUTS, DATES, inputCoversDate, inpId } from './inputs'
+import { INPUTS, DATES, inputCoversDate, inpId, leadOf } from './inputs'
 import { acceptInput, acceptedDay } from './slots'
 import { baseReset, rederive } from '../state/holderbase'
 import { validate } from './validate'
@@ -245,7 +245,7 @@ describe('gap (g): reassigning an accepted input to another person', () => {
     d.person = 'plasma'
     expect(commitInputEdit(r, d)).toBe(true)
     expect(r.acc).toBe('g')
-    expect(r.person).toBe('plasma')
+    expect(leadOf(r)).toBe('plasma')
     const rows = groundRowsWith(inpId(r))
     expect(rows.length).toBe(1)                         // no orphan under the old key
     expect(rows[0].r.who).toBe('plasma')               // the stable id (1C), cs 'Fable'
