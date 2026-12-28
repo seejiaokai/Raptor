@@ -162,6 +162,33 @@ describe('the keys by what shows now (D4347, D4723)', () => {
     to({ h: 17, grey: 2, scale: 100 }); expect(key('ArrowDown')).toBeCloseTo(15.4, 1)
     cleanup(); lays(true); to({ h: 40, grey: 2, amber: 3, scale: 100 }); expect(key('ArrowDown')).toBeCloseTo(41.4, 1)
   })
+  it('a browser that keeps whole pixels of the page, on a sharp screen: no key sticks, no line is gone by', () => {
+    lays(true)
+    const bad: string[] = []
+    for (const r of [Math.round, Math.floor, Math.ceil]) for (const h of [12.45, 18.45, 24.45, 33.45, 41.45]) for (const k of ['ArrowDown', 'PageDown', 'ArrowUp', 'PageUp']) {
+      to({ scale: 2, h, amber: 3, round: x => Math.min(r(x / 2), Math.floor(foot())) * 2 })
+      const down = k.endsWith('Down'), end = down ? Math.floor(foot()) : 0; at = snap(down ? 0 : foot())
+      const stops = [at]
+      for (let i = 0; i < 30; i++) { const was = at; key(k); if (at === was) break; stops.push(at) }
+      if (at !== end) bad.push(`${k}, ${h} tall, ${r.name}: stuck at ${at}`)
+      if (h > A + 1) for (const [a, b] of linesNow()) if (b! <= Math.floor(foot()) + h && !stops.some(y => y <= a! + 0.02 && y + h >= b! - 0.02)) bad.push(`${k}, ${h} tall, ${r.name}: the line at ${a!.toFixed(1)} never whole`)
+    }
+    expect(bad.slice(0, 12)).toEqual([])
+  })
+  it('a page up is never less than an arrow up, and keeps a line that was whole where more than four show', () => {
+    lays(false)
+    const bad: string[] = [], whole = (y: number, h: number) => linesNow().flatMap(([a, b], i) => a! >= y - 0.02 && b! <= y + h + 0.02 ? [i] : [])
+    for (const scale of [2 / 3, 1.25]) for (const h of [18.45, 34.95, 47, 63.55, 81.15, 88.85]) for (let s = 1; s < 12 * G - h; s += 7.3) {
+      to({ scale, h, grey: 12 }); const from = snap(s)
+      at = from; key('ArrowUp'); const arrow = at
+      at = from; key('PageUp')
+      const what = `from ${from.toFixed(2)}, ${h} tall, zoom ${scale.toFixed(2)}: arrow ${arrow.toFixed(2)}, page ${at.toFixed(2)}`
+      if (at > arrow + 0.02) bad.push('less than an arrow, ' + what)
+      const had = whole(from, h), has = whole(at, h)
+      if (h > 4 * G + 2 && had.length && !had.some(i => has.includes(i))) bad.push('kept no line, ' + what)
+    }
+    expect(bad.slice(0, 6)).toEqual([])
+  })
   it.each([[5, 0], [40, 0], [1, 2], [2, 3]])('%i grey and %i amber lines: from everywhere, by every key, at each zoom and rounding, nothing is gone by', (grey, amber) => {
     lays(amber > 0)
     const bad: string[] = []
@@ -176,7 +203,7 @@ describe('the keys by what shows now (D4347, D4723)', () => {
         for (let i = 0; i < 400; i++) { const was = at; key(k); if (at === was) break; if ((at - was) * way < 0) bad.push(`${k} went back at ${was}`); stops.push(at) }
         const end = way > 0 ? snap(foot()) : 0, what = `${k} from ${from.toFixed(2)}, ${h} tall, zoom ${scale.toFixed(2)}, ${round.name}`
         if (Math.abs(at - end) > 0.02) bad.push(`${what}: stuck at ${at}`)
-        if (h < A + spot) continue                                      // (no place shows a whole line: gone by, or the end not reached, is told above)
+        if (h < A + spot) continue                                      // (less than a pixel over a line, or lower: no place may show it whole; the end not reached is told above)
         for (const [a, b] of all) if (way > 0 ? b! > from + h + 0.02 && a! < end + h - spot * 2 : a! < from - 0.02) {
           if (way > 0 && b! > end + h + 0.02) continue                  // (the last line, where the browser rounds the end itself short)
           if (!stops.some(y => y <= a! + 0.02 && y + h >= b! - 0.02)) bad.push(`${what}: the line at ${a!.toFixed(1)} never whole`)
