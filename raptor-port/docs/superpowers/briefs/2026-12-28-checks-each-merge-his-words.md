@@ -38,3 +38,7 @@ Passed to both planners. Pro is $4 a month (his picture of GitHub's page), not y
 > Pro is on, can the other chats make use of the benefits already? while we work on shortening the timing and priortise the areas we can skip checks
 
 **GitHub Pro is on (28 Dec 26).** This ends the free-plan half of D4631. The rule is written with his answers to the plan's choices, at the end of this round of questions (D4172). Its other half (the longest test files not split) and D1089 (areas are not skipped) stand until he chooses; he has asked that what can be skipped comes first.
+
+> ohh u are saying most of the checks found the fault elsewhere so far on our jobs?
+
+**What the 24 failed pull request runs of 26 to 28 Dec caught** (read by chat 631 from each run's own record; sorted by the failing test's name and by what the branch changed next, so close, not proved one by one; the list: `D:/raptor-work/631/failed-24-runs.txt`): the project's own code rules, 8 (runs 51971454624, 51994395775, 51998155270, 52062614216, 52110144647, 52135115210, 52171757891, 52178837517); the app not as a test expects, about 8 (52102984647, 52158727380, 52164306538, 52174143261, 52191026628, 52193144813, 52205669930, 52216583655), most in the job's own part, one or two elsewhere (52164306538 the clearest: "Sort all", on a published-record job); probably an unsteady test, about 8 (51981164587, 51989200324, 52018703367, 52067014252, 52117836634, 52157600461, 52168030012, 52229254788).
