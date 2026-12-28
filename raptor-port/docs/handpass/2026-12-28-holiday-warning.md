@@ -80,14 +80,31 @@ inside the foot at both heights. A preset pressed with the calendar up scrolls n
 
 | # | Found by | What | Disposition |
 |---|---|---|---|
-| F5 | e, three fresh worlds; the host opened its pictures and measured it again in chat 639 | Phone 700 or 760 high, the Holidays form: the green line, every refusal and "it is kept" stand under the form's held foot, wholly out of sight; Save seems to do nothing. OLDER in its place, but it defeats this job there | STOPPED by D4597, told to him; drawn as Q4 of his page (`docs/mock/2026-12-28-holiday-foot/`), his answer awaited |
-| F6 | e, twice of two; the host again in chat 639 | Phone 874 high: a second tap on Save 0.15 s after the first, near its top edge, lands on "Create the 2028 leave period" and makes it | goes with Q4 |
-| F3 | h, m | Desktop 864 high, and a phone 874 high: "it is kept" or its button cut off by the form's foot. OLDER | goes with Q4 |
-| F1 | h, m | "Saved: Two, Fri 17 Jul." stays after that holiday is undone or deleted. OLDER; the form's one row again, so by D4597 told to him first | his answer awaited |
-| F2 | m | On a phone, Save turning into the wait lifts the dates 31 px, once a form | goes with Q4 |
+| F5 | e, three fresh worlds; the host opened its pictures and measured it again in chat 639 | Phone 700 or 760 high, the Holidays form: the green line, every refusal and "it is kept" stand under the form's held foot, wholly out of sight; Save seems to do nothing. OLDER in its place, but it defeats this job there | STOPPED by D4597, told to him; drawn as Q4 of his page (`docs/mock/2026-12-28-holiday-foot/`); he took it (D4741), built, walked again below: cured |
+| F6 | e, twice of two; the host again in chat 639 | Phone 874 high: a second tap on Save 0.15 s after the first, near its top edge, lands on "Create the 2028 leave period" and makes it | goes with Q4: cured |
+| F3 | h, m | Desktop 864 high, and a phone 874 high: "it is kept" or its button cut off by the form's foot. OLDER | goes with Q4: cured |
+| F1 | h, m | "Saved: Two, Fri 17 Jul." stays after that holiday is undone or deleted. OLDER; the form's one row again, so by D4597 told to him first | his D4741: cured |
+| F2 | m | On a phone, Save turning into the wait lifts the dates 31 px, once a form | goes with Q4: cured |
 | F4, F7 and the leads | h, e, m | OLDER, small | filed, [EVENT-WINDOW-LEADS] (12) to (15) |
 
+**The walk of his answers (chat 639), D4740 to D4742 as built** (`a06f528ee0`, two fresh Opus in Claude's cloud at once, blind to each other, thinking high, 28 Dec 26, 22:05 to about 23:00): **16 of 16 scenarios held, SIGNED OFF by the first walker.** 1,848 pictures, no
+error in the page. Scenarios: `parts/2026-12-28-holiday-warning-scenarios-639.md`; reports: `parts/2026-12-28-holiday-warning-walk-639-p.md`, `-q.md`; pictures `D:/raptor-work/639/walks/2026-12-28-holiday-warning-p/`, `-q/`; the deciding ones opened by the host. The
+Holidays form's dates, Save and window were measured at 251 presses by the second walker alone: none moved by a pixel. F1, F2, F3, F5 and F6 were each pressed again and are gone, at 402 x 700, 760 and 874 and on a desktop.
+
+| Found by | What | Disposition |
+|---|---|---|
+| the host, before the walk | A phone held sideways: a holiday kept waiting said more than the whole form is tall, so no box and no date could be reached, and Save was cut off. NEW, of this round | cured, red first (`e2e/leavewar.spec.ts`, "held sideways"), walked in P7: under 500 px high the messages scroll inside their own place. It departs from D4741's "always in sight": to be put to him with its picture |
+| the host, on his PC | A 40-letter name with no space in it slid the form sideways under "Saved: …" | cured, red first (the same file); looked at again on the mended build |
+| GitHub's full run 52307373152 | An older test looked for the form's stuck foot under its old name | the test names the new one; what it asks is unchanged |
+| p, q | OLDER, small: "Save and add another" pressed twice quickly answers "Pick its day …" in red though it saved, once; a holiday saved in another year than the list shows closes the form with no word; a second quick press on "Create the 2028 leave period" opens a day's window behind | filed, [EVENT-WINDOW-LEADS] (16) to (18) |
+| p, q | Not faults: a name alone typed in the event window closes unasked (one box, D3613); a holiday taken off a published day leaves its OIL until it is published again, which the day itself says (D2004); the same day made a holiday twice changes no OIL | none |
+
+**Turned, for D4503:** the words (D4740 for D4215); the room under the form's calendar (D4741); the event window's room when silent (D4742); the refusal's sentence where the dates make two parts (D4741).
+
 ## 7. The drawing beside the build
+**His answers' drawing** (`docs/mock/2026-12-28-holiday-foot/`), laid beside the built form at 402 x 700, 402 x 874 and 1536 x 864 (`D:/raptor-work/639/build/`): the phones match; on the desktop the empty space above the buttons is 52 px, as before this round, where the drawing's
+picture had 42. Long names, a long period's name and ten days named were looked at for fit on both.
+
 **Pictures kept** (`kept/2026-12-28-holiday-warning/`, D3391): the everyday Holidays form with five days named; the event window for one day, as drawn; the window with the calendar up, no line and then five days, the dates in the same place (phone); the same at an iPhone browser's height, after his own swipe up to the presets (Save a swipe below, filed).
 
 **With the calendar up the line stands above the calendar, which his drawing did not show** (it has one day and no calendar, and is built as drawn). Under the calendar, just above Save, the line's coming moved the dates 52 px, a whole row, between two taps on a phone. A first

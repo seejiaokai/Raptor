@@ -134,7 +134,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [DATA-CLEAR-NAMES-SQN] — Admin → Data's clear names the squadron in view (his D4218).
 - [LW-PH-EVENT-WARNS] — the Leave War's public-holiday event says before Save which days are already published (his D4740, D4742); pull request 1092.
 - [EVENT-WINDOW-SAVE-FOOT] — the Leave War's event window: Save held at the window's foot (his D4743); drawn and shown to him first.
-- [EVENT-WINDOW-LEADS] — making a public holiday, fifteen small things the holiday warning's walk and reads met: an Off day named PH stays one, a refusal that outlives its cause, Save just out of sight on a phone with Other… and a range (chat 623, 28 Dec 26).
+- [EVENT-WINDOW-LEADS] — making a public holiday, eighteen small things the holiday warning's walk and reads met: an Off day named PH stays one, a refusal that outlives its cause, Save just out of sight on a phone with Other… and a range (chat 623, 28 Dec 26).
 - [PH-MOVE-IMPORT-WARNS] — the same green words before a public holiday is moved, imported or made by a preset (his D4671); drawn and shown to him first.
 - [OWN-ROW-PHONE-LINE] — a phone tap on one's own row on Admin → Users shows why it does not open (his D4221).
 - [HOLIDAY-WARNING-WORDS] — the holiday warning's new words, and the Holidays form's messages held above its buttons (his D4740, D4741); pull request 1092.
@@ -4818,6 +4818,9 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 13. **The Holidays form lost behind the Calendar window on a phone:** the form dragged down by its title, one press in the Calendar window brings that window in front and covers the form whole; **+ Add** then opens an empty form, or asks "Discard what you typed?". Walkers e and m, chat 636.
 14. **A holiday sheet's row "9/8" is told "Write it as 2028-08-09."** while 2026 is on screen and the sheet holds 2026 rows too: copied as told, the holiday lands two years late (`leavewar/engine/holidaysheet.ts`, the sheet's most common year).
 15. **The older twin of the new refusal** ("Those dates run past 31 Jan 28, the end of the leave period "January" — add each part to its own period."): straight marks, a dash, no parts named. To take the new sentence's style in the same round, shown to him.
+16. **"Save and add another" pressed twice quickly says the save failed:** the holiday is saved once, but the second press finds an empty form and puts "Pick its day — or its first and last day — on the calendar." in red where "Saved: Four, Mon 20 Jul." stood (walk q, chat 639). Cure to weigh: a Save with nothing changed since the last one takes nothing down.
+17. **A holiday saved in another year than the list shows is saved without a word:** the form closes and the list beside it still shows 2026, for a plain Save and for one that waited (then "Save and add another" closes the form too). Walks p and q, chat 639. Cure to weigh, drawn first: the list turns to the holiday's year.
+18. **A second quick press on "Create the 2028 leave period" falls through the closed form** and opens a day's window on the Inputs calendar behind (a desktop; nothing is changed). Walk p, chat 639.
 **Place:** (1), (7) and (8) first, with the next Leave War batch; the rest with it.
 
 ### [EVENT-WINDOW-SAVE-FOOT] The Leave War's event window: Save held at the window's foot (his D4743) (28 Dec 26, chat 639) — OPEN, to draw first, then build
