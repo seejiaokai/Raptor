@@ -17,7 +17,7 @@ const parts = (ids: readonly string[]) => ({
 
 /** Whom this save would take off the input as it stands, and must ask about first; [] where it asks nothing: an input of one person (to
  *  hand it to another is no taking off), nobody off, or one alone whom he unpicked himself. Two or more are always asked about, ALL
- *  AVAIL or ALL counting as one; one alone where the "Several people" switch dropped him (`switched`), for that press names nobody. */
+ *  AVAIL or ALL counting as one; one alone where the "Several people" switch, or the one-person list after it, dropped him (`switched`), for that press does not name him. */
 export function offAsked(r: any, picks: readonly string[], switched: readonly string[]): string[] {
   const has = r ? idsOf(r).map(String) : [], keep = new Set(picks.map(String)), sw = new Set(switched)
   if (has.length < 2) return []
@@ -27,11 +27,11 @@ export function offAsked(r: any, picks: readonly string[], switched: readonly st
 
 /** …AND WHOM THE SWITCH DROPPED, kept as he picks: turned off, it drops all but the first, and a name then chosen from the list drops the one
  *  before it. Picked again, by whatever way, he is dropped no more; one unpicked with the switch on never was.
- *  ONLY A PRESS OF THE SWITCH ITSELF (`says`; 29 Dec 26): the picker's own correction leaves the one-person list too and was taken for it, so
- *  "Take ALL AVAIL out" was asked again at "Save". One that names who goes drops nobody unseen; one that names who alone stays
- *  speaks for everybody else, whoever the switch had dropped too. */
+ *  THE PICKER'S OWN CORRECTION IS NOT THE SWITCH (`says`; 29 Dec 26): taken for it, "Take ALL AVAIL out" was asked again at "Save". One that
+ *  names who goes drops nobody unseen; one that names who alone stays speaks for everybody else, whoever the switch had dropped too.
+ *  THE ONE-PERSON LIST EITHER LEAVES (`off`) IS THE SAME LIST: a name chosen from it says nothing of the one it drops, so he is asked about. */
 export function switchDrops(was: readonly string[], now: readonly string[], sevNow: boolean, sw: { off: boolean; out: readonly string[] }, says?: PickPress): { off: boolean; out: string[] } {
-  const off = !sevNow && (sw.off || says === 'switch'), here = new Set(now)
+  const off = !sevNow && (sw.off || !!says), here = new Set(now)
   const unseen = off && (says === 'switch' || !says)
   const out = says === 'only' ? [] : unseen ? [...new Set([...sw.out, ...was])] : [...sw.out]
   return { off, out: out.filter(p => !here.has(p)) }

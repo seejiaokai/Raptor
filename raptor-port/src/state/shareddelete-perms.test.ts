@@ -2,7 +2,8 @@
 /* WHO MAY CHANGE OR DELETE A SHARED INPUT, ONCE THE LOCK IS GONE ([ASTRA-LOOK-BACK-FAULTS] R7-1; the plan
    docs/superpowers/plans/2026-12-24-lookback-accounts-fix-plan.md §2a). His rulings:
    D4239 — whoever filed a shared input and a scheduler change or delete it, also after a scheduler has added people to
-           it; everyone else in it only takes himself out (until then a scheduler's add took the filer's right away);
+           it (until then a scheduler's add took the filer's right away);
+   D4760 — so does everyone named in it, for the kinds a member files for others, with the switch on (29 Dec 26);
    D4492 — whoever filed it stays its filer after taking himself out of it, even where a scheduler has added someone.
    What stays, each with its case here: the kinds and the members' switch (D655, D658), where a scheduler moved it
    (D1388, D1398), a scheduler who takes the filer out becomes its filer (D759 reading 7), the one person left in it who

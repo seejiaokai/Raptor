@@ -62,11 +62,52 @@ describe('D4761 — when it is asked, and who comes back', () => {
   })
   it('a press that says who goes drops nobody unseen; one that says who alone stays speaks for everybody else, whoever the switch dropped too', () => {
     const none = { off: false, out: [] }
-    expect(switchDrops([HEX, AVAIL], [HEX], false, none, 'out')).toEqual(none)
-    expect(switchDrops([HEX, TALLY], [HEX], false, none, 'only')).toEqual(none)
+    expect(switchDrops([HEX, AVAIL], [HEX], false, none, 'out')).toEqual({ off: true, out: [] })
+    expect(switchDrops([HEX, TALLY], [HEX], false, none, 'only')).toEqual({ off: true, out: [] })
     expect(switchDrops([HEX, AVAIL], [HEX], false, { off: false, out: [TALLY] }, 'out').out).toEqual([TALLY])
     expect(switchDrops([HEX, OUTLAW], [HEX], false, { off: false, out: [TALLY] }, 'only').out).toEqual([])
-    expect(switchDrops([HEX], [TALLY], false, none).out, 'the list after such a press is not the switch’s').toEqual([])
+    /* the list such a press leaves drops the one before unseen, as after the switch (D4761; the code read of 29 Dec 26) */
+    for (const says of ['out', 'only'] as const) expect(switchDrops([HEX], [TALLY], false, switchDrops([HEX, AVAIL], [HEX], false, none, says)).out, says).toEqual([HEX])
+  })
+  it('every order of switch, correction, list, face and "Keep them": whoever no press named is asked about, and nobody one named', () => {
+    const REC = [HEX, TALLY, AVAIL], WHO = [...REC, DRIFTER]
+    /* `unseen`: worked out from the presses alone — who left by one that did not name him, and has not been back */
+    interface S { ppl: string[]; sev: boolean; sw: { off: boolean; out: string[] }; unseen: string[]; how: string }
+    const step = (s: S, how: string, ppl: string[], sev: boolean, names: 'nobody' | 'who goes' | 'who stays', says?: 'switch' | 'out' | 'only'): S => {
+      const left = names === 'nobody' ? s.ppl : []
+      const unseen = names === 'who stays' ? [] : [...new Set([...s.unseen, ...left])].filter(p => !ppl.includes(p))
+      return { ppl, sev, sw: switchDrops(s.ppl, ppl, sev, s.sw, says), unseen, how: `${s.how}, ${how}` }
+    }
+    /** every press the picker offers (PeoplePick.tsx) */
+    const next = (s: S): S[] => {
+      const to = [step(s, 'the switch', s.sev ? s.ppl.slice(0, 1) : s.ppl, !s.sev, 'nobody', 'switch')]
+      if (!s.sev) return [...to, ...WHO.filter(p => p !== s.ppl[0]).map(p => step(s, `list ${p}`, [p], false, 'nobody'))]
+      for (const p of WHO) {
+        const on = s.ppl.includes(p)
+        if (!on || s.ppl.length > 1) to.push(step(s, `face ${p}`, on ? s.ppl.filter(x => x !== p) : [...s.ppl, p], true, 'who goes'))
+      }
+      if (s.ppl.length > 1) {
+        const rest = s.ppl.filter(p => p !== AVAIL)
+        if (rest.length < s.ppl.length) to.push(step(s, 'out', rest, rest.length > 1, 'who goes', 'out'))
+        to.push(step(s, 'only', s.ppl.slice(0, 1), false, 'who stays', 'only'))
+      }
+      const off = offAsked(rec(...REC), s.ppl, s.sw.out)
+      return off.length ? [...to, step(s, 'Keep them', keptPeople(s.ppl, off), true, 'who goes')] : to
+    }
+    const key = (s: S): string => JSON.stringify([s.ppl, s.sev, s.sw.off, [...s.sw.out].sort(), [...s.unseen].sort()])
+    let edge: S[] = [{ ppl: REC, sev: true, sw: { off: false, out: [] }, unseen: [], how: 'opened' }]
+    const met = new Set(edge.map(key)), wrong: string[] = []
+    while (edge.length) {
+      const more: S[] = []
+      for (const t of edge.flatMap(next)) {
+        const gone = REC.filter(p => !t.ppl.includes(p)), asks = gone.length > 1 || gone.some(p => t.unseen.includes(p))
+        if (JSON.stringify(offAsked(rec(...REC), t.ppl, t.sw.out)) !== JSON.stringify(asks ? gone : [])) wrong.push(t.how)
+        else if (!met.has(key(t))) { met.add(key(t)); more.push(t) }
+      }
+      edge = more
+    }
+    expect(wrong.slice(0, 5)).toEqual([])
+    expect(met.size, 'the premise: they were walked').toBeGreaterThan(100)
   })
   it('kept beside anyone new; ALL AVAIL and ALL never both (D753)', () => {
     expect(keptPeople([HEX, TRIDENT], [TALLY, DRIFTER])).toEqual([HEX, TRIDENT, TALLY, DRIFTER])

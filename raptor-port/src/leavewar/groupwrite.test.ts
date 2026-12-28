@@ -10,9 +10,10 @@
    late date (`mod`) and ONE OIL answer (`oil`). What each man's day reads of it is one LINE a named person
    (`inputLines`). The assertions keep their substance — one command, one Undo step, who placed it and when, what is
    late, what a refusal says — and say so where a ruling CHANGED the rule itself:
-     D762 — one OIL answer for everyone in an input, given by whoever filed it or an admin; no man gives his own;
-     D763 — a person in a shared input he did not file adds nobody (he may always take himself out);
-     D755 (3) — once a scheduler has put someone in, changing it for everyone is the scheduler's;
+     D762 — one OIL answer for everyone in an input; no man gives his own;
+     D4760 — it is changed, added to and answered for by whoever filed it, everyone named in it and an admin (D763 had a
+             person who did not file it add nobody), and he may always take himself out;
+     D4239 — also after a scheduler has put someone in (D755 (3) had made it the scheduler's then);
      D759 reading 4 — a change to one man's part alone gives him an input of his own (it "left the entry" by itself).
 
    NOT REPEATED HERE — pinned by the two worked files of that build, leavewar/onerecord-write.test.ts and

@@ -136,6 +136,17 @@ describe('a press that says who goes, or who alone stays, asks nothing for one; 
     await only(HEX, TALLY); expect([card(), inIt(), win()]).toEqual([null, [HEX], null])
     await only(HEX, TALLY, OUTLAW); expect([card()![0], inIt().length]).toEqual(['Take Outlaw and Tally off this input?', 3])
   })
+  it('the one-name list such a press leaves: another chosen from it drops the first unseen, so he is asked about, as after the switch', async () => {
+    filed('ranger', [HEX, TALLY]); await open('saber'); await kind('OML'); await fix('Keep Hex only'); await kind('Meeting')
+    await choose(TALLY); await save()
+    expect([card(), inIt()]).toEqual([['Take Hex off this input?', '', 'Take Hex off / Keep Hex'], [HEX, TALLY]])
+    filed('ranger', [HEX, AVAIL]); await open('saber')
+    await press($('#inpEdCal [data-iso="2026-07-21"]'), '21 Jul'); await press($('#inpEdCal [data-iso="2026-07-23"]'), '23 Jul')
+    await fix('Take ALL AVAIL out')
+    await press($('#inpEdCal [data-iso="2026-07-21"]'), '21 Jul'); await press($('#inpEdCal [data-iso="2026-07-21"]'), '21 Jul, alone')
+    await choose(AVAIL); await save()
+    expect([card()?.[0], inIt()]).toEqual(['Take Hex off this input?', [HEX, AVAIL]])
+  })
   it('one the switch dropped is still asked about after "Take ALL AVAIL out", which does not name him', async () => {
     filed('ranger', [HEX, TALLY]); await open('saber'); await several(); await several(); await tap(AVAIL)
     await press($('#inpEdCal [data-iso="2026-07-21"]'), '21 Jul'); await press($('#inpEdCal [data-iso="2026-07-23"]'), '23 Jul')
@@ -225,6 +236,14 @@ describe('the note after "Keep them" goes the moment what it speaks of is over; 
     await tap(DRIFTER); expect(up(), 'and unpicked').toBe(YET)
     await tap(TALLY); expect([!!win(), up()]).toEqual([true, null])
     await kept(); await several(); expect([!!win(), up()]).toEqual([true, null])
+  })
+  it('his last typing taken back while it says "Nothing is saved yet.": over with it; not while something else differs, nor a note that never said it, nor one raised since', async () => {
+    await kept(); await tap(DRIFTER); await type('#inpEditRmk', ''); expect(up(), 'Drifter is still not saved').toBe(YET)
+    await tap(DRIFTER); expect([!!win(), lit(), up()]).toEqual([true, sorted([HEX, OUTLAW, TALLY]), null])
+    await press(tid('win-inputedit-x'), 'the ✕'); expect(win(), 'the premise: nothing was left to save').toBeNull()
+    filed('ranger', [HEX, TALLY]); await open('hex'); await several(); await save(); await keep()
+    await type('#inpEditRmk', 'Room 4'); await type('#inpEditRmk', ''); expect(up()).toBe('Tally is picked again.')
+    await kept(); await doing(() => HOOKS.toast('Another note', 'ok')); await type('#inpEditRmk', ''); expect(up()).toBe('Another note')
   })
   it('the input saved by another door behind the window', async () => {
     await kept(); await doing(() => { expect(behind(inIt(), { start: '2026-07-22' })).toBe(true) })

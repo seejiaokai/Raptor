@@ -13,7 +13,7 @@
    its list (who put HIM in, and when). A hand-made record is written as the app writes one now (`rec`); `oldRec` is a
    record as it was stored BEFORE the build, which still reads as a one-person input and is judged by the same gate
    (D759 reading 10, D56). Where a ruling changed the rule itself the case says so:
-     D763 — who is in an input is changed only by whoever filed it or by a scheduler: a person who did not file it
+     D763, D4760 — who is in an input is changed only by whoever filed it, those named in it or a scheduler: anyone else
             adds nobody; its filer changes who is in it, each entry in his own name;
      D4239 — whoever filed it and a scheduler change or delete it, also after a scheduler has added people to it;
      D762 — one OIL answer for everyone in an input (the cases here are inputs of ONE person, whose own request it is).
@@ -331,10 +331,10 @@ describe('who placed it is never forged — on his own records too, with the swi
     expect(peopleOf(byId(id))[0], 'who put HIM in is unchanged — Saber').toEqual(was.people[0])
   })
   /* THE RULE CHANGED (owner D763, 11 Oct 26: "a person who is in a shared input he did not file does not add anyone to
-     it" — and still less a person who is not in it). This case had Ranger add Hex to OUTLAW's entry, in his own name
+     it" — one named in it does since D4760 — and still less a person who is not in it). This case had Ranger add Hex to OUTLAW's entry, in his own name
      with Outlaw kept as the entry's filer, and pass. He is refused now, in either shape; the entry's filer adds the man
      himself — and the whole of it is still his to change. */
-  it('a man is added to an input only by whoever filed it (or a scheduler): another member adds nobody to it, in his own name or the filer\'s (D763)', () => {
+  it('a man is added to an input only by whoever filed it, one named in it or a scheduler: a member not in it adds nobody to it, in his own name or the filer\'s (D763, D4760)', () => {
     outlaw()
     expect(add('casper', 'Meeting', TUE)).toBe(true)
     const id = one('casper').iid, was = copy(one('casper'))

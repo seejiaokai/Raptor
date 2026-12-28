@@ -9,7 +9,7 @@
            put them there, whether the input began with one person or several — is in the input"; (4) a drop that cannot
            apply is refused with its reason;
    D757 — the walk-through: "ALL AVAIL stays when anyone leaves";
-   D762 — one OIL answer for everyone in it; D763 — who is in it is changed by whoever filed it or a scheduler;
+   D762 — one OIL answer for everyone in it; D763, D4760 — who is in it is changed by whoever filed it, everyone named in it or a scheduler;
    D702 — members may choose it too; D271 — once on a row.
    And his question of 11 Oct 26, which the plan carries as T1: "will an input that has all avail vs an initial input
    that has just a person and an all avail was put on it and the initial person removed show the same in schedule and

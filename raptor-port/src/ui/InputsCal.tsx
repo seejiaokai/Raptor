@@ -966,6 +966,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
       /* found again by its id: an Undo under the open question may have handed back another object for the same input */
       const live = liveOf(it.rows[0])
       if (live && askedOf(live) !== askedWho.current) return
+      const w = openWinOf(live)      // that input's own window open: its delete, so it closes and says one thing (29 Dec 26)
       if (it.people.length > 1) {
         /* THE QUESTION'S INTENT IS READ FIRST, AND DECIDES (`askedAll`; Astra's read of this batch, 10 Oct 26 — finding 1).
            Asked about EVERYONE: everyone goes if that is still his to do, else it is refused in words — never turned
@@ -974,9 +975,10 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
            into a delete of the whole input. */
         /* (gone meanwhile, or no longer his to delete: removeInput says so. HE TAKES HIMSELF OUT: the one change a person in an
            input may always make, D755 (3); the input goes on for the others. Both bodies: ui/shareddelete-model.ts) */
-        if (askedAll.current) deleteForAll(it.rows[0]); else leave(it.rows[0])
+        if (!askedAll.current) leave(it.rows[0]); else if (w) w.del(); else deleteForAll(it.rows[0])
         return
       }
+      if (w) { w.del(); return }
       /* in one batch with the rules' own words, as the window's delete (ui/inputedit.tsx delNow) */
       HOOKS.toastBatch(() => { if (live && removeInput(live)) HOOKS.toast('Input deleted', 'ok') })
     }

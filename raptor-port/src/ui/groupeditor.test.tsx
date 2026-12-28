@@ -20,7 +20,8 @@
      D762 — the OIL question has ONE answer, for everyone in the input; no man in it gives an answer of his own ("Your
             OIL" is gone from the window), so "one man has said No for himself" cannot be set up any more;
      D755 (1) — someone added to an input follows the answer it carries; nothing is asked for him where it is answered;
-     D763 / D755 (3) — a person in an input he did not file may take himself out and nothing else. */
+     D755 (3) — a person in an input he did not file may always take himself out;
+     D4760 (29 Dec 26) — and change it for everyone, which D763 had refused him. */
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'

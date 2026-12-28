@@ -16,7 +16,8 @@ import { lineOpens } from '../ui/topstate'
 import { globalRedo, globalUndo } from '../undo'
 import { oilAskPlan } from '../leavewar/sync'
 import { setOilPlan } from './inputgate-hook'
-import { NOTICES, oilTold } from './notices'
+import { NOTICES, noticesFor, oilTold } from './notices'
+import { isUnread } from './noticeseen'
 import { writeInputs } from './store'
 
 withThird()
@@ -53,11 +54,16 @@ describe('an OIL answer given or changed is told, on an input of one person or o
     duty({ [SAT]: 1, [SUN]: 0 }, TWO); expect(reads({}, { [SUN]: 1 })).toEqual(['OIL answer changed to Yes · Outlaw'])
     expect(reads({}, { [SAT]: 0 })).toEqual(['OIL answer changed · Outlaw'])
   })
-  it('a line he has not read stays word for word as a later save adds its own, joined to nothing (plan §7.4)', () => {
+  it('a line he has not read stays in his bell, unread and word for word, as each later save adds its own, joined to nothing (plan §7.4)', () => {
     duty(); save('outlaw', {}, { [SAT]: 0.5 })
-    const first = NOTICES.filter(n => n.to === HEX).map(n => JSON.stringify(n))
+    const first = NOTICES.filter(n => n.to === HEX).map(n => JSON.stringify(n)), id = NOTICES.find(n => n.to === HEX)!.id
+    /** that line in the list his bell draws: is it unread by him? */
+    const unread = (): boolean[] => noticesFor(HEX).filter(n => n.id === id).map(n => isUnread(n, HEX))
+    expect(unread()).toEqual([true])
     signInAs('ranger'); expect(commitInput(the(), { ...draftOf(the()), remarks: 'Bring ID' }, [HEX, OUTLAW], { oil: { [SAT]: 0 } })).toBe(true)
+    expect(unread(), 'after the change').toEqual([true])
     signInAs('ranger'); expect(commitInput(the(), draftOf(the()), [OUTLAW])).toBe(true)
+    expect(unread(), 'after he is taken off').toEqual([true])
     expect([first.length, JSON.stringify(NOTICES.filter(n => n.to === HEX)[0])]).toEqual([1, first[0]])
     expect(told(HEX)).toEqual(['OIL answered: Yes · Outlaw', 'OIL answer changed to No, remark changed · Ranger', 'You were taken off · Ranger'])
   })

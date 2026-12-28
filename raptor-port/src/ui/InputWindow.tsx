@@ -352,7 +352,7 @@ export function InputEditor() {
   const saveBtn = useRef<HTMLButtonElement>(null)
   const saidKept = useRef<string[] | null>(null)
   /* …and that note while it may still be up: which note it is, whom it names, and the window it was said in */
-  const keptUp = useRef<{ note: number; back: string[]; rec: any; win: boolean } | null>(null)
+  const keptUp = useRef<{ note: number; back: string[]; rec: any; win: boolean; yet: boolean } | null>(null)
   const endKept = () => { if (keptUp.current) endToast(keptUp.current.note); keptUp.current = null }
   /* a saved shared input's dates, being re-picked in the window (D681): true between the tap for the new start and the
      tap for the new end — see `datesHere`, below */
@@ -977,13 +977,14 @@ export function InputEditor() {
      "NOTHING IS SAVED YET." ONLY WHERE SOMETHING IS NOT, asked here as the window's ✕ asks it, of the form as it now stands: ALL AVAIL coming
      back takes "Goes to" off the form, and with it what may have been his one other change (the code read of 29 Dec 26).
      IT GOES THE MOMENT WHAT IT SPEAKS OF IS OVER (the walks of 29 Dec 26: "Nothing is saved yet." stood on over an input just saved): the window closed,
-     carried to another page or given another input, or one it names picked no more. That note alone, never one raised since (endToast).
+     carried to another page or given another input, or one it names picked no more; and one that said "Nothing is saved yet." with the last
+     thing not saved (`yet`: he clears the remark he had typed). That note alone, never one raised since (endToast).
      (`shown`, not `r`: for one paint `r` can be another input asked for over unsaved work) */
   useEffect(() => {
     const k = keptUp.current
     if (!k) return
     const here = new Set(ppl)
-    if (!open || win !== k.win || shown.current?.iid !== k.rec || k.back.some(p => !here.has(p))) endKept()
+    if (!open || win !== k.win || shown.current?.iid !== k.rec || k.back.some(p => !here.has(p)) || (k.yet && !unsavedNow())) endKept()
   })
   useEffect(() => {
     const back = saidKept.current, pp = back && box.current?.querySelector('[data-testid="pp"]')
@@ -993,7 +994,8 @@ export function InputEditor() {
     const lo = s && !s.isDoc ? s.el.getBoundingClientRect().top : 0, hi = Math.min(s && !s.isDoc ? s.el.getBoundingClientRect().bottom : window.innerHeight, bar && bar.height ? bar.top : Infinity)
     const row = pp ? [pp.querySelector('.pp-top'), ...back.map(p => pp.querySelector(`[data-pp="${CSS.escape(p)}"], [data-ph="${CSS.escape(p)}"]`))] : []
     const seen = row.length > 0 && row.every(e => { const b = e?.getBoundingClientRect(); return !!b && b.height > 0 && b.top >= lo - 1 && b.bottom <= hi + 1 })
-    if (!seen) keptUp.current = { back, rec: shown.current?.iid, win, note: toastAt(keptNote(back, unsavedNow()), { under: () => box.current?.closest('.floatwin')?.querySelector<HTMLElement>('.win-bar') ?? box.current?.querySelector<HTMLElement>('.airpop-head') ?? null, edge: 'left', below: 'self', title: true }, 'ok') }
+    const yet = unsavedNow()
+    if (!seen) keptUp.current = { back, rec: shown.current?.iid, win, yet, note: toastAt(keptNote(back, yet), { under: () => box.current?.closest('.floatwin')?.querySelector<HTMLElement>('.win-bar') ?? box.current?.querySelector<HTMLElement>('.airpop-head') ?? null, edge: 'left', below: 'self', title: true }, 'ok') }
   })
   const save = (skipDoc = false, agreed: Agreed = []) => {
     /* PRESSING ADD CLOSES "CLOSE IT AND LOSE THEM?" AT ONCE (his D3287, 4 Dec 26 — question F37's A: "You chose to add, so
@@ -1175,10 +1177,10 @@ export function InputEditor() {
   const inIt = recPpl.length > 1 && recPpl.some(p => isMe(p))
   /* …and leaving it would lose what he has not saved, for the right to save it goes with him */
   const losesWork = inIt && !readOnly && unsavedNow() && !keepsAfterLeaving(r)
-  /* …said, and done, by the opened day's own question about this input too (ui/InputsCal.tsx) */
+  /* …said, and done, by the opened day's own question about this input too (ui/InputsCal.tsx), and its delete, whoever may press it there */
   useLayoutEffect(() => {
-    if (!open || !win || held || !inIt || r?.iid == null) return
-    setOpenWin({ iid: String(r.iid), loses: losesWork, meOut })
+    if (!open || !win || held || isNew || r?.iid == null) return
+    setOpenWin({ iid: String(r.iid), loses: losesWork, meOut, del: recPpl.length > 1 ? delEntry : delNow })
     return () => setOpenWin(null)
   })
   /* THE DATES OF A SAVED SHARED INPUT ARE CHANGED HERE (owner D681, 9 Oct 26 — `[CAL-SHARED-DATES]`, found by Astra's

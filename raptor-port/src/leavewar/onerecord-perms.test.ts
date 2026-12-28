@@ -6,17 +6,17 @@
               he has added others, ended with D4239);
    D4239 — whoever filed it and a scheduler change or delete it, also after a scheduler has added people to it;
    D4492 — whoever filed it stays its filer after taking himself out of it;
-   D762 — one OIL answer for everyone in an input, given by whoever filed it or an admin;
-   D763 — "who is in an input is changed only by whoever filed it or by a scheduler: a person who is in a shared input he
-           did not file does not add anyone to it — he may always take himself out";
+   D762 — one OIL answer for everyone in an input;
+   D4760 — everyone named in it changes it, adds to it and answers for it too (29 Dec 26; D763 had left that to whoever filed
+           it or a scheduler), and may always take himself out;
    D759 reading 7 — "by Ranger" passes to the scheduler who takes him out.
    (The cases of D4239 and D4492 whole, by every door: state/shareddelete-perms.test.ts.)
 
    THE TABLE (§4.9), row by row:
      change it for everyone (its fields, its people, its OIL answer, delete it) — an admin; its ONLY named person, in
-       full, whoever filed it; its filer, whoever put the others in (D4239) — and, where it holds anyone
+       full, whoever filed it; its filer, whoever put the others in (D4239); everyone named in it (D4760) — and, where it holds anyone
        but himself, only a kind a member may file for others, with the members' switch on;
-     take himself out — anyone in it, always; nothing else is his;
+     take himself out — anyone in it, always;
      the check on what a member's command really changed says the same of a hand-made write.
 
    Through the real doors over both wired stores, as onerecord-write.test.ts does. Saber (`stiff`) is the admin; Ranger

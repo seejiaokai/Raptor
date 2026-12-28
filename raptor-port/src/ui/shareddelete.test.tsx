@@ -3,7 +3,8 @@
    docs/superpowers/plans/2026-12-24-lookback-accounts-fix-plan.md §2a, §2b; the rule itself, by every door and past them:
    state/shareddelete-perms.test.ts). His rulings:
    D4239, D4492 — whoever filed it and a scheduler change or delete it, also after a scheduler added someone and after its
-                  filer took himself out; everyone else in it only takes himself out.
+                  filer took himself out.
+   D4760        — so does everyone named in it; in a shared leave, or with the members' switch off, he only takes himself out.
    D4347        — before a shared input is deleted a card names who it goes for, with "Take only me out" where the presser is in it;
                   the same card for a scheduler, and from the Delete key. (On the built app, at both sizes: e2e/inputs-shared-delete.spec.ts.)
    Saber (`stiff`) is the admin, Ranger (`bane`) the member signed in as `as('member')`, Hex (`rocky`) as `as('hex')`. */
@@ -317,6 +318,13 @@ describe('typing not saved, at the window’s card (D4347)', () => {
     await key(line(id), 'Delete'); expect(parts(DOORS[1])![1]).toBe('Drifter, Outlaw and you')
     await click(tid('idy-del-me'))
     expect([inIt(id), inIt(other), ($('#inpEditRmk') as HTMLInputElement).value]).toEqual([[OUTLAW, DRIFTER], [HEX, OUTLAW], 'Bring ID'])
+  })
+  it('…its "Delete" is that window’s own, for several, for an admin not in it, for one person’s: the one note, never that somebody else removed it', async () => {
+    for (const [who, people, note] of [['hex', [HEX, OUTLAW, DRIFTER], 'Input deleted for 3 people'], ['admin', [HEX, OUTLAW], 'Input deleted for 2 people'], ['hex', [HEX], 'Input deleted']] as const) {
+      await as('admin'); const id = await both(who, [...people]); await type('#inpEditRmk', 'Bring ID')
+      await key(line(id), 'Delete'); said.length = 0; await click(tid('idy-del-yes'))
+      expect([live(id), win(), said], note).toEqual([undefined, null, [note]])
+    }
   })
   it('…the day’s other question, in a shared leave, by the same rule: nothing of his can be unsaved there, and the window he only read goes with him', async () => {
     const id = await both('hex', [HEX, OUTLAW], { type: 'LL', allday: true, s: undefined, e: undefined })

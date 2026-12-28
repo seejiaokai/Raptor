@@ -13100,7 +13100,8 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
     anyone else named in it, and with nothing typed, the window closes. Delete drops what was typed.
   - The last line under the question, "Your unsaved changes will be lost.", is for one who has something not saved in that input's own
     window and loses the right by leaving (D4761), at both doors: with that window open, the opened day asks it, and "Take only me out"
-    or "Take me out" pressed there is the window's own (`shareddelete-model.ts openWinOf`), so it ends the same way.
+    or "Take me out" pressed there is the window's own (`shareddelete-model.ts openWinOf`), so it ends the same way. So is "Delete" there, one person's
+    input too: the one note, "Input deleted for 3 people" or "Input deleted".
   - With anyone else in the input by the time he answers, the card closes, and a press ahead of that does nothing.
   - Not asked: from the window, one person's input and one for ALL AVAIL or ALL alone go at once (D792); the Delete key keeps its
     own "Delete this input?" for those; an upchit keeps its own (D1022).
@@ -13118,14 +13119,15 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
   card, on `AskCard`, hanging from "Save" (`inped-takeoff`): "Take 3 people off this input?", the names under it from three, "Take them off", "Keep them" (the
   keys start there). Asked of a SAVED input of several, ALL AVAIL or ALL counting as one, for an admin too: at two or more off, or at one the "Several
   people" switch dropped, till he is picked again; one unpicked by hand asks nothing, nor one put out by a press that says who goes ("Take ALL AVAIL out") or who alone
-  stays ("Keep Hex only"), however it leaves the list (`peoplepick-model.ts PickPress`). On every road that saves — "Save", "Answer…", "Change…", the bell's line —
+  stays ("Keep Hex only") (`peoplepick-model.ts PickPress`). In the one-person list that the switch or such a press leaves, choosing another drops the one before him
+  unseen, so that one is asked about too. On every road that saves — "Save", "Answer…", "Change…", the bell's line —
   BEFORE the OIL question, so no answer is given and then lost, and only where the window's own refusals (`refusesSave`, one body) would not stop the save. What he agrees to is
   handed on with that one try (`agreed`, on to `doSave`, which checks once more) and never kept as state: whatever ends the try ends it, and the next "Save" asks
   again. "Keep them" picks them again beside anyone new, saves nothing, and says so ("Cinch, Drifter and Tally are picked again. Nothing is saved yet.") only where the
   People row does not show them all, "Nothing is saved yet." only where the window's ✕ would ask, once the form has settled; on a phone that note stands 8 under the window's title (`toastAt`, `title`), on a desktop at the foot of the screen, where any
   note is, moved sideways to stand 12 clear of the input's window where it would lie over it, on the nearer side with room; with room on neither side it is not moved
   (`clearOfWindow`). It goes the moment its window closes, is carried to another page or takes up another input, the input is changed behind it, or somebody it names is
-  picked no more; a note raised since stays (`endToast`). A press off the card or Escape leaves the picks (D3225). The card closes if the input changes behind it or the
+  picked no more, and, where it said "Nothing is saved yet.", once nothing is left to save; a note raised since stays (`endToast`). A press off the card or Escape leaves the picks (D3225). The card closes if the input changes behind it or the
   window is held. Pins: `ui/sharedinput-keeps-off.test.tsx`, `ui/toastplace.test.tsx`, `ui/takeoff-model.test.ts`, `e2e/inputs-shared-delete.spec.ts` (D4761).
 - **The window's title** is one body, `inputWho(rec)`: the one person's callsign, or the first NAMED person A to Z
   and "+N" for the rest — never whoever joined first. A sentence that counts who is in it never counts ALL AVAIL as

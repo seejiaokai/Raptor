@@ -39,8 +39,9 @@ export function keepsAfterLeaving(r: any): boolean {
 
 /** THE INPUT'S OWN WINDOW, WHERE IT STANDS OPEN BESIDE THE DOOR HE PRESSED AT (the code read of 29 Dec 26). Hex had a remark typed in it, took
  *  himself out by the Delete key on the opened day's line, and lost it unsaid. The window hands this in on each draw and takes it back as
- *  it closes: `loses`, whether leaving would lose what he has not saved (D4761); `meOut`, its own way of taking him out. */
-export interface OpenWin { iid: string; loses: boolean; meOut: () => void }
+ *  it closes: `loses`, whether leaving would lose what he has not saved (D4761); `meOut`, its own way of taking him out; `del`, its own delete,
+ *  one person's input too: deleted past it, the window told him somebody else had removed it, over his own press's note. */
+export interface OpenWin { iid: string; loses: boolean; meOut: () => void; del: () => void }
 let OPENWIN: OpenWin | null = null
 export const setOpenWin = (w: OpenWin | null): void => { OPENWIN = w }
 /** …of this very input, or null: none open, another input's, or one held across a change of squadron, which acts on nothing */

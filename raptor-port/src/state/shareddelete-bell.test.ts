@@ -4,7 +4,7 @@
    D4347, D4490 — once a shared input is deleted, by a member or a scheduler, the bell tells every scheduler in the squadron
                   but the one who pressed Delete; the people in it and its filer are told as before, one line each, never two;
    D4495 — the same for an input for ALL AVAIL (or ALL) alone;
-   D4493, D4662 — a member who filed an input and takes off someone a scheduler added: that scheduler alone is told, also
+   D4493, D4662 — a member who filed an input, or is named in it (D4760), and takes off someone a scheduler added: that scheduler alone is told, also
                   when the filer empties the input to that person and then deletes it (D4663 replaced D4493 on 28 Dec 26:
                   ALL AVAIL told to every scheduler, the one it was first filed for as its filer — sharedinput-who-bell.test.ts).
    The words are the ones agreed (D4662) or reviewed for him (D4345). Undo and Redo, and each reader's right ending between

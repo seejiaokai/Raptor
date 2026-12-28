@@ -632,8 +632,8 @@ describe('one of an input\'s own people (D750, D753, D755) — was "never in a g
    this area: the builder's cases drive the row's door, the writer and the picker by itself, never the window standing
    over a saved input of this shape). His rulings: D748 — the window "shows everyone in the input and changes it for
    everyone"; D755 (3) — a person in it "may always withdraw himself"; D757 — "ALL AVAIL stays when anyone leaves";
-   D762 — one OIL answer for everyone in it, given by whoever filed it or an admin; D763 — "a person who is in a shared
-   input he did not file does not add anyone to it"; D702 — members may choose it too; the plan §4.5 "Names and counts"
+   D762 — one OIL answer for everyone in it; D4760 — whoever filed it, everyone named in it and an admin change it, add to
+   it and answer for it (in place of D763's "does not add anyone to it"); D702 — members may choose it too; the plan §4.5 "Names and counts"
    — a count is of the NAMED people and the placeholder is said beside it. */
 describe('the window on a saved input of people AND a placeholder (D748, D755, D757, D762, D763)', () => {
   const AT = Date.UTC(2026, 8, 1, 8)
