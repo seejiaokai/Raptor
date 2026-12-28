@@ -4,7 +4,7 @@
 const LIB = 'file:///' + process.cwd().replaceAll('\\', '/') + '/scripts/handpass/trk-w1-lib.mjs'
 const { open, shot, log, dlg, DESK, PHONE, sleep, menu, pickSyl, pickCrew, crewLabels, sylLabels, toPage, toTracker, saveLit, arrangeOn, arrangeOff, addBall, tapBall, dlgUp, dlgText, finishWalk, core } = await import(LIB)
 const phone = process.argv.includes('phone'), T = phone ? 'P-' : 'D-'
-console.log('host-route v4', phone ? 'phone' : 'desktop')
+console.log('host-route v5', phone ? 'phone' : 'desktop')
 const bad = [], r = await open({ size: phone ? PHONE : DESK, touch: phone }), page = r.page || r
 page.on('pageerror', e => bad.push('PAGE ' + e.message)); page.on('console', m => { if (m.type() === 'error') bad.push('CONSOLE ' + m.text()) })
 const say = (k, v) => console.log(k + ':', typeof v === 'string' ? v : JSON.stringify(v))
@@ -20,7 +20,7 @@ await menu(page, 'syl', 'addSyl'); await dlg(page, { value: 'SMALL' }); await sl
 await arrangeOn(page); say('acad', await addBall(page, '+ Acad', 'AC-1')); say('sim', await addBall(page, '+ Sim', 'SI-1'))
 await page.locator('#saveChanges').first().click(); await sleep(800); await arrangeOff(page); await sleep(400)
 if (await dlgUp(page, 600)) { say('question after leaving the layout', await dlgText(page)); await page.click('#dlgOk') }
-await addMan('Cinder'); await addMan('Blade'); say('crew on SMALL', await crewLabels(page))
+/* the two men go on EMPTY alone: a man with work left on any chart of the course leaves them all, before this change too (D981) */
 await menu(page, 'syl', 'addSyl'); await dlg(page, { value: 'EMPTY' }); await sleep(600)
 await addMan('Cinder'); await addMan('Blade'); say('crew on EMPTY', await crewLabels(page)); await shot(page, T + '1-empty-both')
 /* Export: one tick */
@@ -41,6 +41,5 @@ await page.fill('#accFind', 'Cinder'); await sleep(400); await page.locator('.ac
 await page.locator('#accEdDel').click(); await sleep(600); await shot(page, T + '5-delete-armed'); say('armed', await page.locator('#accEdDel').innerText())
 await page.locator('#accEdDel').click(); await sleep(900); say('toast', await page.locator('#toastEl').innerText().catch(() => ''))
 await toPage(page, 'tracker').catch(() => {}); await page.waitForSelector('#activeSel, #addStu', { state: 'attached' }); await sleep(900); say('on EMPTY after the delete', await crewLabels(page)); await shot(page, T + '6-empty-after')
-await pickSyl(page, 'SMALL'); await sleep(700); say('on SMALL after the delete (he had events to do)', await crewLabels(page))
 say('errors', bad)
 await finishWalk(0)
