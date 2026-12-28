@@ -4,10 +4,12 @@ Filed as [IT-QUESTIONS]. His "ok we need to ask them this" (28 Dec 26, chat 612)
 
 ## The message as it now stands (28 Dec 26, chat 634): it replaces the older one below
 
-Cut to what IT has not answered, at his word ("some of them are answered already right? Could you make it simpler to understand and concise"). Left out as answered in Nov 26 ([IT-QUESTIONS]): who builds the tables and sets the roles, one group for access with the roles inside the app, who should own the jobs, that such an account has a person's licences. To raise when the account and the group are made: the same connector rule for TALON's environment, a phone code on that account, a licence for each who signs in to it, the kind of group (plain security group, no automatic rule), and the unit changing the group by hand if 3b is refused. No record that the older one was sent.
+Cut to what IT has not answered, at his word ("some of them are answered already right? Could you make it simpler to understand and concise"). Left out as answered in Nov 26 ([IT-QUESTIONS]): who builds the tables and sets the roles, one group for access with the roles inside the app, who should own the jobs, that such an account has a person's licences. Question 4 (28 Dec, his ask) follows D4643; the change history, read and add only, is told with the role's details. To raise when the account and the group are made: the same connector rule for TALON's environment, a phone code on that account, a licence for each who signs in to it, the kind of group (plain security group, no automatic rule), and the unit changing the group by hand if 3b is refused. No record that the older one was sent.
 
 ```
-Hi, four questions about TALON, our squadron app. Nothing needs to be built yet.
+Hi, five questions about TALON, our squadron app. Nothing needs to be built yet.
+
+Our aim: when someone posts in, I add them in TALON and they get access automatically, so we don't have to ask IT each time.
 
 1. My access
 When TALON goes live, what role will I have there: Admin, or "Maker without full data access"? (Screenshots attached: I have Admin only in my own developer environment.)
@@ -19,9 +21,14 @@ You advised a role-based account to run our automated jobs. Can TALON have its o
 3. What that account may do
 Can it do these two things?
 a) Send Teams notifications to our members. They would come from "TALON", and Microsoft allows a normal account 300 messages every 5 minutes, against 25 for its own bot.
-b) Own the Microsoft group that gives people access to TALON. Then, when I add someone in TALON, they get Microsoft access automatically, and lose it when they leave. I tested the adding and removing on my own trial account. It worked without admin rights, because the account owned the group.
+b) Own the Microsoft group that gives people access to TALON, so it can add and remove people. I tested this on my own trial account. It worked without admin rights, because the account owned the group.
 
-4. New people
+4. What people in that group get
+What role does someone get when they are added to the group, and what is the highest you would allow?
+We would like everyone in it to have the same full access to TALON's data (read, add, edit, delete), and to nothing else. TALON itself then controls who can do what. Can you set this once for the whole group?
+The downside: a member could open the tables outside TALON and edit them there. Can you block that? If not, will your audit log show who changed what?
+
+5. Licence
 When someone posts in, do they get a Power Apps Premium licence automatically, or must we ask for it?
 
 Thank you!
