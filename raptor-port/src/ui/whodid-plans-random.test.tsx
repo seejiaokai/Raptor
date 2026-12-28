@@ -48,7 +48,7 @@ const said = () => {
 type Plan = { id: string | null; v: string[]; w: string[]; bringer: string | null }
 type World = { out: string[]; plans: Plan[]; live: number }
 const BASE = '(stood as the day went out)'
-const copyOf = (w: World): World => JSON.parse(JSON.stringify(w))
+const copyOf = (w: World): World => structuredClone(w)
 const want = (w: World) => {
   const p = w.plans[w.live]!, o: Record<number, string> = {}
   p.v.forEach((v, f) => { if (v !== w.out[f]) o[f] = p.w[f] === BASE ? String(p.bringer) : p.w[f]! })
