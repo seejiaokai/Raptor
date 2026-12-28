@@ -50,14 +50,16 @@ import { rosterOf } from '../engine/roster'
 import { addDays } from '../state/flyplan-model'
 import { HOOKS } from '../engine/hooks'
 import { inputsInMode } from './sans-calendar-model'
-import { fmt, fmtDay, inputTone, newInputSeed, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, commitInput, draftOf, oilSignWords } from './inputedit'
+import { fmt, fmtDay, inputTone, newInputSeed, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, oilSignWords } from './inputedit'
 import { INPEDIT, setDocView, setInpEdit, setMedMove } from './pops'
 import { initCalDrag } from './caldrag'
 import { initCalPick, SWIPE_MIN } from './calpick'
-import { barText, dayTag, fitLanes, itemsOn, layoutBars, monthItems, type BarItem, inputPassesPerson, inputMatchesSearch, namesOf, everyoneIn, monthCells } from './inputscal-model'
+import { barText, dayTag, fitLanes, itemsOn, layoutBars, monthItems, type BarItem, inputPassesPerson, inputMatchesSearch, namesOf, monthCells } from './inputscal-model'
 import { placedLineOf } from './placedline'
 import { InputCard } from './InputCard'
 import { AskCard } from './AskCard'
+import { SharedDeleteCard } from './SharedDeleteCard'
+import { askedOf, deleteForAll, liveOf, takeMeOutOf } from './shareddelete-model'
 import { cardOf, cardWhen, cxSays, lateNoteOf } from './inputcard-model'
 import { cutParts, dayWord, lateWord } from './sanscal-model'
 import { FloatWin } from './FloatWindow'
@@ -72,6 +74,9 @@ import { useMedia } from './usemedia'
 import { useGuardOpen } from './guard'
 import { MonthJump } from './MonthJump'
 import { KEYBOARD_MIN, screenBox } from './kbscroll'
+
+/* the warning before a shared input is deleted, its buttons' names at this door (ui/SharedDeleteCard.tsx) */
+const DEL_IDS = { card: 'idy-ask', yes: 'idy-del-yes', me: 'idy-del-me', no: 'idy-del-no' }
 
 const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
   'August', 'September', 'October', 'November', 'December']
@@ -197,7 +202,7 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
   /* …and a question whose row went another way — taken by an Undo — is put away with it, so a Redo that brings the row
      back does not bring the question back unasked (the fix round's read, 3 Nov 26). Read after every change of the store. */
   useEffect(() => {
-    if (delAsk != null && !document.querySelector('[data-testid="idy-ask"]')) setDelAsk(null)
+    if (delAsk != null && (!document.querySelector('[data-testid="idy-ask"]') || askedOf(INPUTS.find((x: any) => String(x.iid) === delAsk)) !== askedWho.current)) setDelAsk(null)
   }, [delAsk, ver])
   /* WHAT THE DELETE QUESTION ASKED, kept from the moment it was put (Astra's scenario design of the second batch,
      10 Oct 26 — scenario 9; an older fault of this door). The question's words were worked out again at every paint
@@ -208,6 +213,10 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
      BOTH WAYS (`doDelete`): the words on screen AND the action are the question's — a right LOST refuses the wider
      action, a right GAINED never widens the narrower one. */
   const askedAll = useRef(false)
+  /* …AND OF WHOM (D4347): the warning names who the input goes for, so with anyone else in it by now the question is over — closed
+     as it is redrawn, and a press ahead of that does nothing. A question about one man's input closes the same way: someone put in
+     beside him made its "Delete" take the presser out instead. */
+  const askedWho = useRef('')
   const [savedId,setSavedId]=useState<string|null>(null)
   const reveal=INPREVEAL
   const shown=useRef<typeof INPREVEAL>(null)
@@ -912,9 +921,10 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
       const ct = e.currentTarget as HTMLElement
       delAt.current = (ct.closest('.icard') as HTMLElement | null) || ct
       const r = it.rows[0]
+      askedWho.current = askedOf(r)
       /* AN INPUT OF SEVERAL PEOPLE (the plan §3.13; on the one record — owner D756, D755 (3): a person in it "may always
-         withdraw himself" — the one-rule plan §4.9): whoever may delete it for everyone (its filer, an admin —
-         perms.ts mayDeleteInput, asked of the RECORD) is asked about everyone; a person IN it who may not is asked
+         withdraw himself" — the one-rule plan §4.9): whoever may delete it for everyone (its filer, the one it was
+         first filed for alone, an admin — perms.ts mayDeleteInput, asked of the RECORD) is asked about everyone; a person IN it who may not is asked
          about himself; anyone else is told who can. "Several" is how many are in it — never how many records. */
       if (it.people.length > 1) {
         const all = mayDeleteInput(r)
@@ -944,29 +954,25 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
       if (back) { setMedMove({ iid: r.iid, ask: { kind: 'updel', ...back }, via: 'delete', said: 'Input deleted' }); notify(); return }
       setDelAsk(it.key)
     }
+    /* "Take only me out", on the warning (D4347) */
+    const meOut = (it: BarItem) => {
+      setDelAsk(null)
+      if (askedOf(liveOf(it.rows[0])) === askedWho.current) takeMeOutOf(it.rows[0])
+    }
     const doDelete = (it: BarItem) => {
       setDelAsk(null)
       /* found again by its id: an Undo under the open question may have handed back another object for the same input */
-      const live = INPUTS.find((x: any) => x.iid === it.rows[0].iid)
+      const live = liveOf(it.rows[0])
+      if (live && askedOf(live) !== askedWho.current) return
       if (it.people.length > 1) {
         /* THE QUESTION'S INTENT IS READ FIRST, AND DECIDES (`askedAll`; Astra's read of this batch, 10 Oct 26 — finding 1).
            Asked about EVERYONE: everyone goes if that is still his to do, else it is refused in words — never turned
            into taking himself out. Asked about HIMSELF: only he goes, whatever he may do by now — a right gained while
            the question stood (the switch turned on again, an admin back in his own view) must not turn "Take me out"
            into a delete of the whole input. */
-        if (askedAll.current) {
-          /* (gone meanwhile: said so) */
-          if (!live) HOOKS.toast('That input is no longer there', 'warn')
-          else if (mayDeleteInput(live)) { if (removeInput(live)) HOOKS.toast(`Input deleted for ${everyoneIn(it)}`, 'ok') }
-          else HOOKS.toast(sharedRefusal([live], 'delete this for everyone'), 'warn')
-          return
-        }
-        /* HE TAKES HIMSELF OUT — the one writer, with everyone but him (ui/inputedit.tsx commitInput: the one change a
-           person in an input may always make, D755 (3)); the input goes on for the others. Where he is the only one
-           left in it by now, it is his own input and taking himself out is deleting it. */
-        if (!live || !idsOf(live).some((p: any) => isMe(p))) return
-        const rest = idsOf(live).map(String).filter(p => !isMe(p))
-        if (rest.length ? commitInput(live, draftOf(live), rest) : removeInput(live)) HOOKS.toast('You are out of this input', 'ok')
+        /* (gone meanwhile, or no longer his to delete: removeInput says so. HE TAKES HIMSELF OUT: the one change a person in an
+           input may always make, D755 (3); the input goes on for the others. Both bodies: ui/shareddelete-model.ts) */
+        if (askedAll.current) deleteForAll(it.rows[0]); else takeMeOutOf(it.rows[0])
         return
       }
       /* in one batch with the rules' own words, as the window's delete (ui/inputedit.tsx delNow) */
@@ -1147,11 +1153,12 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
                       onDoc={() => { setDocView({ row: r }); notify() }}>
                       {/* HANGS FROM THE CARD THE DELETE KEY ACTED ON (owner D1628, 4 Nov 26): the input window's Delete question
                           and this one are one question, so they look the same — a card at the control (ui/AskCard.tsx) */}
-                      {delAsk === it.key && (
-                        <AskCard at={delAt.current} onCancel={() => setDelAsk(null)} testid="idy-ask" label="Delete this input?"
-                          question={!team ? 'Delete this input?' : forAll ? `Delete this input for ${it.ph ? '' : 'all '}${everyoneIn(it)}?` : 'Take yourself out of this input?'}>
-                          <button type="button" className="abtn danger" data-testid="idy-del-yes" onClick={() => doDelete(it)}>{team && !forAll ? 'Take me out' : 'Delete'}</button>
-                          <button type="button" className="abtn primary" data-testid="idy-del-no" onClick={() => setDelAsk(null)}>{team && !forAll ? 'Stay in' : 'Keep'}</button>
+                      {delAsk === it.key && (forAll
+                        ? <SharedDeleteCard r={r} at={delAt.current} ids={DEL_IDS} onDelete={() => doDelete(it)} onMeOut={() => meOut(it)} onKeep={() => setDelAsk(null)} />
+                        : <AskCard at={delAt.current} onCancel={() => setDelAsk(null)} testid="idy-ask" label="Delete this input?"
+                          question={!team ? 'Delete this input?' : 'Take yourself out of this input?'}>
+                          <button type="button" className="abtn danger" data-testid="idy-del-yes" onClick={() => doDelete(it)}>{team ? 'Take me out' : 'Delete'}</button>
+                          <button type="button" className="abtn primary" data-testid="idy-del-no" onClick={() => setDelAsk(null)}>{team ? 'Stay in' : 'Keep'}</button>
                         </AskCard>
                       )}
                     </InputCard>

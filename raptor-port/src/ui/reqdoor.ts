@@ -69,7 +69,6 @@ import { ridWriteKey, posKey } from '../engine/rowids'
 import { lastFilled, slotVal } from '../engine/slots'
 import { CmdRefused } from '../command'
 import { canEditOwn } from '../state/auth'
-import { me } from '../state/perms'
 import { stampChanged } from '../state/inputstamp'
 import { notify } from '../state/store'
 import { oilAskPlan } from '../leavewar/sync'
@@ -218,9 +217,8 @@ function join(p: Place, pid: string, oil?: Oil): RowAnswer {
   return 'done'
 }
 
-/* THE ONLY PERSON REPLACED (D755 (2)) — the input becomes the new man's: the list is [him], who filed it passes to
-   whoever did this (§4.5 "By Saber" — so the bell's OIL question and "who may change it" go to someone still involved),
-   the OIL answer is void and the holding moves on (commitInputEdit's hand-over: engine/inputown.ts swapPerson, engine/oil.ts —
+/* THE ONLY PERSON REPLACED (D755 (2)) — the input becomes the new man's: the list is [him], who filed it passes
+   only where the man replaced filed it (`commitInputEdit` asks perms.ts filerAfter), the OIL answer is void and the holding moves on (commitInputEdit's hand-over: engine/inputown.ts swapPerson, engine/oil.ts —
    a new holder has not answered). `then` runs INSIDE the command — the man replaced taking the seat the newcomer came
    from; a `false` from it refuses the whole command. `oil` — the new holder's answer, given before the swap was made
    (`gated`): written by the same save, after the hand-over voided the first man's. */
@@ -229,8 +227,6 @@ function replace(p: Place, pid: string, then?: (was: string) => boolean | void, 
   const { out, spoke } = quietly(() => saveBatchX(() => {
     toPeople(p.inp)
     if (!commitInputEdit(p.inp, { ...draftOf(p.inp), person: pid }, undefined, undefined, opts(oil))) return false
-    const by = me()
-    if (by != null) p.inp.by = String(by)
     if (then && then(was) === false) throw new CmdRefused('the seat he came from refused the man replaced')
     return true
   }))

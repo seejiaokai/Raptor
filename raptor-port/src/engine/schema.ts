@@ -197,6 +197,10 @@ export type InputPerson = {
   /** The input's `hand` when he was put in: a scheduler's OIL switch about him made under an earlier holding reads as
    *  nothing (engine/oilev.ts pruneHandedOverDecisions). Absent = 0, in it from the filing. */
   h?: number
+  /** The input was FIRST FILED FOR HIM ALONE (his D4665, 28 Dec 26): written once, by the filing (engine/inputown.ts
+   *  markFirst), on one entry at most, and gone with it. While he is in the input he may change it for everyone
+   *  (state/perms.ts filedForOther), whoever else is added. Read through engine/inputs.ts firstOf. */
+  first?: true
 }
 
 /** One filed input (leave / away / medical / activity). */
@@ -248,7 +252,8 @@ export type Input = {
    *  reshape plan §12 Q1, D2243). Stamped at filing (ui/inputedit.tsx commitNewInput, commitInput; the demo seed); read by
    *  engine/inputs.ts inputSquadrons / inputOnDay. Absent on an input naming anyone, and on one filed before the stamp. */
   u?: string
-  /** The Leave War's loop-breaker: the id of the war this leave came from (never a boolean) — screen (src/leavewar/sync.ts). */
+  /** The Leave War's loop-breaker: the id of the war this leave came from (never a boolean) — screen (src/leavewar/sync.ts). Only on a leave:
+   *  it goes when that is made something else (ui/inputedit.tsx commitInputEdit). */
   lw?: string
   /** Attachment id — screen (state/docs.ts). */
   docId?: string
@@ -761,6 +766,14 @@ export type NoticePartRec = {
      *  input (its `iid` is ''), its `name` is the holiday's ('' where it has none of its own) and `a`..`b` the run of
      *  dates as they were when it was made. It stores no count: how many inputs still need an answer is read live. */
     | 'oilhol'
+    /** sqinp — a shared input deleted, told to the schedulers of its squadron (D4347): the notice names no input (its
+     *  `iid` is ''), and carries its squadron's stamp. */
+    | 'sqinp'
+  /** sqinp: the input it was — state. */
+  iid?: string
+  /** sqinp: everyone it held, PEOPLE ids, a placeholder among them — screen (counted: "Deleted for all 5 people"); with
+   *  `c` 'off' or 'last' (D4663), who was taken off it: that scheduler's own people alone, ALL AVAIL or ALL told to all. */
+  ids?: string[]
   /** cx: the reason, where one was given — screen. */
   why?: string
   /** when: its first and last day NOW, ISO, where the days moved — screen. */

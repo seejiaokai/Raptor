@@ -88,7 +88,7 @@ describe('the window’s Person list offers what the pencil’s did (Astra’s s
     expect([...groupOf()!.querySelectorAll('option')].map(o => o.getAttribute('value'))).toContain(gone)
     await choose('#inpEditPerson', gone)
     await click($('#inpEditSave')); await noDocAsk()
-    expect(live(r.iid).person, 'the input is his now').toBe(gone)
+    expect(idsOf(live(r.iid)), 'the input is his now').toEqual([gone])
   })
   it('an input that already belongs to an archived man opens ON him — once, in that group — and a save of its remarks keeps him', async () => {
     const gone = others()[3]

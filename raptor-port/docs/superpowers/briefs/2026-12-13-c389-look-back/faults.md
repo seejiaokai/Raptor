@@ -39,10 +39,10 @@ each failing on an assertion; seven more fresh Astra sessions checked each test 
 | R6-6 | msq posting | a restored member can bid in the gap between his postings | Medium | chat 388 |
 | R6-7 | msq posting | the manpower breakdown counts another squadron's SANS commitments | Low | chat 388 |
 | R7-1 | accounts | a member can delete a shared input for everyone after a scheduler added him to it — **no longer a fault: his D4239 (13 Dec 26) removed the rule it broke; becomes the build of D4239** (drop the lock; the warning naming everyone with "take only me out", and the scheduler told — mock-up first, D1625) | — | accounts fix (D4239 build) |
-| R7-2 | accounts | a member removing another person leaves LATE hidden and the change date stale | Medium | accounts fix chat |
-| R7-3 | sign-in | the next person's name and "Saved" vanish when only a document is still saving | Low | accounts fix chat |
-| R7-4 | sign-in | three extra demo accounts check passwords, against D166 / D223 | Low | accounts fix chat |
-| R7-5 | Quals | Quals says ticking SXO appoints a scheduler and names the old View As filter | Low | accounts fix chat |
+| R7-2 | accounts | a member removing another person leaves LATE hidden and the change date stale — **no longer a fault: his D4494 (24 Dec 26), taking someone off never touches LATE; held by `src/ui/late-takeoff.test.ts`, its saved test, which asked for the opposite, gone** | Medium | accounts fix chat |
+| R7-3 | sign-in | the next person's name and "Saved" vanish when only a document is still saving — **accepted, not fixed (D4182, 28 Dec 26): someone signs out while only a document is saving, and the name the next person has typed does not survive the reload (`Login.tsx changeSettling`). He types it again. The Microsoft build has neither this sign-in card nor Logout** | Low | accounts fix chat |
+| R7-4 | sign-in | three extra demo accounts check passwords, against D166 / D223 — **accepted, not fixed (D4182, 28 Dec 26): `accounts.ts SEED_PASS` checks five demo passwords where D223 says two; the harm is that a tester's wrong password is refused. The sign-in card goes at the move to Microsoft's platform** | Low | accounts fix chat |
+| R7-5 | Quals | Quals says ticking SXO appoints a scheduler and names the old View As filter — **fixed 28 Dec 26 in the words of his D4662; its test is `src/ui/quals-sxo-words.test.ts`** | Low | accounts fix chat |
 
 **Not a finding (5):** R1-8 (the publish sentence D2314 sets; the exception is [OIL-UNANSWERED-NOTE-OVERRIDE], his
 choice pending); R4-1 (Undo by squadron held to group B, [MSQ-PICK-GUARD], D2636 — R5's read gave the same reason for

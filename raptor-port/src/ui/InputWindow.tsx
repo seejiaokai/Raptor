@@ -24,7 +24,7 @@ import { HOOKS } from '../engine/hooks'
 import { stampChanged } from '../state/inputstamp'
 import { notify, heldWindowBand, switchRoleView } from '../state/store'
 import { canEditOwn } from '../state/auth'
-import { me, isMe, mayEditInput, mayMovePlace, pageUnit, adminOfUnit, pageOffered, heldByMemberView } from '../state/perms'
+import { me, isMe, mayEditInput, mayFileGroup, mayMovePlace, pageUnit, adminOfUnit, pageOffered, heldByMemberView } from '../state/perms'
 import { todayIso } from '../engine/editlog'
 import { UNIT } from '../engine/unitview'
 import { MoveBandView } from './MoveBand'
@@ -46,6 +46,8 @@ import { useSheet } from './sheetfocus'
 import { AskCard, eatAnswerTwin, useQuestion } from './AskCard'
 import { discardStanding } from './discard'
 import { backToHisBox } from './DiscardCard'
+import { SharedDeleteCard } from './SharedDeleteCard'
+import { deleteForAll, takeMeOutOf } from './shareddelete-model'
 import { lastPressed } from './lastpress'
 import { useGuardCount } from './guard'
 import { staysRejected, rosterOptions, archivedOptions, fmt, fmtDay, unfmt, hasHalf, spanOf, spanFields, SPANS, SANS_ROWS, sansRefusal, isoOrd, ordISO, applyMedPlan, medKeptSegments, mintMedSegments, typeOptions, draftOf, normalizeInputDraft, docGate, oilGate, mergeOil, oilSaid, oilStands, oilAnswered, oilUnansweredWords, oilSummary, inputAfter, goesOf, draftSaved, sayCut, OIL_BELL_SAID, TYPE_ALLOW, protectedInput, medPlanProtected, medicalLocked, medSegmentsProtected, placeholderRefused, placeholderWhy, commitNewInput, commitInputEdit, medAskFor, saveBatchX, saveBatch, giveBackCuts, askOilIfPending, removeInput, upchitDeleteAsk, sharedRefusal, oneManRefusal, inputWho, howMany, commitInput, fieldSay, progOf, offersFor, whoDoorRefusal, draftImage, stayThenJoin } from './inputedit'
@@ -53,6 +55,8 @@ import type { Span } from './inputedit'
 import { OIL_CHANGED } from './oilkey'
 import { PARTS, type Part, partDrawn, partHeld, partTake, partUnmoved, settleParts, changedParts } from './inputparts'
 
+/* the warning before a shared input is deleted, its buttons' names at this door (ui/SharedDeleteCard.tsx) */
+const DEL_IDS = { card: 'inped-delall', yes: 'inped-delall-yes', me: 'inped-delall-me', no: 'inped-delall-no' }
 /* THE ROLE CHIP'S SWITCH BACK (the guard rail's plan §4.1 row 5): the held window's own way back to the admin view, so the
    window it is drawn on — the Input window's two rows — is left out of the guard's count, every other row still asked; it
    stands where the badge stands, so a refusal's note hangs there. No press reaches a window the member view holds after
@@ -320,6 +324,8 @@ export function InputEditor() {
   const basePpl = useRef<string[]>([])
   const entryIds = useRef<string[]>([])
   const [delAll, setDelAll] = useState(false)
+  /* his own "Take only me out" just changed who is in the input (D4347): followed below as every change of it is, but no news to him */
+  const tookMe = useRef(false)
   /* THE QUESTIONS HANG FROM THE BUTTON PRESSED (owner D1626, D1627, 4 Nov 26): "Delete this input for all N people?" from
      Delete, "Take yourself out?" from Take me out, "Open the other input and lose them?" from the other input pressed on
      the page behind — each a card at the hand (ui/AskCard.tsx), never in the form's flow. (The old flow question opened at
@@ -378,7 +384,14 @@ export function InputEditor() {
   /* who has the schedule's one-person list (drawn below), and so may be told to pick somebody in it (`save`) */
   const personBox = canEditOwn() || heldMv
   const picker = (win || recPpl.length > 1 || ppl.length > 1 || (!personBox && (several || !samePeople(ppl, namedIn(r))))) && ctx !== 'up'
-  const grouped = picker && (ppl.length > 1 || recPpl.length > 1)
+  /* …OR ONE MAN PICKED FOR ANOTHER BY A MEMBER WHO MAY CHANGE ITS LIST (Astra's second read, 28 Dec 26; his D4239, D4492, D763): Ranger's
+     meeting held only Hex once he had pressed "Take only me out", with Outlaw picked in his place, and the count of one on each side
+     sent his Save to the one-person hand-over, a scheduler's alone, which refused it. It is a change of its list, as it is while a
+     second person is still in it. His OWN one-person input stays a scheduler's to move, whoever filed it; so does one whose kind he has
+     made a man's own, leave or a medical (D655): asked as a list, its Save spoke of people who were not picked. */
+  const relisted = !isNew && !canEditOwn() && ppl.length === 1 && recPpl.length === 1 && !isMe(recPpl[0]) && !samePeople(ppl, recPpl) && mayEditInput(r)
+    && !!draft && mayFileGroup(draft.type)
+  const grouped = picker && (ppl.length > 1 || recPpl.length > 1 || relisted)
   const csOf = (p: any) => (PEOPLE[p] ? PEOPLE[p].cs : String(p ?? ''))
   /* the placeholder among them, if any: whom its kind is judged for, by the Save and by "Goes to" alike */
   const ph = ppl.find(p => isSpecial(p))
@@ -562,15 +575,22 @@ export function InputEditor() {
       const added = liveP.filter(p => !bpSet.has(p)), removed = bp.filter(p => !liveSet.has(p))
       const at = followPeople(bp, liveP, ppl, madeOver.current.person ?? null, typedOver(b).length > 0)
       basePpl.current = liveP
+      const byMe = tookMe.current
+      tookMe.current = false
+      /* …he goes from what he has picked too, or his next Save would put him back; the rest of an unsaved pick stays his to save */
+      const left = ppl.filter(p => !isMe(p)), mineOut = byMe && left.length ? left : liveP
       /* his own Undo puts no choice to him: where the people would be in dispute, or are already, they are the ones it put back */
-      const people = byHim && (at.disputed || hit.has('person')) ? liveP : at.people
-      if (at.disputed && !byHim) { hit.add('person'); madeOver.current.person ??= bp }
+      const people = byMe ? mineOut : byHim && (at.disputed || hit.has('person')) ? liveP : at.people
+      if (byMe) { if (samePeople(people, liveP)) { hit.delete('person'); delete madeOver.current.person } }
+      else if (at.disputed && !byHim) { hit.add('person'); madeOver.current.person ??= bp }
       else { hit.delete('person'); delete madeOver.current.person }
       setPpl(people)
       if (people.length > 1) setSeveral(true)
       pplNow = people
       const what = [added.length ? added.map(csOf).join(', ') + ' added' : '', removed.length ? removed.map(csOf).join(', ') + ' taken off' : ''].filter(Boolean).join(', ')
-      if (what && !byHim) HOOKS.toast('Changed while this window was open: people — ' + what, 'info')
+      if (what && !byHim && !byMe) HOOKS.toast('Changed while this window was open: people — ' + what, 'info')
+      /* …and the warning before a delete named who it goes for: with others in the input it is over (D4347) */
+      if (what) setDelAll(false)
       /* A QUESTION OVER THE FORM WAS ABOUT THE PEOPLE IT NAMED (D762, D783): with others in the input it goes, before anyone
          can press its answer, and the next Save asks afresh. One that owns its window (`shut`) takes the window with it, as its
          Back does. The same people in another order is no change of them. */
@@ -982,11 +1002,20 @@ export function InputEditor() {
   /* (…and never from a held window: the upchit's own question, drawn outside the window's lock, can be up across a pick —
      the night of 24 Nov 26, C1's sibling doors; a belt, as every other write here stops on `held`) */
   const delNow = () => HOOKS.toastBatch(() => { if (held) return; if (removeInput(r)) { HOOKS.toast('Input deleted', 'ok'); close() } else stay() })
+  /* (the card's two answers: ui/shareddelete-model.ts, one body with the Delete key's) */
   const delEntry = () => {
     if (held) return
-    const n = howMany(recPpl)
     setDelAll(false)
-    if (removeInput(r)) { HOOKS.toast(`Input deleted for ${n}`, 'ok'); close() } else stay()
+    if (deleteForAll(r)) close(); else stay()
+  }
+  /* "TAKE ONLY ME OUT" (D4347) is done at once. With something of his not saved the window stays with it, and nothing of it is saved
+     by this press: not a word, nor anyone picked. */
+  const meOut = () => {
+    if (held) return
+    setDelAll(false)
+    const typed = unsavedNow()
+    tookMe.current = typed
+    if (!takeMeOutOf(r)) { tookMe.current = false; stay() } else if (!typed) close()
   }
   /* WHO THE WINDOW IS TITLED BY: its one person; for several, the first A TO Z and how many more — never whoever joined
      first (the card and the OIL question in this same window name them A to Z — D721, D727; found re-expressing the
@@ -1043,16 +1072,15 @@ export function InputEditor() {
   /* WHERE IT GOES IS A SCHEDULER'S once he has moved it (his D1388): the member's window shows where it stands, picked,
      and offers neither button — as a rejected one already does (G5) */
   const goesLocked = !isNew && !!r && !mayMovePlace(r)
-  /* A MAN IN A SHARED INPUT WHO DID NOT FILE IT (D655, reading 2) reads it, and has exactly two things of his own: take
+  /* A MAN IN A SHARED INPUT WHO DID NOT FILE IT, nor was first filed for alone (D4665; D655, reading 2) reads it, and has exactly two things of his own: take
      himself out, and his own OIL answer. Anyone else only reads it. */
   /* (since the one-rule build: ONE thing of his own — take himself out. The OIL answer is the input's, given by
      whoever may change it; no man gives an answer of his own — owner D762, D755 (3).) */
   const mineRow = recPpl.length > 1 && !canAll && recPpl.some(p => isMe(p)) ? r : null
   const takeMeOut = () => {
     if (held) return
-    const live =mineRow && INPUTS.indexOf(mineRow) >= 0 ? mineRow : null
     setTakeOut(false)
-    if (live && commitInput(live, draftOf(live), idsOf(live).map(String).filter(p => !isMe(p)))) { HOOKS.toast('You are out of this input', 'ok'); close() } else stay()
+    if (mineRow && takeMeOutOf(mineRow)) close(); else stay()
   }
   /* THE DATES OF A SAVED SHARED INPUT ARE CHANGED HERE (owner D681, 9 Oct 26 — `[CAL-SHARED-DATES]`, found by Astra's
      read of the calendar job's bug check). "One shared input, shown and edited as one thing" (D655) — and no door
@@ -1512,7 +1540,8 @@ export function InputEditor() {
               ? recPpl.length > 1 ? (recPpl.some(p => isSpecial(p)) ? `Date changes apply to ${howMany(recPpl)}.` : `Date changes apply to all ${recPpl.length}.`) : ''
             : isSansAvail(draft.type)
               ? when !== savedWhen ? '' : 'To change its dates, delete it and add it again on the SANS calendar.'
-            : canEditOwn() || heldMv
+            /* (…and a member whose people picker stands here and saves, as over an input he filed for several: the walk of 28 Dec 26) */
+            : canEditOwn() || heldMv || (picker && !readOnly)
               ? 'The dates are changed on the Inputs page.'
               : 'The person and the dates are changed on the Inputs page.')}
         </div>}
@@ -1530,11 +1559,7 @@ export function InputEditor() {
           </div>
         )}
         {delAll && (
-          <AskCard at={delBtn.current} onCancel={() => setDelAll(false)} testid="inped-delall" label="Delete for everyone?"
-            question={<>Delete this input for {recPpl.some(p => isSpecial(p)) ? howMany(recPpl) : `all ${recPpl.length} people`}?</>}>
-            <button type="button" className="abtn danger" data-testid="inped-delall-yes" onClick={delEntry}>Delete</button>
-            <button type="button" className="abtn primary" data-testid="inped-delall-no" onClick={() => setDelAll(false)}>Keep</button>
-          </AskCard>
+          <SharedDeleteCard r={r} at={delBtn.current} ids={DEL_IDS} onDelete={delEntry} onMeOut={meOut} onKeep={() => setDelAll(false)} />
         )}
         <div className="airpop-foot">
           {/* nothing to delete on a row that does not exist yet (the board's
@@ -1550,9 +1575,9 @@ export function InputEditor() {
           {!isNew && r && rowDocIds(r).some(id => !!docGet(id)) && <button type="button" className="abtn inped-doc" data-testid="inped-docview"
             aria-label="View the document" title="View the document" onClick={() => { setDocView({ row: r }); notify() }}><ClipIcon /></button>}
           {readOnly && <span className="inped-ro" data-testid="inped-ro">{recPpl.length > 1 || (!!r && isPlaceholderInput(r))
-            /* an input of several, or one for ALL AVAIL, names whoever may change it for everyone — its filer, or (once
-               a scheduler has changed who is in it — D755 (3)) an admin; to the FILER, kept out by the members' switch
-               alone, that the switch is off (D731 (8)). One body with every other door: `sharedRefusal`, above. */
+            /* an input of several, or one for ALL AVAIL, names whoever may change it for everyone: its filer, the one it was
+               first filed for alone (D4666) or an admin; where its filer may not, why — its kind, or the members' switch (D731 (8), D4345). One body with every other door:
+               `sharedRefusal`, above. */
             ? sharedRefusal([r], 'change this for everyone') + (/[.!]$/.test(sharedRefusal([r], 'change this for everyone')) ? '' : '.')
             /* one man's: him, whoever filed it for him while he may, an admin (his D2856, D2855 — round 3's F3) */
             : r ? oneManRefusal(r, 'change this') : `Only ${who || 'its owner'} or an admin can change this.`}</span>}
@@ -1662,16 +1687,18 @@ export function InputEditor() {
      stands where the hand already is, pointing at the ✕, and covers the form's top only while it is up. Its
      anchor has no height and sticks to the top of the window's body, so the form never moves and a scrolled
      form still shows the card under the ✕. ONE CARD, DRAWN IN BOTH SHAPES (G1-6c — his D3442 reading 14, card 154 part 1;
-     drawn: round three's 09a, 09b): in the schedule's pop-up it stands right under the pop-up's head, under its ✕. */
+     drawn: round three's 09a, 09b): in the schedule's pop-up it stands right under the pop-up's head, under its ✕.
+     ITS STYLE IS EVERY QUESTION CARD'S (his D4346): the same classes, so the one set of rules (27-ask-card.css); its own class
+     only places it. */
   /* (its two answers, and the swap question's: the second tap of a double tap presses nothing that arrives under the finger — his design
      lesson 51, ui/AskCard.tsx eatAnswerTwin. "Keep editing" twice lit an answer on the OIL list behind it, "Discard and close" twice
      opened the input under it — the walk of 23 Dec 26) */
   const xCard = escAsk && !swap && (
     <div className="inped-xask-at">
       {/* eslint-disable-next-line react-doctor/prefer-html-dialog -- a question inside this window: it leaves the page behind working (D641) and hangs from the window's own ✕; a <dialog> would open in the top layer over every window */}
-      <div ref={escCard} className="inped-xask" data-testid="inped-escask" role="alertdialog" aria-label="Unsaved changes">
-        <span className="inped-xask-q">This input has unsaved changes. Close it and lose them?</span>
-        <span className="inped-xask-btns">
+      <div ref={escCard} className="inped-xask ac-panel" data-testid="inped-escask" role="alertdialog" aria-label="Unsaved changes">
+        <span className="inped-xask-q askcard-q">This input has unsaved changes. Close it and lose them?</span>
+        <span className="inped-xask-btns askcard-btns">
           <button type="button" className="abtn danger" data-testid="inped-escask-go" onClick={() => { eatAnswerTwin(); close() }}>Discard and close</button>
           <button type="button" className="abtn primary" data-testid="inped-escask-stay" onClick={() => { eatAnswerTwin(); keepX() }}>Keep editing</button>
         </span>

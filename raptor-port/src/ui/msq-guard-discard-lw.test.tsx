@@ -33,6 +33,7 @@ import { EventSheet } from '../leavewar/ui/EventSheet'
 import { setBands } from '../state/typing-hold'
 import { pickBand } from '../state/typing-hold'
 import { withThird, PID, signInAs } from '../test-support/msq-world'
+import { placeOn } from '../test-support/pressplace'
 import { app, doing, goLeaveWar, guardTeardown, press } from '../test-support/msq-guard-testkit'
 import { canBidOn, closeDates, setBidState } from '../leavewar/state/store'
 import { setPage } from '../state/store'
@@ -80,7 +81,7 @@ async function escape() {
 async function pointerPress(el: Element, what: string) {
   expect(el, what).not.toBeNull()
   await act(async () => {
-    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 9, pointerType: 'mouse', isPrimary: true }))
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 9, pointerType: 'mouse', isPrimary: true, ...placeOn(el) }))
     fireEvent.mouseDown(el); fireEvent.mouseUp(el); fireEvent.click(el, { detail: 1 })
   })
   await settle()
@@ -102,8 +103,8 @@ function outsideButton(): { el: HTMLButtonElement; pressed: () => number } {
 }
 async function tapOutside(el: Element) {
   await act(async () => {
-    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 3, pointerType: 'touch', isPrimary: true }))
-    el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerId: 3, pointerType: 'touch', isPrimary: true }))
+    el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true, pointerId: 3, pointerType: 'touch', isPrimary: true, ...placeOn(el) }))
+    el.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, cancelable: true, pointerId: 3, pointerType: 'touch', isPrimary: true, ...placeOn(el) }))
     fireEvent.click(el, { detail: 1 })
   })
   await settle()

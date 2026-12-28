@@ -86,7 +86,7 @@ describe('G1-2a — the bar\'s pick with two boxes typed asks first (his D3349, 
     await barPick('u149')
     expect(card()?.closest('.sqm-wrap'), 'inside the squadron menu\'s wrapper').not.toBeNull()
     expect($('#sqnMenu .sqm-row[data-unit="u149"]'), 'the pressed row still on screen').not.toBeNull()
-    expect(card()?.classList.contains('ac-panel'), 'look A, Panel (D3614)').toBe(true)
+    expect(card()?.classList.contains('ac-panel'), 'every question card\'s one style (D4346)').toBe(true)
     expect(document.activeElement?.textContent, 'the keys on Keep editing').toBe('Keep editing')
   })
   it('Keep editing: nothing moved, the form as typed, the caret back in the box he typed in last, nothing stored, the menu closed', async () => {

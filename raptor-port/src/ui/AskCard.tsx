@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom'
 import { onAnswered, useStands } from './sheetfocus'
 
 /* A QUESTION HANGS FROM THE CONTROL PRESSED (owner D1626, 3 Nov 26 — "if u want to close, you position your hand to reach
-   it"; which questions, D1627 and D1628, 4 Nov 26). The card is the input window's ✕ card (`.inped-xask`) made to hang
+   it"; which questions, D1627 and D1628, 4 Nov 26). ONE STYLE FOR EVERY CARD (his D4346, 22 Dec 26: "dark card with big buttons";
+   27-ask-card.css .ac-panel), the input window's own ✕ card (`.inped-xask`) among them. The card hangs
    from any control: below it where there is room, else above it, its small pointer at the control's middle, kept inside
    the window or sheet the control sits in. It is drawn inside that window or sheet (so a press on it is a press inside,
    and a sheet that closes on a press outside stays up); `portal` draws it in the control's own window or page instead, for
@@ -13,6 +14,8 @@ import { onAnswered, useStands } from './sheetfocus'
 
 const GAP = 9         // from the control's edge to the card's, the pointer in between
 const EDGE = 8         // the card never comes nearer the screen's edge than this
+const SIDE = 4         // nor its own window's than this
+const NARROWEST = 304  // the card on the narrowest phone there is, 320 less EDGE each side: three answers fit it. Never narrowed further
 const FRAME = '.floatwin, .bidsheet, [role="dialog"], dialog'
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])'
 
@@ -22,7 +25,8 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
    a tap off the card that lands on another control closes the card only and presses nothing, a second tap an ordinary
    one — before it, another chip on the posting sheet both closed the card and was pressed). Heard on the window, in the capture phase, ahead of every other listener on the page — the
    sheets' and windows' own "a press outside closes me" (document, capture), React's (the app's root) — so a press off
-   the card reaches none of them: the window or sheet it stands in stays up. A press ON the card is the card's, untouched.
+   the card reaches none of them: the window or sheet it stands in stays up. A press ON the card is the card's, untouched, but for the press
+   that raised it made again (ONE DOUBLE-CLICK IS ONE PRESS, below).
 
    THE REST OF THAT ONE PRESS IS EATEN — `swallowRest`, RESHAPED (chat 266; the plan and why:
    docs/superpowers/plans/2026-12-05-msq-s2-u6d-pressoff-reshape.md — three rounds of reads had each found new faults in
@@ -106,7 +110,12 @@ function swallowRest(id: number): void {
    timer or by a save's answer has none, whatever was clicked just before (GPT-6 Astra 3). Kept by reference, so a later
    click never stands in for it. Heard on the window from this file's load, ahead of any card's own listener. Its second
    half is a press by the same kind of pointer and the same button (`kind`, `button` — the plan's read, GPT-6 Astra 2: a
-   right or middle press, or a finger after a mouse, on the same spot is a press off the card like any other). */
+   right or middle press, or a finger after a mouse, on the same spot is a press off the card like any other).
+   ON THE CARD TOO (the second blind reads of 28 Dec 26; D4347, D287 (3): the warning is answered by a press of its own). On a short screen the
+   card stands over the button that raised it, its own Delete where that button's was, and the second tap deleted. So the raising press made
+   again on the card answers nothing, nor does each one made again after it at once: within 24 px of the press before it and half a second
+   (ANSWER_TWIN_MS, his figure for a second press at one place: D4272, D4416) of its let-go, or of the card's drawing if that came later. Any
+   other press ends it: 25 px away, or half a second on, the card answers at once as it always did. */
 const DOUBLE_MS = 400, DOUBLE_PX = 24
 interface Press { x: number; y: number; end: number | null; kind: string; button: number; id: number }
 /* WHEN HE PRESSED, not when the page got round to hearing it (walk W5's G5-02, 23 Dec 26): an answer that changes the squadron keeps the page busy,
@@ -205,6 +214,10 @@ onAnswered(() => eatAnswerTwin())
 export function resetAnswerTwin(): void {
   answerOff?.()
   restOff?.()
+  /* …and the press heard last: in the app it raises nothing once its turn of the page's work is over, and every click has a press of its own;
+     one test follows another inside that turn, and some click with no press before it */
+  lastPress = null
+  live = null
 }
 
 /* NOTHING MOVES BEHIND A QUESTION BEFORE HIS ANSWER (G1-fix2 item 14 — the full check's C-G07(i) on a desktop and a phone,
@@ -242,7 +255,8 @@ export function useNoTextUndoBehind(on: boolean): void {
   }, [on])
 }
 
-/** a press anywhere off `card` answers the card so (its Cancel), and presses nothing else — while `cancel` is given */
+/** a press anywhere off `card` answers the card so (its Cancel), and presses nothing else — while `cancel` is given. And the press that
+ *  raised the card, made again at once, answers nothing, on it or off it */
 export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: (() => void) | null | undefined): void {
   const cancelRef = useRef(cancel)
   useLayoutEffect(() => { cancelRef.current = cancel })
@@ -253,13 +267,28 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
     if (!on) return
     /* the press that raised this card (above), or none: its double-click's second half is not a press off it */
     const raiser = live
+    /* when the card was drawn: a press made before he could see it is never aimed at it */
+    const drawn = performance.now()
+    /* the raising press, then each press that made it again at once. Any other press ends it */
+    let rep: Press | null = raiser
     let twinChecked = false
+    const again = (p: Press | null, e: PointerEvent, from: number, ms: number): boolean =>
+      !!p && p.end !== null && e.pointerType === p.kind && e.button === p.button
+      && madeAt(e) - from < ms && Math.hypot(e.clientX - p.x, e.clientY - p.y) < DOUBLE_PX
+    const eat = (e: PointerEvent) => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); swallowRest(e.pointerId) }
     const down = (e: PointerEvent) => {
       const c = card.current
       const t = e.target as Node | null
-      if (!c || !c.isConnected || (t && c.contains(t))) return
       /* (a second finger or button during one press is that press's) */
-      if (e.isPrimary === false) return
+      if (!c || !c.isConnected || e.isPrimary === false) return
+      const p = rep
+      rep = null
+      if (t && c.contains(t)) {
+        if (!again(p, e, Math.max(p?.end ?? 0, drawn), ANSWER_TWIN_MS)) return
+        rep = lastPress   // this press's own record: the listener that keeps it, on the window since this file loaded, ran first
+        eat(e)
+        return
+      }
       /* (a press on ANOTHER question card — two up at once, reached by the keys: the ✕ card up and the opened day's Delete
          key pressed — is that card's: this one goes as its Cancel, the press goes on to the button it landed on — the
          scenario design's Fable 36, chat 253; asked before the twin, so it is never taken for this card's double-click's
@@ -273,13 +302,10 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
          fresh Opus F1, chat 275). Never a question this card stands INSIDE: a press there, off the card, is still a
          press off it) */
       if (t instanceof Element) { const q = t.closest(BLOCKING_QUESTION); if (q && !q.contains(c)) { cancelRef.current?.(); return } }
-      e.stopPropagation()
-      if (e.cancelable) e.preventDefault()
-      swallowRest(e.pointerId)
+      eat(e)
       if (!twinChecked) {
         twinChecked = true
-        if (raiser && raiser.end !== null && e.pointerType === raiser.kind && e.button === raiser.button
-          && madeAt(e) - raiser.end < DOUBLE_MS && Math.hypot(e.clientX - raiser.x, e.clientY - raiser.y) < DOUBLE_PX) return
+        if (again(raiser, e, raiser?.end ?? 0, DOUBLE_MS)) { rep = lastPress; return }
       }
       cancelRef.current?.()
     }
@@ -300,11 +326,9 @@ export interface AskCardProps {
   question: ReactNode
   /** a second line under the question, in the card's lighter grey */
   sub?: ReactNode
-  /** the answers, right-aligned: the safe one last, filled (`abtn primary`), given the keyboard by useQuestion: no `autoFocus` */
+  /** the answers, filling the row (two alike, three by the length of their words — his D4346): the safe one last, filled
+   *  (`abtn primary`), given the keyboard by useQuestion: no `autoFocus` */
   children: ReactNode
-  /** look A, "Panel" (his D3614): the menus' surface and edge — for "Discard what you typed?" alone until [QCARD-REDESIGN]
-   *  makes it every card's look (the G1-2 brief's Fable check F7) */
-  look?: 'panel'
 }
 
 /** WHAT EVERY QUESTION CARD IS, in one place: `cancel`, its safe answer, is a press off it and is Escape; it stands in the app's one
@@ -319,24 +343,56 @@ export interface AskCardProps {
 export function useQuestion(card: React.RefObject<HTMLElement | null>, cancel: () => void, on = true): void {
   useOffCard(card, on ? cancel : null)
   useLayoutEffect(() => { if (on) card.current?.querySelector<HTMLElement>('.abtn.primary')?.focus({ preventScroll: true }) }, [on, card])
+  /* ENTER HELD DOWN ON WHAT RAISED IT ANSWERS NOTHING, on every question card (the blind reads of 28 Dec 26; D4347: an answer takes a press of
+     its own). Its repeat pressed the safe answer and the keys went back: to the button that asked, whose next repeat asked again, over and over
+     until he let go; or, from the Input window's ✕, to the box he had typed in, whose next repeat saved the draft.
+     AND A MOUSE PRESSED ON ITS WORDS OR ITS BARE SURFACE LEAVES THE KEYS ON ITS ANSWERS: the browser gave them to the window or the page
+     behind, so Enter answered nothing and End moved no names (AskCard, below). A finger scrolling the names makes no such press, and one on
+     an answer is the answer's */
+  useLayoutEffect(() => {
+    const el = on ? card.current : null
+    if (!el) return
+    const held = (e: KeyboardEvent) => { if (e.key === 'Enter' && e.repeat) e.preventDefault() }
+    const keep = (e: MouseEvent) => { if (!(e.target as Element).closest('button')) e.preventDefault() }
+    el.addEventListener('keydown', held); el.addEventListener('mousedown', keep)
+    return () => { el.removeEventListener('keydown', held); el.removeEventListener('mousedown', keep) }
+  }, [on, card])
   useNoTextUndoBehind(on)
   useStands(card, on, cancel, { holds: 'each' })
 }
 
-export function AskCard({ at, onCancel, portal, testid, label, question, sub, children, look }: AskCardProps) {
+export function AskCard({ at, onCancel, portal, testid, label, question, sub, children }: AskCardProps) {
   const card = useRef<HTMLDivElement>(null)
   useQuestion(card, onCancel)
-  const [pos, setPos] = useState<{ left: number; top: number; px: number; side: 'below' | 'above' } | null>(null)
+  const [pos, setPos] = useState<{ left: number; top: number; px: number; side: 'below' | 'above' | 'free'; cap: number | null } | null>(null)
   /* THE CARD ANSWERS A TAP ITSELF (the walk's P-F2, chat 246 — WebKit, his iPhone's engine): a finger on the card's words
      lands on something that answers no tap, and WebKit then moves the tap to the nearest thing near the finger that does
      — on the posting sheet the SANS chip the card hangs over, which saved SANS. An element with its own tap handler is
      one WebKit counts as answering, so the tap stays on the card and does nothing. React's own handlers sit on the
-     app's root, not here, so this one is put on the element itself; it does nothing. */
+     app's root, not here, so this one is put on the element itself.
+     A CLICK ON ITS WORDS OR ITS BARE SURFACE STOPS HERE (the second blind reads of 28 Dec 26): the card is drawn inside what it hangs in, and
+     in the opened day that is an input's own card, which opens on any click not on a button: reading the names opened the input under
+     them. A click on an answer goes on as ever, for the page's own listeners. So whatever is pressed on a card is a button. */
   useLayoutEffect(() => {
     const el = card.current
     if (!el) return
-    el.onclick = () => {}
-    return () => { el.onclick = null }
+    el.onclick = e => { if (!(e.target as Element).closest('button')) e.stopPropagation() }
+    /* THE KEYS SCROLL THE NAMES where they are longer than the card shows (.ac-tall): the card holds Tab on its answers, so nothing else
+       could reach the last names without a mouse or a finger, and the keys moved the page behind instead. They move by WHOLE LINES from
+       a line's edge, so on the way down each is whole in sight at some step: two lines, or the one where no more show whole; a page is what shows whole less one
+       line kept in sight, never less than a step. By what shows, with a line and a half in sight, the second line went by in halves; less 16 of it, with one, nothing moved */
+    el.onkeydown = e => {
+      const n = el.querySelector<HTMLElement>('.askcard-sub')
+      if (!n || n.scrollHeight <= n.clientHeight || e.ctrlKey || e.altKey || e.metaKey) return
+      const line = parseFloat(getComputedStyle(n).lineHeight) || 16, fit = Math.max(1, Math.floor(n.clientHeight / line)) * line
+      const step = Math.min(2 * line, fit), pg = Math.max(step, fit - line), from = Math.round(n.scrollTop / line) * line
+      const to = e.key === 'ArrowDown' ? from + step : e.key === 'ArrowUp' ? from - step
+        : e.key === 'PageDown' ? from + pg : e.key === 'PageUp' ? from - pg
+        : e.key === 'End' ? n.scrollHeight : e.key === 'Home' ? 0 : null
+      if (to == null) return
+      e.preventDefault(); n.scrollTop = to
+    }
+    return () => { el.onclick = null; el.onkeydown = null }
   }, [])
 
   useLayoutEffect(() => {
@@ -348,28 +404,64 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
       const vw = window.innerWidth, vh = window.innerHeight
       /* no control on the page (gone, or never known): the card stands at the top of its own window, as a plain question */
       const ctl = at && at.isConnected ? at : null
-      const r = ctl ? ctl.getBoundingClientRect() : null
+      const seen = ctl ? ctl.getBoundingClientRect() : null
       /* the frame it keeps inside: the control's own window or sheet, where that is wide enough for the card */
       const fw = ctl ? ctl.closest(FRAME) as HTMLElement | null : null
       const fr = fw ? fw.getBoundingClientRect() : null
-      const lo = fr && fr.width >= 316 ? Math.max(EDGE, fr.left + 4) : EDGE
-      const hi = fr && fr.width >= 316 ? Math.min(vw - EDGE, fr.right - 4) : vw - EDGE
+      /* a control gone wholly out of its own window's box (scrolled out of that window's list) stands at the edge it went by */
+      const gone = seen && fr ? (seen.bottom <= fr.top ? fr.top : seen.top >= fr.bottom ? fr.bottom : null) : null
+      const r = seen && gone != null ? { left: seen.left, right: seen.right, top: gone, bottom: gone } : seen
+      const own = ctl ? null : c.parentElement?.closest(FRAME) as HTMLElement | null
+      const orr = own ? own.getBoundingClientRect() : null
+      /* …AND WHERE THAT WINDOW IS NARROWER THAN THE CARD, THE CARD IS DRAWN AS WIDE AS THE WINDOW ALLOWS (his D4346: 320 wide where
+         it was 300). "Wide enough" was 316, a figure made for the 300 card: in a window of 316 to 327 the new one hung over the
+         edge. A window that leaves it less than the narrowest phone does is no frame, as before: the card keeps to the screen */
+      const w = fr ?? orr
+      const inside = !!w && w.width - 2 * SIDE >= NARROWEST
+      const room = inside ? `${w.width - 2 * SIDE}px` : ''
+      if (c.style.maxWidth !== room) c.style.maxWidth = room
+      const lo = fr && inside ? Math.max(EDGE, fr.left + SIDE) : EDGE
+      const hi = fr && inside ? Math.min(vw - EDGE, fr.right - SIDE) : vw - EDGE
       /* the card's size as drawn, parts of a pixel kept (chat 344): offsetWidth and offsetHeight are whole pixels, so a card
          112.3 tall hung above its control stood 9.3 from it, and one at the control's right edge a part of a pixel off it */
       const o = c.getBoundingClientRect()
-      const W = o.width, H = o.height
-      let left: number, top: number, side: 'below' | 'above' = 'below'
+      const W = o.width
+      /* what shows of the card, top to bottom: the screen less 8; and where it is drawn inside a sheet moved by a transform, which cuts
+         off whatever reaches past it (the Leave War's), no more than that sheet shows */
+      const holder = c.parentElement?.closest<HTMLElement>(FRAME) ?? null, hs = holder ? getComputedStyle(holder) : null
+      const clip = holder && hs && hs.transform && hs.transform !== 'none' && hs.overflowY && hs.overflowY !== 'visible' ? holder.getBoundingClientRect().top + holder.clientTop : null
+      const up = clip == null ? EDGE : Math.max(EDGE, clip), down = clip == null ? vh - EDGE : Math.min(vh - EDGE, clip + holder!.clientHeight)
+      /* where a card H tall stands: below its control where the whole of it is in the room there, else above, asked the same way. Both edges,
+         each side (the second blind reads of 28 Dec 26): only the far one was asked, and a control scrolled out of sight took the card along */
+      const stand = (H: number): { top: number; side: 'below' | 'above' | 'free'; cap: number | null } => {
+        const below = r ? r.bottom + GAP : (orr ? orr.top : 0) + 48
+        const fits = (top: number) => top >= up && top + H <= down
+        if (fits(below)) return { top: below, side: 'below', cap: null }
+        if (r && fits(r.top - GAP - H)) return { top: r.top - GAP - H, side: 'above', cap: null }
+        /* IT FITS ON NEITHER SIDE (R7-1's blind reads, 28 Dec 26: a phone on its side, everybody in one input): drawn below all the same, its
+           answers stood under the screen's edge. It is moved from below its control the least way that brings it whole into the room, 8 from the
+           screen's edge or 4 inside its sheet's, over the control if it must be, and has no pointer, for it touches nothing now. Taller than that whole space, it is held to it and the names scroll inside
+           it (27-ask-card.css .ac-tall), the question and the answers staying in view */
+        const lo = clip == null ? up : Math.max(EDGE, up + SIDE), hi = clip == null ? down : Math.min(vh - EDGE, down - SIDE), room = Math.max(0, hi - lo)
+        return H > room ? { top: lo, side: 'free', cap: room } : { top: Math.min(Math.max(below, lo), hi - H), side: 'free', cap: null }
+      }
+      /* its full height while it is held is what it stands at and what its names hide, so scrolling them, which is heard here too, changes
+         nothing; the hold is let go only where the whole of it surely fits, and it is then measured as any other */
+      let H = o.height, found: ReturnType<typeof stand>
+      if (c.style.maxHeight) {
+        const names = c.querySelector('.askcard-sub')
+        found = stand(H + (names ? names.scrollHeight - names.clientHeight : 0) + 1)
+        if (found.cap == null) { c.style.maxHeight = ''; H = c.getBoundingClientRect().height; found = stand(H) }
+      } else found = stand(H)
+      const { top, side, cap } = found
+      let left: number
       if (r) {
         const mid = (r.left + r.right) / 2
         const fmid = fr ? (fr.left + fr.right) / 2 : vw / 2
         left = mid > fmid ? r.right - W : r.left
         left = Math.min(Math.max(left, lo), Math.max(lo, hi - W))
-        if (r.bottom + GAP + H <= vh - EDGE || r.top - GAP - H < EDGE) top = r.bottom + GAP
-        else { top = r.top - GAP - H; side = 'above' }
       } else {
-        const own = c.parentElement?.closest(FRAME) as HTMLElement | null
-        const orr = own ? own.getBoundingClientRect() : { left: 0, top: 0, right: vw }
-        left = Math.min(Math.max(orr.right - W - 8, EDGE), vw - W - EDGE); top = orr.top + 48
+        left = Math.min(Math.max((orr ? orr.right : vw) - W - 8, orr && inside ? orr.left + SIDE : EDGE, EDGE), vw - W - EDGE)
       }
       const px = r ? Math.min(Math.max((r.left + r.right) / 2 - left, 14), W - 14) : W - 22
       /* a sheet moved by a transform is the fixed card's frame of reference: where the card stands now, less the left and
@@ -380,9 +472,9 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
          pixel, a rounded half pixel is a dot or two out. Placed exactly, the gap is GAP on any font, and the browser lines
          both edges up with the screen's dots alike. The layout keeps a place to 1/64 of a pixel, so one read back can
          differ from the one given by under that: not a move, and no new place is set for it. */
-      const next = { left: left - ox, top: top - oy, px: Math.round(px), side }
+      const next = { left: left - ox, top: top - oy, px: Math.round(px), side, cap }
       const same = (a: number, b: number) => Math.abs(a - b) < 0.05
-      setPos(p => p && same(p.left, next.left) && same(p.top, next.top) && p.px === next.px && p.side === next.side ? p : next)
+      setPos(p => p && same(p.left, next.left) && same(p.top, next.top) && p.px === next.px && p.side === next.side && p.cap === next.cap ? p : next)
     }
     place()
     window.addEventListener('resize', place)
@@ -408,9 +500,9 @@ export function AskCard({ at, onCancel, portal, testid, label, question, sub, ch
 
   const node = (
     /* eslint-disable-next-line react-doctor/prefer-html-dialog -- a question hanging from a control inside a window or sheet: it leaves the page behind working (D641) and moves with its control; a <dialog> would open in the top layer, cut from the control it points at */
-    <div ref={card} role="alertdialog" aria-label={label} className={`askcard ${pos ? 'ac-' + pos.side : 'ac-measure'}${portal ? ' ac-over' : ''}${look === 'panel' ? ' ac-panel' : ''}`} data-testid={testid}
+    <div ref={card} role="alertdialog" aria-label={label} className={`askcard ac-panel ${pos ? 'ac-' + pos.side : 'ac-measure'}${pos && pos.cap != null ? ' ac-tall' : ''}${portal ? ' ac-over' : ''}`} data-testid={testid}
       onFocus={() => { hadFocus.current = true }}
-      style={pos ? { left: pos.left, top: pos.top, ['--ac-px' as any]: pos.px + 'px' } : undefined}>
+      style={pos ? { left: pos.left, top: pos.top, maxHeight: pos.cap ?? undefined, ['--ac-px' as any]: pos.px + 'px' } : undefined}>
       <span className="askcard-q">{question}</span>
       {sub && <span className="askcard-sub">{sub}</span>}
       <span className="askcard-btns">{children}</span>
