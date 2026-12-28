@@ -19,6 +19,19 @@ so the handoff every chat reads holds only the current baseline. The CURRENT cou
 
 ## Now (24 Sep 26) — how the checks and the deploy run today
 
+- **A full and a quick check, 28 Dec 26 ([CHECKS-EACH-MERGE] step 1, his D4701; the plan `docs/superpowers/plans/2026-12-28-checks-step1-plan.md`):**
+  a ready pull request runs every part. A draft runs `what changed`, `build` (with the tests that only read files,
+  `scripts/ci/reading-tests.mjs`) and `code check` alone, in about 5½ minutes, and its last part is named "quick check only". How a
+  chat uses it: `shipping-steps.md` §"The loop, change by change". How each misleads:
+  - **"All green" on a draft is not a pass.** The heavy parts show as skipped. Look for "checks passed" by name.
+  - **Marked ready and nothing starts:** the event `ready_for_review` was lost, or the branch clashes with `main`. Draft and ready again; for a
+    clash, bring `main` in.
+  - **An earlier red quick run of the same commit** keeps the link from its early update (`early-link.mjs` refuses a commit with a red
+    run): the merge then shows once `main`'s own run is green, as before D4638.
+  - **"checks passed" alone does not end a run:** the part "failed then passed" may still be going. It judges nothing.
+  - **To go back to a full check at every push:** in `deploy.yml` the output `quick` always `false` and the last job's name plain, in the held copy too.
+- **A test part fails on "no such file" for a `.md`:** it reads a document the test machines do not download. Add the document to
+  `EXCEPT` in `scripts/ci/checks-passed.mjs`, to the push lists of `deploy.yml` and `pages.yml` and to the three download lists: its tests name each place.
 - Before a wide local run state why GitHub cannot cover it. Keep required affected-area runs (D1086, D4341).
   For notes-only classification inspect the complete diff from the merge base to the pushed tip, both paths of
   renames included. A capped file list cannot establish eligibility. Apply shipping-steps including D4623.

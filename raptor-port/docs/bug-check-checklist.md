@@ -47,6 +47,7 @@ on failure and Finish before reporting. Use the project rules for roles and appr
    Before building, open §6's saved-write and wait/reload checks where applicable. Put the required tables
    in the builder's brief.
 7. **Build, then open the pull request into `main`** — GitHub's run is the gates while the repo is public (§5, D1086).
+   Opened ready, for its first full check; made a draft before the first fix is pushed (`docs/shipping-steps.md` §"The loop", D4701).
    Built something people will set out to do? Put its route in `docs/find-your-way.md` in the same job (its head says
    how), before any walk of it; walkers do the plain-user round without the guide (D4634). The agent's readings: the
    route, or the written reason none is needed, is in before the walk is sized or, with no walk, before the report.
@@ -109,7 +110,7 @@ on failure and Finish before reporting. Use the project rules for roles and appr
     missing; before the sheet goes to anyone, every test or file a "proved by" cell names is checked to exist (§9). **Whatever the tier:** a change that touches sign-in, who may do or see what, or what one
     person can see of another gets the security read too (§5, D1411).
 18. **Fix what the last check found (the second, or the only one). Have each fix read afresh and re-walk what it touched** (§5: the re-walk, a fix is new code, the touched suite between rounds).
-19. **The gates green on the last pushed commit** (§5; `.claude/rules/shipping.md` §The checks).
+19. **The full gates green on the last pushed commit, never the quick check alone (D4701)** (§5; `.claude/rules/shipping.md` §The checks).
 20. **The evidence sheet, closed** (**§9**): the closing report carries the `Walk:` line (or `Walk: NOT DONE — <reason>`),
     `Not checked:` (what went unchecked and why, D4301), `Guide:` on a change people see (the routes added or
     corrected, or why none; the agent's reading, D4634), the program's print of its jobs (§9, D4643),

@@ -291,7 +291,7 @@ Same structure every time. Write "none" rather than dropping a line — stable s
 - **Branch:** `claude/<name>`; its PR <#n or none>; released here (`git switch --detach`) — or why not. If it has MERGED, the next chat starts as a new job — its own
   fresh branch, level with `origin/main` — and never switches to this one. A commit that may not go live before a date
   (its own commit, always): named, with the date and the choice — wait, or merge without it and redo it on the day.
-- **Gates:** GitHub's run on the last pushed commit — <green / red / in progress / none, and why>; on his PC —
+- **Gates:** GitHub's run on the last pushed commit — <full check green / quick check only, a draft / red / in progress / none, and why>; on his PC —
   <each check run: the run that made it and its count — "the whole Leave War project, 227 files / 4,037 tests" or "only the
   touched files: a, b" — or red / not run; never a bare "green">; `npm run probes:adapted` · `npm run perf` — <the same>
   (in GitHub's run, D3500, D3971 — its step "Adapted probes and speed check"; a UI or validation change whose run did not

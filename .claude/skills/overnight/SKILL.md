@@ -220,6 +220,9 @@ and checked, so a short night leaves that pull request as its checked jobs.
   walk or the read, whichever is first (D1086); stop watching it at once. Write, commit and push the block BEFORE opening it (the block names the pull request "to
   be opened"), then open it and push nothing more until step 1's command shows no run of the last pushed commit going
   — read it again a few minutes after a push: GitHub has listed a push's runs five minutes late.
+  Make it a draft before the first fix is pushed (`gh pr ready <n> --undo`, a quick check each push) and ready again after the
+  last (`gh pr ready <n>`, the full check): `raptor-port/docs/shipping-steps.md` §"The loop" (D4701). A night ends with each built
+  job ready and its full check green, or the morning report says it is not.
   A job cut from another unmerged branch gets none at night: the morning report
   offers him one pull request carrying the related work (D822).
 - **Stop starting new jobs** when the time he gave is nearly up (keep the last hour for the report), or when his
