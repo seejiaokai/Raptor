@@ -318,8 +318,8 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const sameText = !!orig && defKey(orig.text) === defKey(textNow)
   const kindSaved: EventKind | null = !preset ? otherKind
     : defKey(textNow) !== defKey(preset.name) ? preset.kind : sameText ? orig!.kind : null
-  /* A PUBLIC HOLIDAY ON DAYS ALREADY PUBLISHED AS WORKING DAYS is said before Save, in the Holidays form's own sentence
-     (his D4219, D4215): those days earn their crews no OIL until they are published again. Read from what Save would
+  /* A PUBLIC HOLIDAY ON DAYS ALREADY PUBLISHED is said before Save, in the Holidays form's own sentence (his D4740): those
+     that went out as a working day or an Off day earn their crews no OIL until they are published again. Read from what Save would
      write and from nothing else — the kind above, or with no tag the preset its name matches (as every reader of a saved
      event takes it); no name yet, nothing would be saved — and the days Save would write: this day, or the dates picked,
      less those a repeat skips (another merged bar on this line; one merged over it is refused, so nothing). Its own squadron's days alone (D2195 —
@@ -340,11 +340,19 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      event's own rows back from the presets — would push it below the foot, out of sight, so the contents are scrolled by just that much, whatever
      was pressed and in any order (the bid windows' own part: D2031, D4185). His own scroll is never taken back. */
   const saveRef = useRef<HTMLButtonElement>(null)
+  /* THE LINE'S ROOM: none before it has shown; from then on as tall as it has been, till the window closes, above the calendar or above Save alike
+     (his D4742), so a date that takes the line away never lifts the dates, even with the window swiped to its very top. Set before Save's place is read */
+  const pastRow = useRef<HTMLParagraphElement>(null), pastRoom = useRef(0)
+  useLayoutEffect(() => {
+    if (!pastRow.current) return
+    pastRoom.current = Math.max(pastRoom.current, pastRow.current.offsetHeight)
+    pastRow.current.style.minHeight = `${pastRoom.current}px`
+  })
   useKeepBelowStill(saveRef, [view, scope, pick, otherKind, outOfDate, problem, range?.from, range?.to].join('|'), true)
-  /* THE PUBLISHED WORKING DAYS this holiday puts out of date, a row of its own, whole width: directly above Save, as drawn for him (D4219), and with
-     the calendar up directly above the calendar. The window grows upward, so only what stands above the line moves as it comes, goes or
-     grows; the dates and Save stay under the finger, and no empty room is kept when it is silent (his D4185, D2030). */
-  const pastLine = outOfDate ? <p className="evoutofdate" data-testid="event-outofdate">{outOfDate}</p> : null
+  /* THE PUBLISHED DAYS this holiday puts out of date, a row of its own, whole width: directly above Save, and with the calendar up directly above
+     the calendar (his D4742). The window grows upward, so only what stands above the line moves as it comes or grows; the dates and Save stay
+     under the finger (D2030). */
+  const pastLine = <p className="evoutofdate" data-testid="event-outofdate" ref={pastRow}>{outOfDate}</p>
 
   const apply = () => {
     setProblem('')

@@ -6,7 +6,7 @@
    the reshape plan's A4 (docs/superpowers/plans/2026-11-20-multi-sqn-b1-reshape.md §7). Each squadron's Leave War is a
    world of its own (sync.ts swapWarWorld, each from its own door); a holiday entered in one squadron's list is that
    squadron's alone, and the OIL earning day (HOOKS.oilEarningDay) and the published days a new holiday puts out of date
-   (holidayOutOfDate, D2184 R32, its words D4215) read it so.
+   (holidayOutOfDate, D2184 R32, its words D4740) read it so.
    The first two cases and the R32 words were rewritten to D2195 and D2207 in the reshape (the plan §9.2, §9.3): they
    asserted the shared list and the squadron-numbered warning he overturned. The words were turned again, to his D4215, on
    28 Dec 26. */
@@ -128,21 +128,20 @@ describe('A4 — a holiday 142 adds stays 142’s (D2195)', () => {
   })
 })
 
-/* (the words are his D4215, 17 Dec 26: "Wed 15 Jul and Thu 16 Jul were published as working days. Publish them again so
-   the crews earn OIL." — no squadron's number, the holiday being its own squadron's alone, D2195. Until 28 Dec 26 these
-   cases asserted the older sentence, D2207's.) */
-describe('R32 (D2184, D4215): a new public holiday names, before it is saved, its own squadron\'s published days it puts out of date', () => {
+/* (the words are his D4740, 28 Dec 26, one sentence true for every day: "Wed 15 Jul and Thu 16 Jul are already published.
+   Publish them again so the crews earn OIL." — no squadron's number, D2195. Until then these cases asserted D4215's.) */
+describe('R32 (D2184, D4740): a new public holiday names, before it is saved, its own squadron\'s published days it puts out of date', () => {
   it('142\'s published Wednesday is named; an unpublished day, or a day already a holiday, is not', () => {
     publish(WED_DI)
     expect(holidayOutOfDate(WED, THU), 'only the published day').toEqual([{ unit: 'u142', days: [WED] }])
-    expect(outOfDateSaid(holidayOutOfDate(WED, THU))).toBe('Wed 15 Jul was published as a working day. Publish it again so the crew earn OIL.')
+    expect(outOfDateSaid(holidayOutOfDate(WED, THU))).toBe('Wed 15 Jul is already published. Publish it again so the crew earn OIL.')
     publish(THU_DI)
-    expect(outOfDateSaid(holidayOutOfDate(WED, THU))).toBe('Wed 15 Jul and Thu 16 Jul were published as working days. Publish them again so the crews earn OIL.')
+    expect(outOfDateSaid(holidayOutOfDate(WED, THU))).toBe('Wed 15 Jul and Thu 16 Jul are already published. Publish them again so the crews earn OIL.')
     expect(holidayAdd(one(WED))).toEqual({ ok: true })
     expect(holidayOutOfDate(WED, WED), 'already a holiday: nothing more goes out of date').toEqual([])
   })
 
-  it('a day that went out AS a holiday was not published as a working day, whatever the list says of it now (D4215)', () => {
+  it('a day that went out AS a holiday was not published as a working day, whatever the list says of it now (D4740)', () => {
     resetSched()   // no issue kept from the case before
     setDayEvent(WED, 0, 'PH')
     publish(WED_DI); publish(THU_DI)
@@ -163,6 +162,6 @@ describe('R32 (D2184, D4215): a new public holiday names, before it is saved, it
   it('the words name no squadron, its days joined as a person would say them', () => {
     expect(outOfDateSaid([])).toBe('')
     expect(outOfDateSaid([{ unit: 'u142', days: ['2026-07-20', '2026-07-21', '2026-07-22'] }]))
-      .toBe('Mon 20 Jul, Tue 21 Jul and Wed 22 Jul were published as working days. Publish them again so the crews earn OIL.')
+      .toBe('Mon 20 Jul, Tue 21 Jul and Wed 22 Jul are already published. Publish them again so the crews earn OIL.')
   })
 })

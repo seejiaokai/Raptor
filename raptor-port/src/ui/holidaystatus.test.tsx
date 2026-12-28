@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/* THE HOLIDAYS FORM'S STATUS ROW ANSWERS FOR NOW, NOT FOR THE LAST PRESS (his D4215; the design of 28 Dec 26 after two readers' finds).
+/* THE HOLIDAYS FORM'S STATUS ROW ANSWERS FOR NOW, NOT FOR THE LAST PRESS (his D4740, D4741; the design of 28 Dec 26 after two readers' finds).
    The green line names a published day exactly when a Save pressed now, or the wait's own Save, puts it out of date; a refusal stands
    as long as it is true. The form, the grid behind it and the Leave War's Settings are pressed as a person presses them. */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { signInAs, useMsqWorld } from '../test-support/msq-world'
 import { resetSched, setDayApproved, signOf } from '../engine/publish'
 import { stashClear } from '../engine/weekstash'
-import { createWar, getState, lwUndo } from '../leavewar/state/store'
+import { createWar, getState, holidayAdd, lwRedo, lwUndo } from '../leavewar/state/store'
 import { dayFacts } from '../leavewar/sync'
 import { Topbar } from '../leavewar/ui/Chrome'
 import { Matrix } from '../leavewar/ui/Matrix'
@@ -42,7 +42,7 @@ beforeEach(() => { resetSched(); stashClear(); signInAs('saber') })
 afterEach(() => { cleanup(); setDaysWin(null); act(() => { loadWeek('13/07/2026') }) })
 
 describe('Every Event row used on a published day, and one freed while the form is open', () => {
-  const WED = '2026-07-15', LINE = 'Wed 15 Jul was published as a working day. Publish it again so the crew earn OIL.'
+  const WED = '2026-07-15', LINE = 'Wed 15 Jul is already published. Publish it again so the crew earn OIL.'
   beforeEach(() => {
     published('13/07/2026'); setPage('leavewar'); render(<><Topbar /><Matrix /><DaysWindow /></>)
     expect(getState().eventRows).toBe(2)
@@ -98,7 +98,12 @@ describe('Dates that can never be one holiday, as a leave period stands inside t
     pick(jan(6))
     expect(said().green).toBeNull()
     press('hol-save')
-    expect(said().why).toBe('Those dates run into 5 Jan 28, the start of the leave period “Exercise” — add each part as its own holiday.')
+    expect(said().why, 'it ends inside them too, so there are three parts: the sentence true for any number').toBe('Those dates run into 5 Jan 28, the start of the leave period “Exercise” — add each part as its own holiday.')
+    expect(q('hol-waiting')).toBeNull()
+  })
+  it('a period that starts inside them and holds the rest: its two parts are named, each a holiday of its own (his D4741)', () => {
+    createWar('Exercise', jan(5), jan(9)); open(); pick(jan(3), jan(7)); press('hol-save')
+    expect(said()).toEqual({ green: null, why: 'The leave period “Exercise” starts on 5 Jan 28, inside those dates. Add 3–4 Jan and 5–7 Jan as two holidays.' })
     expect(q('hol-waiting')).toBeNull()
   })
   it('two periods with a gap: only dates that lie whole in one of them, or whole in the gap, are named', () => {
@@ -124,7 +129,7 @@ describe('Dates that can never be one holiday, as a leave period stands inside t
   })
   it('from a year with no period into one that has it: refused at once, not promised to save itself', () => {
     open(); pick('2025-12-31', '2026-01-02'); press('hol-save')
-    expect(said().why).toMatch(/^Those dates run into 1 Jan 26, the start of the leave period /)
+    expect(said().why).toMatch(/^The leave period “.+” starts on 1 Jan 26, inside those dates\. Add 31 Dec and 1–2 Jan as two holidays\.$/)
     expect(q('hol-waiting')).toBeNull()
     expect(q('hol-wait-create')).toBeNull()
   })
@@ -174,23 +179,61 @@ describe('Kept for want of a period: only a real change ends the wait, and an en
     expect(q('win-holiday')).toBeNull()
     expect(kinds(3, 5, 7)).toEqual(['ph', 'ph', 'ph'])
   })
-  it('the amber box goes with a change of the dates, and its room stays, so the dates do not move under the finger', () => {
+  /* WHAT IS SAID AND THE BUTTONS ARE ONE FOOT, and the empty space above gives up just what the message takes (his D4741): nothing above moves */
+  it('the space above the foot gives up what the message takes, grows with a taller one, and never shrinks', () => {
     const tall = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
-      return this.dataset.testid === 'hol-room' ? Math.max(this.querySelector('.hol-wait') ? 170 : 58, parseFloat(this.style.minHeight) || 0) : 0
+      return this.dataset.testid !== 'hol-room' || !this.childElementCount ? 0 : this.querySelector('.hol-wait') ? 170 : 47
     })
+    const f = () => document.querySelector<HTMLElement>('.hol-form')!, at = () => [f().style.getPropertyValue('--said'), f().style.getPropertyValue('--room')]
     try {
-      pick(jan(4)); press('hol-save')
-      expect(el('hol-room').style.minHeight).toBe('170px')
-      expect(document.querySelectorAll('.kept').length, 'no empty lines over the amber box: they put its button under the fold on a phone').toBe(0)
-      pick(jan(5))
-      expect(q('hol-waiting')).toBeNull()
-      expect(el('hol-room').style.minHeight).toBe('170px')
+      press('hol-kind-off'); expect(at(), 'nothing said').toEqual(['0px', '52px'])
+      press('hol-kind-ph'); pick(jan(4)); expect(at(), 'the green line').toEqual(['47px', '52px'])
+      press('hol-save'); expect(at(), 'the amber box').toEqual(['170px', '170px'])
+      pick(jan(5)); expect(q('hol-waiting')).toBeNull()
+      expect(at(), 'the box gone: its room stays').toEqual(['47px', '170px'])
     } finally { tall.mockRestore() }
+  })
+  it('the foot is the last thing in the form: what is said, then the buttons, and an empty one draws nothing', () => {
+    const foot = document.querySelector('.hol-form')!.lastElementChild!
+    expect([foot.className, [...foot.children].map(c => c.classList[c.classList.length - 1])]).toEqual(['hol-foot', ['hol-room', 'hol-acts']])
+    expect(foot.previousElementSibling!.className).toBe('hol-gap')
+    expect(el('hol-room').childNodes.length, 'nothing said yet').toBe(0)
+    pick(jan(4)); press('hol-save')
+    expect([...el('hol-room').children].map(c => (c as HTMLElement).dataset.testid ?? c.className), 'the three together, inside the foot').toEqual(['hol-outdate', 'hol-err', 'hol-wait'])
+  })
+})
+
+/* "SAVED: …" ONLY WHILE THAT HOLIDAY IS THERE AS IT WAS SAVED (his D4741) */
+describe('"Saved: …" after "Save and add another"', () => {
+  const FRI = '2026-07-17', saved = () => q('hol-saved')?.textContent ?? null
+  const add = (name: string) => { fireEvent.change(el('hol-name'), { target: { value: name } }); pick(FRI); press('hol-save-more') }
+  beforeEach(() => { setPage('leavewar'); render(<><Topbar /><Matrix /><DaysWindow /></>); form(FRI) })
+  it('goes at an Undo, and is back at the Redo', () => {
+    add('Two'); expect(saved()).toBe('Saved: Two, Fri 17 Jul.')
+    act(() => { lwUndo(); notify() }); expect(saved()).toBeNull()
+    act(() => { lwRedo(); notify() }); expect(saved()).toBe('Saved: Two, Fri 17 Jul.')
+  })
+  it('goes when it is deleted on the grid', () => {
+    add(''); expect(saved()).toBe('Saved: PH, Fri 17 Jul.')
+    press(`event-0-${FRI}`); press('event-peek-edit'); press('event-delete')
+    expect(saved()).toBeNull()
+  })
+  it('goes when it is made an Off day on the grid', () => {
+    add(''); press(`event-0-${FRI}`); press('event-peek-edit'); press('event-quick-1'); press('event-apply')
+    expect(dayFacts(FRI).kind).toBe('off')
+    expect(saved()).toBeNull()
+  })
+  it('stays while another holiday comes and goes, and joins the same word on the day beside it', () => {
+    act(() => { holidayAdd({ kind: 'ph', name: '', from: '2026-07-16', to: '2026-07-16' }) })
+    add(''); expect(saved(), 'read with the 16th as one run').toBe('Saved: PH, Fri 17 Jul.')
+    act(() => { holidayAdd({ kind: 'ph', name: 'Other', from: '2026-07-22', to: '2026-07-22' }) }); expect(saved()).toBe('Saved: PH, Fri 17 Jul.')
+    act(() => { lwUndo(); notify() }); expect(saved()).toBe('Saved: PH, Fri 17 Jul.')
+    act(() => { lwUndo(); notify() }); expect(saved()).toBeNull()
   })
 })
 
 describe('A holiday deleted on the grid while its own line is open', () => {
-  const WED = '2026-07-15', LINE = 'Wed 15 Jul was published as a working day. Publish it again so the crew earn OIL.'
+  const WED = '2026-07-15', LINE = 'Wed 15 Jul is already published. Publish it again so the crew earn OIL.'
   const GONE = 'That holiday is no longer there — it was changed on the Leave War.'
   beforeEach(() => {
     published('13/07/2026'); setPage('leavewar'); render(<><Topbar /><Matrix /><DaysWindow /></>)

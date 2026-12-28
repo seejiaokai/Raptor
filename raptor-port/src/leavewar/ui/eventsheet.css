@@ -285,13 +285,20 @@
   border-top: 1px solid var(--edge);
 }
 
-/* The published working days a public holiday puts out of date, in a row of its own above Save, or above the calendar when it is up (his D4219, D4185): the green,
-   size and weight of the Holidays form's line (ui/scheduler/23-days.css .hol-saved), so the two forms say it alike. */
+/* The published days a public holiday puts out of date, in a row of its own above Save, or above the calendar when it is up (his D4740, D4742): the green, size
+   and weight of the Holidays form's line (ui/scheduler/23-days.css .hol-saved), so the two forms say it alike. Silent, it takes no room until it has shown once;
+   then EventSheet.tsx keeps the room it took, the words standing at its foot, next to what is below. */
 .bidsheet .evoutofdate {
-  margin: 10px 0 0;
+  display: flex;
+  align-items: flex-end;
+  margin: 0;
+  padding: 10px 0 0;
   font-size: 12.5px;
   font-weight: 700;
   color: #7FDCA0;
+}
+.bidsheet .evoutofdate:empty {
+  padding: 0;
 }
 /* Save + Delete sit at the RIGHT of the footer (owner, 31 Aug 26 — "move the
    save and delete buttons to the right"). A problem note keeps the LEFT via

@@ -66,8 +66,8 @@ const shown = () => [...t('hol-list').querySelectorAll('.hol-line')].map(n => [n
 const FREE = 2031
 function open(iso = '2026-11-02') { render(<DaysWindow />); act(() => { setDaysWin(iso); notify() }) }
 const add = () => fireEvent.click(t('hol-add'))
-/* the room kept under the calendar for the published days a public holiday puts out of date (D4215) */
-const room = () => !!document.querySelector('.hol-saved.kept')
+/* the empty space above the form's foot (his D4741): there whatever is said, under either kind */
+const room = () => !!document.querySelector('.hol-form > .hol-gap + .hol-foot')
 /* THE DATES ARE PICKED ON THE LEAVE WAR'S OWN RANGE CALENDAR (D671): walk it to a month, tap a day */
 const MONTHS_L = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 /* the month shown, in words ("October 2026"): the calendar's title, its small arrow left out — the app's one date

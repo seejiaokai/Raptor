@@ -147,7 +147,7 @@ it('D3413: every row stuck to the foot of a box that scrolls, in every styleshee
   expect(sheets.length, 'the premise: the stylesheets were found').toBeGreaterThan(30)
   expect(stuck.sort()).toEqual([
     '.docviewbox > .airpop-foot',   // a paper shown: no form
-    '.holwin .hol-acts',            // the holiday window: a form, measured below
+    '.holwin .hol-foot',            // the holiday window: a form, its message and its buttons (his D4741), measured below
     '.inped-win > .airpop-foot',    // the Input window on the Inputs page: a form, measured below
     '.oildaywin .odl-foot',         // the OIL list: no form (its row of ui/guard.ts has none), nothing typed in it
     '.upconf-box > .airpop-foot',   // the medical and the OIL question: no form
@@ -208,7 +208,7 @@ describe('row 5, the Input window on the Inputs page (D3413, 142 A): fixed to th
 
 describe('row 5, the holiday window (D3413, 142 A): fixed to the screen 96 to 656, its body 140 to 640 the box that scrolls (900 long, scrolled to 100), its buttons stuck to the body’s foot, 578 to 640', () => {
   it('the premise, from the stylesheet: the buttons are stuck to the foot of the window’s body', () => {
-    expect(sheet('23-days.css')).toContain('.holwin .hol-acts{position:sticky;bottom:0')
+    expect(sheet('23-days.css')).toContain('.holwin .hol-foot{position:sticky;bottom:0')
   })
   it.each<[string, number, number, number]>([
     ['below the body’s foot: brought to stand 10 above the buttons', 700, 730, 262],
@@ -219,8 +219,8 @@ describe('row 5, the holiday window (D3413, 142 A): fixed to the screen 96 to 65
     await typeIn('[data-testid="hol-short"]', 'FD')
     await press(tid('win-holiday-x'), 'the holiday window’s cross')
     const win = $('[data-testid="win-holiday"]') as HTMLElement, box = $('[data-testid="hol-short"]') as HTMLElement
-    const body = box.closest('.win-body') as HTMLElement, row = win.querySelector('.hol-acts') as HTMLElement
-    expect([win?.classList.contains('holwin'), body?.parentElement === win, body?.lastElementChild === row, row?.contains(box)], 'the premise: the buttons are the last part of the window’s own body').toEqual([true, true, true, false])
+    const body = box.closest('.win-body') as HTMLElement, row = win.querySelector('.hol-foot') as HTMLElement
+    expect([win?.classList.contains('holwin'), body?.parentElement === win, body?.lastElementChild?.lastElementChild === row, row?.contains(box)], 'the premise: the buttons are the last part of the window’s own body').toEqual([true, true, true, false])
     const m = measured([bar(), { el: win, top: 96, bottom: 656, css: { position: 'fixed' } },
       { el: body, top: 140, bottom: 640, css: { overflowY: 'auto' }, scroll: { all: 900, shown: 500, at: 100 } },
       { el: row, top: 578, bottom: 640, css: STUCK, met: true }, { el: box, top, bottom }])

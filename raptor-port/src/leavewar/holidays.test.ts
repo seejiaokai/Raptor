@@ -122,8 +122,10 @@ describe('add', () => {
 
   it('dates that start where no period is and run into one are refused for good, naming the first they meet, not as "not yet"', () => {
     const run = (from: string, to: string) => holidayCheck({ kind: 'ph', name: '', from, to })
-    expect(run('2025-12-30', '2026-01-01')).toMatchObject({ ok: false, reason: 'crosses', message: expect.stringMatching(/^Those dates run into 1 Jan 26, the start of the leave period “.+” — add each part as its own holiday\.$/) })
-    expect(run('2025-12-30', '2027-02-01')).toMatchObject({ reason: 'crosses', message: expect.stringContaining('1 Jan 26') })
+    expect(run('2025-12-30', '2026-01-01')).toMatchObject({ ok: false, reason: 'crosses', message: expect.stringMatching(/^The leave period “.+” starts on 1 Jan 26, inside those dates\. Add 30–31 Dec and 1 Jan as two holidays\.$/) })
+    expect(run('2025-11-29', '2026-02-02'), 'across months').toMatchObject({ message: expect.stringMatching(/Add 29 Nov–31 Dec and 1 Jan–2 Feb as two holidays\.$/) })
+    expect(run('2025-12-31', '2026-01-02'), 'a part of one day').toMatchObject({ message: expect.stringMatching(/Add 31 Dec and 1–2 Jan as two holidays\.$/) })
+    expect(run('2025-12-30', '2027-02-01'), 'two periods inside: three parts, the sentence true for any number').toMatchObject({ reason: 'crosses', message: expect.stringMatching(/^Those dates run into 1 Jan 26, the start of the leave period “.+” — add each part as its own holiday\.$/) })
     expect(run('2025-12-30', '2025-12-31'), 'up to the day before it: none covers them yet').toMatchObject({ ok: false, reason: 'noperiod' })
   })
 

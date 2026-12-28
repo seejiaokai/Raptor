@@ -1432,8 +1432,8 @@ function issuedDaysOf(unit: string, from: string, to: string): Map<string, boole
 }
 /** WHAT A NEW PUBLIC HOLIDAY WOULD PUT OUT OF DATE, BEFORE IT IS SAVED (multi-squadron batch 1, step 4 — D2184 R32; his
  *  D2195 narrowed it to its own squadron, the reshape plan §7, A4): the published days on `from`..`to` of the loaded war's
- *  squadron — whose list the holiday is written into, and whose days alone it touches — that went out as working days
- *  (D4215) and would become a public holiday. Such a day must be published again before its OIL is earned (the day's own
+ *  squadron — whose list the holiday is written into, and whose days alone it touches — that went out as a working day
+ *  or an Off day (D4740) and would become a public holiday. Such a day must be published again before its OIL is earned (the day's own
  *  amber line, D2003, which reads the same issued copy). A day that went out as a holiday, taken off since, earns by that
  *  copy already: put back, there is nothing to publish again. None: an empty list. */
 export function holidayOutOfDate(from: string, to: string): { unit: string; days: string[] }[] {

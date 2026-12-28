@@ -151,12 +151,18 @@
    inside the form (leavewar/ui/RangePicker.tsx); it fills the form's width */
 .hol-cal .dcal-inline{max-width:none}
 .hol-saved{margin:10px 0 0;font-size:12.5px;font-weight:700;color:#7FDCA0}
-/* the status line keeps its room, said or not, and what stood under the calendar at its tallest stays kept (HolidaysPanel.tsx `room`; flow-root: the margins count; the event window keeps none: there the line stands above the calendar, D4185) */
-.hol-room{display:flow-root}
-.hol-saved.kept,.every-err.kept{margin-top:10px;min-height:32px;min-height:2lh}
-@media (max-width:620px){.hol-saved.kept,.every-err.kept{min-height:48px;min-height:3lh}}
+/* THE FORM'S MESSAGES STAND JUST ABOVE ITS BUTTONS, ALWAYS IN SIGHT (his D4741; drawn in docs/mock/2026-12-28-holiday-foot/). What is said and the buttons are one
+   foot stuck to the window's; the empty space above it (`.hol-gap`) gives up exactly what the message takes, so no date moves, and neither does Save. `--said`: the
+   message's height; `--room`: the space, 52px, or the tallest message there has been, never less again (both set by HolidaysPanel.tsx), so the last dates can be
+   swiped out from under it. What it takes past 52px is left out of the form's own height (the margin below), so the window keeps its size: the one difference from D706 */
+.holwin .hol-form{margin-bottom:calc(52px - var(--room,52px))}
+.holwin .hol-gap{height:calc(var(--room,52px) - var(--said,0px))}
+.holwin .hol-foot{position:sticky;bottom:0;z-index:1;background:var(--panel)}
+.holwin .hol-room:not(:empty){border-top:1px solid var(--edge);padding-top:9px}
+.holwin .hol-room > *{margin:0}
+.holwin .hol-room > * + *{margin-top:8px}
 /* a holiday that waits for a leave period: what is kept, and the way to make the period */
-.hol-wait{margin:8px 0 0;padding:9px 11px;border:1px solid rgba(229,168,59,.45);border-radius:10px;background:rgba(229,168,59,.08)}
+.hol-wait{padding:9px 11px;border:1px solid rgba(229,168,59,.45);border-radius:10px;background:rgba(229,168,59,.08)}
 .hol-waiting{margin:0 0 8px;font-size:12.5px;line-height:1.4;color:var(--ink)}
 .hol-wait .abtn{width:100%;min-height:40px}
 .every-acts.three{grid-template-columns:auto 1fr auto}
@@ -164,7 +170,8 @@
 /* the form's buttons stay in sight at its foot: the body scrolls under them (a calendar makes the form taller than a
    short phone) */
 .holwin .win-body{padding-bottom:0}
-.holwin .hol-acts{position:sticky;bottom:0;z-index:1;margin-top:10px;padding:10px 0 12px;background:var(--panel);border-top:1px solid var(--edge)}
+.holwin .hol-acts{margin-top:0;padding:10px 0 12px;border-top:1px solid var(--edge)}
+.holwin .hol-room:not(:empty) + .hol-acts{border-top-color:transparent}
 .holwin .hol-acts .abtn.danger{min-width:76px}
 /* A PHONE: the month takes the screen down to its foot — never a short box scrolled inside the page (D664); the
    window's own body scrolls as one. It starts UNDER the app's top bar (48px tall on a phone), so Undo and Redo stay in

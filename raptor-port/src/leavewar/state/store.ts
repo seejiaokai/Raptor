@@ -5148,6 +5148,16 @@ export type HolidayResult = { ok: true } | { ok: false; reason: HolidayFail; mes
 const HOL_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 /* the day-first date voice of the war's own sentences ("9 Aug 26") */
 const holDate = (iso: string) => `${+iso.slice(8, 10)} ${HOL_MON[+iso.slice(5, 7) - 1]} ${iso.slice(2, 4)}`
+/** one part of a refused run, as the refusal names it: "4 Jan", "3–4 Jan", "30 Jan–2 Feb" */
+const holSpan = (from: string, to: string) => {
+  const day = (iso: string) => `${+iso.slice(8, 10)} ${HOL_MON[+iso.slice(5, 7) - 1]}`
+  return from === to ? day(from) : from.slice(0, 7) === to.slice(0, 7) ? `${+from.slice(8, 10)}–${day(to)}` : `${day(from)}–${day(to)}`
+}
+/** a run cut wherever a leave period starts or has ended inside it: each part can be a holiday of its own */
+const holParts = (wars: readonly LeaveWar[], from: string, to: string): string[] => {
+  const starts = [...new Set([from, ...wars.flatMap(w => [w.period.start, addDays(w.period.end, 1)]).filter(d => d > from && d <= to)])].sort()
+  return starts.map((d, i) => holSpan(d, i + 1 < starts.length ? addDays(starts[i + 1]!, -1) : to))
+}
 const holFail = (reason: HolidayFail, message: string): HolidayResult => ({ ok: false, reason, message })
 
 /* What a holiday write would do, worked out and checked before anything changes: the periods to write, or the refusal.
@@ -5191,7 +5201,13 @@ function holidayPlan(h: HolidayDraft, replacing: HolidayRef | null, wars: LeaveW
   if (!target) {
     /* a period that starts inside the dates: no period made later can take them whole, so they are never "not yet" */
     const inside = wars.map(w => w.period).filter(p => p.start > draft.from && p.start <= draft.to).sort((a, b) => (a.start < b.start ? -1 : 1))[0]
-    if (inside) return holFail('crosses', `Those dates run into ${holDate(inside.start)}, the start of the leave period “${inside.name}” — add each part as its own holiday.`)
+    if (inside) {
+      /* the two parts named (his D4741); three or more, a rare case, keep the sentence true for any number of them */
+      const parts = holParts(wars, draft.from, draft.to)
+      return holFail('crosses', parts.length === 2
+        ? `The leave period “${inside.name}” starts on ${holDate(inside.start)}, inside those dates. Add ${parts[0]} and ${parts[1]} as two holidays.`
+        : `Those dates run into ${holDate(inside.start)}, the start of the leave period “${inside.name}” — add each part as its own holiday.`)
+    }
     return holFail('noperiod', `No leave period covers ${holDate(draft.from)} yet.`)
   }
   if (draft.to > target.period.end) return holFail('crosses', `Those dates run past ${holDate(target.period.end)}, the end of the leave period "${target.period.name}" — add each part to its own period.`)

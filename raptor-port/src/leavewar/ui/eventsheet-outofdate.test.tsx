@@ -1,12 +1,11 @@
 // @vitest-environment jsdom
-/* THE EVENT WINDOW WARNS OF PUBLISHED WORKING DAYS BEFORE SAVE (his D4219, 17 Dec 26, widening D4215 to the Leave War's
+/* THE EVENT WINDOW WARNS OF PUBLISHED WORKING DAYS BEFORE SAVE (his D4740, D4742; before them D4219, 17 Dec 26, widening D4215 to the Leave War's
    form; [LW-PH-EVENT-WARNS]). A public holiday made here is the same record the Holidays form writes, and it puts the
    same days out of date: a day already published as a working day earns its crew no OIL until it is published again. So
    the window says so in the Holidays form's own sentence, in a row of its own directly above Save — while what Save would
    write is a public holiday, for the days Save would write, and for its own squadron's days alone (D2195).
    Everything here goes through the real window and the real publish state; nothing is saved by the line itself. */
-import { readFileSync } from 'node:fs'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { signInAs, useMsqWorld } from '../../test-support/msq-world'
 import { resetSched, setDayApproved, signOf } from '../../engine/publish'
@@ -39,8 +38,8 @@ const publish = (...days: string[]) => act(() => {
     setDayApproved(DI[iso]!, true)
   }
 })
-const ONE = 'Wed 15 Jul was published as a working day. Publish it again so the crew earn OIL.'
-const THREE = 'Wed 15 Jul, Thu 16 Jul and Fri 17 Jul were published as working days. Publish them again so the crews earn OIL.'
+const ONE = 'Wed 15 Jul is already published. Publish it again so the crew earn OIL.'
+const THREE = 'Wed 15 Jul, Thu 16 Jul and Fri 17 Jul are already published. Publish them again so the crews earn OIL.'
 
 const el = (tid: string) => screen.getByTestId(tid)
 const press = (tid: string) => fireEvent.click(el(tid))
@@ -155,7 +154,7 @@ describe('its days are the ones Save would write', () => {
     open(WED)
     expect(said(), 'a public holiday already').toBeNull()
     press('event-scope-range'); press(`event-day-${FRI}`)
-    expect(said()).toBe('Thu 16 Jul and Fri 17 Jul were published as working days. Publish them again so the crews earn OIL.')
+    expect(said()).toBe('Thu 16 Jul and Fri 17 Jul are already published. Publish them again so the crews earn OIL.')
   })
 
   /* (a blind scenario designer's two finds, 28 Dec 26) */
@@ -168,7 +167,7 @@ describe('its days are the ones Save would write', () => {
     open(WED)
     press(PH); expect(said(), 'it went out as a holiday').toBeNull()
     press('event-scope-range'); press(`event-day-${THU}`)
-    expect(said(), 'Thursday alone went out as a working day').toBe('Thu 16 Jul was published as a working day. Publish it again so the crew earn OIL.')
+    expect(said(), 'Thursday alone went out as a working day').toBe('Thu 16 Jul is already published. Publish it again so the crew earn OIL.')
   })
 
   it('"Repeat each day" names no day it would skip: one that carries a merged event on the same line', () => {
@@ -204,11 +203,11 @@ describe('its days are the ones Save would write', () => {
     press(`event-day-${TUE}`); expect(said(), 'a fresh start on a day not published').toBeNull()
   })
 
-  it('with the calendar up the line stands directly above the calendar, and there is no empty room when it is silent (D4185)', () => {
+  it('with the calendar up the line stands directly above the calendar, and there is no room before it has shown (his D4742)', () => {
     at142(WED)
     open(THU)
     /* what stands between the line and the foot is the calendar and the Save row, so the dates and Save lie below it and do not move */
-    const below = () => { const l = screen.queryByTestId('event-outofdate'); if (!l) return null; const o: string[] = []; for (let n = l.nextElementSibling; n; n = n.nextElementSibling) o.push(n.querySelector('[data-testid="event-picker"]') ? 'calendar' : n.classList.contains('evactions') ? 'Save' : n.className); return o }
+    const below = () => { const l = screen.queryByTestId('event-outofdate'); if (!l?.textContent) return null; const o: string[] = []; for (let n = l.nextElementSibling; n; n = n.nextElementSibling) o.push(n.querySelector('[data-testid="event-picker"]') ? 'calendar' : n.classList.contains('evactions') ? 'Save' : n.className); return o }
     press('event-scope-range'); press(PH); expect([said(), below()], 'Thursday is not published: no line, no room').toEqual([null, null])
     press(`event-day-${WED}`); expect([said(), below()]).toEqual([ONE, ['calendar', 'Save']])
     press(`event-day-${TUE}`); expect(below()).toBeNull()
@@ -305,7 +304,7 @@ describe('only its own squadron’s days (D2195)', () => {
     open(WED)
     press(PH); expect(said(), '142 published it, 149 did not').toBeNull()
     press('event-scope-range'); press(`event-day-${FRI}`)
-    expect(said()).toBe('Thu 16 Jul was published as a working day. Publish it again so the crew earn OIL.')
+    expect(said()).toBe('Thu 16 Jul is already published. Publish it again so the crew earn OIL.')
     cleanup()
     act(() => { switchUnit('u142') })
     expect([UNIT, worldUnit()]).toEqual(['u142', 'u142'])
@@ -351,7 +350,7 @@ describe('days that cannot take the holiday are not named', () => {
     press(`holcal-day-${WED}`); expect(formSaid(), 'no row is free').toBeNull()
     press(`holcal-day-${WED}`); press(`holcal-day-${THU}`)
     press('hol-save'); expect([el('hol-err').textContent!.startsWith('Every Event row'), dayFacts(THU).kind]).toEqual([true, null])
-    press(`holcal-day-${THU}`); expect(formSaid(), 'Thursday alone has a free row').toBe('Thu 16 Jul was published as a working day. Publish it again so the crew earn OIL.')
+    press(`holcal-day-${THU}`); expect(formSaid(), 'Thursday alone has a free row').toBe('Thu 16 Jul is already published. Publish it again so the crew earn OIL.')
   })
 
   it('the Holidays form: a day no leave period covers yet is named, as the holiday is kept and saved once the period is made', () => {
@@ -364,7 +363,7 @@ describe('days that cannot take the holiday are not named', () => {
     newHoliday()
     for (let i = 0; i < 24 && !screen.queryByTestId(`holcal-day-${jan}`); i++) press('holcal-next')
     press(`holcal-day-${jan}`)
-    expect(formSaid()).toBe('Wed 5 Jan was published as a working day. Publish it again so the crew earn OIL.')
+    expect(formSaid()).toBe('Wed 5 Jan is already published. Publish it again so the crew earn OIL.')
     press('hol-save')
     expect([el('hol-err').textContent!.startsWith('No leave period covers'), !!formSaid()], 'kept, and still named').toEqual([true, true])
   })
@@ -380,7 +379,7 @@ describe('days that cannot take the holiday are not named', () => {
     press('holcal-day-2025-12-31'); press('holcal-next'); press(`holcal-day-${last}`)
     expect([el('hol-dates').getAttribute('data-from'), el('hol-dates').getAttribute('data-to')]).toEqual(['2025-12-31', last])
     expect(formSaid()).toBeNull()
-    press(`holcal-day-${last}`); expect(formSaid(), 'the covered day alone').toBe('Fri 2 Jan was published as a working day. Publish it again so the crew earn OIL.')
+    press(`holcal-day-${last}`); expect(formSaid(), 'the covered day alone').toBe('Fri 2 Jan is already published. Publish it again so the crew earn OIL.')
   })
 
   it('the Holidays form: a holiday being changed leaves its own row free, so its day is named and Save takes it', () => {
@@ -402,7 +401,7 @@ describe('days that cannot take the holiday are not named', () => {
   })
 })
 
-/* D4215's first home is the Holidays form; the cases above are the event window's (D4219) */
+/* the Holidays form's own cases; the cases above are the event window's */
 describe('the Holidays form says the same', () => {
   it('named once the day is picked, one and several; never for an Off day; gone with Save', () => {
     at142(WED, THU, FRI)
@@ -512,10 +511,21 @@ describe('in a window already at its full height Save stays where it stood, what
   }))
 })
 
-/* the height itself, which no test without a layout can see: two lines, three where a phone's row is narrower. The event window keeps none (D4185) */
-it('the room kept for the Holidays form’s line is two lines, and three on a phone; the event window keeps none', () => {
-  const css = readFileSync('src/ui/scheduler/23-days.css', 'utf8').replace(/\s+/g, ''), at = '\\.hol-saved\\.kept,\\.every-err\\.kept'
-  expect(css.match(new RegExp(at + '\\{[^}]*min-height:2lh'))).toBeTruthy()
-  expect(css.match(new RegExp('@media\\(max-width:620px\\)\\{' + at + '\\{[^}]*min-height:3lh'))).toBeTruthy()
-  expect(readFileSync('src/leavewar/ui/eventsheet.css', 'utf8')).not.toContain('.evoutofdate.kept')
+/* ITS ROOM (his D4742): none before it has shown; from then on as tall as it has been, till the window closes, wherever the line stands */
+it('no gap before the line has shown; its room stays once it has, above the calendar and above Save alike; a window opened afresh starts without', () => {
+  const tall = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+    return this.dataset.testid !== 'event-outofdate' ? 0 : Math.max(this.textContent ? (this.textContent.length > 80 ? 48 : 29) : 0, parseFloat(this.style.minHeight) || 0)
+  })
+  const room = () => parseFloat(el('event-outofdate').style.minHeight) || 0
+  try {
+    at142(WED, THU); open(FRI)
+    press('event-scope-range'); press(PH); expect([said(), room()], 'Friday is not published').toEqual([null, 0])
+    press(`event-day-${WED}`); expect([said(), room()]).toEqual([ONE, 29])
+    press(`event-day-${FRI}`); expect([said(), room()], 'two days named: taller').toEqual([expect.stringContaining('Wed 15 Jul and Thu 16 Jul'), 48])
+    press(`event-day-${TUE}`); expect([said(), room()], 'the line gone, its room kept').toEqual([null, 48])
+    press(NO_LEAVE); expect(room(), 'no holiday any more').toBe(48)
+    press('event-scope-day'); expect(room(), 'above Save').toBe(48)
+    press('event-apply'); expect(screen.queryByTestId('event-sheet'), 'the window closed').toBeNull()
+    open(FRI); expect(room(), 'a new window').toBe(0)
+  } finally { tall.mockRestore() }
 })

@@ -314,7 +314,9 @@ export function HolidayForm({ line, year, onClose }: {
   const [anchor, setAnchor] = useState(+today.slice(0, 4) === year ? today : `${year}-01-01`)
   const [calKey, setCalKey] = useState(0)
   const from = range ? range.from : ''
-  const [saved, setSaved] = useState('')
+  /* THE HOLIDAY LAST SAVED by "Save and add another", said only while it is there as it was saved: undone, deleted or changed elsewhere, the words go (his D4741) */
+  const [saved, setSaved] = useState<{ said: string; as: HolidayLine } | null>(null)
+  const savedSaid = saved && holidaysIn(saved.as.from.slice(0, 4)).some(h => h.kind === saved.as.kind && h.name === saved.as.name && h.from <= saved.as.from && h.to >= saved.as.to) ? saved.said : ''
   /* ANYTHING TYPED OR CHANGED in it since it opened (or since "Save and add another" saved what it held): the guard
      counts the form then (ui/guard.ts — his D2654 E1; the Calendar stayed open for it until his D2825 — a door now
      closes it and drops what was typed, until G1 asks first, D3349); a holiday refused because no leave period covers it
@@ -354,21 +356,24 @@ export function HolidayForm({ line, year, onClose }: {
     const was = { kind, name, short, range }, is = { ...was, ...to }
     if (JSON.stringify(is) === JSON.stringify(was)) return
     setKind(is.kind); setName(is.name); setShort(is.short); setRange(is.range)
-    setTold(''); setSaved(''); setTouched(true)
+    setTold(''); setSaved(null); setTouched(true)
   }
   /* eslint-disable react-doctor/no-adjust-state-on-prop-change -- Save is pressed by him, or once by the wait below the
      moment a period covers the day (THE WAIT): the press he already made, carried out — not state set after a prop
      changed; the form shows what that Save said, as it would have at his press */
   const save = (more: boolean) => {
     const d = draft()
+    const before = new Set(typeof d === 'string' ? [] : holidaysIn(d.from.slice(0, 4)).map(h => JSON.stringify(h)))
     const r: HolidayResult = typeof d === 'string' ? { ok: false, reason: 'bad', message: d } : line ? holidayChange(line, d) : holidayAdd(d)
-    if (!r.ok || typeof d === 'string') { setSaved(''); setTold(r.ok ? 'bad' : r.reason); return }
+    if (!r.ok || typeof d === 'string') { setSaved(null); setTold(r.ok ? 'bad' : r.reason); return }
     setTold('')
     if (!more) { onClose(); return }
     /* "Save and add another": the kind stays, the calendar is on the month of the day after with nothing picked, the
        name and its short form are cleared */
     const next = addDays(d.to, 1)
-    setSaved(`Saved: ${name.trim() || holidayWord(kind)}, ${when(d.from, d.to)}.`)
+    /* the line this Save made, or made longer (the same word on the day beside it reads as one run), under the name the war gave it */
+    const as = holidaysIn(d.from.slice(0, 4)).find(h => h.kind === kind && h.from <= d.from && h.to >= d.to && !before.has(JSON.stringify(h)))
+    setSaved(as ? { said: `Saved: ${name.trim() || holidayWord(kind)}, ${when(d.from, d.to)}.`, as: { ...as, from: d.from, to: d.to } } : null)
     setName(''); setShort(''); setShortTouched(false); setRange(null); setAnchor(next); setCalKey(k => k + 1); setTouched(false)
     setBase({ kind, name: '', short: '', range: null })
   }
@@ -398,16 +403,20 @@ export function HolidayForm({ line, year, onClose }: {
   }, [told, now])
   /* never refused from here: the button stands only while no period touches that year at all (`wholeYear`), and an admin alone has this form */
   const createYear = () => { createOilPeriodFor(from.slice(0, 4)) }
-  /* THE ROOM UNDER THE CALENDAR NEVER SHRINKS while the form is open: the amber box going with a change of the dates would lower the dates
-     under the finger (a window on a phone stands in the middle), and a quick second press would take another date (the rule of 2 Sep 26) */
-  const room = useRef<HTMLDivElement>(null)
-  /* the row's own spare lines, which that room starts from. Not over the amber box: there they put its button under the fold on a phone */
-  const kept = waiting ? '' : ' kept'
-  useLayoutEffect(() => { if (room.current) room.current.style.minHeight = `${room.current.offsetHeight}px` })
+  /* THE FOOT TAKES WHAT IS SAID, AND NOTHING ABOVE IT MOVES (his D4741): the empty space above it gives up just what the message takes. The space is as tall as the
+     tallest message yet and never shrinks: a message going would pull the dates down under the finger, once the form is swiped to its end (the rule of 2 Sep 26).
+     The rules that read the two figures: ui/scheduler/23-days.css `.hol-form` */
+  const form = useRef<HTMLDivElement>(null), room = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const f = form.current, said = room.current?.offsetHeight ?? 0
+    f?.style.setProperty('--said', `${said}px`)
+    f?.style.setProperty('--room', `${Math.max(52, said, parseFloat(f.style.getPropertyValue('--room')) || 0)}px`)
+  })
 
   /* its ✕ and Escape ask "Discard what you typed?" at two boxes changed, Cancel never (his D3413 140 A — FloatWindow's `asks`) */
   return (
     <FloatWin id="holiday" title={line ? 'Change a holiday' : 'Add a holiday'} testid="win-holiday" className="everywin holwin" onClose={onClose} asks={['holiday']}>
+      <div className="hol-form" ref={form}>
       {/* "OFF DAYS STAY EACH SQUADRON'S OWN" (his D2190 point 2 — the approved drawing b1-8, redraw-b1.mjs b8): at the
           right of the Kind label, on its own row so the window grows no taller, in the Days window's hint look; an Off
           day stays a dated entry of one squadron's. The label's word alone names the group; the line describes it. */}
@@ -452,14 +461,16 @@ export function HolidayForm({ line, year, onClose }: {
         <RangePicker key={calKey} testid="holcal" anchor={anchor} value={range} onChange={r => put({ range: r })} />
       </div>
 
-      {/* THE FORM'S ONE STATUS ROW — why the last Save was refused, as long as that is true or until the next change; else R32: the published days, named before the save in the form's own
-          status line (no new kind of mark — D1625); else "Saved". Its room is kept, said or not, under either kind: on a phone
-          a line coming or going slid the dates 20px under the finger, and a quick second press took another date (28 Dec 26; the rule of 2 Sep 26) */}
+      <div className="hol-gap" />
+      {/* the foot, in sight while the form scrolls under it: with the calendar in it the form is taller than a short phone, and
+          what is said, Save, and Delete on a line being changed, must never be under the fold */}
+      <div className="hol-foot">
+      {/* WHAT THE FORM SAYS — why the last Save was refused, as long as that is true or until the next change; else R32: the
+          published days, named before the save; else "Saved". Nothing said, nothing drawn */}
       <div className="hol-room" data-testid="hol-room" ref={room}>
-        {why && !(waiting && outdate) ? <p className={`every-err${kept}`} data-testid="hol-err" role="alert">{why}</p>
-          : outdate ? <p className={`hol-saved${kept}`} data-testid="hol-outdate" role="status">{outdate}</p>
-            : saved ? <p className="hol-saved kept" data-testid="hol-saved" role="status">{saved}</p>
-              : <p className="hol-saved kept" />}
+        {why && !(waiting && outdate) ? <p className="every-err" data-testid="hol-err" role="alert">{why}</p>
+          : outdate ? <p className="hol-saved" data-testid="hol-outdate" role="status">{outdate}</p>
+            : savedSaid ? <p className="hol-saved" data-testid="hol-saved" role="status">{savedSaid}</p> : null}
         {/* kept for want of a period, with a box of its own below: the days are still to be named, as it saves itself once there is one */}
         {why && waiting && outdate && <p className="every-err" data-testid="hol-err" role="alert">{why}</p>}
         {waiting && gap && (
@@ -473,8 +484,6 @@ export function HolidayForm({ line, year, onClose }: {
           </div>
         )}
       </div>
-      {/* the buttons stay at the foot of the form while it scrolls under them: with the calendar in it the form is
-          taller than a short phone, and Save — and Delete, on a line being changed — must never be under the fold */}
       <div className="every-acts three hol-acts">
         {line
           ? <button type="button" className="abtn danger" data-testid="hol-delete" aria-label={`Delete this ${KIND_SAID[line.kind]}`} onClick={remove}>Delete</button>
@@ -483,6 +492,8 @@ export function HolidayForm({ line, year, onClose }: {
           ? <button type="button" className="abtn" data-testid="hol-cancel" onClick={onClose}>Cancel</button>
           : <button type="button" className="abtn" data-testid="hol-save-more" onClick={() => save(true)}>Save and add another</button>}
         <button type="button" className="abtn primary" data-testid="hol-save" onClick={() => save(false)}>Save</button>
+      </div>
+      </div>
       </div>
     </FloatWin>
   )
