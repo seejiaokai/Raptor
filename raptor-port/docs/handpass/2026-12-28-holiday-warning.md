@@ -62,6 +62,10 @@ scenarios**, 998 pictures beside their scrapped tries, no error in the page's co
 **The room measured after the cure** (`job2/still.mjs`, the host, a build of `cfa86aa32c`): the row of 22 Jul stands at the same height, to a tenth of a pixel, through one, two,
 three, four and five published days, a fresh start and a day not published, in the event window and in the Holidays form, phone and desktop; pictures `D:/raptor-work/623/job2/shots/`.
 
+**The short re-walk of the reads' cures** (k3, a fresh Opus in the cloud, `8689ab6063`): **4 of 4, phone and desktop**, 206 pictures, `parts/2026-12-28-holiday-warning-walk-k3.md`. Days Save refuses are not named, and Save says why; no date moved at any press on
+a date, and every quick second press (0.13 s) took the date aimed at; the dates stand still as a name is typed and rubbed out. It met two more, filed in [EVENT-WINDOW-LEADS]: (7) on a phone, Other…, Public holiday, A range puts Save 6 px below the window's foot, a swipe away: **this
+job's own, from the kept room, to be named to him**; (8) older: a refusal in the event window outlives its cause.
+
 ## 7. The drawing beside the build
 The line stands where the approved drawing put it (P3 A, `D:/raptor-work/452/qpage/`), a row of its own directly above Save, whole width, in the form's
 green, size and weight, with D4215's later words. **One departure, to be shown to him:** with the calendar up and a public holiday picked, the row keeps two
@@ -69,7 +73,14 @@ lines of room (three on a phone) even when it has nothing to say. The window sta
 two taps on a phone. The Holidays form keeps the same room while Public holiday is lit.
 
 ## 8. The reads
-READS_OPEN
+Medium risk (D4341): one Astra and one fresh Opus a round, blind to each other and to the walk; briefs `D:/raptor-work/623/job2/brief-*.md`, reports `D:/raptor-work/623/reads/PH*.md`. Every find was reproduced before it counted.
+
+| Round | On | Verdict | Finds that were real |
+|---|---|---|---|
+| 1 | `cfa86aa32c` | the fresh Opus: may go live; Astra: not yet | both: what Save writes is the same as before (483,600 and 1,716 combinations beside the old window; 405 of rows and dates beside Save). Astra: days Save refuses were still named; no room under "Other…" before a name. The Opus: nothing in the change; three lines no test held, the form's own green line among them; "Saved" took its row away at the next tap (older). All cured, red first |
+| 2, the cures alone | `8689ab6063` | the fresh Opus: may go live; Astra: not yet | the same two by both, rare: a run from a year with no leave period into one that has its own; a refusal in a second row beside the green line. Cured, red first (`f532e611a0`). The Opus: two more missing tests, added; the waiting box of a holiday with no period, filed (9) |
+
+**Set aside, with a test that says so:** a short form that is none ("#") does not silence the green line: it is one box to put right, and the same Save goes through a moment later on the same days.
 
 ## 9. Not walked, and why
 - The exact look and wrapping: seen by the host in the pictures, not on his iPhone; a phone's real keyboard (played by a page cut to 450 px).
@@ -78,4 +89,5 @@ READS_OPEN
 - With "This day" the presets rise 40 px on a phone (25 on a desktop) as the line comes: a second tap there met nothing (J5, K own path 3), so nothing was changed.
 
 ## 10. Gates
-GATES_OPEN
+- **Tests of the change:** `eventsheet-outofdate.test.tsx` 36, `holidayspanel.test.tsx` 59, `holidays-by-place.test.ts` 8, `holidays.test.ts` 47: green on his PC. **Breaks tried by hand:** nine lines of the two forms, one at a time; two slipped through at first and got a real test; all nine then turned a test red.
+- **Pull request 1092's full runs:** 52195070589 on `ddf114eb03`, 52203349339 on `cfa86aa32c`, 52210463956 on `8689ab6063`: each ALL GREEN. The last cures' run, with `main` brought in: LASTRUN_OPEN

@@ -5,6 +5,7 @@
    the window says so in the Holidays form's own sentence, in a row of its own directly above Save — while what Save would
    write is a public holiday, for the days Save would write, and for its own squadron's days alone (D2195).
    Everything here goes through the real window and the real publish state; nothing is saved by the line itself. */
+import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { signInAs, useMsqWorld } from '../../test-support/msq-world'
@@ -392,6 +393,15 @@ describe('days that cannot take the holiday are not named', () => {
     press(`holcal-day-${last}`); expect(formSaid(), 'the covered day alone').toBe('Fri 2 Jan was published as a working day. Publish it again so the crew earn OIL.')
   })
 
+  it('the Holidays form: a holiday being changed leaves its own row free, so its day is named and Save takes it', () => {
+    at142(WED)
+    act(() => { holidayAdd({ kind: 'off', name: 'Rest', from: WED, to: WED }); setDayEvent(WED, 1, 'SC') })
+    holidays()
+    fireEvent.click([...document.querySelectorAll('.hol-line')].find(n => n.getAttribute('data-from') === WED)!)
+    press('hol-kind-ph'); expect(formSaid()).toBe(ONE)
+    press('hol-save'); expect(dayFacts(WED).kind).toBe('ph')
+  })
+
   it('a short form that is none keeps the line in both, as Save goes through once it is put right', () => {
     at142(WED)
     open(WED)
@@ -458,4 +468,14 @@ describe('the Holidays form says the same', () => {
     expect([rows(), formSaid(), !!el('hol-err').textContent, dayFacts(WED).kind]).toEqual([one, null, true, null])
     press(`holcal-day-${THU}`); expect([rows(), formSaid(), screen.queryByTestId('hol-err')]).toEqual([one, ONE, null])
   })
+})
+
+/* the height itself, which no test without a layout can see: two lines, three where a phone's row is narrower */
+it('the room kept for the line is two lines, and three on a phone, in both forms', () => {
+  for (const [file, rule] of [['src/leavewar/ui/eventsheet.css', '.bidsheet .evoutofdate.kept'], ['src/ui/scheduler/23-days.css', '.hol-saved.kept,.every-err.kept']] as const) {
+    const css = readFileSync(file, 'utf8').replace(/\s+/g, '')
+    const at = rule.replace(/\s+/g, '')
+    expect(css.match(new RegExp(at.replace(/\./g, '\\.') + '\\{[^}]*min-height:2lh')), file).toBeTruthy()
+    expect(css.match(new RegExp('@media\\(max-width:620px\\)\\{' + at.replace(/\./g, '\\.') + '\\{[^}]*min-height:3lh')), file).toBeTruthy()
+  }
 })

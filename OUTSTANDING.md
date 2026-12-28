@@ -132,7 +132,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [MASTER-ROW-GREYED] — a master admin's account controls greyed for an admin who is not one, with "Only a master admin can change a master admin's account." (his D4217).
 - [DATA-CLEAR-NAMES-SQN] — Admin → Data's clear names the squadron in view (his D4218).
 - [LW-PH-EVENT-WARNS] — the Leave War's public-holiday event warns of published working days before Save (his D4219).
-- [EVENT-WINDOW-LEADS] — making a public holiday, five small older things the holiday warning's walk met: an Off day named PH stays one, a press on Off day that does nothing, a holiday still named "Off day" (chat 623, 28 Dec 26).
+- [EVENT-WINDOW-LEADS] — making a public holiday, nine small things the holiday warning's walk and reads met: an Off day named PH stays one, a refusal that outlives its cause, Save just out of sight on a phone with Other… and a range (chat 623, 28 Dec 26).
 - [OWN-ROW-PHONE-LINE] — a phone tap on one's own row on Admin → Users shows why it does not open (his D4221).
 - [HOLIDAY-WARNING-WORDS] — the holiday warning on the Holidays form gets his D4215 words ("Mon 21 Dec was published as a working day. Publish it again so the crew earn OIL."); words only.
 - [ASTRA-LOOK-BACK-FAULTS] — 21 real faults the Astra look-back proved by failing tests and nobody has fixed: six on OIL, ten on the published record, five on accounts and shared inputs (one now the build of D4239); fixed on the multi-squadron batch, OIL first, each chat started on his word.
@@ -4782,29 +4782,22 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 **Where:** People & accounts — `ui/AdminPage.tsx` (`ClearControl`); with the guard batch.
 
 ### [EVENT-WINDOW-LEADS] Making a public holiday: what the holiday warning's walk met beside it (filed 28 Dec 26, chat 623) — OPEN
-**What:** all older than pull request 1092, all small; the sheet `raptor-port/docs/handpass/2026-12-28-holiday-warning.md`, the walkers' reports beside it in `parts/`.
+**What:** all small, all older than pull request 1092 but (7), which its kept room brought; the sheet `raptor-port/docs/handpass/2026-12-28-holiday-warning.md`, the walkers' reports beside it in `parts/`.
 1. **An event saved as an Off day under the name PH stays an Off day when the PH preset is pressed:** Leave War, an empty Event cell, type PH, Other…, Off day, Save; open it, press PH, Save: PH lights, the day is still an Off day and earns no OIL. The preset gives its kind only where the name changes (`leavewar/ui/EventSheet.tsx`, the preset's press beside `kindSaved`). The new green line follows what Save writes, so it says nothing there. Reproduced by the builder (`D:/raptor-work/623/job2/look2.mjs`); red first.
 2. **A press on Off day that does nothing and says nothing:** Other…, Off day, then type PH: the Kind turns to Public holiday by itself, and Off day pressed again only folds the Kinds away; PH stays lit and Save makes a public holiday. Drawn first if it is to say why.
 3. **A saved Off day made a public holiday in the Holidays form keeps the name "Off day"** and prints OFF on the grid and the calendars; the OIL question then reads "Off day is now a public holiday." The event window empties the name and prints PH for the same change (`ui/HolidaysPanel.tsx`).
 4. **Undo names the whole run where a repeat changed one day:** "Undid: the event “PH” on 15–17 Jul" when 16 and 17 lay under another bar and were skipped (`undo/describe.ts`, the event's own dates).
 5. **A refusal in the Save row pushes the event window up 23 px,** so Save moves from under the finger; the same shape as [OIL-WALK-LEADS-623] (14), on pull request 1087.
 6. **"Off days stay each squadron's own" beside Public holiday** can read as if a public holiday went to every squadron; it stays its own squadron's too (D2195). Words, read by a fresh Opus, shown to him.
-**Place:** (1) first, with the next Leave War batch; the rest with it.
-
-### [LW-PH-EVENT-WARNS] The Leave War's public-holiday event warns of published working days before Save (his D4219) (17 Dec 26, chat 452) — OPEN, to build
-**What:** Making a public holiday from the Leave War (Grid → a date → New event, PH) writes the same holiday as the Holidays form but says nothing before Save. His D4219: the same green warning, in D4215's words.
-**To do:** show `outOfDateSaid` (`ui/oilday.ts`) in the Leave War's event sheet above Save, red first, after or with [HOLIDAY-WARNING-WORDS]; drawn on the questions page (P3, `p3-a.png`, which shows the older words); OIL — a WALK.
-**Where:** OIL — the Leave War's event sheet (`leavewar/ui/`), `ui/oilday.ts`.
+7. **On a phone, Save just out of sight:** an empty Event cell, Other…, Public holiday, A range: the window ends 6 px above Save, a swipe brings it up (45 px of kept room for the green line, from pull request 1092; not with the PH preset, nor with This day, nor on a desktop). Cure to weigh: the window scrolls to Save as the calendar opens.
+8. **A refusal stays in the event window after what it refused is put right** ("Every Event row is already used on those dates…" beside new, free dates; "#" put right to "FT"): Save goes through, but someone may first add an Event row they do not need. Cure: it goes at the next change, as in the Holidays form.
+9. **The Holidays form waiting for a leave period:** its amber box goes at the next tap on a date, so on a phone the dates move that once.
+**Place:** (1), (7) and (8) first, with the next Leave War batch; the rest with it.
 
 ### [OWN-ROW-PHONE-LINE] A phone tap on one's own row on Admin → Users shows why it does not open (his D4221) (17 Dec 26, chat 452) — OPEN, to build
 **What:** One's own row explains itself only by a desktop hover ("Your own account — another admin can change it"); on a phone a tap does nothing, and on a master admin's row "another admin" is untrue. His D4221: on a phone a tap shows the line under the row; a master admin's reads "another master admin".
 **To do:** build as drawn (P4, `p4-a.png`), red first; the desktop hover's words for a master admin to match; a LOOK at both sizes.
 **Where:** People & accounts — `ui/UsersPanel.tsx` (the own row, line about 1196).
-
-### [HOLIDAY-WARNING-WORDS] The holiday warning's new words (his D4215, 17 Dec 26, chat 452) — OPEN, to build
-**What:** adding a public holiday on a day its squadron already published as a working day, the Holidays form says before Save "Already published as a working day: Mon 21 Dec. Publish it again so the crew on it earn OIL for the holiday." (D2207). His D4215 replaces those words: "Mon 21 Dec was published as a working day. Publish it again so the crew earn OIL." — several days: "Wed 15 Jul and Thu 16 Jul were published as working days. Publish them again so the crews earn OIL." The green, and naming only the form's own squadron's days, stay.
-**To do:** change the words in `raptor-port/src/ui/oilday.ts` (`outOfDateSaid`) and every test that pins them, red first; a words-only change (NONE tier, the gates). If he answers A to question P3 (the Leave War's public-holiday event warns too), that form takes these words.
-**Where:** OIL — the Inputs page's Holidays form; `ui/oilday.ts`, `ui/HolidaysPanel.tsx`.
 
 ### [OIL-UNANSWERED-NOTE-OVERRIDE] The publish note says "nobody on it earns OIL" for an unanswered input a scheduler switched someone on for (Astra's red-team read, 27 Nov 26 — chat 209)
 An input left with its OIL question unanswered, on a holiday, where a scheduler has switched one man on in OIL Earn: he earns OIL through the switch (`engine/oilev.ts earnsFrom` — an allow comes before the unanswered default), while the publish note (`leavewar/sync.ts oilUnansweredLine`) says the input has no answer "so nobody on it earns OIL". Older than [OIL-LATER-PASSES-ON]; Astra's probe confirmed a full day earned. **To do, if he wants it:** keep naming the unanswered input, but say "nobody … earns" only where true; the exceptional wording drawn and put through the words review (Opus drafts, a fresh Fable adjusts, D2441) and shown to him first (D1625); tests for a named man and a placeholder switched on. **Place:** OIL — with the next OIL words or publish-note change. Report: `raptor-port/docs/superpowers/briefs/2026-11-27-oil-later-redteam-astra.md` (on `claude/oil-later-209`), finding 3.

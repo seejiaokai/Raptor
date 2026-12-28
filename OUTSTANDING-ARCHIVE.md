@@ -10095,3 +10095,19 @@ evidence sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §1
 **To do:** an empty list on a merge of a pull request that says it changed files (`changed_files`) is a list that could not be read, or better, judged as an app change; its test in `live-check.test.mjs`. A merge that truly changes nothing keeps its reading.
 **Where:** `raptor-port/scripts/live-check.mjs` (`judge`, `allFiles`); low risk, no app change; a script the guides name, so it waits for his "merge live".
 
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([HOLIDAY-WARNING-WORDS]). Forward facts: `raptor-port/docs/ui-contracts.md`, `raptor-port/docs/handpass/2026-12-28-holiday-warning.md`.*
+
+### [HOLIDAY-WARNING-WORDS] The holiday warning's new words (his D4215, 17 Dec 26, chat 452) — OPEN, to build
+**What:** adding a public holiday on a day its squadron already published as a working day, the Holidays form says before Save "Already published as a working day: Mon 21 Dec. Publish it again so the crew on it earn OIL for the holiday." (D2207). His D4215 replaces those words: "Mon 21 Dec was published as a working day. Publish it again so the crew earn OIL." — several days: "Wed 15 Jul and Thu 16 Jul were published as working days. Publish them again so the crews earn OIL." The green, and naming only the form's own squadron's days, stay.
+**To do:** change the words in `raptor-port/src/ui/oilday.ts` (`outOfDateSaid`) and every test that pins them, red first; a words-only change (NONE tier, the gates). If he answers A to question P3 (the Leave War's public-holiday event warns too), that form takes these words.
+**Where:** OIL — the Inputs page's Holidays form; `ui/oilday.ts`, `ui/HolidaysPanel.tsx`.
+
+
+*Moved here 2026-12-28 by backlog-archive.mjs ([LW-PH-EVENT-WARNS]). Forward facts: `raptor-port/docs/ui-contracts.md`, `raptor-port/docs/handpass/2026-12-28-holiday-warning.md`.*
+
+### [LW-PH-EVENT-WARNS] The Leave War's public-holiday event warns of published working days before Save (his D4219) (17 Dec 26, chat 452) — OPEN, to build
+**What:** Making a public holiday from the Leave War (Grid → a date → New event, PH) writes the same holiday as the Holidays form but says nothing before Save. His D4219: the same green warning, in D4215's words.
+**To do:** show `outOfDateSaid` (`ui/oilday.ts`) in the Leave War's event sheet above Save, red first, after or with [HOLIDAY-WARNING-WORDS]; drawn on the questions page (P3, `p3-a.png`, which shows the older words); OIL — a WALK.
+**Where:** OIL — the Leave War's event sheet (`leavewar/ui/`), `ui/oilday.ts`.
+
