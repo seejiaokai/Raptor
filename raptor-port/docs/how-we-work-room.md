@@ -45,7 +45,7 @@ never needs his yes.
 | Held: the database limits test (`claude/db-limits-test-398`) | 4,850 |
 | Any other section | 6,000 |
 | §The rules diet | 16,500 |
-| §The platform and the database | 12,000 |
+| §The platform and the database | 13,700 |
 | §Readers and checks | 9,700 |
 | §Order of work | 16,700 |
 | §Multi-squadron reads and one-offs | 10,654 |
@@ -54,7 +54,9 @@ never needs his yes.
 A figure goes up, or held room is taken, only with this line rewritten in the same change: the date, what was tidied or
 which job's lines came in, and who compared before and after.
 
-**Last tidied:** 28 Dec 26 (chat 628), for D4692's line, the page standing full: the line on where a live walk runs moved word for word to §Walks and his PC, which the page's top list opens before a walk; the two lines on a fault he finds joined into one, shorter, its first half pointing to `.claude/rules/bug-check.md`, which every chat loads too; no figure raised. Compared before and after by a fresh Opus, 28 Dec 26, whose words the joined line now has.
+**Last tidied:** 28 Dec 26 (chat 634), for D4770's five lines in §The platform and the database: three lines there shortened (looking at his work environment, React Doctor, February 2027), 297 bytes, then its figure raised from 12,000 to 13,700, no more room seen that drops no rule. One fresh Opus worded the shorter lines; another compared them before and after.
+
+**Before that:** 28 Dec 26 (chat 628), for D4692's line, the page standing full: the line on where a live walk runs moved word for word to §Walks and his PC, which the page's top list opens before a walk; the two lines on a fault he finds joined into one, shorter, its first half pointing to `.claude/rules/bug-check.md`, which every chat loads too; no figure raised. Compared before and after by a fresh Opus, 28 Dec 26, whose words the joined line now has.
 
 **Before that:** 28 Dec 26 (chat 616), a third time, for D4647, §Readers and checks standing 230 bytes over: the change-over to Model C, finished, left for the archive (`archive/how-we-work-guide-lines-2026-12-24.md`), and two lines on the counts were shortened; no figure raised. One fresh Opus read the new line and worded the two shorter ones; another compared those before and after.
 
