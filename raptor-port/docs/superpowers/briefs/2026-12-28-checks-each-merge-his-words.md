@@ -16,3 +16,9 @@ Linked from the backlog item [CHECKS-EACH-MERGE]. A request and questions, no ru
 - **When busy:** 57 minutes once (run 52216853592), 206 machine minutes, one part waiting 42 for a machine. GitHub gives a free account 20 machines at once, all chats together, and a Pro account 40 (docs.github.com, Actions limits, read 28 Dec 26); a full check wants 27.
 - **Once private** (priced 12 Dec 26, `2026-12-12-pc-measure.md`): GitHub's machines are half the size and paid for, a Pro account's allowance covers about ten full checks a month; his own PC runs the full check free, 31.5 minutes measured that day, 23.6 with the parts side by side (one run). Neither has been measured on today's larger set of tests. So the 57 minutes is a busy day on the free machines, not a figure for a private project.
 - GitHub's own merge queue is for projects owned by an organisation; his is a personal account (docs.github.com, read 28 Dec 26).
+
+## His second message, the same afternoon (28 Dec 26, to chat 631)
+
+> seems like github pro helps me accelerate the project for now. just to confirm 40 machines for public repo is unlimited usage right?
+
+A lean and a question, not yet a decision: Pro would change D4631 (the free plan), recorded when he says he has taken it. Read on GitHub's own pages that day: use of the standard machines is "free and unlimited on public repositories"; a Pro account runs 40 jobs at once. The two planners' order was written before this message.
