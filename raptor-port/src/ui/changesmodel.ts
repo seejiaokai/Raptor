@@ -458,5 +458,5 @@ export function chgDayHasLines(di: number): boolean {
 }
 
 /* whether the changes window's hint has any gold dot to point to: a detail that wears one (the dots' own set, elogKeySet), or an
-   input's line of the loaded week, whose dot is on the input's row */
-export const anyDot = (): boolean => elogKeySet().size > 0 || elogWeekRows(CURWEEK).some(r => r.iid)
+   input's line of the loaded week, whose dot is on the input's row. A row or an input deleted since has none. */
+export const anyDot = (): boolean => [...elogKeySet()].some(k => posKey(k, DAYS) != null) || elogWeekRows(CURWEEK).some(r => r.iid && inpById(r.iid))

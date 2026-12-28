@@ -83,6 +83,35 @@ describe('wireRowDrag', () => {
     expect(after.defaultPrevented).toBe(false)
   })
 
+  it('a drag the device takes away (pointercancel) puts the row back and moves nothing, as a puck’s; the next drag works', () => {
+    const di = DAYS.findIndex((d: any) => (d.allhands || []).length > 1)
+    const was = DAYS[di].allhands.map((x: any) => x.prog)
+    host.innerHTML = rowsHTML([`mv:p.${di}.0`, `mv:p.${di}.1`])
+    const [a, b] = [...host.querySelectorAll('.sb-grip')]
+    down(a); over(b)
+    document.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 1 }))
+    expect(DAYS[di].allhands.map((x: any) => x.prog)).toEqual(was)
+    expect(host.querySelectorAll('.rowdrag,.rowdrop').length).toBe(0)
+    up(); expect(DAYS[di].allhands.map((x: any) => x.prog)).toEqual(was)
+    down(a); over(b); up()
+    expect(DAYS[di].allhands.map((x: any) => x.prog)).toEqual([was[1], was[0], ...was.slice(2)])
+  })
+
+  it('a second finger neither aims, drops nor ends a drag: only the one on the grip does', () => {
+    const di = DAYS.findIndex((d: any) => (d.allhands || []).length > 2)
+    const was = DAYS[di].allhands.map((x: any) => x.prog)
+    host.innerHTML = rowsHTML([0, 1, 2].map(i => `mv:p.${di}.${i}`))
+    const [a, b, c] = [...host.querySelectorAll('.sb-grip')]
+    const other = (kind: string, el: Element) => el.dispatchEvent(new PointerEvent(kind, { bubbles: true, pointerId: 2 }))
+    down(a); over(b)
+    other('pointerdown', c); other('pointermove', c); other('pointerup', c)
+    expect(DAYS[di].allhands.map((x: any) => x.prog), 'still in the hand').toEqual(was)
+    other('pointercancel', c)
+    expect(host.querySelectorAll('.rowdrag').length).toBe(1)
+    up()
+    expect(DAYS[di].allhands.map((x: any) => x.prog), 'dropped where the first finger was').toEqual([was[1], was[0], ...was.slice(2)])
+  })
+
   it('a drag that starts anywhere but the grip is ignored', () => {
     const di = DAYS.findIndex((d: any) => (d.allhands || []).length > 1)
     const was = JSON.stringify(DAYS[di].allhands)

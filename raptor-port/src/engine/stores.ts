@@ -89,7 +89,8 @@ export function addStore(name: string): string | null {
      refused duplicate instead. */
   const std = STORE_STD.find(([, l]) => l === label)
   const k = std ? std[0] : derived
-  if (STORE_CFG.some(([x]) => x === k)) return `${label} is already on the list`
+  /* (by its name as well as its key: a store renamed to it keeps its old key, and two chips then read alike) */
+  if (STORE_CFG.some(([x, l]) => x === k || l === label)) return `${label} is already on the list`
   if (STORE_CFG.length >= MAX_STORES) return `The list holds at most ${MAX_STORES} stores`
   STORE_CFG.push([k, label])
   return null

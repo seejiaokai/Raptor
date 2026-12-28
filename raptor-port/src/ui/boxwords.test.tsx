@@ -20,6 +20,7 @@ import { addStore, delStore, renameStore, storesLoad, storesReset, STORE_CFG } f
 import { globalRedo, globalUndo } from '../undo/timeline'
 import { askSortAll, boardMbtn, sortAllCommit } from './board'
 import { hideHistBub, pinHistBubAt } from './histbubble'
+import { anyDot } from './changesmodel'
 import { routeClick } from './interactions'
 import { routeFocusOut } from './textedit'
 import { pendListHTML } from './pendlist'
@@ -118,11 +119,24 @@ it('the bubble of a jet that moved names its number today, whichever of its line
     expect(b.textContent).toContain('red box'); expect(b.querySelector('.hb-what')!.textContent).toMatch(/#1 remarks$/)
   } finally { el.remove(); hideHistBub(); setHistMode(false) }
 })
+it('a name another store was renamed to is taken, as any name on the list is', () => {
+  expect(renameStore('tpod', 'LGB')).toBeNull(); const n = STORE_CFG.length
+  expect(addStore('lgb')).toMatch(/already on the list/); expect(STORE_CFG).toHaveLength(n)
+  /* its old name is free to come back only once the renamed one is off the list: the key is the same store's */
+  expect(addStore('TPOD')).toMatch(/already on the list/)
+  delStore('tpod'); expect(addStore('LGB')).toBeNull()
+})
 it('a store since taken off the list is said by its name, never by its hidden key', async () => {
   as('saber', 8); jet().opts = {}; settleWorld(); addStore('LGB kit'); out(); as('hunter', 9)
   const m = menu(); m('[data-cfg="tk2"]').click(); m('[data-cfg="lgbkit"]').click(); await turn()
   delStore('tk2'); delStore('lgbkit')
   expect(list()[0]![0]).toBe('#1 stores · LGBKIT, 2 TKS')
+})
+it('the phone is told to tap a gold dot only where one is left: not once the only marked row is deleted', () => {
+  as('saber', 9); ELOG.rows.splice(0); expect(anyDot()).toBe(false)
+  press({ pflag: '0.0' }); expect(anyDot()).toBe(true)
+  press({ pdel: '0.0' }); expect(anyDot()).toBe(false)
+  press({ pflag: '0.0' }); expect(anyDot()).toBe(true)
 })
 it("Sort all says what it did to a Ground list set by hand that stands in time order, as Ground's own Auto sort does", () => {
   const told: string[] = [], was = HOOKS.toast; HOOKS.toast = ((m: string) => { told.push(m) }) as any

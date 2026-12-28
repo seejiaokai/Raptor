@@ -157,6 +157,8 @@ export function wireRowDrag(el: HTMLElement) {
   }
 
   let letGo = () => {}
+  /* the finger (or mouse) that holds the grip: no other one aims, drops or ends the drag, as a puck's (ui/drag.ts TD.id) */
+  let pid: number | null = null
   const clear = () => {
     /* rowdrag/secdrag are STATE classes now (they recolour the grip); the box
        is the shared .lift, so both come off together — liftOff also ends a
@@ -165,7 +167,7 @@ export function wireRowDrag(el: HTMLElement) {
     if (carry) { carry.classList.remove('rowdrag', 'secdrag'); liftOff(carry) }
     letGo(); letGo = () => {}
     if (over) over.classList.remove('rowdrop', 'secdrop')
-    carry = null; over = null; from = ''; fromSec = ''; kind = ''
+    carry = null; over = null; from = ''; fromSec = ''; kind = ''; pid = null
     stopScroll()
   }
   /* the acceptance rule, identical to engine/reorder.ts applyMove: same kind,
@@ -237,7 +239,7 @@ export function wireRowDrag(el: HTMLElement) {
       carry = row; row.classList.add('rowdrag'); liftOn(row)
     }
     /* the newest thing there is while it is in the hand: Escape puts it back and letting go moves nothing (his D1581; as a puck, ui/drag.ts) */
-    letGo = escHeld(cancelRowDrags)
+    letGo = escHeld(cancelRowDrags); pid = e.pointerId
     try { grip.releasePointerCapture?.(e.pointerId) } catch { /* mouse: nothing to release */ }
     /* the surface this drag can reach off-screen ends of, and the loop that
        scrolls it while the finger holds an edge */
@@ -271,12 +273,15 @@ export function wireRowDrag(el: HTMLElement) {
     if (over) over.classList.add(fromSec ? 'secdrop' : 'rowdrop')
   }
   const onMove = (e: any) => {
-    if (!from && !fromSec) return
+    if ((!from && !fromSec) || e.pointerId !== pid) return
     lastX = e.clientX; lastY = e.clientY
     vel = edgeVel(lastY)                         // arm/disarm the edge scroll
     hoverAt(e.target as HTMLElement)
   }
-  const onUp = () => {
+  /* the device took the drag away (a call, a system gesture): put back, nothing moved, as Escape (his D1581) and as a puck's */
+  const onCancel = (e: any) => { if (e.pointerId === pid) clear() }
+  const onUp = (e: any) => {
+    if ((from || fromSec) && e.pointerId !== pid) return
     const sec = fromSec, src = from, dst = over?.dataset, where = landScope()
     /* mv:/secmove addresses are index-based and captured at pointerdown/-move; a
        panel repaint mid-drag (innerHTML swap — e.g. a sort confirmed by keyboard
@@ -325,13 +330,13 @@ export function wireRowDrag(el: HTMLElement) {
      don't collide. */
   document.addEventListener('pointermove', onMove)
   document.addEventListener('pointerup', onUp)
-  document.addEventListener('pointercancel', onUp)
+  document.addEventListener('pointercancel', onCancel)
   return () => {
     LIVE_CLEARS.delete(clear); letGo()
     el.removeEventListener('pointerdown', onDown)
     document.removeEventListener('pointermove', onMove)
     document.removeEventListener('pointerup', onUp)
-    document.removeEventListener('pointercancel', onUp)
+    document.removeEventListener('pointercancel', onCancel)
     stopScroll()
   }
 }

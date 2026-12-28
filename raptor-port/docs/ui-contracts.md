@@ -5471,7 +5471,7 @@ branch ever calls `markEdit`:
 - **A store never takes the typed box's key** (28 Dec 26, two code reads). `opts.bombs` holds the words typed in a jet's bombs box, so a
   store added as "BOMBS" is kept as `storebombs` (`addStore`), and a saved list naming `bombs` loads without that row: under the shared
   key its chip read as ticked on every jet with typed bombs, and a press wiped them. A lone "—" typed in that box is an empty box, as in
-  every other text box (`txtSet`), and a store cannot be renamed to a name with no letter or number. A store since taken off the list is
+  every other text box (`txtSet`), and a store cannot be renamed to a name with no letter or number, nor added under a name another was renamed to. A store since taken off the list is
   said in "To go out" by the name it went by (`goneStore`: "2 TKS"; one the squadron added by its key, "LGBKIT"), never `tk2`. Pins:
   `ui/boxwords.test.tsx`.
 - **A single ✕ removes — no arm-step.** Edit quals arms its six engine-read
