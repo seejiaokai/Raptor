@@ -132,11 +132,12 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 **OIL**
 - [MASTER-ROW-GREYED] — a master admin's account controls greyed for an admin who is not one, with "Only a master admin can change a master admin's account." (his D4217).
 - [DATA-CLEAR-NAMES-SQN] — Admin → Data's clear names the squadron in view (his D4218).
-- [LW-PH-EVENT-WARNS] — the Leave War's public-holiday event warns of published working days before Save (his D4219).
+- [LW-PH-EVENT-WARNS] — the Leave War's public-holiday event says before Save which days are already published (his D4740, D4742); pull request 1092.
+- [EVENT-WINDOW-SAVE-FOOT] — the Leave War's event window: Save held at the window's foot (his D4743); drawn and shown to him first.
 - [EVENT-WINDOW-LEADS] — making a public holiday, fifteen small things the holiday warning's walk and reads met: an Off day named PH stays one, a refusal that outlives its cause, Save just out of sight on a phone with Other… and a range (chat 623, 28 Dec 26).
 - [PH-MOVE-IMPORT-WARNS] — the same green words before a public holiday is moved, imported or made by a preset (his D4671); drawn and shown to him first.
 - [OWN-ROW-PHONE-LINE] — a phone tap on one's own row on Admin → Users shows why it does not open (his D4221).
-- [HOLIDAY-WARNING-WORDS] — the holiday warning on the Holidays form gets his D4215 words ("Mon 21 Dec was published as a working day. Publish it again so the crew earn OIL."); words only.
+- [HOLIDAY-WARNING-WORDS] — the holiday warning's new words, and the Holidays form's messages held above its buttons (his D4740, D4741); pull request 1092.
 - [ASTRA-LOOK-BACK-FAULTS] — 21 real faults the Astra look-back proved by failing tests: six on OIL (three built 28 Dec 26, pull request 1087, waiting for his "merge live"; left: [AWARD-EDIT-STALE-DAYS], [CUT-INPUT-OIL-DOUBLE], [LW-SILENT-DROPS]), ten on the published record, five on accounts and shared inputs (one now the build of D4239); fixed on the multi-squadron batch, OIL first, each chat started on his word.
 - [OIL-UNANSWERED-NOTE-OVERRIDE] — the publish note says "nobody on it earns OIL" for an unanswered input a scheduler switched a man on for; reword only where true, drawn first.
 - [OIL-LIST-EMPTIED-HOLD] — the OIL list emptied behind a held name signs nothing and says nothing; drawn first, put to him; beside it, whether the "OIL not answered" bar goes before it is tapped.
@@ -1260,7 +1261,7 @@ backdrop at the screen's foot (W12, not this change); two installers of the same
 - D6: View or Plan taken, the man archived and restored, then Undo: the right comes back (reader 4): his to decide, its advice is that it stays ended.
 - D7: a click on a Tracker line's bend that moves nothing ends Redo (reader 1, live too).
 - D8: two Unpublish presses take a whole day back to draft, no question (W5, Astra S4).
-- D9: ruled, not built, all filed: D4215, D4217, D4218, D4219, D4221, D3331, D2620 with D2642 (the number's fade at a pick).
+- D9: ruled, not built, all filed: D4217, D4218, D4221, D3331, D2620 with D2642 (the number's fade at a pick).
 - D10, small: the bell opens on 142's lines while 149 is on screen; the Leave War opens past today after a pick; a figure typed in the Inputs or SANS gear, or a remark, goes without a question at a pick; "Undid" does not say which kind; a member's row order after a reload.
 - D11, from C: C1, C2, C3, C4, C5 (the live app too), C8, C9, C11 (C10: ruled, below).
 - D12, his to decide, found by the words' reviewer in the code: two places of one name stand alike in the Place list of a squadron's move and of "+ New squadron"; its advice is the city after each, as the note now says.
@@ -4819,8 +4820,13 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 15. **The older twin of the new refusal** ("Those dates run past 31 Jan 28, the end of the leave period "January" — add each part to its own period."): straight marks, a dash, no parts named. To take the new sentence's style in the same round, shown to him.
 **Place:** (1), (7) and (8) first, with the next Leave War batch; the rest with it.
 
+### [EVENT-WINDOW-SAVE-FOOT] The Leave War's event window: Save held at the window's foot (his D4743) (28 Dec 26, chat 639) — OPEN, to draw first, then build
+**What:** on an iPhone, with the calendar up, a name typed instead of a preset tapped leaves Save about two rows of dates further down once the keyboard has closed; it is the same on the live app. His D4743: Save held at the window's foot, everything else sliding behind it, as in the Holidays form. It would also cure [EVENT-WINDOW-LEADS] (7) and (12); (11) is drawn beside it.
+**To do:** a drawing first, shown to him, at his iPhone's size with the keys up and down: where Save stands with the keys up (D1048, D1412), where the green line and a refusal stand (D4742), and how the last dates are reached; whether the space D4742 keeps is still needed then. A design of it: `D:/raptor-work/623/reads/FB-2.md`. Then red first. After pull request 1092 is live.
+**Where:** the Leave War — `leavewar/ui/EventSheet.tsx`, `leavewar/ui/eventsheet.css`, `leavewar/ui/keepbelow.ts`.
+
 ### [PH-MOVE-IMPORT-WARNS] The green holiday words also before a public holiday is moved, imported or made by a preset (his D4671) (28 Dec 26, chat 623) — OPEN, to draw first, then build
-**What:** the Leave War's "Move…" moves the holiday at one click on a computer, or a tap and then Confirm on a phone, and says nothing beforehand about a published working day; importing a holiday sheet and changing a preset to a public holiday say nothing either. His D4671: the same green words first, only where the holiday would land on such a day.
+**What:** the Leave War's "Move…" moves the holiday at one click on a computer, or a tap and then Confirm on a phone, and says nothing beforehand about a published working day; importing a holiday sheet and changing a preset to a public holiday say nothing either. His D4671: the same green words first, only where the holiday would land on such a day; the words are now D4740's, and a day published as an Off day is named too (a reading, to be shown with the drawing).
 **To do:** a drawing of where the words stand in each of the three, shown to him first (D1625; a move has no "Save"); then red first; OIL, so a WALK. After [HOLIDAY-WARNING-WORDS] is live.
 **Where:** OIL — `leavewar/ui/EventSheet.tsx` (the "Move…" button, the presets), `leavewar/ui/Matrix.tsx` (the landing and the phone's Confirm bar), `ui/HolidaysPanel.tsx` (the import); the words from `ui/oilday.ts`.
 

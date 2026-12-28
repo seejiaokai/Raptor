@@ -208,6 +208,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - "Every <weekday>"'s from date and Until's "A date" are the app's own date field opening the app's own calendar, never the phone's box; any date may be picked, the weekday standing out [D795, D796].
 - On a phone a sideways swipe anywhere on its month changes the month, on the Holidays list the year, never pressing a date; the "Every <weekday>" from box fits at any phone width [D786, D795, D796].
 - The holiday form picks its dates on the Leave War Event sheet's one-calendar picker — a tap for the start, a tap for the end; its "Add a day" form carries the short form "On grid" beside the name [D671, D652].
+- In the Holidays form every message stands just above the buttons, always in sight: the green line, a refusal, a holiday kept waiting, "Saved: …". Neither the dates nor Save move as one comes or goes: the window keeps its size, and a message covers the lowest dates until he swipes up. "Saved: …" goes at the next change in the form, as before, and also once the holiday it names is undone or deleted (or changed elsewhere: the agent's reading) [D4741].
 
 ### The late cut-off
 - It is set as a number of days or as a weekday of a number of weeks before, behind each calendar's own gear (the SANS calendar and the Inputs calendar each their own), the Logic page listing both; it is the end of its day; the desktop inputs month is compact, no roomy / compact switch [D639].
