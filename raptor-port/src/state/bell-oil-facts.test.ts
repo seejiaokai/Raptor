@@ -156,6 +156,11 @@ describe('the words picked (state/notices.ts oilWords): the two that wait for hi
     const a = { ...structuredClone(b), date: 'Jul 18', endDate: 'Jul 19', people: [{ p: OUTLAW }], oil: { [SAT]: 0.5, [SUN]: 0 } }
     for (const by of [true, false]) expect(has(line(b, a, RANGER, true, [SAT, SUN], true, by), again), `kept alone ${by}`).toBe(false)
   })
+  it('its hours and its people alone, the only one who earned taken off: whoever filed it reads no ending, as built (his to answer, the plan’s third question)', () => {
+    duty({ [SAT]: 0 }); tap(5, HEX); const b = structuredClone(the()), a = { ...structuredClone(b), s: 480, people: [{ p: OUTLAW }] }
+    expect(oilFacts(b, a, world()).of(''), 'the premise: anybody earned before, nobody now').toMatchObject({ before: true, now: false })
+    expect(has(line(b, a, RANGER, true, []), none)).toBe(false)
+  })
   it('…its mirror, a No given in the save that brings back one switched on alone: the answer alone; or both', () => {
     duty({ [SAT]: 0 }); tap(5, HEX); const a = structuredClone(the()), b = { ...structuredClone(a), date: 'Jul 17', oil: undefined }
     expect(line(b, a, HEX, false, [SAT])).toEqual(['{"k":"when","a":"2026-07-18","b":"2026-07-18"}', '{"k":"oil","v":"n","first":true}'])
