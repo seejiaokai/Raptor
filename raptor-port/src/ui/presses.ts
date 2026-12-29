@@ -8,10 +8,12 @@
    to its click or its cancel, and whoever asks is told that press, never the last one. THE LIMIT: the last 16 presses, and a click heard within 8 s of
    its press's down or lift. Past either a click is no press's, and what was refused of that press is refused no more.
 
-   HOW A CLICK FINDS ITS PRESS (`owner`; the one place that says it). By the browser's own name where it gives a finger's or a pen's: Chromium does, a
-   new number for each touch. Safari's engine calls a finger's click the mouse's, number 1 (Playwright's WebKit, 18 of 18), and a made-up click names
-   nothing: then, and where the name is one no press had, it is a press at the click's own place, made before it and still waiting for a click: a best
-   guess, made in THREE STEPS THAT NEVER MIX. (Four mends in a night each chose among the presses first and followed their order among what was left:
+   HOW A CLICK FINDS ITS PRESS (`owner`; the one place that says it). By the number the browser gives it, where that is a finger's or a pen's, WHATEVER
+   KIND THE CLICK CALLS ITSELF: Chromium says touch, his iPhone says mouse, and on both each touch has a number of its own and its click carries it
+   (measured on his iPhone, 29 Dec 26, 6 of 6). Then nothing is guessed, and a press that makes no click is given none. Only where a press here has the
+   click's very number and kind, a real mouse's, is a finger of that number not meant. Playwright's WebKit calls a finger's click the mouse's, number 1,
+   which no finger there has (18 of 18), and a made-up click names nothing: then, and where the number is one no press had, it is a press at the
+   click's own place, made before it and still waiting for a click: a best guess, made in THREE STEPS THAT NEVER MIX. (Four mends in a night each chose among the presses first and followed their order among what was left:
    every choice could take out the press in the middle that the order hung on.)
    1. WHOSE IT CAN BE, the oldest first: the named ones where it names any; the one whose lift it is stamped with; the lifted, before one still down.
    2. WHICH OF THOSE ARE STILL OWED A CLICK, by time alone and over ALL of them: the last run, each asked against the NEXT one, lifts heard within
@@ -85,8 +87,9 @@ let whose = new WeakMap<Event, Press>()
 const kindOf = (e: Event): string => (e as PointerEvent).pointerType || 'mouse'
 /** a finger's or a pen's */
 export const isFinger = (p: Pick<Press, 'kind'>): boolean => p.kind === 'touch' || p.kind === 'pen'
-/* is it by the browser's own name that this click is the press's? */
-const names = (e: MouseEvent, p: Press): boolean => (e as PointerEvent).pointerId === p.id && (e as PointerEvent).pointerType === p.kind
+/* is it by the browser's own name that this click is the press's? Its number and its kind; or a finger's number alone, where no press has both */
+const exactly = (e: MouseEvent, p: Press): boolean => (e as PointerEvent).pointerId === p.id && (e as PointerEvent).pointerType === p.kind
+const names = (e: MouseEvent, p: Press): boolean => exactly(e, p) || (isFinger(p) && (e as PointerEvent).pointerId === p.id && !ring.some(q => exactly(e, q)))
 const away = (p: Press, e: MouseEvent): number => Math.hypot(e.clientX - p.lx, e.clientY - p.ly)
 const setNow = (p: Press | null): void => {
   now = p
@@ -128,9 +131,9 @@ function cancel(e: PointerEvent): void {
   if (now === p) setNow(null)
 }
 function owner(e: MouseEvent): Press | null {
-  const kind = (e as PointerEvent).pointerType, t = performance.now(), on = e.target
+  const t = performance.now(), on = e.target
   const made = e.timeStamp > 0 && e.timeStamp <= t ? e.timeStamp : null
-  const named = (p: Press) => names(e, p), byName = (kind === 'touch' || kind === 'pen') && ring.some(named)
+  const named = (p: Press) => names(e, p), byName = ring.some(p => isFinger(p) && named(p))
   /* 1. whose it can be, the oldest first. Each of these is a fact of the click; none is a choice between presses that may both be owed one */
   let of = ring.filter(p => p.click !== 'heard' && t - p.heard <= KEEP_MS && (made === null || made >= p.down)
     && (byName ? named(p) : p.click === 'waits' && away(p, e) <= CLICK_PX))
@@ -213,13 +216,13 @@ export function ate(p: Press): void {
   refuse(p)
 }
 /** WHEN A CLICK WAS MADE, asked for a moment that began when `before` presses had gone down (`pressCount()` then): 0, before the moment began, for a press
- *  already down by then; else its LIFT by the browser's stamp, or its down where the lift never reached the page or cannot be trusted: an engine that does
- *  not name a finger's click its own stamps it, and in Playwright's WebKit the lift too, when they are heard. A click no press here made says its own time */
+ *  already down by then; else its LIFT by the browser's stamp, or its down where the lift never reached the page or cannot be trusted: Safari's engine,
+ *  which calls a finger's click a mouse's, stamps it, and in Playwright's WebKit the lift too, when they are heard. A click no press here made says its own time */
 export function clickMadeAt(e: MouseEvent, before: number): number {
   const p = pressOf(e)
   if (!p) return madeAt(e)
   if (p.n <= before) return 0
-  return p.up === null || (isFinger(p) && !names(e, p)) ? p.down : p.up
+  return p.up === null || (isFinger(p) && !exactly(e, p)) ? p.down : p.up
 }
 /** for the tests alone: module state outlives a page, and one test follows another inside the same moment */
 export function resetPresses(): void { ring = []; whose = new WeakMap(); setNow(null) }

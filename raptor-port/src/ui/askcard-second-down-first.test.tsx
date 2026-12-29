@@ -247,6 +247,26 @@ describe('the card, a press the app ate, and other orders', () => {
       expect(log).toEqual(['ask'])
     } finally { now.mockRestore() }
   })
+  /* (his iPhone, measured 29 Dec 26: the click carries its finger's own number and calls itself a mouse's. The second tap 0.7 s on and 4 px aside, on a
+     page busy meanwhile: guessed at, the first click went to the second press and the second answered the card unseen) */
+  it('two taps 0.7 s apart, the second 4 px aside, the clicks named by the finger\'s number but called a mouse\'s: the second does not answer the card', async () => {
+    let clock = 0
+    const now = vi.spyOn(performance, 'now').mockImplementation(() => clock)
+    try {
+      const log: string[] = []
+      render(<Asks log={log} />)
+      const ios = (id: number, x: number) => new PointerEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: x, clientY: 100, button: 0, pointerId: id, pointerType: 'mouse' })
+      for (const [id, made, x] of [[-11, 1000, 100], [-13, 1700, 104]] as const) for (const t of ['pointerdown', 'pointerup']) {
+        clock = made
+        await send(by('del'), Object.defineProperty(ptr(t, x, 100, id), 'timeStamp', { value: made }))
+      }
+      clock += 5
+      await send(by('del'), ios(-11, 100))
+      expect(log, 'the premise: the first tap raised the card').toEqual(['ask'])
+      await send(by('yes'), ios(-13, 104))
+      expect(log).toEqual(['ask'])
+    } finally { now.mockRestore() }
+  })
   it('three taps before the click that raises the card: neither the second\'s click nor the third\'s answers it', async () => {
     const log: string[] = []
     render(<Asks log={log} />)
