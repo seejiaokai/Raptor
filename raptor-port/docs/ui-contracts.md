@@ -5636,7 +5636,7 @@ Three things stay decided:
   are pending." or "Nothing is pending: it matches the Original." — and ends "1 input needs an OIL answer." where an
   input it put back has none, the day's one list opening for the days that need it (D862's reading too). Only a
   PUBLISHED day can be brought to that: there a plan without an input's row unfiles it and nothing lands it again, so the
-  plan with the row brings it back (ruled out 29 Dec 26, not built yet: D4781, a filed input is on every plan of its day, a rejected one on none, so the "needs an OIL answer" line and its list go from a switch); on a day not yet published a filed input lands by itself on whichever plan is live.
+  plan with the row brings it back (ruled out 29 Dec 26, not built yet: D4781, a filed input is on every plan of its day, a rejected one on none, nor a deleted one or one moved under Unavailable: D4783, so the "needs an OIL answer" line and its list go from a switch); on a day not yet published a filed input lands by itself on whichever plan is live.
   A request taken off by hand stays "taken off" through a switch (the settled design of 28 Sep 26) and Accept asks its
   question. The load and the switch read it through one body, `ui/oilputback.ts`; the pins are `ui/oilwait.test.tsx` ON11, ON12.
 - **The load's note is short plain sentences (owner D863, 15 Oct 26 — "Shorten it").** "Friday is back to the Original.
