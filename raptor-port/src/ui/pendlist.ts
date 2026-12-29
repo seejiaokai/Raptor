@@ -417,7 +417,8 @@ function inputEdit(
   const sans = !!was !== !!now ? sansTurned(h, now ? id : oldId, !!now) : null
   /* deleted, the line says so: theirs who deleted it, or set the posting out that deleted everyone in it, though another had moved it off
      this day before: a move is no deletion */
-  if (!now) return sans ?? h.get(placeKey('record', oldId), '') ?? wentWithAll(h, was, oldId) ?? h.get(placeKey('day', oldId), '')
+  /* …and one still there on the days before, cut short by that posting: theirs who set it, unless a line of its own took it off this day */
+  if (!now) return sans ?? h.get(placeKey('record', oldId), '') ?? wentWithAll(h, was, oldId) ?? h.get(placeKey('day', oldId), '') ?? wentWithAll(h, was, oldId, true)
   /* (the same input, rejected then or now: its filing says whose, and a move off this day and back changed nothing of it) */
   if (before !== after && (!was || id !== oldId)) {
     found.push(h.get(placeKey('day', after ? oldId : id), after ? '' : '1'))
@@ -514,8 +515,8 @@ function deletedBy(h: PendingHistory, person: string): Part<ELogRow> | null {
 }
 
 /* everyone who was in an input that is gone deleted by postings of their own: whoever set the last of those that ran */
-function wentWithAll(h: PendingHistory, was: any, id: string): ELogRow | null {
-  if (!was || INPUTS.some((r: any) => String(r?.iid || '') === id)) return null
+function wentWithAll(h: PendingHistory, was: any, id: string, stands = false): ELogRow | null {
+  if (!was || (!stands && INPUTS.some((r: any) => String(r?.iid || '') === id))) return null
   const by = idsOf(was).map((x: any) => deletedBy(h, String(x)))
   return by.length && by.every(Boolean) ? newestPart(by as Part<ELogRow>[]) : null
 }

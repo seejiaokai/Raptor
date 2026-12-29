@@ -66,8 +66,9 @@ export const inpShow=(inp:any,dt:any,xweek?:any,undeferred?:any)=>{
     /* a timed accept speaks as its landed ground row: find that row on the SWAPPED DAYS
        by its source id (live-acc-agnostic — acceptedDay's own 'g' guard reads the working
        acc, now 'r'), and defer only on the row's OWN day (per-day carve-out, 12 Aug 26). */
-    let di=-1; for(let i=0;i<DAYS.length;i++){ if(standsOn(DAYS[i],inp.iid,inp)){di=i;break;} }   // its STANDING row — never a dead kept one (overlay.ts)
-    return di<0||(DAYS[di]||{}).dt!==dt;
+    /* asked of the day judged alone: beside an issued Friday stands the working copy's Thursday, and a two-day meeting whose row moved there has one
+       on each. The first found spoke for both, and the meeting stood in conflict with itself on Friday (29 Dec 26). */
+    return !DAYS.some((d:any)=>d&&d.dt===dt&&standsOn(d,inp.iid,inp));   // its STANDING row — never a dead kept one (overlay.ts)
   }
   if(inputDormant(inp))return false;
   /* …NOR A CANCELLED OR INFORMATION-ONLY ONE (step 4 of the one-rule build — owner D760 reading 1), asked HERE because

@@ -5,12 +5,18 @@
    (test-support/waiting-doors.ts); the clock is moved past midnight where a posting runs by itself. */
 import { describe, expect, it } from 'vitest'
 import { pastMidnight, PID, signOut, useMsqWorld } from '../test-support/msq-world'
-import { accept, as, file, FRI, load, moveTo, plainDay, plan, publish, remove, said, save, seat, settle, two, useFriday, version, whoFor } from '../test-support/waiting-doors'
+import { accept, as, file, FRI, load, meeting, moveTo, plainDay, plan, publish, remove, said, save, seat, settle, two, useFriday, version, whoFor } from '../test-support/waiting-doors'
+import { route } from '../test-support/waiting-kit'
+import { DAYS } from '../engine/data'
 import { elogLoad } from '../engine/editlog'
+import { HOOKS } from '../engine/hooks'
+import { dayShownPendCount } from '../engine/publish'
 import { PEOPLE } from '../engine/people'
 import { archivePerson, postOut, restoreArchivedPerson } from '../leavewar/sync'
 import { deletePerson } from '../state/person-delete'
 import { updatePersonField } from '../state/quals-write'
+import { setBoardDay } from '../state/view'
+import { accCtl } from './html'
 import { commitNewInput } from './inputedit'
 
 useMsqWorld(); useFriday()
@@ -132,5 +138,39 @@ describe('a SANS availability still filed, no longer shown because they are not 
   it('hidden as the day went out, and shown by Hunter’s change: Hunter', async () => {
     plainDay(); as('saber', 7); await post('rocky', 17, 'sans'); avail('rocky'); await settle(); await post('rocky', 18, 'sans'); await publish()
     signOut(); as('hunter', 8); await post('rocky', 17, 'sans'); one(/SANS Availability/, 'Hunter')
+  })
+})
+
+/* the last read, 29 Dec 26 (Astra 1's finds 3 and 5) */
+describe('a meeting of several days', () => {
+  it('cut short by the posting out that deletes its one person: whoever set the posting', async () => {
+    plainDay(); as('saber', 7); await file(['rocky']); await save({ start: '2026-07-15', end: '2026-07-17' }); await publish()
+    await post('rocky', 16, 'delete'); signOut(); as('hunter', 9); await night(); elogLoad()
+    expect(PEOPLE.rocky!.deleted).toBeTruthy(); expect(meeting()).toBeTruthy(); one(/Review/, 'Saber')
+  })
+  it('…taken off the day by another before the posting ran: theirs', async () => {
+    plainDay(); as('saber', 7); await file(['rocky']); await save({ start: '2026-07-15', end: '2026-07-17' }); await publish()
+    as('saber', 8); await post('rocky', 16, 'delete'); as('hunter', 9); await save({ start: '2026-07-15', end: '2026-07-16' }); signOut(); as('saber', 10); await night()
+    one(/Review/, 'Hunter')
+  })
+  /* the day that went out has its row; the working copy's stands on the other day it covers: the meeting was read twice, in conflict with itself */
+  const put = async (di: number) => {
+    setBoardDay(di); const box = document.createElement('div'); box.innerHTML = accCtl(di, meeting()); document.body.append(box)
+    try { route({ ...box.querySelector<HTMLElement>('[data-acc="g"]')!.dataset } as Record<string, string>) } finally { box.remove() }
+    await settle(); setBoardDay(FRI)
+  }
+  const rows = (di: number) => (DAYS[di] as any).ground.filter((g: any) => g.src === meeting().iid).length
+  it.each([['Friday', 'Thursday', FRI, 3], ['Thursday', 'Friday', 3, FRI]] as const)('its row moved from %s to %s: one change on Friday, no conflict with itself, whichever plan is picked', async (_f, _t, from, to) => {
+    plainDay(); as('saber', 7); await file(['badger']); await save({ start: '2026-07-16', end: '2026-07-17' })
+    if (!rows(from)) { await accept('x'); await put(from) }
+    const { a } = await two(); await publish(); expect([rows(from), rows(to)]).toEqual([1, 0])
+    as('hunter', 8); await accept('x'); await put(to); expect([rows(from), rows(to)]).toEqual([0, 1])
+    const now = () => [dayShownPendCount(FRI), said().map(l => [l.who, /Conflict/.test(l.what)])]
+    expect(now(), JSON.stringify(said())).toEqual([1, [['Hunter', false]]]); as('saber', 9); await plan(a); expect(now()).toEqual([1, [['Hunter', false]]])
+  })
+  it('…and a true conflict on the day that keeps no row still warns', async () => {
+    plainDay(); as('saber', 7); await file(['badger']); await save({ start: '2026-07-16', end: '2026-07-17' }); if (!rows(3)) { await accept('x'); await put(3) }
+    await seat(`a:${FRI}.2.0`, 'badger'); await save({ sTime: '10:00', eTime: '11:00' }); await publish()
+    const clash = ((HOOKS as any).warnNow(FRI).byDay.warns as any[]).filter(w => w.who?.includes('badger') && /ALPHA TALK/.test(w.msg) && /Review/i.test(w.msg)); expect(clash.length).toBeGreaterThan(0)
   })
 })
