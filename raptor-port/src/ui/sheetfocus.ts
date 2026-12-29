@@ -27,6 +27,7 @@
    accident. Every other sheet still lands on its box. */
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { blocks, drawnAt, drawOrder, frameOf } from './layers'
+import { forgetLastPress, pressNow, pressOf, type Press } from './presses'
 
 /* WHO HAS THE KEYS AS A THING OPENS, to be given them back as it closes. A control pressed with the caret in a schedule box leaves the box first, then
    acts (ui/textedit.ts boxToLeave), so by then nothing has them: it is the control pressed, named by that press for as long as it acts. Its redraw
@@ -340,7 +341,7 @@ export const keysDown = (): number => keyed
 let keyed = 0
 function escTop(e: KeyboardEvent): void {
   keyed++
-  offered = null; pressedOn = new Set()                       // (a key's answer has no second half: below)
+  offered = null
   if (e.key !== 'Escape' || e.defaultPrevented || e.repeat || e.isComposing) return
   /* a menu taken off the page by any other way (a click outside, a pick, another menu) leaves the list here; one whose box is only
      not drawn for a moment (a row a filter hides) names none, and keeps its place */
@@ -358,6 +359,8 @@ function escTop(e: KeyboardEvent): void {
   if (!f) return
   if (typed) { offered = { e, entry: f.entry, at, words: wordsOf(at), held: document.activeElement === at }; return }
   take(e)
+  /* (what a key closes goes by no press: no second half to eat. Said here, since the key goes no further) */
+  forgetLastPress()
   f.entry.close()
 }
 /* the press has come all the way up: did the box do anything with it? */
@@ -399,19 +402,23 @@ export function escCloses(box: () => HTMLElement | null, close: () => void, from
   return () => {
     const j = escs.indexOf(entry)
     if (j < 0) return
-    if (pressedOn.has(entry)) answered()
+    /* (by the press being heard, never the newest: a second finger may be down by then. A key's answer has no second half) */
+    const p = pressNow()
+    if (p && pressedOn.get(p)?.has(entry)) answered()
     escs.splice(j, 1); moved()
   }
 }
 /* A PRESS THAT CLOSES WHAT TOOK THE PAGE AWAY IS ONE PRESS, HOWEVER FAST HE MAKES IT TWICE (his design lesson 51; walks W2 and W3, 23 Dec 26): a
    question answered, a sheet's Back, a window's cross. The thing goes as the first tap lands, and the second pressed what stood behind it:
    another day, a new input, a switch. So its going is told, from here, for every one of them; what is left of the double tap is eaten where a
-   press's own record is kept (ui/AskCard.tsx eatAnswerTwin). A key's answer has no second half. */
-let pressedOn = new Set<EscEntry>()
+   rule for it stands (ui/AskCard.tsx eatAnswerTwin). A key's answer has no second half. */
+/* what each press went down in */
+const pressedOn = new WeakMap<Press, Set<EscEntry>>()
 let answered = (): void => {}
 export const onAnswered = (fn: () => void): void => { answered = fn }
 if (typeof window !== 'undefined') window.addEventListener('pointerdown', e => {
-  pressedOn = new Set(escs.filter(x => { const b = seen(x); return !!b && !!holding(x, b) && b.contains(e.target as Node) }))
+  const p = pressOf(e)
+  if (p) pressedOn.set(p, new Set(escs.filter(x => { const b = seen(x); return !!b && !!holding(x, b) && b.contains(e.target as Node) })))
 }, true)
 /** A THING CARRIED IN THE HAND (a bar, a note, a row, a puck): newer than anything on the page while it is held, so Escape puts it back, and
     letting go afterwards presses nothing. */

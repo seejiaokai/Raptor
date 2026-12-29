@@ -9491,59 +9491,7 @@ test('the OIL tab pressed from Approvals never shows the grid first (his video, 
   expect(first.oil || !first.grid, `the first frame after the press: the tracker ${first.oil ? 'up' : 'not yet up'}, the grid ${first.grid ? 'showing' : 'hidden'}`).toBe(true)
 })
 
-test('on a phone the grid shown again after Approvals draws the month in view by itself (his picture, 28 Oct 26)', async ({ page }) => {
-  test.skip(!isPhone(), 'a phone draws a rolling window of months; a desktop fills the whole year')
-  await lwRole(page, 'admin')
-  await page.setViewportSize({ width: 402, height: 874 })
-  const seen = () => page.evaluate(() => {
-    const cells = [...document.querySelectorAll<HTMLElement>('#page-leavewar .mx td[data-testid^="cell-"]')]
-    const inView = (els: HTMLElement[]) => els.filter(e => {
-      const r = e.getBoundingClientRect()
-      return r.width > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 140 && r.left < innerWidth
-    })
-    const days = inView(cells).map(e => e.dataset.testid!.slice(-10)).sort()
-    return { stripes: inView([...document.querySelectorAll<HTMLElement>('#page-leavewar .mx tbody td.lwph')]).length, days: days.length, first: days[0] ?? '' }
-  })
-  /* where a switch to the second period lands, on the grid in view */
-  /* the PERIODS of the list, in its order — never "+ New period", an admin's first line since his D2890 */
-  const ids = await page.$$eval('[data-testid="war-picker"] option:not([data-testid="war-new"])', os => os.map(o => (o as HTMLOptionElement).value))
-  await page.selectOption('[data-testid="war-picker"]', ids[0]!)
-  await page.waitForTimeout(800)
-  await page.selectOption('[data-testid="war-picker"]', ids[1]!)
-  await expect.poll(async () => (await seen()).first, { message: 'the second period landed' }).not.toBe('')
-  const landed = +(await seen()).first.slice(5, 7)
-  /* the grid taken far from there by a month button, as his was (October from a request's dates in April) */
-  const far = landed <= 6 ? 'OCT' : 'FEB'
-  await page.locator('#page-leavewar button', { hasText: new RegExp(`^${far}$`) }).first().click()
-  await expect.poll(async () => (await seen()).days, { message: `${far} drawn` }).toBeGreaterThan(0)
-  await page.waitForTimeout(1200)
-  /* his path: the Approvals page, the View picker away and back (the grid, hidden, is drawn around where the period lands),
-     then OIL and its ✕ — the grid on screen again, the view still on the far month, and nothing touches it */
-  await page.getByTestId('lw-tab-approvals').click()
-  await expect(page.getByTestId('approvals-page')).toBeVisible()
-  await page.selectOption('[data-testid="war-picker"]', ids[0]!)
-  await page.waitForTimeout(800)
-  await page.selectOption('[data-testid="war-picker"]', ids[1]!)
-  /* …and he reads the list a while: the hidden grid's drawing waits for the app to be idle (two seconds without a touch),
-     draws its few months and then rests, waiting to be woken */
-  await page.waitForTimeout(3500)
-  /* WebKit — his iPhone's engine — sends the grid no scroll event when it is shown again; the test browser may, and that
-     event alone would wake the drawing and hide the fault. From here on the grid's scroll events are held back, as his
-     phone holds them, so only the grid's own wake on being shown can draw the month in view. */
-  await page.evaluate(() => {
-    document.addEventListener('scroll', e => { if ((e.target as Element)?.classList?.contains('mx-wrap')) e.stopImmediatePropagation() }, true)
-  })
-  /* OIL and its ✕ come back to the Approvals page now (D1506, 29 Oct 26 — the tracker is drawn over the page that is up),
-     so the grid is shown again by the Grid tab, as he would go back to it */
-  await page.getByTestId('oil-tracker').click()
-  await page.waitForTimeout(800)
-  await page.getByTestId('oil-close').click()
-  await expect(page.getByTestId('approvals-page'), 'OIL’s close comes back to Approvals (D1506)').toBeVisible()
-  await page.getByTestId('lw-tab-grid').click()
-  await expect.poll(seen, { message: 'the days in view drawn, no stripes, without a touch', timeout: 4000 }).toEqual(expect.objectContaining({ stripes: 0 }))
-  expect((await seen()).days, 'drawn days in view').toBeGreaterThan(0)
-})
-
+/* (the grid shown again after Approvals — his picture, 28 Oct 26 — is held in grid-jump-leavewar.spec.ts, every frame watched) */
 /* [LW-APPR-PERIOD-LANDING] (found by the walk of his video's fix, 28 Oct 26; he asked for it fixed): a period picked while
    the Approvals page stands in the grid's place left the grid, on return, at the month on screen before — the landing's
    jump ran while the grid was hidden and could not scroll it. Picked there, the period lands where a pick on the grid
