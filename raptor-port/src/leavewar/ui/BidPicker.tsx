@@ -19,6 +19,7 @@ import { addDays, codeInWords, displayCell, formatCell, LEAVE_TYPES, parseCell, 
 import type { FormCount } from '../../state/guard'
 import { changedBoxes } from './sheetcount'
 import { OutcomeChips, PostAct, PostField, PostLine, PostWarn, UndoPosting, usePostingFocus } from './OutcomeChips'
+import { useAppVersion } from './useStore'
 import { noSansFrom, outcomeLine, outcomeOffered } from './outcomewords'
 import { postingDim, usePostingChoice } from './usePostingChoice'
 import { aloneWhy, decidedWords } from './decidedwords'
@@ -120,6 +121,7 @@ export function BidPicker({
   onPostOut,
   hasAccount,
   blockedFor,
+  endsPlan,
   onPostIn,
   onCredit,
   credit,
@@ -172,6 +174,9 @@ export function BidPicker({
   hasAccount?: boolean
   /** why the chosen posting would be held back on its date (the last admin — the sync's lookup), or null */
   blockedFor?: (outcome: PostOutcome) => string | null
+  /** what it would leave nobody but a master admin to plan, from which day (his D4720), or null: said on the same line where
+   *  nothing holds the posting back, and never dimming "Post out" */
+  endsPlan?: (outcome: PostOutcome, poDate: string) => string | null
   /** Admin-only: post this person IN from a date (owner, 20 Sep 26 — "we need
    *  a post in button just like post out"). The mirror of `onPostOut`: it sets
    *  the first day they ARE here, where the post-out sets the first day they
@@ -252,6 +257,7 @@ export function BidPicker({
   dayState?: BidState
   onClose: () => void
 }) {
+  useAppVersion()   // the amber line over Post out reads who may do what
   // Deliberately not seeded from `current`: the portion resets to a whole
   // day for every cell opened. A picker that remembered the last choice
   // would silently write a half day on the next cell the bidder touched.
@@ -337,6 +343,8 @@ export function BidPicker({
   /* the day decides whether SANS is offered (D2163), and everything below reads the outcome that is still on offer */
   const poNoSans = noSansFrom(getState().people.find(x => x.id === personId), poDate)
   const poOutcome = outcomeOffered(poChoice.picked, poNoSans)
+  /* the amber line above "Post out": why it would wait, else what it would leave nobody to plan (his D4720) */
+  const poAmber = poOpen ? blockedFor?.(poOutcome) || endsPlan?.(poOutcome, poDate) : null
   const [delArmed, setDelArmed] = useState(false)
   /* the Post out button: a Delete posting's question hangs from it (owner D1628) */
   const poBtn = useRef<HTMLButtonElement>(null)
@@ -1320,7 +1328,7 @@ export function BidPicker({
             <PostLine testid="po-line">{outcomeLine(poOutcome, poDate, !!hasAccount)}</PostLine>
           )}
           {/* the last admin's line just above the button, as drawn — said before the confirm (D306) */}
-          {blockedFor && blockedFor(poOutcome) && <PostWarn testid="po-blocked">{blockedFor(poOutcome)}</PostWarn>}
+          {poAmber && <PostWarn testid="po-blocked">{poAmber}</PostWarn>}
           <div className="po-foot">
             {/* A DELETE ASKS TWICE (D287 (3)) — its second ask a card hanging from this button (owner D1628, 4 Nov 26), in
                 place of the button's own "Tap again to delete"; pressed again while it is up, the card goes as its Cancel (a
@@ -1346,7 +1354,7 @@ export function BidPicker({
           </div>
           {delArmed && (
             <AskCard at={poBtn.current} onCancel={() => setDelArmed(false)} testid="po-delete-ask" label={`Delete ${callsign}?`} question={`Delete ${callsign}?`}
-              sub={outcomeLine('delete', poDate, !!hasAccount)}>
+              sub={outcomeLine('delete', poDate, !!hasAccount)} warn={poAmber || undefined}>
               {/* the app's reddish Delete, as on an input's own question (his D4660 — was the Leave War's dashed grey,
                   D2732 Q4); every other Delete on the Leave War keeps the dashed grey (D332) */}
               <button type="button" className="abtn danger" data-testid="po-delete-go"
@@ -1614,6 +1622,8 @@ export function PostOutSheet({
   hasAccount,
   noSans,
   blockedFor,
+  endsPlan,
+  hasRun,
   lockedWhy,
   deletesNow,
   refusedAt,
@@ -1637,6 +1647,10 @@ export function PostOutSheet({
   noSans?: boolean
   /** why the posting would be held back on its date (the last admin), or null */
   blockedFor?: (outcome: PostOutcome) => string | null
+  /** what it would leave nobody but a master admin to plan, from which day (his D4720), or null */
+  endsPlan?: (outcome: PostOutcome, poDate: string) => string | null
+  /** has the posting saved on him with this outcome and date run? */
+  hasRun?: (outcome: PostOutcome, poDate: string) => boolean
   /** would a posting dated this day run NOW — today or earlier (sync.ts postingRunsBy)? A Delete's date moved there
    *  deletes him at once, so it asks twice first (D1102) */
   deletesNow?: (poDate: string) => boolean
@@ -1650,6 +1664,7 @@ export function PostOutSheet({
   onUndo: () => string | void
   onClose: () => void
 }) {
+  useAppVersion()   // (the same line)
   /* a refused move of the date says why (AB5) — the box snaps back to the date that stands */
   const [err, setErr] = useState('')
   /* a Delete chip does not commit on its own tap: it arms "Tap again to delete Hex" (D287 (3) — it asks twice) */
@@ -1667,11 +1682,25 @@ export function PostOutSheet({
   const [askFor, setAskFor] = useState(postingNow)
   if (askFor !== postingNow) { setAskFor(postingNow); setAskDate(null) }
   const armed = delArm || askDate !== null
+  const locked = !!lockedWhy
   const shownFrom = askDate ?? poFrom
+  const shownOutcome = delArm ? 'delete' : outcome
+  /* A CHANGE THAT RUNS AT THE TAP HAS NO "BEFORE" HERE (a date moved to today or earlier, another outcome on a posting already
+     due): once it has run nothing is left to foretell, so what it ended (his D4720) would never be read. The line is worked
+     out just before the write and stays in its place, for that very posting, until the next edit here or the sheet closes. */
+  const [ranLine, setRanLine] = useState<{ of: string; line: string } | null>(null)
+  const postingOf = (from: string, o: PostOutcome) => `${callsign}|${from}|${o}`
+  const kept = ranLine && ranLine.of === postingOf(poFrom, outcome) ? ranLine.line : null
+  const amber = locked ? null : kept || blockedFor?.(shownOutcome) || endsPlan?.(shownOutcome, shownFrom)
+  const save = (from: string, o: PostOutcome) => {
+    const line = endsPlan?.(o, from)
+    const why = onChange(from, o)
+    setErr(why || '')
+    setRanLine(line && !why && hasRun?.(o, from) ? { of: postingOf(from, o), line } : null)
+  }
   /* the Leave War is kept mounted, so this sheet survives a page switch: a question to delete is never left waiting for
      one tap from someone who no longer knows it was the second ([LW-SETTINGS-SMALL]'s reason, met here too) */
   useEffect(() => subLwScreen(() => { if (!isLwOnScreen()) { setDelArm(false); setAskDate(null) } }), [])
-  const locked = !!lockedWhy
   return (
     <Sheet testid="postout-sheet" label="Posted out" onClose={onClose}>
       {/* WAY C on an existing posting (his D2732 Q2): the head names the act, "Cinch  Post out" — the day tapped is not
@@ -1687,14 +1716,14 @@ export function PostOutSheet({
           Delete arms its second tap instead; ONE line says what happens on the date (the old two notes said it twice) */}
       {!locked && <OutcomeChips value={delArm ? 'delete' : outcome} testid="postout" noSans={noSans}
         onChange={o => {
-          setErr('')
+          setErr(''); setRanLine(null)
           /* a chip tapped while the date asks is "not that after all": the date goes back to the one that stands */
           if (askDate !== null) { setAskDate(null); return }
           if (o === 'delete') { setDelArm(true); return }
           /* another chip tapped while Delete is armed is "not that after all, this one": the armed Delete goes and the chip
              tapped is saved (a lit chip tapped sends nothing — his D4439 — so the armed Delete is left by its card's Cancel) */
           if (delArm) setDelArm(false)
-          setErr(onChange(poFrom, o) || '')
+          save(poFrom, o)
         }} />}
       <PostField label="PO from">
         {/* Unbounded like the picker's — a posting moves to any real date. The
@@ -1711,13 +1740,11 @@ export function PostOutSheet({
               setAskDate(v === poFrom ? null : v); return
             }
             setAskDate(null)
-            if (v !== poFrom) setErr(onChange(v, outcome) || '')
+            if (v !== poFrom) save(v, outcome)
           }} />
       </PostField>
       {!locked && <PostLine testid="postout-line">{outcomeLine(delArm ? 'delete' : outcome, shownFrom, !!hasAccount)}</PostLine>}
-      {!locked && blockedFor && blockedFor(delArm ? 'delete' : outcome) && (
-        <PostWarn testid="postout-blocked">{blockedFor(delArm ? 'delete' : outcome)}</PostWarn>
-      )}
+      {amber && <PostWarn testid="postout-blocked">{amber}</PostWarn>}
       {/* THE SECOND ASK, A CARD AT THE HAND (owner D1627, 4 Nov 26): from the Delete chip "Delete Hex?", from a date that
           deletes him at once "Delete Hex now?" — Delete deletes, Cancel puts the chip or the date back as it was (a chip
           tapped still does too). In place of the row button "Tap again to delete Hex". */}
@@ -1726,11 +1753,11 @@ export function PostOutSheet({
           at={document.querySelector<HTMLElement>(askDate !== null ? '[data-testid="postout-date"]' : '[data-testid="postout-delete"]')}
           label={askDate !== null ? `Delete ${callsign} now?` : `Delete ${callsign}?`}
           question={askDate !== null ? `Delete ${callsign} now?` : `Delete ${callsign}?`}
-          sub={outcomeLine('delete', shownFrom, !!hasAccount)}>
+          sub={outcomeLine('delete', shownFrom, !!hasAccount)} warn={amber || undefined}>
           {/* both questions — "Delete Cinch?" and the date's "Delete Cinch now?" — wear the app's reddish Delete (his
               D4660 — was the dashed grey, D2732 Q4 and D2744); Cancel stays the blue main button */}
           <button type="button" className="abtn danger" data-testid="postout-delete-go"
-            onClick={() => { const at = shownFrom; setDelArm(false); setAskDate(null); setErr(onChange(at, 'delete') || '') }}>Delete</button>
+            onClick={() => { const at = shownFrom; setDelArm(false); setAskDate(null); save(at, 'delete') }}>Delete</button>
           <button type="button" className="abtn primary" data-testid="postout-delete-cancel"
             onClick={() => { setDelArm(false); setAskDate(null) }}>Cancel</button>
         </AskCard>

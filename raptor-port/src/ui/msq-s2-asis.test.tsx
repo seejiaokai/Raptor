@@ -186,33 +186,35 @@ describe('2. View given and ended by an admin of the squadron (D2336, D2306)', (
   })
 })
 
-describe('3. the last-admin refusals, word for word (D2246, D2247)', () => {
+describe('3. the last-admin refusals, word for word (D2246, D4720)', () => {
   /* (RE-POINTED AT U2 — his D2806: a Plan holder can no longer make another admin of 149, so he is told who can) */
   it('pin: a Plan holder never counts as 149\'s last admin while 149 has one of its own — Hunter making Kestrel a member is refused, told who can (D2806)', () => {
     signInAs('hunter')
     expect(saveAccess(ACCT.kestrel, { role: 'main' })).toBe('Kestrel is 149\'s last admin. Only 149\'s own admins or a master admin can make another.')
     expect(level(ACCT.kestrel, 'u149')).toBe('admin')
   })
-  it('pin: with no admin of its own a Plan holder counts — "+ New squadron" 151, Hunter its first admin: Saber making Hunter a member is refused', () => {
+  /* (these two TURNED 28 Dec 26, his D4720 — his ruling — ask him before changing: each was refused, "Hunter is 151's last
+     admin. Make another admin of 151 first." and "Kestrel is 151's last admin. Only a master admin can make another.") */
+  it('with no admin of its own a Plan holder does not count — "+ New squadron" 151, Hunter given Plan: Saber making Hunter a member goes through, his Plan ended', () => {
     signInAs('saber')
     const made = addUnit('151', 'p1', ACCT.hunter)
-    expect(made, 'setup: 151 made, Hunter its first admin').toMatchObject({ ok: true })
+    expect(made, 'setup: 151 made, Hunter given Plan').toMatchObject({ ok: true })
     reload()
-    expect(saveAccess(ACCT.hunter, { role: 'main' })).toBe('Hunter is 151\'s last admin. Make another admin of 151 first.')
-    expect(accountById(ACCT.hunter)!.role).toBe('admin')
+    expect(saveAccess(ACCT.hunter, { role: 'main' })).toBeNull()
+    reload()
+    expect(accountById(ACCT.hunter)!.role).toBe('main')
+    expect(level(ACCT.hunter, made.id!)).toBeNull()
   })
-  /* (RE-POINTED AT U2 — his D2816: 151 has no admin of its own, so only a master admin can make another) */
-  it('pin: said to one who cannot make an admin of that squadron — "…Only a master admin can make another." where it has none of its own (D2246, D2816)', () => {
-    /* setup: 149 gets a second own admin (so 149's own lock does not answer first), and 151 is made with Kestrel its first
-       and only admin (his Plan of 151); Hunter, an admin of 149 by Plan and nothing in 151, makes Kestrel a member */
+  it('nor to one who cannot make an admin of that squadron: Hunter, holding Plan of 149 and nothing in 151, makes Kestrel, who holds the only Plan of 151, a member', () => {
+    /* setup: 149 gets a second own admin, so 149's own lock does not answer */
     signInAs('kestrel')
     expect(saveAccess(ACCT.osprey, { role: 'admin' }), 'setup: Osprey an admin of 149').toBeNull()
     signInAs('saber')
-    expect(addUnit('151', 'p1', ACCT.kestrel), 'setup: 151 made, Kestrel its first admin').toMatchObject({ ok: true })
+    expect(addUnit('151', 'p1', ACCT.kestrel), 'setup: 151 made, Kestrel given Plan').toMatchObject({ ok: true })
     reload()
     signInAs('hunter')
-    expect(saveAccess(ACCT.kestrel, { role: 'main' })).toBe('Kestrel is 151\'s last admin. Only a master admin can make another.')
-    expect(accountById(ACCT.kestrel)!.role).toBe('admin')
+    expect(saveAccess(ACCT.kestrel, { role: 'main' })).toBeNull()
+    expect(accountById(ACCT.kestrel)!.role).toBe('main')
   })
 })
 

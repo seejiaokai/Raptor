@@ -149,7 +149,7 @@ describe('in the shared world', () => {
 
   /* his D2250 (21 Nov 26, "Yes let the admin downgrade") replaced D2248's "only a master admin": an admin of the man's own
      squadron — at home there, by Plan of it, or a master admin — may make him a member; his Plan goes in the same command,
-     the last-admin check still guarding the squadron he held it of (D2247) */
+     the last-admin check guarding his own squadron, never one he only held Plan of (D4720) */
   describe('R7 — a Plan holder made a member by an admin of his own squadron, his Plan going in that command (D2250, D2199)', () => {
     const planOfHunter = () => grantOfOn({ id: ACCT.hunter, pid: PID.hunter, pidFrom: accountById(ACCT.hunter)?.pidFrom }, 'u149')
     const givePlan = () => {

@@ -36,8 +36,13 @@ describe('F1 — Hunter, the first admin of 150, moved into 150 by mistake', () 
     expect(homeOn(PID.hunter, '2026-07-16')).toBe('u142')
     expect(levelIn(ACCT.hunter, u, '2026-07-16')).toBe('admin')
   })
-  it('(control) a retarget to 149 instead is still refused — his Plan of 150 would end on the 16th', () => {
-    movedIn()
-    expect(setHome(PID.hunter, 'u149').ok).toBe(false)
+  /* (TURNED 28 Dec 26, his D4720 — his ruling — ask him before changing: it was refused, his Plan of 150 ending on the
+     16th; 150 has no admin of its own today, so no date of it is judged) */
+  it('a retarget to 149 instead goes through too, though his Plan of 150 ends on the 16th', () => {
+    const u = movedIn()
+    expect(setHome(PID.hunter, 'u149')).toMatchObject({ ok: true })
+    unitsLoad()
+    expect(homeOn(PID.hunter, '2026-07-16')).toBe('u149')
+    expect(levelIn(ACCT.hunter, u, '2026-07-16')).toBeNull()
   })
 })

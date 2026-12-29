@@ -25,6 +25,9 @@
 /* the names of everyone on a shared input: the lines about as long as each other, so "you" never stands alone on the last one.
    An engine that does not know it (his iPhone's Safari does, since 17.5) breaks the lines as before */
 .askcard-sub{font-size:12px;font-weight:500;line-height:1.35;color:var(--ink-3,#8a96a3);margin-top:-8px;text-wrap:balance}
+/* what the press will cost, in the amber of the line on the sheet the card stands over (his D4723). It stands in the grey line's own part, so on
+   a screen too short for both the two scroll together, and the grey is never squeezed away (a blind read, 29 Dec 26) */
+.askcard-warn{display:block;line-height:1.4;color:#F2C879;margin-top:9px;text-wrap:wrap}
 /* …and what an answer would cost him, a line of its own under them (his D4761, drawing 9 — ui/SharedDeleteCard.tsx CardLines), spaced as the
    names are from the question; never scrolled out of sight with long names */
 .ac-line{display:block}
