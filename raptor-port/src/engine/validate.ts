@@ -1038,8 +1038,8 @@ function validateCore(){
        closed and hard-flags the shift like the red list (owner, 26 Aug 26 —
        it was already hard against a sortie; softer-only-on-shifts was the
        seam). The timed
-       accepted copy is still deferred to its row (inpShow) on the row's own day, so nothing
-       here double-reports; the day beside has no such row, so its midnight tail speaks (events.ts). Leave, medical and overseas duty still hard-flag a
+       accepted copy is still deferred to its row (inpShow), so nothing here
+       double-reports. Leave, medical and overseas duty still hard-flag a
        shift — those close the man's day outright.
        ATT B (owner, 10 Aug 26; narrowed 26 Aug 26): grounded, not absent —
        unfit to fly but at his desk — so a duty post, a sim seat, a ground row

@@ -1401,10 +1401,7 @@ are REASSIGNED per validate — read them fresh). Severities: `hard`, `adv`,
   both copies and the warning dedup collapses them to one. `slotBar` runs
   the same filter chain over the next day's inputs for any slot whose window
   passes 1440 (reason suffixed "(tomorrow)"), so the picker and the warning
-  list move together. **A neighbour's ACCEPTED meeting speaks here too** (29 Dec 26,
-  pull request 1088): on its own day it leaves the clash to its Ground row, but that row is no
-  event of the day beside it, so both tails, and the picker's, ask `inpShow` *undeferred*. Before, a duty of
-  23:30 to 02:00 beside tomorrow's accepted meeting at 00:30 was told by nobody (`ui/midnight-inputs.test.tsx`). **The loaded week's LAST day's tail now reads the
+  list move together. A neighbour's ACCEPTED meeting does not speak here yet ([MIDNIGHT-CLASHES]). **The loaded week's LAST day's tail now reads the
   FOLLOWING week's Monday too** (owner, 23 Aug 26 — closing the hole this line
   used to describe): `weeks-data.ts:edgeDate` + `events.ts:buildDay` read the
   next week's Monday date label through the global `INPUTS`, the same

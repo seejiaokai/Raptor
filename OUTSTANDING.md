@@ -367,6 +367,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [OIL-DECISION-NAME] — "What this day earns · changed" in "To go out" names nobody, even where one press on the OIL Earn page did it.
 - [WAITING-NAMES-RARE] — "To go out" names the wrong person, or says "earlier", in a few rare orders of presses: things that look alike, rows an older version brought back.
 - [REFILED-READS-PENDING] — a meeting deleted from a published day and filed again just the same reads "2 pending" though nothing differs; on the live app too.
+- [MIDNIGHT-CLASHES] — warnings round midnight and round a meeting of two days: true clashes told by nobody, false ones told, a published day's count and four names with them. On the live app; the next warnings job, a design first.
 - [BROUGHT-BACK-ROWS] — a meeting's row that an older version brought back: what is changed on it can miss "To go out", or carry no name. One cause, a job of its own; on the live app too.
 - [COMMON-ORDER-SILENT] — two ALL meetings of one start can change places on the Common Programme with nothing pending; on the live app too.
 - [PLAN-ORDER-THIRD] — picking plans by way of a third that lacks a hand-typed line turns two rows of one start round: "1 pending" nobody made. Made by pull request 1088, so mended in it, before it goes live.
@@ -669,6 +670,18 @@ Filed under his D4782: a rare wrong name is written down and mended later. The l
 **Cure, the reader's, its first step tried and green, the rest not built:** in `engine/publish.ts`, the live day read with such a row under the issued row's ids (`asIssuedInputs`), used by `dayDeltaIn`, `dayPendingItemsByUnit`, `engine/validate.ts untouchedKept` and the two `canonicalDiff` calls of `engine/weekctx.ts`; and `engine/overlay.ts landRequests` puts such a landing beside its issued neighbours, as `engine/slots.ts acceptInput` does, or two of one start read "order changed".
 Its code, word for word, and the failing test: `raptor-port/docs/superpowers/briefs/2026-12-29-lookback-published-refiled.txt`.
 **Place:** the next job on the count of a published day; high risk (count, sign-offs, the published record).
+
+### [MIDNIGHT-CLASHES] Warnings round midnight, and a meeting of two days against itself (found 29 Dec 26, chat 650, by the readers of pull request 1088) — OPEN
+**All on the live app today** (each pressed there by the host, 29 Dec 26). Pull request 1088 mended the first of them, that cure made others, and both cures came out again: the warnings are the live app's, and this is a job of its own.
+1. **A meeting of two days in conflict with itself on a published day:** its row moved from Friday to Thursday, or its hours changed: "Conflict: REVIEW 09:00–10:00 & Review 09:00–10:00", 1 pending too many, the four names down.
+2. **A true clash told by nobody:** work past midnight (23:30 to 02:00) beside an ACCEPTED meeting of the next day at 00:30, or the day before's running late; the crew list silent too. One not yet accepted is told.
+3. **A sim past midnight** (OFT with a debrief, AMT): its debrief is judged against the wrong morning: a false "Misses … debrief" with an evening item, the true one missed.
+4. **Two warnings read alike are one:** two meetings of one name and time give one line, so a third added changes no count; a hidden warning stays hidden for another meeting of the same words, and comes back when the same one is re-timed (D2001, D2949).
+5. **ALL AVAIL counts a person busy across midnight** as free: nothing pending when the clashing meeting is filed (D27, D45).
+6. **An all-day input of two days beside a night flight** gives two warnings for one clash. 7. **SC MAIN's "Busy before"** never looks at the evening before.
+**One cause for most:** each day's warnings take in the neighbour's inputs as if they were other commitments, and tell two apart by their printed words. The app has the ids; which day tells a clash that spans two is to be settled (Astra's reading: the day the overlap begins), and so is what a published day's face gains the day this goes live.
+**How:** a fresh Fable designs it first (D4340: a cure of it has failed), then his look at what new warnings people will see; high risk (the rules engine, the published record). The finds whole, their exact cures, the tests, and the two cures taken out: `raptor-port/docs/superpowers/briefs/2026-12-29-midnight-clashes.txt`.
+**Place:** the next job on the warnings, before the small ones: 1 to 3 put a wrong warning on a published day, or none where one is due.
 
 ### [BROUGHT-BACK-ROWS] The row an older version brings back of a meeting since deleted, moved or changed (found 29 Dec 26, chat 650, by three readers of pull request 1088) — OPEN
 **All on the live app too** (each pressed there by the host, 29 Dec 26), so not of pull request 1088, which mends the commonest: words typed on such a row of a DELETED meeting. The published version in store is never touched. What is left, in the first Astra's words with its cures and failing tests: `raptor-port/docs/superpowers/briefs/2026-12-29-lookback-published-brought-back.txt`:
