@@ -8863,7 +8863,9 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   the window keeps the size it opened at (it differs from D706 there alone), and neither the dates nor Save move as a message comes, goes or
   wraps anew, a phone turned with one up included. One figure is kept, the tallest message of this opening (`--room`, by a `ResizeObserver`): the space
   under the dates, to swipe the last of them clear; on its side no more than a message may take there. `ui/kbscroll.ts keptClear` counts what hangs there as covered. On a screen under 500px high (a phone held sideways) what is said
-  scrolls inside its own place, the refusal first, or a wait's three messages would cover every box and date (`e2e/leavewar.spec.ts`, "held sideways"). A later leave period starting inside the dates means they can
+  scrolls inside its own place, the refusal first, or a wait's three messages would cover every box and date (`e2e/leavewar.spec.ts`, "held sideways", "dragged low"). How much may show there goes by
+  the form's own window, never the screen, for a window dragged low is held short: `--left`, the room it leaves above the buttons, read by the same observer (its reading: a row of 64px for the form
+  while 56 are left for what is said, then 44; what is said never gets less than one whole line, 30px, and the form gives way there). A computer's scroll bar has its room kept beside the form from the start (`scrollbar-gutter`, `--bar`), so nothing slides as it comes. A later leave period starting inside the dates means they can
   never be one holiday, so they are refused at once ("The leave period “Exercise” starts on 5 Jan 28, inside those dates. Add
   3–4 Jan and 5–7 Jan as two holidays."), never kept; a wait ends for good when a period makes it impossible, and only a new
   Save starts one again. Pins: `src/ui/holidaystatus.test.tsx`, `src/leavewar/holidays.test.ts`.

@@ -154,8 +154,12 @@
 /* THE FORM'S MESSAGES STAND JUST ABOVE ITS BUTTONS, ALWAYS IN SIGHT (his D4741; drawn in docs/mock/2026-12-28-holiday-foot/). The buttons are stuck to the window's
    foot and what is said hangs above them, over the form, taking no room in it: so nothing moves as it comes, goes or wraps anew, a phone turned among it. The space
    under the dates (`.hol-gap`) is 52px, or the tallest message there has been (`--room`, set by HolidaysPanel.tsx), so the last dates can be swiped out from under it.
-   What it takes past 52px is left out of the form's own height (the margin below), so the window keeps its size: the one difference from D706 */
-.holwin .hol-form{--hold:max(52px,var(--room,0px));margin-bottom:calc(52px - var(--hold))}
+   What it takes past 52px is left out of the form's own height (the margin below), so the window keeps its size: the one difference from D706.
+   `--most`: the most that may be said where it scrolls inside itself (below), worked out from `--left`, the room the form's OWN window leaves above the buttons
+   (HolidaysPanel.tsx), never from the screen: dragged low, the window is far shorter than the screen (29 Dec 26). The form keeps one row, 64px, while 56 are left for
+   what is said; then 44, a row of dates, as long as that leaves what is said its 30, one whole line: a refusal nobody can read is none, so lower still the form gives way */
+.holwin .hol-form{--hold:max(52px,var(--room,0px));margin-bottom:calc(52px - var(--hold));
+  --most:max(30px,min(56px,calc(var(--left,120px) - 44px)),calc(var(--left,120px) - 64px))}
 .holwin .hol-gap{height:var(--hold)}
 .holwin .hol-foot{position:sticky;bottom:0;z-index:1;background:var(--panel)}
 .holwin .hol-room{position:absolute;left:0;right:0;bottom:100%;background:var(--panel)}
@@ -163,11 +167,10 @@
 .holwin .hol-room > *{margin:0;overflow-wrap:anywhere}
 .holwin .hol-room > * + *{margin-top:8px}
 /* A PHONE HELD SIDEWAYS: a holiday kept waiting said more than the whole form is tall, so no box and no date could be reached. There what is said takes part of the
-   form and scrolls inside itself, why Save did not save first and whole (e2e/leavewar.spec.ts, "held sideways"). `--most`: the most it may take there; the space
-   under the dates is no more either, or a tall message from upright would leave it all blank */
+   form and scrolls inside itself, why Save did not save first and whole (e2e/leavewar.spec.ts, "held sideways", "dragged low"). The space under the dates is no more
+   than `--most` either, or a tall message from upright would leave it all blank */
 @media (max-height:500px){
-  .holwin .hol-form{--most:56px;--hold:max(52px,min(var(--room,0px),var(--most)))}
-  @supports (height:1dvh){.holwin .hol-form{--most:max(56px,calc(100dvh - 300px))}}
+  .holwin .hol-form{--hold:max(52px,min(var(--room,0px),var(--most)))}
   .holwin .hol-room{display:flex;flex-direction:column;gap:8px;max-height:var(--most);overflow-y:auto}
   .holwin .hol-room > *{flex:none}
   .holwin .hol-room > * + *{margin-top:0}
@@ -181,13 +184,10 @@
 .every-acts.three .abtn{padding-left:14px;padding-right:14px}
 /* the form's buttons stay in sight at its foot: the body scrolls under them (a calendar makes the form taller than a
    short phone) */
-.holwin .win-body{padding-bottom:0}
-/* A COMPUTER'S SCROLL BAR TAKES ROOM: it came with the amber box and pushed Save 15px to the left, the dates 4 to 6 (29 Dec 26; his D4741, nothing moves). The form
-   keeps one width, the window's 378 inside less 12 at its left and the bar's 15 at its right, so the bar comes and goes in the margin beside it */
-@media (min-width:621px) and (hover:hover) and (pointer:fine){
-  .holwin .win-body{padding-right:0}
-  .holwin .hol-form{width:351px;max-width:100%}
-}
+/* A COMPUTER'S SCROLL BAR TAKES ROOM: it came with the amber box and pushed Save 15px to the left, the dates 4 to 6 (29 Dec 26; his D4741, nothing moves). So the
+   browser keeps the bar's room beside the form from the start, at every width of window, and the form's own margin at its right gives way to it (`--bar`, the room
+   kept: HolidaysPanel.tsx). A phone's bars float and take none: `--bar` is 0 there */
+.holwin .win-body{padding-bottom:0;scrollbar-gutter:stable;padding-right:max(0px,calc(12px - var(--bar,0px)))}
 .holwin .hol-acts{margin-top:0;padding:10px 0 12px;border-top:1px solid var(--edge)}
 .holwin .hol-room:not(:empty) + .hol-acts{border-top-color:transparent}
 .holwin .hol-acts .abtn.danger{min-width:76px}

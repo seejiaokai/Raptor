@@ -4830,27 +4830,34 @@ test('the Holidays form under Off day: "Saved" and a refusal come and go, the da
 })
 
 /* A COMPUTER'S SCROLL BAR TAKES ROOM, which a test browser hides (29 Dec 26): the amber box makes the form longer than the window, the bar came with it, and Save slid
-   15 px to the left, the dates 4 to 6 (his D4741: nothing moves; his ruling, ask him before changing). The form keeps its own width, the bar's room beside it */
+   15 px to the left, the dates 4 to 6 (his D4741: nothing moves; his ruling, ask him before changing). The bar's room is kept beside the form from the start, at every
+   width: the first cure went by the browser window's width, and at 620 and less Save still slid */
 test('the Holidays form on a computer whose scroll bars take room: the bar comes with the amber box, and no date, box or button moves sideways', async ({ baseURL }) => {
   test.skip(isPhone(), 'a phone\'s bars float')
   const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] })
   try {
-    const page = await (await browser.newContext({ baseURL, viewport: { width: 1536, height: 864 } })).newPage()
-    await openLeaveWar(page); await lwRole(page, 'admin'); await raptorRole(page, 'admin')
-    const tid = (id: string) => page.locator(`[data-testid="${id}"]`)
-    await tid('settings-open').click(); await tid('settings-days').click()
-    if (await tid('days-tab-holidays').count()) await tid('days-tab-holidays').click()
-    await tid('hol-add').click()
-    for (let i = 0; i < 40 && !(await tid('holcal-day-2028-01-04').count()); i++) await tid('holcal-next').click()
-    const at = () => page.evaluate(() => ['holcal-day-2028-01-03', 'holcal-day-2028-01-09', 'hol-short', 'hol-cancel', 'hol-save'].flatMap(id => { const b = document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect(); return [b.left, b.right, b.top] }))
-    const body = () => page.evaluate(() => { const b = document.querySelector<HTMLElement>('[data-testid="win-holiday"] .win-body')!; return { bar: b.offsetWidth - b.clientWidth > 0, sideways: b.scrollWidth - b.clientWidth } })
-    await tid('holcal-day-2028-01-04').click()
-    const still = await at()
-    expect(await body(), 'no bar yet').toEqual({ bar: false, sideways: 0 })
-    await tid('hol-save').click(); await expect(tid('hol-waiting')).toBeVisible()
-    expect(await body(), 'the premise: the amber box brings a bar that takes room, and nothing slides sideways').toEqual({ bar: true, sideways: 0 })
-    const moves = (await at()).map((v, k) => Math.round(v - still[k]!))
-    expect(moves, 'moved by').toEqual(moves.map(() => 0))
+    for (const width of [1536, 640, 620, 500, 390]) {
+      const ctx = await browser.newContext({ baseURL, viewport: { width, height: 864 } }), page = await ctx.newPage()
+      const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)))
+      await openLeaveWar(page); await lwRole(page, 'admin'); await raptorRole(page, 'admin')
+      const tid = (id: string) => page.locator(`[data-testid="${id}"]`)
+      await tid('settings-open').click(); await tid('settings-days').click()
+      if (await tid('days-tab-holidays').count()) await tid('days-tab-holidays').click()
+      await tid('hol-add').click()
+      for (let i = 0; i < 40 && !(await tid('holcal-day-2028-01-04').count()); i++) await tid('holcal-next').click()
+      const at = () => page.evaluate(() => ['holcal-day-2028-01-03', 'holcal-day-2028-01-09', 'hol-short', 'hol-cancel', 'hol-save'].flatMap(id => { const b = document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect(); return [b.left, b.right, b.top] }))
+      const body = () => page.evaluate(() => { const b = document.querySelector<HTMLElement>('[data-testid="win-holiday"] .win-body')!; return { room: b.offsetWidth - b.clientWidth, scrolls: b.scrollHeight > b.clientHeight, sideways: b.scrollWidth - b.clientWidth } })
+      await tid('holcal-day-2028-01-04').click()
+      const still = await at(), before = await body()
+      expect(before.room, `${width} wide: the bar's room is there before the bar`).toBeGreaterThan(0)
+      expect(before, `${width} wide: no bar yet`).toEqual({ room: before.room, scrolls: false, sideways: 0 })
+      await tid('hol-save').click(); await expect(tid('hol-waiting')).toBeVisible()
+      expect(await body(), `${width} wide, the premise: the amber box brings a bar that takes room, and nothing slides sideways`).toEqual({ room: before.room, scrolls: true, sideways: 0 })
+      const moves = (await at()).map((v, k) => Math.round(v - still[k]!))
+      expect(moves, `${width} wide: moved by`).toEqual(moves.map(() => 0))
+      expect(errors, `${width} wide: page errors`).toEqual([])
+      await ctx.close()
+    }
   } finally { await browser.close() }
 })
 
@@ -4889,6 +4896,22 @@ test('the event window: no gap before a published day is named, and the dates an
   expect([await line(), await moved(back)], 'an Off day: the line gone, its room kept').toEqual([['', tall], false])
 })
 
+/* a control brought up by the scroll of the box it lies in, as a swipe brings it: is it, top and foot, the thing under the finger there? `middle`: is its middle? */
+const HOL_CONTROLS = ['hol-kind-off', 'hol-name', 'hol-short', 'holcal-day-2028-01-04', 'holcal-day-2028-01-31', 'hol-wait-create']
+const reached = (page: Page, id: string, middle = false) => page.evaluate(([id, middle]) => {
+  const e = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!
+  let box = e.parentElement!
+  while (box.scrollHeight <= box.clientHeight + 1 || !/auto|scroll/.test(getComputedStyle(box).overflowY)) { if (box === document.body) return 'no box that scrolls'; box = box.parentElement! }
+  const from = box.scrollTop
+  for (let y = 0; y <= box.scrollHeight; y += 2) {
+    box.scrollTop = y
+    const b = e.getBoundingClientRect(), hit = (v: number) => { const t = document.elementFromPoint(b.left + b.width / 2, v); return !!t && (t === e || e.contains(t)) }
+    if (middle ? hit(b.top + b.height / 2) : hit(b.top + 3) && hit(b.bottom - 3)) { box.scrollTop = from; return 'reached' }
+  }
+  box.scrollTop = from
+  return 'never'
+}, [id, middle] as const)
+
 /* THE SAME FORM ON A PHONE HELD SIDEWAYS (28 Dec 26): the three messages and the buttons were taller than the form, so Kind, Name and every date lay under them,
    whatever he swiped, and Save's foot was cut off. On a screen that low what is said takes part of the form and scrolls inside itself */
 test('the Holidays form on a phone held sideways: a holiday kept waiting leaves every box and date within reach, and Save whole', async ({ page }) => {
@@ -4903,24 +4926,10 @@ test('the Holidays form on a phone held sideways: a holiday kept waiting leaves 
   for (let i = 0; i < 40 && !(await tid('holcal-day-2028-01-04').count()); i++) await tid('holcal-next').tap()
   await tid('holcal-day-2028-01-04').tap(); await tid('hol-save').tap()
   await expect(tid('hol-waiting')).toBeVisible()
-  /* a control's middle, brought up by the scroll of the box it lies in, as a swipe brings it: is it the thing under the finger there? */
-  const reach = (id: string) => page.evaluate(id => {
-    const e = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!
-    let box = e.parentElement!
-    while (box.scrollHeight <= box.clientHeight + 1 || !/auto|scroll/.test(getComputedStyle(box).overflowY)) { if (box === document.body) return 'no box that scrolls'; box = box.parentElement! }
-    const from = box.scrollTop
-    for (let y = 0; y <= box.scrollHeight; y += 10) {
-      box.scrollTop = y
-      const b = e.getBoundingClientRect(), hit = (v: number) => { const t = document.elementFromPoint(b.left + b.width / 2, v); return !!t && (t === e || e.contains(t)) }
-      if (hit(b.top + 3) && hit(b.bottom - 3)) { box.scrollTop = from; return 'reached' }
-    }
-    box.scrollTop = from
-    return 'never'
-  }, id)
   for (const height of [402, 340]) {
     await page.setViewportSize({ width: 740, height })
     await page.waitForTimeout(300)
-    for (const id of ['hol-kind-off', 'hol-name', 'hol-short', 'holcal-day-2028-01-04', 'holcal-day-2028-01-31', 'hol-wait-create']) expect(await reach(id), `${id}, ${height} high`).toBe('reached')
+    for (const id of HOL_CONTROLS) expect(await reached(page, id), `${id}, ${height} high`).toBe('reached')
     const whole = await page.evaluate(() => {
       const w = document.querySelector('[data-testid="win-holiday"]')!.getBoundingClientRect(), s = document.querySelector('[data-testid="hol-save"]')!.getBoundingClientRect()
       /* why Save did not save is what he must read first: whole, its foot too */
@@ -4929,6 +4938,69 @@ test('the Holidays form on a phone held sideways: a holiday kept waiting leaves 
     })
     expect(whole, `${height} high`).toEqual({ save: true, why: [true, true], named: true })
   }
+})
+
+/* THE SAME FORM DRAGGED DOWN BY ITS TITLE (29 Dec 26; his D4746, every box, date and button within reach): the window is held shorter the lower it stands, and what is
+   said went by the height of the SCREEN, 102 px over the 101 there were. It goes by the form's own window, whatever makes that shorter */
+test('the Holidays form dragged low on a phone held sideways, and in a computer\'s window made low: every box and date within reach, and Save whole', async ({ page }) => {
+  const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)))
+  await page.setViewportSize(isPhone() ? { width: 874, height: 402 } : { width: 1536, height: 864 })
+  await lwRole(page, 'admin')
+  await raptorRole(page, 'admin')
+  const tid = (id: string) => page.locator(`[data-testid="${id}"]`)
+  const press = (l: Locator) => (isPhone() ? l.tap() : l.click())
+  await page.evaluate(() => { const w = window as any; w.loadWeek('03/01/2028'); Object.assign(w.signOf(1), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); w.setDayApproved(1, true) })
+  await press(tid('settings-open')); await press(tid('settings-days'))
+  if (await tid('days-tab-holidays').count()) await press(tid('days-tab-holidays'))
+  await press(tid('hol-add'))
+  for (let i = 0; i < 40 && !(await tid('holcal-day-2028-01-04').count()); i++) await press(tid('holcal-next'))
+  await press(tid('holcal-day-2028-01-04'))
+  const drag = async (to: number) => {
+    const t = (await tid('win-holiday').locator('.win-ttl').boundingBox())!, top = (await tid('win-holiday').boundingBox())!.y
+    await page.mouse.move(t.x + 40, t.y + 8); await page.mouse.down()
+    await page.mouse.move(t.x + 40, t.y + 8 + to - top, { steps: 8 }); await page.mouse.up()
+    await page.waitForTimeout(200)
+    expect(Math.abs((await tid('win-holiday').boundingBox())!.y - to), 'the premise: the form stands where it was dragged').toBeLessThan(3)
+  }
+  const saveWhole = () => page.evaluate(() => {
+    const e = document.querySelector('[data-testid="hol-save"]')!, b = e.getBoundingClientRect()
+    return [b.top + 3, b.bottom - 3].every(y => document.elementFromPoint(b.left + b.width / 2, y) === e) && b.bottom <= document.querySelector('[data-testid="win-holiday"]')!.getBoundingClientRect().bottom
+  })
+  const good = async (where: string, middles: string[] = []) => {
+    for (const id of HOL_CONTROLS) expect.soft(await reached(page, id, middles.includes(id)), `${id}, ${where}`).toBe('reached')
+    expect.soft(await saveWhole(), `Save whole, ${where}`).toBe(true)
+  }
+  if (isPhone()) {
+    /* dragged first, then kept waiting; and dragged on while it waits */
+    await drag(180); await press(tid('hol-save')); await expect(tid('hol-waiting')).toHaveCount(1)
+    await good('dragged to 180')
+    const why = await page.evaluate(() => { const e = document.querySelector('[data-testid="hol-err"]')!, b = e.getBoundingClientRect(); return [b.top + 3, b.bottom - 3].map(y => document.elementFromPoint(b.left + 20, y) === e) })
+    expect.soft(why, 'why Save did not save, whole').toEqual([true, true])
+    /* why Save did not save never shrinks past one whole line, however low: a refusal nobody can read is none. The form gives way there, and what shows of it still takes a press */
+    const firstLine = () => page.evaluate(() => { const e = document.querySelector('[data-testid="hol-err"]')!, b = e.getBoundingClientRect(); return [b.top + 3, b.top + 14].map(y => document.elementFromPoint(b.left + 20, y) === e) })
+    await drag(200); await good('dragged on to 200', ['hol-wait-create'])
+    expect.soft(await firstLine(), 'the reason\'s first line at 200').toEqual([true, true])
+    await drag(240); await good('dragged on to 240', HOL_CONTROLS)
+    expect.soft(await firstLine(), 'the reason\'s first line at 240').toEqual([true, true])
+    expect((await tid('win-holiday').boundingBox())!.y + (await tid('win-holiday').boundingBox())!.height, 'the premise: the window\'s foot is on the screen').toBeLessThanOrEqual(402)
+    const day = await page.evaluate(() => {
+      const body = document.querySelector('[data-testid="win-holiday"] .win-body')!
+      for (body.scrollTop = 99999; ; body.scrollTop -= 4) {
+        const seen = [...document.querySelectorAll<HTMLElement>('[data-testid^="holcal-day-2028-01-"]')].map(e => {
+          const b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, t = document.elementFromPoint(x, y)
+          return t && e.contains(t) ? { x, y } : null
+        }).filter(Boolean).pop()
+        if (seen || body.scrollTop <= 0) return seen!
+      }
+    })
+    await page.waitForTimeout(150); await page.touchscreen.tap(day.x, day.y)
+    await expect(tid('hol-waiting'), 'a date tapped there is taken: the wait is over').toHaveCount(0)
+  } else {
+    await press(tid('hol-save')); await expect(tid('hol-waiting')).toHaveCount(1)
+    await drag(250); await page.setViewportSize({ width: 1536, height: 480 }); await page.waitForTimeout(300)
+    await good('dragged to 250, then the window made 480 high')
+  }
+  expect(errors, 'page errors').toEqual([])
 })
 
 /* THE SAME FORM, THE PHONE TURNED WHILE A HOLIDAY WAITS (his D4741: no date moves as a message comes or goes; his ruling, ask him before changing). The messages take

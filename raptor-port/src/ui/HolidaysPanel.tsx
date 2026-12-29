@@ -404,18 +404,25 @@ export function HolidayForm({ line, year, onClose }: {
   const createYear = () => { createOilPeriodFor(from.slice(0, 4)) }
   /* WHAT IS SAID LIES OVER THE FORM AND TAKES NO ROOM IN IT (his D4741), so nothing moves as it comes, goes or wraps anew. The one figure kept is the tallest it
      has been in this opening: the empty space under the dates, so the last of them can be swiped out from under it. It only grows, and growing there moves nothing.
-     Read whenever the message's own height changes, not when the form is drawn: a phone turned draws nothing anew (29 Dec 26). ui/scheduler/23-days.css `.hol-form` */
+     Read whenever the message's own height changes, not when the form is drawn: a phone turned draws nothing anew (29 Dec 26). ui/scheduler/23-days.css `.hol-form`.
+     With it, the two things only the form's OWN WINDOW knows and the style cannot ask: `--left`, the room it leaves above the buttons (it is held shorter the lower
+     it is dragged), which says how much may be said on a low screen; and `--bar`, the room the browser keeps in it for a scroll bar. No message changes either */
   const form = useRef<HTMLDivElement>(null), room = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const f = form.current, r = room.current
     if (!f || !r || typeof ResizeObserver === 'undefined') return
+    const body = f.closest<HTMLElement>('.win-body'), foot = r.parentElement
+    if (!body || !foot) return
     let tallest = 0
-    const ro = new ResizeObserver(() => {
-      if (r.offsetHeight <= tallest) return
-      tallest = r.offsetHeight
-      f.style.setProperty('--room', `${tallest}px`)
-    })
-    ro.observe(r)
+    const put = (n: HTMLElement, k: string, px: number) => { const v = `${px}px`; if (n.style.getPropertyValue(k) !== v) n.style.setProperty(k, v) }
+    const fit = () => {
+      put(body, '--bar', body.offsetWidth - body.clientWidth)
+      if (body.clientHeight) put(f, '--left', Math.max(0, body.clientHeight - foot.offsetHeight))
+      if (r.offsetHeight > tallest) { tallest = r.offsetHeight; put(f, '--room', tallest) }
+    }
+    fit()   // before the first paint
+    const ro = new ResizeObserver(fit)
+    for (const n of [r, body, foot]) ro.observe(n)
     return () => ro.disconnect()
   }, [])
 

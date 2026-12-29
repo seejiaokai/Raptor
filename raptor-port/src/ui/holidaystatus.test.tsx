@@ -211,6 +211,37 @@ describe('Kept for want of a period: only a real change ends the wait, and an en
       expect(stands(0), 'opened again: nothing kept').toBe('')
     } finally { high.mockRestore(); vi.unstubAllGlobals() }
   })
+  /* HOW MUCH MAY BE SAID GOES BY THE FORM'S OWN WINDOW, never by the screen (29 Dec 26): a drag, a turn or a smaller browser makes that window shorter, and nothing is drawn anew */
+  it('the room the window leaves above the buttons, and the room its scroll bar takes, are read whenever the window or the buttons change', () => {
+    let high = 235, foot = 67, wide = 363
+    const told = new Map<Element, () => void>()
+    vi.stubGlobal('ResizeObserver', class {
+      cb: () => void
+      constructor(cb: () => void) { this.cb = cb }
+      observe(e: Element) { told.set(e, this.cb) }
+      unobserve() {}
+      disconnect() { for (const [e, cb] of told) if (cb === this.cb) told.delete(e) }
+    })
+    const is = (n: HTMLElement, c: string) => n.matches(`.holwin ${c}`)
+    const spies = [
+      vi.spyOn(Element.prototype, 'clientHeight', 'get').mockImplementation(function (this: Element) { return is(this as HTMLElement, '.win-body') ? high : 0 }),
+      vi.spyOn(Element.prototype, 'clientWidth', 'get').mockImplementation(function (this: Element) { return is(this as HTMLElement, '.win-body') ? wide : 0 }),
+      vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockImplementation(function (this: HTMLElement) { return is(this, '.win-body') ? 378 : 0 }),
+      vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) { return is(this, '.hol-foot') ? foot : 0 }),
+    ]
+    const tell = (c: string) => { const n = document.querySelector(`.holwin ${c}`)!; expect(told.has(n), `${c} is watched`).toBe(true); told.get(n)!() }
+    const says = () => [document.querySelector<HTMLElement>('.hol-form')!.style.getPropertyValue('--left'), document.querySelector<HTMLElement>('.holwin .win-body')!.style.getPropertyValue('--bar')]
+    try {
+      press('hol-cancel'); press('hol-add')
+      expect(says(), 'opened').toEqual(['168px', '15px'])
+      high = 168; tell('.win-body')
+      expect(says(), 'dragged lower: the window shorter, nothing pressed in the form').toEqual(['101px', '15px'])
+      foot = 107; tell('.hol-foot')
+      expect(says(), 'the buttons on two rows').toEqual(['61px', '15px'])
+      high = 90; wide = 378; tell('.win-body')
+      expect(says(), 'no room at all, and a bar that floats').toEqual(['0px', '0px'])
+    } finally { spies.forEach(x => x.mockRestore()); vi.unstubAllGlobals() }
+  })
   it('the foot is the last thing in the form: what is said, then the buttons, and an empty one draws nothing', () => {
     const foot = document.querySelector('.hol-form')!.lastElementChild!
     expect([foot.className, [...foot.children].map(c => c.classList[c.classList.length - 1])]).toEqual(['hol-foot', ['hol-room', 'hol-acts']])
