@@ -12,24 +12,29 @@ const ORIGIN = 'http://localhost:5999'
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.woff2': 'font/woff2' }
 export const wait = ms => new Promise(r => setTimeout(r, ms))
 
-/* HIS iPHONE'S NAMES (measured 29 Dec 26): each touch a number of its own, below zero; its click the same number, calling itself a mouse's. Put on
-   Chromium's own events, on the window, before any listener of the app; a capture asked for by that number is given the browser's own. What it does not
-   show: his iPhone often makes no click at all of a double tap's second press, and Chromium does */
-function iphoneNames() {
-  const to = new Map(), back = new Map()
-  let next = -1280703345
+/* HIS iPHONE'S NAMES (measured 29 Dec 26): each touch a number of its own, below zero; its click the same number, calling itself a mouse's and STAMPED
+   WHEN THE PAGE HEARS IT, not with its lift (left with Chromium's stamp, the older build passed what it fails on his phone: 0 of 3, then 3 of 3). Put on
+   Chromium's own events, on the window, before any listener of the app; a capture asked for by that number is given the browser's own.
+   'iphone-real': also no click of a press made within 0.75 s and 24 px of the lift before it, as on his phone, 6 of 6; 'iphone': that click is sent */
+function iphoneNames(real) {
+  const to = new Map(), back = new Map(), none = new Set()
+  let next = -1280703345, last = null
   const put = (e, id, kind) => { Object.defineProperty(e, 'pointerId', { value: id }); if (kind) Object.defineProperty(e, 'pointerType', { value: kind }) }
   for (const t of ['pointerdown', 'pointermove', 'pointerup', 'pointercancel', 'pointerover', 'pointerout', 'gotpointercapture', 'lostpointercapture', 'click']) window.addEventListener(t, e => {
     if (e.pointerType !== 'touch') return
-    const real = e.pointerId
-    if (t === 'pointerdown' || !to.has(real)) { to.set(real, next); back.set(next, real); next += 2 }
-    put(e, to.get(real), t === 'click' ? 'mouse' : '')
+    const id = e.pointerId
+    if (t === 'pointerdown' || !to.has(id)) { to.set(id, next); back.set(next, id); next += 2 }
+    if (t === 'pointerdown' && real && last && e.timeStamp - last.t < 750 && Math.hypot(e.clientX - last.x, e.clientY - last.y) < 24) none.add(id)
+    if (t === 'pointerup') last = { t: e.timeStamp, x: e.clientX, y: e.clientY }
+    if (t === 'click' && none.has(id)) { e.stopImmediatePropagation(); e.preventDefault(); return }
+    put(e, to.get(id), t === 'click' ? 'mouse' : '')
+    if (t === 'click') Object.defineProperty(e, 'timeStamp', { value: performance.now() })
   }, true)
   for (const m of ['setPointerCapture', 'releasePointerCapture', 'hasPointerCapture']) { const was = Element.prototype[m]; Element.prototype[m] = function (id) { return was.call(this, back.get(id) ?? id) } }
 }
 
 /** open({build:'new'|'main', engine:'chromium'|'webkit', size:'phone'|'side'|'desk'|{width,height}, who:'ad'|'us', slow:1, counters:false, at:'2026-12-28T10:00:00'})
- *  names:'iphone' (Chromium, a touch screen): every touch and its click named as his iPhone names them, before the app hears them (`iphoneNames`).
+ *  names:'iphone' or 'iphone-real' (Chromium, a touch screen): every touch and its click named as his iPhone names them, before the app hears them (`iphoneNames`).
  *  → {browser, ctx, page, errs}; the Leave War is up unless war:false. `at` sets the clock and leaves it running. */
 export async function open(o = {}) {
   const { build = 'new', engine = 'chromium', size = 'phone', who = 'ad', slow = 1, counters = false, war = true, at = null, scale = null, names = '' } = o
@@ -53,7 +58,7 @@ export async function open(o = {}) {
   page.on('console', m => { if (m.type() === 'error') errs.push('console ' + m.text().slice(0, 200)) })
   if (at) { await page.clock.install({ time: new Date(at) }); await page.clock.resume() }
   if (!counters) await page.addInitScript(() => { window.__lwNoDemoCounters = true })
-  if (names === 'iphone') { if (engine !== 'chromium' || !phone) throw Error('his iPhone\'s names: Chromium with a touch screen'); await page.addInitScript(iphoneNames) }
+  if (names) { if (engine !== 'chromium' || !phone) throw Error('his iPhone\'s names: Chromium with a touch screen'); await page.addInitScript(iphoneNames, names === 'iphone-real') }
   await page.goto(ORIGIN + '/')
   await login(page, who)
   if (war) await toWar(page)
