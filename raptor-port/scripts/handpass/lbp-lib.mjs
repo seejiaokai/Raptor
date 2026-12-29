@@ -84,11 +84,24 @@ export const amend = (w, di) => publish(w, di, true)
 /* ---- an input's own buttons, under Personal Inputs (folded until its heading is pressed) or on its row under Unavailable: g Accept / -> Ground, u -> Unavail, x Reject ---- */
 export async function acc(w, di, iid, dest, root = '#eWeek') {
   await dayAt(w, di, root)
-  const b = () => w.page.locator(`${root} [data-acc="${dest}"][data-acck="${iid}"][data-accd="${di}"]:visible, ${root} [data-acc="${dest}"][data-acck="${iid}"]:visible`).first()
+  const b = () => w.page.locator(`${root} [data-acc="${dest}"][data-acck="${iid}"][data-accd="${di}"]:visible`).first()
   if (!(await b().count())) { const t = w.page.locator(`${root} [data-pitog="${di}"]:visible`).first(); if (await t.count()) await press(w, t); await sleep(250) }
   if (!(await b().count())) throw new Error(`no ${dest} button for ${iid} on day ${di}`)
   await press(w, b()); await sleep(350)
   const asked = await answerAsks(w), said = await W.shownToast(w.page); log('note', `${dest}: ${said} ${asked}`); return said
+}
+/* ---- a version looked at, then loaded: the day's plans button, the version, "Load onto working copy", its confirm where edits wait ---- */
+export async function load(w, di, name = 'Original', root = '#eWeek') {
+  await menu(w, di, root); await press(w, w.page.locator('.wavemenu [data-planpv]:visible').filter({ hasText: name }).first()); await sleep(400)
+  const b = () => w.page.locator(`${root} .day[data-day="${di}"] .dprev-bar [data-restore]:visible`).last()
+  await press(w, b()); await sleep(700); if (await b().count()) await press(w, b()); await sleep(400)
+  const asked = await answerAsks(w), said = await W.shownToast(w.page); log('note', `loaded ${name}: ${said} ${asked}`); return said
+}
+/** words typed in a box of the Board, by its key (gr:<day>.<row>.str), then left */
+export async function typeOn(w, di, key, text) {
+  await dayAt(w, di); await press(w, w.page.locator(`#eWeek [data-sbday="${di}"]:visible`).first()); await w.page.locator('#sbDone').waitFor(); await sleep(400)
+  const b = w.page.locator(`#schedBoard [data-bfld="${key}"]:visible`).first(); await b.scrollIntoViewIfNeeded(); await b.click(); await b.fill(text); await w.page.keyboard.press('Tab'); await sleep(400)
+  await press(w, w.page.locator('#sbDone')); await sleep(400)
 }
 /* ---- what waits: "To go out", as a person reads it ---- */
 export async function waiting(w, di, root = '#eWeek') {
