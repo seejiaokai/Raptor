@@ -748,6 +748,17 @@ describe('whose row an Undo of a Leave War step brings into view (D672)', () => 
     /* …while the same days given another kind, other hours or another man have changed */
     for (const [name, now] of [['kind', { type: 'OL' }], ['hours', { half: 'am' }], ['man', { people: [{ p: 'hex' }] }]] as const)
       for (const dir of ['redo', 'undo'] as const) expect(land('lw.placeApproved', [input('a', run('a', 9, 10), null), input('b', null, run('b', 9, 10, now))], dir), `${name}, ${dir}`).toBe('2026-02-09')
+    /* THE SAME RECORD, CHANGED WHERE IT STANDS (the read of 29 Dec 26): the Inputs page gives leave another kind, or half the day, and keeps its days.
+       Its date stood on both sides of the one record, so no day was found, and Undo left the change out of sight */
+    for (const [name, now] of [['kind', { type: 'OL' }], ['half', { half: 'am' }]] as const)
+      for (const dir of ['redo', 'undo', undefined] as const) expect(land('lw.clear', [input('a', run('a', 9, 10), run('a', 9, 10, now))], dir), `in place, ${name}, ${dir}`).toBe('2026-02-09')
+    expect(land('lw.reqmeta', [input('a', run('a', 9, 10), run('a', 9, 10, { remarks: 'Trip' }))], 'undo'), 'its words alone: nothing on the war changed').toBeUndefined()
+    /* ONE MAN OF SEVERAL (the same read): sick leave gives him a record of his own, cut round the sick day. The others' days, and his that stand, are no part of it */
+    const all = { people: [{ p: 'rocky' }, { p: 'ammo' }, { p: 'bane' }] }, his = { people: [{ p: 'rocky' }] }
+    const sick = [input('a', run('a', 10, 14, all), run('a', 10, 14, { people: [{ p: 'ammo' }, { p: 'bane' }] })),
+      input('b', null, run('b', 10, 11, his)), input('c', null, run('c', 13, 14, his)), input('d', null, run('d', 12, 12, { ...his, type: 'ATT C' }))]
+    for (const forward of [sick, [...sick].reverse()]) for (const dir of ['undo', 'redo', undefined] as const)
+      expect(_lwLandingOf({ type: 'lw.file', forward } as any, false, dir), `one of three, ${dir}`).toEqual({ date: '2026-02-12', person: 'rocky' })
     /* a war record's cell id still names its own man and day */
     const cell = { type: 'lw.edit', forward: [{ collection: 'lw.cell', id: 'w26:slipway:2026-02-09', before: null, after: [{ id: 'r1' }] }] } as any
     expect(_lwLandingOf(cell, false)).toEqual({ date: '2026-02-09', person: 'slipway' })

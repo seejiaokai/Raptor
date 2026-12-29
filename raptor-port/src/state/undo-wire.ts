@@ -123,24 +123,27 @@ function lwLandingOf(entry: UndoEntry, offWar = false, dir?: 'undo' | 'redo'): W
       if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) return { date, person: null }
     } catch { /* no note */ }
   }
-  const side = (value: unknown) => {
-    const row = value as InputRead | null
-    const dates = new Set(row && warCounts(row) ? inputDates(row) : [])
-    const person = dates.size ? namedOf(row)[0]?.p : null
-    return { dates, person: person == null || person === '' ? null : String(person) }
-  }
   /* THE FIRST DAY THE STEP CHANGES, of waiting bids, OIL given and approved leave alike, whatever order it wrote them in (29 Dec
      26: a two-day leave approved, undone and approved again was written last day first, and its Undo brought the 13th to the
      names with the 12th behind them). `back` — the step puts something on that day: those come before days it only empties, so
-     what was moved is met where it returns to. What stands there both before and after is no part of it, OVER THE WHOLE STEP: a leave
-     cut in two gives its last part a record of its own, whose days had not changed (Redo of a Delete in the middle landed on the
-     first of them). The same day is the same man's, kind and hours. */
+     what was moved is met where it returns to. What stands there both before and after is no part of it, OVER THE WHOLE STEP AND ONE MAN AT
+     A TIME, whichever record holds it: a leave cut in two gives its last part a record of its own, and sick leave gives one man of three his
+     own, their days unchanged (Redo landed on the first of them); while leave given another kind or half on the Inputs page keeps its record
+     and its days, and has changed on every one. The same day is the same man's, kind and hours. */
   const days: (WarLanding & { back: boolean })[] = []
   let first: WarLanding | null = null
   const ofWar = (ch: Change) => ch.collection === 'inputs' && (!!entry.type?.startsWith('lw.') || entry.scope?.module === 'inputs')
-  const leaveDay = (value: unknown, date: string) => { const r = value as InputRead; return JSON.stringify([namedOf(r).map(n => n.p), date, r.type, inputWindow(r)]) }
-  const daysOf = (which: 'before' | 'after') => new Set(entry.forward.filter(ofWar).flatMap(ch => [...side(ch[which]).dates].map(d => leaveDay(ch[which], d))))
-  const stoodBefore = daysOf('before'), standsAfter = daysOf('after')
+  const leaveDays = (which: 'before' | 'after') => {
+    const all = new Map<string, WarLanding>()
+    for (const ch of entry.forward.filter(ofWar)) {
+      const row = ch[which] as InputRead | null
+      if (!row || !warCounts(row)) continue
+      const men = namedOf(row).map(n => n.p), win = inputWindow(row)
+      for (const date of inputDates(row)) for (const p of men.length ? men : [null])
+        all.set(JSON.stringify([p, date, row.type, win]), { date, person: p == null || p === '' ? null : String(p) })
+    }
+    return all
+  }
   const puts = (ch: Change) => dir === 'undo' ? [ch.before, ch.after] : dir === 'redo' ? [ch.after, ch.before] : [null, null]
   for (const ch of entry.forward) {
     const [to, from] = puts(ch)
@@ -157,21 +160,18 @@ function lwLandingOf(entry: UndoEntry, offWar = false, dir?: 'undo' | 'redo'): W
       const award = (ch.after ?? ch.before) as { date?: string; personId?: string } | null
       if (award?.date && /^\d{4}-\d{2}-\d{2}$/.test(award.date)) days.push({ date: award.date, person: award.personId || null, back: !!to })
     }
-    if (!ofWar(ch)) continue
-    /* LEAVE APPROVED ON THE WAR IS AN INPUT (the one absence record — no `lw.cell` is left for it). With Balances left
-       up, Undo of an Auto-approval from another page came forward on Balances, the day undone never shown (walker C
-       of [LW-RETURN-KEEPS-SEARCH]'s re-walk, 11 Dec 26, D672). Ask for the earliest day covered on just one side of
-       the step: a day cut from the end of a long leave otherwise lands at its start, the day put back out of view
-       (the fix's fresh Opus read, chat 358, D670). With only words changed (the drag window's remarks, `lw.reqmeta`)
-       there is no such day. On the war nothing moves (that fix's own read, F1 — the grid had jumped to the leave's
-       start). From another page its first day still brings the grid forward (D672). */
-    const before = side(ch.before), after = side(ch.after)
-    for (const [own, other] of [[before, after], [after, before]]) {
-      for (const date of own.dates) {
-        if (!other.dates.has(date) && !(own === before ? standsAfter : stoodBefore).has(leaveDay(own === before ? ch.before : ch.after, date))) days.push({ date, person: own.person, back: !!dir && (dir === 'undo') === (own === before) })
-        if (offWar && (!first || date < first.date)) first = { date, person: own.person }
-      }
-    }
+  }
+  /* LEAVE APPROVED ON THE WAR IS AN INPUT (the one absence record — no `lw.cell` is left for it). With Balances left
+     up, Undo of an Auto-approval from another page came forward on Balances, the day undone never shown (walker C
+     of [LW-RETURN-KEEPS-SEARCH]'s re-walk, 11 Dec 26, D672). Ask for the earliest day covered on just one side of
+     the step: a day cut from the end of a long leave otherwise lands at its start, the day put back out of view
+     (the fix's fresh Opus read, chat 358, D670). With only words changed (the drag window's remarks, `lw.reqmeta`)
+     there is no such day. On the war nothing moves (that fix's own read, F1 — the grid had jumped to the leave's
+     start). From another page its first day still brings the grid forward (D672). */
+  const stood = leaveDays('before'), stands = leaveDays('after')
+  for (const [own, other, back] of [[stood, stands, dir === 'undo'], [stands, stood, dir === 'redo']] as const) for (const [key, at] of own) {
+    if (!other.has(key)) days.push({ ...at, back })
+    if (offWar && (!first || at.date < first.date)) first = at
   }
   if (!days.length) return first
   const { date, person } = days.reduce((a, b) => (b.back !== a.back ? b.back : b.date < a.date) ? b : a)
