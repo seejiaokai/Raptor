@@ -2541,6 +2541,8 @@ Not faults a person meets now. From the reads of `[LW-DOUBLETAP-MORE-WINDOWS]` (
    - **Move, then the same spot pressed again and held about 0.2 s, by finger or pen:** the leave may land there at the lift, for the grid's guard asks only clicks (`leavewar/select.ts`; D262). On a phone the bar asks first.
    - **The drag window after a refused save, by keys:** Enter on ✕, then Space pressed too early but let go after half a second closes it, the words lost (`SelectSheet.tsx`; D4276).
    - The PC's own clock put forward two seconds between two quick taps on "Approve all" defeats its pause (`apprmotion.ts` keeps the time of day).
+   - **A mouse carrying a puck on a touch screen, and a finger put on another puck** (`astra6-report.md` 4): the first is dropped where it was, nothing moved (`ui/drag.ts` `onPointerDown`).
+   - **A question card open, a tap on Remarks beside it, then at once another finger elsewhere** (`astra6-report.md` 3): the late mouse press may still put the caret in Remarks (`ui/presses.ts` `mouse`).
 
 ### [LW-ROLLBACK-FOCUS] A refused war change puts back the jump-to-a-day state (the night of 6 Nov 26, read F5)
 A refused change restores the war's records, and since 6 Nov 26 keeps the role and viewer; it still restores the fields that make the grid jump to a day, so the grid can jump back after one. Keeping them live could part them from the person in view, so it needs its own look. **Place:** the next Leave War batch.
