@@ -1,0 +1,40 @@
+// @vitest-environment jsdom
+/* a reader's own cases, not part of the app: what Edit events does with a prerequisite that is no list of codes */
+import { afterAll, beforeEach, expect, it } from 'vitest'
+import * as core from './app/core.js'
+import * as FMT from './app/fileFormat.js'
+import { setPeople, setGonePeople } from './people.js'
+import { setStorageImpl } from './storage.js'
+import { Whiteboard } from '../storage/whiteboard'
+import { trackerTarget } from '../storage/adapters'
+const C: any = core, F: any = FMT
+const tick = () => new Promise(r => setTimeout(r, 0))
+const until = async (f: () => any) => { for (let i = 0; i < 800; i++) { if (f()) return; await tick() } throw new Error('timed out') }
+const settle = async () => { await C.whenLoaded(); await tick(); await tick() }
+async function yes(go: () => Promise<any>, answer: any = true) { const p = go(); await until(() => C.dlg); C.dlgClose(answer); await p; await settle() }
+const board = document.createElement('div'); board.id = 'board'; document.body.appendChild(board)
+beforeEach(async () => {
+  setStorageImpl(trackerTarget(new Whiteboard()) as any); C.resetInitForTests()
+  setGonePeople([]); setPeople([{ id: 'p1', cs: 'MAN1', seat: 'FCP', q: 'OCU', sxo: false }] as any); await C.init(); await settle()
+  await yes(() => C.addSyl(), 'OWN'); expect(C.SYL.length).toBe(0)
+})
+afterAll(() => { board.remove(); setStorageImpl(null) })
+
+for (const pre of ['"A"', '7', '[null]', '[true]', '["B"]'])
+  it('prereqs ' + pre + ': refused, the chart as it was', async () => {
+    const s = C.curSylId(); C.openModal()
+    const said = await C.saveSylText(`[{"id":"A","type":"sim"},{"id":"B","type":"sim","prereqs":${pre}}]`)
+    const at = { said, windowOpen: C.sylModalOpen, events: C.SYL.length, dirty: C.sylDirty }
+    let save = '-', boot = '-', file = '-'
+    if (C.sylDirty) {
+      try { save = String(await C.persistSyl()) } catch (e: any) { save = 'threw ' + e.message }
+      await settle()
+      const stored = JSON.parse(await C.storedRecordForTests('v3:sylls') || 'null')
+      try { F.readFile(JSON.parse(JSON.stringify(F.buildFile({ savedAt: '2026-12-26T00:00:00Z', charts: await C.collectCharts([s], {}) })))); file = 'opens' } catch (e: any) { file = e.message }
+      C.resetInitForTests()
+      try { await C.init(); await settle(); boot = JSON.stringify({ ready: C.ready, bootError: C.bootError && String(C.bootError.message || C.bootError), on: C.curSylId() === s, n: C.SYL.length }) } catch (e: any) { boot = 'threw ' + e.message }
+      console.log('stored', JSON.stringify(stored)?.slice(0, 200))
+    }
+    console.log('OWN2', pre, JSON.stringify(at), '| Save changes:', save, '| restart:', boot, '| its backup:', file)
+    expect(at).toEqual({ said: expect.any(String), windowOpen: true, events: 0, dirty: false })
+  })

@@ -1,0 +1,163 @@
+// @vitest-environment jsdom
+import { afterAll, beforeAll, expect, it } from 'vitest'
+import * as core from '../tracker/app/core.js'
+import * as FMT from '../tracker/app/fileFormat.js'
+import { setStorageImpl, setSaveHealth } from '../tracker/storage.js'
+import { setPeople, setGonePeople, getGonePeople } from '../tracker/people.js'
+import { Whiteboard } from '../storage/whiteboard'
+import { trackerTarget } from '../storage/adapters'
+import { wireRows } from '../state/persist'
+const C: any = core, F: any = FMT
+let board: HTMLDivElement, shipped = { c: '', s: '' }   /* the course and chart the app opens on, its students linked to nobody */
+const everyone = (...but: string[]) => Array.from({ length: 90 }, (_, i) => ({ id: 'p' + i, cs: 'MAN' + i, seat: 'FCP', q: 'OCU', sxo: false })).filter(p => !but.includes(p.id)) as any
+const tick = () => new Promise(r => setTimeout(r, 0))
+const until = async (f: () => any) => { for (let i = 0; i < 800; i++) { if (f()) return; await tick() } throw new Error('timed out') }
+const settle = async () => { await C.whenLoaded(); await tick(); await tick() }
+const raw = (k: string) => C.storedRecordForTests(k)
+const listOf = async (c: string, s: string) => JSON.parse((await raw(`v3:${c}:${s}:roster`)) || '[]')
+const namesOn = async (c: string, s: string) => (await listOf(c, s)).map((r: any) => r.name).sort()
+async function addMember(pid: string) { const p = C.addStudent(); await until(() => C.dlg); C.dlgClose({ pick: pid }); await p; await settle() }
+async function newCourse(name: string, ...on: string[]) { const p = C.addCourse(); await until(() => C.dlg); C.dlgClose(name); await p; await settle(); for (const x of on) await addMember(x); return C.course as string }
+const idOf = (pid: string) => C.roster.find((r: any) => r.pid === pid).id
+async function chart(s: string) { await C.switchSyllabus(s); await settle(); expect(C.curSylId()).toBe(s) }
+const otherChart = (s: string) => C.orderedSylIds().find((x: string) => x !== s) as string
+const del = async (...m: string[]) => { setGonePeople([...getGonePeople(), ...m]); await settle() }
+const restart = async () => { C.resetInitForTests(); await C.init(); await settle() }
+async function yes(go: () => Promise<any>, answer: any = true) { const p = go(); await until(() => C.dlg); C.dlgClose(answer); await p; await settle() }
+async function blank(name: string) { await yes(() => C.addSyl(), name); expect(C.SYL.length, 'the premise: no events').toBe(0); return C.curSylId() as string }
+async function imp(file: any, how: any = true, newName = '') {
+  ;(window as any).__pickOpenForTests = async () => ({ name: 'b.json', text: JSON.stringify(file) })
+  const said: string[] = []
+  try {
+    let over = false; const p = C.importClick().then(() => { over = true })
+    while (!over) { await until(() => C.dlg || over); if (over) break
+      const m = String(C.dlg.msg); said.push(m)
+      if (/already exists/.test(m)) C.dlgClose(how); else if (/^Name for/.test(m)) C.dlgClose(newName); else C.dlgClose(true)
+      await tick() }
+    await p
+  } finally { delete (window as any).__pickOpenForTests }
+  await settle(); return said
+}
+beforeAll(async () => {
+  const wb = new Whiteboard(); wireRows(wb); setStorageImpl(trackerTarget(wb))
+  board = document.createElement('div'); board.id = 'board'; document.body.appendChild(board)
+  setPeople(everyone())
+  await C.init(); await settle(); shipped = { c: C.course, s: C.curSylId() }
+})
+afterAll(() => { board.remove(); setStorageImpl(null); setSaveHealth(null) })
+async function make(n:number) {
+  const c=await newCourse('COURSE'+n), s=await blank('CHART'+n), p='p'+n
+  await addMember(p)
+  const id=idOf(p)
+  C.setActive(id)
+  return {c,s,id,p,stored:async()=>JSON.parse(await raw('v3:'+c+':'+s+':m:'+id)||'{}')}
+}
+async function edit(text:string) {
+  C.openModal()
+  expect(await C.saveSylText(text)).toBeNull()
+  await C.saveChangesClick()
+  await settle()
+  expect(C.sylDirty).toBe(false)
+}
+async function mark(ev:string,grade='dco') {
+  C.openPop(ev,{clientX:1,clientY:1})
+  await C.popGrade(grade)
+  await settle()
+}
+async function out(full=false) {
+  await C.openCopy()
+  if(full) C.setCopyOpt('students',true)
+  let wrote=''
+  ;(window as any).__pickSaveForTests=async(name:string)=>({name,createWritable:async()=>({write:async(s:string)=>{wrote+=s},close:async()=>{}})})
+  try {await yes(()=>C.saveCopyClick())} finally {delete (window as any).__pickSaveForTests}
+  expect(wrote).toBeTruthy()
+  return JSON.parse(wrote)
+}
+it('zero, mixed links, mark and edit Undo/Redo, backup, wipe, restore, reload, completion',async()=>{
+  const {c,s,p,id,stored}=await make(1)
+  const text='[{"id":0,"type":"flight"},{"id":"02","type":"sim","prereqs":[0]}]'
+  await edit(text)
+  expect(C.SYL[1].prereqs).toEqual(['0'])
+  expect(C.isAvail(id,C.SYL[1])).toBe(false)
+  await mark('0')
+  expect(C.isAvail(id,C.SYL[1])).toBe(true)
+  expect(await C.doUndo()).toBe(true)
+  expect((await stored())['0']?.g).toBeFalsy()
+  expect(await C.doRedo()).toBe(true)
+  await mark('02','na')
+  const marks=await stored()
+  expect(marks['0'].g).toBe('dco')
+  expect(marks['02'].g).toBe('na')
+  const f=await out(true)
+  expect(F.readFile(f).charts.syllabi[s].map((e:any)=>[e.id,e.prereqs])).toEqual([['0',[]],['02',['0']]])
+  expect(await C.saveSylText('[]')).toBeNull()
+  expect(await C.saveSylText(text)).toContain('deleted')
+  expect(await C.doUndo()).toBe(true)
+  expect(C.SYL[0].id).toBe('0')
+  expect(await stored()).toEqual(marks)
+  expect(await C.doRedo()).toBe(true)
+  await C.saveChangesClick(); await settle()
+  expect(await stored()).toEqual({})
+  expect(C.canUndo()).toBe(false)
+  expect((await imp(f)).join(' ')).toMatch(/students & marks restored/i)
+  await restart(); await C.switchCourse(c); await chart(s)
+  expect(await stored()).toEqual(marks)
+  expect(C.SYL[1].prereqs).toEqual(['0'])
+  await del(p); await restart()
+  expect(await namesOn(c,s)).toEqual(['MAN1'])
+})
+it('Revert edits only removes the number and its marks',async()=>{
+  const c=await newCourse('REV'),s=C.sylIdOf('2026')
+  await chart(s); await addMember('p2')
+  const id=idOf('p2'), count=C.SYL.length
+  C.setActive(id)
+  const stored=async()=>JSON.parse(await raw('v3:'+c+':'+s+':m:'+id)||'{}')
+  await edit(JSON.stringify([...C.SYL,{id:202,type:'flight'}]))
+  await mark('202'); expect((await stored())['202'].g).toBe('dco')
+  await yes(()=>C.delSyl(),'__alt__'); await restart()
+  expect(await stored()).toEqual({})
+  await C.switchCourse(c);await chart(s)
+  expect(C.SYL.length).toBe(count)
+  expect(C.SYL.some((e:any)=>e.id==='202')).toBe(false)
+})
+it('a non-code prerequisite must be refused before saving an unimportable backup',async()=>{
+  const {s}=await make(3)
+  C.openModal()
+  const error=await C.saveSylText('[{"id":101,"type":"sim"},{"id":102,"type":"sim","prereqs":[101,true]}]')
+  if(error) {expect(error).toBe('Event 1 needs id and type');expect(C.sylDirty).toBe(false);C.closeModal();return}
+  await C.saveChangesClick(); await settle()
+  const file=await out(true)
+  expect(file.charts.syllabi[s][1].prereqs[0]).toBe('101')
+  const said=await imp(file)
+  expect.soft(said.join(' ')).not.toMatch(/bad prerequisite/)
+  expect.soft(error).toBe('Event 1 needs id and type')
+})
+it('numeric zero must not create a second event sharing the first grade',async()=>{
+  const {c,s,p,id,stored}=await make(4)
+  await edit('[{"id":"0","type":"flight"}]')
+  await mark('0')
+  expect((await stored())['0'].g).toBe('dco')
+  C.openModal()
+  const error=await C.saveSylText('[{"id":"0","type":"flight"},{"id":0,"type":"sim"}]')
+  if(error){expect(C.sylDirty).toBe(false); C.closeModal();return}
+  await C.saveChangesClick();await restart();await C.switchCourse(c);await chart(s)
+  expect.soft(C.SYL.map((e:any)=>[e.type,e.id,C.gradeOf(id,e.id)])).toEqual([['flight','0','dco']])
+  await del(p);await restart()
+  expect.soft(error,'duplicate must be refused').toBeTruthy()
+  console.log('two events, one grade, after delete',await namesOn(c,s))
+})
+it('removing only quotes from a long code should never wipe its mark',async()=>{
+  const {c,s,p,stored}=await make(5)
+  const digits='9007199254740993'
+  await edit('[{"id":"9007199254740993","type":"sim"}]')
+  await mark(digits)
+  expect((await stored())[digits].g).toBe('dco')
+  C.openModal()
+  const error=await C.saveSylText('[{"id":9007199254740993,"type":"sim"}]')
+  if(error){expect(C.sylDirty).toBe(false);C.closeModal();return}
+  await C.saveChangesClick();await restart();await C.switchCourse(c);await chart(s)
+  expect.soft(C.SYL[0].id).toBe(digits)
+  expect.soft((await stored())[digits]?.g).toBe('dco')
+  await del(p);await restart()
+  expect(await namesOn(c,s)).toEqual(['MAN5'])
+})
