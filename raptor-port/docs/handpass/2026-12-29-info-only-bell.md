@@ -131,8 +131,8 @@ Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:07
 | 5 (S16) | an Other marked, then sent under Unavailable: no sign and no button for the mark there | older than this change, not pressed yet |
 | 6 (the plan's checker, 29 Dec 26, read in the code) | an input for ALL AVAIL, everyone behind it tapped off one by one: its filer was still told "earns no OIL", "earns OIL again" | **fixed**: those behind it count by each one's own switch (`inputEarns`, asking the day's own crowd). A test holds it; row 2.7 walks it |
 | 7 (the host, reading) | "Back on the programme" says nothing of OIL, where a rejected duty is put back still marked info only | not asked of him, not changed; to be told in the closing report |
-| 8 (walker two, 2.12 and 2.13; both sizes, every time) | the ⓘ on, on Saturday; the duty moved to a working day; the ⓘ off there, silent since it would earn none; moved back to its Saturday, its Yes still standing: Hex, Outlaw and Ranger last read "Marked info only, which earns no OIL", though all three earn | **open, his to decide** (question 18): new words. No ruling covers it |
-| 9 (walker two; live already, from D4762) | the same with no mark: Saturday to Friday, "Now Fri 17 Jul, which earns no OIL"; back to Saturday, only "Now Sat 18 Jul", though it earns | **open, the same question**: one line, "Now Sat 18 Jul, so it earns OIL again", would cure both |
+| 8 (walker two, 2.12 and 2.13; both sizes, every time) | the ⓘ on, on Saturday; the duty moved to a working day; the ⓘ off there, silent since it would earn none; moved back to its Saturday, its Yes still standing: Hex, Outlaw and Ranger last read "Marked info only, which earns no OIL", though all three earn | **put to him as question 18, his A: D4767, built 29 Dec 26** (`state/notices.ts backTold`, tests red first: 10, and one turned). To be walked again: `658/orders/walk-3.md` |
+| 9 (walker two; live already, from D4762) | the same with no mark: Saturday to Friday, "Now Fri 17 Jul, which earns no OIL"; back to Saturday, only "Now Sat 18 Jul", though it earns | **the same: built with it** |
 
 ## The reads
 

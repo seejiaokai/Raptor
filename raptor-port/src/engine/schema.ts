@@ -797,7 +797,8 @@ export type NoticePartRec = {
   /** oil: given for the first time, or for a day that had none, not changed — screen. */
   first?: true
   /** uncx: how its OIL stands for whoever reads it (D4765) — it earns again, or it is marked information only; none where it
-   *  earns that reader none for any other reason — screen. */
+   *  earns that reader none for any other reason · when: its new days bring back OIL for whoever reads it, by an answer it had
+   *  kept (D4767) — 'again', never beside `noil` — screen. */
   oil?: 'again' | 'info'
   /** info: marked information only, or the mark taken off — screen. */
   on?: boolean
