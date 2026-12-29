@@ -293,14 +293,24 @@ tomorrow counting (`state/units-model.ts unitsAtPlace`) — and its time zone fo
   (three or more name every one). The drawing greyed only the time zone; the door refuses a rename too, so the name is
   greyed with it. Save through `setPlace`.
 - **"+ New squadron"** (b1-9, b1-10 — D2308, D2298): the button gives way to a row "New squadron / Not saved yet" with
-  "Squadron number" (a faded "150"), "Place" (ending "+ New place…" as above) and "First admin" ("Pick an admin…", then
+  "Squadron number" (a faded "150"), "Place" (ending "+ New place…" as above) and "Give Plan to" (D4720; "Pick an admin…", then
   the admins `state/units.ts firstAdminProblem` would take — never a master admin, nobody moving squadron tomorrow; §15
-  D14 — as "Hunter · 142"); its line "Hunter gets Plan of 150, full access to it, so 150 starts with an admin." (D2306;
-  "The first admin" before one is picked, the number typed filled in, the faded 150 until then), "Saved together: 150 and
+  D14 — as "Hunter · 142"); its line "Hunter gets Plan of 150, full access to it, but cannot make its admins. Once saved, make one on 150's Admin → Users." (D4720;
+  "The admin you pick" before one is picked, the number typed filled in, the faded 150 until then), "Saved together: 150 and
   its new place, Northern base." before it where a new place is typed (b1-10). Save makes the squadron, its place row, a
-  new place and the first admin's Plan through `addUnit` — ONE command, one Undo step; a refusal stays in the form, said
-  in the warning note; the new squadron's row then wears the just-added ring for its six seconds (`.acc-ring`, D850).
-Pinned by `ui/msq-squadrons-panel.test.tsx`; the doors by `state/units-place.test.ts`.
+  new place and that admin's Plan through `addUnit` — ONE command, one Undo step; a refusal stays in the form, said
+  in the warning note (none picked: "Pick an admin to give Plan to."); the new squadron's row then wears the just-added ring for its six seconds (`.acc-ring`, D850).
+- **A squadron with no admin of its own (his D4720)** keeps a reminder, read from what is saved at every draw, never from an event. On its row here, for a
+  master admin with the admin role in force only: a second grey line, "No admin of its own.", or, where no Plan holder can sign in either, "No admin of its
+  own. Only a master admin can plan it.", and beside the row's own button "Make an admin on 150 →", which picks 150 by the pick's own door (its
+  "Discard what you typed?" with it) and opens Admin → Users whole and at its top, search and ticks let go, with 150 already in view too. At the
+  top of that squadron's Admin → Users (drawn by `ui/AdminPage.tsx` above the hidden mark, the squadron the one Users lists), one line for a master admin, another
+  for its Plan holder, none for anybody else. An own admin whose sign-in is suspended ends it; it comes back should the squadron ever again have none.
+- **The note after a save that leaves only a master admin able to plan a squadron (his D4720; `state/planlost.ts`):** the receipt, a full stop, "Only a master
+  admin can plan 150 now." and how it gets an admin, by who reads it; one amber note, once a press has settled, a waiting posting it let run
+  included. Every write of Admin → Users, and Undo and Redo: also an Undo that leaves such a Plan ended (a man made a member by an admin who may not give Plan of 150: the role is back alone, D2626), never where its holder cannot sign in, for that step cost the squadron nothing. None where the Plan holder is made a master admin, at the Undo of "+ New squadron", at the app's own posting
+  run with nobody pressing, nor at the Leave War's own presses.
+Pinned by `ui/msq-squadrons-panel.test.tsx`, `ui/no-own-admin.test.tsx`, `ui/planlost-undo.test.tsx` and `state/planlost.test.ts`; the doors by `state/units-place.test.ts`.
 
 **Request access asks the squadron** (§5 item 1 — D2094, D2111; the drawing b1-5): "Squadron" is the card's first choice
 (`#accSqn`, the CAT choice's look), the squadrons by number, the first picked to start as drawn; the request is sent with
@@ -2112,8 +2122,8 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   it waits at the edge the control went by, of the window or of the screen, never leaving with it; a Leave War sheet, which cuts off what reaches past it, counts as the screen's edge does;
   **the press that raised a card, made again at once, answers nothing** (D4347, D287 (3): a warning is answered by a press of its own). On the card that holds for each one made again within 24 of the press before it and half a
   second (D4272, D4416); off the card for one alone, within 24 and 400 ms of the raising press, and the next press there is Keep (D3225): `useOffCard`, `ui/askcard-answer-guard.test.tsx`, `ui/askcard-reshape.test.tsx`. Nor does an Enter held down
-  answer any of them, the Input window's own card among them (`useQuestion`); taller than the screen less 8 at each edge, the names scroll inside it and the question and the answers stay in view (`ac-tall`), and End, Home, the arrows and the Page keys scroll them, by whole lines, each whole in sight at some step on the way down; a click on a
-  card's words or bare surface reaches nothing it is drawn in and leaves the keys on its answers, so whatever is pressed on a card is a button (`ui/askcard-click-keys.test.tsx`): `ui/askcard-short-screen.test.tsx`,
+  answer any of them, the Input window's own card among them (`useQuestion`); taller than the screen less 8 at each edge, the names scroll inside it and the question and the answers stay in view (`ac-tall`), and End, Home, the arrows and the Page keys scroll them, by the lines as they stand, the amber ones under the grey among them (D4723), each whole in sight at some step on the way down and, from the end, on the way up; a click on a
+  card's words or bare surface reaches nothing it is drawn in and leaves the keys on its answers, so whatever is pressed on a card is a button (`ui/askcard-click-keys.test.tsx`). A card whose words change while it stands is placed again at once, and its amber line (`warn`, D4723) stands in the grey line's own part, the one that scrolls: `ui/askcard-short-screen.test.tsx`,
   `e2e/inputs-shared-delete.spec.ts`, 568 by 320 and by 240. It is made for a
   room of 126 or more (118 with a desktop's buttons): shorter than any phone on its side, the names go first. Held by
   `e2e/inputs-leavewar-question-cards.spec.ts` and `ui/qcard-one-style.test.tsx`. A window that fills the screen, such as the OIL question, keeps its own look.
@@ -7777,7 +7787,7 @@ placed it, the actions row, Remarks and Document, Duration, the leave buttons, t
 Auto-approve), and the head names the act, "Cinch  Post out" / "Cinch  Post in" (`.po-act`), the day only in its date
 box (D1462 narrowed for these sheets; lesson 105). Order down the sheet: the chips (equal; one row at a desk, two to a
 line at ≤520px), "PO from" (label over box, the box half the width — the other half is the Transfer step's "To
-squadron"), the one line on a strip (`.po-line`), an amber line (the last admin, D4280, just above the button), the
+squadron"), the one line on a strip (`.po-line`), an amber line (the last admin, D4280, just above the button; where that says nothing, the day from which only a master admin can plan a squadron he holds Plan of — D4720, "From Mon 4 Jan, only a master admin can plan 150. …", forecast over every squadron's saved postings by `state/planahead.ts`, never dimming Post out, and staying on a saved posting's sheet where the change made there runs at once; the line is worked out again at every change in the app, access among it, and the sheet's Delete question carries it too, under its grey line — D4723, `AskCard` `warn`), the
 button — "Post out" / "Post in" in the app's main-button blue (`.dchip.po-main`; his 18 Aug 26 grey hatched chip set
 aside, D2653 b), a refusal's reason under it. An existing posting's foot holds "Undo post out" / "Undo post in" alone,
 design A (D2732 Q1): Move's grey chip with the top bar's Undo arrow in teal, "(PO)"/"(PI)" dropped. The "Delete Cinch?"
@@ -11762,7 +11772,14 @@ screen:
     them. Each "already exists" question's third button reads **Skip this
     one**; the closing report names what was skipped and what was kept
     deleted. The Export done message says "a full backup" only for every chart
-    plus the students.
+    plus the students. **In the Export window "Students & courses" ticks every
+    syllabus too (D4670)**, each still his to untick; unticked, the list goes back
+    as it was before that tick, unless a press in between altered a tick (a box
+    unticked and ticked again did; All with every box ticked did not). The window
+    opens as before: Charts, and the chart on screen alone.
+    "Discard what you typed?" counts the list as he last set it, never what the
+    tick filled in, nor a list changed and left exactly as the tick made it
+    (D3349, D3613) — pinned by `src/tracker/trk-export-full.test.tsx`.
   - **Marking.** Last Flown is the latest day actually flown, worked out from
     the done flights; a correction or un-mark pulls it back; a day typed by
     hand stands until a later flight (D123). **The eight date boxes (Done on,
@@ -11870,7 +11887,7 @@ His "As recommended" to the four questions of `docs/mock/2026-10-17-tracker-r1/i
 - **D980 — the chart by keyboard (desktop), built and live 17 Oct 26 (pull request 530).** One Tab into the chart; → the next event along a line, ← back to the
   event it needs first, ↑ ↓ the event above or below; Enter opens the marking pop-up with the keyboard inside it; Escape back
   to the same event; the event the keyboard is on wears the plain blue ring (D876). Not a Tab stop per event.
-- **D981 — a deleted man's Tracker courses, built and live 17 Oct 26 (pull request 530).** (D4591, 26 Dec 26, not built: he also leaves a chart with no events yet; a backup made before his delete never adds him back; a new man with his callsign may join a course he is on.) Deleted through Post out, he leaves every course on which he still
+- **D981 — a deleted man's Tracker courses, built and live 17 Oct 26 (pull request 530).** (D4591, 26 Dec 26: he also leaves a chart with no events yet, built 29 Dec 26, below; not built: a backup made before his delete never adds him back; a new man with his callsign may join a course he is on.) Deleted through Post out, he leaves every course on which he still
   has an event neither done (DCO, DPCO, Marginal) nor N.A., and stays, his record kept, where all of his are — what D299's
   "a course still running" means; tested at the delete, by his own marks, course by course: on two charts of one course with an
   event to do on either, he leaves both.
@@ -11906,6 +11923,15 @@ His "As recommended" to the four questions of `docs/mock/2026-10-17-tracker-r1/i
   **The rule in one sentence:** a deleted man stays on a course only if all his events there were done when that Tracker first
   found him on it as a deleted man; from then on only a hand on the Tracker changes his place or his record there, and a file
   that brings him in anew is judged the same way.
+  **A chart with no events yet (D4591, built 29 Dec 26, [TRK-GONE-EMPTY-CHART])** never keeps him: he finished nothing there.
+  He leaves that chart, and no other by it: a chart of the course he finished keeps him. "No events" is the chart as saved;
+  events drawn and not saved yet do not count. **A chart an import left empty** (an empty copy brought in with "Replace it")
+  keeps him if any mark of his there, done or N.A., is still stored (D132): he is on it when the full chart comes back.
+  **An open fault, [TRK-GONE-EMPTIED-PART]:** a man who had done only some of its events stays too, as the app cannot tell
+  him from one who had finished; so does one marked done on an event drawn and never saved (a mark saves itself at once).
+  Events deleted by hand and saved take their marks with them (D124), so there he leaves; a code typed as a bare number in
+  Edit events is kept as text, or its marks would be missed. An archived man stays (D4592) — pinned by the last block of
+  `src/tracker/gone-kept.test.ts`.
   Where he stays, his entry on that chart's list is marked (`goneKept`). A chart that later gains an event never takes him
   off, and an import passes him by: "Replace it" leaves his marks, dates, pace and lull periods as they are, though the
   Import question says a student already here takes the file's. The mark goes with his entry: with Remove or the chart's

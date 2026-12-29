@@ -599,8 +599,9 @@ function CopyModalInner() {
   /* A FORM OF THREE BOXES (the fix round's item 5, chat 325 — Astra's first-run claim; his D3349, D3613: every window with
      boxes he fills; one control one box however many ticks it holds, Q-B): "Charts", "Students & courses" and the syllabi
      ticked, each against how the window opened, reported like the Tracker's other three forms (formcount.js), so a door —
-     a pick, the view switch, the bell, Logout — asks "Discard what you typed?" first at two; one closes quietly */
-  const ticks = ids.filter(id => core.copyPick[id]).join('|');
+     a pick, the view switch, the bell, Logout — asks "Discard what you typed?" first at two; one closes quietly. The
+     syllabi are counted as HE last set them: the ones "Students & courses" ticked for him (D4670) are not his change */
+  const his = core.copyListForCount(), ticks = ids.filter(id => his[id]).join('|');
   const now = [core.copyOpts.charts, core.copyOpts.students, ticks];
   const [opened] = useState(now);
   useTrkFormCount('copyOpen', now, opened);
