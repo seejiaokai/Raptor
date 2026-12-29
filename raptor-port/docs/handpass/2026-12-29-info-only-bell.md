@@ -151,6 +151,27 @@ Recorded, none from this change: with an answer for some of its days the line en
 
 Not walked: an answer changed to No while the duty is marked, because nobody can: a marked input is never asked its OIL question (D814), so its window shows no OIL line and no "Change…" (the script searched the whole window for it for half a minute; the code, `inputedit.tsx oilAnswered`, hides it); Tally's own bell in 4.4 (b), 4.6, 4.8 and 4.9.
 
+### The short walk of what D4768 touches
+
+On the frozen `D:/raptor-work/658/build4`, made again with find 15's fix (app code of `c663f16dec`); sizes as above. Two fresh Opus (D4365), orders V-786ccbd4 (walker one, who signs) and V-f5e1025f (walker two, who breaks), each cleared first. Whole reports `D:/raptor-work/658/reports/walk-5.md`, `walk-6.md`; pictures `658/walk5/`, `658/walk6/`.
+
+**Walker one, 30 Dec 26, 01:52 to 02:25: 12 of 12 PASS, signs off; no find in this change;** 1,267 pictures, exploring included, no console error, page error or failed request. The host opened 5.5 (desktop, Hex) and 5.11 (phone, the longest title): as reported.
+
+| Row | What | Size | Result |
+|---|---|---|---|
+| 5.0, 5.1 | the plain-user round: moved by mistake, rejected, moved back, put back; read again after a reload | phone; desktop | PASS |
+| 5.2 | rejected and put back, nothing else | both | PASS |
+| 5.3, 5.4 | Hex switched on alone under a No: the cancel, Friday, back; rejected and put back; the kind changed | both; desktop | PASS |
+| 5.5 | Hex switched off under a Yes; then D4762's line, to him too | both | PASS |
+| 5.6 | marked info only, rejected, put back, the mark off | both | PASS |
+| 5.7 | an Other under Unavailable: from a reject, taken out, marked, by its "Goes to" | phone | PASS |
+| 5.8 | a No, a Wednesday, "No OIL earned", still cancelled: the short line | desktop | PASS |
+| 5.9 | not answered: the question first, closed, then Yes | desktop | PASS |
+| 5.10 | a Meeting, one person's input, whoever filed it switched off, filed by an admin | desktop | PASS |
+| 5.11 | the look of the four new lines, a short and the longest title | both | PASS |
+
+Recorded, none from this change: on the board too, a rejected input's "→ Unavail" is cut by the panel's edge on a desktop (added to [PERSONAL-INPUTS-BUTTONS-CUT]); Personal Inputs stands folded, so the only "Reject" in sight can be another person's; a 40-letter title breaks the date beside it over two lines on a desktop, on every line of the bell.
+
 ## Carried by a test
 
 | Case | Test | What it proves |
