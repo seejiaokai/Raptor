@@ -42,7 +42,7 @@ is red-teamed by Astra and a fresh Opus before anything is built (D3402).
   (his yes, D4034, 14 Dec 26).
 - Pin and record the library, CLI and player versions; the connector rules as D3387; the iPhone for every phone try.
 
-## The tries — 39, grouped
+## The tries — 39, grouped (and N1 and E3, added 16 Dec 26 for two other chats; their hours are chat 436's guesses)
 
 Priority: **must** (shapes the tables or a feature), **should**, **could**. Hours are the designers' guesses
 (Astra's ran about a third of Fable's); the higher is shown.
@@ -92,8 +92,9 @@ Priority: **must** (shapes the tables or a feature), **should**, **could**. Hour
 
 | Id | Try | From | Pri | h |
 |---|---|---|---|---|
-| E1 | Does Microsoft give the app the email, the sign-in name or only the fixed ID (D3455); a user whose mail differs from his sign-in name; reading the mail from the database's own user list | A:I1, F:E1–E3 | must | 4 |
+| E1 | Does Microsoft give the app the email, the sign-in name or only the fixed ID (D3455); a user whose mail differs from his sign-in name (no longer needed, D4534: told by where it comes from); reading the mail from the database's own user list | A:I1, F:E1–E3 | must | 4 |
 | E2 | Joining: the admin picks the account from a list (is a person in it before his first sign-in?); the first admin of an empty database; two admins handling one access request | A:I2, F:E4, F:E6 | must | 2.5 |
+| E3 | **Round 2, added 16 Dec 26 for the Leave War sign-out chat (his ask there: "i think we need to ask the DB chat test it"; his D2205, D4181).** Changing account in one browser window: signed in as account 1, the app open with a change made (words typed in a Leave War bid window; a save left waiting with the connection off); he signs out of Microsoft and signs in as account 2 in the same window — the agent never signs in or out itself. (1) Does the app load fresh for account 2 — nothing of account 1 in memory: no open window, no typed words, no Undo list? (2) A save of account 1's still waiting: lost, sent later under account 2, or sent under account 1? (3) Does Microsoft's sign-out itself reload or leave the app page, or can the old page stay on screen until the next sign-in? If the platform always opens fresh, the web build's sign-out cases (D2205) need not move to the database step. The harness keeps one account per browser profile, so this try needs its own profile and his hands at each sign-in | Leave War chat | must | 2 |
 
 ### Speed and cost
 
@@ -116,8 +117,10 @@ Priority: **must** (shapes the tables or a feature), **should**, **could**. Hour
 |---|---|---|---|---|
 | M1 | One saved bell line becomes one Teams message on his iPhone, by one flow (D2602): who it is from, how long it takes, 150 at once | A:F7, F:M1, F:M2 | must | 5 |
 | M2 | Undo and Teams: a line taken back after its message went; no message sent twice | A:F8, F:M3 | must | 2 |
-| M3 | A posting that runs on its date with nobody signed in (a scheduled flow); who the database says made the change | A:T2, F:M4 | should | 2 |
+| M3 | A posting that runs on its date with nobody signed in (a scheduled flow); who the database says made the change. **His yes to it on his test account, 26 Dec 26 ("Yes, test it").** **Widened 26 Dec 26 on his question to chat 599 ("Do u know if it's possible to execute things at a later date? Like post out etc? ... And how to make it happen"):** (a) one daily flow, every window closed, finds a made-up posting that is due and carries it out: how late it starts, and that its "today" is Singapore's date; (b) one run that changes several rows: what is left if it stops halfway, and that the next run finishes it once only; (c) the flow and an opened app doing the same posting at the same moment; the date changed just before; (d) the flow off for some days (made by setting dates back), then on: does it catch up, who is told; (e) no flow at all: a stored "until" date compared at sign-in refuses the person on the day; and the licence and owner the flow needs. Leaning, to be proved or knocked down: one daily flow for everything due, never one a posting; access judged by the date at sign-in; the app's own pass kept as the catch-up. **DONE 26 Dec 26, 22:22 to 22:41: works, (a), (b) and (e) but for midnight itself; (c) and (d) on the made-up Microsoft only, an overdue posting apart, which it caught up: `raptor-port/docs/superpowers/briefs/2026-12-25-db-limits-report.md`** | A:T2, F:M4 | must (was should) | 2, a guess before it was widened |
 | M4 | Tapping the message opens the right day; the app posting to Teams itself, as a fallback | F:M5, F:M6 | could | 3 |
+
+**Added to M1 by his words of 24 Dec 26 (D4528):** the message also carries two buttons; the press is saved, and a second question with its own choices follows. Its design is shown to him before it is built. What Microsoft's pages say of such cards: [TEAMS-CARD-BUTTONS] in the backlog. **D4546 (25 Dec 26): tried by hand, a flow he clicks together himself, started by a button; the press is not saved.**
 
 ### Raptor's own features (Astra's — the brief's list would have missed them)
 
@@ -129,6 +132,7 @@ Priority: **must** (shapes the tables or a feature), **should**, **could**. Hour
 | F4 | Two squadrons edit one shared line | A:F4 | must | 1 |
 | F5 | A Tracker import interrupted halfway; the first saved chart order while another adds a chart | A:F5 | must | 1.5 |
 | F6 | Medical documents kept in the database: an 8 MB photo and a PDF opened on another account and the iPhone | A:F6, F:X2 | must | 3 |
+| N1 | **Run in small on 27 Dec 26: the result is in `raptor-port/docs/superpowers/briefs/2026-12-25-db-limits-report.md`.** **First in round 1 (his D4305, 20 Dec 26), after the small saving test (his D4535, 24 Dec 26); added 16 Dec 26 for chat 433 (his D4161–D4163).** A versions table for "N new" — one shared record of each item's past versions, a bookmark per person: each version saved in the same save as the change (all or nothing); a day or week rebuilt as it stood at a person's bookmark, at a realistic size (a busy week, repeated edits, every scheduler and member holding a bookmark); how fast the rows grow, and clearing old versions no live bookmark needs; whether occasional whole-day copies are needed. **Pass mark (D4162):** the time per save and to open a week with the versions table, beside the same actions without it — if it would slow either, he is told before any build. **Also to show (asked by chat 495, 20 Dec 26, after two blind reads of the draft-count design; not a ruling):** can the store give every save a number in the order the saves land, across the whole store, and what does that cost per save and when a week opens? A clock time does not do: a save that arrives late would sort before someone's "Mark as seen" and count as seen. Without such a number the versions way fails, however fast it is (`raptor-port/docs/superpowers/briefs/2026-12-15-c406-by-detail/design-v6/build-plan.md` step 0 item 5 and `design.md` §3.2, branch `claude/draft-count-handover-360`, 2d6ead8619). C3 and V1 answer part; W4 covers the database's own change record. Background: `D:/raptor-work/433/fable/review.md`, `storage-fable.md`, `storage-astra.md` | chat 433 | must | 4 |
 
 ### Table shape (Fable's)
 
@@ -141,9 +145,14 @@ own guess for its list was about 40 hours in all.
 
 ## The order — two rounds (his yes, D4033, 14 Dec 26)
 
-**Round 1 (decides how saving works and the table shapes; about 57 hours by the higher guess):** G1, C1, C2, C3, C4,
+Since 24 Dec 2026 a small saving test, an early part of C1 and C3, runs before N1 [D4535]: one practice page that he presses himself [D4536]. Since 20 Dec 2026, N1, the speed trial, runs first in round 1 instead of in round 2, straight after his sitting for the test's first look [D4305].
+
+**The figures N1 waits for are in (chat 498, 20 Dec 26; its host's estimates, not his numbers; the app's own side only, in the browser's store):** try both shapes. The whole record each save: about 9.2 KB a day version, 13.9 MB a week, 69 MB over the five tracked weeks. Only the changed boxes: about 0.23 KB, 0.41 MB, 2.0 MB. Both at 300 schedule saves and 40 input saves a weekday. A save gains at most about 1.2 ms on a PC, about 10 ms at phone speed (two rounds only); opening a week gains nothing, save the whole-record shape at phone speed, not settled. Left for N1 alone: the database's own time, and the store-wide number in the order saves land, kept over a reload, never given twice. Peak to try: 10 saves a second over two squadrons, 20 as stress. On branch `claude/draft-count-handover-360`: `raptor-port/docs/superpowers/briefs/2026-12-20-draft-count-step0-speed.md`, its last part; the busy week and harness, `raptor-port/scripts/handpass/draft-count-speed.mjs`.
+
+**Round 1 (decides how saving works and the table shapes; about 57 hours by the higher guess, 61 with N1):** N1 (D4305), G1, C1, C2, C3, C4,
 K1, P2, U2, W1, E1, V1, T1, M1 — then a short report to him, the feature designs not yet built checked against it.
-**Round 2:** the rest, in the order above; a try made pointless by round 1 is dropped and named.
+**Round 2:** the rest, in the order above; a try made pointless by round 1 is dropped and named. E3 (added 16 Dec 26,
+the account change in one window) is round 2's; N1 (added 16 Dec 26, his D4161–D4163) was, until D4305.
 
 ## What a pass on his test account cannot prove — questions for the IT side later (nothing goes to them now, D3402)
 
