@@ -21,7 +21,7 @@
    people's own SXO flags match the seed's. */
 import { existsSync } from 'node:fs'
 import { chromium, expect, test, type Locator, type Page } from '@playwright/test'
-import { elevenCounters, login, openManning, pressMore, rearrangeOn, go, gridAtRest, lwRole, lwView, moveOneTo, openLeaveWar, raptorRole, scrollTo, calendarOnTop, dateBoxValue, pickDate, tapCalendarDate, openChip, datesWindow, openDatesWindow, closeDatesWindow, tapMonths, closeBidding, openMonths, expectPinned } from './app'
+import { afterItCame, elevenCounters, fingerTap, login, openManning, pressMore, rearrangeOn, go, gridAtRest, lwRole, lwView, moveOneTo, openLeaveWar, raptorRole, scrollTo, calendarOnTop, dateBoxValue, pickDate, tapCalendarDate, openChip, datesWindow, openDatesWindow, closeDatesWindow, tapMonths, closeBidding, openMonths, expectPinned } from './app'
 
 /** Open the figure picker. The whole column header is the control — the two
  *  arrows it replaced were 13px glyphs the owner could not hit on a phone. */
@@ -709,6 +709,7 @@ test('on a phone a full-page window’s ✕ takes a finger’s tap 44 × 44 roun
       expect(m.gap, `${width} ${win}: the area stops above the row under the head`).toBeGreaterThanOrEqual(0)
       expect(m.underHead, `${width} ${win}: the area reaches below the head's edge, over the rows that scroll under it`).toBe(false)
       /* and a real finger's tap off its centre closes the page */
+      await afterItCame(page.locator(`[data-testid="${x}"]`))
       const box = (await page.locator(`[data-testid="${x}"]`).boundingBox())!
       await page.touchscreen.tap(box.x + box.width / 2 - 14, box.y + box.height / 2 + 12)
       await expect(page.locator(`[data-testid="${win}"]`)).toHaveCount(0)
@@ -4287,7 +4288,7 @@ test('the Settings window never scrolls sideways: nothing in it is wider than th
   await lwRole(page, 'admin')
   await raptorRole(page, 'admin')
   const tid = (id: string) => page.locator(`[data-testid="${id}"]`)
-  const press = (l: Locator) => (isPhone() ? l.tap() : l.click())
+  const press = (l: Locator) => (isPhone() ? fingerTap(l) : l.click())
   await press(tid('settings-open'))
   const sheet = tid('settings-sheet')
   await expect(sheet).toBeVisible()
@@ -4304,7 +4305,7 @@ test('Days opens from the Leave War’s settings: the month sets a date’s clas
   await openManning(page)   // the grid behind Days is read through the Required rows, folded on a phone since M2 (D1258)
   const tid = (id: string) => page.locator(`[data-testid="${id}"]`)
   const rect = (l: Locator) => l.evaluate(el => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, r: b.right, b: b.bottom } })
-  const press = (l: Locator) => (isPhone() ? l.tap() : l.click())
+  const press = (l: Locator) => (isPhone() ? fingerTap(l) : l.click())
   const vp = page.viewportSize()!
   const WED = '2026-01-07'
 
@@ -4343,7 +4344,7 @@ test('Days opens from the Leave War’s settings: the month sets a date’s clas
     expect((await rect(tid('days-cell-2026-01-31'))).b, 'the last week is under the fold').toBeLessThanOrEqual(w.b + 0.5)
     /* day → night → no fly */
     await expect(tid(`days-step-${WED}`)).toHaveAttribute('data-cls', 'day')
-    await tid(`days-step-${WED}`).tap()
+    await fingerTap(tid(`days-step-${WED}`))   // (the window has only just come: it ignores a tap for half a second — D4790)
     await expect(tid(`days-step-${WED}`)).toHaveAttribute('data-cls', 'night')
     await tid(`days-step-${WED}`).tap()
     await expect(tid(`days-step-${WED}`)).toHaveAttribute('data-cls', 'nf')
@@ -4396,6 +4397,9 @@ test('Days opens from the Leave War’s settings: the month sets a date’s clas
   /* ✕ closes it, and the line opens it again (that a member has no Days is pinned in src/ui/dayswindow.test.tsx) */
   await press(tid('win-days-x'))
   await expect(win).toHaveCount(0)
+  /* (on a phone ⚙ stands under that ✕, and a second tap there within half a second does nothing: his D4791, 29 Dec 26. This asked it at once
+     before; that it is ignored then is pinned in doubletap-more-leavewar.spec.ts) */
+  await page.waitForTimeout(700)
   await press(tid('settings-open')); await press(tid('settings-days'))
   await expect(win).toBeVisible()
 })
@@ -4412,7 +4416,7 @@ test('a weekday’s heading on Days sets every such day from a date onward, and 
   await openManning(page)   // the war's rows behind Days are the Required rows, folded on a phone since M2 (D1258)
   const tid = (id: string) => page.locator(`[data-testid="${id}"]`)
   const rect = (l: Locator) => l.evaluate(el => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, r: b.right, b: b.bottom } })
-  const press = (l: Locator) => (isPhone() ? l.tap() : l.click())
+  const press = (l: Locator) => (isPhone() ? fingerTap(l) : l.click())
   const vp = page.viewportSize()!
   /* January 2026 is on screen: four of its Thursdays (the 1st is left alone — a seeded holiday may sit on it) */
   const THU = ['2026-01-08', '2026-01-15', '2026-01-22', '2026-01-29']
@@ -4515,7 +4519,7 @@ const HOL_MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'jul
 async function holTap(page: Page, iso: string, phone: boolean) {
   const at = async () => { const [m, y] = (await page.locator('[data-testid="holcal-title"] .dcal-my').textContent())!.trim().toLowerCase().split(/\s+/); return +y * 12 + HOL_MONTHS.indexOf(m) }
   let d = +iso.slice(0, 4) * 12 + (+iso.slice(5, 7) - 1) - await at()
-  const step = async (id: string) => { const b = page.locator(`[data-testid="${id}"]`); if (phone) await b.tap(); else await b.click() }
+  const step = async (id: string) => { const b = page.locator(`[data-testid="${id}"]`); if (phone) await fingerTap(b); else await b.click() }
   for (; d > 0; d--) await step('holcal-next')
   for (; d < 0; d++) await step('holcal-prev')
   await step(`holcal-day-${iso}`)
@@ -4531,7 +4535,7 @@ test('the Holidays list in Days adds, changes and deletes a public holiday — t
   await raptorRole(page, 'admin')
   const tid = (id: string) => page.locator(`[data-testid="${id}"]`)
   const rect = (l: Locator) => l.evaluate(el => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, r: b.right, b: b.bottom } })
-  const press = (l: Locator) => (isPhone() ? l.tap() : l.click())
+  const press = (l: Locator) => (isPhone() ? fingerTap(l) : l.click())
   const vp = page.viewportSize()!
   const lineOf = (from: string) => page.locator(`.hol-line[data-from="${from}"]`)
   const DAY = '2026-01-14', NEXT = '2026-01-15'
@@ -4683,7 +4687,7 @@ test('a holiday on dates no leave period covers waits: the Leave War’s New-per
   await raptorRole(page, 'admin')
   const tid = (id: string) => page.locator(`[data-testid="${id}"]`)
   const rect = (l: Locator) => l.evaluate(el => { const b = el.getBoundingClientRect(); return { x: b.x, y: b.y, w: b.width, h: b.height, r: b.right, b: b.bottom } })
-  const press = (l: Locator) => (isPhone() ? l.tap() : l.click())
+  const press = (l: Locator) => (isPhone() ? fingerTap(l) : l.click())
   const vp = page.viewportSize()!
   /* a year covered only in part: January to March 2031 */
   expect(await page.evaluate(() => (window as any).lwCreateWar('Q1 31', '2031-01-01', '2031-03-31'))).toBe('created')
@@ -5011,24 +5015,24 @@ for (const form of ['bid', 'event', 'counter']) {
         await page.getByTestId('cell-slipway-2026-04-14').tap()
         const bid = page.getByTestId('bid-picker')
         await bid.locator('textarea').fill('hello')
-        await bid.getByRole('button', { name: 'AM', exact: true }).tap()
+        await fingerTap(bid.getByRole('button', { name: 'AM', exact: true }))
       } else if (form === 'event') {
         await page.locator('td[data-testid^="event-"][data-testid$="-2026-04-14"]').first().tap()
         await page.getByTestId('event-text').fill('Party')
         await page.getByTestId('event-short').fill('PT')
       } else {
         await page.getByTestId('settings-open').tap()
-        await page.getByTestId('counter-add').tap()
+        await fingerTap(page.getByTestId('counter-add'))
         await page.getByTestId('cform-name').fill('Zed')
         await page.getByTestId('cform-amber').fill('5')
       }
       const press = page.locator('#' + action + 'Btn')
       await press.tap()
-      await page.getByTestId('discard-stay').tap()
+      await fingerTap(page.getByTestId('discard-stay'))
       await expect(picker).toHaveValue('y2026')
       await expect(press).toBeEnabled()
       await press.tap()
-      await page.getByTestId('discard-go').tap()
+      await fingerTap(page.getByTestId('discard-go'))
       expect(await landedDay(page, '2027-09-13')).toBe('visible')
       const cell = page.getByTestId('cell-gizmo-2027-09-13')
       if (action === 'undo') await expect(cell).not.toContainText('LL')
@@ -5171,7 +5175,7 @@ test('Undo landing clears the open Required panel on a phone (D672)', async ({ p
   await expectRequiredDraft(page)
   await expect(cell).toBeInViewport({ ratio: 1 })
   expect(await row.evaluate(el => el.getBoundingClientRect().bottom <= document.querySelector('[data-testid="req-panel"]')!.getBoundingClientRect().top)).toBe(true)
-  await page.getByTestId('req-panel-x').tap()
+  await fingerTap(page.getByTestId('req-panel-x'))
   await page.getByTestId('discard-go').tap()
   await expect(page.getByTestId('req-panel')).toHaveCount(0)
   await expect.poll(() => page.locator('.mx-outer').evaluate(el => (el as HTMLElement).style.paddingBottom)).toBe('')
@@ -5368,7 +5372,7 @@ test('several Required cells are picked with a drag and given one number, and th
   const cell = (r: string, d: string) => page.locator(`[data-testid="${r}-${d}"]`)
   await expect(cell('req-p', '2026-01-07')).toHaveText('NF')
   const mid = async (l: Locator) => { const b = (await l.boundingBox())!; return { x: b.x + b.width / 2, y: b.y + b.height / 2 } }
-  const press = (l: Locator) => (isPhone() ? l.tap() : l.click())
+  const press = (l: Locator) => (isPhone() ? fingerTap(l) : l.click())
   const pickBlock = async (r0: string, d0: string, r1: string, d1: string) => {
     const a = await mid(cell(r0, d0)), b = await mid(cell(r1, d1))
     if (isPhone()) {
@@ -5460,7 +5464,7 @@ test('an Available row’s name opens the counter form for it — renamed and to
   await lwRole(page, 'admin')
   await raptorRole(page, 'admin')
   await openManning(page)   // on a phone the Manning rows open folded since M2 (D1258)
-  const press = (l: Locator) => (isPhone() ? l.tap() : l.click())
+  const press = (l: Locator) => (isPhone() ? fingerTap(l) : l.click())
   const name = page.locator('[data-testid="fly-name-avail-p"]')
   await expect(name).toBeVisible()
   /* the long name on a desktop, the short one on a phone — one of the two is drawn, never both */
@@ -8163,7 +8167,7 @@ test('the posting dates are the app’s own date boxes: the calendar opens on to
   await openLeaveWar(page, 'a')
   await lwRole(page, 'admin')
   const touch = isPhone()
-  const tapOn = (sel: string) => { const l = page.locator(sel).first(); return touch ? l.tap() : l.click() }
+  const tapOn = (sel: string) => { const l = page.locator(sel).first(); return touch ? fingerTap(l) : l.click() }
   const vw = page.viewportSize()!.width
   const fits = async (sel: string, what: string) => {
     const [b, h] = await Promise.all([sel, '.bidsheet'].map(q => page.locator(q).first().evaluate(el => { const r = el.getBoundingClientRect(); return { l: r.left, r: r.right, w: r.width } })))
@@ -9109,7 +9113,7 @@ test('D1444 D4091 deciding the last August request leaves its chip in place unti
   expect(Math.abs(settled!.y - top)).toBeLessThanOrEqual(1)
   expect(await chipMonths(page)).toContain('Aug')
   await page.getByTestId('appr-dates').first().tap()
-  await page.getByTestId('appr-back').tap()
+  await fingerTap(page.getByTestId('appr-back'))
   await expect(chip).toHaveClass(/\bdim\b/)
   await page.getByTestId('appr-all').click()
   await expect.poll(() => chipMonths(page), 'All starts the rows afresh: the chip goes').not.toContain('Aug')
@@ -10405,7 +10409,7 @@ for (const wide of [false, true]) test(`the OIL award editor opens with Save, Ca
   expect(ab.x, 'the award stands inside the screen, where a finger can tap it').toBeLessThan(vw - 20)
   /* pressed on its part in sight — where a finger lands */
   const x = Math.min(ab.x + ab.width / 2, (ab.x + vw) / 2)
-  if (isPhone()) await page.touchscreen.tap(x, ab.y + ab.height / 2)
+  if (isPhone()) { await afterItCame(award); await page.touchscreen.tap(x, ab.y + ab.height / 2) }
   else await page.mouse.click(x, ab.y + ab.height / 2)
   await expect(page.locator('[data-testid="oil-edit-award"]')).toBeVisible()
   await page.waitForTimeout(250)
@@ -10471,7 +10475,7 @@ test('the OIL award editor at the list\'s foot opens with Save, Cancel and Delet
   const foot = await page.evaluate(() => { const w = document.querySelector<HTMLElement>('.oil-wrap')!; return w.getBoundingClientRect().top + w.clientHeight })
   expect(ab.y + ab.height, 'the award runs past the list\'s foot before the tap').toBeGreaterThan(foot)
   const x = Math.min(ab.x + ab.width / 2, (ab.x + vw) / 2), y = Math.min(ab.y + ab.height / 2, foot - 8)
-  if (isPhone()) await page.touchscreen.tap(x, y)
+  if (isPhone()) { await afterItCame(award); await page.touchscreen.tap(x, y) }
   else await page.mouse.click(x, y)
   await expect(page.locator('[data-testid="oil-edit-award"]')).toBeVisible()
   await page.waitForTimeout(250)
@@ -10525,7 +10529,7 @@ async function openOilAt(page: Page, pick: (p: Page) => Locator, place: 'top' | 
   /* pressed on its part in sight: low on it at the top, high on it at the foot */
   const x = Math.min(ab.x + ab.width / 2, (ab.x + vw) / 2)
   const y = place === 'top' ? ab.y + ab.height - 8 : Math.min(ab.y + ab.height / 2, wr.foot - 8)
-  if (isPhone()) await page.touchscreen.tap(x, y)
+  if (isPhone()) { await afterItCame(award); await page.touchscreen.tap(x, y) }
   else await page.mouse.click(x, y)
   await expect(page.locator('[data-testid="oil-edit-award"]')).toBeVisible()
   await page.waitForTimeout(250)
@@ -10574,6 +10578,7 @@ async function openAwardL4(page: Page) {
 }
 /* a press where a person presses: a tap on a phone, a click on a PC */
 async function pressAt(page: Page, sel: string) {
+  if (isPhone()) await afterItCame(page.locator(sel).first())
   const b = (await page.locator(sel).first().boundingBox())!
   const x = b.x + b.width / 2, y = b.y + b.height / 2
   if (isPhone()) await page.touchscreen.tap(x, y)

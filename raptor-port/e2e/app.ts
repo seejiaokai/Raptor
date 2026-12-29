@@ -360,6 +360,7 @@ export interface TapTrace { heard: TapHeard[]; goneAfter: number | null; gap: nu
    click is noted by the page as it hears it, ahead of the app's own listeners, and nothing is changed by the noting:
    `tapTrace` reads it once both taps are over, `secondTapMet` asks it. */
 export async function fingerDoubleTap(page: Page, p: { x: number; y: number }, gone: string, gap = 200, second = p) {
+  await afterItCame(page.locator(gone).first())
   await page.evaluate(({ sel, gap }) => {
     const w = window as any
     w.__tapsOff?.()
@@ -481,6 +482,26 @@ export function secondHeardFirst(t: TapTrace, what: string) {
 export async function afterTheMoment(page: Page) {
   await page.waitForFunction(() => { const at = (window as any).__goneAt; return at !== null && performance.now() - at > 650 })
 }
+/** HE HAS SEEN THE WINDOW FOR HALF A SECOND (his D4790, 29 Dec 26: on the Leave War a window just opened ignores a finger's tap; src/ui/opened.ts). Asked before a
+ *  finger's tap `on` something in a window: two frames of the page's own, then half a second on its own clock, from the moment this first finds the window up
+ *  (never sooner than the app's). An ignored tap is gone for good, so waiting for what it should bring never ends, and tapping again turns a switch
+ *  back. Once for each opening, so the next tap in it goes at once; nothing for what stands in no window (the grid, the page), nor for the number pad. An
+ *  event window turned into its presets is another window: known by its two names, as the app knows it. */
+export async function afterItCame(on: Locator) {
+  await on.evaluate(async el => {
+    const box = el.closest('.bidsheet, .floatwin, .evpeek, .umlist, .leglist, .mv-banner, .appr-slim, .airpop, .modal, .availwin, .chgwin')
+    if (!box) return
+    const seen: WeakMap<Element, string> = ((window as any).__cameSeen ??= new WeakMap()), names = `${box.getAttribute('data-testid')} ${box.getAttribute('aria-label')}`
+    if (seen.get(box) === names) return
+    const frame = () => new Promise(r => requestAnimationFrame(r))
+    await frame(); await frame()
+    const from = performance.now()
+    while (performance.now() - from < 520) await frame()
+    seen.set(box, names)
+  })
+}
+/** a finger's tap, the window it falls in seen for half a second first (`afterItCame`) */
+export const fingerTap = async (on: Locator) => { await afterItCame(on); await on.tap() }
 /** THE PAGE HELD BUSY, ONCE, as a slow tablet's redraw holds it — for `ms`, in the same turn of its work in which `gone` leaves
  *  the page (a window closing), so the page hears nothing that is pressed meanwhile until it is free again. */
 export async function busyAfterItGoes(page: Page, gone: string, ms: number) {

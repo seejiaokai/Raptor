@@ -35,7 +35,7 @@
 
    COSTS: a few comparisons over at most KEEP records at a press's down, lift, cancel and click; nothing on a move, a scroll or a drag
    (docs/performance.md Part 1). WHO ASKS: the Leave War grid's guard (leavewar/ui/gridguard.ts), the question cards (AskCard.tsx), the schedule's text boxes (textedit.ts), the app's one Escape
-   list (sheetfocus.ts, which press closed a thing). */
+   list (sheetfocus.ts, which press closed a thing), the windows' own moment (opened.ts: a press begun before he could see a window presses nothing in it). */
 import { madeAt } from './madeat'
 
 export interface Press {
@@ -64,7 +64,7 @@ export interface Press {
   click: 'waits' | 'none' | 'heard'
   /** refused (`refuse`): is this event of it? */
   refused?: (e: MouseEvent) => boolean
-  /** the app ate it as it landed (`ate`): the page never heard it go down */
+  /** the page never heard it go down: the app ate it as it landed (`ate`), or kept its down from the page (`unheard`) */
   eaten?: boolean
 }
 
@@ -203,6 +203,12 @@ export const forgetLastPress = (): void => setNow(null)
 export const pressCount = (): number => count
 /** the presses that went down after `p` and still wait for their click, the oldest first */
 export const pressesSince = (p: Press): Press[] => ring.filter(q => q.n > p.n && q.click === 'waits')
+/** the presses still owed something, the oldest first: down yet, or lifted and waiting for their click. For whoever must ask them all as something
+ *  comes that none of them could have been aimed at, with no press of its own to count from (ui/opened.ts) */
+export const pressesOwed = (): Press[] => ring.filter(q => q.up === null || q.click === 'waits')
+/** its down was kept from the page, so nobody is owed its end: refused, it is ended to no one. (Its click is still to come, and is asked as ever:
+ *  nothing is said here of whether the browser will make one) */
+export const unheard = (p: Press): void => { p.eaten = true }
 /** its touch was refused, so the browser makes no click of it */
 export const noClick = (p: Press): void => { if (p.click === 'waits') p.click = 'none' }
 /** what is left of this press reaches nothing, but where `spare` says so of the event */

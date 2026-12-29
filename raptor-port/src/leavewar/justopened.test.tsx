@@ -1,0 +1,577 @@
+// @vitest-environment jsdom
+/* A WINDOW JUST OPENED IGNORES A FINGER'S TAP FOR HALF A SECOND (his D4790), AND THE CALENDAR'S ✕ TAPPED TWICE NEVER OPENS SETTINGS (his D4791) —
+   chat 666, 30 Dec 26; the redesign after the plan's read (docs/superpowers/plans/2026-12-30-lw-four-answers-plan.md steps 1 and 2).
+   On a phone Saber taps a day in one man's row and at once a day in another's: the first day's window comes up under his finger and the second tap
+   pressed what was there (Auto-approve went off and stayed off). THE ONE RULE HELD HERE: a finger's or a pen's press may press a thing only if it
+   BEGAN half a second or more after he could first see the window that thing stands in. Asked of the press's own beginning, never of when the page
+   heard it; of every window that stands over the Leave War, whoever wrote it; and of that press alone, so no other press loses its lift or its click.
+   Pressed as a browser presses: each event carries the moment it was made, on a clock of the test's own (testkit `ownClock`), and a click comes only
+   after its press. WHAT HE MEANS is pinned beside it: a tap beside the window, the number pad's keys (left as they were: READING D4790, open), the day panel's ‹ ›,
+   a swipe, a key, a mouse (READING D4790, open: one named line in the build). */
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { useEffect, useRef, useState } from 'react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { storeBackend } from '../engine/hooks'
+import { INPUTS } from '../engine/inputs'
+import { initStore as raptorInitStore } from '../state/store'
+import { setSession } from '../state/auth'
+import { installGlobalUndo } from '../state/undo-wire'
+import { _resetTimeline } from '../undo/timeline'
+import { resetAnswerTwin } from '../ui/AskCard'
+import { DaysWindow } from '../ui/DaysWindow'
+import { FloatWin } from '../ui/FloatWindow'
+import { setDaysWin } from '../ui/pops'
+import { useSheet } from '../ui/sheetfocus'
+import { initStore, lwHistInit, setRole, setViewer } from './state/store'
+import { setLwOnScreen } from './state/screen'
+import { memoryBackend } from './state/storage'
+import { elevenCounters, ownClock } from './testkit'
+import { LeaveWarPage } from './LeaveWarPage'
+import { openDays } from './sync'
+import { Topbar } from './ui/Chrome'
+import { closeDayPanel, openDayPanel } from './ui/daypanelopen'
+import { lwEscCloses } from './ui/lwescape'
+import { askLw, setApprMode } from './ui/lwnav'
+import { Matrix } from './ui/Matrix'
+import { Sheet } from './ui/Sheet'
+
+vi.setConfig({ testTimeout: 30000 })
+/* the time between two presses is the test's own, never the machine's: `wait` moves the clock and lets the same time really pass (a frame is drawn
+   in it); `pass` moves the clock alone, a page busy that long */
+const { wait, pass } = ownClock()
+const ISNAP = JSON.stringify(INPUTS)
+const DAY = 'cell-dusk-2026-01-30', OTHER = 'cell-asics-2026-01-29', PENDING = 'cell-asics-2026-01-23'
+const MON = '2026-01-05', TUE = '2026-01-06', WED = '2026-01-07'
+const id = (t: string) => screen.getByTestId(t)
+const maybe = (t: string) => screen.queryByTestId(t)
+const picker = () => maybe('bid-picker')
+const tick = () => id('bid-approve-tick').getAttribute('aria-checked')
+
+/* WHAT A BROWSER SAYS OF A FINGER'S CLICK (ui/presses.ts): Chromium calls it a touch's, with the touch's number; his iPhone a mouse's, with the
+   touch's number; Playwright's WebKit a mouse's, number 1, which no finger has. A pen is a pen, and sends no touch events */
+type How = 'touch' | 'iphone' | 'nameless' | 'pen' | 'mouse'
+let fingers = 20
+function finger(x = 200, y = 300, how: How = 'touch') {
+  const n = how === 'mouse' ? 1 : ++fingers
+  const init = { bubbles: true, cancelable: true, isPrimary: true, button: 0, clientX: x, clientY: y, pointerId: n, pointerType: how === 'pen' ? 'pen' : how === 'mouse' ? 'mouse' : 'touch' }
+  const says = how === 'iphone' ? { pointerType: 'mouse' } : how === 'nameless' ? { pointerType: 'mouse', pointerId: 1 } : {}
+  /* MADE NOW: stamped as a browser stamps a press when it is made, however late the page hears it */
+  const make = (type: string, detail = 0) => { const e = new PointerEvent(type, { ...init, ...(type === 'click' ? says : {}), detail }); void e.timeStamp; return e }
+  const hear = (el: Element | Window, e: Event) => { let went = true; act(() => { went = el.dispatchEvent(e) }); return went }
+  return {
+    n, make, hear,
+    down: (el: Element) => hear(el, make('pointerdown')),
+    lift: (el: Element) => hear(el, make('pointerup')),
+    /* the mouse press a browser makes of a tap, just before its click: false where the page refused it, so no box takes the keys */
+    mouse: (el: Element) => hear(el, new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0, clientX: x, clientY: y, detail: 1 })),
+    click: (el: Element, detail = 1) => hear(el, make('click', detail)),
+    cancel: (el: Element) => hear(el, make('pointercancel')),
+  }
+}
+/* a tap, whole: down, lift, click, where it stands now */
+const tap = (el: Element, x = 200, y = 300, how: How = 'touch') => { const f = finger(x, y, how); f.down(el); f.lift(el); f.click(el) }
+const enter = (el: Element) => { if (fireEvent.keyDown(el, { key: 'Enter' })) fireEvent.click(el, { detail: 0 }) }
+/* the page has drawn what came, the clock standing: he can see it from the frame after the one that draws it */
+const frame = () => act(async () => { await new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))) })
+
+const mem = new Map<string, string>()
+const origEFP = document.elementFromPoint
+beforeEach(() => {
+  INPUTS.length = 0
+  JSON.parse(ISNAP).forEach((r: any) => INPUTS.push(r))
+  mem.clear()
+  storeBackend.impl = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => { if (v === 'null') mem.delete(k); else mem.set(k, v) }, keys: () => [...mem.keys()] } as any
+  raptorInitStore()
+  setSession({ user: 'admin-test', role: 'admin' })
+  _resetTimeline(); installGlobalUndo()
+  initStore(memoryBackend()); lwHistInit(); setRole('admin'); setLwOnScreen(true)
+  /* jsdom draws nothing: the grid's press machine asks what is under a finger */
+  document.elementFromPoint = () => null
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+  act(() => closeDayPanel())
+  resetAnswerTwin(); cleanup(); setApprMode('off'); setDaysWin(null)
+  document.getElementById('page-leavewar')?.remove()
+  setSession(null); storeBackend.impl = null; _resetTimeline(); document.elementFromPoint = origEFP
+  INPUTS.length = 0; JSON.parse(ISNAP).forEach((i: any) => INPUTS.push(i))
+})
+
+/* Saber's day, opened by his own finger */
+const openDay = () => { render(<Matrix />); tap(id(DAY)); expect(picker(), 'the day\'s window').toBeTruthy() }
+
+describe('the fault he met: the second of two quick taps on the grid falls on the window come up under it (D4790)', () => {
+  it.each<[string, How]>([['a finger, its click a touch\'s (Chromium)', 'touch'], ['a finger, its click a mouse\'s with the touch\'s number (his iPhone)', 'iphone'],
+    ['a finger, its click named for no press (Playwright\'s WebKit)', 'nameless'], ['a pen', 'pen']])('%s: the tap that falls on Auto-approve 0.2 s on leaves it on; one at 0.6 s is his', async (_says, how) => {
+    openDay()
+    await wait(200)
+    tap(id('bid-approve-tick'), 180, 520, how)
+    expect(tick(), 'ignored: it stays on').toBe('true')
+    await wait(400)
+    tap(id('bid-approve-tick'), 180, 520, how)
+    expect(tick(), 'his own at 0.6 s').toBe('false')
+  })
+  it('a leave button under the finger: nothing is placed and the window stays; at 0.6 s the leave is placed', async () => {
+    openDay()
+    await wait(200)
+    tap(id('bid-LL'), 180, 520)
+    expect(picker(), 'nothing placed, nothing closed').toBeTruthy()
+    await wait(400)
+    tap(id('bid-LL'), 180, 520)
+    expect(picker(), 'placed, and the window closes').toBeNull()
+  })
+  it('its ✕ under the finger: the window stays, and the day behind is not opened', async () => {
+    openDay()
+    await wait(200)
+    tap(id('bid-cancel'), 180, 520)
+    expect(picker()).toBeTruthy()
+    expect(document.querySelectorAll('.bidsheet')).toHaveLength(1)
+  })
+  it('a box under the finger takes no keys: the mouse press a browser makes of the tap is refused', async () => {
+    render(<Matrix />); tap(id('event-0-2026-01-05')); expect(id('event-sheet')).toBeTruthy()
+    await wait(200)
+    const f = finger(180, 520), box = id('event-text')
+    f.down(box); f.lift(box)
+    expect(f.mouse(box), 'refused, so the box is not focused').toBe(false)
+    f.click(box)             // (and its click, which a browser sends after it: refused too, and that press is over)
+    await wait(400)
+    const g = finger(180, 520); g.down(box); g.lift(box)
+    expect(g.mouse(box), 'his own at 0.6 s').toBe(true)
+  })
+  it('an ignored tap never makes the half second longer: three ignored, and the one at 0.52 s is his', async () => {
+    openDay()
+    for (const ms of [100, 200, 150]) { await wait(ms); tap(id('bid-approve-tick'), 180, 520); expect(tick()).toBe('true') }
+    await wait(70)
+    tap(id('bid-approve-tick'), 180, 520)
+    expect(tick()).toBe('false')
+  })
+})
+
+describe('asked of when he BEGAN the press, never of when the page heard it', () => {
+  it('both taps made and lifted before the page hears the first click; the second one\'s click falls on Auto-approve 0.7 s later: it stays on', async () => {
+    render(<Matrix />)
+    const one = finger(200, 300), two = finger(180, 520)
+    one.down(id(DAY)); pass(50); one.lift(id(DAY)); pass(100); two.down(id(OTHER)); pass(60); two.lift(id(OTHER))
+    pass(500); one.click(id(DAY)); expect(picker(), 'the first day\'s window').toBeTruthy()
+    await frame()
+    two.click(id('bid-approve-tick')); expect(tick()).toBe('true')
+    /* …and several seconds on, the same */
+    const three = finger(180, 520); three.down(id(OTHER)); three.lift(id(OTHER))
+    pass(5000); three.click(id('bid-approve-tick')); expect(tick(), 'made as the window came, its click heard 5 s late').toBe('true')
+  })
+  it('the second press down before the first click is heard, lifted after the window came: its click presses nothing in it', async () => {
+    render(<Matrix />)
+    const one = finger(200, 300), two = finger(180, 520)
+    one.down(id(DAY)); one.lift(id(DAY)); pass(120); two.down(id(OTHER))
+    pass(300); one.click(id(DAY)); expect(picker()).toBeTruthy()
+    await frame(); pass(100)
+    two.lift(id(OTHER)); two.click(id('bid-LL'))
+    expect(picker(), 'nothing placed').toBeTruthy()
+  })
+  it('a press made at 0.3 s and heard at 0.9 s, down, lift and click: ignored', async () => {
+    openDay(); await frame()
+    pass(300)
+    const f = finger(180, 520), d = f.make('pointerdown'), u = f.make('pointerup'), c = f.make('click', 1)
+    pass(600)
+    const on = id('bid-approve-tick'); f.hear(on, d); f.hear(on, u); f.hear(on, c)
+    expect(tick()).toBe('true')
+  })
+  it('down at 0.499 s and lifted at 0.9 s: ignored. Down at 0.5 s: his', async () => {
+    openDay()
+    await wait(499)
+    const f = finger(180, 520), on = id('bid-approve-tick'); f.down(on)
+    await wait(401)
+    f.lift(on); f.click(on); expect(tick(), 'begun too soon, however long it is held').toBe('true')
+    cleanup(); openDay()
+    await wait(500)
+    tap(id('bid-approve-tick'), 180, 520); expect(tick()).toBe('false')
+  })
+  it('the half second runs from when he can SEE it: the window drawn 0.7 s after its tap ignores a tap made 0.9 s after that tap', async () => {
+    const frames: FrameRequestCallback[] = []
+    vi.stubGlobal('requestAnimationFrame', (cb: FrameRequestCallback) => { frames.push(cb); return frames.length })
+    /* (two frames: he can see it once the frame that draws it is over) */
+    const draw = () => act(() => { for (let i = 0; i < 2; i++) for (const cb of frames.splice(0)) cb(performance.now()) })
+    openDay()
+    pass(600); tap(id('bid-approve-tick'), 180, 520); expect(tick(), 'made before any frame showed it').toBe('true')
+    pass(100); draw()
+    pass(200); tap(id('bid-approve-tick'), 180, 520); expect(tick(), '0.2 s after he could first see it').toBe('true')
+    pass(350); tap(id('bid-approve-tick'), 180, 520); expect(tick(), '0.55 s after he could first see it').toBe('false')
+  })
+  it('a press that began in the new window, the window gone before its click: the click falls through to nothing', async () => {
+    openDay(); await wait(200)
+    const f = finger(180, 520); f.down(id('bid-cancel')); f.lift(id('bid-cancel'))
+    fireEvent.keyDown(document, { key: 'Escape' }); expect(picker(), 'closed by a key meanwhile').toBeNull()
+    f.click(id(OTHER))
+    expect(picker(), 'no day opened by a press begun on a window he had not yet seen').toBeNull()
+  })
+  it('a window that comes by a key while a press waits: that press is judged all the same', async () => {
+    render(<Matrix />)
+    const f = finger(180, 520); f.down(id(OTHER)); f.lift(id(OTHER))
+    act(() => askLw({ kind: 'settings' })); expect(id('settings-sheet')).toBeTruthy()
+    f.click(id('settings-close'))
+    expect(maybe('settings-sheet'), 'a press made before the window came').toBeTruthy()
+  })
+})
+
+describe('refusing one press never touches another\'s', () => {
+  it('a finger held on the grid since before the window came hears its own lift, while the tap on the new window is ignored', async () => {
+    render(<Matrix />)
+    const held = finger(60, 200), lifts: number[] = []
+    const note = (e: Event) => { lifts.push((e as PointerEvent).pointerId) }
+    document.addEventListener('pointerup', note); document.addEventListener('pointercancel', note)
+    try {
+      held.down(id(OTHER))
+      act(() => askLw({ kind: 'settings' })); await wait(200)
+      const other = finger(180, 520); other.down(id('settings-close')); other.lift(id('settings-close')); other.click(id('settings-close'))
+      expect(maybe('settings-sheet'), 'the tap on the new window').toBeTruthy()
+      held.lift(id(OTHER))
+      expect(lifts.filter(n => n === held.n), 'the held finger\'s end reaches the grid, once').toHaveLength(1)
+    } finally { document.removeEventListener('pointerup', note); document.removeEventListener('pointercancel', note) }
+  })
+  it('a swipe begun on the new window: its touch reaches the window, nothing is pressed, and nothing is left held', async () => {
+    openDay(); await wait(200)
+    const panel = id('bid-picker'), f = finger(180, 520)
+    let touched = 0
+    const on = () => { touched++ }
+    panel.addEventListener('touchstart', on); panel.addEventListener('touchmove', on)
+    /* (the grid's and the pinch's own watchers, on the document and the page, read the touches of each: Matrix.tsx, ui/pinchzoom.ts) */
+    const touch = (type: string, dy: number) => { const t = [{ identifier: f.n, clientX: 180, clientY: 520 + dy }]; return Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches: t, changedTouches: t }) }
+    let page = 0
+    const far = () => { page++ }
+    document.addEventListener('touchstart', far); document.addEventListener('touchmove', far)
+    f.down(panel)
+    act(() => { panel.dispatchEvent(touch('touchstart', 0)) })
+    act(() => { panel.dispatchEvent(touch('touchmove', -40)) })
+    f.cancel(panel)          // the browser takes the touch for its scroll
+    document.removeEventListener('touchstart', far); document.removeEventListener('touchmove', far)
+    expect([touched, page], 'the window\'s own scroll watchers and the page\'s hear the touch, unrefused').toEqual([2, 2])
+    expect(picker()).toBeTruthy()
+    await wait(400)
+    tap(id('bid-approve-tick'), 180, 520); expect(tick(), 'the next tap, past the half second, is his').toBe('false')
+  })
+})
+
+describe('WHAT HE MEANS is never lost', () => {
+  it('a tap beside a window that leaves the grid working (a man\'s window), 0.2 s on: its day opens at once (D4790 reading 2)', async () => {
+    render(<Matrix />)
+    tap(screen.getAllByTestId('person-asics')[0]!, 40, 300); expect(id('person-window')).toBeTruthy()
+    await wait(200)
+    tap(id(DAY), 400, 200)
+    expect(picker()).toBeTruthy()
+  })
+  it('a tap beside a window that blocks, 0.2 s on, closes it as it does today', async () => {
+    openDay(); await wait(200)
+    tap(id('sheet-scrim'), 600, 100)
+    expect(picker()).toBeNull()
+  })
+  it('A MOUSE (READING D4790, open): a day clicked and LL clicked at once places the leave', () => {
+    render(<Matrix />)
+    tap(id(DAY), 200, 300, 'mouse'); expect(picker()).toBeTruthy()
+    tap(id('bid-LL'), 180, 520, 'mouse')
+    expect(picker(), 'placed, and the window closes').toBeNull()
+  })
+  it('a key at once: Enter on the window\'s ✕ 0.1 s after it came closes it', async () => {
+    openDay(); await wait(100)
+    enter(id('bid-cancel'))
+    expect(picker()).toBeNull()
+  })
+  it('a click no press made (a test\'s, a script\'s) is left alone', async () => {
+    openDay(); await wait(100)
+    fireEvent.click(id('bid-cancel'), { detail: 1 })
+    expect(picker()).toBeNull()
+  })
+  /* THE NUMBER PAD IS LEFT AS IT WAS (READING D4790, open; ui/opened.ts UNASKED). It takes a run of presses and its first digit starts the
+     figure afresh: with the half second, a 1 ignored and a 2 taken would save 2 where he typed 12 */
+  it('the number pad: a Required cell tapped, 1 at 0.3 s and 2 at 0.5 s: the figure reads 12; and Done at 0.6 s closes it with 12 in the cell', async () => {
+    render(<Matrix />)
+    tap(id(`req-p-${WED}`), 60, 200); expect(id('fly-pad')).toBeTruthy()
+    await wait(300); tap(id('fly-pad-1'), 100, 600)
+    await wait(200); tap(id('fly-pad-2'), 160, 600)
+    expect(id('fly-pad-fig').textContent).toBe('12')
+    await wait(100); tap(id('fly-pad-done'), 330, 540)
+    expect(maybe('fly-pad')).toBeNull()
+    expect(id(`req-p-${WED}`).textContent).toContain('12')
+  })
+  it('the number pad: 1, 2, › and at once 8: the next day\'s figure is 8, not lost', async () => {
+    render(<Matrix />)
+    tap(id(`req-p-${WED}`), 60, 200); expect(id('fly-pad')).toBeTruthy()
+    await wait(600)
+    tap(id('fly-pad-1'), 100, 600); tap(id('fly-pad-2'), 160, 600)
+    const day = id('fly-pad').querySelector('.flypad-day')!.textContent
+    tap(id('fly-pad-next'), 300, 540)
+    await act(async () => {})
+    expect(id('fly-pad').querySelector('.flypad-day')!.textContent, 'the pad has gone on to the next flying day').not.toBe(day)
+    tap(id('fly-pad-8'), 160, 700)
+    expect(id('fly-pad-fig').textContent).toBe('8')
+  })
+  it('the pad left up, another Required cell tapped: its first digit at once is taken', async () => {
+    render(<Matrix />)
+    tap(id(`req-p-${WED}`), 60, 200); await wait(600)
+    tap(id(`req-p-${TUE}`), 40, 200); expect(id('fly-pad')).toBeTruthy()
+    tap(id('fly-pad-7'), 100, 660)
+    expect(id('fly-pad-fig').textContent).toBe('7')
+  })
+  it('the day panel\'s › tapped twice quickly steps twice', async () => {
+    render(<Matrix />)
+    act(() => openDayPanel('2026-01-12')); await wait(600)
+    tap(id('lwday-next'), 300, 400); pass(120); tap(id('lwday-next'), 300, 400)
+    expect(id('lwday-body').getAttribute('data-iso')).toBe('2026-01-14')
+  })
+  it('a window long open, redrawn by what he does in it, keeps taking quick taps: Auto-approve off and on again 0.15 s apart', async () => {
+    openDay(); await wait(700)
+    tap(id('bid-approve-tick'), 180, 520); expect(tick()).toBe('false')
+    await wait(150)
+    tap(id('bid-approve-tick'), 180, 560); expect(tick()).toBe('true')
+  })
+})
+
+describe('what counts as opened', () => {
+  it('one window in another\'s place, a new one drawn: Settings\' "+ Counter" brings the counter form, and a tap 0.2 s on presses nothing in it', async () => {
+    render(<Matrix />)
+    act(() => askLw({ kind: 'settings' })); await wait(700)
+    tap(id('counter-add'), 100, 300); expect(id('counter-form')).toBeTruthy()
+    await wait(200)
+    tap(id('cform-close'), 300, 80); expect(maybe('counter-form')).toBeTruthy()
+    await wait(400)
+    tap(id('cform-close'), 300, 80); expect(maybe('counter-form')).toBeNull()
+  })
+  it('…the same window showing another: an event and its presets, there and back', async () => {
+    render(<Matrix />)
+    fireEvent.click(id('event-0-2026-01-05')); await wait(700)
+    tap(id('event-edit-types'), 100, 80); expect(id('event-types-sheet')).toBeTruthy()
+    await wait(200)
+    tap(id('types-done'), 300, 600); expect(maybe('event-types-sheet'), 'the presets have only just come').toBeTruthy()
+    await wait(400)
+    tap(id('types-done'), 300, 600); expect(id('event-sheet'), 'back to the event').toBeTruthy()
+    await wait(200)
+    tap(id('event-cancel'), 320, 80); expect(maybe('event-sheet'), 'the event has only just come back').toBeTruthy()
+    await wait(400)
+    tap(id('event-cancel'), 320, 80); expect(maybe('event-sheet')).toBeNull()
+  })
+  it('…the OIL tracker and its settings, which keep one name for the tests', async () => {
+    render(<Matrix />)
+    act(() => askLw({ kind: 'oil' })); await wait(700)
+    tap(id('oil-settings'), 300, 80); expect(id('oil-settings-done')).toBeTruthy()
+    await wait(200)
+    tap(id('oil-settings-done'), 100, 500); expect(maybe('oil-settings-done'), 'the settings have only just come').toBeTruthy()
+    await wait(400)
+    tap(id('oil-settings-done'), 100, 500); expect(maybe('oil-settings-done')).toBeNull()
+    await wait(200)
+    tap(id('oil-close'), 340, 80); expect(maybe('oil-sheet'), 'the tracker has only just come back').toBeTruthy()
+  })
+  it('a kept window shown again: the Leave War left for another page with a man\'s window up, and come back to', async () => {
+    const page = document.createElement('section'); page.id = 'page-leavewar'; page.className = 'page on'; document.body.appendChild(page)
+    const view = render(<LeaveWarPage active />, { container: page })
+    await wait(300)
+    fireEvent.click(screen.getAllByTestId('person-asics')[0]!); expect(id('person-window')).toBeTruthy()
+    await wait(700)
+    page.classList.remove('on'); view.rerender(<LeaveWarPage active={false} />); await wait(2000)
+    page.classList.add('on'); view.rerender(<LeaveWarPage active />)
+    await wait(200)
+    tap(id('pw-close'), 340, 500); expect(maybe('person-window'), 'it has only just come back into view').toBeTruthy()
+    await wait(400)
+    tap(id('pw-close'), 340, 500); expect(maybe('person-window')).toBeNull()
+  })
+  it('the drag window (reading 1): a finger held on a day and lifted brings it; its own trailing click, and a tap 0.2 s on, press nothing in it', async () => {
+    render(<Matrix />)
+    const f = finger(60, 200), cell = id(OTHER)
+    f.down(cell); await wait(260); f.lift(cell)
+    expect(id('select-sheet'), 'the hold\'s lift brings the drag window').toBeTruthy()
+    f.click(id('sel-cancel')); expect(maybe('select-sheet'), 'the hold\'s own click').toBeTruthy()
+    await wait(200)
+    tap(id('sel-cancel'), 300, 500); expect(maybe('select-sheet'), 'a tap 0.2 s on').toBeTruthy()
+    await wait(400)
+    tap(id('sel-cancel'), 300, 500); expect(maybe('select-sheet')).toBeNull()
+  })
+})
+
+/* A WINDOW NOBODY TOLD THE GUARD ABOUT. Each of the three bodies every window is made of, used as somebody would use it tomorrow, with nothing said of
+   D4790: it is covered because it joins the app's one list of what is up (ui/sheetfocus.ts), which the tests' checker already refuses to let a window
+   leave out (testing/escape-checker.ts) */
+describe('a window written tomorrow is covered without anybody remembering', () => {
+  /* …and one that is made anew while it stays up, to the eye one window, says so by a name (sheetfocus.ts `same`): no new half second */
+  function Remade({ go }: { go: () => void }) {
+    const [day, setDay] = useState(1)
+    return <RemadeBox key={day} go={go} next={() => setDay(d => d + 1)} />
+  }
+  function RemadeBox({ go, next }: { go: () => void; next: () => void }) {
+    const box = useRef<HTMLDivElement>(null)
+    useEffect(() => lwEscCloses(() => box.current, () => {}, null, { same: 'remade' }), [])
+    return <div className="evpeek" ref={box}><button data-testid="remade-next" onClick={next}>›</button><button data-testid="remade-go" onClick={go}>Go</button></div>
+  }
+  it('one made anew for each day under one name: ignored for its own first half second, then never again as it steps', async () => {
+    const go = vi.fn()
+    render(<><Matrix /><Remade go={go} /></>)
+    await wait(200)
+    tap(id('remade-go'), 300, 500); expect(go).not.toHaveBeenCalled()
+    await wait(400)
+    const first = id('remade-go')
+    tap(id('remade-next'), 340, 500); expect(id('remade-go'), 'another element').not.toBe(first)
+    await frame()
+    tap(id('remade-go'), 300, 500); expect(go).toHaveBeenCalledTimes(1)
+  })
+  function Tomorrow({ kind, go }: { kind: 'sheet' | 'float' | 'question'; go: () => void }) {
+    const [up, setUp] = useState(false), box = useRef<HTMLDivElement>(null)
+    useSheet(box, up && kind === 'question', () => setUp(false))
+    const body = <button data-testid="tomorrow-go" onClick={go}>Go</button>
+    return (
+      <>
+        <button data-testid="tomorrow-open" onClick={() => setUp(true)}>Open</button>
+        {up && kind === 'sheet' && <Sheet testid="tomorrow" label="A window written tomorrow" onClose={() => setUp(false)}>{body}</Sheet>}
+        {up && kind === 'float' && <FloatWin id="tomorrow" title="A window written tomorrow" testid="tomorrow" onClose={() => setUp(false)}>{body}</FloatWin>}
+        {up && kind === 'question' && <div className="airpop upconf-pop" data-testid="tomorrow"><div className="airpop-box upconf-box" ref={box} tabIndex={-1}>{body}</div></div>}
+      </>
+    )
+  }
+  it.each<['sheet' | 'float' | 'question', string]>([['sheet', 'a Leave War sheet'], ['float', 'one of the app\'s movable windows'], ['question', 'a question that takes the page']])(
+    '%s (%s): a tap 0.2 s after it comes presses nothing; one at 0.6 s presses', async kind => {
+      const go = vi.fn()
+      render(<><Matrix /><Tomorrow kind={kind} go={go} /></>)
+      tap(id('tomorrow-open'), 100, 100); expect(id('tomorrow')).toBeTruthy()
+      await wait(200)
+      tap(id('tomorrow-go'), 300, 500); expect(go).not.toHaveBeenCalled()
+      await wait(400)
+      tap(id('tomorrow-go'), 300, 500); expect(go).toHaveBeenCalledTimes(1)
+    })
+})
+
+/* THE ROLL-CALL, WINDOW BY WINDOW: each opened as the app opens it, its closing button tapped 0.2 s on (it stays), then at 0.6 s (it goes). The number
+   pad is not among them: READING D4790, open, above */
+describe('every window over the Leave War (the roll-call)', () => {
+  const settings = () => act(() => askLw({ kind: 'settings' }))
+  async function pickReq(from: string, to: string) {
+    const a = id(`req-p-${from}`), b = id(`req-w-${to}`)
+    document.elementFromPoint = () => b
+    a.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'mouse', clientX: 5, clientY: 5, button: 0 }))
+    act(() => { window.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, pointerType: 'mouse', clientX: 40, clientY: 5 })) })
+    act(() => { window.dispatchEvent(new PointerEvent('pointerup', { pointerId: 1, pointerType: 'mouse', button: 0 })) })
+    await wait(2)
+    document.elementFromPoint = () => null
+  }
+  const dragged = () => {
+    const a = id('cell-asics-2026-01-23'), b = id('cell-asics-2026-01-24')
+    const o = { bubbles: true, cancelable: true, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, clientX: 5, clientY: 5 }
+    document.elementFromPoint = () => b
+    act(() => { a.dispatchEvent(new PointerEvent('pointerdown', o)) })
+    act(() => { window.dispatchEvent(new PointerEvent('pointermove', { ...o, clientX: 40 })) })
+    act(() => { window.dispatchEvent(new PointerEvent('pointerup', { ...o, clientX: 40 })) })
+    act(() => { b.dispatchEvent(new MouseEvent('click', { ...o, detail: 1 })) })
+    document.elementFromPoint = () => null
+  }
+  type Row = [name: string, page: 'grid' | 'bar' | 'war' | 'calendar', open: () => void | Promise<void>, win: string, press: string]
+  const rows: Row[] = [
+    ['the one-day window', 'grid', () => { fireEvent.click(id(DAY)) }, 'bid-picker', 'bid-cancel'],
+    ['a man\'s window', 'grid', () => { fireEvent.click(screen.getAllByTestId('person-asics')[0]!) }, 'person-window', 'pw-close'],
+    ['the drag window', 'grid', dragged, 'select-sheet', 'sel-cancel'],
+    ['Settings', 'grid', settings, 'settings-sheet', 'settings-close'],
+    ['the Events list', 'grid', () => { settings(); fireEvent.click(id('settings-events')) }, 'events-sheet', 'events-close'],
+    ['the event window', 'grid', () => { fireEvent.click(id('event-0-2026-01-05')) }, 'event-sheet', 'event-cancel'],
+    ['the event box', 'grid', () => { fireEvent.click(id('event-0-2026-01-01')) }, 'event-peek', 'event-peek-edit'],
+    ['the Manning sheet', 'grid', () => { fireEvent.click(id('manning-info-sets')) }, 'manning-sheet', 'manning-info-close'],
+    ['the counter form', 'grid', () => { settings(); fireEvent.click(id('counter-add')) }, 'counter-form', 'cform-close'],
+    ['the OIL tracker', 'grid', () => act(() => askLw({ kind: 'oil' })), 'oil-sheet', 'oil-close'],
+    ['Open for bidding', 'grid', () => { fireEvent.click(id('open-chip')) }, 'open-dates', 'open-dates-close'],
+    ['New period', 'bar', () => { fireEvent.change(id('war-picker'), { target: { value: '\u0000new' } }) }, 'war-sheet', 'war-cancel'],
+    ['the Required panel', 'grid', () => pickReq(MON, TUE), 'req-panel', 'req-panel-x'],
+    ['the Required rename form', 'grid', () => { fireEvent.click(id('fly-name-req-p')) }, 'req-name-form', 'reqname-close'],
+    ['the day panel', 'grid', () => act(() => openDayPanel('2026-01-12')), 'win-lwday', 'win-lwday-x'],
+    ['the under-manned list', 'grid', () => { fireEvent.click(id('undermanned')) }, 'undermanned-list', 'undermanned-day-2026-01-08'],
+    ['the move banner', 'grid', () => { fireEvent.click(id(PENDING)); fireEvent.click(id('decide-shift')) }, 'move-banner', 'move-cancel'],
+    ['the "Back to Approvals" bar', 'war', () => act(() => setApprMode('bar')), 'appr-slim', 'appr-slim-x'],
+    ['the scheduler\'s Calendar, over the war', 'calendar', () => act(() => openDays('2026-01-12')), 'win-days', 'win-days-x'],
+  ]
+  it.each(rows)('%s', async (_name, page, open, win, press) => {
+    elevenCounters()
+    render(page === 'grid' ? <Matrix /> : page === 'bar' ? <><Topbar /><Matrix /></> : page === 'war' ? <LeaveWarPage /> : <><LeaveWarPage /><DaysWindow /></>)
+    await open()
+    expect(id(win), 'it is up').toBeTruthy()
+    await wait(200)
+    tap(id(press), 300, 520)
+    expect(maybe(win), 'a tap 0.2 s after it came presses nothing in it').toBeTruthy()
+    await wait(400)
+    tap(id(press), 300, 520)
+    expect(maybe(win), 'at 0.6 s the same tap is his').toBeNull()
+  })
+})
+
+describe('the Calendar window\'s ✕ tapped twice only closes it: nothing of the Leave War\'s page behind it is pressed, ⚙ first (D4791)', () => {
+  const gear = () => screen.getAllByTestId('settings-open')[0]!
+  const calendar = async () => {
+    setViewer('asics')       // (the one signed in is on the war, so MY LEAVE stands in its top row)
+    /* (as the app draws them, in one tree: the Leave War in its page, the app's top bar and the Calendar outside it) */
+    render(<><button data-testid="app-bell">Notifications</button><section id="page-leavewar" className="page on"><LeaveWarPage /></section><DaysWindow /></>)
+    act(() => openDays('2026-01-12')); expect(id('win-days')).toBeTruthy()
+    await wait(700)
+  }
+  it('the second tap, 0.15 s on and 3 px off, opens nothing; ⚙ tapped 0.65 s after the close opens Settings', async () => {
+    await calendar()
+    tap(id('win-days-x'), 340, 60); expect(maybe('win-days')).toBeNull()
+    await wait(150)
+    tap(gear(), 342, 62); expect(maybe('settings-sheet'), 'the second tap of the double tap').toBeNull()
+    await wait(500)
+    tap(gear(), 342, 62); expect(id('settings-sheet')).toBeTruthy()
+  })
+  /* ON A PHONE THE CALENDAR STANDS STILL WHILE THE PAGE SCROLLS BEHIND IT (the plan's read, 30 Dec 26): scrolled a little, MY LEAVE, the Legend or a month
+     stands under that ✕, and his words are that the second tap does nothing */
+  it.each<[string, () => Element, () => unknown]>([
+    ['My leave', () => id('my-leave'), () => maybe('person-window')],
+    ['the Legend', () => id('legend-open'), () => maybe('legend')],
+  ])('…nor %s, the page scrolled so that it stands there; tapped 0.65 s after the close it opens', async (_what, on, up) => {
+    await calendar()
+    tap(id('win-days-x'), 340, 60); await wait(150)
+    tap(on(), 342, 62); expect(up(), 'the second tap of the double tap').toBeNull()
+    await wait(500)
+    tap(on(), 342, 62); expect(up()).toBeTruthy()
+  })
+  it('…nor a month button; and THE APP\'S TOP BAR STAYS PRESSABLE, as today (D1984): its bell, at the same point at once, hears the tap', async () => {
+    await calendar()
+    const month = id('month-strip').querySelectorAll('button')[5]!, bell = id('app-bell'), heard = vi.fn(), rang = vi.fn()
+    month.addEventListener('click', heard); bell.addEventListener('click', rang)
+    tap(id('win-days-x'), 340, 60); await wait(150)
+    tap(month, 342, 62); expect(heard, 'the second tap of the double tap').not.toHaveBeenCalled()
+    tap(bell, 342, 62); expect(rang).toHaveBeenCalledTimes(1)
+    await wait(500)
+    tap(month, 342, 62); expect(heard).toHaveBeenCalledTimes(1)
+  })
+  it('…nor with the second tap already down on the ✕ before the page hears the first click', async () => {
+    await calendar()
+    const one = finger(340, 60), two = finger(342, 62), x = id('win-days-x')
+    one.down(x); one.lift(x); pass(120); two.down(x); two.lift(x)
+    pass(500); one.click(x); expect(maybe('win-days')).toBeNull()
+    two.click(gear()); expect(maybe('settings-sheet')).toBeNull()
+  })
+  it('…nor towards the other edge of the ✕, 36 px from the first tap, while it lies inside where the ✕ stood', async () => {
+    await calendar()
+    const x = id('win-days-x')
+    x.getBoundingClientRect = () => ({ left: 318, right: 362, top: 38, bottom: 82, width: 44, height: 44, x: 318, y: 38, toJSON() {} }) as DOMRect
+    tap(x, 322, 60); expect(maybe('win-days')).toBeNull()
+    await wait(150)
+    tap(gear(), 358, 60); expect(maybe('settings-sheet')).toBeNull()
+  })
+  it('…nor a mouse\'s double click, its second click on ⚙; a mouse\'s single click on ⚙ at once opens Settings', async () => {
+    await calendar()
+    const one = finger(340, 60, 'mouse'), x = id('win-days-x'); one.down(x); one.lift(x); one.click(x); expect(maybe('win-days')).toBeNull()
+    pass(150)
+    const two = finger(340, 60, 'mouse'); two.down(gear()); two.lift(gear()); two.click(gear(), 2); expect(maybe('settings-sheet'), 'the double click\'s second half').toBeNull()
+    pass(100)
+    tap(gear(), 340, 60, 'mouse'); expect(id('settings-sheet'), 'a single click is his at once').toBeTruthy()
+  })
+  it('WHAT HE MEANS: ⚙ tapped at once but elsewhere, the window having stood away from it, opens Settings', async () => {
+    await calendar()
+    tap(id('win-days-x'), 340, 400); await wait(150)
+    tap(gear(), 342, 62); expect(id('settings-sheet')).toBeTruthy()
+  })
+  it('…and after the Calendar is closed by Escape, ⚙ tapped at once opens Settings', async () => {
+    await calendar()
+    tap(id('win-days'), 342, 62)
+    fireEvent.keyDown(document, { key: 'Escape' }); expect(maybe('win-days')).toBeNull()
+    tap(gear(), 342, 62); expect(id('settings-sheet')).toBeTruthy()
+  })
+  it('THE DAY PANEL\'S ✕, left as it was: ⚙ at the same point at once still opens Settings', async () => {
+    render(<><Topbar /><Matrix /></>)
+    act(() => openDayPanel('2026-01-12')); await wait(700)
+    tap(id('win-lwday-x'), 340, 60); expect(maybe('win-lwday')).toBeNull()
+    await wait(150)
+    tap(gear(), 342, 62); expect(id('settings-sheet')).toBeTruthy()
+  })
+})

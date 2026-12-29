@@ -1,5 +1,6 @@
 import { lwEscCloses } from './lwescape'
 import { escHeld } from '../../ui/sheetfocus'
+import { useCame } from '../../ui/opened'
 import { Fragment, memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode, type RefCallback, type TouchEvent } from 'react'
 import { dayLabel, shortDate, shortSpan } from './dates'
 import { isCommitCode, isLeaveCode, isSickCode, touchesAM, touchesPM, winsOf, type Contrib, type DayView } from '../engine/dayview'
@@ -1780,6 +1781,10 @@ export function Matrix() {
     | (manningInfo ? 32 : 0) | (counterEdit !== false ? 64 : 0) | (oilTracker ? 128 : 0) | (evPeek ? 256 : 0)
     | (moveSel ? 512 : 0) | (eventMoveSel ? 1024 : 0)
   useGuardOnClose(winsUp)
+  /* THE TWO MOVE BANNERS JOIN NO LIST (no Escape of their own closes them: the move's does), so each says here that it has come: a window just
+     opened ignores a finger's tap for half a second (his D4790; ui/opened.ts). Once a move: Confirm coming into a banner that stands is no opening */
+  useCame(() => document.querySelector('[data-testid="move-banner"]'), !!moveSel)
+  useCame(() => document.querySelector('[data-testid="event-move-banner"]'), !!eventMoveSel)
   useEffect(() => {
     if (sheetUp) { if (!beforeRef.current) beforeRef.current = flaggedNow(); return }
     const before = beforeRef.current

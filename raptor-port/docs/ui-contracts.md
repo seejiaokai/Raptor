@@ -2198,6 +2198,19 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   the note's Undo ends on that same button or does nothing, the note gone or replaced meanwhile; a held key's repeat is no press. The one question is
   `presses.ts ageOf`: an age, so the page's clock and the time of day are never held against each other; `clickMadeAt` answers with the lift and is the
   grid's alone. A key is as old as its own stamp, asked as it goes down. Pins: `leavewar/latetap.test.tsx`, `e2e/latetap-leavewar.spec.ts`.
+- **Over the Leave War, a window that has just opened ignores a finger's or a pen's tap for half a second** (30 Dec 26; his D4790). The one question, asked on the
+  side of what is pressed: since when could he see it? A press counts in a window only if it BEGAN half a second or more after he could first see every window
+  the thing stands in: two frames after the window's own drawing, never when the page heard the press. An ignored tap reaches nothing there, never makes the
+  half second longer, and is never stopped as a touch, so a swipe still scrolls the window; beside the window a tap does what it always did. A mouse (READING D4790, open), a key and
+  a click no press made are never asked. **Nothing is said by a window:** the moment is noted as a thing joins the app's one Escape list, so a new window is
+  covered by joining; the same sheet showing another window (`Sheet.tsx`, its `testid` or `label`) and a kept window whose page comes back count as opened, a
+  redraw never. What joins and is no window (menus, pickers, question cards, notes) is one table with its reasons, `ui/opened.ts NOT_A_WINDOW`; the two bars no
+  Escape closes say it themselves (`useCame`: the move banners, "Back to Approvals"). **The number pad and the desktop's figure box are left out (READING D4790, open):**
+  one line, `UNASKED`. A test that taps by finger in a Leave War window lets it stand first: `leavewar/testkit.ts hasStood`, `e2e/app.ts afterItCame` and
+  `fingerTap`; never between the two taps it is about. Pins: `leavewar/justopened.test.tsx`, `ui/opened.test.ts`.
+- **The second tap on the Calendar window's ✕ presses nothing of the Leave War's page** (30 Dec 26; his D4791): on a phone ⚙, My leave, the Legend or a month
+  button may lie under it. The grid's own guard, with one table of what else it covers after which window: `leavewar/ui/gridguard.ts UNDER`. The app's top bar
+  stays pressable (D1984). Pins: `leavewar/justopened.test.tsx`, `e2e/doubletap-more-leavewar.spec.ts`.
 - **The calendar of "Pick dates…" on Approvals goes at a pointer's CLICK outside it, never as the press lands** (30 Dec 26; D1421, D4036, D262, D4062). It
   holds the list down, so its going moves every line: closed at the landing, the click of that press fell on a line he had not pressed, and no way of finding
   that click held in every order of events. Inside is where the press went down (`presses.ts`), wherever its click falls. A press that makes no click closes

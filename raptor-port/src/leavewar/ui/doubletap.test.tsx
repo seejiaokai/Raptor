@@ -7,16 +7,16 @@
    "Show ›" pressed twice already is (F2, `nightwalk.test.tsx`); a key's click (detail 0), a mouse's single click, a finger's
    tap elsewhere (the code read's F3), a month button (the walk's S4e) and a tap after the moment go through. Red first. */
 import { act, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { INPUTS } from '../../engine/inputs'
 import { initStore, lwHistInit, setRole } from '../state/store'
 import { setLwOnScreen } from '../state/screen'
 import { memoryBackend } from '../state/storage'
-import { atOneMoment, ownClock } from '../testkit'
+import { atOneMoment, hasStood, ownClock } from '../testkit'
 import { Matrix } from './Matrix'
 
 /* the time between two taps is the test's own, never the machine's (testkit `ownClock`) */
-const { wait } = ownClock()
+const { wait, pass } = ownClock()
 const ISNAP = JSON.stringify(INPUTS)
 const DAY = '2026-01-30'
 const picker = () => screen.queryByTestId('bid-picker')
@@ -41,10 +41,14 @@ beforeEach(() => {
 })
 afterEach(() => { INPUTS.length = 0; JSON.parse(ISNAP).forEach((i: any) => INPUTS.push(i)) })
 
+/* THE WINDOW HAS STOOD HALF A SECOND BEFORE HE PRESSES IN IT (his D4790, 29 Dec 26: one just opened ignores a finger's tap; ui/opened.ts): drawn,
+   then the clock alone moves. The time between the tap that closes it and the tap after is what these tests are about, and is left as it was */
+const stood = () => hasStood(pass)
 /* the window's leave pressed by a finger: it places the leave and the window closes */
-function placeByTap() {
+async function placeByTap() {
   fireEvent.click(screen.getByTestId(`cell-dusk-${DAY}`))
   expect(picker()).toBeTruthy()
+  await stood()
   tap(screen.getByTestId('bid-LL'))
   expect(picker(), 'the leave placed closes the window').toBeNull()
 }
@@ -52,7 +56,7 @@ function placeByTap() {
 describe('a double tap on a leave button ((d))', () => {
   it('the second tap, landing on a day under where the button stood, opens no window', async () => {
     render(<Matrix />)
-    placeByTap()
+    await placeByTap()
     tap(screen.getByTestId('cell-asics-2026-01-29'))
     expect(picker(), 'no stray window').toBeNull()
     await wait(601)
@@ -62,7 +66,7 @@ describe('a double tap on a leave button ((d))', () => {
 
   it('…nor a man\'s figures, landing on his name', async () => {
     render(<Matrix />)
-    placeByTap()
+    await placeByTap()
     tap(screen.getAllByTestId('person-asics')[0]!)
     expect(screen.queryByTestId('person-window'), 'no figures opened').toBeNull()
   })
@@ -85,18 +89,19 @@ describe('a double tap on a leave button ((d))', () => {
     expect(picker()).toBeTruthy()
   })
 
-  it('a key\'s click (detail 0) on the grid at once still goes through', () => {
+  it('a key\'s click (detail 0) on the grid at once still goes through', async () => {
     render(<Matrix />)
-    placeByTap()
+    await placeByTap()
     fireEvent.click(screen.getByTestId('cell-asics-2026-01-29'), { detail: 0 })
     expect(picker()).toBeTruthy()
   })
 
-  it('a double tap on the window’s ✕ opens nothing behind it either', () => {
+  it('a double tap on the window’s ✕ opens nothing behind it either', async () => {
     render(<Matrix />)
     /* a window over the grid closed by a press on its ✕ — the same moment, the same fall-through */
     fireEvent.click(screen.getByTestId(`cell-dusk-${DAY}`))
     expect(picker()).toBeTruthy()
+    await stood()
     tap(screen.getByTestId('bid-cancel'))
     expect(picker()).toBeNull()
     tap(screen.getByTestId('cell-asics-2026-01-29'))
@@ -105,18 +110,18 @@ describe('a double tap on a leave button ((d))', () => {
 
   /* the code read's F3 (D262's reading for move mode): a finger's quick tap on ANOTHER day, away from where the window was
      closed, is a press he meant */
-  it('a finger’s quick tap on another day, away from the press that closed the window, opens it', () => {
+  it('a finger’s quick tap on another day, away from the press that closed the window, opens it', async () => {
     render(<Matrix />)
-    placeByTap()
+    await placeByTap()
     tap(screen.getByTestId('cell-asics-2026-01-29'), 200, 300)
     expect(picker()).toBeTruthy()
   })
 
   /* the walk's S4e (6 Nov 26): the month buttons stand inside the grid's table (its first row, `.mstripe`) — a month tapped
      just after a leave was placed did nothing */
-  it('a month button tapped at once after the window closes is pressed', () => {
+  it('a month button tapped at once after the window closes is pressed', async () => {
     render(<Matrix />)
-    placeByTap()
+    await placeByTap()
     const month = screen.getByTestId('month-strip').querySelector('button')!
     let reached = 0
     month.addEventListener('click', () => { reached++ })
@@ -128,18 +133,17 @@ describe('a double tap on a leave button ((d))', () => {
      tap; past 0.6 s a tap there opens as ever. The clock is the page's own since 28 Dec 26 ([LW-APPROVALS-PHONE-FLAKE]):
      the guard asks when the press was made and keeps no timer, so the fake clock moves `performance.now()` too — the same
      two times, the same two answers */
-  it('a finger’s second tap 0.5 s after the close, at the same place, is still the double tap; past 0.6 s it opens', () => {
+  /* (on the file's own clock since 30 Dec 26, which the page's is: the window drawn and stood half a second by D4790 needs real frames, and a
+     second, faked clock beside the file's own held the press's time against the wrong one. The same two times, the same two answers) */
+  it('a finger’s second tap 0.5 s after the close, at the same place, is still the double tap; past 0.6 s it opens', async () => {
     render(<Matrix />)
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
-    try {
-      placeByTap()
-      act(() => { vi.advanceTimersByTime(500) })
-      tap(screen.getByTestId('cell-asics-2026-01-29'))
-      expect(picker()).toBeNull()
-      act(() => { vi.advanceTimersByTime(150) })
-      tap(screen.getByTestId('cell-asics-2026-01-29'))
-      expect(picker()).toBeTruthy()
-    } finally { vi.useRealTimers() }
+    await placeByTap()
+    pass(500)
+    tap(screen.getByTestId('cell-asics-2026-01-29'))
+    expect(picker()).toBeNull()
+    pass(150)
+    tap(screen.getByTestId('cell-asics-2026-01-29'))
+    expect(picker()).toBeTruthy()
   })
 
   /* the fix's narrow read, N1: a window closed by a tap on the grid behind it (its shield) is no press inside the window —

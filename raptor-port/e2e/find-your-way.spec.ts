@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
 import { expect, test, type Page } from '@playwright/test'
-import { gridAtRest, slowMachine } from './app'
+import { fingerTap, gridAtRest, slowMachine } from './app'
 // @ts-expect-error plain data, shared with the script that writes the page
 import { PAGES, ROUTES } from '../scripts/find-your-way/routes.mjs'
 
@@ -38,7 +38,7 @@ test('docs/find-your-way.md says what its routes say', () => {
 for (const { size, name, use } of SIZES) {
   test.describe(`Find your way — ${name}`, () => {
     test.use(use)
-    const press = (page: Page, sel: string) => (size === 'phone' ? seen(page, sel).tap() : seen(page, sel).click())
+    const press = (page: Page, sel: string) => (size === 'phone' ? fingerTap(seen(page, sel)) : seen(page, sel).click())
 
     async function doStep(page: Page, s: Step) {
       if (s.tap) await press(page, s.tap)

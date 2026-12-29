@@ -201,7 +201,9 @@ export function FlyEditor({ at, dates, onMove, onClose }: {
     }
     /* Esc leaves the cell as it was, in its turn: the app's one Escape list (lwescape.ts), so never under a newer window, never while
        the Leave War is off screen, and the press goes no further */
-    const offEsc = lwEscCloses(() => padRef.current ?? boxRef.current, () => live.current.close())
+    /* (`same`: FlyRows makes this editor anew for each cell, and to the eye it is one pad left up, its keys where they stood. By this name ui/opened.ts
+       leaves the pad and the figure box out of a window just opened ignoring a finger's tap: READING D4790, open, its UNASKED says why) */
+    const offEsc = lwEscCloses(() => padRef.current ?? boxRef.current, () => live.current.close(), null, { same: 'figure' })
     /* a pinch or Ctrl+scroll begins (Matrix.tsx): the box is left as a press outside it leaves it — the figure kept */
     const onZoom = () => live.current.finish()
     document.addEventListener('pointerdown', onDown, true)

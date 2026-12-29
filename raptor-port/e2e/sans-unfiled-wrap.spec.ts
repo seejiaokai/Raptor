@@ -7,7 +7,7 @@
    Edit Schedule's Friday card each with the EXT SQN OFT row armed, at 402, 375 and 320 wide, the printed reason's right
    edge at or inside the screen and its drawer, and the drawer never wider inside than it is. */
 import { expect, test, type Page } from '@playwright/test'
-import { go } from './app'
+import { fingerTap, go } from './app'
 
 const HEX = 'rocky'
 const FRI = 4
@@ -31,7 +31,7 @@ async function tap(page: Page, sel: string) {
   const l = page.locator(sel).first()
   await l.waitFor({ state: 'visible', timeout: 8000 })
   await l.evaluate(e => e.scrollIntoView({ block: 'center', inline: 'center' })); await sleep(200)
-  if (await page.evaluate(() => matchMedia('(pointer: coarse)').matches)) await l.tap(); else await l.click()
+  if (await page.evaluate(() => matchMedia('(pointer: coarse)').matches)) await fingerTap(l); else await l.click()
   await sleep(350)
 }
 /* Hex's Leave War cell for Fri 17 → ⋯ → Post out → SANS → Post out (the walk's own steps) */

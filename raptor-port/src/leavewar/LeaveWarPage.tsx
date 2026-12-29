@@ -40,6 +40,7 @@ import { apprMode, forgetBal, lwNavVersion, lwPage, setApprMode, setBalancesUp, 
 import { BalancesPage } from './ui/BalancesPage'
 import { ringCell } from './ui/cellring'
 import { useGuardOnClose } from './ui/gridguard'
+import { sightChanged, useCame } from '../ui/opened'
 import { useDaysWinUp } from './sync'
 
 /* The RENDER FIREWALL that makes staying mounted affordable. Every Raptor
@@ -87,6 +88,11 @@ function Body() {
      scrolled). Here, not in `SlimBar` or the window: a window that unmounts never reports its going. */
   const daysUp = useDaysWinUp()
   useGuardOnClose((mode === 'bar' ? 1 : 0) | (daysUp ? 2 : 0))
+  /* …and the slim bar says that it has come, for it joins no list: a window just opened ignores a finger's tap for half a second (his D4790;
+     ui/opened.ts). Here for the reason given above, and so that the bar's own file is left as it is */
+  useCame(() => document.querySelector('.appr-slim'), mode === 'bar' && admin)
+  /* A WINDOW KEPT UP BEHIND THE GRID, APPROVALS OR BALANCES AND NOW SHOWN AGAIN HAS ONLY JUST COME (D4790): told as the page in the card's place changes */
+  useLayoutEffect(() => { sightChanged() }, [page, mode])
   const apprY = useRef(0), was = useRef(page)
   // Wake the grid and replay a hidden period landing before its first visible
   // paint. A phone need not send any scroll event after the reveal.
@@ -194,6 +200,9 @@ export function LeaveWarPage({ active = true }: { active?: boolean }) {
   useEffect(() => {
     if (!active) return
     pageOn = true
+    /* a window left up when he went to another page is in sight again: it has only just come (his D4790; ui/opened.ts). As he leaves, below, it
+       goes out of sight */
+    sightChanged()
     /* BACK ON BALANCES, IF HE LEFT FROM IT (his D3605, D3606, 11 Dec 26 — [LW-RETURN-KEEPS-SEARCH]): the page stayed up
        while he was away (the cleanup below no longer puts it down), so it comes back as he left it — its view, the words in
        "Find a person", its own scroll — the grid behind it still hidden and still off screen, and the window at its top, as
@@ -237,6 +246,7 @@ export function LeaveWarPage({ active = true }: { active?: boolean }) {
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => {
       window.removeEventListener('scroll', onScroll)
+      sightChanged()
       /* off the page FIRST, so the mode change below is read as leaving (M6) — and, left from the Approvals page, the next
          return lands on the grid where he was on it, not at the page's scroll */
       pageOn = false

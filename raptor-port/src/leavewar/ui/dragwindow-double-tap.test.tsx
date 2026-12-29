@@ -9,6 +9,7 @@ import { notify, writeInputs } from '../../state/store'
 import { resetAnswerTwin } from '../../ui/AskCard'
 import { changeAbsenceById, openDates, placeApproved, recordsAt, setTypedBalance } from '../state/store'
 import { leaveInputsAt } from '../sync'
+import { hasStood } from '../testkit'
 import { Matrix } from './Matrix'
 
 useMsqWorld()
@@ -55,10 +56,12 @@ function dragged(state?: 'pending', noCl = false) {
   expect(thu()).toEqual(EMPTY)
 }
 const note = () => el('sel-note').textContent!
+/* a finger waits until the window has stood for half a second (his D4790, 29 Dec 26: one just opened ignores its tap); a mouse is not asked to */
+const stood = async (kind: string) => { if (kind !== 'mouse') await hasStood(ms => { clock += ms }) }
 
 describe('a second tap at the same spot, a leave button come under it', () => {
   it.each([['mouse', 150], ['touch', 150], ['touch', 350]] as const)('"Refuse" (%s, %i ms): nothing is placed, and the reasons stand', async (kind, ms) => {
-    dragged(); tap('sel-refuse', kind)
+    dragged(); await stood(kind); tap('sel-refuse', kind)
     const said = note()
     expect(said).toContain('delete the refused LL (AM)'); expect(said).toContain('Ranger: '); expect(said).toContain('Piston: ')
     await wait(ms); tap('sel-OL', kind)
@@ -66,13 +69,14 @@ describe('a second tap at the same spot, a leave button come under it', () => {
     expect(note()).toBe(said)
   })
   it.each(['mouse', 'touch', 'pen'])('"Refuse" three times quickly (%s): the third places nothing either', async kind => {
-    dragged(); tap('sel-refuse', kind)
+    dragged(); await stood(kind); tap('sel-refuse', kind)
+    expect(note(), 'the first is heard').toContain('delete the refused LL (AM)')
     await wait(120); tap('sel-OL', kind); expect(thu(), 'the second').toEqual(EMPTY)
     await wait(120); tap('sel-OL', kind); expect(thu(), 'the third').toEqual(EMPTY)
     await wait(700); tap('sel-OL', kind); expect(thu(), 'a press of its own, later, counts').not.toEqual(EMPTY)
   })
   it.each([['mouse', 150], ['touch', 350]] as const)('"Approve" over waiting bids (%s, %i ms): the same', async (kind, ms) => {
-    dragged('pending'); tap('sel-approve', kind)
+    dragged('pending'); await stood(kind); tap('sel-approve', kind)
     const said = note()
     expect(said).toContain('so the bid can’t be approved')
     await wait(ms); tap('sel-LL', kind)

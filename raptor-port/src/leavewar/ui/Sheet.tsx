@@ -23,6 +23,7 @@ import { followVisible } from '../../ui/vvfollow'
 import { belowWarning, holdPageScroll, titleRoom, warningBand } from '../../ui/floatwin'
 import { fixedOrigin, screenBox } from '../../ui/kbscroll'
 import { escToTop, inNewer, tabHeldOver, useGivesBack, useTurn } from '../../ui/sheetfocus'
+import { openedAgain } from '../../ui/opened'
 import { lwEscCloses } from './lwescape'
 import { usePhone } from './phone'
 import { askSheet, blurIn, closeForDay, gridDay, pressAgain, sheetCountAsks, tappedControl } from './sheetask'
@@ -739,6 +740,17 @@ export function Sheet({
     if (!modal) escToTop(`lw-${turn}`)
   }, [asked, modal, turn])
   const pressed = modal ? undefined : (e: React.PointerEvent) => { if (e.currentTarget.contains(e.target as Node)) escToTop(`lw-${turn}`) }
+  /* ITS NAME CHANGES WHERE IT STANDS: ANOTHER WINDOW HAS COME IN ITS PLACE, and a window just opened ignores a finger's tap for half a second (his
+     D4790; ui/opened.ts, which notes every window as it joins the app's one list). An event and its presets, the OIL tracker and its settings and the
+     one-day window turned posting form are each ONE of these wrappers showing another window: nothing joins, so it is said here, once, for all of
+     them, by the two names every sheet must give (the tests' and the screen's). A redraw changes neither */
+  const named = useRef(`${testid}\n${label}`)
+  useLayoutEffect(() => {
+    const now = `${testid}\n${label}`
+    if (named.current === now) return
+    named.current = now
+    openedAgain(panelRef.current)
+  }, [testid, label, panelRef])
   /* TAB STAYS IN THE SHEET (the absence-record re-test, W5-F3, 26 Sep 26 — found by the orders walker). The scrim
      keeps a MOUSE off the war behind an open sheet; the keyboard was never held — Tab walked out to the Period picker,
      Stage advance and the rest, and a war switched there left this sheet open and live, its next bid landing in the war

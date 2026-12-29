@@ -4,7 +4,7 @@
    (`Matrix` itself, `FlyRows`, the day panel's host, `StageBar`, `Topbar`), tells it when it goes, through `useGuardOnClose`. Which press did what, and
    whose a click is, is asked of the app's one record (ui/presses.ts), never of the press heard last.
    WHAT IT STOPS: a pointer's click on the grid, never a key's, one on the top bar or a window, nor the month buttons drawn in the grid's table (the walk's
-   S4e). After "Show ›" every one, for 0.45 s. After a window closed by a press inside it, only a SECOND press: a finger's, or a click the browser counts as a
+   S4e; after the Calendar's ✕ all of the page is asked: UNDER below). After "Show ›" every one, for 0.45 s. After a window closed by a press inside it, only a SECOND press: a finger's, or a click the browser counts as a
    double, within 32 px of the press that closed it, made within 0.6 s of the close. A mouse's single click and a quick tap anywhere else go through at
    once (D262: "a time alone also dropped a deliberate click made quickly on another day").
    A WINDOW OR A NOTE THAT TAKES A WINDOW'S PLACE has its own arrival: what arrives arms the app's one eater (ui/AskCard.tsx eatAnswerTwin), and arming it
@@ -20,12 +20,23 @@ import { keysDown } from '../../ui/sheetfocus'
    scheduler's Calendar window, opened from ⚙ (`.dayswin`) — the two blind reads of 15 Nov 26. */
 const WINDOW_PRESS = '.bidsheet, .evpeek, .lwday, .flypad, .umlist, .mv-banner, .appr-slim, .dayswin'
 const SECOND_MS = 600, SHOW_MS = 450, SECOND_PX = 32
+/* WHAT ELSE A SECOND TAP NEVER PRESSES, BESIDE THE GRID: what stands under one window's closing button. One line a window: [the window, what may
+   lie under its ✕]. THE CALENDAR'S (his D4791, 29 Dec 26: on a phone a quick double tap on that ✕ closed the Calendar and opened Settings, for ⚙ stands
+   under it; the second tap does nothing): ANYTHING OF THE LEAVE WAR'S OWN PAGE, the month buttons too. On a phone the Calendar stands still while the
+   page's top scrolls away behind it, so what lies under its ✕ is ⚙, MY LEAVE, the Legend or a month, by how far he has scrolled.
+   The same guard, armed by the same going, with the same exceptions: only what is stopped is wider, and only here. NEVER THE APP'S TOP BAR, which
+   stands outside the page and stays pressable (his D1984, of the bell under the Events list's ✕). ⚙ under the day panel's ✕ and MY LEAVE under a
+   man's window's are left as they were: a second quick tap there opens Settings, or his leave (a line each here would stop it: [LW-DOUBLETAP-LEFTOVERS] 16) */
+const UNDER: readonly (readonly [window: string, under: string])[] = [['.dayswin', '#page-leavewar']]
+const underOf = (box: Element | undefined): string | null => (box && UNDER.find(([w]) => box.matches(w))?.[1]) ?? null
 
-/* THE LAST CLICK HE MADE IN EACH WINDOW, press and click both inside it: what may be found to have closed it. `keys`: how many keys had gone down by then */
-interface Act { box: Element; press: Press; click: MouseEvent; heard: number; keys: number }
+/* THE LAST CLICK HE MADE IN EACH WINDOW, press and click both inside it: what may be found to have closed it. `keys`: how many keys had gone down by then.
+   `lay`: where the control he pressed lay, kept only for a window with a line in UNDER: a second tap towards the other edge of a 44 px ✕ is more
+   than 32 px from the first, and is still a tap on where that ✕ stood */
+interface Act { box: Element; press: Press; click: MouseEvent; heard: number; keys: number; lay: DOMRect | null }
 let acts: Act[] = []
-/* the moment that runs: until when, how many presses had gone down as it began, and the press whose window went (none after "Show ›") */
-let moment: { until: number; before: number; from?: Press } | null = null
+/* the moment that runs: until when, how many presses had gone down as it began, and the press whose window went (none after "Show ›"), with that window */
+let moment: { until: number; before: number; from?: Press; box?: Element; lay?: DOMRect | null } | null = null
 
 /** what goes now goes by no press of his: a scroll, a resize, a pinch, the top row's ask for the grid. An earlier click in it did not close it (the fix
  *  round's F1) */
@@ -41,19 +52,25 @@ function arm(): void {
   const t = performance.now(), by = pressNow(), a = acts.filter(x => !x.box.isConnected).at(-1)
   acts = acts.filter(x => x.box.isConnected)
   if (!a || a.keys !== keysDown() || (by && by !== a.press) || !(a.click.eventPhase !== 0 || t - a.heard < 1000)) return
-  moment = { until: t + SECOND_MS, before: pressCount(), from: a.press }
+  moment = { until: t + SECOND_MS, before: pressCount(), from: a.press, box: a.box, lay: a.lay }
 }
 function stops(e: MouseEvent, on: Element): boolean {
-  if (!on.closest('.mx') || on.closest('.mstripe')) return false
+  const grid = !!on.closest('.mx') && !on.closest('.mstripe')
+  /* (…or what may stand under the closing button of the window that went: UNDER) */
+  const under = (box: Element | undefined): boolean => { const what = underOf(box); return !!what && !!on.closest(what) }
   const p = pressOf(e), finger = (q: Press) => isFinger(q) || e.detail >= 2
   /* A PRESS THAT WENT DOWN IN A WINDOW IS NEVER THE GRID'S, wherever in the window and whatever closed it: the window has gone from under it */
   const win = p?.path.find(n => n.matches(WINDOW_PRESS))
-  if (p && win && !win.isConnected) return finger(p)
+  if (p && win && !win.isConnected && (grid || under(win))) return finger(p)
   /* THE MOMENT IS ASKED OF THE PRESS, never kept by a timer, and never of when the page heard it: a slow tablet redrawing the grid hears a second tap late.
      So a click made after it goes through and ends nothing: one made inside it may still be to come */
   if (!moment || clickMadeAt(e, moment.before) > moment.until) return false
-  const from = moment.from
-  return !from || (finger(p ?? from) && Math.hypot((p ?? { x: e.clientX }).x - from.x, (p ?? { y: e.clientY }).y - from.y) <= SECOND_PX)
+  const from = moment.from, also = under(moment.box)
+  if (!grid && !also) return false
+  if (!from) return true
+  const x = (p ?? { x: e.clientX }).x, y = (p ?? { y: e.clientY }).y, lay = also ? moment.lay : null
+  return finger(p ?? from) && (Math.hypot(x - from.x, y - from.y) <= SECOND_PX
+    || (!!lay && lay.width > 0 && x >= lay.left && x <= lay.right && y >= lay.top && y <= lay.bottom))
 }
 /** `Matrix` only, while the grid is drawn. ASKED ON THE WINDOW, ON THE WAY DOWN, so before the grid's own listeners on the document: Move's reads a click
  *  there to land the leave, and a click stopped on the same node reached it all the same */
@@ -62,7 +79,8 @@ export function watchGrid(): () => void {
   /* (on the document: a click the app has taken for itself on the window is no click in a window) */
   const note = (e: MouseEvent) => {
     const p = pressOf(e), box = e.target instanceof Element ? e.target.closest(WINDOW_PRESS) : null
-    if (p && box && p.path.includes(box)) acts = [...acts.filter(a => a.box !== box).slice(-15), { box, press: p, click: e, heard: performance.now(), keys: keysDown() }]
+    if (p && box && p.path.includes(box)) acts = [...acts.filter(a => a.box !== box).slice(-15),
+      { box, press: p, click: e, heard: performance.now(), keys: keysDown(), lay: underOf(box) ? controlAt(e.target)?.getBoundingClientRect() ?? null : null }]
   }
   window.addEventListener('click', guard, true)
   document.addEventListener('click', note, true)

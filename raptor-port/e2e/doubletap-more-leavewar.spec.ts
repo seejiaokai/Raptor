@@ -14,7 +14,7 @@
    The phone project only (an iPhone by touch), as the built guard's; Open for bidding is also driven at a tablet's width
    by touch, the one place its window leaves the grid under its ✕. */
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { afterTheMoment, busyAfterItGoes, busyAtThePress, busyBeforeTheClick, elevenCounters, fingerDoubleTap, lwRole, openLeaveWar, openManning, raptorRole, secondClickHeard, secondHeardFirst, secondTapMet, tapTrace, type SecondTap } from './app'
+import { afterItCame, afterTheMoment, busyAfterItGoes, busyAtThePress, busyBeforeTheClick, elevenCounters, fingerDoubleTap, fingerTap, lwRole, openLeaveWar, openManning, raptorRole, secondClickHeard, secondHeardFirst, secondTapMet, tapTrace, type SecondTap } from './app'
 
 const T = (id: string) => `[data-testid="${id}"]`
 const isPhone = () => test.info().project.name === 'lw-phone'
@@ -220,7 +220,7 @@ test.describe('the move banners', () => {
   const LEAVE = 'cell-bruise-2026-01-08'   // the seed's approved LL — the leavewar spec's own move
   const pickUp = async (page: Page) => {
     await page.locator(T(LEAVE)).tap()
-    await page.locator(T('decide-shift')).tap()
+    await fingerTap(page.locator(T('decide-shift')))
     await expect(page.locator(T('move-banner'))).toBeVisible()
     /* past the move's own guard on the spot Move was pressed (D262, 400 ms) AND the closing window's (600 ms), so neither
        can stand in for the banner's own bit (Astra's read of 15 Nov 26) */
@@ -244,8 +244,8 @@ test.describe('the move banners', () => {
   const pickEvent = async (page: Page) => {
     await page.locator(T('event-0-2026-01-01')).scrollIntoViewIfNeeded()
     await page.locator('td.ev.has').first().tap()
-    await page.locator(T('event-peek-edit')).tap()
-    await page.locator(T('event-move')).tap()
+    await fingerTap(page.locator(T('event-peek-edit')))
+    await fingerTap(page.locator(T('event-move')))
     await expect(page.locator(T('event-move-banner'))).toBeVisible()
     await page.waitForTimeout(650)          // past the event box's closing guard too (600 ms), as the record's banner
   }
@@ -292,10 +292,10 @@ test.describe('New period', () => {
     for (let i = 0; i < 72; i++) {
       const at = await page.locator(T('war')).getAttribute('data-month')
       if (at === '2028-07') break
-      await page.locator(T(at! < '2028-07' ? 'war-next' : 'war-prev')).tap()
+      await fingerTap(page.locator(T(at! < '2028-07' ? 'war-next' : 'war-prev')))
     }
-    await page.locator(T('war-day-2028-07-01')).tap()
-    await page.locator(T('war-day-2028-07-31')).tap()
+    await fingerTap(page.locator(T('war-day-2028-07-01')))
+    await fingerTap(page.locator(T('war-day-2028-07-31')))
     await expect(page.locator(T('war-create'))).toBeEnabled()
     /* the grid under Create changes with the period it makes: the day there is read after the first tap */
     const r = await doubleTap(page, T('war-create'), 'eaten')
@@ -432,6 +432,7 @@ test('after the day panel\'s ✕ a quick tap on another day opens it, and the pl
   const x = await centre(page, T('win-lwday-x'))
   const far = { x: x.x - 150, y: x.y }
   expect(await behind(page, far.x, far.y), 'a day stands there too').toMatch(OPENS)
+  await afterItCame(page.locator(T('win-lwday-x')))
   await page.touchscreen.tap(x.x, x.y)
   await page.waitForTimeout(80)
   await page.touchscreen.tap(far.x, far.y)
@@ -484,8 +485,27 @@ test('the slim "Back to Approvals" bar\'s ✕, double-tapped: nothing opens behi
 test('the Calendar window\'s ✕ (⚙ → Calendar…), double-tapped with the page scrolled: nothing opens behind it', async ({ page }) => {
   await page.locator(T('settings-open')).first().tap()
   await expect(page.locator(T('settings-sheet'))).toBeVisible()
-  await page.locator(T('settings-days')).tap()
+  await fingerTap(page.locator(T('settings-days')))
   await expect(page.locator(T('win-days'))).toBeVisible()
   await page.waitForTimeout(650)          // past the Settings window's own going
   await guarded(page, T('win-days-x'), 'the Calendar window\'s ✕', 'grid')
+})
+
+/* …and with the page at its top it is ⚙ itself that stands under that ✕ (his D4791: the second tap does nothing and never opens Settings; the unit tests:
+   src/leavewar/justopened.test.tsx). Tapped there once the moment is over, ⚙ is his */
+test('the Calendar window\'s ✕ double-tapped with ⚙ under it: Settings does not open; ⚙ tapped there after the moment does open it (D4791)', async ({ page }) => {
+  await page.locator(T('settings-open')).first().tap()
+  await expect(page.locator(T('settings-sheet'))).toBeVisible()
+  await fingerTap(page.locator(T('settings-days')))
+  await expect(page.locator(T('win-days'))).toBeVisible()
+  await page.waitForTimeout(650)          // past the Settings window's own going
+  const x = await centre(page, T('win-days-x'))
+  expect(await page.evaluate(p => document.elementsFromPoint(p.x, p.y).some(e => e.closest('.lw-gear')), x), 'the premise: ⚙ stands under the ✕').toBe(true)
+  const r = await doubleTap(page, T('win-days-x'))
+  const heard = (await tapTrace(page)).heard
+  expect([heard.filter(h => h.what === 'pointerdown').length, heard.filter(h => h.what === 'click').length], 'both taps heard, each with its click').toEqual([2, 2])
+  expect(r.opened, 'the Calendar gone, and nothing opened').toEqual([])
+  await afterTheMoment(page)
+  await page.touchscreen.tap(r.at.x, r.at.y)
+  await expect(page.locator(T('settings-sheet')), 'a tap of his own on ⚙').toBeVisible()
 })

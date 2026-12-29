@@ -27,6 +27,7 @@
    accident. Every other sheet still lands on its box. */
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { blocks, drawnAt, drawOrder, frameOf } from './layers'
+import { joined, sightIs } from './opened'
 import { forgetLastPress, pressNow, pressOf, type Press } from './presses'
 
 /* WHO HAS THE KEYS AS A THING OPENS, to be given them back as it closes. A control pressed with the caret in a schedule box leaves the box first, then
@@ -270,6 +271,10 @@ export interface EscMore {
   /** it keeps Tab though it draws no shade (one that does keeps it unsaid: `holding`): `true`, here (keepKeys); 'each', here, every step of it
    *  (a question card's answers); 'itself', by its own listener (leavewar/ui/Sheet.tsx) */
   holds?: true | 'each' | 'itself'
+  /** IT IS THE ONE THAT JUST LEFT UNDER THIS NAME, DRAWN AGAIN, never a new opening (ui/opened.ts, his D4790): the Leave War's number pad is made
+   *  anew for each day, its keys where they stood. (And by that name that file leaves the pad out: READING D4790, open, its UNASKED.) Left
+   *  out, every joining is an opening, and a window just opened ignores a finger's tap */
+  same?: string
 }
 type EscEntry = EscMore & { at: number; box: () => HTMLElement | null; close: () => void; from: HTMLElement | null }
 const escs: EscEntry[] = []                       // oldest first, by `at`
@@ -284,6 +289,7 @@ export const subscribeEscOrder = (fn: () => void): (() => void) => { watchers.ad
 const hidden: ((b: Element) => boolean)[] = []
 export const hidesPart = (is: (b: Element) => boolean): void => { hidden.push(is) }
 export const inSight = (b: Element): boolean => b.isConnected && !b.closest('[hidden], .page:not(.on):not(.trk-askonly)') && !hidden.some(is => is(b))
+sightIs(inSight)
 const seen = (x: EscEntry): HTMLElement | null => { const b = x.box(); return b && inSight(b) && x.shown?.() !== false ? b : null }
 /** the newest in sight of those that pass `is` */
 function newest(is: (x: EscEntry, box: HTMLElement) => boolean = () => true): { entry: EscEntry; box: HTMLElement } | null {
@@ -399,7 +405,11 @@ export function escCloses(box: () => HTMLElement | null, close: () => void, from
   while (i > 0 && escs[i - 1]!.at > entry.at) i--
   escs.splice(i, 0, entry)
   moved()
+  /* WHEN HE COULD FIRST SEE IT IS NOTED HERE, ONCE, FOR EVERYTHING THAT OPENS (his D4790; ui/opened.ts says which of them are windows, and asks
+     every press): so a window written tomorrow is covered because it joins, with nothing said. Never a row or a mark of the page */
+  const gone = entry.inPlace ? null : joined(box, more.same)
   return () => {
+    gone?.()
     const j = escs.indexOf(entry)
     if (j < 0) return
     /* (by the press being heard, never the newest: a second finger may be down by then. A key's answer has no second half) */
