@@ -7,7 +7,7 @@
       arrives under a finger takes nothing from the press that brought it (his design lesson 51; D4272, about half a second): half a second from
       when it can be seen, for a page busy drawing it had used up the half second of the press itself. */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { stashDrop, stashPut } from '../../engine/weekstash'
 import { signInAs, useMsqWorld } from '../../test-support/msq-world'
 import { notify, writeInputs } from '../../state/store'
@@ -19,15 +19,31 @@ import { Matrix } from './Matrix'
 
 useMsqWorld()
 const R = 'bane', D = '2026-07-24', BAD = '20/07/2026'
+/* THE TEST'S OWN CLOCK: it stands still unless a case moves it (`wait`, `busy`), so how fast this machine is decides nothing. On the real one, a
+   machine slowed by other runs made the second tap more than half a second after the first, and the app rightly took it: red with nothing wrong
+   (GitHub, twice on 28 Dec 26). It is the date, the page's clock, its timers and its frames; and each event is stamped once, when first asked,
+   which is as it is made: nothing moves the clock between. The world's day is kept. */
+const stamp = Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp')!
+let ahead = 0
+beforeEach(() => {
+  vi.useFakeTimers({ now: Date.now(), toFake: ['Date', 'performance', 'setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'] })
+  const ran = performance.now.bind(performance), stamps = new WeakMap<Event, number>()
+  ahead = 1000   // (a page up for a second: a stamp of 0 reads as none)
+  vi.spyOn(performance, 'now').mockImplementation(() => ran() + ahead)
+  Object.defineProperty(Event.prototype, 'timeStamp', {
+    configurable: true,
+    get(this: Event) { if (!stamps.has(this)) stamps.set(this, performance.now()); return stamps.get(this) },
+  })
+})
 let busy = 0
-/* a page slow to draw what the press brought */
-const slow = () => { const till = performance.now() + busy; while (performance.now() < till) { /* busy */ } }
+/* a page slow to draw what the press brought: its clock moves on, and no timer or frame of it runs meanwhile */
+const slow = () => { if (busy) { ahead += busy; vi.setSystemTime(Date.now() + busy) } }
 window.addEventListener('click', slow, true)
-afterEach(() => { busy = 0; resetAnswerTwin(); cleanup(); stashDrop(BAD) })
+afterEach(() => { busy = 0; resetAnswerTwin(); cleanup(); stashDrop(BAD); vi.useRealTimers(); Object.defineProperty(Event.prototype, 'timeStamp', stamp) })
 
 const el = (id: string) => screen.getByTestId(id), has = (id: string) => screen.queryByTestId(id) !== null
 const find = (name: string) => leaveInputsAt(R, D).find(r => String(r.remarks) === name) as any
-const wait = (ms: number) => act(async () => { await new Promise(r => setTimeout(r, ms)) })
+const wait = (ms: number) => act(async () => { vi.advanceTimersByTime(ms) })
 /* a press as a browser sends it, all at one spot unless told */
 const tap = (at: Element, x = 300, y = 700, kind = 'mouse') => {
   const ev = { bubbles: true, cancelable: true, pointerId: 1, pointerType: kind, isPrimary: true, button: 0, clientX: x, clientY: y }
