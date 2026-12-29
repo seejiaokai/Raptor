@@ -1,0 +1,305 @@
+{
+ "properties": {
+  "connectionReferences": {
+   "shared_commondataserviceforapps": {
+    "runtimeSource": "embedded",
+    "connection": {
+     "connectionReferenceLogicalName": "talon_later_date_tables"
+    },
+    "api": {
+     "name": "shared_commondataserviceforapps"
+    }
+   }
+  },
+  "definition": {
+   "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+   "contentVersion": "1.0.0.0",
+   "parameters": {
+    "$connections": {
+     "defaultValue": {},
+     "type": "Object"
+    },
+    "$authentication": {
+     "defaultValue": {},
+     "type": "SecureObject"
+    }
+   },
+   "triggers": {
+    "Every_5_minutes": {
+     "type": "Recurrence",
+     "recurrence": {
+      "frequency": "Minute",
+      "interval": 5,
+      "timeZone": "Singapore Standard Time"
+     },
+     "runtimeConfiguration": {
+      "concurrency": {
+       "runs": 1
+      }
+     }
+    }
+   },
+   "actions": {
+    "Start_counting": {
+     "runAfter": {},
+     "type": "InitializeVariable",
+     "inputs": {
+      "variables": [
+       {
+        "name": "Done",
+        "type": "integer",
+        "value": 0
+       }
+      ]
+     }
+    },
+    "Date_in_Singapore": {
+     "runAfter": {
+      "Start_counting": [
+       "Succeeded"
+      ]
+     },
+     "type": "Compose",
+     "inputs": "@convertFromUtc(utcNow(), 'Singapore Standard Time', 'yyyy-MM-dd')"
+    },
+    "Find_the_postings_due": {
+     "runAfter": {
+      "Date_in_Singapore": [
+       "Succeeded"
+      ]
+     },
+     "type": "OpenApiConnection",
+     "inputs": {
+      "host": {
+       "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+       "connectionName": "shared_commondataserviceforapps",
+       "operationId": "ListRecords"
+      },
+      "parameters": {
+       "entityName": "talon_days",
+       "$select": "talon_dayid,talon_name,talon_title,talon_date,talon_contents",
+       "$filter": "talon_date le @{outputs('Date_in_Singapore')} and startswith(talon_title,'posting waiting')",
+       "$orderby": "talon_date asc",
+       "$top": 100
+      },
+      "authentication": "@parameters('$authentication')"
+     }
+    },
+    "Each_posting_one_at_a_time": {
+     "runAfter": {
+      "Find_the_postings_due": [
+       "Succeeded"
+      ]
+     },
+     "type": "Foreach",
+     "foreach": "@outputs('Find_the_postings_due')?['body/value']",
+     "runtimeConfiguration": {
+      "concurrency": {
+       "repetitions": 1
+      }
+     },
+     "actions": {
+      "What_the_posting_says": {
+       "runAfter": {},
+       "type": "Compose",
+       "inputs": "@json(items('Each_posting_one_at_a_time')?['talon_contents'])"
+      },
+      "Empty_his_first_seat": {
+       "runAfter": {
+        "What_the_posting_says": [
+         "Succeeded"
+        ]
+       },
+       "type": "OpenApiConnection",
+       "inputs": {
+        "host": {
+         "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+         "connectionName": "shared_commondataserviceforapps",
+         "operationId": "UpdateOnlyRecord"
+        },
+        "parameters": {
+         "entityName": "talon_items",
+         "recordId": "@outputs('What_the_posting_says')?['seats']?[0]?['id']",
+         "item/talon_name": "empty",
+         "item/talon_title": "@outputs('What_the_posting_says')?['seats']?[0]?['words']"
+        },
+        "authentication": "@parameters('$authentication')"
+       }
+      },
+      "Empty_his_second_seat": {
+       "runAfter": {
+        "Empty_his_first_seat": [
+         "Succeeded"
+        ]
+       },
+       "type": "OpenApiConnection",
+       "inputs": {
+        "host": {
+         "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+         "connectionName": "shared_commondataserviceforapps",
+         "operationId": "UpdateOnlyRecord"
+        },
+        "parameters": {
+         "entityName": "talon_items",
+         "recordId": "@outputs('What_the_posting_says')?['seats']?[1]?['id']",
+         "item/talon_name": "empty",
+         "item/talon_title": "@outputs('What_the_posting_says')?['seats']?[1]?['words']"
+        },
+        "authentication": "@parameters('$authentication')"
+       }
+      },
+      "Empty_his_third_seat": {
+       "runAfter": {
+        "Empty_his_second_seat": [
+         "Succeeded"
+        ]
+       },
+       "type": "OpenApiConnection",
+       "inputs": {
+        "host": {
+         "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+         "connectionName": "shared_commondataserviceforapps",
+         "operationId": "UpdateOnlyRecord"
+        },
+        "parameters": {
+         "entityName": "talon_items",
+         "recordId": "@outputs('What_the_posting_says')?['seats']?[2]?['id']",
+         "item/talon_name": "empty",
+         "item/talon_title": "@outputs('What_the_posting_says')?['seats']?[2]?['words']"
+        },
+        "authentication": "@parameters('$authentication')"
+       }
+      },
+      "Set_him_posted_out": {
+       "runAfter": {
+        "Empty_his_third_seat": [
+         "Succeeded"
+        ]
+       },
+       "type": "OpenApiConnection",
+       "inputs": {
+        "host": {
+         "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+         "connectionName": "shared_commondataserviceforapps",
+         "operationId": "UpdateOnlyRecord"
+        },
+        "parameters": {
+         "entityName": "talon_items",
+         "recordId": "@outputs('What_the_posting_says')?['man']",
+         "item/talon_title": "@{outputs('What_the_posting_says')?['name']}: posted out",
+         "item/talon_contents": "the job"
+        },
+        "authentication": "@parameters('$authentication')"
+       }
+      },
+      "Turn_his_sign_in_off": {
+       "runAfter": {
+        "Set_him_posted_out": [
+         "Succeeded"
+        ]
+       },
+       "type": "OpenApiConnection",
+       "inputs": {
+        "host": {
+         "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+         "connectionName": "shared_commondataserviceforapps",
+         "operationId": "UpdateOnlyRecord"
+        },
+        "parameters": {
+         "entityName": "talon_items",
+         "recordId": "@outputs('What_the_posting_says')?['signIn']",
+         "item/talon_title": "@{outputs('What_the_posting_says')?['name']}: sign-in off"
+        },
+        "authentication": "@parameters('$authentication')"
+       }
+      },
+      "Write_his_bell_line": {
+       "runAfter": {
+        "Turn_his_sign_in_off": [
+         "Succeeded"
+        ]
+       },
+       "type": "OpenApiConnection",
+       "inputs": {
+        "host": {
+         "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+         "connectionName": "shared_commondataserviceforapps",
+         "operationId": "UpdateRecord"
+        },
+        "parameters": {
+         "entityName": "talon_events",
+         "recordId": "@outputs('What_the_posting_says')?['bell']",
+         "item/talon_name": "@items('Each_posting_one_at_a_time')?['talon_name']",
+         "item/talon_title": "later bell: @{outputs('What_the_posting_says')?['name']} is posted out. His coming seats are empty.",
+         "item/talon_kind": "later bell",
+         "item/talon_contents": "the job"
+        },
+        "authentication": "@parameters('$authentication')"
+       }
+      },
+      "Mark_the_posting_done": {
+       "runAfter": {
+        "Write_his_bell_line": [
+         "Succeeded"
+        ]
+       },
+       "type": "OpenApiConnection",
+       "inputs": {
+        "host": {
+         "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+         "connectionName": "shared_commondataserviceforapps",
+         "operationId": "UpdateOnlyRecord"
+        },
+        "parameters": {
+         "entityName": "talon_days",
+         "recordId": "@items('Each_posting_one_at_a_time')?['talon_dayid']",
+         "item/talon_title": "posting done: @{outputs('What_the_posting_says')?['name']}"
+        },
+        "authentication": "@parameters('$authentication')"
+       }
+      },
+      "Count_it": {
+       "runAfter": {
+        "Mark_the_posting_done": [
+         "Succeeded"
+        ]
+       },
+       "type": "IncrementVariable",
+       "inputs": {
+        "name": "Done",
+        "value": 1
+       }
+      }
+     }
+    },
+    "Write_down_this_run": {
+     "runAfter": {
+      "Each_posting_one_at_a_time": [
+       "Succeeded",
+       "Failed",
+       "Skipped",
+       "TimedOut"
+      ]
+     },
+     "type": "OpenApiConnection",
+     "inputs": {
+      "host": {
+       "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+       "connectionName": "shared_commondataserviceforapps",
+       "operationId": "CreateRecord"
+      },
+      "parameters": {
+       "entityName": "talon_events",
+       "item/talon_name": "@outputs('Date_in_Singapore')",
+       "item/talon_title": "later run on @{outputs('Date_in_Singapore')}",
+       "item/talon_kind": "later run",
+       "item/talon_contents": "{\"due\":@{if(equals(actions('Find_the_postings_due')?['status'],'Succeeded'),length(coalesce(outputs('Find_the_postings_due')?['body/value'],json('[]'))),-1)},\"did\":@{variables('Done')}}"
+      },
+      "authentication": "@parameters('$authentication')"
+     }
+    }
+   }
+  }
+ },
+ "schemaVersion": "1.0.0.0"
+}

@@ -36,7 +36,9 @@ ignores it), never in the project.
 - **Power Apps code apps: On** (Settings → Product → Features).
 - Content rules (CSP): left at Microsoft's default, unopened.
 
-## The connector rules — his D3387
+## The connector rules — his D3387, now D4645
+
+**28 Dec 26 (D4645):** Microsoft Entra ID, Office 365 Groups and Office 365 Users were moved to Business beside the ones below, by him, to match his work's usual rule; the rest as written here.
 Data policy "Raptor trial connectors", applied to the test environment only (Scope: Add multiple environments):
 - **Business (5):** Microsoft Dataverse — listed twice by Microsoft (its older and current entries, both moved) —
   Microsoft Teams, Office 365 Outlook, Notifications.
