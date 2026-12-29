@@ -155,7 +155,7 @@ export function wireRowDrag(el: HTMLElement) {
     raf = 0; vel = 0; scroller = null
   }
 
-  let letGo = () => {}
+  let letGo = () => {}, held: number | null = null
   const clear = () => {
     /* rowdrag/secdrag are STATE classes now (they recolour the grip); the box
        is the shared .lift, so both come off together — liftOff also ends a
@@ -164,7 +164,7 @@ export function wireRowDrag(el: HTMLElement) {
     if (carry) { carry.classList.remove('rowdrag', 'secdrag'); liftOff(carry) }
     letGo(); letGo = () => {}
     if (over) over.classList.remove('rowdrop', 'secdrop')
-    carry = null; over = null; from = ''; fromSec = ''; kind = ''
+    carry = null; over = null; from = ''; fromSec = ''; kind = ''; held = null
     stopScroll()
   }
   /* the acceptance rule, identical to engine/reorder.ts applyMove: same kind,
@@ -236,7 +236,7 @@ export function wireRowDrag(el: HTMLElement) {
       carry = row; row.classList.add('rowdrag'); liftOn(row)
     }
     /* the newest thing there is while it is in the hand: Escape puts it back and letting go moves nothing (his D1581; as a puck, ui/drag.ts) */
-    letGo = escHeld(cancelRowDrags)
+    letGo = escHeld(cancelRowDrags); held = e.pointerId
     try { grip.releasePointerCapture?.(e.pointerId) } catch { /* mouse: nothing to release */ }
     /* the surface this drag can reach off-screen ends of, and the loop that
        scrolls it while the finger holds an edge */
@@ -323,14 +323,16 @@ export function wireRowDrag(el: HTMLElement) {
      don't collide. */
   document.addEventListener('pointermove', onMove)
   document.addEventListener('pointerup', onUp)
-  /* (a press taken away, by the browser or by the app that refused it, puts the row back and moves nothing, as every other drag's does) */
-  document.addEventListener('pointercancel', clear)
+  /* (its press taken away, by the browser or by the app that refused it, puts the row back and moves nothing, as every other drag's does; another
+     finger's taken away leaves it) */
+  const taken = (e: PointerEvent) => { if (e.pointerId === held) clear() }
+  document.addEventListener('pointercancel', taken)
   return () => {
     LIVE_CLEARS.delete(clear); letGo()
     el.removeEventListener('pointerdown', onDown)
     document.removeEventListener('pointermove', onMove)
     document.removeEventListener('pointerup', onUp)
-    document.removeEventListener('pointercancel', clear)
+    document.removeEventListener('pointercancel', taken)
     stopScroll()
   }
 }

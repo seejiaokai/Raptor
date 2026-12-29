@@ -585,6 +585,14 @@ describe('the mouse drags through the pointer machine, never the native drag', (
     } finally { vi.useRealTimers() }
   })
 
+  it('a finger taken away leaves the puck another press holds (the third reads of 29 Dec 26)', () => {
+    src().dispatchEvent(ptr('pointerdown', 10, 10)); src().dispatchEvent(ptr('pointermove', 30, 30))
+    expect(ghosts(), 'the premise: the mouse carries it').toBe(1)
+    document.body.dispatchEvent(ptr('pointercancel', 300, 100, { kind: 'touch', id: 32 }))
+    expect([ghosts(), !!DRAG]).toEqual([1, true])
+    document.body.dispatchEvent(ptr('pointercancel', 30, 30))
+    expect([ghosts(), DRAG], 'its own puts it back').toEqual([0, null])
+  })
   /* A DOUBLE TAP WHOSE FIRST TAP RAISES A QUESTION, THE SECOND FINGER ON A PUCK BESIDE THE BUTTON (the second reads of 29 Dec 26). The page busy, that
      finger is heard to land before the first click: the question refuses the rest of its press (ui/presses.ts), and with no lift to hear, the hold
      ran out and the puck stood in the air with no finger on it, the page not scrolling. */
