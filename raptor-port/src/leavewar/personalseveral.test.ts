@@ -131,16 +131,17 @@ describe('a MEMBER files a Personal input for other people, under the same switc
     expect(idsOf(the())).toEqual(['bane'])
   })
 
-  it('a man IN it who did not file it takes himself out and adds nobody (D763) — as on any shared input', () => {
+  /* TURNED BY HIS D4760 (29 Dec 26): everyone named in a shared input changes it for everyone; under D763 he added nobody */
+  it('a man IN it who did not file it adds somebody, and takes himself out (D4760) — as on any shared input', () => {
     ranger()
     expect(commitInput(null, D(), ['bane', 'rocky', 'casper'])).toBe(true)
     hex()
     const r = the()
-    expect(mayEditInput(r), 'not his to change for everyone').toBe(false)
-    expect(commitInput(r, draftOf(r), ['bane', 'rocky', 'casper', 'harpoon']), 'he adds nobody').toBe(false)
-    expect(idsOf(the())).toEqual(['bane', 'rocky', 'casper'])
-    expect(commitInput(the(), draftOf(the()), ['bane', 'casper']), `he takes himself out: ${said.join(' | ')}`).toBe(true)
-    expect(idsOf(the())).toEqual(['bane', 'casper'])
+    expect(mayEditInput(r), 'his to change for everyone').toBe(true)
+    expect(commitInput(r, draftOf(r), ['bane', 'rocky', 'casper', 'harpoon']), `he adds somebody: ${said.join(' | ')}`).toBe(true)
+    expect(idsOf(the())).toEqual(['bane', 'rocky', 'casper', 'harpoon'])
+    expect(commitInput(the(), draftOf(the()), ['bane', 'casper', 'harpoon']), `he takes himself out: ${said.join(' | ')}`).toBe(true)
+    expect(idsOf(the())).toEqual(['bane', 'casper', 'harpoon'])
   })
 })
 

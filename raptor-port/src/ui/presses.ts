@@ -11,9 +11,17 @@
    HOW A CLICK FINDS ITS PRESS (`owner`; the one place that says it). By the browser's own name where it gives a finger's or a pen's: Chromium does, a
    new number for each touch. Safari's engine calls a finger's click the mouse's, number 1 (Playwright's WebKit, 18 of 18), and a made-up click names
    nothing: then, and where the name is one no press had, it is a press at the click's own place, made before it and still waiting for a click: a best
-   guess. Of several: the one whose lift the click is stamped with; the one that went down on what is clicked; one lifted before one still down; the
-   nearest; and of what is left the OLDEST, for clicks come in the order of their presses, but never one whose lift was heard over 0.6 s before the last
-   of them and which went down half a second or more before it (a long press that made none).
+   guess, made in THREE STEPS THAT NEVER MIX. (Four mends in a night each chose among the presses first and followed their order among what was left:
+   every choice could take out the press in the middle that the order hung on.)
+   1. WHOSE IT CAN BE, the oldest first: the named ones where it names any; the one whose lift it is stamped with; the lifted, before one still down.
+   2. WHICH OF THOSE ARE STILL OWED A CLICK, by time alone and over ALL of them: the last run, each asked against the NEXT one, lifts heard within
+      0.6 s or down within half a second. One before the run is a long press that made none.
+   3. WHICH OF THE RUN: those that fit best (went down on what is clicked, or inside or round it; within 2 px of where it lifted or landed; a press
+      of its own), and of those the OLDEST, for clicks come in the order of their presses.
+   WHAT CANNOT BE KNOWN, and the side it falls on. A press in the run that made no click (held, or slid a little: the browser's own choice), then a
+   tap on its place: the tap's click is given to the older press and the tap waits on. A PRESS REFUSED, NEVER A QUESTION ANSWERED UNSEEN: given to
+   the newer, an older one's own click would come next and find no press, and nothing would refuse it. The one place the other side is taken: a
+   click not heard 0.6 s after its lift, the next press half a second or more on, is the next one's (the long press; presses.test.ts pins it).
    A CLICK SENT ON AS A COPY is its press's own (`samePress`: ui/textedit.ts leaves a schedule box first).
    A PRESS THAT WILL MAKE NO CLICK is never given a later one's: one the app ate as it landed (`ate`), one lifted far from
    where it went down, a mouse's once anything else is pressed (its click comes with its lift, or never), one a later click has passed over.
@@ -123,20 +131,27 @@ function owner(e: MouseEvent): Press | null {
   const kind = (e as PointerEvent).pointerType, t = performance.now(), on = e.target
   const made = e.timeStamp > 0 && e.timeStamp <= t ? e.timeStamp : null
   const named = (p: Press) => names(e, p), byName = (kind === 'touch' || kind === 'pen') && ring.some(named)
+  /* 1. whose it can be, the oldest first. Each of these is a fact of the click; none is a choice between presses that may both be owed one */
   let of = ring.filter(p => p.click !== 'heard' && t - p.heard <= KEEP_MS && (made === null || made >= p.down)
     && (byName ? named(p) : p.click === 'waits' && away(p, e) <= CLICK_PX))
-  const prefer = (is: (p: Press) => boolean) => { const yes = of.length > 1 ? of.filter(is) : []; if (yes.length) of = yes }
-  prefer(p => p.click === 'waits')
-  prefer(named)
-  prefer(p => made !== null && made < t && p.up === made)
-  prefer(p => p.path[0] === on)
-  prefer(p => on instanceof Element && (p.path.includes(on) || on.contains(p.path[0] ?? null)))
-  prefer(p => p.up !== null)
-  prefer(p => away(p, e) <= 2)
-  prefer(p => p.primary)
-  const latest = (at: (p: Press) => number) => Math.max(...of.map(p => p.up === null ? -Infinity : at(p)))
-  const heardLast = latest(p => p.heard), madeLast = latest(p => p.down)
-  prefer(p => p.up !== null && (heardLast - p.heard <= TOGETHER_MS || madeLast - p.down < DOUBLE_MS))
+  const only = (is: (p: Press) => boolean) => { const yes = of.filter(is); if (yes.length) of = yes }
+  only(p => p.click === 'waits')
+  only(named)
+  only(p => made !== null && made < t && p.up === made)
+  only(p => p.up !== null)
+  /* 2. which of them are still owed a click: the last run, over ALL of them and before any is chosen, so no choice below can break it. (A click
+     whose lift never came has no run: all are still down) */
+  if (of[0]?.up != null) {
+    let i = of.length - 1
+    while (i > 0 && (of[i]!.heard - of[i - 1]!.heard <= TOGETHER_MS || of[i]!.down - of[i - 1]!.down < DOUBLE_MS)) i--
+    of = of.slice(i)
+  }
+  /* 3. which of the run: the best fit, and of those the oldest. (At where it lifted or where it landed: a finger slides a little, and which of the
+     two a click is given is the browser's own) */
+  only(p => p.path[0] === on)
+  only(p => on instanceof Element && (p.path.includes(on) || on.contains(p.path[0] ?? null)))
+  only(p => Math.min(away(p, e), Math.hypot(e.clientX - p.x, e.clientY - p.y)) <= 2)
+  only(p => p.primary)
   return of[0] ?? null
 }
 function click(e: MouseEvent): void {

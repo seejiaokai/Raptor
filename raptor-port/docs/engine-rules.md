@@ -1875,8 +1875,8 @@ flagged correctly and still swept the man out of the crew palette.
     for is refused. A row nobody filed, a `kept` row (D363), a row whose request is gone or taken off the programme
     and a read-only request's row are written as any ground row is; so are the re-make, a landing, Accept, a load, a
     day template, Undo's restore, a delete's strip and a rename.
-  - **Who is in an input is changed only by whoever filed it, the one it was first filed for alone (D4665) or a
-    scheduler (D763);** anyone in it may take himself out. The list's own writes are `engine/inputown.ts` (`toPeople`, `putPerson`, `takePerson`, `swapPerson`,
+  - **Who is in an input is changed by whoever filed it, anyone named in it (D4760) or a scheduler;** anyone in it may
+    always take himself out, and nobody else puts himself in. The list's own writes are `engine/inputown.ts` (`toPeople`, `putPerson`, `takePerson`, `swapPerson`,
     `ownInputOf`) and its one saver `ui/inputedit.tsx commitInput` — which calls `commitInputEdit` / `commitNewInput`
     for what the input SAYS. Leaving is a holding of its own: `hand` moves on and `leftAt[him]` says where; put back
     in, his entry's `h` says it and the stamp is dropped.
@@ -2878,7 +2878,8 @@ were `FS`/`HS` until the 28 Aug 26 rename.
     its placeholder who is not named in it — follows the input's one answer for the day: more than 0, he earns; 0 or
     not answered, he does not. It ends "each man may still change his own answer" (D660 reading 3, D655 reading 2,
     D682 reading 2), leaves D744 nothing to ask and changes D731 (4)'s line. The answer is given by whoever filed the
-    input, the one it was first filed for alone (D4667) or an admin; nobody in it gives one of his own and the filer does not pick people out.
+    input, anyone named in it (D4760) or an admin, for everyone: nobody gives one of his own or picks people out. Given or
+    changed, the others named in it and its filer are told (D4762, `state/notices.ts oilTold`).
   - **Only the scheduler leaves one person out,** in OIL Earn on the day — the switch `<person>|i:<iid>`, unchanged.
     It ends when he leaves the input, also where he then stands behind its ALL AVAIL (`leftAt`, the entry's `h`);
     switched off again after that, it stands (reading R20). A crowd man's switch is read against the placeholder's
@@ -4688,28 +4689,26 @@ record, who placed it never forged, another man's OIL answers only as the days a
 `docs/superpowers/plans/2026-10-07-inputs-sans-redesign-plan.md` §3.13.
 **AMENDED 12 Oct 26 by the one-rule build (`[ALL-AVAIL-AS-MEMBER]` step 2 (f), steps 3 and 4; owner D755 (3), D762,
 D763, D760) — `perms.ts` and `docs/data-model.md` §11 with `INPUT_FILER_NOTE`, changed together (D200):**
-- "each man may change his own answer afterwards" has ENDED: an input has one OIL answer, given by whoever filed it, the one it
-  was first filed for alone (D4667) or an admin (D762).
-- **Who is in an input is changed only by whoever filed it, the one it was first filed for alone (D4665, below) or a
-  scheduler** (D763): anyone else in it adds nobody. `groupStood` is gone; the commit gate's own tests of the list are in `inputBreach` (nobody's entry
+- "each man may change his own answer afterwards" has ENDED: an input has one OIL answer, given by whoever filed it, anyone
+  named in it (D4760) or an admin (D762).
+- **Who is in an input is changed by whoever filed it, anyone named in it (D4760, below) or a scheduler**: nobody else, one
+  behind ALL AVAIL among them. `groupStood` is gone; the commit gate's own tests of the list are in `inputBreach` (nobody's entry
   forged or re-stamped; taking yourself out is yours, putting yourself in is not).
 - **"This change is his own part" is ONE predicate — `ownPart`** (used by the commit gate and by Undo's "may he reverse
   it"): his own one-person input, or the two images differing only in his own entry being in one list and not the
   other. It ignores what a save stamps beside the list (`modBy`, `modAt`, `hand`, `leftAt`).
-- **"The man himself" is an input's ONE person, with nobody and nothing beside him** (`inputs.ts onlyNamed`): the only
-  named person beside ALL AVAIL does not change the input for everyone — he reads it and may take himself out
-  (reading R19).
-- **The one it was first filed for, alone** (his D4665, built 28 Dec 26, [SHARED-INPUT-WHO]): an input filed for one named person,
-  nobody and no ALL AVAIL or ALL beside him, may still be changed and deleted for everyone by him too while he is in it, whoever adds
-  others and whatever they add (this narrows D770 for him alone), its one OIL answer with it (D4667 — the owed question stays on its
-  filer's bell alone). `first: true` on his entry says so, written once by the filing (`engine/inputown.ts markFirst`) and read
-  through `engine/inputs.ts firstOf`, from the input as it stood before the change; `perms.ts filedForOther` is the one test, for the
-  doors, the save check and Undo. The filer's limits bind him too: the kinds, the members' switch, a place a scheduler set. The right
-  goes with his entry: once out of it, or replaced, he has none, put back or not; only the Undo of that change gives it back. No save by a
-  member takes the list off an input that has one, makes anyone its first, or ends that for one who stays, an input still in the old shape
-  among them (`inputBreach`). Where it
-  holds him alone he may not hand it to another. Everyone else reads "Only Hex, Ranger (who filed it) or an admin can change this for
-  everyone." (D4666). Pins: `state/sharedinput-who.test.ts`, `state/sharedinput-who-bell.test.ts`, `ui/sharedinput-who.test.tsx`.
+- **"The man himself" is an input's ONE person, with nobody and nothing beside him** (`inputs.ts onlyNamed`), whatever its kind.
+- **Everyone named in it** (his D4760, built 29 Dec 26, [SHARED-INPUT-KEEPS]; in place of D763, D770 and D4665's "the one it was first
+  filed for alone", whose mark `first` is gone): changes and deletes a shared input for everyone, whoever filed it and whoever added him,
+  its people and its one OIL answer with it. `perms.ts filedForOther` stays the one test, for the doors, the save check and Undo, and asks
+  `namedHere` beside the filer: he is a named person of the input AS IT STOOD before the change, never by what the save says of itself, so
+  nobody puts himself into one he did not file, and once taken off he may no more. Nobody behind ALL AVAIL or ALL is named; the one
+  named beside it is. The filer's limits bind him too: the kinds, before and after, the members' switch, a place or a mark a scheduler set.
+  An input that holds him ALONE is not his to hand to another (`commitInput` says so too, for one he did not file), though of an input of
+  several he may leave and add in one save. Taking only himself out is his whatever the kind and the switch. The owed OIL question stays on its
+  filer's bell alone while it holds several (D762). Anyone else reads "Only Ranger (who filed it), the people named in it or an admin can
+  change this." (D4761, `ui/inputedit.tsx sharedRefusal`). Pins: `state/sharedinput-keeps.test.ts`, `ui/sharedinput-keeps.test.tsx`,
+  `state/sharedinput-who.test.ts`, `ui/sharedinput-who.test.tsx`.
 - **The filer** changes and deletes it for everyone, also after a scheduler has put someone in (D4239, built 28 Dec 26; the old
   lock, `allPutBy` / `filedWhole` and its sentence, is gone), and after he has taken himself out of it, alone or with others
   (D4492): `by` stays his, and the save check excuses no change of it (`ownPart`, `inputBreach`). It passes on in one case only,
@@ -4727,12 +4726,11 @@ D763, D760) — `perms.ts` and `docs/data-model.md` §11 with `INPUT_FILER_NOTE`
   so. A piece cut from an input carries its filer. What still stops him: the kinds and the members' switch (D655, D658), and
   where a scheduler moved it (D1388, D1398). Every scheduler in the squadron but the one who pressed Delete is told once anyone
   has deleted it (D4347, D4490, built 28 Dec 26: `state/notices.ts sqInpLinesOwed`). Why the filer may not, said to him and to everyone who may not
-  (`ui/inputedit.tsx sharedRefusal`, D4345): "This is LL, so only an admin can change it for everyone" first, then the switch's
-  sentence; an admin's own filing still names him. The only person of an input someone
-  else filed may add people to it, and adding people never changes who filed it (D4665): one it was not first filed for (put in
-  another's place, or the last left of several) then only takes himself out; a hand-over of his own one-person
-  input to another person by a member is refused; one man for another in an input he filed for others is a change of its list,
-  and his (D763).
+  (`ui/inputedit.tsx sharedRefusal`, D4345): "This is LL, so only an admin can change it for everyone." first, then the switch's
+  sentence, whoever filed it (D4761). The only person of an input someone
+  else filed may add people to it, and adding people never changes who filed it (D4665, kept by D4760); a hand-over of a one-person
+  input he did not file to another person by a member is refused; one person for another in an input of several is a change of its
+  list, and anyone's named in it (D4760).
 - **The scheduler's marks on an input** — cancelled with its reason, the red box, information only — are never a
   member's to set or clear, on his own input too (D760 reading 2); what his cancelled input SAYS is still his to
   change.

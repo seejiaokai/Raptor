@@ -128,6 +128,30 @@ describe('of several that wait near an unnamed click', () => {
     clock = 2000; tap(4, 10, { made: 1250 })
     expect([click(), click()]).toEqual([3, 4])
   })
+  it('a double tap whose first finger slid a little, the clicks not named: still each its own', () => {
+    heard('pointerdown', 3, 10); heard('pointerup', 3, 14); clock += 200
+    tap(4, 10); clock += 5
+    expect([click(10), click(10)]).toEqual([3, 4])
+  })
+  it('the same, the click given where the first finger lifted', () => {
+    heard('pointerdown', 3, 14); heard('pointerup', 3, 10); clock += 200
+    tap(4, 10); clock += 5
+    expect([click(10), click(10)]).toEqual([3, 4])
+  })
+  it('three taps 0.55 s apart, all heard before a click: each its own, by when their lifts were heard', () => {
+    tap(3); clock += 550; tap(4); clock += 550; tap(5)
+    expect([click(), click(), click()]).toEqual([3, 4, 5])
+  })
+  it('three quick taps, the last two heard late: each its own, the oldest first (each asked against the next, not the last)', () => {
+    tap(3)
+    clock = 2000; tap(4, 10, { made: 1400 }); tap(5, 10, { made: 1800 })
+    expect([click(), click(), click()]).toEqual([3, 4, 5])
+  })
+  it('a finger held 0.7 s that made no click, then a tap heard late: the tap\'s (asked of when they went down, not of the lift)', () => {
+    heard('pointerdown', 3); clock = 1700; heard('pointerup', 3)
+    clock = 2400; tap(4, 10, { made: 1900 })
+    expect(click()).toBe(4)
+  })
   it('lifted 0.5 s apart but heard a second apart: the older made no click, for its click would have been heard by then', () => {
     tap(3)
     clock = 2000; tap(4, 10, { made: 1500 })
@@ -282,5 +306,80 @@ describe('a press refused by its own number', () => {
     for (const el of [a, b]) el.addEventListener('click', () => { got.push(el.id) })
     for (const on of [a, b]) { tap(3); refuse(pressNow()!, e => e.target === b); on.dispatchEvent(at(new MouseEvent('click', { ...base, detail: 1, clientX: 10, clientY: 10 }), clock)) }
     expect(got).toEqual(['b'])
+  })
+})
+
+/* EVERY ORDER, NOT EXAMPLES (the cause read of 29 Dec 26: four mends in a night, each for the one order of taps a reader had just found). Every
+   sequence of two, three and four taps from a small set, heard in every order a browser gives them, and each click asked whose it is: its own
+   press's. A browser's facts, and the model's: the clicks come in the order of their presses, each after its own lift, at where its finger lifted
+   or landed, stamped as it is heard or with that lift, named by its finger (Chromium) or called the mouse's (Safari's engine).
+   TWO KINDS OF SEQUENCE WHOSE TRUTH THE PAGE CANNOT KNOW, named here:
+   - UNSEEN: a finger that slid 10 px and made no click (a browser's own choice), another tap there in the same run. Asked only the safe side: the
+     click to its own press or an OLDER one that waits there, never a newer one and never none (a press refused, never a question answered unseen).
+   - BEHIND: a click heard after a later tap's lift, that tap half a second or more on and its lift heard over 0.6 s after. The record answers it as
+     a long press that made no click (pinned above: "held 0.7 s", "lifted 0.5 s apart but heard a second apart"), so nothing is asked of whose. */
+describe('every order of two, three and four taps: each click to its own press', () => {
+  type Shape = readonly [down: number, lift: number, clicks: boolean]
+  const STILL: Shape = [0, 0, true], ASIDE: Shape = [4, 4, true], SLID: Shape = [0, 4, true], FAR: Shape = [0, 10, true], MUTE: Shape = [0, 10, false]
+  const HEARS = ['once', 'late', 'together'] as const, CLICKS = ['between', 'behind', 'after'] as const
+  interface Seq { shapes: Shape[]; gaps: number[]; hears: typeof HEARS[number]; clicks: typeof CLICKS[number]; where: 0 | 1; stamp: 'heard' | 'lift'; spots: 1 | 2; named: boolean }
+  const each = <T,>(of: readonly T[], n: number): T[][] => n === 0 ? [[]] : each(of, n - 1).flatMap(rest => of.map(x => [...rest, x]))
+  const send = (on: Element, type: string, id: number, kind: string, x: number, made: number) => {
+    const e = at(new PointerEvent(type, { ...base, detail: type === 'click' ? 1 : 0, pointerId: id, pointerType: kind, clientX: x, clientY: 10 }), made)
+    on.dispatchEvent(e)
+    return e
+  }
+  /* plays one sequence; null where nothing is asked (BEHIND), else what is wrong with it, '' for nothing */
+  const play = (s: Seq, a: Element, b: Element): string | null => {
+    resetPresses()
+    const n = s.shapes.length, D: number[] = [], hd: number[] = [], hu: number[] = [], own: number[] = []
+    for (let k = 0; k < n; k++) D.push(k ? D[k - 1]! + s.gaps[k - 1]! : 1000)
+    const end = D[n - 1]! + 160
+    for (let k = 0; k < n; k++) { const late = s.hears === 'together' || (s.hears === 'late' && k > 0); hd.push(late ? end : D[k]!); hu.push(late ? end : D[k]! + 60) }
+    const spot = (k: number) => s.spots === 2 && k % 2 ? [b, 300] as const : [a, 10] as const
+    let behind = false, wrong = ''
+    const downed: number[] = [], lifted: number[] = []
+    const down = (k: number) => { clock = hd[k]!; send(spot(k)[0], 'pointerdown', k + 3, 'touch', spot(k)[1] + s.shapes[k]![0], D[k]!); own[k] = pressCount(); downed.push(k) }
+    const up = (k: number) => { clock = hu[k]!; send(spot(k)[0], 'pointerup', k + 3, 'touch', spot(k)[1] + s.shapes[k]![1], D[k]! + 60); lifted.push(k) }
+    const click = (k: number, heardAt: number) => {
+      if (!s.shapes[k]![2]) return
+      clock = heardAt
+      /* BEHIND: of the taps here from this one on whose lifts are heard, two neighbours the record takes for a long press and a tap */
+      const here = lifted.filter(j => j >= k && spot(j)[0] === spot(k)[0])
+      if (!s.named) for (let i = 1; i < here.length; i++) if (hu[here[i]!]! - hu[here[i - 1]!]! > 600 && D[here[i]!]! - D[here[i - 1]!]! >= 500) behind = true
+      const e = send(spot(k)[0], 'click', s.named ? k + 3 : 1, s.named ? 'touch' : 'mouse', spot(k)[1] + s.shapes[k]![s.where], s.stamp === 'lift' ? D[k]! + 60 : clock)
+      const got = pressOf(e)?.n ?? null
+      const unseen = !s.named && s.shapes.includes(MUTE)
+      if (!wrong && (unseen ? got === null || got > own[k]! : got !== own[k])) wrong = `click ${k + 1} to press ${got === null ? 'none' : got - own[0]! + 1}`
+    }
+    if (s.clicks === 'between') for (let k = 0; k < n; k++) { down(k); up(k); click(k, hu[k]!) }
+    else if (s.clicks === 'behind') { for (let k = 0; k < n; k++) { down(k); if (k) click(k - 1, hd[k]!); up(k) } click(n - 1, hu[n - 1]!) }
+    else { for (let k = 0; k < n; k++) { down(k); up(k) } for (let k = 0; k < n; k++) click(k, Math.max(...hu) + 5) }
+    return behind ? null : wrong
+  }
+  it('two, three and four taps: gaps of 0.25 and 0.7 s, slides of 0, 4 and 10 px, one 4 px aside, heard at once, late or all together, the clicks between the lifts, one behind or after them all, on one spot or two buttons, named or not', () => {
+    document.body.innerHTML = '<button id="a">a</button><button id="b">b</button>'
+    const a = document.getElementById('a')!, b = document.getElementById('b')!
+    const seqs: Seq[] = []
+    const add = (n: number, shapes: readonly Shape[], o: Partial<Seq>[], heard: readonly Seq['hears'][] = HEARS, clicked: readonly Seq['clicks'][] = CLICKS) => {
+      for (const sh of each(shapes, n)) for (const gaps of each([250, 700], n - 1)) for (const hears of heard) for (const clicks of clicked) for (const v of o)
+        seqs.push({ shapes: sh, gaps, hears, clicks, where: 1, stamp: 'heard', spots: 1, named: false, ...v })
+    }
+    const all = [STILL, ASIDE, SLID, FAR, MUTE]
+    /* (the whole set for two and three; the click given where the finger landed, or stamped with its lift, and four taps, where the orders are
+       hard: heard late, the clicks behind. 11 342 in all, about 3 s) */
+    for (const n of [2, 3]) { add(n, all, [{}]); add(n, all, [{ where: 0 }, { stamp: 'lift' }], ['late'], ['after']) }
+    add(4, [STILL, ASIDE, MUTE], [{}], HEARS, ['behind', 'after'])
+    add(4, [STILL, SLID, FAR], [{}], ['late'], ['after'])
+    for (const n of [2, 3, 4]) { add(n, [STILL, SLID], [{ spots: 2 }], HEARS, ['after']); add(n, [STILL], [{ named: true }, { named: true, spots: 2 }]) }
+    let behind = 0
+    const wrong: string[] = []
+    for (const s of seqs) {
+      const w = play(s, a, b)
+      if (w === null) behind++
+      else if (w) wrong.push(`${s.shapes.map(x => x.join('>')).join(' ')} gaps ${s.gaps} ${s.hears} ${s.clicks} where ${s.where} ${s.stamp} spots ${s.spots} named ${s.named}: ${w}`)
+    }
+    expect(wrong.slice(0, 5), `${wrong.length} of ${seqs.length} sequences wrong (${behind} BEHIND, asked nothing)`).toEqual([])
+    expect([seqs.length, behind], 'how many were asked, and how many of them BEHIND').toEqual([11342, 2358])
   })
 })

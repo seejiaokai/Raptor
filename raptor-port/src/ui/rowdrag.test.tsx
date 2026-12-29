@@ -96,6 +96,28 @@ describe('wireRowDrag', () => {
     expect(JSON.stringify(DAYS[di].allhands)).toBe(was)
   })
 
+  it('another finger taken away leaves the row in the hand (the third reads of 29 Dec 26)', () => {
+    const di = DAYS.findIndex((d: any) => (d.allhands || []).length > 1)
+    host.innerHTML = rowsHTML([`mv:p.${di}.0`, `mv:p.${di}.1`])
+    const [a, b] = [...host.querySelectorAll('.sb-grip')]
+    down(a); over(b)
+    b.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 32 }))
+    expect(host.querySelectorAll('.rowdrag,.rowdrop').length).toBe(2)
+    b.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 1 }))
+    expect(host.querySelectorAll('.rowdrag,.rowdrop').length, 'its own does not').toBe(0)
+  })
+
+  it('another finger over another row, then taken away: the row does not land where that finger was', () => {
+    const di = DAYS.findIndex((d: any) => (d.allhands || []).length > 1)
+    const was = JSON.stringify(DAYS[di].allhands)
+    host.innerHTML = rowsHTML([`mv:p.${di}.0`, `mv:p.${di}.1`])
+    const [a, b] = [...host.querySelectorAll('.sb-grip')]
+    down(a)
+    for (const t of ['pointermove', 'pointercancel']) b.dispatchEvent(new PointerEvent(t, { bubbles: true, pointerId: 32 }))
+    up()
+    expect(JSON.stringify(DAYS[di].allhands)).toBe(was)
+  })
+
   it('a drag that starts anywhere but the grip is ignored', () => {
     const di = DAYS.findIndex((d: any) => (d.allhands || []).length > 1)
     const was = JSON.stringify(DAYS[di].allhands)

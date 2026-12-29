@@ -137,4 +137,29 @@ describe('in the document viewer', () => {
     expect($('#docViewPop')).toBeTruthy()
     expect($('[data-testid="docview-placed"]')).toBeNull()
   })
+  /* THE SAME LINE BY BOTH DOORS (D629, D655; the walks of 29 Dec 26): from a file's name inside the input's window it said "Placed by Ranger for Hex" of
+     an input of three, and nothing of who had changed it since; from the List's paperclip, "for 3 people · … changed by Hex · …" */
+  it('opened by a file’s name in the input’s window it says what the List’s paperclip says: for how many, and who changed it last', async () => {
+    const [a, b, c, d] = crew(), doc = docAdd(new Blob(['x'], { type: 'image/png' }) as any).id
+    const shared: any = { iid: 'ps-7', people: [{ p: b }, { p: c }, { p: d }], type: 'Meeting', date: 'Jul 14', yr: 2026, allday: false, s: 600, e: 660, remarks: '', docIds: [doc], mod: '2026-07-04', ...stamps(a, b) }
+    INPUTS.push(shared)
+    await mount(<><InputEditor /><DocViewer /></>)
+    await act(async () => { setDocView({ row: shared }); notify() })
+    const line = () => $('[data-testid="docview-placed"]')?.textContent, title = $('#docViewTitle')!.textContent
+    expect(line(), 'the paperclip’s').toBe(`Placed by ${PEOPLE[a].cs} for 3 people · 2 Jul 26, 09:10 · changed by ${PEOPLE[b].cs} · 4 Jul 26, 08:05`)
+    await act(async () => { setDocView(null); setInpEdit(shared); notify() })
+    await click($('#inpEditPop .docopen'))
+    expect([line(), $('#docViewTitle')!.textContent]).toEqual([placedLine(shared), title])
+    /* …the people as the window has them now, saved or not */
+    await act(async () => { setDocView(null); notify() })
+    await click($(`#inpEditPop [data-pp="${d}"]`)); await click($('#inpEditPop .docopen'))
+    expect(line()).toBe(placedLine({ ...shared, people: [{ p: b }, { p: c }] }))
+  })
+  it('…and of a new input nobody has placed yet, still no such line, its headline as it was', async () => {
+    const [a] = crew(), doc = docAdd(new Blob(['x'], { type: 'image/png' }) as any).id
+    await mount(<><InputEditor /><DocViewer /></>)
+    await act(async () => { setInpEdit({ _new: true, _ctx: 'i', person: a, type: 'Meeting', date: 'Jul 16', yr: 2026, allday: false, s: 600, e: 660, remarks: '', docIds: [doc] }); notify() })
+    await click($('#inpEditPop .docopen'))
+    expect([$('[data-testid="docview-placed"]'), $('#docViewTitle')!.textContent]).toEqual([null, `${PEOPLE[a].cs} · Meeting · Jul 16`])
+  })
 })

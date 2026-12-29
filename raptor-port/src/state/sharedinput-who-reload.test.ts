@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
-/* THE ONE A SHARED INPUT WAS FIRST FILED FOR, AFTER A RELOAD ([SHARED-INPUT-WHO], 28 Dec 26; the plan
-   docs/superpowers/plans/2026-12-28-shared-input-who-plan.md §6.2). His D4665: Hex, whom Ranger filed it for alone, may still
-   change it for everyone, whoever is added, and Ranger stays its filer. That is one mark on Hex's entry (`first`), so it must be in
-   the TEXT the app saves and be read back from it: sharedinput-who.test.ts reads the records of one page life only.
+/* WHO MAY CHANGE A SHARED INPUT, AFTER A RELOAD ([SHARED-INPUT-WHO], 28 Dec 26; the plan
+   docs/superpowers/plans/2026-12-28-shared-input-who-plan.md §6.2). Everyone named in it may (his D4760, 29 Dec 26, in place of the
+   one it was first filed for, D4665) and Ranger stays its filer: who is in it, who put each in and who filed it must be in the TEXT
+   the app saves and be read back from it: sharedinput-who.test.ts reads the records of one page life only.
    Each test files by the window's own save on a real saved store, empties the page's memory and starts the app again from the
    stored rows, as main.tsx does (storage boot, hydrate, initStore), as state/grouprow-entry.test.ts does.
-   Also here: a row stored before the list of people (one `person`), which carries no mark and is read as first filed for him. */
+   Also here: a row stored before the list of people (one `person`), and one saved on 28 Dec 26 with the old mark, read by nothing now. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { INPUTS, firstOf, idsOf } from '../engine/inputs'
+import { INPUTS, idsOf } from '../engine/inputs'
 import { PEOPLE, indexCallsigns } from '../engine/people'
 import { HOOKS, storeBackend } from '../engine/hooks'
 import { stashClear } from '../engine/weekstash'
@@ -70,7 +70,8 @@ const filed = (...ids: string[]): void => {
   as('ranger')
   expect(commitInput(null, { type: 'Meeting', allday: false, half: '', start: '2026-07-21', end: '', sTime: '09:00', eTime: '10:00', title: TITLE, remarks: '', sans: null, docIds: [] }, ids), 'the premise: filed').toBe(true)
 }
-const marks = (): string[] => (the().people as Rec[]).filter(e => 'first' in e).map(e => `${e.p}:${e.first}`)
+/** who is in it, and who put each in */
+const put = (): string[] => (the().people as Rec[]).map(e => `${e.p} by ${e.by}`)
 
 beforeEach(async () => {
   vi.useFakeTimers(); vi.setSystemTime(new Date(2026, 6, 15, 9, 0, 0))
@@ -80,48 +81,48 @@ beforeEach(async () => {
 })
 afterEach(() => { HOOKS.toast = toast; _resetTimeline(); vi.useRealTimers(); emptied(); storeBackend.impl = null })
 
-describe('the mark, the filer and the right come back from the saved text (D4665)', () => {
-  it('Ranger files for Hex alone; after a reload Hex adds Outlaw; after another both still change it, Outlaw does not', async () => {
+describe('who is in it, who put each in, the filer and the right come back from the saved text (D4665, D4760)', () => {
+  it('Ranger files for Hex alone; after a reload Hex adds Outlaw; after another all three change it', async () => {
     filed(HEX)
     await reload()
-    expect([marks(), firstOf(the()), the().by]).toEqual([[`${HEX}:true`], HEX, RANGER])
+    expect([put(), the().by]).toEqual([[`${HEX} by ${RANGER}`], RANGER])
     expect(people('hex', HEX, OUTLAW)).toBe(true)
     await reload()
-    expect([idsOf(the()), marks(), the().by]).toEqual([[HEX, OUTLAW], [`${HEX}:true`], RANGER])
-    expect([may('ranger'), may('hex'), may('outlaw')]).toEqual([[true, true], [true, true], [false, false]])
+    expect([put(), the().by]).toEqual([[`${HEX} by ${RANGER}`, `${OUTLAW} by ${HEX}`], RANGER])
+    expect([may('ranger'), may('hex'), may('outlaw')]).toEqual([[true, true], [true, true], [true, true]])
     as('hex')
     expect(commitInput(the(), { ...draftOf(the()), remarks: 'room 4' }, [HEX, OUTLAW]), 'and his change saves').toBe(true)
   })
-  it('a member who files for himself: saved, and the mark is on his own entry after a load', async () => {
+  it('a member who files for himself: saved, his alone after a load', async () => {
     filed(RANGER)
     await reload()
-    expect([idsOf(the()), marks(), firstOf(the()), the().by]).toEqual([[RANGER], [`${RANGER}:true`], RANGER, RANGER])
+    expect([idsOf(the()), the().by]).toEqual([[RANGER], RANGER])
     expect([may('ranger'), may('hex')]).toEqual([[true, true], [false, false]])
   })
-  it('one filed for the two of them comes back with nobody first', async () => {
+  it('one filed for the two of them: each of them, and its filer', async () => {
     filed(HEX, OUTLAW)
     await reload()
-    expect([marks(), firstOf(the()), may('hex'), may('ranger')]).toEqual([[], null, [false, false], [true, true]])
+    expect([may('hex'), may('outlaw'), may('ranger')]).toEqual([[true, true], [true, true], [true, true]])
+  })
+  it('a row saved with the old mark of whom it was first filed for loads, changes and saves as any other (D4760, D56)', async () => {
+    filed(HEX, OUTLAW)
+    await reload(r => { r.people[0].first = true })
+    expect([may('hex'), may('outlaw')]).toEqual([[true, true], [true, true]])
+    expect(people('outlaw', OUTLAW), 'Hex taken off, his marked entry with him').toBe(true)
+    await reload()
+    expect([put(), may('hex')]).toEqual([[`${OUTLAW} by ${RANGER}`], [false, false]])
   })
 })
 
-describe('a row stored before the list of people: one person, no mark (D4665, D56)', () => {
+describe('a row stored before the list of people: one person (D4760, D56)', () => {
   const toOld = (more: Rec = {}) => (r: Rec): void => { r.person = HEX; delete r.people; delete r.leftAt; Object.assign(r, more) }
-  it('is read as first filed for its one person; his adding Outlaw gives it its list with the mark, and that is what is saved', async () => {
+  for (const [what, more] of [['', {}], [', somebody in it before him', { leftAt: { [OUTLAW]: 1 }, hand: 1 }]] as const) it(`its one person adds Outlaw, which gives it its list, and that is what is saved${what}`, async () => {
     filed(HEX)
-    await reload(toOld())
-    expect([the().person, the().people, firstOf(the()), the().by]).toEqual([HEX, undefined, HEX, RANGER])
+    await reload(toOld(more))
+    expect([the().person, the().people, the().by]).toEqual([HEX, undefined, RANGER])
     expect(people('hex', HEX, OUTLAW)).toBe(true)
     await reload()
-    expect([the().person, idsOf(the()), marks(), the().by]).toEqual([undefined, [HEX, OUTLAW], [`${HEX}:true`], RANGER])
-    expect([may('ranger'), may('hex'), may('outlaw')]).toEqual([[true, true], [true, true], [false, false]])
-  })
-  it('…and one that says somebody was in it before him makes him nobody’s first', async () => {
-    filed(HEX)
-    await reload(toOld({ leftAt: { [OUTLAW]: 1 }, hand: 1 }))
-    expect(firstOf(the())).toBeNull()
-    expect(people('hex', HEX, OUTLAW)).toBe(true)
-    await reload()
-    expect([marks(), may('hex'), may('ranger')]).toEqual([[], [false, false], [true, true]])
+    expect([the().person, put(), the().by]).toEqual([undefined, [`${HEX} by ${RANGER}`, `${OUTLAW} by ${HEX}`], RANGER])
+    expect([may('ranger'), may('hex'), may('outlaw')]).toEqual([[true, true], [true, true], [true, true]])
   })
 })
