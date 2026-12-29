@@ -222,7 +222,7 @@ On a phone "+ Add a person" is scrolled away with the page's head: the host's fi
 | the same without the third tap | not suspended, 2 of 2 | the same |
 | every press of the table before this one, both sizes | - | 78 of 78 as ruled; "Suspend" and the card as before |
 
-**Checks on it:** the build and types, no error; the code check, no new finding; the wide run of the 105 test files that use this code: WIDE-RUN.
+**Checks on it:** the build and types, no error; the code check, no new finding; the wide run of the 105 test files that use this code: 3,338 tests passed, 4 skipped by their own conditions (GitHub's runs 52623149490, 52623825123, 52625286920, 52626354894, 52624643854, 52624654888).
 
 ## The Filter's walk, sized (D607; 30 Dec 26, before it starts)
 1. **The type of change: C and G.** C: what a press beside the open Filter does, and one at its spot for half a second after. G: nothing is saved in a new way, but a miss suspends, refuses or opens a person nobody meant. The question cards' code is shared by it. WALK, medium risk.
