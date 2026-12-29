@@ -10,7 +10,8 @@
 
    HOW A CLICK FINDS ITS PRESS (`owner`; the one place that says it). By the number the browser gives it, where that is a finger's or a pen's, WHATEVER
    KIND THE CLICK CALLS ITSELF: Chromium says touch, his iPhone says mouse, and on both each touch has a number of its own and its click carries it
-   (measured on his iPhone, 29 Dec 26, 6 of 6). Then nothing is guessed, and a press that makes no click is given none. Only where a press here has the
+   (measured on his iPhone, 29 Dec 26, 6 of 6). Then nothing of a click is guessed, and a press that makes no click is given none (the mouse press
+   before a click has no number on any browser: that one is still found by its place). Only where a press here has the
    click's very number and kind, a real mouse's, is a finger of that number not meant. Playwright's WebKit calls a finger's click the mouse's, number 1,
    which no finger there has (18 of 18), and a made-up click names nothing: then, and where the number is one no press had, it is a press at the
    click's own place, made before it and still waiting for a click: a best guess, made in THREE STEPS THAT NEVER MIX. (Four mends in a night each chose among the presses first and followed their order among what was left:
@@ -33,7 +34,7 @@
    press go down hears it end, as a press taken away: a lift that never came left a puck in the air, and a window's drag held.
 
    COSTS: a few comparisons over at most KEEP records at a press's down, lift, cancel and click; nothing on a move, a scroll or a drag
-   (docs/performance.md Part 1). WHO ASKS: the Leave War grid's guard (leavewar/ui/gridguard.ts), the question cards (AskCard.tsx), the app's one Escape
+   (docs/performance.md Part 1). WHO ASKS: the Leave War grid's guard (leavewar/ui/gridguard.ts), the question cards (AskCard.tsx), the schedule's text boxes (textedit.ts), the app's one Escape
    list (sheetfocus.ts, which press closed a thing). */
 import { madeAt } from './madeat'
 

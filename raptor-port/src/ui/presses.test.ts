@@ -117,6 +117,13 @@ describe('a click that carries its finger\'s own number and calls itself a mouse
     tap(-11); tap(-13)
     expect([ios(-11), ios(-11), ios(-13)]).toEqual([-11, null, -13])
   })
+  /* (the fresh Opus's read of 29 Dec 26: held by no test. Passed over, the second tap would not be refused) */
+  it('one named out of its order passes no other over: those between still wait', () => {
+    tap(-9); tap(-11); tap(-13); ios(-13)
+    let later: number[] = []
+    ios(-9, 10, () => { later = pressesSince(pressNow()!).map(p => p.id) })
+    expect(later).toEqual([-11])
+  })
   it('a number used again: the press that waits', () => {
     const n: (number | undefined)[] = []
     for (const _ of [1, 2]) { tap(-11); ios(-11, 10, e => { n.push(pressOf(e)?.n) }); clock += 700 }

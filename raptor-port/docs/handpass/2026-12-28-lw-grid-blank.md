@@ -305,3 +305,12 @@ Cannot apply: 8, 9, 15, 23, 23b, 24, 27, 31, 33, 34, 37 to 41, 47 (nothing new t
 
 - **The four, seen again by the host on both builds** and filed with their cure, [LW-DOUBLETAP-LEFTOVERS] 16: Approvals' "Pick dates…" closed by a double tap decides somebody's leave; a ☰ line under the open squadron list opens the next line's page (the only one met as his iPhone makes its taps, on a busy page); the board's ✓ twice opens the bell; an In-time line's ✕ twice takes two lines.
 - **As his iPhone makes them, quick repeats on one spot count once** (11 typed fast gives 1; three quick Undos, one step): the phone's own, the same on both builds, and only his phone can show it.
+
+**The two code reads, after the walk** (medium risk: one Astra, one fresh Opus, thinking high, each blind to the walks and to the other; on `src/` as at `bbc8b21b46`; reports `D:/raptor-work/656/read/code-astra-report.md`, `code-opus-report.md`). Every claim run by the host as a test, on this build and on the older record:
+- **The Opus: the change sound.** One behaviour held by no test: added, it fails on the older record. Comments no longer true: corrected. Its two faults are the older ones the walk met, filed; the one it feared on his iPhone (a line's own Approve tapped twice under the open calendar) pressed by the host: nobody decided, 0 of 3 (`walk/host/pick.mjs`).
+- **Astra: two claimed as new, both true as tests, neither one a person can meet.** A pen that uses one number again and again, on a browser whose clicks say mouse: no such device known; Chromium's own pen did it before too. A refused tap, another tap, then the refused one's text box again, all inside 0.6 s: one more tap needed, on Chromium phones before too. Two older ones by reading. All filed, [LW-DOUBLETAP-LEFTOVERS] 16. So nothing of the app changed after the walk but comments, and nothing is walked again.
+- **D4597's stop was not met:** where a press has a number of its own, as his iPhone gives it, every click found its press.
+
+**Gates of this part.** On his PC, one file at a time: `presses` 57, `doubletap-busy` 52, `askcard-second-down-first` 22, `msq-input-answers-double-tap` 39; types and the code check clean. GitHub's full check green on `bbc8b21b46` (run 52533419389), quick checks on the saves after it; **the last full check is the pull request's own: read it there.**
+
+**Not checked:** a real iPhone on this build (his look: quick double taps); an iPad with its pen; WebKit but for ten scenarios; the older faults' cure (filed). **Guide:** no route needed, nothing new to press.
