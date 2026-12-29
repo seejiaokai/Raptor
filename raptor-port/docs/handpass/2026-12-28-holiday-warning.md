@@ -162,6 +162,11 @@ Medium risk (D4341): one Astra and one fresh Opus a round, blind to each other a
 
 **NEW, found by the Opus's design and measured by the host: a computer's scroll bar.** At 1536 x 864 with the bars showing, the amber box brought the bar and Save slid 15 px to the left, the dates 4 to 6 (D4741). Test browsers hide their bars, so no walk had seen it (lesson 6 of the order's §7.11 says to show them). Cured in `277cbab900`, red first: the form keeps one width, 351 px, the bar's 15 beside it; the form is 3 px narrower on a computer, a phone untouched.
 
+**Round 9, the cures of chats 651 and 652 alone** (`670e9958fe` against `711a3d8e61`, 29 Dec 26, one Astra and one fresh Opus, blind; briefs and reports `D:/raptor-work/652/reads/`): the fresh Opus: may go live, three small tests first; **Astra: not yet. Both its finds measured true by the host** (`D:/raptor-work/652/look/narrow.mjs`):
+(a) **the scroll bar's cure falls short:** in a computer's window 620 px wide or less the bar still pushes Save, On grid and the dates 15 px to the left as the amber box comes (measured at 620 and 500; still at 640);
+(b) **the form dragged low:** a phone on its side, 874 x 402, the form's top at 180: the messages take 102 of the 101 px there are, and no box or date can be reached (D4746 says every one can); the same root as the walk's U1 on a computer (1536 x 700, top at 456: 54 px more said than there is room for). Both go by the screen's size, not by the form's own window.
+By D4340 (a cure that fell short once) a fresh Fable finds the cause and redesigns both together: its brief `D:/raptor-work/652/reads/brief-FB-9.md`. The Opus: what `keptClear` answers is the same for every other window's foot, listed one by one; four lines no test held: cases added, each seen to fail with its line broken; under 332 px high "Keep editing" has less room than the box is tall: left as it is, by arithmetic only.
+
 **Set aside, with a test that says so:** a short form that is none ("#") does not silence the green line: it is one box to put right, and the same Save goes through a moment later on the same days.
 
 ## 9. Not walked, and why

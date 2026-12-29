@@ -220,6 +220,8 @@ describe('row 5, the holiday window (D3413, 142 A): fixed to the screen 96 to 65
     ['where only 50 is clear above what is said: whole all the same, 4 clear on either side', 320, 362, 276, 190],
     ['where 60 is clear: still 9 on either side', 320, 362, 271, 200],
     ['where 62 is clear: the usual 10', 320, 362, 270, 202],
+    ['above the body’s head, 50 clear (he had swiped down to the dates): the same 4', 90, 132, 46, 190],
+    ['where 30 is clear, less than the box: its top at the head, never above it', 320, 362, 280, 170],
   ])('the short name %s', async (_where, top, bottom, to, said) => {
     await app('hunter'); await OPEN.holiday!.open()
     await typeIn('[data-testid="hol-short"]', 'FD')
