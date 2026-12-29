@@ -70,8 +70,13 @@ export function followPeople(seen: readonly string[], live: readonly string[], m
 /** may he pick someone other than himself for this kind at all? (an admin: yes; a member: a kind he may file for others) */
 export const mayPickOthers = (type: any): boolean => canEditOwn() || mayFileInputFor('\u0000another', type)
 
+/** WHAT A PRESS IN THE PICKER SAYS, where it says more than the faces do: 'switch' — "Several people", which names nobody; 'out' — "Take ALL
+ *  AVAIL out", which names who goes; 'only' — "Keep Hex only", "File it for me only", which name who alone stays. The question before
+ *  people come off goes by it (ui/takeoff-model.ts switchDrops; his D4761). */
+export type PickPress = 'switch' | 'out' | 'only'
+
 /** What is wrong with the people picked for this kind, and the one press that corrects it — or null. */
-export function pickProblem(people: readonly string[], several: boolean, type: any, phWhy?: (id: string) => string): { why: string; fix: string[]; fixLabel: string } | null {
+export function pickProblem(people: readonly string[], several: boolean, type: any, phWhy?: (id: string) => string): { why: string; fix: string[]; fixLabel: string; says: PickPress } | null {
   const mine = me()
   /* A PLACEHOLDER PICKED ([INPUT-ALL-AVAIL]; one of an input's people since step 3 of the one-rule build — D750, D753).
      Where this input cannot hold one — a kind it may not carry, or longer than a day (`phWhy`, where the caller knows
@@ -80,23 +85,23 @@ export function pickProblem(people: readonly string[], several: boolean, type: a
      of them (D753), however that came about. */
   const phs = people.filter(p => isSpecial(p))
   const ph = phs[0]
-  if (phs.length > 1) return { why: shapeProblem({ type, people: people.map(p => ({ p })) }) || `This input already has ${cs(ph)}`, fix: people.filter(p => p !== phs[1]), fixLabel: `Take ${cs(phs[1])} out` }
+  if (phs.length > 1) return { why: shapeProblem({ type, people: people.map(p => ({ p })) }) || `This input already has ${cs(ph)}`, fix: people.filter(p => p !== phs[1]), fixLabel: `Take ${cs(phs[1])} out`, says: 'out' }
   if (ph != null) {
     const why = phWhy ? phWhy(ph) : placeholderProblem({ person: ph, type })
-    if (why && people.length > 1) return { why, fix: people.filter(p => p !== ph), fixLabel: `Take ${cs(ph)} out` }
+    if (why && people.length > 1) return { why, fix: people.filter(p => p !== ph), fixLabel: `Take ${cs(ph)} out`, says: 'out' }
     /* the one press is a MEMBER's ("File it for me only" — what he may always do); an admin is offered none: he
        picks the name it is really for from the list (Astra's scenario design, 9 Oct 26 — the admin was being offered
        to file another kind's input for HIMSELF) */
-    if (why) return { why, fix: !canEditOwn() && mine != null ? [mine] : [], fixLabel: 'File it for me only' }
+    if (why) return { why, fix: !canEditOwn() && mine != null ? [mine] : [], fixLabel: 'File it for me only', says: 'only' }
   }
   if (several && people.length > 1 && !mayFileGroup(type)) {
     if (canEditOwn()) return {
       why: `${isUpchit(type) ? 'An upchit' : needsDoc(type) ? 'A medical entry' : 'This'} is filed for one person at a time — each needs its own document`,
-      fix: [people[0]], fixLabel: `Keep ${cs(people[0])} only`,
+      fix: [people[0]], fixLabel: `Keep ${cs(people[0])} only`, says: 'only',
     }
-    return { why: fileForOtherRefusal(type), fix: mine != null ? [mine] : [people[0]], fixLabel: 'File it for me only' }
+    return { why: fileForOtherRefusal(type), fix: mine != null ? [mine] : [people[0]], fixLabel: 'File it for me only', says: 'only' }
   }
   const other = people.find(p => !isSpecial(p) && !mayFileInputFor(p, type))
-  if (other != null && !canEditOwn()) return { why: fileForOtherRefusal(type), fix: mine != null ? [mine] : [], fixLabel: 'File it for me only' }
+  if (other != null && !canEditOwn()) return { why: fileForOtherRefusal(type), fix: mine != null ? [mine] : [], fixLabel: 'File it for me only', says: 'only' }
   return null
 }

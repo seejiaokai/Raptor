@@ -1,13 +1,13 @@
 // @vitest-environment jsdom
 /* WHO MAY CHANGE A SHARED INPUT, SAID ON SCREEN ([SHARED-INPUT-WHO], 28 Dec 26; the plan
-   docs/superpowers/plans/2026-12-28-shared-input-who-plan.md §5, §6.9). His rulings: D4665 — an input first filed for Hex alone
-   may still be changed or deleted for everyone by Hex, whoever is added; D4666 — then everyone else reads "Only Hex, Ranger
-   (who filed it) or an admin can change this for everyone."; every other case keeps the words it had.
-   The rule itself: state/sharedinput-who.test.ts. The world: test-support/shareddelete-bell-kit.ts. */
+   docs/superpowers/plans/2026-12-28-shared-input-who-plan.md §5, §6.9). His rulings: D4760 (29 Dec 26) — everyone named in it may
+   change or delete it for everyone; D4761 (drawing 13, in place of D4666's sentence) — one not in it reads "Only Ranger (who filed
+   it), the people named in it or an admin can change this."
+   The rule itself: state/sharedinput-keeps.test.ts, sharedinput-who.test.ts. The world: test-support/shareddelete-bell-kit.ts. */
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { withThird, signInAs, ACCT, PID } from '../test-support/msq-world'
-import { AVAIL, DRIFTER, HEX, HUNTER, OUTLAW, RANGER, TALLY, added, draft, filed, iid, people, the } from '../test-support/shareddelete-bell-kit'
+import { ALL, AVAIL, DRIFTER, HEX, HUNTER, LEAVE, OUTLAW, RANGER, TALLY, added, draft, filed, iid, people, the } from '../test-support/shareddelete-bell-kit'
 import { $, app, press, tid, guardTeardown } from '../test-support/msq-guard-testkit'
 import { INPUTS, idsOf } from '../engine/inputs'
 import { HOOKS } from '../engine/hooks'
@@ -27,8 +27,9 @@ withThird()
 beforeEach(() => { NOTICES.length = 0 })
 afterEach(async () => { vi.restoreAllMocks(); await guardTeardown() })
 const inIt = (): string[] => idsOf(the()).map(String)
-const BOTH = 'Only Hex, Ranger (who filed it) or an admin can change this for everyone.'
-const foot = (): string => sharedRefusal([the()], 'change this for everyone')
+const foot = (): string => sharedRefusal(the(), 'change')
+const can = (who: string): string => `Only ${who} an admin can change this.`
+const LL = 'This is LL, so only an admin can change it for everyone.'
 /** Saber changes this man's sign-in */
 const account = (pid: string, patch: Parameters<typeof updateAccount>[1]): void => {
   signInAs('saber')
@@ -37,66 +38,68 @@ const account = (pid: string, patch: Parameters<typeof updateAccount>[1]): void 
 }
 const switchOff = (): void => { signInAs('saber'); setMembersFile(false); notify() }
 
-describe('the sentence (D4666)', () => {
-  it('Hex first, Ranger its filer: both are named, whoever added the others', () => {
-    for (const by of ['ranger', 'hex', 'saber'] as const) {
-      filed('ranger', [HEX]); added(by, [OUTLAW])
-      signInAs('outlaw')
-      expect(foot(), `added by ${by}`).toBe(BOTH)
+describe('the sentence, read by Outlaw, who is not in it (D4761, drawing 13)', () => {
+  const read = (by: string, list: readonly string[]): string => { filed(by, list); signInAs('outlaw'); return foot() }
+  it('whoever filed it first, then the people named in it; ALL AVAIL beside them changes nothing', () => {
+    for (const list of [[HEX, TALLY], [HEX, TALLY, DRIFTER], [HEX, TALLY, AVAIL]]) expect(read('ranger', list), `${list}`).toBe(can('Ranger (who filed it), the people named in it or'))
+  })
+  it('its filer named in it too, or an admin: the people named in it alone', () => {
+    expect(read('ranger', [RANGER, HEX, TALLY])).toBe(can('the people named in it or'))
+    expect(read('saber', [HEX, TALLY])).toBe(can('the people named in it or'))
+  })
+  it('one person named, beside ALL AVAIL: by callsign, before whoever filed it', () => {
+    expect(read('ranger', [HEX, AVAIL])).toBe(can('Hex, Ranger (who filed it) or'))
+    expect(read('ranger', [RANGER, AVAIL]), 'he filed it himself').toBe(can('Ranger or'))
+    expect(read('saber', [HEX, ALL]), 'an admin filed it').toBe(can('Hex or'))
+  })
+  it('nobody named: whoever filed it, or an admin alone where an admin did', () => {
+    expect(read('ranger', [AVAIL])).toBe(can('Ranger (who filed it) or'))
+    expect(read('saber', [AVAIL])).toBe('Only an admin can change this.')
+    /* …and with no filer on record */
+    filed('ranger', [AVAIL]); signInAs('saber')
+    expect(writeInputs(() => { delete the().by })).toBe(true)
+    signInAs('outlaw')
+    expect(foot()).toBe('Only whoever filed it or an admin can change this.')
+  })
+  it('whoever filed it suspended or archived is left out (D2947)', () => {
+    filed('ranger', [HEX, TALLY]); account(RANGER, { on: false }); signInAs('outlaw')
+    expect(foot(), 'suspended').toBe(can('the people named in it or'))
+    filed('hex', [AVAIL]); account(HEX, { on: false }); signInAs('outlaw')
+    expect(foot(), 'nobody named').toBe('Only an admin can change this.')
+    signInAs('saber'); expect(updateAccount(accountOfPid(RANGER)!.id, { on: true })).toBeNull()
+    filed('ranger', [TALLY, AVAIL]); signInAs('saber'); expect(archivePerson(RANGER).bad).toBeNull(); signInAs('outlaw')
+    expect(foot(), 'archived, one named').toBe(can('Tally or'))
+  })
+  it('one named who is an admin, or can no longer sign in, is not counted among those who can', () => {
+    expect(read('ranger', [HUNTER, AVAIL])).toBe(can('Ranger (who filed it) or'))
+    expect(read('ranger', [HUNTER, HEX])).toBe(can('Hex, Ranger (who filed it) or'))
+    filed('ranger', [HEX, TALLY]); account(HEX, { on: false }); signInAs('outlaw')
+    expect(foot(), 'Hex suspended').toBe(can('Tally, Ranger (who filed it) or'))
+  })
+  it('one who has no sign-in at all is named, as in a one-person input’s sentence', () => {
+    expect(accountOfPid(TALLY), 'the premise').toBeUndefined()
+    expect(read('ranger', [TALLY, AVAIL])).toBe(can('Tally, Ranger (who filed it) or'))
+  })
+  it('the kind comes first, whoever filed it and whoever reads it; then the switch, the same', () => {
+    for (const [by, start] of [['ranger', '2026-07-21'], ['saber', '2026-07-22']] as const) {
+      filed(by, [HEX, TALLY], { start }); switchOff()
+      for (const who of ['hex', 'ranger', 'outlaw']) { signInAs(who); expect(foot(), `${by}: ${who}`).toBe(FILING_OFF) }
+      expect(people('saber', [HEX, TALLY], LEAVE)).toBe(true)
+      for (const who of ['hex', 'ranger', 'outlaw']) { signInAs(who); expect(foot(), `${by}: ${who}`).toBe(LL) }
+      signInAs('saber'); setMembersFile(true)
+      for (const who of ['hex', 'ranger', 'outlaw']) { signInAs(who); expect(foot(), `${by}: ${who}, the switch on`).toBe(LL) }
     }
   })
-  it('its filer is left out where he is an admin, is suspended, or has been archived: "Only Hex or an admin can …"', () => {
-    const HEXONLY = 'Only Hex or an admin can change this for everyone.'
-    filed('saber', [HEX]); added('hex', [OUTLAW]); signInAs('outlaw')
-    expect(foot(), 'an admin filed it').toBe(HEXONLY)
-    filed('ranger', [HEX]); added('hex', [OUTLAW]); account(RANGER, { on: false }); signInAs('outlaw')
-    expect(foot(), 'suspended').toBe(HEXONLY)
-    signInAs('saber'); expect(updateAccount(accountOfPid(RANGER)!.id, { on: true })).toBeNull(); expect(archivePerson(RANGER).bad).toBeNull(); signInAs('outlaw')
-    expect(foot(), 'archived').toBe(HEXONLY)
-  })
-  it('Hex his own filer is named once, in the words of today; so is an input first filed for several', () => {
-    filed('hex', [HEX]); added('hex', [OUTLAW]); signInAs('outlaw')
-    expect(foot()).toBe('Only Hex — who filed it — or an admin can change this for everyone')
-    filed('ranger', [HEX, TALLY]); signInAs('hex')
-    expect(foot()).toBe('Only Ranger — who filed it — or an admin can change this for everyone')
-    filed('ranger', [HEX, AVAIL]); added('ranger', [OUTLAW]); signInAs('hex')
-    expect(foot(), 'filed with ALL AVAIL beside him').toBe('Only Ranger — who filed it — or an admin can change this for everyone')
-  })
-  it('Hex suspended, or out of it, or Outlaw in his place: today’s words, naming Ranger alone', () => {
-    const RANGERS = 'Only Ranger — who filed it — or an admin can change this for everyone'
-    filed('ranger', [HEX]); added('hex', [OUTLAW]); account(HEX, { on: false }); signInAs('outlaw')
-    expect(foot(), 'suspended').toBe(RANGERS)
-    account(HEX, { on: true })
-    filed('ranger', [HEX]); added('hex', [OUTLAW, TALLY]); expect(people('hex', [OUTLAW, TALLY])).toBe(true); signInAs('outlaw')
-    expect(foot(), 'out of it').toBe(RANGERS)
-    filed('ranger', [HEX]); expect(people('saber', [OUTLAW])).toBe(true); added('saber', [TALLY]); signInAs('hex')
-    expect(foot(), 'Outlaw in his place').toBe(RANGERS)
-  })
-  it('the first an admin himself: "an admin" says it, so today’s words stand', () => {
-    filed('ranger', [HUNTER]); added('ranger', [OUTLAW]); signInAs('outlaw')
-    expect(foot()).toBe('Only Ranger — who filed it — or an admin can change this for everyone')
-  })
-  it('the first a man who has no sign-in is named, as in a one-man input’s sentence', () => {
-    filed('ranger', [TALLY]); added('ranger', [OUTLAW]); signInAs('outlaw')
-    expect(accountOfPid(TALLY), 'the premise').toBeUndefined()
-    expect(foot()).toBe('Only Tally, Ranger (who filed it) or an admin can change this for everyone.')
-  })
-  it('the kind and the switch come first, for Hex too: "This is LL …", and that filing for others is off', () => {
-    filed('ranger', [HEX]); added('hex', [OUTLAW])
-    switchOff()
-    for (const who of ['hex', 'ranger', 'outlaw']) { signInAs(who); expect(foot(), who).toBe(FILING_OFF) }
-    signInAs('saber'); setMembersFile(true)
-    expect(commitInput(the(), { ...draftOf(the()), type: 'LL', allday: true, half: '', sTime: '', eTime: '', title: '' }, [HEX, OUTLAW])).toBe(true)
-    for (const who of ['hex', 'ranger', 'outlaw']) { signInAs(who); expect(foot(), who).toBe('This is LL, so only an admin can change it for everyone') }
-  })
-  it('an input an admin filed, the switch off: Hex reads that the switch is off, Outlaw that Saber filed it', () => {
-    filed('saber', [HEX]); added('hex', [OUTLAW]); switchOff()
-    signInAs('hex'); expect(foot()).toBe(FILING_OFF)
-    signInAs('outlaw'); expect(foot()).toBe('Only Saber — who filed it — or an admin can change this for everyone')
+  it('each act in its own words, whole', () => {
+    const all = (): string[] => (['change', 'delete', 'move'] as const).map(a => sharedRefusal(the(), a))
+    filed('ranger', [HEX, TALLY]); signInAs('outlaw')
+    expect(all()).toEqual(['change this', 'delete this input', 'move this'].map(a => `Only Ranger (who filed it), the people named in it or an admin can ${a}.`))
+    expect(people('saber', [HEX, TALLY], LEAVE)).toBe(true); signInAs('hex')
+    expect(all()).toEqual(['change', 'delete', 'move'].map(a => `This is LL, so only an admin can ${a} it for everyone.`))
   })
 })
 
-describe('a filer who holds no right in the input’s squadron any more is not named, in any of these sentences (D2944, D2947, D4666; the code reads of 28 Dec 26)', () => {
+describe('a filer who holds no right in the input’s squadron any more is not named, in any of these sentences (D2944, D2947, D4761; the code reads of 28 Dec 26)', () => {
   const one = (): string => oneManRefusal(the(), 'change this')
   /** Saber gives or ends 142's Plan, and the role it needs, on the sign-in of Osprey, 149's man */
   const osprey = (role: 'admin' | 'main', u142: 'plan' | 'none'): void => {
@@ -109,22 +112,22 @@ describe('a filer who holds no right in the input’s squadron any more is not n
     osprey('admin', 'plan'); filed('osprey', list)
     expect(String(the().by), 'the premise').toBe(PID.osprey)
   }
-  it('made a member again, his Plan ended: the shared sentence names Hex and an admin; with nobody first, an admin alone', () => {
-    byOsprey([HEX]); added('hex', [OUTLAW]); osprey('main', 'none'); signInAs('outlaw')
-    expect(foot()).toBe('Only Hex or an admin can change this for everyone.')
+  it('made a member again, his Plan ended: the shared sentence names those named and an admin; with nobody named, an admin alone', () => {
+    byOsprey([HEX, AVAIL]); osprey('main', 'none'); signInAs('outlaw')
+    expect(foot()).toBe(can('Hex or'))
     byOsprey([HEX, TALLY]); signInAs('outlaw')
-    expect(foot(), 'while he holds Plan').toBe('Only Osprey — who filed it — or an admin can change this for everyone')
+    expect(foot(), 'while he holds Plan he is an admin').toBe(can('the people named in it or'))
     osprey('main', 'none'); signInAs('outlaw')
-    expect(foot()).toBe('Only an admin can change this for everyone')
+    expect(foot()).toBe(can('the people named in it or'))
     /* for ALL AVAIL alone it is the squadron's he had picked, which its stamp says */
     osprey('admin', 'plan'); signInAs('osprey'); enterSquadron('u142')
     const had = new Set(INPUTS.map(r => r.iid))
     expect(commitInput(null, draft(), [AVAIL])).toBe(true)
     const all = INPUTS.find(r => !had.has(r.iid))
-    const said = (): string => { signInAs('outlaw'); return sharedRefusal([all], 'change this for everyone') }
-    expect([all?.u, said()]).toEqual(['u142', 'Only Osprey — who filed it — or an admin can change this for everyone'])
+    const said = (): string => { signInAs('outlaw'); return sharedRefusal(all, 'change') }
+    expect([all?.u, said()]).toEqual(['u142', 'Only an admin can change this.'])
     osprey('main', 'none')
-    expect(said()).toBe('Only an admin can change this for everyone')
+    expect(said()).toBe('Only an admin can change this.')
   })
   it('…and the one-person sentence the same', () => {
     byOsprey([HEX]); osprey('main', 'none'); signInAs('outlaw')
@@ -132,24 +135,25 @@ describe('a filer who holds no right in the input’s squadron any more is not n
   })
   it('still an admin, of 149 alone: he is no admin of this one either', () => {
     byOsprey([HEX, TALLY]); osprey('admin', 'none'); signInAs('outlaw')
-    expect(foot()).toBe('Only an admin can change this for everyone')
+    expect(foot()).toBe(can('the people named in it or'))
   })
-  it('with the members’ switch off as well: it is not the switch that stops him', () => {
+  /* (it said "only an admin", for the switch was not what stopped its FILER; it is what stops everyone named in it, D4760) */
+  it('with the members’ switch off as well: the switch is said, for it stops everyone named', () => {
     byOsprey([HEX, TALLY]); osprey('main', 'none'); switchOff(); signInAs('outlaw')
-    expect(foot()).toBe('Only an admin can change this for everyone')
+    expect(foot()).toBe(FILING_OFF)
   })
-  it('a filer who never had a sign-in is said as before; Ranger, 142’s own, is named by both', () => {
+  it('a filer who never had a sign-in is named; Ranger, 142’s own, is named by both', () => {
     filed('ranger', [HEX, TALLY]); signInAs('saber')
     expect(writeInputs(() => { the().by = DRIFTER })).toBe(true)
     expect(accountOfPid(DRIFTER), 'the premise').toBeUndefined()
     signInAs('outlaw')
-    expect(foot()).toBe('Only Drifter — who filed it — or an admin can change this for everyone')
+    expect(foot()).toBe(can('Drifter (who filed it), the people named in it or'))
     filed('ranger', [HEX]); signInAs('outlaw')
     expect(one()).toBe('Only Hex, Ranger (who filed it) or an admin can change this.')
   })
 })
 
-describe('every door says it (D4666), and Hex is stopped at none (D4665)', () => {
+describe('every door says it (D4761), and nobody named in it is stopped at any (D4760)', () => {
   const DAY = '2026-07-21', NEXT = '2026-07-22'
   it('a save, a delete and a drag by a man who may not: the note, the verb the door’s own', () => {
     filed('ranger', [HEX]); added('hex', [TALLY]); signInAs('outlaw')
@@ -157,10 +161,10 @@ describe('every door says it (D4666), and Hex is stopped at none (D4665)', () =>
     expect(commitInput(the(), { ...draftOf(the()), remarks: 'x' }, [HEX, TALLY])).toBe(false)
     expect(removeInput(the())).toBe(false)
     expect(commitChipMove({ kind: 'input', iid: iid() }, DAY, NEXT)).toBe(false)
-    expect(say.mock.calls.map(c => String(c[0]))).toEqual(['change', 'delete', 'move'].map(v => `Only Hex, Ranger (who filed it) or an admin can ${v} this for everyone.`))
+    expect(say.mock.calls.map(c => String(c[0]))).toEqual(['change this', 'delete this input', 'move this'].map(v => `Only Ranger (who filed it), the people named in it or an admin can ${v}.`))
   })
-  it('Hex, first and in it with Outlaw: his drag moves it for both', () => {
-    filed('ranger', [HEX]); added('hex', [OUTLAW]); signInAs('hex')
+  it('Outlaw, added by Hex: his drag moves it for both', () => {
+    filed('ranger', [HEX]); added('hex', [OUTLAW]); signInAs('outlaw')
     expect(commitChipMove({ kind: 'input', iid: iid() }, DAY, NEXT)).toBe(true)
     expect([the().date, inIt(), String(the().by)]).toEqual(['Jul 22', [HEX, OUTLAW], RANGER])
   })
@@ -169,11 +173,16 @@ describe('every door says it (D4666), and Hex is stopped at none (D4665)', () =>
     await act(async () => { setInpEdit(the()); notify() })
   }
   const key = async (el: Element, k: string) => act(async () => { el.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true })) })
-  it('the window: Outlaw reads it at the foot, once stopped by one full stop, with "Take me out"; Hex has Save and Delete', async () => {
-    filed('ranger', [HEX]); added('hex', [OUTLAW])
+  it('the window: Outlaw, not in it, reads it at the foot, stopped by one full stop; Tally’s and Hex’s has Save and Delete; a leave says why, with "Take me out"', async () => {
+    filed('ranger', [HEX, TALLY])
     await app('outlaw' as Parameters<typeof app>[0]); await open()
-    expect([tid('inped-ro')?.textContent, $('#inpEditSave'), $('#inpEditDel'), !!tid('inped-takeout')]).toEqual([BOTH, null, null, true])
+    expect([tid('inped-ro')?.textContent, $('#inpEditSave'), $('#inpEditDel'), tid('inped-takeout')]).toEqual([can('Ranger (who filed it), the people named in it or'), null, null, null])
     await guardTeardown()
+    expect(people('saber', [HEX, TALLY], LEAVE)).toBe(true)
+    await app('hex' as Parameters<typeof app>[0]); await open()
+    expect([tid('inped-ro')?.textContent, $('#inpEditSave'), $('#inpEditDel'), !!tid('inped-takeout')]).toEqual([LL, null, null, true])
+    await guardTeardown()
+    filed('ranger', [TALLY, HEX])
     await app('hex' as Parameters<typeof app>[0]); await open()
     expect([tid('inped-ro'), !!$('#inpEditSave'), !!$('#inpEditDel')]).toEqual([null, true, true])
     await press($('#inpEditDel'), 'Delete')
@@ -192,13 +201,13 @@ describe('every door says it (D4666), and Hex is stopped at none (D4665)', () =>
     await app('outlaw' as Parameters<typeof app>[0]); await day()
     const say = vi.spyOn(HOOKS, 'toast'); say.mockClear()
     await key(line(), 'Delete')
-    expect(say.mock.calls.map(c => String(c[0]))).toEqual(['Only Hex, Ranger (who filed it) or an admin can delete this for everyone.'])
+    expect(say.mock.calls.map(c => String(c[0]))).toEqual(['Only Ranger (who filed it), the people named in it or an admin can delete this input.'])
     await guardTeardown()
     await app('hex' as Parameters<typeof app>[0]); await day(); await key(line(), 'Delete')
     expect(tid('idy-ask')?.querySelector('.askcard-q')?.textContent).toBe('Delete this input for both people?')
   })
-  it('the document viewer offers "Edit input" to Hex, not to Outlaw (D4665)', async () => {
-    filed('ranger', [HEX]); added('hex', [OUTLAW])
+  it('the document viewer offers "Edit input" to Hex, named second, not to Outlaw, who is not in it (D4760)', async () => {
+    filed('ranger', [TALLY, HEX])
     for (const [who, offered] of [['hex', true], ['outlaw', false]] as const) {
       await app(who as Parameters<typeof app>[0])
       await act(async () => { setDocView({ row: the() } as Parameters<typeof setDocView>[0]); notify() })

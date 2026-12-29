@@ -186,12 +186,13 @@ describe('the counts — on a day that earns no OIL (D736; the plan\'s T5) (GI16
     expect(waiting()).toBe(0)
   })
 
-  it('WHOM IT WAS FIRST FILED FOR is kept on his entry and shown nowhere: the mark itself waits for nothing and leaves the names signed; one person added is that one change, its line and its history the same with the mark and without (D4665, D736)', async () => {
+  it('WHOM IT WAS FIRST FILED FOR is kept nowhere (D4760, in D4665’s place): everyone named changes it, so no mark says who; one an older save still carries waits for nothing and leaves the names signed, and one person added is that one change, its line and its history the same with it and without (D736)', async () => {
     const run = async (marked: boolean) => {
       resetWorld(); await boot(); fileOne('rocky'); publish(WED)
-      expect(rec().people[0].first, 'the premise: filed for him alone').toBe(true)
+      expect(idsOf(rec()), 'the premise: filed for him alone').toEqual(['rocky'])
+      expect('first' in rec().people[0], 'no mark is kept').toBe(false)
       sign(WED); for (const k of ['cur', 'sked', 'plan', 'appr']) signBindOf(WED)[k] = currentBind(WED)
-      if (!marked) delete rec().people[0].first            // the live record as one saved before the mark was kept; the issued copy has it
+      if (marked) rec().people[0].first = true             // the live record as one saved while the mark was kept; the issued copy has none
       expect([waiting(), signMissing(WED)], 'the mark alone').toEqual([0, []])
       const n = ELOG.rows.length
       add('nick')

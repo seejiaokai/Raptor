@@ -59,7 +59,7 @@ export function oilPutBackWatch(di: number): () => number {
       const days = [...new Set(back.flatMap((x: any) => open.get(String(inpId(x))) || []))].sort()
       const allPh = days.length > 0 && days.every(d => unitDayFacts(UNIT, d).kind === 'ph')
       const names = allPh ? [...new Set(days.map(d => holidayOwnNameOf(UNIT, d)))] : []
-      setOilList({ from: days[0] || iso, to: days[days.length - 1] || iso, name: names.length === 1 ? names[0]! : '', fresh: false, plain: !allPh, unit: UNIT })
+      setOilList({ from: days[0] || iso, to: days[days.length - 1] || iso, name: names.length === 1 ? names[0]! : '', fresh: false, plain: !allPh, unit: UNIT, quiet: true })
     }
     return back.length
   }

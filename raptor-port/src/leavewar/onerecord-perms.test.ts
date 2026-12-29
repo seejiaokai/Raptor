@@ -6,17 +6,17 @@
               he has added others, ended with D4239);
    D4239 — whoever filed it and a scheduler change or delete it, also after a scheduler has added people to it;
    D4492 — whoever filed it stays its filer after taking himself out of it;
-   D762 — one OIL answer for everyone in an input, given by whoever filed it or an admin;
-   D763 — "who is in an input is changed only by whoever filed it or by a scheduler: a person who is in a shared input he
-           did not file does not add anyone to it — he may always take himself out";
+   D762 — one OIL answer for everyone in an input;
+   D4760 — everyone named in it changes it, adds to it and answers for it too (29 Dec 26; D763 had left that to whoever filed
+           it or a scheduler), and may always take himself out;
    D759 reading 7 — "by Ranger" passes to the scheduler who takes him out.
    (The cases of D4239 and D4492 whole, by every door: state/shareddelete-perms.test.ts.)
 
    THE TABLE (§4.9), row by row:
      change it for everyone (its fields, its people, its OIL answer, delete it) — an admin; its ONLY named person, in
-       full, whoever filed it; its filer, whoever put the others in (D4239) — and, where it holds anyone
+       full, whoever filed it; its filer, whoever put the others in (D4239); everyone named in it (D4760) — and, where it holds anyone
        but himself, only a kind a member may file for others, with the members' switch on;
-     take himself out — anyone in it, always; nothing else is his;
+     take himself out — anyone in it, always;
      the check on what a member's command really changed says the same of a hand-made write.
 
    Through the real doors over both wired stores, as onerecord-write.test.ts does. Saber (`stiff`) is the admin; Ranger
@@ -90,7 +90,8 @@ describe('its filer changes it for everyone (D655; the plan §4.9)', () => {
   /* SINCE THE BELL'S NOTICES (the one-rule build's step 7, 12 Oct 26 — owner D755 (3), D769; the plan §4.10): every one
      of these changes also tells the people in it, each notice made inside the MEMBER's own command and let through the
      same commit gate that holds him to his own filing — the case counts them, so a gate that began refusing a filer's
-     notices (or a door that stopped telling) fails here. His OIL answer tells nobody (the plan's reading R37). */
+     notices (or a door that stopped telling) fails here. His OIL answer is told since his D4762 (29 Dec 26): until then it told
+     nobody (that plan's reading R37). */
   it('a member who filed a duty for two others: he re-times it, adds a third, takes one out, answers its OIL, deletes it — and each of them is told, by him (D755 (3))', () => {
     ranger()
     const start = new Set(NOTICES.map(n => n.id)), had = new Set(start)
@@ -106,13 +107,13 @@ describe('its filer changes it for everyone (D655; the plan §4.9)', () => {
     expect(change({}, ['rocky', 'harpoon'])).toBe(true)
     expect(told()).toEqual(['casper: You were taken off', `harpoon: ${cs('casper')} taken off`, `rocky: ${cs('casper')} taken off`].sort())
     expect(change({}, undefined, { oil: { [SAT]: 0.5 } })).toBe(true)
-    expect(told(), 'an OIL answer tells nobody (R37)').toEqual([])
+    expect(told(), 'an OIL answer is told (D4762)').toEqual(['harpoon: OIL answered: Yes', 'rocky: OIL answered: Yes'])
     expect(the()).toMatchObject({ s: 780, e: 840, by: 'bane', oil: { [SAT]: 0.5 } })
     expect(idsOf(the())).toEqual(['rocky', 'harpoon'])
     expect(removeInput(the())).toBe(true)
     /* (and, since his D4347, D4490, each scheduler of the squadron: an input that held two deleted. Was the two alone) */
     expect(told()).toEqual(['harpoon: Deleted', 'rocky: Deleted', 'prowler: Deleted for both people', 'stiff: Deleted for both people'].sort())
-    expect(NOTICES.filter(n => !start.has(n.id)).map(n => n.by), 'every one of them names Ranger as who did it').toEqual(Array(14).fill('bane'))
+    expect(NOTICES.filter(n => !start.has(n.id)).map(n => n.by), 'every one of them names Ranger as who did it').toEqual(Array(16).fill('bane'))
     expect(feb()).toHaveLength(0)
   })
   it('never a leave for others, and nothing for others with the members\' switch off — he is told which', () => {
@@ -146,7 +147,7 @@ describe('once a scheduler has put someone in, its filer still changes it for ev
     expect(change({}, ['casper']), 'he takes himself out').toBe(true)
     expect(idsOf(the())).toEqual(['casper'])
   })
-  it('Ranger files for two others; Saber adds a third: the same — and a hand-made write is his too, a man in it who did not file it rolled back', () => {
+  it('Ranger files for two others; Saber adds a third: the same, and a hand-made write is his too; a man in it who did not file it changes it as well (D4760), one outside it is rolled back', () => {
     ranger()
     expect(commitInput(null, D(), ['rocky', 'casper'])).toBe(true)
     saber()
@@ -156,11 +157,15 @@ describe('once a scheduler has put someone in, its filer still changes it for ev
     expect(writeInputs(() => { the().remarks = 'by hand' })).toBe(true)
     expect(writeInputs(() => { the().people = the().people.filter((e: any) => e.p !== 'harpoon') })).toBe(true)
     hex()
+    expect(mayEditInput(the())).toBe(true)
+    expect(writeInputs(() => { the().remarks = 'by Hex' })).toBe(true)
+    expect(writeInputs(() => { the().people = the().people.filter((e: any) => e.p !== 'casper') })).toBe(true)
+    outlaw()
     const was = copy(the())
     expect(mayEditInput(the())).toBe(false)
-    expect(sharedRefusal([the()], 'change this for everyone')).toBe('Only Ranger — who filed it — or an admin can change this for everyone')
+    expect(sharedRefusal(the(), 'change')).toBe('Only Hex, Ranger (who filed it) or an admin can change this.')
     expect(writeInputs(() => { the().remarks = 'forged' })).toBe(false)
-    expect(writeInputs(() => { the().people = the().people.filter((e: any) => e.p !== 'casper') })).toBe(false)
+    expect(writeInputs(() => { the().people = the().people.filter((e: any) => e.p !== 'rocky') })).toBe(false)
     expect(copy(the())).toEqual(was)
   })
 })
@@ -231,15 +236,16 @@ describe('what a member\'s command really changed — nobody\'s entry is forged 
     expect(copy(the())).toEqual(was)
     expect(writeInputs(() => { the().people.push({ p: 'harpoon', by: 'bane', at: 5 }) }), 'in his own name: his to add').toBe(true)
   })
-  it('a person in it who did not file it adds nobody (D763), by the door or past it (OR24)', () => {
+  it('a person in it who did not file it adds others (D4760), by the door or past it, in his own name alone; someone outside it does not add himself (OR24)', () => {
     expect(commitInput(null, D(), ['bane', 'rocky'])).toBe(true)
-    hex()
     const was = copy(the())
-    expect(commitInput(the(), draftOf(the()), ['bane', 'rocky', 'casper'])).toBe(false)
-    expect(writeInputs(() => { the().people.push({ p: 'casper', by: 'rocky', at: 5 }) })).toBe(false)
     outlaw()
-    expect(writeInputs(() => { the().people.push({ p: 'casper', by: 'casper', at: 5 }) }), 'nor does someone outside it add himself').toBe(false)
+    expect(writeInputs(() => { the().people.push({ p: 'casper', by: 'casper', at: 5 }) }), 'someone outside it').toBe(false)
+    hex()
+    expect(writeInputs(() => { the().people.push({ p: 'casper', by: 'stiff', at: 5 }) }), 'in Saber’s name').toBe(false)
     expect(copy(the())).toEqual(was)
-    expect(peopleOf(the()).length).toBe(2)
+    expect(commitInput(the(), draftOf(the()), ['bane', 'rocky', 'casper'])).toBe(true)
+    expect(writeInputs(() => { the().people.push({ p: 'harpoon', by: 'rocky', at: 5 }) })).toBe(true)
+    expect(peopleOf(the()).map((e: any) => [e.p, e.by])).toEqual([['bane', 'stiff'], ['rocky', 'stiff'], ['casper', 'rocky'], ['harpoon', 'rocky']])
   })
 })

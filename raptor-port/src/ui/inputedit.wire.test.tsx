@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /* A HAND-OVER BY A MEMBER, THROUGH THE INPUT'S OWN WINDOW — refused IN WORDS (the break tests of the one-rule job's full
    check, 12 Oct 26: docs/handpass/parts/or-wires-3.md, wire 6; the plan docs/superpowers/plans/2026-10-11-one-rule-plan.md
-   §4.9; owner D763: "who is in an input is changed only by whoever filed it or by a scheduler").
+   §4.9; owner D763: "who is in an input is changed only by whoever filed it or by a scheduler"; D4760: everyone named in it too).
 
    The only named person of an input someone else filed for him may change it in full and may add people to it — but he
    never hands it to another person: he out, another in, in one save. The one-field save says so (commitInputEdit —

@@ -20,6 +20,7 @@ import { MedClashConfirm } from './MedClashConfirm'
 import { UpchitConfirm } from './UpchitConfirm'
 import { commitEditMedChoices, commitEditUpchit, fmtDay, ordISO, removeInput } from './inputedit'
 import { dateOrd } from '../engine/inputs'
+import { openWinOf } from './shareddelete-model'
 import { useVersion } from './useStore'
 
 export function MedMoveConfirm() {
@@ -47,10 +48,12 @@ export function MedMoveConfirm() {
     done()
   }
   /* THE QUESTION BEFORE AN UPCHIT IS DELETED from the Inputs calendar's opened day (owner D1022): the upchit sheet saying
-     what the delete gives back; its button deletes, Cancel leaves both as they were */
+     what the delete gives back; its button deletes, Cancel leaves both as they were. By the upchit's own window where it stands
+     open, as the day's other deletes (InputsCal.tsx doDelete), or it told him somebody else had removed it */
   if (m.ask.kind === 'updel') {
+    const del = () => { const w = openWinOf(row()); if (w) { done(); w.del() } else finish(r => removeInput(r)) }
     return <UpchitConfirm who={m.ask.who} dateLabel={m.ask.dateLabel} effects={m.ask.effects} cuts={m.ask.cuts} deleting
-      onCancel={done} onSave={() => finish(r => removeInput(r))} />
+      onCancel={done} onSave={del} />
   }
   if (m.ask.kind === 'up') {
     return <UpchitConfirm who={m.ask.who} dateLabel={m.ask.dateLabel} effects={m.ask.effects} cuts={m.ask.cuts}
