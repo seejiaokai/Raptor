@@ -39,6 +39,7 @@ import { ClipIcon } from '../../ui/icons'
 import { KeepWhole } from '../../ui/KeepWhole'
 import { askLw, askApprRing, apprMode, apprRingAsked, apprStepAsked, clearApprStep, lwNavVersion, setApprMode, subscribeLwNav, takeApprRing } from './lwnav'
 import { ringCell, verticallyInView } from './cellring'
+import { useCameUnderFinger } from './gridguard'
 import { RangePicker, type Range } from './RangePicker'
 import { DecideMark } from './SheetActions'
 import { askWarSwitch } from './sheetask'
@@ -367,6 +368,9 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     JSON.stringify([periodId, pid]), shown && !isOilUp())
   const protectNote = useEffectEvent(() => { if (undoButton.current) motion.protect(undoButton.current) })
   useLayoutEffect(() => { if (note) protectNote() }, [note])
+  const allButton = useRef<HTMLButtonElement | null>(null)
+  const protectAll = useEffectEvent(() => { if (allButton.current) motion.protect(allButton.current) })
+  useLayoutEffect(() => { if (isArmed) protectAll() }, [isArmed])
   const decisionStep = useRef<number | null>(null)
 
   const onWarCommit = useEffectEvent((env: CommitEnvelope) => {
@@ -435,7 +439,6 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   const press = (r: Row, to: Decision, e: ButtonClick<HTMLButtonElement>) => apply([r], to, e)
   const approveAll = (e: ButtonClick<HTMLButtonElement>) => {
     if (!isArmed) {
-      motion.protect(e.currentTarget)
       motion.pressed(e.nativeEvent)
       setArmed(sig)
       return
@@ -474,7 +477,9 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   }, [ring])
   /* a request's dates → the Grid, the day ringed, the slim bar up (8.5); a man with no row on the grid → his person window.
      The "also" lines' dates the same (D1231's reading): a withdrawn bid's day ringed, nothing in it. */
+  const came = useCameUnderFinger()
   const openAt = (personId: string, date: string) => {
+    came()
     const onGrid = getState().people.some(p => p.id === personId)
     setApprMode('bar')
     if (onGrid) ringCell(personId, date, 76)
@@ -518,7 +523,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
       <button ref={pickBtn} type="button" className={`appr-f${filter.kind === 'range' ? ' on' : ''}`} data-testid="appr-pick" aria-expanded={picking}
         onClick={() => setPicking(v => !v)}>{filter.kind === 'range' ? rangeWords(filter.from, filter.to) : 'Pick dates…'}</button>
       <span className="appr-spring" />
-      <button type="button" className={`appr-all${isArmed ? ' armed' : ''}`} data-testid="appr-approve-all" disabled={!toApprove.length}
+      <button ref={allButton} type="button" className={`appr-all${isArmed ? ' armed' : ''}`} data-testid="appr-approve-all" disabled={!toApprove.length}
         aria-live="polite" onClick={approveAll}>{isArmed ? `Approve ${toApprove.length} — tap again` : `Approve all ${toApprove.length}`}</button>
     </div>
   )
@@ -581,7 +586,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     <div className="appr-pickpop" ref={pickRef}>
       <RangePicker testid="appr-range" min={st.period.start} max={st.period.end}
         value={filter.kind === 'range' ? { from: filter.from, to: filter.to } : null}
-        onChange={(v: Range | null) => { if (v) { setFilter({ kind: 'range', from: v.from, to: v.to }, v.to === v.from); if (v.to !== v.from) setPicking(false) } }} />
+        onChange={(v: Range | null) => { if (v) { setFilter({ kind: 'range', from: v.from, to: v.to }, v.to === v.from); if (v.to !== v.from) { came(); setPicking(false) } } }} />
     </div>
   )
 
@@ -605,7 +610,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
       {note && <div className="appr-note" data-testid="appr-note" key={note.step}>
         <span data-testid="appr-note-words">{note.words}</span>
         <button type="button" ref={undoButton} className="appr-undo" data-testid="appr-note-undo"
-          onClick={e => { motion.guardRows(e.nativeEvent); takeNote() }}>Undo</button>
+          onClick={e => { motion.undoing(e.nativeEvent); takeNote() }}>Undo</button>
       </div>}
     </section>
   )

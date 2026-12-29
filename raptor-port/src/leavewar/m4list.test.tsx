@@ -811,11 +811,13 @@ describe('pending requests only', () => {
       expect(pendingCount()).toBe(0)
     })
 
+    /* (a press and its click at one place, as a browser's are) */
     function bulkClick(detail: number, dx = 0, hold = 0) {
-      fireEvent.pointerDown(bulk(), { pointerId: 1 })
+      const spot = { clientX: 220 + dx, clientY: 110 }
+      fireEvent.pointerDown(bulk(), { pointerId: 1, ...spot })
       if (hold) step(hold)
-      fireEvent.pointerUp(bulk(), { pointerId: 1 })
-      fireEvent.click(bulk(), { detail, clientX: 220 + dx, clientY: 110 })
+      fireEvent.pointerUp(bulk(), { pointerId: 1, ...spot })
+      fireEvent.click(bulk(), { detail, ...spot })
     }
 
     it('D4062: a click the browser counts as a double never confirms Approve all', () => {

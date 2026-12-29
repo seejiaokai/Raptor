@@ -1345,23 +1345,24 @@ export function Matrix() {
   useEffect(() => {
     const opts = { capture: true, passive: true } as const
     const WOBBLE = 6, COAST_MS = 400
-    let from = { x: 0, y: 0 }, moved = false, rest: number | undefined
+    /* `heard`: this finger's landing reached the page. One that did not is a second tap the app ate (ui/AskCard.tsx), and its tremble is no move of his */
+    let from = { x: 0, y: 0 }, moved = false, heard = false, rest: number | undefined
     const giveBack = () => { heldRef.current = false; placeRef.current.landAgain(null) }
     const wait = () => { window.clearTimeout(rest); rest = window.setTimeout(giveBack, COAST_MS) }
     const touch = (e: globalThis.TouchEvent) => {
       window.clearTimeout(rest); rest = undefined
-      heldRef.current = true; jumpAtRef.current = 0
+      heldRef.current = true; heard = true; jumpAtRef.current = 0
       if (e.touches.length > 1) nowHis()
       from = { x: e.touches[0]?.clientX ?? 0, y: e.touches[0]?.clientY ?? 0 }; moved = false
     }
     const touchMove = (e: globalThis.TouchEvent) => {
-      const t = e.touches[0]
+      const t = heard ? e.touches[0] : undefined
       if (t && Math.abs(t.clientX - from.x) > WOBBLE) nowHis()
       if (t && Math.abs(t.clientY - from.y) > WOBBLE) moved = true
     }
     const scrolled = () => { if (!heldRef.current) return; moved = true; if (rest !== undefined) wait() }
-    const lift = (e: globalThis.TouchEvent) => { if (e.touches.length) return; if (moved) wait(); else giveBack() }
-    const taken = () => { nowHis(); giveBack() }
+    const lift = (e: globalThis.TouchEvent) => { if (e.touches.length) return; heard = false; if (moved) wait(); else giveBack() }
+    const taken = () => { heard = false; nowHis(); giveBack() }
     const wheel = (e: WheelEvent) => {
       const wrap = wrapRef.current
       /* a SIDEWAYS wheel only: a trackpad's downward swipe carries a little sideways noise, scrolls the page and not the

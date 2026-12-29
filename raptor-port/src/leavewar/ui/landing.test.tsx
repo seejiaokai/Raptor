@@ -543,6 +543,27 @@ describe('his finger on the grid ends the jump\'s own time', () => {
   })
 })
 
+/* the second tap of a double tap is eaten as it lands, its touchstart with it; a finger trembles, and its touchmove was heard alone */
+describe('a touch the page was never told of moves nothing (chat 648, 29 Dec 26)', () => {
+  it('a phone: landed on February, an eaten finger moves by a pixel, and a row that widened the days goes: February stays at the names', async () => {
+    setMemberTodayForTests('2026-12-28')
+    wideMan = leaves('2026-02-01')
+    screenOf('phone', 402)
+    await open()
+    await press('month-FEB'); await rest()
+    await press('month-JAN'); await rest()
+    await press('month-FEB')
+    expect([firstDay(), drawn(wideMan)], 'landed, its rows not read yet').toEqual(['2026-02-01', true])
+    /* (the jump's own time is over: only the landing holds the day now) */
+    const later = Date.now() + 2000
+    vi.spyOn(Date, 'now').mockImplementation(() => later)
+    await act(async () => { fireEvent.touchMove(wrap(), { touches: at(201, 300) }) })
+    await rest()
+    expect(drawn(wideMan), 'he left on 31 January').toBe(false)
+    expect(offNames('2026-02-01'), 'px between 1 February and the names').toBeLessThanOrEqual(1)
+  })
+})
+
 describe('a landing\'s own scroll is not a scroll in motion', () => {
   /* The drawing takes its beat 16 ms on while the grid is scrolling (an idle moment never comes under a moving scroll) and at
      the browser's idle moments at rest (jsdom has none: 48 ms). The scroll a landing writes was counted as motion, so the

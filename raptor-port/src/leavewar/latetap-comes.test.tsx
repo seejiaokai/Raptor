@@ -1,0 +1,177 @@
+// @vitest-environment jsdom
+/* WHAT COMES UNDER THE FINGER AT A PRESS TAKES NOTHING FROM ITS SECOND TAP (chat 648, 29 Dec 26; his design lesson 51, D4036, D1231, D1254, D262).
+   A request's dates on Approvals bring the grid, or a man's window; the last day of "Pick dates…" takes the calendar away and the list jumps up;
+   "Decide it in Approvals ›" brings the list over the grid. Nothing guarded any of them: the second tap of a double tap opened a day, went to
+   another month, decided a bid. Pressed as a browser presses: the click comes only where the press and its touch were let through, and each event
+   carries the moment it was made, on a clock of the test's own. A tap elsewhere is his own at once. */
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { signInAs, useMsqWorld } from '../test-support/msq-world'
+import { resetAnswerTwin } from '../ui/AskCard'
+import { PEOPLE, sansOn } from '../engine/people'
+import { setPage } from '../state/view'
+import { _timelineEntries } from '../undo/timeline'
+import { clearCells, getState, openDates, recordsAt, setCell, setShowSans } from './state/store'
+import * as sync from './sync'
+import { LeaveWarPage } from './LeaveWarPage'
+import { apprMode, setApprMode } from './ui/lwnav'
+
+vi.setConfig({ testTimeout: 30000 })
+useMsqWorld()
+const HIM = 'bane', TUE = '2026-07-21', THU = '2026-07-23'
+const id = (t: string) => screen.getByTestId(t)
+const maybe = (t: string) => screen.queryByTestId(t)
+
+let t = 0, day0 = 0
+const go = (ms: number) => { t += ms; vi.setSystemTime(day0 + t) }
+beforeEach(() => {
+  t = 0; day0 = Date.now()
+  vi.spyOn(performance, 'now').mockImplementation(() => 100_000 + t)
+  signInAs('saber'); setPage('leavewar')
+})
+afterEach(() => { resetAnswerTwin(); cleanup(); setApprMode('off'); (window as { matchMedia?: unknown }).matchMedia = undefined })
+const beats = (ms: number) => act(async () => { await new Promise(r => setTimeout(r, ms)) })
+
+const at = <E extends Event>(e: E, made: number): E => Object.defineProperty(e, 'timeStamp', { value: 100_000 + made })
+const send = (el: Element, e: Event) => { let went = true; act(() => { went = el.dispatchEvent(e) }); return went }
+let fingers = 10
+/* a finger at a place, whatever stands there as each of its events comes. `lift`: true where the browser goes on to make a click */
+function finger(x = 200, y = 300) {
+  const n = ++fingers, touch = [{ identifier: n, clientX: x, clientY: y }]
+  const init = { bubbles: true, cancelable: true, isPrimary: true, button: 0, clientX: x, clientY: y, pointerId: n, pointerType: 'touch' }
+  const touched = (type: string, touches: unknown[], made: number) => at(Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches, changedTouches: touch }), made)
+  return {
+    down: (el: Element, made = t) => { send(el, at(new PointerEvent('pointerdown', init), made)); send(el, touched('touchstart', touch, made)) },
+    lift: (el: Element, made = t) => { send(el, at(new PointerEvent('pointerup', init), made)); return send(el, touched('touchend', [], made)) },
+    click: (el: Element, made = t) => { send(el, at(new PointerEvent('click', { ...init, detail: 1 }), made)) },
+  }
+}
+const tap = (el: Element, made = t, x = 200, y = 300) => { const f = finger(x, y); f.down(el, made); if (f.lift(el, made)) f.click(el, made) }
+const enter = (el: Element) => { if (fireEvent.keyDown(el, { key: 'Enter' })) fireEvent.click(el, { detail: 0 }) }
+
+const picker = () => maybe('bid-picker') ?? maybe('daylist-sheet')
+const lines = () => screen.queryAllByTestId(`appr-line-${HIM}`)
+const states = () => [TUE, THU].map(d => recordsAt(HIM, d).map((r: any) => `${r.code} ${r.state}`))
+const steps = () => _timelineEntries().length
+/* clicks that reached a month button: jsdom lays nothing out, so no month is lit by one */
+const february = () => { const b = id('month-FEB'); let n = 0; b.addEventListener('click', () => { n++ }); return () => n }
+const day = () => id(`cell-${HIM}-2026-07-22`)
+const phone = () => { (window as any).matchMedia = (q: string) => ({ matches: /max-width: ?700px/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) }
+
+async function approvals() {
+  expect(openDates('2026-07-01', '2026-07-31')).toBe('set')
+  expect(setCell(HIM, TUE, 'LL')).toBe(true); go(1000)
+  expect(setCell(HIM, THU, 'OL')).toBe(true); go(1000)
+  render(<LeaveWarPage active={true} />)
+  await beats(300)
+  act(() => setApprMode('page')); fireEvent.click(id('appr-m-2026-07')); go(5000)
+}
+/* a bid of a man with no row on the grid: a SANS man, SANS off the war again */
+function noRow(): string {
+  const sans = Object.keys(PEOPLE).find(p => sansOn(p))!
+  expect(setShowSans(true)).toBe(true); expect(setCell(sans, TUE, 'LL')).toBe(true); expect(setShowSans(false)).toBe(true)
+  return sans
+}
+const dates = (i = 0) => within(lines()[i]!).getByTestId('appr-dates')
+/* the grid come, the day drawn: real time only, the clock stands */
+const gridUp = async () => { await beats(400); expect(apprMode()).toBe('bar'); expect(day()).toBeTruthy() }
+
+describe('a request\'s dates, tapped twice', () => {
+  it('the second tap opens no day, though the page heard it late; one after the half second is his own', async () => {
+    await approvals(); const first = t; tap(dates()); await gridUp()
+    go(200); tap(day(), first + 200); expect(picker()).toBeNull()
+    go(600); tap(day(), first + 220); expect(picker(), 'a third, heard late').toBeNull()
+    tap(day()); expect(picker()).toBeTruthy()
+  })
+  it('…nor goes to another month where a month button came', async () => {
+    await approvals(); tap(dates()); await gridUp()
+    const heard = february()
+    go(200); tap(id('month-FEB')); expect(heard()).toBe(0)
+    go(600); tap(id('month-FEB')); expect(heard()).toBe(1)
+  })
+  it('…nor closes the window of a man with no row on the grid', async () => {
+    const sans = noRow(); await approvals()
+    tap(within(id(`appr-line-${sans}`)).getByTestId('appr-dates')); await beats(200); expect(id('person-window')).toBeTruthy()
+    go(200); tap(id('pw-close')); expect(maybe('person-window')).toBeTruthy()
+    go(600); tap(id('pw-close')); expect(maybe('person-window')).toBeNull()
+  })
+  it('the second finger already down on the dates before the first click is heard: its click opens nothing', async () => {
+    await approvals(); const one = finger(), two = finger(), on = dates(), first = t
+    one.down(on, first); one.lift(on, first + 50); two.down(on, first + 200); two.lift(on, first + 250)
+    go(700); one.click(on, first + 50); await gridUp()
+    two.click(day(), first + 250); expect(picker()).toBeNull()
+  })
+  it('the grid slow to be drawn: a tap made at 0.65 s, before he could see it, opens nothing', async () => {
+    await approvals(); const page = id('approvals-page'), set = page.setAttribute.bind(page), first = t
+    page.setAttribute = (k: string, v: string) => { if (k === 'hidden') go(700); set(k, v) }
+    tap(dates()); expect(t - first, 'drawn 0.7 s after the tap').toBe(700)
+    const heard = february()
+    go(50); tap(id('month-FEB'), first + 650); expect(heard()).toBe(0)
+  })
+  it('the dates of a line under "Also since you last looked": the same', async () => {
+    /* he looks; a bid is placed and taken back by the man himself; he looks again */
+    expect(openDates('2026-07-01', '2026-07-31')).toBe('set')
+    render(<LeaveWarPage active={true} />); await beats(300)
+    act(() => setApprMode('page')); go(1000); act(() => setApprMode('off'))
+    act(() => { signInAs('ranger'); setCell(HIM, TUE, 'LL') }); go(1000)
+    act(() => { clearCells([{ personId: HIM, date: TUE }]) }); go(1000)
+    act(() => { signInAs('saber') }); act(() => setApprMode('page')); fireEvent.click(id('appr-new')); go(1000)
+    tap(id('appr-also-dates')); await gridUp()
+    go(200); tap(day()); expect(picker()).toBeNull()
+  })
+  it('WHAT HE MEANS: a tap elsewhere at 0.2 s opens its day at once (D262)', async () => {
+    await approvals(); tap(dates()); await gridUp()
+    go(200); tap(day(), t, 200, 360); expect(picker()).toBeTruthy()
+  })
+  it('…and after Enter on the dates, a tap at once anywhere is his own', async () => {
+    await approvals(); enter(dates()); await gridUp()
+    tap(day()); expect(picker()).toBeTruthy()
+  })
+})
+
+describe('the last day of "Pick dates…", tapped twice', () => {
+  const pick = (d: string) => id(`appr-range-day-${d}`)
+  /* the calendar opens on the period's first month */
+  const july = () => { for (let i = 0; i < 6; i++) fireEvent.click(id('appr-range-next')) }
+  const open = async () => { phone(); await approvals(); tap(id('appr-pick')); july(); go(1000); tap(pick(TUE)); go(1000); expect(maybe('appr-range')).toBeTruthy() }
+  it('the calendar goes, and the second tap decides nothing on the list come up under it', async () => {
+    await open(); const was = [states(), steps()], first = t
+    tap(pick(THU)); expect(maybe('appr-range')).toBeNull(); expect(lines()).toHaveLength(2)
+    go(200); tap(within(lines()[0]!).getByTestId('appr-approve')); expect([states(), steps()]).toEqual(was)
+    go(600); tap(within(lines()[1]!).getByTestId('appr-refuse'), first + 250); expect([states(), steps()], 'a third, heard late').toEqual(was)
+    tap(within(lines()[0]!).getByTestId('appr-approve')); expect(lines()).toHaveLength(1)
+  })
+  it('…nor one already down on that day before the first click is heard', async () => {
+    await open(); const was = [states(), steps()], one = finger(), two = finger(), on = pick(THU), first = t
+    one.down(on, first); one.lift(on, first + 50); two.down(on, first + 200); two.lift(on, first + 250)
+    go(700); one.click(on, first + 50); expect(maybe('appr-range')).toBeNull()
+    two.click(within(lines()[0]!).getByTestId('appr-approve'), first + 250); expect([states(), steps()]).toEqual(was)
+  })
+  it('WHAT HE MEANS: a tap elsewhere on the list at 0.2 s decides', async () => {
+    await open(); tap(pick(THU)); go(200)
+    tap(within(lines()[0]!).getByTestId('appr-approve'), t, 200, 400); expect(lines()).toHaveLength(1)
+  })
+  it('the first day of the two takes nothing away, and the last one tapped at once after it is his own', async () => {
+    phone(); await approvals(); tap(id('appr-pick')); july(); go(1000)
+    tap(pick(TUE)); go(150); tap(pick(THU), t, 230, 300); expect(maybe('appr-range')).toBeNull()
+  })
+})
+
+describe('"Decide it in Approvals ›" in the clash note, tapped twice', () => {
+  const clash = async () => {
+    const mine = { person: noRow(), date: TUE, inputCode: 'SDO', bidCode: 'LL', war: getState().period.id, wayOut: 'bid' }
+    vi.spyOn(sync, 'getClashes').mockReturnValue([mine as unknown as sync.SyncClash])
+    await approvals(); act(() => setApprMode('off')); await beats(200); go(1000)
+    expect(id('clash-go-0').textContent).toContain('Decide it in Approvals')
+  }
+  it('the page comes, and the second tap decides nothing on it; a later one does', async () => {
+    await clash(); const was = [states(), steps()]
+    tap(id('clash-go-0')); expect(apprMode()).toBe('page'); expect(lines()).toHaveLength(2)
+    go(200); tap(within(lines()[0]!).getByTestId('appr-approve')); expect([states(), steps()]).toEqual(was)
+    go(600); tap(within(lines()[0]!).getByTestId('appr-approve')); expect(lines()).toHaveLength(1)
+  })
+  it('WHAT HE MEANS: elsewhere on the page, at once', async () => {
+    await clash(); tap(id('clash-go-0')); go(200)
+    tap(within(lines()[0]!).getByTestId('appr-approve'), t, 200, 400); expect(lines()).toHaveLength(1)
+  })
+})

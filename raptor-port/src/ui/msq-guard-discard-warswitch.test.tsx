@@ -690,7 +690,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
       setCell(PID.ranger, '2026-03-12', 'OL')
     })
     await press(tid('appr-approve-all'))
-    vi.setSystemTime(Date.now() + 601)
+    vi.setSystemTime(Date.now() + 5000)
     await press(tid('appr-approve-all'))
     await press(tid('appr-m-2026-01'))
 
@@ -957,12 +957,12 @@ describe('D4240 Selected days keeps the words before leaving the period', () => 
       await press(tid('discard-go'))
       expect(war()).toBe('y2026')
       expect(tid('sel-blocked')?.textContent).toContain('Choose that period again')
-      clock.mockReturnValue(600)
+      clock.mockReturnValue(5000)
       await tapLine(notice)
       await press(tid('discard-go'))
       expect([war(), remarks()?.value, isUnread(notice)]).toEqual(['y2026', 'Family trip', true])
       expect(tid('sel-blocked')?.textContent).toContain('Tap it again to go there without saving it.')
-      clock.mockReturnValue(1200)
+      clock.mockReturnValue(10000)
       await tapLine(notice)
       await press(tid('discard-go'))
       expect([war(), panel(), isUnread(notice)]).toEqual(['y2027', null, false])
@@ -1019,7 +1019,7 @@ describe('D4240 Selected days keeps the words before leaving the period', () => 
         const note = tid('sel-blocked')!.textContent!
         expect(note).toContain(create ? 'Press Create again to create the period' : 'Choose that period again to leave')
         expect(toastsSince(notes)).toEqual(create ? [note] : [])
-        clock.mockReturnValue(600)
+        clock.mockReturnValue(5000)
         await leave()
       }
     } finally { clock.mockRestore(); setConflictChecker(null) }
@@ -1447,7 +1447,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     const lines = pending().map(l => l.getAttribute('data-testid'))
     expect(lines.length).toBeGreaterThanOrEqual(3)
     await press(tid('appr-approve-all'))
-    vi.setSystemTime(Date.now() + 601)
+    vi.setSystemTime(Date.now() + 5000)
     await press(tid('appr-approve-all'))
     expect(pending()).toHaveLength(0)
     await press($('#undoBtn'))

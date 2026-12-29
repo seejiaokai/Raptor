@@ -1,12 +1,20 @@
 // D4062. All positions are viewport positions. At the foot of a list the
 // browser may move the rows ABOVE a removal, even with no scroll event.
-import { useLayoutEffect, useRef, type RefObject } from 'react'
+//
+// A PRESS IS AS OLD AS HIS FINGER (29 Dec 26). A busy page hears a second tap late, and took it for a new one: "Approve all"
+// tapped twice approved every bid. So each guarded thing keeps until when it is guarded, and how many presses had gone down
+// as it was drawn, moved or armed. A press counted by then, or begun before the time was over, is refused on that thing
+// however late it is heard, and on nothing else: so a press held as another decision brings a new note never takes that
+// note's Undo. Which press a click is of is asked of the app's one record (ui/presses.ts). The time runs from the drawing, never from the press: from when he can see it.
+import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
+import { ageOf, pressCount, pressOf, type Press } from '../../ui/presses'
 
 const GUARD = 600
 const ROW = '.appr-line, .appr-aline'
 const controls = '.appr-ok, .appr-no, .appr-all'
 type Spot = { x: number; y: number; at: number }
-type Press = { button: Element; refused: boolean }
+type Key = { button: Element; refused: boolean }
+type Guard = { until: number; before: number }
 type Focus = { column: string; index: number }
 
 function places(page: HTMLElement) {
@@ -15,6 +23,9 @@ function places(page: HTMLElement) {
   return result
 }
 
+const guardNow = (): Guard => ({ until: Date.now() + GUARD, before: pressCount() })
+const tooSoon = (e: Event, g: Guard | null | undefined) => !!g && Date.now() - ageOf(e, g.before) < g.until
+
 function stop(e: Event) {
   e.preventDefault()
   e.stopImmediatePropagation()
@@ -22,10 +33,12 @@ function stop(e: Event) {
 
 export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolean, period: string, filter: object, picking: boolean) {
   const before = useRef<Map<HTMLElement, number> | null>(null)
-  const until = useRef(new WeakMap<Element, number>())
-  const allRows = useRef(0)
+  const guards = useRef(new WeakMap<Element, Guard>())
+  const allRows = useRef<Guard | null>(null)
+  const [undone, redrawUndone] = useState(0)
   const focus = useRef<Focus | null>(null)
   const last = useRef<Spot | null>(null)
+  const clickMade = useRef(0)   // when he made the click now being heard, on the clock of the day
   const animations = useRef(new Map<HTMLElement, Animation>())
   const previous = useRef({ period, shown, filter, picking })
 
@@ -34,13 +47,14 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     if (shown && el && !el.hidden && !before.current) before.current = places(el)
   }
 
-  function protect(el: Element) { until.current.set(el, Date.now() + GUARD) }
+  function protect(el: Element) { guards.current.set(el, guardNow()) }
   function remember(event: MouseEvent) {
-    last.current = event.detail > 0 ? { x: event.clientX, y: event.clientY, at: Date.now() } : null
+    last.current = event.detail > 0 ? { x: event.clientX, y: event.clientY, at: clickMade.current } : null
   }
-  function guardRows(undo?: MouseEvent) {
-    if (undo) remember(undo)
-    allRows.current = Date.now() + GUARD
+  /** The note's Undo: every line is guarded, from the drawing that brings its own back. */
+  function undoing(event: MouseEvent) {
+    remember(event)
+    redrawUndone(n => n + 1)
   }
 
   // Remember which column to return the keyboard to before its button leaves the document.
@@ -61,27 +75,22 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
   useLayoutEffect(() => {
     const el = page.current
     if (!shown || !el) return
-    const pointers = new Map<number, Press>()
-    let lastPointer = 0
-    let key: Press | null = null
+    const refusedDown = new WeakSet<Press>()
+    let key: Key | null = null
     function start(e: Event) {
       const button = e.target instanceof Element && e.target.closest('button')
       if (!button || !el?.contains(button)) return null
       const row = button.closest(ROW)
-      const now = Date.now()
-      const refused = !button.matches('.appr-all:not(.armed)') && now < (until.current.get(button) ?? 0) ||
-        !!row && now < Math.max(allRows.current, until.current.get(row) ?? 0)
+      const refused = !button.matches('.appr-all:not(.armed)') && tooSoon(e, guards.current.get(button)) ||
+        !!row && (tooSoon(e, allRows.current) || tooSoon(e, guards.current.get(row)))
       return { button, refused }
     }
     function down(e: PointerEvent) {
-      const p = start(e)
-      lastPointer = e.pointerId
-      pointers.delete(e.pointerId)
-      if (!p) return
-      pointers.set(e.pointerId, p)
-      if (p.refused) stop(e)
+      const press = pressOf(e)
+      if (!press || !start(e)?.refused) return
+      refusedDown.add(press)
+      stop(e)
     }
-    function cancel(e: PointerEvent) { pointers.delete(e.pointerId) }
     function onKey(e: KeyboardEvent) {
       if (e.key !== 'Enter' && e.key !== ' ') return
       key = start(e)
@@ -91,35 +100,28 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     }
     function click(e: MouseEvent) {
       const p = start(e)
-      // Some browsers send a MouseEvent at lift, with no pointerId. A
-      // simultaneous keyboard activation must not spend that pointer.
-      const id = (e as PointerEvent).pointerId ?? lastPointer
       const keyboard = e.detail === 0 && key !== null
-      const from = keyboard ? key : pointers.get(id)
+      const press = pressOf(e)
+      const refused = keyboard ? key!.refused : !!press && refusedDown.has(press)
       if (keyboard) key = null
-      else pointers.delete(id)
       if (!p) return
-      // Only the note can be replaced under a held press. Pick dates has
-      // its own document listener for the lift that follows its closing.
-      const stale = from?.button.matches('.appr-undo') && from.button !== p.button
+      clickMade.current = Date.now() - ageOf(e, 0)
       const prev = last.current
-      const double = e.detail >= 2 && prev && Date.now() - prev.at <= 1000 &&
+      const double = e.detail >= 2 && prev && clickMade.current - prev.at <= 1000 &&
         Math.hypot(e.clientX - prev.x, e.clientY - prev.y) <= 32
       // Keep the whole click sequence from confirming, even past the arming guard.
       if (double && p.button.matches('.appr-all')) {
         remember(e)
         return stop(e)
       }
-      if (p.refused || from?.refused || stale ||
+      if (p.refused || refused ||
           (double && (p.button.closest(ROW) || p.button.matches('.appr-undo')))) stop(e)
     }
     window.addEventListener('pointerdown', down, true)
-    window.addEventListener('pointercancel', cancel, true)
     window.addEventListener('keydown', onKey, true)
     window.addEventListener('click', click, true)
     return () => {
       window.removeEventListener('pointerdown', down, true)
-      window.removeEventListener('pointercancel', cancel, true)
       window.removeEventListener('keydown', onKey, true)
       window.removeEventListener('click', click, true)
     }
@@ -136,10 +138,9 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     const reset = prev.period !== period || !shown || !prev.shown
     const changed = reset || prev.filter !== filter || prev.picking !== picking
     if (reset) {
-      until.current = new WeakMap()
-      allRows.current = 0
+      guards.current = new WeakMap()
+      allRows.current = shown && !prev.shown ? guardNow() : null
       last.current = null
-      if (shown && !prev.shown) guardRows()
     }
     if (changed || old) {
       for (const animation of animations.current.values()) animation.cancel()
@@ -168,5 +169,6 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       }
     }
   })
-  return { measure, decided, protect, guardRows, pressed: remember }
+  useLayoutEffect(() => { if (undone) allRows.current = guardNow() }, [undone])
+  return { measure, decided, protect, undoing, pressed: remember }
 }

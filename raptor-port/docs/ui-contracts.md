@@ -2178,6 +2178,18 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   come and is pressed as ever: Undo twice takes back two steps, Undo then Redo does both (`gridguard.ts eatSecondTap`, `undo-twice.test.tsx`).
   The drag window's note at its foot moves every button when it comes, goes or changes, so the same holds there: "Refuse" or "Approve" twice
   places no leave; the same leave tapped twice still goes ahead (`gridguard.ts useFootNoteGuard`, `dragwindow-double-tap.test.tsx`).
+- **What must be pressed twice, or has just moved, asks when he BEGAN the press** (29 Dec 26; D4062, D4036, D4272, D4276): Approvals' "Approve all", a
+  line that moved, the note's Undo and the list come back by Undo or Back (0.6 s, `leavewar/ui/apprmotion.ts`); the drag window's Delete and its way
+  out after a refused save (half a second, `leavewar/ui/secondtap.ts`). Each thing keeps its own pair, until when and how many presses had gone down
+  as it was drawn. A press counted by then, or begun before the time was over, is refused on that thing however long it is held and however late the
+  page hears it, and on nothing else: a finger already down on a line that did not move decides it. The pair is written in a layout effect, never in
+  the press's own handler, so the time runs from when he can see it. A refused press changes nothing and starts no new time. The one question is
+  `presses.ts ageOf`: an age, so the page's clock and the time of day are never held against each other; `clickMadeAt` answers with the lift and is the
+  grid's alone. A key is as old as its own stamp, asked as it goes down. Pins: `leavewar/latetap.test.tsx`, `e2e/latetap-leavewar.spec.ts`.
+- **Where what he pressed takes itself away with no window closing** (a request's dates to the grid or a man's window, the last day of "Pick dates…",
+  "Decide it in Approvals ›"), the second tap presses nothing at that place and one elsewhere is his at once: `leavewar/ui/gridguard.ts
+  useCameUnderFinger`, called at the press. Never `guardShow`, which would drop his quick tap on another day (D262). A finger whose landing the app ate
+  moves no landing of the grid (`Matrix.tsx`, "A FINGER"). Pin: `leavewar/latetap-comes.test.tsx`.
 - **A date, a leave and its half, and hours never part at a line's end** in the bid windows' amber and grey lines, Approvals' red words and
   "Changes": "24 Jul", "LL (AM)", "10:00–11:00". One component draws them (`ui/KeepWhole.tsx`); the words keep ordinary spaces, so a copy or a
   search is as before. In Approvals' column at 360 hours may still part, where the column is narrower than they are. `keep-whole.test.tsx`.

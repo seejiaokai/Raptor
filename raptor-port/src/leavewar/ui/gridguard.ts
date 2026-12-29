@@ -9,7 +9,7 @@
    once (D262: "a time alone also dropped a deliberate click made quickly on another day").
    A WINDOW OR A NOTE THAT TAKES A WINDOW'S PLACE has its own arrival: what arrives arms the app's one eater (ui/AskCard.tsx eatAnswerTwin), and arming it
    again replaces the one standing — the left-out note's is in OilLeftNote.tsx. */
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { eatAnswerTwin } from '../../ui/AskCard'
 import { clickMadeAt, forgetLastPress, isFinger, pressCount, pressNow, pressOf, type Press } from '../../ui/presses'
 import { keysDown } from '../../ui/sheetfocus'
@@ -109,6 +109,17 @@ export const eatSecondTap = (): void => {
     const c = controlAt(e.target), r = c && was?.around.get(c)
     return !!c && (c === was?.pressedOn || (!!r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom))
   })
+}
+
+/** WHAT HE PRESSED TAKES ITSELF AWAY, and something else stands under the finger: a request's dates bring the grid or a man's window, the last day of
+ *  "Pick dates…" moves the list up, "Decide it in Approvals ›" brings the list (29 Dec 26). Nothing of it stood there, so the second tap presses nothing at
+ *  that place; one elsewhere is his at once (D262). Call what this gives at the press. Asked again as what came is drawn, for the half second runs from
+ *  when he can see it; a press answered in a later turn (after "Discard what you typed?") has only the first */
+const nothingStood = (): boolean => false
+export function useCameUnderFinger(): () => void {
+  const [times, drawAgain] = useState(0)
+  useLayoutEffect(() => { if (times) eatAnswerTwin(nothingStood) }, [times])
+  return () => { eatAnswerTwin(nothingStood); drawAgain(times + 1) }
 }
 
 /** A NOTE AT THE FOOT OF A WINDOW COME, GONE OR CHANGED AT A PRESS. The window stands on the screen's foot, so its buttons moved by the note's

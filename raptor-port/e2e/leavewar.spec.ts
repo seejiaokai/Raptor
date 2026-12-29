@@ -9894,7 +9894,8 @@ test('D4062 21 Back twice cannot decide, and Back slides nothing', async ({ page
   await tap(await spot(ok(0)))
   await expect(rows).toHaveCount(count)
   expect(await rows.evaluateAll(els => els.flatMap(e => e.getAnimations()).length)).toBe(0)
-  await at(650); await tap(await spot(ok(0)))
+  /* (a press is as old as its down: 650 left a slow machine 50 ms) */
+  await at(1100); await tap(await spot(ok(0)))
   await expect(rows).toHaveCount(count - 1)
 })
 

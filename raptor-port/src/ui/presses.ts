@@ -182,5 +182,12 @@ export function clickMadeAt(e: MouseEvent, before: number): number {
   if (p.n <= before) return 0
   return p.up === null || (isFinger(p) && (e as PointerEvent).pointerType !== p.kind) ? p.down : p.up
 }
+/** HOW LONG AGO HE BEGAN THE PRESS this event is of, for a guard that keeps a clock of its own: from its DOWN, so a press begun too soon is too soon
+ *  however long it is held; Infinity for one already down when `before` presses had gone down (`pressCount()` then); a key's, or a click's no press here
+ *  made, from its own stamp. An age, so that the page's clock and the time of day are never held against each other */
+export function ageOf(e: Event, before: number): number {
+  const p = pressOf(e)
+  return p && p.n <= before ? Infinity : Math.max(0, performance.now() - (p ? p.down : madeAt(e)))
+}
 /** for the tests alone: module state outlives a page, and one test follows another inside the same moment */
 export function resetPresses(): void { ring = []; whose = new WeakMap(); setNow(null) }
