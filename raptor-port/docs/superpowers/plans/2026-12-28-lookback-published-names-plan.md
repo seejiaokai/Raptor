@@ -38,7 +38,7 @@ what was pressed, not what became different. Each act the sentences could not ex
 7. A person deleted is off their days by the deletion itself, on any week: "To go out" names whoever deleted them, or set the posting out
    that did, before the day went out or since (a reading, told him at the close). A posting out that runs by itself writes its lines with no
    name (D2808, a ruling on the bell's lines: using it here is a reading, told him too). A person's own part of a shared input that such a posting
-   takes away still names nobody, as today.
+   takes away names whoever set it too (§12, 2).
 8. A row deleted tells only of the people still on it. "Make public" is told apart from the note's words. A warning hidden, or shown again
    by a version loaded, is told in the same record.
 9. **Several plans on one day (readings, told to him at the close).** The step that sets a plan aside, and the step that brings one back,
@@ -57,7 +57,7 @@ what was pressed, not what became different. Each act the sentences could not ex
    - **its plan** (rows, boxes, seats, lines, notes, their order): asked only of the presses that built the plan now live (9);
    - **the whole day** (a warning hidden or flagged again): asked of every press since the day went out, whichever plan was live;
    - **the meeting, any other input, or the person it is about**: asked of the history's own lines about it, whichever plan was live. A plan's copy of
-     an input's row answers only where those lines are silent. A change to the input itself with no line of its own names nobody: whoever
+     an input's row never answers for the input (D4781; §12, 1). A change to the input itself with no line of its own names nobody: whoever
      picked a plan did not make it. (That "meeting" means any input is a reading, D4780's fifth.)
    A line with parts from two of these names the newest part, each at its own time. One exception: what a plan brought is older than whatever was
    typed on that same plan (9). Of a deletion and a plan put in, whichever came first took the person off; a posting counts from its date.
@@ -90,7 +90,7 @@ Rows 1 to 11: the first two redesigns. Rows 12 to 27: found by the three code re
 | 10 | Saber cut Hex's part out; Hunter hands it to another man | Hunter, on both lines |
 | 11 | The first of two notes with the same words is deleted | who deleted it |
 | 12 | Saber hides a warning on Plan B; Hunter picks A | Saber, on both; Hunter once he has flagged it again and hidden it himself |
-| 13 | Saber deletes a meeting, moves it, rejects it or puts it under Unavailable; Hunter picks a plan made before it was filed | Saber |
+| 13 | Saber deletes a meeting, moves it or rejects it, or puts an Other under Unavailable; Hunter picks a plan made before it was filed | Saber |
 | 14 | Saber puts a meeting back; Hunter picks another plan | Saber, on every plan: picking a plan never changes whether a meeting is on (D4781) |
 | 15 | Saber presses a meeting's red box; Hunter picks a plan that has it the other way | Saber |
 | 16 | Hunter deletes Hex; Saber then picks a plan with Nomad in that seat | Saber, for Nomad in Hex's place |
@@ -113,6 +113,7 @@ Rows 1 to 11: the first two redesigns. Rows 12 to 27: found by the three code re
 | 33 | Two ALL AVAIL on a row, by Saber and Hunter; the first is taken off, another put on | each that stands, whoever put that one on |
 | 34 | Lines that read alike, a version loaded, an unrelated line taken off beside them | the unrelated one its own hand; of the two alike "earlier", where two people could be meant |
 | 35 | Auto sort or Sort all with two In-time lines alike | each line keeps its own hand |
+| 36 | Hunter turns on "No OIL earned" for a published Saturday | Hunter, for "What this day earns" |
 
 **Fault 8 is a reading, told to him at the close.** D4167 rules that loading a saved version counts as a plan switch does, and a switch names the
 switcher; it does not say who is named. The load has its own history line and made the difference, so its maker is known (D99). Today's plan said "earlier".
@@ -135,7 +136,7 @@ switcher; it does not say who is named. The load has its own history line and ma
 - Which changes belong to a plan's run goes by the order the history lines are kept in, as "since the day went out" already does: a PC
   clock set back between presses and a reload could misplace one.
 - (A meeting's row left behind by a plan, once listed here: gone with D4781 and D4783.)
-- "What this day earns" names nobody, as today, even where one press did it: filed as [OIL-DECISION-NAME].
+- "What this day earns" has no name where the day's earnings moved for another reason than an OIL decision somebody pressed (a changed Logic setting: [OIL-SETTING-HISTORY]). Pressed, it names that person: §12, 7.
 
 ## 5. Tests, written first
 New files `ui/whodid*.test.tsx` and `engine/waiting.test.ts`:
@@ -229,15 +230,16 @@ app's own**, from `c4-astra1`, `c4-astra2`, `c4-opus` there (`raptor-port/src/zz
 1. **An input's row goes by the input, never by the plan (D4781, D4783).** One body for it in `engine/drafts.ts`, used by the pick of a plan and by the 👁 look at one:
    - out of the plan coming in: every row of an input that is deleted, rejected, under Unavailable, or no longer on this day (the last is D175's, with its note, as today);
    - into it: the row, as it stands on the live day, of every input that is on this day's programme and has no row in that plan. Same row id, so its marks and its
-     history hold. On a day not yet out the app already lands it; on a published day nothing did.
+     history hold. It stands at the foot of the Ground Programme's own list, as every landing does (`placeRequestRow`); a test shows that this gives no "new order" line on a published day. On a day not yet out the app already lands it; on a published day nothing did.
    - so `reconcileDayFiling` finds nothing to change at a pick of a plan. It stays for a template and a version loaded, which are as today: a load still brings back
      what that version had (D363, D98), and a template already leaves a filed input on the day.
-   - an input written read-only (`inputProtected`) is left as it is. An overseas duty on the Ground Programme goes by the same rule, with its own mark.
+   - an input that is read-only (`inputProtected`) stays as the live day has it: picking a plan neither puts its row on nor takes it off. An overseas duty on the Ground Programme goes by the same rule, with its own mark.
    - a plan signed before such a change is not signed for the day it now makes: its four names must not come back valid. Held by a test.
    - a row a load brought back of a deleted input goes when another plan is picked, and does not come back with the plan (the agent's reading of D4783).
    - the switch's line "1 input needs an OIL answer" and its OIL list go (D865, D4004, narrowed by D4781); the load's stay. `ui/oilwait.test.tsx` ON12 turns round: D4781 (D4503, told him).
    - `ui/pendlist.ts`: such a row is never the plan's, so an input's row coming or going asks the input's lines only. What `historyFor` re-told of rows (`land`, `told`, `inStep`,
-     `filing`, `rowsOf`) goes, but for a row only a loaded version brought (its input deleted), which is the loader's. If a test shows a part of it still needed, keep that part and say why.
+     `filing`, `rowsOf`) goes, but for a row only a loaded version brought (its input deleted), which is the loader's. `editRowOf` no longer falls back to the plan for
+     an input's red box or any other detail of it: where its lines are silent the line says "earlier". The rule at the head of `engine/waiting.ts` is put right with it. If a test shows a part of it still needed, keep that part and say why.
 2. **People and inputs** (the Opus's finds 1, 3, 4, 5; Astra 1's find 1). The Opus's cures as they stand in its `mkfix.mjs`, with one change:
    - a person who came to a meeting or left it: asked of three facts together, their own line, the meeting's day and its filing. Left: the earliest that still says so. Came: the newest;
    - people changed on a meeting's row where the row's record is silent: the meeting's own line about that person;
@@ -258,11 +260,15 @@ app's own**, from `c4-astra1`, `c4-astra2`, `c4-opus` there (`raptor-port/src/zz
    - **Sorts.** Auto sort and Sort all keep lines alike in their own order. The history line of a sort says that it is one (its `pl`), and the follower then takes, for each word, the first place not yet used. A drag stays as it is.
    - **Placeholders** (ALL, ALL AVAIL) are followed by the place they stand in on their row, by the same follower: a place emptied stays empty and the others keep theirs. Put on, taken off, put back:
      only what still stands is asked, and a person put back in their place ends what stood there. `waiting-crowd.test.ts` gets a record of its own of which one survived.
-5. **"earlier", never a blank** (the Opus's find 6, Astra 1's find 5, the checker). `whoWhen` says "earlier" where nobody can be named. No name at all only for: what a warning or a day's OIL reads, and a meeting the app itself put
+5. **"earlier", never a blank** (the Opus's find 6, Astra 1's find 5, the checker). `whoWhen` says "earlier" where nobody can be named. No name at all only for: a warning that came or went; what the day earns where no OIL decision pressed explains it (7); and a meeting the app itself put
    on as a version went out or was taken back (its filing alone differs, no line tells of it, and the history since the day went out is whole). The random tests stop accepting a blank.
+7. **"What this day earns" names whoever pressed the OIL decision behind it** ([OIL-DECISION-NAME], found 28 Dec by this plan's own Astra reader; D4780, D4782). The decisions stand on the day itself (`oild`: a person, a row, "No OIL
+   earned"), so each plan has its own copy, and they go on its shelf: a step that changes one keeps it before and after in the same record (`DayDid.at`, a kind of its own, `o|`), worked out in the same one place. The line names the newest hand among
+   the decisions that differ from the day that went out, and only where those decisions alone explain the difference: with the issued ones put back, the day earns what it went out with. Else no name. A line the earnings are folded into
+   (`oilFold`) keeps its own name. Tests: "No OIL earned" on a published Saturday, by Hunter; one person tapped off by Saber, another by Hunter; a decision and a Logic change together (no name); a plan picked after.
 6. **Tidy:** the unused `past` in `waiting.ts` and `out` in `changelines.ts` go; `ui-contracts.md` says what a sort and an In-time control tell, and D4781's and D4783's behaviour in place of "ruled, not built".
 
-**Tests.** The readers' failing tests; rows 14, 16, 18, 19, 27 and 28 to 35 in `whodid-shelves`; a new `ui/plan-inputs.test.tsx` for §12, 1: filed, accepted, rejected, deleted, moved under Unavailable (an Other), moved to another day and
+**Tests.** The readers' failing tests; rows 14, 16, 18, 19, 27 and 28 to 36 in `whodid-shelves`; a new `ui/plan-inputs.test.tsx` for §12, 1: filed, accepted, rejected, deleted, moved under Unavailable (an Other), moved to another day and
 back, for one person and several, picked there and back over two and three plans, on a day not out and a published one, with Undo and Redo, a reload, the week left, a signed plan, the look at a plan, OIL answered or not, an amendment out and taken back.
 `whodid-shelves-random` gets postings (all but Transfer), placeholders, sorts and versions loaded over lines alike. The count and the words with and without this round are the same but for §12, 1.
 Each test is seen failing first. All 1,503 tests of the 39 files run before stay green, but for those D4781 turns round, each named for him.
