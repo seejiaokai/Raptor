@@ -201,7 +201,7 @@ Two more changed without a new answer: the keys going back to the Filter button 
 
 On a phone "+ Add a person" is scrolled away with the page's head: the host's first script pressed it there, off the screen, and read three false faults; the script's, not the app's.
 
-**Checks:** the build and types, no error; the code check, no new finding; GitHub's wide runs of the files that use this code: under way as this is written; `e2e/users-fit.spec.ts` "greyed name beside", phone and desktop, 2 passed on his PC.
+**Checks:** the build and types, no error; the code check, no new finding; every test file that uses this code, 105 files, 3,316 tests, passed, 4 skipped by their own conditions (GitHub's runs 52607824829, 52609582338, 52610172354, 52611075452, 52612421780); `e2e/users-fit.spec.ts` "greyed name beside", phone and desktop, 2 passed on his PC.
 
 ## Not walked, and why
 - **The code read's fixes and the Filter's redesign by a walker:** pressed by the host only, above; no fresh walker went over them.
