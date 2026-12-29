@@ -7,3 +7,7 @@ What he was shown: https://claude.ai/artifact/MNGv7tTatEBtmoFqvhbmyn, version 17
 3. "I thought the focus should be for the master admin to create an admin in 150?"
 4. "Fable and astra could u review the mock up to see if it makes sense"
 5. **"1A"** (28 Dec 26, 16:57 or after, to question 1: keep reminding master admins until 150 has an admin of its own; no change of words asked for, neither reading corrected)
+
+## 29 Dec 26, about 11:58, to chat 644, after its morning report (the look page: https://claude.ai/artifact/QESQP4hGhJ44Tt88qJGPAy)
+
+6. "actually the above instructions on the app when 150 doesnt have an admin is to transfer an admin through post out right? that would be more clear, u can reword what i mentioned to sound clear and concise. Then set him as an admin. But we havent built that portion yet correct? But the words can somewhat mention something like that" (the line at the top of 150's Admin → Users, `ui/squadrons-model.ts noAdminLine`; the move itself is [XFER], ruled, not built)
