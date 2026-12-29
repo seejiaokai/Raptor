@@ -3484,3 +3484,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The builder wrote a new click-by-click route, checked only that its page was in step, and said "the new route was not pressed". Its invented person had a name the demo data already uses, so the app refused him and GitHub's browser group went red eleven minutes later. One local run of that route's own test takes twelve seconds.
 **Suggested improvement:** Step 7: a new or changed route is pressed once by its own test, filtered to its id, before the first push; a name it makes up is searched for in the seed data first.
 **Principle:** A written route is a claim until it is pressed; press the one new route locally before the whole suite does it slowly.
+
+### Observation 1665: A helper that opens the app's own browser hangs for ever while nobody is there to click
+
+**Status:** OPEN
+**Date:** 2026-12-29
+**Session context:** An unattended night; a fresh reader was to check a questions page before the owner sees it.
+**Skill:** overnight
+**Type:** open-source
+**Phase/Area:** Part 2, "Each job is handed to one fresh helper" (the brief), and the page check
+
+**Issue:** Two minutes into its check the reader opened the page with the desktop app's built-in browser. That tool waits for a permission click, the owner was asleep, and the call never came back. No error, no notice: the helper looked busy for an hour, until its transcript's last write was compared with the clock (08:37 against 09:34).
+**Suggested improvement:** On an unattended run every helper's brief says: no tool that can ask for a click (the built-in browser, the owner's Chrome, computer use, a new folder); pictures by the project's own browser script or the Read tool. And at each timer the coordinator compares each helper's last write with the clock: silent for more than 10 minutes is looked at, not waited for.
+**Principle:** Where nobody can answer a prompt, a tool that may raise one is a tool that may never return; rule it out in the brief, and measure silence instead of trusting it.

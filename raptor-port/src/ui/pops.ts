@@ -201,8 +201,12 @@ export function setBellList(open: boolean, at = '') { BELLLIST = open; BELLAT = 
 /* `hold` — A SIGN-OFF WAITING ON THE LIST (his D2294, D2299 — ui/oilsign.ts): the list was opened by a press on one of the
    day's four sign-off boxes, and holds the name picked there, unwritten. The list's Save and Later write it; closing the
    list any other way drops it with the list, so nothing is signed. */
-export let OILLIST: null | { from: string; to: string; name: string; fresh: boolean; plain?: boolean; unit?: string; hold?: { di: number; role: string; who: string; plan?: string } } = null
-export function setOilList(v: null | { from: string; to: string; name: string; fresh?: boolean; plain?: boolean; unit?: string; hold?: { di: number; role: string; who: string; plan?: string } }) { OILLIST = v ? { from: v.from, to: v.to || v.from, name: v.name || '', fresh: !!v.fresh, ...(v.plain ? { plain: true } : {}), ...(v.unit ? { unit: v.unit } : {}), ...(v.hold ? { hold: { di: v.hold.di, role: v.hold.role, who: v.hold.who, ...(v.hold.plan ? { plan: v.hold.plan } : {}) } } : {}) } : null }
+/* `quiet` — IT OPENED BY ITSELF, as a day was made a holiday (leavewar/sync.ts tellHoliday) or a published version or a plan was loaded
+   back (ui/oilputback.ts): what is answered in it is told to nobody (D781, D818; state/notices.ts noteQuietOil). Set by those two alone.
+   "Later", ✕ or any other opening ends it: the same days answered from the bell's line, a sign-off box, the war's filing or the
+   input itself are told as anyone's answer is (D4762) */
+export let OILLIST: null | { from: string; to: string; name: string; fresh: boolean; quiet?: boolean; plain?: boolean; unit?: string; hold?: { di: number; role: string; who: string; plan?: string } } = null
+export function setOilList(v: null | { from: string; to: string; name: string; fresh?: boolean; quiet?: boolean; plain?: boolean; unit?: string; hold?: { di: number; role: string; who: string; plan?: string } }) { OILLIST = v ? { from: v.from, to: v.to || v.from, name: v.name || '', fresh: !!v.fresh, ...(v.quiet ? { quiet: true } : {}), ...(v.plain ? { plain: true } : {}), ...(v.unit ? { unit: v.unit } : {}), ...(v.hold ? { hold: { di: v.hold.di, role: v.hold.role, who: v.hold.who, ...(v.hold.plan ? { plan: v.hold.plan } : {}) } } : {}) } : null }
 /* THE BOXES A REFUSED PRESS TURNED RED ([END-TIME-GUARD], his D2853 — ui/timegap-paint.ts): keyed by squadron, date and
    saved plan, each holding the time boxes that were missing at the press; a box leaves as its time is typed. His, in this
    browser, for as long as he is signed in (the plan's R4), cleared with the windows at the session's end. */

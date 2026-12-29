@@ -331,7 +331,7 @@ export const ROUTES = [
       { tap: '#inpEditSave', say: 'Press **Save**' },
     ],
     shows: { gone: shared(':has-text("Hex")'), say: 'The line without him', also: [{ see: SHARED, text: 'Outlaw' }, { gone: '#inpEditPop' }] },
-    trap: 'Only whoever filed it, the one person it was first filed for alone and an admin can. Anyone else in it reads it, and the foot of its window says who can change it.',
+    trap: 'Whoever filed it, anyone named in it and an admin can. Anyone else reads it, and the foot of its window says who can change it. Take two or more off in one **Save** and it asks first: **Take them off** or **Keep them**.',
   },
   {
     id: 'leave-shared', area: 'inputs', task: 'Take only yourself out of a shared input', who: 'member', start: 'inputs', after: 'file-shared',
@@ -341,7 +341,7 @@ export const ROUTES = [
       { tap: T('inped-delall-me'), say: 'Press **Take only me out**' },
     ],
     shows: { see: '#toastEl', text: 'You are out of this input', say: 'A note, **You are out of this input**; it stays for the others', also: [{ gone: '#inpEditPop' }] },
-    trap: 'Where you may not change it for everyone there is no **Delete**: press **Take me out** at the foot of its window, then **Take me out** again. A member\'s list shows his own inputs, so the line goes from it: choose **Everyone** in **Person** to see it.',
+    trap: '**Take me out**, beside **Delete** at the foot of its window, does the same: press it, then **Take me out** again. On a shared leave there is no **Delete**, only that. A member\'s list shows his own inputs, so the line goes from it: choose **Everyone** in **Person** to see it.',
   },
   {
     id: 'delete-shared', area: 'inputs', task: 'Delete a shared input for everyone', who: 'member', start: 'inputs', after: 'file-shared',
@@ -351,7 +351,7 @@ export const ROUTES = [
       { tap: T('inped-delall-yes'), say: 'Read who it goes for, then press **Delete**' },
     ],
     shows: { gone: SHARED, say: 'The input gone from the list', also: [{ gone: '#inpEditPop' }] },
-    trap: 'Only whoever filed it, the one person it was first filed for alone and an admin can. Undo brings it back whole.',
+    trap: 'Whoever filed it, anyone named in it and an admin can. Undo brings it back whole.',
   },
   {
     id: 'input-from-date', area: 'inputs', task: 'Start an input from a date on the calendar', who: 'member', start: 'inputs',
@@ -486,6 +486,20 @@ export const ROUTES = [
       { tap: '[data-view="info"]', only: 'phone', say: 'Press **Info**' },
     ],
     shows: { see: '.sidecol', text: '— STUDENT B', say: 'His OVERALL, NEXT EVENT and PLANNABLE NOW (a desktop has them on the right)' },
+  },
+  {
+    /* ends at the ticked window: Export then opens the browser's own save box, which no check can press */
+    id: 'tracker-backup', area: 'tracker', task: 'Save a copy of the Tracker, a full backup', who: 'member', start: 'tracker',
+    steps: [
+      { tap: '#fileMenuBtn', say: 'Press **File**' },
+      { tap: '#exportBtn', say: 'Press **Export…**' },
+      { tap: '#copyStudents', say: 'Tick **Students & courses**; **Charts** is ticked already' },
+    ],
+    shows: {
+      see: '#copyWarn', text: 'will contain real names and marks', also: [{ see: '#copyCharts:checked' }, { gone: '#copySylList input:not(:checked)' }],
+      say: 'Every syllabus in the list ticked, and the warning that the copy will contain real names and marks. Then press **Export** (`#copyOk`) and choose where to save it if the browser asks; the message after it says "a full backup". The check stops before that press, because the save box is the browser\'s own',
+    },
+    trap: 'The window opens with only the syllabus on screen ticked. **Students & courses** ticks every syllabus too; each can still be unticked, and with one left out the message says "NOT a full backup". The file then holds names and marks: only for someone entitled to see them.',
   },
 
   /* ---------- quals, logic, admin, help ---------- */

@@ -58,8 +58,8 @@ import { barText, dayTag, fitLanes, itemsOn, layoutBars, monthItems, type BarIte
 import { placedLineOf } from './placedline'
 import { InputCard } from './InputCard'
 import { AskCard } from './AskCard'
-import { SharedDeleteCard } from './SharedDeleteCard'
-import { askedOf, deleteForAll, liveOf, takeMeOutOf } from './shareddelete-model'
+import { CardLines, SharedDeleteCard } from './SharedDeleteCard'
+import { askedOf, deleteForAll, liveOf, openWinOf, takeMeOutOf } from './shareddelete-model'
 import { cardOf, cardWhen, cxSays, lateNoteOf } from './inputcard-model'
 import { cutParts, dayWord, lateWord } from './sanscal-model'
 import { FloatWin } from './FloatWindow'
@@ -923,14 +923,14 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
       const r = it.rows[0]
       askedWho.current = askedOf(r)
       /* AN INPUT OF SEVERAL PEOPLE (the plan §3.13; on the one record — owner D756, D755 (3): a person in it "may always
-         withdraw himself" — the one-rule plan §4.9): whoever may delete it for everyone (its filer, the one it was
-         first filed for alone, an admin — perms.ts mayDeleteInput, asked of the RECORD) is asked about everyone; a person IN it who may not is asked
-         about himself; anyone else is told who can. "Several" is how many are in it — never how many records. */
+         withdraw himself" — the one-rule plan §4.9): whoever may delete it for everyone (its filer, everyone named in
+         it — D4760 — an admin: perms.ts mayDeleteInput, asked of the RECORD) is asked about everyone; a person IN it who may not (a shared leave,
+         the members' switch off) is asked about himself; anyone else is told who can. "Several" is how many are in it — never how many records. */
       if (it.people.length > 1) {
         const all = mayDeleteInput(r)
         if (!all && !it.people.some(p => isMe(p))) {
-          /* one body with every other door's (ui/inputedit.tsx sharedRefusal; to its filer, the switch off: D731 (8)) */
-          HOOKS.toast(sharedRefusal([r], 'delete this for everyone'), 'warn'); return
+          /* one body with every other door's (ui/inputedit.tsx sharedRefusal) */
+          HOOKS.toast(sharedRefusal(r, 'delete'), 'warn'); return
         }
         askedAll.current = all
         setDelAsk(it.key); return
@@ -942,9 +942,9 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
            find: a member files for ALL AVAIL only while it is on, D702) — `sharedRefusal`, the one body. An input of
            one named person says F3's delete line — the man, its filer while he may, an admin (his D2944; Fable's scenario
            design for the FULL check, 29 Nov 26, M1: this door still said "Only Hex or an admin …", no filer) — the one
-           body every other door says (ui/inputedit.tsx oneManRefusal). One filed for ALL AVAIL / ALL says "delete this for
-           everyone", as the input of several above and every other door do (the FULL check's walk, chat 214, W13). */
-        HOOKS.toast(isPlaceholderInput(r) ? sharedRefusal([r], 'delete this for everyone')
+           body every other door says (ui/inputedit.tsx oneManRefusal). One filed for ALL AVAIL / ALL says the shared
+           sentence, as the input of several above and every other door do (the FULL check's walk, chat 214, W13). */
+        HOOKS.toast(isPlaceholderInput(r) ? sharedRefusal(r, 'delete')
           : oneManRefusal(r, 'delete this input'), 'warn'); return
       }
       askedAll.current = false
@@ -954,16 +954,19 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
       if (back) { setMedMove({ iid: r.iid, ask: { kind: 'updel', ...back }, via: 'delete', said: 'Input deleted' }); notify(); return }
       setDelAsk(it.key)
     }
+    /* HE TAKES HIMSELF OUT: by the input's own window where it stands open, so it ends as it does after its own button (D4761) */
+    const leave = (r: any) => { const w = openWinOf(r); if (w) w.meOut(); else takeMeOutOf(r) }
     /* "Take only me out", on the warning (D4347) */
     const meOut = (it: BarItem) => {
       setDelAsk(null)
-      if (askedOf(liveOf(it.rows[0])) === askedWho.current) takeMeOutOf(it.rows[0])
+      if (askedOf(liveOf(it.rows[0])) === askedWho.current) leave(it.rows[0])
     }
     const doDelete = (it: BarItem) => {
       setDelAsk(null)
       /* found again by its id: an Undo under the open question may have handed back another object for the same input */
       const live = liveOf(it.rows[0])
       if (live && askedOf(live) !== askedWho.current) return
+      const w = openWinOf(live)      // that input's own window open: its delete, so it closes and says one thing (29 Dec 26)
       if (it.people.length > 1) {
         /* THE QUESTION'S INTENT IS READ FIRST, AND DECIDES (`askedAll`; Astra's read of this batch, 10 Oct 26 — finding 1).
            Asked about EVERYONE: everyone goes if that is still his to do, else it is refused in words — never turned
@@ -972,9 +975,10 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
            into a delete of the whole input. */
         /* (gone meanwhile, or no longer his to delete: removeInput says so. HE TAKES HIMSELF OUT: the one change a person in an
            input may always make, D755 (3); the input goes on for the others. Both bodies: ui/shareddelete-model.ts) */
-        if (askedAll.current) deleteForAll(it.rows[0]); else takeMeOutOf(it.rows[0])
+        if (!askedAll.current) leave(it.rows[0]); else if (w) w.del(); else deleteForAll(it.rows[0])
         return
       }
+      if (w) { w.del(); return }
       /* in one batch with the rules' own words, as the window's delete (ui/inputedit.tsx delNow) */
       HOOKS.toastBatch(() => { if (live && removeInput(live)) HOOKS.toast('Input deleted', 'ok') })
     }
@@ -1154,9 +1158,9 @@ export function InputsCal({ fPerson, fType, fSearch, seedIso, lit = NONE_LIT, li
                       {/* HANGS FROM THE CARD THE DELETE KEY ACTED ON (owner D1628, 4 Nov 26): the input window's Delete question
                           and this one are one question, so they look the same — a card at the control (ui/AskCard.tsx) */}
                       {delAsk === it.key && (forAll
-                        ? <SharedDeleteCard r={r} at={delAt.current} ids={DEL_IDS} onDelete={() => doDelete(it)} onMeOut={() => meOut(it)} onKeep={() => setDelAsk(null)} />
+                        ? <SharedDeleteCard r={r} at={delAt.current} ids={DEL_IDS} loses={!!openWinOf(r)?.loses} onDelete={() => doDelete(it)} onMeOut={() => meOut(it)} onKeep={() => setDelAsk(null)} />
                         : <AskCard at={delAt.current} onCancel={() => setDelAsk(null)} testid="idy-ask" label="Delete this input?"
-                          question={!team ? 'Delete this input?' : 'Take yourself out of this input?'}>
+                          question={!team ? 'Delete this input?' : 'Take yourself out of this input?'} sub={team && openWinOf(r)?.loses ? <CardLines loses /> : undefined}>
                           <button type="button" className="abtn danger" data-testid="idy-del-yes" onClick={() => doDelete(it)}>{team ? 'Take me out' : 'Delete'}</button>
                           <button type="button" className="abtn primary" data-testid="idy-del-no" onClick={() => setDelAsk(null)}>{team ? 'Stay in' : 'Keep'}</button>
                         </AskCard>

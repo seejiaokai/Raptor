@@ -241,21 +241,22 @@ describe('filing it — one ordinary input, nobody\'s name copied in', () => {
 })
 
 describe('read only — walker A\u2019s finds (9 Oct 26)', () => {
-  it('another member opens it: the line names WHO FILED it — never "Only ALL AVAIL …", a puck that is nobody', async () => {
-    const r = await filed({ by: admin })
-    await as('member')
-    await openOn(r)
-    expect($('#inpEditSave'), 'read only').toBeNull()
-    const ro = tid('inped-ro')?.textContent || ''
-    expect(ro).toContain(`Only ${PEOPLE[admin].cs} — who filed it — or an admin can change this`)
-    expect(ro).not.toContain('Only ALL AVAIL')
+  it('another member opens it: the line names WHO FILED it, an admin as "an admin" — never "Only ALL AVAIL …", a puck that is nobody (D4761)', async () => {
+    for (const [by, words] of [['rocky', `Only ${PEOPLE.rocky.cs} (who filed it) or an admin can change this.`], [admin, 'Only an admin can change this.']]) {
+      await as('admin')
+      const r = await filed({ by })
+      await as('member')
+      await openOn(r)
+      expect($('#inpEditSave'), 'read only').toBeNull()
+      expect(tid('inped-ro')?.textContent).toBe(words)
+    }
   })
 
   /* SOL'S READ OF THE CODE (9 Oct 26): W5 fixed the editor's line and missed the keyboard's — Delete on the opened
      day's card told another member "Only ALL AVAIL or an admin can delete this input" */
   for (const ph of ['allavail', 'all']) for (const keyName of ['Delete', 'Backspace']) {
     it(`another member presses ${keyName} on ${ph}'s card in the opened day: refused, naming WHO FILED it — nothing is deleted`, async () => {
-      const r = await filed({ person: ph, by: admin })
+      const r = await filed({ person: ph, by: 'rocky' })
       await as('member')
       await act(async () => { $('#inpCal [data-icday="2026-10-13"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })) })
       const btn = $$('[data-testid="idy-open"]').find(b => (b.getAttribute('aria-label') || '').startsWith(PEOPLE[ph].cs + ',')) as HTMLElement | undefined
@@ -263,9 +264,9 @@ describe('read only — walker A\u2019s finds (9 Oct 26)', () => {
       const was = world(); said.length = 0
       await act(async () => { btn!.focus(); btn!.dispatchEvent(new KeyboardEvent('keydown', { key: keyName, bubbles: true })) })
       expect(world()).toBe(was)
-      /* …in the shared sentence every other door says for an ALL AVAIL / ALL input — "delete this FOR EVERYONE" (the
-         FULL check's walk, chat 214, 29 Nov 26, walker B's W13: this key alone said "… can delete this input") */
-      expect(said).toEqual([`Only ${PEOPLE[admin].cs} — who filed it — or an admin can delete this for everyone`])
+      /* …in the shared sentence every other door says for an ALL AVAIL / ALL input (the FULL check's walk, chat 214, 29 Nov 26,
+         walker B's W13), its ending "delete this input", as a one-person input's (his D4761) */
+      expect(said).toEqual([`Only ${PEOPLE.rocky.cs} (who filed it) or an admin can delete this input.`])
     })
   }
 
@@ -609,8 +610,9 @@ describe('one of an input\'s own people (D750, D753, D755) — was "never in a g
   })
 
   /* ADDED FOR STEP 3 — the same take-over through the WINDOW an admin opens on the saved input: its people un-picked, the
-     placeholder pressed, Save. (The picker never lets the LAST one picked go, so the placeholder is pressed first.) */
-  it('…and in its own window: ALL AVAIL pressed, both people un-picked, Save — the window closes on an input for ALL AVAIL alone', async () => {
+     placeholder pressed, Save. (The picker never lets the LAST one picked go, so the placeholder is pressed first.)
+     SINCE HIS D4761 (29 Dec 26) "Save" asks first where it takes two people off, an admin too: "Take them off". */
+  it('…and in its own window: ALL AVAIL pressed, both people un-picked, Save, "Take them off" — the window closes on an input for ALL AVAIL alone', async () => {
     const people = [others()[0], others()[1]]
     await act(async () => { writeInputs(() => { INPUTS.push({ iid: 'gP2', people: people.map(p => ({ p, by: admin, at: Date.UTC(2026, 8, 1, 8) })), type: 'Meeting', date: 'Oct 13', yr: 2026, allday: false, s: 600, e: 660, remarks: 'brief', mod: '2026-09-01', by: admin, at: Date.UTC(2026, 8, 1, 8) }) }); notify() })
     await openOn(live('gP2'))
@@ -620,6 +622,7 @@ describe('one of an input\'s own people (D750, D753, D755) — was "never in a g
     await click($(`#inpEditPop [data-pp="${people[0]}"]`)); await click($(`#inpEditPop [data-pp="${people[1]}"]`))
     expect(tid('pp-count')?.textContent).toBe('ALL AVAIL')
     await click($('#inpEditSave'))
+    await click($('[data-testid="inped-takeoff-yes"]'))
     expect(win(), 'saved — ' + said.join(' | ')).toBeNull()
     expect(idsOf(live('gP2'))).toEqual(['allavail'])
   })
@@ -629,8 +632,8 @@ describe('one of an input\'s own people (D750, D753, D755) — was "never in a g
    this area: the builder's cases drive the row's door, the writer and the picker by itself, never the window standing
    over a saved input of this shape). His rulings: D748 — the window "shows everyone in the input and changes it for
    everyone"; D755 (3) — a person in it "may always withdraw himself"; D757 — "ALL AVAIL stays when anyone leaves";
-   D762 — one OIL answer for everyone in it, given by whoever filed it or an admin; D763 — "a person who is in a shared
-   input he did not file does not add anyone to it"; D702 — members may choose it too; the plan §4.5 "Names and counts"
+   D762 — one OIL answer for everyone in it; D4760 — whoever filed it, everyone named in it and an admin change it, add to
+   it and answer for it (in place of D763's "does not add anyone to it"); D702 — members may choose it too; the plan §4.5 "Names and counts"
    — a count is of the NAMED people and the placeholder is said beside it. */
 describe('the window on a saved input of people AND a placeholder (D748, D755, D757, D762, D763)', () => {
   const AT = Date.UTC(2026, 8, 1, 8)
@@ -715,14 +718,14 @@ describe('the window on a saved input of people AND a placeholder (D748, D755, D
     expect(live(r.iid).endDate).toBe('Oct 15')
   })
 
-  it('another member — not in it, not its filer — reads it: no Save, no Delete, no "Take me out", and the line names who filed it', async () => {
+  it('another member — not in it, not its filer — reads it: no Save, no Delete, no "Take me out", and the line names who can (D4761)', async () => {
     const r = await mixed([others()[0], 'allavail'])
     await as('member')
     await openOn(r)
     expect($('#inpEditSave')).toBeNull()
     expect($('#inpEditDel')).toBeNull()
     expect(tid('inped-takeout'), 'he is not in it').toBeNull()
-    expect(tid('inped-ro')?.textContent).toBe(`Only ${cs(admin)} — who filed it — or an admin can change this for everyone.`)
+    expect(tid('inped-ro')?.textContent).toBe(`Only ${cs(others()[0])} or an admin can change this.`)
     expect(tid('pp-why'), 'a reader picks nobody, so nothing is said about what may be picked').toBeNull()
     expect(ph('allavail').getAttribute('aria-pressed'), 'he still sees that ALL AVAIL is in it').toBe('true')
     expect(tid('pp-count')?.textContent).toBe('1 picked + ALL AVAIL')
@@ -730,12 +733,12 @@ describe('the window on a saved input of people AND a placeholder (D748, D755, D
 
   /* D755 (3): "he may always withdraw himself"; D757: "ALL AVAIL stays when anyone leaves". Ranger is in a Meeting the
      admin filed for him, another man and ALL AVAIL. */
-  it('a member who is IN it but did not file it: he reads it, takes himself out — and ALL AVAIL and the other man stay', async () => {
+  it('a member who is IN it but did not file it: he may change it (D4760), takes himself out — and ALL AVAIL and the other man stay', async () => {
     const a = others()[0]
     const r = await mixed([member, a, 'allavail'])
     await as('member')
     await openOn(r)
-    expect($('#inpEditSave'), 'not his to change for everyone').toBeNull()
+    expect($('#inpEditSave')).toBeTruthy()
     await click(tid('inped-takeout'))
     expect(tid('inped-takeout-ask')).toBeTruthy()
     await click(tid('inped-takeout-yes'))
@@ -767,21 +770,24 @@ describe('the window on a saved input of people AND a placeholder (D748, D755, D
     expect(String(live(r.iid).by), 'still the admin\'s filing').toBe(admin)
   })
 
-  /* D763: "a person who is in a shared input he did not file does not add anyone to it" — ALL AVAIL neither. Driven at
-     the writer by ui/phmember.test.tsx; here it is the WINDOW he really has: its form is one he may not use at all. */
-  it('a member in it who did not file it cannot add ALL AVAIL in the window: he has no Save, and the writer refuses him (D763)', async () => {
-    const a = others()[0]
-    const r = await mixed([member, a])
+  /* TURNED BY HIS D4760 (29 Dec 26): D763 had a person in a shared input he did not file add nobody, ALL AVAIL neither. He adds
+     it; one not in it has a form he may not use, and the writer refuses him. The writer's own: ui/phmember.test.tsx. */
+  it('a member in it who did not file it adds ALL AVAIL in the window; one not in it has no Save, and the writer refuses him (D4760)', async () => {
+    const [a, b] = others()
+    const h = await mixed([a, b]), r = await mixed([member, a])
     await as('member')
-    await openOn(r)
+    await openOn(h)
     expect($('#inpEditSave')).toBeNull()
     expect(($('#inpEditPop .inped-body') as HTMLElement).hasAttribute('inert'), 'the form is not his to press').toBe(true)
     const was = world(); said.length = 0
     let ok = true
-    await act(async () => { ok = commitInput(live(r.iid), draftOf(live(r.iid)), [member, a, 'allavail']) })
+    await act(async () => { ok = commitInput(live(h.iid), draftOf(live(h.iid)), [a, b, 'allavail']) })
     expect(ok).toBe(false)
     expect(said.length, 'and says why').toBe(1)
     expect(world()).toBe(was)
+    await openOn(r)
+    await click(ph('allavail')); await click($('#inpEditSave'))
+    expect(idsOf(live(r.iid)), said.join(' | ')).toEqual([member, a, 'allavail'])
   })
 
   /* D702: "members can choose it too" — and D763's reading 1: whoever filed it changes who is in it, for the kinds a
@@ -878,9 +884,9 @@ describe('the window on a saved input of people AND a placeholder (D748, D755, D
     for (const p of [admin, a, 'allavail']) expect(oilPendingFor(p).map(x => x.iid), p).not.toContain(made.iid)
   })
 
-  /* …and the saved input's window says that one answer, with "Change…" for whoever may change the input and without it
-     for a man who is only in it (D762: "no man in it gives an answer of his own") */
-  it('the saved input\'s window carries the ONE OIL line: "Change…" for an admin, the line alone for a man who is only in it', async () => {
+  /* …and the saved input's window says that one answer, with "Change…" for whoever may change the input, everyone named in it
+     among them (his D4760, 29 Dec 26), and without it for one who is not in it (D762: "no man in it gives an answer of his own") */
+  it('the saved input\'s window carries the ONE OIL line: "Change…" for an admin and for a man named in it, the line alone for one who is not (D4760)', async () => {
     const a = others()[0]
     const r = await mixed([member, a, 'allavail'], { type: 'Duty', date: 'Oct 17', oil: { '2026-10-17': 0 } })
     await openOn(r)
@@ -890,9 +896,15 @@ describe('the window on a saved input of people AND a placeholder (D748, D755, D
     await as('member')
     await openOn(live(r.iid))
     expect($$('#inpEditPop .inped-oilsum')).toHaveLength(1)
-    expect(tid('oil-revise'), 'not his to answer').toBeNull()
-    expect(tid('oil-answer')).toBeNull()
-    expect(tid('inped-takeout'), 'the one thing that is his').toBeTruthy()
+    expect(tid('oil-revise'), 'named in it: his to answer').toBeTruthy()
+    expect(tid('inped-takeout')).toBeTruthy()
+    await act(async () => { setInpEdit(null); notify() })
+    await as('admin')
+    const h = await mixed([a, 'allavail'], { type: 'Duty', date: 'Oct 17', oil: { '2026-10-17': 0 } })
+    await as('member')
+    await openOn(h)
+    expect($$('#inpEditPop .inped-oilsum')).toHaveLength(1)
+    expect([tid('oil-revise'), tid('oil-answer'), tid('inped-takeout')], 'behind ALL AVAIL alone: not his').toEqual([null, null, null])
   })
 })
 

@@ -1,0 +1,33 @@
+// @vitest-environment jsdom
+/* a reader's own case, not part of the app: "prereqs":"A" typed without its brackets in Edit events, Save, Save changes, the app opened again */
+import { it, expect, afterAll } from 'vitest'
+import { act, cleanup, render } from '@testing-library/react'
+import { createElement } from 'react'
+import { withThird } from '../test-support/msq-world'
+import { $, app, press, typeIn, settle, goTracker, trkDo, C, TRK_OPENERS } from '../test-support/msq-guard-testkit'
+import { App } from '../ui/App'
+;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
+withThird()
+const loose: string[] = []
+const onLoose = (e: any) => { loose.push(String(e?.message || e)) }
+process.on('unhandledRejection', onLoose); process.on('uncaughtException', onLoose)
+afterAll(() => { process.off('unhandledRejection', onLoose); process.off('uncaughtException', onLoose) })
+const look = () => ({ app: document.querySelectorAll('nav, header, .page, #topbar, [id^="page-"]').length, tracker: !!$('#page-tracker #board'), balls: document.querySelectorAll('#board [data-id], #board .ball, #board .node').length, sylWindow: !!$('#sylModal'), err: $('#sylErr')?.textContent ?? null, body: document.body.textContent!.length })
+
+it('one prerequisite typed without brackets', async () => {
+  await app('hunter'); await goTracker(); console.log('APP before', JSON.stringify(look()))
+  await trkDo(() => { if (!C.arrangeMode) C.toggleArrange() }); await press($('#editSyl') || document.body, 'Edit events')
+  await trkDo(() => C.closeModal())
+  await act(async () => { const p = C.addCourse(); for (let i = 0; i < 200 && !C.dlg; i++) await new Promise(r => setTimeout(r, 5)); C.dlgClose('NOBODY'); await p }); await settle(); if (!C.arrangeMode) await trkDo(() => C.toggleArrange()); await TRK_OPENERS.sylModalOpen!(); console.log('APP course', C.courseName(C.course), 'students', C.roster.length); const list = JSON.parse(($('#sylText') as HTMLTextAreaElement).value); list[1].prereqs = list[0].id
+  await typeIn('#sylText', JSON.stringify(list)); let e0 = ''; try { await press($('#sylSave'), 'Save') } catch (e: any) { e0 = String(e.message) }
+  console.log('APP after Save threw', e0, JSON.stringify(look()), 'dirty', C.sylDirty, 'loose', JSON.stringify(loose))
+  let e1 = ''; try { await press($('#saveSyl') || [...document.querySelectorAll('button')].find(b => /Save changes/.test(b.textContent!)) || null, 'Save changes') } catch (e: any) { e1 = String(e.message) } await settle()
+  console.log('APP after Save changes', JSON.stringify(look()), 'dirty', C.sylDirty, 'threw', e1, 'saved', JSON.stringify((await C.storedRecordForTests('v3:master:syls')))?.slice(0, 160))
+  cleanup(); document.body.innerHTML = ''; C.resetInitForTests(); await C.rehydrateForTests()
+  let e2 = ''
+  try { render(createElement(App)); await settle(); for (let i = 0; i < 60; i++) await act(async () => { await new Promise(r => setTimeout(r, 20)) }) } catch (e: any) { e2 = String(e.message) }
+  console.log('APP opened again', JSON.stringify(look()), 'threw', e2, 'ready', C.ready, 'loose', JSON.stringify(loose))
+  let e3 = ''; try { await goTracker() } catch (e: any) { e3 = String(e.message).slice(0, 200) }
+  console.log('APP the Tracker page', JSON.stringify(look()), 'threw', e3, 'loose', JSON.stringify(loose))
+  expect(e0 + e1 + e2 + e3).toBe('')
+}, 60_000)

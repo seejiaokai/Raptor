@@ -381,6 +381,12 @@ describe('the Delete question carries the sheet’s amber line (D4723 — his ru
       expect(inCard('po-delete-ask')).toBe('It waits.')
     } finally { setPostingBlockLookup(null) }
   })
+  it('149’s last admin, in the app’s own words: "Delete Kestrel?" says he is not deleted until 149 has another (his "6 yes", 29 Dec 26)', () => {
+    signInAs('kestrel')
+    form(PID.kestrel, 20, 'delete')
+    click('po-confirm')
+    expect(inCard('po-delete-ask')).toBe("Kestrel is 149's last admin. He is not deleted until 149 has another admin.")
+  })
 })
 describe('why it would wait comes first, one amber line on each sheet (D4720 — his ruling — ask him before changing)', () => {
   it('both lookups answering: the three sheets show the first alone', () => {

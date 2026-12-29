@@ -326,8 +326,8 @@ export interface AskCardProps {
   question: ReactNode
   /** a second line under the question, in the card's lighter grey */
   sub?: ReactNode
-  /** what the press will cost, amber under `sub`: the very words of the sheet it stands over (his D4723; READING D4723:
-   *  whichever amber line the sheet shows) */
+  /** what the press will cost, amber under `sub`: the very words of the sheet it stands over (his D4723: whichever
+   *  amber line the sheet shows) */
   warn?: string
   /** the answers, filling the row (two alike, three by the length of their words — his D4346): the safe one last, filled
    *  (`abtn primary`), given the keyboard by useQuestion: no `autoFocus` */

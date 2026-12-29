@@ -87,7 +87,7 @@ One plain line a behaviour. "Pinned by" = the test file(s) that already hold it,
 | ID | The behaviour | Ruling | Pinned by |
 |---|---|---|---|
 | OR15 | An input has ONE OIL answer, for everyone in it: a Yes earns for every person, a No or no answer for none — one claim an input | D762, D755 (1) | `src/leavewar/onerecord-write.test.ts`, `src/leavewar/groupwrite.test.ts` (the one answer is on the record, none a man's own); `src/ui/oilclaimrow.test.tsx` (the credit pass: a Yes earns for a man added, a No or no answer for none) — **in part: "one claim an input" is held only by the engine's `onerecord.test.ts` and `oilev.test.ts`**; also `src/engine/oilnamebox.test.ts` |
-| OR16 | Whoever filed it, the one it was first filed for alone (since 28 Dec 26) or an admin gives the answer; nobody in it gives one of his own: the window's OIL line states the one answer, its buttons only for whoever may change the input; no "Your OIL" line; no OIL chip on the List's row of an input of several | D762 (2), (5), D4667; R3 | `src/ui/groupeditor.test.tsx`, `src/ui/batch2.test.tsx`, `src/ui/windowreads.test.tsx`, `src/ui/sharedline.test.tsx` |
+| OR16 | Whoever filed it, everyone named in it (since 29 Dec 26) or an admin gives the answer; nobody in it gives one of his own: the window's OIL line states the one answer, its buttons only for whoever may change the input; no "Your OIL" line; no OIL chip on the List's row of an input of several | D762 (2), (5), D4760; R3 | `src/ui/groupeditor.test.tsx`, `src/ui/batch2.test.tsx`, `src/ui/windowreads.test.tsx`, `src/ui/sharedline.test.tsx` |
 | OR17 | Only the scheduler leaves one person out, in OIL Earn on the day: the row has one OIL address, and each puck is its own switch under it | D762 | `src/ui/oilclaimrow.test.tsx`, `src/engine/onerecord.test.ts` |
 | OR18 | An unanswered question goes to the filer's bell and only his; "who filed it" passes to a scheduler who takes the filer out; a posting on its date passes nothing; a filer who takes himself out stays its filer and is still asked, unless one person is left, who then is (since 28 Dec 26; until then it passed to whoever put in the newest person not his own) | D762 (3), D759 (7), D4492; T19 | `src/leavewar/onerecord-write.test.ts`, `src/leavewar/onerecord-perms.test.ts` |
 | OR19 | The OIL question opened by putting a person on an input's row on the schedule closes its dialog with the sheet, answered or not — unanswered, it waits on the filer's bell | R18 | `src/ui/groupeditor.test.tsx` |
@@ -98,14 +98,14 @@ One plain line a behaviour. "Pinned by" = the test file(s) that already hold it,
 | ID | The behaviour | Ruling | Pinned by |
 |---|---|---|---|
 | OR21 | The input's ONLY person — nobody and nothing beside him — changes it in full, whoever filed it: re-time, re-word, answer OIL, delete | D655, D763 (2); T13 | `src/leavewar/onerecord-perms.test.ts`, `src/leavewar/onerecord-write.test.ts` |
-| OR22 | Its filer changes it for everyone, also after a scheduler has put someone in (since 28 Dec 26; until then it was the scheduler's from that moment, D755 (3)'s last clause) | D4239; R7 | `src/leavewar/onerecord-perms.test.ts`, `src/leavewar/groupwrite.test.ts` |
+| OR22 | Its filer changes it for everyone, also after a scheduler has put someone in (since 28 Dec 26; until then it was the scheduler's from that moment, D755 (3)'s last clause); so does everyone named in it, whoever filed it, where the kind and the members' switch let its filer (since 29 Dec 26) | D4239, D4760; R7 | `src/leavewar/onerecord-perms.test.ts`, `src/leavewar/groupwrite.test.ts` |
 | OR23 | Anyone in an input may always take himself out — and his own Undo puts him back, wherever the input's row stands | D755 (3), D763; T14 | `src/leavewar/onerecord-write.test.ts`, `src/ui/groupeditor.test.tsx`, `src/ui/bellnotices-scenarios.test.tsx`, `src/ui/placeholderdoors.test.tsx` |
-| OR24 | A person in an input he did not file adds nobody — a placeholder neither — by the window, by any hand on the schedule, or past them at the save; the one it was first filed for alone may (since 28 Dec 26) | D763, D4665 | `src/leavewar/onerecord-perms.test.ts`, `src/leavewar/groupinput.test.ts`, `src/ui/groupeditor.test.tsx`, `src/ui/phmember.test.tsx`, `src/ui/reqdoor.test.tsx` |
+| OR24 | Whoever is named in an input may add people to it, a placeholder too (since 29 Dec 26); one who may not change it (not named in it, a shared leave, the members' switch off) adds nobody — by the window, by any hand on the schedule, or past them at the save | D763, D4760 | `src/leavewar/onerecord-perms.test.ts`, `src/leavewar/groupinput.test.ts`, `src/ui/groupeditor.test.tsx`, `src/ui/phmember.test.tsx`, `src/ui/reqdoor.test.tsx` |
 | OR25 | The one person of an input may add people to it, whoever filed it for him, and adding people never changes who filed it (since 28 Dec 26; until then he was who filed it from then on, R15) | D763 (2), D4665 | `src/leavewar/groupinput.test.ts`, `src/ui/groupeditor.test.tsx` |
 | OR26 | A member never hands an input someone filed for him to another person — "Only a scheduler can move an input to another person" | R16 | `src/ui/inputedit.wire.test.tsx` ("a member never hands an input to another person" — the guard in `commitInput`) — corrected 14 Nov 26: `src/leavewar/groupinput.test.ts`, named here until then, holds the filer's own case, not this one |
 | OR27 | A person the input's own window adds after the cut-off reads late — he alone; the input's own late date and everyone else's are untouched; a person taken off marks nobody late | R17 | `src/leavewar/groupwrite.test.ts` |
 | OR28 | Nobody's place in an input is forged: a member's save names HIM as who put a person in, and leaves every other person's entry exactly as it was | the plan §4.9 | `src/leavewar/onerecord-perms.test.ts`, `src/leavewar/groupinput.test.ts` |
-| OR29 | The only named person beside ALL AVAIL / ALL reads the input and may take himself out, but does not change it for everyone — whoever filed it, or a scheduler, does — unless it was first filed for him alone (since 28 Dec 26) | D770, D4665; R19 | `src/leavewar/onerecord-write.test.ts` (written since — gap 1 closed) |
+| OR29 | The only named person beside ALL AVAIL / ALL changes the input for everyone, whoever filed it, as anyone named in an input does; nobody behind ALL AVAIL / ALL may (since 29 Dec 26; until then he only took himself out, D770) | D4760; R19 | `src/leavewar/onerecord-write.test.ts` (written since — gap 1 closed) |
 
 ### The scheduler's marks are the input's
 
@@ -135,7 +135,7 @@ One plain line a behaviour. "Pinned by" = the test file(s) that already hold it,
 | ID | The behaviour | Ruling | Pinned by |
 |---|---|---|---|
 | OR43 | Who is told: every named person in the input before or after the change, and whoever filed it; never whoever made the change, never the men behind ALL AVAIL, never a man archived or deleted | D755 (3), D757; R35 | `src/ui/bellnotices.test.tsx`, `src/ui/bellnotices-scenarios.test.tsx` |
-| OR44 | What tells, in its words: You were added · You were taken off · Tally added · ALL AVAIL taken off · Deleted · Cancelled — WX · Un-cancelled · Taken off the programme · Back on the programme · Now 10:00–11:00 · Renamed · Remark changed. The red box, "information only", an OIL answer and a save that changes nothing tell nobody | D755 (3), D760; R33, R37 | `src/ui/bellnotices.test.tsx`, `src/ui/bellnotices-scenarios.test.tsx` |
+| OR44 | What tells, in its words: You were added · You were taken off · Tally added · ALL AVAIL taken off · Deleted · Cancelled — WX · Un-cancelled · Taken off the programme · Back on the programme · Now 10:00–11:00 · Renamed · Remark changed · OIL answered: Yes · OIL answer changed to No · …, which earns no OIL (the OIL since 29 Dec 26, but for answers given in the list that opens by itself). The red box, "information only" and a save that changes nothing tell nobody | D755 (3), D760, D4762; R33, R37 | `src/ui/bellnotices.test.tsx`, `src/ui/bellnotices-scenarios.test.tsx` |
 | OR45 | He is told ONCE for one save, however much it changed — what touches him first | R32 | `src/ui/bellnotices.test.tsx` |
 | OR46 | An unread notice lights the bell; a tap still goes straight to an OIL question, an access request or a bug report where one waits, and opens the list otherwise; a line leads with the input in bold and its date, then what happened and who, its age at the right | D769 | `src/ui/bellnotices.test.tsx`, `src/ui/bellnotices-scenarios.test.tsx` ; `src/ui/topbits.wire.test.tsx` (the access request and the bug report — gap 3 closed) — **the look: gap 6** |
 | OR47 | A tap on a line opens the input and marks that line read — "That input is gone" where it was deleted; "Mark all read" while any is unread; a read line stays in the list, quiet; the list is his newest thirty; "Nothing new" only when he has none | D769; R34 | `src/ui/bellnotices.test.tsx`, `src/ui/bellnotices-scenarios.test.tsx` |
@@ -166,11 +166,11 @@ One plain line a behaviour. "Pinned by" = the test file(s) that already hold it,
 | D753 — ALL AVAIL / ALL as one of the people | OR10, OR11, OR12 |
 | D760 — the scheduler's marks | OR30–OR36, OR41 |
 | D762 — one OIL answer | OR15–OR19 |
-| D763 — who is in it is changed by the filer or a scheduler | OR23, OR24, OR25 |
+| D763 — who is in it is changed by the filer or a scheduler; since D4760 by everyone named in it too | OR23, OR24, OR25 |
 | D767 | OR37, OR38, OR40 |
 | D768 | OR39 |
 | D769 | OR46, OR47, OR53 |
-| D770 | OR29 — **no test** |
+| D770, ended by D4760 | OR29 |
 | D771 | OR42 |
 | R1, R9, R14 | OR7 |
 | R2 | GI16 (a swap of the only person is one) |
