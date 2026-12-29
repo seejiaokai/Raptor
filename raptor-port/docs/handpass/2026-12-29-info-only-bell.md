@@ -172,6 +172,22 @@ On the frozen `D:/raptor-work/658/build4`, made again with find 15's fix (app co
 
 Recorded, none from this change: on the board too, a rejected input's "→ Unavail" is cut by the panel's edge on a desktop (added to [PERSONAL-INPUTS-BUTTONS-CUT]); Personal Inputs stands folded, so the only "Reject" in sight can be another person's; a 40-letter title breaks the date beside it over two lines on a desktop, on every line of the bell.
 
+**Walker two, 30 Dec 26, 01:52 to 02:33: 9 of 9 PASS, and 35 orders of its own; no find;** 829 pictures, no console error, page error or failed request. The host opened 6.1 (Redo, desktop), 6.2 (Hex, desktop) and 6.5 (Hex, phone): as reported.
+
+| Row | What | Size | Result |
+|---|---|---|---|
+| 6.1 | put back, Undo, Redo; the record field by field, after a reload too | both (the phone's Redo record by day, kind, place, Yes and people) | PASS |
+| 6.2 | a Saturday and Sunday, one person off on the Saturday, whoever filed it too: his own OIL ends and comes back | desktop | PASS |
+| 6.3 | published, rejected, AL1, put back, AL2: Hex's OIL on the tracker beside the bell's last word | desktop | PASS |
+| 6.4 | what was saved: one record, one row, the same lines after a reload | both | PASS |
+| 6.5 | ALL AVAIL, alone and with Hex named and tapped off | both | PASS |
+| 6.6 | Reject and put back 0.17 s apart, and a reload at once | phone | PASS |
+| 6.7 | from Edit Schedule's week, by a second admin; filed by a member and by an admin | desktop | PASS |
+| 6.8 | rejected, moved, one off and one on, put back | desktop | PASS |
+| 6.9 | 35 orders of its own, each last word held against the record and OIL Earn's switches | 10 phone, 25 desktop | PASS |
+
+Recorded, by the rulings: someone taken off while it was rejected and added again reads "You were added", nothing of OIL; whoever filed it, named in it and tapped off, still reads "so it earns OIL again" where it earns for the others (D4766).
+
 ## Carried by a test
 
 | Case | Test | What it proves |
