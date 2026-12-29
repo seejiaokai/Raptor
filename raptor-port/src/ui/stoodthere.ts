@@ -24,8 +24,11 @@ const controlAt = (n: EventTarget | null): Element | null => (n instanceof Eleme
 const STEP = 8, N = 3, SIDE = 2 * N + 1
 /* is Users on his screen? Off it this page's guard holds back no press: nothing is noted there to prove one by */
 let on = false
-/* the guard a press DOWN has asked for, set at that press's own click (`eatSecondPressAtClick`): what it spares */
+/* the guard a press DOWN has asked for, set at that press's own let-go (`eatSecondPressAtLetGo`): what it spares, and whose press it is */
 let due: ((el: Element) => boolean) | null = null
+let pointer = 0
+/* …and for that press's own click, which a phone may hand to a button beside the finger (`own`): what it may press */
+let mine: ((el: Element) => boolean) | null = null
 /* the last press: where it was, on which control, what was on top at each point, and each thing met there as it was */
 let at = { x: 0, y: 0 }
 let pressed: Element | null = null
@@ -41,7 +44,7 @@ const asItIs = (el: Element): Was => {
 }
 const look = (e: PointerEvent): void => {
   if (e.isPrimary === false) return
-  due = null
+  due = null; mine = null; pointer = e.pointerId
   at = { x: e.clientX, y: e.clientY }; pressed = controlAt(e.target); tops = []; was = new Map()
   if (typeof document.elementFromPoint !== 'function') return
   for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) {
@@ -52,18 +55,33 @@ const look = (e: PointerEvent): void => {
     if (!was.has(d)) was.set(d, asItIs(d))
   }
 }
-/* heard on the document, before the page's own answer to the click, so a control's own guard takes this one's place */
-const pay = (): void => { const same = due; due = null; if (same) eatSecondPress(same) }
+/* AT THE LET-GO, NEVER THE CLICK (two blind designs, 29 Dec 26, D4597): a greyed button sends no click, nor does a slide or a long press, and the
+   guard that waited for one was never set: on a phone the tap after opened another man's row. Every press that is not taken for a scroll has a
+   let-go, and it comes before the click, so a control's own guard still takes this one's place. Only that press's own: a second finger's is not
+   it, and the right button's leaves nothing behind */
+const pay = (e: PointerEvent): void => {
+  if (e.pointerId !== pointer || e.button !== 0) return
+  const same = due; due = null
+  if (same) eatSecondPress(same)
+}
+/* ITS OWN CLICK PRESSES NOTHING IT UNCOVERED (29 Dec 26): a phone's browser hands a tap to the nearest button, a few pixels off, and looks for it once
+   the panel has gone: one tap on bare ground just under the panel's foot refused the man whose "Refuse" it had covered. So that click is heard on what
+   he pressed, and on what stood in sight there unchanged, as with the panel shut; a key's click is his own */
+const own = (e: MouseEvent): void => {
+  if (!mine || e.detail === 0) return
+  const same = mine, c = controlAt(e.target); mine = null
+  if (c && !same(c) && !stoodThere(e)) { e.preventDefault(); e.stopPropagation() }
+}
 /** Listening for each press while Users is on his screen, and only then. On the document: the question of the second press is asked on the window, before it, so it
  *  reads the first press's surroundings, never its own. */
 export function useStoodThere(shown: boolean): void {
   useEffect(() => {
     if (!shown) return
     on = true
-    document.addEventListener('pointerdown', look, true); document.addEventListener('click', pay, true)
+    document.addEventListener('pointerdown', look, true); document.addEventListener('pointerup', pay, true); document.addEventListener('click', own, true)
     return () => {
-      document.removeEventListener('pointerdown', look, true); document.removeEventListener('click', pay, true)
-      on = false; due = null; pressed = null; tops = []; was = new Map()
+      document.removeEventListener('pointerdown', look, true); document.removeEventListener('pointerup', pay, true); document.removeEventListener('click', own, true)
+      on = false; due = null; mine = null; pressed = null; tops = []; was = new Map()
     }
   }, [shown])
 }
@@ -95,11 +113,11 @@ const stoodThere = (e: Press): boolean => {
 export const eatSecondPress = (same?: (el: Element) => boolean): void =>
   eatAnswerTwin((e: Press) => !on || stoodThere(e) || (!!same && e.target instanceof Element && same(e.target)))
 /** …and by what goes as a press goes DOWN, before it is let go (a press beside the Filter's open panel shuts it): the same, set at that press's
- *  own click, and what he pressed beside it is spared, whatever kind of control it is, a name by whose it is. A press that makes no click (a
- *  scroll) leaves nothing behind it: the next one down forgets it. What was pressed is taken now, never read at the second press, whose own the
+ *  own let-go, and what he pressed beside it is spared, whatever kind of control it is, a name by whose it is. A press the browser takes for a
+ *  scroll has none and leaves nothing behind it: the next one down forgets it. What was pressed is taken now, never read at the second press, whose own the
  *  record may be by then */
-export const eatSecondPressAtClick = (): void => {
+export const eatSecondPressAtLetGo = (): void => {
   if (!on) return
   const first = pressed, man = manOf(first)
-  due = el => !!first?.contains(el) || (!!man && manOf(el) === man)
+  due = mine = el => !!first?.contains(el) || (!!man && manOf(el) === man)
 }

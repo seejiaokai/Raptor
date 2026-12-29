@@ -12,7 +12,7 @@
    - A click-open popup closes on a press outside it (the standing rule, 4 Sep 26) and on Escape, the keys back on the
      button (the design guide §2); a tick keeps it open, so several can be set at once.
    - The line over the list: "Showing 1 of 61 · Clear" — Clear takes every tick off. */
-import { eatSecondPress, eatSecondPressAtClick } from './stoodthere'
+import { eatSecondPress, eatSecondPressAtLetGo } from './stoodthere'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { escCloses } from './sheetfocus'
 import { screenBox } from './kbscroll'
@@ -57,7 +57,7 @@ export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) =
     if (!open) return
     const outside = (e: Event) => {
       if (wrap.current?.contains(e.target as Node)) return
-      setOpen(false); eatSecondPressAtClick()
+      setOpen(false); eatSecondPressAtLetGo()
     }
     const off = escCloses(() => panel.current, () => { setOpen(false); btn.current?.focus() }, btn.current, { id: FILTER_ESC })
     document.addEventListener('pointerdown', outside)

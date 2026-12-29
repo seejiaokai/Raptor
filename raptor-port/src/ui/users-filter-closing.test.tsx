@@ -135,3 +135,107 @@ describe('nothing is held against a later press', () => {
     await at(510, 28); expect($('#page-quals.on'), 'Quals').not.toBeNull()
   })
 })
+
+/* A PRESS THAT SENDS NO CLICK (a greyed button, a slide, a long press) UNCOVERS WHAT THE PANEL HELD ALL THE SAME: the guard is set at the press's
+   let-go, which every press has that the browser did not take for a scroll (two blind designs, 29 Dec 26, D4597: a phone opened another man's row) */
+describe('a first press that sends no click: what the panel covered is not pressed by its second half', () => {
+  type Kind = { type?: 'mouse' | 'touch' | 'pen'; button?: number; id?: number; primary?: boolean }
+  const P = (t: string, x: number, y: number, k: Kind = {}) =>
+    new PointerEvent(t, { ...POINT(x, y), pointerType: k.type ?? 'mouse', button: k.button ?? 0, pointerId: k.id ?? 1, isPrimary: k.primary ?? true })
+  const C = (x: number, y: number) => new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: x, clientY: y })
+  /* its down and its let-go, and nothing more */
+  const noClick = async (x: number, y: number, k: Kind = {}, upx = x, upy = y) => {
+    clock(); const el = document.elementFromPoint(x, y)!
+    await act(async () => { el.dispatchEvent(P('pointerdown', x, y, k)) })
+    await act(async () => { (document.elementFromPoint(upx, upy) ?? el).dispatchEvent(P('pointerup', upx, upy, k)) })
+    await later(80)
+  }
+  /* a whole press by a mouse, a finger or a pen: refused at its down, it sends no click */
+  const whole = async (x: number, y: number, k: Kind = {}) => {
+    clock(); const el = document.elementFromPoint(x, y)!
+    await act(async () => { const ok = el.dispatchEvent(P('pointerdown', x, y, k)); el.dispatchEvent(P('pointerup', x, y, k)); if (ok) el.dispatchEvent(C(x, y)) })
+    await later(80)
+  }
+  /* his own name, greyed: nobody opens his own row */
+  const own = () => [...document.querySelectorAll<HTMLButtonElement>('#page-admin .acc-tap')].find(b => b.disabled) ?? null
+  /* his greyed name just under the panel's foot; another man's just above it, behind the panel */
+  const lay = () => { place(PANEL, [own, 465, 349, 386, 32], [() => name(PID.ranger), 552, 300, 299, 32]); expect(own(), 'premise: a greyed name').not.toBeNull() }
+
+  it.each(['mouse', 'touch', 'pen'] as const)('a greyed name (%s), then the name it uncovered, and a third press: not opened; half a second on it is', async type => {
+    await users(); lay()
+    await noClick(580, 350, { type }); expect(panel(), 'closed').toBeNull()
+    await whole(580, 331, { type }); expect(openRow(), 'the second').toBeNull()
+    await whole(581, 330, { type }); expect(openRow(), 'a third').toBeNull()
+    await later(700); await whole(580, 331, { type }); expect(openRow(), 'a press of its own').toBe(PID.ranger)
+  })
+  it('a slide or a long press on bare ground, then what the panel covered', async () => {
+    await users(); lay()
+    await noClick(545, 320, { type: 'touch' }, 545, 338); expect(panel(), 'closed').toBeNull()
+    await whole(560, 320, { type: 'touch' }); expect(openRow()).toBeNull()
+  })
+  it('a second finger let go first does not spend it', async () => {
+    await users(); lay(); clock()
+    const t = document.elementFromPoint(580, 350)!, second = { type: 'touch', id: 6, primary: false } as const
+    await act(async () => { t.dispatchEvent(P('pointerdown', 580, 350, { type: 'touch', id: 5 })) })
+    await act(async () => { document.body.dispatchEvent(P('pointerdown', 100, 700, second)); document.body.dispatchEvent(P('pointerup', 100, 700, second)) })
+    await act(async () => { t.dispatchEvent(P('pointerup', 580, 350, { type: 'touch', id: 5 })) }); await later(80)
+    await whole(580, 331, { type: 'touch', id: 7 }); expect(openRow()).toBeNull()
+  })
+  it('the page busy, the second press down before the first one’s click is heard: what it uncovered is not opened', async () => {
+    await users(); place(PANEL, [() => name(PID.hunter), 465, 349, 386, 32], [() => name(PID.ranger), 552, 300, 299, 32]); clock()
+    const a = name(PID.hunter)!, b = name(PID.ranger)!; let ok = true
+    await act(async () => { a.dispatchEvent(P('pointerdown', 580, 350, { type: 'touch' })) })
+    await act(async () => { a.dispatchEvent(P('pointerup', 580, 350, { type: 'touch' })) }); await later(90)
+    await act(async () => { ok = b.dispatchEvent(P('pointerdown', 580, 331, { type: 'touch', id: 2 })); b.dispatchEvent(P('pointerup', 580, 331, { type: 'touch', id: 2 })) })
+    await act(async () => { a.dispatchEvent(C(580, 350)); if (ok) b.dispatchEvent(C(580, 331)) })
+    expect([ok, openRow() === PID.ranger]).toEqual([false, false])
+  })
+  it('no ordinary press is lost: the live name beside the greyed one, which stood there unmoved', async () => {
+    await users(); place(PANEL, [own, 465, 349, 386, 32], [() => name(PID.ranger), 465, 383, 386, 32])
+    await noClick(500, 375); await whole(500, 392); expect(openRow()).toBe(PID.ranger)
+  })
+  it('no ordinary press is lost: a scroll, then at once a tap on what it uncovered', async () => {
+    await users(); lay(); clock()
+    await act(async () => { document.body.dispatchEvent(P('pointerdown', 545, 320, { type: 'touch' })); document.body.dispatchEvent(P('pointercancel', 545, 320, { type: 'touch' })) })
+    expect(panel(), 'closed').toBeNull()
+    await whole(560, 320, { type: 'touch' }); expect(openRow()).toBe(PID.ranger)
+  })
+  it('the right button beside the panel, twice: the second is not refused', async () => {
+    await users(); lay()
+    await noClick(545, 320, { button: 2 }); expect(panel(), 'closed').toBeNull()
+    let ok = false; const el = document.elementFromPoint(560, 320)!
+    await act(async () => { ok = el.dispatchEvent(P('pointerdown', 560, 320, { button: 2 })); el.dispatchEvent(P('pointerup', 560, 320, { button: 2 })) })
+    expect(ok).toBe(true)
+  })
+})
+
+/* A PHONE'S BROWSER HANDS A TAP TO THE NEAREST BUTTON, a few pixels off, and looks for it once the panel has gone: one tap on bare ground just under the
+   panel's foot refused the man whose "Refuse" it covered (pressed in the copy of Safari, 29 Dec 26, the live app too) */
+describe('the click of the very press that shuts the panel, moved by a phone’s browser', () => {
+  const FINGER = { ...POINT(560, 351), pointerType: 'touch' }
+  /* the down and the let-go on `from`, the click on `to` */
+  const moved = async (from: Element, to: Element, x: number, y: number) => {
+    clock()
+    await act(async () => { from.dispatchEvent(new PointerEvent('pointerdown', FINGER)); from.dispatchEvent(new PointerEvent('pointerup', FINGER)) })
+    await act(async () => { to.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: x, clientY: y })) })
+    await later(80)
+  }
+  it('a name the panel covered is not opened; pressed itself, it is', async () => {
+    await users(); place(PANEL, [() => name(PID.ranger), 465, 314, 386, 32])
+    await moved(document.body, name(PID.ranger)!, 560, 344); expect([panel(), openRow()]).toEqual([null, null])
+    await later(700); await at(560, 330); expect(openRow(), 'a press of its own').toBe(PID.ranger)
+  })
+  it('a name in plain sight beside the panel is opened, as with the panel shut', async () => {
+    await users(); place(PANEL, [() => name(PID.ranger), 465, 353, 386, 32])
+    await moved(document.body, name(PID.ranger)!, 560, 361); expect([panel(), openRow()]).toEqual([null, PID.ranger])
+  })
+  it('the panel shut: a tap handed to a name beside it opens it, as ever', async () => {
+    await users(false); place([() => name(PID.ranger), 465, 314, 386, 32])
+    await moved(document.body, name(PID.ranger)!, 560, 344); expect(openRow()).toBe(PID.ranger)
+  })
+  it('a click a key makes meanwhile is his own', async () => {
+    await users(); place(PANEL, [() => name(PID.ranger), 465, 314, 386, 32]); clock()
+    await act(async () => { document.body.dispatchEvent(new PointerEvent('pointerdown', FINGER)); document.body.dispatchEvent(new PointerEvent('pointerup', FINGER)) })
+    await act(async () => { fireEvent.click(name(PID.ranger)!, { detail: 0 }) }); expect(openRow()).toBe(PID.ranger)
+  })
+})
