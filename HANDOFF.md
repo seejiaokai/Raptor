@@ -20,6 +20,13 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/trk-events-list-668 -->
+### THE NIGHT OF 30 DEC 26, CHAT 668: Edit events can blank the app ([TRK-EVENTS-LIST-UNCHECKED]) — verify before use
+- **After a compaction: re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).** This chat's main block is on the branch `claude/nostalgic-tu-23cd72` (the line fix; his page is up, one question open): read it there. The night runs to about 14:30; nothing merges; Low; the morning report from about 13:30 covers both.
+- **The job:** Edit events refuses, before anything changes, what Import refuses, in the app's own words. Plan: `raptor-port/docs/superpowers/plans/2026-12-30-tracker-edit-events-refusals-plan.md`, written 06:50, read by nobody yet.
+- **NEXT, in order:** (1) its test 5's look, every other field typed as the wrong kind, run on today's code; what blanks the app goes into the table; (2) the plan read by a fresh Astra and a fresh Opus, blind (orders and reports: `D:/raptor-work/668/events/`); (3) `plan-gate.mjs check`; (4) the build, tests first; (5) pull request, scenarios, two Opus walkers, fixes, code reads (two Astra, one Opus).
+- **Branch:** cut from `main` 30 Dec 26, no pull request. **Gates:** none run. **Running when written:** none. **Rulings:** none. **Walk:** none yet. **Model:** Opus 5.6, high.
+<!-- /now -->
 <!-- now:claude/lw-approvals-phone-639 -->
 ### CHAT 656 (after 648), written 29 Dec 26, 23:52: JOB 1 DONE, waiting for his look and his "merge live" — verify before use
 - **Done:** `main` in (1099, 1102, 1106). The fix in `raptor-port/src/ui/presses.ts`: a click that carries a finger's or pen's own number is that press's, whatever kind it calls itself (`exactly`, `names`, `byName`); the guess stays only for a click whose number no press had. Failing first: 11 in `presses.test.ts`, 1 in `askcard-second-down-first.test.tsx`, 1 in `msq-input-answers-double-tap.test.tsx` (Astra's greyed "Save"); then 56, 22 and 39 passed; the every-order test asks 13,788 more orders named as his iPhone names them, 0 wrong. Four breaks, each red (`D:/raptor-work/656/breaks.mjs`). Types and the code check clean. No other file asks a click's kind (`AskCard.tsx` 171 and 274 ask a press's; `gridguard.ts` the record's; `textedit.ts` goes by `samePress`; `apprmotion.ts` by the number alone).
