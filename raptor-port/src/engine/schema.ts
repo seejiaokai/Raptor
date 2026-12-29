@@ -790,14 +790,14 @@ export type NoticePartRec = {
   was?: string
   /** kind: the kind it is now — screen. */
   now?: string
-  /** when / kind: the change ended a Yes to the OIL question — what it is now earns none (D4762) — screen. */
+  /** when / kind: the change ended a Yes to the OIL question, or its reader's own OIL (D4768) — what it is now earns none (D4762) — screen. */
   noil?: true
   /** oil: the input's whole answer as it now stands, every day Yes, every day No, or neither — screen. */
   v?: 'y' | 'n' | 'mix'
   /** oil: given for the first time, or for a day that had none, not changed — screen. */
   first?: true
-  /** uncx: how its OIL stands for whoever reads it (D4765) — it earns again, or it is marked information only; none where it
-   *  earns that reader none for any other reason · when: its new days bring back OIL for whoever reads it, by an answer it had
+  /** uncx / on / unav: how its OIL stands for whoever reads it (D4765, D4768) — it earns again, or it is marked information only;
+   *  none where it earns that reader none for any other reason · when: its new days bring back OIL for whoever reads it, by an answer it had
    *  kept (D4767) — 'again', never beside `noil` — screen. */
   oil?: 'again' | 'info'
   /** info: marked information only, or the mark taken off — screen. */
