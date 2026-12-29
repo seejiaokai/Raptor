@@ -102,13 +102,14 @@ Each by D4760, D4761 or D4762, no assertion loosened; the whole list, title by t
 - D4760: a member named who did not file a shared input could only take himself out; now he changes it for everyone, moves its bar, adds people, answers its OIL, deletes it (`sharedinput-who`, `groupwrite`, `groupeditor`, `caldrag`, `barmove`, `batch2`, `windowreads`, `personalseveral`, `shareddelete-filergone` and others).
 - D4761: the refusals named "who filed it … for everyone"; now "Only … can change this." Two taken off in one "Save" were saved at once; now asked first. The paperclip in the foot of whoever may change it is gone.
 - D4762: an OIL answer told nobody; now the others named and the filer (`onerecord-perms`, notices 14 to 16). The lists that open by themselves carry a quiet mark (`holnotice`, `oilwait`).
+- **Turned last, 10:12** (`windowdoors.test.tsx`, the medical input opened by its file's name; by D756, D629 and D655): the viewer was handed the one person's name on its own; now the list of everyone the input is for, here that one person. It follows the fix of `8c79d3f674`; the quick checks do not run that file, so the full check found it.
 - **Written tonight and turned by the redesign** (all in `sharedinput-keeps-off.test.tsx` and `toastplace.test.tsx`, by D4761 and D850; neither says how long the note stays): the ✕ pressed, a face it does not name picked, a typing cleared while something else still differs: the note stayed, now it goes; a window half a pixel beside the note: not moved, now 12 clear; "saved by another door behind the window": dropped, nobody can cause it without a press.
 
 ## The break tests
 The app broken on purpose, the test seen to fail, the app put back: all 24 of `takeoff-model`, all 8 of `oilanswer-told` (one held nothing and was mended), the three browser tests of D4761. The rest were seen failing before the code was written: 24 on who may, 16 on the sentences, 7 on "Take me out", 24 on the bell, 18 on the question.
 
 ## Errors seen
-No page error, console error or failed request in any of the six walks (one page file cut off by a walker's own reload). GitHub: the first full check on `0287648e69` failed on 33 tests, all due by D4760 to D4762 or a test's own fault, turned in `aa54efadc3`; the quick check on `3ad682b447` failed on one, the register of key listeners, put right in `6bcfe2e268`.
+No page error, console error or failed request in any of the six walks (one page file cut off by a walker's own reload). GitHub: the first full check on `0287648e69` failed on 33 tests, all due by D4760 to D4762 or a test's own fault, turned in `aa54efadc3`; the quick check on `3ad682b447` failed on one, the register of key listeners, put right in `6bcfe2e268`; the second full check, on `0eae7f9941`, failed on one, `windowdoors.test.tsx`, a test out of date and no fault of the app (above).
 
 ## Found on the way
 Filed in [SHARED-INPUT-SMALL], (y) to (jj), but (ee), mended here: older or harmless, each with who, where and presses. [HELD-KEY-MOVES] has one more road. Two questions are his, each drawn: [INFO-ONLY-BELL] (14) and [FILE-OTHERS-LINE] (15).

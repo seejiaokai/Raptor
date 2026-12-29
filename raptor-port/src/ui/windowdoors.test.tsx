@@ -170,8 +170,9 @@ describe('an input’s document is opened from its window (Astra’s scenario 60
     const b = $('#inpEditPop .docfield .docchip .docname')!
     expect(b.getAttribute('title')).toMatch(/document/i)
     await click(b)
-    /* (this door names the page by whose it is, its kind, its day and its files, as the window has them now — it carries no id) */
-    expect([DOCVIEW?.docId, DOCVIEW?.row.docIds, DOCVIEW?.row.person, DOCVIEW?.row.type, DOCVIEW?.row.date]).toEqual([r.docIds[0], r.docIds, r.person, 'OML', 'Oct 13'])
+    /* (this door names the page by whose it is — everyone in it, its list, since 29 Dec 26 — its kind, its day and its files, as the window has them
+       now; it carries no id) */
+    expect([DOCVIEW?.docId, DOCVIEW?.row.docIds, DOCVIEW?.row.people.map((e: any) => e.p), DOCVIEW?.row.type, DOCVIEW?.row.date]).toEqual([r.docIds[0], r.docIds, [r.person], 'OML', 'Oct 13'])
   })
   it('ANOTHER man’s medical input, read by a member: the form is read only, and the document can still be opened (owner, 27 Aug 26 — every account may view it)', async () => {
     const r = await single({ type: 'OML', allday: true, s: 0, e: 1439, docIds: [doc()] })
