@@ -6,16 +6,16 @@ if (typeof window !== 'undefined') window.addEventListener('keydown', e => {
   e.stopImmediatePropagation()
   if (!composing) e.preventDefault()
 }, true)
-/* ONE ENTER, ONE PRESS (D4347, D4761, D287 (3), D3413: a question, and a save, each take a press of their own; two blind designs, 28 Dec 26). The
+/* ONE ENTER, ONE PRESS (D4347, D4761, D287 (3), D3413: a question, and a save, each take a press of their own (the agent's reading); two blind designs, 28 Dec 26). The
    browser repeats Enter's down while it is held, each repeat to whatever has the keys by then: Delete asked and answered itself, "Keep editing" went
    on to save. A repeat presses and saves nothing. Let through, the same Shift, Ctrl, Alt and Cmd down: where the press began and nothing took it, more
    lines in a long box, more spaces, more of the page; and Enter through the boxes that say they are walked by it, each naming the walk it belongs to
    (data-enter-walks). A pointer press, the window losing the keys or a repeat refused ends the hold; the let-go is never waited for, since a window
    without the keys never hears it. An Enter that ends a word being composed is the browser's alone, as Escape's is, above.
-   A FRESH PRESS IS IN TWO HALVES: the page hears the key go down, then the browser does its own half (it says "keypress", and presses the button,
-   makes the line, types the space) on whatever has the keys BY THEN. A box that saves and closes its window at the first half handed the second to
+   A FRESH PRESS IS IN TWO HALVES: the page hears the key go down, then the browser does its own half (it says "keypress": Enter
+   presses the button or makes the line, Space types itself) on whatever has the keys BY THEN. A box that saves and closes its window at the first half handed the second to
    the button the keys went back to: a Required row renamed, and its window open again (the walk of 30 Dec 26). So that half is refused anywhere but
-   where the press began. It is asked as it lands, not after the first half: however and whenever the keys moved, it says itself where they are */
+   where the press began. It is asked as it lands, since the keys may move late. One with no key heard going down just before it (an on-screen keyboard) is let through */
 if (typeof window !== 'undefined') {
   const LINES = 'textarea, [contenteditable=""], [contenteditable="true"]'
   const walkOf = (at: Element | null): string => at?.getAttribute('data-enter-walks') ?? ''

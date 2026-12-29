@@ -2408,8 +2408,9 @@ edit week now:
 ### One Enter, one press: a key held down is one press (D4347, D4761, D287 (3), D3413; 30 Dec 26)
 
 The browser says a key is pressed again and again while it is held, each time to whatever has the keys by then. So one long press of Enter asked
-"Delete?" and answered it, and "Keep editing" went on to save. **The second listener of `ui/escape.ts`, which `main.tsx` loads before any other file that hears a key, refuses
-a held Enter's or Space's repeat for the whole app: it presses nothing and saves nothing. A fresh press always works.** Three things go on while the
+"Delete?" and answered it, and "Keep editing" went on to save. The agent's reading of those rulings: a question, and a save, each take a press of their own.
+**The second key listener of `ui/escape.ts`, which `main.tsx` loads before any other file that hears a key, refuses
+a held Enter's or Space's repeat for the whole app: it presses nothing and saves nothing. A fresh press always works where it is made.** Three things go on while the
 key is held, the same Shift, Ctrl, Alt and Cmd still down:
 - **Lines in a long box** (`textarea`, `contenteditable`), where the press began in it and nothing took that press. A long box that saves on Enter
   must stop the browser at that press (`preventDefault`), or its repeats would act again.
@@ -2418,18 +2419,21 @@ key is held, the same Shift, Ctrl, Alt and Cmd still down:
 - **Enter through the boxes it walks**, each marked `data-enter-walks="<the walk's name>"`: a Leave War Required box with "This day" picked and
   nothing typed since it opened, whether or not it holds a figure (`req-p`, `req-w`), and the Tracker's Find event (`find`). The hold must begin in a box of that name and stays within it.
 
-**A fresh press does nothing to what it moved the keys to** (30 Dec 26). It is in two halves: a control hears the key go down, then the browser does its
-own half (presses the button, makes the line, types the space) on whatever has the keys by then. The Leave War's rename saved and closed at the first
-half; the second pressed the row's name, and the window was open again. That half is now refused anywhere but where the press began, for every control
-and the next one built. Where the keys stay, it goes through: some boxes save by it (the Logic page's). So a box that saves on Enter needs no guard against
-this; only a long box still stops the browser itself, above.
-
 **What ends a hold:** a press of the mouse or a finger, the window losing the keys, any repeat refused. The key coming up is never waited for: a window
 without the keys never hears it. **An Enter or Space pressed while a word is being composed** (a phone's or another script's keyboard) never reaches the app;
 the next Enter saves. **A new box that Enter walks** carries the mark and joins the list in `ui/held-enter.test.ts` with its reason; a control of our
 own that acts as Space goes down must stop the browser at that press too, or its repeats act again; every other control needs nothing, and no guard of
 its own for Enter or Space. Backspace, Delete and every other held key but Escape still repeat into whatever has the keys ([HELD-KEY-MOVES] (1)). A button that steps (a month's arrow, the document viewer's "Next", Undo) steps once a press; the
-arrow keys and the Page keys still walk a calendar while held. Held by `ui/held-enter.test.ts`, `ui/held-enter-composing.test.tsx`,
+arrow keys and the Page keys still walk a calendar while held.
+
+**A fresh press does nothing to what it moved the keys to** (30 Dec 26). It is in two halves: a control hears the key go down, then the browser does its
+own half (Enter presses the button or makes the line, Space types itself) on whatever has the keys by then. The rename of a Leave War Required row saved
+and closed at the first half; the second pressed the row's name, and the window was open again. That half is now refused anywhere but where the press
+began, for every control and the next one built. Where the keys stay, it goes through: some boxes save by it (the Logic page's). So a box that saves on
+Enter needs no guard against this. Two must still stop the browser themselves: a long box that saves on Enter, and a control of our own that acts as
+Space goes down.
+
+Held by `ui/held-enter.test.ts`, `ui/held-enter-composing.test.tsx`,
 `leavewar/ui/flytype.test.tsx`, `tracker/keys.test.tsx`, `e2e/held-enter.spec.ts`, `e2e/held-enter-leavewar.spec.ts`, `e2e/inputs-shared-delete.spec.ts`.
 
 ### The phone board's one-row top bar
