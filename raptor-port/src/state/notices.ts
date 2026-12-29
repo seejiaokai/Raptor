@@ -563,9 +563,12 @@ export function common(b: any, a: any, him: string, quiet = false): NoticePart[]
   const { part, noil } = oilTold(b, a)
   const when = out.find(p => p.k === 'when'), ends = !noil ? undefined : oilAsks(a.type) ? when : out.find(p => p.k === 'kind')
   if (ends && (ends.k === 'when' || ends.k === 'kind')) ends.noil = true
-  const oil = part ?? ends ?? infoTold(b, a)
+  /* the mark taken off on an answer (ui/reqdoor.ts unmark, D816), where a Yes had stood before the mark: that it earns again is told
+     with the answer, which alone ("OIL answered") leaves him with the "earns no OIL" he read before (D4763) */
+  const info = infoTold(b, a), again = part && info && !info.on && oilDays({ ...b, info: false }).some(d => Number(b.oil?.[d]) > 0)
+  const oil = again ? info : part ?? ends ?? info
   if (!oil) return out
-  const lead = when && when !== oil ? [when, oil] : [oil]
+  const lead: NoticePart[] = [...(when && when !== oil ? [when] : []), oil, ...(again ? [part] : [])]
   return [...lead, ...out.filter(p => p !== when && p !== oil)]
 }
 function changesOf(b: any, a: any, him: string): NoticePart[] {

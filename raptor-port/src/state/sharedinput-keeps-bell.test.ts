@@ -151,6 +151,18 @@ describe('a duty marked "information only", so its Yes earns no OIL, and the mar
     duty({ [SAT]: 0.5 }); mark(true); expect(byHand(r => { r.cx = true })).toEqual(['Cancelled · Saber'])
     expect(byHand(r => { delete r.cx }), 'still marked').toEqual(['Un-cancelled · Saber'])
   })
+  it('the mark off with an answer given for a day it gained: a Yes that stood before the mark is told as earning again, with the answer; none stood, or none stands now, the answer alone', () => {
+    /** marked, made two days long, then the mark off on its answer (ui/reqdoor.ts unmark, D816) */
+    const off = (was: Ans | undefined, now: Ans): string[] => {
+      duty(was); mark(true); byHand(r => { r.endDate = 'Jul 19' })
+      return byHand(r => { delete r.info; r.oil = now })
+    }
+    expect(off({ [SAT]: 0.5 }, { [SAT]: 0.5, [SUN]: 0 })).toEqual(['No longer info only, so it earns OIL again, OIL answered · Saber'])
+    expect(off({ [SAT]: 0.5 }, { [SAT]: 0.5, [SUN]: 0.5 })).toEqual(['No longer info only, so it earns OIL again, OIL answered: Yes · Saber'])
+    expect(off({ [SAT]: 0.5 }, { [SAT]: 0, [SUN]: 0 })).toEqual(['OIL answered: No · Saber'])
+    expect(off(undefined, { [SAT]: 0.5, [SUN]: 0.5 })).toEqual(['OIL answered: Yes · Saber'])
+    expect(off({ [SAT]: 0 }, { [SAT]: 0, [SUN]: 0.5 })).toEqual(['OIL answered · Saber'])
+  })
   it('with another change in one save: after its new day, before the rest', () => {
     duty({ [SAT]: 0.5 }); expect(byHand(r => { r.info = true; r.remarks = 'bring charts' })).toEqual(['Marked info only, which earns no OIL, remark changed · Saber'])
   })
