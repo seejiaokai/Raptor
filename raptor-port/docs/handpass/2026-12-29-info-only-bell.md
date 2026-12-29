@@ -135,6 +135,22 @@ On the frozen `D:/raptor-work/658/build3`, whose app code is that of `7c680319d3
 
 Recorded, none from this change: with an answer for some of its days the line ends "OIL answered", not which; the line for two days leaves "Saber" alone on a second row, as the one beside it does. From the plain-user round: the Inputs calendar opens on today's month, not the schedule's week; on a phone's calendar no "+ Input" shows until a day is tapped; with "Several people" on, the dates sit below the whole list of people, and a move shows no passing note.
 
+**Walker two, 30 Dec 26, 00:09 to 01:02 (13 minutes of it waiting for the PC): 9 of 9 rows walked, every EXPECTED line passes; 33 orders of its own, 9 on the phone, none against a ruling;** about 1,200 pictures, no console error, page error or failed request. The host opened 4.7, o15 and o24 (desktop, Hex): as reported.
+
+| Row | What | Size | Result |
+|---|---|---|---|
+| 4.1 | "No OIL earned" put on while the duty is on the Friday, then off | both | PASS |
+| 4.2 | runs of days: Friday to Saturday lost and got back; Saturday and Sunday both Yes, the Sunday lost and got back | desktop | PASS |
+| 4.3 | Undo and Redo after the move back | desktop, Redo also phone | PASS |
+| 4.4 | published, moved, published again: the Leave War's OIL agrees with the last word | desktop | PASS |
+| 4.5 | what was saved: one record, its Yes as first given; the lines the same after a reload | both | PASS |
+| 4.6 | two saves half a second apart, a reload at once, a day picked and picked back | phone | PASS |
+| 4.7 | Tally taken off and Drifter added in the same save | desktop | PASS |
+| 4.8 | ALL AVAIL alone; with Hex named beside it and switched off | both | PASS |
+| 4.9 | its own orders: moves with the mark, the cancel, OIL Earn, a reject, kinds, answers, publishing, Undo | both | PASS, RECORD (finds 13 and 14) |
+
+Not walked: an answer changed to No while the duty is marked (its script found no "Change…" there); Tally's own bell in 4.4 (b), 4.6, 4.8 and 4.9.
+
 ## Carried by a test
 
 | Case | Test | What it proves |
@@ -157,6 +173,8 @@ Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:07
 | 10 (the re-walk's order's checker, pressed on build3) | the duty moved to Friday, rejected there, moved back, put back with "→ Ground": the last line is "Back on the programme", so the last word about OIL stays "earns no OIL", though it earns. With find 7, its other side | **open, his to decide, to be put to him once the re-walk is in, as one question for what is left:** should every line that brings OIL back or ends it say so? |
 | 11 (the same; half of it read in the code only) | someone switched on alone under a No, the duty moved off its day again: the plain date, by D4761 and D4762, so his last word is "so it earns OIL again"; and the same for someone who earns on only one day of a two-day Yes, when that day goes | by his rulings as they stand; **put with 10** |
 | 12 (the same checker, pressed on build3) | a duty that had come back ("so it earns OIL again") is cancelled, moved to Friday, and the cancel comes off there: "Un-cancelled", so his last word is "earns OIL again" on a Friday; and, under a No with Hex switched on alone, its kind changed to Personal: "Duty changed to Personal" | by his rulings as they stand (D4765, D4761); **put with 10.** All of 7, 10, 11 and 12 are one thing: a line works its OIL out by its own kind of change. One rule for every line, "what this change did to the reader's own OIL", would cure them together |
+| 13 (walker two of the re-walk, o6, o7, o22, o24) | the same thing met on three more roads: rejected, its days changed, accepted again; rejected, then "→ Unavail" ("Filed under Unavailable", though it earns, D804); a Saturday and Sunday duty with Hex switched off on the Saturday, moved to Sunday alone ("earns OIL again") and back to Saturday (the plain date, though he earns none) | by his rulings as they stand; **put with 10** |
+| 14 (the same, o15, both times) | Ranger, who filed it, moves the duty to Friday; Hex, named in it, moves it back: his own newest line stays "Now Fri 17 Jul, which earns no OIL · Ranger" | **meant so:** whoever did it is never told (D4767), and he did it himself. Nothing to do |
 
 ## The reads
 
