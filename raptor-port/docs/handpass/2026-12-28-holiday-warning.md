@@ -44,6 +44,10 @@ the first. So: the plain round of each window, then each promise of the last rou
 saved) is dealt over two so that none runs long (E4, H4, H5, H6, H11, E5; H8, H9, H10, E6, H7). The scenarios come from two designers blind to each other; which from where, what was set aside and why, and the lessons of §7.11:
 `parts/2026-12-28-holiday-warning-scenarios-636.md`. No new route in `find-your-way.md`, for the reason above. The host drove the rare states first (`D:/raptor-work/636/walk/host.mjs`): all could be reached by pressing.
 
+**The walk of the two last cures (chat 652), on `0240cefc66`: 7 scenarios and two rounds of their own, two fresh Opus in Claude's cloud side by side, about 40 minutes** (medium risk, D4365, D4342). The type of change: where words stand over a form, and a measure many windows share (`keptClear`). Only a walk can find here what moves under a finger at a turn, what is covered, and whether a swipe reaches it; the tests hold the turn at
+one size, the scroll bar at one, and "Keep editing" by made-up measures. The ledger says of such changes that the finds come from the second state and the second press. The first walker (the plain round, U1 to U4) signs off; the second (U5 to U7, its own round) makes bad data and checks what was saved. The seam above the buttons is the host's, on his PC. Scenarios, what was set aside and the lessons of §7.11:
+`parts/2026-12-29-holiday-warning-scenarios-652.md`. No new route in `find-your-way.md`: nothing new to set out to do.
+
 ## 5. Found before the walk
 | # | Found by | What | Disposition |
 |---|---|---|---|
