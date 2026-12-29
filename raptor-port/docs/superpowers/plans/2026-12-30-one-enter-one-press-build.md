@@ -1,4 +1,4 @@
-# One Enter, one press: the build plan (30 Dec 26, chat 670; [HELD-KEY-MOVES]) — NOT BUILT
+# One Enter, one press: the build plan (30 Dec 26, chat 670; [HELD-KEY-MOVES]) — BUILT, NOT LIVE
 
 **Revised 30 Dec 26 by its two readers' findings.** In the rule itself: a walk names its row and ends at a pointer press, at the window losing the keys and at any repeat refused; an Enter that ends a word being composed no longer reaches the app; Space too asks for the same Shift, Ctrl, Alt and Cmd.
 
@@ -309,6 +309,8 @@ Written and run against the build before Task 2 (red, or green where marked), th
 | 12 | held-enter | Edit Schedule: a day signed and ready, hold on Publish | one version; no window it opened is answered |
 | 13 | held-enter | three schedule changes, hold on Undo; then the Excel button, hold | one change undone; one file. (The change most felt: a stepping button steps once) |
 
+**As run on 30 Dec 26, green before the rule too:** 6 and 7, and all of 12 (the button goes as it is pressed, so a repeat finds nothing; kept as a guard over what a publish may one day open). 3, 9 and 13 stand as two tests each.
+
 - [ ] Write 1 to 13, each naming its ruling. Run each file alone on a build from before Task 2, note red and green, then on the new build. A row not marked green that is green before the rule proves nothing: find out why before going on. Commit.
 
 ## Task 5: the records
@@ -413,7 +415,7 @@ Mark each: a held Enter acts once / a fresh one works / nothing else was pressed
 **Phone (402 by 874, touch, and a keyboard joined to it) with the Leave War, the breaker:**
 35. The phone keyboard's own return key, pressed once: in a note, an input's Remarks, Find, Help, Add qualification: as before.
 36. Spaces held in a box, in a note, in a search; two spaces tapped fast.
-37. A word composed, ended by Enter, in an input's Remarks, a note, the Leave War's Remarks, Help, Tracker Find: nothing saved by it; the next Enter saves.
+37. A word composed, ended by Enter, in an input's Remarks, a note, the Leave War's Remarks, Help, Tracker Find: nothing saved by it; the next Enter saves. In the note and the Leave War's Remarks, long boxes where Enter saves: no line has come into the box either.
 38. The Calendar window's day, night and no-fly button on a phone, held.
 39. A date's heading, a group's fold, a month of the strip, held; the day's list: Approve, Refuse, Delete, ‹ ›.
 40. A one-day leave: Remarks held; Delete held; Approve held; afresh.

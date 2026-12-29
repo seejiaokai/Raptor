@@ -2123,7 +2123,7 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   it waits at the edge the control went by, of the window or of the screen, never leaving with it; a Leave War sheet, which cuts off what reaches past it, counts as the screen's edge does;
   **the press that raised a card, made again at once, answers nothing** (D4347, D287 (3): a warning is answered by a press of its own). On the card that holds for each one made again within 24 of the press before it and half a
   second (D4272, D4416); off the card for one alone, within 24 and 400 ms of the raising press, and the next press there is Keep (D3225): `useOffCard`, `ui/askcard-answer-guard.test.tsx`, `ui/askcard-reshape.test.tsx`. Nor does an Enter held down
-  answer any of them, the Input window's own card among them (`useQuestion`); taller than the screen less 8 at each edge, the names scroll inside it and the question and the answers stay in view (`ac-tall`), and End, Home, the arrows and the Page keys scroll them, by the lines as they stand, the amber ones under the grey among them (D4723), each whole in sight at some step on the way down and, from the end, on the way up; a click on a
+  answer any of them, the Input window's own card among them (`ui/escape.ts`, §One Enter, one press); taller than the screen less 8 at each edge, the names scroll inside it and the question and the answers stay in view (`ac-tall`), and End, Home, the arrows and the Page keys scroll them, by the lines as they stand, the amber ones under the grey among them (D4723), each whole in sight at some step on the way down and, from the end, on the way up; a click on a
   card's words or bare surface reaches nothing it is drawn in and leaves the keys on its answers, so whatever is pressed on a card is a button (`ui/askcard-click-keys.test.tsx`). A card whose words change while it stands is placed again at once, and its amber line (`warn`, D4723) stands in the grey line's own part, the one that scrolls: `ui/askcard-short-screen.test.tsx`,
   `e2e/inputs-shared-delete.spec.ts`, 568 by 320 and by 240. It is made for a
   room of 126 or more (118 with a desktop's buttons): shorter than any phone on its side, the names go first. Held by
@@ -2404,6 +2404,26 @@ edit week now:
   bar depending on warning or advisory"). `boardWarnHTML` reads
   "⚠ N issues · N warning · tap to review" and the `.wh` bar wears `hard`/`adv`/
   `note`/`ok`, the same palette as the week's `.daywarn`.
+
+### One Enter, one press: a key held down is one press (D4347, D4761, D287 (3), D3413; 30 Dec 26)
+
+The browser says a key is pressed again and again while it is held, each time to whatever has the keys by then. So one long press of Enter asked
+"Delete?" and answered it, and "Keep editing" went on to save. **The second listener of `ui/escape.ts`, which `main.tsx` loads first, refuses
+a held Enter's or Space's repeat for the whole app: it presses nothing and saves nothing. A fresh press always works.** Three things go on while the
+key is held, the same Shift, Ctrl, Alt and Cmd still down:
+- **Lines in a long box** (`textarea`, `contenteditable`), where the press began in it and nothing took that press. A long box that saves on Enter
+  must stop the browser at that press (`preventDefault`), or its repeats would act again.
+- **Space** where it was pressed, if nothing there took it: spaces in a box, the page scrolling. The app's own `role="button"` controls act as Space
+  goes down and stop the browser, so they act once.
+- **Enter through the boxes it walks**, each marked `data-enter-walks="<the walk's name>"`: a Leave War Required figure nobody has typed in (`req-p`,
+  `req-w`) and the Tracker's Find event (`find`). The hold must begin in a box of that name and stays within it.
+
+**What ends a hold:** a press of the mouse or a finger, the window losing the keys, any repeat refused. The key coming up is never waited for: a window
+without the keys never hears it. **An Enter or Space that ends a word being composed** (a phone's or another script's keyboard) never reaches the app;
+the next Enter saves. **A new box that Enter walks** carries the mark and joins the list in `ui/held-enter.test.ts` with its reason; every other
+control needs nothing, and no guard of its own. A button that steps (a month's arrow, the document viewer's "Next", Undo) steps once a press; the
+arrow keys and the Page keys still walk a calendar while held. Held by `ui/held-enter.test.ts`, `ui/held-enter-composing.test.tsx`,
+`leavewar/ui/flytype.test.tsx`, `tracker/keys.test.tsx`, `e2e/held-enter.spec.ts`, `e2e/held-enter-leavewar.spec.ts`, `e2e/inputs-shared-delete.spec.ts`.
 
 ### The phone board's one-row top bar
 
@@ -8996,7 +9016,8 @@ The Inputs / SANS redesign, plan §3.3. `leavewar/ui/FlyRows.tsx`.
   - **Desktop:** Enter saves and goes to the next FLYING day (a weekend, a holiday, an Off day and a no-fly day are
     passed over — he clicks one of those to type it); Tab saves and goes to the other seat on the same day; Shift with
     either goes back; Esc leaves the cell as it was; an empty box and Enter clears the date's typed figure; a press
-    anywhere else saves and closes. At the end of what is drawn, Enter saves and closes.
+    anywhere else saves and closes. At the end of what is drawn, Enter saves and closes. Enter held down walks on through
+    the cells nobody has typed in; after a figure he typed it saves once and stops at the next flying day (§One Enter, one press).
   - **Touch — the app's own number pad, NEVER an input:** an 11px input in a grid cell makes iOS zoom the page on
     focus, and a bar above the phone's own keyboard is unreliable. The box over the cell is a plain element showing
     what the pad typed; the pad (`.flypad`) is docked at the foot — row and day, ‹ › (previous / next flying day), Done,
