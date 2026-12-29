@@ -1,6 +1,6 @@
 # [TRK-LINE-LOSES-LINK], step one: how a joined line links, read the way he reads a chart
 
-30 Dec 26, written by Opus (chat 668) on his go (D4677) and D4678. NOT YET READ by anyone else, not to be built until a fresh Astra and a fresh Opus have read it, blind to each other. If it fails: no redesign, the saving half alone (D4677, D4597). It takes the place of `2026-12-30-tracker-line-linking-design-2.md`, which failed; what that design says of saving, Reset, import, loose ends and the loader stands, but for "What is still to mend" below. The code as it was run is at the end; its bench is `D:/raptor-work/668/run/` (`rule9.js`; the broken ones, `parts9.mjs`).
+30 Dec 26, written by Opus (chat 668) on his go (D4677) and D4678. NOT YET READ by anyone else, not to be built until a fresh Astra and a fresh Opus have read it, blind to each other. If it fails: no redesign, the saving half alone (D4677, D4597). It takes the place of `2026-12-30-tracker-line-linking-design-2.md`, which failed; what that design says of saving, Reset, import, loose ends and the loader stands, but for "What is still to mend" below. The code as it was run is at the end; its bench is `D:/raptor-work/668/run/` (`rule10.js`; the broken ones, `parts9.mjs`).
 
 ## 1. What he said
 - Chart 2026: T-02 first; then AVI-06 to AVI-09 in any order; then IAT-02 and AVI-10 in any order; then T-03 (D4677).
@@ -46,8 +46,8 @@
 ## 5. What is still to mend before the reads (finds of the last reads that hold here too)
 1. DONE, in the code below: Reset gives back what a turned line made, also where another event of that drawing was deleted (Opus 3, for his answer "stay").
 2. DONE: after Reset `__derived` holds only pairs of the shipped `__derived` (Opus 5).
-3. Import writes the record whenever a claim changed, not only when a line was cut (Astra 4); its definition and layout in one gesture, and a circle refused (Astra 7).
-4. A name holding the ▸ sign or a comma is refused at + Add, Edit events and a file (Astra 1, 5).
+3. DONE, in the code below: Import writes the record whenever a claim ended, not only when a line was cut (Astra 4; `import10.mjs`, 616 cases, no fault). In the plan's §3.6: its definition and layout in one gesture, and a circle refused (Astra 7).
+4. In the plan's §3.8, as are 5 and 6: a name holding the ▸ sign or a comma is refused at + Add, Edit events and a file (Astra 1, 5).
 5. A touch is refused before the board takes its picture while a mouse holds a line's end (Astra 2).
 6. An end let go on the arrow its own line hides is not offered that arrow (Opus 6). Edit events keeps today's refusals in front (Opus 7).
 7. DONE: the last design's own tests. `corners.mjs` 9b and the "Arrow to none, drawn upwards" sentence of `words.mjs` turn round, both because they went by height; the rest pass. The plain arrows hidden: as today on the four charts and after any one line or event is deleted; on random drawings fewer only where an arrow is in the way (`covered8.mjs`).
@@ -370,7 +370,8 @@ function cutToList(lay, evs) {
 function importChart(incoming, stored, targetBase, evs) {
   const layout = effectiveLayout(incoming ?? stored, targetBase, evs);
   const f = facts(layout.__lines, evs), dropped = keepStraight(layout, f, f.list);
-  return { layout, dropped, write: incoming != null || dropped.length > 0 };
+  const had = (incoming ?? stored)?.__derived ?? (targetBase ? DEFAULT_LAYOUTS[targetBase]?.__derived : null) ?? [];
+  return { layout, dropped, write: incoming != null || dropped.length > 0 || had.length !== layout.__derived.length };
 }
 
 /* D4672. Reset one draft only. Keep existing ordinary-arrow crossings and
