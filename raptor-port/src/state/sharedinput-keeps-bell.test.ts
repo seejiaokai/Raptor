@@ -128,7 +128,9 @@ const mark = (on: boolean) => byHand(r => { if (on) r.info = true; else delete r
 const AGAIN = 'Un-cancelled, so it earns OIL again · Saber', STILL = 'Un-cancelled, but info only, so it earns no OIL · Saber', BARE = 'Un-cancelled · Saber'
 /** Saber taps this person's puck on the duty in OIL Earn, on the Saturday: off under a Yes, on under a No */
 const tap = (...people: string[]): void => { signInAs('saber'); for (const p of people) toggleOilPerson(5, p, `i:${iid()}`) }
-const people = (): unknown[] => Object.values((DAYS[5] as any).oild?.people ?? {})
+/** who stands behind the duty's ALL AVAIL on the Saturday, the people named in it aside */
+const crowd = (): string[] => { const w = inpWin(the())!, named = idsOf(the()).map(String); return HOOKS.oilSentinel(SAT, [w[0], w[1]], DAYS[5]).map(String).filter(p => !named.includes(p)) }
+const people = (): unknown[] => Object.entries((DAYS[5] as any).oild?.people ?? {}).filter(([k]) => k.endsWith(`|i:${iid()}`)).map(([, v]) => v)
 /** cancelled, then the cancel taken off: what Hex, Outlaw and Ranger, who filed it, each read of the second */
 const uncancel = (then?: (r: ReturnType<typeof the>) => void): string[][] => { byHand(r => { r.cx = true }); byHand(r => { delete r.cx; then?.(r) }); return three() }
 const three = (): string[][] => [told(HEX), told(OUTLAW), told(RANGER)]
@@ -191,6 +193,7 @@ describe('a duty marked "information only", so its Yes earns no OIL, and the mar
     expect([mark(true), mark(false)], 'a week never opened: nothing stops it').toEqual([[ON], [OFF]])
     signInAs('saber'); loadWeek('20/07/2026'); setOilBlanket(5, true); loadWeek(here)
     expect([mark(true), mark(false)]).toEqual([[], []])
+    signInAs('saber'); loadWeek('20/07/2026'); setOilBlanket(5, false); loadWeek(here)
   })
   it('the mark off on an answer: a Yes OIL Earn had stopped all along is no "again"', () => {
     duty({ [SAT]: 0.5 }); signInAs('saber'); setOilBlanket(5, true); mark(true); byHand(r => { r.endDate = 'Jul 19' })
@@ -223,15 +226,17 @@ describe('the info mark is told to those whose own OIL it changes, and to whoeve
   it('only the crowd behind ALL AVAIL earns: its filer alone is told, under a Yes; under a No, only once one of the crowd is switched on', () => {
     duty({ [SAT]: 0.5 }, DUTY, [HEX, AVAIL]); tap(HEX); mark(true); expect([told(HEX), readers()]).toEqual([[], [RANGER]])
     duty({ [SAT]: 0 }, DUTY, [HEX, AVAIL]); mark(true); expect(readers()).toEqual([]); mark(false)
-    tap(TALLY); expect(people()).toEqual(['allow']); mark(true); expect(readers()).toEqual([RANGER])
+    expect(crowd(), 'the premise: Tally is not free then, so switching him on earns nobody anything').not.toContain(TALLY)
+    tap(TALLY); expect(people()).toEqual(['allow']); mark(true); expect(readers()).toEqual([]); mark(false)
+    tap(crowd()[0]!); mark(true); expect(readers()).toEqual([RANGER])
   })
   it('everyone behind ALL AVAIL switched off one by one: nobody earns, so nobody is told, of the mark or of a cancel coming off; one of them back on, its filer is', () => {
-    duty({ [SAT]: 0.5 }, DUTY, [AVAIL]); const w = inpWin(the())!, crowd = HOOKS.oilSentinel(SAT, [w[0], w[1]], DAYS[5]).map(String)
-    expect(crowd.length, 'the premise: a crowd').toBeGreaterThan(5)
+    duty({ [SAT]: 0.5 }, DUTY, [AVAIL]); const behind = crowd()
+    expect(behind.length, 'the premise: a crowd').toBeGreaterThan(5)
     /* (each tapped off, written straight in: sixty taps would say no more) */
-    Object.assign(DAYS[5] as any, { oild: { people: Object.fromEntries(crowd.map(p => [`${p}|i:${iid()}`, 'deny'])) } })
+    Object.assign(DAYS[5] as any, { oild: { people: Object.fromEntries(behind.map(p => [`${p}|i:${iid()}`, 'deny'])) } })
     mark(true); expect(NOTICES).toEqual([]); mark(false); expect(NOTICES).toEqual([]); uncancel(); expect(told(RANGER)).toEqual([BARE])
-    tap(crowd[0]!); mark(true); expect(readers()).toEqual([RANGER]); mark(false); uncancel(); expect(told(RANGER)).toEqual([AGAIN])
+    tap(behind[0]!); mark(true); expect(readers()).toEqual([RANGER]); mark(false); uncancel(); expect(told(RANGER)).toEqual([AGAIN])
   })
   it('a day of his own is enough: switched off on Saturday, he still earns on Sunday', () => {
     duty({ [SAT]: 1, [SUN]: 1 }, TWO); tap(HEX); mark(true); expect(three()).toEqual(all(ON))
@@ -280,6 +285,7 @@ describe('a cancel comes off: the line says how the OIL stands (his D4765, D4766
     duty({ [SAT]: 0.5 }, DUTY, [HEX, SABER]); uncancel(); expect([told(HEX), readers()]).toEqual([[AGAIN], [HEX, RANGER].sort()])
     duty({ [SAT2]: 0.5 }, { ...DUTY, start: SAT2 }); expect(uncancel()).toEqual(all(AGAIN)); const here = CURWEEK
     signInAs('saber'); loadWeek('20/07/2026'); setOilBlanket(5, true); loadWeek(here); expect(uncancel()).toEqual(all(BARE))
+    signInAs('saber'); loadWeek('20/07/2026'); setOilBlanket(5, false); loadWeek(here); expect(uncancel(), 'the switch off again').toEqual(all(AGAIN))
   })
   it('with an answer given in that save: as before where none stood, both where another day had earned', () => {
     duty(); expect(uncancel(r => { r.oil = { [SAT]: 0.5 } })).toEqual(all('OIL answered: Yes, un-cancelled · Saber'))
