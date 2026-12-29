@@ -7,22 +7,23 @@
      Users' other squadrons' headings read too, his D3128) — "Home base · 61 people"; with Heron's post-in to 149 still to
      come, "Home base · 9 people" for 149, and 142's heading "149 · 9 people". Users' own "People · N" leaves out the men
      under Outgoing as well (D3081), so the two differ while a man is leaving ("10 people" here, "People · 9" there —
-     pinned in msq-s2-u5-model.test.ts);
+     pinned in msq-s2-u5-model.test.ts); and whether it has an admin of its own (`noAdmin` — his D4720, below);
+   - `noAdminLine` — the line at the top of Admin → Users while the page's squadron has none (the same ruling);
    - `placeRows` — each place, A to Z, its grey line the squadrons at it (today or from a later day — a move saved for
      tomorrow counts, as the time zone's door reads it: units-model.ts unitsAtPlace) then its time zone for today:
      "142 · 149 · Perth · GMT+8";
    - `tzLabel` / `tzChoices` — a time zone picked by name and shown as GMT+X for today (D2165, D2298): "Darwin · GMT+9:30";
      the list is every zone the browser knows (Intl), never a list kept here that could drift from it;
-   - `firstAdminChoices` — "+ New squadron"'s first admin: the admins of the squadrons there are, offered only where the
+   - `firstAdminChoices` — "+ New squadron"'s "Give Plan to": the admins of the squadrons there are, offered only where the
      door would take him (state/units.ts firstAdminProblem — not a master admin, not moving tomorrow; §15 D14), switched
      on, "Hunter · 142";
-   - `newSqnNote` — the form's line, D2306's words with the number typed filled in (the drawn faded "150" while none is
+   - `newSqnNote` — the form's line, D4720's words with the number typed filled in (the drawn faded "150" while none is
      typed), and b1-10's "Saved together: …" first where a new place is made with it. */
 import { PEOPLE } from '../engine/people'
-import { ACCOUNTS_LIST } from '../state/accounts'
-import { units, places, unitRows, placeOfOn, unitById, homeOn, firstAdminProblem } from '../state/units'
+import { ACCOUNTS_LIST, mayGivePlanNow } from '../state/accounts'
+import { units, places, unitRows, placeOfOn, unitById, homeOn, firstAdminProblem, ownAdminIn, plannersIn, todayIso } from '../state/units'
 import { cityOf, gmtLabel, unitsAtPlace, validTz, squadronOrder } from '../state/units-model'
-import { myHomeOn, inSquadronOrder } from '../state/perms'
+import { myHomeOn, inSquadronOrder, adminOfUnit, pageUnit } from '../state/perms'
 import { countToday } from './usersfilter-model'
 
 /* the drawn faded example in the number box (b1-9), and the number the line names until one is typed */
@@ -35,13 +36,34 @@ export const NEW_PLACE = '+new'
 const byNum = (a: string, b: string) => a.localeCompare(b, undefined, { numeric: true })
 const numOf = (u: string) => unitById(u)?.num ?? u
 
-export interface SquadronRow { id: string; num: string; sub: string }
+/* A SQUADRON WITH NO ADMIN OF ITS OWN (his D4720, 28 Dec 26 — "1A": keep reminding master admins until they make one). Read
+   from what is saved now, at every draw, never from an event, so it goes the moment one is made and comes back should that
+   ever end. null — it has one, his sign-in suspended or not (his own row shows that); 'some' — none, and somebody who holds
+   Plan of it can sign in; 'nobody' — only a master admin can plan it. Who counts is the last-admin rule's own reading
+   (state/lastadmin.ts), never a second one here */
+const person = (pid: string): any => (PEOPLE as any)[pid]
+export type NoAdmin = null | 'some' | 'nobody'
+export function noAdminOn(unit: string, iso: string): NoAdmin {
+  if (ownAdminIn(unitRows(), ACCOUNTS_LIST, person, unit, iso)) return null
+  return plannersIn(unitRows(), ACCOUNTS_LIST, person, unit, iso).plan.length ? 'some' : 'nobody'
+}
+/* the line at the top of Admin → Users, of the squadron THAT PAGE lists (pageUnit 'own' — never the one in view: Hunter,
+   who only views 150, picks it and still sees 142's people): how to make one, to whoever may; to a Plan holder, whom to ask;
+   null to anyone else, and where it has one */
+export function noAdminLine(): string | null {
+  const u = pageUnit('own')
+  if (!unitById(u) || !noAdminOn(u, todayIso())) return null
+  if (mayGivePlanNow(u)) return `${numOf(u)} has no admin of its own. Post someone out to ${numOf(u)} or add a person if needed. Tap their name below and set Role to Admin.`
+  return adminOfUnit(u) ? `You plan ${numOf(u)}, but it has no admin of its own. Ask a master admin to make one.` : null
+}
+
+export interface SquadronRow { id: string; num: string; sub: string; noAdmin: NoAdmin }
 export function squadronRows(iso: string): SquadronRow[] {
   /* (his home first, then by number — the one order, D2730 Q1) */
   return squadronOrder(units(), myHomeOn(iso), u => u.id, u => u.num).map(u => {
     const n = countToday(u.id, iso)
     const place = placeOfOn(u.id, iso)
-    return { id: u.id, num: u.num, sub: [place?.name, `${n} ${n === 1 ? 'person' : 'people'}`].filter(Boolean).join(' · ') }
+    return { id: u.id, num: u.num, sub: [place?.name, `${n} ${n === 1 ? 'person' : 'people'}`].filter(Boolean).join(' · '), noAdmin: noAdminOn(u.id, iso) }
   })
 }
 
@@ -93,12 +115,13 @@ export function firstAdminChoices(iso: string): AdminChoice[] {
   return out.sort((x, y) => byNum(x.n, y.n) || x.cs.localeCompare(y.cs)).map(({ id, label }) => ({ id, label }))
 }
 
-/* D2306: "… gets Plan of 150, full access to it, so 150 starts with an admin."; before an admin is picked, b1-9's "The
-   first admin"; a new place made with it says so first (b1-10) */
+/* D4720 (in place of D2306's "… so 150 starts with an admin", which was not so: a Plan holder is not its admin, and cannot
+   make one — D2626): what he gets, what he cannot do, and what the master admin does next; before one is picked, "The admin
+   you pick"; a new place made with it says so first (b1-10) */
 export function newSqnNote(num: string, adminCs: string | null, newPlaceName: string | null): string {
   const n = num.trim() || NUM_EXAMPLE
-  const who = adminCs || 'The first admin'
-  const gets = `${who} gets Plan of ${n}, full access to it, so ${n} starts with an admin.`
+  const who = adminCs || 'The admin you pick'
+  const gets = `${who} gets Plan of ${n}, full access to it, but cannot make its admins. Once saved, make one on ${n}'s Admin → Users.`
   if (newPlaceName == null) return gets
   const name = newPlaceName.trim()
   return `Saved together: ${n} and its new place${name ? `, ${name}` : ''}. ${gets}`

@@ -2069,6 +2069,9 @@ export function postingSame(id: string, kind: 'in' | 'out', date: string, outcom
   const shown = state.people.find(p => p.id === id)
   return !!shown && dated(shown).from === date
 }
+/** Has this very posting out RUN? (Saved with its date come, it runs inside the save.) */
+export const postingRan = (id: string, date: string, outcome: PostOutcome): boolean =>
+  postingSame(id, 'out', date, outcome) && state.postOuts[id]!.poDone === date
 /** The choice saved on his posting out while that posting has NOT RUN — its date to come, or come and held or refused — else
  *  null. A posting stored with none (practice data, D4439) is no choice. */
 export function postingWaiting(id: string): PostOutcome | null {
@@ -2156,6 +2159,12 @@ export const hasAccount = (id: string): boolean => !!(ACCOUNT_LOOKUP && ACCOUNT_
 let BLOCK_LOOKUP: ((id: string, outcome: PostOutcome) => string | null) | null = null
 export function setPostingBlockLookup(fn: ((id: string, outcome: PostOutcome) => string | null) | null): void { BLOCK_LOOKUP = fn }
 export const postingBlocked = (id: string, outcome: PostOutcome): string | null => (BLOCK_LOOKUP ? BLOCK_LOOKUP(id, outcome) : null)
+/* …and would it go, and leave a squadron nobody but a master admin can plan — on which day (his D4720)? The sentence, or null;
+   it takes the date in the box, and holds nothing back: "Post out" never reads it (ui/usePostingChoice.ts postingDim). The
+   sheets draw it on the same amber line, which the one above has first. Installed by the sync in the same way. */
+let PLAN_LOOKUP: ((id: string, outcome: PostOutcome, poDate: string) => string | null) | null = null
+export function setPostingPlanLookup(fn: ((id: string, outcome: PostOutcome, poDate: string) => string | null) | null): void { PLAN_LOOKUP = fn }
+export const postingEndsPlan = (id: string, outcome: PostOutcome, poDate: string): string | null => (PLAN_LOOKUP ? PLAN_LOOKUP(id, outcome, poDate) : null)
 /* a man archived on Admin → Users: his posting dates are READ-ONLY on the war — Restore there is the one way back
    ([ONE-DOOR], round 1 Fable F1; the walk's design, Fable 4.2 / 4.3, 27 Sep 26: the Post out sheet alone was locked, and
    the Post in sheet could still move or clear his post-in under the stint Archive had closed). Both writers ask it, so

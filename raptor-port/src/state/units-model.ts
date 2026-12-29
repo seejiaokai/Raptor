@@ -36,9 +36,10 @@ export interface UnitPlace { id: string; unit: string; place: string; from: stri
    not bring that line back — on the move's own day too: a move day counts only a grant held before that day began
    (fix read 8, fault D). The gate's levelFrom never reads it — a grant counts from the moment it is saved. Absent on
    a grant saved before it was kept (D56): counts from always. */
-/* `first` (the sign-in kinds review's K3 — D2160, D2191, D2247): the Plan "+ New squadron" gives the squadron's named first
-   admin (units.ts addUnit, a master admin's alone). A man who moves squadron joins as a member — save the first admin of
-   a new squadron, who moves into it as its admin: adminRoleHolds reads this mark for that, and nothing else does. */
+/* `first` (the sign-in kinds review's K3 — D2160, D2191, D2247): the Plan "+ New squadron" gives the admin named on it
+   (units.ts addUnit, a master admin's alone). It does not make him the squadron's admin: that is its first admin OF ITS OWN,
+   made by a master admin (his D4720). A man who moves squadron joins as a member — save this one, who moves into the new
+   squadron as its admin: adminRoleHolds reads this mark for that, and nothing else does. */
 /* `fromAt` (batch 1's second half, plan §16 D1′ — his D2310, D2218): the MOMENT the right became Plan (ms), written by
    every door that makes a grant's level `admin` (units.ts setGrant, putGrantLine, addUnit) and kept while it stays Plan;
    a View row has none. The bell shows a squadron's admin line only where the right its reader holds there began no later

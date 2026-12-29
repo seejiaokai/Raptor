@@ -487,6 +487,20 @@ export const ROUTES = [
     ],
     shows: { see: '.sidecol', text: '— STUDENT B', say: 'His OVERALL, NEXT EVENT and PLANNABLE NOW (a desktop has them on the right)' },
   },
+  {
+    /* ends at the ticked window: Export then opens the browser's own save box, which no check can press */
+    id: 'tracker-backup', area: 'tracker', task: 'Save a copy of the Tracker, a full backup', who: 'member', start: 'tracker',
+    steps: [
+      { tap: '#fileMenuBtn', say: 'Press **File**' },
+      { tap: '#exportBtn', say: 'Press **Export…**' },
+      { tap: '#copyStudents', say: 'Tick **Students & courses**; **Charts** is ticked already' },
+    ],
+    shows: {
+      see: '#copyWarn', text: 'will contain real names and marks', also: [{ see: '#copyCharts:checked' }, { gone: '#copySylList input:not(:checked)' }],
+      say: 'Every syllabus in the list ticked, and the warning that the copy will contain real names and marks. Then press **Export** (`#copyOk`) and choose where to save it if the browser asks; the message after it says "a full backup". The check stops before that press, because the save box is the browser\'s own',
+    },
+    trap: 'The window opens with only the syllabus on screen ticked. **Students & courses** ticks every syllabus too; each can still be unticked, and with one left out the message says "NOT a full backup". The file then holds names and marks: only for someone entitled to see them.',
+  },
 
   /* ---------- quals, logic, admin, help ---------- */
   {
@@ -533,11 +547,27 @@ export const ROUTES = [
       { tap: '#sqNew', say: 'Press **+ New squadron** under the list' },
       { type: '#sqNewNum', text: '150', say: 'Type its number' },
       { pick: '#sqNewPlace', option: 'Home base', say: 'Choose its **Place** (**+ New place…** adds one, with its time)' },
-      { pick: '#sqNewAdmin', option: 'Hunter · 142', say: 'Choose its **First admin**' },
+      { pick: '#sqNewAdmin', option: 'Hunter · 142', say: 'Under **Give Plan to**, choose the admin who plans it for now' },
       { tap: '#sqNewSave', say: 'Press **Save**' },
     ],
     shows: { see: '#sqList .acc-row[data-unit]', text: '150', say: 'Its row in the list' },
-    trap: 'Only a master admin sees **+ New squadron**.',
+    trap: 'Only a master admin sees **+ New squadron**. The squadron has no admin of its own until a master admin makes one: the next task.',
+  },
+  {
+    id: 'squadron-first-admin', area: 'people', task: 'Make a new squadron\'s first admin', who: 'admin', start: 'admin', after: 'add-squadron',
+    steps: [
+      { tap: '#sqList .acc-row:has(.acc-name:text-is("150")) .acc-jump', say: 'On its row under **Squadrons**, press **Make an admin on 150 →**' },
+      { tap: '#accAddOpen', say: 'Press **+ Add a person** (somebody already there: press his row instead, then set **Role** to **Admin** and save)' },
+      { type: '#accAddCs', text: 'Magpie', say: 'Type the **Callsign/Name**' },
+      { type: '#accAddIni', text: 'MGP', say: 'Type the **Initials**' },
+      { pick: '#accAddSeat', option: 'Pilot', say: 'Choose **Pilot**, **WSO** or **Personnel**' },
+      { pick: '#accAddCat', option: 'C', say: 'Choose the **CAT**' },
+      { type: '#accAddName', text: 'magpie', say: 'Type his **sign-in**' },
+      { pick: '#accAddRole', option: 'Admin', say: 'Set **Role** to **Admin**' },
+      { tap: '#accAdd', say: 'Press **Add person and sign-in**' },
+    ],
+    shows: { gone: '#accNoAdmin', say: 'The grey line at the top, "150 has no admin of its own…", is gone' },
+    trap: 'Only a master admin has the button. Whoever got Plan of the squadron cannot make its admins.',
   },
   {
     id: 'move-squadron', area: 'people', task: 'Change a squadron\'s place, and so its time', who: 'admin', start: 'admin',

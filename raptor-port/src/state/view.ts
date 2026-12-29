@@ -551,11 +551,15 @@ export function focusQualsRow(pid: string | null) { QUALSFOCUS = pid }
    read's A3, D672) */
 /* `open` — that man's row opened as well as ringed, the Filter's ticks and the search let go so neither hides it ("Edit
    on 142 →", S2's step U3 — his D2652 N5; the brief's decisions 6 and 12) */
-export let ADMINOPEN: { seq: number; newPerson: boolean; person?: string; open?: true; cat?: 'squadrons' } | null = null
+/* `whole` — Users opened whole and at its top: its search, its ticks and the search's presses on the groups let go, the page
+   scrolled to its top ("Make an admin on 150 →", his D4720). Every other way in leaves it false and keeps what it keeps */
+export let ADMINOPEN: { seq: number; newPerson: boolean; person?: string; open?: true; whole?: true; cat?: 'squadrons' } | null = null
 let adminOpenSeq = 0
 export function requestAdminUsers(newPerson: boolean, person?: string) { ADMINOPEN = { seq: ++adminOpenSeq, newPerson: !!newPerson, ...(person ? { person } : {}) } }
 /* (…and that man's row opened too: set on the intent just asked, never a new one — ui/adminopen.ts) */
 export function requestAdminRowOpen() { if (ADMINOPEN && ADMINOPEN.person) ADMINOPEN = { ...ADMINOPEN, open: true } }
+/* (…and Users opened whole: the same way, on the intent just asked) */
+export function requestAdminWhole() { if (ADMINOPEN) ADMINOPEN = { ...ADMINOPEN, whole: true } }
 export function requestAdminSquadrons() { ADMINOPEN = { seq: ++adminOpenSeq, newPerson: false, cat: 'squadrons' } }
 export function clearAdminOpen() { ADMINOPEN = null }
 export let AVAILWIN: AvailWin | null = null

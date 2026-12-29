@@ -5,9 +5,10 @@
    150 made here through the real doors — and the cast of section 4's page:
    - Saber, master admin, home 142 (`stiff`); Hunter, 142's admin (`prowler`); Kestrel, 149's admin (`kes9`);
      Ranger, 142's member (`bane`);
-   - Mako, made here by Saber through Admin → Users' New person (`addPersonAndAccount`) as an admin, then named 150's
-     first admin by "+ New squadron" (`addUnit`) — so 150 has him and nobody else: posting him out would leave 150 with no
-     admin, the app's last-admin line (D306);
+   - Mako, 142's man, made here by Saber through Admin → Users' New person (`addPersonAndAccount`) as an admin, then given
+     Plan of 150 by "+ New squadron" (`addUnit`) — he alone holds it, and 150 has no admin of its own, so nobody is its last
+     admin: posting him out goes through and leaves only a master admin to plan 150, which his posting sheet says (D4720).
+     149's Kestrel is the last admin of a squadron here (D306);
    - Cinch (`snap`), an aircrew man, and Cotter (`spanner`), ground crew, the men being posted.
    Copied in shape from test-support/msq-world.ts (the demo's sign-ins in a fresh memory store each test, the roster and
    inputs put back, 142's Leave War loaded and wired to the app), never imported from it. */
@@ -70,13 +71,13 @@ export function useS4World(): void {
     _resetTimeline(); lwHistInit(); installGlobalUndo()
     settleWorld()
     vi.spyOn(HOOKS, 'toast').mockImplementation(() => {})
-    /* 150 and its one admin, Mako — through the real doors, as Saber */
+    /* 150, and Mako who holds Plan of it — through the real doors, as Saber */
     signInAs('saber')
     expect(addPersonAndAccount('mako', { cs: 'Mako', ini: 'MKO', seat: 'FCP', cat: 'IP' }, 'admin')).toBeNull()
     const mako = Object.keys(PEOPLE).find(k => (PEOPLE as any)[k]?.cs === 'Mako')!
     const acct = accountOfPid(mako)!
     const u = addUnit('150', 'p1', acct.id)
-    expect(u, '150 made, Mako its first admin').toMatchObject({ ok: true })
+    expect(u, '150 made, Mako given Plan of it').toMatchObject({ ok: true })
     unitsLoad()
     ids.mako = mako; ids.u150 = String((u as any).id)
     setPeople(projectPeople())
