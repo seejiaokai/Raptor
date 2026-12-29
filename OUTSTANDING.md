@@ -652,6 +652,9 @@ Not made by [INTIME-ONE-RULE], by the walkers' reading; whether each is on the l
 master admin) moves it back to Friday; Hunter picks Plan B and puts the amendment out. It goes out with the meeting not on the programme, and the app at once puts it on by itself: "on the programme" waits to go out, and nobody made it.
 "To go out" names nobody for it, rightly (the names plan §4). **To settle:** should the meeting be on the day before it goes out, so the amendment carries it? The amendment as signed is what people read, so that is the likely cure. Held by
 `raptor-port/src/ui/whodid-shelves-random.test.tsx` as a known case ("the app put it on by itself").
+**The same root, wider (pressed 29 Dec 26, chat 650, on the live app's code too):** on a published Friday Saber moves a meeting to Thursday, somebody then changes anything on Friday (a time typed is enough, another plan picked is one more way), and Hunter moves the meeting back. It does not come back onto Friday's
+programme: "on the programme → not on the programme · Hunter" waits, and **Accept** puts it back. With nothing done to Friday in between it comes back by itself. The same for a meeting turned into LL and back. Nothing is hidden. The cause: the row held for a meeting that is away
+goes with the next save of that day (`state/holderbase.ts`), and a meeting the issued version already had is not put on by a read (`engine/overlay.ts landRequests`). The probe: `D:/raptor-work/650/pub/zz-650e.test.tsx`.
 **Place:** the next published-record batch; high risk (the published record): a design first.
 
 ### [STORE-LIST-PUBLISHED] The squadron's Stores list changes days already published (found 28 Dec 26, chat 628, by the plan's checker and Astra's code read) — OPEN

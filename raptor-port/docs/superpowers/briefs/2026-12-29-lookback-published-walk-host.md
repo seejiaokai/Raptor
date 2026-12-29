@@ -8,7 +8,7 @@ changes in it and why. The orders are put together from both by a script, only o
 |---|---|---|
 | W1, signs off | the plan's twelve cases, W1-1 to W1-12, with §2 below | about 70 minutes |
 | W2 | the plan's twelve cases, W2-1 to W2-12, with §2 below | about 75 minutes |
-| W3, new | **whose name**, by what a change belongs to, and an input the same on every plan: §3 below | about 75 minutes |
+| W3, new | **whose name**, by what a change belongs to, and an input the same on every plan: §3 below, nine cases on seven days made ready by script | about 75 minutes |
 | The host's PC | PC-1 to PC-6, with fit, wrapping and exact looks | about 20 minutes |
 
 - **Why longer than the plan's 45 and 50 minutes.** Recent cloud pairs took 19 to 30 minutes for 9 to 12 single cases. These are joined cases, each at two sizes, many with a second and third sign-in. The wider pending release took 86 and 61.
@@ -31,46 +31,48 @@ Each EXPECTED line was held against its ruling's full row on 29 Dec 26. The cita
 - **Added to W2:** an In-time line and a day note deleted and typed again at the foot by the other person (W2-4); a shared input's part handed to another man (W2-8); a published day that carries a store since renamed or removed in the list (W2-5), RECORD
   only: [STORE-LIST-PUBLISHED] is the owner's to decide.
 
-## 3. Walker three: whose name is it?
-**The rule (D4780), EXPECTED in every case:** "To go out" names whoever made each waiting change, found by what the change belongs to: its plan, the whole day, or the meeting or person it is about. The name and the time stay when somebody picks another plan. Where
-the app cannot be sure it says "earlier". **Also EXPECTED in every case:** picking a plan and coming back changes no name but that of what the plan already differed by; "All changes" stays one list in order of time, each line with its own maker; the count and the words of
-"To go out" are the same before and after a look at another plan.
+## 3. Walker three: whose name is it, and is an input the same on every plan?
+Written again by chat 650, 29 Dec 26, from what two designers, blind to each other, found missing in the first list (`D:/raptor-work/650/pub/design-w3-astra.md`, `design-w3-opus.md`; the first list: this file at `837e7fcc4c`).
 
-**People:** S, Saber (admin). H, Hunter (admin). R, Ranger (member). **The day, made afresh for each case:** a weekday of a week still to come, with SODB, MASS BRIEF, two flying waves, two timed Ground items, three notes, two In-time lines. S presses **Live working copy → + Alt
-Plan** so there are Plan A and Plan B, then signs and publishes from Plan A. Write down every waiting line, its name and its time after EACH press; picture the list before the switch, after it, after coming back, and after a reload and a fresh sign-in. Desktop throughout; cases
-3-2, 3-5 and 3-11 on the phone as well.
+**The rules, EXPECTED in every case.**
+- *Names (D4780).* "To go out" names whoever made each waiting change, found by what it belongs to: its plan, the whole day, or the input or person it is about. Picking a plan and coming back to the SAME plan leaves every line, name, time and the count of that plan as
+  they were. Two plans may differ from each other. What a plan already differed by as the day last went out names whoever brought that plan in last (reading 1). "+ Alt Plan" names nobody (reading 3). "Earlier" after ordinary presses where one maker is plain is a FAIL; after
+  a rare order of presses, RECORD it with the presses.
+- *Inputs (D4781, D4783).* A pick puts no input on and takes none off. On: on every plan, with the same time, remark, people and marks. Rejected, deleted, moved to another day or under Unavailable: on none. No pick opens an OIL question or list.
+- *Back to what went out (D98).* No line, no name, no count, no "order changed".
+- "All changes" stays one list in order of time, each line with its own maker.
 
-- **3-1. A plan's own changes.** S types a time and a remark on A. H picks B, types a landing, picks A, picks B. S presses "+ Alt Plan" on B (a third plan), changes one thing there, and goes round all three. S deletes the third plan and makes one again. **EXPECTED** S and H
-  each keep what they typed; the copy names nobody new.
-- **3-2. What a plan already held.** Before the day goes out, Plan B has another take-off. After, S types a landing on B, H picks A and comes back to B. **EXPECTED** H for the take-off, S for the landing.
-- **3-3. A hidden warning.** On B, S hides a warning (✕). H picks A. Then H flags it again (↺), hides it, picks B. Again with AL1 sent out between. **EXPECTED** S, then H, on both plans, never without a name.
-- **3-4. An input taken away stays off every plan (D4781, D4783).** Four fresh days, B made while the meeting stood on the Ground Programme. S (1) deletes it on Inputs, (2) moves it to another day, (3) presses **Reject**, (4) an Other, not a meeting: puts it under
-  Unavailable. H picks B, then A. **EXPECTED** its row comes back on neither plan; the count and every line are the same before and after each pick; S each time; no line "1 input needs an OIL answer" and no OIL list opens by a pick. (4) moved back to the Ground
-  Programme by S: on both plans. The same four again on a day never published: off both plans, and the day's change history holds no line for H's picks but the pick itself.
-- **3-5. An input put on stands on every plan (D4781).** The day goes out with it rejected. S accepts it again, or presses **→ Ground**, or moves it back to the day; on another day S files a new one after B was made. H picks the other plan. **EXPECTED** S; its row
-  stands on the other plan too, in the same place among rows of the same start time, with its people, its marks and its red box; no line about a new order. Then H looks at the other plan with 👁 without picking it: the same rows are shown there.
-- **3-6. A meeting's marks and people.** The meeting's red box is on as the day goes out, B made before that. S takes the red box off, or puts it back on. H picks B. Then S takes Nomad out of the meeting, where B also has Nomad on MASS BRIEF, and H picks B. **EXPECTED** S for the
-  red box and for Nomad leaving the meeting; H for Nomad's place on MASS BRIEF, which his plan brought.
-- **3-7. A person deleted.** Use a person made for this walk (Admin → Users), never one of the demo's. In the seat on A; B has another person there, then an empty seat. (1) H deletes the person, then S picks B. (2) S picks B, then H deletes the person. **EXPECTED** (1) S for the
-  replacement, H where the seat is only emptied by the deletion; (2) S stays named.
-- **3-8. A version loaded.** S changes a time, re-times a meeting, publishes AL1. H previews **Original** and loads it. **EXPECTED** H on every line the load made, none "earlier".
-- **3-9. An amendment taken back.** S types a time on B, picks A, publishes, types the same time on A, publishes AL1. H picks B, then takes AL1 back. **EXPECTED** H for what B brought.
-- **3-10. No plan at all: dates and twins.** SANS ticked for Friday by S, for later dates by H (Quals). Two notes with the same words, one rewritten by H, the other by S. Two In-time lines and two Traffic lines alike, one changed by each. **EXPECTED** S for Friday; each note its
-  own maker; for lines alike the maker or "earlier", never the other person.
-- **3-11. All at once.** One day carrying one change of each kind above by S and by H in turn. H goes A, B, A, B. Undo and Redo the last press of each. Reload between. **EXPECTED** every name and time as before the first switch.
-- **3-12. Kinds nobody has pressed under plans.** A meeting's **CX → WX**; a shared input's part handed over; a part cut out; a leave approved on the Leave War; ATT C filed; an input over several days; a posting out set. S does each, H picks the other plan and returns. **EXPECTED** S.
-- **3-13. A posting that two people had a hand in.** People made for this walk. S posts one out from a later date; H opens the posting and moves its date to today, so it runs. A second: S sets it for today. A third: outcome **Delete**, the person also on a filed meeting,
-  alone, set by S for a later date, moved to today by H. **EXPECTED** whoever set the date it ran on: H, S, H, on every published day that names them, and for the meeting that went with the third. A published day that names someone posted out reads "1 pending" even when it is
-  before the date: that is ruled (D321 (7), D4592), never a FAIL.
-- **3-14. OIL decisions ("What this day earns").** Three published Saturdays with a crew. (1) H presses **No OIL earned**; (2) S taps one person off, H another; (3) H taps one person off, and S files leave for somebody in the day's ALL AVAIL crowd. Then the other plan is picked by S
-  and picked back. **EXPECTED** (1) H; (2) the newer of the two; (3) "earlier" where the two share the line. Never a blank.
-- **3-15. Lines and placeholders alike.** (1) Two rows with the same words, one moved by S, then **Auto sort** by H; (2) the same with **Sort all**; (3) two ALL AVAIL on one row, S takes the first off, H puts one back; (4) a version loaded by H over three notes alike, after S rewrote one.
-  **EXPECTED** the maker of each change or "earlier", never the other person; the count and the words the same as on the live app for the same presses.
-- **3-16. The four names and the plans.** B is signed, not published. S rejects an input that stands on the day, H picks B. **EXPECTED** B's four names are not shown as good for the day it now makes. Undo and Redo of the pick, then of the reject: each takes back only the presser's own step.
-- **Hunt, ten minutes.** Three hands, any presses, one question: does "To go out" ever name somebody who did not do it? Write down the presses as you go, so the host can press them again.
+**People:** S, Saber (admin). H, Hunter (admin). R, Ranger (member). **The days are made by the host's script before the walker starts:** six weekdays and one Saturday of a week still to come, each with SODB, MASS BRIEF, two flying waves, two timed Ground items at one start time, three notes, two In-time
+lines, and Plan A and Plan B, B copied before anything else; signed and published from A unless a case says otherwise. After EACH press write down every waiting line, its name, its time and the count. Pictures: before a pick, after it, after coming back, and once a case after a reload and a fresh sign-in.
+Desktop; case 3-1 on the phone too. Undo belongs to the person signed in and ends at sign-out: press it before changing hands.
+
+- **3-1. Inputs taken away and put back (one day, seven inputs; the phone too).** On it: four meetings, one Other, one course, one meeting at the same start time as a Ground item. S rejects the first, moves the second to Thursday, puts the Other under Unavailable (→ Unavail). R, on Inputs, deletes his own and
+  moves his course under Unavailable. S files a new one. H picks B, then A. **EXPECTED** the rows of the rules above on both plans; S or R named, never H; no word of H's picks in R's bell. The pick's note may say which input was left out because it stands on Thursday (D175). Then H, with B live, puts back the
+  rejected one (Accept) and the Other (→ Ground); S picks A, then B. **EXPECTED** those two have no line on either plan, their rows where they stood among rows of one start time. H moves the one on Thursday back to Friday: RECORD. It may wait as "not on the programme"
+  until Accept is pressed: older, on the live app too, filed ([APP-PUTS-MEETING-ON]), never a FAIL.
+- **3-2. The same on a day never published.** Reject one, delete one, file one; pick B, A. **EXPECTED** the same rows on both; no count.
+- **3-3. An input changed while a plan is parked (one day).** S picks B. On the meeting's own row S types a new time (the start time of another row), then a remark, and drags Nomad on; H re-times it again on Inputs. H picks A, S picks B. **EXPECTED** the same row on both plans and on Inputs; H for the
+  time, S for the remark and for Nomad. Then S switches its red box, H picks A: S. A meeting for ALL AVAIL, changed by S to Ranger and Nomad, H picks A and B, H changes it back to ALL AVAIL: one row only each time, on Ground, then on Common, on both plans; nothing waits at the end. A meeting's
+  type turned to LL by S: off both plans' programme; turned back: on both.
+- **3-4. A plan's own changes, and AL1 from the other plan (one day).** B holds another take-off, and a typed Ground item with a meeting's very title and time, both from before the day went out. S types a time on A and rejects that meeting. H picks B, types a landing. **EXPECTED** H for the take-off and the landing; the typed
+  item stays on B and only on B; S for the rejection. H signs and publishes AL1 from B. S picks A, H picks B and A. **EXPECTED** on A, H for S's time (A already differed as AL1 went out); the meeting waits nowhere. "Unpublish" AL1: S for the meeting, on both plans.
+- **3-5. Two hands on one thing (one day).** (1) S takes Nomad out of a meeting, H rejects it, S picks B, H accepts it: S for Nomad. (2) S hands Ranger's part of a shared input to Nomad, H cuts Nomad's part out, S picks a plan, H undoes his own cut (his Undo, before signing out): H, then S. (3) S changes a store on a
+  jet, H another store, H puts his back: S. (4) S hides a warning (✕), H picks B, H flags it again (↺) then hides it: S, then H, each while it differs. (5) CX → WX on a meeting by S.
+- **3-6. An older version loaded, then a plan picked (one day).** S types a time, deletes one meeting, rejects another, publishes AL1. H previews **Original** and loads it. **EXPECTED** both rows back, H on every line the load made, none "earlier" (D363). S picks B, then A. **EXPECTED** the deleted one is gone and stays gone; the
+  rejected one, which the load put back, is on both.
+- **3-7. The Saturday: OIL.** A meeting answered Yes, and a crew. H presses **No OIL earned**; S taps one person off, H another. S rejects the meeting, H picks B by each of the three ways in turn: the plans list, 👁 then "Switch to this plan", Manage plans → Select, once from the week and once from the Board, by keys once.
+  **EXPECTED** no OIL question at any pick; "What this day earns" names the newest hand among the decisions, and "earlier" only where a decision and another cause share its line. No name is right only where no decision differs from what went out. RECORD: the meeting's own OIL switched off on A, then B
+  picked: each plan keeps its own today (his to decide, not a FAIL).
+- **3-8. Postings (people made for this walk).** S posts one out from a later date, H moves the date to today, so it runs; a second with outcome **Delete**, alone on a filed meeting, set by S for today. **EXPECTED** whoever set the date it ran on: H, then S, the meeting's line too. A published day before the date reading "1 pending" is
+  ruled (D321 (7), D4592), never a FAIL.
+- **3-9. Lines alike (one day).** Two notes of the same words, one rewritten by H, the other by S. Two In-time lines alike, one changed by each. Two ALL AVAIL on one row, S takes the first off, H puts one back. **Auto sort** by H after S moved one of two rows alike. **EXPECTED** the maker, or "earlier" for lines alike; never the other person.
+- **Hunt, ten minutes,** beginning on the day of 3-1 with H going A, B, A, B, and then any presses by three hands. One question: does "To go out" ever name somebody who did not do it, or a plan bring back what was taken away? Write down the presses as you go, so the host can press them again.
+
+**Set aside, with the reason:** both days of a move having plans, a shared input's days shortened, and a course, an Attach or an overseas duty by each door: pressed by the host in a test, 29 Dec 26 (the evidence sheet). A plan signed before such a change: held by `ui/plan-inputs.test.tsx`; the names of a day signed and not yet
+published are D4496, not built. "Same as on the live app" for a sort: the host's.
 
 ## 4. Still to do before a walker starts
 1. Built (chat 650, five commits to `76a684c003`); its one blind read under way, 29 Dec 26, 15:28. Its fixes in, then this page's cases held against what stays "earlier" (the names plan, §4 and §12, 5).
 2. The starting routes driven; every control's name read off that build.
-3. The two designers' "what is missing"; the lessons of the order's §7.11 checked once more for W3 (the plan's §6 covers W1 and W2).
+3. Done, 29 Dec 26: the two designers' "what is missing" (§3). The lessons of the order's §7.11 checked once more for W3 (the plan's §6 covers W1 and W2).
 4. The three orders by `../plans/2026-12-22-cloud-walks-how-to.md`, cleared, pushed under a spare name.
