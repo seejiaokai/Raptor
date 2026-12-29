@@ -13478,6 +13478,9 @@ board's ⋯ menu hangs from its button's right edge when the left-hung menu woul
   by the stylesheet, its shrunken height would be recorded as the size he chose. One he has only resized, never moved, keeps its size but is placed by `ui/floatwin.ts` as an unplaced window is,
   below the bar and the band. **A new thing pinned at a fixed height near
   the top must do the same**, or be measured from the bar.
+- **What a person has scrolled to inside a movable window stays as the window is drawn anew** (`ui/floatwin.ts place`, 29 Dec 26): its height limit is taken off and
+  written again at every drawing, and Chrome, asked for a measure in between, puts the contents back to their top. A thing a KEY moves the cursor to is brought out
+  from behind a pinned foot by `ui/kbscroll.ts showClear` (the Holidays form asks it; the browser itself takes such a thing for in sight).
 - **NO WINDOW THAT CAN BE DRAGGED COVERS "NOT SAVED" OR ITS RETRY (D4437, 23 Dec 26, which replaces D1523).** One that would, moved or
   resized by him or not, on a phone or a desktop, moves down to 8px below the warning; when the warning goes it is back where he had it,
   unless he has moved it since. One clear of the warning does not move. His size is kept: one too tall for the room left is held shorter

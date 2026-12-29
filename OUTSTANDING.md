@@ -4924,6 +4924,7 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 ### [HOLIDAY-SIDEWAYS-MORE] A phone on its side, or the form dragged low: the Holidays form's messages end on a whole line, with "2 more" (his D4746, D4748) (29 Dec 26, chat 639) — OPEN, to draw first, then build
 **What:** the messages scroll inside their own space there (built in pull request 1092), and the green line is cut through its middle with nothing to say more follows. With it, [EVENT-WINDOW-LEADS] (23): Save pressed again after a swipe shows nothing new.
 **And the form dragged low on a computer or an upright phone:** he chose that its messages scroll there too, the reason first (his D4748, 29 Dec 26); built in pull request 1092, but for the same mark, "2 more", which is to stand there as well.
+**With it, two small leads of walk w (29 Dec 26):** on the Leave War, on a computer whose scroll bars take room, any window dragged to the right edge has its last 15 px, the cross's edge among them, under the page's scroll bar (`ui/floatwin.ts` goes by the whole width); on a phone in Chrome, the form at its very lowest, a swipe on the 7 or 8 px of it left drags the window instead.
 **To do:** a small drawing shown to him, then red first; with [PH-MOVE-IMPORT-WARNS].
 **Where:** OIL — `ui/HolidaysPanel.tsx`, `ui/scheduler/23-days.css` (`.hol-room`).
 

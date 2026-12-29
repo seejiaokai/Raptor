@@ -3,7 +3,7 @@
    layout, so every box is given a stand-in place: an element's top is its place on the page less every scroll above
    it; the visual viewport is a stand-in object, as the walk's is. */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { keepAboveKeyboard, keyboardUp, isTypingBox, installKbScroll, dropLifts, noteFullHeight, keptClear, GAP } from './kbscroll'
+import { keepAboveKeyboard, keyboardUp, isTypingBox, installKbScroll, dropLifts, noteFullHeight, keptClear, showClear, GAP } from './kbscroll'
 
 const H = 800, KB = 340                                   // the layout's height; the keys' height
 const vvUp = { height: H - KB, offsetTop: 0, scale: 1 }   // the visible screen with the keys up
@@ -671,5 +671,33 @@ describe('what a pinned foot covers (keptClear): the panel 100 to 500, its butto
       at(p, 100, 500); at(foot, 436, 500); [...foot.children].forEach((c, i) => at(c, ...kids[i]!))
       expect(keptClear(p).bottom).toBe(covers)
     } finally { p.remove() }
+  })
+})
+
+/* THE CURSOR MOVED BY A KEY (walk w of the holiday warning, 29 Dec 26): the browser takes a date behind the buttons, or behind what is said above them, for one in sight */
+describe('a thing the keys have moved to (showClear): the panel 100 to 500, its foot from 380', () => {
+  it.each<[string, 'date' | 'button', [number, number], number]>([
+    ['a date behind the foot is brought out, clear by the gap', 'date', [400, 440], 440 - (380 - GAP)],
+    ['a date in sight is left where it is', 'date', [200, 240], 0],
+    ['a date taller than the room keeps its top in sight', 'date', [120, 700], 20],
+    ['a button of the foot itself moves nothing', 'button', [446, 490], 0],
+  ])('%s', (_what, which, [top, bottom], moved) => {
+    const at = (el: Element, t: number, b: number) => { el.getBoundingClientRect = () => ({ top: t, bottom: b, left: 0, right: 100, width: 100, height: b - t, x: 0, y: t, toJSON() {} }) as DOMRect }
+    const p = document.createElement('div')
+    p.style.overflowY = 'auto'
+    p.innerHTML = '<div><button id="date"></button><div style="position:sticky;bottom:0"><button id="button"></button></div></div>'
+    Object.defineProperty(p, 'scrollHeight', { value: 900 }); Object.defineProperty(p, 'clientHeight', { value: 400 })
+    document.body.append(p)
+    try {
+      at(p, 100, 500); at(p.firstElementChild!.lastElementChild!, 380, 500); at(p.querySelector('#button')!, 446, 490)
+      const el = p.querySelector('#' + which)!
+      at(el, top, bottom)
+      showClear(el)
+      expect(p.scrollTop).toBe(moved)
+    } finally { p.remove() }
+  })
+  it('nothing in the way of nothing: no thing, or no panel that scrolls', () => {
+    const b = document.body.appendChild(document.createElement('button'))
+    try { showClear(null); showClear(b); expect(document.documentElement.scrollTop).toBe(0) } finally { b.remove() }
   })
 })

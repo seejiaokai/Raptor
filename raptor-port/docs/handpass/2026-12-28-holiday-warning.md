@@ -125,6 +125,16 @@ scroll bar came; no holiday was saved wrong, lost or doubled in ten hurried path
 | the event window | the host | the same scroll bar push in the Leave War's event window, 15 px | filed, [EVENT-WINDOW-SAVE-FOOT] |
 | u, v | leads | a tap on the last pixel of a date half under the messages goes to the button below, in Chrome only; Save pressed twice puts the Calendar over the OIL question on a phone; a phone turned while a name is typed; (16), (17), (18) and (23) met again | filed, [EVENT-WINDOW-LEADS] (24) to (26) |
 
+**The walk of the redesign and of his D4748 (chat 660)** (`a7a7cb2ffb`, order w, one fresh Opus on his PC, thinking high, 29 Dec 26, 23:06 to 23:35): **5 of 5 scenarios walked, one failed line, so NOT SIGNED OFF.** 695 pictures, no error in the page. Report `parts/2026-12-29-holiday-warning-walk-660-w.md`; pictures
+`D:/raptor-work/660/walk/out/`. Held at every size: Save, the dates and the window as the scroll bar comes (1536, 620, 500 wide); the messages low and high, down and up; 480 high; a phone on its side and turned; "Keep editing". The host pressed the finds again, on three builds.
+
+| # | Found by | What | Disposition |
+|---|---|---|---|
+| W1 | w, over ten times; the host | OLDER, live today, against D4741. An upright phone 844 or 874 high, in Chrome, the form dragged low and swiped down: every press threw it back to its top. `ui/floatwin.ts` takes the height limit off and writes it anew at every drawing, and Chrome forgets the scroll in between. Not in the iPhone's engine, not on a computer | cured, red first (`place` keeps what he had scrolled to: every movable window); measured held at six sizes |
+| W2 | w | A computer, by keys: a date the arrows go to can stand behind the messages, unseen | cured, red first (`kbscroll.ts showClear`) |
+| W3 | w | OLDER. The Leave War on a computer whose scroll bars take room: a window dragged to the right edge has its last 15 px under the page's scroll bar; every button stays whole but the cross's edge | filed, [HOLIDAY-SIDEWAYS-MORE] |
+| W4 | w | A phone, Chrome: the form at its very lowest, a swipe on the 7 or 8 px of it left drags the window instead | filed there |
+
 **Turned, for D4503:** the words (D4740 for D4215); the room under the form's calendar (D4741); the event window's room when silent (D4742); the refusal's sentence where the dates make two parts (D4741).
 
 ## 7. The drawing beside the build

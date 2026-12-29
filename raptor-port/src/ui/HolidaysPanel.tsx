@@ -40,6 +40,7 @@
    saved is only ever what the form held when he pressed Save. */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { FloatWin } from './FloatWindow'
+import { showClear } from './kbscroll'
 import {
   createOilPeriodFor, holidayOutOfDate, holidayAdd, holidayChange, holidayCheck, holidayRemove, holidayShortHint, holidaySheetRows, holidayStands, holidayWhere, holidayWord, holidaysImport,
   holidaysIn, openNewPeriod, readHolidaySheet, uncoveredIn, MAX_HOLIDAY_NAME, type HolidayDraft, type HolidayFail, type HolidayLine, type HolidayRef, type HolidayResult, type SheetRow,
@@ -431,7 +432,8 @@ export function HolidayForm({ line, year, onClose }: {
   /* its ✕ and Escape ask "Discard what you typed?" at two boxes changed, Cancel never (his D3413 140 A — FloatWindow's `asks`) */
   return (
     <FloatWin id="holiday" title={line ? 'Change a holiday' : 'Add a holiday'} testid="win-holiday" className="everywin holwin" onClose={onClose} asks={['holiday']}>
-      <div className="hol-form" ref={form}>
+      {/* the cursor moved by a key never stays behind what is said (kbscroll.ts showClear) */}
+      <div className="hol-form" ref={form} onKeyUp={e => { if (/^(Tab|Arrow|Home|End|Page)/.test(e.key)) showClear(document.activeElement) }}>
       {/* "OFF DAYS STAY EACH SQUADRON'S OWN" (his D2190 point 2 — the approved drawing b1-8, redraw-b1.mjs b8): at the
           right of the Kind label, on its own row so the window grows no taller, in the Days window's hint look; an Off
           day stays a dated entry of one squadron's. The label's word alone names the group; the line describes it. */}

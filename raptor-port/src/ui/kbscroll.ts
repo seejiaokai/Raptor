@@ -181,6 +181,16 @@ function lift(sc: Element, el: HTMLElement, bot: number, top: number): number {
   sc.scrollTop = was + Math.ceil(d / k)
   return (sc.scrollTop - was) * k
 }
+/** A THING THE KEYS HAVE MOVED THE CURSOR TO (Tab, an arrow), brought out from behind its panel's pinned foot: the browser takes it for in sight there and does not scroll to it
+ *  (walk w of the holiday warning, 29 Dec 26). What stands in the foot itself is left alone */
+export function showClear(el: Element | null) {
+  if (!(el instanceof HTMLElement) || inPinned(el)) return
+  let p = el.parentElement
+  while (p && !scrolls(p)) p = p.parentElement
+  if (!p) return
+  const r = p.getBoundingClientRect(), kc = keptClear(p)
+  lift(p, el, r.bottom - kc.bottom - GAP, r.top + kc.top)
+}
 /* THE ROOT'S OWN PAD — the height a page's pinned rows take under the top bar, set on the root element only while such a
    page is on screen (Admin → Users: ui/UsersJumps.tsx usePinnedTop); 0 where none is set, so nothing below changes. In two
    parts since U6's fix round 1: the root's scroll-padding-top (the top bar) and --pin-band (the rows pinned under it, which

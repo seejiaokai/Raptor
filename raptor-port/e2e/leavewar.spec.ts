@@ -5059,6 +5059,58 @@ test('the Holidays form dragged low on a computer or an upright phone: its messa
   expect(errors, 'page errors').toEqual([])
 })
 
+/* WHAT IS PRESSED STAYS WHERE IT WAS (his D4741; walk w, 29 Dec 26). On a tall upright phone a form dragged low went back to its top at every press: each drawing took the window's height
+   limit off for a moment, and Chrome forgot how far the form had been swiped (ui/floatwin.ts `place`) */
+test('the Holidays form dragged low on a tall upright phone: a date pressed leaves the form where it was swiped to', async ({ page }) => {
+  test.skip(!isPhone(), 'a phone')
+  await page.setViewportSize({ width: 402, height: 874 })
+  await lwRole(page, 'admin')
+  const tid = (id: string) => page.locator(`[data-testid="${id}"]`)
+  await tid('settings-open').tap(); await tid('settings-days').tap()
+  if (await tid('days-tab-holidays').count()) await tid('days-tab-holidays').tap()
+  await tid('hol-add').tap()
+  const t = (await tid('win-holiday').locator('.win-ttl').boundingBox())!, top = (await tid('win-holiday').boundingBox())!.y
+  await page.mouse.move(t.x + 40, t.y + 8); await page.mouse.down()
+  await page.mouse.move(t.x + 40, t.y + 8 + 650 - top, { steps: 8 }); await page.mouse.up()
+  await page.waitForTimeout(200)
+  const days = tid('hol-dates').locator('[data-testid^="holcal-day-"]:not([disabled])')
+  const body = tid('win-holiday').locator('.win-body')
+  for (const nth of [14, 20]) {
+    const day = days.nth(nth)
+    /* swiped till that date stands in the middle of what shows, then pressed where it is */
+    await day.evaluate(e => { const b = e.closest('.win-body')!, r = b.getBoundingClientRect(), d = e.getBoundingClientRect(); b.scrollTop += d.top - r.top - 20 })
+    const was = await body.evaluate(e => e.scrollTop), at = (await day.boundingBox())!
+    expect(was, 'the premise: the form is swiped down').toBeGreaterThan(100)
+    await page.touchscreen.tap(at.x + at.width / 2, at.y + 10); await page.waitForTimeout(300)
+    await expect(tid('hol-dates'), 'the premise: the press took a date').not.toHaveAttribute('data-from', '')
+    expect(Math.abs(await body.evaluate(e => e.scrollTop) - was), `the form moved at the press of date ${nth + 1}`).toBeLessThanOrEqual(1)
+  }
+})
+
+/* THE CURSOR MOVED BY KEYS IS NEVER BEHIND WHAT IS SAID (walk w, 29 Dec 26): the browser takes a date under the messages for one in sight and does not scroll to it (ui/kbscroll.ts showClear) */
+test('the Holidays form by keys: a date the arrows go to comes out from behind the messages, and Tab to the buttons moves nothing', async ({ page }) => {
+  test.skip(isPhone(), 'a computer')
+  await page.setViewportSize({ width: 1536, height: 864 })
+  await lwRole(page, 'admin')
+  await raptorRole(page, 'admin')
+  const tid = (id: string) => page.locator(`[data-testid="${id}"]`)
+  await page.evaluate(() => { const w = window as any; w.loadWeek('03/01/2028'); Object.assign(w.signOf(1), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); w.setDayApproved(1, true) })
+  await tid('settings-open').click(); await tid('settings-days').click()
+  await tid('hol-add').click()
+  for (let i = 0; i < 40 && !(await tid('holcal-day-2028-01-04').count()); i++) await tid('holcal-next').click()
+  await tid('holcal-day-2028-01-04').click(); await tid('hol-save').click()
+  await expect(tid('hol-waiting')).toHaveCount(1)
+  const whole = () => page.evaluate(() => { const e = document.activeElement as HTMLElement, b = e.getBoundingClientRect(); return [e.dataset.testid, [b.top + 3, b.bottom - 3].every(y => e.contains(document.elementFromPoint(b.left + b.width / 2, y)))] })
+  await tid('holcal-day-2028-01-04').focus()
+  for (const d of ['11', '18', '25']) { await page.keyboard.press('ArrowDown'); expect.soft(await whole(), `the arrow down to ${d} Jan`).toEqual([`holcal-day-2028-01-${d}`, true]) }
+  await expect(tid('hol-waiting'), 'the arrows change nothing: the holiday still waits').toHaveCount(1)
+  /* on to the box's button and the three below it: they stand over the form, so nothing slides under them */
+  const body = tid('win-holiday').locator('.win-body'), was = await body.evaluate(e => e.scrollTop)
+  for (let i = 0; i < 6 && (await whole())[0] !== 'hol-save'; i++) await page.keyboard.press('Tab')
+  expect(await whole(), 'Tab reaches Save').toEqual(['hol-save', true])
+  expect(await body.evaluate(e => e.scrollTop), 'the form moved as Tab went through the buttons').toBe(was)
+})
+
 /* THE SAME FORM, THE PHONE TURNED WHILE A HOLIDAY WAITS (his D4741: no date moves as a message comes or goes; his ruling, ask him before changing). The messages take
    another height the other way up, and nothing drew the form anew: swiped to its end, a date tapped, every date dropped 121 px under the finger (29 Dec 26) */
 test('the Holidays form on a phone turned while a holiday waits: swiped to its end, a date tapped, and no date moves', async ({ page }) => {
