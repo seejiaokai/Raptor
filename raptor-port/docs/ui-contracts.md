@@ -5656,6 +5656,7 @@ Three things stay decided:
   input has changed — not un-cancelled" / "— left as it is". Where nothing is to be asked the mark comes off at once, as
   before. The words are one source: `ui/oilwait.ts WAIT_WORDS` / `CHANGED`, `ui/reqdoor.ts UNMARKED`.
 - **The four open points settled as recommended (owner D865, 15 Oct 26):** the ⓘ mark's words stay; the list a load opens is the day's whole open list; "Switch to this plan" gets the load's short note and list (built 15 Oct 26 — the bullet below); with the bar up, "Answer OIL" un-cancels at once where nothing is left to ask.
+- **Items of one start on the Ground Programme, nobody having dragged them: typed items on top in the order typed, then the inputs' rows in the order filed, one accepted again back in its own place; start time still comes first (D4806, 29 Dec 26; not built yet).** Once built it takes the place of "Where a row stands" in the next bullet; the dragged-order rule there stays.
 - **An input is on every plan of its day, or on none (D4781, D4783; built 29 Dec 26), and each plan is a sheet of paper (D4785).** Picking a plan never
   changes whether a meeting or any other input is on: filed or accepted, its row stands on the plan coming in, though the plan was parked before it; rejected,
   deleted, under Unavailable or moved to another day, it stands on none. A plan is saved whole, its order with it, and a pick pastes it as it stands. What
