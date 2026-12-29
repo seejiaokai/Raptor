@@ -32,7 +32,7 @@ import { holdReadOnly } from './heldro'
 import { INPEDIT, INPEDIT_REFOUND, setInpEdit, OILASK, OILDAYS, OILOWN, setOilAsk, setDocView } from './pops'
 import { inputDlgDrawn } from './windrawn'
 import { CURPAGE, INPVIEW, revealInput, revealMedInput } from '../state/view'
-import { endToast, toastAt, toastHeld } from './toast'
+import { toastAt, toastHeld } from './toast'
 import { noteUnlessSeen } from './seen'
 import { useVersion } from './useStore'
 import { useWarFacts } from '../leavewar/sync'
@@ -351,9 +351,6 @@ export function InputEditor() {
   const sw = useRef<{ off: boolean; out: string[] }>({ off: false, out: [] })
   const saveBtn = useRef<HTMLButtonElement>(null)
   const saidKept = useRef<string[] | null>(null)
-  /* …and that note while it may still be up: which note it is, whom it names, and the window it was said in */
-  const keptUp = useRef<{ note: number; back: string[]; rec: any; win: boolean; yet: boolean } | null>(null)
-  const endKept = () => { if (keptUp.current) endToast(keptUp.current.note); keptUp.current = null }
   /* a saved shared input's dates, being re-picked in the window (D681): true between the tap for the new start and the
      tap for the new end — see `datesHere`, below */
   const [midPick, setMidPick] = useState(false)
@@ -575,9 +572,8 @@ export function InputEditor() {
        locked, so a place he had picked before is let go, never put to him — "Keep mine" was kept nowhere (the sixth read) */
     const taken = (f: Part) => f.k === 'goes' && !mayMovePlace(now) && !(byHim && fields.has(f.k))
     if (!moved && !fields.size && !answered && !FOLLOWED.some(f => taken(f) && !partHeld(f, draft, cur))) return
-    /* the question before people come off spoke of the input as it stood: any change of it ends that question, and the next Save asks.
-       The note after "Keep them" too: something of the input has been saved */
-    setTakeOff(null); endKept()
+    /* the question before people come off spoke of the input as it stood: any change of it ends that question, and the next Save asks */
+    setTakeOff(null)
     /* A START AND AN END ARE ONE PART WHERE THE STEP IS HIS: one put back beside the other as he had picked it can end before it starts */
     if (byHim && (fields.has('start') || fields.has('end'))) {
       fields.add('start').add('end'); setMidPick(false); setDatesPicked(false)
@@ -976,16 +972,8 @@ export function InputEditor() {
      under the window's title, as drawn; on a desktop at the foot of the screen, clear of the window (ui/toast.ts clearOfWindow).
      "NOTHING IS SAVED YET." ONLY WHERE SOMETHING IS NOT, asked here as the window's ✕ asks it, of the form as it now stands: ALL AVAIL coming
      back takes "Goes to" off the form, and with it what may have been his one other change (the code read of 29 Dec 26).
-     IT GOES THE MOMENT WHAT IT SPEAKS OF IS OVER (the walks of 29 Dec 26: "Nothing is saved yet." stood on over an input just saved): the window closed,
-     carried to another page or given another input, or one it names picked no more; and one that said "Nothing is saved yet." with the last
-     thing not saved (`yet`: he clears the remark he had typed). That note alone, never one raised since (endToast).
-     (`shown`, not `r`: for one paint `r` can be another input asked for over unsaved work) */
-  useEffect(() => {
-    const k = keptUp.current
-    if (!k) return
-    const here = new Set(ppl)
-    if (!open || win !== k.win || shown.current?.iid !== k.rec || k.back.some(p => !here.has(p)) || (k.yet && !unsavedNow())) endKept()
-  })
+     IT GOES AT HIS NEXT PRESS OR KEY (`tillPress`; the walks of 29 Dec 26: "Nothing is saved yet." stood on over an input just saved, and over the
+     ✕'s question). Whatever ends what it says, or opens under it, starts with one: no list here of what does */
   useEffect(() => {
     const back = saidKept.current, pp = back && box.current?.querySelector('[data-testid="pp"]')
     if (!back || !several) return
@@ -994,8 +982,7 @@ export function InputEditor() {
     const lo = s && !s.isDoc ? s.el.getBoundingClientRect().top : 0, hi = Math.min(s && !s.isDoc ? s.el.getBoundingClientRect().bottom : window.innerHeight, bar && bar.height ? bar.top : Infinity)
     const row = pp ? [pp.querySelector('.pp-top'), ...back.map(p => pp.querySelector(`[data-pp="${CSS.escape(p)}"], [data-ph="${CSS.escape(p)}"]`))] : []
     const seen = row.length > 0 && row.every(e => { const b = e?.getBoundingClientRect(); return !!b && b.height > 0 && b.top >= lo - 1 && b.bottom <= hi + 1 })
-    const yet = unsavedNow()
-    if (!seen) keptUp.current = { back, rec: shown.current?.iid, win, yet, note: toastAt(keptNote(back, yet), { under: () => box.current?.closest('.floatwin')?.querySelector<HTMLElement>('.win-bar') ?? box.current?.querySelector<HTMLElement>('.airpop-head') ?? null, edge: 'left', below: 'self', title: true }, 'ok') }
+    if (!seen) toastAt(keptNote(back, unsavedNow()), { under: () => box.current?.closest('.floatwin')?.querySelector<HTMLElement>('.win-bar') ?? box.current?.querySelector<HTMLElement>('.airpop-head') ?? null, edge: 'left', below: 'self', title: true, tillPress: true }, 'ok')
   })
   const save = (skipDoc = false, agreed: Agreed = []) => {
     /* PRESSING ADD CLOSES "CLOSE IT AND LOSE THEM?" AT ONCE (his D3287, 4 Dec 26 — question F37's A: "You chose to add, so

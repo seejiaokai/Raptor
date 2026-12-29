@@ -9,17 +9,18 @@ import { fireEvent } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { signInAs, withThird } from '../test-support/msq-world'
 import { ALL, AVAIL, DRIFTER, HEX, OUTLAW, RANGER, SABER, TALLY, filed, the } from '../test-support/shareddelete-bell-kit'
-import { $, app, doing, guardTeardown, press, tid } from '../test-support/msq-guard-testkit'
+import { $, app, doing, escape, guardTeardown, press, tid } from '../test-support/msq-guard-testkit'
 import { INPUTS, idsOf } from '../engine/inputs'
 import { HOOKS } from '../engine/hooks'
+import { docAdd } from '../state/docs'
 import { NOTICES } from '../state/notices'
 import { notify } from '../state/store'
-import { setCalMonth, setInpMode, setInpView, setPage } from '../state/view'
+import { CURPAGE, setCalMonth, setInpMode, setInpView, setPage } from '../state/view'
 import { globalUndo } from '../undo/timeline'
 import { holidayAdd, holidayRemove } from '../leavewar/state/store'
 import { holidaysIn } from '../leavewar/sync'
 import { commitInput, draftOf, removeInput } from './inputedit'
-import { setInpEdit, setOilAsk, setOilList } from './pops'
+import { DOCVIEW, setInpEdit, setOilAsk, setOilList } from './pops'
 import { toast, toastShowing } from './toast'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -192,17 +193,18 @@ describe('"Keep them" picks them again and saves nothing (D4761, drawing 10a)', 
   })
 })
 
-/* THE NOTE GOES WITH WHAT IT SPEAKS OF (the walks of 29 Dec 26): "Save" pressed within its seconds closed the window, and "Outlaw and Tally are
-   picked again. Nothing is saved yet." stood on over an input just saved */
-describe('the note after "Keep them" goes the moment what it speaks of is over; any other note stays', () => {
+/* THE NOTE GOES AT HIS NEXT PRESS OR KEY (D4761; the redesign of 29 Dec 26). It says how the window stands, and everything that can end that, or open
+   under the note, starts with a press or a key of his: one rule (ui/toast.ts `tillPress`) in place of a list of conditions, whose next one missing was the
+   ✕'s question, opened under the note on a phone. What counts as a press: ui/toastplace.test.tsx */
+describe('the note after "Keep them" goes at his next press or key, whatever it opens; any other note stays (D4761)', () => {
   const up = (): string | null => toastShowing()?.msg ?? null
   const YET = 'Outlaw and Tally are picked again. Nothing is saved yet.'
   beforeEach(() => { vi.spyOn(HOOKS, 'toast').mockImplementation(toast as typeof HOOKS.toast) })      // as the app wires it at its start (main.tsx)
-  const kept = async (): Promise<void> => {
-    filed('ranger', [HEX, OUTLAW, TALLY]); await open('hex')
+  const keptNow = async (): Promise<void> => {
     await tap(TALLY, OUTLAW); await type('#inpEditRmk', 'Room 4'); await save(); await keep()
     expect(up(), 'the premise: the note is up').toBe(YET)
   }
+  const kept = async (over: Record<string, unknown> = {}): Promise<void> => { filed('ranger', [HEX, OUTLAW, TALLY], over); await open('hex'); await keptNow() }
   it('saved, the input seen on the page, so the save raises no note of its own: gone with the window; what a reader is told of the save stays', async () => {
     await kept()
     /* the page as a browser lays it out: the saved input is drawn wearing its mark, and in view (ui/seen.ts) */
@@ -220,40 +222,79 @@ describe('the note after "Keep them" goes the moment what it speaks of is over; 
     expect(up(), 'the premise').toBe('Tally is picked again.')
     await save(); expect([win(), up()]).toEqual([null, null])
   })
-  it('the ✕, and "Discard and close"', async () => {
-    await kept(); await press(tid('win-inputedit-x'), 'the ✕'); expect(up(), 'only asked').toBe(YET)
-    await press(tid('inped-escask-go'), 'Discard and close'); expect([win(), up()]).toEqual([null, null])
+  /* each thing that opens from the window, over it or beside it while the note is up. (Not here: the upchit's summary, the medical clash and "No document".
+     They are asked of an input of one person, so he has pressed something else since "Keep them") */
+  const doc = () => ({ docIds: [docAdd(new Blob(['x'], { type: 'image/png' }) as Parameters<typeof docAdd>[0]).id] })
+  const OPENS: [string, () => Record<string, unknown>, () => Promise<void>, () => unknown][] = [
+    ['the ✕: its question', () => ({}), () => press(tid('win-inputedit-x'), 'the ✕'), () => tid('inped-escask')],
+    ['Escape: the same question', () => ({}), escape, () => tid('inped-escask')],
+    ['"Delete": its question', () => ({}), () => press($('#inpEditDel'), 'Delete'), () => tid('inped-delall')],
+    ['"Take me out": its question', () => ({}), () => press(tid('inped-takeout'), 'Take me out'), () => tid('inped-takeout-ask')],
+    ['"Save": the OIL question', () => DUTY, save, () => tid('oilconf')],
+    ['"Answer…": the OIL question', () => DUTY, () => press(tid('oil-answer'), 'Answer…'), () => tid('oilconf')],
+    ['"Change…": the OIL question', () => DUTY, () => press(tid('oil-revise'), 'Change…'), () => tid('oilconf')],
+    ['the bell, whose line asks the OIL question', () => ({}), () => press($('#notifyBell'), 'the bell'), () => tid('bell-list')],
+    ['the Type list', () => ({}), () => press($('#inpEditType'), 'the Type list'), () => $('#inpEditType')],
+    ['the calendar’s month and year', () => ({}), () => press($('#inpEdCal .dcal-title'), 'the month'), () => $('#inpEdCal .dcal-lists')],
+    ['a time box', () => ({}), () => press($('#inpEditStart'), 'the start'), () => $('#inpEditStart')],
+    ['typing in Remarks', () => ({}), () => type('#inpEditRmk', 'Room 5'), () => ($('#inpEditRmk') as HTMLInputElement).value === 'Room 5'],
+    ['a document’s name: its viewer', doc, () => press($('#inpEditPop .docopen'), 'the document'), () => DOCVIEW],
+    ['somebody it names, unpicked: the way to the next question', () => ({}), () => tap(TALLY), () => !lit().includes(TALLY)],
+    ['somebody it does not name, picked', () => ({}), () => tap(DRIFTER), () => lit().includes(DRIFTER)],
+    ['the "Several people" switch', () => ({}), several, () => tid('pp-several')?.getAttribute('aria-checked') === 'false'],
+    ['the window taken by its title, to drag it', () => ({}), () => press($('[data-testid="win-inputedit"] .win-bar'), 'its title'), win],
+    ['"+ Input" on the page behind: "Open the other input and lose them?"', () => ({}), () => press($('#inNew'), '+ Input'), () => tid('inped-swap')],
+    ['another page', () => ({}), () => press($('#topnav [data-page="quals"]'), 'Quals'), () => CURPAGE === 'quals'],
+  ]
+  it.each(OPENS)('%s', async (name, over, go, opened) => {
+    filed('ranger', [HEX, OUTLAW, TALLY], over())
+    if (name.startsWith('"Change…"')) expect(commitInput(the(), draftOf(the()), inIt(), { oil: { [SAT]: 0.5 } })).toBe(true)
+    await open('hex'); await keptNow()
+    await go(); expect([!!opened(), up()], 'it opened, and the note is gone').toEqual([true, null])
   })
-  it('another page', async () => {
-    await kept(); await doing(() => setPage('quals')); expect(up()).toBeNull()
+  it('"Discard and close", and then "Keep editing": the note never comes back', async () => {
+    await kept(); await press(tid('win-inputedit-x'), 'the ✕'); await press(tid('inped-escask-go'), 'Discard and close'); expect([win(), up()]).toEqual([null, null])
+    await kept(); await press(tid('win-inputedit-x'), 'the ✕'); await press(tid('inped-escask-stay'), 'Keep editing'); expect([!!win(), up()]).toEqual([true, null])
   })
-  it('the input taken away behind it, as an Undo does: the note that says so stays', async () => {
+  it('his own Undo behind the window: ours goes as he presses, and the Undo’s own note stays', async () => {
+    filed('ranger', [HEX, OUTLAW, TALLY]); await open('hex'); await type('#inpEditRmk', 'Bring ID'); await save(); await show(); await keptNow()
+    await press($('#undoBtn'), 'Undo'); expect([!!win(), the().remarks, up()?.startsWith('Undid')]).toEqual([true, '', true])
+  })
+  it('the input taken away behind it: the note that says so stays', async () => {
     await kept(); await doing(() => { expect(removeInput(the())).toBe(true) })
     expect([win(), up()]).toEqual([null, 'That input was removed while its window was open, so the window has closed'])
   })
-  it('one it names unpicked again, or dropped by the switch; not for somebody it does not name', async () => {
-    await kept(); await tap(DRIFTER); expect(up(), 'Drifter picked').toBe(YET)
-    await tap(DRIFTER); expect(up(), 'and unpicked').toBe(YET)
-    await tap(TALLY); expect([!!win(), up()]).toEqual([true, null])
-    await kept(); await several(); expect([!!win(), up()]).toEqual([true, null])
-  })
-  it('his last typing taken back while it says "Nothing is saved yet.": over with it; not while something else differs, nor a note that never said it, nor one raised since', async () => {
-    await kept(); await tap(DRIFTER); await type('#inpEditRmk', ''); expect(up(), 'Drifter is still not saved').toBe(YET)
-    await tap(DRIFTER); expect([!!win(), lit(), up()]).toEqual([true, sorted([HEX, OUTLAW, TALLY]), null])
-    await press(tid('win-inputedit-x'), 'the ✕'); expect(win(), 'the premise: nothing was left to save').toBeNull()
-    filed('ranger', [HEX, TALLY]); await open('hex'); await several(); await save(); await keep()
-    await type('#inpEditRmk', 'Room 4'); await type('#inpEditRmk', ''); expect(up()).toBe('Tally is picked again.')
-    await kept(); await doing(() => HOOKS.toast('Another note', 'ok')); await type('#inpEditRmk', ''); expect(up()).toBe('Another note')
-  })
-  it('the input saved by another door behind the window', async () => {
-    await kept(); await doing(() => { expect(behind(inIt(), { start: '2026-07-22' })).toBe(true) })
-    expect([!!win(), up()]).toEqual([true, null])
-  })
   it('a note raised since is never taken away', async () => {
     await kept(); await doing(() => HOOKS.toast('Another note', 'ok'))
-    await tap(TALLY); expect(up()).toBe('Another note')
+    await tap(TALLY); await type('#inpEditRmk', ''); expect(up()).toBe('Another note')
     await press(tid('win-inputedit-x'), 'the ✕'); await press(tid('inped-escask-go'), 'Discard and close')
     expect([win(), up()]).toEqual([null, 'Another note'])
+  })
+  /* the second half of a double tap is eaten before the note hears it (ui/AskCard.tsx eatAnswerTwin); the next press is his own */
+  it('"Keep them" tapped twice leaves it up; so does Enter held on it; the next press ends it', async () => {
+    const ptr = (type: string) => new PointerEvent(type, { bubbles: true, cancelable: true, clientX: 101, clientY: 100, pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 })
+    const tapOn = (el: Element) => act(async () => { el.dispatchEvent(ptr('pointerdown')); el.dispatchEvent(ptr('pointerup')); el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: 101, clientY: 100 })) })
+    const ready = async (): Promise<void> => { filed('ranger', [HEX, OUTLAW, TALLY]); await open('hex'); await tap(TALLY, OUTLAW); await type('#inpEditRmk', 'Room 4'); await save() }
+    await ready()
+    /* (the eater's half second by the test's own clock: this machine may be slower) */
+    vi.useFakeTimers({ toFake: ['performance'] })
+    try {
+      await tapOn(tid('inped-takeoff-no')!); expect([card(), up()], 'kept').toEqual([null, YET])
+      await tapOn($('#inpEditSave')!); expect([!!win(), up()], 'the second tap of the two').toEqual([true, YET])
+      await tapOn($('#inpEditPop')!); expect(up(), 'the one after').toBeNull()
+    } finally { vi.useRealTimers() }
+    await ready()
+    await act(async () => { fireEvent.keyDown(tid('inped-takeoff-no')!, { key: 'Enter' }); fireEvent.click(tid('inped-takeoff-no')!, { detail: 0 }) })
+    await act(async () => { fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Enter', repeat: true }) }); expect(up(), 'held').toBe(YET)
+    await act(async () => { fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Tab' }) }); expect(up(), 'a key of its own').toBeNull()
+  })
+  /* (that a held Enter saves at all is a fault of its own: [HELD-KEY-MOVES]) */
+  it('Enter held longer on "Keep them" presses "Save", which has the keys again: the note does not outlive the window', async () => {
+    filed('ranger', [HEX, TALLY]); await open('hex'); await several(); await save()
+    await act(async () => { fireEvent.keyDown(tid('inped-takeoff-no')!, { key: 'Enter' }); fireEvent.click(tid('inped-takeoff-no')!, { detail: 0 }) })
+    expect([document.activeElement?.id, up()], 'the premise').toEqual(['inpEditSave', 'Tally is picked again.'])
+    await act(async () => { fireEvent.keyDown($('#inpEditSave')!, { key: 'Enter', repeat: true }); fireEvent.click($('#inpEditSave')!, { detail: 0 }) })
+    expect([win(), up()]).toEqual([null, null])
   })
 })
 

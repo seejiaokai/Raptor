@@ -424,3 +424,31 @@ for (const [name, width, height] of [['a desktop 1229 wide', 1229, 900], ['his i
     await w.context.close()
   })
 }
+/* IT GOES AT HIS NEXT PRESS (D4761, the redesign of 29 Dec 26): on a phone the ✕ asked its question right under the note, which covered the question's own
+   words. And two short names' note, at 1229, ended 1 px short of the window in the middle place, so it was not moved and looked stuck to it. */
+for (const [name, width, height] of [['his iPhone\'s width, 402', 402, 874], ['a desktop 1229 wide', 1229, 900]] as const) {
+  test(`D4761 at ${name}: "Keep them", then the ✕: its question whole and in sight, the note gone; two short names' note stands 12 clear of the window`, async ({ browser, baseURL }) => {
+    test.setTimeout(60_000)
+    const w = await at(browser, baseURL, width, height), { page, press } = w
+    await login(page, 'user'); await file(w, ['Drifter', 'Hex', 'Outlaw', 'Ranger', 'Tally']); await open(w)
+    await pick(w, ['Drifter', 'Hex', 'Ranger']); await page.fill('#inpEditRmk', 'Room 4'); await press('#inpEditSave'); await press(t('inped-takeoff-no'))
+    const note = page.locator('#toastEl'), ask = page.locator(t('inped-escask'))
+    await expect(note).toHaveText('Outlaw and Tally are picked again. Nothing is saved yet.')
+    await expect(note).toHaveCSS('opacity', '1')
+    if (!w.phone) {
+      /* (no premise of the 1 px: another machine's letters are a little wider or narrower) */
+      await page.waitForTimeout(400)
+      const n = (await note.boundingBox())!, win = (await page.locator(WIN).boundingBox())!
+      expect.soft(win.x - (n.x + n.width), '12 clear of the window\'s left edge').toBeGreaterThanOrEqual(11.5)
+      expect(n.x, 'whole on the screen').toBeGreaterThanOrEqual(8)
+    }
+    await press(t('win-inputedit-x')); await expect(ask).toBeVisible()
+    await expect(note, 'gone with that press, its seconds not over').toHaveCSS('opacity', '0', { timeout: 1000 })
+    const q = (await ask.boundingBox())!
+    expect([q.x >= 0, q.y >= 0, q.x + q.width <= width, q.y + q.height <= height], 'the question whole on the screen').toEqual([true, true, true, true])
+    await press(t('inped-escask-stay')); await expect(ask).toHaveCount(0)
+    await expect(page.locator('#inpEditRmk'), 'the form as he left it').toHaveValue('Room 4')
+    expect(w.errors, 'the app raised no error on the way').toEqual([])
+    await w.context.close()
+  })
+}

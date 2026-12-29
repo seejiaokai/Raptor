@@ -131,9 +131,11 @@ export function placeToast(){
   if(AT)clearOfWindow(t,AT.at);
 }
 /* SIDEWAYS, CLEAR OF ITS OWN WINDOW (his D4761, drawing 10a: "at the foot of the screen" on a computer; the walks of 29 Dec 26 — at 1229 wide
-   it stood over that window's "Delete"): where the foot's own place would meet the window, the note goes to the nearer side it has room on, 12
-   clear of the window and 8 inside the screen; with room on neither side it stays. Worked out from the note's size, never from where it is
-   drawn: its rise-in may still be running. Moved by its shift alone, so its width, and its lines, stay as they were. */
+   it stood over that window's "Delete", or, its words shorter, 1 px beside the window, as if stuck to it): where the foot's own place would
+   meet the window or come nearer to it than 12, the note goes to the nearer side it has room on, 12 clear of the window and 8 inside the
+   screen; with room on neither side it stays. Worked out from the note's size, never from where it is drawn: its rise-in may still be running.
+   Moved by its shift alone, so its width, and its lines, stay as they were. */
+const CLEAR=12;
 function clearOfWindow(t:HTMLElement,at:NoteAt){
   let bar:HTMLElement|null=null;
   try{ bar=at.under() }catch(_){ bar=null }
@@ -141,8 +143,8 @@ function clearOfWindow(t:HTMLElement,at:NoteAt){
   if(!drawn(win))return;
   const w=rectOf(win), r=t.getBoundingClientRect(), sw=document.documentElement.clientWidth||window.innerWidth;
   const n=boxAt((sw-r.width)/2,window.innerHeight-26-r.height,r.width,r.height);
-  if(!meets(n,w))return;
-  const by=[w.left-12-n.right,w.right+12-n.left].filter(d=>n.left+d>=8&&n.right+d<=sw-8).sort((a,b)=>Math.abs(a)-Math.abs(b))[0];
+  if(!meets(n,{left:w.left-CLEAR,top:w.top-CLEAR,right:w.right+CLEAR,bottom:w.bottom+CLEAR}))return;
+  const by=[w.left-CLEAR-n.right,w.right+CLEAR-n.left].filter(d=>n.left+d>=8&&n.right+d<=sw-8).sort((a,b)=>Math.abs(a)-Math.abs(b))[0];
   if(by!=null)t.style.transform=`translateX(calc(-50% + ${by}px))`;
 }
 
@@ -172,27 +174,50 @@ export type NoteAt = {
   names?: string
   /** `under` is a window's title bar (the input's window, its note after "Keep them": his D4761, drawing 10a): on a phone the note stands
    *  just under it, the screen's width less its margin (D4455, D828), clear of the ✕ above and the buttons at the foot; on a desktop it
-   *  is at the foot, as any note is, moved sideways where it would stand over that window (clearOfWindow, above) */
+   *  is at the foot, as any note is, moved sideways where it would stand over that window or nearer than 12 (clearOfWindow, above) */
   title?: boolean
+  /** it goes at his next press or key, if its time is not up first (goAtPress, below). For that same note alone: a warning must be read (D3459) */
+  tillPress?: boolean
 }
 let AT:{at:NoteAt,n:number}|null=null;
 /* while it shows, its place is worked out again only when the window is resized and when a shell window opens
    (ui/FloatWindow.tsx already calls placeToast) — a note is not moved about while it is read; the listener does nothing
    for any other note */
 let resizeOn=false;
-/** raise a note that stands by the control pressed: a "Blocked:" one, or a plain one ('ok'). Handed back: which note it is, for endToast; 0 where
- *  it did not show as a note of its own (an open batch, a hush) */
-export function toastAt(msg:string,at:NoteAt,kind:'blocked'|'ok'='blocked'):number{
-  if(BATCH){ toast(msg,kind); return 0; }
+/** raise a note that stands by the control pressed: a "Blocked:" one, or a plain one ('ok') */
+export function toastAt(msg:string,at:NoteAt,kind:'blocked'|'ok'='blocked'):void{
+  if(BATCH){ toast(msg,kind); return; }
   if(!resizeOn&&typeof window!=='undefined'){ resizeOn=true; window.addEventListener('resize',()=>{ if(AT&&AT.n===SHOWN)placeToast() }) }
   const n=SHOWN+1;
   AT={at,n};
   toast(msg,kind);
-  return SHOWN===n?n:0;
+  if(at.tillPress&&SHOWN===n)goAtPress(n);
 }
-/** THE NOTE HAS NOTHING LEFT TO SPEAK OF, so it goes: that very note (the number toastAt handed back), and only while it is the one showing.
- *  Another raised since, of the same words too, stays. */
-export function endToast(n:number):void{ if(n&&n===SHOWN&&toastShowing())clearToast() }
+/* A NOTE THAT GOES AT HIS NEXT PRESS OR KEY, anywhere (his D4761; the redesign of 29 Dec 26): the note after "Keep them" says how the input's window
+   stands, and whatever ends that, or opens under the note, starts with a press or a key of his. It had a list of its own for when to go, and on a phone
+   the ✕'s question, not on the list, opened under it. Heard on the window as it comes in, before anything it opens is drawn; nothing of it is taken or
+   stopped. A finger counts at its lift, and only one that went down since: a scroll ends in a cancel, and the lift of the press that raised the note is
+   that press's. `input`: what an iPhone hears spoken makes no key. A key held down is the press that raised it, still (`repeat`), till it presses
+   something else: a click no pointer made (`detail` 0). Enter held on "Keep them" goes on to press "Save", which closes the window. That very note
+   alone: one raised since, of the same words too, stays. The listeners go with the note, however it goes: its time, another note, a sign-out, a hush. */
+let pressOff:(()=>void)|null=null;
+const stopHearing=()=>{ pressOff?.() };
+function goAtPress(n:number):void{
+  const fingers=new Set<number>();
+  const end=()=>{ stopHearing(); if(n===SHOWN&&toastShowing())clearToast() };
+  const down=(e:PointerEvent)=>{ if(e.pointerType==='touch')fingers.add(e.pointerId); else end() };
+  const up=(e:PointerEvent)=>{ if(fingers.has(e.pointerId))end() };
+  const scrolled=(e:PointerEvent)=>{ fingers.delete(e.pointerId) };
+  const key=(e:KeyboardEvent)=>{ if(!e.repeat)end() };
+  const click=(e:MouseEvent)=>{ if(e.detail===0)end() };
+  window.addEventListener('pointerdown',down,true); window.addEventListener('pointerup',up,true); window.addEventListener('pointercancel',scrolled,true);
+  window.addEventListener('keydown',key,true); window.addEventListener('click',click,true); window.addEventListener('input',end,true);
+  pressOff=()=>{
+    pressOff=null;
+    window.removeEventListener('pointerdown',down,true); window.removeEventListener('pointerup',up,true); window.removeEventListener('pointercancel',scrolled,true);
+    window.removeEventListener('keydown',key,true); window.removeEventListener('click',click,true); window.removeEventListener('input',end,true);
+  };
+}
 /* EVERY WINDOW'S ✕ — the note never stands over one (D2996: "never the window's ✕"): the windows' shell, the Traffic window,
    the schedule's dialogs, and the ✕ each Leave War sheet draws in its title strip. One constant; a place whose box meets
    one is passed over for the next */
@@ -379,6 +404,7 @@ export function toast(msg:any,kind:any,part?:ToastPart){
   if(HUSH)return;
   if(BATCH){ BATCH.push({msg:String(msg==null?'':msg).trim(),kind,part}); return; }
   SHOWN++;
+  stopHearing();
   for (const fn of listeners) fn()
   let t=$('toastEl'); if(!t){t=document.createElement('div');t.id='toastEl';
     /* above the scheduler board (400) and the drag ghost (520) — a toast raised
@@ -448,6 +474,7 @@ export function toast(msg:any,kind:any,part?:ToastPart){
   if(toastT)clearTimeout(toastT); toastT=setTimeout(()=>{ toastEnd=0; toastUp=null; t.style.opacity='0';
     /* a test's page may be gone before its note's time is up (GitHub's run 52067014252: every test passed, the group red) */
     if(typeof document==='undefined')return;
+    stopHearing();
     /* the reader's copy goes with it, where it is still this note's — no stale words for a reader to meet later */
     const r=$('srSay'); if(r&&r.textContent===String(msg==null?'':msg))r.textContent='' },hold);
 }
@@ -486,14 +513,15 @@ export function keepToast<T>(fn:()=>T):T{ KEEP=true; try{ return fn() } finally{
    let in has his notes as ever. (clearToast has two other callers, and each lifts the hush too — the OIL question's
    wait, ui/oilwait.ts holdForOil, and the "Set as default" bar, ui/SecDefaultSnackbar.tsx; both are reached only by
    someone signed in, and the hush is only ever on with nobody in: the readers of chat 353's fifth read; and
-   endToast, above, only while a note shows, and under the hush none does.) Not stopped
+   goAtPress, above, only while a note shows, and under the hush none does.) Not stopped
    by keepToast, which holds only for sign-out's own reset. */
 let HUSH=false;
 export function hushToast():void{
   HUSH=true; toastEnd=0; toastUp=null;
   if(toastT){clearTimeout(toastT);toastT=null} if(sayT){clearTimeout(sayT);sayT=null}
   if(typeof document==='undefined')return;
+  stopHearing();
   $('toastEl')?.remove(); const r=$('srSay'); if(r)r.textContent='';
 }
-export function clearToast(){ HUSH=false; if(KEEP)return; toastEnd=0; toastUp=null; if(toastT){clearTimeout(toastT);toastT=null} if(sayT){clearTimeout(sayT);sayT=null} if(typeof document==='undefined')return; const t=$('toastEl'); if(t)t.style.opacity='0'; const r=$('srSay'); if(r)r.textContent='' }   // no DOM in the node tests that sign in and out; the reader's copy goes with the note, so the next person to sign in never finds the last one's words
+export function clearToast(){ HUSH=false; if(KEEP)return; toastEnd=0; toastUp=null; if(toastT){clearTimeout(toastT);toastT=null} if(sayT){clearTimeout(sayT);sayT=null} if(typeof document==='undefined')return; stopHearing(); const t=$('toastEl'); if(t)t.style.opacity='0'; const r=$('srSay'); if(r)r.textContent='' }   // no DOM in the node tests that sign in and out; the reader's copy goes with the note, so the next person to sign in never finds the last one's words
 VIEW_RESET.push({ name: 'TOAST', scopes: ['session'], reset: clearToast })

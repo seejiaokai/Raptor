@@ -13125,9 +13125,9 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
   handed on with that one try (`agreed`, on to `doSave`, which checks once more) and never kept as state: whatever ends the try ends it, and the next "Save" asks
   again. "Keep them" picks them again beside anyone new, saves nothing, and says so ("Cinch, Drifter and Tally are picked again. Nothing is saved yet.") only where the
   People row does not show them all, "Nothing is saved yet." only where the window's ✕ would ask, once the form has settled; on a phone that note stands 8 under the window's title (`toastAt`, `title`), on a desktop at the foot of the screen, where any
-  note is, moved sideways to stand 12 clear of the input's window where it would lie over it, on the nearer side with room; with room on neither side it is not moved
-  (`clearOfWindow`). It goes the moment its window closes, is carried to another page or takes up another input, the input is changed behind it, or somebody it names is
-  picked no more, and, where it said "Nothing is saved yet.", once nothing is left to save; a note raised since stays (`endToast`). A press off the card or Escape leaves the picks (D3225). The card closes if the input changes behind it or the
+  note is, moved sideways to stand 12 clear of the input's window where it would lie over it or nearer than that, on the nearer side with room; with room on neither side it is
+  not moved (`clearOfWindow`). It stays until its time is up or he next presses or types anything, anywhere, whichever is first; scrolling does not count (`NoteAt.tillPress`,
+  this note's alone; a note raised since stays). A press off the card or Escape leaves the picks (D3225). The card closes if the input changes behind it or the
   window is held. Pins: `ui/sharedinput-keeps-off.test.tsx`, `ui/toastplace.test.tsx`, `ui/takeoff-model.test.ts`, `e2e/inputs-shared-delete.spec.ts` (D4761).
 - **The window's title** is one body, `inputWho(rec)`: the one person's callsign, or the first NAMED person A to Z
   and "+N" for the rest — never whoever joined first. A sentence that counts who is in it never counts ALL AVAIL as
