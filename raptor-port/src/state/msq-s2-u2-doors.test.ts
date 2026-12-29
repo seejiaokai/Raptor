@@ -4,7 +4,7 @@
    Plan, at the doors (V5, V5b)", "Q8 at the doors" and "The last-admin words (R5)").
    His rulings: D2626 — Plan of a squadron is given and ended by that squadron's own admins or a master admin, never by a
    Plan holder; D2730 Q8, D2806 — whoever may give Plan of a squadron is the only one who may make a man its admin; D2730
-   Q10 — only admins who can still sign in; D2730 Q12 — the refused re-link's words; D2806, D2816 — the last-admin words.
+   Q10 — only admins who can still sign in; D2730 Q12 — the refused re-link's words; D2806, D4720 — the last-admin words.
    The world: three squadrons (withThird — his D2630; R9), Wed 15 Jul 26, 09:00. Hunter is 142's admin holding Plan of 149
    and View of 150; Kestrel 149's own admin; Mako 150's own admin; Saber the master admin; Ranger 142's member, View of
    149 and 150; Osprey 149's member. */
@@ -93,7 +93,7 @@ describe('V5 — who gives and ends Plan of 149, at the doors (D2626)', () => {
     expect(said(setGrant(ACCT.hunter, third.u150, 'admin', PID.hunter))).toBe(PLAN('150'))
     expect(grants()).toBe(g0)
   })
-  it('a squadron whose only admin is its unmoved first admin: only Saber gives; once moved in, the first admin gives and ends', () => {
+  it('a squadron nobody but its Plan holder runs, no admin of its own yet: only Saber gives; once he has moved in, as its admin, he gives and ends', () => {
     signInAs('saber')
     expect(updateAccount(ACCT.ranger, { role: 'admin' })).toBeNull()
     const made = addUnit('151', 'p1', ACCT.ranger)
@@ -318,7 +318,7 @@ describe('Q8 at the doors — Hunter, 149 picked, makes a 149 man an admin: refu
   })
 })
 
-describe('R5 — the last-admin words (D2806, D2816; D2184 Q10 kept)', () => {
+describe('R5 — the last-admin words (D2806; D2184 Q10 kept)', () => {
   it('Hunter making Kestrel a member reads D2806\'s words', () => {
     signInAs('hunter'); enterSquadron('u149')
     expect(saveAccess(ACCT.kestrel, { role: 'main' })).toBe("Kestrel is 149's last admin. Only 149's own admins or a master admin can make another.")
@@ -327,18 +327,18 @@ describe('R5 — the last-admin words (D2806, D2816; D2184 Q10 kept)', () => {
     signInAs(who)
     expect(lastAdminIfGone(PID.kestrel)).toBe("Kestrel is 149's last admin. Make another admin of 149 first.")
   })
-  it('a new squadron 151 whose only admin is Kestrel holding Plan: Hunter and Mako read D2816\'s words, Saber "Make another"', () => {
+  /* (TURNED 28 Dec 26, his D4720 — his ruling — ask him before changing: 151 has no admin of its own, so Kestrel is not its
+     last; they read "… Only a master admin can make another." (D2816) and Saber "… Make another admin of 151 first.") */
+  it('a new squadron 151 whose only Plan is Kestrel\'s: nobody is told he is its last admin', () => {
     signInAs('kestrel'); expect(saveAccess(ACCT.osprey, { role: 'admin' }), 'setup: 149 keeps an admin of its own').toBeNull()
     signInAs('saber')
     const made = addUnit('151', 'p1', ACCT.kestrel)
     expect(made.ok, JSON.stringify(made)).toBe(true)
     reload()
-    for (const who of ['hunter', 'mako'] as const) {
+    for (const who of ['hunter', 'mako', 'saber'] as const) {
       signInAs(who)
-      expect(lastAdminIfGone(PID.kestrel), who).toBe("Kestrel is 151's last admin. Only a master admin can make another.")
+      expect(lastAdminIfGone(PID.kestrel), who).toBeNull()
     }
-    signInAs('saber')
-    expect(lastAdminIfGone(PID.kestrel)).toBe("Kestrel is 151's last admin. Make another admin of 151 first.")
   })
   it('the dated form, with a saved move, reads each tail', () => {
     signInAs('kestrel'); expect(saveAccess(ACCT.osprey, { role: 'admin' })).toBeNull()

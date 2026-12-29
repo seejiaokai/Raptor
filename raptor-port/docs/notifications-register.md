@@ -30,6 +30,8 @@ carries his primary squadron's lines by default, every other squadron's switched
 
 ## Built — the bell's notices today
 
+**Of a changed input (B1 and B4 to B9) the person who filed it is told too, not only the people in it; never the one who made the change** (`state/notices.ts`, WHO IS TOLD; D2223, D2225, D2228).
+
 | # | Who is told | When | What the line says | A tap | Ruled |
 |---|---|---|---|---|---|
 | B1 | each person in an input | it is deleted | *Deleted* | — | the bell (D769) |
@@ -88,6 +90,8 @@ carries his primary squadron's lines by default, every other squadron's switched
 |---|---|---|---|---|---|
 | — | — | none since 27 Oct 26: the Leave War's ruled lines (R1, P2, P4, P7, P8, P9) were built with its M4 and moved up whole | — | — | — |
 | — | The borrowing squadron's schedulers | A borrowed man made unavailable at home (leave, medical), posted out, archived, deleted or taken back while they plan him; two people overwriting one shared thing (the overwritten told) | To be drawn, with the squadron mark (D2202) | — | D2206, 18 Nov 26 |
+| — | Each person of the squadron | A day is published, or a published one amended | Squadron news, to be drawn: says only that, never whose flight moved; days published together in one line. It goes to his bell and to Teams, like every other bell line, from the account named TALON | A link that opens TALON | D4603, 27 Dec 26 — at the database step |
+| — | Every kind of line | Always | For example the person or people it concerns, management only, schedulers only or a whole squadron: each kind, new ones too, has its answer; each person may mute it in Teams, or in Teams and the bell, save the few always on | — | D4604, 27 Dec 26 |
 | — | Everyone | Always | Each person chooses which kinds of line reach his bell; a few that need him to act stay always on (an access request waiting for an admin among them) — which ones, put to him with the drawing; built after the multi-squadron batches, drawn first | — | D2200, 18 Nov 26 |
 
 ## Proposed — the agent's, his to strike
@@ -102,6 +106,8 @@ carries his primary squadron's lines by default, every other squadron's switched
 | P12 | a member — **ruled 28 Oct 26 (D1460)**, built with M4 the same day | someone else changes the kind of his pending leave bid on the Leave War (reading R15 struck) | ***Your leave*** *Tue 10 Feb · LL bid changed to OL · Saber* (the agent's words, worded as the bell's other bid lines, his to change) | the grid at that day | his question of 28 Oct 26 |
 | P13 | a member — **proposed 28 Oct 26 (the M5a build spec's reading 8, D1492), NOT BUILT in M5a, his to strike** | an admin changes his typed leave balance (App bal or its carried-forward part, on the Balances page or in his person window); his own typing never tells him, and the change is already a line in the change history (D1479's `lw.balance`) | ***Your leave balance*** *LVE balance 18 → 20 · Saber* (the agent's words, in the history line's form, worded as the bell's other lines, his to change) | his person window on the Leave War | the M5a build spec §6 reading 8 (`docs/superpowers/plans/2026-10-28-lw-m5a-build-spec.md`), D1492 |
 | P15 | every admin who can sign in, of both squadrons — never the man himself | a man's posting out to another squadron within the app runs on its date (the future "Transfer to Sqn" outcome — D281, D1100) | ***Ranger*** *Mon 16 Nov · Posted out · now with 149* (D58: the bare number, never "Sqn"; corrected by chat 102, owed since chat 98) — the posting line's own form (B12) | his row on Admin → Users of the squadron that has him now; taken back, both squadrons' admins are told (D2215) | his look at the Post out sheet, 5 Nov 26 |
+
+*Decided against (his D4720, 28 Dec 26):* no bell line when a squadron is left with only a master admin able to plan it; the reminder on Admin → Squadrons and on that squadron's Admin → Users stands in its place, and a master admin who opens neither page is not told on the day a posting runs.
 
 *Put to him on the page as questions (22 Oct 26):* P4 with P7 as Q8 (a member's bell told when bidding opens or closes), P8 as Q11.
 

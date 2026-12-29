@@ -13,8 +13,9 @@
    through state/store.ts switchRoleView, never here.
    NOTHING OPEN REFUSES IT (his D2825, step KR-3): what is open closes at the pick and anything half typed is dropped, with
    no note; "Not saved" still refuses it (D2594). A FORM WITH TWO OR MORE BOXES CHANGED IS ASKED ABOUT FIRST (his D3349 —
-   steps G1-2a, G1-2b): "Discard what you typed?" at every press (step 3a below). Three presses reach this door: the top bar's list, the ☰ menu's list and
-   Admin → Users' "Edit on 142 →" (ui/UsersPanel.tsx editOnPress). */
+   steps G1-2a, G1-2b): "Discard what you typed?" at every press (step 3a below). Four presses reach this door: the top bar's list, the ☰ menu's list,
+   Admin → Users' "Edit on 142 →" (ui/UsersPanel.tsx editOnPress) and Admin → Squadrons' "Make an admin on 150 →"
+   (ui/SquadronsPanel.tsx makeAdminOn). */
 import { UNIT } from '../engine/unitview'
 import { enterSquadron, notify } from './store'
 import { holdNow } from './typing-hold'

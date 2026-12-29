@@ -5,7 +5,7 @@ import { dayLabel, shortDate, shortSpan } from './dates'
 import { isCommitCode, isLeaveCode, isSickCode, touchesAM, touchesPM, winsOf, type Contrib, type DayView } from '../engine/dayview'
 import { INPUTS, remarksShown, remarksTyped } from '../../engine/inputs'
 import { addDays, warHolding, awayFromHome, boxText, canDecide, canEditRow, focusDateOf, memberToday, openFrom, codeOf, columnKindFor, evaluatePeriod, groupOf, assignGroup, groupLabel, matchesGroup, OTHER_ID, OTHER_LABEL, SANS_GROUP_ID, inSquadron, postingSheetFor, isBiddable, opsCatOf, DEFAULT_FIGURE_ID, FIGURES, figureForLeave, dayName, isWeekend, monthsIn, parseCell, lockedOnWar, shiftedFrom, stateOf, type Person, type Period, type DayInfo, type Grid } from '../engine'
-import { actCount, filedSince, awardsOnDay, balanceAfterFill, canBidOn, ownPendingOnClosedDay, clearRecordById, oilOnDay, setDayAward, groupsInOrder, groupPriorityIds, lwHistEpoch, displayRoster, getState, takeFocusOpen, takeFocusRow, movableRecords, moveRecords, moveRecordsProblem, stayingIn, moveEvent, moveEventProblem, worldUnit, manningBlockOrder, setPostIn, postingProblem, hasAccount, postingBlocked, postingLocked, type MoveResult, type MoveRec, type EventMoveResult } from '../state/store'
+import { actCount, filedSince, awardsOnDay, balanceAfterFill, canBidOn, ownPendingOnClosedDay, clearRecordById, oilOnDay, setDayAward, groupsInOrder, groupPriorityIds, lwHistEpoch, displayRoster, getState, takeFocusOpen, takeFocusRow, movableRecords, moveRecords, moveRecordsProblem, stayingIn, moveEvent, moveEventProblem, worldUnit, manningBlockOrder, setPostIn, postingProblem, hasAccount, postingBlocked, postingEndsPlan, postingRan, postingLocked, type MoveResult, type MoveRec, type EventMoveResult } from '../state/store'
 import { AwardSheet, BidPicker, PostInSheet, PostOutSheet, RaptorSheet, type HeldLine } from './BidPicker'
 import { PersonWindow } from './PersonWindow'
 import { openOwnWindow } from '../../state/lwseen'
@@ -4837,6 +4837,8 @@ export function Matrix() {
           hasAccount={hasAccount(open.id)}
           noSans={noSansFrom(openPerson, addDays(openPerson!.to!, 1), outcomeOf(openPerson))}
           blockedFor={o => postingBlocked(open.id, o)}
+          endsPlan={(o, from) => postingEndsPlan(open.id, o, from)}
+          hasRun={(o, from) => postingRan(open.id, from, o)}
           /* [ONE-DOOR] (Fable F1 / Astra 2): archived on Admin → Users — Restore there is the one way back; the store's
              lock, installed by the sync, as the account and block lookups are (the war never reads Raptor's people) */
           lockedWhy={postingLocked(open.id)}
@@ -5087,6 +5089,7 @@ export function Matrix() {
             : undefined}
           hasAccount={hasAccount(open.id)}
           blockedFor={o => postingBlocked(open.id, o)}
+          endsPlan={(o, from) => postingEndsPlan(open.id, o, from)}
           /* Admin-only, the mirror of the above (owner, 20 Sep 26): the first
              day they ARE in the squadron. */
           onPostIn={role === 'admin' && !openPerson?.gone && !postingLocked(open.id)

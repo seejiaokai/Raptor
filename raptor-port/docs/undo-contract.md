@@ -400,6 +400,7 @@ nothing saved (its `ask`), would take it. None is changed or joined another way 
 | the same behind an archive, a delete, a restore, a posting or a person added | "A later change to a person (added, archived, restored or posted) touches the same thing…" | stands ([UNDO-LIST-MOVES-ON]) |
 | a callsign since taken | "Ranger is taken on the roster now, so this can’t be undone." ("…redone."): never "rename one of them first", whose rename is itself the next thing Undo takes, or ends this change (D4614) | stands (the same) |
 | a sign-in name since taken; a squadron's last admin | the app's own sentence | stands (the same) |
+| (his D4720) a step that goes through and leaves nobody but a master admin able to plan a squadron somebody could plan before | not refused: "Undid: Plan of 150 given · Ranger. Only a master admin can plan 150 now. …", one amber note (`state/planlost.ts`, read at `hooks.tellFirst`, said at `hooks.showBubble`); the same where the step had ended its last Plan and the Undo leaves it ended (`planNotBack`), never where its holder cannot sign in: that step cost the squadron nothing | — |
 | a squadron's move whose day has begun (`hooks.begunNote`) | "142’s move to East base has already taken effect, so it can’t be undone. Change it back on Admin → Squadrons."; its Redo, "The day for 142’s move to East base has already begun…" | once, for good |
 | a right its sign-in could no longer bear (`unbearable`) | "Something else changed this after your action…", or whoever did, named | once; named, it stands |
 | the day published since, the publish not undone | "A day on this week was published after that change — tap Unpublish on that day first…" | stands |
@@ -457,6 +458,8 @@ stood before the command against the list as it stands and pushes one notice a p
   — a test harness that registers its own list must name `notices` too.
 - **The commit gate** (`state/perms.ts ownershipViolation`): a member's command may put a notice only beside its own
   change to the input it names, naming himself its maker and addressed to someone else; only his own restore removes one.
+
+**Never taken back, once built at the database step (owner, D4577, 26 Dec 26):** a delete of old data or old files (D4576). Undo reaching one is greyed and says why, and no earlier change is undone to bring deleted data back (the agent's readings).
 
 **What the one undo does NOT take back yet (owner, D350, 28 Sep 26 — "4 ok"):** adding a person, Archive, Restore /
 Restore as, Delete (never — D287) and a posting — each writes the Leave War's posting record (`lw.postouts`), deferred

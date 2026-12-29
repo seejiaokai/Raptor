@@ -31,12 +31,13 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as ButtonClick } from 'react'
 import { formatCell, LEAVE_TYPES, type BidState, type Portion, type PostOutcome } from '../engine'
 import { OutcomeChips, PostAct, PostField, PostLine, PostWarn, usePostingFocus } from './OutcomeChips'
+import { useAppVersion } from './useStore'
 import { isPhoneWidth, keepCellAboveSheet, releaseCellRoom } from './cellinsight'
 import { noSansFrom, outcomeLine, outcomeOffered } from './outcomewords'
 import '../../ui/postout.css'
 import {
   grantOilDays, MAX_GIVEN_BY, MAX_REASON, awardsIn, clearCells, clearCommandOf, decidableIn, deletableIn,
-  fileStraight, movableCells, placeApproved, postingBlocked, setBidStates, setCells, type WarPressType,
+  fileStraight, movableCells, placeApproved, postingBlocked, postingEndsPlan, setBidStates, setCells, type WarPressType,
 } from '../state/store'
 import { ApproveSwitch, MoreButton, useApproveMemory } from './BidBits'
 import { compactSpan } from './bidhelpers'
@@ -156,6 +157,7 @@ export function SelectSheet({
   /** …which the window of a fresh drag over the SAME cells opens with (D4276: his words stay for him to copy or save) */
   carry?: Carried | null
 }) {
+  useAppVersion()   // the amber line over Post out reads who may do what
   const [portion, setPortion] = useState<Portion>('full')
   /* "APPROVE WHAT I ENTER" (D1147, D1187's reading: the drag-selection window too) — the one-day window's switch and its
      one memory: left off in either window, it opens off in both (D1302, BidBits.tsx) */
@@ -205,6 +207,8 @@ export function SelectSheet({
      choice, as an existing posting's own window does: it is what stands on him, not a choice withdrawn (D4439) */
   const poNoSans = noSansFrom(getState().people.find(x => x.id === sel.people[0]), poDate, poChoice.savedHere)
   const poOutcome = outcomeOffered(poChoice.picked, poNoSans)
+  /* the amber line above "Post out": why it would wait, else what it would leave nobody to plan (his D4720) */
+  const poAmber = poOpen ? postingBlocked(sel.people[0]!, poOutcome) || postingEndsPlan(sel.people[0]!, poOutcome, poDate) : null
   const [delArmed, setDelArmed] = useState(false)
   /* the Post out button: a Delete posting's question hangs from it (owner D1628) */
   const poBtn = useRef<HTMLButtonElement>(null)
@@ -889,7 +893,7 @@ export function SelectSheet({
           {poOutcome !== 'none' && outcomeLine(poOutcome, poDate, !!(hasAccount && hasAccount(sel.people[0]))) && (
             <PostLine testid="sel-po-line">{outcomeLine(poOutcome, poDate, !!(hasAccount && hasAccount(sel.people[0])))}</PostLine>
           )}
-          {postingBlocked(sel.people[0], poOutcome) && <PostWarn testid="sel-po-blocked">{postingBlocked(sel.people[0], poOutcome)}</PostWarn>}
+          {poAmber && <PostWarn testid="sel-po-blocked">{poAmber}</PostWarn>}
           {blockedRow('post')}
           <div className="po-foot">
             {/* a Delete asks twice (D287 (3)), its second ask a card hanging from this button (owner D1628); the app's blue
@@ -909,7 +913,7 @@ export function SelectSheet({
           </div>
           {delArmed && (
             <AskCard at={poBtn.current} onCancel={() => setDelArmed(false)} testid="sel-po-delete-ask" label={`Delete ${who}?`} question={`Delete ${who}?`}
-              sub={outcomeLine('delete', poDate, !!(hasAccount && hasAccount(sel.people[0])))}>
+              sub={outcomeLine('delete', poDate, !!(hasAccount && hasAccount(sel.people[0])))} warn={poAmber || undefined}>
               {/* the app's reddish Delete, as on the one-day sheet's card (his D4660) */}
               <button type="button" className="abtn danger" data-testid="sel-po-delete-go" onClick={() => postNow('delete')}>Delete</button>
               <button type="button" className="abtn primary" data-testid="sel-po-delete-cancel" onClick={() => setDelArmed(false)}>Cancel</button>

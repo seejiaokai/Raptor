@@ -616,8 +616,8 @@ function makeAdminOfStep(list: readonly Account[], rows?: UnitRows): string | nu
 /* NEVER A SQUADRON LEFT WITH NO ADMIN OF ITS OWN (D2184 Q10 — "and so is any later step that would cause it, such as
    removing another admin"; the full check's reads, 18 Nov 26: the lock counted every squadron's admins as one, so 142's
    admin could switch 149's only admin off). `list` — the accounts a step would leave; a squadron that has an admin at
-   home there who can sign in now must still have one after. An admin of it by a grant or the master mark is not
-   counted — he is not ITS admin (the agent's reading, put to him). The whole app's lock first, as before. `person` — the
+   home there who can sign in now must still have one after; one who only holds Plan of it, or acts there by the master
+   mark, is never counted, and a squadron with no admin of its own yet is not protected (his D4720). The whole app's lock first, as before. `person` — the
    roster a restore would leave; `rows` — the rows a step would leave (a re-link's or a demotion's dropped rights).
    ONE BODY (the reshape plan §5.2, Piece C — B3): the rule, every date it can bite on and who counts are
    state/lastadmin.ts's, the commit gate's own, so a door never lets through what the gate refuses as "That did not save";
@@ -642,9 +642,9 @@ export function lockProblemFor(d: { list?: readonly any[]; person?: (pid: string
 /* THE LOCK'S ONE WORDS TABLE (the reshape plan §5.2): today — "Kestrel is 149's last admin. Make another admin of 149
    first." (D2184 Q10); a later date — the approved drawing's "Kestrel is 149's last admin from Fri 27 Nov, when Osprey
    moves to 142. Make another admin of 149 first." (D2217 Q15, picture 9b); and to one who cannot make an admin of that
-   squadron — "… Only 149's own admins or a master admin can make another." (his D2806, which replaced D2246's words), or,
-   where the squadron has no admin of its own, "… Only a master admin can make another." (his D2816). The whole app's:
-   ADMIN_LOCK. */
+   squadron — "… Only 149's own admins or a master admin can make another." (his D2806, which replaced D2246's words). A
+   squadron with no admin of its own is never held (his D4720), so his D2816's "… Only a master admin can make another."
+   has no case left. A squadron being made with nobody: the plain sentence below. The whole app's: ADMIN_LOCK. */
 export function lockWords(b: LockBreach, rows?: UnitRows): string {
   if (b === 'app') return ADMIN_LOCK
   const numOf = (u: string | null) => (u ? String(unitById(u)?.num ?? (rows ? rows.units.find(x => x.id === u)?.num : undefined) ?? u) : '')
@@ -652,14 +652,13 @@ export function lockWords(b: LockBreach, rows?: UnitRows): string {
   const goneAcct = b.gone ? accountById(b.gone) : undefined
   const cs = goneAcct ? accountCallsign(goneAcct) : ''
   if (!cs) return `At least one admin of ${num} must keep access`
-  /* WHO CAN MAKE ANOTHER (his D2806, D2816 — U2's R5): the reader who may make an admin of the squadron (its own admin, a
-     master admin — mayGivePlanNow) reads the approved words (D2184 Q10); anyone else is told who can — its own admins or
-     a master admin where the squadron had an admin of its own on that date, a master admin alone where it had none. No
-     Plan holder of the squadron counts any longer as one who can make another. Nobody signed in (no account behind the
-     session): the approved words, as before. In the dated form too. */
+  /* WHO CAN MAKE ANOTHER (his D2806 — U2's R5): the reader who may make an admin of the squadron (its own admin, a master
+     admin — mayGivePlanNow) reads the approved words (D2184 Q10); anyone else is told who can — its own admins or a
+     master admin, never a Plan holder of it. Nobody signed in (no account behind the session): the approved words, as
+     before. In the dated form too. */
   const mine = signedInAccount()
   const tail = !mine || mayGivePlanNow(b.unit) ? `Make another admin of ${num} first.`
-    : b.own ? `Only ${num}'s own admins or a master admin can make another.` : 'Only a master admin can make another.'
+    : `Only ${num}'s own admins or a master admin can make another.`
   const mover = b.cause && b.date > todayIso() ? (PEOPLE as any)[b.cause.pid]?.cs : ''
   if (mover && b.cause!.to) return `${cs} is ${num}'s last admin from ${noticeDay(b.date)}, when ${mover} moves to ${numOf(b.cause!.to)}. ${tail}`
   return `${cs} is ${num}'s last admin. ${tail}`
@@ -895,15 +894,14 @@ export function updateAccount(id: string, patch: { name?: any; role?: AccountRol
      what he needs anew. MAKING A PLAN HOLDER A MEMBER (the Plan audit's PA2; his D2250, replacing R7's D2248): any admin
      who may change his account — an admin of his own squadron, at home there, by Plan of it, or a master admin
      (otherSquadronProblem above) — and his Plan rows that hold today go in the same command, as only an admin holds Plan;
-     the last-admin lock below still guards the squadron he held it of (D2247). The commit gate holds both (perms.ts, the
+     the squadron he held it of is not guarded by it — a Plan never counts there (his D4720). The commit gate holds both (perms.ts, the
      re-link line and the Plan line). */
   const relink = next.pid !== a.pid
   const plans = !relink && a.role === 'admin' && next.role !== 'admin'
     ? unitRows().grants.filter(g => g.account === a.id && g.level === 'admin' && !!grantOfOn(levelAcct(a), g.unit) && grantOfOn(levelAcct(a), g.unit)!.id === g.id)
     : []
   const list = ACCOUNTS_LIST.map(x => x.id === a.id ? next0 : x)
-  /* the lock over what the step leaves — its dropped rights with it (a sign-in holding a squadron's only Plan, re-linked or
-     made a member, leaves it no admin — the reshape plan §5.2) */
+  /* the lock over what the step leaves — its dropped rights with it, as the gate judges it (the reshape plan §5.2) */
   const planIds = new Set(plans.map(g => g.id))
   const rowsA = relink ? rowsDraft(unitRows(), { dropGrants: g => g.account === a.id })
     : plans.length ? rowsDraft(unitRows(), { dropGrants: g => planIds.has(g.id) }) : undefined
@@ -952,8 +950,8 @@ export function setMaster(id: string, on: boolean): { ok: boolean; message?: str
   const list = ACCOUNTS_LIST.map(x => (x.id === a.id ? next : x))
   /* (only an admin's account counts as a master admin left — D2260) */
   if (!list.some(x => x.master && x.role === 'admin')) return { ok: false, message: 'At least one master admin must be left' }
-  /* a master admin counts only at home (Piece C): marking a squadron's only Plan admin a master leaves it none — said in
-     the lock's words, as every other door says it (Fable's blind read, 2) — over the rows the command leaves */
+  /* the last-admin lock over the rows the command leaves, said in its own words as every other door says it (Fable's
+     blind read, 2). Marking a squadron's only Plan holder a master admin is not refused for it (his D4720) */
   const locked = lockProblem(list, undefined, drops.length ? rowsDraft(unitRows(), { dropGrants: g => dropIds.has(g.id) }) : undefined)
   if (locked) return { ok: false, message: locked }
   const bad = commitIntent('account.master', null, () => { writeAccounts(list); if (drops.length) dropGrantRows(drops.map(g => g.id)) })

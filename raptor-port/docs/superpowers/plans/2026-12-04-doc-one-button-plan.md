@@ -793,3 +793,5 @@ brief forbade it, as his report says. Six findings; the host checked each in the
 **Chosen by the fixes, not ruled by him:** where a range is refused at 20 on some days only, the other days are
 written and the sentence names the days left as they were (4.12); the Inputs page's window opened from a file
 window blocks what is under it, where the Inputs page's own floating window does not (4.6).
+
+**Added 25 Dec 26 (his D4575):** photos are made medium size before they are saved: longer side at most 2,000 pixels, JPEG, only that copy kept; PDFs unchanged. The full row has the readings; the tried way is the browser's own (draw it smaller, write a JPEG at 0.8), 0.18 s for a 2.87 MB HEIC on his iPhone. The plan's steps must cover Save and sign-out while it works (D3459), and a photo the browser cannot open.

@@ -421,7 +421,7 @@ describe('each click belongs to its own press', () => {
     expect(picker()).toBeNull()
   })
 
-  it('named as Safari\'s engine names them: every finger 0, its click the mouse\'s 1, all stamped when heard', () => {
+  it('named as Playwright\'s WebKit names them (his iPhone does not): every finger 0, its click the mouse\'s 1, all stamped when heard', () => {
     personWindowUp()
     const m = { kind: 'mouse' }, far = { x: 600, y: 500, kind: 'mouse' }
     pointer(document.body, 'pointerdown', clock, 1, far); pointer(document.body, 'pointerup', clock, 1, far); pointer(document.body, 'click', clock, 1, far)
@@ -600,7 +600,7 @@ describe('Move pressed twice on a busy page: the leave stays where it is', () =>
 })
 
 /* A PRESS THE APP ITSELF ATE MAKES NO CLICK (both blind reads of 29 Dec 26). The one-day window draws a shade, so its ✕'s second tap is eaten as it lands and
-   its touch end refused: Safari's engine, which does not name a finger's click, then had the next tap's put down to it. */
+   its touch end refused: Playwright's WebKit, which does not name a finger's click (his iPhone does), then had the next tap's put down to it. */
 describe('a press the app itself ate makes no click: the next tap keeps its own', () => {
   it('the second tap eaten, then a tap of his own 0.64 s after the close: the day opens', () => {
     render(<Matrix />)
