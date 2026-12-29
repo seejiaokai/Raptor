@@ -5116,8 +5116,9 @@ test('the Holidays form dragged low: why Save did not save is in sight at every 
   await tid('win-holiday').locator('.win-body').evaluate(e => { e.scrollTop = 0 })
   const missed: number[] = [], met: number[] = [], box = () => room.evaluate(e => [e.clientHeight, e.scrollHeight])
   await drag(300); await press(tid('holcal-day-2028-01-04'))
-  for (let y = 474; y <= 500; y++) {
-    await drag(y)
+  for (let y = 478; y <= 496; y++) {
+    await drag(y - 60); await drag(y)   // away and back: a drag of 3px or less is a tap, and moves nothing
+    expect(Math.round((await tid('win-holiday').boundingBox())!.y), 'the premise: the form stands at each height in turn').toBe(y)
     await tid('win-holiday').locator('.win-body').evaluate(e => { e.scrollTop = 0 }); await press(tid('hol-kind-off')); await press(tid('hol-kind-ph'))
     await expect(tid('hol-waiting')).toHaveCount(0)
     const [was, held] = await box()

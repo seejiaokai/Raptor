@@ -181,7 +181,8 @@
 /* A COMPUTER'S SCROLL BAR TAKES ROOM: it came with the amber box and pushed Save 15px to the left, the dates 4 to 6 (29 Dec 26; his D4741, nothing moves). So the
    browser keeps the bar's room beside the form from the start, at every width of window, and the form's own margin at its right gives way to it (`--bar`, the room
    kept: HolidaysPanel.tsx). A phone's bars float and take none: `--bar` is 0 there */
-.holwin .win-body{padding-bottom:0;scrollbar-gutter:stable;padding-right:max(0px,calc(12px - var(--bar,0px)))}
+/* no scroll anchoring: as the space under the dates first grew, the iPhone's engine shifted a form swiped to one place by 3px at a tap (walk z, 30 Dec 26; his D4741) */
+.holwin .win-body{overflow-anchor:none;padding-bottom:0;scrollbar-gutter:stable;padding-right:max(0px,calc(12px - var(--bar,0px)))}
 .holwin .hol-acts{margin-top:0;padding:10px 0 12px;border-top:1px solid var(--edge)}
 .holwin .hol-room:not(:empty) + .hol-acts{border-top-color:transparent}
 .holwin .hol-acts .abtn.danger{min-width:76px}
