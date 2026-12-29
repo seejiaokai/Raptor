@@ -75,11 +75,11 @@ The thing: a line of the bell whose part is the information-only mark.
 |---|---|---|
 
 ## What the walk found, and each disposition
-Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:15 to 12:22; pictures `D:/raptor-work/649/walks/host2/`, `host3/`):
+Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:07 to 12:09; pictures `D:/raptor-work/649/walks/host2/`, `host3/`):
 
 | Find | What was seen | Disposition |
 |---|---|---|
-| 1 (S2) | Hex has read "Marked info only, which earns no OIL"; the duty is made two days long; the mark comes off on its OIL question: Hex reads only "OIL answered: Yes", and by the code only "OIL answered" where the days differ | **fixed** (`state/notices.ts common`): "No longer info only, so it earns OIL again, OIL answered: Yes · Saber". Its test failed first at 12:24 (`sharedinput-keeps-bell.test.ts`, "the mark off with an answer given for a day it gained"). Both phrases are ones he approved. To be read and walked |
+| 1 (S2) | Hex has read "Marked info only, which earns no OIL"; the duty is made two days long; the mark comes off on its OIL question: Hex reads only "OIL answered: Yes", and by the code only "OIL answered" where the days differ | **fixed** (`state/notices.ts common`): "No longer info only, so it earns OIL again, OIL answered: Yes · Saber". Its test failed first at 12:10 (`sharedinput-keeps-bell.test.ts`, "the mark off with an answer given for a day it gained"). Both phrases are ones he approved. To be read and walked |
 | 2 (S3, 05) | (a) CX on, ⓘ on, CX off: Hex reads "Un-cancelled" and nothing of the mark, though it earns none. (b) ⓘ on, CX on, ⓘ off, CX off: his last word on OIL is "earns no OIL", though it earns | **open**, his to decide with a recommendation: D4763 is silent where it "would earn no OIL anyway", and new words would be needed. Rare: two marks on one duty, crossed |
 | 3 (S15) | OIL Earn: Hex tapped off the row, then ⓘ on and off: Hex reads "it earns OIL again", though he earns none. A whole input row cannot be switched off there | **open** |
 | 4 (01) | the day's "No OIL earned" in OIL Earn, then ⓘ on and off: Astra expects both lines, though nobody can earn | **not pressed yet: press it first.** If so it is a fault against D4763's "where it would earn no OIL anyway, the bell says nothing"; look at how `engine/oilev.ts` reads the day's and the person's refusal, and settle find 3 with it |
@@ -96,5 +96,5 @@ Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:15
 ## Gates
 - Pull request 1104, a draft: quick check green on `a1d38a74ab`, 29 Dec 26. Its first full check (on `9f115d5ed6`) was red in one part, a tap on the new line that opened nothing, mended in `a1d38a74ab`.
 
-## The host's own press (D4692's first look), 29 Dec 26, 12:07
+## The host's own press (D4692's first look), 29 Dec 26, 12:05
 On the built app (`index-BrTA_zfp.js`, before find 1's fix), desktop 1229 and phone 402 at once: Ranger files the Saturday duty for Hex, Outlaw and Tally, OIL Yes; Saber marks it on the board, then takes the mark off. Hex and Ranger read each line word for word, Saber nothing; the tap opens the input. 4 of 4 on each size, no page error. Pictures `D:/raptor-work/649/walks/host/`.
