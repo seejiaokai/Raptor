@@ -367,7 +367,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [INTIME-WALK-SMALL-FINDS] — small things met while walking the In-time lines: the History bubble stays after Escape closes its window, a formation renamed leaves its time to the whole wave, a hidden note comes back when its line number changes — placed by the agent, low.
 - [PUTBACK-EMPTY-VALUES] — on a published day a box typed and cleared again where there was never anything still says "1 pending" (a Config box, a store chip, an area); older, a job and a check of its own.
 - [LANDING-LEFTOVERS] — small things left where a pressed change lands: a needless jump on a phone with the crew list out, a short freeze on a slow phone, the phone Board's last row under the bar.
-- [INFO-ONLY-BELL] — his 14A (29 Dec 26, D4763): the bell says when a duty is marked info only, so its Yes earns no OIL, and when the mark is taken off; built 29 Dec 26, its walk and reads to come.
+- [INFO-ONLY-BELL] — his 14A (29 Dec 26, D4763): the bell says when a duty is marked info only, so its Yes earns no OIL, and when the mark is taken off; and (D4765, D4766) by each person's own OIL, a cancel taken off saying how it stands; built 29 Dec 26, its walk and reads to come.
 - [FILE-OTHERS-LINE] — his 15A (29 Dec 26, D4764): one sentence more under the setting "Members may file duties for others"; built 29 Dec 26, its walk to come.
 - [SHARED-INPUT-SMALL] — thirty-six small things the walks of the shared inputs met (28 Dec 26): a question card under a short window, an OIL question asked before a refusal, a note naming the wrong number, "Take me out" on two lines.
 - [SANS-EDGE-OVER-FOOT] — a SANS puck's purple edge shows through the Input window's bottom bar, desktop and phone — small.

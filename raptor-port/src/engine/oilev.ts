@@ -1351,12 +1351,14 @@ function legacyEarned(day: any, ev: OilEvidence, inp: OilInputEv, item: string, 
   }
 }
 
-/** DOES A YES TO THIS INPUT EARN ANYBODY ANYTHING ON THIS DATE, or has OIL Earn stopped it for all of them — the day's "No OIL
- *  earned", the item switched off, or each person in it tapped off? For the bell's line about the "information only" mark, which
- *  is silent where the duty would earn no OIL anyway (his D4763; state/notices.ts infoTold). The decisions alone, on the working
- *  copy of whichever week holds the date: its kind, its marks and whether the day can earn are the caller's to ask. A week never
- *  opened holds none. The crowd behind ALL AVAIL counts as earning unless the day or the item is off: it is not worked out here. */
-export function yesEarnsAnyone(inp: any, iso: string): boolean {
+/** DOES THIS INPUT EARN `person`, NAMED IN IT, ANYTHING ON THIS DATE — or, asked of nobody, ANYBODY — by its answer (`yes`; No and not
+ *  answered are the same) and OIL Earn's switches over it: the day's "No OIL earned", the item, and each person's own, which can stop
+ *  one under a Yes or let one earn under a No? For the bell's lines about the "information only" mark and a cancel taken off, which go
+ *  by each reader's own OIL and are silent on OIL where there would be none anyway (his D4763, D4765, D4766; state/notices.ts
+ *  earnsFor). The decisions alone, on the working copy of whichever week holds the date: its kind, its marks and whether the day can
+ *  earn are the caller's to ask. A week never opened holds none. Those behind its ALL AVAIL or ALL count as anybody, each by his own
+ *  switch, worked out as the day's evidence works them out (oilEvidenceNow: over the input's own window, nobody named in it). */
+export function inputEarns(inp: any, iso: string, yes: boolean, person?: string): boolean {
   const wk = weekKeyOfOrd(+String(iso).replace(/-/g, ''))
   /* (the loaded week is DAYS; its stored copy is the stale one written on the way in — stashStanding, above) */
   const days: any[] = wk === CURWEEK ? DAYS : (stashHas(wk) && stashDays(wk)?.days) || []
@@ -1364,7 +1366,12 @@ export function yesEarnsAnyone(inp: any, iso: string): boolean {
   const d: OilDecisions = clone((day && day.oild) || {})
   pruneHandedOverDecisions(d, day)
   const ev: OilEvidence = { ...EMPTY_OIL_EVIDENCE, d }, item = inputItemKey(String(inpId(inp)))
-  return (!!placeholderOf(inp) && !itemMasked(ev, item)) || namedOf(inp).some((e: any) => earnsFrom(ev, String(e.p), item, true))
+  const named: string[] = namedOf(inp).map((e: any) => String(e.p))
+  if (person != null) return named.includes(person) && earnsFrom(ev, person, item, yes)
+  if (named.some(p => earnsFrom(ev, p, item, yes))) return true
+  const w = placeholderOf(inp) && !itemMasked(ev, item) ? inpWin(inp) : null
+  const own = new Set(named)
+  return !!w && w[1] > w[0] && (HOOKS.oilSentinel(iso, [w[0], w[1]], day) || []).some((p: any) => !own.has(String(p)) && earnsFrom(ev, String(p), item, yes))
 }
 
 /** WOULD ANYBODY EARN ANYTHING ON THIS DAY AS IT STANDS? What the day's

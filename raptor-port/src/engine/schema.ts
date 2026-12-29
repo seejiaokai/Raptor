@@ -751,7 +751,7 @@ export type DayRmk = Record<string, string>
 
 /** ONE THING A NOTICE SAYS HAPPENED — data, never a sentence (state/notices.ts writes the words on read). */
 export type NoticePartRec = {
-  /** in / out — HE was put in or taken out · del — deleted · cx / uncx — cancelled / brought back · off / on — taken
+  /** in / out — HE was put in or taken out · del — deleted · cx / uncx — cancelled / brought back (`oil`) · off / on — taken
    *  off the programme / put back · unav / unavoff — filed under Unavailable / taken out of it (D815) · when — its
    *  day(s) or hours moved · add / rem — others put in or taken out · kind — its kind changed (D2521: "LL changed to
    *  OL") · title — renamed, its title's own words changed · rmk — its remark changed · oil — its OIL answer given or changed
@@ -796,6 +796,9 @@ export type NoticePartRec = {
   v?: 'y' | 'n' | 'mix'
   /** oil: given for the first time, or for a day that had none, not changed — screen. */
   first?: true
+  /** uncx: how its OIL stands for whoever reads it (D4765) — it earns again, or it is marked information only; none where it
+   *  earns that reader none for any other reason — screen. */
+  oil?: 'again' | 'info'
   /** info: marked information only, or the mark taken off — screen. */
   on?: boolean
 }

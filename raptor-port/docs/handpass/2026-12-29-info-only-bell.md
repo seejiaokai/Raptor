@@ -15,6 +15,8 @@
 | Ruling | What it asks here | Shown by |
 |---|---|---|
 | D4763 | those named and whoever filed it, both ways; never whoever did it; silent where it would earn no OIL anyway | |
+| D4766 (his A to question 17) | the mark's line goes by each person's own OIL, by OIL Earn's switches too; whoever filed it, by anybody's | |
+| D4765 (his A to question 16) | a cancel coming off says how the OIL stands; bare where it earns none for another reason | |
 | D4764 | the one sentence, as drawn | |
 | D4762 | an OIL answer given or changed keeps its own line; answers in a list that opens by itself tell nobody | |
 | D760 | the mark goes with the input and shows on the schedule only; the red box tells nobody | |
@@ -44,7 +46,14 @@ The thing: a line of the bell whose part is the information-only mark.
 | The setting's words, Inputs calendar's gear, desktop and phone | | | | |
 
 ## The sizing step (D607)
-**Not sized yet:** the next chat writes the five lines, from both designers' lists, then tells him the firm size. The first estimate he was given (29 Dec 26): about 15 scenarios by two walkers, roughly an hour.
+**Sized by the host (Opus), 29 Dec 26, 23:05:**
+1. **Type:** F (words), D (a line told to several people, each by a test of his own) and G (a saved line, Undo, publishing). High risk: it is saved, and it tells of OIL.
+2. **What only a walk finds:** that the ⓘ and CX buttons, OIL Earn's pucks and the bell are wired to each other in one press, on both sizes; what each person reads after the presses are mixed; that what he reads agrees with what he earns once published. The tests already hold: who is told in each state of the answer and the switches, the words, Undo and Redo, the tap (`sharedinput-keeps-bell.test.ts`).
+3. **The ledger:** the nearest, [SHARED-INPUT-KEEPS] (28 and 29 Dec 26), 42 rows by four walkers, found two small faults in the change; its re-walks 10 and 7 rows.
+4. **The walk chosen:** 25 rows, the 15 below joined with his answers to questions 16 and 17: walker one signs off (P0 and 1.1 to 1.12), walker two breaks it (2.1 to 2.12). Two fresh Opus on this PC, on the frozen `D:/raptor-work/658/build2` (`index` name in the orders' tools), desktop 1229 Chrome and phone 402 WebKit. Orders `D:/raptor-work/658/orders/walk-1.md`, `walk-2.md`. A test carries only the repeats: each state of the answer under the cancel on both sizes, and the stored week's variants.
+5. **After it:** its row in the ledger.
+
+**The lessons of §7.11, checked once against the rows:** 1: 1.3 to 1.8 and the tests. 3, 22, 27, 30: 1.12, and the picture after each press. 8: 1.11, 1.12 beside the drawings. 23, 28: P0. 23b, 33: 1.12. 25: 2.5, 2.7, 2.10. 32: 1.4, 1.5, 1.7. 42, 62, 63: 2.1, 2.2, 2.12. 44: the three turned expectations are named in the plan. 53, 59: 2.7, 2.12. 55, 57: 1.9. 58, 66, 67: another person meanwhile, not possible today. 65, 68, 69: 1.10, 2.8. Cannot apply, nothing of the kind changed: 2, 7, 13, 20, 21, 26, 35, 49, 51 (a gesture or a scroll); 4, 12, 14, 16, 19, 36, 56, 60, 61, 64 (a window or a question); 5, 6, 9, 10, 11, 15, 17, 18, 24, 31, 34, 37 to 41, 46, 47, 52 (a pinned, fitted or printed part); 29, 48 (today's date); 43, 45, 50, 54 (a guard or a timed test).
 
 **The scenarios:** two lists, each designer blind to the other, whole in `D:/raptor-work/649/reports/scen-opus.md` (16, S1 to S16) and `scen-astra.md` (16, 01 to 16); their brief `D:/raptor-work/649/orders/scen.md`. The host's merge, for the sizing:
 
@@ -80,10 +89,12 @@ Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:07
 | Find | What was seen | Disposition |
 |---|---|---|
 | 1 (S2) | Hex has read "Marked info only, which earns no OIL"; the duty is made two days long; the mark comes off on its OIL question: Hex reads only "OIL answered: Yes", and by the code only "OIL answered" where the days differ | **fixed** (`state/notices.ts common`): "No longer info only, so it earns OIL again, OIL answered: Yes · Saber". Its test failed first at 12:10 (`sharedinput-keeps-bell.test.ts`, "the mark off with an answer given for a day it gained"). Both phrases are ones he approved. To be read and walked |
-| 2 (S3, 05) | (a) CX on, ⓘ on, CX off: Hex reads "Un-cancelled" and nothing of the mark, though it earns none. (b) ⓘ on, CX on, ⓘ off, CX off: his last word on OIL is "earns no OIL", though it earns | **open**, his to decide with a recommendation: D4763 is silent where it "would earn no OIL anyway", and new words would be needed. Rare: two marks on one duty, crossed |
-| 3 (S15) | OIL Earn: Hex tapped off the row, then ⓘ on and off: Hex reads "it earns OIL again", though he earns none; Outlaw and Tally do. Its mirror, pressed 29 Dec 26 (chat 658): the answer No, Hex switched on alone in OIL Earn, ⓘ on: his OIL ends and nobody is told | **open**, a reading of D4763, his to settle on the page with find 2: its words speak of the duty ("where it would earn no OIL anyway"), not of one person in it. Every person tapped off is find 4 |
+| 2 (S3, 05) | (a) CX on, ⓘ on, CX off: Hex reads "Un-cancelled" and nothing of the mark, though it earns none. (b) ⓘ on, CX on, ⓘ off, CX off: his last word on OIL is "earns no OIL", though it earns | **his A, 29 Dec 26 (D4765); built, tests red first**: `state/notices.ts uncxTold`. Pressed by the host on build2, desktop and phone: "Un-cancelled, so it earns OIL again", "Un-cancelled, but info only, so it earns no OIL", to Hex, Outlaw and Ranger |
+| 3 (S15) | OIL Earn: Hex tapped off the row, then ⓘ on and off: Hex reads "it earns OIL again", though he earns none; Outlaw and Tally do. Its mirror, pressed 29 Dec 26 (chat 658): the answer No, Hex switched on alone in OIL Earn, ⓘ on: his OIL ends and nobody is told | **his A, 29 Dec 26 (D4766); built, tests red first**: each reader by his own OIL, `engine/oilev.ts inputEarns`. Pressed by the host on build2, both sizes: Hex tapped off reads no line of the mark and a bare "Un-cancelled"; Outlaw and Ranger read them all |
 | 4 (01) | **Pressed 29 Dec 26, chat 658, on the build before the fix:** the day's "No OIL earned" on, ⓘ on and off: Hex, Outlaw and Ranger each read both lines, though nobody can earn | **fixed**: a fault against D4763's "where it would earn no OIL anyway, the bell says nothing". `engine/oilev.ts yesEarnsAnyone`, asked by `state/notices.ts infoTold`: the day's switch, the item switched off, or everyone in it tapped off, on the week on screen or a stored one; one day still earning and it is told. Three tests, red first (`sharedinput-keeps-bell.test.ts`). To be read and walked |
 | 5 (S16) | an Other marked, then sent under Unavailable: no sign and no button for the mark there | older than this change, not pressed yet |
+| 6 (the plan's checker, 29 Dec 26, read in the code) | an input for ALL AVAIL, everyone behind it tapped off one by one: its filer was still told "earns no OIL", "earns OIL again" | **fixed**: those behind it count by each one's own switch (`inputEarns`, asking the day's own crowd). A test holds it; row 2.7 walks it |
+| 7 (the host, reading) | "Back on the programme" says nothing of OIL, where a rejected duty is put back still marked info only | not asked of him, not changed; to be told in the closing report |
 
 ## The reads
 
@@ -95,6 +106,8 @@ Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:07
 
 ## Gates
 - Pull request 1104, a draft: quick check green on `a1d38a74ab`, 29 Dec 26. Its first full check (on `9f115d5ed6`) was red in one part, a tap on the new line that opened nothing, mended in `a1d38a74ab`.
+- Build plan `raptor-port/docs/superpowers/plans/2026-12-29-info-only-bell-plan.md`, cleared as V-78013938 (`.claude/plan-clearances/`).
+- The new tests seen failing before the change (16, two of them only too slow on a busy PC). Typecheck and changed-files lint clean, 29 Dec 26. The 278 neighbouring test files sent to GitHub in three parts at 22:55: see `HANDOFF.md`.
 
 ## The host's own press (D4692's first look), 29 Dec 26, 12:05
 On the built app (`index-BrTA_zfp.js`, before find 1's fix), desktop 1229 and phone 402 at once: Ranger files the Saturday duty for Hex, Outlaw and Tally, OIL Yes; Saber marks it on the board, then takes the mark off. Hex and Ranger read each line word for word, Saber nothing; the tap opens the input. 4 of 4 on each size, no page error. Pictures `D:/raptor-work/649/walks/host/`.
