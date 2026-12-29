@@ -15,19 +15,21 @@ import { globalRedo, globalUndo } from '../../undo'
 import { resetAnswerTwin } from '../../ui/AskCard'
 import { changeAbsenceById, lwEditLists, openDates, placeApproved, recordsAt } from '../state/store'
 import { leaveInputsAt } from '../sync'
+import { ownClock } from '../testkit'
 import { Matrix } from './Matrix'
 
 useMsqWorld()
 const R = 'bane', D = '2026-07-24', BAD = '20/07/2026'
+/* the time between two taps is the test's own, never the machine's (testkit `ownClock`) */
+const { wait, pass } = ownClock()
 let busy = 0
-/* a page slow to draw what the press brought */
-const slow = () => { const till = performance.now() + busy; while (performance.now() < till) { /* busy */ } }
+/* a page slow to draw what the press brought: the click is made, then the clock goes on by as much */
+const slow = (e: Event) => { void e.timeStamp; pass(busy) }
 window.addEventListener('click', slow, true)
 afterEach(() => { busy = 0; resetAnswerTwin(); cleanup(); stashDrop(BAD) })
 
 const el = (id: string) => screen.getByTestId(id), has = (id: string) => screen.queryByTestId(id) !== null
 const find = (name: string) => leaveInputsAt(R, D).find(r => String(r.remarks) === name) as any
-const wait = (ms: number) => act(async () => { await new Promise(r => setTimeout(r, ms)) })
 /* a press as a browser sends it, all at one spot unless told */
 const tap = (at: Element, x = 300, y = 700, kind = 'mouse') => {
   const ev = { bubbles: true, cancelable: true, pointerId: 1, pointerType: kind, isPrimary: true, button: 0, clientX: x, clientY: y }
