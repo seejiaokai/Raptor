@@ -15,7 +15,9 @@ import { globalUndo } from '../undo/timeline'
 
 useMsqWorld()
 
-it('explains why Undo cannot remove the remaining Plan admin', () => {
+/* (TURNED 28 Dec 26, his D4720 — his ruling — ask him before changing: 150 has no admin of its own, so the Undo that takes
+   its last Plan goes through; it was refused, "Kestrel is 150's last admin. Make another admin of 150 first.") */
+it('Undo of a Plan given, by now the last of a squadron with no admin of its own, goes through', () => {
   signInAs('saber')
   expect(updateAccount(ACCT.osprey, { role: 'admin' })).toBeNull()
   expect(setMaster(ACCT.osprey, true).ok).toBe(true)
@@ -49,9 +51,7 @@ it('explains why Undo cannot remove the remaining Plan admin', () => {
   unitsLoad()
 
   const result = globalUndo()
-  expect(result.ok).toBe(false)
-  expect(levelIn(ACCT.kestrel, unit, todayIso())).toBe('admin')
-  expect(result.reason).toMatch(
-    /Kestrel is 150.s last admin\. Make another admin of 150 first\./,
-  )
+  unitsLoad()
+  expect({ ok: result.ok, reason: (result as any).reason }).toMatchObject({ ok: true })
+  expect(levelIn(ACCT.kestrel, unit, todayIso())).toBeNull()
 })

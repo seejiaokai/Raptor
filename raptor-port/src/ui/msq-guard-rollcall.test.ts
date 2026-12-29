@@ -978,6 +978,7 @@ export function doorCallers(rel: string, raw: string): string[] {
   return out
 }
 const EDIT_ON_PICK = 'const r = pickSquadron(home, { still: () => me() === who && mayEditOn(p.pid, home), gone: () => notify() })'
+const MAKE_ADMIN_PICK = 'const r = pickSquadron(u, { still: () => me() === who && mayMakeOn(u), gone: () => notify() })'
 /* the callers as they stand at K7, each with the door it is and §4.1's row */
 const DOOR_CALLERS: { file: string; fn: DoorFn; line: string; why: string }[] = [
   { file: 'state/pick.ts', fn: 'enterSquadron', line: "enterSquadron(u, holdNow() === 'war', true)", why: 'enterPicked — the pick\'s entry (rows 1, 2)' },
@@ -1001,6 +1002,7 @@ const DOOR_CALLERS: { file: string; fn: DoorFn; line: string; why: string }[] = 
   /* (re-pointed at G1-fix8 item 1 — Astra's read of fix round 7, finding 2: the press hands the pick its own `still`, the man
      still that squadron's and the admin still its admin; PICK_STANDS, below) */
   { file: 'ui/UsersPanel.tsx', fn: 'pickSquadron', line: EDIT_ON_PICK, why: '"Edit on 142 →" (D2652 N5, S2 step U3) — a pick, through its own door' },
+  { file: 'ui/SquadronsPanel.tsx', fn: 'pickSquadron', line: MAKE_ADMIN_PICK, why: '"Make an admin on 150 →" (his D4720 — his ruling, ask him before changing) — a pick, through its own door' },
   /* (the four enterForLine lines re-pointed at G1-2b — his D3349, card 154's 04a and 04b: each bell door asks "Discard what
      you typed?" first, so each caller hands on its tap's carried answer and what the tap loses — the Fable check F1, F4) */
   /* (and re-pointed at G1-fix5 item 9 — Astra's finding 3: each caller hands its whole pending tap, read without writing, as
@@ -1019,6 +1021,7 @@ const PICK_STANDS: Record<string, { stands: 'hands' | 'must not'; why: string }>
   "const r = pickSquadron(u, { from: 'drawer' })": { stands: 'must not', why: PICK_ONLY },
   "if (pickRefused(u)) { setOpen(null); setDrawer(false); notify(); void pickSquadron(u, { from: 'drawer' }); return }": { stands: 'must not', why: PICK_ONLY },
   [EDIT_ON_PICK]: { stands: 'hands', why: '"Edit on 142 →" goes on to open the man\'s whole row on 142: the same person signed in, the man still 142\'s own, the admin still its admin (mayEditOn)' },
+  [MAKE_ADMIN_PICK]: { stands: 'hands', why: '"Make an admin on 150 →" goes on to open 150\'s Admin → Users: the same person signed in, still a master admin with the role in force, the squadron still there (mayMakeOn — D4720)' },
 }
 function pickStandsProblems(callers: readonly { file: string; fn: string; line: string }[], roll: Record<string, { stands: 'hands' | 'must not'; why: string }> = PICK_STANDS): string[] {
   const out: string[] = []
@@ -1232,7 +1235,7 @@ const LOGOUT_ROLL: PageRoll[] = [
    so each caller of openAdminUsers, openWarAt, openNewPeriod, openInputOnPage, openInputWindow and openInputsPage is here,
    read as its whole call: 'mark' — it carries `asks: 'undrawn'` (a press not drawn yet: quiet as today until his yes);
    'nothing' — it carries no mark, with the reason. A call carrying the mark that is not listed 'mark' fails, and so does a
-   'mark' call that lost it. Fourteen calls, the Fable check's table */
+   'mark' call that lost it. Fourteen calls, the Fable check's table; the fifteenth D4720's */
 type HelperRoll = { file: string; at: string; row: string; now: 'mark' | 'nothing'; why: string }
 const HELPER_ROLL: HelperRoll[] = [
   { file: 'ui/topstate.ts', at: 'openAdminUsers({}, then', row: '5', now: 'nothing', why: 'the bell\'s access request (openBellRequest) asks: his D3446, card 156 part 1 — G1-5; it carries the press\'s answer, so a form already named is never asked about twice (openBellRequest hands it on as `o`)' },
@@ -1244,6 +1247,7 @@ const HELPER_ROLL: HelperRoll[] = [
   { file: 'ui/OilDayList.tsx', at: 'openInputOnPage(iid', row: '22', now: 'mark', why: 'the OIL list\'s card (F3): not drawn yet — the mark in its own literal, never in `o`, which enterForLine shares' },
   { file: 'ui/QualsPage.tsx', at: 'openAdminUsers({ newPerson: true }', row: '10', now: 'nothing', why: 'Quals\' "+ Add person": the door asks by itself; nothing of two boxes can be open on Quals (his D3446, card 156 part 3 — G1-5)' },
   { file: 'ui/UsersPanel.tsx', at: 'openAdminUsers({ person: p.pid, open: true })', row: '15', now: 'nothing', why: '"Edit on 142 →" lands on Admin already shown (the page asked for is the page shown) after a pick that closed every form — and the file is not this step\'s to edit' },
+  { file: 'ui/SquadronsPanel.tsx', at: 'openAdminUsers({ whole: true }, () => eatAnswerTwin(() => false))', row: '15', now: 'nothing', why: '"Make an admin on 150 →" (D4720) lands on Admin already shown, after a pick that asked and closed every form; with 150 in view already nothing is closed, so nothing is asked and a half-typed form stays as it stands' },
   { file: 'ui/HolidaysPanel.tsx', at: 'openNewPeriod(g.from', row: '9', now: 'nothing', why: 'the Calendar\'s leave-period button for a run of dates asks like every page change — re-pointed by his D3446 (card 156 part 1, picture 05); its mark is gone' },
   { file: 'ui/HolidaysPanel.tsx', at: 'openNewPeriod(gap.from', row: '9', now: 'nothing', why: 'the Calendar\'s "Add a leave period for …" asks like every page change — re-pointed by his D3446 (card 156 part 1, picture 05); its mark is gone' },
   { file: 'leavewar/ui/Chrome.tsx', at: "c.wayOut === 'inputs' && c.iid && openInputWindow(", row: '11', now: 'nothing', why: 'pressed on the Leave War, where no counted page form can be open' },
@@ -1389,7 +1393,7 @@ describe('R11 — G1-3: every press that changes the page says what it loses (th
   })
   it('(a2) every caller of the door\'s helpers is in the roll-call once, its mark as listed (F7); "Edit on 142 →" carries nothing', () => {
     expect(helperProblems(allSrc())).toEqual([])
-    expect(HELPER_ROLL.length).toBe(14)
+    expect(HELPER_ROLL.length).toBe(15)
   })
   /* (re-pointed at G1-4 — his D3413 137 A, the second Fable check's F6: the waited page carries his answer, the door named,
      never a mark; a behavioural test beside it: ui/msq-guard-discard-undo.test.tsx, "a save still going at the step") */
@@ -1756,6 +1760,7 @@ const STANDS_ROLL: StandsRoll[] = [
   { file: 'ui/OilDayList.tsx', at: 'openInputOnPage(iid', stands: 'hands', via: 'openInputOnPage(', holdsIn: 'ui/topstate.ts', holds: O_INPUT, why: 'the OIL list\'s card: openInputOnPage builds it — the same person, the input still there' },
   { file: 'ui/QualsPage.tsx', at: 'openAdminUsers({ newPerson: true }', stands: 'must not', why: 'Quals\' "+ Add person": a blank form on Admin → Users, nothing of it that can go; nothing of two boxes can be open on Quals, so no card stands' },
   { file: 'ui/UsersPanel.tsx', at: 'openAdminUsers({ person: p.pid, open: true })', stands: 'must not', why: '"Edit on 142 →" lands on Admin already shown: the page asked for is the page shown, so the page door asks nothing and no card can stand' },
+  { file: 'ui/SquadronsPanel.tsx', at: 'openAdminUsers({ whole: true }, () => eatAnswerTwin(() => false))', stands: 'must not', why: '"Make an admin on 150 →" (D4720) lands on Admin already shown: the page door asks nothing there, and the press judged itself as the pick landed' },
   /* (re-pointed at G1-fix8 item 3 — the fresh Opus's L1, Astra 4 of fix round 7's reads: both were "must not" with a reason
      that said the target can go. openNewPeriod now builds the `still` itself, so each button hands it by calling it) */
   { file: 'ui/HolidaysPanel.tsx', at: 'openNewPeriod(g.from', stands: 'hands', via: 'openNewPeriod(', holdsIn: 'leavewar/sync.ts', holds: O_PERIOD, why: 'the Calendar\'s "Add a period for …": openNewPeriod builds it — a period made over those dates under the card, Discard keeps the page\'s form and asks for no new period (G1-fix8 item 3)' },

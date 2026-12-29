@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>When a squadron is left with no admin</title>
+<style>
+:root { color-scheme: light dark; --bg: #f4f6f8; --card: #fff; --line: #cfd6de; --ink: #17202a; --soft: #51606f; --acc: #05718f; --onacc: #fff; --box: #f4f6f8 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --bg: #0c0f14; --card: #151a21; --line: #2f3843; --ink: #e9eef4; --soft: #a9b4c0; --acc: #41c4ea; --onacc: #06222c; --box: #0c0f14 } }
+:root[data-theme=dark] { --bg: #0c0f14; --card: #151a21; --line: #2f3843; --ink: #e9eef4; --soft: #a9b4c0; --acc: #41c4ea; --onacc: #06222c; --box: #0c0f14 }
+* { box-sizing: border-box }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.5 -apple-system, "Segoe UI", system-ui, sans-serif }
+main { max-width: 700px; margin: 0 auto; padding: 22px 16px 56px }
+h1 { font-size: 25px; line-height: 1.2; margin: 0 0 8px; text-wrap: balance }
+h2 { font-size: 20px; line-height: 1.3; margin: 34px 0 6px; text-wrap: balance }
+h3 { font-size: 16px; line-height: 1.35; font-weight: 650; margin: 0 0 4px }
+p { margin: 6px 0 }
+ul, ol { margin: 6px 0; padding-left: 22px }
+li { margin: 6px 0 }
+.soft { color: var(--soft); font-size: 15px }
+.top { margin: 14px 0 6px; border: 2px solid var(--acc); border-radius: 12px; background: var(--card); overflow: hidden }
+.top a { display: grid; grid-template-columns: 30px 1fr; gap: 10px; padding: 13px 14px; color: var(--ink); text-decoration: none }
+.top small { display: block; color: var(--acc); font-size: 15px; font-weight: 600; margin-top: 3px }
+.top u { text-underline-offset: 3px }
+.n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--acc); color: var(--onacc); font-weight: 700 }
+.see { margin-top: 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 14px }
+.q { margin-top: 30px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); padding: 16px 14px 14px; scroll-margin-top: 10px }
+.q h2 { margin: 0 }
+.q h3 { font-size: 14px; font-weight: 600; color: var(--soft); margin: 16px 0 2px }
+.dec { margin: 18px 0 4px; font-weight: 650; font-size: 17px; line-height: 1.35 }
+.ch { margin-top: 14px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--box) }
+.ch.rec { border: 2px solid var(--acc) }
+.ch h4 { display: grid; grid-template-columns: 28px 1fr; gap: 10px; margin: 0; font-size: 16px; line-height: 1.35; font-weight: 650 }
+.let { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--soft); font-weight: 700; font-size: 15px }
+.rec .let { background: var(--acc); border-color: var(--acc); color: var(--onacc) }
+.tag { color: var(--acc); font-size: 14px; display: block }
+.from { color: var(--soft); font-size: 14px; margin: 12px 0 4px }
+.pic { display: block; width: 100%; max-width: 402px; padding: 0; margin: 4px 0 8px; border: 1px solid var(--line); border-radius: 10px; background: #0b0d10; overflow: hidden; cursor: zoom-in }
+.pic.wide { max-width: 640px }
+.pic img { display: block; width: 100%; height: auto }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--acc); outline-offset: 2px }
+#big { position: fixed; inset: 0; z-index: 9; background: #07090d; overflow: auto; -webkit-overflow-scrolling: touch; padding: calc(66px + env(safe-area-inset-top)) 10px 30px }
+#big[hidden] { display: none }
+#big img { display: block; margin: 0 auto; height: auto; max-width: none }
+#big button { position: fixed; top: calc(12px + env(safe-area-inset-top)); right: 12px; min-height: 44px; padding: 0 20px; border-radius: 10px; border: 1px solid #5b6877; background: #1f262f; color: #e9eef4; font: 600 16px/1 -apple-system, "Segoe UI", system-ui, sans-serif; cursor: pointer }
+</style>
+</head>
+<body>
+<main>
+<h1>When a squadron is left with no admin</h1>
+<nav class="top" aria-label="The question">
+  <a href="#q1"><span class="n">1</span><span>Are the master admins told on their bells when a squadron is left with no admin?<small>Recommended: A, yes. <u>Go to the question</u></small></span></a>
+</nav>
+<p class="soft">One question. Reply “1 A” or “1 B”.</p>
+
+<section>
+  <h2>What you decided</h2>
+  <ul>
+    <li>An admin who only holds Plan of a squadron never counts as its last admin.</li>
+    <li>The guard rail starts once a squadron has its first admin of its own.</li>
+    <li>Until then the save goes through, and the app says the squadron now has no admin.</li>
+  </ul>
+  <p>None of this is built yet.</p>
+</section>
+
+<section>
+  <h2>When it happens</h2>
+  <p>Rarely. Only while a new squadron, such as 150, has no admin of its own, and the last person holding Plan of it loses it or can no longer sign in.</p>
+  <p>In these pictures that person is Ranger (142’s admin).</p>
+</section>
+
+<section>
+  <h2>What you will see</h2>
+  <p>These are the words to be built. You may change any of them.</p>
+  <p class="soft">All pictures are of the real app. The pink box is added to mark the place. Tap a picture to see it larger.</p>
+
+  <div class="see">
+    <h3>Picture 1. Today, the save is refused</h3>
+    <p>Saber (master admin) takes Plan of 150 off Ranger (142’s admin) and presses Save. Nothing is saved.</p>
+    <p class="from">Phone. The app today</p>
+    <button class="pic" type="button" data-foot><img alt="Ranger’s row with None picked for 150, and the note: Ranger is 150's last admin. Make another admin of 150 first." width="1206" src="{{1-today-refused-phone}}"></button>
+    <p class="from">Desktop. The app today</p>
+    <button class="pic wide" type="button" data-foot><img alt="The same on a desktop" width="1281" src="{{1-today-refused-desktop}}"></button>
+  </div>
+
+  <div class="see">
+    <h3>Picture 2. New: the note Hunter (142’s admin) reads</h3>
+    <p>He makes Ranger (142’s admin) a member, which ends his Plan of 150. It is saved, and the note says who can make an admin.</p>
+    <p class="from">Phone. The app with the new words put in</p>
+    <button class="pic" type="button"><img alt="Ranger’s row now reads Member, and the note: Saved. 150 now has no admin. Only a master admin can make one." width="1206" src="{{2-new-hunter-note-phone}}"></button>
+    <p class="from">Desktop. The app with the new words put in</p>
+    <button class="pic wide" type="button"><img alt="The same on a desktop" width="1299" src="{{2-new-hunter-note-desktop}}"></button>
+  </div>
+
+  <div class="see">
+    <h3>Picture 3. New: the note Saber (master admin) reads</h3>
+    <p>He takes Plan of 150 off Ranger (142’s admin). He can make an admin himself, so the note says where.</p>
+    <p class="from">Phone. The app with the new words put in</p>
+    <button class="pic" type="button"><img alt="The note: Saved. 150 now has no admin. You can make one on 150's Admin → Users." width="1206" src="{{3-new-saber-note-phone}}"></button>
+  </div>
+
+  <div class="see">
+    <h3>Picture 4. New: the note after an Undo</h3>
+    <p>Saber (master admin) gives Ranger (142’s admin) Plan of 150, then presses Undo.</p>
+    <p class="from">Phone. The app with the new words put in</p>
+    <button class="pic" type="button"><img alt="The note: Undid: Plan of 150 given · Ranger. 150 now has no admin. You can make one on 150's Admin → Users." width="1206" src="{{4-new-saber-undo-phone}}"></button>
+  </div>
+
+  <div class="see">
+    <h3>Picture 5. A posting set ahead</h3>
+    <p>Saber (master admin) sets Ranger (142’s admin) to go to an overseas squadron from Mon 4 Jan. As the app is now, the posting waits.</p>
+    <p class="from">Phone. The app today</p>
+    <button class="pic" type="button" data-foot><img alt="Ranger’s posting window, the amber line: Ranger is 150's last admin. The posting waits until 150 has another admin." width="1206" src="{{5a-today-posting-phone}}"></button>
+    <p>New: the posting goes ahead on its date. He reads what it means for 150 before he presses Post out.</p>
+    <p class="from">Phone. The app with the new words put in</p>
+    <button class="pic" type="button" data-foot><img alt="The same window, the amber line: 150 will have no admin from Mon 4 Jan. You can make one on 150's Admin → Users." width="1206" src="{{5b-new-posting-phone}}"></button>
+  </div>
+
+  <p><b>If Ranger (142’s admin) is suspended,</b> he keeps his Plan of 150 while suspended. So Hunter (142’s admin) can also put it right by pressing Enable.</p>
+  <p><b>The same words, with no picture:</b></p>
+  <ul>
+    <li>After Suspend, Archive or Delete, the note opens with the words it has today: “Ranger suspended. 150 now has no admin. Only a master admin can make one.”</li>
+    <li>For a posting dated today or earlier, the sheet says: “150 will have no admin from today. Only a master admin can make one.”</li>
+    <li>For two squadrons at once: “150 and 151 now have no admin. Only a master admin can make one for each.” A master admin reads: “150 and 151 now have no admin. You can make one for each on its own Admin → Users.”</li>
+    <li>Where Hunter (142’s admin) reads “Only a master admin can make one.”, a master admin reads “You can make one on 150’s Admin → Users.”, and the other way round, on every note and on the posting sheet.</li>
+    <li>After a Redo, the note opens with “Redid:” in place of “Undid:”.</li>
+  </ul>
+</section>
+
+<section class="q" id="q1">
+  <h2>Question 1. Are the master admins told on their bells when a squadron is left with no admin?</h2>
+  <h3>When it happens</h3>
+  <p>Hunter (142’s admin) makes Ranger (142’s admin) a member. Hunter (142’s admin) reads the note in picture 2, but he can’t make an admin for 150. Saber (master admin) can, and he doesn’t know.</p>
+  <p>Or the overseas posting of Ranger (142’s admin) starts on its date. The app does it by itself, so nobody is there to read a note.</p>
+  <p>It is rare: only while a new squadron has no admin of its own.</p>
+  <h3>What you already decided</h3>
+  <p>The app tells whoever makes the save. Nothing you have decided says whether the master admins are told too.</p>
+  <p>Apart from bug reports and lines about himself, a master admin’s bell shows only his own squadron’s lines, unless he switches others on under Show. In the first picture of each choice, 150 is switched off.</p>
+
+  <p class="dec">To decide: a line on the bell, or not?</p>
+  <div class="ch rec"><h4><span class="let">A</span><span><span class="tag">Recommended</span>Yes, every master admin gets one line</span></h4>
+    <p class="from">Phone, the bell of Saber (master admin). The app with the new words put in</p>
+    <button class="pic" type="button"><img alt="Saber’s bell. First line: Admins 150, Mon 28 Dec. 150 now has no admin · Hunter. Tap to make one. Under Show, only 142 is on." width="1206" src="{{6a-bell-with-phone}}"></button>
+    <p class="from">With 150 switched on too: two lines. The app with the new words put in</p>
+    <button class="pic" type="button"><img alt="Saber’s bell with 142 and 150 on. First line: 150 Admins, Mon 28 Dec. 150 now has no admin · Hunter. Tap to make one. Second line: 150 Ranger 142, Mon 28 Dec. Plan of 150 ended: made a member · Hunter." width="1206" src="{{6c-bell-150-on-phone}}"></button>
+    <p class="from">After a Suspend, once Hunter (142’s admin) presses Enable, for someone who had read the first line. The app with the new words put in</p>
+    <button class="pic" type="button"><img alt="Saber’s bell. First line, new: Admins 150, Mon 28 Dec. 150 has an admin again · Hunter. Below it, read: 150 now has no admin · Hunter. Tap to make one." width="1206" src="{{6d-bell-again-phone}}"></button>
+    <p>A tap opens 150’s Admin → Users. If you haven’t read it, the line goes once 150 has an admin, or someone holding Plan of it, who can sign in. If you have read it, a new line says 150 has an admin again. When a posting did it on its date, the line reads “150 now has no admin. Tap to make one.”</p>
+    <p><b>What it gives:</b> the people who can put it right know at once, also on the day a posting starts by itself. The one who made the save gets no line, as he has read the note.</p>
+    <p><b>The cost:</b> the line shows even with 150 switched off under Show. Bug reports already light the bell in the same way. A master admin with 150 switched on often gets two lines, as in the second picture: this one, and today’s line that Ranger (142’s admin) lost his Plan of 150.</p>
+  </div>
+  <div class="ch"><h4><span class="let">B</span><span>No, only whoever makes the save is told</span></h4>
+    <p class="from">Phone, the bell of Saber (master admin). The app today</p>
+    <button class="pic" type="button"><img alt="The same bell without the line about 150" width="1206" src="{{6b-bell-without-phone}}"></button>
+    <p><b>What it gives:</b> nothing new on the bell. Bug reports and lines about himself stay the only things that ignore Show.</p>
+    <p><b>The cost:</b> with 150 switched off, a master admin who did not make the save is never told. On the day a posting starts, nobody is told that 150 has no admin. With 150 switched on he sees only that Ranger (142’s admin) lost his Plan, and after a Suspend, nothing.</p>
+  </div>
+</section>
+
+<section>
+  <h2>How I read your decision</h2>
+  <p>Correct any of these that is wrong. The second and third are about moving a man to another squadron, which no screen can do yet.</p>
+  <ol>
+    <li>Saber (master admin) makes Osprey (a 150 member) 150’s first admin by mistake: his Undo is refused, as today, so he makes Bandit (a 150 member) an admin first, then makes Osprey (now 150’s admin) a member again.</li>
+    <li>150 has no admin of its own today, and Ranger (142’s admin) is set to move in later as its first: Saber (master admin) may still take that move back before its date.</li>
+    <li>Osprey (150’s admin) is the only admin 150 has of its own: a later move that takes him to 142 is refused, even if Ranger (142’s admin) still holds Plan of 150.</li>
+    <li>Saber (master admin) belongs to 142, so he counts as one of 142’s own admins. So 142 is not left without an admin while he is there.</li>
+  </ol>
+</section>
+</main>
+
+<div id="big" role="dialog" aria-modal="true" aria-label="Larger picture" hidden><button type="button">Close</button><img alt=""></div>
+<script>
+(function () {
+  var big = document.getElementById('big'), pic = big.querySelector('img'), shut = big.querySelector('button'), from = null
+  function close() { if (big.hidden) return; big.hidden = true; document.body.style.overflow = ''; if (from) from.focus({ preventScroll: true }) }
+  document.querySelectorAll('.pic').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var i = b.querySelector('img'), room = window.innerWidth - 20
+      from = b; pic.src = i.src; pic.alt = i.alt
+      pic.style.width = (room >= i.naturalWidth ? i.naturalWidth : Math.max(Math.round(i.clientWidth * 1.7), Math.min(room, i.naturalWidth))) + 'px'
+      big.hidden = false; big.scrollTop = b.hasAttribute('data-foot') ? big.scrollHeight : 0; big.scrollLeft = 0; document.body.style.overflow = 'hidden'; shut.focus()
+    })
+  })
+  shut.addEventListener('click', close)
+  big.addEventListener('click', function (e) { if (e.target === big) close() })
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); if (e.key === 'Tab' && !big.hidden) { e.preventDefault(); shut.focus() } })
+})()
+</script>
+</body>
+</html>
+<!--
+D4639, D2246, D2626, D2201, D4280, D2806, D2816, D3329, D2250, D2808, D2311, D2903, D1625, D850, D2840, D2920, D3121, D2439, D4618, D2990, D2841, D2624, D2638, D1693, D2437, D3165, D2423, D2628: follows
+D2198: differs: the line shows even with 150 switched off under Show
+D2241, D3228, D2481, D2730, D2651, D4643, D3171, D2211, D2258, D2639, D2752: does not touch this
+D2192, D2093, D3081, D2303, D2270, D3096, D3097, D2199, D3328, D3226, D2625, D2655, D4663, D2260, D2310, D1158, D2632, D2396, D4513: does not touch this
+Gone through for a0c3af18: the bell line’s words and pictures, and the words the first check asked for
+-->

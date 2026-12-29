@@ -163,7 +163,7 @@ describe('V6 — the first-admin mark (the plan §19.2 "The `first` mark")', () 
     const r = forge('grant.set', [[GRANT_PFX + row!.id, { ...(store.get(GRANT_PFX + row!.id, null) as any) }]])
     expect(r.ok, said(r)).toBe(true)
   })
-  it('pin: "+ New squadron" with Kestrel its first admin, its Undo and its Redo: saved', () => {
+  it('pin: "+ New squadron" with Plan to Kestrel, its Undo and its Redo: saved', () => {
     signInAs('saber')
     const made = addUnit('151', 'p1', ACCT.kestrel)
     expect(made.ok, JSON.stringify(made)).toBe(true)

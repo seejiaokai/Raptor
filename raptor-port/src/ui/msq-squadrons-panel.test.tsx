@@ -3,8 +3,10 @@
    b1-10, p7) and REQUEST ACCESS ASKS THE SQUADRON (§5 item 1 — D2094, D2111; picture b1-5), through the screens:
    - every admin sees the squadrons with their place and people, then the Places with each time zone for today;
    - "+ New squadron" is a master admin's only; its number, place ("+ New place…" opening the place's name and time zone
-     in the same form) and first admin — the door's own list, no master admin, nobody moving tomorrow — saved as ONE
-     command: one Undo leaves no squadron and no place; its line in D2306's words, the number typed filled in;
+     in the same form) and who gets Plan of it — the door's own list, no master admin, nobody moving tomorrow — saved as ONE
+     command: one Undo leaves no squadron and no place; its label and its line in D4720's words, the number typed filled in
+     (his ruling — ask him before changing: it gives nobody the squadron's own admin, so it no longer says "First admin"
+     nor "so 150 starts with an admin");
    - a squadron's row opens only for an admin of it: its Place list, the line "Saved at once. The new place applies from
      tomorrow.", the move counting from tomorrow;
    - a place's time zone where two squadrons sit: greyed for an admin of one only, with D2336's words; ordinary for an
@@ -12,7 +14,7 @@
    - eight squadrons made through the door list in the panel;
    - Request access's first choice is the squadron, and the request lands with it: on 149's Waiting list, not 142's.
    Red first: before this job there was no Squadrons panel and the card asked no squadron. */
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { useMsqWorld, signInAs, moveMan, mem, PID, ACCT } from '../test-support/msq-world'
 import { SquadronsPanel } from './SquadronsPanel'
@@ -21,6 +23,7 @@ import { addUnit, units, unitRows, unitsLoad, todayIso, placeById, placeOfOn, se
 import { placeIdOn, moveFrom } from '../state/units-model'
 import { saveAccess, waitingHere, ACCESS_REQS } from '../state/accounts'
 import { globalUndo } from '../undo/timeline'
+import { HOOKS } from '../engine/hooks'
 
 useMsqWorld()
 afterEach(() => cleanup())
@@ -94,8 +97,8 @@ describe('Escape on an opened row (p)', () => {
   })
 })
 
-describe('"+ New squadron" (b1-9, b1-10; D2308, D2298, D2306)', () => {
-  it('the form: a faded 150, the places then "+ New place…", the first admins the door would take, the line in D2306\'s words', async () => {
+describe('"+ New squadron" (b1-9, b1-10; D2308, D2298, D4720)', () => {
+  it('the form: a faded 150, the places then "+ New place…", "Give Plan to" the admins the door would take, the line in D4720\'s words', async () => {
     signInAs('saber')
     const p = panel()
     await p.click('#sqNew')
@@ -103,19 +106,20 @@ describe('"+ New squadron" (b1-9, b1-10; D2308, D2298, D2306)', () => {
     expect((p.$('#sqNewNum') as HTMLInputElement).placeholder).toBe('150')
     expect(options(p.$('#sqNewPlace'))).toEqual(['Home base', '+ New place…'])
     expect(options(p.$('#sqNewAdmin'))).toEqual(['Pick an admin…', 'Hunter · 142', 'Kestrel · 149'])
-    expect(p.$('#sqNewNote')!.textContent).toBe('The first admin gets Plan of 150, full access to it, so 150 starts with an admin.')
+    expect(p.$('label[for="sqNewAdmin"]')!.textContent).toBe('Give Plan to')
+    expect(p.$('#sqNewNote')!.textContent).toBe("The admin you pick gets Plan of 150, full access to it, but cannot make its admins. Once saved, make one on 150's Admin → Users.")
     await p.set('#sqNewNum', '151')
     await p.set('#sqNewAdmin', ACCT.kestrel)
-    expect(p.$('#sqNewNote')!.textContent).toBe('Kestrel gets Plan of 151, full access to it, so 151 starts with an admin.')
+    expect(p.$('#sqNewNote')!.textContent).toBe("Kestrel gets Plan of 151, full access to it, but cannot make its admins. Once saved, make one on 151's Admin → Users.")
   })
-  it('a man moving squadron tomorrow is not offered as the first admin (the door would refuse him — §15 D14)', async () => {
+  it('a man moving squadron tomorrow is not offered (the door would refuse him — §15 D14)', async () => {
     moveMan(PID.hunter, 'u149')
     signInAs('saber')
     const p = panel()
     await p.click('#sqNew')
     expect(options(p.$('#sqNewAdmin'))).toEqual(['Pick an admin…', 'Kestrel · 149'])
   })
-  it('Saber makes 150 at a new place, Hunter its first admin; it lists at once; ONE Undo leaves no squadron and no place', async () => {
+  it('Saber makes 150 at a new place, Plan of it Hunter\'s; it lists at once; ONE Undo leaves no squadron and no place', async () => {
     signInAs('saber')
     const p = panel()
     await p.click('#sqNew')
@@ -125,7 +129,7 @@ describe('"+ New squadron" (b1-9, b1-10; D2308, D2298, D2306)', () => {
     await p.set('#sqNewPlaceName', 'North base')
     await p.set('#sqNewTz', 'Asia/Tokyo')
     await p.set('#sqNewAdmin', ACCT.hunter)
-    expect(p.$('#sqNewNote')!.textContent).toBe('Saved together: 150 and its new place, North base. Hunter gets Plan of 150, full access to it, so 150 starts with an admin.')
+    expect(p.$('#sqNewNote')!.textContent).toBe("Saved together: 150 and its new place, North base. Hunter gets Plan of 150, full access to it, but cannot make its admins. Once saved, make one on 150's Admin → Users.")
     await p.click('#sqNewSave')
     unitsLoad()
     expect(units().map(u => u.num).sort()).toEqual(['142', '149', '150'])
@@ -139,7 +143,7 @@ describe('"+ New squadron" (b1-9, b1-10; D2308, D2298, D2306)', () => {
     expect(placeNamed('North base'), 'one Undo: no new place').toBeUndefined()
     expect(p.rows()).toHaveLength(2)
   })
-  it('a refused save says why and keeps the form (no first admin picked)', async () => {
+  it('a refused save says why and keeps the form (nobody picked)', async () => {
     signInAs('saber')
     const p = panel()
     await p.click('#sqNew')
@@ -147,6 +151,7 @@ describe('"+ New squadron" (b1-9, b1-10; D2308, D2298, D2306)', () => {
     await p.click('#sqNewSave')
     unitsLoad()
     expect(units()).toHaveLength(2)
+    expect(vi.mocked(HOOKS.toast).mock.calls.at(-1)).toEqual(['Pick an admin to give Plan to.', 'warn'])
     expect(p.$('#sqNewNum'), 'the form stays open').not.toBeNull()
   })
 })

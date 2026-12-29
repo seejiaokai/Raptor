@@ -599,12 +599,30 @@ From **Admin**, as an admin. Route `add-squadron`.
 2. Press **+ New squadron** under the list — `#sqNew`
 3. Type its number — `#sqNewNum`
 4. Choose its **Place** (**+ New place…** adds one, with its time) — `#sqNewPlace`
-5. Choose its **First admin** — `#sqNewAdmin`
+5. Under **Give Plan to**, choose the admin who plans it for now — `#sqNewAdmin`
 6. Press **Save** — `#sqNewSave`
 
 **Shows:** Its row in the list — `#sqList .acc-row[data-unit]`
 
-**Trap:** Only a master admin sees **+ New squadron**.
+**Trap:** Only a master admin sees **+ New squadron**. The squadron has no admin of its own until a master admin makes one: the next task.
+
+### Make a new squadron's first admin
+
+From **Admin**, as an admin, once you have done **Add a squadron** (`add-squadron`). Route `squadron-first-admin`.
+
+1. On its row under **Squadrons**, press **Make an admin on 150 →** — `#sqList .acc-row:has(.acc-name:text-is("150")) .acc-jump`
+2. Press **+ Add a person** (somebody already there: press his row instead, then set **Role** to **Admin** and save) — `#accAddOpen`
+3. Type the **Callsign/Name** — `#accAddCs`
+4. Type the **Initials** — `#accAddIni`
+5. Choose **Pilot**, **WSO** or **Personnel** — `#accAddSeat`
+6. Choose the **CAT** — `#accAddCat`
+7. Type his **sign-in** — `#accAddName`
+8. Set **Role** to **Admin** — `#accAddRole`
+9. Press **Add person and sign-in** — `#accAdd`
+
+**Shows:** The grey line at the top, "150 has no admin of its own…", is gone — `#accNoAdmin` gone
+
+**Trap:** Only a master admin has the button. Whoever got Plan of the squadron cannot make its admins.
 
 ### Change a squadron's place, and so its time
 
