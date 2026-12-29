@@ -3484,3 +3484,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** the page's choice B was headed "as today" from pictures taken right after the press. Its checker found in the code that the thing said to be gone comes back when the page is opened again, so B was a new, lasting loss offered as no change. A test then showed it.
 **Suggested improvement:** before a choice is called "as today", record today's state twice: right after the press, and after leaving and coming back (a reload where the thing is saved); name both on the page where they differ.
 **Principle:** the current behaviour of anything saved is what a person meets after reopening it, not only what the screen shows at the press.
+
+### Observation 1664: A judge that only looks for wrong changes cannot see what an action failed to do
+
+**Status:** OPEN
+**Date:** 2026-12-30
+**Session context:** the second read of the Tracker line plan; 65,000 random presses had been clean, and two readers then found the fault by hand
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** random or property tests used as evidence for a design
+
+**Issue:** the random runs' judge checked every change that happened (nothing lost, nothing added wrongly) and never what the action in hand was meant to bring about, so a press that did nothing passed as clean, tens of thousands of times. A judge written with that one question added found the fault within seconds.
+**Suggested improvement:** before random runs count as evidence, write for each kind of action what must be true BECAUSE of it, not only what must not change, and show the judge catching the last known fault in the old version first.
+**Principle:** a test that asks only "did anything go wrong?" is blind to "did the right thing happen?"; state both for every action, and prove the test on a known fault before trusting its silence.

@@ -2,11 +2,11 @@
 
 29 Dec 26, written by Opus (chat 654), its linking part rewritten the same night (chat 662) to a fresh Fable's design. No app code is changed yet. His choice: A, two steps (D4676). This is the first step's own plan. The second, where the app shows what a joined line would link and the person drawing ticks, is designed after it. Tier FULL, high risk (saved data).
 
-**NOT TO BE BUILT (30 Dec 26).** The linking part failed its second read too: a line in the hand can still stand linked to nothing when its drawing already showed the pair (both readers, blind; pressed by the host: 72 of 72, today's app 0). The same fault after a redesign: by D4597 a fresh Opus and a fresh Astra each redesign it, blind (`D:/raptor-work/662/redesign/`), and §3.1 to §3.7 are then rewritten to the better one. The saving half and the stored direction held. §3.8 is new, the host's mends of the readers' other finds.
+**NOT TO BE BUILT (30 Dec 26).** The linking part failed its second read: a line in the hand could still stand linked to nothing when its drawing already showed the pair. Redesigned twice, blind (D4597); the host took one: `raptor-port/docs/superpowers/plans/2026-12-30-tracker-line-linking-design-2.md`. **§3.1 to §3.7, and what follows from them in §4 to §6 and §8, are still to be rewritten to it; until then, where the two differ, that design stands.** The saving half, the stored direction and §3.8 stand.
 
 Three documents, in this order where they differ:
 1. **This plan.**
-2. **"The design"**, `raptor-port/docs/superpowers/plans/2026-12-29-tracker-line-linking-design.md`: how a line and its prerequisite are linked, with the code as it was run (`rule.js`, at its end). §3 says what of it is built and where this plan adds to it.
+2. **"The design"**, `raptor-port/docs/superpowers/plans/2026-12-30-tracker-line-linking-design-2.md` (the names in §3 are still the replaced one's, `2026-12-29-tracker-line-linking-design.md`): how a line and its prerequisite are linked, with the code as it was run (`rule.js`, at its end). §3 says what of it is built and where this plan adds to it.
 3. **"The old plan"**, `raptor-port/docs/superpowers/plans/2026-12-28-tracker-line-link-plan.md`, stopped. Only the sections §2 names are taken, with the changes named there. Nothing of the keeper design (`2026-12-28-tracker-keeper-design.md`) is built: no `keeper.js`, `keep`, `settle`, `LIB`, `notHis`, `left`, `unlisted`, `fit`.
 
 ## 1. The cause, and why linking changes at all

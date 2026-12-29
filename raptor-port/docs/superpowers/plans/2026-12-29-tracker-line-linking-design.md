@@ -1,5 +1,7 @@
 # [TRK-LINE-LOSES-LINK], step one: how a line and its prerequisite are linked
 
+**REPLACED, 30 Dec 26:** the same fault came back for joined lines (both readers, blind). What stands now: `2026-12-30-tracker-line-linking-design-2.md`. Kept as the record.
+
 29 Dec 26. A fresh Fable's design (extra), made because both blind readers stopped the linking part (§3.1 to §3.5) of `2026-12-29-tracker-line-saving-plan.md`. It replaces that part; the plan is still to be rewritten to it. Below, its report as given, then its code as it was run. The host's own check: `D:/raptor-work/654/run/host-check.mjs`, the readers' six cases right, 36,080 random presses with no fault, 365 looping lines all refused (the one line it prints as WRONG is a mistaken case of the host's: ACG-07 → ACG-05 is no loop). Not yet read by anyone else, not built.
 
 ---
