@@ -323,13 +323,14 @@ export function wireRowDrag(el: HTMLElement) {
      don't collide. */
   document.addEventListener('pointermove', onMove)
   document.addEventListener('pointerup', onUp)
-  document.addEventListener('pointercancel', onUp)
+  /* (a press taken away, by the browser or by the app that refused it, puts the row back and moves nothing, as every other drag's does) */
+  document.addEventListener('pointercancel', clear)
   return () => {
     LIVE_CLEARS.delete(clear); letGo()
     el.removeEventListener('pointerdown', onDown)
     document.removeEventListener('pointermove', onMove)
     document.removeEventListener('pointerup', onUp)
-    document.removeEventListener('pointercancel', onUp)
+    document.removeEventListener('pointercancel', clear)
     stopScroll()
   }
 }

@@ -3,7 +3,7 @@
    leavewar/ui/doubletap-busy.test.tsx, askcard-second-down-first.test.tsx. The orders and the names are the ones measured in Chromium and in
    Playwright's WebKit. Times are written on the events; the page's own clock stands where the test puts it. */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { clickMadeAt, forgetLastPress, noClick, pressCount, pressesSince, pressNow, pressOf, refuse, resetPresses, type Press } from './presses'
+import { ate, clickMadeAt, forgetLastPress, noClick, pressCount, pressesSince, pressNow, pressOf, refuse, resetPresses, samePress, type Press } from './presses'
 
 let clock = 1000
 beforeEach(() => { clock = 1000; vi.spyOn(performance, 'now').mockImplementation(() => clock) })
@@ -30,7 +30,7 @@ describe('a click finds its own press', () => {
     tap(3); tap(4)
     expect([click(400, { id: 4, kind: 'touch' }), click(400, { id: 3, kind: 'touch' })]).toEqual([4, 3])
   })
-  it('named by the browser, heard after a later press made 0.8 s on: still its own (the 0.7 s are for a click with no name)', () => {
+  it('named by the browser, heard after a later press made 0.8 s on: still its own (the 0.6 s are for a click with no name)', () => {
     tap(3)
     clock += 800; heard('pointerdown', 4)
     expect(click(10, { id: 3, kind: 'touch' })).toBe(3)
@@ -47,6 +47,30 @@ describe('a click finds its own press', () => {
     tap(0); tap(0)
     for (const _ of [1, 2]) click(10, { id: 0, kind: 'touch' }, e => { n.push(pressOf(e)?.n) })
     expect(n).toEqual([pressCount() - 1, pressCount()])
+  })
+  /* (the second reads of 29 Dec 26: every guard would be off, without a word, in a browser that names a click by a number of another kind) */
+  it('named a finger\'s, by a number no press had: asked by its place, as one with no name; the older, passed over, waits no more', () => {
+    tap(3)
+    expect(click(10, { id: 99, kind: 'touch' })).toBe(3)
+    tap(4, 10); tap(5, 200)
+    expect([click(200, { id: 98, kind: 'touch' }), click(10, { id: 97, kind: 'touch' })]).toEqual([5, null])
+  })
+  it('named by a press whose click has been heard: no other press\'s', () => {
+    tap(3); tap(4)
+    const named = (id: number) => click(10, { id, kind: 'touch' })
+    expect([named(3), named(3), named(4)]).toEqual([3, null, 4])
+  })
+  it('sent on as a copy by the app: the same press\'s, and refused as it is', () => {
+    const e = (id: number) => at(new PointerEvent('click', { ...base, detail: 1, pointerId: id, pointerType: 'touch', clientX: 10, clientY: 10 }), clock)
+    tap(3); tap(4)
+    const first = e(3), copy = at(new MouseEvent('click', { ...base, detail: 1, clientX: 10, clientY: 10 }), clock)
+    let during: Press | null = null
+    document.body.addEventListener('click', () => { during = pressNow() }, { capture: true })
+    document.body.dispatchEvent(first); samePress(first, copy); document.body.dispatchEvent(copy)
+    expect([pressOf(copy)?.id, (during as Press | null)?.id, pressesSince(pressOf(copy)!).length], 'and the second tap still waits for its own').toEqual([3, 3, 1])
+    refuse(pressOf(first)!)
+    const again = e(3); samePress(first, again); document.body.dispatchEvent(again)
+    expect(again.defaultPrevented).toBe(true)
   })
   it('a key\'s click is no press\'s', () => {
     tap(3)
@@ -91,6 +115,17 @@ describe('of several that wait near an unnamed click', () => {
   it('the nearest', () => {
     tap(3, 10); tap(4, 30)
     expect(whoseOn(document.body, 30)).toBe(4)
+  })
+  /* (the second reads of 29 Dec 26: a page that stood still hears two taps 0.7 s apart in one moment, and the first click went to the second) */
+  it('lifted 0.7 s apart but heard in one moment: both wait, the older first', () => {
+    clock = 1750
+    tap(3, 10, { made: 1000 }); tap(4, 10, { made: 1700 })
+    expect([click(), click()]).toEqual([3, 4])
+  })
+  it('lifted 0.5 s apart but heard a second apart: the older made no click, for its click would have been heard by then', () => {
+    tap(3)
+    clock = 2000; tap(4, 10, { made: 1500 })
+    expect(click()).toBe(4)
   })
   it('a press of its own, before one more finger of the same touch', () => {
     press(document.body, 3, 10, { isPrimary: false }); tap(4)
@@ -143,11 +178,24 @@ describe('when a click was made', () => {
     clock = 4000; click(10, null, ask(before))
     expect(made).toEqual([0, 2000, 2600, 4000])
   })
+  it('a finger\'s, named by its own number: its lift; by one no press had: its down, for that lift may be stamped as it was heard', () => {
+    const made: number[] = []
+    for (const id of [3, 99]) {
+      heard('pointerdown', 3, 10, { made: 1000 }); clock = 1900; heard('pointerup', 3)
+      if (id === 99) { resetPresses(); heard('pointerdown', 3, 10, { made: 1000 }); heard('pointerup', 3) }
+      click(10, { id, kind: 'touch' }, e => { made.push(clickMadeAt(e, 0)) })
+    }
+    expect(made).toEqual([1900, 1000])
+  })
 })
 
 describe('a press that makes no click is never given a later one\'s (both blind reads of 29 Dec 26)', () => {
   it('one the app ate, said so by whoever ate it', () => {
     tap(3); noClick(pressNow()!); tap(4)
+    expect([click(), click()]).toEqual([4, null])
+  })
+  it('a finger the app ate as it landed', () => {
+    heard('pointerdown', 3); ate(pressNow()!); heard('pointerup', 3); tap(4)
     expect([click(), click()]).toEqual([4, null])
   })
   it('one lifted far from where it went down', () => {
@@ -196,6 +244,7 @@ it('two taps of one number, both lifted, the clicks not named: the first\'s, the
 })
 
 describe('a press refused by its own number', () => {
+  const off = new AbortController()
   const button = (id: string) => { const b = document.createElement('button'); b.id = id; document.body.append(b); return b }
   it('its lift, its mouse press and its click reach nothing, whatever was pressed since; the other press is untouched', () => {
     const b = button('b'), got: string[] = []
@@ -205,6 +254,22 @@ describe('a press refused by its own number', () => {
     send('pointerup', 3); send('pointerup', 4)
     expect([send('mousedown', 3), send('click', 3), send('mousedown', 4), send('click', 4)]).toEqual([true, true, false, false])
     expect(got).toEqual(['pointerup 4', 'mousedown 4', 'click 4'])
+  })
+  /* (the second reads of 29 Dec 26: a puck under the second finger stayed in the air, a window's drag held) */
+  it('whoever heard it go down hears it end, as a press taken away and never as a lift; one the app ate as it landed says nothing', () => {
+    const b = button('b'), got: string[] = []
+    for (const t of ['pointerdown', 'pointerup', 'pointercancel']) document.addEventListener(t, e => { got.push(`${t} ${(e as PointerEvent).pointerId} ${(e as PointerEvent).pointerType}`) }, { signal: off.signal })
+    const send = (t: string, id: number) => b.dispatchEvent(at(new PointerEvent(t, { ...base, pointerId: id, pointerType: 'touch', clientX: 10, clientY: 10 }), clock))
+    send('pointerdown', 3); const p = pressNow()!; refuse(p); send('pointerup', 3)
+    expect(got).toEqual(['pointerdown 3 touch', 'pointercancel 3 touch'])
+    expect(p.click, 'and it is remembered: its click is still to be refused').toBe('waits')
+    const click3 = new PointerEvent('click', { ...base, detail: 1, pointerId: 3, pointerType: 'touch', clientX: 10, clientY: 10 }); b.dispatchEvent(click3)
+    expect(click3.defaultPrevented).toBe(true)
+    got.length = 0
+    window.addEventListener('pointerdown', e => { e.stopPropagation(); ate(pressOf(e)!) }, { capture: true, once: true })
+    send('pointerdown', 4); send('pointerup', 4)
+    expect(got).toEqual([])
+    off.abort()
   })
   it('spared where whoever refused it says so', () => {
     const a = button('a'), b = button('b'), got: string[] = []

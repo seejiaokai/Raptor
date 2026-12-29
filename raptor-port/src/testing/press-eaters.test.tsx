@@ -5,7 +5,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AskCard, resetAnswerTwin } from '../ui/AskCard'
-import { pressNow, pressesSince } from '../ui/presses'
+import { pressNow, pressOf, pressesSince } from '../ui/presses'
 import { cardLoaded } from './card-loaded'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -92,5 +92,11 @@ describe('a test never leaves its press-eater to the next one', () => {
     fireEvent.pointerDown(document.body, { ...finger, pointerId: 8 })
     expect([first.id, pressNow()?.id, pressesSince(first).length], 'the premise: both are in the record').toEqual([7, 8, 1])
   })
-  it('and the next one has neither in its record', () => { expect(pressNow()).toBeNull() })
+  /* (a click with no name, where that tap was: `pressNow` alone says nothing, for it ends with the turn of the page's work) */
+  it('and the next one has neither in its record', () => {
+    expect(pressNow()).toBeNull()
+    const click = new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: finger.clientX, clientY: finger.clientY })
+    document.body.dispatchEvent(click)
+    expect(pressOf(click)).toBeNull()
+  })
 })

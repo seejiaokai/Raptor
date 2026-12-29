@@ -7,7 +7,7 @@
    click pressed what arrived under the finger. The answer is the press whose click answered (ui/presses.ts); a press already
    down by then, at its place and of its kind, is its second tap and the rest of it is eaten. */
 import { useRef, useState } from 'react'
-import { describe, it, expect, afterEach } from 'vitest'
+import { describe, it, expect, afterEach, vi } from 'vitest'
 import { act, cleanup, render } from '@testing-library/react'
 import { DiscardCard } from './DiscardCard'
 import { askDiscard, discardStanding } from './discard'
@@ -227,6 +227,22 @@ describe('the card, a press the app ate, and other orders', () => {
     expect(s.answer()).toBe(true)
     await dbl(s.under, 3); await send(s.under, clickAt(100, 100))
     expect(s.pressed()).toBe(0)
+  })
+  /* (the page stood still for a second: he tapped, saw nothing and tapped again; the browser names neither click. The second reads of 29 Dec 26) */
+  it('two taps lifted 0.7 s apart, heard in one moment, the clicks not named: the second does not answer the card the first one raised', async () => {
+    let clock = 1750
+    const now = vi.spyOn(performance, 'now').mockImplementation(() => clock)
+    try {
+      const log: string[] = []
+      render(<Asks log={log} />)
+      for (const [id, made] of [[3, 1000], [4, 1700]] as const) for (const t of ['pointerdown', 'pointerup'])
+        await send(by('del'), Object.defineProperty(ptr(t, 100, 100, id), 'timeStamp', { value: made }))
+      clock += 5
+      await send(by('del'), clickAt(100, 100))
+      expect(log).toEqual(['ask'])
+      await send(by('yes'), clickAt(100, 100))
+      expect(log).toEqual(['ask'])
+    } finally { now.mockRestore() }
   })
   it('three taps before the click that raises the card: neither the second\'s click nor the third\'s answers it', async () => {
     const log: string[] = []

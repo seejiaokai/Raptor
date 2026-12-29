@@ -356,3 +356,17 @@ it('a press off the card owns its late click: the next press is his, and presses
   act(() => { fireEvent.pointerUp(s, P('touch', 8, { buttons: 0 })); s.dispatchEvent(named(8)) })
   expect(log).toEqual(['cancel', 'seat-click'])
 })
+/* …AND WITH NO PRESS BETWEEN, HEARD AFTER THE 0.4 s THE REST IS EATEN (the second reads of 29 Dec 26): the time ran out, and the control was pressed (D3286) */
+for (const kind of ['touch', 'pen'] as const) it(`a press off the card (${kind}), its click heard half a second after its lift: it presses nothing, and the next press is his`, () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const log: string[] = []
+  const s = cardUp(log)
+  const named = (id: number) => new PointerEvent('click', { ...P(kind, id), bubbles: true, cancelable: true, detail: 1 })
+  act(() => { fireEvent.pointerDown(s, P(kind, 7, { buttons: 1 })); fireEvent.pointerUp(s, P(kind, 7, { buttons: 0 })) })
+  clock += 500
+  act(() => { vi.advanceTimersByTime(500) })
+  act(() => { s.dispatchEvent(named(7)) })
+  expect(log).toEqual(['cancel'])
+  act(() => { fireEvent.pointerDown(s, P(kind, 8, { buttons: 1 })); fireEvent.pointerUp(s, P(kind, 8, { buttons: 0 })); s.dispatchEvent(named(8)) })
+  expect(log).toEqual(['cancel', 'seat-click'])
+})

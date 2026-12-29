@@ -12,7 +12,7 @@
    A phone only (the lw-phone project, an iPhone by touch): on a desktop the same guard is held by the unit tests' mouse
    double click. */
 import { expect, test, type Page } from '@playwright/test'
-import { elevenCounters, fingerDoubleTap, lwRole, openLeaveWar, secondClickHeard, secondTapMet, tapTrace, type SecondTap } from './app'
+import { elevenCounters, fingerDoubleTap, lwRole, openLeaveWar, secondClickHeard, secondTapMet, tapTrace, type SecondTap, type TapHeard, type TapTrace } from './app'
 
 const T = (id: string) => `[data-testid="${id}"]`
 const isPhone = () => test.info().project.name === 'lw-phone'
@@ -195,4 +195,24 @@ test('after a window\'s ✕ a quick tap on another day opens it, and the place o
   await page.waitForTimeout(700)
   await page.touchscreen.tap(x.x, x.y)
   await expect(page.locator(T('bid-picker')), 'the same place, after the moment').toBeVisible()
+})
+
+/* THE QUESTION ASKED OF EVERY DOUBLE TAP (app.ts secondTapMet), ASKED OF TRACES MADE BY HAND (the second reads of 29 Dec 26): the second finger down
+   before the window went, its click after, off the grid. A click let through onto something else read the same as one refused; so did a lift that never came
+   and two taps further apart than a double tap's. */
+test('the trace of a double tap is refused where its second click was let through, a lift is missing, or the gap is another', () => {
+  const heard = (what: TapHeard['what'], id: number, made: number, o: Partial<TapHeard> = {}): TapHeard =>
+    ({ what, id, made, heard: made, on: 'x', inGone: true, there: true, onGrid: false, control: 0, refused: false, ...o })
+  const trace = (o: Partial<TapHeard>, second = 200): TapTrace => ({
+    goneAfter: 5, gap: 200,
+    heard: [heard('pointerdown', 1, 0), heard('pointerup', 1, 50), heard('pointerdown', 2, second), heard('pointerup', 2, second + 50), heard('click', 1, 50),
+      heard('click', 2, second + 50, { inGone: false, there: false, control: 1, ...o })],
+  })
+  const ask = (t: TapTrace) => () => secondTapMet(t, 'eaten, no grid behind', 'a trace')
+  expect(ask(trace({ refused: true })), 'refused').not.toThrow()
+  expect(ask(trace({ control: 0 })), 'on the control it was pressed on').not.toThrow()
+  expect(ask(trace({})), 'let through onto another').toThrow(/or it fell on the very control/)
+  const late = trace({ refused: true }, 900), lost = trace({ refused: true })
+  expect(ask(late), 'two taps, no double tap').toThrow(/200 ms apart/)
+  expect(ask({ ...lost, heard: lost.heard.filter(h => h.what !== 'pointerup' || h.id !== 2) }), 'its lift never came').toThrow(/a lift of its own/)
 })
