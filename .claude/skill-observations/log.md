@@ -3497,3 +3497,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** Two minutes into its check the reader opened the page with the desktop app's built-in browser. That tool waits for a permission click, the owner was asleep, and the call never came back. No error, no notice: the helper looked busy for an hour, until its transcript's last write was compared with the clock (08:37 against 09:34).
 **Suggested improvement:** On an unattended run every helper's brief says: no tool that can ask for a click (the built-in browser, the owner's Chrome, computer use, a new folder); pictures by the project's own browser script or the Read tool. And at each timer the coordinator compares each helper's last write with the clock: silent for more than 10 minutes is looked at, not waited for.
 **Principle:** Where nobody can answer a prompt, a tool that may raise one is a tool that may never return; rule it out in the brief, and measure silence instead of trusting it.
+
+### Observation 1667: A handoff stopped readers at work, and he was not told they were running
+
+**Status:** OPEN
+**Date:** 30 Dec 26
+**Session context:** the night of 30 Dec, chat 658 handing over to 670 (numbered past every open branch's entries)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** before the ready-to-paste opening line is given
+
+**Issue:** Three independent code readers had been started 15 minutes before the handoff message. The opening line asked the next chat to fetch "the three readers' reports", but the message to the owner did not say that anything was still running, nor that a handoff would stop it. The old chat then stopped them and set out to archive itself; none left a report, and all three reads had to be started again. The owner's words: he did not know there were three readers still at work.
+**Suggested improvement:** before the opening line, list every helper and background run still at work, in the message to the owner: what each is, how long it still needs, and what the handoff does to it. Then choose one and say it: wait for them, or hand off while the old chat stays open until they have reported. Never archive or stop while one is running unless he was told what is lost.
+**Principle:** A handover names the work in flight, not only the work done: whoever approves it can only weigh what he has been told.
