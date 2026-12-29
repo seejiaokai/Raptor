@@ -12,6 +12,7 @@
    - A click-open popup closes on a press outside it (the standing rule, 4 Sep 26) and on Escape, the keys back on the
      button (the design guide §2); a tick keeps it open, so several can be set at once.
    - The line over the list: "Showing 1 of 61 · Clear" — Clear takes every tick off. */
+import { eatSecondPress } from './stoodthere'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { escCloses } from './sheetfocus'
 import { screenBox } from './kbscroll'
@@ -45,13 +46,27 @@ function Chips(p: { g: FilterGroup; label: string; opts: { v: string; l: string 
   )
 }
 
+/* whose name this is, or undefined */
+const manOf = (el: Element | null) => el?.closest('.acc-tap')?.closest<HTMLElement>('.acc-row')?.dataset.person
+
 /* `unit` — the page's squadron ("Plans 149"); `cats` — the CAT chips (the CATs held by everyone the filter governs) */
 export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) => void; unit: string; cats: string[] }) {
   const [open, setOpen] = useState(false)
   const wrap = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null), panel = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!open) return
-    const outside = (e: Event) => { if (!wrap.current?.contains(e.target as Node)) setOpen(false) }
+    /* WHAT THE PANEL COVERED IS NOT PRESSED BY THE SECOND HALF OF THE PRESS THAT CLOSED IT (ui/stoodthere.ts; Astra's read, 29 Dec 26: a name
+       pressed beside it opened the man behind it). A press beside it closes it as it goes down, so the guard is set at that press's own click,
+       before what he pressed answers it and may set its own; a press that makes no click (a scroll) leaves nothing behind. The thing pressed is
+       spared, a man's name by whose it is, for his row is drawn again as it opens; and so is the Filter's button, below */
+    const outside = (e: Event) => {
+      if (wrap.current?.contains(e.target as Node)) return
+      setOpen(false)
+      const on = e.target instanceof Element ? e.target : null, pressed = on?.closest('button, summary'), man = manOf(on)
+      const click = () => { done(); eatSecondPress(el => !!pressed?.contains(el) || (!!man && manOf(el) === man)) }
+      const done = () => { window.removeEventListener('click', click, true); window.removeEventListener('pointerdown', done, true) }
+      window.addEventListener('click', click, true); window.addEventListener('pointerdown', done, true)
+    }
     const off = escCloses(() => panel.current, () => { setOpen(false); btn.current?.focus() }, btn.current, { id: FILTER_ESC })
     document.addEventListener('pointerdown', outside)
     return () => { document.removeEventListener('pointerdown', outside); off() }
@@ -91,7 +106,7 @@ export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) =
   return (
     <div className="od-fwrap" ref={wrap}>
       <button type="button" className={'abtn od-fbtn' + (n ? ' on' : '')} id="accFilter" ref={btn}
-        aria-haspopup="true" aria-expanded={open} aria-controls="accFilterPanel" onClick={() => setOpen(o => !o)}>
+        aria-haspopup="true" aria-expanded={open} aria-controls="accFilterPanel" onClick={() => { if (open) eatSecondPress(el => !!btn.current?.contains(el)); setOpen(o => !o) }}>
         <Funnel />{n ? `Filter · ${n}` : 'Filter'}
       </button>
       {open && (

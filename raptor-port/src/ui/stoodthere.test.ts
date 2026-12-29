@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 describe('Admin → Users’ second-press guard', () => {
-  it.each(['UsersPanel.tsx', 'UserAccess.tsx', 'UsersJumps.tsx'])('%s guards by eatSecondPress, never by eatAnswerTwin', file => {
+  it.each(['UsersPanel.tsx', 'UserAccess.tsx', 'UsersJumps.tsx', 'UsersFilter.tsx'])('%s guards by eatSecondPress, never by eatAnswerTwin', file => {
     const src = readFileSync(new URL(file, import.meta.url), 'utf8')
     expect(src).toContain('eatSecondPress(')
     expect(src).not.toMatch(/eatAnswerTwin\s*[(,}]/)

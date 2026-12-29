@@ -392,6 +392,35 @@ describe('a quick press on another control beside the first', () => {
       await at(545, 243); await at(530, 223)
       expect(openRow(), 'no panel: the name above, as ever').toBe(upper)
     })
+    /* CLOSING THE FILTER UNCOVERS WHAT LAY BEHIND ITS PANEL (Astra's third read, 29 Dec 26; pressed in the app) */
+    it('“Filter” pressed to close it: the request its panel covered is not refused; “Filter” again opens it, and a slow press is heard', async () => {
+      signInAs('newface@mail'); expect(requestAccess({ cs: 'newface', ini: 'NF', seat: 'FCP', cat: 'C' }, 'u142')).toBeNull()
+      await app('saber'); await goAdmin(); await press($('#accFilter'), 'Filter')
+      const panel = () => $('#accFilterPanel')
+      place([() => $('#accFilter'), 840, 69, 90, 36], [panel, 550, 111, 380, 237], [() => $('[data-decline]'), 862, 119, 68, 28])
+      await at(896, 103); expect(panel(), 'closed').toBeNull()
+      await at(896, 124); expect(ACCESS_REQS.length, 'what it covered').toBe(1)
+      await later(700); await at(896, 103); expect(panel(), 'opened').not.toBeNull()
+      await later(700); await at(896, 103); await at(896, 101); expect(panel(), 'closed and opened').not.toBeNull()
+      await later(700); await at(896, 103); await later(700); await at(896, 124); expect(ACCESS_REQS.length, 'half a second on').toBe(0)
+    })
+    it('no row open, a name pressed beside the Filter’s panel: that man opens, never the one the panel covered; the name twice folds him', async () => {
+      await app('saber'); await goAdmin(); await press($('#accFilter'), 'Filter')
+      const panel = () => $('#accFilterPanel'), upper = above().closest<HTMLElement>('.acc-row')!.dataset.person!
+      place([panel, 550, 111, 380, 237], [() => name(RANGER), 465, 242, 386, 36], [() => name(upper), 465, 193, 386, 32])
+      await at(545, 243); expect([openRow(), panel()]).toEqual([RANGER, null])
+      await at(557, 223); expect(openRow(), 'the man pressed').toBe(RANGER)
+      await later(700); await at(545, 243); expect(openRow(), 'premise: folded').toBeNull()
+      await later(700); await at(545, 243); await at(546, 244); expect(openRow(), 'twice').toBeNull()
+    })
+    it('the page’s bare ground pressed beside the panel closes it: what it covered is not pressed', async () => {
+      await app('saber'); await goAdmin(); await press($('#accFilter'), 'Filter')
+      const panel = () => $('#accFilterPanel')
+      place([panel, 550, 111, 380, 237], [() => name(RANGER), 552, 193, 300, 32])
+      await tapAt(document.body, 545, 210); expect(panel(), 'closed').toBeNull()
+      await at(560, 210); expect(openRow()).toBeNull()
+      await later(700); await at(560, 210); expect(openRow(), 'half a second on').toBe(RANGER)
+    })
     it('a name showing a strip under the pinned bar, met by the press’s surroundings, opens', async () => {
       await opened()
       const upper = above().closest<HTMLElement>('.acc-row')!.dataset.person!
