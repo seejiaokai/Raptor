@@ -1148,6 +1148,8 @@ export function Matrix() {
   const nowHis = () => { if (landingRef.current?.how === 'here') landingRef.current.his = true }
   /* a finger is on the screen, or what it set moving has not come to rest: a landing that stands is let be (landAgain) */
   const heldRef = useRef(false)
+  /* …and a redraw meanwhile has moved the days: that landing is owed */
+  const owedRef = useRef(false)
 
   /* the man's row an Undo or a Redo asked for while the grid was hidden (D672 — `revealRow` below), taken with the landing */
   const hiddenRowRef = useRef<string | null>(null)
@@ -1211,7 +1213,7 @@ export function Matrix() {
   const landAgain = (began: number | null) => {
     const l = landingRef.current, wrap = wrapRef.current
     if (!l || !wrap || l.his || l.how === 'kept' || wrap.getBoundingClientRect().width === 0) return
-    if (l.how === 'here' && heldRef.current) return
+    if (l.how === 'here' && heldRef.current) { owedRef.current = true; return }
     if (l.how === 'here' && !standsAt(began ?? wrap.scrollLeft)) nowHis()
     else land()
   }
@@ -1340,18 +1342,21 @@ export function Matrix() {
   // landing (`heldRef`) until it is known for what it was:
   //   · gone sideways past a tap's own wobble, a second finger, or taken over by the browser (its lift is then never heard):
   //     the grid is his. Judged by the finger, not only the grid's place: a phone starts a scroll before the page hears of it;
-  //   · a tap: nothing can coast, and the landing is given back as the finger lifts, before the tap's own click;
+  //   · a tap: nothing can coast, and the landing is given back as the finger lifts, before the tap's own click. One owed from
+  //     before this finger went down waits as a coast does: he aimed at the days as they stood;
   //   · the page moved up or down: given back once no scroll has been heard for COAST_MS, longer than a coast's own lulls.
+  // eslint-disable-next-line react-doctor/effect-needs-cleanup -- the pair put on what a finger touches must outlive any redraw: each goes at its first event or with its element, and one function on one element is one listener. The document's are all taken off below
   useEffect(() => {
     const opts = { capture: true, passive: true } as const
     const WOBBLE = 6, COAST_MS = 400
     /* `heard`: this finger's landing reached the page. One that did not is a second tap the app ate (ui/AskCard.tsx), and its tremble is no move of his */
-    let from = { x: 0, y: 0 }, moved = false, heard = false, rest: number | undefined
-    const giveBack = () => { heldRef.current = false; placeRef.current.landAgain(null) }
+    let from = { x: 0, y: 0 }, moved = false, heard = false, owed = false, rest: number | undefined
+    const giveBack = () => { heldRef.current = false; owedRef.current = false; placeRef.current.landAgain(null) }
     const wait = () => { window.clearTimeout(rest); rest = window.setTimeout(giveBack, COAST_MS) }
     const touch = (e: globalThis.TouchEvent) => {
       window.clearTimeout(rest); rest = undefined
-      heldRef.current = true; heard = true; jumpAtRef.current = 0
+      heldRef.current = true; heard = true; jumpAtRef.current = 0; owed = owedRef.current
+      for (const end of ['touchend', 'touchcancel']) e.target?.addEventListener(end, gone, { passive: true, once: true })
       if (e.touches.length > 1) nowHis()
       from = { x: e.touches[0]?.clientX ?? 0, y: e.touches[0]?.clientY ?? 0 }; moved = false
     }
@@ -1361,10 +1366,14 @@ export function Matrix() {
       if (t && Math.abs(t.clientY - from.y) > WOBBLE) moved = true
     }
     const scrolled = () => { if (!heldRef.current) return; moved = true; if (rest !== undefined) wait() }
-    const lift = (e: globalThis.TouchEvent) => { if (e.touches.length) return; heard = false; if (moved) wait(); else giveBack() }
+    const lift = (e: globalThis.TouchEvent) => { if (e.touches.length) return; heard = false; if (moved || owed) wait(); else giveBack() }
     const taken = () => { heard = false; nowHis(); giveBack() }
+    /* what the finger is on may go from under it (a row leaves with its month): its lift then reaches that element alone, never the document */
+    const gone = (e: Event) => { if (e.target instanceof Node && !e.target.isConnected) (e.type === 'touchend' ? lift(e as globalThis.TouchEvent) : taken()) }
     const wheel = (e: WheelEvent) => {
-      const wrap = wrapRef.current
+      const wrap = wrapRef.current, l = landingRef.current
+      /* (no landing to end: nothing is measured under his scroll) */
+      if (l?.how !== 'here' || l.his) return
       /* a SIDEWAYS wheel only: a trackpad's downward swipe carries a little sideways noise, scrolls the page and not the
          grid, and must not end the landing (the fresh Opus read's F1) — any real move of the grid still ends it in
          onWrapScroll. And only where the grid can go that way: at the year's end one more turn to the right moves nothing (the walk of 29 Dec 26) */
@@ -3282,6 +3291,17 @@ export function Matrix() {
     return subLwScreen(apply)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phone, months.length])
+
+  /* A LANDING IS ITS PERIOD'S, its month counted in it. A period picked asks for its own day; ANOTHER SQUADRON'S WAR loaded in this one's place asks
+     for none, and AUG pressed on 142 lit NOV over August on 149, whose year began in April (29 Dec 26). So the grid opens there as any
+     period does (D1177). The same dates: the same period, and he stays where he was. Before the days are measured, which lands it. */
+  const landedPeriod = useRef(period.id)
+  useLayoutEffect(() => {
+    if (landedPeriod.current === period.id) return
+    landedPeriod.current = period.id
+    if (landingRef.current && !focusDate && period.id) jumpTo(openDay)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once a period, with that commit's own day and months: jumpTo is new at every render
+  }, [period.id])
 
   // Everything else that moves a column edge, and so invalidates the cached
   // strip geometry: a zoom step (every width changes), a row-set reflow (the

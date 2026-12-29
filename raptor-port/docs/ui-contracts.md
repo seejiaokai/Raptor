@@ -2184,11 +2184,12 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   out after a refused save (half a second, `leavewar/ui/secondtap.ts`). Each thing keeps its own pair, until when and how many presses had gone down
   as it was drawn. A press counted by then, or begun before the time was over, is refused on that thing however long it is held and however late the
   page hears it, and on nothing else: a finger already down on a line that did not move decides it. The pair is written in a layout effect, never in
-  the press's own handler, so the time runs from when he can see it. A refused press changes nothing and starts no new time. The one question is
+  the press's own handler, so the time runs from when he can see it. A refused press changes nothing and starts no new time. A press begun on
+  the note's Undo ends on that same button or does nothing, the note gone or replaced meanwhile; a held key's repeat is no press. The one question is
   `presses.ts ageOf`: an age, so the page's clock and the time of day are never held against each other; `clickMadeAt` answers with the lift and is the
   grid's alone. A key is as old as its own stamp, asked as it goes down. Pins: `leavewar/latetap.test.tsx`, `e2e/latetap-leavewar.spec.ts`.
 - **Where what he pressed takes itself away with no window closing** (a request's dates to the grid or a man's window, the last day of "Pick dates…",
-  "Decide it in Approvals ›"), the second tap presses nothing at that place and one elsewhere is his at once: `leavewar/ui/gridguard.ts
+  a press outside its calendar, "+n pending in <the other period> ›", "Decide it in Approvals ›"), the second tap presses nothing at that place and one elsewhere is his at once: `leavewar/ui/gridguard.ts
   useCameUnderFinger`, called at the press. Never `guardShow`, which would drop his quick tap on another day (D262). A finger whose landing the app ate
   moves no landing of the grid (`Matrix.tsx`, "A FINGER"). Pin: `leavewar/latetap-comes.test.tsx`.
 - **A date, a leave and its half, and hours never part at a line's end** in the bid windows' amber and grey lines, Approvals' red words and
@@ -9094,8 +9095,8 @@ view. Unless it's outside the screen view then it's ok to snap into view."
   under-manned list, a period opened, switched or made.
 - **Which day a Leave War step asks for** (`state/undo-wire.ts lwLandingOf`, 29 Dec 26): the FIRST day it changes, of waiting bids,
   OIL given and approved leave alike, in whatever order the step wrote them; days the step puts something on come before days it only
-  empties, so a moved leave is met where it returns to. A bid that stands there before and after is no part of it. Pin:
-  `state/undo-wire.test.ts`.
+  empties, so a moved leave is met where it returns to. What stands there before and after is no part of it, over the whole step: a leave cut in two gives its last part a record of
+  its own, whose days (the same man, kind and hours) had not changed. Pins: `state/undo-wire.test.ts`, `leavewar/undoland.test.ts`.
 - **Quals (D672).** The man's row is outlined as before; the page moves to it — the row to the middle of the window —
   only when the row is not wholly on screen, clear of the top bar and the table's stuck heading (`ui/onscreen.ts
   rowOnScreen`). **Once for each ask ([QUALS-OUTLINE-RESCROLL], 11 Nov 26):** the outline is put back on every repaint
@@ -10779,7 +10780,10 @@ The contract, in the order a reader meets it:
   - **Only his own move ends it:** any scroll the grid did not write, a sideways wheel the grid can follow, a press on a scroll bar, a pinch, a finger
     that goes sideways. From then on the grid keeps HIS first day in view (`reanchorShift`). A tap is not a move, nor is moving the page
     up or down. Nothing is ever written sideways while a finger is down or anything coasts from it: a landing the days moved from
-    meanwhile is put back after.
+    meanwhile is put back after: at a tap's lift where they moved under that finger, 0.4 s later where they had moved before it went down
+    (he aimed at what he saw). A lift is heard on what the finger touched too, for a row may go from under it.
+  - **It is its period's.** Another squadron's war with other dates, loaded in this one's place, asks for no day: the landing ends and the grid
+    opens on that period's own day (D1177). The same dates: he stays where he was.
   - **Everything that goes by where the grid stands is read where it lands** (`readPlace`): the lit month, the year, the months in
     view, whether the phone's copy of the names takes the taps. The rows too, before the paint, for a day asked for, when the grid is
     shown again and when it is made wider or narrower; a month button whose month is already drawn reads them at the scroll's rest.

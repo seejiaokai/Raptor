@@ -736,6 +736,18 @@ describe('whose row an Undo of a Leave War step brings into view (D672)', () => 
     ] as const) for (const forward of [step, [...step].reverse()]) for (const dir of ['undo', 'redo'] as const) {
       expect(_lwLandingOf({ type: 'lw.clear', forward } as any, false, dir), `${name}, ${dir}`).toEqual({ date: day, person: 'bane' })
     }
+    /* A LEAVE CUT IN TWO (the read of 29 Dec 26): the middle of 2–20 Feb deleted keeps its first piece and gives 14–20 a record of its
+       own. Those days stand on both sides of the step: its Redo landed on the 14th, a day that never changed */
+    const run = (iid: string, from: number, to: number, more = {}) => ({ iid, type: 'LL', date: `Feb ${from}`, endDate: `Feb ${to}`, yr: 2026, people: [{ p: 'bane' }], ...more })
+    const input = (id: string, before: unknown, after: unknown) => ({ collection: 'inputs', id, before, after })
+    const land = (type: string, forward: unknown[], dir?: 'undo' | 'redo') => _lwLandingOf({ type, forward } as any, false, dir)?.date
+    const cut = [input('a', run('a', 2, 20), run('a', 2, 10)), input('b', null, run('b', 14, 20))]
+    for (const dir of ['redo', 'undo', undefined] as const) expect(land('lw.clear', cut, dir), `cut, ${dir}`).toBe('2026-02-11')
+    const away = [...cut, input('c', null, run('c', 25, 27))]
+    expect([land('lw.move', away, 'redo'), land('lw.move', away, 'undo')], 'moved: Redo where it goes, Undo where it comes back').toEqual(['2026-02-25', '2026-02-11'])
+    /* …while the same days given another kind, other hours or another man have changed */
+    for (const [name, now] of [['kind', { type: 'OL' }], ['hours', { half: 'am' }], ['man', { people: [{ p: 'hex' }] }]] as const)
+      for (const dir of ['redo', 'undo'] as const) expect(land('lw.placeApproved', [input('a', run('a', 9, 10), null), input('b', null, run('b', 9, 10, now))], dir), `${name}, ${dir}`).toBe('2026-02-09')
     /* a war record's cell id still names its own man and day */
     const cell = { type: 'lw.edit', forward: [{ collection: 'lw.cell', id: 'w26:slipway:2026-02-09', before: null, after: [{ id: 'r1' }] }] } as any
     expect(_lwLandingOf(cell, false)).toEqual({ date: '2026-02-09', person: 'slipway' })

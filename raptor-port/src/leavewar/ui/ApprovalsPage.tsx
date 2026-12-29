@@ -24,6 +24,7 @@ import { lwEscCloses } from './lwescape'
 import { decisionWords, emptyPeriodWords, useDecisionNote } from './apprnote'
 import { useListMotion } from './apprmotion'
 import { noteTop } from '../../ui/toast'
+import { pressesSince, pressOf, refuse, type Press } from '../../ui/presses'
 import { isOilUp } from './lwnav'
 import { boxText, kindOf } from '../engine'
 import { aloneWhy } from './decidedwords'
@@ -139,9 +140,15 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   const [picking, setPicking] = useState(false)
   const pickRef = useRef<HTMLDivElement | null>(null)
   const pickBtn = useRef<HTMLButtonElement | null>(null)
+  const came = useCameUnderFinger()
+  /* …by a press outside the calendar, which closes it as it lands: a second tap heard before that press's click went down on the list already come up */
+  const listCame = useEffectEvent((by: Press | null) => {
+    came()
+    if (by) for (const p of pressesSince(by)) if (Math.hypot(p.x - by.x, p.y - by.y) < 24) refuse(p)
+  })
   /* "Pick dates…" is a click-open popup: it closes on a press outside it (its button counting as inside) and on Escape,
      the keyboard back on its button (4 Sep 26; the scenario designer's 14) */
-  // eslint-disable-next-line react-doctor/effect-needs-cleanup -- a press's own listeners must outlive this effect (that press closes the picker, which ends it) to take the click it makes; each removes itself at that click, a cancel, the next press or 500 ms after the lift
+  // eslint-disable-next-line react-doctor/effect-needs-cleanup -- a press's own listeners must outlive this effect (that press closes the picker, which ends it) to take the click it makes; each removes itself at that click, a cancel or 500 ms after the lift
   useEffect(() => {
     if (!picking) return
     const down = (e: Event) => {
@@ -160,7 +167,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
          waiting for the next.
          FROM THE LIFT, HOWEVER LONG THE PRESS (the fixes' round 2, R2-1): the taker was timed from the press, so a press held
          about a second — an iPhone fires the click at the lift — found nothing waiting and approved the line then under the
-         finger. It is armed at this press's own lift and ends on a cancelled press, the next press, or half a second after
+         finger. It is armed at this press's own lift and ends on a cancelled press or half a second after
          the lift (the click follows the lift at once).
          ONLY WHERE THE PRESS WOULD MISS (R2-2): a click on what was pressed, which has not moved, does its job — the top
          bar's Undo, the bell, the Grid tab need no second press; one that lands elsewhere, or on a thing the calendar's
@@ -169,13 +176,16 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
          CONTAINED the click's — so a finger on the empty card beside or under the calendar (the card holds every line and
          never moves) let its click, landing on a line's Approve as the list moved up, act: M4 again; and an icon pressed and
          its button's edge lifted was taken, the icon not holding its own button. Now the press and the click each resolve to
-         the nearest pressable thing; they must be the same one, and it must not have moved. */
+         the nearest pressable thing; they must be the same one, and it must not have moved.
+         ITS SECOND TAP DECIDES NOTHING EITHER (D4036, 29 Dec 26): the list has come up under the finger, so where the press was on nothing
+         that still stands there, the next one at that place is eaten too (gridguard.ts). WHICH CLICK IS THIS PRESS'S is asked of the app's
+         record, never ended by the next press: on a busy page the second tap is heard before the first one's click, which then decided. */
       const PRESS = 'button, a[href], input, select, textarea, label, summary, [role="button"], [role="tab"], [role="link"], [role="option"], [tabindex]:not([tabindex="-1"])'
       const t0 = e.target instanceof Element ? e.target : null
       const a0 = t0 ? t0.closest(PRESS) : null
       const box = a0 ?? t0
       const r0 = box ? box.getBoundingClientRect() : null
-      const pid = (e as PointerEvent).pointerId
+      const pid = (e as PointerEvent).pointerId, press = pressOf(e)
       let timer = 0
       const moved = () => {
         if (!box || !r0 || !box.isConnected) return true
@@ -183,8 +193,12 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
         return Math.abs(r.top - r0.top) >= 1 || Math.abs(r.left - r0.left) >= 1
       }
       const eat = (c: Event) => {
+        const by = pressOf(c)
+        if (press && by && by !== press) return
         const a1 = c.target instanceof Element ? c.target.closest(PRESS) : null
-        if (a1 !== a0 || moved()) { c.preventDefault(); c.stopPropagation() }
+        const stands = a1 === a0 && !moved()
+        if (!stands) { c.preventDefault(); c.stopPropagation() }
+        if (!stands || !a0) listCame(press)
         done()
       }
       const lift = (u: Event) => {
@@ -196,12 +210,11 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
       }
       const done = () => {
         document.removeEventListener('pointerup', lift, true); document.removeEventListener('click', eat, true)
-        document.removeEventListener('pointercancel', done, true); document.removeEventListener('pointerdown', done, true)
+        document.removeEventListener('pointercancel', done, true)
         clearTimeout(timer)
       }
       document.addEventListener('pointerup', lift, true)
       document.addEventListener('pointercancel', done, true)
-      setTimeout(() => document.addEventListener('pointerdown', done, true), 0)
     }
     const offEsc = lwEscCloses(() => pickRef.current, () => { setPicking(false); pickBtn.current?.focus() }, pickBtn.current, { inPlace: true })
     document.addEventListener('pointerdown', down, true)
@@ -477,7 +490,6 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   }, [ring])
   /* a request's dates → the Grid, the day ringed, the slim bar up (8.5); a man with no row on the grid → his person window.
      The "also" lines' dates the same (D1231's reading): a withdrawn bid's day ringed, nothing in it. */
-  const came = useCameUnderFinger()
   const openAt = (personId: string, date: string) => {
     came()
     const onGrid = getState().people.some(p => p.id === personId)
@@ -540,7 +552,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
           period switched drops it: G1-fix3 item 4, sheetask.ts askWarSwitch, the card at this button; the period still one
           of the squadron's after his Discard, before the panel closes — G1-fix5 item 5, as the Period picker) */}
       {elsewhere.map(e => (
-        <button key={e.warId} type="button" className="appr-elsewhere" data-testid="appr-elsewhere" onClick={ev => askWarSwitch({ differs: e.warId !== getState().period.id, at: ev.currentTarget, still: () => getState().wars.some(w => w.period.id === e.warId) }, () => selectWar(e.warId))}>
+        <button key={e.warId} type="button" className="appr-elsewhere" data-testid="appr-elsewhere" onClick={ev => askWarSwitch({ differs: e.warId !== getState().period.id, at: ev.currentTarget, still: () => getState().wars.some(w => w.period.id === e.warId) }, () => { came(); selectWar(e.warId) })}>
           {/* on a phone "+2 in JAN – DEC 27 ›" — the period's own name, "pending" dropped — so it stands on the title's line
               (his D1444); the desktop keeps its words */}
           +{e.n}{phone ? '' : ' pending'} in {e.name} ›

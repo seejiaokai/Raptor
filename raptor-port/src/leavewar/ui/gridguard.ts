@@ -112,7 +112,7 @@ export const eatSecondTap = (): void => {
 }
 
 /** WHAT HE PRESSED TAKES ITSELF AWAY, and something else stands under the finger: a request's dates bring the grid or a man's window, the last day of
- *  "Pick dates…" moves the list up, "Decide it in Approvals ›" brings the list (29 Dec 26). Nothing of it stood there, so the second tap presses nothing at
+ *  "Pick dates…", or a press outside its calendar, moves the list up, "+2 pending in <the other period> ›" brings the link back in its place, "Decide it in Approvals ›" brings the list (29 Dec 26). Nothing of it stood there, so the second tap presses nothing at
  *  that place; one elsewhere is his at once (D262). Call what this gives at the press. Asked again as what came is drawn, for the half second runs from
  *  when he can see it; a press answered in a later turn (after "Discard what you typed?") has only the first */
 const nothingStood = (): boolean => false

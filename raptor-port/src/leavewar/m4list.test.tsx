@@ -647,6 +647,20 @@ describe('pending requests only', () => {
       expect(words()).toContain('Approved')
     })
 
+    /* (the read of 29 Dec 26: the press on Undo found the note gone, and refused the bid it lifted over) */
+    it.each(['mouse', 'touch', 'Space'])('10 a %s press begun on Undo as the note goes decides nothing where it ends', kind => {
+      pair(); click(lines()[1]!, 'refuse'); step(5900)
+      const old = rewind(), under = button(0, 'refuse')
+      if (kind === 'Space') { old.focus(); fireEvent.keyDown(old, { key: ' ' }) } else fireEvent.pointerDown(old, { pointerType: kind })
+      step(200); expect(note()).toBeNull()
+      if (kind !== 'Space') fireEvent.pointerUp(under, { pointerType: kind })
+      fireEvent.click(under, { detail: kind === 'Space' ? 0 : 1 })
+      expect([lines().length, note()]).toEqual([1, null])
+      if (kind !== 'Space') fireEvent.pointerDown(under, { pointerType: kind })
+      fireEvent.click(under, { detail: 1 })
+      expect(lines(), 'a press of its own').toHaveLength(0)
+    })
+
     it('11 two quick decisions on unmoved lines replace the note and restart both clocks', () => {
       layout(); pair(); click(lines()[1]!, 'refuse'); step(350); click(first(), 'approve')
       expect(words()).toBe("Approved Ranger's LL · Tue 10 Feb")

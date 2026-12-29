@@ -11,7 +11,7 @@ import { resetAnswerTwin } from '../ui/AskCard'
 import { PEOPLE, sansOn } from '../engine/people'
 import { setPage } from '../state/view'
 import { _timelineEntries } from '../undo/timeline'
-import { clearCells, getState, openDates, recordsAt, setCell, setShowSans } from './state/store'
+import { clearCells, getState, openDates, recordsAt, selectWar, setCell, setShowSans } from './state/store'
 import * as sync from './sync'
 import { LeaveWarPage } from './LeaveWarPage'
 import { apprMode, setApprMode } from './ui/lwnav'
@@ -36,14 +36,14 @@ const at = <E extends Event>(e: E, made: number): E => Object.defineProperty(e, 
 const send = (el: Element, e: Event) => { let went = true; act(() => { went = el.dispatchEvent(e) }); return went }
 let fingers = 10
 /* a finger at a place, whatever stands there as each of its events comes. `lift`: true where the browser goes on to make a click */
-function finger(x = 200, y = 300) {
+function finger(x = 200, y = 300, mouse = false) {
   const n = ++fingers, touch = [{ identifier: n, clientX: x, clientY: y }]
-  const init = { bubbles: true, cancelable: true, isPrimary: true, button: 0, clientX: x, clientY: y, pointerId: n, pointerType: 'touch' }
+  const init = { bubbles: true, cancelable: true, isPrimary: true, button: 0, clientX: x, clientY: y, pointerId: mouse ? 1 : n, pointerType: mouse ? 'mouse' : 'touch' }
   const touched = (type: string, touches: unknown[], made: number) => at(Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches, changedTouches: touch }), made)
   return {
-    down: (el: Element, made = t) => { send(el, at(new PointerEvent('pointerdown', init), made)); send(el, touched('touchstart', touch, made)) },
-    lift: (el: Element, made = t) => { send(el, at(new PointerEvent('pointerup', init), made)); return send(el, touched('touchend', [], made)) },
-    click: (el: Element, made = t) => { send(el, at(new PointerEvent('click', { ...init, detail: 1 }), made)) },
+    down: (el: Element, made = t) => { send(el, at(new PointerEvent('pointerdown', init), made)); if (!mouse) send(el, touched('touchstart', touch, made)) },
+    lift: (el: Element, made = t) => { send(el, at(new PointerEvent('pointerup', init), made)); return mouse || send(el, touched('touchend', [], made)) },
+    click: (el: Element, made = t, detail = 1) => { send(el, at(new PointerEvent('click', { ...init, detail }), made)) },
   }
 }
 const tap = (el: Element, made = t, x = 200, y = 300) => { const f = finger(x, y); f.down(el, made); if (f.lift(el, made)) f.click(el, made) }
@@ -154,6 +154,69 @@ describe('the last day of "Pick dates…", tapped twice', () => {
   it('the first day of the two takes nothing away, and the last one tapped at once after it is his own', async () => {
     phone(); await approvals(); tap(id('appr-pick')); july(); go(1000)
     tap(pick(TUE)); go(150); tap(pick(THU), t, 230, 300); expect(maybe('appr-range')).toBeNull()
+  })
+})
+
+/* (the two reads of 29 Dec 26: the press closes the calendar as it lands and its click is taken; the second tap decided the bid come up under it) */
+describe('"Pick dates…" closed by a press outside it, tapped twice', () => {
+  const approve = (i: number) => within(lines()[i]!).getByTestId('appr-approve')
+  const open = async () => { phone(); await approvals(); tap(id('appr-pick')); go(1000); expect(maybe('appr-range')).toBeTruthy(); return [states(), steps()] }
+  /* down on one man's Approve; the list comes up, and the click falls on the other's */
+  const close = (on: () => Element = () => approve(0), then: () => Element = () => approve(1)) => {
+    const f = finger(); f.down(on()); expect(maybe('appr-range')).toBeNull(); if (f.lift(then())) f.click(then())
+  }
+  it('the second tap decides nothing on the line come up under it; one after the half second is his own', async () => {
+    const was = await open(), first = t
+    close(); expect([states(), steps()], 'the press only closes').toEqual(was)
+    go(200); tap(approve(1)); expect([states(), steps()]).toEqual(was)
+    go(600); tap(approve(1), first + 250); expect([states(), steps()], 'a third, heard late').toEqual(was)
+    tap(approve(1)); expect(lines()).toHaveLength(1)
+  })
+  it('…nor where the press was on nothing: the card beside the calendar', async () => {
+    const was = await open()
+    close(() => id('approvals-page'), () => id('approvals-page'))
+    go(200); tap(approve(1)); expect([states(), steps()]).toEqual(was)
+    go(600); tap(approve(1)); expect(lines()).toHaveLength(1)
+  })
+  it('a press that closes it and makes no click takes nothing from the next one elsewhere', async () => {
+    await open(); const one = finger(); one.down(approve(0)); one.lift(approve(1)); await beats(20)
+    go(200); tap(approve(1), t, 200, 400); expect(lines()).toHaveLength(1)
+  })
+  it('…nor a mouse\'s double click beside the calendar', async () => {
+    const was = await open(), one = finger(200, 300, true), two = finger(200, 300, true), card = id('approvals-page')
+    one.down(card); one.lift(card); one.click(card); expect(maybe('appr-range')).toBeNull()
+    go(180); two.down(approve(1)); two.lift(approve(1)); two.click(approve(1), t, 2); expect([states(), steps()]).toEqual(was)
+    go(600); const three = finger(200, 300, true); three.down(approve(1)); three.lift(approve(1)); three.click(approve(1)); expect(lines()).toHaveLength(1)
+  })
+  it('…while a second finger already down elsewhere on the list is his own', async () => {
+    await open(); const one = finger(), two = finger(200, 400), first = t
+    one.down(approve(0), first); one.lift(approve(1), first + 50); await beats(20)
+    two.down(approve(1), first + 200); two.lift(approve(1), first + 250)
+    go(700); one.click(approve(1), first + 50); expect(lines()).toHaveLength(2)
+    two.click(approve(1), first + 250); expect(lines()).toHaveLength(1)
+  })
+  it('…nor with the second finger down before the first click is heard', async () => {
+    const was = await open(), one = finger(), two = finger(), first = t
+    one.down(approve(0), first); one.lift(approve(1), first + 50); await beats(20)
+    two.down(approve(1), first + 200); two.lift(approve(1), first + 250)
+    go(700); one.click(approve(1), first + 50); expect([states(), steps()], 'the first').toEqual(was)
+    two.click(approve(1), first + 250); expect([states(), steps()], 'the second').toEqual(was)
+  })
+  it('WHAT HE MEANS: a tap elsewhere on the list at 0.2 s decides', async () => {
+    await open(); close(); go(200)
+    tap(approve(1), t, 200, 400); expect(lines()).toHaveLength(1)
+  })
+})
+
+describe('"+1 pending in JAN - DEC 27 ›", tapped twice', () => {
+  it('goes there, and not straight back by the link that came in its place; a later tap does', async () => {
+    const here = getState().period.id, there = getState().wars.find(w => w.period.id !== here)!.period
+    selectWar(there.id); expect(openDates(there.start, there.end)).toBe('set')
+    expect(setCell(HIM, there.start, 'LL')).toBe(true); selectWar(here)
+    await approvals()
+    tap(id('appr-elsewhere')); expect(getState().period.id).toBe(there.id)
+    go(200); tap(id('appr-elsewhere')); expect(getState().period.id).toBe(there.id)
+    go(600); tap(id('appr-elsewhere')); expect(getState().period.id).toBe(here)
   })
 })
 

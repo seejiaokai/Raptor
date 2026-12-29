@@ -253,6 +253,36 @@ test('on a desktop JAN then DEC: December stays at the right, its button lit', a
   expect(await stands(), 'and it stays there').toBe('12-31 month-DEC')
 })
 
+/* THE GRID STANDS STILL FROM ITS FIRST SIGHT (chat 648, 29 Dec 26). The war opened by its tab went on sliding while its year was drawn, so a
+   drag made at once over two days picked four to seven. At the year's end, where the landing cannot reach the names. */
+test('on a desktop the war opened by its tab, and at once a drag over two days: the window names those two', async ({ page }) => {
+  test.skip(isPhone(), 'a mouse’s drag')
+  /* signed in afresh, the war's today set before (app.ts login holds it at 2000), so the grid made ahead of its first visit reads it too */
+  await page.goto('/')
+  await page.waitForSelector('#luser')
+  await page.evaluate(() => (window as any).lwSetMemberToday('2026-12-29'))
+  await page.fill('#luser', 'ad'); await page.fill('#lpass', 'a')
+  await page.click('#loginForm button[type=submit]')
+  await page.waitForSelector('#vWeek .day', { state: 'attached' })
+  await page.locator('#topnav [data-page="leavewar"]').click()
+  /* the first frame in which both days are in view and his to press: no wait of its own, that is time for the grid to come to rest */
+  const days = await page.waitForFunction(() => {
+    const [a, b] = ['14', '15'].map(d => document.querySelector(`#page-leavewar [data-testid="cell-slipway-2026-12-${d}"]`))
+    if (!a || !b || !a.getBoundingClientRect().width) return null
+    const low = a.getBoundingClientRect().bottom - innerHeight + 150
+    if (low > 0) scrollBy(0, low)
+    const mid = (e: Element) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 } }
+    const p = mid(a), q = mid(b), on = (e: Element, m: { x: number; y: number }) => e.contains(document.elementFromPoint(m.x, m.y))
+    return on(a, p) && on(b, q) ? { p, q } : null
+  })
+  const { p, q } = (await days.jsonValue())!
+  await page.mouse.move(p.x, p.y); await page.mouse.down()
+  await page.mouse.move((p.x + q.x) / 2, p.y, { steps: 4 }); await page.mouse.move(q.x, q.y, { steps: 6 })
+  await page.mouse.up()
+  await expect(page.getByTestId('select-sheet')).toBeVisible()
+  await expect(page.getByTestId('sel-span')).toHaveText('14–15 Dec · 2 days')
+})
+
 /* A LANDING THAT STANDS IS MADE AGAIN AFTER EVERY REDRAW THAT MOVES THE DAYS (the fresh Fable's read, chat 648, 29 Dec 26). The
    first design made it again only after a change of rows or months: a group folded and opened again left the grid 19 px short
    of the year's end, the last day cut; the window made narrower left it 455 px short, December's last three weeks out of view. */

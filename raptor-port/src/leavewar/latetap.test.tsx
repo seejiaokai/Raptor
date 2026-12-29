@@ -163,6 +163,13 @@ describe.each(ASKS)('$name: its second press is as old as his finger', ({ open, 
     if (first || again) keyClick(button())
     nothing()
   })
+  it('WHAT HE MEANS: Space put down at 0.7 s and held into its own repeats counts once, at its lift', () => {
+    ready(); enter(button(), 0); go(700)
+    const first = keydown(button(), ' '); go(500)
+    expect(keydown(button(), ' ', t, true), 'a repeat is no press').toBe(false); go(50)
+    if (first) keyClick(button())
+    once()
+  })
   it('a tap 1 ms too soon does nothing and starts no new time: the next, on the very edge, counts', () => {
     ready(); tap(button()); go(pause - 1); tap(button()); nothing()
     go(1); tap(button()); once()

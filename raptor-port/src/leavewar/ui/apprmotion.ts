@@ -24,7 +24,7 @@ function places(page: HTMLElement) {
 }
 
 const guardNow = (): Guard => ({ until: Date.now() + GUARD, before: pressCount() })
-const tooSoon = (e: Event, g: Guard | null | undefined) => !!g && Date.now() - ageOf(e, g.before) < g.until
+const guarded = (e: Event, g: Guard | null | undefined) => !!g && Date.now() - ageOf(e, g.before) < g.until
 
 function stop(e: Event) {
   e.preventDefault()
@@ -81,8 +81,8 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       const button = e.target instanceof Element && e.target.closest('button')
       if (!button || !el?.contains(button)) return null
       const row = button.closest(ROW)
-      const refused = !button.matches('.appr-all:not(.armed)') && tooSoon(e, guards.current.get(button)) ||
-        !!row && (tooSoon(e, allRows.current) || tooSoon(e, guards.current.get(row)))
+      const refused = !button.matches('.appr-all:not(.armed)') && guarded(e, guards.current.get(button)) ||
+        !!row && (guarded(e, allRows.current) || guarded(e, guards.current.get(row)))
       return { button, refused }
     }
     function down(e: PointerEvent) {
@@ -93,16 +93,23 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     }
     function onKey(e: KeyboardEvent) {
       if (e.key !== 'Enter' && e.key !== ' ') return
+      const was = key
       key = start(e)
       if (!key) return
-      if (e.repeat && key.button.matches(controls + ', .appr-undo')) key.refused = true
+      /* a held key's repeat is no press, and takes nothing from the first: Space acts at its lift */
+      if (e.repeat && key.button.matches(controls + ', .appr-undo')) {
+        key = was?.button === key.button ? was : { ...key, refused: true }
+        return stop(e)
+      }
       if (key.refused) stop(e)
     }
     function click(e: MouseEvent) {
       const p = start(e)
       const keyboard = e.detail === 0 && key !== null
       const press = pressOf(e)
-      const refused = keyboard ? key!.refused : !!press && refusedDown.has(press)
+      /* a press begun on the note's Undo ends on that same button or does nothing: the note may go, or be replaced, while it is held */
+      const began = keyboard ? key!.button : press?.path.find(n => n.matches('button'))
+      const refused = (keyboard ? key!.refused : !!press && refusedDown.has(press)) || (!!began?.matches('.appr-undo') && began !== p?.button)
       if (keyboard) key = null
       if (!p) return
       clickMade.current = Date.now() - ageOf(e, 0)

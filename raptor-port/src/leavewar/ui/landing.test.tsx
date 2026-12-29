@@ -11,7 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.setConfig({ testTimeout: 60000 })
 import { setMemberTodayForTests } from '../engine'
-import { createWar, focusDay, getState, initStore, selectWar, setPostIn, setPostOut, setRole } from '../state/store'
+import { createWar, focusDay, getState, initStore, openDates, selectWar, setPostIn, setPostOut, setRole } from '../state/store'
 import { memoryBackend } from '../state/storage'
 import { setLwOnScreen } from '../state/screen'
 import { LeaveWarPage } from '../LeaveWarPage'
@@ -131,10 +131,10 @@ const rest = async () => {
   let was = ''
   for (let i = 0; i < 40 && was !== `${months().join()}|${wrap().scrollLeft}`; i++) { was = `${months().join()}|${wrap().scrollLeft}`; await beats(400) }
 }
-/* the event comes once the landing is made, as a browser's does (the next frame) */
 /* a finger's tap: down, up, then the click */
 const at = (x: number, y: number) => [{ identifier: 1, clientX: x, clientY: y }] as unknown as Touch[]
 const tapOn = (el: Element) => act(async () => { fireEvent.touchStart(el, { touches: at(200, 300) }); fireEvent.touchEnd(el, { touches: [] }); fireEvent.click(el) })
+/* the event comes once the landing is made, as a browser's does (the next frame) */
 const press = async (id: string, event = true) => { await act(async () => { fireEvent.click(screen.getByTestId(id)) }); if (event) await act(async () => { moved() }) }
 /* a man with nothing on any period: his row is his dates alone (`spans`: what the war shows of a man stretches his row) */
 const plainMan = (): string => {
@@ -406,6 +406,10 @@ describe('a landing that stands is made again after every redraw that moves the 
     await turn({ deltaX: -4 })
     await foldHim(false); await foldHim(true)
     expect(lastDay(), 'the wheel turned back: nothing is put back after it').not.toBe('2029-04-30')
+    /* (the grid his already: the wheel has nothing to end, and measures nothing) */
+    const width = vi.spyOn(wrap(), 'scrollWidth', 'get')
+    await turn({ deltaX: 300 })
+    expect(width, 'layout read under his wheel').not.toHaveBeenCalled()
   })
 
   it('the year\'s end: the window made narrower, then wider again: the month pressed is put back where it was asked for', async () => {
@@ -453,6 +457,38 @@ describe('a landing that stands is made again after every redraw that moves the 
     await beats(500)
     expect(offNames('2029-03-01'), 'at rest').toBeLessThanOrEqual(1)
   })
+  /* (the read of 29 Dec 26: the days had moved BEFORE this finger went down, so he aims at what he sees) */
+  it('a phone: the month still owed from the touch before: a tap at once moves nothing under itself, and the month comes back a moment after', async () => {
+    await atTheEnd('phone')
+    await act(async () => { fireEvent.touchStart(wrap(), { touches: at(200, 500) }) })
+    await foldHim(false)
+    await act(async () => { fireEvent.touchMove(wrap(), { touches: at(200, 300) }); fireEvent.scroll(document); fireEvent.touchEnd(wrap(), { touches: [] }) })
+    await beats(100)
+    expect(offNames('2029-03-01'), 'owed').toBeGreaterThan(1)
+    writes = 0
+    for (const again of [1, 2]) {
+      await act(async () => { fireEvent.touchStart(wrap(), { touches: at(200, 300) }); fireEvent.touchEnd(wrap(), { touches: [] }) })
+      expect(writes, `before the click of tap ${again}`).toBe(0)
+      await beats(100)
+    }
+    await beats(700)
+    expect(offNames('2029-03-01'), 'at rest').toBeLessThanOrEqual(1)
+    /* …and paid: the next tap gives the landing back as it lifts, as ever */
+    await foldHim(true, tapOn)
+    expect(offNames('2029-03-01'), 'nothing owed').toBeLessThanOrEqual(1)
+  })
+  it.each(['lifted', 'taken over'])('a phone: his finger on the row of a man who goes: the element is gone, its touch %s all the same', async how => {
+    await atTheEnd('phone')
+    const cell = wrap().querySelector(`[data-testid="row-${wideMan}"] td:last-of-type`)!
+    await act(async () => { fireEvent.touchStart(cell, { touches: at(200, 300) }) })
+    await foldHim(false)
+    expect([cell.isConnected, offNames('2029-03-01') > 1]).toEqual([false, true])
+    await act(async () => { (how === 'lifted' ? fireEvent.touchEnd : fireEvent.touchCancel)(cell, { touches: [] }) })
+    if (how === 'lifted') { expect(offNames('2029-03-01'), 'given back at the lift').toBeLessThanOrEqual(1); return }
+    writes = 0
+    await foldHim(true, tapOn); await foldHim(false, tapOn); await beats(700)
+    expect(writes, 'the browser took it: the grid is his').toBe(0)
+  })
   it('a phone: a finger that goes sideways, a touch the browser takes over, two fingers: the grid is his, and nothing is written after', async () => {
     const roads: [string, () => void][] = [
       ['sideways', () => { fireEvent.touchStart(wrap(), { touches: at(200, 300) }); fireEvent.touchMove(wrap(), { touches: at(188, 300) }); fireEvent.touchEnd(wrap(), { touches: [] }) }],
@@ -483,7 +519,6 @@ describe('a landing that stands is made again after every redraw that moves the 
     } finally { vi.unstubAllGlobals() }
   })
 
-  /* his rule of 19 Aug 26: a row stands while its man is there (the host's point) */
   /* THE BOTTOM BAR IS BROUGHT IN BY THE BROWSER TOO, when the year gets shorter: its scroll event is no drag of his */
   it('the year\'s end: the bottom bar\'s own scroll, standing where the grid does, leaves the landing; his drag of it ends it', async () => {
     TALL = true
@@ -500,6 +535,7 @@ describe('a landing that stands is made again after every redraw that moves the 
     expect(firstDay(), 'and there it stays').toBe('2029-01-01')
   })
 
+  /* his rule of 19 Aug 26: a row stands while its man is there (the host's point) */
   it('a window made wider until the next month shows: a man posted in from that month has his row at once, and none when it is narrow again', async () => {
     setMemberTodayForTests('2026-12-28')
     screenOf('desktop', 800)
@@ -553,6 +589,49 @@ describe('his finger on the grid ends the jump\'s own time', () => {
     expect(drawn(wideMan), 'his row went at the scroll\'s rest').toBe(false)
     expect(writes, 'writes under his finger').toBe(0)
   })
+})
+
+/* A LANDING IS ITS PERIOD'S (the read of 29 Dec 26): it keeps the lit month by its number in the year, and a squadron's war loaded in another's place asks
+   for no day. 142 on AUG, then 149, whose year begins in April: the eighth button, NOV, was lit over August */
+describe('another squadron\'s war in place of this one', () => {
+  const world = (unit: string, start: string, open = '') => {
+    const b = memoryBackend()
+    initStore(b, { unit }); setRole('admin')
+    expect(createWar(unit, start, '2029-12-31')).toBe('created')
+    selectWar(getState().wars.find(w => w.period.name === unit)!.period.id)
+    if (open) expect(openDates(open, '2029-10-31')).toBe('set')
+    return b
+  }
+  const load = (b: ReturnType<typeof world>, unit: string) => act(async () => { initStore(b, { unit, started: true, keepListeners: true }); setRole('admin') })
+  it.each([
+    ['its year from April: today', '2029-04-01', '', '2029-08-05', 'month-AUG'],
+    ['its year from April, open from 10 September', '2029-04-01', '2029-09-10', '2029-09-10', 'month-SEP'],
+    ['the same year: the grid stays where he was', '2029-01-01', '2029-09-10', '2029-08-01', 'month-AUG'],
+  ])('a phone, AUG pressed, 149 picked, %s', async (_what, start, from, day, month) => {
+    setMemberTodayForTests('2029-08-05')
+    screenOf('phone', 402)
+    const other = world('u149', start, from)
+    world('u142', '2029-01-01')
+    await open()
+    await press('month-AUG'); await rest()
+    expect([firstDay(), lit()]).toEqual(['2029-08-01', 'month-AUG'])
+    await load(other, 'u149')
+    expect([firstDay(), lit()], 'at once').toEqual([day, month])
+    await act(async () => { moved() }); await rest()
+    expect([firstDay(), lit()], 'at rest').toEqual([day, month])
+  }, 30000)
+  it('…and picked on Approvals: back on the grid, the same', async () => {
+    setMemberTodayForTests('2029-08-05')
+    screenOf('phone', 402)
+    const other = world('u149', '2029-04-01', '2029-09-10')
+    world('u142', '2029-01-01')
+    await open()
+    await press('month-FEB'); await rest()
+    await press('lw-tab-approvals', false)
+    await load(other, 'u149'); await beats(300)
+    await press('lw-tab-grid', false); await rest()
+    expect([firstDay(), lit()]).toEqual(['2029-09-10', 'month-SEP'])
+  }, 30000)
 })
 
 /* the second tap of a double tap is eaten as it lands, its touchstart with it; a finger trembles, and its touchmove was heard alone */

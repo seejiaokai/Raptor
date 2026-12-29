@@ -62,7 +62,7 @@ import { bidsReader, inputById, inputHours, restoreAbsencesOf, warUnitOn, warNot
 import { askApprStep, lwPage } from '../leavewar/ui/lwnav'
 import { addedLeaveHours, barsWrite, isLeaveCode, isSickCode, notation, overlaps, recContribs, requestWin, warHolding, winsOf, type Contrib, type RequestRec, type Win } from '../leavewar/engine'
 import { dm, onMedical, typeLabel } from '../leavewar/inputgate'
-import { inputDates, warCodeOf, warCounts, type InputRead } from '../leavewar/absences'
+import { inputDates, inputWindow, warCodeOf, warCounts, type InputRead } from '../leavewar/absences'
 import { DATES, inputCoversDate, isSansAvail, namedOf } from '../engine/inputs'
 import { UNIT_ROW_PREFIXES, GRANT_PFX, UNIT_PFX, UNITPLACE_PFX, PLACE_PFX } from './units-model'
 import { noticeDay, noticeLeftBell, isAcctNotice, isPlanLine, isSqInpLine, NOTICES, type Notice } from './notices'
@@ -131,9 +131,15 @@ function lwLandingOf(entry: UndoEntry, offWar = false, dir?: 'undo' | 'redo'): W
   /* THE FIRST DAY THE STEP CHANGES, of waiting bids, OIL given and approved leave alike, whatever order it wrote them in (29 Dec
      26: a two-day leave approved, undone and approved again was written last day first, and its Undo brought the 13th to the
      names with the 12th behind them). `back` — the step puts something on that day: those come before days it only empties, so
-     what was moved is met where it returns to. What stands there both before and after is no part of it. */
+     what was moved is met where it returns to. What stands there both before and after is no part of it, OVER THE WHOLE STEP: a leave
+     cut in two gives its last part a record of its own, whose days had not changed (Redo of a Delete in the middle landed on the
+     first of them). The same day is the same man's, kind and hours. */
   const days: (WarLanding & { back: boolean })[] = []
   let first: WarLanding | null = null
+  const ofWar = (ch: Change) => ch.collection === 'inputs' && (!!entry.type?.startsWith('lw.') || entry.scope?.module === 'inputs')
+  const leaveDay = (value: unknown, date: string) => { const r = value as InputRead; return JSON.stringify([namedOf(r).map(n => n.p), date, r.type, inputWindow(r)]) }
+  const daysOf = (which: 'before' | 'after') => new Set(entry.forward.filter(ofWar).flatMap(ch => [...side(ch[which]).dates].map(d => leaveDay(ch[which], d))))
+  const stoodBefore = daysOf('before'), standsAfter = daysOf('after')
   const puts = (ch: Change) => dir === 'undo' ? [ch.before, ch.after] : dir === 'redo' ? [ch.after, ch.before] : [null, null]
   for (const ch of entry.forward) {
     const [to, from] = puts(ch)
@@ -150,7 +156,7 @@ function lwLandingOf(entry: UndoEntry, offWar = false, dir?: 'undo' | 'redo'): W
       const award = (ch.after ?? ch.before) as { date?: string; personId?: string } | null
       if (award?.date && /^\d{4}-\d{2}-\d{2}$/.test(award.date)) days.push({ date: award.date, person: award.personId || null, back: !!to })
     }
-    if (ch.collection !== 'inputs' || !(entry.type?.startsWith('lw.') || entry.scope?.module === 'inputs')) continue
+    if (!ofWar(ch)) continue
     /* LEAVE APPROVED ON THE WAR IS AN INPUT (the one absence record — no `lw.cell` is left for it). With Balances left
        up, Undo of an Auto-approval from another page came forward on Balances, the day undone never shown (walker C
        of [LW-RETURN-KEEPS-SEARCH]'s re-walk, 11 Dec 26, D672). Ask for the earliest day covered on just one side of
@@ -161,7 +167,7 @@ function lwLandingOf(entry: UndoEntry, offWar = false, dir?: 'undo' | 'redo'): W
     const before = side(ch.before), after = side(ch.after)
     for (const [own, other] of [[before, after], [after, before]]) {
       for (const date of own.dates) {
-        if (!other.dates.has(date)) days.push({ date, person: own.person, back: !!dir && (dir === 'undo') === (own === before) })
+        if (!other.dates.has(date) && !(own === before ? standsAfter : stoodBefore).has(leaveDay(own === before ? ch.before : ch.after, date))) days.push({ date, person: own.person, back: !!dir && (dir === 'undo') === (own === before) })
         if (offWar && (!first || date < first.date)) first = { date, person: own.person }
       }
     }
