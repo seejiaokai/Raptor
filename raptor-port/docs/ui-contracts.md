@@ -5657,7 +5657,7 @@ Three things stay decided:
   before. The words are one source: `ui/oilwait.ts WAIT_WORDS` / `CHANGED`, `ui/reqdoor.ts UNMARKED`.
 - **The four open points settled as recommended (owner D865, 15 Oct 26):** the ⓘ mark's words stay; the list a load opens is the day's whole open list; "Switch to this plan" gets the load's short note and list (built 15 Oct 26 — the bullet below); with the bar up, "Answer OIL" un-cancels at once where nothing is left to ask.
 - **An input is on every plan of its day, or on none (D4781, D4783; built 29 Dec 26).** **To be built his way (D4785, 29 Dec 26), in place of the placing at a pick told below:** each plan
-  is saved whole, its order too, and a pick pastes it as saved; an input's change is made on every plan of the day as it happens. Picking a plan never changes whether a meeting or any
+  is saved whole, its order too, and a pick pastes it as saved; an input's change is written on every other plan of the day as the live plan is left. Picking a plan never changes whether a meeting or any
   other input is on: filed or accepted, its row stands on the plan coming in, though the plan was parked before it; rejected, deleted, under
   Unavailable or moved to another day, it stands on none. The pick and the 👁 look at a plan share one body, `engine/drafts.ts dayFromPlan`
   (`inputsAsLive`): the row comes in as it stands on the live day, under the same row id, at a place that gives no list an "order changed"
