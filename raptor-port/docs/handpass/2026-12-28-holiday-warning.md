@@ -143,6 +143,10 @@ Medium risk (D4341): one Astra and one fresh Opus a round, blind to each other a
 
 **The phone turned (the Opus's find in round 6), measured by the host in the real app** (`D:/raptor-work/639/build/turn2.txt`, `turn3.txt`): a holiday kept waiting while a 402 x 700 phone is on its side, the phone turned upright, the form swiped to its very end and a date tapped: the dates drop 121 px. Save stays; at 874 high, or without that swipe, nothing moves. By D4597 no code of it was touched: it is put to him.
 
+**The same, CURED (chat 651, 29 Dec 26; his word: before it goes live).** By D4597 a fresh Opus and a fresh Astra designed it blind, both on extra thinking, and gave one rule: what is said lies over the form and takes no room in it; one figure is kept, the tallest message yet (`docs/superpowers/plans/2026-12-29-holiday-form-turn-designs.md`). Built in `6ccc99e8ec`, red first: the browser test "a phone turned while a holiday waits" failed by 121 px on both roads that end upright, and passes with the phone turned both ways and back. Measured on the same road at 700 and 874 high (`D:/raptor-work/651/look/t-chromium.txt`, `t-webkit.txt`): 19 January stands at 254 before and after the tap in Chromium, at 260 in the iPhone's engine. "Keep editing" and the keyboard's lift (`kbscroll.ts keptClear`) count what hangs there.
+
+**NEW, found by the Opus's design and measured by the host: a computer's scroll bar.** At 1536 x 864 with the bars showing, the amber box brought the bar and Save slid 15 px to the left, the dates 4 to 6 (D4741). Test browsers hide their bars, so no walk had seen it (lesson 6 of the order's §7.11 says to show them). Cured in `277cbab900`, red first: the form keeps one width, 351 px, the bar's 15 beside it; the form is 3 px narrower on a computer, a phone untouched.
+
 **Set aside, with a test that says so:** a short form that is none ("#") does not silence the green line: it is one box to put right, and the same Save goes through a moment later on the same days.
 
 ## 9. Not walked, and why
