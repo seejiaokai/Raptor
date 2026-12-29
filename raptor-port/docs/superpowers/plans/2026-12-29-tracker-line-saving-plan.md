@@ -2,7 +2,7 @@
 
 29 Dec 26, written by Opus (chat 654); its linking part rewritten twice, the second time on 30 Dec 26 (chat 665) to a fresh Astra's design. No app code is changed yet. His choice: A, two steps (D4676). This is the first step's own plan. The second, where the app shows what a joined line would link and the person drawing ticks, is designed after it. Tier FULL, high risk (saved data).
 
-**STOPPED, NOT TO BE BUILT (30 Dec 26).** The linking (§3) failed its read by a fresh Astra and a fresh Opus: a line can still be drawn and link nothing where the picture shows the pair, now because a plain line joined to another keeps the way it ran before its event was moved past it. By D4597 he is told, and which way on is his to choose; no third redesign without his word. The saving half (§2) held. The reports: `D:/raptor-work/665/readers/`; what the host pressed: the chat block in `HANDOFF.md`.
+**His go, 30 Dec 26 (D4677): §3 is written afresh to the way he reads a chart, the arrow first, then the chart's last event, no height; two fresh readers check it; if it fails, §2 alone is built and lines link as today.** **STOPPED, NOT TO BE BUILT (30 Dec 26).** The linking (§3) failed its read by a fresh Astra and a fresh Opus: a line can still be drawn and link nothing where the picture shows the pair, now because a plain line joined to another keeps the way it ran before its event was moved past it. By D4597 he is told, and which way on is his to choose; no third redesign without his word. The saving half (§2) held. The reports: `D:/raptor-work/665/readers/`; what the host pressed: the chat block in `HANDOFF.md`.
 
 Three documents, in this order where they differ:
 1. **This plan.**
