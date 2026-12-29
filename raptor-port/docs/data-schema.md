@@ -605,14 +605,15 @@ none.
 (`logAction`) can carry two optional fields. `pl` names the place. Where the displayed `from` and `to` need more detail,
 **`did`** (28 Dec 26, D4597): what the line's step did to each day that is out, by calendar day, on the first line kept of the step
 alone: `at`, each place that changed as `[before, after]` (a row there or not, a part of a box, how many times a person stands on a
-place, a warning hidden or not), `of`, each list whose lines or order changed, `{ lines, was, now }`: each line once, and the two lists as
+place, who stands in a place on a row that ALL or ALL AVAIL came to or left, since 29 Dec 26, a warning hidden or not), `of`, each list whose lines or order changed, `{ lines, was, now }`: each line once, and the two lists as
 places in `lines` (for the day's notes also `nid:<di>`, their ids in the same order: two can read the same); and with several plans on the day, `park`, `{ <ticket>: <lineId> }`, for each plan the step set aside the line that had
 put it in ('' none, '?' not known), and `put`, `{ of: <ticket>, base?, vs?, back? }`, the plan it brought in and what that plan already differed by
 from the day that went out (as `at` and `of`): `vs` the issue it was measured against (0 the Original), `back` the same for each older issue it was set aside before, for an
 amendment can be taken back. "To go out" names a change's maker from it
 (`src/engine/waiting.ts DayDid`). A day in it that does not read whole is dropped on load, and names nobody.
-**Two values of `pl` say what the words cannot** (29 Dec 26, D4780): `lines:<n>,<n>,…` on a change to a wave's In-time or Traffic lines, for each line there is now the place it stood at before (-1 a new
-one), as the control that touched it knows; and `person:days` on a Quals or posting line that changes from when a person is SANS or posted out, with `pv` the runs of days before and after, `{ san, archived }`, each `[from, to]`
+**Three values of `pl` say what the words cannot** (29 Dec 26, D4780): `lines:<n>,<n>,…` on a change to a wave's In-time or Traffic lines, for each line there is now the place it stood at before (-1 a new
+one), as the control that touched it knows; a sort of a wave names the In-time lists it moved, `order:intimes.<wave>`, by which "To go out" knows it for a sort,
+which keeps lines that read the same in their own order (a drag is never named so); and `person:days` on a Quals or posting line that changes from when a person is SANS or posted out, with `pv` the runs of days before and after, `{ san, archived }`, each `[from, to]`
 ('' no end). A line kept before has neither, and "To go out" says "earlier" where it needed one.
 `pv` holds the underlying values as two strings, `[before, after]`. `elogLoad` keeps both fields on the same line.
 
