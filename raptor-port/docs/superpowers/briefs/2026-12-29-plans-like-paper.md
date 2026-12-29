@@ -11,3 +11,5 @@ Before it, the same evening: *"Ok let me know what's the problem in simple terms
 that one change is made on every sheet of that day at that moment, in the way it is made on the live one. The pick has nothing left to guess.
 
 **His yes** (29 Dec 26, 19:31, to chat 650): *"Yes"*, to "Shall I build it your way, with meeting changes made on every plan's sheet straight away, if Opus's test finds nothing that breaks it?"
+
+**The test his yes waited for** (29 Dec 26, 20:29; `2026-12-29-plans-like-paper-design-opus.md`): the sheets hold, a pick is a paste. **One thing broke: writing a meeting's change on the other sheets at each press** (five places, among them a deletion undone after two picks, and a template). Written on all of them together **at the moment the live plan is left** (another plan picked, or the plan copied), it holds: 180 random rounds, 5,914 picks. Nobody sees another sheet before that but by the look, which works out the same. PUT TO HIM at the handoff, before anything is built.
