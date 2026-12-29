@@ -1,0 +1,618 @@
+[BROUGHT-BACK-ROWS] and [COMMON-ORDER-SILENT]: the first Astra's finds 1 to 5 of its read of the mends, as it wrote them, and its failing tests, 29 Dec 26. Each pressed by the host on the live app's code too: red there as well.
+Several test files in one: cut at the marks and put each in raptor-port/src/zz-reader/ to run it.
+
+### 1. The Common Programme can change without a pending item
+
+**Older · unusual order of presses · affects the next published amendment.**
+
+1. Saber files Review and Lunch for different people at 09:00.
+2. He makes Plan B and moves Review below Lunch on the Ground Programme.
+3. He changes both meetings to ALL AVAIL. They now appear on the Common Programme, Lunch first.
+4. He publishes Friday.
+5. Hunter picks Plan A. The Common Programme now shows Review first.
+6. The count is zero. The list is empty.
+7. Hunter changes an unrelated programme time and publishes the amendment.
+
+The amendment contains the reversed meetings. The original published version remains intact.
+
+I reproduced this with **both ALL and ALL AVAIL**, including the rendered week, plan preview, Undo, Redo and the issued versions.
+
+**Cause.** `engine/drafts.ts`, `inputsAsLive`, treats a manually arranged Ground list as authority over the positions of every input. That includes meetings which have since moved to the Common Programme.
+
+`ui/html.ts`, `commonOrder`, uses stored position to settle equal starts. Meanwhile `engine/canonical.ts` at line 251, `engine/units.ts` at line 193 and `engine/drafts.ts` at line 644 exclude these meetings from Ground order comparisons. The Common Programme comparison does not include their relative places either.
+
+**Exact fix.**
+
+1. In `inputsAsLive`, classify each incoming input using its **current** row and `onCommon`.
+2. Preserve the plan's manual places only for rows still drawn on Ground.
+3. For Common Programme inputs, populate their positions in the live day's sequence, including tied and missing starts. Preserve the programme's own rows.
+4. Use that same resulting sequence in the preview and pick.
+5. Add a comparison of the displayed Common Programme input sequence to the pending comparison, covering surviving pairs whose reversal their times do not explain. Use the same sequence for the history and order attribution readers.
+6. Check both placeholder choices through amendment and withdrawal.
+
+**Failing proofs** — `common.test.tsx:53` and `shown.test.tsx:47`.
+
+```text
+FAIL  week and version show two allavail meetings switching invisibly
+FAIL  week and version show two all meetings switching invisibly
+
+issued:
+- LUNCH, REVIEW
++ REVIEW, LUNCH
+
+picked:
+  lines: []
+  n: 0
+- LUNCH, REVIEW
++ REVIEW, LUNCH
+```
+
+FIND 1 | TODAY | Hunter signed in ; Friday Scheduler Board, Common Programme ; pick Plan A then amend an unrelated time ; meetings reverse with zero pending and go out reversed | D99, D955, D4165, D4167, D4782
+
+### 2. A replacement on a restored meeting disappears when the original input becomes another person's leave
+
+**Older · unusual order of presses · hides a person's change.**
+
+1. Saber publishes Review for Nomad.
+2. Hunter edits that input into all-day LL for Zulu.
+3. He loads the original published Friday. Review returns as a scheduler-owned row with Nomad.
+4. Kestrel replaces Nomad on that row with Pixel.
+
+The list still shows only Hunter's two changes concerning leave. Pixel is on the restored programme but absent from the list.
+
+Typing a remark adds one item. Pixel still has no item. I published the amendment and verified that Pixel was on the issued row.
+
+The corresponding case with leave still assigned to Nomad passes.
+
+**Cause.** `engine/penditems.ts`, `pendItemsOf`, lines 49–57, hands the input's people to `engine/units.ts`, `people`. Lines 326–334 there collect the row identifiers of live inputs from **either** side of the comparison and remove those places from both sides.
+
+The issued meeting was a live input. Its restored row retains the same identifier. Consequently, the comparison removes the restored row's people too, even though the input now describes a different commitment.
+
+Mend 3 separates the row's words. Its people take a different route.
+
+**Exact fix.**
+
+1. In `pendItemsOf`, identify the case where an issued input row survives on the working day as `kept`, while its input still has a separate record change.
+2. Pass that surviving row's identifier alongside the input-person comparison.
+3. In `units.people`, retain that row's people on **both** sides of the row comparison. Continue comparing the input's people separately.
+4. Pair the restored row's replacement using its own place and identifiers. Give it its own jump target and history attribution.
+5. Keep the present suppression for an ordinary live row whose input already explains its people.
+6. Test the contrasting cases of unchanged input holder, changed holder, deleted input and return to an ordinary live meeting.
+
+**Failing proof** — `again.test.tsx:60`.
+
+```text
+FAIL  crew on a kept row, input now leave
+
+- Expected [3, 4]
++ Received [2, 3]
+```
+
+The issued-row assertion for Pixel passed before this failure.
+
+FIND 2 | TODAY | Kestrel signed in with planning access ; Friday Ground Programme ; replace Nomad with Pixel on the restored meeting ; Pixel appears on the programme and amendment but has no pending line | D99, D363, D4165, D4166, D4782
+
+### 3. Undo of a plan pick can hide a restored row's remark
+
+**Older · unusual order of presses · loses the row's identity and hides a published change.**
+
+This is the most important failure I found involving two rows of the same input.
+
+1. Saber files Review for Friday, makes another plan and publishes Friday.
+2. Hunter moves Review to the following week.
+3. He loads the original Friday and writes “meet in room 7” on the brought-back row.
+4. He moves the live meeting to Thursday of the current week. Friday retains the brought-back row.
+5. Friday correctly reads two pending — the meeting has left Friday, and the remark has changed.
+6. He picks the other Friday plan and presses Undo.
+7. Friday's row and remark return. The count is now one. The remark has disappeared from “To go out”.
+8. He publishes the amendment. It contains “meet in room 7”.
+
+I also reproduced the hidden remark with the live meeting on **Saturday**.
+
+**Cause.** `engine/overlay.ts`, `landedRid` and `landRequests`, generate an identifier for an automatically placed meeting using the identifiers currently occupied in the week. `state/holderbase.ts`, `rederive`, works the week out again after the plan pick.
+
+Before the pick, Friday holds the original identifier and Thursday has the alternative ending `x2`. Removing Friday's row frees the original identifier. Thursday takes it. On Undo, `state/sched-commit.ts`, `keepIdsOnTheirDays`, protects the identifier already held elsewhere. Friday receives a newly minted identifier.
+
+The pending comparison can no longer match Friday's restored row to its issued row. `engine/penditems.ts`, `inputItems`, folds the resulting whole-row difference into the input's departure. Mend 3's protection for changes within the row is bypassed.
+
+**Exact fix.**
+
+1. Before `rederive` constructs the week's new view, collect the existing automatically placed rows by day and input identifier, with their current row identifiers.
+2. Pass those placements into `viewOfWeek` and `landRequests`.
+3. For a meeting that remains on the same day, reuse its previous identifier if free and valid. Generate a new identifier only for a genuine new landing or collision.
+4. Retain the existing reservation of identifiers held by the saved week. In particular, removing another day's restored row must never opportunistically rename a continuing landing.
+5. In the pending comparison, match an unambiguous issued-to-restored row of the same input before collapsing additions and removals. Compare its own fields and people.
+6. Test both weekday directions, Undo, Redo, a further pick, reload and the issued amendment. Assert the identifiers as well as the visible count.
+
+**Failing proofs** — `return.test.tsx:74,78,93`.
+
+```text
+Before Undo:
+  n: 2
+  REVIEW · Remarks · here · Hunter
+  Nomad · Review · no longer on this day · Hunter
+
+After Undo:
+  n: 1
+  Nomad · Review · no longer on this day · Hunter
+
+- Expected { count: 2, hand: ["Hunter"] }
++ Received { count: 1, hand: [] }
+```
+
+The amendment's remark assertion passed on both Thursday and Saturday cases.
+
+FIND 3 | TODAY | Hunter signed in ; Friday Scheduler Board with a restored meeting and its live meeting on another day ; pick the other Friday plan and Undo ; the remark returns on screen but disappears from the count and list, then goes out | D98, D99, D363, D4165, D4782
+
+### 4. Restoring a shared meeting can silently reverse its people
+
+**Older · ordinary use of a shared input and a version load.**
+
+1. File Review by selecting Pixel before Nomad.
+2. Publish the meeting. Its people are displayed alphabetically, Nomad followed by Pixel.
+3. Delete the input and load the published version.
+4. The restored row now shows Pixel followed by Nomad.
+5. Only the deletion is counted.
+6. Add a remark and amend. The reversed people appear in the amendment.
+
+The person ordering changed merely because the row became scheduler-owned.
+
+**Cause.** `engine/grouprows.ts`, `rowPeopleDrawn`, alphabetises a live shared row and displays a `kept` row in stored order. `engine/drafts.ts`, `markKept`, changes that status without carrying over the displayed order.
+
+The stored people remain identical, so the early equality check in `engine/units.ts`, `people`, sees no change.
+
+**Exact fix.**
+
+1. When `markKept` converts a previously live row, obtain its issued displayed people using `rowPeopleDrawn` before changing its status.
+2. Write that sequence into the new scheduler-owned row's primary and additional places, preserving each person's associated information.
+3. Leave already scheduler-owned rows in their own saved order.
+4. Use the same conversion in the actual load and `dayAsLoadLeaves`, which calculates the discard confirmation.
+5. Compare displayed sequences across the live-to-restored boundary so an actual remaining difference cannot go unreported.
+
+**Failing proof** — `around.test.tsx:44`.
+
+```text
+FAIL  a restored row carries the issued sequence of names or says it changed
+
+Expected: 2
+Received: 1
+```
+
+The test permits either preserving the issued order or reporting the changed order. The current implementation does neither.
+
+FIND 4 | TODAY | Saber signed in ; Friday Ground Programme ; delete a shared meeting and load its issued version ; its people reverse without an order item and remain reversed in the amendment | D98, D99, D363, D4165, D4782
+
+### 5. Typing a remark makes a genuine people reorder disappear
+
+**Older · ordinary editing once the row has been restored.**
+
+1. Publish Review with Nomad and Pixel already in displayed order.
+2. Delete the input and restore its row.
+3. Drag one person onto the other using the actual seat-swap control.
+4. The count becomes two. The deletion and reorder are both counted.
+5. Type “room 2” in the remark.
+6. The count stays at two. The remark takes the reorder's place in the list.
+
+Both the new order and the remark go out.
+
+**Cause.** `engine/canonical.ts`, `inputRowIds`, identifies a row as an input's when it was live on either compared day. `engine/units.ts`, `people`, line 359, suppresses its order change when another aspect of that row already has a line.
+
+That suppression relies on the people being displayed alphabetically. A restored row is displayed in the scheduler's order.
+
+**Exact fix.**
+
+1. Keep a common place identifier for matching the people across both days.
+2. Separately determine whether the **current** row is a live alphabetically displayed input.
+3. Apply the special suppression only to an order invisible on the relevant displayed rows.
+4. For the restored row compare the displayed people using the ordinary crowd-reorder rule, independently of remarks, times and marks.
+5. Preserve the reorder line when its people stay reversed and remove it when their order is restored.
+6. Test a swap alone, then with a remark, then with a time, followed by Undo and amendment.
+
+**Failing proof** — `shown.test.tsx:69`.
+
+```text
+FAIL  kept shared meeting with two people reversed then words
+
+- Expected [2, 3]
++ Received [2, 2]
+
+Actual remaining lines:
+REVIEW · Remarks · room 2 · Saber
+Review · 2 people · on the programme → deleted · Hunter
+```
+
+FIND 5 | TODAY | Saber signed in ; restored shared meeting on Friday ; swap its two people and type a remark ; the reorder line disappears although the new order goes out | D99, D363, D4165, D4782
+
+===== FILE common.test.tsx =====
+// @vitest-environment jsdom
+import { expect, it } from 'vitest'
+import { useMsqWorld, PID, signOut } from '../test-support/msq-world'
+import { accept, amend, as, copyPlan, file, FRI, friday, load, meeting, moveTo, plainDay, plan, publish, redBox, remove, said, save, seat, settle, two, type, useFriday, version, whoFor, withdraw } from '../test-support/waiting-doors'
+import { press, arrow } from '../test-support/waiting-kit'
+import { dayShownPendCount, dayPendingItems, daySnapOf, daySigned, dayDiscardCount } from '../engine/publish'
+import { globalRedo, globalUndo } from '../undo/timeline'
+import { drawnGround } from '../engine/units'
+import { dayHTML, withDaySnap } from '../ui/html'
+import { loadWeek } from '../state/store'
+import { elogLoad } from '../engine/editlog'
+useMsqWorld(); useFriday()
+const raw=()=>friday().ground as any[]
+const names=()=>drawnGround(friday()).map(g=>g.prog)
+const idx=(p:string)=>raw().findIndex(g=>g.prog===p)
+const count=()=>dayShownPendCount(FRI)
+const text=async(p:string,k:string,v:string)=>{expect(idx(p)).toBeGreaterThanOrEqual(0);await type('gr:4.'+idx(p)+'.'+k,v)}
+const add=async(p:string,t='09:00')=>{
+  press({gradd:'4'}); await settle()
+  const i=raw().length-1
+  await type('gr:4.'+i+'.prog',p)
+  if(t){await type('gr:4.'+i+'.str',t);await type('gr:4.'+i+'.end','10:00')}
+  expect(names()).toContain(p)
+}
+const look=(id:string)=>{let seen:any;withDaySnap(FRI,'d:'+id,()=>{seen=names()});return seen}
+const down=async(p:string,q:string)=>{arrow('mv:g.4.'+idx(p),'mv:g.4.'+idx(q));await settle();expect(friday().gman).toBeTruthy()}
+const undo=async()=>{expect(globalUndo().ok).toBe(true);await settle()}
+const redo=async()=>{expect(globalRedo().ok).toBe(true);await settle()}
+const away=async()=>{loadWeek('20/07/2026');await settle();loadWeek('13/07/2026');await settle();elogLoad()}
+
+const visible=()=>{
+ const h=String(dayHTML(4,false,false))
+ const pair=['LUNCH','REVIEW'].map(t=>({t,at:h.lastIndexOf('>'+t)})).sort((x,y)=>x.at-y.at)
+ expect(pair[0].at).toBeGreaterThanOrEqual(0)
+ return pair.map(x=>x.t)
+}
+const snap=(id:string)=>{let found:any;withDaySnap(4,id,()=>{found=visible()});return found}
+it.each(['allavail','all'])('week and version show two %s meetings switching invisibly',async person=>{
+ plainDay();as('saber',7);await file(['pike']);await file(['badger'],'Lunch')
+ const {a,b}=await two()
+ await down('REVIEW','LUNCH')
+ await save({},'Review',[person]);await save({},'Lunch',[person])
+ await publish();const v=version(),first=snap(v)
+ expect(first).toEqual(['LUNCH','REVIEW'])
+ as('hunter',8)
+ const peek=snap('d:'+a)
+ await plan(a);const after=visible()
+ expect(after).toEqual(peek)
+ const picked={n:count(),lines:said(),after,old:snap(v)}
+ await undo();expect(visible()).toEqual(first);await redo();expect(visible()).toEqual(after)
+ await type('ap:4.0.str','05:55');expect(count()).toBe(1);expect(await amend()).toBe(true)
+ const issued=snap(version());expect(snap(v)).toEqual(first)
+ expect({picked,issued}).toEqual({picked:{n:0,lines:[],after:first,old:first},issued:first})
+})
+
+===== FILE shown.test.tsx =====
+// @vitest-environment jsdom
+import { expect, it } from 'vitest'
+import { useMsqWorld, PID, signOut } from '../test-support/msq-world'
+import { accept, amend, as, copyPlan, file, FRI, friday, load, meeting, moveTo, plainDay, plan, publish, redBox, remove, said, save, seat, settle, two, type, useFriday, version, whoFor, withdraw } from '../test-support/waiting-doors'
+import { press, arrow } from '../test-support/waiting-kit'
+import { dayShownPendCount, dayPendingItems, daySnapOf, daySigned, dayDiscardCount } from '../engine/publish'
+import { globalRedo, globalUndo } from '../undo/timeline'
+import { drawnGround } from '../engine/units'
+import { dayHTML, withDaySnap } from '../ui/html'
+import { loadWeek } from '../state/store'
+import { elogLoad } from '../engine/editlog'
+useMsqWorld(); useFriday()
+const raw=()=>friday().ground as any[]
+const names=()=>drawnGround(friday()).map(g=>g.prog)
+const idx=(p:string)=>raw().findIndex(g=>g.prog===p)
+const count=()=>dayShownPendCount(FRI)
+const text=async(p:string,k:string,v:string)=>{expect(idx(p)).toBeGreaterThanOrEqual(0);await type('gr:4.'+idx(p)+'.'+k,v)}
+const add=async(p:string,t='09:00')=>{
+  press({gradd:'4'}); await settle()
+  const i=raw().length-1
+  await type('gr:4.'+i+'.prog',p)
+  if(t){await type('gr:4.'+i+'.str',t);await type('gr:4.'+i+'.end','10:00')}
+  expect(names()).toContain(p)
+}
+const look=(id:string)=>{let seen:any;withDaySnap(FRI,'d:'+id,()=>{seen=names()});return seen}
+const down=async(p:string,q:string)=>{arrow('mv:g.4.'+idx(p),'mv:g.4.'+idx(q));await settle();expect(friday().gman).toBeTruthy()}
+const undo=async()=>{expect(globalUndo().ok).toBe(true);await settle()}
+const redo=async()=>{expect(globalRedo().ok).toBe(true);await settle()}
+const away=async()=>{loadWeek('20/07/2026');await settle();loadWeek('13/07/2026');await settle();elogLoad()}
+
+import {commonOrder} from '../ui/html'
+import {rowPeopleDrawn} from '../engine/grouprows'
+import {setDrag,applyDrop} from '../ui/drag'
+const common=(d:any)=>commonOrder(d.allhands||[],d.ground).filter(x=>x.k==='g').map(x=>x.x.prog)
+it('common programme has no grip of its own', async()=>{
+ plainDay();as('saber',7);await file(['pike']);await file(['badger'],'Lunch')
+ const {a,b}=await two()
+ await down('REVIEW','LUNCH')
+ await save({},'Review',['allavail']);await save({},'Lunch',['allavail'])
+ const first=common(friday())
+ expect(first).toEqual(['LUNCH','REVIEW'])
+ await publish()
+ as('hunter',8);await plan(a)
+ const picked={visible:common(friday()),n:count(),lines:said()}
+ await type('ap:4.0.str','05:55');expect(await amend()).toBe(true)
+ const issued=common(daySnapOf(4,version())!.d)
+ expect({picked,issued}).toEqual({picked:{visible:first,n:0,lines:[]},issued:first})
+})
+const ppl=()=>rowPeopleDrawn(friday(),4,idx('REVIEW')).map(x=>x.id)
+it('kept shared meeting with two people reversed then words',async()=>{
+ plainDay();as('saber',7);await file(['pike','badger'])
+ const before=ppl()
+ await publish()
+ const v=version();as('hunter',8);await remove();as('saber',9);await load(v)
+ expect(ppl()).toEqual(before)
+ const k='g:4.'+idx('REVIEW')
+ const page=document.createElement('div');page.innerHTML=dayHTML(FRI,true,false)
+ const onto=page.querySelector('[data-slot="'+k+'.x0"]')
+ expect(onto).toBeTruthy()
+ setDrag({kind:'slot',key:k});applyDrop(onto,0,0);await settle()
+ expect(ppl()).toEqual(before.slice().reverse())
+ const beforeWords={n:count(),lines:said()}
+ await text('REVIEW','rmks','room 2')
+ console.log({beforeWords,afterWords:said(),ppl:ppl(),before})
+ const afterWords=count()
+ expect(await amend()).toBe(true)
+ const d=daySnapOf(4,version())!.d
+ expect(rowPeopleDrawn(d,4,idx('REVIEW')).map(x=>x.id)).toEqual(before.slice().reverse())
+ expect([beforeWords.n,afterWords]).toEqual([2,3])
+})
+
+===== FILE again.test.tsx =====
+// @vitest-environment jsdom
+import { expect, it } from 'vitest'
+import { useMsqWorld, PID, signOut } from '../test-support/msq-world'
+import { accept, amend, as, copyPlan, file, FRI, friday, load, meeting, moveTo, plainDay, plan, publish, redBox, remove, said, save, seat, settle, two, type, useFriday, version, whoFor, withdraw } from '../test-support/waiting-doors'
+import { press, arrow } from '../test-support/waiting-kit'
+import { dayShownPendCount, dayPendingItems, daySnapOf, daySigned, dayDiscardCount } from '../engine/publish'
+import { globalRedo, globalUndo } from '../undo/timeline'
+import { drawnGround } from '../engine/units'
+import { dayHTML, withDaySnap } from '../ui/html'
+import { loadWeek } from '../state/store'
+import { elogLoad } from '../engine/editlog'
+useMsqWorld(); useFriday()
+const raw=()=>friday().ground as any[]
+const names=()=>drawnGround(friday()).map(g=>g.prog)
+const idx=(p:string)=>raw().findIndex(g=>g.prog===p)
+const count=()=>dayShownPendCount(FRI)
+const text=async(p:string,k:string,v:string)=>{expect(idx(p)).toBeGreaterThanOrEqual(0);await type('gr:4.'+idx(p)+'.'+k,v)}
+const add=async(p:string,t='09:00')=>{
+  press({gradd:'4'}); await settle()
+  const i=raw().length-1
+  await type('gr:4.'+i+'.prog',p)
+  if(t){await type('gr:4.'+i+'.str',t);await type('gr:4.'+i+'.end','10:00')}
+  expect(names()).toContain(p)
+}
+const look=(id:string)=>{let seen:any;withDaySnap(FRI,'d:'+id,()=>{seen=names()});return seen}
+const down=async(p:string,q:string)=>{arrow('mv:g.4.'+idx(p),'mv:g.4.'+idx(q));await settle();expect(friday().gman).toBeTruthy()}
+const undo=async()=>{expect(globalUndo().ok).toBe(true);await settle()}
+const redo=async()=>{expect(globalRedo().ok).toBe(true);await settle()}
+const away=async()=>{loadWeek('20/07/2026');await settle();loadWeek('13/07/2026');await settle();elogLoad()}
+
+import {saveAccess} from '../state/accounts'
+import {ACCT} from '../test-support/msq-world'
+import {rowPeopleDrawn} from '../engine/grouprows'
+const start=async()=>{
+ plainDay();as('saber',6);saveAccess(ACCT.kestrel,{grants:{u142:'plan'}})
+ await file(['pike']);await publish()
+ return version()
+}
+const review=()=>raw().filter(r=>r.prog==='REVIEW')
+const status=()=>JSON.stringify({rows:review(),meeting:meeting(),n:count(),lines:said()})
+it.each(['Unavailable','leave','leave same person','other week'])('crew on a kept row, input now %s',async kind=>{
+ const v=await start()
+ as('hunter',8)
+ if(kind==='Unavailable'){expect(await accept('x')).toBe(true);expect(await accept('u')).toBe(true)}
+ else if(kind.startsWith('leave')) await save({type:'LL',allday:true},'Review',[kind==='leave'?'bullet':'pike'])
+ else await save({start:'2026-07-24',end:'2026-07-24'},'Review',['bullet'])
+ await load(v)
+ if(!review()[0]?.kept){expect(kind).toBe('Unavailable');expect(review()[0]?.who,status()).toBe('pike');return}
+ const was=count()
+ console.log('kept',kind,status())
+ as('kestrel',9)
+ await seat('g:4.'+idx('REVIEW'),'badger')
+ expect(review()[0].who).toBe('badger')
+ const changed=status(),after=count()
+ await undo();expect(review()[0].who).toBe('pike');await redo();expect(review()[0].who).toBe('badger')
+ await text('REVIEW','rmks','bring maps');const both=count()
+ expect(await amend()).toBe(true)
+ const d=daySnapOf(4,version())!.d
+ expect(rowPeopleDrawn(d,4,idx('REVIEW')).map(x=>x.id)).toEqual(['badger'])
+ expect([after,both],changed).toEqual([was+1,was+2])
+})
+it.each([true,false])('refiled and kept, replace person then put edited row back, same person %s',async same=>{
+ const v=await start()
+ as('hunter',8);await remove();as('saber',9);await load(v)
+ await text('REVIEW','rmks','room 1');await text('REVIEW','str','09:14')
+ as('kestrel',10);await file([same?'pike':'bullet'])
+ const was=count();const i=raw().findIndex(g=>g.kept)
+ const before=status()
+ expect(review()).toHaveLength(2);expect(i).toBeGreaterThanOrEqual(0)
+ await seat('g:4.'+i,'badger')
+ // D109, D4166. If Nomad is now on the new meeting this is a move plus an addition.
+ const expected=was+(same?2:1)
+ expect(count(),before+' --> '+status()).toBe(expected)
+ if(same){expect(whoFor(/another REVIEW/)).toHaveLength(1);expect(whoFor(/Pixel added/)).toHaveLength(1)}
+ else expect(whoFor(/replaces/)).toHaveLength(1)
+ expect(whoFor(/09:?14/)).toEqual(['Saber'])
+ expect(whoFor(/room 1/)).toEqual(['Saber'])
+ await undo();expect(count()).toBe(was);await redo();expect(count()).toBe(expected)
+ await load(v)
+ expect(review().filter(x=>x.kept)).toHaveLength(1)
+ expect(whoFor(/room 1/)).toEqual([])
+})
+it('two loads and different people change the kept time and remarks, then a third presses the box',async()=>{
+ const v=await start()
+ as('hunter',7);await remove();await load(v)
+ await text('REVIEW','str','09:06')
+ as('saber',8);await load(v);await text('REVIEW','str','09:13')
+ as('kestrel',9);await text('REVIEW','rmks','room 5')
+ expect(whoFor(/09:?13/)).toEqual(['Saber'])
+ expect(whoFor(/room 5/)).toEqual(['Kestrel'])
+ as('hunter',10);press({grflag:'4.'+idx('REVIEW')});await settle()
+ expect(count()).toBe(3)
+ expect(whoFor(/room 5/)).toEqual(['Hunter'])
+ expect(whoFor(/09:?13/)).toEqual(['Saber'])
+})
+
+===== FILE return.test.tsx =====
+// @vitest-environment jsdom
+import { expect, it } from 'vitest'
+import { useMsqWorld, PID, signOut } from '../test-support/msq-world'
+import { accept, amend, as, copyPlan, file, FRI, friday, load, meeting, moveTo, plainDay, plan, publish, redBox, remove, said, save, seat, settle, two, type, useFriday, version, whoFor, withdraw } from '../test-support/waiting-doors'
+import { press, arrow } from '../test-support/waiting-kit'
+import { dayShownPendCount, dayPendingItems, daySnapOf, daySigned, dayDiscardCount } from '../engine/publish'
+import { globalRedo, globalUndo } from '../undo/timeline'
+import { drawnGround } from '../engine/units'
+import { dayHTML, withDaySnap } from '../ui/html'
+import { loadWeek } from '../state/store'
+import { elogLoad } from '../engine/editlog'
+useMsqWorld(); useFriday()
+const raw=()=>friday().ground as any[]
+const names=()=>drawnGround(friday()).map(g=>g.prog)
+const idx=(p:string)=>raw().findIndex(g=>g.prog===p)
+const count=()=>dayShownPendCount(FRI)
+const text=async(p:string,k:string,v:string)=>{expect(idx(p)).toBeGreaterThanOrEqual(0);await type('gr:4.'+idx(p)+'.'+k,v)}
+const add=async(p:string,t='09:00')=>{
+  press({gradd:'4'}); await settle()
+  const i=raw().length-1
+  await type('gr:4.'+i+'.prog',p)
+  if(t){await type('gr:4.'+i+'.str',t);await type('gr:4.'+i+'.end','10:00')}
+  expect(names()).toContain(p)
+}
+const look=(id:string)=>{let seen:any;withDaySnap(FRI,'d:'+id,()=>{seen=names()});return seen}
+const down=async(p:string,q:string)=>{arrow('mv:g.4.'+idx(p),'mv:g.4.'+idx(q));await settle();expect(friday().gman).toBeTruthy()}
+const undo=async()=>{expect(globalUndo().ok).toBe(true);await settle()}
+const redo=async()=>{expect(globalRedo().ok).toBe(true);await settle()}
+const away=async()=>{loadWeek('20/07/2026');await settle();loadWeek('13/07/2026');await settle();elogLoad()}
+
+import {DAYS} from '../engine/data'
+import {idsOf} from '../engine/inputs'
+it.each([false,true])('same input returns to Friday after kept words and a replacement, Thursday between %s',async thurs=>{
+ plainDay();as('saber',7);await file(['pike']);const {a,b}=await two()
+ await publish()
+ const v=version()
+ as('hunter',8);await save({start:'2026-07-24',end:'2026-07-24'})
+ await load(v);expect(raw()[idx('REVIEW')].kept).toBe(true)
+ await text('REVIEW','str','09:15');await text('REVIEW','rmks','use paper');await seat('g:4.'+idx('REVIEW'),'badger')
+ expect(count()).toBe(4)
+ if(thurs)await moveTo(3)
+ const id=raw()[idx('REVIEW')].src
+ as('saber',9);await moveTo(4)
+ const review=()=>raw().filter(g=>g.src===id)
+ const now=review()
+ expect(now).toHaveLength(1)
+ expect(now[0].kept).toBeFalsy()
+ expect(DAYS[3].ground.some((r:any)=>r.src===id)).toBe(false)
+ const input=meeting()
+ const current={who:idsOf(input)[0],str:input.s,words:input.remarks}
+ expect(current).toEqual({who:'pike',str:540,words:''})
+ const got={who:now[0].who,str:now[0].str,words:now[0].rmks||'',n:count(),list:said()}
+ await plan(a)
+ expect(review()).toEqual(now)
+ await plan(b)
+ expect(review()).toEqual(now)
+ expect(got).toEqual({who:'pike',str:'09:00',words:'',n:0,list:[]})
+})
+it('kept Friday and live Thursday, Thursday row ignored by a Friday pick and Undo and Redo',async()=>{
+ plainDay();as('saber',7);await file(['pike']);const {a,b}=await two();await publish()
+ const v=version(),src=raw()[idx('REVIEW')].src
+ as('hunter',8);await save({start:'2026-07-24',end:'2026-07-24'})
+ await load(v);await text('REVIEW','rmks','here');await moveTo(3)
+ const live=()=>DAYS[3].ground.filter((r:any)=>r.src===src).map((r:any)=>[r.rid,r.prog,r.kept])
+ const was=live();expect(was).toHaveLength(1)
+ const review=()=>raw().filter(g=>g.src===src)
+ expect(review()).toHaveLength(1);expect(review()[0].kept).toBe(true)
+ expect(review()[0].rid).not.toBe(was[0][0])
+ const beforeUndo={id:review()[0].rid,n:count(),lines:said()}
+ await plan(a);const picked=live();expect(review()).toEqual([])
+ await undo();expect(review()[0]?.rmks).toBe('here');const undone=live()
+ const afterUndo={id:review()[0].rid,n:count(),lines:said()}
+ console.log(JSON.stringify({was,undone,beforeUndo,afterUndo}))
+ expect.soft(afterUndo).toEqual(beforeUndo)
+ expect(review()[0].rid).not.toBe(undone[0][0])
+ await redo();const redone=live();expect(review()).toEqual([])
+ await plan(b);const back=live();expect(review()).toEqual([])
+ expect({picked,undone,redone,back}).toEqual({picked:was,undone:was,redone:was,back:was})
+})
+it.each([3,5])('issued remark after a switch undone with the live one on day %s',async other=>{
+ plainDay();as('saber',7);await file(['pike']);const {a}=await two();await publish()
+ const v=version(),src=raw()[idx('REVIEW')].src
+ as('hunter',8);await save({start:'2026-07-24',end:'2026-07-24'})
+ await load(v);await text('REVIEW','rmks','meet in room 7');await moveTo(other)
+ expect(DAYS[other].ground.filter((r:any)=>r.src===src)).toHaveLength(1)
+ expect(count()).toBe(2);expect(whoFor(/room 7/)).toEqual(['Hunter'])
+ await plan(a);await undo()
+ const actual={count:count(),hand:whoFor(/room 7/)}
+ expect(raw()[idx('REVIEW')].rmks).toBe('meet in room 7')
+ expect(await amend()).toBe(true)
+ const issued=daySnapOf(4,version())!.d.ground.find((r:any)=>r.src===src)
+ expect(issued.rmks).toBe('meet in room 7')
+ expect(actual).toEqual({count:2,hand:['Hunter']})
+})
+
+===== FILE around.test.tsx =====
+// @vitest-environment jsdom
+import { expect, it } from 'vitest'
+import { useMsqWorld, PID, signOut } from '../test-support/msq-world'
+import { accept, amend, as, copyPlan, file, FRI, friday, load, meeting, moveTo, plainDay, plan, publish, redBox, remove, said, save, seat, settle, two, type, useFriday, version, whoFor, withdraw } from '../test-support/waiting-doors'
+import { press, arrow } from '../test-support/waiting-kit'
+import { dayShownPendCount, dayPendingItems, daySnapOf, daySigned, dayDiscardCount } from '../engine/publish'
+import { globalRedo, globalUndo } from '../undo/timeline'
+import { drawnGround } from '../engine/units'
+import { dayHTML, withDaySnap } from '../ui/html'
+import { loadWeek } from '../state/store'
+import { elogLoad } from '../engine/editlog'
+useMsqWorld(); useFriday()
+const raw=()=>friday().ground as any[]
+const names=()=>drawnGround(friday()).map(g=>g.prog)
+const idx=(p:string)=>raw().findIndex(g=>g.prog===p)
+const count=()=>dayShownPendCount(FRI)
+const text=async(p:string,k:string,v:string)=>{expect(idx(p)).toBeGreaterThanOrEqual(0);await type('gr:4.'+idx(p)+'.'+k,v)}
+const add=async(p:string,t='09:00')=>{
+  press({gradd:'4'}); await settle()
+  const i=raw().length-1
+  await type('gr:4.'+i+'.prog',p)
+  if(t){await type('gr:4.'+i+'.str',t);await type('gr:4.'+i+'.end','10:00')}
+  expect(names()).toContain(p)
+}
+const look=(id:string)=>{let seen:any;withDaySnap(FRI,'d:'+id,()=>{seen=names()});return seen}
+const down=async(p:string,q:string)=>{arrow('mv:g.4.'+idx(p),'mv:g.4.'+idx(q));await settle();expect(friday().gman).toBeTruthy()}
+const undo=async()=>{expect(globalUndo().ok).toBe(true);await settle()}
+const redo=async()=>{expect(globalRedo().ok).toBe(true);await settle()}
+const away=async()=>{loadWeek('20/07/2026');await settle();loadWeek('13/07/2026');await settle();elogLoad()}
+
+import {rowPeopleDrawn} from '../engine/grouprows'
+import {writeSign} from '../ui/oilsign'
+const people=(d:any)=>rowPeopleDrawn(d,4,d.ground.findIndex((g:any)=>g.prog==='REVIEW')).map(x=>x.id)
+it('a restored row carries the issued sequence of names or says it changed',async()=>{
+ plainDay();as('saber',7);await file(['badger','pike']);await publish()
+ const v=version(),issued=people(daySnapOf(4,v)!.d)
+ expect(issued).toEqual(['pike','badger'])
+ await remove();await load(v)
+ const actual=people(friday())
+ const n=count()
+ await text('REVIEW','rmks','room 12');expect(await amend()).toEqual(true)
+ const next=people(daySnapOf(4,version())!.d)
+ expect(next).toEqual(actual)
+ expect(n).toBe(JSON.stringify(actual)===JSON.stringify(issued)?1:2)
+})
+it.each([[true,false],[false,false],[true,true]])('plan B signed %s with a second meeting %s',async(signed,second)=>{
+ plainDay();as('saber',7);await file(['pike']);const {a,b}=await two()
+ await add('MIDDLE')
+ if(second)await file(['badger'],'Lunch')
+ if(signed)for(const role of ['cur','sked','plan','appr'])writeSign(FRI,role,PID.saber)
+ await settle()
+ const was=names();expect(daySigned(4)).toBe(signed)
+ await plan(a);expect(idx('MIDDLE')).toBe(-1)
+ const peek=look(b)
+ await plan(b);expect(names()).toEqual(peek)
+ const actual={rows:names(),signed:daySigned(4)}
+ expect(actual).toEqual({rows:was,signed})
+})
+it('a hand row private to B can be edited then restored with Undo and Redo across picks',async()=>{
+ plainDay();as('saber',7);await file(['pike']);const {a,b}=await two()
+ await add('MIDDLE');await file(['badger'],'Lunch');await publish()
+ const start=names()
+ await text('MIDDLE','rmks','own words')
+ const id=raw()[idx('MIDDLE')].rid
+ await plan(a);await plan(b)
+ expect(raw()[idx('MIDDLE')]).toMatchObject({rid:id,rmks:'own words'})
+ const picked=names()
+ await undo();expect(idx('MIDDLE')).toBe(-1);await undo();expect(names()).toEqual(start);expect(count()).toBe(1)
+ await redo();await redo();expect(names()).toEqual(picked)
+ expect({picked,n:count()}).toEqual({picked:start,n:1})
+})

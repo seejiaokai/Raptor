@@ -367,6 +367,8 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [OIL-DECISION-NAME] — "What this day earns · changed" in "To go out" names nobody, even where one press on the OIL Earn page did it.
 - [WAITING-NAMES-RARE] — "To go out" names the wrong person, or says "earlier", in a few rare orders of presses: things that look alike, rows an older version brought back.
 - [REFILED-READS-PENDING] — a meeting deleted from a published day and filed again just the same reads "2 pending" though nothing differs; on the live app too.
+- [BROUGHT-BACK-ROWS] — a meeting's row that an older version brought back: what is changed on it can miss "To go out", or carry no name. One cause, a job of its own; on the live app too.
+- [COMMON-ORDER-SILENT] — two ALL meetings of one start can change places on the Common Programme with nothing pending; on the live app too.
 - [PICKER-WEEK-EDGE] — the crew picker does not say that a man is at a meeting across Sunday and Monday; the warning comes once he is on.
 - [APP-PUTS-MEETING-ON] — an amendment can go out without a meeting that was moved away and back, and the app puts it on at once: a change waits that nobody made.
 - [STORE-LIST-PUBLISHED] — a store taken off or renamed in the squadron's Stores list changes days already published, nothing pending; and one renamed, taken off and added back leaves its jets' chips hidden.
@@ -666,6 +668,21 @@ Filed under his D4782: a rare wrong name is written down and mended later. The l
 **Cure, the reader's, its first step tried and green, the rest not built:** in `engine/publish.ts`, the live day read with such a row under the issued row's ids (`asIssuedInputs`), used by `dayDeltaIn`, `dayPendingItemsByUnit`, `engine/validate.ts untouchedKept` and the two `canonicalDiff` calls of `engine/weekctx.ts`; and `engine/overlay.ts landRequests` puts such a landing beside its issued neighbours, as `engine/slots.ts acceptInput` does, or two of one start read "order changed".
 Its code, word for word, and the failing test: `raptor-port/docs/superpowers/briefs/2026-12-29-lookback-published-refiled.txt`.
 **Place:** the next job on the count of a published day; high risk (count, sign-offs, the published record).
+
+### [BROUGHT-BACK-ROWS] The row an older version brings back of a meeting since deleted, moved or changed (found 29 Dec 26, chat 650, by three readers of pull request 1088) — OPEN
+**All on the live app too** (each pressed there by the host, 29 Dec 26), so not of pull request 1088, which mends the commonest: words typed on such a row of a DELETED meeting. The published version in store is never touched. What is left, in the first Astra's words with its cures and failing tests: `raptor-port/docs/superpowers/briefs/2026-12-29-lookback-published-brought-back.txt`:
+1. **A person put on it is on no line** where the meeting has since become somebody else's leave (its find 2): the amendment carries him, nothing told of him.
+2. **A remark on it leaves the list** when another plan is picked and that is undone, the live meeting standing on another day of the week (3): the row comes back under another hidden id. It goes out untold.
+3. **Two people on it change places by themselves** as the version is loaded (4), and a swap of the two made on purpose loses its line once a remark is typed (5).
+4. **Names:** [WAITING-NAMES-RARE] 2 (c) and (d).
+5. **His to decide in it:** what a scheduler typed on such a row goes when another plan is picked, without a word (D4783's reading): may it, and should the note say so?
+**One cause:** the row is the scheduler's own once its meeting is gone from the day (`kept`), but five places each decide for themselves whose it is: `raptor-port/src/engine/penditems.ts`, `units.ts people`, `canonical.ts inputRowIds`, `grouprows.ts rowPeopleDrawn`, `overlay.ts landedRid`. Give the answer once, then hang all five on it: a design of its own first (high risk: the published record's list), not five patches.
+**Place:** the next job on the published day's list, with [WAITING-NAMES-RARE] and [REFILED-READS-PENDING].
+
+### [COMMON-ORDER-SILENT] Two ALL (or ALL AVAIL) meetings of one start change places on the Common Programme, nothing pending (found 29 Dec 26, chat 650, by the first Astra's read of pull request 1088) — OPEN
+**What happens:** two meetings of one start, put in another order on the Ground Programme of one plan, then both made ALL AVAIL, so that they stand on the Common Programme. Friday goes out; another plan is picked: the two stand the other way round, 0 pending, and the next amendment carries it. Nothing but their order differs. On the live app too (pressed by the host).
+**Cause:** `raptor-port/src/ui/html.ts commonOrder` settles one start by stored place; the order comparisons (`engine/canonical.ts`, `units.ts`, `drafts.ts`) leave such meetings out of the Ground's order and nobody compares them on the Common Programme. The cure and the tests: the same file as above, its find 1.
+**Place:** with [BROUGHT-BACK-ROWS]; low harm.
 
 ### [PICKER-WEEK-EDGE] The crew picker is silent about a meeting on the other side of the week's edge (found 29 Dec 26, chat 650, by Astra 2's read of pull request 1088) — OPEN
 **What happens:** Pixel has an accepted meeting on Monday, 00:30 to 01:30. In the week before, Saber opens the crew list for a Sunday item of 23:30 to 02:00: nothing is said about Pixel. Once he is put on, the warning list tells the clash, once. The same backwards, from Monday to the Sunday before. Older; inside a week the two agree since pull request 1088.
