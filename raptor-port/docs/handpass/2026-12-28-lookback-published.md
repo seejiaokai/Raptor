@@ -116,6 +116,9 @@ Not run here since: `histjump`, `changes-doors`, `putback-marks`, `intimesplit`,
 | 30 | The same read | Two names: a meeting ended by postings; one moved and re-timed by two people | Red first; mended |
 | 31 | The same read; each pressed on the live app too | Older faults of the published day's list | Filed: [BROUGHT-BACK-ROWS], [COMMON-ORDER-SILENT], [REFILED-READS-PENDING], [PICKER-WEEK-EDGE] |
 | 32 | The Fable of row 29 | Three plans, one without the typed line: one "order changed" too many. The plan's checker showed it is this build's own, pressed on both by the host: the live app gives the plan back as it went out | First filed, wrongly; OPEN: a fresh Opus and a fresh Astra redesign it (D4597), [PLAN-ORDER-THIRD] |
+| 33 | The last read, its Opus, 29 Dec 26, blind; pressed by the host | A Friday meeting made Thursday to Friday: "earlier", or whoever had changed its time. An ordinary press; older | Red first; it names who moved its first day (`whodid-inputs-people.test.tsx`) |
+| 34 | The same | A meeting rejected and put back where it stood took the name of the later move: made by the cure of row 30 | Red first; the row's own mover is asked |
+| 35 | The same | A man dragged from tomorrow's meeting onto tonight's item: the drag said he was still at it. Made by the cure of row 28 | Red first; mended (`midnight-inputs.test.tsx`) |
 
 **How often, counted 29 Dec 26:** the Opus reader's random rounds 601 to 700, 27,726 names, one published Friday changed by three people without pause. The app live today: the wrong person 563 times, nobody 3,528 times where one was known.
 This build: 19 and 20. The rounds hold no posting, no placeholder and no version loaded over lines alike.
