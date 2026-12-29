@@ -12,8 +12,8 @@
    new number for each touch. Safari's engine calls a finger's click the mouse's, number 1 (Playwright's WebKit, 18 of 18), and a made-up click names
    nothing: then, and where the name is one no press had, it is a press at the click's own place, made before it and still waiting for a click: a best
    guess. Of several: the one whose lift the click is stamped with; the one that went down on what is clicked; one lifted before one still down; the
-   nearest; and of what is left the OLDEST, for clicks come in the order of their presses, but never one whose lift was heard over 0.6 s before the last
-   of them and which went down half a second or more before it (a long press that made none).
+   nearest; and of what is left the OLDEST, for clicks come in the order of their presses, but never one whose lift was heard over 0.6 s before the next
+   one's and which went down half a second or more before it (a long press that made none).
    A CLICK SENT ON AS A COPY is its press's own (`samePress`: ui/textedit.ts leaves a schedule box first).
    A PRESS THAT WILL MAKE NO CLICK is never given a later one's: one the app ate as it landed (`ate`), one lifted far from
    where it went down, a mouse's once anything else is pressed (its click comes with its lift, or never), one a later click has passed over.
@@ -134,10 +134,11 @@ function owner(e: MouseEvent): Press | null {
   prefer(p => p.up !== null)
   prefer(p => away(p, e) <= 2)
   prefer(p => p.primary)
-  const latest = (at: (p: Press) => number) => Math.max(...of.map(p => p.up === null ? -Infinity : at(p)))
-  const heardLast = latest(p => p.heard), madeLast = latest(p => p.down)
-  prefer(p => p.up !== null && (heardLast - p.heard <= TOGETHER_MS || madeLast - p.down < DOUBLE_MS))
-  return of[0] ?? null
+  if (!of.length || of[0]!.up === null) return of[0] ?? null
+  /* (each asked against the next one, so three quick taps are one run) */
+  let i = of.length - 1
+  while (i > 0 && (of[i]!.heard - of[i - 1]!.heard <= TOGETHER_MS || of[i]!.down - of[i - 1]!.down < DOUBLE_MS)) i--
+  return of[i]!
 }
 function click(e: MouseEvent): void {
   /* (a key's click, `detail` 0, is no press's) */

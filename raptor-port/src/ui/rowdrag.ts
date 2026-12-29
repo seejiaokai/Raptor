@@ -270,7 +270,7 @@ export function wireRowDrag(el: HTMLElement) {
     if (over) over.classList.add(fromSec ? 'secdrop' : 'rowdrop')
   }
   const onMove = (e: any) => {
-    if (!from && !fromSec) return
+    if (!from && !fromSec || e.pointerId !== held) return
     lastX = e.clientX; lastY = e.clientY
     vel = edgeVel(lastY)                         // arm/disarm the edge scroll
     hoverAt(e.target as HTMLElement)

@@ -128,6 +128,16 @@ describe('of several that wait near an unnamed click', () => {
     clock = 2000; tap(4, 10, { made: 1250 })
     expect([click(), click()]).toEqual([3, 4])
   })
+  it('three quick taps, the last two heard late: each its own, the oldest first (each asked against the next, not the last)', () => {
+    tap(3)
+    clock = 2000; tap(4, 10, { made: 1400 }); tap(5, 10, { made: 1800 })
+    expect([click(), click(), click()]).toEqual([3, 4, 5])
+  })
+  it('a finger held 0.7 s that made no click, then a tap heard late: the tap\'s (asked of when they went down, not of the lift)', () => {
+    heard('pointerdown', 3); clock = 1700; heard('pointerup', 3)
+    clock = 2400; tap(4, 10, { made: 1900 })
+    expect(click()).toBe(4)
+  })
   it('lifted 0.5 s apart but heard a second apart: the older made no click, for its click would have been heard by then', () => {
     tap(3)
     clock = 2000; tap(4, 10, { made: 1500 })
