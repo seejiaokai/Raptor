@@ -211,11 +211,12 @@ describe('row 5, the holiday window (D3413, 142 A): fixed to the screen 96 to 65
   it('the premise, from the stylesheet: the buttons are stuck to the foot of the window’s body', () => {
     expect(sheet('23-days.css')).toContain('.holwin .hol-foot{position:sticky;bottom:0')
   })
-  it.each<[string, number, number, number]>([
+  it.each<[string, number, number, number, number?]>([
     ['below the body’s foot: brought to stand 10 above the buttons', 700, 730, 262],
     ['under the buttons: brought out from under them', 590, 620, 152],
     ['in sight: nothing moves', 300, 330, 100],
-  ])('the short name %s', async (_where, top, bottom, to) => {
+    ['under what is said, which hangs above the buttons from 500: brought out from under it', 520, 550, 160, 500],
+  ])('the short name %s', async (_where, top, bottom, to, said) => {
     await app('hunter'); await OPEN.holiday!.open()
     await typeIn('[data-testid="hol-short"]', 'FD')
     await press(tid('win-holiday-x'), 'the holiday window’s cross')
@@ -224,7 +225,7 @@ describe('row 5, the holiday window (D3413, 142 A): fixed to the screen 96 to 65
     expect([win?.classList.contains('holwin'), body?.parentElement === win, body?.lastElementChild?.lastElementChild === row, row?.contains(box)], 'the premise: the buttons are the last part of the window’s own body').toEqual([true, true, true, false])
     const m = measured([bar(), { el: win, top: 96, bottom: 656, css: { position: 'fixed' } },
       { el: body, top: 140, bottom: 640, css: { overflowY: 'auto' }, scroll: { all: 900, shown: 500, at: 100 } },
-      { el: row, top: 578, bottom: 640, css: STUCK, met: true }, { el: box, top, bottom }])
+      { el: row, top: 578, bottom: 640, css: STUCK, met: true }, { el: box, top, bottom }, ...(said ? [{ el: row.querySelector('.hol-room')!, top: said, bottom: 578 }] : [])])
     await keep()
     expect(document.activeElement, 'the keys are back in the short name').toBe(box)
     expect([m.page, m.at(body)], 'the page never, the window’s body').toEqual([[], to])

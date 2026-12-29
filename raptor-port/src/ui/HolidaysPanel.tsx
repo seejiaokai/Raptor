@@ -402,15 +402,22 @@ export function HolidayForm({ line, year, onClose }: {
   }, [told, now])
   /* never refused from here: the button stands only while no period touches that year at all (`wholeYear`), and an admin alone has this form */
   const createYear = () => { createOilPeriodFor(from.slice(0, 4)) }
-  /* THE FOOT TAKES WHAT IS SAID, AND NOTHING ABOVE IT MOVES (his D4741): the empty space above it gives up just what the message takes. The space is as tall as the
-     tallest message yet and never shrinks: a message going would pull the dates down under the finger, once the form is swiped to its end (the rule of 2 Sep 26).
-     The rules that read the two figures: ui/scheduler/23-days.css `.hol-form` */
+  /* WHAT IS SAID LIES OVER THE FORM AND TAKES NO ROOM IN IT (his D4741), so nothing moves as it comes, goes or wraps anew. The one figure kept is the tallest it
+     has been in this opening: the empty space under the dates, so the last of them can be swiped out from under it. It only grows, and growing there moves nothing.
+     Read whenever the message's own height changes, not when the form is drawn: a phone turned draws nothing anew (29 Dec 26). ui/scheduler/23-days.css `.hol-form` */
   const form = useRef<HTMLDivElement>(null), room = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
-    const f = form.current, said = room.current?.offsetHeight ?? 0
-    f?.style.setProperty('--said', `${said}px`)
-    f?.style.setProperty('--room', `${Math.max(52, said, parseFloat(f.style.getPropertyValue('--room')) || 0)}px`)
-  })
+    const f = form.current, r = room.current
+    if (!f || !r || typeof ResizeObserver === 'undefined') return
+    let tallest = 0
+    const ro = new ResizeObserver(() => {
+      if (r.offsetHeight <= tallest) return
+      tallest = r.offsetHeight
+      f.style.setProperty('--room', `${tallest}px`)
+    })
+    ro.observe(r)
+    return () => ro.disconnect()
+  }, [])
 
   /* its ✕ and Escape ask "Discard what you typed?" at two boxes changed, Cancel never (his D3413 140 A — FloatWindow's `asks`) */
   return (

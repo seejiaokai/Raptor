@@ -186,19 +186,30 @@ describe('Kept for want of a period: only a real change ends the wait, and an en
     expect(q('win-holiday')).toBeNull()
     expect(kinds(3, 5, 7)).toEqual(['ph', 'ph', 'ph'])
   })
-  /* WHAT IS SAID AND THE BUTTONS ARE ONE FOOT, and the empty space above gives up just what the message takes (his D4741): nothing above moves */
-  it('the space above the foot gives up what the message takes, grows with a taller one, and never shrinks', () => {
-    const tall = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
-      return this.dataset.testid !== 'hol-room' || !this.childElementCount ? 0 : this.querySelector('.hol-wait') ? 170 : 47
+  /* WHAT IS SAID HANGS ABOVE THE BUTTONS AND TAKES NO ROOM IN THE FORM (his D4741): the one figure kept is its tallest yet, read whenever it changes height, though
+     nothing is drawn anew (a phone turned, 29 Dec 26) */
+  it('the space under the dates is as tall as what is said has ever been', () => {
+    let tall = 0
+    const told = new Set<() => void>()
+    vi.stubGlobal('ResizeObserver', class {
+      cb: () => void
+      constructor(cb: () => void) { this.cb = cb }
+      observe(e: Element) { if (e.matches('.hol-room')) told.add(this.cb) }
+      unobserve() {}
+      disconnect() { told.delete(this.cb) }
     })
-    const f = () => document.querySelector<HTMLElement>('.hol-form')!, at = () => [f().style.getPropertyValue('--said'), f().style.getPropertyValue('--room')]
+    const high = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) { return this.matches('.hol-room') && this.childElementCount ? tall : 0 })
+    const stands = (h: number) => { tall = h; told.forEach(cb => cb()); return document.querySelector<HTMLElement>('.hol-form')!.style.getPropertyValue('--room') }
     try {
-      press('hol-kind-off'); expect(at(), 'nothing said').toEqual(['0px', '52px'])
-      press('hol-kind-ph'); pick(jan(4)); expect(at(), 'the green line').toEqual(['47px', '52px'])
-      press('hol-save'); expect(at(), 'the amber box').toEqual(['170px', '170px'])
+      press('hol-cancel'); press('hol-add')
+      pick(jan(4)); tall = 56; press('hol-save')
+      expect(stands(56), 'said with the phone on its side').toBe('56px')
+      expect(stands(177), 'turned upright: the same words, taller, nothing pressed').toBe('177px')
       pick(jan(5)); expect(q('hol-waiting')).toBeNull()
-      expect(at(), 'the box gone: its room stays').toEqual(['47px', '170px'])
-    } finally { tall.mockRestore() }
+      expect(stands(42), 'the amber box gone: its room stays').toBe('177px')
+      press('hol-cancel'); press('hol-add')
+      expect(stands(0), 'opened again: nothing kept').toBe('')
+    } finally { high.mockRestore(); vi.unstubAllGlobals() }
   })
   it('the foot is the last thing in the form: what is said, then the buttons, and an empty one draws nothing', () => {
     const foot = document.querySelector('.hol-form')!.lastElementChild!

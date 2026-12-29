@@ -8849,9 +8849,10 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   the next change in the form or until that holiday is no longer there as it was saved: the very record Save wrote (its leave period, Event row, dates, name, kind and
   On grid: `holidayWhere`, `holidayStands`), never a line of the Holidays list, which joins neighbours into one. The form remembers two things, the reason it was last
   given and the record it last saved, and asks the store the rest at every paint; rubbing out On grid's suggested word is a change like any other; a press that changes nothing (the kind already lit, the day already
-  picked) takes nothing down. The row (`.hol-room`) sticks to the top of the buttons: only what is said has a ground, so an
-  empty row hides no date and takes no press; the window keeps the size it opened at, so neither the dates nor Save move as a
-  message comes or goes (it differs from D706 there alone). On a screen under 500px high (a phone held sideways) what is said
+  picked) takes nothing down. The row (`.hol-room`) hangs above the buttons, over the form, and takes no room in it: an empty row hides no date and takes no press,
+  the window keeps the size it opened at (it differs from D706 there alone), and neither the dates nor Save move as a message comes, goes or
+  wraps anew, a phone turned with one up included. One figure is kept, the tallest message of this opening (`--room`, by a `ResizeObserver`): the space
+  under the dates, to swipe the last of them clear; on its side no more than a message may take there. `ui/kbscroll.ts keptClear` counts what hangs there as covered. On a screen under 500px high (a phone held sideways) what is said
   scrolls inside its own place, the refusal first, or a wait's three messages would cover every box and date (`e2e/leavewar.spec.ts`, "held sideways"). A later leave period starting inside the dates means they can
   never be one holiday, so they are refused at once ("The leave period “Exercise” starts on 5 Jan 28, inside those dates. Add
   3–4 Jan and 5–7 Jan as two holidays."), never kept; a wait ends for good when a period makes it impossible, and only a new

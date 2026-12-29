@@ -4790,7 +4790,7 @@ test('the Holidays form: every message in sight above the buttons, the dates, Sa
   expect([await said(), await moved(still)], 'Save pressed again where it stood: still kept, no leave period made').toEqual([all, false])
   /* swiped to its end, the last dates come out from under it, and a date tapped there that takes the amber box away stays where it was */
   await page.evaluate(() => { document.querySelector('[data-testid="win-holiday"] .win-body')!.scrollTop = 9999 })
-  const clear = await page.evaluate(() => document.querySelector('.hol-cal')!.getBoundingClientRect().bottom - document.querySelector('.hol-foot')!.getBoundingClientRect().top)
+  const clear = await page.evaluate(() => document.querySelector('.hol-cal')!.getBoundingClientRect().bottom - document.querySelector('.hol-room')!.getBoundingClientRect().top)
   expect(clear, 'the calendar whole above what is said').toBeLessThanOrEqual(0.5)
   const end = await at()
   await press(tid('holcal-day-2028-01-12'))
@@ -4903,6 +4903,65 @@ test('the Holidays form on a phone held sideways: a holiday kept waiting leaves 
       return { save: s.bottom <= w.bottom, why: seen('hol-err'), named: seen('hol-outdate')[0] }
     })
     expect(whole, `${height} high`).toEqual({ save: true, why: [true, true], named: true })
+  }
+})
+
+/* THE SAME FORM, THE PHONE TURNED WHILE A HOLIDAY WAITS (his D4741: no date moves as a message comes or goes; his ruling, ask him before changing). The messages take
+   another height the other way up, and nothing drew the form anew: swiped to its end, a date tapped, every date dropped 121 px under the finger (29 Dec 26) */
+test('the Holidays form on a phone turned while a holiday waits: swiped to its end, a date tapped, and no date moves', async ({ page }) => {
+  test.skip(!isPhone(), 'a phone turned')
+  const up = { width: 402, height: 700 }, side = { width: 750, height: 340 }
+  await page.setViewportSize(up)
+  await lwRole(page, 'admin')
+  await raptorRole(page, 'admin')
+  const tid = (id: string) => page.locator(`[data-testid="${id}"]`)
+  await page.evaluate(() => { const w = window as any; w.loadWeek('03/01/2028'); Object.assign(w.signOf(1), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); w.setDayApproved(1, true) })
+  const turn = async (to: typeof up) => { await page.setViewportSize(to); await page.waitForTimeout(300) }
+  const at = () => page.evaluate(() => ['.hol-cal', '[data-testid="hol-save"]'].map(q => document.querySelector(q)!.getBoundingClientRect().top))
+  /* swiped as far as it goes: the blank between the last dates and what is said. Below 0, dates still under it; more than a hair, room kept for nothing */
+  const blank = () => page.evaluate(() => {
+    document.querySelector('[data-testid="win-holiday"] .win-body')!.scrollTop = 99999
+    return document.querySelector('[data-testid="hol-room"]')!.getBoundingClientRect().top - document.querySelector('.hol-cal')!.getBoundingClientRect().bottom
+  })
+  /* swiped as far as it goes (on its side, back up until a date shows), then the lowest date in sight tapped where it lies */
+  const tapAtEnd = async () => {
+    const left = await blank()
+    expect.soft(left > -1 && left < 2, `the last dates just clear of what is said, by ${left}`).toBe(true)
+    const day = await page.evaluate(() => {
+      const body = document.querySelector('[data-testid="win-holiday"] .win-body')!
+      for (body.scrollTop = 99999; ; body.scrollTop -= 6) {
+        const seen = [...document.querySelectorAll<HTMLElement>('[data-testid^="holcal-day-2028-01-"]')].map(e => {
+          const b = e.getBoundingClientRect(), x = b.left + b.width / 2, y = b.top + b.height / 2, t = document.elementFromPoint(x, y)
+          return t && e.contains(t) ? { x, y } : null
+        }).filter(Boolean).pop()
+        if (seen || body.scrollTop <= 0) return seen!
+      }
+    })
+    await page.waitForTimeout(150)
+    const before = await at()
+    await page.touchscreen.tap(day.x, day.y)
+    await expect(tid('hol-waiting'), 'the wait ended: the date was taken').toHaveCount(0)
+    await page.waitForTimeout(150)
+    return (await at()).map((v, k) => Math.round(v - before[k]!))
+  }
+  for (const [first, then, way] of [[side, up, 'upright'], [up, side, 'on its side']] as const) {
+    await turn(up)
+    await tid('settings-open').tap(); await tid('settings-days').tap()
+    if (await tid('days-tab-holidays').count()) await tid('days-tab-holidays').tap()
+    await tid('hol-add').tap()
+    for (let i = 0; i < 40 && !(await tid('holcal-day-2028-01-04').count()); i++) await tid('holcal-next').tap()
+    await tid('holcal-day-2028-01-04').tap()
+    await turn(first)
+    await tid('hol-save').tap(); await expect(tid('hol-waiting')).toHaveCount(1)
+    await turn(then)
+    expect.soft(await tapAtEnd(), `turned ${way}: the dates and Save moved by`).toEqual([0, 0])
+    /* kept again, and turned back */
+    await tid('hol-save').tap(); await expect(tid('hol-waiting')).toHaveCount(1)
+    await turn(first)
+    expect.soft(await tapAtEnd(), `turned ${way} and back: the dates and Save moved by`).toEqual([0, 0])
+    await turn(up)
+    await tid('hol-cancel').tap(); await expect(tid('win-holiday')).toHaveCount(0)
+    await page.keyboard.press('Escape')
   }
 })
 
