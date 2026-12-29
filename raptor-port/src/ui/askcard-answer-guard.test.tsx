@@ -111,3 +111,29 @@ for (const own of [false, true]) it(`Enter held down on Delete: its repeat never
   expect(fireEvent.keyDown(t('keep'), { key: 'Enter' }), 'let through').toBe(true)
   expect(fireEvent.keyDown(t('keep'), { key: ' ' })).toBe(true)
 })
+
+/* THE SECOND PRESS BEGUN BEFORE THE CLICK THAT RAISES THE CARD (the blind pair's redesign, 29 Dec 26): the card's own Delete then stands under it */
+describe('the second press began before Delete drew its question', () => {
+  it.each([false, true])('the Input window\'s own card: %s. Its click answers nothing; a press of its own does', own => {
+    render(<Page own={own} />)
+    act(() => { down(t('del'), 'touch', 50); up(t('del'), 'touch', 50) }); later(160)
+    act(() => { down(t('del'), 'touch', 52); click(t('del'), 50) })
+    expect(seen(), 'the premise: it asks').toEqual([true, []])
+    act(() => { up(t('go'), 'touch', 52); click(t('go'), 52) })
+    expect(seen()).toEqual([true, []])
+    later(600); press(t('go'), 'touch', 52)
+    expect(seen()).toEqual([false, ['go']])
+  })
+  it('its click named, heard 0.06 s after the card came', () => {
+    render(<Page />)
+    const on = (type: string, el: Element, id: number) => act(() => { fireEvent(el, new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'touch',
+      pointerId: id, isPrimary: true, button: 0, detail: type === 'click' ? 1 : 0, clientX: 50, clientY: 50 })) })
+    on('pointerdown', t('del'), 1); later(60); on('pointerup', t('del'), 1); later(80)
+    on('pointerdown', t('del'), 2); on('click', t('del'), 1)
+    expect(seen(), 'the premise: it asks').toEqual([true, []])
+    later(60); on('pointerup', t('go'), 2); on('click', t('go'), 2)
+    expect(seen()).toEqual([true, []])
+    later(600); press(t('go'), 'touch', 50)
+    expect(seen(), 'a press of its own answers').toEqual([false, ['go']])
+  })
+})

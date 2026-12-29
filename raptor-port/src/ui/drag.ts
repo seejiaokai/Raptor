@@ -1020,7 +1020,8 @@ function onPointerUp(e: PointerEvent) {
 /* pointercancel and a window blur both abort a drag with no drop; they are
    split only so the readout can tell which one fired (they are the two ways a
    secured browser could silently kill a drop mid-gesture) */
-function onPointerCancel() { DBG.can(); tdClear() }
+/* (only the drag's own press: another finger taken away, by the browser or by the app that refused it, leaves what this one holds) */
+function onPointerCancel(e: PointerEvent) { if (TD && e.pointerId !== TD.id) return; DBG.can(); tdClear() }
 function onWindowBlur() { DBG.blur(); tdClear() }
 
 /* attach the whole block to the document, exactly as the reference does;

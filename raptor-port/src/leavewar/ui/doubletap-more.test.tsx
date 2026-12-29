@@ -22,6 +22,7 @@ import { memoryBackend } from '../state/storage'
 import { atOneMoment, elevenCounters } from '../testkit'
 import { setDaysWin } from '../../ui/pops'
 import { DaysWindow } from '../../ui/DaysWindow'
+import { DiscardCard } from '../../ui/DiscardCard'
 import { LeaveWarPage } from '../LeaveWarPage'
 import { openDays } from '../sync'
 import { openDayPanel } from './daypanelopen'
@@ -121,6 +122,25 @@ describe('the Required rows\' windows ([LW-DOUBLETAP-MORE-WINDOWS])', () => {
     tap(screen.getByTestId('req-panel-clear'))
     expect(screen.queryByTestId('req-panel'), 'cleared and closed').toBeNull()
     second('the selection panel\'s Clear')
+  })
+
+  /* WHAT HE PRESSED LEAVES THE WINDOW BEFORE THE WINDOW GOES (29 Dec 26, chat 648): "Discard" stands on a question card inside the panel; the card is
+     taken off the panel first, the panel a moment later. The press was one inside a window when he made it, and that is what counts. The second
+     tap is 28 px off: past the 24 px in which the question's own eater takes it, inside the guard's 32 */
+  it('the selection panel\'s ✕ answered "Discard": the second tap opens nothing behind the panel', async () => {
+    render(<><Matrix /><DiscardCard /></>)
+    await pickReq(MON, TUE)
+    fireEvent.change(screen.getByTestId('req-panel-num'), { target: { value: '14' } })
+    fireEvent.click(screen.getByTestId('req-panel-run'))
+    tapUp(screen.getByTestId('req-panel-x'))
+    const go = screen.getByTestId('discard-go')
+    expect(go.closest('[data-testid="req-panel"]'), 'the premise: the question stands inside the panel').toBeTruthy()
+    await wait(520)
+    tapUp(go, 200, 200)
+    await wait(0)
+    expect(screen.queryByTestId('req-panel'), 'discarded and closed').toBeNull()
+    tapUp(screen.getByTestId(CELL), 228, 200)
+    expect(picker(), 'the second tap opens no window behind it').toBeNull()
   })
 
   it('the rename form\'s ✕, Save and Cancel', async () => {

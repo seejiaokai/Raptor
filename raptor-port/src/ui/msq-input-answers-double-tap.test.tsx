@@ -126,6 +126,23 @@ describe('as the walkers met it', () => {
     await tapAt(tid('oilconf'))
     expect(tid('oilconf')).not.toBeNull()
   })
+  /* (a greyed button hears a press and makes no click, so its two presses wait on. His iPhone's clicks, by the finger's number but called a mouse's;
+     Astra's order of 29 Dec 26: guessed at, Save's own click went to a press on the greyed button, and its second tap opened the row behind) */
+  it('Save tapped twice while greyed out, "Yes" by the keys, then Save tapped twice, the page busy: it saves once, and the row under it does not open', async () => {
+    await world(); await press($('[data-oilask]'), 'the row’s OIL?')
+    clock()
+    const at = (type: string, id: number, x: number) => new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: 100, pointerId: id, pointerType: type === 'click' ? 'mouse' : 'touch', isPrimary: true, button: 0, detail: type === 'click' ? 1 : 0 })
+    const tap = (id: number, x: number) => act(async () => { for (const t of ['pointerdown', 'pointerup']) tid('oilconf-save')!.dispatchEvent(at(t, id, x)) })
+    const wait = (ms: number) => act(async () => { vi.advanceTimersByTime(ms) })
+    expect((tid('oilconf-save') as HTMLButtonElement).disabled, 'premise: greyed out').toBe(true)
+    await tap(-11, 100); await wait(400); await tap(-13, 112); await wait(100)
+    await byKey(tid('oil-yes')); await wait(100)
+    await tap(-15, 100); await wait(200); await tap(-17, 100)
+    await act(async () => { tid('oilconf-save')!.dispatchEvent(at('click', -15, 100)) })
+    expect(!tid('oilconf') && INPUTS.some((x: any) => x.oil?.[SAT] === 1), 'premise: saved').toBe(true)
+    await act(async () => { $('#inBody tr[data-iid]')!.dispatchEvent(at('click', -17, 100)) })
+    expect(INPEDIT).toBeNull()
+  })
   it('the OIL question’s Save twice over the List: the row under it does not open', async () => {
     await oilAsked()
     await tapAt(tid('oilconf-save')); await tapAt($('#inBody tr[data-iid]'))

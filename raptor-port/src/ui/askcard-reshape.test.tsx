@@ -341,3 +341,34 @@ describe('the plan\'s read (GPT-6 Astra)', () => {
     expect(log).toEqual(['cancel', 'seat-menu'])
   })
 })
+
+/* A PRESS OFF THE CARD, ITS CLICK STILL TO COME AS THE NEXT PRESS LANDS (the blind pair's redesign, 29 Dec 26): the next press ends the eating of the first
+   one's rest (rule 3), and set its click free with it: the control was pressed twice */
+it('a press off the card owns its late click: the next press is his, and presses once', () => {
+  const log: string[] = []
+  const s = cardUp(log)
+  act(() => { fireEvent.pointerDown(s, P('touch', 7, { buttons: 1 })); fireEvent.pointerUp(s, P('touch', 7, { buttons: 0 })) })
+  expect(log).toEqual(['cancel'])
+  clock += 120
+  const named = (id: number) => new PointerEvent('click', { ...P('touch', id), bubbles: true, cancelable: true, detail: 1 })
+  act(() => { fireEvent.pointerDown(s, P('touch', 8, { buttons: 1 })); s.dispatchEvent(named(7)) })
+  expect(log).toEqual(['cancel'])
+  act(() => { fireEvent.pointerUp(s, P('touch', 8, { buttons: 0 })); s.dispatchEvent(named(8)) })
+  expect(log).toEqual(['cancel', 'seat-click'])
+})
+/* …AND WITH NO PRESS BETWEEN, HEARD AFTER THE 0.4 s THE REST IS EATEN (the second reads of 29 Dec 26): the time ran out, and the control was pressed (D3286) */
+for (const kind of ['touch', 'pen'] as const) it(`a press off the card (${kind}), its click heard half a second after its lift: it presses nothing, and the next press is his`, () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+  const log: string[] = []
+  const s = cardUp(log)
+  const named = (id: number) => new PointerEvent('click', { ...P(kind, id), bubbles: true, cancelable: true, detail: 1 })
+  act(() => { fireEvent.pointerDown(s, P(kind, 7, { buttons: 1 })); fireEvent.pointerUp(s, P(kind, 7, { buttons: 0 })) })
+  clock += 500
+  act(() => { vi.advanceTimersByTime(500) })
+  /* (the mouse press a browser makes of a tap, just before its click: refused too, so a text box takes no caret) */
+  if (kind === 'touch') act(() => { expect([fireEvent.mouseDown(s, { detail: 1, clientX: 10, clientY: 10 }), fireEvent.mouseUp(s, { detail: 1, clientX: 10, clientY: 10 })]).toEqual([false, false]) })
+  act(() => { s.dispatchEvent(named(7)) })
+  expect(log).toEqual(['cancel'])
+  act(() => { fireEvent.pointerDown(s, P(kind, 8, { buttons: 1 })); fireEvent.pointerUp(s, P(kind, 8, { buttons: 0 })); s.dispatchEvent(named(8)) })
+  expect(log).toEqual(['cancel', 'seat-click'])
+})
