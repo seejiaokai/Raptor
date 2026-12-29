@@ -10,8 +10,8 @@ const pointed = doc.elementFromPoint, pointedAll = doc.elementsFromPoint
 afterEach(() => { vi.restoreAllMocks(); doc.elementFromPoint = pointed; doc.elementsFromPoint = pointedAll; document.body.innerHTML = '' })
 
 /** a form from 100 to `foot`: its title over the first `head`, its buttons over the last `buttons`; `thing` stands from `top`, `tall` high.
- *  `pad`: what the box declares it keeps clear at its foot; `fixed`: the form is a window fixed to the screen; else it stands on the page, which scrolls too */
-function form(o: { foot: number; head?: number; buttons?: number; top: number; tall: number; cal?: boolean; fixed?: boolean; inFoot?: boolean; pad?: number }) {
+ *  `note`: a passing note lies over the form there, no part of it; `pad`: what the box declares it keeps clear at its foot; `fixed`: the form is a window fixed to the screen; else it stands on the page, which scrolls too */
+function form(o: { foot: number; head?: number; buttons?: number; top: number; tall: number; cal?: boolean; fixed?: boolean; inFoot?: boolean; pad?: number; note?: [number, number] }) {
   document.body.innerHTML = `<div id="win"><div id="body"><div id="head"></div><div id="cal" class="${o.cal === false ? '' : 'dcal'}">${o.inFoot ? '' : '<button id="thing"></button>'}</div><div id="foot">${o.inFoot ? '<button id="thing"></button>' : ''}</div></div></div>`
   const $ = (id: string) => document.getElementById(id)!
   const body = $('body'), thing = $('thing'), head = $('head'), foot = $('foot')
@@ -26,7 +26,8 @@ function form(o: { foot: number; head?: number; buttons?: number; top: number; t
     : e === thing ? (o.inFoot ? box(o.top, o.top + o.tall) : box(o.top - (at - 500), o.top + o.tall - (at - 500))) : box(0, 0)
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) { return place(this) })
   /* what lies at a point, the uppermost first: the stuck rows over the thing, the thing over the form; nothing below the screen */
-  const met = (y: number) => (y < 0 || y >= window.innerHeight ? [] : [head, foot, thing, body].filter(e => { const r = place(e), b = place(body); return r.height > 0 && r.top <= y && y < r.bottom && b.top <= y && y < b.bottom }))
+  const note = document.body.appendChild(document.createElement('div'))
+  const met = (y: number) => (y < 0 || y >= window.innerHeight ? [] : o.note && o.note[0] <= y && y < o.note[1] ? [note] : [head, foot, thing, body].filter(e => { const r = place(e), b = place(body); return r.height > 0 && r.top <= y && y < r.bottom && b.top <= y && y < b.bottom }))
   doc.elementsFromPoint = (_x: number, y: number) => met(y); doc.elementFromPoint = (_x: number, y: number) => met(y)[0] ?? null
   vi.spyOn(window, 'scrollBy').mockImplementation(((to: ScrollToOptions) => { page += to.top ?? 0 }) as typeof window.scrollBy)
   return { thing, moved: () => at - 500, page: () => page, now: () => { const r = place(thing); return [r.top, r.bottom] } }
@@ -78,6 +79,12 @@ describe('what the keys are on is brought into sight by the shorter way', () => 
     showCursor(f.thing)
     const mid = (f.now()[0]! + f.now()[1]!) / 2
     expect(Math.abs(mid - 155), 'the room is 140 to 170, asked a few pixels at a time').toBeLessThanOrEqual(3)
+  })
+  /* the note with Undo over the Leave War's Approvals list, two lines deep in a narrow window: more than the 96 the list keeps clear (the breaker's 2.1) */
+  it('a note over the form, no part of it, a strip of the form showing under it: the row stands above the note', () => {
+    const f = form({ foot: 420, pad: 20, top: 360, tall: 38, note: [340, 410] })
+    showCursor(f.thing)
+    expect(f.now()).toEqual([294, 332])
   })
   it('in the buttons\' own row: no scroll can move it, so nothing moves', () => {
     const f = form({ foot: 500, head: 40, buttons: 60, top: 480, tall: 44, inFoot: true })

@@ -137,6 +137,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [PH-MOVE-IMPORT-WARNS] — the same green words before a public holiday is moved, imported or made by a preset (his D4744); drawn again, waiting for his look, then build.
 - [PH-PUBLISH-AGAIN-BELL] — a line on the schedulers' bell once a published day has become a public holiday (his D4745); drawn, three questions waiting for him, then build.
 - [CALENDAR-KEYS-UNSEEN] — on a computer, the arrow keys can put the calendar's cursor on a date out of sight in the input window and the other forms with it; to fix.
+- [CALENDAR-KEYS-LEADS] — two small older things: Tab moves the Approvals list for a button in sight; in Safari the Holidays form slides under a dragged month list.
 - [CALENDAR-CUT-LOW-WINDOW] — two Leave War calendars run out of sight in a low window, where nothing scrolls; to press, then fix.
 - [CHANGES-LIST-JUMPS] — the list of changes, open and scrolled, jumps to its top when a person is put on a line it already names; to fix.
 - [HOLIDAY-SIDEWAYS-MORE] — a phone on its side, or the form dragged low: the form's messages end on a whole line, with "2 more" (his D4746, D4748); drawn, waiting for his look, then build.
@@ -5022,6 +5023,10 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 **What:** on a computer, Edit Schedule, a day's board, about eight changes on the day, the list of changes open on it and scrolled about 60 down: put another person on a line that already has an entry in the list, or Undo it: the list goes to its top, though it grew longer. In other presses it moves by 31 to 56, which keeps the same lines in view. Older than pull request 1092 (the same on the build before it), dragged or not.
 **Likely cause, not proved:** the entry changed goes to the top as the newest, and Chrome's own scroll anchoring follows it there.
 **Where:** Scheduler — `ui/ChangesWindow.tsx` (`useListPlace`, `.cw-body`); the walker's script and pictures `D:/raptor-work/660/walk/outx/` (`x3u.mjs`).
+
+### [CALENDAR-KEYS-LEADS] Two small older things the calendar's walk met (30 Dec 26, chat 669) — OPEN, to look at with the next work on either window
+**What:** both the same before the calendar's keys were changed. (1) Leave War, Approvals, "Pick dates…" open, a window 480 high: Tab on through the lines moves the list 9 to 83 px though the next button is in sight already: the browser goes by the 96 px the list declares it keeps clear for its note with Undo, there or not (`leavewar/ui/approvals.css`, `scroll-padding`). (2) The Holidays form dragged low, in Safari's engine: the month list dragged by the mouse up past the form's top edge scrolls the form 94 to 96 px under it; Chrome does not.
+**Where:** Leave War, Inputs — `leavewar/ui/approvals.css`; `ui/DateCal.tsx` (`Wheel`). The walker's words: `raptor-port/docs/handpass/2026-12-30-calendar-keys.md`.
 
 ### [HOLIDAY-SIDEWAYS-MORE] A phone on its side, or the form dragged low: the Holidays form's messages end on a whole line, with "2 more" (his D4746, D4748) (29 Dec 26, chat 639) — OPEN, drawn 30 Dec 26, waiting for his look, then build
 **What:** the messages scroll inside their own space there (built in pull request 1092), and the green line is cut through its middle with nothing to say more follows. With it, [EVENT-WINDOW-LEADS] (23): Save pressed again after a swipe shows nothing new.

@@ -75,17 +75,21 @@ const seen = (el: HTMLElement): boolean => {
   const r = el.getBoundingClientRect(), x = r.left + r.width / 2
   return [r.top + 2, r.bottom - 2].every(y => el.contains(document.elementFromPoint(x, y)))
 }
-/** how low a box really shows, at `x`: from its foot up past what lies there now, a row stuck in it or anything over it. What a box DECLARES it keeps
- *  clear may be for something seldom there: the Leave War's Approvals list keeps 96 for its note with Undo, and a very low window has only 120 */
-function openFoot(box: HTMLElement, x: number, top: number): number {
-  let y = Math.min(box.getBoundingClientRect().top + box.clientTop + box.clientHeight, window.innerHeight)
-  for (; y > top; y -= 4) {
-    let e = document.elementFromPoint(x, y - 1)
-    if (!e || !box.contains(e)) continue
+/** how low a box really shows, at `x`: from `top` down to the first thing that lies over it, a row stuck in it or anything drawn before it. What a box
+ *  DECLARES it keeps clear is no answer: the Leave War's Approvals list keeps 96 for its note with Undo, seldom there, and in a very low window that
+ *  leaves 24 of 120; in a narrow one the note is two lines deep and covers more (the walk, 30 Dec 26). `told`: the foot where nothing shows at `top` */
+function openFoot(box: HTMLElement, x: number, top: number, told: number): number {
+  const end = Math.min(box.getBoundingClientRect().top + box.clientTop + box.clientHeight, window.innerHeight)
+  const open = (y: number) => {
+    let e = document.elementFromPoint(x, y)
+    if (!e || !box.contains(e)) return false
     while (e && e !== box && getComputedStyle(e).position !== 'sticky') e = e.parentElement
-    if (e === box) break
+    return e === box
   }
-  return y
+  let y = Math.ceil(top) + 1
+  if (!document.elementFromPoint || !open(y)) return Math.min(told, window.innerHeight)
+  for (const step of [8, 1]) while (y + step < end && open(y + step)) y += step
+  return Math.min(end, y + 1)
 }
 /** WHAT THE KEYS ARE ON, BROUGHT WHOLE INTO SIGHT by each scroller round it in turn, by the shorter way and no further than it needs. What stands
  *  in a pinned row itself is left alone: no scroll can move it. Where the room is lower than the thing, what is shown is 44 of it, a finger's
@@ -94,10 +98,8 @@ export function showCursor(el: HTMLElement): void {
   if (seen(el) || inPinned(el)) return
   for (const sc of scrollersOf(el)) {
     const s = sightOf(sc, el, el, null), top = s.top
-    let foot = Math.max(top, Math.min(s.foot, window.innerHeight)), room = foot - top
-    const r = el.getBoundingClientRect()
+    const r = el.getBoundingClientRect(), foot = Math.max(top, sc instanceof HTMLElement ? openFoot(sc, r.left + r.width / 2, top, s.foot) : Math.min(s.foot, window.innerHeight)), room = foot - top
     let { top: a, bottom: b } = r
-    if (b - a > room && sc instanceof HTMLElement) { foot = Math.max(foot, openFoot(sc, r.left + r.width / 2, top)); room = foot - top }
     if (b - a > room) {
       const h = Math.min(44, room)
       if (el.closest('.dcal')) a = (a + b - h) / 2

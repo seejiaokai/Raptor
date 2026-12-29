@@ -198,6 +198,21 @@ test('the Leave War\'s Approvals, "Pick dates…", in a very low window: down an
   expect(await downAndUp(page, 'appr-range', 4)).toEqual(NONE)
 })
 
+test('the Leave War\'s Approvals, the note with Undo standing over the list in a narrow window: the date the keys go to stands above it', async ({ page }) => {
+  await page.setViewportSize({ width: 860, height: 420 })
+  await openLeaveWar(page, 'a'); await tid(page, 'lw-tab-approvals').click()
+  await page.getByRole('button', { name: 'Pick dates…' }).click(); await expect(tid(page, 'appr-range')).toBeVisible()
+  /* pressed by the keys, as a person at the keyboard would: a press of the mouse outside it shuts the calendar */
+  await tid(page, 'appr-approve').first().focus()
+  await page.keyboard.press('Enter'); await expect(tid(page, 'appr-note-undo')).toBeVisible()
+  /* back to the dates by Shift+Tab: the list stands scrolled sideways at Approve, and it is the browser's own Tab that brings it back */
+  for (let i = 0; i < 12 && !(await cursor(page)).id.startsWith('appr-range-day-'); i++) await page.keyboard.press('Shift+Tab')
+  expect((await cursor(page)).id, 'the premise: the keys are on a date').toContain('appr-range-day-')
+  const out = await hidden(page, times('ArrowDown', 4))
+  await expect(tid(page, 'appr-note-undo'), 'the premise: the note stood all the while').toBeVisible()
+  expect(out).toEqual([])
+})
+
 test('an input\'s window on the Inputs page, in a low window: down behind its buttons, and up', async ({ page }) => {
   await page.setViewportSize({ width: WIDE, height: 480 })
   await login(page); await go(page, 'inputs')

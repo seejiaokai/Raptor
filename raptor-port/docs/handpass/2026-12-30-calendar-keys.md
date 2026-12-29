@@ -42,6 +42,16 @@
 | OIL tracker's Range; a "New leave war" sheet dragged below the screen | must not: nothing scrolls there | | | [CALENDAR-CUT-LOW-WINDOW] |
 
 ## The walk
+**Walker two, the breaker** (05:28 to 06:18, on `index-C04mNe0G.js`, the build before beside it; 413 pictures, `D:/raptor-work/669/walk/shots/b/`): 12 of 12 rows, 11 as they should be, one not.
+- **2.1, not:** Approvals in a narrow window, the note with Undo standing: it covered the date the keys were on though a whole row fitted above it (860 x 420, 768 x 400, 1100 x 460); hidden before the change too. The change measured what the list declares it keeps clear, not what lies there. **Mended the same hour:** the room is now read down to the first thing that lies over it, whatever it is; the unit test and the browser test failed first. Pressed again by the host with real keys at the three sizes: whole, above the note. Kept: `kept/2026-12-30-calendar-keys/note-over-the-date-before.png`, `-after.png`.
+- 2.3, better than before: with an arrow held, a date or › pressed is the one taken in both engines; before, the press was lost where the month turned.
+- 2.4: the form moves only by the wheel and by a key, read at every painted frame. Enter on a covered date picks it, as before.
+- 2.5: Tab with a calendar left open elsewhere, 141 steps: no difference. On Admin → Data and Inputs' List three controls Tab went to were hidden before and show now.
+- 2.7: at the calendar's first and last day the same key again does not bring the date back, on either build: the cursor has not moved.
+- 2.10: whole at 200% and at a real 125%. 2.11: whole below the "Not saved" band, where it was hidden before.
+- Recorded, left as they are: a fresh arrow pressed while the mouse is held down on a date moves the form as any key does, so the release may land elsewhere; a right press whose release never reaches the page lets a held arrow take one step only, until the mouse moves (made by a browser command, no presses known).
+- Older, filed as [CALENDAR-KEYS-LEADS]: Tab moves the Approvals list for a button in sight; Safari's engine slides the Holidays form under a dragged month list.
+- No console or page error.
 
 ## The reads
 
