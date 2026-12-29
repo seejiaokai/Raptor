@@ -146,7 +146,7 @@ A tap 0.25 s after a flick opens nobody, the panel open or shut before it: the b
 | The let-go heard 0.8 seconds late: a press 0.86 seconds after it does nothing | Astra | real, older too, one more press; open |
 | The test of the keys going back to the button never opens the panel again, so its second half proves nothing; no test for bare ground pressed twice nor for a second finger | Opus | tests only; open |
 
-**Not patched:** the same kind of fault after two redesigns by a Fable, one by an Opus and an Astra, and D4810. D4597: stop and tell him.
+**Not patched:** the same kind of fault after two redesigns by a Fable, one by an Opus and an Astra, and his first answer (D4810). D4597: he was told, and asked (Question 2, 30 Dec 26). **His answer, 2A (D4811):** for about half a second after the press that closes the Filter, a press at the same spot presses nothing. Tried on the code by chat 667, never committed: every wrong suspension, refusal and repeated question of both readers gone, no card test failing (GitHub runs 52584311076 and 52584394981). The refused request is cured by the lost let-go's own mend, not by 2A.
 
 ## Not walked, and why
 - **The code read's fixes and the Filter's redesign by a walker:** pressed by the host only, above; no fresh walker went over them.

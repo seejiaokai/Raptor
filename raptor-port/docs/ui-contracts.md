@@ -2185,11 +2185,12 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   a squadron, "Outgoing", "Incoming", "From other squadrons", "View only", "What each role allows"), where the heading itself is spared
   (`pressHead`); and a jump, for on a phone the page glides under the finger, the jump itself spared (`ui/UsersJumps.tsx press`, the walk of 29 Dec 26). Refused by the app, each keeps its button and its second press. Left alone, for nothing that can be pressed comes under the
   finger, or the same button stays there: the Filter's opening, ticks and "Clear all", None / View / Plan, and unfolding.
-  **With the Filter's panel open, a press beside it only closes it and presses nothing else** (his D4810, 30 Dec 26: this panel alone; the search box, the top
+  **With the Filter's panel open, a press beside it only closes it and presses nothing else** (his D4811, 30 Dec 26: this panel alone; the search box, the top
   bar and a greyed button too). It is eaten as a press off a question card is (`ui/AskCard.tsx eatPress`, called by `ui/UsersFilter.tsx` on the window as
   the press lands): no box takes the keys, no list opens, and a finger's touch end is refused, so a phone makes no click to hand to the nearest button. A
-  question raised in front by the keys keeps its own press (`onQuestionInFront`). The keys, where they stood in the panel, go back to the button. The next press is
-  his own however soon it comes, on what stood in plain sight; within the half second one on what the panel covered, on a greyed control or on bare ground
+  question raised in front by the keys keeps its own press (`onQuestionInFront`). The keys, where they stood in the panel, go back to the button. His D4811 also
+  has a press at the same spot press nothing for about half a second after, whatever stands there: NOT BUILT YET ([FIRST-ADMIN-WALK-LEADS] (40)). As built until
+  then, the next press is his own however soon it comes, on what stood in plain sight; within the half second one on what the panel covered, on a greyed control or on bare ground
   within 24 px is not heard (`ui/stoodthere.ts eatSecondPressOver`, set at the closing press's own let-go). A press the browser takes for a scroll closes the
   panel and scrolls, and leaves nothing behind it; a key's press is no press beside it. The press on the Filter's own button is guarded as the others are, the
   button spared. The panel shuts when Users leaves his screen (its ticks stay only where another part of Admin was opened, as before), and off Users the page's
@@ -8059,7 +8060,7 @@ groups combine; a man with no sign-in holds no role. The button lit (pale blue w
 count, "Filter · 2"; the line over the list "Showing 1 of 61 · Clear" (the rows shown
 of those the list shows with no Seat, CAT or Role tick — People's own men alone, never the men standing in Outgoing,
 Incoming or "From other squadrons"; the search narrows its "of", D3081, D3085), Clear taking every tick off. Rows are only hidden, A to Z kept
-(D322); the Archived fold's rows and count follow the ticks too. The panel closes on a press outside it, which presses nothing else (D4810), and on Escape,
+(D322); the Archived fold's rows and count follow the ticks too. The panel closes on a press outside it, which presses nothing else (D4811), and on Escape,
 the keys back on the button; a tick keeps it open. What each tick keeps: `ui/usersfilter-model.ts`. Every change of
 the squadron in view (the picker, a bell line or "Edit on 142 →" bringing another squadron, his own move at midnight, a
 pick made while another Admin card shows) takes every tick and the search off, the squadron opening whole (his D3315);
