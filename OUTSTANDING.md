@@ -277,6 +277,8 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [TRK-EXPORT-NOT-FULL] — LIVE NOW, found 28 Dec 26, his "yes" to fix it: the Tracker's Export says "Tick both for a full backup" but has only the chart on screen ticked, so that file is not one.
 - [TRK-PICKED-LINE-STAYS] — a line picked in Edit chart layout keeps its blue highlight on the ordinary chart after Done.
 - [TRK-EDIT-EVENTS-LOOP] — the Tracker's Edit events takes a list in which two events each need the other; the event's own window refuses it.
+- [TRK-COPY-RESET-MAP] — ↺ Reset on a copy of the chart Tx 2026 puts eight events where chart 2026 has them.
+- [TRK-LINE-NO-CLAIM] — two of the app's own lines leave their prerequisite behind when deleted.
 - [TRK-LINE-REROUTED] — a drawn line joined to a moved ball may be drawn another way when the chart is opened again.
 - [TRK-ARROW-SAYS-OTHER] — LIVE NOW, found 28 Dec 26: an ordinary prerequisite arrow turned round with the Tracker's Arrow button points one way while the prerequisite still runs the other; what the button should do there is his to decide.
 - [TRK-NEW-CODE-OLD-MARKS] — LIVE NOW, found 28 Dec 26: an event added, marked and deleted before ✓ Save changes leaves its marks behind, and a new event given that code comes up already marked.
@@ -2540,6 +2542,12 @@ the tidiness audit ([CODE-TIDY-AUDIT]).
 
 ### [TRK-PICKED-LINE-STAYS] A picked line stays blue after Edit chart layout is closed (found 28 Dec 26, chat 629) — OPEN, small
 **Presses:** Tracker, Edit chart layout, Edit lines, press a drawn line, leave Edit chart layout. **Seen (in a test, not yet pressed in the app):** the line is drawn thick and blue on the ordinary chart until another tool or line is picked. **Cause:** `toggleArrange` (`src/tracker/app/core.js`) clears Connect's first ball and not the picked line (`selLine`) or arrow (`selEdge`). Looks only; it may ride with [TRK-LINE-LOSES-LINK] if that build touches the same lines.
+
+### [TRK-COPY-RESET-MAP] A copy of Tx 2026 is reset to chart 2026's places (found 30 Dec 26 by the line fix's redesign) — OPEN, small
+**Presses:** Tracker, Tx 2026, Duplicate; on the copy Edit chart layout, ↺ Reset layout, OK. **Seen (run on the charts' data, not pressed in the app):** eight events (T-01, ST-03, AVI-01, LASDT-2, AAM-14, TI(S)-3, TI-1, TI-2) land where chart 2026 has them. **Cause:** a copy keeps no note of the chart it was made from, so `bestDefaultLayout` (`src/tracker/app/core.js`) lends it the first shipped map that shares most events, and 2026 comes before Tx 2026. As today; [TRK-LINE-LOSES-LINK] does not change it.
+
+### [TRK-LINE-NO-CLAIM] Two of the app's own lines leave their prerequisite behind (found 30 Dec 26 by the line fix's redesign) — OPEN, small
+**Presses:** Tracker, chart 2026, Edit chart layout, Edit lines, pick the line from INT(S)-2 to BFM-1, Delete. **Seen (run on the charts' data by the redesign's helper, not pressed in the app):** BFM-1 still needs INT(S)-2; the same for SA(S)-2 to SA-1 on Tx 2026. **Cause:** the shipped charts do not list those two as made by their lines (`__derived`). As today; a change to the app's own chart data, so with [TRK-2024-TWO-NOT-LINKED].
 
 ### [TRK-EDIT-EVENTS-LOOP] Edit events accepts prerequisites that go round in a circle (found 28 Dec 26 by the line fix's redesign) — OPEN, small
 **Presses (read in the code, not pressed):** Tracker, Edit chart layout, Edit events: make ACG-05 need ACG-07 and ACG-07 need ACG-05, Save. **Seen:** taken; neither can ever be plannable. **Should be:** refused, as the event's own window does ("Those links would create a loop."). **Cause:** `saveSylText` (`src/tracker/app/core.js`) checks ids and types only. First a failing test.
