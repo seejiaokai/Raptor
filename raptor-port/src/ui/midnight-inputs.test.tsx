@@ -30,7 +30,7 @@ const sign = (di: number) => { for (const role of ['cur', 'sked', 'plan', 'appr'
 const issue = async (di: number) => { setBoardDay(di); await settle(); sign(di); expect((commitSetDayApproved(di, true) as { ok?: boolean }).ok).toBe(true); await settle(); setBoardDay(FRI) }
 /** Thursday and Friday plain, a meeting of those days filed */
 const start = async (from: string, to: string, sTime: string, eTime: string, who = 'badger') => {
-  plainDay(); (DAYS[THU] as any).allhands = JSON.parse(JSON.stringify(friday().allhands)).map((r: any) => ({ ...r, rid: 'thu' + r.rid }))
+  plainDay(); (DAYS[THU] as any).allhands = structuredClone(friday().allhands).map((r: any) => ({ ...r, rid: 'thu' + r.rid }))
   as('saber', 7); await file([who]); await save({ start: from, end: to, sTime, eTime })
 }
 /** ALPHA TALK of that day given hours and Pixel; what the crew picker had said of him */

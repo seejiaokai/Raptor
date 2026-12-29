@@ -519,10 +519,11 @@ function deletedBy(h: PendingHistory, person: string): Part<ELogRow> | null {
    not as the day went out: people put in and taken out since are its own lines (29 Dec 26) */
 function wentWithAll(h: PendingHistory, was: any, id: string, stands = false): ELogRow | null {
   if (!was || (!stands && INPUTS.some((r: any) => String(r?.iid || '') === id))) return null
-  const inIt = new Set<string>(idsOf(was).map(personValue)), place = 'iu:' + id
+  const inIt = new Set<string>(idsOf(was).map(personValue)), head = placeKey('member', 'iu:' + id, '').slice(0, -2)
   for (const [k, e] of h.facts) {
-    const [kind, at, person] = JSON.parse(k)
-    if (kind === 'member' && at === place) { if (e.value === '1') inIt.add(person); else inIt.delete(person) }
+    if (!k.startsWith(head)) continue
+    const person = k.slice(head.length, -2)
+    if (e.value === '1') inIt.add(person); else inIt.delete(person)
   }
   const by = (inIt.size ? [...inIt] : idsOf(was).map(personValue)).map(x => deletedBy(h, x))
   return by.length && by.every(Boolean) ? newestPart(by as Part<ELogRow>[]) : null
