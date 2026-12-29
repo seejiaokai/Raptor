@@ -21,6 +21,8 @@ import { HOOKS } from '../engine/hooks'
 import { INPUTS } from '../engine/inputs'
 import { pageUnit, adminOfUnit } from '../state/perms'
 import { todayIso } from '../state/units'
+import { noteQuietOil } from '../state/notices'
+import { activeEnvelope } from '../command'
 import { stampChanged } from '../state/inputstamp'
 import { oilOpenOn, type OilOpen } from '../leavewar/sync'
 import { mergeOil, saveBatchX } from './inputedit'
@@ -63,8 +65,10 @@ export function adminOfList(unit: string): boolean {
 }
 
 /** Save the picked answers for the squadron the list lists (`unit` — its own page's squadron where not handed one).
- *  Answers how many inputs were answered; -1 where the save was refused (it said why). */
-export function saveOilDay(from: string, to: string, picks: Readonly<Record<string, OilPicked | undefined>>, unit: string = pageUnit('own', todayIso())): number {
+ *  Answers how many inputs were answered; -1 where the save was refused (it said why).
+ *  `quiet` — the list opened by itself (ui/pops.ts OILLIST): the people in the inputs are not told of these answers (D781, D818); of
+ *  every other list's they are (D4762). */
+export function saveOilDay(from: string, to: string, picks: Readonly<Record<string, OilPicked | undefined>>, unit: string = pageUnit('own', todayIso()), quiet = false): number {
   /* (THE LIST'S OWN SQUADRON — R3: it saved only the reader's home squadron's answers, so the master admin answering 149's
      list from his 142 page wrote nothing; its door now asks "an admin of that squadron", the role in force) */
   if (!adminOfList(unit)) { HOOKS.toast('Only a scheduler can answer from this list', 'warn')   /* (its family's words — his D2521 Q4c) */; return -1 }
@@ -77,6 +81,7 @@ export function saveOilDay(from: string, to: string, picks: Readonly<Record<stri
       if (!r) continue
       r.oil = mergeOil(r, Object.fromEntries(o.days.map(iso => [iso, o.v === 'y' ? o.amt : 0])))
       stampChanged(r)
+      if (quiet) noteQuietOil(activeEnvelope(), o.iid)
       n++
     }
     return true

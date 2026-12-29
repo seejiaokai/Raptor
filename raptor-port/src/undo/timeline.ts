@@ -684,7 +684,7 @@ function unreachable(o: UndoEntry): boolean {
    G3). A member's step may hold records whose person is not him: a Meeting he filed for another man, an entry he
    filed for six. "Every record his own person's" would stop him undoing his own filing — so for each input in the
    step that is another man's, the question the commit gate asks of a forward command is asked of the step's RECORDED
-   images (hooks.filerMay — state/perms.ts filedForOther: he its filer, the same man before and after, a kind he may
+   images (hooks.filerMay — state/perms.ts filedForOther: he its filer, or named in it as it stood (D4760), a kind he may
    file for others), under the members' switch and the kinds as they stand NOW. Switched off, his Undo of a filing made
    while it was on is refused — and is his again when it is turned back on. The same-person rule, the roles, the
    revision checks and every barrier stay as they are (D148). */

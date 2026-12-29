@@ -106,16 +106,15 @@ export function commitChipMove(entry: any, fromIso: string, toIso: string): bool
      perms.ts mayEditInput, which takes the record. */
   /* A SHARED INPUT MOVES AS ONE THING (D655; the plan §3.13) — and since the one-rule build it IS one thing (owner D756,
      11 Oct 26: one record with the list of its people; the plan 2026-10-11-one-rule-plan.md §4.5): the bar is the
-     record's, the move is the record's, for whoever may change it for everyone (its filer, the one it was first filed for
-     alone, an admin — perms.ts). Anyone else in it does not move it: one input has one time (D735). "Several people" is how many are IN it. */
+     record's, the move is the record's, for whoever may change it for everyone (its filer, everyone named in it — D4760 — an
+     admin: perms.ts), and it moves for all: one input has one time (D735). "Several people" is how many are IN it. */
   const whole = idsOf(r).length > 1
   if (!mayEditInput(r)) {
-    /* a shared input's refusal is one body with every other door's (ui/inputedit.tsx sharedRefusal — to its FILER, with
-       the members' switch off, it says the switch is off: D731 (8)) */
+    /* a shared input's refusal is one body with every other door's (ui/inputedit.tsx sharedRefusal) */
     /* one man's input: F3's line (his D2944 — "Only a scheduler can move someone else's input" was untrue, its filer may) */
     /* …and one filed for ALL AVAIL / ALL alone is nobody's own: the shared sentence, naming its filer (Astra's scenario
        design for the FULL check, 29 Nov 26 — "several people" alone sent it to the one-man line, "Only ALL AVAIL …") */
-    HOOKS.toast(whole || isPlaceholderInput(r) ? sharedRefusal([r], 'move this for everyone') : oneManRefusal(r, 'change this'), 'warn')
+    HOOKS.toast(whole || isPlaceholderInput(r) ? sharedRefusal(r, 'move') : oneManRefusal(r, 'change this'), 'warn')
     return false
   }
 

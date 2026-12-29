@@ -155,16 +155,20 @@ describe('a day opened: a shared input is one line', () => {
   })
   /* "his record alone" was one of three records; it is HIS ENTRY in the one record now, and the input stays (D755 (3):
      a person in it "may always withdraw himself") */
-  it('Delete, for a man in it who did not file it: "Take yourself out of this input?" — he alone leaves, the input stays (D755)', async () => {
+  /* TURNED BY HIS D4760 (29 Dec 26) for a duty or a meeting: he is asked about everyone, with "Take only me out" (D4347). Where
+     he may not delete it — a shared leave — he is still asked about himself */
+  it('Delete, for a man in it who did not file it: asked about everyone, "Take only me out" beside it; in a shared leave "Take yourself out of this input?" — he alone leaves, the input stays (D755, D4760)', async () => {
     const [a, b] = others()
-    const g = await shared([a, member, b])
-    await as('member')
-    await open('2026-10-07')
-    await key(g.line().querySelector('[data-testid="idy-open"]')!, 'Delete')
-    expect(tid('idy-ask')!.textContent).toContain('Take yourself out of this input?')
-    expect(tid('idy-del-yes')!.textContent).toBe('Take me out')
-    await click(tid('idy-del-yes'))
-    expect(inIt(g.iid).sort()).toEqual([a, b].sort())
+    for (const [over, asks, yes] of [[{}, 'Delete this input for all 3 people?', 'idy-del-me'], [{ type: 'LL', allday: true }, 'Take yourself out of this input?', 'idy-del-yes']] as const) {
+      await as('admin')
+      const g = await shared([a, member, b], over)
+      await as('member')
+      if (!tid('idy-list')) await open('2026-10-07')
+      await key(g.line().querySelector('[data-testid="idy-open"]')!, 'Delete')
+      expect(tid('idy-ask')!.textContent).toContain(asks)
+      await click(tid(yes))
+      expect(inIt(g.iid).sort()).toEqual([a, b].sort())
+    }
   })
   it('Delete, for anyone else: nothing is asked — it says who can', async () => {
     const g = await shared(others().slice(0, 3))
@@ -172,7 +176,7 @@ describe('a day opened: a shared input is one line', () => {
     await open('2026-10-07')
     await key(g.line().querySelector('[data-testid="idy-open"]')!, 'Delete')
     expect(tid('idy-ask')).toBeNull()
-    expect(said.join(' | ')).toContain(`Only ${cs(admin)} — who filed it — or an admin can delete this for everyone`)
+    expect(said.join(' | ')).toContain('Only the people named in it or an admin can delete this input.')
     expect(inIt(g.iid)).toHaveLength(3)
   })
 })

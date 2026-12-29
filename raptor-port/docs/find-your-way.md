@@ -354,7 +354,7 @@ From **Inputs**, once you have done **File one input for several people — a me
 
 **Shows:** The line without him — `#intbl [data-iid]:has-text("Range brief"):has-text("Hex"), #inList .icard:has-text("Range brief"):has-text("Hex")` gone
 
-**Trap:** Only whoever filed it, the one person it was first filed for alone and an admin can. Anyone else in it reads it, and the foot of its window says who can change it.
+**Trap:** Whoever filed it, anyone named in it and an admin can. Anyone else reads it, and the foot of its window says who can change it. Take two or more off in one **Save** and it asks first: **Take them off** or **Keep them**.
 
 ### Take only yourself out of a shared input
 
@@ -366,7 +366,7 @@ From **Inputs**, once you have done **File one input for several people — a me
 
 **Shows:** A note, **You are out of this input**; it stays for the others — `#toastEl`
 
-**Trap:** Where you may not change it for everyone there is no **Delete**: press **Take me out** at the foot of its window, then **Take me out** again. A member's list shows his own inputs, so the line goes from it: choose **Everyone** in **Person** to see it.
+**Trap:** **Take me out**, beside **Delete** at the foot of its window, does the same: press it, then **Take me out** again. On a shared leave there is no **Delete**, only that. A member's list shows his own inputs, so the line goes from it: choose **Everyone** in **Person** to see it.
 
 ### Delete a shared input for everyone
 
@@ -378,7 +378,7 @@ From **Inputs**, once you have done **File one input for several people — a me
 
 **Shows:** The input gone from the list — `#intbl [data-iid]:has-text("Range brief"), #inList .icard:has-text("Range brief")` gone
 
-**Trap:** Only whoever filed it, the one person it was first filed for alone and an admin can. Undo brings it back whole.
+**Trap:** Whoever filed it, anyone named in it and an admin can. Undo brings it back whole.
 
 ### Start an input from a date on the calendar
 

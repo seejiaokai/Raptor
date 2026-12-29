@@ -97,10 +97,10 @@ describe('the desktop List’s row', () => {
     await press($('[data-oilask]')); await press(tid('oil-yes')); await press(tid('oilconf-save'))
     expect([row().oil, tags()]).toEqual([{ [SAT]: 1, [SUN]: 1 }, []])
   })
-  it('a member: his own, and nothing on a shared one he did not file', async () => {
+  it('a member: his own, and a shared one he is named in and did not file (D4760)', async () => {
     await list([PID.ranger], { [SAT]: 0 }, 'ranger')
     expect(tags()).toEqual(['OIL?'])
     await doing(() => { row().people = [{ p: HEX, by: HEX }, { p: PID.ranger, by: HEX }]; row().by = HEX })
-    expect(tags()).toEqual([])
+    expect(tags()).toEqual(['OIL?'])
   })
 })

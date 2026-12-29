@@ -339,8 +339,9 @@ for (const key of ['ArrowDown', 'PageDown']) {
     const names = page.locator(t('idy-ask') + ' .askcard-sub'), tall = await names.evaluate(e => e.clientHeight)
     await page.setViewportSize({ width: 568, height: 240 - tall + 24 })
     await expect.poll(() => names.evaluate(e => Math.abs(e.clientHeight - 24)), 'the premise: a line and a half').toBeLessThanOrEqual(1)
+    /* the lines of the words themselves: the names stand in a box of their own since D4761 (.ac-line), and that box, as tall as all of them, was counted as a line */
     const whole = () => names.evaluate(e => {
-      const r = document.createRange(); r.selectNodeContents(e)
+      const r = document.createRange(); r.selectNodeContents(e.querySelector('.ac-line')!)
       const box = e.getBoundingClientRect(), tops = new Map<number, DOMRect>()
       for (const q of r.getClientRects()) tops.set(Math.round(q.top - box.top + e.scrollTop), q)
       return { lines: tops.size, seen: [...tops].sort((a, b) => a[0] - b[0]).flatMap(([, q], i) => (q.top >= box.top - 0.6 && q.bottom <= box.bottom + 0.6 ? [i] : [])) }
@@ -349,6 +350,105 @@ for (const key of ['ArrowDown', 'PageDown']) {
     expect(lines, 'the premise: more lines than show').toBeGreaterThan(3)
     for (let i = 0; i <= lines; i++) { for (const n of (await whole()).seen) seen.add(n); await page.keyboard.press(key) }
     expect([...seen].sort((a, b) => a - b), 'each line whole at some step').toEqual(Array.from({ length: lines }, (_, i) => i))
+    await w.context.close()
+  })
+}
+
+/* THE FOOT, THE QUESTION BEFORE PEOPLE COME OFF, AND THE NOTE AFTER "KEEP THEM" (his D4761, the drawings
+   docs/mock/2026-12-28-shared-input-keeps/, 9, 10, 10a and 10b). When it is asked and every wording: src/ui/sharedinput-keeps-off.test.tsx and
+   takeoff-model.test.ts. Here: what only a real screen shows. */
+for (const [name, width, height] of [['a phone 375 wide', 375, 812], ['his iPhone\'s width, 402', 402, 874], ['a desktop', 1536, 864]] as const) {
+  test(`D4761 at ${name}: "Delete", "Take me out", "Cancel", "Save" on one line; "Save" asks before three come off; "Keep them" picks them again and says so where it can be read; the switch asks for one`, async ({ browser, baseURL }) => {
+    test.setTimeout(90_000)
+    const w = await at(browser, baseURL, width, height), { page, press } = w
+    const ALL5 = ['Drifter', 'Hex', 'Outlaw', 'Ranger', 'Tally'], five = ALL5.join(' ')
+    await login(page, 'user'); await file(w, ALL5); await open(w)
+    const feet = await page.locator(`${WIN} .airpop-foot button`).evaluateAll(bs => bs.map(b => { const r = b.getBoundingClientRect(), f = b.closest('.airpop-foot')!.getBoundingClientRect()
+      return { words: b.textContent, mid: Math.round((r.top + r.bottom) / 2), whole: r.left >= f.left && r.right <= f.right && b.scrollWidth <= b.clientWidth + 1 } }))
+    expect(feet.map(b => b.words)).toEqual(['Delete', 'Take me out', 'Cancel', 'Save'])
+    expect(new Set(feet.map(b => b.mid)).size, 'on one line').toBe(1)
+    expect(feet.every(b => b.whole), 'each whole').toBe(true)
+
+    await pick(w, ['Hex', 'Ranger']); await page.fill('#inpEditRmk', 'Room 4'); await press('#inpEditSave')
+    const THEM = ['Take them off', 'Keep them']
+    expect(await card(page, 'inped-takeoff')).toMatchObject({ q: 'Take 3 people off this input?', names: 'Drifter, Outlaw and Tally', words: THEM })
+    await expect(page.locator(t('inped-takeoff-no')), 'the keys start on Keep them').toBeFocused()
+    const save = (await page.locator('#inpEditSave').boundingBox())!, ask = (await page.locator(t('inped-takeoff')).boundingBox())!
+    expect(ask.y + ask.height, 'over "Save", never on it').toBeLessThanOrEqual(save.y + 0.6)
+    await isKept(page, five)
+    await press(t('inped-takeoff-no')); await expect(page.locator(t('inped-takeoff'))).toHaveCount(0)
+    const note = page.locator('#toastEl')
+    await expect(note).toHaveText('Drifter, Outlaw and Tally are picked again. Nothing is saved yet.')
+    await page.waitForTimeout(400)
+    const n = (await note.boundingBox())!, bar = (await page.locator(`${WIN} .win-bar`).boundingBox())!, foot = (await page.locator(`${WIN} .airpop-foot`).boundingBox())!
+    expect([n.x >= 7.5, n.x + n.width <= width - 7.5], 'whole on the screen').toEqual([true, true])
+    if (w.phone) {
+      expect(Math.abs(n.y - (bar.y + bar.height + 8)), 'just under the window\'s title').toBeLessThanOrEqual(1.5)
+      expect(n.y + n.height, 'clear of its buttons').toBeLessThan(foot.y)
+    }
+    await isKept(page, five)
+    await press('#inpEditSave'); await isKept(page, five, 'Room 4'); await expect(page.locator(WIN)).toHaveCount(0)
+
+    await open(w); await pick(w, ['Ranger', 'Tally']); await press('#inpEditSave'); await press(t('inped-takeoff-yes')); await isKept(page, 'Ranger Tally', 'Room 4')
+    await open(w); await press(`${WIN} ${t('pp-several')}`); await press('#inpEditSave')
+    const one = await card(page, 'inped-takeoff')
+    expect(one.names).toBe('')
+    expect([one.q, ...one.words]).toEqual(one.q!.includes('Tally') ? ['Take Tally off this input?', 'Take Tally off', 'Keep Tally'] : ['Take yourself off this input?', 'Take me off', 'Keep me'])
+    await page.keyboard.press('Escape'); await isKept(page, 'Ranger Tally', 'Room 4')
+    expect(w.errors, 'the app raised no error on the way').toEqual([])
+    await w.context.close()
+  })
+}
+/* 1229 wide, his PC's window as the walk of 29 Dec 26 had it: the note's place at the foot lay over that window's own "Delete". And it outlived the save */
+for (const [name, width, height] of [['a desktop 1229 wide', 1229, 900], ['his iPhone\'s width, 402', 402, 874]] as const) {
+  test(`D4761 at ${name}: the note after "Keep them" stands clear of the input's window or under its title, and goes the moment "Save" closes it`, async ({ browser, baseURL }) => {
+    test.setTimeout(60_000)
+    const w = await at(browser, baseURL, width, height), { page, press } = w, ALL5 = ['Drifter', 'Hex', 'Outlaw', 'Ranger', 'Tally']
+    await login(page, 'user'); await file(w, ALL5); await open(w)
+    await pick(w, ['Hex', 'Ranger']); await page.fill('#inpEditRmk', 'Room 4'); await press('#inpEditSave'); await press(t('inped-takeoff-no'))
+    const note = page.locator('#toastEl')
+    await expect(note).toHaveText('Drifter, Outlaw and Tally are picked again. Nothing is saved yet.')
+    await page.waitForTimeout(400)
+    const n = (await note.boundingBox())!, win = (await page.locator(WIN).boundingBox())!, bar = (await page.locator(`${WIN} .win-bar`).boundingBox())!
+    if (w.phone) expect(Math.abs(n.y - (bar.y + bar.height + 8)), 'just under the window\'s title').toBeLessThanOrEqual(1.5)
+    else {
+      expect((width + n.width) / 2, 'the premise: in the middle it would stand over the window').toBeGreaterThan(win.x)
+      expect(Math.abs(win.x - 12 - (n.x + n.width)), '12 clear of the window\'s left edge').toBeLessThanOrEqual(1)
+      expect(Math.abs(n.y + n.height - (height - 26)), 'at the foot of the screen').toBeLessThanOrEqual(1)
+      expect(n.x, 'whole on the screen').toBeGreaterThanOrEqual(8)
+    }
+    await press('#inpEditSave'); await expect(page.locator(WIN)).toHaveCount(0)
+    await expect(note, 'gone with the window, its seconds not over').toHaveCSS('opacity', '0', { timeout: 1000 })
+    await isKept(page, ALL5.join(' '), 'Room 4')
+    expect(w.errors, 'the app raised no error on the way').toEqual([])
+    await w.context.close()
+  })
+}
+/* IT GOES AT HIS NEXT PRESS (D4761, the redesign of 29 Dec 26): on a phone the ✕ asked its question right under the note, which covered the question's own
+   words. And two short names' note, at 1229, ended 1 px short of the window in the middle place, so it was not moved and looked stuck to it. */
+for (const [name, width, height] of [['his iPhone\'s width, 402', 402, 874], ['a desktop 1229 wide', 1229, 900]] as const) {
+  test(`D4761 at ${name}: "Keep them", then the ✕: its question whole and in sight, the note gone; two short names' note stands 12 clear of the window`, async ({ browser, baseURL }) => {
+    test.setTimeout(60_000)
+    const w = await at(browser, baseURL, width, height), { page, press } = w
+    await login(page, 'user'); await file(w, ['Drifter', 'Hex', 'Outlaw', 'Ranger', 'Tally']); await open(w)
+    await pick(w, ['Drifter', 'Hex', 'Ranger']); await page.fill('#inpEditRmk', 'Room 4'); await press('#inpEditSave'); await press(t('inped-takeoff-no'))
+    const note = page.locator('#toastEl'), ask = page.locator(t('inped-escask'))
+    await expect(note).toHaveText('Outlaw and Tally are picked again. Nothing is saved yet.')
+    await expect(note).toHaveCSS('opacity', '1')
+    if (!w.phone) {
+      /* (no premise of the 1 px: another machine's letters are a little wider or narrower) */
+      await page.waitForTimeout(400)
+      const n = (await note.boundingBox())!, win = (await page.locator(WIN).boundingBox())!
+      expect.soft(win.x - (n.x + n.width), '12 clear of the window\'s left edge').toBeGreaterThanOrEqual(11.5)
+      expect(n.x, 'whole on the screen').toBeGreaterThanOrEqual(8)
+    }
+    await press(t('win-inputedit-x')); await expect(ask).toBeVisible()
+    await expect(note, 'gone with that press, its seconds not over').toHaveCSS('opacity', '0', { timeout: 1000 })
+    const q = (await ask.boundingBox())!
+    expect([q.x >= 0, q.y >= 0, q.x + q.width <= width, q.y + q.height <= height], 'the question whole on the screen').toEqual([true, true, true, true])
+    await press(t('inped-escask-stay')); await expect(ask).toHaveCount(0)
+    await expect(page.locator('#inpEditRmk'), 'the form as he left it').toHaveValue('Room 4')
+    expect(w.errors, 'the app raised no error on the way').toEqual([])
     await w.context.close()
   })
 }

@@ -269,12 +269,13 @@ describe('R2 — every movable window has a row', () => {
    In every non-test file under src/ but the Tracker's (R4's, K1c): each frame's mark — role="dialog", aria-modal,
    className="airpop…", className="modal", a <Sheet call — each call of the hooks a window is closed by (useSheet, useStands,
    useQuestion, useEscWindow, escCloses, useFloatWin, useBarFree), so a window drawn as a plain box is seen by its keys,
-   and each use of the six question components (the sixth, 28 Dec 26: the warning before a shared input is deleted, D4347). The census pins, per file, every occurrence in the order it stands in the
+   and each use of the seven question components (the sixth, 28 Dec 26: the warning before a shared input is deleted, D4347; the seventh, 29 Dec 26: the
+   question before people come off one, D4761). The census pins, per file, every occurrence in the order it stands in the
    source, each mapped: `row <id>` — the frame of that row; `in <id>` — a part of that row's window, or a question
    standing over it; `no <reason>` — not a frame (a comment, a selector, the hook's own body, a component's own file whose
    uses are counted where it is drawn). A Leave War <Sheet call is `row lwshow` exactly when it carries the show-only mark
    (his D2740 — two calls), every other `row lwsheet`. */
-const FRAME_RE = /role="dialog"|aria-modal|className="airpop|className="modal"|<Sheet\s|\buseSheet\(|\buseStands\(|\buseQuestion\(|\buseEscWindow\(|\bescCloses\(|\buseFloatWin\(|\buseBarFree\(|<OilConfirm\b|<UpchitConfirm\b|<MedClashConfirm\b|<DocConfirm\b|<AskCard\b|<SharedDeleteCard\b/g
+const FRAME_RE = /role="dialog"|aria-modal|className="airpop|className="modal"|<Sheet\s|\buseSheet\(|\buseStands\(|\buseQuestion\(|\buseEscWindow\(|\bescCloses\(|\buseFloatWin\(|\buseBarFree\(|<OilConfirm\b|<UpchitConfirm\b|<MedClashConfirm\b|<DocConfirm\b|<AskCard\b|<SharedDeleteCard\b|<TakeOffCard\b/g
 /** the frame marks in a source, in order: the mark, and the rest of its line */
 export const framesIn = (src: string): { mark: string; line: string }[] =>
   [...src.matchAll(FRAME_RE)].map(m => ({ mark: m[0].trim().replace(/\($/, ''), line: src.slice(m.index!, src.indexOf('\n', m.index!) < 0 ? undefined : src.indexOf('\n', m.index!)) }))
@@ -323,7 +324,7 @@ const FRAMES: Record<string, string[]> = {
   'ui/Drawer.tsx': ['row drawer', 'row sqnlist'],
   'ui/DutyTplModal.tsx': rep(3, 'row dutytpl'),
   'ui/FloatWindow.tsx': ['no a comment', 'no a comment', ...rep(5, 'no the movable windows\' frame — each window its own row, by its id (R2)')],
-  'ui/InputWindow.tsx': ['row inputdlg', 'in inputedit', 'in inputdlg', 'in inputedit', 'in inputedit', 'in inputdlg', 'in inputedit', 'in inputedit', 'in inputedit', 'in inputedit', 'in inputedit', 'row inputdlg', 'row inputdlg', 'row inputdlg'],
+  'ui/InputWindow.tsx': ['row inputdlg', 'in inputedit', 'in inputdlg', 'in inputedit', 'in inputedit', 'in inputedit', 'in inputdlg', 'in inputedit', 'in inputedit', 'in inputedit', 'in inputedit', 'in inputedit', 'row inputdlg', 'row inputdlg', 'row inputdlg'],
   'ui/InputsCal.tsx': ['in inputsday', 'row icpick', 'no a run of dates picked by the keys — a mark of the page', 'in inputsday', 'in inputsday', 'row icpick', 'row icpick'],
   'ui/InputsPage.tsx': ['no the dates pop-up — a list a press outside closes (what is typed in its editor is the row defwin)', 'row oilrevise'],
   'ui/LogicPage.tsx': ['no the filter menu — a list a press outside closes'],
@@ -338,6 +339,7 @@ const FRAMES: Record<string, string[]> = {
   'ui/SansCal.tsx': ['no the Highlight list — a list a press outside closes', 'no a run of dates picked by the keys — a mark of the page'],
   'ui/ScheduleInsightsMenu.tsx': ['row insmenu'],
   'ui/SharedDeleteCard.tsx': [OWN],
+  'ui/TakeOffCard.tsx': [OWN],
   'ui/SquadronMenu.tsx': ['row sqnlist'],
   'ui/TypeLegend.tsx': ['in inputedit'],
   'ui/UpchitConfirm.tsx': rep(6, OWN),

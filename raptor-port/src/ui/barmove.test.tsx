@@ -204,7 +204,8 @@ describe('who may move a bar', () => {
    RE-EXPRESSED ON THE ONE RECORD (the one-rule build, step 2 — owner D756, D759; the plan
    docs/superpowers/plans/2026-10-11-one-rule-plan.md §4.5): a shared input is ONE stored record with the list of its
    people, so the bar is that record's and the move is that record's. "Every man's day moved" is read the way the rules
-   read one man's day — one line a named person (engine/inputs.ts inputLines). */
+   read one man's day — one line a named person (engine/inputs.ts inputLines). Since his D4760 (29 Dec 26) it lifts for everyone named
+   in it too. */
 describe('a shared input’s bar moves the whole entry', () => {
   const team = (people: string[], over: any = {}) => {
     const by = over.by ?? 'stiff'
@@ -246,17 +247,18 @@ describe('a shared input’s bar moves the whole entry', () => {
     expect(dates(row)).toEqual(all(who, 'Jul 9'))
     expect(INPUTS.length, 'still the one record').toBe(n)
   })
-  it('a man in it who did not file it: the bar does not lift, and nothing moves — his own day included', () => {
+  /* TURNED BY HIS D4760 (29 Dec 26): everyone named in it changes it for everyone, so the bar lifts for him too. Until then it did not. */
+  it('a man in it who did not file it: the bar lifts, and the input moves for everyone in it (D4760)', () => {
     setSession({ user: 'user', role: 'main' } as any)
     const who = ['bane', 'stiff', 'casper']
     const row = team(who)
-    const before = JSON.stringify(INPUTS)
+    const n = INPUTS.length
     const m = month(row.iid)
     carry(m.bars[0], m.day(8), m.day(10))
-    expect(ghost(), 'while it is held').toBeNull()
+    expect(ghost(), 'while it is held').not.toBeNull()
     m.bars[0].dispatchEvent(ptr('pointerup', 200, 10))
-    expect(dates(row)).toEqual(all(who, 'Jul 8'))
-    expect(JSON.stringify(INPUTS), 'nothing was written — he was not split out into an input of his own').toBe(before)
+    expect(dates(row)).toEqual(all(who, 'Jul 10'))
+    expect(INPUTS.length, 'still the one record — he was not split out into an input of his own').toBe(n)
   })
   it('anyone else: it does not lift', () => {
     setSession({ user: 'user', role: 'main' } as any)
