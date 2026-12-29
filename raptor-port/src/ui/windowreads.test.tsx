@@ -210,22 +210,24 @@ describe('R3 — an OIL answer given alone in the window does not move the input
        the input answers it from the same window, ONCE, for everyone — and nobody's late date moves (R3, still).
      · "once he has answered, the line is 'Your OIL: …' with 'Change…'" — RETIRED: in its place, once the input is
        answered he reads its ONE answer, with no button and no line of his own.
-     · THE CONTROL — a reader who is not in it gets neither: unchanged, on the one record. */
+     · THE CONTROL — a reader who is not in it gets neither: unchanged, on the one record.
+   TURNED BY HIS D4760 (29 Dec 26): everyone named in it may change it for everyone and give its one answer. So where the first two had him
+   only read the line, he now has "Save", and the input's own "Answer…" or "Change…"; still nothing of his own (D762). */
 describe('R4 — the OIL question of a shared input is the INPUT’s: a man in it who did not file it has none of his own (D762) (OR16)', () => {
-  it('unanswered: he reads "Not answered yet: 17 Oct" with nothing to press — no "Your OIL", no "Answer…" of his own; whoever may change the input answers it from its window, once, for everyone', async () => {
+  it('unanswered: he reads "Not answered yet: 17 Oct" and has the input’s "Answer…" (D4760) — no "Your OIL", no "Answer…" of his own; whoever may change the input answers it from its window, once, for everyone', async () => {
     const [a] = others()
     const rec = await shared([a, member])
     await as('member')
     await openOn(rec)
-    expect($('#inpEditSave'), 'the input is not his to change').toBeNull()
+    expect($('#inpEditSave'), 'the input is his to change (D4760)').toBeTruthy()
     expect(tid('oil-unanswered')!.querySelector('.inped-oilsum')!.textContent, 'he reads that it is unanswered').toBe('Not answered yet: 17 Oct')
     expect(tid('oil-answer-own'), 'no answer of his own to give (D762)').toBeNull()
-    expect(tid('oil-answer'), 'and the input’s question is not his to answer').toBeNull()
+    expect(tid('oil-answer'), 'but the input’s question is his to answer (D4760)').toBeTruthy()
     expect(win()!.textContent, 'no "Your OIL" line').not.toMatch(/Your OIL/)
     expect(tid('inped-takeout'), 'what is his: to take himself out').toBeTruthy()
     expect(live(rec.iid).oil, 'nothing was written').toBeFalsy()
     await act(async () => { setInpEdit(null); notify() })
-    /* …and the one who may change it — here the admin who filed it — answers from the same window */
+    /* …and the admin who filed it answers from the same window */
     await as('admin')
     await openOn(rec)
     await click(tid('oil-answer'))
@@ -235,13 +237,13 @@ describe('R4 — the OIL question of a shared input is the INPUT’s: a man in i
     expect(idsOf(live(rec.iid)), 'for both of its people').toEqual([a, member])
     expect([live(rec.iid).mod, ...peopleOf(live(rec.iid)).map((e: any) => e.mod)], 'and nobody’s late date moves').toEqual(['2026-09-01', undefined, undefined])
   })
-  it('answered: he reads the input’s ONE answer — no "Change…", no "Answer…", and no line of his own', async () => {
+  it('answered: he reads the input’s ONE answer and has its "Change…" (D4760) — no "Answer…", and no line of his own', async () => {
     const [a] = others()
     const rec = await shared([a, member], { oil: { '2026-10-17': 0 } })
     await as('member')
     await openOn(rec)
     expect($$('#inpEditPop .inped-oilsum').map(x => x.textContent)).toEqual(['no OIL on its non-working day'])
-    expect(tid('oil-revise'), 'the input’s answer is not his to change').toBeNull()
+    expect(tid('oil-revise'), 'the input’s answer is his to change (D4760)').toBeTruthy()
     expect(tid('oil-revise-own'), 'and he has none of his own (D762)').toBeNull()
     expect(tid('oil-answer-own')).toBeNull()
     expect(tid('oil-answer')).toBeNull()

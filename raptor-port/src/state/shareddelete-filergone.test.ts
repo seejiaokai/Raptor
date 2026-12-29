@@ -123,13 +123,14 @@ describe('the delete is never refused for an input of a squadron its admin holds
   })
 })
 
-/* nobody may change it as a member, and its OIL question waits on the day's open OIL list, on no bell */
-const nobodys = (): void => {
+/* its filer is gone: the two men named in it may change it, as everyone named may (his D4760, 29 Dec 26; until then no member could), Tally, who
+   is not in it, may not, and its OIL question waits on the day's open OIL list, on no bell */
+const theirsAlone = (): void => {
   expect(asked(), 'on no scheduler’s bell').toEqual([])
   expect(oilOpenOn(SAT, SAT).map(o => o.iid), 'met on the day').toContain(iid())
   signInAs('saber'); expect(addAccount('tally', TALLY, 'main')).toBeNull()       // (Hex and Outlaw have the demo's own)
-  for (const name of ['hex', 'outlaw', 'tally']) {
-    signInAs(name); expect([mayEditInput(the()), mayDeleteInput(the())], name).toEqual([false, false])
+  for (const [name, may] of [['hex', true], ['outlaw', true], ['tally', false]] as const) {
+    signInAs(name); expect([mayEditInput(the()), mayDeleteInput(the())], name).toEqual([may, may])
   }
 }
 
@@ -139,10 +140,10 @@ describe('a posting’s Delete that runs by itself on its date, nobody signed in
     signOut(); on(20); runPoOutcomes()
     expect(gone(pid), 'the premise: it ran').toBe(true)
   }
-  it('it keeps his name, whoever else was put in; a scheduler changes it, and its OIL question is met on the day (D762 (3), D711 (4), D2294)', () => {
+  it('it keeps his name, whoever else was put in; the men named in it and a scheduler change it (D4760), and its OIL question is met on the day (D762 (3), D711 (4), D2294)', () => {
     filedAndLeft({ type: 'Duty', start: SAT, title: '' }); runs()
     expect([idsOf(the()).map(String), String(the().by)]).toEqual([[HEX, OUTLAW], RANGER])
-    nobodys()
+    theirsAlone()
   })
   it('never back to a man a scheduler took out: Hunter took Ranger out, then goes himself, and Ranger may still not change it (D4239)', () => {
     filed('ranger', [RANGER, HEX, OUTLAW])
@@ -174,13 +175,13 @@ describe('a posting’s Delete that runs by itself on its date, nobody signed in
 })
 
 describe('an Undo that brings back an input whose filer was deleted since (D299, D350, D762 (3))', () => {
-  it('goes through: the input is as it was, with his name, and nobody’s to change but a scheduler’s', () => {
+  it('goes through: the input is as it was, with his name, for the men named in it and a scheduler to change (D4760)', () => {
     filed('ranger', [HEX, OUTLAW], { type: 'Duty', start: SAT, title: '' })
     expect(deleted('saber')).toBe(true)
     expect(deletePerson(RANGER)).toBeNull()
     expect(globalUndo().ok).toBe(true)
     expect([idsOf(the()).map(String), String(the().by)]).toEqual([[HEX, OUTLAW], RANGER])
-    nobodys()
+    theirsAlone()
   })
 })
 

@@ -10,9 +10,10 @@
    late date (`mod`) and ONE OIL answer (`oil`). What each man's day reads of it is one LINE a named person
    (`inputLines`). The assertions keep their substance — one command, one Undo step, who placed it and when, what is
    late, what a refusal says — and say so where a ruling CHANGED the rule itself:
-     D762 — one OIL answer for everyone in an input, given by whoever filed it or an admin; no man gives his own;
-     D763 — a person in a shared input he did not file adds nobody (he may always take himself out);
-     D755 (3) — once a scheduler has put someone in, changing it for everyone is the scheduler's;
+     D762 — one OIL answer for everyone in an input; no man gives his own;
+     D4760 — it is changed, added to and answered for by whoever filed it, everyone named in it and an admin (D763 had a
+             person who did not file it add nobody), and he may always take himself out;
+     D4239 — also after a scheduler has put someone in (D755 (3) had made it the scheduler's then);
      D759 reading 4 — a change to one man's part alone gives him an input of his own (it "left the entry" by itself).
 
    NOT REPEATED HERE — pinned by the two worked files of that build, leavewar/onerecord-write.test.ts and
@@ -197,24 +198,32 @@ describe('a man added, a man taken off, the hours changed — one command each (
   const file = () => { const t = T(9); expect(commitInput(null, D(), THREE)).toBe(true); return t }
   /* THE RULE CHANGED (owner D763, 11 Oct 26: "who is in an input is changed only by whoever filed it or by a scheduler: a
      person who is in a shared input he did not file does not add anyone to it"). This case had Outlaw — in Saber's
-     input, not its filer — add Harpoon, and pass. He is refused now; the rule that survives is asked of a scheduler
-     who did not file it: the man he adds is put in by HIM, now, and nothing else of the input moves. */
-  it('a man added later by a scheduler who did not file it: his entry is placed by whoever added him, now — the filing and the others untouched; a member in it who did not file it adds nobody (D763)', () => {
+     input, not its filer — add Harpoon, and pass; D763 refused him. TURNED BACK BY HIS D4760 (29 Dec 26): everyone named in it
+     adds people. Refused now: Outlaw, not in it. Whoever adds him, the man added is put in by HIM, now, and nothing else of the
+     input moves. */
+  it('a man added later by a scheduler who did not file it: his entry is placed by whoever added him, now — the filing and the others untouched; the same by a member named in it; one not in it adds nobody (D4760)', () => {
+    const three = ['bane', 'rocky', 'nick']
     ranger()
     const t1 = T(9)
-    expect(commitInput(null, D(), THREE)).toBe(true)
+    expect(commitInput(null, D(), three)).toBe(true)
     const was = copy(the())
     outlaw()
-    T(10)
+    const t0 = T(10)
     said = []
     const n0 = cmds()
-    expect(commitInput(the(), D(), [...THREE, 'harpoon']), 'Outlaw is in it, and did not file it').toBe(false)
-    expect(said.join(' '), 'he is told who can').toMatch(/Only Ranger — who filed it — or an admin can change this for everyone/)
+    expect(commitInput(the(), D(), [...three, 'harpoon']), 'Outlaw is not in it').toBe(false)
+    expect(said, 'he is told who can').toEqual(['Only the people named in it or an admin can change this.'])
     expect(cmds(), 'no command').toBe(n0)
+    expect(copy(the())).toEqual(was)
+    hex()
+    expect(commitInput(the(), D(), [...three, 'harpoon']), 'Hex is in it, and did not file it').toBe(true)
+    expect(cmds() - n0).toBe(1)
+    expect([entryOf(the(), 'harpoon'), the().by, peopleOf(the()).slice(0, 3)]).toMatchObject([{ by: 'rocky', at: t0 }, 'bane', was.people])
+    expect(globalUndo().ok).toBe(true)
     expect(copy(the())).toEqual(was)
     saber()
     const t2 = T(11), n = cmds()
-    expect(commitInput(the(), D(), [...THREE, 'harpoon'])).toBe(true)
+    expect(commitInput(the(), D(), [...three, 'harpoon'])).toBe(true)
     expect(cmds() - n).toBe(1)
     expect(feb(), 'still ONE record').toHaveLength(1)
     expect(entryOf(the(), 'harpoon')).toMatchObject({ p: 'harpoon', by: 'stiff', at: t2 })
@@ -301,26 +310,27 @@ describe('a man added, a man taken off, the hours changed — one command each (
 describe('whose input it is (§3.13 "Who the entry\'s filer is" — one filing, `by`, on the one record)', () => {
   /* THE RULE CHANGED TWICE. From 11 Oct 26 (D755 (3)'s last clause) the member who filed it could no longer delete it once an
      admin had added a man, and was told "A scheduler has changed who is in this…". His D4239 (13 Dec 26, built 28 Dec 26)
-     ends that: whoever filed it and a scheduler delete it, also after a scheduler has added people. Kept here: the
-     delete, by its own door, a man in it refused in the shared sentence, and the admin's entry staying the admin's. */
+     ends that: whoever filed it and a scheduler delete it, also after a scheduler has added people. AND BY HIS D4760 (29 Dec 26)
+     everyone named in it does, the man the admin added too: refused, in the shared sentence, is one who is not in it. Kept here: the
+     delete, by its own door, and the admin's entry staying the admin's. */
   it('an admin adds a man to a member\'s input — the member who filed it still deletes the whole of it (D4239); the admin\'s entry is the admin\'s (OR22)', () => {
     ranger()
     expect(commitInput(null, D(), ['bane', 'rocky'])).toBe(true)
     saber()
-    expect(commitInput(the(), D(), THREE)).toBe(true)
+    expect(commitInput(the(), D(), ['bane', 'rocky', 'nick'])).toBe(true)
     expect(the().by, 'still Ranger\'s filing').toBe('bane')
-    expect(entryOf(the(), 'casper').by, 'who put Outlaw in is Saber').toBe('stiff')
+    expect(entryOf(the(), 'nick').by, 'who put Tally in is Saber').toBe('stiff')
     outlaw()
     const was = copy(the())
     expect(mayDeleteInput(the())).toBe(false)
     said = []
-    expect(removeInput(the()), 'the Delete door, to the man the admin added').toBe(false)
+    expect(removeInput(the()), 'the Delete door, to a man not in it').toBe(false)
     /* WHAT HE IS TOLD is the shared sentence (step 6 of the one-rule build, 12 Oct 26 — the dead code out). An input
        of several was always refused in these words at the window's "Delete for everyone" (the old `removeEntry`); only
        this bare door still said "You can only delete your own inputs" of an input that is NOT one man's own. The two
        are one door since `removeEntry` was folded into `removeInput`, so it says what the window says.
        "Your own inputs" is kept for an input of ONE person: pinned two cases below. */
-    expect(said, 'one sentence, the shared one').toEqual(['Only Ranger — who filed it — or an admin can delete this for everyone'])
+    expect(said, 'one sentence, the shared one').toEqual(['Only the people named in it or an admin can delete this input.'])
     expect(said.join(' ')).not.toMatch(/only delete your own/)
     expect(raw(() => { INPUTS.splice(INPUTS.indexOf(the()), 1) }), 'nor by a hand-made call').toBe(false)
     expect(copy(the())).toEqual(was)
@@ -336,25 +346,27 @@ describe('whose input it is (§3.13 "Who the entry\'s filer is" — one filing, 
   })
   /* THE ONE DELETE, FROM EVERY SIDE (added with step 6 of the one-rule build: `removeEntry` — "delete a whole shared
      input" — was folded into `removeInput`, so this door now answers for an input of several by itself; D655, D763, the
-     one-rule plan §4.9). Who may: whoever filed it, or an admin. A person in it who did not file it is refused in the
-     shared sentence, naming who can — he takes HIMSELF out instead (onerecord-write.test.ts). One command, one Undo. */
-  it('deleting an input of several: a person in it who did not file it is refused, in words naming who can; its filer deletes it for everyone in ONE step that Undo brings back whole; an admin deletes it', () => {
+     one-rule plan §4.9). Who may: whoever filed it, an admin and, by his D4760 (29 Dec 26), everyone named in it. A person not in
+     it is refused in the shared sentence, naming who can. One command, one Undo. */
+  it('deleting an input of several: a person not in it is refused, in words naming who can; its filer, and one named in it who did not file it, delete it for everyone in ONE step that Undo brings back whole; an admin deletes it (D4760)', () => {
     ranger()
-    expect(commitInput(null, D(), THREE)).toBe(true)
+    expect(commitInput(null, D(), ['nick', 'rocky'])).toBe(true)
     const was = copy(the())
-    hex()
+    outlaw()
     expect(mayDeleteInput(the())).toBe(false)
     said = []
-    expect(removeInput(the()), 'Hex is in it, and did not file it').toBe(false)
-    expect(said).toEqual(['Only Ranger — who filed it — or an admin can delete this for everyone'])
-    expect(copy(the()), 'nothing of it went — not even his own place').toEqual(was)
-    ranger()
-    const n = cmds()
-    expect(removeInput(the()), 'its filer').toBe(true)
-    expect(feb(), 'gone for all three at once').toHaveLength(0)
-    expect(cmds() - n, 'ONE command').toBe(1)
-    expect(globalUndo()).toBeTruthy()
-    expect(copy(the()), 'one Undo brings the whole input back, everyone in it').toEqual(was)
+    expect(removeInput(the()), 'Outlaw is not in it').toBe(false)
+    expect(said).toEqual(['Only Ranger (who filed it), the people named in it or an admin can delete this input.'])
+    expect(copy(the()), 'nothing of it went').toEqual(was)
+    for (const [who, what] of [[ranger, 'its filer'], [hex, 'Hex, named in it']] as const) {
+      who()
+      const n = cmds()
+      expect(removeInput(the()), what).toBe(true)
+      expect(feb(), 'gone for both at once').toHaveLength(0)
+      expect(cmds() - n, 'ONE command').toBe(1)
+      expect(globalUndo().ok).toBe(true)
+      expect(copy(the()), 'one Undo brings the whole input back, everyone in it').toEqual(was)
+    }
     saber()
     expect(removeInput(the()), 'an admin').toBe(true)
     expect(feb()).toHaveLength(0)
@@ -375,7 +387,7 @@ describe('whose input it is (§3.13 "Who the entry\'s filer is" — one filing, 
     hex()
     said = []
     expect(removeInput(the()), 'an input for ALL AVAIL is not his').toBe(false)
-    expect(said).toEqual(['Only Saber — who filed it — or an admin can delete this for everyone'])
+    expect(said).toEqual(['Only an admin can delete this input.'])
     expect(idsOf(the()), 'still there').toEqual(['allavail'])
   })
   /* HIS D2944 (29 Nov 26 — "F3's words"): a one-man input a MEMBER filed for another man names its filer among those who
@@ -451,25 +463,25 @@ describe('whose input it is (§3.13 "Who the entry\'s filer is" — one filing, 
       expect(said, 'Hex archived').toEqual(['Only Ranger (who filed it) or an admin can delete this input.'])
     } finally { hx.on = true; rg.on = true; delete (PEOPLE as any).rocky.archived }
   })
-  it('an input of several: its filer left out once he cannot sign in — "Only an admin can … for everyone" (D2947)', () => {
+  it('an input of several: its filer left out once he cannot sign in — "Only the people named in it or an admin can …" (D2947, D4761)', () => {
     ranger()
-    expect(commitInput(null, D(), THREE)).toBe(true)
-    const rg = accountOfPid('bane')!
-    hex()
+    expect(commitInput(null, D(), ['nick', 'rocky'])).toBe(true)
+    const rg = accountOfPid('bane')!, NAMED = ['Only the people named in it or an admin can delete this input.']
+    outlaw()
     try {
       rg.on = false
       said = []
       expect(removeInput(the())).toBe(false)
-      expect(said, 'Ranger suspended').toEqual(['Only an admin can delete this for everyone'])
+      expect(said, 'Ranger suspended').toEqual(NAMED)
       rg.on = true
       ;(PEOPLE as any).bane.archived = true
       said = []
       expect(removeInput(the())).toBe(false)
-      expect(said, 'Ranger archived').toEqual(['Only an admin can delete this for everyone'])
+      expect(said, 'Ranger archived').toEqual(NAMED)
     } finally { rg.on = true; delete (PEOPLE as any).bane.archived }
     said = []
     expect(removeInput(the())).toBe(false)
-    expect(said, 'back: named again').toEqual(['Only Ranger — who filed it — or an admin can delete this for everyone'])
+    expect(said, 'back: named again').toEqual(['Only Ranger (who filed it), the people named in it or an admin can delete this input.'])
   })
   it('an input of one made an input of several by an admin keeps the member who filed it as its filer', () => {
     ranger()
@@ -536,7 +548,7 @@ describe('whose input it is (§3.13 "Who the entry\'s filer is" — one filing, 
   })
 })
 
-describe('the OIL question — ONE answer for everyone in the input, given by whoever filed it or an admin (D660, D762)', () => {
+describe('the OIL question — ONE answer for everyone in the input (D660, D762), given by whoever may change it (D4760)', () => {
   const sat = (o: Record<string, any> = {}) => D({ start: SAT, ...o })
   const bell = (p: string) => oilPendingFor(p).filter(x => x.iid === the().iid)
   /* THE RULE CHANGED (owner D762, 11 Oct 26: "for an input with several people the OIL question has one answer, for
@@ -566,29 +578,36 @@ describe('the OIL question — ONE answer for everyone in the input, given by wh
     expect(feb()).toHaveLength(1)
   })
   /* THE RULE CHANGED (D762). "One man then changes his own answer; the others' are untouched" — a man in a shared input
-     has no answer of his own to change: his write is refused and the input's one answer stands. */
-  it('a man in it gives no answer of his own: his change to the input\'s answer is refused, and it stands for everyone (D762)', () => {
-    expect(commitInput(null, sat(), THREE, { oil: { [SAT]: 0.5 } })).toBe(true)
-    hex()
+     has no answer of his own to change. BY HIS D4760 (29 Dec 26) he changes the input's one answer, for everyone, as its
+     filer does; one not in it is refused and it stands. */
+  it('a man in it gives no answer of his own: he changes the input\'s, for everyone; one not in it is refused and it stands (D762, D4760)', () => {
+    expect(commitInput(null, sat(), ['bane', 'rocky'], { oil: { [SAT]: 0.5 } })).toBe(true)
+    outlaw()
     const was = copy(the())
     expect(raw(() => { the().oil = { [SAT]: 0 } }), 'a hand-made write').toBe(false)
     said = []
-    expect(commitInput(the(), sat(), THREE, { oil: { [SAT]: 0 } }), 'the door').toBe(false)
-    expect(said.join(' ')).toMatch(/Only Saber — who filed it — or an admin can change this for everyone/)
+    expect(commitInput(the(), sat(), ['bane', 'rocky'], { oil: { [SAT]: 0 } }), 'the door').toBe(false)
+    expect(said).toEqual(['Only the people named in it or an admin can change this.'])
     expect(copy(the())).toEqual(was)
-    expect(the().oil).toEqual({ [SAT]: 0.5 })
+    hex()
+    expect(commitInput(the(), sat(), ['bane', 'rocky'], { oil: { [SAT]: 0 } }), 'Hex is in it').toBe(true)
+    expect([the().oil, peopleOf(the()).some((e: any) => 'oil' in e)], 'one answer, and none of his own').toEqual([{ [SAT]: 0 }, false])
   })
   /* THE RULE CHANGED (D763, D762). "A man added later by someone who did not file it is answered for at that save —
-     nobody else's answer moves": a member in it who did not file it adds nobody now, with an answer or without; a
-     SCHEDULER who did not file it may, and the man he adds follows the input's answer — nothing is written for him. An
-     answer the admin gives with the add is the input's one answer, for everyone (D762: "whoever filed it, or an
-     admin, gives it"). */
-  it('a man added later by a scheduler who did not file it follows the input\'s answer; one the admin gives then is the input\'s, for everyone — a member in it adds nobody and answers nothing (D762, D763)', () => {
+     nobody else's answer moves": the man added by one who did not file it, a scheduler or (his D4760, 29 Dec 26) someone named
+     in it, follows the input's answer — nothing is written for him. An answer given with the add is the input's one answer,
+     for everyone (D762). One not in it adds nobody and answers nothing. */
+  it('a man added later by a scheduler who did not file it follows the input\'s answer; one given then, by the admin or by a member named in it, is the input\'s, for everyone; a member not in it adds nobody and answers nothing (D762, D4760)', () => {
     ranger()
     expect(commitInput(null, sat(), ['bane', 'rocky'], { oil: { [SAT]: 0.5 } })).toBe(true)
-    hex()
+    outlaw()
     const was = copy(the())
-    expect(commitInput(the(), sat(), ['bane', 'rocky', 'harpoon'], { oil: { [SAT]: 0 } }), 'Hex is in it, and did not file it').toBe(false)
+    expect(commitInput(the(), sat(), ['bane', 'rocky', 'harpoon'], { oil: { [SAT]: 0 } }), 'Outlaw is not in it').toBe(false)
+    expect(copy(the())).toEqual(was)
+    hex()
+    expect(commitInput(the(), sat(), ['bane', 'rocky', 'harpoon'], { oil: { [SAT]: 0 } }), 'Hex is in it, and did not file it').toBe(true)
+    expect([the().oil, 'oil' in entryOf(the(), 'harpoon')]).toEqual([{ [SAT]: 0 }, false])
+    expect(globalUndo().ok).toBe(true)
     expect(copy(the())).toEqual(was)
     saber()
     expect(commitInput(the(), sat(), ['bane', 'rocky', 'harpoon'])).toBe(true)
@@ -685,12 +704,15 @@ describe('one man once an input — held at the write (§3.13 "Records", finding
     expect(setInpField(the(), 'end', '11:00'), 'the scheduler types on the one row').toBe(true)
     expect(the().e).toBe(660)
     expect(inputLines([the()]).map((l: any) => [l.person, l.e]), 'still one shared input, and each man\'s day reads the new end').toEqual([['bane', 660], ['rocky', 660]])
-    /* a man in it who did not file it cannot change it for everyone through that cell either — nothing is written */
-    hex()
+    /* one not in it cannot change it through that cell either — nothing is written; one named in it can, for everyone (D4760) */
+    outlaw()
     said = []
     expect(setInpField(the(), 'end', '12:00')).toBe(false)
     expect(the().e).toBe(660)
-    expect(said.join(' ')).toMatch(/can change this for everyone/)
+    expect(said).toEqual(['Only the people named in it or an admin can change this.'])
+    hex()
+    expect(setInpField(the(), 'end', '12:00')).toBe(true)
+    expect(the().e).toBe(720)
   })
   /* THE RULE CHANGED WITH THE SHAPE (D756; D759 reading 9 — "Undo's conflict test stays per record, which is now per
      input"). "By Undo alike" was a step that would put a stray record back INTO its entry beside a second record of the

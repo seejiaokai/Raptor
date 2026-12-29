@@ -11,14 +11,14 @@
    What is NOT here is the Inputs page's own furniture — the calendar, the
    `till` remarks tail, the pins and the flashes. Those belong to a page that
    is a list; the dialog is a single row, opened from a day. */
-import { isOD, inputDormant, INPUTS, INPUT_TYPES, TYPE_GROUPS, TYPE_FAMILY_LABEL, titleOf, DATES, inpId, inpMeta, inpType, typeGroup, isoLabel, inputCoversDate, isPersonal, isUnavail, isSansAvail, isUpchit, isDownchit, isLeave, needsDoc, defaultAllday, dateOrd, dateIx, baseYear, remarksTyped, oilAsks, oilNeverEarns, oilSilent, nowStamp, placeholderProblem, idsOf, leadOf, firstOf, namedOf, holds, isPlaceholderInput, shapeProblem, inputStampISO, inpLabel, filingOf, landsUnavail, listedUnavail, isOther, isFly, toOf, placeOf, inputSpanIso, inputUnitOf, noneRemain, settleStamp as settleStampOf } from '../engine/inputs'
+import { isOD, inputDormant, INPUTS, INPUT_TYPES, TYPE_GROUPS, TYPE_FAMILY_LABEL, titleOf, DATES, inpId, inpMeta, inpType, typeGroup, isoLabel, inputCoversDate, isPersonal, isUnavail, isSansAvail, isUpchit, isDownchit, isLeave, needsDoc, defaultAllday, dateOrd, dateIx, baseYear, remarksTyped, oilAsks, oilNeverEarns, oilSilent, nowStamp, placeholderProblem, idsOf, leadOf, namedOf, holds, isPlaceholderInput, shapeProblem, inputStampISO, inpLabel, filingOf, landsUnavail, listedUnavail, isOther, isFly, toOf, placeOf, inputSpanIso, inputUnitOf, noneRemain, settleStamp as settleStampOf } from '../engine/inputs'
 import { upchitTrimPlan, upchitEffects, upchitDeletePlan, newMedTrimPlan, medClashes, subtractSpans, medStartOrd, medEndOrd, ordLabel, firstEndIso, firstEndOrd } from '../engine/medical'
 import { OilConfirm } from './OilConfirm'
 import { DocConfirm } from './DocConfirm'
 import { docFields, rowDocIds } from '../state/docs'
 import { acceptInput } from '../engine/slots'
 import { iuParts } from '../engine/keys'
-import { ownInputOf, toPeople, markFirst, putPerson, takePerson, swapPerson, pieceOf } from '../engine/inputown'
+import { ownInputOf, toPeople, putPerson, takePerson, swapPerson, pieceOf } from '../engine/inputown'
 import { rowInputOf, noteOwnOf } from '../engine/rowinput'
 import { DAYS } from '../engine/data'
 import { PEOPLE, isSpecial, sansFiler, sansOnP, sansOpenFrom } from '../engine/people'
@@ -42,7 +42,7 @@ import { rosterOf, rosterToday } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
 import { keyToIso, mondayOf } from './weeknav'
 import { canEditOwn, canEditSched } from '../state/auth'
-import { me, isMe, mayEditInput, mayDeleteInput, mayFileInputFor, membersFileOn, memberFilesForOthers, filerAfter, filerSwitchedOff, filedForOther, filerStillOfIt, mayMovePlace, pageUnit, inputWhoProblemNow } from '../state/perms'
+import { me, isMe, mayEditInput, mayDeleteInput, mayFileInputFor, membersFileOn, memberFilesForOthers, filerAfter, filedForOther, filerStillOfIt, mayMovePlace, pageUnit, inputWhoProblemNow } from '../state/perms'
 import { accountOfPid, isAdminAccount } from '../state/accounts'
 import { unitById, homeOn, homeChangesOn } from '../state/units'
 import { pageIsHome } from '../state/inputsqn'
@@ -1193,10 +1193,10 @@ export function oilUnansweredWords(row: any): string {
  *  row its "OIL?" button, for an input of ONE person and of SEVERAL alike (ui/InputsPage.tsx). ONE body for the three,
  *  so they cannot disagree about an input.
  *  WHO SEES IT is who the input's own window offers "Answer…" to (state/perms.ts mayEditInput): its only person, whoever
- *  filed it for others and the one it was first filed for alone (D4667) while they may still change it, an admin. That is what closes the gap the one-rule job's walk
+ *  filed it for others and everyone named in it (D4760) while they may still change it, an admin. That is what closes the gap the one-rule job's walk
  *  found (A8, H4, H7; the Opus trial read, claim 3): a scheduler puts someone into a member's input and shuts the
  *  question — the member may no longer answer, no bell asks (D762 reading 3), and the List said nothing to the one
- *  person who could. A man merely IN a shared input sees none: he has no answer of his own to give (D762). */
+ *  person who could. The owed question itself still rings its filer's bell alone (leavewar/sync.ts oilPendingFor). */
 export function oilSignDay(row: any): string {
   const iso = oilUnansweredDay(row)
   return iso && mayEditInput(row) ? iso : ''
@@ -1462,8 +1462,6 @@ function fileNewInput(draft: any, toGround?: boolean, keepTail?: any, entryEnd?:
   /* who placed it, and when (D629 — state/inputstamp.ts): the signed-in person, whoever it is filed FOR */
   stampPlaced(row)
   { const e = row.people[0]; if (row.by != null) e.by = row.by; if (row.at != null) e.at = row.at }
-  /* whom it is first filed for, alone (his D4665 — engine/inputown.ts markFirst): before the write, or it is not saved */
-  markFirst(row)
   /* the medical trim cascade, computed and PREFLIGHTED before the batch (P2-QREV-01):
      it mutates existing rows and fires Leave War withdrawals the funnel cannot undo,
      so a plan touching a protected-date row is refused whole, before anything runs. */
@@ -1571,9 +1569,9 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
      relink) stay person-scoped to the row's own person, so a member's cascade
      is their own row and still passes; a sessionless test/boot context is not
      a member and is not gated. */
-  if (!mayEditInput(r)) {   // [ACCOUNTS]: the one rule, perms.ts (the man, whoever filed it, the one it was first filed for alone (D4665), an admin — no one else)
+  if (!mayEditInput(r)) {   // [ACCOUNTS]: the one rule, perms.ts (whoever is named in it (D4760), whoever filed it, an admin — no one else)
     /* an input of several, or one a scheduler has since changed, says who CAN (sharedRefusal — one body with the window) */
-    HOOKS.toast(idsOf(r).length > 1 || isPlaceholderInput(r) ? sharedRefusal([r], 'change this for everyone') : oneManRefusal(r, 'change this'), 'warn')   // D2944
+    HOOKS.toast(idsOf(r).length > 1 || isPlaceholderInput(r) ? sharedRefusal(r, 'change') : oneManRefusal(r, 'change this'), 'warn')   // D2944
     return false
   }
   /* WHO IS IN AN INPUT OF SEVERAL IS NEVER CHANGED HERE (the one-rule build, step 2): this body saves what an input
@@ -1693,9 +1691,8 @@ function saveInputEdit(r: any, draft: any, keepTail?: any, entryEnd?: any, opts?
     /* …and where it stood (placeAfter, below) */
     const stood = { type: r.type, acc: r.acc, odGround: r.odGround }
     /* WHO IT IS FOR — its one person, replaced (a hand-over), written in its list (engine/inputown.ts swapPerson: the entry
-       replaced, the holding moved on). One in the old shape gets its list first, so the newcomer is never read as the one it
-       was first filed for (his D4665). An input of SEVERAL is never re-pointed here: who is in it is changed by commitInput,
-       below. */
+       replaced, the holding moved on). One in the old shape gets its list first. An input of SEVERAL is never re-pointed here:
+       who is in it is changed by commitInput, below. */
     const handed = draft.person !== wasPerson && idsOf(r).length <= 1
     const unitWas = inputUnitOf(r)
     if (handed) { toPeople(r); if (!swapPerson(r, wasPerson, draft.person, stampOf())) putPerson(r, draft.person, stampOf()) }
@@ -2326,9 +2323,9 @@ export function removeInput(r: any) {
      schedule — not the role literal 'member', which no account carries and
      which left this gate inert in production. */
   if (!mayDeleteInput(r)) {   // [ACCOUNTS]: the one rule, perms.ts
-    /* an input of several, or one for ALL AVAIL, is deleted for everyone by whoever filed it, the one it was first
-       filed for or an admin — said in the shared sentence (the old removeEntry's, folded in here with the dead code, step 6 of the one-rule build) */
-    HOOKS.toast(idsOf(r).length > 1 || isPlaceholderInput(r) ? sharedRefusal([r], 'delete this for everyone') : oneManRefusal(r, 'delete this input'), 'warn')   // D2944
+    /* an input of several, or one for ALL AVAIL, is deleted for everyone by whoever filed it, anyone named in it or an
+       admin — said in the shared sentence (the old removeEntry's, folded in here with the dead code, step 6 of the one-rule build) */
+    HOOKS.toast(idsOf(r).length > 1 || isPlaceholderInput(r) ? sharedRefusal(r, 'delete') : oneManRefusal(r, 'delete this input'), 'warn')   // D2944
     return false
   }
   /* WHAT was deleted, and which day it logs against — captured before the
@@ -2369,43 +2366,43 @@ export function upchitDeleteAsk(r: any): { who: string; dateLabel: string; effec
 }
 
 /* DELETE A WHOLE SHARED INPUT — every record of the entry, as ONE command and one Undo step (owner D655: "shown and
-   edited as one thing"; the plan §3.13: Delete "for all 4 people" is the filer's or an admin's). All or nothing: asked
-   of the one rule for EVERY record before anything goes. A man in it who is neither takes HIMSELF out — removeInput on
-   his own record, which is still his. */
-/* WHO MAY CHANGE A SHARED INPUT, SAID TO SOMEONE WHO MAY NOT — one body for every door that says it (the window's foot
-   has its own two sentences and asks the same question first): Delete for everyone, a save, the Delete key on the
-   opened day's line (ui/InputsCal.tsx), a bar's drag (ui/caldrag.ts). "Only Saber — who filed it — or an admin can
-   <do this>". TO THE FILER HIMSELF, WITH THE MEMBERS' SWITCH OFF (owner D731 (8), 10 Oct 26): that sentence named HIM as
-   the one who could — "Only Ranger — who filed it — or an admin can change this", read by Ranger. He is told what is
-   true: the switch is off. No right is decided here (state/perms.ts filerSwitchedOff — the reason, never the rule).
-   A FILER WHO MAY NOT IS NEVER NAMED AS ONE WHO CAN (the final words of 28 Dec 26, D4345): a member's filing a scheduler has
-   made a kind a member may not file for others (LL) says so, to him and to everyone else, before the switch's sentence, which
-   would be untrue of it; with the switch off the others read what its filer reads. An admin's own filing still names him: he
-   can change it, whatever the kind and the switch. "Changed who is in this" went with the lock (his D4239).
-   THE ONE IT WAS FIRST FILED FOR, ALONE, MAY CHANGE IT TOO (his D4665, 28 Dec 26), so he is named first, in his D4666's
-   sentence: "Only Hex, Ranger (who filed it) or an admin can change this for everyone." — while the rule lets him
-   (state/perms.ts filedForOther) and he is not its filer himself. As in a one-man input's sentence (oneManRefusal) he is
-   left out once he can no longer sign in, and named where he never had an account; its filer beside him only while he can
-   sign in. A filer who holds no right in the input's squadron any more is left out of every one of these sentences, as one who
-   can no longer sign in is (filerOut). One who is an admin is never named, he or its filer: "an admin" says it, and with the first left out today's
-   words stand. */
+   edited as one thing"): its filer's, an admin's and, since D4760, anyone's who is named in it (perms.ts mayDeleteInput). One in
+   it who may not (a shared leave, the members' switch off) takes HIMSELF out (ui/shareddelete-model.ts takeMeOutOf). */
+/* WHO MAY CHANGE A SHARED INPUT, SAID TO SOMEONE WHO MAY NOT — one body for every door that says it: the window's foot
+   (ui/InputWindow.tsx), a save, Delete, the Delete key on the opened day's line (ui/InputsCal.tsx), a bar's drag
+   (ui/caldrag.ts). Each hands in WHAT IT DOES, never a sentence to cut up. His D4761 (drawing 13), 29 Dec 26, since everyone
+   named in it may change it (D4760); in this order:
+     1. A KIND NO MEMBER FILES FOR OTHERS — "This is LL, so only an admin can change it for everyone.", whoever filed it. It
+        keeps "for everyone": one named in it reads it too, and may still take himself out.
+     2. THE MEMBERS' SWITCH OFF — that, whoever filed it: it stops everyone named in an admin's filing as well.
+     3. WHO CAN — "Only Ranger (who filed it), the people named in it or an admin can change this." Whoever filed it, where he
+        is not himself named in it; those named, the one by callsign, two or more as "the people named in it" (ALL AVAIL takes
+        in people who are not named, and they may not); an admin.
+   Nobody is named who could not do it: one whose account is suspended, or who is archived, is left out (D2947), a filer who
+   has lost the input's squadron too (filerOut), and an admin, for "an admin" says it. One who has no account at all is named,
+   as in a one-person input's sentence (signedOut, below).
+   No right is decided here (state/perms.ts is the rule, asked first by every door). */
 export const FILING_OFF = 'Filing for other people is switched off — an admin can change this.'
-export function sharedRefusal(rows: any[], what: string): string {
-  const by = rows.find(r => r && r.grpBy)?.grpBy ?? rows.find(r => r && r.by)?.by
-  const adminFiled = by != null && isAdminAccount(accountOfPid(String(by)))
-  const kind = rows.find(r => r && !memberFilesForOthers(r.type))
-  if (kind && (!adminFiled || isMe(by))) return `This is ${String(kind.type ?? '')}, so only an admin can ${what.replace(' this ', ' it ')}`
-  if (filerSwitchedOff(rows)) return FILING_OFF
-  const held = rows.find(r => r && firstOf(r) != null), first = held ? String(firstOf(held)) : ''
-  if (held && first !== String(by ?? '') && PEOPLE[first] && !signedOut(first) && !isAdminAccount(accountOfPid(first)) && filedForOther(first, held, held)) {
-    const filer = by != null && signsIn(String(by), held) && filedForOther(String(by), held, held) ? `, ${PEOPLE[by].cs} (who filed it)` : ''
-    return `Only ${PEOPLE[first].cs}${filer} or an admin can ${what}.`
-  }
-  /* a filer who can no longer sign in — his account suspended, or he archived — is left out (his D2947, 29 Nov 26), and so is
-     one who has lost the squadron: said before the switch, which is not what stops him */
-  if (PEOPLE[by] && rows.some(r => r && filerOut(String(by), r))) return `Only an admin can ${what}`
-  if (!membersFileOn() && PEOPLE[by] && !adminFiled) return FILING_OFF
-  return `Only ${PEOPLE[by] ? PEOPLE[by].cs : 'whoever filed it'} — who filed it — or an admin can ${what}`
+const REFUSED: Record<'change' | 'delete' | 'move', readonly [string, string]> = {
+  change: ['change it for everyone', 'change this'], delete: ['delete it for everyone', 'delete this input'], move: ['move it for everyone', 'move this'],
+}
+export function sharedRefusal(r: any, act: keyof typeof REFUSED): string {
+  const [forAll, it] = REFUSED[act]
+  if (!memberFilesForOthers(r?.type)) return `This is ${String(r?.type ?? '')}, so only an admin can ${forAll}.`
+  if (!membersFileOn()) return FILING_OFF
+  const admin = (id: string): boolean => isAdminAccount(accountOfPid(id))
+  const filed = r.by ?? r.grpBy, by = filed != null && PEOPLE[filed] ? String(filed) : ''
+  const named = namedOf(r).map((e: any) => String(e.p))
+  const can = named.filter((id: string) => PEOPLE[id] && !admin(id) && !signedOut(id))
+  /* nobody named, and no filer on record: nothing better is known */
+  if (!by && !named.length) return `Only whoever filed it or an admin can ${it}.`
+  const who = [
+    ...(by && !named.includes(by) && !admin(by) && !filerOut(by, r) ? [`${PEOPLE[by].cs} (who filed it)`] : []),
+    ...(can.length > 1 ? ['the people named in it'] : []),
+  ]
+  /* (the one named goes before whoever filed it — "Only Hex, Ranger (who filed it) or an admin", a one-person input's own words) */
+  if (can.length === 1) who.unshift(String(PEOPLE[can[0]!].cs))
+  return `Only ${[who.join(', '), 'an admin'].filter(Boolean).join(' or ')} can ${it}.`
 }
 /* CAN NO LONGER SIGN IN (his D2947, 29 Nov 26 — the round-3 look, Q1): his account suspended, or he archived or deleted.
    A person with no account at all is not "signed out" here: the ruling names suspended and archived only. */
@@ -2459,8 +2456,7 @@ function dropInputRow(r: any) {
 
 /* ---- THE ONE WRITER OF AN INPUT ([ALL-AVAIL-AS-MEMBER] step 2 (a), 12 Oct 26 — owner D756: "an input is stored as ONE
    record with the list of its people"; D762: one OIL answer for everyone in it; D755 (3): a person in it "may always
-   withdraw himself"; D763: "who is in an input is changed only by whoever filed it or by a scheduler" — and, his
-   D4665, by the one it was first filed for alone; the plan
+   withdraw himself"; D4760: who is in an input is changed by whoever filed it, a scheduler and everyone named in it; the plan
    docs/superpowers/plans/2026-10-11-one-rule-plan.md §4.4 "The writer") -------------------------------------------------
    `rec` — the input's record, or null for a new filing. `draft` — what it should say (its `person` is not read).
    `people` — who it should hold, in the order wanted; someone already in it keeps his place and his entry, someone new
@@ -2474,9 +2470,9 @@ function dropInputRow(r: any) {
    voiding of an OIL answer the hours no longer price, the stamps, the absence rules at the door), so no rule of a
    single input can be missed for one of several.
 
-   WHO MAY (state/perms.ts — the one module): an admin; the input's only named person; its filer, for a kind he may file
-   for others, and under the same limits the one it was first filed for alone while he is in it (D4665). ANYONE IN IT may
-   take HIMSELF out (D755 (3)); one who is none of these does nothing else, and adds nobody (D763).
+   WHO MAY (state/perms.ts — the one module): an admin; the input's only named person; its filer and anyone named in it
+   (D4760), for a kind he may file for others. ANYONE IN IT may take HIMSELF out (D755 (3)), whatever its kind and the
+   switch; one who is none of these does nothing.
 
    A PERSON PUT IN LATER is stamped with who put him in and when, and — where the save is the input's own window, after
    the input's own late date — with a late date of his own: only the person added can be late; the input's own date and
@@ -2576,17 +2572,17 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
 
   /* WHO MAY — asked before anything is written, of the one module (state/perms.ts) */
   for (const p of added) if (!mayFileInputFor(p, draft.type)) { say(fileForOtherRefusal(draft.type), 'warn'); return false }
-  /* a member never hands an input someone else filed for him to another person — he may add people to it, or take
-     himself out; moving it is a scheduler's (commitInputEdit says the same of one person's input). The one it was first
-     filed for may leave and add in one save while it holds others, as its filer may (his D4665) */
+  /* a member never hands an input of his ALONE that someone else filed to another person — he may add people to it, or take
+     himself out; moving it is a scheduler's (commitInputEdit says the same). In one that holds others he may leave and
+     add in one save, as its filer may (D4760) */
   if (rec && !scheduler && mine != null && added.length && gone.includes(String(mine)) && String(rec.by ?? '') !== String(mine)
-    && !(firstOf(rec) === String(mine) && have.length > 1)) {
+    && have.length === 1) {
     say('Only a scheduler can move an input to another person', 'warn'); return false
   }
   if (rec) {
     const selfOut = !scheduler && mine != null && gone.length === 1 && gone[0] === String(mine) && !added.length && !says && !answers
     if (!selfOut && (says || answers || gone.length || added.length) && !mayEditInput(rec)) {
-      say(sharedRefusal([rec], 'change this for everyone'), 'warn'); return false
+      say(sharedRefusal(rec, 'change'), 'warn'); return false
     }
   }
   /* (a SANS filing stretched back before his date, cut back to what it was: nothing to save, but the cut is still said —
@@ -2605,9 +2601,6 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
       if (!r) {
         if (!commitNewInput({ ...draft, person: next[0] }, false, undefined, undefined, x => { r = x }) || !r) stop()
         for (const p of next.slice(1)) r.people.push({ p, ...(r.by != null ? { by: r.by } : {}), ...(r.at != null ? { at: r.at } : {}) })
-        /* filed for several, or for a man and ALL AVAIL: nobody is the one it was first filed for, the first name among them
-           neither (D4665 — the one-person body above marked him) */
-        markFirst(r)
         /* the squadron stamp is a placeholder-only input's (C3): one naming people beside ALL AVAIL follows them */
         settleStamp(r, filedOn(draft))
         /* an Other its filer sent under Unavailable, filed with ALL AVAIL / ALL among its people, lands on the programme
@@ -2641,7 +2634,7 @@ export function commitInput(rec: any | null, draft: any, people: any[], opts?: I
            scheduler's move, marked (his D1388; the code read's F2: unmarked, its filer could send it back) */
         if (r.acc === 'u' && isPlaceholderInput(r)) { delete r.acc; markMoved(r) }
         /* (adding people never changes who filed it, whoever adds them — his D4665, 28 Dec 26; until then the one person of an
-           input who added others became its filer. The one it was first filed for keeps his right by his entry's mark) */
+           input who added others became its filer) */
         if (gone.length || added.length) stampChanged(r)
         /* everyone replaced: the newcomer has not answered, so he is asked when his own day asks (chat 507's row 16: he
            inherited the old Yes, and a holiday his squadron made later read as answered). Before the answer given with

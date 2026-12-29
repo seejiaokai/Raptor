@@ -134,8 +134,8 @@ export function DocViewer() {
      (leavewar/sync.ts openRequestDocs) */
   const ro = !!(v && v.readOnly)
   const mine = r && !ro && (canEditOwn() || isMe(pid))
-  /* "Edit input" is offered to whoever may change it (the one rule): the filer of a shared input who was not the first named in it was
-     offered none, and a man merely first in it was offered one that opened read only (D655, D4239) */
+  /* "Edit input" is offered to whoever may change it (the one rule, perms.ts mayEditInput): everyone named in it, its filer and an
+     admin (D4760), never by who is first in the list */
   const edits = r && !ro && mayEditInput(r)
   const edit = () => { setDocView(null); showInputWin(r) }
   /* the pending card's own Upchit path (owner, 27 Aug 26 — "the user can

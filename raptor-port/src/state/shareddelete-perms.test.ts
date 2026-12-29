@@ -2,7 +2,8 @@
 /* WHO MAY CHANGE OR DELETE A SHARED INPUT, ONCE THE LOCK IS GONE ([ASTRA-LOOK-BACK-FAULTS] R7-1; the plan
    docs/superpowers/plans/2026-12-24-lookback-accounts-fix-plan.md §2a). His rulings:
    D4239 — whoever filed a shared input and a scheduler change or delete it, also after a scheduler has added people to
-           it; everyone else in it only takes himself out (until then a scheduler's add took the filer's right away);
+           it (until then a scheduler's add took the filer's right away);
+   D4760 — so does everyone named in it, for the kinds a member files for others, with the switch on (29 Dec 26);
    D4492 — whoever filed it stays its filer after taking himself out of it, even where a scheduler has added someone.
    What stays, each with its case here: the kinds and the members' switch (D655, D658), where a scheduler moved it
    (D1388, D1398), a scheduler who takes the filer out becomes its filer (D759 reading 7), the one person left in it who
@@ -115,25 +116,27 @@ describe('the lock is gone: its filer changes and deletes it, also after a sched
     expect(writeInputs(() => { the().remarks = 'by hand' })).toBe(true)
     expect(writeInputs(() => { INPUTS.splice(INPUTS.indexOf(the()), 1) })).toBe(true)
   })
-  it('a person in it who did not file it only takes himself out; a person outside it nothing — before and after the add', () => {
-    ranger(); expect(commitInput(null, D(), [R, H, T])).toBe(true)
+  /* TURNED BY HIS D4760 (29 Dec 26) for those named in it: they change, move and delete it. Kept for a person outside it */
+  it('a person outside it changes nothing — before and after the add; the people named in it do (D4760)', () => {
+    ranger(); expect(commitInput(null, D(), [H, T])).toBe(true)
     for (const added of [false, true]) {
-      if (added) { saber(); expect(put([R, H, T, O])).toBe(true) }
+      if (added) { saber(); expect(put([H, T, G])).toBe(true) }
       const was = copy(the())
-      for (const who of [hex, outlaw]) {
-        who()
-        expect([mayEditInput(the()), mayDeleteInput(the())]).toEqual([false, false])
-        said = []
-        expect(again({ remarks: 'x' })).toBe(false); expect(drag(WED)).toBe(false); expect(removeInput(the())).toBe(false)
-        expect(said).toEqual(['change', 'move', 'delete'].map(v => `Only Ranger — who filed it — or an admin can ${v} this for everyone`))
-        expect(writeInputs(() => { the().remarks = 'forged' })).toBe(false)
-        expect(writeInputs(() => { INPUTS.splice(INPUTS.indexOf(the()), 1) })).toBe(false)
-        expect(copy(the())).toEqual(was)
-      }
+      outlaw()
+      expect([mayEditInput(the()), mayDeleteInput(the())]).toEqual([false, false])
+      said = []
+      expect(again({ remarks: 'x' })).toBe(false); expect(drag(WED)).toBe(false); expect(removeInput(the())).toBe(false)
+      expect(said).toEqual(['change this', 'move this', 'delete this input'].map(v => `Only Ranger (who filed it), the people named in it or an admin can ${v}.`))
+      expect(writeInputs(() => { the().remarks = 'forged' })).toBe(false)
+      expect(writeInputs(() => { INPUTS.splice(INPUTS.indexOf(the()), 1) })).toBe(false)
+      expect(copy(the())).toEqual(was)
+      hex()
+      expect([mayEditInput(the()), mayDeleteInput(the()), again({ remarks: `by Hex ${added}` }), drag(WED)]).toEqual([true, true, true, true])
+      expect(the().by).toBe(R)
     }
     hex()
-    expect(put([R, T, O]), 'Hex takes himself out').toBe(true)
-    expect([idsOf(the()), the().by]).toEqual([[R, T, O], R])
+    expect(put([T, G]), 'Hex takes himself out').toBe(true)
+    expect([idsOf(the()), the().by, mayEditInput(the())]).toEqual([[T, G], R, false])
   })
   it('a scheduler changes and deletes it whoever filed it and whoever added whom', () => {
     filedThenAdded([R, H])
@@ -223,19 +226,19 @@ describe('the filer who takes himself out stays its filer (D4492)', () => {
     ranger()
     expect([mayEditInput(the()), mayDeleteInput(the())]).toEqual([false, false])
   })
-  it('the one person left in it who adds someone does not become its filer: it is still Ranger’s, and he only takes himself out (D4665)', () => {
+  it('the one person left in it who adds someone does not become its filer: it is still Ranger’s, and each of them may delete it (D4665, D4760)', () => {
     filedThenAdded([R])
     ranger(); expect(put([O])).toBe(true)
     outlaw(); expect(put([O, T]), said.join(' | ')).toBe(true)
     expect([idsOf(the()), the().by]).toEqual([[O, T], R])
-    expect(mayDeleteInput(the())).toBe(false)
+    expect(mayDeleteInput(the())).toBe(true)
     ranger(); expect(mayDeleteInput(the())).toBe(true)
   })
 })
 
 describe('why the filer may not, said truly to him and to the others (the final words, D4345)', () => {
   const doors = () => { said = []; expect(again({ remarks: 'x' })).toBe(false); expect(drag(WED)).toBe(false); expect(removeInput(the())).toBe(false); return said }
-  const LL = ['change', 'move', 'delete'].map(v => `This is LL, so only an admin can ${v} it for everyone`)
+  const LL = ['change', 'move', 'delete'].map(v => `This is LL, so only an admin can ${v} it for everyone.`)
   it('a scheduler made it LL: the filer and Hex read so at every door, the verb the door’s own — before the switch’s sentence too', () => {
     filedThenAdded([R, H])
     expect(again({ type: 'LL', allday: true }), said.join(' | ')).toBe(true)
@@ -247,23 +250,23 @@ describe('why the filer may not, said truly to him and to the others (the final 
     expect(put([H, O]), 'he still takes himself out').toBe(true)
     expect(the().by).toBe(R)
   })
-  it('the switch off: Hex reads what Ranger reads, not that Ranger can; an admin’s own filing still names him (D731 (8))', () => {
+  /* (an admin's own filing named him here until his D4760, 29 Dec 26: the switch stops everyone named in it as well) */
+  it('the switch off: Hex reads what Ranger reads, not that Ranger can; the same of an admin’s own filing (D731 (8), D4761)', () => {
     ranger(); expect(commitInput(null, D(), [R, H])).toBe(true)
     flip(false)
     for (const who of [ranger, hex]) { who(); expect(doors()).toEqual([FILING_OFF, FILING_OFF, FILING_OFF]) }
     saber(); expect(removeInput(the())).toBe(true)
     expect(commitInput(null, D(), [R, H])).toBe(true)
-    hex()
-    expect(sharedRefusal([the()], 'change this for everyone')).toBe('Only Saber — who filed it — or an admin can change this for everyone')
+    for (const who of [ranger, hex, outlaw]) { who(); expect(doors()).toEqual([FILING_OFF, FILING_OFF, FILING_OFF]) }
   })
   it('nobody is told "A scheduler has changed who is in this" any more (D4239)', () => {
     filedThenAdded([R, H])
     hex()
-    expect(sharedRefusal([the()], 'change this for everyone')).toBe('Only Ranger — who filed it — or an admin can change this for everyone')
+    expect(sharedRefusal(the(), 'change')).toBe('Only the people named in it or an admin can change this.')
   })
   it('the note the server’s rules are translated from says it (D200; docs/data-model.md §11 word for word: perms.test.ts)', () => {
     expect(INPUT_FILER_NOTE).toContain('also after a scheduler has added people to it (D4239) and after I have taken myself out of it (D4492), but not once a scheduler has taken me out, who then becomes its filer (D759): I may create, change and delete it')
-    expect(INPUT_FILER_NOTE).toContain('an input that is neither mine alone, nor filed by me, nor first filed for me alone is changed and deleted only by whoever filed it, the one it was first filed for alone, and an admin (D4239, D4665); from an input I am in I may always take myself out, and I add nobody to an input I may not change (D755, D763)')
+    expect(INPUT_FILER_NOTE).toContain('an input I neither filed nor am named in is changed and deleted only by whoever filed it, those named in it and an admin (D4239, D4760); from an input I am in I may always take myself out, and I put neither myself nor anybody else into an input I may not change (D755, D4760)')
     expect(INPUT_FILER_NOTE).not.toContain('put in by me')
   })
 })

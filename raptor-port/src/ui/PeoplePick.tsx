@@ -23,8 +23,9 @@ import { canEditOwn } from '../state/auth'
 import { mayFileGroup } from '../state/perms'
 import { puck } from './html'
 import { edgeAutoScroll, findScroller } from './edgescroll'
+import { pressCounts } from './toast'
 /* who the picker offers and what is wrong with the people picked live in ./peoplepick-model (moved whole, 6 Nov 26) */
-import { PLACEHOLDER_HEADING, PLACEHOLDER_IDS, cs, mayPickOthers, pickProblem, pickRoster } from './peoplepick-model'
+import { PLACEHOLDER_HEADING, PLACEHOLDER_IDS, cs, mayPickOthers, pickProblem, pickRoster, type PickPress } from './peoplepick-model'
 
 const GROUPS: Array<{ k: string; label: string; has: (p: any) => boolean }> = [
   { k: 'pilots', label: 'Pilots', has: p => !p.san && !p.pers && p.seat !== 'RCP' },
@@ -76,7 +77,8 @@ export function PeoplePick({ people, several, type, sansOnly, lockOne, readOnly,
   /** whom the draft with him added would let be saved — the window's one whole-draft answer (ui/inputedit.ts offersFor);
    *  unset, everyone listed */
   offers?: (id: string) => boolean
-  onChange: (people: string[], several: boolean) => void
+  /** `says`: the switch, or the correction and what its words name; a face, "All" and the list hand in none */
+  onChange: (people: string[], several: boolean, says?: PickPress) => void
 }) {
   const roster = pickRoster(sansOnly, unit, iso, offers)
   const first = people[0]
@@ -141,6 +143,8 @@ export function PeoplePick({ people, several, type, sansOnly, lockOne, readOnly,
     const p = live.current
     if (d.on ? p.includes(id) : !p.includes(id) || p.length < 2) return
     live.current = d.on ? [...p, id] : p.filter(x => x !== id)
+    /* the picks change with the finger still down: the note that says who is picked again goes now, not at the lift */
+    pressCounts()
     onChange(live.current, true)
   }
   const puckAt = (root: HTMLElement, x: number, y: number): string | null => {
@@ -234,7 +238,7 @@ export function PeoplePick({ people, several, type, sansOnly, lockOne, readOnly,
           {several && <span className="pp-count" data-testid="pp-count" aria-live="polite">{[named || !picked.length ? `${named} picked` : '', ...picked.map(cs)].filter(Boolean).join(' + ')}</span>}
           {showSwitch && (
             <button type="button" className={'pp-sw' + (several ? ' on' : '')} role="switch" aria-checked={several} data-testid="pp-several"
-              onClick={() => onChange(several ? people.slice(0, 1) : people.slice(), !several)}>
+              onClick={() => onChange(several ? people.slice(0, 1) : people.slice(), !several, 'switch')}>
               <span className="pp-sw-dot" aria-hidden="true" />Several people
             </button>
           )}
@@ -244,7 +248,7 @@ export function PeoplePick({ people, several, type, sansOnly, lockOne, readOnly,
             <span>{problem.why}</span>
             {/* no press on an input already filed that he reads (`lockOne`): its person is a value there, and the press
                 could change nothing (walker A of the ALL AVAIL check, 9 Oct 26 — a dead "File it for me only") */}
-            {problem.fix.length > 0 && !lockOne && <button type="button" className="abtn" data-testid="pp-fix" onClick={() => onChange(problem.fix, several && problem.fix.length > 1)}>{problem.fixLabel}</button>}
+            {problem.fix.length > 0 && !lockOne && <button type="button" className="abtn" data-testid="pp-fix" onClick={() => onChange(problem.fix, several && problem.fix.length > 1, problem.says)}>{problem.fixLabel}</button>}
           </div>
         )}
         {phIds.length > 0 && (
