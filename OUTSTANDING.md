@@ -2519,6 +2519,13 @@ Not faults a person meets now. From the reads of `[LW-DOUBLETAP-MORE-WINDOWS]` (
    - a date heading tapped, then another, on a busy page: the first tap may open the second's day (`Matrix.tsx` `headDown`; no ruling);
    - three quick taps on a card's answer with the page busy twice; two taps 0.9 s apart, both heard before the first one's click, where the browser names no click.
 **Place:** the next Leave War batch, (8) as it says; (7) with the next change to those files.
+10. **From the second pair of code reads and the plan reads of 29 Dec 26** (chat 648; `D:/raptor-work/648/read/astra2-report.md`, `opus2-report.md`, `reports/plan5-astra.md`), by reading only; each to be seen first:
+   - a page frozen for more than 8 seconds, or with 16 presses waiting, forgets whose click is whose; the same with a question raised by a key;
+   - a long hold that made no click, then a tap at the same place, in a browser that names no click: the tap can be taken for the hold's. What his iPhone names is not known: the page `iphone-taps.html` (chat 648) tells;
+   - two windows closing one after the other over a click still waiting; the day panel's ✕ over the drag window pressed twice;
+   - a press already down on a question in front leaves the small question card behind it standing (D3292), hand-made events only;
+   - Approvals' "Pick dates…" closed by a press beside it: another finger can make it forget that press, and its click may reach the line come under it.
+   - **Unsteady under load, each passes alone** (point 5's kind): `daylist-double-tap` "Delete, the second finger down…"; `doubletap-more` "the move banner's Confirm" and "a row tapped takes the grid to that day"; `doubletap-windows` "the event window's Save, and then its Delete" and "the event box's Edit".
 
 ### [LW-ROLLBACK-FOCUS] A refused war change puts back the jump-to-a-day state (the night of 6 Nov 26, read F5)
 A refused change restores the war's records, and since 6 Nov 26 keeps the role and viewer; it still restores the fields that make the grid jump to a day, so the grid can jump back after one. Keeping them live could part them from the person in view, so it needs its own look. **Place:** the next Leave War batch.
@@ -4389,6 +4396,7 @@ fresh Opus read of the scripts; no walk (nothing of the app changes).
 **Added 29 Dec 26 (chat 648):** the PC's guard refuses a single browser test file that is new on a branch, calling it
 "chosen browser files": it looks the name up in the main folder, where the file does not exist yet
 (`.claude/hooks/push-guard.mjs`; `browserRequest` in `scripts/pc-places.mjs`). Look it up in the chat's own checkout.
+- **The heavy-check guard (`.claude/hooks/push-guard.mjs`, `browserRequest` in `scripts/pc-places.mjs`; 29 Dec 26, chat 648).** One browser test file that is new on a branch is refused as "chosen browser files", since its name is looked up in the main folder: look it up in the folder the command runs in.
 
 ### [ASK-PAGE-CHECK] A check run on a page before it is put to him (skill notes 968 and 973; filed 20 Nov 26 by the skill-notes review)
 **What:** two rules for the pages put to him keep being broken by hand, each after it was ruled. (1) A questions page shows **16 Dec 26, the skill-notes review (D4170, D4174):** one more case — `raptor-port/docs/superpowers/briefs/2026-12-16-skill-notes-review-backlog.md` §[ASK-PAGE-CHECK].
