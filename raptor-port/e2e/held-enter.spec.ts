@@ -169,8 +169,8 @@ test('Space held on another input\'s card, words typed in the window (D3413): th
 })
 
 /* ONE FRESH PRESS, IN TWO HALVES: a control hears the key go down, then the browser does its own half (a button pressed, a line, a space) on
-   whatever has the keys BY THEN. The app's one place at fault is the Leave War's rename (held-enter-leavewar.spec.ts); here a box of the test's
-   own, for the next one built: it moves the keys at once, a step later, or keeps the key from the page, and never stops the browser */
+   whatever has the keys BY THEN. The app had two places at fault: the Leave War's rename (held-enter-leavewar.spec.ts) and a cancel reason
+   changed on the Scheduler Board (below). Here a box of the test's own, for the next one built: it moves the keys at once, a step later, or keeps the key from the page, and never stops the browser */
 test('one fresh Enter, or Space, does nothing to what it moved the keys to; where they stay, the browser does its half', async ({ page }) => {
   await login(page)
   await page.evaluate(() => {
@@ -215,6 +215,26 @@ test('a fresh Enter in a Logic box, and in the cancel reason, still saves, once'
   await cx.scrollIntoViewIfNeeded(); await cx.click(); await page.fill('#cxReason', 'WX'); await page.keyboard.press('Enter'); await page.waitForTimeout(600)
   await expect(page.locator('#cxPop')).toBeHidden(); expect((await history(page)).length).toBe(was + 1)
   await expect(cx).toHaveClass(/\bon\b/)
+})
+
+/* the line is cancelled already, so the board is not drawn again: CX itself has the keys back, and the browser's half of that Enter pressed it */
+test('the reason of a cancelled line changed on the Scheduler Board: one Enter, fresh or held, saves it once and the window stays closed', async ({ page }) => {
+  await login(page); await go(page, 'editsched'); await page.evaluate(() => (window as any).openScheduler(0))
+  const cx = page.locator('#sbBoard [data-lcx]').filter({ visible: true }).first(), box = page.locator('#cxReason'), pop = page.locator('#cxPop')
+  await cx.scrollIntoViewIfNeeded(); await cx.click(); await box.fill('WX'); await page.click('#cxSave'); await expect(pop).toBeHidden()
+  const reason = () => page.evaluate(() => { const [d, w, f, a] = document.querySelector<HTMLElement>('#sbBoard [data-lcx]')!.dataset.lcx!.split('.').map(Number); return (window as any).DAYS[d!].waves[w!].formations[f!].aircraft[a!].cxr as string })
+  expect(await reason(), 'the premise').toBe('WX')
+  const lines = (await history(page)).length
+  /* read as they stand: the window up or not, the reason kept, the lines of history */
+  const now = async () => [await pop.isVisible(), await reason(), (await history(page)).length]
+
+  await cx.click(); await box.fill('Crew sick'); await page.keyboard.press('Enter')
+  expect(await now()).toEqual([false, 'Crew sick', lines + 1])
+  await page.waitForTimeout(600); expect(await now(), 'and still').toEqual([false, 'Crew sick', lines + 1]); await expect(cx, 'the keys back on it').toBeFocused()
+
+  await page.keyboard.press('Enter'); await expect(box, 'a press of its own').toHaveValue('Crew sick'); await box.fill('No jet')
+  await hold(page, { each: async n => { expect(await now(), `held, ${n}`).toEqual([false, 'No jet', lines + 2]) } })
+  await letGo(page); expect(await now()).toEqual([false, 'No jet', lines + 2])
 })
 
 /* (green before the rule: the button goes as it is pressed, so a repeat finds nothing. It stands guard over what a publish may one day open) */
