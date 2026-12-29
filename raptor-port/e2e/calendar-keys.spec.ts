@@ -189,6 +189,15 @@ test('the Leave War\'s event window, "A range", in a low window: down behind its
   expect.soft(await hidden(page, times('ArrowUp', 6)), 'up, behind the title').toEqual([])
 })
 
+/* The list keeps 96 clear at its foot for the note with Undo, which is there only after an answer: a very low window has room for a row all the same */
+test('the Leave War\'s Approvals, "Pick dates…", in a very low window: down and up', async ({ page }) => {
+  await page.setViewportSize({ width: WIDE, height: 864 })
+  await openLeaveWar(page, 'a'); await tid(page, 'lw-tab-approvals').click()
+  await page.getByRole('button', { name: 'Pick dates…' }).click(); await expect(tid(page, 'appr-range')).toBeVisible()
+  await page.setViewportSize({ width: WIDE, height: 370 })
+  expect(await downAndUp(page, 'appr-range', 4)).toEqual(NONE)
+})
+
 test('an input\'s window on the Inputs page, in a low window: down behind its buttons, and up', async ({ page }) => {
   await page.setViewportSize({ width: WIDE, height: 480 })
   await login(page); await go(page, 'inputs')

@@ -3,19 +3,19 @@
    made here by hand: a box that scrolls, a title stuck to its top, a row of buttons stuck to its foot, one thing in it, each with its place in
    numbers, and the thing moves as the box is scrolled. How far it is scrolled is what is held. That a person then sees it: e2e/calendar-keys.spec.ts. */
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { showCursor } from './sight'
+import { followTab, showCursor } from './sight'
 
 const doc = document as any
 const pointed = doc.elementFromPoint, pointedAll = doc.elementsFromPoint
 afterEach(() => { vi.restoreAllMocks(); doc.elementFromPoint = pointed; doc.elementsFromPoint = pointedAll; document.body.innerHTML = '' })
 
 /** a form from 100 to `foot`: its title over the first `head`, its buttons over the last `buttons`; `thing` stands from `top`, `tall` high.
- *  `fixed`: the form is a window fixed to the screen; else it stands on the page, which scrolls too */
-function form(o: { foot: number; head?: number; buttons?: number; top: number; tall: number; cal?: boolean; fixed?: boolean; inFoot?: boolean }) {
+ *  `pad`: what the box declares it keeps clear at its foot; `fixed`: the form is a window fixed to the screen; else it stands on the page, which scrolls too */
+function form(o: { foot: number; head?: number; buttons?: number; top: number; tall: number; cal?: boolean; fixed?: boolean; inFoot?: boolean; pad?: number }) {
   document.body.innerHTML = `<div id="win"><div id="body"><div id="head"></div><div id="cal" class="${o.cal === false ? '' : 'dcal'}">${o.inFoot ? '' : '<button id="thing"></button>'}</div><div id="foot">${o.inFoot ? '<button id="thing"></button>' : ''}</div></div></div>`
   const $ = (id: string) => document.getElementById(id)!
   const body = $('body'), thing = $('thing'), head = $('head'), foot = $('foot')
-  body.style.overflowY = 'auto'; if (o.fixed !== false) $('win').style.position = 'fixed'
+  body.style.overflowY = 'auto'; if (o.pad) body.style.setProperty('scroll-padding-bottom', `${o.pad}px`); if (o.fixed !== false) $('win').style.position = 'fixed'
   Object.assign(head.style, { position: 'sticky', top: '0px' }); Object.assign(foot.style, { position: 'sticky', bottom: '0px' })
   let at = 500, page = 0
   Object.defineProperty(body, 'scrollTop', { configurable: true, get: () => at, set: (v: number) => { at = v } })
@@ -66,6 +66,19 @@ describe('what the keys are on is brought into sight by the shorter way', () => 
     showCursor(f.thing)
     expect((f.now()[0]! + f.now()[1]!) / 2, 'the room is 140 to 170').toBe(155)
   })
+  /* the Leave War's Approvals list keeps 96 clear at its foot for a note that is seldom there: in a very low window that left 24 of its 120 */
+  it('a foot kept clear for what is not there, and no room for a row above it: the row stands whole in the room there is', () => {
+    const f = form({ foot: 220, pad: 96, top: 400, tall: 38 })
+    showCursor(f.thing)
+    expect(f.now()[0]!, 'its top').toBeGreaterThanOrEqual(100)
+    expect(f.now()[1]!, 'its foot').toBeLessThanOrEqual(220)
+  })
+  it('the same foot with something in it: above that, the number in the middle', () => {
+    const f = form({ foot: 230, head: 40, buttons: 60, pad: 64, top: 260, tall: 44 })
+    showCursor(f.thing)
+    const mid = (f.now()[0]! + f.now()[1]!) / 2
+    expect(Math.abs(mid - 155), 'the room is 140 to 170, asked a few pixels at a time').toBeLessThanOrEqual(3)
+  })
   it('in the buttons\' own row: no scroll can move it, so nothing moves', () => {
     const f = form({ foot: 500, head: 40, buttons: 60, top: 480, tall: 44, inFoot: true })
     showCursor(f.thing)
@@ -77,5 +90,16 @@ describe('what the keys are on is brought into sight by the shorter way', () => 
     showCursor(f.thing)
     expect(f.moved(), 'the box moved').toBeGreaterThan(0)
     expect(f.now()[1], 'and it ends above the foot of the screen').toBeLessThanOrEqual(600)
+  })
+})
+
+/* Safari on a Mac goes from button to button by Option+Tab: plain Tab stops only at boxes to type in, unless its settings say otherwise */
+describe('Tab is followed whichever way it is pressed', () => {
+  for (const [name, held] of [['Tab', {}], ['Shift+Tab', { shiftKey: true }], ['Option+Tab', { altKey: true }]] as const) it(name, async () => {
+    const f = form({ foot: 500, head: 40, buttons: 60, top: 430, tall: 44 }), off = followTab(document.getElementById('cal')!)
+    f.thing.focus()
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', ...held }))
+    await new Promise(r => requestAnimationFrame(r)); off()
+    expect(f.now()).toEqual([388, 432])
   })
 })

@@ -75,6 +75,18 @@ const seen = (el: HTMLElement): boolean => {
   const r = el.getBoundingClientRect(), x = r.left + r.width / 2
   return [r.top + 2, r.bottom - 2].every(y => el.contains(document.elementFromPoint(x, y)))
 }
+/** how low a box really shows, at `x`: from its foot up past what lies there now, a row stuck in it or anything over it. What a box DECLARES it keeps
+ *  clear may be for something seldom there: the Leave War's Approvals list keeps 96 for its note with Undo, and a very low window has only 120 */
+function openFoot(box: HTMLElement, x: number, top: number): number {
+  let y = Math.min(box.getBoundingClientRect().top + box.clientTop + box.clientHeight, window.innerHeight)
+  for (; y > top; y -= 4) {
+    let e = document.elementFromPoint(x, y - 1)
+    if (!e || !box.contains(e)) continue
+    while (e && e !== box && getComputedStyle(e).position !== 'sticky') e = e.parentElement
+    if (e === box) break
+  }
+  return y
+}
 /** WHAT THE KEYS ARE ON, BROUGHT WHOLE INTO SIGHT by each scroller round it in turn, by the shorter way and no further than it needs. What stands
  *  in a pinned row itself is left alone: no scroll can move it. Where the room is lower than the thing, what is shown is 44 of it, a finger's
  *  height: of a calendar's stop its middle, where a list's chosen row and a date's number are (his D4748), of anything else its top */
@@ -82,8 +94,10 @@ export function showCursor(el: HTMLElement): void {
   if (seen(el) || inPinned(el)) return
   for (const sc of scrollersOf(el)) {
     const s = sightOf(sc, el, el, null), top = s.top
-    const foot = Math.max(top, Math.min(s.foot, window.innerHeight)), room = foot - top
-    let { top: a, bottom: b } = el.getBoundingClientRect()
+    let foot = Math.max(top, Math.min(s.foot, window.innerHeight)), room = foot - top
+    const r = el.getBoundingClientRect()
+    let { top: a, bottom: b } = r
+    if (b - a > room && sc instanceof HTMLElement) { foot = Math.max(foot, openFoot(sc, r.left + r.width / 2, top)); room = foot - top }
     if (b - a > room) {
       const h = Math.min(44, room)
       if (el.closest('.dcal')) a = (a + b - h) / 2
@@ -97,10 +111,11 @@ export function showCursor(el: HTMLElement): void {
   }
 }
 /** TAB, WHEREVER THE KEYS WERE: heard at the window, so from the window's cross or a word pressed too. The browser moves first, and may scroll; this
- *  puts it right before anything is drawn, where what Tab came to is scrolled by a box that scrolls this calendar as well */
+ *  puts it right before anything is drawn, where what Tab came to is scrolled by a box that scrolls this calendar as well. With Option held too:
+ *  that is how Safari on a Mac goes from button to button (Windows keeps Alt+Tab for itself: the page never hears it) */
 export function followTab(cal: HTMLElement): () => void {
   const on = (e: KeyboardEvent) => {
-    if (e.key !== 'Tab' || e.ctrlKey || e.altKey) return
+    if (e.key !== 'Tab' || e.ctrlKey) return
     requestAnimationFrame(() => {
       const at = document.activeElement, round = new Set(scrollersOf(cal))
       if (at instanceof HTMLElement && at !== document.body && scrollersOf(at).some(s => round.has(s))) showCursor(at)
