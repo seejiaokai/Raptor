@@ -589,11 +589,11 @@ const ofOil = (p: NoticePart): boolean => p.k === 'oil' || p.k === 'info' || ((p
  *  IT ENDS (earned him some before, none now): the info mark put on says it on its own part; a new date or kind says it on the date, or
  *    on the kind where the kind no longer asks, unless a day waits for its answer, nobody it held is left, or the answer told is a plain
  *    No, which says it. "Cancelled" and "Taken off the programme" say no more than that; its hours or its people alone say nothing.
- *  A YES ENDED, no answer told: the same for every reader (D4762) — `endedYesToAll`, on until he answers find 23 of the sheet.
+ *  A YES ENDED, no answer told: the same for every reader (D4762). `endedYesToAll`, as built: a question waits with him (the sheet's find 23).
  *  IT COMES BACK (earned him none before, some now): one part says so, never two — the first of these that changed and may say it: the
  *    cancel off, put back or filed from a reject, the info mark off, its days. The first three, beside an answer told, only where a day
  *    whose answer was kept earns him now and it would have earned him some before without them: a first Yes is no "again". The days only
- *    on a day whose answer was kept (D4767) — `keptYesOnly`, on until he answers find 20.
+ *    on a day whose answer was kept (D4767). `keptYesOnly`, as built: a question waits with him (find 20).
  *  ONLY THE INFO MARK STOPS IT: the cancel off, put back or filed says that.
  *  The order: the date, its OIL part, the answer, then the rest, so the count at the line's end never hides them (firstTwo, D2521). */
 export function oilWords(out: NoticePart[], b: any, a: any, f: OilFacts, him: string, filed: boolean, endedYesToAll = true, keptYesOnly = true): NoticePart[] {
