@@ -1,11 +1,11 @@
 # The calendar's keyboard cursor, always in sight: the build plan ([CALENDAR-KEYS-UNSEEN], chat 669, 30 Dec 26)
 
-**For:** the app's one date calendar (`src/ui/DateCal.tsx`), in every window that holds it. Two blind designs, a fresh Opus and a fresh Astra, both on extra thinking (D4597): whole, beside this file, `2026-12-30-calendar-keys-designs.md`. The Opus design is built; three things are added from Astra's (below). Risk: medium (one piece many windows share; nothing saved, nobody's rights). Tier: WALK, the walk first, then the read (D4692).
+**For:** the app's one date calendar (`src/ui/DateCal.tsx`), in every window that holds it. Two blind designs, a fresh Opus and a fresh Astra, both on extra thinking (D4597): whole, beside this file, `2026-12-30-calendar-keys-designs.md`. The Opus design is built; three things are added from Astra's (below). A fresh Opus builds it (D4597). Risk: medium (one piece many windows share; nothing saved, nobody's rights). Tier: WALK, the walk first, then the read (D4692).
 
 Files it changes: raptor-port/src/ui/sight.ts, raptor-port/src/ui/DiscardCard.tsx, raptor-port/src/ui/kbscroll.ts, raptor-port/src/ui/DateCal.tsx, raptor-port/src/ui/DateBox.tsx
 
 ## What a person gets
-On a computer, in a form with little room, the date the arrow keys go to is always whole in sight: above the buttons and what is said over them (D4741), below a title stuck to the window's top. So is what Tab goes to in that window. Nothing new is on screen (so nothing to draw, D1625).
+On a computer, in a form with little room, the date the arrow keys go to is whole in sight wherever the form has room for a whole row: above the buttons and what is said over them (D4741), below a title stuck to the window's top. In the Holidays form dragged to the very foot, where only part of a row fits, the date's number stands in the middle of what shows (D4748): that is no fault. So is what Tab goes to in that window. A message that comes after Enter may cover the cursor's date until the next key or a scroll, as D4741 means it. Nothing new is on screen (so nothing to draw, D1625).
 
 ## The build
 1. `sight.ts`, a new file: `Scroller`, `scrollersOf`, `pinnedOf`, `sightOf` moved from `DiscardCard.tsx` word for word, their comments with them; `DiscardCard.tsx` imports them. `kbscroll.ts`: only `export` on `inPinned`.
@@ -14,7 +14,7 @@ On a computer, in a form with little room, the date the arrow keys go to is alwa
 4. `DateBox.tsx`: where the floating calendar opened by keys takes the keyboard, `showCursor`; opened by a mouse or a finger, not. Its own Tab (it goes round inside the card) is followed too.
 
 **Added from Astra's design:**
-- (a) **A date pressed with the mouse while an arrow is still held down.** The repeat must not move the form under the button: a repeated key does nothing while a press is down on the calendar (`e.repeat` and the calendar matching `:active`: no state kept, so nothing can stick). The Opus design says no answer is needed, for such presses already miss at a month's edge; within a month they work today, and this build must not take that away.
+- (a) **A date pressed with the mouse while an arrow is still held down.** The repeat must not move the form under the button: a repeated key does nothing while a press is down on the calendar (`e.repeat` and the calendar matching `:active`: no state kept, so nothing can stick), and the browser's own default for that key is stopped too, or the browser scrolls the form for the arrow itself. The Opus design says no answer is needed, for such presses already miss at a month's edge; within a month they work today, and this build must not take that away.
 - (b) The list picked in is shown by its middle band, the row chosen, not its top (both designs).
 - (c) The Leave War's Approvals page: an Undo note over the list, if it covers a date, counts as cover only where it is pinned; looked at in the walk.
 
