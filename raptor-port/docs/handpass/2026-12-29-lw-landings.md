@@ -106,6 +106,7 @@ Reports in `D:/raptor-work/648/read/` and `reports/`; every reader blind.
   4. The test "…nor with the second finger down before the first click is heard" moves only the pretended clock: it needs a real wait past half a second (the Opus).
   5. A slide from a row that leaves under the finger is not heard as his (the Opus, no presses known).
   6. Astra 2, on the landings and Undo: a shared leave cut by one man's medical entry still lands on the first unchanged day (older); leave whose kind or half is changed on the same day through Inputs is not landed on at all (older); a squadron change just after an Undo that ended the landing may miss its opening day (older); every ordinary touch leaves one spent listener behind (new, harmless to a person). His cure for the first two is one: compare each person's days over the whole step.
+  **30 Dec 26 (chat 666):** 3, 5 and the whole of 6 are mended, each seen failing first (`landing.test.tsx`, `undo-wire.test.ts`, `whoplaced.test.ts`). 4: the test now waits 0.7 s for real, and it FAILS on this build: the late click approves a leave. So it belongs with 1 and 2, still open.
 - Whose click it is, `owner()`: job 1's sheet, section 12.
 
 ## 13. The gate counts

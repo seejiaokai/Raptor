@@ -6,7 +6,7 @@
    is held inside the year as a browser holds it, moved in by itself when the year gets shorter. `moved()` is the scroll event
    the browser would send, sent only where the road needs it. */
 import { Profiler } from 'react'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.setConfig({ testTimeout: 60000 })
@@ -122,6 +122,7 @@ const firstDay = () => headsOf(wrap()).find(e => { const r = e.getBoundingClient
 const lastDay = () => [...headsOf(wrap())].reverse().find(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left >= edge - 1 && r.right <= WIDE + 1 })?.dataset.testid!.slice(5) ?? 'none'
 /* how far a day stands from the names, px */
 const offNames = (day: string) => Math.abs(wrap().querySelector(`[data-testid="head-${day}"]`)!.getBoundingClientRect().left - edge)
+const ringed = () => [...wrap().querySelectorAll<HTMLElement>('.mxhead th.day.focus')].map(e => e.dataset.testid!.slice(5))
 const lit = () => document.querySelector<HTMLElement>('.mjump.on')?.dataset.testid ?? 'none'
 const drawn = (id: string) => !!wrap().querySelector(`[data-testid="row-${id}"]`)
 const moved = () => fireEvent.scroll(wrap())
@@ -489,6 +490,34 @@ describe('a landing that stands is made again after every redraw that moves the 
     await foldHim(true, tapOn); await foldHim(false, tapOn); await beats(700)
     expect(writes, 'the browser took it: the grid is his').toBe(0)
   })
+  it('…and a slide from it is known for his: the finger goes sideways on the gone row and lifts before any scroll is heard, and nothing is written', async () => {
+    await atTheEnd('phone')
+    const cell = wrap().querySelector(`[data-testid="row-${wideMan}"] td:last-of-type`)!
+    await act(async () => { fireEvent.touchStart(cell, { touches: at(200, 300) }) })
+    await foldHim(false)
+    expect(cell.isConnected).toBe(false)
+    writes = 0
+    await act(async () => { fireEvent.touchMove(cell, { touches: at(188, 300) }); fireEvent.touchEnd(cell, { touches: [] }) })
+    await beats(700)
+    expect(writes).toBe(0)
+  })
+  it('every touch leaves nothing listening behind it: after its lift, its cancel, and the grid gone', async () => {
+    await atTheEnd('phone')
+    const button = document.body.appendChild(document.createElement('button')), live = new Set<string>()
+    const add = button.addEventListener.bind(button), off = button.removeEventListener.bind(button)
+    button.addEventListener = ((type: string, f: EventListener, o?: AddEventListenerOptions) => { live.add(type); add(type, o?.once ? e => { live.delete(type); f(e) } : f, o) }) as typeof button.addEventListener
+    button.removeEventListener = ((type: string, f: EventListener, o?: EventListenerOptions) => { live.delete(type); off(type, f, o) }) as typeof button.removeEventListener
+    for (const end of [fireEvent.touchEnd, fireEvent.touchCancel]) {
+      await act(async () => { fireEvent.touchStart(button, { touches: at(200, 300) }) })
+      expect(live.size, 'the premise: it listens while the finger is down').toBeGreaterThan(0)
+      await act(async () => { end(button, { touches: [] }) })
+      expect([...live]).toEqual([])
+    }
+    await act(async () => { fireEvent.touchStart(button, { touches: at(200, 300) }) })
+    cleanup()
+    expect([...live], 'the grid gone with a finger down').toEqual([])
+    button.remove()
+  })
   it('a phone: a finger that goes sideways, a touch the browser takes over, two fingers: the grid is his, and nothing is written after', async () => {
     const roads: [string, () => void][] = [
       ['sideways', () => { fireEvent.touchStart(wrap(), { touches: at(200, 300) }); fireEvent.touchMove(wrap(), { touches: at(188, 300) }); fireEvent.touchEnd(wrap(), { touches: [] }) }],
@@ -617,8 +646,28 @@ describe('another squadron\'s war in place of this one', () => {
     expect([firstDay(), lit()]).toEqual(['2029-08-01', 'month-AUG'])
     await load(other, 'u149')
     expect([firstDay(), lit()], 'at once').toEqual([day, month])
+    /* the mark its period opens with, as when the tab is opened or a period picked, though the view stays (D1177) */
+    expect(ringed(), 'its landing day is ringed').toEqual([from || '2029-08-05'])
     await act(async () => { moved() }); await rest()
     expect([firstDay(), lit()], 'at rest').toEqual([day, month])
+  }, 30000)
+  /* (the read of 29 Dec 26) Undo brings back the other period with the changed day already in view: the landing asked for in the period left was dropped
+     with it and none took its place, so the next squadron's war was never landed */
+  it('…after an Undo that brought back the other period, its day in view: 149 still opens on its own day', async () => {
+    setMemberTodayForTests('2029-08-05')
+    screenOf('phone', 402)
+    const other = world('u149', '2029-04-01', '2029-09-10')
+    world('u142', '2029-01-01')
+    expect(createWar('next', '2030-01-01', '2030-12-31')).toBe('created')
+    const next = getState().wars.find(w => w.period.name === 'next')!.period.id
+    await open()
+    await press('month-JAN'); await rest()
+    await act(async () => { selectWar(next); focusDay('2030-01-02', { ifHidden: true }) })
+    await act(async () => { moved() }); await rest()
+    await load(other, 'u149')
+    expect([firstDay(), lit()], 'at once').toEqual(['2029-09-10', 'month-SEP'])
+    await act(async () => { moved() }); await rest()
+    expect([firstDay(), lit()], 'at rest').toEqual(['2029-09-10', 'month-SEP'])
   }, 30000)
   it('…and picked on Approvals: back on the grid, the same', async () => {
     setMemberTodayForTests('2029-08-05')

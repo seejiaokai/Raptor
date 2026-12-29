@@ -1246,6 +1246,9 @@ export function initStore(b?: StorageBackend, opts: {
   state = withCurrent({ ...state, wars, currentId, openings, ledger, oilPolicy, eventDefs, figureOrder, rosterOrder, persLabels, manningOrder, manningHidden, figureHidden, groupDefs, groupPriority, groupPriorityCustom, groupColors: colorsFor(groupDefs, groupColors), requirements, eventRows, showSans, reqNames, postOuts, balances, gradeHist, grades, balLock })
   /* every list's order on its records — the seed's, and a stored record not yet placed (command/ord.ts) */
   state = placeRecords(null, state)
+  /* another squadron's war in this one's place opens with its landing day marked, as a period picked does (D1177), and D1266 moves the mark at
+     midnight. Quietly: the grid itself decides whether its view moves (Matrix.tsx, `landedPeriod`) */
+  if (opts.keepListeners && state.period.id) state = { ...state, focusDate: focusDateOf(state.period, memberToday()), focusQuiet: true }
   /* the committed world is this one: a command the test hook below runs diffs against it, not the last world */
   LW_BASELINE = state
 

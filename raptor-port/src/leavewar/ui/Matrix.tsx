@@ -1080,6 +1080,7 @@ export function Matrix() {
   // WHERE THE GRID WAS ASKED TO STAND (reanchor.ts Landing): the last jump, whether kept, on its way or made. Written by
   // `jumpTo` and `land`; ended by his own move (`nowHis`), a newer jump, or a period that does not hold its day.
   const landingRef = useRef<Landing | null>(null)
+  const openedRef = useRef(false)   // it has been asked for a day once: before that, the page's own first ask is still to come
   /* where the grid stood as this redraw began: read after it, the browser may already have brought it in to a shorter year */
   const beganRef = useRef<number | null>(null)
   // eslint-disable-next-line react-doctor/no-ref-current-in-render -- read during render on purpose: it is the last moment before this redraw changes the table, and only the layout effects of the same commit read it (landAgain, and the anchor's)
@@ -1165,6 +1166,7 @@ export function Matrix() {
     const mi = monthIndexOf(date)
     if (mi < 0) return   // a day this period does not hold: the asker puts its period on screen first
     hiddenRowRef.current = null
+    openedRef.current = true
     landingRef.current = { date, lit: press || (focusSoft && focusDate === date) ? mi : null, how: 'kept', at: null, his: false }
     /* The drawing is told where the view is ABOUT to be: a beat that ran first would find the months just drawn "nowhere near
        the view" and throw them away; and a hidden grid draws round the day he will come back to, not on toward the month he
@@ -1345,7 +1347,7 @@ export function Matrix() {
   //   · a tap: nothing can coast, and the landing is given back as the finger lifts, before the tap's own click. One owed from
   //     before this finger went down waits as a coast does: he aimed at the days as they stood;
   //   · the page moved up or down: given back once no scroll has been heard for COAST_MS, longer than a coast's own lulls.
-  // eslint-disable-next-line react-doctor/effect-needs-cleanup -- the pair put on what a finger touches must outlive any redraw: each goes at its first event or with its element, and one function on one element is one listener. The document's are all taken off below
+  // eslint-disable-next-line react-doctor/effect-needs-cleanup -- every listener is taken off below: the document's by name, those on what a finger touches by `leave`, which the check does not follow (landing.test.tsx counts them)
   useEffect(() => {
     const opts = { capture: true, passive: true } as const
     const WOBBLE = 6, COAST_MS = 400
@@ -1356,7 +1358,7 @@ export function Matrix() {
     const touch = (e: globalThis.TouchEvent) => {
       window.clearTimeout(rest); rest = undefined
       heldRef.current = true; heard = true; jumpAtRef.current = 0; owed = owedRef.current
-      for (const end of ['touchend', 'touchcancel']) e.target?.addEventListener(end, gone, { passive: true, once: true })
+      if (e.target) { under.add(e.target); for (const type of TOUCHES) e.target.addEventListener(type, gone, { passive: true }) }
       if (e.touches.length > 1) nowHis()
       from = { x: e.touches[0]?.clientX ?? 0, y: e.touches[0]?.clientY ?? 0 }; moved = false
     }
@@ -1368,8 +1370,16 @@ export function Matrix() {
     const scrolled = () => { if (!heldRef.current) return; moved = true; if (rest !== undefined) wait() }
     const lift = (e: globalThis.TouchEvent) => { if (e.touches.length) return; heard = false; if (moved || owed) wait(); else giveBack() }
     const taken = () => { heard = false; nowHis(); giveBack() }
-    /* what the finger is on may go from under it (a row leaves with its month): its lift then reaches that element alone, never the document */
-    const gone = (e: Event) => { if (e.target instanceof Node && !e.target.isConnected) (e.type === 'touchend' ? lift(e as globalThis.TouchEvent) : taken()) }
+    /* what the finger is on may go from under it (a row leaves with its month): its moves and its lift then reach that element alone, never the document. Heard
+       there while it is down, and all three taken off together at its end */
+    const TOUCHES = ['touchmove', 'touchend', 'touchcancel'] as const, under = new Set<EventTarget>()
+    const leave = (el: EventTarget) => { under.delete(el); for (const type of TOUCHES) el.removeEventListener(type, gone) }
+    const gone = (ev: Event) => {
+      const e = ev as globalThis.TouchEvent, off = e.target instanceof Node && !e.target.isConnected
+      if (e.type === 'touchmove') { if (off) touchMove(e); return }
+      if (!e.targetTouches?.length && e.currentTarget) leave(e.currentTarget)
+      if (off) (e.type === 'touchend' ? lift(e) : taken())
+    }
     const wheel = (e: WheelEvent) => {
       const wrap = wrapRef.current, l = landingRef.current
       /* (no landing to end: nothing is measured under his scroll) */
@@ -1391,6 +1401,7 @@ export function Matrix() {
     document.addEventListener('pointerdown', press, opts)
     return () => {
       window.clearTimeout(rest)
+      for (const el of under) leave(el)
       document.removeEventListener('touchstart', touch, opts)
       document.removeEventListener('touchmove', touchMove, opts)
       document.removeEventListener('touchend', lift, opts)
@@ -3295,11 +3306,13 @@ export function Matrix() {
   /* A LANDING IS ITS PERIOD'S, its month counted in it. A period picked asks for its own day; ANOTHER SQUADRON'S WAR loaded in this one's place asks
      for none, and AUG pressed on 142 lit NOV over August on 149, whose year began in April (29 Dec 26). So the grid opens there as any
      period does (D1177). The same dates: the same period, and he stays where he was. Before the days are measured, which lands it. */
+  /* `openedRef`, and not a landing that still stands: an Undo that brings back another period with its day in view drops the landing and makes none (29 Dec
+     26). Before the first visit nothing is landed here: the page asks for its day itself */
   const landedPeriod = useRef(period.id)
   useLayoutEffect(() => {
     if (landedPeriod.current === period.id) return
     landedPeriod.current = period.id
-    if (landingRef.current && !focusDate && period.id) jumpTo(openDay)
+    if (openedRef.current && (!focusDate || focusQuiet) && period.id) jumpTo(openDay)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once a period, with that commit's own day and months: jumpTo is new at every render
   }, [period.id])
 
