@@ -149,7 +149,7 @@ deciding ones opened by the host. At 864, 700 and 440 high every date the cursor
 The host's judgement: the held key moves it, not the press (the order's checker had said so beforehand), so D4741 stands and nothing is changed; told to him, and filed in [CALENDAR-KEYS-UNSEEN]. The build before it was not tried.
 
 **The last walk (chat 660)** (`259500de94`, order z, a fresh Opus on his PC, thinking high, 30 Dec 26, 01:37 to 02:05): **1 of 1 scenario at four sizes and in both engines: why Save did not save in sight at every press. NOT SIGNED OFF for one line.** 808 pictures, no error in the page. Report `parts/2026-12-30-holiday-warning-walk-660-z.md`; pictures `D:/raptor-work/660/walk/outz/`.
-Its one find, NEW: in the iPhone's engine alone, the form low and swiped 312 px or more, the dates slid 3, 1 and 1 px at three taps (D4741). Cured by one style line (the engine's own scroll anchoring off in this form), measured by the host with the walker's own script, 14 places: 3, 1 and 1 px before at four of them, 0.00 at all after (`D:/raptor-work/660/walk/host/z-before.log`, `z-after.log`). That line was not walked or read again by another: a style line with one effect, measured. Leads: a second PH on a day that has one is saved without a word (met before by p and q: not a fault, no OIL changes).
+Its one find, NEW: in the iPhone's engine alone, the form low and swiped 312 px or more, the dates slid 3, 1 and 1 px at three taps (D4741). Cured by one style line (the engine's own scroll anchoring off in this form), measured by the host with the walker's own script, 14 places: 3, 1 and 1 px before at four of them, 0.00 at all after (`D:/raptor-work/660/walk/host/z-before.log`, `z-after.log`). Read by two (§8, round 12) and walked again, order z2, below. Leads: a second PH on a day that has one is saved without a word (met before by p and q: not a fault, no OIL changes).
 
 **Turned, for D4503:** the words (D4740 for D4215); the room under the form's calendar (D4741); the event window's room when silent (D4742); the refusal's sentence where the dates make two parts (D4741).
 
@@ -217,6 +217,8 @@ By D4340 (a cure that fell short once) a fresh Fable finds the cause and redesig
 | 3 | The wait's button changes its words as a period is made behind the form, and the swipe stays | the person stays where they swiped to, on that very button; the other reader held it right, and a test now does |
 
 **Set aside, with a test that says so:** a short form that is none ("#") does not silence the green line: it is one box to put right, and the same Save goes through a moment later on the same days.
+
+**Round 12: the last walk's one style line** (`65fc546eb1`, 30 Dec 26; Astra and a fresh Opus, blind; the same report file): both, may go live, no fault in the app: everything above the dates keeps one height, so nothing there leaned on what the line switches off. The Opus: no test held the line; one does now (`keep-editing-who-scrolls.test.tsx`).
 
 ## 9. Not walked, and why
 - The exact look and wrapping: seen by the host in the pictures, not on his iPhone; a phone's real keyboard (played by a page cut to 450 px).
