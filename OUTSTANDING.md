@@ -144,6 +144,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [OIL-EARN-WORDS-LEFT] — two OIL Earn wordings not ruled: the switch's passing note "…and the marks underneath are back" and an item's hover "the day blanket is on" — his look.
 - [OIL-WINDOW-FOOT-SHAPE] — in OIL Earn the ALL AVAIL window's foot gives an inert man's reason as "<callsign> — <reason>", where the board now says "Nothing changed for <callsign>. <Reason>." — older; his question.
 - [OIL-ROSTER-TAP-SELECTS] — in OIL Earn a tap on a man in the board's crew list still picks him; D65's "no tap selects" read literally reaches it, D1783's "row" does not — his question.
+- [OIL-SWITCH-OWN-ROW] — someone switched off in OIL Earn earns OIL again once a time is typed on his own row under Unavailable (wrong OIL, rare) — a small job with a plan of its own.
 - [OIL-SWITCH-NOSAVE-SHOW] — "No OIL earned" is a box the browser ticks itself; a press that saves nothing would leave it showing the opposite of the day (not reachable today) — a one-line guard, with the database step's failed saves.
 - [OIL-EARN-BOARD-TIDY] — the three code reads' tidiness notes on the OIL Earn board change (D489), filed not fixed.
 
@@ -5021,6 +5022,9 @@ The Opus read's negatives (`raptor-port/docs/superpowers/briefs/2026-11-08-oil-e
 new placeholder guard leaves the list out on purpose. D65's "inside the mode no tap selects" read literally would reach it;
 D1783 speaks of a man's puck "on its row". **To do, if he wants it:** his answer first — the crew list is how a seat is
 planned, so picking there may be wanted in the mode. **Place:** low — his question.
+
+### [OIL-SWITCH-OWN-ROW] A person's own OIL Earn switch is lost when his row under Unavailable is given a time of its own (code read, 30 Dec 26 — chat 670) — OPEN
+**Why:** it gives OIL to someone an admin had switched off, with nothing said; the other way round, someone switched on alone under a No loses his. **Today:** Ranger (a member) files an "Other" for Hex and Outlaw (members) on a Saturday, answered Yes. Saber (an admin) taps Hex off in OIL Earn, presses Reject on the input, then "→ Unavail", and types 08:00 as the start on Hex's own row under Unavailable. Hex earns the day again and reads only "Now 08:00–23:59 · Saber". Seen in a test, run twice (30 Dec 26: the filing doors' own writers, not the buttons); older than chat 670's work. **Cause:** `src/engine/inputown.ts ownInputOf` makes his part an input of its own with a new id; the switch is kept on the day under the old one (`day.oild`, `p|i:<id>`). **To do:** carry his switch, and any answer kept with it, to the new id in the same command, on every day of the input, a week not on screen and another squadron's too; the same for every other road through `ownInputOf` (sick leave cutting his part of a shared leave, a posting's trim); Undo puts both back. It writes the day's record and moves earned leave: high risk, a plan of its own (D4340). Press it first in the app. The test to start from: `D:/raptor-work/670/read-o/raptor-port/src/zz-670-O/more.test.ts`, "switched off in OIL Earn, then a time typed on his own Unavailable row".
 
 ### [OIL-SWITCH-NOSAVE-SHOW] "No OIL earned" could show the opposite of the day after a press that saves nothing (code read, 8 Nov 26 — chat 5)
 F5 of the Opus read (`raptor-port/docs/superpowers/briefs/2026-11-08-oil-earn-board-read-opus.md`): the switch is a checkbox the browser ticks before the board's handler runs; the screen comes right
