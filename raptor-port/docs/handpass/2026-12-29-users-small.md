@@ -224,6 +224,13 @@ On a phone "+ Add a person" is scrolled away with the page's head: the host's fi
 
 **Checks on it:** the build and types, no error; the code check, no new finding; the wide run of the 105 test files that use this code: WIDE-RUN.
 
+## The Filter's walk, sized (D607; 30 Dec 26, before it starts)
+1. **The type of change: C and G.** C: what a press beside the open Filter does, and one at its spot for half a second after. G: nothing is saved in a new way, but a miss suspends, refuses or opens a person nobody meant. The question cards' code is shared by it. WALK, medium risk.
+2. **What only a walk could find.** What a real browser hands a tap to as the panel goes; what lies under the panel's edge at each size; the wheel, a swipe, a flick, a held finger; the top bar and the pinned row; the four kinds of question card, whose code moved. *Held by tests:* the half second's edges, each pointer and button, a late click (`users-filter-half-second`, `users-filter-closing`, the cards' `askcard-*`), nine kinds of thing beside the panel at both sizes (`e2e/users-fit.spec.ts`).
+3. **What the ledger says.** Type C found a real fault in 8 walks of 15, type G in 4 of 7. This page's own walk of 29 Dec found one in the change; five reads since found the rest, most by the odd third press.
+4. **The walk chosen.** Two fresh Opus 5.6 (D4365, D4342), high, one after the other on his PC, idle for the night, about 90 minutes each. **a** (12 scenarios, the Filter) signs off; **b** (9: the cards, bad data, what is saved). Phone 402 × 874 in the copy of Safari, desktop 1536 × 864; once the phone on its side. Scenarios from two blind lists, Astra's and an Opus's. The lessons: `D:/raptor-work/667/sizing.md`. *Left for his iPhone:* to which button it hands a tap beside one.
+5. **After it:** its row in the ledger.
+
 ## Not walked, and why
 - **The code read's fixes and the Filter's redesign by a walker:** pressed by the host only, above; no fresh walker went over them.
 - **A real iPhone** (its own double-tap zoom, bounce, folding bar, and to which button it hands a tap that falls beside one): the phone parts ran in the copy of Safari on a computer.
