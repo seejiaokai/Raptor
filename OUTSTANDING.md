@@ -278,6 +278,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [TRK-PICKED-LINE-STAYS] — a line picked in Edit chart layout keeps its blue highlight on the ordinary chart after Done.
 - [TRK-EDIT-EVENTS-LOOP] — the Tracker's Edit events takes a list in which two events each need the other; the event's own window refuses it.
 - [TRK-COPY-RESET-MAP] — ↺ Reset on a copy of the chart Tx 2026 puts eight events where chart 2026 has them.
+- [TRK-RESET-ADDED-EVENT] — ↺ Reset sends an event someone added far from where it was put, as the map has no place for it.
 - [TRK-LINE-NO-CLAIM] — two of the app's own lines leave their prerequisite behind when deleted.
 - [TRK-LINE-REROUTED] — a drawn line joined to a moved ball may be drawn another way when the chart is opened again.
 - [TRK-ARROW-SAYS-OTHER] — LIVE NOW, found 28 Dec 26: an ordinary prerequisite arrow turned round with the Tracker's Arrow button points one way while the prerequisite still runs the other; what the button should do there is his to decide.
@@ -2545,6 +2546,9 @@ the tidiness audit ([CODE-TIDY-AUDIT]).
 
 ### [TRK-COPY-RESET-MAP] A copy of Tx 2026 is reset to chart 2026's places (found 30 Dec 26 by the line fix's redesign) — OPEN, small
 **Presses:** Tracker, Tx 2026, Duplicate; on the copy Edit chart layout, ↺ Reset layout, OK. **Seen (run on the charts' data, not pressed in the app):** eight events (T-01, ST-03, AVI-01, LASDT-2, AAM-14, TI(S)-3, TI-1, TI-2) land where chart 2026 has them. **Cause:** a copy keeps no note of the chart it was made from, so `bestDefaultLayout` (`src/tracker/app/core.js`) lends it the first shipped map that shares most events, and 2026 comes before Tx 2026. As today; [TRK-LINE-LOSES-LINK] does not change it.
+
+### [TRK-RESET-ADDED-EVENT] ↺ Reset puts an event someone added on the automatic place (found 30 Dec 26 by the line fix's plan check) — OPEN, his to decide later
+**Presses:** Tracker, chart 2026, Edit chart layout; add an event, make it need ST-04, drag it beside ST-04, ✓ Save changes, ↺ Reset layout, OK. **Seen (worked out on the charts' data, not pressed in the app):** it goes near the top, about 1,800 up the chart from ST-04, though the question says every box goes "back where the map has it". As today. **To put to him, with a picture:** does an event the map has no place for go to the automatic place, as today, or stay where it was put? Recommended: it stays where it was put.
 
 ### [TRK-LINE-NO-CLAIM] Two of the app's own lines leave their prerequisite behind (found 30 Dec 26 by the line fix's redesign) — OPEN, small
 **Presses:** Tracker, chart 2026, Edit chart layout, Edit lines, pick the line from INT(S)-2 to BFM-1, Delete. **Seen (run on the charts' data by the redesign's helper, not pressed in the app):** BFM-1 still needs INT(S)-2; the same for SA(S)-2 to SA-1 on Tx 2026. **Cause:** the shipped charts do not list those two as made by their lines (`__derived`). As today; a change to the app's own chart data, so with [TRK-2024-TWO-NOT-LINKED].
