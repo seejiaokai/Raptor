@@ -27,19 +27,24 @@ async function hidden(page: Page, keys: readonly string[]) {
   return out
 }
 const times = (k: string, n: number) => Array.from({ length: n }, () => k)
-/** what scrolls the calendar put at its top or at its foot, as his wheel would, and the dates' one tab stop given the keys without a scroll */
-const onDates = (page: Page, cal: string, end: 'top' | 'foot') => page.evaluate(([cal, end]) => {
-  const grid = document.querySelector(`[data-testid="${cal}-grid"]`)!
+/** the dates' one tab stop given the keys without a scroll, and what scrolls the calendar put, as his wheel would, at its top; or so far down
+ *  that this date is the first in sight, just under whatever is stuck above it */
+const onDates = (page: Page, cal: string, put: 'top' | 'under') => page.evaluate(([cal, put]) => {
+  const grid = document.querySelector(`[data-testid="${cal}-grid"]`)!, date = grid.querySelector<HTMLElement>('button[tabindex="0"]')!
   let e = grid.parentElement
   while (e && e !== document.body && !(/auto|scroll/.test(getComputedStyle(e).overflowY) && e.scrollHeight > e.clientHeight)) e = e.parentElement
-  const sc = !e || e === document.body ? document.scrollingElement! : e
-  sc.scrollTo({ top: end === 'top' ? 0 : sc.scrollHeight, behavior: 'instant' as ScrollBehavior })
-  grid.querySelector<HTMLElement>('button[tabindex="0"]')!.focus({ preventScroll: true })
-}, [cal, end] as const)
-/** down from the top of what scrolls it, then up from its foot: where the keys went to a date nobody could see */
+  const page = !e || e === document.body, sc = page ? document.scrollingElement! : e!
+  const to = (top: number) => sc.scrollTo({ top, behavior: 'instant' as ScrollBehavior })
+  date.focus({ preventScroll: true }); to(0)
+  if (put === 'top') return
+  const at = () => date.getBoundingClientRect(), first = () => date.contains(document.elementFromPoint(at().left + at().width / 2, at().top + 1))
+  to(at().top - (page ? 0 : sc.getBoundingClientRect().top + sc.clientTop))
+  for (let i = 0; i < 60 && !first(); i++) to(sc.scrollTop - 2)
+}, [cal, put] as const)
+/** down from the top of what scrolls it, then up from the first date in sight: where the keys went to a date nobody could see */
 async function downAndUp(page: Page, cal: string, n = 6) {
   await onDates(page, cal, 'top'); const down = await hidden(page, times('ArrowDown', n))
-  await onDates(page, cal, 'foot'); const up = await hidden(page, times('ArrowUp', n))
+  await onDates(page, cal, 'under'); const up = await hidden(page, times('ArrowUp', n))
   return { down, up }
 }
 const NONE = { down: [], up: [] }
@@ -177,7 +182,11 @@ test('the Leave War\'s event window, "A range", in a low window: down behind its
   if (await tid(page, 'event-quick-0').count()) await tid(page, 'event-quick-0').click()
   await tid(page, 'event-scope-range').click()
   await page.setViewportSize({ width: WIDE, height: 440 })
-  expect(await downAndUp(page, 'event')).toEqual(NONE)
+  expect.soft(await downAndUp(page, 'event')).toEqual(NONE)
+  /* (at 440 the dates never reach the title: lower still, a row goes behind it) */
+  await page.setViewportSize({ width: WIDE, height: 320 })
+  await onDates(page, 'event', 'under')
+  expect.soft(await hidden(page, times('ArrowUp', 6)), 'up, behind the title').toEqual([])
 })
 
 test('an input\'s window on the Inputs page, in a low window: down behind its buttons, and up', async ({ page }) => {
@@ -256,10 +265,5 @@ test('Admin → Data, "A date range", a calendar on the page itself: up, under t
   await page.setViewportSize({ width: WIDE, height: 480 })
   await login(page); await adminData(page)
   await page.selectOption('#admWipeMode', 'range')
-  await onDates(page, 'admWipeRun', 'top')
-  /* the row the keys are on just under the top bar: the next one up is behind it */
-  await page.evaluate(() => { const b = document.activeElement!.getBoundingClientRect(), bar = document.querySelector('.topbar')!.getBoundingClientRect(); window.scrollBy({ top: b.top - bar.bottom - 2, behavior: 'instant' as ScrollBehavior }) })
-  expect((await cursor(page)).whole, 'the premise: the date the keys start on is in sight').toBe(true)
-  expect.soft(await hidden(page, times('ArrowUp', 6)), 'up').toEqual([])
-  expect.soft(await downAndUp(page, 'admWipeRun')).toEqual(NONE)
+  expect(await downAndUp(page, 'admWipeRun')).toEqual(NONE)
 })

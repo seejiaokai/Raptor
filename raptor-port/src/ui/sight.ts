@@ -102,8 +102,8 @@ export function followTab(cal: HTMLElement): () => void {
   const on = (e: KeyboardEvent) => {
     if (e.key !== 'Tab' || e.ctrlKey || e.altKey) return
     requestAnimationFrame(() => {
-      const at = document.activeElement, round = scrollersOf(cal)
-      if (at instanceof HTMLElement && at !== document.body && scrollersOf(at).some(s => round.includes(s))) showCursor(at)
+      const at = document.activeElement, round = new Set(scrollersOf(cal))
+      if (at instanceof HTMLElement && at !== document.body && scrollersOf(at).some(s => round.has(s))) showCursor(at)
     })
   }
   window.addEventListener('keydown', on, true)

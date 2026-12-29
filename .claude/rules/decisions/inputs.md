@@ -53,6 +53,7 @@ paths:
   - raptor-port/src/leavewar/sans-shared-cut-guard.test.tsx
   - raptor-port/e2e/boardside.spec.ts
   - raptor-port/e2e/consistency-heights.spec.ts
+  - raptor-port/e2e/calendar-keys.spec.ts
   - raptor-port/e2e/datecal.spec.ts
   - raptor-port/e2e/feedback-marks.spec.ts
   - raptor-port/e2e/geometry.spec.ts
