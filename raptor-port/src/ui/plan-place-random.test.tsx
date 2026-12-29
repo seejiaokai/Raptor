@@ -86,7 +86,7 @@ const lookAll = (why: string) => { for (const t of others()) looked(t, why) }
 
 /** a plan picked: F, B and E against the day left */
 async function pick(id: string, why: string) {
-  const t = dayDrafts(FRI).find((x: Row) => String(x.id) === id)!, L = JSON.parse(JSON.stringify(friday())), was = reads()
+  const t = dayDrafts(FRI).find((x: Row) => String(x.id) === id)!, L = structuredClone(friday()) as Row, was = reads()
   const N = looked(t, why)
   await plan(id)
   expect(live(), `${why}: the pick`).toBe(id)
