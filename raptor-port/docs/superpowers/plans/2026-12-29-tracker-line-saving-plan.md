@@ -4,6 +4,8 @@
 
 "The old plan" is `raptor-port/docs/superpowers/plans/2026-12-28-tracker-line-link-plan.md`, stopped. This plan takes from it **only the sections named in §2**, with the changes named there. Where the two differ, this one stands. Nothing of the keeper design (`2026-12-28-tracker-keeper-design.md`) is built.
 
+**NOT TO BE BUILT AS IT STANDS (29 Dec 26, 23:30).** Two blind readers found the saving half sound and §3.1 to §3.5 wrong. Those are replaced by `2026-12-29-tracker-line-linking-design.md`; this plan is still to be rewritten to it and read again. Until then, where the two differ, the design stands.
+
 ## 1. Can it be built alone? Yes
 The saving design needed the keeper in five places. Each has a stand-in that keeps the app's own way of reading a drawing (`lineComponents`, `lineFlow`), untouched:
 
