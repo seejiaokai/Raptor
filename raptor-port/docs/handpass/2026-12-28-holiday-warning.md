@@ -114,6 +114,17 @@ changed after it (`ad7a888e28`, a list looked up as a set, the same days) is hel
 | r | On its side, the messages swiped to their end and Save pressed again: the red line stays swiped away, so the press seems to do nothing | goes with his Q1; filed, [EVENT-WINDOW-LEADS] (23) |
 | r, t | OLDER, small: a refusal blaming the Leave War for one's own Undo; the passing note over Save on an upright phone after Undo or Redo; three met again, (16) to (18); "Undid: the war's dates or name" for a moved holiday (filed before) | filed, [EVENT-WINDOW-LEADS] (20), (21) |
 
+**The walk of the two last cures (chat 652)** (`0240cefc66`, two fresh Opus in Claude's cloud side by side, blind to each other, thinking high, 29 Dec 26, 13:50 to 14:35): **7 scenarios and two rounds of their own, all walked; one failed line each, so NOT SIGNED OFF by the first walker.** 1,339 pictures, no error in the page.
+Scenarios: `parts/2026-12-29-holiday-warning-scenarios-652.md`; reports: `parts/2026-12-29-holiday-warning-walk-652-u.md`, `-v.md`; pictures `D:/raptor-work/652/walks/2026-12-29-holiday-warning-u/`, `-v/`; the deciding ones opened by the host. **Both cures held at every size:** no date, box, button or window edge moved at any turn (eight runs of three turns), any message or any press, sideways too as the
+scroll bar came; no holiday was saved wrong, lost or doubled in ten hurried paths, phone and desktop, before and after a reload. The host, on his PC: the seam above the buttons is whole at 125% and on a phone, at four scroll places (`D:/raptor-work/652/look/seams.png`).
+
+| # | Found by | What | Disposition |
+|---|---|---|---|
+| V1 | v, twice, both engines; the host again | NEW, of this round. Phone on its side, 750 x 340, a holiday waiting: "Keep editing" brought On grid back with its foot 2 px under the message: 50 px were clear, the box is 42, and 10 were kept above it | cured, red first (`DiscardCard.tsx bringIntoView`: where less than 20 is to spare, it is shared); measured after, Chrome and the iPhone's engine: 4 above, 4 below; where there is room, the same place as before |
+| U1 | u, three times | NEW with pull request 1092. A computer, the form dragged by its title so low that under 300 px of it are left, a holiday waiting: the messages fill all of it, no date and no box can be reached, and the green line is cut. Dragged up again, all is back; nothing is lost | not patched: his D4741 and D4746 say every message stays in sight on a computer, so what gives way there is his to say. Put to him at his look, filed in [HOLIDAY-SIDEWAYS-MORE] |
+| the event window | the host | the same scroll bar push in the Leave War's event window, 15 px | filed, [EVENT-WINDOW-SAVE-FOOT] |
+| u, v | leads | a tap on the last pixel of a date half under the messages goes to the button below, in Chrome only; Save pressed twice puts the Calendar over the OIL question on a phone; a phone turned while a name is typed; (16), (17), (18) and (23) met again | filed, [EVENT-WINDOW-LEADS] (24) to (26) |
+
 **Turned, for D4503:** the words (D4740 for D4215); the room under the form's calendar (D4741); the event window's room when silent (D4742); the refusal's sentence where the dates make two parts (D4741).
 
 ## 7. The drawing beside the build

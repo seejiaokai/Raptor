@@ -216,6 +216,10 @@ describe('row 5, the holiday window (D3413, 142 A): fixed to the screen 96 to 65
     ['under the buttons: brought out from under them', 590, 620, 152],
     ['in sight: nothing moves', 300, 330, 100],
     ['under what is said, which hangs above the buttons from 500: brought out from under it', 520, 550, 160, 500],
+    /* a phone on its side (the walk of 29 Dec 26): 50 clear, a box of 42; 10 kept above it put its foot 2 under what is said */
+    ['where only 50 is clear above what is said: whole all the same, 4 clear on either side', 320, 362, 276, 190],
+    ['where 60 is clear: still 9 on either side', 320, 362, 271, 200],
+    ['where 62 is clear: the usual 10', 320, 362, 270, 202],
   ])('the short name %s', async (_where, top, bottom, to, said) => {
     await app('hunter'); await OPEN.holiday!.open()
     await typeIn('[data-testid="hol-short"]', 'FD')

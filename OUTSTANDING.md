@@ -133,7 +133,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [MASTER-ROW-GREYED] — a master admin's account controls greyed for an admin who is not one, with "Only a master admin can change a master admin's account." (his D4217).
 - [DATA-CLEAR-NAMES-SQN] — Admin → Data's clear names the squadron in view (his D4218).
 - [EVENT-WINDOW-SAVE-FOOT] — the Leave War's event window: Save held at the window's foot, the green words just above it (his D4747); drawn, to build.
-- [EVENT-WINDOW-LEADS] — making a public holiday, twenty-three small things the holiday warning's walk and reads met: an Off day named PH stays one, a refusal that outlives its cause, Save just out of sight on a phone with Other… and a range (chat 623, 28 Dec 26).
+- [EVENT-WINDOW-LEADS] — making a public holiday, twenty-six small things the holiday warning's walk and reads met: an Off day named PH stays one, a refusal that outlives its cause, Save just out of sight on a phone with Other… and a range (chat 623, 28 Dec 26).
 - [PH-MOVE-IMPORT-WARNS] — the same green words before a public holiday is moved, imported or made by a preset (his D4744); answered, four small things to draw, then build.
 - [PH-PUBLISH-AGAIN-BELL] — a line on the schedulers' bell once a published day has become a public holiday (his D4745); to draw, then build.
 - [HOLIDAY-SIDEWAYS-MORE] — a phone on its side: the form's messages end on a whole line, with "2 more" (his D4746); to draw, then build.
@@ -4874,7 +4874,10 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 21. **On an upright phone the passing note covers Save** for about 2.5 seconds after Undo or Redo with the event window open; a tap there still saves. Walk t, chat 639. Goes with [EVENT-WINDOW-SAVE-FOOT].
 22. **"Off days stay each squadron's own" beside Kind** sounds as if public holidays are shared; they are not (D2195). Live. A page check, chat 639. New words, shown to him first.
 23. **On a phone on its side, the messages swiped to their end and Save pressed again:** the red line stays swiped away, so the press seems to do nothing. Walk r, chat 639. Only if he keeps the scrolling messages (his Q1 of 29 Dec 26); cure to weigh: a refused Save shows the messages from their top.
-(16) to (18) were met again by walk r, 29 Dec 26.
+24. **A date half under the messages, tapped on its very last pixel** (a phone on its side, the messages at their end): Chrome gives the tap to "Create the 2028 leave period" below, which makes it and saves the holiday; five pixels higher the date is taken, and the iPhone's engine takes the date at every pixel. Walk u, chat 652.
+25. **Save pressed twice quickly on a phone:** saved once, but the second press brings the Calendar in front of the OIL question that has just opened, wholly hiding it; closing the Calendar shows it again. On a computer the second press opens a day's window over part of it. The same root as (18). Walk v, chat 652.
+26. **The phone turned while Name is typed in:** on its side the box lies under the buttons until a swipe, or the keyboard, brings it up. Walk u, chat 652.
+(16) to (18) were met again by walk r, 29 Dec 26, and with (23) by walks u and v.
 **Place:** (1), (7), (8) and (19) first, with the next Leave War batch; the rest with it.
 
 ### [EVENT-WINDOW-SAVE-FOOT] The Leave War's event window: Save held at the window's foot, the green words just above it (his D4747) (28 Dec 26, chat 639) — OPEN, to build after 1092 is live
@@ -4895,6 +4898,7 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 
 ### [HOLIDAY-SIDEWAYS-MORE] A phone on its side: the Holidays form's messages end on a whole line, with "2 more" (his D4746) (29 Dec 26, chat 639) — OPEN, to draw first, then build
 **What:** the messages scroll inside their own space there (built in pull request 1092), and the green line is cut through its middle with nothing to say more follows. With it, [EVENT-WINDOW-LEADS] (23): Save pressed again after a swipe shows nothing new.
+**And the form dragged low on a computer (walk u, chat 652, new with 1092):** with under about 300 px of it left (its top at 396 or lower in a window 700 high), a waiting holiday's messages fill it and no box or date can be reached until it is dragged up. Recommended, for him to say: there too the messages scroll inside their own space, as on a phone on its side; his D4741 and D4746 now say every message stays in sight on a computer.
 **To do:** a small drawing shown to him, then red first; with [PH-MOVE-IMPORT-WARNS].
 **Where:** OIL — `ui/HolidaysPanel.tsx`, `ui/scheduler/23-days.css` (`.hol-room`).
 
