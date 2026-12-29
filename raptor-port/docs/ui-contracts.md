@@ -10776,7 +10776,7 @@ The contract, in the order a reader meets it:
   - **Made again whenever the days are measured again:** a row that comes or goes, a month drawn, a bid, a group folded, Manning,
     Rearrange, the window's size, the page's own scroll bar. So the day asked for stays at the names, and the year's last day in
     view at the year's end. The browser bringing the scroll in to a shorter year is nobody's scroll.
-  - **Only his own move ends it:** any scroll the grid did not write, a sideways wheel, a press on a scroll bar, a pinch, a finger
+  - **Only his own move ends it:** any scroll the grid did not write, a sideways wheel the grid can follow, a press on a scroll bar, a pinch, a finger
     that goes sideways. From then on the grid keeps HIS first day in view (`reanchorShift`). A tap is not a move, nor is moving the page
     up or down. Nothing is ever written sideways while a finger is down or anything coasts from it: a landing the days moved from
     meanwhile is put back after.

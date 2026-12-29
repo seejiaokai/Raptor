@@ -1367,8 +1367,10 @@ export function Matrix() {
       const wrap = wrapRef.current
       /* a SIDEWAYS wheel only: a trackpad's downward swipe carries a little sideways noise, scrolls the page and not the
          grid, and must not end the landing (the fresh Opus read's F1) — any real move of the grid still ends it in
-         onWrapScroll */
-      if (wrap && e.target instanceof Node && wrap.contains(e.target) && (Math.abs(e.deltaX) > Math.abs(e.deltaY) || (e.shiftKey && e.deltaY !== 0))) nowHis()
+         onWrapScroll. And only where the grid can go that way: at the year's end one more turn to the right moves nothing (the walk of 29 Dec 26) */
+      const along = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0
+      if (!wrap || !along || !(e.target instanceof Node) || !wrap.contains(e.target)) return
+      if (along > 0 ? wrap.scrollLeft < wrap.scrollWidth - wrap.clientWidth - 1 : wrap.scrollLeft > 0) nowHis()
     }
     const press = (e: PointerEvent) => { if (e.target === wrapRef.current) nowHis() }
     document.addEventListener('touchstart', touch, opts)

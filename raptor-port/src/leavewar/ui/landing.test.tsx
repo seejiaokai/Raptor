@@ -396,6 +396,18 @@ describe('a landing that stands is made again after every redraw that moves the 
     expect(lit()).toBe('month-APR')
   })
 
+  /* (the walk of 29 Dec 26: the wheel turned on at the end of the year, the grid not moving, and the hold on December was gone (D1477)) */
+  it('the year\'s end: a sideways wheel with nowhere to go moves nothing, and ends nothing; one the other way makes the grid his', async () => {
+    await atTheEnd()
+    const turn = (o: WheelEventInit) => act(async () => { wrap().dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, ...o })) })
+    await turn({ deltaX: 300 }); await turn({ deltaY: 120, shiftKey: true })
+    await foldHim(false); await foldHim(true)
+    expect([lastDay(), lit()]).toEqual(['2029-04-30', 'month-APR'])
+    await turn({ deltaX: -4 })
+    await foldHim(false); await foldHim(true)
+    expect(lastDay(), 'the wheel turned back: nothing is put back after it').not.toBe('2029-04-30')
+  })
+
   it('the year\'s end: the window made narrower, then wider again: the month pressed is put back where it was asked for', async () => {
     await atTheEnd()
     const was = firstDay()
