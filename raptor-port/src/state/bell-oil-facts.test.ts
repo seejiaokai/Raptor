@@ -14,7 +14,7 @@ import { inputEarns, type OilWorld } from '../engine/oilev'
 import { activeEnvelope } from '../command'
 import { commitInput, draftOf, mergeOil } from '../ui/inputedit'
 import { setOilBlanket, toggleOilPerson } from '../ui/oilmode'
-import { NOTICES, oilGivenOf } from './notices'
+import { NOTICES, common, oilFacts, oilGivenOf, oilWords, type OilFacts } from './notices'
 import { loadWeek, writeInputs } from './store'
 
 withThird()
@@ -55,6 +55,7 @@ describe('who earns, asked of the world before a save (engine/oilev.ts inputEarn
     duty({ [SAT2]: 0.5 }, [HEX, OUTLAW], { ...DUTY, start: SAT2 }); const here = CURWEEK, was = world()
     signInAs('saber'); loadWeek('20/07/2026'); setOilBlanket(5, true); loadWeek(here)
     expect(inputEarns(the(), SAT2, true, HEX, was)).toBe(false)
+    signInAs('saber'); loadWeek('20/07/2026'); setOilBlanket(5, false); loadWeek(here); expect(inputEarns(the(), SAT2, true, HEX, was), 'the switch off again').toBe(true)
   })
 })
 
@@ -75,5 +76,88 @@ describe('the answers a save gave (ui/inputedit.tsx mergeOil, state/notices.ts n
   it('kept by its own command alone, and outside every command by none', () => {
     duty(); expect(given({ [SAT]: 0 })).toEqual([SAT]); expect(given({ [SAT]: 0 })).toEqual([])
     expect(mergeOil(the(), { [SAT]: 0.5 })).toEqual({ [SAT]: 0.5 }); expect(oilGivenOf(null)).toBeUndefined()
+  })
+})
+
+describe('what a change did to each reader’s OIL (state/notices.ts oilFacts)', () => {
+  /** the change made to a copy of the duty, in the world as it stands: what is true of this reader ('' whoever filed it: anybody's OIL) */
+  const change = (from: Record<string, unknown>, to: Record<string, unknown>, given?: string[]): OilFacts => {
+    const b = { ...structuredClone(the()), ...from }; return oilFacts(b, { ...structuredClone(b), ...to }, world(), given && new Set(given))
+  }
+  const of = (f: OilFacts, who: string): string => { const x = f.of(who); return (['before', 'bare', 'now', 'unmarked', 'kept'] as const).filter(k => x[k]).join(' ') }
+  const three = (f: OilFacts): string[] => [of(f, HEX), of(f, OUTLAW), of(f, '')]
+  const ALL = 'before bare now unmarked kept', AWAY = { date: 'Jul 17' }
+
+  it('his own by the answer and by his switch, anybody’s for whoever filed it: off under a Yes, on under a No', () => {
+    duty({ [SAT]: 0.5 }); tap(5, HEX); expect(three(change({}, { title: 'x' }))).toEqual(['', ALL, ALL])
+    duty({ [SAT]: 0 }); tap(5, HEX); expect(three(change({}, { title: 'x' }))).toEqual([ALL, '', ALL])
+    tap(5, HEX, OUTLAW); expect(three(change({}, { title: 'x' }))).toEqual(['', ALL, ALL])
+  })
+  it('one behind ALL AVAIL switched on: anybody’s, nobody’s own; "No OIL earned": nobody’s', () => {
+    duty({ [SAT]: 0 }, [OUTLAW, AVAIL]); const him = someone(); expect(of(change({}, { title: 'x' }), '')).toBe('')
+    tap(5, him); const f = change({}, { title: 'x' }); expect([of(f, him), of(f, OUTLAW), of(f, '')]).toEqual(['', '', ALL])
+    signInAs('saber'); setOilBlanket(5, true); expect(of(change({}, { title: 'x' }), '')).toBe('')
+  })
+  it('each mark, put on and taken off: as it stood, without the marks, as it stands, without the info mark alone', () => {
+    duty({ [SAT]: 0.5 })
+    expect(of(change({}, { info: true }), HEX), 'info on').toBe('before bare unmarked'); expect(of(change({ info: true }, { info: undefined }), HEX), 'info off').toBe('bare now unmarked kept')
+    for (const off of [{ cx: true }, { acc: 'r' }]) {
+      const on = { cx: undefined, acc: 'g' }
+      expect(of(change({}, off), HEX)).toBe('before bare'); expect(of(change(off, on), HEX)).toBe('bare now unmarked kept')
+      expect(of(change(off, { ...on, info: true }), HEX), 'still marked info only').toBe('bare unmarked')
+    }
+  })
+  it('its days: away and back; an answer given in the save, changed, or gone with everybody it held, is not one kept; a day not answered waits', () => {
+    duty({ [SAT]: 0.5 }); expect(of(change({}, AWAY), HEX)).toBe('before bare'); expect(of(change(AWAY, { date: 'Jul 18' }), HEX)).toBe('now unmarked kept')
+    expect(of(change(AWAY, { date: 'Jul 18' }, [SAT]), HEX), 'given afresh, the same').toBe('now unmarked'); expect(of(change({}, { oil: { [SAT]: 0 } }), HEX)).toBe('before bare')
+    const gone = change(AWAY, { date: 'Jul 18', people: [{ p: OUTLAW }] }), one = { people: [{ p: HEX }] }
+    expect(gone.gone()).toBe(false); const none = change({ ...AWAY, ...one }, { date: 'Jul 18', people: [{ p: OUTLAW }] }); expect([none.gone(), of(none, OUTLAW)]).toEqual([true, 'now unmarked'])
+    expect([change({}, { date: 'Jul 25' }).waits(), change({}, AWAY).waits(), change({}, { title: 'x' }).waits()]).toEqual([true, false, false])
+  })
+  it('a day of a week not on screen, by its stored switches; one behind ALL AVAIL then', () => {
+    duty({ [SAT2]: 0 }, [OUTLAW, AVAIL], { ...DUTY, start: SAT2 }); const here = CURWEEK
+    signInAs('saber'); loadWeek('20/07/2026'); const him = someone(SAT2, 5); tap(5, him); loadWeek(here)
+    const f = change({}, { date: 'Jul 24', people: [{ p: OUTLAW }, { p: him }] }); expect([of(f, ''), of(f, him), of(f, OUTLAW)]).toEqual(['before bare', '', ''])
+  })
+  it('those behind ALL AVAIL are worked out once a day and a side, however many read; never for a change its OIL has no part in', () => {
+    duty({ [SAT]: 0 }, [HEX, OUTLAW, AVAIL]); const was = HOOKS.oilSentinel; let asks = 0
+    HOOKS.oilSentinel = (...x) => { asks++; return was(...x) }
+    try {
+      const f = change({}, { cx: true }); for (const p of [HEX, OUTLAW, '', '']) f.of(p)
+      expect(asks).toBe(2)
+      const b = structuredClone(the()); asks = 0
+      expect(common(b, { ...b, remarks: 'bring charts' }, HEX)).toEqual([{ k: 'rmk' }]); common(b, { ...b, oil: { [SAT]: 0.5 } }, HEX); common(b, { ...b, s: 480 }, HEX)
+      expect(asks, 'a remark, an answer, the hours').toBe(0)
+    } finally { HOOKS.oilSentinel = was }
+  })
+})
+
+/* TWO QUESTIONS WAIT FOR HIM (the sheet's finds 20 and 23): each is one argument of the rule, its default as built. Ask him before turning either */
+describe('the words picked (state/notices.ts oilWords): the two that wait for his answer, both ways', () => {
+  const line = (b: any, a: any, him: string, filer: boolean, given: string[], ...by: boolean[]): string[] =>
+    oilWords(common(b, a, him, true), b, a, oilFacts(b, a, world(), new Set(given)), him, filer, ...by).map(p => JSON.stringify(p))
+  const none = '"noil":true', again = '"oil":"again"'
+  const has = (lines: string[], w: string): boolean => lines.some(x => x.includes(w))
+
+  it('a Yes ends while one still earns by his own switch under a No (find 23): told to all; or to all but those it still earns for', () => {
+    duty({ [SAT]: 0, [SUN]: 1 }, [HEX, OUTLAW], { ...DUTY, allday: true, sTime: '', eTime: '', end: SUN }); tap(5, HEX)
+    const b = structuredClone(the()), a = { ...structuredClone(b), endDate: undefined }
+    const all = (...by: boolean[]) => [HEX, OUTLAW, RANGER].map(p => has(line(b, a, p, p === RANGER, [], ...by), none))
+    expect([all(), all(true), all(false)]).toEqual([[true, true, true], [true, true, true], [false, true, false]])
+  })
+  it('moved to a day answered in that save, to someone it earned nothing just before (find 20): the date alone; or "again"', () => {
+    duty({ [SAT]: 0.5 }); tap(5, HEX)
+    const b = structuredClone(the()), a = { ...structuredClone(b), date: 'Jul 25', oil: { [SAT]: 0.5, [SAT2]: 0.5 } }
+    const all = (...by: boolean[]) => [HEX, OUTLAW, RANGER].map(p => has(line(b, a, p, p === RANGER, [SAT2], ...by), again))
+    expect([all(), all(true, true), all(true, false)]).toEqual([[false, false, false], [false, false, false], [true, false, false]])
+  })
+  it('…its mirror, a No given in the save that brings back one switched on alone: the answer alone; or both', () => {
+    duty({ [SAT]: 0 }); tap(5, HEX); const a = structuredClone(the()), b = { ...structuredClone(a), date: 'Jul 17', oil: undefined }
+    expect(line(b, a, HEX, false, [SAT])).toEqual(['{"k":"when","a":"2026-07-18","b":"2026-07-18"}', '{"k":"oil","v":"n","first":true}'])
+    expect(line(b, a, HEX, false, [SAT], true, false)[0]).toContain(again); expect(has(line(b, a, OUTLAW, false, [SAT], true, false), again)).toBe(false)
+  })
+  it('…and a Yes told in that save says it by itself, either way', () => {
+    duty({ [SAT]: 0.5 }); const a = structuredClone(the()), b = { ...structuredClone(a), date: 'Jul 17', oil: undefined }
+    for (const by of [true, false]) expect(has(line(b, a, HEX, false, [SAT], true, by), again)).toBe(false)
   })
 })
