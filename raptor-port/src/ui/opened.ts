@@ -129,11 +129,19 @@ function ask(p: Press): void {
    or a timer, with no press of its own to count from */
 function stamp(o: Opening): void {
   o.before = pressCount(); o.seen = Infinity; o.sight = inSight(o.node)
-  if (o.frame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(o.frame)   // (an old frame never starts another opening's time)
+  look(o)
+  for (const p of pressesOwed()) ask(p)
+}
+function look(o: Opening): void {
+  unlook(o)   // (an old frame never starts another opening's time)
   /* (the frame AFTER the one that draws it: a frame's own callback runs before that frame is laid out and painted, which on a slow phone is the
      long part, so the first only says the drawing has begun) */
   o.frame = frameNow(() => { o.frame = frameNow(() => { o.frame = 0; o.seen = performance.now() }) })
-  for (const p of pressesOwed()) ask(p)
+}
+/* A WINDOW THAT HAS GONE WAITS FOR NO FRAME: a frame asked for holds the window, and the whole page round it, until it comes */
+function unlook(o: Opening): void {
+  if (o.frame && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(o.frame)
+  o.frame = 0
 }
 
 /* the thing that has just left, where it said it may be drawn again as the same one (`same`): until the turn ends, or for as long as the press that
@@ -144,7 +152,7 @@ let left: { same: string; o: Opening; by: Press | null } | null = null
 /** A THING HAS JOINED THE APP'S ONE LIST (sheetfocus.ts escCloses, nobody else; a bar that no Escape closes: `useCame`). Where it is a window, the
  *  moment is noted; what comes back is called as it leaves. `same`: it is the one that just left under that name, drawn again */
 export function joined(box: () => Element | null, same?: string): () => void {
-  for (const o of up) if (!o.node.isConnected) up.delete(o)
+  for (const o of up) if (!o.node.isConnected) { up.delete(o); unlook(o) }
   const node = same && UNASKED.has(same) ? null : windowOf(box())
   if (!node) return () => {}
   const had = same && left && left.same === same && (!left.by || left.by === pressNow()) ? left.o : null
@@ -154,8 +162,10 @@ export function joined(box: () => Element | null, same?: string): () => void {
   byNode.set(node, o)
   up.add(o)
   if (!had) stamp(o)
+  else if (o.seen === Infinity) look(o)   // (it left before he could see it, and its frame with it)
   return () => {
     if (!up.delete(o)) return
+    unlook(o)
     if (!same) return
     const mine = left = { same, o, by: pressNow() }
     if (!mine.by) queueMicrotask(() => { if (left === mine) left = null })

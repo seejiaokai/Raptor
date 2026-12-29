@@ -701,10 +701,10 @@ export async function tapCalendarDate(page: Page, iso: string, touch = false) {
   await expect(page.locator('[data-testid="dcal-card"]'), 'a tap on a date closes the calendar').toHaveCount(0)
 }
 
-/** open a date box and pick a date on its calendar, as a person does */
+/** open a date box and pick a date on its calendar, as a person does (its window seen for half a second first: D4790) */
 export async function pickDate(page: Page, sel: string, iso: string, touch = false) {
   const box = page.locator(sel).first()
-  await (touch ? box.tap() : box.click())
+  await (touch ? fingerTap(box) : box.click())
   await expect(page.locator('[data-testid="dcal-card"]')).toBeVisible()
   await tapCalendarDate(page, iso, touch)
   await expect(box).toHaveAttribute('data-value', iso)

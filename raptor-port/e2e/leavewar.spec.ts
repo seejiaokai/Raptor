@@ -808,6 +808,7 @@ test('on a phone a quick sideways swipe across the "Open for bidding" months ope
     await page.waitForTimeout(250)
   }
   const states = () => page.locator('[data-testid^="od-month-"]').evaluateAll(els => els.map(e => `${(e as HTMLElement).dataset.testid!.slice(9)}:${(e as HTMLElement).dataset.state}`))
+  await afterItCame(page.locator('[data-testid^="od-month-"]').first())   // (a window just opened ignores a finger for half a second: D4790)
   const before = await states()
   expect(before.filter(m => m.endsWith(':open'))).toEqual(['2026-01:open', '2026-02:open', '2026-03:open'])
   /* up or down, quickly, from APR: a scroll — nothing opens */
@@ -10015,6 +10016,8 @@ test('D4062 21 Back twice cannot decide, and Back slides nothing', async ({ page
   const back = page.getByTestId('appr-back')
   await expect(back).toBeVisible()
   const p = await spot(back)
+  /* (the bar has only just come, and ignores a finger's tap for half a second: his D4790. Before the first tap alone: the two under test follow at once) */
+  if (isPhone()) await afterItCame(back)
   await tap(p)
   await expect(ok(0)).toBeVisible()
   await tap(p)
@@ -10630,6 +10633,7 @@ test('the OIL award editor: sliding the list is not a click outside — the edit
   const x = Math.min(w.x + w.width - 30, Math.max(w.x + 200, ed.x + ed.width / 2))
   const y = Math.min(w.y + w.height - 20, ed.y + ed.height + 40)
   if (isPhone()) {
+    await afterItCame(page.locator('.oil-wrap'))   // (or the slide is ignored, and proves nothing: D4790)
     const cdp = await page.context().newCDPSession(page)
     await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
     for (let i = 1; i <= 8; i++) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - i * 10, y: y - i * 6 }] }); await page.waitForTimeout(16) }
