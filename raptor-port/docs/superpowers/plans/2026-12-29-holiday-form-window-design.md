@@ -169,7 +169,7 @@ END-MARK FB-9b
 
 # FB-11: the keyboard's cursor (a fresh Fable, 30 Dec 26, 00:28), word for word
 
-Its brief: the first cure brought a date out from below only (walk x). Built as designed, 30 Dec 26.
+Its brief: the first cure brought a date out from below only (walk x). Built as designed, 30 Dec 26, and taken out again the same night: two blind reads found corners it misses, and the question belongs to every form with this calendar ([CALENDAR-KEYS-UNSEEN]).
 
 **FB-11: the keyboard's cursor in the Holidays form.** Read only, high thinking; nothing run or changed.
 

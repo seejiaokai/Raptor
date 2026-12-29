@@ -40,7 +40,6 @@
    saved is only ever what the form held when he pressed Save. */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { FloatWin } from './FloatWindow'
-import { showClear } from './kbscroll'
 import {
   createOilPeriodFor, holidayOutOfDate, holidayAdd, holidayChange, holidayCheck, holidayRemove, holidayShortHint, holidaySheetRows, holidayStands, holidayWhere, holidayWord, holidaysImport,
   holidaysIn, openNewPeriod, readHolidaySheet, uncoveredIn, MAX_HOLIDAY_NAME, type HolidayDraft, type HolidayFail, type HolidayLine, type HolidayRef, type HolidayResult, type SheetRow,
@@ -363,6 +362,7 @@ export function HolidayForm({ line, year, onClose }: {
      moment a period covers the day (THE WAIT): the press he already made, carried out — not state set after a prop
      changed; the form shows what that Save said, as it would have at his press */
   const save = (more: boolean) => {
+    toTop()
     const d = draft()
     /* where it will stand, asked before it is written: after, the answer is the next free row */
     const at = typeof d === 'string' || line ? null : holidayWhere(d)
@@ -409,7 +409,8 @@ export function HolidayForm({ line, year, onClose }: {
      With it, the two things only the form's OWN WINDOW knows and the style cannot ask: `--left`, the room it leaves above the buttons (it is held shorter the lower
      it is dragged), which says how much may show before what is said scrolls inside itself (`data-tight` while it does: his D4746, D4748); and `--bar`, the room the browser
      keeps in it for a scroll bar. No message changes either */
-  const form = useRef<HTMLDivElement>(null), room = useRef<HTMLDivElement>(null), byKey = useRef(false)
+  const form = useRef<HTMLDivElement>(null), room = useRef<HTMLDivElement>(null), fitted = useRef(() => {})
+  const toTop = () => { if (room.current) room.current.scrollTop = 0 }
   useLayoutEffect(() => {
     const f = form.current, r = room.current
     if (!f || !r || typeof ResizeObserver === 'undefined') return
@@ -424,18 +425,19 @@ export function HolidayForm({ line, year, onClose }: {
       r.toggleAttribute('data-tight', r.scrollHeight > r.clientHeight + 1)
     }
     fit()   // before the first paint
+    fitted.current = fit
     const ro = new ResizeObserver(fit)
     for (const n of [r, body, foot]) ro.observe(n)
     return () => ro.disconnect()
   }, [])
+  /* WHAT IS SAID ANEW IS SHOWN FROM ITS FIRST LINE, before the paint: swiped down, its place kept the swipe and why Save did not save came above what shows; and the box
+     may stay just as tall while more is said in it, which no observer tells (the reads of 30 Dec 26). `save` does it too, for a refusal that has not changed */
+  useLayoutEffect(() => { fitted.current(); toTop() }, [why, outdate, savedSaid, waiting])
 
   /* its ✕ and Escape ask "Discard what you typed?" at two boxes changed, Cancel never (his D3413 140 A — FloatWindow's `asks`) */
   return (
     <FloatWin id="holiday" title={line ? 'Change a holiday' : 'Add a holiday'} testid="win-holiday" className="everywin holwin" onClose={onClose} asks={['holiday']}>
-      {/* what a key moves the cursor to is brought into sight (kbscroll.ts showClear) as it gets there, a held arrow too; a press, a tap and typing move nothing */}
-      <div className="hol-form" ref={form}
-        onKeyDownCapture={e => { byKey.current = /^(Tab|Arrow|Home|End|Page)/.test(e.key) }} onKeyUpCapture={() => { byKey.current = false }}
-        onPointerDownCapture={() => { byKey.current = false }} onFocus={e => { if (byKey.current) showClear(e.target) }}>
+      <div className="hol-form" ref={form}>
       {/* "OFF DAYS STAY EACH SQUADRON'S OWN" (his D2190 point 2 — the approved drawing b1-8, redraw-b1.mjs b8): at the
           right of the Kind label, on its own row so the window grows no taller, in the Days window's hint look; an Off
           day stays a dated entry of one squadron's. The label's word alone names the group; the line describes it. */}
