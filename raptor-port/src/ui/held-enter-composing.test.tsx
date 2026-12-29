@@ -6,7 +6,7 @@
    into the words. What a real composing keyboard does is walked by hand (that plan's row 37). */
 import './escape'
 import { act } from 'react'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { signInAs, withThird } from '../test-support/msq-world'
 import { HEX, RANGER, filed, the } from '../test-support/shareddelete-bell-kit'
@@ -15,13 +15,17 @@ import { commandStream } from '../command'
 import { elogRows } from '../engine/editlog'
 import { txtGet } from '../engine/slots'
 import { setCalMonth, setInpMode, setInpView, setPage } from '../state/view'
-import { notify } from '../state/store'
+import { initStore, notify, resetSession } from '../state/store'
+import TrackerApp from '../tracker/App.jsx'
+import * as core from '../tracker/app/core.js'
 import { ReqWordsRows } from '../leavewar/ui/ReqWords'
 import { setInpEdit } from './pops'
 import { $, BOARD, WEEK, board, caret, focus, key, schedPage, tick } from './schedpage-testkit'
 
-/* the two signs a browser gives; each first down, then its repeat while the key is held */
-const COMPOSING: KeyboardEventInit[] = [{ isComposing: true }, { isComposing: true, repeat: true }, { keyCode: 229 }, { keyCode: 229, repeat: true }]
+/* the two signs a browser gives; each first down, then its repeat while the key is held; and the name Windows' input methods give the key */
+const COMPOSING: KeyboardEventInit[] = [{ isComposing: true }, { isComposing: true, repeat: true }, { keyCode: 229 }, { keyCode: 229, repeat: true }, { key: 'Process', keyCode: 229 }]
+/* the word ended and the key still held: its repeats are ordinary ones by then, and refused */
+const STILL_HELD: KeyboardEventInit = { repeat: true }
 const enter = (el: Element, o: KeyboardEventInit = {}): boolean => {
   let left = true
   act(() => { left = el.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...o })) })
@@ -47,6 +51,8 @@ describe('the Input window', () => {
       expect(enter(el, o), 'left to the browser').toBe(true)
       expect([String(the()[field] ?? ''), commandStream().length, box(id)?.value, document.activeElement?.id], JSON.stringify(o)).toEqual([was, n, 'composed', id])
     }
+    expect(enter(el, STILL_HELD), 'refused').toBe(false)
+    expect([String(the()[field] ?? ''), commandStream().length, box(id)?.value, document.activeElement?.id], 'still held').toEqual([was, n, 'composed', id])
     expect(enter(el), 'a plain one is the app\'s').toBe(false); await act(async () => {})
     expect([the()[field], commandStream().length, box(id)]).toEqual(['composed', n + 1, null])
   })
@@ -65,8 +71,23 @@ describe('the Leave War\'s Remarks', () => {
       expect(enter(el, o), 'left to the browser').toBe(true)
       expect([said, el.value, document.activeElement === el], JSON.stringify(o)).toEqual([[], 'Bali', true])
     }
+    expect(enter(el, STILL_HELD), 'refused').toBe(false); expect([said, el.value], 'still held').toEqual([[], 'Bali'])
     expect(enter(el), 'a plain one is the app\'s').toBe(false); expect(said).toEqual(['commit: Bali'])
   })
+})
+
+describe('the Tracker\'s Find', () => {
+  afterEach(cleanup)
+  it.each(['Enter', 'Process'])('the Enter that ends a word, named %s, borrows no walk from an Enter let go before it; the next walks', async name => {
+    initStore(); resetSession({ user: 'ad', role: 'admin' }); render(<TrackerApp />)
+    await waitFor(() => expect(core.ready).toBe(true)); await act(async () => { await core.whenLoaded() })
+    const el = document.querySelector<HTMLInputElement>('#hSearch')!; act(() => { el.focus() })
+    fireEvent.change(el, { target: { value: 'S' } }); enter(el); expect(core.searchAt).toBe(1)
+    fireEvent.change(el, { target: { value: 'ST' } }); expect([core.searchAt, core.searchHits.length > 3], 'the premise').toEqual([0, true])
+    expect(enter(el, { key: name, keyCode: 229, isComposing: true }), 'left to the browser').toBe(true)
+    for (let i = 0; i < 3; i++) { enter(el, STILL_HELD); expect(core.searchAt, 'still held').toBe(0) }
+    enter(el); expect(core.searchAt).toBe(1)
+  }, 30_000)
 })
 
 describe('the schedule', () => {
@@ -79,6 +100,11 @@ describe('the schedule', () => {
       expect(enter(el, o), 'left to the browser').toBe(true); await tick()
       expect([txtGet(KEY), rows(), words(), caret() === el], JSON.stringify(o)).toEqual([was, n, 'composed', true])
     }
+    /* a line made just before, by Shift+Enter: the hold that one left is over too */
+    expect(enter(el, { shiftKey: true }), 'the browser makes its line').toBe(true)
+    expect(enter(el, { key: 'Process', keyCode: 229, shiftKey: true })).toBe(true)
+    expect(enter(el, { shiftKey: true, ...STILL_HELD }), 'no second line').toBe(false); expect(enter(el, STILL_HELD)).toBe(false); await tick()
+    expect([txtGet(KEY), rows(), words(), caret() === el], 'still held').toEqual([was, n, 'composed', true])
     await key(el, 'Enter')
     expect([txtGet(KEY), rows(), caret() === el], 'the next Enter').toEqual(['composed', n + 1, false])
   }

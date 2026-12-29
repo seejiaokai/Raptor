@@ -148,6 +148,14 @@ describe('a word being composed is the browser\'s alone', () => {
       }
       refused(() => held(el, { key }), 'a plain repeat after it'); through(() => down(el, { key }), el, 'a plain fresh one')
     })
+  /* Windows' input methods name every key of a composition "Process" */
+  it('named "Process", it reaches the box, which has no use for it, and ends a hold all the same: a line, a walk, spaces', () => {
+    const t = put('textarea'), a = walks('req-p'), word = { key: 'Process', keyCode: 229 }
+    for (const [el, o] of [[t, {}], [a, {}], [t, SPACE]] as [HTMLElement, KeyboardEventInit][]) {
+      down(el, o); through(() => down(el, word), el); expect(down(el, word), 'the browser is not stopped').toBe(true)
+      refused(() => held(el, o), 'the ordinary repeats after it'); down(el, o)
+    }
+  })
   it('it ends a hold too', () => { const t = put('textarea'); down(t); down(t, { isComposing: true }); refused(() => held(t)) })
 })
 
@@ -176,6 +184,11 @@ describe('one fresh press does nothing to what it moved the keys to', () => {
   })
   it('a held line in a long box goes on, and a held Space', () => {
     const t = put('textarea'); down(t); half(t); held(t); expect(half(t)).toBe(true); down(t, SPACE); held(t, SPACE); expect(half(t, SPACE)).toBe(true)
+  })
+  it('a held key\'s repeat is a press in two halves as well: a held Space whose repeat moves the keys types nothing where they went', () => {
+    const from = put('input'), next = put('input'); down(from, SPACE); expect(half(from, SPACE)).toBe(true)
+    from.addEventListener('keydown', () => { next.focus() })
+    expect(held(from, SPACE), 'let through where it began').toBe(true); expect(half(next, SPACE)).toBe(false)
   })
   it('a word being composed is the browser\'s, whatever has the keys; and so is a press whose going down was never heard', () => {
     const t = put('textarea'), b = put('button')

@@ -1,5 +1,7 @@
 # One Enter, one press: the build plan (30 Dec 26, chat 670; [HELD-KEY-MOVES]) — BUILT, NOT LIVE
 
+**Built after it, 30 Dec 26 (0d13ff0af7 and the commit after the three code reads):** the browser's own half of a fresh press is refused where the keys have moved, and any key of a word being composed ends a hold, whatever its name. The rule as built stands in `raptor-port/docs/ui-contracts.md` §One Enter, one press; the code below is the first build's.
+
 **Revised 30 Dec 26 by its two readers' findings.** In the rule itself: a walk names its row and ends at a pointer press, at the window losing the keys and at any repeat refused; an Enter that ends a word being composed no longer reaches the app; Space too asks for the same Shift, Ctrl, Alt and Cmd.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use executing-plans to implement this plan task-by-task (five small, closely tied tasks, one builder). Steps use checkbox (`- [ ]`) syntax for tracking.
