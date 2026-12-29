@@ -33,7 +33,7 @@
 import { PEOPLE, sansOnP } from '../engine/people'
 import { odOut, isOD, dateOrd, inpLabel, isFly, titleOf, toOf, isUnavail, listedUnavail, namedOf, placeholderOf, remarksTyped, tillTurned, inputSpanIso, inputSquadrons, inputUnitOf, idsOf, holds } from '../engine/inputs'
 import { noneRemain, oilAsks, oilSilent } from '../engine/inputs'
-import { inputEarns } from '../engine/oilev'
+import { inputEarns, type OilWorld } from '../engine/oilev'
 import { homeHandle } from '../engine/roster'
 import { hhmm } from '../engine/time'
 import { mayEditSched, lwUnitNow } from './perms'
@@ -682,6 +682,10 @@ export interface PassOpts {
   replaced?: ReadonlyMap<string, ReadonlyMap<string, readonly string[]>>
   /** the inputs answered in the OIL list that opened by itself: nobody is told of those answers (noteQuietOil) */
   quiet?: ReadonlySet<string>
+  /** the loaded week and the inputs as they stood before the command (state/sched-commit.ts tellBegin) */
+  was?: OilWorld
+  /** the days this command gave an OIL answer for, by input (noteOilGiven) */
+  given?: ReadonlyMap<string, ReadonlySet<string>>
 }
 /* ANSWERS NOBODY IS TOLD OF (his D781, D818, D865; D4762 tells of every other): those given in the OIL list that opened BY ITSELF, as a
    day was made a holiday or a published version or a plan was loaded back. Noted by that list's save (ui/oilday.ts saveOilDay)
@@ -693,6 +697,18 @@ export function noteQuietOil(cmd: object | null, iid: string): void {
   s.add(iid); QUIET_OIL.set(cmd, s)
 }
 export function quietOilOf(cmd: object | null): ReadonlySet<string> | undefined { return cmd ? QUIET_OIL.get(cmd) : undefined }
+/* THE DAYS A COMMAND GAVE AN OIL ANSWER FOR (30 Dec 26; his D4767: a Yes "it had kept"): whether an answer survived a save was guessed
+   from its value, so a Yes the new hours had dropped, given again in that very save, read as kept ("so it earns OIL again") where it
+   is a new answer ("OIL answered: Yes"). Noted by the one body every door that answers uses (ui/inputedit.tsx mergeOil), day by day,
+   only where it says something else than the input holds as it runs, or where that day then has none; so a day handed back as it stands
+   beside a new one is not noted. Kept by the command as the quiet lists are, never saved. */
+const GIVEN_OIL = new WeakMap<object, Map<string, Set<string>>>()
+export function noteOilGiven(cmd: object | null, iid: string, iso: string): void {
+  if (!cmd || !iid) return
+  const m = GIVEN_OIL.get(cmd) ?? new Map<string, Set<string>>(), s = m.get(iid) ?? new Set<string>()
+  s.add(iso); m.set(iid, s); GIVEN_OIL.set(cmd, m)
+}
+export function oilGivenOf(cmd: object | null): ReadonlyMap<string, ReadonlySet<string>> | undefined { return cmd ? GIVEN_OIL.get(cmd) : undefined }
 /* WHICH BIDS A COMMAND'S FILINGS REPLACED (M4 9.3a) — noted by the Leave War's clash gate (leavewar/inputgate.ts
    replaceClashingBids) inside the very command whose input replaced them, read by that command's notice pass
    (state/sched-commit.ts tellPass). Keyed by the command, so a refused command's notes go with it and never reach

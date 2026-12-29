@@ -559,7 +559,7 @@ describe('several things changed in one save: each reader’s own OIL before and
     expect(three()).toEqual(same('Now all day, OIL answered: Yes · Saber'))
   })
   it('Saturday’s kept Yes handed back beside the Sunday’s answer, as the window’s question does with every day, or the Sunday alone, as "Answer…" does: both are said', () => {
-    for (const oil of [{ [SAT]: 1, [SUN]: 0 }, { [SUN]: 0 }]) {
+    for (const oil of [{ [SAT]: 1, [SUN]: 0 }, { [SUN]: 0 }] as Ans[]) {
       duty({ [SAT]: 1 }, DAY1); save('saber', { start: MON }); save('saber', { start: SAT, end: SUN }, oil)
       expect(three()).toEqual(same('Now Sat 18 Jul – Sun 19 Jul, so it earns OIL again, OIL answered · Saber'))
     }
