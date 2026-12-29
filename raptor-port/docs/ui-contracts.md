@@ -1592,7 +1592,7 @@ history).
   changed and no act tells of it, nobody is named.
   - **A plan switched in** names whoever switched for what stood on it as the day went out; what was changed on it since stays theirs who
     changed it, however often somebody looks at another plan between, and in one change of several parts what was typed since wins over what
-    the plan brought (the agent's readings of D99). **"+ Alt Plan" brings nothing in, so it takes nobody's name** (D4721). The step that sets a
+    the plan brought (the agent's readings of D99). **"+ Alt Plan" brings nothing in, so it takes nobody's name** (D4780). The step that sets a
     plan aside and the step that brings one in each say so on their history line (`park`, `put`), and `waiting.ts lineOf` only follows those:
     never work out from plan ids or the order of presses which plan a change was made on (an id is used again after a delete). A link missing: "earlier".
   - **One rule for every name (D4780, 29 Dec 26; said once in the code, at the head of `engine/waiting.ts`):** the name goes by what the change belongs to: its plan, the whole day, or the input or person it is about. A change to the whole day, an input or a person since the day went out keeps its maker's name whichever plan is picked, and where the app can't be sure it says "earlier". A line with parts of two kinds names the newest part. A hidden warning is the
@@ -5636,7 +5636,7 @@ Three things stay decided:
   are pending." or "Nothing is pending: it matches the Original." — and ends "1 input needs an OIL answer." where an
   input it put back has none, the day's one list opening for the days that need it (D862's reading too). Only a
   PUBLISHED day can be brought to that: there a plan without an input's row unfiles it and nothing lands it again, so the
-  plan with the row brings it back; on a day not yet published a filed input lands by itself on whichever plan is live.
+  plan with the row brings it back (ruled out 29 Dec 26, not built yet: D4781, a filed input is on every plan of its day, a rejected one on none, so the "needs an OIL answer" line and its list go from a switch); on a day not yet published a filed input lands by itself on whichever plan is live.
   A request taken off by hand stays "taken off" through a switch (the settled design of 28 Sep 26) and Accept asks its
   question. The load and the switch read it through one body, `ui/oilputback.ts`; the pins are `ui/oilwait.test.tsx` ON11, ON12.
 - **The load's note is short plain sentences (owner D863, 15 Oct 26 — "Shorten it").** "Friday is back to the Original.
