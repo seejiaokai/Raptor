@@ -440,7 +440,7 @@ export function installAbsenceDoor(): void {
      real date, and who an ALL / ALL AVAIL puck stands for ([ALL-AVAIL-REDEF]).
      Same seam, same reason — the engine cannot ask a war anything. */
   HOOKS.oilDayISO = (di: number) => labelToISO(DATES[di]) || ''
-  HOOKS.oilSentinel = (iso: string, win: [number, number], day: Day, unit?: string) => availableFor(iso, win, day, unit)
+  HOOKS.oilSentinel = (iso: string, win: [number, number], day: Day, unit?: string, inputs?: readonly WarInput[]) => availableFor(iso, win, day, unit, inputs)
   /* WHICH YEAR'S PERIOD IS MISSING (owner's ruling D19, 22 Sep 26). A weekend
      COUNTS as a day that earns whether or not a war holds it — that is the
      calendar, and the predicate above says so. But the credit can only be
@@ -2378,7 +2378,9 @@ export function withUsOn(unit: string, iso: string) {
 
    The war grid needs no separate read: an approved war-side leave exists as an
    Input too, so INPUTS is the one absence record this consults. */
-export function availableFor(iso: string, win: [number, number], day?: Day, unit: string = UNIT): string[] {
+/* (`inputs` — whose own commitments keep them out: the inputs as they stand, unless they are asked of as they stood before a
+   command — engine/oilev.ts inputEarns) */
+export function availableFor(iso: string, win: [number, number], day?: Day, unit: string = UNIT, inputs: readonly WarInput[] = warInputs()): string[] {
   const out: string[] = []
   const isoOrd = +iso.replace(/-/g, '')
   const present = withUsOn(unit, iso)
@@ -2397,7 +2399,7 @@ export function availableFor(iso: string, win: [number, number], day?: Day, unit
      INPUT (its filing, its kind, its dates, its hours) — and then read as LINES, one a named person (engine/inputs.ts
      inputLines): a man's own line is his commitment over the window, whoever else is in the input, and an input for
      ALL AVAIL / ALL has no line and so keeps nobody out. */
-  const keptOut = new Set<string | undefined>(warLines(warInputs().filter(inp => {
+  const keptOut = new Set<string | undefined>(warLines(inputs.filter(inp => {
     /* A REMOVED REQUEST IS SILENT EVERYWHERE (Astra, 21 Sep 26). The dormant
        test used to sit on the `commit` branch only, so a Training or Meeting
        the scheduler had turned down correctly stopped speaking — while a

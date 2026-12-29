@@ -1353,28 +1353,47 @@ function legacyEarned(day: any, ev: OilEvidence, inp: OilInputEv, item: string, 
   }
 }
 
+/** THE LOADED WEEK AND THE INPUTS AS THEY STOOD BEFORE A COMMAND — its squadron, its week, its seven days and every input: the records
+ *  the command's own before-image already holds (state/sched-commit.ts tellBegin), never a copy. */
+export interface OilWorld { unit: string; wk: string; days: readonly any[]; inputs: readonly any[] }
+
 /** DOES THIS INPUT EARN `person`, NAMED IN IT, ANYTHING ON THIS DATE — or, asked of nobody, ANYBODY — by its answer (`yes`; No and not
  *  answered are the same) and OIL Earn's switches over it: the day's "No OIL earned", the item, and each person's own, which can stop
- *  one under a Yes or let one earn under a No? For the bell's lines about the "information only" mark and a cancel taken off, which go
- *  by each reader's own OIL and are silent on OIL where there would be none anyway (his D4763, D4765, D4766; state/notices.ts
- *  earnsFor). The decisions alone, on the working copy of whichever week holds the date, of the input's own squadron, whichever schedule
- *  is picked: its kind, its marks and whether the day can earn are the caller's to ask. A week never opened holds none. `inp` is read as
- *  it is handed in, so asked of an input before a change, a person that change took off still has his switch. Those behind its ALL AVAIL or ALL count as anybody, each by his own
- *  switch, worked out as the day's evidence works them out (oilEvidenceNow: over the input's own window, nobody named in it). */
-export function inputEarns(inp: any, iso: string, yes: boolean, person?: string): boolean {
+ *  one under a Yes or let one earn under a No? For the bell's lines, which go by each reader's own OIL (his D4763, D4765 to D4768;
+ *  state/notices.ts oilFacts). The decisions alone, on the working copy of whichever week holds the date, of the input's own
+ *  squadron, whichever schedule is picked: its kind, its marks and whether the day can earn are the caller's to ask. A week never
+ *  opened holds none.
+ *  `world` — ASKED OF AN INPUT BEFORE A CHANGE, IN THE WORLD BEFORE IT (30 Dec 26): the day comes from it where its squadron and week
+ *  match, and those behind ALL AVAIL are worked out from the inputs it holds. Read after the save, one who had stood behind it and was
+ *  added by name was busy with it already, so the one who earned had earned nothing. `inp` itself is read as it is handed in, so a
+ *  person the change took off still has his switch.
+ *  Those behind its ALL AVAIL or ALL count as anybody, each by his own switch, worked out as the day's evidence works them out
+ *  (oilEvidenceNow: over the input's own window, nobody named in it) — BUT WITH THE INPUT'S OWN ROW LEFT OFF THE DAY: the row is made
+ *  again only after the bell has spoken, and in a stored week from the inputs as they stand now, so on either side it can hold people
+ *  the input does not. Whom it keeps busy, the inputs of that side say. */
+export function inputEarns(inp: any, iso: string, yes: boolean, person?: string, world?: OilWorld): boolean {
+  return inputEarners(inp, iso, yes, world)(person)
+}
+/** …the same question, for whoever asks it of several people: the day, its switches and its crowd read once */
+export function inputEarners(inp: any, iso: string, yes: boolean, world?: OilWorld): (person?: string) => boolean {
   const unit = inputUnitOf(inp) ?? UNIT, wk = weekKeyOfOrd(+String(iso).replace(/-/g, '')), held = qualify(unit, wk)
   /* (the loaded week is DAYS; its stored copy is the stale one written on the way in — stashStanding, above) */
-  const days: any[] = unit === UNIT && wk === CURWEEK ? DAYS : (stashHas(held) && stashDays(held)?.days) || []
+  const days: readonly any[] = world && world.days.length && world.unit === unit && world.wk === wk ? world.days
+    : unit === UNIT && wk === CURWEEK ? DAYS : (stashHas(held) && stashDays(held)?.days) || []
   const day = days.find((_d, i) => dayIso(wk, i) === iso)
   const d: OilDecisions = clone((day && day.oild) || {})
   pruneHandedOverDecisions(d, day, inp)
-  const ev: OilEvidence = { ...EMPTY_OIL_EVIDENCE, d }, item = inputItemKey(String(inpId(inp)))
-  const named: string[] = namedOf(inp).map((e: any) => String(e.p))
-  if (person != null) return named.includes(person) && earnsFrom(ev, person, item, yes)
-  if (named.some(p => earnsFrom(ev, p, item, yes))) return true
-  const w = placeholderOf(inp) && !itemMasked(ev, item) ? inpWin(inp) : null
-  const own = new Set(named)
-  return !!w && w[1] > w[0] && (HOOKS.oilSentinel(iso, [w[0], w[1]], day, unit) || []).some((p: any) => !own.has(String(p)) && earnsFrom(ev, String(p), item, yes))
+  const iid = String(inpId(inp)), ev: OilEvidence = { ...EMPTY_OIL_EVIDENCE, d }, item = inputItemKey(iid)
+  const named = new Set<string>(namedOf(inp).map((e: any) => String(e.p)))
+  const behind = (): string[] => {
+    const w = placeholderOf(inp) && !itemMasked(ev, item) ? inpWin(inp) : null
+    if (!w || !(w[1] > w[0])) return []
+    const bare = day && { ...day, ground: ((day.ground || []) as any[]).filter(g => !g || String(g.src || '') !== iid) }
+    return (HOOKS.oilSentinel(iso, [w[0], w[1]], bare, unit, world?.inputs) || []).map(String).filter(p => !named.has(p))
+  }
+  let any: boolean | undefined
+  return person => person != null ? named.has(person) && earnsFrom(ev, person, item, yes)
+    : (any ??= [...named].some(p => earnsFrom(ev, p, item, yes)) || behind().some(p => earnsFrom(ev, p, item, yes)))
 }
 
 /** WOULD ANYBODY EARN ANYTHING ON THIS DAY AS IT STANDS? What the day's
