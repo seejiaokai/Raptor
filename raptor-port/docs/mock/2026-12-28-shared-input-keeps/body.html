@@ -1,0 +1,88 @@
+<main>
+<h1>Shared inputs: five drawings to approve</h1>
+<p>You chose that everyone named in a shared input may edit it. These are the new things you will see on screen. Nothing is built yet.</p>
+<p class="soft"><b>The example.</b> Ranger (a member) files a Wednesday safety brief and a Saturday duty for Hex (a member), then adds Tally, Drifter and Cinch (all members) to both.</p>
+<p class="soft">The pictures are the real app with its demo people, and I drew the new parts in. <b class="gold">The orange outline is mine:</b> it marks what is new and is not in the app. Tap a picture to make it larger.</p>
+<nav class="top" aria-label="The drawings">
+  <a href="#q9"><span class="n">9</span><span>“Take me out” beside “Delete”<small>Recommended: as drawn</small></span></a>
+  <a href="#q10"><span class="n">10</span><span>A question before several people are taken off<small>Recommended: as drawn</small></span></a>
+  <a href="#q11"><span class="n">11</span><span>Bell line: the OIL answer was changed<small>Recommended: as drawn</small></span></a>
+  <a href="#q12"><span class="n">12</span><span>Bell line: a document was removed<small>Recommended: as drawn</small></span></a>
+  <a href="#q13"><span class="n">13</span><span>The line for a member who is not named in it<small>Recommended: as drawn</small></span></a>
+</nav>
+
+<section class="q" id="q9">
+  <div class="qh"><span class="n">9</span><h3>“Take me out” beside “Delete”</h3></div>
+  <p><b>When:</b> Tally (a member) can’t make the brief, opens it and wants only their own name off. Today only one person in it can change it: Hex (a member), because it was first filed for that one person.</p>
+  <p class="lab">Today, at the foot of the window</p>
+  {{p-9-today|Today: Take me out, a line saying only Hex, Ranger (who filed it) or an admin can change this for everyone, and Close}}
+  <p class="lab">New, for everyone named in it, on a phone</p>
+  {{p-9-new|New: Delete, Take me out, Cancel and Save on one row}}
+  <p class="lab">New, on a computer</p>
+  {{d-9-new|The same row on a computer}}
+  <p>Pressing it asks the same question as today. One line is new: it shows only if you changed something and have not saved it.</p>
+  {{p-9-card|The question: Take yourself out of this input? It stays for the other 3 people. Your unsaved changes will be lost. Take me out, Stay in}}
+  <p class="soft">Whoever filed it, or an admin, may still change it after leaving. For them the window stays open with their changes, so they don’t see that line.</p>
+  <p class="lab">The “Delete” question gets the same line</p>
+  {{p-9-delete-new|The question: Delete this input for all 4 people? Cinch, Drifter, Tally and you. New line: Your unsaved changes will be lost. Delete, Take only me out, Keep}}
+  <p class="soft">If the input has a document, today a paperclip stands in this row too. It goes, as you agreed: the “Document” button beside Remarks opens the files.</p>
+</section>
+
+<section class="q" id="q10">
+  <div class="qh"><span class="n">10</span><h3>A question before several people are taken off</h3></div>
+  <p><b>When:</b> Hex (a member) edits the brief, unpicks three names or switches “Several people” off, then presses “Save”. Today they are taken off with no warning.</p>
+  <p class="lab">1. Only one person is left picked</p>
+  {{p-11-picks|The People row: 1 picked, Several people switched on}}
+  <p class="lab">2. New: “Save” asks first, on a phone</p>
+  {{p-11-card|New question hanging from Save: Take 3 people off this input? Cinch, Drifter and Tally. Take them off, Keep them}}
+  <p class="lab">On a computer</p>
+  {{d-11-card|The same question on a computer}}
+  <ul>
+    <li><b>“Take them off”</b> takes them off and saves everything else you changed.</li>
+    <li><b>“Keep them”</b> picks the three again and saves nothing yet. Anything else you typed stays.</li>
+    <li><b>A tap beside the question</b> only closes it, and your picks stay as you left them.</li>
+  </ul>
+  <p class="soft">It asks when two or more come off, for an admin too; ALL AVAIL counts as one. With two, the question names them: “Take Drifter and Tally off this input?” If you are one of three, the line under it reads “Cinch, Drifter and you”. Taking one person off asks nothing.</p>
+</section>
+
+<section class="q" id="q11">
+  <div class="qh"><span class="n">11</span><h3>Bell line: the OIL answer was changed</h3></div>
+  <p><b>When:</b> Hex (a member) changes the Saturday duty’s OIL answer from Yes to No. Today nobody is told. New: the others named in it and whoever filed it get one line. This is the bell of Tally (a member).</p>
+  {{p-12-oil|Tally's bell: Range duty, Sat 9 Jan. OIL answer changed to No, by Hex}}
+  <p class="lab">I added this one: the duty is made a Personal, which never earns OIL</p>
+  {{p-12-gone|Tally's bell: Range duty, Sat 9 Jan. Duty changed to Personal, which earns no OIL, by Hex}}
+  <p class="soft">Moving the duty to a working day says it the same way: “Now Mon 11 Jan, which earns no OIL”. If nobody had answered yet, it reads “OIL answered: Yes”. Answers an admin gives while making a day a holiday still tell nobody, as you decided.</p>
+</section>
+
+<section class="q" id="q12">
+  <div class="qh"><span class="n">12</span><h3>Bell line: a document was removed</h3></div>
+  <p><b>When:</b> Hex (a member) removes the document attached to the brief. Today nobody is told. New: the same people as in 11 get one line.</p>
+  {{p-12-doc|Tally's bell: Range safety brief, Wed 6 Jan. Document removed, by Hex}}
+  <p class="soft">If another is added in the same “Save”, it reads “Document replaced”. Adding one tells nobody, as today.</p>
+</section>
+
+<section class="q" id="q13">
+  <div class="qh"><span class="n">13</span><h3>The line for a member who is not named in it</h3></div>
+  <p><b>When:</b> Outlaw (a member) opens the brief to read it. The foot of the window says who can change it.</p>
+  <p class="lab">Today</p>
+  {{p-10-today|Today: Only Hex, Ranger (who filed it) or an admin can change this for everyone}}
+  <p class="lab">New</p>
+  {{p-10-new|New: Only Ranger (who filed it), the people named in it or an admin can change this}}
+  <p class="soft">It says “named in it” because ALL AVAIL also takes in people who are not named, and they may not change it. If Ranger (a member) is also named in it, it is shorter: “Only the people named in it or an admin can change this.”</p>
+</section>
+
+<h2>Held against what you agreed</h2>
+<table>
+  <tr><th>You agreed</th><th>The drawing</th></tr>
+  <tr><td>“Take me out” stays a button of its own for everyone named</td><td>9 follows</td></tr>
+  <tr><td>“Delete” first names everyone it removes, with “Take only me out”</td><td>Kept. 9 adds the line about unsaved changes</td></tr>
+  <tr><td>A question hangs from the button you pressed, as a dark card with big buttons</td><td>9 and 10 follow</td></tr>
+  <tr><td>A warning before several people are taken off at once</td><td>10 follows</td></tr>
+  <tr><td>A bell line for a changed OIL answer, and one for a document taken off</td><td>11 and 12 follow</td></tr>
+  <tr><td>One OIL answer for everyone, and an unanswered question rings only the bell of whoever filed it</td><td>Kept. The “+OIL?” tag (“OIL?” in the app today) will show to everyone named, because each of them can now answer it</td></tr>
+  <tr><td>“Only Hex, Ranger (who filed it) or an admin can change this for everyone.”</td><td>13 replaces it, now that more people can change it</td></tr>
+</table>
+
+<h2>What you do now</h2>
+<p>Reply <b>all as drawn</b>, or the number and what to change. Then I write the plan and build it.</p>
+</main>

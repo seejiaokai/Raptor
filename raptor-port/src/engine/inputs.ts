@@ -261,23 +261,12 @@ export function placeholderOf(r:any):any{return peopleOf(r).find((e:any)=>e&&isP
    means by "its person". onlyNamed — the man whose own request it is: its ONE person, with nobody and nothing beside
    him (F4: "the man himself, whoever filed it", D655 — an input for ALL AVAIL alone, or for several, is nobody's own;
    AND SO IS ONE THAT HOLDS A MAN AND ALL AVAIL, step 3 of the one-rule build, 12 Oct 26: it reaches everyone behind the
-   puck, and D755 (3) leaves changing it for everyone to whoever filed it or a scheduler (D4665: and to firstOf's man) — found by the re-expressed
+   puck, so changing it for everyone is asked of who is NAMED in it (D4760, state/perms.ts), not of this — found by the re-expressed
    tests, where the window offered the man Save and the save refused him). holds — is this id in it. */
 export function idsOf(r:any):any[]{return peopleOf(r).filter((e:any)=>e&&e.p!=null&&e.p!=='').map((e:any)=>e.p);}
 export function leadOf(r:any):any{const ids=idsOf(r);return ids.length?ids[0]:undefined;}
 export function onlyNamed(r:any):any{const n=namedOf(r);return n.length===1&&idsOf(r).length===1&&n[0].p!=null&&n[0].p!==''?n[0].p:null;}
 export function holds(r:any,id:any):boolean{return id!=null&&id!==''&&idsOf(r).some((p:any)=>String(p)===String(id));}
-/* WHOM IT WAS FIRST FILED FOR, ALONE, WHILE HE IS IN IT (his D4665, 28 Dec 26): the entry marked `first`, set once, when an
-   input is filed for one named person with nobody and nothing beside him (inputown.ts markFirst, the one writer). Others
-   added later change nothing of it; his leaving takes his entry and the mark with it, and put back he has none. What it
-   gives him is state/perms.ts filedForOther's to say. In the OLD shape (one `person`, no list) that person is the first, if
-   the record is nobody's group and nobody was in it before him (`leftAt`: it was handed over). */
-export function firstOf(r:any):string|null{
-  if(!r)return null;
-  if(Array.isArray(r.people)){const e=namedOf(r).find((x:any)=>x&&x.first===true&&x.p!=null&&x.p!=='');return e?String(e.p):null;}
-  const p=onlyNamed(r);
-  return p!=null&&r.grp==null&&r.grpBy==null&&!r.leftAt?String(p):null;
-}
 /* NOBODY OF THE INPUT REMAINS (chat 507's row 16, 22 Dec 26 — D762, D783): of everyone the record held, a placeholder
    included, none is among those the save leaves (`idsAfter`). Its OIL answers were theirs, so they go with them, whether
    one man is replaced or all of them at once; while anybody stays they stand. One test for the question (ui/inputedit.tsx
@@ -1003,8 +992,6 @@ export function shapeProblem(inp:any):string{
   const why=placeholderProblem(inp); if(why)return why;
   if(ids.length>1&&(isDownchit(inp.type)||isUpchit(inp.type)))return `${isUpchit(inp.type)?'An upchit':'A medical entry'} is one person’s — each needs its own document`;
   if(ids.length>1&&inp.lw&&isLeave(inp.type))return LW_OWN;
-  /* (his D4665: ONE person is the one it was first filed for — inputown.ts markFirst never marks two; no door can) */
-  if(Array.isArray(inp.people)&&inp.people.filter((e:any)=>e&&e.first).length>1)return 'An input is first filed for one person only';
   return '';}
 export const LW_OWN='A leave approved on the Leave War is one person’s — file the other person’s leave as its own input';
 /* ---- AN INPUT'S OWN TITLE ([INPUT-OWN-TITLE]; owner D715, D716, D717 — 9 Oct 26; the plan

@@ -4,7 +4,7 @@
    D4347, D4490 — once a shared input is deleted, by a member or a scheduler, the bell tells every scheduler in the squadron
                   but the one who pressed Delete; the people in it and its filer are told as before, one line each, never two;
    D4495 — the same for an input for ALL AVAIL (or ALL) alone;
-   D4493, D4662 — a member who filed an input and takes off someone a scheduler added: that scheduler alone is told, also
+   D4493, D4662 — a member who filed an input, or is named in it (D4760), and takes off someone a scheduler added: that scheduler alone is told, also
                   when the filer empties the input to that person and then deletes it (D4663 replaced D4493 on 28 Dec 26:
                   ALL AVAIL told to every scheduler, the one it was first filed for as its filer — sharedinput-who-bell.test.ts).
    The words are the ones agreed (D4662) or reviewed for him (D4345). Undo and Redo, and each reader's right ending between
@@ -177,14 +177,17 @@ describe('the scheduler whose person is taken off by the member who filed it (D4
     expect(forged(() => {}, cutOut), 'with the line the app writes').toEqual({ ok: true, why: '' })
     expect(told(SABER)).toEqual(['Outlaw taken off · Ranger'])
   })
-  it('owed only of a member who filed it: a scheduler who filed it and takes the man off, or a member who did not, owes none', () => {
+  /* TURNED BY HIS D4760 (29 Dec 26): a member named in it who did not file it may take him off too, so his save owes Saber the same line. */
+  it('owed only of a member who may change it, its filer or one named in it: a scheduler who filed it and takes the man off owes none, nor a member not in it (D4760)', () => {
     filed('hunter', brief); added('saber', [OUTLAW])
     expect(people('hunter', without(OUTLAW))).toBe(true)
     expect(lines()).toEqual([])
     filed('ranger', brief); added('saber', [OUTLAW])
     const b = structuredClone(the()), a = structuredClone(b)
     a.people = a.people.filter((e: { p: string }) => e.p !== OUTLAW)
-    expect(sqInpLinesOwed([[b, a]], { pid: HEX, member: true }, () => [SABER, HUNTER])).toEqual([])
+    expect(sqInpLinesOwed([[b, a]], { pid: HEX, member: true }, () => [SABER, HUNTER]))
+      .toEqual([{ to: SABER, iid: iid(), name: 'Safety brief', day: DAY, what: [{ k: 'sqinp', iid: iid(), ids: [OUTLAW], c: 'off' }], u: 'u142' }])
+    expect(sqInpLinesOwed([[b, a]], { pid: NOMAD, member: true }, () => [SABER, HUNTER]), 'not in it, did not file it').toEqual([])
   })
   it('it leaves with the right, and is hidden in the member view, as the squadron’s line is', () => {
     filed('ranger', brief); added('hunter', [OUTLAW])

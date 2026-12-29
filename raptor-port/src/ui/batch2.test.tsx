@@ -405,13 +405,14 @@ describe('A7 — a reader’s OIL line carries no "Change…"', () => {
   /* RE-EXPRESSED ON THE ONE RECORD, AND ITS SECOND HALF RETIRED (owner D762, 11 Oct 26 — "one answer for all, nothing
      more"; the one-rule plan §4.5). This case ended "…HIS OWN line keeps its 'Change…'": a man in an input of several
      gives no OIL answer of his own any more, so "Your OIL" and its two buttons are gone. What stands in their place:
-     he READS the input's one answer, nothing in the window lets him change it, and what is his is "Take me out". */
-  it('a man in a shared input he did not file: the input’s line has no button — and there is no "Your OIL" line of his own (D762) (OR16)', async () => {
+     he reads the input's one answer, and what is his is "Take me out".
+     TURNED BY HIS D4760 (29 Dec 26): everyone named in it may change it for everyone and give its one answer, so he has "Change…". */
+  it('a man in a shared input he did not file changes the input’s one answer by "Change…" (D4760) — and there is no "Your OIL" line of his own (D762) (OR16)', async () => {
     const rec = await sharedRec([member, others()[0]], { ...SAT, oil: { '2026-10-17': 1 } })
     await as('member'); await openOn(rec)
-    expect(tid('inped-ro'), 'the input is not his to change').toBeTruthy()
+    expect([tid('inped-ro'), !!$('#inpEditSave')], 'the input is his to change (D4760)').toEqual([null, true])
     expect($('#inpEditPop .inped-oilsum')!.textContent, 'the line still says what stands').toBe('credited on its non-working day')
-    expect(tid('oil-revise'), 'the input’s line: nothing to press').toBeNull()
+    expect(tid('oil-revise'), 'the input’s line: "Change…" (D4760)').toBeTruthy()
     expect(tid('oil-revise-own'), 'no answer of his own to change (D762)').toBeNull()
     expect(tid('oil-answer-own'), 'and none to give').toBeNull()
     expect($('#inpEditPop')!.textContent, 'no "Your OIL" line').not.toMatch(/Your OIL/)
@@ -806,7 +807,8 @@ describe('D731 (7) — an OIL answer for a day the input no longer covers stays 
 /* D731 (8) — with members' filing for other people switched off, the member who FILED a shared input may no longer
    change it for everyone (D655, reading 6) — and was told "Only Ranger — who filed it — or an admin can change this":
    he is Ranger. Every door that says who may change a shared input says, to him, that the switch is off. No right
-   changes (his reading (c)): "Take me out" is offered exactly where the rules already offer it. */
+   changes (his reading (c)): "Take me out" is offered exactly where the rules already offer it. (Since his D4761, 29 Dec 26, it
+   is said to everyone it stops, whoever filed the input.) */
 describe('D731 (8) — the filer, with the members’ switch off, is told the switch is off', () => {
   const off = async () => { await as('admin'); await act(async () => { setMembersFile(false); notify() }); await as('member') }
   /* THE FIXTURES OF THIS BLOCK ARE THE ONE RECORD NOW (owner D756): a shared input is one record with its people and its
@@ -863,13 +865,14 @@ describe('D731 (8) — the filer, with the members’ switch off, is told the sw
   })
   /* ITS SENTENCE IS THE ONE EVERY INPUT BEYOND ONE NAMED PERSON SAYS NOW (the one-rule plan §4.9, owner D755 (3) — "Only
      Saber — who filed it — or an admin can change this for everyone"; one body with every other door, ui/inputedit.tsx
-     sharedRefusal). It ended "…can change this." before the build. The rule the control pins is unchanged: with the
-     switch off, a member is still told WHO filed it — never that the switch is off, which is said to the filer alone. */
-  it('THE CONTROL — an ALL AVAIL input an ADMIN filed still names him to a member', async () => {
+     sharedRefusal). It ended "…can change this." before the build.
+     TURNED BY HIS D4761 (29 Dec 26): the switch stops everyone but an admin, whoever filed it, so everyone reads that it is off. Until then
+     only the filer was told so, and anyone else read who filed it. */
+  it('an ALL AVAIL input an ADMIN filed: a member reads that the switch is off too (D4761)', async () => {
     const ph = Object.keys(PEOPLE).find(id => PEOPLE[id].special)!
     const r = await single({ person: ph, type: 'Duty', date: 'Oct 20', by: admin, remarks: '' })
     await off(); await openOn(r)
-    expect(tid('inped-ro')!.textContent).toBe(`Only ${cs(admin)} — who filed it — or an admin can change this for everyone.`)
+    expect(tid('inped-ro')!.textContent).toBe(FILING_OFF)
   })
   /* Astra's scenario 9 (10 Oct 26), an older fault on the same door: the opened day asks "Delete this input for both
      people?"; the switch is turned off while the question stands; "Delete" then took HIM out — an answer to a question
@@ -921,10 +924,11 @@ describe('D731 (8) — the filer, with the members’ switch off, is told the sw
     expect(tid('inped-ro')).toBeNull()
     expect($('#inpEditSave')).toBeTruthy()
   })
-  it('THE CONTROL — a man in it who did NOT file it is still told who did', async () => {
+  /* TURNED BY HIS D4760 and D4761 (29 Dec 26): the switch stops him as it stops its filer, so he reads that it is off, never who filed it */
+  it('a man in it who did NOT file it reads that the switch is off too (D4760, D4761)', async () => {
     const rec = await sharedRec([member, others()[0]], { type: 'Duty' })           // filed by the admin
     await off(); await openOn(rec)
-    expect(tid('inped-ro')!.textContent).toBe(`Only ${cs(admin)} — who filed it — or an admin can change this for everyone.`)
+    expect(tid('inped-ro')!.textContent).toBe(FILING_OFF)
   })
 })
 
