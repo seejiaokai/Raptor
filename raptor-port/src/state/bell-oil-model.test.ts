@@ -84,7 +84,7 @@ function judge(by: string, was: Side, now: Side, keeps: readonly string[], quiet
   const { r: b } = was, { r: a } = now, bad: string[] = []
   const before = idsOf(b).map(String), after = idsOf(a).map(String), filer = String(b.by)
   const moved = days(b) !== days(a), retyped = b.type !== a.type, lifted = (!!b.cx && !a.cx) || (b.acc === 'r' && a.acc !== 'r')
-  const waits = asked(a).some(d => !(d in now.book)), nobody = !before.some(p => after.includes(p))
+  const open = asked(a).filter(d => !(d in now.book)), waits = open.length > 0, nobody = !before.some(p => after.includes(p))
   const yesEnded = asked(b).some(d => was.book[d]) && !silent(a) && asked(a).every(d => now.book[d] === false) && !nobody
   /* another end or return: its hours or its people alone, or its days as they were and a kind that still asks — his to answer */
   const other = !moved && !(retyped && !ASKS.has(a.type)) && !lifted && !!b.info === !!a.info
@@ -105,7 +105,7 @@ function judge(by: string, was: Side, now: Side, keeps: readonly string[], quiet
     const ended = readers.some(w => earns(was, w) && !earns(now, w)), back = readers.some(w => !earns(was, w) && earns(now, w))
     const keptEarns = readers.some(w => earns(now, w, keeps))
     if (info && !(a.info && lifted)) say('info only, and it is not')
-    if (again && !keptEarns) say('again, by no answer that was kept')
+    if (again && !keptEarns && !readers.some(w => earns(now, w, open))) say('again, by no answer that was kept')       // on a day that waits, by a switch alone
     if (again && !back) say('again, and it earned him some all along or earns him none')
     if (end && !ended && !yesEnded) say('it ended, and it did not')
     if (end && back && !yesEnded) say('it ended, and it came back')

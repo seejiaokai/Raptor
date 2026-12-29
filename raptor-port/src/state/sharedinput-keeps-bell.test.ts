@@ -407,6 +407,7 @@ describe('put back on the programme, filed under Unavailable, or its days or kin
     expect(acc('g')).toEqual(all('Taken out of Unavailable · Saber')); expect(acc('u'), 'it earned all along').toEqual(all(FILED_BARE)); expect(acc('r')).toEqual(all('Taken out of Unavailable · Saber'))
     mark(true); expect(acc('u')).toEqual(all('Filed under Unavailable, but info only, so it earns no OIL · Saber'))
     duty({ [SAT]: 0 }, OTHER); acc('r'); expect(acc('u')).toEqual(all(FILED_BARE))
+    duty({ [SAT]: 0.5 }, OTHER); mark(true); expect(acc('u'), 'straight from the programme, marked: it earned none already').toEqual(all(FILED_BARE))
   })
   it('one switched on alone under a No: a working day, or a kind that earns none, ends his OIL and says so, to him and its filer', () => {
     const off = 'Now Mon 20 Jul · Saber', none = 'Now Mon 20 Jul, which earns no OIL · Saber'
@@ -582,6 +583,11 @@ describe('several things changed in one save: each reader’s own OIL before and
     duty({ [SAT]: 0 }, DUTY, [AVAIL, OUTLAW]); tapOn(5, HEX); expect(his({ start: FRI }, [AVAIL, OUTLAW, HEX]), 'behind it, then by name').toEqual([`${AWAY}, Hex added · Saber`])
     duty({ [SAT]: 0.5 }, DUTY, [OUTLAW]); tapOn(5, OUTLAW); save('saber', { start: FRI }); expect(his({ start: SAT }, [OUTLAW, HEX])).toEqual([`${HOME}, Hex added · Saber`])
     duty({ [SAT]: 0.5 }, DUTY, [OUTLAW]); tapOn(5, OUTLAW); save('saber', { start: FRI }); expect(his({ start: SAT }, [OUTLAW, AVAIL])).toEqual([`${HOME}, ALL AVAIL added · Saber`])
+  })
+  it('its hours alone moved to where the only one who earns, from behind ALL AVAIL, is busy: nothing of the OIL, as built (his to answer, the plan’s third question)', () => {
+    filed('ranger', [HEX], { type: 'Meeting', start: SAT, sTime: '14:00', eTime: '15:00' }); duty({ [SAT]: 0 }, DUTY, [OUTLAW, AVAIL]); tapOn(5, HEX)
+    expect(free(), 'the premise: he stands behind it').toContain(HEX); save('saber', { sTime: '14:00', eTime: '15:00' }); expect(free(), 'and now does not').not.toContain(HEX)
+    expect(told(RANGER)).toEqual(['Now 14:00–15:00 · Saber'])
   })
   it('everybody in it replaced by the save that moves it, away or back: nothing of the OIL, nor where a command keeps the old answer', () => {
     duty({ [SAT]: 0 }, DUTY, [HEX]); tapOn(5, HEX); save('saber', { start: FRI }, undefined, [OUTLAW]); expect(told(RANGER)).toEqual(['Now Fri 17 Jul, Outlaw added, and 1 more change · Saber'])
