@@ -70,6 +70,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 
 ## Layout and import
 - The chart's drags (a ball, a line's end, a bend handle) carried to the edge pan the chart at the feel of the app's other edge scrolls; a fix that would add a look waits for him [D899].
+- In the Tracker's Export window, ticking "Students & courses" also ticks every syllabus, and each can still be unticked by hand; unticking "Students & courses" puts the list back as it was before that tick, unless the list was changed by hand in between; the window opens as before, with Charts ticked, "Students & courses" not, and only the syllabus on screen ticked. Built 29 Dec 26 [D4670].
 - An import never deletes marks, and a chart import writes none: "Replace it" leaves a dropped ball's marks stored out of sight, importing the old chart back brings them back (the catch accepted: a new ball with that code shows the old marks); a ball's wipe is a Save changes or Revert thing only [D132, D124].
 
 ## Settled — leave as they are

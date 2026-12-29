@@ -3250,8 +3250,9 @@ function rightOutlivesAccount(env: CommitEnvelope, w: Worlds): string | null {
    postingLock); this is the backstop.
    ONE BODY WITH THE DOORS (the reshape plan §5.2, Piece C — B3, B6): the rule, its dates (today and every home row's and
    right's `from` from today on, either side), who counts and the squadron made or removed whole are state/lastadmin.ts's,
-   which every door asks too — so a door never lets through what this refuses. It now runs for a command that changes a
-   right or adds a squadron as well (a squadron's only Plan taken away, "+ New squadron" with no admin — B6). The app's
+   which every door asks too — so a door never lets through what this refuses. A squadron is protected from its first admin
+   of its own, a Plan holder never counting (his D4720). It runs for a command that changes a right or adds a squadron as
+   well: "+ New squadron" with nobody given Plan (B6), and the Plan a man needs to be its admin on the day he moves in. The app's
    other commands (none writes an account, a home, a right or a squadron) stay outside it. */
 function lastAdminViolation(env: CommitEnvelope): string | null {
   const a = env.actor
@@ -3510,7 +3511,7 @@ function unitRowViolation(env: CommitEnvelope): string | null {
          takes his Plan in the same command (accounts.ts updateAccount), as only an admin holds Plan — a removal that passes
          whoever makes it, where the same command makes that account, the same man kept, no admin; section 8 judges who may
          change the account itself (an admin of his own squadron, at home or by Plan, or a master admin), the last-admin
-         lock the squadron he held it of (D2247) */
+         lock his own squadron alone, never one he only held Plan of (D4720) */
       if (id.startsWith(GRANT_PFX) && b && n == null && b.level === 'admin' && accountMadeMember(env, String(b.account))) continue
       /* ARCHIVED, HIS VIEW AND PLAN END (his D2311 — batch 1's second half, plan §4 item 8, R-O1, R-A4): Archive, or an
          Overseas Sqn posting run at once, drops every right his sign-in holds in the same command (accounts.ts

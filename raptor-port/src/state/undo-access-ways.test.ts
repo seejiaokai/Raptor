@@ -3,10 +3,11 @@
    word, the small cures only for now ([UNDO-LIST-MOVES-ON]; the plan's section 16, point 7). */
 import { describe, expect, it } from 'vitest'
 import { withThird } from '../test-support/msq-world'
-import { addPersonAndAccount } from '../state/accounts'
+import { accountByName, addPersonAndAccount } from '../state/accounts'
 import { archivePerson } from '../leavewar/sync'
 import { ACCT, PID, addUnit, call, done, file, give, has, isEnded, moveUnit, name, note, noteOn, ok, places, rawEnter, redo, right, role, same, saveAccess, start, third, undo, undoState, updateAccount } from '../test-support/undo-access-kit'
 withThird()
+const isEndedRedo = (t: string) => /^Can’t redo that, because you’ve changed access on 142 since\. Kestrel still has View of 151\./.test(t)
 const calls = (pid: string, n: number) => { for (let i = 0; i < n; i++) call(pid, pid.slice(-3) + 'Q' + i) }
 
 describe('1b, 2: a right ended on 142 and given again on 149, with and without much work there since', () => {
@@ -43,13 +44,20 @@ describe('4: the page is never held', () => {
 })
 
 describe('5: an answer never changes with what he was told before', () => {
-  const setUp = () => {
-    start(); const u = String(done(addUnit('151', 'p1', ACCT.kestrel)).id); give(ACCT.hunter, u, 'plan'); rawEnter(u); give(ACCT.kestrel, u, 'view'); rawEnter('u149'); give(ACCT.kestrel, u, 'none'); file(PID.osprey, 'D1'); file(PID.osprey, 'D2')
-    undo(); undo(); undo(); rawEnter(u); undo(); rawEnter('u142'); saveAccess(ACCT.hunter, { grants: { [u]: 'none' } }); return u   // (refused as the last admin of 151 once the change on 151 can no longer be undone)
+  /* 151 with an admin of its own, Newman, so that a save on 142 can still be refused after the Undo on 151: making him a member. (TURNED 28 Dec 26 with D4720 — his
+     ruling — ask him before changing: Hunter's Plan of 151 being taken was refused as its last admin; it goes through now, the last case below) */
+  const setUp = (last: 'refused' | 'goes' = 'refused') => {
+    start(); const u = String(done(addUnit('151', 'p1', ACCT.kestrel)).id); ok(addPersonAndAccount('newman', { cs: 'Newman', ini: 'NN', seat: 'FCP', cat: 'A' } as any, 'admin', undefined, u)); give(ACCT.hunter, u, 'plan')
+    rawEnter(u); give(ACCT.kestrel, u, 'view'); rawEnter('u149'); give(ACCT.kestrel, u, 'none'); file(PID.osprey, 'D1'); file(PID.osprey, 'D2')
+    undo(); undo(); undo(); rawEnter(u); undo(); rawEnter('u142')
+    if (last === 'goes') give(ACCT.hunter, u, 'none')
+    else same(saveAccess(accountByName('newman')!.id, { role: 'main' }), "Newman is 151's last admin. Make another admin of 151 first.")
+    return u
   }
   const all: string[][] = [], presses = () => { const seen: string[] = []; for (let i = 0; i < 6 && undoState().canRedo; i++) seen.push(redo()); return seen }
   it('with a press on 151 first: both duties come back in a row', () => { const u = setUp(); rawEnter(u); redo(); rawEnter('u149'); const seen = presses(); all.push(seen); expect([seen.filter(t => t !== 'goes'), has('D1'), has('D2')], seen.join(' | ')).toEqual([[], true, true]) })
   it('without it, the same', () => { setUp(); rawEnter('u149'); const seen = presses(); all.push(seen); expect([seen.filter(t => t !== 'goes'), has('D1'), has('D2')], seen.join(' | ')).toEqual([[], true, true]); expect(all[1]).toEqual(all[0]) })
+  it('his Plan of 151 taken instead, a change that goes through: the Redo of access on 149 is ended and says so, once, the two duties still come back', () => { setUp('goes'); rawEnter('u149'); const seen = presses(); expect([isEndedRedo(seen[0]!), seen.slice(1), has('D1'), has('D2')], seen.join(' | ')).toEqual([true, ['goes', 'goes'], true, true]) })
 })
 
 describe('one squadron, held back as it was: the same words at each press, nothing changed', () => {
