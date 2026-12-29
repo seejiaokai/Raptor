@@ -254,4 +254,23 @@ describe('the card, a press the app ate, and other orders', () => {
     for (const id of [2, 3, 4]) await send(by(id === 2 ? 'del' : 'yes'), named(id))
     expect(log).toEqual(['ask'])
   })
+  /* (the fifth reads of 29 Dec 26, both blind: the middle tap 4 px aside was dropped before the run was followed, so the third press was given the
+     first one's click, the first two were passed over, nothing was refused and the next click pressed the card's Delete) */
+  it('three quick taps, the middle one 4 px aside and the last slid 4 px, the last two heard late, the clicks not named: only the first asks', async () => {
+    let clock = 0
+    const now = vi.spyOn(performance, 'now').mockImplementation(() => clock)
+    try {
+      const log: string[] = []
+      render(<Asks log={log} />)
+      for (const [id, made, hear, x, lx] of [[3, 1000, 1060, 100, 100], [4, 1300, 2000, 104, 104], [5, 1600, 2000, 100, 104]] as const) for (const t of ['pointerdown', 'pointerup'] as const) {
+        clock = hear
+        await send(by('del'), Object.defineProperty(ptr(t, t === 'pointerup' ? lx : x, 100, id), 'timeStamp', { value: t === 'pointerup' ? made + 60 : made }))
+      }
+      clock += 10
+      await send(by('del'), clickAt(100, 100))
+      expect(log, 'the premise: the first tap raised the card').toEqual(['ask'])
+      await send(by('yes'), clickAt(104, 100)); await send(by('yes'), clickAt(100, 100))
+      expect(log).toEqual(['ask'])
+    } finally { now.mockRestore() }
+  })
 })
