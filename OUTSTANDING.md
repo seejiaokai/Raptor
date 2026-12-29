@@ -5007,7 +5007,7 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 
 ### [CALENDAR-KEYS-UNSEEN] The arrow keys put the calendar's cursor on a date nobody can see (30 Dec 26, chat 660) — OPEN, to fix
 **What:** on a computer, in a form with little room (a low browser window, or a window dragged low), Tab to the dates, then the arrows past what shows: the form does not scroll, and Enter takes a date out of sight. The Holidays form is cured (pull request 1092); the same stands in every other form that holds this calendar and scrolls: the input window, the Leave War's date sheets, the OIL question's days. Older, live. Read in the code by a fresh Fable, not pressed there.
-**To do:** the Holidays form's four handlers and `ui/kbscroll.ts showClear` in each (design FB-11, `raptor-port/docs/superpowers/plans/2026-12-29-holiday-form-window-design.md`), red first.
+**To do:** the Holidays form's four handlers and `ui/kbscroll.ts showClear` in each (design FB-11, `raptor-port/docs/superpowers/plans/2026-12-29-holiday-form-window-design.md`), red first. With it, small: an arrow held and repeating while a date is pressed with the mouse scrolls the form under the button and the press misses (walk y, 30 Dec 26); a button held down could stop the following.
 **Where:** app-wide — `ui/DateCal.tsx` (the cursor moved with the browser's scroll off).
 
 ### [CHANGES-LIST-JUMPS] The list of changes jumps to its top as the schedule changes behind it (30 Dec 26, chat 660) — OPEN, to fix

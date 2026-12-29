@@ -144,6 +144,10 @@ scroll bar came; no holiday was saved wrong, lost or doubled in ten hurried path
 | X2 | x, three worlds; the host on both builds | OLDER: Edit Schedule, the board, the list of changes open and scrolled: a person put on a line that already has an entry throws the list to its top. The same to the pixel on `a7a7cb2ffb`, before the shared cure | filed, [CHANGES-LIST-JUMPS] |
 | X3 | x, twice | A date tapped just above the buttons is taken, and the green line that comes covers it | as he ruled: "a message covers the lowest dates until he swipes up" (D4741) |
 
+**The walk of the keys' redesign (chat 660)** (`2d7e9c9aef`, order y, a fresh Opus on his PC, thinking high, 30 Dec 26, 00:40 to 01:15): **2 of 2 scenarios; every line held but one, so NOT SIGNED OFF by the walker.** 284 pictures, no error in the page. Report `parts/2026-12-30-holiday-warning-walk-660-y.md`; pictures `D:/raptor-work/660/walk/outy/`, the
+deciding ones opened by the host. At 864, 700 and 440 high every date the cursor went to stood whole, held arrows and month edges too, with only one row showing; 287 hurried presses mixed with 296 key moves, none missed. **The one line:** an arrow HELD and repeating while a date is pressed with the mouse: the form follows the held arrow, the press misses, nothing is picked and nothing wrong is saved.
+The host's judgement: the held key moves it, not the press (the order's checker had said so beforehand), so D4741 stands and nothing is changed; told to him, and filed in [CALENDAR-KEYS-UNSEEN]. The build before it was not tried.
+
 **Turned, for D4503:** the words (D4740 for D4215); the room under the form's calendar (D4741); the event window's room when silent (D4742); the refusal's sentence where the dates make two parts (D4741).
 
 ## 7. The drawing beside the build
