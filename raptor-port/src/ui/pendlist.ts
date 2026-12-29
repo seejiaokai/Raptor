@@ -514,10 +514,16 @@ function deletedBy(h: PendingHistory, person: string): Part<ELogRow> | null {
   return set ? { by: set, t: Math.max(set.t, new Date(from + 'T00:00').getTime() || 0) } : null
 }
 
-/* everyone who was in an input that is gone deleted by postings of their own: whoever set the last of those that ran */
+/* everyone who was in an input that is gone deleted by postings of their own: whoever set the last of those that ran. Who was in it as they ran,
+   not as the day went out: people put in and taken out since are its own lines (29 Dec 26) */
 function wentWithAll(h: PendingHistory, was: any, id: string, stands = false): ELogRow | null {
   if (!was || (!stands && INPUTS.some((r: any) => String(r?.iid || '') === id))) return null
-  const by = idsOf(was).map((x: any) => deletedBy(h, String(x)))
+  const inIt = new Set<string>(idsOf(was).map(personValue)), place = 'iu:' + id
+  for (const [k, e] of h.facts) {
+    const [kind, at, person] = JSON.parse(k)
+    if (kind === 'member' && at === place) { if (e.value === '1') inIt.add(person); else inIt.delete(person) }
+  }
+  const by = (inIt.size ? [...inIt] : idsOf(was).map(personValue)).map(x => deletedBy(h, x))
   return by.length && by.every(Boolean) ? newestPart(by as Part<ELogRow>[]) : null
 }
 /* A MEETING THE APP PUT ON THE PROGRAMME BY ITSELF, as a version went out or was taken back: nobody did it, so nobody is named. Its filing alone

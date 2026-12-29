@@ -277,7 +277,7 @@ app's own**, from `c4-astra1`, `c4-astra2`, `c4-opus` there (`raptor-port/src/zz
      carries its row's stored place (`g:4.2`); a day drawn alike with its rows at other stored places shared the working copy's warnings and read "changed". Such a day is now judged on its own rows (`engine/validate.ts officialDiverges`);
    - **a hidden change:** words typed on the row of a deleted input that a loaded version brought back were folded into the line "→ deleted" (`engine/penditems.ts inputOfRow`: such a row, `kept` on the live day, is the scheduler's own);
    - **a false conflict, older:** a two-day meeting whose row moved from the published day to the other day it covers was read twice on the published one (`engine/events.ts inpShow`: the row is looked for on the day judged);
-   - **a missing name:** a meeting cut short by the posting that deletes its people names whoever set the posting, unless a line of its own took it off the day (`ui/pendlist.ts inputEdit`, `wentWithAll`);
+   - **a missing name:** a meeting cut short by the posting that deletes its people names whoever set the posting, unless a line of its own took it off the day (`ui/pendlist.ts inputEdit`, `wentWithAll`). Of those who were in it as the postings ran, not as the day went out (the read of the mends; this ends Astra 1's wrong name of two dates too);
    - `srcOf` in `ui/pendlist.ts personEdit` is gone: new in this round, reached only on such a brought-back row, and there it could name the wrong person. It now says "earlier".
    Filed, rare names: [WAITING-NAMES-RARE]. His to decide: typed work on such a row, gone without a word when another plan is picked.
 

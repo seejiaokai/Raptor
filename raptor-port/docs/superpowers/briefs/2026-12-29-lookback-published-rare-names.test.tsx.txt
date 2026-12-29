@@ -239,7 +239,7 @@ it('person on an input tapped off for OIL on a holiday, back after 4 plans and a
 })
 
 
-===== FILE astra1-gone.test.tsx (red: a meeting deleted by postings on two dates) =====
+===== FILE astra1-gone.test.tsx (was red: a meeting deleted by postings on two dates; cured the same day, all green) =====
 // @vitest-environment jsdom
 import { it, expect } from 'vitest'
 import { useMsqWorld, PID, pastMidnight, signOut } from '../test-support/msq-world'

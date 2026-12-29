@@ -153,6 +153,20 @@ describe('a meeting of several days', () => {
     as('saber', 8); await post('rocky', 16, 'delete'); as('hunter', 9); await save({ start: '2026-07-15', end: '2026-07-16' }); signOut(); as('saber', 10); await night()
     one(/Review/, 'Hunter')
   })
+  /* who was in it as the postings ran, not as the day went out (the read of the mends, 29 Dec 26) */
+  const LONG = { start: '2026-07-15', end: '2026-07-17' }
+  it.each([['one day', {}], ['several days', LONG]])('handed to another man, both then posted out (%s): the posting of the man it was handed to', async (_, span) => {
+    plainDay(); as('saber', 7); await file(['rocky']); await save(span); await publish(); await post('rocky', 16, 'delete')
+    signOut(); as('hunter', 9); await save({}, 'Review', ['pike']); await post('pike', 16, 'delete'); await night(); one(/Review/, 'Hunter')
+  })
+  it.each([['one day', {}], ['several days', LONG]])('one of two taken out by another, the last man posted out (%s): whoever set his posting', async (_, span) => {
+    plainDay(); as('saber', 7); await file(['rocky', 'pike']); await save(span); await publish(); await post('rocky', 16, 'delete')
+    signOut(); as('hunter', 9); await save({}, 'Review', ['rocky']); await night(); one(/Review/, 'Saber')
+  })
+  it('its first man posted out later, when no longer in it: the posting that ended it', async () => {
+    plainDay(); as('saber', 7); await file(['rocky']); await publish(); await post('rocky', 17, 'delete')
+    signOut(); as('hunter', 9); await save({}, 'Review', ['pike']); await post('pike', 16, 'delete'); await night(); await night(); one(/Review/, 'Hunter')
+  })
   /* the day that went out has its row; the working copy's stands on the other day it covers: the meeting was read twice, in conflict with itself */
   const put = async (di: number) => {
     setBoardDay(di); const box = document.createElement('div'); box.innerHTML = accCtl(di, meeting()); document.body.append(box)
