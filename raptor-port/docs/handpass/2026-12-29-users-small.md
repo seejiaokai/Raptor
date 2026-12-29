@@ -20,12 +20,28 @@ Two fresh Opus 5.6 in Claude's cloud at the same time, thinking high, on `865691
 | a: Delete pressed twice quickly deletes | known, ruled, its own job (D4416, [ASK-TWICE-AMBER]) |
 | a: Quals' "Later" twice; the phone's menu twice | filed (32), (33); other pages |
 | b: "Tap again to delete" still asks after a visit to another part of Admin | filed (37), with [ASK-TWICE-AMBER] |
-| a: a third press of Cancel within 0.25 seconds opens the row that came | left: the guard is for a double press; nobody is changed |
+| a: a third press of Cancel within 0.25 seconds opens the row that came | gone with the code read's fixes: a third quick press on what came does nothing either |
+
+## The code read, after the walk
+One Astra and one fresh Opus, blind to each other and to the walk (medium risk), on `716b1eccdc`; both opened the security side too, and Opus found nothing there. Reports: `D:/raptor-work/644/report-USERS-ASTRA.md`, `report-USERS-OPUS.md`. Fixes `ad4109b95d`, test first.
+
+| Find | Outcome |
+|---|---|
+| Astra 1 to 3: the guard also ate a quick press on ANOTHER control beside the first that had not moved: the jump beside a jump, "Cancel" after an add with no sign-in, the name above a row folded by its name | real, of this change: **fixed**, `ui/stoodthere.ts`, one helper for the whole page |
+| Astra 4, Opus 1: an archived man's name typed back as the Undo or Redo brings it was told "was lost" | real, of this change: **fixed**; a third name is still told |
+| Opus 2: the double-press test unsteady | **steadied**, three causes; three runs, 46 of 46 each |
+| Opus 3: lines no test noticed | tests added; 14 lines broken one at a time, all noticed |
+| Opus, his to decide: an Undo from another part of Admin for a man under a folded heading points at nobody | filed (39) |
+
+**The host's presses on the new build** (its own copy of the bundle on port 4603, phone's engine and desktop, second press 0.11 seconds after the first): the neighbouring jump goes; Nova added once and the form folded by "Cancel"; "Cinch" opened just after "Cinder" was folded; "Cancel" twice opened nobody; "Ranger" typed back: "Undid: Ranger’s callsign" alone, the Redo the same, another name typed told as lost. On a phone at the very top of the page the row of jumps itself moves up at the first press, so a second at the same place, quick or slow, falls beside it, as before this job.
+
+**A browser test that fails on his PC only:** `e2e/msq-s2-u6-band.spec.ts`, "F3 Page Up during a jump's run", both forms: it fails here the same with this job taken out, and passed on GitHub on 1099's last commit, on which this branch stands. GitHub's full check of this branch's own pull request settles it.
 
 ## Not walked, and why
+- **The code read's fixes by a walker:** pressed by the host only, above; no fresh walker went over them.
 - **A real iPhone** (its own double-tap zoom, bounce, folding bar): the phone parts ran in the copy of Safari on a computer.
 - **The board's Undo pressed twice on a phone:** never heard fast enough to count.
 - **That no size, place or colour differs from before:** by the change itself, which touches no style and draws nothing new; no picture beside picture was made.
 - **The undo of "Add person and give access":** known and filed (30).
 
-**Walk:** WALK; two fresh Opus in Claude's cloud, 23 scenarios, 1,894 pictures, one find in the change, fixed; the host on his PC on that fix, phone.
+**Walk:** WALK; two fresh Opus in Claude's cloud, 23 scenarios, 1,894 pictures, one find in the change, fixed; the host on his PC on that fix and on the code read's, phone and desktop.
