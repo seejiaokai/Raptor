@@ -369,6 +369,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [REFILED-READS-PENDING] — a meeting deleted from a published day and filed again just the same reads "2 pending" though nothing differs; on the live app too.
 - [BROUGHT-BACK-ROWS] — a meeting's row that an older version brought back: what is changed on it can miss "To go out", or carry no name. One cause, a job of its own; on the live app too.
 - [COMMON-ORDER-SILENT] — two ALL meetings of one start can change places on the Common Programme with nothing pending; on the live app too.
+- [PLAN-ORDER-THIRD] — picking plans by way of a third that lacks a hand-typed line can turn two rows of one start: one "order changed" too many. Rare.
 - [PICKER-WEEK-EDGE] — the crew picker does not say that a man is at a meeting across Sunday and Monday; the warning comes once he is on.
 - [APP-PUTS-MEETING-ON] — an amendment can go out without a meeting that was moved away and back, and the app puts it on at once: a change waits that nobody made.
 - [STORE-LIST-PUBLISHED] — a store taken off or renamed in the squadron's Stores list changes days already published, nothing pending; and one renamed, taken off and added back leaves its jets' chips hidden.
@@ -683,6 +684,12 @@ Its code, word for word, and the failing test: `raptor-port/docs/superpowers/bri
 **What happens:** two meetings of one start, put in another order on the Ground Programme of one plan, then both made ALL AVAIL, so that they stand on the Common Programme. Friday goes out; another plan is picked: the two stand the other way round, 0 pending, and the next amendment carries it. Nothing but their order differs. On the live app too (pressed by the host).
 **Cause:** `raptor-port/src/ui/html.ts commonOrder` settles one start by stored place; the order comparisons (`engine/canonical.ts`, `units.ts`, `drafts.ts`) leave such meetings out of the Ground's order and nobody compares them on the Common Programme. The cure and the tests: the same file as above, its find 1.
 **Place:** with [BROUGHT-BACK-ROWS]; low harm.
+
+### [PLAN-ORDER-THIRD] Three plans, one without a hand-typed line: an order nobody made (found 29 Dec 26, chat 650, by the Fable that designed where a row comes in at a pick) — OPEN
+**What happens:** Plans B and C both have a line typed at 09:00, Plan A has not. On B a 09:00 meeting is rejected and accepted, so it stands below the line; Friday goes out. Hunter picks A, then C: C keeps the meeting above the line, "Order changed", Hunter; B again: "Order changed", "earlier". Straight from B to C nothing is wrong. One too many, in sight, nothing lost or hidden; it needs three plans.
+**Why not cured in pull request 1088:** Plan A cannot say on which side of a line it has not got the meeting stood. The cure is a new saved mark on an input's row, when it last landed (`raptor-port/src/engine/drafts.ts landAsLive`), kept out of the comparison and the signatures and carried through versions and loads: the published record, high risk, a job of its own.
+**His to decide with it (nothing waits):** two meetings of one start dragged into another order on Plan B stay so on B alone while the drag stands; once Auto sort is pressed, the order comes along to every plan, and the list names whoever picks the next plan (Astra 1's find 7, a rare name). Should such an order be the plan's own in both cases, or the day's in both?
+**Place:** with [BROUGHT-BACK-ROWS].
 
 ### [PICKER-WEEK-EDGE] The crew picker is silent about a meeting on the other side of the week's edge (found 29 Dec 26, chat 650, by Astra 2's read of pull request 1088) — OPEN
 **What happens:** Pixel has an accepted meeting on Monday, 00:30 to 01:30. In the week before, Saber opens the crew list for a Sunday item of 23:30 to 02:00: nothing is said about Pixel. Once he is put on, the warning list tells the clash, once. The same backwards, from Monday to the Sunday before. Older; inside a week the two agree since pull request 1088.

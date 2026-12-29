@@ -5651,8 +5651,8 @@ Three things stay decided:
   Unavailable or moved to another day, it stands on none. The pick and the 👁 look at a plan share one body, `engine/drafts.ts dayFromPlan`
   (`inputsAsLive`): the row comes in as it stands on the live day, under the same row id, beside the row it stood next to there, so no list
   reads "order changed" for it. A row the parked plan already had is replaced whole by the live one, its name, time, people and marks, so the
-  look shows what the pick leaves; it keeps the plan's own place only where a list was dragged by hand (`gman`), else it stands where the live
-  day has it. A published day drawn alike with its rows at other stored places is judged on its own rows (`engine/validate.ts officialDiverges`),
+  look shows what the pick leaves; it keeps its place in the plan's list unless the live day has it on another side of an input, or of a line both
+  plans have, of the same start; then it lands again at the foot of that start (`landAsLive`). A list dragged by hand (`gman`) keeps every place. A published day drawn alike with its rows at other stored places is judged on its own rows (`engine/validate.ts officialDiverges`),
   for a kept warning carries its row's stored place. A plan signed before such a change is not signed for the day it now makes. "To go out" names the input's own
   hand and never the picker's (`ui/pendlist.ts editRowOf`). **A load is not this:** an older version still brings back what it had (D363, D98),
   its loader's name on a row of an input deleted since. What is typed on that row is a change of its own, with a line of its own

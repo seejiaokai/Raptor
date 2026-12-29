@@ -8,10 +8,11 @@ import { PID, useMsqWorld } from '../test-support/msq-world'
 import {
   accept, amend, as, copyPlan, file, FRI, friday, load, meeting, moveTo, plainDay, plan, publish, redBox, remove, said, save, seat, settle, two, type, useFriday, version, whoFor, withdraw,
 } from '../test-support/waiting-doors'
-import { arrow } from '../test-support/waiting-kit'
+import { arrow, press } from '../test-support/waiting-kit'
 import { DAYS } from '../engine/data'
 import { elogLoad } from '../engine/editlog'
 import { HOOKS } from '../engine/hooks'
+import { groundOrder } from '../engine/order'
 import { dayShownPendCount, daySigned } from '../engine/publish'
 import { loadWeek } from '../state/store'
 import { DPREV, setDayPreview } from '../state/view'
@@ -137,6 +138,26 @@ describe('a version loaded is as it was (D363, D98)', () => {
 })
 
 /* the last read's hidden change (29 Dec 26): the row is the scheduler's own once its input is gone */
+/* the mend before this one asked the live day where every input stood, and the live day cannot say on which side of a line it has not got (the read of the
+   mends, 29 Dec 26; the design: engine/drafts.ts landAsLive; pressed at random: ui/plan-place-random.test.tsx) */
+describe('a line typed by hand between two inputs of one start, on one plan alone', () => {
+  const names = () => groundOrder(friday().ground, friday().gman).map((x: any) => x.row.prog).filter((p: string) => ['REVIEW', 'MIDDLE', 'LUNCH'].includes(p))
+  const middle = async (t: string) => { press({ gradd: String(FRI) }); await settle(); const i = friday().ground.length - 1; await type(`gr:${FRI}.${i}.prog`, 'MIDDLE'); if (t) { await type(`gr:${FRI}.${i}.str`, t); await type(`gr:${FRI}.${i}.end`, '10:00') } }
+  it.each([['at 09:00', false], ['with no start', true]])('%s: another plan picked and this one again, the line where it was, nothing waits, the four names stand', async (_, allday) => {
+    plainDay(); as('saber', 7); await file(['pike']); if (allday) await save({ allday: true })
+    const { a, b } = await two(); await middle(allday ? '' : '09:00'); await file(['badger'], 'Lunch'); if (allday) await save({ allday: true }, 'Lunch')
+    for (const role of ['cur', 'sked', 'plan', 'appr']) writeSign(FRI, role, PID.saber)
+    await settle(); expect(names()).toEqual(['REVIEW', 'MIDDLE', 'LUNCH']); expect(daySigned(FRI)).toBe(true)
+    as('hunter', 8); await plan(a); expect(names()).toEqual(['REVIEW', 'LUNCH']); await plan(b); expect(names()).toEqual(['REVIEW', 'MIDDLE', 'LUNCH']); expect(daySigned(FRI)).toBe(true)
+    await publish(); await plan(a); await plan(b); expect(names()).toEqual(['REVIEW', 'MIDDLE', 'LUNCH']); expect([dayShownPendCount(FRI), said()]).toEqual([0, []])
+  })
+  it('taken off the other plan, it stays between them on this one', async () => {
+    plainDay(); as('saber', 7); await file(['pike']); await middle('09:00'); await file(['badger'], 'Lunch'); const { a } = await two()
+    press({ grdel: `${FRI}.${friday().ground.findIndex((g: any) => g.prog === 'MIDDLE')}` }); await settle(); expect(names()).toEqual(['REVIEW', 'LUNCH'])
+    await plan(a); expect(names()).toEqual(['REVIEW', 'MIDDLE', 'LUNCH'])
+  })
+})
+
 describe('typed on the row of a deleted input an older version brought back', () => {
   const at = () => friday().ground.findIndex((g: any) => g.src)
   it.each([['start', 'str', '09:30', /09:?30/], ['remark', 'rmks', 'big room', /big room/i]] as const)('a new %s has a line and a count of its own, and goes out with the amendment', async (_, field, v, words) => {
@@ -204,7 +225,8 @@ describe('a row the plan already has is the input’s as it now stands', () => {
   })
   it('a list dragged by hand on the plan keeps its own order, and that is a change', async () => {
     plainDay(); as('saber', 7); await file(ONE); await file(ONE, 'Lunch'); const { a, b } = await two(); await plan(a)
-    arrow(`mv:g.${FRI}.1`, `mv:g.${FRI}.2`); await settle(); const dragged = order()
+    const at = (n: string) => friday().ground.findIndex((g: any) => g.prog === n)   // (the two rows by name: a pick leaves the plan's list as the plan stored it)
+    arrow(`mv:g.${FRI}.${at('REVIEW')}`, `mv:g.${FRI}.${at('LUNCH')}`); await settle(); const dragged = order(); expect(dragged).toEqual(['LUNCH', 'REVIEW'])
     await plan(b); await publish(); expect(order()).not.toEqual(dragged)
     as('hunter', 8); await save({ sTime: '09:00', remarks: 'bring maps' }); await plan(a)
     expect(order()).toEqual(dragged); expect(stamp().join()).toContain('bring maps');
