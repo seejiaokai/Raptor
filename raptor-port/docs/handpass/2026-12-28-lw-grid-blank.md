@@ -274,3 +274,18 @@ His choice: "fix the gap first". The change is `src/ui/presses.ts` alone (`bbc8b
 
 **The lessons of the order's section 7.11, checked once.** 1: A1 (with and without the amber line, three screens). 2, 20: A5, B3. 3, 22, 30: each result's picture. 4: B1. 5, 28: A1. 6, 7, 21: his iPhone's look. 12, 19, 55: A1 to A4, B1, B7. 13: B3. 14, 59: the places that hear clicks for themselves, found by a search of the code; the three nobody had walked are B2. 25: B4. 35, 36: A2, in a real browser. 45, 49, 52, 54: A5, B1 (a tap after the time is up; a press that moves nothing). 51: B1, B5. 57: A4. 60: B3. 63: A3, A7, B8.
 Cannot apply: 8, 9, 15, 23, 23b, 24, 27, 31, 33, 34, 37 to 41, 47 (nothing new to see, no layout, no words); 10, 11, 17, 18, 29, 32, 48 (no page left, no figure, no date, no print, no reading); 16, 26, 42 to 44, 46, 50, 53, 56, 58, 61, 62, 64 to 69 (no guard on saved data, count, right, waiting press or name changed: the change says only whose click it is).
+
+**Walk A, done** (22:13 to 23:23 with the PC full and the app restarted between; 132 pictures, no page error; report `D:/raptor-work/656/walk/a/a-report.md`). **Nothing new; two older faults.** "Heard": the second press was made before the first click was heard.
+
+| | Order | Result |
+|---|---|---|
+| PA | an ordinary round as Ranger and Saber, phone | no dead press, no lost word |
+| A1 | "Post out" twice, three screens; the question's Delete twice; the calendar's today twice; Kestrel, 149's last admin | the question stood 36 of 36, all heard; one posting saved or one man deleted, nothing opened; Kestrel stays |
+| A2 | a second tap with no click, then a text box, 0.3 to 8.6 s on | caret in and letters kept at the first tap, 28 of 28, 16 of 16, 15 of 15 |
+| A3, A4 | a meeting for three; Admin → Users' rows; "Make an admin on 150" | one thing done each time, nothing pressed behind |
+| A5 | held 0.9 s, then tapped | the lift acts once; the wanted tap 0.9 s on opens its day |
+| A6 | a finger and a mouse, a resting finger | right, but for the two faults below |
+| A7 | after a reload | as left |
+
+- **The day panel's ✕ twice opens Settings** (a wide touch screen, a phone on its side): older, seen again by the host on both builds, 6 of 6 each; 0 of 3 where the second tap makes no click. Filed, [LW-DOUBLETAP-LEFTOVERS] 8.
+- **A finger resting on a question's words, its Cancel clicked by a mouse, the finger lifted: what lay under the question is chosen** ("Overseas Sqn"): older, seen again by the host on both builds; two devices at once, nothing saved until "Post out". Accepted as it stands: the card's own note says two pointers at once are not covered, on purpose.
