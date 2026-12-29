@@ -1,30 +1,47 @@
-/* ADMIN → USERS: THE SECOND HALF OF A DOUBLE PRESS PRESSES NOTHING ON WHAT CAME UNDER THE FINGER (his design lesson 51), and
-   everything else as ever: what stood within its reach before the first press, and stands there still, is pressed. "Add person"
-   then "Cancel" beside it, a jump then the jump beside it, a name folded then the name above it: a quick press there was eaten though
-   nothing had moved (Astra's read, 29 Dec 26). Every guard on the page goes through `eatSecondPress`, never `eatAnswerTwin` itself
-   (stoodthere.test.ts holds it).
-   THE SAME RULE AS leavewar/ui/gridguard.ts's (`look`, `stoodThere`, `eatSecondTap`), TO BE MADE ONE WITH IT once both are live
-   ([FIRST-ADMIN-WALK-LEADS] (38)). Two things are this page's own:
-   - the control pressed first is spared only where its press says so (`same`: a name, a heading, a jump, by what it is, for a row
-     that closes is drawn again). "Add person" stays where it was with its form emptied, and its second press answered the receipt
-     with a refusal;
-   - what is no control is not "what stood there": a press on the page's bare ground must not end the guard. */
+/* ADMIN → USERS: THE SECOND HALF OF A DOUBLE PRESS PRESSES NOTHING ON WHAT CAME UNDER THE FINGER (his design lesson 51), and what
+   stood at that very place before the first press, and stands there still, is pressed as ever: "Cancel" beside "Add person", the
+   jump beside a jump, the name above a name just folded. A quick press there was eaten though nothing had moved (Astra's read, 29 Dec
+   26). Every guard on the page goes through `eatSecondPress`, never `eatAnswerTwin` itself (stoodthere.test.ts holds it).
+   PROOF AT THE PLACE, ELSE NOTHING IS PRESSED (a Fable's redesign, 29 Dec 26, after a first form that asked only whether the place lay
+   in the control's old box: a name that had lain behind the Filter's panel opened as the panel went). A press eaten costs him one more;
+   a press let through can refuse a person. So the second press is heard only where
+   1. its control was met beside the first press and is as it was: on the page, in the same place, saying the same; and
+   2. at each of the four sample points round the second press there was, on top, before the first: the control itself, the ground it stands
+      in, or a neighbour that is as it was and is on top there still.
+   What that leaves: a control showing less than 8 pixels, and a place within 8 pixels of something that went, are eaten though they stood.
+   The Leave War holds the same rule in leavewar/ui/gridguard.ts (`look`, `stoodThere`, `eatSecondTap`), by the first form; the two are to be
+   made one, by this one, once both are live ([FIRST-ADMIN-WALK-LEADS] (38)). This page's own: the control pressed first is spared only where
+   its press says so (`same`: a name, a heading, a jump, by what it is, for a row that closes is drawn again). "Add person" stays where it was
+   with its form emptied, and its second press answered the receipt with a refusal. */
 import { useEffect } from 'react'
 import { eatAnswerTwin } from './AskCard'
 
 const controlAt = (n: EventTarget | null): Element | null => (n instanceof Element ? n.closest('button, a, input, select, textarea, label, summary') : null)
-/* (as far as a second press may fall and still be the first's: AskCard.tsx DOUBLE_PX) */
-const REACH = [-24, -16, -8, 0, 8, 16, 24]
-/* the controls beside the one pressed, each with the place it had */
-let beside = new Map<Element, DOMRect>()
+/* the sample points: every 8 pixels, as far as a second press may fall and still be the first's (AskCard.tsx DOUBLE_PX) */
+const STEP = 8, N = 3, SIDE = 2 * N + 1
+/* the last press: where it was, on which control, what was on top at each point, and each thing met there as it was */
+let at = { x: 0, y: 0 }
+let pressed: Element | null = null
+let tops: (Element | null)[] = []
+type Was = { x: number; y: number; w: number; h: number; says: string }
+let was = new Map<Element, Was>()
+const thing = (el: Element): Element => controlAt(el) ?? el
+const says = (el: Element): string => (el.matches(':disabled') ? 'off ' : 'on ') + (controlAt(el) === el ? el.textContent ?? '' : '')
+/* a thing's middle and its own size: held down, a button draws in by 3% about its middle (02-shell.css --press-scale) and has not moved */
+const asItIs = (el: Element): Was => {
+  const b = el.getBoundingClientRect(), own = el instanceof HTMLElement && el.offsetWidth > 0 ? [el.offsetWidth, el.offsetHeight] : [b.width, b.height]
+  return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: own[0], h: own[1], says: says(el) }
+}
 const look = (e: PointerEvent): void => {
   if (e.isPrimary === false) return
-  beside = new Map()
+  at = { x: e.clientX, y: e.clientY }; pressed = controlAt(e.target); tops = []; was = new Map()
   if (typeof document.elementFromPoint !== 'function') return
-  const pressed = controlAt(e.target)
-  for (const dx of REACH) for (const dy of REACH) {
-    const c = controlAt(document.elementFromPoint(e.clientX + dx, e.clientY + dy))
-    if (c && c !== pressed && !beside.has(c)) beside.set(c, c.getBoundingClientRect())
+  for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) {
+    const top = document.elementFromPoint(at.x + i * STEP, at.y + j * STEP)
+    tops[(i + N) * SIDE + j + N] = top
+    if (!top) continue
+    const d = thing(top)
+    if (!was.has(d)) was.set(d, asItIs(d))
   }
 }
 /** Listening for each press while Users is drawn. On the document: the question of the second press is asked on the window, before it, so it
@@ -33,15 +50,31 @@ export function useStoodThere(on: boolean): void {
   useEffect(() => {
     if (!on) return
     document.addEventListener('pointerdown', look, true)
-    return () => { document.removeEventListener('pointerdown', look, true); beside = new Map() }
+    return () => { document.removeEventListener('pointerdown', look, true); pressed = null; tops = []; was = new Map() }
   }, [on])
 }
 
 /* (only these three: the second press may be asked of as a click, not a pointer's press) */
 type Press = Pick<MouseEvent, 'target' | 'clientX' | 'clientY'>
+const near = (a: number, b: number): boolean => Math.abs(a - b) < 0.5
+const asItWas = (el: Element): boolean => {
+  const w = was.get(el)
+  if (!w || !el.isConnected) return false
+  const n = asItIs(el)
+  return near(n.x, w.x) && near(n.y, w.y) && near(n.w, w.w) && near(n.h, w.h) && n.says === w.says
+}
 const stoodThere = (e: Press): boolean => {
-  const c = controlAt(e.target), was = c && beside.get(c)
-  return !!was && e.clientX >= was.left && e.clientX <= was.right && e.clientY >= was.top && e.clientY <= was.bottom
+  const c = controlAt(e.target)
+  if (!c || c === pressed || !asItWas(c)) return false
+  const i = Math.floor((e.clientX - at.x) / STEP), j = Math.floor((e.clientY - at.y) / STEP)
+  if (i < -N || i >= N || j < -N || j >= N) return false
+  return [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]].every(([a, b]) => {
+    const top = tops[(a + N) * SIDE + b + N]
+    if (!top) return false
+    if (c.contains(top) || top.contains(c)) return true
+    const d = thing(top)
+    return asItWas(d) && d.contains(document.elementFromPoint(at.x + a * STEP, at.y + b * STEP))
+  })
 }
 /** Called by a press that takes a row, a form, a button or the page's place away: its second half presses nothing that came. `same`: is this
  *  the very thing pressed first, drawn again or not? Then it is pressed as ever. */

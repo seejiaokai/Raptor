@@ -330,6 +330,23 @@ describe('an archived man’s name undone or redone on Users, his row open: what
     expect(open()).toBe(false)
     expect(said()).toMatch(/^Undid: .* was lost\.$/)
   })
+  /* (his callsign taken meanwhile, so the box opens on the next free one, "Ranger 2": that is the box's offer, never what the Undo brings back.
+     Astra's second read, 29 Dec 26) */
+  it.each([['the name the Undo brings back', '', false], ['the box’s own offer', ' 2', true]] as const)('his old callsign on another man since, %s typed', async (_w, tail, lost) => {
+    HOOKS.toast = toast as any
+    await app('saber')
+    const old = cs()
+    await doing(() => { expect(archivePerson(RANGER).bad).toBeNull() })
+    await goAdmin(); await press($('#accAddOpen'), '+ Add a person')
+    await typeIn('#accAddCs', old); await typeIn('#accAddIni', 'NV'); await typeIn('#accAddSeat', 'FCP'); await typeIn('#accAddCat', 'C')
+    await press($('#accAdd'), 'Add person'); await press($('#accAddCancel'), 'Cancel')
+    await press($('#accArchToggle'), 'Archived'); await hisRow()
+    expect(($('#accArCs') as HTMLInputElement).value, 'premise: the offer').toBe(old + ' 2')
+    await typeIn('#accArCs', 'Retired'); await press($('#accArSave'), 'Save name'); expect(cs(), 'premise: saved').toBe('Retired')
+    await typeIn('#accArCs', old + tail); await pair('Undo')
+    expect([cs(), open()]).toEqual([old, false])
+    expect(said()).toMatch(/^Undid: /); expect(/ was lost\.$/.test(said()), said()).toBe(lost)
+  })
   it('two boxes changed: he is asked first, and nothing is undone yet', async () => {
     await renamed()
     await typeIn('#accArCs', 'Somebody'); pickDate($('#accArPostIn')!, '2026-07-20'); await settle()

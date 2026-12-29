@@ -2184,9 +2184,11 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   a squadron, "Outgoing", "Incoming", "From other squadrons", "View only", "What each role allows"), where the heading itself is spared
   (`pressHead`); and a jump, for on a phone the page glides under the finger, the jump itself spared (`ui/UsersJumps.tsx press`, the walk of 29 Dec 26). Refused by the app, each keeps its button and its second press. Left alone, for nothing that can be pressed comes under the
   finger, or the same button stays there: the Filter's button, ticks and "Clear all", None / View / Plan, and unfolding.
-  **What stood there before the first press, and has not moved, is pressed as ever** (29 Dec 26): "Cancel" beside "Add person" after an add with
+  **What stood at that very place before the first press, could be pressed there and is unchanged, is pressed as ever** (29 Dec 26): "Cancel" beside "Add person" after an add with
   no sign-in, the jump beside a jump, the name above a row folded by its own name. Every guard on the page goes through one helper
-  (`ui/stoodthere.ts eatSecondPress`), which notes the controls beside each press and their places while Users is drawn; "Add person" pressed
+  (`ui/stoodthere.ts eatSecondPress`), which notes what is on top round each press while Users is drawn, and hears the second press only on proof: its control in the same place
+  saying the same, and nothing gone or moved from the points round it (so not a name that lay behind the Filter's panel, nor an armed "Delete"
+  that slid under the finger; a control showing under 8 pixels is not heard either); "Add person" pressed
   twice itself adds once and its receipt stands. Where something came, a third quick press is not heard by it either.
 - **A press that closes what took the page away is one press, however fast he makes it twice** (lesson 51): the list says a question, a sheet or a shaded
   window was closed by a press in it, and the second half of that double tap is eaten (`AskCard.tsx eatAnswerTwin`), judged by when he pressed,

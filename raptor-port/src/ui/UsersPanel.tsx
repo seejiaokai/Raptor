@@ -1309,9 +1309,9 @@ function lostBoxes(pid: string, on: OpenedOn, t: Typed): number {
   const was = on.shown, now = judgedNow(pid).shown
   /* (a short row's pick, its sign-in gone with the Undo too) */
   if (kindOf(on) === 'short') { const h = shortHeld(pid, on.unit, t); return t.pick && !(h.picked !== null && h.picked === h.line) ? 1 : 0 }
-  /* (an archived row: the Undo or Redo of his "Save name" lands here, at his row, and closes it, so a name typed that is the one it brings back
-     is no loss either; a post-in date he picked is, whatever it is) */
-  if (kindOf(on) === 'arch' && was && now) return (t.set.box && ![was.box, now.box].includes(t.box.trim()) ? 1 : 0) + (t.set.postIn ? 1 : 0)
+  /* (an archived row: the Undo or Redo of his "Save name" lands here, at his row, and closes it, so a name typed that is the one it brings
+     back is no loss either: his callsign, never the box's own offer, "Ranger 2", where that is taken. A post-in date he picked is, whatever it is) */
+  if (kindOf(on) === 'arch' && was && now) return (t.set.box && ![was.box, now.cs].includes(t.box.trim()) ? 1 : 0) + (t.set.postIn ? 1 : 0)
   if (kindOf(on) !== 'whole' || !was || !now) return rowBoxes(pid, on, t)
   const line = (l: Record<string, AccessLine>, u: string) => JSON.stringify(l[u] ?? null)
   const units = t.set.lines ? [...new Set([...Object.keys(t.lines), ...Object.keys(was.lines)])] : []

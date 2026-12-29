@@ -317,15 +317,18 @@ describe('a quick press on another control beside the first', () => {
   const pointed = document.elementFromPoint
   afterEach(() => { document.elementFromPoint = pointed; vi.restoreAllMocks() })
   type Box = [() => Element | null, number, number, number, number]
-  /* `boxes`: each control as it stands NOW (read afresh, for a row that closes is drawn again), and its left, top, width, height */
+  /* `boxes`: each control as it stands NOW (read afresh, for a row that closes is drawn again), and its left, top, width, height, the one on
+     top first; one that has gone covers nothing, and between them lies the page's own ground */
   const place = (...boxes: Box[]) => {
     const real = Element.prototype.getBoundingClientRect
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       const b = boxes.find(([el]) => el() === this)
       return b ? new DOMRect(b[1], b[2], b[3], b[4]) : real.call(this)
     })
-    document.elementFromPoint = (x, y) => boxes.find(([, l, t, w, h]) => x >= l && x < l + w && y >= t && y < t + h)?.[0]() ?? null
+    document.elementFromPoint = (x, y) => boxes.find(([el, l, t, w, h]) => el() && x >= l && x < l + w && y >= t && y < t + h)?.[0]() ?? document.body
   }
+  /* the same things at new places, from now on */
+  const moved = (...boxes: Box[]) => { vi.restoreAllMocks(); place(...boxes) }
   const at = (x: number, y: number) => tapAt(document.elementFromPoint(x, y), x, y)
   const jump = (k: string) => $(`#page-admin [data-jump="${k}"]`)
   const heard = (el: Element) => { let n = 0; el.addEventListener('click', () => { n++ }); return () => n }
@@ -371,6 +374,94 @@ describe('a quick press on another control beside the first', () => {
     await at(450, 430); expect(openRow(), 'folded').toBeNull()
     await tapAt(name(HUNTER), 450, 440)
     expect(openRow(), 'the name below, come up').toBeNull()
+  })
+  /* WHAT WAS ON TOP AT THAT VERY PLACE, NOT ONLY WHOSE BOX IT LIES IN (Astra's second read, 29 Dec 26, and the redesign after it) */
+  describe('what the second press must find as it was', () => {
+    const above = () => (name(RANGER)!.closest('.acc-row')!.previousElementSibling as HTMLElement).querySelector<HTMLElement>('.acc-tap')!
+    it('a name that lay behind the Filter’s panel is not opened as the panel goes, nor by a third press; beside the panel it is', async () => {
+      await opened(); await press($('#accFilter'), 'Filter')
+      const panel = () => $('#accFilterPanel'), upper = above().closest<HTMLElement>('.acc-row')!.dataset.person!
+      const all: Box[] = [[panel, 550, 111, 380, 237], [() => name(RANGER), 465, 242, 386, 36], [() => name(upper), 465, 193, 386, 32]]
+      place(...all)
+      await at(545, 243); expect([openRow(), panel()], 'folded, the panel gone').toEqual([null, null])
+      await at(557, 223); expect(openRow(), 'where the panel was').toBeNull()
+      await at(558, 223); expect(openRow(), 'a third press there').toBeNull()
+      await later(700); await press(name(RANGER)); expect(openRow(), 'premise').toBe(RANGER)
+      await at(545, 243); await at(530, 223)
+      expect(openRow(), 'no panel: the name above, as ever').toBe(upper)
+    })
+    it('a name showing a strip under the pinned bar, met by the press’s surroundings, opens', async () => {
+      await opened()
+      const upper = above().closest<HTMLElement>('.acc-row')!.dataset.person!
+      place([() => $('#accTop'), 300, 40, 700, 75], [() => name(RANGER), 300, 142, 400, 32], [() => name(upper), 300, 93, 400, 32])
+      await at(450, 143); expect(openRow(), 'folded').toBeNull()
+      await at(450, 121)
+      expect(openRow()).toBe(upper)
+    })
+    it('“Refuse” by its rounded corner: the next man’s, come 12 pixels down the page, is not refused; unmoved, he is', async () => {
+      for (const who of ['first', 'second', 'third', 'fourth']) { signInAs(`${who}@mail`); expect(requestAccess({ cs: who, ini: 'NF', seat: 'FCP', cat: 'C' }, 'u142')).toBeNull() }
+      await app('saber'); await goAdmin()
+      for (const shift of [12, 0]) {
+        const n = ACCESS_REQS.length, [lower, upper] = [...document.querySelectorAll<HTMLElement>('#admWaiting [data-decline]')].reverse()
+        const there = (el: HTMLElement) => () => (el.isConnected ? el : null)
+        place([there(lower), 800, 320, 68, 28], [there(upper), 800, 272, 68, 28])
+        /* (the button's corner is round: the place 1 across and 1 up from its foot is ground) */
+        const flat = document.elementFromPoint
+        document.elementFromPoint = (x, y) => (x < 803 && y > 296 && y < 300 ? document.body : flat.call(document, x, y))
+        await at(806, 322); expect(ACCESS_REQS.length, 'the one pressed').toBe(n - 1)
+        if (shift) moved([there(upper), 800, 272 + shift, 68, 28])
+        await at(shift ? 801 : 812, shift ? 299 : 298)
+        expect(ACCESS_REQS.length, shift ? 'the next, come under the finger' : 'the next, there all along').toBe(shift ? n - 1 : n - 2)
+        await later(700); vi.restoreAllMocks()
+      }
+    })
+    it('the jump two pixels under a jump is heard at its edge; moved by one pixel, or saying something else, it is not', async () => {
+      await app('saber'); await goAdmin()
+      const two: Box[] = [[() => jump('people'), 80, 130, 185, 28], [() => jump('others'), 80, 160, 185, 28]]
+      place(...two)
+      const others = heard(jump('others')!)
+      await at(100, 150); await at(100, 161)
+      expect(others(), 'at its edge').toBe(1)
+      await later(700); await at(100, 150)
+      moved(two[0], [() => jump('others'), 80, 161, 185, 28]); await at(100, 168)
+      expect(others(), 'moved by one').toBe(1)
+      /* (held down, every button draws in by 3% about its middle, 02-shell.css --press-scale: it has not moved) */
+      await later(700); moved(...two)
+      Object.defineProperties(jump('others')!, { offsetWidth: { configurable: true, value: 185 }, offsetHeight: { configurable: true, value: 28 } })
+      await at(100, 150); moved(two[0], [() => jump('others'), 82.775, 160.42, 179.45, 27.16]); await at(100, 168)
+      expect(others(), 'held down').toBe(2)
+      /* (the page behind them grows or shrinks as a row goes: it is still the ground they stand in) */
+      const page = (h: number): Box => [() => document.body, 0, 0, 1536, h]
+      await later(700); moved(...two, page(3000)); await at(100, 150); moved(...two, page(2600)); await at(100, 161)
+      expect(others(), 'a shorter page').toBe(3)
+      await later(700); moved(...two); await at(100, 150)
+      const words = jump('others')!.appendChild(document.createElement('i')); words.textContent = 'x'
+      await at(100, 168); words.remove()
+      expect(others(), 'other words').toBe(3)
+    })
+  })
+  /* (the Opus read's find, 29 Dec 26: the armed "Delete" slid under the finger as "Save name" went and "Restore as …" shrank; its old place
+     and its new one lay over each other, and he was gone for good) */
+  it('“Save name” twice at its right end, “Delete” armed beside it: the Delete that slid under the finger is not pressed', async () => {
+    await archivedOpen()
+    await press($('#accArDel'), 'Delete, once'); await typeIn('#accArCs', 'Rangerold')
+    expect($('#accArDel')!.textContent, 'premise: armed').toBe('Tap again to delete Ranger')
+    const row = (id: string, l: number, w: number): Box => [() => $(id), l, 500, w, 36]
+    place(row('#accArRestore', 100, 150), row('#accArSave', 256, 84), row('#accArDel', 346, 176), row('#accArCancel', 528, 66))
+    await at(334, 518)
+    expect([(PEOPLE as any)[RANGER].cs, $('#accArSave')], 'premise: saved, its button gone').toEqual(['Rangerold', null])
+    expect($('#accArDel')!.textContent, 'premise: still armed').toBe('Tap again to delete Rangerold')
+    moved(row('#accArRestore', 100, 70), row('#accArDel', 176, 194), row('#accArCancel', 376, 66))
+    await at(350, 518)
+    expect(!!(PEOPLE as any)[RANGER].deleted, 'gone for good').toBe(false)
+  })
+  it('a second press on bare ground does not end it: the name that came is not pressed by the third', async () => {
+    await opened()
+    place([() => name(RANGER), 346, 396, 600, 36])
+    await at(450, 430); expect(openRow(), 'folded').toBeNull()
+    await at(450, 440)
+    await tapAt(name(HUNTER), 450, 442)
+    expect(openRow()).toBeNull()
   })
   it('a third quick press is not heard by what came either', async () => {
     await opened()
