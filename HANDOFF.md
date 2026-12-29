@@ -39,7 +39,7 @@ the later merge keeps both (D78).
 - **Filed by this chat:** [UNDO-ARROWS-SHIFT] (a phone's second tap on Undo presses Redo; tell him: worth doing soon).
 - **Branch:** `claude/users-small-644`, pull request 1105, a draft; released here. **Gates:** the full check green on `cdba2aa707`; since then quick checks only. **Questions for him:** none. **Running:** nothing.
 - **Once it is live:** [FIRST-ADMIN-WALK-LEADS] 5, 21, 22 and 40 closed; ports 4601 and 4603 released; `D:/raptor-work/644/read-USERS*` and `D:/raptor-work/659/read-*` and `D:/raptor-work/661/read-*` deleted, links checked first (1099's own copies are gone already).
-- **Rulings:** D4810 · **Walk:** the evidence sheet · **Not checked:** a real iPhone; the live app for the Undo fault · **Reads owed:** those of step 5 · **Next chat number:** 662, or higher if a live title says so · **Model:** Opus 5.6, high.
+- **Rulings:** D4810 · **Walk:** the evidence sheet · **Not checked:** a real iPhone; the live app for the Undo fault · **Reads owed:** those of step 5 · **Next chat number:** 663, or higher if a live title says so · **Model:** Opus 5.6, high.
 <!-- /now -->
 <!-- now:claude/checks-each-merge-631 -->
 ### CHAT 635 — GITHUB'S CHECKS AT EACH MERGE, STEP 1: built, read and tried; pull request 1098 waits for his "merge live" — written 28 Dec 26, 19:20 (compacted once, about 17:50) — verify before use
