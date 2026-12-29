@@ -111,10 +111,12 @@ export const eatSecondTap = (): void => {
   })
 }
 
-/** WHAT HE PRESSED TAKES ITSELF AWAY, and something else stands under the finger: a request's dates bring the grid or a man's window, the last day of
- *  "Pick dates…", or a press outside its calendar, moves the list up, "+2 pending in <the other period> ›" brings the link back in its place, "Decide it in Approvals ›" brings the list (29 Dec 26). Nothing of it stood there, so the second tap presses nothing at
+/** WHAT HE PRESSED TAKES ITSELF AWAY, and something else stands under the finger: a request's dates bring the grid or a man's window,
+ *  "+2 pending in <the other period> ›" brings the link back in its place, "Decide it in Approvals ›" brings the list (29 Dec 26). Nothing of it stood there, so the second tap presses nothing at
  *  that place; one elsewhere is his at once (D262). Call what this gives at the press. Asked again as what came is drawn, for the half second runs from
- *  when he can see it; a press answered in a later turn (after "Discard what you typed?") has only the first */
+ *  when he can see it; a press answered in a later turn (after "Discard what you typed?") has only the first.
+ *  NOT THE CALENDAR OF "Pick dates…" (chat 666, 30 Dec 26): its going moves the whole list, not what stood under one finger, and the list guards its own
+ *  lines then, whatever closed it and wherever the next press falls (apprmotion.ts) */
 const nothingStood = (): boolean => false
 export function useCameUnderFinger(): () => void {
   const [times, drawAgain] = useState(0)

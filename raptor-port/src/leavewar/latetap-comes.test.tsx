@@ -147,9 +147,14 @@ describe('the last day of "Pick dates…", tapped twice', () => {
     go(700); one.click(on, first + 50); expect(maybe('appr-range')).toBeNull()
     two.click(within(lines()[0]!).getByTestId('appr-approve'), first + 250); expect([states(), steps()]).toEqual(was)
   })
-  it('WHAT HE MEANS: a tap elsewhere on the list at 0.2 s decides', async () => {
-    await open(); tap(pick(THU)); go(200)
-    tap(within(lines()[0]!).getByTestId('appr-approve'), t, 200, 400); expect(lines()).toHaveLength(1)
+  /* THE OPPOSITE OF WHAT THIS HELD (chat 666, 30 Dec 26). It read "WHAT HE MEANS: a tap elsewhere on the list at 0.2 s decides" (D262). The calendar's
+     going moves EVERY line by its height: a tap made 0.2 s later was aimed at the list as it stood before, wherever on it, and decided a line that had
+     not been there. D4036 in its own words: a tap on a line that has just moved up is ignored for a split second. What did not move is his at once,
+     anywhere (pickdates.test.tsx) */
+  it('a tap elsewhere on the list at 0.2 s decides nothing either: every line has just moved (D4036); at 0.7 s it does', async () => {
+    await open(); tap(pick(THU)); const was = [states(), steps()]; go(200)
+    tap(within(lines()[0]!).getByTestId('appr-approve'), t, 200, 400); expect([states(), steps()]).toEqual(was)
+    go(500); tap(within(lines()[0]!).getByTestId('appr-approve'), t, 200, 400); expect(lines()).toHaveLength(1)
   })
   it('the first day of the two takes nothing away, and the last one tapped at once after it is his own', async () => {
     phone(); await approvals(); tap(id('appr-pick')); july(); go(1000)
@@ -157,13 +162,18 @@ describe('the last day of "Pick dates…", tapped twice', () => {
   })
 })
 
-/* (the two reads of 29 Dec 26: the press closes the calendar as it lands and its click is taken; the second tap decided the bid come up under it) */
+/* (the two reads of 29 Dec 26: the press closed the calendar as it landed and its click was taken; the second tap decided the bid come up under it.
+   SINCE CHAT 666, 30 Dec 26, it goes at the press's CLICK: nothing moves while the press is unfinished, so the click falls on what he pressed, and on a
+   line it only closes the calendar. Then the list guards every line for the split second, D4036. The four answers below that are now the opposite each
+   say so) */
 describe('"Pick dates…" closed by a press outside it, tapped twice', () => {
   const approve = (i: number) => within(lines()[i]!).getByTestId('appr-approve')
   const open = async () => { phone(); await approvals(); tap(id('appr-pick')); go(1000); expect(maybe('appr-range')).toBeTruthy(); return [states(), steps()] }
-  /* down on one man's Approve; the list comes up, and the click falls on the other's */
-  const close = (on: () => Element = () => approve(0), then: () => Element = () => approve(1)) => {
-    const f = finger(); f.down(on()); expect(maybe('appr-range')).toBeNull(); if (f.lift(then())) f.click(then())
+  /* down on one man's Approve: the calendar stands (the opposite of before, which closed it here), and goes at the click, which falls on that Approve */
+  const close = (on: () => Element = () => approve(0)) => {
+    const f = finger(); f.down(on()); expect(maybe('appr-range'), 'landed: it stands').toBeTruthy()
+    if (f.lift(on())) f.click(on())
+    expect(maybe('appr-range'), 'clicked: it has gone').toBeNull()
   }
   it('the second tap decides nothing on the line come up under it; one after the half second is his own', async () => {
     const was = await open(), first = t
@@ -174,13 +184,18 @@ describe('"Pick dates…" closed by a press outside it, tapped twice', () => {
   })
   it('…nor where the press was on nothing: the card beside the calendar', async () => {
     const was = await open()
-    close(() => id('approvals-page'), () => id('approvals-page'))
+    close(() => id('approvals-page'))
     go(200); tap(approve(1)); expect([states(), steps()]).toEqual(was)
     go(600); tap(approve(1)); expect(lines()).toHaveLength(1)
   })
-  it('a press that closes it and makes no click takes nothing from the next one elsewhere', async () => {
-    await open(); const one = finger(); one.down(approve(0)); one.lift(approve(1)); await beats(20)
-    go(200); tap(approve(1), t, 200, 400); expect(lines()).toHaveLength(1)
+  /* THE OPPOSITE OF WHAT THIS HELD ("a press that closes it and makes no click takes nothing from the next one elsewhere": the calendar went as the press
+     landed, and the next tap at 0.2 s decided the line it fell on). A press that makes no click closes nothing; the next tap on a line then only closes
+     the calendar, and a line is decided by a tap made once the lines have stood for the split second */
+  it('a press that makes no click closes nothing; the next tap on a line only closes it, and one after the split second decides', async () => {
+    const was = await open(), one = finger(); one.down(approve(0)); one.lift(approve(0)); await beats(20)
+    expect(maybe('appr-range')).toBeTruthy()
+    go(200); tap(approve(1), t, 200, 400); expect(maybe('appr-range')).toBeNull(); expect([states(), steps()]).toEqual(was)
+    go(700); tap(approve(1), t, 200, 400); expect(lines()).toHaveLength(1)
   })
   it('…nor a mouse\'s double click beside the calendar', async () => {
     const was = await open(), one = finger(200, 300, true), two = finger(200, 300, true), card = id('approvals-page')
@@ -188,23 +203,28 @@ describe('"Pick dates…" closed by a press outside it, tapped twice', () => {
     go(180); two.down(approve(1)); two.lift(approve(1)); two.click(approve(1), t, 2); expect([states(), steps()]).toEqual(was)
     go(600); const three = finger(200, 300, true); three.down(approve(1)); three.lift(approve(1)); three.click(approve(1)); expect(lines()).toHaveLength(1)
   })
-  it('…while a second finger already down elsewhere on the list is his own', async () => {
-    await open(); const one = finger(), two = finger(200, 400), first = t
-    one.down(approve(0), first); one.lift(approve(1), first + 50); await beats(20)
+  /* THE OPPOSITE OF WHAT THIS HELD ("…while a second finger already down elsewhere on the list is his own"). That finger went down while the calendar
+     stood. A finger's click is hit by the browser when it is made, against the list as it stands by then: on a phone it falls on a line that was not
+     under that finger, so it decides nothing, wherever it went down */
+  it('…nor a second finger already down elsewhere on the list when it goes', async () => {
+    const was = await open(), one = finger(), two = finger(200, 400), first = t
+    one.down(approve(0), first); one.lift(approve(0), first + 50); await beats(20)
     two.down(approve(1), first + 200); two.lift(approve(1), first + 250)
-    go(700); one.click(approve(1), first + 50); expect(lines()).toHaveLength(2)
-    two.click(approve(1), first + 250); expect(lines()).toHaveLength(1)
+    go(700); one.click(approve(0), first + 50); expect(maybe('appr-range')).toBeNull(); expect([states(), steps()], 'the first').toEqual(was)
+    two.click(approve(1), first + 250); expect([states(), steps()], 'the second').toEqual(was)
   })
-  it('…nor with the second finger down before the first click is heard', async () => {
+  it('…nor with the second finger down before the first click is heard, 0.7 s late by the page\'s timers too', async () => {
     const was = await open(), one = finger(), two = finger(), first = t
     one.down(approve(0), first); one.lift(approve(1), first + 50); await beats(20)
     two.down(approve(1), first + 200); two.lift(approve(1), first + 250)
-    go(700); one.click(approve(1), first + 50); expect([states(), steps()], 'the first').toEqual(was)
+    go(700); await beats(700); one.click(approve(1), first + 50); expect([states(), steps()], 'the first').toEqual(was)
     two.click(approve(1), first + 250); expect([states(), steps()], 'the second').toEqual(was)
   })
-  it('WHAT HE MEANS: a tap elsewhere on the list at 0.2 s decides', async () => {
-    await open(); close(); go(200)
-    tap(approve(1), t, 200, 400); expect(lines()).toHaveLength(1)
+  /* THE OPPOSITE OF WHAT THIS HELD ("WHAT HE MEANS: a tap elsewhere on the list at 0.2 s decides"): as for its last day, above */
+  it('a tap elsewhere on the list at 0.2 s decides nothing either: every line has just moved (D4036); at 0.7 s it does', async () => {
+    const was = await open(); close(); go(200)
+    tap(approve(1), t, 200, 400); expect([states(), steps()]).toEqual(was)
+    go(500); tap(approve(1), t, 200, 400); expect(lines()).toHaveLength(1)
   })
 })
 

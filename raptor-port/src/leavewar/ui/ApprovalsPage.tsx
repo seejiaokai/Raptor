@@ -24,7 +24,7 @@ import { lwEscCloses } from './lwescape'
 import { decisionWords, emptyPeriodWords, useDecisionNote } from './apprnote'
 import { useListMotion } from './apprmotion'
 import { noteTop } from '../../ui/toast'
-import { pressesSince, pressOf, refuse, type Press } from '../../ui/presses'
+import { pressOf } from '../../ui/presses'
 import { isOilUp } from './lwnav'
 import { boxText, kindOf } from '../engine'
 import { aloneWhy } from './decidedwords'
@@ -141,84 +141,45 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   const pickRef = useRef<HTMLDivElement | null>(null)
   const pickBtn = useRef<HTMLButtonElement | null>(null)
   const came = useCameUnderFinger()
-  /* …by a press outside the calendar, which closes it as it lands: a second tap heard before that press's click went down on the list already come up */
-  const listCame = useEffectEvent((by: Press | null) => {
-    came()
-    if (by) for (const p of pressesSince(by)) if (Math.hypot(p.x - by.x, p.y - by.y) < 24) refuse(p)
-  })
-  /* "Pick dates…" is a click-open popup: it closes on a press outside it (its button counting as inside) and on Escape,
-     the keyboard back on its button (4 Sep 26; the scenario designer's 14) */
-  // eslint-disable-next-line react-doctor/effect-needs-cleanup -- a press's own listeners must outlive this effect (that press closes the picker, which ends it) to take the click it makes; each removes itself at that click, a cancel or 500 ms after the lift
+  /* "Pick dates…" is a click-open popup: it closes on a click outside it (its button counting as inside) and on Escape, the keyboard back on its button
+     (4 Sep 26; the scenario designer's 14).
+     IT GOES AT THAT PRESS'S CLICK, NEVER AS THE PRESS LANDS (chat 666, 30 Dec 26: the cause of M4 and of every mend to it since). The calendar stands above the
+     list, so its going moves every line. Closed as a press landed, the list moved under a finger still down, and the click the browser then made of that
+     press was hit against lines that had not been there when he pressed. So the click had to be found and taken, and each way of finding it (so long from
+     the press, from the lift, by the control each was on, by the app's record of presses) left an order of events in which it was missed, or another was
+     taken for it: a key's click before it, no click at all, one later than the wait, a control that never moved. A click is the browser's own word that the
+     press is over and was a tap. Until it comes nothing has moved, so it falls on what he pressed and nothing of that press is left to find: no listener
+     here outlives the calendar, and none keeps a clock.
+     - A PRESS THAT MAKES NO CLICK CLOSES NOTHING: a finger that scrolls the page from outside it (D1421: the list jumped under that very finger), a long
+       press, the right button.
+     - INSIDE IS WHERE THE PRESS WENT DOWN (ui/presses.ts), wherever its click falls: one dragged off the calendar leaves it up, and one that went down
+       outside picks no day and does not open it again. A click no press here made is judged by where it falls.
+     - A KEY'S CLICK IS NO PRESS OUTSIDE: Enter on a chip does the chip's job and leaves it up, as it always did. Of the keys only Escape closes it.
+     - THE CLICK DOES ITS JOB WHERE NOTHING WILL MOVE (R2-2): the top bar's Undo, the bell, the Grid tab, a chip, "Approve all" need no second press. In the
+       box the calendar shares with the list it only closes the calendar (M4, D1421): every line there is about to move.
+     - THE LINES THAT THEN COME UP ARE THE LIST'S OWN TO GUARD, whatever closed it: this click, the last day, its own button, Escape (apprmotion.ts; D4036).
+     WHY NOT THE POINTER'S DOWN, as the project's guide writes this rule (docs/guide-full.md, "A click-open popup closes on a click outside it"): his own word
+     is a click outside it, and the guide's example lies over the page, so nothing moves as it goes. This calendar holds the list down.
+     HIS IPHONE MAKES A CLICK OF A TAP ON BARE CARD: Safari does so where the thing tapped, or anything round it up to the document, listens for one (WebKit's
+     nodeRespondingToClickEvents). React listens on #root, round the whole app (main.tsx); below the app's foot, where the page has only its own bottom pad,
+     this listener on the document does. So nothing is added for it. */
   useEffect(() => {
     if (!picking) return
-    const down = (e: Event) => {
-      const t = e.target as Node | null
-      if (t && (pickRef.current?.contains(t) || pickBtn.current?.contains(t))) return
-      /* on a PC the calendar opens inside the box that scrolls (the walk's W3, below): a press on that box's own scroll bar,
-         dragged to reach the calendar's last weeks on a short window, is not a press outside it */
-      const sc = scrollRef.current
-      if (sc && t === sc && (e as PointerEvent).offsetX >= sc.clientWidth) return
+    const inside = (n: Node | null): boolean => !!n && (!!pickRef.current?.contains(n) || !!pickBtn.current?.contains(n))
+    const click = (e: MouseEvent) => {
+      if (e.detail === 0) return
+      const t = e.target instanceof Node ? e.target : null, p = pressOf(e), sc = scrollRef.current
+      if (p ? p.path.some(inside) : inside(t)) return
+      /* on a PC the calendar opens inside the box that scrolls (the walk's W3, below): a press on that box's own scroll bar, dragged to reach the
+         calendar's last weeks on a short window, is not a press outside it */
+      if (sc && t === sc && e.offsetX >= sc.clientWidth) return
       setPicking(false)
-      /* …AND THAT PRESS ONLY CLOSES IT (the fixes' M4 — the re-walk's B-F3): on a phone the calendar stands inline above the
-         list, so closing it on the press moved the list up under the finger, and the click that ends the press landed on
-         ANOTHER man's Approve — a decision he never made (D1421: nothing moves under his finger). The click this press
-         makes is taken here, before anything under it can act — on a desktop by the mouse as on a phone by a finger: the
-         click that follows THIS press's lift, and only that one; a press that makes no click (a scroll) leaves nothing
-         waiting for the next.
-         FROM THE LIFT, HOWEVER LONG THE PRESS (the fixes' round 2, R2-1): the taker was timed from the press, so a press held
-         about a second — an iPhone fires the click at the lift — found nothing waiting and approved the line then under the
-         finger. It is armed at this press's own lift and ends on a cancelled press or half a second after
-         the lift (the click follows the lift at once).
-         ONLY WHERE THE PRESS WOULD MISS (R2-2): a click on what was pressed, which has not moved, does its job — the top
-         bar's Undo, the bell, the Grid tab need no second press; one that lands elsewhere, or on a thing the calendar's
-         closing moved, is taken.
-         …MEASURED BY THE CONTROL EACH IS ON (the fixes' round 3, R3-1, R3-2): round 2 asked whether the press's target
-         CONTAINED the click's — so a finger on the empty card beside or under the calendar (the card holds every line and
-         never moves) let its click, landing on a line's Approve as the list moved up, act: M4 again; and an icon pressed and
-         its button's edge lifted was taken, the icon not holding its own button. Now the press and the click each resolve to
-         the nearest pressable thing; they must be the same one, and it must not have moved.
-         ITS SECOND TAP DECIDES NOTHING EITHER (D4036, 29 Dec 26): the list has come up under the finger, so where the press was on nothing
-         that still stands there, the next one at that place is eaten too (gridguard.ts). WHICH CLICK IS THIS PRESS'S is asked of the app's
-         record, never ended by the next press: on a busy page the second tap is heard before the first one's click, which then decided. */
-      const PRESS = 'button, a[href], input, select, textarea, label, summary, [role="button"], [role="tab"], [role="link"], [role="option"], [tabindex]:not([tabindex="-1"])'
-      const t0 = e.target instanceof Element ? e.target : null
-      const a0 = t0 ? t0.closest(PRESS) : null
-      const box = a0 ?? t0
-      const r0 = box ? box.getBoundingClientRect() : null
-      const pid = (e as PointerEvent).pointerId, press = pressOf(e)
-      let timer = 0
-      const moved = () => {
-        if (!box || !r0 || !box.isConnected) return true
-        const r = box.getBoundingClientRect()
-        return Math.abs(r.top - r0.top) >= 1 || Math.abs(r.left - r0.left) >= 1
-      }
-      const eat = (c: Event) => {
-        const by = pressOf(c)
-        if (press && by && by !== press) return
-        const a1 = c.target instanceof Element ? c.target.closest(PRESS) : null
-        const stands = a1 === a0 && !moved()
-        if (!stands) { c.preventDefault(); c.stopPropagation() }
-        if (!stands || !a0) listCame(press)
-        done()
-      }
-      const lift = (u: Event) => {
-        const up = (u as PointerEvent).pointerId
-        if (pid !== undefined && up !== undefined && up !== pid) return
-        document.removeEventListener('pointerup', lift, true)
-        document.addEventListener('click', eat, true)
-        timer = window.setTimeout(done, 500)
-      }
-      const done = () => {
-        document.removeEventListener('pointerup', lift, true); document.removeEventListener('click', eat, true)
-        document.removeEventListener('pointercancel', done, true)
-        clearTimeout(timer)
-      }
-      document.addEventListener('pointerup', lift, true)
-      document.addEventListener('pointercancel', done, true)
+      if (inside(t) || (sc && t && sc.contains(t))) { e.preventDefault(); e.stopPropagation() }
     }
     const offEsc = lwEscCloses(() => pickRef.current, () => { setPicking(false); pickBtn.current?.focus() }, pickBtn.current, { inPlace: true })
-    document.addEventListener('pointerdown', down, true)
-    return () => { document.removeEventListener('pointerdown', down, true); offEsc() }
+    /* (on the document, on the way down: after the window's guards, so a click one of them refused closes nothing, and before anything it falls on) */
+    document.addEventListener('click', click, true)
+    return () => { document.removeEventListener('click', click, true); offEsc() }
   }, [picking])
   const [armed, setArmed] = useState<string | null>(null)
   /* ANOTHER PERIOD STARTS THE PICK AFRESH (the D1444 read's F2): the rows already start afresh with the period (D1421), but the
@@ -598,7 +559,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     <div className="appr-pickpop" ref={pickRef}>
       <RangePicker testid="appr-range" min={st.period.start} max={st.period.end}
         value={filter.kind === 'range' ? { from: filter.from, to: filter.to } : null}
-        onChange={(v: Range | null) => { if (v) { setFilter({ kind: 'range', from: v.from, to: v.to }, v.to === v.from); if (v.to !== v.from) { came(); setPicking(false) } } }} />
+        onChange={(v: Range | null) => { if (v) { setFilter({ kind: 'range', from: v.from, to: v.to }, v.to === v.from); if (v.to !== v.from) setPicking(false) } }} />
     </div>
   )
 

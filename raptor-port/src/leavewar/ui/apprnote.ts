@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { subscribeUndo, undoMark } from '../../undo'
 import { undoDecision } from '../../ui/topstate'
 import { onToast, replaceToast } from '../../ui/toast'
+import { pressOf } from '../../ui/presses'
 import { codeInWords } from '../engine'
 import type { ApprLine } from '../approvals'
 import { getState } from '../state/store'
@@ -10,6 +11,16 @@ import { datesWords } from './approvaldates'
 
 type Note = { words: string; step: number; visit: string }
 const windowSelector = '[role="dialog"], .floatwin, .airpop:not([hidden]), [data-testid="bell-list"], dialog[open]'
+
+/* A PRESS THAT WENT DOWN ON THE NOTE IS THE NOTE'S: IT ENDS ON THAT NOTE OR DOES NOTHING (chat 666, 30 Dec 26). The note stands over the page for six
+   seconds and goes by itself, or the next one takes its place, while a finger is still on it; the click then fell on what stood beneath: a line's Refuse
+   on Approvals, a day of the grid. The list's guard refused it only where the press had begun on the Undo button (apprmotion.ts), and the grid's note had
+   no guard. One rule for both notes (the page's own, and OilLeftNote.tsx over the grid), asked of the app's record of presses (ui/presses.ts, whose own
+   listener is heard before this one): what the press of this click went down on. A key's click is no press's and passes. */
+if (typeof window !== 'undefined') window.addEventListener('click', e => {
+  const note = pressOf(e)?.path.find(n => n.matches('.appr-note'))
+  if (note && !(note.isConnected && e.target instanceof Node && note.contains(e.target))) { e.preventDefault(); e.stopImmediatePropagation() }
+}, true)
 
 // Drafts for the wording read (D4127). Only the successful outcomes count.
 export function decisionWords(done: ApprLine[], total: number, to: 'approved' | 'refused') {

@@ -939,7 +939,9 @@ describe('pending requests only', () => {
         const days = () => by('range-grid').querySelectorAll('button:not([disabled])')
         fireEvent.click(days()[0]!); dim(); fireEvent.click(days()[2]!)
       }
-      if (via === 'automatic All') { grid(); act(() => bid('OL', WED)); back(); picked('all') }
+      /* (chat 666, 30 Dec 26: the calendar has just gone, by Escape, and every line moved by its height; a line's dates pressed in that split second is
+         ignored, as after anything that moves the lines (D4036; apprmotion.ts). This pressed them in the same instant: it waits the split second first) */
+      if (via === 'automatic All') { step(600); grid(); act(() => bid('OL', WED)); back(); picked('all') }
       if (via === 'period') { act(() => selectWar('y2027')); act(() => selectWar('y2026')) }
       if (via === 'leave') { cleanup(); show() }
       expect(chip()).toBeNull()

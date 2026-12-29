@@ -8663,7 +8663,10 @@ test('on a phone the slim Approvals bar stands where the drawing has it: 8px in,
 /* THE FIXES' ROUND 2, R2-1 (the fix read's 1): M4's taker of the click was timed from the press, so a press HELD about a
    second on a line's Approve — an iPhone fires the click at the lift — approved the line then under the finger. A real
    touch, held a second, by the browser's own touch events. (Chromium may make no click of a still press held this long,
-   as an Android phone does; the unit test m4page "R2-1" fires the iPhone's click itself.) */
+   as an Android phone does; the unit test m4page "R2-1" fires the iPhone's click itself.)
+   SINCE CHAT 666 (30 Dec 26) THE CALENDAR GOES AT THE PRESS'S CLICK, never as it lands: it stands through the whole press, and
+   goes only if the browser makes a click of it. This read "the calendar closes" whatever the browser did; it now reads the
+   rule itself: closed where a click was made, standing where none was. No line is decided either way. */
 test('with "Pick dates…" open, a press HELD a second on a line’s Approve decides no line at its lift (R2-1, D1421)', async ({ page }) => {
   test.skip(!isPhone(), 'a finger on a phone')
   await lwRole(page, 'admin')
@@ -8678,13 +8681,16 @@ test('with "Pick dates…" open, a press HELD a second on a line’s Approve dec
   await btn.scrollIntoViewIfNeeded()
   const b = (await btn.boundingBox())!
   const at = { x: Math.round(b.x + b.width / 2), y: Math.round(b.y + b.height / 2), id: 1 }
+  await page.evaluate(() => { const w = window as any; w.__clicks = 0; window.addEventListener('click', e => { if (e.detail > 0) w.__clicks++ }, true) })
   const cdp = await page.context().newCDPSession(page)
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [at] })
   await page.waitForTimeout(1000)
+  await expect(page.getByTestId('appr-range'), 'held a second: the calendar stands under the finger').toBeVisible()
   await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
   await cdp.detach()
-  await expect(page.getByTestId('appr-range'), 'the calendar closes').toHaveCount(0)
   await page.waitForTimeout(400)
+  const clicks = await page.evaluate(() => (window as any).__clicks as number)
+  await expect(page.getByTestId('appr-range'), clicks ? 'a click was made of it: the calendar closes' : 'no click was made of it: the calendar stands').toHaveCount(clicks ? 0 : 1)
   expect(await page.locator('.appr-line').allTextContents()).toEqual(requests)
   expect((await page.getByTestId('appr-sub').textContent())!.trim(), 'the pending count unchanged').toBe(before)
 })
@@ -8746,6 +8752,123 @@ test('with "Pick dates…" open, a tap on the empty card beside or under the cal
       expect((await page.getByTestId('appr-sub').textContent())!.trim(), `${width} wide, ${p.what}: the pending count unchanged`).toBe(before)
     }
   }
+})
+
+/* THE CALENDAR GOES AT A CLICK OUTSIDE IT, NEVER AS A PRESS LANDS (chat 666, 30 Dec 26 — the cause of M4 and of every mend to it; the unit
+   cases, with every order of events: src/leavewar/pickdates.test.tsx). Four things only a real browser can say: a finger that scrolls the page
+   from outside the calendar leaves it up and nothing jumps under it; a real double tap on the strip under it decides no line; "Approve all", which
+   does not move, takes its first tap a moment after a tap beside it; and where the page comes down the screen as the calendar goes, that button under
+   the finger and already asking, the double tap approves nothing. */
+test('with "Pick dates…" open, a finger that scrolls the page from outside the calendar leaves it open, and nothing jumps (D1421)', async ({ page }) => {
+  test.skip(!isPhone(), 'a finger on a phone')
+  await lwRole(page, 'admin')
+  await page.setViewportSize({ width: 402, height: 874 })
+  await page.getByTestId('lw-tab-approvals').click()
+  await expect(page.getByTestId('approvals-page')).toBeVisible()
+  const requests = await page.locator('.appr-line').allTextContents()
+  await page.getByTestId('appr-pick').click()
+  await expect(page.getByTestId('appr-range')).toBeVisible()
+  const line = page.locator('[data-testid="approvals-page"] .appr-line').first()
+  const b = (await line.boundingBox())!
+  const x = Math.round(b.x + 40), y0 = Math.round(b.y + b.height / 2)
+  const top = () => page.evaluate(() => Math.round(document.querySelector<HTMLElement>('.appr-pickpop')!.getBoundingClientRect().top + window.scrollY))
+  const before = await top()
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y: y0, id: 1 }] })
+  await expect(page.getByTestId('appr-range'), 'the finger is down: the calendar stands').toBeVisible()
+  for (let i = 1; i <= 6; i++) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x, y: y0 - 30 * i, id: 1 }] })
+  await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+  await cdp.detach()
+  await page.waitForTimeout(400)
+  await expect(page.getByTestId('appr-range'), 'a scroll is no click outside: the calendar stands').toHaveCount(1)
+  expect(await top(), 'and stands where it stood in the page').toBe(before)
+  expect(await page.locator('.appr-line').allTextContents()).toEqual(requests)
+})
+
+test('with "Pick dates…" open, a double tap on the strip under the calendar closes it and decides no line (D4036)', async ({ page }) => {
+  test.skip(!isPhone(), 'a finger on a phone')
+  await lwRole(page, 'admin')
+  await page.setViewportSize({ width: 402, height: 874 })
+  await page.getByTestId('lw-tab-approvals').click()
+  await expect(page.getByTestId('approvals-page')).toBeVisible()
+  const before = (await page.getByTestId('appr-sub').textContent())!.trim()
+  const requests = await page.locator('.appr-line').allTextContents()
+  await page.getByTestId('appr-pick').click()
+  await expect(page.getByTestId('appr-range')).toBeVisible()
+  const p = await page.evaluate(() => {
+    const pop = document.querySelector<HTMLElement>('.appr-pickpop')!.getBoundingClientRect()
+    const ok = document.querySelector<HTMLElement>('[data-testid="approvals-page"] [data-testid="appr-approve"]')!.getBoundingClientRect()
+    return { x: Math.round(ok.left + ok.width / 2), y: Math.round(pop.bottom + 4) }
+  })
+  const cdp = await page.context().newCDPSession(page)
+  for (let i = 0; i < 2; i++) {
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: p.x, y: p.y, id: 1 }] })
+    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    if (!i) await page.waitForTimeout(200)
+  }
+  await cdp.detach()
+  await expect(page.getByTestId('appr-range'), 'the calendar closes').toHaveCount(0)
+  await page.waitForTimeout(400)
+  expect(await page.locator('.appr-line').allTextContents()).toEqual(requests)
+  expect((await page.getByTestId('appr-sub').textContent())!.trim(), 'the pending count unchanged').toBe(before)
+})
+
+test('with "Pick dates…" open, a tap beside "Approve all" and then at once on it: its first tap counts (D262)', async ({ page }) => {
+  test.skip(!isPhone(), 'a finger on a phone')
+  await lwRole(page, 'admin')
+  await page.setViewportSize({ width: 402, height: 874 })
+  await page.getByTestId('lw-tab-approvals').click()
+  await expect(page.getByTestId('approvals-page')).toBeVisible()
+  await page.getByTestId('appr-pick').click()
+  await expect(page.getByTestId('appr-range')).toBeVisible()
+  const all = (await page.getByTestId('appr-approve-all').boundingBox())!
+  const x = Math.round(all.x + all.width / 2)
+  /* 6 px under the button: the card, where nothing stands */
+  const hit = await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('button'), { x, y: Math.round(all.y + all.height + 6) })
+  expect(hit, 'the point under the button is the card, not a control').toBe(false)
+  await page.touchscreen.tap(x, Math.round(all.y + all.height + 6))
+  await expect(page.getByTestId('appr-range'), 'the calendar closes').toHaveCount(0)
+  await page.waitForTimeout(150)
+  await page.touchscreen.tap(x, Math.round(all.y + all.height / 2))
+  await expect(page.getByTestId('appr-approve-all'), 'it asks for the second tap').toHaveClass(/armed/)
+})
+
+/* (a phone wider than the calendar and the card's edges, 440: the card stands bare to the calendar's right. "Approve all" pressed once and so asking, the calendar
+   opened, the page scrolled to its foot: without the calendar it cannot be scrolled so far, so it comes down the screen, and that button lands where he tapped) */
+test('with "Pick dates…" open and "Approve all" asking, a double tap where that button comes approves nothing (D4062)', async ({ page }) => {
+  test.skip(!isPhone(), 'a finger on a phone')
+  await lwRole(page, 'admin')
+  await page.setViewportSize({ width: 440, height: 874 })
+  await page.getByTestId('lw-tab-approvals').click()
+  await expect(page.getByTestId('approvals-page')).toBeVisible()
+  await page.getByTestId('appr-m-2026-01').tap()
+  const all = page.getByTestId('appr-approve-all')
+  await page.waitForTimeout(700)
+  await all.tap(); await expect(all).toHaveClass(/armed/)
+  const requests = await page.locator('.appr-line').allTextContents()
+  expect(requests.length).toBeGreaterThan(1)
+  await page.waitForTimeout(700)
+  await page.getByTestId('appr-pick').tap()
+  await expect(page.getByTestId('appr-range')).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  const p = await page.evaluate(() => {
+    const pop = document.querySelector<HTMLElement>('.appr-pickpop')!, r = pop.getBoundingClientRect(), b = document.querySelector<HTMLElement>('[data-testid="appr-approve-all"]')!.getBoundingClientRect()
+    /* how far the page comes down: what it was scrolled past the furthest it goes without the calendar and its two 10 px margins */
+    const down = scrollY - Math.min(scrollY, Math.max(0, document.documentElement.scrollHeight - innerHeight - r.height - 20))
+    return { down, x: Math.round((r.right + b.right) / 2), y: Math.round(b.top + down + b.height / 2) }
+  })
+  expect(p.down, 'the page comes down').toBeGreaterThan(60)
+  expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('button, .appr-pickpop'), p), 'the point is the bare card').toBe(false)
+  await page.touchscreen.tap(p.x, p.y)
+  await expect(page.getByTestId('appr-range'), 'the calendar closes').toHaveCount(0)
+  await page.waitForTimeout(100)
+  expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('button')?.className, p), 'the button stands under the finger, still asking').toBe('appr-all armed')
+  await page.touchscreen.tap(p.x, p.y)
+  await page.waitForTimeout(400)
+  expect(await page.locator('.appr-line').allTextContents()).toEqual(requests)
+  await page.waitForTimeout(600)
+  await page.touchscreen.tap(p.x, p.y)
+  await expect(page.locator('.appr-line'), 'a later tap is his own').toHaveCount(0)
 })
 
 /* THE FIXES' ROUNDS 3b AND 3c, AND HIS D1541 — BACK THROUGH THE DOOR THAT STAYS (chat 197). The three tests reached a

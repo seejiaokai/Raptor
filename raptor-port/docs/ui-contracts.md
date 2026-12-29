@@ -2198,8 +2198,18 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   the note's Undo ends on that same button or does nothing, the note gone or replaced meanwhile; a held key's repeat is no press. The one question is
   `presses.ts ageOf`: an age, so the page's clock and the time of day are never held against each other; `clickMadeAt` answers with the lift and is the
   grid's alone. A key is as old as its own stamp, asked as it goes down. Pins: `leavewar/latetap.test.tsx`, `e2e/latetap-leavewar.spec.ts`.
-- **Where what he pressed takes itself away with no window closing** (a request's dates to the grid or a man's window, the last day of "Pick dates…",
-  a press outside its calendar, "+n pending in <the other period> ›", "Decide it in Approvals ›"), the second tap presses nothing at that place and one elsewhere is his at once: `leavewar/ui/gridguard.ts
+- **The calendar of "Pick dates…" on Approvals goes at a pointer's CLICK outside it, never as the press lands** (30 Dec 26; D1421, D4036, D262, D4062). It
+  holds the list down, so its going moves every line: closed at the landing, the click of that press fell on a line he had not pressed, and no way of finding
+  that click held in every order of events. Inside is where the press went down (`presses.ts`), wherever its click falls. A press that makes no click closes
+  nothing: a scroll, a long press on Android, the right button; so does a key's click, Escape aside. The click does its job on what stays where it is (the
+  top bar, a chip, "Approve all"); in the box the calendar shares with the list it only closes the calendar. Once it has gone, by anything, every line is
+  guarded for 0.6 s wherever he taps, and so is "Approve all" where it already asks for its second tap: on a phone a page scrolled further than it can be
+  without the calendar comes down the screen, that button with it (`leavewar/ui/apprmotion.ts`). Other popups that lie over the page still go at the pointer's
+  down (docs/guide-full.md). Pins: `leavewar/pickdates.test.tsx`, `leavewar/latetap-comes.test.tsx`, `e2e/leavewar.spec.ts` ("with "Pick dates…" open").
+- **A press that went down on the note "Approved … Undo", or "OIL granted, except to … Undo" over the grid, ends on that same note or does nothing**: the
+  note goes by a clock, or the next takes its place, with a finger still on it (`leavewar/ui/apprnote.ts`). Pin: `leavewar/pickdates.test.tsx`.
+- **Where what he pressed takes itself away with no window closing** (a request's dates to the grid or a man's window,
+  "+n pending in <the other period> ›", "Decide it in Approvals ›"), the second tap presses nothing at that place and one elsewhere is his at once: `leavewar/ui/gridguard.ts
   useCameUnderFinger`, called at the press. Never `guardShow`, which would drop his quick tap on another day (D262). A finger whose landing the app ate
   moves no landing of the grid (`Matrix.tsx`, "A FINGER"). Pin: `leavewar/latetap-comes.test.tsx`.
 - **A date, a leave and its half, and hours never part at a line's end** in the bid windows' amber and grey lines, Approvals' red words and

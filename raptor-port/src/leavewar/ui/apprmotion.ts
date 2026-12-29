@@ -69,7 +69,8 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     }
   }
 
-  // The guard runs before even the outside press that closes Pick dates.
+  // The guard runs before even the outside click that closes Pick dates: a
+  // click refused here never reaches it, and closes nothing.
   // Remember the start separately: the finger may lift after the guard, or
   // over another note. A new press supersedes one cancelled by scrolling.
   useLayoutEffect(() => {
@@ -148,6 +149,20 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       guards.current = new WeakMap()
       allRows.current = shown && !prev.shown ? guardNow() : null
       last.current = null
+    }
+    /* THE CALENDAR OF "Pick dates…" HAS GONE, AND EVERY LINE HAS MOVED BY ITS HEIGHT (chat 666, 30 Dec 26; D4036): whatever closed it, a click outside
+       it, its last day, its own button, Escape, another period. Every line is guarded from this drawing, as after the note's Undo: a press already down
+       when it went (its click still to come, and hit by the browser against the list as it now stands) and one begun in the split second after, wherever
+       on the list. No place is asked, and no press is looked for: a guard that asked how near the closing press the next one fell ate "Approve all",
+       which had not moved, and let through a tap aimed at the list as it had stood. What did not move, a chip, "Approve all", the top bar, is his at
+       once (D262).
+       "APPROVE ALL" ALREADY ASKING FOR ITS SECOND TAP IS GUARDED WITH THEM. A phone's page scrolled further than it can be without the calendar comes down
+       the screen as it goes, that button with it, and the second tap of a double tap then approved every bid (D4062: a double tap approves nothing). Its
+       first tap is never refused (`start`); a chip that comes there only picks its dates, and shows it. */
+    if (shown && prev.picking && !picking) {
+      allRows.current = guardNow()
+      const all = el?.querySelector('.appr-all')
+      if (all) protect(all)
     }
     if (changed || old) {
       for (const animation of animations.current.values()) animation.cancel()

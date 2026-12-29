@@ -873,12 +873,17 @@ describe('the Approvals page’s rows', () => {
     } finally { err.mockRestore() }
   })
 
-  it('14 "Pick dates…" closes on a press outside it and on Escape', () => {
+  /* AT THE PRESS'S CLICK, NOT AS IT LANDS (chat 666, 30 Dec 26 — the opposite of what this held: it read the calendar gone at the pointer's down). Closed as
+     the press landed, the list moved under a finger still down and its click fell on a line that had not been there (M4 and every mend since); at the click
+     nothing has moved until the press is over. A pointer's click counts one or more (`detail`); a click that counts none is a key's, and closes nothing. */
+  it('14 "Pick dates…" closes on a click outside it and on Escape', () => {
     render(<ApprovalsPage shown={true} />)
     fireEvent.click(screen.getByTestId('appr-pick'))
     expect(screen.queryByTestId('appr-range')).not.toBeNull()
-    fireEvent.pointerDown(document.body)
-    expect(screen.queryByTestId('appr-range'), 'a press outside').toBeNull()
+    fireEvent.pointerDown(document.body); fireEvent.pointerUp(document.body)
+    expect(screen.queryByTestId('appr-range'), 'the press has landed and lifted: it stands').not.toBeNull()
+    fireEvent.click(document.body, { detail: 1 })
+    expect(screen.queryByTestId('appr-range'), 'its click outside').toBeNull()
     fireEvent.click(screen.getByTestId('appr-pick'))
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByTestId('appr-range'), 'Escape').toBeNull()
@@ -887,7 +892,9 @@ describe('the Approvals page’s rows', () => {
   /* THE FIXES' ROUND 2, R2-1 (the fix read's 1): the click a press outside the open calendar makes was taken only within
      0.8 s of the PRESS — so a press held about a second on a line's Approve on a phone (an iPhone fires the click at the
      lift) closed the calendar, moved the list, and at the lift approved the line then under the finger. Taken from the
-     press's own lift now. (The click is fired where the moved list put another line — what the phone does.) */
+     press's own lift then. SINCE CHAT 666 (30 Dec 26) the calendar stands until that click, however long the press is held, so the
+     list has not moved when it comes; a click on a line with the calendar up only closes it. (The click is still fired on another
+     line than the one pressed: whatever line it falls on, none is decided.) */
   it('R2-1 a press held a second outside the open calendar still decides no line at its lift', async () => {
     ranger(); expect(setCell('bane', MON, 'LL')).toBe(true); expect(setCell('bane', WED, 'OL')).toBe(true); saber()
     render(<ApprovalsPage shown={true} />)
@@ -896,10 +903,12 @@ describe('the Approvals page’s rows', () => {
     fireEvent.click(screen.getByTestId('appr-pick'))
     const [first, second] = linesOf('bane')
     fireEvent.pointerDown(within(first!).getByTestId('appr-approve'))
-    expect(screen.queryByTestId('appr-range'), 'the press closes the calendar').toBeNull()
+    expect(screen.queryByTestId('appr-range'), 'the press has landed: the calendar stands (the opposite of before, which closed it here)').not.toBeNull()
     await act(async () => { await new Promise(r => setTimeout(r, 1000)) })
     fireEvent.pointerUp(within(first!).getByTestId('appr-approve'))
-    fireEvent.click(within(second!).getByTestId('appr-approve'))
+    expect(screen.queryByTestId('appr-range'), 'lifted: it stands').not.toBeNull()
+    fireEvent.click(within(second!).getByTestId('appr-approve'), { detail: 1 })
+    expect(screen.queryByTestId('appr-range'), 'the click closes the calendar').toBeNull()
     expect(linesOf('bane')).toHaveLength(2)
     expect(NOTICES).toEqual(before)
     expect(reqs('bane', MON).concat(reqs('bane', WED)).map(r => r.state)).toEqual(['pending', 'pending'])
@@ -915,7 +924,8 @@ describe('the Approvals page’s rows', () => {
     fireEvent.click(screen.getByTestId('appr-pick'))
     const card = document.querySelector('.appr-card')!
     fireEvent.pointerDown(card); fireEvent.pointerUp(card)
-    fireEvent.click(within(linesOf('bane')[0]!).getByTestId('appr-approve'))
+    fireEvent.click(within(linesOf('bane')[0]!).getByTestId('appr-approve'), { detail: 1 })
+    expect(screen.queryByTestId('appr-range'), 'the calendar closed').toBeNull()
     expect(linesOf('bane')).toHaveLength(1)
     expect(NOTICES).toEqual(before)
     expect(reqs('bane', MON).map(r => r.state)).toEqual(['pending'])
@@ -926,7 +936,7 @@ describe('the Approvals page’s rows', () => {
     render(<><button type="button" data-testid="bellish" onClick={() => { pressed++ }}><span data-testid="bellicon">🔔</span></button><ApprovalsPage shown={true} /></>)
     fireEvent.click(screen.getByTestId('appr-pick'))
     fireEvent.pointerDown(screen.getByTestId('bellicon')); fireEvent.pointerUp(screen.getByTestId('bellish'))
-    fireEvent.click(screen.getByTestId('bellish'))
+    fireEvent.click(screen.getByTestId('bellish'), { detail: 1 })
     expect(screen.queryByTestId('appr-range'), 'the calendar closed').toBeNull()
     expect(pressed).toBe(1)
   })
@@ -939,7 +949,7 @@ describe('the Approvals page’s rows', () => {
     render(<><button type="button" data-testid="elsewhere" onClick={() => { pressed++ }}>Undo</button><ApprovalsPage shown={true} /></>)
     fireEvent.click(screen.getByTestId('appr-pick'))
     const b = screen.getByTestId('elsewhere')
-    fireEvent.pointerDown(b); fireEvent.pointerUp(b); fireEvent.click(b)
+    fireEvent.pointerDown(b); fireEvent.pointerUp(b); fireEvent.click(b, { detail: 1 })
     expect(screen.queryByTestId('appr-range'), 'the calendar closed').toBeNull()
     expect(pressed, 'the press did its job').toBe(1)
   })
