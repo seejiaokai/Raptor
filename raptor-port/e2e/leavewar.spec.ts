@@ -5040,6 +5040,12 @@ test('the Holidays form dragged low on a computer or an upright phone: its messa
   /* kept waiting first, all in sight; then dragged down and up again */
   await press(tid('hol-save')); await expect(tid('hol-waiting')).toHaveCount(1)
   expect(await seen(), 'whole: every message in sight, the published day first').toEqual(all)
+  /* a computer's browser window made low, the form where it opened: they still fit, so nothing changes places (it went by the screen's height, 29 Dec 26) */
+  if (!isPhone()) {
+    await page.setViewportSize({ width: 1536, height: 480 }); await page.waitForTimeout(300)
+    expect.soft(await seen(), 'the window 480 high, all of it still fitting: the old order').toEqual(all)
+    await page.setViewportSize({ width: 1536, height: 700 }); await page.waitForTimeout(300)
+  }
   await drag(456); await low('dragged to 456')
   await drag(Math.max(60, Math.round(high))); expect(await seen(), 'dragged up again: every message in sight, in the old order').toEqual(all)
   /* dragged down first, then kept waiting: neither Save nor the window moves as the messages come (D4741) */

@@ -167,9 +167,9 @@
 .holwin .hol-room{position:absolute;left:0;right:0;bottom:100%;display:flex;flex-direction:column;gap:8px;max-height:var(--most);overflow-y:auto;background:var(--panel)}
 .holwin .hol-room:not(:empty){border-top:1px solid var(--edge);padding-top:9px}
 .holwin .hol-room > *{flex:none;margin:0;overflow-wrap:anywhere}
-/* why Save did not save stands first where they do not all fit (`data-tight`, HolidaysPanel.tsx), and always on a phone held sideways; else the published day does */
+/* why Save did not save stands first where they do not all fit (`data-tight`, HolidaysPanel.tsx), and always on a phone held sideways (a finger, never a computer's window made low); else the published day does */
 .holwin .hol-room[data-tight] > .every-err{order:-1}
-@media (max-height:500px){.holwin .hol-room > .every-err{order:-1}}
+@media (max-height:500px) and (pointer:coarse){.holwin .hol-room > .every-err{order:-1}}
 /* a holiday that waits for a leave period: what is kept, and the way to make the period */
 .hol-wait{padding:9px 11px;border:1px solid rgba(229,168,59,.45);border-radius:10px;background:rgba(229,168,59,.08)}
 .hol-waiting{margin:0 0 8px;font-size:12.5px;line-height:1.4;color:var(--ink)}
