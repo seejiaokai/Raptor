@@ -3471,3 +3471,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The full row's open point named one case (leave and a job at one hour). The handoff block restated it from memory as two cases, and the page's maker drew the second, which an older ruling had already settled. The page was well made and its pictures were real, so the chat's own look passed it. Only the second helper, who opened a ruling not on its list, caught it.
 **Suggested improvement:** Where the block parks a question, copy the open point word for word from the row that holds it and name the row. Before a page is drawn from it, run the example with each cause alone: if one of the two changes nothing by itself, the question is not the open one.
 **Principle:** A question is copied from its source, never retold; and an example with two causes is tried with each cause alone before it is asked.
+
+### Observation 1665: A helper that opens the app's own browser hangs for ever while nobody is there to click
+
+**Status:** OPEN
+**Date:** 2026-12-29
+**Session context:** An unattended night; a fresh reader was to check a questions page before the owner sees it.
+**Skill:** overnight
+**Type:** open-source
+**Phase/Area:** Part 2, "Each job is handed to one fresh helper" (the brief), and the page check
+
+**Issue:** Two minutes into its check the reader opened the page with the desktop app's built-in browser. That tool waits for a permission click, the owner was asleep, and the call never came back. No error, no notice: the helper looked busy for an hour, until its transcript's last write was compared with the clock (08:37 against 09:34).
+**Suggested improvement:** On an unattended run every helper's brief says: no tool that can ask for a click (the built-in browser, the owner's Chrome, computer use, a new folder); pictures by the project's own browser script or the Read tool. And at each timer the coordinator compares each helper's last write with the clock: silent for more than 10 minutes is looked at, not waited for.
+**Principle:** Where nobody can answer a prompt, a tool that may raise one is a tool that may never return; rule it out in the brief, and measure silence instead of trusting it.
