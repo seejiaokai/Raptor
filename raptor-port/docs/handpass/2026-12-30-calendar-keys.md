@@ -26,22 +26,34 @@
 - Held by a row: 3, 5, 12, 22, 34, 35, 36, 38, 41 (walker 1); 4, 17, 19, 31, 39, 40, 45, 47 (a pinch: only on a phone, row 1.12), 52, 60 (walker 2); 14: the windows were found by searching the code, twice, blind; 61: the cure sits in the calendar itself, not in each window; 28 and 30: row 1.12.
 - Cannot apply: 1, 9, 11, 18, 23, 23b, 32, 33, 37, 44, 48, 53, 63, 65, 68, 69 (no figure, words, list or saved answer changes); 2, 7, 13, 20, 21, 24, 26 (no finger's gesture changes; what only his iPhone shows is named for his look); 6, 10, 15, 16, 25, 27, 29, 42, 43, 46, 49, 50, 51, 54, 55, 56, 57, 58, 59, 62, 64, 66, 67 (no bar, clock, question, right, count or kind of row is touched); 8: no drawing, nothing new on screen.
 
-## Roll-call: every window with the calendar
-| Place | Shows the cursor whole | Tab followed | What stands over it | Row |
+## Roll-call: every window with the calendar (walker one's, pressed)
+| Place | Shows the cursor whole | Tab followed | What stood over it | Row |
 |---|---|---|---|---|
-| Holidays form | | | buttons, messages | 1.1 to 1.4 |
-| Input window: Inputs, SANS, Medical | | | buttons | 1.7 |
-| Input window: schedule, Scheduler Board | | | nothing | 1.7 |
-| OIL question, "Only some days…" | | | buttons | 1.8 |
-| Jump to a date: week, board | | | nothing | 1.9 |
-| Event window; new period; a bid's range; Open for bidding | | | the title | 1.5 |
-| Approvals, "Pick dates…" | | | the Undo note; the top bar under 700 wide | 1.6, 2.1 |
-| Inputs List's dates; Admin → Data | | | the top bar | 1.9 |
-| The floating card: weekday rules, Upchit, posting, OIL credit, Users, Tracker | | | nothing | 1.10 |
-| Inputs' and SANS's month titles | | | nothing | 1.11 |
+| Holidays form | yes; part of a row where none fits (D4748) | yes | title, buttons, messages | 1.1 to 1.4 |
+| Input window: Inputs' List, SANS, Medical, Scheduler Board | yes, 0 of 274 stops hidden | yes | title, buttons | 1.7 |
+| Input window from Edit Schedule's Unavailable | must not: it has no calendar there | | | 1.7 |
+| OIL question, "Only some days…" | yes, 0 of 82 | yes | buttons | 1.8 |
+| Jump to a date: week, board, View-only | yes, 0 of 150 | yes | nothing | 1.9 |
+| Event window; a day's "Pick a range" | yes | yes | the title | 1.5 |
+| **"+ New period"; "Open for bidding"** | **NO at one stop, in a browser about 380 high or less: STOPPED, his to decide** | yes | the window's own title | 1.5 |
+| Approvals, "Pick dates…" | yes, after the mend; under the note only until the next key | yes | filter row, note, top bar at 690 wide | 1.6, 2.1 |
+| Inputs List's dates; Admin → Data, both forms | yes | yes | the top bar on Data | 1.9 |
+| The floating card, eight boxes | yes, at 320 and 280 | yes | the card's edge | 1.10 |
+| Inputs' and SANS's month titles | yes | yes | nothing | 1.11 |
 | OIL tracker's Range; a "New leave war" sheet dragged below the screen | must not: nothing scrolls there | | | [CALENDAR-CUT-LOW-WINDOW] |
 
+## STOPPED, 30 Dec, 07:35: his word is needed (D4597)
+Walker one does not sign off: 12 of 13 rows pass, 1.5 fails at one stop in two windows. By D4597 the same kind of fault in the same piece, still there after the redesign by a fresh Opus and a fresh Astra, is not patched: the chat stops and tells him. **Said plainly: the note's mend above (walker two's 2.1) was already a patch of that kind, made at 06:20 before the ruling's row was opened; it is in the branch, tested, and he is told.**
+- **The case:** Saber (admin), Leave War, a browser about 320 high, "+ New period", the dates, Down twice: the date goes behind the window's title; the next key brings it back. "Open for bidding", exact days, the same. Before the change that stop was hidden as well, below the window's foot, and 27 and 30 more with it.
+- **The cause, read in the code, not tried:** the title sticks to the window's top only once the window has scrolled a little. On the first press it still stands lower, so `sightOf` meets nothing at the very top and takes the whole top as free; the scroll then brings the title up over the date.
+- **The cure proposed, not built:** look again after the form has moved, and put it right in the same moment. A few lines in `showCursor`, a test that fails first in both windows, a short walk of the windows with a title, then the reads.
+- **Not done because of the stop:** the two code reads, the break tests, the unit files on GitHub, the ledger's row.
+
 ## The walk
+**Walker one, who signs off** (06:25 to 07:32, on `index-BbIvBIGk.js`, the build with the three mends, the one before the change beside it; 851 pictures, `D:/raptor-work/669/walk/shots/a/`): 13 of 13 rows walked, 12 pass. Of the stops counted, hidden with the change and before it: Holidays 0 and 112 of 112; Tab round it 0 and 21 of 34; the lists 0 and 17 of 19; the OIL question 0 and 39 of 82; Admin → Data 0 and 13 of 58 in each form. About 2,900 stops more at 35 heights: none but the one above. The plain-user round: a holiday, a course and a leave landed on every page; the pictures alike but for the course window, taller than the screen, which now follows the keys. The phone (WebKit, upright and on its side): every place after 37 taps the same on both builds. No console or page error. Kept: `kept/2026-12-30-calendar-keys/everyday-new-ranged.png`, `new-period-date-under-title.png`.
+- As built, not a find: with "Pick dates…" open a mouse press on Approve only shuts the calendar, on both builds; the code says why (`ApprovalsPage.tsx`: a press on what the calendar's closing moves is taken, so the wrong line is never approved).
+- For the guide (`docs/find-your-way.md`), hard to find: "+ Input" stands only on List; on a phone a holiday's "+ Add" is behind the Holidays tab; "Post in" is behind ⋯; Upchit's Date is under Medical, a man's card.
+
 **Walker two, the breaker** (05:28 to 06:18, on `index-C04mNe0G.js`, the build before beside it; 413 pictures, `D:/raptor-work/669/walk/shots/b/`): 12 of 12 rows, 11 as they should be, one not.
 - **2.1, not:** Approvals in a narrow window, the note with Undo standing: it covered the date the keys were on though a whole row fitted above it (860 x 420, 768 x 400, 1100 x 460); hidden before the change too. The change measured what the list declares it keeps clear, not what lies there. **Mended the same hour:** the room is now read down to the first thing that lies over it, whatever it is; the unit test and the browser test failed first. Pressed again by the host with real keys at the three sizes: whole, above the note. Kept: `kept/2026-12-30-calendar-keys/note-over-the-date-before.png`, `-after.png`.
 - 2.3, better than before: with an arrow held, a date or › pressed is the one taken in both engines; before, the press was lost where the month turned.
@@ -60,5 +72,8 @@
 ## Errors seen
 
 ## What was not walked, and why
+- A real iPhone's keys rising, and a real Mac: no machine. WebKit beyond rows 1.1 to 1.3, 2.3, 2.4, the event and "+ New period", and the phone.
+- Signed in as a member: the calendar is the same piece for everyone.
+- A list scrolled sideways by the wheel, the calendar partly off its left edge, then an arrow: the change looks up and down only.
 
 ## Gates so far
