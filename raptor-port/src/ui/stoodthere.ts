@@ -8,7 +8,8 @@
    1. its control was met beside the first press and is as it was: on the page, in the same place, saying the same; and
    2. at each of the four sample points round the second press there was, on top, before the first: the control itself, the ground it stands
       in, or a neighbour that is as it was and is on top there still.
-   What that leaves: a control showing less than 8 pixels, and a place within 8 pixels of something that went, are eaten though they stood.
+   What that leaves, eaten though it stood: a control showing less than 8 pixels, and a place within 8 pixels of something that went or
+   changed, or of the window's edge.
    The Leave War holds the same rule in leavewar/ui/gridguard.ts (`look`, `stoodThere`, `eatSecondTap`), by the first form; the two are to be
    made one, by this one, once both are live ([FIRST-ADMIN-WALK-LEADS] (38)). This page's own: the control pressed first is spared only where
    its press says so (`same`: a name, a heading, a jump, by what it is, for a row that closes is drawn again). "Add person" stays where it was

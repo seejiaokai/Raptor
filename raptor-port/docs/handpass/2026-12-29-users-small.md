@@ -49,6 +49,14 @@ One Astra and one fresh Opus, blind to each other and to the walk (medium risk),
 **The host's presses again on the redesign,** phone's engine and desktop: the Delete, the panel, the strip, six waiting requests, the jump on a phone (14 double taps, 10 met a name, none opened), Nova then "Cancel", the name above, the jump beside, "Cancel" twice, the archived name three ways. The first build of it ate "Cancel" and the jump beside: a button held down draws in by 3%, and that had counted as moved. Seen only in the browser; cured, with a test.
 **Lines broken on purpose:** 20 of the new check, 14 noticed; the other 6 give the same answer without them, each covered by another line.
 
+**The redesign read,** by a fresh Astra and a fresh Opus, blind (`report-USERS3-ASTRA.md`, `report-USERS3-OPUS.md`). Opus: no fault in the app, no harm by a second press found, it may go live once its missing tests are in: they are. Astra: nothing let through by the new check; three finds:
+
+| Find | Outcome |
+|---|---|
+| 1: closing the Filter by its button, then a press just below: a request it covered is refused | **real, pressed; live too, older; never guarded.** Filed (40): **this branch's next step, before its pull request** |
+| 2: a name pressed beside the open Filter, then where the panel was: the person above opens instead | the same, 3 of 3 |
+| 3: "Cancel" one pixel above the window's foot needs a second press | true, and left: the check wants proof all round the place; one more press |
+
 **A browser test that fails on his PC only:** `e2e/msq-s2-u6-band.spec.ts`, "F3 Page Up during a jump's run", both forms: it fails here the same with this job taken out, and passed on GitHub on 1099's last commit, on which this branch stands. GitHub's full check of this branch's own pull request settles it.
 
 ## Not walked, and why

@@ -386,6 +386,8 @@ describe('a quick press on another control beside the first', () => {
       await at(545, 243); expect([openRow(), panel()], 'folded, the panel gone').toEqual([null, null])
       await at(557, 223); expect(openRow(), 'where the panel was').toBeNull()
       await at(558, 223); expect(openRow(), 'a third press there').toBeNull()
+      /* (its first pixels: the nearest of the four points lies beside the panel, the next one on it) */
+      await at(551, 223); expect(openRow(), 'at the panel’s edge').toBeNull()
       await later(700); await press(name(RANGER)); expect(openRow(), 'premise').toBe(RANGER)
       await at(545, 243); await at(530, 223)
       expect(openRow(), 'no panel: the name above, as ever').toBe(upper)
@@ -476,6 +478,13 @@ describe('a quick press on another control beside the first', () => {
     expect($('#accArDel')!.textContent, 'premise: still armed').toBe('Tap again to delete Rangerold')
     moved(row('#accArRestore', 100, 70), row('#accArDel', 176, 194), row('#accArCancel', 376, 66))
     await at(350, 518)
+    expect(!!(PEOPLE as any)[RANGER].deleted, 'gone for good').toBe(false)
+  })
+  it('the same on a phone, the armed “Delete” on a line of its own that does not move: its words changed, it is not pressed', async () => {
+    await archivedOpen(); await press($('#accArDel'), 'Delete, once'); await typeIn('#accArCs', 'Rangerold')
+    place([() => $('#accArSave'), 176, 500, 84, 36], [() => $('#accArDel'), 20, 542, 240, 36])
+    await at(200, 534); expect((PEOPLE as any)[RANGER].cs, 'premise: saved').toBe('Rangerold')
+    await at(200, 546)
     expect(!!(PEOPLE as any)[RANGER].deleted, 'gone for good').toBe(false)
   })
   it('a second press on bare ground does not end it: the name that came is not pressed by the third', async () => {
