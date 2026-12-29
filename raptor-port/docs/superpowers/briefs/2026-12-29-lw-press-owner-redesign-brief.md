@@ -1,6 +1,28 @@
 # Whose click is it: the next round, if he says go (chat 648, 29 Dec 26)
 
-**Wait for two things:** what his iPhone says (the page of six double taps: does `click` carry the finger's own number?), and his word. If his iPhone names its clicks, `owner()`'s guess is asked only by made-up clicks, and this may be closed as it stands.
+## His iPhone's answer, and what to build now (29 Dec 26, afternoon; his choice: "fix the gap first")
+
+**Measured on his own iPhone** (iOS 18.7, the test page opened inside the Claude app, not Safari itself; six double taps on the ✕, all six alike):
+
+| | Rounds 1, 3, 5: page busy 0.4 s at the first press | Rounds 2, 4, 6: page busy 0.7 s after the window went |
+|---|---|---|
+| order heard | down ✕, up ✕, down ✕, up ✕, click ✕, window gone | down ✕, up ✕, click ✕, window gone, down day, up day |
+| second press's stamp before it was heard | 296, 276, 268 ms | 632, 622, 616 ms |
+| first click heard after its press's lift | 398, 389, 374 ms (stamped when heard) | 27, 26, 28 ms |
+| second click | none | none |
+| the click's name | kind `mouse`, number -1280703345, -1280703341, -1280703337 | kind `mouse`, number -1280703343, -1280703339, -1280703335 |
+| its press's name | kind `touch`, THE SAME NUMBER | kind `touch`, THE SAME NUMBER |
+
+So each touch has a number of its own and its click carries it, called a mouse's. `names()` in `src/ui/presses.ts` asks for number AND kind, and `byName` in `owner()` asks for a click of kind touch or pen: on his phone the number is thrown away and the guess is asked. The test browser of Safari's kind (number 1, always) does not show this.
+
+**To build (the host's design, not yet built or read):** a click whose number is a waiting finger's or pen's is that press's, whatever kind the browser calls it. The guess stays for a click whose number no press had. It is no fourth mend of the guess: it takes the guess away where the browser says the answer.
+- **Failing test first,** from the table: fingers -11 and -13, clicks of kind `mouse` with those numbers; the "0.7 s apart" and "50 px aside" cases below and the card's; and rounds 2, 4 and 6, where the second press never makes a click and must be given none.
+- **Must stay:** a real mouse beside a finger; a number used again later; the test browser's number 1; a press the app ate or refused; a copy (`samePress`).
+- **Look at every other place that asks a click's kind:** `ageOf` and the line after "passed over" in `presses.ts` (both use `names`); `ui/AskCard.tsx` about lines 171 and 274 (`pointerType` against the press's kind); `gridguard.ts`; `textedit.ts`.
+- **Then:** `main` in first (1099 clashes, in notes alone), a fresh Astra and a fresh Opus on this change alone, the bug check sized by its order, GitHub's full check, his look, his "merge live". If the readers find the same fault again WHERE THE NUMBER IS GIVEN: stop, tell him (D4597).
+- **What is left after it,** for browsers that give no number: the rest of this page, a job of its own, low; say so to him.
+
+## The rest: the guess itself, only if it is taken up later
 
 **What it is:** `raptor-port/src/ui/presses.ts`, `owner()`: which press made a click the browser puts no name to. Why it matters: a click that finds no press is refused by nobody, so it may answer a question card that came up under the finger.
 
