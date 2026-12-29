@@ -77,6 +77,25 @@ The thing: a line of the bell whose part is the information-only mark.
 | P0 | both | the plain-user round, no guide |
 
 ## The walk
+On the frozen `D:/raptor-work/658/build2`, whose app code is that of `feb2c6dbbf`; desktop 1229 Chrome, phone 402 WebKit. Orders V-0f6bd874 (walker one, who signs) and V-1050c23b (walker two, who breaks), each cleared first. Whole reports: `D:/raptor-work/658/reports/`; pictures `658/walk1/`, `658/walk2/`.
+
+**Walker one, a fresh Opus, 29 Dec 26, 23:01 to 23:29: 13 of 13 PASS, no find, signs off;** 565 pictures, no console error, page error or failed request. The host opened 1.4 (phone, Hex) and 1.12 (desktop): as reported.
+
+| Row | What | Size | Result |
+|---|---|---|---|
+| P0 | the plain-user round: file, mark, four people read and tap, the mark off | both | PASS |
+| 1.1 | on, off, on before a look; "Mark all read"; off | phone | PASS |
+| 1.2, 1.3 | a cancel off with no mark; the mark and the cancel crossed four ways | both | PASS |
+| 1.4, 1.5 | Hex switched off under a Yes; switched on alone under a No | both; desktop | PASS |
+| 1.6 | "No OIL earned" on, then off | phone | PASS |
+| 1.7 | whoever filed it named in it and switched off; then everyone off | desktop | PASS |
+| 1.8 | a No, a Wednesday, a Personal, the red box, Saber's own row | desktop | PASS |
+| 1.9 | not answered: the question first, closed, then Yes; the mark and the cancel | phone | PASS |
+| 1.10 | who is told: filed by an admin, the presser named, a second admin, one for himself | desktop | PASS |
+| 1.11 | the setting's words beside the drawing; switched off, Hex cannot change it | both | PASS |
+| 1.12 | the look of the five lines, a long title; no neighbouring button moves | both | PASS |
+
+Recorded, none from this change: the ⓘ stands only on the board, which opens from the small grey date and not from the day's name, its hint a hover a phone does not show; the window the bell opens shows the duty's title below the fold. The longest line leaves "Saber" alone on a second row on a desktop.
 
 ## Carried by a test
 
