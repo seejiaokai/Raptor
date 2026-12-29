@@ -43,11 +43,11 @@ About 90 minutes in all; if time runs out, stop at a finished scenario and mark 
 
 **A1. The year's end stands** (D). JAN, 1.5 s, DEC, 3 s; then, one at a time from there: a group heading folded, unfolded; Manning shut, open; ⚙ → Rearrange the grid → ⇅ Done; the window 250 px narrower, then as wide as before. Again with DEC pressed 80 ms after JAN; again with `slow: 6`. EXPECTED: 31 December whole at the right edge, DEC lit, after every step [D1477]. Then the window 650 px narrower, so that December no longer fits: 1 December clear of the names, DEC lit.
 
-**A2. A month in the middle stands** (D and P). JUN on D, SEP on P, 2 s; the same steps (on P by taps, no window sizes); then an LL placed on a day in view and taken back by Undo, a code that widens its day if you find one, an event added and deleted, a counter added through ⚙. EXPECTED: the month's 1st stays, its month lit; a tap is not a move [the promise].
+**A2. A month in the middle stands** (D and P). JUN on D, SEP on P, 2 s; the same steps (on P by taps, no window sizes); then an LL placed on a day wholly in view and taken back by Undo, that day still wholly in view, a code that widens its day if you find one, an event added and deleted, a counter added through ⚙. EXPECTED: the month's 1st stays, its month lit; a tap is not a move [the promise].
 
 **A3. The other period's people** (D and P). In JAN - DEC 27 post Blade out from 5 Jan 27. Back to JAN - DEC 26, AUG, then View → JAN - DEC 27; then View → 26 again. EXPECTED: Blade's row is there in the first frame that shows January 2027, and the list of people does not change after it [a man's row stands while he is in the squadron: his rule of 19 Aug 26]; 27 opens on its first day, 26 with today in view [D1177: a period lands on its first open date from today, else today, else its first day].
 
-**A4. Opening the war** (`at` 28 Dec 2026; D and P, Chromium and WebKit). The first visit straight after signing in; again after 5 s on the schedule first. EXPECTED: today, 28 December, whole in view at the first sight of the grid and 3 s later, DEC lit [D1177]; on D 31 December whole too. RECORD which day stands first.
+**A4. Opening the war** (`at` 28 Dec 2026; D and P, Chromium and WebKit). The first visit straight after signing in; again after 5 s on the schedule first. EXPECTED: today, 28 December, whole in view at the first sight of the grid and 3 s later [D1177]; on D 31 December whole too; on P DEC lit [D1477: the first month at least half in view, else the one filling most of the screen]. RECORD on D which month is lit (no month was pressed), and on both which day stands first.
 
 **A5. A press before the grid is ready** (D, `slow: 6`). The first visit, DEC pressed as soon as the button shows; Inputs, back, FEB at once. EXPECTED: the pressed month lit from the press on, its days at rest, no undrawn (striped) days once it has landed [D1477].
 
@@ -59,7 +59,7 @@ About 90 minutes in all; if time runs out, stop at a finished scenario and mark 
 
 **A9. A name is a name** (D and P). NOV, ⚙ → Rearrange the grid → ⇅ Done, then at once a press on a man's name; the same after JAN; after NOV, Approvals and the Grid tab at once; after View. On P press the name in the pinned column by its place on the screen. EXPECTED: his window opens every time, never a day's [D1468, a tap on a name opens his window].
 
-**A10. The page's own scroll bar, and frozen dates** (D). Scroll the page down until the dates freeze under the top bar: DEC, a fold, the window narrower. EXPECTED: in every picture each frozen date stands over its own column [the pinned dates row], the last day whole. Then fold every group until the page needs no upright bar; DEC; open what makes the page long again. EXPECTED: as A1.
+**A10. The page's own scroll bar, and frozen dates** (D). Scroll the page down until the dates freeze under the top bar: DEC, a fold, the window 250 px narrower. EXPECTED: in every picture each frozen date stands over its own column [the pinned dates row], the last day whole. Then fold every group until the page needs no upright bar; DEC; open what makes the page long again. EXPECTED: as A1.
 
 **A11. A very wide screen** (`size: {width: 2560, height: 1300}`). Every month button from JAN to DEC and back. EXPECTED: the pressed month lit [D1477], its 1st at the names, or the year's end at the right.
 
