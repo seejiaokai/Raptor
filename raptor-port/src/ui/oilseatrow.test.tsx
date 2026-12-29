@@ -7,6 +7,7 @@
 import { expect, it } from 'vitest'
 import { signInAs, useMsqWorld } from '../test-support/msq-world'
 import { settleWorld } from '../test-support/world'
+import { noRecordAsked } from '../testing/record-rule'
 import { DAYS } from '../engine/data'
 import { INPUTS } from '../engine/inputs'
 import { ensureRowIds } from '../engine/rowids'
@@ -120,6 +121,7 @@ it('D4497 — a SPARE standing by keeps the edge his MAIN earns, on the board an
 })
 
 it('D24 — on SPARE alone he still starts off, and one tap credits him', () => {
+  noRecordAsked('a tap here is its writer alone: the board and the ALL AVAIL window write its line')
   stand(shiftWith({}, { p: '' }))
   setOilDay(SAT)
   expect(figure()).toBe('none')
@@ -165,6 +167,7 @@ it('no OIL address can never earn, even beside a row with no id of its own', () 
 })
 
 it('D24 — with somebody else on the other SPARE the switch still reads part, and one press credits everyone on it', () => {
+  noRecordAsked('a tap here is its writer alone: the board and the ALL AVAIL window write its line')
   const wave = shiftWith()
   wave.formations[0].aircraft[3].p = 'pump'
   stand(wave)

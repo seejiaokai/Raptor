@@ -605,7 +605,8 @@ none.
 (`logAction`) can carry two optional fields. `pl` names the place. Where the displayed `from` and `to` need more detail,
 **`did`** (28 Dec 26, D4597): what the line's step did to each day that is out, by calendar day, on the first line kept of the step
 alone: `at`, each place that changed as `[before, after]` (a row there or not, a part of a box, how many times a person stands on a
-place, who stands in a place on a row that ALL or ALL AVAIL came to or left, since 29 Dec 26, a warning hidden or not), `of`, each list whose lines or order changed, `{ lines, was, now }`: each line once, and the two lists as
+place, who stands in a place on a row that ALL or ALL AVAIL came to or left, a warning hidden or not, and an OIL decision of the
+scheduler's, `o|day`, `o|row|<item>` or `o|man|<person>|<item>`, these two since 29 Dec 26), `of`, each list whose lines or order changed, `{ lines, was, now }`: each line once, and the two lists as
 places in `lines` (for the day's notes also `nid:<di>`, their ids in the same order: two can read the same); and with several plans on the day, `park`, `{ <ticket>: <lineId> }`, for each plan the step set aside the line that had
 put it in ('' none, '?' not known), and `put`, `{ of: <ticket>, base?, vs?, back? }`, the plan it brought in and what that plan already differed by
 from the day that went out (as `at` and `of`): `vs` the issue it was measured against (0 the Original), `back` the same for each older issue it was set aside before, for an

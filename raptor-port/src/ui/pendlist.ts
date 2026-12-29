@@ -394,7 +394,7 @@ function historyFor(di: number) {
   const ver = dayCurVer(di), acts = actsOf(rows, iso, lineOf(rows, iso, active, wall), boundary, ver == null ? undefined : verSeq(String(ver)))
 
   const get = (key: string, value: string) => { const e = facts.get(key); return e?.value === value ? e.row : null }
-  return { di, iso, issued, inputRows, get, facts, own, marks, postings, personDays, posted, filed,
+  return { di, iso, issued, inputRows, whole: boundary >= 0 && wall <= boundary + 1, get, facts, own, marks, postings, personDays, posted, filed,
     hands: handsOf(acts, issued[di], DAYS[di], di, dayActs(rows, iso, active, wall, boundary), r => r.pid ?? r.who) }
 }
 
@@ -524,6 +524,12 @@ function srcOf(h: PendingHistory, key: string, was?: boolean): string {
   const rid = rowIdsOfKey(key).at(-1), at = (days: any[]) => (days[h.di]?.ground || []).find((g: any) => g?.src && String(g.rid || '') === rid)
   return key.startsWith('g:') ? String((at(was ? h.issued : DAYS) ?? at(DAYS))?.src || '') : ''
 }
+/* A MEETING THE APP PUT ON THE PROGRAMME BY ITSELF, as a version went out or was taken back: nobody did it, so nobody is named. Its filing alone
+   differs, no line since the day went out tells of its filing or its days, and those lines are all there */
+function byItself(h: PendingHistory, it: PendItem): boolean {
+  const id = String(inputIdOf(it) || ''), tells = ['record', 'day'].map(f => placeKey(f, id)).concat(placeKey('input', id, 'filed'))
+  return !!id && h.whole && !!it.was && !!it.now && (it.was.acc || '') !== (it.now.acc || '') && !tells.some(k => h.facts.has(k)) && !offDay({ ...it.was, acc: 'g' }) && !offDay({ ...it.now, acc: 'g' })
+}
 function personEdit(h: PendingHistory, it: PendItem): ELogRow | null {
   const u = it.unit!
   if (it.own) return inputEdit(h, it, it.was, it.own, true)
@@ -587,13 +593,15 @@ function editRowOf(
 
   if (it.kind === 'hide') {
     const key = it.jump[0]?.replace(/^warnline:/, '')
-    return key ? h.hands.hide(key, it.entry?.to === 'hidden') : null
+    return (key ? h.hands.hide(key, it.entry?.to === 'hidden') : null) ?? (it.unit ? null : NOBODY)
   }
-  if (it.kind === 'oil' || it.kind === 'warn') return null
+  /* the scheduler's own OIL decisions, where they are all there is to the line (engine/publish.ts `decided`); with another cause beside them, "earlier" */
+  if (it.kind === 'oil') return !it.decided ? NOBODY : it.decided.alone ? h.hands.decided(it.decided.keys) : null
+  if (it.kind === 'warn') return NOBODY
 
   const u = it.unit
   if (!u) {
-    /* The former counting body is available to its tests alone. */
+    /* The former counting body is available to its tests alone, its words as they were: a name nobody knows is left blank. */
     const id = inputIdOf(it)
     if (id) {
       const iso = weekDates(CURWEEK)[di]
@@ -602,9 +610,9 @@ function editRowOf(
         if (!lineNames(r, id)) continue
         if (!iso || rowTouches(r, iso)) return r
       }
-      return null
+      return NOBODY
     }
-    return lastEdit(it.keys || [])
+    return lastEdit(it.keys || []) ?? NOBODY
   }
 
   if (u.aspect === 'who') return personEdit(h, it)
@@ -614,6 +622,7 @@ function editRowOf(
     if (u.item.startsWith('iu:') || (u.aspect !== 'add' && u.aspect !== 'remove')) return by
     /* its row is on every plan or on none (D4781, D4783), so whoever picked one did not put it on or take it off, and is never named. Only a version
        loaded can bring a row its input has no part in: one of an input deleted since (D363), which is theirs who loaded it */
+    if (byItself(h, it)) return NOBODY
     const loaded = h.hands.loaded(u)
     return u.aspect === 'add' && !INPUTS.some((r: any) => String(r?.iid || '') === inputIdOf(it)) ? loaded ?? by : by ?? loaded
   }
@@ -640,7 +649,10 @@ function editRowOf(
 
   return h.hands.unit(u)
 }
-const whoWhen = (r: any): { who: string; when: string } => r ? { who: elogWho(r), when: elogWhen(r.t) } : { who: '', when: '' }
+/* Where nobody can be named the line says "earlier", never nothing (D4780). No name at all only for what NOBODY did: a warning that came or went, what
+   the day earns where no OIL decision differs from the day that went out, and a meeting the app itself put on (byItself). */
+const NOBODY: Stamp = { t: -1 }
+const whoWhen = (r: any): { who: string; when: string } => r === NOBODY ? { who: '', when: '' } : r ? { who: elogWho(r), when: elogWhen(r.t) } : { who: 'earlier', when: '' }
 /* AN INPUT CHANGED SINCE THE DAY WAS ISSUED ([LEAVE-LATE-PUBLISHED], owner D178 — every member input change after
    publishing is pending for the admin): whose and what, then what moved — "Hunter · OL (leave) — filed under
    Unavailable", "… all day → 09:00–12:00", "… Bane → Hunter", "… deleted", "… moved off this day". The issued copy
@@ -817,8 +829,8 @@ function sansTurned(h: PendingHistory, id: string, shown: boolean, person?: stri
    changed; the brief setting, whoever last moved it, from the Logic record itself (engine/rules.ts ruleWhoNow — D4293 T7). A
    warning is nobody's: the change that raised it has its own line. */
 function faceEdit(f: FacePart, h: PendingHistory): Stamp | null {
-  if (f.kind === 'brief') return ruleWhoNow().briefLead ?? null
-  if (f.kind !== 'person') return null
+  if (f.kind === 'brief') return ruleWhoNow().briefLead ?? NOBODY      // (a setting saved before its name was kept: left blank, his word for this one line, D4205, D4293)
+  if (f.kind !== 'person') return NOBODY
   const found: Part<ELogRow>[] = [], add = (r: ELogRow | null | undefined) => { if (r) found.push({ by: r, t: r.t }) }
   for (const m of f.marks || []) {
     const its = m.mark === 'san' ? dayMark(h, f.id, !!m.to) : undefined, posted = m.mark === 'archived' ? postedMark(h, f.id, !!m.to) : undefined
@@ -1142,12 +1154,13 @@ function unitWords(
 
   const jump = it.jump.length > 0
   const by = {
-    ...(edit || inputIdOf(it) ? whoWhen(edit) : { who: 'earlier', when: '' }),
+    ...whoWhen(edit),
     jump,
   }
 
   if (olderWords(it)) {
-    if (it.kind === 'oil' || it.kind === 'warn') return null
+    if (it.kind === 'oil') return { ...pendItemWords(di, { ...it, unit: undefined }), ...whoWhen(edit) }
+    if (it.kind === 'warn') return null
     if (it.kind === 'hide') {
       const e = it.entry!
       const x = hidePending(di).find(v => v.entry.addr === e.addr)

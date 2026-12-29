@@ -975,6 +975,19 @@ function keyedDecisions(ev: OilEvidence): OilDecisions {
  *  Yes given again at another amount is no change to the day (the same rule as publish.ts oilAnsBoundOk, 22 Dec 26). */
 const insSeg = (day: any, i: OilInputEv) => `${i.iid}:${claimWho(i)}:${i.type}:${i.acc}:${standEarns(standIn(day, i)) ? 'y' : 'n'}:${i.win ? i.win.join('-') : ''}:${i.ans == null ? '' : i.ans > 0 ? 1 : 0}`
 
+/** THE DECISIONS THAT DIFFER between two days' evidence, of those the comparison is measured on (keyedDecisions): each under the name the history
+ *  keeps it by (oilDecisionsOf), so "To go out" can say whose they are (D4780, [OIL-DECISION-NAME]) */
+export function oilDecisionsMoved(now: OilEvidence | null | undefined, was: OilEvidence | null | undefined): string[] {
+  const [a, b] = [was, now].map(ev => oilDecisionsOf(ev && ev.earns ? keyedDecisions(ev) : undefined))
+  return [...new Set([...a!.keys(), ...b!.keys()])].filter(k => (a!.get(k) ?? '') !== (b!.get(k) ?? ''))
+}
+/** each decision by itself: the whole day's `day`, an item's `row|<item>`, one person's on an item `man|<person>|<item>` */
+export const oilDecisionsOf = (d: OilDecisions | undefined): Map<string, string> => new Map([
+  ...(d?.blanket ? [['day', '1'] as [string, string]] : []),
+  ...Object.entries(d?.items ?? {}).map(([k, v]): [string, string] => ['row|' + k, String(v)]),
+  ...Object.entries(d?.people ?? {}).map(([k, v]): [string, string] => ['man|' + k, String(v)]),
+])
+
 /** WHEN ONLY THE INPUTS MOVED THE OIL KEY ([LEAVE-LATE-PUBLISHED], D109 / D114's "one act, one change"). A request
  *  edited after publishing moves its own window in the block's input projection, so the OIL comparison reads a change
  *  beside the input comparison's — two items for one edit. This names the inputs whose part of the key moved WHEN

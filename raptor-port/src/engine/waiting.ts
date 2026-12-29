@@ -20,6 +20,7 @@
 import { canonicalDiff, inputRowIds, isPersonAddr, peopleOf } from './canonical'
 import { match, matchLines, type Entry } from './listmatch'
 import { noteText } from './note'
+import { oilDecisionsOf } from './oilev'
 import { isSpecial } from './people'
 import { ridKey, rowIdsOfKey } from './rowids'
 import type { Day, Wave } from './schema'
@@ -30,7 +31,8 @@ import { drawnGround, turnedByHand, waveMatch, type Unit } from './units'
 export type ListDid = { lines: string[]; was: number[]; now: number[] }
 /** `at`: each detail, before and after. `r|<row>` a row on the day ('1') or not (''); `b|<box>|<part>` a part of a box;
  *  `p|<place>|<person>` how many times a person stands on a place; `c|<place>|<cell>` who stands in one cell of it, where a placeholder came to
- *  that cell or left it (two of them can stand on a row at once); `h|<warning>` a warning hidden ('h') or not (''). Of a row that
+ *  that cell or left it (two of them can stand on a row at once); `h|<warning>` a warning hidden ('h') or not (''); `o|<decision>`
+ *  an OIL decision of the scheduler's on the day ('' none; engine/oilev.ts oilDecisionsOf). Of a row that
  *  came or went, the row and the people who stood on it as it did.
  *  `of`: each list whose entries or order moved: rows by their ids, people by theirs, lines and notes by their words; and beside the
  *  notes' words, under `nid:<day>`, the notes' own ids in the same order, for two notes can read the same. */
@@ -132,8 +134,10 @@ const isPublic = (d: Day, blk: string): string => asList(d.npub).includes(blk) ?
 /** WHAT ONE ACT DID TO A DAY, from the day before it and the day after it. Null where nobody could see a difference. */
 export function whatChanged(was: Day, now: Day, di: number): Did | null {
   const diff = canonicalDiff(was, now, di), shown = PUBLIC.filter(k => isPublic(was, k) !== isPublic(now, k))
-  if (!diff.length && !shown.length) return null
+  const [had1, has1] = [was, now].map(d => oilDecisionsOf(d.oild)), decided = [...new Set([...had1!.keys(), ...has1!.keys()])].filter(k => had1!.get(k) !== has1!.get(k))
+  if (!diff.length && !shown.length && !decided.length) return null
   const before = dayAt(was, di), after = dayAt(now, di), at: NonNullable<Did['at']> = {}, of: NonNullable<Did['of']> = {}
+  for (const k of decided) at['o|' + k] = [had1!.get(k) ?? '', has1!.get(k) ?? '']
   const had = rowPaths(was), has = rowPaths(now)
   for (const p of had) if (!has.has(p)) at['r|' + p] = ['1', '']
   for (const p of has) if (!had.has(p)) at['r|' + p] = ['', '1']
@@ -188,6 +192,8 @@ export interface Hands<R> {
   person(u: Unit, place: string, person: string, came: boolean, other?: string): (Act<R> & { doubt?: true }) | null | undefined
   /** who loaded the version that put a whole row on the day, or took it off: for an input's row, which no plan brings (D4781, D363). */
   loaded(u: Unit): R | null
+  /** who pressed the newest of these OIL decisions (engine/oilev.ts oilDecisionsMoved), null where nobody can be named for one of them. */
+  decided(keys: readonly string[]): R | null
   /** whose it is that a warning is hidden, or flagged again. */
   hide(warning: string, hidden: boolean): R | null
 }
@@ -615,6 +621,7 @@ export function handsOf<R>(acts: readonly Act<R>[], issued: Day, live: Day, di: 
       const key = 'r|' + pathsOver(u.item).at(-1), last = whole.filter(x => !x.put && x.did.at?.[key]).at(-1)
       return last?.did.at![key]![1] === (u.aspect === 'add' ? '1' : '') ? last.by : null
     },
+    decided: keys => { const now = oilDecisionsOf(live.oild), its = keys.map(k => one('o|' + k, [], now.get(k) ?? '') ?? null); return its.length ? said(newest(its)) : null },
     hide: (warning, hidden) => {
       const last = whole.filter(x => x.did.at?.['h|' + warning]).at(-1)
       return last?.did.at!['h|' + warning]![1] === (hidden ? 'h' : '') ? last.by : null

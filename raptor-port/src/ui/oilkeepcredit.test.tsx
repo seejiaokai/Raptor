@@ -8,6 +8,7 @@
 import { expect, it } from 'vitest'
 import { signInAs, useMsqWorld } from '../test-support/msq-world'
 import { settleWorld } from '../test-support/world'
+import { noRecordAsked } from '../testing/record-rule'
 import { DAYS } from '../engine/data'
 import { INPUTS } from '../engine/inputs'
 import { ensureRowIds } from '../engine/rowids'
@@ -94,6 +95,7 @@ it('D24 — nobody credited him: two taps store nothing, and off MAIN his SPARE 
 })
 
 for (const credited of [false, true]) it(`D103 — a published day, ${credited ? 'the credit published with it' : 'no credit on it'}: two taps leave 0 pending and the four names`, () => {
+  noRecordAsked('a tap here is its writer alone: the board and the ALL AVAIL window write its line')
   world('sc', { 2: MAN })
   if (credited) tap()
   seat(0, MAN)

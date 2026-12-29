@@ -430,9 +430,9 @@ describe('the names of places', () => {
     const removed = said(() => { wed().waves.shift(); wed().waves[0].intimes.pop() }, () => { wed().waves[1].intimes = ['VL 13:00', 'RU 14:00'] }).find(l => l.includes('RU 14:00'))
     expect(removed![0]).toMatch(/PM.* removed$/)
   })
-  it('a change nobody\'s edit is recorded for says "earlier", and no name for an input\'s', () => {
+  it('a change nobody\'s edit is recorded for says "earlier", an input\'s too (D4780)', () => {
     after(() => { flight().to = '09:10'; rec('one').s = 610 })
-    expect(Object.fromEntries(drawn().map(l => [l.querySelector('.pl-where')!.textContent, l.querySelector('.pl-who')!.textContent]))).toEqual({ 'VL BFM': 'earlier', Dentist: '' })
+    expect(Object.fromEntries(drawn().map(l => [l.querySelector('.pl-where')!.textContent, l.querySelector('.pl-who')!.textContent]))).toEqual({ 'VL BFM': 'earlier', Dentist: 'earlier' })
   })
 })
 

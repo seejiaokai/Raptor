@@ -24,7 +24,7 @@ import { inputProtected, weekLockReason, anyUnreadableWeek } from './quarantine'
 import { rosterIds, dayRuleVals } from './faceattrs'
 import { crewOf, rosterToday, homeUnitOf, withOwnSquadron } from './roster'
 import { UNIT } from './unitview'
-import { oilEvidence, oilEvidenceKey, oilSignKey, oilKeyNoMem, oilDecisionsKey, oilKeyBeforeStand, oilUpgradeMovedMoney, oilMovedInputsOnly, oilRuleShift, oilShiftKey, oilKeptVals, oilValsSame, oilAnsKept, oilAnsAtSign } from './oilev'
+import { oilEvidence, oilEvidenceKey, oilSignKey, oilKeyNoMem, oilDecisionsKey, oilKeyBeforeStand, oilUpgradeMovedMoney, oilMovedInputsOnly, oilDecisionsMoved, oilRuleShift, oilShiftKey, oilKeptVals, oilValsSame, oilAnsKept, oilAnsAtSign } from './oilev'
 import { oilRuleValsNow, dayOilWork, openEndRows } from './oil'
 import { dayEngaged, personBusy } from './avail'
 import { canWork, isAway, isPersonal, dateOrd, inputsFor, placeholderOf } from './inputs'
@@ -255,7 +255,10 @@ export type PendItem = PendUnit & { axis: 'content'|'filing'|'input'|'oil'|'warn
   /* only with the switch on (unitswitch.ts). `unit`: the unit the line is (units.ts), where the count is made of units.
      `own`: the live record of a person's own part of an input (D4540), where the line is that. `face`: the one printed
      thing of the day the line is about (faceparts.ts — D4205); none where nothing names what differs */
-  unit?: Unit, own?: any, face?: FacePart };
+  unit?: Unit, own?: any, face?: FacePart,
+  /* what the day earns: the scheduler's OIL decisions that differ from the day that went out (oilev.ts oilDecisionsMoved), and whether they are all there
+     is to the line: with those it went out with put back, it would not be here */
+  decided?: { keys: string[], alone: boolean } };
 /* WHICH BODY COUNTS ([DRAFT-COUNT-HANDOVER] step 2): the one place that reads the switch (unitswitch.ts). ON, as every
    build ships, both count through units.ts (penditems.ts); OFF, for tests alone, both are the bodies of before, kept whole. Every reader of
    a count comes through here and none asks which one answered. */
@@ -519,17 +522,18 @@ function dayPendingItemsByUnit(sc:any,di:any,weekKey?:any):PendItem[]{di=+di;
     kind,addr:'',jump,keys:[],entry,axis:kind,
     unit:{item:entry.addr,aspect:kind==='warn'?'print':kind,boxes:[],jump,keys:[]}});
   const ev=oilEvidence(di), oilAll=oilDelta(di,snap.d,ev);
-  const oil=oilAll.filter(e=>!e.addr.startsWith('oilrv:'));
-  if(oil.length){
+  const byAnother=new Set<string>(ax.changed.flatMap((c:any)=>
+    [...(c.cut||[]),...(c.now?[c.now]:[])].map((r:any)=>String(inpId(r)))));
+  /* the OIL line of a day, or the line of an input it folds into (`day`: the live one, and the live one with other decisions on it) */
+  const oilLine=(day:any,ev:ReturnType<typeof oilEvidence>,oil:DeltaEntry[]):{oil:DeltaEntry[],into?:PendItem,crowd?:boolean}=>{
+    if(!oil.length)return {oil};
     const w=snap.d.oilev, mem=!!(w&&(w.mem||w.earns));
     const tail=(s='')=>s.slice(s.lastIndexOf('|')+1);
     const crowd=mem&&tail(oil[0].from)!==tail(oil[0].to);
-    const moved=oilMovedInputsOnly(ev,live,w,snap.d,false);
-    const claimsOK=!!moved||(crowd&&oilEvidenceKey(ev,live,false)===oilEvidenceKey(w,snap.d,false));
+    const moved=oilMovedInputsOnly(ev,day,w,snap.d,false);
+    const claimsOK=!!moved||(crowd&&oilEvidenceKey(ev,day,false)===oilEvidenceKey(w,snap.d,false));
     const owners=!claimsOK?null:!crowd?new Set<string>():
-      w.sent?crowdOwners(snap,live,ev,items,changes,ax.same):null;
-    const byAnother=new Set<string>(ax.changed.flatMap((c:any)=>
-      [...(c.cut||[]),...(c.now?[c.now]:[])].map((r:any)=>String(inpId(r)))));
+      w.sent?crowdOwners(snap,day,ev,items,changes,ax.same):null;
     const ids=moved?.iids||[];
     /* D114. Taking a request off or putting it back carries its
        own claim even on a day without a single placeholder.
@@ -541,11 +545,22 @@ function dayPendingItemsByUnit(sc:any,di:any,weekKey?:any):PendItem[]{di=+di;
     const by=[...(owners||[]),...ids];
     const lineOf=(idOfItem:(u:any)=>any)=>
       by.map(id=>items.find(u=>idOfItem(u)===id)).find(Boolean);
-    const first=fold?(lineOf(u=>u.own?.iid&&String(u.own.iid))||
+    const into=fold?(lineOf(u=>u.own?.iid&&String(u.own.iid))||
       lineOf(inputIdOf)||lineOf(u=>u.pp?.from?.iid&&String(u.pp.from.iid))||
       lineOf(u=>u.now?.iid&&String(u.now.iid))):undefined;
-    if(first)first.oilFold=true;
-    else if(!fold||by.length)oil.forEach(e=>items.push(one('oil',e)));}
+    return into?{oil:[],into,crowd}:{oil:!fold||by.length?oil:[],crowd};};
+  const dayOnly=(l:DeltaEntry[])=>l.filter(e=>!e.addr.startsWith('oilrv:'));
+  const earns=oilLine(live,ev,dayOnly(oilAll));
+  if(earns.into)earns.into.oilFold=true;
+  if(earns.oil.length){
+    /* WHOSE IT IS ([OIL-DECISION-NAME], D4780): only where the decisions alone keep the line there. Asked of the day with the decisions it went out with
+       put back, by the very same body, so the line and its name cannot be told apart. What an input's own line then says is no other cause; but who stands
+       behind a placeholder is, for this line says who came and went */
+    const keys=oilDecisionsMoved(ev,snap.d.oilev);
+    const back=keys.length?{...live,oild:snap.d.oilev?.d}:null, evBack=back&&oilEvidence(di,back);
+    const left=back&&evBack?oilLine(back,evBack,dayOnly(oilDelta(di,snap.d,evBack,back))):null;
+    const decided=left?{keys,alone:!left.oil.length&&!left.crowd}:undefined;
+    earns.oil.forEach(e=>items.push({...one('oil',e),...(decided&&{decided})}));}
   oilAll.forEach(e=>{if(e.addr.startsWith('oilrv:'))items.push(one('oil',e));});
   if(sc===SCHED){
     const hides=hidePending(di);
@@ -994,7 +1009,7 @@ function filingDelta(di:any,issuedFil:any):DeltaEntry[]{
    day the money already agreed was unchanged. */
 /* `ev`: the live day's evidence to compare, where a caller reads it another way — the signature's copy of the pending
    comparison reads the answers to questions open at signing as unanswered (pendingKeyAtSign, his D2868) */
-function oilDelta(di:any,issuedDay:any,ev?:any):DeltaEntry[]{
+function oilDelta(di:any,issuedDay:any,ev?:any,day?:any):DeltaEntry[]{
   const w=(issuedDay||{}).oilev;
   /* CAN THE TWO SIDES BE COMPARED ON MEMBERSHIP AT ALL ([OIL-SEATS-CAN-EARN]
      step 9b)? Only where the issued side actually recorded it. A block frozen
@@ -1006,7 +1021,7 @@ function oilDelta(di:any,issuedDay:any,ev?:any):DeltaEntry[]{
      An older EARNING block did record membership, so it is still compared on
      it — that signal is real and predates this step. */
   const mem=!!(w&&(w.mem||w.earns));
-  const now=oilEvidenceKey(ev||oilEvidence(di),DAYS[+di],mem), was=oilEvidenceKey(w,issuedDay,mem);
+  const now=oilEvidenceKey(ev||oilEvidence(di),day||DAYS[+di],mem), was=oilEvidenceKey(w,issuedDay,mem);
   return (now===was?[]:[{addr:`oil:${+di}`,kind:'oil',from:was,to:now} as DeltaEntry]).concat(oilRuleDelta(di,issuedDay));}
 /* …AND THE LOGIC VALUES THE VERSION'S OIL WAS WORKED OUT FROM ([OIL-WORK-START] — owner, D592 (4), 5 Oct 26: "a published
    day keeps the OIL it went out with"). The version keeps them (oilev.ts — the block's `rv`) and its OIL goes on being

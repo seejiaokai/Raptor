@@ -8,8 +8,8 @@
    day, the meetings and the people before the press and after it, and whatever differs is that person's, at that minute. A thing each
    plan has its own copy of is kept by the plan; what the plans share is kept once. Two things are no press of the hand that did them: an
    amendment taken back puts a meeting's filing where it stood, and that is its own maker's again; and what a plan brought is its putter's,
-   but older than what was typed on it. The name AND the time must be the record's. "earlier" (or no name) is right only where the
-   record itself has two answers, and each of those is counted. */
+   but older than what was typed on it. The name AND the time must be the record's. "earlier" is right only where the record
+   itself has two answers, and each of those is counted; no name at all only for what the app did by itself. */
 import { expect, it } from 'vitest'
 import { ACCT, PID, useMsqWorld } from '../test-support/msq-world'
 import { route } from '../test-support/waiting-kit'
@@ -179,7 +179,9 @@ function check(r: Rec, tally: Tally): string[] {
   const bad: string[] = [], lines = said(), lists: Record<List, { from: string | null; to: string | null; got: Said[] }[]> = { it: [], tr: [], dn: [] }
   const hold = (l: Said, w: Want, kind: string, why = w.why ?? '') => {
     tally.names++; tally.kinds[kind] = (tally.kinds[kind] || 0) + 1
-    if (l.who === 'earlier' || !l.who) {
+    /* (no name at all is for what nobody did, and no line of it is ever a blank else) */
+    if (!l.who && w !== BY_ITSELF) bad.push(`${JSON.stringify(l)} is blank, and wants ${w.may.map(m => m.who + ' ' + m.when).join(' or ') || '"earlier"'}`)
+    else if (l.who === 'earlier' || !l.who) {
       if (w.sure || !why) bad.push(`${JSON.stringify(l)} wants ${w.may.map(m => m.who + ' ' + m.when).join(' or ') || 'the reason nobody can be named'}`)
       else { tally.earlier++; tally.why[why] = (tally.why[why] || 0) + 1 }
     } else if (!w.may.some(m => m.who === l.who && m.when === l.when)) bad.push(`${JSON.stringify(l)} wants ${w.may.map(m => m.who + ' ' + m.when).join(' or ') || 'nobody'}`)

@@ -1600,9 +1600,16 @@ history).
     wave says which it touched (`markInTimes`, `markLines`, their last argument), and a new control must too, or lines alike read "earlier".
   - **A row deleted** says only who still stood on it: a person moved off it before is theirs who moved them. A scheduler note's "Make
     public" is told apart from its words, so clearing and typing them again takes nobody's name.
+  - **Lines and placeholders that read the same** (29 Dec 26, D4780, D4782). A wave's lines are followed in groups of words that have to do with each other, so a pair alike never
+    hides who took off the line beside it; a group that can have come in more than 64 ways says "earlier" until its lines read as they went out. A sort keeps lines alike in their own order, and
+    its history line names the In-time lists it moved, by which it is known for a sort; a drag says from where to where. ALL and ALL AVAIL go by the place they
+    stand in on the row: a place emptied stays empty and the others keep theirs. So a control that takes somebody off a row must empty the place, never close it up.
   - **A person deleted** is off their days by the deletion, on any week, open or not: whoever deleted them, or set the posting out that did,
     is named (`pendlist.ts deletedBy`). A posting out that runs by itself writes its seats' history lines with no name (`editlog.ts unsigned`,
     D2808), never that of whoever is signed in as the day turns.
+  - **A posting out** names whoever set the date it runs on, on every day, and counts from that date beside another mark; one with "Delete", on the person's inputs too, though
+    another had moved an input first. Archived by hand: whoever did it. A SANS availability a posting hides or shows again: whoever changed that (29 Dec 26).
+  - **A person in a meeting and elsewhere:** they left the meeting by the earliest of three things that still says so (taken out, the meeting moved or rejected), and came by the newest.
   - **A change saved before its line was given** (words typed in the Traffic window, saved by something else before the box is left) waits for
     its maker's next line; another's change to that day, an Undo or a publish ends the wait.
   - **A new control needs nothing but its history line, in its command.** `src/testing/record-rule.ts`, beside every scheduler test, fails a
@@ -1610,7 +1617,16 @@ history).
   - An input's own facts (a meeting's time, remark, red box, people, days, and its row coming or going) and a person's own part come from the input's lines, never from
     these records or the plan (D4781); a row only a loaded version brought is its loader's: a part deleted, rejected or moved off the day is whoever
     did that, not whoever gave it (`partGone`); one handed on since is whoever handed it on; nobody where no line says who.
-  Pins: `ui/whodid.test.tsx`, `ui/whodid-twohands.test.tsx`, `ui/whodid-doors.test.tsx`, `ui/whodid-random.test.tsx`, `ui/whodid-plans.test.tsx`, `ui/whodid-plans-roads.test.tsx`, `ui/whodid-plans-random.test.tsx`,
+  - **"earlier", never a blank (D4780, built 29 Dec 26).** Where nobody can be named the line says "earlier". No name at all only for what nobody did: a
+    warning that came or went; what the day earns, or who stands behind ALL or ALL AVAIL, where no OIL decision differs from the day that went out; a
+    meeting the app itself put on as a version went out or was taken back (`pendlist.ts byItself`); and the brief setting, for one saved before its name
+    was kept (D4205, D4293).
+  - **"What this day earns" names whoever pressed the OIL decision behind it (29 Dec 26, [OIL-DECISION-NAME]; D4780):** "No OIL earned", an event
+    switched, a person tapped on or off. The decisions stand on the day, so each plan has its own, and the step that changes one keeps it (`did`, `o|`).
+    A name only where the decisions are all there is to the line: with those the day went out with put back it would not be there, asked by the very body that
+    puts it there (`publish.ts oilLine`), or all that is left has an input's own line. Beside another cause, a leave that takes someone out of ALL AVAIL's
+    crowd, "earlier". A Logic change is a line of its own, with no name yet ([OIL-SETTING-HISTORY]).
+  Pins: `ui/whodid-oil.test.tsx`, `ui/whodid-shelves.test.tsx`, `ui/whodid-shelves-random.test.tsx`, `ui/whodid-inputs-people.test.tsx`, `ui/whodid-lines-alike.test.tsx`, `ui/whodid.test.tsx`, `ui/whodid-twohands.test.tsx`, `ui/whodid-doors.test.tsx`, `ui/whodid-random.test.tsx`, `ui/whodid-plans.test.tsx`, `ui/whodid-plans-roads.test.tsx`, `ui/whodid-plans-random.test.tsx`,
   `engine/waiting.test.ts`, `engine/waiting-plans.test.ts`, `ui/marklines.test.tsx`,
   `ui/pendpart.test.tsx`.
 - **A day note's lines follow the note** (28 Dec 26): through a delete or a drag of another, an Undo, a day template and a switch of plans,

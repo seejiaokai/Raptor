@@ -125,7 +125,7 @@ describe('a version loaded is as it was (D363, D98)', () => {
     plainDay(); as('saber', 7); await file(ONE); const { a } = await two(); await publish(); const v0 = version()
     as('hunter', 8); await remove(); as('saber', 9); await load(v0); await type(`ap:${FRI}.0.str`, '05:05'); expect(await amend()).toBe(true); expect(said()).toEqual([])
     as('hunter', 10); await plan(a)
-    expect(said().filter(l => /review/i.test(l.where))).toMatchObject([{ what: 'on the programme → removed', who: '' }])
+    expect(said().filter(l => /review/i.test(l.where))).toMatchObject([{ what: 'on the programme → removed', who: 'earlier' }])
   })
   it('a rejected input comes back with the version that had it, and is then on every plan', async () => {
     plainDay(); as('saber', 7); await file(ONE); const { a } = await two(); await publish(); const v0 = version()
