@@ -9,10 +9,12 @@ import { accept, amend, as, file, FRI, friday, meeting, plainDay, publish, save,
 import { route } from '../test-support/waiting-kit'
 import { slotBar } from '../engine/avail'
 import { DAYS } from '../engine/data'
+import { idsOf } from '../engine/inputs'
 import { dayShownPendCount, daySigned, signShown } from '../engine/publish'
 import { officialWarn, workingWarn } from '../engine/validate'
 import { commitSetDayApproved } from '../state/sched-commit'
 import { setBoardDay } from '../state/view'
+import { applyDrop, setDrag } from './drag'
 import { accCtl } from './html'
 import { writeSign } from './oilsign'
 
@@ -46,6 +48,14 @@ describe('work past midnight beside an accepted meeting', () => {
   })
   it('Friday 00:30, a meeting on Thursday 23:30 to 02:00: the same, the other way', async () => {
     await start(T, T, '23:30', '02:00'); expect(await talk(FRI, '00:30', '01:30')).toMatch(/review/i); expect(clash(FRI)).toHaveLength(1)
+  })
+  it('a man carried from tomorrow’s meeting onto tonight’s item leaves the meeting, so the drag does not say he is at it; one who stays is', async () => {
+    await start(F, F, '00:30', '01:30'); await save({}, 'Review', ['badger', 'pike']); await talk(THU, '23:30', '02:00'); await seat(`a:${THU}.2.0`, '')
+    const r = row(FRI), n = [r.who, ...(r.more || [])].map(String).indexOf('badger'), from = `g:${FRI}.${friday().ground.indexOf(r)}` + (n ? `.x${n - 1}` : ''), to = `a:${THU}.2.+`
+    expect(slotBar('badger', to)).toMatch(/review.*tomorrow/i); expect(slotBar('badger', to, undefined, from)).toBe('')
+    const cell = document.createElement('div'); cell.dataset.fill = to; document.body.append(cell)
+    try { setDrag({ kind: 'slot', key: from }); expect(applyDrop(cell, 0, 0)).toBe(true) } finally { cell.remove() }
+    await settle(); expect(idsOf(meeting())).toEqual(['pike']); expect(clash(THU)).toEqual([])
   })
   it('a daytime item warns of neither neighbour', async () => {
     await start(T, F, '00:30', '01:30'); await put(THU); await talk(THU, '10:00', '11:00'); await talk(FRI, '10:00', '11:00'); expect([clash(THU), clash(FRI)]).toEqual([[], []])

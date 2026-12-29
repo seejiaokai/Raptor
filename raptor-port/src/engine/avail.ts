@@ -514,6 +514,9 @@ function slotBarNow(id:any,key:any,rules?:any,fromKey?:any){
   const fromRow=fromKey!=null?selfKey(fromKey):null;
   const leaves=fromRow!=null&&!rowPlaces(fromRow).some((x:any)=>x.id===id&&x.key!==String(fromKey));
   const selfKeys=[selfKey(key),leaves?fromRow:null];
+  /* …and the input whose row he leaves, for off its row he is out of it on every day (a row an older version brought back is no input's) */
+  const fromG:any=leaves&&/^g:/.test(String(fromKey))?rowRef('g',String(fromKey).slice(2).split('.')):null;
+  const leftInput=fromG&&fromG.src&&!fromG.kept?String(fromG.src):null;
   if(r.sc&&r.scStart!=null&&r.scEnd!=null&&r.di>=0){
     const hit=scSeatHit(r.di,id,r.scStart,r.scEnd,selfKeys);
     if(hit)return `already on ${hit.what} ${hm24(hit.s)}–${hm24(hit.e)}`;
@@ -763,7 +766,7 @@ function slotBarNow(id:any,key:any,rules?:any,fromKey?:any){
     const flying=String(key).indexOf(':')<0;
     /* (`beside`: a neighbouring day's, asked undeferred as the validator's midnight tails ask it: its row is no event of this day) */
     const cand=(dt:any,pred:(x:any)=>boolean,beside?:boolean)=>inputLinesOn(dt).find((x:any)=>
-      !isAway(x)&&(isPersonal(x.type)||goesOnProg(x))&&inpShow(x,dt,undefined,beside)&&x.person===id
+      !isAway(x)&&(isPersonal(x.type)||goesOnProg(x))&&inpShow(x,dt,undefined,beside)&&x.person===id&&!(leftInput&&leftInput===String(x.iid))
       &&!(canWork(x.type)&&!flying)&&pred(x));
     const iHit=(x:any,shift:number)=>{const w2=inpWin(x);
       return !!w2&&overlap(r.slotStart,r.slotEnd,w2[0]+shift,w2[1]+shift);};

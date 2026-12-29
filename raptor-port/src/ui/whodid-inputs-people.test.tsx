@@ -189,6 +189,22 @@ describe('a meeting of several days', () => {
     as('hunter', 8); await (last === 'move last' ? time() : move()); as('saber', 10); await (last === 'move last' ? move() : time())
     one(/Review/, 'Saber'); expect(said()).toHaveLength(1); as('hunter', 11); await plan(a); one(/Review/, 'Saber')
   })
+  /* the last read, 29 Dec 26: moving the first day alone turns "till <date>" on or off, and nobody was asked who moved it */
+  const TF = { start: '2026-07-16', end: '2026-07-17' }, F = { start: '2026-07-17', end: '2026-07-17' }
+  const out = async (days: object, row = FRI) => { plainDay(); as('saber', 7); await file(['badger']); await save(days); if (!rows(row)) { await accept('x'); await put(row) } await publish() }
+  const again = async (di: number) => { await accept('x'); await put(di) }
+  it('its first day moved from Friday to Thursday: whoever moved it', async () => { await out(F); as('hunter', 8); await save(TF); one(/Review/, 'Hunter') })
+  it('…and from Thursday to Friday', async () => { await out(TF); as('hunter', 8); await save(F); one(/Review/, 'Hunter') })
+  it.each(['the day last', 'the time last'])('its time changed by one, its first day by another, in one line (%s): the newest', async last => {
+    await out(F); const day = () => save(TF), time = () => save({ sTime: '09:30' })
+    as('hunter', 8); await (last === 'the day last' ? time() : day()); as('saber', 9); await (last === 'the day last' ? day() : time()); one(/Review/, 'Saber'); expect(said()).toHaveLength(1)
+  })
+  it('rejected and put back where it stood changes nothing: the row then brought to Friday by its dates is theirs who changed those', async () => {
+    await out(TF, 3); as('hunter', 8); await again(3); expect(said()).toEqual([]); as('saber', 10); await save(F); one(/Review/, 'Saber')
+  })
+  it('…and its row moved by one, its time changed by another, then rejected and put back there by the first: still the other', async () => {
+    await out(TF); as('hunter', 8); await again(3); as('saber', 9); await save({ sTime: '09:10' }); one(/Review/, 'Saber'); as('hunter', 10); await again(3); one(/Review/, 'Saber')
+  })
   it('…and a true conflict on the day that keeps no row still warns', async () => {
     plainDay(); as('saber', 7); await file(['badger']); await save({ start: '2026-07-16', end: '2026-07-17' }); if (!rows(3)) { await accept('x'); await put(3) }
     await seat(`a:${FRI}.2.0`, 'badger'); await save({ sTime: '10:00', eTime: '11:00' }); await publish()

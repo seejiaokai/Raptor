@@ -423,10 +423,12 @@ function inputEdit(
   if (before !== after && (!was || id !== oldId)) {
     found.push(h.get(placeKey('day', after ? oldId : id), after ? '' : '1'))
   }
-  /* (accepted then and now, but its row came to this day or left it: put on a day again is a filing of its own) */
-  if (whole && ((was?.acc || '') !== (now.acc || '') || (was && (it.kind === 'add' || it.kind === 'delete')))) {
+  if (whole && (was?.acc || '') !== (now.acc || '')) {
     found.push(h.get(placeKey('input', id, 'filed'), now.acc || ''))
   }
+  /* (accepted then and now, but its row came to this day or left it: theirs whose act moved the row, by a filing or by its dates. Its last
+     filing cannot say: rejected and put back where it stood, it moved nothing) */
+  else if (was && (it.kind === 'add' || it.kind === 'delete')) found.push(h.hands.loaded(u))
 
   /* A new record can supply the new side of a matched change. The
      disappearance of its predecessor cannot supply the new words. */
@@ -451,6 +453,10 @@ function inputEdit(
       const x = inputSpanIso(was), y = inputSpanIso(now)
       if (x && y && x[1] !== y[1]) {
         found.push(h.get(placeKey('input', id, 'endDate'), y[1]))
+      }
+      /* (one day prints no "till", several do: the first day moved alone turns it on or off) */
+      if (x && y && x[0] !== y[0] && tillShown(was) !== tillShown(now)) {
+        found.push(h.get(placeKey('input', id, 'startDate'), y[0]))
       }
       if (tillShown(was) !== tillShown(now)) {
         found.push(h.get(placeKey('input', id, 'till'),

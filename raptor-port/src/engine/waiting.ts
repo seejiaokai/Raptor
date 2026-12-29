@@ -190,7 +190,7 @@ export interface Hands<R> {
   /** the act by which a person came to a place, or left it (`other`: who the line says left it, or came, for them). null: changed since
    *  with no record. undefined: no act here tells of it. `doubt`: it is one of several people's, and this is the newest it can be. */
   person(u: Unit, place: string, person: string, came: boolean, other?: string): (Act<R> & { doubt?: true }) | null | undefined
-  /** who loaded the version that put a whole row on the day, or took it off: for an input's row, which no plan brings (D4781, D363). */
+  /** whose act put a whole row on the day, or took it off: a filing, a change of its dates, a version loaded. For an input's row, which no plan brings (D4781, D363). */
   loaded(u: Unit): R | null
   /** who pressed the newest of these OIL decisions (engine/oilev.ts oilDecisionsMoved), null where nobody can be named for one of them. */
   decided(keys: readonly string[]): R | null
