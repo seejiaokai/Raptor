@@ -365,6 +365,8 @@ for (const kind of ['touch', 'pen'] as const) it(`a press off the card (${kind})
   act(() => { fireEvent.pointerDown(s, P(kind, 7, { buttons: 1 })); fireEvent.pointerUp(s, P(kind, 7, { buttons: 0 })) })
   clock += 500
   act(() => { vi.advanceTimersByTime(500) })
+  /* (the mouse press a browser makes of a tap, just before its click: refused too, so a text box takes no caret) */
+  if (kind === 'touch') act(() => { expect([fireEvent.mouseDown(s, { detail: 1, clientX: 10, clientY: 10 }), fireEvent.mouseUp(s, { detail: 1, clientX: 10, clientY: 10 })]).toEqual([false, false]) })
   act(() => { s.dispatchEvent(named(7)) })
   expect(log).toEqual(['cancel'])
   act(() => { fireEvent.pointerDown(s, P(kind, 8, { buttons: 1 })); fireEvent.pointerUp(s, P(kind, 8, { buttons: 0 })); s.dispatchEvent(named(8)) })

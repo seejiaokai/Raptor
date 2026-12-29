@@ -229,14 +229,17 @@ describe('the card, a press the app ate, and other orders', () => {
     expect(s.pressed()).toBe(0)
   })
   /* (the page stood still for a second: he tapped, saw nothing and tapped again; the browser names neither click. The second reads of 29 Dec 26) */
-  it('two taps lifted 0.7 s apart, heard in one moment, the clicks not named: the second does not answer the card the first one raised', async () => {
-    let clock = 1750
+  for (const [say, second, hears] of [['0.7 s apart, heard in one moment', 1700, [1750, 1750]], ['0.25 s apart, the second heard a second late', 1250, [1000, 2000]]] as const)
+  it(`two taps lifted ${say}, the clicks not named: the second does not answer the card the first one raised`, async () => {
+    let clock = 0
     const now = vi.spyOn(performance, 'now').mockImplementation(() => clock)
     try {
       const log: string[] = []
       render(<Asks log={log} />)
-      for (const [id, made] of [[3, 1000], [4, 1700]] as const) for (const t of ['pointerdown', 'pointerup'])
+      for (const [id, made, hear] of [[3, 1000, hears[0]], [4, second, hears[1]]] as const) for (const t of ['pointerdown', 'pointerup']) {
+        clock = hear
         await send(by('del'), Object.defineProperty(ptr(t, 100, 100, id), 'timeStamp', { value: made }))
+      }
       clock += 5
       await send(by('del'), clickAt(100, 100))
       expect(log).toEqual(['ask'])

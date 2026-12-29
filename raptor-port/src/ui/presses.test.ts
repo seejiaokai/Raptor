@@ -122,6 +122,12 @@ describe('of several that wait near an unnamed click', () => {
     tap(3, 10, { made: 1000 }); tap(4, 10, { made: 1700 })
     expect([click(), click()]).toEqual([3, 4])
   })
+  /* (the third reads: the page busy a second over the first tap's lift, so the second is heard late; the first click went to the second press) */
+  it('a double tap, its second half heard a second late: both wait, the older first', () => {
+    tap(3)
+    clock = 2000; tap(4, 10, { made: 1250 })
+    expect([click(), click()]).toEqual([3, 4])
+  })
   it('lifted 0.5 s apart but heard a second apart: the older made no click, for its click would have been heard by then', () => {
     tap(3)
     clock = 2000; tap(4, 10, { made: 1500 })

@@ -13,7 +13,7 @@
    nothing: then, and where the name is one no press had, it is a press at the click's own place, made before it and still waiting for a click: a best
    guess. Of several: the one whose lift the click is stamped with; the one that went down on what is clicked; one lifted before one still down; the
    nearest; and of what is left the OLDEST, for clicks come in the order of their presses, but never one whose lift was heard over 0.6 s before the last
-   of them (a long press that made none).
+   of them and which went down half a second or more before it (a long press that made none).
    A CLICK SENT ON AS A COPY is its press's own (`samePress`: ui/textedit.ts leaves a schedule box first).
    A PRESS THAT WILL MAKE NO CLICK is never given a later one's: one the app ate as it landed (`ate`), one lifted far from
    where it went down, a mouse's once anything else is pressed (its click comes with its lift, or never), one a later click has passed over.
@@ -62,8 +62,10 @@ const KEEP = 16
 const KEEP_MS = 8000
 /* a finger may slide this far and still make a click; and a click lies this near its press */
 const CLICK_PX = 32
-/* two presses waiting together: their lifts were HEARD within this. Never asked of when they were made: a page that stood still hears both at once */
+/* two presses waiting together: their lifts were HEARD within this (a page that stood still hears both at once, however far apart they were made)… */
 const TOGETHER_MS = 600
+/* …or they went down within this, a double tap's two halves, the second heard late by a page busy with the first */
+const DOUBLE_MS = 500
 
 let ring: Press[] = []
 let count = 0
@@ -132,8 +134,9 @@ function owner(e: MouseEvent): Press | null {
   prefer(p => p.up !== null)
   prefer(p => away(p, e) <= 2)
   prefer(p => p.primary)
-  const last = Math.max(...of.map(p => p.up === null ? -Infinity : p.heard))
-  prefer(p => p.up !== null && last - p.heard <= TOGETHER_MS)
+  const latest = (at: (p: Press) => number) => Math.max(...of.map(p => p.up === null ? -Infinity : at(p)))
+  const heardLast = latest(p => p.heard), madeLast = latest(p => p.down)
+  prefer(p => p.up !== null && (heardLast - p.heard <= TOGETHER_MS || madeLast - p.down < DOUBLE_MS))
   return of[0] ?? null
 }
 function click(e: MouseEvent): void {
@@ -155,7 +158,9 @@ function mouse(e: MouseEvent): void {
   if (!ring.some(p => p.refused && p.click !== 'heard')) return
   const last = ring.at(-1)
   if (last?.kind === 'mouse' && last.click !== 'heard' && !last.refused) return
-  if (owner(e)?.refused?.(e)) { e.stopPropagation(); e.preventDefault() }
+  /* (a finger's the app ate waits for no click, so `owner` passes it over: asked by itself while nothing newer has gone down) */
+  const p = owner(e) ?? (last?.eaten && last.click !== 'heard' && away(last, e) <= CLICK_PX ? last : null)
+  if (p?.refused?.(e)) { e.stopPropagation(); e.preventDefault() }
 }
 if (typeof window !== 'undefined') {
   window.addEventListener('pointerdown', down, true)
