@@ -136,6 +136,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [EVENT-WINDOW-LEADS] — making a public holiday, twenty-six small things the holiday warning's walk and reads met: an Off day named PH stays one, a refusal that outlives its cause, Save just out of sight on a phone with Other… and a range (chat 623, 28 Dec 26).
 - [PH-MOVE-IMPORT-WARNS] — the same green words before a public holiday is moved, imported or made by a preset (his D4744); answered, four small things to draw, then build.
 - [PH-PUBLISH-AGAIN-BELL] — a line on the schedulers' bell once a published day has become a public holiday (his D4745); to draw, then build.
+- [CHANGES-LIST-JUMPS] — the list of changes, open and scrolled, jumps to its top when a person is put on a line it already names; to fix.
 - [HOLIDAY-SIDEWAYS-MORE] — a phone on its side, or the form dragged low: the form's messages end on a whole line, with "2 more" (his D4746, D4748); to draw, then build.
 - [OWN-ROW-PHONE-LINE] — a phone tap on one's own row on Admin → Users shows why it does not open (his D4221).
 - [ASTRA-LOOK-BACK-FAULTS] — 21 real faults the Astra look-back proved by failing tests: six on OIL (three built 28 Dec 26, pull request 1087, waiting for his "merge live"; left: [AWARD-EDIT-STALE-DAYS], [CUT-INPUT-OIL-DOUBLE], [LW-SILENT-DROPS]), ten on the published record, five on accounts and shared inputs (one now the build of D4239); fixed on the multi-squadron batch, OIL first, each chat started on his word.
@@ -4920,6 +4921,11 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 **What:** the green words come before the save and are gone with the window; whoever saves may not be the one who publishes. After it: "Thu 16 Jul is now a public holiday. Publish it again so the crew earn OIL.", a tap opening that day.
 **To do:** drawn with [PH-MOVE-IMPORT-WARNS] and shown to him, with two things put to him: how several days read, and whether the one who saved it gets it too. Then red first.
 **Where:** OIL — `state/notices.ts`, `leavewar/sync.ts holidayTodo`, `state/accounts.ts adminLineAudience` (the line B10's way), `raptor-port/docs/notifications-register.md` (B10a).
+
+### [CHANGES-LIST-JUMPS] The list of changes jumps to its top as the schedule changes behind it (30 Dec 26, chat 660) — OPEN, to fix
+**What:** on a computer, Edit Schedule, a day's board, about eight changes on the day, the list of changes open on it and scrolled about 60 down: put another person on a line that already has an entry in the list, or Undo it: the list goes to its top, though it grew longer. In other presses it moves by 31 to 56, which keeps the same lines in view. Older than pull request 1092 (the same on the build before it), dragged or not.
+**Likely cause, not proved:** the entry changed goes to the top as the newest, and Chrome's own scroll anchoring follows it there.
+**Where:** Scheduler — `ui/ChangesWindow.tsx` (`useListPlace`, `.cw-body`); the walker's script and pictures `D:/raptor-work/660/walk/outx/` (`x3u.mjs`).
 
 ### [HOLIDAY-SIDEWAYS-MORE] A phone on its side, or the form dragged low: the Holidays form's messages end on a whole line, with "2 more" (his D4746, D4748) (29 Dec 26, chat 639) — OPEN, to draw first, then build
 **What:** the messages scroll inside their own space there (built in pull request 1092), and the green line is cut through its middle with nothing to say more follows. With it, [EVENT-WINDOW-LEADS] (23): Save pressed again after a swipe shows nothing new.

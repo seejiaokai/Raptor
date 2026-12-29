@@ -135,6 +135,15 @@ scroll bar came; no holiday was saved wrong, lost or doubled in ten hurried path
 | W3 | w | OLDER. The Leave War on a computer whose scroll bars take room: a window dragged to the right edge has its last 15 px under the page's scroll bar; every button stays whole but the cross's edge | filed, [HOLIDAY-SIDEWAYS-MORE] |
 | W4 | w | A phone, Chrome: the form at its very lowest, a swipe on the 7 or 8 px of it left drags the window instead | filed there |
 
+**The short re-walk of the two cures (chat 660)** (`00d62c6082`, order x, a fresh Opus on his PC, thinking high, 29 Dec 26, 23:49 to 00:17): **3 of 3 scenarios, the jump cured, NOT SIGNED OFF for the keys.** 488 pictures, no error in the page. Report `parts/2026-12-30-holiday-warning-walk-660-x.md`; pictures
+`D:/raptor-work/660/walk/outx/`. No press moved the form in six rounds on two tall phones and in the iPhone's engine; the input window, the list of changes on a phone and the ALL AVAIL window kept what was scrolled to.
+
+| # | Found by | What | Disposition |
+|---|---|---|---|
+| X1 | x, twice | NEW, W2's cure by half: arrow DOWN brings a date out, arrow UP does not, in a form with little room (700 high dragged to 450; 440 high) | the fix failed once, so a fresh Fable redesigns it (D4340) |
+| X2 | x, three worlds; the host on both builds | OLDER: Edit Schedule, the board, the list of changes open and scrolled: a person put on a line that already has an entry throws the list to its top. The same to the pixel on `a7a7cb2ffb`, before the shared cure | filed, [CHANGES-LIST-JUMPS] |
+| X3 | x, twice | A date tapped just above the buttons is taken, and the green line that comes covers it | as he ruled: "a message covers the lowest dates until he swipes up" (D4741) |
+
 **Turned, for D4503:** the words (D4740 for D4215); the room under the form's calendar (D4741); the event window's room when silent (D4742); the refusal's sentence where the dates make two parts (D4741).
 
 ## 7. The drawing beside the build
