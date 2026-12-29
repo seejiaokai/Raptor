@@ -137,6 +137,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [PH-MOVE-IMPORT-WARNS] — the same green words before a public holiday is moved, imported or made by a preset (his D4744); answered, four small things to draw, then build.
 - [PH-PUBLISH-AGAIN-BELL] — a line on the schedulers' bell once a published day has become a public holiday (his D4745); to draw, then build.
 - [CALENDAR-KEYS-UNSEEN] — on a computer, the arrow keys can put the calendar's cursor on a date out of sight in the input window and the other forms with it; to fix.
+- [CALENDAR-CUT-LOW-WINDOW] — two Leave War calendars run out of sight in a low window, where nothing scrolls; to press, then fix.
 - [CHANGES-LIST-JUMPS] — the list of changes, open and scrolled, jumps to its top when a person is put on a line it already names; to fix.
 - [HOLIDAY-SIDEWAYS-MORE] — a phone on its side, or the form dragged low: the form's messages end on a whole line, with "2 more" (his D4746, D4748); to draw, then build.
 - [OWN-ROW-PHONE-LINE] — a phone tap on one's own row on Admin → Users shows why it does not open (his D4221).
@@ -5008,8 +5009,14 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 ### [CALENDAR-KEYS-UNSEEN] The arrow keys put the calendar's cursor on a date nobody can see (30 Dec 26, chat 660) — OPEN, to design once for every form, then build
 **What:** on a computer, in a form with little room (a low browser window, or a window dragged low), Tab to the dates, then the arrows past what shows: the form does not scroll, and Enter takes a date out of sight. Older, live, in every form that holds this calendar and scrolls: the Holidays form (there the messages cover dates too, D4741), the input window, the Leave War's date sheets, the OIL question's days. Cause: the calendar moves its cursor with the browser's own scroll off (`ui/DateCal.tsx`), and the browser takes what is behind a stuck foot for in sight.
 **Tried in the Holidays form alone and taken out of pull request 1092 (30 Dec 26):** a first cure (arrow down only) and a fresh Fable's redesign, FB-11 (`raptor-port/docs/superpowers/plans/2026-12-29-holiday-form-window-design.md`; the code and its tests at commit `2d7e9c9aef`): walked, every arrow stop whole in sight, held arrows and month edges too. What it still missed, for the design to answer: (1) a cursor that comes from outside the form's own box: Tab from the window's cross, or after a press on a word; (2) a thing taller than the room (the month and year lists): its top was shown, not the row picked; (3) an arrow held and repeating while a date is pressed with the mouse: the form moves under the button and the press misses.
+**Designed 30 Dec 26 (chat 669), twice, blind; the plan:** `raptor-port/docs/superpowers/plans/2026-12-30-calendar-keys-plan.md`.
 **To do:** one listener for every window with this calendar, not four handlers a form; by D4597 a fresh Opus and a fresh Astra, both on extra thinking, each design it blind; red first.
 **Where:** app-wide — `ui/DateCal.tsx`, `ui/kbscroll.ts`, `ui/floatwin.ts`.
+
+### [CALENDAR-CUT-LOW-WINDOW] Two calendars run out of sight where nothing scrolls (30 Dec 26, chat 669) — OPEN, small
+**What:** met by the design of [CALENDAR-KEYS-UNSEEN], read in the code, not pressed; both on a computer. (1) Leave War, the OIL tracker, a browser window about 440 high, "Range": the calendar's last weeks are cut off and nothing scrolls. (2) Leave War, "New leave war", its window dragged low by its title: the dates below the screen's foot cannot be reached, by the wheel or by the keys. No scroll can cure either, so they are not part of that job.
+**To do:** press both first; then a cure drawn if it shows (D1625), red first.
+**Where:** the Leave War — `leavewar/ui/OilTracker.tsx`, `leavewar/ui/WarSheet.tsx`, `ui/floatwin.ts`.
 
 ### [CHANGES-LIST-JUMPS] The list of changes jumps to its top as the schedule changes behind it (30 Dec 26, chat 660) — OPEN, to fix
 **What:** on a computer, Edit Schedule, a day's board, about eight changes on the day, the list of changes open on it and scrolled about 60 down: put another person on a line that already has an entry in the list, or Undo it: the list goes to its top, though it grew longer. In other presses it moves by 31 to 56, which keeps the same lines in view. Older than pull request 1092 (the same on the build before it), dragged or not.
