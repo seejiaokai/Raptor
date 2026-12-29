@@ -406,7 +406,8 @@ export function HolidayForm({ line, year, onClose }: {
      has been in this opening: the empty space under the dates, so the last of them can be swiped out from under it. It only grows, and growing there moves nothing.
      Read whenever the message's own height changes, not when the form is drawn: a phone turned draws nothing anew (29 Dec 26). ui/scheduler/23-days.css `.hol-form`.
      With it, the two things only the form's OWN WINDOW knows and the style cannot ask: `--left`, the room it leaves above the buttons (it is held shorter the lower
-     it is dragged), which says how much may be said on a low screen; and `--bar`, the room the browser keeps in it for a scroll bar. No message changes either */
+     it is dragged), which says how much may show before what is said scrolls inside itself (`data-tight` while it does: his D4746, D4748); and `--bar`, the room the browser
+     keeps in it for a scroll bar. No message changes either */
   const form = useRef<HTMLDivElement>(null), room = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
     const f = form.current, r = room.current
@@ -419,6 +420,7 @@ export function HolidayForm({ line, year, onClose }: {
       put(body, '--bar', body.offsetWidth - body.clientWidth)
       if (body.clientHeight) put(f, '--left', Math.max(0, body.clientHeight - foot.offsetHeight))
       if (r.offsetHeight > tallest) { tallest = r.offsetHeight; put(f, '--room', tallest) }
+      r.toggleAttribute('data-tight', r.scrollHeight > r.clientHeight + 1)
     }
     fit()   // before the first paint
     const ro = new ResizeObserver(fit)

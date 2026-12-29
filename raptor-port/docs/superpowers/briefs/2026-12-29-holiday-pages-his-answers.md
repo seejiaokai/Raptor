@@ -25,3 +25,18 @@ answer with Fable's opinion and the chat's view of each of Fable's ideas: **"All
 "merge live". He was told that anything new on screen is drawn for him before it is built.
 
 Recorded as D4744 to D4747. Fable's opinion whole: `D:/raptor-work/639/mock/fable-opinion.md`.
+
+# His answer to the question of the evening (chat 660)
+
+**His exact words, 29 Dec 26, about 22:15, to chat 660: "A".** Answering, with its picture (`raptor-port/docs/mock/2026-12-29-holiday-dragged-low/question.png`: A a style laid over the running app, B the app as it was), word for word:
+
+> **Question 1.** You add a holiday on a computer and drag the form down near the foot of the screen to see the Leave War behind it. You press Save for 4 Jan 28, a day already published. No leave period covers 2028 yet, so the holiday waits and the form has three things to tell you. There is no longer room for all of them and the form.
+>
+> You ruled that on a computer and an upright phone every message stays in sight, and that on a phone on its side the messages scroll. Dragged this low, a computer has no more room than that phone. A would change your ruling for this case.
+>
+> - **A (recommended).** The messages scroll there too, with the reason Save did not save shown first. A row of the form stays in reach, or part of one at the very foot. The cost: you scroll to the other messages and to the "Create the 2028 leave period" button. As on the phone, they would end on a whole line with a small mark ("2 more"); that is not built yet, so not pictured.
+> - **B.** Leave it as it is now. The messages fill the form: you can reach no box or date, and the green line about the published day is out of sight, until you drag the form back up.
+>
+> It happens only when the form is dragged low and a message shows, mostly while a holiday waits. A would also cover an upright phone with the form dragged low. Everywhere else the form stays as it is.
+
+Told beside it: the "2 more" mark comes later. Recorded as D4748.

@@ -155,27 +155,21 @@
    foot and what is said hangs above them, over the form, taking no room in it: so nothing moves as it comes, goes or wraps anew, a phone turned among it. The space
    under the dates (`.hol-gap`) is 52px, or the tallest message there has been (`--room`, set by HolidaysPanel.tsx), so the last dates can be swiped out from under it.
    What it takes past 52px is left out of the form's own height (the margin below), so the window keeps its size: the one difference from D706.
-   `--most`: the most that may be said where it scrolls inside itself (below), worked out from `--left`, the room the form's OWN window leaves above the buttons
-   (HolidaysPanel.tsx), never from the screen: dragged low, the window is far shorter than the screen (29 Dec 26). The form keeps one row, 64px, while 56 are left for
-   what is said; then 44, a row of dates, as long as that leaves what is said its 30, one whole line: a refusal nobody can read is none, so lower still the form gives way */
-.holwin .hol-form{--hold:max(52px,var(--room,0px));margin-bottom:calc(52px - var(--hold));
-  --most:max(30px,min(56px,calc(var(--left,120px) - 44px)),calc(var(--left,120px) - 64px))}
+   WHERE IT DOES NOT FIT IT SCROLLS INSIDE ITSELF: a phone held sideways (his D4746), a form dragged low (his D4748; e2e/leavewar.spec.ts, "held sideways", "dragged low").
+   `--most`: the most that may show, worked out from `--left`, the room the form's OWN window leaves above the buttons (HolidaysPanel.tsx), never from the screen: dragged
+   low, the window is far shorter than the screen (29 Dec 26). A whole window never comes near it. The form keeps one row, 64px, while 56 are left for what is said; then
+   44, a row of dates, as long as that leaves what is said its 30, one whole line: a refusal nobody can read is none, so lower still the form gives way. The space under
+   the dates is no more than `--most` either, or a tall message from upright would leave it all blank */
+.holwin .hol-form{--most:max(30px,min(56px,calc(var(--left,1000px) - 44px)),calc(var(--left,1000px) - 64px));
+  --hold:max(52px,min(var(--room,0px),var(--most)));margin-bottom:calc(52px - var(--hold))}
 .holwin .hol-gap{height:var(--hold)}
 .holwin .hol-foot{position:sticky;bottom:0;z-index:1;background:var(--panel)}
-.holwin .hol-room{position:absolute;left:0;right:0;bottom:100%;background:var(--panel)}
+.holwin .hol-room{position:absolute;left:0;right:0;bottom:100%;display:flex;flex-direction:column;gap:8px;max-height:var(--most);overflow-y:auto;background:var(--panel)}
 .holwin .hol-room:not(:empty){border-top:1px solid var(--edge);padding-top:9px}
-.holwin .hol-room > *{margin:0;overflow-wrap:anywhere}
-.holwin .hol-room > * + *{margin-top:8px}
-/* A PHONE HELD SIDEWAYS: a holiday kept waiting said more than the whole form is tall, so no box and no date could be reached. There what is said takes part of the
-   form and scrolls inside itself, why Save did not save first and whole (e2e/leavewar.spec.ts, "held sideways", "dragged low"). The space under the dates is no more
-   than `--most` either, or a tall message from upright would leave it all blank */
-@media (max-height:500px){
-  .holwin .hol-form{--hold:max(52px,min(var(--room,0px),var(--most)))}
-  .holwin .hol-room{display:flex;flex-direction:column;gap:8px;max-height:var(--most);overflow-y:auto}
-  .holwin .hol-room > *{flex:none}
-  .holwin .hol-room > * + *{margin-top:0}
-  .holwin .hol-room > .every-err{order:-1}
-}
+.holwin .hol-room > *{flex:none;margin:0;overflow-wrap:anywhere}
+/* why Save did not save stands first where they do not all fit (`data-tight`, HolidaysPanel.tsx), and always on a phone held sideways; else the published day does */
+.holwin .hol-room[data-tight] > .every-err{order:-1}
+@media (max-height:500px){.holwin .hol-room > .every-err{order:-1}}
 /* a holiday that waits for a leave period: what is kept, and the way to make the period */
 .hol-wait{padding:9px 11px;border:1px solid rgba(229,168,59,.45);border-radius:10px;background:rgba(229,168,59,.08)}
 .hol-waiting{margin:0 0 8px;font-size:12.5px;line-height:1.4;color:var(--ink)}

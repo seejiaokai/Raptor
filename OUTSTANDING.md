@@ -136,7 +136,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [EVENT-WINDOW-LEADS] — making a public holiday, twenty-six small things the holiday warning's walk and reads met: an Off day named PH stays one, a refusal that outlives its cause, Save just out of sight on a phone with Other… and a range (chat 623, 28 Dec 26).
 - [PH-MOVE-IMPORT-WARNS] — the same green words before a public holiday is moved, imported or made by a preset (his D4744); answered, four small things to draw, then build.
 - [PH-PUBLISH-AGAIN-BELL] — a line on the schedulers' bell once a published day has become a public holiday (his D4745); to draw, then build.
-- [HOLIDAY-SIDEWAYS-MORE] — a phone on its side: the form's messages end on a whole line, with "2 more" (his D4746); to draw, then build.
+- [HOLIDAY-SIDEWAYS-MORE] — a phone on its side, or the form dragged low: the form's messages end on a whole line, with "2 more" (his D4746, D4748); to draw, then build.
 - [OWN-ROW-PHONE-LINE] — a phone tap on one's own row on Admin → Users shows why it does not open (his D4221).
 - [ASTRA-LOOK-BACK-FAULTS] — 21 real faults the Astra look-back proved by failing tests: six on OIL (three built 28 Dec 26, pull request 1087, waiting for his "merge live"; left: [AWARD-EDIT-STALE-DAYS], [CUT-INPUT-OIL-DOUBLE], [LW-SILENT-DROPS]), ten on the published record, five on accounts and shared inputs (one now the build of D4239); fixed on the multi-squadron batch, OIL first, each chat started on his word.
 - [OIL-UNANSWERED-NOTE-OVERRIDE] — the publish note says "nobody on it earns OIL" for an unanswered input a scheduler switched a man on for; reword only where true, drawn first.
@@ -4921,9 +4921,9 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 **To do:** drawn with [PH-MOVE-IMPORT-WARNS] and shown to him, with two things put to him: how several days read, and whether the one who saved it gets it too. Then red first.
 **Where:** OIL — `state/notices.ts`, `leavewar/sync.ts holidayTodo`, `state/accounts.ts adminLineAudience` (the line B10's way), `raptor-port/docs/notifications-register.md` (B10a).
 
-### [HOLIDAY-SIDEWAYS-MORE] A phone on its side: the Holidays form's messages end on a whole line, with "2 more" (his D4746) (29 Dec 26, chat 639) — OPEN, to draw first, then build
+### [HOLIDAY-SIDEWAYS-MORE] A phone on its side, or the form dragged low: the Holidays form's messages end on a whole line, with "2 more" (his D4746, D4748) (29 Dec 26, chat 639) — OPEN, to draw first, then build
 **What:** the messages scroll inside their own space there (built in pull request 1092), and the green line is cut through its middle with nothing to say more follows. With it, [EVENT-WINDOW-LEADS] (23): Save pressed again after a swipe shows nothing new.
-**And the form dragged low on a computer (walk u, chat 652, new with 1092):** with under about 300 px of it left (its top at 396 or lower in a window 700 high), a waiting holiday's messages fill it and no box or date can be reached until it is dragged up. Recommended, for him to say: there too the messages scroll inside their own space, as on a phone on its side; his D4741 and D4746 now say every message stays in sight on a computer.
+**And the form dragged low on a computer or an upright phone:** he chose that its messages scroll there too, the reason first (his D4748, 29 Dec 26); built in pull request 1092, but for the same mark, "2 more", which is to stand there as well.
 **To do:** a small drawing shown to him, then red first; with [PH-MOVE-IMPORT-WARNS].
 **Where:** OIL — `ui/HolidaysPanel.tsx`, `ui/scheduler/23-days.css` (`.hol-room`).
 
