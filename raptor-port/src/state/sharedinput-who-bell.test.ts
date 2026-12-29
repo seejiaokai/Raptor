@@ -3,7 +3,7 @@
    docs/superpowers/plans/2026-12-28-shared-input-who-plan.md §4, §6.8). His rulings: D4663 — ALL AVAIL or ALL off it,
    whoever put it there: every scheduler of the squadron; someone a scheduler added off it: that scheduler alone, naming only
    the people he added; the person taken off, those in it and its filer as today; when a scheduler takes them off, nobody
-   anew. D4664 — "Deleted, with only Outlaw in it". D4665 — the person it was first filed for may do it too. D4490 — nobody
+   anew. D4664 — "Deleted, with only Outlaw in it". D4760 — everyone named in it may do it too. D4490 — nobody
    reads two lines for one press. D4668 (his "6A") — ALL AVAIL is named beside a count, never counted as a person; and a
    scheduler taken off by the very save reads on that one line whom of his it took off, and ALL AVAIL.
    The world and the doors: test-support/shareddelete-bell-kit.ts. */
@@ -41,7 +41,7 @@ describe('ALL AVAIL or ALL taken off by a member who may: every scheduler is tol
     expect(lines().map(n => n.to).sort()).toEqual([HUNTER, SABER].sort())
     expect(lines()[0]).toMatchObject({ iid: iid(), by: RANGER, u: 'u142', what: [{ k: 'sqinp', iid: iid(), ids: [AVAIL], c: 'off' }] })
   })
-  it('by Hex, whom it was first filed for alone (D4665): the same; Ranger, who filed it, reads today’s line', () => {
+  it('by Hex, named in it (D4760): the same; Ranger, who filed it, reads today’s line', () => {
     filed('ranger', [HEX]); added('ranger', [OUTLAW, AVAIL])
     expect(people('hex', [HEX, OUTLAW])).toBe(true)
     expect([told(SABER), told(HUNTER), told(RANGER), told(HEX)]).toEqual([[`${OFF} · Hex`], [`${OFF} · Hex`], [`${OFF} · Hex`], []])
@@ -99,7 +99,7 @@ describe('ALL AVAIL or ALL taken off by a member who may: every scheduler is tol
   })
 })
 
-describe('someone a scheduler added, taken off by the one it was first filed for (D4663, D4665)', () => {
+describe('someone a scheduler added, taken off by one named in it (D4663, D4760)', () => {
   it('Hex takes off Outlaw, whom Saber added: Saber alone, of his own man; Ranger as its filer, as today', () => {
     filed('ranger', [HEX]); added('saber', [OUTLAW]); added('hunter', [TALLY])
     expect(people('hex', [HEX, TALLY])).toBe(true)
@@ -223,7 +223,7 @@ describe('a scheduler taken off by the very save reads it all on his one line (D
     expect(people('ranger', [HEX])).toBe(true)
     expect(his()).toEqual(['You were taken off, Outlaw taken off · Ranger'])
   })
-  it('its filer himself, taken off by the one it was first filed for: the same one line', () => {
+  it('its filer himself, taken off by one named in it: the same one line', () => {
     filed('saber', [HEX]); added('saber', [SABER, OUTLAW, AVAIL])
     expect(people('hex', [HEX])).toBe(true)
     expect([his(), told(HUNTER)]).toEqual([['You were taken off, Outlaw, ALL AVAIL taken off · Hex'], [`${OFF} · Hex`]])

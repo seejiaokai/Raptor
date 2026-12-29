@@ -629,29 +629,33 @@ describe('the List, the month and the opened day naming an input of people AND a
     expect(said.join(' | ')).toContain(`Input deleted for ${cs(a)} and ALL AVAIL`)
   })
 
-  /* D755 (3): "he may always withdraw himself"; D757: "ALL AVAIL stays when anyone leaves" */
-  it('THE OPENED DAY, a member who is in it but did not file it presses Delete: "Take yourself out of this input?" — and ALL AVAIL and the other man stay', async () => {
+  /* D755 (3): "he may always withdraw himself"; D757: "ALL AVAIL stays when anyone leaves". TURNED BY HIS D4760 (29 Dec 26): he may delete it for
+     everyone, so the key asks him that first, naming whom it goes for, with "Take only me out" beside it (D4347); until then it asked
+     "Take yourself out of this input?". */
+  it('THE OPENED DAY, a member who is in it but did not file it presses Delete: asked for everyone in it (D4760); "Take only me out" — and ALL AVAIL and the other man stay', async () => {
     const a = others()[0]
     const r = await putMixed([member, a, 'allavail'], { date: LBL })
     await as('member')
     await openDay()
     await pressDelete(r.iid)
-    expect($('[data-testid="idy-ask"]')?.textContent).toContain('Take yourself out of this input?')
-    expect($('[data-testid="idy-del-yes"]')?.textContent).toBe('Take me out')
-    await click($('[data-testid="idy-del-yes"]'))
+    expect($('[data-testid="idy-ask"]')?.textContent).toContain(`Delete this input for 2 people and ALL AVAIL?${cs(a)}, ALL AVAIL and you`)
+    expect($('[data-testid="idy-del-yes"]')?.textContent).toBe('Delete')
+    expect($('[data-testid="idy-del-me"]')?.textContent).toBe('Take only me out')
+    await click($('[data-testid="idy-del-me"]'))
     expect(said.join(' | ')).toContain('Your name is off this input. ALL AVAIL still counts you when you are free.')
     expect(idsOf(live(r.iid))).toEqual([a, 'allavail'])
     expect(card(r.iid)?.querySelector('[data-testid="idy-who"]')?.textContent, 'the card follows').toBe(`${cs(a)}, ALL AVAIL`)
   })
 
-  it('THE OPENED DAY, a member who is NOT in it presses Delete: refused, naming who filed it — nothing changes', async () => {
+  /* TURNED BY HIS D4761 (29 Dec 26): the refusal names who can, the one named in it; an admin who filed it is "an admin", not named (it named Saber) */
+  it('THE OPENED DAY, a member who is NOT in it presses Delete: refused, naming who can (D4761) — nothing changes', async () => {
     const r = await putMixed([others()[0], 'allavail'], { date: LBL })
     await as('member')
     await openDay()
     const was = world(); said.length = 0
     await pressDelete(r.iid)
     expect($('[data-testid="idy-ask"]'), 'no question is asked').toBeNull()
-    expect(said.join(' | ')).toContain(`Only ${cs(admin)} — who filed it — or an admin can delete this for everyone`)
+    expect(said.join(' | ')).toContain(`Only ${cs(others()[0])} or an admin can delete this input.`)
     expect(world()).toBe(was)
   })
 

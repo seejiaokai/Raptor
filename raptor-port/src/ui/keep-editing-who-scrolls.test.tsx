@@ -135,7 +135,7 @@ const sheet = (f: string) => readFileSync(join(SRC, 'ui', 'scheduler', f), 'utf8
 
 /* THE ROLL-CALL OF ROWS STUCK TO A FOOT: the fault was found in one window and stood in a second. A new rule fails this until its window is
    listed and, where "Discard what you typed?" can name that window (a row of ui/guard.ts with `form`), measured in a case below */
-it('D3413: every row stuck to the foot of a box that scrolls, in every stylesheet of the app, is one of these five', () => {
+it('D3413: every row stuck to the foot of a box that scrolls, in every stylesheet of the app, is one of these six', () => {
   const sheets: string[] = []
   const walk = (dir: string) => { for (const f of readdirSync(dir, { withFileTypes: true })) { if (f.isDirectory()) { if (f.name !== 'node_modules') walk(join(dir, f.name)) } else if (f.name.endsWith('.css')) sheets.push(join(dir, f.name)) } }
   walk(SRC)
@@ -146,6 +146,7 @@ it('D3413: every row stuck to the foot of a box that scrolls, in every styleshee
   }
   expect(sheets.length, 'the premise: the stylesheets were found').toBeGreaterThan(30)
   expect(stuck.sort()).toEqual([
+    '.ac-lose',                     // the warning before a delete (D4761, drawing 9): "Your unsaved changes will be lost." under names that scroll: a question card, no form, no box in it
     '.docviewbox > .airpop-foot',   // a paper shown: no form
     '.holwin .hol-foot',            // the holiday window: a form, its message and its buttons (his D4741), measured below
     '.inped-win > .airpop-foot',    // the Input window on the Inputs page: a form, measured below

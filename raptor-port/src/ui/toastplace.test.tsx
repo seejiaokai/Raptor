@@ -10,8 +10,8 @@
    buttons is e2e/inputs-batch2.spec.ts. */
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { toast, clearToast } from './toast'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { toast, toastAt, toastShowing, hushToast, clearToast, pressCounts } from './toast'
 import { FloatWin } from './FloatWindow'
 import { _resetFloatWins } from './winorder'
 import { ChangesWindow } from './ChangesWindow'
@@ -187,5 +187,119 @@ describe('D828 — on a phone the passing note takes the screen’s width, less 
       toast('on a desktop', undefined)
       expect(frames.pop()).toEqual([{ transform: 'translateX(-50%) translateY(8px)' }, { transform: 'translateX(-50%)' }])
     } finally { (HTMLElement.prototype as any).animate = realAnimate }
+  })
+})
+
+/* THE NOTE AFTER "KEEP THEM" ON A DESKTOP (his D4761, drawing 10a; the walks of 29 Dec 26): at 1229 wide its foot place lay over the "Delete" of the very
+   window it speaks of. It stays at the foot and goes sideways to stand 12 clear of that window; every other note's place is as it was. jsdom measures nothing,
+   so the boxes are ours; the real ones: e2e/inputs-shared-delete.spec.ts. */
+describe('D4761 — on a desktop the note after "Keep them" stands at the foot, clear of its own window', () => {
+  const WORDS = 'Cinch, Drifter and Tally are picked again. Nothing is saved yet.'
+  const sized = (el: HTMLElement, left: number, top: number, w: number, h: number) => {
+    const r = { left, top, right: left + w, bottom: top + h, width: w, height: h, x: left, y: top, toJSON: () => '' }
+    el.getBoundingClientRect = () => r; el.getClientRects = (() => [r]) as any
+  }
+  const real = { w: window.innerWidth, h: window.innerHeight }
+  const screen = (w: number, h: number) => { Object.assign(window, { innerWidth: w, innerHeight: h }) }
+  afterEach(() => { screen(real.w, real.h) })
+  /** the note, 396 by 37, on a screen 1229 by 900 with its window standing here: how far it is moved off the middle */
+  const at = async (left: number, top: number, w: number, h: number, say: () => void = () => toastAt(WORDS, { under: () => document.querySelector<HTMLElement>('.win-bar'), edge: 'left', below: 'self', title: true }, 'ok')) => {
+    asPhone(false); screen(1229, 900); await openWin()
+    sized(document.querySelector<HTMLElement>('.floatwin')!, left, top, w, h); sized(document.querySelector<HTMLElement>('.win-bar')!, left, top, w, 45)
+    toast('first', 'ok'); sized(face(), 416.5, 837, 396, 37)
+    say()
+    expect([face().dataset.at, face().style.left, face().style.bottom], 'at the foot').toEqual(['foot', '50%', '26px'])
+    return face().style.transform
+  }
+  it('its window at the right, over the place: moved left, 12 clear of it', async () => { expect(await at(784, 97, 428, 779)).toBe('translateX(calc(-50% + -40.5px))') })
+  it('…at the left: moved right', async () => { expect(await at(17, 97, 428, 779)).toBe('translateX(calc(-50% + 40.5px))') })
+  it('its window clear of the place, beside it or above it: not moved', async () => {
+    expect(await at(824.5, 97, 400, 779), 'by 12').toBe('translateX(-50%)')
+    expect(await at(400, 97, 428, 700)).toBe('translateX(-50%)')
+  })
+  /* until 29 Dec 26 a window half a pixel beside the place left the note there, looking stuck to it (that day's walk, at 1229 wide) */
+  it('nearer to its window than 12, beside it or under it: moved, 12 clear', async () => {
+    expect(await at(813, 97, 400, 779), 'the window at its right').toBe('translateX(calc(-50% + -11.5px))')
+    expect(await at(16, 97, 400, 779), 'at its left').toBe('translateX(calc(-50% + 11.5px))')
+    expect(await at(784, 97, 428, 735), 'its foot 5 above the note').toBe('translateX(calc(-50% + -40.5px))')
+  })
+  it('room on neither side: as before', async () => { expect(await at(400, 97, 428, 779)).toBe('translateX(-50%)') })
+  it('any other note over the same window: as before', async () => { expect(await at(784, 97, 428, 779, () => toast('Input updated', 'ok'))).toBe('translateX(-50%)') })
+  it('it rises into the place it has, never from the middle', async () => {
+    const frames: any[] = [], had = (HTMLElement.prototype as any).animate
+    ;(HTMLElement.prototype as any).animate = function (k: any) { frames.push(k); return {} }
+    try { await at(784, 97, 428, 779) } finally { (HTMLElement.prototype as any).animate = had }
+    expect(frames.pop()).toEqual([{ transform: 'translateX(calc(-50% + -40.5px)) translateY(8px)' }, { transform: 'translateX(calc(-50% + -40.5px))' }])
+  })
+})
+
+/* A NOTE THAT GOES AT HIS NEXT PRESS (`tillPress`; D4761, the redesign of 29 Dec 26): the note after "Keep them" alone. What it says is over, or something
+   opens under it, only by a press or a key of his. In the window itself: ui/sharedinput-keeps-off.test.tsx. */
+describe('D4761 — the note after "Keep them" stays till he next presses or types, or its time is up; every other note stays its time', () => {
+  const NOTE = 'Outlaw and Tally are picked again.'
+  const up = () => toastShowing()?.msg ?? null
+  const raise = (tillPress = true, kind: 'ok' | 'blocked' = 'ok') => { toastAt(NOTE, { under: () => null, edge: 'left', below: 'self', title: true, tillPress }, kind); expect(up(), 'the premise').toBe(NOTE) }
+  const pointer = (type: string, pointerType: string, pointerId = 1) => document.body.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerType, pointerId, isPrimary: true }))
+  const other = (type: string) => document.body.dispatchEvent(new Event(type, { bubbles: true, cancelable: true }))
+  const key = (type: string, repeat = false) => document.body.dispatchEvent(new KeyboardEvent(type, { key: 'Enter', bubbles: true, cancelable: true, repeat }))
+  const press = () => pointer('pointerdown', 'mouse')
+  afterEach(() => { vi.useRealTimers(); vi.restoreAllMocks() })
+
+  it('a mouse or a pen down, a key, what a phone types without one: each ends it, faded at once', () => {
+    for (const [name, end] of [['mouse', press], ['pen', () => pointer('pointerdown', 'pen')], ['key', () => key('keydown')], ['dictation', () => other('input')]] as const) {
+      raise(); end(); expect([up(), face().style.opacity], name).toEqual([null, '0'])
+    }
+  })
+  it('a finger: at its lift, never as it goes down, for it may be a scroll', () => {
+    raise(); pointer('pointerdown', 'touch'); expect(up(), 'down').toBe(NOTE)
+    pointer('pointerup', 'touch', 2); expect(up(), 'another finger’s lift').toBe(NOTE)
+    pointer('pointerup', 'touch'); expect(up(), 'its own').toBeNull()
+  })
+  it('it stays through a scroll, by finger or wheel, a turn of the phone, the end of the press that raised it, and that key held', () => {
+    raise()
+    pointer('pointerup', 'touch'); pointer('pointerup', 'mouse'); other('mouseup'); other('click'); key('keyup'); key('keydown', true)
+    pointer('pointerdown', 'touch'); pointer('pointercancel', 'touch'); pointer('pointerup', 'touch')
+    other('wheel'); other('scroll'); window.dispatchEvent(new Event('resize'))
+    expect(up()).toBe(NOTE)
+  })
+  /* Enter held on "Keep them": the keys go back to "Save", and the next repeat presses it. A pointer's own click carries its count and follows its down */
+  it('a click a key makes, held or not, ends it: something was pressed; a pointer’s own click does not', () => {
+    const click = (detail: number) => document.body.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail }))
+    raise(); click(1); expect(up(), 'a pointer’s').toBe(NOTE)
+    key('keydown', true); click(0); expect(up(), 'the held key’s').toBeNull()
+  })
+  it('the press goes on to what it is on, nothing of it taken', () => {
+    const heard: string[] = [], hear = (e: Event) => { heard.push(e.type) }
+    document.body.addEventListener('pointerdown', hear); document.body.addEventListener('keydown', hear)
+    try {
+      raise(); expect(press()).toBe(true)
+      raise(); expect(key('keydown')).toBe(true)
+      expect([up(), heard]).toEqual([null, ['pointerdown', 'keydown']])
+    } finally { document.body.removeEventListener('pointerdown', hear); document.body.removeEventListener('keydown', hear) }
+  })
+  it('a note raised since stays, of the same words too; an ordinary note and a "Blocked:" one stay', () => {
+    raise(); toast('Another note', 'ok'); press(); key('keydown'); expect(up()).toBe('Another note')
+    raise(); toast(NOTE, 'ok'); press(); expect(up()).toBe(NOTE)
+    raise(false); press(); key('keydown'); expect(up()).toBe(NOTE)
+    raise(false, 'blocked'); press(); key('keydown'); expect(up()).toBe(NOTE)
+  })
+  it('a finger’s drag that changes something as it goes (`pressCounts`) ends it, and no other note', () => {
+    raise(); pointer('pointerdown', 'touch'); pressCounts(); expect(up(), 'before the lift').toBeNull()
+    raise(); toast('Another note', 'ok'); pressCounts(); expect(up(), 'one raised since').toBe('Another note')
+    raise(false); pressCounts(); expect(up(), 'an ordinary one').toBe(NOTE)
+  })
+  it('it listens only while it shows: nothing is left on the window after a press, its time, another note, a sign-out or a hush', () => {
+    raise(false)                                                    // (the one listener every such note shares, for the screen's size, is put on once)
+    const on = new Set<string>(), add = window.addEventListener.bind(window), rem = window.removeEventListener.bind(window)
+    const ids = new Map<unknown, number>(), id = (t: string, f: unknown) => { if (!ids.has(f)) ids.set(f, ids.size); return t + ids.get(f) }
+    vi.spyOn(window, 'addEventListener').mockImplementation((t: string, f: any, o?: any) => { on.add(id(t, f)); add(t, f, o) })
+    vi.spyOn(window, 'removeEventListener').mockImplementation((t: string, f: any, o?: any) => { on.delete(id(t, f)); rem(t, f, o) })
+    vi.useFakeTimers()
+    for (const [name, end] of [['a press', press], ['its time', () => { vi.advanceTimersByTime(20_000) }], ['another note', () => toast('Another note', 'ok')], ['a sign-out', clearToast], ['a hush', hushToast]] as const) {
+      raise(); expect(on.size, name + ': the premise, it listens').toBeGreaterThan(0)
+      end(); expect([...on], name).toEqual([])
+      clearToast()
+    }
+    raise(); raise(); press(); expect([...on], 'raised twice').toEqual([])
   })
 })

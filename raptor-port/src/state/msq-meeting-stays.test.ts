@@ -92,7 +92,9 @@ describe('controls — the same on both sides of the fix', () => {
     sits(iid, 'u149', 'u142', 'Kestrel still in it')
   })
 
-  it("a forged take-out that stamps another squadron (u: 'u142') is refused by the gate; the bare take-out passes", () => {
+  /* TURNED BY HIS D4760 (29 Dec 26): everyone named in it changes it for everyone, so what it says he may write, also as he leaves; until then his
+     take-out could change nothing else. Where it was filed stays nobody's to write, by any edit he may make now. */
+  it("a forged take-out that stamps another squadron (u: 'u142') is refused by the gate, its words changed with it or not (D4760); the bare take-out passes", () => {
     const iid = file('u149', '149 forged', ['allavail'])
     expect(setPeople(iid, ['allavail', PID.osprey])).toBe(true)
     signInAs('osprey')
@@ -101,11 +103,25 @@ describe('controls — the same on both sides of the fix', () => {
     expect(holds(byIid(iid), PID.osprey), 'rolled back: he is still in it').toBe(true)
     expect(byIid(iid).u, 'the stamp it was filed with').toBe('u149')
     sits(iid, 'u149', 'u142', 'after the refused forgery')
-    /* a squadron that is not one at all, and his take-out with something else changed beside it */
+    /* a squadron that is not one at all, and either stamp under an edit he may make: as he leaves, and as he stays */
     expect(writeInputsBatch(() => { const r = byIid(iid); out(r); r.u = 'u999' }), 'a made-up squadron refused').toBe(false)
-    expect(writeInputsBatch(() => { const r = byIid(iid); out(r); r.remarks = 'mine now' }), 'his take-out never changes what it says').toBe(false)
+    for (const u of ['u142', 'u999']) for (const leaves of [true, false]) {
+      expect(writeInputsBatch(() => { const r = byIid(iid); if (leaves) out(r); r.remarks = 'mine now'; r.u = u }), `${u}, ${leaves ? 'leaving' : 'staying'}`).toBe(false)
+    }
+    /* …and with its stamp taken off (no door does it) it is still his squadron's while he is named, and he cannot leave it to be read by its filer's */
+    expect(writeInputsBatch(() => { const r = byIid(iid); out(r); r.remarks = 'mine now'; delete r.u }), 'none, leaving').toBe(false)
+    expect(writeInputsBatch(() => { delete byIid(iid).u }), 'none, staying').toBe(true)
+    sits(iid, 'u149', 'u142', 'with no stamp')
+    expect(writeInputsBatch(() => { const r = byIid(iid); out(r); r.remarks = 'mine now' }), 'then leaving it with none').toBe(false)
+    expect(writeInputsBatch(() => { byIid(iid).u = 'u149' }), 'his own squadron’s put back').toBe(true)
+    expect([byIid(iid).u, byIid(iid).remarks, holds(byIid(iid), PID.osprey)], 'nothing of them kept').toEqual(['u149', '149 forged', true])
+    expect(writeInputsBatch(() => { byIid(iid).remarks = 'at 0900' }), 'what it says is his to change (D4760)').toBe(true)
+    expect(writeInputsBatch(() => { const r = byIid(iid); out(r); r.remarks = 'mine now' }), 'also as he leaves (D4760)').toBe(true)
+    sits(iid, 'u149', 'u142', 'after both')
+    signInAs('saber'); expect(setPeople(iid, ['allavail', PID.osprey]), 'put back').toBe(true); signInAs('osprey')
     expect(writeInputsBatch(() => { const r = byIid(iid); out(r) }), 'the bare take-out, nothing else written, passes').toBe(true)
     expect(holds(byIid(iid), PID.osprey)).toBe(false)
+    expect(writeInputsBatch(() => { byIid(iid).remarks = 'once more' }), 'and out of it, nothing of it is his (D4760)').toBe(false)
   })
 
   it('a stamp is never his to write while he stays in it, nor on an input that still names a man', () => {
