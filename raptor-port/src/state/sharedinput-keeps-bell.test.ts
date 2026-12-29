@@ -417,6 +417,7 @@ describe('put back on the programme, filed under Unavailable, or its days or kin
   it('one who earns on one day of a run alone, that day gone: he reads it, the others and its filer the date (the re-walk’s find 13)', () => {
     duty({ [SAT]: 1, [SUN]: 1 }, TWO); tap(HEX); expect(move(SAT)).toEqual([['Now Sat 18 Jul, which earns no OIL · Saber'], ['Now Sat 18 Jul · Saber'], ['Now Sat 18 Jul · Saber']])
     duty({ [SAT]: 1, [SUN]: 1 }, TWO, [HEX, OUTLAW, RANGER]); tap(RANGER); expect(move(SAT), 'whoever filed it, named in it, his own ended').toEqual([['Now Sat 18 Jul · Saber'], ['Now Sat 18 Jul · Saber'], ['Now Sat 18 Jul, which earns no OIL · Saber']])
+    expect(move(SUN), 'and his own come back, though the others earned all along').toEqual([['Now Sun 19 Jul · Saber'], ['Now Sun 19 Jul · Saber'], ['Now Sun 19 Jul, so it earns OIL again · Saber']])
   })
   it('a new date whose answer is still waited for says nothing of OIL', () => {
     duty({ [SAT]: 0 }); tap(HEX); byHand(r => { r.date = 'Jul 25' }); expect(three()).toEqual(all('Now Sat 25 Jul · Saber'))

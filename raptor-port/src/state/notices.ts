@@ -596,7 +596,10 @@ export function common(b: any, a: any, him: string, quiet = false, filed = false
   const out = changesOf(b, a, him)
   if (quiet) return out
   const { part, noil } = oilTold(b, a), whose = filed ? '' : him
-  const when = out.find(p => p.k === 'when'), ends = !(noil || (!part && (lostTold(b, a, whose) || lostTold(b, a, him)))) ? undefined : oilAsks(a.type) ? when : out.find(p => p.k === 'kind')
+  /* its new days or kind: whoever filed it reads it where it is anybody's OIL, and where it is his own, named in it, though others earned
+     or still earn (D4767, D4768) */
+  const byDays = (told: (b: any, a: any, whose: string) => boolean): boolean => told(b, a, whose) || (filed && told(b, a, him))
+  const when = out.find(p => p.k === 'when'), ends = !(noil || (!part && byDays(lostTold))) ? undefined : oilAsks(a.type) ? when : out.find(p => p.k === 'kind')
   if (ends && (ends.k === 'when' || ends.k === 'kind')) ends.noil = true
   /* the mark taken off on an answer (ui/reqdoor.ts unmark, D816), where a Yes had stood before the mark: that it earns again is told
      with the answer, which alone ("OIL answered") leaves him with the "earns no OIL" he read before (D4763). A cancel taken off the
@@ -605,7 +608,7 @@ export function common(b: any, a: any, him: string, quiet = false, filed = false
   if (stands && (back.k === 'uncx' || back.k === 'on' || back.k === 'unav')) back.oil = stands
   const info = infoTold(b, a, whose), again = stands ? back : part && info && !info.on && earnsFor({ ...b, info: false }, whose) ? info : null
   /* its new days bring it back: on the date itself, unless another part of this line says so already, or an end of it (D4762) */
-  if (when?.k === 'when' && !ends && !again && (part || !info) && backTold(b, a, whose)) when.oil = 'again'
+  if (when?.k === 'when' && !ends && !again && (part || !info) && byDays(backTold)) when.oil = 'again'
   const oil = again ?? part ?? ends ?? info ?? (when?.k === 'when' && when.oil ? when : null)
   if (!oil) return out
   const lead: NoticePart[] = [...(when && when !== oil ? [when] : []), oil, ...(again && part ? [part] : [])]
