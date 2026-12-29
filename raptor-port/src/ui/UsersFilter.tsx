@@ -16,7 +16,7 @@
    - The line over the list: "Showing 1 of 61 · Clear" — Clear takes every tick off. */
 import { eatPress, onQuestionInFront } from './AskCard'
 import { eatSecondPress } from './stoodthere'
-import { pressOf, pressesBefore, type Press } from './presses'
+import { pressNow, pressOf, pressesBefore, pressesOn, refuse, type Press } from './presses'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { escCloses } from './sheetfocus'
 import { screenBox } from './kbscroll'
@@ -45,11 +45,11 @@ const HALF_MS = 500, SPOT_PX = 24
 const shut = new WeakMap<Press, number>()
 let keys = 0
 if (typeof window !== 'undefined') window.addEventListener('keydown', e => { if (!e.repeat) keys++ }, true)
-/* the press that shut the panel, on whose spot and inside whose half second `e` goes down */
-const shutHere = (e: PointerEvent): Press | undefined => {
+/* does `e` go down on the spot, and inside the half second, of a press that shut the panel? */
+const shutHere = (e: PointerEvent): boolean => {
   const now = pressOf(e)
-  return now ? pressesBefore(now).find(p => shut.get(p) === keys && p.kind === now.kind && p.button === now.button
-    && now.down - (p.up ?? p.down) <= HALF_MS && Math.hypot(now.x - p.x, now.y - p.y) < SPOT_PX) : undefined
+  return !!now && pressesBefore(now).some(p => shut.get(p) === keys && p.kind === now.kind && p.button === now.button
+    && now.down - (p.up ?? p.down) <= HALF_MS && Math.hypot(now.x - p.x, now.y - p.y) < SPOT_PX)
 }
 function Funnel() {
   return (
@@ -89,9 +89,9 @@ export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) =
      `beside`: the panel is open and the press is outside it: it shuts the panel. `first`: it is on a spot that presses nothing yet (above). Either way
      it is eaten whole; a press beside starts a half second of its own, but the right button's. (A press on a question raised in front by the keys is that
      question's: it shuts the panel and is heard. Heard on the window, before anything on the page, the top bar's own among it; a press on a spot that
-     presses nothing goes no further on the window either, so a card or a window come up since never takes it for a press off it. What the eating of that
-     press hears of ANOTHER press made since the first, a tap elsewhere whose click comes late, is that press's own: AskCard.tsx swallowRest.) The second
-     half of a press on the BUTTON that shut it presses nothing the panel covered: ui/stoodthere.ts, below */
+     presses nothing goes no further on the window either, so a card or a window come up since never takes it for a press off it. What the eating hears of
+     ANOTHER press, a tap elsewhere whose click comes late, is that press's own: AskCard.tsx swallowRest, `own`.) The second half of a press on the BUTTON
+     that shut it presses nothing the panel covered: ui/stoodthere.ts, below */
   useEffect(() => {
     if (p.away) return
     const press = (e: PointerEvent) => {
@@ -104,13 +104,27 @@ export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) =
       }
       if (first) e.stopImmediatePropagation()
       else if (!beside || onQuestionInFront(t, el)) return
-      eatPress(e, first)
+      eatPress(e, true)
       const now = pressOf(e)
       if (beside && now && e.button !== 2) shut.set(now, keys)
     }
     window.addEventListener('pointerdown', press, true)
     return () => window.removeEventListener('pointerdown', press, true)
   }, [p.away])
+  /* WHAT WAS PRESSED ON THE OPEN PANEL, OR ON ITS BUTTON, GOES WITH THE PANEL (30 Dec 26). On a busy phone a tick's click is heard after the press that
+     shut the panel, and the phone hands it to what the panel covered: "Suspend" suspended a man. So as the panel goes, by whatever takes it (a press
+     beside it, one on a question in front, Escape, another part of Admin, another page), each press on record that went down on it is refused by its
+     number (ui/presses.ts): its click reaches nothing, however late and whatever is pressed meanwhile. A press on the button is one of them, for its
+     click would open the panel again; but not where the button's own press shut it: pressed twice it opens again, as ever, and what a second press may
+     do then ui/stoodthere.ts says. In the cleanup of a layout effect: it runs as the panel leaves the page, before any click can be heard without it */
+  useLayoutEffect(() => {
+    const box = wrap.current, b = btn.current
+    if (!open || !box || !b) return
+    return () => {
+      const byButton = !!pressNow()?.path.includes(b)
+      for (const q of pressesOn(box)) if (!byButton || !q.path.includes(b)) refuse(q)
+    }
+  }, [open])
   /* THE PANEL NO TALLER THAN THE ROOM UNDER ITS OWN TOP (S2's step U6, Pass C2 — its brief's R8; [MSQ-S2-FILTER-CLIPPED];
      the coordinator's answer of 3 Dec 26: "a panel's last tick and 'Clear all' must be reachable without scrolling the page
      under it"): the search row it hangs from is pinned under the top bar (his D3102; the phone's rows, Pass C2), so the page

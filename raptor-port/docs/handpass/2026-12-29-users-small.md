@@ -203,6 +203,27 @@ On a phone "+ Add a person" is scrolled away with the page's head: the host's fi
 
 **Checks:** the build and types, no error; the code check, no new finding; every test file that uses this code, 105 files, 3,316 tests, passed, 4 skipped by their own conditions (GitHub's runs 52607824829, 52609582338, 52610172354, 52611075452, 52612421780); `e2e/users-fit.spec.ts` "greyed name beside", phone and desktop, 2 passed on his PC.
 
+**The redesign read** (chat 667, 30 Dec 26) by a fresh Astra and a fresh Opus, blind (`D:/raptor-work/667/report-USERS9-ASTRA.md`, `report-USERS9-OPUS.md`). Every find run again by the host on the unchanged code, failing as said. The half second itself held.
+
+| Find | Who | Outcome |
+|---|---|---|
+| (T) A busy phone: a tick tapped in the panel, the panel shut by the next tap, a third tap: the tick's late click presses what the panel covered | both; partly live today | real, **seen in a real browser**: "Suspend" suspended Ranger; **cured** |
+| (R) After "+ Add a person" the Filter button tapped, then the spot: the button's tap is lost | Astra | real; **cured** |
+| (P) A pen on a Windows screen: the spot heard after a greyed name tapped between | Opus, in the test's model | **cured** there; no real pen tried |
+| A finger down on a name as a mouse presses the spot again: the finger's tap lost | Astra | real, a touchscreen PC with both at once; **cured** (one line) |
+| The closing finger held while another taps fifteen times: the record keeps 16 presses | Astra | left: no hand meets it, and the record is every window's |
+| Lines no test held | both | held now |
+
+**The same kind of harm at the same piece after a Fable's redesign: D4597.** A fresh Opus and a fresh Astra, extra thinking, blind to each other, each designed the cure (`report-DESIGN10-OPUS.md`, `report-DESIGN10-ASTRA.md`). Both said: keep the half second; what is missing is whose click a late click is. **The Opus's built:** as the panel goes, by whatever takes it, each press that went down on it or its button is refused by its number (`ui/UsersFilter.tsx`), which also shut five roads no reader had named (Escape, another page by the keys, a question in front, a finger still down on the tick twice); the other two are in `AskCard.tsx swallowRest`, for the Filter alone. Not Astra's: it changed how the app's one record matches every click. Its tests were run on this build: all pass but two, one a grey focus step with nothing pressed, one a pen whose click comes after its next press, which no browser is known to do. 22 tests more (now 74): 16 of them failed on the build before, all pass.
+
+| Pressed by the host in the running app | The build before | This build |
+|---|---|---|
+| Chromium as a phone, real touches, the page standing still 400 to 1500 ms: a tick over Ranger's "Suspend", a tap beside, a third tap | suspended, 4 of 4 | not suspended, 4 of 4; the third tap opened its own row |
+| the same without the third tap | not suspended, 2 of 2 | the same |
+| every press of the table before this one, both sizes | - | 78 of 78 as ruled; "Suspend" and the card as before |
+
+**Checks on it:** the build and types, no error; the code check, no new finding; the wide run of the 105 test files that use this code: WIDE-RUN.
+
 ## Not walked, and why
 - **The code read's fixes and the Filter's redesign by a walker:** pressed by the host only, above; no fresh walker went over them.
 - **A real iPhone** (its own double-tap zoom, bounce, folding bar, and to which button it hands a tap that falls beside one): the phone parts ran in the copy of Safari on a computer.

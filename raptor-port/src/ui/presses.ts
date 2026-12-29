@@ -91,7 +91,8 @@ export const isFinger = (p: Pick<Press, 'kind'>): boolean => p.kind === 'touch' 
 /* is it by the browser's own name that this click is the press's? Its number and its kind; or a finger's number alone, where no press has both */
 const exactly = (e: MouseEvent, p: Press): boolean => (e as PointerEvent).pointerId === p.id && (e as PointerEvent).pointerType === p.kind
 const names = (e: MouseEvent, p: Press): boolean => exactly(e, p) || (isFinger(p) && (e as PointerEvent).pointerId === p.id && !ring.some(q => exactly(e, q)))
-const away = (p: Press, e: MouseEvent): number => Math.hypot(e.clientX - p.lx, e.clientY - p.ly)
+/** how far this event lies from where the press was lifted; until then, from where it went down */
+export const away = (p: Press, e: MouseEvent): number => Math.hypot(e.clientX - p.lx, e.clientY - p.ly)
 const setNow = (p: Press | null): void => {
   now = p
   window.clearTimeout(nowOff)
@@ -204,6 +205,8 @@ export const forgetLastPress = (): void => setNow(null)
 export const pressCount = (): number => count
 /** the presses still on record that went down before `p`, the oldest first */
 export const pressesBefore = (p: Press): Press[] => ring.filter(q => q.n < p.n)
+/** the presses still on record that went down on `el` or inside it, the oldest first */
+export const pressesOn = (el: Element): Press[] => ring.filter(q => q.path.includes(el))
 /** the presses that went down after `p` and still wait for their click, the oldest first */
 export const pressesSince = (p: Press): Press[] => ring.filter(q => q.n > p.n && q.click === 'waits')
 /** its touch was refused, so the browser makes no click of it */

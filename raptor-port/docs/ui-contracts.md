@@ -2195,7 +2195,9 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   and no place shared with the page's other guards. A key pressed once the closing press has gone down ends it, its button still held or not; off Users
   nothing is held back; back on it, or on another squadron's, within the half second, the spot presses nothing still. A let-go heard late counts from when it
   was made; one never heard, from the going down. The panel opened again within it, a press at the old spot shuts it, presses nothing and starts a half
-  second of its own. A tap made elsewhere since, whose click comes late on a busy phone, is heard (`ui/AskCard.tsx swallowRest`, `since`). One
+  second of its own. A tap made elsewhere, whose click comes late on a busy phone, is heard (`ui/AskCard.tsx swallowRest`, `own`); but what was
+  pressed on the open panel or its button and is still owed its click as the panel goes, by any road (Escape and another page too), presses nothing: refused by
+  its number (`ui/presses.ts pressesOn`), or a tick's late tap suspended the man under it. The button's own second press is spared where the button shut it. One
   press beside both the panel and a question card raised by the keys shuts both, and the half second stands. A press the browser takes for a scroll closes
   the panel and scrolls, and starts no half second, nor does the right button's; a key's press is no press beside it. The press on the Filter's own button is guarded as the others are, the
   button spared. The panel shuts when Users leaves his screen (its ticks stay only where another part of Admin was opened, as before), and off Users the page's

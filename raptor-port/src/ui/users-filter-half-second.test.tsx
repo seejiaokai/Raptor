@@ -12,6 +12,7 @@ import { $, app, goAdmin, guardTeardown, press as kitPress, tid, typeIn } from '
 import { ACCESS_REQS, accountOfPid, requestAccess } from '../state/accounts'
 import { archivePerson } from '../leavewar/sync'
 import { UNIT } from '../engine/unitview'
+import { escCloses } from './sheetfocus'
 
 useMsqWorld()
 const pointed = document.elementFromPoint
@@ -350,5 +351,143 @@ describe('“one anywhere else works as usual”: what the eaten press hears of 
     const tick = await down(600, 314, { type: 'touch' }); expect(tick.heard).toBe(true); await tick.lift(0, true); await later(120)
     expect(await press(300, 700, { type: 'touch' }), 'beside: only shuts it').toBe(false); expect(panel()).toBeNull()
     await tick.tap(name(PID.ranger)!); expect(openRow()).toBeNull()
+  })
+})
+
+/* WHAT WAS PRESSED ON THE OPEN PANEL GOES WITH IT (two blind readers of the build that kept the half second on the closing press, 30 Dec 26). A busy phone
+   hears a tick's click after the tap that shut the panel and hands it to what the panel covered. That click was held back only while the closing press was
+   being eaten: the next tap ended that, and the old spot's second press spared it */
+describe('a tick tapped on the open panel, its click heard once the panel has gone: nothing the panel covered is pressed', () => {
+  const chip = () => $('#accFilterPanel [data-ftick="role:member"]'), type = 'touch' as const
+  const CHIP: Box = [chip, 580, 300, 60, 28], UNDER: Box = [() => name(PID.ranger), 465, 290, 386, 50]
+  /* the tick lifted, its click still to come */
+  const tick = async () => { const t = await down(600, 314, { type }); expect(t.heard, 'premise: on the panel').toBe(true); expect(await t.lift(0, true), 'premise: it will make a click').toBe(true); await later(120); return t }
+  const nobody = async (t: Awaited<ReturnType<typeof down>>, named = true) => { expect(panel(), 'premise: the panel gone').toBeNull(); await t.tap(name(PID.ranger)!, named); expect(openRow()).toBeNull() }
+
+  it.each([['the old spot', 300, true], ['the old spot', 300, false], ['a new place', 200, true]] as const)('the panel opened again within the half second, a tick, then %s (%i; the click carries its number: %s)', async (_, x, named) => {
+    await start(NAME); place(PANEL, BUTTON)
+    await press(300, 700, { type }); expect(panel(), 'premise: shut').toBeNull(); await later(130)
+    await press(880, 87, { type }); expect(panel(), 'premise: open again').not.toBeNull(); await later(130)
+    place(CHIP, PANEL, UNDER); const t = await tick()
+    expect(await press(x, 700, { type }), 'it only shuts the panel').toBe(false); await nobody(t, named)
+  })
+  it.each([[true, 1], [false, 1], [true, 3]] as const)('the closing tap, then more taps before it (it carries its number: %s; %i more): then the name, tapped itself, opens', async (named, more) => {
+    await start(NAME); place(CHIP, PANEL, UNDER); const t = await tick()
+    expect(await press(300, 700, { type })).toBe(false); await later(100)
+    for (let i = 0; i < more; i++) { expect(await press(300, 600 - 40 * i, { type }), 'elsewhere: an ordinary tap').toBe(true); await later(100) }
+    await nobody(t, named); await later(700)
+    await press(600, 314, { type }); expect(openRow(), 'a press of its own').toBe(PID.ranger)
+  })
+  it('the finger still on the tick as a mouse beside shuts the panel, let go half a second and more after', async () => {
+    await start(NAME); place(CHIP, PANEL, UNDER)
+    const t = await down(600, 314, { type }); await later(60); expect(await press(300, 700)).toBe(false); await later(600)
+    await t.lift(0, true); await nobody(t)
+  })
+  it('the finger still on the tick as the mouse presses the Filter button to shut it', async () => {
+    await start(NAME); place(CHIP, PANEL, BUTTON, UNDER)
+    const t = await down(600, 314, { type }); await later(60); await press(880, 87); await later(600)
+    await t.lift(0, true); await nobody(t)
+  })
+  it('the panel shut by Escape', async () => {
+    await start(NAME); place(CHIP, PANEL, UNDER); const t = await tick()
+    await act(async () => { fireEvent.keyDown($('#accFilter')!, { key: 'Escape' }) }); await nobody(t)
+  })
+  it('by the keys, to another part of Admin: nothing there is pressed', async () => {
+    const sq = () => $('#admSquadrons.on #sqList [data-unit="u142"] .acc-tap')
+    await start(NAME); place(CHIP, PANEL, [sq, 465, 290, 386, 50]); const t = await tick()
+    await enter([...document.querySelectorAll<HTMLElement>('.adm-cat')].find(el => el.textContent?.startsWith('Squadrons'))!)
+    expect([panel(), !!sq()], 'premise: Squadrons shown').toEqual([null, true])
+    await t.tap(sq()!); expect($('#sqPlace'), '142 not opened').toBeNull()
+  })
+  it('by a press on a question the keys raised in front: its answer is heard, the tick’s click is not', async () => {
+    await start(NAME); const card = document.createElement('div'), yes = document.createElement('button'); card.className = 'askcard'; card.append(yes); document.body.append(card)
+    const off = escCloses(() => card, () => {}, null)   // (in the app's one Escape list, as every card is)
+    try {
+      place(CHIP, PANEL, UNDER, [() => yes, 300, 600, 80, 36]); const t = await tick()
+      expect(await press(340, 618, { type }), 'the answer').toBe(true); await nobody(t)
+    } finally { off(); card.remove() }
+  })
+  it('the Filter button tapped to shut it, a tap beside, one more, then the button’s own click: the panel stays shut', async () => {
+    await start(NAME); place(PANEL, BUTTON)
+    const b = await down(880, 87, { type }); expect(await b.lift(0, true)).toBe(true); await later(100)
+    expect(await press(300, 700, { type }), 'beside: shut').toBe(false); expect(panel()).toBeNull(); await later(100)
+    await press(300, 600, { type }); await later(50); await b.tap($('#accFilter')!); expect(panel()).toBeNull()
+  })
+  it('the Filter button tapped twice, the second down before the first one’s click: it shuts and opens again, as ever', async () => {
+    await start(NAME); place(PANEL, BUTTON)
+    const a = await down(880, 87, { type }); await a.lift(0, true); await later(120)
+    const b = await down(880, 87, { type }); await b.lift(0, true); await later(20)
+    await a.tap($('#accFilter')!); expect(panel(), 'the first').toBeNull()
+    await b.tap($('#accFilter')!); expect(panel(), 'the second').not.toBeNull()
+  })
+})
+describe('what the eating hears of another press is asked of that press', () => {
+  const type = 'touch' as const, ADD: Box = [() => $('#accAddOpen'), 300, 69, 120, 36]
+  it('one refused anywhere but on its own control is heard on it: “+ Add a person”, the Filter button, the spot, their clicks late: the panel opens', async () => {
+    await start(NAME); place(PANEL, NAME, BUTTON, ADD); await shut({ type }); await later(90)
+    const a = await down(350, 85, { type }); await a.lift(0, true); await later(100)
+    const b = await down(880, 87, { type }); await b.lift(0, true); await later(100)
+    expect(await press(600, 400, { type }), 'the spot').toBe(false)
+    await a.tap($('#accAddOpen')!); expect($('#accAdd'), 'premise: the form, which refuses what was down already').not.toBeNull()
+    await b.tap($('#accFilter')!); expect(panel(), 'the button’s own click').not.toBeNull()
+  })
+  it('a tap made before the keys opened the panel is his own too, its click heard after the press that shut it', async () => {
+    await start(NAME); place(PANEL, BUTTON, [() => name(PID.hunter), 465, 560, 386, 36]); await press(880, 87, { type }); expect(panel(), 'premise: shut').toBeNull(); await later(700)
+    const t = await down(500, 578, { type }); expect(t.heard).toBe(true); await t.lift(0, true); await later(60)
+    await enter($('#accFilter')!); expect(panel(), 'premise: open').not.toBeNull(); await later(60)
+    expect(await press(300, 700, { type }), 'beside: shut').toBe(false); expect(panel()).toBeNull()
+    await t.tap(); expect(openRow()).toBe(PID.hunter)
+  })
+  it('a finger still down on a name as a mouse presses the spot again: its tap opens him (Astra)', async () => {
+    await start(NAME); place(PANEL, NAME, [() => name(PID.hunter), 465, 560, 386, 36]); await shut(); await later(100)
+    const f = await down(500, 578, { type }); expect(f.heard).toBe(true); await later(50)
+    expect(await press(600, 400), 'the spot, by the mouse').toBe(false); await later(50)
+    expect(await f.lift(), 'its touch is its own').toBe(true); expect(openRow()).toBe(PID.hunter)
+  })
+  it('but a second finger laid down beside the closing one is part of it: nothing hears it land or let go', async () => {
+    await start(NAME); const c = await down(300, 700, { type }); expect(panel(), 'premise: shut').toBeNull()
+    const o = { ...point(500, 500, { type, id: 91 }), isPrimary: false }, got: string[] = [], hear = (e: Event) => { got.push(e.type) }
+    for (const t of ['pointerdown', 'pointerup']) document.body.addEventListener(t, hear)
+    await act(async () => { document.body.dispatchEvent(new PointerEvent('pointerdown', o)); document.body.dispatchEvent(new PointerEvent('pointerup', o)) })
+    for (const t of ['pointerdown', 'pointerup']) document.body.removeEventListener(t, hear)
+    await c.lift(); expect(got).toEqual([])
+  })
+  /* a pen that hovers keeps one number, clicks even where its down was refused, as a mouse does, and makes no click on a greyed control: the record gives
+     the eaten press's click to the press before it */
+  const own = () => [...document.querySelectorAll<HTMLButtonElement>('#page-admin .acc-tap')].find(b => b.disabled) ?? null
+  const pen = async (x: number, y: number) => {
+    const el = document.elementFromPoint(x, y)!, h: How = { type: 'pen', id: 7 }
+    await act(async () => { el.dispatchEvent(new PointerEvent('pointerdown', point(x, y, h))) })
+    await act(async () => { el.dispatchEvent(new PointerEvent('pointerup', point(x, y, h))); if (!el.matches(':disabled')) el.dispatchEvent(new PointerEvent('click', { ...point(x, y, h), detail: 1 })) })
+  }
+  it.each([615, 428])('a pen: the spot, a greyed name at %i (428: the very next row), the spot again: nobody opens; half a second on, he does', async y => {
+    await start(NAME); place(PANEL, [own, 465, y - 10, 386, 32], NAME); expect(own(), 'premise').not.toBeNull()
+    await pen(600, 400); expect([panel(), openRow()]).toEqual([null, null]); await later(150)
+    await pen(600, y); await later(150); await pen(600, 400); expect(openRow(), 'at 300').toBeNull()
+    await later(201); await pen(600, 400); expect(openRow(), 'at 501').toBe(PID.ranger)
+  })
+  it('a pen: a greyed name before the Filter was opened, then a press beside it: nobody opens', async () => {
+    await start(NAME); place(PANEL, NAME, BUTTON, [own, 465, 600, 386, 32]); await pen(880, 87); expect(panel(), 'premise: shut').toBeNull(); await later(700)
+    await pen(600, 615); await later(100); await pen(880, 87); expect(panel(), 'premise: open').not.toBeNull(); await later(100)
+    await pen(600, 400); expect([panel(), openRow()]).toEqual([null, null])
+  })
+})
+describe('two lines no test held before', () => {
+  it('a card raised by a press elsewhere inside the half second: the spot pressed again does not answer it', async () => {
+    await app('saber'); await goAdmin(); await kitPress(name(PID.ranger), 'his row'); await typeIn('#accEdName', 'another@mail'); await typeIn('#accEdRole', 'admin'); await filterOpen()
+    const card = () => tid('discard-card')
+    place(PANEL, [() => name(PID.hunter), 465, 600, 386, 36]); clock()
+    await press(300, 700); expect([panel(), card()]).toEqual([null, null]); await later(150)
+    await press(600, 615); expect(card(), 'premise: the card').not.toBeNull(); await later(150)
+    expect(await press(300, 700)).toBe(false); expect(card(), 'it stands').not.toBeNull()
+    await later(300); await press(300, 700); expect(card(), 'half a second on, a press off it').toBeNull()
+  })
+  it('another part of Admin within the half second: the spot is heard there', async () => {
+    await app('saber'); await goAdmin(); await filterOpen()
+    const cat = () => [...document.querySelectorAll('.adm-cat')].find(el => el.textContent?.startsWith('Squadrons')) ?? null, sq = () => $('#admSquadrons.on #sqList [data-unit="u142"] .acc-tap')
+    place(PANEL, [sq, 465, 380, 386, 50], [cat, 20, 400, 200, 40]); clock()
+    expect(await press(600, 400)).toBe(false); expect(panel(), 'premise: shut').toBeNull(); await later(100)
+    await press(60, 420); expect(sq(), 'premise: Squadrons shown').not.toBeNull(); await later(100)
+    expect(await press(600, 400), 'at 200').toBe(true); expect($('#sqPlace'), '142 opened').not.toBeNull()
   })
 })
