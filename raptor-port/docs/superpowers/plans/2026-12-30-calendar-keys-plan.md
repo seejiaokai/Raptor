@@ -2,13 +2,13 @@
 
 **For:** the app's one date calendar (`src/ui/DateCal.tsx`), in every window that holds it. Two blind designs, a fresh Opus and a fresh Astra, both on extra thinking (D4597): whole, beside this file, `2026-12-30-calendar-keys-designs.md`. The Opus design is built; three things are added from Astra's (below). Risk: medium (one piece many windows share; nothing saved, nobody's rights). Tier: WALK, the walk first, then the read (D4692).
 
-**Files it changes:** `raptor-port/src/ui/sight.ts` (new), `raptor-port/src/ui/DiscardCard.tsx`, `raptor-port/src/ui/kbscroll.ts`, `raptor-port/src/ui/DateCal.tsx`, `raptor-port/src/ui/DateBox.tsx`
+Files it changes: raptor-port/src/ui/sight.ts, raptor-port/src/ui/DiscardCard.tsx, raptor-port/src/ui/kbscroll.ts, raptor-port/src/ui/DateCal.tsx, raptor-port/src/ui/DateBox.tsx
 
 ## What a person gets
 On a computer, in a form with little room, the date the arrow keys go to is always whole in sight: above the buttons and what is said over them (D4741), below a title stuck to the window's top. So is what Tab goes to in that window. Nothing new is on screen (so nothing to draw, D1625).
 
 ## The build
-1. `sight.ts`: `Scroller`, `scrollersOf`, `pinnedOf`, `sightOf` moved from `DiscardCard.tsx` word for word, their comments with them; `DiscardCard.tsx` imports them. `kbscroll.ts`: only `export` on `inPinned`.
+1. `sight.ts`, a new file: `Scroller`, `scrollersOf`, `pinnedOf`, `sightOf` moved from `DiscardCard.tsx` word for word, their comments with them; `DiscardCard.tsx` imports them. `kbscroll.ts`: only `export` on `inPinned`.
 2. `sight.ts` gains `seen`, `showCursor`, `followTab`, as the Opus design's section 3 gives them.
 3. `DateCal.tsx`: `showCursor(el)` after each of its three focus calls (the dates, into the lists and back, Escape to the title); `useEffect(() => followTab(root.current!), [])`; a list's arrow keys end with `showCursor` of that list.
 4. `DateBox.tsx`: where the floating calendar opened by keys takes the keyboard, `showCursor`; opened by a mouse or a finger, not. Its own Tab (it goes round inside the card) is followed too.
