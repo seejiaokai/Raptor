@@ -2187,7 +2187,7 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   The press that closes the Filter's panel, by its button or beside it, is guarded as the others are: the panel covered names and requests
   (`ui/UsersFilter.tsx`). A press beside it shuts it as it goes DOWN, so its guard is asked for then and set at that press's own click
   (`ui/stoodthere.ts eatSecondPressAtClick`), before what he pressed answers and may set its own; the button, or whatever he pressed beside it, is
-  spared: a word in the search box double-clicked is picked. The panel shuts when Users leaves his screen, its ticks kept, and off Users the page's
+  spared: a word in the search box double-clicked is picked. The panel shuts when Users leaves his screen (its ticks stay only where another part of Admin was opened, as before), and off Users the page's
   guard holds back no press (`ui/users-filter-closing.test.tsx`).
   **What stood at that very place before the first press, could be pressed there and is unchanged, is pressed as ever** (29 Dec 26): "Cancel" beside "Add person" after an add with
   no sign-in, the jump beside a jump, the name above a row folded by its own name. Every guard on the page goes through one helper

@@ -81,6 +81,15 @@ One Astra and one fresh Opus, blind to each other and to the walk (medium risk),
 
 **Its lines broken on purpose, one at a time:** ten; seven noticed. The other three give the same answer without them, each covered by another line: the guard asked for only while Users is on screen, forgotten once set, and forgotten as Users goes.
 
+**The redesign read,** by a fresh Astra and a fresh Opus, blind (`D:/raptor-work/659/report-USERS5-ASTRA.md`, `report-USERS5-OPUS.md`). Both: the presses eaten are cured, no harm new against the live app. The host pressed each find:
+
+| Find | Outcome |
+|---|---|
+| both: a greyed button pressed beside the panel sends no click, so no guard is set, and the second press opens what the panel covered | **real:** a phone 2 of 2, a desktop 0 of 2; older. **NOT YET CURED:** a fault of the same piece after a Fable's redesign goes to a fresh Opus and a fresh Astra (D4597), the branch's next step |
+| Astra: on a phone Undo double-tapped on Users undoes, then redoes | real, 2 of 2; the top bar's, not this job's: filed, [UNDO-ARROWS-SHIFT] |
+| Astra: the Filter's ticks go when he leaves for another page | as before this job; the plan's and the contract's words corrected |
+| Opus: plain text beside the panel double-clicked is not picked | no fault: that text cannot be picked with the panel shut either |
+
 **Checks:** GitHub's first full check of pull request 1105 green (`cdba2aa707`, before the redesign), `e2e/msq-s2-u6-band.spec.ts` "F3 Page Up during a jump's run" with it, which fails on his PC only, this job in or out. After the redesign: the page's own test files, types 0, the code check no new finding; the full check runs again on the last commit.
 
 ## Not walked, and why
