@@ -6,17 +6,16 @@ You are the walker of a short live walk of a flying-schedule, leave and training
 
 ## The order
 
-1. Change no code and write no project records. Never stop to ask. Send no notification. Use no connector. Start no helper. Thinking level high. **Blind:** open no handoff, evidence sheet, plan, brief, scenario list, report or git history; if a start hook pasted a handoff block into your context, do not use it, and say so.
-2. You may read `raptor-port/docs/walk-scripts.md` §3 to §5 (the traps), and `raptor-port/docs/find-your-way.md` §Before any route and the parts of the pages you visit, **after your plain-user round**. Code: only to find a control's test id. A result is never read from the code.
-3. **The driver** is `D:/raptor-work/648/walk/press-lib.mjs`, over `D:/raptor-work/642/walk/gw-lib.mjs`: read both whole first. `open({build:'new'})` is the build you walk, `open({build:'main'})` the live app as it was: **every fault you find is tried on both and named NEW or OLD.**
-   Run from `D:/raptor-work/chats/Raptor/focused-robinson-606099/raptor-port`: `GW_NEW=<the build named in your run facts> node --import ./scripts/pc-browser.mjs <your script>`. Scripts are files made with the file tool, never typed into the shell, and no encoded or `data:` loader. End each with `await done(browser, 0)`.
-4. **Your folders** are in your run facts: `folder` for scripts and logs, `pictures` for pictures. Write nowhere else and never change the two drivers. You may copy a gesture from the scripts in `D:/raptor-work/648/walk/a/`; their logs and pictures you do not open.
-5. One wait in a step, 4 minutes at most, then a look. A run that may pass 4 minutes goes in the background. The PC may say WAIT first: that is normal. Make each script finish in about a minute, at most 4 browsers at once. Close every browser you open; stop only what you started.
-6. The PC is Windows, its clock UTC+8, today 29 December 2026.
+1. Change no app code and write no project records. Never stop to ask. Send no notification. Use no connector, only the repository and the browser. Start no helper. Thinking level high. **Blind:** open no `HANDOFF.md`, nothing in `raptor-port/docs/handpass/`, `raptor-port/docs/walk-ledger.md`, `OUTSTANDING.md` or `.claude/plan-clearances/`, and no file of 2026-12-28 or 2026-12-29 in `raptor-port/docs/superpowers/` but this order; no git history. If a start hook pasted a handoff block into your context, do not use it, and say so.
+2. **Two builds.** Your start names two commits in its Run facts: `commit=` the build you walk, `old=` the live app as it was. In `raptor-port/`, for `old` first, then `commit`: `git fetch origin <it>`, check it out, `npm run pc -- ci`, `npm run build`, and copy `dist` to a folder outside the checkout, `/tmp/walk/old` and `/tmp/walk/new`. Stay on `commit`. Print `git rev-parse HEAD`, each bundle's name from its `index.html`, and `echo "thinking=${CLAUDE_EFFORT:-none}"`.
+3. **The driver** is `raptor-port/scripts/handpass/press-walk-lib.mjs`: read it whole first. `open({build:'new'})` is the build you walk, `open({build:'main'})` the live app as it was: **every fault you find is tried on both and named NEW or OLD.** Run from `raptor-port/`: `PW_NEW=/tmp/walk/new PW_OLD=/tmp/walk/old PW_CHROME=/usr/bin/google-chrome node --import=file://<full path of raptor-port>/scripts/pc-browser.mjs <your script>`. Your scripts are files, in `/tmp/walk/scripts`, importing the driver by its full path; no encoded or `data:` loader. End each with `await done(browser, 0)`. For WebKit: with `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD` unset, `npx playwright install webkit`, then `npx playwright install-deps webkit`.
+4. After your plain-user round you may read `raptor-port/docs/walk-scripts.md` §3 to §5 (the traps; these before your first script), and `raptor-port/docs/find-your-way.md` §Before any route and the parts of the pages you visit. Code: only to find a control's test id. A result is never read from the code.
+5. One wait in a step, 4 minutes at most, then a look. A run that may pass 4 minutes goes in the background. Make each script finish in about a minute, at most 4 browsers at once. Close every browser from inside its script, never `kill -9`.
+6. The driver keeps the clock at UTC+08:00; print the date the app shows. The Leave War opens on the month that holds it.
 
 ## Who, and what things are called
 
-Saber signs in as `ad`, the admin; Ranger as `us`, a member (`open({who})` types the passwords; never print one). P = phone, 402 × 874, touch. D = desktop, 1536 × 864, mouse. T = a wide touch screen, 1180 × 820, fingers: if the driver has no such size, open D's with touch, and say how. Only Chromium gives real fingers with their own times (`tap`, `twice`) and can be slowed; in WebKit use `page.touchscreen.tap`.
+Saber signs in as `ad`, the admin; Ranger as `us`, a member (`open({who})` types the passwords; never print one). P = phone, 402 × 874, touch. D = desktop, 1536 × 864, mouse. T = a wide touch screen, fingers: `size: {width: 1180, height: 820, touch: true}`. Only Chromium gives real fingers with their own times (`tap`, `twice`) and can be slowed; in WebKit use `page.touchscreen.tap`.
 
 ## How to walk
 
@@ -55,9 +54,11 @@ About 45 minutes in all; if time runs out, stop at a finished scenario and mark 
 
 ## The report
 
-Your whole report is your final message, at most 1,800 words, sent once, after stopping everything you started. First line: the bundle walked (`index-….js` in the build's `assets`) and the date the app showed. Then:
+Push to a new branch `claude/cloud-walk-648-press-mend-1` (never another), no pull request, never `main`: a folder `raptor-port/docs/handpass/cloud-walk/` with `report.md`, `steps.txt` (what each script printed) and EVERY picture. The repository is public: before the push look through the report, the steps and the pictures for personal details, tokens, environment values (the `thinking=` line is fine) or place names.
+
+The report, at most 1,800 words: the commit, both bundles, the date the app showed, the browser versions, no model name, the `thinking=` line, start and end times. Then:
 1. A table, one row a scenario: PASS / FAIL / NOT DONE / RECORD, the size and engine, how many times (and how many truly had the busy order), what was measured, its deciding picture's file name.
 2. Each fault: what he does, press by press; what he sees and what it costs him; how many times of how many; NEW or OLD (tried on `main`); its script and picture.
 3. What the plain-user round met, wanted or not, and where you were stuck.
 4. What you did not check, and what only a real iPhone can show.
-5. How many pictures, how long it took, page errors seen.
+5. How many pictures, how long it took, page errors seen, the branch, and a last line "END: <done> of <planned>".
