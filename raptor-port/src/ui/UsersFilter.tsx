@@ -53,19 +53,24 @@ const manOf = (el: Element | null) => el?.closest('.acc-tap')?.closest<HTMLEleme
 export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) => void; unit: string; cats: string[] }) {
   const [open, setOpen] = useState(false)
   const wrap = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null), panel = useRef<HTMLDivElement>(null)
+  /* WHAT THE PANEL COVERED IS NOT PRESSED BY THE SECOND HALF OF THE PRESS THAT CLOSED IT (ui/stoodthere.ts; Astra's read, 29 Dec 26: a name
+     pressed beside it opened the man behind it). A press beside it closes it as it goes down, so the guard is set at that press's own click,
+     before what he pressed answers it and may set its own; a press that makes no click (a scroll) is forgotten at the next. `shutBy`: the
+     thing pressed, spared, a man's name by whose it is, for his row is drawn again as it opens. The Filter's button spares itself, below */
+  const shutBy = useRef<((el: Element) => boolean) | null>(null)
+  useEffect(() => {
+    const down = () => { shutBy.current = null }
+    const click = () => { const same = shutBy.current; shutBy.current = null; if (same) eatSecondPress(same) }
+    window.addEventListener('pointerdown', down, true); window.addEventListener('click', click, true)
+    return () => { window.removeEventListener('pointerdown', down, true); window.removeEventListener('click', click, true) }
+  }, [])
   useEffect(() => {
     if (!open) return
-    /* WHAT THE PANEL COVERED IS NOT PRESSED BY THE SECOND HALF OF THE PRESS THAT CLOSED IT (ui/stoodthere.ts; Astra's read, 29 Dec 26: a name
-       pressed beside it opened the man behind it). A press beside it closes it as it goes down, so the guard is set at that press's own click,
-       before what he pressed answers it and may set its own; a press that makes no click (a scroll) leaves nothing behind. The thing pressed is
-       spared, a man's name by whose it is, for his row is drawn again as it opens; and so is the Filter's button, below */
     const outside = (e: Event) => {
       if (wrap.current?.contains(e.target as Node)) return
       setOpen(false)
       const on = e.target instanceof Element ? e.target : null, pressed = on?.closest('button, summary'), man = manOf(on)
-      const click = () => { done(); eatSecondPress(el => !!pressed?.contains(el) || (!!man && manOf(el) === man)) }
-      const done = () => { window.removeEventListener('click', click, true); window.removeEventListener('pointerdown', done, true) }
-      window.addEventListener('click', click, true); window.addEventListener('pointerdown', done, true)
+      shutBy.current = el => !!pressed?.contains(el) || (!!man && manOf(el) === man)
     }
     const off = escCloses(() => panel.current, () => { setOpen(false); btn.current?.focus() }, btn.current, { id: FILTER_ESC })
     document.addEventListener('pointerdown', outside)

@@ -53,8 +53,8 @@ One Astra and one fresh Opus, blind to each other and to the walk (medium risk),
 
 | Find | Outcome |
 |---|---|
-| 1: closing the Filter by its button, then a press just below: a request it covered is refused | **real, pressed; live too, older; never guarded.** Filed (40): **this branch's next step, before its pull request** |
-| 2: a name pressed beside the open Filter, then where the panel was: the person above opens instead | the same, 3 of 3 |
+| 1: closing the Filter by its button, then a press just below: a request it covered is refused | **real, pressed; live too, older; never guarded. Cured** (`ui/UsersFilter.tsx`), test first; pressed again: the request stays, 3 of 3 |
+| 2: a name pressed beside the open Filter, then where the panel was: the person above opens instead | the same; now the man pressed opens, 3 of 3 |
 | 3: "Cancel" one pixel above the window's foot needs a second press | true, and left: the check wants proof all round the place; one more press |
 
 **A browser test that fails on his PC only:** `e2e/msq-s2-u6-band.spec.ts`, "F3 Page Up during a jump's run", both forms: it fails here the same with this job taken out, and passed on GitHub on 1099's last commit, on which this branch stands. GitHub's full check of this branch's own pull request settles it.
