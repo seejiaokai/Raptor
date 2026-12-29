@@ -20,14 +20,13 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
-<!-- now:claude/db-limits-notes-657 -->
-### CHAT 657 (after 634) — [DB-LIMITS-TEST]'s findings, IT guide and rulings brought to `main`, with two more notes jobs — written 29 Dec 26, 22:25 — verify before use
-- **What:** notes only, on branch `claude/db-limits-notes-657` in D:/raptor-work/chats/Raptor/elated-williams-b71fb0. His go: "Now, alongside", to the three jobs he had put off. The test itself goes on, on its own branch, which is never merged: its block is in `HANDOFF.md` of C:/Users/User/projects/Raptor-trial329.
-- **Done:** (1) the findings, the IT guide, the report and 66 rulings, five renumbered: that branch's D4530, D4531, D4532, D4643, D4644 are D4800 to D4804 here; the test's own rules moved whole to `raptor-port/docs/superpowers/specs/2026-12-29-db-limits-test-rules.md`. (2) `raptor-port/docs/data-model.md`: Microsoft's id, "joined once", the rights kept apart, the AccessRecord. (3) the IT guide's section 3 part E written anew by D4770; the five practice jobs as text, `raptor-port/docs/superpowers/specs/2026-12-29-db-trial-jobs.md`.
-- **Left on the test's branch on purpose:** its programs, their designs and reads that no ruling names, its notes in the skill log (to come at the test's end).
-- **From now on the findings, the report and the IT guide are written HERE,** not on the test's branch: his try of A and B (one save lets a person in, with a role) goes into them.
-- **Read twice by fresh Opus helpers,** for private details (3 passages out, 5 made plainer) and for meaning (12 points mended, most in the job that lets people in); a third looks at the mends alone. **Next:** his "merge live" on the pull request (it changes the working guide), then the four steps of `raptor-port/docs/shipping-steps.md`. **With him:** one question about older branches, in the state file on his PC; delete no branch without his word. By the minute: `D:/raptor-work/657/STATE.md`.
-- **Rulings:** none new; the next free number is past D4804 · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 658 or the next free one by the live titles · **Model:** Opus 5.6, high.
+<!-- now:claude/db-limits-notes-658 -->
+### CHAT 657 (after 634) — [DB-LIMITS-TEST]'s notes on `main`'s side: the next batch — written 29 Dec 26, 23:20 — verify before use
+- **What:** notes only, on branch `claude/db-limits-notes-658`, no pull request yet. The first batch (findings, IT guide, 66 rulings, the table list, the practice jobs as text) went live as pull request 1106 on 29 Dec. The test itself goes on, on its own branch, which is never merged: its block is in `HANDOFF.md` of C:/Users/User/projects/Raptor-trial329.
+- **On it so far:** his answer on licences (each person applies for Power Apps Premium themselves), in the IT guide's section 3 part B and [IT-QUESTIONS]. Not read by a fresh reader yet: it goes with the next batch's read.
+- **To come here:** the result of his try of A and B (one save lets a person in, with a role), put off by him to 30 Dec; IT's reply on the one account for TALON. The findings, the report and the IT guide are written HERE, never on the test's branch.
+- **With him:** one question about older branches, in the state file on his PC; delete no branch without his word. By the minute: `D:/raptor-work/657/STATE.md`.
+- **Rulings:** none new; the next free number is past D4804 · **Walk:** none, no app change · **Reads owed:** the lines on licences · **Next chat number:** 658 or the next free one by the live titles · **Model:** Opus 5.6, high.
 <!-- /now -->
 <!-- now:claude/plan-not-last-admin-632 -->
 ### CHAT 644 (after 632, 633, 637, 639 and 643): A SQUADRON'S FIRST ADMIN OF ITS OWN (C10, his D4720) — written 29 Dec 26, 11:14 — verify before use
