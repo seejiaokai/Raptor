@@ -21,7 +21,7 @@ From the ends and the arrowheads alone, never from where the balls stand.
 | plain lines joined to each other | one stretch, open both ways inside |
 | a stretch an arrow leads on from | its events come BEFORE (AVI-06 to AVI-09, and his words of 28 Dec) |
 | a stretch arrows only lead into | its events come AFTER (IAT-02, AVI-10) |
-| both | an arrow leading on wins: its events come before (AVI-01, with ST-03's arrow joining from the side) |
+| both | **OVERTURNED by D4674 (29 Dec 26): an event under the bar needs all that leads into it, whatever leads on; being redesigned.** Was: an arrow leading on wins: its events come before (AVI-01, with ST-03's arrow joining from the side) |
 | a plain line joined to the side of an arrow | leads on into that arrow |
 | one of the app's own arrows a line rests on | an arrowed line from its first event to its second; its own pair is the arrow's and is never said by the lines on it |
 | a stretch no arrowhead touches | says nothing by itself; goes on showing what is SAVED between its events (chart 2024's four, his to decide) |
