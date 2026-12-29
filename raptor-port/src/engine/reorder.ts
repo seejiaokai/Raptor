@@ -8,6 +8,7 @@ import { store } from './hooks'
 import { isStandalone } from './waves'
 import { WAVE_KINDS } from './wavetpl'
 import { reportingSortKeys } from './reporting'
+import { keepHandOrder } from './drafts'
 /* ---------------------------------------------------------------------------
    REORDERING A BOARD LIST (owner, 8 Aug 26)
    Every list on the board is drawn in model order and a new row lands at the
@@ -467,8 +468,8 @@ export function sortGround(di:any){
   const d=DAYS[di]; const rows=d&&d.ground; const wasMan=!!(d&&d.gman); if(d)d.gman=false;
   if(!Array.isArray(rows))return false;
   const oldOf=keySort(rows.length,(i:any)=>parseHM(rows[i].str));
-  if(isIdentity(oldOf))return wasMan?done(`gr:${di}.0.prog`):false;
-  d.ground=oldOf.map((o:any)=>rows[o]);
+  if(isIdentity(oldOf)){ if(wasMan)keepHandOrder(di); return wasMan?done(`gr:${di}.0.prog`):false; }
+  d.ground=oldOf.map((o:any)=>rows[o]); if(wasMan)keepHandOrder(di);
   [`g:${di}.`,`gr:${di}.`].forEach((h:any)=>permuteKeys(h,0,oldOf));
   return done(sortedKey(oldOf,n=>`gr:${di}.${n}.prog`),di);
 }

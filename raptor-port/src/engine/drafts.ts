@@ -99,7 +99,7 @@ const restampRev = (bind: any, from: any, to: any) => {
 export let ROWSLEFT: Array<{ id: string, who: string, what: string, days: string[], dead?: boolean, unknown?: boolean }> = []
 /* The load alone: it marks the rows it keeps itself (markKept), AFTER putting back the version's filings (D98) — marked against the filing
    it is about to restore, a row the version issued dead ('u' — the FULL check, Astra's final read #2) would read standing, and the
-   filing could never go back. A plan coming in keeps no row of its own (inputsAsLive, below). */
+   filing could never go back. A plan coming in keeps no row of its own (levelGround, below). */
 const leaveOut = (di: number, nd: any) => {
   const out = rowsLeftOut(di, nd)
   leaveRowsOut(nd, out.map(x => x.id))
@@ -122,15 +122,24 @@ const leftWords = (x: ReturnType<typeof rowsLeftOut>[number]): (typeof ROWSLEFT)
    incoming day, and the same message says so */
 const deletedLeft = (di: number, nd: any): typeof ROWSLEFT => HOOKS.stripDeleted(di, nd).map((cs: string) => ({ id: 'dead:' + cs, who: cs, what: '', days: [], dead: true }))
 /* AN INPUT'S ROW GOES BY THE INPUT, NEVER BY THE PLAN (owner, D4781, D4783, 29 Dec 26). Whether a meeting or any other input is on the
-   programme is the input's own, one answer for the whole day; a plan is its scheduler's own rows, boxes and lines. So a plan coming in
-   takes the live day's answer: out of it goes every row of an input that is deleted, rejected, under Unavailable or no longer on this
-   day (`stay`: the ids that have a row on the day as it stands), and into it comes the row, as it stands on the live day and under the
-   same id, of every input on the programme that the plan has no row for. Before this, a plan parked while a meeting was on brought it
-   back after it was rejected or deleted, and one parked before it was filed took it off a published day. A read-only input
-   (quarantine.ts) stays as the live day has it, whatever its filing says. A LOAD is not this: an older version brings back what it had (D363, D98).
-   WHERE A ROW COMES IN matters because the Ground Programme is drawn by start time and rows of one start, or of none, keep their stored
-   order (order.ts groundOrder): put in the wrong place, it reads as an order nobody made. The plan's own list stands, and an input's row
-   moves in it only where the live day says it stands elsewhere (landAsLive); on a list somebody dragged, besideLive. */
+   programme is the input's own, one answer for the whole day; a plan is its scheduler's own rows, boxes and lines. So every plan takes the
+   live day's answer: out of it goes every row of an input that is deleted, rejected, under Unavailable or no longer on this day (`on`: the
+   inputs that have a row on the day as it stands), and into it comes the row, as it stands on the live day and under the same id, of every
+   input on the programme that the plan has no row for. Before this, a plan parked while a meeting was on brought it back after it was
+   rejected or deleted, and one parked before it was filed took it off a published day. A read-only input (quarantine.ts) stays as the live
+   day has it, whatever its filing says. A LOAD is not this: an older version brings back what it had (D363, D98).
+
+   EVERY PLAN IS A WHOLE SHEET, THE ORDER OF ITS ROWS WITH IT, AND A PICK PUTS THE SHEET DOWN AS IT STANDS (the owner's design, D4785, after
+   three mends that worked the order out at the pick). The Ground Programme is drawn by start time and rows of one start, or of none, keep
+   their stored order (order.ts groundOrder), so that order is what can come out wrong between plans. Asked at a pick of the two plans in
+   hand alone, it had no answer that lasted: on the road by a plan that has not a line, what stood where round that line was forgotten, and
+   the plan first left was turned round to match one that nobody had touched.
+   WHAT CHANGED OF THE INPUTS IS WRITTEN ON EVERY OTHER SHEET AT ONE MOMENT: AS THE LIVE DAY IS LEFT (levelPlans), all of them together, from
+   the live day as it then stands. Not at each press: most presses that change an input write no day at all (the rows are worked out after
+   them, state/holderbase.ts), an Undo of one would have to find its way back onto every sheet, and a template or an older version takes
+   rows off the live day and lands them again within one press. Till the day is left nobody has the other sheets but the look, which works
+   out the very same (dayFromPlan). So a plan left and come back to, by any road, is the very day it was, and nothing is asked again until
+   somebody changes something. */
 const inputRows = (d: any): Map<string, any> => {
   const on = new Map<string, any>()
   for (const g of ((d && d.ground) || [])) {
@@ -141,105 +150,146 @@ const inputRows = (d: any): Map<string, any> => {
   return on
 }
 const inputOf = (id: any): any => (INPUTS as any[]).find((i: any) => i && String(i.iid || '') === String(id))
-function inputsAsLive(nd: any, live: any): void {
-  const stay = inputRows(live), had = new Set<string>()
-  /* A ROW THE PLAN HAS OF AN INPUT IS THE INPUT'S TOO, as it now stands: its name, time, people and marks are the live row's, so the look at
-     a plan shows what the pick leaves, and every start asked below is today's. Out goes the row of an input that is on no plan now. */
-  nd.ground = (nd.ground || []).filter((g: any) => {
-    if (!g || !g.src) return true
-    const id = String(g.src), on = stay.get(id)
-    if (!on || had.has(id)) return false
-    had.add(id)
-    for (const k of Object.keys(g)) delete g[k]
-    Object.assign(g, clone(on))
-    return true
+/* a row by its input, else by its own id ('' for a row with neither, which nothing is asked about); its start, none last */
+const nameOf = (g: any): string => (g.src ? 's' + g.src : g.rid ? 'r' + g.rid : '')
+const startOf = (g: any): number => parseHM(g.str) ?? Infinity
+/* where each row of a list stands, and its start there */
+type Spots = Map<string, { i: number; t: number }>
+const spotsOf = (list: any): Spots => {
+  const at: Spots = new Map()
+  for (const [i, g] of ((list || []) as any[]).entries()) if (g && nameOf(g) && !at.has(nameOf(g))) at.set(nameOf(g), { i, t: startOf(g) })
+  return at
+}
+/* on which side of the line `q` the input `g` stands there: 1 over it, -1 under it, 0 where one of them is not there, or, asked of one start, their starts differ */
+const sideIn = (at: Spots, g: any, q: any, oneStart: boolean): number => {
+  const a = at.get(nameOf(g)), b = at.get(nameOf(q))
+  return !a || !b || (oneStart && a.t !== b.t) ? 0 : a.i < b.i ? 1 : -1
+}
+/* THE LIVE DAY AS IT IS LEFT, against the same day as it was put in (`base`: the record kept of the plan in use holds its list as it was put
+   in; draftSelect and draftDup write it, and until the plan is left only keepHandOrder does). What stands the other way than it was put in is what changed;
+   what stands as it was put in is no news to any plan, and each keeps its own.
+   `landed`: the inputs that came to their place since: filed, accepted again, back from another day, or given another start; and, where two
+   of one start changed places, the lower one on the live day, for a landing goes to the foot. A DRAGGED list says nothing of the second
+   kind: a hand's order is that plan's own (D4785).
+   `level`: the very list that was put in, so the parked plans are level with it already. (A row whose input is off the day is not asked: an
+   older version loaded can hold one, and so can that record.) */
+type Leaving = { live: any; on: Map<string, any>; level: boolean; day: Spots; base: Spots; issued: Spots; shelf: Spots[]; landed: Set<string> }
+function asLeft(di: number): Leaving {
+  const live = DAYS[di], on = inputRows(live), cur = dayDrafts(di).find((x: any) => x.id === curDraftId(di)), put = cur && cur.d
+  const rows = (d: any): any[] => ((d && d.ground) || []).filter((g: any) => !g.src || on.has(String(g.src)))
+  const list = (d: any) => JSON.stringify([!!d.gman, rows(d).map((g: any) => [nameOf(g), startOf(g)])])
+  const base = spotsOf(rows(put)), landed = new Set<string>(), foot = new Map<number, number>()
+  for (const g of on.values()) {
+    const b = base.get(nameOf(g)), t = startOf(g)
+    if (!b || b.t !== t || (!live.gman && b.i < (foot.get(t) ?? -1))) landed.add(nameOf(g))
+    else foot.set(t, b.i)
+  }
+  const ver = dayApproved(di) ? dayCurVer(di) : null, snap: any = ver != null ? daySnapOf(di, ver) : null
+  return {
+    live, on, level: !!put && list(put) === list(live), day: spotsOf(live.ground), base, landed, issued: spotsOf(snap && snap.d && snap.d.ground),
+    shelf: dayDrafts(di).filter((p: any) => p !== cur && p.d && !p.d.gman).map((p: any) => spotsOf(p.d.ground)),
+  }
+}
+/* AUTO SORT ON A LIST SOMEBODY DRAGGED (reorder.ts sortGround): the list is drawn by its starts again, and the order the hand gave the rows of
+   one start stays in it. That order is this plan's own, after the sort too (D4785), so it is noted as the order the plan was put in with, and
+   no other plan takes it as the plan is left. An input that came or was given another start meanwhile is left out of the note: it is news still. */
+export function keepHandOrder(di: any): void {
+  const cur = dayDrafts(di).find((x: any) => x.id === curDraftId(di)), live = DAYS[+di]
+  if (!cur || !cur.d || !live) return
+  const was = spotsOf(cur.d.ground), there = spotsOf(live.ground)
+  cur.d = { ...cur.d, gman: live.gman, ground: clone([
+    ...live.ground.filter((g: any) => !g.src || was.get(nameOf(g))?.t === startOf(g)),
+    ...(cur.d.ground || []).filter((g: any) => g.src && !there.has(nameOf(g))),
+  ]) }
+}
+/** A plan's Ground Programme level with the live day: the inputs' rows the live day's, word for word; the plan's own rows its own, in
+ *  their own order. */
+function levelGround(day: Leaving, plan: any): any[] {
+  const { on } = day, had = new Set<string>(), rows: any[] = []
+  for (const g of ((plan && plan.ground) || [])) {
+    const id = g.src && String(g.src)
+    if (!id) rows.push(g)
+    else if (on.has(id) && !had.has(id)) { had.add(id); rows.push(clone(on.get(id))) }
+  }
+  const came = [...on.values()].filter((g: any) => !had.has(String(g.src)))
+  if (day.level && !came.length) return rows
+  return plan.gman ? besideRows(rows, day.live, came) : amongLines(day, rows, came)
+}
+/* A LIST SOMEBODY DRAGGED: the plan's places stand, every one, for a hand gave them; only an input the plan has no row for comes in, under
+   the nearest row over it on the live day as drawn that the plan has too, else over the nearest one under it. */
+function besideRows(rows: any[], live: any, came: any[]): any[] {
+  const day: any[] = groundOrder(live.ground, live.gman).map((x: any) => x.row)
+  for (const [i, g] of day.entries()) {
+    if (!came.includes(g)) continue
+    const at = spotsOf(rows), near = (list: any[]) => list.map((x: any) => at.get(nameOf(x))?.i).find(n => n !== undefined)
+    const up = near(day.slice(0, i).reverse()), down = near(day.slice(i + 1))
+    rows.splice(up !== undefined ? up + 1 : down ?? rows.length, 0, clone(g))
+  }
+  return rows
+}
+/* A LIST DRAWN BY ITS STARTS. The plan's own lines are the frame: none is moved, added or dropped. The inputs stand among them in one order:
+   the plan's own, but for each that landed on the live day since it was put in, which goes under those of its start it stands under there.
+   And each stands among the lines where the plan had it, moved only as far as the live day makes it:
+   - past a line the live day has too, of the same start, that it has passed there since the day was put in;
+   - behind an input of its start that it has to follow.
+   So a line keeps its neighbours, whatever goes and comes back, and an order somebody's hand gave stays on its plan. One that landed stands
+   to a line of its new start as on the live day; if the live day has not the line, as on the day that went out (a meeting taken off and put
+   back is back where it was: slots.ts acceptInput); else as on the first plan of the day that has them both, so that plans with one line
+   stand alike though a sort had left them unlike while nobody could see it; else at the foot, as a filing lands. One given another start and
+   passed over by none of these keeps its stored place, unseen, and has it again when it comes back.
+   WHAT GIVES WAY where not all can be had, first to last: the side of a line of another start, which nobody sees; the side a line of its
+   own start had on the plan, or on the day that went out; the side one has on the live day; the inputs' order; the lines' order never. */
+function amongLines(day: Leaving, rows: any[], came: any[]): any[] {
+  const { live, on, base, issued, shelf } = day, lines = rows.filter((g: any) => !g.src), mine = spotsOf(rows)
+  const isNew = new Set(came.map(nameOf)), lands = (g: any) => isNew.has(nameOf(g)) || day.landed.has(nameOf(g))
+  /* the inputs in their one order */
+  const inputs = rows.filter((g: any) => g.src && !lands(g)), all = [...on.values()]
+  for (const g of all) {
+    if (!lands(g)) continue
+    const its = all.filter((x: any) => startOf(x) === startOf(g)), k = its.indexOf(g), at = spotsOf(inputs)
+    const places = (list: any[]) => list.flatMap((x: any) => at.get(nameOf(x))?.i ?? [])
+    const over = places(its.slice(0, k)), under = places(its.slice(k + 1))
+    inputs.splice(over.length ? Math.max(...over) + 1 : under.length ? Math.min(...under) : inputs.length, 0, g)
+  }
+  /* on which side of each line an input is asked to stand, and how much that weighs: more than 0 over it, less than 0 under it */
+  const W = lines.length + 1
+  const asks = (g: any): number[] => lines.map((q: any) => {
+    const new_ = lands(g), seen = startOf(q) === startOf(g), now = live.gman && !new_ ? 0 : sideIn(day.day, g, q, seen)
+    if (now && (new_ || sideIn(base, g, q, seen) !== now)) return now * (seen ? W ** 3 : W)
+    if (!seen) return sideIn(mine, g, q, false)
+    return W ** 2 * (new_ ? sideIn(issued, g, q, true) || (shelf.map(p => sideIn(p, g, q, false)).find(Boolean) ?? 0) : sideIn(mine, g, q, false))
   })
-  if (nd.gman || live.gman) { besideLive(nd, live, stay, had); return }
-  landAsLive(nd, live, stay, had)
-}
-/* A LIST SOMEBODY DRAGGED, on the plan or on the live day: the plan's own places stand, every one, for a hand gave them; only an input the
-   plan has no row for comes in, beside the row it stands next to on the live day, of those the plan has too. */
-function besideLive(nd: any, live: any, stay: Map<string, any>, had: Set<string>): void {
-  if (had.size === stay.size) return
-  /* the live day's order: as drawn where the plan's list was put in order by hand, else as stored */
-  const order: any[] = groundOrder(live.ground, live.gman || !nd.gman).map((x: any) => x.row)
-  const same = (a: any, b: any) => a === b || !!(a && b && (a.src && b.src ? String(a.src) === String(b.src) : a.rid && a.rid === b.rid))
-  for (const [i, g] of order.entries()) {
-    if (!g || !g.src || stay.get(String(g.src)) !== g || had.has(String(g.src))) continue
-    had.add(String(g.src))
-    const beside = (fits: (x: any) => boolean): number => {
-      for (let j = i - 1; j >= 0; j--) { const at = nd.ground.findIndex((x: any) => same(x, order[j]) && fits(x)); if (at >= 0) return at + 1 }
-      for (let j = i + 1; j < order.length; j++) { const at = nd.ground.findIndex((x: any) => same(x, order[j]) && fits(x)); if (at >= 0) return at }
-      return -1
+  /* how many lines stand over each input: where the least that is asked is crossed, and of places as good the lowest */
+  const at = new Map<any, number>()
+  const put = (g: any): void => {
+    const i = inputs.indexOf(g), a = asks(g), its = (list: any[]) => list.filter((x: any) => at.has(x) && startOf(x) === startOf(g)).map((x: any) => at.get(x)!)
+    let best = 0, least = Infinity
+    for (let n = Math.max(0, ...its(inputs.slice(0, i))); n <= Math.min(lines.length, ...its(inputs.slice(i + 1))); n++) {
+      const crossed = a.reduce((sum, x, j) => sum + Math.max(j < n ? x : -x, 0), 0)
+      if (crossed <= least) { best = n; least = crossed }
     }
-    let at = nd.gman ? -1 : beside(x => parseHM(x.str) === parseHM(g.str))
-    if (at < 0) at = beside(() => true)
-    nd.ground.splice(at < 0 ? nd.ground.length : at, 0, clone(g))
+    at.set(g, best)
   }
+  for (const g of inputs) if (!lands(g)) put(g)
+  for (const g of inputs) if (lands(g)) put(g)
+  return [...lines, null].flatMap((q: any, n) => [...inputs.filter((g: any) => at.get(g) === n).map(clone), ...(q ? [q] : [])])
 }
-/* NEITHER LIST DRAGGED: THE PLAN'S LIST STANDS, AND AN INPUT'S ROW MOVES IN IT ONLY WHERE THE LIVE DAY SAYS IT STANDS ELSEWHERE (29 Dec 26,
-   the redesign after two mends). The list is drawn by start, so only rows of ONE START (or of none) have an order to keep, and each start
-   is asked by itself. In it:
-   - the scheduler's own rows are never moved, added or dropped: the plan's list is the base;
-   - WITNESSES are what both days can be asked about: the other inputs, and the scheduler's own rows that both have under one id and one
-     start — less any of those that stand the other way round to another on the two days (a hand did that; they cannot say where an input
-     stood, and asking them is what made a pick and the pick back disagree);
-   - an input the plan has STAYS, in its very place, where it stands on the same side of every witness as on the live day; the inputs are
-     asked in the live day's order, so of two that changed places the upper one on the live day stays and the other is the one that moved;
-   - an input that does not stay, or that the plan has no row for, LANDS AGAIN as a filing lands on a live day, at the foot of the rows of
-     its start: straight above the first witness that stands below it on the live day, and at the list's foot when none does.
-   So a pick and the pick back change nothing (every input the day got from this plan stands with its witnesses as it stood), two inputs
-   of one start stand as on the live day, and a line typed by hand on this plan alone keeps its place: it is no witness, and nothing is
-   moved for its sake or past it but an input that landed again. */
-function landAsLive(nd: any, live: any, stay: Map<string, any>, had: Set<string>): void {
-  const start = (g: any): string => { const t = parseHM(g && g.str); return t == null ? '' : String(t) }
-  const own = (g: any) => !!(g && !g.src && g.rid)
-  /* where each row stands: on the live day as drawn (rows of one start in stored order), on the plan as stored */
-  const drawn: any[] = groundOrder(live.ground, false).map((x: any) => x.row)
-  const liveAt = new Map<string, number>(), planAt = () => new Map<string, number>(nd.ground.map((g: any, i: number) => [g && g.src ? 's' + g.src : 'r' + ((g && g.rid) || ''), i]))
-  drawn.forEach((g: any, i: number) => { const k = g && g.src ? (stay.get(String(g.src)) === g ? 's' + g.src : '') : own(g) ? 'r' + g.rid : ''; if (k && !liveAt.has(k)) liveAt.set(k, i) })
-  let at = planAt()
-  /* the witnesses of each start: first the scheduler's own rows both days have, of that start on both, that stand to each other as on the live day */
-  const wit = new Map<string, string[]>()
-  const liveRow = new Map<string, any>(drawn.filter(own).map((g: any) => ['r' + g.rid, g]))
-  const both = new Map<string, string[]>()
-  for (const g of nd.ground) {
-    const k = 'r' + (g && g.rid)
-    if (!own(g) || !liveAt.has(k) || start(liveRow.get(k)) !== start(g)) continue
-    both.set(start(g), [...(both.get(start(g)) || []), k])
-  }
-  for (const [t, ks] of both) {
-    const p = ks.map(k => liveAt.get(k)!)
-    wit.set(t, ks.filter((_, i) => p.every((q, j) => j === i || (j < i) === (q < p[i]!))))
-  }
-  /* which inputs stay, asked in the live day's order */
-  const lands: any[] = []
-  for (const g of drawn) {
-    if (!g || !g.src || stay.get(String(g.src)) !== g) continue
-    const k = 's' + g.src, t = start(g), ws = wit.get(t) || []
-    if (had.has(String(g.src)) && ws.every(w => (liveAt.get(w)! < liveAt.get(k)!) === (at.get(w)! < at.get(k)!))) { wit.set(t, [...ws, k]); continue }
-    lands.push(g)
-  }
-  if (!lands.length) return
-  const moved = new Set(lands.map((g: any) => String(g.src)))
-  nd.ground = nd.ground.filter((g: any) => !(g && g.src && moved.has(String(g.src))))
-  for (const g of lands) {
-    at = planAt()
-    const k = 's' + g.src, t = start(g), ws = wit.get(t) || []
-    const below = ws.filter(w => liveAt.get(w)! > liveAt.get(k)!).map(w => at.get(w)!)
-    nd.ground.splice(below.length ? Math.min(...below) : nd.ground.length, 0, clone(g))
-    wit.set(t, [...ws, k])
-  }
+/* THE LIVE DAY IS LEFT: every plan parked is brought level with it, and it is parked itself. One body for the switch and the copy, the two
+   places where a plan is parked. `picked`: the plan going in, brought level by dayFromPlan. */
+function levelPlans(di: number, cur: any, picked?: any): void {
+  const day = asLeft(di)
+  for (const p of dayDrafts(di)) if (p !== cur && p !== picked && p.d) p.d = { ...p.d, ground: levelGround(day, p.d) }
+  if (cur) Object.assign(cur, { d: clone(DAYS[di]), ...signSnap(di), parked: parkedNow(di) })
 }
 /* THE DAY A PLAN MAKES ONCE IT IS PICKED — the one body for the pick (draftSelect) and for the look at it (ui/html.ts withDaySnap), so the
    look shows the day the pick leaves. Pure: the plan's own record and the live day are read, never changed. `left`: the rows whose input
    now stands on another day, for the switch's sentence (D175); a rejected, deleted or Unavailable one is off every plan and is not told
    of, and nor is one the live day has. */
 export function dayFromPlan(di: any, planDay: any): { day: any; left: typeof ROWSLEFT } {
-  const live = DAYS[+di], stay = inputRows(live), day = liveDay(planDay)
-  const moved = rowsLeftOut(+di, day).filter(x => { const r = inputOf(x.id); return !stay.has(x.id) && r && r.acc !== 'r' && r.acc !== 'u' })
+  const live = DAYS[+di], day = liveDay(planDay), now = asLeft(+di)
+  const moved = rowsLeftOut(+di, day).filter(x => { const r = inputOf(x.id); return !now.on.has(x.id) && r && r.acc !== 'r' && r.acc !== 'u' })
   const left = [...moved.map(leftWords), ...deletedLeft(+di, day)]
-  inputsAsLive(day, live)
+  day.ground = levelGround(now, day)
   day.today = !!(live && live.today)
   return { day, left }
 }
@@ -447,7 +497,7 @@ export function draftDup(di: any) {
   /* a later dup: stow live into the entry being left behind and mint a new
      entry as a plain clone of live — both keep live's ids (keep-ids, above) and
      both carry the live sign state (per-plan sign-offs, item 1a) */
-  if (cur) { cur.d = clone(DAYS[di]); const s = signSnap(di); cur.sign = s.sign; cur.signBind = s.signBind; cur.parked = parkedNow(di) }
+  levelPlans(di, cur)
   const t = { id: newId(list), name: nextName(list), d: clone(DAYS[di]), ...signSnap(di) }
   list.push(t)
   SCHED.curDraft[di] = t.id
@@ -499,14 +549,18 @@ export function draftSelect(di: any, id: any) {
      live content — skip the stow rather than guess which blob to overwrite.
      Mint before the stow (Astra RID-IR-05) so the stowed blob never carries an
      id-less row; a no-op in production where the day already has its ids. */
-  if (cur) { ensureRowIds(DAYS); cur.d = clone(DAYS[di]); const s = signSnap(di); cur.sign = s.sign; cur.signBind = s.signBind; cur.parked = parkedNow(di) }
-  /* the inputs' rows as the live day has them (inputsAsLive, above), and a row whose request has since been put on another day left out and
+  if (cur) ensureRowIds(DAYS)
+  /* the inputs' rows as the live day has them (levelGround, above), and a row whose request has since been put on another day left out and
      named by the caller's message (D175). So the pick changes no input's filing, and there is none to reconcile, as a load and a
-     template must (slots.ts reconcileDayFiling). The plan's record still holds the rows it was parked with only until the plan is left
-     again — the stow above then saves the plan as it was left (a plan is what you leave it as; reqonerow.test.tsx pins it) */
+     template must (slots.ts reconcileDayFiling). Then the day left is parked as it was left (a plan is what you leave it as;
+     reqonerow.test.tsx pins it) and the others brought level with it. The record of the plan picked keeps its list as it is put in
+     (asPutIn) and, till the plan is left, the rows it had of inputs that are off the day (the same test) */
   const { day, left } = dayFromPlan(di, t.d)
+  levelPlans(di, cur, t)
   ROWSLEFT = left
   DAYS[di] = day
+  const there = spotsOf(day.ground)
+  t.d = { ...t.d, ground: clone([...day.ground, ...(t.d.ground || []).filter((g: any) => g.src && !there.has(nameOf(g)))]) }
   if (dayApproved(di)) {
     rebaseDayPending(di)
   } else {
