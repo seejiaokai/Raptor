@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { madeAt } from './madeat'
-import { forgetLastPress, isFinger, noClick, pressNow, pressOf, pressesSince, refuse, resetPresses, type Press } from './presses'
+import { ate, forgetLastPress, noClick, pressNow, pressOf, pressesSince, refuse, resetPresses, type Press } from './presses'
 import { onAnswered, useStands } from './sheetfocus'
 
 /* A QUESTION HANGS FROM THE CONTROL PRESSED (owner D1626, 3 Nov 26 — "if u want to close, you position your hand to reach
@@ -47,8 +47,9 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
       eaten, so nothing here can outlive the press after it; only another finger of the same touch (not a press of its
       own, by the browser's own count) is eaten with this one, so it starts no drag of a sheet under it.
    NOT COVERED, ON PURPOSE: two pointing devices pressed at once (a finger held off the card, then a mouse press) — the
-   second is the next press, rule 3, and the first's lift is then an ordinary one; the other choice, eating the second
-   device's presses while the first is held, could leave a device dead after one lost let-go. */
+   second is the next press, rule 3; of the first only its lift and its click are still refused, by its number
+   (ui/presses.ts); the other choice, eating the second device's presses while the first is held, could leave a device dead
+   after one lost let-go. */
 /* every question card: this file's, and the input window's own ✕ card */
 const QUESTION_CARD = '.askcard, .inped-xask'
 /* a question that BLOCKS, standing in front of the form and of every card: the OIL question, the upchit summary, the
@@ -58,13 +59,14 @@ const BLOCKING_QUESTION = '.upconf-pop'
 /* what a press makes after its down */
 const REST = ['pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click', 'auxclick', 'dblclick', 'contextmenu'] as const
 const TAIL_MS = 400
-let restOff: ((next?: boolean) => void) | null = null
+let restOff: (() => void) | null = null
 /* eat the rest of the press that has just begun with `first` */
 function swallowRest(first: PointerEvent): void {
   const id = first.pointerId, p = pressOf(first)
-  restOff?.(true)
-  /* (its touch end is refused below, so the browser makes no click of it: the next press's is never put down to it) */
-  if (p && isFinger(p)) noClick(p)
+  restOff?.()
+  /* (refused by its own number from here on, however long after the end below its click comes: it pressed what it was only to uncover (D3286). A
+     finger's touch end is refused below, so the browser makes no click of it: the next press's is never put down to it) */
+  if (p) ate(p)
   let timer = 0
   /* the last thing heard was the keyboard's own menu key (rule 1) */
   let menuKey = false
@@ -77,22 +79,22 @@ function swallowRest(first: PointerEvent): void {
     /* (a touch's end refused → the browser makes no mouse events and no click for it; a mouse's down → no focus moved, no
        text picked; a click → nothing pressed. touchstart only stopped: refusing it would stop the page from scrolling) */
     if (e.cancelable && e.type !== 'touchstart' && e.type !== 'pointerup') e.preventDefault()
-    if (e.type === 'pointerup' && (e as PointerEvent).pointerId === id && !timer) timer = window.setTimeout(() => off(), TAIL_MS)
+    if (e.type === 'pointerup' && (e as PointerEvent).pointerId === id && !timer) timer = window.setTimeout(end, TAIL_MS)
   }
   const down = (e: PointerEvent) => {
     if (e.isPrimary === false) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); return }
-    off(true)
+    off()
   }
   const cancel = (e: PointerEvent) => { if (e.pointerId === id) off() }
+  /* (a mouse's click comes with its lift, or never: one heard from here on is not this press's) */
+  const end = () => { if (p) noClick(p); off() }
   /* (the key's first DOWN only — never its coming up: its menu comes at the down or after the up, by the browser, and is
      the one this allows. A key's REPEAT while held changes nothing: it neither allows a second menu nor takes away the
      first, still to come — the built code's read, fresh Opus F1 / GPT-6 Astra A1) */
   const key = (e: KeyboardEvent) => { if (!e.repeat) menuKey = e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey) }
-  /* `next`: the next press ends it. Lifted, its click still to come, it is refused by its own number, never set free by that */
-  const off = (next = false) => {
+  const off = () => {
     if (restOff !== off) return
     restOff = null
-    if (next && p && p.up !== null) refuse(p)
     window.clearTimeout(timer)
     for (const t of REST) window.removeEventListener(t, eat, true)
     window.removeEventListener('pointerdown', down, true)

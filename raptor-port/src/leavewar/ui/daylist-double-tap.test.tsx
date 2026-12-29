@@ -121,13 +121,16 @@ describe('the second tap of a double tap presses nothing on what took the list�
     act(() => { del.dispatchEvent(new PointerEvent('pointerdown', f(2))) }); act(() => { del.dispatchEvent(new PointerEvent('pointerup', f(2))) })
     act(() => { del.dispatchEvent(new PointerEvent('pointerdown', f(3))) })
     clicked(del)
+    const came = performance.now()
     expect([has('daylist'), has('bid-picker')], 'the one-day window came in its place').toEqual([false, true])
     act(() => { el('bid-CCL').dispatchEvent(new PointerEvent('pointerup', f(3))) })
     clicked(el('bid-CCL'))
     expect(onDay()).toEqual(['refused Dentist'])
     expect(has('bid-picker'), 'and the window is still there').toBe(true)
-    /* …and a third at once, as "Refuse" tapped three times (25 Dec 26) */
-    act(() => { el('bid-CCL').dispatchEvent(new PointerEvent('pointerdown', f(4))) }); act(() => { el('bid-CCL').dispatchEvent(new PointerEvent('pointerup', f(4))) })
+    /* …and a third at once, as "Refuse" tapped three times (25 Dec 26): made as the window came, by the browser's stamp, however long this machine
+       took over the lines above (a loaded one took more than the half second, and the press was then rightly his own) */
+    const made = (type: string) => Object.defineProperty(new PointerEvent(type, f(4)), 'timeStamp', { value: came })
+    act(() => { el('bid-CCL').dispatchEvent(made('pointerdown')) }); act(() => { el('bid-CCL').dispatchEvent(made('pointerup')) })
     clicked(el('bid-CCL'))
     expect(onDay(), 'the third').toEqual(['refused Dentist'])
   })

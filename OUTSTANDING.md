@@ -2246,6 +2246,11 @@ An admin sets a person's Overseas posting for a later date; the person is then m
 7. The code readers' own, each to be seen first: a name's tap falling through to a day after Rearrange (D1468); an older landing winning over a newer request; the month before's people after a quick Approvals; DEC's light lost on a slow redraw; a pinch that may blank the grid.
 **No ruling found (his to decide, not touched):** the days move 7 to 12 px when rows fold or Manning opens; each turn of a phone to upright pushes the first day 12 to 16 px further behind the names; at a change of squadron the page stays but its days shift by one to four (D3318 says nothing of the days).
 **Place:** job 2 of the night of 29 Dec 26, a branch cut from `claude/lw-approvals-phone-639`.
+**Met by the two walks of the new build, 29 Dec 26** (chat 648; `D:/raptor-work/648/reports/walk-grid-a.md`, `walk-grid-b.md`; all on `main` too):
+- **A drag at once after opening the war picks wrong days, on a desktop:** over 14 and 15 Dec, `main` picked 4, 5 or 7 days, 6 of 6 (the host, `D:/raptor-work/648/walk/host-dragopen.mjs`); the new build the right two, 6 of 6. Mended by this job.
+- **At the year's end a sideways wheel that moves nothing,** then a fold and unfold: 31 Dec cut, NOV lit (D1477). To be mended in this job.
+- **No ruling, his to decide:** after his own sideways scroll a fold or Manning moves his first day 17 to 21 px on a desktop, 5 to 18 on a phone, and it adds up over several folds; 1 January wears today's ring in a year that does not hold today (recommended: no ring there).
+- **Small:** on a desktop a landing nobody pressed a month for (a clash line, today, a line of My leave) can light the month beside it: 18 July lights AUG.
 
 ### [LW-GUARD-FROM-THE-DRAW] A second try at a window's ✕ on a very slow device opens the day behind (28 Dec 26, chat 642) — OPEN
 **What a person meets:** an admin on the Leave War's grid, on a device about ten times slower than his PC (measured on his PC, slowed ten times: 4 of 4; six times slower: not met). He taps the day panel's ✕, the panel still shows, he taps again about 0.9 s later, and the day behind opens. Nothing is saved or lost. **Why:** the double-tap guard's 0.6 s runs from the close as the page ran it, and there the panel is drawn gone only 0.5 to 0.6 s later. **The mend:** start the 0.6 s again at the page's next drawn frame, as the question cards do (`raptor-port/src/ui/AskCard.tsx` `eatAnswerTwin`). First the tests that wait a fixed 0.65 to 0.7 s need a clock of their own (six unit tests and the two browser files). A failing test first. **Seen in the code beside it, no presses known to reach it:** a call of `guardGrid(true)` that does not qualify still removes a standing guard. **Where:** `raptor-port/src/leavewar/ui/Matrix.tsx` `guardGrid`; the report `D:/raptor-work/642/report-tap.md`. **Place:** with the Leave War's next small fixes; low.
@@ -2519,6 +2524,14 @@ Not faults a person meets now. From the reads of `[LW-DOUBLETAP-MORE-WINDOWS]` (
    - a date heading tapped, then another, on a busy page: the first tap may open the second's day (`Matrix.tsx` `headDown`; no ruling);
    - three quick taps on a card's answer with the page busy twice; two taps 0.9 s apart, both heard before the first one's click, where the browser names no click.
 **Place:** the next Leave War batch, (8) as it says; (7) with the next change to those files.
+10. **From the second pair of code reads and the plan reads of 29 Dec 26** (chat 648; `D:/raptor-work/648/read/astra2-report.md`, `opus2-report.md`, `reports/plan5-astra.md`), by reading only; each to be seen first:
+   - a page frozen for more than 8 seconds, or with 16 presses waiting, forgets whose click is whose; the same with a question raised by a key;
+   - a long hold that made no click, then a tap at the same place, in a browser that names no click: the tap can be taken for the hold's. What his iPhone names is not known: the page `iphone-taps.html` (chat 648) tells;
+   - two windows closing one after the other over a click still waiting; the day panel's ✕ over the drag window pressed twice;
+   - a press already down on a question in front leaves the small question card behind it standing (D3292), hand-made events only;
+   - Approvals' "Pick dates…" closed by a press beside it: another finger can make it forget that press, and its click may reach the line come under it.
+   - **Unsteady under load, each passes alone** (point 5's kind): `daylist-double-tap` "Delete, the second finger down…"; `doubletap-more` "the move banner's Confirm" and "a row tapped takes the grid to that day"; `doubletap-windows` "the event window's Save, and then its Delete" and "the event box's Edit".
+11. **From the walk of the rebuilt guard, 29 Dec 26** (chat 648; `D:/raptor-work/648/reports/walk-press.md`; on `main` too): on a phone busy at the first press, a window's ✕ and 0.2 s later his own tap on another day 60 px off: that day does not open, 0 of 56 (the finger came down while the old window still stood); one more tap opens it. Admin → Users' Archive, or "Tap again to delete", pressed twice opens the next person's row: chat 644's branch `claude/users-small-644` has those buttons.
 
 ### [LW-ROLLBACK-FOCUS] A refused war change puts back the jump-to-a-day state (the night of 6 Nov 26, read F5)
 A refused change restores the war's records, and since 6 Nov 26 keeps the role and viewer; it still restores the fields that make the grid jump to a day, so the grid can jump back after one. Keeping them live could part them from the person in view, so it needs its own look. **Place:** the next Leave War batch.
@@ -4389,6 +4402,7 @@ fresh Opus read of the scripts; no walk (nothing of the app changes).
 **Added 29 Dec 26 (chat 648):** the PC's guard refuses a single browser test file that is new on a branch, calling it
 "chosen browser files": it looks the name up in the main folder, where the file does not exist yet
 (`.claude/hooks/push-guard.mjs`; `browserRequest` in `scripts/pc-places.mjs`). Look it up in the chat's own checkout.
+- **The heavy-check guard (`.claude/hooks/push-guard.mjs`, `browserRequest` in `scripts/pc-places.mjs`; 29 Dec 26, chat 648).** One browser test file that is new on a branch is refused as "chosen browser files", since its name is looked up in the main folder: look it up in the folder the command runs in.
 
 ### [ASK-PAGE-CHECK] A check run on a page before it is put to him (skill notes 968 and 973; filed 20 Nov 26 by the skill-notes review)
 **What:** two rules for the pages put to him keep being broken by hand, each after it was ruled. (1) A questions page shows **16 Dec 26, the skill-notes review (D4170, D4174):** one more case — `raptor-port/docs/superpowers/briefs/2026-12-16-skill-notes-review-backlog.md` §[ASK-PAGE-CHECK].

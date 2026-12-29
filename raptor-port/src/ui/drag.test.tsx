@@ -16,6 +16,8 @@ import { DAYS } from '../engine/data'
 import { PEOPLE } from '../engine/people'
 import { isNewFlag } from '../state/dropflag'
 import { markLand, pendingLand } from './lift'
+import { AskCard } from './AskCard'
+import { useState } from 'react'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -581,6 +583,33 @@ describe('the mouse drags through the pointer machine, never the native drag', (
       expect(crewOf(cell.dataset.fill!).join()).toBe(was)
       under = null
     } finally { vi.useRealTimers() }
+  })
+
+  /* A DOUBLE TAP WHOSE FIRST TAP RAISES A QUESTION, THE SECOND FINGER ON A PUCK BESIDE THE BUTTON (the second reads of 29 Dec 26). The page busy, that
+     finger is heard to land before the first click: the question refuses the rest of its press (ui/presses.ts), and with no lift to hear, the hold
+     ran out and the puck stood in the air with no finger on it, the page not scrolling. */
+  it('a puck under the second finger of a double tap that raises a question is not left in the air, and moves nowhere', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    const box = document.body.appendChild(document.createElement('div')), asks = createRoot(box)
+    function Asks() {
+      const [ask, setAsk] = useState(false)
+      return <><button type="button" id="asks" onClick={() => setAsk(true)}>Close</button>
+        {ask && <AskCard at={null} testid="asks-card" label="Lose it?" question="Lose it?" onCancel={() => setAsk(false)}><button type="button" className="abtn primary">Keep</button></AskCard>}</>
+    }
+    try {
+      await act(async () => { asks.render(<Asks />) })
+      const seat = $('#eWeek .seat[data-slot][data-drag]'), was = slotVal(seat.dataset.slot!)
+      expect(dragFrom(seat), 'the premise: a puck of the schedule, in its seat').toEqual({ kind: 'slot', key: seat.dataset.slot })
+      const go = (el: Element, type: string, id: number, x: number) => act(async () => { el.dispatchEvent(ptr(type, x, 100, { kind: 'touch', id })) })
+      await go($('#asks'), 'pointerdown', 31, 100); await go($('#asks'), 'pointerup', 31, 100)
+      await go(seat, 'pointerdown', 32, 140)
+      await act(async () => { $('#asks').dispatchEvent(new PointerEvent('click', { bubbles: true, cancelable: true, detail: 1, pointerId: 31, pointerType: 'touch', clientX: 100, clientY: 100 })) })
+      expect($('[data-testid="asks-card"]'), 'the premise: the first tap raised the question').toBeTruthy()
+      await go(seat, 'pointerup', 32, 140)
+      await act(async () => { vi.advanceTimersByTime(400) })
+      expect([!!$('.tdghost'), DRAG, document.body.classList.contains('tdrag'), slotVal(seat.dataset.slot!)]).toEqual([false, null, false, was])
+      expect($('[data-testid="asks-card"]'), 'and the question stands').toBeTruthy()
+    } finally { await act(async () => { asks.unmount() }); box.remove(); vi.useRealTimers() }
   })
 
   it('a press and release without moving is a click — nothing armed, nothing dropped', () => {
