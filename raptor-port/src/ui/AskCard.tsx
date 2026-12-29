@@ -60,8 +60,9 @@ const BLOCKING_QUESTION = '.upconf-pop'
 const REST = ['pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click', 'auxclick', 'dblclick', 'contextmenu'] as const
 const TAIL_MS = 400
 let restOff: (() => void) | null = null
-/* eat the rest of the press that has just begun with `first` */
-function swallowRest(first: PointerEvent): void {
+/* eat the rest of the press that has just begun with `first`; `letGo` is called at its own let-go, and never where the browser took it for a scroll or
+   another press came first */
+function swallowRest(first: PointerEvent, letGo?: () => void): void {
   const id = first.pointerId, p = pressOf(first)
   restOff?.()
   /* (refused by its own number from here on, however long after the end below its click comes: it pressed what it was only to uncover (D3286). A
@@ -79,7 +80,7 @@ function swallowRest(first: PointerEvent): void {
     /* (a touch's end refused → the browser makes no mouse events and no click for it; a mouse's down → no focus moved, no
        text picked; a click → nothing pressed. touchstart only stopped: refusing it would stop the page from scrolling) */
     if (e.cancelable && e.type !== 'touchstart' && e.type !== 'pointerup') e.preventDefault()
-    if (e.type === 'pointerup' && (e as PointerEvent).pointerId === id && !timer) timer = window.setTimeout(end, TAIL_MS)
+    if (e.type === 'pointerup' && (e as PointerEvent).pointerId === id && !timer) { timer = window.setTimeout(end, TAIL_MS); letGo?.() }
   }
   const down = (e: PointerEvent) => {
     if (e.isPrimary === false) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); return }
@@ -106,6 +107,21 @@ function swallowRest(first: PointerEvent): void {
   window.addEventListener('pointerdown', down, true)
   window.addEventListener('pointercancel', cancel, true)
   window.addEventListener('keydown', key, true)
+}
+/** A PRESS THAT ONLY CLOSES SOMETHING, heard on the window as it lands: it presses nothing, whatever it landed on and wherever a phone hands its tap.
+ *  Off a question card (`useOffCard`), and beside the open Filter of Admin → Users (his D4810: ui/UsersFilter.tsx) */
+// eslint-disable-next-line react-doctor/only-export-components -- the one way a press is eaten whole, beside the rest of it (swallowRest)
+export function eatPress(e: PointerEvent, letGo?: () => void): void {
+  e.stopPropagation()
+  if (e.cancelable) e.preventDefault()
+  swallowRest(e, letGo)
+}
+/** does `t` stand on a question in front of `under`: another question card, or a question that blocks and does not hold `under` itself? A press there is
+ *  that question's, one press and never two (D3287, D3292) */
+// eslint-disable-next-line react-doctor/only-export-components -- which press is a question's, beside the questions' own two names (QUESTION_CARD, BLOCKING_QUESTION)
+export function onQuestionInFront(t: Element, under: Element | null): boolean {
+  const q = t.closest(BLOCKING_QUESTION)
+  return !!t.closest(QUESTION_CARD) || (!!q && !q.contains(under))
 }
 
 /* ONE DOUBLE-CLICK IS ONE PRESS (the code read's fresh Opus F1, chat 256): a card raised by a click — Delete, a date picked
@@ -265,15 +281,12 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
     const early = raiser ? pressesSince(raiser) : []
     for (const q of early) refuse(q, e => {
       const c = card.current, t = e.target
-      if (!(t instanceof Element) || c?.contains(t)) return false
-      const front = t.closest(BLOCKING_QUESTION)
-      return !!t.closest(QUESTION_CARD) || (!!front && !front.contains(c))
+      return t instanceof Element && !c?.contains(t) && onQuestionInFront(t, c)
     })
     if (early.length) { rep = early.at(-1)!; twinChecked = true }
     const again = (p: Press | null, e: PointerEvent, from: number, ms: number): boolean =>
       !!p && p.up !== null && (e.pointerType || 'mouse') === p.kind && e.button === p.button
       && madeAt(e) - from < ms && Math.hypot(e.clientX - p.x, e.clientY - p.y) < DOUBLE_PX
-    const eat = (e: PointerEvent) => { e.stopPropagation(); if (e.cancelable) e.preventDefault(); swallowRest(e) }
     const down = (e: PointerEvent) => {
       const c = card.current
       const t = e.target as Node | null
@@ -284,23 +297,22 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
       if (t && c.contains(t)) {
         if (!again(p, e, Math.max(p?.up ?? 0, drawn), ANSWER_TWIN_MS)) return
         rep = pressOf(e)
-        eat(e)
+        eatPress(e)
         return
       }
       /* (a press on ANOTHER question card — two up at once, reached by the keys: the ✕ card up and the opened day's Delete
          key pressed — is that card's: this one goes as its Cancel, the press goes on to the button it landed on — the
          scenario design's Fable 36, chat 253; asked before the twin, so it is never taken for this card's double-click's
-         second half — the fixes' re-read, GPT-6 Astra 2, chat 260) */
-      if (t instanceof Element && t.closest(QUESTION_CARD)) { cancelRef.current?.(); return }
-      /* (…and a press on a BLOCKING QUESTION standing in front of this card is that question's, the same way: this card
+         second half — the fixes' re-read, GPT-6 Astra 2, chat 260)
+         (…and a press on a BLOCKING QUESTION standing in front of this card is that question's, the same way: this card
          goes as its Cancel and the press goes on to the answer it landed on — his D3287, "the first click on the OIL
          question that Add opens picks its answer". The input window sets its OWN cards down as such a question opens;
          a card of another window — the opened day's "Delete this input?", raised by the Delete key, the keys then moved
          to the window's Add — it cannot reach, and that card ate the first press on "Yes" (the read's GPT-6 Astra F1 /
          fresh Opus F1, chat 275). Never a question this card stands INSIDE: a press there, off the card, is still a
          press off it) */
-      if (t instanceof Element) { const q = t.closest(BLOCKING_QUESTION); if (q && !q.contains(c)) { cancelRef.current?.(); return } }
-      eat(e)
+      if (t instanceof Element && onQuestionInFront(t, c)) { cancelRef.current?.(); return }
+      eatPress(e)
       if (!twinChecked) {
         twinChecked = true
         if (again(raiser, e, raiser?.up ?? 0, DOUBLE_MS)) { rep = pressOf(e); return }

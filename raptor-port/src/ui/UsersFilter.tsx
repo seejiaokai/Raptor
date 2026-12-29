@@ -10,9 +10,12 @@
      "✓ " on a ticked one) — Seat, CAT, Role; "Clear all" at its foot. (A master admin's Squadron group is retired —
      his D2654 E8: every page shows the other squadrons folded, for everyone — drawn without it, s2-21-*-master-top.)
    - A click-open popup closes on a press outside it (the standing rule, 4 Sep 26) and on Escape, the keys back on the
-     button (the design guide §2); a tick keeps it open, so several can be set at once.
+     button (the design guide §2); a tick keeps it open, so several can be set at once. THAT PRESS ONLY CLOSES IT (his
+     D4810, 30 Dec 26: this panel alone, the search box and the top bar too): it is eaten as a press off a question card
+     is, so what he pressed needs a press of its own.
    - The line over the list: "Showing 1 of 61 · Clear" — Clear takes every tick off. */
-import { eatSecondPress, eatSecondPressAtLetGo } from './stoodthere'
+import { eatPress, onQuestionInFront } from './AskCard'
+import { eatSecondPress, eatSecondPressOver } from './stoodthere'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { escCloses } from './sheetfocus'
 import { screenBox } from './kbscroll'
@@ -52,16 +55,23 @@ export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) =
   const [open, setOpen] = useState(false)
   const wrap = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null), panel = useRef<HTMLDivElement>(null)
   if (open && p.away) setOpen(false)
-  /* (what the panel covered is not pressed by the second half of the press that shut it, by its button or beside it: ui/stoodthere.ts) */
+  /* (what the panel covered is not pressed by the second half of the press that shut it, by its button or beside it: ui/stoodthere.ts. A press on a
+     question raised in front by the keys is that question's. Heard on the window, before anything on the page, the top bar's own among it) */
   useEffect(() => {
     if (!open) return
-    const outside = (e: Event) => {
-      if (wrap.current?.contains(e.target as Node)) return
-      setOpen(false); eatSecondPressAtLetGo()
+    const outside = (e: PointerEvent) => {
+      const t = e.target, el = panel.current
+      if (e.isPrimary === false || !el || !(t instanceof Element) || wrap.current?.contains(t)) return
+      if (!onQuestionInFront(t, el)) {
+        const box = el.getBoundingClientRect()
+        eatPress(e, e.button === 0 ? () => eatSecondPressOver(box) : undefined)
+      }
+      if (el.contains(document.activeElement)) btn.current?.focus({ preventScroll: true })
+      setOpen(false)
     }
     const off = escCloses(() => panel.current, () => { setOpen(false); btn.current?.focus() }, btn.current, { id: FILTER_ESC })
-    document.addEventListener('pointerdown', outside)
-    return () => { document.removeEventListener('pointerdown', outside); off() }
+    window.addEventListener('pointerdown', outside, true)
+    return () => { window.removeEventListener('pointerdown', outside, true); off() }
   }, [open])
   /* THE PANEL NO TALLER THAN THE ROOM UNDER ITS OWN TOP (S2's step U6, Pass C2 — its brief's R8; [MSQ-S2-FILTER-CLIPPED];
      the coordinator's answer of 3 Dec 26: "a panel's last tick and 'Clear all' must be reachable without scrolling the page

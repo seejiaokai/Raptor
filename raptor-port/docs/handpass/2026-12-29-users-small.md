@@ -103,7 +103,7 @@ One Astra and one fresh Opus, blind to each other and to the walk (medium risk),
 
 **Its lines broken on purpose, one at a time:** twelve, ten noticed. The other two give the same answer without them, each covered by another line: the click's own check forgotten once asked, and as Users goes.
 
-**That build read,** by a fresh Astra and a fresh Opus, blind (`D:/raptor-work/661/report-USERS6-ASTRA.md`: hold; the Opus's in chat 661: may go live with one line more). More of the same kind, so no further patch (D4597): he was asked, and ruled the shape (D4810): a press outside the open panel only closes it. Not built yet.
+**That build read,** by a fresh Astra and a fresh Opus, blind (`D:/raptor-work/661/report-USERS6-ASTRA.md`: hold; the Opus's in chat 661: may go live with one line more). More of the same kind, so no further patch (D4597): he was asked, and ruled the shape (D4810): a press outside the open panel only closes it. Built below.
 
 | Find | How it was shown |
 |---|---|
@@ -114,6 +114,25 @@ One Astra and one fresh Opus, blind to each other and to the walk (medium risk),
 | Astra 5: the right button held, then the left on a name: ignored. New | its test |
 | Opus 1: a greyed "Plan" tapped twice within 6 px of its edge: the covered "View" picked, not saved | pressed on the copy of Safari, 3 of 3; one tap there picks it with the panel shut too; a greyed name twice opens nobody |
 | Opus 2: one tap a few px beside the Filter button: shut and opened again. Live too | pressed on the copy of Safari, 3 of 3; never on a desktop |
+
+**D4810 built** (chat 663, 30 Dec 26). **Size: WALK, medium risk** (what a press does on one page, and the question cards' code, now shared). The unseen cover that chat 661 named was set aside on paper: the top bar lies in a layer above the page's, so it needed a second cover, timers for a press that sends no click, and a guard for a press begun on it. Instead the press is eaten by the very code that eats a press off a question card (`ui/AskCard.tsx eatPress`, his D3225 and D3286, live since 5 Dec). About 35 lines of the page's own guard went. Tests first: 11 failed before, all pass (`ui/users-filter-closing.test.tsx`, now 32).
+
+| Pressed by the host in the running app, the panel open | A desktop | A phone (the copy of Safari) |
+|---|---|---|
+| Hunter's name, the search box, the bell; "+ Add a person" and Quals in the top bar (a desktop), the ☰ (a phone): pressed once | only the panel shut, 5 of 5 | 4 of 4 |
+| the same pressed again, slowly and at once | each acts, 10 of 10 | 8 of 8 |
+| a tick, "Clear all", the button, Escape | as before | as before |
+| a wheel; the scroll bar dragged (bars shown); a swipe (Chrome's phone) | scrolls, the panel stays; scrolls, shut | scrolls, shut |
+| a long press, a slide to another name, the right button | nobody opened, shut | a name held 0.1 and 0.9 s: nobody opened, shut |
+| his greyed name, then at once the name the panel covered (3); slowly | not opened; opened | the same |
+| his greyed name twice; a greyed "Plan" twice, 2, 4 and 6 px inside (the Opus's find 1) | - | no click made at all; nothing opened, View not picked |
+| one tap 3 px beside the Filter button, three sides (its find 2) | - | shut, and stays shut |
+| one tap 2, 4 and 9 px under the panel, "Refuse" just behind its edge | - | no click made at all; nobody refused; the panel shut, the same tap refuses as ever |
+| every earlier script again, 11 runs | the same to the letter | the same; the jump: nothing opened, 14 of 14 |
+
+A tap 0.25 s after a flick opens nobody, the panel open or shut before it: the browser uses it to stop the page's glide.
+
+**Tests turned by D4810 (D4503)**, each said what he pressed beside the open panel is heard at once, and now says it only closes the panel and his next press is heard: the search word, his name, a heading, his Role, "Add person", the link beside a link, a name in plain sight handed the tap (`ui/users-filter-closing.test.tsx`); a name beside the panel, his row open or not (`ui/users-second-press.test.tsx`). Two set up otherwise, saying the same: "Clear" by the Filter's count (the panel shut first), and the press outside in `ui/msq-users-filter.test.tsx` (a first finger's, as every real press is).
 
 **Checks:** GitHub's first full check of pull request 1105 green (`cdba2aa707`, before the redesign), `e2e/msq-s2-u6-band.spec.ts` "F3 Page Up during a jump's run" with it, which fails on his PC only, this job in or out. After the redesign: the page's own test files, types 0, the code check no new finding; the full check runs again on the last commit.
 

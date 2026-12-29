@@ -131,7 +131,7 @@ describe('the Filter button and its panel (D2335, D2307 — pictures nfa, nfb, n
     expect(p.$('#accFilterPanel')).toBeNull()
     expect(document.activeElement).toBe(p.btn())
     await p.openPanel()
-    await act(async () => { fireEvent.pointerDown(document.body) })
+    await act(async () => { fireEvent.pointerDown(document.body, { isPrimary: true }) })
     expect(p.$('#accFilterPanel')).toBeNull()
     expect(p.btn().textContent).toBe('Filter · 1')
   })

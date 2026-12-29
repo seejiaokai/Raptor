@@ -701,5 +701,21 @@ for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const
     s = await spots()
     await page.mouse.click(s.x, s.y1); await page.waitForTimeout(700); await page.mouse.click(s.x, s.y2)
     await expect(open).toHaveCount(1)
+    /* HIS D4810 (30 Dec 26): the panel open, a press beside it only closes it, the top bar too; the next press is his own */
+    const beside = async (sel: string) => {
+      await page.click('#accFilter'); await page.waitForSelector('#accFilterPanel')
+      const b = (await page.locator(sel).boundingBox())!, at = [b.x + 12, b.y + b.height / 2] as const
+      await page.mouse.click(...at); await expect(page.locator('#accFilterPanel')).toHaveCount(0)
+      await page.waitForTimeout(100)
+      return at
+    }
+    await page.evaluate(() => { document.querySelector<HTMLElement>('#accEdCancel')?.click(); window.scrollTo(0, 0) }); await page.waitForTimeout(700)
+    const find = await beside('#accFind'), keys = () => page.evaluate(() => document.activeElement?.id)
+    expect(await keys(), 'the search box takes no keys').not.toBe('accFind')
+    await page.mouse.click(...find); expect(await keys(), 'pressed itself, it does').toBe('accFind')
+    await page.waitForTimeout(700)
+    const bell = await beside('#notifyBell'), list = page.locator('[data-testid="bell-list"]')
+    await expect(list, 'the bell, in the top bar').toHaveCount(0)
+    await page.mouse.click(...bell); await expect(list).toHaveCount(1)
   })
 }
