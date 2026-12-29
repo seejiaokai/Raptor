@@ -369,7 +369,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [REFILED-READS-PENDING] — a meeting deleted from a published day and filed again just the same reads "2 pending" though nothing differs; on the live app too.
 - [BROUGHT-BACK-ROWS] — a meeting's row that an older version brought back: what is changed on it can miss "To go out", or carry no name. One cause, a job of its own; on the live app too.
 - [COMMON-ORDER-SILENT] — two ALL meetings of one start can change places on the Common Programme with nothing pending; on the live app too.
-- [PLAN-ORDER-THIRD] — picking plans by way of a third that lacks a hand-typed line can turn two rows of one start: one "order changed" too many. Rare.
+- [PLAN-ORDER-THIRD] — picking plans by way of a third that lacks a hand-typed line turns two rows of one start round: "1 pending" nobody made. Made by pull request 1088, so mended in it, before it goes live.
 - [PICKER-WEEK-EDGE] — the crew picker does not say that a man is at a meeting across Sunday and Monday; the warning comes once he is on.
 - [APP-PUTS-MEETING-ON] — an amendment can go out without a meeting that was moved away and back, and the app puts it on at once: a change waits that nobody made.
 - [STORE-LIST-PUBLISHED] — a store taken off or renamed in the squadron's Stores list changes days already published, nothing pending; and one renamed, taken off and added back leaves its jets' chips hidden.
@@ -686,8 +686,9 @@ Its code, word for word, and the failing test: `raptor-port/docs/superpowers/bri
 **Place:** with [BROUGHT-BACK-ROWS]; low harm.
 
 ### [PLAN-ORDER-THIRD] Three plans, one without a hand-typed line: an order nobody made (found 29 Dec 26, chat 650, by the Fable that designed where a row comes in at a pick) — OPEN
-**What happens:** Plans B and C both have a line typed at 09:00, Plan A has not. On B a 09:00 meeting is rejected and accepted, so it stands below the line; Friday goes out. Hunter picks A, then C: C keeps the meeting above the line, "Order changed", Hunter; B again: "Order changed", "earlier". Straight from B to C nothing is wrong. One too many, in sight, nothing lost or hidden; it needs three plans.
-**Why not cured in pull request 1088:** Plan A cannot say on which side of a line it has not got the meeting stood. The cure is a new saved mark on an input's row, when it last landed (`raptor-port/src/engine/drafts.ts landAsLive`), kept out of the comparison and the signatures and carried through versions and loads: the published record, high risk, a job of its own.
+**What happens:** Plans B and C both have a line typed at 09:00, Plan A has not. On B a 09:00 meeting is rejected and accepted, so it stands below the line; Friday goes out. Hunter picks A, then C: C keeps the meeting above the line, "Order changed", Hunter; B again: "Order changed", "earlier". Straight from B to C nothing is wrong.
+**It is pull request 1088's own** (its plan's checker, then the host's press on both, 29 Dec 26): on the live app B comes back as it went out; on the branch B, the plan that went out, comes back turned round, "1 pending", its four names down. A fault that alters the count is always mended (D4782), and it is the same fault still there after a Fable's redesign, so a fresh Opus and a fresh Astra, both on extra thinking, each redesign it, blind (D4597). The test: `D:/raptor-work/650/pub/third.test.tsx`.
+**What the Fable thought:** Plan A cannot say on which side of a line it has not got the meeting stood; the cure is a new saved mark on an input's row, when it last landed (`raptor-port/src/engine/drafts.ts landAsLive`), kept out of the comparison and the signatures and carried through versions and loads: the published record, high risk, a job of its own.
 **His to decide with it (nothing waits):** two meetings of one start dragged into another order on Plan B stay so on B alone while the drag stands; once Auto sort is pressed, the order comes along to every plan, and the list names whoever picks the next plan (Astra 1's find 7, a rare name). Should such an order be the plan's own in both cases, or the day's in both?
 **Place:** with [BROUGHT-BACK-ROWS].
 

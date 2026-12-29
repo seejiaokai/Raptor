@@ -115,7 +115,7 @@ Not run here since: `histjump`, `changes-doors`, `putback-marks`, `intimesplit`,
 | 29 | The first Astra of that read | **Made by the cure of row 25:** a line typed by hand between two meetings of one start, on one plan alone, moved as another plan was picked and this one again: "1 pending", the picker named, a signed plan unsigned | The cure had failed once, so a fresh Fable redesigned it (D4340); built by the host (`drafts.ts landAsLive`), 120 random rounds green |
 | 30 | The same read | Two names: a meeting ended by postings; one moved and re-timed by two people | Red first; mended |
 | 31 | The same read; each pressed on the live app too | Older faults of the published day's list | Filed: [BROUGHT-BACK-ROWS], [COMMON-ORDER-SILENT], [REFILED-READS-PENDING], [PICKER-WEEK-EDGE] |
-| 32 | The Fable of row 29 | Three plans, one without the typed line: one "order changed" too many | Filed: [PLAN-ORDER-THIRD] |
+| 32 | The Fable of row 29 | Three plans, one without the typed line: one "order changed" too many. The plan's checker showed it is this build's own, pressed on both by the host: the live app gives the plan back as it went out | First filed, wrongly; OPEN: a fresh Opus and a fresh Astra redesign it (D4597), [PLAN-ORDER-THIRD] |
 
 **How often, counted 29 Dec 26:** the Opus reader's random rounds 601 to 700, 27,726 names, one published Friday changed by three people without pause. The app live today: the wrong person 563 times, nobody 3,528 times where one was known.
 This build: 19 and 20. The rounds hold no posting, no placeholder and no version loaded over lines alike.
