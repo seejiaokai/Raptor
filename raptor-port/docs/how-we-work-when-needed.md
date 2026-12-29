@@ -323,7 +323,7 @@ In this section "the guide" is the design guide, `raptor-port/docs/design-practi
 - Guides and the tools that run by themselves stay readable by any model: what runs by itself here is text in the repo, a version that is not is never taken without his word, and no update runs the tool's own updater [D623, D625]. Impeccable stays on v4.1.1 until it moves to v4.1.3 by its vendoring note's steps, on its own branch, read as a guide change is — by Astra and a second reader — and merged on his "merge live" [D625, D1734, D1738, D1739, D1761, D1770, D3471, D3464, D4644].
 - Heavy builds keep the plan, tests and independent final reviews. During the build, review only after a step that would be hard to undo or that the rest depends on [D4054].
 - When writing the plan, mark each task for review during the build if it would be hard to undo or later tasks build on it. Give a short reason for each yes or no. The builder tests every task. Record tasks marked "no" as done once their tests pass. The independent final reviews stay [D4082].
-- No guide for bringing a third app in as a tab until one comes [D73]. For the SANS availability calendar's new layout, no tidy-up deletes its branch, records, pictures, backlog items or rulings [D610].
+- No guide for bringing a third app in as a tab until one comes [D73]. For the SANS availability calendar's new layout, no tidy-up deletes its branch, records, pictures, backlog items or rulings [D610]. The database limits test's two finished branches, `claude/db-limits-tables-578` and `claude/db-limits-tables-mend`, stay on GitHub: no chat deletes them, or (the agent's reading) asks him again unless he raises it [D4805].
 
 ### Single jobs, by the name the backlog gives each
 
