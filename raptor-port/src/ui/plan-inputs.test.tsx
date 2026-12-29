@@ -191,7 +191,7 @@ describe('a row the plan already has is the input’s as it now stands', () => {
     arrow(`mv:g.${FRI}.1`, `mv:g.${FRI}.2`); await settle(); const dragged = order()
     await plan(b); await publish(); expect(order()).not.toEqual(dragged)
     as('hunter', 8); await save({ sTime: '09:00', remarks: 'bring maps' }); await plan(a)
-    expect(order()).toEqual(dragged); expect(stamp().some(x => x.includes('bring maps'))).toBe(true)
+    expect(order()).toEqual(dragged); expect(stamp().join()).toContain('bring maps'); expect(stamp().every(Boolean)).toBe(true)
   })
   it.each([['', false], [', its list dragged by hand', true]] as const)('the look at the plan shows its name, time, people, remark and red box as they are now%s, and so does the pick', async (_, drag) => {
     plainDay(); as('saber', 7); await file(TWO); if (drag) friday().gman = true; const { a } = await two(); await publish()
