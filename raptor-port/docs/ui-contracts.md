@@ -5650,9 +5650,13 @@ Three things stay decided:
   other input is on: filed or accepted, its row stands on the plan coming in, though the plan was parked before it; rejected, deleted, under
   Unavailable or moved to another day, it stands on none. The pick and the 👁 look at a plan share one body, `engine/drafts.ts dayFromPlan`
   (`inputsAsLive`): the row comes in as it stands on the live day, under the same row id, beside the row it stood next to there, so no list
-  reads "order changed" for it. A plan signed before such a change is not signed for the day it now makes. "To go out" names the input's own
+  reads "order changed" for it. A row the parked plan already had is replaced whole by the live one, its name, time, people and marks, so the
+  look shows what the pick leaves; it keeps the plan's own place only where a list was dragged by hand (`gman`), else it stands where the live
+  day has it. A published day drawn alike with its rows at other stored places is judged on its own rows (`engine/validate.ts officialDiverges`),
+  for a kept warning carries its row's stored place. A plan signed before such a change is not signed for the day it now makes. "To go out" names the input's own
   hand and never the picker's (`ui/pendlist.ts editRowOf`). **A load is not this:** an older version still brings back what it had (D363, D98),
-  its loader's name on a row of an input deleted since; that row goes when another plan is picked, and does not come back with the plan.
+  its loader's name on a row of an input deleted since. What is typed on that row is a change of its own, with a line of its own
+  (`engine/penditems.ts inputOfRow`). The row goes when another plan is picked, and does not come back with the plan.
   So a switch puts nothing back and asks no OIL answer: its note is "Saturday is now "Plan B".", a row left out because its request stands on
   another day (D175), and on a published day the count or "Nothing is pending: it matches the Original." (D863's short sentences). Its
   "1 input needs an OIL answer." and the OIL list it opened (D865, D4004) went with it; the load keeps both (`ui/oilputback.ts`).

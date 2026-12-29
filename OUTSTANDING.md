@@ -365,6 +365,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [WAVE-TURN-SMALL-FINDS] — small things met while walking a wave turned into SC or BB: two waves with one name, the day's heading late after Tab, a red ring from the plan in use on a plan only looked at, the BB label cut on a phone — placed by the agent, low.
 - [INTIME-WALK-SMALL-FINDS] — small things met while walking the In-time lines: the History bubble stays after Escape closes its window, a formation renamed leaves its time to the whole wave, a hidden note comes back when its line number changes — placed by the agent, low.
 - [OIL-DECISION-NAME] — "What this day earns · changed" in "To go out" names nobody, even where one press on the OIL Earn page did it.
+- [WAITING-NAMES-RARE] — "To go out" names the wrong person, or says "earlier", in a few rare orders of presses: things that look alike, rows an older version brought back, postings on two dates.
 - [APP-PUTS-MEETING-ON] — an amendment can go out without a meeting that was moved away and back, and the app puts it on at once: a change waits that nobody made.
 - [STORE-LIST-PUBLISHED] — a store taken off or renamed in the squadron's Stores list changes days already published, nothing pending; and one renamed, taken off and added back leaves its jets' chips hidden.
 - [PUTBACK-EMPTY-VALUES] — on a published day a box typed and cleared again where there was never anything still says "1 pending" (a Config box, a store chip, an area); older, a job and a check of its own.
@@ -646,6 +647,15 @@ Not made by [INTIME-ONE-RULE], by the walkers' reading; whether each is on the l
 
 **Cures suggested:** 1 and 2 close as the week changes, beside `HOOKS.weekLeaving` (`raptor-port/src/ui/textedit.ts`); 3 `boardTab` (`raptor-port/src/ui/board.ts`) leaves any box of the board, not only its own fields; 4 the page's height is kept, so land at the day's top where the new day is shorter. **Seen:** `raptor-port/docs/handpass/kept/2026-12-26-intime-week/` pictures 3 and 4; the probe of 1 and 2, `raptor-port/docs/superpowers/briefs/2026-12-26-intime-reader-finds.test.tsx.txt`.
 **Place:** one small job after pull request 1071 is live; 1 to 3 and 5 change what is saved, so high risk. 5 to 7 are leads of the third walk (`D:/raptor-work/598/walks/intime-c/report.md`), not reproduced by the host.
+
+### [WAITING-NAMES-RARE] "To go out" in rare orders of presses: a wrong name, or "earlier" (found 29 Dec 26, chat 650, by the last read of pull request 1088) — OPEN
+Filed under his D4782: a rare wrong name is written down and mended later. The list, the count and the published day are right in all of them. Pressed by the host; the readers' tests: `raptor-port/docs/superpowers/briefs/2026-12-29-lookback-published-rare-names.test.tsx.txt`.
+1. **The wrong person.** (a) One ALL AVAIL (or ALL) on a row; Saber drops a second on "+ ADD", Hunter takes the first off, Saber takes the last off: it says Hunter. In the other order it is right. `engine/waiting.ts handsOf`: a departure and an arrival are paired only one way round. **The random check excuses this case**
+   (`engine/waiting-crowd.test.ts`, `ui/whodid-shelves-random.test.tsx changedCells` follow the same one-way rule), so "none wrong in 53,839 names" does not cover it: put the check right first, seed 123 as a case of its own, each maker used once.
+   (b) A meeting whose people changed, then deleted by "Delete" postings on two dates: the setter of the later posting is named though the earlier one, or another's, deleted it. Cure: keep the cause as the deletion runs (`state/person-delete.ts applyDelete`).
+2. **"Earlier" where one person is plain.** (a) The same In-time or Traffic line on both sides of another, an older version loaded: the whole list tells which went, its group alone does not (`engine/waiting.ts groupsOf`). (b) Two ALL AVAIL that replaced two people, the two put back at the end of the row.
+   (c) A person put on the row of a deleted input that a loaded version brought back: the reader asks for another place than the one kept (`engine/canonical.ts inputRowIds`; the Opus's `srcRowIds`).
+**Place:** the next job on "To go out"; high risk (the published record's list). One answer to "whose row is this" for a row an older version brought back would end 2 (c) and its kind.
 
 ### [APP-PUTS-MEETING-ON] A meeting left out of an amendment comes on by itself as it goes out (found 29 Dec 26, chat 641, by the builder of D4780's names) — OPEN
 **What happens, today's app too:** a published Friday with two plans, Plan B live, and a meeting for Nomad on the programme. Hunter (142's second admin) moves the meeting to Thursday and picks Plan A; Saber (142's
