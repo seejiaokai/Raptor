@@ -2,12 +2,12 @@
 
 29 Dec 26, written by Opus (chat 654), its linking part rewritten the same night (chat 662) to a fresh Fable's design. No app code is changed yet. His choice: A, two steps (D4676). This is the first step's own plan. The second, where the app shows what a joined line would link and the person drawing ticks, is designed after it. Tier FULL, high risk (saved data).
 
-**NOT TO BE BUILT until §3, §4 and §5 are read by two fresh readers, the plan check has cleared this version, and he has seen §4's page.** The first version was stopped by both its readers: its saving half held, its linking part did not.
+**NOT TO BE BUILT (30 Dec 26).** The linking part failed its second read too: a line in the hand can still stand linked to nothing when its drawing already showed the pair (both readers, blind; pressed by the host: 72 of 72, today's app 0). The same fault after a redesign: by D4597 a fresh Opus and a fresh Astra each redesign it, blind (`D:/raptor-work/662/redesign/`), and §3.1 to §3.7 are then rewritten to the better one. The saving half and the stored direction held. §3.8 is new, the host's mends of the readers' other finds.
 
 Three documents, in this order where they differ:
 1. **This plan.**
 2. **"The design"**, `raptor-port/docs/superpowers/plans/2026-12-29-tracker-line-linking-design.md`: how a line and its prerequisite are linked, with the code as it was run (`rule.js`, at its end). §3 says what of it is built and where this plan adds to it.
-3. **"The old plan"**, `raptor-port/docs/superpowers/plans/2026-12-28-tracker-line-link-plan.md`, stopped. Only the sections §2 names are taken, with the changes named there. Nothing of the keeper design (`2026-12-28-tracker-keeper-design.md`) is built: no `keeper.js`, `keep`, `settle`, `LIB`, `notHis`, `left`, `unlisted`, `fit`, `pick`.
+3. **"The old plan"**, `raptor-port/docs/superpowers/plans/2026-12-28-tracker-line-link-plan.md`, stopped. Only the sections §2 names are taken, with the changes named there. Nothing of the keeper design (`2026-12-28-tracker-keeper-design.md`) is built: no `keeper.js`, `keep`, `settle`, `LIB`, `notHis`, `left`, `unlisted`, `fit`.
 
 ## 1. The cause, and why linking changes at all
 Saving: the old plan's §1 and §1a, whole. One working object holds two kinds of fact under two save rules, and one writer stores all of it.
@@ -25,7 +25,7 @@ Beneath it: **the app stores nowhere which way a line with no arrowhead runs.** 
 | A1, `effectiveLayout` | where it is called and what goes (`loadLineDefaults`, `loadEdgeMeta`'s shipped fallback); the function itself is §3.1's |
 | A2, the draft's picture | whole, without `left`; and `keepPicks()` runs after every edit that stands, not only on a restore |
 | A3 | **only** its last block, "Drawing never changes the chart", its fifth bullet replaced by §3.4's rule on `.pts` |
-| A4 | replaced by §3.3 to §3.5; the pinch's bullet (D134) and the empty hand's (Astra 12) stand |
+| A4 | replaced by §3.3 to §3.5; the pinch's bullet (D134), "One thing is picked at a time" and the empty hand's (Astra 12) stand, whole: §3.8 |
 | A5, a ball's place | whole |
 | A6, the history | whole, without `left` |
 | A7, ✓ Save changes | whole, without `left`. `__derived` is **stored as it is**: every phrase that empties it, or rebuilds it at the end, goes. The branch that finds nothing changed stays: `clearDirty()`, the redraw and "no changes to save" |
@@ -126,19 +126,33 @@ In the import's gesture: `eff = effectiveLayout(stored record, base of the targe
 
 Nothing is stored until ✓ Save changes. A Reset that changes nothing makes no step and lights nothing. No reading looks at a place, so it does not matter that places go.
 
+### 3.8 The buttons around it
+- **One drag of the chart at a time.** A handle, an event or a group is not taken hold of while another press on the chart is live (`liveGestures.size`): the second press does nothing. Else a mouse and a finger can hold both ends of one line, and the second takes its picture of the chart with the first end loose: its Undo step holds the half. The pinch is not touched (D134): a second finger is a pinch before it is a drag.
+- **One thing is picked at a time:** the old plan's `pick({ line, edge, balls })`, its whole bullet, its two exceptions with it (a drag with Move is no pick; the pinch puts back its own three). Else Arrow turns the drawn line picked before, not the arrow just picked. `keepPicks` looks at `selEdge` too: an arrow that is gone is not picked.
+- **Arrow** empties the hand (`cancelGestures`), then finds its line, then takes `before`.
+- **The six record names** (`__lines, __derived, __font, __edgeMeta, __merges, __unmerges`) are refused as an event's name in + Add and Edit events, before anything changes, and a file that holds one is not opened. `__practice` stays allowed. This closes [TRK-EVENT-RESERVED-NAME] but for the separator in a name.
+- **Edit events is checked whole on a copy before anything changes:** every event with a text name, each once; its prerequisites a list of names; none of the six names. A prerequisite naming an event that is neither in the list nor taken out by this edit is refused, as the event's own window does. One naming an event this edit takes out is dropped with it. Only then `editChart`.
+- **A change that throws** puts `before` back (`applyDraft`) and rethrows, so no half edit is left to be saved later.
+- **Names and helpers:** the design's `holds` is built as `holdsPair` (`holds` is the Undo's); `pushStep` is today's `pushChartStep`, whose `lastPush` goes with its two other assignments; `LINES()` and `DERIVED()` only read. `editChart` gives `made`, `gone` and `dropped` alike as `'P → K'`, each pair once.
+
 ## 4. What a person newly meets
 **Drawn for him before they are built (D1625), on one page, on a phone and a computer; read first by a fresh Opus:**
 1. **Reset's question** on a chart the app ships, in A10's words: no line added, one, several. On a copy, or a chart someone made, today's question.
 2. **After a Reset that could not bring a prerequisite back:** "Prerequisite not brought back, as it would create a loop: OPS-04 → T-05." For more: "Prerequisites not brought back, as they would create a loop: OPS-04 → T-05, OPS-03 → T-05." It names prerequisites, so it is true whether the line itself is back or not. All are named. A straight line whose prerequisite is not back stays off with it. Before it, where an app line he had turned or moved gave a prerequisite back: "Taken out, as the chart’s own line is back: OPS-01 → T-05."
-3. **"That would create a loop."** where a straight line is drawn, its end is dropped, or its arrow pressed. The words are the app's own; the places are new. Arrow, one state passed over: "That would create a loop. No arrow — using the direction it was drawn in." No state left: the first sentence alone.
+3. **"That would create a loop."** where a straight line is drawn, its end is dropped, or its arrow pressed. The words are the app's own; the places are new. Arrow, one state passed over: "That would create a loop." and then the words for the state it reached. No state left: the first sentence alone.
 4. **A line that goes with an edit** because no prerequisite stands behind it: "The line ACG-05 → ACG-07 went too: it has no prerequisite behind it." For more: "These lines went too, with no prerequisite behind them: ACG-05 → ACG-07, OPS-04 → T-05." Met when he deletes a line, or takes its end off, and another is left standing alone whose prerequisite was taken out; and when the prerequisite of a straight line is taken out by hand.
 5. The short screen's hint, wrapped.
+
+6. **Arrow, no arrowhead:** today's "No arrow — using the direction it was drawn in." is untrue where the line was drawn upwards: it runs from the upper end to the lower. It becomes "No arrowhead: it runs from ACG-07 to ACG-05." where both ends are events, else "No arrowhead: it runs downwards." (level: "No arrowhead: it runs the way it was drawn.").
+7. **An event's name the chart needs itself:** "“__lines” is a name the chart keeps for its own records. Give the event another name."
 
 **The questions for him on that page:**
 1. When deleting one line leaves another standing alone whose prerequisite he had taken out, does that line go too (recommended, and as written here), or is its prerequisite put back, as today? His other answer changes one line of `keepStraight` for a line edit; it was run too (`rule-other-links-exposed-line.js`).
 2. At ↺ Reset, when an app line he had put on another event goes back, does the prerequisite made there go too, by name (recommended: the chart's own lines and what they stand for are then as shipped), or stay as a plain arrow? Example: the start of the app's line OPS-04 → T-05 put on OPS-01 and saved; after Reset T-05 needs OPS-04 again: does it still need OPS-01? D4672 keeps what the *deleted* lines had made, and this line is not deleted; but its page gave as the reason that Reset never quietly lets an event be planned too early, so it is asked. A line turned round must give its prerequisite back either way: both would be a loop.
 
 **Told to him, with nothing to draw:**
+- Picking a line or an arrow lets go of whatever was picked before, events too. While one end of a line is held, nothing else on the chart can be taken hold of.
+- Edit events refuses a list naming a prerequisite that is not on the chart, as the event's own window does; today it keeps the name.
 - Lines, bends, merges, letter sizes, ↺ Reset and the Undo of each wait for ✓ Save changes with the prerequisites. A moved event goes on saving itself, and so does the Undo of its move, which no longer lights ✓ Save changes.
 - Only an edit or a Reset that changes something lights ✓ Save changes or makes an Undo step: not the same letter size again, nor an event's window saved with only its crew or note changed. After a Reset that does, every leaving question asks. A saved Reset is final.
 - Moving an event never changes a prerequisite, nor which plain arrows show. A line drawn anywhere no longer changes other prerequisites, nor brings back one he took out.
@@ -174,7 +188,8 @@ Nothing is stored until ✓ Save changes. A Reset that changes nothing makes no 
 9. `flow`: through ✓ Save, Undo, Duplicate, Export and Import; a chart stored without it opens with today's reading; one with an arrowhead carries none.
 10. The old plan's §4 tests on saving, by number: 2, 3, 9, 10, 11, 11a, 12, 13, 14, 15, 16, each without what it says of `keeper.js`, the button or an emptied `__derived`.
 11. The hints of §4, by their words, one and several; on the short screen, whole.
-12. A source guard: `.prereqs =`, `.prereqs.push`, `__lines`, `.flow =` and a line's `.pts` are written only in the named places: the raw changes of §3.4's table, the three handles, `relink`'s `link` and `unlink`, `keepStraight`, `dropLine`, `freeEnds`, `forget`, `tidyFlows`, `snapStraight`, `effectiveLayout`, `cutToList`, `resetChart`, the file's reader and the id migration. `saveLayout` and `deriveLineLinks` are gone.
+12. §3.8: both ends of one line held, by a mouse and a finger, in both lift orders, one cancelled: the second is not taken, and Undo gives the chart as it was; a line picked, then an arrow, Arrow: only the arrow changes, and the other way round, and Delete; each of the six names in + Add, Edit events and a file (`trk-chart-strays`' `__lines` case comes into this pull request); Edit events with a bad prerequisite list after a letter size, refused, then ✓ Save: nothing of the refused list is stored, marks stand.
+13. A source guard: `.prereqs =`, `.prereqs.push`, `__lines`, `.flow =` and a line's `.pts` are written only in the named places: the raw changes of §3.4's table, the three handles, `relink`'s `link` and `unlink`, `keepStraight`, `dropLine`, `freeEnds`, `forget`, `tidyFlows`, `snapStraight`, `effectiveLayout`, `cutToList`, `resetChart`, the file's reader and the id migration. `saveLayout` and `deriveLineLinks` are gone.
 
 **Break tests:** each part of §3's rule taken out in turn (the design's twelve broken rules, `mutate.mjs`), and `keepPicks`, `freeEnds`, `cutToList`, `his`, A5 to A9, A11: its case fails.
 
@@ -183,7 +198,7 @@ Known today, and never made worse by this step:
 - What a joined line links, and whether it is right: D4673's button and D4674's rule for a bar.
 - Deleting a saved line takes the prerequisites it made.
 - A joined drawing that shows a pair the list has not: taken out by hand, one that would loop, one whose arrow or event went, one an import's list lacks. Nothing says so. Today the next line edit anywhere silently links it again; here nothing does.
-- An event whose name holds the separator: [TRK-EVENT-RESERVED-NAME]. An ordinary arrow turned round: [TRK-ARROW-SAYS-OTHER].
+- An event whose name holds the separator, the rest of [TRK-EVENT-RESERVED-NAME]. An ordinary arrow turned round: [TRK-ARROW-SAYS-OTHER].
 
 ## 7. Order
 1. §3 to §5 read by a fresh Astra and a fresh Opus, blind to each other. If the same fault is found again, D4597: a fresh Opus and a fresh Astra each redesign it. The plan check clears the version that comes out.
@@ -201,4 +216,4 @@ Known today, and never made worse by this step:
 6. **`facts` and `lineComponents` drift apart**: two readers of one joining. Test 7. The build may instead give `lineComponents` its lines and events and build `facts` on it.
 7. **The handles, the pinch, the Undo list and a save in flight** were read for this design, never run with it. Tests 3, 10 and the walk.
 
-Files it changes: raptor-port/src/tracker/app/core.js, raptor-port/src/tracker/components/ArrangeTools.jsx, raptor-port/src/tracker/tracker.css, raptor-port/src/tracker/trk-line-saving.test.tsx, raptor-port/src/tracker/trk-line-link.test.tsx, raptor-port/src/tracker/trk-chart-testkit.ts, raptor-port/src/tracker/trk-chart-edits.test.tsx, raptor-port/src/tracker/trk-chart-halves.test.tsx, raptor-port/src/tracker/trk-chart-keeper.test.tsx, raptor-port/src/tracker/trk-chart-strays.test.tsx, raptor-port/src/tracker/trk-restore.test.ts, raptor-port/src/tracker/msq-fix2-trksave.test.tsx, raptor-port/src/tracker/undo-grey-words.test.tsx, raptor-port/scripts/tracker/smoke.mjs, raptor-port/docs/ui-contracts.md, raptor-port/docs/data-schema.md, raptor-port/docs/data-model.md, raptor-port/docs/file-map.md
+Files it changes: raptor-port/src/tracker/app/core.js, raptor-port/src/tracker/app/fileFormat.js, raptor-port/src/tracker/app/fileFormat.test.ts, raptor-port/src/tracker/components/ArrangeTools.jsx, raptor-port/src/tracker/tracker.css, raptor-port/src/tracker/trk-line-saving.test.tsx, raptor-port/src/tracker/trk-line-link.test.tsx, raptor-port/src/tracker/trk-chart-testkit.ts, raptor-port/src/tracker/trk-chart-edits.test.tsx, raptor-port/src/tracker/trk-chart-halves.test.tsx, raptor-port/src/tracker/trk-chart-keeper.test.tsx, raptor-port/src/tracker/trk-chart-strays.test.tsx, raptor-port/src/tracker/trk-restore.test.ts, raptor-port/src/tracker/msq-fix2-trksave.test.tsx, raptor-port/src/tracker/undo-grey-words.test.tsx, raptor-port/scripts/tracker/smoke.mjs, raptor-port/docs/ui-contracts.md, raptor-port/docs/data-schema.md, raptor-port/docs/data-model.md, raptor-port/docs/file-map.md
