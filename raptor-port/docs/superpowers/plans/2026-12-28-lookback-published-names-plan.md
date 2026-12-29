@@ -11,7 +11,7 @@ Where those papers and this plan differ, this plan holds. It replaces §4 of `20
 
 Files it changes: raptor-port/src/engine/validate.ts, raptor-port/src/engine/penditems.ts, raptor-port/src/engine/events.ts, raptor-port/src/engine/waiting.ts, raptor-port/src/engine/editlog.ts, raptor-port/src/engine/drafts.ts, raptor-port/src/engine/schema.ts, raptor-port/src/engine/hooks.ts, raptor-port/src/engine/listmatch.ts, raptor-port/src/engine/units.ts, raptor-port/src/engine/orderplaces.ts, raptor-port/src/state/changelines.ts, raptor-port/src/state/person-delete.ts, raptor-port/src/state/store.ts, raptor-port/src/ui/pendlist.ts, raptor-port/src/ui/rowlines.ts, raptor-port/src/engine/publish.ts, raptor-port/src/ui/Modals.tsx, raptor-port/src/ui/ChangesWindow.tsx, raptor-port/src/ui/histbubble.ts, raptor-port/src/engine/reorder.ts, raptor-port/src/ui/interactions.ts, raptor-port/src/ui/textedit.ts, raptor-port/src/engine/stores.ts, raptor-port/src/engine/slots.ts, raptor-port/src/engine/overlay.ts, raptor-port/src/ui/oilputback.ts, raptor-port/src/ui/board.ts, raptor-port/src/ui/html.ts
 
-The number in "N pending", what is listed, every word of the list, the signatures, the published record and everyone's rights stay as they are, but for what D4781 and D4783 change (§12, 1).
+The number in "N pending", what is listed, every word of the list, the signatures, the published record and everyone's rights stay as they are, but for what D4781 and D4783 change (§12, 1) and the mends of §12, 8.
 Only the name and the time beside a waiting change, and so its place in the list (newest first, D119), can differ from today; and "All changes" no
 longer gets a line for two like notes that change places (§2, 5). Three small things more, each told him at the close:
 - the history lines a posting out writes when it runs by itself carry no name; until now they carried whoever was signed in (D2808);
@@ -243,7 +243,7 @@ app's own**, from `c4-astra1`, `c4-astra2`, `c4-opus` there (`raptor-port/src/zz
      an input's red box or any other detail of it: where its lines are silent the line says "earlier". The rule at the head of `engine/waiting.ts` is put right with it. If a test shows a part of it still needed, keep that part and say why.
 2. **People and inputs** (the Opus's finds 1, 3, 4, 5; Astra 1's find 1). The Opus's cures as they stand in its `mkfix.mjs`, with one change:
    - a person who came to a meeting or left it: asked of three facts together, their own line, the meeting's day and its filing. Left: the earliest that still says so. Came: the newest;
-   - people changed on a meeting's row where the row's record is silent: the meeting's own line about that person;
+   - people changed on a meeting's row where the row's record is silent: "earlier" (§12, 8);
    - a posting out with "Delete" names its setter on the person's inputs too. **The change:** for an input that is gone, first its own deletion line, then the posting
      that deleted all its people, and only then a line that moved it off the day: a move is no deletion.
 3. **Postings** (Astra 1's finds 2, 3, 4; the Opus's find 2). The two readers asked for different names in row 29. **Taken: Astra 1's.** Whoever set the date the posting ran on, for a deletion already
@@ -261,7 +261,7 @@ app's own**, from `c4-astra1`, `c4-astra2`, `c4-opus` there (`raptor-port/src/zz
    - **Sorts.** Auto sort and Sort all keep lines alike in their own order. The history line of a sort says that it is one (its `pl`), and the follower then takes, for each word, the first place not yet used. A drag stays as it is.
    - **Placeholders** (ALL, ALL AVAIL) are followed by the place they stand in on their row, by the same follower: a place emptied stays empty and the others keep theirs. Put on, taken off, put back:
      only what still stands is asked, and a person put back in their place ends what stood there. `waiting-crowd.test.ts` gets a record of its own of which one survived.
-5. **"earlier", never a blank** (the Opus's find 6, Astra 1's find 5, the checker). `whoWhen` says "earlier" where nobody can be named. No name at all only for: a warning that came or went; what the day earns where no OIL decision differs from the day that went out (7); and a meeting the app itself put
+5. **"earlier", never a blank** (the Opus's find 6, Astra 1's find 5, the checker). `whoWhen` says "earlier" where nobody can be named. No name at all only for: a warning that came or went; what the day earns where no OIL decision differs from the day that went out (7); the brief setting's line where its setter was never kept (saved before names were); and a meeting the app itself put
    on as a version went out or was taken back (its filing alone differs, no line tells of it, and the history since the day went out is whole). The random tests stop accepting a blank.
 7. **"What this day earns" names whoever pressed the OIL decision behind it** ([OIL-DECISION-NAME], found 28 Dec by this plan's own Astra reader; D4780, D4782). The decisions stand on the day itself (`oild`: a person, a row, "No OIL
    earned"), so each plan has its own copy, and they go on its shelf: a step that changes one keeps it before and after in the same record (`DayDid.at`, a kind of its own, `o|`), worked out in the same one place. The line names the newest hand among
@@ -281,10 +281,10 @@ app's own**, from `c4-astra1`, `c4-astra2`, `c4-opus` there (`raptor-port/src/zz
    - `srcOf` in `ui/pendlist.ts personEdit` is gone: new in this round, reached only on such a brought-back row, and there it could name the wrong person. It now says "earlier".
    Filed, rare names: [WAITING-NAMES-RARE]. His to decide: typed work on such a row, gone without a word when another plan is picked.
 
-**Tests.** The readers' failing tests; rows 14, 16, 18, 19, 27 and 28 to 36 in `whodid-shelves`; a new `ui/plan-inputs.test.tsx` for §12, 1: filed, accepted, rejected, deleted, moved under Unavailable (an Other), moved to another day and
+**Tests.** The readers' failing tests; rows 14, 16, 18, 19 and 27 in `whodid-shelves`, 28 to 36 in `whodid-inputs-people`, `whodid-lines-alike` and `whodid-oil`; a new `ui/plan-inputs.test.tsx` for §12, 1: filed, accepted, rejected, deleted, moved under Unavailable (an Other), moved to another day and
 back, for one person and several, picked there and back over two and three plans, on a day not out and a published one, with Undo and Redo, a reload, the week left, a signed plan, the look at a plan, OIL answered or not, an amendment out and taken back.
-`whodid-shelves-random` gets postings (all but Transfer), placeholders, sorts and versions loaded over lines alike. The count and the words with and without this round are the same but for §12, 1.
-Each test is seen failing first. All 1,503 tests of the 39 files run before stay green, but for those D4781 turns round, each named for him.
+`whodid-shelves-random` gets postings (all but Transfer), placeholders, sorts and versions loaded over lines alike. The count and the words with and without this round are the same but for §12, 1 and the mends of §12, 8.
+Each test is seen failing first. All 1,503 tests of the 39 files run before stay green, but for those D4781, D4783 and D4780 turn round, each named for him with its ruling (D4503).
 
 **After it.** One blind read, two Astras and an Opus (D4341, D4782). What it or the walk then finds: a rare name is filed; one an ordinary press brings up is mended, and if it comes back, stop and tell him; a fault that hides a
-change, or alters the count or the published day, is always mended (D4782). Then the walk.
+change, or alters the count or the published day, is always mended (D4782). The read is done, and its mends (§12, 8) are read by themselves, fresh and blind, by two Astras and an Opus (D4341). Then the walk.
