@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ImportExportXml xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <Entities>
+</Entities>
+  <Roles>
+    <Role id="{c3a9e714-52d8-4b6f-8e01-7f94b2d6a035}" name="Talon member">
+      <IsCustomizable>1</IsCustomizable>
+      <IsAutoAssigned>0</IsAutoAssigned>
+      <Description>Practice: ordinary saves, and only a look at who has access</Description>
+      <RolePrivileges>
+        <RolePrivilege name="prvAppendTotalon_day" level="Global" />
+        <RolePrivilege name="prvAppendTotalon_event" level="Global" />
+        <RolePrivilege name="prvAppendtalon_day" level="Global" />
+        <RolePrivilege name="prvAppendtalon_event" level="Global" />
+        <RolePrivilege name="prvCreatetalon_day" level="Global" />
+        <RolePrivilege name="prvCreatetalon_event" level="Global" />
+        <RolePrivilege name="prvReadtalon_day" level="Global" />
+        <RolePrivilege name="prvReadtalon_event" level="Global" />
+        <RolePrivilege name="prvReadtalon_item" level="Global" />
+        <RolePrivilege name="prvWritetalon_day" level="Global" />
+        <RolePrivilege name="prvWritetalon_event" level="Global" />
+      </RolePrivileges>
+    </Role>
+  
+    <Role id="{e70b5d28-94c1-4a3e-b6f7-20d8c91f5e64}" name="Talon admin">
+      <IsCustomizable>1</IsCustomizable>
+      <IsAutoAssigned>0</IsAutoAssigned>
+      <Description>Practice: ordinary saves, and who has access</Description>
+      <RolePrivileges>
+        <RolePrivilege name="prvAppendTotalon_day" level="Global" />
+        <RolePrivilege name="prvAppendTotalon_event" level="Global" />
+        <RolePrivilege name="prvAppendTotalon_item" level="Global" />
+        <RolePrivilege name="prvAppendtalon_day" level="Global" />
+        <RolePrivilege name="prvAppendtalon_event" level="Global" />
+        <RolePrivilege name="prvAppendtalon_item" level="Global" />
+        <RolePrivilege name="prvCreatetalon_day" level="Global" />
+        <RolePrivilege name="prvCreatetalon_event" level="Global" />
+        <RolePrivilege name="prvCreatetalon_item" level="Global" />
+        <RolePrivilege name="prvReadtalon_day" level="Global" />
+        <RolePrivilege name="prvReadtalon_event" level="Global" />
+        <RolePrivilege name="prvReadtalon_item" level="Global" />
+        <RolePrivilege name="prvWritetalon_day" level="Global" />
+        <RolePrivilege name="prvWritetalon_event" level="Global" />
+        <RolePrivilege name="prvWritetalon_item" level="Global" />
+      </RolePrivileges>
+    </Role>
+  </Roles>
+  <Workflows>
+</Workflows>
+  <FieldSecurityProfiles>
+</FieldSecurityProfiles>
+  <Templates />
+  <EntityMaps />
+  <EntityRelationships />
+  <OrganizationSettings />
+  <optionsets />
+  <CustomControls />
+  <EntityDataProviders />
+  <connectionreferences>
+  </connectionreferences>
+  <Languages>
+<Language>1033</Language>
+</Languages>
+</ImportExportXml>
+

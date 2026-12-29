@@ -14,7 +14,7 @@
    The phone project only (an iPhone by touch), as the built guard's; Open for bidding is also driven at a tablet's width
    by touch, the one place its window leaves the grid under its ✕. */
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { elevenCounters, lwRole, openLeaveWar, openManning, raptorRole } from './app'
+import { afterTheMoment, busyAfterItGoes, busyAtThePress, busyBeforeTheClick, elevenCounters, fingerDoubleTap, lwRole, openLeaveWar, openManning, raptorRole, secondClickHeard, secondHeardFirst, secondTapMet, tapTrace, type SecondTap } from './app'
 
 const T = (id: string) => `[data-testid="${id}"]`
 const isPhone = () => test.info().project.name === 'lw-phone'
@@ -57,27 +57,35 @@ async function dayUnder(page: Page, sel: string, fx = 0.5) {
   return `no day: ${seen}`
 }
 
-/** the double tap: the first tap closes the window, the second lands where the button stood */
-async function doubleTap(page: Page, sel: string, fx = 0.5) {
+/** the double tap: the first tap closes the window, the second lands where the button stood — a finger's, the second press
+ *  `gap` ms after the first by the browser's own stamps, nothing of the page read between them (app.ts fingerDoubleTap: on
+ *  a slow runner the two reads this helper made between its taps turned the double tap into two taps a second apart —
+ *  [LW-APPROVALS-PHONE-FLAKE], 28 Dec 26). `how`: what the second tap must meet once the first has closed it (app.ts SecondTap), asked of
+ *  what the page heard of the two; left out where the first tap closes nothing (the day panel's ›). What stands there is read once
+ *  the page has heard both taps and had the time a window needs to open. */
+async function doubleTap(page: Page, sel: string, how?: SecondTap, fx = 0.5, gap = 200) {
   const p = await centre(page, sel, fx)
-  await page.touchscreen.tap(p.x, p.y)
-  await page.waitForTimeout(80)
-  const under = await behind(page, p.x, p.y)
-  /* what the second tap meets, whatever it is: the grid, or still the window (a close that came late) */
-  const onGrid = await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.mx'), p)
-  await page.touchscreen.tap(p.x, p.y)
+  await fingerDoubleTap(page, p, sel, gap)
+  if (how) await secondClickHeard(page, how)
   await page.waitForTimeout(700)
-  return { under, onGrid, opened: await openNow(page), at: p }
+  const opened = await openNow(page)
+  if (how) secondTapMet(await tapTrace(page), how, sel)
+  const under = await behind(page, p.x, p.y)
+  /* what stands at the place now, whatever it is: the grid, or still the window (a first tap that closed nothing) */
+  const onGrid = await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.mx'), p)
+  return { under, onGrid, opened, at: p }
 }
 /** the double tap whose second tap must land on a day, and open nothing */
-async function guarded(page: Page, sel: string, what: string, fx = 0.5) {
+async function guarded(page: Page, sel: string, what: string, how: SecondTap, fx = 0.5, gap = 200) {
   expect(await dayUnder(page, sel, fx), `${what}: a day stands under the button`).toMatch(OPENS)
-  const r = await doubleTap(page, sel, fx)
-  expect(r.under, `${what}: a day under the button`).toMatch(OPENS)
-  expect(r.onGrid, `${what}: the window had gone — the second tap landed on the grid`).toBe(true)
+  const r = await doubleTap(page, sel, how, fx, gap)
   expect(r.opened, `${what}: the second tap on ${r.under}`).toEqual([])
+  expect(r.under, `${what}: a day under the button`).toMatch(OPENS)
+  expect(r.onGrid, `${what}: the window had gone — the grid stands where the button stood`).toBe(true)
   /* THE PROOF THE PLACE IS LIVE, and the guard's moment over: the same place tapped again opens what it holds (a day whose
-     tap opens nothing would hold the line above whatever the guard did) */
+     tap opens nothing would hold the line above whatever the guard did). The moment is waited out on the page's own clock,
+     from the window's going — a slow runner closes it late */
+  await afterTheMoment(page)
   await page.touchscreen.tap(r.at.x, r.at.y)
   await expect.poll(() => openNow(page), { message: `${what}: a tap on ${r.under} after the moment opens it` }).not.toEqual([])
 }
@@ -116,14 +124,14 @@ test.describe('the Required rows', () => {
 
   test('the selection panel\'s ✕, double-tapped: the second tap opens nothing behind it', async ({ page }) => {
     await panelUp(page)
-    await guarded(page, T('req-panel-x'), 'the panel\'s ✕')
+    await guarded(page, T('req-panel-x'), 'the panel\'s ✕', 'grid')
   })
 
   test('the selection panel\'s Apply, double-tapped: nothing opens behind it', async ({ page }) => {
     await panelUp(page)
     await page.locator(T('req-panel-num')).fill('14')
     await page.locator(T('req-panel-num')).blur()
-    await guarded(page, T('req-panel-apply'), 'the panel\'s Apply')
+    await guarded(page, T('req-panel-apply'), 'the panel\'s Apply', 'grid')
   })
 
   test('the selection panel\'s Clear, double-tapped: nothing opens behind it', async ({ page }) => {
@@ -132,7 +140,7 @@ test.describe('the Required rows', () => {
     /* measured: where the panel first stands, Clear's middle lies over a day of FREAK's whose tap opens nothing — the page
        moved on a little, so the day under it is one that opens */
     await page.evaluate(() => window.scrollBy(0, 60))
-    await guarded(page, T('req-panel-clear'), 'the panel\'s Clear')
+    await guarded(page, T('req-panel-clear'), 'the panel\'s Clear', 'grid')
   })
 
   for (const [btn, what] of [['reqname-close', '✕'], ['reqname-save', 'Save'], ['reqname-cancel', 'Cancel']] as const) {
@@ -140,7 +148,7 @@ test.describe('the Required rows', () => {
       await page.locator(T('fly-name-req-p')).tap()
       await expect(page.locator(T('req-name-form'))).toBeVisible()
       if (btn === 'reqname-save') { await page.locator(T('reqname-name')).fill('Pilots'); await page.locator(T('reqname-name')).blur() }
-      await guarded(page, T(btn), `the rename form's ${what}`, btn === 'reqname-save' ? 0.2 : 0.5)
+      await guarded(page, T(btn), `the rename form's ${what}`, 'eaten', btn === 'reqname-save' ? 0.2 : 0.5)
     })
   }
 
@@ -148,7 +156,7 @@ test.describe('the Required rows', () => {
     await cell(page, 'req-p', '2026-01-08').tap()
     await expect(page.locator(T('fly-pad'))).toBeVisible()
     await page.locator(T('fly-pad-5')).tap()
-    await guarded(page, T('fly-pad-done'), 'the pad\'s Done')
+    await guarded(page, T('fly-pad-done'), 'the pad\'s Done', 'grid')
   })
 })
 
@@ -156,7 +164,7 @@ test.describe('the Required rows', () => {
 test('the day panel\'s ✕, double-tapped: nothing opens behind it', async ({ page }) => {
   await page.locator(T('head-2026-01-12')).tap()
   await expect(page.locator(T('win-lwday'))).toBeVisible()
-  await guarded(page, T('win-lwday-x'), 'the day panel\'s ✕')
+  await guarded(page, T('win-lwday-x'), 'the day panel\'s ✕', 'grid')
 })
 
 test('the day panel\'s ›, double-tapped: it steps twice and stays up, nothing opening behind it', async ({ page }) => {
@@ -202,7 +210,7 @@ test('an under-manned day tapped twice: the first takes the grid to it and close
   await expect(page.locator(T('undermanned-list'))).toBeVisible()
   /* the list hangs from its chip: what lies under its row once the grid has been taken to the day is read after the
      first tap (doubleTap's `under`) */
-  const r = await doubleTap(page, T('undermanned-day-2026-01-05'))
+  const r = await doubleTap(page, T('undermanned-day-2026-01-05'), 'eaten')
   expect(r.under, 'the list had gone: the second tap landed on the grid').toMatch(OPENS)
   expect(r.opened, `the second tap on ${r.under}`).toEqual([])
 })
@@ -221,7 +229,7 @@ test.describe('the move banners', () => {
 
   test('the move banner\'s Cancel, double-tapped: nothing opens behind it', async ({ page }) => {
     await pickUp(page)
-    await guarded(page, T('move-cancel'), 'the move banner\'s Cancel')
+    await guarded(page, T('move-cancel'), 'the move banner\'s Cancel', 'grid')
   })
 
   test('the move banner\'s Confirm, double-tapped: the entry lands and nothing opens behind it', async ({ page }) => {
@@ -229,7 +237,7 @@ test.describe('the move banners', () => {
     await page.locator(T('cell-bruise-2026-01-06')).tap()
     await expect(page.locator(T('move-confirm'))).toBeVisible()
     /* landed: the banner is among the windows that must be gone */
-    await guarded(page, T('move-confirm'), 'the move banner\'s Confirm')
+    await guarded(page, T('move-confirm'), 'the move banner\'s Confirm', 'grid')
   })
 
   /* the seed's first event, picked up for a move from its peek's Edit */
@@ -244,7 +252,7 @@ test.describe('the move banners', () => {
 
   test('the event move banner\'s Cancel, double-tapped: nothing opens behind it', async ({ page }) => {
     await pickEvent(page)
-    await guarded(page, T('event-move-cancel'), 'the event move banner\'s Cancel')
+    await guarded(page, T('event-move-cancel'), 'the event move banner\'s Cancel', 'grid')
   })
 
   test('the event move banner\'s Confirm, double-tapped: the event lands and nothing opens behind it', async ({ page }) => {
@@ -261,7 +269,7 @@ test.describe('the move banners', () => {
     expect(free, 'a free Event cell on screen').not.toBeNull()
     await page.locator(T(free!)).tap()
     await expect(page.locator(T('event-move-confirm'))).toBeVisible()
-    await guarded(page, T('event-move-confirm'), 'the event move banner\'s Confirm')
+    await guarded(page, T('event-move-confirm'), 'the event move banner\'s Confirm', 'grid')
   })
 })
 
@@ -274,7 +282,7 @@ test.describe('New period', () => {
 
   test('its ✕, double-tapped: nothing opens behind it', async ({ page }) => {
     await sheet(page)
-    await guarded(page, T('war-cancel'), 'New period\'s ✕')
+    await guarded(page, T('war-cancel'), 'New period\'s ✕', 'eaten')
   })
 
   test('its Create, double-tapped: the new period is made and nothing of its grid opens', async ({ page }) => {
@@ -290,7 +298,7 @@ test.describe('New period', () => {
     await page.locator(T('war-day-2028-07-31')).tap()
     await expect(page.locator(T('war-create'))).toBeEnabled()
     /* the grid under Create changes with the period it makes: the day there is read after the first tap */
-    const r = await doubleTap(page, T('war-create'))
+    const r = await doubleTap(page, T('war-create'), 'eaten')
     await expect(page.locator(T('war-picker'))).toHaveValue(/./)
     expect(r.under, 'the sheet had gone: the second tap landed on the new grid').toMatch(OPENS)
     expect(r.opened, `the second tap on ${r.under}`).toEqual([])
@@ -303,14 +311,114 @@ test('Open for bidding\'s ✕ on a tablet\'s width, by touch, double-tapped: not
   await page.waitForTimeout(300)
   await page.locator(T('open-chip')).tap()
   await expect(page.locator(T('open-dates'))).toBeVisible()
-  await guarded(page, T('open-dates-close'), 'Open for bidding\'s ✕')
+  await guarded(page, T('open-dates-close'), 'Open for bidding\'s ✕', 'eaten')
+})
+
+/* ---- A PAGE TOO BUSY TO HEAR THE SECOND TAP IN TIME ([LW-APPROVALS-PHONE-FLAKE], its second part — 28 Dec 26) ----
+   The guard kept its 0.6 s by a timer of the page and asked it of the moment the page HEARD the click. A slow tablet redraws
+   the grid for longer than that after a window closes: the second tap of a real double tap was heard after the timer had run,
+   and opened the day behind (measured: the day panel's ✕ with the processor slowed 6 times, 2 in 12; slowed 10 times, 5 in
+   12; the page held busy 0.6 s after the close at full speed, 12 in 12). And a page busy for a second between a ✕'s lift and
+   its click armed no guard at all (4 in 4). Here the page is HELD busy at the chosen moment, so the test says the same on a
+   fast machine and a slow one; the taps are a finger's, 0.2 s apart by the browser's own stamps. The day panel draws no
+   shade, so only the grid's guard stands between its ✕ and the day behind; Open for bidding's second tap is also eaten
+   whole when made within half a second of the first's lift (ui/AskCard.tsx eatAnswerTwin), so its case is the slow second
+   tap, 0.58 s after the first: past that half second, and lifted 0.63 s after the first landed — inside the 0.6 s that
+   run from the close, which no machine makes sooner than the first lift at 0.05 s. */
+test('the day panel\'s ✕ double-tapped while the page redraws for 0.7 s after it closes: nothing opens behind it', async ({ page }) => {
+  await page.locator(T('head-2026-01-12')).tap()
+  await expect(page.locator(T('win-lwday'))).toBeVisible()
+  await page.waitForTimeout(650)          // past the moment of whatever the way here closed
+  expect(await dayUnder(page, T('win-lwday-x'))).toMatch(OPENS)
+  await busyAfterItGoes(page, T('win-lwday-x'), 700)
+  await guarded(page, T('win-lwday-x'), 'the day panel\'s ✕, the page busy after the close', 'grid')
+})
+
+test('the day panel\'s ✕ double-tapped, the page busy 1.1 s between the first lift and its click: nothing opens behind it', async ({ page }) => {
+  await page.locator(T('head-2026-01-12')).tap()
+  await expect(page.locator(T('win-lwday'))).toBeVisible()
+  await page.waitForTimeout(650)
+  expect(await dayUnder(page, T('win-lwday-x'))).toMatch(OPENS)
+  await busyBeforeTheClick(page, 1100)
+  await guarded(page, T('win-lwday-x'), 'the day panel\'s ✕, the page busy before its click', 'grid')
+})
+
+test('Open for bidding\'s ✕ on a tablet\'s width, tapped again 0.58 s later while the page redraws for 0.7 s: nothing opens behind it', async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 })
+  await page.waitForTimeout(300)
+  await page.locator(T('open-chip')).tap()
+  await expect(page.locator(T('open-dates'))).toBeVisible()
+  expect(await dayUnder(page, T('open-dates-close'))).toMatch(OPENS)
+  await busyAfterItGoes(page, T('open-dates-close'), 700)
+  await guarded(page, T('open-dates-close'), 'Open for bidding\'s ✕, the second tap 0.58 s after the first', 'grid', 0.5, 580)
+})
+
+/* THE SECOND TAP HEARD BEFORE THE FIRST TAP'S CLICK (29 Dec 26, chat 648; src/ui/presses.ts). The page busy as it hears the first
+   finger land: the browser makes that finger's click only once the page has answered, so the second finger's down and lift are heard
+   first. The guard took the newest press for the one that closed the window. On the ✕ itself Chromium's click still said its lift's
+   time and was eaten; a finger a little off the ✕, on the open grid beside the panel, was "a press on the grid": nothing was
+   guarded, and the date heading 31 px above the ✕'s middle opened the day panel again. Each test asks that the browser did send that
+   order (app.ts secondHeardFirst). */
+test('the day panel\'s ✕ double-tapped, the page busy 0.4 s as it hears the first finger land: nothing opens behind it', async ({ page }) => {
+  await page.locator(T('head-2026-01-12')).tap()
+  await expect(page.locator(T('win-lwday'))).toBeVisible()
+  await page.waitForTimeout(650)
+  expect(await dayUnder(page, T('win-lwday-x'))).toMatch(OPENS)
+  await busyAtThePress(page, 400)
+  await guarded(page, T('win-lwday-x'), 'the day panel\'s ✕, the second tap heard before the first click', 'grid')
+  secondHeardFirst(await tapTrace(page), 'the day panel\'s ✕')
+})
+
+test('the day panel\'s ✕ tapped, then the open grid within 32 px of it, the page busy 0.4 s as it hears the first finger land: what stands beside the ✕ stays shut', async ({ page }) => {
+  await page.locator(T('head-2026-01-12')).tap()
+  await expect(page.locator(T('win-lwday'))).toBeVisible()
+  await page.waitForTimeout(650)
+  /* a point on the ✕ and a point within 32 px of it that is the open grid's, something a tap opens standing there (on a phone the date
+     heading above the panel, 31 px from the ✕'s middle): the page moved until there is one */
+  type Hit = { p: { x: number; y: number }; q: { x: number; y: number }; id: string }
+  const find = (): Promise<Hit | null> => page.evaluate(({ sel, opens }) => {
+    const b = document.querySelector(sel)!.getBoundingClientRect(), R = new RegExp(opens)
+    /* (a finger on the ✕ a third of the way in from an edge, never on the edge itself: Chromium sends an edge tap's click to the panel) */
+    for (const px of [b.left + b.width / 2, b.left + b.width / 3, b.right - b.width / 3]) for (const py of [b.top + b.height / 2, b.top + b.height / 3, b.bottom - b.height / 3])
+      for (const [dx, dy] of [[0, -28], [28, 0], [-28, 0], [0, 28], [20, -20], [-20, -20], [20, 20], [-20, 20], [0, -31], [31, 0]] as const) {
+        const on = document.elementFromPoint(px, py), q = document.elementFromPoint(px + dx, py + dy)
+        if (!on?.closest(sel) || !q?.closest('.mx') || q.closest('.bidsheet, .evpeek, .floatwin, .flypad, .flyedit, .umlist, .mv-banner, .appr-slim')) continue
+        const id = q.closest('[data-testid]')?.getAttribute('data-testid') ?? ''
+        if (R.test(id)) return { p: { x: px, y: py }, q: { x: px + dx, y: py + dy }, id }
+      }
+    return null
+  }, { sel: T('win-lwday-x'), opens: OPENS.source })
+  let hit: Hit | null = null
+  for (let i = 0; i < 40 && !hit; i++) {
+    hit = await find()
+    if (!hit) { await page.evaluate(() => window.scrollBy(0, 19)); await page.waitForTimeout(40); continue }
+    /* (read again once the page and the panel have come to rest: a point read as they moved is not where a finger would land) */
+    await page.waitForTimeout(400)
+    const again = await find()
+    if (!again || again.id !== hit.id || Math.abs(again.p.y - hit.p.y) > 0.5 || Math.abs(again.p.x - hit.p.x) > 0.5) hit = null
+  }
+  expect(hit, 'something a tap opens, on the open grid within 32 px of the ✕').not.toBeNull()
+  await busyAtThePress(page, 400)
+  await fingerDoubleTap(page, hit!.p, T('win-lwday-x'), 200, hit!.q)
+  await secondClickHeard(page, 'grid')
+  await page.waitForTimeout(700)
+  const opened = await openNow(page)
+  const trace = await tapTrace(page)
+  secondTapMet(trace, 'grid', 'the day panel\'s ✕, then the grid beside it')
+  secondHeardFirst(trace, 'the day panel\'s ✕, then the grid beside it')
+  expect(['pointerdown', 'click'].map(what => trace.heard.filter(h => h.what === what)[1]!.on), 'the second finger landed beside the ✕, and its click on what it landed on').toEqual([hit!.id, hit!.id])
+  expect(opened, `the second tap, on ${hit!.id} beside the ✕, opens nothing`).toEqual([])
+  /* the place is live, and his once the moment has passed */
+  await afterTheMoment(page)
+  await page.touchscreen.tap(hit!.q.x, hit!.q.y)
+  await expect.poll(() => openNow(page), { message: `a tap on ${hit!.id} after the moment opens it` }).not.toEqual([])
 })
 
 /* a phone's fills the screen: its ✕ stands over the app's top bar, never the grid — held so it stays so */
 test('Open for bidding\'s ✕ on a phone, double-tapped: nothing of the grid\'s opens', async ({ page }) => {
   await page.locator(T('open-chip')).tap()
   await expect(page.locator(T('open-dates'))).toBeVisible()
-  const r = await doubleTap(page, T('open-dates-close'))
+  const r = await doubleTap(page, T('open-dates-close'), 'eaten, no grid behind')
   expect(r.under, 'no part of the grid stands under this ✕').toBeNull()
   expect(r.opened).toEqual([])
 })
@@ -368,7 +476,7 @@ test('the slim "Back to Approvals" bar\'s ✕, double-tapped: nothing opens behi
   await page.locator(`${T('approvals-page')} ${T('appr-dates')}`).first().tap()
   await expect(page.locator(T('appr-slim'))).toBeVisible()
   await page.waitForTimeout(650)          // past the Approvals page's own going, so only the bar's bit is tested
-  await guarded(page, T('appr-slim-x'), 'the slim bar\'s ✕')
+  await guarded(page, T('appr-slim-x'), 'the slim bar\'s ✕', 'grid')
 })
 
 /* the fix brief's item 3, measured: with the page scrolled, the Calendar window's ✕ (⚙ → Calendar…) stands over the pinned
@@ -379,5 +487,5 @@ test('the Calendar window\'s ✕ (⚙ → Calendar…), double-tapped with the p
   await page.locator(T('settings-days')).tap()
   await expect(page.locator(T('win-days'))).toBeVisible()
   await page.waitForTimeout(650)          // past the Settings window's own going
-  await guarded(page, T('win-days-x'), 'the Calendar window\'s ✕')
+  await guarded(page, T('win-days-x'), 'the Calendar window\'s ✕', 'grid')
 })

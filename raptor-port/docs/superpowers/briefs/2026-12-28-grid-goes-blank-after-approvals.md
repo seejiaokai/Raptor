@@ -2,6 +2,8 @@
 
 Evidence for the backlog item [LW-APPROVALS-PHONE-FLAKE]. Found while mending a "flaky" test: the test is right, the app is not.
 
+> **Corrected the same day by chat 642.** The cause is proved and is not Approvals: any jump to a month not drawn yet. The recordings below were made with the grid's scroll events held back, which no phone does; with them let through Chromium never showed the blank (0 of 100), Playwright's WebKit did (46 of 48 month presses, the roster folded). The account: `raptor-port/docs/handpass/2026-12-28-lw-grid-blank.md` §2.
+
 **What a person does, on a phone:** the Leave War, Grid, a month far from the period's start; Approvals; another period picked in View and the first one picked back; OIL opened and closed; Grid.
 **What he sees:** January's days, then the whole grid blank and striped ("not drawn yet") for about 0.05 to 0.3 seconds, then the days again. Nothing is lost and it ends right every time.
 
