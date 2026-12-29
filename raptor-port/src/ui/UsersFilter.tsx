@@ -11,11 +11,11 @@
      his D2654 E8: every page shows the other squadrons folded, for everyone — drawn without it, s2-21-*-master-top.)
    - A click-open popup closes on a press outside it (the standing rule, 4 Sep 26) and on Escape, the keys back on the
      button (the design guide §2); a tick keeps it open, so several can be set at once. THAT PRESS ONLY CLOSES IT (his
-     D4810, 30 Dec 26: this panel alone, the search box and the top bar too): it is eaten as a press off a question card
-     is, so what he pressed needs a press of its own.
+     D4811, 30 Dec 26: this panel alone, the search box and the top bar too): it is eaten as a press off a question card
+     is, and for half a second after it so is a press at the same spot, so what he pressed needs a later press of its own.
    - The line over the list: "Showing 1 of 61 · Clear" — Clear takes every tick off. */
 import { eatPress, onQuestionInFront } from './AskCard'
-import { eatSecondPress, eatSecondPressOver } from './stoodthere'
+import { eatPressesThere, eatSecondPress } from './stoodthere'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { escCloses } from './sheetfocus'
 import { screenBox } from './kbscroll'
@@ -55,17 +55,15 @@ export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) =
   const [open, setOpen] = useState(false)
   const wrap = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null), panel = useRef<HTMLDivElement>(null)
   if (open && p.away) setOpen(false)
-  /* (what the panel covered is not pressed by the second half of the press that shut it, by its button or beside it: ui/stoodthere.ts. A press on a
-     question raised in front by the keys is that question's. Heard on the window, before anything on the page, the top bar's own among it) */
+  /* (the second half of the press that shut it presses nothing the panel covered, where that was its button, and nothing at all, beside it:
+     ui/stoodthere.ts. The right button's has no second half here. A press on a question raised in front by the keys is that question's. Heard on the
+     window, before anything on the page, the top bar's own among it) */
   useEffect(() => {
     if (!open) return
     const outside = (e: PointerEvent) => {
       const t = e.target, el = panel.current
       if (e.isPrimary === false || !el || !(t instanceof Element) || wrap.current?.contains(t)) return
-      if (!onQuestionInFront(t, el)) {
-        const box = el.getBoundingClientRect()
-        eatPress(e, e.button === 0 ? () => eatSecondPressOver(box) : undefined)
-      }
+      if (!onQuestionInFront(t, el)) eatPress(e, e.button === 2 ? undefined : eatPressesThere)
       if (el.contains(document.activeElement)) btn.current?.focus({ preventScroll: true })
       setOpen(false)
     }

@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-/* A PRESS BESIDE THE FILTER'S OPEN PANEL ONLY CLOSES IT AND PRESSES NOTHING ELSE (Admin → Users; his D4810, 30 Dec 26). Until then the same press
+/* A PRESS BESIDE THE FILTER'S OPEN PANEL ONLY CLOSES IT AND PRESSES NOTHING ELSE (Admin → Users; his D4811, 30 Dec 26). Until then the same press
    was heard by what he pressed too, and the tests here said so (the search word, his name, a heading, his Role, "Add person", a link of the top
-   bar): turned with the ruling. What he pressed needs a press of its own, and that one is heard however soon it comes, on what stood in plain
-   sight; what the panel covered is not pressed by the closing press nor by a quick second one. jsdom lays nothing out, so the controls are
-   handed their places; a press is a mouse's whole press, as a browser sends it. */
+   bar): turned with the ruling. What he pressed needs a press of its own, and for half a second after the closing press the same spot presses nothing,
+   whatever stands there (a few hours of that day a quick second press was heard on what had stood in plain sight; those tests turned with it). The
+   half second's edges and what ends it: users-filter-half-second.test.tsx. jsdom lays nothing out, so the controls are handed their places; a press
+   is a mouse's whole press, as a browser sends it. */
 import { act, fireEvent } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useMsqWorld, PID } from '../test-support/msq-world'
@@ -65,7 +66,7 @@ const users = async (open = true) => { await app('saber'); await goAdmin(); if (
 /* the panel as it hangs, over whatever lies under it */
 const PANEL: Box = [panel, 550, 111, 380, 237]
 
-describe('D4810: the panel open, a press beside it only closes it; the next one, however soon, is his own', () => {
+describe('D4811: the panel open, a press beside it only closes it; pressed again at once, nothing; half a second on, it is his own', () => {
   it('a word in the search box: the panel shut, both halves of a double-click are heard, as ever', async () => {
     await users(false); await typeIn('#accFind', 'ran')
     place([() => $('#accFind'), 465, 69, 365, 36], PANEL)
@@ -75,40 +76,46 @@ describe('D4810: the panel open, a press beside it only closes it; the next one,
     await users(false); await typeIn('#accFind', 'ran'); await press($('#accFilter'), 'Filter')
     place([() => $('#accFind'), 465, 69, 365, 36], PANEL)
     expect(await at(500, 87), 'the first').toEqual(NOTHING); expect(panel(), 'closed').toBeNull()
-    expect(await at(501, 87, 2), 'the second').toEqual(BOTH)
+    expect(await at(501, 87, 2), 'the second').toEqual(NOTHING)
+    await later(700); expect(await at(501, 87), 'a press of its own').toEqual(BOTH)
   })
-  it.each([['under the panel', 349, 352], ['half covered by it, pressed where it shows', 242, 243]] as const)('his name, %s: not opened, then opened', async (_, top, y) => {
+  it.each([['under the panel', 349, 352], ['half covered by it, pressed where it shows', 242, 243]] as const)('his name, %s: not opened, nor by a quick second press; then opened', async (_, top, y) => {
     await users(); place(PANEL, [() => name(PID.ranger), 465, top, 386, 36])
     await at(545, y); expect([openRow(), panel()]).toEqual([null, null])
-    await at(546, y + 1, 2); expect(openRow(), 'a press of its own').toBe(PID.ranger)
+    await at(546, y + 1, 2); expect(openRow(), 'the second').toBeNull()
+    await later(700); await at(546, y + 1); expect(openRow(), 'a press of its own').toBe(PID.ranger)
   })
-  it('a heading that stands folded: still folded, then unfolded', async () => {
+  it('a heading that stands folded: still folded, by a quick second press too; then unfolded', async () => {
     await app('saber'); await doing(() => { expect(archivePerson(PID.ranger).bad).toBeNull() })
     await goAdmin(); await press($('#accFilter'), 'Filter')
     place(PANEL, [() => $('#accArchToggle'), 300, 700, 400, 30])
     await at(400, 710); expect([panel(), !!name(PID.ranger)], 'the panel gone, nothing unfolded').toEqual([null, false])
-    await at(401, 710, 2); expect(!!name(PID.ranger), 'unfolded').toBe(true)
+    await at(401, 710, 2); expect(!!name(PID.ranger), 'the second').toBe(false)
+    await later(700); await at(401, 710); expect(!!name(PID.ranger), 'unfolded').toBe(true)
   })
-  it('a list, his Role in an open row: his row stays open, the list hears the next press', async () => {
+  it('a list, his Role in an open row: his row stays open, the list hears a press of its own', async () => {
     await app('saber'); await goAdmin(); await press(name(PID.ranger), 'his row'); await press($('#accFilter'), 'Filter')
     place(PANEL, [() => $('#accEdRole'), 300, 400, 200, 36])
     expect(await at(400, 410), 'the first').toEqual(NOTHING); expect([panel(), openRow()]).toEqual([null, PID.ranger])
-    expect(await at(401, 410, 2), 'the second').toEqual(BOTH)
+    expect(await at(401, 410, 2), 'the second').toEqual(NOTHING)
+    await later(700); expect(await at(401, 410), 'a press of its own').toEqual(BOTH)
   })
-  it('“Add person”: nobody added; its own next press adds him, and that one’s second half answers nothing more', async () => {
+  it('“Add person”: nobody added, by a quick second press either; a press of its own adds him, and that one’s second half answers nothing more', async () => {
     await app('saber'); await goAdmin(); await press($('#accAddOpen'), '+ Add a person')
     await typeIn('#accAddCs', 'Nova'); await typeIn('#accAddIni', 'NV'); await typeIn('#accAddSeat', 'FCP'); await typeIn('#accAddCat', 'C')
     await press($('#accFilter'), 'Filter')
     const novas = () => Object.values(PEOPLE as Record<string, { cs?: string }>).filter(x => x.cs === 'Nova').length
     place(PANEL, [() => $('#accAdd'), 346, 512, 100, 36])
     expect(await at(400, 530), 'the first').toEqual(NOTHING); expect([novas(), panel()]).toEqual([0, null])
-    expect(await at(401, 530, 2), 'the second').toEqual(BOTH); expect(novas()).toBe(1)
-    expect((await at(402, 531, 3)).click, 'its second half').toBe(false); expect(novas()).toBe(1)
+    expect(await at(401, 530, 2), 'the second').toEqual(NOTHING); expect(novas()).toBe(0)
+    await later(700); expect(await at(401, 530), 'a press of its own').toEqual(BOTH); expect(novas()).toBe(1)
+    expect((await at(402, 531, 2)).click, 'its second half').toBe(false); expect(novas()).toBe(1)
   })
   it('the keys go back to the Filter button where they stood in the panel, and stay where they were elsewhere', async () => {
     await users(); act(() => { $('#accFilterPanel [data-ftick="seat:Pilots"]')!.focus() })
     await mouse(document.body, 300, 600); expect([panel(), document.activeElement?.id]).toEqual([null, 'accFilter'])
-    await press($('#accFilter'), 'Filter'); act(() => { $('#accFind')!.focus() })
+    /* (waited for: a press 80 ms on was eaten with the closing one, so the panel never opened again and this half proved nothing) */
+    await later(700); await press($('#accFilter'), 'Filter'); expect(panel(), 'premise: open again').not.toBeNull(); act(() => { $('#accFind')!.focus() })
     await mouse(document.body, 300, 600); expect([panel(), document.activeElement?.id]).toEqual([null, 'accFind'])
   })
   it('a question standing in front, raised by the keys: the press is its answer’s, and the panel goes', async () => {
@@ -159,6 +166,7 @@ describe('nothing is held against a later press', () => {
     const link = (p: string) => () => $(`#topnav [data-page="${p}"]`)
     place([link('quals'), 460, 12, 60, 32], [link('logic'), 522, 12, 60, 32], PANEL)
     await at(532, 28); expect([!!$('#page-logic.on'), panel()], 'the first: Logic, but only the panel shut where it stood').toEqual([!open, null])
+    if (open) { await at(510, 28); expect($('#page-quals.on'), 'the second: nothing').toBeNull(); await later(700) }
     await at(510, 28); expect($('#page-quals.on'), 'Quals').not.toBeNull()
   })
 })
@@ -225,9 +233,22 @@ describe('a first press that sends no click: what the panel covered is not press
     expect(ok, 'refused as it lands').toBe(false)
     await act(async () => { name(PID.ranger)!.dispatchEvent(C(580, 345)) }); expect(openRow()).toBeNull()
   })
-  it('no ordinary press is lost: the live name beside the greyed one, which stood there unmoved', async () => {
+  it('the live name beside the greyed one, which stood there unmoved: not opened at once; half a second on it is', async () => {
     await users(); place(PANEL, [own, 465, 349, 386, 32], [() => name(PID.ranger), 465, 383, 386, 32])
-    await noClick(500, 375); await whole(500, 392); expect(openRow()).toBe(PID.ranger)
+    await noClick(500, 375); await whole(500, 392); expect(openRow(), 'the second').toBeNull()
+    await later(700); await whole(500, 392); expect(openRow(), 'a press of its own').toBe(PID.ranger)
+  })
+  it('bare ground beside the panel tapped twice, a phone handing the second to a button near it: refused as it lands', async () => {
+    await users(); lay()
+    await noClick(545, 320, { type: 'touch' }); expect(panel(), 'closed').toBeNull()
+    let ok = true
+    await act(async () => { ok = document.elementFromPoint(546, 321)!.dispatchEvent(P('pointerdown', 546, 321, { type: 'touch', id: 2 })) })
+    expect(ok).toBe(false)
+  })
+  it('one finger on the panel, a second beside it: the panel stays', async () => {
+    await users(); clock()
+    await act(async () => { panel()!.dispatchEvent(P('pointerdown', 700, 200, { type: 'touch', id: 5 })); document.body.dispatchEvent(P('pointerdown', 100, 700, { type: 'touch', id: 6, primary: false })) })
+    expect(panel()).not.toBeNull()
   })
   it('no ordinary press is lost: a scroll, then at once a tap on what it uncovered', async () => {
     await users(); lay(); clock()
@@ -260,10 +281,10 @@ describe('the click of the very press that shuts the panel, moved by a phone’s
     await moved(document.body, name(PID.ranger)!, 560, 344); expect([panel(), openRow()]).toEqual([null, null])
     await later(700); await at(560, 330); expect(openRow(), 'a press of its own').toBe(PID.ranger)
   })
-  it('nor a name in plain sight (D4810); pressed at once, it is', async () => {
+  it('nor a name in plain sight (D4811); pressed itself, later, it is', async () => {
     await users(); place(PANEL, [() => name(PID.ranger), 465, 353, 386, 32])
     await moved(document.body, name(PID.ranger)!, 560, 361); expect([panel(), openRow()]).toEqual([null, null])
-    await at(560, 361); expect(openRow()).toBe(PID.ranger)
+    await later(700); await at(560, 361); expect(openRow()).toBe(PID.ranger)
   })
   it('handed to the Filter button itself: the panel stays shut', async () => {
     await users(); place(PANEL, [() => $('#accFilter'), 838, 69, 92, 36])

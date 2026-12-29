@@ -89,11 +89,7 @@ const stoodThere = (e: Press): boolean => {
  *  the very thing pressed first, drawn again or not? Then it is pressed as ever. */
 export const eatSecondPress = (same?: (el: Element) => boolean): void =>
   eatAnswerTwin((e: Press) => !on || stoodThere(e) || (!!same && e.target instanceof Element && same(e.target)))
-/** Asked at the let-go of a press that did nothing but shut a panel (his D4810, the Filter's; that press is eaten whole, so nothing above has noted it): its
- *  second half presses nothing the panel covered. `box`: the panel's place. A press on a control beside it is on what he saw there all along, a name the
- *  panel half covered too, and is heard as ever; a greyed control takes no press, and a phone hands that tap to the button beside it, so it is not heard,
- *  nor is one on bare ground */
-export const eatSecondPressOver = (box: DOMRect): void => eatAnswerTwin((e: Press) => {
-  const c = controlAt(e.target), x = e.clientX, y = e.clientY
-  return !!c && !c.matches(':disabled') && (x < box.left || x >= box.right || y < box.top || y >= box.bottom)
-})
+/** Asked at the let-go of a press that did nothing but shut a panel (the Filter's; his D4811): for half a second from then the same spot presses nothing,
+ *  whatever stands there. Nothing is asked of what stood: the panel had covered some of it, and a turn of the wheel brings that anywhere (a quick second
+ *  press suspended a man so, 30 Dec 26). Users left, nothing is held back */
+export const eatPressesThere = (): void => eatAnswerTwin(() => !on, true)

@@ -2188,13 +2188,15 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   **With the Filter's panel open, a press beside it only closes it and presses nothing else** (his D4811, 30 Dec 26: this panel alone; the search box, the top
   bar and a greyed button too). It is eaten as a press off a question card is (`ui/AskCard.tsx eatPress`, called by `ui/UsersFilter.tsx` on the window as
   the press lands): no box takes the keys, no list opens, and a finger's touch end is refused, so a phone makes no click to hand to the nearest button. A
-  question raised in front by the keys keeps its own press (`onQuestionInFront`). The keys, where they stood in the panel, go back to the button. His D4811 also
-  has a press at the same spot press nothing for about half a second after, whatever stands there: NOT BUILT YET ([FIRST-ADMIN-WALK-LEADS] (40)). As built until
-  then, the next press is his own however soon it comes, on what stood in plain sight; within the half second one on what the panel covered, on a greyed control or on bare ground
-  within 24 px is not heard (`ui/stoodthere.ts eatSecondPressOver`, set at the closing press's own let-go). A press the browser takes for a scroll closes the
-  panel and scrolls, and leaves nothing behind it; a key's press is no press beside it. The press on the Filter's own button is guarded as the others are, the
+  question raised in front by the keys keeps its own press (`onQuestionInFront`). The keys, where they stood in the panel, go back to the button. **For half a
+  second from that press's own let-go the same spot presses nothing, whatever stands there** (D4811): a press by the same kind of pointer and button within
+  24 px of where it went down, a third as the second, and none starts the half second again; a press elsewhere, or by another button or kind of pointer, is
+  heard and ends nothing (`ui/stoodthere.ts eatPressesThere`, set at the let-go: `ui/AskCard.tsx eatAnswerTwin`, `held`). A key pressed once the closing
+  press has gone down ends it, its button still held or not; Users left, nothing is held back. A let-go heard late counts from when it was made. One
+  press beside both the panel and a question card raised by the keys shuts both, and the half second stands. A press the browser takes for a scroll closes
+  the panel and scrolls, and starts no half second, nor does the right button's; a key's press is no press beside it. The press on the Filter's own button is guarded as the others are, the
   button spared. The panel shuts when Users leaves his screen (its ticks stay only where another part of Admin was opened, as before), and off Users the page's
-  guard holds back no press (`ui/users-filter-closing.test.tsx`; in a browser, `e2e/users-fit.spec.ts`).
+  guard holds back no press (`ui/users-filter-closing.test.tsx`, `ui/users-filter-half-second.test.tsx`; in a browser, `e2e/users-fit.spec.ts`).
   **What stood at that very place before the first press, could be pressed there and is unchanged, is pressed as ever** (29 Dec 26): "Cancel" beside "Add person" after an add with
   no sign-in, the jump beside a jump, the name above a row folded by its own name. Every guard on the page goes through one helper
   (`ui/stoodthere.ts eatSecondPress`), which notes what is on top round each press while Users is drawn, and hears the second press only on proof: its control in the same place

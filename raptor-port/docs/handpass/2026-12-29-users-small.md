@@ -148,6 +148,36 @@ A tap 0.25 s after a flick opens nobody, the panel open or shut before it: the b
 
 **Not patched:** the same kind of fault after two redesigns by a Fable, one by an Opus and an Astra, and his first answer (D4810). D4597: he was told, and asked (Question 2, 30 Dec 26). **His answer, 2A (D4811):** for about half a second after the press that closes the Filter, a press at the same spot presses nothing. Tried on the code by chat 667, never committed: every wrong suspension, refusal and repeated question of both readers gone, no card test failing (GitHub runs 52584311076 and 52584394981). The refused request is cured by the lost let-go's own mend, not by 2A.
 
+**D4811 built** (chat 667's builder, a fresh Opus, 30 Dec 26). For half a second from the let-go of the press that shut the panel, the same spot presses nothing, whatever stands there: no longer asked is where the panel had been, or what stood there. Three small changes to the code already in use, no second one beside it: `ui/AskCard.tsx eatAnswerTwin` has a second word, `held` (a third press eaten too, the time from the let-go, a press elsewhere ends nothing), asked for by `ui/stoodthere.ts eatPressesThere` alone; `swallowRest` keeps the Filter's let-go where a question card eats the same press; a key pressed while the button is held drops it. Everyone else who calls them passes neither, and is answered as before.
+
+**Tests first:** `ui/users-filter-half-second.test.tsx`, 35, 22 of them failing on the code before (both readers' finds each among them), all pass. With the change in and the older tests not yet turned, those nine failed and no other of the three files' tests (GitHub run 52590561744).
+
+| Test turned (D4503), by D4811 | Before: the same spot pressed again at once | Now: at once; and after half a second |
+|---|---|---|
+| the search box (`ui/users-filter-closing.test.tsx`) | heard | nothing; heard |
+| his name under the panel; his name half covered by it (two) | opened | not opened; opened |
+| a heading that stands folded | unfolded | still folded; unfolded |
+| his Role in an open row | the list hears it | nothing; heard |
+| "Add person" | he is added | nobody added; added, once |
+| the link beside a link in the top bar | Quals opens | nothing; Quals opens |
+| the live name beside his greyed one | opened | not opened; opened |
+| a name beside the panel, pressed twice (`ui/users-second-press.test.tsx`) | opened | not opened; opened |
+| the search box and the bell, in a browser (`e2e/users-fit.spec.ts`) | each acts | nothing; each acts |
+
+Two more changed without a new answer: the keys going back to the Filter button (its second half now really opens the panel again), and a name in plain sight a phone hands the tap to (its own press now comes later). Two added for lines no test held: bare ground tapped twice, a second finger beside the panel.
+
+| Pressed by the builder in the running app | The build before | This build |
+|---|---|---|
+| Ranger's row open, the Filter over "Suspend", a click just under the panel, the wheel up 28 pixels, a click at the same spot 0.08, 0.16 and 0.23 s after the let-go, on "Suspend" (a desktop) | suspended, 3 of 3 | not suspended, 3 of 3; pressed later, suspended |
+| "Discard what you typed?" raised by the keys over the open Filter, one click beside both, at once one on "Suspend" (a desktop) | suspended | both shut, not suspended, his row still open |
+| Hunter's name, the search box, "+ Add a person", the bell, Quals (a desktop); the name, the search box, the bell, the ☰ (the copy of Safari): once; again slowly; again at once; three at once | not pressed again | only the panel shut; acts; nothing, then acts later; nothing: 9 of 9 things |
+| a key between two quick presses | not pressed | the second opens him, both sizes |
+| a tick, "Clear all", the button, Escape; a wheel, a long press, a slide, the right button (a desktop) | as before | as before |
+
+**Checks:** 26 test files, 590 tests, passed (run 52590684041: the page's own, the presses, every question card's); 24 more, 1061 tests, passed, 1 skipped by its own condition (run 52590801143: every other file that opens the Filter or uses the same guard, the Leave War's three among them); types and the build, no error; the code check, no new finding; `e2e/users-fit.spec.ts` "greyed name beside", phone and desktop, 2 passed on his PC. Pictures: `D:/raptor-work/667/pics/` (`suspend-before-2-after.png` beside `suspend-new-2-after.png`; `card-…`; `2a-…`).
+
+**Left as it is, each beside the rule's edge:** another press inside the half second that sets a guard of its own (a row's "Cancel", 24 pixels or more away) takes the place of this one, so a third at the first spot is judged by that guard instead; a closing press that slides is counted from where it went down.
+
 ## Not walked, and why
 - **The code read's fixes and the Filter's redesign by a walker:** pressed by the host only, above; no fresh walker went over them.
 - **A real iPhone** (its own double-tap zoom, bounce, folding bar, and to which button it hands a tap that falls beside one): the phone parts ran in the copy of Safari on a computer.

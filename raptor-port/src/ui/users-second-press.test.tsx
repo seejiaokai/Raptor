@@ -259,7 +259,7 @@ describe('"Add a person"', () => {
 it('“Clear” by the Filter’s count twice quickly: the ticks go, and the row that comes under it is not opened', async () => {
   await app('saber'); await goAdmin()
   await press($('#accFilter'), 'Filter'); await press($('#accFilterPanel [data-ftick="seat:Pilots"]'), 'Pilots')
-  /* (the panel shut first: open, a press beside it only shuts it, his D4810) */
+  /* (the panel shut first: open, a press beside it only shuts it, his D4811) */
   await press($('#accFilter'), 'Filter'); expect($('#accFilterPanel'), 'premise').toBeNull()
   await tapAt($('#accShowingClear')); expect($('#accShowing')).toBeNull()
   await tapAt(name(HUNTER), 102, 101)
@@ -385,7 +385,7 @@ describe('a quick press on another control beside the first', () => {
       const panel = () => $('#accFilterPanel'), upper = above().closest<HTMLElement>('.acc-row')!.dataset.person!
       const all: Box[] = [[panel, 550, 111, 380, 237], [() => name(RANGER), 465, 242, 386, 36], [() => name(upper), 465, 193, 386, 32]]
       place(...all)
-      /* (his D4810, 30 Dec 26: that press only shuts the panel. It folded his row too until then) */
+      /* (his D4811, 30 Dec 26: that press only shuts the panel. It folded his row too until then) */
       await at(545, 243); expect([openRow(), panel()], 'his row as it stood, the panel gone').toEqual([RANGER, null])
       await at(557, 223); expect(openRow(), 'where the panel was').toBe(RANGER)
       await at(558, 223); expect(openRow(), 'a third press there').toBe(RANGER)
@@ -406,14 +406,15 @@ describe('a quick press on another control beside the first', () => {
       await later(700); await at(896, 103); await at(896, 101); expect(panel(), 'closed and opened').not.toBeNull()
       await later(700); await at(896, 103); await later(700); await at(896, 124); expect(ACCESS_REQS.length, 'half a second on').toBe(0)
     })
-    it('no row open, a name pressed beside the Filter’s panel: nobody opens (his D4810), never the one the panel covered; the name twice opens him', async () => {
+    it('no row open, a name pressed beside the Filter’s panel: nobody opens (his D4811), never the one the panel covered, nor by the name twice quickly; pressed again later, he does', async () => {
       await app('saber'); await goAdmin(); await press($('#accFilter'), 'Filter')
       const panel = () => $('#accFilterPanel'), upper = above().closest<HTMLElement>('.acc-row')!.dataset.person!
       place([panel, 550, 111, 380, 237], [() => name(RANGER), 465, 242, 386, 36], [() => name(upper), 465, 193, 386, 32])
       await at(545, 243); expect([openRow(), panel()]).toEqual([null, null])
       await at(557, 223); expect(openRow(), 'what it covered').toBeNull()
       await later(700); await press($('#accFilter'), 'Filter'); expect(panel(), 'premise').not.toBeNull()
-      await at(545, 243); await at(546, 244); expect([openRow(), panel()], 'twice').toEqual([RANGER, null])
+      await at(545, 243); await at(546, 244); expect([openRow(), panel()], 'twice').toEqual([null, null])
+      await later(700); await at(546, 244); expect(openRow(), 'a press of its own').toBe(RANGER)
     })
     it('the page’s bare ground pressed beside the panel closes it: what it covered is not pressed', async () => {
       await app('saber'); await goAdmin(); await press($('#accFilter'), 'Filter')
