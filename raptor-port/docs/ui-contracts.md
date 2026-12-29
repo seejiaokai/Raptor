@@ -5649,8 +5649,8 @@ Three things stay decided:
 - **An input is on every plan of its day, or on none (D4781, D4783; built 29 Dec 26).** Picking a plan never changes whether a meeting or any
   other input is on: filed or accepted, its row stands on the plan coming in, though the plan was parked before it; rejected, deleted, under
   Unavailable or moved to another day, it stands on none. The pick and the 👁 look at a plan share one body, `engine/drafts.ts dayFromPlan`
-  (`inputsAsLive`): the row comes in as it stands on the live day, under the same row id, beside the row it stood next to there, so no list
-  reads "order changed" for it. A row the parked plan already had is replaced whole by the live one, its name, time, people and marks, so the
+  (`inputsAsLive`): the row comes in as it stands on the live day, under the same row id, at a place that gives no list an "order changed"
+  nobody made. A row the parked plan already had is replaced whole by the live one, its name, time, people and marks, so the
   look shows what the pick leaves; it keeps its place in the plan's list unless the live day has it on another side of an input, or of a line both
   plans have, of the same start; then it lands again at the foot of that start (`landAsLive`). A list dragged by hand (`gman`) keeps every place. A published day drawn alike with its rows at other stored places is judged on its own rows (`engine/validate.ts officialDiverges`),
   for a kept warning carries its row's stored place. A plan signed before such a change is not signed for the day it now makes. "To go out" names the input's own
