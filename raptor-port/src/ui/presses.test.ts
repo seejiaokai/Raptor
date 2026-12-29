@@ -133,6 +133,15 @@ describe('of several that wait near an unnamed click', () => {
     tap(4, 10); clock += 5
     expect([click(10), click(10)]).toEqual([3, 4])
   })
+  it('the same, the click given where the first finger lifted', () => {
+    heard('pointerdown', 3, 14); heard('pointerup', 3, 10); clock += 200
+    tap(4, 10); clock += 5
+    expect([click(10), click(10)]).toEqual([3, 4])
+  })
+  it('three taps 0.55 s apart, all heard before a click: each its own, by when their lifts were heard', () => {
+    tap(3); clock += 550; tap(4); clock += 550; tap(5)
+    expect([click(), click(), click()]).toEqual([3, 4, 5])
+  })
   it('three quick taps, the last two heard late: each its own, the oldest first (each asked against the next, not the last)', () => {
     tap(3)
     clock = 2000; tap(4, 10, { made: 1400 }); tap(5, 10, { made: 1800 })
