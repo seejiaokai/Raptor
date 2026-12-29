@@ -282,8 +282,17 @@ test('on a desktop DEC stays at the year\'s end through a fold, an unfold and a 
   await expect.poll(rows, { message: 'and opened again' }).toBe(all)
   await expect.poll(stands, { message: 'opened again: the year is longer by what its rows widen the days' }).toBe(END)
   const size = page.viewportSize()!
-  await page.setViewportSize({ width: size.width - 400, height: size.height })
-  await expect.poll(stands, { message: 'the window 400 px narrower' }).toBe(END)
+  /* (still wider than December, whose days are wider with GitHub's letters: 816 px there, 763 on his PC) */
+  await page.setViewportSize({ width: size.width - 250, height: size.height })
+  await expect.poll(stands, { message: 'the window 250 px narrower' }).toBe(END)
+  /* …and narrower than December, the 1st stands at the names, as any month's does: the year's end is further on */
+  await page.setViewportSize({ width: size.width - 620, height: size.height })
+  await expect.poll(() => page.evaluate(() => {
+    const wrap = document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!, wide = (q: string) => wrap.querySelector(q)?.getBoundingClientRect().width ?? 0
+    const one = [...wrap.querySelectorAll<HTMLElement>('.mxhead th[data-testid^="head-"]')].find(e => e.dataset.testid!.endsWith('-12-01'))!
+    const clear = one.getBoundingClientRect().left - wrap.getBoundingClientRect().left - wide('.who') - wide('.bal')
+    return `${clear > -0.05 && clear < 1.05 ? '1 Dec at the names' : `1 Dec ${clear.toFixed(1)} px from the names`} ${document.querySelector<HTMLElement>('[data-testid^="month-"][aria-current="true"]')?.dataset.testid ?? 'none lit'}`
+  }), { message: 'the window narrower than December' }).toBe('1 Dec at the names month-DEC')
   await page.setViewportSize(size)
   await expect.poll(stands, { message: 'and as wide as it was' }).toBe(END)
   /* the page's own scroll bar comes with the page's height and takes its width from the grid, with no word from the window (this
