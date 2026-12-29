@@ -350,6 +350,11 @@ interface State {
 
   /** The day the matrix has been asked to bring into view, or null. */
   focusDate: string | null
+  /** WHO CHOSE THAT DAY (his D4793, 29 Dec 26: the ring that marks today shows only where the period holds today). True: the page's own — it
+   *  opened, a period was picked, came back or was made, a squadron was picked, midnight passed. False: somebody asked for it — the bell, Approvals'
+   *  dates, the under-manned list, a clash, an Undo — and it is ringed wherever it is. Written each time the day is, also where the day itself does
+   *  not change. Read by the date row alone (ui/Matrix.tsx) and the day clock: where the grid lands never asks it */
+  focusOwn: boolean
   /** Bumped on every request, including a repeat of the same date. The matrix
    *  jumps on a change to THIS, not to `focusDate`: a year is 365 columns, so
    *  the grid is almost never still where it was left, and asking again for
@@ -479,6 +484,7 @@ function blank(): State {
     role: 'member',
     viewer: null,
     focusDate: null,
+    focusOwn: false,
     focusSeq: 0,
     focusSoft: false,
     focusQuiet: false,
@@ -1248,7 +1254,7 @@ export function initStore(b?: StorageBackend, opts: {
   state = placeRecords(null, state)
   /* another squadron's war in this one's place opens with its landing day marked, as a period picked does (D1177), and D1266 moves the mark at
      midnight. Quietly: the grid itself decides whether its view moves (Matrix.tsx, `landedPeriod`) */
-  if (opts.keepListeners && state.period.id) state = { ...state, focusDate: focusDateOf(state.period, memberToday()), focusQuiet: true }
+  if (opts.keepListeners && state.period.id) state = { ...state, focusDate: focusDateOf(state.period, memberToday()), focusOwn: true, focusQuiet: true }
   /* the committed world is this one: a command the test hook below runs diffs against it, not the last world */
   LW_BASELINE = state
 
@@ -6811,23 +6817,25 @@ export function deletableIn(cells: readonly { personId: string; date: string }[]
 /* TODAY MOVES AT MIDNIGHT WITH THE PAGE LEFT OPEN (owner D1266, 23 Oct 26 — found on his iPhone: the page opened before
    midnight kept its landing mark on 22 Oct, and a member's dim, lock and outline, worked out on the last change, stayed a
    day behind, while the chip, read at each draw, said the 23rd). Called by the day clock (ui/dayclock.ts) when the day
-   turns: everything that reads today draws again; and the landing mark, if it still stands where the page landed for the
-   old day, moves to where it would land today — quietly: the mark moves and the view stays (below). A mark he
-   moved himself (a month, a jump, an Undo) is his and stays. */
+   turns: everything that reads today draws again; and the landing mark, if it is the page's own (`focusOwn`) or still stands where the
+   page would have landed for the old day, whoever asked for it, moves to where it would land today — quietly: the mark moves and the
+   view stays (below). A mark he moved himself (a jump, an Undo) to any other day is his and stays. What is written is the page's own (his
+   D4793), so on New Year's night the period gone by loses its ring, and never rings its own 1 January. */
 export function dayTurned(prev: string, now: string): void {
   if (prev === now) return
   const period = state.period
-  if (period && state.focusDate && state.focusDate === focusDateOf(period, prev)) {
+  if (period && state.focusDate && (state.focusOwn || state.focusDate === focusDateOf(period, prev))) {
     const next = focusDateOf(period, now)
     /* QUIETLY (the fresh read's F2): the mark moves, the view stays — a finger scroll and the month strip never touch the
        mark, so its standing on the old landing does not mean he has not moved; the grid is never moved for the day */
-    if (next !== state.focusDate) { focusDay(next, { quiet: true }); return }
+    if (next !== state.focusDate) { focusDay(next, { quiet: true, own: true }); return }
   }
   state = { ...state }
   notify()
 }
 
-export function focusDay(date: string, opts?: { ifHidden?: boolean; open?: string; quiet?: boolean; row?: string }): void {
+export function focusDay(date: string, opts?: { ifHidden?: boolean; open?: string; quiet?: boolean; row?: string; own?: boolean }): void {
+  /* `own` — the page chose the day itself, nobody asked for it (his D4793: `focusOwn`). Left out, it was asked for */
   /* `ifHidden` — the soft ask (D670): the matrix jumps only when the day's column is not already on screen. What Undo
      and Redo send (state/undo-wire.ts snapView), so a change he is looking at is taken back where he is looking. */
   /* `open` — a person's id: the ask is "bring that day into view AND open it for him" (below). Every other ask drops
@@ -6838,7 +6846,7 @@ export function focusDay(date: string, opts?: { ifHidden?: boolean; open?: strin
      but the desktop page opens at its top, so his row — the change undone — was below the window). Taken once by the
      grid (`takeFocusRow`), like `open`, never kept in the war's state: a grid shown again later must not scroll to it. */
   focusRowAsk = opts && opts.row ? { person: opts.row, date } : null
-  state = { ...state, focusDate: date, focusSeq: state.focusSeq + 1, focusSoft: !!(opts && opts.ifHidden), focusQuiet: !!(opts && opts.quiet) }
+  state = { ...state, focusDate: date, focusOwn: !!(opts && opts.own), focusSeq: state.focusSeq + 1, focusSoft: !!(opts && opts.ifHidden), focusQuiet: !!(opts && opts.quiet) }
   notify()
 }
 
@@ -6866,6 +6874,7 @@ function warFocus(period: Period, seq: number) {
   return {
     currentId: period.id,
     focusDate: period.id ? focusDateOf(period, memberToday()) : null,
+    focusOwn: true,
     focusSeq: seq + 1,
     focusSoft: false,
     focusQuiet: false,

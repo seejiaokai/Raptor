@@ -237,7 +237,7 @@ export function LeaveWarPage({ active = true }: { active?: boolean }) {
     else if (!landedRef.current) {
       landedRef.current = true
       /* no war yet (the page's empty state) has no day to land on */
-      if (!hasNoWar()) focusDay(focusDateOf(getState().period, memberToday()))
+      if (!hasNoWar()) focusDay(focusDateOf(getState().period, memberToday()), { own: true })
     }
     /* Track the spot continuously rather than reading scrollY on the way
        out: by the time a leave-effect runs the section is already hidden,

@@ -10830,6 +10830,14 @@ The contract, in the order a reader meets it:
   - **Hidden** (Approvals or Balances in its place) the grid stands nowhere: a landing asked there is kept, the grid draws round it,
     and it is made as the grid shows. Off screen with none asked, the grid keeps the month the period opens on.
   Pins: `leavewar/ui/landing.test.tsx`, `leavewar/ui/reanchor.test.ts`, `e2e/grid-jump-leavewar.spec.ts`.
+- **The ring on the date row says today, so a day the page chose for itself wears it only where the period holds today** (30 Dec 26; his D4793, beside D1177,
+  D1266, D2158). The store keeps who chose the day (`store.ts focusOwn`, written with `focusDate` every time). The page's own: its first visit, a period
+  picked, made, come back or come in another's place, a squadron picked, midnight. Asked for: every other `focusDay` (the bell and Approvals' dates, the
+  under-manned list, a clash, an Undo), ringed in any period. The period itself decides, its first and last day counted in, never the year. The mark still
+  moves at midnight (D1266), and what midnight writes is the page's own: 31 December loses its ring and the year gone by never rings its 1 January. Where
+  the grid lands, the year in the corner and the months drawn go by the day itself, unringed too. The six-second ring on a man's cell (D1449) is another
+  thing. A new road to a landing says which it is: `focusDay(date, { own: true })`, or it counts as asked for. Pins: `leavewar/ui/todayring.test.tsx`,
+  `leavewar/ui/dayclock.test.ts`.
 - **Every row spans exactly the drawn columns plus the placeholders** — the
   header, the brackets, the fills, the roster rows, the count rows and the
   event rows (a band that began before the window is emitted from the first

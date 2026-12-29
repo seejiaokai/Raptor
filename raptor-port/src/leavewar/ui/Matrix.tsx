@@ -206,7 +206,7 @@ export function Matrix() {
      memo keyed only on the selection went stale when a sync pass changed a
      selected cell under an armed move */
   const version = useVersion()
-  const { people, period, grid, states, views, spans: rowSpans, requirements, role, viewer, eventDefs, openings, ledger, wars, figureOrder, eventRows, focusDate, focusSeq, focusSoft, focusQuiet, qualCatalog, groupColors } = getState()
+  const { people, period, grid, states, views, spans: rowSpans, requirements, role, viewer, eventDefs, openings, ledger, wars, figureOrder, eventRows, focusDate, focusOwn, focusSeq, focusSoft, focusQuiet, qualCatalog, groupColors } = getState()
   const dates = period.days.map(d => d.date)
   /* the war on screen's own records — each month of a row is handed its man's slice, what the joined bar reads (D1359;
      MatrixRows entryKey). Periods never overlap, so this war holds every date the grid draws. The store keeps each man's
@@ -2625,6 +2625,10 @@ export function Matrix() {
     if (th) { e.preventDefault(); openDayPanel(th.dataset.d!) }
   }
   const headTab = drawnDays.some(d => d.date === memberToday()) ? memberToday() : drawnDays[0]?.date
+  /* THE DAY THAT WEARS THE RING ON THE DATE ROW. It says today, so a day the page chose for itself wears it only while today lies in the period on
+     screen, its first and last day counted in: the period, never the year. A day somebody asked for wears it in any period (his D4793; D1177, D1266).
+     Where the grid lands, the year in the corner and the months drawn go by the day itself, unringed too */
+  const ringedDate = focusOwn && !(period.start <= memberToday() && memberToday() <= period.end) ? null : focusDate
   // The header row, rendered once in the grid and again inside the phone
   // mirror. The mirror copy carries no test ids — two nodes answering one id
   // would break every query that expects the real one.
@@ -2656,7 +2660,7 @@ export function Matrix() {
             data-testid={testids ? `head-${d.date}` : undefined}
             data-d={d.date}
             tabIndex={testids && d.date === headTab ? 0 : undefined}
-            className={`day${d.blocked ? ' blocked' : ''}${isWeekend(d.date) ? ' weekend' : ''}${evKind.has(d.date) ? ` ${evKind.get(d.date)}` : ''}${lockedDate(d.date) ? ' locked' : ''}${d.date === focusDate ? ' focus' : ''}${mon && d.date !== period.start ? ' mstart' : ''}`}
+            className={`day${d.blocked ? ' blocked' : ''}${isWeekend(d.date) ? ' weekend' : ''}${evKind.has(d.date) ? ` ${evKind.get(d.date)}` : ''}${lockedDate(d.date) ? ' locked' : ''}${d.date === ringedDate ? ' focus' : ''}${mon && d.date !== period.start ? ' mstart' : ''}`}
             title={[d.blocked ? d.blockedReason : '', d.events.filter(Boolean).join(' / ')]
               .filter(Boolean)
               .join(' — ')}
