@@ -48,7 +48,7 @@ const row = (u: string) => $(`#sqList .acc-row[data-unit="${u}"]`)
 const subs = (u: string) => [...row(u)!.querySelectorAll('.acc-sub')].map(e => e.textContent)
 const link = (u = u150) => row(u)?.querySelector<HTMLButtonElement>('.acc-acts .acc-jump') ?? null
 const line = () => $('#accNoAdmin')
-const MASTER = '150 has no admin of its own. Add a person with a sign-in, or open a member, then set Role to Admin.'
+const MASTER = '150 has no admin of its own. Post someone out to 150 or add a person if needed. Tap their name below and set Role to Admin.'
 const PLAN = 'You plan 150, but it has no admin of its own. Ask a master admin to make one.'
 const card = () => tid('discard-card')
 

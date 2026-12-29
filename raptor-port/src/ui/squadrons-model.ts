@@ -53,7 +53,7 @@ export function noAdminOn(unit: string, iso: string): NoAdmin {
 export function noAdminLine(): string | null {
   const u = pageUnit('own')
   if (!unitById(u) || !noAdminOn(u, todayIso())) return null
-  if (mayGivePlanNow(u)) return `${numOf(u)} has no admin of its own. Add a person with a sign-in, or open a member, then set Role to Admin.`
+  if (mayGivePlanNow(u)) return `${numOf(u)} has no admin of its own. Post someone out to ${numOf(u)} or add a person if needed. Tap their name below and set Role to Admin.`
   return adminOfUnit(u) ? `You plan ${numOf(u)}, but it has no admin of its own. Ask a master admin to make one.` : null
 }
 
