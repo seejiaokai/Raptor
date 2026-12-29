@@ -1050,7 +1050,7 @@ export function InputsPage() {
                         deleted — a shared input's for everyone, asked first (the plan §3.13). What stays here is what
                         acts on the record WITHOUT opening it: the paperclip above, and the OIL chips of an input of
                         ONE person its reader may change. An input of several has ONE answer for everyone in it (owner
-                        D762, 11 Oct 26 — "whoever filed it, or an admin, gives it"), changed in its window beside the
+                        D762; given by whoever may change the input, D4760), changed in its window beside the
                         names it is given for; no man in it has an answer of his own, and here it has the "OIL?" button
                         alone, while a day of it is unanswered (D777, below). */}
                     {/* ONE OIL BUTTON A ROW AT MOST (owner D4356, 22 Dec 26 — "1A with 1 button"; `oilTag`, above, says which, and

@@ -92,7 +92,7 @@ describe('a saved input', () => {
     expect([idsOf(row()), INPEDIT]).toEqual([[HEX, PID.ranger], null])
   })
   /* (until 28 Dec 26 this Add was refused, as a scheduler's alone. Who is in an input is changed by whoever filed it or by a scheduler:
-     D763, which D4239 keeps so) */
+     D763, D4239; since D4760 by everyone named in it too) */
   it('…and turned to himself and added so, it is his, still filed by him: he filed it, so he changes who is in it (D763, D4239)', async () => {
     await saved(HEX)
     await press(tid('pp-several')); await puck(PID.ranger)

@@ -10,7 +10,7 @@
           bug report where one waits, opening the list only otherwise;
    D148 — Undo reverses only the signed-in person's own changes, and refuses once someone else has since changed the
           same thing;
-   D763 — a person in a shared input he did not file adds nobody; he may always take himself out;
+   D763 — a person in a shared input may always take himself out (that he adds nobody ended with D4760);
    D757 — nobody behind ALL AVAIL is told; D737 — the Unavailable list stays a row a man.
    The plan's readings: R11 (an Undo takes its notice away), R12 (the app's own act names nobody), R32–R37.
 

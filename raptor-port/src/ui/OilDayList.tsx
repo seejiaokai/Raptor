@@ -223,8 +223,10 @@ function Body({ from, to, unit, name, said, plain, hold, asked }: { from: string
   }
   /* OPENED BY A SIGN-OFF BOX (his D2294, D2299, D2800 — ui/oilsign.ts): the name picked there is held, not written. Save
      writes the answers and then the name; Later writes the name with no answer, and the next press asks again; ✕ and
-     Escape close the list as ever, and the hold goes with it — nothing is signed, and the next press asks again. */
-  const save: ButtonPress = e => { if (hold ? holdSave(hold, from, unit, picks) : saveOilDay(from, to, picks, unit) >= 0) close(e) }
+     Escape close the list as ever, and the hold goes with it — nothing is signed, and the next press asks again.
+     (`quiet` is read off the list AS OPEN NOW, not as this body was drawn: the bell's line pressed while the list a holiday opened is
+     up makes it the bell's, whose answers are told — D781, D4762) */
+  const save: ButtonPress = e => { if (hold ? holdSave(hold, from, unit, picks) : saveOilDay(from, to, picks, unit, !!OILLIST?.quiet) >= 0) close(e) }
   const later: ButtonPress = e => { if (hold) holdLater(hold, from, unit); close(e) }
   /* SHOWN ONLY WHILE IT WOULD BE WRITTEN (walker w3's finding 1, 22 Nov 26): the list stays up while the page behind it
      works, and a week, a squadron or a saved plan changed under it leaves a hold that Save and Later no longer write

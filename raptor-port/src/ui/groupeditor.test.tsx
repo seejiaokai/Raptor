@@ -20,7 +20,8 @@
      D762 — the OIL question has ONE answer, for everyone in the input; no man in it gives an answer of his own ("Your
             OIL" is gone from the window), so "one man has said No for himself" cannot be set up any more;
      D755 (1) — someone added to an input follows the answer it carries; nothing is asked for him where it is answered;
-     D763 / D755 (3) — a person in an input he did not file may take himself out and nothing else. */
+     D755 (3) — a person in an input he did not file may always take himself out;
+     D4760 (29 Dec 26) — and change it for everyone, which D763 had refused him. */
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -32,7 +33,6 @@ import { setCalMonth, setInpMode, setInpView, setPage } from '../state/view'
 import { setMe } from '../state/auth'
 import { me } from '../state/perms'
 import { INPUTS, entryOf, idsOf , remarksShown } from '../engine/inputs'
-import { markFirst } from '../engine/inputown'
 import { PEOPLE } from '../engine/people'
 import { HOOKS, storeBackend } from '../engine/hooks'
 import { ELOG } from '../engine/editlog'
@@ -93,7 +93,6 @@ const single = async (over: any = {}) => {
   const { person = others()[0], ...rest } = over
   const row: any = { iid: 'gs' + (++n), type: 'Meeting', date: 'Oct 13', yr: 2026, allday: false, s: 600, e: 660, remarks: 'solo', mod: '2026-09-01', ...rest }
   row.people = [{ p: person, ...(row.by != null ? { by: row.by } : {}), ...(row.at != null ? { at: row.at } : {}) }]
-  markFirst(row)   // as the filing does (D4665)
   await act(async () => { writeInputs(() => { INPUTS.push(row) }); notify() })
   return live(row.iid)
 }
@@ -296,9 +295,9 @@ describe('an input already filed, read by a member', () => {
   /* …AND THE ADD ITSELF, where SOMEONE ELSE filed his input for him (the one-rule plan §4.9: the ONLY named person of an
      input changes it in full — "its fields, its people, its OIL answer" — whoever filed it; D763 reading 2: "the one
      person of a one-person input may always change it … that is his own request"). The input of several he makes of
-     it stays the admin's filing, and was first filed for him alone, so he can go on changing who is in it (his D4665,
-     28 Dec 26 — until then who filed it passed to him in the same save). */
-  it('the only person of an input an admin filed for him adds a man: saved, the same record holds both, and it is his to go on changing (D763, D4665) (OR25)', async () => {
+     it stays the admin's filing (his D4665, 28 Dec 26 — until then who filed it passed to him in the same save), and he goes on
+     changing who is in it, being named in it (his D4760). */
+  it('the only person of an input an admin filed for him adds a man: saved, the same record holds both, and it is his to go on changing (D4665, D4760) (OR25)', async () => {
     const r = await single({ person: member, by: admin, at: T0 })
     const b = others()[0]
     await as('member')
@@ -318,14 +317,23 @@ describe('an input already filed, read by a member', () => {
 })
 
 describe('who may change it', () => {
-  it('a man in it who did not file it: read only, with "Take me out" — which takes HIM out alone, the input staying (D755 (3)) (OR23)', async () => {
+  /* TURNED BY HIS D4760 (29 Dec 26): it was read only to him, with "Take me out" alone. That is left for a kind a member may not
+     change for others — a shared leave — where the foot says so (D4761) */
+  it('a man in it who did not file it: Save, Delete and "Take me out" — which takes HIM out alone, the input staying (D755 (3), D4760); a shared leave he reads, with "Take me out" (OR23)', async () => {
     const [a, b] = others()
     const g = await shared([a, member, b])
+    const l = await shared([a, member, b], { type: 'LL', allday: true, s: 0, e: 1439 })
     await as('member')
-    await openOn(g)
-    expect($('#inpEditSave'), 'not his to change for everyone').toBeNull()
+    await openOn(l)
+    expect($('#inpEditSave'), 'a leave: not his to change for everyone').toBeNull()
     expect($('#inpEditDel')).toBeNull()
-    expect(tid('inped-ro')!.textContent).toContain(`Only ${cs(admin)} — who filed it — or an admin can change this for everyone`)
+    expect(tid('inped-ro')!.textContent).toBe('This is LL, so only an admin can change it for everyone.')
+    expect(tid('inped-takeout')).toBeTruthy()
+    await act(async () => { setInpEdit(null); notify() })
+    await openOn(g)
+    expect($('#inpEditSave')).toBeTruthy()
+    expect($('#inpEditDel')).toBeTruthy()
+    expect(tid('inped-ro')).toBeNull()
     await click(tid('inped-takeout'))
     expect(tid('inped-takeout-ask')!.textContent).toContain('Take yourself out of this input?')
     await click(tid('inped-takeout-yes'))
@@ -359,29 +367,29 @@ describe('who may change it', () => {
     expect(win(), 'the window stays').toBeTruthy()
     expect(inIt(g2.iid)).toHaveLength(3)
   })
-  /* D762, D763: nobody IN an input he did not file changes anything of it but his own being in it — no OIL answer of
-     his own, nobody added. So "its people" left the sentence ("Only its people, Saber — who filed it — or an admin can
-     change this."): it is the one sentence every door says now (ui/inputedit.tsx sharedRefusal; the plan §4.9). */
-  it('anyone else: read only, and told who can change it — its filer or an admin, no longer "its people" (D762, D763)', async () => {
+  /* "Its people" left this sentence with D762 and D763 and is back as "the people named in it" with his D4760 and D4761 (drawing
+     13): the one sentence every door says (ui/inputedit.tsx sharedRefusal). (Its filer, an admin, is "an admin".) */
+  it('anyone else: read only, and told who can change it — the people named in it or an admin (D4761)', async () => {
     const g = await shared(others().slice(0, 3))
     await as('member')
     await openOn(g)
     expect($('#inpEditSave')).toBeNull()
     expect(tid('inped-takeout')).toBeNull()
-    expect(tid('inped-ro')!.textContent).toBe(`Only ${cs(admin)} — who filed it — or an admin can change this for everyone.`)
+    expect(tid('inped-ro')!.textContent).toBe('Only the people named in it or an admin can change this.')
     expect(lit(), 'he still reads who is in it').toHaveLength(3)
   })
-  /* D763: "a person who is in a shared input he did not file does not add anyone to it". His form is inert and has no
-     Save; the write path refuses a hand-made call too, and says who can. */
-  it('a man in it who did not file it adds nobody — the save itself refuses, in words, and nothing changes (D763) (OR24)', async () => {
+  /* TURNED BY HIS D4760 (29 Dec 26): D763 had one in it who did not file it add nobody. He adds; one not in it is refused by the
+     write path too, and told who can. */
+  it('a man in it who did not file it adds one; to a man not in it the save itself refuses, in words, and nothing changes (D4760) (OR24)', async () => {
     const [a, b, c] = others()
-    const g = await shared([a, member, b])
+    const g = await shared([a, member, b]), h = await shared([a, b])
     await as('member')
-    let ok = true
-    await act(async () => { ok = commitInput(live(g.iid), draftOf(live(g.iid)), [a, member, b, c]); notify() })
-    expect(ok).toBe(false)
-    expect(said.join(' | ')).toContain(`Only ${cs(admin)} — who filed it — or an admin can change this for everyone`)
-    expect(inIt(g.iid)).toEqual([a, member, b])
+    const save = async (iid: string, list: string[]) => { let ok = true; await act(async () => { ok = commitInput(live(iid), draftOf(live(iid)), list); notify() }); return ok }
+    expect(await save(h.iid, [a, b, c])).toBe(false)
+    expect(said.join(' | ')).toBe('Only the people named in it or an admin can change this.')
+    expect(inIt(h.iid)).toEqual([a, b])
+    expect(await save(g.iid, [a, member, b, c])).toBe(true)
+    expect(inIt(g.iid)).toEqual([a, member, b, c])
   })
 })
 
@@ -589,14 +597,18 @@ describe('the dates of a saved shared input are changed in its window (D681)', (
     expect(live(g.iid).endDate).toBe('Oct 14')
     expect(inIt(g.iid)).toEqual([member, a])
   })
-  it('a man in it who did not file it, and anyone else: no picker — the dates are not theirs to change', async () => {
+  it('a man in a shared leave, and anyone not in an input: no picker — the dates are not theirs to change; a man in a meeting has it (D4760)', async () => {
     const [a, b] = others()
-    const g = await shared([a, member, b])
+    const g = await shared([a, member, b], { type: 'LL', allday: true, s: 0, e: 1439 })
+    const m = await shared([a, member, b])
     const h = await shared([a, b])
     await as('member')
     await openOn(g)
     expect($('#inpEditPop #inpEdCal'), 'a man in it').toBeNull()
     expect(win()!.textContent, 'and nothing sends him elsewhere for the dates').not.toMatch(/dates are changed/i)
+    await act(async () => { setInpEdit(null); notify() })
+    await openOn(m)
+    expect($('#inpEditPop #inpEdCal'), 'a man in a meeting').toBeTruthy()
     await act(async () => { setInpEdit(null); notify() })
     await openOn(h)
     expect($('#inpEditPop #inpEdCal'), 'anyone else').toBeNull()
@@ -1073,23 +1085,27 @@ describe('an OIL question nobody has answered is said in the input’s window, a
     expect(tid('oil-revise'), 'answered: Change…').toBeTruthy()
     expect(tid('oil-unanswered')).toBeNull()
   })
-  /* …and a man IN it who did not file it reads that line and has no button on it: no answer of his own (D762), only
-     "Take me out" (D755 (3)) */
-  it('a man in a shared input he did not file: he reads its OIL line, and has no "Answer…" / "Change…" — only "Take me out" (D762)', async () => {
-    const [a] = others()
-    const g = await shared([a, member], { type: 'Duty', date: 'Oct 17', allday: true, s: 0, e: 1439 })
-    const h = await shared([a, member], { type: 'Duty', date: 'Oct 17', allday: true, s: 0, e: 1439, oil: { '2026-10-17': 1 }, remarks: 'answered' })
-    await as('member')
-    await openOn(g)
-    expect(tid('oil-unanswered')!.textContent).toMatch(/Not answered yet: 17 Oct/)
-    expect(tid('oil-answer')).toBeNull()
-    expect(tid('inped-takeout')).toBeTruthy()
-    await act(async () => { setInpEdit(null); notify() })
-    await openOn(h)
-    expect($('#inpEditPop .inped-oilsum')!.textContent).toBe('credited on its non-working day')
-    expect(tid('oil-revise')).toBeNull()
-    expect($('#inpEditPop')!.textContent).not.toMatch(/Your OIL/i)
-    expect(tid('inped-takeout')).toBeTruthy()
+  /* …and a man IN it who did not file it reads that line and, by his D4760 (29 Dec 26), has its buttons: the input's one answer,
+     never one of his own (D762). One not in it reads the line alone. */
+  it('a man in a shared input he did not file has "Answer…" and "Change…" beside its OIL line, and "Take me out"; one not in it reads the line alone (D762, D4760)', async () => {
+    const [a, b] = others()
+    const SATDUTY = { type: 'Duty', date: 'Oct 17', allday: true, s: 0, e: 1439 }, YES = { oil: { '2026-10-17': 1 } }
+    for (const [list, his] of [[[a, member], true], [[a, b], false]] as Array<[string[], boolean]>) {
+      await as('admin')
+      const g = await shared(list, SATDUTY), h = await shared(list, { ...SATDUTY, ...YES, remarks: 'answered' })
+      await as('member')
+      await openOn(g)
+      expect(tid('oil-unanswered')!.textContent).toMatch(/Not answered yet: 17 Oct/)
+      expect(!!tid('oil-answer')).toBe(his)
+      expect(!!tid('inped-takeout')).toBe(his)
+      await act(async () => { setInpEdit(null); notify() })
+      await openOn(h)
+      expect($('#inpEditPop .inped-oilsum')!.textContent).toBe('credited on its non-working day')
+      expect(!!tid('oil-revise')).toBe(his)
+      expect($('#inpEditPop')!.textContent).not.toMatch(/Your OIL/i)
+      expect(!!tid('inped-takeout')).toBe(his)
+      await act(async () => { setInpEdit(null); notify() })
+    }
   })
   /* TURNED OVER BY D4356 (22 Dec 26 — "1A with 1 button"). It said "ONE button opens the question — not two that do the same":
      they do not do the same any more. "Answer…" asks the unanswered day alone, "Change…" every day. */

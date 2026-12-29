@@ -194,6 +194,15 @@ describe('Delete on the upchit’s line in an opened day', () => {
     expect(up()).toBeUndefined()
     expect(rows('LL')).toHaveLength(0)
   })
+  it('with the upchit’s own window open beside it: the window goes too, and he is not told somebody else removed it', async () => {
+    const { up } = await downUpLeave()
+    await key(day('2026-10-07'), 'Enter')
+    await act(async () => { setInpEdit(up()); notify() })
+    await key(line(up()), 'Delete'); said.length = 0
+    await click(tid('upconf-save'))
+    expect([up(), rows('LL').length, tid('upconf'), $('#inpEditPop:not([hidden])')]).toEqual([undefined, 0, null, null])
+    expect([said.filter(s => /Input deleted/.test(s)).length, said.filter(s => /was removed while/.test(s))]).toEqual([1, []])
+  })
 })
 
 describe('the calendar’s drag of the upchit to a later day (D999)', () => {
