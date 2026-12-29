@@ -45,11 +45,16 @@ interface Side { r: any; book: Book; credit: Credit }
 
 /* ---- the truth ---- */
 const covers = (r: any, iso: string): boolean => oilAskPlan(r).some(p => p.iso === iso)
-/** who is credited from the input, day by day: the credit's own body over each day's own picture */
+/** who is credited from the input, day by day: the credit's own body over each day's own picture. ONE OLDER FAULT OF THE CREDIT IS SET RIGHT
+ *  HERE, or the bell would be held to it (30 Dec 26, a road of the hunt): a cancel or an "information only" mark taken off is still read, for
+ *  a day of the input's second week, off its row in the first week's saved copy (engine/oilev.ts stashStanding), until that copy is
+ *  written again. The input's own marks decide (D760) */
 function credited(): Credit {
   const out: Credit = new Map()
   const read = (di: number, iso: string): void => {
-    const { d } = daySnap(di), work = oilEarnedWork(d, d.oilev)
+    const { d } = daySnap(di), its = d.oilev.inputs.find((x: any) => String(x.iid) === iid())
+    if (its && !the().cx && !the().info && (its.stand === 'cx' || its.stand === 'info')) its.stand = 'active'
+    const work = oilEarnedWork(d, d.oilev)
     out.set(iso, new Set(Object.keys(work).filter(p => work[p]!.some(w => w.item === `i:${iid()}`))))
   }
   if (covers(the(), SAT)) read(5, SAT)
