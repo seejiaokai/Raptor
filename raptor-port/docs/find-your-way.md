@@ -534,6 +534,18 @@ From **Tracker**. Route `student-progress`.
 
 **Shows:** His OVERALL, NEXT EVENT and PLANNABLE NOW (a desktop has them on the right) — `.sidecol`
 
+### Save a copy of the Tracker, a full backup
+
+From **Tracker**. Route `tracker-backup`.
+
+1. Press **File** — `#fileMenuBtn`
+2. Press **Export…** — `#exportBtn`
+3. Tick **Students & courses**; **Charts** is ticked already — `#copyStudents`
+
+**Shows:** Every syllabus in the list ticked, and the warning that the copy will contain real names and marks. Then press **Export** (`#copyOk`) and choose where to save it if the browser asks; the message after it says "a full backup". The check stops before that press, because the save box is the browser's own — `#copyWarn`
+
+**Trap:** The window opens with only the syllabus on screen ticked. **Students & courses** ticks every syllabus too; each can still be unticked, and with one left out the message says "NOT a full backup". The file then holds names and marks: only for someone entitled to see them.
+
 ## Quals, Logic, Admin and Help
 
 ### Change a person's CAT, name or quals
