@@ -289,3 +289,19 @@ Cannot apply: 8, 9, 15, 23, 23b, 24, 27, 31, 33, 34, 37 to 41, 47 (nothing new t
 
 - **The day panel's ✕ twice opens Settings** (a wide touch screen, a phone on its side): older, seen again by the host on both builds, 6 of 6 each; 0 of 3 where the second tap makes no click. Filed, [LW-DOUBLETAP-LEFTOVERS] 8.
 - **A finger resting on a question's words, its Cancel clicked by a mouse, the finger lifted: what lay under the question is chosen** ("Overseas Sqn"): older, seen again by the host on both builds; two devices at once, nothing saved until "Post out". Accepted as it stands: the card's own note says two pointers at once are not covered, on purpose.
+
+**Walk B, done** (22:10 to 23:30, the same pause between; 371 pictures, no page error; report `D:/raptor-work/656/walk/b/b-report.md`; the deciding pictures opened by the host). **Nothing new; four older faults.**
+
+| | Order | Result |
+|---|---|---|
+| PB | an ordinary round, desktop, then phone | no dead press, no lost word |
+| B1 | five windows' ways out twice, a day of the grid behind | 90 of 90 opened nothing, all heard; the same spot 0.8 s later worked 90 of 90; WebKit 15 of 15 |
+| B2 | three small things a tap closes | **two older faults** (below); the ⋯ menu only closes, the second tap places LL, which stood under the finger throughout |
+| B3 | Move twice; a second press held, slid, scrolled; swipe and pinch; a bid placed twice | nothing landed or opened unasked |
+| B4 | quick taps he means: the number pad, Approve, Undo | each counts where the browser sends its click: 11 typed 24 of 24, five approved 18 of 18, Undo two steps 12 of 12 |
+| B5 | Refuse four times; 18 months; ten taps on one day | refused once; 108 of 108; nothing stuck |
+| B6 | In-time lines, the board's note, two text boxes | the word and the note kept; **two older faults** (below) |
+| B7, B8 | by mouse; after a reload | right; as left |
+
+- **The four, seen again by the host on both builds** and filed with their cure, [LW-DOUBLETAP-LEFTOVERS] 16: Approvals' "Pick dates…" closed by a double tap decides somebody's leave; a ☰ line under the open squadron list opens the next line's page (the only one met as his iPhone makes its taps, on a busy page); the board's ✓ twice opens the bell; an In-time line's ✕ twice takes two lines.
+- **As his iPhone makes them, quick repeats on one spot count once** (11 typed fast gives 1; three quick Undos, one step): the phone's own, the same on both builds, and only his phone can show it.
