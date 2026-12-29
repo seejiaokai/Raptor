@@ -19,12 +19,17 @@ group with basic access, and who may do what is the app's own roles, controlled 
 yours; no outside connectors, only M365 services such as Power Automate and Teams; large files in SharePoint with a link;
 a flow runs by itself, owned by the unit's role-based account; auditing is on and managed by you. Still to ask: your short
 code early, ~~what basic access allows on the app's tables~~ (answered 19 Nov 26: almost everything — `OUTSTANDING.md` `[CODE-APPS-RESEARCH]` (3)), SharePoint from the app and who may read it,
-how long the audit is kept, how the unit gets a role-based account, and the first admin (item 8).
+~~how long the audit is kept, how the unit gets a role-based account~~ (answered 10 Nov 26: one year; requested through the unit's IT contact), and the first admin (item 8).
 
 **READ ALSO (19 Nov 26) — how code apps work, from every page of Microsoft's guide and the wider web, set against our
 plan:** `docs/superpowers/specs/2026-11-19-power-apps-code-apps-research.md` (`OUTSTANDING.md` `[CODE-APPS-RESEARCH]`).
 Each call carries the person's own account, so the database's role decides what a person can do directly; your answer
-(19 Nov 26): your basic user role allows almost everything, and the app's own roles decide who may do what.
+(19 Nov 26): your basic user role allows almost everything, and the app's own roles decide who may do what. So one role for
+everybody on the app's tables is asked of you, its change history read and add only (his D4803, 28 Dec 26; the IT guide, section 4).
+
+**READ ALSO (26 Dec 26, his D4601):** what was tried on his Microsoft test account and the rule each feature is built to,
+`docs/superpowers/specs/2026-12-26-database-findings.md`; the draft guide for you, each function you switch on or set up, step by step,
+`docs/superpowers/specs/2026-12-26-it-guide.md`. Both are kept up to date as features are added.
 
 ## What we agreed
 
@@ -109,7 +114,7 @@ Tracker's work the app is first put on his own M365 with no database — a hosti
   4. how long the edit log is kept and who may read it; **(owner, D1752, 8 Nov 26 — replacing D351): at the database step
      Admin → Data's "Clear edit history…" is removed, so nobody erases the change history by hand; until then it stays as
      built. The app keeps its history as long as your audit rule says (our plan: older lines dropped by the app itself
-     only if room is short)** — *8 Nov 26: auditing is on and managed by you; how long it is kept still to ask*;
+     only if room is short)** — *8 Nov 26: auditing is on and managed by you; kept one year (your reply of 10 Nov 26)*;
   5. whether the attempt-by-attempt training history is built from day one
      or after the first migration stage;
   6. whether a day of the flying programme is split into its rows from the start or later — **a week is
@@ -152,7 +157,7 @@ Tracker's work the app is first put on his own M365 with no database — a hosti
   D297). A man who leaves flying for good is deleted: his `User` goes and his `Person` row is KEPT with the tombstone set
   (and the first day he is gone, `deletedFrom`) — invisible everywhere, his callsign free for someone new, never restored.
   Every day he already flew keeps pointing at him (the published record stays true); days from `deletedFrom` lose him.
-  So the security roles need no hard delete on `Person`; the delete is an update, and the same row must still be
+  So the app needs no hard delete on `Person` (the one role of D4803 may still allow it; the app never uses it); the delete is an update, and the same row must still be
   readable wherever a past day is drawn. An account can also be **suspended** (`enabled` false — D280, D285) and enabled
   again when he is back; one suspended by a posting out is marked so (the app enables only that one by itself).
   Callsigns are unique among the people ON the roster, not across archived or deleted rows (D286), and — with more
@@ -170,7 +175,7 @@ Tracker's work the app is first put on his own M365 with no database — a hosti
 3. When your schema is shared: the adapter behind the storage doorway, written
    to your tables, passing the doorway's existing contract tests; then sign-in.
    **CHANGED 7 Nov 26 (his D1749, and your answer that you take no solution files):** at the database step your own
-   table-building kit builds the tables first in his test account, where the app is tested; then you get the tested
+   table-building kit builds the tables first in a trial account of his (a new one, his D4525, 24 Dec 26), where the app is tested; then you get the tested
    table list in the kit's format and build the same tables with the same kit. The 2 Nov 26 recommendation below is kept
    as it was. **Confirmed 8 Nov 26 (your answers 1 and 4):** a `tables.json` in your kit's format, which you build with
    the kit in your one production environment, with your short code; ours, in his account, are for testing only.
