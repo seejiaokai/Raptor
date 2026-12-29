@@ -256,3 +256,21 @@ On `4e1af43064`, 29 Dec 26, each blind to the walk and to the other: one Astra a
 | The walks of 29 Dec: Calendar's ✕ over the gear; Admin → Users' Archive twice; his own tap 60 px off on a busy page | older: [LW-DOUBLETAP-LEFTOVERS] 8, his to decide; chat 644's branch; filed, 11 |
 | What the reads of 29 Dec found and the build did not bring | filed, [LW-DOUBLETAP-LEFTOVERS] 9, 10, 12 and 13 |
 | On a phone busy about half a second, the ✕ of the OIL tracker or Open for bidding tapped twice opens the bell's list (the tests' own trace, 29 Dec 26, the page held busy) | the Events list's is accepted (D1984); these two noted in [LW-DOUBLETAP-LEFTOVERS] 8 |
+
+## 15. The gap his iPhone showed: a click that names its finger and calls itself a mouse's (chat 656, 29 Dec 26)
+
+His choice: "fix the gap first". The change is `src/ui/presses.ts` alone (`bbc8b21b46`): a click that carries a finger's own number is that finger's, whatever kind it calls itself. The eight answers stand as in section 1: a shared path (4) YES, the rest NO: **WALK, medium risk, the walk first, then the two reads.**
+
+**Failing first:** 11 tests in `presses.test.ts`, 1 in `askcard-second-down-first.test.tsx`, 1 in `msq-input-answers-double-tap.test.tsx`; then 56, 22 and 39 passed. The every-order test asks 13,788 more orders, named as his iPhone names them: 3,332 of 25,130 wrong before, none after. **Four breaks** of the new lines, each red.
+
+**The stand-in for his iPhone, proved on both builds first** (`open({names: 'iphone'})` in `press-walk-lib.mjs`). His clicks carry the time the page hears them; left with Chromium's own time the older build passed, 0 wrong of 3, so the stand-in was too kind. Given his time: "Post out" tapped twice, 0.7 s apart and 4 px aside on a busy page, on a screen 568 by 240 where the question's Delete stands over that button: **before the fix the man was deleted with the question unread, 3 of 3; with it, 0 of 3** (`D:/raptor-work/656/walk/try2.mjs`). Where the second tap makes no click at all, as on his phone, neither build deletes.
+
+**The walk's five sizing lines**
+1. **The type of change:** C, a gesture (what a second tap does), on a path every window, question and text box shares.
+2. **What only a walk could find:** a place that keeps its own memory of presses and never asks the record; what a tap he means meets after a second tap that made no click; a text box's own mouse press, which has no number. Held by tests: which press each click is given, in 25,130 orders.
+3. **What the ledger says:** four walks of the double tap in this job alone, one or two walkers each, 15 to 72 minutes; each found older faults beside the change, and the reads found what no walk pressed.
+4. **The walk chosen:** two fresh Opus side by side on his PC, 15 scenarios: A the questions, forms and text boxes (7), B the Leave War's windows, the grid and the lists (8), a plain-user round each (A on a phone, B on a desktop). About 45 minutes. Beyond phone and desktop: 568 by 240, 402 by 600, 1180 by 820 by touch, WebKit. The orders: `docs/superpowers/briefs/2026-12-29-lw-iphone-names-walk-a.md` and `-b.md`; the two blind lists they come from: `D:/raptor-work/656/read/design-astra.md`, `design-opus.md`. Nothing of either list was set aside. Carried by a test: the thousands of orders of taps at one spot.
+5. **After the walk:** its row in the ledger. Walk first, so not one of D4692's ten unless its close says so.
+
+**The lessons of the order's section 7.11, checked once.** 1: A1 (with and without the amber line, three screens). 2, 20: A5, B3. 3, 22, 30: each result's picture. 4: B1. 5, 28: A1. 6, 7, 21: his iPhone's look. 12, 19, 55: A1 to A4, B1, B7. 13: B3. 14, 59: the places that hear clicks for themselves, found by a search of the code; the three nobody had walked are B2. 25: B4. 35, 36: A2, in a real browser. 45, 49, 52, 54: A5, B1 (a tap after the time is up; a press that moves nothing). 51: B1, B5. 57: A4. 60: B3. 63: A3, A7, B8.
+Cannot apply: 8, 9, 15, 23, 23b, 24, 27, 31, 33, 34, 37 to 41, 47 (nothing new to see, no layout, no words); 10, 11, 17, 18, 29, 32, 48 (no page left, no figure, no date, no print, no reading); 16, 26, 42 to 44, 46, 50, 53, 56, 58, 61, 62, 64 to 69 (no guard on saved data, count, right, waiting press or name changed: the change says only whose click it is).
