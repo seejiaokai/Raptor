@@ -116,7 +116,7 @@ In the import's gesture: `eff = effectiveLayout(stored record, base of the targe
 `cancelGestures()`; the question; `before = draftSnap()`, taken after the answer; then one `editChart('reset', …, before)`, the design's `resetChart`:
 1. **Every chart:** places go; letter sizes are the chart's own; bends and arrow-with-arrow crossings stay; every prerequisite stays, but for point 2's.
 2. **A chart the app ships.** `ship` = the shipped lines, an end on an event no longer there made loose. Three readings: `sApp`, what the app's lines as they stand show by themselves; `sTo`, what `ship` shows; `his`, the pairs a line he drew takes part in showing (it starts on one, finishes on one, or only his line joins its two ends).
-   - A pair in `__derived` that `sApp` shows, `sTo` does not and `his` has not, goes: an app line he had turned or re-ended gives back what that made.
+   - A pair in `__derived` that `sApp` shows, `sTo` does not and `his` has not, goes and is named (`back`): an app line he had turned or re-ended gives back what that made. This is his to decide (§4, question 2); his other answer adds one line, after the app's own are back: each such pair the list can take without a loop returns, as a plain arrow.
    - Every pair of `sTo` the list has not comes, unless it would loop: then it is named (`off`).
    - The lines are then `ship`, less a **straight** line whose prerequisite is off. A joined drawing comes back whole.
    - `__derived` = its pairs in `sTo`. What his own lines made stays, a plain arrow, and is no line's to take.
@@ -129,12 +129,14 @@ Nothing is stored until ✓ Save changes. A Reset that changes nothing makes no 
 ## 4. What a person newly meets
 **Drawn for him before they are built (D1625), on one page, on a phone and a computer; read first by a fresh Opus:**
 1. **Reset's question** on a chart the app ships, in A10's words: no line added, one, several. On a copy, or a chart someone made, today's question.
-2. **After a Reset that could not bring a prerequisite back:** "Prerequisite not brought back, as it would create a loop: OPS-04 → T-05." For more: "Prerequisites not brought back, as they would create a loop: OPS-04 → T-05, OPS-03 → T-05." It names prerequisites, so it is true whether the line itself is back or not. All are named.
+2. **After a Reset that could not bring a prerequisite back:** "Prerequisite not brought back, as it would create a loop: OPS-04 → T-05." For more: "Prerequisites not brought back, as they would create a loop: OPS-04 → T-05, OPS-03 → T-05." It names prerequisites, so it is true whether the line itself is back or not. All are named. A straight line whose prerequisite is not back stays off with it. Before it, where an app line he had turned or moved gave a prerequisite back: "Taken out, as the chart’s own line is back: OPS-01 → T-05."
 3. **"That would create a loop."** where a straight line is drawn, its end is dropped, or its arrow pressed. The words are the app's own; the places are new. Arrow, one state passed over: "That would create a loop. No arrow — using the direction it was drawn in." No state left: the first sentence alone.
 4. **A line that goes with an edit** because no prerequisite stands behind it: "The line ACG-05 → ACG-07 went too: it has no prerequisite behind it." For more: "These lines went too, with no prerequisite behind them: ACG-05 → ACG-07, OPS-04 → T-05." Met when he deletes a line, or takes its end off, and another is left standing alone whose prerequisite was taken out; and when the prerequisite of a straight line is taken out by hand.
 5. The short screen's hint, wrapped.
 
-**The question for him on that page:** when deleting one line leaves another standing alone whose prerequisite he had taken out, does that line go too (recommended, and as written here), or is its prerequisite put back, as today? His other answer changes one line of `keepStraight` for a line edit; it was run too (`rule-other-links-exposed-line.js`).
+**The questions for him on that page:**
+1. When deleting one line leaves another standing alone whose prerequisite he had taken out, does that line go too (recommended, and as written here), or is its prerequisite put back, as today? His other answer changes one line of `keepStraight` for a line edit; it was run too (`rule-other-links-exposed-line.js`).
+2. At ↺ Reset, when an app line he had put on another event goes back, does the prerequisite made there go too, by name (recommended: the chart's own lines and what they stand for are then as shipped), or stay as a plain arrow? Example: the start of the app's line OPS-04 → T-05 put on OPS-01 and saved; after Reset T-05 needs OPS-04 again: does it still need OPS-01? D4672 keeps what the *deleted* lines had made, and this line is not deleted; but its page gave as the reason that Reset never quietly lets an event be planned too early, so it is asked. A line turned round must give its prerequisite back either way: both would be a loop.
 
 **Told to him, with nothing to draw:**
 - Lines, bends, merges, letter sizes, ↺ Reset and the Undo of each wait for ✓ Save changes with the prerequisites. A moved event goes on saving itself, and so does the Undo of its move, which no longer lights ✓ Save changes.
@@ -145,7 +147,7 @@ Nothing is stored until ✓ Save changes. A Reset that changes nothing makes no 
 - A straight line goes when its prerequisite is taken out by hand; in an import that brings a list and no layout, the straight lines whose prerequisite the list lacks go.
 - When an event is deleted, a prerequisite whose line had rested on it stays, as a plain arrow.
 - A prerequisite he took out by hand comes back at a Reset if one of the app's lines shows it.
-- An app line he had turned or re-ended goes back at a Reset, and so does the prerequisite its new way made, unless a line of his shows it too. **The agent's reading:** D4672 keeps the prerequisites "the deleted lines had made", and this line is not deleted.
+- An app line back at a Reset whose event he had deleted has that end loose; a straight app line stays off where its prerequisite would loop.
 - A pick begun on one chart (Connect, Merge, a half-drawn line) is dropped when another opens or its event goes; no line stays blue after Done.
 - "Revert edits only" also drops the drawn lines, bends and letter sizes added on that chart. Told before "merge live", with the reminder to export a copy (D464).
 
