@@ -39,7 +39,6 @@ import { missionTracking } from '../engine/insights-config'
 import { resolveMissionRole } from '../engine/mission-role'
 import { dayDrafts, curDraftId, draftDup, draftSelect, ROWSLEFT, rowsLeftSentences } from '../engine/drafts'
 import { carryTimeRed } from './timegap-paint'
-import { oilPutBackWatch, oilNeedSaid } from './oilputback'
 import { setTplEdit, setDayTplEdit, setDraftsEdit, setWaveEdit, OILLIST } from './pops'
 import { noteOpener, menuEscape, menuKeys, locate, keysBack } from './sheetfocus'
 import { openAvailWinFrom } from './availopen'
@@ -1902,7 +1901,6 @@ export function dayTplMenu(anchor: HTMLElement, di: any) {
   })
 }
 /* MAKE ANOTHER DRAFT THE LIVE DAY — the banner, the plans menu and Manage plans share this path.
-   Only a keyboard press passes the week or board as surface so the OIL list can return focus there.
    draftSelect stows the outgoing live day into its own entry
    first, so nothing is lost by switching away and back; the engine refuses
    the already-selected id (toasted as already-live rather than silence).
@@ -1915,7 +1913,7 @@ export function dayTplMenu(anchor: HTMLElement, di: any) {
    restore/applyDayTpl contract draftSelect documents. Any frozen preview on
    this day is dropped: the scheduler just chose a live document, and a
    banner claiming to show a stowed copy of it would lie. */
-export function switchDraft(di: any, id: any, surface: Element | null = null) {
+export function switchDraft(di: any, id: any) {
   if (!canEditSched() || !HOOKS.editMode()) return false
   di = +di
   const d = DAYS[di]; if (!d) return false
@@ -1924,19 +1922,15 @@ export function switchDraft(di: any, id: any, surface: Element | null = null) {
   if (id === curDraftId(di)) { toast(`"${t.name}" is already the live ${d.dow}`); return false }
   const pub = dayApproved(di), cv = pub ? dayCurVer(di) : null
   if (view.ARM && view.ARM.di === di) view.disarmSlot()   // the swap may remove the armed row
-  /* what the switch PUTS BACK that still needs an OIL answer is read before it and told after it — the load's own
-     reading (owner D865, 15 Oct 26 — "as recommend": the load's short note and list; ui/oilputback.ts). On a published
-     day a plan without an input's row unfiles it and nothing lands it again, so the plan with the row brings it back. */
-  const oilAfter = oilPutBackWatch(di)
   if (!draftSelect(di, id)) return false
   view.setDayPreview(di, null)
   afterSchedMutate(); notify()
   /* a whole-day swap passes no key through the funnel — the sentence is the
      record, exactly as it is for a rollback or an applied template */
   /* THE NOTE IS SHORT PLAIN SENTENCES, as the load's (owner D865 — "the same way" as D863): what the day is now; a row
-     the plan held for a request now on another day stayed out — named (D175), before the count it explains; on a
-     published day what is pending against the version that went out; and how many inputs need an OIL answer. (The long
-     form it replaced: "Switched to "<plan>" — this is now the live <day> · <who> · <what> left out — … · N differences
+     the plan held for a request now on another day stayed out — named (D175), before the count it explains; and on a
+     published day what is pending against the version that went out. It brings no input back (D4781), so it never has an
+     OIL answer to ask for, as the load's note may. (The long form it replaced: "Switched to "<plan>" — this is now the live <day> · <who> · <what> left out — … · N differences
      from AL1 pending".) */
   const the = (v: any) => { const l = verLabel(v); return l === 'Original' ? 'the Original' : l }
   let said = `${d.dow} is now "${t.name}".` + rowsLeftSentences(ROWSLEFT)
@@ -1947,9 +1941,6 @@ export function switchDraft(di: any, id: any, surface: Element | null = null) {
     said += n ? ` ${n} difference${n > 1 ? 's' : ''} from ${the(cv)} ${n > 1 ? 'are' : 'is'} pending.`
       : ` Nothing is pending: it matches ${the(cv)}.`
   }
-  const need = oilAfter()   // opens the one list where an input it put back needs an answer
-  if (need) noteOilPlan(surface, di)
-  said += oilNeedSaid(need)
   /* PER-PLAN SIGN-OFFS (owner, 15 Sep 26 — item 1a): each plan owns its four
      sign-offs (draftSelect stows the outgoing plan's and loads the incoming plan's),
      so a switch no longer "resets" anything — an unsigned plan simply shows its own
@@ -1957,13 +1948,11 @@ export function switchDraft(di: any, id: any, surface: Element | null = null) {
      note is gone with the day-level signature it described. */
   logAction(di, said)
   toast(said)
-  /* the list was opened after the redraw above, and the plans menu's own caller draws nothing more — draw it now */
-  if (need) notify()
   return true
 }
 
-/* A keyboard load or switch can remove its own button. Remember the day it came from, even if the
-   unanswered input is for another day (D862). Both keep that return across ✓ Done (D4004).
+/* A keyboard load can remove its own button. Remember the day it came from, even if the
+   unanswered input is for another day (D862), and across ✓ Done (D4004; a switch of plans opens no such list since D4781).
    Each opening has its own list object, even when the window stays up, so a later bell or
    sign-off list can never inherit this return. */
 const oilPlans = new WeakMap<NonNullable<typeof OILLIST>, { surface: Element; di: number; nav: number }>()
@@ -2066,7 +2055,7 @@ export function planMenu(anchor: HTMLElement, di: any) {
     if (pv) { close(); view.setDayPreview(di, pv.dataset.planpv); notify(); e.stopPropagation(); return }
     const b = e.target.closest('[data-plansel]'); if (!b) return
     close()
-    switchDraft(di, b.dataset.plansel, e.detail === 0 ? anchor.closest('#schedBoard, #eWeek') : null)
+    switchDraft(di, b.dataset.plansel)
     e.stopPropagation()
   })
 }
@@ -2487,7 +2476,7 @@ export function takeKeysIn(): boolean { const k = KEYSIN; KEYSIN = false; return
    apart. */
 export function closeScheduler() {
   KEYSIN = false
-  // D4004: ✓ Done hides the board and counts as navigation. After a keyboard load or switch,
+  // D4004: ✓ Done hides the board and counts as navigation. After a keyboard load,
   // carry the return to the week only if it still belongs to the board's current day.
   const day = view.SBDAY
   const back = day == null ? undefined : takeOilPlan()

@@ -50,6 +50,28 @@ describe('the meeting itself', () => {
     as('hunter', 9); await plan(a); expect(who(/Review/)).toEqual(['Saber'])
     as('hunter', 10); await plan(b); expect(who(/Review/)).toEqual(['Saber'])
   })
+  /* row 14 */
+  it('rejected as the day went out, put back by Saber; Hunter picks another plan and the first again: Saber, on both', async () => {
+    const { a, b } = await out(() => accept('x'))
+    as('saber', 8); await accept('g'); expect(who(/on the programme$/)).toEqual(['Saber'])
+    as('hunter', 9); await plan(a); expect(who(/on the programme$/)).toEqual(['Saber'])
+    as('hunter', 10); await plan(b); expect(said()).toMatchObject([{ who: 'Saber', when: '15/7 08:00' }])
+  })
+  /* row 19: what the load changed is the loader's, the meeting's own line stays its re-timer's */
+  it('re-timed by Saber, a version loaded by Hunter over a time typed since: each his own', async () => {
+    await out(); const v0 = version(); await type(`ap:${FRI}.0.str`, '05:05'); expect(await amend()).toBe(true)
+    as('saber', 8); await save({ sTime: '09:20' })
+    as('hunter', 9); await load(v0)
+    expect(who(/MASS BRIEF/)).toEqual(['Hunter']); expect(who(/Review/)).toEqual(['Saber'])
+  })
+  /* row 27: moved off the day and back with a plan picked between, it stays off a day that went out with it; an amendment then goes out without it, and the
+     app puts it on by itself ([APP-PUTS-MEETING-ON]) */
+  it('put on by the app as an amendment goes out: nobody did it, so no name, whoever picks a plan next', async () => {
+    const { a, b } = await out()
+    as('hunter', 8); await moveTo(3); await plan(a); as('saber', 9); await moveTo(FRI); as('hunter', 10); expect(await amend()).toBe(true)
+    expect(said()).toMatchObject([{ what: 'not on the programme → on the programme', who: '', when: '' }])
+    as('hunter', 11); await plan(b); expect(who(/on the programme$/)).toEqual([''])
+  })
   it('re-timed on one plan, and a version loaded that has it as it was: who re-timed it', async () => {
     await out(); const v0 = version()
     as('saber', 8); await save({ sTime: '09:20' })
@@ -69,27 +91,28 @@ describe('the meeting itself', () => {
   })
 })
 
-describe('a plan’s own row of a meeting that is on the programme no more', () => {
-  it('filed on one plan and rejected on the other: who filed it, for it has stood on that plan since', async () => {
+/* (row 26 of the plan: until D4781 and D4783, 29 Dec 26, a plan kept its own row of such a meeting, and the six cases here that say "nothing waits"
+   named whoever filed it, brought it or took it off: ui/plan-inputs.test.tsx holds the rule itself) */
+describe('a meeting that is on the programme no more is on no plan', () => {
+  it('filed on one plan and rejected on the other: nothing waits, on either', async () => {
     const { a, b } = await out()
     as('saber', 8); await file(['pike'], 'Lunch')
     as('hunter', 9); await plan(a); await accept('x', 'Lunch')
     as('hunter', 10); await plan(b)
-    expect(said().filter(l => /lunch/i.test(l.where))).toMatchObject([{ what: 'on the programme', who: 'Saber', when: '15/7 08:00' }])
+    expect(said()).toEqual([])
   })
-  it('…a version loaded between, which has no such row: the app put it back at once, so still who filed it', async () => {
+  it('…a version loaded between, which has no such row: nothing either', async () => {
     const { a, b } = await out(); const v0 = version()
     as('saber', 8); await file(['pike'], 'Lunch')
     as('hunter', 9); await type(`ap:${FRI}.0.str`, '05:05'); await load(v0)
     as('hunter', 10); await plan(a); await accept('x', 'Lunch'); await plan(b)
-    expect(who(/lunch/i)).toEqual(['Saber'])
+    expect(who(/lunch/i)).toEqual([])
   })
-  it('a rejected meeting’s row brought back by a plan, put under Unavailable by Saber, then moved to Thursday by Hunter: Saber took it off', async () => {
+  it('rejected, another plan picked and an amendment out: it went out without it. Put under Unavailable by Saber, then moved to Thursday by Hunter: nothing waits', async () => {
     const { a, b } = await out(); await accept('x'); await plan(a); expect(await amend()).toBe(true)
     as('saber', 8); await accept('u')
     as('hunter', 9); await moveTo(3)
-    expect(who(/Review.*removed/i)).toEqual(['Saber'])
-    void b
+    expect(said()).toEqual([]); await plan(b); expect(said()).toEqual([])
   })
   it('went out rejected, put under Unavailable by Saber, then moved to Thursday and back by Hunter: Saber', async () => {
     await out(); as('hunter', 7, 40); await accept('x'); expect(await amend()).toBe(true)
@@ -125,16 +148,16 @@ describe('a plan’s own row of a meeting that is on the programme no more', () 
   })
   /* filed by Saber with Plan B live; on Plan A rejected and put under Unavailable by Hunter; Plan B, which has its row, put in again */
   const heldByB = async () => { const p = await two(); await publish(); as('saber', 8); await file([PID.ranger]); as('hunter', 9); await plan(p.a); expect(await accept('x')).toBe(true); expect(await accept('u')).toBe(true); await plan(p.b) }
-  it('a plan put in that has the row of a meeting under Unavailable: rejected then by Hunter, its row stays, and is Saber’s who filed it', async () => {
+  it('a plan put in that was parked with the row of a meeting now under Unavailable: it is without it, and nothing waits once Hunter has rejected it', async () => {
     plainDay(); as('saber', 7); await heldByB()
     as('hunter', 10); expect(await accept('x')).toBe(true)
-    expect(who(/on the programme$/)).toEqual(['Saber'])
+    expect(said()).toEqual([])
   })
-  it('…or moved to Thursday by Hunter: its row stays too, and is Saber’s', async () => {
+  it('…or moved to Thursday by Hunter: nothing waits either', async () => {
     plainDay(); as('saber', 7); await heldByB()
     as('hunter', 10); await moveTo(3)
-    expect(friday().ground.filter((g: any) => g.src).length).toBe(1)
-    expect(who(/on the programme$/)).toEqual(['Saber'])
+    expect(friday().ground.filter((g: any) => g.src).length).toBe(0)
+    expect(said()).toEqual([])
   })
   it('a plan parked before AL1 was taken back and another AL1 put out: once AL2 is taken back too, what it brought is its picker’s', async () => {
     const { a, b } = await out(); await type(`ap:${FRI}.0.str`, '05:15'); expect(await amend()).toBe(true)
@@ -143,13 +166,13 @@ describe('a plan’s own row of a meeting that is on the programme no more', () 
     as('hunter', 9); await plan(b); as('saber', 10); expect(await withdraw()).toBe(true)
     expect(who(/MASS BRIEF/)).toEqual(['Hunter'])
   })
-  it('brought to a plan by picking it, and deleted since on another: who picked it', async () => {
+  it('filed on one plan, and deleted since on another: nothing waits, on either', async () => {
     const { a, b } = await out()
     as('saber', 8); await file(['pike'], 'Lunch')
     as('hunter', 9); await plan(a); await copyPlan()
     as('saber', 10); await plan(b); await remove('Lunch')
     as('saber', 11); await plan(a)
-    expect(said().filter(l => /lunch/i.test(l.where))).toMatchObject([{ what: 'on the programme', who: 'Hunter', when: '15/7 09:00' }])
+    expect(said()).toEqual([])
   })
 })
 

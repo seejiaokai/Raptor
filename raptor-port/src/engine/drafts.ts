@@ -8,11 +8,12 @@ import { dayKeys } from './restore'
 import { reconcileDayFiling } from './slots'
 import { keyDay } from './keys'
 import { groundOrder } from './order'
+import { parseHM } from './time'
 import { onCommon } from './grouprows'
 import { HOOKS } from './hooks'
 import { ridKey, posKey, rowsOf, ensureRowIds } from './rowids'
 import { isoDayWords } from './weekstash'
-import { rowMayStand, viewOfWeek, standsOn } from './overlay'
+import { rowMayStand, viewOfWeek, standingRow, standsOn } from './overlay'
 import { CURWEEK } from './waves'
 import { dayIso, verSeq } from './verid'
 import { elogTicket } from './editlog'
@@ -96,13 +97,15 @@ const restampRev = (bind: any, from: any, to: any) => {
    (publish.ts rowsLeftOut), with whose it is, what, and those days' names. Read by both doors' messages right after the
    replacement, through rowsLeftSentences — the one wording, so the load and the switch cannot word it two ways. */
 export let ROWSLEFT: Array<{ id: string, who: string, what: string, days: string[], dead?: boolean, unknown?: boolean }> = []
-/* `kept` last, by default: a plan switch marks it against the filings as they are. The load marks it itself, AFTER putting
-   back the version's filings (D98) — marked against the filing it is about to restore, a row the version issued dead
-   ('u' — the FULL check, Astra's final read #2) would read standing, and the filing could never go back. */
-const leaveOut = (di: number, nd: any, kept = true) => {
+/* The load alone: it marks the rows it keeps itself (markKept), AFTER putting back the version's filings (D98) — marked against the filing
+   it is about to restore, a row the version issued dead ('u' — the FULL check, Astra's final read #2) would read standing, and the
+   filing could never go back. A plan coming in keeps no row of its own (inputsAsLive, below). */
+const leaveOut = (di: number, nd: any) => {
   const out = rowsLeftOut(di, nd)
   leaveRowsOut(nd, out.map(x => x.id))
-  ROWSLEFT = out.map(x => {
+  ROWSLEFT = [...out.map(leftWords), ...deletedLeft(di, nd)]
+}
+const leftWords = (x: ReturnType<typeof rowsLeftOut>[number]): (typeof ROWSLEFT)[number] => {
     /* named from the request; from the row itself if the request is gone (the row carries whose and what — the
        pending list's own fallback, D114-2) */
     const inp: any = INPUTS.find((i: any) => inpId(i) === x.id), r: any = x.row || {}
@@ -114,11 +117,68 @@ const leaveOut = (di: number, nd: any, kept = true) => {
        final read #1) — never an empty day name */
     if (x.away === 'unreadable') return { id: x.id, who, what, days: [], unknown: true }
     return { id: x.id, who, what, days: x.away ? [isoDayWords(x.away)] : x.days.map(dj => String((DAYS[dj] || {}).dow || '')) }
+}
+/* …and a DELETED man is never put back on a day from his cutoff ([POST-OUT-OUTCOMES], D297): stripped from the
+   incoming day, and the same message says so */
+const deletedLeft = (di: number, nd: any): typeof ROWSLEFT => HOOKS.stripDeleted(di, nd).map((cs: string) => ({ id: 'dead:' + cs, who: cs, what: '', days: [], dead: true }))
+/* AN INPUT'S ROW GOES BY THE INPUT, NEVER BY THE PLAN (owner, D4781, D4783, 29 Dec 26). Whether a meeting or any other input is on the
+   programme is the input's own, one answer for the whole day; a plan is its scheduler's own rows, boxes and lines. So a plan coming in
+   takes the live day's answer: out of it goes every row of an input that is deleted, rejected, under Unavailable or no longer on this
+   day (`stay`: the ids that have a row on the day as it stands), and into it comes the row, as it stands on the live day and under the
+   same id, of every input on the programme that the plan has no row for. Before this, a plan parked while a meeting was on brought it
+   back after it was rejected or deleted, and one parked before it was filed took it off a published day. A read-only input
+   (quarantine.ts) stays as the live day has it, whatever its filing says. A LOAD is not this: an older version brings back what it had (D363, D98).
+   WHERE A ROW COMES IN: beside the row it stands next to on the live day, of those the plan has too. The Ground Programme is drawn by
+   start time and rows of one start, or of none, keep their stored order (order.ts groundOrder), so a row put at the foot could read as
+   an order nobody made. So a list nobody has dragged is asked for a neighbour of the same start first. */
+const inputRows = (d: any): Map<string, any> => {
+  const on = new Map<string, any>()
+  for (const g of ((d && d.ground) || [])) {
+    if (!g || !g.src || on.has(String(g.src))) continue
+    const r = inputOf(g.src)
+    if (r && (inputProtected(r) || (!g.kept && r.acc !== 'r' && standingRow(g, r, d.dt)))) on.set(String(g.src), g)
+  }
+  return on
+}
+const inputOf = (id: any): any => (INPUTS as any[]).find((i: any) => i && String(i.iid || '') === String(id))
+function inputsAsLive(nd: any, live: any): void {
+  const stay = inputRows(live), had = new Set<string>()
+  nd.ground = (nd.ground || []).filter((g: any) => {
+    if (!g || !g.src) return true
+    const id = String(g.src), on = stay.get(id)
+    if (!on || had.has(id)) return false
+    had.add(id); delete g.kept
+    if (inputProtected(inputOf(id))) { for (const k of Object.keys(g)) delete g[k]; Object.assign(g, clone(on)) }
+    return true
   })
-  /* …and a DELETED man is never put back on a day from his cutoff ([POST-OUT-OUTCOMES], D297): stripped from the
-     incoming day, and the same message says so */
-  for (const cs of HOOKS.stripDeleted(di, nd)) ROWSLEFT.push({ id: 'dead:' + cs, who: cs, what: '', days: [], dead: true })
-  if (kept) markKept(nd)
+  if (had.size === stay.size) return
+  /* the live day's order: as drawn where the plan's list was put in order by hand, else as stored */
+  const order: any[] = groundOrder(live.ground, live.gman || !nd.gman).map((x: any) => x.row)
+  const same = (a: any, b: any) => a === b || !!(a && b && (a.src && b.src ? String(a.src) === String(b.src) : a.rid && a.rid === b.rid))
+  for (const [i, g] of order.entries()) {
+    if (!g || !g.src || stay.get(String(g.src)) !== g || had.has(String(g.src))) continue
+    had.add(String(g.src))
+    const beside = (fits: (x: any) => boolean): number => {
+      for (let j = i - 1; j >= 0; j--) { const at = nd.ground.findIndex((x: any) => same(x, order[j]) && fits(x)); if (at >= 0) return at + 1 }
+      for (let j = i + 1; j < order.length; j++) { const at = nd.ground.findIndex((x: any) => same(x, order[j]) && fits(x)); if (at >= 0) return at }
+      return -1
+    }
+    let at = nd.gman ? -1 : beside(x => parseHM(x.str) === parseHM(g.str))
+    if (at < 0) at = beside(() => true)
+    nd.ground.splice(at < 0 ? nd.ground.length : at, 0, clone(g))
+  }
+}
+/* THE DAY A PLAN MAKES ONCE IT IS PICKED — the one body for the pick (draftSelect) and for the look at it (ui/html.ts withDaySnap), so the
+   look shows the day the pick leaves. Pure: the plan's own record and the live day are read, never changed. `left`: the rows whose input
+   now stands on another day, for the switch's sentence (D175); a rejected, deleted or Unavailable one is off every plan and is not told
+   of, and nor is one the live day has. */
+export function dayFromPlan(di: any, planDay: any): { day: any; left: typeof ROWSLEFT } {
+  const live = DAYS[+di], stay = inputRows(live), day = liveDay(planDay)
+  const moved = rowsLeftOut(+di, day).filter(x => { const r = inputOf(x.id); return !stay.has(x.id) && r && r.acc !== 'r' && r.acc !== 'u' })
+  const left = [...moved.map(leftWords), ...deletedLeft(+di, day)]
+  inputsAsLive(day, live)
+  day.today = !!(live && live.today)
+  return { day, left }
 }
 /* THE DAY A LOAD ONTO THE WORKING COPY WILL LEAVE — for its confirm's count ("Discard N edits", publish.ts dayDiscardCount;
    Fable's round-2 F5): the version's day through the load's own steps (D175's leave-out, the deleted strip by the request's
@@ -377,18 +437,13 @@ export function draftSelect(di: any, id: any) {
      Mint before the stow (Astra RID-IR-05) so the stowed blob never carries an
      id-less row; a no-op in production where the day already has its ids. */
   if (cur) { ensureRowIds(DAYS); cur.d = clone(DAYS[di]); const s = signSnap(di); cur.sign = s.sign; cur.signBind = s.signBind; cur.parked = parkedNow(di) }
-  const nd = liveDay(t.d)
-  /* a row whose request has since been put on another day stays out of the live day (D175; the caller's message names
-     it). The plan's record still holds it only until the plan is left again — the stow above then saves the plan as it
-     was left, without the row (a plan is what you leave it as; reqonerow.test.tsx pins it) */
-  leaveOut(di, nd)
-  nd.today = !!(DAYS[di] && DAYS[di].today)
-  DAYS[di] = nd
-  /* reconcile the ground filing on EVERY replacement, approved or not (P2-QREV-07):
-     the round-1 reconcile ran only via rebaseDayPending (approved days), so an
-     UNPUBLISHED replace that dropped a 'g' row froze a phantom filing at first
-     publish. Run it here, right after the swap, before any Original/AL fingerprint. */
-  reconcileDayFiling(di)
+  /* the inputs' rows as the live day has them (inputsAsLive, above), and a row whose request has since been put on another day left out and
+     named by the caller's message (D175). So the pick changes no input's filing, and there is none to reconcile, as a load and a
+     template must (slots.ts reconcileDayFiling). The plan's record still holds the rows it was parked with only until the plan is left
+     again — the stow above then saves the plan as it was left (a plan is what you leave it as; reqonerow.test.tsx pins it) */
+  const { day, left } = dayFromPlan(di, t.d)
+  ROWSLEFT = left
+  DAYS[di] = day
   if (dayApproved(di)) {
     rebaseDayPending(di)
   } else {
@@ -712,7 +767,7 @@ export function loadVersionToWorkingCopy(di: any, ver: any) {
   const nd = liveDay(snap.d)
   /* ONE REQUEST, ONE ROW (D175): the version's row for a request that now stands on another day stays out — putting it
      back would put that request on two days' programmes, and moving the other day is never the load's to do (AM1) */
-  leaveOut(di, nd, false)
+  leaveOut(di, nd)
   nd.today = !!(DAYS[di] && DAYS[di].today)
   DAYS[di] = nd
   /* an overseas duty on the Ground Programme whose row the loaded version does not hold (D1393 — the narrow read's N1):

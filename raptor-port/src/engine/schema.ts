@@ -354,7 +354,7 @@ export type GroundRow = AllhandsRow & {
    *  template's rows (engine/daytpl.ts), and read by ONE body: ui/pendlist.ts, for "came off with him" on a row issued
    *  before the build. Not canonical (restore.ts dayKeys). */
   srcg?: string
-  /** A row a whole-day replacement (a version loaded, a plan switched in) brought back although its request is gone or cannot
+  /** A row a whole-day replacement (a version loaded) brought back although its request is gone or cannot
    *  stand on the day — the holder's to keep (D363); cleared in the view once its request can stand there again (phase 6 (c);
    *  engine/drafts.ts markKept). Not canonical. */
   kept?: boolean

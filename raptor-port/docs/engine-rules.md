@@ -4333,7 +4333,8 @@ input, exactly like a crewed seat, not part of the row's shape.
 > flow with a confirmation when it would replace unpublished edits. On a never-published
 > day, behaviour is as before: no issued baseline, so the day's whole mark state retires.
 > Applying always mints fresh row ids (`stripRowIds`) so a copy is never the source's row,
-> and `reconcileDayFiling` runs on every replacement, approved or not.
+> and `reconcileDayFiling` runs on every replacement, approved or not, but the pick of a plan: that takes its inputs' rows
+> from the live day (`drafts.ts dayFromPlan`, D4781, D4783), so it has no filing to reconcile.
 
 **Applying mirrors the `restoreDayVersion` direct-write SHAPE** (§Version snapshots /
 restore above — the function itself is gone; the live body carrying this shape is
@@ -4389,7 +4390,8 @@ entry and mints "Draft N" (highest existing "Draft N" name + 1) as a fresh
 copy of live, selected. `draftSelect(di, id)` stows the outgoing live day
 into its own entry, installs a CLONE of the target blob as `DAYS[di]`
 (never the blob itself — editing the live day must never reach back into
-the stowed copy), restamps `.today` from the live day (tracks the calendar,
+the stowed copy) with the live day's input rows on it (`dayFromPlan`: an input
+is on every plan of its day or on none — D4781, D4783), restamps `.today` from the live day (tracks the calendar,
 not the document — the `restoreDayVersion` precedent again), and on an
 UNPUBLISHED day retires the day's `SCHED.pending`/`SCHED.added` marks the
 same way `applyDayTpl` does above — each draft's own edits were recorded

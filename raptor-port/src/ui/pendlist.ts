@@ -34,7 +34,7 @@ import { lineIds, lineNames } from '../engine/lineinput'
 import { CURWEEK } from '../engine/waves'
 import { dayIso, verSeq } from '../engine/verid'
 import { rosterToday } from '../engine/roster'
-import { posKey, ridKey } from '../engine/rowids'
+import { posKey, ridKey, rowIdsOfKey } from '../engine/rowids'
 import { offDay } from '../engine/ownparts'
 import { HOOKS } from '../engine/hooks'
 import { isoDayWords } from '../engine/weekstash'
@@ -302,36 +302,6 @@ function historyFor(di: number) {
     put(r, placeKey('day', id), before ? '1' : '', after ? '1' : '')
   }
 
-  /* AN INPUT'S ROW COMES TO THE LIVE PLAN, AND GOES, BY ITSELF once its input is filed, moved or deleted: the app works it out after the
-     command (engine/overlay.ts), so the line kept nothing of it. What the line says of this day tells it here, for the plan that was
-     live as it was pressed: a plan put in again can still hold the row of a meeting rejected since on another ('?': not known). Under
-     Unavailable a meeting has no row but one a plan or a version brought, and that one stays whatever is done to the meeting; so it was
-     its row still, and nobody put it there or took it off (`filing`: as the lines so far have it). Rejected, it takes no new row. And
-     what the lines of one step tell of a row is taken together: a version loaded leaves out the row of a meeting filed since, and
-     the app puts it back at once, so that step neither took it off nor put it on. */
-  const rowsOf = new Map<string, Set<string>>()
-  for (const g of [issued[di], DAYS[di]].flatMap((d: any) => d?.ground || [])) if (g?.rid && g.src) rowsOf.set(String(g.src), new Set([...(rowsOf.get(String(g.src)) || []), 'r|' + g.rid]))
-  const filing = new Map<string, string>()
-  const landed = new Map<ELogRow, Record<string, [string, string]>>(), steps = new Map<string, [string, string]>(), said = new Set<string>()
-  const land = (r: ELogRow, id: string, was: string, now: string) => {
-    if ((was === now && was !== '?') || filing.get(id) === 'u' || (now === '1' && filing.get(id) === 'r')) return
-    const at = [...(rowsOf.get(id) || [])].map((row): [string, [string, string]] => [row, [was, now]])
-    if (at.length) landed.set(r, { ...landed.get(r), ...Object.fromEntries(at) })
-  }
-  const inStep = (r: ELogRow) => {
-    for (const row of r.step ? [...rowsOf.values()].flatMap(s => [...s]) : []) {
-      const c = r.did?.[iso]?.at?.[row] ?? landed.get(r)?.[row], k = placeKey(r.step!, row)
-      if (c) steps.set(k, [steps.get(k)?.[0] ?? c[0], c[1]])
-    }
-  }
-  const told = (r: ELogRow): ELogRow => {
-    const d = r.did?.[iso], at = { ...landed.get(r), ...d?.at }, none = Object.keys(at).filter(row => { const s = r.step && steps.get(placeKey(r.step, row)); return s && s[0] === s[1] && s[0] !== '?' })
-    if (!landed.has(r) && !none.length) return r
-    for (const row of none) delete at[row]
-    for (const row of Object.keys(landed.get(r) || {})) if (!d?.at?.[row]) said.add(placeKey(r.lineId, row))
-    return { ...r, did: { ...r.did, [iso]: { ...d, at } } }
-  }
-
   /* the first and the last day of a line's runs, '' when it has none */
   const firstDay = (rs: readonly DayRun[]) => rs[0]?.[0] ?? ''
   const lastDay = (rs: readonly DayRun[]) => rs[rs.length - 1]?.[1] ?? ''
@@ -348,7 +318,6 @@ function historyFor(di: number) {
 
     if (r.pl === root) {
       if (newDay) coverage(r, id, a === '1', b === '1')
-      if (newDay && (b !== '1' || firstDay(runs.now) === iso)) land(r, id, a === '1' ? '1' : '', b === '1' ? '1' : '')
       if (newDay && a !== '1' && b === '1' && r.step && r.sub) {
         const k = placeKey(r.step, r.sub)
         filed.set(k, [...(filed.get(k) || []), r])
@@ -366,8 +335,7 @@ function historyFor(di: number) {
         else coverage(r, id, true, false)
       } else if (f === 'dates') {
         coverage(r, id, oldDay, newDay)
-        const start = firstDay(runs.was) || firstDay(runs.now), here = firstDay(runs.now) === iso
-        if (oldDay !== newDay) { if (oldDay || here) land(r, id, oldDay ? '1' : '', newDay ? '1' : '') } else if (newDay && here && start !== iso) land(r, id, '?', '?')
+        const start = firstDay(runs.was) || firstDay(runs.now)
         put(r, placeKey('input', id, 'startDate'), start, firstDay(runs.now))
         put(r, placeKey('input', id, 'endDate'),
           lastDay(runs.was) || start, lastDay(runs.now))
@@ -377,14 +345,7 @@ function historyFor(di: number) {
       } else {
         /* One press can change the same words of several inputs.
            The line names them all. */
-        for (const k of lineIds(r)) {
-          put(r, placeKey('input', k, f), a, b)
-          if (f !== 'filed') continue
-          /* onto the programme it gets a row, off it or under Unavailable it loses it; any other filing leaves its row as it is */
-          filing.delete(k)
-          if (newDay && [a, b].includes('g')) land(r, k, a === 'g' ? '1' : '', b === 'g' ? '1' : ''); else if (newDay && b === 'u') land(r, k, '1', '')
-          filing.set(k, b)
-        }
+        for (const k of lineIds(r)) put(r, placeKey('input', k, f), a, b)
       }
       return
     }
@@ -423,22 +384,11 @@ function historyFor(di: number) {
       if (postedOut(r)) postings.set(r.sub, r)
     }
     if (r.iid) input(r)
-    inStep(r)
   }
 
   /* the acts that built the live day, in the order they built it: with several plans that is not the order they were pressed in,
      and the plan put in brought its own with it (engine/waiting.ts lineOf) */
-  const ver = dayCurVer(di), tells = rowsOf.size ? rows.map((r, i) => i > boundary ? told(r) : r) : rows
-  const acts = actsOf(tells, iso, lineOf(tells, iso, active, wall), boundary, ver == null ? undefined : verSeq(String(ver)))
-  /* (…and an input's line did nothing to a plan whose row was gone already, or there already) */
-  for (const row of new Set([...rowsOf.values()].flatMap(s => [...s]))) {
-    let on = (issued[di]?.ground || []).some((g: any) => 'r|' + g?.rid === row) ? '1' : ''
-    for (const { by, did } of acts) {
-      const c = did.at?.[row]
-      if (c && c[1] === on && said.has(placeKey(by.lineId, row))) delete did.at![row]
-      else if (c) on = c[1]
-    }
-  }
+  const ver = dayCurVer(di), acts = actsOf(rows, iso, lineOf(rows, iso, active, wall), boundary, ver == null ? undefined : verSeq(String(ver)))
 
   const get = (key: string, value: string) => { const e = facts.get(key); return e?.value === value ? e.row : null }
   return { di, iso, issued, inputRows, get, facts, own, marks, postings, personDays, filed,
@@ -637,13 +587,17 @@ function editRowOf(
 
   if (it.pplApart) {
     const by = inputEdit(h, it, it.was, it.now)
-    /* A row-only difference can survive with the input unchanged.
-       A missing detail must never fall back to another input edit. */
-    if (u.item.startsWith('iu:')) return by
-    if (u.aspect !== 'add' && u.aspect !== 'remove') return by || h.hands.unit(u)
-    /* An input that came, went or was filed otherwise is its own lines' to tell, and nobody's where they are silent: whoever picked a
-       plan did not do it. A row there or not there on this plan alone, its input as it was, is the plan's: new times never put a row on */
-    return !it.was || !it.now || offDay(it.was) !== offDay(it.now) || (it.was.acc || '') !== (it.now.acc || '') ? by : h.hands.unit(u)
+    if (u.item.startsWith('iu:') || (u.aspect !== 'add' && u.aspect !== 'remove')) return by
+    /* its row is on every plan or on none (D4781, D4783), so whoever picked one did not put it on or take it off, and is never named. Only a version
+       loaded can bring a row its input has no part in: one of an input deleted since (D363), which is theirs who loaded it */
+    const loaded = h.hands.loaded(u)
+    return u.aspect === 'add' && !INPUTS.some((r: any) => String(r?.iid || '') === inputIdOf(it)) ? loaded ?? by : by ?? loaded
+  }
+
+  /* …and that row alone, its input as it was: theirs who loaded the version. Gone again as another plan was picked, it is nobody's here */
+  if (u.aspect === 'add' || u.aspect === 'remove') {
+    const rid = rowIdsOfKey(u.item).at(-1), row = ((u.aspect === 'add' ? DAYS : h.issued)[di]?.ground || []).find((g: any) => g?.src && String(g.rid || '') === rid)
+    if (row) return h.hands.loaded(u)
   }
 
   /* The red box of an input row may be its own input detail. */
@@ -657,7 +611,7 @@ function editRowOf(
         found.push(h.get(placeKey('input', id, 'flag'), y[2] === '1' ? 'on' : 'off'))
       }
     }
-    return newest(found) ?? h.hands.unit(u)
+    return newest(found)
   }
 
   return h.hands.unit(u)

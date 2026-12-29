@@ -82,7 +82,7 @@ const RECORDS: Record<string, string> = {
   'ui/owncal.ts': 'the Inputs calendar\'s notes and day titles, through the Inputs page\'s door (writeInputs) — it writes planning records only, never an input',
   'ui/InputsSettings.tsx': 'the late cut-off\'s count of inputs',
   'ui/interactions.ts': 'the schedule\'s hands on an input',
-  'ui/oilputback.ts':'what a whole-day replacement (a load, a plan switch) put back that still needs an OIL answer — reads the records (D865)',
+  'ui/oilputback.ts':'what a load of a published version put back that still needs an OIL answer — reads the records (D865)',
   'ui/MedicalView.tsx': 'the Medical tab',
   'ui/DocViewer.tsx': 'the document viewer — finds the input it shows again by its id (inpById) after an undo put the records back (D1645, 5 Nov 26)',
   'ui/MedMoveConfirm.tsx': 'the medical move\'s sheet',

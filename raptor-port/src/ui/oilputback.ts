@@ -1,14 +1,12 @@
-/* WHAT A WHOLE-DAY REPLACEMENT PUT BACK THAT STILL NEEDS AN OIL ANSWER — the ONE reading both doors that replace a day
-   share: "Load onto working copy" of a published version (owner D818, 13 Oct 26; D862) and "Switch to this plan" (owner
-   D865, 15 Oct 26 — his question 3, "as recommend": the load's short note and list). Moved here from the load's own
-   handler (ui/interactions.ts) so the two cannot count it, or open the list, two ways.
+/* WHAT A WHOLE-DAY REPLACEMENT PUT BACK THAT STILL NEEDS AN OIL ANSWER — "Load onto working copy" of a published version (owner
+   D818, 13 Oct 26; D862). "Switch to this plan" shared it (D865) until a pick of a plan brought no input back (D4781, 29 Dec 26).
 
-   Neither door is held: a replacement can put several inputs back at once, so it is not a door that waits as Accept is
+   The door is not held: a replacement can put several inputs back at once, so it is not a door that waits as Accept is
    (D793). It is made, and then says so — "N input(s) need(s) an OIL answer." at the end of its note — and opens the one
    list for the days that need the answer. "Put back" = standing on the day after the replacement and not before;
    "needs an answer" is the list's own reading (leavewar/sync.ts oilOpenOn — never a cancelled or information-only
    input, D814; one under Unavailable counts, D804). Nothing is added and nothing opens where none needs one. The list
-   is a scheduler's, as both doors are; what is answered there notifies nobody (D781), and "Later" leaves the "OIL?"
+   is a scheduler's, as the door is; what is answered there notifies nobody (D781), and "Later" leaves the "OIL?"
    signs and the bell as they are.
 
    Use: `const after = oilPutBackWatch(di)` BEFORE the replacement; `const n = after()` once it is made (and the day

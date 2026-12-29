@@ -25,7 +25,7 @@ import { projectOilInputs, oilEvidenceOf, oilEarnedWork } from '../engine/oilev'
 import { HOOKS } from '../engine/hooks'
 import { ownershipViolation } from './perms'
 import { acceptInput, unacceptInput } from '../engine/slots'
-import { loadVersionToWorkingCopy, draftDup, draftSelect, dayDrafts } from '../engine/drafts'
+import { loadVersionToWorkingCopy } from '../engine/drafts'
 import { PLANPUCKS, DAYRMK } from './plan'
 import { initStore, weekStashSnap, weekDirty, loadWeek, writeText, writeFill } from './store'
 import { commitSetDayApproved, commitPublishALDay, schedWrite, schedBaselineClean, SCHED_TYPES } from './sched-commit'
@@ -762,23 +762,24 @@ describe('phase 6 (c) — the FULL check: a dead kept row does not silence the r
   })
 })
 
-/* Astra's FINAL code read (1 Oct 26 — its findings 1–4): a DEAD kept row can also sit on a day its request COVERS — a plan
-   switched in (or a version loaded) brings back the row of a request filed under Unavailable since. The evidence sheet's
+/* Astra's FINAL code read (1 Oct 26 — its findings 1–4): a DEAD kept row can also sit on a day its request COVERS — a version
+   loaded while the request is on another day, under Unavailable there, brings its row back dead (D363), and the request is
+   then moved back to the day. (Until D4781, 29 Dec 26, a plan switched in did it for any request, and
+   these three were driven that way; what each expects is unchanged.) The evidence sheet's
    "cannot happen" missed it. The one rule, everywhere: a row that carries `kept` is never the request's row — on the week
    on screen (the view clears `kept` from a row that can stand) and in an issued version (frozen as it was at issue). */
-function deadUnavailRow(iid: string, di: number, extra?: string) {
-  const ri = (DAYS[di] as any).ground.findIndex((g: any) => g && g.src === iid)
-  expect(ri, 'its row is on the day').toBeGreaterThanOrEqual(0)
-  if (extra) schedWrite(SCHED_TYPES.mutate, () => { (DAYS[di] as any).ground[ri].more = [extra]; afterSchedMutate() })
-  schedWrite(SCHED_TYPES.mutate, () => { draftDup(di); afterSchedMutate() })                  // Plan A parked, with the row
-  const a = dayDrafts(di).find((x: any) => (x.d.ground || []).some((g: any) => g && g.src === iid))
-  expect(a, 'the parked plan holds it').toBeTruthy()
-  schedWrite(SCHED_TYPES.mutate, () => { unacceptInput(di, reqOf(iid)); afterSchedMutate() })   // ✕
-  schedWrite(SCHED_TYPES.mutate, () => { acceptInput(di, reqOf(iid), 'u'); afterSchedMutate() }) // → Unavail
-  return a
+function deadUnavailRow(iid: string, di: number) {
+  expect(rowOf(iid, di), 'its row is on the day').toBeTruthy()
+  publish(di); const ver = dayCurVer(di)                                                       // issued, with the row
+  expect(daySnapOf(di, ver)!.d.ground.some((g: any) => g && g.src === iid), 'the issued version holds it').toBe(true)
+  edit(iid, { start: `2026-07-${14 + di}` })                                                    // to the day after
+  schedWrite(SCHED_TYPES.mutate, () => { unacceptInput(di + 1, reqOf(iid)); afterSchedMutate() })   // ✕
+  schedWrite(SCHED_TYPES.mutate, () => { acceptInput(di + 1, reqOf(iid), 'u'); afterSchedMutate() }) // → Unavail
+  return ver
 }
-function bringBack(di: number, a: any) {
-  schedWrite(SCHED_TYPES.mutate, () => { draftSelect(di, a.id); afterSchedMutate() })
+function bringBack(di: number, ver: any) {
+  noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(di, ver); afterSchedMutate() })
+  edit(String((DAYS[di] as any).ground.find((g: any) => g && g.kept).src), { start: `2026-07-${13 + di}` })   // and back
   expect(reqOf(String(((DAYS[di] as any).ground.find((g: any) => g && g.kept) || {}).src)).acc, 'filed under Unavailable').toBe('u')
 }
 describe('phase 6 (c) — the FULL check\'s final read: a kept row on a day its request covers is not its row', () => {
@@ -803,8 +804,8 @@ describe('phase 6 (c) — the FULL check\'s final read: a kept row on a day its 
     expect(idsOf(reqOf(iid)), 'one record, both in it').toEqual(['bane', 'yeti'])
     expect(rowOf(iid, SAT)!.row.more, 'and the row shows him').toEqual(['yeti'])
     expect(earnsFromIt().length, 'the premise: in the input, Bolt earns on its one answer (D762)').toBeGreaterThan(0)
-    const a = deadUnavailRow(iid, SAT)                                // Plan A parked with the row — Bolt on it
-    /* Bolt is taken out of the input: the parked plan's row is the only place that still draws him */
+    const a = deadUnavailRow(iid, SAT)                                // the issued version holds the row — Bolt on it
+    /* Bolt is taken out of the input: the issued version's row is the only place that still draws him */
     expect(commitInput(reqOf(iid), draftOf(reqOf(iid)), ['bane'], { sched: true })).toBe(true)
     expect(idsOf(reqOf(iid))).toEqual(['bane'])
     bringBack(SAT, a)
@@ -822,7 +823,7 @@ describe('phase 6 (c) — the FULL check\'s final read: a kept row on a day its 
     const iid = file({})
     const a = deadUnavailRow(iid, WED)
     bringBack(WED, a)
-    publish(WED)                                                      // issued: the dead row, filed under Unavailable
+    sign(WED); expect((commitPublishALDay(WED) as any).ok, 'issued: the dead row, filed under Unavailable').toBe(true)
     schedWrite(SCHED_TYPES.mutate, () => { unacceptInput(WED, reqOf(iid)); afterSchedMutate() })   // out of Unavailable
     schedWrite(SCHED_TYPES.mutate, () => { acceptInput(WED, reqOf(iid), 'g'); afterSchedMutate() }) // Accept
     expect(reqOf(iid).acc).toBe('g')
@@ -859,7 +860,7 @@ describe('phase 6 (c) — the FULL check\'s final read: a kept row on a day its 
     await boot(be)
     const iid = file({})
     const a = deadUnavailRow(iid, WED)
-    publish(WED)                                                      // issued WITHOUT its row
+    sign(WED); expect((commitPublishALDay(WED) as any).ok, 'issued WITHOUT its row').toBe(true)
     bringBack(WED, a)
     const rid = rowOf(iid, WED)!.row.rid
     const mine = () => Object.keys(SCHED.pending).filter(k => k.includes(`.${rid}`)).sort()

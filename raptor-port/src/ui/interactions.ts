@@ -1816,7 +1816,7 @@ export function routeClick(e: MouseEvent) {
       keysAfterBanner(bannerSurface, di, { refused: dgo })
       return
     }
-    const switched = switchDraft(di, id, bannerSurface)
+    const switched = switchDraft(di, id)
     notify()
     if (switched) keysAfterBanner(bannerSurface, di)
     return
@@ -1877,7 +1877,7 @@ export function routeClick(e: MouseEvent) {
     if (view.ARM && view.ARM.di === di) view.disarmSlot()   // the load may remove the armed row
     const replaced = nd   // working-copy changes about to be replaced
     /* what the load PUTS BACK that still needs an OIL answer is read before it and told after it (owner D818, D862) —
-       the one reading the plan switch shares (ui/oilputback.ts — D865) */
+       ui/oilputback.ts (a plan switch brings no input back: D4781) */
     const oilAfter = oilPutBackWatch(di)
     if (!loadVersionToWorkingCopy(di, ver)) {
       HOOKS.toast('That version is no longer available', 'warn')

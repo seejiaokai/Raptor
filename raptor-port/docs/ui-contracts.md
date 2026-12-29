@@ -1607,8 +1607,8 @@ history).
     its maker's next line; another's change to that day, an Undo or a publish ends the wait.
   - **A new control needs nothing but its history line, in its command.** `src/testing/record-rule.ts`, beside every scheduler test, fails a
     step that changes a published day and leaves no record.
-  - An input's own facts (a meeting's time, remark, red box, people, days) and a person's own part come from the input's lines, not from
-    these records: a part deleted, rejected or moved off the day is whoever
+  - An input's own facts (a meeting's time, remark, red box, people, days, and its row coming or going) and a person's own part come from the input's lines, never from
+    these records or the plan (D4781); a row only a loaded version brought is its loader's: a part deleted, rejected or moved off the day is whoever
     did that, not whoever gave it (`partGone`); one handed on since is whoever handed it on; nobody where no line says who.
   Pins: `ui/whodid.test.tsx`, `ui/whodid-twohands.test.tsx`, `ui/whodid-doors.test.tsx`, `ui/whodid-random.test.tsx`, `ui/whodid-plans.test.tsx`, `ui/whodid-plans-roads.test.tsx`, `ui/whodid-plans-random.test.tsx`,
   `engine/waiting.test.ts`, `engine/waiting-plans.test.ts`, `ui/marklines.test.tsx`,
@@ -5630,15 +5630,17 @@ Three things stay decided:
   input has changed — not un-cancelled" / "— left as it is". Where nothing is to be asked the mark comes off at once, as
   before. The words are one source: `ui/oilwait.ts WAIT_WORDS` / `CHANGED`, `ui/reqdoor.ts UNMARKED`.
 - **The four open points settled as recommended (owner D865, 15 Oct 26):** the ⓘ mark's words stay; the list a load opens is the day's whole open list; "Switch to this plan" gets the load's short note and list (built 15 Oct 26 — the bullet below); with the bar up, "Answer OIL" un-cancels at once where nothing is left to ask.
-- **"Switch to this plan" says what it left to answer, as a load does (owner D865; built 15 Oct 26, `[OIL-PLAN-SWITCH-UNASKED]`).**
-  The switch is made as before; its note is short plain sentences — "Saturday is now "Plan B".", a row left out
-  ("Ranger's Meeting is left out because it is on Tuesday's programme."), on a published day "2 differences from AL1
-  are pending." or "Nothing is pending: it matches the Original." — and ends "1 input needs an OIL answer." where an
-  input it put back has none, the day's one list opening for the days that need it (D862's reading too). Only a
-  PUBLISHED day can be brought to that: there a plan without an input's row unfiles it and nothing lands it again, so the
-  plan with the row brings it back (ruled out 29 Dec 26, not built yet: D4781, a filed input is on every plan of its day, a rejected one on none, nor a deleted one or one moved under Unavailable: D4783, so the "needs an OIL answer" line and its list go from a switch); on a day not yet published a filed input lands by itself on whichever plan is live.
-  A request taken off by hand stays "taken off" through a switch (the settled design of 28 Sep 26) and Accept asks its
-  question. The load and the switch read it through one body, `ui/oilputback.ts`; the pins are `ui/oilwait.test.tsx` ON11, ON12.
+- **An input is on every plan of its day, or on none (D4781, D4783; built 29 Dec 26).** Picking a plan never changes whether a meeting or any
+  other input is on: filed or accepted, its row stands on the plan coming in, though the plan was parked before it; rejected, deleted, under
+  Unavailable or moved to another day, it stands on none. The pick and the 👁 look at a plan share one body, `engine/drafts.ts dayFromPlan`
+  (`inputsAsLive`): the row comes in as it stands on the live day, under the same row id, beside the row it stood next to there, so no list
+  reads "order changed" for it. A plan signed before such a change is not signed for the day it now makes. "To go out" names the input's own
+  hand and never the picker's (`ui/pendlist.ts editRowOf`). **A load is not this:** an older version still brings back what it had (D363, D98),
+  its loader's name on a row of an input deleted since; that row goes when another plan is picked, and does not come back with the plan.
+  So a switch puts nothing back and asks no OIL answer: its note is "Saturday is now "Plan B".", a row left out because its request stands on
+  another day (D175), and on a published day the count or "Nothing is pending: it matches the Original." (D863's short sentences). Its
+  "1 input needs an OIL answer." and the OIL list it opened (D865, D4004) went with it; the load keeps both (`ui/oilputback.ts`).
+  A new door that puts a whole day in place of another asks first which of the two it is. Pins: `ui/plan-inputs.test.tsx`, `ui/oilwait.test.tsx` ON12.
 - **The load's note is short plain sentences (owner D863, 15 Oct 26 — "Shorten it").** "Friday is back to the Original.
   Viewers still see the Original. Det prep is on Saturday again too. 1 input needs an OIL answer." — what the day is back
   to; what viewers still see (only on a published day); each request that came back onto or went off the programme with
@@ -5842,7 +5844,7 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   differ, "OIL answered" / "OIL answer changed". A change that ends a Yes says so on its own part: "Duty changed to Personal, which earns no OIL"; not where
   a day is asked again, nor where another day's Yes stands. The date and the OIL are the two the line names, before anything else in the save. Whoever filed it
   and is taken off, or put in, by that save reads the OIL on his one line. The amount is never said, and a document tells nobody. Silent: the answers given in the
-  list that opens BY ITSELF as a day is made a holiday, or a version or a plan is loaded back (D781, D818, D865) — its opener marks it (`ui/pops.ts OILLIST`
+  list that opens BY ITSELF as a day is made a holiday, or a published version is loaded back (D781, D818) — its opener marks it (`ui/pops.ts OILLIST`
   `quiet`), its save notes its inputs on the running command (`state/notices.ts noteQuietOil`); the same list opened from the bell or a sign-off box tells, and so does
   an input opened from it and answered in its own window. Also silent, his to answer: a Yes ended by a scheduler's "information only" mark. One pure function decides
   (`state/notices.ts oilTold`), so every door that writes an answer tells by it. A tap opens the input. Pins:

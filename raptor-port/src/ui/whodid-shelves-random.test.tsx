@@ -170,8 +170,8 @@ function changedLines(r: Rec, l: List): { left: Changed[]; vague: boolean } {
 }
 
 /* ---- reading the printed list ---- */
-/** the meeting is gone, or off the programme, or is as it went out: what a row of it on this plan reads otherwise is the plan's own */
-const ownRow = (r: Rec, title: string, part: 'time' | 'flag') => !meeting(title) || ['', 'r'].includes(String(meeting(title).acc || '')) || !inputCoversDate(meeting(title), friday().dt) || last(r.shared[title + '.' + part]!).v === last(r.issues).shared[title + '.' + part]
+/** the meeting itself is on this day's programme */
+const onIt = (t: string) => !!meeting(t) && inputCoversDate(meeting(t), friday().dt) && meeting(t).acc === 'g'
 const LINE = /^(?:WAVE 1 · (In-time|traffic)|(Day note))( added| removed)?$/
 const blank = (s: string) => s === '(blank)' ? '' : s
 type Tally = { names: number; earlier: number; why: Record<string, number>; kinds: Record<string, number> }
@@ -191,8 +191,10 @@ function check(r: Rec, tally: Tally): string[] {
       const [a, b] = l.what.split(' → '), at = lists[m[1] === 'In-time' ? 'it' : m[1] ? 'tr' : 'dn'], one = !m[3] && b == null, from = m[3] === ' added' ? null : one && !l.cut ? '' : blank(a!), to = m[3] === ' removed' ? null : one ? (l.cut ? '' : a!) : blank(m[3] ? a! : b!)
       const had = at.find(x => x.from === from && x.to === to)
       if (had) had.got.push(l); else at.push({ from, to, got: [l] })
-    } else if (title && (l.what === 'on the programme' || /^on .* → removed$/.test(l.what))) hold(l, wantFact(r, 'row.' + title), "a plan's own row of a meeting")
-    else if (title && /Start|flagged/.test(l.what) && !/programme|Unavailable|taken off/.test(l.what) && ownRow(r, title, /Start/.test(l.what) ? 'time' : 'flag')) hold(l, wantFact(r, (/Start/.test(l.what) ? 'start.' : 'box.') + title), "a plan's own row of a meeting")
+    /* (a meeting is on every plan or on none, D4781, D4783: only a version loaded brings a row of one deleted, rejected or moved away since, and that is its
+       loader's. Out with an amendment, and gone as another plan was picked: nobody took it off since) */
+    } else if (title && l.what === 'on the programme' && !onIt(title)) hold(l, wantFact(r, 'row.' + title), 'a row a load brought')
+    else if (title && l.what === 'on the programme → removed') hold(l, { may: [], sure: false, why: 'a row a load had brought, gone as another plan was picked' }, 'a row a load brought')
     else if (title) {
       const k = (s: string) => `${title}.${s}`, out = last(r.issues).shared
       const keys = /deleted|no longer/.test(l.what) ? [k('day')] : [...(/programme|Unavailable|taken off|filed/.test(l.what) ? (out[k('day')] === 'here' ? [k('acc')] : [k('day'), k('acc')]) : []), ...(/Start|End/.test(l.what) ? [k('time')] : []), ...(/flagged/.test(l.what) ? [k('flag')] : [])]

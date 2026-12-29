@@ -13,8 +13,8 @@
      live plan, and of no act done on another.
    - THE WHOLE DAY: what its plans share. The warnings hidden on it. Asked of every act since the day went out, whichever plan was live.
    - THE MEETING (any input) OR THE PERSON IT IS ABOUT. An input's record, times, people, filing and red box; a person's marks and their
-     going. Asked of the history's lines about it, whichever plan was live. A plan's copy of an input's row answers only where those
-     lines are silent.
+     going. Asked of the history's lines about it, whichever plan was live. A plan's copy of an input's row never answers for the
+     input: the row is on every plan of the day or on none (D4781, D4783). Where those lines are silent, nobody is named.
    A line with parts on two shelves names the newest part, each by its own time (newestPart). What a plan brought is the one exception, and
    only beside what was typed on that same plan: it stood there before any of that, however late the plan was put in (D99). */
 import { canonicalDiff, inputRowIds, isPersonAddr, peopleOf } from './canonical'
@@ -179,6 +179,8 @@ export interface Hands<R> {
   /** the act by which a person came to a place, or left it (`other`: who the line says left it, or came, for them). null: changed since
    *  with no record. undefined: no act here tells of it. `doubt`: it is one of several people's, and this is the newest it can be. */
   person(u: Unit, place: string, person: string, came: boolean, other?: string): (Act<R> & { doubt?: true }) | null | undefined
+  /** who loaded the version that put a whole row on the day, or took it off: for an input's row, which no plan brings (D4781, D363). */
+  loaded(u: Unit): R | null
   /** whose it is that a warning is hidden, or flagged again. */
   hide(warning: string, hidden: boolean): R | null
 }
@@ -251,7 +253,7 @@ export function actsOf<T extends Told>(rows: readonly T[], iso: string, line: { 
 }
 /** …AND THE WHOLE DAY'S: every line that stands and tells of it since it went out, whichever plan was live */
 export function dayActs<T extends Told>(rows: readonly T[], iso: string, active: (r: T) => boolean, wall: number, out: number): Act<T>[] {
-  return rows.flatMap((r, i) => { const at = i > out && i >= wall && active(r) ? r.did?.[iso]?.at : undefined; return at ? [{ by: r, did: { at } }] : [] })
+  return rows.flatMap((r, i) => { const d = i > out && i >= wall && active(r) ? r.did?.[iso] : undefined; return d?.at ? [{ by: r, did: { at: d.at }, ...(d.put && { put: true as const }) }] : [] })
 }
 
 /* worked out once for each list asked of */
@@ -538,6 +540,10 @@ export function handsOf<R>(acts: readonly Act<R>[], issued: Day, live: Day, di: 
   const said = (i: Hand): R | null => (i == null ? null : acts[i].by)
   return {
     person: (u, place, who, came, other) => { const [i, doubt] = person(u, place, who, came, other); return i == null ? i : { ...acts[i]!, ...(doubt && { doubt }) } },
+    loaded: u => {
+      const key = 'r|' + pathsOver(u.item).at(-1), last = whole.filter(x => !x.put && x.did.at?.[key]).at(-1)
+      return last?.did.at![key]![1] === (u.aspect === 'add' ? '1' : '') ? last.by : null
+    },
     hide: (warning, hidden) => {
       const last = whole.filter(x => x.did.at?.['h|' + warning]).at(-1)
       return last?.did.at!['h|' + warning]![1] === (hidden ? 'h' : '') ? last.by : null
