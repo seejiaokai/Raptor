@@ -11,7 +11,7 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { toast, toastAt, toastShowing, hushToast, clearToast } from './toast'
+import { toast, toastAt, toastShowing, hushToast, clearToast, pressCounts } from './toast'
 import { FloatWin } from './FloatWindow'
 import { _resetFloatWins } from './winorder'
 import { ChangesWindow } from './ChangesWindow'
@@ -282,6 +282,11 @@ describe('D4761 — the note after "Keep them" stays till he next presses or typ
     raise(); toast(NOTE, 'ok'); press(); expect(up()).toBe(NOTE)
     raise(false); press(); key('keydown'); expect(up()).toBe(NOTE)
     raise(false, 'blocked'); press(); key('keydown'); expect(up()).toBe(NOTE)
+  })
+  it('a finger’s drag that changes something as it goes (`pressCounts`) ends it, and no other note', () => {
+    raise(); pointer('pointerdown', 'touch'); pressCounts(); expect(up(), 'before the lift').toBeNull()
+    raise(); toast('Another note', 'ok'); pressCounts(); expect(up(), 'one raised since').toBe('Another note')
+    raise(false); pressCounts(); expect(up(), 'an ordinary one').toBe(NOTE)
   })
   it('it listens only while it shows: nothing is left on the window after a press, its time, another note, a sign-out or a hush', () => {
     raise(false)                                                    // (the one listener every such note shares, for the screen's size, is put on once)

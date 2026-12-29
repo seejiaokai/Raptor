@@ -13126,7 +13126,7 @@ in `ui/inputedit.tsx`. A screen that draws inputs reads the record; one that dra
   again. "Keep them" picks them again beside anyone new, saves nothing, and says so ("Cinch, Drifter and Tally are picked again. Nothing is saved yet.") only where the
   People row does not show them all, "Nothing is saved yet." only where the window's ✕ would ask, once the form has settled; on a phone that note stands 8 under the window's title (`toastAt`, `title`), on a desktop at the foot of the screen, where any
   note is, moved sideways to stand 12 clear of the input's window where it would lie over it or nearer than that, on the nearer side with room; with room on neither side it is
-  not moved (`clearOfWindow`). It stays until its time is up or he next presses or types anything, anywhere, whichever is first; scrolling does not count (`NoteAt.tillPress`,
+  not moved (`clearOfWindow`). It stays until its time is up or he next presses or types anything, anywhere, whichever is first; scrolling by finger or wheel does not count, a finger's drag over the faces does, as it first changes the picks (`NoteAt.tillPress`, `pressCounts`,
   this note's alone; a note raised since stays). A press off the card or Escape leaves the picks (D3225). The card closes if the input changes behind it or the
   window is held. Pins: `ui/sharedinput-keeps-off.test.tsx`, `ui/toastplace.test.tsx`, `ui/takeoff-model.test.ts`, `e2e/inputs-shared-delete.spec.ts` (D4761).
 - **The window's title** is one body, `inputWho(rec)`: the one person's callsign, or the first NAMED person A to Z

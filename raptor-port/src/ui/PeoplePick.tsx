@@ -23,6 +23,7 @@ import { canEditOwn } from '../state/auth'
 import { mayFileGroup } from '../state/perms'
 import { puck } from './html'
 import { edgeAutoScroll, findScroller } from './edgescroll'
+import { pressCounts } from './toast'
 /* who the picker offers and what is wrong with the people picked live in ./peoplepick-model (moved whole, 6 Nov 26) */
 import { PLACEHOLDER_HEADING, PLACEHOLDER_IDS, cs, mayPickOthers, pickProblem, pickRoster, type PickPress } from './peoplepick-model'
 
@@ -142,6 +143,8 @@ export function PeoplePick({ people, several, type, sansOnly, lockOne, readOnly,
     const p = live.current
     if (d.on ? p.includes(id) : !p.includes(id) || p.length < 2) return
     live.current = d.on ? [...p, id] : p.filter(x => x !== id)
+    /* the picks change with the finger still down: the note that says who is picked again goes now, not at the lift */
+    pressCounts()
     onChange(live.current, true)
   }
   const puckAt = (root: HTMLElement, x: number, y: number): string | null => {

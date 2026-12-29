@@ -288,6 +288,22 @@ describe('the note after "Keep them" goes at his next press or key, whatever it 
     await act(async () => { fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Enter', repeat: true }) }); expect(up(), 'held').toBe(YET)
     await act(async () => { fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Tab' }) }); expect(up(), 'a key of its own').toBeNull()
   })
+  /* the picks change while the finger is still down (ui/PeoplePick.tsx, D685), and a drag the phone then cancels has no lift (both reads of 29 Dec 26) */
+  it('a finger drawn sideways from a face it names: gone as he is unpicked, before the lift; up or down over the faces is a scroll, and leaves it', async () => {
+    const doc = document as unknown as { elementFromPoint?: unknown }, had = doc.elementFromPoint
+    const finger = (type: string, x: number, y: number) => act(async () => { face(TALLY)!.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerType: 'touch', pointerId: 7, isPrimary: true, button: 0, clientX: x, clientY: y })) })
+    doc.elementFromPoint = () => face(TALLY)
+    try {
+      await kept()
+      await finger('pointerdown', 100, 200); await finger('pointermove', 103, 230); await finger('pointermove', 130, 260); await finger('pointercancel', 130, 260)
+      expect([lit().includes(TALLY), up()], 'a scroll').toEqual([true, YET])
+      await finger('pointerdown', 100, 200); await finger('pointermove', 102, 200)
+      expect([lit().includes(TALLY), up()], 'not yet a drag').toEqual([true, YET])
+      await finger('pointermove', 116, 200)
+      expect([lit().includes(TALLY), up()], 'a drag, the finger still down').toEqual([false, null])
+      await finger('pointercancel', 116, 200); expect(up(), 'cancelled').toBeNull()
+    } finally { doc.elementFromPoint = had }
+  })
   /* (that a held Enter saves at all is a fault of its own: [HELD-KEY-MOVES]) */
   it('Enter held longer on "Keep them" presses "Save", which has the keys again: the note does not outlive the window', async () => {
     filed('ranger', [HEX, TALLY]); await open('hex'); await several(); await save()

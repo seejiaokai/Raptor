@@ -200,8 +200,11 @@ export function toastAt(msg:string,at:NoteAt,kind:'blocked'|'ok'='blocked'):void
    that press's. `input`: what an iPhone hears spoken makes no key. A key held down is the press that raised it, still (`repeat`), till it presses
    something else: a click no pointer made (`detail` 0). Enter held on "Keep them" goes on to press "Save", which closes the window. That very note
    alone: one raised since, of the same words too, stays. The listeners go with the note, however it goes: its time, another note, a sign-out, a hush. */
-let pressOff:(()=>void)|null=null;
+let pressOff:(()=>void)|null=null, pressEnd:(()=>void)|null=null;
 const stopHearing=()=>{ pressOff?.() };
+/** a finger still down has changed something: that is a press, though its lift is to come, or never comes (a drag over the faces the phone then cancels:
+    ui/PeoplePick.tsx, his D685). For whoever takes such a drag to say; it ends a note that goes at a press and does nothing to any other, or to none. */
+export const pressCounts=():void=>{ pressEnd?.() };
 function goAtPress(n:number):void{
   const fingers=new Set<number>();
   const end=()=>{ stopHearing(); if(n===SHOWN&&toastShowing())clearToast() };
@@ -212,8 +215,9 @@ function goAtPress(n:number):void{
   const click=(e:MouseEvent)=>{ if(e.detail===0)end() };
   window.addEventListener('pointerdown',down,true); window.addEventListener('pointerup',up,true); window.addEventListener('pointercancel',scrolled,true);
   window.addEventListener('keydown',key,true); window.addEventListener('click',click,true); window.addEventListener('input',end,true);
+  pressEnd=end;
   pressOff=()=>{
-    pressOff=null;
+    pressOff=pressEnd=null;
     window.removeEventListener('pointerdown',down,true); window.removeEventListener('pointerup',up,true); window.removeEventListener('pointercancel',scrolled,true);
     window.removeEventListener('keydown',key,true); window.removeEventListener('click',click,true); window.removeEventListener('input',end,true);
   };
