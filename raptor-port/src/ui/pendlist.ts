@@ -519,11 +519,6 @@ function wentWithAll(h: PendingHistory, was: any, id: string): ELogRow | null {
   const by = idsOf(was).map((x: any) => deletedBy(h, String(x)))
   return by.length && by.every(Boolean) ? newestPart(by as Part<ELogRow>[]) : null
 }
-/* the input a Ground Programme row was made from, '' for a row of the scheduler's own */
-function srcOf(h: PendingHistory, key: string, was?: boolean): string {
-  const rid = rowIdsOfKey(key).at(-1), at = (days: any[]) => (days[h.di]?.ground || []).find((g: any) => g?.src && String(g.rid || '') === rid)
-  return key.startsWith('g:') ? String((at(was ? h.issued : DAYS) ?? at(DAYS))?.src || '') : ''
-}
 /* A MEETING THE APP PUT ON THE PROGRAMME BY ITSELF, as a version went out or was taken back: nobody did it, so nobody is named. Its filing alone
    differs, no line since the day went out tells of its filing or its days, and those lines are all there */
 function byItself(h: PendingHistory, it: PendItem): boolean {
@@ -567,10 +562,7 @@ function personEdit(h: PendingHistory, it: PendItem): ELogRow | null {
            there is, the parked ones too, and whoever put this one in took nobody off) */
         const act = h.hands.person(u, place, person, on, personValue(other)), hand: Part<ELogRow> | null = act ? { by: act.by, t: act.by.t, on: act.put ? 'brought' : 'typed', doubt: act.doubt } : null
         const gone = on ? null : deletedBy(h, person), by = hand && gone ? (gone.t < hand.t || (gone.t === hand.t && gone.by.seq < hand.by.seq) ? gone : hand) : hand ?? gone
-        /* (an input's row whose own record says nothing of them: the input's own line about that person) */
-        const src = act === undefined && !by ? srcOf(h, key, box.was) : '', row = src ? h.get(placeKey('member', 'iu:' + src, person), now) : null
         if (by) parts.push(by)
-        else if (row) parts.push({ by: row, t: row.t })
         else if (act === null) unknown = true
       }
     }

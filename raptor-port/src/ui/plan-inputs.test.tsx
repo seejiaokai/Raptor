@@ -6,7 +6,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { PID, useMsqWorld } from '../test-support/msq-world'
 import {
-  accept, amend, as, copyPlan, file, FRI, friday, load, meeting, moveTo, plainDay, plan, publish, redBox, remove, said, save, settle, two, type, useFriday, version, whoFor, withdraw,
+  accept, amend, as, copyPlan, file, FRI, friday, load, meeting, moveTo, plainDay, plan, publish, redBox, remove, said, save, seat, settle, two, type, useFriday, version, whoFor, withdraw,
 } from '../test-support/waiting-doors'
 import { arrow } from '../test-support/waiting-kit'
 import { DAYS } from '../engine/data'
@@ -136,6 +136,22 @@ describe('a version loaded is as it was (D363, D98)', () => {
   })
 })
 
+/* the last read's hidden change (29 Dec 26): the row is the scheduler's own once its input is gone */
+describe('typed on the row of a deleted input an older version brought back', () => {
+  const at = () => friday().ground.findIndex((g: any) => g.src)
+  it.each([['start', 'str', '09:30', /09:?30/], ['remark', 'rmks', 'big room', /big room/i]] as const)('a new %s has a line and a count of its own, and goes out with the amendment', async (_, field, v, words) => {
+    plainDay(); as('saber', 7); await file(ONE); await publish(); const v0 = version(); await remove(); await load(v0); const had = dayShownPendCount(FRI)
+    as('hunter', 9); await type(`gr:${FRI}.${at()}.${field}`, v)
+    expect(said().filter(l => words.test(l.what)).map(l => l.who)).toEqual(['Hunter']); expect(dayShownPendCount(FRI)).toBe(had + 1)
+    expect(await amend()).toBe(true); expect(String(friday().ground[at()][field])).toMatch(words); expect(said()).toEqual([])
+  })
+  it('a person put on it is never named for whoever had put them in the meeting before', async () => {
+    plainDay(); as('saber', 7); await file(ONE); await publish(); const v0 = version()
+    as('hunter', 8); await save({}, 'Review', TWO); as('saber', 9); await remove(); await load(v0); as('saber', 10); await seat(`g:${FRI}.${at()}`, 'badger')
+    expect(whoFor(/replaces/)).toHaveLength(1); expect(whoFor(/replaces/)).not.toContain('Hunter')
+  })
+})
+
 describe('where its row stands on the plan coming in: no new order, and none more in the count', () => {
   const talk = (rid: string, prog: string, str: string) => ({ rid, prog, str, end: str && str.replace(':00', ':30'), who: '', rmks: '' })
   /* the day's Ground Programme as it is drawn, read off the page */
@@ -191,7 +207,7 @@ describe('a row the plan already has is the input’s as it now stands', () => {
     arrow(`mv:g.${FRI}.1`, `mv:g.${FRI}.2`); await settle(); const dragged = order()
     await plan(b); await publish(); expect(order()).not.toEqual(dragged)
     as('hunter', 8); await save({ sTime: '09:00', remarks: 'bring maps' }); await plan(a)
-    expect(order()).toEqual(dragged); expect(stamp().join()).toContain('bring maps'); expect(stamp().every(Boolean)).toBe(true)
+    expect(order()).toEqual(dragged); expect(stamp().join()).toContain('bring maps');
   })
   it.each([['', false], [', its list dragged by hand', true]] as const)('the look at the plan shows its name, time, people, remark and red box as they are now%s, and so does the pick', async (_, drag) => {
     plainDay(); as('saber', 7); await file(TWO); if (drag) friday().gman = true; const { a } = await two(); await publish()

@@ -64,6 +64,9 @@ export function pendItemsOf(base: Day, now: Day, di: number, found: InputChange[
     const whole = u.aspect === 'add' || u.aspect === 'remove'
     for (const days of u.aspect === 'remove' ? [before] : [after, before]) {
       const at = posKey(u.item, days), r = at && days[di].ground[+at.split('.')[1]]
+      /* (a row an older version brought back of an input since deleted is the scheduler's own: what is typed on it is a change of its own, never
+         folded into the line that says the input was deleted. Read on to the issued row, still the input's, and the new time was on no line) */
+      if (r && r.src && r.kept && !whole) return ''
       if (r && r.src && (!r.kept || (whole && byId.get(String(r.src))?.fil))) return String(r.src)
     }
     return ''
