@@ -265,4 +265,15 @@ describe('the second tap of a double tap presses nothing on what took the listâ€
     tap(el('bid-CCL'), 302, 701, kind)
     expect(onDay()).toEqual(['refused Dentist'])
   })
+  it('"Delete" on a page that took 0.3 s to draw it, again 0.35 s later and before its first frame: no leave is placed', () => {
+    beside()
+    busy = 300
+    tap(button('Bank', 'delete'), 300, 700, 'touch')
+    busy = 0
+    windowCame()
+    /* (nothing here gives the page a turn, so no frame has run: the half second is the one begun as the window was put up) */
+    pass(350)
+    tap(el('bid-CCL'), 302, 701, 'touch')
+    expect(onDay()).toEqual(['refused Dentist'])
+  })
 })
