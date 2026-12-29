@@ -12,6 +12,8 @@ D4790, D4791, D4792, D4793: open each full row first. Beside them: D262 (a quick
 Open, not built either way until he answers: a mouse's click on a window just opened (D4790's open reading; built for a finger or a pen alone, the choice in one named line); the ring on the first open date in a year that does hold today (stays as it is); the day panel's ✕ over ⚙ (stays as it is).
 
 ## Step 1. D4790: a window just opened ignores a finger's tap
+> **BEING REDESIGNED, 30 Dec 26.** Astra read steps 1 and 2 and said REDESIGN; a fresh Fable has them (D4340). What follows, to Step 3, is the first design, kept until the new one takes its place. Do not build from it.
+
 **Today:** nothing asks how long a window has stood. `useSwapGuard` and `eatAnswerTwin` cover only one window in ANOTHER's place, and only within 24 px of the press before. A first window coming up over the grid is guarded by nothing.
 
 **The design: one moment a window, asked of the press.**
@@ -46,33 +48,41 @@ A test walks this table: each kind opened, tapped at once (nothing), tapped afte
 In `LeaveWarPage.tsx`, where the Calendar's going is already heard (`daysUp`): as it goes, with the Leave War on screen and by a press, the app's one second-tap rule is armed with nothing spared (`eatAnswerTwin(() => false)`), so a second tap within 24 px and half a second of the drawing presses nothing. The grid's own guard stays as it is. Nothing changes for the Events list's ✕ (D1984) or the day panel's (open).
 
 ## Step 3. D4792: a fold or Manning leaves the days where he put them
+*(Put right after Astra's read, 30 Dec 26.)*
+
 **Today:** a landing of the grid's own is made again after every redraw (`landAgain`). A grid that is HIS is held only when its row set or months change (`anchorRef`), never at a fold or at Manning; and what is held is let slip by up to a pixel, which adds up.
 
 **The design: his place is kept as a landing is.**
-1. `reanchor.ts`: `HisPlace { date, off, at }`: his first whole day in view, how far it stands from the names' edge, and where the grid's own last write left the scroll.
-2. It is read as a redraw BEGINS, beside `beganRef`, only when that redraw is a fold, an unfold, or the Manning rows coming or going (told by a flag the press sets), the landing is his or there is none, and the note no longer stands (he has scrolled since, by the test `leftTheLanding` already makes).
-3. In the commit, after the days are measured again, the day is put back at `off`, worked out from the note each time and never from where the last write came out: ten folds err by one screen dot at most, not ten.
-4. The note is dropped by any other redraw that moves days, by a jump, a pinch, a change of period or of the window's size. So nothing beyond his ruling changes: a bid that widens a day, a turned phone.
-5. The same waits as `landAgain`: nothing is written under a finger or in a coast; it is owed and given back at rest. Hidden grid: nothing.
-6. At the year's end, folding may leave no room to hold the day: the browser brings the grid in; the note stands, and unfolding puts the day back.
-
-Its place among the effects: right after `landAgain` in the measuring layout effect, and the older anchor then finds nothing to correct.
+1. `reanchor.ts`: `HisPlace { date, off, at }`. `date`: the first WHOLE dated day between the edge of the names and balances and the right edge, never a placeholder; where none is whole, the day that stands across the edge. `off`: how far its left side stands from that edge. `at`: where the grid's own last write left the scroll, read back after the write.
+2. **What brings it in is the committed change itself, never a flag set by a press:** the set of folded groups, or whether the Manning rows are drawn (`countsOpen`, or arranging as an admin), differs from the last commit's. So every road counts: the heading, the Manning button, "Show ›", a bid that opens the rows by itself, a preference put back. A press that was refused changes nothing and brings nothing.
+3. It is read as that redraw BEGINS, from the old grid, beside `beganRef`, only where the grid is his or has no landing, and only where the note does not already stand (he has scrolled since, by the test `leftTheLanding` makes).
+4. In the commit, after the days are measured again, the day is put back at `off`, worked out from the note each time, rounded on the screen's own dots. Ten folds err by one dot at most, not ten.
+5. **One winner in each redraw, in this order:** a day or a month newly asked for; a landing the page still owns (`landAgain`); his place, at a fold or Manning; else the older anchor, as today. Where his place wins, the older anchor and its column shift are dropped in the same step, also when the write must wait for the finger.
+6. **It lives through the redraws its own fold brings** (the figure rows that redraw themselves, the months and rows then read again), and through them alone. A resize, a zoom or pinch, another period or squadron, a jump, a sideways move of his drops it. `again` serves both a resize and the figure rows today: it must be told which.
+7. **Under a finger or in a coast nothing is written: it is owed,** and paid where a landing is given back. `landAgain` leaves at once where the grid is his, so it cannot pay this: the giving back pays it by name. A sideways move, a second finger or a takeover by the browser cancels the debt. Before it is paid the grid must still be shown and on the same period.
+8. **The two ends, and a period that fits whole:** the day goes as near to `off` as the scroll allows. The note keeps the place he chose, so unfolding gives it back, unless he has scrolled since.
+9. After the write, the lit month, the names' copy and the bottom bar are read again (`readPlace`), and the scroll event it raises is known for the grid's own.
 
 **Rejected:** adding `folded` to the anchor's dependencies: it would hold each fold, but let up to a pixel go each time, and skips a touch screen.
 
-## Step 4. D4793: the ring only in a year that holds today
-1. `store.ts`: one more fact beside `focusDate`: `focusOwn`, true where the day is the page's own landing and not one brought into view.
-   - Own: `warFocus` (a period picked, one put back by Undo), `LeaveWarPage`'s first landing, `initStore` with `keepListeners`, `dayTurned`, and New period's `focusDay(start)` (`WarSheet.tsx`), which else rings 1 January of the year just made.
-   - Brought into view: every other `focusDay`: Approvals' dates and the bell (`ringCell`), the under-manned list, a clash line, a line of My leave, an Undo or a Redo.
-2. `Matrix.tsx` draws the ring on `focusDate` unless `focusOwn` and today lies outside the period on screen (the period itself, not the year: reading 2).
-3. `dayTurned`: a mark that was brought into view does not move to a day of a period that no longer holds today: at midnight on 31 December it stays where it is.
-4. The day itself (`focusDate`) is unchanged: where the grid lands, the year in the corner and the drawing all still go by it.
+## Step 4. D4793: the ring only in a period that holds today
+*(Put right after Astra's read, 30 Dec 26.)*
+
+1. `store.ts`: one more fact beside `focusDate`: `focusOwn`, **who chose the day**, written every time the day is written, also where the day itself does not change.
+   - The page's own: `warFocus` (a period picked, one that takes the place of a period gone, one put back by Undo), `LeaveWarPage`'s first landing, `initStore` with `keepListeners`, `dayTurned`, and New period's `focusDay(start)` (`WarSheet.tsx`), which else rings 1 January of the period just made.
+   - Asked for: every other `focusDay`: the bell and Approvals' dates (`ringCell`), the under-manned list, a clash line, a line of My leave, an Undo or a Redo that names a day.
+   - A step refused or taken back puts it back with the other focus fields.
+2. `Matrix.tsx`, both drawings of the date row: the ring stands on `focusDate` unless it is the page's own and today lies outside the period on screen, its first and last day counted in (the period itself, not the year: reading 2).
+3. `dayTurned`: **only the page's own day moves at midnight.** One asked for stays, though it was today's date; the days are drawn again all the same. It compares who chose the day, no longer the dates: a stretch of open dates changed since would make them differ.
+4. The day itself is unchanged: where the grid lands, the year in the corner and what is drawn all still go by it. The six-second ring on a man's cell (D1449) is another thing and is not touched.
 
 ## Tests first, each seen to fail
 - **Step 1:** Saber's day, then a second day whose tap falls on Auto-approve: it stays on. A leave button under the finger: nothing placed. A box under the finger: no keys. The day behind: not opened. The same on a page busy 0.7 s, the press already down as the window comes. At 0.6 s the tap works. A mouse's click at once works. A tap beside the window works. The table above, window by window.
 - **Step 2:** ✕ twice: no Settings; ✕, then ⚙ after 0.6 s: Settings; the Calendar closed on the Inputs page: nothing armed.
-- **Step 3:** a browser test (`e2e/grid-jump-leavewar.spec.ts`), PC and phone: scroll, fold and unfold three groups, Manning in and out: the first day within one screen dot, both ways; the same at the year's end; a finger down as the fold comes. In jsdom, the decisions alone (`reanchor.test.ts`).
-- **Step 4:** each road in the two lists, in a year with and without today; a short period (JAN - MAR); the open dates of a later year; midnight both ways across a New Year.
+- **Step 3:** a browser test (`e2e/grid-jump-leavewar.spec.ts`), PC (at 100% and 125%) and phone: a day standing across the names' edge and a known first whole day; scroll, fold and unfold three groups again and again, Manning in and out by each road: the same day at the same distance from the names after EVERY press, within one screen dot, and the group truly folded. The same at both ends of the year, and in a period that fits whole. A finger down as the fold comes, then still, then sideways. A resize in between: today's behaviour. In jsdom, the decisions alone (`reanchor.test.ts`).
+- **Step 4:** each road in the two lists, in a period with and without today; a short period (JAN - MAR); the open dates of a later year; an ordinary midnight and a New Year's, each with the page's own day and with the very same date asked for; a squadron change; an Undo; a refused step.
+
+**From step 3 and 4, to be named to him (D4503):** `landing.test.tsx`, three that say a fold writes nothing once the grid is his (about lines 481, 521 and 586): a fold may now write, to keep his day; that nothing is written under a finger or after a takeover stays. `e2e/grid-jump-leavewar.spec.ts` (about line 387): the same day at the same place, no longer the same scroll figure. `dayclock.test.ts` (about lines 26 and 69): its day is marked as the page's own, with a twin that asks for the same date and stays.
 
 **Tests that will ask something else, to be named to him (D4503):** those that tap a window by a finger the moment it opens (candidates: `doubletap*.test.tsx`, `daylist-double-tap`, `m4list`, `deletewhy`, `holdsheet`, `oiltracker`, `flytype`, and the `.tap()` calls of the phone browser tests). Each is given the half second he would take, never a weaker answer; the builder lists each with what it asked before.
 
