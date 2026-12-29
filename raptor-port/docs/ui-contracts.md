@@ -10818,10 +10818,18 @@ The contract, in the order a reader meets it:
     Rearrange, the window's size, the page's own scroll bar. So the day asked for stays at the names, and the year's last day in
     view at the year's end. The browser bringing the scroll in to a shorter year is nobody's scroll.
   - **Only his own move ends it:** any scroll the grid did not write, a sideways wheel the grid can follow, a press on a scroll bar, a pinch, a finger
-    that goes sideways. From then on the grid keeps HIS first day in view (`reanchorShift`). A tap is not a move, nor is moving the page
+    that goes sideways. From then on the grid keeps HIS first day in view (`reanchorShift`; through a fold, the next point). A tap is not a move, nor is moving the page
     up or down. Nothing is ever written sideways while a finger is down or anything coasts from it: a landing the days moved from
     meanwhile is put back after: at a tap's lift where they moved under that finger, 0.4 s later where they had moved before it went down
     (he aimed at what he saw). A lift is heard on what the finger touched too, for a row may go from under it.
+  - **His own place through a fold, and the Manning rows** (30 Dec 26; his D4792): a group folded or opened, or the Manning rows drawn or not, by any road, leaves
+    the days exactly where he put them. One note, `HisPlace` (`reanchor.ts`; `Matrix.tsx notePlace`, `keepHis`): the first whole day in view and how far it
+    stands from the names, read from the old grid as that redraw begins, and only where no landing stands. While it stands EVERY redraw that measures the
+    days puts that day back, worked out from the note each time and rounded to a screen dot, so ten folds are one dot out at most. It ends at his own scroll,
+    wheel or sideways finger, a day asked for, a zoom, another period, or the grid hidden; a window made narrower or wider ends nothing. At either end of the
+    year the day goes as near as the scroll allows, and comes back when the year is long enough again. Under a finger or in a coast nothing is written: it is
+    owed, and paid where a landing is given back. In each redraw one winner: a day newly asked for, a landing that stands, his place, the older note of a day
+    in view (`anchorRef`). Rearrange, which widens the names' column, is as it was.
   - **It is its period's.** Another squadron's war with other dates, loaded in this one's place, asks for no day: the landing ends and the grid
     opens on that period's own day (D1177). The same dates: he stays where he was.
   - **Everything that goes by where the grid stands is read where it lands** (`readPlace`): the lit month, the year, the months in

@@ -1,5 +1,5 @@
 /* WHERE THE LEAVE WAR'S GRID STANDS, the decisions alone, so a unit test can hold them (jsdom has no layout). The doing is
-   Matrix.tsx: `jumpTo`, `land`, `landAgain`, and the anchor's layout effect for a grid that is his. */
+   Matrix.tsx: `jumpTo`, `land`, `landAgain`; for a grid that is his, `keepHis` and the anchor's layout effect. */
 
 /* WHERE THE LANDING SCROLLS TO — rounded DOWN on the screen's own dot grid, never only on whole pixels (fix read 4's claim
    5, the 125% case, 19 Nov 26). The browser keeps the sideways scroll in whole screen dots: one pixel at a scaling of
@@ -34,6 +34,32 @@ export function leftTheLanding(scrollLeft: number, own: number | null, max?: () 
    readout's to say. `his` — the grid is the person's again: no redraw puts the day back, and the month stays lit only while it
    still sits at the names or the year's end (Matrix.tsx measureStrip). */
 export interface Landing { date: string; lit: number | null; how: 'kept' | 'coming' | 'here'; at: number | null; his: boolean }
+
+/* HIS OWN PLACE, KEPT AS A LANDING IS (his D4792, 29 Dec 26: after his own sideways scroll, folding or unfolding a group leaves the days exactly where he
+   put them, however many groups he folds; the Manning rows the same). One note, taken before the first fold and worked from at every redraw while it
+   stands, never taken again from what the last redraw left: each write is rounded to a screen dot, and ten folds are then one dot out at most, not ten.
+   `date` — the day he goes by (`hisDay`). `off` — how far its left side stands from the edge of the names and balances. `at` — where the scroll stood at
+   the end of the last commit that kept the note, WRITTEN OR OWED (a finger down): anywhere else since, and he has moved the grid (`leftTheLanding`). */
+export interface HisPlace { date: string; off: number; at: number | null }
+
+/* THE DAY HE GOES BY: the first WHOLE one between the names and the right edge, whole to within a pixel (at 125% a day landed at the names can stand a
+   fraction under them); none whole, the one that stands across the names' edge, else the only one in sight. The day columns alone, never a
+   placeholder; null where none is in view. `at` — one column's two sides; they run left to right, so nine reads find it in a year. */
+export function hisDay(n: number, at: (i: number) => { left: number; right: number }, viewL: number, viewR: number): { i: number; off: number } | null {
+  let lo = 0, hi = n - 1, first = n
+  while (lo <= hi) { const mid = (lo + hi) >> 1; if (at(mid).left >= viewL - 1) { first = mid; hi = mid - 1 } else lo = mid + 1 }
+  const next = first < n ? at(first) : null, across = first > 0 ? at(first - 1) : null
+  if (next && next.right <= viewR + 1) return { i: first, off: next.left - viewL }
+  if (across && across.right > viewL) return { i: first - 1, off: across.left - viewL }
+  return next && next.left < viewR ? { i: first, off: next.left - viewL } : null
+}
+
+/* WHERE THAT DAY'S SCROLL COMES OUT: to the NEAREST screen dot (a landing rounds down: `landingScroll`; here the day has no edge to stay clear of), and
+   only as far as the grid can go: at the year's end, or in a period that fits whole, as near as it can. */
+export function hisScroll(exact: number, dpr: number, max: number): number {
+  const d = dpr > 0 ? dpr : 1
+  return Math.max(0, Math.min(Math.round(exact * d) / d, max))
+}
 
 /* THE MONTHS A LANDING WILL SHOW, SAID BEFORE ANYTHING IS DRAWN (29 Dec 26 — the speed of opening). A period opens, or is
    picked, on a day known before its first redraw (Matrix.tsx: the day asked for, else the period's own). The rows that ride

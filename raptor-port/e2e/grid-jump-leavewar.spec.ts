@@ -12,7 +12,8 @@
    same road, OIL and its ✕ on the way, every frame watched, its three fixed waits now waits on what each needs. What it held is
    held here: the roster's day cells in view and not the date headings alone, no striped cell in view, the days back within
    four seconds with no touch. The wake it was written for has tests of its own, last below, a phone's and a desktop's. */
-import { expect, test, type Page } from '@playwright/test'
+import { existsSync } from 'node:fs'
+import { chromium, expect, test, type Page } from '@playwright/test'
 import { lwRole, openLeaveWar } from './app'
 
 const isPhone = () => test.info().project.name === 'lw-phone'
@@ -384,18 +385,164 @@ test('on a phone a month pressed stays at the names through groups folded by a t
   expect(widths.size, 'the folds changed the width of the days').toBeGreaterThan(1)
   /* (an emulated phone keeps its scroll in whole pixels, so the day comes to rest within half a one; the folds moved it by 5 to 11) */
   expect(offs.filter(o => Math.abs(o) > 1.1), `px between the names and 1 March after each fold: ${offs.join(', ')}`).toEqual([])
-  /* his flick, then another fold: his first day, not March */
+  /* his flick, then another fold: his first day, not March.
+     TURNED ROUND (D4503; his D4792, 30 Dec 26): it asked that the scroll figure is the very one his flick left, nothing written. A fold now writes, to keep
+     the day exactly where he put it: the figure may differ, the day and its place may not */
   const box = (await page.locator('#page-leavewar .mx-wrap').boundingBox())!, y = Math.max(box.y, 200) + 40
   await touch('touchStart', 330, y)
   for (let x = 300; x >= 180; x -= 30) await touch('touchMove', x, y)
   await touch('touchEnd')
   await page.waitForTimeout(900)
-  const at = await page.evaluate(() => document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!.scrollLeft)
+  const at = await hisPlace(page)
   expect(Math.abs(await off()), 'the flick moved the grid').toBeGreaterThan(20)
   const b = (await target.first().boundingBox())
   if (b) { await touch('touchStart', b.x + 30, b.y + b.height / 2); await touch('touchEnd') }
   await page.waitForTimeout(700)
-  expect(await page.evaluate(() => document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!.scrollLeft), 'nothing written after his flick').toBe(at)
+  expect(Math.abs(await offOf(page, at.day) - at.off), `px ${at.day} has moved from where his flick put it`).toBeLessThanOrEqual(1.1)
+  expect(Math.abs(await off()), 'and March is not brought back').toBeGreaterThan(20)
+})
+
+/* HIS OWN PLACE THROUGH EVERY FOLD (his D4792, 29 Dec 26: "after his own sideways scroll, folding or unfolding a group leaves the days exactly where he put
+   them, however many groups he folds"; a phone and the Manning rows the same). His real scroll, then three groups folded and opened over and over and the
+   Manning rows put away and brought back; after EVERY press the same day at the same distance from the names,
+   within one dot of the screen (an emulated phone keeps its scroll in whole pixels: within 1.1 px). The day columns' widths come from what the drawn rows
+   hold, so only a browser can say how far a fold moves them. */
+const hisPlace = (page: Page) => page.evaluate(() => {
+  const wrap = document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!, box = wrap.getBoundingClientRect()
+  const edge = box.left + wrap.querySelector('.who')!.getBoundingClientRect().width + (wrap.querySelector('.bal')?.getBoundingClientRect().width ?? 0)
+  const el = [...wrap.querySelectorAll<HTMLElement>('.mxhead th[data-testid^="head-"]')].find(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.left >= edge - 1 && r.right <= box.right + 1 })!
+  return { day: el.dataset.testid!.slice(5), off: el.getBoundingClientRect().left - edge, wide: wrap.scrollWidth }
+})
+const offOf = (page: Page, day: string) => page.evaluate(day => {
+  const wrap = document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!
+  const edge = wrap.getBoundingClientRect().left + wrap.querySelector('.who')!.getBoundingClientRect().width + (wrap.querySelector('.bal')?.getBoundingClientRect().width ?? 0)
+  return wrap.querySelector<HTMLElement>(`.mxhead [data-testid="head-${day}"]`)!.getBoundingClientRect().left - edge
+}, day)
+/* every press of the round, each said by name: what moved, and by how much */
+async function foldRound(page: Page, press: (sel: string) => Promise<void>, say: string) {
+  const heads = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#page-leavewar .mx-wrap td.grphd')].map(e => e.dataset.testid!))
+  expect(heads.length, 'three groups at least').toBeGreaterThan(2)
+  const at = await hisPlace(page), widths = new Set([at.wide]), moved: string[] = []
+  const g = heads.slice(0, 3).map(t => `#page-leavewar .mx-wrap [data-testid="${t}"]`), manning = '[data-testid="counts-toggle"]'
+  for (const sel of [g[0], g[1], g[2], g[1], g[0], g[2], manning, manning, g[2], g[0], manning, g[0], manning, g[2]]) {
+    await press(sel!)
+    await page.waitForTimeout(150)
+    const d = await offOf(page, at.day) - at.off
+    widths.add((await hisPlace(page)).wide)
+    moved.push(`${sel!.match(/data-testid="([^"]+)"/)![1]} ${d.toFixed(2)}`)
+  }
+  expect(widths.size, `${say}: the presses changed the width of the days`).toBeGreaterThan(1)
+  return moved
+}
+const beyond = (moved: string[], px: number) => moved.filter(m => Math.abs(Number(m.split(' ').at(-1))) > px)
+/* a mouse's own: the wheel turned sideways over the days, and the headings clicked */
+async function mouseRound(page: Page, dot: number) {
+  await expect.poll(async () => (await drawnMonths(page)).length, { message: 'the whole year drawn', timeout: 30000 }).toBe(12)
+  await page.getByTestId('month-MAY').click()
+  await page.waitForTimeout(700)
+  const box = (await page.locator('#page-leavewar .mx-wrap').boundingBox())!
+  await page.mouse.move(box.x + box.width / 2, Math.max(box.y, 0) + 200)
+  await page.mouse.wheel(333, 0)
+  await page.waitForTimeout(700)
+  const click = (sel: string) => page.evaluate(sel => { document.querySelector<HTMLElement>(sel)!.click() }, sel)
+  expect((await hisPlace(page)).day, 'his wheel moved the grid off the month').not.toMatch(/-05-01$/)
+  const all: string[] = []
+  for (const round of [1, 2, 3]) all.push(...await foldRound(page, click, `round ${round}`))
+  expect(beyond(all, dot + 0.05), `px his day moved at each press: ${all.join(', ')}`).toEqual([])
+}
+test('on a desktop his own scroll, then groups folded and Manning put away over and over: the same day at the same place after every press (D4792)', async ({ page }) => {
+  test.skip(isPhone(), 'a mouse’s wheel')
+  await lwRole(page, 'admin')
+  await mouseRound(page, 1)
+})
+test('…and on a screen scaled to 125%, as his PC is (D4792)', async ({ baseURL }) => {
+  test.skip(isPhone(), 'a desktop screen’s scaling')
+  /* a REAL scaling, what Windows hands the browser: its own browser, started so (as leavewar.spec.ts does) */
+  const exe = process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium'
+  const browser = await chromium.launch({ headless: true, ...(existsSync(exe) ? { executablePath: exe } : {}), args: ['--force-device-scale-factor=1.25', '--window-size=1536,864'] })
+  try {
+    const page = await (await browser.newContext({ viewport: null, deviceScaleFactor: undefined, baseURL })).newPage()
+    await openLeaveWar(page)
+    expect(await page.evaluate(() => devicePixelRatio)).toBe(1.25)
+    await lwRole(page, 'admin')
+    await mouseRound(page, 0.8)
+  } finally { await browser.close() }
+})
+test('on a phone his own flick, then groups folded and Manning put away by a tap, over and over: the same day at the same place after every press (D4792)', async ({ page }) => {
+  test.skip(!isPhone(), 'a finger is a phone’s')
+  test.setTimeout(120000)   // (some thirty taps, each let come to rest)
+  await lwRole(page, 'admin')
+  await page.setViewportSize({ width: 402, height: 874 })
+  const cdp = await page.context().newCDPSession(page)
+  const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+  await page.getByTestId('month-MAR').click()
+  await page.waitForTimeout(1200)
+  const box = (await page.locator('#page-leavewar .mx-wrap').boundingBox())!, y = Math.max(box.y, 200) + 40
+  await touch('touchStart', 330, y)
+  for (let x = 300; x >= 180; x -= 30) await touch('touchMove', x, y)
+  await touch('touchEnd')
+  await page.waitForTimeout(1500)
+  /* a real tap at the control's own place, the page moved up or down to it first: up and down alone, for the browser's own "into view" slides the grid
+     sideways to a heading that is as wide as the year, and that is a scroll of his */
+  const tap = async (sel: string) => {
+    const at = page.locator(sel).first()
+    await at.evaluate(e => { const r = e.getBoundingClientRect(); window.scrollBy(0, r.top + r.height / 2 - innerHeight / 2) })
+    await page.waitForTimeout(100)
+    const b = (await at.boundingBox())!
+    await touch('touchStart', b.x + Math.min(30, b.width / 2), b.y + b.height / 2); await touch('touchEnd')
+    await page.waitForTimeout(650)   // (what the page coasts from is over: nothing is written under a coast)
+  }
+  const all: string[] = []
+  for (const round of [1, 2]) all.push(...await foldRound(page, tap, `round ${round}`))
+  expect(beyond(all, 1.1), `px his day moved at each press: ${all.join(', ')}`).toEqual([])
+  /* …and a bid that turns a row red opens the Manning rows by itself (D1274): the same */
+  const at = await hisPlace(page), day = at.day
+  await expect(page.locator('#page-leavewar tbody.counts')).toHaveCount(0)
+  await page.evaluate(day => {
+    const w = window as any
+    w.lwSaveManningRule({ id: 'test-red', label: 'Test crew', count: { kind: 'people', filter: {} }, threshold: { amber: 99, red: 99 } })
+    const free = [...document.querySelectorAll<HTMLElement>(`#page-leavewar .mx-wrap [data-testid^="cell-"][data-testid$="-${day}"]`)].find(c => !c.textContent && !c.className.includes('gone'))!
+    free.setAttribute('data-his', '1')
+  }, day)
+  await page.waitForTimeout(700)
+  expect(Math.abs(await offOf(page, day) - at.off), 'the premise: his place, before the bid').toBeLessThanOrEqual(1.1)
+  await tap('[data-his="1"]')
+  await tap('[data-testid="bid-LL"]')
+  await expect(page.locator('#page-leavewar tbody.counts')).not.toHaveCount(0)
+  expect(Math.abs(await offOf(page, day) - at.off), `px ${day} has moved as the bid opened the Manning rows`).toBeLessThanOrEqual(1.1)
+})
+test('on a desktop both ends of the year through a fold: nothing moves at the start; at the end the year comes in and his place comes back (D4792)', async ({ page }) => {
+  test.skip(isPhone(), 'a phone’s year is drawn a few months at a time')
+  await lwRole(page, 'admin')
+  await expect.poll(async () => (await drawnMonths(page)).length, { message: 'the whole year drawn', timeout: 30000 }).toBe(12)
+  const g = (n: number) => page.evaluate(n => { document.querySelectorAll<HTMLElement>('#page-leavewar .mx-wrap td.grphd')[n]!.click() }, n)
+  const to = async (sl: number) => { await page.evaluate(sl => { const w = document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!; w.scrollLeft = sl < 0 ? w.scrollWidth + sl - w.clientWidth : sl }, sl); await page.waitForTimeout(600) }
+  const sl = () => page.evaluate(() => document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!.scrollLeft)
+  await page.getByTestId('month-JUN').click(); await page.waitForTimeout(700)
+  await to(0)
+  for (const n of [0, 1, 1, 0]) { await g(n); await page.waitForTimeout(150); expect(await sl(), 'the year’s start').toBe(0) }
+  await to(-3)
+  const at = await hisPlace(page)
+  for (const n of [0, 1, 1, 0]) { await g(n); await page.waitForTimeout(150) }
+  expect(Math.abs(await offOf(page, at.day) - at.off), `px ${at.day} stands from where he left it, every group open again`).toBeLessThanOrEqual(1.05)
+})
+test('a period that fits whole: folding writes nothing and moves nothing (D4792)', async ({ page }) => {
+  test.skip(isPhone(), 'no period fits whole on a phone')
+  await lwRole(page, 'admin')
+  await page.setViewportSize({ width: 2200, height: 900 })
+  await page.evaluate(() => {
+    const days = []
+    for (let t = Date.UTC(2029, 0, 1); t <= Date.UTC(2029, 0, 31); t += 86_400_000) days.push({ date: new Date(t).toISOString().slice(0, 10), events: ['', ''], blocked: false, blockedReason: '', ph: false })
+    ;(window as any).lwLoadWars([{ period: { id: 'one', name: 'JAN 29', start: '2029-01-01', end: '2029-01-31', open: [], lastClosed: null, days }, recs: {} }], 'one')
+  })
+  await expect.poll(async () => (await hisPlace(page)).day).toBe('2029-01-01')
+  await page.waitForTimeout(500)
+  const at = await hisPlace(page)
+  for (const n of [0, 1, 0, 1]) {
+    await page.evaluate(n => { document.querySelectorAll<HTMLElement>('#page-leavewar .mx-wrap td.grphd')[n]!.click() }, n)
+    await page.waitForTimeout(120)
+    expect(Math.abs(await offOf(page, at.day) - at.off)).toBeLessThanOrEqual(0.05)
+  }
 })
 
 /* THE WAKE ON BEING SHOWN AGAIN, two tests of its own (Matrix.tsx, "SHOWN AGAIN": `kickFillRef.current()`).

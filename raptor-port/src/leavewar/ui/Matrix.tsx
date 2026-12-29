@@ -64,7 +64,7 @@ import { guardShow, noGridPress, useGuardOnClose, useSwapGuard, watchGrid } from
 import { bubbleParts, bubbleWords, worsenedRows, type BubbleFlags, type FiledKind } from './bubblewords'
 import { warInputs, type WarInput } from '../absences'
 import { ReorderIcon } from '../../ui/icons'
-import { landingScroll, landingWindow, leftTheLanding, reanchorShift, type Landing } from './reanchor'
+import { hisDay, hisScroll, landingScroll, landingWindow, leftTheLanding, reanchorShift, type Landing, type HisPlace } from './reanchor'
 import { warBand } from '../../state/typing-hold'
 import { keepCellAboveSheet, releaseCellRoom } from './cellinsight'
 import './matrix.css'
@@ -1147,7 +1147,11 @@ export function Matrix() {
   }
   /* THE GRID IS HIS FROM HERE: his own move ends a landing, and no redraw puts its day back. (One still kept or on its way is
      not his to move yet.) */
-  const nowHis = () => { if (landingRef.current?.how === 'here') landingRef.current.his = true }
+  const landingOver = () => { if (landingRef.current?.how === 'here') landingRef.current.his = true }
+  /* HIS OWN PLACE (his D4792, 29 Dec 26: a fold or the Manning rows leave the days exactly where he put them; reanchor.ts HisPlace): the one note of it,
+     taken by `notePlace` before the first fold, put back by `keepHis`. His next move ends it, and what is owed of it, as it ends a landing */
+  const hisRef = useRef<HisPlace | null>(null)
+  const nowHis = () => { landingOver(); hisRef.current = null }
   /* a finger is on the screen, or what it set moving has not come to rest: a landing that stands is let be (landAgain) */
   const heldRef = useRef(false)
   /* …and a redraw meanwhile has moved the days: that landing is owed */
@@ -1168,6 +1172,7 @@ export function Matrix() {
     if (mi < 0) return   // a day this period does not hold: the asker puts its period on screen first
     hiddenRowRef.current = null
     openedRef.current = true
+    hisRef.current = null   // a day asked for is the newer place
     landingRef.current = { date, lit: press || (focusSoft && focusDate === date) ? mi : null, how: 'kept', at: null, his: false }
     /* The drawing is told where the view is ABOUT to be: a beat that ran first would find the months just drawn "nowhere near
        the view" and throw them away; and a hidden grid draws round the day he will come back to, not on toward the month he
@@ -1217,8 +1222,41 @@ export function Matrix() {
     const l = landingRef.current, wrap = wrapRef.current
     if (!l || !wrap || l.his || l.how === 'kept' || wrap.getBoundingClientRect().width === 0) return
     if (l.how === 'here' && heldRef.current) { owedRef.current = true; return }
-    if (l.how === 'here' && !standsAt(began ?? wrap.scrollLeft)) nowHis()
+    if (l.how === 'here' && !standsAt(began ?? wrap.scrollLeft)) landingOver()
     else land()
+  }
+  /* HIS PLACE, READ FROM THE OLD GRID AS THE REDRAW THAT FOLDS IT BEGINS (`foldRef`, below), where the grid stands for no landing: "his" is set by a scroll's
+     own event, and that of an arrow key may still be on its way. Not read again while the last note stands: that one is where HE put the days */
+  const notePlace = () => {
+    const wrap = wrapRef.current, sl = beganRef.current, l = landingRef.current
+    if (!wrap || sl === null || (l && l.how !== 'here') || standsAt(sl)) return
+    if (hisRef.current && !leftTheLanding(sl, hisRef.current.at, scrollEnd)) return
+    hisRef.current = null
+    const box = wrap.getBoundingClientRect(), heads = headRef.current?.querySelectorAll<HTMLElement>('th[data-d]')
+    if (box.width === 0 || !heads) return
+    const day = hisDay(heads.length, i => heads[i]!.getBoundingClientRect(), box.left + frozenWidth(wrap), box.right)
+    if (!day) return
+    /* (the grid stands off its landing already, heard or not: that one is over, also where a finger keeps this redraw from judging it) */
+    landingOver()
+    hisRef.current = { date: heads[day.i]!.dataset.d!, off: day.off, at: sl }
+  }
+  /* …AND PUT BACK AFTER EVERY REDRAW THAT MEASURES THE DAYS, whatever brought it, as a landing that stands is made again (`landAgain`, asked first: a day
+     the grid was sent to is the newer place). Under a finger, or while anything coasts from it, nothing is written: it is owed, and `giveBack` pays it.
+     Answers whether his place holds this redraw: the older note of a day in view (anchorRef) then has nothing left to do. `began`: as for landAgain */
+  const keepHis = (began: number | null): boolean => {
+    const n = hisRef.current, wrap = wrapRef.current, l = landingRef.current
+    if (!n || !wrap) return false
+    const box = wrap.getBoundingClientRect(), cell = headCell(n.date)
+    if ((l && !l.his) || !cell || box.width === 0 || leftTheLanding(began ?? wrap.scrollLeft, n.at, scrollEnd)) { hisRef.current = null; return false }
+    if (heldRef.current) { owedRef.current = true; n.at = wrap.scrollLeft; return true }
+    const dpr = window.devicePixelRatio || 1
+    const want = hisScroll(wrap.scrollLeft + cell.getBoundingClientRect().left - box.left - frozenWidth(wrap) - n.off, dpr, scrollEnd())
+    const moves = Math.round(want * dpr) !== Math.round(wrap.scrollLeft * dpr)
+    if (moves) wrap.scrollLeft = want
+    /* (read back, so the browser's own rounding is in it: the scroll this raises is known for the grid's own) */
+    n.at = beganRef.current = wrap.scrollLeft
+    if (moves) readPlace()
+    return true
   }
   /* WHAT GOES BY WHERE THE GRID STANDS, read in one place: the lit month, the year, the months in view, and whether the
      phone's copy of the names takes the taps. After every scroll event, after every landing or anchor of the grid's own, and
@@ -1237,8 +1275,8 @@ export function Matrix() {
   // but it never sets `pointer-events`, so this property is left alone.
   const paintBand = () => { if (bandRef.current) bandRef.current.style.pointerEvents = (wrapRef.current?.scrollLeft ?? 0) > 0 ? 'auto' : 'none' }
   /* the on-screen listener and the pinch are wired once; they reach this render's own through the ref */
-  const placeRef = useRef({ land, landAgain, measureWindow: () => {}, readPlace })
-  useLayoutEffect(() => { placeRef.current = { land, landAgain, measureWindow, readPlace } })
+  const placeRef = useRef({ land, landAgain, keepHis, measureWindow: () => {}, readPlace })
+  useLayoutEffect(() => { placeRef.current = { land, landAgain, keepHis, measureWindow, readPlace } })
 
   // Which month the grid is showing, so the strip says where you ARE and not
   // only where you can go. Held as state rather than derived during render
@@ -1344,7 +1382,9 @@ export function Matrix() {
   // write in the coast after a flick stops the coast. So a touch also ends the jump's own time (jumpAtRef), and holds a
   // landing (`heldRef`) until it is known for what it was:
   //   · gone sideways past a tap's own wobble, a second finger, or taken over by the browser (its lift is then never heard):
-  //     the grid is his. Judged by the finger, not only the grid's place: a phone starts a scroll before the page hears of it;
+  //     the grid is his. Judged by the finger, not only the grid's place: a phone starts a scroll before the page hears of it.
+  //     (Taken over, it may be the page's own up and down as well, and its scroll is only starting: nothing is written until that has come to rest,
+  //     and his place through a fold, `keepHis`, is ended only by a scroll of the grid itself);
   //   · a tap: nothing can coast, and the landing is given back as the finger lifts, before the tap's own click. One owed from
   //     before this finger went down waits as a coast does: he aimed at the days as they stood;
   //   · the page moved up or down: given back once no scroll has been heard for COAST_MS, longer than a coast's own lulls.
@@ -1354,7 +1394,11 @@ export function Matrix() {
     const WOBBLE = 6, COAST_MS = 400
     /* `heard`: this finger's landing reached the page. One that did not is a second tap the app ate (ui/AskCard.tsx), and its tremble is no move of his */
     let from = { x: 0, y: 0 }, moved = false, heard = false, owed = false, rest: number | undefined
-    const giveBack = () => { heldRef.current = false; owedRef.current = false; placeRef.current.landAgain(null) }
+    const giveBack = () => {
+      const due = owedRef.current
+      heldRef.current = false; owedRef.current = false; placeRef.current.landAgain(null)
+      if (due) placeRef.current.keepHis(null)   // (landAgain leaves at once where the grid is his)
+    }
     const wait = () => { window.clearTimeout(rest); rest = window.setTimeout(giveBack, COAST_MS) }
     const touch = (e: globalThis.TouchEvent) => {
       window.clearTimeout(rest); rest = undefined
@@ -1370,7 +1414,7 @@ export function Matrix() {
     }
     const scrolled = () => { if (!heldRef.current) return; moved = true; if (rest !== undefined) wait() }
     const lift = (e: globalThis.TouchEvent) => { if (e.touches.length) return; heard = false; if (moved || owed) wait(); else giveBack() }
-    const taken = () => { heard = false; nowHis(); giveBack() }
+    const taken = () => { heard = false; landingOver(); wait() }
     /* what the finger is on may go from under it (a row leaves with its month): its moves and its lift then reach that element alone, never the document. Heard
        there while it is down, and all three taken off together at its end */
     const TOUCHES = ['touchmove', 'touchend', 'touchcancel'] as const, under = new Set<EventTarget>()
@@ -1382,15 +1426,17 @@ export function Matrix() {
       if (off) (e.type === 'touchend' ? lift(e) : taken())
     }
     const wheel = (e: WheelEvent) => {
-      const wrap = wrapRef.current, l = landingRef.current
-      /* (no landing to end: nothing is measured under his scroll) */
-      if (l?.how !== 'here' || l.his) return
+      const wrap = wrapRef.current, l = landingRef.current, stands = l?.how === 'here' && !l.his
+      /* (nothing of the grid's to end: nothing is read under his scroll) */
+      if (!stands && !hisRef.current) return
       /* a SIDEWAYS wheel only: a trackpad's downward swipe carries a little sideways noise, scrolls the page and not the
          grid, and must not end the landing (the fresh Opus read's F1) — any real move of the grid still ends it in
          onWrapScroll. And only where the grid can go that way: at the year's end one more turn to the right moves nothing (the walk of 29 Dec 26) */
       const along = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.shiftKey ? e.deltaY : 0
       if (!wrap || !along || !(e.target instanceof Node) || !wrap.contains(e.target)) return
-      if (along > 0 ? wrap.scrollLeft < wrap.scrollWidth - wrap.clientWidth - 1 : wrap.scrollLeft > 0) nowHis()
+      /* (his place is asked of the edges last measured, never of the layout: his wheel goes on turning) */
+      const g = stripGeoRef.current, end = stands ? wrap.scrollWidth - wrap.clientWidth : g ? g.spans[g.spans.length - 1]!.right - g.client : 0
+      if (along > 0 ? wrap.scrollLeft < end - 1 : wrap.scrollLeft > 0) nowHis()
     }
     const press = (e: PointerEvent) => { if (e.target === wrapRef.current) nowHis() }
     document.addEventListener('touchstart', touch, opts)
@@ -1903,6 +1949,14 @@ export function Matrix() {
     next.has(g) ? next.delete(g) : next.add(g)
     return next
   })
+  /* A GROUP FOLDED OR OPENED, THE MANNING ROWS DRAWN OR NOT: his place is read from the grid as it still stands (his D4792, `notePlace`). Asked of the change
+     itself, against what the last commit drew, never of a press: the heading, the Manning button, "Show ›", a bid that opens the rows by itself and a
+     preference put back all come here, and a press that was refused brings nothing */
+  const manningDrawn = countsOpen || (arranging && role === 'admin')
+  const foldRef = useRef({ folded, manningDrawn })
+  // eslint-disable-next-line react-doctor/no-ref-current-in-render -- read during render on purpose: it is the last moment before this redraw changes the table (beganRef, above)
+  if (foldRef.current.folded !== folded || foldRef.current.manningDrawn !== manningDrawn) notePlace()
+  useLayoutEffect(() => { foldRef.current = { folded, manningDrawn } }, [folded, manningDrawn])
 
   // WHICH ROWS A MEASURED MONTH WIDTH IS TRUE FOR ([LW-MONTHJUMP-PHONE], 23 Sep
   // 26). A day column is as wide as the widest thing any DRAWN row puts in it
@@ -3040,8 +3094,9 @@ export function Matrix() {
     const now = Date.now()
     const sl = wrapRef.current?.scrollLeft ?? 0
     /* the grid's own landing heard, or the browser bringing it in to a shorter year; any other scroll is his (nowHis) */
-    const own = standsAt(sl)
-    if (own) landingRef.current!.at = sl
+    const landed = standsAt(sl), kept = !landed && !!hisRef.current && !leftTheLanding(sl, hisRef.current.at, scrollEnd), own = landed || kept
+    if (landed) landingRef.current!.at = sl
+    else if (kept) hisRef.current!.at = sl   // (his place put back through a fold: keepHis)
     else nowHis()
     /* NEITHER THE LANDING'S SCROLL NOR A PINCH'S IS A SCROLL IN MOTION: its speed is nil, and the drawing keeps its resting
        beat. (Its rest, when the rows of the months in view are read, is still timed below.)
@@ -3289,6 +3344,7 @@ export function Matrix() {
       if (prev) {
         stopRowLook()
         hiddenRowRef.current = null
+        hisRef.current = null
       }
       if (phone) return
       const win = colWinRef.current
@@ -3321,6 +3377,7 @@ export function Matrix() {
   useLayoutEffect(() => {
     if (landedPeriod.current === period.id) return
     landedPeriod.current = period.id
+    hisRef.current = null   // his place was the other period's
     if (openedRef.current && (!focusDate || focusQuiet) && period.id) jumpTo(openDay)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once a period, with that commit's own day and months: jumpTo is new at every render
   }, [period.id])
@@ -3363,11 +3420,14 @@ export function Matrix() {
     // every redraw that can move a day, and by `again` where the grid itself redraws nothing (the window's size, a row of
     // figures redrawn by itself).
     landAgain(beganRef.current)
+    /* …and a grid that is his, at the place he left it before a fold (his D4792). It holds this redraw: the older note, and the month drawn left that
+       it was taken for, are dropped, also where the write must wait for his finger */
+    if (keepHis(beganRef.current)) { anchorRef.current = null; colShiftRef.current = false }
     //   …AND THE MEN OF THE MONTHS THEN IN VIEW are read, as at any scroll's rest: a window made wider shows a month more, and a
     // man who came in it had no row until the next scroll. Not before a period's first landing (`saidRef`: the page asks for its
     // day a moment later, and these are read there), nor while the grid scrolls (its rest reads them).
     const again = () => {
-      remeasure(); landAgain(null)
+      remeasure(); landAgain(null); keepHis(null)
       if (!idleRef.current && !(saidRef.current.stands && !landingRef.current)) measureWindow()
     }
     remeasureRef.current = again
@@ -3392,7 +3452,8 @@ export function Matrix() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zoom, visWindow, period.id, drawnDates.length, colWin?.lo, colWin?.hi, arranging, widthGen])
 
-  // A GRID THAT IS HIS KEEPS HIS FIRST DAY where it was when its rows change or a month is drawn left of it (see anchorRef).
+  // A GRID THAT IS HIS KEEPS HIS FIRST DAY where it was when its rows change or a month is drawn left of it (see anchorRef);
+  // where a fold or the Manning rows brought his place in, `keepHis` has held it already, and there is no note here.
   // Layout effect: the correction must land in the same frame as the narrowed columns, or he sees the grid jump and snap back.
   // The scroll it makes re-fires the strip/window measure; the signature compare then finds the same row set and stops.
   //

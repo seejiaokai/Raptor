@@ -10,19 +10,23 @@ import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-libra
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.setConfig({ testTimeout: 60000 })
-import { setMemberTodayForTests } from '../engine'
-import { createWar, focusDay, getState, initStore, openDates, selectWar, setPostIn, setPostOut, setRole } from '../state/store'
+import { ruleHave, setMemberTodayForTests } from '../engine'
+import { createWar, focusDay, getState, initStore, openDates, saveManningRule, selectWar, setCell, setPostIn, setPostOut, setRole, setViewer } from '../state/store'
 import { memoryBackend } from '../state/storage'
 import { setLwOnScreen } from '../state/screen'
 import { LeaveWarPage } from '../LeaveWarPage'
 import { ringCell } from './cellring'
 import { landingWindow } from './reanchor'
 import { setApprMode } from './lwnav'
+import { setFlyDays } from '../../state/flyplan'
 
 const WHO = 100, BAL = 40
 let WIDE = 402
 /* the man whose row makes every day wider while it is drawn */
 let wideMan = ''
+/* …by so much more while the Manning rows are drawn; by so much more once something on a day widened it (`bump`); and each group folded takes a sliver
+   off every day (`shave`), far under a pixel, as a real one's codes do */
+let manW = 0, bump = 0, shave = 0
 /* how many times the grid's sideways place was written: his own scroll writes none of them */
 let writes = 0
 const place = new WeakMap<Element, number>()
@@ -54,7 +58,9 @@ const headsNow = (wrap: Element) => {
 }
 const headsOf = (wrap: Element) => headsNow(wrap).list
 const hisRow = (wrap: Element) => [...(wrap.querySelector(':scope > table.mx') as HTMLTableElement).rows].some(r => r.dataset.testid === `row-${wideMan}`)
-const dayW = (wrap: Element) => (wideMan && hisRow(wrap) ? 32 : 30) * zoomOf(wrap)
+const foldedNow = (wrap: Element) => [...(wrap.querySelector(':scope > table.mx') as HTMLTableElement).rows].filter(r => r.classList.contains('grp') && r.classList.contains('folded')).length
+const manningNow = (wrap: Element) => !!wrap.querySelector(':scope > table.mx > tbody.counts')
+const dayW = (wrap: Element) => ((wideMan && hisRow(wrap) ? 32 : 30) + bump + (manW && manningNow(wrap) ? manW : 0) - (shave ? shave * foldedNow(wrap) : 0)) * zoomOf(wrap)
 const ph = (wrap: Element, side: 'l' | 'r') => {
   const el = [...headsNow(wrap).row!.children].find((e, i, all) => (i < 4 || i > all.length - 3) && e.classList.contains(`lwph-${side}`)) as HTMLElement | undefined
   return (parseFloat(el?.style.width ?? '0') || 0) * zoomOf(wrap)
@@ -66,7 +72,7 @@ beforeEach(() => {
   initStore(memoryBackend())
   setRole('admin')
   setApprMode('off')
-  wideMan = ''
+  wideMan = ''; manW = 0; bump = 0; shave = 0
   TALL = false
   Element.prototype.getBoundingClientRect = function (this: Element) {
     if (this === document.documentElement) return box(0, WIDE)
@@ -131,6 +137,16 @@ const beats = (ms: number) => act(async () => { await new Promise(r => setTimeou
 const rest = async () => {
   let was = ''
   for (let i = 0; i < 40 && was !== `${months().join()}|${wrap().scrollLeft}`; i++) { was = `${months().join()}|${wrap().scrollLeft}`; await beats(400) }
+}
+/* HIS PLACE: the first whole day, and how far it stands from the names; and is that day still there? Within half a pixel: one screen dot at 100% */
+const offOf = (day: string) => wrap().querySelector(`[data-testid="head-${day}"]`)!.getBoundingClientRect().left - edge
+const placeNow = () => { const day = firstDay(); return { day, off: offOf(day) } }
+const stillAt = (p: { day: string; off: number }, say: string) => expect(Math.abs(offOf(p.day) - p.off), `${say}: px ${p.day} has moved from where he put it`).toBeLessThanOrEqual(0.51)
+/* something on a day widens it: a bid, by somebody whose row is drawn all along */
+let bids = 0
+const widenByABid = async (say = '') => {
+  const id = getState().people.find(p => p.id !== wideMan && p.from === null && p.to === null && !p.past && drawn(p.id))!.id
+  await act(async () => { bump += 0.4; expect(setCell(id, `2029-02-${String(5 + bids++ % 20).padStart(2, '0')}`, 'LL'), say).toBe(true) })
 }
 /* a finger's tap: down, up, then the click */
 const at = (x: number, y: number) => [{ identifier: 1, clientX: x, clientY: y }] as unknown as Touch[]
@@ -404,9 +420,15 @@ describe('a landing that stands is made again after every redraw that moves the 
     await turn({ deltaX: 300 }); await turn({ deltaY: 120, shiftKey: true })
     await foldHim(false); await foldHim(true)
     expect([lastDay(), lit()]).toEqual(['2029-04-30', 'month-APR'])
+    /* TURNED ROUND (D4503; his D4792, 30 Dec 26). It asked that after his wheel a fold and an unfold put nothing back, and read it off 30 April no longer in
+       view. A fold now keeps the place HE left: here 4 px short of the end, as a browser has moved it before the page hears of the scroll. What stays: the
+       landing, 30 April whole in view, never comes back */
     await turn({ deltaX: -4 })
+    wrap().scrollLeft -= 4
+    const his = placeNow()
     await foldHim(false); await foldHim(true)
-    expect(lastDay(), 'the wheel turned back: nothing is put back after it').not.toBe('2029-04-30')
+    expect(lastDay(), 'the wheel turned back: the landing is not put back after it').toBe('2029-04-29')
+    stillAt(his, 'his place is')
     /* (the grid his already: the wheel has nothing to end, and measures nothing) */
     const width = vi.spyOn(wrap(), 'scrollWidth', 'get')
     await turn({ deltaX: 300 })
@@ -486,9 +508,12 @@ describe('a landing that stands is made again after every redraw that moves the 
     expect([cell.isConnected, offNames('2029-03-01') > 1]).toEqual([false, true])
     await act(async () => { (how === 'lifted' ? fireEvent.touchEnd : fireEvent.touchCancel)(cell, { touches: [] }) })
     if (how === 'lifted') { expect(offNames('2029-03-01'), 'given back at the lift').toBeLessThanOrEqual(1); return }
-    writes = 0
+    /* TURNED ROUND (D4503; his D4792, 30 Dec 26). It asked that a fold then writes nothing; it now writes, to keep HIS place. What stays: 1 March never
+       comes back to the names */
+    const his = placeNow()
     await foldHim(true, tapOn); await foldHim(false, tapOn); await beats(700)
-    expect(writes, 'the browser took it: the grid is his').toBe(0)
+    stillAt(his, 'the browser took it: the grid is his, and stays at his place')
+    expect(offNames('2029-03-01')).toBeGreaterThan(1)
   })
   it('…and a slide from it is known for his: the finger goes sideways on the gone row and lifts before any scroll is heard, and nothing is written', async () => {
     await atTheEnd('phone')
@@ -530,8 +555,13 @@ describe('a landing that stands is made again after every redraw that moves the 
       await act(async () => road())
       await beats(700)
       writes = 0
+      /* TURNED ROUND (D4503; his D4792, 30 Dec 26). It asked this of a fold, which now writes, to keep HIS place. Asked as before of a redraw that is no
+         fold: a bid that widens the days, after which a landing that stood would put 1 March back at the names */
+      await widenByABid(name)
+      expect([writes, offNames('2029-03-01') > 1], name).toEqual([0, true])
+      const his = placeNow()
       await foldHim(false, tapOn); await foldHim(true, tapOn); await beats(700)
-      expect(writes, name).toBe(0)
+      stillAt(his, name); expect(offNames('2029-03-01'), name).toBeGreaterThan(1)
     }
   }, 40000)
 
@@ -583,16 +613,267 @@ describe('a landing that stands is made again after every redraw that moves the 
     expect(drawn(man)).toBe(false)
   })
 
-  it('…and never once the grid is his: after his own scroll a fold, an unfold and a narrower window all leave his first day', async () => {
+  /* TURNED ROUND (D4503; his D4792, 30 Dec 26). It asked that the grid writes nothing of its own after his scroll. A fold now writes, to keep his days
+     exactly where he put them; what stays is what that was for: his first day, through all three */
+  it('…and never once the grid is his: after his own scroll a fold, an unfold and a narrower window all leave his first day where he put it', async () => {
     await atTheEnd()
     await act(async () => { wrap().scrollLeft -= 32 * 40; moved() })
-    const at = firstDay()
-    writes = 0
-    await foldHim(false); await foldHim(true)
+    const his = placeNow()
+    await foldHim(false); stillAt(his, 'folded')
+    await foldHim(true); stillAt(his, 'opened again')
     await act(async () => { WIDE = 1000; fireEvent(window, new Event('resize')) })
-    expect(writes, 'writes of the grid\'s own after his scroll').toBe(0)
-    expect(firstDay()).toBe(at)
+    stillAt(his, 'the window made narrower')
+    expect(firstDay()).toBe(his.day)
   })
+})
+
+/* HIS OWN PLACE THROUGH A FOLD AND THE MANNING ROWS (his D4792, 29 Dec 26: "after his own sideways scroll, folding or unfolding a group leaves the days
+   exactly where he put them, however many groups he folds"; a phone and the Manning rows are held to the same here). Folding takes rows away, the days
+   get narrower or wider, and the day he looked at slid from under his eye: a whole day and more for one group, a sliver for another, and the slivers added
+   up. His place is one note, read before the first fold and kept until he moves the grid; every fold is worked out from it, never from the last one. */
+describe('his own place: a fold or the Manning rows leave the days where he put them (D4792)', () => {
+  /* a period of four months, everybody's rows drawn, landed on a month, then moved by him to the middle of March */
+  const his = async (kind: 'phone' | 'desktop' = 'desktop') => {
+    setMemberTodayForTests('2026-12-28')
+    screenOf(kind, kind === 'phone' ? 402 : 1000)
+    expect(createWar('FOUR', '2029-01-01', '2029-04-30')).toBe('created')
+    selectWar(getState().wars.find(w => w.period.name === 'FOUR')!.period.id)
+    wideMan = plainMan()
+    render(<LeaveWarPage active={true} />)
+    await waitFor(() => expect(months().length).toBeGreaterThan(1), { timeout: 8000 })
+    await press('month-MAR'); await rest()
+    expect(drawn(wideMan)).toBe(true)
+    await act(async () => { wrap().scrollLeft += 157; moved() }); await rest()
+    const p = placeNow()
+    expect(p.day, 'the premise: a day in March, short of the names\' edge').toMatch(/^2029-03-0[68]$/)
+    expect(p.off).toBeGreaterThan(1)
+    return p
+  }
+  const heads = () => [...wrap().querySelectorAll<HTMLElement>('td.grphd')]
+  const click = (el: Element) => act(async () => { fireEvent.click(el) })
+  /* (a heading is drawn afresh as it folds: found again by its name) */
+  const again = (h: Element) => heads().find(x => x.dataset.testid === (h as HTMLElement).dataset.testid)!
+  const hisHead = async () => {
+    for (const h of heads()) { await click(again(h)); const it = !drawn(wideMan); await click(again(h)); expect(drawn(wideMan)).toBe(true); if (it) return again(h) }
+    throw new Error('no heading folds his row')
+  }
+  const manning = () => screen.getByTestId('counts-toggle')
+
+  it.each(['desktop', 'phone'] as const)('a %s: a group whose rows widen every day by 2 px, folded and opened five times: his day stands still after every press', async kind => {
+    const p = await his(kind), by = kind === 'phone' ? tapOn : click
+    const h = await hisHead(); stillAt(p, 'finding it')
+    for (let i = 0; i < 5; i++) {
+      await by(again(h)); expect(drawn(wideMan)).toBe(false); stillAt(p, `fold ${i + 1}`)
+      await by(again(h)); expect(drawn(wideMan)).toBe(true); stillAt(p, `opened ${i + 1}`)
+    }
+  })
+
+  it('three groups, each off by under a pixel, folded, opened and folded in any order: the slivers never add up', async () => {
+    shave = 0.0112
+    const p = await his(), ids = heads().slice(0, 3)
+    expect(ids).toHaveLength(3)
+    const before = offOf(p.day)
+    for (const [i, n] of [0, 1, 2, 1, 0, 1, 2, 0, 2, 1, 0, 2].entries()) { await click(again(ids[n]!)); stillAt(p, `press ${i + 1}`) }
+    expect(offOf(p.day)).toBeCloseTo(before, 0)
+  })
+
+  it.each(['desktop', 'phone'] as const)('a %s: the Manning rows put away and brought back, by the button', async kind => {
+    manW = 1.5
+    const p = await his(kind), by = kind === 'phone' ? tapOn : click, was = manningNow(wrap())
+    for (let i = 0; i < 3; i++) {
+      await by(manning()); expect(manningNow(wrap())).toBe(!was); stillAt(p, `press ${2 * i + 1}`)
+      await by(manning()); expect(manningNow(wrap())).toBe(was); stillAt(p, `press ${2 * i + 2}`)
+    }
+  })
+
+  /* the rows come by other roads than their button, and each is the same change to the grid */
+  it.each(['a bid that turns a row red opens them by itself', 'the person looking changes, and his own choice is open'])('a phone, the Manning rows folded: %s', async road => {
+    manW = 1.5
+    const p = await his('phone'), day = '2029-03-14', s = getState()
+    if (manningNow(wrap())) await click(manning())
+    expect(manningNow(wrap())).toBe(false); stillAt(p, 'folded')
+    const other = s.people.find(x => x.id !== wideMan && x.from === null && x.to === null && !x.past && !s.spans.has(x.id) && drawn(x.id))!.id
+    if (road.startsWith('a bid')) {
+      const count = { kind: 'people' as const, filter: {} }, have = ruleHave(count, s.people, s.grid, s.states, day)
+      await act(async () => { expect(saveManningRule({ id: 'test-red', label: 'Test crew', count, threshold: { amber: have, red: have } })).toBe(true) })
+      await click(screen.getByTestId(`cell-${other}-${day}`))
+      await click(screen.getByTestId('bid-LL'))
+    } else {
+      localStorage.setItem(`lw:manning:${other}`, 'open')
+      await act(async () => { setViewer(other) })
+    }
+    expect(manningNow(wrap()), 'opened').toBe(true); stillAt(p, 'opened')
+    await tapOn(manning()); expect(manningNow(wrap())).toBe(false); stillAt(p, 'put away by the button')
+    localStorage.clear()
+  })
+
+  it('while his place stands, a bid that widens the days between two folds moves nothing either', async () => {
+    const p = await his(), h = await hisHead()
+    await click(again(h)); stillAt(p, 'folded')
+    await widenByABid(); stillAt(p, 'a bid')
+    await click(again(h)); stillAt(p, 'opened again')
+  })
+
+  it('he scrolls on after a fold: the newer place is his, and the older one never comes back', async () => {
+    const p = await his(), h = await hisHead()
+    await click(again(h))
+    await act(async () => { wrap().scrollLeft += 200; moved() })
+    const now = placeNow()
+    expect(now.day).not.toBe(p.day)
+    await click(again(h)); stillAt(now, 'opened again')
+    await click(again(h)); stillAt(now, 'folded again')
+  })
+
+  /* the arrow keys, Tab: the grid has moved and the page has not heard */
+  it('a scroll the page has not heard yet, then a fold: the place he sees, never the month he pressed', async () => {
+    const h = await (async () => { await his(); return hisHead() })()
+    await press('month-FEB'); await rest()
+    expect(offNames('2029-02-01'), 'landed').toBeLessThanOrEqual(1)
+    wrap().scrollLeft += 47
+    const p = placeNow()
+    await click(again(h)); stillAt(p, 'folded')
+    await act(async () => { moved() })
+    await click(again(h)); stillAt(p, 'opened again')
+  })
+
+  /* the row of a man who left on 1 March goes as the grid comes to rest: the older note of the first day in view waits for that redraw too */
+  it('a fold in the moment before the grid comes to rest, and a row then goes: one correction, not two', async () => {
+    await his(); const h = await hisHead()
+    const goes = getState().people.find(x => x.id !== wideMan && x.from === null && x.to === null && !x.past && !getState().spans.has(x.id) && drawn(x.id))!.id
+    await press('month-JAN'); await rest()
+    await act(async () => { expect(setPostOut(goes, '2029-03-01')).toBe(true) }); await rest()
+    await act(async () => { wrap().scrollLeft = 0; moved() })
+    await act(async () => { wrap().scrollLeft = 59 * dayW(wrap()) + 157; moved() })
+    const now = placeNow()
+    expect([now.day.slice(0, 7), drawn(goes)], 'he looks at March; the man who left is still drawn').toEqual(['2029-03', true])
+    /* (in one turn with the look above, so no timer of the rest can come between) */
+    fireEvent.click(again(h)); stillAt(now, 'folded'); expect(drawn(goes), 'the premise: not at rest yet').toBe(true)
+    bump += 0.7
+    await beats(700)
+    expect(drawn(goes), 'his row went at the rest').toBe(false)
+    stillAt(now, 'and the days, changed again by it, stand')
+  })
+
+  /* the older note measures its correction from where the redraw began: made on top of his place's, the days went twice as far */
+  it('…and where the row that goes is the one that makes the days wide', async () => {
+    await his()
+    const ids = heads(), other = await (async () => {
+      for (const h of ids) { await click(again(h)); const stays = drawn(wideMan); await click(again(h)); if (stays) return again(h) }
+      throw new Error('every heading folds his row')
+    })()
+    await press('month-JAN'); await rest()
+    await act(async () => { expect(setPostOut(wideMan, '2029-03-01')).toBe(true) }); await rest()
+    await act(async () => { wrap().scrollLeft = 0; moved() })
+    await act(async () => { wrap().scrollLeft = 59 * dayW(wrap()) + 157; moved() })
+    const now = placeNow()
+    expect([now.day.slice(0, 7), drawn(wideMan)], 'he looks at March; the man who left is still drawn').toEqual(['2029-03', true])
+    fireEvent.click(again(other)); stillAt(now, 'folded'); expect(drawn(wideMan), 'the premise: not at rest yet').toBe(true)
+    await beats(700)
+    expect(drawn(wideMan), 'his row went at the rest').toBe(false)
+    stillAt(now, 'one correction, not two')
+  })
+
+  describe('under a finger', () => {
+    const down = (x = 200, y = 500) => act(async () => { fireEvent.touchStart(wrap(), { touches: at(x, y) }) })
+    const up = () => act(async () => { fireEvent.touchEnd(wrap(), { touches: [] }) })
+    it('down, a fold, a figure row redrawn by itself, the lift: nothing written while it is down; then the day comes back', async () => {
+      const p = await his('phone'), h = await hisHead()
+      if (!manningNow(wrap())) await click(manning())
+      stillAt(p, 'Manning open')
+      await down(); writes = 0
+      await click(again(h))
+      await act(async () => { bump += 0.3; expect(setFlyDays([{ iso: '2029-03-07', p: 12 }])).toBeTruthy() })
+      expect(writes, 'nothing under the finger').toBe(0)
+      expect(Math.abs(offOf(p.day) - p.off), 'the premise: the days moved').toBeGreaterThan(1)
+      await up(); await beats(700)
+      stillAt(p, 'lifted')
+    })
+    it('down, folded and opened again and folded, the lift: worked out from his place, not from what the finger covered', async () => {
+      const p = await his('phone'), h = await hisHead()
+      await down(); writes = 0
+      await click(again(h)); await click(again(h)); await click(again(h))
+      expect(writes).toBe(0)
+      await up(); await beats(700)
+      stillAt(p, 'lifted')
+      await click(again(h)); stillAt(p, 'opened again')
+    })
+    it('the browser takes the touch over for the page, and a fold comes while the page still coasts: nothing written until it rests, then his day', async () => {
+      const p = await his('phone'), h = await hisHead()
+      await down()
+      await act(async () => { fireEvent.touchMove(wrap(), { touches: at(201, 400) }); fireEvent.touchCancel(wrap(), { touches: [] }); fireEvent.scroll(document) })
+      writes = 0
+      /* (the coast's next scroll in one turn with the fold: a redraw here takes longer than the coast's own lull) */
+      fireEvent.click(again(h)); fireEvent.scroll(document)
+      await beats(250); await act(async () => { fireEvent.scroll(document) }); await beats(250)
+      expect(writes, 'the page still coasts').toBe(0)
+      expect(Math.abs(offOf(p.day) - p.off)).toBeGreaterThan(1)
+      await beats(500)
+      stillAt(p, 'at rest')
+    })
+    it.each(['sideways', 'a second finger'])('a fold under it, then %s: the grid is his from there, and what was owed is not paid', async how => {
+      const p = await his('phone'), h = await hisHead()
+      await down()
+      await click(again(h))
+      writes = 0
+      await act(async () => {
+        if (how === 'sideways') fireEvent.touchMove(wrap(), { touches: at(180, 500) })
+        else fireEvent.touchStart(wrap(), { touches: [...at(200, 500), ...at(260, 500)] })
+        fireEvent.touchEnd(wrap(), { touches: [] })
+      })
+      await beats(700)
+      expect(writes).toBe(0)
+      expect(Math.abs(offOf(p.day) - p.off)).toBeGreaterThan(1)
+    })
+  })
+
+  describe('at the ends', () => {
+    it('the year\'s end: a fold brings the year in, and opening gives him his place back, a window made narrower and wider in between', async () => {
+      await his(); const h = await hisHead()
+      await act(async () => { wrap().scrollLeft = 1e6; moved() }); await rest()
+      await act(async () => { wrap().scrollLeft -= 13; moved() })
+      const p = placeNow()
+      await click(again(h))
+      expect(lastDay(), 'as near as the shorter year allows').toBe('2029-04-30')
+      await act(async () => { WIDE = 700; fireEvent(window, new Event('resize')) })
+      stillAt(p, 'narrower, it can stand where he put it')
+      await act(async () => { WIDE = 1000; fireEvent(window, new Event('resize')) })
+      expect(lastDay()).toBe('2029-04-30')
+      await click(again(h)); stillAt(p, 'opened again')
+    })
+    it('the year\'s start: nothing moves', async () => {
+      await his(); const h = await hisHead()
+      await act(async () => { wrap().scrollLeft = 0; moved() }); await rest()
+      for (let i = 0; i < 4; i++) { await click(again(h)); expect([wrap().scrollLeft, firstDay()]).toEqual([0, '2029-01-01']) }
+    })
+    it('a period that fits whole: nothing is written', async () => {
+      setMemberTodayForTests('2026-12-28')
+      screenOf('desktop', 2200)
+      expect(createWar('ONE', '2029-01-01', '2029-01-31')).toBe('created')
+      selectWar(getState().wars.find(w => w.period.name === 'ONE')!.period.id)
+      wideMan = plainMan()
+      render(<LeaveWarPage active={true} />)
+      await waitFor(() => expect(months()).toHaveLength(1), { timeout: 8000 }); await rest()
+      writes = 0
+      for (const h of heads().slice(0, 3)) { await click(h); await click(again(h)) }
+      expect([writes, wrap().scrollLeft, firstDay()]).toEqual([0, 0, '2029-01-01'])
+    })
+  })
+
+  it('a month pressed after a fold ends his place: the month stays at the names through the next folds', async () => {
+    await his(); const h = await hisHead()
+    await click(again(h))
+    await press('month-FEB'); await rest()
+    for (let i = 0; i < 3; i++) { await click(again(h)); expect(offNames('2029-02-01'), `press ${i + 1}`).toBeLessThanOrEqual(1) }
+  })
+  it('another page over the grid ends it too, and the grid comes back where it stood', async () => {
+    await his('phone'); const h = await hisHead()
+    await click(again(h))
+    const now = placeNow()
+    await press('lw-tab-approvals', false); await beats(300)
+    await press('lw-tab-grid', false); await rest()
+    stillAt(now, 'back on the grid')
+    await click(again(h)); stillAt(now, 'opened again')
+  }, 30000)
 })
 
 describe('his finger on the grid ends the jump\'s own time', () => {
