@@ -2,7 +2,7 @@
 
 **For the host.** High risk: two separate Astra sessions and one fresh Opus, blind to each other, all on high (D4341, D4486). Slots: `<HEAD>`, `<COPY>`, `<SEAT>`.
 - §A whole to all three; **only that reader's own paragraph of §B**. No reader learns who else reads.
-- One exported copy each (`codex-guide.md` §Reading a commit that is not the branch head): tag `base` is `main` as it stands in this branch, tag `head` the branch. Withheld: every block of `HANDOFF.md`, `raptor-port/docs/handpass/2026-12-29-info-only-bell.md`, this file.
+- One exported copy each (`codex-guide.md` §Reading a commit that is not the branch head): tag `base` is `main` as it stands in this branch, tag `work` the branch. Withheld: every block of `HANDOFF.md`, `raptor-port/docs/handpass/2026-12-29-info-only-bell.md`, this file.
 - The plan's cleared slip is `.claude/plan-clearances/V-b3f54d69.md`; the Opus seat holds the finished work against it.
 
 ---
@@ -11,7 +11,7 @@
 
 You are a code reader, fresh and blind: you wrote none of this, others may be reading, you do not know what they find. High thinking. Begin your final message with `BEGIN-MARK 658-BELL-<SEAT>` and the revision you read; end it with `END-MARK 658-BELL-<SEAT>`.
 
-**Read** in `<COPY>`: tag `head` is the work (`<HEAD>`), tag `base` the app before it. Read no other folder of this PC. If you meet another reader's conclusion, a walk's report or a handoff, close it and say so. The change: `git diff base head -- raptor-port/src`, about 150 lines of app code in 5 files, beside its tests.
+**Read** in `<COPY>`: tag `work` is the work (`<HEAD>`), tag `base` the app before it. Read no other folder of this PC. If you meet another reader's conclusion, a walk's report or a handoff, close it and say so. The change: `git diff base work -- raptor-port/src`, about 150 lines of app code in 5 files, beside its tests.
 
 **What it is.** Raptor plans a flying squadron's week. A person's "input" (a duty, a meeting, a leave, an "Other") is filed by himself or by someone else for him, for one person or several, and may stand on the schedule. For a weekend or holiday the app asks one OIL question, Yes or No, for everyone in it. **OIL is earned leave, time off banked, never money.** On the schedule an admin may mark an input's row "information only" (ⓘ) or cancel it (CX), reject it, put it back ("→ Ground") or file it under Unavailable; in "OIL Earn", a mode of the board, he switches one person, or the whole day, off or on. The bell tells people what changed about their inputs. This work changes no OIL and no permission: **it changes what the bell says, and to whom.**
 
