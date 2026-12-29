@@ -5114,15 +5114,19 @@ test('the Holidays form dragged low: why Save did not save is in sight at every 
   await press(tid('hol-save')); expect.soft(await red(), 'swiped again, Save again').toEqual([true, true])
   /* one published day, the form a pixel lower each time: past the height at which its two lines just fit */
   await tid('win-holiday').locator('.win-body').evaluate(e => { e.scrollTop = 0 })
-  const missed: number[] = []
+  const missed: number[] = [], met: number[] = [], box = () => room.evaluate(e => [e.clientHeight, e.scrollHeight])
   await drag(300); await press(tid('holcal-day-2028-01-04'))
-  for (let y = 474; y <= 494; y++) {
+  for (let y = 474; y <= 500; y++) {
     await drag(y)
     await tid('win-holiday').locator('.win-body').evaluate(e => { e.scrollTop = 0 }); await press(tid('hol-kind-off')); await press(tid('hol-kind-ph'))
     await expect(tid('hol-waiting')).toHaveCount(0)
+    const [was, held] = await box()
     await press(tid('hol-save')); await expect(tid('hol-waiting')).toHaveCount(1)
+    const [now, all] = await box()
+    if (held! <= was! + 1 && now === was && all! > now + 1) met.push(y)
     if (!(await red()).every(Boolean)) missed.push(y)
   }
+  expect(met.length, 'the premise: at some height the green line just fits, and the box stays as tall as three messages stand in it').toBeGreaterThan(0)
   expect(missed, 'the tops at which the reason was out of sight').toEqual([])
 })
 

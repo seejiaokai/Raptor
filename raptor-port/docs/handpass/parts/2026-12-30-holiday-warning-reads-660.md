@@ -84,3 +84,87 @@ FIND 2 | NO PRESSES KNOWN | needs a failed save on a phone with a long day list 
 FIND 3 | NOT THE APP | raptor-port/e2e/leavewar.spec.ts, raptor-port/src/ui/holidaystatus.test.tsx
 
 END-MARK 660-R10-O
+
+# Round 11: the last read, of the reason in sight alone
+
+## Astra (GPT-6.3 Astra, high)
+
+BEGIN-MARK 660-R11-A  
+Revision `f6913e1f2da2e2d9457602ee13bb817da948c7f2`
+
+Independent read of the exported copy. No handoff, walk report or other reader’s report opened.
+
+### Findings
+
+**1. A sufficiently short computer window hides the refusal completely. There before. BY ARITHMETIC.**
+
+FIND 1 | TODAY | Admin ; Holidays ; open Add, shorten the browser to 1536 × 234, press Save without picking a day | D4748: breaks it
+
+Every time at that size, the default window has 114 px of height. Subtract its two borders, the 45 px title bar and the 67 px button row. That leaves **zero pixels** for the refusal. Its own minimum of 30 px cannot prevent the surrounding window from clipping it.
+
+Keep at least 160 px for the form, moving its top upwards when necessary so its foot stays on screen. Measure this case in the browser.
+
+**2. An unchanged refusal loses its swipe. NEW.**
+
+FIND 2 | TODAY | Admin ; Leave War and Holidays ; pick a published working day, enter # in On grid, Save, swipe the refusal, make that day PH on the grid | D4748: breaks it
+
+The test reproduced a jump from 9 px to zero with identical visible words. The hidden publication warning changed. Reset the scroll only when the messages actually displayed change, or Save is pressed.
+
+**3. A changed waiting offer keeps the old swipe. There before.**
+
+FIND 3 | TODAY | Admin ; Holidays ; Save 3 Jan 2028, swipe down, create an April–December period through View | D4748: breaks it
+
+The offer changes from creating the whole year to adding January–March. The test retained 85 px of scroll, leaving the reason above sight. Include the waiting offer’s actual dates in the changes that trigger a reset.
+
+### Promises
+
+1. **Not held.** Repeated Save, unchanged height, changed refusal wording and Undo passed. Findings 1 and 3 remain.
+2. **Not held.** Finding 2.
+3. **Held in the code read.** No new movement mechanism found. Green stays first where required.
+4. **Held.** The cursor correction, handlers and associated tests are removed.
+
+Four focused tests passed, two failed. The measurement runs after drawing and before paint. Reopening and automatic saving retired the old observer correctly.
+
+**Not checked:** Real browser geometry, flicker and physical swipes. Only my test folder changed.
+
+**Rulings:** None this session.
+
+**Verdict:** Hold this change until the scroll failures are corrected and the short-window calculation is measured.
+
+END-MARK 660-R11-A
+
+## The fresh Opus (5.6, high)
+
+BEGIN-MARK 660-R11-O
+Revision read: tag `head`, 0366160737; compared with tag `base`, ef8f9df969.
+
+**Findings: none in the app. One gap in the new browser test, NEW.**
+
+**1. The new test does not notice one half of the cure being broken.**
+- The line `useLayoutEffect(() => { fitted.current(); toTop() }, …)` in `HolidaysPanel.tsx` can lose its `toTop()` and nothing fails.
+- In `leavewar.spec.ts`, both swipes are followed by Save. `save()` calls its own `toTop()` first, so the box is already at its top.
+- **Proof:** I removed that `toTop()`. "Swiped, then Save" in jsdom still passed, and so did all 33 tests in `holidaystatus.test.tsx`. Only my "swiped, then another published date picked" failed (expected 0, got 40).
+- **If it broke:** someone who swipes the messages and picks another date would see the new green line from its middle.
+- **Fix:** pin that case. Test A in `src/zz-660-R11-O/swipe.test.tsx` can be taken as it is.
+- **By reading, not run:** the other two breaks would be noticed. "Swiped again, Save again" holds `save()`'s `toTop()`; the pixel loop holds `fitted.current()`.
+
+**2. A weakness in that pixel loop, BY ARITHMETIC (host to measure).**
+- The loop only tests its case at a height where the green line just fits. It never checks that it met one.
+- On a computer, room above the buttons = 700 − y − 8 − 2 − 45 − 67 = 578 − y, so `--most` runs from 56 down to 40 over y 474–494.
+- A two-line green message is 10 + 2 line heights. At about 16.6 px a line it is met near y 491. At 15 px it is met only at 494, the last step. Below 15 px it is never met, and the loop passes without testing anything.
+- **Fix:** run to about 500, and expect at least one height where the green line fitted before Save and the messages did not after it.
+
+**Promises**
+1. *Reason in sight at every Save:* **held.** Tested in jsdom: Save after a swipe, Save again with nothing changed, a new green line. The order and "before the paint" are by reading: the form's effect runs after the window's own placing.
+2. *A swipe stays:* **held.** It survived a redraw, the lit kind pressed again, a month turned, a finger down on Create, typing in both boxes under a green line, and the amber box's button changing words both ways (a period made, then undone). Create pressed while swiped saved the holiday and closed the form.
+3. *Nothing else moves:* **held by reading.** `toTop` touches only the messages' own scroll. `fit` writes the same figures as before, only sooner.
+4. *Keyboard cure out whole:* **held as far as this copy shows.** No `showClear`, no key handler, import, test or guide line is left. What remains in `kbscroll.ts` is still used. The copy's history starts at `base`, so I could not compare with the code from before that cure.
+
+**Not proved, not claimed:** Delete does not bring its own unchanged refusal back to the top on a second press, as Save does. By reading only.
+
+**Not reached:** real layout, iPhone momentum scrolling, the browser test itself. The source is restored; only my test folder remains.
+
+**Verdict:** yes, this may go live; the missing test case is worth adding first.
+
+FIND 1-2 | NOT THE APP | raptor-port/e2e/leavewar.spec.ts
+END-MARK 660-R11-O

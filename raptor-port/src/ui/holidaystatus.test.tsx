@@ -358,3 +358,33 @@ it('a holiday opened to be changed: no box counted, On grid rubbed out one, type
   fireEvent.change(el('hol-short'), { target: { value: '' } }); expect(boxes()).toBe(1)
   fireEvent.change(el('hol-short'), { target: { value: 'xx' } }); expect(boxes()).toBe(0)
 })
+
+/* THE MESSAGES SWIPED INSIDE THEIR OWN SPACE (his D4746, D4748; the two reads of 30 Dec 26, their tests). What is newly said shows from its first line, every press of Save brings the
+   reason back, and nothing else takes a swipe away. jsdom lays nothing out: the swipe is the box's own scroll; what is seen is in e2e/leavewar.spec.ts, "why Save did not save is in sight" */
+describe('the messages swiped', () => {
+  const jan = (d: number) => `2028-01-${String(d).padStart(2, '0')}`, top = () => el('hol-room').scrollTop
+  const swipe = () => { el('hol-room').scrollTop = 40; expect(top(), 'the premise: swiped').toBe(40) }
+  beforeEach(() => { published('03/01/2028'); setPage('leavewar'); render(<><Topbar /><Matrix /><DaysWindow /></>); form(jan(3)) })
+  it('another published day picked: its line from the top', () => {
+    pick(jan(3), jan(6)); swipe(); pick(jan(4)); expect(said().green).not.toBeNull(); expect(top()).toBe(0)
+  })
+  it('Save refused, and Save again with nothing changed: the reason from the top, both times', () => {
+    pick(jan(3), jan(6)); swipe(); press('hol-save'); expect(q('hol-waiting')).not.toBeNull(); expect(top()).toBe(0)
+    swipe(); press('hol-save'); expect(top()).toBe(0)
+  })
+  it('it stays through a redraw, the lit kind, a month turned, a finger on Create, and typing under the green line', () => {
+    pick(jan(4)); press('hol-save'); swipe()
+    act(() => notify()); expect(top(), 'a redraw').toBe(40)
+    press('hol-kind-ph'); expect(top(), 'the lit kind').toBe(40)
+    press('holcal-next'); expect(top(), 'a month turned').toBe(40); press('holcal-prev')
+    fireEvent.pointerDown(el('hol-wait-create')); expect(top(), 'a finger on Create').toBe(40)
+    pick(jan(5)); swipe()
+    fireEvent.change(el('hol-name'), { target: { value: 'New' } }); expect(said().green).not.toBeNull(); expect(top(), 'typing').toBe(40)
+  })
+  it('it stays as the wait\'s own button changes its words, and Create pressed there saves and closes', () => {
+    pick(jan(4)); press('hol-save'); swipe()
+    act(() => { createWar('Later', '2028-03-01', '2028-04-30'); notify() }); expect(q('hol-wait-period')).not.toBeNull(); expect(top()).toBe(40)
+    act(() => { lwUndo(); notify() }); expect(q('hol-wait-create')).not.toBeNull(); expect(top()).toBe(40)
+    press('hol-wait-create'); expect(q('win-holiday')).toBeNull()
+  })
+})

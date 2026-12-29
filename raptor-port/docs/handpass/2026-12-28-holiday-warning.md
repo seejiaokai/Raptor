@@ -206,6 +206,13 @@ By D4340 (a cure that fell short once) a fresh Fable finds the cause and redesig
 | Opus 2 | Two day lists scroll their own box, not the window's, so the shared cure does not keep them; only while "Not saved" holds the window shorter, no presses known | the contract's sentence narrowed to what is so |
 | Opus 3 | Lines no test holds | the keys' lines went with the cure; the rest are held by the browser tests |
 
+**Round 11, the last: that cure alone** (`259500de94`, 30 Dec 26; Astra and a fresh Opus, blind; the same report file). The Opus: may go live; two gaps in the new test, both closed (four unit tests, "the messages swiped"; the browser test now proves it met the height it is about). Astra: hold, on three; the host's judgement, no app line changed:
+| Astra | What | Why nothing is changed |
+|---|---|---|
+| 1, by arithmetic | A browser window 234 high has no room for a refusal | older; no one works in such a window; at 244 the refusal was in sight when pressed |
+| 2 | A refusal unchanged in its words goes back to its top when a day is changed on the grid behind the form | the reason first is what he ruled (D4746, D4748) |
+| 3 | The wait's button changes its words as a period is made behind the form, and the swipe stays | the person stays where they swiped to, on that very button; the other reader held it right, and a test now does |
+
 **Set aside, with a test that says so:** a short form that is none ("#") does not silence the green line: it is one box to put right, and the same Save goes through a moment later on the same days.
 
 ## 9. Not walked, and why
