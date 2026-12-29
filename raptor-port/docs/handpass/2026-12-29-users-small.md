@@ -136,6 +136,18 @@ A tap 0.25 s after a flick opens nobody, the panel open or shut before it: the b
 
 **Checks:** GitHub's first full check of pull request 1105 green (`cdba2aa707`, before the redesign), `e2e/msq-s2-u6-band.spec.ts` "F3 Page Up during a jump's run" with it, which fails on his PC only, this job in or out. After the redesign: the page's own test files, types 0, the code check no new finding; the full check runs again on the last commit.
 
+**The D4810 build read** (chat 664, 30 Dec 26) by a fresh Astra and a fresh Opus, blind (`D:/raptor-work/663/report-USERS7-ASTRA.md`: hold; `report-USERS7-OPUS.md`: may go live once its first is fixed). `useOffCard` the same as before in every branch, by reading; security: nothing touched. Run again by the host on the unchanged code: Astra's seven tests fail as said, and the Opus's two (a waiting request refused; the panel never opened again). Its word alone, not run again: that two lines can be lost with no test noticing.
+
+| Find | Who | Outcome |
+|---|---|---|
+| "Discard what you typed?" raised by the keys over the open panel: one press beside both, then a quick second on what the panel covered, is heard: an account suspended, a request refused. The one press is eaten twice, by the Filter and by the card, and the second eating drops the Filter's let-go (`ui/AskCard.tsx swallowRest`) | both; the Opus scenario designer first | **real, new with D4810; open** |
+| A press on bare ground beside the panel, a scroll of 28 pixels, the same place pressed at once: "Suspend", which the panel had covered, is pressed. The guard asks only where the panel was | Astra | **real, new; open** |
+| The button held beside the panel while the keys open Squadrons, pick 149 or open the Filter again: the next press there does nothing | Astra | real, one more press; open |
+| The let-go heard 0.8 seconds late: a press 0.86 seconds after it does nothing | Astra | real, older too, one more press; open |
+| The test of the keys going back to the button never opens the panel again, so its second half proves nothing; no test for bare ground pressed twice nor for a second finger | Opus | tests only; open |
+
+**Not patched:** the same kind of fault after two redesigns by a Fable, one by an Opus and an Astra, and D4810. D4597: stop and tell him.
+
 ## Not walked, and why
 - **The code read's fixes and the Filter's redesign by a walker:** pressed by the host only, above; no fresh walker went over them.
 - **A real iPhone** (its own double-tap zoom, bounce, folding bar, and to which button it hands a tap that falls beside one): the phone parts ran in the copy of Safari on a computer.
