@@ -487,6 +487,20 @@ export const ROUTES = [
     ],
     shows: { see: '.sidecol', text: '— STUDENT B', say: 'His OVERALL, NEXT EVENT and PLANNABLE NOW (a desktop has them on the right)' },
   },
+  {
+    /* ends at the ticked window: Export then opens the browser's own save box, which no check can press */
+    id: 'tracker-backup', area: 'tracker', task: 'Save a copy of the Tracker, a full backup', who: 'member', start: 'tracker',
+    steps: [
+      { tap: '#fileMenuBtn', say: 'Press **File**' },
+      { tap: '#exportBtn', say: 'Press **Export…**' },
+      { tap: '#copyStudents', say: 'Tick **Students & courses**; **Charts** is ticked already' },
+    ],
+    shows: {
+      see: '#copyWarn', text: 'will contain real names and marks', also: [{ see: '#copyCharts:checked' }, { gone: '#copySylList input:not(:checked)' }],
+      say: 'Every syllabus in the list ticked, and the warning that the copy will contain real names and marks. Then press **Export** (`#copyOk`) and choose where to save it if the browser asks; the message after it says "a full backup". The check stops before that press, because the save box is the browser\'s own',
+    },
+    trap: 'The window opens with only the syllabus on screen ticked. **Students & courses** ticks every syllabus too; each can still be unticked, and with one left out the message says "NOT a full backup". The file then holds names and marks: only for someone entitled to see them.',
+  },
 
   /* ---------- quals, logic, admin, help ---------- */
   {

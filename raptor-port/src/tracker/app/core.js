@@ -6002,6 +6002,13 @@ async function removeStudentNow(v) {
    THE TEST: done is DCO, DPCO, Marginal or N.A., and it is by the course — one event to do on any chart of it that is
    there, and he leaves every list of it. Run at the Tracker's start, at a delete while it is open, and as an import ends
    (reloadFromStore).
+   A CHART WITH NO EVENTS YET (as saved) is one he finished nothing on: he leaves that chart, and no other by it (owner
+   D4591, 26 Dec 26 — with nothing to do there he counted as finished, and stayed on it for good). BUT NOT ONE HE HAD MARKS
+   DONE OR N.A. ON: an import that puts an empty copy in a chart's place leaves them stored, out of sight (D132), and he
+   keeps his place, or the old chart brought back would show his marks to nobody. An event deleted by hand and saved takes
+   its marks with it (D124): he leaves. AN OPEN FAULT, [TRK-GONE-EMPTIED-PART]: the events are gone, so a man who had done
+   only some of them cannot be told from one who had finished, and stays too; so does one marked done on an event drawn
+   and never saved. Kept so meanwhile: to drop a man who had finished is the worse harm.
    HE STAYS: his own entry on that chart's list is marked (`goneKept`). He is not tested there again, whatever the chart
    gains (D474), and an import passes him by (applyStudents). The mark goes with his entry: with Remove or the chart's
    delete, and into a file beside his marks; read from a file, it counts only for a man deleted here too.
@@ -6035,7 +6042,7 @@ async function leaveRunningCoursesNow(gone) {
     const syls = await storeSylIds(c), onScreen = syls.map(here);
     /* the stored lists read together (reads only — every write waits for the gesture below), kept in chart order */
     const stored = await Promise.all(syls.map((n, i) => (onScreen[i] ? null : sGet(kRosterFor(c, n)))));
-    const charts = syls.map((n, i) => ({ n, list: onScreen[i] ? roster.slice() : sParse(stored[i], [], 'array').filter(isEntry), owes: new Set() }));
+    const charts = syls.map((n, i) => ({ n, list: onScreen[i] ? roster.slice() : sParse(stored[i], [], 'array').filter(isEntry), leaves: new Set() }));
     /* one enrolment is one man on every chart of the course, though only one of its lists may name the person (picked in
        + Add on a second chart after a pencil gave the first his callsign) */
     const pidOf = Object.create(null);
@@ -6052,11 +6059,14 @@ async function leaveRunningCoursesNow(gone) {
         if (!untested(e)) continue;
         // eslint-disable-next-line react-doctor/async-await-in-loop -- reads only, one man's marks on one chart at a time; every write waits for the gesture below
         const m = here(ch.n) ? (marks[e.id] || {}) : sParse(await sGet(kMarksFor(c, ch.n, e.id)), {}, 'object');
-        if (!evs.some(ev => { const g = m[ev.id] && m[ev.id].g; return !DONE.has(g) && g !== 'na'; })) continue;
-        ch.owes.add(e.id); if (sylEntry(ch.n) && !finished.has(e.id)) running.add(e.id);
+        const todo = evs.some(ev => { const g = m[ev.id] && m[ev.id].g; return !DONE.has(g) && g !== 'na'; });
+        /* finished: he stays. A chart with no events is finished only by marks of his still stored on it (D4591, D132) */
+        if (!todo && (evs.length || Object.values(m).some(x => x && (DONE.has(x.g) || x.g === 'na')))) continue;
+        /* `leaves` takes him off this chart; `running`, off every chart of the course, only for an event he has to do */
+        ch.leaves.add(e.id); if (todo && sylEntry(ch.n) && !finished.has(e.id)) running.add(e.id);
       }
     }
-    const goes = (ch, e) => untested(e) && (ch.owes.has(e.id) || running.has(e.id));
+    const goes = (ch, e) => untested(e) && (ch.leaves.has(e.id) || running.has(e.id));
     /* an enrolment is one id on every chart of the course: `off` is who is now on none of its lists */
     const went = new Set(), stays = new Set();
     for (const ch of charts) for (const e of ch.list) if (isGone(e)) (goes(ch, e) ? went : stays).add(e.id);
@@ -6507,8 +6517,13 @@ export async function saveSylText(text) {
   try {
     const arr = JSON.parse(text);
     if (!Array.isArray(arr)) throw new Error('Must be a JSON array');
+    /* an event's code is TEXT, as Import requires: marks are filed under it, and a bare number (101 for "101") never matched
+       its own marks, so deleting the event left them stored (D124) */
+    const code = x => typeof x === 'number' ? String(x) : x;
     arr.forEach((e, i) => {
-      if (!e.id || !e.type) throw new Error('Event ' + i + ' needs id and type');
+      if (typeof e.id === 'number') e.id = code(e.id);
+      if (Array.isArray(e.prereqs)) e.prereqs = e.prereqs.map(code);
+      if (!e.id || typeof e.id !== 'string' || !e.type) throw new Error('Event ' + i + ' needs id and type');
       e.phase = e.phase || 'Unphased'; e.seq = (e.seq != null) ? e.seq : i; e.prereqs = e.prereqs || [];
     });
     /* the same refusal as + Add (D124): a code deleted from this chart and not
@@ -7648,6 +7663,12 @@ export async function applyStudents(students, links, version) {
    cannot mix. For a full backup they tick it; the dialog and the confirmation
    both say which kind of file was written. */
 export let copyOpen = false, copyOpts = { charts: true, students: false }, copyPick = {};
+/* "STUDENTS & COURSES" FILLS THE LIST (owner D4670, 28 Dec 26 — "ok tick them all"): the window says "Tick both for a full
+   backup", and with only the chart on screen ticked, one chart of four went into the file. Ticking it ticks every
+   syllabus, each still his to untick; unticking it puts the list back as it was before that tick, unless he changed the
+   list in between: a press that altered a tick, though a later one put it back (All with every box ticked alters none).
+   `before` is that list, `touched` that press; null while no tick has filled it. */
+let copyFill = null;
 export async function openCopy() {
   /* Export writes what the STORE holds (collectCharts reads each chart's saved
      definition), so a ball added or linked and not yet saved was missing from
@@ -7662,13 +7683,26 @@ export async function openCopy() {
   copyOpts = { charts: true, students: false };
   /* copyPick keys by syllabus ID now (§9); the modal labels each by name. */
   copyPick = {}; orderedSylIds().forEach(id => { copyPick[id] = (id === curSylId()); });
+  copyFill = null;
   copyOpen = true; notify();
 }
-export function closeCopy() { copyOpen = false; notify(); }
-export function setCopyOpt(which, on) { copyOpts = { ...copyOpts, [which]: !!on }; notify(); }
-export function setCopyPick(id, on) { copyPick = { ...copyPick, [id]: !!on }; notify(); }
+export function closeCopy() { copyOpen = false; copyFill = null; notify(); }
+const everySyl = on => { const p = {}; orderedSylIds().forEach(id => { p[id] = !!on; }); return p; };
+export function setCopyOpt(which, on) {
+  copyOpts = { ...copyOpts, [which]: !!on };
+  if (which === 'students') {
+    if (on) { copyFill = { before: copyPick, touched: false }; copyPick = everySyl(true); }
+    else { if (copyFill && !copyFill.touched) copyPick = copyFill.before; copyFill = null; }
+  }
+  notify();
+}
+export function setCopyPick(id, on) { if (copyFill) copyFill.touched = true; copyPick = { ...copyPick, [id]: !!on }; notify(); }
 /* the Export window's All / None ([HUMAN-RETEST] Fable #5) */
-export function setCopyPickAll(on) { const p = {}; orderedSylIds().forEach(id => { p[id] = !!on; }); copyPick = p; notify(); }
+export function setCopyPickAll(on) { if (copyFill && orderedSylIds().some(id => !!copyPick[id] !== !!on)) copyFill.touched = true; copyPick = everySyl(on); notify(); }
+/* the list as HE last set it, for the count of what he changed (his D3349, D3613: a box the app fills in for him is not
+   one he changed) — so "Students & courses" alone is one box, and the window still closes unasked. A list he changed and
+   left exactly as the tick made it is not changed either (D3613: put back as it was does not count) */
+export function copyListForCount() { return (copyFill && (!copyFill.touched || orderedSylIds().every(id => copyPick[id]))) ? copyFill.before : copyPick; }
 
 export async function saveCopyClick() {
   const ids = Object.keys(copyPick).filter(id => copyPick[id]);
