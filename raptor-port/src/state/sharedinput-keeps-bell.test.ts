@@ -124,7 +124,7 @@ describe('a duty marked "information only", so its Yes earns no OIL, and the mar
   const mark = (on: boolean) => byHand(r => { if (on) r.info = true; else delete r.info })
   it('those named in it and whoever filed it are told, both ways; never whoever did it', () => {
     duty({ [SAT]: 0.5 })
-    expect(mark(true)).toEqual([ON]); expect([told(OUTLAW), told(RANGER), readers()]).toEqual([[ON], [ON], [HEX, OUTLAW, RANGER].sort()])
+    expect(mark(true)).toEqual([ON]); expect(NOTICES.map(n => lineOpens(n, 'in' as never)), 'a tap opens the input').toEqual(NOTICES.map(() => 'inputs')); expect([told(OUTLAW), told(RANGER), readers()]).toEqual([[ON], [ON], [HEX, OUTLAW, RANGER].sort()])
     expect(mark(false)).toEqual([OFF]); expect([told(OUTLAW), told(RANGER), readers()]).toEqual([[OFF], [OFF], [HEX, OUTLAW, RANGER].sort()])
     duty({ [SAT]: 0.5 }, DUTY, [HEX, SABER]); expect(mark(true)).toEqual([ON])
     expect(readers(), 'Saber, named in it, marked it').toEqual([HEX, RANGER].sort())
