@@ -20,6 +20,18 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/holiday-drawings-669 -->
+### CHAT 669 — THE NIGHT OF 30 DEC 26: three holiday drawings, the calendar's keys, the list of changes; started 02:37, 11 hours, to about 13:30 — verify before use
+- **After a compaction: re-read this block, the overnight guide (`.claude/skills/overnight/SKILL.md`) and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).**
+- **His order (30 Dec 26, 02:37), on Low, nothing merges:** (1) the drawings for [PH-MOVE-IMPORT-WARNS], [PH-PUBLISH-AGAIN-BELL] and [HOLIDAY-SIDEWAYS-MORE]; (2) [CALENDAR-KEYS-UNSEEN]; (3) [CHANGES-LIST-JUMPS], only if chat 653 agrees. Chat 660 is told; it keeps pull request 1092 and [EVENT-WINDOW-SAVE-FOOT].
+- **Branches:** the drawings and this block: `claude/holiday-drawings-669`, cut from `claude/holiday-warning-623` at `65fc546eb1` (pull request 1092, not merged), so no pull request of its own tonight. Jobs 2 and 3: a branch each, named here when cut.
+- **Job 1, the drawings (nothing in the app changes; 2 to 3 h, a guess):** one page for D4744, D4745, D4746 and D4748; made by one helper, cleared by a second, fresh one (D4599), then published. To put to him: how several days read on the bell, and whether the one who saved the holiday gets the line too.
+- **Job 2 (4 to 5 h, a guess):** a fresh Opus and a fresh Astra, both on extra thinking, each design it blind (D4597); the better one built red first, walked, read.
+- **Job 3 (2 to 3 h, a guess):** chat 653 asked at about 02:40; it changes `ui/ChangesWindow.tsx` too (pull request 1088).
+- **Questions waiting for him:** none yet.
+- **Work files:** `D:/raptor-work/669/` · **Rulings:** none yet · **Next chat number:** 670, or the next free one by the live titles (D1744) · **Model:** Opus 5.6, high
+<!-- /now -->
+
 <!-- now:claude/holiday-warning-623 -->
 ### CHAT 660 (after 652, 651, 639, 636, 633, 623) — the holiday warning, pull request 1092: the layout redesigned, his D4748 built; a short walk and the reads next — written 30 Dec 26, 02:12 (the last walk and read done; the chat compacted at about 02:08) — verify before use
 - **WHERE IT STANDS.** A fresh Fable's redesign (D4340), whole with its second answer: `raptor-port/docs/superpowers/plans/2026-12-29-holiday-form-window-design.md`. One cause: the style asked the SCREEN what only the form's own window knows. **Built in `ac17446f7b`, red first** (its section 3 and FB-9b): the browser keeps the scroll bar's room beside the form at every width; how much may be said on a low screen goes by the room the form's own window leaves, never under one whole line. Measured (`D:/raptor-work/660/look/narrow1.txt`): Save moves 0.0 at 620, 500 and 640 wide; a phone on its side dragged to 180 keeps 45 px of form. Green: 245 unit tests on GitHub, 11 browser tests of the form and the event window here, the code check. `main` is in (30 Dec, 00:50, pull request 1100 with it). 1092 is a DRAFT (quick checks). Nothing merges without his "merge live".
