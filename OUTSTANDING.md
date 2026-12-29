@@ -367,6 +367,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [OIL-DECISION-NAME] — "What this day earns · changed" in "To go out" names nobody, even where one press on the OIL Earn page did it.
 - [WAITING-NAMES-RARE] — "To go out" names the wrong person, or says "earlier", in a few rare orders of presses: things that look alike, rows an older version brought back.
 - [REFILED-READS-PENDING] — a meeting deleted from a published day and filed again just the same reads "2 pending" though nothing differs; on the live app too.
+- [PICKER-WEEK-EDGE] — the crew picker does not say that a man is at a meeting across Sunday and Monday; the warning comes once he is on.
 - [APP-PUTS-MEETING-ON] — an amendment can go out without a meeting that was moved away and back, and the app puts it on at once: a change waits that nobody made.
 - [STORE-LIST-PUBLISHED] — a store taken off or renamed in the squadron's Stores list changes days already published, nothing pending; and one renamed, taken off and added back leaves its jets' chips hidden.
 - [PUTBACK-EMPTY-VALUES] — on a published day a box typed and cleared again where there was never anything still says "1 pending" (a Config box, a store chip, an area); older, a job and a check of its own.
@@ -655,6 +656,7 @@ Filed under his D4782: a rare wrong name is written down and mended later. The l
    (`engine/waiting-crowd.test.ts`, `ui/whodid-shelves-random.test.tsx changedCells` follow the same one-way rule), so "none wrong in 53,839 names" does not cover it: put the check right first, seed 123 as a case of its own, each maker used once.
 2. **"Earlier" where one person is plain.** (a) The same In-time or Traffic line on both sides of another, an older version loaded: the whole list tells which went, its group alone does not (`engine/waiting.ts groupsOf`). (b) Two ALL AVAIL that replaced two people, the two put back at the end of the row.
    (c) A person put on the row of a deleted input that a loaded version brought back: the reader asks for another place than the one kept (`engine/canonical.ts inputRowIds`; the Opus's `srcRowIds`). (d) Such a row gone out with AL1, then another plan picked: "on the programme → removed", "earlier" (the host, in the running app, `scripts/handpass/lbp-mends.mjs kept`).
+3. **Words, not a name.** Hunter rejects a Thursday-Friday meeting on published Friday, Saber puts it on Thursday: Friday's line reads "on the programme → on Thursday's programme" beside Hunter, who took it off Friday; Saber chose Thursday. Right about Friday, odd to read (Astra 2's read of the mends).
 **Place:** the next job on "To go out"; high risk (the published record's list). One answer to "whose row is this" for a row an older version brought back would end 2 (c) and its kind.
 
 ### [REFILED-READS-PENDING] A meeting deleted and filed again just the same: "2 pending", nothing differs (found 29 Dec 26, chat 650, by an Opus reader of pull request 1088) — OPEN
@@ -664,6 +666,12 @@ Filed under his D4782: a rare wrong name is written down and mended later. The l
 **Cure, the reader's, its first step tried and green, the rest not built:** in `engine/publish.ts`, the live day read with such a row under the issued row's ids (`asIssuedInputs`), used by `dayDeltaIn`, `dayPendingItemsByUnit`, `engine/validate.ts untouchedKept` and the two `canonicalDiff` calls of `engine/weekctx.ts`; and `engine/overlay.ts landRequests` puts such a landing beside its issued neighbours, as `engine/slots.ts acceptInput` does, or two of one start read "order changed".
 Its code, word for word, and the failing test: `raptor-port/docs/superpowers/briefs/2026-12-29-lookback-published-refiled.txt`.
 **Place:** the next job on the count of a published day; high risk (count, sign-offs, the published record).
+
+### [PICKER-WEEK-EDGE] The crew picker is silent about a meeting on the other side of the week's edge (found 29 Dec 26, chat 650, by Astra 2's read of pull request 1088) — OPEN
+**What happens:** Pixel has an accepted meeting on Monday, 00:30 to 01:30. In the week before, Saber opens the crew list for a Sunday item of 23:30 to 02:00: nothing is said about Pixel. Once he is put on, the warning list tells the clash, once. The same backwards, from Monday to the Sunday before. Older; inside a week the two agree since pull request 1088.
+**Cause:** `raptor-port/src/engine/avail.ts slotBarNow` takes yesterday and tomorrow from the loaded week alone (`DAYS[r.di±1]`); `engine/events.ts collectEvents` goes past its ends with `edgeDate`.
+**Cure, the reader's:** the neighbouring dates by the same `DAYS`, then `edgeDate(CURWEEK, ±1)`, in the commitment checks and in the absence checks of the same function (its lines near 617, 631 and 646); tests for Sunday forward and Monday backward, with a neighbour week that is written and one that is not.
+**Place:** the next job on the crew picker; low harm, for the warning list has it.
 
 ### [APP-PUTS-MEETING-ON] A meeting left out of an amendment comes on by itself as it goes out (found 29 Dec 26, chat 641, by the builder of D4780's names) — OPEN
 **What happens, today's app too:** a published Friday with two plans, Plan B live, and a meeting for Nomad on the programme. Hunter (142's second admin) moves the meeting to Thursday and picks Plan A; Saber (142's

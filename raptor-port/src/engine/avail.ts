@@ -761,8 +761,9 @@ function slotBarNow(id:any,key:any,rules?:any,fromKey?:any){
        midnight shifts so the two cannot disagree across a day boundary either
        (the validator's day.input carries the nx/pv tails). */
     const flying=String(key).indexOf(':')<0;
-    const cand=(dt:any,pred:(x:any)=>boolean)=>inputLinesOn(dt).find((x:any)=>
-      !isAway(x)&&(isPersonal(x.type)||goesOnProg(x))&&inpShow(x,dt)&&x.person===id
+    /* (`beside`: a neighbouring day's, asked undeferred as the validator's midnight tails ask it: its row is no event of this day) */
+    const cand=(dt:any,pred:(x:any)=>boolean,beside?:boolean)=>inputLinesOn(dt).find((x:any)=>
+      !isAway(x)&&(isPersonal(x.type)||goesOnProg(x))&&inpShow(x,dt,undefined,beside)&&x.person===id
       &&!(canWork(x.type)&&!flying)&&pred(x));
     const iHit=(x:any,shift:number)=>{const w2=inpWin(x);
       return !!w2&&overlap(r.slotStart,r.slotEnd,w2[0]+shift,w2[1]+shift);};
@@ -772,13 +773,13 @@ function slotBarNow(id:any,key:any,rules?:any,fromKey?:any){
     const t0=cand(DAYS[r.di].dt,(x:any)=>awayAllDay(x)||iHit(x,0));
     if(t0)return onWord(t0,'');
     const nd=r.slotEnd>1440?DAYS[r.di+1]:null;
-    const t1=!nd?null:cand(nd.dt,(x:any)=>awayAllDay(x)||iHit(x,1440));
+    const t1=!nd?null:cand(nd.dt,(x:any)=>awayAllDay(x)||iHit(x,1440),true);
     if(t1)return onWord(t1,' (tomorrow)');
     const pdv=r.slotStart<0&&r.di>0?DAYS[r.di-1]:null;
-    const t2=!pdv?null:cand(pdv.dt,(x:any)=>awayAllDay(x)||iHit(x,-1440));
+    const t2=!pdv?null:cand(pdv.dt,(x:any)=>awayAllDay(x)||iHit(x,-1440),true);
     if(t2)return onWord(t2,' (yesterday)');
     const pdo=r.di>0?DAYS[r.di-1]:null;
-    const t3=!pdo?null:cand(pdo.dt,(x:any)=>{const w2=inpWin(x);return !!w2&&w2[1]>1440&&iHit(x,-1440);});
+    const t3=!pdo?null:cand(pdo.dt,(x:any)=>{const w2=inpWin(x);return !!w2&&w2[1]>1440&&iHit(x,-1440);},true);
     if(t3)return onWord(t3,' (overnight)');
   }
   /* THE TWO HARD CROSS-DAY RULES, LAST (5 Sep 26 — step 3 of the flagging

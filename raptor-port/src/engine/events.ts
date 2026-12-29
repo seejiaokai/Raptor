@@ -79,7 +79,7 @@ export const inpShow=(inp:any,dt:any,xweek?:any,undeferred?:any)=>{
      LOADED week's live DAYS — it has no idea a non-loaded day even exists,
      so for a pristine snapshot day (no landed ground row of its own to defer
      to) it would silently drop a spanning input's timed window from the
-     seed. The tails (nx/pv, below) never set xweek and keep this dedup. */
+     seed. The tails (nx/pv, below) never set xweek; they ask `undeferred`. */
   if(xweek)return true;
   if(inputFlags(inp))return true;                 // not a timed accepted input
   /* `undeferred` — THE ASK OF A SEAT WITH NO HOURS (D605; Astra's scenario read, F2). The deferral below exists so a
@@ -87,7 +87,7 @@ export const inpShow=(inp:any,dt:any,xweek?:any,undeferred?:any)=>{
      man is also on. A seat with no hours cannot be overlapped by anything, so against it the row can never speak —
      and a whole-day request typed 00:00–23:59 went silent there the moment it was put on the programme, where the
      All day tick (never deferred: its row has no times — inputs.ts inputFlags) kept its voice. buildDay's `whole`
-     list asks with this flag; day.input never does. */
+     list asks with this flag, and its two midnight tails, whose day has no such row; day.input of the day itself never does. */
   if(undeferred)return true;
   /* `inp` is a LINE here — a frozen view of the request (inputs.ts inputLinesOn), never to be written. acceptedDay mints
      an id on a request that has none; one with no id stands on no row (a row is tied to its request BY that id), so the
@@ -592,9 +592,12 @@ export function buildDay(d:any,di:any,nextDt:any,prevDt:any,xweek?:any){
        and a shifted all-day input still spans exactly 1439 minutes, so the
        timedInput filter in validate.ts treats both copies identically. A record
        with no usable window stays uncheckable, exactly as its unshifted copy is.
+       Asked `undeferred`: an accepted meeting speaks as its row on the ROW's day, and
+       tomorrow's rows are no event of today's, so left deferred it was told by nobody
+       (the last read, 29 Dec 26; ui/midnight-inputs.test.tsx).
        `nx` marks the entries as port-only for the parity excision (parity.test.ts)
        and the positive pin in the overnight suite. */
-    if(nextDt!=null)inputLinesOn(nextDt).filter((inp:any)=>inpShow(inp,nextDt)).forEach((inp:any)=>{
+    if(nextDt!=null)inputLinesOn(nextDt).filter((inp:any)=>inpShow(inp,nextDt,undefined,true)).forEach((inp:any)=>{
       const m=mapInp(inp); if(m.s==null||m.e==null)return;
       input.push({...m,s:m.s+1440,e:m.e+1440,nx:true});
     });
@@ -616,7 +619,7 @@ export function buildDay(d:any,di:any,nextDt:any,prevDt:any,xweek?:any){
        ordinary daytime sortie can never match one of these — its window never
        goes negative — so this adds no warning to any day that did not earn one.
        `pv` marks them port-only for the parity excision, as `nx` does. */
-    if(prevDt!=null)inputLinesOn(prevDt).filter((inp:any)=>inpShow(inp,prevDt)).forEach((inp:any)=>{
+    if(prevDt!=null)inputLinesOn(prevDt).filter((inp:any)=>inpShow(inp,prevDt,undefined,true)).forEach((inp:any)=>{
       const m=mapInp(inp); if(m.s==null||m.e==null)return;
       input.push({...m,s:m.s-1440,e:m.e-1440,pv:true});
     });

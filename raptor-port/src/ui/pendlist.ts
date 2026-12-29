@@ -423,7 +423,8 @@ function inputEdit(
   if (before !== after && (!was || id !== oldId)) {
     found.push(h.get(placeKey('day', after ? oldId : id), after ? '' : '1'))
   }
-  if (whole && (was?.acc || '') !== (now.acc || '')) {
+  /* (accepted then and now, but its row came to this day or left it: put on a day again is a filing of its own) */
+  if (whole && ((was?.acc || '') !== (now.acc || '') || (was && (it.kind === 'add' || it.kind === 'delete')))) {
     found.push(h.get(placeKey('input', id, 'filed'), now.acc || ''))
   }
 

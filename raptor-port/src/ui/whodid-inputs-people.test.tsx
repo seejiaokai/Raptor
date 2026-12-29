@@ -182,6 +182,13 @@ describe('a meeting of several days', () => {
     const now = () => [dayShownPendCount(FRI), said().map(l => [l.who, /Conflict/.test(l.what)])]
     expect(now(), JSON.stringify(said())).toEqual([1, [['Hunter', false]]]); as('saber', 9); await plan(a); expect(now()).toEqual([1, [['Hunter', false]]])
   })
+  /* one line, two parts, by two people: the newest is named (the read of the mends, 29 Dec 26) */
+  it.each([['Friday', 'Thursday', FRI, 3, 'move last'], ['Thursday', 'Friday', 3, FRI, 'move last'], ['Friday', 'Thursday', FRI, 3, 'time last'], ['Thursday', 'Friday', 3, FRI, 'time last']] as const)('its row moved from %s to %s and its time changed (%#): whoever did the last of the two', async (_f, _t, from, to, last) => {
+    plainDay(); as('saber', 7); await file(['badger']); await save({ start: '2026-07-16', end: '2026-07-17' }); if (!rows(from)) { await accept('x'); await put(from) }
+    const { a } = await two(); await publish(); const move = async () => { await accept('x'); await put(to) }, time = () => save({ sTime: '09:10' })
+    as('hunter', 8); await (last === 'move last' ? time() : move()); as('saber', 10); await (last === 'move last' ? move() : time())
+    one(/Review/, 'Saber'); expect(said()).toHaveLength(1); as('hunter', 11); await plan(a); one(/Review/, 'Saber')
+  })
   it('…and a true conflict on the day that keeps no row still warns', async () => {
     plainDay(); as('saber', 7); await file(['badger']); await save({ start: '2026-07-16', end: '2026-07-17' }); if (!rows(3)) { await accept('x'); await put(3) }
     await seat(`a:${FRI}.2.0`, 'badger'); await save({ sTime: '10:00', eTime: '11:00' }); await publish()
