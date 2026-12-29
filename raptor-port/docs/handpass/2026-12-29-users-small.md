@@ -57,6 +57,16 @@ One Astra and one fresh Opus, blind to each other and to the walk (medium risk),
 | 2: a name pressed beside the open Filter, then where the panel was: the person above opens instead | the same; now the man pressed opens, 3 of 3 |
 | 3: "Cancel" one pixel above the window's foot needs a second press | true, and left: the check wants proof all round the place; one more press |
 
+**The Filter's guard read,** by a fresh Astra and a fresh Opus, blind (`report-USERS4-ASTRA.md`, `report-USERS4-OPUS.md`): nobody refused, opened, archived or deleted by a second press; two presses eaten that should be heard, both pressed in the app, both made by this fix. **NOT YET CURED: a fix that failed once goes to a fresh Fable's redesign (D4340), this branch's next step, before its pull request.**
+
+| Find | Pressed |
+|---|---|
+| both readers: a word in the search box double-clicked while the Filter's panel is open is not picked; what is typed next lands inside it | "ran", then "x": "raxn"; with the panel shut the word is picked and replaced |
+| Astra: the panel left open, Squadrons reached by the keys, a click just beside "+ New squadron" and at once on it: the form stays shut | so; with the panel shut it opens |
+| Opus: no test holds "the name pressed twice folds him" with the panel open, nor three smaller lines | its tests: `read-USERS4-OPUS/raptor-port/src/zz-644-USERS4-OPUS/` |
+
+**Checks on the code as it stands** (`f567118426`): `e2e/users-fit.spec.ts` 42 of 42; 15 unit files the page reaches, all green; types 0, the code check no new finding, the document check 0. The full suite has not run: that is GitHub's, on this branch's pull request.
+
 **A browser test that fails on his PC only:** `e2e/msq-s2-u6-band.spec.ts`, "F3 Page Up during a jump's run", both forms: it fails here the same with this job taken out, and passed on GitHub on 1099's last commit, on which this branch stands. GitHub's full check of this branch's own pull request settles it.
 
 ## Not walked, and why
