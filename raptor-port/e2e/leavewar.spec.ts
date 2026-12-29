@@ -4829,6 +4829,31 @@ test('the Holidays form under Off day: "Saved" and a refusal come and go, the da
   await expect(tid('hol-err')).toHaveCount(0); expect(await moved(still), 'the refusal gone').toBe(false)
 })
 
+/* A COMPUTER'S SCROLL BAR TAKES ROOM, which a test browser hides (29 Dec 26): the amber box makes the form longer than the window, the bar came with it, and Save slid
+   15 px to the left, the dates 4 to 6 (his D4741: nothing moves; his ruling, ask him before changing). The form keeps its own width, the bar's room beside it */
+test('the Holidays form on a computer whose scroll bars take room: the bar comes with the amber box, and no date, box or button moves sideways', async ({ baseURL }) => {
+  test.skip(isPhone(), 'a phone\'s bars float')
+  const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] })
+  try {
+    const page = await (await browser.newContext({ baseURL, viewport: { width: 1536, height: 864 } })).newPage()
+    await openLeaveWar(page); await lwRole(page, 'admin'); await raptorRole(page, 'admin')
+    const tid = (id: string) => page.locator(`[data-testid="${id}"]`)
+    await tid('settings-open').click(); await tid('settings-days').click()
+    if (await tid('days-tab-holidays').count()) await tid('days-tab-holidays').click()
+    await tid('hol-add').click()
+    for (let i = 0; i < 40 && !(await tid('holcal-day-2028-01-04').count()); i++) await tid('holcal-next').click()
+    const at = () => page.evaluate(() => ['holcal-day-2028-01-03', 'holcal-day-2028-01-09', 'hol-short', 'hol-cancel', 'hol-save'].flatMap(id => { const b = document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect(); return [b.left, b.right, b.top] }))
+    const body = () => page.evaluate(() => { const b = document.querySelector<HTMLElement>('[data-testid="win-holiday"] .win-body')!; return { bar: b.offsetWidth - b.clientWidth > 0, sideways: b.scrollWidth - b.clientWidth } })
+    await tid('holcal-day-2028-01-04').click()
+    const still = await at()
+    expect(await body(), 'no bar yet').toEqual({ bar: false, sideways: 0 })
+    await tid('hol-save').click(); await expect(tid('hol-waiting')).toBeVisible()
+    expect(await body(), 'the premise: the amber box brings a bar that takes room, and nothing slides sideways').toEqual({ bar: true, sideways: 0 })
+    const moves = (await at()).map((v, k) => Math.round(v - still[k]!))
+    expect(moves, 'moved by').toEqual(moves.map(() => 0))
+  } finally { await browser.close() }
+})
+
 /* THE LEAVE WAR'S EVENT WINDOW, THE OTHER DOOR (his D4742): no gap before the line has shown; from then on its room is kept, so the date and Save under the finger hold
    their pixel as it comes and goes, on a phone's short screen too, where the window is as tall as it can be */
 test('the event window: no gap before a published day is named, and the dates and Save on the same pixel as the line comes and goes', async ({ page }) => {

@@ -182,6 +182,12 @@
 /* the form's buttons stay in sight at its foot: the body scrolls under them (a calendar makes the form taller than a
    short phone) */
 .holwin .win-body{padding-bottom:0}
+/* A COMPUTER'S SCROLL BAR TAKES ROOM: it came with the amber box and pushed Save 15px to the left, the dates 4 to 6 (29 Dec 26; his D4741, nothing moves). The form
+   keeps one width, the window's 378 inside less 12 at its left and the bar's 15 at its right, so the bar comes and goes in the margin beside it */
+@media (min-width:621px) and (hover:hover) and (pointer:fine){
+  .holwin .win-body{padding-right:0}
+  .holwin .hol-form{width:351px;max-width:100%}
+}
 .holwin .hol-acts{margin-top:0;padding:10px 0 12px;border-top:1px solid var(--edge)}
 .holwin .hol-room:not(:empty) + .hol-acts{border-top-color:transparent}
 .holwin .hol-acts .abtn.danger{min-width:76px}
