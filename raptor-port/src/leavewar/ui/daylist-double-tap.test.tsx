@@ -36,8 +36,10 @@ beforeEach(() => {
   })
 })
 let busy = 0
-/* a page slow to draw what the press brought: its clock moves on, and no timer or frame of it runs meanwhile */
-const slow = () => { if (busy) { ahead += busy; vi.setSystemTime(Date.now() + busy) } }
+/* the page held up: its clock moves on, and no timer or frame of it runs meanwhile */
+const held = (ms: number) => { ahead += ms; vi.setSystemTime(Date.now() + ms) }
+/* a page slow to draw what the press brought */
+const slow = () => { if (busy) held(busy) }
 window.addEventListener('click', slow, true)
 afterEach(() => { busy = 0; resetAnswerTwin(); cleanup(); stashDrop(BAD); vi.useRealTimers(); Object.defineProperty(Event.prototype, 'timeStamp', stamp) })
 
@@ -45,12 +47,13 @@ const el = (id: string) => screen.getByTestId(id), has = (id: string) => screen.
 const find = (name: string) => leaveInputsAt(R, D).find(r => String(r.remarks) === name) as any
 const wait = (ms: number) => act(async () => { vi.advanceTimersByTime(ms) })
 /* a press as a browser sends it, all at one spot unless told */
-const tap = (at: Element, x = 300, y = 700, kind = 'mouse') => {
+const press = (at: Element, x = 300, y = 700, kind = 'mouse') => {
   const ev = { bubbles: true, cancelable: true, pointerId: 1, pointerType: kind, isPrimary: true, button: 0, clientX: x, clientY: y }
   act(() => { at.dispatchEvent(new PointerEvent('pointerdown', ev)) })
   act(() => { at.dispatchEvent(new PointerEvent('pointerup', ev)) })
-  act(() => { at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, button: 0, clientX: x, clientY: y })) })
 }
+const clicked = (at: Element, x = 300, y = 700) => act(() => { at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, button: 0, clientX: x, clientY: y })) })
+const tap = (at: Element, x = 300, y = 700, kind = 'mouse') => { press(at, x, y, kind); clicked(at, x, y) }
 function leave(name: string, s: number, e: number) {
   /* (approved on an empty day, then given its day and its hours: a second leave of one morning is made on the Inputs page) */
   expect(placeApproved([{ personId: R, date: '2026-07-29' }], 'LL', { remarks: name }).approved).toBe(1)
@@ -126,14 +129,34 @@ describe('the second tap of a double tap presses nothing on what took the list�
     expect(onDay()).toEqual(['refused Dentist'])
     expect(has('bid-picker'), 'and the window is still there').toBe(true)
   })
+  /* WHERE THE HALF SECOND BEGINS: when the window can be seen (ui/AskCard.tsx eatAnswerTwin). In both, the second tap is 0.65 s after the lift or
+     the click: a half second begun at either is over by then */
+  it('…a finger\'s click heard 0.3 s after its lift, the page\'s timers running on between: counted from the window, not the lift', async () => {
+    beside()
+    press(button('Bank', 'delete'), 300, 700, 'touch')
+    await wait(300)
+    clicked(button('Bank', 'delete'))
+    expect([has('daylist'), has('bid-picker')], 'the one-day window came in its place').toEqual([false, true])
+    await wait(350)
+    tap(el('bid-CCL'), 302, 701, 'touch')
+    expect(onDay()).toEqual(['refused Dentist'])
+  })
+  it.each(['mouse', 'touch'])('…the window put up at once and first drawn 0.3 s later (%s): counted from that frame', async kind => {
+    beside()
+    tap(button('Bank', 'delete'), 300, 700, kind)
+    expect([has('daylist'), has('bid-picker')], 'the one-day window came in its place').toEqual([false, true])
+    held(300)
+    await wait(350)
+    tap(el('bid-CCL'), 302, 701, kind)
+    expect(onDay()).toEqual(['refused Dentist'])
+  })
   /* THE SECOND FINGER DOWN BEFORE THE FIRST TAP'S CLICK IS HEARD (the cause read of 29 Dec 26, chat 648; ui/presses.ts): a finger's click is made
      only once the page has answered its touch, so on a busy phone the second press is heard, down on "Delete", before the first click takes the
      list away. The newest press was asked whether it had let go: it had not, nothing was armed, and its click placed leave. */
-  it('"Delete", the second finger down on it before the first tap\'s click is heard: its lift and its click fall on the window come under it and place nothing', () => {
+  it('"Delete", the second finger down on it before the first tap\'s click is heard: its lift and its click fall on the window come under it and place nothing', async () => {
     beside()
     const del = button('Bank', 'delete')
     const f = (id: number) => ({ bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', isPrimary: true, button: 0, clientX: 300, clientY: 700 })
-    const clicked = (at: Element) => act(() => { at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, button: 0, clientX: 300, clientY: 700 })) })
     act(() => { del.dispatchEvent(new PointerEvent('pointerdown', f(2))) }); act(() => { del.dispatchEvent(new PointerEvent('pointerup', f(2))) })
     act(() => { del.dispatchEvent(new PointerEvent('pointerdown', f(3))) })
     clicked(del)
@@ -143,9 +166,10 @@ describe('the second tap of a double tap presses nothing on what took the list�
     clicked(el('bid-CCL'))
     expect(onDay()).toEqual(['refused Dentist'])
     expect(has('bid-picker'), 'and the window is still there').toBe(true)
-    /* …and a third at once, as "Refuse" tapped three times (25 Dec 26): made as the window came, by the browser's stamp, however long this machine
-       took over the lines above (a loaded one took more than the half second, and the press was then rightly his own) */
+    /* …and a third at once, as "Refuse" tapped three times (25 Dec 26): made as the window came, by the browser's stamp, and heard 0.65 s later: the
+       half second is asked of when it was made, never of when the page heard it */
     const made = (type: string) => Object.defineProperty(new PointerEvent(type, f(4)), 'timeStamp', { value: came })
+    await wait(650)
     act(() => { el('bid-CCL').dispatchEvent(made('pointerdown')) }); act(() => { el('bid-CCL').dispatchEvent(made('pointerup')) })
     clicked(el('bid-CCL'))
     expect(onDay(), 'the third').toEqual(['refused Dentist'])
