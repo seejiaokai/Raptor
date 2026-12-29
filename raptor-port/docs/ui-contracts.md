@@ -5785,7 +5785,7 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
   and is taken off, or put in, by that save reads the OIL on his one line. The amount is never said, and a document tells nobody. Silent: the answers given in the
   list that opens BY ITSELF as a day is made a holiday, or a version or a plan is loaded back (D781, D818, D865) — its opener marks it (`ui/pops.ts OILLIST`
   `quiet`), its save notes its inputs on the running command (`state/notices.ts noteQuietOil`); the same list opened from the bell or a sign-off box tells, and so does
-  an input opened from it and answered in its own window. Also silent, his to answer: a Yes ended by a scheduler's "information only" mark. One pure function decides
+  an input opened from it and answered in its own window. Also silent until [INFO-ONLY-BELL] is built (his D4763): a Yes ended by a scheduler's "information only" mark, and one that earns again when it is taken off. One pure function decides
   (`state/notices.ts oilTold`), so every door that writes an answer tells by it. A tap opens the input. Pins:
   `state/sharedinput-keeps-bell.test.ts`, `ui/oilanswer-told.test.tsx`.
 - **ALL AVAIL is never counted as a person (his D4668; built 28 Dec 26):** where a line would name three or more put in or taken
