@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 /* FOR HALF A SECOND AFTER A PRESS BESIDE THE FILTER'S OPEN PANEL HAS SHUT IT, A PRESS AT THE SAME SPOT PRESSES NOTHING, WHATEVER STANDS THERE
    (Admin → Users; his D4811, 30 Dec 26). Its edges, what ends it, and each road by which two blind readers of the build before it got a quick second
-   press through, or had an ordinary one held back (Astra's four finds and the Opus's one, 30 Dec 26; each seen failing first). What the closing
+   press through, or had an ordinary one held back (Astra's four finds and the Opus's one, 30 Dec 26; each seen failing first). THE LAST PART: the roads of
+   the second pair of readers, of the build after that one, and of the Fable that redesigned it the same night (ui/UsersFilter.tsx, over `shut`). What the closing
    press itself does: users-filter-closing.test.tsx. jsdom lays nothing out, so the controls are handed their places; each press is sent as a
    browser sends it. */
 import { act, fireEvent } from '@testing-library/react'
@@ -9,6 +10,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useMsqWorld, PID, signInAs } from '../test-support/msq-world'
 import { $, app, goAdmin, guardTeardown, press as kitPress, tid, typeIn } from '../test-support/msq-guard-testkit'
 import { ACCESS_REQS, accountOfPid, requestAccess } from '../state/accounts'
+import { archivePerson } from '../leavewar/sync'
+import { UNIT } from '../engine/unitview'
 
 useMsqWorld()
 const pointed = document.elementFromPoint
@@ -47,20 +50,33 @@ async function down(x: number, y: number, h: How = {}) {
   const el = document.elementFromPoint(x, y)!, m = (t: string) => new MouseEvent(t, { bubbles: true, cancelable: true, clientX: x, clientY: y, button: h.button ?? 0, detail: 1 })
   let heard = false
   await act(async () => { heard = el.dispatchEvent(new PointerEvent('pointerdown', point(x, y, h))); if (heard && (h.type ?? 'mouse') === 'mouse') el.dispatchEvent(m('mousedown')) })
-  /* `late`: the page hears the let-go so many ms after it was made */
-  const lift = async (late = 0) => {
+  /* what a browser makes of a finger's tap once the page has answered its touch: its mouse press, its release, its click, on `to`. `named`: the click
+     carries the finger's number (Chromium, his iPhone), or none (the copy of Safari). Told: was the mouse press let be, was the click heard there */
+  const tap = async (to: Element = el, named = true) => {
+    const got = { down: true, click: false }, hear = () => { got.click = true }
+    to.addEventListener('click', hear)
+    await act(async () => {
+      got.down = to.dispatchEvent(m('mousedown')); to.dispatchEvent(m('mouseup'))
+      to.dispatchEvent(named ? new PointerEvent('click', { ...point(x, y, h), detail: 1 }) : m('click'))
+    })
+    to.removeEventListener('click', hear)
+    return got
+  }
+  /* `late`: the page hears the let-go so many ms after it was made. `busy`: a finger's tap whose click is still to come (`tap`); told: will it make one? */
+  const lift = async (late = 0, busy = false) => {
     const up = new PointerEvent('pointerup', point(x, y, h)), made = performance.now()
     Object.defineProperty(up, 'timeStamp', { value: made })
     if (late) await later(late)
+    let ok = heard
     await act(async () => {
       el.dispatchEvent(up)
-      let ok = heard
       if ((h.type ?? 'mouse') === 'mouse') { if (heard) el.dispatchEvent(m('mouseup')); ok = true }
       else ok = el.dispatchEvent(new Event('touchend', { bubbles: true, cancelable: true }))
-      if (ok) el.dispatchEvent(h.button ? m('auxclick') : new PointerEvent('click', { ...point(x, y, h), detail: 1 }))
+      if (ok && !busy) el.dispatchEvent(h.button ? m('auxclick') : new PointerEvent('click', { ...point(x, y, h), detail: 1 }))
     })
+    return ok
   }
-  return { heard, lift }
+  return { heard, lift, tap }
 }
 /* a whole press, let go at once: no time passes by it */
 const press = async (x: number, y: number, h: How = {}) => { const p = await down(x, y, h); await p.lift(); return p.heard }
@@ -239,4 +255,100 @@ it('the wheel turned between the two brings “Suspend” from behind the panel 
   expect(document.elementFromPoint(584, 355), 'premise: come to the spot').toBe(suspend())
   await press(584, 355); expect(active()).toBe(true)
   await later(700); await press(584, 355); expect(active(), 'a press of its own').toBe(false)
+})
+
+/* THE HALF SECOND IS KEPT ON THE CLOSING PRESS ITSELF. In the build before, three listeners handed it on, each in a place shared with the page's other
+   guards, and each road below ended, took over or came before one of them */
+const BUTTON: Box = [() => $('#accFilter'), 838, 69, 92, 36]
+const active = () => accountOfPid(PID.ranger)?.on !== false
+describe('a press elsewhere between two at the spot, on a control with a guard of its own, ends nothing (both readers)', () => {
+  const SUSPEND: Box = [() => $('#accEdOnOff'), 532, 400, 80, 36]
+  it.each(['mouse', 'touch'] as const)('“Archived” folded between: “Suspend” in plain sight presses nothing, by a %s', async type => {
+    await app('saber'); await act(async () => { expect(archivePerson(PID.hunter).bad).toBeNull() }); await goAdmin()
+    const head = () => $('#accArchToggle'), folded = () => head()?.getAttribute('aria-expanded')
+    await kitPress(head(), 'Archived'); await kitPress(name(PID.ranger), 'his row'); await filterOpen(); expect(folded(), 'premise').toBe('true')
+    place(PANEL, SUSPEND, [head, 465, 600, 386, 32]); clock()
+    await press(570, 418, { type }); expect([panel(), active()]).toEqual([null, true]); await later(160)
+    expect(await press(500, 615, { type }), 'elsewhere').toBe(true); expect(folded()).toBe('false'); await later(160)
+    await press(570, 418, { type }); expect(active(), '320 ms after the closing press').toBe(true); await later(181)
+    await press(570, 418, { type }); expect(active(), 'half a second on, a press of its own').toBe(false)
+  })
+  it('“+ Add a person” between: the name presses nothing', async () => {
+    await start(); place(PANEL, NAME, [() => $('#accAddOpen'), 300, 69, 120, 36]); await shut(); await later(130)
+    expect(await press(350, 85)).toBe(true); expect($('#accAdd'), 'premise: the form').not.toBeNull(); await later(130)
+    expect(await press(600, 400)).toBe(false); expect(openRow()).toBeNull()
+  })
+  it.each([[350, 1], [650, 0]])('another “Refuse” between: the first, pressed again %i ms on, leaves %i waiting', async (ms, left) => {
+    for (const cs of ['first', 'second']) { signInAs(cs + '@mail'); expect(requestAccess({ cs, ini: 'NF', seat: 'FCP', cat: 'C' }, 'u142')).toBeNull() }
+    await app('saber'); await goAdmin(); await filterOpen()
+    const refuse = (i: number) => () => document.querySelectorAll('#admWaiting [data-decline]')[i] ?? null, top = refuse(0)()!.getAttribute('data-decline')
+    place(PANEL, [refuse(0), 1000, 176, 70, 28], [refuse(1), 1000, 226, 70, 28]); clock()
+    await press(1030, 190); expect([panel(), ACCESS_REQS.length]).toEqual([null, 2]); await later(160)
+    await press(1030, 240); expect(ACCESS_REQS.map(r => r.id), 'the lower alone refused').toEqual([top]); await later(ms - 160)
+    await press(1030, 190); expect(ACCESS_REQS.length).toBe(left)
+  })
+})
+describe('no other pointer, and no let-go lost, changes when it runs', () => {
+  it('a finger’s tap elsewhere while the button that closed it is still held (Astra)', async () => {
+    await start(); const p = await down(600, 400); expect(panel()).toBeNull(); await later(150)
+    expect(await press(300, 700, { type: 'touch' })).toBe(true); await later(120); await p.lift(); await later(160)
+    expect(await press(600, 400), '160 ms after its own let-go').toBe(false); expect(openRow()).toBeNull(); await later(341)
+    expect(await press(600, 400)).toBe(true); expect(openRow()).toBe(PID.ranger)
+  })
+  it('the let-go never heard: a press there within half a second of its going down presses nothing; after it, heard', async () => {
+    await start(); const p = await down(600, 400); expect([p.heard, panel()]).toEqual([false, null]); await later(300)
+    expect(await press(600, 400), 'at 300').toBe(false); await later(201)
+    expect(await press(600, 400), 'at 501').toBe(true); expect(openRow()).toBe(PID.ranger)
+  })
+})
+describe('the panel opened again within it', () => {
+  it('a press at the old spot shuts it and presses nothing, and is a closing press too (Astra)', async () => {
+    await start(NAME); place(PANEL, NAME, BUTTON); await shut(); await later(100)
+    expect(await press(880, 87), 'the button').toBe(true); expect(panel(), 'premise: open again').not.toBeNull(); await later(100)
+    expect(await press(600, 400), 'at 200').toBe(false); expect([panel(), openRow()]).toEqual([null, null]); await later(400)
+    expect(await press(600, 400), 'at 600: 400 after the second closing press').toBe(false); expect(openRow()).toBeNull(); await later(101)
+    expect(await press(600, 400), 'at 701').toBe(true); expect(openRow()).toBe(PID.ranger)
+  })
+  it('shut at another spot: both press nothing, each until its own half second is over', async () => {
+    await start(NAME); place(PANEL, NAME, BUTTON); await shut(); await later(100)
+    await press(880, 87); expect(panel(), 'premise: open again').not.toBeNull(); await later(100)
+    expect(await press(300, 700), 'the other, at 200: only shuts it').toBe(false); expect(panel()).toBeNull(); await later(100)
+    expect([await press(600, 400), await press(300, 700)], 'both at 300').toEqual([false, false]); expect(openRow()).toBeNull(); await later(201)
+    expect(await press(300, 700), 'the other, 301 after its own').toBe(false)
+    expect(await press(600, 400), 'the first, at 501').toBe(true); expect(openRow()).toBe(PID.ranger)
+  })
+})
+/* (his words, "for about half a second after, a press at the same spot presses nothing either", name no page: one more press, for a man who made four in it) */
+it.each([['another squadron', 430, false], ['another squadron', 650, true], ['Squadrons and back', 430, false], ['Squadrons and back', 650, true]] as const)('%s between: the spot, pressed at %i ms: heard %s', async (where, ms, heard) => {
+  await app('saber'); await goAdmin(); await filterOpen()
+  const cat = (t: string) => () => [...document.querySelectorAll('.adm-cat')].find(el => el.textContent?.startsWith(t)) ?? null, type = 'touch' as const
+  place(PANEL, [() => $('#admUsers.on #accAddOpen'), 950, 80, 130, 40], [() => $('#sqnMenu .sqm-row[data-unit="u149"]'), 20, 120, 200, 40], [() => $('#sqnMenuBtn'), 20, 10, 100, 40],
+    [cat('Users'), 20, 300, 200, 40], [cat('Squadrons'), 20, 400, 200, 40]); clock()
+  await press(1020, 100, { type }); expect(panel()).toBeNull(); await later(125)
+  if (where === 'another squadron') { await press(60, 30, { type }); await later(125); await press(85, 140, { type }); expect(UNIT, 'premise').toBe('u149') }
+  else { await press(60, 420, { type }); expect($('#admSquadrons.on'), 'premise').not.toBeNull(); await later(125); await press(60, 320, { type }) }
+  await later(ms - 250); expect($('#admUsers.on #accAddOpen'), 'premise: Users').not.toBeNull()
+  expect(await press(1020, 100, { type })).toBe(heard); expect(!!$('#accAddCancel'), 'the form').toBe(heard)
+})
+describe('“one anywhere else works as usual”: what the eaten press hears of a press made elsewhere since is that press’s own', () => {
+  it.each([true, false])('a tap on the search box whose mouse press and click come after a third tap, at the spot (the click carries its number: %s) (Astra)', async named => {
+    const find = () => $('#accFind')
+    await start(NAME); place(PANEL, NAME, [find, 465, 69, 365, 36]); await shut({ type: 'touch' }); await later(130)
+    const two = await down(500, 87, { type: 'touch' }); expect(two.heard).toBe(true); expect(await two.lift(0, true), 'it will make a click').toBe(true); await later(150)
+    expect(await press(600, 400, { type: 'touch' }), 'the spot').toBe(false)
+    expect(await two.tap(find()!, named), 'the box takes the keys, and hears its click').toEqual({ down: true, click: true }); expect(openRow()).toBeNull()
+  })
+  it('a mouse button gone down on another name since, let go after a tap at the spot: that name opens', async () => {
+    await start(NAME); place(PANEL, NAME, [() => name(PID.hunter), 465, 560, 386, 36]); await shut({ type: 'touch' }); await later(100)
+    const m = await down(500, 578); expect(m.heard).toBe(true); await later(100)
+    expect(await press(600, 400, { type: 'touch' }), 'the spot').toBe(false); await later(50)
+    await m.lift(); expect(openRow()).toBe(PID.hunter)
+  })
+  it('but of a tap made BEFORE the closing one, nothing: a tick’s late click, handed to the name the panel covered, opens nobody', async () => {
+    const chip = () => $('#accFilterPanel [data-ftick="role:member"]')
+    await start(NAME); place([chip, 580, 300, 60, 28], PANEL, [() => name(PID.ranger), 465, 290, 386, 50])
+    const tick = await down(600, 314, { type: 'touch' }); expect(tick.heard).toBe(true); await tick.lift(0, true); await later(120)
+    expect(await press(300, 700, { type: 'touch' }), 'beside: only shuts it').toBe(false); expect(panel()).toBeNull()
+    await tick.tap(name(PID.ranger)!); expect(openRow()).toBeNull()
+  })
 })

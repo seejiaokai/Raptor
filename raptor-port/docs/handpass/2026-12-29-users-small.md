@@ -176,7 +176,32 @@ Two more changed without a new answer: the keys going back to the Filter button 
 
 **Checks:** 26 test files, 590 tests, passed (run 52590684041: the page's own, the presses, every question card's); 24 more, 1061 tests, passed, 1 skipped by its own condition (run 52590801143: every other file that opens the Filter or uses the same guard, the Leave War's three among them); types and the build, no error; the code check, no new finding; `e2e/users-fit.spec.ts` "greyed name beside", phone and desktop, 2 passed on his PC. Pictures: `D:/raptor-work/667/pics/` (`suspend-before-2-after.png` beside `suspend-new-2-after.png`; `card-…`; `2a-…`).
 
-**Left as it is, each beside the rule's edge:** another press inside the half second that sets a guard of its own (a row's "Cancel", 24 pixels or more away) takes the place of this one, so a third at the first spot is judged by that guard instead; a closing press that slides is counted from where it went down.
+**Left as it was in that build:** a closing press that slides is counted from where it went down.
+
+**That build read** (chat 667, 30 Dec 26) by a fresh Astra and a fresh Opus, blind (`D:/raptor-work/667/report-USERS8-ASTRA.md`: may go live after repairs; `report-USERS8-OPUS.md`: once its one is fixed). Every find run again by the host on the unchanged code, failing as said.
+
+| Find | Who | Outcome |
+|---|---|---|
+| Inside the half second a press elsewhere, on a control with a guard of its own ("Archived", "+ Add a person", another "Refuse"), throws the Filter's away: a third press back at the spot suspends, opens or refuses | both; the builder had named it | real; **cured** |
+| A finger's tap while the mouse button that closed the panel is still held: no half second starts | Astra | real; **cured** |
+| A tap elsewhere whose click comes late on a busy phone is lost to the next press at the spot | Astra | real; **cured** |
+| The Filter opened again inside it, the old spot pressed: the panel stays open | Astra | real, pressed on the copy of Safari and on a desktop's build before; **cured** |
+| Users left and come back to, or 149 picked, inside it: the spot presses nothing | Astra, as a question of scope | his words name no page: kept, now pinned |
+| `e2e/users-fit.spec.ts` looks only after both presses | Astra | a single press is now looked at first |
+
+**The same fault after a fix, so no patch: a fresh Fable's redesign** (D4340; `D:/raptor-work/667/report-REDESIGN-FABLE.md`). Its cause: the half second was three listeners handed on by one another, each in a place shared with the page's other guards. **Built by the host, tests first:** one mark on the closing press itself, in the app's record of presses, asked for in one listener of the Filter's own (`ui/UsersFilter.tsx`), no timer; `eatAnswerTwin` is again to the letter what it was before the half second, `eatPressesThere` gone; `swallowRest` hears, for the Filter alone, what belongs to another press made since; `ui/presses.ts` notes whose a tap's mouse press is, and lists the presses before one. 17 tests more (`ui/users-filter-half-second.test.tsx`, now 52): 11 of them failed on the build before, all pass.
+
+| Pressed by the host in the running app, the third press 24 to 280 ms after the closing let-go | The build before | This build |
+|---|---|---|
+| Hunter's name, "+ Add a person" (a desktop) or another name (the copy of Safari), Hunter's name, 3 tries each | - | the middle one acts, Hunter not opened: 6 of 6 |
+| Hunter's name, the Filter button, Hunter's name, 3 tries each | the panel left open, 3 of 3 (Safari's copy) | shut, nobody opened, 6 of 6; later he opens |
+| Ranger's "Suspend" under the panel, the wheel between, 74, 155 and 235 ms | suspended (the build before last) | not suspended; pressed later, suspended |
+| "Discard what you typed?" raised by the keys over the panel, one press beside both, one at once on "Suspend" | suspended (the build before last) | both shut, not suspended |
+| the builder's nine things again, both sizes | as ruled | as ruled |
+
+On a phone "+ Add a person" is scrolled away with the page's head: the host's first script pressed it there, off the screen, and read three false faults; the script's, not the app's.
+
+**Checks:** the build and types, no error; the code check, no new finding; GitHub's wide runs of the files that use this code: under way as this is written; `e2e/users-fit.spec.ts` "greyed name beside", phone and desktop, 2 passed on his PC.
 
 ## Not walked, and why
 - **The code read's fixes and the Filter's redesign by a walker:** pressed by the host only, above; no fresh walker went over them.

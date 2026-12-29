@@ -15,7 +15,8 @@
      is, and for half a second after it so is a press at the same spot, so what he pressed needs a later press of its own.
    - The line over the list: "Showing 1 of 61 · Clear" — Clear takes every tick off. */
 import { eatPress, onQuestionInFront } from './AskCard'
-import { eatPressesThere, eatSecondPress } from './stoodthere'
+import { eatSecondPress } from './stoodthere'
+import { pressOf, pressesBefore, type Press } from './presses'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { escCloses } from './sheetfocus'
 import { screenBox } from './kbscroll'
@@ -25,6 +26,31 @@ import {
 
 /* the panel's name in the Escape list: an opened row on the page asks it to answer first ((p), his D2396) */
 export const FILTER_ESC = 'accFilterPanel'
+
+/* FOR HALF A SECOND AFTER A PRESS BESIDE THE OPEN PANEL HAS SHUT IT, ITS SPOT PRESSES NOTHING (his D4811). ONE FACT, KEPT ON THE PRESS ITSELF: `shut`
+   marks, in the app's one record of presses (ui/presses.ts), each press that shut the panel so. Nothing else is kept: no listener that lives for the half
+   second, no timer, no place of its own. Every press that goes down while Users is on his screen is asked of the record (`shutHere`): is it by the same
+   kind of pointer and the same button as a marked press, within 24 px of where that one went down, and no later than half a second after that one's own
+   let-go? The record stamps a let-go by its own pointer's lift alone, so no other finger, button or guard can lose it or put it off.
+   WHY SO (a Fable's redesign, 30 Dec 26, after four mends): the half second was three listeners handed on by one another, each in a place shared with
+   the page's other guards: the eating of the closing press told its let-go, that armed the app's one second-press guard, and that ate the next press.
+   Whatever ended, took over or came before any one of them was a road by which a press got through or was lost: another finger's press before the
+   let-go, a press elsewhere that armed a guard of its own, the panel opened again and listening after the guard.
+   IT ENDS by time alone, asked of the press; or by a key pressed after that press went down (not a held key's repeat): a mark holds only while as many
+   keys have been pressed as when it was made. It never starts where the browser took the press for a scroll (the record forgets that press whole), for
+   the right button, or for a press on a question in front. A let-go the page never heard: only a press within half a second of its going DOWN is surely
+   inside it, and is held back. */
+const HALF_MS = 500, SPOT_PX = 24
+/* each press that shut the panel, and how many keys had been pressed by then */
+const shut = new WeakMap<Press, number>()
+let keys = 0
+if (typeof window !== 'undefined') window.addEventListener('keydown', e => { if (!e.repeat) keys++ }, true)
+/* the press that shut the panel, on whose spot and inside whose half second `e` goes down */
+const shutHere = (e: PointerEvent): Press | undefined => {
+  const now = pressOf(e)
+  return now ? pressesBefore(now).find(p => shut.get(p) === keys && p.kind === now.kind && p.button === now.button
+    && now.down - (p.up ?? p.down) <= HALF_MS && Math.hypot(now.x - p.x, now.y - p.y) < SPOT_PX) : undefined
+}
 function Funnel() {
   return (
     <svg className="od-funnel" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2"
@@ -55,22 +81,36 @@ export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) =
   const [open, setOpen] = useState(false)
   const wrap = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null), panel = useRef<HTMLDivElement>(null)
   if (open && p.away) setOpen(false)
-  /* (the second half of the press that shut it presses nothing the panel covered, where that was its button, and nothing at all, beside it:
-     ui/stoodthere.ts. The right button's has no second half here. A press on a question raised in front by the keys is that question's. Heard on the
-     window, before anything on the page, the top bar's own among it) */
   useEffect(() => {
     if (!open) return
-    const outside = (e: PointerEvent) => {
-      const t = e.target, el = panel.current
-      if (e.isPrimary === false || !el || !(t instanceof Element) || wrap.current?.contains(t)) return
-      if (!onQuestionInFront(t, el)) eatPress(e, e.button === 2 ? undefined : eatPressesThere)
-      if (el.contains(document.activeElement)) btn.current?.focus({ preventScroll: true })
-      setOpen(false)
-    }
-    const off = escCloses(() => panel.current, () => { setOpen(false); btn.current?.focus() }, btn.current, { id: FILTER_ESC })
-    window.addEventListener('pointerdown', outside, true)
-    return () => { window.removeEventListener('pointerdown', outside, true); off() }
+    return escCloses(() => panel.current, () => { setOpen(false); btn.current?.focus() }, btn.current, { id: FILTER_ESC })
   }, [open])
+  /* BOTH HALVES OF THE RULE, ASKED OF EVERY PRESS IN ONE PLACE, while Users is on his screen: so neither can come before the other or be left out.
+     `beside`: the panel is open and the press is outside it: it shuts the panel. `first`: it is on a spot that presses nothing yet (above). Either way
+     it is eaten whole; a press beside starts a half second of its own, but the right button's. (A press on a question raised in front by the keys is that
+     question's: it shuts the panel and is heard. Heard on the window, before anything on the page, the top bar's own among it; a press on a spot that
+     presses nothing goes no further on the window either, so a card or a window come up since never takes it for a press off it. What the eating of that
+     press hears of ANOTHER press made since the first, a tap elsewhere whose click comes late, is that press's own: AskCard.tsx swallowRest.) The second
+     half of a press on the BUTTON that shut it presses nothing the panel covered: ui/stoodthere.ts, below */
+  useEffect(() => {
+    if (p.away) return
+    const press = (e: PointerEvent) => {
+      const t = e.target, el = panel.current
+      if (e.isPrimary === false || !(t instanceof Element)) return
+      const beside = !!el && !wrap.current?.contains(t), first = shutHere(e)
+      if (beside) {
+        if (el.contains(document.activeElement)) btn.current?.focus({ preventScroll: true })
+        setOpen(false)
+      }
+      if (first) e.stopImmediatePropagation()
+      else if (!beside || onQuestionInFront(t, el)) return
+      eatPress(e, first)
+      const now = pressOf(e)
+      if (beside && now && e.button !== 2) shut.set(now, keys)
+    }
+    window.addEventListener('pointerdown', press, true)
+    return () => window.removeEventListener('pointerdown', press, true)
+  }, [p.away])
   /* THE PANEL NO TALLER THAN THE ROOM UNDER ITS OWN TOP (S2's step U6, Pass C2 — its brief's R8; [MSQ-S2-FILTER-CLIPPED];
      the coordinator's answer of 3 Dec 26: "a panel's last tick and 'Clear all' must be reachable without scrolling the page
      under it"): the search row it hangs from is pinned under the top bar (his D3102; the phone's rows, Pass C2), so the page

@@ -179,6 +179,7 @@ function mouse(e: MouseEvent): void {
   if (last?.kind === 'mouse' && last.click !== 'heard' && !last.refused) return
   /* (a finger's the app ate waits for no click, so `owner` passes it over: asked by itself while nothing newer has gone down) */
   const p = owner(e) ?? (last?.eaten && last.click !== 'heard' && away(last, e) <= CLICK_PX ? last : null)
+  if (p) whose.set(e, p)
   if (p?.refused?.(e)) { e.stopPropagation(); e.preventDefault() }
 }
 if (typeof window !== 'undefined') {
@@ -201,6 +202,8 @@ export const pressNow = (): Press | null => now
 export const forgetLastPress = (): void => setNow(null)
 /** how many presses have gone down so far: one numbered at or under it had gone down before this was asked */
 export const pressCount = (): number => count
+/** the presses still on record that went down before `p`, the oldest first */
+export const pressesBefore = (p: Press): Press[] => ring.filter(q => q.n < p.n)
 /** the presses that went down after `p` and still wait for their click, the oldest first */
 export const pressesSince = (p: Press): Press[] => ring.filter(q => q.n > p.n && q.click === 'waits')
 /** its touch was refused, so the browser makes no click of it */

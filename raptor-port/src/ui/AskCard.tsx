@@ -60,14 +60,12 @@ const BLOCKING_QUESTION = '.upconf-pop'
 const REST = ['pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click', 'auxclick', 'dblclick', 'contextmenu'] as const
 const TAIL_MS = 400
 let restOff: (() => void) | null = null
-let restOf: { first: PointerEvent; letGo?: () => void } | null = null
-/* eat the rest of the press that has just begun with `first`; `letGo` is called at its own let-go, and never where the browser took it for a scroll,
-   another press came first or a key went down before it. ONE PRESS MAY BE EATEN TWICE: beside the open Filter with a question card up too, each eats it,
-   and the second eating keeps the first's `letGo` (two blind reads, 30 Dec 26: it was lost, and a quick second press suspended a man) */
-function swallowRest(first: PointerEvent, letGo?: () => void): void {
+/* eat the rest of the press that has just begun with `first`. `since` (the Filter of Admin → Users alone, his D4811: ui/UsersFilter.tsx): what the app's
+   record gives to ANOTHER press, one that went down between `since` and this one and that nothing refused, is that press's own and is heard: its let-go,
+   and its click come late on a busy phone (a tap on a name was lost so, 30 Dec 26). With no `since` nothing is spared, as ever: a press made BEFORE
+   the one eaten was aimed at what that one took away, and its click would land on whatever came under it */
+function swallowRest(first: PointerEvent, since?: Press): void {
   const id = first.pointerId, p = pressOf(first)
-  if (!letGo && restOf?.first === first) letGo = restOf.letGo
-  restOf = { first, letGo }
   restOff?.()
   /* (refused by its own number from here on, however long after the end below its click comes: it pressed what it was only to uncover (D3286). A
      finger's touch end is refused below, so the browser makes no click of it: the next press's is never put down to it) */
@@ -80,11 +78,13 @@ function swallowRest(first: PointerEvent, letGo?: () => void): void {
     if ((e.type === 'click' || e.type === 'auxclick') && m.detail === 0) return
     if (e.type === 'contextmenu' && menuKey && m.button !== 2) { menuKey = false; return }
     menuKey = false
+    const q = since && pressOf(e)
+    if (q && p && q.n > since.n && q.n < p.n && !q.refused) return
     e.stopPropagation()
     /* (a touch's end refused → the browser makes no mouse events and no click for it; a mouse's down → no focus moved, no
        text picked; a click → nothing pressed. touchstart only stopped: refusing it would stop the page from scrolling) */
     if (e.cancelable && e.type !== 'touchstart' && e.type !== 'pointerup') e.preventDefault()
-    if (e.type === 'pointerup' && (e as PointerEvent).pointerId === id && !timer) { timer = window.setTimeout(end, TAIL_MS); letGo?.() }
+    if (e.type === 'pointerup' && (e as PointerEvent).pointerId === id && !timer) timer = window.setTimeout(end, TAIL_MS)
   }
   const down = (e: PointerEvent) => {
     if (e.isPrimary === false) { e.stopPropagation(); if (e.cancelable) e.preventDefault(); return }
@@ -96,7 +96,7 @@ function swallowRest(first: PointerEvent, letGo?: () => void): void {
   /* (the key's first DOWN only — never its coming up: its menu comes at the down or after the up, by the browser, and is
      the one this allows. A key's REPEAT while held changes nothing: it neither allows a second menu nor takes away the
      first, still to come — the built code's read, fresh Opus F1 / GPT-6 Astra A1) */
-  const key = (e: KeyboardEvent) => { if (!e.repeat) { menuKey = e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey); letGo = undefined } }
+  const key = (e: KeyboardEvent) => { if (!e.repeat) menuKey = e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey) }
   const off = () => {
     if (restOff !== off) return
     restOff = null
@@ -115,10 +115,10 @@ function swallowRest(first: PointerEvent, letGo?: () => void): void {
 /** A PRESS THAT ONLY CLOSES SOMETHING, heard on the window as it lands: it presses nothing, whatever it landed on and wherever a phone hands its tap.
  *  Off a question card (`useOffCard`), and beside the open Filter of Admin → Users (his D4811: ui/UsersFilter.tsx) */
 // eslint-disable-next-line react-doctor/only-export-components -- the one way a press is eaten whole, beside the rest of it (swallowRest)
-export function eatPress(e: PointerEvent, letGo?: () => void): void {
+export function eatPress(e: PointerEvent, since?: Press): void {
   e.stopPropagation()
   if (e.cancelable) e.preventDefault()
-  swallowRest(e, letGo)
+  swallowRest(e, since)
 }
 /** does `t` stand on a question in front of `under`: another question card, or a question that blocks and does not hold `under` itself? A press there is
  *  that question's, one press and never two (D3287, D3292) */
@@ -162,17 +162,14 @@ if (typeof window !== 'undefined') window.addEventListener('keydown', forgetLast
    list: leavewar/ui/gridguard.ts eatSecondTap). Then the time runs from when he can see it: the page had spent the press's own half second
    drawing it, and "Delete" pressed twice in the day's list placed a leave (the walk of 25 Dec 26). And only what came is spared the press: it
    answers whether the thing pressed next stood there all along. There a third press in that time is eaten as the second is: "Refuse" tapped
-   three times placed leave (a blind read, 25 Dec 26). After a card's answer a third is his own.
-   `held`: THE SPOT ITSELF PRESSES NOTHING, for a press that only shut a panel (his D4811, Admin → Users' Filter: ui/stoodthere.ts). A third press in
-   that time is eaten too; the time runs from the let-go, as his rule has it, never from the drawing; and a press elsewhere, or by another button or
-   kind of pointer, is heard and ends nothing. A key ends it, but not one held since before, repeating */
+   three times placed leave (a blind read, 25 Dec 26). After a card's answer a third is his own */
 const ANSWER_TWIN_MS = 500
 let answerOff: (() => void) | null = null
 /* the control an event is on */
 const CONTROL = 'button, a, input, select, textarea, label, [role="button"]'
 const controlOf = (n: unknown): Element | null => (n instanceof Element ? n.closest(CONTROL) ?? n : null)
 // eslint-disable-next-line react-doctor/only-export-components -- the question cards' one second-tap rule, beside the rest of a press they eat (swallowRest); the Leave War's windows and the app's Escape list ask it too
-export function eatAnswerTwin(stood?: (e: MouseEvent) => boolean, held = false): void {
+export function eatAnswerTwin(stood?: (e: MouseEvent) => boolean): void {
   /* (asked again for the same answer, or after its press is over: nothing changes) */
   const p = pressNow()
   if (!p || p.up === null) return
@@ -186,13 +183,13 @@ export function eatAnswerTwin(stood?: (e: MouseEvent) => boolean, held = false):
   if (down2.length && !stood) return
   const last = down2.at(-1) ?? p
   let until = p.up + ANSWER_TWIN_MS
-  if (stood && !held) {
+  if (stood) {
     const seen = () => { until = performance.now() + ANSWER_TWIN_MS }
     seen(); requestAnimationFrame(seen)
   }
   const down = (e: PointerEvent) => {
     if (e.isPrimary === false || (e.pointerType || 'mouse') !== last.kind || e.button !== last.button || stood?.(e)
-      || madeAt(e) > until || Math.hypot(e.clientX - last.x, e.clientY - last.y) >= DOUBLE_PX) { if (!held || madeAt(e) > until) off(); return }
+      || madeAt(e) > until || Math.hypot(e.clientX - last.x, e.clientY - last.y) >= DOUBLE_PX) return off()
     if (!stood) off()
     /* (immediate: a card the answer brought up — the Tracker's question after Discard — never takes it as a press off it) */
     e.stopImmediatePropagation()
@@ -201,7 +198,7 @@ export function eatAnswerTwin(stood?: (e: MouseEvent) => boolean, held = false):
   }
   /* (a key pressed meanwhile is something else he did — Escape raising a card again at the same place — so the next press
      is an ordinary one: a key ends it, as a key ends the raising press's twin above) */
-  const key = (e: KeyboardEvent) => { if (!held || !e.repeat) off() }
+  const key = () => off()
   const off = () => {
     if (answerOff !== off) return
     answerOff = null

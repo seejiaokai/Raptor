@@ -83,6 +83,7 @@ const HEARS: Table = {
   'ui/LogicPage.tsx': [1, 'a setting\'s box'],
   'ui/Shell.tsx': [4, 'the schedule\'s boxes and menus (textedit.ts, interactions.ts)'],
   'ui/SquadronMenu.tsx': [1, 'the arrows into its open list, while nothing holds the keys'],
+  'ui/UsersFilter.tsx': [1, 'any key, counted: the half second after a press shut the Filter is over (D4811); no key is taken or stopped'],
   'ui/UsersJumps.tsx': [1, 'the page\'s own scrolling keys'],
   'ui/UsersPanel.tsx': [1, 'the page\'s own scrolling keys'],
   'ui/board.ts': [1, 'the crew panel\'s grip'],

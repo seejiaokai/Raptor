@@ -89,7 +89,3 @@ const stoodThere = (e: Press): boolean => {
  *  the very thing pressed first, drawn again or not? Then it is pressed as ever. */
 export const eatSecondPress = (same?: (el: Element) => boolean): void =>
   eatAnswerTwin((e: Press) => !on || stoodThere(e) || (!!same && e.target instanceof Element && same(e.target)))
-/** Asked at the let-go of a press that did nothing but shut a panel (the Filter's; his D4811): for half a second from then the same spot presses nothing,
- *  whatever stands there. Nothing is asked of what stood: the panel had covered some of it, and a turn of the wheel brings that anywhere (a quick second
- *  press suspended a man so, 30 Dec 26). Users left, nothing is held back */
-export const eatPressesThere = (): void => eatAnswerTwin(() => !on, true)

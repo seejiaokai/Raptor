@@ -2191,8 +2191,11 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   question raised in front by the keys keeps its own press (`onQuestionInFront`). The keys, where they stood in the panel, go back to the button. **For half a
   second from that press's own let-go the same spot presses nothing, whatever stands there** (D4811): a press by the same kind of pointer and button within
   24 px of where it went down, a third as the second, and none starts the half second again; a press elsewhere, or by another button or kind of pointer, is
-  heard and ends nothing (`ui/stoodthere.ts eatPressesThere`, set at the let-go: `ui/AskCard.tsx eatAnswerTwin`, `held`). A key pressed once the closing
-  press has gone down ends it, its button still held or not; Users left, nothing is held back. A let-go heard late counts from when it was made. One
+  heard and ends nothing. It is kept as one mark on the closing press itself, in the app's record of presses (`ui/UsersFilter.tsx`, over `shut`): no timer,
+  and no place shared with the page's other guards. A key pressed once the closing press has gone down ends it, its button still held or not; off Users
+  nothing is held back; back on it, or on another squadron's, within the half second, the spot presses nothing still. A let-go heard late counts from when it
+  was made; one never heard, from the going down. The panel opened again within it, a press at the old spot shuts it, presses nothing and starts a half
+  second of its own. A tap made elsewhere since, whose click comes late on a busy phone, is heard (`ui/AskCard.tsx swallowRest`, `since`). One
   press beside both the panel and a question card raised by the keys shuts both, and the half second stands. A press the browser takes for a scroll closes
   the panel and scrolls, and starts no half second, nor does the right button's; a key's press is no press beside it. The press on the Filter's own button is guarded as the others are, the
   button spared. The panel shuts when Users leaves his screen (its ticks stay only where another part of Admin was opened, as before), and off Users the page's
