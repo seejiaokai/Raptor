@@ -9,8 +9,8 @@ import { useMsqWorld, ACCT, PID, signInAs } from '../test-support/msq-world'
 import { $, app, doing, goAdmin, guardTeardown, press, typeIn } from '../test-support/msq-guard-testkit'
 import { HOOKS } from '../engine/hooks'
 import { PEOPLE } from '../engine/people'
-import { ACCESS_REQS, accountById, accountOfPid, requestAccess, updateAccount } from '../state/accounts'
-import { archivePerson } from '../leavewar/sync'
+import { ACCESS_REQS, accountById, accountOfPid, requestAccess, saveAccess, updateAccount } from '../state/accounts'
+import { archivePerson, postOut } from '../leavewar/sync'
 import { pageUnit } from '../state/perms'
 import { clearToast, toast, toastShowing } from './toast'
 
@@ -30,8 +30,19 @@ afterEach(async () => { vi.useRealTimers(); clearToast(); HOOKS.toast = real; aw
 
 const ptr = (type: string, x: number, y: number) =>
   new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: 'touch', isPrimary: true, button: 0 })
-/* (from the first press on the clock is the test's own: a busy PC may take over half a second to draw. The world's day is kept) */
-const clock = () => { if (!vi.isFakeTimers()) vi.useFakeTimers({ now: Date.now(), toFake: ['Date', 'performance', 'setTimeout', 'clearTimeout'] }) }
+/* (from the first press on the clock is the test's own, the browser's frames with it, for the guard counts from one, and the
+   time written on each press: left on the real clock, a slow press was read as a quick one. A busy PC may take over half a second to draw. The
+   world's day is kept. `ticking`, never vi.isFakeTimers: the world has the date made up already as the file's first test starts, and that test
+   ran on the real clock) */
+const stamp = Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp')!
+let ticking = false
+afterEach(() => { ticking = false; Object.defineProperty(Event.prototype, 'timeStamp', stamp) })
+const clock = () => {
+  if (ticking) return
+  ticking = true
+  Object.defineProperty(Event.prototype, 'timeStamp', { configurable: true, get: () => performance.now() })
+  vi.useFakeTimers({ now: Date.now(), toFake: ['Date', 'performance', 'setTimeout', 'clearTimeout', 'requestAnimationFrame', 'cancelAnimationFrame'] })
+}
 async function tapAt(el: Element | null, x = 100, y = 100) {
   clock()
   expect(el, 'the control is drawn').not.toBeNull()
@@ -299,4 +310,104 @@ it('“Edit on 149 →” twice quickly: his row opens on 149’s page, and noth
   expect([pageUnit('own'), openRow()], 'landed').toEqual(['u149', PID.kestrel])
   await tapAt($('#accEdCancel'), 102, 101)
   expect(openRow(), 'the second press').toBe(PID.kestrel)
+})
+/* WHAT STOOD BESIDE THE FIRST PRESS, UNMOVED, IS PRESSED AS EVER (Astra's read, 29 Dec 26; ui/stoodthere.ts). jsdom lays nothing out, so the
+   controls are handed their places */
+describe('a quick press on another control beside the first', () => {
+  const pointed = document.elementFromPoint
+  afterEach(() => { document.elementFromPoint = pointed; vi.restoreAllMocks() })
+  type Box = [() => Element | null, number, number, number, number]
+  /* `boxes`: each control as it stands NOW (read afresh, for a row that closes is drawn again), and its left, top, width, height */
+  const place = (...boxes: Box[]) => {
+    const real = Element.prototype.getBoundingClientRect
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const b = boxes.find(([el]) => el() === this)
+      return b ? new DOMRect(b[1], b[2], b[3], b[4]) : real.call(this)
+    })
+    document.elementFromPoint = (x, y) => boxes.find(([, l, t, w, h]) => x >= l && x < l + w && y >= t && y < t + h)?.[0]() ?? null
+  }
+  const at = (x: number, y: number) => tapAt(document.elementFromPoint(x, y), x, y)
+  const jump = (k: string) => $(`#page-admin [data-jump="${k}"]`)
+  const heard = (el: Element) => { let n = 0; el.addEventListener('click', () => { n++ }); return () => n }
+
+  it('the jump beside it, unmoved, is heard; another jump that came is not', async () => {
+    await app('saber'); await goAdmin()
+    place([() => jump('people'), 80, 130, 185, 28], [() => jump('others'), 80, 160, 185, 28])
+    const others = heard(jump('others')!)
+    await at(100, 150); await at(100, 168)
+    expect(others(), 'the jump beside it').toBe(1)
+    await later(700)
+    /* (the same jump, within reach before the first press, but not where the finger is: it came there) */
+    await at(100, 150)
+    vi.restoreAllMocks(); place([() => jump('others'), 80, 130, 185, 28])
+    await at(100, 150)
+    expect(others(), 'the jump that came').toBe(1)
+  })
+  it('“Cancel” beside “Add person”, after an add with no sign-in that moved neither: the form folds', async () => {
+    await app('saber'); await goAdmin(); await press($('#accAddOpen'), '+ Add a person')
+    await typeIn('#accAddCs', 'Nova'); await typeIn('#accAddIni', 'NV'); await typeIn('#accAddSeat', 'FCP'); await typeIn('#accAddCat', 'C')
+    place([() => $('#accAdd'), 346, 512, 100, 36], [() => $('#accAddCancel'), 452, 512, 80, 36])
+    await at(440, 530)
+    expect(toastShowing()?.msg, 'premise: added').toMatch(/^Nova added/)
+    await at(458, 530)
+    expect($('#accAddBlock')).toBeNull()
+  })
+  it('“Add person” itself twice: one add, and its receipt is not answered with a refusal', async () => {
+    await app('saber'); await goAdmin(); await press($('#accAddOpen'), '+ Add a person')
+    await typeIn('#accAddCs', 'Nova'); await typeIn('#accAddIni', 'NV'); await typeIn('#accAddSeat', 'FCP'); await typeIn('#accAddCat', 'C')
+    place([() => $('#accAdd'), 346, 512, 100, 36], [() => $('#accAddCancel'), 452, 512, 80, 36])
+    await at(400, 530); await at(402, 531)
+    expect(toastShowing()?.msg).toMatch(/^Nova added/)
+  })
+  it('the name just above a row folded by its own name opens; the name that came up from below does not', async () => {
+    await opened()
+    const above = () => (name(RANGER)!.closest('.acc-row')!.previousElementSibling as HTMLElement).querySelector<HTMLElement>('.acc-tap')!
+    const upper = above().closest<HTMLElement>('.acc-row')!.dataset.person!
+    place([() => name(RANGER), 346, 396, 600, 36], [() => name(upper), 346, 343, 600, 36])
+    await at(450, 398); expect(openRow(), 'folded').toBeNull()
+    await at(450, 377)
+    expect(openRow(), 'the name above').toBe(upper)
+    await press(name(upper)); await later(700); await press(name(RANGER)); expect(openRow(), 'premise').toBe(RANGER)
+    await at(450, 430); expect(openRow(), 'folded').toBeNull()
+    await tapAt(name(HUNTER), 450, 440)
+    expect(openRow(), 'the name below, come up').toBeNull()
+  })
+  it('a third quick press is not heard by what came either', async () => {
+    await opened()
+    await tapAt($('#accEdCancel')); await tapAt(name(HUNTER), 102, 101); await tapAt(name(HUNTER), 101, 102)
+    expect(openRow()).toBeNull()
+  })
+})
+/* (the two groups from outside, taken over from the Opus read of 29 Dec 26; and Outgoing or Incoming inside another squadron's list) */
+describe('the other headings folded twice quickly', () => {
+  it.each([
+    ['From other squadrons', '[data-group="others"]', [] as string[], () => { signInAs('saber'); expect(saveAccess(ACCT.kestrel, { grants: { u142: 'view' } } as any)).toBeNull() }],
+    ['View only', '[data-group="viewonly"]', ['[data-group="others"]'], () => { signInAs('saber'); expect(saveAccess(ACCT.kestrel, { grants: { u142: 'view' } } as any)).toBeNull() }],
+    ['Outgoing, inside 149’s list', '[data-group="u149>outgoing"]', ['[data-fold="u149"]'], () => { signInAs('kestrel'); expect(postOut('rav9', '2027-01-04', 'overseas')).toBe(true); signInAs('saber') }],
+  ])('%s: nobody who came is opened, another heading that came is not pressed, the heading itself is', async (_w, sel, over, setUp) => {
+    setUp(); await app('saber'); await goAdmin()
+    const h = () => $('#page-admin button' + sel), isOpen = () => h()!.getAttribute('aria-expanded') === 'true'
+    for (const o of over) if ($('#page-admin button' + o)!.getAttribute('aria-expanded') !== 'true') await press($('#page-admin button' + o), 'what holds it')
+    if (!isOpen()) await press(h(), 'the heading')
+    expect(isOpen(), 'premise').toBe(true)
+    await tapAt(h()); expect(isOpen()).toBe(false)
+    await tapAt(name(HUNTER), 102, 101)
+    expect(openRow(), 'the man who came').toBeNull()
+    await later(700); await press(h()); await later(700); expect(isOpen()).toBe(true)
+    const other = () => $('#page-admin [data-fold="u149"]')!, was = other().getAttribute('aria-expanded')
+    if (!over.includes('[data-fold="u149"]')) {
+      await tapAt(h()); await tapAt(other(), 102, 101)
+      expect(other().getAttribute('aria-expanded'), 'another heading').toBe(was)
+      await later(700); await press(h()); await later(700)
+    }
+    await tapAt(h()); await tapAt(h(), 102, 101)
+    expect(isOpen(), 'the heading twice').toBe(true)
+  })
+})
+it('“What each role allows” unfolded: nothing goes, so a quick press beside it is heard', async () => {
+  await opened()
+  await tapAt($('details[data-testid="acc-roles"] summary'))
+  expect(($('details[data-testid="acc-roles"]') as HTMLDetailsElement).open, 'premise').toBe(true)
+  await tapAt($('#accEdCancel'), 102, 101)
+  expect(openRow()).toBeNull()
 })

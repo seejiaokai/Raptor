@@ -553,6 +553,41 @@ test('"What each role allows" pressed twice quickly does not close the row whose
   expect(await pressedAt(page, at.x, at.y, '.acc-tap'), 'his name came under the finger').toBe(true)
 })
 
+/* WHAT STOOD BESIDE THE FIRST PRESS, UNMOVED, IS PRESSED AS EVER (the code read of 29 Dec 26; ui/stoodthere.ts), in the places the browser gives */
+test('a quick press on the control beside the first, which has not moved, is heard: "Cancel" by "Add person", a jump by a jump, a name by a name', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 864 })
+  await login(page)
+  await users(page)
+  /* two presses at once, one on each side of the edge the two controls face each other over */
+  const twoPresses = async (first: string, second: string, side: 'right' | 'below' | 'above') => {
+    const [a, b] = [(await page.locator(first).first().boundingBox())!, (await page.locator(second).first().boundingBox())!]
+    const at = side === 'right' ? [[a.x + a.width - 4, a.y + a.height / 2], [b.x + 4, a.y + a.height / 2]]
+      : side === 'below' ? [[a.x + 60, a.y + a.height - 3], [a.x + 60, b.y + 3]] : [[a.x + 60, a.y + 1], [a.x + 60, b.y + b.height - 1]]
+    expect(Math.abs(at[1]![0]! - at[0]![0]!) + Math.abs(at[1]![1]! - at[0]![1]!), 'premise: as near as the two halves of a double press').toBeLessThan(24)
+    await page.mouse.click(at[0]![0]!, at[0]![1]!); await page.mouse.click(at[1]![0]!, at[1]![1]!)
+  }
+  await page.click('#accAddOpen')
+  await page.fill('#accAddCs', 'Nova'); await page.selectOption('#accAddSeat', 'RCP'); await page.selectOption('#accAddCat', 'C')
+  await twoPresses('#accAdd', '#accAddCancel', 'right')
+  await expect(page.locator('#accList .acc-name', { hasText: 'Nova' })).toHaveCount(1)
+  await expect(page.locator('#accAddBlock')).toHaveCount(0)
+  await page.waitForTimeout(700)
+
+  await page.evaluate(() => { (window as any).__jumps = []; document.addEventListener('click', e => { const j = (e.target as Element).closest<HTMLElement>('[data-jump]'); if (j) (window as any).__jumps.push(j.dataset.jump) }, true) })
+  await twoPresses('.adm-jump[data-jump="people"]', '.adm-jump[data-jump="others"]', 'below')
+  expect(await page.evaluate(() => (window as any).__jumps)).toEqual(['people', 'others'])
+  await page.waitForTimeout(1200)
+
+  await page.evaluate(() => window.scrollTo(0, 0))
+  const [upper, lower] = await page.locator('#accList .acc-row').evaluateAll(r => [2, 3].map(i => (r[i] as HTMLElement).dataset.person!))
+  const tap = (pid: string) => `#accList .acc-row[data-person="${pid}"] .acc-tap`
+  await page.click(tap(lower!))
+  await expect(page.locator('#accList .od-row-on')).toHaveAttribute('data-person', lower!)
+  await page.waitForTimeout(700)
+  await twoPresses(tap(lower!), tap(upper!), 'above')
+  await expect(page.locator('#accList .od-row-on')).toHaveAttribute('data-person', upper!)
+})
+
 /* D672'S READING 6 — "in view" is WHOLLY on screen — on Users itself; a refused request put back; an archived man's name (chat 644, 29 Dec 26) */
 const topBar = (page: Page, word: string) => page.locator(`.topbar button[aria-label="${word}"]`).click()
 const wholeOn = (page: Page, sel: string) => page.locator(sel).first().evaluate(r => {

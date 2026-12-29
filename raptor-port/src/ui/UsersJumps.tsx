@@ -13,7 +13,7 @@
    (usePinnedTop, below). */
 import { useEffect, useInsertionEffect, useLayoutEffect, useRef, useState } from 'react'
 import { HOOKS } from '../engine/hooks'
-import { eatAnswerTwin } from './AskCard'
+import { eatSecondPress } from './stoodthere'
 import { litByPlace, litJump, holdStands, phoneLook, STOP_GAP, type Jump, type JumpKey, type PhoneLook } from './usersfilter-model'
 
 /* each jump's heading — R5's and R7's one element a group: "People · n"'s own heading and the three folding headings
@@ -430,8 +430,8 @@ export function UsersJumps(p: {
     if (!p.onUsers) { p.clearFind?.(key); want.current = { key, keys }; p.openUsers?.(); return }
     if (!j.shows) return
     /* (the page glides under the finger: the second half of a double press opened the man passing there, the walk of 29 Dec 26. The jump itself
-       is spared, as a heading is, ui/UsersPanel.tsx pressHead; a key's press has no second half) */
-    if (!keys) eatAnswerTwin(e => e.target instanceof Element && e.target.closest<HTMLElement>('[data-jump]')?.dataset.jump === key)
+       is spared, as a heading is, and so is the one beside it, unmoved: ui/stoodthere.ts; a key's press has no second half) */
+    if (!keys) eatSecondPress(el => el.closest<HTMLElement>('[data-jump]')?.dataset.jump === key)
     go(key, keys)
   }
 

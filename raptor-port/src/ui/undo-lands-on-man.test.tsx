@@ -11,14 +11,19 @@ import { $, app, doing, goAdmin, guardTeardown, press, settle, typeIn } from '..
 import { HOOKS } from '../engine/hooks'
 import { PEOPLE } from '../engine/people'
 import { ACCESS_REQS, accountById, accountOfPid, addAccount, approveRequest, declineRequest, requestAccess, saveAccess, updateAccount } from '../state/accounts'
-import { CURPAGE, setBoardDay, setPage } from '../state/view'
-import { clearToast } from './toast'
+import { ADMINOPEN, CURPAGE, setBoardDay, setPage } from '../state/view'
+import { defineInvariant } from '../command'
+import { clearToast, toast, toastShowing } from './toast'
+import { pickDate } from './datecal-testkit'
 import { bringManOnScreen } from './onscreen'
 import { archivePerson } from '../leavewar/sync'
 import { updatePersonField, type QualsOp } from '../state/quals-write'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 useMsqWorld()
+/* a save refused as it is written: past every question asked before it, so after the page has moved */
+const veto = { on: false }
+defineInvariant({ id: 'test-undo-lands-veto', cls: 'hard', check: () => (veto.on && CURPAGE === 'admin' ? 'refused by the test' : null) })
 const real = HOOKS.toast
 let scrolled: { pid: string; block: unknown }[] = [], brought: Element[] = []
 const scroll0 = Element.prototype.scrollIntoView
@@ -100,11 +105,23 @@ describe('from another page', () => {
   it('a request declined, then back: it names nobody of the list, so Users opens at its top, where the request stands', async () => {
     signInAs('newface@mail'); ok(requestAccess({ cs: 'Newface', ini: 'NF', seat: 'FCP', cat: 'C' } as any, 'u142'))
     await app('saber')
-    await doing(() => ok(declineRequest(ACCESS_REQS[0]!.id)))
+    const id = ACCESS_REQS[0]!.id
+    await doing(() => ok(declineRequest(id)))
     await elsewhere()
+    boxes(ACCESS_REQS[0]?.id ?? id, 900)
     await pair('Undo')
     expect([CURPAGE, ACCESS_REQS.length, ringed(), scrolled]).toEqual(['admin', 1, [], []])
     expect($('#accWaitHead')).not.toBeNull()
+  })
+  it('a step refused as it is written points at nobody', async () => {
+    await app('saber')
+    await doing(() => ok(saveAccess(ACCT.ranger, { role: 'admin' })))
+    await elsewhere()
+    boxes(RANGER, 900)
+    veto.on = true
+    try { await pair('Undo') } finally { veto.on = false }
+    expect([CURPAGE, accountById(ACCT.ranger)!.role], 'premise: the page had moved, and nothing was undone').toEqual(['admin', 'admin'])
+    expect([ringed(), scrolled, ADMINOPEN?.person ?? null]).toEqual([[], [], null])
   })
   it('a request given access to a man on the roster: its Undo lands at him', async () => {
     signInAs('newface@mail'); ok(requestAccess({ cs: 'Newface', ini: 'NF', seat: 'FCP', cat: 'C' } as any, 'u142'))
@@ -171,6 +188,22 @@ describe('pressed on Users itself', () => {
       await doing(() => bringManOnScreen([KESTREL]))
       expect(brought).toEqual(which == null ? [] : [all[which]])
     })
+  it('only Users’ own rows are asked, and only those drawn: one of no height, and one elsewhere on the screen, are nobody', async () => {
+    await app('saber'); await goAdmin()
+    boxes(RANGER, 900)
+    const away = document.createElement('div'); away.className = 'acc-row'; away.dataset.person = RANGER
+    document.body.append(away)
+    away.getBoundingClientRect = () => new DOMRect(0, 300, 100, 40)
+    try {
+      scrolled = []; brought = []
+      await doing(() => bringManOnScreen([RANGER]))
+      expect(brought, 'his row on Users').toEqual([row(RANGER)])
+      row(RANGER)!.getBoundingClientRect = () => new DOMRect(0, 0, 0, 0)
+      brought = []
+      await doing(() => bringManOnScreen([RANGER]))
+      expect(brought, 'not drawn').toEqual([])
+    } finally { away.remove() }
+  })
   it('a man the search hides moves nothing, and the search stays', async () => {
     await world()
     await typeIn('#accFind', 'hunter')
@@ -246,5 +279,61 @@ describe('pressed on another part of Admin', () => {
     await press([...document.querySelectorAll('.adm-cat')].find(b => b.textContent?.startsWith('Data')) ?? null, 'Data')
     await pair('Undo')
     expect([$('#admUsers')?.classList.contains('on'), openRow(), ringed()]).toEqual([true, HUNTER, []])
+  })
+  it('and the page goes to him only once Users is drawn: until then his row has no place', async () => {
+    await app('saber')
+    await doing(() => ok(saveAccess(ACCT.ranger, { role: 'admin' })))
+    await goAdmin(); await goAdmin('Data')
+    scrolled = []
+    Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true })
+    vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      return this === row(RANGER) && $('#admUsers')?.classList.contains('on') ? new DOMRect(0, 900, 100, 40) : new DOMRect(0, 0, 0, 0)
+    })
+    await pair('Undo')
+    expect(scrolled).toEqual([{ pid: RANGER, block: 'nearest' }])
+  })
+})
+/* HIS OWN OPEN ROW, CLOSED BY THAT UNDO OR REDO (the two reads of 29 Dec 26; his D4636): a box that holds what the step brings back is not lost */
+describe('an archived man’s name undone or redone on Users, his row open: what is said to be lost', () => {
+  const cs = () => (PEOPLE as any)[RANGER].cs as string
+  const hisRow = () => press($(`#page-admin .acc-row[data-person="${RANGER}"] .acc-tap`), 'his row'), open = () => !!$('#accArCs')
+  const said = () => toastShowing()?.msg ?? ''
+  const renamed = async () => {
+    HOOKS.toast = toast as any
+    await app('saber')
+    await doing(() => { expect(archivePerson(RANGER).bad).toBeNull() })
+    await goAdmin(); await press($('#accArchToggle'), 'Archived'); await hisRow()
+    const old = cs()
+    await typeIn('#accArCs', 'Rangerold'); await press($('#accArSave'), 'Save name')
+    expect([cs(), open()], 'premise: saved, the row open').toEqual(['Rangerold', true])
+    return old
+  }
+  it('the old name typed back, then Undo: nothing is lost', async () => {
+    const old = await renamed()
+    await typeIn('#accArCs', old + ' '); await pair('Undo')
+    expect([cs(), open()]).toEqual([old, false])
+    expect(said()).toMatch(/^Undid: /); expect(said()).not.toMatch(/lost/)
+  })
+  it('undone, and the new name typed again, then Redo: nothing is lost', async () => {
+    await renamed(); await pair('Undo')
+    await hisRow(); await typeIn('#accArCs', 'Rangerold'); await pair('Redo')
+    expect([cs(), open()]).toEqual(['Rangerold', false])
+    expect(said()).toMatch(/^Redid: /); expect(said()).not.toMatch(/lost/)
+  })
+  it('nothing typed since: only what the Undo did', async () => {
+    await renamed(); await pair('Undo')
+    expect(said()).toMatch(/^Undid: /); expect(said()).not.toMatch(/lost/)
+  })
+  it.each([['a third name typed', () => typeIn('#accArCs', 'Somebody')],
+    ['a post-in date picked', async () => { pickDate($('#accArPostIn')!, '2026-07-20'); await settle() }]] as const)('%s is lost, and it is said', async (_w, type) => {
+    await renamed(); await type(); await pair('Undo')
+    expect(open()).toBe(false)
+    expect(said()).toMatch(/^Undid: .* was lost\.$/)
+  })
+  it('two boxes changed: he is asked first, and nothing is undone yet', async () => {
+    await renamed()
+    await typeIn('#accArCs', 'Somebody'); pickDate($('#accArPostIn')!, '2026-07-20'); await settle()
+    await pair('Undo')
+    expect([!!$('[data-testid="discard-stay"]'), cs(), open()]).toEqual([true, 'Rangerold', true])
   })
 })

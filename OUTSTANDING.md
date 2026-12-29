@@ -5082,6 +5082,8 @@ Found by the ten walkers of D4720's job, none made by it, each with its code pla
 - (35) An Undo on Users that brings a man up from below rests him at the foot, under its own "Undid: …" note for about 2.6 seconds; on a phone it covers his name (the walk of 29 Dec 26, part b). The same wherever the app brings a row to the foot: one answer for all, drawn first.
 - (36) A desktop, the scheduler board: Undo pressed twice quickly, the first bringing Admin → Users: the second opens "+ Add a person" there (the same walk).
 - (37) Admin → Users: "Tap again to delete …" still asks after a visit to another part of Admin (Squadrons and back), out of sight till he is back on the row (the same walk). With [ASK-TWICE-AMBER].
+- (38) `ui/stoodthere.ts` and `leavewar/ui/gridguard.ts` hold one rule twice: make them one once `claude/lw-approvals-phone-639` (pull request 1100) and `claude/users-small-644` are both live.
+- (39) Undo pressed on another part of Admin (Data, Squadrons) for a man under a folded heading: Users opens with the heading folded and nobody pointed at; from any page outside Admin the heading opens and he is ringed (the code read of 29 Dec 26). Left as it is: a landing there would close the row he has open on Users. His to say.
 **Place:** with the next job on Admin → Users; (23) with the Leave War's. A failing test first for each; what a person would see is drawn first (D1625).
 
 ### [UNDO-SMALL-ONES] iPhone typing at Undo, untrue displays, and nine unsure ones (his D4360, 22 Dec 26, chat 515) — OPEN, after [UNDO-BOXES-FOLLOW]
