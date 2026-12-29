@@ -1,6 +1,6 @@
 # The Leave War's phone grid blank after Approvals, and the double tap on "Open for bidding" — the evidence sheet (chat 642, begun 28 Dec 26)
 
-Backlog item [LW-APPROVALS-PHONE-FLAKE]. Branch `claude/lw-approvals-phone-639`. Written while the work goes on: an empty heading is a step not done yet.
+Backlog item [LW-APPROVALS-PHONE-FLAKE]. Branch `claude/lw-approvals-phone-639`. Finished 29 Dec 26 by chat 648, one part stopped on and put to him: whose click it is where the browser names none (section 12).
 
 ## 1. The eight answers and the size of the check
 
@@ -39,12 +39,17 @@ The rule gives **WALK**. He asked for the full bug check (28 Dec 26), so it is d
 - **On GitHub's machines** (28 Dec, run 52310178058, no retries): the return, the month press and Approvals pressed as a month lands, each 40 of 40 at full speed and 40 of 40 slowed 3 times.
 - **By real finger taps in Safari's engine, the host** (the roster folded, `D:/raptor-work/642/walk/host/calib.mjs`): the live app lost the days in 19 of 20 presses, the mended one in 0 of 40. Counted again with the PC quiet: 19 of 20, and 0 of 20. (Walker A, on a busy PC, saw 2 of 76 on the live app: his folded passes there prove little by themselves; on the way back from Approvals he saw the live app blank 4 of 5 times and the mended one never.)
 
-**The double-tap guard** (`leavewar/ui/Matrix.tsx` `guardGrid`; `ui/madeat.ts`). Its moment is asked of the press by the browser's own stamp, with no timer; a press counts as fresh while one of its own events is still being heard, however late. Every pass the guard gave stands (the report's table, checked line by line against the code).
+**The double-tap guard, as first built, replaced on 29 Dec by the record below** (`leavewar/ui/Matrix.tsx` `guardGrid`; `ui/madeat.ts`). Its moment is asked of the press by the browser's own stamp, with no timer; a press counts as fresh while one of its own events is still being heard, however late. Every pass the guard gave stands (the report's table, checked line by line against the code).
 - Failing first: `src/leavewar/ui/doubletap-busy.test.tsx`, 4 of its 5 red on the code before (run here), 5 of 5 green after. The fifth holds what must not change.
 - The eight guard test files after the mend: 121 passed.
 - Browser: three new tests, the page held busy at the chosen moment; red on the app before the mend in the investigator's run (not repeated here). Both guard files on the mended app, his PC, phone project: 36 passed, 0 failed (28 Dec, `D:/raptor-work/642/e2e-tap.log`).
 - **A test that tells time another way (D4503):** `src/leavewar/ui/doubletap.test.tsx`, "a finger's second tap 0.5 s after the close…": it used to move only the page's timers; now it moves the page's clock too. It expects the same two answers at the same two times. No test's expected answer turned.
 - **The browser tests' double tap** (`e2e/app.ts` `fingerDoubleTap`, both guard files): a finger's, 0.2 s apart by its own stamps, nothing read between. It first counted the lifts by the touch, and lost one on a busy machine (4 of 40 on GitHub, 19 of 160 watched): both taps heard before the window went, the second finger's `touchend` went to what was no longer on the page. It counts the pointer's lift now. Then all 36 tests of both files, 40 times at full speed and 40 slowed 3 times: 2,880 of 2,880 (run 52315603577, no retries).
+
+**The double tap built again: one record of presses for the whole app** (29 Dec 26, `ui/presses.ts`; the plan's step 3). The reads showed the guard asking the wrong press when the second finger is down before the first tap's click is heard. The app now keeps its last presses, each with its number, place and time, and ties every click to its own; the grid's guard (`gridguard.ts`), the question cards (`AskCard.tsx`) and the text boxes' replayed press (`textedit.ts`) all ask it.
+- **Whose design:** a first Fable's was built and read; the same fault still stood, so a fresh Opus and a fresh Astra each designed it blind (D4597) and Astra's was built. One Fable too many was asked on the way, found by the plan's own check and put right.
+- Failing first: 21 breaks on the first build and 38 on the one that stands, each red; the seven points of its reads, each red first and each new line broken once; the small ones after them, each red first, by the host.
+- A press the app refuses is now heard by everyone as taken away: a puck, a row or a window no longer stays in the air with no finger on it. A held row is put back by it, and only by its own finger's.
 
 ## 4. The roll-call
 
@@ -85,7 +90,7 @@ The rule gives **WALK**. He asked for the full bug check (28 Dec 26), so it is d
 | G10 | "Show ›" on the manning note (0.45 s, by any press) | NO | YES | B8 |
 | G11 | what must still get through: a later tap on the spot, a quick tap elsewhere, a month button, the top bar, a key, a tap after a window closed by a key, a scroll or the grid itself | must not be eaten, because each is his own press | YES; 1 of 8 lost on a page slowed 6 times | B6, B7 |
 
-The question cards (`ui/AskCard.tsx`) read the same clock, moved to a file of its own and not changed: held by their own tests.
+**The thing (3), since 29 Dec: the one record of presses.** Every place that asks it: the grid's guard (G1 to G11); every question card and what stands behind it (`AskCard.tsx`, `DiscardCard.tsx`: Inputs, the board, Admin → Users, the Leave War's windows); the OIL question, the OIL list and its bar (`OilConfirm.tsx`, `OilDayList.tsx`, `OilLeftNote.tsx`); the day's list (`DayList.tsx`); the focus a sheet gives back (`sheetfocus.ts`); the schedule's text boxes (`textedit.ts`). Must NOT have it: the medical, upchit and document questions, the document viewer and the templates (guards of their own or none, older, [LW-DOUBLETAP-LEFTOVERS] 9); Admin → Users' Archive (chat 644's branch).
 
 ## 5. The walk's five sizing lines
 
@@ -132,6 +137,33 @@ Two fresh Opus on the frozen build `977ebd21fc`, each fault tried on `main` too.
 
 The two plain-user rounds: 77 and 65 pictures, every everyday task worked; what they met is in section 14.
 
+**The rebuilt double tap, walked again** (29 Dec 26, 07:40 to 08:27; one fresh Opus on the frozen build `fe1ea9860a`, `index-Tis_KjPt.js`, on his PC; order `2026-12-29-lw-press-record-walk.md`; report `D:/raptor-work/648/reports/walk-press.md`). In the busy runs the page heard the second press before the first one's click, the order that broke the old guard.
+
+| | Order | Result |
+|---|---|---|
+| W1, W2, W6 | nine windows' ways out tapped twice, 80 to 550 ms, quick and busy; 20 px off | nothing opened, 8 of 8 each over eight windows; **Calendar's ✕ opens Settings, older** |
+| W2 | his own tap 60 px off, on a page busy at the first press | lost, 56 of 56; `main` 21 of 21, **older** |
+| W3, W4 | question cards answered twice: a counter, the day's list, a posting, Inputs, the OIL question, the board | one thing done each time; **Admin → Users' Archive twice opens the next row, older** |
+| W5, W8 | the same spot again from 0.65 s on; another place at once | worked every time, Chromium and WebKit |
+| W6b, W7 | Move, and Undo, each pressed twice | lands nothing; two steps back |
+| W9, W10 | what was saved, after a reload; as Ranger | right |
+| W11 | the Events list's ✕ twice, the bell under it | 0 of 28 opened it; `main` 6 of 6 on a busy page. To him (section 11) |
+
+**What its reads changed, walked in Claude's cloud** (29 Dec 26, 10:05 to 10:40; one fresh Opus, thinking high; order `2026-12-29-lw-press-mend-walk.md`, held once by its check, mended, cleared; build `c73b433059`, `index-DSrxy2Kr.js`, against `main` `59926bcd74`; 296 pictures, count right, the deciding ones opened by the host).
+
+| | Order | Result |
+|---|---|---|
+| PB | an ordinary round of the schedule, the board and the Leave War, desktop and phone | no word lost, no dead press but the known one on a puck, no puck or window left held |
+| R1 | a button pressed from a text box, by mouse and finger; then slid off | acts at the first press, the word saved; slid off a day's button, nothing: right; **slid off a lit Undo, the caret goes, 7 of 7, older** (D4408) |
+| R2 | the OIL list's and the holiday window's ways out, twice | one thing done each time |
+| R3 | a question raised as a second finger lands on a puck, or on the grid | nothing lifted, 8 of 8; `main` picked the puck, 2 of 2 |
+| R4 | a press off a question card, held 0.6 s, and on a busy page | the card closed, the button under it not pressed, 16 of 16 |
+| R5 | the first walk's double taps again, on a busy page | nothing opened, answered or placed |
+| R6 | his own next press at once, Chromium and WebKit | works; **two quick taps on two days: the second may press "Auto-approve" in the window that came up, 6 of 6, older** |
+| R7 | what is saved, after a reload | 404 records, the same |
+
+Two steps NOT DONE: a puck has no window to open; no second Delete could be brought under the first in the day's list. Faults 1 and 3 of its report repeated by the host on his PC (`D:/raptor-work/648/walk/host-cloudfinds.mjs`).
+
 ## 7. The cases carried by a test
 
 | Case | Test | What it proves |
@@ -149,6 +181,8 @@ The two plain-user rounds: 77 and 65 pictures, every everyday task worked; what 
 - `everyday.png`: the grid after the plain-user round.
 The blank itself lasts 0.05 to 0.3 s and is held by the recorder's counts, not by a picture.
 
+**The two later walks:** about 580 on D, `D:/raptor-work/648/walks/2026-12-29-lw-presses/a/`, and the cloud walk's in `D:/raptor-work/648/walks/2026-12-29-lw-press-mend/`.
+
 ## 9. The break tests
 
 | Taken out | Red | Green |
@@ -165,6 +199,8 @@ The blank itself lasts 0.05 to 0.3 s and is held by the recorder's counts, not b
 | the wake | both wake tests, phone and desktop | the rest |
 | the double-tap mend (the code before it) | 4 of 5 in `doubletap-busy.test.tsx`; the three new browser tests, by the investigator | the fifth |
 
+**The record of presses (29 Dec):** 38 breaks on the build that stands, each red, listed with the test that caught it in `D:/raptor-work/648/reports/press-build2.md`; those of its mends in `press-mend.md`. The small mends after them: each test red before its line and green after.
+
 ## 10. Errors seen
 
 None on either build in either walk. (A page crashed once, on the live app, in the host's own script with the PC full: not looked into.)
@@ -180,6 +216,15 @@ From the two scenario lists, set aside before the walk:
 Not reachable here:
 - **His own iPhone:** the order in which its Safari delivers a tap and a scroll, and a real flick of the finger. Safari's engine on a PC stands in for it; it is not the phone.
 
+For him to say (no ruling found, or one that only says "may"):
+- **The bell under the Events list's ✕,** a phone: the second quick tap no longer opens it. D1984 accepted that it "may" open. Recommended: leave as built.
+- **The Calendar's ✕ tapped twice opens Settings** (older).
+- **What Safari on his iPhone tells of a tap:** a page of six double taps, put up for him, https://claude.ai/artifact/5z4V9WAkWJXgCyswm7XLAS.
+
+Not walked, held by tests alone:
+- **Every small mend after `c73b433059`,** the commit the cloud walk pressed: a second tap heard late, an eaten tap's mouse press, three quick taps, a slid first finger, a finger taken away, and the redesign of whose click it is. No button, window or word changed with them.
+- **`main` brought in on 29 Dec** (chat 647's shared inputs): its new cards stand on the same question card; GitHub's full check is the proof.
+
 ## 12. The reads
 
 On `4e1af43064`, 29 Dec 26, each blind to the walk and to the other: one Astra and one fresh Opus (medium risk). Reports: `D:/raptor-work/642/read/astra-report.md`, `opus-report.md`.
@@ -187,7 +232,17 @@ On `4e1af43064`, 29 Dec 26, each blind to the walk and to the other: one Astra a
 - **Of this job's tests, mended 29 Dec 26:** the double tap's helper could pass with the guard never asked (both readers), and the test that took the old one's place held less than it (both readers).
 - **Older:** filed, [LW-GRID-LANDINGS] 7 and [LW-DOUBLETAP-LEFTOVERS] 8.
 
+**The rebuilt double tap** (medium risk; each pair, an Astra and a fresh Opus, blind to the walks and to each other; the reports in `D:/raptor-work/648/read/`):
+- **The first new build** (`astra-report.md`, `opus-report.md`): seven claims seen failing as tests by the host. Three were this job's, and the design was given up for the pair's.
+- **The one that stands** (`astra2-report.md`, `opus2-report.md`): sound; seven points, all side effects or older, mended in `c73b433059`.
+- **That mend** (`astra3-report.md`, `opus3-report.md`): a second tap heard a second late; an eaten tap's mouse press; a finger taken away ending another's drag. Mended in `79f2c0bd7d` and `ba9b7643e5`; the older ones filed.
+- **Those** (`astra6-report.md`, `opus5-report.md`): three quick taps heard late; a first finger that slid a little; a second finger steering a held row. Mended in `bdef0ce195` and `33b9d2a49e`; the older ones filed.
+- **The small ones after them** (`astra7-report.md`, `opus6-report.md`): three quick taps, the middle one a few pixels aside, still wrong: a line-by-line mend had failed three times, so a fresh Fable redesigned the guess, `owner()` (`reports/fable-owner.md`; 198 of 11,342 orders wrong before, none after).
+- **That redesign, STOPPED ON** (`astra8-report.md`, `opus7-report.md`): both found an order it newly gets wrong. The host saw the Opus's fail as tests, one of them on a card's Delete: two taps about 0.7 s apart on a page busy over 0.6 s, a few pixels aside, where the browser names no click. Not patched again (D4597); put to him; the next round's order is `docs/superpowers/briefs/2026-12-29-lw-press-owner-redesign-brief.md`. **Against the live app:** its card fails 19 of these 22 card tests, this one 1.
+
 ## 13. The gate counts
+
+**29 Dec 26, the record of presses.** On his PC, one file at a time: `presses` 43, `askcard-second-down-first` 21, `askcard-reshape` 27, `askcard-letgo-once` 4, `askcard-press-overlap` 2, `askcard-twofix-astra` 2, `doubletap-busy` 52, `gridguard` 12, `rowdrag` 38, `drag` 67; types and lint clean. GitHub's quick checks green on `79f2c0bd7d`, `38db8edf4d` and `bd2919f30a`. The same code with job 2 on top passed GitHub's full set at `79f2c0bd7d` (run 52430852280). `main` (chat 647's shared inputs) brought in on 29 Dec, 11:12. **The full check on the last commit is the pull request's own: read it there.**
 
 ## 14. What was found, and what became of each
 
@@ -197,5 +252,7 @@ On `4e1af43064`, 29 Dec 26, each blind to the walk and to the other: one Astra a
 | A tap 0.9 s after a ✕ on a device about ten times slower, because the window still shows (4 of 4) | filed, [LW-GUARD-FROM-THE-DRAW] |
 | A call of the guard that does not qualify takes a standing guard away: read in the code, no presses reach it | noted there |
 | The walk: 7 older faults of the grid's landing (A) and 11 of the second tap (B), all on `main` too, each seen again by the host | filed with its ruling: [LW-GRID-LANDINGS], [LW-DOUBLETAP-LEFTOVERS] 8; the ones that break a ruling are the night's job 2 |
-| A second finger down before the first tap's click is heard: the guard asked the wrong press (the reads) | being redesigned (section 12) |
+| A second finger down before the first tap's click is heard: the guard asked the wrong press (the reads) | mended: the record of presses (sections 3 and 12), walked, gone |
+| The walks of 29 Dec: Calendar's ✕ over the gear; Admin → Users' Archive twice; his own tap 60 px off on a busy page | older: [LW-DOUBLETAP-LEFTOVERS] 8, his to decide; chat 644's branch; filed, 11 |
+| What the reads of 29 Dec found and the build did not bring | filed, [LW-DOUBLETAP-LEFTOVERS] 9, 10, 12 and 13 |
 | On a phone busy about half a second, the ✕ of the OIL tracker or Open for bidding tapped twice opens the bell's list (the tests' own trace, 29 Dec 26, the page held busy) | the Events list's is accepted (D1984); these two noted in [LW-DOUBLETAP-LEFTOVERS] 8 |
