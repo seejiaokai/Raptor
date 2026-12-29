@@ -1,6 +1,6 @@
 # [TRK-LINE-LOSES-LINK], step one: how a joined line links, read the way he reads a chart
 
-30 Dec 26, written by Opus (chat 668) on his go (D4677) and D4678. NOT YET READ by anyone else, not to be built until a fresh Astra and a fresh Opus have read it, blind to each other. If it fails: no redesign, the saving half alone (D4677, D4597). It takes the place of `2026-12-30-tracker-line-linking-design-2.md`, which failed; what that design says of saving, Reset, import, loose ends and the loader stands, but for "What is still to mend" below. The code as it was run is at the end; its bench is `D:/raptor-work/668/run/` (`rule8.js`).
+30 Dec 26, written by Opus (chat 668) on his go (D4677) and D4678. NOT YET READ by anyone else, not to be built until a fresh Astra and a fresh Opus have read it, blind to each other. If it fails: no redesign, the saving half alone (D4677, D4597). It takes the place of `2026-12-30-tracker-line-linking-design-2.md`, which failed; what that design says of saving, Reset, import, loose ends and the loader stands, but for "What is still to mend" below. The code as it was run is at the end; its bench is `D:/raptor-work/668/run/` (`rule9.js`; the broken ones, `parts9.mjs`).
 
 ## 1. What he said
 - Chart 2026: T-02 first; then AVI-06 to AVI-09 in any order; then IAT-02 and AVI-10 in any order; then T-03 (D4677).
@@ -34,7 +34,8 @@
 - D4674's steps on 2026 and Tx 2026, T-02 dragged up, down and not at all; D4678's four places and AVI-10's own line, the same.
 - What stopped the last design: two events on a loose bar, moved past it or not, then the bar led to AVI-15: both linked each time. A circle taken away: its pair comes. Today's stored plain line, its event since moved: line and prerequisite stay.
 - Every line of the four charts deleted: as today. Every line turned: once or twice, 72 of the 650 presses differ from today; the host looked through such a list from two versions earlier (85), each there because the new reading follows the arrow and today's goes by height or against it. Turned right round, every one is as it was.
-- The host's judge, which reads the raw lines by its own walk and never calls the design's reading: 19,190 random presses, no fault. It asks: the line in the hand shows nothing the list lacks; nothing linked that is not shown, nor taken that is still shown or that no line made; every change named; drawing a line or another port takes nothing away and turns no line that had linked; a move changes nothing; no circle; no silent line; no straight line without its prerequisite.
+- The host's judge, which reads the raw lines by its own walk and never calls the design's reading: 19,190 random presses, no fault. It asks: the line in the hand shows nothing the list lacks; nothing linked that is not shown, nor taken that is still shown or that no line made; every change named; drawing a line or another port takes nothing away and turns no line that had linked; a move changes nothing; no circle; no silent line; no straight line without its prerequisite. After the last changes 5,684 more, no fault.
+- Every app line turned right round gives back its links; the arrow between 2026's bars turned once turns what it shows.
 
 ## 4. What it means for a person, to tell him
 - A plain line from a new event to the lower bar always means after, also where the event stands above the bar. To say before, turn its arrow to point at the bar.
@@ -43,14 +44,15 @@
 - D4678 is built as "the line links both"; his words could also mean only that both need T-02 anyway.
 
 ## 5. What is still to mend before the reads (finds of the last reads that hold here too)
-1. Reset keeps what a turned line made where another event of that drawing was deleted (Opus 3): drop the `loose` clause, ask only for pairs in `target`, compare with `ship`.
-2. After Reset `__derived` holds only pairs of the shipped `__derived` (Opus 5).
+1. DONE, in the code below: Reset gives back what a turned line made, also where another event of that drawing was deleted (Opus 3, for his answer "stay").
+2. DONE: after Reset `__derived` holds only pairs of the shipped `__derived` (Opus 5).
 3. Import writes the record whenever a claim changed, not only when a line was cut (Astra 4); its definition and layout in one gesture, and a circle refused (Astra 7).
 4. A name holding the ▸ sign or a comma is refused at + Add, Edit events and a file (Astra 1, 5).
 5. A touch is refused before the board takes its picture while a mouse holds a line's end (Astra 2).
 6. An end let go on the arrow its own line hides is not offered that arrow (Opus 6). Edit events keeps today's refusals in front (Opus 7).
-7. Run on this rule: `corners.mjs`, `contracts.mjs`, `cascade.mjs`, `covered.mjs`, `words.mjs` of `D:/raptor-work/665/run/`; the cases that expect heights (8, 9b, 6b of `corners.mjs`) turn round, each named. The judge does not press Reset yet.
-8. Break tests: each of the five steps of `standsBefore` taken out, and the judge or `first.mjs` must fail.
+7. DONE: the last design's own tests. `corners.mjs` 9b and the "Arrow to none, drawn upwards" sentence of `words.mjs` turn round, both because they went by height; the rest pass. The plain arrows hidden: as today on the four charts and after any one line or event is deleted; on random drawings fewer only where an arrow is in the way (`covered8.mjs`).
+8. DONE: twelve rules broken one at a time (each step of `standsBefore`, the arrows' one way, what has linked keeps its side, the notice, the waiting pair, Arrow's reading again, the list deciding a stored line): each fails `first.mjs`, `all-four.mjs`, `extra.mjs`, `last-two.mjs` or the judge.
+9. The judge does not press Reset; `reset9.mjs` does, 3,782 cases, no fault: every app line turned once and twice, with each event of its drawing deleted or none; every shipped prerequisite taken out. Where the deleted event took the arrow the turned line rested on, what it had made is a plain arrow by then and stays (194 cases).
 
 ## 6. The code as run
 
@@ -403,7 +405,7 @@ function resetChart(base, stay = false) {
     // Every claim is currently shown. A route not using his lines uses only app lines.
     const candidates = new Set(DERIVED().filter(k => !target.has(k) && !his.has(k)));
     // Owner's alternative: protect moved ends up front. Pure turns still go back.
-    if (stay) for (const k of facts(LINES(), SYL, L => !own(L) && !sameEnds(L, stock.get(L.id))).through)
+    if (stay) for (const k of facts(LINES(), SYL, L => !own(L) && !sameEnds(L, ship.find(x => x.id === L.id))).through)
       candidates.delete(k);
 
     // Stage a complete answer. If any original drawing cannot be restored,
@@ -419,7 +421,7 @@ function resetChart(base, stay = false) {
       }
       if (!candidates.size) break;
       const incomplete = new Set();
-      for (const g of original) if (g.ids.some(id => loose.has(id)) || [...g.pairs].some(k => !holdsPair(k)))
+      for (const g of original) if (!stay && g.ids.some(id => loose.has(id)) || [...g.pairs].some(k => target.has(k) && !holdsPair(k)))
         for (const id of g.ids) incomplete.add(id);
       if (!incomplete.size) break;
       const keep = facts(LINES(), SYL, L => incomplete.has(L.id)).through;
@@ -431,7 +433,7 @@ function resetChart(base, stay = false) {
     layout.__lines = ship;
     // Order existing claims like the shipped record, including its duplicates.
     // A typed prerequisite never becomes line-made just because Reset shows it.
-    const active = new Set(DERIVED().filter(k => target.has(k)));
+    const active = new Set(DERIVED().filter(k => target.has(k) && (defaults.__derived || []).includes(k)));
     const order = (defaults.__derived || []).filter(k => active.has(k));
     layout.__derived = [...order, ...[...active].filter(k => !order.includes(k))];
     for (const e of shipped) {
