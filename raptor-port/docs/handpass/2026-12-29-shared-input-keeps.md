@@ -88,6 +88,8 @@ Four fresh Opus in Claude's cloud, blind, on `0287648e69`, 03:49 to 04:36, think
 - **Round 3, the last fixes** (`c300f895c3`, three fresh seats, blind): Astra 1: none (179,456 orders of presses on the model, no mismatch). Astra 2: none in the fixes; an older one filed, (gg): an upchit's delete whose restored ATT C takes off a leave open in its window loses its own warning. Opus with security: none in the app, nobody gains a right, a delete handed over by hand to somebody not in the input is refused; each fix put back made exactly its own tests fail; four test descriptions still in the old words, corrected.
 - **The note after "Keep them", redesigned** (a fresh Fable, `D:/raptor-work/647/reports/note-fable.md`; D4340: the third fault in its life, met by the walk): one cause, the note says how the window stands but was tied to a list of what ends that. Now it goes at the next press or key. Built `3ad682b447`, 22 tests failing first; pictures `D:/raptor-work/647/fix4/`, opened by the host.
 - **Round 4, that alone** (three fresh seats, blind). Astra 1 and Astra 2, each by itself: a finger dragging sideways over the faces unpicks somebody before it lifts, the note still naming him as picked: mended (below). Astra 1: a pen's scroll ends the note early: left, it harms nothing. Astra 2: a mouse button held on "Save" while Enter is pressed twice leaves the note after the window: left, no hand does it, and hearing that click would hear a double tap's second half. Opus with security: no fault, the listeners take nothing from any press; two lines of words, put right; seven of eight ways of breaking the rule fail the test that names it, the eighth has a second guard.
+- **Mended after it,** `6bcfe2e268`, its test first: the picker says so as a finger's drag first changes the picks; and the register of key listeners, which GitHub's quick check had found without the note's own.
+- **Round 5, that alone** (three fresh seats, blind): Astra 1 and Astra 2: right, no new fault; three small ones filed, [SHARED-INPUT-SMALL] (hh) to (jj): the note over the ✕ while the window is held dragged, and two of the picker's drag, older. Opus with security: none; the drag is the one place the picks change with a finger down; with the new line taken out its test fails for the reason it names.
 
 **The three mended** in `8c79d3f674`, each test first (16 unit tests, one browser test at 1229 and 402): the note ends with its window, a save, or somebody it names unpicked; on a desktop it moves sideways, 12 clear of the window; the viewer counts the window's people. Pictures `D:/raptor-work/647/fix1/`, opened by the host.
 
@@ -106,10 +108,16 @@ Each by D4760, D4761 or D4762, no assertion loosened; the whole list, title by t
 The app broken on purpose, the test seen to fail, the app put back: all 24 of `takeoff-model`, all 8 of `oilanswer-told` (one held nothing and was mended), the three browser tests of D4761. The rest were seen failing before the code was written: 24 on who may, 16 on the sentences, 7 on "Take me out", 24 on the bell, 18 on the question.
 
 ## Errors seen
+No page error, console error or failed request in any of the six walks (one page file cut off by a walker's own reload). GitHub: the first full check on `0287648e69` failed on 33 tests, all due by D4760 to D4762 or a test's own fault, turned in `aa54efadc3`; the quick check on `3ad682b447` failed on one, the register of key listeners, put right in `6bcfe2e268`.
 
 ## Found on the way
+Filed in [SHARED-INPUT-SMALL], (y) to (jj), but (ee), mended here: older or harmless, each with who, where and presses. [HELD-KEY-MOVES] has one more road. Two questions are his, each drawn: [INFO-ONLY-BELL] (14) and [FILE-OTHERS-LINE] (15).
 
 ## What was not walked, and why
 - Row 4.7, above. "No date" and a locked week behind the card (4.5): no press reaches either.
 - The finger drag of the week on a phone (1.10), and the schedule's doors at phone size (3.2, 3.4 to 3.10): walked on a desktop; the code is one for both.
 - His iPhone's own letters.
+- The last few lines, `6bcfe2e268` (the note goes as a finger's drag over the faces changes the picks): held by its test and three readers, not pressed on a phone.
+- A real iPhone: its dictation, its own scroll and its Type list while the note shows.
+
+**Walk:** six by fresh Opus, blind: four in the cloud, 42 rows on `0287648e69`; two on his PC, 10 rows on `c300f895c3` and 7 on `3ad682b447`; 59 rows, all hold after the fixes; 2,442 + 256 + 127 = 2,825 pictures in `D:/raptor-work/647/walks/`, the deciding ones opened by the host, seven kept in `kept/2026-12-29-shared-input-keeps/`.
