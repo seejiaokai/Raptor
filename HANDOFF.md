@@ -26,7 +26,8 @@ the later merge keeps both (D78).
 - **The job:** Edit events refuses, before anything changes, what Import refuses, in the app's own words. Plan: `raptor-port/docs/superpowers/plans/2026-12-30-tracker-edit-events-refusals-plan.md`, written 06:50, read by nobody yet.
 - **For the report:** `main`'s backlog file stood 54 lines over its limit; the limit is raised on this branch (`docsize.mjs`), with one line of this job's.
 - **NEXT, in order:** (1) DONE, 06:54: every other field typed as the wrong kind, on today's code: only `prereqs` blanks the app; (2) IN HAND from 06:54: the plan read by a fresh Astra and a fresh Opus, blind (orders and reports: `D:/raptor-work/668/events/`); (3) `plan-gate.mjs check`; (4) the build, tests first; (5) pull request, scenarios, two Opus walkers, fixes, code reads (two Astra, one Opus).
-- **Branch:** cut from `main` 30 Dec 26, no pull request. **Gates:** none run. **Running when written:** none. **Rulings:** none. **Walk:** none yet. **Model:** Opus 5.6, high.
+- **Compacted** 30 Dec, about 06:55; the block, the overnight guide and the plan re-read by 06:56.
+- **Branch:** cut from `main` 30 Dec 26, no pull request. **Gates:** none run. **Running when written:** the two plan readers, Astra (its report: `D:/raptor-work/668/events/astra-report.md`) and a fresh Opus, each on its own copy (`read-A`, `read-O` there). **Rulings:** none. **Walk:** none yet. **Model:** Opus 5.6, high.
 <!-- /now -->
 <!-- now:claude/lw-approvals-phone-639 -->
 ### CHAT 656 (after 648), written 29 Dec 26, 23:52: JOB 1 DONE, waiting for his look and his "merge live" — verify before use
