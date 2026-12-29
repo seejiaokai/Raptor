@@ -8,7 +8,7 @@ changes in it and why. The orders are put together from both by a script, only o
 |---|---|---|
 | W1, signs off | the plan's twelve cases, W1-1 to W1-12, with §2 below | about 70 minutes |
 | W2 | the plan's twelve cases, W2-1 to W2-12, with §2 below | about 75 minutes |
-| W3, new | **whose name**, by what a change belongs to, and an input the same on every plan: §3 below, ten cases, each on days made ready by script | about 80 minutes |
+| W3, new | **whose name**, by what a change belongs to, and an input the same on every plan: §3 below, eleven cases, each on days made ready by script | about 85 minutes |
 | The host's PC | PC-1 to PC-6, with fit, wrapping and exact looks | about 20 minutes |
 
 - **Why longer than the plan's 45 and 50 minutes.** Recent cloud pairs took 19 to 30 minutes for 9 to 12 single cases. These are joined cases, each at two sizes, many with a second and third sign-in. The wider pending release took 86 and 61.
@@ -71,13 +71,16 @@ Desktop; case 3-1 on the phone too. Undo belongs to the person signed in and end
   Ground items' own start and back, H picks A. **EXPECTED** nothing waits at the end, no "Conflict … changed", no "order changed", the row drawn where it stood, and the published face shows the same clash throughout (D98, D4781). On B then H drags the two Ground items to the other order: that is a line, H's, and it stays through
   B, A, B. (2) A meeting for Badger, Thursday and Friday, its row on Friday; Friday published, Thursday a draft. H rejects it on Friday and puts it on Thursday (→ Ground there). **EXPECTED** Friday has one change, H's, and no line says the meeting is in conflict with itself; the same after S picks Friday's other plan. The same begun with the row on
   Thursday and moved to Friday. Then a real clash for Badger on the day without the row: it is still told, once.
+- **3-11. A line of the scheduler's own between two meetings, and work past midnight (two days).** (1) A meeting at 09:00; Plan B copied; on B alone H types a Ground item MIDDLE at 09:00, then a second meeting at 09:00 is filed. B is signed and published. S picks A, then B; H picks A, then B. **EXPECTED** the three stand as they stood, nothing waits,
+  nobody is named (D98, D4165). The same with a remark typed on MIDDLE before the picks: one change, H's, throughout. (2) Pixel has a meeting on Friday, 00:30 to 01:30. On Thursday's Board S gives a Common Programme item 23:30 to 02:00 and opens the crew list for it. **EXPECTED** the list says Pixel is already on the meeting (tomorrow); put on, the clash is told once,
+  on the working copy and, once Thursday is published, on the issued face. Then H moves the meeting's day away and publishes Friday's amendment: RECORD Thursday's count and names. The same the other way: a meeting on Thursday, 23:30 to 02:00, and a take-off at 00:30 on Friday.
 - **Hunt, ten minutes,** beginning on the day of 3-1 with H going A, B, A, B, and then any presses by three hands. One question: does "To go out" ever name somebody who did not do it, or a plan bring back what was taken away? Write down the presses as you go, so the host can press them again.
 
 **Set aside, with the reason:** both days of a move having plans, a shared input's days shortened, and a course, an Attach or an overseas duty by each door: pressed by the host in a test, 29 Dec 26 (the evidence sheet). A plan signed before such a change: held by `ui/plan-inputs.test.tsx`; the names of a day signed and not yet
 published are D4496, not built. "Same as on the live app" for a sort: the host's.
 
 ## 4. Still to do before a walker starts
-1. Built (chat 650, to `76a684c003`); read by three; its mends (the names plan, §12, 8) under a read of their own since 29 Dec 26, 16:42. Their fixes in, then this page's cases held against what stays "earlier" ([WAITING-NAMES-RARE]). Case 3-10 and the added halves of 3-6 and 3-8 walk the mends.
+1. Built (chat 650, to `76a684c003`); read by three; its mends (the names plan, §12, 8) under a read of their own since 29 Dec 26, 16:42. Their fixes in, then this page's cases held against what stays "earlier" ([WAITING-NAMES-RARE]). Cases 3-10 and 3-11 and the added halves of 3-6 and 3-8 walk the mends.
 2. The starting routes driven by the host, 29 Dec 26, 15:20 (`lbp-check.mjs`), on the build before the mends: once more on the frozen build.
 3. Done, 29 Dec 26: the two designers' "what is missing" (§3). The lessons of the order's §7.11 checked once more for W3 (the plan's §6 covers W1 and W2).
 4. The three orders, put together by `D:/raptor-work/650/pub/walk/make.py <commit>` from this page and the plan; then `../plans/2026-12-22-cloud-walks-how-to.md`: cleared, pushed under a spare name.
