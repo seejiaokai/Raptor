@@ -132,7 +132,8 @@ function owner(e: MouseEvent): Press | null {
   prefer(p => p.path[0] === on)
   prefer(p => on instanceof Element && (p.path.includes(on) || on.contains(p.path[0] ?? null)))
   prefer(p => p.up !== null)
-  prefer(p => away(p, e) <= 2)
+  /* (at where it lifted or where it landed: a finger slides a little, and which of the two a click is given is the browser's own) */
+  prefer(p => Math.min(away(p, e), Math.hypot(e.clientX - p.x, e.clientY - p.y)) <= 2)
   prefer(p => p.primary)
   if (!of.length || of[0]!.up === null) return of[0] ?? null
   /* (each asked against the next one, so three quick taps are one run) */
