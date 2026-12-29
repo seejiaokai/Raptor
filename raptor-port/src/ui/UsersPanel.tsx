@@ -60,7 +60,7 @@ import {
 } from './usersfilter-model'
 import { UsersFilterBox, ShowingLine, FILTER_ESC } from './UsersFilter'
 import { useEscRow, escCloses, escToTop, keysBack } from './sheetfocus'
-import { eatSecondPress, useStoodThere } from './stoodthere'
+import { eatSecondPress, manOf, useStoodThere } from './stoodthere'
 import { notify, subscribe } from '../state/store'
 /* ("Edit on 142 →" — the pick's own door and the app's one landing road: editOnPress) */
 import { UNIT } from '../engine/unitview'
@@ -2860,7 +2860,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      press does nothing on what came under the finger — another man's row, or the "Archive" of the very man just opened. The name
      pressed is spared: it stood there all along, and pressed again it opens or folds him as ever */
   const pressName = (pid: string) =>
-    eatSecondPress(el => el.closest('.acc-tap')?.closest<HTMLElement>('.acc-row')?.dataset.person === pid)
+    eatSecondPress(el => manOf(el) === pid)
   /* THE OPEN ROW'S REPORT TO THE LEAVE-GUARD (D2595, D2598; ui/guard.ts's `userrow` and `archrow` rows) — from what the
      page holds, so a row out of sight still counts (useRowReports and rowWork, above) */
   useRowReports(openPid, openOn, typed, () => closeRow())
@@ -3204,7 +3204,7 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
           {/* the app's line magnifier, as in every search box (owner D1127, 21 Oct 26 — never the coloured emoji) */}
           <div className="searchbox od-find"><SrchIcon /><input id="accFind" type="search" value={find} placeholder="Find a callsign or sign-in"
             aria-label="Find a callsign or sign-in" onChange={e => putFind(e.target.value)} /></div>
-          <UsersFilterBox f={filt} onChange={setFilt} unit={unit} cats={view.cats} />
+          <UsersFilterBox f={filt} onChange={setFilt} unit={unit} cats={view.cats} away={!shown} />
         </div>
         {!wide && shown && <UsersJumps row jumps={jumps} onUsers={shown} openFold={openFold} landing={landing} unit={unit} />}
         </div>

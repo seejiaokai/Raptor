@@ -57,7 +57,7 @@ One Astra and one fresh Opus, blind to each other and to the walk (medium risk),
 | 2: a name pressed beside the open Filter, then where the panel was: the person above opens instead | the same; now the man pressed opens, 3 of 3 |
 | 3: "Cancel" one pixel above the window's foot needs a second press | true, and left: the check wants proof all round the place; one more press |
 
-**The Filter's guard read,** by a fresh Astra and a fresh Opus, blind (`report-USERS4-ASTRA.md`, `report-USERS4-OPUS.md`): nobody refused, opened, archived or deleted by a second press; two presses eaten that should be heard, both pressed in the app, both made by this fix. **NOT YET CURED: a fix that failed once goes to a fresh Fable's redesign (D4340), this branch's next step, before its pull request.**
+**The Filter's guard read,** by a fresh Astra and a fresh Opus, blind (`report-USERS4-ASTRA.md`, `report-USERS4-OPUS.md`): nobody refused, opened, archived or deleted by a second press; two presses eaten that should be heard, both pressed in the app, both made by this fix. **A fix that failed once goes to a fresh Fable's redesign (D4340): below.**
 
 | Find | Pressed |
 |---|---|
@@ -65,12 +65,26 @@ One Astra and one fresh Opus, blind to each other and to the walk (medium risk),
 | Astra: the panel left open, Squadrons reached by the keys, a click just beside "+ New squadron" and at once on it: the form stays shut | so; with the panel shut it opens |
 | Opus: no test holds "the name pressed twice folds him" with the panel open, nor three smaller lines | its tests: `read-USERS4-OPUS/raptor-port/src/zz-644-USERS4-OPUS/` |
 
-**Checks on the code as it stands** (`f567118426`): `e2e/users-fit.spec.ts` 42 of 42; 15 unit files the page reaches, all green; types 0, the code check no new finding, the document check 0. The full suite has not run: that is GitHub's, on this branch's pull request.
+**The Filter's guard redesigned** (chat 659, 29 Dec, evening; a fresh Fable, D4340; its order `D:/raptor-work/659/order-fable.md`), built by the host, tests first (`ui/users-filter-closing.test.tsx`, 12; five failed before, all pass). The Filter kept a memory of its own of the press that closed it; now the page's one record of presses (`ui/stoodthere.ts eatSecondPressAtClick`) holds it, spares whatever was pressed, and holds back nothing once Users is off his screen; the panel shuts when Users goes, its ticks kept.
 
-**A browser test that fails on his PC only:** `e2e/msq-s2-u6-band.spec.ts`, "F3 Page Up during a jump's run", both forms: it fails here the same with this job taken out, and passed on GitHub on 1099's last commit, on which this branch stands. GitHub's full check of this branch's own pull request settles it.
+| Pressed by the host in the running app, a desktop, the second press 0.08 seconds after the first | Before | After |
+|---|---|---|
+| "ran" double-clicked in the search box, the panel open, then "x" typed | "raxn" | "x" |
+| the panel left open, Squadrons by the keys, beside "+ New squadron", then on it | shut | its form opens |
+| **a third case, found while the tests were written:** the panel open, "View-only Sched" pressed in the top bar, then "Edit Schedule" beside it | not opened | opens |
+| Users left and come back to by the keys | panel still hanging | shut, "Filter · 1" kept |
+| a name beside the panel twice | folds | folds |
+| what the panel covered: another man's name (3), a waiting request (3) | held | held |
+| the panel beside an open row (1 within reach); "Refuse" by its corner (18) | held | held |
+| an armed "Delete" slid under "Save name" (7 on a desktop, 7 on a phone) | held | held, nobody deleted |
+| the jump on a phone, 14 double taps; Nova, then "Cancel"; the jump beside; the name above | as they should | the same |
+
+**Its lines broken on purpose, one at a time:** ten; seven noticed. The other three give the same answer without them, each covered by another line: the guard asked for only while Users is on screen, forgotten once set, and forgotten as Users goes.
+
+**Checks:** GitHub's first full check of pull request 1105 green (`cdba2aa707`, before the redesign), `e2e/msq-s2-u6-band.spec.ts` "F3 Page Up during a jump's run" with it, which fails on his PC only, this job in or out. After the redesign: the page's own test files, types 0, the code check no new finding; the full check runs again on the last commit.
 
 ## Not walked, and why
-- **The code read's fixes by a walker:** pressed by the host only, above; no fresh walker went over them.
+- **The code read's fixes and the Filter's redesign by a walker:** pressed by the host only, above; no fresh walker went over them.
 - **A real iPhone** (its own double-tap zoom, bounce, folding bar): the phone parts ran in the copy of Safari on a computer.
 - **The board's Undo pressed twice on a phone:** never heard fast enough to count.
 - **That no size, place or colour differs from before:** by the change itself, which touches no style and draws nothing new; no picture beside picture was made.

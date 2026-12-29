@@ -17,9 +17,15 @@
 import { useEffect } from 'react'
 import { eatAnswerTwin } from './AskCard'
 
+/** whose name this is on the list, or undefined: his row is drawn again as it opens and folds, so a name is known by whose it is */
+export const manOf = (el: Element | null): string | undefined => el?.closest('.acc-tap')?.closest<HTMLElement>('.acc-row')?.dataset.person
 const controlAt = (n: EventTarget | null): Element | null => (n instanceof Element ? n.closest('button, a, input, select, textarea, label, summary') : null)
 /* the sample points: every 8 pixels, as far as a second press may fall and still be the first's (AskCard.tsx DOUBLE_PX) */
 const STEP = 8, N = 3, SIDE = 2 * N + 1
+/* is Users on his screen? Off it this page's guard holds back no press: nothing is noted there to prove one by */
+let on = false
+/* the guard a press DOWN has asked for, set at that press's own click (`eatSecondPressAtClick`): what it spares */
+let due: ((el: Element) => boolean) | null = null
 /* the last press: where it was, on which control, what was on top at each point, and each thing met there as it was */
 let at = { x: 0, y: 0 }
 let pressed: Element | null = null
@@ -35,6 +41,7 @@ const asItIs = (el: Element): Was => {
 }
 const look = (e: PointerEvent): void => {
   if (e.isPrimary === false) return
+  due = null
   at = { x: e.clientX, y: e.clientY }; pressed = controlAt(e.target); tops = []; was = new Map()
   if (typeof document.elementFromPoint !== 'function') return
   for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) {
@@ -45,14 +52,20 @@ const look = (e: PointerEvent): void => {
     if (!was.has(d)) was.set(d, asItIs(d))
   }
 }
-/** Listening for each press while Users is drawn. On the document: the question of the second press is asked on the window, before it, so it
+/* heard on the document, before the page's own answer to the click, so a control's own guard takes this one's place */
+const pay = (): void => { const same = due; due = null; if (same) eatSecondPress(same) }
+/** Listening for each press while Users is on his screen, and only then. On the document: the question of the second press is asked on the window, before it, so it
  *  reads the first press's surroundings, never its own. */
-export function useStoodThere(on: boolean): void {
+export function useStoodThere(shown: boolean): void {
   useEffect(() => {
-    if (!on) return
-    document.addEventListener('pointerdown', look, true)
-    return () => { document.removeEventListener('pointerdown', look, true); pressed = null; tops = []; was = new Map() }
-  }, [on])
+    if (!shown) return
+    on = true
+    document.addEventListener('pointerdown', look, true); document.addEventListener('click', pay, true)
+    return () => {
+      document.removeEventListener('pointerdown', look, true); document.removeEventListener('click', pay, true)
+      on = false; due = null; pressed = null; tops = []; was = new Map()
+    }
+  }, [shown])
 }
 
 /* (only these three: the second press may be asked of as a click, not a pointer's press) */
@@ -80,4 +93,13 @@ const stoodThere = (e: Press): boolean => {
 /** Called by a press that takes a row, a form, a button or the page's place away: its second half presses nothing that came. `same`: is this
  *  the very thing pressed first, drawn again or not? Then it is pressed as ever. */
 export const eatSecondPress = (same?: (el: Element) => boolean): void =>
-  eatAnswerTwin((e: Press) => stoodThere(e) || (!!same && e.target instanceof Element && same(e.target)))
+  eatAnswerTwin((e: Press) => !on || stoodThere(e) || (!!same && e.target instanceof Element && same(e.target)))
+/** …and by what goes as a press goes DOWN, before it is let go (a press beside the Filter's open panel shuts it): the same, set at that press's
+ *  own click, and what he pressed beside it is spared, whatever kind of control it is, a name by whose it is. A press that makes no click (a
+ *  scroll) leaves nothing behind it: the next one down forgets it. What was pressed is taken now, never read at the second press, whose own the
+ *  record may be by then */
+export const eatSecondPressAtClick = (): void => {
+  if (!on) return
+  const first = pressed, man = manOf(first)
+  due = el => !!first?.contains(el) || (!!man && manOf(el) === man)
+}

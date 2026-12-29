@@ -12,7 +12,7 @@
    - A click-open popup closes on a press outside it (the standing rule, 4 Sep 26) and on Escape, the keys back on the
      button (the design guide §2); a tick keeps it open, so several can be set at once.
    - The line over the list: "Showing 1 of 61 · Clear" — Clear takes every tick off. */
-import { eatSecondPress } from './stoodthere'
+import { eatSecondPress, eatSecondPressAtClick } from './stoodthere'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { escCloses } from './sheetfocus'
 import { screenBox } from './kbscroll'
@@ -46,31 +46,18 @@ function Chips(p: { g: FilterGroup; label: string; opts: { v: string; l: string 
   )
 }
 
-/* whose name this is, or undefined */
-const manOf = (el: Element | null) => el?.closest('.acc-tap')?.closest<HTMLElement>('.acc-row')?.dataset.person
-
-/* `unit` — the page's squadron ("Plans 149"); `cats` — the CAT chips (the CATs held by everyone the filter governs) */
-export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) => void; unit: string; cats: string[] }) {
+/* `unit` — the page's squadron ("Plans 149"); `cats` — the CAT chips (the CATs held by everyone the filter governs);
+   `away` — Users is off his screen (another part of Admin, reached by the keys): the panel shuts with it, its ticks kept */
+export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) => void; unit: string; cats: string[]; away?: boolean }) {
   const [open, setOpen] = useState(false)
   const wrap = useRef<HTMLDivElement>(null), btn = useRef<HTMLButtonElement>(null), panel = useRef<HTMLDivElement>(null)
-  /* WHAT THE PANEL COVERED IS NOT PRESSED BY THE SECOND HALF OF THE PRESS THAT CLOSED IT (ui/stoodthere.ts; Astra's read, 29 Dec 26: a name
-     pressed beside it opened the man behind it). A press beside it closes it as it goes down, so the guard is set at that press's own click,
-     before what he pressed answers it and may set its own; a press that makes no click (a scroll) is forgotten at the next. `shutBy`: the
-     thing pressed, spared, a man's name by whose it is, for his row is drawn again as it opens. The Filter's button spares itself, below */
-  const shutBy = useRef<((el: Element) => boolean) | null>(null)
-  useEffect(() => {
-    const down = () => { shutBy.current = null }
-    const click = () => { const same = shutBy.current; shutBy.current = null; if (same) eatSecondPress(same) }
-    window.addEventListener('pointerdown', down, true); window.addEventListener('click', click, true)
-    return () => { window.removeEventListener('pointerdown', down, true); window.removeEventListener('click', click, true) }
-  }, [])
+  if (open && p.away) setOpen(false)
+  /* (what the panel covered is not pressed by the second half of the press that shut it, by its button or beside it: ui/stoodthere.ts) */
   useEffect(() => {
     if (!open) return
     const outside = (e: Event) => {
       if (wrap.current?.contains(e.target as Node)) return
-      setOpen(false)
-      const on = e.target instanceof Element ? e.target : null, pressed = on?.closest('button, summary'), man = manOf(on)
-      shutBy.current = el => !!pressed?.contains(el) || (!!man && manOf(el) === man)
+      setOpen(false); eatSecondPressAtClick()
     }
     const off = escCloses(() => panel.current, () => { setOpen(false); btn.current?.focus() }, btn.current, { id: FILTER_ESC })
     document.addEventListener('pointerdown', outside)
