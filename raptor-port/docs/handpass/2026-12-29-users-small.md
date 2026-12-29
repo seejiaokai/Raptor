@@ -224,7 +224,18 @@ On a phone "+ Add a person" is scrolled away with the page's head: the host's fi
 
 **Checks on it:** the build and types, no error; the code check, no new finding; the wide run of the 105 test files that use this code: 3,338 tests passed, 4 skipped by their own conditions (GitHub's runs 52623149490, 52623825123, 52625286920, 52626354894, 52624643854, 52624654888).
 
-## The Filter's walk, sized (D607; 30 Dec 26, before it starts)
+**That cure read** (chat 667, 30 Dec 26, 06:35) by a fresh Astra and a fresh Opus, blind (`D:/raptor-work/667/report-USERS10-ASTRA.md`: hold; `report-USERS10-OPUS.md`: may go live once its one is mended or accepted). Every find run again by the host on the unchanged code, failing as said. Neither found a late tick's tap pressing anything.
+
+| Find | Who | Outcome |
+|---|---|---|
+| **A pen on a Windows screen:** Ranger suspended, the greyed Redo tapped, Undo and the Filter by the keys, Redo tapped at the very same spot: the press that only closes the Filter does the Redo, and he is suspended again. Its click goes to the greyed tap by the pen's one number, and `swallowRest` lets it by at an equal distance | Astra; new in this branch's exception | real, **seen in Chromium, 2 of 2** (not without the greyed tap, 2 of 2): **NOT CURED, the stop below** |
+| A busy phone: a tap 25 px from the spot, sliding a little, lost to the next press at the spot | both | real in the test's model; waits with it |
+| A finger down on a name as a PEN presses the spot: its tap lost | both; as before this branch's cure | waits with it |
+| The Filter button double-tapped, Squadrons reached by the keys between the two clicks: the second opens 142's place | Astra; live too | filed, backlog 43 |
+
+**STOPPED, by his D4597:** the same kind of harm at the same piece, after a Fable's redesign and after the Opus's and Astra's. Nothing patched. All that is left sits in one exception, `own` in `ui/AskCard.tsx swallowRest`: a press made elsewhere keeps its late click. **Tried in a throwaway copy, never on the branch:** the Filter's one call without it (`eatPress(e)`), as every question card. The pen's cases, every "Suspend" and "Refuse" and `users-filter-closing` (34) pass; what fails is a tap elsewhere lost on a stalled page or beside another pointer, 6 tests of 74 in `users-filter-half-second`, which would turn. **Question 3 is put to him:** may that tap be lost (A, recommended), or is the exception mended once more (B)? It narrows D4811's "one anywhere else, works as usual".
+
+## The Filter's walk, sized (D607; 30 Dec 26; not started, waits for Question 3)
 1. **The type of change: C and G.** C: what a press beside the open Filter does, and one at its spot for half a second after. G: nothing is saved in a new way, but a miss suspends, refuses or opens a person nobody meant. The question cards' code is shared by it. WALK, medium risk.
 2. **What only a walk could find.** What a real browser hands a tap to as the panel goes; what lies under the panel's edge at each size; the wheel, a swipe, a flick, a held finger; the top bar and the pinned row; the four kinds of question card, whose code moved. *Held by tests:* the half second's edges, each pointer and button, a late click (`users-filter-half-second`, `users-filter-closing`, the cards' `askcard-*`), nine kinds of thing beside the panel at both sizes (`e2e/users-fit.spec.ts`).
 3. **What the ledger says.** Type C found a real fault in 8 walks of 15, type G in 4 of 7. This page's own walk of 29 Dec found one in the change; five reads since found the rest, most by the odd third press.
