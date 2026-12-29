@@ -572,11 +572,10 @@ const daysMoved = (b: any, a: any): boolean => firstDay(b) !== firstDay(a) || la
 /** ITS DAYS CHANGED, AND AN ANSWER IT HAD KEPT EARNS THE READER OIL AGAIN (his D4767, by his own OIL as D4766 has it): a day it is now
  *  on was answered before this change and stands as it was, and just before the change it earned him nothing. Read of the image before
  *  without its marks: a cancel or the "information only" mark taken off by the same save says it on its own part. A changed hour alone
- *  is no such change, and an answer that went with those it was given for (noneRemain) is none kept. `same` — answers written for its
- *  new days that say what it said before, so nothing else on the line tells of them (oilTold): kept as well. */
-function backTold(b: any, a: any, whose: string, same: boolean): boolean {
+ *  is no such change, and an answer that went with those it was given for (noneRemain) is none kept. */
+function backTold(b: any, a: any, whose: string): boolean {
   if (!a.oil || !b.oil || !daysMoved(b, a) || noneRemain(b, idsOf(a))) return false
-  const kept = (d: string): boolean => a.oil[d] != null && (same || (b.oil[d] != null && (Number(a.oil[d]) > 0) === (Number(b.oil[d]) > 0)))
+  const kept = (d: string): boolean => a.oil[d] != null && b.oil[d] != null && (Number(a.oil[d]) > 0) === (Number(b.oil[d]) > 0)
   return oilDays(a).some(d => kept(d) && inputEarns(a, d, Number(a.oil[d]) > 0, whose || undefined)) && !earnsFor({ ...b, cx: false, info: false }, whose)
 }
 /** ITS DAYS OR ITS KIND CHANGED, AND THAT ENDED THE READER'S OWN OIL, though no Yes ended with it (his D4768): he alone was switched on
@@ -600,7 +599,7 @@ export function common(b: any, a: any, him: string, quiet = false, filed = false
   /* its new days or kind: whoever filed it reads it where it is anybody's OIL, and where it is his own, named in it before and after,
      though others earned or still earn (D4767, D4768): put in or taken off by this very save, "You were" says it */
   const his = filed && holds(b, him) && holds(a, him)
-  const byDays = (told: (b: any, a: any, whose: string, same: boolean) => boolean): boolean => told(b, a, whose, !part) || (his && told(b, a, him, !part))
+  const byDays = (told: (b: any, a: any, whose: string) => boolean): boolean => told(b, a, whose) || (his && told(b, a, him))
   const when = out.find(p => p.k === 'when'), ends = !(noil || (!part && byDays(lostTold))) ? undefined : oilAsks(a.type) ? when : out.find(p => p.k === 'kind')
   if (ends && (ends.k === 'when' || ends.k === 'kind')) ends.noil = true
   /* the mark taken off on an answer (ui/reqdoor.ts unmark, D816), where a Yes had stood before the mark: that it earns again is told

@@ -459,9 +459,11 @@ describe('what the stopped code reads of 30 Dec 26 found (the sheet, finds 17 to
     duty({ [SAT]: 1, [SUN]: 1 }, TWO); save('saber', { end: '' }, undefined, [HEX, OUTLAW, RANGER])
     expect(told(RANGER)).toEqual(['You were added · Saber'])
   })
-  it('switched off on its Saturday, then moved to one where he earns, answered the same: he reads that it earns again, the others the date', () => {
+  it('moved to the next Saturday, answered the same again: a No there ends the OIL of the one switched on alone, and says so; a Yes given in that save is no Yes kept (D4767), so the date alone', () => {
+    duty({ [SAT]: 0 }); tap(5, HEX); save('saber', { start: SAT2 }, { [SAT2]: 0 })
+    expect(three()).toEqual([['Now Sat 25 Jul, which earns no OIL · Saber'], ['Now Sat 25 Jul · Saber'], ['Now Sat 25 Jul, which earns no OIL · Saber']])
     duty({ [SAT]: 0.5 }); tap(5, HEX); save('saber', { start: SAT2 }, { [SAT2]: 0.5 })
-    expect(three()).toEqual([['Now Sat 25 Jul, so it earns OIL again · Saber'], ['Now Sat 25 Jul · Saber'], ['Now Sat 25 Jul · Saber']])
+    expect(three()).toEqual([['Now Sat 25 Jul · Saber'], ['Now Sat 25 Jul · Saber'], ['Now Sat 25 Jul · Saber']])
   })
   it('a rejected Other made an overseas duty stands under Unavailable, and the line says so', () => {
     duty({ [SAT]: 1 }, { type: 'Other', title: 'Range visit', allday: true, sTime: '', eTime: '', start: SAT }); byHand(r => { r.acc = 'r' })
