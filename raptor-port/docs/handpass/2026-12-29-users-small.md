@@ -85,16 +85,29 @@ One Astra and one fresh Opus, blind to each other and to the walk (medium risk),
 
 | Find | Outcome |
 |---|---|
-| both: a greyed button pressed beside the panel sends no click, so no guard is set, and the second press opens what the panel covered | **real:** a phone 2 of 2, a desktop 0 of 2; older. **NOT YET CURED:** a fault of the same piece after a Fable's redesign goes to a fresh Opus and a fresh Astra (D4597), the branch's next step |
+| both: a greyed button pressed beside the panel sends no click, so no guard is set, and the second press opens what the panel covered | **real:** a phone 2 of 2, a desktop 0 of 2; older. (The desktop's 0 was the script's: its second press fell a pixel short of the name; aimed at the name, 3 of 3 there too.) **Cured** by the redesign below (D4597) |
 | Astra: on a phone Undo double-tapped on Users undoes, then redoes | real, 2 of 2; the top bar's, not this job's: filed, [UNDO-ARROWS-SHIFT] |
 | Astra: the Filter's ticks go when he leaves for another page | as before this job; the plan's and the contract's words corrected |
 | Opus: plain text beside the panel double-clicked is not picked | no fault: that text cannot be picked with the panel shut either |
+
+**The guard redesigned again** (chat 661, 29 Dec, night; D4597): a fresh Opus and a fresh Astra, both on extra, blind to each other (`D:/raptor-work/661/report-DESIGN6-OPUS.md`, `report-DESIGN6-ASTRA.md`). One cause named by both: the guard waited for a click, and a greyed button sends none. **The Opus's built:** the guard set at the press's let-go, one listener changed. Astra's kept a picture of every press, with limits of its own on time and movement: more to go wrong. Built by the host, tests first (`ui/users-filter-closing.test.tsx`, now 25: seven failed before; `e2e/users-fit.spec.ts`, phone and desktop, both failed before).
+
+**A second fault, found by the host while pressing it, older too: ONE tap.** A phone's browser hands a tap to the nearest button a few pixels off, and looks for it once the panel has gone: with the Filter open, a single tap 2 to 4 pixels under the panel refused the man whose "Refuse" lay behind its edge (the copy of Safari; never Chrome). Not the same fault: no second press. Cured in the same file: the press that shuts the panel may press only what was in sight when it went down.
+
+| Pressed by the host on the final build | Before | After |
+|---|---|---|
+| his greyed name, then at once the name the panel covered (3 on each) | opened, phone and desktop | not opened; made slowly, opened |
+| a greyed "Plan", then at once the "View" the panel covered (2 on each) | View picked | not picked; slowly, picked |
+| one tap 2 and 4 pixels under the panel, "Refuse" just behind its edge (a phone) | refused, 2 of 2 | nobody, 3 of 3; the panel shut, the same tap refuses as ever |
+| every earlier script again: 11 runs, phone and desktop | as they should | ten the same to the letter; the phone's jump, nothing opened, 14 of 14 |
+
+**Its lines broken on purpose, one at a time:** twelve, ten noticed. The other two give the same answer without them, each covered by another line: the click's own check forgotten once asked, and as Users goes.
 
 **Checks:** GitHub's first full check of pull request 1105 green (`cdba2aa707`, before the redesign), `e2e/msq-s2-u6-band.spec.ts` "F3 Page Up during a jump's run" with it, which fails on his PC only, this job in or out. After the redesign: the page's own test files, types 0, the code check no new finding; the full check runs again on the last commit.
 
 ## Not walked, and why
 - **The code read's fixes and the Filter's redesign by a walker:** pressed by the host only, above; no fresh walker went over them.
-- **A real iPhone** (its own double-tap zoom, bounce, folding bar): the phone parts ran in the copy of Safari on a computer.
+- **A real iPhone** (its own double-tap zoom, bounce, folding bar, and to which button it hands a tap that falls beside one): the phone parts ran in the copy of Safari on a computer.
 - **The board's Undo pressed twice on a phone:** never heard fast enough to count.
 - **That no size, place or colour differs from before:** by the change itself, which touches no style and draws nothing new; no picture beside picture was made.
 - **The undo of "Add person and give access":** known and filed (30).

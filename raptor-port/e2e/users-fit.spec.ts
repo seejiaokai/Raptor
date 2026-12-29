@@ -667,3 +667,39 @@ for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const
     expect(await wholeOn(page, his)).toBe(true)
   })
 }
+/* THE FILTER'S OPEN PANEL SHUT BY A PRESS THAT SENDS NO CLICK (29 Dec 26, D4597): his own greyed name just under the panel's foot pressed, then quickly the
+   name above it that the panel covered: not opened; the same press made slowly opens it. jsdom has no layout: here the names stand where they stand
+   (ui/stoodthere.ts; the rest: ui/users-filter-closing.test.tsx) */
+for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const) {
+  test(`Admin → Users: a greyed name beside the Filter's open panel, then quickly the name it covered: not opened (${tag})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    /* the panel's foot brought to 1 px above his greyed name; a press on that name, and one 3 px inside the foot of the name above */
+    const spots = async () => {
+      await page.evaluate(() => [...document.querySelectorAll<HTMLButtonElement>('#accList .acc-tap')].find(b => b.disabled)!.scrollIntoView({ block: 'center' }))
+      await page.click('#accFilter')
+      await page.waitForSelector('#accFilterPanel')
+      const read = () => page.evaluate(() => {
+        const all = [...document.querySelectorAll<HTMLButtonElement>('#accList .acc-tap')], i = all.findIndex(b => b.disabled)
+        const p = document.querySelector('#accFilterPanel')!.getBoundingClientRect(), a = all[i]!.getBoundingClientRect(), b = all[i - 1]!.getBoundingClientRect()
+        const s = { off: a.top - p.bottom, x: Math.max(p.left, b.left) + 30, y1: a.top + 2, y2: b.bottom - 3 }
+        return { ...s, covered: !!document.elementFromPoint(s.x, s.y2)?.closest('#accFilterPanel') }
+      })
+      await expect.poll(async () => { const s = await read(); if (Math.abs(s.off - 1) > 1) await page.evaluate(d => window.scrollBy(0, d), s.off - 1); return Math.abs((await read()).off - 1) <= 1 }).toBe(true)
+      const s = await read()
+      expect(s.covered, 'premise: behind the panel').toBe(true)
+      expect(s.y1 - s.y2, 'premise: near enough to be one double press').toBeLessThan(24)
+      return s
+    }
+    const open = page.locator('#page-admin .acc-row.od-row-on')
+    let s = await spots()
+    await page.mouse.click(s.x, s.y1); await page.mouse.click(s.x, s.y2)
+    await expect(page.locator('#accFilterPanel')).toHaveCount(0)
+    await page.waitForTimeout(700)
+    await expect(open).toHaveCount(0)
+    s = await spots()
+    await page.mouse.click(s.x, s.y1); await page.waitForTimeout(700); await page.mouse.click(s.x, s.y2)
+    await expect(open).toHaveCount(1)
+  })
+}

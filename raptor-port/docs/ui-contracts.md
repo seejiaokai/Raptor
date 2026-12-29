@@ -2185,10 +2185,12 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   (`pressHead`); and a jump, for on a phone the page glides under the finger, the jump itself spared (`ui/UsersJumps.tsx press`, the walk of 29 Dec 26). Refused by the app, each keeps its button and its second press. Left alone, for nothing that can be pressed comes under the
   finger, or the same button stays there: the Filter's opening, ticks and "Clear all", None / View / Plan, and unfolding.
   The press that closes the Filter's panel, by its button or beside it, is guarded as the others are: the panel covered names and requests
-  (`ui/UsersFilter.tsx`). A press beside it shuts it as it goes DOWN, so its guard is asked for then and set at that press's own click
-  (`ui/stoodthere.ts eatSecondPressAtClick`), before what he pressed answers and may set its own; the button, or whatever he pressed beside it, is
+  (`ui/UsersFilter.tsx`). A press beside it shuts it as it goes DOWN, so its guard is asked for then and set at that press's own let-go
+  (`ui/stoodthere.ts eatSecondPressAtLetGo`), before the click by which what he pressed may set its own: never at the click, for a greyed button, a
+  slide and a long press send none. And that press's own click presses nothing the panel covered: a phone's browser hands a tap to the nearest
+  button, a few pixels off, and looks for it once the panel has gone (`own`). The button, or whatever he pressed beside it, is
   spared: a word in the search box double-clicked is picked. The panel shuts when Users leaves his screen (its ticks stay only where another part of Admin was opened, as before), and off Users the page's
-  guard holds back no press (`ui/users-filter-closing.test.tsx`).
+  guard holds back no press (`ui/users-filter-closing.test.tsx`; in a browser, `e2e/users-fit.spec.ts`).
   **What stood at that very place before the first press, could be pressed there and is unchanged, is pressed as ever** (29 Dec 26): "Cancel" beside "Add person" after an add with
   no sign-in, the jump beside a jump, the name above a row folded by its own name. Every guard on the page goes through one helper
   (`ui/stoodthere.ts eatSecondPress`), which notes what is on top round each press while Users is drawn, and hears the second press only on proof: its control in the same place
