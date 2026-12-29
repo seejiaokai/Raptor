@@ -16,10 +16,10 @@ const SEED = readFileSync(new globalThis.URL('../../src/state/accounts.ts', impo
 const passOf = u => { const m = SEED.slice(SEED.indexOf('const SEED_PASS')).match(new RegExp(`\\bac${u}: '([^']*)'`)); if (!m) throw new Error('no seeded password for ' + u); return m[1] }
 
 export const SIZES = { desk: { viewport: { width: 1536, height: 864 }, deviceScaleFactor: 1 }, phone: { viewport: { width: 402, height: 874 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true } }
-/** a new browser page on Wed 15 Jul 2026, `at` o'clock at UTC+08:00, the clock running; `state`: the saved world of the page before */
-export async function open(size = 'desk', state = null, at = '10:00') {
+/** a new browser page on Wed 15 Jul 2026 (or `day`), `at` o'clock at UTC+08:00, the clock running; `state`: the saved world of the page before */
+export async function open(size = 'desk', state = null, at = '10:00', day = '2026-07-15') {
   const ctx = await W.browser.newContext({ ...SIZES[size], timezoneId: 'Etc/GMT-8', reducedMotion: 'reduce', ...(state ? { storageState: state } : {}) })
-  await ctx.clock.install({ time: new Date(`2026-07-15T${at}:00+08:00`) })
+  await ctx.clock.install({ time: new Date(`${day}T${at}:00+08:00`) })
   await W.serve(ctx, NEW_DIR)
   const page = await ctx.newPage(); page.errs = []
   page.on('pageerror', e => { page.errs.push(String(e).slice(0, 200)); log('errors', String(e).slice(0, 200)) })
@@ -41,8 +41,8 @@ export async function week(w, page = 'editsched') {
   await go(w.page, page)
   await w.page.evaluate(v => { if (window.CURWEEK !== v) window.loadWeek(v) }, WEEK); await sleep(500)
 }
-/** the same world in a new page: what a reload and a fresh sign-in show */
-export async function again(w, who, size = w.size, at = '14:00') { await sleep(1300); const st = await w.ctx.storageState({ indexedDB: true }); await w.ctx.close(); const n = await open(size, st, at); await as(n, who); return n }
+/** the same world in a new page: what a reload and a fresh sign-in show; with `day`, on a later date (a posting out runs on its own) */
+export async function again(w, who, size = w.size, at = '14:00', day = undefined) { await sleep(1300); const st = await w.ctx.storageState({ indexedDB: true }); await w.ctx.close(); const n = await open(size, st, at, day); await as(n, who); return n }
 
 /** the plain day of every case, laid on day `di`: SODB and MASS BRIEF, two flying waves, two Ground items at one start time, three notes, two In-time lines */
 export async function lay(w, di, extra = {}) {
