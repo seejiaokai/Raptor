@@ -123,10 +123,12 @@ describe('a double tap on a leave button ((d))', () => {
   })
 
   /* on the guard's own clock (a fake one — a real wait flaked under a loaded run): 0.5 s after the close still the double
-     tap; past 0.6 s a tap there opens as ever */
+     tap; past 0.6 s a tap there opens as ever. The clock is the page's own since 28 Dec 26 ([LW-APPROVALS-PHONE-FLAKE]):
+     the guard asks when the press was made and keeps no timer, so the fake clock moves `performance.now()` too — the same
+     two times, the same two answers */
   it('a finger’s second tap 0.5 s after the close, at the same place, is still the double tap; past 0.6 s it opens', () => {
     render(<Matrix />)
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
     try {
       placeByTap()
       act(() => { vi.advanceTimersByTime(500) })

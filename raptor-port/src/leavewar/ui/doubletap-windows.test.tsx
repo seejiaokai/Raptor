@@ -435,3 +435,25 @@ describe('two windows, a hand-over and a refused save (the fix round, F3)', () =
     opens('after a Save that did not go through')
   })
 })
+
+/* THE TOP BAR IS NEVER THE GRID'S (D1984), AND A TAP OF ITS OWN ON THE BELL WORKS AT ONCE. The Events list takes the page away, so the second tap of a double tap
+   on its ✕ is the question cards' to eat, 24 px and half a second; a first press on the bell outside those is nobody's but his. The bell is a stand-in with
+   the bar's own classes. */
+describe('the Events list\'s ✕, then a first press on the bell', () => {
+  it.each([['at the same place, more than half a second later', 10, 520], ['40 px away, at once', 50, 0]] as const)('%s: it works at once', async (_says, x, ms) => {
+    render(<><div className="topbar lw-top"><button className="bellbtn" data-testid="test-bell">Notifications</button></div><Matrix /></>)
+    settings()
+    fireEvent.click(screen.getByTestId('settings-events'))
+    const bell = screen.getByTestId('test-bell'), rang = vi.fn()
+    bell.addEventListener('click', rang)
+    const full = (el: Element, id: number, at: number) => {
+      const p = { pointerType: 'touch', pointerId: id, isPrimary: true, button: 0, clientX: at, clientY: 10 }
+      fireEvent.pointerDown(el, p); fireEvent.pointerUp(el, p); fireEvent.click(el, { detail: 1, clientX: at, clientY: 10 })
+    }
+    full(screen.getByTestId('events-close'), 7, 10)
+    expect(screen.queryByTestId('events-sheet')).toBeNull()
+    if (ms) await act(async () => { await new Promise(r => setTimeout(r, ms)) })
+    full(bell, 8, x)
+    expect(rang).toHaveBeenCalledTimes(1)
+  })
+})
