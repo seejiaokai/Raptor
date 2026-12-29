@@ -167,6 +167,10 @@ Medium risk (D4341): one Astra and one fresh Opus a round, blind to each other a
 (b) **the form dragged low:** a phone on its side, 874 x 402, the form's top at 180: the messages take 102 of the 101 px there are, and no box or date can be reached (D4746 says every one can); the same root as the walk's U1 on a computer (1536 x 700, top at 456: 54 px more said than there is room for). Both go by the screen's size, not by the form's own window.
 By D4340 (a cure that fell short once) a fresh Fable finds the cause and redesigns both together: its brief `D:/raptor-work/652/reads/brief-FB-9.md`. The Opus: what `keptClear` answers is the same for every other window's foot, listed one by one; four lines no test held: cases added, each seen to fail with its line broken; under 332 px high "Keep editing" has less room than the box is tall: left as it is, by arithmetic only.
 
+**(a) and (b), redesigned by a fresh Fable and built (chat 660, 29 Dec 26, `ac17446f7b`):** `docs/superpowers/plans/2026-12-29-holiday-form-window-design.md`. One cause, met twice: the style asked the screen what only the form's own window knows. Seen first by the host on the old build
+(`D:/raptor-work/660/look/narrow0.txt`: Save 15 px to the left at 620 and 500; 102 said over 101), then red: the form dragged low on a phone on its side and in a computer's window made 480 high (no box and no date reached), and the window's own room (unit). After: Save moved 0.0 at every width, 45 px of form left at 180
+(`narrow1.txt`); 245 unit tests on GitHub, 11 browser tests here. Asked again once built: at 200 and lower a refusal shrank to nothing, so what is said now keeps one whole line to the very bottom (FB-9b). A computer dragged low (U1) is his to say, the design's section 4: put to him with its picture. Not yet walked, nor read afresh.
+
 **Set aside, with a test that says so:** a short form that is none ("#") does not silence the green line: it is one box to put right, and the same Save goes through a moment later on the same days.
 
 ## 9. Not walked, and why
