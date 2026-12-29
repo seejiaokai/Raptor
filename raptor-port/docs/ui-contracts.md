@@ -2408,20 +2408,21 @@ edit week now:
 ### One Enter, one press: a key held down is one press (D4347, D4761, D287 (3), D3413; 30 Dec 26)
 
 The browser says a key is pressed again and again while it is held, each time to whatever has the keys by then. So one long press of Enter asked
-"Delete?" and answered it, and "Keep editing" went on to save. **The second listener of `ui/escape.ts`, which `main.tsx` loads first, refuses
+"Delete?" and answered it, and "Keep editing" went on to save. **The second listener of `ui/escape.ts`, which `main.tsx` loads before any other file that hears a key, refuses
 a held Enter's or Space's repeat for the whole app: it presses nothing and saves nothing. A fresh press always works.** Three things go on while the
 key is held, the same Shift, Ctrl, Alt and Cmd still down:
 - **Lines in a long box** (`textarea`, `contenteditable`), where the press began in it and nothing took that press. A long box that saves on Enter
   must stop the browser at that press (`preventDefault`), or its repeats would act again.
 - **Space** where it was pressed, if nothing there took it: spaces in a box, the page scrolling. The app's own `role="button"` controls act as Space
   goes down and stop the browser, so they act once.
-- **Enter through the boxes it walks**, each marked `data-enter-walks="<the walk's name>"`: a Leave War Required figure nobody has typed in (`req-p`,
-  `req-w`) and the Tracker's Find event (`find`). The hold must begin in a box of that name and stays within it.
+- **Enter through the boxes it walks**, each marked `data-enter-walks="<the walk's name>"`: a Leave War Required box with "This day" picked and
+  nothing typed since it opened, whether or not it holds a figure (`req-p`, `req-w`), and the Tracker's Find event (`find`). The hold must begin in a box of that name and stays within it.
 
 **What ends a hold:** a press of the mouse or a finger, the window losing the keys, any repeat refused. The key coming up is never waited for: a window
-without the keys never hears it. **An Enter or Space that ends a word being composed** (a phone's or another script's keyboard) never reaches the app;
-the next Enter saves. **A new box that Enter walks** carries the mark and joins the list in `ui/held-enter.test.ts` with its reason; every other
-control needs nothing, and no guard of its own. A button that steps (a month's arrow, the document viewer's "Next", Undo) steps once a press; the
+without the keys never hears it. **An Enter or Space pressed while a word is being composed** (a phone's or another script's keyboard) never reaches the app;
+the next Enter saves. **A new box that Enter walks** carries the mark and joins the list in `ui/held-enter.test.ts` with its reason; a control of our
+own that acts as Space goes down must stop the browser at that press too, or its repeats act again; every other control needs nothing, and no guard of
+its own for Enter or Space. Backspace, Delete and every other held key but Escape still repeat into whatever has the keys ([HELD-KEY-MOVES] (1)). A button that steps (a month's arrow, the document viewer's "Next", Undo) steps once a press; the
 arrow keys and the Page keys still walk a calendar while held. Held by `ui/held-enter.test.ts`, `ui/held-enter-composing.test.tsx`,
 `leavewar/ui/flytype.test.tsx`, `tracker/keys.test.tsx`, `e2e/held-enter.spec.ts`, `e2e/held-enter-leavewar.spec.ts`, `e2e/inputs-shared-delete.spec.ts`.
 
@@ -9017,7 +9018,8 @@ The Inputs / SANS redesign, plan §3.3. `leavewar/ui/FlyRows.tsx`.
     passed over — he clicks one of those to type it); Tab saves and goes to the other seat on the same day; Shift with
     either goes back; Esc leaves the cell as it was; an empty box and Enter clears the date's typed figure; a press
     anywhere else saves and closes. At the end of what is drawn, Enter saves and closes. Enter held down walks on through
-    the cells nobody has typed in; after a figure he typed it saves once and stops at the next flying day (§One Enter, one press).
+    the cells he types nothing in, their figures kept; after a figure he typed, or "From … on" picked, it saves once and
+    stops at the next flying day (§One Enter, one press).
   - **Touch — the app's own number pad, NEVER an input:** an 11px input in a grid cell makes iOS zoom the page on
     focus, and a bar above the phone's own keyboard is unreliable. The box over the cell is a plain element showing
     what the pad typed; the pad (`.flypad`) is docked at the foot — row and day, ‹ › (previous / next flying day), Done,
