@@ -338,7 +338,9 @@ function historyFor(di: number) {
       } else if (f === 'dates') {
         coverage(r, id, oldDay, newDay)
         const start = firstDay(runs.was) || firstDay(runs.now)
-        put(r, placeKey('input', id, 'startDate'), start, firstDay(runs.now))
+        /* (one day or several: what turns "till <date>" on or off, whichever end was moved for it) */
+        const many = (rs: readonly DayRun[]) => !rs.length ? '' : firstDay(rs) === lastDay(rs) ? 'one' : 'more'
+        put(r, placeKey('input', id, 'days'), many(runs.was), many(runs.now))
         put(r, placeKey('input', id, 'endDate'),
           lastDay(runs.was) || start, lastDay(runs.now))
       } else if (f === 'times') {
@@ -454,9 +456,10 @@ function inputEdit(
       if (x && y && x[1] !== y[1]) {
         found.push(h.get(placeKey('input', id, 'endDate'), y[1]))
       }
-      /* (one day prints no "till", several do: the first day moved alone turns it on or off) */
-      if (x && y && x[0] !== y[0] && tillShown(was) !== tillShown(now)) {
-        found.push(h.get(placeKey('input', id, 'startDate'), y[0]))
+      /* (one day prints no "till", several do: theirs who made one day several, or several one. Another who then moves the first day on
+         changes nothing printed here) */
+      if (x && y && (x[0] === x[1]) !== (y[0] === y[1]) && tillShown(was) !== tillShown(now)) {
+        found.push(h.get(placeKey('input', id, 'days'), y[0] === y[1] ? 'one' : 'more'))
       }
       if (tillShown(was) !== tillShown(now)) {
         found.push(h.get(placeKey('input', id, 'till'),

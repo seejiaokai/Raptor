@@ -196,6 +196,15 @@ its('Hunter'); as('saber', 9); await plan(a); its('Hunter')
   const again = async (di: number) => { await accept('x'); await put(di) }
   it('its first day moved from Friday to Thursday: whoever moved it', async () => { await out(F); as('hunter', 8); await save(TF); its('Hunter') })
   it('…and from Thursday to Friday', async () => { await out(TF); as('hunter', 8); await save(F); its('Hunter') })
+  /* the read of the sheets, 29 Dec 26 (three readers apart): the date moved again, the words on this day as they were, took the name from whoever turned them on */
+  it.each([
+    ['on by the first day, which another moves on', F, TF, { start: '2026-07-15', end: '2026-07-17' }],
+    ['on by the last day, the first day then moved by another', F, { start: '2026-07-17', end: '2026-07-18' }, { start: '2026-07-16', end: '2026-07-18' }],
+    ['off, one day of several, whose hours another then changes', TF, F, { sTime: '09:00' }],
+  ])('"till <date>" turned %s: whoever turned it, on every plan', async (_, days, first, second) => {
+    await out(days); const { a, b } = await two(); as('hunter', 8); await save(first); its('Hunter'); as('saber', 9); await save(second); its('Hunter')
+    await plan(a); its('Hunter'); await plan(b); its('Hunter')
+  })
   it.each(['the day last', 'the time last'])('its time changed by one, its first day by another, in one line (%s): the newest', async last => {
     await out(F); const day = () => save(TF), time = () => save({ sTime: '09:30' })
     as('hunter', 8); await (last === 'the day last' ? time() : day()); as('saber', 9); await (last === 'the day last' ? day() : time()); its('Saber')
