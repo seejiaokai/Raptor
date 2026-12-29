@@ -8,6 +8,7 @@ import { PID, useMsqWorld } from '../test-support/msq-world'
 import {
   accept, amend, as, copyPlan, file, FRI, friday, load, meeting, moveTo, plainDay, plan, publish, redBox, remove, said, save, settle, two, type, useFriday, version, whoFor, withdraw,
 } from '../test-support/waiting-doors'
+import { arrow } from '../test-support/waiting-kit'
 import { DAYS } from '../engine/data'
 import { elogLoad } from '../engine/editlog'
 import { HOOKS } from '../engine/hooks'
@@ -15,7 +16,7 @@ import { dayShownPendCount, daySigned } from '../engine/publish'
 import { loadWeek } from '../state/store'
 import { DPREV, setDayPreview } from '../state/view'
 import { globalRedo, globalUndo } from '../undo/timeline'
-import { dayHTML, dayPreviewHTML } from './html'
+import { dayHTML, dayPreviewHTML, withDaySnap } from './html'
 import { commitInput, draftOf } from './inputedit'
 import { writeSign } from './oilsign'
 
@@ -165,6 +166,40 @@ describe('where its row stands on the plan coming in: no new order, and none mor
     as('saber', 6); const { a } = await two(); await file(ONE); const g = friday().ground
     friday().ground = [g[2], g[0], g[1]]; await settle(); await publish(); const was = drawn(); expect(was).toEqual(['EARLY', 'REVIEW', 'LATE'])
     as('hunter', 9); await plan(a); expect(drawn()).toEqual(was); expect(said()).toEqual([])
+  })
+})
+
+/* a plan parked before an input was changed holds its row as it then was (the last read's finds 1 and 3, 29 Dec 26) */
+describe('a row the plan already has is the input’s as it now stands', () => {
+  const names = ['REVIEW', 'LUNCH', 'SAFETY', 'BREAKFAST'], stamp = () => friday().ground.filter((g: any) => g.src).map((g: any) => `${g.prog} ${g.str} ${[g.who, ...(g.more || [])]} ${g.rmks || ''}${g.flag ? ' red' : ''} ${g.rid}`)
+  const order = () => { const h = String(dayHTML(FRI, false, false)); return names.map(n => [n, h.lastIndexOf('>' + n)] as const).filter(x => x[1] >= 0).sort((x, y) => x[1] - y[1]).map(x => x[0]) }
+  const quiet = (was: string[]) => { expect(order()).toEqual(was); expect(said()).toEqual([]); expect(dayShownPendCount(FRI)).toBe(0) }
+  it('one re-timed and another filed at the same start since: no order nobody made, there and back, and through Undo', async () => {
+    plainDay(); as('saber', 7); await file(ONE); await file(ONE, 'Lunch'); await save({ sTime: '08:00' }, 'Lunch')
+    const { a, b } = await two(); await save({ sTime: '09:00' }, 'Lunch'); await file(ONE, 'Safety'); await publish(); const was = order()
+    expect(was).toEqual(['REVIEW', 'LUNCH', 'SAFETY'])
+    as('hunter', 8); await plan(a); quiet(was); await plan(b); quiet(was); await plan(a)
+    expect(globalUndo().ok).toBe(true); await settle(); quiet(was); expect(globalRedo().ok).toBe(true); await settle(); quiet(was)
+  })
+  it('one rejected and accepted again beside another of the same start: the same', async () => {
+    plainDay(); as('saber', 7); await file(ONE); await file(ONE, 'Lunch'); const { a, b } = await two()
+    await accept('x'); await accept('g'); await publish(); const was = order()
+    as('hunter', 8); await plan(a); quiet(was); await plan(b); quiet(was)
+  })
+  it('a list dragged by hand on the plan keeps its own order, and that is a change', async () => {
+    plainDay(); as('saber', 7); await file(ONE); await file(ONE, 'Lunch'); const { a, b } = await two(); await plan(a)
+    arrow(`mv:g.${FRI}.1`, `mv:g.${FRI}.2`); await settle(); const dragged = order()
+    await plan(b); await publish(); expect(order()).not.toEqual(dragged)
+    as('hunter', 8); await save({ sTime: '09:00', remarks: 'bring maps' }); await plan(a)
+    expect(order()).toEqual(dragged); expect(stamp().some(x => x.includes('bring maps'))).toBe(true)
+  })
+  it.each([['', false], [', its list dragged by hand', true]] as const)('the look at the plan shows its name, time, people, remark and red box as they are now%s, and so does the pick', async (_, drag) => {
+    plainDay(); as('saber', 7); await file(TWO); if (drag) friday().gman = true; const { a } = await two(); await publish()
+    as('hunter', 8); await save({ title: 'Breakfast', sTime: '09:20', remarks: 'bring maps' }, 'Review', ['bullet']); await redBox('Breakfast'); const now = stamp()
+    let seen: string[] = []; withDaySnap(FRI, 'd:' + a, () => { seen = stamp() }); expect(seen).toEqual(now)
+    setDayPreview(FRI, 'd:' + a); const html = String(dayPreviewHTML(FRI, DPREV.get(FRI), false)); setDayPreview(FRI, null)
+    expect(html).toContain('>BREAKFAST'); expect(html).not.toContain('>REVIEW')
+    as('saber', 9); await plan(a); expect(stamp()).toEqual(now)
   })
 })
 

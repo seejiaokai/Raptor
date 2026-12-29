@@ -143,12 +143,18 @@ const inputRows = (d: any): Map<string, any> => {
 const inputOf = (id: any): any => (INPUTS as any[]).find((i: any) => i && String(i.iid || '') === String(id))
 function inputsAsLive(nd: any, live: any): void {
   const stay = inputRows(live), had = new Set<string>()
+  /* A ROW THE PLAN HAS OF AN INPUT IS THE INPUT'S TOO, as it now stands: its name, time, people and marks are the live row's, so the look at
+     a plan shows what the pick leaves, and a neighbour's start is asked of today's row. Its PLACE is the plan's own only where somebody
+     dragged a list by hand; else every input's row goes in where the live day has it. A plan parked before one was re-timed, or rejected
+     and accepted again, put it elsewhere among the rows of one start, and the pick then counted an order nobody made (29 Dec 26). */
+  const placed = !!(nd.gman || live.gman)
   nd.ground = (nd.ground || []).filter((g: any) => {
     if (!g || !g.src) return true
     const id = String(g.src), on = stay.get(id)
-    if (!on || had.has(id)) return false
-    had.add(id); delete g.kept
-    if (inputProtected(inputOf(id))) { for (const k of Object.keys(g)) delete g[k]; Object.assign(g, clone(on)) }
+    if (!on || had.has(id) || !placed) return false
+    had.add(id)
+    for (const k of Object.keys(g)) delete g[k]
+    Object.assign(g, clone(on))
     return true
   })
   if (had.size === stay.size) return
