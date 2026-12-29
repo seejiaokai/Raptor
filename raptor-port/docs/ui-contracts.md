@@ -2184,7 +2184,7 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   a squadron, "Outgoing", "Incoming", "From other squadrons", "View only", "What each role allows"), where the heading itself is spared
   (`pressHead`); and a jump, for on a phone the page glides under the finger, the jump itself spared (`ui/UsersJumps.tsx press`, the walk of 29 Dec 26). Refused by the app, each keeps its button and its second press. Left alone, for nothing that can be pressed comes under the
   finger, or the same button stays there: the Filter's opening, ticks and "Clear all", None / View / Plan, and unfolding.
-  The press that closes the Filter's panel, by its button or beside it, is guarded as the others are: the panel covered names and requests
+  **(Changed by his D4810, 30 Dec 26, not built yet: a press beside the panel only closes it and presses nothing else.)** The press that closes the Filter's panel, by its button or beside it, is guarded as the others are: the panel covered names and requests
   (`ui/UsersFilter.tsx`). A press beside it shuts it as it goes DOWN, so its guard is asked for then and set at that press's own let-go
   (`ui/stoodthere.ts eatSecondPressAtLetGo`), before the click by which what he pressed may set its own: never at the click, for a greyed button, a
   slide and a long press send none. And that press's own click presses nothing the panel covered: a phone's browser hands a tap to the nearest

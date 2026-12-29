@@ -103,6 +103,18 @@ One Astra and one fresh Opus, blind to each other and to the walk (medium risk),
 
 **Its lines broken on purpose, one at a time:** twelve, ten noticed. The other two give the same answer without them, each covered by another line: the click's own check forgotten once asked, and as Users goes.
 
+**That build read,** by a fresh Astra and a fresh Opus, blind (`D:/raptor-work/661/report-USERS6-ASTRA.md`: hold; the Opus's in chat 661: may go live with one line more). More of the same kind, so no further patch (D4597): he was asked, and ruled the shape (D4810): a press outside the open panel only closes it. Not built yet.
+
+| Find | How it was shown |
+|---|---|
+| Astra 1: a slow phone, a tap just under a covered "Refuse", then quickly one elsewhere: the man refused. Live too | its test, run again by the host |
+| Astra 2, Opus 3: a slow phone, a name in sight, then quickly the one uncovered: neither opens. New | their tests |
+| Astra 3: a tap just above a name, then on it: stays open. Live too | its test |
+| Astra 4: his greyed name, then just under the unmoved name above: ignored. New | its test |
+| Astra 5: the right button held, then the left on a name: ignored. New | its test |
+| Opus 1: a greyed "Plan" tapped twice within 6 px of its edge: the covered "View" picked, not saved | pressed on the copy of Safari, 3 of 3; one tap there picks it with the panel shut too; a greyed name twice opens nobody |
+| Opus 2: one tap a few px beside the Filter button: shut and opened again. Live too | pressed on the copy of Safari, 3 of 3; never on a desktop |
+
 **Checks:** GitHub's first full check of pull request 1105 green (`cdba2aa707`, before the redesign), `e2e/msq-s2-u6-band.spec.ts` "F3 Page Up during a jump's run" with it, which fails on his PC only, this job in or out. After the redesign: the page's own test files, types 0, the code check no new finding; the full check runs again on the last commit.
 
 ## Not walked, and why
