@@ -15,7 +15,7 @@ if (typeof window !== 'undefined') window.addEventListener('keydown', e => {
    A FRESH PRESS IS IN TWO HALVES: the page hears the key go down, then the browser does its own half (it says "keypress": Enter
    presses the button or makes the line, Space types itself) on whatever has the keys BY THEN. A box that saves and closes its window at the first half handed the second to
    the button the keys went back to: a Required row renamed, and its window open again (the walk of 30 Dec 26). So that half is refused anywhere but
-   where the press began. It is asked as it lands, since the keys may move late. One with no key heard going down just before it (an on-screen keyboard) is let through */
+   where the press began. It is asked as it lands, since the keys may move late. One with no first half of its own key still owed (an on-screen keyboard) is let through */
 if (typeof window !== 'undefined') {
   const LINES = 'textarea, [contenteditable=""], [contenteditable="true"]'
   const walkOf = (at: Element | null): string => at?.getAttribute('data-enter-walks') ?? ''
