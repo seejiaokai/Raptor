@@ -149,7 +149,7 @@ Recorded, none from this change: with an answer for some of its days the line en
 | 4.8 | ALL AVAIL alone; with Hex named beside it and switched off | both | PASS |
 | 4.9 | its own orders: moves with the mark, the cancel, OIL Earn, a reject, kinds, answers, publishing, Undo | both | PASS, RECORD (finds 13 and 14) |
 
-Not walked: an answer changed to No while the duty is marked (its script found no "Change…" there); Tally's own bell in 4.4 (b), 4.6, 4.8 and 4.9.
+Not walked: an answer changed to No while the duty is marked, because nobody can: a marked input is never asked its OIL question (D814), so its window shows no OIL line and no "Change…" (the script searched the whole window for it for half a minute; the code, `inputedit.tsx oilAnswered`, hides it); Tally's own bell in 4.4 (b), 4.6, 4.8 and 4.9.
 
 ## Carried by a test
 
