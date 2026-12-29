@@ -114,6 +114,27 @@ Recorded, none from this change: the ⓘ stands only on the board, which opens f
 
 Not walked: Tally row by row (no sign-in in the demo; one run with one given: right); the rows set for one size, at the other.
 
+### The re-walk of what D4767 touches
+
+On the frozen `D:/raptor-work/658/build3`, whose app code is that of `7c680319d3`; sizes as above. Two fresh Opus (D4365), orders V-9f121fa3 (walker one, who signs) and V-7399b9fc (walker two, who breaks), each cleared first. Whole reports `D:/raptor-work/658/reports/walk-3.md`, `walk-4.md`; pictures `658/walk3/`, `658/walk4/`.
+
+**Walker one, 30 Dec 26, 00:07 to 00:31: 10 of 10 PASS, no find, signs off;** 351 pictures (6 of its own failed first tries, run again), no console error, page error or failed request. The host opened 3.4 (phone, Hex) and 3.7 (desktop, Hex): as reported.
+
+| Row | What | Size | Result |
+|---|---|---|---|
+| 3.0 | the plain-user round: moved off its Saturday by mistake and back; four people read and tap | phone | PASS |
+| 3.1 | the same by the next Monday and by Friday; read again after a reload | desktop | PASS |
+| 3.2 | the mark, then a cancel, taken off on the Friday in between | both | PASS |
+| 3.3 | back while still marked, and still cancelled; then each taken off | desktop | PASS |
+| 3.4 | Hex switched off under a Yes; switched on alone under a No; his switch stands once it is back | both; desktop | PASS |
+| 3.7 | another day answered in the same save; a Yes first given in it | desktop | PASS |
+| 3.8 | a Meeting, a duty for one person, a Personal | desktop | PASS |
+| 3.9 | whoever filed it switched off; filed and moved by an admin; moved by whoever filed it | desktop | PASS |
+| 3.12 | hours, a remark, a cancel and the mark: their lines as before | desktop | PASS |
+| 3.13 | the look: one day, two days, the longest titles | both | PASS |
+
+Recorded, none from this change: with an answer for some of its days the line ends "OIL answered", not which; the line for two days leaves "Saber" alone on a second row, as the one beside it does. From the plain-user round: the Inputs calendar opens on today's month, not the schedule's week; on a phone's calendar no "+ Input" shows until a day is tapped; with "Several people" on, the dates sit below the whole list of people, and a move shows no passing note.
+
 ## Carried by a test
 
 | Case | Test | What it proves |
