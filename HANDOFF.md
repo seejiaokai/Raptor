@@ -20,6 +20,27 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/lw-landings-648 -->
+### CHAT 656 (after 648) — job 1 is LIVE; THE GRID JOB, [LW-GRID-LANDINGS], is next, on this branch — written 30 Dec 26, 01:02 — verify before use
+- **Where it started:** his "fix the gap first", then this: "The grid fix, [LW-GRID-LANDINGS] on claude/lw-landings-648, comes after this one." "Nothing goes live without my "merge live"."
+- **Shipped:** pull request 1100, [LW-APPROVALS-PHONE-FLAKE], merged on his "merge live", 30 Dec, 00:35; live on the GitHub link and Vercel; `main`'s check red once on two slow-machine tests, green on the second run (52565136505).
+- **This job as it stands (chat 648's build, nothing added since `47c451e7e4` but this block and a backlog line):** the grid stays on the day asked for; a drag just after opening picks the right days; "Approve all", Delete, a request's dates and "Pick dates…" pressed twice do nothing unasked. Plan: `raptor-port/docs/superpowers/plans/2026-12-29-lw-landings-plan.md`; sheet: `raptor-port/docs/handpass/2026-12-29-lw-landings.md`. No pull request yet.
+- **Unfinished, in order:**
+  1. **`main` in first.** Clashes seen 30 Dec: `OUTSTANDING.md`, `file-map.md`, `walk-ledger.md` and `src/leavewar/ui/Matrix.tsx` (app code: read both sides; then the grid's and the double taps' tests again). `main` holds the newer `ui/presses.ts`: keep it whole.
+  2. **The slow-machine tests on a clock of their own:** [LW-DOUBLETAP-LEFTOVERS] 5, its last lines.
+  3. **The open finds** of the sheet's §12, each a failing test, then mended. "Pick dates…" is the dearest: a stray press may decide a leave (D4036; the walk's own case, backlog [LW-DOUBLETAP-LEFTOVERS] 16 on `main`).
+  4. **Build his four answers, D4790 to D4793** (full rows on `main`): a new window ignores a tap for about half a second; the Calendar's ✕ never opens Settings at a second tap; the days stay put when a group is folded; no ring of today in a year without today.
+  5. A fresh pair of reads on what changed; then the walk of part B and the mends, HIGH risk, not walked yet: two scenario designers (Astra, a fresh Opus), an order cleared by `node raptor-port/scripts/plan-gate.mjs`, Claude's cloud (D4424). `gh pr create` once built; the full check; his look.
+  6. Archive [LW-APPROVALS-PHONE-FLAKE] (live; its leftovers are [LW-DOUBLETAP-LEFTOVERS]) and take out the block `claude/lw-approvals-phone-639`, once each line it marks open is matched to a backlog item.
+- **Branch:** `claude/lw-landings-648`, 136 and more commits behind `main`; no pull request; released here (`git switch --detach`).
+- **Gates:** GitHub's run by hand on `47c451e7e4` (52444071357): green, read 30 Dec. After `main` is in, all of it again.
+- **Overlap:** none in the files as they stand; but chat 660 (pull request 1092, the holiday warning) changes `src/leavewar/state/store.ts`, `sync.ts`, `ui/EventSheet.tsx` and `ui/keepbelow.ts`: message it before touching any of them.
+- **Open questions for him** (each needs a picture, a recommendation and a fresh reader first; none put yet): (1) on a PC, should a just-opened Leave War window ignore a mouse's click too (D4790's open reading)? (2) with dates open for bidding the ring stands on the first open date, not today (read, not pressed): only today? (3) should the day panel's ✕ never open Settings at a second tap, as D4791 rules for the Calendar's? (4) [LW-DOUBLETAP-LEFTOVERS] 16: one rule for the whole app (a quick second tap presses nothing that was not under the finger), or a guard a place? Before it goes live, tell him two browser tests of this job now expect something else (D4503): the hidden grid is drawn round the month he will come back to.
+- **Running when written:** none. **Work files:** `D:/raptor-work/656/` (reports, walk pictures until mid January; its copies and builds deleted), `D:/raptor-work/648/` (this job's; copies and builds to delete once it is live).
+- **Pick up here:** step 1 above.
+- **Opening line:** given to him in chat 656, 30 Dec; kept whole in `D:/raptor-work/656/opening-line.md`.
+- **Rulings:** D4790 to D4793 (on `main`); D4794 to D4799 kept for this job · **Walk:** job 1's sheet §15; this job's part B not walked · **Not checked:** an iPad with its pencil; part B and the mends · **Reads owed:** none · **Next chat number:** 664, or the next free one by the live titles (D1744) · **Model:** Opus 5.6, high
+<!-- /now -->
 <!-- now:claude/lw-approvals-phone-639 -->
 ### CHAT 648 (after 642) — THE NIGHT OF 29 DEC 26: [LW-APPROVALS-PHONE-FLAKE], pull request 1100 (the grid blank after Approvals, the double tap), then the older Leave War faults — written 29 Dec 26, 00:50 — verify before use
 - **THE NIGHT OF 29 DEC 26, 12 hours, from 00:25 to about 12:25, Medium, RUNNING in chat 648.** After a compaction: re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).
