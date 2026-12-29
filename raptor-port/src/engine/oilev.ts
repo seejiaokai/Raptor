@@ -45,7 +45,8 @@ import { UNIT } from './unitview'
 import { INPUTS, inputsOnDay, inpId, inpWin, oilAsks, dateOrd, dateIx, inputReadPass, idsOf, namedOf, placeholderOf, entryOf, leadOf } from './inputs'
 import { weekKeyOfOrd } from './weeks-data'
 import { CURWEEK } from './waves'
-import { stashHas, standingRowIn } from './weekstash'
+import { stashHas, stashDays, standingRowIn } from './weekstash'
+import { dayIso } from './verid'
 import { standsOn } from './overlay'
 import { PEOPLE, whoId, isSpecial } from './people'
 import { HOOKS } from './hooks'
@@ -1348,6 +1349,22 @@ function legacyEarned(day: any, ev: OilEvidence, inp: OilInputEv, item: string, 
     if (!earnsFrom(ev, extra, item, dflt)) continue
     put(extra, span(dflt))
   }
+}
+
+/** DOES A YES TO THIS INPUT EARN ANYBODY ANYTHING ON THIS DATE, or has OIL Earn stopped it for all of them — the day's "No OIL
+ *  earned", the item switched off, or each person in it tapped off? For the bell's line about the "information only" mark, which
+ *  is silent where the duty would earn no OIL anyway (his D4763; state/notices.ts infoTold). The decisions alone, on the working
+ *  copy of whichever week holds the date: its kind, its marks and whether the day can earn are the caller's to ask. A week never
+ *  opened holds none. The crowd behind ALL AVAIL counts as earning unless the day or the item is off: it is not worked out here. */
+export function yesEarnsAnyone(inp: any, iso: string): boolean {
+  const wk = weekKeyOfOrd(+String(iso).replace(/-/g, ''))
+  /* (the loaded week is DAYS; its stored copy is the stale one written on the way in — stashStanding, above) */
+  const days: any[] = wk === CURWEEK ? DAYS : (stashHas(wk) && stashDays(wk)?.days) || []
+  const day = days.find((_d, i) => dayIso(wk, i) === iso)
+  const d: OilDecisions = clone((day && day.oild) || {})
+  pruneHandedOverDecisions(d, day)
+  const ev: OilEvidence = { ...EMPTY_OIL_EVIDENCE, d }, item = inputItemKey(String(inpId(inp)))
+  return (!!placeholderOf(inp) && !itemMasked(ev, item)) || namedOf(inp).some((e: any) => earnsFrom(ev, String(e.p), item, true))
 }
 
 /** WOULD ANYBODY EARN ANYTHING ON THIS DAY AS IT STANDS? What the day's

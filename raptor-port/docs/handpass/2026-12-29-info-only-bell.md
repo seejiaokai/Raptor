@@ -1,6 +1,6 @@
 # Evidence sheet: the bell says when a duty is marked info only, and the setting says what else it switches off (29 Dec 26, chat 649, branch `claude/info-only-bell-647`)
 
-[INFO-ONLY-BELL], his D4763, and [FILE-OTHERS-LINE], his D4764. Built by chat 647; checked by chat 649, which did not write it. The approved drawings: `D:/raptor-work/647/draw/pics/`, on https://claude.ai/artifact/SB3nnYjphSZSSE4APE36WX. A cell left blank below is not walked yet.
+[INFO-ONLY-BELL], his D4763, and [FILE-OTHERS-LINE], his D4764. Built by chat 647; checked by chat 649, then chat 658, neither of which wrote it. The approved drawings: `D:/raptor-work/647/draw/pics/`, on https://claude.ai/artifact/SB3nnYjphSZSSE4APE36WX. A cell left blank below is not walked yet.
 
 | Piece | Before | Now |
 |---|---|---|
@@ -81,8 +81,8 @@ Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:07
 |---|---|---|
 | 1 (S2) | Hex has read "Marked info only, which earns no OIL"; the duty is made two days long; the mark comes off on its OIL question: Hex reads only "OIL answered: Yes", and by the code only "OIL answered" where the days differ | **fixed** (`state/notices.ts common`): "No longer info only, so it earns OIL again, OIL answered: Yes · Saber". Its test failed first at 12:10 (`sharedinput-keeps-bell.test.ts`, "the mark off with an answer given for a day it gained"). Both phrases are ones he approved. To be read and walked |
 | 2 (S3, 05) | (a) CX on, ⓘ on, CX off: Hex reads "Un-cancelled" and nothing of the mark, though it earns none. (b) ⓘ on, CX on, ⓘ off, CX off: his last word on OIL is "earns no OIL", though it earns | **open**, his to decide with a recommendation: D4763 is silent where it "would earn no OIL anyway", and new words would be needed. Rare: two marks on one duty, crossed |
-| 3 (S15) | OIL Earn: Hex tapped off the row, then ⓘ on and off: Hex reads "it earns OIL again", though he earns none. A whole input row cannot be switched off there | **open** |
-| 4 (01) | the day's "No OIL earned" in OIL Earn, then ⓘ on and off: Astra expects both lines, though nobody can earn | **not pressed yet: press it first.** If so it is a fault against D4763's "where it would earn no OIL anyway, the bell says nothing"; look at how `engine/oilev.ts` reads the day's and the person's refusal, and settle find 3 with it |
+| 3 (S15) | OIL Earn: Hex tapped off the row, then ⓘ on and off: Hex reads "it earns OIL again", though he earns none; Outlaw and Tally do. Its mirror, pressed 29 Dec 26 (chat 658): the answer No, Hex switched on alone in OIL Earn, ⓘ on: his OIL ends and nobody is told | **open**, a reading of D4763, his to settle on the page with find 2: its words speak of the duty ("where it would earn no OIL anyway"), not of one person in it. Every person tapped off is find 4 |
+| 4 (01) | **Pressed 29 Dec 26, chat 658, on the build before the fix:** the day's "No OIL earned" on, ⓘ on and off: Hex, Outlaw and Ranger each read both lines, though nobody can earn | **fixed**: a fault against D4763's "where it would earn no OIL anyway, the bell says nothing". `engine/oilev.ts yesEarnsAnyone`, asked by `state/notices.ts infoTold`: the day's switch, the item switched off, or everyone in it tapped off, on the week on screen or a stored one; one day still earning and it is told. Three tests, red first (`sharedinput-keeps-bell.test.ts`). To be read and walked |
 | 5 (S16) | an Other marked, then sent under Unavailable: no sign and no button for the mark there | older than this change, not pressed yet |
 
 ## The reads

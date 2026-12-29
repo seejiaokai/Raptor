@@ -18,7 +18,10 @@ import { oilAskPlan } from '../leavewar/sync'
 import { setOilPlan } from './inputgate-hook'
 import { NOTICES, noticesFor, oilTold } from './notices'
 import { isUnread } from './noticeseen'
-import { writeInputs } from './store'
+import { loadWeek, writeInputs } from './store'
+import { setOilBlanket, toggleOilPerson } from '../ui/oilmode'
+import { CURWEEK } from '../engine/waves'
+import { DAYS } from '../engine/data'
 
 withThird()
 beforeEach(() => { NOTICES.length = 0 })
@@ -162,6 +165,27 @@ describe('a duty marked "information only", so its Yes earns no OIL, and the mar
     expect(off({ [SAT]: 0.5 }, { [SAT]: 0, [SUN]: 0 })).toEqual(['OIL answered: No · Saber'])
     expect(off(undefined, { [SAT]: 0.5, [SUN]: 0.5 })).toEqual(['OIL answered: Yes · Saber'])
     expect(off({ [SAT]: 0 }, { [SAT]: 0, [SUN]: 0.5 })).toEqual(['OIL answered · Saber'])
+  })
+  it('where OIL Earn already stops it for everyone it tells nobody, either way: the day’s "No OIL earned", or every one of them tapped off', () => {
+    duty({ [SAT]: 0.5 }); signInAs('saber'); setOilBlanket(5, true); expect([mark(true), mark(false), readers()]).toEqual([[], [], []])
+    signInAs('saber'); setOilBlanket(5, false); expect([mark(true), mark(false)], 'the switch off again').toEqual([[ON], [OFF]])
+    duty({ [SAT]: 0.5 }); signInAs('saber'); for (const p of [HEX, OUTLAW]) toggleOilPerson(5, p, `i:${iid()}`)
+    expect(Object.values((DAYS[5] as any).oild?.people ?? {}), 'the premise: both off').toEqual(['deny', 'deny'])
+    expect([mark(true), mark(false), readers()]).toEqual([[], [], []])
+  })
+  it('…its other day still earning, it is told; and a day of a week not on screen is read the same', () => {
+    duty({ [SAT]: 1, [SUN]: 1 }, TWO); signInAs('saber'); setOilBlanket(5, true); expect([mark(true), mark(false)]).toEqual([[ON], [OFF]])
+    signInAs('saber'); setOilBlanket(6, true); expect([mark(true), mark(false)]).toEqual([[], []])
+    signInAs('saber'); setOilBlanket(5, false); setOilBlanket(6, false)
+    duty({ [SAT2]: 0.5 }, { ...DUTY, start: SAT2 }); const here = CURWEEK
+    expect([mark(true), mark(false)], 'a week never opened: nothing stops it').toEqual([[ON], [OFF]])
+    signInAs('saber'); loadWeek('20/07/2026'); setOilBlanket(5, true); loadWeek(here)
+    expect([mark(true), mark(false)]).toEqual([[], []])
+  })
+  it('the mark off on an answer: a Yes OIL Earn had stopped all along is no "again"', () => {
+    duty({ [SAT]: 0.5 }); signInAs('saber'); setOilBlanket(5, true); mark(true); byHand(r => { r.endDate = 'Jul 19' })
+    expect(byHand(r => { delete r.info; r.oil = { [SAT]: 0.5, [SUN]: 0.5 } })).toEqual(['OIL answered: Yes · Saber'])
+    signInAs('saber'); setOilBlanket(5, false)
   })
   it('with another change in one save: after its new day, before the rest', () => {
     duty({ [SAT]: 0.5 }); expect(byHand(r => { r.info = true; r.remarks = 'bring charts' })).toEqual(['Marked info only, which earns no OIL, remark changed · Saber'])

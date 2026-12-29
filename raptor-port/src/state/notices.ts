@@ -33,6 +33,7 @@
 import { PEOPLE, sansOnP } from '../engine/people'
 import { odOut, isOD, dateOrd, inpLabel, isFly, titleOf, toOf, isUnavail, namedOf, placeholderOf, remarksTyped, tillTurned, inputSpanIso, inputSquadrons, inputUnitOf, idsOf, holds } from '../engine/inputs'
 import { noneRemain, oilAsks, oilSilent } from '../engine/inputs'
+import { yesEarnsAnyone } from '../engine/oilev'
 import { homeHandle } from '../engine/roster'
 import { hhmm } from '../engine/time'
 import { mayEditSched, lwUnitNow } from './perms'
@@ -542,14 +543,17 @@ export function oilTold(b: any, a: any): { part: Extract<NoticePart, { k: 'oil' 
   if ((allOf(was, true) && v === 'y') || (allOf(was, false) && v === 'n') || was.join() === now.join()) return none
   return days.some(d => asked.has(d)) ? first : changed
 }
+/* a Yes on a day its question asks about, that OIL Earn does not stop for everyone in it (READING D4763: one person switched off alone is told as the rest are) */
+const earnsYes = (r: any): boolean => oilDays(r).some(d => Number(r.oil?.[d]) > 0 && yesEarnsAnyone(r, d))
 /** THE "INFORMATION ONLY" MARK PUT ON OR TAKEN OFF AN INPUT, WHERE A YES HANGS ON IT (his D4763), or null. A Yes stands on a day its OIL
  *  question asks about, read from the image without the mark. Nothing where it would earn none anyway: every day No or not answered, no
- *  such day, or the input cancelled or off the programme on either side, whose own line says it. */
+ *  such day, OIL Earn stopping it for everyone in it (earnsYes), or the input cancelled or off the programme on either side, whose
+ *  own line says it. */
 function infoTold(b: any, a: any): Extract<NoticePart, { k: 'info' }> | null {
   if (!!b.info === !!a.info) return null
   const [bare, marked] = a.info ? [b, a] : [a, b]
   if (oilSilent({ ...marked, info: false })) return null
-  return oilDays(bare).some(d => Number(bare.oil?.[d]) > 0) ? { k: 'info', on: !!a.info } : null
+  return earnsYes(bare) ? { k: 'info', on: !!a.info } : null
 }
 const ofOil = (p: NoticePart): boolean => p.k === 'oil' || p.k === 'info' || ((p.k === 'kind' || p.k === 'when') && !!p.noil)
 
@@ -565,7 +569,7 @@ export function common(b: any, a: any, him: string, quiet = false): NoticePart[]
   if (ends && (ends.k === 'when' || ends.k === 'kind')) ends.noil = true
   /* the mark taken off on an answer (ui/reqdoor.ts unmark, D816), where a Yes had stood before the mark: that it earns again is told
      with the answer, which alone ("OIL answered") leaves him with the "earns no OIL" he read before (D4763) */
-  const info = infoTold(b, a), again = part && info && !info.on && oilDays({ ...b, info: false }).some(d => Number(b.oil?.[d]) > 0)
+  const info = infoTold(b, a), again = part && info && !info.on && earnsYes({ ...b, info: false })
   const oil = again ? info : part ?? ends ?? info
   if (!oil) return out
   const lead: NoticePart[] = [...(when && when !== oil ? [when] : []), oil, ...(again ? [part] : [])]
