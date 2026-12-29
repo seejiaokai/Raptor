@@ -1,0 +1,81 @@
+// @vitest-environment jsdom
+/* WHAT THE KEYS ARE ON, BROUGHT WHOLE INTO SIGHT (ui/sight.ts showCursor; [CALENDAR-KEYS-UNSEEN], 30 Dec 26). jsdom lays nothing out, so a form is
+   made here by hand: a box that scrolls, a title stuck to its top, a row of buttons stuck to its foot, one thing in it, each with its place in
+   numbers, and the thing moves as the box is scrolled. How far it is scrolled is what is held. That a person then sees it: e2e/calendar-keys.spec.ts. */
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { showCursor } from './sight'
+
+const doc = document as any
+const pointed = doc.elementFromPoint, pointedAll = doc.elementsFromPoint
+afterEach(() => { vi.restoreAllMocks(); doc.elementFromPoint = pointed; doc.elementsFromPoint = pointedAll; document.body.innerHTML = '' })
+
+/** a form from 100 to `foot`: its title over the first `head`, its buttons over the last `buttons`; `thing` stands from `top`, `tall` high.
+ *  `fixed`: the form is a window fixed to the screen; else it stands on the page, which scrolls too */
+function form(o: { foot: number; head?: number; buttons?: number; top: number; tall: number; cal?: boolean; fixed?: boolean; inFoot?: boolean }) {
+  document.body.innerHTML = `<div id="win"><div id="body"><div id="head"></div><div id="cal" class="${o.cal === false ? '' : 'dcal'}">${o.inFoot ? '' : '<button id="thing"></button>'}</div><div id="foot">${o.inFoot ? '<button id="thing"></button>' : ''}</div></div></div>`
+  const $ = (id: string) => document.getElementById(id)!
+  const body = $('body'), thing = $('thing'), head = $('head'), foot = $('foot')
+  body.style.overflowY = 'auto'; if (o.fixed !== false) $('win').style.position = 'fixed'
+  Object.assign(head.style, { position: 'sticky', top: '0px' }); Object.assign(foot.style, { position: 'sticky', bottom: '0px' })
+  let at = 500, page = 0
+  Object.defineProperty(body, 'scrollTop', { configurable: true, get: () => at, set: (v: number) => { at = v } })
+  Object.defineProperty(body, 'clientHeight', { configurable: true, get: () => o.foot - 100 })
+  Object.defineProperty(body, 'scrollHeight', { configurable: true, get: () => 2000 })
+  const box = (top: number, bottom: number) => ({ top: top - page, bottom: bottom - page, left: 0, right: 300, width: 300, height: bottom - top }) as DOMRect
+  const place = (e: Element): DOMRect => e === body ? box(100, o.foot) : e === head ? box(100, 100 + (o.head ?? 0)) : e === foot ? box(o.foot - (o.buttons ?? 0), o.foot)
+    : e === thing ? (o.inFoot ? box(o.top, o.top + o.tall) : box(o.top - (at - 500), o.top + o.tall - (at - 500))) : box(0, 0)
+  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) { return place(this) })
+  /* what lies at a point, the uppermost first: the stuck rows over the thing, the thing over the form; nothing below the screen */
+  const met = (y: number) => (y < 0 || y >= window.innerHeight ? [] : [head, foot, thing, body].filter(e => { const r = place(e), b = place(body); return r.height > 0 && r.top <= y && y < r.bottom && b.top <= y && y < b.bottom }))
+  doc.elementsFromPoint = (_x: number, y: number) => met(y); doc.elementFromPoint = (_x: number, y: number) => met(y)[0] ?? null
+  vi.spyOn(window, 'scrollBy').mockImplementation(((to: ScrollToOptions) => { page += to.top ?? 0 }) as typeof window.scrollBy)
+  return { thing, moved: () => at - 500, page: () => page, now: () => { const r = place(thing); return [r.top, r.bottom] } }
+}
+
+describe('what the keys are on is brought into sight by the shorter way', () => {
+  it('from below, behind the buttons: up to just above them, 8 clear', () => {
+    const f = form({ foot: 500, head: 40, buttons: 60, top: 430, tall: 44 })
+    showCursor(f.thing)
+    expect(f.now()).toEqual([388, 432])
+    expect(f.page(), 'a window fixed to the screen: the page never moves').toBe(0)
+  })
+  it('from above, behind the stuck title: down to just under it, 8 clear', () => {
+    const f = form({ foot: 500, head: 40, buttons: 60, top: 110, tall: 44 })
+    showCursor(f.thing)
+    expect(f.now()).toEqual([148, 192])
+  })
+  it('in sight already: nothing moves, close as it stands to the edge', () => {
+    const f = form({ foot: 500, head: 40, buttons: 60, top: 396, tall: 44 })
+    showCursor(f.thing)
+    expect(f.moved()).toBe(0)
+  })
+  it('a list 284 tall in a room of 150: its middle, where the row chosen is, whole in the room', () => {
+    const f = form({ foot: 350, head: 40, buttons: 60, top: 240, tall: 284 })
+    showCursor(f.thing)
+    const mid = (f.now()[0]! + f.now()[1]!) / 2
+    expect([mid - 22, mid + 22], 'the row chosen, just above the buttons').toEqual([238, 282])
+  })
+  it('a thing too tall that is no part of a calendar: its top', () => {
+    const f = form({ foot: 350, head: 40, buttons: 60, top: 300, tall: 284, cal: false })
+    showCursor(f.thing)
+    expect(f.now()[0]).toBe(238)
+  })
+  /* the Holidays form dragged to the very foot (his D4748): part of a row fits, and that is no fault */
+  it('a room lower than a row: the date\'s number stands in the middle of what shows', () => {
+    const f = form({ foot: 230, head: 40, buttons: 60, top: 260, tall: 44 })
+    showCursor(f.thing)
+    expect((f.now()[0]! + f.now()[1]!) / 2, 'the room is 140 to 170').toBe(155)
+  })
+  it('in the buttons\' own row: no scroll can move it, so nothing moves', () => {
+    const f = form({ foot: 500, head: 40, buttons: 60, top: 480, tall: 44, inFoot: true })
+    showCursor(f.thing)
+    expect([f.moved(), f.page()]).toEqual([0, 0])
+  })
+  it('a form that stands on the page, itself below the screen: the form\'s own box first, then the page', () => {
+    vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(600)
+    const f = form({ foot: 900, head: 40, buttons: 60, top: 860, tall: 44, fixed: false })
+    showCursor(f.thing)
+    expect(f.moved(), 'the box moved').toBeGreaterThan(0)
+    expect(f.now()[1], 'and it ends above the foot of the screen').toBeLessThanOrEqual(600)
+  })
+})

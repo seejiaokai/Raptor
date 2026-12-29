@@ -34,7 +34,8 @@ import { useEffect, useLayoutEffect, useRef, useState, type SyntheticEvent } fro
 import { createPortal } from 'react-dom'
 import { DateCal } from './DateCal'
 import { phoneLayout } from './floatwin'
-import { useStands } from './sheetfocus'
+import { pressedByKeys, useStands } from './sheetfocus'
+import { showCursor } from './sight'
 import { sayDateY, sayDateYY } from './daysfmt'
 import { validIso } from '../state/flyplan-model'
 
@@ -229,7 +230,12 @@ export function Layer({ label, name, value, min, max, markWd, at, today, box, on
   useLayoutEffect(() => {
     const n = card.current
     const to = n && (n.querySelector<HTMLElement>('.dcal-grid button[tabindex="0"]') || n.querySelector<HTMLElement>('.dcal-col') || n.querySelector<HTMLElement>('button'))
-    if (to) to.focus({ preventScroll: true })
+    if (!to) return
+    to.focus({ preventScroll: true })
+    /* opened by a key in a window lower than the card, the date is brought into sight in it; opened by a mouse or a finger, the card stands at
+       its top as before (ui/sight.ts) */
+    if (box && pressedByKeys(box)) showCursor(to)
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, as the card opens: `box` is the box that opened it, for the card's life
   }, [])
 
   /* A DESKTOP: under its box, above it where there is no room beneath, and always on the screen. The page behind can

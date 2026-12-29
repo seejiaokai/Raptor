@@ -195,7 +195,7 @@ function pinnedPad(): number {
    more at every zoom; 48 on its side). Such a box stands above the pinned rows' foot by its nature, and the page's scroll
    cannot bring it down — it sticks: "lowering" it only moved the list under it. A box with a part that sticks above it
    (the phone's pinned wrapper, a desktop's stuck top row) is never lowered. */
-const inPinned = (el: HTMLElement): boolean => {
+export const inPinned = (el: HTMLElement): boolean => {
   for (let a = el.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) if (getComputedStyle(a).position === 'sticky') return true
   return false
 }

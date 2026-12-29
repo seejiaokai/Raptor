@@ -29,7 +29,7 @@ import { useVersion } from './useStore'
 import { discardStanding, discardStale } from './discard'
 import { oneName } from './discard-names'
 import { lastCaret, caretBack } from './lastcaret'
-import { keptClear } from './kbscroll'
+import { scrollersOf, sightOf } from './sight'
 import { closeBellList } from './topstate'
 import { bringForward } from './winorder'
 import { DRAWER, setDrawer } from './pops'
@@ -64,67 +64,6 @@ const TYPED = 'input:not([type="hidden"]):not([disabled]), textarea:not([disable
 
    So the page is scrolled only where nothing round the box is fixed to the screen, and a box out of sight inside a window is brought
    back by that window's own scroll. A box that scrolls ends above the row of buttons stuck to its foot (the Input window's, a holiday's). */
-type Scroller = HTMLElement | Window
-/** every box that scrolls round `box`, innermost first, up to the window fixed to the screen; then the page, where none is */
-function scrollersOf(box: HTMLElement): Scroller[] {
-  const out: Scroller[] = []
-  for (let e = box.parentElement; e && e !== document.body && e !== document.documentElement; e = e.parentElement) {
-    const s = getComputedStyle(e)
-    if (/(auto|scroll)/.test(s.overflowY) && e.scrollHeight > e.clientHeight) out.push(e)
-    /* (a window fixed to the screen is not moved by the page's scroll: the page is never scrolled for a box in one) */
-    if (s.position === 'fixed') return out
-  }
-  return [...out, window]
-}
-/* what stays put at the top of a scroller while it scrolls: of the page, whatever is fixed or stuck (the top bar, Admin's own strip of
-   jumps on a phone); of a box, what is stuck to its head (a window's title strip, a list's heading rows; never a column stuck to its side) */
-function pinnedOf(el: Element, within: HTMLElement | null): HTMLElement | null {
-  for (let e: Element | null = el; e && e !== within && e !== document.body && e !== document.documentElement; e = e.parentElement) {
-    const s = getComputedStyle(e)
-    if (within ? s.position === 'sticky' && s.top !== 'auto' : s.position === 'fixed' || s.position === 'sticky') return e as HTMLElement
-  }
-  return null
-}
-/** THE SIGHT A SCROLLER GIVES: from under everything pinned at its top to its foot. Found by what lies there, never by name: round two's
- *  06A found Admin's strip covering the box when only the top bar was counted. Never counted: the card's own menu (still open under it),
- *  whatever holds the box, and, where the scroller moves the form whole (`whole`), the form itself */
-function sightOf(sc: Scroller, form: HTMLElement, box: HTMLElement, ignore: HTMLElement | null): { top: number; foot: number; whole: boolean } {
-  const own = sc instanceof HTMLElement ? sc : null, r = own ? own.getBoundingClientRect() : null
-  const head = own && r ? r.top + own.clientTop : 0, high = own ? own.clientHeight : window.innerHeight
-  const whole = !own || (own !== form && own.contains(form))
-  /* WHAT REACHES THE FOOT IS NOT PINNED AT THE TOP (walk W27, 24 Dec 26): nothing can be brought clear below it. A window's own shade is
-     such a thing, fixed over the whole screen and drawn beside the window, not round it: counted, it put every box of the one-day window
-     "out of view", and Keep editing pulled the page up 243 pixels */
-  const end = own ? head + high : document.documentElement.clientHeight || window.innerHeight
-  let bottom = head
-  if (typeof document.elementsFromPoint === 'function') {
-    /* THE PAGE IS ASKED ACROSS THE FORM'S OWN COLUMNS (25 Dec 26, the look of the redesign): what is pinned beside a form covers none of it.
-       Asked across the whole screen, Admin's column of sections, which stays put at the page's side, was taken to lie over the form
-       wherever a place fell on it (a window 1229 wide): all down to its foot, 286 of 420, was "out of sight", so a box in plain sight
-       was moved (against 142 A) and a name line stood 135 lower than it need. (A form with no width, not drawn: the screen's, as before) */
-    const fr = own ? null : form.getBoundingClientRect()
-    const across = r ?? (fr && fr.width > 0 ? fr : { left: 0, width: window.innerWidth })
-    const xs = [0.2, 0.5, 0.8].map(f => Math.round(across.left + across.width * f))
-    for (let y = head + 1; y < head + high / 2; y += 6) {
-      let hit = false
-      for (const x of xs) for (const el of document.elementsFromPoint(x, y)) {
-        if (ignore?.contains(el) || (whole && form.contains(el)) || (own && (el === own || !own.contains(el)))) continue
-        const p = pinnedOf(el, own)
-        /* (a question card goes with its answer, so it is never something pinned: this one still stands while the page is measured) */
-        if (!p || p.contains(box) || ignore?.contains(p) || p.matches('.askcard')) continue
-        const pb = p.getBoundingClientRect().bottom
-        if (Math.ceil(pb) >= end) continue
-        bottom = Math.max(bottom, pb)
-        hit = true
-      }
-      if (!hit && y > bottom) break
-    }
-  }
-  /* WHAT IS STUCK TO A BOX'S FOOT COVERS IT TOO (24 Dec 26): Remarks brought "10 above the foot" stood behind Delete / Cancel / Save. How much
-     is asked of kbscroll.ts keptClear, never measured again here: the keyboard's lift goes by the same answer, so the two can never put one
-     box in two places. The page keeps its whole foot */
-  return { top: bottom, foot: head + high - (own ? keptClear(own).bottom : 0), whole }
-}
 /** the box brought into sight, only where it is out of it, by each scroller round it in turn. A form the scroller moves whole: its top
  *  just under everything pinned (06A), and the box itself where the form is too tall. A form that holds the scroller, or is it: the box,
  *  by the shorter way.
