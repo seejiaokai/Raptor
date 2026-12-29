@@ -368,6 +368,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [OIL-DECISION-NAME] — "What this day earns · changed" in "To go out" names nobody, even where one press on the OIL Earn page did it.
 - [WAITING-NAMES-RARE] — "To go out" names the wrong person, or says "earlier", in a few rare orders of presses: things that look alike, rows an older version brought back.
 - [REFILED-READS-PENDING] — a meeting deleted from a published day and filed again just the same reads "2 pending" though nothing differs; on the live app too.
+- [RETIMED-THEN-DRAGGED] — an item given another's start on a published day and then dragged past it: "To go out" says the time, not the new order. Older than pull request 1088, and mended in it: leaves the list once that is live.
 - [MIDNIGHT-CLASHES] — warnings round midnight and round a meeting of two days: true clashes told by nobody, false ones told, a published day's count and four names with them. On the live app; the next warnings job, a design first.
 - [BROUGHT-BACK-ROWS] — a meeting's row that an older version brought back: what is changed on it can miss "To go out", or carry no name. One cause, a job of its own; on the live app too.
 - [COMMON-ORDER-SILENT] — two ALL meetings of one start can change places on the Common Programme with nothing pending; on the live app too.
@@ -677,8 +678,8 @@ Its code, word for word, and the failing test: `raptor-port/docs/superpowers/bri
 ### [RETIMED-THEN-DRAGGED] An item given another's start, then dragged past it: "To go out" names the time and not the new order (found 30 Dec 26, chat 653, by a reader of the plan of pull request 1088) — OPEN
 **What happens:** Friday is out with STORES at 08:00 and FOD at 09:00. Saber sets STORES to 09:00, then drags it below FOD. "1 pending" names the new time; that Saber also put it under FOD is not said. What goes out is right, the count is not nought, and the four names fall as they should.
 **Older than pull request 1088,** by the code: `raptor-port/src/engine/units.ts turnedByHand` lets the changed start explain any two rows whose starts stood apart before (D4165's "their times explain it"), and `main` has the same lines. Pressed in a trial copy of that branch, not on the live app.
-**Cure to try:** where the two share one start now, ask whether they stand as the fixed order (D4806) would have them; if a drag put them otherwise, say "Order changed" too. It is a count of a published day: high risk, test first.
-**Place:** with [REFILED-READS-PENDING], the next job on the count of a published day.
+**Mended in pull request 1088's plan, 30 Dec 26** (the names plan, §12, 8 (iv), "Order changed", the count and the name): the start explains two rows only where they stand as they would had nobody dragged or sorted since. Pressed on that branch's build too, by a second reader.
+**Place:** none of its own. Archive it once pull request 1088 is live.
 
 ### [MIDNIGHT-CLASHES] Warnings round midnight, and a meeting of two days against itself (found 29 Dec 26, chat 650, by the readers of pull request 1088) — OPEN
 **All on the live app today** (each pressed there by the host, 29 Dec 26). Pull request 1088 mended the first of them, that cure made others, and both cures came out again: the warnings are the live app's, and this is a job of its own.
