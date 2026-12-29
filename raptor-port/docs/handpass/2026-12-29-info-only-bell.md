@@ -97,6 +97,23 @@ On the frozen `D:/raptor-work/658/build2`, whose app code is that of `feb2c6dbbf
 
 Recorded, none from this change: the ⓘ stands only on the board, which opens from the small grey date and not from the day's name, its hint a hover a phone does not show; the window the bell opens shows the duty's title below the fold. The longest line leaves "Saber" alone on a second row on a desktop.
 
+**Walker two, a fresh Opus, 29 Dec 26, 23:01 to 23:34: 13 of 13 rows walked, every EXPECTED line passes but 2.12's, two finds (8 and 9 below);** 44 orders of its own, 33 desktop and 11 phone; 1,362 pictures, no console error, page error or failed request. The host opened find 8's bell: as reported.
+
+| Row | What | Size | Result |
+|---|---|---|---|
+| 2.1, 2.2 | Undo and Redo, six ways; a reload and a sign-out at once | desktop; phone | PASS |
+| 2.3, 2.4 | a day gained, the mark or the cancel off on its OIL question; the same with Hex switched off | desktop | PASS |
+| 2.5, 2.6 | Friday to Saturday, Saturday to Sunday, Hex off on one day; "No OIL earned" in another week | desktop | PASS |
+| 2.7 | ALL AVAIL with Hex; ALL AVAIL alone, all 45 behind it switched off one by one, one back on | both | PASS |
+| 2.8 | what they earn once published against what they read | desktop | PASS |
+| 2.9 | ORIG loaded back, a saved plan switched to: the mark as it is now, no line | desktop | PASS |
+| 2.10 | rejected and put back while marked and cancelled; an Other under Unavailable (find 5: nothing there shows the mark) | desktop | PASS, RECORD |
+| 2.11 | whoever filed it, having left it | desktop | PASS |
+| 2.12 | its own orders: the last word about OIL against what each would earn | both | finds 8, 9 |
+| 2.13 | a move to a working day in between | desktop | find 8 |
+
+Not walked: Tally row by row (no sign-in in the demo; one run with one given: right); the rows set for one size, at the other.
+
 ## Carried by a test
 
 | Case | Test | What it proves |
@@ -114,6 +131,8 @@ Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:07
 | 5 (S16) | an Other marked, then sent under Unavailable: no sign and no button for the mark there | older than this change, not pressed yet |
 | 6 (the plan's checker, 29 Dec 26, read in the code) | an input for ALL AVAIL, everyone behind it tapped off one by one: its filer was still told "earns no OIL", "earns OIL again" | **fixed**: those behind it count by each one's own switch (`inputEarns`, asking the day's own crowd). A test holds it; row 2.7 walks it |
 | 7 (the host, reading) | "Back on the programme" says nothing of OIL, where a rejected duty is put back still marked info only | not asked of him, not changed; to be told in the closing report |
+| 8 (walker two, 2.12 and 2.13; both sizes, every time) | the ⓘ on, on Saturday; the duty moved to a working day; the ⓘ off there, silent since it would earn none; moved back to its Saturday, its Yes still standing: Hex, Outlaw and Ranger last read "Marked info only, which earns no OIL", though all three earn | **open, his to decide** (question 18): new words. No ruling covers it |
+| 9 (walker two; live already, from D4762) | the same with no mark: Saturday to Friday, "Now Fri 17 Jul, which earns no OIL"; back to Saturday, only "Now Sat 18 Jul", though it earns | **open, the same question**: one line, "Now Sat 18 Jul, so it earns OIL again", would cure both |
 
 ## The reads
 
