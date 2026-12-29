@@ -151,6 +151,46 @@ describe('a word being composed is the browser\'s alone', () => {
   it('it ends a hold too', () => { const t = put('textarea'); down(t); down(t, { isComposing: true }); refused(() => held(t)) })
 })
 
+/* THE BROWSER'S OWN HALF OF ONE PRESS (the walk's find, 30 Dec 26: D1193's rename saved, closed, and was open again). After the key has been heard
+   going down the browser says "keypress" to whatever has the keys BY THEN, and presses it, makes its line or types its space. jsdom says none by
+   itself: `half` is the browser saying it. That a browser does, and where to: e2e/held-enter.spec.ts, held-enter-leavewar.spec.ts */
+describe('one fresh press does nothing to what it moved the keys to', () => {
+  const half = (at: EventTarget, o: KeyboardEventInit = {}) => at.dispatchEvent(new KeyboardEvent('keypress', { key: 'Enter', bubbles: true, cancelable: true, ...o }))
+  const KEYS: [string, KeyboardEventInit][] = [['Enter', {}], ['Shift+Enter', { shiftKey: true }], ['Ctrl+Enter', { ctrlKey: true }], ['Space', SPACE]]
+  it.each(KEYS)('%s: stopped on a button, a box, the page; the box it began in gone or not, keeping the key from the page or not', (_, o) => {
+    for (const next of [put('button'), put('textarea'), put('input'), document.body]) for (const goes of [true, false]) for (const keeps of [true, false]) {
+      const from = put('input'); if (keeps) from.addEventListener('keydown', e => { e.stopPropagation() })
+      expect(down(from, o), 'nothing stops the first half').toBe(true); if (goes) from.remove()
+      let others = 0; const ear = () => { others++ }
+      next.addEventListener('keypress', ear); expect([half(next, o), others]).toEqual([false, 0]); next.removeEventListener('keypress', ear)
+    }
+  })
+  it.each(KEYS)('%s: left to the browser where the keys stay', (_, o) => {
+    for (const el of [put('button'), put('textarea'), put('input'), document.body]) { down(el, o); expect(half(el, o)).toBe(true) }
+  })
+  it('the next press, on what the keys moved to, is its own', () => {
+    const from = put('input'), b = put('button'); down(from); half(b); down(b); expect(half(b)).toBe(true)
+  })
+  it('a pointer press or the window losing the keys between the two halves changes nothing', () => {
+    for (const [, end] of ENDS) { const from = put('input'), b = put('button'); down(from); end(); expect(half(b)).toBe(false); down(from); end(); expect(half(from)).toBe(true) }
+  })
+  it('a held line in a long box goes on, and a held Space', () => {
+    const t = put('textarea'); down(t); half(t); held(t); expect(half(t)).toBe(true); down(t, SPACE); held(t, SPACE); expect(half(t, SPACE)).toBe(true)
+  })
+  it('a word being composed is the browser\'s, whatever has the keys; and so is a press whose going down was never heard', () => {
+    const t = put('textarea'), b = put('button')
+    down(b); down(t, { isComposing: true }); expect(half(t)).toBe(true)
+    down(b); down(t, { keyCode: 229 }); expect(half(t)).toBe(true)
+  })
+  it('a space or a line that comes by itself, no key heard going down (a keyboard on the screen, words sent in), is no part of an older press', () => {
+    const t = put('textarea'), taken = put('input', {}, () => true), open = put('input'), b = put('button')
+    down(taken); expect(half(t), 'after an Enter a box took').toBe(true)
+    down(open); down(open, { key: 'ArrowDown' }); expect(half(t, SPACE), 'after another key').toBe(true)
+    down(open); half(b); expect(half(t), 'after one refused').toBe(true)
+  })
+  it('every other key is left alone', () => { const from = put('input'), t = put('textarea'); down(from); expect(half(t, { key: 'a' })).toBe(true) })
+})
+
 it('every other key held is left alone', () => {
   const el = put('button')
   for (const key of ['ArrowDown', 'ArrowLeft', 'Tab', 'PageDown', 'Delete', 'Backspace', 'a']) {

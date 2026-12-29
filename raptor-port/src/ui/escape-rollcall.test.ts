@@ -87,7 +87,7 @@ const HEARS: Table = {
   'ui/UsersPanel.tsx': [1, 'the page\'s own scrolling keys'],
   'ui/board.ts': [1, 'the crew panel\'s grip'],
   'ui/boardescape.ts': [3, 'above, and Tab kept on the board'],
-  'ui/escape.ts': [2, 'above; and an Enter or a Space held on, which is no second press'],
+  'ui/escape.ts': [3, 'above; an Enter or a Space held on, which is no second press; and the browser\'s own half of a press, refused where the keys have moved'],
   'ui/interactions.ts': [6, 'above, Enter in a box, and the last press'],
   'ui/lastpress.ts': [1, 'any key: the last press'],
   'ui/sheetfocus.ts': [5, 'the list, Tab in what draws a shade, a menu\'s arrows; any key: the last press is over'],

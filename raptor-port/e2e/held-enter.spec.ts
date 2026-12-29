@@ -168,6 +168,55 @@ test('Space held on another input\'s card, words typed in the window (D3413): th
   await hold(page, { key: 'Space', more: 4 }); await letGo(page, 'Space'); await expect(rmk).toHaveValue('draft     ')
 })
 
+/* ONE FRESH PRESS, IN TWO HALVES: a control hears the key go down, then the browser does its own half (a button pressed, a line, a space) on
+   whatever has the keys BY THEN. The app's one place at fault is the Leave War's rename (held-enter-leavewar.spec.ts); here a box of the test's
+   own, for the next one built: it moves the keys at once, a step later, or keeps the key from the page, and never stops the browser */
+test('one fresh Enter, or Space, does nothing to what it moved the keys to; where they stay, the browser does its half', async ({ page }) => {
+  await login(page)
+  await page.evaluate(() => {
+    const at = document.createElement('div'); at.id = 'planted'; at.style.cssText = 'position:fixed;left:0;top:0;z-index:99999'
+    at.innerHTML = '<input id="pFrom"><button id="pBtn">0</button><textarea id="pLong"></textarea><input id="pLine">'
+    document.body.append(at)
+    const el = (id: string) => document.getElementById(id)!, plant = { to: '', how: '', changes: 0 };
+    (window as any).plant = plant
+    el('pBtn').addEventListener('click', e => { const b = e.currentTarget as HTMLElement; b.textContent = String(+b.textContent! + 1) })
+    el('pFrom').addEventListener('change', () => { plant.changes++ })
+    el('pFrom').addEventListener('keydown', e => {
+      const { to, how } = plant; if (!to) return
+      if (how === 'kept from the page') e.stopPropagation()
+      if (how === 'a step later') void Promise.resolve().then(() => { el(to).focus() }); else el(to).focus()
+    })
+  })
+  const read = () => page.evaluate(() => ['pBtn', 'pLong', 'pLine'].map(id => { const e = document.getElementById(id) as HTMLInputElement; return e.value || e.textContent }))
+  const from = page.locator('#pFrom')
+  for (const how of ['at once', 'a step later', 'kept from the page']) for (const [key, to] of [['Enter', 'pBtn'], ['Enter', 'pLong'], ['Space', 'pBtn'], ['Space', 'pLong'], ['Space', 'pLine']] as const) {
+    await page.evaluate(([to, how]) => { Object.assign((window as any).plant, { to, how }) }, [to, how])
+    const was = await read(); await from.focus(); await page.keyboard.press(key)
+    await expect(page.locator('#' + to), 'the premise: the keys were moved').toBeFocused()
+    expect.soft(await read(), `${key}, moved ${how} to ${to}`).toEqual(was)
+  }
+  /* (green before the rule) */
+  await page.evaluate(() => { (window as any).plant.to = '' })
+  await from.fill(''); await from.pressSequentially('word'); await page.keyboard.press('Enter')
+  expect(await page.evaluate(() => (window as any).plant.changes), 'the browser says "changed" at Enter: how a Logic box saves').toBe(1)
+  await page.keyboard.press('Space'); await expect(from).toHaveValue('word ')
+  const btn = page.locator('#pBtn'), long = page.locator('#pLong'), n = +(await btn.textContent())!
+  await btn.focus(); await page.keyboard.press('Enter'); await page.keyboard.press('Space'); await expect(btn).toHaveText(String(n + 2))
+  await long.fill(''); await page.keyboard.press('Enter'); await expect(long).toHaveValue('\n')
+})
+/* (green before the rule: these two save by a fresh Enter that no box stops, the first by the browser's own half) */
+test('a fresh Enter in a Logic box, and in the cancel reason, still saves, once', async ({ page }) => {
+  await login(page); await go(page, 'logic'); await page.click('#lgEdit')
+  const box = page.locator('#lgBody input[data-lgset="reportLead"]'), lead = () => page.evaluate(() => (window as any).VCONF.reportLead as number)
+  await box.fill('1h10'); await box.press('Enter'); await expect.poll(lead).toBe(70)
+  await page.click('#lgDone')
+  await go(page, 'editsched'); await page.evaluate(() => (window as any).openScheduler(0))
+  const cx = page.locator('#sbBoard [data-lcx]').filter({ visible: true }).first(), was = (await history(page)).length
+  await cx.scrollIntoViewIfNeeded(); await cx.click(); await page.fill('#cxReason', 'WX'); await page.keyboard.press('Enter'); await page.waitForTimeout(600)
+  await expect(page.locator('#cxPop')).toBeHidden(); expect((await history(page)).length).toBe(was + 1)
+  await expect(cx).toHaveClass(/\bon\b/)
+})
+
 /* (green before the rule: the button goes as it is pressed, so a repeat finds nothing. It stands guard over what a publish may one day open) */
 test('Enter held on "Publish day": one version goes out, and nothing it opens is answered', async ({ page }) => {
   await login(page); await go(page, 'editsched')

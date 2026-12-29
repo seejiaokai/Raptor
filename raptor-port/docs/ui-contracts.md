@@ -2418,6 +2418,12 @@ key is held, the same Shift, Ctrl, Alt and Cmd still down:
 - **Enter through the boxes it walks**, each marked `data-enter-walks="<the walk's name>"`: a Leave War Required box with "This day" picked and
   nothing typed since it opened, whether or not it holds a figure (`req-p`, `req-w`), and the Tracker's Find event (`find`). The hold must begin in a box of that name and stays within it.
 
+**A fresh press does nothing to what it moved the keys to** (30 Dec 26). It is in two halves: a control hears the key go down, then the browser does its
+own half (presses the button, makes the line, types the space) on whatever has the keys by then. The Leave War's rename saved and closed at the first
+half; the second pressed the row's name, and the window was open again. That half is now refused anywhere but where the press began, for every control
+and the next one built. Where the keys stay, it goes through: some boxes save by it (the Logic page's). So a box that saves on Enter needs no guard against
+this; only a long box still stops the browser itself, above.
+
 **What ends a hold:** a press of the mouse or a finger, the window losing the keys, any repeat refused. The key coming up is never waited for: a window
 without the keys never hears it. **An Enter or Space pressed while a word is being composed** (a phone's or another script's keyboard) never reaches the app;
 the next Enter saves. **A new box that Enter walks** carries the mark and joins the list in `ui/held-enter.test.ts` with its reason; a control of our

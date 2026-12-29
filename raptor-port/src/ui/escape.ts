@@ -11,17 +11,23 @@ if (typeof window !== 'undefined') window.addEventListener('keydown', e => {
    on to save. A repeat presses and saves nothing. Let through, the same Shift, Ctrl, Alt and Cmd down: where the press began and nothing took it, more
    lines in a long box, more spaces, more of the page; and Enter through the boxes that say they are walked by it, each naming the walk it belongs to
    (data-enter-walks). A pointer press, the window losing the keys or a repeat refused ends the hold; the let-go is never waited for, since a window
-   without the keys never hears it. An Enter that ends a word being composed is the browser's alone, as Escape's is, above */
+   without the keys never hears it. An Enter that ends a word being composed is the browser's alone, as Escape's is, above.
+   A FRESH PRESS IS IN TWO HALVES: the page hears the key go down, then the browser does its own half (it says "keypress", and presses the button,
+   makes the line, types the space) on whatever has the keys BY THEN. A box that saves and closes its window at the first half handed the second to
+   the button the keys went back to: a Required row renamed, and its window open again (the walk of 30 Dec 26). So that half is refused anywhere but
+   where the press began. It is asked as it lands, not after the first half: however and whenever the keys moved, it says itself where they are */
 if (typeof window !== 'undefined') {
   const LINES = 'textarea, [contenteditable=""], [contenteditable="true"]'
   const walkOf = (at: Element | null): string => at?.getAttribute('data-enter-walks') ?? ''
-  let press: KeyboardEvent | null = null, walk = ''
+  let press: KeyboardEvent | null = null, walk = '', first: KeyboardEvent | null = null
   const over = (): void => { press = null }
   window.addEventListener('pointerdown', over, true)
   window.addEventListener('blur', over)
   window.addEventListener('keydown', e => {
+    first = null
     if (e.key !== 'Enter' && e.key !== ' ') return
     if (e.isComposing || e.keyCode === 229) { over(); e.stopImmediatePropagation(); return }
+    first = e
     const at = e.target instanceof Element ? e.target : null
     if (!e.repeat) { press = e; walk = walkOf(at); return }
     if (at && press?.key === e.key && press.shiftKey === e.shiftKey && press.ctrlKey === e.ctrlKey && press.altKey === e.altKey && press.metaKey === e.metaKey) {
@@ -30,5 +36,10 @@ if (typeof window !== 'undefined') {
       if (e.key === 'Enter' && walk && walkOf(at) === walk) return
     }
     over(); e.stopImmediatePropagation(); e.preventDefault()
+  }, true)
+  window.addEventListener('keypress', e => {
+    const was = first; first = null
+    if (!was || was.key !== e.key || was.defaultPrevented || was.target === e.target) return
+    e.stopImmediatePropagation(); e.preventDefault()
   }, true)
 }

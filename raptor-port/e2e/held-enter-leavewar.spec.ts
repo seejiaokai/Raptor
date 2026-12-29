@@ -2,6 +2,7 @@
    docs/superpowers/plans/2026-12-30-one-enter-one-press-build.md, Task 4; the rule: src/ui/escape.ts). D1516: the Events list's ✕ asks once and a
    second press deletes, so the second must be a press of its own. D636: a Required figure is typed in its cell, Enter going on to the next
    flying day; held, it walks the days nobody has typed in and stops after a figure he typed.
+   D1193: a Required row is renamed in a small window; one fresh Enter saves it and presses nothing the keys go back to.
    What must not happen is looked for after every repeat. A desktop's keys: the phone's own number pad has none (flytype.test.tsx). */
 import { expect, test, type Page } from '@playwright/test'
 import { openLeaveWar } from './app'
@@ -37,6 +38,23 @@ test('D1516: Enter held on an event\'s ✕ only asks, a fresh one deletes; held 
     expect([has, says, up, said - gone <= 1], `Undo held, ${n}`).toEqual([1, was, 0, true])
   } })
   await letGo(page); await expect(kind).toHaveText(was ?? '')
+})
+
+/* A FRESH ENTER IS IN TWO HALVES: the box hears it go down and saves, then the browser does its own half on whatever has the keys BY THEN. The
+   window had gone and the row's name had them back, so that half pressed the name: saved, and the same window open again (the walk of 30 Dec 26) */
+for (const [seat, how] of [['p', 'the mouse'], ['w', 'the keys']] as const) test(`D1193: one fresh Enter in the rename window of Required ${seat.toUpperCase()}, opened by ${how}, saves and closes it, once; the next one opens it`, async ({ page }) => {
+  const name = page.locator(T(`fly-name-req-${seat}`)).first(), box = page.locator(T('reqname-name')), form = T('req-name-form')
+  await name.scrollIntoViewIfNeeded(); const was = (await name.textContent())!
+  if (how === 'the keys') { await name.focus(); await page.keyboard.press('Enter') } else await name.click()
+  await box.fill('Crew wanted')
+  await page.keyboard.down('Enter')
+  expect(await page.locator(form).count(), 'closed, as it stands').toBe(0)
+  await page.keyboard.up('Enter'); await page.waitForTimeout(600)
+  await expect(page.locator(form), 'and still').toHaveCount(0)
+  await expect(name).toHaveText('Crew wanted'); await expect(name, 'the keys back on it').toBeFocused()
+  await page.keyboard.press('Enter'); await expect(box, 'a press of its own').toHaveValue('Crew wanted')
+  await page.keyboard.press('Escape'); await expect(page.locator(form)).toHaveCount(0)
+  await page.locator('#undoBtn').click(); await expect(name, 'one Undo step').toHaveText(was)
 })
 
 test('D636: Enter held on a Required figure nobody has typed in walks the flying days; a cell pressed meanwhile keeps the box; after a typed figure it stops on the next day', async ({ page }) => {
