@@ -1357,7 +1357,7 @@ function plansIn(env: CommitEnvelope, book: any, pid: string | null): void {
   const iso = dayIso(week!, di), b = book.before ?? {}, a = book.after ?? {}
   const was: any[] = Array.isArray(b.dr) ? b.dr : [], now: any[] = Array.isArray(a.dr) ? a.dr : []
   const held = UNTOLD.plan.get(id), mine = held && held.pid === pid ? held : undefined, t: Plans = { pid, ...(mine?.park && { park: { ...mine.park } }), ...(mine?.put && { put: mine.put }) }
-  const { active, out, wall } = elogStanding(di, iso), rows = ELOG.rows
+  const { active, wall } = elogStanding(di, iso), rows = ELOG.rows
   const parked = now.filter(x => x && x.id !== a.cd && ticketOf(x) && (x.id === b.cd || !was.some(y => y && y.id === x.id)))
   if (parked.length) {
     /* (the live day put in by a step that has no line yet: where its stretch began cannot be named) */

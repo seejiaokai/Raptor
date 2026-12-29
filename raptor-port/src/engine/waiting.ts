@@ -431,7 +431,7 @@ export function handsOf<R>(acts: readonly Act<R>[], issued: Day, live: Day, di: 
     const its = cellsOn(place).filter(l => (came ? l.now === who && l.was !== who && l.by !== undefined : l.was === who && l.now !== who && l.off !== undefined))
       .map(l => ({ hand: came ? l.by : l.off, other: came ? l.was : l.now, doubt: !!l.doubt })).sort((x, y) => (y.hand ?? -1) - (x.hand ?? -1))
     /* (two lines that read the same are the first and the second of their kind, the newest first; more of them than cells turned just so: of those left) */
-    const very = its.filter(l => l.other === other), k = rank(place + who + came + '|' + other, u), rest = its.filter(l => !very.includes(l)), l = very[k]
+    const very = its.filter(l => l.other === other), k = rank(place + who + came + '|' + other, u), rest = its.filter(l => l.other !== other), l = very[k]
     if (l) return [l.hand, l.doubt]
     const hands = (rest.length ? rest : its).map(x => x.hand)
     return [newest(hands), (rest.length ? rest : its).some(x => x.doubt) || (!hands.includes(null) && agreed(hands) === null)]
@@ -527,8 +527,8 @@ export function handsOf<R>(acts: readonly Act<R>[], issued: Day, live: Day, di: 
       const all = [...w.lines, ...w.gone], out = new Map<number, Told1>(), told = new Set<Line>(), stood = (i: number) => all.find(l => l.at === ofA.indexOf(i))!, stands = (j: number) => w.lines[ofB.indexOf(j)]!
       const word = (l: Line) => a![ofA[l.at]!]!, kind = (l: Line) => l.by === undefined ? '' : JSON.stringify([l.at < 0 ? null : word(l), l.now])
       const mineA = (i?: number) => i != null && of(a![i]!) === g, mineB = (j?: number) => j != null && of(b![j]!) === g
-      const its = pairs.flatMap(([i, j], n) => (mineA(i) || mineB(j) ? [n] : [])), whole = its.filter(n => { const [i, j] = pairs[n]!; return (i == null || mineA(i)) && (j == null || mineB(j)) })
-      let rest = whole.filter(n => {
+      const its = pairs.flatMap(([i, j], n) => (mineA(i) || mineB(j) ? [n] : [])), wholly = (n: number) => { const [i, j] = pairs[n]!; return (i == null || mineA(i)) && (j == null || mineB(j)) }
+      let rest = its.filter(wholly).filter(n => {
         const [i, j] = pairs[n]!, l = j == null ? stood(i!) : stands(j)
         if (kind(l) !== kindOf[n]) return true
         out.set(n, { hand: l.by }); told.add(l)
@@ -540,7 +540,7 @@ export function handsOf<R>(acts: readonly Act<R>[], issued: Day, live: Day, di: 
         else for (const [x, l] of very.entries()) { out.set(mine[x]!, { hand: l.by }); told.add(l); rest = rest.filter(n => n !== mine[x]) }
       }
       const other = (hands: Hand[], x: string) => hands.length ? hands : [passed(x)]
-      for (const n of [...rest, ...its.filter(x => !whole.includes(x))]) {
+      for (const n of [...rest, ...its.filter(n => !wholly(n))]) {
         const [i, j] = pairs[n]!, old = mineA(i) ? stood(i!) : undefined, now = mineB(j) ? stands(j!) : undefined
         const off = !old ? undefined : old.off !== undefined && !told.has(old) ? [old.off] : other(all.filter(l => !told.has(l) && l.off !== undefined && l.at >= 0 && word(l) === a![i!]).map(l => l.off), a![i!]!)
         const on = !now ? undefined : now.by !== undefined && !told.has(now) ? [now.by] : other(all.filter(l => !told.has(l) && l.by !== undefined && l.now === b![j!]).map(l => l.by), b![j!]!)

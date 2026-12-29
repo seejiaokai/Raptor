@@ -66,11 +66,12 @@ describe('the meeting itself', () => {
   })
   /* row 27: moved off the day and back with a plan picked between, it stays off a day that went out with it; an amendment then goes out without it, and the
      app puts it on by itself ([APP-PUTS-MEETING-ON]) */
-  it('put on by the app as an amendment goes out: nobody did it, so no name, whoever picks a plan next', async () => {
+  it('put on by the app as an amendment goes out: nobody did it, so no name, whoever picks a plan next; re-timed since, theirs who did that', async () => {
     const { a, b } = await out()
     as('hunter', 8); await moveTo(3); await plan(a); as('saber', 9); await moveTo(FRI); as('hunter', 10); expect(await amend()).toBe(true)
     expect(said()).toMatchObject([{ what: 'not on the programme → on the programme', who: '', when: '' }])
     as('hunter', 11); await plan(b); expect(who(/on the programme$/)).toEqual([''])
+    as('saber', 12); await save({ sTime: '09:20' }); expect(who(/on the programme.*Start/)).toEqual(['Saber'])
   })
   it('re-timed on one plan, and a version loaded that has it as it was: who re-timed it', async () => {
     await out(); const v0 = version()
@@ -203,6 +204,19 @@ describe('the person', () => {
     as('hunter', 8); await plan(b); expect(who(/FCP/)).toEqual(['Hunter'])
     as('saber', 9); expect(deletePerson('rocky')).toBeNull(); await settle()
     expect(who(/FCP/)).toEqual(['Hunter'])
+  })
+})
+
+describe('one line about a person and a plan both', () => {
+  /** Plan A with this person in this place, Plan B without, and B put out */
+  const with1 = async (place: string, person: string) => { plainDay(); as('saber', 7); await file([PID.ranger, 'pike']); const p = await two(); await plan(p.a); await seat(place, person); await plan(p.b); await publish(); return p }
+  it('Hex deleted by Hunter; Saber then picks a plan with Nomad in that seat: Saber, who put Nomad there', async () => {
+    const { a } = await with1(FRONT, 'badger'); as('hunter', 8); expect(deletePerson('rocky')).toBeNull(); await settle(); expect(who(/Hex/)).toEqual(['Hunter'])
+    as('saber', 9); await plan(a); expect(who(/replaces Hex/)).toEqual(['Saber'])
+  })
+  it('Nomad taken out of the meeting by Saber; Hunter picks a plan that has Nomad on a row: Hunter, for the one line that says both', async () => {
+    const { a } = await with1(`a:${FRI}.1.0`, 'pike'); as('saber', 8); await save({}, 'Review', [PID.ranger]); expect(who(/Nomad taken out/)).toEqual(['Saber'])
+    as('hunter', 9); await plan(a); expect(who(/Review → SODB/)).toEqual(['Hunter'])
   })
 })
 

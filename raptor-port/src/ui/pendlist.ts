@@ -527,8 +527,9 @@ function srcOf(h: PendingHistory, key: string, was?: boolean): string {
 /* A MEETING THE APP PUT ON THE PROGRAMME BY ITSELF, as a version went out or was taken back: nobody did it, so nobody is named. Its filing alone
    differs, no line since the day went out tells of its filing or its days, and those lines are all there */
 function byItself(h: PendingHistory, it: PendItem): boolean {
+  const words = (r: any) => JSON.stringify([inputClock(r), inputDetails(r), inputSpanIso(r), tillShown(r)])
   const id = String(inputIdOf(it) || ''), tells = ['record', 'day'].map(f => placeKey(f, id)).concat(placeKey('input', id, 'filed'))
-  return !!id && h.whole && !!it.was && !!it.now && (it.was.acc || '') !== (it.now.acc || '') && !tells.some(k => h.facts.has(k)) && !offDay({ ...it.was, acc: 'g' }) && !offDay({ ...it.now, acc: 'g' })
+  return !!id && h.whole && !!it.was && !!it.now && (it.was.acc || '') !== (it.now.acc || '') && words(it.was) === words(it.now) && !tells.some(k => h.facts.has(k)) && !offDay({ ...it.was, acc: 'g' }) && !offDay({ ...it.now, acc: 'g' })
 }
 function personEdit(h: PendingHistory, it: PendItem): ELogRow | null {
   const u = it.unit!
@@ -807,11 +808,13 @@ function postedMark(h: PendingHistory, id: string, value: boolean): Part<ELogRow
   const lines = [...(h.posted.get(id) || [])].reverse(), p: any = (PEOPLE as any)[id], on = String(p?.archivedOn || '')
   if (!lines.length) return undefined
   const ran = value && p?.archivedBy === 'po' && !!on
+  /* (no line of theirs keeps the days, and no date it ran on: the posting's own line is asked, as before those were kept) */
+  if (!ran && !lines.some(r => r.pv)) return undefined
   for (const row of lines) {
     /* (once it has run, or where only a past date became another, the days say no more than "since always": its line's own date says which) */
     const [was, now] = row.pv ? row.pv.map(x => runsOf(x, 'archived')) : [[], []]
     if (!was || !now) return null
-    const before = ran ? was.some(([from]) => from === on) || (!row.pv && row.wdate === on) : was.some(([from]) => !from)
+    const before = ran ? was.some(([from]) => from === on) || (!row.pv && lineRuns(row).was.some(([from]) => from === on)) : was.some(([from]) => !from)
     const after = ran ? now.some(([from]) => from === on || (!from && postedOut(row) && row.date === on)) || (!row.pv && row.date === on) : now.some(([from]) => !from)
     /* (it had run already where a later line only moved its past date: they were out by then) */
     if (before !== after && (after || !ran)) return after === value ? { by: row, t: ran ? Math.max(row.t, new Date(on + 'T00:00').getTime() || 0) : row.t } : null
