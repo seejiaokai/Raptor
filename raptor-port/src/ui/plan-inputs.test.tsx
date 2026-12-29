@@ -139,7 +139,7 @@ describe('a version loaded is as it was (D363, D98)', () => {
 
 /* the last read's hidden change (29 Dec 26): the row is the scheduler's own once its input is gone */
 /* the mend before this one asked the live day where every input stood, and the live day cannot say on which side of a line it has not got (the read of the
-   mends, 29 Dec 26; the design: engine/drafts.ts landAsLive; pressed at random: ui/plan-place-random.test.tsx) */
+   mends, 29 Dec 26; the design: engine/drafts.ts levelPlans, D4785; pressed at random: ui/plan-place-random.test.tsx) */
 describe('a line typed by hand between two inputs of one start, on one plan alone', () => {
   const names = () => groundOrder(friday().ground, friday().gman).map((x: any) => x.row.prog).filter((p: string) => ['REVIEW', 'MIDDLE', 'LUNCH'].includes(p))
   const middle = async (t: string) => { press({ gradd: String(FRI) }); await settle(); const i = friday().ground.length - 1; await type(`gr:${FRI}.${i}.prog`, 'MIDDLE'); if (t) { await type(`gr:${FRI}.${i}.str`, t); await type(`gr:${FRI}.${i}.end`, '10:00') } }

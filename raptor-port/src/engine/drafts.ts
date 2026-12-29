@@ -218,9 +218,9 @@ function levelGround(day: Leaving, plan: any): any[] {
 /* A LIST SOMEBODY DRAGGED: the plan's places stand, every one, for a hand gave them; only an input the plan has no row for comes in, under
    the nearest row over it on the live day as drawn that the plan has too, else over the nearest one under it. */
 function besideRows(rows: any[], live: any, came: any[]): any[] {
-  const day: any[] = groundOrder(live.ground, live.gman).map((x: any) => x.row)
+  const day: any[] = groundOrder(live.ground, live.gman).map((x: any) => x.row), isNew = new Set(came)
   for (const [i, g] of day.entries()) {
-    if (!came.includes(g)) continue
+    if (!isNew.has(g)) continue
     const at = spotsOf(rows), near = (list: any[]) => list.map((x: any) => at.get(nameOf(x))?.i).find(n => n !== undefined)
     const up = near(day.slice(0, i).reverse()), down = near(day.slice(i + 1))
     rows.splice(up !== undefined ? up + 1 : down ?? rows.length, 0, clone(g))

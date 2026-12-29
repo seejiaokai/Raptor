@@ -4391,7 +4391,8 @@ copy of live, selected. `draftSelect(di, id)` stows the outgoing live day
 into its own entry, installs a CLONE of the target blob as `DAYS[di]`
 (never the blob itself — editing the live day must never reach back into
 the stowed copy) with the live day's input rows on it (`dayFromPlan`: an input
-is on every plan of its day or on none — D4781, D4783), restamps `.today` from the live day (tracks the calendar,
+is on every plan of its day or on none — D4781, D4783) and writes the same on
+every other entry in that step (`levelPlans`, D4785), restamps `.today` from the live day (tracks the calendar,
 not the document — the `restoreDayVersion` precedent again), and on an
 UNPUBLISHED day retires the day's `SCHED.pending`/`SCHED.added` marks the
 same way `applyDayTpl` does above — each draft's own edits were recorded
