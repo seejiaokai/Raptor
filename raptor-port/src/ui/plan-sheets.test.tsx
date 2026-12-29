@@ -119,6 +119,16 @@ describe('an order dragged on one plan is that plan’s own, after Auto sort too
     expect(look(a)).toBe(look(c)); expect(look(a).replace(/ ?SAFETY/, '').trim()).toBe('REVIEW LUNCH'); const onA = look(a), onB = names()
     await roads([a, c, b, a, b], { [a]: onA, [b]: onB, [c]: onA })
   })
+  it.each([['', false], [', then Auto sort', true]] as const)('a meeting away from their time, the plans passed, the list then dragged and the meeting given its time back%s: the other plans have what went out, nothing waits', async (_, sorted) => {
+    const { a, b, c } = await start(); await publish(); await save({ sTime: '10:00', eTime: '11:00' }, 'Lunch'); await plan(a); await plan(b)
+    await drag('REVIEW', 'LUNCH'); await save({ sTime: '09:00', eTime: '10:00' }, 'Lunch'); if (sorted) await sort(); expect(names()).toBe('LUNCH REVIEW')
+    for (const p of [a, c, b, c, a]) { await plan(p); expect([names(), dayShownPendCount(FRI)]).toEqual(p === b ? ['LUNCH REVIEW', 1] : ['REVIEW LUNCH', 0]) }
+  })
+  it.each([['', false], [', then Auto sort', true]] as const)('a day not out, the meeting given their time while the list is dragged%s: it lands at the foot on every other plan, as a filing does', async (_, sorted) => {
+    plainDay(); as('saber', 7); await file(['pike']); await file(['badger'], 'Lunch'); await save({ sTime: '08:00', eTime: '08:30' }, 'Lunch'); const { a, b } = await two(); const c = await copyPlan(); await plan(b)
+    await drag('LUNCH', 'REVIEW'); await drag('REVIEW', 'LUNCH'); await save({ sTime: '09:00', eTime: '10:00' }, 'Lunch'); if (sorted) await sort(); expect(names()).toBe('LUNCH REVIEW')
+    await roads([a, c, b, c, a, b], { [a]: 'REVIEW LUNCH', [b]: 'LUNCH REVIEW', [c]: 'REVIEW LUNCH' })
+  })
   it('Undo of the sort, and of the drag, and Redo of both: every plan as it was each time', async () => {
     const { a, b } = await start(); await drag('REVIEW', 'LUNCH'); await sort(); await undo(); expect(friday().gman).toBe(true); expect(look(a)).toBe('REVIEW LUNCH')
     await undo(); expect(names()).toBe('REVIEW LUNCH'); await accept('x'); await accept('g'); expect(names()).toBe('LUNCH REVIEW'); expect(look(a)).toBe('LUNCH REVIEW')   // no hand's order now: a landing

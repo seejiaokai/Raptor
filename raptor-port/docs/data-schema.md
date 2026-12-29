@@ -447,7 +447,7 @@ Everything about a week's publication state, keyed by day index 0..6.
 | `sign` | `{ di: { cur, sked, plan, appr } }` | the four sign-off slots per day; each value is a **PEOPLE id** when signed (the picker's options are ids, `src/ui/html.ts`, written by `src/engine/publish.ts:setSign` from the Shell's sign-picker handler) and `''` when unsigned |
 | `orig` | `{ di: snapshot }` | the day as first published |
 | `cur` | `{ di: 'orig' \| n }` | which version each day currently shows |
-| `drafts`, `curDraft` | `{ di: [{id,name,d,sign?,signBind?,parked?}] }`, `{ di }` | per-day alternate plans and which is live; `parked` (28 Dec 26, D4780), on a plan set aside, `[ticket, issue]`: a mark of that setting-aside, never the plan's id, and the issue the day stood at (-1 not out, 0 the Original, n ALn); each blob carries its OWN sign-offs + AM-06 bindings since 15 Sep 26 (item 1a) |
+| `drafts`, `curDraft` | `{ di: [{id,name,d,sign?,signBind?,parked?,hand?,away?}] }`, `{ di }` | per-day alternate plans and which is live; on the live one `d` is the day as it was put in, with an order a hand gave noted at Auto sort, and `hand` (29 Dec 26, D4785) names the inputs that came or were given another start while its list was dragged, until the plan is left; `away` (29 Dec 26, D175) holds the rows a parked plan lost to another day, so that its own pick names them; `parked` (28 Dec 26, D4780), on a plan set aside, `[ticket, issue]`: a mark of that setting-aside, never the plan's id, and the issue the day stood at (-1 not out, 0 the Original, n ALn); each blob carries its OWN sign-offs + AM-06 bindings since 15 Sep 26 (item 1a) |
 
 Synthetic keys ride the same book: `del:<day>.<n>.<kind>` (a deletion),
 `mov:…` (a move), `inp:<day>.<token>` (an input filing).

@@ -269,4 +269,19 @@ describe('what goes with it', () => {
     await plan(a); expect(heard.at(-1)).toMatch(/^Friday is now "Plan A"\. .*Review is left out because it is on Thursday's programme\.$/)
     await plan(b); await moveTo(FRI); await accept('x'); heard.length = 0; await plan(a); expect(heard.at(-1)).toBe('Friday is now "Plan A".')
   })
+  /* the plans are brought level all at once as the live one is left (D4785): each still says what it lost, the first time it is picked after (D175) */
+  it.each([['three plans', false], ['two plans, and a copy after the move', true]])('a meeting moved to Thursday, %s: every plan that lost its row says so when it is picked, once', async (_, copied) => {
+    const heard: string[] = []; vi.spyOn(HOOKS, 'toast').mockImplementation((m: any) => { heard.push(String(m)) })
+    const said_ = async (p: string) => { heard.length = 0; await plan(p); return /left out because it is on Thursday's programme/.test(heard.at(-1) || '') }
+    plainDay(); as('saber', 7); await file(ONE); const { a, b } = await two(); let c = ''
+    if (!copied) c = await copyPlan()
+    await moveTo(3); if (copied) c = await copyPlan()   // C is the plan it was moved on, or its copy
+    expect(await said_(a)).toBe(true); expect(await said_(b)).toBe(!copied); expect(await said_(c)).toBe(false); expect(await said_(a)).toBe(false); expect(await said_(b)).toBe(false)
+  })
+  it('back on Friday before a plan is picked: it says nothing, and the row stands where it stood; through Undo of a pick it says it again', async () => {
+    const heard: string[] = []; vi.spyOn(HOOKS, 'toast').mockImplementation((m: any) => { heard.push(String(m)) })
+    plainDay(); as('saber', 7); await file(ONE); const { a, b } = await two(); const c = await copyPlan(); await moveTo(3); await plan(a); heard.length = 0
+    await plan(b); expect(heard.at(-1)).toMatch(/Thursday/); expect(globalUndo().ok).toBe(true); await settle(); heard.length = 0; await plan(b); expect(heard.at(-1)).toMatch(/Thursday/)
+    await plan(a); await moveTo(FRI); heard.length = 0; await plan(c); expect(heard.at(-1)).toBe('Friday is now "Plan C".'); expect(onDay()).toBe(1)
+  })
 })
