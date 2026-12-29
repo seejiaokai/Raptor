@@ -53,7 +53,7 @@ if (FMT.firstCycle(arr)) throw new Error('Those links would create a loop.');
 2. The whole app: the brackets left off, Save, ✓ Save changes, the app opened again: it draws, with no student and with one (`o-own3`, `o-own4`).
 3. Still taken: each shipped chart's own list saved untouched; numbers for codes and prerequisites; `prereqs` left out; a prerequisite naming no event; the list then exports and imports.
 4. Any list Edit events takes, Import takes: random lists with a fixed seed, broken at random, through both doors.
-5. **Every other field of an event typed as the wrong kind** (a label, phase, order, colour, crew, type as a number, a list, an object, `true`), the chart drawn, saved and opened again: run before the build. One that blanks the app is the same fault and is refused with the first row's words; the plan's table gets it then.
+5. **Every other field of an event typed as the wrong kind** (type, label, phase, seq, color, crew, num, _b, lane, row, name; each as a number, `true`, a word, a list, an object), the chart drawn, saved and opened again. Looked at before the build on today's code, chart 2026, two students (30 Dec 26, `D:/raptor-work/668/events/fields-probe.test.tsx`): only `prereqs` blanks the app, as a number, `true`, a word or an object. The rest draw all 210 events, so the table needs no row for them; the test keeps it so.
 
 **To pass as written:** every test that uses `saveSylText` (`gone-kept`, `gone-random`, `retest`, `tracker`, `trk-rows`, `trk-write-seam`). None turns round.
 **Break tests:** each row taken out: its case fails.
