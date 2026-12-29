@@ -35,6 +35,20 @@ One Astra and one fresh Opus, blind to each other and to the walk (medium risk),
 
 **The host's presses on the new build** (its own copy of the bundle on port 4603, phone's engine and desktop, second press 0.11 seconds after the first): the neighbouring jump goes; Nova added once and the form folded by "Cancel"; "Cinch" opened just after "Cinder" was folded; "Cancel" twice opened nobody; "Ranger" typed back: "Undid: Ranger’s callsign" alone, the Redo the same, another name typed told as lost. On a phone at the very top of the page the row of jumps itself moves up at the first press, so a second at the same place, quick or slow, falls beside it, as before this job.
 
+**The fixes read again** by a fresh Astra and a fresh Opus (`report-USERS2-ASTRA.md`, `report-USERS2-OPUS.md`): the check of "what stood there" was itself at fault, so no patch: **a fresh Fable's redesign** (D4340; `D:/raptor-work/644/users/order-fable.md`), built by the host, test first.
+
+| Find | Outcome |
+|---|---|
+| Opus 1: an archived man's "Delete" armed, a new name typed, "Save name" pressed twice at its right end: the Delete that slid under the finger was pressed | **real, and the worst of the job:** the host pressed it on a desktop, the second press 13 pixels to the right, and Ranger was deleted for good. **Live today too, and easier there** (no guard at all: gone at the first try, 4 pixels to the right, on the live demo app, 29 Dec 10:30); on this branch the guard had held it till the first fix let it through again. **Cured:** 7 of 7 held on a desktop and on a phone |
+| Astra 2: a name behind the Filter's panel opened as the panel went | real, pressed; **cured** |
+| Astra 1: "Refuse" by its rounded corner refused the next man too | shown in a model; 18 real presses with the next man's button under them all held; **cured** with the same check |
+| Astra 3: a name showing a strip under the pinned bar not opened | real: 2 to 6 pixels high it is still not opened, from 7 it is; left on purpose: one more press |
+| Astra 4, Opus 2: "Ranger" typed back told as lost where another Ranger exists, "Ranger 2" not told | real; **cured** |
+| Opus 3: lines no test noticed | tests added; the new check's lines broken one at a time (below) |
+
+**The host's presses again on the redesign,** phone's engine and desktop: the Delete, the panel, the strip, six waiting requests, the jump on a phone (14 double taps, 10 met a name, none opened), Nova then "Cancel", the name above, the jump beside, "Cancel" twice, the archived name three ways. The first build of it ate "Cancel" and the jump beside: a button held down draws in by 3%, and that had counted as moved. Seen only in the browser; cured, with a test.
+**Lines broken on purpose:** 20 of the new check, 14 noticed; the other 6 give the same answer without them, each covered by another line.
+
 **A browser test that fails on his PC only:** `e2e/msq-s2-u6-band.spec.ts`, "F3 Page Up during a jump's run", both forms: it fails here the same with this job taken out, and passed on GitHub on 1099's last commit, on which this branch stands. GitHub's full check of this branch's own pull request settles it.
 
 ## Not walked, and why

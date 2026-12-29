@@ -439,6 +439,29 @@ describe('a quick press on another control beside the first', () => {
       await at(100, 168); words.remove()
       expect(others(), 'other words').toBe(3)
     })
+    /* (one thing changed at a time, the rest as it was: the jump pressed first ends at 158, so of the points round the second press, 157 lies on it) */
+    const PEOPLE_AT: [number, number, number, number] = [80, 130, 185, 28], OTHERS_AT: [number, number, number, number] = [80, 160, 185, 28]
+    it.each([
+      ['nothing changed', PEOPLE_AT, OTHERS_AT, 1], ['one pixel to the side', PEOPLE_AT, [81, 160, 185, 28], 0], ['wider about its middle', PEOPLE_AT, [79, 160, 187, 28], 0],
+      ['taller about its middle', PEOPLE_AT, [80, 159, 185, 30], 0], ['the one beside it grown', [80, 129, 185, 30], OTHERS_AT, 0]] as const)('the jump beside a jump: %s', async (_w, people, others, n) => {
+      await app('saber'); await goAdmin()
+      place([() => jump('people'), ...PEOPLE_AT], [() => jump('others'), ...OTHERS_AT])
+      const times = heard(jump('others')!)
+      await at(100, 149); moved([() => jump('people'), ...people], [() => jump('others'), ...others]); await at(100, 161)
+      expect(times()).toBe(n)
+    })
+    it('something new between them is no proof; a button switched on by the first press is not pressed; a move long before is forgotten', async () => {
+      await app('saber'); await goAdmin()
+      const two: Box[] = [[() => jump('people'), ...PEOPLE_AT], [() => jump('others'), ...OTHERS_AT]], times = heard(jump('others')!)
+      place(...two); await at(100, 149); moved([() => $('#accFilter'), 80, 150, 185, 8], ...two); await at(100, 161)
+      expect(times(), 'something new').toBe(0)
+      await later(700); moved(...two)
+      const b = jump('others') as HTMLButtonElement
+      b.disabled = true; await at(100, 149); b.disabled = false; await at(100, 161)
+      expect(times(), 'switched on').toBe(0)
+      await later(700); moved(two[0], [() => jump('others'), 80, 162, 185, 28]); await at(100, 149); await at(100, 163)
+      expect(times(), 'long before').toBe(1)
+    })
   })
   /* (the Opus read's find, 29 Dec 26: the armed "Delete" slid under the finger as "Save name" went and "Restore as …" shrank; its old place
      and its new one lay over each other, and he was gone for good) */
