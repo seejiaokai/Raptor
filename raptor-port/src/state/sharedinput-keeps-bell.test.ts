@@ -113,10 +113,46 @@ describe('a change that ends a Yes is told on the change itself (D4762, D4761)',
   it('moved to another Saturday with no answer given: that day waits, nothing said', () => {
     duty({ [SAT]: 0.5 }); expect(reads({ start: SAT2 })).toEqual(['Now Sat 25 Jul · Outlaw'])
   })
-  it('cancelled, taken off the programme: their own lines say it; "information only" says nothing yet (his to answer)', () => {
+  it('cancelled, taken off the programme: their own lines say it', () => {
     duty({ [SAT]: 0.5 }); expect(byHand(r => { r.cx = true; r.cxr = 'WX' })).toEqual(['Cancelled — WX · Saber'])
     duty({ [SAT]: 0.5 }); expect(byHand(r => { r.acc = 'r' })).toEqual(['Taken off the programme · Saber'])
-    duty({ [SAT]: 0.5 }); expect(byHand(r => { r.info = true })).toEqual([])
+  })
+})
+
+describe('a duty marked "information only", so its Yes earns no OIL, and the mark taken off (D4763)', () => {
+  const ON = 'Marked info only, which earns no OIL · Saber', OFF = 'No longer info only, so it earns OIL again · Saber'
+  const mark = (on: boolean) => byHand(r => { if (on) r.info = true; else delete r.info })
+  it('those named in it and whoever filed it are told, both ways; never whoever did it', () => {
+    duty({ [SAT]: 0.5 })
+    expect(mark(true)).toEqual([ON]); expect([told(OUTLAW), told(RANGER), readers()]).toEqual([[ON], [ON], [HEX, OUTLAW, RANGER].sort()])
+    expect(mark(false)).toEqual([OFF]); expect([told(OUTLAW), told(RANGER), readers()]).toEqual([[OFF], [OFF], [HEX, OUTLAW, RANGER].sort()])
+    duty({ [SAT]: 0.5 }, DUTY, [HEX, SABER]); expect(mark(true)).toEqual([ON])
+    expect(readers(), 'Saber, named in it, marked it').toEqual([HEX, RANGER].sort())
+  })
+  it('an input of one person the same', () => {
+    duty({ [SAT]: 0.5 }, DUTY, [HEX]); expect(mark(true)).toEqual([ON]); expect(readers()).toEqual([HEX, RANGER].sort())
+    expect(mark(false)).toEqual([OFF]); expect(readers()).toEqual([HEX, RANGER].sort())
+  })
+  it('one Yes among its days is enough; every day No, not answered, or a working day: nothing, either way', () => {
+    duty({ [SAT]: 1, [SUN]: 0 }, TWO); expect([mark(true), mark(false)]).toEqual([[ON], [OFF]])
+    duty({ [SAT]: 0 }); expect([mark(true), mark(false)]).toEqual([[], []])
+    duty(); expect([mark(true), mark(false)]).toEqual([[], []])
+    duty(undefined, { ...DUTY, start: MON }); expect([mark(true), mark(false)]).toEqual([[], []])
+  })
+  it('a kind that earns none, its old Yes still stored: nothing', () => {
+    duty({ [SAT]: 0.5 }); byHand(r => { r.type = 'Personal' }); expect([mark(true), mark(false)]).toEqual([[], []])
+  })
+  it('cancelled or taken off the programme already, or by the same change: the mark is not what ended it, nor brings it back', () => {
+    for (const off of [(r: any) => { r.cx = true }, (r: any) => { r.acc = 'r' }]) {
+      duty({ [SAT]: 0.5 }); byHand(off); expect([mark(true), mark(false)]).toEqual([[], []])
+    }
+    duty({ [SAT]: 0.5 }); expect(byHand(r => { r.info = true; r.cx = true })).toEqual(['Cancelled · Saber'])
+    expect(byHand(r => { delete r.info; delete r.cx })).toEqual(['Un-cancelled · Saber'])
+    duty({ [SAT]: 0.5 }); mark(true); expect(byHand(r => { r.cx = true })).toEqual(['Cancelled · Saber'])
+    expect(byHand(r => { delete r.cx }), 'still marked').toEqual(['Un-cancelled · Saber'])
+  })
+  it('with another change in one save: after its new day, before the rest', () => {
+    duty({ [SAT]: 0.5 }); expect(byHand(r => { r.info = true; r.remarks = 'bring charts' })).toEqual(['Marked info only, which earns no OIL, remark changed · Saber'])
   })
 })
 

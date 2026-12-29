@@ -66,6 +66,9 @@ export type NoticePart =
      above, on the change that ENDED a Yes: its new kind, or its new days or hours, earn none ("Duty changed to Personal, which
      earns no OIL"). One body works both out: oilTold, below */
   | { k: 'oil'; v: 'y' | 'n' | 'mix'; first?: true }
+  /* MARKED "INFORMATION ONLY" ON THE SCHEDULE, SO ITS YES EARNS NO OIL (his D4763) — `on` — or the mark taken off and it earns
+     again: infoTold, below */
+  | { k: 'info'; on: boolean }
   | { k: 'title'; was: string }                    // renamed — its title's own words changed (or an Attach's "To")
   | { k: 'rmk' }                                   // its remark changed
   /* …AND IT REPLACED HIS PENDING LEAVE WAR BID (the overhaul's M4, 9.3a — D1142: "a bid replaced by a clashing input"):
@@ -539,7 +542,16 @@ export function oilTold(b: any, a: any): { part: Extract<NoticePart, { k: 'oil' 
   if ((allOf(was, true) && v === 'y') || (allOf(was, false) && v === 'n') || was.join() === now.join()) return none
   return days.some(d => asked.has(d)) ? first : changed
 }
-const ofOil = (p: NoticePart): boolean => p.k === 'oil' || ((p.k === 'kind' || p.k === 'when') && !!p.noil)
+/** THE "INFORMATION ONLY" MARK PUT ON OR TAKEN OFF AN INPUT, WHERE A YES HANGS ON IT (his D4763), or null. A Yes stands on a day its OIL
+ *  question asks about, read from the image without the mark. Nothing where it would earn none anyway: every day No or not answered, no
+ *  such day, or the input cancelled or off the programme on either side, whose own line says it. */
+function infoTold(b: any, a: any): Extract<NoticePart, { k: 'info' }> | null {
+  if (!!b.info === !!a.info) return null
+  const [bare, marked] = a.info ? [b, a] : [a, b]
+  if (oilSilent({ ...marked, info: false })) return null
+  return oilDays(bare).some(d => Number(bare.oil?.[d]) > 0) ? { k: 'info', on: !!a.info } : null
+}
+const ofOil = (p: NoticePart): boolean => p.k === 'oil' || p.k === 'info' || ((p.k === 'kind' || p.k === 'when') && !!p.noil)
 
 /* what changed about the INPUT ITSELF, for someone who is in it before and after (or filed it) — in the order a reader
    needs it: is it still on, is it still when he thought, who is in it, what it is called. What it did to its OIL (above) stands
@@ -551,7 +563,7 @@ export function common(b: any, a: any, him: string, quiet = false): NoticePart[]
   const { part, noil } = oilTold(b, a)
   const when = out.find(p => p.k === 'when'), ends = !noil ? undefined : oilAsks(a.type) ? when : out.find(p => p.k === 'kind')
   if (ends && (ends.k === 'when' || ends.k === 'kind')) ends.noil = true
-  const oil = part ?? ends
+  const oil = part ?? ends ?? infoTold(b, a)
   if (!oil) return out
   const lead = when && when !== oil ? [when, oil] : [oil]
   return [...lead, ...out.filter(p => p !== when && p !== oil)]
@@ -1496,6 +1508,7 @@ function partWords(p: NoticePart): string {
       const v = p.v === 'y' ? 'Yes' : p.v === 'n' ? 'No' : ''
       return p.first ? 'OIL answered' + (v && `: ${v}`) : 'OIL answer changed' + (v && ` to ${v}`)
     }
+    case 'info': return p.on ? 'Marked info only, which earns no OIL' : 'No longer info only, so it earns OIL again'
     case 'del': return 'Deleted'
     case 'sqinp': return p.c === 'off' ? `${names(p.ids)} taken off` : p.c === 'last' ? `Deleted, with only ${names(p.ids)} in it` : `Deleted for ${heldWords(p.ids)}`
     case 'in': return 'You were added'
@@ -1665,7 +1678,7 @@ function sansBackWords(n: Notice, p: any): { name: string; day: string; what: st
    A LINE THAT OPENS "You were added" OR "You were taken off" AND TELLS OF THE OIL says every part it holds, three at most: its reader
    was put in or taken off by the very save that also changed the OIL answer (D4762) and took off whom he had added (D4668), and none
    of the three may be hidden behind a count. */
-const LOWER: ReadonlySet<string> = new Set(['del', 'cx', 'uncx', 'off', 'on', 'unav', 'unavoff', 'when', 'title', 'rmk'])
+const LOWER: ReadonlySet<string> = new Set(['del', 'cx', 'uncx', 'off', 'on', 'unav', 'unavoff', 'when', 'title', 'rmk', 'info'])
 function firstTwo(parts: readonly NoticePart[]): string {
   const said = parts.map(p => ({ k: p.k, w: partWords(p) || '' })).filter(x => x.w)
   const names = (parts[0]?.k === 'in' || parts[0]?.k === 'out') && parts.some(ofOil) ? 3 : 2
