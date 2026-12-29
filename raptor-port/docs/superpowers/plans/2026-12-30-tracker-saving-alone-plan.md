@@ -114,7 +114,7 @@ A second Reset, or one on a chart nobody changed, changes nothing and lights not
 4. **An editor's own clean-up lost or done outside its `change`.** `trk-chart-edits`.
 5. **A hint too long to read:** one press can name many pairs. Test 7 and the walk.
 
-**Left as today, on purpose:** a line edit can link and unlink prerequisites far from it (an event moved below its bar, one taken out by hand): now named; a line whose prerequisite was taken out by hand stays drawn; a line with no arrowhead goes by height, though the app's words say "the direction it was drawn in"; Edit events takes a list that loops ([TRK-EDIT-EVENTS-LOOP]) or names an event that is gone ([TRK-EVENTS-LIST-UNCHECKED]); an event named with ▸, a comma or one of the six record names ([TRK-EVENT-RESERVED-NAME]).
+**Left as today, on purpose:** a line edit can link and unlink prerequisites far from it (an event moved below its bar, one taken out by hand): now named; a line whose prerequisite was taken out by hand stays drawn; an arrow between two bars turned round changes no prerequisite, since only a line that ends on an event says which side it is on; a line with no arrowhead goes by height, though the app's words say "the direction it was drawn in"; Edit events takes a list that loops ([TRK-EDIT-EVENTS-LOOP]) or names an event that is gone ([TRK-EVENTS-LIST-UNCHECKED]); an event named with ▸, a comma or one of the six record names ([TRK-EVENT-RESERVED-NAME]).
 
 ## 9. Order
 1. This plan read by a fresh Astra and a fresh Opus, blind to each other. Slips are mended and the mends read once.
