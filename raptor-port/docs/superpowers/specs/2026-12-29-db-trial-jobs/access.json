@@ -1,0 +1,1273 @@
+{
+ "properties": {
+  "connectionReferences": {
+   "shared_commondataserviceforapps": {
+    "runtimeSource": "embedded",
+    "connection": {
+     "connectionReferenceLogicalName": "talon_access_tables"
+    },
+    "api": {
+     "name": "shared_commondataserviceforapps"
+    }
+   },
+   "shared_azuread": {
+    "runtimeSource": "embedded",
+    "connection": {
+     "connectionReferenceLogicalName": "talon_access_group"
+    },
+    "api": {
+     "name": "shared_azuread"
+    }
+   }
+  },
+  "definition": {
+   "$schema": "https://schema.management.azure.com/providers/Microsoft.Logic/schemas/2016-06-01/workflowdefinition.json#",
+   "contentVersion": "1.0.0.0",
+   "parameters": {
+    "$connections": {
+     "defaultValue": {},
+     "type": "Object"
+    },
+    "$authentication": {
+     "defaultValue": {},
+     "type": "SecureObject"
+    }
+   },
+   "triggers": {
+    "When_somebody_is_added_or_changed": {
+     "type": "OpenApiConnectionWebhook",
+     "inputs": {
+      "host": {
+       "connectionName": "shared_commondataserviceforapps",
+       "operationId": "SubscribeWebhookTrigger",
+       "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+      },
+      "parameters": {
+       "subscriptionRequest/message": 4,
+       "subscriptionRequest/entityname": "talon_item",
+       "subscriptionRequest/scope": 4,
+       "subscriptionRequest/filteringattributes": "talon_contents",
+       "subscriptionRequest/filterexpression": "talon_kind eq 'access person'"
+      },
+      "authentication": "@parameters('$authentication')"
+     },
+     "runtimeConfiguration": {
+      "concurrency": {
+       "runs": 1
+      }
+     }
+    }
+   },
+   "actions": {
+    "Start_what_it_did": {
+     "runAfter": {},
+     "type": "InitializeVariable",
+     "inputs": {
+      "variables": [
+       {
+        "name": "Did",
+        "type": "string",
+        "value": ""
+       }
+      ]
+     }
+    },
+    "Start_which_step": {
+     "runAfter": {
+      "Start_what_it_did": [
+       "Succeeded"
+      ]
+     },
+     "type": "InitializeVariable",
+     "inputs": {
+      "variables": [
+       {
+        "name": "Step",
+        "type": "string",
+        "value": "reading the row"
+       }
+      ]
+     }
+    },
+    "Start_why_not": {
+     "runAfter": {
+      "Start_which_step": [
+       "Succeeded"
+      ]
+     },
+     "type": "InitializeVariable",
+     "inputs": {
+      "variables": [
+       {
+        "name": "Why",
+        "type": "string",
+        "value": ""
+       }
+      ]
+     }
+    },
+    "Start_how_it_went": {
+     "runAfter": {
+      "Start_why_not": [
+       "Succeeded"
+      ]
+     },
+     "type": "InitializeVariable",
+     "inputs": {
+      "variables": [
+       {
+        "name": "How",
+        "type": "string",
+        "value": "done"
+       }
+      ]
+     }
+    },
+    "Do_it": {
+     "runAfter": {
+      "Start_how_it_went": [
+       "Succeeded"
+      ]
+     },
+     "type": "Scope",
+     "actions": {
+      "Now_Read_the_row_again": {
+       "runAfter": {},
+       "type": "SetVariable",
+       "inputs": {
+        "name": "Step",
+        "value": "reading the row"
+       }
+      },
+      "Read_the_row_again": {
+       "runAfter": {
+        "Now_Read_the_row_again": [
+         "Succeeded"
+        ]
+       },
+       "type": "OpenApiConnection",
+       "inputs": {
+        "host": {
+         "connectionName": "shared_commondataserviceforapps",
+         "operationId": "GetItem",
+         "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+        },
+        "parameters": {
+         "entityName": "talon_items",
+         "recordId": "@triggerOutputs()?['body/talon_itemid']",
+         "$select": "talon_contents,talon_title,modifiedon"
+        },
+        "authentication": "@parameters('$authentication')",
+        "retryPolicy": {
+         "type": "exponential",
+         "interval": "PT5S",
+         "count": 5,
+         "minimumInterval": "PT5S",
+         "maximumInterval": "PT1M"
+        }
+       }
+      },
+      "What_the_row_says": {
+       "runAfter": {
+        "Read_the_row_again": [
+         "Succeeded"
+        ]
+       },
+       "type": "Compose",
+       "inputs": "@json(outputs('Read_the_row_again')?['body/talon_contents'])"
+      },
+      "Is_it_done_already": {
+       "runAfter": {
+        "What_the_row_says": [
+         "Succeeded"
+        ]
+       },
+       "type": "If",
+       "expression": {
+        "and": [
+         {
+          "equals": [
+           "@startsWith(outputs('Read_the_row_again')?['body/talon_title'],concat('access done ',string(outputs('What_the_row_says')?['at']),' '))",
+           true
+          ]
+         }
+        ]
+       },
+       "actions": {
+        "It_is_done": {
+         "runAfter": {},
+         "type": "SetVariable",
+         "inputs": {
+          "name": "How",
+          "value": "already"
+         }
+        }
+       },
+       "else": {
+        "actions": {
+         "Now_Find_the_group_kept": {
+          "runAfter": {},
+          "type": "SetVariable",
+          "inputs": {
+           "name": "Step",
+           "value": "finding which group"
+          }
+         },
+         "Find_the_group_kept": {
+          "runAfter": {
+           "Now_Find_the_group_kept": [
+            "Succeeded"
+           ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+           "host": {
+            "connectionName": "shared_commondataserviceforapps",
+            "operationId": "GetItem",
+            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+           },
+           "parameters": {
+            "entityName": "talon_items",
+            "recordId": "52617074-6f72-4079-d893-616363657373",
+            "$select": "talon_contents"
+           },
+           "authentication": "@parameters('$authentication')",
+           "retryPolicy": {
+            "type": "exponential",
+            "interval": "PT5S",
+            "count": 5,
+            "minimumInterval": "PT5S",
+            "maximumInterval": "PT1M"
+           }
+          }
+         },
+         "The_group": {
+          "runAfter": {
+           "Find_the_group_kept": [
+            "Succeeded"
+           ]
+          },
+          "type": "Compose",
+          "inputs": "@json(outputs('Find_the_group_kept')?['body/talon_contents'])?['group']"
+         },
+         "Now_Find_the_account": {
+          "runAfter": {
+           "The_group": [
+            "Succeeded"
+           ]
+          },
+          "type": "SetVariable",
+          "inputs": {
+           "name": "Step",
+           "value": "finding the account by its work email"
+          }
+         },
+         "Find_the_account": {
+          "runAfter": {
+           "Now_Find_the_account": [
+            "Succeeded"
+           ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+           "host": {
+            "connectionName": "shared_azuread",
+            "operationId": "GetUser",
+            "apiId": "/providers/Microsoft.PowerApps/apis/shared_azuread"
+           },
+           "parameters": {
+            "id": "@outputs('What_the_row_says')?['email']"
+           },
+           "authentication": "@parameters('$authentication')",
+           "retryPolicy": {
+            "type": "exponential",
+            "interval": "PT5S",
+            "count": 5,
+            "minimumInterval": "PT5S",
+            "maximumInterval": "PT1M"
+           }
+          }
+         },
+         "Now_Find_him_in_the_database": {
+          "runAfter": {
+           "Find_the_account": [
+            "Succeeded"
+           ]
+          },
+          "type": "SetVariable",
+          "inputs": {
+           "name": "Step",
+           "value": "finding the person in the database"
+          }
+         },
+         "Find_him_in_the_database": {
+          "runAfter": {
+           "Now_Find_him_in_the_database": [
+            "Succeeded"
+           ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+           "host": {
+            "connectionName": "shared_commondataserviceforapps",
+            "operationId": "ListRecords",
+            "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+           },
+           "parameters": {
+            "entityName": "systemusers",
+            "$select": "systemuserid,_businessunitid_value",
+            "$filter": "azureactivedirectoryobjectid eq @{outputs('Find_the_account')?['body/id']}",
+            "$top": 1
+           },
+           "authentication": "@parameters('$authentication')",
+           "retryPolicy": {
+            "type": "exponential",
+            "interval": "PT5S",
+            "count": 5,
+            "minimumInterval": "PT5S",
+            "maximumInterval": "PT1M"
+           }
+          }
+         },
+         "Does_the_database_know_him": {
+          "runAfter": {
+           "Find_him_in_the_database": [
+            "Succeeded"
+           ]
+          },
+          "type": "If",
+          "expression": {
+           "and": [
+            {
+             "greater": [
+              "@length(coalesce(outputs('Find_him_in_the_database')?['body/value'],createArray()))",
+              0
+             ]
+            }
+           ]
+          },
+          "actions": {
+           "Now_Find_the_two_roles": {
+            "runAfter": {},
+            "type": "SetVariable",
+            "inputs": {
+             "name": "Step",
+             "value": "finding the two roles"
+            }
+           },
+           "Find_the_two_roles": {
+            "runAfter": {
+             "Now_Find_the_two_roles": [
+              "Succeeded"
+             ]
+            },
+            "type": "OpenApiConnection",
+            "inputs": {
+             "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+             },
+             "parameters": {
+              "entityName": "roles",
+              "$select": "roleid,name",
+              "$filter": "(name eq 'Talon member' or name eq 'Talon admin') and _businessunitid_value eq @{first(coalesce(outputs('Find_him_in_the_database')?['body/value'],createArray()))?['_businessunitid_value']}"
+             },
+             "authentication": "@parameters('$authentication')",
+             "retryPolicy": {
+              "type": "exponential",
+              "interval": "PT5S",
+              "count": 5,
+              "minimumInterval": "PT5S",
+              "maximumInterval": "PT1M"
+             }
+            }
+           },
+           "Now_Which_does_he_have": {
+            "runAfter": {
+             "Find_the_two_roles": [
+              "Succeeded"
+             ]
+            },
+            "type": "SetVariable",
+            "inputs": {
+             "name": "Step",
+             "value": "looking which roles the person has"
+            }
+           },
+           "Which_does_he_have": {
+            "runAfter": {
+             "Now_Which_does_he_have": [
+              "Succeeded"
+             ]
+            },
+            "type": "OpenApiConnection",
+            "inputs": {
+             "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "ListRecords",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+             },
+             "parameters": {
+              "entityName": "roles",
+              "fetchXml": "<fetch><entity name=\"role\"><attribute name=\"roleid\"/><attribute name=\"name\"/><filter type=\"or\"><condition attribute=\"name\" operator=\"eq\" value=\"Talon member\"/><condition attribute=\"name\" operator=\"eq\" value=\"Talon admin\"/></filter><link-entity name=\"systemuserroles\" from=\"roleid\" to=\"roleid\" intersect=\"true\"><filter><condition attribute=\"systemuserid\" operator=\"eq\" value=\"@{first(coalesce(outputs('Find_him_in_the_database')?['body/value'],createArray()))?['systemuserid']}\"/></filter></link-entity></entity></fetch>"
+             },
+             "authentication": "@parameters('$authentication')",
+             "retryPolicy": {
+              "type": "exponential",
+              "interval": "PT5S",
+              "count": 5,
+              "minimumInterval": "PT5S",
+              "maximumInterval": "PT1M"
+             }
+            }
+           }
+          },
+          "else": {
+           "actions": {}
+          }
+         },
+         "Member_role": {
+          "runAfter": {
+           "Does_the_database_know_him": [
+            "Succeeded"
+           ]
+          },
+          "type": "Query",
+          "inputs": {
+           "from": "@coalesce(outputs('Find_the_two_roles')?['body/value'],createArray())",
+           "where": "@equals(item()?['name'],'Talon member')"
+          }
+         },
+         "Member_role_he_has": {
+          "runAfter": {
+           "Member_role": [
+            "Succeeded"
+           ]
+          },
+          "type": "Query",
+          "inputs": {
+           "from": "@coalesce(outputs('Which_does_he_have')?['body/value'],createArray())",
+           "where": "@equals(item()?['name'],'Talon member')"
+          }
+         },
+         "Admin_role": {
+          "runAfter": {
+           "Member_role_he_has": [
+            "Succeeded"
+           ]
+          },
+          "type": "Query",
+          "inputs": {
+           "from": "@coalesce(outputs('Find_the_two_roles')?['body/value'],createArray())",
+           "where": "@equals(item()?['name'],'Talon admin')"
+          }
+         },
+         "Admin_role_he_has": {
+          "runAfter": {
+           "Admin_role": [
+            "Succeeded"
+           ]
+          },
+          "type": "Query",
+          "inputs": {
+           "from": "@coalesce(outputs('Which_does_he_have')?['body/value'],createArray())",
+           "where": "@equals(item()?['name'],'Talon admin')"
+          }
+         },
+         "Should_he_lose_member": {
+          "runAfter": {
+           "Admin_role_he_has": [
+            "Succeeded"
+           ]
+          },
+          "type": "If",
+          "expression": {
+           "and": [
+            {
+             "not": {
+              "equals": [
+               "@outputs('What_the_row_says')?['should']",
+               "member"
+              ]
+             }
+            },
+            {
+             "greater": [
+              "@length(body('Member_role_he_has'))",
+              0
+             ]
+            }
+           ]
+          },
+          "actions": {
+           "Now_Take_away_member": {
+            "runAfter": {},
+            "type": "SetVariable",
+            "inputs": {
+             "name": "Step",
+             "value": "taking away the role Talon member"
+            }
+           },
+           "Take_away_member": {
+            "runAfter": {
+             "Now_Take_away_member": [
+              "Succeeded"
+             ]
+            },
+            "type": "OpenApiConnection",
+            "inputs": {
+             "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "DisassociateEntities",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+             },
+             "parameters": {
+              "entityName": "systemusers",
+              "recordId": "@first(coalesce(outputs('Find_him_in_the_database')?['body/value'],createArray()))?['systemuserid']",
+              "associationEntityRelationship": "systemuserroles_association",
+              "$id": "@{first(split(first(coalesce(outputs('Find_him_in_the_database')?['body/value'],createArray()))?['@odata.id'],'systemusers('))}roles(@{first(body('Member_role_he_has'))?['roleid']})"
+             },
+             "authentication": "@parameters('$authentication')",
+             "retryPolicy": {
+              "type": "exponential",
+              "interval": "PT5S",
+              "count": 5,
+              "minimumInterval": "PT5S",
+              "maximumInterval": "PT1M"
+             }
+            }
+           },
+           "Took_away_member": {
+            "runAfter": {
+             "Take_away_member": [
+              "Succeeded"
+             ]
+            },
+            "type": "AppendToStringVariable",
+            "inputs": {
+             "name": "Did",
+             "value": "role Talon member taken away; "
+            }
+           }
+          },
+          "else": {
+           "actions": {}
+          }
+         },
+         "Should_he_lose_admin": {
+          "runAfter": {
+           "Should_he_lose_member": [
+            "Succeeded"
+           ]
+          },
+          "type": "If",
+          "expression": {
+           "and": [
+            {
+             "not": {
+              "equals": [
+               "@outputs('What_the_row_says')?['should']",
+               "admin"
+              ]
+             }
+            },
+            {
+             "greater": [
+              "@length(body('Admin_role_he_has'))",
+              0
+             ]
+            }
+           ]
+          },
+          "actions": {
+           "Now_Take_away_admin": {
+            "runAfter": {},
+            "type": "SetVariable",
+            "inputs": {
+             "name": "Step",
+             "value": "taking away the role Talon admin"
+            }
+           },
+           "Take_away_admin": {
+            "runAfter": {
+             "Now_Take_away_admin": [
+              "Succeeded"
+             ]
+            },
+            "type": "OpenApiConnection",
+            "inputs": {
+             "host": {
+              "connectionName": "shared_commondataserviceforapps",
+              "operationId": "DisassociateEntities",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+             },
+             "parameters": {
+              "entityName": "systemusers",
+              "recordId": "@first(coalesce(outputs('Find_him_in_the_database')?['body/value'],createArray()))?['systemuserid']",
+              "associationEntityRelationship": "systemuserroles_association",
+              "$id": "@{first(split(first(coalesce(outputs('Find_him_in_the_database')?['body/value'],createArray()))?['@odata.id'],'systemusers('))}roles(@{first(body('Admin_role_he_has'))?['roleid']})"
+             },
+             "authentication": "@parameters('$authentication')",
+             "retryPolicy": {
+              "type": "exponential",
+              "interval": "PT5S",
+              "count": 5,
+              "minimumInterval": "PT5S",
+              "maximumInterval": "PT1M"
+             }
+            }
+           },
+           "Took_away_admin": {
+            "runAfter": {
+             "Take_away_admin": [
+              "Succeeded"
+             ]
+            },
+            "type": "AppendToStringVariable",
+            "inputs": {
+             "name": "Did",
+             "value": "role Talon admin taken away; "
+            }
+           }
+          },
+          "else": {
+           "actions": {}
+          }
+         },
+         "Now_Is_he_in_the_group": {
+          "runAfter": {
+           "Should_he_lose_admin": [
+            "Succeeded"
+           ]
+          },
+          "type": "SetVariable",
+          "inputs": {
+           "name": "Step",
+           "value": "looking whether the person is in the group"
+          }
+         },
+         "Is_he_in_the_group": {
+          "runAfter": {
+           "Now_Is_he_in_the_group": [
+            "Succeeded"
+           ]
+          },
+          "type": "OpenApiConnection",
+          "inputs": {
+           "host": {
+            "connectionName": "shared_azuread",
+            "operationId": "CheckMemberGroupsV2",
+            "apiId": "/providers/Microsoft.PowerApps/apis/shared_azuread"
+           },
+           "parameters": {
+            "id": "@outputs('Find_the_account')?['body/id']",
+            "body/groupIds": [
+             "@outputs('The_group')"
+            ]
+           },
+           "authentication": "@parameters('$authentication')",
+           "retryPolicy": {
+            "type": "exponential",
+            "interval": "PT5S",
+            "count": 5,
+            "minimumInterval": "PT5S",
+            "maximumInterval": "PT1M"
+           }
+          }
+         },
+         "Should_he_come_in": {
+          "runAfter": {
+           "Is_he_in_the_group": [
+            "Succeeded"
+           ]
+          },
+          "type": "If",
+          "expression": {
+           "and": [
+            {
+             "not": {
+              "equals": [
+               "@outputs('What_the_row_says')?['should']",
+               "none"
+              ]
+             }
+            },
+            {
+             "equals": [
+              "@length(coalesce(outputs('Is_he_in_the_group')?['body/value'],createArray()))",
+              0
+             ]
+            }
+           ]
+          },
+          "actions": {
+           "Now_Put_him_in_the_group": {
+            "runAfter": {},
+            "type": "SetVariable",
+            "inputs": {
+             "name": "Step",
+             "value": "putting the person in the group"
+            }
+           },
+           "Put_him_in_the_group": {
+            "runAfter": {
+             "Now_Put_him_in_the_group": [
+              "Succeeded"
+             ]
+            },
+            "type": "OpenApiConnection",
+            "inputs": {
+             "host": {
+              "connectionName": "shared_azuread",
+              "operationId": "AddUserToGroup",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_azuread"
+             },
+             "parameters": {
+              "id": "@outputs('The_group')",
+              "body/@odata.id": "@outputs('Find_the_account')?['body/id']"
+             },
+             "authentication": "@parameters('$authentication')",
+             "retryPolicy": {
+              "type": "exponential",
+              "interval": "PT5S",
+              "count": 5,
+              "minimumInterval": "PT5S",
+              "maximumInterval": "PT1M"
+             }
+            }
+           },
+           "Put_him_in": {
+            "runAfter": {
+             "Put_him_in_the_group": [
+              "Succeeded"
+             ]
+            },
+            "type": "AppendToStringVariable",
+            "inputs": {
+             "name": "Did",
+             "value": "put in the group; "
+            }
+           }
+          },
+          "else": {
+           "actions": {}
+          }
+         },
+         "Should_he_go_out": {
+          "runAfter": {
+           "Should_he_come_in": [
+            "Succeeded"
+           ]
+          },
+          "type": "If",
+          "expression": {
+           "and": [
+            {
+             "equals": [
+              "@outputs('What_the_row_says')?['should']",
+              "none"
+             ]
+            },
+            {
+             "greater": [
+              "@length(coalesce(outputs('Is_he_in_the_group')?['body/value'],createArray()))",
+              0
+             ]
+            }
+           ]
+          },
+          "actions": {
+           "Now_Take_him_out_of_the_group": {
+            "runAfter": {},
+            "type": "SetVariable",
+            "inputs": {
+             "name": "Step",
+             "value": "taking the person out of the group"
+            }
+           },
+           "Take_him_out_of_the_group": {
+            "runAfter": {
+             "Now_Take_him_out_of_the_group": [
+              "Succeeded"
+             ]
+            },
+            "type": "OpenApiConnection",
+            "inputs": {
+             "host": {
+              "connectionName": "shared_azuread",
+              "operationId": "RemoveMemberFromGroup",
+              "apiId": "/providers/Microsoft.PowerApps/apis/shared_azuread"
+             },
+             "parameters": {
+              "groupId": "@outputs('The_group')",
+              "memberId": "@outputs('Find_the_account')?['body/id']"
+             },
+             "authentication": "@parameters('$authentication')",
+             "retryPolicy": {
+              "type": "exponential",
+              "interval": "PT5S",
+              "count": 5,
+              "minimumInterval": "PT5S",
+              "maximumInterval": "PT1M"
+             }
+            }
+           },
+           "Took_him_out": {
+            "runAfter": {
+             "Take_him_out_of_the_group": [
+              "Succeeded"
+             ]
+            },
+            "type": "AppendToStringVariable",
+            "inputs": {
+             "name": "Did",
+             "value": "taken out of the group; "
+            }
+           }
+          },
+          "else": {
+           "actions": {}
+          }
+         },
+         "Should_he_get_member": {
+          "runAfter": {
+           "Should_he_go_out": [
+            "Succeeded"
+           ]
+          },
+          "type": "If",
+          "expression": {
+           "and": [
+            {
+             "equals": [
+              "@outputs('What_the_row_says')?['should']",
+              "member"
+             ]
+            },
+            {
+             "greater": [
+              "@length(coalesce(outputs('Find_him_in_the_database')?['body/value'],createArray()))",
+              0
+             ]
+            },
+            {
+             "equals": [
+              "@length(body('Member_role_he_has'))",
+              0
+             ]
+            }
+           ]
+          },
+          "actions": {
+           "Is_there_a_role_member": {
+            "runAfter": {},
+            "type": "If",
+            "expression": {
+             "and": [
+              {
+               "greater": [
+                "@length(body('Member_role'))",
+                0
+               ]
+              }
+             ]
+            },
+            "actions": {
+             "Now_Give_member": {
+              "runAfter": {},
+              "type": "SetVariable",
+              "inputs": {
+               "name": "Step",
+               "value": "giving the role Talon member"
+              }
+             },
+             "Give_member": {
+              "runAfter": {
+               "Now_Give_member": [
+                "Succeeded"
+               ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+               "host": {
+                "connectionName": "shared_commondataserviceforapps",
+                "operationId": "AssociateEntities",
+                "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+               },
+               "parameters": {
+                "entityName": "systemusers",
+                "recordId": "@first(coalesce(outputs('Find_him_in_the_database')?['body/value'],createArray()))?['systemuserid']",
+                "associationEntityRelationship": "systemuserroles_association",
+                "item/@odata.id": "@{first(split(first(coalesce(outputs('Find_him_in_the_database')?['body/value'],createArray()))?['@odata.id'],'systemusers('))}roles(@{first(body('Member_role'))?['roleid']})"
+               },
+               "authentication": "@parameters('$authentication')",
+               "retryPolicy": {
+                "type": "exponential",
+                "interval": "PT5S",
+                "count": 5,
+                "minimumInterval": "PT5S",
+                "maximumInterval": "PT1M"
+               }
+              }
+             },
+             "Gave_member": {
+              "runAfter": {
+               "Give_member": [
+                "Succeeded"
+               ]
+              },
+              "type": "AppendToStringVariable",
+              "inputs": {
+               "name": "Did",
+               "value": "role Talon member given; "
+              }
+             }
+            },
+            "else": {
+             "actions": {
+              "No_role_member": {
+               "runAfter": {},
+               "type": "SetVariable",
+               "inputs": {
+                "name": "Step",
+                "value": "giving the role Talon member"
+               }
+              },
+              "No_role_member_why": {
+               "runAfter": {
+                "No_role_member": [
+                 "Succeeded"
+                ]
+               },
+               "type": "SetVariable",
+               "inputs": {
+                "name": "Why",
+                "value": "there is no role of that name"
+               }
+              },
+              "No_role_member_so": {
+               "runAfter": {
+                "No_role_member_why": [
+                 "Succeeded"
+                ]
+               },
+               "type": "SetVariable",
+               "inputs": {
+                "name": "How",
+                "value": "failed"
+               }
+              }
+             }
+            }
+           }
+          },
+          "else": {
+           "actions": {}
+          }
+         },
+         "Should_he_get_admin": {
+          "runAfter": {
+           "Should_he_get_member": [
+            "Succeeded"
+           ]
+          },
+          "type": "If",
+          "expression": {
+           "and": [
+            {
+             "equals": [
+              "@outputs('What_the_row_says')?['should']",
+              "admin"
+             ]
+            },
+            {
+             "greater": [
+              "@length(coalesce(outputs('Find_him_in_the_database')?['body/value'],createArray()))",
+              0
+             ]
+            },
+            {
+             "equals": [
+              "@length(body('Admin_role_he_has'))",
+              0
+             ]
+            }
+           ]
+          },
+          "actions": {
+           "Is_there_a_role_admin": {
+            "runAfter": {},
+            "type": "If",
+            "expression": {
+             "and": [
+              {
+               "greater": [
+                "@length(body('Admin_role'))",
+                0
+               ]
+              }
+             ]
+            },
+            "actions": {
+             "Now_Give_admin": {
+              "runAfter": {},
+              "type": "SetVariable",
+              "inputs": {
+               "name": "Step",
+               "value": "giving the role Talon admin"
+              }
+             },
+             "Give_admin": {
+              "runAfter": {
+               "Now_Give_admin": [
+                "Succeeded"
+               ]
+              },
+              "type": "OpenApiConnection",
+              "inputs": {
+               "host": {
+                "connectionName": "shared_commondataserviceforapps",
+                "operationId": "AssociateEntities",
+                "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+               },
+               "parameters": {
+                "entityName": "systemusers",
+                "recordId": "@first(coalesce(outputs('Find_him_in_the_database')?['body/value'],createArray()))?['systemuserid']",
+                "associationEntityRelationship": "systemuserroles_association",
+                "item/@odata.id": "@{first(split(first(coalesce(outputs('Find_him_in_the_database')?['body/value'],createArray()))?['@odata.id'],'systemusers('))}roles(@{first(body('Admin_role'))?['roleid']})"
+               },
+               "authentication": "@parameters('$authentication')",
+               "retryPolicy": {
+                "type": "exponential",
+                "interval": "PT5S",
+                "count": 5,
+                "minimumInterval": "PT5S",
+                "maximumInterval": "PT1M"
+               }
+              }
+             },
+             "Gave_admin": {
+              "runAfter": {
+               "Give_admin": [
+                "Succeeded"
+               ]
+              },
+              "type": "AppendToStringVariable",
+              "inputs": {
+               "name": "Did",
+               "value": "role Talon admin given; "
+              }
+             }
+            },
+            "else": {
+             "actions": {
+              "No_role_admin": {
+               "runAfter": {},
+               "type": "SetVariable",
+               "inputs": {
+                "name": "Step",
+                "value": "giving the role Talon admin"
+               }
+              },
+              "No_role_admin_why": {
+               "runAfter": {
+                "No_role_admin": [
+                 "Succeeded"
+                ]
+               },
+               "type": "SetVariable",
+               "inputs": {
+                "name": "Why",
+                "value": "there is no role of that name"
+               }
+              },
+              "No_role_admin_so": {
+               "runAfter": {
+                "No_role_admin_why": [
+                 "Succeeded"
+                ]
+               },
+               "type": "SetVariable",
+               "inputs": {
+                "name": "How",
+                "value": "failed"
+               }
+              }
+             }
+            }
+           }
+          },
+          "else": {
+           "actions": {}
+          }
+         },
+         "Is_he_new": {
+          "runAfter": {
+           "Should_he_get_admin": [
+            "Succeeded"
+           ]
+          },
+          "type": "If",
+          "expression": {
+           "and": [
+            {
+             "not": {
+              "equals": [
+               "@outputs('What_the_row_says')?['should']",
+               "none"
+              ]
+             }
+            },
+            {
+             "equals": [
+              "@length(coalesce(outputs('Find_him_in_the_database')?['body/value'],createArray()))",
+              0
+             ]
+            }
+           ]
+          },
+          "actions": {
+           "He_is_new": {
+            "runAfter": {},
+            "type": "SetVariable",
+            "inputs": {
+             "name": "How",
+             "value": "half"
+            }
+           },
+           "He_is_new_so": {
+            "runAfter": {
+             "He_is_new": [
+              "Succeeded"
+             ]
+            },
+            "type": "AppendToStringVariable",
+            "inputs": {
+             "name": "Did",
+             "value": "no role yet: the database does not know this person before the first visit; "
+            }
+           }
+          },
+          "else": {
+           "actions": {}
+          }
+         }
+        }
+       }
+      }
+     }
+    },
+    "Was_there_anything_to_say": {
+     "runAfter": {
+      "Do_it": [
+       "Succeeded"
+      ]
+     },
+     "type": "If",
+     "expression": {
+      "and": [
+       {
+        "not": {
+         "equals": [
+          "@variables('How')",
+          "already"
+         ]
+        }
+       }
+      ]
+     },
+     "actions": {
+      "Write_what_it_did": {
+       "runAfter": {},
+       "type": "OpenApiConnection",
+       "inputs": {
+        "host": {
+         "connectionName": "shared_commondataserviceforapps",
+         "operationId": "UpdateOnlyRecord",
+         "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+        },
+        "parameters": {
+         "entityName": "talon_items",
+         "recordId": "@triggerOutputs()?['body/talon_itemid']",
+         "item/talon_title": "access @{variables('How')} @{coalesce(outputs('What_the_row_says')?['at'],0)} @{coalesce(if(equals(outputs('Read_the_row_again')?['body/talon_title'],'access waiting'),outputs('Read_the_row_again')?['body/modifiedon'],triggerOutputs()?['body/modifiedon']),'-')} @{utcNow()}: @{if(equals(variables('How'),'failed'),concat(variables('Step'),' | ',variables('Why'),' | ',variables('Did')),if(equals(variables('Did'),''),'nothing was needed',variables('Did')))}"
+        },
+        "authentication": "@parameters('$authentication')",
+        "retryPolicy": {
+         "type": "exponential",
+         "interval": "PT5S",
+         "count": 5,
+         "minimumInterval": "PT5S",
+         "maximumInterval": "PT1M"
+        }
+       }
+      }
+     },
+     "else": {
+      "actions": {}
+     }
+    },
+    "What_Microsoft_said": {
+     "runAfter": {
+      "Do_it": [
+       "Failed",
+       "TimedOut"
+      ]
+     },
+     "type": "Compose",
+     "inputs": "@string(coalesce(if(equals(variables('Step'),'finding which group'),outputs('Find_the_group_kept')?['body'],null),if(equals(variables('Step'),'finding the account by its work email'),outputs('Find_the_account')?['body'],null),if(equals(variables('Step'),'finding the person in the database'),outputs('Find_him_in_the_database')?['body'],null),if(equals(variables('Step'),'finding the two roles'),outputs('Find_the_two_roles')?['body'],null),if(equals(variables('Step'),'looking which roles the person has'),outputs('Which_does_he_have')?['body'],null),if(equals(variables('Step'),'taking away the role Talon member'),outputs('Take_away_member')?['body'],null),if(equals(variables('Step'),'taking away the role Talon admin'),outputs('Take_away_admin')?['body'],null),if(equals(variables('Step'),'looking whether the person is in the group'),outputs('Is_he_in_the_group')?['body'],null),if(equals(variables('Step'),'putting the person in the group'),outputs('Put_him_in_the_group')?['body'],null),if(equals(variables('Step'),'taking the person out of the group'),outputs('Take_him_out_of_the_group')?['body'],null),if(equals(variables('Step'),'giving the role Talon member'),outputs('Give_member')?['body'],null),if(equals(variables('Step'),'giving the role Talon admin'),outputs('Give_admin')?['body'],null),if(equals(variables('Step'),'reading the row'),outputs('Read_the_row_again')?['body'],null),''))"
+    },
+    "What_counts_of_it": {
+     "runAfter": {
+      "What_Microsoft_said": [
+       "Succeeded"
+      ]
+     },
+     "type": "Compose",
+     "inputs": "@if(contains(outputs('What_Microsoft_said'),'is missing prv'),concat('is missing prv',first(split(last(split(outputs('What_Microsoft_said'),'is missing prv')),' ')),' privilege'),if(contains(outputs('What_Microsoft_said'),'\"message\":\"'),first(split(last(split(outputs('What_Microsoft_said'),'\"message\":\"')),'\"')),outputs('What_Microsoft_said')))"
+    },
+    "Without_ids": {
+     "runAfter": {
+      "What_counts_of_it": [
+       "Succeeded"
+      ]
+     },
+     "type": "Query",
+     "inputs": {
+      "from": "@split(outputs('What_counts_of_it'),' ')",
+      "where": "@and(less(length(item()),32),not(contains(item(),'@')),not(contains(item(),'http')))"
+     }
+    },
+    "Write_why_it_stopped": {
+     "runAfter": {
+      "Without_ids": [
+       "Succeeded"
+      ]
+     },
+     "type": "OpenApiConnection",
+     "inputs": {
+      "host": {
+       "connectionName": "shared_commondataserviceforapps",
+       "operationId": "UpdateOnlyRecord",
+       "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps"
+      },
+      "parameters": {
+       "entityName": "talon_items",
+       "recordId": "@triggerOutputs()?['body/talon_itemid']",
+       "item/talon_title": "access failed @{coalesce(outputs('What_the_row_says')?['at'],0)} @{coalesce(if(equals(outputs('Read_the_row_again')?['body/talon_title'],'access waiting'),outputs('Read_the_row_again')?['body/modifiedon'],triggerOutputs()?['body/modifiedon']),'-')} @{utcNow()}: @{variables('Step')} | @{substring(join(body('Without_ids'),' '),0,min(100,length(join(body('Without_ids'),' '))))} | @{variables('Did')}"
+      },
+      "authentication": "@parameters('$authentication')",
+      "retryPolicy": {
+       "type": "exponential",
+       "interval": "PT5S",
+       "count": 5,
+       "minimumInterval": "PT5S",
+       "maximumInterval": "PT1M"
+      }
+     }
+    }
+   }
+  }
+ },
+ "schemaVersion": "1.0.0.0"
+}
