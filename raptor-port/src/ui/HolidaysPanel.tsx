@@ -409,7 +409,7 @@ export function HolidayForm({ line, year, onClose }: {
      With it, the two things only the form's OWN WINDOW knows and the style cannot ask: `--left`, the room it leaves above the buttons (it is held shorter the lower
      it is dragged), which says how much may show before what is said scrolls inside itself (`data-tight` while it does: his D4746, D4748); and `--bar`, the room the browser
      keeps in it for a scroll bar. No message changes either */
-  const form = useRef<HTMLDivElement>(null), room = useRef<HTMLDivElement>(null)
+  const form = useRef<HTMLDivElement>(null), room = useRef<HTMLDivElement>(null), byKey = useRef(false)
   useLayoutEffect(() => {
     const f = form.current, r = room.current
     if (!f || !r || typeof ResizeObserver === 'undefined') return
@@ -432,8 +432,10 @@ export function HolidayForm({ line, year, onClose }: {
   /* its ✕ and Escape ask "Discard what you typed?" at two boxes changed, Cancel never (his D3413 140 A — FloatWindow's `asks`) */
   return (
     <FloatWin id="holiday" title={line ? 'Change a holiday' : 'Add a holiday'} testid="win-holiday" className="everywin holwin" onClose={onClose} asks={['holiday']}>
-      {/* the cursor moved by a key never stays behind what is said (kbscroll.ts showClear) */}
-      <div className="hol-form" ref={form} onKeyUp={e => { if (/^(Tab|Arrow|Home|End|Page)/.test(e.key)) showClear(document.activeElement) }}>
+      {/* what a key moves the cursor to is brought into sight (kbscroll.ts showClear) as it gets there, a held arrow too; a press, a tap and typing move nothing */}
+      <div className="hol-form" ref={form}
+        onKeyDownCapture={e => { byKey.current = /^(Tab|Arrow|Home|End|Page)/.test(e.key) }} onKeyUpCapture={() => { byKey.current = false }}
+        onPointerDownCapture={() => { byKey.current = false }} onFocus={e => { if (byKey.current) showClear(e.target) }}>
       {/* "OFF DAYS STAY EACH SQUADRON'S OWN" (his D2190 point 2 — the approved drawing b1-8, redraw-b1.mjs b8): at the
           right of the Kind label, on its own row so the window grows no taller, in the Days window's hint look; an Off
           day stays a dated entry of one squadron's. The label's word alone names the group; the line describes it. */}

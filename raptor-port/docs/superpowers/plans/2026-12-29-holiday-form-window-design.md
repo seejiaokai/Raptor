@@ -166,3 +166,66 @@ Worked cases: 101 gives 56 / 45, unchanged; 80 gives 36 / 44; 46 gives 30 / 16.
 FINDS: none
 
 END-MARK FB-9b
+
+# FB-11: the keyboard's cursor (a fresh Fable, 30 Dec 26, 00:28), word for word
+
+Its brief: the first cure brought a date out from below only (walk x). Built as designed, 30 Dec 26.
+
+**FB-11: the keyboard's cursor in the Holidays form.** Read only, high thinking; nothing run or changed.
+
+**Cause.** The calendar moves the cursor with the browser's own scroll switched off, in every window: `src/ui/DateCal.tsx:414`, `el.focus({ preventScroll: true })`. So an arrow scrolls nothing unless the app does it. The fix does it with `lift` (`src/ui/kbscroll.ts:171-176`), the phone keyboard's mover: `if (d <= 0) return 0`. It only raises a thing whose foot is too low. A date above the form's top edge is never brought down.
+
+**Why half was missed.** A phone's keys only ever cover from below, so `lift` was the wrong tool to borrow. The tests pressed Arrow down only, at 864 high, where nothing leaves by the top. Tab was right because the browser's own scroll still runs for it.
+
+**Design, two parts.**
+
+1. `showClear` goes both ways and stops using `lift` (which stays untouched, so the phone's lift is too):
+```ts
+export function showClear(el: Element | null) {
+  if (!(el instanceof HTMLElement) || inPinned(el)) return
+  let p = el.parentElement
+  while (p && !scrolls(p)) p = p.parentElement
+  if (!p) return
+  const pr = p.getBoundingClientRect(), kc = keptClear(p), r = el.getBoundingClientRect()
+  const top = pr.top + kc.top, foot = pr.bottom - kc.bottom
+  /* GAP either side; half of what is spare where the room is hardly taller (DiscardCard's answer); none where it is shorter */
+  const gap = Math.max(0, Math.min(GAP, (foot - top - r.height) / 2))
+  const d = r.top < top + gap - 1 ? r.top - (top + gap)
+    : r.bottom > foot - gap + 1 ? Math.max(0, Math.min(r.bottom - (foot - gap), r.top - (top + gap))) : 0
+  if (d) p.scrollTop += (d > 0 ? Math.ceil : Math.floor)(d / scaleOf(p))
+}
+```
+The four existing unit cases still give 68, 0, 20, 0.
+
+2. `HolidaysPanel.tsx:436`: call it when the cursor moves while a moving key is down, not at key-up:
+```tsx
+onKeyDownCapture={e => { byKey.current = /^(Tab|Arrow|Home|End|Page)/.test(e.key) }}
+onKeyUpCapture={() => { byKey.current = false }}
+onPointerDownCapture={() => { byKey.current = false }}
+onFocus={e => { if (byKey.current) showClear(e.target) }}
+```
+Key-up cannot stay: a held arrow runs unseen until let go. Worse, an arrow pressed with a button focused makes the browser scroll the form, and key-up pulls it back; going both ways would double that. A press, a tap, a message and typing move no cursor, so nothing moves.
+
+**What could go wrong.**
+- React may not deliver `onFocus` for a focus made inside the calendar's layout effect. Test 1 shows it at once; then use a plain `focusin` listener in the form's existing effect.
+- A thing within 8px of the top is nudged down when the keys reach it.
+- Nothing stuck at a panel's head is counted (this form has none).
+- Enter and Space (the month lists) are still not followed, as today.
+
+**Tests that must fail first** (computer, 1536 wide, 4 Jan 2028 kept waiting, the existing test's `whole()`):
+1. 440 high: Arrow down ×3, then Arrow up ×3: 18, 11, 4 Jan whole. On 18: left, right whole. From 25 Jan, down to 1 Feb whole.
+2. 700 high, form dragged to 450: the same, with and without a message.
+3. 440: Arrow up held (three downs, no up): whole after each.
+4. 440: › focused just above the messages, Arrow up: the form's scroll after key-up equals after key-down.
+5. Unit, panel 100–500, foot from 380, scrolled 300: a date at 40–80 → 232; foot from 150, date 60–104 → 257; date 50–700 → 250.
+
+The press, Tab-through-buttons and turned-phone tests stay green.
+
+**Other windows.** The same fault, both ways and live, in every form that holds this calendar and scrolls. The cure is the same four handlers per form; a job of its own.
+
+**Asks of him:** nothing.
+
+FIND 1 | TODAY | Saber (142's admin) ; Holidays form, computer window 440 high ; 4 Jan, Save, Arrow down ×3, Arrow up ×3
+FIND 2 | TODAY | Saber ; Inputs, + Input, computer window 440 high ; Tab to the dates, arrows past what shows (read in the code, not pressed; the Leave War's date sheets and the OIL question's days likewise)
+FIND 3 | TODAY | Saber ; Holidays form, 440 high, this branch only ; Tab to ›, wheel it to just above the messages, Arrow up: the form scrolls, then jumps back (not pressed)
+FIND 4 | TODAY | Saber ; Holidays form, this branch ; hold Arrow down: the cursor runs behind the messages until the key is let go (not pressed)

@@ -140,7 +140,7 @@ scroll bar came; no holiday was saved wrong, lost or doubled in ten hurried path
 
 | # | Found by | What | Disposition |
 |---|---|---|---|
-| X1 | x, twice | NEW, W2's cure by half: arrow DOWN brings a date out, arrow UP does not, in a form with little room (700 high dragged to 450; 440 high) | the fix failed once, so a fresh Fable redesigns it (D4340) |
+| X1 | x, twice | NEW, W2's cure by half: arrow DOWN brings a date out, arrow UP does not, in a form with little room (700 high dragged to 450; 440 high) | the fix failed once, so a fresh Fable redesigned it (D4340; FB-11, `docs/superpowers/plans/2026-12-29-holiday-form-window-design.md`): built, red first ("by keys with little room"), both ways and as the key goes down |
 | X2 | x, three worlds; the host on both builds | OLDER: Edit Schedule, the board, the list of changes open and scrolled: a person put on a line that already has an entry throws the list to its top. The same to the pixel on `a7a7cb2ffb`, before the shared cure | filed, [CHANGES-LIST-JUMPS] |
 | X3 | x, twice | A date tapped just above the buttons is taken, and the green line that comes covers it | as he ruled: "a message covers the lowest dates until he swipes up" (D4741) |
 

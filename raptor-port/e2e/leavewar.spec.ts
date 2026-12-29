@@ -5111,6 +5111,49 @@ test('the Holidays form by keys: a date the arrows go to comes out from behind t
   expect(await body.evaluate(e => e.scrollTop), 'the form moved as Tab went through the buttons').toBe(was)
 })
 
+/* BOTH WAYS, AND WHILE THE KEY IS STILL DOWN (the re-walk of 30 Dec 26): the first cure brought a date out from below only, and only as the key was let go */
+test('the Holidays form by keys with little room: up, down and along, every date the cursor goes to is whole in sight, a held arrow too', async ({ page }) => {
+  test.skip(isPhone(), 'a computer')
+  await page.setViewportSize({ width: 1536, height: 700 })
+  await lwRole(page, 'admin')
+  await raptorRole(page, 'admin')
+  const tid = (id: string) => page.locator(`[data-testid="${id}"]`), jan = (d: number) => tid(`holcal-day-2028-01-${String(d).padStart(2, '0')}`)
+  await page.evaluate(() => { const w = window as any; w.loadWeek('03/01/2028'); Object.assign(w.signOf(1), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); w.setDayApproved(1, true) })
+  await tid('settings-open').click(); await tid('settings-days').click()
+  await tid('hol-add').click()
+  for (let i = 0; i < 40 && !(await jan(4).count()); i++) await tid('holcal-next').click()
+  const whole = () => page.evaluate(() => { const e = document.activeElement as HTMLElement, b = e.getBoundingClientRect(); return [e.dataset.testid, [b.top + 3, b.bottom - 3].every(y => e.contains(document.elementFromPoint(b.left + b.width / 2, y)))] })
+  const body = tid('win-holiday').locator('.win-body'), at = () => body.evaluate(e => Math.round(e.scrollTop))
+  const walk = async (where: string) => {
+    for (const [key, d] of [['ArrowDown', '01-11'], ['ArrowDown', '01-18'], ['ArrowLeft', '01-17'], ['ArrowRight', '01-18'], ['ArrowDown', '01-25'], ['ArrowUp', '01-18'], ['ArrowUp', '01-11'], ['ArrowUp', '01-04'], ['ArrowRight', '01-05'],
+      ['ArrowLeft', '01-04'], ['ArrowDown', '01-11'], ['ArrowDown', '01-18'], ['ArrowDown', '01-25'], ['ArrowDown', '02-01'], ['ArrowUp', '01-25']] as const) {
+      await page.keyboard.press(key); expect.soft(await whole(), `${where}: ${key} to ${d}`).toEqual([`holcal-day-2028-${d}`, true])
+    }
+    /* held: nothing waits for the key to be let go */
+    for (const d of ['01-18', '01-11', '01-04']) { await page.keyboard.down('ArrowUp'); expect.soft(await whole(), `${where}: held, up to ${d}`).toEqual([`holcal-day-2028-${d}`, true]) }
+    await page.keyboard.up('ArrowUp')
+  }
+  const wait = async () => { await jan(4).click(); await tid('hol-save').click(); await expect(tid('hol-waiting')).toHaveCount(1); await jan(4).focus() }
+  /* the form dragged low */
+  const t = (await tid('win-holiday').locator('.win-ttl').boundingBox())!, top = (await tid('win-holiday').boundingBox())!.y
+  await page.mouse.move(t.x + 40, t.y + 8); await page.mouse.down()
+  await page.mouse.move(t.x + 40, t.y + 8 + 450 - top, { steps: 8 }); await page.mouse.up()
+  await wait(); await walk('dragged to 450, the holiday waiting')
+  await jan(12).click(); await jan(13).click(); await expect(tid('hol-room').locator('> *')).toHaveCount(0)
+  await jan(4).focus(); await walk('dragged to 450, nothing said')
+  /* and a low window, the form put back near its top */
+  const b = (await tid('win-holiday').locator('.win-ttl').boundingBox())!
+  await page.mouse.move(b.x + 40, b.y + 8); await page.mouse.down(); await page.mouse.move(b.x + 40, 40, { steps: 8 }); await page.mouse.up()
+  await page.setViewportSize({ width: 1536, height: 440 }); await page.waitForTimeout(200)
+  await wait(); await walk('a window 440 high, the holiday waiting')
+  /* an arrow on a button of the calendar's head scrolls the form as the browser does; letting it go does not pull it back */
+  await tid('holcal-next').focus()
+  await body.evaluate(e => { const n = e.querySelector('[data-testid="holcal-next"]')!.getBoundingClientRect(), r = e.querySelector('[data-testid="hol-room"]')!.getBoundingClientRect(); e.scrollTop -= r.top - n.bottom - 4 })
+  await page.keyboard.down('ArrowUp'); await page.waitForTimeout(300); const held = await at()
+  await page.keyboard.up('ArrowUp'); await page.waitForTimeout(200)
+  expect(await at(), 'the form jumped as the arrow was let go').toBe(held)
+})
+
 /* THE SAME FORM, THE PHONE TURNED WHILE A HOLIDAY WAITS (his D4741: no date moves as a message comes or goes; his ruling, ask him before changing). The messages take
    another height the other way up, and nothing drew the form anew: swiped to its end, a date tapped, every date dropped 121 px under the finger (29 Dec 26) */
 test('the Holidays form on a phone turned while a holiday waits: swiped to its end, a date tapped, and no date moves', async ({ page }) => {

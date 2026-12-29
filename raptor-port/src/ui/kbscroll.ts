@@ -181,15 +181,20 @@ function lift(sc: Element, el: HTMLElement, bot: number, top: number): number {
   sc.scrollTop = was + Math.ceil(d / k)
   return (sc.scrollTop - was) * k
 }
-/** A THING THE KEYS HAVE MOVED THE CURSOR TO (Tab, an arrow), brought out from behind its panel's pinned foot: the browser takes it for in sight there and does not scroll to it
- *  (walk w of the holiday warning, 29 Dec 26). What stands in the foot itself is left alone */
+/** A THING THE KEYS HAVE MOVED THE CURSOR TO (Tab, an arrow), brought whole into sight in its panel, from behind the pinned foot or from above its top: the calendar moves its cursor
+ *  with the browser's own scroll off (DateCal.tsx), and the browser takes what is behind a foot for in sight (Fable's design, 30 Dec 26). Never by `lift`, which only raises: a phone's
+ *  keys cover from below alone. What stands in the foot itself is left alone */
 export function showClear(el: Element | null) {
   if (!(el instanceof HTMLElement) || inPinned(el)) return
   let p = el.parentElement
   while (p && !scrolls(p)) p = p.parentElement
   if (!p) return
-  const r = p.getBoundingClientRect(), kc = keptClear(p)
-  lift(p, el, r.bottom - kc.bottom - GAP, r.top + kc.top)
+  const pr = p.getBoundingClientRect(), kc = keptClear(p), r = el.getBoundingClientRect(), top = pr.top + kc.top, foot = pr.bottom - kc.bottom
+  /* the gap either side; half of what is spare where the room is hardly taller than the thing (as DiscardCard.tsx does); none where it is shorter, and then its top shows */
+  const gap = Math.max(0, Math.min(GAP, (foot - top - r.height) / 2))
+  const d = r.top < top + gap - 1 ? r.top - (top + gap)
+    : r.bottom > foot - gap + 1 ? Math.max(0, Math.min(r.bottom - (foot - gap), r.top - (top + gap))) : 0
+  if (d) p.scrollTop += (d > 0 ? Math.ceil : Math.floor)(d / scaleOf(p))
 }
 /* THE ROOT'S OWN PAD — the height a page's pinned rows take under the top bar, set on the root element only while such a
    page is on screen (Admin → Users: ui/UsersJumps.tsx usePinnedTop); 0 where none is set, so nothing below changes. In two
