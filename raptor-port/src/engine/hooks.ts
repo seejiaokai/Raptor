@@ -115,7 +115,8 @@ export const HOOKS = {
      the year is the war's own fact, so it arrives already named. Unset, nothing
      is ever missing, which is how a headless run behaved before this. */
   oilNoPeriod: (_di: number): string => '',
-  oilSentinel: (_iso: string, _win: [number, number], _day: any): string[] => [],
+  /* (`unit` — whose day it is; the schedule in view's where it is not said) */
+  oilSentinel: (_iso: string, _win: [number, number], _day: any, _unit?: string): string[] => [],
   /* A NEW PERSON'S POST-IN DATE ON THE LEAVE WAR ([ONE-DOOR], owner D308, 27 Sep 26 — "the app should also ask the admin
      when is the post in date so that the leave war is reflected correctly"). The add runs in the roster's command; the
      war's record is the war's, so the war installs this (leavewar/sync.ts) and it enlists the war's store in that same

@@ -19,9 +19,10 @@ import { oilAskPlan } from '../leavewar/sync'
 import { setOilPlan } from './inputgate-hook'
 import { NOTICES, noticesFor, oilTold } from './notices'
 import { isUnread } from './noticeseen'
-import { loadWeek, writeInputs } from './store'
+import { enterSquadron, loadWeek, writeInputs } from './store'
 import { setOilBlanket, toggleOilPerson } from '../ui/oilmode'
 import { CURWEEK } from '../engine/waves'
+import { UNIT } from '../engine/unitview'
 import { DAYS } from '../engine/data'
 
 withThird()
@@ -289,7 +290,7 @@ describe('a cancel comes off: the line says how the OIL stands (his D4765, D4766
   })
   it('with an answer given in that save: as before where none stood, both where another day had earned', () => {
     duty(); expect(uncancel(r => { r.oil = { [SAT]: 0.5 } })).toEqual(all('OIL answered: Yes, un-cancelled · Saber'))
-    duty({ [SAT]: 0.5 }); expect(uncancel(r => { r.endDate = 'Jul 19'; r.oil = { [SAT]: 0.5, [SUN]: 0 } })).toEqual(all('Now Sat 18 Jul – Sun 19 Jul, un-cancelled, so it earns OIL again, and 1 more change · Saber'))
+    duty({ [SAT]: 0.5 }); expect(uncancel(r => { r.endDate = 'Jul 19'; r.oil = { [SAT]: 0.5, [SUN]: 0 } })).toEqual(all('Now Sat 18 Jul – Sun 19 Jul, un-cancelled, so it earns OIL again, OIL answered · Saber'))
     duty({ [SAT]: 0.5 }); byHand(r => { r.cx = true }); byHand(r => { r.endDate = 'Jul 19' })
     byHand(r => { delete r.cx; r.oil = { [SAT]: 0.5, [SUN]: 0 } }); expect(three()).toEqual(all('Un-cancelled, so it earns OIL again, OIL answered · Saber'))
   })
@@ -432,6 +433,63 @@ describe('put back on the programme, filed under Unavailable, or its days or kin
   it('its Undo takes the line away and its Redo puts it back; the save check lets it through', () => {
     duty({ [SAT]: 0.5 }); acc('r'); acc('g'); expect(globalUndo().ok).toBe(true); expect(three().flat()).not.toContain(PUT); expect(globalRedo().ok).toBe(true); expect(three()).toEqual(all(PUT))
   })
+})
+
+describe('what the stopped code reads of 30 Dec 26 found (the sheet, finds 17 to 22)', () => {
+  const FRI = '2026-07-17', tap = (di: number, ...ps: string[]) => { signInAs('saber'); for (const p of ps) toggleOilPerson(di, p, `i:${iid()}`) }
+  const three = () => [told(HEX), told(OUTLAW), told(RANGER)]
+  it('the count at the line’s end never hides the OIL: put back, its days and its kind changed and a day answered in one save', () => {
+    duty({ [SAT]: 1 }, { ...TWO, end: '' }); byHand(r => { r.acc = 'r' })
+    save('saber', { type: 'Meeting', title: 'Brief', end: SUN }, { [SAT]: 1, [SUN]: 0 })
+    for (const lines of three()) expect(lines[0]).toMatch(/^Now Sat 18 Jul – Sun 19 Jul, back on the programme, so it earns OIL again, OIL answered, and \d more changes? · Saber$/)
+  })
+  it('the only one it earned for, taken off by the save that moves it: whoever filed it reads that it earns none', () => {
+    duty({ [SAT]: 0 }); tap(5, HEX); save('saber', { start: FRI }, undefined, [OUTLAW])
+    expect(three()).toEqual([['You were taken off · Saber'], ['Now Fri 17 Jul, Hex taken off · Saber'], ['Now Fri 17 Jul, which earns no OIL, Hex taken off · Saber']])
+  })
+  it('…the same with ALL AVAIL taken off, one of the crowd behind it switched on alone', () => {
+    duty({ [SAT]: 0 }, DUTY, [AVAIL, OUTLAW]); tap(5, HEX); save('saber', { start: FRI }, undefined, [OUTLAW])
+    expect(told(RANGER)).toEqual(['Now Fri 17 Jul, which earns no OIL, ALL AVAIL taken off · Saber'])
+  })
+  it('whoever filed it, taken off or put in by the save that changes its days, while it earns for the others all along: nothing of the OIL', () => {
+    duty({ [SAT]: 1, [SUN]: 1 }, TWO, [HEX, OUTLAW, RANGER]); save('outlaw', { end: '' }, undefined, [HEX, OUTLAW])
+    expect([told(HEX), told(RANGER)]).toEqual([['Now Sat 18 Jul, Ranger taken off · Outlaw'], ['You were taken off · Outlaw']])
+    duty({ [SAT]: 0.5 }, DUTY, [HEX, OUTLAW, RANGER]); save('outlaw', { start: SAT2 }, { [SAT2]: 0.5 }, [HEX, OUTLAW])
+    expect(told(RANGER)).toEqual(['You were taken off · Outlaw'])
+    duty({ [SAT]: 1, [SUN]: 1 }, TWO); save('saber', { end: '' }, undefined, [HEX, OUTLAW, RANGER])
+    expect(told(RANGER)).toEqual(['You were added · Saber'])
+  })
+  it('switched off on its Saturday, then moved to one where he earns, answered the same: he reads that it earns again, the others the date', () => {
+    duty({ [SAT]: 0.5 }); tap(5, HEX); save('saber', { start: SAT2 }, { [SAT2]: 0.5 })
+    expect(three()).toEqual([['Now Sat 25 Jul, so it earns OIL again · Saber'], ['Now Sat 25 Jul · Saber'], ['Now Sat 25 Jul · Saber']])
+  })
+  it('a rejected Other made an overseas duty stands under Unavailable, and the line says so', () => {
+    duty({ [SAT]: 1 }, { type: 'Other', title: 'Range visit', allday: true, sTime: '', eTime: '', start: SAT }); byHand(r => { r.acc = 'r' })
+    save('saber', { type: 'OD' }); expect(told(HEX)[0]).toMatch(/^Filed under Unavailable, and it earns OIL again/)
+  })
+  /* Saber, the master admin, may have 149's schedule picked while his Inputs page is still 142's */
+  for (const pick of ['u142', 'u149']) {
+    const picked = (over: Record<string, unknown>) => {
+      signInAs('saber'); if (pick !== 'u142') enterSquadron(pick, false, true)
+      expect(UNIT, 'the premise').toBe(pick); NOTICES.length = 0
+      expect(commitInput(the(), { ...draftOf(the()), ...over }, idsOf(the()).map(String))).toBe(true)
+    }
+    it(`by the switches of the input’s own squadron, with ${pick}’s schedule picked`, () => {
+      duty({ [SAT]: 0.5 }); tap(5, HEX); picked({ start: FRI }); picked({ start: SAT })
+      expect(three()).toEqual([['Now Sat 18 Jul · Saber'], ['Now Sat 18 Jul, so it earns OIL again · Saber'], ['Now Sat 18 Jul, so it earns OIL again · Saber']])
+      duty({ [SAT]: 0 }); tap(5, HEX); picked({ start: FRI })
+      expect(three()).toEqual([['Now Fri 17 Jul, which earns no OIL · Saber'], ['Now Fri 17 Jul · Saber'], ['Now Fri 17 Jul, which earns no OIL · Saber']])
+    })
+    it(`the crowd behind ALL AVAIL is the input’s own squadron’s, with ${pick}’s schedule picked`, () => {
+      duty({ [SAT]: 0 }, DUTY, [AVAIL]); tap(5, HEX); picked({ start: FRI }); expect(told(RANGER)).toEqual(['Now Fri 17 Jul, which earns no OIL · Saber'])
+      picked({ start: SAT }); expect(told(RANGER)).toEqual(['Now Sat 18 Jul, so it earns OIL again · Saber'])
+    })
+    it(`another squadron’s own "No OIL earned" is no matter of this input’s, with ${pick}’s schedule picked`, () => {
+      signInAs('kestrel'); expect(UNIT, 'the premise').toBe('u149'); setOilBlanket(5, true)
+      duty({ [SAT]: 0.5 }); picked({ start: FRI }); picked({ start: SAT })
+      expect(three()).toEqual([HEX, OUTLAW, RANGER].map(() => ['Now Sat 18 Jul, so it earns OIL again · Saber']))
+    })
+  }
 })
 
 describe('an answer given with a change of its days (D4762)', () => {

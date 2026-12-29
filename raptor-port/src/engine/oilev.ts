@@ -42,7 +42,8 @@
    ===================================================================== */
 import { DAYS } from './data'
 import { UNIT } from './unitview'
-import { INPUTS, inputsOnDay, inpId, inpWin, oilAsks, dateOrd, dateIx, inputReadPass, idsOf, namedOf, placeholderOf, entryOf, leadOf } from './inputs'
+import { qualify } from '../storage/unitid'
+import { INPUTS, inputsOnDay, inputUnitOf, inpId, inpWin, oilAsks, dateOrd, dateIx, inputReadPass, idsOf, namedOf, placeholderOf, entryOf, leadOf } from './inputs'
 import { weekKeyOfOrd } from './weeks-data'
 import { CURWEEK } from './waves'
 import { stashHas, stashDays, standingRowIn } from './weekstash'
@@ -492,8 +493,9 @@ export function projectOilInputs(iso: string): OilInputEv[] {
 /** Drop every per-person override that names a man who no longer holds the
  *  request it is about — or who holds it again, but was decided about under an
  *  earlier holding. Mutates the COPY oilEvidence has already made — never
- *  `DAYS`. Row items (`r:`) are not assignments and are never touched. */
-function pruneHandedOverDecisions(dec: OilDecisions, day: any): void {
+ *  `DAYS`. Row items (`r:`) are not assignments and are never touched.
+ *  `as` — one request read as this image has it, not as it stands now (inputEarns, of an input before a change). */
+function pruneHandedOverDecisions(dec: OilDecisions, day: any, as?: any): void {
   const ppl = dec && dec.people
   if (!ppl) return
   const drop = (k: string) => { delete ppl[k]; if (dec.pa) delete dec.pa[k]; if (dec.kept) delete dec.kept[k] }
@@ -503,7 +505,7 @@ function pruneHandedOverDecisions(dec: OilDecisions, day: any): void {
     const person = k.slice(0, cut), item = k.slice(cut + 1)
     if (!item.startsWith('i:')) continue                     // only a REQUEST can change hands
     const iid = item.slice(2)
-    const inp = (INPUTS as any[]).find(r => r && String(inpId(r)) === iid)
+    const inp = as && String(inpId(as)) === iid ? as : (INPUTS as any[]).find(r => r && String(inpId(r)) === iid)
     if (!inp) continue                                       // orphan: already inert, leave it be
     /* A DECISION ABOUT A MAN THE REQUEST HAS LEFT SINCE IT WAS MADE IS VOID ([DB-READINESS] group A, phase 6 (a);
        data-model.md §9 rule 9). Handing the request away and BACK (A → B → A) makes him its holder again, and a refusal
@@ -1355,23 +1357,24 @@ function legacyEarned(day: any, ev: OilEvidence, inp: OilInputEv, item: string, 
  *  answered are the same) and OIL Earn's switches over it: the day's "No OIL earned", the item, and each person's own, which can stop
  *  one under a Yes or let one earn under a No? For the bell's lines about the "information only" mark and a cancel taken off, which go
  *  by each reader's own OIL and are silent on OIL where there would be none anyway (his D4763, D4765, D4766; state/notices.ts
- *  earnsFor). The decisions alone, on the working copy of whichever week holds the date: its kind, its marks and whether the day can
- *  earn are the caller's to ask. A week never opened holds none. Those behind its ALL AVAIL or ALL count as anybody, each by his own
+ *  earnsFor). The decisions alone, on the working copy of whichever week holds the date, of the input's own squadron, whichever schedule
+ *  is picked: its kind, its marks and whether the day can earn are the caller's to ask. A week never opened holds none. `inp` is read as
+ *  it is handed in, so asked of an input before a change, a person that change took off still has his switch. Those behind its ALL AVAIL or ALL count as anybody, each by his own
  *  switch, worked out as the day's evidence works them out (oilEvidenceNow: over the input's own window, nobody named in it). */
 export function inputEarns(inp: any, iso: string, yes: boolean, person?: string): boolean {
-  const wk = weekKeyOfOrd(+String(iso).replace(/-/g, ''))
+  const unit = inputUnitOf(inp) ?? UNIT, wk = weekKeyOfOrd(+String(iso).replace(/-/g, '')), held = qualify(unit, wk)
   /* (the loaded week is DAYS; its stored copy is the stale one written on the way in — stashStanding, above) */
-  const days: any[] = wk === CURWEEK ? DAYS : (stashHas(wk) && stashDays(wk)?.days) || []
+  const days: any[] = unit === UNIT && wk === CURWEEK ? DAYS : (stashHas(held) && stashDays(held)?.days) || []
   const day = days.find((_d, i) => dayIso(wk, i) === iso)
   const d: OilDecisions = clone((day && day.oild) || {})
-  pruneHandedOverDecisions(d, day)
+  pruneHandedOverDecisions(d, day, inp)
   const ev: OilEvidence = { ...EMPTY_OIL_EVIDENCE, d }, item = inputItemKey(String(inpId(inp)))
   const named: string[] = namedOf(inp).map((e: any) => String(e.p))
   if (person != null) return named.includes(person) && earnsFrom(ev, person, item, yes)
   if (named.some(p => earnsFrom(ev, p, item, yes))) return true
   const w = placeholderOf(inp) && !itemMasked(ev, item) ? inpWin(inp) : null
   const own = new Set(named)
-  return !!w && w[1] > w[0] && (HOOKS.oilSentinel(iso, [w[0], w[1]], day) || []).some((p: any) => !own.has(String(p)) && earnsFrom(ev, String(p), item, yes))
+  return !!w && w[1] > w[0] && (HOOKS.oilSentinel(iso, [w[0], w[1]], day, unit) || []).some((p: any) => !own.has(String(p)) && earnsFrom(ev, String(p), item, yes))
 }
 
 /** WOULD ANYBODY EARN ANYTHING ON THIS DAY AS IT STANDS? What the day's

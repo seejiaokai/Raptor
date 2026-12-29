@@ -31,7 +31,7 @@
    (state/noticeseen.ts): were reading to write to the notice, the maker's Undo of his change would be refused —
    "Ranger changed this after your action" — by the read of the very person it told. */
 import { PEOPLE, sansOnP } from '../engine/people'
-import { odOut, isOD, dateOrd, inpLabel, isFly, titleOf, toOf, isUnavail, namedOf, placeholderOf, remarksTyped, tillTurned, inputSpanIso, inputSquadrons, inputUnitOf, idsOf, holds } from '../engine/inputs'
+import { odOut, isOD, dateOrd, inpLabel, isFly, titleOf, toOf, isUnavail, listedUnavail, namedOf, placeholderOf, remarksTyped, tillTurned, inputSpanIso, inputSquadrons, inputUnitOf, idsOf, holds } from '../engine/inputs'
 import { noneRemain, oilAsks, oilSilent } from '../engine/inputs'
 import { inputEarns } from '../engine/oilev'
 import { homeHandle } from '../engine/roster'
@@ -572,10 +572,11 @@ const daysMoved = (b: any, a: any): boolean => firstDay(b) !== firstDay(a) || la
 /** ITS DAYS CHANGED, AND AN ANSWER IT HAD KEPT EARNS THE READER OIL AGAIN (his D4767, by his own OIL as D4766 has it): a day it is now
  *  on was answered before this change and stands as it was, and just before the change it earned him nothing. Read of the image before
  *  without its marks: a cancel or the "information only" mark taken off by the same save says it on its own part. A changed hour alone
- *  is no such change, and an answer that went with those it was given for (noneRemain) is none kept. */
-function backTold(b: any, a: any, whose: string): boolean {
+ *  is no such change, and an answer that went with those it was given for (noneRemain) is none kept. `same` — answers written for its
+ *  new days that say what it said before, so nothing else on the line tells of them (oilTold): kept as well. */
+function backTold(b: any, a: any, whose: string, same: boolean): boolean {
   if (!a.oil || !b.oil || !daysMoved(b, a) || noneRemain(b, idsOf(a))) return false
-  const kept = (d: string): boolean => a.oil[d] != null && b.oil[d] != null && (Number(a.oil[d]) > 0) === (Number(b.oil[d]) > 0)
+  const kept = (d: string): boolean => a.oil[d] != null && (same || (b.oil[d] != null && (Number(a.oil[d]) > 0) === (Number(b.oil[d]) > 0)))
   return oilDays(a).some(d => kept(d) && inputEarns(a, d, Number(a.oil[d]) > 0, whose || undefined)) && !earnsFor({ ...b, cx: false, info: false }, whose)
 }
 /** ITS DAYS OR ITS KIND CHANGED, AND THAT ENDED THE READER'S OWN OIL, though no Yes ended with it (his D4768): he alone was switched on
@@ -596,9 +597,10 @@ export function common(b: any, a: any, him: string, quiet = false, filed = false
   const out = changesOf(b, a, him)
   if (quiet) return out
   const { part, noil } = oilTold(b, a), whose = filed ? '' : him
-  /* its new days or kind: whoever filed it reads it where it is anybody's OIL, and where it is his own, named in it, though others earned
-     or still earn (D4767, D4768) */
-  const byDays = (told: (b: any, a: any, whose: string) => boolean): boolean => told(b, a, whose) || (filed && told(b, a, him))
+  /* its new days or kind: whoever filed it reads it where it is anybody's OIL, and where it is his own, named in it before and after,
+     though others earned or still earn (D4767, D4768): put in or taken off by this very save, "You were" says it */
+  const his = filed && holds(b, him) && holds(a, him)
+  const byDays = (told: (b: any, a: any, whose: string, same: boolean) => boolean): boolean => told(b, a, whose, !part) || (his && told(b, a, him, !part))
   const when = out.find(p => p.k === 'when'), ends = !(noil || (!part && byDays(lostTold))) ? undefined : oilAsks(a.type) ? when : out.find(p => p.k === 'kind')
   if (ends && (ends.k === 'when' || ends.k === 'kind')) ends.noil = true
   /* the mark taken off on an answer (ui/reqdoor.ts unmark, D816), where a Yes had stood before the mark: that it earns again is told
@@ -632,7 +634,8 @@ function changesOf(b: any, a: any, him: string): NoticePart[] {
      left it (the narrow read's R2) */
   else if (b.acc === 'u' && a.acc !== 'u' && (a.acc === 'r' || !isUnavail(a.type))) out.push({ k: 'unavoff' })
   else if (b.acc !== 'r' && a.acc === 'r') out.push({ k: 'off' })
-  else if (b.acc === 'r' && a.acc !== 'r') out.push({ k: 'on' })
+  /* …and one rejected that comes back as a kind the Unavailable list shows by itself stands there, on no programme */
+  else if (b.acc === 'r' && a.acc !== 'r') out.push({ k: listedUnavail(a) ? 'unav' : 'on' })
   const days = daysMoved(b, a)
   const time = hours(b) !== hours(a)
   /* a half day now: AM or PM, never its clock times (his D2521 Q2) — with its kind where its bold name is its kind */
@@ -1727,13 +1730,14 @@ function sansBackWords(n: Notice, p: any): { name: string; day: string; what: st
    "Now Thu 16 Jul, renamed — was Training, and 1 more change"; a tap opens the input as it now stands. Each after the
    first starts with a small letter, but a name keeps its capital — a man's ("Pike added"), a kind's ("LL changed to
    OL") — and so do "You" and "OIL". (A part with no words — none the app writes — is neither said nor counted.)
+   THE COUNT NEVER HIDES THE OIL (D4762, D4768): a line that tells it in two parts, after its new date, says all three.
    A LINE THAT OPENS "You were added" OR "You were taken off" AND TELLS OF THE OIL says every part it holds, three at most: its reader
    was put in or taken off by the very save that also changed the OIL answer (D4762) and took off whom he had added (D4668), and none
    of the three may be hidden behind a count. */
 const LOWER: ReadonlySet<string> = new Set(['del', 'cx', 'uncx', 'off', 'on', 'unav', 'unavoff', 'when', 'title', 'rmk', 'info'])
 function firstTwo(parts: readonly NoticePart[]): string {
-  const said = parts.map(p => ({ k: p.k, w: partWords(p) || '' })).filter(x => x.w)
-  const names = (parts[0]?.k === 'in' || parts[0]?.k === 'out') && parts.some(ofOil) ? 3 : 2
+  const said = parts.map(p => ({ k: p.k, w: partWords(p) || '', oil: ofOil(p) })).filter(x => x.w)
+  const names = Math.max((parts[0]?.k === 'in' || parts[0]?.k === 'out') && parts.some(ofOil) ? 3 : 2, said.map(x => x.oil).lastIndexOf(true) + 1)
   const more = said.length - names
   return said.slice(0, names).map((x, i) => (i && LOWER.has(x.k) ? x.w.charAt(0).toLowerCase() + x.w.slice(1) : x.w)).join(', ')
     + (more > 0 ? `, and ${more} more change${more === 1 ? '' : 's'}` : '')
