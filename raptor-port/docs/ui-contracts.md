@@ -2420,7 +2420,7 @@ key is held, the same Shift, Ctrl, Alt and Cmd still down:
 - **Enter through the boxes it walks**, each marked `data-enter-walks="<the walk's name>"`: a Leave War Required box with "This day" picked and
   nothing typed since it opened, whether or not it holds a figure (`req-p`, `req-w`), and the Tracker's Find event (`find`). The hold must begin in a box of that name and stays within it.
 
-**What ends a hold:** a press of the mouse or a finger, the window losing the keys, any key of a word being composed, any repeat refused. The key coming up is never waited for: a window
+**What ends a hold:** a press of the mouse or a finger, the window losing the keys, any key of a word being composed (but one named Escape, which is stopped before this listener), any repeat refused. The key coming up is never waited for: a window
 without the keys never hears it. **An Enter or Space pressed while a word is being composed** (a phone's or another script's keyboard) never reaches the app;
 the next Enter saves. **A new box that Enter walks** carries the mark and joins the list in `ui/held-enter.test.ts` with its reason; a control of our
 own that acts as Space goes down must stop the browser at that press too, or its repeats act again; every other control needs nothing, and no guard of

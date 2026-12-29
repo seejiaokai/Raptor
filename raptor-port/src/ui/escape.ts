@@ -10,7 +10,7 @@ if (typeof window !== 'undefined') window.addEventListener('keydown', e => {
    and D3413 ask is asked; none of them speaks of a held key). The browser repeats Enter's down while it is held, each repeat to whatever has the keys by then: Delete asked and answered itself, "Keep editing" went
    on to save. A repeat presses and saves nothing. Let through, the same Shift, Ctrl, Alt and Cmd down: where the press began and nothing took it, more
    lines in a long box, more spaces, more of the page; and Enter through the boxes that say they are walked by it, each naming the walk it belongs to
-   (data-enter-walks). A pointer press, the window losing the keys, a key of a word being composed or a repeat refused ends the hold; the let-go is never waited for, since a window
+   (data-enter-walks). A pointer press, the window losing the keys, a key of a word being composed (but an Escape, stopped above) or a repeat refused ends the hold; the let-go is never waited for, since a window
    without the keys never hears it. An Enter that ends a word being composed is the browser's alone, as Escape's is, above.
    A FRESH PRESS IS IN TWO HALVES: the page hears the key go down, then the browser does its own half (it says "keypress": Enter
    presses the button or makes the line, Space types itself) on whatever has the keys BY THEN. A box that saves and closes its window at the first half handed the second to
@@ -25,7 +25,7 @@ if (typeof window !== 'undefined') {
   window.addEventListener('blur', over)
   window.addEventListener('keydown', e => {
     first = null
-    /* (whatever its name: Windows' input methods call every key of a composition "Process") */
+    /* (whatever its name, but Escape, stopped above: Windows' input methods call every key of a composition "Process") */
     const composing = e.isComposing || e.keyCode === 229
     if (composing) over()
     if (e.key !== 'Enter' && e.key !== ' ') return
