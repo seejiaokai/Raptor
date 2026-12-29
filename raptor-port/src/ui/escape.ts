@@ -6,8 +6,8 @@ if (typeof window !== 'undefined') window.addEventListener('keydown', e => {
   e.stopImmediatePropagation()
   if (!composing) e.preventDefault()
 }, true)
-/* ONE ENTER, ONE PRESS (D4347, D4761, D287 (3), D3413: a question, and a save, each take a press of their own (the agent's reading); two blind designs, 28 Dec 26). The
-   browser repeats Enter's down while it is held, each repeat to whatever has the keys by then: Delete asked and answered itself, "Keep editing" went
+/* ONE ENTER, ONE PRESS (two blind designs, 28 Dec 26: a question, and a save, each take a press of their own, so that what D4347, D4761, D287 (3)
+   and D3413 ask is asked; none of them speaks of a held key). The browser repeats Enter's down while it is held, each repeat to whatever has the keys by then: Delete asked and answered itself, "Keep editing" went
    on to save. A repeat presses and saves nothing. Let through, the same Shift, Ctrl, Alt and Cmd down: where the press began and nothing took it, more
    lines in a long box, more spaces, more of the page; and Enter through the boxes that say they are walked by it, each naming the walk it belongs to
    (data-enter-walks). A pointer press, the window losing the keys or a repeat refused ends the hold; the let-go is never waited for, since a window

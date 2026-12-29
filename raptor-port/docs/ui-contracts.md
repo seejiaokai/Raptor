@@ -2408,7 +2408,7 @@ edit week now:
 ### One Enter, one press: a key held down is one press (D4347, D4761, D287 (3), D3413; 30 Dec 26)
 
 The browser says a key is pressed again and again while it is held, each time to whatever has the keys by then. So one long press of Enter asked
-"Delete?" and answered it, and "Keep editing" went on to save. The agent's reading of those rulings: a question, and a save, each take a press of their own.
+"Delete?" and answered it, and "Keep editing" went on to save. None of those rulings speaks of a held key; the design's own rule: a question, and a save, each take a press of their own.
 **The second key listener of `ui/escape.ts`, which `main.tsx` loads before any other file that hears a key, refuses
 a held Enter's or Space's repeat for the whole app: it presses nothing and saves nothing. A fresh press always works where it is made.** Three things go on while the
 key is held, the same Shift, Ctrl, Alt and Cmd still down:
