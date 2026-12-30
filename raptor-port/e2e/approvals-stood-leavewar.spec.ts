@@ -70,6 +70,29 @@ test('Approvals: Space held on "Approve all", Enter pressed there, Space let go 
   await page.keyboard.press(' '); await expect(page.locator('.appr-line'), 'a press of its own').toHaveCount(0)
 })
 
+/* A QUESTION OF "Approve all" IS THE ONE A PRESS BEGAN ON (step 8.4): held through Escape, a press is of a question that has gone */
+test('Approvals: the mouse held down on "Approve all" asking, Escape, the mouse let go there: it asks nothing afresh, and one Enter on it later only asks (D4416, D4062)', async ({ page }) => {
+  test.skip(isPhone(), 'a PC\'s mouse and keyboard')
+  await approvals(page); const both = await lines(page), was = await saved(page), all = page.locator(T('appr-approve-all'))
+  await all.focus(); await page.keyboard.press('Enter'); await expect(all).toHaveClass(/armed/); await page.waitForTimeout(900)
+  /* (its right end, where the button stands whichever words it wears) */
+  const b = (await all.boundingBox())!, p = { x: b.x + b.width - 12, y: b.y + b.height / 2 }
+  await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.waitForTimeout(100); await page.keyboard.press('Escape'); await expect(all).not.toHaveClass(/armed/)
+  expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('button')?.getAttribute('data-testid'), p), 'the premise: that very button is under the mouse').toBe('appr-approve-all')
+  await page.waitForTimeout(200); await page.mouse.up(); await page.waitForTimeout(300); await expect(all, 'the mouse let go').not.toHaveClass(/armed/)
+  await page.waitForTimeout(800); await all.focus(); await page.keyboard.press('Enter'); await expect(all).toHaveClass(/armed/); await page.waitForTimeout(300)
+  expect(await lines(page)).toEqual(both); expect(await saved(page)).toBe(was)
+})
+test('Approvals: Space held down on "Approve all" asking, Escape, Enter asks again, Space let go 0.8 s later: it approves nothing; a press of its own does (D4416, D4062)', async ({ page }) => {
+  test.skip(isPhone(), 'a PC\'s keyboard')
+  await approvals(page); const both = await lines(page), was = await saved(page), all = page.locator(T('appr-approve-all'))
+  await all.focus(); await page.keyboard.press('Enter'); await expect(all).toHaveClass(/armed/); await page.waitForTimeout(900)
+  await page.keyboard.down(' '); await page.waitForTimeout(100); await page.keyboard.press('Escape'); await expect(all).not.toHaveClass(/armed/)
+  await page.keyboard.press('Enter'); await expect(all).toHaveClass(/armed/); await page.waitForTimeout(800); await page.keyboard.up(' '); await page.waitForTimeout(300)
+  expect(await lines(page)).toEqual(both); expect(await saved(page)).toBe(was); await expect(all).toHaveClass(/armed/)
+  await page.keyboard.press(' '); await expect(page.locator('.appr-line'), 'a press of its own').toHaveCount(0)
+})
+
 /* ------------------------------------------------------------ a button that moves inside its line (7.2) ------------------------------------------------------------ */
 test('Approvals: the window widened till Approve stands where Refuse was, or Refuse where Approve was: a click 0.1 s later there decides nothing, one a second later does (D4799)', async ({ page }) => {
   /* (a phone's page grows so in a split screen, or a phone that folds) */

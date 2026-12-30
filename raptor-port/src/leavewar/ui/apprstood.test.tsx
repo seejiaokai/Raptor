@@ -39,8 +39,8 @@ afterEach(() => { resetAnswerTwin(); resetPresses(); cleanup(); setApprMode('off
 const at = <E extends Event>(e: E, made: number): E => Object.defineProperty(e, 'timeStamp', { value: 100_000 + made })
 const send = (el: EventTarget, e: Event) => { let went = true; act(() => { went = el.dispatchEvent(e) }); return went }
 let fingers = 10
-function finger(y = 300) {
-  const where = { bubbles: true, cancelable: true, isPrimary: true, button: 0, clientX: 200, clientY: y, pointerId: ++fingers, pointerType: 'touch' }
+function finger(y = 300, pointerType = 'touch') {
+  const where = { bubbles: true, cancelable: true, isPrimary: true, button: 0, clientX: 200, clientY: y, pointerId: ++fingers, pointerType }
   return {
     down: (el: Element, made = t) => send(el, at(new PointerEvent('pointerdown', where), made)),
     up: (el: Element, made = t) => send(el, at(new PointerEvent('pointerup', where), made)),
@@ -321,6 +321,43 @@ describe('a press ends on the button it began on, asking what it asked then, or 
     go(700); if (space) keyClick(all); expect(now()).toEqual(was); expect(all.classList.contains('armed')).toBe(true)
     if (key(all, ' ')) { go(80); keyClick(all) }
     expect(lines()).toHaveLength(0)
+  })
+})
+
+/* EACH ASKING OF "Approve all" IS A QUESTION OF ITS OWN (31 Dec 26; D4416, D4062): held through Escape, the mouse let go there asked afresh, so one Enter more approved
+   everything; and Space held through Escape and a new asking answered the new one */
+describe('a press belongs to the question of "Approve all" it began on', () => {
+  const all = () => id('appr-approve-all'), asks = () => all().classList.contains('armed'), byKey = (k: string) => { if (key(all(), k)) keyClick(all()) }
+  const asking = () => { open(); go(1000); const was = now(); byKey('Enter'); expect(asks()).toBe(true); go(900); return was }
+  for (const kind of ['mouse', 'touch']) {
+    it(`${kind === 'mouse' ? 'the mouse' : 'a finger'} held on it through Escape and let go there: it asks nothing afresh, and one Enter later only asks`, () => {
+      const was = asking(), f = finger(500, kind); f.down(all()); go(100); key(document.body, 'Escape'); expect(asks()).toBe(false)
+      go(200); f.up(all()); f.click(all()); expect([asks(), now()], 'let go').toEqual([false, was])
+      go(1000); byKey('Enter'); expect([asks(), now()]).toEqual([true, was])
+    })
+    it('…and through Escape and a new asking: it approves nothing, and the new question stands; a press of its own then approves', () => {
+      const was = asking(), f = finger(500, kind); f.down(all()); go(100); key(document.body, 'Escape'); go(100); byKey('Enter'); expect(asks()).toBe(true)
+      go(900); f.up(all()); f.click(all()); expect([asks(), now()]).toEqual([true, was])
+      byKey('Enter'); expect(lines()).toHaveLength(0)
+    })
+  }
+  it('…let go on what stands there once its words have gone back, a chip or "Pick dates…": nothing', () => {
+    const was = asking(), f = finger(500); f.down(all()); go(100); key(document.body, 'Escape'); go(100)
+    f.up(id('appr-pick')); f.click(id('appr-pick')); expect([maybe('appr-range'), asks(), now()]).toEqual([null, false, was])
+    go(1000); tap(id('appr-pick'), t, 100); expect(maybe('appr-range'), 'a press of its own').toBeTruthy()
+  })
+  it('Space held on it through Escape: let go, it asks nothing afresh', () => {
+    const was = asking(), space = key(all(), ' '); go(100); key(document.body, 'Escape'); go(200); if (space) keyClick(all()); expect([asks(), now()]).toEqual([false, was])
+  })
+  it('Space held on it through Escape and a new asking, let go 0.8 s later: it approves nothing, and the new question stands; a press of its own then approves', () => {
+    const was = asking(), space = key(all(), ' '); go(100); key(document.body, 'Escape'); go(100); byKey('Enter'); expect(asks()).toBe(true)
+    go(800); if (space) keyClick(all()); expect([asks(), now()]).toEqual([true, was])
+    if (key(all(), ' ')) { go(80); keyClick(all()) }
+    expect(lines()).toHaveLength(0)
+  })
+  it('a click whose landing the page never heard is judged as ever: it asks, and the next approves', () => {
+    open(); go(1000); const click = () => send(all(), at(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: 200, clientY: 500 }), t))
+    click(); expect(asks()).toBe(true); go(1100); click(); expect(lines()).toHaveLength(0)
   })
 })
 

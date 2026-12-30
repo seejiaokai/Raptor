@@ -12,7 +12,7 @@
 //
 // A PRESS IS AS OLD AS HIS FINGER. Each guarded thing keeps until when, and how many presses had gone down as it was set: a press counted by then, or begun before the
 // time was over, is refused on that thing however late it is heard, and on nothing else (ui/presses.ts). An ignored tap makes no wait longer.
-// A PRESS BELONGS TO THE DECISION IT BEGAN ON: it ends on that same button, asking what it asked then, or does nothing.
+// A PRESS BELONGS TO THE DECISION IT BEGAN ON: it ends on that same button, asking what it asked then, or does nothing. Each asking of "Approve all" is another.
 // A SECOND TAP WHERE THE FIRST PRESSED SOMETHING ELSE DECIDES NOTHING, with no list of what may have closed (D4795): a tap, or a mouse's double click, at the spot
 // of an earlier tap of his, anywhere in the app, that did something less than the same time ago and had not gone down on this line or button. A mouse's single
 // click, a tap elsewhere and one after a key, an ignored tap, a scroll or a touch that only stopped the page are his.
@@ -31,6 +31,8 @@ const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 
 type Spot = { x: number; y: number; at: number }
 /* a key's press: the button it went down on, and what that asked then */
 type Key = { button: Element; refused: boolean; what: string }
+/* a finger's or a mouse's press, as it went down: was it refused, and which question of "Approve all" was it on, if any? */
+type Landing = { refused: boolean; question: string }
 /* `until` on the time of day, `end` on the page's own clock: over once either says so, for a device may put its clock back, and every line then waited as long */
 type Guard = { until: number; end: number; before: number }
 type Focus = { column: string; index: number }
@@ -38,8 +40,8 @@ type Focus = { column: string; index: number }
  *  sliding is drawn short of where it stands, and slides on from there. `what`: its mark then */
 type Place = { left: number; top: number; sx: number; sy: number; drawn: number; what: string }
 
-/* what a press on this control would do now, by what is drawn: what its line would decide; of "Approve all", whether it asks or approves */
-const marked = (b: Element) => (b.matches('.appr-all') ? String(b.matches('.armed')) : b.closest<HTMLElement>(ROW)?.dataset.what ?? '')
+/* what a press on this control would do now, by the mark its own drawing wrote: what its line would decide; of "Approve all", which asking of its question ('': it asks nothing) */
+const marked = (b: Element) => b.closest<HTMLElement>(STANDS)?.dataset.what ?? ''
 
 /* was this press at the spot of one that had just pressed something else: 32 px round it, or anywhere on the small button that one went down on? `keyed`: how many
    presses had gone down at his last key, for a tap after a key is no second one */
@@ -153,7 +155,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
   useLayoutEffect(() => {
     const el = page.current
     if (!shown || !el) return
-    const refusedDown = new WeakSet<Press>()
+    const landed = new WeakMap<Press, Landing>()
     /* each key's own press: a second key lends the first nothing. An Enter's click comes with it or never; Space acts at its lift */
     let enter: Key | null = null, space: Key | null = null, keyed = 0
     /* HIS OWN SCROLL: a finger the browser took, a mouse on a scroll bar, and for a moment after each (`hand`) */
@@ -184,10 +186,9 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       if (e.isPrimary !== false && finger) { finger = false; more() }
       bar = e.pointerType === 'mouse' && on instanceof Element && (on === document.documentElement || on.matches('.appr-scroll'))
       lookNow()
-      const press = pressOf(e)
-      if (!press || !start(e)?.refused) return
-      refusedDown.add(press)
-      stop(e)
+      const press = pressOf(e), at = start(e)
+      if (press) landed.set(press, { refused: !!at?.refused, question: at?.button.matches('.appr-all') ? at.what : '' })
+      if (press && at?.refused) stop(e)
     }
     function onKey(e: KeyboardEvent) {
       bar = false
@@ -218,7 +219,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     }
     function judge(e: MouseEvent) {
       lookNow()
-      const p = start(e), press = pressOf(e), key = e.detail === 0 ? enter ?? space : null
+      const p = start(e), press = pressOf(e), landing = press && landed.get(press), key = e.detail === 0 ? enter ?? space : null
       if (key && key === enter) enter = null
       else if (key) space = null
       /* a press begun on the note's Undo ends on that same button or does nothing: the note may go, or be replaced, while it is held. So does one begun on a
@@ -227,7 +228,9 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       const began = key ? key.button : press?.path.find(n => n.matches('button'))
       const other = !!p?.button.matches(controls) && !(previous.current.picking && p.button.closest(ROW)) && (!!key || !!began?.matches(controls))
       const elsewhere = !!began && began !== p?.button && (other || began.matches('.appr-undo'))
-      const refused = (key ? key.refused || (!!p && key.what !== p.what) : !!press && refusedDown.has(press)) || elsewhere
+      /* (nor does one begun on a question of "Approve all" answer another, or ask afresh once that one is taken back) */
+      const asked = key ? key.what : landing?.question
+      const refused = !!(key ?? landing)?.refused || (!!p && !!(key ?? asked) && asked !== p.what) || elsewhere
       const on = e.target instanceof Element ? e.target.closest(ROW) ?? e.target.closest('.appr-all.armed') : null
       if (press && on && el!.contains(on) && (isFinger(press) || e.detail >= 2) && secondOf(press, on, keyed)) { ignore(e); return stop(e) }
       if (!p) { if (refused) ignore(e); return }

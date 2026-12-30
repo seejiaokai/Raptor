@@ -2267,7 +2267,8 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   and papers (`data-what`, by its own drawing); a balance, a ring or a decision on another line changes none. **Nor has a button that
   stands elsewhere in its line** (D4799: a PC's window widened till Approve stood where Refuse had been): each is remembered by its place inside the line, which neither the slide nor a scroll
   changes, and waits by itself; a creep of less than a pixel a step adds up, the line's too. **A press belongs to the decision it began on**: it ends on that same button,
-  asking what it asked then, or decides nothing, a finger's, a mouse's or a key's, and a second key pressed meanwhile lends the first nothing. What did
+  asking what it asked then, or decides nothing, a finger's, a mouse's or a key's, and a second key pressed meanwhile lends the first nothing. Each asking of "Approve all" is a question of its
+  own (its `data-what`): a press held on it through Escape asks nothing afresh as it is let go, nor answers a question asked since. What did
   not move is his at once (D262): the lines above one he decides, a line after his own scroll, the chips, "Pick dates…" and the bell. The lit chip pressed again leaves the
   list as it is: a PC's stays where he scrolled it, a phone keeps a month's dimmed button (D4091); only an "Approve all" that is asking stops (D1420). The note's Undo takes itself away: its second
   tap presses nothing at that spot. A line's button the note had covered waits the same time once the note has gone, by its clock or any road: he reached for Undo, and it stood there unseen. The wait is over once the time of day or the page's own clock says so: a device's clock put back holds no line. `leavewar/ui/apprmotion.ts`. Pins: `leavewar/ui/apprstood.test.tsx`, `leavewar/latetap-comes.test.tsx`, `e2e/leavewar.spec.ts`

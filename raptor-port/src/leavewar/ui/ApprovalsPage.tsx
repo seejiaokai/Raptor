@@ -192,7 +192,9 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     document.addEventListener('click', click, true)
     return () => { document.removeEventListener('click', click, true); offEsc() }
   }, [picking])
-  const [armed, setArmed] = useState<string | null>(null)
+  /* "Approve all" asking: for which requests, and which asking it is, counted, for a press answers only the one it began on (apprmotion.ts) */
+  const [armed, setArmed] = useState<{ sig: string; n: number } | null>(null)
+  const asked = useRef(0)
   /* ANOTHER PERIOD STARTS THE PICK AFRESH (the D1444 read's F2): the rows already start afresh with the period (D1421), but the
      filter did not — "+2 in JAN - DEC 27 ›" with Feb picked opened the other period on the old Feb ("Nothing here for these
      dates", no chip lit, Approve all 0). The filter, the date picker and an armed Approve all go with the period. */
@@ -372,7 +374,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   useLayoutEffect(() => { calendarGone() }, [picking])
   const toApprove = shownRows
   const sig = coverage(shownRows.map(r => r.line))
-  const isArmed = armed !== null && armed === sig && shownRows.length > 0
+  const isArmed = armed !== null && armed.sig === sig && shownRows.length > 0
   if (armed !== null && !isArmed) setArmed(null)
 
   const motion = useListMotion(pageRef, shown, periodId, filter, picking, () => setArmed(null))
@@ -399,7 +401,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     // Check every command, including two changes reversed before React paints.
     if (armed === null && !blocked.size) return
     const lines = currentLines()
-    if (armed !== null && coverage(lines.filter(l => inFilter(l, filter, seen, mePid))) !== armed) setArmed(null)
+    if (armed !== null && coverage(lines.filter(l => inFilter(l, filter, seen, mePid))) !== armed.sig) setArmed(null)
     if (blocked.size) {
       const byKey = new Map(lines.map(l => [l.key, l]))
       const changed = [...blocked].filter(([key, reason]) => JSON.stringify(byKey.get(key)) !== reason.contents)
@@ -461,7 +463,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   const approveAll = (e: ButtonClick<HTMLButtonElement>) => {
     if (!isArmed) {
       motion.pressed(e.nativeEvent)
-      setArmed(sig)
+      setArmed({ sig, n: ++asked.current })
       return
     }
     apply(toApprove, 'approved', e)
@@ -543,7 +545,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
       <button ref={pickBtn} type="button" className={`appr-f${filter.kind === 'range' ? ' on' : ''}`} data-testid="appr-pick" aria-expanded={picking}
         onClick={() => setPicking(v => !v)}>{filter.kind === 'range' ? rangeWords(filter.from, filter.to) : 'Pick dates…'}</button>
       <span className="appr-spring" />
-      <button ref={allButton} type="button" className={`appr-all${isArmed ? ' armed' : ''}`} data-testid="appr-approve-all" disabled={!toApprove.length}
+      <button ref={allButton} type="button" className={`appr-all${isArmed ? ' armed' : ''}`} data-testid="appr-approve-all" data-what={isArmed ? armed.n : undefined} disabled={!toApprove.length}
         aria-live="polite" onClick={approveAll}>{isArmed ? `Approve ${toApprove.length} — tap again` : `Approve all ${toApprove.length}`}</button>
     </div>
   )
