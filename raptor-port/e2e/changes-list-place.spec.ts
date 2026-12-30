@@ -265,7 +265,11 @@ for (const phone of [false, true]) test.describe(`the changes window's list whil
     const was = await words()
     expect(was.y < 0 && was.foot > 0, `the premise: nothing but the remark is in sight, ${JSON.stringify(was)}`).toBe(true)
     if (by === 'Item') expect(was.alone, 'the premise: its flight changed once').toBe(true)
-    await text(fr.replace(/^fr:/, 'ff:'), '1111'); await page.waitForTimeout(250)
+    /* its take-off, a box of the flight a person types in; the list says so on a line of its own */
+    const to = fr.replace(/^fr:/, 'ff:').replace(/\.\d+$/, '.to'), lines = () => page.locator('.chgwin .cw-l').count(), before = await lines()
+    await text(to, '11:11'); await page.waitForTimeout(250)
+    expect(await page.evaluate(k => (window as any).txtGet(k), to), 'the premise: the take-off was typed').toBe('11:11')
+    expect(await lines(), 'the premise: one line more').toBe(before + 1)
     const now = await words()
     if (by === 'Item') expect(now.alone, 'the premise: a heading and its lines now').toBe(false)
     expect(Math.abs(now.y - was.y), `the remark from ${was.y} to ${now.y}`).toBeLessThanOrEqual(1)
