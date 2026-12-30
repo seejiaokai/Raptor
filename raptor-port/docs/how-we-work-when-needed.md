@@ -213,7 +213,7 @@ In this section "the guide" is the design guide, `raptor-port/docs/design-practi
 
 ### Closing a job: the counts
 
-- That shorter print's lines: live or not; GitHub's checks; if a separate helper checked the plan against his rulings, and after how many lines of code; which rule pages and sections the job called for were opened or not, by the record of files opened, not the chat's word; that the rest is the chat's word. Job titles only for several jobs; "This PC" only if work could be lost. The chat's own lines stay [D4861].
+- Shorter print, not built ([PRINT-RULES-OPENED]): live or not; GitHub's checks; if a separate helper checked the plan against his rulings, and after how many lines of code; which rule pages and sections the job called for were opened or not, by the record of files opened, not the chat's word; that the rest is the chat's word. Job titles only for several jobs; "This PC" only if work could be lost. The chat's own lines stay [D4861].
 - As each job closes, the host records separately for each reader and the walk which of its finds the host reproduced, how many of those it alone found and its cost in tokens if known – no end date, changing no reader or read [D4122, D4341].
 - For each job the host names the plan writer and helpers, records each helper's role and what it alone added, and traces each later fault to the build or to the part of the plan that caused it - no end date, comparing only jobs of equal risk and changing no planner, helper, reader or read [D4123].
 - Every fault he found that a check missed becomes a case in the code reader's test set; a changed reader is scored on it and kept only if it catches as many [D1410].

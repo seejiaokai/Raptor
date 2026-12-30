@@ -33,17 +33,15 @@ Many rules in force stand only in `raptor-port/docs/how-we-work-when-needed.md`.
 
 ## Records
 
-When-needed guide: §The rules diet and §Recording or changing a ruling.
-
 - Check all his messages for missed rulings before the first closing save, done report or handoff, then only new messages [D4058].
 - Records state the decision, not the transcript: his words only where the exact words matter, otherwise one line, the date and a pointer; a condensed record never changes what the original meant [D14, D138, D141, D390, D1735].
 - Every rule written anywhere is concise and clear, in few words [D1987].
 - For where to keep a choice about one screen's look, see `record-decisions.md` §The rule. For what to read first, see `doc-structure.md` §What a chat reads, and when [D3241, D3243, D1941, D3397, D3434, D3441, D4065].
-- Each ruling's full row is kept whole in `.claude/decisions-full/`, searched, never loaded, and opened before acting on a ruling's detail or asking him about it [D390, D1735]. The repo reads by relevance — a small general layer every chat, each area by itself — and keeps itself tidy, each new fact to its one home, what is finished leaving for an archive [D140, D141].
+- The repo reads by relevance — a small general layer every chat, each area by itself — and keeps itself tidy, each new fact to its one home, what is finished leaving for an archive [D140, D141].
 - A rulings page states his standing rules and likes, and what a fresh model would get wrong untold. Built detail lives in the app and its tests, his words and the readings in the full rows. A new ruling rewrites the old line [D1941].
 - What a chat loads at its start is trimmed, never anything a job reads (D68, D4060) — the bug-check order, the design guide and the ripple map read by section from checklists naming when: the every-chat rulings a later one restates in full are archived, the screen-design rulings load only for screen work, the Codex guide is short; after an hour away from a chat past about 30% full, the agent suggests a fresh chat from the handoff [D1554, D1735].
 - A converted rulings page stays under the size of the one-line list it replaced: its size limit is a hard limit, which the agent raises without asking him (How we work's only after making room) whenever a line needs the room, a rules diet step included, never ahead, each raise named in the report, with what a diet step rewrites or shortens; a page is tightened in wording, never by dropping a rule [D1932, D3275, D3322, D3601, D4502, D3603, D3608, D1941, D141, D390, D1735].
-- Of the diet, in every chat: a step that only rewrites or shortens his rulings (the pages and their full rows) goes live without his "merge live" — the agent merges it once green and its blind reads find no meaning changed, and tells him what it rewrote or shortened; one that touches a rule file still waits for his "merge live" [D3603, D3608].
+- Of the rules diet, in every chat: a step that only rewrites or shortens his rulings (the pages and their full rows) goes live without his "merge live" — the agent merges it once green and its blind reads find no meaning changed, and tells him what it rewrote or shortened; one that touches a rule file still waits for his "merge live" [D3603, D3608].
 - Of the diet's reads, in every chat: a step that rewrites, shortens or summarises a rule is read by one fresh Opus that did not write it, for any change of meaning, and never goes on without it; text moved whole keeps one fresh Opus reader, and moved out of a working guide Astra reads it too [D4349, D1738, D1739, D1761, D1763].
 - Also of it: the scheduler's rulings stay one file [D611, D802, D976, D1944]; switching off one of his own settings stays his, and the skill-notes short form stands in for the full skill [D969, D976, D1740, D4391]; a Leave War job opens the scheduler's or People & accounts' page by hand before changing what either governs, nothing a job must read cut [D1949, D1960, D68, D4060, D1735, D1973]; the skills written here and the design guide are tightened with no rule dropped, outside skills as brought in [D1975, D1976, D1978, D1979, D1982].
 
@@ -104,7 +102,7 @@ When-needed guide: §The rules diet and §Recording or changing a ruling.
 ### A fault he finds, and the closing report
 - A fault he finds that a walk missed: the same day, as `.claude/rules/bug-check.md` §A fault he finds that the walk missed says. Any fault or finding that can cause harm only in parts of the web build that go at the move to the database on Microsoft's platform: no fix, no check, marked accepted with its reason where it is recorded. Still fix what would cause harm after the move [D4057, D4182].
 - Every closing report must say plainly under `Not checked:` what was not tested or looked at and why. The following are the agent's readings. Name gaps a person could meet. Leave out unrelated gaps. If none remain, say so and name what was covered. Claim only what the checks show [D4301].
-- A closing report's printed check is short, only what he can act on. It shows only when the report says a job is ready for his look or live, never on a progress message. Not built, today's print stands: [PRINT-RULES-OPENED]; its lines: §Readers and checks [D4861, D4643, D4647, D4301].
+- A closing report's printed check is short, only what he can act on. It shows only when the report says a job is ready for his look or live, never on a progress message. Not built, today's print stands: [PRINT-RULES-OPENED]; the shorter one's lines: §Readers and checks [D4861, D4643, D4647, D4301].
 
 ## Secrets and the repo
 

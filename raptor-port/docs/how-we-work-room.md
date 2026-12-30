@@ -45,7 +45,7 @@ never needs his yes.
 | Any other section | 6,000 |
 | §The rules diet | 16,500 |
 | §The platform and the database | 14,650 |
-| §Readers and checks | 10,115 |
+| §Readers and checks | 10,133 |
 | §Order of work | 16,700 |
 | §Multi-squadron reads and one-offs | 10,654 |
 | §Mock-ups and question pages | 7,200 |
@@ -53,7 +53,7 @@ never needs his yes.
 A figure goes up, or held room is taken, only with this line rewritten in the same change: the date, what was tidied or
 which job's lines came in, and who compared before and after.
 
-**Last tidied:** 31 Dec 26 (chat 683, again), as D4870's lines came in from `main` beside D4861's, the page 306 bytes over: D4861's line on what the shorter print shows, needed only by the job that builds it, moved word for word to §Readers and checks, that figure raised by its size alone; three phrases there shortened. Compared before and after by a fresh Opus.
+**Last tidied:** 31 Dec 26 (chat 683, again), as D4870's lines came in from `main` beside D4861's, the page 306 bytes over: D4861's line on what the shorter print shows, needed only by the job that builds it, moved word for word to §Readers and checks, marked there as not built, that figure raised by its size; three phrases there shortened. On the page a pointer and half a line on the full rows, each said at the top of the page or in `doc-structure.md`, taken out. Compared before and after by a fresh Opus, which worded the mark and saw the two cuts.
 
 **Before that:** 31 Dec 26 (chats 679 and 683), for D4861's line: seven "When-needed guide" pointers and one sentence on walks, each said elsewhere on the page, taken out, and two lines that leaned on a pointer now name their section; no figure raised. Compared before and after by a fresh Opus.
 
