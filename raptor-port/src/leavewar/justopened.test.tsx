@@ -769,6 +769,39 @@ describe('a window closed over Approvals, its closing button tapped twice, decid
     await wait(1000); settings(); await wait(700); fireEvent.keyDown(document, { key: 'Escape' }); expect(maybe('settings-sheet')).toBeNull()
     tap(approve(), 340, 260); expect(waiting()).toBe(was - 2)
   })
+  /* THE DOCUMENT VIEWER CLOSED BY A TAP ON ITS DARK SURROUND (chat 666, 30 Dec 26; two readers; D4795: "every window closed over Approvals"). On a wide touch screen
+     the viewer is narrower than the list, and a line's Approve lies under the surround: tapped twice, the leave was decided. Its ✕ and Close had the cards' rule;
+     the surround is no part of its box, and the viewer told nobody that it had gone */
+  it('the document viewer closed by a tap on its dark surround, a line\'s Approve under it: that spot tapped again at 0.15 s decides nothing; at 0.65 s it does (D4795)', async () => {
+    await over(); papers(); expect(viewer(), 'it is up').toBeTruthy(); await wait(700)
+    const was = waiting()
+    tap(viewer()!, 340, 260); expect(viewer(), 'the first tap closes it').toBeFalsy(); expect(waiting(), '…and does no more').toBe(was)
+    await wait(150)
+    tap(approve(), 342, 262); expect(waiting(), 'the same spot again').toBe(was)
+    await wait(500)
+    tap(approve(), 342, 262); expect(waiting(), 'a tap of his own').toBe(was - 1)
+  })
+  it('…nor with the second finger down on the surround before the page hears the first tap\'s click; and a tap elsewhere on the list at once is his (D262)', async () => {
+    await over(); papers(); await wait(700)
+    const was = waiting(), one = finger(340, 260), two = finger(342, 262), on = viewer()!
+    one.down(on); one.lift(on); pass(120); two.down(on); two.lift(on)
+    pass(400); one.click(on); expect(viewer()).toBeFalsy()
+    two.click(approve()); expect(waiting(), 'the second finger').toBe(was)
+    tap(approve(), 342, 420); expect(waiting(), 'elsewhere').toBe(was - 1)
+  })
+  /* MY LEAVE CLOSED OVER THE CALENDAR, WHICH STANDS OVER APPROVALS (a reader, the same day; D4795: "a tap at that same spot is ignored"): its ✕ over a date's button,
+     tapped twice, and the date went from day to night flying, saved. The Calendar is no part of the Leave War's page, so nothing of it was asked */
+  it('MY LEAVE closed over the Calendar that stands over Approvals, a date\'s button under its ✕: nothing at 0.15 s; the same tap at 0.65 s changes the date (D4795)', async () => {
+    vi.stubGlobal('matchMedia', (q: string) => ({ matches: /max-width: ?(820|1509|700)px/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }))
+    const D = '2026-01-06', saved = () => flyMonth(2026, 1)[D]!.cls, step = () => id(`days-step-${D}`)
+    await over(); act(() => openDays('2026-01-12')); expect(id('win-days')).toBeTruthy(); fireEvent.click(id('my-leave')); expect(id('person-window')).toBeTruthy(); await wait(700)
+    const was = saved()
+    tap(id('pw-close'), 200, 600); expect(maybe('person-window')).toBeNull(); expect(id('win-days'), 'the Calendar stands').toBeTruthy()
+    await wait(150)
+    tap(step(), 203, 602); expect(saved(), 'the second tap of the double tap').toBe(was)
+    await wait(500)
+    tap(step(), 203, 602); expect(saved(), 'a tap of his own').not.toBe(was)
+  })
   it('with "Pick dates…" up beneath the window, the one press takes both away, and the second presses nothing of the page: neither guard undoes the other', async () => {
     await over(); fireEvent.click(id('appr-pick')); expect(maybe('appr-range')).toBeTruthy(); fireEvent.click(id('my-leave')); await wait(700)
     const was = waiting()
@@ -813,6 +846,19 @@ describe('a form of the Calendar closed by a button of its own, tapped twice, pr
     cleanup(); act(() => setDaysWin(null)); await calendar(false); await every()
     tap(id('every-cancel'), 200, 600); await wait(150); tap(step(), 203, 602); expect(saved()).toBe(was)
     await wait(500); tap(step(), 203, 602); expect(saved()).not.toBe(was)
+  })
+  /* A WIDE BUTTON'S FAR END IS ANOTHER PLACE (the host's press, 30 Dec 26, 5 of 5; D4797 as read: "a tap elsewhere counts at once"). The whole box of the closing button
+     counted as the spot, meant for a ✕ 44 px wide: Cancel is 172 px wide, and a date 152 px from the tap, under its other end, was refused */
+  it('Cancel, 172 px wide, tapped at one end, and at once a date under its other end, 152 px away: that date changes; the spot of the tap itself is still ignored', async () => {
+    await calendar(); await every()
+    const wide = { left: 20, right: 192, top: 580, bottom: 620, width: 172, height: 40, x: 20, y: 580, toJSON() {} } as DOMRect
+    id('every-cancel').getBoundingClientRect = () => wide
+    let was = saved()
+    tap(id('every-cancel'), 30, 600); expect(maybe('win-every')).toBeNull(); await wait(150)
+    tap(step(), 182, 600); expect(saved(), 'the date under its other end').not.toBe(was); was = saved()
+    await wait(700); await every(); id('every-cancel').getBoundingClientRect = () => wide
+    tap(id('every-cancel'), 30, 600); await wait(150)
+    tap(step(), 44, 606); expect(saved(), 'where he tapped').toBe(was)
   })
   it('WHAT HE MEANS: a date elsewhere at once, a mouse\'s single click, a date after Escape, and the months stepped quickly', async () => {
     await calendar(); await every()

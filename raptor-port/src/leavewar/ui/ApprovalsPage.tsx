@@ -248,6 +248,16 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     const sc = scrollRef.current
     if (fits && sc) { sc.scrollTop = 0; sc.scrollLeft = 0 }
   }
+  const owed = useRef<{ top?: true; view?: string }>({})
+  /* a line of the list brought into view where it is out of it: under the pinned headings or the top bar, past the foot or the note */
+  function intoView(index: number) {
+    const sc = scrollRef.current
+    const el = sc?.querySelectorAll<HTMLElement>('.appr-line')[index]
+    if (!sc || !el) return
+    const top = (phone ? document.querySelector('.topbar') : sc.querySelector('.appr-cols'))?.getBoundingClientRect().bottom ?? 0
+    const bottom = Math.min(phone ? window.innerHeight : sc.getBoundingClientRect().bottom, noteTop(window.innerHeight) ?? Infinity)
+    if (!verticallyInView(el.getBoundingClientRect(), top, bottom)) el.scrollIntoView?.({ block: 'center', inline: 'nearest' })
+  }
   const [ring, setRing] = useState<{ keys: Set<string>; center: boolean } | null>(null)
   /* A blocked press changes no record. Keep its reason only for this exact request. */
   const [blocked, setBlocked] = useState(new Map<string, Blocked>())
@@ -329,22 +339,29 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     setArmed(null)
   }
   if (landing && !row && ring) setRing(null)
+  const landOn = useEffectEvent(intoView)
   useLayoutEffect(() => {
     if (!landing || (landing.switching && (filter.kind !== 'all' || picking))) return
     clearApprStep()
     if (!row) return
     const index = shownRows.indexOf(row)
     askApprRing({ personId: row.line.personId, date: row.line.from, stepKey: row.key })
-    /* (Undo by the keys, the calendar of "Pick dates…" still up: its line is outlined, and nothing is scrolled under him: D4794) */
-    if (picking) return
-    const sc = scrollRef.current
-    const el = sc?.querySelectorAll<HTMLElement>('.appr-line')[index]
-    if (!sc || !el) return
-    const top = (phone ? document.querySelector('.topbar') : sc.querySelector('.appr-cols'))?.getBoundingClientRect().bottom ?? 0
-    const bottom = Math.min(phone ? window.innerHeight : sc.getBoundingClientRect().bottom, noteTop(window.innerHeight) ?? Infinity)
-    const r = el.getBoundingClientRect()
-    if (!verticallyInView(r, top, bottom)) el.scrollIntoView?.({ block: 'center', inline: 'nearest' })
-  }, [landing, filter.kind, picking, row, shownRows, phone])
+    /* (Undo by the keys, the calendar of "Pick dates…" still up: its line is outlined, and nothing is scrolled under him: D4794. It is brought into
+       view once the calendar has closed, below: D4013) */
+    if (picking) { owed.current = { view: row.key }; return }
+    landOn(index)
+  }, [landing, filter.kind, picking, row, shownRows])
+  /* WHAT THE LIST IS OWED ONCE THE CALENDAR HAS CLOSED, the later ask of the two: its top, where a chip was pressed by the keys while it was up; or the
+     line an Undo brought back, while it is still outlined (D4013: "outlined in blue and brought into view"; the plan's check, 30 Dec 26: the line stayed
+     out of view). In this drawing, so before the lines are looked at where they stand (apprmotion.ts) */
+  const calendarGone = useEffectEvent(() => {
+    const { top, view } = owed.current
+    if (picking || (!top && !view)) return
+    owed.current = {}
+    if (top) listTop()
+    else if (ring?.keys.has(view!)) intoView(shownRows.findIndex(r => r.key === view))
+  })
+  useLayoutEffect(() => { calendarGone() }, [picking])
   const toApprove = shownRows
   const sig = coverage(shownRows.map(r => r.line))
   const isArmed = armed !== null && armed === sig && shownRows.length > 0
@@ -395,16 +412,18 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
      saying more stood above (on main the chips scrolled away with the page, so a new list always showed from its top).
      `keepPlace`: a range's first day pressed, the calendar still open — nothing moves under the finger (2 Sep 26); and where a chip is pressed by
      the keys while it is up, not before it closes (D4794). */
-  const topAsked = useRef(false)
+  /* THE CHIP ALREADY LIT, PRESSED AGAIN, LEAVES THE LIST AS IT IS (chat 666, 30 Dec 26; three readers): it asked for the list it has. It sent a PC's list
+     to its top, so "All" again and at once an Approve decided another man's leave (D4798); and on a phone it dropped a month's dimmed button, which
+     stays until he changes the filter (D4091). It still stops an "Approve all" that is asking, as it always did (D1420) */
   const setFilter = (f: Filter, keepPlace = false) => {
-    setFilterRaw(f); setArmed(null)
+    setArmed(null)
+    if (!keepPlace && JSON.stringify(f) === JSON.stringify(filter)) return
+    setFilterRaw(f)
     if (keepPlace) return
     setKeptMonths(pendingMonths)
-    if (pickRef.current) topAsked.current = true
+    if (pickRef.current) owed.current = { top: true }
     else listTop()
   }
-  const listTopIfAsked = useEffectEvent(() => { if (topAsked.current && !picking) { topAsked.current = false; listTop() } })
-  useLayoutEffect(() => { listTopIfAsked() }, [picking])
 
   const apply = (targets: Row[], to: Decision, e: ButtonClick<HTMLButtonElement>) => {
     const drawn = new Set(rowsRef.current)
@@ -599,10 +618,12 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
           {pickPop}{body}
         </div>
       </div>
+      {/* THE NOTE'S Undo TAKES ITSELF AWAY, and the list goes on under it: its second tap presses nothing there (`came`). The line it brings back, and
+          those that line pushes down, have not stood (apprmotion.ts); one that did not move, tapped elsewhere, is his at once (D262) */}
       {note && <div className="appr-note" data-testid="appr-note" key={note.step}>
         <span data-testid="appr-note-words">{note.words}</span>
         <button type="button" ref={undoButton} className="appr-undo" data-testid="appr-note-undo"
-          onClick={e => { motion.undoing(e.nativeEvent); takeNote() }}>Undo</button>
+          onClick={e => { came(); motion.pressed(e.nativeEvent); takeNote() }}>Undo</button>
       </div>}
     </section>
   )

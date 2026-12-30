@@ -60,7 +60,19 @@ const february = () => { const b = id('month-FEB'); let n = 0; b.addEventListene
 const day = () => id(`cell-${HIM}-2026-07-22`)
 const phone = () => { (window as any).matchMedia = (q: string) => ({ matches: /max-width: ?700px/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) }
 
+/* THE LINES HAVE A PLACE (chat 666, 30 Dec 26): a line decides only once it has stood where it stands (ui/apprmotion.ts), and jsdom lays nothing out. 60 apart,
+   under the calendar of "Pick dates…" while it is up: its going moves every one of them, as a browser shows */
+const unlaid = HTMLElement.prototype.getBoundingClientRect
+/* (no spy: the whole Leave War is drawn here, and a spy keeps every call it ever heard) */
+const laid = () => {
+  HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
+    if (!this.matches('.appr-line, .appr-aline')) return new DOMRect(0, 0, 0, 0)
+    return new DOMRect(0, 120 + (document.querySelector('.appr-pickpop') ? 320 : 0) + [...document.querySelectorAll('.appr-line, .appr-aline')].indexOf(this) * 60, 400, 60)
+  }
+}
+afterEach(() => { HTMLElement.prototype.getBoundingClientRect = unlaid })
 async function approvals() {
+  laid()
   expect(openDates('2026-07-01', '2026-07-31')).toBe('set')
   expect(setCell(HIM, TUE, 'LL')).toBe(true); go(1000)
   expect(setCell(HIM, THU, 'OL')).toBe(true); go(1000)
@@ -255,9 +267,13 @@ describe('"Decide it in Approvals ›" in the clash note, tapped twice', () => {
     go(200); tap(within(lines()[0]!).getByTestId('appr-approve')); expect([states(), steps()]).toEqual(was)
     go(600); tap(within(lines()[0]!).getByTestId('appr-approve')); expect(lines()).toHaveLength(1)
   })
-  it('WHAT HE MEANS: elsewhere on the page, at once', async () => {
-    await clash(); tap(id('clash-go-0')); go(200)
-    tap(within(lines()[0]!).getByTestId('appr-approve'), t, 200, 400); expect(lines()).toHaveLength(1)
+  /* THE OPPOSITE OF WHAT THIS HELD (chat 666, 30 Dec 26; it read "WHAT HE MEANS: elsewhere on the page, at once", and a tap 0.2 s after the link, elsewhere,
+     approved). The whole list has only just come: he could not have aimed at a line of it. His D4796, reading (2): "the lines wait also as Approvals
+     itself is opened"; D4036; two readers and the host's own press on the Approvals tab */
+  it('elsewhere on the page at 0.2 s decides nothing either: every line has just come (D4796); at 0.7 s it does', async () => {
+    await clash(); const was = [states(), steps()]; tap(id('clash-go-0')); go(200)
+    tap(within(lines()[0]!).getByTestId('appr-approve'), t, 200, 400); expect([states(), steps()]).toEqual(was)
+    go(500); tap(within(lines()[0]!).getByTestId('appr-approve'), t, 200, 400); expect(lines()).toHaveLength(1)
   })
 })
 

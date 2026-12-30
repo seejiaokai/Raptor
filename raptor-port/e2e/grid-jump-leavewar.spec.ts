@@ -149,6 +149,7 @@ test('on a phone a request’s dates pressed for a month not drawn yet: the grid
   await expect.poll(async () => (await firstInView(page)).startsWith(`${year}-10`) && (await drawnMonths(page)).length >= 4, { message: 'October in view and its runway drawn', timeout: 15000 }).toBe(true)
   await page.getByTestId('lw-tab-approvals').click()
   await expect(page.getByTestId('approvals-page')).toBeVisible()
+  await page.waitForTimeout(700)   /* (Approvals just opened: its lines decide once they have stood their split second, D4796, D4036; leavewar/ui/apprmotion.ts) */
   const there = await drawnMonths(page)
   /* the first request whose first day is in a month the hidden grid has not drawn; it is marked, so the press is timed */
   const day = await page.evaluate(({ year, there }) => {

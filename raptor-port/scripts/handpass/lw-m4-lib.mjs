@@ -87,6 +87,8 @@ export async function centre(page, sel) {
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
 }
 export async function press(w, sel, quickName = null) {
+  /* a line of Approvals a script has just scrolled into view decides nothing till it has stood there for its split second (D4036; leavewar/ui/apprmotion.ts) */
+  if (/appr-(line|approve"|refuse|dates|clip)/.test(sel)) { await centre(w.page, sel); await w.page.waitForTimeout(700) }
   const c = await centre(w.page, sel)
   /* the element at that point must be the control or inside it (a press that lands on something over it is a finding) */
   const ok = await w.page.evaluate(({ sel, x, y }) => { const e = document.querySelector(sel); const h = document.elementFromPoint(x, y); return !!e && !!h && (e === h || e.contains(h)) }, { sel, x: c.x, y: c.y })
@@ -138,7 +140,8 @@ export async function approveWhatIEnter(w, on) {
 export const pdfPath = (name = 'm4-form.pdf') => { const p = path.join(OUT, name); writeFileSync(p, '%PDF-1.4\n1 0 obj<</Type/Catalog>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n'); return p }
 
 /* Approvals */
-export async function openApprovals(w) { await press(w, T('lw-tab-approvals')); await w.page.waitForSelector(T('approvals-page'), { state: 'visible' }); await w.page.waitForTimeout(500) }
+/* (0.7 s: a line of Approvals decides only once it has stood where it stands for its split second, D4036, D4796; leavewar/ui/apprmotion.ts) */
+export async function openApprovals(w) { await press(w, T('lw-tab-approvals')); await w.page.waitForSelector(T('approvals-page'), { state: 'visible' }); await w.page.waitForTimeout(700) }
 export async function openGrid(w) { await press(w, T('lw-tab-grid')); await w.page.waitForTimeout(500) }
 export const tabCount = page => txt(page, T('lw-approvals-count'))
 /* every line on the Approvals page, read from what is drawn */

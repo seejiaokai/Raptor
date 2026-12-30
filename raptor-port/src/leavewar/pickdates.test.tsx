@@ -328,6 +328,8 @@ describe('a short page on a phone comes down the screen as the calendar goes', (
     go(200); tap(STRIP); expect(now()).toEqual(was)
     go(700); tap(STRIP); expect(lines()).toHaveLength(0)
   })
+  /* THE OPPOSITE OF WHAT ITS SECOND TAP HELD (30 Dec 26; it read "…and asking nothing yet, it only asks"). His D4794 as read, (2): at the same spot
+     nothing that came under the finger is pressed */
   it('…and asking nothing yet, the second tap does not make it ask; a later one does; and a chip that came, tapped elsewhere, is his at once (D262)', () => {
     page(); const was = open(); clamp = 100
     tap(STRIP); expect(cal()).toBeNull(); expect(all().contains(stands(...STRIP)), 'it stands under the finger now').toBe(true)
@@ -405,8 +407,9 @@ describe('a day tapped twice, the page coming down the screen under the finger: 
 })
 
 /* ============================================================ IT STAYS STILL WHILE IT IS OPEN ============================================================ */
-/* (jsdom lays nothing out, so nothing here can be SEEN to move: that is e2e/leavewar.spec.ts, D4794. Here: the space the page asks for, when it grows, that it is let go
-   in the drawing that takes the calendar away, and that a scroll asks nothing. The card, the calendar and the box are given the heights a browser would give them) */
+/* (jsdom lays nothing out, so nothing here can be SEEN to move: that is e2e/leavewar.spec.ts, D4794. Here: which ways the page says it scrolls, so that the stylesheet
+   keeps room that way (approvals.css, `[data-room]`), that it is let go in the drawing that takes the calendar away, what is made up over the calendar, and that a scroll
+   asks nothing. The calendar and what scrolls are given the sizes a browser would give them) */
 describe('the calendar stays still from its opening to its closing (D4794)', () => {
   let over = 0, reads = 0
   const card = () => document.querySelector<HTMLElement>('.appr-card')!, pop = () => document.querySelector<HTMLElement>('.appr-pickpop')
@@ -424,20 +427,46 @@ describe('the calendar stays still from its opening to its closing (D4794)', () 
   }
   /* 21 July holds a bid, 14 July none */
   const pick = (d: string) => fireEvent.click(id(`appr-range-day-${d}`)), july = () => { for (let i = 0; i < 6; i++) fireEvent.click(id('appr-range-next')) }
-  it('a phone: the card keeps the greatest height it has had, a list gone or grown under it, and lets go as the calendar goes', () => {
-    laidOut(); expect(card().style.minHeight).toBe('')
-    fireEvent.click(id('appr-pick')); expect(card().style.minHeight, 'two lines').toBe('520px')
-    july(); pick('2026-07-14'); expect(lines()).toHaveLength(0); expect(card().style.minHeight, 'none').toBe('520px')
-    act(() => { expect(setCell(HIM, '2026-07-14', 'LL')).toBe(true) }); expect(lines()).toHaveLength(1); expect(card().style.minHeight).toBe('520px')
-    fireEvent.click(id('appr-all'), { detail: 0 }); const n = document.querySelectorAll('.appr-line').length; expect(n).toBeGreaterThan(2)
-    expect(cal(), 'a chip by the keys leaves it up').toBeTruthy(); expect(card().style.minHeight, 'more lines than ever').toBe(`${400 + 60 * n}px`)
-    fireEvent.click(id('appr-pick')); expect(cal()).toBeNull(); expect(card().style.minHeight, 'let go').toBe('')
+  /* THE OPPOSITE OF WHAT THESE TWO HELD (chat 666, 30 Dec 26; D4794). They read "a phone: the card keeps the greatest height it has had" (its min-height, 520px) and
+     "a PC: the box goes on scrolling as far" (--appr-below, 420px): the length under the calendar kept by a sum, which let it move when the window grew taller, when
+     a PC's box had been scrolled sideways, and where there was nothing to scroll. Now the page only says which ways it scrolls, and the stylesheet keeps a
+     screen's length under the calendar, a screen's width beside it: the browser can then bring nothing down or across while the calendar is in sight */
+  const room = () => pop()?.getAttribute('data-room') ?? ''
+  const sized = (el: Element, tall: number, high: number, wide = 0, across = 0) => {
+    for (const [k, v] of Object.entries({ scrollHeight: tall, clientHeight: high, scrollWidth: wide, clientWidth: across })) Object.defineProperty(el, k, { configurable: true, get: () => v })
+    return () => { for (const k of ['scrollHeight', 'clientHeight', 'scrollWidth', 'clientWidth']) delete (el as unknown as Record<string, unknown>)[k] }
+  }
+  it('a phone whose page scrolls: room is kept under it while it is up, a list gone or grown, and let go as the calendar goes', () => {
+    laidOut(); const off = sized(document.documentElement, 1400, 800)
+    try {
+      fireEvent.click(id('appr-pick')); expect(room(), 'two lines').toBe('y'); expect(card().style.minHeight, 'no height is asked of the card').toBe('')
+      july(); pick('2026-07-14'); expect(lines()).toHaveLength(0); expect(room(), 'none').toBe('y')
+      act(() => { expect(setCell(HIM, '2026-07-14', 'LL')).toBe(true) }); expect(lines()).toHaveLength(1); expect(room()).toBe('y')
+      fireEvent.click(id('appr-pick')); expect(cal()).toBeNull(); off(); fireEvent.click(id('appr-pick'))
+      expect([!!cal(), room()], 'let go: opened again on a page that does not scroll, nothing is kept').toEqual([true, ''])
+    } finally { off() }
   })
-  it('a PC: the box goes on scrolling as far, and lets go', () => {
-    laidOut(true); const far = () => pop()!.style.getPropertyValue('--appr-below')
-    fireEvent.click(id('appr-pick')); expect(far()).toBe('420px'); expect(card().style.minHeight).toBe('')
-    july(); pick('2026-07-14'); expect(lines()).toHaveLength(0); expect(far()).toBe('420px')
-    fireEvent.click(id('appr-pick')); fireEvent.click(id('appr-pick')); expect(far(), 'opened again: from what is there now').toBe('300px')
+  it('…and a page that does not scroll is given none, so no scroll bar comes; until what is over the calendar grows, and the page must scroll', () => {
+    laidOut(); const off = sized(document.documentElement, 700, 800)
+    try {
+      fireEvent.click(id('appr-pick')); expect(room()).toBe('')
+      july(); pick('2026-07-14'); expect(room()).toBe('')
+      let had = 'never asked'
+      vi.mocked(window.scrollBy).mockImplementation(() => { had = room() })
+      over = 30; act(() => { window.dispatchEvent(new Event('resize')) })
+      expect([had, scrolled.mock.calls], 'room first, then the scroll').toEqual(['y', [[{ top: 30, behavior: 'instant' }]]])
+    } finally { off() }
+  })
+  it('a PC: the box says which ways it scrolls, sideways too where its lines are wider than it, and lets go', () => {
+    /* the lines wider than the box, and more of them than it shows */
+    laidOut(true); const box = id('appr-scroll'); let off = sized(box, 900, 600, 1128, 800)
+    try {
+      fireEvent.click(id('appr-pick')); expect(room()).toBe('yx'); expect(pop()!.style.getPropertyValue('--appr-below'), 'no length is asked').toBe('')
+      /* a date with no request: the wide table goes, and by what is drawn nothing would scroll */
+      off(); off = sized(box, 500, 600, 700, 800)
+      july(); pick('2026-07-14'); expect(lines()).toHaveLength(0); expect(room(), 'once said it stays, till the calendar goes').toBe('yx')
+      fireEvent.click(id('appr-pick')); fireEvent.click(id('appr-pick')); expect(room(), 'opened again: from what is there now').toBe('')
+    } finally { off() }
   })
   it('what is over it grown shorter leaves empty space over it; grown taller takes that first, then the page is scrolled by the rest', () => {
     laidOut(); fireEvent.click(id('appr-pick')); const again = () => act(() => { window.dispatchEvent(new Event('resize')) })
@@ -454,10 +483,10 @@ describe('the calendar stays still from its opening to its closing (D4794)', () 
     window.innerWidth = wide
   })
   it('another page of the app in front, this one kept behind it and laid out nowhere: a change made there scrolls nothing, and it is held as before when he is back', () => {
-    laidOut(); fireEvent.click(id('appr-pick')); const kept = card().style.minHeight, laid = vi.mocked(HTMLElement.prototype.getBoundingClientRect).getMockImplementation()!
+    laidOut(); fireEvent.click(id('appr-pick')); const kept = room(), laid = vi.mocked(HTMLElement.prototype.getBoundingClientRect).getMockImplementation()!
     vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(() => new DOMRect(0, 0, 0, 0))
     act(() => { expect(setCell(HIM, '2026-07-14', 'LL')).toBe(true); window.dispatchEvent(new Event('resize')) })
-    expect([card().style.minHeight, gap(), scrolled.mock.calls.length]).toEqual([kept, 0, 0])
+    expect([room(), gap(), scrolled.mock.calls.length]).toEqual([kept, 0, 0])
     vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(laid)
     over = -42; act(() => { window.dispatchEvent(new Event('resize')) }); expect(gap()).toBe(42)
   })
@@ -478,7 +507,8 @@ describe('the calendar stays still from its opening to its closing (D4794)', () 
    period> ›" stands over the chips) */
 it('A CHIP TAPPED TWICE, NO CALENDAR UP, presses nothing that came as the shorter list brought the page down; where nothing moved it is pressed as ever', () => {
   const on = (t: string) => id(t).getAttribute('aria-pressed') === 'true', JUL = [110, 78] as const
-  page(); tap(JUL); clamp = 42
+  /* (from "All": a month already lit, pressed again, draws nothing and brings nothing down) */
+  page(); fireEvent.click(id('appr-all')); go(1000); tap(JUL); clamp = 42
   expect(id('appr-new').contains(stands(...JUL)), 'another chip stands under the finger now').toBe(true)
   go(200); tap(JUL); expect([on('appr-m-2026-07'), on('appr-new')]).toEqual([true, false])
   go(700); tap(JUL); expect(on('appr-new'), 'a later tap is his own').toBe(true)

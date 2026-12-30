@@ -12,7 +12,7 @@ import { PAGES, ROUTES } from '../scripts/find-your-way/routes.mjs'
    A RED ONE: find out why. The change was meant → correct the route in scripts/find-your-way/routes.mjs and write the
    page again (`node scripts/find-your-way/page.mjs`). It was not → the app is what broke; fix the app. */
 
-type Step = { say: string; only?: 'desk' | 'phone'; tap?: string; type?: string; text?: string; pick?: string; option?: string | number; rest?: string }
+type Step = { say: string; only?: 'desk' | 'phone'; tap?: string; type?: string; text?: string; pick?: string; option?: string | number; rest?: string; stood?: boolean }
 type One = { see?: string; gone?: string; text?: string; chosen?: string }
 type Proof = One & { say: string; also?: One[] }
 type Route = { id: string; area: string; task: string; who: 'admin' | 'member'; start: string; after?: string; steps: Step[]; shows: Proof & { phone?: Proof } }
@@ -47,6 +47,8 @@ for (const { size, name, use } of SIZES) {
       else throw new Error(`the step "${s.say}" presses nothing`)
       /* a month jump on the Leave War is still correcting itself after the press; a day pressed then can be the wrong one */
       if (s.rest) await gridAtRest(page, s.rest)
+      /* Approvals just opened: its lines decide once they have stood their split second (D4796, D4036; leavewar/ui/apprmotion.ts) */
+      if (s.stood) await page.waitForTimeout(700)
     }
 
     /* what the screen says for one proof, waited for; `not` asks the opposite, for the moment before the last step */

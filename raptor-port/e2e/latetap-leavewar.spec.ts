@@ -69,6 +69,7 @@ async function approvals(page: Page) {
   await page.evaluate(() => { for (let d = 1; d <= 29; d += 2) (window as any).lwSetCell('bane', '2026-06-' + String(d).padStart(2, '0'), 'LL') })
   await page.locator(T('lw-tab-approvals')).click()
   await expect(page.locator(LINES).first()).toBeVisible()
+  await page.waitForTimeout(700)   /* (Approvals just opened: its lines decide once they have stood their split second, D4796, D4036; leavewar/ui/apprmotion.ts) */
   return page.locator(LINES).count()
 }
 

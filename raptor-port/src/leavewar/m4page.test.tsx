@@ -6,7 +6,7 @@
    17 the slim bar's count is the page's own (the period on view), as the header says it;
    14 "Pick dates…" closes on a press outside it and on Escape (a click-open popup closes on a click outside it, 4 Sep 26). */
 import { useSyncExternalStore } from 'react'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render as draw, screen, within } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { storeBackend, HOOKS } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
@@ -34,6 +34,12 @@ import { DayListSheet } from './ui/DayList'
 import { Matrix } from './ui/Matrix'
 import { SelectSheet } from './ui/SelectSheet'
 import { apprMode, askApprRing, setApprMode, subscribeLwNav } from './ui/lwnav'
+
+/* THE PAGE JUST DRAWN HAS STOOD ITS SPLIT SECOND BEFORE THE FIRST PRESS (chat 666, 30 Dec 26; D4796 as read: the lines wait as Approvals itself is opened,
+   and since that day they do). So every drawing here moves the day's clock on by it: what these tests ask comes after */
+/* (0.7 s: a press is asked when it BEGAN, by the page's own clock, which runs on a few ms here while the day's stands) */
+const stood = () => { vi.setSystemTime(Date.now() + 700) }
+const render: typeof draw = ((...a: Parameters<typeof draw>) => { const r = draw(...a); stood(); return r }) as typeof draw
 
 const mem: Record<string, string> = {}
 let PEOPLE0 = ''
@@ -101,8 +107,9 @@ describe('the leave behind an Approvals line', () => {
   const first = () => lines()[0]!
   const feb = (n: number) => lines().find(l => l.querySelector('.appr-dates')!.textContent!.includes(n + ' Feb'))!
   const click = (l: HTMLElement, name: string) => fireEvent.click(within(l).getByTestId('appr-' + name))
-  const undo = () => act(() => { expect(globalUndo().ok).toBe(true) })
-  const redo = () => act(() => { expect(globalRedo().ok).toBe(true) })
+  /* (the line an Undo or a Redo brings back has not stood, and decides nothing for its split second: ui/apprstood.test.tsx. What these tests ask comes after it) */
+  const undo = () => { act(() => { expect(globalUndo().ok).toBe(true) }); stood() }
+  const redo = () => { act(() => { expect(globalRedo().ok).toBe(true) }); stood() }
   const display = () => lines().map(l => ['dates', 'days', 'bal', 'avail .appr-n', 'ok', 'no'].map(s => l.querySelector('.appr-' + s)?.textContent))
   const approveAll = () => {
     fireEvent.click(screen.getByTestId('appr-approve-all'))
@@ -290,6 +297,7 @@ describe('the leave behind an Approvals line', () => {
         act(() => {
           expect(setCell('bane', cells[n - 9]!.date, 'LL', { docIds: ['left', 'right'], remarks: 'family' })).toBe(true)
         })
+        stood()   // (a line just come)
         click(feb(n), 'approve')
         expect(lines()).toHaveLength(0)
       }
@@ -476,6 +484,7 @@ describe('the leave behind an Approvals line', () => {
     show()
     approveAll()
     act(() => { expect(setCell('slash', MON, 'LL')).toBe(true) })
+    stood()   // (a line just come)
     otherDates()
     act(() => setBidState('bane', TUE, 'refused'))
     fireEvent.click(screen.getByTestId('appr-back'))
@@ -906,6 +915,7 @@ describe('the Approvals page’s rows', () => {
     fireEvent.pointerDown(within(first!).getByTestId('appr-approve'))
     expect(screen.queryByTestId('appr-range'), 'the press has landed: the calendar stands (the opposite of before, which closed it here)').not.toBeNull()
     await act(async () => { await new Promise(r => setTimeout(r, 1000)) })
+    vi.setSystemTime(Date.now() + 1000)   // (the day's clock with the page's: a line is asked when the press began)
     fireEvent.pointerUp(within(first!).getByTestId('appr-approve'))
     expect(screen.queryByTestId('appr-range'), 'lifted: it stands').not.toBeNull()
     fireEvent.click(within(second!).getByTestId('appr-approve'), { detail: 1 })

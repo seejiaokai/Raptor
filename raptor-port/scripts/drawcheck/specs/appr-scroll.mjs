@@ -37,7 +37,8 @@ async function signIn(page, origin, who) {
   await sleep(800)
 }
 const logout = async page => { await page.evaluate(() => document.querySelector('#logout')?.click()); await page.waitForSelector('#luser', { timeout: 15000 }) }
-const openApprovals = async page => { await page.locator(q('lw-tab-approvals')).first().click(); await page.waitForSelector(AP, { state: 'visible' }); await sleep(600) }
+/* (0.7 s: a line of Approvals decides only once it has stood where it stands for its split second, D4036, D4796; leavewar/ui/apprmotion.ts) */
+const openApprovals = async page => { await page.locator(q('lw-tab-approvals')).first().click(); await page.waitForSelector(AP, { state: 'visible' }); await sleep(700) }
 async function stage(page, origin) {
   await signIn(page, origin, 'admin')
   await openApprovals(page)
@@ -73,7 +74,8 @@ const scrolled = async (page, { origin }) => { const w = await stage(page, origi
    approved by the mouse at its own point, then the next pending request's dates; Back */
 async function decideAndOpen(page, origin) {
   const w = await stage(page, origin); if (w) return w
-  await setList(page, 230); await sleep(300)
+  /* (…and one a script has just scrolled has not stood: scrolled first, then 0.7 s, then pressed) */
+  await setList(page, 230); await sleep(700)
   const ok = await page.evaluate(([AP, SC]) => {
     const ls = [...document.querySelectorAll(`${AP} [data-testid^="appr-line-"]`)]
     const box = document.querySelector(SC).getBoundingClientRect()

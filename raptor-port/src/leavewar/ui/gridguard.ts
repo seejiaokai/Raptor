@@ -22,6 +22,7 @@ import { keysDown } from '../../ui/sheetfocus'
    holiday's (`.everywin`). */
 const WINDOW_PRESS = '.bidsheet, .evpeek, .lwday, .flypad, .umlist, .mv-banner, .appr-slim, .dayswin, .everywin'
 const SECOND_MS = 600, SHOW_MS = 450, SECOND_PX = 32
+const small = (r: DOMRect | undefined): DOMRect | null => (r && r.width <= 2 * SECOND_PX && r.height <= 2 * SECOND_PX ? r : null)
 /* WHAT ELSE A SECOND TAP NEVER PRESSES, BESIDE THE GRID: what stands under one window's closing button. One line a window: [the window, what may
    lie under its ✕]. THE CALENDAR'S (his D4791, 29 Dec 26: on a phone a quick double tap on that ✕ closed the Calendar and opened Settings, for ⚙ stands
    under it; the second tap does nothing): ANYTHING OF THE LEAVE WAR'S OWN PAGE, the month buttons too. On a phone the Calendar stands still while the
@@ -36,6 +37,10 @@ const SECOND_MS = 600, SHOW_MS = 450, SECOND_PX = 32
    alone, whatever it falls on (Sheet.tsx), so the second one, at that spot, decided the line there: `arm`, the last lines. Over Approvals only
    AFTER ONE OF THE CALENDAR'S OWN FORMS, ANYTHING OF THE CALENDAR TOO (the same walk: "Every Monday", its Cancel tapped twice, and 29 Dec beneath it turned
    to night flying, saved): D4791's "the second tap does nothing", of the window it came from.
+   AND OVER APPROVALS THE CALENDAR IS PART OF THAT SPOT (a reader, 30 Dec 26; `OVER`): it stands outside the Leave War's page, so MY LEAVE closed over it, its ✕
+   over a date's button and tapped twice, changed that date and saved it.
+   EVERY WINDOW CLOSED THERE, NOT THE WAR'S ALONE (D4795; two readers): the document viewer goes by a tap on its dark surround, which is no part of its box,
+   and told nobody; it now says that it has gone as the war's windows do (ui/DocViewer.tsx), and the press beside it is guarded at its own spot.
    AND THE PRESS, NOT ITS CLICK ALONE (a reader's find, 30 Dec 26; seen in Chromium): "does nothing" is more than the click. A browser's own mouse press, just
    before that click, gives a box the keys: over Balances the caret stood in a figure's box, on a phone with the keyboard up and the page moved; and held 0.2 s
    over the grid, that press began a pick of days. So under a window with a line here the second press is refused WHOLE as it lands (`secondPress`), by its own
@@ -43,21 +48,25 @@ const SECOND_MS = 600, SHOW_MS = 450, SECOND_PX = 32
    refused in what stands under it (`arm`). Judged by when it BEGAN: however long it is held, it is the second half of that double tap. On the
    grid, behind every other window, only the click is stopped, as it was */
 const PAGE = '#page-leavewar', approvalsUp = (): boolean => !!document.querySelector('.appr-page:not([hidden])')
+/* what a tap may fall on at the spot of a window closed over Approvals: the Leave War's page, and the Calendar with its forms where they stand over it */
+const OVER = `${PAGE}, .dayswin, .everywin`
 const UNDER: readonly (readonly [window: string, under: string])[] = [['.dayswin', PAGE], ['.everywin', '.dayswin']]
 const underOf = (box: Element | undefined): string | null => {
-  const own = box && UNDER.find(([w]) => box.matches(w))?.[1], all = box?.matches(WINDOW_PRESS) && approvalsUp() ? PAGE : null
+  const own = box && UNDER.find(([w]) => box.matches(w))?.[1], all = box?.matches(WINDOW_PRESS) && approvalsUp() ? OVER : null
   return own && all && own !== all ? `${own}, ${all}` : own ?? all
 }
 
 /* THE LAST CLICK HE MADE IN EACH WINDOW, press and click both inside it: what may be found to have closed it. `keys`: how many keys had gone down by then.
    `lay`: where the control he pressed lay, asked only of what UNDER names: a second tap towards the other edge of a 44 px ✕ is more
-   than 32 px from the first, and is still a tap on where that ✕ stood */
+   than 32 px from the first, and is still a tap on where that ✕ stood. ONLY OF A SMALL CONTROL (`small`), one a second tap reaches across both ways: a wide
+   button's far end is another place. "Every Monday", Cancel 172 px wide, tapped at one end, and at once a date under its other end, 152 px away, was
+   refused, though a tap elsewhere counts at once (D4797; the host's press, 30 Dec 26) */
 interface Act { box: Element; press: Press; click: MouseEvent; heard: number; keys: number; lay: DOMRect | null }
 let acts: Act[] = []
 /* the moment that runs: until when, how many presses had gone down as it began, and the press whose window went (none after "Show ›"), with that window.
    `beside`: he closed it by that press beside it */
 let moment: { until: number; before: number; from?: Press; box?: Element; lay?: DOMRect | null; beside?: true } | null = null
-const underNow = (): string | null => (moment?.beside ? (approvalsUp() ? PAGE : null) : underOf(moment?.box))
+const underNow = (): string | null => (moment?.beside ? (approvalsUp() ? OVER : null) : underOf(moment?.box))
 
 /** what goes now goes by no press of his: a scroll, a resize, a pinch, the top row's ask for the grid. An earlier click in it did not close it (the fix
  *  round's F1) */
@@ -119,7 +128,7 @@ export function watchGrid(): () => void {
   const note = (e: MouseEvent) => {
     const p = pressOf(e), box = e.target instanceof Element ? e.target.closest(WINDOW_PRESS) : null
     if (p && box && p.path.includes(box)) acts = [...acts.filter(a => a.box !== box).slice(-15),
-      { box, press: p, click: e, heard: performance.now(), keys: keysDown(), lay: underOf(box) ? controlAt(e.target)?.getBoundingClientRect() ?? null : null }]
+      { box, press: p, click: e, heard: performance.now(), keys: keysDown(), lay: underOf(box) ? small(controlAt(e.target)?.getBoundingClientRect()) : null }]
   }
   /* (heard after the record of presses has numbered the press: that file's listener is hung as it loads) */
   const down = (e: PointerEvent) => {

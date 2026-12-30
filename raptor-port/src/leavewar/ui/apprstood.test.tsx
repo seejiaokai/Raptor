@@ -1,0 +1,225 @@
+// @vitest-environment jsdom
+/* ON APPROVALS A LINE DECIDES ONLY ONCE IT HAS STOOD STILL (chat 666, 30 Dec 26; D4036, D4796, D4798, D4091, D4013, D262).
+   The lines' guard was armed from a list of occasions (the calendar gone, another period, a choice, a line slid up), and each round met one the list
+   lacked: the page just opened, an Undo bringing a line back, the lit chip sending the list to its top. Here the ONE FACT is held instead, whatever
+   moved the line: has it stood where it now stands on the screen, for the split second, before the press began? Only his own scroll does not move it.
+   jsdom lays nothing out, so the lines are given a place: 60 apart from 120 down, less what the list's box is scrolled, plus `shift` (something above
+   them grown, drawn by nobody here). One clock of the test's own moves the time of day and the page's together; every press carries when it was MADE. */
+import { useSyncExternalStore } from 'react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { signInAs, useMsqWorld } from '../../test-support/msq-world'
+import { resetAnswerTwin } from '../../ui/AskCard'
+import { resetPresses } from '../../ui/presses'
+import { globalUndo } from '../../undo'
+import { _timelineEntries } from '../../undo/timeline'
+import { setPage } from '../../state/view'
+import { recordsAt, setCell } from '../state/store'
+import { setLwOnScreen } from '../state/screen'
+import { ApprovalsPage, SlimBar } from './ApprovalsPage'
+import { apprMode, setApprMode, subscribeLwNav } from './lwnav'
+
+vi.setConfig({ testTimeout: 30000 })
+useMsqWorld()
+/* (days apart, so each is a request of its own: days side by side are one line) */
+const HIM = 'bane', MAR = '2026-03-10', TUE = '2026-07-21', THU = '2026-07-23', NEXT = '2026-07-28'
+const id = (t: string) => screen.getByTestId(t)
+const maybe = (t: string) => screen.queryByTestId(t)
+
+let t = 0, day0 = 0, shift = 0
+const go = (ms: number) => { t += ms; vi.setSystemTime(day0 + t) }
+beforeEach(() => {
+  t = 0; day0 = Date.now(); shift = 0
+  vi.spyOn(performance, 'now').mockImplementation(() => 100_000 + t)
+  signInAs('saber'); setLwOnScreen(true)
+})
+afterEach(() => { resetAnswerTwin(); resetPresses(); cleanup(); setApprMode('off'); setLwOnScreen(false); (window as { matchMedia?: unknown }).matchMedia = undefined })
+
+const at = <E extends Event>(e: E, made: number): E => Object.defineProperty(e, 'timeStamp', { value: 100_000 + made })
+const send = (el: EventTarget, e: Event) => { let went = true; act(() => { went = el.dispatchEvent(e) }); return went }
+let fingers = 10
+function finger(y = 300) {
+  const where = { bubbles: true, cancelable: true, isPrimary: true, button: 0, clientX: 200, clientY: y, pointerId: ++fingers, pointerType: 'touch' }
+  return {
+    down: (el: Element, made = t) => send(el, at(new PointerEvent('pointerdown', where), made)),
+    up: (el: Element, made = t) => send(el, at(new PointerEvent('pointerup', where), made)),
+    click: (el: Element, made = t) => send(el, at(new PointerEvent('click', { ...where, detail: 1 }), made)),
+    /* the browser takes the touch for a scroll */
+    taken: (el: Element) => send(el, at(new PointerEvent('pointercancel', where), t)),
+    gone: (el: Element) => send(el, at(Object.assign(new Event('touchend', { bubbles: true }), { touches: [] }), t)),
+  }
+}
+const tap = (el: Element, made = t, y = 300) => { const f = finger(y); f.down(el, made); f.up(el, made); f.click(el, made) }
+const key = (el: Element, k: string, init: KeyboardEventInit = {}) => send(el, at(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init }), t))
+
+function Visit() {
+  const mode = useSyncExternalStore(subscribeLwNav, apprMode, apprMode)
+  return <>{mode !== 'off' && <ApprovalsPage shown={mode === 'page'} />}{mode === 'bar' && <SlimBar />}</>
+}
+const lines = () => screen.queryAllByTestId(`appr-line-${HIM}`)
+const approve = (i: number) => within(lines()[i]!).getByTestId('appr-approve')
+const box = () => id('appr-scroll')
+const states = () => [MAR, TUE, THU, NEXT].map(d => recordsAt(HIM, d).map((r: any) => `${r.code} ${r.state}`).join())
+const steps = () => _timelineEntries().length
+const now = () => [states(), steps(), lines().length]
+const phone = () => { (window as any).matchMedia = (q: string) => ({ matches: /max-width: ?700px/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) }
+
+/* the lines' place on the screen */
+function laid() {
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+    const i = [...document.querySelectorAll('.appr-line')].indexOf(this), sc = maybe('appr-scroll')
+    return i < 0 ? new DOMRect(0, 0, 400, 0) : new DOMRect(-(sc?.scrollLeft ?? 0), 120 + shift + i * 60 - (sc?.scrollTop ?? 0), 400, 60)
+  })
+}
+/* his three bids of July, oldest first; `march`: one of March before them, the only one of that month. The page opened now, by nothing pressed */
+function open({ march = false } = {}) {
+  if (march) { expect(setCell(HIM, MAR, 'LL')).toBe(true); go(1000) }
+  for (const d of [TUE, THU, NEXT]) { expect(setCell(HIM, d, 'LL')).toBe(true); go(1000) }
+  laid(); setPage('leavewar'); act(() => setApprMode('page'))
+  render(<Visit />)
+  expect(lines()).toHaveLength(march ? 4 : 3)
+}
+/* the box scrolled to `top`: the browser says so a frame later */
+const scrolled = (top: number) => { box().scrollTop = top; send(box(), new Event('scroll')) }
+
+describe('a line decides only once it has stood where it stands, for the split second, before the press began', () => {
+  it('the page just opened: a tap at 0.2 s decides nothing, one at 0.6 s is his own (D4796, as Approvals itself is opened)', () => {
+    open(); const was = now()
+    go(200); tap(approve(1)); expect(now()).toEqual(was)
+    go(400); tap(approve(1)); expect(lines()).toHaveLength(2)
+  })
+  it('…and an ignored tap never makes the wait longer: tapped at 0.2 s and 0.4 s, the tap at 0.6 s still decides', () => {
+    open(); const was = now()
+    go(200); tap(approve(0)); go(200); tap(approve(0)); expect(now()).toEqual(was)
+    go(200); tap(approve(0)); expect(lines()).toHaveLength(2)
+  })
+  it('the top bar\'s Undo brings a line back: Approve there 0.3 s later decides nothing (the man just undone); the line above, which did not move, is his at once', () => {
+    open(); go(1000); tap(approve(1)); expect(lines()).toHaveLength(2)
+    go(1800); act(() => { expect(globalUndo().ok).toBe(true) }); expect(lines()).toHaveLength(3)
+    const was = now()
+    go(300); tap(approve(1)); expect(now(), 'the line come back').toEqual(was)
+    tap(approve(2)); expect(now(), 'the line it pushed down').toEqual(was)
+    tap(approve(0)); expect(lines(), 'the line above it').toHaveLength(2)
+  })
+  it('the list scrolled by the page itself, whatever did it: a tap 0.15 s later decides nothing, one at 0.6 s does', () => {
+    open(); go(1000); const was = now()
+    scrolled(120); go(150); tap(approve(2)); expect(now()).toEqual(was)
+    go(450); tap(approve(2)); expect(lines()).toHaveLength(2)
+  })
+  it('…and seen at the press itself where the browser has not yet said so', () => {
+    open(); go(1000); const was = now()
+    box().scrollTop = 120; go(150); tap(approve(2)); expect(now()).toEqual(was)
+    go(600); tap(approve(2)); expect(lines()).toHaveLength(2)
+  })
+  it('HIS OWN SCROLL IS NOT A MOVE: by the wheel, a line is his at once', () => {
+    open(); go(1000)
+    send(box(), new Event('wheel', { bubbles: true })); scrolled(60); go(16); scrolled(120); go(100)
+    tap(approve(2)); expect(lines()).toHaveLength(2)
+  })
+  it('…by a finger, and its coast after it is lifted', () => {
+    open(); go(1000); const f = finger(), on = approve(2)
+    f.down(on); go(60); f.taken(on); scrolled(40); go(300); scrolled(80); f.gone(on); go(16); scrolled(100); go(16); scrolled(120); go(100)
+    tap(approve(2)); expect(lines()).toHaveLength(2)
+  })
+  it('…by the keys', () => {
+    open(); go(1000)
+    key(box(), 'PageDown'); scrolled(120); go(100)
+    tap(approve(2)); expect(lines()).toHaveLength(2)
+  })
+  it('…but a scroll the page makes as he presses is the page\'s, though he scrolled a moment before', () => {
+    open(); go(1000); const was = now()
+    send(box(), new Event('wheel', { bubbles: true })); scrolled(120); go(100)
+    /* a press, and what it does sends the list to its top before the browser has said anything */
+    const f = finger(100), chip = id('appr-all'); f.down(chip); f.up(chip); box().scrollTop = 0; f.click(chip); send(box(), new Event('scroll'))
+    go(150); tap(approve(0)); expect(now()).toEqual(was)
+  })
+  it('…nor is a scroll of the page\'s heard only a moment after the list was drawn, though he had been scrolling just before he pressed', () => {
+    open(); go(1000); scrolled(120); go(1000)
+    send(box(), new Event('wheel', { bubbles: true })); scrolled(180); go(60)
+    tap(approve(2)); expect(lines()).toHaveLength(2)
+    /* the list is shorter, so the browser brings it down: an iPhone may say so in a later turn */
+    go(60); scrolled(60); go(100); const was = now()
+    tap(approve(0)); expect(now()).toEqual(was)
+    go(600); tap(approve(0)); expect(lines()).toHaveLength(1)
+  })
+  it('moved by something nobody here drew (what is above it grown): the tap decides nothing, whatever put the line there; then it is his', () => {
+    open(); go(1000); const was = now()
+    shift = 44; go(5000); tap(approve(0)); expect(now()).toEqual(was)
+    go(600); tap(approve(0)); expect(lines()).toHaveLength(2)
+  })
+  it('a finger already down on a line as the list was scrolled from under it decides nothing, however long it is held', () => {
+    open(); go(1000); const was = now(), f = finger()
+    f.down(approve(0)); go(100); scrolled(60); go(900); f.up(approve(1)); f.click(approve(1)); expect(now()).toEqual(was)
+  })
+  it('WHAT DID NOT MOVE IS HIS AT ONCE (D262): the lines above the one he decides, tapped one after another', () => {
+    open(); go(1000)
+    tap(approve(2)); go(150); tap(approve(1)); go(150); tap(approve(0)); expect(lines()).toHaveLength(0)
+  })
+  /* (the note lies over the list's foot, so a line that did not move may stand under its Undo: that button takes itself away, and its second tap presses
+     nothing at that spot, ApprovalsPage.tsx `came`; anywhere else such a line is his at once) */
+  it('the note\'s Undo tapped twice: the second tap, at that spot, decides nothing on a line that did not move; the same line tapped elsewhere at once is his', () => {
+    open(); go(1000); tap(approve(2)); go(1000); expect(lines()).toHaveLength(2)
+    tap(id('appr-note-undo'), t, 500); expect(lines()).toHaveLength(3); go(150)
+    const was = now()
+    tap(approve(0), t, 505); expect(now(), 'under the Undo that has gone').toEqual(was)
+    tap(approve(0), t, 300); expect(lines(), 'elsewhere').toHaveLength(2)
+  })
+})
+
+describe('the slide of the lines a decision moved', () => {
+  it('a second decision while they slide: they go on from where they are drawn, not from where they are laid', () => {
+    open(); go(1000); let off = 0
+    /* the last of his three: 60 up for each of the others decided, and drawn `off` short of its place while it slides */
+    const last = lines()[2]!, from: string[] = [], was = HTMLElement.prototype.animate
+    vi.stubGlobal('DOMMatrixReadOnly', class { m42: number; constructor(m: string) { this.m42 = Number(m) } })
+    const style = window.getComputedStyle.bind(window)
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el, p) => (el === last ? { transform: String(off) } as CSSStyleDeclaration : style(el, p)))
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) {
+      const i = [...document.querySelectorAll('.appr-line')].indexOf(this)
+      return i < 0 ? new DOMRect(0, 0, 400, 0) : new DOMRect(0, 120 + i * 60 + (this === last ? off : 0), 400, 60)
+    })
+    HTMLElement.prototype.animate = function (this: HTMLElement, k: any) { if (this === last) from.push(k[0].transform); return { playState: 'running', cancel() { off = 0 } } as unknown as Animation }
+    try {
+      tap(approve(1)); expect(from).toEqual(['translateY(60px)'])
+      off = 40; go(60); tap(approve(0)); expect(from).toEqual(['translateY(60px)', 'translateY(100px)'])
+    } finally { HTMLElement.prototype.animate = was; vi.unstubAllGlobals() }
+  })
+})
+
+describe('the chip already lit, pressed again, changes nothing in the list', () => {
+  it('a PC\'s list stays where he had scrolled it, and the line under his finger is still his own (D4798)', () => {
+    open(); go(1000); send(box(), new Event('wheel', { bubbles: true })); scrolled(120); go(1000)
+    tap(id('appr-all'), t, 100); expect(box().scrollTop).toBe(120)
+    go(150); const man = lines()[2]!; tap(approve(2)); expect(man.isConnected, 'that very line').toBe(false); expect(lines()).toHaveLength(2)
+  })
+  it('on a phone a month just emptied keeps its dimmed button (D4091)', () => {
+    phone(); open({ march: true }); go(1000)
+    tap(approve(0)); expect(lines()).toHaveLength(3); go(1000); expect(id('appr-m-2026-03').classList.contains('dim')).toBe(true)
+    tap(id('appr-all'), t, 100); expect(maybe('appr-m-2026-03'), 'All, lit, pressed again').toBeTruthy()
+  })
+  it('…and it still stops an "Approve all" that is asking (D1420), a PC\'s list left where he had scrolled it', () => {
+    open(); go(1000); send(box(), new Event('wheel', { bubbles: true })); scrolled(120); go(1000)
+    const all = id('appr-approve-all'); tap(all, t, 500); expect(all.classList.contains('armed')).toBe(true); go(1000)
+    tap(id('appr-all'), t, 100); expect([all.classList.contains('armed'), box().scrollTop]).toEqual([false, 120])
+    go(150); tap(approve(2)); expect(lines(), 'no line has moved').toHaveLength(2)
+  })
+})
+
+describe('an Undo by the keys with the calendar of "Pick dates…" up (D4013, D4794)', () => {
+  it('its line is outlined and nothing is scrolled under him; once the calendar has closed the line is brought into view', () => {
+    open(); go(1000); tap(approve(2)); go(1000); expect(lines()).toHaveLength(2)
+    const seen: Element[] = []
+    HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) { seen.push(this) }
+    try {
+      /* the lines stand out of sight, below the box */
+      vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) {
+        return this.matches('.appr-line') ? new DOMRect(0, 5000, 400, 60) : new DOMRect(0, 0, 400, this.matches('.appr-scroll') ? 600 : 0)
+      })
+      tap(id('appr-pick'), t, 100); go(1000); expect(maybe('appr-range')).toBeTruthy()
+      act(() => { expect(globalUndo().ok).toBe(true) }); expect(lines()).toHaveLength(3)
+      expect(lines()[2]!.classList.contains('lw-ring'), 'outlined').toBe(true); expect(seen, 'nothing scrolled while it is up').toEqual([])
+      key(id('appr-pick'), 'Escape'); expect(maybe('appr-range')).toBeNull()
+      expect(seen, 'brought into view').toEqual([lines()[2]])
+    } finally { delete (HTMLElement.prototype as { scrollIntoView?: unknown }).scrollIntoView }
+  })
+})

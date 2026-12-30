@@ -2218,31 +2218,45 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   a date elsewhere, a mouse's single click and a tap after a key are his at once. The same pins.
 - **A Leave War window closed over Approvals: the second tap at that spot presses nothing of the Leave War's page** (30 Dec 26; D4795, D4036, D4791). MY LEAVE's ✕ tapped twice
   with a line's Refuse under it refused that leave. Closed by a press inside it, or by a tap beside it, which on a phone goes to the window alone; the lines, the chips and the Leave
-  War's own top row alike (⚙, My leave, the tabs: a window may be dragged over them). `gridguard.ts underOf`, `arm`, every window of the war, the whole second press; a window with a shade, the
-  document viewer and a question card are held by the cards' rule too (`ui/AskCard.tsx eatAnswerTwin`). At once, as ever: the app's top bar (D1984), a tap elsewhere, a
+  War's own top row alike (⚙, My leave, the tabs: a window may be dragged over them), and the Calendar with its forms where they stand over that page (MY LEAVE's ✕ over a
+  date's button). `gridguard.ts underOf`, `OVER`, `arm`, every window of the war, the whole second press; a window with a shade, the
+  document viewer and a question card are held by the cards' rule too (`ui/AskCard.tsx eatAnswerTwin`), and the document viewer says that it has gone as the war's windows do
+  (`ui/DocViewer.tsx`: a tap on its dark surround is no part of its box). The whole box of the closing button counts as the spot only where it is small, a ✕
+  (`small`): a wide button's far end is elsewhere. At once, as ever: the app's top bar (D1984), a tap elsewhere, a
   mouse's single click, a tap after a key. On the grid's page ⚙ and My leave under a closing button are as they were. The same pins.
 - **The calendar of "Pick dates…" on Approvals goes at a pointer's CLICK outside it, never as the press lands** (30 Dec 26; D1421, D4036, D262, D4062, D4794). It
   holds the list down, so its going moves every line: closed at the landing, the click of that press fell on a line he had not pressed, and no way of finding
   that click held in every order of events. Inside is where the press went down (`presses.ts`), wherever its click falls. A press that makes no click closes
   nothing: a scroll, a long press on Android, the right button; so does a key's click, Escape aside. The click does its job on what stays where it is (the
-  top bar, a chip, "Approve all"); in the box the calendar shares with the list it only closes the calendar. Once it has gone, by anything, every line is
-  guarded for 0.6 s wherever he taps, and so is "Approve all" where it already asks for its second tap: on a phone a page scrolled further than it can be
-  without the calendar comes down the screen, that button with it (`leavewar/ui/apprmotion.ts`). Whatever else comes under the finger when the calendar goes
+  top bar, a chip, "Approve all"); in the box the calendar shares with the list it only closes the calendar. Once it has gone, by anything, every line has
+  moved, so none decides for 0.6 s wherever he taps, nor does "Approve all" where it already asks for its second tap and came down the screen with a phone's
+  page (the lines' one rule, below: `leavewar/ui/apprmotion.ts`). Whatever else comes under the finger when the calendar goes
   or a chip is pressed, a chip, another day, the other period's link, "Approve all", presses nothing for a second tap there within half a second; what did not move is his
   at once (`gridguard.ts eatSecondTap`, `usePicture`: what stood there as the press landed). While it is up no press decides a leave it did not go down on, though the browser gives it the click;
   a chip or a day it just missed is his. The bare strip at the calendar's right is outside it. Other popups that lie over the page still go at the pointer's
   down (docs/guide-full.md). Pins: `leavewar/pickdates.test.tsx`, `leavewar/latetap-comes.test.tsx`, `e2e/leavewar.spec.ts` ("with "Pick dates…" open", ""Pick dates…": a day pressed twice").
 - **That calendar stands still from its opening to its closing: only his own scroll moves it** (30 Dec 26; D4794). A first date made the list shorter, the page came down the
-  screen, and 19 Jan tapped twice picked 5 Jan. Under it the page keeps the greatest length it has had since the calendar opened, as empty space: the card's height on a
-  phone, the box's own scroll on a PC. What is over it (a row of chips more or less, "+n pending in …", the "Not saved" band) is made up the same way, by empty space or by
-  the scroll. So a second quick tap on another date is the other end. A chip or an Undo pressed by the keys leaves it up, and then scrolls nothing. A phone turned or a
-  window made wider or narrower lays all afresh, and it is held from there. Let go in the drawing that takes it away (`leavewar/ui/pickhold.ts`, one read a drawing, none on a
-  scroll). Pins: `e2e/leavewar.spec.ts` ("D4794": only a browser can see it move), `leavewar/pickdates.test.tsx` (the space, and that it goes).
+  screen, and 19 Jan tapped twice picked 5 Jan. TWO THINGS HOLD IT, neither asking what happened. (1) A browser brings a page down or across the screen only where it is
+  scrolled further than it now can be: so while the calendar is up, what it stands in can always be scrolled till the calendar is out of sight, a screen's length kept under
+  it and, on a PC whose box scrolls sideways, a screen's width beside it (`approvals.css`, `[data-room]`; said for each way only once the page scrolls that way, so no scroll bar
+  comes that was not there). Whatever got shorter or narrower, and however the window grew, nothing in sight is then brought down. (2) What is over it (a row of chips more or
+  less, "+n pending in …", the "Not saved" band) is made up by empty space above it or by the scroll, which (1) always leaves room for. So a second quick tap on another date is
+  the other end. A chip or an Undo pressed by the keys leaves it up, and then scrolls nothing: the list's top, or the line the Undo brought back (D4013), is given once it has
+  closed. A phone turned or a window made wider or narrower lays all afresh, and it is held from there. Let go in the drawing that takes it away (`leavewar/ui/pickhold.ts`,
+  one read a drawing, none on a scroll). Pins: `e2e/leavewar.spec.ts` ("D4794": only a browser can see it move), `leavewar/pickdates.test.tsx` (which ways it scrolls, and
+  that it lets go).
 - **A press that went down on the note "Approved … Undo", or "OIL granted, except to … Undo" over the grid, ends on that same note or does nothing**: the
   note goes by a clock, or the next takes its place, with a finger still on it (`leavewar/ui/apprnote.ts`). Pin: `leavewar/pickdates.test.tsx`.
-- **Another list come while Approvals is up is guarded whole for 0.6 s** (30 Dec 26; D4796, D4798, D4036), wherever he taps and whatever brought it: another period's or squadron's, by "+n pending in …",
-  View, the squadron's name or Undo; and the one after New, All or a month, by a press or a key. The chips, "Pick dates…" and the bell work at once; the lit chip pressed again changes no list, so nothing waits. A tap aimed at the list as it had stood approved a leave of the period just come. What is no line is his at once; "Approve all" only asks
-  (`leavewar/ui/apprmotion.ts`). Pins: `leavewar/latetap-comes.test.tsx`, `e2e/doubletap-more-leavewar.spec.ts`.
+- **On Approvals a line decides only once it has stood where it stands, for 0.6 s, before the press began** (30 Dec 26; D4036, D4796, D4798, D4794). One fact, asked of each
+  line and of "Approve all" while it asks for its second tap, and no list of what may have moved them: its place on the screen, looked at as the page is drawn, at a
+  resize and as each press or key lands, never on a scroll. A line new to the list, or found elsewhere on the screen because the page laid it elsewhere, has not stood (the page just
+  opened, a line slid up or pushed down, one an Undo brought back, the calendar gone); nor has one a scroll carried there, unless he scrolled: the wheel, a finger the browser took
+  for a scroll and its coast, the scroll keys, a scroll bar. Every other scroll is the page's, by whatever road. Another list (another period's or squadron's, by "+n pending in …",
+  View, the squadron's name or Undo; New, All or a month, by a press or a key; the page back from behind the grid) has no line that has stood, where they lie or not. What did
+  not move is his at once (D262): the lines above one he decides, a line after his own scroll, the chips, "Pick dates…" and the bell. The lit chip pressed again leaves the
+  list as it is: a PC's stays where he scrolled it, a phone keeps a month's dimmed button (D4091); only an "Approve all" that is asking stops (D1420). The note's Undo takes itself away: its second
+  tap presses nothing at that spot. `leavewar/ui/apprmotion.ts`. Pins: `leavewar/ui/apprstood.test.tsx`, `leavewar/latetap-comes.test.tsx`, `e2e/leavewar.spec.ts`
+  ("Approvals just opened", "the top bar's Undo", "the chip already lit", "his own scroll"), `e2e/doubletap-more-leavewar.spec.ts`.
 - **Where what he pressed takes itself away with no window closing** (a request's dates to the grid or a man's window,
   "+n pending in <the other period> ›", "Decide it in Approvals ›"), the second tap presses nothing at that place and one elsewhere is his at once: `leavewar/ui/gridguard.ts
   useCameUnderFinger`, called at the press. Never `guardShow`, which would drop his quick tap on another day (D262). A finger whose landing the app ate

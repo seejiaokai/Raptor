@@ -14,7 +14,7 @@
    The phone project only (an iPhone by touch), as the built guard's; Open for bidding is also driven at a tablet's width
    by touch, the one place its window leaves the grid under its ✕. */
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { afterItCame, afterTheMoment, busyAfterItGoes, busyAtThePress, busyBeforeTheClick, elevenCounters, fingerDoubleTap, fingerTap, lwRole, openLeaveWar, openManning, raptorRole, secondClickHeard, secondHeardFirst, secondTapMet, tapTrace, type SecondTap } from './app'
+import { afterItCame, afterTheMoment, busyAfterItGoes, busyAtThePress, busyBeforeTheClick, elevenCounters, fingerDoubleTap, fingerTap, lwRole, openLeaveWar, openManning, raptorRole, secondClickHeard, secondHeardFirst, secondTapMet, tapTrace, untickApprove, type SecondTap } from './app'
 
 const T = (id: string) => `[data-testid="${id}"]`
 const isPhone = () => test.info().project.name === 'lw-phone'
@@ -474,6 +474,7 @@ test('at a tablet\'s size, Escape from the number pad after a finger pressed a d
 test('the slim "Back to Approvals" bar\'s ✕, double-tapped: nothing opens behind it', async ({ page }) => {
   await page.locator(T('lw-tab-approvals')).tap()
   await expect(page.locator(T('approvals-page'))).toBeVisible()
+  await page.waitForTimeout(700)   /* (Approvals just opened: its lines decide once they have stood their split second, D4796, D4036; leavewar/ui/apprmotion.ts) */
   await page.locator(`${T('approvals-page')} ${T('appr-dates')}`).first().tap()
   await expect(page.locator(T('appr-slim'))).toBeVisible()
   await page.waitForTimeout(650)          // past the Approvals page's own going, so only the bar's bit is tested
@@ -623,7 +624,8 @@ test.describe('the Calendar window\'s ✕, the second press begun where it stood
    src/leavewar/justopened.test.tsx and latetap-comes.test.tsx). Each reached by pressing, and what is kept read again after the app is opened afresh. */
 test.describe('what is kept after a second quick tap', () => {
   const NO = '[data-testid="approvals-page"] .appr-no'
-  const approvals = async (page: Page) => { await page.locator(T('lw-tab-approvals')).first().tap(); await expect(page.locator(T('approvals-page'))).toBeVisible() }
+  /* (Approvals just opened: its lines decide once they have stood their split second, D4796, D4036; leavewar/ui/apprmotion.ts) */
+  const approvals = async (page: Page) => { await page.locator(T('lw-tab-approvals')).first().tap(); await expect(page.locator(T('approvals-page'))).toBeVisible(); await page.waitForTimeout(700) }
   const lines = (page: Page) => page.locator(`${T('approvals-page')} .appr-line`).evaluateAll(all => all.map(l => l.getAttribute('data-testid') + ' ' + (l.querySelector('[data-testid="appr-dates"]')?.textContent ?? '')))
   /* the app opened afresh, what was kept read from the store it was saved to */
   const again = async (page: Page) => {
@@ -752,6 +754,76 @@ test.describe('what is kept after a second quick tap', () => {
     const left = await lines(page)
     await again(page); await approvals(page)
     expect(await lines(page), 'kept: that one alone').toEqual(left)
+  })
+
+  /* THE DOCUMENT VIEWER, CLOSED BY A TAP ON ITS DARK SURROUND (two readers, 30 Dec 26; D4795: "every window closed over Approvals"). On a wide touch screen it is narrower
+     than the list. The file is one really attached to a bid, and a line's own paperclip opens it */
+  for (const gap of [150, 300]) test(`a request's document, opened from its line's paperclip on a wide touch screen, closed by a tap beside it on a line's Approve, tapped again ${gap} ms on: no leave is approved (D4795)`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.locator(T('month-FEB')).click()
+    const cell = page.locator(T('cell-bane-2026-02-11'))
+    await cell.waitFor({ state: 'attached' }); await cell.scrollIntoViewIfNeeded(); await cell.click()
+    await expect(page.locator(T('bid-picker'))).toBeVisible()
+    await page.locator(`${T('bid-doc-row')} input[type=file]`).first().setInputFiles({ name: 'approval.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF\n') })
+    await expect(page.locator(`${T('bid-doc-row')} .docchip`)).toHaveCount(1)
+    await untickApprove(page, 'bid'); await fingerTap(page.locator(T('bid-LL')))
+    await expect(page.locator(T('bid-picker'))).toHaveCount(0); await page.waitForTimeout(700)
+    await approvals(page)
+    const was = await lines(page), view = '#docViewPop:not([hidden])'
+    await page.locator(T('appr-clip')).first().scrollIntoViewIfNeeded(); await page.waitForTimeout(700)
+    await page.locator(T('appr-clip')).first().tap()
+    await expect(page.locator(`${view} .docviewbox`)).toBeVisible(); await page.waitForTimeout(700)
+    /* a line's Approve in sight beside the viewer's box, the dark surround over it */
+    const p = await page.evaluate(() => {
+      const box = document.querySelector('#docViewPop .docviewbox')!.getBoundingClientRect()
+      for (const b of document.querySelectorAll('.appr-line .appr-ok')) {
+        const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2
+        if (x > box.right + 40 && document.elementFromPoint(x, y)?.id === 'docViewPop' && document.elementsFromPoint(x, y).includes(b)) return { x, y }
+      }
+      return null
+    })
+    expect(p, 'the premise: an Approve under the dark surround').not.toBeNull()
+    await fingerDoubleTap(page, p!, view, gap)
+    await page.waitForTimeout(500)
+    expect((await tapTrace(page)).heard.filter(h => h.what === 'pointerdown').length, 'both taps heard').toBe(2)
+    await expect(page.locator(view), 'the first tap closes it').toHaveCount(0)
+    expect(await at(page, p!, '.appr-ok'), 'the Approve stands under the finger').toBe(true)
+    expect(await lines(page), 'nothing decided').toEqual(was)
+    await afterTheMoment(page)
+    await page.touchscreen.tap(p!.x, p!.y)
+    await expect.poll(async () => (await lines(page)).length, { message: 'a later tap there is his own' }).toBe(was.length - 1)
+  })
+
+  /* MY LEAVE OVER THE CALENDAR OVER APPROVALS (a reader, the same day; D4795). The Calendar is no part of the Leave War's page, so its dates were asked nothing */
+  for (const gap of [150, 300]) test(`MY LEAVE closed over the Calendar that stands over Approvals, its ✕ tapped twice ${gap} ms apart with a date's button under it: the date is not changed (D4795)`, async ({ page }) => {
+    await page.setViewportSize({ width: 820, height: 1180 })
+    await page.evaluate(() => (window as any).lwSetViewer('bane'))
+    await approvals(page)
+    await page.locator(T('settings-open')).first().tap(); await fingerTap(page.locator(T('settings-days')))
+    await expect(page.locator(T('win-days'))).toBeVisible(); await page.waitForTimeout(700)
+    await page.locator(T('my-leave')).tap()
+    const win = page.locator(T('person-window')); await expect(win).toBeVisible(); await page.waitForTimeout(700)
+    const days = () => page.locator('[data-testid^="days-step-"]').evaluateAll(all => all.map(b => `${b.getAttribute('data-testid')} ${b.getAttribute('data-cls')}`))
+    const was = await days(); expect(was.length).toBeGreaterThan(20)
+    /* the window moved by its title, as he moves it, till its ✕ lies on a date's button */
+    const step = await page.evaluate(() => {
+      const box = document.querySelector('[data-testid="win-days"]')!.getBoundingClientRect()
+      const r = [...document.querySelectorAll('[data-testid^="days-step-"]')].map(b => b.getBoundingClientRect()).find(r => r.top > box.top + box.height * 0.45 && r.bottom < box.bottom - 60)!
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+    })
+    const x0 = await centre(page, T('pw-close')), hd = (await win.locator('.bidsheet-hd').boundingBox())!, h = { x: hd.x + 30, y: x0.y }
+    await page.mouse.move(h.x, h.y); await page.mouse.down(); await page.mouse.move(h.x + step.x - x0.x, h.y + step.y - x0.y, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(700)
+    const x = await centre(page, T('pw-close'))
+    expect(await page.evaluate(({ x, y }) => document.elementsFromPoint(x, y).some(e => e.closest('[data-testid^="days-step-"]')), x), 'the premise: a date under the ✕').toBe(true)
+    await fingerDoubleTap(page, x, T('person-window'), gap)
+    await page.waitForTimeout(500)
+    expect((await tapTrace(page)).heard.filter(h => h.what === 'pointerdown').length, 'both taps heard').toBe(2)
+    await expect(win).toHaveCount(0)
+    expect(await at(page, x, '[data-testid^="days-step-"]'), 'the date stands under the finger now').toBe(true)
+    expect(await days(), 'no date changed').toEqual(was)
+    await afterTheMoment(page)
+    await page.touchscreen.tap(x.x, x.y)
+    await expect.poll(async () => (await days()).filter((d, i) => d !== was[i]).length, { message: 'a later tap there is his own' }).toBe(1)
   })
 
   /* the date that lies under the form's button, whichever it is */

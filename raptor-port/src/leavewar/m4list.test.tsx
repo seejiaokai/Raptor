@@ -1,6 +1,6 @@
 /* D4036, D4062, D4092, D4094. A real visit, with a clock we can advance between presses. */
 import { Profiler, useLayoutEffect, useSyncExternalStore } from 'react'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render as draw, screen, within } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { storeBackend, HOOKS } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
@@ -31,6 +31,12 @@ import { ApprovalsPage, SlimBar } from './ui/ApprovalsPage'
 import { LeaveWarPage } from './LeaveWarPage'
 import { isLwOnScreen } from './state/screen'
 import { apprMode, setApprMode, subscribeLwNav } from './ui/lwnav'
+
+/* THE PAGE JUST DRAWN HAS STOOD ITS SPLIT SECOND BEFORE THE FIRST PRESS (chat 666, 30 Dec 26; D4796 as read: the lines wait as Approvals itself is opened,
+   and since that day they do). So every drawing here moves the day's clock on by it: what these tests ask comes after */
+/* (0.7 s: a press is asked when it BEGAN, by the page's own clock, which runs on a few ms here while the day's stands) */
+const stood = () => { vi.setSystemTime(Date.now() + 700) }
+const render: typeof draw = ((...a: Parameters<typeof draw>) => { const r = draw(...a); stood(); return r }) as typeof draw
 
 const mem: Record<string, string> = {}
 let PEOPLE0 = ''
@@ -608,12 +614,19 @@ describe('pending requests only', () => {
       fireEvent.pointerDown(rewind()); fireEvent.click(rewind(), { detail: 1 })
       expect(lines()).toHaveLength(1)
     })
-    it('9 the second tap after note Undo cannot decide even a stationary row', () => {
+    /* THE OPPOSITE OF WHAT ITS FIRST HALF HELD (chat 666, 30 Dec 26; it read "9 the second tap after note Undo cannot decide even a stationary row", and a click
+       on the line above, which had not moved, decided nothing). The lines' guard is no longer armed by what happened (here: "the note's Undo, so every line") but asked
+       of each line: has it stood where it stands? The line the Undo brought back has not, and still decides nothing; the one above it did not move, and what did not
+       move is his at once (D262; D4036: "a tap on a line that has just moved up is ignored"). The double tap on the note's Undo itself, whose second half falls on
+       whatever line lies under the note, is refused at that spot: ui/apprstood.test.tsx, and "9 a browser double at the note Undo spot", below */
+    it('9 after the note\'s Undo the line it brought back decides nothing at once; a stationary row is his', () => {
       pair(); click(lines()[1]!, 'refuse'); step(600); fireEvent.click(rewind())
       expect(note()).toBeNull()
       expect(ringed()).toEqual([lines()[1]])
-      click(first(), 'approve'); click(lines()[1]!, 'approve')
-      expect(lines()).toHaveLength(2)
+      click(lines()[1]!, 'approve')
+      expect(lines(), 'the line come back').toHaveLength(2)
+      click(first(), 'approve')
+      expect(lines(), 'the line above it, which did not move').toHaveLength(1)
     })
 
     it('9 a browser double at the note Undo spot is still refused just beyond the row guard', () => {
@@ -928,11 +941,19 @@ describe('pending requests only', () => {
       else act(() => bid('LL', june))
       expect(chip()?.classList.contains('dim')).toBe(false)
     })
-    it.each(['All', 'New', 'February', 'completed dates', 'automatic All', 'period', 'leave'])('D4091 look-only Back and cancelled dates keep June until %s', via => {
+    /* THE OPPOSITE OF WHAT ITS FIRST CASE HELD (chat 666, 30 Dec 26; the list began with 'All': "keep June until All", All being lit already, and pressing it let
+       June's dimmed button go). His D4091: the button stays "until a request returns, he changes the filter, dates or period, or he leaves Approvals". The lit chip
+       pressed again changes no filter, and now leaves the list as it is (the plan's check and three readers) */
+    it('D4091 look-only Back and cancelled dates keep June; and so does All, lit already, pressed again', () => {
       juneVisit(); click(first(), 'approve'); dim()
       grid(); back(); dim(); step(600)
       press('pick'); fireEvent.keyDown(document, { key: 'Escape' }); dim()
-      if (via === 'All') press('all')
+      press('all'); dim()
+    })
+    it.each(['New', 'February', 'completed dates', 'automatic All', 'period', 'leave'])('D4091 look-only Back and cancelled dates keep June until %s', via => {
+      juneVisit(); click(first(), 'approve'); dim()
+      grid(); back(); dim(); step(600)
+      press('pick'); fireEvent.keyDown(document, { key: 'Escape' }); dim()
       if (via === 'New') press('new')
       if (via === 'February') feb()
       if (via === 'completed dates') {
