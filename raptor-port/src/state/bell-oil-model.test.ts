@@ -48,7 +48,7 @@ const ACTORS: readonly Actor[] = ['saber', 'saber', 'hunter', 'ranger']
 type Book = Record<string, boolean>
 type Credit = Map<string, Set<string>>
 /** the input and its answers as they stand, and who is credited from it: as it stands; were it not marked info only; were it not cancelled, rejected or marked */
-interface Side { r: any; book: Book; credit: Credit; unmarked: Credit; bare: Credit }
+interface Side { r: any; book: Book; crowd: Set<string>; credit: Credit; unmarked: Credit; bare: Credit }
 
 /* ---- the truth ---- */
 const covers = (r: any, iso: string): boolean => oilAskPlan(r).some(p => p.iso === iso)
@@ -56,8 +56,8 @@ const covers = (r: any, iso: string): boolean => oilAskPlan(r).some(p => p.iso =
  *  aside. ONE OLDER FAULT OF THE CREDIT IS SET RIGHT HERE, or the bell would be held to it ([OIL-SECOND-WEEK-STALE], 30 Dec 26, a road of
  *  the hunt): a cancel or an "information only" mark taken off is still read, for a day of the input's second week, off its row in the
  *  first week's saved copy (engine/oilev.ts stashStanding), until that copy is written again. The input's own marks decide (D760) */
-function credited(): Pick<Side, 'credit' | 'unmarked' | 'bare'> {
-  const { cx, info, acc } = the(), out = { credit: new Map() as Credit, unmarked: new Map() as Credit, bare: new Map() as Credit }
+function credited(): Pick<Side, 'crowd' | 'credit' | 'unmarked' | 'bare'> {
+  const { cx, info, acc } = the(), out = { crowd: new Set<string>(), credit: new Map() as Credit, unmarked: new Map() as Credit, bare: new Map() as Credit }
   /** the day's credit; or as it would be with none of its marks on it, on the input and on its row, both put back at once */
   const who = (di: number, aside: boolean): Set<string> => {
     const r = the(), rows = DAYS[di].ground.filter((g: any) => String(g.src ?? '') === iid()), had = [r, ...rows].map(x => [x, x.cx, x.info] as const)
@@ -65,6 +65,7 @@ function credited(): Pick<Side, 'credit' | 'unmarked' | 'bare'> {
     try {
       const { d } = daySnap(di), its = d.oilev.inputs.find((x: any) => String(x.iid) === iid())
       if (its && (aside || (!cx && !info && (its.stand === 'cx' || its.stand === 'info')))) its.stand = 'active'
+      for (const p of d.oilev.sent[`i:${iid()}`] ?? []) out.crowd.add(String(p))                         // who stands behind its ALL AVAIL, by the day's own evidence
       const work = oilEarnedWork(d, d.oilev)
       return new Set(Object.keys(work).filter(p => work[p]!.some(w => w.item === `i:${iid()}`)))
     } finally { if (aside) { for (const [x, c, i] of had) { if (c === undefined) delete x.cx; else x.cx = c; if (i === undefined) delete x.info; else x.info = i } if (acc !== undefined) r.acc = acc } }
@@ -148,8 +149,8 @@ function judge(by: string, was: Side, now: Side, keeps: readonly string[], quiet
     if (ended) { if (!hush || hush === 'said by the No' || (alone && answer)) HELD.ends++; else leave(hush) }
     /* it comes back: on what took a mark off, unless an answer given is what earns it; or on its new days, by an answer kept */
     const byMark = (lifted || unmarked) && comes(own) && (!news.length || (earns(now.credit, own, keeps) && earns(was.bare, own)))
-    const byDays = moved && !nobody && readers.some(w => comes(w) && earns(now.credit, w, keeps)), idle = isFiler && after.includes(p) && !earns(now.credit, p)
-    /* (whoever filed it, in it himself: never that it earns again where it earns him none, whoever else it does, D4769) */
+    const byDays = moved && !nobody && readers.some(w => comes(w) && earns(now.credit, w, keeps)), idle = isFiler && (after.includes(p) || now.crowd.has(p)) && !earns(now.credit, p)
+    /* (whoever filed it, in it himself, by name or behind its ALL AVAIL: never that it earns again where it earns him none, whoever else it does, D4769) */
     const owed = back && !end && !idle && (byMark || byDays)
     if (again !== owed) say(again ? 'again, and it is none' : 'its return is not told')
     if (owed) HELD.returns++

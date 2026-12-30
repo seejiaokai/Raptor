@@ -487,8 +487,9 @@ describe('what the stopped code reads of 30 Dec 26 found (the sheet, finds 17 to
       expect(three()).toEqual([['Now Fri 17 Jul, which earns no OIL · Saber'], ['Now Fri 17 Jul · Saber'], ['Now Fri 17 Jul, which earns no OIL · Saber']])
     })
     it(`the crowd behind ALL AVAIL is the input’s own squadron’s, with ${pick}’s schedule picked`, () => {
-      duty({ [SAT]: 0 }, DUTY, [AVAIL]); tap(5, HEX); picked({ start: FRI }); expect(told(RANGER)).toEqual(['Now Fri 17 Jul, which earns no OIL · Saber'])
+      duty({ [SAT]: 0 }, DUTY, [AVAIL]); tap(5, HEX, RANGER); picked({ start: FRI }); expect(told(RANGER)).toEqual(['Now Fri 17 Jul, which earns no OIL · Saber'])
       picked({ start: SAT }); expect(told(RANGER)).toEqual(['Now Sat 18 Jul, so it earns OIL again · Saber'])
+      tap(5, RANGER); picked({ start: FRI }); picked({ start: SAT }); expect(told(RANGER), 'behind it, and it earns him none (D4769)').toEqual(['Now Sat 18 Jul · Saber'])
     })
     it(`another squadron’s own "No OIL earned" is no matter of this input’s, with ${pick}’s schedule picked`, () => {
       signInAs('kestrel'); expect(UNIT, 'the premise').toBe('u149'); setOilBlanket(5, true)
@@ -784,6 +785,15 @@ describe('a Yes that ends, by each reader’s own OIL; and where an input went (
     expect(told(HEX), 'the walker’s own presses').toEqual(['Now Sat 18 Jul, Outlaw added · Saber'])
     duty({ [SAT]: 0 }); tapOn(5, HEX); save('saber', { start: FRI }); save('saber', { start: SAT }, undefined, [HEX, OUTLAW, RANGER])
     expect(told(RANGER), 'put in by that save, under a No').toEqual(['You were added · Saber'])
+  })
+  it('…nor where he stands behind his own ALL AVAIL, switched off there; busy elsewhere he is not in it, and reads it (D4769)', () => {
+    const back = (): string[] => { save('saber', { start: FRI }); save('saber', { start: SAT }); return told(RANGER) }
+    duty({ [SAT]: 0.5 }, DUTY, [HEX, AVAIL]); expect(crowd(), 'the premise: he is behind it').toContain(RANGER)
+    expect(back(), 'he earns too').toEqual(['Now Sat 18 Jul, so it earns OIL again · Saber'])
+    tapOn(5, RANGER); expect(back()).toEqual(['Now Sat 18 Jul · Saber']); expect(told(HEX)).toEqual(['Now Sat 18 Jul, so it earns OIL again · Saber'])
+    filed('ranger', [RANGER], { ...DUTY, title: 'Another' }); const busy = iid(); expect(busy).toBeTruthy()
+    duty({ [SAT]: 0.5 }, DUTY, [HEX, AVAIL]); expect(crowd(), 'the premise: busy with it, he is behind nothing').not.toContain(RANGER)
+    expect(back()).toEqual(['Now Sat 18 Jul, so it earns OIL again · Saber'])
   })
   it('…replaced with the day still asked about: it waits for its answer, and no Yes is said to have ended', () => {
     duty({ [SAT]: 0.5 }, DUTY, [HEX]); tapOn(5, HEX); save('saber', { sTime: '08:00' }, undefined, [OUTLAW]); expect(the().oil?.[SAT], 'the premise').toBeUndefined()

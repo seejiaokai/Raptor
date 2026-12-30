@@ -1374,8 +1374,9 @@ export interface OilWorld { unit: string; wk: string; days: readonly any[]; inpu
 export function inputEarns(inp: any, iso: string, yes: boolean, person?: string, world?: OilWorld): boolean {
   return inputEarners(inp, iso, yes, world)(person)
 }
-/** …the same question, for whoever asks it of several people: the day, its switches and its crowd read once */
-export function inputEarners(inp: any, iso: string, yes: boolean, world?: OilWorld): (person?: string) => boolean {
+/** …the same question, for whoever asks it of several people: the day, its switches and its crowd read once. `own` — one person who is in
+ *  it by name OR BEHIND ITS ALL AVAIL: does it earn him anything; null, he is in it neither way. For whoever filed it (D4769's reading 5) */
+export function inputEarners(inp: any, iso: string, yes: boolean, world?: OilWorld): ((person?: string) => boolean) & { own: (person: string) => boolean | null } {
   const unit = inputUnitOf(inp) ?? UNIT, wk = weekKeyOfOrd(+String(iso).replace(/-/g, '')), held = qualify(unit, wk)
   /* (the loaded week is DAYS; its stored copy is the stale one written on the way in — stashStanding, above) */
   const days: readonly any[] = world && world.days.length && world.unit === unit && world.wk === wk ? world.days
@@ -1385,15 +1386,18 @@ export function inputEarners(inp: any, iso: string, yes: boolean, world?: OilWor
   pruneHandedOverDecisions(d, day, inp)
   const iid = String(inpId(inp)), ev: OilEvidence = { ...EMPTY_OIL_EVIDENCE, d }, item = inputItemKey(iid)
   const named = new Set<string>(namedOf(inp).map((e: any) => String(e.p)))
-  const behind = (): string[] => {
+  let crowd: string[] | undefined
+  const behind = (): string[] => crowd ??= standBehind()
+  const standBehind = (): string[] => {
     const w = placeholderOf(inp) && !itemMasked(ev, item) ? inpWin(inp) : null
     if (!w || !(w[1] > w[0])) return []
     const bare = day && { ...day, ground: ((day.ground || []) as any[]).filter(g => !g || String(g.src || '') !== iid) }
     return (HOOKS.oilSentinel(iso, [w[0], w[1]], bare, unit, world?.inputs) || []).map(String).filter(p => !named.has(p))
   }
   let any: boolean | undefined
-  return person => person != null ? named.has(person) && earnsFrom(ev, person, item, yes)
+  const earns = (person?: string): boolean => person != null ? named.has(person) && earnsFrom(ev, person, item, yes)
     : (any ??= [...named].some(p => earnsFrom(ev, p, item, yes)) || behind().some(p => earnsFrom(ev, p, item, yes)))
+  return Object.assign(earns, { own: (person: string): boolean | null => (named.has(person) || behind().includes(person) ? earnsFrom(ev, person, item, yes) : null) })
 }
 
 /** WOULD ANYBODY EARN ANYTHING ON THIS DAY AS IT STANDS? What the day's
