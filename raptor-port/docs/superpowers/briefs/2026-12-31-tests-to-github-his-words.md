@@ -1,0 +1,24 @@
+# Grouped and slow tests to GitHub, and the PC's queue — his words (31 Dec 26)
+
+Saved as he said them. The rule lines are written from these and checked by a fresh Opus before they are recorded (D4349).
+
+1. *"I find my computer constantly overloaded and chats are like still waiting for one another. Is there anyway we can optimise the workload to bring more off this computer so that work progresses faster?"*
+2. *"And now i have github pro version which has 40 computers to use. I would like to optimise the use of that more"*
+3. *"fable and astra what do u think"* (of the first proposal: a small test goes to GitHub once it would wait over about 2½ minutes; single browser tests; browser break tests)
+4. *"Honestly claude cloud or github the app looks pretty similar to our app right? So do u agree that most of it can be offloaded ?"*
+5. *"start sending the grouped and slow tests to github"*: his go for step 1.
+6. *"For the queue it isn't fair because sometimes it's better to progress the shorter tests first then the longer test if they are being held up right? And it's for up to the chats to decide. Thoughts?"*: a question about step 2, not a ruling until he answers what is put to him.
+
+## What he had been told when he gave his go (5)
+
+- **Step 1:** groups of tests and known slow ones go straight to GitHub, from helpers too; the limit of 3 sends at once rises to about 10. One short test while fixing something still runs on his PC. The risk: more sends could slow the full checks that merges wait for; full-check times are compared before and after. The PC starts recording which test files ran.
+- **Step 2:** the PC serves small tests in order, and frees a dead test's slot sooner. Riskier: it changes the booking code every chat uses. **Step 3:** browser tests, then browser break tests, get a route to GitHub. **Step 4:** a trial of more than four small slots.
+- Nothing goes live without his "merge live". How much time each step saves was not known.
+
+## The figures, 24 hours to 31 Dec 26, 01:12 (from the PC's own record; the scripts and the saved records: `D:/raptor-work/pc-load-31dec/`)
+
+- Single unit test files: about 3,300 runs, 46.9 hours added up; 660 of them over 1 minute took 32.7 hours, 216 over 2½ minutes took 21.6.
+- Waits for those: 1,097, 22.75 hours added up over all chats and their helpers; 17.3 hours overlapped another wait of the same chat; 3.85 hours came after the first 2½ minutes. 46 gave up at 5 minutes, 16 of them overtaken by later asks.
+- 105 of the 171 waits over 2½ minutes came from helpers' spare copies, which cannot send (no commit shared with `origin/main`).
+- GitHub: 5.4 of 40 machines busy on average, none in use 47% of the day, 36 or more 2%. One file sent: 1.3 minutes (median) on GitHub, the push not counted.
+- `raptor-port/src/testing/unit-times.ts`: 76 of 1,628 files take over a minute on GitHub.
