@@ -1,6 +1,6 @@
 # Grouped and slow tests go to GitHub: the build plan, step 1 (31 Dec 26)
 
-**His go:** *"start sending the grouped and slow tests to github"* (31 Dec 26; his words and what he was told:
+**His go, D4851:** *"start sending the grouped and slow tests to github"* (31 Dec 26; his words and what he was told:
 `raptor-port/docs/superpowers/briefs/2026-12-31-tests-to-github-his-words.md`).
 **Not in this plan:** the PC queue's order (step 2), dead slots, browser tests, more slots, the wider full check (D4700).
 **Not tried:** a send. Only code, guides and saved records were read.

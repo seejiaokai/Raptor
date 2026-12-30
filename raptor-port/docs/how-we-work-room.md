@@ -49,11 +49,14 @@ never needs his yes.
 | §Order of work | 16,700 |
 | §Multi-squadron reads and one-offs | 10,654 |
 | §Mock-ups and question pages | 7,200 |
+| §Walks and his PC | 6,300 |
 
 A figure goes up, or held room is taken, only with this line rewritten in the same change: the date, what was tidied or
 which job's lines came in, and who compared before and after.
 
-**Last tidied:** 29 Dec 26 (chat 657), as the database limits test's rulings came in from its branch: its own rules (eighteen lines, two halves of another and the line on how the IT side's kit is run once) moved whole to `raptor-port/docs/superpowers/specs/2026-12-29-db-limits-test-rules.md`, one pointer line left in §The platform and the database; that section's figure not raised, with room made for what every chat on the database needs (Teams messages, old data, the full test before the hand-over, the IT side's kit, the hidden bar). On the page the held room is used and its row out: 151 bytes of the 4,850 taken, the figure down to 41,754. A fresh Opus compared before and after.
+**Last tidied:** 31 Dec 26 (the chat on his PC's load, with [SMALL-TESTS-TO-GITHUB]), for the lines of D4851 and D4852 in §Walks and his PC: the three lines on the PC's one door joined into one, the line on a waiting heavy check joined to the one on booked places, the Bitdefender line shortened, 246 bytes; then its figure raised from 6,000 to 6,300. A fresh Opus compares before and after with that job's guide read, before it goes live.
+
+**Before that:** 29 Dec 26 (chat 657), as the database limits test's rulings came in from its branch: its own rules (eighteen lines, two halves of another and the line on how the IT side's kit is run once) moved whole to `raptor-port/docs/superpowers/specs/2026-12-29-db-limits-test-rules.md`, one pointer line left in §The platform and the database; that section's figure not raised, with room made for what every chat on the database needs (Teams messages, old data, the full test before the hand-over, the IT side's kit, the hidden bar). On the page the held room is used and its row out: 151 bytes of the 4,850 taken, the figure down to 41,754. A fresh Opus compared before and after.
 
 **Before that:** 28 Dec 26 (chat 634), for D4770's eight lines in §The platform and the database: three lines there shortened (looking at his work environment, React Doctor, February 2027), 297 bytes, then its figure raised from 12,000 to 14,650, no more room seen that drops no rule. One fresh Opus worded the shorter lines; another compared them before and after.
 
