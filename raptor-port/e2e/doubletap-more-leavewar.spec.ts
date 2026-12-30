@@ -888,4 +888,55 @@ test.describe('what is kept after a second quick tap', () => {
     await page.locator(T('settings-open')).first().tap(); await fingerTap(page.locator(T('settings-days'))); await expect(page.locator(T('days-month'))).toHaveText(month!)
     expect(await days(), 'kept: that one alone').toEqual(left)
   })
+
+  /* REMOVE ON SUCH A FORM, WHICH STAYS OPEN (his D4870): the rule goes, the list closes up, and the date behind it stood under the second tap. On a wide touch screen the
+     form lies over the Calendar's first columns */
+  const everyMonday = async (page: Page, height: number) => {
+    await page.setViewportSize({ width: 1180, height }); await page.waitForTimeout(600)
+    await page.locator(T('settings-open')).first().tap(); await fingerTap(page.locator(T('settings-days'))); await expect(page.locator(T('win-days'))).toBeVisible()
+    await fingerTap(page.locator(T('days-wd-0'))); await fingerTap(page.locator(T('every-save'))); await expect(page.locator(T('win-every'))).toHaveCount(0); await page.waitForTimeout(800)
+    await fingerTap(page.locator(T('days-wd-0'))); await expect(page.locator('[data-testid^="every-remove-"]')).toHaveCount(1)
+  }
+  /** each day of the month as the Calendar says it: which of its three buttons is lit */
+  const lit = (page: Page) => page.locator('[data-testid^="days-cell-"]').evaluateAll(all => all.map(c => c.getAttribute('data-testid') + ' ' + [...c.querySelectorAll('button')].map(b => b.getAttribute('aria-pressed') === 'true' ? '1' : '0').join('')))
+  for (const gap of [150, 300, 450]) test(`the Calendar's "Every Monday", its Remove tapped twice ${gap} ms apart: the rule goes, the form stays, and the date beneath is not changed (D4870)`, async ({ page }) => {
+    await everyMonday(page, 820)
+    const DATE = '[data-testid^="days-d-"], [data-testid^="days-n-"], [data-testid^="days-nf-"]'
+    /* a point of the button with a date's own button beneath it, one that is not lit */
+    const p = await page.locator('[data-testid^="every-remove-"]').evaluate((el, DATE) => {
+      const r = el.getBoundingClientRect()
+      for (let x = r.left + 4; x < r.right - 4; x += 3) for (let y = r.top + 4; y < r.bottom - 4; y += 3) if (document.elementsFromPoint(x, y).some(e => e.closest(DATE)?.getAttribute('aria-pressed') === 'false')) return { x, y }
+      return null
+    }, DATE)
+    expect(p, 'the premise: a date under Remove').not.toBeNull()
+    /* (the rule gone, its own Mondays go back: what the Calendar says then is what the second tap must leave) */
+    await fingerDoubleTap(page, p!, '[data-testid^="every-remove-"]', gap); await page.waitForTimeout(500)
+    expect((await tapTrace(page)).heard.filter(h => h.what === 'pointerdown').length, 'both taps heard').toBe(2)
+    await expect(page.locator('[data-testid^="every-remove-"]')).toHaveCount(0); await expect(page.locator(T('win-every')), 'the form stays').toBeVisible()
+    expect(await at(page, p!, DATE), 'the date stands under the finger now').toBe(true)
+    const was = await lit(page); expect(was.length).toBeGreaterThan(20)
+    await page.locator('#undoBtn').tap(); await expect(page.locator('[data-testid^="every-remove-"]'), 'one Undo brings the rule back: nothing was changed after it').toHaveCount(1)
+    await fingerTap(page.locator('[data-testid^="every-remove-"]')); await expect(page.locator('[data-testid^="every-remove-"]')).toHaveCount(0); expect(await lit(page)).toEqual(was)
+    await page.waitForTimeout(800)
+    await page.touchscreen.tap(p!.x, p!.y)
+    await expect.poll(async () => (await lit(page)).filter((d, i) => d !== was[i]).length, { message: 'a later tap there is his own' }).toBe(1)
+    const left = await lit(page), month = await page.locator(T('days-month')).textContent()
+    await again(page)
+    await page.locator(T('settings-open')).first().tap(); await fingerTap(page.locator(T('settings-days'))); await expect(page.locator(T('days-month'))).toHaveText(month!)
+    expect(await lit(page), 'as saved: that one date alone').toEqual(left)
+  })
+  test('…scrolled to its foot, so that its own Save comes where Remove stood: tapped twice, no rule is made and the form stays open; Save a moment later is his (D4870)', async ({ page }) => {
+    await everyMonday(page, 420)
+    /* (the form scrolls inside itself; the room it has over must be more than the list of rules is high) */
+    const p = await page.locator('[data-testid^="every-remove-"]').evaluate(el => {
+      let s = el.parentElement!; while (s && !(s.scrollHeight > s.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(s).overflowY))) s = s.parentElement!
+      s.scrollTop = s.scrollHeight; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, over: s.scrollHeight - s.clientHeight }
+    })
+    expect(p.over, 'the premise: a form scrolled further than its list is high').toBeGreaterThan(100); await page.waitForTimeout(300)
+    await fingerDoubleTap(page, p, '[data-testid^="every-remove-"]', 200); await page.waitForTimeout(500)
+    expect((await tapTrace(page)).heard.filter(h => h.what === 'pointerdown').length, 'both taps heard').toBe(2)
+    await expect(page.locator(T('win-every')), 'the form stays').toBeVisible(); await expect(page.locator('[data-testid^="every-remove-"]')).toHaveCount(0)
+    expect(await at(page, p, T('every-save')), 'the premise: Save stands under the finger now').toBe(true)
+    await afterTheMoment(page); await page.touchscreen.tap(p.x, p.y); await expect(page.locator(T('win-every')), 'a later tap there is his own').toHaveCount(0)
+  })
 })

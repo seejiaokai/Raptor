@@ -30,6 +30,7 @@ import { memoryBackend } from './state/storage'
 import { elevenCounters, ownClock } from './testkit'
 import { LeaveWarPage } from './LeaveWarPage'
 import { pendingCount } from './approvals'
+import { getFlyPlan, setFlyRule } from '../state/flyplan'
 import { flyMonth, openDays, openRequestDocs } from './sync'
 import { Topbar } from './ui/Chrome'
 import { closeDayPanel, openDayPanel } from './ui/daypanelopen'
@@ -873,5 +874,73 @@ describe('a form of the Calendar closed by a button of its own, tapped twice, pr
     tap(step(), 200, 600); expect(saved(), 'after a key').not.toBe(was)
     for (let i = 0; i < 4; i++) { tap(id('days-next'), 300, 200); await wait(120) }
     expect(id('days-month').textContent).toBe('May 2026')
+  })
+
+  /* REMOVE ON SUCH A FORM, WHICH STAYS OPEN (his D4870, 31 Dec 26): the rule goes and the list closes up, so the second tap fell on a date, on the next rule's Remove come up there, or,
+     the form scrolled to its foot, on its own Save */
+  describe('Remove on an "Every…" form, tapped twice: the rule goes, the form stays, and the second tap presses nothing there', () => {
+    const rules = () => getFlyPlan().rules.map(r => r.from), remove = (i = 0) => document.querySelectorAll<HTMLElement>('[data-testid^="every-remove-"]')[i]!
+    const open = async (froms = ['2026-01-05'], war = true) => {
+      act(() => { for (const from of froms) expect(setFlyRule({ wd: 0, cls: 'nf', from }).ok).toBe(true) })
+      await calendar(war); await every(); expect(rules()).toEqual(froms)
+    }
+    it('a date come there: nothing at 0.15 s; the same tap at 0.65 s changes it', async () => {
+      await open(); tap(remove(), 200, 600); expect([rules(), !!maybe('win-every')]).toEqual([[], true]); const was = saved()
+      await wait(150); tap(step(), 203, 602); expect(saved(), 'the second tap of the double tap').toBe(was)
+      await wait(500); tap(step(), 203, 602); expect(saved(), 'a tap of his own').not.toBe(was)
+    })
+    it('two rules on one weekday: the next one\'s Remove, come up there, takes nothing away; at 0.65 s it does', async () => {
+      await open(['2026-01-05', '2026-01-19']); tap(remove(), 200, 600); expect(rules()).toEqual(['2026-01-19'])
+      await wait(150); tap(remove(), 200, 601); expect(rules()).toEqual(['2026-01-19'])
+      await wait(500); tap(remove(), 200, 601); expect(rules()).toEqual([])
+      /* (that one arms it anew) */
+      const was = saved(); await wait(150); tap(step(), 200, 600); expect(saved()).toBe(was)
+    })
+    it.each<[string, string, () => unknown]>([['its own Save', 'every-save', () => rules().length + (maybe('win-every') ? '' : ' closed')], ['its own Cancel', 'every-cancel', () => !!maybe('win-every')],
+      ['a weekday\'s heading', 'days-wd-1', () => id('win-every').getAttribute('aria-label')], ['⚙ on the Leave War\'s page behind', 'settings-open', () => !!maybe('settings-sheet')]])('%s come there: nothing at 0.15 s; at 0.65 s it does its job', async (_name, on, says) => {
+      await open(); tap(remove(), 200, 600); const was = says()
+      await wait(150); tap(screen.getAllByTestId(on)[0]!, 203, 602); expect(says()).toEqual(was)
+      await wait(500); tap(screen.getAllByTestId(on)[0]!, 203, 602); expect(says()).not.toEqual(was)
+    })
+    it('…nor with the second finger down on it before the page hears the first tap\'s click; one down elsewhere in the form then is his', async () => {
+      await open(); const x = remove(), one = finger(200, 600), two = finger(203, 602), far = finger(60, 300), was = saved()
+      one.down(x); one.lift(x); pass(100); two.down(x); two.lift(x); far.down(id('every-cls-day')); pass(500); one.click(x); expect(rules()).toEqual([])
+      two.click(step()); expect(saved(), 'the second finger of the double tap').toBe(was)
+      far.lift(id('every-cls-day')); far.click(id('every-cls-day')); expect(id('every-cls-day').getAttribute('aria-pressed'), 'another, elsewhere').toBe('true')
+    })
+    it('…nor anywhere that Remove stood, 72 px wide, however far from the tap; 10 px beside it, 60 px from the tap, a tap is his', async () => {
+      const wide = new DOMRect(160, 582, 72, 36), over = async (x: number) => { await open(); remove().getBoundingClientRect = () => wide; tap(remove(), 168, 600); await wait(150); const was = saved(); tap(step(), x, 600); return saved() !== was }
+      expect(await over(230), 'inside where it stood').toBe(false)
+      cleanup(); act(() => setDaysWin(null)); await wait(700); expect(await over(242), 'beside it').toBe(true)
+    })
+    it('with the Calendar opened from another page, the Leave War never drawn: the same; and the app\'s top bar at that very spot hears him (D1984)', async () => {
+      const bar = document.createElement('div'), bell = document.createElement('button'), page = document.createElement('button'), rang = vi.fn(), pressed = vi.fn()
+      bar.className = 'topbar'; bar.append(bell); document.body.append(bar, page); bell.addEventListener('click', rang); page.addEventListener('click', pressed)
+      try {
+        await open(['2026-01-05'], false); tap(remove(), 200, 600); const was = saved(); await wait(150)
+        tap(step(), 203, 602); expect(saved()).toBe(was); tap(page, 203, 602); expect(pressed, 'whatever page is behind it').not.toHaveBeenCalled()
+        tap(bell, 203, 602); expect(rang).toHaveBeenCalledTimes(1)
+      } finally { bar.remove(); page.remove() }
+    })
+    it('a mouse: its double click presses nothing there and gives no box the keys; its single click is his at once', async () => {
+      await open(); tap(remove(), 200, 600, 'mouse'); let was = saved(); pass(150)
+      expect(fireEvent.mouseDown(step(), { clientX: 200, clientY: 600, detail: 2 }), 'its mouse press').toBe(false)
+      const two = finger(200, 600, 'mouse'); two.down(step()); two.lift(step()); two.click(step(), 2); expect(saved(), 'its second half').toBe(was)
+      pass(50); tap(step(), 200, 600, 'mouse'); expect(saved(), 'a single click').not.toBe(was); was = saved()
+    })
+    it('WHAT HE MEANS, at once: another button of the form, a date elsewhere, the months\' ›; and one Undo a removal', async () => {
+      await open(); const x = remove(); tap(x, 200, 600); const was = saved(); await wait(100)
+      tap(id('every-cls-day'), 60, 300); expect(id('every-cls-day').getAttribute('aria-pressed')).toBe('true')
+      tap(step(), 200, 400); expect(saved()).not.toBe(was); tap(id('days-next'), 300, 200); expect(id('days-month').textContent).toBe('February 2026')
+    })
+    it('IT IS THAT PRESS THAT IS ANSWERED: Remove by a key arms nothing for a tap at an earlier tap\'s spot in the form, nor does a removal the store refused', async () => {
+      await open(); tap(id('every-cls-day'), 200, 600); await wait(100); enter(remove()); expect(rules()).toEqual([]); let was = saved()
+      tap(step(), 200, 600); expect(saved(), 'after a key\'s Remove').not.toBe(was)
+      cleanup(); act(() => setDaysWin(null)); await wait(700); await open()
+      const real = storeBackend.impl; storeBackend.impl = { ...(real as any), setItem: () => { throw new Error('full') } } as any
+      tap(remove(), 200, 600); storeBackend.impl = real; expect([rules().length, !!maybe('every-err')], 'refused, and it says so').toEqual([1, true]); was = saved()
+      tap(step(), 200, 600); expect(saved(), 'at once').not.toBe(was)
+      enter(remove()); expect(rules(), 'then by a key').toEqual([]); was = saved(); tap(step(), 200, 600); expect(saved(), 'that refused tap did not do it').not.toBe(was)
+    })
   })
 })
