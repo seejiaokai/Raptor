@@ -22,4 +22,10 @@ merges without my "merge live". For Q4 what does reset to standard mean and do"
 **What he asked.** "Reset to standard" is on the same page, drawing 4 of "Also drawn" (the Leave War's event presets).
 Answered in the chat the same day. Until he says more, drawing 4 is not taken as agreed.
 
-**The rulings:** 1 to 3 are D4830. 4 and 5 are go-aheads for these two jobs only, no ruling; each stands on its job's sheet.
+**His word on drawing 4, 30 Dec 26, about 21:28, to chat 672:** "Yes". The chat's question, asked twice: "Tell me yes or
+no on drawing 4, "Reset to standard" asking first. I recommend yes." What he had been told with it: today the 16th becomes
+a public holiday at once and nothing says the day must be published again; with drawing 4 the app asks first, "Reset to
+standard" goes ahead and "Cancel" changes nothing. Told too that it does not cover the reverse: a preset he added as a
+public holiday, removed by a reset, may stop its day being one; to be checked when it is built.
+
+**The rulings:** 1 to 3 are D4830; drawing 4 is D4831. 4 and 5 are go-aheads for these two jobs only, no ruling; each stands on its job's sheet.
