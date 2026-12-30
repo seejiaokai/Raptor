@@ -18,8 +18,13 @@ refusal and what goes public are touched.
 10. **(Astra 2 G)** `--chat 09` escapes the four of chat 9: the number is made plain.
 11. **(Astra 2 E)** Only the 30 newest runs are looked at for full checks going: 100.
 
+## The guides (Astra), all taken, to write
+A. Before a send, check every changed and new code file for private matter; the real send publishes without waiting; a long difference is shown by the command it names. B. A file listed as left out or ignored that a test needs: run it from the copy on the PC. C. The three skills say "unit test files"; browser and Node tests keep their own routes. D. "One short file at a time" (AGENTS, codex-guide, shipping-steps): run one here only when it is the only one needed for this version; the whole group goes to the host. E. "One send" unless the sender says to split. F. The send example without `cd … &&`: the sender's whole path. G. Old words left: `shipping.md` §The loop and `shipping-steps.md` ("green locally", "one alone on the PC"), `bug-check-order.md` ("the touched tests on his PC"), `SUPERPOWERS-VENDORED.md`. H. "Two full checks" is any two unfinished runs of `deploy.yml`, quick and queued ones too.
+
+The first full check's one red test, the Holidays form's scroll bar at five widths (`e2e/leavewar.spec.ts`), is not this change's: chat 675 split it on `main` the same night.
+
 ## Not taken
 - **(Astra 2 D)** A place found free by the look that ends the five minutes is used, a second or so late. No harm: the place is free, and the wait is bounded.
 
 ## Still to come in
-The Opus's security read; both guide reads.
+The Opus's security read; the Opus's guide read, with the tidy of §Walks and his PC.
