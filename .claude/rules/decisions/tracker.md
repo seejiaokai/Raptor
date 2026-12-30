@@ -8,6 +8,7 @@ paths:
   - raptor-port/e2e/consistency-heights.spec.ts
   - raptor-port/e2e/datecal.spec.ts
   - raptor-port/e2e/geometry.spec.ts
+  - raptor-port/e2e/held-enter.spec.ts
   - raptor-port/e2e/save-note.spec.ts
   - raptor-port/docs/**/*tracker*
   - raptor-port/docs/**/*tracker*/**
