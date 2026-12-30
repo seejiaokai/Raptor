@@ -2,6 +2,8 @@
 // approved leave is a Raptor Input now, so a test that wants "SPLICE has ATT C
 // on 5 Jan" files the Input and re-reads the war — the replacement for the
 // deleted ingestFromRaptor.
+import { act } from '@testing-library/react'
+import { afterEach, beforeEach } from 'vitest'
 import { INPUTS, inpId, mintInpIds, filingOf } from '../engine/inputs'
 import { warHolding } from './engine'
 import { inputRowFor, type WarInput } from './absences'
@@ -54,4 +56,30 @@ export function atOneMoment<T>(fn: () => T): T {
   const t = was.call(performance)
   performance.now = () => t
   try { return fn() } finally { if (own) performance.now = was; else delete (performance as { now?: unknown }).now }
+}
+
+/** A CLOCK OF THE TEST'S OWN, WHICH ONLY THE TEST MOVES ([LW-DOUBLETAP-LEFTOVERS] 5, 30 Dec 26). A double tap's two halves are a moment apart for the
+ *  person, but a test makes the second only when the machine gets to it: on GitHub's busy runners 0.7 s went by between the two, the guard's half
+ *  second was over, and the second tap was rightly taken as his own. `atOneMoment` above holds one press still, never the time between two. So for
+ *  the whole of each test in a file that calls this, `performance.now()` stands still, and every event is stamped with it as it is first asked, as a
+ *  browser stamps a press when it is made. `wait` moves it, and lets the same time really pass, for what the app does by a timer (a move's own 0.4 s).
+ *  `pass` moves it alone: a page busy that long. Called once, at the head of the file. */
+export function ownClock(): { wait: (ms: number) => Promise<void>; pass: (ms: number) => void } {
+  let t = 0, made = new WeakMap<Event, number>()
+  let stamp: PropertyDescriptor | undefined
+  beforeEach(() => {
+    t = 1_000_000; made = new WeakMap()
+    performance.now = () => t
+    stamp = Object.getOwnPropertyDescriptor(Event.prototype, 'timeStamp')
+    Object.defineProperty(Event.prototype, 'timeStamp', { configurable: true, enumerable: true, get(this: Event) {
+      if (!made.has(this)) made.set(this, t)
+      return made.get(this)
+    } })
+  })
+  afterEach(() => {
+    delete (performance as { now?: unknown }).now
+    if (stamp) Object.defineProperty(Event.prototype, 'timeStamp', stamp)
+  })
+  const pass = (ms: number) => { t += ms }
+  return { pass, wait: async ms => { await act(async () => { await new Promise(r => setTimeout(r, ms)); pass(ms) }) } }
 }

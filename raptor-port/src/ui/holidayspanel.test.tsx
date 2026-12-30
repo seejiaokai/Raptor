@@ -384,6 +384,9 @@ describe('"+ Add"', () => {
     expect(line(2026, '2026-12-28')).toMatchObject({ kind: 'off', name: 'Stand-down', to: '2026-12-30' })
     expect(shown()).toContainEqual(['Mon 28 – Wed 30 Dec', 'Stand-down', 'OFF'])
   })
+  /* (that the dates never move between two taps, under Public holiday and Off day alike — 2 Sep 26 — is measured in a browser: e2e/leavewar.spec.ts,
+     "every message in sight" and "under Off day") */
+
   it('no name typed: the box shows the kind’s usual word, and that is what is saved', () => {
     open(); add()
     const usual = t('hol-name').getAttribute('placeholder')!

@@ -148,11 +148,14 @@ function bringIntoView(form: HTMLElement, box: HTMLElement, ignore: HTMLElement 
       const b = box.getBoundingClientRect()
       /* nothing moves while the box is in sight (142 A); a form moved whole is, after its move, asked for its first line instead */
       if (b.top >= top && b.bottom <= foot && !(aimed && whole)) break
+      /* WHERE THE SIGHT IS HARDLY TALLER THAN HIS BOX, WHAT IS LEFT IS SHARED (the walk of 29 Dec 26): on a phone on its side 50 stood clear above what the Holidays
+         form says, and 10 kept above a box of 42 put its foot 2 under the words. With 20 to spare or more it is the 10 it was */
+      const boxAim = top + Math.max(0, Math.min(10, (foot - top - b.height) / 2))
       let dy: number
       if (whole) {
         dy = form.getBoundingClientRect().top - aim
-        if (b.bottom - dy > foot) dy = b.top - aim
-      } else dy = b.top < top ? b.top - aim : Math.min(b.bottom - foot + 10, b.top - aim)
+        if (b.bottom - dy > foot) dy = b.top - boxAim
+      } else dy = b.top < top ? b.top - boxAim : Math.min(b.bottom - foot + 10, b.top - boxAim)
       const was = at()
       if (own) own.scrollTop += dy
       else window.scrollBy({ top: dy, behavior: 'instant' as ScrollBehavior })

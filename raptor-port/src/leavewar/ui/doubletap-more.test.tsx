@@ -19,7 +19,7 @@ import { setFlyDays } from '../../state/flyplan'
 import { initStore, lwHistInit, setRole } from '../state/store'
 import { setLwOnScreen } from '../state/screen'
 import { memoryBackend } from '../state/storage'
-import { atOneMoment, elevenCounters } from '../testkit'
+import { atOneMoment, elevenCounters, ownClock } from '../testkit'
 import { setDaysWin } from '../../ui/pops'
 import { DaysWindow } from '../../ui/DaysWindow'
 import { DiscardCard } from '../../ui/DiscardCard'
@@ -50,7 +50,8 @@ const opens = (what: string) => {
   tap(screen.getByTestId(CELL))
   expect(picker(), `${what}: the tap on the day is his — it opens`).toBeTruthy()
 }
-const wait = (ms: number) => act(async () => { await new Promise(r => setTimeout(r, ms)) })
+/* the time between two taps is the test's own, never the machine's (testkit `ownClock`) */
+const { wait } = ownClock()
 /* a finger's tap with its lift: its press, its release and then its click (the guard counts a press's age from its lift)
    — at one moment, as a tap */
 const tapUp = (el: Element, x = 10, y = 10) => atOneMoment(() => {
