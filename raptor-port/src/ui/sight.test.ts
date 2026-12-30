@@ -53,6 +53,11 @@ describe('what the keys are on is brought into sight by the shorter way', () => 
     showCursor(f.thing)
     expect(f.moved()).toBe(0)
   })
+  it('in sight but for its lowest pixel: left alone too', () => {
+    const f = form({ foot: 500, head: 40, buttons: 60, top: 397, tall: 44 })
+    showCursor(f.thing)
+    expect(f.moved()).toBe(0)
+  })
   it('a list 284 tall in a room of 150: its middle, where the row chosen is, whole in the room', () => {
     const f = form({ foot: 350, head: 40, buttons: 60, top: 240, tall: 284 })
     showCursor(f.thing)
@@ -92,10 +97,11 @@ describe('what the keys are on is brought into sight by the shorter way', () => 
   /* "+ New period" and "Open for bidding" in a browser about 380 high or less: the title sticks only once the sheet has scrolled a little, so
      before the first move nothing pinned lay at the very top, and the scroll then brought the title over the date (30 Dec 26, the walk's 1.5) */
   it('a title that sticks only once the form has scrolled: looked at again after the move, the row stands whole under it', () => {
-    const f = form({ foot: 200, head: 44, late: 10, top: 230, tall: 44 })
+    const f = form({ foot: 190, head: 44, late: 10, top: 230, tall: 44 })
     showCursor(f.thing)
+    /* (one look alone leaves it at 138 to 182, 6 of it behind the title: the room under the stuck title is a row and 2) */
     expect(f.now()[0]!, 'its top, under the title stuck at 100 to 144').toBeGreaterThanOrEqual(144)
-    expect(f.now()[1]!, 'its foot').toBeLessThanOrEqual(200)
+    expect(f.now()[1]!, 'its foot').toBeLessThanOrEqual(190)
   })
   /* that same title, still standing a little lower than the sheet's top, lay in the way down from it: the room was read as the 10 above it, and the
      sheet ran much further than the date needed, then part of the way back (both readers of 30 Dec 26) */
@@ -119,6 +125,11 @@ describe('what the keys are on is brought into sight by the shorter way', () => 
     expect(f.writes(), 'moved once').toBe(1)
     showCursor(f.thing)
     expect([f.moved(), f.writes()], 'the same key again').toEqual([was, 1])
+  })
+  it('a form that can scroll no further: asked once, not at every look', () => {
+    const f = form({ foot: 500, head: 40, buttons: 60, top: 470, tall: 44, most: 0 })
+    showCursor(f.thing)
+    expect([f.moved(), f.writes()]).toEqual([0, 1])
   })
   it('in the buttons\' own row: no scroll can move it, so nothing moves', () => {
     const f = form({ foot: 500, head: 40, buttons: 60, top: 480, tall: 44, inFoot: true })
