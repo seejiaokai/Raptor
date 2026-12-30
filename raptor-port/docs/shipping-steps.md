@@ -297,11 +297,12 @@ lands on the short form, which names the section here. The rulings behind each l
   free the sender looks every 30 seconds for 5 minutes, then ends as no result (D4851).
   **A helper's copy** cannot send by itself; its chat's checkout sends for it, run by the helper, or by the host for Astra, which
   cannot push: `node "<the chat's checkout>/raptor-port/scripts/ci/tests-send.mjs" --chat <n> --copy "<the copy>" --commit
-  <the whole number of the commit it was made from> --files "…"`. In a copy made by the recipe (`codex-guide.md`) the PC prints this
+  <the whole number of the commit it was made from> --files "…"`. In a copy made by the recipe (`codex-guide.md`) vitest prints this
   line whole. The commit must be on GitHub already. Only code under `src/` and `scripts/` is taken from the copy, new files
-  too; any other tracked file that differs there, or is missing, stops the send and is named, notes and left-out pictures aside. A new
-  note, and a new file at the copy's top or in a new folder there, never go and are named as left out. Any other new file that is not
-  code, and any file git leaves out (a `.env…`, a log under `raptor-port/`), stops the send by its name: take it away, or run the test
+  too. A reader's own files never go, stop nothing and are named as left out: at the copy's top a patch (`.diff`, `.patch`), a note (`.md`), `report.txt` or
+  `….report.txt`, and everything in a new folder `probe/` there. **Anything else that differs from the commit stops the send by its name**, notes and left-out
+  pictures aside: another stray file or folder (move it into `probe/`), a changed walk script (GitHub's machine has none of them), any `.env…`, and any file
+  git leaves out there, for it may be private, `.claude/settings.local.json` among them (take it out of the copy). Or run the test
   from the copy on the PC. What an install, a build or a test run makes stops nothing. Every changed file is named, and the difference printed or, if long, the command that shows it. All of it stays public: a new
   test holds no finding, ruling or name. A report that names unsent tests is unsigned until the same reader has read the
   answers (Astra is woken by the command in `codex-guide.md` §When you build, step 3).
@@ -309,8 +310,9 @@ lands on the short form, which names the section here. The rulings behind each l
   PowerShell, `cmd /c "set PC_ONE_FILE=no-result&& npx vitest run <file>"`. Use it only after `NO RESULT`, or where GitHub cannot be
   given the version. With a true reason put `private`, `windows` or `timing` in its place. The summary he reads counts each.
 - **The PC's one door (D4430).** `PC DOOR — NOT RUN HERE` means nothing ran and GitHub can do it, even with the PC
-  free. Several test files typed for another folder (`--root`, `--prefix`, `-C`) get no send line: go to that folder's `raptor-port/`
-  and run them plainly there. Otherwise follow the way it prints: the send line for several unit test files or a slow one; for the full suite, all browser tests,
+  free. Only vitest prints the send line, for it alone knows whose code it tests, so type several test files plainly from their own `raptor-port/`. `LOCK GUARD … cannot be told that
+  these tests would be counted` means the folder was typed so that nobody can be sure of it: go there by its full address, in a step of its own, and run them again.
+  A break list's own runs are never sent. Otherwise follow the way it prints: the send line for several unit test files or a slow one; for the full suite, all browser tests,
   the gate set, Tracker smoke, speed check, adapted probes or the document self-test, push and read the pull request's
   full run (a draft's quick check does not hold them: mark it ready, D4701); for a break-test list naming several test files, GitHub's break job (`breaks.yml`).
   A heavy check GitHub cannot run yet (several chosen browser files, one probe, several `node --test` files, any other

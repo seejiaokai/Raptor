@@ -1,7 +1,13 @@
 # The second redesign, amended: grouped and slow tests to GitHub ([SMALL-TESTS-TO-GITHUB], his D4851; Astra alone, by D4870's step 3)
 
 31 Dec 26, chat 682. **ACCEPTED by the checking Opus, with nine conditions the build must meet** (`../briefs/2026-12-31-tests-to-github-checkers-list.md`, at its foot: they win where the words differ). It
-replaces `2026-12-31-tests-to-github-redesign-2.md`. Its order: `D:/raptor-work/682/design/astra-2.brief.md`. The answer, whole:
+replaces `2026-12-31-tests-to-github-redesign-2.md`. Its order: `D:/raptor-work/682/design/astra-2.brief.md`. The answer, whole, below; first the files.
+
+Files it changes: `.claude/hooks/push-guard.mjs`, `raptor-port/scripts/pc-door.mjs`, `raptor-port/scripts/pc-record.mjs`, `raptor-port/scripts/pc-report.mjs`,
+`raptor-port/scripts/ci/tests-send.mjs`, `raptor-port/scripts/ci/walk-send.mjs`, `raptor-port/scripts/gatelock.mjs`, `raptor-port/src/ui/msq-bell-oil-own-sqn-discard.test.tsx`,
+`raptor-port/src/testing/unit-times.ts`.
+Two of them come from the fix rounds before this design, three lines each: `walk-send.mjs` pushes by the one line of words that keeps this PC's tags at home (`toGitHub`), and
+`gatelock.mjs` says in three of its messages that a slow test file goes to GitHub too.
 
 # Amended design — [SMALL-TESTS-TO-GITHUB]
 
@@ -151,3 +157,18 @@ The other reproduced failures rely on the checker's supplied evidence and my sou
 **Rulings:** None this session.  
 **Walk:** NOT DONE — design only.  
 **Not checked:** Real Vitest is absent from this export. C7 remains a required build acceptance test. Linux, installation and live publication remain unverified. No files changed.
+
+# As built (31 Dec 26, Opus, chat 682)
+
+The nine conditions are met, each by a test named "build …", "trial …" or "redesign …". Where the build had to choose:
+- **The guard (`uncountedFor`).** What ended each typed step is read (`parse`'s `by`), and a folder step is followed only while the steps after it are tied to it: by an unbroken chain of
+  `&&` where it stands on an arm, by its block, by the background list it is in. A folder held in a name (`cd "$D"`) counts as unknown, for part names too now. The booking is shown by the folder's
+  own `vite.config.ts` naming `pc-record.mjs`, with no `vitest.config.*` beside it.
+- **The door.** A folder with a character a shell reads gets words with the folder's name, never a line. A marked group takes the PC with the reason `breaks`, "a break list's own run" in the summary.
+- **A copy** must name this checkout (`raptor.host`) and the commit it is sent on (`raptor.commit`); the recipe writes both. A missing picture is passed over first, before the privacy question, for nothing of it is
+  sent or lost. A repository inside the copy is refused. A configured ignore list that is missing, a folder or unreadable gives NO RESULT, not a refusal.
+- **A chat's own send** looks for links in every changed and new file it stages, before and after; a link in a file it does not touch is not looked for.
+- **Not built, as the design says:** a general reader of shells, a file selector, any change to the queue.
+
+**Tried for real:** a send from this checkout (93 tests, 105 s); from a copy made by the recipe, installed, built and tested in, with a patch, two reports and a probe at its top: the dry run took 10 s, a file its own git
+leaves out in a new folder stopped it by name, the send passed (20 tests, 44 s), a marked run of two files ran there; the search for a polluting test ran both of the once-twin files.
