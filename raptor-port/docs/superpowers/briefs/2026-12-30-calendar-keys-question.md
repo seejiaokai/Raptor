@@ -19,3 +19,5 @@ The cost: until then, those three can still hide a date. One more slip was mende
 
 **B. Fix these three first.** By your rule I stop and ask when a redesign still leaves the same kind of fault. I would not patch it: the part that works out what is in the way gets a fresh design, then a new walk and new code reads.
 The cost: about half a day, and a change to code that now works in the other windows.
+
+**Answered 31 Dec 26: A.**

@@ -102,6 +102,9 @@ On copies of `6180d89252` (`main` in), blind to each other and to the walks; the
 ## STOPPED again, 30 Dec, for his word (D4597): three places left
 A date the keys go to is still out of sight in three places, each the same on the live app: Approvals 700 wide or less with the note standing; Approvals scrolled sideways; one window laid over the form. The same kind of fault in the same piece, so not patched: put to him, `docs/superpowers/briefs/2026-12-30-calendar-keys-question.md`, A recommended (ship what is done, these three later).
 
+## His word: A (31 Dec 26, chat 675)
+**His words, 31 Dec 26 (the first message of chat 675):** "My answers, unless my next words say otherwise: the calendar's keys A, the list of changes A." A go-ahead for this job alone, no ruling. So what is done ships, and the three places stay as they are today, in [CALENDAR-KEYS-LEADS] (5) to (7).
+
 ## Break tests
 
 ## Errors seen
