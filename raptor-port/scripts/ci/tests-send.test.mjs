@@ -8,6 +8,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { filesOf, judge, messageOf, minutesFor, readTimes, runHere } from './tests-form.mjs'
 import { PICTURES, main, readCommand, sendId, snapshot } from './tests-send.mjs'
+import { splitSends } from '../pc-door.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const A = 'src/ui/a.test.tsx', B = 'src/engine/b.test.ts', NOW = Date.UTC(2026, 11, 22, 14, 44, 52)
@@ -217,36 +218,40 @@ test('every wrong command is refused before anything is sent, with exit 2', asyn
 })
 
 // ---- the send, with git's and GitHub's replies played ----
-function world({ branches = [], push = 0, there = false, runs, job = {}, finish = 3, report = good, download = 0, fail = () => false, times = {}, refuse, left = [] } = {}) {
-  const calls = [], said = []; let clock = NOW, ref, looks = 0
+/* `branches`: what is out, or a function of the time passed; `checks`: full checks going, null when GitHub does not say;
+   `takes`: how long the machine needs, in place of a number of looks */
+function world({ branches = [], checks = 0, takes, push = 0, there = false, runs, job = {}, finish = 3, report = good, download = 0, fail = () => false, times = {}, refuse, left = [] } = {}) {
+  const calls = [], said = [], noted = []; let clock = NOW, ref, looks = 0, pushed
   const reply = (stdout, status = 0) => ({ status, stdout, stderr: status ? 'no' : '' })
   const run = (cmd, args) => {
     const line = [cmd, ...args].join(' '); calls.push(line)
     if (fail(line, calls)) return reply('', 1)
-    if (/^git ls-remote origin refs\/heads\/tests\/\*$/.test(line)) return reply(branches.map(b => b.join('\t')).join('\n') + '\n')
+    if (/^git ls-remote origin refs\/heads\/tests\/\*$/.test(line)) return reply((typeof branches === 'function' ? branches(clock - NOW) : branches).map(b => b.join('\t')).join('\n') + '\n')
     if (/^git ls-remote/.test(line)) return reply(there ? `${there === true ? HASH : there}\t${ref}\n` : '')
     if (/^git push.*--delete/.test(line)) return reply('')
-    if (/^git push/.test(line)) { ref = args.at(-1).split(':')[1]; return reply('', push) }
+    if (/^git push/.test(line)) { ref = args.at(-1).split(':')[1]; pushed = clock; return reply('', push) }
+    if (/^gh api.*workflows\/deploy\.yml\/runs/.test(line)) return checks == null ? reply('', 1) : reply(JSON.stringify({ workflow_runs: [{ status: 'completed' }, ...Array.from({ length: checks }, (_, i) => ({ status: i ? 'queued' : 'in_progress' }))] }))
     if (/^gh api.*runs\?head_sha=/.test(line)) return reply(JSON.stringify({ workflow_runs: (runs ?? (m => [m]))({ id: 9, head_sha: HASH, head_branch: ref.slice(11), path: JOB, html_url: 'https://g/9' }) }))
     if (/^gh api.*runs\/9\/jobs$/.test(line)) {
-      const done = ++looks >= finish
+      const done = ++looks >= finish && !(clock - pushed < takes)
       return reply(JSON.stringify({ jobs: [{ name: 'other', status: 'completed', runner_name: 'r' }, { name: 'tests', status: done ? 'completed' : looks > 1 ? 'in_progress' : 'queued', started_at: 'always', runner_name: looks > 1 ? 'r' : '', conclusion: done ? 'success' : null, ...job }] }))
     }
     if (/^gh run cancel 9$/.test(line)) return reply('')
     if (/^gh run download 9 -n tests-report/.test(line)) { const to = args.at(-1); mkdirSync(to, { recursive: true }); writeFileSync(join(to, 'tests.json'), typeof report === 'string' ? report : JSON.stringify(report)); return reply('', download) }
     throw Error('unexpected: ' + line)
   }
-  const deps = { run, log: s => { said.push(s); calls.push('said ' + s) }, now: () => clock, sleep: async ms => { clock += ms }, times: () => times,
+  const deps = { run, note: line => noted.push(line), log: s => { said.push(s); calls.push('said ' + s) }, now: () => clock, sleep: async ms => { clock += ms }, times: () => times,
     snapshot: (_, own) => { calls.push('snapshot'); deps.own = own; writeFileSync(join(own, 'index'), ''); if (refuse) throw refuse; return { commit: HASH, left, unsaved: ['M x'], top: 'D:/here', branch: 'mine' } } }
   const go = (...more) => main(['--chat', '9', '--files', `${A} ${B}`, ...more], deps)
   const did = re => calls.filter(c => re.test(c))
-  return { calls, said, deps, go, did, ref: () => ref, minutes: () => (clock - NOW) / 60_000 }
+  return { calls, said, noted, deps, go, did, ref: () => ref, minutes: () => (clock - NOW) / 60_000 }
 }
 const PUSH = /^git push (?!.*--delete)/, DELETE = /^git push.*--delete/
 
 test('a send: snapshot first, its own commit to its own branch, the result, then only its own branch gone', async () => {
   const w = world(); assert.equal(await w.go(), 0)
-  assert.equal(w.ref(), 'refs/heads/tests/9-20261222-144452-' + HASH)
+  // c9, not 9: older senders count the old name and stop at three of them
+  assert.equal(w.ref(), 'refs/heads/tests/c9-20261222-144452-' + HASH)
   assert.deepEqual(w.did(PUSH), [`git push --porcelain --force-with-lease=${w.ref()}: origin ${HASH}:${w.ref()}`])
   assert.deepEqual(w.did(DELETE), [`git push --force-with-lease=${w.ref()}:${HASH} origin --delete ${w.ref()}`])
   assert.deepEqual(w.did(/cancel/), [])
@@ -291,9 +296,62 @@ test('a failed read is tried again; a failed or cut download is no result, even 
   const w = world({ download: 1 }); assert.equal(await w.go(), 4); assert.equal(w.did(/download/).length, 3)
   assert.equal(await world({ report: '{"success":true' }).go(), 4)
 })
-test('three sends out: no result, nothing pushed; other names do not count; a dead one is cleared at its own commit', async () => {
+// ---- how many at once ([SMALL-TESTS-TO-GITHUB] part 4, his D4851) ----
+/* `n` sends out, of chats 20, 21, … or all of one; under the new name, or an older sender's */
+const outNow = (n, { chat, old, minutes = 5 } = {}) => Array.from({ length: n }, (_, i) => {
+  const sha = String(i % 10).repeat(39) + 'abcdef'[i % 6], when = new Date(NOW - minutes * 60_000).toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')
+  return [sha, `refs/heads/tests/${old ? '' : 'c'}${chat ?? 20 + i}-${when}-${sha}`]
+})
+const waited = async w => { const code = await w.go(); return { code, pushes: w.did(PUSH).length, looks: w.did(/^git ls-remote origin refs\/heads\/tests\/\*/).length, last: w.said.at(-1) } }
+test('ten sends at once: the tenth goes, the eleventh waits five minutes, and then nothing is pushed', async () => {
+  assert.deepEqual([(await waited(world({ branches: outNow(9) }))).code, (await waited(world({ branches: [...outNow(5), ...outNow(4, { old: true, chat: 40 })] }))).code], [0, 0])
+  for (const branches of [outNow(10), [...outNow(7), ...outNow(3, { old: true, chat: 40 })]]) {
+    const w = world({ branches }), got = await waited(w)
+    assert.deepEqual([got.code, got.pushes, got.looks], [4, 0, 11]); assert.match(got.last, /^NO RESULT: 10 sends are out already/)
+    assert.equal(w.minutes(), 5); assert.deepEqual(w.did(DELETE), [])
+    assert.equal(w.said.filter(s => /^WAIT/.test(s)).length, 1, 'said once, not at every look')
+  }
+})
+test('three while two full checks go, or when GitHub does not say; one check alone holds nobody', async () => {
+  assert.equal((await waited(world({ branches: outNow(9), checks: 1 }))).code, 0)
+  for (const checks of [2, 5, null]) {
+    assert.equal((await waited(world({ branches: outNow(2), checks }))).code, 0, 'the third goes')
+    const got = await waited(world({ branches: outNow(3), checks })); assert.deepEqual([got.code, got.pushes], [4, 0], 'the fourth waits')
+    assert.match(got.last, checks == null ? /does not say/ : /full checks/)
+  }
+  assert.deepEqual(world({ branches: outNow(2) }).did(/deploy/), []); const w = world({ branches: outNow(2), checks: 9 }); await w.go(); assert.deepEqual(w.did(/deploy/), [], 'not asked for nothing')
+})
+test('four for one chat: its fifth waits while another chat\'s goes', async () => {
+  const branches = [...outNow(3, { chat: 9 }), ...outNow(1, { chat: 9, old: true, minutes: 6 })]
+  const got = await waited(world({ branches })); assert.deepEqual([got.code, got.pushes], [4, 0]); assert.match(got.last, /this chat has 4 sends out/)
+  assert.equal((await waited(world({ branches: outNow(4, { chat: 19 }) }))).code, 0)
+  assert.equal((await waited(world({ branches: outNow(3, { chat: 9 }) }))).code, 0)
+})
+test('a place freed in the wait is taken at the next look', async () => {
+  const got = await waited(world({ branches: ms => outNow(ms >= 100_000 ? 9 : 10) })); assert.deepEqual([got.code, got.pushes, got.looks], [0, 1, 5])
+  // GitHub silent for one look of the wait is not an answer
+  let n = 0; assert.equal(await world({ branches: ms => outNow(ms >= 100_000 ? 9 : 10), fail: l => /ls-remote/.test(l) && ++n === 3 }).go(), 0)
+})
+test('GitHub is asked seldom: a ten-minute send in under 40 requests, and near its end where the times say when', async () => {
+  const minutes = m => ({ [A]: m * 60_000, [B]: 1000 })
+  const blind = world({ takes: 10 * 60_000 }); assert.equal(await blind.go(), 0); assert.ok(blind.did(/^gh /).length < 40, String(blind.did(/^gh /).length))
+  const told = world({ takes: 9.5 * 60_000, times: minutes(9.5) }); assert.equal(await told.go(), 0); assert.ok(told.did(/^gh /).length < 12, String(told.did(/^gh /).length))
+  assert.ok(told.minutes() < 11, 'and it is not found late: ' + told.minutes())
+  const quick = world({ takes: 35_000 }); assert.equal(await quick.go(), 0); assert.ok(quick.minutes() < 1.5)
+})
+test('one ask still splits into three sends at most', () => {
+  const files = Array.from({ length: 12 }, (_, i) => `src/m${i}.test.ts`), times = m => Object.fromEntries(files.map(f => [f, m * 60_000]))
+  assert.equal(splitSends(files, times(7)).length, 3); assert.equal(splitSends(files, times(8)), null)
+})
+test('each send leaves one line on the PC\'s record; a dry run and a command nobody could read leave none', async () => {
+  const w = world(); await w.go(); assert.equal(w.noted.length, 1)
+  assert.deepEqual([w.noted[0].event, w.noted[0].files, w.noted[0].chat, w.noted[0].verdict], ['sent', 2, '9', 'PASSED']); assert.ok(w.noted[0].seconds > 0)
+  const wrong = world({ times: { [A]: 700_000 } }); await wrong.go(); assert.equal(wrong.noted[0].verdict, 'WRONG COMMAND')
+  const dry = world(); await dry.go('--dry-run'); assert.deepEqual(dry.noted, []); const bad = world(); await main(['--chat', 'x'], bad.deps); assert.deepEqual(bad.noted, [])
+  const lost = world(); lost.deps.note = () => { throw Error('no record') }; assert.equal(await lost.go(), 0, 'a line that cannot be written stops nothing')
+})
+test('other names do not count; a dead one is cleared at its own commit', async () => {
   const id = i => String(i).repeat(40), name = (m, i, end = id(i)) => `refs/heads/tests/${i}-${new Date(NOW - m * 60_000).toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')}-${end}`
-  const w = world({ branches: [1, 2, 3].map(i => [id(i), name(59, i)]) }); assert.equal(await w.go(), 4); assert.deepEqual(w.did(PUSH), []); assert.deepEqual(w.did(DELETE), [])
   const x = world({ branches: [[id(1), name(5, 1)], [id(2), name(5, 2)], ['b', 'refs/heads/tests/other'], ['b', 'refs/heads/tests/other-20200101-000000-' + id(1)], [id(4), name(61, 4)]] })
   assert.equal(await x.go(), 0)
   assert.deepEqual(x.did(DELETE).slice(0, -1), [`git push --force-with-lease=${name(61, 4)}:${id(4)} origin --delete ${name(61, 4)}`]); assert.deepEqual(x.did(/commits\//), [])

@@ -12,7 +12,7 @@ import { homedir } from 'node:os'
 import { createHash, randomUUID } from 'node:crypto'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { MAX_SENDS, minutesFor, readTimes, TEST_FILE, TOO_WIDE } from './ci/tests-form.mjs'
+import { SPLIT_SENDS, minutesFor, readTimes, TEST_FILE, TOO_WIDE } from './ci/tests-form.mjs'
 
 const PORT = fileURLToPath(new URL('../', import.meta.url)).replace(/[\\/]$/, '')
 const slash = p => String(p).replaceAll('\\', '/')
@@ -278,7 +278,7 @@ export function splitSends(files, times) {
     if (last.length && minutesFor([...last, f], times) > TOO_WIDE) groups.push([f])
     else last.push(f)
   }
-  return groups.length <= MAX_SENDS ? groups : null
+  return groups.length <= SPLIT_SENDS ? groups : null
 }
 
 // ---- the words a chat reads --------------------------------------------------------------------------------------------

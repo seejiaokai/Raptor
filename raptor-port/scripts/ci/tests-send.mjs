@@ -10,10 +10,12 @@
       checkout changes. Its parent is the last commit shared with main, already public: never HEAD, which would publish
       every unpushed commit. The folders of pictures (PICTURES) go as that commit has them. Its name is neutral. The
       random ending of its number makes the commit this send's alone.
-   2. ITS OWN: the branch refs/heads/tests/<chat>-<time>-<commit> at exactly that commit, and the one run of tests-send.yml for both.
+   2. A PLACE: ten sends at once over all chats, four for one chat, three while two full checks go; a full line is looked at
+      every 30 seconds for 5 minutes (D4851).
+   3. ITS OWN: the branch refs/heads/tests/c<chat>-<time>-<commit> at exactly that commit, and the one run of tests-send.yml for both.
       Nothing else is read, stopped or deleted — but for a branch of this tool's own making over an hour old, a killed
       send's (a send lives about 40 minutes at most).
-   3. THE VERDICT (tests-form.mjs judge), said by the first word of the last line and by the exit code:
+   4. THE VERDICT (tests-form.mjs judge), said by the first word of the last line and by the exit code:
       PASSED 0 · WRONG COMMAND 2, nothing sent · FAILED 3 · NO RESULT 4, neither a pass nor a failure.
       Never 1: node and cd give 1 for a wrong folder, which would pass for "fails before the fix". */
 import { spawnSync } from 'node:child_process'
@@ -23,7 +25,8 @@ import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { MAX_SENDS, TEST_FILE, TOO_WIDE, judge, messageOf, minutesFor, readTimes } from './tests-form.mjs'
+import { BUSY_SENDS, CHAT_SENDS, MAX_SENDS, TEST_FILE, TOO_WIDE, judge, messageOf, minutesFor, readTimes } from './tests-form.mjs'
+import { note, recordRoot } from '../pc-door.mjs'
 
 const HERE = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const JOB = '.github/workflows/tests-send.yml'
@@ -31,6 +34,8 @@ const MINUTE = 60_000
 const PICKUP_MS = 15 * MINUTE               // of 1,304 jobs measured, none waited longer
 const WHOLE_MS = 22 * MINUTE                // the job's own limit is 20
 const DEAD_MS = 60 * MINUTE
+const LINE_MS = 5 * MINUTE, LOOK_MS = 30_000 // a wait for a place, and for a machine at work
+const SETUP_MS = 20_000                     // a machine's checkout and install, before the first test
 const CODE = /^raptor-port\/(?:src|scripts)\/.*\.(?:tsx?|mts|cts|jsx?|mjs|cjs|css)$/
 /* Left out of the machine's checkout by tests-send.yml, so no test there can open them (git's own list there shows the
    shared commit's names: private-files.test.ts). A branch's own would only be uploaded: about 1.15 GiB a send, measured
@@ -38,11 +43,12 @@ const CODE = /^raptor-port\/(?:src|scripts)\/.*\.(?:tsx?|mts|cts|jsx?|mjs|cjs|cs
    four files of scripts/handpass back, so that one may not. */
 export const PICTURES = ['raptor-port/docs/img', 'raptor-port/docs/handpass', 'raptor-port/docs/mock']
 const pictured = path => PICTURES.some(p => path === p || path.startsWith(p + '/'))
-const OURS = /^refs\/heads\/tests\/\d+-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-([0-9a-f]{8}|[0-9a-f]{40})$/
+/* c<chat>, or an older sender's <chat>: those count the old name alone, and stop at three of them */
+const OURS = /^refs\/heads\/tests\/c?(\d+)-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-([0-9a-f]{8}|[0-9a-f]{40})$/
 
 class Wrong extends Error {}
 const refuse = why => { throw new Wrong(why) }
-export const sendId = (chat, ms) => `${chat}-${new Date(ms).toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')}-${randomBytes(4).toString('hex')}`
+export const sendId = (chat, ms) => `c${chat}-${new Date(ms).toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')}-${randomBytes(4).toString('hex')}`
 const list = text => text.split('\0').filter(Boolean)
 
 export function readCommand(argv) {
@@ -103,7 +109,8 @@ export function snapshot(run, own, files, id, ms) {
   return { commit, left, top, unsaved: unsaved.flatMap((w, i) => i % 2 || pictured(unsaved[i + 1]) ? [] : [`${w} ${unsaved[i + 1]}`]), branch: real(['branch', '--show-current']) || 'no branch' }
 }
 
-const defaults = { now: Date.now, log: console.log, sleep: ms => new Promise(r => setTimeout(r, ms)), snapshot, times: readTimes,
+const mine = () => process.env.CLAUDE_CODE_HOST_SESSION_ID || process.env.CLAUDE_CODE_SESSION_ID || 'unknown'
+const defaults = { now: Date.now, log: console.log, note: line => note(recordRoot(), { ...line, session: mine() }), sleep: ms => new Promise(r => setTimeout(r, ms)), snapshot, times: readTimes,
   run: (cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: HERE, encoding: 'utf8', windowsHide: true, timeout: 180_000, maxBuffer: 1 << 28, ...opts }) }
 
 /* Everything after the command line is read. Gives the verdict; what must be undone goes on `after`. */
@@ -122,17 +129,35 @@ async function send({ chat, files, dry }, { run, log, sleep, now, snapshot, time
   log('Never sent, and not on the machine: this branch\'s own files in ' + PICTURES.join(', '))
   if (dry) return none('a dry run, nothing sent')
 
-  const listing = run('git', ['ls-remote', 'origin', 'refs/heads/tests/*'])
-  if (listing.status !== 0) return none('GitHub cannot be reached')
-  let out = 0
-  for (const line of listing.stdout.split('\n').filter(Boolean)) {
-    const [sha, name] = line.trim().split(/\s+/), m = OURS.exec(name)
-    if (!m) continue
-    if (m[7] !== sha) log(`${name.slice(11)} holds other work, or an older send's: left alone. If nobody needs it: git push origin --delete ${name}`)
-    else if (now() - Date.UTC(m[1], m[2] - 1, m[3], m[4], m[5], m[6]) < DEAD_MS) out++
-    else if (run('git', ['push', `--force-with-lease=${name}:${sha}`, 'origin', '--delete', name]).status === 0) log('Cleared a killed send: ' + name.slice(11))
+  const ask = path => {                      // a failed read is "not known yet", never an answer
+    const r = run('gh', ['api', 'repos/{owner}/{repo}/actions/' + path], { timeout: 30_000 })
+    try { return r.status === 0 ? JSON.parse(r.stdout) : null } catch { return null }
   }
-  if (out >= MAX_SENDS) return none(`${out} sends are out already, the most at once: wait for one`)
+  const told = new Set(), tell = line => { if (!told.has(line)) { told.add(line); log(line) } }
+  const AWAY = 'GitHub cannot be reached'
+  /* Why there is no place for this send now; '' when there is one. */
+  const full = () => {
+    const listing = run('git', ['ls-remote', 'origin', 'refs/heads/tests/*'])
+    if (listing.status !== 0) return AWAY
+    let out = 0, mine = 0
+    for (const line of listing.stdout.split('\n').filter(Boolean)) {
+      const [sha, name] = line.trim().split(/\s+/), m = OURS.exec(name)
+      if (!m) continue
+      if (m[8] !== sha) tell(`${name.slice(11)} holds other work, or an older send's: left alone. If nobody needs it: git push origin --delete ${name}`)
+      else if (now() - Date.UTC(m[2], m[3] - 1, m[4], m[5], m[6], m[7]) < DEAD_MS) { out++; if (m[1] === chat) mine++ }
+      else if (run('git', ['push', `--force-with-lease=${name}:${sha}`, 'origin', '--delete', name]).status === 0) tell('Cleared a killed send: ' + name.slice(11))
+    }
+    if (mine >= CHAT_SENDS) return `this chat has ${mine} sends out already, the most for one chat`
+    if (out >= MAX_SENDS) return `${out} sends are out already, the most at once`
+    if (out < BUSY_SENDS) return ''
+    const checks = ask('workflows/deploy.yml/runs?per_page=30')?.workflow_runs?.filter(r => r.status !== 'completed').length
+    return checks < 2 ? '' : `${out} sends are out already, the most while ${checks == null ? 'GitHub does not say whether full checks are going' : 'two full checks are going'}`
+  }
+  let why = full()
+  if (why === AWAY) return none(why)
+  if (why) log(`WAITING up to 5 minutes for a place on GitHub: ${why}.`)
+  for (const end = now() + LINE_MS; why && now() < end;) { await sleep(LOOK_MS); why = full() }
+  if (why) return none(why + ', after 5 minutes\' wait')
 
   after.push(() => {
     // git refuses, and changes nothing, if the branch is gone or holds any other commit
@@ -147,18 +172,17 @@ async function send({ chat, files, dry }, { run, log, sleep, now, snapshot, time
       return none('the push did not go through')
     }
   }
-  const ask = path => {                      // a failed read is "not known yet", never an answer
-    const r = run('gh', ['api', 'repos/{owner}/{repo}/actions/' + path], { timeout: 30_000 })
-    try { return r.status === 0 ? JSON.parse(r.stdout) : null } catch { return null }
-  }
   const pushed = now()
-  let mine, job, started
+  let mine, job, started, next
   after.push(() => {
     if (mine && job?.status !== 'completed') { run('gh', ['run', 'cancel', String(mine.id)], { timeout: 30_000 }); log('Asked GitHub to stop it.') }
   })
   while (job?.status !== 'completed') {
     if (started ? now() - started > WHOLE_MS : now() - pushed > PICKUP_MS) return none(started ? 'the machine did not finish in 22 minutes' : 'no machine started in 15 minutes')
-    await sleep(started ? 10_000 : 5000)
+    /* GitHub answers 5,000 questions an hour, all chats' together: every 10 s until a machine starts, then first near the end
+       the files' own times foretell, then every 30 s. */
+    await sleep(next ?? 10_000)
+    if (started) next = LOOK_MS
     if (!mine) {
       mine = ask(`runs?head_sha=${commit}`)?.workflow_runs?.find(r => r.head_sha === commit && r.head_branch === ref.slice(11) && r.path === JOB)
       if (!mine) continue
@@ -166,7 +190,7 @@ async function send({ chat, files, dry }, { run, log, sleep, now, snapshot, time
     }
     job = ask(`runs/${mine.id}/jobs`)?.jobs?.find(j => j.name === 'tests') ?? job
     // started_at is no sign: GitHub fills it in for a job still queued
-    if (!started && (job?.status === 'in_progress' || (job?.status === 'completed' && job.runner_name))) { started = now(); log(`A machine started after ${Math.round((started - pushed) / 1000)} s.`) }
+    if (!started && (job?.status === 'in_progress' || (job?.status === 'completed' && job.runner_name))) { started = now(); next = Math.max(LOOK_MS, SETUP_MS + minutes * 0.9 * MINUTE); log(`A machine started after ${Math.round((started - pushed) / 1000)} s.`) }
   }
   let report
   for (let n = 1; n <= 3 && !report; n++) {
@@ -184,9 +208,10 @@ async function send({ chat, files, dry }, { run, log, sleep, now, snapshot, time
 const CODES = { PASSED: 0, 'WRONG COMMAND': 2, FAILED: 3, 'NO RESULT': 4 }
 export async function main(argv, deps = {}) {
   const d = { ...defaults, ...deps }, after = []
-  let own, v
+  let own, v, command
+  const began = d.now()
   try {
-    const command = readCommand(argv)
+    command = readCommand(argv)
     own = mkdtempSync(join(tmpdir(), 'raptor-tests-send-'))
     v = await send(command, d, own, after)
   } catch (e) { v = e instanceof Wrong ? { word: 'WRONG COMMAND', tally: e.message + '. Nothing sent.' } : { word: 'NO RESULT', tally: String(e?.message ?? e) } }
@@ -195,6 +220,8 @@ export async function main(argv, deps = {}) {
   if (own && v.word === 'FAILED') d.log('The report is kept in ' + own)
   else if (own) try { rmSync(own, { recursive: true, force: true }) } catch { /* a temporary folder */ }
   if (v.word === 'NO RESULT') d.log('Neither a pass nor a failed test: send again, or run the files one at a time on the PC.')
+  // on the PC's record: who sends, and what came back (gatelock.mjs report)
+  if (command && !command.dry) try { d.note({ event: 'sent', files: command.files.length, chat: command.chat, verdict: v.word, seconds: Math.round((d.now() - began) / 1000) }) } catch { /* it stops nothing */ }
   d.log(`${v.word}: ${v.tally}`)
   return CODES[v.word]
 }

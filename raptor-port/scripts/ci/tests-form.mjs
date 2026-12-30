@@ -10,9 +10,14 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-/* The sender's limits, which the PC's door reads too (scripts/pc-door.mjs): sends out at once, minutes on one machine. */
-export const MAX_SENDS = 3                  // GitHub's machines also run the checks that gate merges
-export const TOO_WIDE = 10
+/* The sender's limits, which the PC's door reads too (scripts/pc-door.mjs). Sends out at once (D4851): targets, not ceilings,
+   since two chats asking in one moment can pass them by one or two; GitHub's 40 machines then queue the last. They also run
+   the checks that gate merges, so while two of those go the old three hold. */
+export const MAX_SENDS = 10
+export const CHAT_SENDS = 4                 // of them, one chat's
+export const BUSY_SENDS = 3                 // while two full checks are going, or GitHub does not say
+export const SPLIT_SENDS = 3                // one ask is split into at most this many
+export const TOO_WIDE = 10                  // minutes on one machine
 export const TEST_FILE = /^src\/(?:[\w@-][\w.@-]*\/)*[\w@-][\w.@-]*\.test\.tsx?$/
 
 export const messageOf = (id, files) => `Chosen tests ${id}\n\n${files.join('\n')}\n`
