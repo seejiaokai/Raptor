@@ -73,6 +73,10 @@ Walker one does not sign off: 12 of 13 rows pass, 1.5 fails at one stop in two w
 - Older, filed as [CALENDAR-KEYS-LEADS]: Tab moves the Approvals list for a button in sight; Safari's engine slides the Holidays form under a dragged month list.
 - No console or page error.
 
+**The short walk after the cure, walker one, who signs off** (20:56 to 21:21, on `index-DnELzG8Z.js`, the build before the change beside it; Chromium 151, WebKit 26.5; 234 pictures, `D:/raptor-work/672/walk/keys/shots/`; the order `docs/superpowers/briefs/2026-12-30-calendar-keys-walk-3.md`, `V-ffcbf09b`): 6 of 6 rows walked; the stop that was mended holds. "+ New period" and "Open for bidding" at five heights from 440 to 300: 510 stops, 0 hidden, and 590 more through six-week months, 0; WebKit at 320, 102, 0; the build before, 102 stops, 46 hidden. The neighbours 204 and 236, 0; each key whole in the first frame painted, nothing moving after; the lists 32 in each engine, no creep; Holidays at 450 and 540, "+ Input", Approvals and Admin → Data, 0. Only a key moves it. No page or console error. The host opened `c-sheet-period-low` and `c-zoom-bidding-foot`.
+- **One row fails by the letter, older, the same on the build before:** the date whole, but the lowest 2 px of its ring cut by the window's foot or its title ("Open for bidding" at 320 and 300, the first date). Filed, [CALENDAR-KEYS-LEADS] (4); not mended here.
+- Recorded: a key that turns the month may shift the form up to 76 px within the first frame, by the browser and not the app, on both builds.
+
 ## The reads
 
 ## Break tests
