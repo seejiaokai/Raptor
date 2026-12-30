@@ -3,6 +3,8 @@
 **The rule:** D4747 (its full row; the drawings it approves: `D:/raptor-work/639/mock/page/img/win-*.png`, `old-*.png`, `keys-held*.png`, made by
 `639/mock/scripts/draw.mjs` `holdFoot`). It replaces D4742. Beside it: D2030 (what is pressed stays), D1048 and D1412 (the box typed in stays in
 sight), D487 (button sizes), "nothing pinned leaks" (D1518), D3162 (no spoken words).
+Files it changes: raptor-port/src/leavewar/ui/EventSheet.tsx, raptor-port/src/leavewar/ui/eventfoot.ts, raptor-port/src/leavewar/ui/eventsheet.css, raptor-port/src/leavewar/ui/keepbelow.ts, raptor-port/src/leavewar/ui/doubletap.test.tsx, raptor-port/src/leavewar/ui/eventsheet-keys.test.tsx, raptor-port/src/leavewar/ui/eventsheet-outofdate.test.tsx, raptor-port/e2e/eventfoot-leavewar.spec.ts, raptor-port/e2e/leavewar.spec.ts, raptor-port/scripts/handpass/event-foot-look.mjs
+
 **Risk: medium.** One window's layout. Nothing saved, no rule, no role, no word changes. `keepbelow.ts` is shared with the bid windows. **Tier: WALK**,
 walk first, then the read (one Astra, one Opus).
 
@@ -20,7 +22,7 @@ walk first, then the read (one Astra, one Opus).
      words cover the lowest dates, a swipe brings them out.
    - The foot reaches the window's two edges, so nothing shows beside it. A line stands above it, as drawn.
    - A computer's scroll bar: its room is kept beside the window's contents from the start (`scrollbar-gutter`), the right margin giving way to it.
-   - No scroll anchoring (the 3 px shift of 30 Dec 26). `scroll-padding` at top and foot, so a box or date the keyboard reaches is not left under either.
+   - No scroll anchoring (the 3 px shift of 30 Dec 26). A box or date the keyboard reaches is brought clear of the title strip and the foot (`scroll-margin` on what slides).
 3. **`eventfoot.ts`, new, one hook.** It measures what the style cannot ask, from the window itself, never the screen: the bar's room, the room left
    between the title strip and the buttons, the tallest words. It writes them as style values. It scrolls nothing but the words' own box.
    - **Little room** (a phone on its side): the words may take what is left less a row of the form, and scroll inside themselves past that, the

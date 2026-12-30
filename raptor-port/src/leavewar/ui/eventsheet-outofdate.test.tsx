@@ -203,15 +203,21 @@ describe('its days are the ones Save would write', () => {
     press(`event-day-${TUE}`); expect(said(), 'a fresh start on a day not published').toBeNull()
   })
 
-  it('with the calendar up the line stands directly above the calendar, and there is no room before it has shown (his D4742)', () => {
+  it('the calendar up or not, the words stand in the window\'s foot, directly above the buttons (his D4747)', () => {
     at142(WED)
     open(THU)
-    /* what stands between the line and the foot is the calendar and the Save row, so the dates and Save lie below it and do not move */
-    const below = () => { const l = screen.queryByTestId('event-outofdate'); if (!l?.textContent) return null; const o: string[] = []; for (let n = l.nextElementSibling; n; n = n.nextElementSibling) o.push(n.querySelector('[data-testid="event-picker"]') ? 'calendar' : n.classList.contains('evactions') ? 'Save' : n.className); return o }
-    press('event-scope-range'); press(PH); expect([said(), below()], 'Thursday is not published: no line, no room').toEqual([null, null])
-    press(`event-day-${WED}`); expect([said(), below()]).toEqual([ONE, ['calendar', 'Save']])
-    press(`event-day-${TUE}`); expect(below()).toBeNull()
-    press(`event-day-${WED}`); press('event-scope-day'); expect(below(), 'opened on Thursday').toBeNull()
+    /* the foot is the last thing in the window, whatever is above it: what is said, then the buttons */
+    const foot = () => {
+      const f = el('event-apply').closest('.evfoot')!, form = f.parentElement!
+      return [form.lastElementChild === f, !!form.querySelector('[data-testid="event-picker"]'), [...f.children].map(n => n.className.replace('bidsheet-row ', '')), said()]
+    }
+    const parts = ['evsaid', 'evactions']
+    expect(foot()).toEqual([true, false, parts, null])
+    press('event-scope-range'); press(PH); expect(foot(), 'Thursday is not published').toEqual([true, true, parts, null])
+    press(`event-day-${WED}`); expect(foot()).toEqual([true, true, parts, ONE])
+    expect(el('event-outofdate').parentElement!.className).toBe('evsaid')
+    press(`event-day-${TUE}`); expect(foot()).toEqual([true, true, parts, null])
+    press(`event-day-${WED}`); press('event-scope-day'); expect(foot(), 'opened on Thursday').toEqual([true, false, parts, null])
   })
 
   it('"One merged bar" over another merged bar, which Save refuses, names no day; beside it, it does', () => {
@@ -269,15 +275,15 @@ describe('its days are the ones Save would write', () => {
 })
 
 describe('it is a line and nothing more', () => {
-  it('it stands directly above the Save row, whole, and a refusal keeps its place in that row', () => {
+  it('it stands directly above the buttons, a refusal between the two (his D4747), and the buttons\' row holds buttons alone', () => {
     at142(WED)
     open(WED)
     press(PH)
-    const line = el('event-outofdate')
-    const row = el('event-apply').closest('.evactions')!
-    expect(line.nextElementSibling).toBe(row)
+    const box = el('event-outofdate').parentElement!, row = el('event-apply').closest('.evactions')!
+    expect(box.nextElementSibling).toBe(row)
     type('event-short', '#'); press('event-apply')
-    expect(row.contains(el('event-problem')), 'the refusal in the Save row').toBe(true)
+    expect([...box.children].map(n => (n as HTMLElement).dataset.testid), 'the green words, then why Save did not save').toEqual(['event-outofdate', 'event-problem'])
+    expect([...row.children].every(n => n.tagName === 'BUTTON')).toBe(true)
     expect(said(), 'the warning unmoved').toBe(ONE)
   })
 
@@ -455,75 +461,17 @@ describe('the Holidays form says the same', () => {
   })
 })
 
-/* A PHONE'S BROWSER leaves the window about 690 tall: with the calendar up it is as tall as it can be, its contents scroll inside it, and what
-   makes them taller would push Save below its foot. Laid out here by a small model of that window (no browser): its rows' heights, its
-   greatest height, and a scroll that stops at its end. */
-describe('in a window already at its full height Save stays where it stood, whatever is pressed, in any order', () => {
-  const MAX = 618, FOOT = 760, PLACE = 43
-  const window690 = (fn: (w: { place: () => number; swipe: (up: number) => void }) => void) => {
-    at142(TUE, WED); open(WED)
-    const box = Element.prototype.getBoundingClientRect, win = el('event-sheet')
-    const has = (t: string) => !!win.querySelector(`[data-testid="${t}"]`)
-    const tall = () => has('types-done') ? 300 : 420 + (has('event-picker') ? 290 : 0) + (has('event-outofdate') ? 42 : 0) + (has('event-readout') ? 97 : 0) + (has('event-problem') ? 23 : 0)
-    let at = 0
-    const end = () => Math.max(0, tall() - MAX), held = () => (at = Math.min(Math.max(at, 0), end()))
-    Object.defineProperty(win, 'scrollTop', { configurable: true, get: held, set: (v: number) => { at = v; held() } })
-    const place = () => PLACE + held() - end()
-    Element.prototype.getBoundingClientRect = function (this: Element) {
-      if (this === win) return new DOMRect(0, FOOT - Math.min(tall(), MAX), 402, Math.min(tall(), MAX))
-      if (this.getAttribute('data-testid') === 'event-apply') return new DOMRect(300, FOOT - place(), 60, 30)
-      return box.call(this)
-    }
-    try {
-      press(OFF_DAY); press(OFF_DAY)   // measured once as it stands
-      fn({ place, swipe: up => { win.scrollTop = held() - up; fireEvent.scroll(win) } })
-    } finally { Element.prototype.getBoundingClientRect = box; delete (win as { scrollTop?: number }).scrollTop }
-  }
-  const RANGE = 'event-scope-range', DAY = 'event-scope-day', EDIT = 'event-edit-types', DONE = 'types-done', d = (iso: string) => `event-day-${iso}`
-  it.each([
-    ['PH, A range', [PH, RANGE]],
-    ['A range, PH', [RANGE, PH]],
-    ['A range, PH, another preset, PH again', [RANGE, PH, NO_LEAVE, PH, OFF_DAY, PH]],
-    ['PH, A range, This day, A range', [PH, RANGE, DAY, RANGE]],
-    ['PH, A range, dates tapped that bring and take the line', [PH, RANGE, d(THU), d(TUE), d(WED), d(THU)]],
-    ['PH, A range, Edit presets and Done', [PH, RANGE, EDIT, DONE]],
-    ['A range, Edit presets and Done, PH', [RANGE, EDIT, DONE, PH]],
-    ['PH, A range, repeated and merged', [PH, RANGE, 'event-mode-repeat', 'event-mode-merge']],
-  ])('%s', (_, presses) => window690(w => {
-    /* (read after every press: the presets are shorter than the window, so a browser puts it back at its top) */
-    for (const p of presses) { press(p); const at = w.place(); if (p !== EDIT) expect(at, `after ${p}`).toBe(PLACE) }
-  }))
-  it('a refusal beside Save leaves the button in its place', () => window690(w => {
-    press(PH); press(RANGE); type('event-short', '#'); press('event-apply')
-    expect(el('event-problem')).toBeTruthy()
-    expect(w.place()).toBe(PLACE)
-  }))
-  it('his own swipe is his: nothing typed or pressed takes it back, and what comes above Save moves it no further', () => window690(w => {
-    press(PH); press(RANGE); w.swipe(30)
-    const his = w.place()
-    expect(his).toBe(PLACE - 30)
-    press('event-mode-repeat'); press(d(THU)); type('event-text', 'Fete'); press(NO_LEAVE); press(PH)
-    expect(w.place()).toBe(his)
-  }))
-})
-
-/* ITS ROOM (his D4742): none before it has shown; from then on as tall as it has been, till the window closes, wherever the line stands */
-it('no gap before the line has shown; its room stays once it has, above the calendar and above Save alike; a window opened afresh starts without', () => {
-  const tall = vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
-    return this.dataset.testid !== 'event-outofdate' ? 0 : Math.max(this.textContent ? (this.textContent.length > 80 ? 48 : 29) : 0, parseFloat(this.style.minHeight) || 0)
-  })
-  const room = () => parseFloat(el('event-outofdate').style.minHeight) || 0
-  try {
-    at142(WED, THU); open(FRI)
-    press('event-scope-range'); press(PH); expect([said(), room()], 'Friday is not published').toEqual([null, 0])
-    press(`event-day-${WED}`); expect([said(), room()]).toEqual([ONE, 29])
-    press(`event-day-${FRI}`); expect([said(), room()], 'two days named: taller').toEqual([expect.stringContaining('Wed 15 Jul and Thu 16 Jul'), 48])
-    press(`event-day-${TUE}`); expect([said(), room()], 'the line gone, its room kept').toEqual([null, 48])
-    press(NO_LEAVE); expect(room(), 'no holiday any more').toBe(48)
-    press('event-scope-day'); expect(room(), 'above Save').toBe(48)
-    press('event-apply'); expect(screen.queryByTestId('event-sheet'), 'the window closed').toBeNull()
-    open(FRI); expect(room(), 'a new window').toBe(0)
-  } finally { tall.mockRestore() }
+/* SAVE'S PLACE AT THE FOOT IS THE STYLE'S ALONE (his D4747; a browser proves it: e2e/eventfoot-leavewar.spec.ts), so no press scrolls the window by script: his own
+   swipe is never taken back, and nothing he presses slides from under his finger (D2030) */
+it('no press scrolls the window by script, whatever comes above Save or goes', () => {
+  at142(WED)
+  open(WED)
+  const win = el('event-sheet'), set = vi.fn()
+  Object.defineProperty(win, 'scrollTop', { configurable: true, get: () => 60, set })
+  for (const id of [PH, 'event-scope-range', OFF_DAY, PH, 'event-mode-repeat', 'event-scope-day', 'event-scope-range', 'event-edit-types', 'types-done', 'event-other', PH]) press(id)
+  type('event-short', '#'); press('event-apply')
+  expect([!!el('event-problem'), said()]).toEqual([true, ONE])
+  expect(set).not.toHaveBeenCalled()
 })
 
 /* THE LINE AND SAVE READ ONE DRAFT, and the writer alone says which days it writes (state/store.ts eventDays) */

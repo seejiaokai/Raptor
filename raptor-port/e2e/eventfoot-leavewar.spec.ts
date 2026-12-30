@@ -165,6 +165,21 @@ test('a phone\'s keys up: Save and the words just above them, the box typed in i
   expect(await reached(page, 'event-apply')).toBe('event-apply: reached')
 })
 
+test('the keyboard: Tab on to Save slides nothing; back up, each box it reaches is clear of the foot and the title strip', async ({ page }) => {
+  test.skip(isPhone(), 'a computer\'s keyboard')
+  await page.setViewportSize({ width: 1440, height: 560 })
+  await ready(page)
+  const tid = tidOf(page)
+  await press(tid('event-0-2026-01-13')); await press(tid(PH)); await press(tid('event-scope-range')); await swipeTo(page, 0)
+  const at = await tops(page, ['event-text'])
+  await tid('event-apply').focus()
+  expect(moved(at, await tops(page, ['event-text'])), 'the keys on Save').toEqual([0])
+  for (const id of ['event-day-2026-01-13', 'event-scope-day', PH]) {
+    await tid(id).focus()
+    expect(await seen(page, [id])).toEqual(all([id]))
+  }
+})
+
 /* THE BAR'S ROOM (29 Dec 26, chat 652): it came with the calendar or with the words and slid Save and the Name box's edge 15 px to the left; test browsers hide it */
 test('a computer whose scroll bar takes room: no box, date or button moves sideways as the calendar or the words bring the bar', async ({ baseURL }) => {
   test.skip(isPhone(), 'a phone\'s bars float')

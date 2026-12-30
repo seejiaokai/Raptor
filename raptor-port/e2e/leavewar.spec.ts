@@ -4861,40 +4861,7 @@ test('the Holidays form on a computer whose scroll bars take room: the bar comes
   } finally { await browser.close() }
 })
 
-/* THE LEAVE WAR'S EVENT WINDOW, THE OTHER DOOR (his D4742): no gap before the line has shown; from then on its room is kept, so the date and Save under the finger hold
-   their pixel as it comes and goes, on a phone's short screen too, where the window is as tall as it can be */
-test('the event window: no gap before a published day is named, and the dates and Save on the same pixel as the line comes and goes', async ({ page }) => {
-  if (isPhone()) await page.setViewportSize({ width: 402, height: 700 })
-  await lwRole(page, 'admin')
-  await raptorRole(page, 'admin')
-  const tid = (id: string) => page.locator(`[data-testid="${id}"]`)
-  const press = (l: Locator) => (isPhone() ? l.tap() : l.click())
-  /* Tue 13 Jan 26 published */
-  await page.evaluate(() => { const w = window as any; w.loadWeek('12/01/2026'); Object.assign(w.signOf(1), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); w.setDayApproved(1, true) })
-  await press(tid('event-0-2026-01-14')); await press(tid('event-quick-0')); await press(tid('event-scope-range'))
-  await expect(tid('event-day-2026-01-14')).toBeVisible()
-  const line = () => tid('event-outofdate').evaluate(e => [e.textContent, Math.round(e.getBoundingClientRect().height)] as [string, number])
-  expect(await line(), 'nothing named, and no gap for it').toEqual(['', 0])
-  const at = () => page.evaluate(() => ['event-day-2026-01-20', 'event-apply'].map(id => document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect().top))
-  const moved = async (from: number[]) => (await at()).some((v, k) => Math.abs(v - from[k]!) >= 1)
-  const still = await at()
-  await press(tid('event-day-2026-01-13'))
-  const [said, tall] = await line()
-  expect(said).toBe('Tue 13 Jan is already published. Publish it again so the crew earn OIL.')
-  expect(await moved(still), 'the line come').toBe(false)
-  await press(tid('event-day-2026-01-20')); await press(tid('event-day-2026-01-21'))
-  expect(await moved(still), 'more dates').toBe(false)
-  /* the published day again, so the line stands when Off day is pressed and is seen to go */
-  await press(tid('event-day-2026-01-13'))
-  expect((await line())[0], 'the line back').toContain('Tue 13 Jan')
-  /* the presets are out of sight by now on the short screen: swiped back to them first, as he would, to just under the window's top, so that a move either way would
-     show. Playwright's own scroll left the button half under the window's heading in GitHub's letters, and its tap then scrolled once more before the finger landed:
-     read as the app's move (29 Dec 26) */
-  await tid('event-sheet').evaluate(s => { s.scrollTop = 20 })
-  const back = await at()
-  await press(tid('event-quick-1'))
-  expect([await line(), await moved(back)], 'an Off day: the line gone, its room kept').toEqual([['', tall], false])
-})
+/* the Leave War's event window, the other door to the same words: e2e/eventfoot-leavewar.spec.ts (his D4747) */
 
 /* a control brought up by the scroll of the box it lies in, as a swipe brings it: is it, top and foot, the thing under the finger there? `middle`: is its middle? */
 const HOL_CONTROLS = ['hol-kind-off', 'hol-name', 'hol-short', 'holcal-day-2028-01-04', 'holcal-day-2028-01-31', 'hol-wait-create']

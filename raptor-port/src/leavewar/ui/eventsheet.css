@@ -300,9 +300,11 @@
   scrollbar-gutter: stable;
   /* the iPhone's engine shifted a form swiped to one place as the space under its dates grew (30 Dec 26) */
   overflow-anchor: none;
-  /* a box or a date the keys reach is brought clear of the title strip and of the foot */
-  scroll-padding: 48px 0 var(--foot, 60px);
 }
+/* a box or a date the keys reach is brought clear of the title strip and of the foot; asked of what slides, never of the window: asked of the window, the
+   keys on Save, which is the foot, slid the window to its end */
+.bidsheet .evform :is(button, input) { scroll-margin: 48px 0 var(--foot, 60px); }
+.bidsheet .evform .evfoot button { scroll-margin: 0; }
 .bidsheet .evform {
   --keep: 0px;
   /* the most that may be said at once: what the window leaves above the buttons, less a row of the form (64), then less a row of dates (44), never under one line (30) */
