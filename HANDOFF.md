@@ -20,6 +20,7 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<<<<<<< HEAD
 <!-- now:claude/users-small-644 -->
 ### CHAT 667 (after 664, 663, 661, 659, 644): THREE SMALL FAULTS OF ADMIN → USERS, AND HIS D4812 ([FIRST-ADMIN-WALK-LEADS] 5, 21, 22, 40) — written 31 Dec 26, 03:27 — verify before use
 - **Where it stands:** built, read and walked; pull request 1105, waiting for his look and his "merge live". Chat 667 holds it (compacted last 31 Dec, between 01:29 and 03:07).
@@ -49,6 +50,17 @@ the later merge keeps both (D78).
 - **Also open, no block here:** 1113 (chat 673), 1111 (666), 1109 (671), 1105 (667), 1104 (674), 1088 (653), 1076 (a trial, never merged), 1022 and 1021 (multi-squadron). Seven blocks below are of merged branches; left, their residue not read by this chat.
 - **Rulings:** none new in chat 675 · **Walk:** on the sheets · **Not checked:** a real iPhone's keys, a real Mac · **Reads owed:** none · **docsize:** OK, over by 145, deferred · **Work files:** `D:/raptor-work/675/`, `672/`, `669/` · **Next chat number:** 676 or the next free one by the live titles (D1744) · **Model:** Opus 5.6, high
 - **Opening line:** Chat 676, from 675 (a hint: take the next free number by the live chat titles). First list the live chats (`ListAgents`) and say where you are: `git branch --show-current`, `git status --short --untracked-files=no`, level with `origin/main` or not. If chat 675 is live, message it before any heavy read: it may still hold this job. If another live chat works in this folder or it shows changes you did not make, run `git worktree add D:/raptor-work/676/keys claude/holiday-drawings-669` and work only there. Otherwise: `git fetch origin && git switch claude/holiday-drawings-669 && git branch -u origin/claude/holiday-drawings-669 && git pull --ff-only`. If the switch is refused because another checkout holds the branch, release it there (`git -C <that folder> switch --detach`) only if that folder has no uncommitted changes and is on the same commit as `origin/claude/holiday-drawings-669`; otherwise stop and tell me. Once you hold the work, archive chat 675 yourself, without asking me, after checking that it has stopped and that nothing is left only in its folder, `D:/raptor-work/chats/Raptor/objective-hopper-cf647f`. Then read `HANDOFF.md`, the `claude/holiday-drawings-669` block under `## Now`, and finish both jobs (pull requests 1112 and 1110) from where it says. Nothing merges without my "merge live".
+=======
+<!-- now:claude/changes-list-669 -->
+### CHAT 675 (after 672) — the calendar's keys (1112) and the list of changes (1110), both on his "merge live" of 31 Dec 26 — written 31 Dec 26, 03:20 — verify before use
+- **His words, 31 Dec 26:** "A merge live": the list ships as it is, its one rare move later; both jobs go live. A go-ahead, no ruling. 1112 merged 03:11 (`3aed9d09f0`). 1110 merges on the same word once its check with `main` in is green; then the live check (`live-check.mjs`).
+- **The sheets:** `raptor-port/docs/handpass/2026-12-30-calendar-keys.md`, `2026-12-30-changes-list-place.md`. Both items are in the archive; what is left is small and filed: [CALENDAR-KEYS-LEADS], [CHANGES-LIST-LEFT], [TWO-OWN-CALENDARS], [CALENDAR-CUT-LOW-WINDOW].
+- **Waiting for his look, no hurry:** the drawings of 30 Dec 26, https://claude.ai/artifact/JMyY7G6obsRtzPgbLwtpQ1 ([PH-MOVE-IMPORT-WARNS], [HOLIDAY-SIDEWAYS-MORE]); [PH-PUBLISH-AGAIN-BELL] is answered, to build. D4830 and D4831 are recorded; D4832 to D4839 were kept for these jobs and are free.
+- **For chat 653 (pull request 1088):** in `ChangesWindow.tsx` left as they were: the import from `./changesmodel`, `EntryLine`'s `who`, `anyDots`, the `cw-ghname` heading; `changesmodel.ts`, `changesjump.ts`, `pendlist.ts` untouched.
+- **Clean-up once both are live** (codex-guide, step 6), written results kept: `D:/raptor-work/672/list`, `read-keys-a`, `read-keys-o`; `D:/raptor-work/675/read-list-a`, `read-keys-a`, `read-keys-o`, and the walks' app builds.
+- **Rulings:** none new · **Not checked:** a real iPhone, a real Mac · **Reads owed:** none · **Work files:** `D:/raptor-work/675/`, `672/`, `669/` · **Next chat number:** 676 or the next free one by the live titles (D1744) · **Model:** Opus 5.6, high
+- **Opening line:** Chat 676, from 675 (a hint: take the next free number by the live chat titles). First list the live chats (`ListAgents`) and say where you are: `git branch --show-current`, `git status --short --untracked-files=no`, level with `origin/main` or not. If chat 675 is live, message it first. Read `HANDOFF.md`, the `claude/changes-list-669` block under `## Now`. If pull request 1110 is not merged, finish it from there: my "merge live" of 31 Dec 26 covers it. If it is, run its live check and the clean-up, then archive chat 675 once nothing is left only in its folder, `D:/raptor-work/chats/Raptor/objective-hopper-cf647f`, and tell me what you recommend next.
+>>>>>>> origin/main
 <!-- /now -->
 
 <!-- now:claude/holiday-warning-623 -->
