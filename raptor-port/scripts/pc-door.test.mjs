@@ -924,11 +924,11 @@ test('again 1.5: a port asked for while the record stays busy is given up once, 
 const times = readTimes(), SLOW = Object.keys(times).find(f => times[f] >= 60_000 && times[f] < 9 * 60_000), QUICK = Object.keys(times).find(f => times[f] < 5000)
 const PRIVATE = 'src/powerapps/private-files.test.ts'
 /* what one ask came to: the refusal's words, or how it is booked and what the record says of it */
-async function ask(t, files, { cwd = checkout(t), config = {}, typed, env = {} } = {}) {
+async function ask(t, files, { cwd = checkout(t), config = {}, typed, env = {}, filters = ['src/ui'] } = {}) {
   const { root, lock } = pcWorld(t, env), pc = createPC({ ...quiet, door: at(cwd) }), argv = process.argv
   if (typed) process.argv = [argv[0], 'D:/x/node_modules/vitest/vitest.mjs', ...typed]
   try {
-    const done = await setupUnits(units(files, { config, state: { getPaths: () => files } }), pc)
+    const done = await setupUnits(units(files, { config, filenamePattern: filters, state: { getPaths: () => files } }), pc)
     const booked = pc.snapshot().light.map(x => [x.kind, x.why])
     await done?.()
     return { booked, alone: !fs.existsSync(lock) }
@@ -958,6 +958,7 @@ test('slow: everything else stays a small job here', async t => {
   const small = async (files, more) => { const got = await ask(t, files, more); assert.ok(got.booked, got.text); assert.equal(got.alone, true); return got.booked }
   assert.deepEqual(await small([QUICK]), [['unit file', undefined]]); assert.deepEqual(await small(['src/not-listed.test.ts']), [['unit file', undefined]])
   assert.deepEqual(await small([SLOW], { config: { testNamePattern: /one/ } }), [['unit file', undefined]], 'a run of one named test')
+  assert.deepEqual(await small([SLOW], { filters: [SLOW + ':12'] }), [['unit file', undefined]], 'or of the test on one line')
   assert.deepEqual(await small([PRIVATE]), [['unit file', undefined]]); assert.deepEqual(await small([SLOW], { typed: ['list', SLOW] }), [['unit file', undefined]])
   assert.deepEqual(await small([SLOW], { env: { PC_BREAK_RUN: '1' } }), [['unit file', 'breaks']]); assert.deepEqual(await small([SLOW], { env: { CLAUDE_CODE_REMOTE: 'true' } }), [['unit file', undefined]])
   for (const missing of ['git', 'origin/main', 'sender']) assert.deepEqual(await small([SLOW], { cwd: checkout(t, missing) }), [['unit file', undefined]], 'a folder that cannot send and names no host: ' + missing)

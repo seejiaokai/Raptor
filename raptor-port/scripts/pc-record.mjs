@@ -114,7 +114,8 @@ export default async function setup(project, pc) {
     kind = files.length === 1 && (hits || /\.test\.tsx?$/.test(files[0])) ? 'unit file' : 'unit files'
   }
   // The door knows vitest's own list of files, never the words typed ([PC-DOOR]): a folder or part of a name is counted here.
-  const facts = { files, filtered: !!vitest.config?.testNamePattern, command: ['npx', 'vitest', ...typed ?? ['run', ...filters ?? []]] }
+  // a test's name, or its line (a.test.ts:12), asks for a part of a file
+  const facts = { files, filtered: !!vitest.config?.testNamePattern || !!filters?.some(f => /:\d+$/.test(f)), command: ['npx', 'vitest', ...typed ?? ['run', ...filters ?? []]] }
   /* One file known to be slow goes to GitHub at once, even with the PC free (D4851). Not a part of one, nor a list of its tests; and a break
      list (handpass/breaks.mjs) marks its own runs, which stay as they are. */
   const one = kind === 'unit file', breaks = !!process.env.PC_BREAK_RUN
