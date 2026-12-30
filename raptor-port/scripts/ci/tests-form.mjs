@@ -21,6 +21,8 @@ export const TOO_WIDE = 10                  // minutes on one machine
 const ALONE = 18                            // one file by itself: the machine's own limit is 20, its install counted
 /** Would these files be too much for one machine? `minutes` as minutesFor gives them. */
 export const tooWide = (files, minutes) => minutes > (files.length === 1 ? ALONE : TOO_WIDE)
+/** One file this slow goes to GitHub at once (D4851): a send costs about 1.3 minutes and the push, so a shorter one costs less here. */
+export const SLOW_MS = 60_000
 /** It asks git for the list of files the PC's own project holds: on GitHub it would read another's, and prove nothing. */
 export const PRIVATE_FILES = 'src/powerapps/private-files.test.ts'
 export const TEST_FILE = /^src\/(?:[\w@-][\w.@-]*\/)*[\w@-][\w.@-]*\.test\.tsx?$/
@@ -39,6 +41,9 @@ export function minutesFor(files, times) {
   const each = files.map(f => (times[f] ?? 5000) + 1000)
   return Math.max(...each, each.reduce((a, b) => a + b, 0) / 3) / 60_000
 }
+
+/** Is this file known to be slow, and one GitHub can run? One with no listed time is not known to be. */
+export const slowFile = (f, times = readTimes()) => TEST_FILE.test(f) && f !== PRIVATE_FILES && times[f] >= SLOW_MS && !tooWide([f], minutesFor([f], times))
 
 /* A share of 1/1 starts the longest files first (src/testing/timed-sequencer.ts). */
 const vitestArgs = (files, report) => ['vitest', 'run', ...files, '--shard=1/1', '--reporter=default', '--reporter=json', `--outputFile.json=${report}`]

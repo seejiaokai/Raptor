@@ -635,7 +635,8 @@ export function requireExclusive(command, kind = 'other') {
 export function enterHold(kind, pc, facts = {}) {
   const asked = insideDoor(kind, { branch: pc?.branch, dir: process.cwd(), ...facts }, membership().live?.owner, pc?.door)
   const root = pc?.root ?? recordRoot()
-  if (asked.run) return noteInside(root, kind, facts)
+  // to the summary a slow test file is a small job like any other
+  if (asked.run) return noteInside(root, kind === 'slow unit file' ? 'unit file' : kind, facts)
   noteRefused(root, { kind, way: asked.way, what: facts.command, branch: pc?.branch, session: mySession(), ...namesOf(facts) })
   throw new DoorRefused(asked.text)
 }

@@ -12,7 +12,7 @@ import { homedir } from 'node:os'
 import { createHash, randomUUID } from 'node:crypto'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { SPLIT_SENDS, minutesFor, readTimes, TEST_FILE, tooWide } from './ci/tests-form.mjs'
+import { minutesFor, PRIVATE_FILES, readTimes, slowFile, SPLIT_SENDS, TEST_FILE, tooWide } from './ci/tests-form.mjs'
 
 const PORT = fileURLToPath(new URL('../', import.meta.url)).replace(/[\\/]$/, '')
 const slash = p => String(p).replaceAll('\\', '/')
@@ -23,7 +23,7 @@ const slash = p => String(p).replaceAll('\\', '/')
    yet). A kind that is not here has none. WHEN THE REPO GOES PRIVATE (his D3904) the full check returns to his PC: the
    'run' rows become null, here and nowhere else. */
 export const ROUTES = {
-  'unit files': 'send',
+  'unit files': 'send', 'slow unit file': 'send',
   'unit suite': 'run', 'browser suite': 'run', 'the full gate set': 'run', 'Tracker smoke': 'run', 'speed check': 'run',
   'adapted probes': 'run', 'document self-test': 'run',
   'break tests': 'breaks',
@@ -36,6 +36,13 @@ export const REASONS = {
   windows: 'tests how Windows itself behaves',
   timing: 'measures speed',
 }
+/* ONE slow unit test file may still run here, as a SMALL job, with one of those words or `no-result` in PC_ONE_FILE (D4851; D4430's reading:
+   after no result, one file at a time here). `no-result` also stands for a version GitHub cannot be given. It is no reason for the
+   whole PC, so it is not among them: --why, a hold and several files refuse it. */
+const ONE_FILE = ['no-result', ...Object.keys(REASONS)]
+export const oneFileWord = (env = process.env) => ONE_FILE.find(w => w === env.PC_ONE_FILE)
+/** Is this one unit test file known to be slow? A list of times nobody can read: no, so the PC does as it always did. */
+export const isSlow = f => { try { return slowFile(sendName(f)) } catch { return false } }
 export class DoorRefused extends Error {}
 /* A booking that cannot stand: never "run it uncounted". PcBusy is the one that waited its time out (or could not have
    got the PC within it), or met a record it cannot use: the caller stops, with those words. */
@@ -225,14 +232,20 @@ export function noteBroke(root, owner, last) {
   if (pid) note(root, { event: 'broke', pid: Number(pid), last })
 }
 
-/* Can GitHub take this folder? Its sender needs git, a commit shared with main, and itself. Its raptor-port, or null. Two
-   git calls, made only when the door is about to refuse. */
+/* Can GitHub take this folder? Its sender needs git, a commit shared with main, and itself: { port }, its raptor-port. A helper's copy
+   shares none, but its own git settings, written by the guide's recipe (codex-guide.md), say its chat's folder and the commit it was
+   made from: { port: the chat's, copy, commit }. Null: neither, or a chat's folder that is gone or whose sender takes no copy.
+   A few git calls, made only when the door is about to refuse. */
 function sendFrom(cwd) {
   const git = (...args) => spawnSync('git', args, { cwd, encoding: 'utf8', windowsHide: true, timeout: 10_000 })
   const top = git('rev-parse', '--show-toplevel')
   if (top.status !== 0) return null
-  const port = join(top.stdout.trim(), 'raptor-port')
-  return existsSync(join(port, 'scripts/ci/tests-send.mjs')) && git('merge-base', 'HEAD', 'origin/main').status === 0 ? port : null
+  const copy = top.stdout.trim(), sender = 'scripts/ci/tests-send.mjs', own = join(copy, 'raptor-port')
+  if (existsSync(join(own, sender)) && git('merge-base', 'HEAD', 'origin/main').status === 0) return { port: own }
+  const set = key => (git('config', '--local', '--get', key).stdout ?? '').trim(), host = set('raptor.host'), commit = set('raptor.commit')
+  if (!host || !/^[0-9a-f]{40}$/.test(commit)) return null
+  const port = join(host, 'raptor-port')
+  try { return readFileSync(join(port, sender), 'utf8').includes('--copy') ? { port, copy, commit } : null } catch { return null }
 }
 /* a test file as the sender takes it: src/…, whatever folder or slashes it was named with */
 export const sendName = f => slash(f).replace(/^.*\/raptor-port\//, '').replace(/^(?:\.\/)?(?:raptor-port\/)?/, '')
@@ -258,9 +271,9 @@ export function door(kind, facts = {}) {
   if (route === 'send' && !files.every(f => TEST_FILE.test(f))) route = null
   if (!route) return { run: true, why: 'no-route' }
   if (process.env.CLAUDE_CODE_REMOTE) return { run: true, why: 'cloud' }
-  const port = sendFrom(cwd)
-  if (!port) return { run: true, why: 'copy' }
-  return { run: false, code: 2, way: route, text: say.refused(kind, route, { ...facts, files, port }) }
+  const from = sendFrom(cwd)
+  if (!from) return { run: true, why: 'copy' }
+  return { run: false, code: 2, way: route, text: say.refused(kind, route, { ...facts, files, ...from }) }
 }
 /** The same question inside a hold, whose owner file says why it was given. Only a hold given to a command nobody could
  *  read ('no-route') asks again: this is what closes pipes, loops, list files and scripts. */
@@ -341,8 +354,8 @@ export const say = {
     else lines.push((job === 'test file' ? 'This test file did not run: node calls it failed; it is not. ' : '') + `Ask again in about ${n} min, in the background.`)
     // A build or an install made for a walk counts towards that walk's five minutes (D4424, D4402).
     if (kind === 'build' || kind === 'install') lines.push('If it was for a live walk, the walk goes to Claude\'s cloud now (D4424): raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md.')
-    const port = files?.length === 1 && TEST_FILE.test(sendName(files[0])) && sendFrom(process.cwd())
-    if (port) lines.push('One unit test file can also go to GitHub: ' + say.send(port, files.map(sendName)))
+    const from = files?.length === 1 && TEST_FILE.test(sendName(files[0])) && sendName(files[0]) !== PRIVATE_FILES && sendFrom(process.cwd())
+    if (from) lines.push('One unit test file can also go to GitHub: ' + say.send(from, files.map(sendName)))
     if (on.older) lines.push('It runs older code: ask its chat to bring main in.')
     if (on.since && Date.now() - on.since > 30 * MINUTE) lines.push('It may be stuck: tell its chat.')
     return lines.join('\n') + '\nDo not loop or poll: every ask waits by itself.'
@@ -351,7 +364,8 @@ export const say = {
     'browser would open after it. Set WALK_BROWSERS=1 (or as many browsers as it opens at once) and run the file again: its places are then booked before its first test.',
   tooMany: (booked, wanted) => `This test file opens ${wanted} browsers at once and booked ${booked}. Set WALK_BROWSERS=${wanted} and run the file again.`,
   // By its full address, so the same line works in either shell and from any folder.
-  send: (port, names) => `node "${slash(port)}/scripts/ci/tests-send.mjs" --chat <your chat's number> --files "${names.join(' ')}"`,
+  send: ({ port, copy, commit }, names) => `node "${slash(port)}/scripts/ci/tests-send.mjs" --chat <your chat's number> ` +
+    (copy ? `--copy "${slash(copy)}" --commit ${commit} ` : '') + `--files "${names.join(' ')}"`,
   /* The way back to this PC for ONE unit test file, whatever its length (D4851): each shell's own form. `cmd /c` keeps the test's
      own ending, and the setting ends with it. */
   oneHere: (file, word = 'no-result') => [`  Bash: PC_ONE_FILE=${word} npx vitest run ${file}`, `  PowerShell: cmd /c "set PC_ONE_FILE=${word}&& npx vitest run ${file}"`].join('\n'),
@@ -363,16 +377,30 @@ export const say = {
     'names its own settings, or runs outside this project\'s raptor-port. Run it plainly from raptor-port, in the background, and it waits its turn; or do other work and ask again later.') +
     '\nIf it cannot run plainly, it needs the PC to itself. ' + say.again(facts),
   refused(kind, route, facts) {
-    const { files, filtered, port } = facts, sends = route === 'send' && splitSends(files)
+    const { filtered } = facts, files = facts.files?.filter(f => f !== PRIVATE_FILES), sends = route === 'send' && splitSends(files)
     const lines = []
+    if (kind === 'slow unit file') {
+      let min = 1
+      try { min = Math.ceil(minutesFor(files, readTimes())) } catch {}
+      lines.push(`PC DOOR — NOT RUN HERE (D4430): GitHub runs this one, a slow test file (D4851): ${files[0]}.`,
+        `Send it, in the background (about ${min} min): ` + say.send(facts, files),
+        `This puts this folder's code, unsaved work too, on a public branch, and what was sent stays public. If anything in it must stay private, run it here with the word private, as below.`,
+        'Cannot push from here? List it in your report for your host.')
+      if (facts.inside) lines.push('This ran inside a command that was given the PC with no reason. Run the file by itself, outside it; or, with a true reason, ' +
+        `start that command again with --why ${TYPED} before its "--".`)
+      lines.push(`Only after NO RESULT, or where GitHub cannot be given this version, it runs here by itself, as a small job (in place of no-result, a true reason: ${list(REASONS)}):`, say.oneHere(files[0]))
+      return lines.join('\n')
+    }
     if (sends) {
       lines.push(`PC DOOR — NOT RUN HERE (D4430): GitHub can run these ${files.length} unit test files.`)
       let times = {}
       try { times = readTimes() } catch {}
-      for (const group of sends) lines.push(`Send them, in the background (about ${Math.ceil(minutesFor(group, times))} min): ` + say.send(port, group))
-      lines.push('This puts this folder\'s code, unsaved work too, on a public branch for a few minutes. If anything in it must stay private, run the files one at a time here instead.')
+      for (const group of sends) lines.push(`Send them, in the background (about ${Math.ceil(minutesFor(group, times))} min): ` + say.send(facts, group))
+      if (files.length < facts.files.length) lines.push(`Not among them, since it reads this PC's own list of files: run ${PRIVATE_FILES} here by itself.`)
+      lines.push('This puts this folder\'s code, unsaved work too, on a public branch for a few minutes. If anything in it must stay private, run the files one at a time here instead, a slow one with PC_ONE_FILE=private set.')
       if (filtered) lines.push('A test-name filter is not sent: the whole files run.')
-      lines.push('Cannot push from here? Run the files one at a time (each is a small job), or list them in your report for the host.')
+      lines.push('Cannot push from here? List them in your report for the host. After NO RESULT, run them one at a time here (each is a small job, a slow one with PC_ONE_FILE=no-result set).')
+      if (process.env.PC_ONE_FILE) lines.push('PC_ONE_FILE is for one file alone.')
     } else if (route === 'breaks') {
       lines.push('PC DOOR — NOT RUN HERE (D4430): GitHub\'s break job runs this list, on several machines at once.',
         (facts.copyTo ? `First copy the list to ${facts.list} and commit it: GitHub reads it from the branch. ` : '') + `Push the branch with the list on it, then: gh workflow run breaks.yml --ref ${facts.branch ?? '<branch>'} -f list=${facts.list}${facts.only ? ' -f only=' + facts.only : ''}`,

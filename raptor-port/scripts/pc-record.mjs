@@ -1,6 +1,6 @@
 // Step 2 measurement and port formats remain readable by older branches.
 import { atomic, createPC, endRefused, enterHold, noteInside, ownExclusive, startLightJob, startHeavy } from './pc-places.mjs'
-import { DoorRefused } from './pc-door.mjs'
+import { door, DoorRefused, isSlow, namesOf, noteRefused, oneFileWord } from './pc-door.mjs'
 import { appendFileSync, linkSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
@@ -115,12 +115,27 @@ export default async function setup(project, pc) {
   }
   // The door knows vitest's own list of files, never the words typed ([PC-DOOR]): a folder or part of a name is counted here.
   const facts = { files, filtered: !!vitest.config?.testNamePattern, command: ['npx', 'vitest', ...typed ?? ['run', ...filters ?? []]] }
+  /* One file known to be slow goes to GitHub at once, even with the PC free (D4851). Not a part of one, nor a list of its tests; and a break
+     list (handpass/breaks.mjs) marks its own runs, which stay as they are. */
+  const one = kind === 'unit file', breaks = !!process.env.PC_BREAK_RUN
+  const slow = one && !breaks && typed?.[0] !== 'list' && !facts.filtered && isSlow(files[0])
   let finish
   try {
-    if (ownExclusive()) return kind === 'unit file' ? noteInside(pc?.root, kind, facts) : enterHold(kind, pc, facts)
+    // the word is for a small job of its own: inside a hold it says nothing
+    if (ownExclusive()) return one && !slow ? noteInside(pc?.root, kind, facts) : enterHold(slow ? 'slow unit file' : kind, pc, facts)
+    if (one) facts.why = breaks ? 'breaks' : oneFileWord()
+    if (slow && !facts.why) askSlow(pc, facts)
     finish = kind === 'unit file' ? await startLightJob(kind, pc, undefined, files, undefined, facts) : await startHeavy(kind, pc, facts)
   } catch (e) { if (pc) throw e; endRefused(e) }
   return () => finish?.(!process.exitCode && !vitest.getTestModules?.().some(m => m.state() === 'failed'))
+}
+
+/* Refused before it books: it throws, and nothing was held. What the door lets through is a small job, as it was. */
+function askSlow(pc = createPC(), facts) {
+  const kind = 'slow unit file', { branch, root } = pc, asked = (pc.door ?? door)(kind, { branch, dir: process.cwd(), files: facts.files })
+  if (asked.run) return
+  noteRefused(root, { kind, way: asked.way, what: facts.command, branch, session: mySession(), ...namesOf(facts) })
+  throw new DoorRefused(asked.text)
 }
 
 const portFile = port => join(folder('ports'), port + '.json')
