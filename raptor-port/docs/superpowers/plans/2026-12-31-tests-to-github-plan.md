@@ -1,167 +1,134 @@
-# Grouped and slow tests go to GitHub: the build plan, step 1 (31 Dec 26)
+# Grouped and slow tests go to GitHub: the build plan, step 1 (31 Dec 26, second version)
 
-**His go, D4851:** *"start sending the grouped and slow tests to github"* (31 Dec 26; his words and what he was told:
+**His go, D4851:** *"start sending the grouped and slow tests to github"* (his words and what he was told:
 `raptor-port/docs/superpowers/briefs/2026-12-31-tests-to-github-his-words.md`).
-**Not in this plan:** the PC queue's order (step 2), dead slots, browser tests, more slots, the wider full check (D4700).
-**Not tried:** a send. Only code, guides and saved records were read.
+**Not in this plan:** the PC queue's order (D4852, [PC-SHORTEST-FIRST]), dead slots, browser tests, more slots, the wider full
+check (D4700), break lists.
+**Second version:** Astra read the first (seven findings, all taken; its part that joined a burst by itself is cut). What each
+finding changed is marked (A1) to (A7).
 
 ## What is wrong today
 
-In 24 hours: 3,291 runs of one test file, 46.9 h; 1,097 recorded waits, 22.75 h.
+In 24 hours: 3,291 runs of one unit test file, 46.9 h; 1,097 recorded waits, 22.75 h. Runs of 60 s or more were 20% of the runs
+and 70% of the time. 105 of the 171 waits over 2½ minutes came from helpers' copies, which cannot send. All chats together may
+have three sends out, a figure set when GitHub gave 20 machines, not 40.
 
-1. **Slow files count as small.** 654 runs of 60 s or more (20%) took 70% of the time.
-2. **A helper's copy cannot send:** no commit shared with `main`. It runs its files singly. 105 of 171 waits over 2½ minutes
-   came from such copies.
-3. **Bursts.** The largest was 11 asks in five seconds.
-4. **Three sends at once for all chats**, set when GitHub gave 20 machines, not 40.
+## Part 1. Names on the record (first: it shows what the rest is worth)
 
-## 1. A known slow file goes at once
+`waited`, `dropped`, `inside` and `refused` lines and `light-history.jsonl` gain `file` (the test's path from `src/`, else its
+name alone), `session` and `filtered`. The report gains: the ten files that held places longest, single runs by chat (a
+helper's copy is matched to its chat by the session, which it shares), tests refused as slow, and sends (the sender writes one
+line: files, chat, verdict, seconds). Every field is optional, so old lines still read; a line that cannot be written stops
+nothing.
 
-**The cut: 60 s of GitHub's own time** (`src/testing/unit-times.ts`), 76 of 1,628 files. A send costs about 1.3 minutes plus
-the push, so below 60 s the overhead outlasts the test; at 90 s only 42 files go. The record names no files, so how much of
-the 70% these 76 make up is **not known**. Part 5 comes first to show it; look at the cut again after three busy days.
+**Failing tests first:** a finished run's line names its file and session; old and new lines read together; a helper's run is
+counted under its chat, not "master".
 
-**Stays on the PC:** a file not listed (new or renamed); a run with a test-name filter (`-t`), the quick loop of somebody
-fixing one test; `vitest list`; a run inside a hold already given; a cloud machine; a folder that cannot send.
-**A true reason** still runs it here: `gatelock.mjs exec … --why private|windows|timing -- npx vitest run <file>`. It then takes
-the whole PC, as D4430 has it.
+## Part 2. A known slow file goes at once
 
-**Code:** `SLOW_MS` in `tests-form.mjs`; `'slow unit file': 'send'` in `ROUTES`; `pc-record.mjs` `setup` asks `door()` with that
-kind before booking. Answered `copy`, `cloud` or `no-route`, it books a small place as today, never the whole PC. The guard
-is unchanged: vitest's setup knows the real file.
+**The cut: 60 s of GitHub's own time** (`src/testing/unit-times.ts`): 76 of 1,628 files. A send costs about 1.3 minutes and the
+push, so under 60 s it costs more than the test. How much of the 70% these 76 make up is not known until part 1 has run; the cut
+is looked at again after three busy days.
 
-**Two traps:** the longest file is 11.7 minutes, over the sender's limit of 10 ("split it in two"), so one file alone is let
-through, inside the machine's 20. And `breaks.mjs` with one slow file would be told to send that file: it must ask the door
-first, as it does for several, and be pointed to `breaks.yml`.
+**Code:** `SLOW_MS` in `scripts/ci/tests-form.mjs`; `'slow unit file': 'send'` in `ROUTES`; `scripts/pc-record.mjs` `setup` asks the
+door with that kind before it books. **Inside a hold (A6)** it asks through `insideDoor`, as several files do: only a hold given
+to a command nobody could read asks again; one with a true reason runs.
 
-**Failing tests first:** 60 s is refused with its send line, exit 2; 59.9 s, an unlisted file, `-t` and `--why timing` run; a
-copy that cannot send books a small place; the 11.7-minute file is sent alone; a break list with one slow file is refused
-towards `breaks.yml`, every file untouched.
+**Stays a small job on his PC:** a file with no listed time; a run with a test-name filter; `vitest list`; a folder that cannot
+send; a cloud machine; GitHub itself (CI set); `src/powerapps/private-files.test.ts`, by name; and a test run by
+`scripts/handpass/breaks.mjs`, which marks its own runs **(A4: break lists stay exactly as they are)**.
 
-## 2. A helper's copy sends through its host's checkout
+**The way back (A3; D4851, D4430's reading 5):** a new true reason, `noresult` ("GitHub gave no result for it"). For one unit test
+file any reason runs it as a **small job**, not the whole PC: `PC_WHY=<reason> npx vitest run <file>`, recorded and shown in the
+report. The refusal and the sender's NO RESULT line both print that line. A folder is judged able to send by local history
+alone, so this is also the way when GitHub cannot be reached.
 
-| | The copy sends | The helper hands its list to its host |
-|---|---|---|
-| Speed | One command, and it carries on | A round trip; the host may be busy |
-| Right code | Read off the copy's disk | The host must bring the helper's edits across |
-| Goes public | Code files only, by rule | Whatever the host's folder holds |
-| Astra | Cannot push | Works |
+**A file over the sender's 10 minutes** (two today, 11.7 and 10.6) is let through when it is alone, inside the machine's 20.
 
-**Recommended: the copy sends.** Astra names its files in its report, and the host runs the same command for it.
+**Failing tests first:** 60.0 s is refused with its send line, exit 2; 59.9 s, an unlisted file, a filter, `private-files`, a break
+run, a copy that cannot send and each reason all run as one small job; inside a `no-route` hold a slow file is refused, inside
+a `timing` hold it runs; the 11.7-minute file is sent alone, two such are refused.
 
-**How.** Making a copy gains three settings, kept in its `.git`, not in a file: `raptor.host` (the checkout), `raptor.commit`
-(full number), `raptor.chat`. The door reads them and prints the host's sender with `--copy <copy>`. Without them: today's
-answer, plus "ask your host to send it with `--copy`".
+## Part 3. A helper's copy can send, from what is already public
 
-`tests-send.mjs --copy <folder> [--commit <number>]` uses the host's git store and an empty index of its own:
-1. `read-tree <commit>`, which must exist there and share a commit with `origin/main`.
-2. Under `raptor-port/src` and `raptor-port/scripts`, code files only (`CODE`): the copy's version of each, its new ones added,
-   those it deleted dropped. So the copy's code is tested even if the commit was named wrongly.
-3. **Everything else comes from the commit, never the copy:** `HANDOFF.md`, briefs, reports, notes, the top folder.
-4. **Refuse, naming it,** if a file that is not code differs under `src`, `scripts` or `public`, or a settings file at the top
-   of `raptor-port` does: the answer could be wrong. Pictures the export left out do not count. Other differences are listed
-   as not sent.
-5. The picture folders, neutral name, parent, lease and verdict are unchanged.
+A command run from the host's checkout, by the helper or by the host for Astra, which cannot push:
+`node <host's raptor-port>/scripts/ci/tests-send.mjs --chat <n> --copy <folder> --commit <full number> --files "…"`.
 
-**Still public:** a reader's new test under `src/`, as from any checkout today; the project is public. The guide says: no
-finding, ruling or name in a probe's comments. `--dry-run` lists every file.
+1. **The commit must already be on GitHub (A1):** an ancestor of a branch `origin` holds, by a fresh `ls-remote` and local
+   ancestry, never by local history alone. Else WRONG COMMAND: "push that commit first, or run it on the PC". So nothing
+   unpublished can come from the commit.
+2. An empty index of its own, `read-tree <commit>`. Then **code only from the copy's disk**: files matching `CODE` under
+   `raptor-port/src` and `raptor-port/scripts`, changed, new and deleted. The commit's ignore rules hold for new files.
+3. **Every other difference is refused, by name (A2)**: any file the commit has that differs in the copy or is missing from it,
+   and any new file, wherever it stands: a guide a test reads, a workflow, a hook, a fixture, a setting. Only these may
+   differ, and are neither sent nor counted: `HANDOFF.md`; what lies under `raptor-port/docs/superpowers/`, `handpass/`, `mock/`
+   and `img/`; and pictures the export leaves out. A test that reads one of those runs on the PC.
+4. **The whole difference against the public commit is printed** before the push, and by `--dry-run`.
+5. `private-files.test.ts` is refused in every send, alone or in a group (A2): the sender would test GitHub's list of files.
+6. The rest is as today: picture folders as the shared commit has them, neutral name, lease, verdict. The host's index, files,
+   branch and stash are not touched.
 
-**Failing tests first (real git, throwaway folders):** an edited, a new and a deleted file arrive exactly so; a changed
-`HANDOFF.md`, a `brief.md`, a `report.md` under `src/` and an untracked `.json` never reach the remote; a changed
-`package.json` or fixture is refused; a wrong commit still tests the copy's code; the host's index, branch, stash and files
-are unchanged.
+What a reader writes in a new test under `src/` becomes public, as from any checkout today: the guide says no finding, ruling
+or name goes in one.
 
-## 3. Ten sends at once, full checks first
+**Failing tests first (real git, throwaway folders with a stand-in `origin`):** an edited, a new and a deleted code file arrive
+exactly so; a commit not on `origin` is refused; a changed vocabulary guide, workflow, hook, fixture or `package.json` is
+refused and named; a missing one too; a changed `HANDOFF.md` is not sent and does not stop the send; an ignored new file is
+not sent and is named; the host's folder is byte for byte as it was.
 
-- **`MAX_SENDS` 3 → 10.** A full check is about 27 machines, so one always fits beside the sends (37 of 40).
-- **Two or more checks running or queued: 3.** One read of `deploy.yml`'s runs before the push. Quick checks count too, on the
-  safe side. The read fails: 3.
-- **At most 4 a chat**, by the number in the branch name. One ask still splits into at most three sends, now by its own limit.
-- **A full line waits on GitHub's side:** a look every 15 s for 5 minutes, then NO RESULT. Today it points straight back to
-  the PC.
-- **Two starting together** can both read nine and make eleven. Accepted: one or two machines for a few minutes, inside the
-  three spare.
-- **D4700's wider check** will take 36 to 42 machines. A comment beside these figures says that job sets them again.
+## Part 4. Ten sends at once, a target
 
-**Failing tests first:** the eleventh waits; with two checks running the fourth waits; an unreadable answer means 3; a chat's
-fifth waits while another chat's goes; a place freed during the wait is taken; nothing is pushed when the wait ends.
+- `MAX_SENDS` 3 → 10; at most 4 a chat; 3 while two or more runs of `deploy.yml` are going or queued, or when that cannot be
+  read. One ask still splits into at most three sends, by a figure of its own.
+- **It is a target, not a ceiling (A7):** two chats starting together can pass it by one or two, and one full check (up to 25
+  machines), ten sends and a break run (8) can ask for more than 40. GitHub then queues the last ones; nothing is lost. The
+  guard is the measure below, with overlapping full checks measured too. No reservation is built.
+- When the line is full the sender looks every 15 s for 5 minutes, then says NO RESULT.
+- New branches are named `tests/c<chat>-…`, so older senders, which count the old name and stop at three, are not locked out.
+  The new sender counts both.
 
-## 4. A burst is told to go as one send
+**Failing tests first:** the eleventh waits; with two checks going the fourth waits; an unreadable answer means 3; a chat's fifth
+waits while another's goes; a place freed in the wait is taken; nothing is pushed when the wait ends.
 
-Each unfiltered single test leaves a note while it asks (`asks/<id>.json` in the PC's record: folder, file, chat, time,
-process). **If it gets a place at once, nothing changes.** If none is free:
-1. After 3 seconds the earliest ask counts those still waiting from **the same folder**, so the same code. Different copies
-   are never joined.
-2. With three or more, it writes one list by an exclusive create, and those asks end with exit 2, `NOT RUN HERE`.
-3. The earliest prints the one send line. The others say which command has it, and not to send again.
+## Part 5. The words
 
-One decider, so two asks cannot disagree. A started test is never stopped. A folder that cannot send is left alone. An
-unreadable note counts as nobody. **Not caught:** a loop running files one after another; it holds one place at a time, and
-part 5 will show how common it is.
-
-**Failing tests first:** four waiting asks from one folder give one list, one send line, four exits of 2; two wait as today;
-three folders with one each wait; three with places free all run; a dead process's note is ignored.
-
-## 5. Names on the record
-
-`waited`, `dropped`, `inside` and refused lines and `light-history.jsonl` gain `file`, `branch`, `session` and `filtered`. `chat`
-comes from `raptor.chat` in a copy, so helpers stop showing as "master". The report gains the ten files that held places
-longest, single runs by chat, tests refused as slow or as a burst, and sends (the sender writes a line: files, chat, wait,
-verdict, seconds). New fields are optional, so old lines still read.
-
-**Failing tests first:** a finished run's line names its file and chat; the report reads old and new lines mixed; a file outside
-`src/` is written by its name alone.
-
-## 6. The guide
-
-- `shipping-steps.md` §The checks: "send again, or run the files one at a time on the PC" becomes "send again; only if GitHub
-  cannot be reached, one at a time on the PC". The sandbox sentence keeps that for short files; the rest go in the report. The
-  paragraph on several unit files gains the cut, `--copy`, the ten and the burst.
-- `codex-guide.md`: the three settings in the copy recipe, and "Astra cannot push…" as above.
-- The same words in the code: `say.refused`, `say.gaveUp`, the sender's NO RESULT line.
-- Two skills say "one at a time" (`dispatching-parallel-agents`, `subagent-driven-development`): several files go as one send.
-- `file-map.md`, and how-we-work-when-needed §Sharing his PC, with the ruling.
-
-## 7. Older branches meanwhile
-
-Each branch runs its own copy of these scripts, so it keeps today's behaviour until it brings `main` in. Its sender counts
-branches of the old name and stops at three, so ten new sends would lock it out: new ones are named `tests/c<chat>-…`, which
-the old pattern passes over and the workflow still starts. The new sender counts both. Worst case 13, for the changeover.
-The commit message keeps its form. Once live, one line goes to every running chat (D4401).
+- **A file that did not load (A5):** the verdict stays FAILED, exit 3, and its line says "did not load: no test ran, so this proves
+  nothing about a fix". The guide already asks a before-and-after proof to name the failed test.
+- `shipping-steps.md` §The checks, `codex-guide.md` and the places the ruling's checker listed ([SMALL-TESTS-TO-GITHUB]): several
+  files on one version as one send; a slow one the same; helpers and Astra by `--copy`; one file at a time on the PC after no
+  result. An Astra gets every answer back and reads it before it signs (A3).
+- **Helpers are told in their orders to group before they start.** Joining a burst by itself was cut: the record cannot show that
+  the asks were of one version, and a place can open between the count and the answer. Part 1 shows what is left.
+- The refusal's opening words do not change: the break runner knows them.
 
 ## What can go wrong
 
 | Danger | Guard |
 |---|---|
-| A pass for other code than the helper's | Code read off its disk; other differences refused; every asked file must be in the report |
-| "Not run" read as "failed", a false proof | Exit 2 with NOT RUN; a real failure is the sender's FAILED, exit 3 |
-| A Windows fault missed: GitHub runs Linux | `--why windows`; answers name the machine; `private-files.test.ts` stays here |
-| Private work made public | Code only from a copy; the list printed; a chat starts each send, never the door |
-| Full checks slowed | Part 3's caps; times compared |
-| Booking broken for every chat | A fault in the notes means today's behaviour; tests use a disposable record |
+| A pass for other code than the helper's | Code off its disk; every other difference refused; every asked file must be in the report |
+| Withheld or private work made public | Only a commit already on GitHub, and code; the whole difference printed; a chat starts each send |
+| "Not run" read as a failure | Exit 2 and NOT RUN; FAILED is exit 3 |
+| A required test with nowhere to run | `noresult` runs it on the PC as a small job |
+| A Windows fault missed: GitHub runs Linux | the `windows` reason; the pull request's own run is Linux too, as today |
+| Full checks slowed | The caps; times compared; the cap goes back first |
+| Booking broken for every chat | A fault in the record means today's behaviour; tests use a disposable record |
 
 ## Before and after
 
-Three busy days each side: single runs a day (3,291), small-test waits over 1 minute, five-minute give-ups (46), all four
-places full (24%), send-to-answer time (middle and slowest tenth), full checks alone (to be measured first), GitHub at 36 or
-more machines (2%). **It worked if** single runs and waits over a minute at least halve and full checks are no slower. If
-they slow, the cap goes back first.
+Three busy days each side: single runs a day (3,291), small-test waits over 1 minute (17.6 h), five-minute give-ups (46), all four
+places full (24%), send-to-answer time, one full check alone and two overlapping, GitHub at 36 or more machines (2%). **It
+worked if** single runs and waits over a minute at least halve and full checks are no slower.
 
-## Build order
+## Build order, and who reads
 
-(1) Part 5. (2) Part 3. (3) Part 2, then real sends from a copy: one passing, one failing on purpose, one refused. (4) Part 1
-with `breaks.mjs`. (5) Part 4, last: the only part that changes who gets a place. (6) The guides, then the readers. One pull
-request; parts 1 to 4 can each be taken out alone.
+(1) Part 1. (2) Part 4. (3) Part 3, then real sends from a copy: one passing, one failing on purpose, one refused. (4) Part 2, with a
+real slow file. (5) Part 5. One pull request; each part can be taken out alone.
 
-## Risk and readers
-
-**High:** the door and booking code every chat runs through, and what goes public. No app file changes, so no walk; the real
-sends stand in its place.
-- **This plan:** Astra, then a fresh Opus, blind; the Opus clears the exact version (D4643).
-- **The code:** two Astra sessions and a fresh Opus, whose security read is what a send can publish.
-- **The guides:** Astra and a fresh Opus. **The ruling's line:** a fresh Opus.
+**High risk:** the booking code every chat runs through, and what goes public. No app file changes, so no walk; the real sends
+stand in its place. This version: a fresh Opus, blind, clears it. The code: two Astra sessions and a fresh Opus, whose security
+read is what a send can publish. The guides: Astra and a fresh Opus.
 
 ## For the owner to decide
 
-None. The ruling narrows what D3994, D4000 and D4430 say of one unit test file, so their lines are restated. He is told the
-60-second cut, the limit of ten, and that a slow test comes back about a minute later when the PC would have been free.
+None. He is told: the 60 seconds; about ten sends, fewer while full checks run; that a slow test comes back about a minute later
+when the PC would have been free; that a helper's changed code is public for good once sent, as any chat's is today.
