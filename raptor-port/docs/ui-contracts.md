@@ -1522,9 +1522,9 @@ history).
   in sight whose item did not itself move stays where it stood on the screen, whatever came in, went or moved above it. An item
   moves when its newest change is another now (`data-last` on its group) and it passed one that stayed: so a line just changed goes
   to the top and is never followed there. At the very top (less than 12 px from it) nothing is held and the newest shows; how far the list is scrolled is asked of the box itself at each redraw, never of a copy; a heading folded or opened stays
-  under the pointer; "To go out" is one string written anew, so its lines are known by their words and the first in sight that did not itself change stays. The browser's own scroll anchoring is off on this box
-  (`20-changes-quals.css`, `overflow-anchor`), as it follows the line that moved. Pinned, in Chromium at a desktop's size and in
-  WebKit at a phone's, by `e2e/changes-list-place.spec.ts`.
+  under the pointer; "To go out" is one string written anew, so its lines are known by their words and the first in sight that did not itself change stays. The browser's own scroll anchoring stays on, so the line stays while the window is sized or a
+  phone turned; as it follows a line that moved, each redraw corrects what is left over, measured from the list's own top. Pinned, in
+  Chromium at a desktop's size and in WebKit at a phone's, by `e2e/changes-list-place.spec.ts` and `e2e/changes-list-resize.spec.ts`.
   **The keys never fall out of it:** a control that greys or goes with its own press (a day's button on
   "To go out", Hide and Show) leaves them on the tab that is on, or on the phone bar's one button. On the Scheduler Board Tab
   goes into the window from the button that opened it (below, the paragraph on the board's small menus by the keys).

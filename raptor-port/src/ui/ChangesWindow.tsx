@@ -162,15 +162,18 @@ function useKeysStay(el: React.RefObject<HTMLDivElement | null>) {
    walk of 25 Dec 26, scenario 12): `list` names what is listed, and when that changes the box goes to its top. The phone's slim
    bar takes the box away and leaves this standing (`bar`), so it puts the same list back where it was.
    A redraw under the reader ([CHANGES-LIST-JUMPS], 30 Dec 26): a change to a line already listed sends that line to the top as
-   the newest. The browser's own scroll anchoring, where there is any, followed it there, or let go and left the lines to slide
-   down — so it is off (20-changes-quals.css) and the box does it, knowing which line moved. The places are read just before the
-   page is changed, which is React's getSnapshotBeforeUpdate and so a class: the last redraw's would be stale, the window having
-   been scrolled, or made taller, since. At the very top nothing is held, so the newest shows.
+   the newest, and the browser's own scroll anchoring, where there is any, follows it there. THE BROWSER HOLDS, ALWAYS, AND A REDRAW
+   CORRECTS WHAT IS LEFT OVER (designed twice over, blind, 30 Dec 26, D4597): the box knows which line moved, looks where the line
+   being read stands once the browser is done — its holding settles before a place asked for is given — and moves the list by the
+   rest. The browser's holding switched off instead (the first build) lost the line at every resize, the words above it wrapping
+   anew with no redraw. The places are read just before the page is changed, which is React's getSnapshotBeforeUpdate and so a
+   class: the last redraw's would be stale, the window having been scrolled, or made taller, since. They are measured from the
+   list's own top: a phone turned moves the whole list on the screen. At the very top nothing is held, so the newest shows.
    HOW FAR IT IS SCROLLED IS ASKED OF THE BOX ITSELF, NEVER OF A COPY (a fresh design, 30 Dec 26, after the first build failed one of its own tests
    on GitHub): the copy was written by the scroll event, which the browser sends with its next picture, so a change drawn before that read the list
    as standing at its top and held nothing. */
 type Row = { e: Element; y: number; read: boolean; open: string | null }
-type Stood = { order: { g: Element; last: string | null }[]; seen: { g: Element; rows: Row[] }[]; out: { id: string; y: number }[] }
+type Stood = { top: number; order: { g: Element; last: string | null }[]; seen: { g: Element; rows: Row[] }[]; out: { id: string; y: number }[] }
 /* less of a line than this in sight shows none of its words, so nobody is reading it: the top line's heading, scrolled away but
    for its edge, would hold itself and push every line under it down */
 const READABLE = 12
@@ -194,8 +197,10 @@ class ListBox extends Component<ListProps> {
     const box = this.box.current
     if (!box) return null   // the slim bar was up
     if (this.props.bar) { this.kept = { list: prev.list, top: box.scrollTop }; return null }
+    const top = box.scrollTop
+    if (prev.list !== this.props.list || top <= 0) return null
     /* nudged by less than a line's words is the top still: held there, the newest would come in out of sight */
-    if (prev.list !== this.props.list || box.scrollTop < READABLE) return null
+    if (top < READABLE) return { top, order: [], seen: [], out: [] }
     const order = [...box.querySelectorAll(':scope > .cw-g')].map(g => ({ g, last: g.getAttribute('data-last') })), b = box.getBoundingClientRect(), seen: Stood['seen'] = []
     for (const { g } of order) {
       const at = g.getBoundingClientRect()
@@ -204,12 +209,12 @@ class ListBox extends Component<ListProps> {
       const rows: Row[] = []
       for (const e of g.querySelectorAll('.cw-gh, .cw-l')) {
         const r = e.getBoundingClientRect()
-        if (r.bottom > b.top && r.top < b.bottom) rows.push({ e, y: r.top, read: readable(r, b), open: e.getAttribute('aria-expanded') })
+        if (r.bottom > b.top && r.top < b.bottom) rows.push({ e, y: r.top - b.top, read: readable(r, b), open: e.getAttribute('aria-expanded') })
       }
       seen.push({ g, rows })
     }
-    const out = waiting(box).map(({ e, id }) => ({ id, r: e.getBoundingClientRect() })).filter(l => readable(l.r, b)).map(l => ({ id: l.id, y: l.r.top }))
-    return { order, seen, out }
+    const out = waiting(box).map(({ e, id }) => ({ id, r: e.getBoundingClientRect() })).filter(l => readable(l.r, b)).map(l => ({ id: l.id, y: l.r.top - b.top }))
+    return { top, order, seen, out }
   }
   componentDidUpdate(prev: ListProps, _state: unknown, stood: Stood | null) {
     const { list } = this.props, box = this.box.current
@@ -218,7 +223,9 @@ class ListBox extends Component<ListProps> {
     if (prev.list !== list) { box.scrollTop = 0; return }
     if (!stood) return
     const now = stood.out.length ? new Map(waiting(box).map(l => [l.id, l.e])) : null, line = now && stood.out.find(l => now.has(l.id))
-    const held = line ? { e: now.get(line.id)!, y: line.y } : heldLine(stood, [...box.children]), by = held ? held.e.getBoundingClientRect().top - held.y : 0
+    const held = line ? { e: now.get(line.id)!, y: line.y } : heldLine(stood, [...box.children])
+    /* with nothing to hold, back to where it was: the browser may have moved it */
+    const by = held ? held.e.getBoundingClientRect().top - box.getBoundingClientRect().top - held.y : stood.top - box.scrollTop
     /* nothing moved, nothing written: a write may stop a finger's scroll that still runs */
     if (Math.abs(by) >= .5) box.scrollTop += by
   }
