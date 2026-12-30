@@ -126,7 +126,12 @@ On two alike copies of `fe98948ffa`, blind to each other and to the walks; the b
 ## Break tests
 **The unit list, twelve breaks, on GitHub** (31 Dec, 00:54, run 52796434868, `ae71a712dc`; two are new, for the last mend): 9 caught, 3 not: one look only (1), a look that moved nothing no longer ends it (2), what is in sight is moved all the same (3). Nobody had run the list before. The app is right in each; the tests could not see it. (1) The last mend had made that form right in one look. Mended in `src/ui/sight.test.ts`: the late title's room made a row and 2; a form that can scroll no further is asked once; a date out by its lowest pixel is left alone. 20 of 20 green. **The whole list again, 01:15 (run 52798022861, `547d3cd2a8`): 12 of 12 caught.**
 
+**The browser list, twelve breaks, on his PC** (31 Dec, 02:03 to 02:08, `b9326c894b`; whole: `D:/raptor-work/675/breaks-keys-browser.txt`): 10 caught, 2 not.
+- **4, a list's own arrow brings the month chosen back into sight:** the app does it; no test had scrolled the form away from an open list first. Added to `e2e/calendar-keys.spec.ts` ("an arrow in the list, scrolled away"): green on the true build, the break then caught (02:13).
+- **9, one look only:** no browser test needs a second look since the last mend made the first one right in both windows at every height the tests use. The rule is held by the unit list's break 1 (a title that comes over the date only once the form has scrolled), caught there. Left so.
+
 ## Errors seen
+None of the app's: no page or console error in any walk. A browser crashed once while the PC was busy (31 Dec, the sign-off walk); the row was run again and passed.
 
 ## What was not walked, and why
 - A real iPhone's keys rising, and a real Mac: no machine. WebKit beyond rows 1.1 to 1.3, 2.3, 2.4, the event and "+ New period", and the phone.
@@ -134,3 +139,5 @@ On two alike copies of `fe98948ffa`, blind to each other and to the walks; the b
 - A list scrolled sideways by the wheel, the calendar partly off its left edge, then an arrow: the change looks up and down only.
 
 ## Gates so far
+- His PC, 31 Dec: build, `lint:changed` (no new finding), `sight.test.ts` 20 of 20, `e2e/calendar-keys.spec.ts` 19 of 19 on this app code on 30 Dec and its one mended test again today, both break lists above, the document check.
+- GitHub: quick checks green on `ae71a712dc` and `b9336a4085`. The full check, with every browser test, the adapted probes and the speed check: started once these records are pushed; read on pull request 1112.

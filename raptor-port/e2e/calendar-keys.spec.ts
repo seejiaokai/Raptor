@@ -95,6 +95,10 @@ test.describe('the Holidays form dragged low, a holiday waiting', () => {
       await page.keyboard.press('ArrowDown'); await page.waitForTimeout(400); await look('an arrow in the list')
       await page.keyboard.press('Tab'); await look('Tab to the years')
       await page.keyboard.press('Shift+Tab'); await look('Shift+Tab to the months')
+      /* the form scrolled away from the list, as the wheel does: the list's own arrow brings the month chosen back */
+      await body(page).evaluate(e => { e.scrollTop = 0 }); const away = await cursor(page)
+      expect(away, 'the premise: the keys are in the month list and it is out of sight').toEqual({ id: 'holcal-months', whole: false })
+      await page.keyboard.press('ArrowUp'); await page.waitForTimeout(400); await look('an arrow in the list, scrolled away')
       if (open === ' ') { await page.keyboard.press('Escape'); await look('Escape'); expect((await cursor(page)).id).toBe('holcal-title'); await page.keyboard.press('Enter'); await look('Enter on the title') }
       await page.keyboard.press('Enter'); await look('Enter in the list')
       expect((await cursor(page)).id, 'the premise: back on a date').toContain('holcal-day-')
