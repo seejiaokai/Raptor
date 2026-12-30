@@ -221,7 +221,9 @@ one Opus read, at high risk two Astras and one Opus, all blind. Opus covers secu
 fix fails once or a reader says the design is wrong, a fresh Fable finds the cause and redesigns (D4340). If the same fault
 is still there or comes back after that redesign, a fresh Opus and a fresh Astra, both on extra
 thinking, each redesign it, blind to each other; the chat takes the better design and Opus builds it (D4597).
-If that fails too, stop and tell him. Keep the
+If that fails too, stop and tell him. On trial for the next ten bugs to reach Fable, a fresh Astra redesigns alone in
+that pair's place and a fresh Opus only checks its design. Open `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md`
+before the first fix of any bug (D4870). Keep the
 multi-squadron and database limits exceptions. Record stopped multi-squadron fix reads as partial without replacing Astra (D2232).
 Open the Delegate and Review rows of `.claude/skills/SUPERPOWERS-VENDORED.md` change 10 at dispatch
 and on return. Apply the project's checks and reader rules throughout.
@@ -323,7 +325,8 @@ than dispositioned:
 > record would read wrongly". If the app would do it again to NEW data, report it: that is a real
 > finding and this exclusion does not touch it.
 
-Also: demand **exact, step-by-step fix instructions per finding**, not a direction; and demand
+Also: demand **exact, step-by-step fix instructions per finding**, not a direction. From Astra, proof and a test that
+catches the bug come before a long fix, and what is only suspected is marked so (D4870). And demand
 **explicit negatives** ("I checked X and found nothing") — a confident all-clear from one model on
 an area the other found a defect in is the cheapest possible pointer to a real bug.
 
@@ -661,13 +664,16 @@ pictures are the defect's evidence. Read every re-walk FAIL against the NEW flow
 regression: a step whose premise the fix itself consumed (nothing unsaved is left to test; a refusal now drawn
 on top of the window it used to hide behind) is walked again with a fresh premise, not reported.
 
+**Before any fix,** list and test the bug's nearby cases, and order the simplest complete fix: step 1 of
+`raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md` (D4870).
+
 **A fix is new code.** Give fresh readers just the fix and the findings it answers, at the seats and rounds
 in How we work §Models and readers (D4341). Ask "is each fix right and complete, and what did it break beside it?"
 Repeat on each round's fixes for at most about three rounds (the agent's cap). The sheet says which round
 was last and what carries the rest. At that point record what must be fixed, what can be filed and what
 must stay unchanged until proved. Keep every required final read. A fault still there after its fix, one that comes back, or any
 reader's design objection stops patching immediately for a fresh Fable rethink (D4340), or, for the same fault after
-a Fable's redesign, for the fresh Opus and Astra of §4 (D4597). "All
+a Fable's redesign, for the redesign §4 names (D4597, D4870). "All
 findings fixed" is a claim about the findings, not about the fixes. **A fix that turns a refusal into a skip, a block
 or a lasting state** lists every twin path (undo AND redo, add AND remove) and every step that can sit behind the blocked
 one and still pick it, each with a test, before it is called complete (22 Oct 26: the read's fix unjammed Undo; the

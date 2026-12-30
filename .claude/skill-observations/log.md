@@ -3523,3 +3523,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** Both designs came out the same way, so the host built the one that had been tried in the running app. The other named one more place the design had to cover, with its cure and a test. It was read, not carried over and not set aside in writing. The code read found exactly that place an hour later, doing worse than before the change, and the job had to stop.
 **Suggested improvement:** Before building the chosen design, write a short list of everything the other one has that it lacks (a place covered, a test, a warning), each marked taken or left with a reason. The build's brief and the walk's order both get the list.
 **Principle:** When two independent designs agree, the value left in the second is where it differs; list the differences and settle each one before the first line is written.
+
+### Observation 1671: A rule put into the guides that name it, while the guides that order the opposite were missed
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** Five working guides pointed to a new rule on what happens after a failed fix; two blind readers then followed it case by case
+**Skill:** writing-skills
+**Type:** open-source
+**Phase/Area:** Changing a rule that several guides carry
+
+**Issue:** The list of guides to change was made by searching for the old rule's number. Two guides that never cite it ordered the opposite in their own words ("the smallest change", "test fails? fix the code"), and a third keeps a ledger whose marks could not say where a chat stood inside the new step. The search found none of the three. The readers did, by walking four cases through the guides.
+**Suggested improvement:** Before writing, search for what the new rule forbids, in ordinary words, beside the old rule's number. Then follow one case from start to end through every guide, and at each step ask what a chat that has lost its memory would do from the written record alone.
+**Principle:** A rule's opponents seldom cite it; look for the behaviour it forbids as well as for its name.
