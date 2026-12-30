@@ -79,4 +79,9 @@ Checked and right by all: the slow line, the four words, holds, break marks pass
   another commit, is written as "did not leave" where nobody can know.
 - **The guides' lines (a fresh Opus): five findings, all taken** (`guides6.py`; test "round 4"): the order every reader gets now says that a new test goes under `raptor-port/src/` and stays public; the way out of the guard's refusal is one command;
   a copy without its packages; a `.log` in `probe/`; three small untruths.
-- **The security Opus:** its report is not in yet.
+- **The security Opus: no way found for a copy made by the recipe to publish a file that a git hides.** None of its findings is one of the three faults. Not yet mended:
+  (i) a chat's own send refuses code behind a link only while git does not have it: once added or committed it is sent, and called "no unsaved work" (`probe/own-link.mjs` in its copy, run again by the host; the code before
+  this job had no such look); mend: look at every path that differs between the public parent and the finished tree; (j) seven safeguards that no test holds, by taking each out: a chat's own send's look at edited files, and its second look;
+  `hiddenPaths` on a warning, on a cut answer, on an unreadable list of this PC; the chat's own `.git/info/exclude` asked of a copy; `filesIn`'s refusal of a link, whose test also accepts "sent";
+  (k) a tracked file replaced by a folder of its name is refused in untrue words; (l) "Public from now on" before anything is public, as Astra 2, and a send that found no place never says that nothing left; (m) suspected: git slower than
+  4 seconds is read by the guard as "in no checkout of this project".
