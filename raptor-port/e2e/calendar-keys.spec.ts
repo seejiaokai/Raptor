@@ -189,6 +189,21 @@ test('the Leave War\'s event window, "A range", in a low window: down behind its
   expect.soft(await hidden(page, times('ArrowUp', 6)), 'up, behind the title').toEqual([])
 })
 
+/* A sheet's title sticks to its top only once the sheet has scrolled a little: at the keys' first move it stood lower still, the room was read
+   without it, and the scroll brought it up over the date (the walk's 1.5, 30 Dec 26) */
+for (const [name, height, open] of [
+  ['"+ New period"', 320, async (page: Page) => { await tid(page, 'war-picker').selectOption({ label: '+ New period' }); await expect(tid(page, 'war-sheet')).toBeVisible() }],
+  ['"Open for bidding", exact days', 320, async (page: Page) => { await tid(page, 'open-chip').click(); await tid(page, 'od-cal-2026-01-01').focus(); await page.keyboard.press('Enter') }],
+] as const) test(`the Leave War's ${name}, in a very low window: from the first press on, no date behind the title`, async ({ page }) => {
+  await page.setViewportSize({ width: WIDE, height })
+  await openLeaveWar(page, 'a'); await open(page)
+  /* to the dates by Tab, as a person comes to them: the sheet stands where the browser left it */
+  let at = await cursor(page)
+  for (let i = 0; i < 40 && !at.id.includes('-day-'); i++) { await page.keyboard.press('Tab'); at = await cursor(page) }
+  expect(at.id, 'the premise: the keys are on a date').toContain('-day-')
+  expect(await hidden(page, [...times('ArrowDown', 4), ...times('ArrowUp', 4), ...times('ArrowDown', 4)]), 'the dates the keys went to and nobody could see').toEqual([])
+})
+
 /* The list keeps 96 clear at its foot for the note with Undo, which is there only after an answer: a very low window has room for a row all the same */
 test('the Leave War\'s Approvals, "Pick dates…", in a very low window: down and up', async ({ page }) => {
   await page.setViewportSize({ width: WIDE, height: 864 })

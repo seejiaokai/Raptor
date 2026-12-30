@@ -93,9 +93,20 @@ function openFoot(box: HTMLElement, x: number, top: number, told: number): numbe
 }
 /** WHAT THE KEYS ARE ON, BROUGHT WHOLE INTO SIGHT by each scroller round it in turn, by the shorter way and no further than it needs. What stands
  *  in a pinned row itself is left alone: no scroll can move it. Where the room is lower than the thing, what is shown is 44 of it, a finger's
- *  height: of a calendar's stop its middle, where a list's chosen row and a date's number are (his D4748), of anything else its top */
+ *  height: of a calendar's stop its middle, where a list's chosen row and a date's number are (his D4748), of anything else its top.
+ *  THEN IT IS LOOKED AT AGAIN, until a look moves nothing: a scroll changes what lies over the thing as well as where the thing is. A sheet's title
+ *  sticks only once the sheet has scrolled a little, so the first look met nothing at the very top and the scroll brought the title over the date
+ *  (the walk's 1.5, 30 Dec 26). "In sight" is no end to wait for: a list taller than its room never is. Three looks at most */
 export function showCursor(el: HTMLElement): void {
-  if (seen(el) || inPinned(el)) return
+  if (inPinned(el)) return
+  for (let look = 0; look < 3 && !seen(el); look++) {
+    const was = el.getBoundingClientRect().top
+    bringIn(el)
+    if (Math.abs(el.getBoundingClientRect().top - was) < .5) return
+  }
+}
+/** one look, and the move it asks for */
+function bringIn(el: HTMLElement): void {
   for (const sc of scrollersOf(el)) {
     const s = sightOf(sc, el, el, null), top = s.top
     const r = el.getBoundingClientRect(), foot = Math.max(top, sc instanceof HTMLElement ? openFoot(sc, r.left + r.width / 2, top, s.foot) : Math.min(s.foot, window.innerHeight)), room = foot - top

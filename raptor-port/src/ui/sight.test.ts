@@ -10,19 +10,21 @@ const pointed = doc.elementFromPoint, pointedAll = doc.elementsFromPoint
 afterEach(() => { vi.restoreAllMocks(); doc.elementFromPoint = pointed; doc.elementsFromPoint = pointedAll; document.body.innerHTML = '' })
 
 /** a form from 100 to `foot`: its title over the first `head`, its buttons over the last `buttons`; `thing` stands from `top`, `tall` high.
+ *  `late`: the title stands that much lower until the form has scrolled that far, and only then sticks (a sheet's title under the sheet's own padding);
  *  `note`: a passing note lies over the form there, no part of it; `pad`: what the box declares it keeps clear at its foot; `fixed`: the form is a window fixed to the screen; else it stands on the page, which scrolls too */
-function form(o: { foot: number; head?: number; buttons?: number; top: number; tall: number; cal?: boolean; fixed?: boolean; inFoot?: boolean; pad?: number; note?: [number, number] }) {
+function form(o: { foot: number; head?: number; buttons?: number; top: number; tall: number; cal?: boolean; fixed?: boolean; inFoot?: boolean; pad?: number; note?: [number, number]; late?: number }) {
   document.body.innerHTML = `<div id="win"><div id="body"><div id="head"></div><div id="cal" class="${o.cal === false ? '' : 'dcal'}">${o.inFoot ? '' : '<button id="thing"></button>'}</div><div id="foot">${o.inFoot ? '<button id="thing"></button>' : ''}</div></div></div>`
   const $ = (id: string) => document.getElementById(id)!
   const body = $('body'), thing = $('thing'), head = $('head'), foot = $('foot')
   body.style.overflowY = 'auto'; if (o.pad) body.style.setProperty('scroll-padding-bottom', `${o.pad}px`); if (o.fixed !== false) $('win').style.position = 'fixed'
   Object.assign(head.style, { position: 'sticky', top: '0px' }); Object.assign(foot.style, { position: 'sticky', bottom: '0px' })
-  let at = 500, page = 0
-  Object.defineProperty(body, 'scrollTop', { configurable: true, get: () => at, set: (v: number) => { at = v } })
+  let at = 500, page = 0, writes = 0
+  Object.defineProperty(body, 'scrollTop', { configurable: true, get: () => at, set: (v: number) => { at = v; writes++ } })
+  const down = () => Math.max(0, (o.late ?? 0) - (at - 500))   // how much lower than the form's top the title still stands
   Object.defineProperty(body, 'clientHeight', { configurable: true, get: () => o.foot - 100 })
   Object.defineProperty(body, 'scrollHeight', { configurable: true, get: () => 2000 })
   const box = (top: number, bottom: number) => ({ top: top - page, bottom: bottom - page, left: 0, right: 300, width: 300, height: bottom - top }) as DOMRect
-  const place = (e: Element): DOMRect => e === body ? box(100, o.foot) : e === head ? box(100, 100 + (o.head ?? 0)) : e === foot ? box(o.foot - (o.buttons ?? 0), o.foot)
+  const place = (e: Element): DOMRect => e === body ? box(100, o.foot) : e === head ? box(100 + down(), 100 + down() + (o.head ?? 0)) : e === foot ? box(o.foot - (o.buttons ?? 0), o.foot)
     : e === thing ? (o.inFoot ? box(o.top, o.top + o.tall) : box(o.top - (at - 500), o.top + o.tall - (at - 500))) : box(0, 0)
   vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) { return place(this) })
   /* what lies at a point, the uppermost first: the stuck rows over the thing, the thing over the form; nothing below the screen */
@@ -30,7 +32,7 @@ function form(o: { foot: number; head?: number; buttons?: number; top: number; t
   const met = (y: number) => (y < 0 || y >= window.innerHeight ? [] : o.note && o.note[0] <= y && y < o.note[1] ? [note] : [head, foot, thing, body].filter(e => { const r = place(e), b = place(body); return r.height > 0 && r.top <= y && y < r.bottom && b.top <= y && y < b.bottom }))
   doc.elementsFromPoint = (_x: number, y: number) => met(y); doc.elementFromPoint = (_x: number, y: number) => met(y)[0] ?? null
   vi.spyOn(window, 'scrollBy').mockImplementation(((to: ScrollToOptions) => { page += to.top ?? 0 }) as typeof window.scrollBy)
-  return { thing, moved: () => at - 500, page: () => page, now: () => { const r = place(thing); return [r.top, r.bottom] } }
+  return { thing, moved: () => at - 500, writes: () => writes, page: () => page, now: () => { const r = place(thing); return [r.top, r.bottom] } }
 }
 
 describe('what the keys are on is brought into sight by the shorter way', () => {
@@ -85,6 +87,22 @@ describe('what the keys are on is brought into sight by the shorter way', () => 
     const f = form({ foot: 420, pad: 20, top: 360, tall: 38, note: [340, 410] })
     showCursor(f.thing)
     expect(f.now()).toEqual([294, 332])
+  })
+  /* "+ New period" and "Open for bidding" in a browser about 380 high or less: the title sticks only once the sheet has scrolled a little, so
+     before the first move nothing pinned lay at the very top, and the scroll then brought the title over the date (30 Dec 26, the walk's 1.5) */
+  it('a title that sticks only once the form has scrolled: looked at again after the move, the row stands whole under it', () => {
+    const f = form({ foot: 200, head: 44, late: 10, top: 230, tall: 44 })
+    showCursor(f.thing)
+    expect(f.now()[0]!, 'its top, under the title stuck at 100 to 144').toBeGreaterThanOrEqual(144)
+    expect(f.now()[1]!, 'its foot').toBeLessThanOrEqual(200)
+  })
+  it('a list taller than the room is never whole in sight: the look ends once nothing moves, and moves no more than it needs', () => {
+    const f = form({ foot: 350, head: 40, buttons: 60, top: 240, tall: 284 })
+    showCursor(f.thing)
+    const was = f.moved()
+    expect(f.writes(), 'moved once').toBe(1)
+    showCursor(f.thing)
+    expect([f.moved(), f.writes()], 'the same key again').toEqual([was, 1])
   })
   it('in the buttons\' own row: no scroll can move it, so nothing moves', () => {
     const f = form({ foot: 500, head: 40, buttons: 60, top: 480, tall: 44, inFoot: true })
