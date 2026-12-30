@@ -10,7 +10,7 @@ import { act, cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { signInAs, useMsqWorld } from '../../test-support/msq-world'
 import { resetAnswerTwin } from '../../ui/AskCard'
-import { resetPresses } from '../../ui/presses'
+import { ate, pressOf, resetPresses } from '../../ui/presses'
 import { toast } from '../../ui/toast'
 import { globalRedo, globalUndo } from '../../undo'
 import { _timelineEntries } from '../../undo/timeline'
@@ -159,7 +159,8 @@ describe('a line decides only once it has stood where it stands, for the split s
   })
   it('WHAT DID NOT MOVE IS HIS AT ONCE (D262): the lines above the one he decides, tapped one after another', () => {
     open(); go(1000)
-    tap(approve(2)); go(150); tap(approve(1)); go(150); tap(approve(0)); expect(lines()).toHaveLength(0)
+    /* (each at its line's own place, 60 apart: tapped at one place they would be second taps, D4795) */
+    tap(approve(2), t, 260); go(150); tap(approve(1), t, 200); go(150); tap(approve(0), t, 140); expect(lines()).toHaveLength(0)
   })
   /* (the note lies over the list's foot, so a line that did not move may stand under its Undo: that button takes itself away, and its second tap presses
      nothing at that spot, ApprovalsPage.tsx `came`; anywhere else such a line is his at once) */
@@ -223,8 +224,8 @@ describe('the slide of the lines a decision moved', () => {
     })
     HTMLElement.prototype.animate = function (this: HTMLElement, k: any) { if (this === last) from.push(k[0].transform); return { playState: 'running', cancel() { off = 0 } } as unknown as Animation }
     try {
-      tap(approve(1)); expect(from).toEqual(['translateY(60px)'])
-      off = 40; go(60); tap(approve(0)); expect(from).toEqual(['translateY(60px)', 'translateY(100px)'])
+      tap(approve(1), t, 200); expect(from).toEqual(['translateY(60px)'])
+      off = 40; go(60); tap(approve(0), t, 140); expect(from).toEqual(['translateY(60px)', 'translateY(100px)'])
     } finally { HTMLElement.prototype.animate = was; vi.unstubAllGlobals() }
   })
 })
@@ -419,5 +420,69 @@ describe('"Approve all" asking stops asking at a press anywhere else', () => {
     open(); go(1000); tap(id('appr-pick'), t, 100); go(1000); if (key(all(), 'Enter')) keyClick(all()); go(1000)
     expect([asks(), !!maybe('appr-range')]).toEqual([true, true])
     if (key(all(), 'Enter')) keyClick(all()); expect(lines()).toHaveLength(0)
+  })
+})
+
+/* A SECOND TAP WHERE THE FIRST PRESSED SOMETHING ELSE DECIDES NOTHING (his D4795: any window closed over Approvals; D4799). No list of windows: each here is a thing the
+   page knows nothing of, that stood over a line and goes at its press. Lines 60 apart from 120, so the first line's Approve is at 140 */
+describe('a second tap where the first pressed something else decides nothing', () => {
+  const over: HTMLElement[] = []
+  afterEach(() => { for (const o of over.splice(0)) o.remove(); Reflect.deleteProperty(document, 'elementFromPoint') })
+  /* something over the page that goes at its click, whose work may take `ms` */
+  const something = (ms = 0, stops = false) => {
+    const b = document.createElement('button'); document.body.append(b); over.push(b)
+    b.addEventListener('click', e => { t += ms; vi.setSystemTime(day0 + t); b.remove(); if (stops) e.stopPropagation() }); return b
+  }
+  const mouse = (el: Element, y: number, detail: number) => {
+    const init = { bubbles: true, cancelable: true, isPrimary: true, button: 0, clientX: 200, clientY: y, pointerId: 1, pointerType: 'mouse' }
+    send(el, at(new PointerEvent('pointerdown', init), t)); send(el, at(new PointerEvent('pointerup', init), t)); send(el, at(new PointerEvent('click', { ...init, detail }), t))
+  }
+  it('0.2 s later at that spot: ignored; and an ignored tap starts no wait, so one 0.65 s after the first decides', () => {
+    open(); go(1000); const was = now(); tap(something(), t, 140)
+    go(200); tap(approve(0), t, 145); expect(now()).toEqual(was)
+    go(450); tap(approve(0), t, 145); expect(lines()).toHaveLength(2)
+  })
+  it('…three taps on a ✕: closed, ignored, and the third at 0.45 s decides nothing either; each earlier tap is asked, not the newest alone', () => {
+    open(); go(1000); const was = now(); tap(something(), t, 140)
+    go(200); tap(approve(0), t, 140); go(250); tap(approve(0), t, 140); expect(now()).toEqual(was)
+    go(200); tap(approve(0), t, 140); expect(lines()).toHaveLength(2)
+  })
+  it('two things closed one after the other at one spot: the third tap decides nothing', () => {
+    open(); go(1000); const was = now(); tap(something(), t, 140); go(200); tap(something(), t, 140)
+    go(450); tap(approve(0), t, 140); expect(now()).toEqual(was)
+  })
+  it('the page busy 1.1 s with the first: a tap made while it was, and one 0.4 s after it had done, decide nothing', () => {
+    open(); go(1000); const was = now(), first = t; tap(something(1100), t, 140); expect(t - first).toBe(1100)
+    tap(approve(0), first + 900, 140); expect(now()).toEqual(was)
+    go(400); tap(approve(0), t, 140); expect(now()).toEqual(was)
+    go(250); tap(approve(0), t, 140); expect(lines()).toHaveLength(2)
+  })
+  it('its click stopped on its way by what it closed: it did something all the same', () => {
+    open(); go(1000); const was = now(); tap(something(0, true), t, 140)
+    go(200); tap(approve(0), t, 140); expect(now()).toEqual(was)
+  })
+  it('a mouse\'s double click there decides nothing; its single click is his at once', () => {
+    open(); go(1000); const was = now(); mouse(something(), 140, 1); go(200); mouse(approve(0), 140, 2); expect(now()).toEqual(was)
+    go(1000); mouse(something(), 140, 1); go(200); mouse(approve(0), 140, 1); expect(lines()).toHaveLength(2)
+  })
+  it('elsewhere, 40 px away, a tap is his at once (D262, D4797)', () => {
+    open(); go(1000); tap(something(), t, 100); go(150); tap(approve(0), t, 140); expect(lines()).toHaveLength(2)
+  })
+  it('…but anywhere on the small button he had pressed is that spot; a wide one\'s far end is not (D4797)', () => {
+    for (const [wide, left] of [[false, 3], [true, 2]] as const) {
+      if (!lines().length) { open(); go(1000) }
+      const b = something(), r = new DOMRect(180, 96, wide ? 300 : 44, 44); b.getBoundingClientRect = () => r
+      document.elementFromPoint = (x, y) => (b.isConnected && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom ? b : document.body)
+      tap(b, t, 100); go(150); tap(approve(0), t, 137); expect(lines(), wide ? 'wide' : 'small').toHaveLength(left); go(1000)
+    }
+  })
+  it('NO SUCH TAP: a scroll, a touch that only stopped the page coasting (no click), one a guard refused, a press off a question card. The next one decides', () => {
+    open(); go(1000); const b = something(), next = (n: number) => { go(100); tap(approve(0), t, 140); expect(lines()).toHaveLength(n); go(2000) }
+    const s = finger(140); s.down(b); s.taken(b); s.gone(b); next(2)
+    const c = finger(140); c.down(b); c.up(b); next(1)
+    const eat = (e: Event) => { const p = pressOf(e); if (p) ate(p) }; b.addEventListener('pointerdown', eat); mouse(b, 140, 1); expect(b.isConnected, 'the card\'s').toBe(true); next(0)
+  })
+  it('the same line pressed twice is that line\'s own: Refuse just missed, the bare line tapped, and at once Refuse', () => {
+    open(); go(1000); tap(lines()[0]!, t, 140); go(150); tap(within(lines()[0]!).getByTestId('appr-refuse'), t, 140); expect(lines()).toHaveLength(2)
   })
 })

@@ -13,9 +13,12 @@
 // A PRESS IS AS OLD AS HIS FINGER. Each guarded thing keeps until when, and how many presses had gone down as it was set: a press counted by then, or begun before the
 // time was over, is refused on that thing however late it is heard, and on nothing else (ui/presses.ts). An ignored tap makes no wait longer.
 // A PRESS BELONGS TO THE DECISION IT BEGAN ON: it ends on that same button, asking what it asked then, or does nothing.
+// A SECOND TAP WHERE THE FIRST PRESSED SOMETHING ELSE DECIDES NOTHING, with no list of what may have closed (D4795): a tap, or a mouse's double click, at the spot
+// of an earlier tap of his, anywhere in the app, that did something less than the same time ago and had not gone down on this line or button. A mouse's single
+// click, a tap elsewhere and one after an ignored tap, a scroll or a touch that only stopped the page are his.
 import { useEffectEvent, useLayoutEffect, useRef, type RefObject } from 'react'
-import { ageOf, pressCount, pressOf, pressesOwed, type Press } from '../../ui/presses'
-import { eatSecondTap, usePicture } from './gridguard'
+import { ageOf, ignore, isFinger, pressCount, pressOf, pressesJustDone, pressesOwed, type Press } from '../../ui/presses'
+import { eatSecondTap, smallButton, usePicture } from './gridguard'
 
 const GUARD = 600
 const ROW = '.appr-line, .appr-aline'
@@ -37,6 +40,13 @@ type Place = { left: number; top: number; sx: number; sy: number; drawn: number;
 
 /* what a press on this control would do now, by what is drawn: what its line would decide; of "Approve all", whether it asks or approves */
 const marked = (b: Element) => (b.matches('.appr-all') ? String(b.matches('.armed')) : b.closest<HTMLElement>(ROW)?.dataset.what ?? '')
+
+/* was this press at the spot of one that had just pressed something else: 32 px round it, or anywhere on the small button that one went down on? */
+const secondOf = (p: Press, on: Element): boolean => pressesJustDone(p, GUARD).some(q => {
+  if (q.path.includes(on)) return false
+  const r = smallButton(q)
+  return Math.hypot(p.x - q.x, p.y - q.y) <= 32 || (!!r && p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom)
+})
 
 const guardNow = (): Guard => ({ until: Date.now() + GUARD, end: performance.now() + GUARD, before: pressCount() })
 const left = (g: Guard | undefined) => (g ? Math.min(g.until - Date.now(), g.end - performance.now()) : 0)
@@ -213,18 +223,20 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       const other = !!p?.button.matches(controls) && !(previous.current.picking && p.button.closest(ROW)) && (!!key || !!began?.matches(controls))
       const elsewhere = !!began && began !== p?.button && (other || began.matches('.appr-undo'))
       const refused = (key ? key.refused || (!!p && key.what !== p.what) : !!press && refusedDown.has(press)) || elsewhere
-      if (!p) return
+      const on = e.target instanceof Element ? e.target.closest(ROW) ?? e.target.closest('.appr-all.armed') : null
+      if (press && on && el!.contains(on) && (isFinger(press) || e.detail >= 2) && secondOf(press, on)) { ignore(e); return stop(e) }
+      if (!p) { if (refused) ignore(e); return }
       clickMade.current = Date.now() - ageOf(e, 0)
       const prev = last.current
       const double = e.detail >= 2 && prev && clickMade.current - prev.at <= 1000 &&
         Math.hypot(e.clientX - prev.x, e.clientY - prev.y) <= 32
       // Keep the whole click sequence from confirming, even past the arming guard.
       if (double && p.button.matches('.appr-all')) {
-        remember(e)
+        remember(e); ignore(e)
         return stop(e)
       }
       if (p.refused || refused ||
-          (double && (p.button.closest(ROW) || p.button.matches('.appr-undo')))) stop(e)
+          (double && (p.button.closest(ROW) || p.button.matches('.appr-undo')))) { ignore(e); stop(e) }
     }
     const resized = () => lookNow()
     const heard: [string, (e: never) => void][] = [['pointerdown', down], ['click', click], ['scroll', scroll], ['wheel', more],

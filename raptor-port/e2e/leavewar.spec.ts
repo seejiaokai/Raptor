@@ -10775,6 +10775,8 @@ test('D4062 1 and 3 double tap or mouse double-click on Approve decides only one
   await expect(page.getByTestId('appr-note')).toBeVisible()
   await settle()
   await at(1100)
+  /* (`at` moves the time of day alone, and a tap at the spot of one that decided another line a moment before is that one's second, by the page's own clock: D4795) */
+  await page.waitForTimeout(700)
   await tap(await spot(ok(0)))
   await expect(rows).toHaveCount(count - 2)
 })

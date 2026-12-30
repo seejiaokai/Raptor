@@ -24,7 +24,7 @@ import { lwEscCloses } from './lwescape'
 import { decisionWords, emptyPeriodWords, useDecisionNote } from './apprnote'
 import { useListMotion } from './apprmotion'
 import { noteTop } from '../../ui/toast'
-import { pressOf } from '../../ui/presses'
+import { ignore, pressOf } from '../../ui/presses'
 import { isOilUp } from './lwnav'
 import { boxText, kindOf } from '../engine'
 import { aloneWhy } from './decidedwords'
@@ -180,7 +180,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
       const decides = e.target instanceof Element ? e.target.closest('.appr-line, .appr-aline, .appr-all.armed') : null, strayed = !!p && !!decides && !p.path.includes(decides)
       const stop = () => { e.preventDefault(); e.stopPropagation() }
       /* (a finger just beside a day of its last column, and the browser gives that day the click: inside) */
-      if (p ? p.path.some(inside) || (inside(t) && p.path.includes(pickRef.current!)) : inside(t)) { if (strayed) stop(); return }
+      if (p ? p.path.some(inside) || (inside(t) && p.path.includes(pickRef.current!)) : inside(t)) { if (strayed) { ignore(e); stop() } return }
       /* on a PC the calendar opens inside the box that scrolls (the walk's W3, below): a press on that box's own scroll bar, dragged to reach the
          calendar's last weeks on a short window, is not a press outside it */
       if (sc && t === sc && e.offsetX >= sc.clientWidth) return
