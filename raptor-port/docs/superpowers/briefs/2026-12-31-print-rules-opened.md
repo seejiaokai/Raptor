@@ -14,7 +14,24 @@ add it (my recommendation). The program would read it from the record of files t
 be a separate job and go live only on your 'merge live'. It would prove a page was opened, not that it was followed, so
 the separate helpers would still be needed." B was "Leave it."
 
-**The rule, drafted, not yet checked by a fresh Opus:** the printed check of a closing report also says which rule pages
+**Question 2, and his answer: *"A"*** (31 Dec 26, about 02:35, the whole message). "Shall I shorten the print to what you can
+act on, and show it only when a job is ready or live? You've ruled what the print must prove (D4643), but not which lines are
+worth your time." A was "Yes, shorten it (my recommendation). I'd build it together with the rules line, as one job, and it
+goes live only on your 'merge live'. My own Walk, Not checked and Rulings lines stay. The 'This PC' line would show only when
+work could be lost." B was "Keep it as now, and only add the rules line." The example he had in front of him:
+
+> **Checked by a program, 31 Dec 02:15**
+> Live: no
+> GitHub's checks: passed
+> Plan checked against your rulings by a separate helper: yes, after 116 lines were written
+> Rules opened: Tracker, design. **Not opened: bug check, fixing and testing**
+> The rest of this message is my own word.
+
+Told beside it, line by line: Live, GitHub's checks, Walk and Not checked useful; Plan useful but badly worded; Rulings a little when it
+says "none"; the job's title only when a message covers several jobs; This PC only when work could be lost; the long bold ending no.
+The print had been added to three progress messages that night: the stop that asks for it must know a finished job's report from a progress message.
+
+**The rule, drafted before question 2, not yet checked by a fresh Opus:** the printed check of a closing report also says which rule pages
 and sections the job called for that the chat opened, and which it did not, read by the program from the record of what
 the chat opened, never from the chat's word. It stands beside D4643 and D4647, which it does not change.
 
