@@ -12,17 +12,19 @@ The list open and scrolled a little; someone is put on a line that already has a
 2. At the very top the newest shows, as now.
 3. Another day, tab, view or grouping starts at its top, as now. After the phone's slim bar the same list stands where it was, as now.
 4. A heading pressed to fold or open its item stays under the pointer.
-5. "To go out" is written anew whole: its scroll stays where it was.
+5. "To go out" does the same: the first line in sight that did not itself change stays. (Until 30 Dec, 09:10, this plan left its scroll as it was; pressed, every change pushed the lines being read down by one line, 47 px, on the live app too. A fresh Opus's scenario found it before the walk.)
 6. Groups are open until folded, newest first, one change one line, a header and a line a change for more (D345); the window stays open at a press on a line (D167); Escape as now (D2112). None of it changes. Nothing new is on screen, so nothing is drawn first (D1625).
 
 ## The build
 - The style line: the browser's own anchoring off on the list's box.
 - `ListBox`, a small class in place of `useListPlace`: it draws the box, reads where the lines in sight stand just before the page is changed (`getSnapshotBeforeUpdate`: the last redraw's places would be stale, the window having been scrolled or resized since), and scrolls by as much as the held line moved. At the top it reads no layout.
+- "To go out" is one string written anew at each change, no element of it surviving: its lines are known by their words (`waiting`), so a line that changed is another line and the next one holds; lines of the same words are counted from the foot, a new one coming in on top.
 - A group has moved if its newest change is another now (`data-last`) and it passed one that stayed. A line with less than 12 px in sight shows none of its words and is not held.
 - Left as they are, another chat's branch changes them: the import from `./changesmodel`, `EntryLine`'s `who`, `anyDots`, the `cw-ghname` heading, `changesmodel.ts`, `changesjump.ts`, `pendlist.ts`.
 
 ## Tests, each seen failing on the app as it was, or shown to bite by breaking the build
-`e2e/changes-list-place.spec.ts`, in Chromium at a computer's size and in WebKit at a phone's: a line already listed, scrolled 60 and 150; its Undo and Redo; a line not listed yet; the line being read the one changed; at the very top; "Who"; fold and open; the window made taller between two changes; another day and back; "To go out".
+`e2e/changes-list-place.spec.ts`, in Chromium at a computer's size and in WebKit at a phone's: a line already listed, scrolled 60 and 150; its Undo and Redo; a line not listed yet; the line being read the one changed; at the very top; "Who"; fold and open; the window made taller between two changes; another day and back; "To go out": one more waiting, another man on a row waiting already, its Undo and its Redo, and at the very top.
 
 ## Not in it
+"To go out": a line opened by its "▸" closes at the next change, as before (older; filed).
 The window made narrower, its words wrapping anew: the lines shift as before.

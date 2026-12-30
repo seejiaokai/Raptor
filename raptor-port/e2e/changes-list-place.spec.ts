@@ -136,7 +136,7 @@ for (const phone of [false, true]) test.describe(`the changes window's list whil
     expect(was.rows.find(r => r.seen)!.title, 'a line of the one changed').toMatch(/SDO/)
   })
 
-  test('"To go out", drawn anew at every change: the scroll stays', async ({ page }) => {
+  test('"To go out", written anew at every change: the lines being read stay', async ({ page }) => {
     await page.evaluate(() => {
       const w = window as any, g = w.signOf(2); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'; w.setDayApproved(2, true)
       const keys = [...document.querySelectorAll<HTMLElement>('#eWeek .day[data-day="2"] [data-txt^="fr:"]')].map(e => e.dataset.txt!)
@@ -146,12 +146,29 @@ for (const phone of [false, true]) test.describe(`the changes window's list whil
     /* and another man on each of the eight rows, so there is more than the window holds */
     for (const [i, [key]] of MEN.entries()) await put(page, key, MEN[(i + 1) % MEN.length]![1])
     await page.locator('.chgwin .win-tab', { hasText: 'To go out' }).click(); await page.waitForTimeout(150)
-    const list = page.locator('.chgwin .cw-body'), items = page.locator('.chgwin .pl-item'), top = () => list.evaluate(e => e.scrollTop), was = await items.count()
-    await list.evaluate(e => { e.scrollTop = 60 }); await page.waitForTimeout(150)
-    expect(await top(), 'scrolled').toBe(60)
-    await put(page, 'd:2.0.0.+', 'bane'); await page.waitForTimeout(250)
-    expect(await items.count(), 'one more waits').toBeGreaterThan(was)
-    expect(await top()).toBe(60)
+    /* its lines, one with the same words as another known by its place among them from the foot: a new one comes on top */
+    const lines = () => page.evaluate(() => {
+      const b = document.querySelector('.chgwin:not([hidden]) .cw-body')!.getBoundingClientRect(), n: Record<string, number> = {}
+      return [...document.querySelectorAll('.chgwin .pl-item')].reverse().map(e => {
+        const r = e.getBoundingClientRect(), words = e.textContent!, nth = n[words] = (n[words] ?? 0) + 1
+        return { id: `${words} #${nth}`, y: r.top, seen: r.bottom - b.top >= 12 && b.bottom - r.top >= 12 }
+      }).reverse()
+    })
+    const stays = async (what: string, act: () => Promise<unknown>) => {
+      await scrollTo(page, 60)
+      const was = await lines(); await act(); await page.waitForTimeout(250)
+      const now = await lines(), line = was.find(l => l.seen && now.some(x => x.id === l.id))!, y = now.find(x => x.id === line.id)!.y
+      expect.soft(now.map(l => l.id), `${what}: the list was written anew`).not.toEqual(was.map(l => l.id))
+      expect.soft(Math.abs(y - line.y), `${what}: "${line.id}" from ${line.y} to ${y}`).toBeLessThanOrEqual(1)
+    }
+    await stays('one more waits', () => put(page, 'd:2.0.0.+', 'bane'))
+    await stays('another on a row waiting already', () => put(page, 'd:2.0.0.+', 'stiff'))
+    await stays('Undo', () => undo(page))
+    await stays('Redo', () => redo(page))
+    /* at the very top the newest shows */
+    await page.locator('.chgwin .cw-body').evaluate(e => { e.scrollTop = 0 }); await page.waitForTimeout(150)
+    await put(page, 's:2.amt.2.+', 'bane'); await page.waitForTimeout(250)
+    expect((await read(page)).scroll, 'at the top it stays at the top').toBe(0)
   })
 
   test('at the very top the newest shows, a new line and an old one', async ({ page }) => {

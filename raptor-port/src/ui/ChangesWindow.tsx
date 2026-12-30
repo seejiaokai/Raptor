@@ -168,10 +168,21 @@ function useKeysStay(el: React.RefObject<HTMLDivElement | null>) {
    been scrolled, or made taller, since. At the very top nothing is held, so the newest shows. */
 type ListPlace = { list: string; top: number }
 type Row = { e: Element; y: number; read: boolean; open: string | null }
-type Stood = { order: { g: Element; last: string | null }[]; seen: { g: Element; rows: Row[] }[] }
+type Stood = { order: { g: Element; last: string | null }[]; seen: { g: Element; rows: Row[] }[]; out: { id: string; y: number }[] }
 /* less of a line than this in sight shows none of its words, so nobody is reading it: the top line's heading, scrolled away but
    for its edge, would hold itself and push every line under it down */
 const READABLE = 12
+const readable = (r: DOMRect, b: DOMRect) => r.bottom - b.top >= READABLE && b.bottom - r.top >= READABLE
+/* "To go out" is one string written anew, no element of it surviving, so its lines are known by their words: a line that changed is
+   another line, and the next one holds. Lines of the same words are counted from the foot, a new one coming in on top */
+const waiting = (box: HTMLElement) => {
+  const n = new Map<string, number>()
+  return [...box.querySelectorAll('.pl-item')].reverse().map(e => {
+    const words = e.textContent || '', nth = n.get(words) ?? 0
+    n.set(words, nth + 1)
+    return { e, id: nth + ' ' + words }
+  }).reverse()
+}
 class ListBox extends Component<{ list: string; place: React.RefObject<ListPlace | null>; children: React.ReactNode }> {
   box = createRef<HTMLDivElement>()
   componentDidMount() {
@@ -183,7 +194,6 @@ class ListBox extends Component<{ list: string; place: React.RefObject<ListPlace
     const box = this.box.current!
     /* `top`, kept by the scroll itself, first: at the top the page's layout is not even asked for */
     if (prev.list !== this.props.list || !((this.props.place.current?.top ?? 0) > 0) || box.scrollTop <= 0) return null
-    /* "To go out" is one string written anew, no line of it surviving: it has no groups, and the scroll stays as it is */
     const order = [...box.querySelectorAll(':scope > .cw-g')].map(g => ({ g, last: g.getAttribute('data-last') })), b = box.getBoundingClientRect(), seen: Stood['seen'] = []
     for (const { g } of order) {
       const at = g.getBoundingClientRect()
@@ -192,16 +202,19 @@ class ListBox extends Component<{ list: string; place: React.RefObject<ListPlace
       const rows: Row[] = []
       for (const e of g.querySelectorAll('.cw-gh, .cw-l')) {
         const r = e.getBoundingClientRect()
-        if (r.bottom > b.top && r.top < b.bottom) rows.push({ e, y: r.top, read: r.bottom - b.top >= READABLE && b.bottom - r.top >= READABLE, open: e.getAttribute('aria-expanded') })
+        if (r.bottom > b.top && r.top < b.bottom) rows.push({ e, y: r.top, read: readable(r, b), open: e.getAttribute('aria-expanded') })
       }
       seen.push({ g, rows })
     }
-    return { order, seen }
+    const out = waiting(box).map(({ e, id }) => ({ id, r: e.getBoundingClientRect() })).filter(l => readable(l.r, b)).map(l => ({ id: l.id, y: l.r.top }))
+    return { order, seen, out }
   }
   componentDidUpdate(prev: { list: string }, _state: unknown, stood: Stood | null) {
     const { list, place } = this.props, box = this.box.current!
     if (prev.list !== list) { box.scrollTop = 0; place.current = { list, top: 0 }; return }
-    const held = stood && heldLine(stood, [...box.children]), by = held ? held.e.getBoundingClientRect().top - held.y : 0
+    if (!stood) return
+    const now = stood.out.length ? new Map(waiting(box).map(l => [l.id, l.e])) : null, line = now && stood.out.find(l => now.has(l.id))
+    const held = line ? { e: now.get(line.id)!, y: line.y } : heldLine(stood, [...box.children]), by = held ? held.e.getBoundingClientRect().top - held.y : 0
     if (by) box.scrollTop += by
   }
   render() {
