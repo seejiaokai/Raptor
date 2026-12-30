@@ -128,3 +128,24 @@ On his PC, one file at a time, 29 Dec 26 (`reports/job2-mend.md`): `undo-wire` 5
 **Tests that ask something else (D4503), to be put to him before it goes live:** two in `e2e/grid-jump-leavewar.spec.ts`. The return from Approvals waited until the hidden grid had drawn away from the landing month; it now expects that month to stay drawn. The phone's wake expected January to June drawn; it now expects May to September, the months round the day he comes back to. No decision of his set what they expected.
 
 Walk: part A, two fresh Opus on his PC, 25 scenarios and two plain-user rounds, 578 pictures. Part B: NOT WALKED.
+
+## 15. The second part: a quick second tap decides nothing (chat 666, 30 and 31 Dec 26)
+FULL, high risk (approving leave, saved data). The plan: `docs/superpowers/plans/2026-12-30-lw-his-five-answers-plan.md`, Steps 1 to 8; his rulings D4790 to D4799 and D4890. All on the branch of pull request 1111.
+
+**How it went:** the first build (D4790 to D4793, "Pick dates…") read and walked; its faults on Approvals patched, which failed, so a fresh Fable and then a fresh Opus redesigned the calendar and the lines' guard (D4597); one last fix on his "A" (D4799); its walk and reads left five faults, mended on his "A" to question 13, "one round, then stop" (Step 8).
+
+| Walk (each a fresh Opus in Claude's cloud, thinking high, both builds) | On | Done | Pictures | What it found |
+|---|---|---|---|---|
+| A | `1434fd8664` | 15 of 15, small parts named | 1,307 | My leave's ✕ twice over a line decides it; the other period's link, then a quick tap: both older, now D4795, D4796 |
+| B | `1434fd8664` | 14 of 16 | 419 | the Calendar's own forms closed twice change a date (now D4797) |
+| C | `6a1f142414` | 10 of 14, four but for named parts | 389 | about 740 judged runs: no quick tap decided a leave |
+| D | `6a1f142414` | 10 of 10 | 645 | Remove tapped twice changes a date (now D4890) |
+| E (Step 8) | `09fa2fe1d3` | 8 of 9; not done: "Approve all" with a request that cannot be approved | 378 | no quick press decided a leave or changed a date; one fault, on a PC, on the live app too: Remove double-clicked, the second press let go later than about 0.7 s after the first (held 0.22 s after a slow double click, 0.4 s after a quick one), presses what lies beneath: dates 10 of 10, none of 38 sooner; no leave, 0 of 18 |
+
+**The reads, all blind:** six rounds, two Astras and a fresh Opus on the big ones. The last (Step 8's diff alone): no road for a member, nothing in three of the five mends; five rarer ways past the other two, each pressed by the host, each on the live app too, none mended (his word): [LW-DOUBLETAP-LEFTOVERS] 17.
+**The host's own presses of Step 8** (before, `build-316f`; after, `build-38e1` and `build-b57f`): Remove twice by finger 0.15, 0.2 and 0.45 s apart over a date, with two rules, with Save come under the finger; a refused Enter elsewhere; Shift during the second tap; the mouse and Space held through Escape; the outline: before, a date changed, a leave refused or all approved with one press more; after, nothing, one Undo brings the rule back, a later tap counts.
+**The gates:** GitHub's full check, green on `6a1f142414`; on `b57faddaa1` red on one browser test new from `main` (`calendar-keys` 238: it approved the moment "Pick dates…" opened; it waits 0.7 s now, D4799). Green on `09fa2fe1d3` (run 52850831268), the app as walked by E.
+
+**Tests that ask something else (D4503), to be named to him:** two that let "Approve all" keep its question through "Pick dates…" (`pickdates.test.tsx`, `leavewar.spec.ts`; D4416); `apprstood`'s "a key between two taps", any key before, only Enter, Space or Escape now (D4890, reading 5); several that wait longer before a press on a line (D4799).
+
+**Pictures kept:** `kept/2026-12-31-lw-double-taps/`. **Not walked, and why:** "Approved 2 of 3 bids" (seven ways tried: a medical over a waiting day takes the request away; its unit test holds it); a real iPhone and an iPad's pencil (no device); dragging the page's scroll bar (the test browser draws none).
