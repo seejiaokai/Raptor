@@ -88,13 +88,17 @@ export function upgradeCourseBlock(block, links) {
    name-keyed backup minted fresh ids for everyone on the way in, orphaning
    every id-keyed record the store already held for them. So before a block
    is written, every entry it carries is matched to the enrolment the course
-   already has — by person id first (a callsign can be renamed on either
-   side), then by name — the same rule findEnrolment applies at + Add, and the
+   already has — an id held here IS that enrolment (31 Dec 26: matched by name
+   first, an older backup laid a renamed man's marks over the new man who has
+   his old name now), then by person id (a callsign can be renamed on either
+   side), then by name, as findEnrolment does at + Add — and the
    file's id is rewritten to the store's throughout: the roster, the marks and
    dates keyed under it, the lulls and pace. The file's NAME is kept on the
    entries it writes (a rename made where the file came from is the label
    being brought in; core.js carries it to the charts the file does not
-   touch), and a person id the store knows but the file does not rides onto
+   touch), but where that name is another enrolment's here by now: then his
+   stays as it is here, and that is no conflict. A person id the store knows,
+   on whichever of the course's charts, but the file does not rides onto
    the entry so a link survives the round trip. Two entries that name two
    different people under one callsign — both carry a person id, and they
    differ — are NOT merged, the same conflict + Add hands the user; and a
@@ -102,21 +106,27 @@ export function upgradeCourseBlock(block, links) {
    mapped onto it. `existing` is every entry on every roster of the course. */
 export function reconcileIds(block, existing) {
   const byPid = Object.create(null), byName = Object.create(null), storeOf = Object.create(null);
+  /* an enrolment may be linked to its person on one chart and not on another (+ Add from the roster on the second one):
+     who he is, is asked of them all, here and in the file, so no chart's place in the list decides it */
+  const herePid = Object.create(null), filePid = Object.create(null);
   for (const e of (existing || [])) {
     if (!isEntry(e)) continue;
     if (!has(storeOf, e.id)) storeOf[e.id] = e;
+    if (e.pid && !has(herePid, e.id)) herePid[e.id] = e.pid;
     if (e.pid && !has(byPid, e.pid)) byPid[e.pid] = e;
     if (!has(byName, e.name)) byName[e.name] = e;
   }
   const src = block || {}, syls = src.bySyllabus || {};
+  for (const syl of Object.keys(syls)) for (const e of ((syls[syl] || {}).roster || [])) if (isEntry(e) && e.pid && !has(filePid, e.id)) filePid[e.id] = e.pid;
+  const personOf = e => e.pid || filePid[e.id];
   const map = Object.create(null);   // file id → store id
   const taken = new Set();           // ids no other file entry may be mapped onto
   for (const syl of Object.keys(syls)) for (const e of ((syls[syl] || {}).roster || [])) if (isEntry(e)) taken.add(e.id);
   for (const syl of Object.keys(syls)) for (const e of ((syls[syl] || {}).roster || [])) {
-    if (!isEntry(e) || has(map, e.id)) continue;
-    let t = null;
-    if (e.pid && has(byPid, e.pid)) t = byPid[e.pid];
-    else if (has(byName, e.name) && !(e.pid && byName[e.name].pid && byName[e.name].pid !== e.pid)) t = byName[e.name];
+    if (!isEntry(e) || has(map, e.id) || has(storeOf, e.id)) continue;
+    let t = null; const pid = personOf(e);
+    if (pid && has(byPid, pid)) t = byPid[pid];
+    else if (has(byName, e.name) && !(pid && herePid[byName[e.name].id] && herePid[byName[e.name].id] !== pid)) t = byName[e.name];
     if (!t || t.id === e.id || taken.has(t.id)) continue;
     map[e.id] = t.id; taken.add(t.id);
   }
@@ -129,14 +139,19 @@ export function reconcileIds(block, existing) {
      export of the two-BRAVO roster could never be re-imported (fileFormat.js /
      upgradeCourseBlock both refuse a repeated name). So flag it here and let the
      caller REFUSE the import, the same conflict + Add and upgradeCourseBlock
-     already hand the user. One per clashing name. */
-  const conflicts = [], seenC = new Set();
+     already hand the user. One per clashing name.
+     ONE PERSON, ONE ENROLMENT, too (31 Dec 26): an entry that lands on an
+     enrolment linked here to somebody else, or whose person is linked here to
+     another enrolment of the course, would write one man's record as another's. */
+  const conflicts = [], seenC = new Set(), re = id => has(map, id) ? map[id] : id;
   for (const syl of Object.keys(syls)) for (const e of ((syls[syl] || {}).roster || [])) {
     if (!isEntry(e) || seenC.has(e.name)) continue;
-    const mate = has(byName, e.name) ? byName[e.name] : null;
-    if (mate && (has(map, e.id) ? map[e.id] : e.id) !== mate.id) { conflicts.push({ name: e.name, fileId: e.id, storeId: mate.id }); seenC.add(e.name); }
+    const at = re(e.id), pid = personOf(e), known = herePid[at], mate = has(byName, e.name) ? byName[e.name] : null;
+    const clash = pid && known && pid !== known ? at
+      : pid && has(byPid, pid) && byPid[pid].id !== at ? byPid[pid].id
+      : mate && mate.id !== at && !has(storeOf, at) ? mate.id : null;
+    if (clash) { conflicts.push({ name: e.name, fileId: e.id, storeId: clash }); seenC.add(e.name); }
   }
-  const re = id => has(map, id) ? map[id] : id;
   const rekey = m => { const o = Object.create(null); for (const k of Object.keys(m || {})) o[re(k)] = m[k]; return o; };
   const bySyllabus = Object.create(null);
   for (const syl of Object.keys(syls)) {
@@ -144,7 +159,8 @@ export function reconcileIds(block, existing) {
     const roster = (sv.roster || []).map(e => {
       if (!isEntry(e)) return e;
       const out = { ...e, id: re(e.id) };
-      const s = storeOf[out.id]; if (s && s.pid && !out.pid) out.pid = s.pid;
+      if (herePid[out.id] && !out.pid) out.pid = herePid[out.id];
+      if (has(storeOf, out.id) && has(byName, out.name) && byName[out.name].id !== out.id) out.name = storeOf[out.id].name;
       return out;
     });
     bySyllabus[syl] = { ...sv, roster, marks: rekey(sv.marks), dates: rekey(sv.dates) };

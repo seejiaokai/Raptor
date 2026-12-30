@@ -7609,6 +7609,11 @@ function reconcileStudentsSyllabi(students, version) {
   return { ...s, byCourse };
 }
 
+/* IS THIS COURSE HERE? Asked of the records, never of the course list: a course deleted here keeps its students and their
+   records (D128), and one no list names may still hold some. A store that cannot be asked counts as holding it. */
+async function courseHasRecords(c) {
+  try { return ((await storage.list('v3:' + c + ':')).keys || []).length > 0; } catch (_) { return true; }
+}
 /* People only. Never writes a syllabus or layout key. */
 export async function applyStudents(students, links, version) {
   /* GUARDRAIL FIRST (§19): refuse a pre-v3 / unresolved student block outright,
@@ -7722,7 +7727,7 @@ export async function applyStudents(students, links, version) {
     }
     /* A COURSE ALREADY HERE takes from the file's plan its chart alone: the plan's own pace, end dates and lulls are what a
        student with none of his own reads, so they would reach students the file never names (D132) */
-    if (COURSES.some(x => isCourseEntry(x) && x.id === c)) block.plan = block.plan && block.plan.sylId ? { ...sParse(await sGet(kPlan(c)), {}, 'object'), sylId: block.plan.sylId } : {};
+    if (await courseHasRecords(c)) block.plan = block.plan && block.plan.sylId ? { ...sParse(await sGet(kPlan(c)), {}, 'object'), sylId: block.plan.sylId } : {};
     await writeCourseBlock(c, block);
     /* the chart the file's course is on is the one the person bringing it in now sees there: the course's plan takes the
        file's chart, and so does HIS OWN place on that course (D376) — no one else's ([DB-READINESS] group A, phase 5b:
