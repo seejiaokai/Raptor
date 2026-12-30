@@ -11943,7 +11943,7 @@ screen:
     `__lines`, `A,B` and `A▸B` among them, and the app keeps it apart from its own words: `placeKey` for a layout's
     settings, `ekey`/`ends` and `mkey`/`halves` for the arrows' keys, `linksTyped` for the links box); `prereqs` a list of codes, left out meaning none; a label text; type, number
     and order plain values; nothing waiting for itself. **Import** refuses only what cannot be filed and
-    stores the rest as it came, one code twice included ([TRK-IMPORT-CODE-TWICE]: told to him, kept until the event list is ready, D4822). **A stored chart always
+    stores the rest as it came, one code twice included ([TRK-IMPORT-CODE-TWICE]: told to him, D4822; still taken, D4860). **A stored chart always
     opens**, put right in the copy in hand (its layout too, `openLayout`); what the app
     cannot show stays in an export and through a save (`fileable`, `keepUnshown`). One that still cannot be drawn is an
     empty sheet, and a panel that fails draws nothing (`ChartNet`): the page never goes, and

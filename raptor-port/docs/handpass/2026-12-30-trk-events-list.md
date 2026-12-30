@@ -86,7 +86,7 @@ D4822 (the button and window go, Import made safe, the three costs), D122 (an im
 
 ## Found beside it, not cured here
 - [TRK-DRAFT-MARK-STAYS], [TRK-DRAFT-LAST-FLOWN]: grade a new or changed event only after ✓ Save changes.
-- [TRK-IMPORT-CODE-TWICE]: Import takes one code twice, and the two share a grade. Told to him, kept until the event list (D4822).
+- [TRK-IMPORT-CODE-TWICE]: Import takes one code twice, and the two share a grade. Told to him (D4822); still taken, and to be named to whoever imports (D4860, [TRK-IMPORT-REFUSE]).
 - A hand-made file of 12,000 events in one chain is refused with the browser's own words, nothing changed.
 - An unknown event type or grade is drawn with no colour.
 - An event's hidden order number can no longer be set by hand.
