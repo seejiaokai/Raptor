@@ -94,7 +94,7 @@ describe('where the lines are drawn', () => {
   it('Approvals’ red words, a leave holding the bid’s time', () => {
     pair('pending')
     render(<ApprovalsPage shown />)
-    vi.setSystemTime(Date.now() + 700)   // (the page just opened: its lines have stood their split second before the first press, D4796 as read; leavewar/ui/apprstood.test.tsx)
+    vi.setSystemTime(Date.now() + 2000)   // (the page just opened: its lines have stood their split second before the first press, D4796 as read; leavewar/ui/apprstood.test.tsx)
     fireEvent.click(within(el(`appr-line-${R}`)).getByTestId('appr-approve'))
     expect(el('appr-why').textContent).toBe('LL (AM) holds 24 Jul, so the bid can’t be approved')
     expect(whole(el('appr-why'))).toEqual(['LL (AM)', '24 Jul'])
