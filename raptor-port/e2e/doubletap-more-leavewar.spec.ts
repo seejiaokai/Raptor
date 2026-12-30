@@ -618,3 +618,41 @@ test.describe('the Calendar window\'s ✕, the second press begun where it stood
     expect(await drag(), 'the same press, the moment over').toEqual(['days being picked', 'select-sheet'])
   })
 })
+
+/* APPROVALS AND THE CALENDAR, WHAT A SECOND TAP DECIDED OR SAVED (chat 666's walk, 30 Dec 26, every time on this build and the live one; the unit tests:
+   src/leavewar/justopened.test.tsx and latetap-comes.test.tsx). Each reached by pressing, and what is kept read again after the app is opened afresh. */
+test.describe('what is kept after a second quick tap', () => {
+  const NO = '[data-testid="approvals-page"] .appr-no'
+  const approvals = async (page: Page) => { await page.locator(T('lw-tab-approvals')).first().tap(); await expect(page.locator(T('approvals-page'))).toBeVisible() }
+  const lines = (page: Page) => page.locator(`${T('approvals-page')} .appr-line`).evaluateAll(all => all.map(l => l.getAttribute('data-testid') + ' ' + (l.querySelector('[data-testid="appr-dates"]')?.textContent ?? '')))
+  /* the app opened afresh, what was kept read from the store it was saved to */
+  const again = async (page: Page) => {
+    await page.waitForTimeout(700); await page.reload(); await openLeaveWar(page); await lwRole(page, 'admin'); await raptorRole(page, 'admin')
+  }
+  const at = (page: Page, p: { x: number; y: number }, sel: string) => page.evaluate(({ p, sel }) => !!document.elementFromPoint(p.x, p.y)?.closest(sel), { p, sel })
+
+  for (const gap of [150, 300]) test(`MY LEAVE closed over Approvals, its ✕ tapped twice ${gap} ms apart with a line's Refuse under it: no leave is refused (D4036)`, async ({ page }) => {
+    await page.evaluate(() => (window as any).lwSetViewer('bane'))
+    await approvals(page)
+    const was = await lines(page); expect(was.length).toBeGreaterThan(3)
+    await page.locator(T('my-leave')).tap()
+    await expect(page.locator(T('person-window'))).toBeVisible()
+    /* the page scrolled behind the window until a Refuse stands under its ✕ */
+    const x = await centre(page, T('pw-close'))
+    const under = () => page.evaluate(({ x, y }) => document.elementsFromPoint(x, y).some(e => e.closest('.appr-no')), x)
+    for (let i = 0; i < 80 && !await under(); i++) { await page.evaluate(() => window.scrollBy(0, 13)); await page.waitForTimeout(30) }
+    expect(await under(), 'the premise: a Refuse under the ✕').toBe(true)
+    await fingerDoubleTap(page, x, T('person-window'), gap)
+    await page.waitForTimeout(500)
+    expect((await tapTrace(page)).heard.filter(h => h.what === 'pointerdown').length, 'both taps heard').toBe(2)
+    await expect(page.locator(T('person-window'))).toHaveCount(0)
+    expect(await at(page, x, NO), 'the Refuse stands under the finger now').toBe(true)
+    expect(await lines(page), 'nothing decided').toEqual(was)
+    await afterTheMoment(page)
+    await page.touchscreen.tap(x.x, x.y)
+    await expect.poll(async () => (await lines(page)).length, { message: 'a later tap there is his own' }).toBe(was.length - 1)
+    const left = await lines(page)
+    await again(page); await approvals(page)
+    expect(await lines(page), 'kept: that one alone').toEqual(left)
+  })
+})

@@ -19,15 +19,18 @@ import { installGlobalUndo } from '../state/undo-wire'
 import { _resetTimeline } from '../undo/timeline'
 import { resetAnswerTwin } from '../ui/AskCard'
 import { DaysWindow } from '../ui/DaysWindow'
+import { DiscardCard } from '../ui/DiscardCard'
+import { DocViewer } from '../ui/DocViewer'
 import { FloatWin } from '../ui/FloatWindow'
-import { setDaysWin } from '../ui/pops'
+import { setDaysWin, setDocView } from '../ui/pops'
 import { useSheet } from '../ui/sheetfocus'
 import { initStore, lwHistInit, setRole, setViewer } from './state/store'
 import { setLwOnScreen } from './state/screen'
 import { memoryBackend } from './state/storage'
 import { elevenCounters, ownClock } from './testkit'
 import { LeaveWarPage } from './LeaveWarPage'
-import { openDays } from './sync'
+import { pendingCount } from './approvals'
+import { openDays, openRequestDocs } from './sync'
 import { Topbar } from './ui/Chrome'
 import { closeDayPanel, openDayPanel } from './ui/daypanelopen'
 import { lwEscCloses } from './ui/lwescape'
@@ -91,7 +94,7 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllGlobals()
   act(() => closeDayPanel())
-  resetAnswerTwin(); cleanup(); setApprMode('off'); setDaysWin(null)
+  resetAnswerTwin(); cleanup(); setApprMode('off'); setDaysWin(null); setDocView(null)
   document.getElementById('page-leavewar')?.remove()
   setSession(null); storeBackend.impl = null; _resetTimeline(); document.elementFromPoint = origEFP
   INPUTS.length = 0; JSON.parse(ISNAP).forEach((i: any) => INPUTS.push(i))
@@ -631,5 +634,88 @@ describe('the Calendar window\'s ✕ tapped twice only closes it: nothing of the
     tap(id('win-lwday-x'), 340, 60); expect(maybe('win-lwday')).toBeNull()
     await wait(150)
     tap(gear(), 342, 62); expect(id('settings-sheet')).toBeTruthy()
+  })
+})
+
+/* A WINDOW CLOSED OVER APPROVALS, ITS BUTTON TAPPED TWICE, DECIDED THE LEAVE UNDER IT (chat 666's walk, 30 Dec 26, on this build and the live one: MY LEAVE over
+   Approvals, a line's Refuse under the window's ✕, two taps 0.15 s apart: "Refused Static's LL"). Every window that can stand over that page, each closed by a press
+   inside it. (Where each button truly lies over a line only a browser can say: e2e/doubletap-more-leavewar.spec.ts) */
+describe('a window closed over Approvals, its closing button tapped twice, decides nothing on the page under it (D4036, D4791)', () => {
+  const settings = () => act(() => askLw({ kind: 'settings' }))
+  const approve = () => document.querySelector<HTMLElement>('.appr-line .appr-ok')!
+  const waiting = pendingCount
+  const over = async () => {
+    elevenCounters(); setViewer('asics')
+    render(<><button data-testid="app-bell">Notifications</button><section id="page-leavewar" className="page on"><LeaveWarPage /></section><DaysWindow /><DocViewer /><DiscardCard /></>)
+    act(() => setApprMode('page')); expect(approve()).toBeTruthy()
+    await wait(1000)
+  }
+  const papers = () => act(() => openRequestDocs({ personId: 'asics', code: 'LL', from: '2026-01-23', to: '2026-01-23', docIds: ['gone'] }))
+  type Over = [name: string, open: () => void, win: () => unknown, press: string]
+  const T = (t: string) => () => maybe(t), viewer = () => document.querySelector('#docViewPop:not([hidden])')
+  const rows: Over[] = [
+    ['a man\'s window (MY LEAVE)', () => { fireEvent.click(id('my-leave')) }, T('person-window'), 'pw-close'],
+    ['Settings', settings, T('settings-sheet'), 'settings-close'],
+    ['the counter form', () => { settings(); fireEvent.click(id('counter-add')) }, T('counter-form'), 'cform-close'],
+    ['the Events list', () => { settings(); fireEvent.click(id('settings-events')) }, T('events-sheet'), 'events-close'],
+    ['the event window', () => { settings(); fireEvent.click(id('settings-events')); fireEvent.click(id('events-add')) }, T('event-sheet'), 'event-cancel'],
+    ['the OIL tracker', () => act(() => askLw({ kind: 'oil' })), T('oil-sheet'), 'oil-close'],
+    ['New period', () => { fireEvent.change(id('war-picker'), { target: { value: '\u0000new' } }) }, T('war-sheet'), 'war-cancel'],
+    ['the Calendar', () => act(() => openDays('2026-01-12')), T('win-days'), 'win-days-x'],
+    ['the day panel', () => act(() => openDayPanel('2026-01-12')), T('win-lwday'), 'win-lwday-x'],
+    ['the document viewer, its ✕', papers, viewer, '#docViewClose'],
+    ['the document viewer, its Close', papers, viewer, '#docViewDone'],
+  ]
+  it.each(rows)('%s: nothing at 0.15 s; the same tap at 0.65 s is his', async (_name, open, win, press) => {
+    await over(); open(); expect(win(), 'it is up').toBeTruthy(); await wait(700)
+    const was = waiting(), button = press[0] === '#' ? document.querySelector(press)! : id(press)
+    tap(button, 340, 260); expect(win(), 'the first tap closes it').toBeFalsy()
+    await wait(150)
+    tap(approve(), 342, 262); expect(waiting(), 'the second tap of the double tap').toBe(was)
+    await wait(500)
+    tap(approve(), 342, 262); expect(waiting(), 'a tap of his own').toBe(was - 1)
+  })
+  it('a question card over one of them, its "Discard" tapped twice: nothing (the cards\' own rule, ui/AskCard.tsx)', async () => {
+    await over(); fireEvent.change(id('war-picker'), { target: { value: '\u0000new' } }); fireEvent.change(id('war-name'), { target: { value: 'ABC' } })
+    for (const i of [3, 9]) fireEvent.click(id('war-sheet').querySelectorAll('[data-iso]')[i]!)
+    await wait(700)
+    tap(id('war-cancel'), 340, 260); expect(id('discard-go')).toBeTruthy(); await wait(700)
+    const was = waiting()
+    tap(id('discard-go'), 300, 400); await wait(0); expect(maybe('war-sheet')).toBeNull(); await wait(150)
+    tap(approve(), 302, 402); expect(waiting()).toBe(was); await wait(500)
+    tap(approve(), 302, 402); expect(waiting()).toBe(was - 1)
+  })
+  const mine = async () => { await over(); fireEvent.click(id('my-leave')); await wait(700); return waiting() }
+  it('the second finger down on that ✕ before the page hears the first tap\'s click: nothing', async () => {
+    const was = await mine(), x = id('pw-close'), one = finger(340, 260), two = finger(342, 262)
+    one.down(x); one.lift(x); pass(120); two.down(x); two.lift(x)
+    pass(500); one.click(x); expect(maybe('person-window')).toBeNull()
+    two.click(approve()); expect(waiting()).toBe(was)
+  })
+  it('a chip and "Approve all" under it neither; and THE TOP BAR AT ONCE (D1984), as is a tap elsewhere on the page (D262)', async () => {
+    await mine(); const rang = vi.fn(), all = id('appr-all'), was = waiting(); id('app-bell').addEventListener('click', rang)
+    fireEvent.click(id('appr-m-2026-01'))
+    tap(id('pw-close'), 340, 260); await wait(150)
+    tap(all, 342, 262); expect(all.getAttribute('aria-pressed')).toBe('false')
+    tap(id('appr-approve-all'), 342, 262); expect(id('appr-approve-all').classList.contains('armed')).toBe(false)
+    tap(id('app-bell'), 342, 262); expect(rang).toHaveBeenCalledTimes(1)
+    tap(approve(), 342, 400); expect(waiting()).toBe(was - 1)
+  })
+  it('a mouse: its double click decides nothing, its single click at once is his; and after Escape a tap at once is his', async () => {
+    const was = await mine()
+    tap(id('pw-close'), 340, 260, 'mouse'); expect(maybe('person-window')).toBeNull(); pass(150)
+    const two = finger(340, 260, 'mouse'); two.down(approve()); two.lift(approve()); two.click(approve(), 2); expect(waiting(), 'the double click\'s second half').toBe(was)
+    pass(100); tap(approve(), 340, 260, 'mouse'); expect(waiting(), 'a single click').toBe(was - 1)
+    await wait(1000); fireEvent.click(id('my-leave')); await wait(700); tap(id('person-window'), 342, 262)
+    fireEvent.keyDown(document, { key: 'Escape' }); expect(maybe('person-window')).toBeNull()
+    tap(approve(), 342, 262); expect(waiting()).toBe(was - 2)
+  })
+  it('with "Pick dates…" up beneath the window, the one press takes both away, and the second presses nothing of the page: neither guard undoes the other', async () => {
+    await over(); fireEvent.click(id('appr-pick')); expect(maybe('appr-range')).toBeTruthy(); fireEvent.click(id('my-leave')); await wait(700)
+    const was = waiting()
+    tap(id('pw-close'), 340, 260); expect([maybe('person-window'), maybe('appr-range')]).toEqual([null, null]); await wait(150)
+    tap(approve(), 342, 262); tap(id('appr-m-2026-01'), 342, 262)
+    expect([waiting(), id('appr-m-2026-01').getAttribute('aria-pressed')]).toEqual([was, 'false'])
+    await wait(600); tap(approve(), 342, 262); expect(waiting()).toBe(was - 1)
   })
 })

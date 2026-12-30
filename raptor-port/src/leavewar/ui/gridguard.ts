@@ -26,19 +26,23 @@ const SECOND_MS = 600, SHOW_MS = 450, SECOND_PX = 32
    under it; the second tap does nothing): ANYTHING OF THE LEAVE WAR'S OWN PAGE, the month buttons too. On a phone the Calendar stands still while the
    page's top scrolls away behind it, so what lies under its ✕ is ⚙, MY LEAVE, the Legend or a month, by how far he has scrolled.
    The same guard, armed by the same going, with the same exceptions: only what is stopped is wider, and only here. NEVER THE APP'S TOP BAR, which
-   stands outside the page and stays pressable (his D1984, of the bell under the Events list's ✕). ⚙ under the day panel's ✕ and MY LEAVE under a
+   stands outside the page and stays pressable (his D1984, of the bell under the Events list's ✕). ON THE GRID'S PAGE ⚙ under the day panel's ✕ and MY LEAVE under a
    man's window's are left as they were: a second quick tap there opens Settings, or his leave (a line each here would stop it: [LW-DOUBLETAP-LEFTOVERS] 16).
+   AFTER ANY OF THEM, ANYTHING OF THE APPROVALS PAGE (chat 666's walk, 30 Dec 26: MY LEAVE over Approvals, a line's Refuse under the window's ✕, tapped
+   twice, and that leave was refused). A second tap there is no more his than the one his D4036 names, and it decides a leave. Of that page alone: the
+   grid's page, and the Leave War's top row that stands over both, are as they were.
    AND THE PRESS, NOT ITS CLICK ALONE (a reader's find, 30 Dec 26; seen in Chromium): "does nothing" is more than the click. A browser's own mouse press, just
    before that click, gives a box the keys: over Balances the caret stood in a figure's box, on a phone with the keyboard up and the page moved; and held 0.2 s
    over the grid, that press began a pick of days. So under a window with a line here the second press is refused WHOLE as it lands (`secondPress`), by its own
    number (ui/presses.ts), its down kept from the page; its touch is left alone, so a swipe begun there scrolls. One already down as the window goes is
-   refused in what stands under it (`arm`). Judged by when it BEGAN: however long it is held, it is the second half of that double tap. Behind every
-   other window only the click is stopped, as it was */
-const UNDER: readonly (readonly [window: string, under: string])[] = [['.dayswin', '#page-leavewar']]
+   refused in what stands under it (`arm`). Judged by when it BEGAN: however long it is held, it is the second half of that double tap. On the
+   grid, behind every other window, only the click is stopped, as it was */
+const APPROVALS = '.appr-page'
+const UNDER: readonly (readonly [window: string, under: string])[] = [['.dayswin', '#page-leavewar'], [WINDOW_PRESS, APPROVALS]]
 const underOf = (box: Element | undefined): string | null => (box && UNDER.find(([w]) => box.matches(w))?.[1]) ?? null
 
 /* THE LAST CLICK HE MADE IN EACH WINDOW, press and click both inside it: what may be found to have closed it. `keys`: how many keys had gone down by then.
-   `lay`: where the control he pressed lay, kept only for a window with a line in UNDER: a second tap towards the other edge of a 44 px ✕ is more
+   `lay`: where the control he pressed lay, asked only of what UNDER names: a second tap towards the other edge of a 44 px ✕ is more
    than 32 px from the first, and is still a tap on where that ✕ stood */
 interface Act { box: Element; press: Press; click: MouseEvent; heard: number; keys: number; lay: DOMRect | null }
 let acts: Act[] = []

@@ -2212,7 +2212,11 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   button may lie under it. The grid's own guard, with one table of what else it covers after which window: `leavewar/ui/gridguard.ts UNDER`. The app's top bar
   stays pressable (D1984). The whole second press is refused, not its click alone, by when it began: the browser's own mouse press before that click gave a
   figure's box on Balances the keys and the keyboard, and held over the grid it began a pick of days. Its touch is left alone, so a swipe begun there scrolls.
-  Behind the war's other windows the click alone is stopped, as before. Pins: `leavewar/justopened.test.tsx`, `e2e/doubletap-more-leavewar.spec.ts`.
+  On the grid, behind the war's other windows, the click alone is stopped, as before. Pins: `leavewar/justopened.test.tsx`, `e2e/doubletap-more-leavewar.spec.ts`.
+- **A Leave War window closed over Approvals by a press inside it: the second tap there presses nothing of that page** (30 Dec 26; D4036, D4791). MY LEAVE's ✕ tapped twice
+  with a line's Refuse under it refused that leave. The same table (`gridguard.ts UNDER`), every window of the war, the whole second press; a window with a shade, the
+  document viewer and a question card are held by the cards' rule (`ui/AskCard.tsx eatAnswerTwin`). At once, as ever: the app's top bar (D1984), a tap elsewhere, a
+  mouse's single click, a tap after a key. On the grid's page ⚙ and My leave under a closing button are as they were. The same pins.
 - **The calendar of "Pick dates…" on Approvals goes at a pointer's CLICK outside it, never as the press lands** (30 Dec 26; D1421, D4036, D262, D4062). It
   holds the list down, so its going moves every line: closed at the landing, the click of that press fell on a line he had not pressed, and no way of finding
   that click held in every order of events. Inside is where the press went down (`presses.ts`), wherever its click falls. A press that makes no click closes
