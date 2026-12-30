@@ -221,6 +221,52 @@ test('a phone\'s keys up with little room above them: the box typed in is in sig
   await expect.poll(() => seen(page, ['event-text', 'event-apply']), 'the keys up').toEqual(all(['event-text', 'event-apply']))
 })
 
+/* the read's (31 Dec 26): what held these had gone with the words' old places. Each was seen to fail with its own part of the style or the hook taken out */
+const gap = (page: Page) => page.evaluate(() => Math.round(document.querySelector('.evgap')!.getBoundingClientRect().height))
+test('D4742: the calendar down, no space above Save before the words; once they have shown, theirs stays until the window closes, and no preset drops', async ({ page }) => {
+  await ready(page)
+  const tid = tidOf(page)
+  await opens(page, tid('event-0-2026-01-13'))
+  expect(await gap(page), 'nothing said yet').toBe(0)
+  await press(tid(PH)); await expect(tid('event-outofdate')).toHaveText(ONE)
+  const room = await gap(page), was = await tops(page, [PH, 'event-quick-1'])
+  expect(room, 'as tall as the words').toBe(await page.evaluate(() => Math.round(document.querySelector('.evsaid')!.getBoundingClientRect().height)))
+  expect(room).toBeGreaterThan(20)
+  await press(tid('event-quick-1')); await expect(tid('event-outofdate')).toHaveCount(0)
+  expect([await gap(page), moved(was, await tops(page, [PH, 'event-quick-1']))], 'the words gone').toEqual([room, still(2)])
+  await press(tid('event-cancel')); await expect(tid(WIN)).toHaveCount(0)
+  await opens(page, tid('event-0-2026-01-13'))
+  expect(await gap(page), 'opened afresh').toBe(0)
+})
+test('D4747: the calendar up and room for it, a small space stands above Save before any words, and they cover no date', async ({ page }) => {
+  if (isPhone()) await page.setViewportSize({ width: 402, height: 874 })
+  await ready(page)
+  const tid = tidOf(page)
+  await opens(page, tid('event-0-2026-01-20')); await press(tid(PH)); await press(tid('event-scope-range'))
+  await expect(tid('event-outofdate')).toHaveCount(0)
+  expect(await gap(page)).toBe(isPhone() ? 42 : 26)
+  await press(tid(TUE)); await expect(tid('event-outofdate')).toHaveText(ONE)
+  const last = ['event-day-2026-01-26', 'event-day-2026-01-31']
+  expect(await seen(page, last)).toEqual(all(last))
+})
+/* an iPhone's button does not take the keys: Name stays the box typed in while he picks dates, so each is pressed here without taking them */
+test('D2030: the keys up and Name still the box typed in: no press on a date, a preset or a button brings the window back to it', async ({ page }) => {
+  test.skip(!isPhone(), 'a phone\'s keys')
+  await page.addInitScript(keysReady)
+  await page.setViewportSize({ width: 402, height: 700 })
+  await ready(page)
+  const tid = tidOf(page)
+  await opens(page, tid('event-0-2026-01-20')); await press(tid('event-other')); await tid('event-text').focus(); await keysTo(page, 380)
+  await page.keyboard.type('Polling'); await tid('event-scope-range').evaluate(e => (e as HTMLElement).click())
+  await swipeTo(page, 9999)
+  const at = () => page.evaluate(id => Math.round(document.querySelector(`[data-testid="${id}"]`)!.scrollTop), WIN), his = await at()
+  expect(his).toBeGreaterThan(60)
+  for (const id of ['event-day-2026-01-27', 'event-day-2026-01-29', TUE, WED, 'event-mode-repeat', 'event-mode-merge']) {
+    await tid(id).evaluate(e => (e as HTMLElement).click()); await page.waitForTimeout(80)
+    expect([await at(), await page.evaluate(() => (document.activeElement as HTMLElement).dataset.testid)], id).toEqual([his, 'event-text'])
+  }
+})
+
 /* the walk's (31 Dec 26), seen to fail first: with no date written yet the title strip stood 12 px taller, and the first date picked slid every date up */
 test('a new event from the Events list: the first date picked moves no date', async ({ page }) => {
   await ready(page)
