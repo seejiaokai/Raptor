@@ -5,6 +5,8 @@
 // - WHAT IT ASKS is the mark its own drawing writes on it (`data-what`). Another mark, and it has not stood, wherever it lies.
 // - WHERE IT STANDS is its place on the screen. New to the list, or laid elsewhere by the page, it has not stood; nor where a scroll carried it, unless he scrolled:
 //   the wheel, a finger the browser took and its coast, the scroll keys, a scroll bar. A road missing from that list costs him one wait, never a leave.
+// - WHERE ITS TWO BUTTONS STAND is their place inside the line, which neither a slide nor a scroll changes: one new, or found elsewhere there, waits by itself.
+//   (A remembered place changes only as it is found moved, or by his own scroll: a creep under a pixel a step adds up. His PC draws at 125%.)
 // - ANOTHER LIST (a period, a squadron, a chip, the page back from behind the grid): none of its lines has stood, where they lie or not.
 // - WHAT THE NOTE HAD COVERED has not stood in sight: a finger reaching for its Undo as it goes lands on a button that was there unseen.
 //
@@ -29,20 +31,21 @@ type Key = { button: Element; refused: boolean; what: string }
 /* `until` on the time of day, `end` on the page's own clock: over once either says so, for a device may put its clock back, and every line then waited as long */
 type Guard = { until: number; end: number; before: number }
 type Focus = { column: string; index: number }
-/** where it stood on the screen when it was looked at (`left`, `top`), and where the page had laid it in what scrolls (`x`, `y`). `drawn`: a line still
+/** where it stands on the screen (`left`, `top`), as remembered, and how far what holds it was scrolled when last looked at (`sx`, `sy`). `drawn`: a line still
  *  sliding is drawn short of where it stands, and slides on from there. `what`: its mark then */
-type Place = { left: number; top: number; drawn: number; x: number; y: number; what: string }
+type Place = { left: number; top: number; sx: number; sy: number; drawn: number; what: string }
 
 /* what a press on this control would do now, by what is drawn: what its line would decide; of "Approve all", whether it asks or approves */
 const marked = (b: Element) => (b.matches('.appr-all') ? String(b.matches('.armed')) : b.closest<HTMLElement>(ROW)?.dataset.what ?? '')
 
 const guardNow = (): Guard => ({ until: Date.now() + GUARD, end: performance.now() + GUARD, before: pressCount() })
+const left = (g: Guard | undefined) => (g ? Math.min(g.until - Date.now(), g.end - performance.now()) : 0)
 const guarded = (e: Event, g: Guard | null | undefined) => {
   const age = g ? ageOf(e, g.before) : 0
   return !!g && Date.now() - age < g.until && performance.now() - age < g.end
 }
 /* (under a pixel is the browser's rounding of a scroll) */
-const far = (a: number, b: number) => Math.abs(a - b) >= 1
+const far = (x: number, y: number) => Math.abs(x) >= 1 || Math.abs(y) >= 1
 
 function stop(e: Event) {
   e.preventDefault()
@@ -52,6 +55,7 @@ function stop(e: Event) {
 export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolean, period: string, filter: { kind: string }, picking: boolean) {
   const guards = useRef(new WeakMap<Element, Guard>())
   const places = useRef(new WeakMap<Element, Place>())
+  const inside = useRef(new WeakMap<Element, { x: number; y: number }>())   // where each button stands in its line
   /* since the page last looked: has he scrolled (`own`), and when did the page, or anything not known to be him (`page`) */
   const whose = useRef<{ own: boolean; page: Guard | null }>({ own: false, page: null })
   const hand = useRef(0)   // until when a scroll heard is still his
@@ -64,7 +68,8 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
   const previous = useRef({ period, shown, filter, picking })
   usePicture(shown)
 
-  function protect(el: Element) { guards.current.set(el, guardNow()) }
+  /* (of two waits the one with more left holds) */
+  function protect(el: Element, g = guardNow()) { if (!(left(guards.current.get(el)) > left(g))) guards.current.set(el, g) }
   /* how far a line still sliding is from where it is laid */
   function sliding(row: HTMLElement): number {
     if (animations.current.get(row)?.playState !== 'running') return 0
@@ -89,16 +94,21 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     for (const it of el.querySelectorAll<HTMLElement>(STANDS)) {
       const r = it.getBoundingClientRect(), boxed = !!box && box.contains(it)
       const sx = wx + (boxed ? box.scrollLeft : 0), sy = wy + (boxed ? box.scrollTop : 0)
-      const left = r.left, top = r.top - sliding(it)
-      const now = { left, top, drawn: r.top, x: left + sx, y: top + sy, what: it.dataset.what ?? '' }, was = places.current.get(it)
-      places.current.set(it, now)
+      const now: Place = { left: r.left, top: r.top - sliding(it), sx, sy, drawn: r.top, what: it.dataset.what ?? '' }, was = places.current.get(it)
       if (!was || was.what !== now.what) protect(it)
-      else if (far(was.left, left) || far(was.top, top)) {
+      else {
         /* elsewhere on the screen: laid elsewhere by the page; or laid where it was, and carried by a scroll, his own or not */
-        if (far(was.x, now.x) || far(was.y, now.y)) protect(it)
-        else if (!his) guards.current.set(it, by ?? guardNow())
+        const x = now.left - was.left, y = now.top - was.top, rx = sx - was.sx, ry = sy - was.sy, moved = far(x, y), laid = far(x + rx, y + ry)
+        if (moved && (laid || !his)) protect(it, laid ? guardNow() : by ?? guardNow())
+        else { now.left = was.left; now.top = was.top; if (his && !laid) { now.left -= rx; now.top -= ry } }
       }
-      const dy = was && slide && it.matches(ROW) ? was.drawn - top : 0
+      places.current.set(it, now)
+      for (const b of it.querySelectorAll('.appr-ok, .appr-no')) {
+        const p = b.getBoundingClientRect(), stood = inside.current.get(b), at = { x: p.left - r.left, y: p.top - r.top }
+        if (stood && !far(at.x - stood.x, at.y - stood.y)) continue
+        inside.current.set(b, at); protect(b)
+      }
+      const dy = was && slide && it.matches(ROW) ? was.drawn - now.top : 0
       if (dy && !reduced && it.animate) {
         animations.current.set(it, it.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 200, easing: 'ease-out' }))
       }

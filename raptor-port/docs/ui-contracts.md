@@ -2247,14 +2247,16 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   that it lets go).
 - **A press that went down on the note "Approved … Undo", or "OIL granted, except to … Undo" over the grid, ends on that same note or does nothing**: the
   note goes by a clock, or the next takes its place, with a finger still on it (`leavewar/ui/apprnote.ts`). Pin: `leavewar/pickdates.test.tsx`.
-- **On Approvals a line decides only once it has stood where it stands, for 0.6 s, before the press began** (30 Dec 26; D4036, D4796, D4798, D4794, D4799 — still to build of D4799: a button that moves inside its line). One fact, asked of each
+- **On Approvals a line decides only once it has stood where it stands, for 0.6 s, before the press began** (30 Dec 26; D4036, D4796, D4798, D4794, D4799). One fact, asked of each
   line and of "Approve all" while it asks for its second tap, and no list of what may have moved them: its place on the screen, looked at as the page is drawn, at a
   resize and as each press or key lands, never on a scroll. A line new to the list, or found elsewhere on the screen because the page laid it elsewhere, has not stood (the page just
   opened, a line slid up or pushed down, one an Undo brought back, the calendar gone); nor has one a scroll carried there, unless he scrolled: the wheel, a finger the browser took
   for a scroll and its coast, the scroll keys, a scroll bar. Every other scroll is the page's, by whatever road. Another list (another period's or squadron's, by "+n pending in …",
   View, the squadron's name or Undo; New, All or a month, by a press or a key; the page back from behind the grid) has no line that has stood, where they lie or not. **Nor has one that now asks something else**, though it lies where it lay (D4799: an Undo gave
   18 Mar its 19 Mar back, and a quick Approve approved both): each line wears a mark of what it would decide, whose it is, the period and every request with its dates, kind, half, words
-  and papers (`data-what`, by its own drawing); a balance, a ring or a decision on another line changes none. **A press belongs to the decision it began on**: it ends on that same button,
+  and papers (`data-what`, by its own drawing); a balance, a ring or a decision on another line changes none. **Nor has a button that
+  stands elsewhere in its line** (D4799: a PC's window widened till Approve stood where Refuse had been): each is remembered by its place inside the line, which neither the slide nor a scroll
+  changes, and waits by itself; a creep of less than a pixel a step adds up, the line's too. **A press belongs to the decision it began on**: it ends on that same button,
   asking what it asked then, or decides nothing, a finger's, a mouse's or a key's, and a second key pressed meanwhile lends the first nothing. What did
   not move is his at once (D262): the lines above one he decides, a line after his own scroll, the chips, "Pick dates…" and the bell. The lit chip pressed again leaves the
   list as it is: a PC's stays where he scrolled it, a phone keeps a month's dimmed button (D4091); only an "Approve all" that is asking stops (D1420). The note's Undo takes itself away: its second

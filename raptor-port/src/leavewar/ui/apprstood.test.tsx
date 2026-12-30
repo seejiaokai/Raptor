@@ -27,10 +27,10 @@ const HIM = 'bane', MAR = '2026-03-10', TUE = '2026-07-21', THU = '2026-07-23', 
 const id = (t: string) => screen.getByTestId(t)
 const maybe = (t: string) => screen.queryByTestId(t)
 
-let t = 0, day0 = 0, shift = 0
+let t = 0, day0 = 0, shift = 0, wide = 0
 const go = (ms: number) => { t += ms; vi.setSystemTime(day0 + t) }
 beforeEach(() => {
-  t = 0; day0 = Date.now(); shift = 0
+  t = 0; day0 = Date.now(); shift = 0; wide = 0
   vi.spyOn(performance, 'now').mockImplementation(() => 100_000 + t)
   signInAs('saber'); setLwOnScreen(true)
 })
@@ -67,13 +67,16 @@ const steps = () => _timelineEntries().length
 const now = () => [states(), steps(), lines().length]
 const phone = () => { (window as any).matchMedia = (q: string) => ({ matches: /max-width: ?700px/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }) }
 
-/* the lines' place on the screen */
+/* the lines' place on the screen, and in each its two buttons, at its right: `wide`, how much wider the window has grown, carries them with the line's far end */
 function laid() {
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-    const i = [...document.querySelectorAll('.appr-line')].indexOf(this), sc = maybe('appr-scroll')
-    return i < 0 ? new DOMRect(0, 0, 400, 0) : new DOMRect(-(sc?.scrollLeft ?? 0), 120 + shift + i * 60 - (sc?.scrollTop ?? 0), 400, 60)
+    const i = [...document.querySelectorAll('.appr-line')].indexOf(this.closest('.appr-line')!), sc = maybe('appr-scroll')
+    if (i < 0) return new DOMRect(0, 0, 400, 0)
+    const x = -(sc?.scrollLeft ?? 0), y = 120 + shift + i * 60 - (sc?.scrollTop ?? 0), in_ = this.matches('.appr-ok') ? 240 : this.matches('.appr-no') ? 320 : 0
+    return in_ ? new DOMRect(x + in_ + wide, y + 12, 70, 36) : new DOMRect(x, y, 400 + wide, 60)
   })
 }
+const resize = () => act(() => { window.dispatchEvent(new Event('resize')) })
 /* his three bids of July, oldest first; `march`: one of March before them, the only one of that month. The page opened now, by nothing pressed */
 function open({ march = false } = {}) {
   if (march) { expect(setCell(HIM, MAR, 'LL')).toBe(true); go(1000) }
@@ -213,9 +216,10 @@ describe('the slide of the lines a decision moved', () => {
     vi.stubGlobal('DOMMatrixReadOnly', class { m42: number; constructor(m: string) { this.m42 = Number(m) } })
     const style = window.getComputedStyle.bind(window)
     vi.spyOn(window, 'getComputedStyle').mockImplementation((el, p) => (el === last ? { transform: String(off) } as CSSStyleDeclaration : style(el, p)))
+    const lay = vi.mocked(HTMLElement.prototype.getBoundingClientRect).getMockImplementation()!
     vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) {
-      const i = [...document.querySelectorAll('.appr-line')].indexOf(this)
-      return i < 0 ? new DOMRect(0, 0, 400, 0) : new DOMRect(0, 120 + i * 60 + (this === last ? off : 0), 400, 60)
+      const r = lay.call(this)
+      return last.contains(this) ? new DOMRect(r.x, r.y + off, r.width, r.height) : r   // (its buttons with it)
     })
     HTMLElement.prototype.animate = function (this: HTMLElement, k: any) { if (this === last) from.push(k[0].transform); return { playState: 'running', cancel() { off = 0 } } as unknown as Animation }
     try {
@@ -315,5 +319,50 @@ describe('a press ends on the button it began on, asking what it asked then, or 
     go(700); if (space) keyClick(all); expect(now()).toEqual(was); expect(all.classList.contains('armed')).toBe(true)
     if (key(all, ' ')) { go(80); keyClick(all) }
     expect(lines()).toHaveLength(0)
+  })
+})
+
+/* A BUTTON THAT MOVES INSIDE ITS LINE (his D4799): a PC's window widened, the lines where they lay, and Approve stood where Refuse had been */
+describe('Approve and Refuse are asked where each stands in its line (D4799)', () => {
+  it('the window widened till Approve stands where Refuse was: a tap 0.15 s later decides nothing, on any line; one at 0.6 s does', () => {
+    open(); go(1000); const was = now()
+    wide = 80; resize(); go(150); tap(approve(0)); expect(now()).toEqual(was)
+    tap(within(lines()[2]!).getByTestId('appr-refuse'), t, 420); expect(now()).toEqual(was)
+    go(450); tap(approve(0)); expect(lines()).toHaveLength(2)
+  })
+  it('…and seen at the press itself, where nobody said that anything grew', () => {
+    open(); go(1000); const was = now()
+    wide = 80; go(5000); tap(approve(0)); expect(now()).toEqual(was)
+    go(600); tap(approve(0)); expect(lines()).toHaveLength(2)
+  })
+  it('widened 0.8 px a step, as his PC draws it (125%), each step under the pixel a browser rounds by: it adds up, and the tap after it waits', () => {
+    open(); go(1000); const was = now()
+    for (const w of [0.8, 1.6, 2.4, 3.2]) { wide = w; resize(); go(200) }
+    tap(approve(0)); expect(now()).toEqual(was)
+    go(400); tap(approve(0)); expect(lines()).toHaveLength(2)
+  })
+  it('…so does a line itself moved 0.8 px a step', () => {
+    open(); go(1000); const was = now()
+    for (const s of [0.8, 1.6, 2.4, 3.2]) { shift = s; resize(); go(200) }
+    tap(approve(0)); expect(now()).toEqual(was)
+    go(400); tap(approve(0)); expect(lines()).toHaveLength(2)
+  })
+  it('…but not his own scroll, a fraction of a pixel a step: a line he scrolls to so is his at once', () => {
+    open(); go(1000)
+    for (let i = 1; i <= 12; i++) { send(box(), new Event('wheel', { bubbles: true })); scrolled(i * 0.8); resize(); go(16) }
+    tap(approve(2)); expect(lines()).toHaveLength(2)
+  })
+  it('THE SLIDE IS NO MOVE OF ITS OWN: a tap 0.1 s into it is ignored and makes no wait longer, so one at 0.65 s decides', () => {
+    open(); go(1000); let off = 0
+    vi.stubGlobal('DOMMatrixReadOnly', class { m42: number; constructor(m: string) { this.m42 = Number(m) } })
+    const style = window.getComputedStyle.bind(window), was = HTMLElement.prototype.animate, lay = vi.mocked(HTMLElement.prototype.getBoundingClientRect).getMockImplementation()!
+    vi.spyOn(window, 'getComputedStyle').mockImplementation((el, p) => (off && el.matches('.appr-line') ? { transform: String(off) } as CSSStyleDeclaration : style(el, p)))
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) { const r = lay.call(this); return this.closest('.appr-line') ? new DOMRect(r.x, r.y + off, r.width, r.height) : r })
+    HTMLElement.prototype.animate = function () { return { get playState() { return off ? 'running' : 'finished' }, cancel() { off = 0 } } as unknown as Animation }
+    try {
+      tap(approve(0)); expect(lines()).toHaveLength(2); const one = now()
+      off = 30; go(100); tap(approve(0)); expect(now(), 'part of the way').toEqual(one)
+      off = 0; go(550); tap(approve(0)); expect(lines()).toHaveLength(1)
+    } finally { HTMLElement.prototype.animate = was; vi.unstubAllGlobals() }
   })
 })

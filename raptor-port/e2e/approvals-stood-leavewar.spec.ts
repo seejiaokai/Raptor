@@ -69,3 +69,24 @@ test('Approvals: Space held on "Approve all", Enter pressed there, Space let go 
   await expect(all).toHaveClass(/armed/)
   await page.keyboard.press(' '); await expect(page.locator('.appr-line'), 'a press of its own').toHaveCount(0)
 })
+
+/* ------------------------------------------------------------ a button that moves inside its line (7.2) ------------------------------------------------------------ */
+test('Approvals: the window widened till Approve stands where Refuse was, or Refuse where Approve was: a click 0.1 s later there decides nothing, one a second later does (D4799)', async ({ page }) => {
+  /* (a phone's page grows so in a split screen, or a phone that folds) */
+  const from = isPhone() ? 402 : 1200, height = isPhone() ? 874 : 900
+  await approvals(page); await page.locator(T('appr-all')).click()
+  const both = () => page.evaluate(() => { const l = document.querySelector('.appr-line')!, at = (s: string) => { const r = l.querySelector(s)!.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, w: r.width } }; return { top: l.getBoundingClientRect().top, sides: [at('.appr-ok'), at('.appr-no')].sort((a, b) => a.x - b.x) } })
+  await page.setViewportSize({ width: from, height }); await page.waitForTimeout(300)
+  const was = await both(); let to = 0
+  for (let w = from + 10; w <= from + 300 && !to; w += 10) {
+    await page.setViewportSize({ width: w, height }); await page.waitForTimeout(100)
+    const now = await both(); if (Math.abs(now.sides[0]!.x - was.sides[1]!.x) < now.sides[0]!.w / 2 - 4 && Math.abs(now.sides[0]!.y - was.sides[1]!.y) < 8) to = w
+  }
+  expect(to, 'the premise: a width that puts one where the other was').toBeGreaterThan(0)
+  await page.setViewportSize({ width: from, height }); await page.waitForTimeout(1200)
+  const list = await lines(page), kept = await saved(page), p = was.sides[1]!
+  await page.setViewportSize({ width: to, height }); await page.waitForTimeout(100); await press(page, p); await page.waitForTimeout(300)
+  expect(await lines(page)).toEqual(list); expect(await saved(page)).toBe(kept)
+  await page.waitForTimeout(800); await press(page, p); await expect(page.locator('.appr-line')).toHaveCount(list.length - 1)
+  expect(await saved(page)).not.toBe(kept)
+})
