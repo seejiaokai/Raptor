@@ -40,14 +40,18 @@ const OWN_MS = 200
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', 'Tab'])
 type Spot = { x: number; y: number; at: number }
 type Key = { button: Element; refused: boolean }
-type Guard = { until: number; before: number }
+/* `until` on the time of day, `end` on the page's own clock: over once either says so, for a device may put its clock back, and every line then waited as long */
+type Guard = { until: number; end: number; before: number }
 type Focus = { column: string; index: number }
 /** where it stood on the screen when it was looked at (`left`, `top`), and where the page had laid it in what scrolls (`x`, `y`). `drawn`: a line still
  *  sliding is drawn short of where it stands, and slides on from there */
 type Place = { left: number; top: number; drawn: number; x: number; y: number }
 
-const guardNow = (): Guard => ({ until: Date.now() + GUARD, before: pressCount() })
-const guarded = (e: Event, g: Guard | null | undefined) => !!g && Date.now() - ageOf(e, g.before) < g.until
+const guardNow = (): Guard => ({ until: Date.now() + GUARD, end: performance.now() + GUARD, before: pressCount() })
+const guarded = (e: Event, g: Guard | null | undefined) => {
+  const age = g ? ageOf(e, g.before) : 0
+  return !!g && Date.now() - age < g.until && performance.now() - age < g.end
+}
 /* (under a pixel is the browser's rounding of a scroll) */
 const far = (a: number, b: number) => Math.abs(a - b) >= 1
 

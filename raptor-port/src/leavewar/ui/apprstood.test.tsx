@@ -195,6 +195,14 @@ describe('the note "Approved … Undo" goes with no press of his', () => {
   })
 })
 
+/* THE DEVICE'S CLOCK PUT BACK (30 Dec 26; met as a script held the time of day still: no line ever finished waiting). A phone or a PC sets its clock by the network, and the wait
+   was counted on that clock alone: put back an hour as the list came, every line refused him for an hour */
+it('the time of day put back while a line waits: it is his once it has stood, not an hour later', () => {
+  open(); go(100); day0 -= 3_600_000; go(100)
+  const was = now(); tap(approve(0)); expect(now(), 'not yet stood').toEqual(was)
+  go(500); tap(approve(0)); expect(lines()).toHaveLength(was[2] as number - 1)
+})
+
 describe('the slide of the lines a decision moved', () => {
   it('a second decision while they slide: they go on from where they are drawn, not from where they are laid', () => {
     open(); go(1000); let off = 0
