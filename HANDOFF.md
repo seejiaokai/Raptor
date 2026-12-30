@@ -34,6 +34,7 @@ the later merge keeps both (D78).
   - **Next:** all its records are written and pushed (`2e512e6130`); once that push's quick check ends: `gh pr ready 1110`, the full check, his look. A picture for the question: `D:/raptor-work/675/walk/list/shots/` (`new-gr2.…-before.png`, `-after.png`; the pressed case: `twins2.mjs`).
   - Left as they are for chat 653 (pull request 1088): the import from `./changesmodel`, `EntryLine`'s `who`, `anyDots`, the `cw-ghname` heading, `changesmodel.ts`, `changesjump.ts`, `pendlist.ts`. [CHANGES-LIST-JUMPS] stands on this branch, not on that one.
 - **Open question for him:** the one above, not asked yet: one message, with a picture, when both jobs are ready for his look.
+- **Unit tests, passed on by the chat on his PC's load (31 Dec 26):** several files, or a slow one, go to GitHub in one send (`scripts/ci/tests-send.mjs`), one short file stays on his PC: `D:/raptor-work/pc-load-31dec/HOW-TO-NOW.md`; say so in each helper's order.
 - **Tools:** `D:/raptor-work/672/blind-copy.py` (give it every order's name: it withholds only what it is told; and `D:/raptor-work/675/withhold-ledger.py` for the walk ledger's rows), `save-report.py`; the walkers' `D:/raptor-work/669/walk/run.sh`.
 - **Gates:** the full check, the adapted probes and the speed check have run on neither. **Running when written:** the sign-off walk (chat 675's helper).
 - **Copies to delete once both jobs are live** (codex-guide, step 6): `D:/raptor-work/672/list`, `read-keys-a`, `read-keys-o`; `D:/raptor-work/675/read-list-a`, `read-keys-a`, `read-keys-o`.
