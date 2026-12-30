@@ -4902,14 +4902,14 @@ const reached = (page: Page, id: string, middle = false) => page.evaluate(async 
   let box = e.parentElement!
   while (box.scrollHeight <= box.clientHeight + 1 || !/auto|scroll/.test(getComputedStyle(box).overflowY)) { if (box === document.body) return 'no box that scrolls'; box = box.parentElement! }
   const from = box.scrollTop
+  /* "↓ 2 more" stands over the foot of the messages until they are drawn at their new place: looked at then, as a person does */
+  const to = async (y: number) => { box.scrollTop = y; if (box.dataset.testid === 'hol-room') await new Promise(r => requestAnimationFrame(() => setTimeout(r))) }
   for (let y = 0; y <= box.scrollHeight; y += 2) {
-    box.scrollTop = y
-    /* "↓ 2 more" stands over the foot of the messages until they are drawn at their new place: looked at then, as a person does */
-    if (box.querySelector('.hol-more')) await new Promise(r => requestAnimationFrame(() => setTimeout(r)))
+    await to(y)
     const b = e.getBoundingClientRect(), hit = (v: number) => { const t = document.elementFromPoint(b.left + b.width / 2, v); return !!t && (t === e || e.contains(t)) }
-    if (middle ? hit(b.top + b.height / 2) : hit(b.top + 3) && hit(b.bottom - 3)) { box.scrollTop = from; return 'reached' }
+    if (middle ? hit(b.top + b.height / 2) : hit(b.top + 3) && hit(b.bottom - 3)) { await to(from); return 'reached' }
   }
-  box.scrollTop = from
+  await to(from)
   return 'never'
 }, [id, middle] as const)
 
@@ -4935,9 +4935,10 @@ test('the Holidays form on a phone held sideways: a holiday kept waiting leaves 
       const w = document.querySelector('[data-testid="win-holiday"]')!.getBoundingClientRect(), s = document.querySelector('[data-testid="hol-save"]')!.getBoundingClientRect()
       /* why Save did not save is what he must read first: whole, its foot too */
       const seen = (id: string) => { const e = document.querySelector(`[data-testid="${id}"]`)!, b = e.getBoundingClientRect(); return [b.top + 3, b.bottom - 3].map(y => document.elementFromPoint(b.left + 20, y) === e) }
-      return { save: s.bottom <= w.bottom, why: seen('hol-err'), named: seen('hol-outdate')[0] }
+      return { save: s.bottom <= w.bottom, why: seen('hol-err'), named: seen('hol-outdate'), more: document.querySelector('[data-testid="hol-more"]')?.textContent }
     })
-    expect(whole, `${height} high`).toEqual({ save: true, why: [true, true], named: true })
+    /* the published day whole, or, where only its first line would fit, waiting whole under "↓ 2 more" (his D4832, 31 Dec 26; its first line showed there before) */
+    expect(whole, `${height} high`).toEqual(height === 402 ? { save: true, why: [true, true], named: [true, true], more: '↓ 1 more' } : { save: true, why: [true, true], named: [false, false], more: '↓ 2 more' })
   }
 })
 
