@@ -8,6 +8,7 @@
 // note's Undo. Which press a click is of is asked of the app's one record (ui/presses.ts). The time runs from the drawing, never from the press: from when he can see it.
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { ageOf, pressCount, pressOf, type Press } from '../../ui/presses'
+import { eatSecondTap, usePicture } from './gridguard'
 
 const GUARD = 600
 const ROW = '.appr-line, .appr-aline'
@@ -41,6 +42,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
   const clickMade = useRef(0)   // when he made the click now being heard, on the clock of the day
   const animations = useRef(new Map<HTMLElement, Animation>())
   const previous = useRef({ period, shown, filter, picking })
+  usePicture(shown)
 
   function measure() {
     const el = page.current
@@ -164,6 +166,11 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       const all = el?.querySelector('.appr-all')
       if (all) protect(all)
     }
+    /* AND WHAT CAME UNDER THE FINGER THAT DID IT IS NOT HIS SECOND TAP'S (the same night). The calendar gone, or other dates chosen, the page may be shorter than
+       he had scrolled it, and comes down the screen: "All" stood under a last day tapped twice and took his dates away, and another first day took the place of his.
+       The app's one rule for that (gridguard.ts): a second tap at that place, within half a second of the drawing, presses only what stood there as the first
+       landed; one elsewhere is his at once (D262). (Another period's list has its own: `useCameUnderFinger`, at the link) */
+    if (changed && !reset) eatSecondTap()
     if (changed || old) {
       for (const animation of animations.current.values()) animation.cancel()
       animations.current.clear()

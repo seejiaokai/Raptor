@@ -30,25 +30,30 @@ const id = (t: string) => screen.getByTestId(t)
 const maybe = (t: string) => screen.queryByTestId(t)
 
 /* THE CLOCK: `t`, on the time of day and the page's clock alike */
-let t = 0, day0 = 0, clamp = 0
+let t = 0, day0 = 0, clamp = 0, sag = 0
 const go = (ms: number) => { t += ms; vi.setSystemTime(day0 + t) }
 let undos = 0
 beforeEach(() => {
-  t = 0; day0 = Date.now(); undos = 0; clamp = 0
+  t = 0; day0 = Date.now(); undos = 0; clamp = 0; sag = 0
+  document.elementFromPoint = (x, y) => stands(x, y)
   vi.spyOn(performance, 'now').mockImplementation(() => 100_000 + t)
   signInAs('saber'); setLwOnScreen(true)
 })
 /* (A PRESS LEFT UNFINISHED IS TAKEN AWAY WITH ITS TEST, as a browser says it: a cancel. The page as it was before 30 Dec 26 kept a taker listening for half a second
    past the page itself, waiting for a click the right button never makes: it took the next test's click, and "a third, heard late" failed for that alone) */
-afterEach(() => { document.dispatchEvent(new Event('pointercancel')); resetAnswerTwin(); cleanup(); setApprMode('off'); setLwOnScreen(false); (window as { matchMedia?: unknown }).matchMedia = undefined })
+afterEach(() => { document.dispatchEvent(new Event('pointercancel')); resetAnswerTwin(); cleanup(); setApprMode('off'); setLwOnScreen(false); (window as { matchMedia?: unknown }).matchMedia = undefined; Reflect.deleteProperty(document, 'elementFromPoint') })
 const beats = (ms: number) => act(async () => { await new Promise(r => setTimeout(r, ms)) })
 
 /* ------------------------------------------------------------ where everything stands ------------------------------------------------------------ */
 const calUp = () => !!document.querySelector('.appr-pickpop')
 const rowsNow = () => [...document.querySelectorAll('.appr-line')]
-/* `clamp`: how far the whole page comes DOWN the screen as the calendar goes, where he had scrolled further than the shorter page can (a phone) */
-const shift = () => (calUp() ? 0 : clamp)
-/* the top bar's Undo 0–40; the chips 60–96; the calendar 106–166 while it is up, a strip of the card to 176; the lines from 176 with it, from 116 without */
+/* `clamp`: how far the whole page comes DOWN the screen as the calendar goes, where he had scrolled further than the shorter page can (a phone); `sag`: how far
+   it comes down with the calendar still up, as a first day with no request leaves no line under it */
+const shift = () => (!calUp() ? clamp : rowsNow().length ? 0 : sag)
+/* two days with a place of their own on the calendar, a fortnight apart and one over the other. Neither holds a request */
+const DAYS_AT: Record<string, number> = { '2026-07-14': 106, '2026-07-28': 136 }
+const placedDays = () => Object.keys(DAYS_AT).map(d => maybe(`appr-range-day-${d}`))
+/* the top bar's Undo 0–40; the chips 60–96; the calendar 106–166 while it is up, its box running 10 px past its right side as the page's does, a strip of the card to 176; the lines from 176 with it, from 116 without */
 function rectOf(el: Element): DOMRect {
   const row = el.closest('.appr-line'), i = row ? rowsNow().indexOf(row) : -1
   if (row && i >= 0) {
@@ -57,9 +62,12 @@ function rectOf(el: Element): DOMRect {
     if (el.closest('.appr-no')) return new DOMRect(330, y, 70, 60)
     return new DOMRect(0, y, 402, 60)
   }
-  if (el.matches('.appr-pickpop')) return new DOMRect(12, 106, 360, 60)
+  if (el.matches('.appr-pickpop')) return new DOMRect(12, 106 + shift(), 360, 60)
+  const day = DAYS_AT[el.getAttribute('data-iso') ?? '']
+  if (day) return new DOMRect(100, day + shift(), 50, 30)
   if (el.matches('[data-testid="undoish"]')) return new DOMRect(300, 0, 60, 40)
   if (el.matches('[data-testid="appr-m-2026-07"]')) return new DOMRect(80, 60 + shift(), 60, 36)
+  if (el.matches('[data-testid="appr-new"]')) return new DOMRect(80, 18 + shift(), 60, 36)   // over "Jul", as whatever stands over a chip
   if (el.matches('[data-testid="appr-pick"]')) return new DOMRect(150, 60 + shift(), 110, 36)
   if (el.matches('[data-testid="appr-approve-all"]')) return new DOMRect(280, 60 + shift(), 120, 36)
   return new DOMRect(0, 0, 0, 0)
@@ -68,9 +76,9 @@ const deep = (el: Element): Element => { let n = el; while (n.firstElementChild)
 /* what stands at a point of the screen now, the innermost thing: a tap on "Approve" is a tap on its word */
 function stands(x: number, y: number): Element {
   const hit = (el: Element | null): el is Element => { if (!el) return false; const r = rectOf(el); return r.width > 0 && x >= r.left && x < r.right && y >= r.top && y < r.bottom }
-  for (const el of [maybe('undoish'), maybe('appr-approve-all'), maybe('appr-pick'), maybe('appr-m-2026-07')]) if (hit(el)) return deep(el)
+  for (const el of [maybe('undoish'), maybe('appr-approve-all'), maybe('appr-pick'), maybe('appr-m-2026-07'), maybe('appr-new'), ...placedDays()]) if (hit(el)) return deep(el)
   const pop = document.querySelector('.appr-pickpop')
-  if (hit(pop)) return pop
+  if (hit(pop)) return x < 362 ? pop.firstElementChild! : pop
   for (const row of rowsNow()) {
     for (const b of [row.querySelector('.appr-ok'), row.querySelector('.appr-no')]) if (hit(b)) return deep(b)
     if (hit(row)) return row
@@ -87,22 +95,22 @@ const at = <E extends Event>(e: E, made: number): E => Object.defineProperty(e, 
 const send = (el: Element, e: Event) => { let went = true; act(() => { went = el.dispatchEvent(e) }); return went }
 let fingers = 10
 /* its down and its lift go to what it went down on, as a browser sends a touch's; its click to whatever stands at its point when the click is made.
-   `on`: a thing with no place in the page above (a day of the calendar) */
-function finger(x: number, y: number, kind: 'touch' | 'mouse' = 'touch', on?: () => Element) {
-  const n = ++fingers, mouse = kind === 'mouse', touch = [{ identifier: n, clientX: x, clientY: y }]
+   (A pen, as a mouse, sends no touch events.) `on`: a thing with no place in the page above (a day of the calendar). `calls`: the kind its click calls itself: an iPhone calls a finger's the mouse's */
+function finger(x: number, y: number, kind: 'touch' | 'mouse' | 'pen' = 'touch', on?: () => Element) {
+  const n = ++fingers, mouse = kind === 'mouse', bare = kind !== 'touch', touch = [{ identifier: n, clientX: x, clientY: y }]
   const init = { bubbles: true, cancelable: true, isPrimary: true, button: 0, clientX: x, clientY: y, pointerId: mouse ? 1 : n, pointerType: kind }
   const touched = (type: string, touches: unknown[], made: number) => at(Object.assign(new Event(type, { bubbles: true, cancelable: true }), { touches, changedTouches: touch }), made)
   const now = () => (on ? on() : stands(x, y))
   let began: Element | null = null
   const held = () => (began?.isConnected && !mouse ? began : now())
   return {
-    down: (made = t) => { began = now(); send(began, at(new PointerEvent('pointerdown', init), made)); if (!mouse) send(began, touched('touchstart', touch, made)) },
-    lift: (made = t) => { const el = held(); send(el, at(new PointerEvent('pointerup', init), made)); return mouse || send(el, touched('touchend', [], made)) },
+    down: (made = t) => { began = now(); send(began, at(new PointerEvent('pointerdown', init), made)); if (!bare) send(began, touched('touchstart', touch, made)) },
+    lift: (made = t) => { const el = held(); send(el, at(new PointerEvent('pointerup', init), made)); return bare || send(el, touched('touchend', [], made)) },
     cancel: (made = t) => { send(held(), at(new PointerEvent('pointercancel', init), made)) },
-    click: (made = t, detail = 1, el: Element = now()) => { send(el, at(new PointerEvent('click', { ...init, detail }), made)) },
+    click: (made = t, detail = 1, el: Element = now(), calls: string = kind) => { send(el, at(new PointerEvent('click', { ...init, detail, pointerType: calls }), made)) },
   }
 }
-const tap = (p: readonly [number, number], made = t, kind: 'touch' | 'mouse' = 'touch') => { const f = finger(p[0], p[1], kind); f.down(made); if (f.lift(made)) f.click(made) }
+const tap = (p: readonly [number, number], made = t, kind: 'touch' | 'mouse' | 'pen' = 'touch') => { const f = finger(p[0], p[1], kind); f.down(made); if (f.lift(made)) f.click(made) }
 const tapOn = (el: () => Element, x: number, y: number) => { const f = finger(x, y, 'touch', el); f.down(); if (f.lift()) f.click() }
 /* Enter: the click the browser makes of it, stamped as the key is, unless the key was refused */
 const enter = (el: Element) => {
@@ -218,6 +226,14 @@ describe('the calendar goes at the press\'s click, never as it lands', () => {
     const f = finger(100, 130); f.down(); f.lift(); f.click(t, 1, document.querySelector('.appr-card')!)
     expect(cal()).toBeTruthy()
   })
+  it('THE BARE STRIP BESIDE THE CALENDAR, 10 px of its box to its right, is outside it (D1421): a tap there closes it; one the browser gives to the day beside it picks that day', () => {
+    page(); const was = open(), SIDE = [367, 130] as const
+    expect(stands(...SIDE).matches('.appr-pickpop'), 'the strip').toBe(true)
+    for (let i = 0; i < 6; i++) fireEvent.click(id('appr-range-next'))
+    const near = finger(...SIDE); near.down(); near.lift(); near.click(t, 1, id(`appr-range-day-${TUE}`))
+    expect(cal()).toBeTruthy(); expect(id('appr-pick').textContent).toBe('21 Jul'); go(1000)
+    tap(SIDE); expect(cal()).toBeNull(); expect(now().slice(0, 2)).toEqual(was.slice(0, 2))
+  })
   it('…and one that went down outside is outside: its click on a day picks no day', () => {
     page(); const was = open()
     for (let i = 0; i < 6; i++) fireEvent.click(id('appr-range-next'))
@@ -311,11 +327,111 @@ describe('a short page on a phone comes down the screen as the calendar goes', (
     go(200); tap(STRIP); expect(now()).toEqual(was)
     go(700); tap(STRIP); expect(lines()).toHaveLength(0)
   })
-  it('…and asking nothing yet, it only asks; a chip that comes there only picks its dates', () => {
+  it('…and asking nothing yet, the second tap does not make it ask; a later one does; and a chip that came, tapped elsewhere, is his at once (D262)', () => {
     page(); const was = open(); clamp = 100
-    tap(STRIP); expect(cal()).toBeNull()
-    go(200); tap(STRIP); expect(all().classList.contains('armed')).toBe(true); expect(now()).toEqual(was)
-    go(200); tap([100, 170]); expect(all().classList.contains('armed')).toBe(false); expect(now()).toEqual(was)
+    tap(STRIP); expect(cal()).toBeNull(); expect(all().contains(stands(...STRIP)), 'it stands under the finger now').toBe(true)
+    go(200); tap(STRIP); expect(all().classList.contains('armed')).toBe(false); expect(now()).toEqual(was)
+    go(500); tap(STRIP); expect(all().classList.contains('armed'), '0.7 s after the first').toBe(true)
+    tap([100, 170]); expect(all().classList.contains('armed'), 'the chip, 185 px away').toBe(false); expect(now()).toEqual(was)
+  })
+})
+
+/* (a finger's tap on bare card is moved by the browser to the nearest button) */
+it('a second tap on bare card beside what came, moved to it by the browser, presses nothing', () => {
+  page(); open(); clamp = 70
+  tap(STRIP); expect(cal()).toBeNull(); expect(stands(...STRIP).matches('.appr-card'), 'bare card; "Approve all" 4 px above it').toBe(true)
+  go(200); const f = finger(...STRIP); f.down(); if (f.lift()) f.click(t, 1, all())
+  expect(all().classList.contains('armed')).toBe(false)
+})
+
+/* ============================================================ A DAY TAPPED TWICE ============================================================ */
+/* (the calendar goes at the last day, or stays at the first, and the page comes down the screen: what stood above the finger is under it for the second tap. "All" or
+   a month took his dates away; another day took the place of the one he had picked) */
+describe('a day tapped twice, the page coming down the screen under the finger: the second tap presses nothing that came (D4036, D262)', () => {
+  const months = () => { for (let i = 0; i < 6; i++) fireEvent.click(id('appr-range-next')) }
+  const dates = () => id('appr-pick').textContent, first = () => id('appr-range-selection').textContent
+  /* THE LAST DAY, its first picked a second ago: at a point where the "Jul" chip stands once the page has come down */
+  const SPOT = [110, 130] as const
+  const last = () => maybe(`appr-range-day-${THU}`) ?? stands(...SPOT)
+  const upToLast = () => { page(); open(); months(); tapOn(() => id(`appr-range-day-${TUE}`), 100, 130); go(1000); clamp = 60 }
+  const chipCame = () => { expect(cal()).toBeNull(); expect(id('appr-m-2026-07').contains(stands(...SPOT)), 'the chip stands under the finger now').toBe(true) }
+  it.each([150, 300, 450])('the last day, the second tap %i ms on: his dates stand, and one 0.7 s later is his own', ms => {
+    upToLast(); tapOn(last, ...SPOT); chipCame()
+    go(ms); tap(SPOT); expect(dates()).toBe('21 Jul – 23 Jul')
+    go(700); tap(SPOT); expect(dates()).toBe('Pick dates…')
+  })
+  it.each(['touch', 'mouse'])('…nor where a busy page hears it land before the first one\'s click, the clicks called a %s\'s', calls => {
+    upToLast(); const one = finger(...SPOT, 'touch', last), two = finger(...SPOT, 'touch', last), at0 = t
+    one.down(at0); one.lift(at0 + 50); two.down(at0 + 200); two.lift(at0 + 250)
+    go(700); one.click(at0 + 50, 1, last(), calls); chipCame()
+    two.click(at0 + 250, 1, last(), calls); expect(dates()).toBe('21 Jul – 23 Jul')
+  })
+  it('…nor where it landed inside the half second and was HELD past it, lifted a second on', () => {
+    upToLast(); tapOn(last, ...SPOT); chipCame()
+    go(200); const f = finger(...SPOT); f.down(); go(800)
+    if (f.lift()) f.click()
+    expect(dates()).toBe('21 Jul – 23 Jul')
+    go(100); tap(SPOT); expect(dates(), 'the next tap is his own').toBe('Pick dates…')
+  })
+  it('…nor with a key pressed between that second press\'s landing and its click: the key does its own job, the press stays refused', () => {
+    upToLast(); tapOn(last, ...SPOT); chipCame()
+    go(200); const f = finger(...SPOT); f.down()
+    enter(id('undoish')); expect(undos).toBe(1)
+    go(100); if (f.lift()) f.click()
+    expect(dates()).toBe('21 Jul – 23 Jul')
+  })
+  it('…the same where that second press had landed before the first one\'s click was heard, the key after it', () => {
+    upToLast(); const one = finger(...SPOT, 'touch', last), two = finger(...SPOT, 'touch', last), at0 = t
+    one.down(at0); one.lift(at0 + 50); two.down(at0 + 200)
+    go(700); one.click(at0 + 50, 1, last()); chipCame()
+    enter(id('undoish')); two.lift(at0 + 250); two.click(at0 + 250, 1, last())
+    expect(dates()).toBe('21 Jul – 23 Jul')
+  })
+  /* THE FIRST DAY: 28 July, with 14 July over it */
+  const DAY = [120, 150] as const
+  it.each(['touch', 'mouse', 'pen'] as const)('the first day, by a %s: the day he picked stands, and one 0.7 s later is his own', kind => {
+    page(); open(); months(); sag = 30
+    tap(DAY, t, kind); expect([first(), lines().length]).toEqual(['28 Jul 26', 0])
+    expect(id('appr-range-day-2026-07-14').contains(stands(...DAY)), 'another day stands under the finger now').toBe(true)
+    go(200); tap(DAY, t, kind); expect(first()).toBe('28 Jul 26')
+    go(700); tap(DAY, t, kind); expect(first()).toBe('14 Jul 26')
+  })
+  it('WHERE NOTHING MOVED IT IS AS IT WAS: the same day twice is that day, and the day beside it, 20 px away, is his at once', () => {
+    page(); open(); months()
+    tap(DAY); go(150); tap(DAY); expect(first()).toBe('28 Jul 26')
+    go(150); tap([120, 130]); expect(first()).toBe('14 Jul 26')
+  })
+})
+
+/* ============================================================ THE SAME WITH NO CALENDAR ============================================================ */
+/* (a month pressed at the foot of a long list: its own is shorter, and the page comes down as it is drawn. "Mar" tapped twice changed the period: "+2 in <the other
+   period> ›" stands over the chips) */
+it('A CHIP TAPPED TWICE, NO CALENDAR UP, presses nothing that came as the shorter list brought the page down; where nothing moved it is pressed as ever', () => {
+  const on = (t: string) => id(t).getAttribute('aria-pressed') === 'true', JUL = [110, 78] as const
+  page(); tap(JUL); clamp = 42
+  expect(id('appr-new').contains(stands(...JUL)), 'another chip stands under the finger now').toBe(true)
+  go(200); tap(JUL); expect([on('appr-m-2026-07'), on('appr-new')]).toEqual([true, false])
+  go(700); tap(JUL); expect(on('appr-new'), 'a later tap is his own').toBe(true)
+})
+
+/* ============================================================ A CLICK THAT FALLS ELSEWHERE THAN ITS PRESS ============================================================ */
+describe('with the calendar up, no press decides a leave it did not go down on, wherever the browser delivers its click', () => {
+  const armed = () => { page(); tap(ALL); go(1000); const was = open(); expect(all().classList.contains('armed')).toBe(true); return was }
+  it('begun on the calendar: a line\'s Approve, and "Approve all" already asking. The calendar stays', () => {
+    const was = armed()
+    for (const p of [LINE, ALL]) { const f = finger(60, 130); f.down(); f.lift(); f.click(t, 1, stands(p[0], p[1])); expect(now()).toEqual(was); expect(cal()).toBeTruthy(); go(1000) }
+  })
+  it('begun on the bare card: "Approve all" already asking approves nothing. The calendar goes', () => {
+    const was = armed(), f = finger(...GAP)
+    f.down(); f.lift(); f.click(t, 1, stands(...ALL)); expect(now()).toEqual(was); expect(cal()).toBeNull()
+  })
+  it('BUT A TAP THAT JUST MISSED WHAT HE MEANT IS HIS: the browser gives it to the day or the chip beside it, and that is picked (nothing here decides)', () => {
+    page(); open()
+    for (let i = 0; i < 6; i++) fireEvent.click(id('appr-range-next'))
+    const near = finger(60, 130); near.down(); near.lift(); near.click(t, 1, id(`appr-range-day-${TUE}`))
+    expect(id('appr-pick').textContent).toBe('21 Jul'); go(1000)
+    const chip = finger(...GAP); chip.down(); chip.lift(); chip.click(t, 1, id('appr-new'))
+    expect(id('appr-new').getAttribute('aria-pressed')).toBe('true'); expect(cal()).toBeNull()
   })
 })
 

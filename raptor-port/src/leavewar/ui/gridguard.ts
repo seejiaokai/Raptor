@@ -137,12 +137,13 @@ export function useGuardOnClose(up: number): void {
 
 /* WHAT STOOD UNDER HIS FINGER BEFORE THE PRESS, for each press: the control he pressed, and every control within reach of a second tap with the place it
    had. Undo pressed twice, a window changing at the first, took back one step only (a blind read, 25 Dec 26): Undo had not come, it stood there */
-const controlAt = (n: EventTarget | null): Element | null => (n instanceof Element ? n.closest('button, a, input, select, textarea, label, td, th') ?? n : null)
+const CONTROL = 'button, a, input, select, textarea, label, td, th'
+const controlAt = (n: EventTarget | null): Element | null => (n instanceof Element ? n.closest(CONTROL) ?? n : null)
 const REACH = [-24, -16, -8, 0, 8, 16, 24]
 const pictures = new WeakMap<Press, { pressedOn: Element | null; around: Map<Element, DOMRect> }>()
 const look = (e: PointerEvent): void => {
   const p = pressOf(e)
-  if (!p?.primary) return
+  if (!p?.primary || pictures.has(p)) return
   const around = new Map<Element, DOMRect>()
   pictures.set(p, { pressedOn: controlAt(e.target), around })
   if (typeof document.elementFromPoint !== 'function') return
@@ -151,13 +152,24 @@ const look = (e: PointerEvent): void => {
     if (c && !around.has(c)) around.set(c, c.getBoundingClientRect())
   }
 }
-/** The second tap of a double tap presses nothing in what CAME under the finger (his design lesson 51; the one rule and code of the question
- *  cards, `eatAnswerTwin`). What stood there before the first press, unmoved, is pressed as ever. */
+/** The picture is taken as each press lands, so before anything it does moves the page, while `on`. (A listener of its own for each who asks: a window of the
+ *  grid may stay open under Approvals, and the one that goes must not take the other's with it) */
+export function usePicture(on: boolean): void {
+  useEffect(() => {
+    if (!on) return
+    const land = (e: PointerEvent) => look(e)
+    document.addEventListener('pointerdown', land, true)
+    return () => document.removeEventListener('pointerdown', land, true)
+  }, [on])
+}
+/** The second tap of a double tap presses nothing in what CAME under the finger (D4036, for Approvals; the one rule and code of the question
+ *  cards, `eatAnswerTwin`). What stood there before the first press, unmoved, is pressed as ever. A bare stretch with controls in it never stood there: a
+ *  browser moves a finger's tap on it to the nearest one, which may be what came (Chromium, 30 Dec 26: a tap on Approvals' bare card changed the period) */
 export const eatSecondTap = (): void => {
   const p = pressNow(), was = p && pictures.get(p)
   eatAnswerTwin(e => {
     const c = controlAt(e.target), r = c && was?.around.get(c)
-    return !!c && (c === was?.pressedOn || (!!r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom))
+    return !!c && (c.matches(CONTROL) || !c.querySelector(CONTROL)) && (c === was?.pressedOn || (!!r && e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom))
   })
 }
 
@@ -165,8 +177,8 @@ export const eatSecondTap = (): void => {
  *  "+2 pending in <the other period> ›" brings the link back in its place, "Decide it in Approvals ›" brings the list (29 Dec 26). Nothing of it stood there, so the second tap presses nothing at
  *  that place; one elsewhere is his at once (D262). Call what this gives at the press. Asked again as what came is drawn, for the half second runs from
  *  when he can see it; a press answered in a later turn (after "Discard what you typed?") has only the first.
- *  NOT THE CALENDAR OF "Pick dates…" (chat 666, 30 Dec 26): its going moves the whole list, not what stood under one finger, and the list guards its own
- *  lines then, whatever closed it and wherever the next press falls (apprmotion.ts) */
+ *  NOT THE CALENDAR OF "Pick dates…" (chat 666, 30 Dec 26): what he pressed may stand where it stood (the top bar's Undo, a chip, the same day), so
+ *  Approvals asks `eatSecondTap` (apprmotion.ts) */
 const nothingStood = (): boolean => false
 export function useCameUnderFinger(): () => void {
   const [times, drawAgain] = useState(0)
@@ -188,13 +200,9 @@ export function useFootNoteGuard(line: string): void {
 /** ONE WINDOW COME IN ANOTHER'S PLACE AT A PRESS. The grid's guard never touches a window, so "Delete" pressed twice in the day's list placed a
  *  leave from the one-day window that followed (the walk of 25 Dec 26). `up`: the names of the windows open now, a space between. */
 export function useSwapGuard(up: string): void {
-  const was = useRef(up), any = up !== ''
+  const was = useRef(up)
   /* (heard after the question of the second tap, which is asked on the window) */
-  useEffect(() => {
-    if (!any) return
-    document.addEventListener('pointerdown', look, true)
-    return () => document.removeEventListener('pointerdown', look, true)
-  }, [any])
+  usePicture(up !== '')
   useLayoutEffect(() => {
     const before = new Set(was.current.split(' ').filter(Boolean)), now = new Set(up.split(' ').filter(Boolean))
     was.current = up

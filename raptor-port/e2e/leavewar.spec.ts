@@ -8818,6 +8818,23 @@ test('with "Pick dates…" open, a double tap on the strip under the calendar cl
   expect((await page.getByTestId('appr-sub').textContent())!.trim(), 'the pending count unchanged').toBe(before)
 })
 
+test('with "Pick dates…" open, a press on the bare strip just right of the calendar closes it; the calendar\'s own foot leaves it (D1421)', async ({ page }) => {
+  await lwRole(page, 'admin'); if (isPhone()) await page.setViewportSize({ width: 402, height: 874 })
+  await page.getByTestId('lw-tab-approvals').click()
+  await expect(page.getByTestId('approvals-page')).toBeVisible()
+  await page.getByTestId('appr-pick').click()
+  const cal = page.getByTestId('appr-range-picker')
+  await expect(cal).toBeVisible()
+  const press = (x: number, y: number) => (isPhone() ? page.touchscreen.tap(x, y) : page.mouse.click(x, y))
+  const c = (await cal.boundingBox())!, pop = (await page.locator('.appr-pickpop').boundingBox())!
+  const strip = pop.x + pop.width - (c.x + c.width)
+  expect(strip, 'the premise: a strip of its box to the calendar\'s right').toBeGreaterThan(6)
+  await press(c.x + c.width / 2, c.y + c.height - 3); await page.waitForTimeout(300)
+  await expect(cal, 'its own foot').toBeVisible()
+  await press(c.x + c.width + strip / 2, c.y + c.height / 2)
+  await expect(cal, 'the bare strip').toHaveCount(0)
+})
+
 test('with "Pick dates…" open, a tap beside "Approve all" and then at once on it: its first tap counts (D262)', async ({ page }) => {
   test.skip(!isPhone(), 'a finger on a phone')
   await lwRole(page, 'admin')
@@ -8874,6 +8891,63 @@ test('with "Pick dates…" open and "Approve all" asking, a double tap where tha
   await page.waitForTimeout(600)
   await page.touchscreen.tap(p.x, p.y)
   await expect(page.locator('.appr-line'), 'a later tap is his own').toHaveCount(0)
+})
+
+/* A DAY OF THE CALENDAR PRESSED TWICE, QUICKLY (chat 666, 30 Dec 26). What he has scrolled further than it can be once the calendar has gone, or the list under
+   it grown shorter, comes down the screen at the first press, and the second pressed what came: "All", his dates gone; or another first day. It is scrolled here
+   so far that it comes down exactly to that, and each premise is asked of the page between the two. (On a PC the chips stand still, so only the first day.) */
+test('"Pick dates…": a day pressed twice as the page comes down the screen presses nothing that came, last day or first (D4036, D262)', async ({ page }) => {
+  await lwRole(page, 'admin')
+  /* (enough lines that it scrolls so far with the calendar up, and too few to scroll without it) */
+  await page.evaluate(() => { for (const who of ['bane', 'pump', 'slipway', 'dj']) (window as any).lwSetCell(who, '2026-01-05', 'LL') })
+  if (isPhone()) await page.setViewportSize({ width: 402, height: 874 })
+  await page.getByTestId('lw-tab-approvals').click()
+  await expect(page.getByTestId('approvals-page')).toBeVisible()
+  type At = { x: number; y: number }
+  const DAY = (d: string) => `appr-range-day-2026-01-${d}`, chip = page.getByTestId('appr-pick'), first = page.getByTestId('appr-range-selection')
+  const middle = (id: string): Promise<At> => page.evaluate(id => { const r = document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect(); return { x: Math.round(r.left + r.width / 2), y: Math.round(r.top + r.height / 2) } }, id)
+  const under = (p: At) => page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('button')?.dataset.testid, p)
+  /* the whole page on a phone, the list's own box on a PC */
+  const furthest = () => page.evaluate(() => { const b = document.querySelector('.appr-scroll') ?? document.documentElement; return b.scrollHeight - b.clientHeight })
+  const scroll = (y: number) => page.evaluate(y => { const b = document.querySelector('.appr-scroll') ?? document.documentElement; b.scrollTop = y; return Math.round(b.scrollTop) }, y)
+  const press = (p: At) => (isPhone() ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y))
+  /* the calendar up on "All", at the top */
+  const open = async () => { await scroll(0); await page.getByTestId('appr-all').click(); await page.waitForTimeout(700); await chip.click(); await expect(first).toBeVisible(); await page.waitForTimeout(700) }
+
+  /* THE LAST DAY. How far the page goes without the calendar is learnt from the same dates picked slowly at its top */
+  if (isPhone()) {
+    await open(); await page.getByTestId(DAY('05')).click(); await page.waitForTimeout(700); await page.getByTestId(DAY('06')).click()
+    await expect(chip).toHaveText('5 Jan – 6 Jan')
+    const lines = await page.locator('.appr-line').count(), short = await furthest()
+    expect(lines).toBeGreaterThan(3)
+    /* (0.45 s on, too near the half second for a slow machine's clock, is the unit test's) */
+    for (const gap of [150, 300]) {
+      await page.waitForTimeout(700); await open(); await page.getByTestId(DAY('05')).click(); await page.waitForTimeout(700)
+      const far = (await middle(DAY('06'))).y - (await middle('appr-all')).y + short
+      expect(await scroll(far), 'the page goes so far with the calendar up').toBe(far)
+      const p = await middle(DAY('06')); expect(await under(p)).toBe(DAY('06'))
+      await press(p); await page.waitForTimeout(gap)
+      expect(await under(p), '"All" stands under the finger now').toBe('appr-all')
+      await press(p); await page.waitForTimeout(700)
+      await expect(chip, `his dates stand, the second tap ${gap} ms on`).toHaveText('5 Jan – 6 Jan')
+      expect(await page.locator('.appr-line').count()).toBe(lines)
+      await press(p); await expect(chip, 'a later tap on "All" is his own').toHaveText('Pick dates…')
+    }
+    await page.waitForTimeout(700)
+  }
+
+  /* THE FIRST DAY, no request on it: the list goes, the calendar stays and comes down two weeks */
+  await open(); await page.getByTestId(DAY('16')).click(); await page.waitForTimeout(700)
+  const empty = await furthest()
+  await open()
+  const far = empty + (await middle(DAY('16'))).y - (await middle(DAY('02'))).y
+  expect(await scroll(far), 'it goes so far with the list under the calendar').toBe(far)
+  const p = await middle(DAY('16')); expect(await under(p)).toBe(DAY('16'))
+  await press(p); await page.waitForTimeout(200)
+  expect(await under(p), '2 January stands under the finger now').toBe(DAY('02'))
+  await press(p); await page.waitForTimeout(700)
+  await expect(first, 'the day he picked stands').toHaveText(/^16 Jan/)
+  await press(p); await expect(first, 'a later press is his own').toHaveText(/^2 Jan/)
 })
 
 /* THE FIXES' ROUNDS 3b AND 3c, AND HIS D1541 — BACK THROUGH THE DOOR THAT STAYS (chat 197). The three tests reached a

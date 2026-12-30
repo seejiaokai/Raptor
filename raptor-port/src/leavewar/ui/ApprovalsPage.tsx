@@ -157,7 +157,11 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
      - A KEY'S CLICK IS NO PRESS OUTSIDE: Enter on a chip does the chip's job and leaves it up, as it always did. Of the keys only Escape closes it.
      - THE CLICK DOES ITS JOB WHERE NOTHING WILL MOVE (R2-2): the top bar's Undo, the bell, the Grid tab, a chip, "Approve all" need no second press. In the
        box the calendar shares with the list it only closes the calendar (M4, D1421): every line there is about to move.
-     - THE LINES THAT THEN COME UP ARE THE LIST'S OWN TO GUARD, whatever closed it: this click, the last day, its own button, Escape (apprmotion.ts; D4036).
+     - THE LINES THAT THEN COME UP ARE THE LIST'S OWN TO GUARD, whatever closed it: this click, the last day, its own button, Escape; and so is whatever else
+       the page brings under the finger, for its second tap (apprmotion.ts; D4036).
+     - NO PRESS DECIDES A LEAVE IT DID NOT GO DOWN ON: a click that falls on a line, or on "Approve all" already asking, its press begun elsewhere, does
+       nothing there (the page had moved between the two: read in the code, no way to press it known). ONLY THOSE: a browser moves a finger's tap that just
+       missed a chip or a day to it, and that is the chip or the day he meant.
      WHY NOT THE POINTER'S DOWN, as the project's guide writes this rule (docs/guide-full.md, "A click-open popup closes on a click outside it"): his own word
      is a click outside it, and the guide's example lies over the page, so nothing moves as it goes. This calendar holds the list down.
      HIS IPHONE MAKES A CLICK OF A TAP ON BARE CARD: Safari does so where the thing tapped, or anything round it up to the document, listens for one (WebKit's
@@ -165,16 +169,20 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
      this listener on the document does. So nothing is added for it. */
   useEffect(() => {
     if (!picking) return
-    const inside = (n: Node | null): boolean => !!n && (!!pickRef.current?.contains(n) || !!pickBtn.current?.contains(n))
+    /* (the calendar itself: its box runs on past its right side, and that strip is bare card) */
+    const inside = (n: Node | null): boolean => !!n && (!!pickRef.current?.firstElementChild?.contains(n) || !!pickBtn.current?.contains(n))
     const click = (e: MouseEvent) => {
       if (e.detail === 0) return
       const t = e.target instanceof Node ? e.target : null, p = pressOf(e), sc = scrollRef.current
-      if (p ? p.path.some(inside) : inside(t)) return
+      const decides = e.target instanceof Element ? e.target.closest('.appr-line, .appr-aline, .appr-all.armed') : null, strayed = !!p && !!decides && !p.path.includes(decides)
+      const stop = () => { e.preventDefault(); e.stopPropagation() }
+      /* (a finger just beside a day of its last column, and the browser gives that day the click: inside) */
+      if (p ? p.path.some(inside) || (inside(t) && p.path.includes(pickRef.current!)) : inside(t)) { if (strayed) stop(); return }
       /* on a PC the calendar opens inside the box that scrolls (the walk's W3, below): a press on that box's own scroll bar, dragged to reach the
          calendar's last weeks on a short window, is not a press outside it */
       if (sc && t === sc && e.offsetX >= sc.clientWidth) return
       setPicking(false)
-      if (inside(t) || (sc && t && sc.contains(t))) { e.preventDefault(); e.stopPropagation() }
+      if (strayed || inside(t) || (sc && t && sc.contains(t))) stop()
     }
     const offEsc = lwEscCloses(() => pickRef.current, () => { setPicking(false); pickBtn.current?.focus() }, pickBtn.current, { inPlace: true })
     /* (on the document, on the way down: after the window's guards, so a click one of them refused closes nothing, and before anything it falls on) */

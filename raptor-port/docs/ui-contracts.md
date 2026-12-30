@@ -2219,8 +2219,11 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   nothing: a scroll, a long press on Android, the right button; so does a key's click, Escape aside. The click does its job on what stays where it is (the
   top bar, a chip, "Approve all"); in the box the calendar shares with the list it only closes the calendar. Once it has gone, by anything, every line is
   guarded for 0.6 s wherever he taps, and so is "Approve all" where it already asks for its second tap: on a phone a page scrolled further than it can be
-  without the calendar comes down the screen, that button with it (`leavewar/ui/apprmotion.ts`). Other popups that lie over the page still go at the pointer's
-  down (docs/guide-full.md). Pins: `leavewar/pickdates.test.tsx`, `leavewar/latetap-comes.test.tsx`, `e2e/leavewar.spec.ts` ("with "Pick dates…" open").
+  without the calendar comes down the screen, that button with it (`leavewar/ui/apprmotion.ts`). Whatever else comes under the finger when the calendar goes
+  or other dates are chosen, a chip, another day, the other period's link, "Approve all", presses nothing for a second tap there within half a second; what did not move is his
+  at once (`gridguard.ts eatSecondTap`, `usePicture`: what stood there as the press landed). While it is up no press decides a leave it did not go down on, though the browser gives it the click;
+  a chip or a day it just missed is his. The bare strip at the calendar's right is outside it. Other popups that lie over the page still go at the pointer's
+  down (docs/guide-full.md). Pins: `leavewar/pickdates.test.tsx`, `leavewar/latetap-comes.test.tsx`, `e2e/leavewar.spec.ts` ("with "Pick dates…" open", ""Pick dates…": a day pressed twice").
 - **A press that went down on the note "Approved … Undo", or "OIL granted, except to … Undo" over the grid, ends on that same note or does nothing**: the
   note goes by a clock, or the next takes its place, with a finger still on it (`leavewar/ui/apprnote.ts`). Pin: `leavewar/pickdates.test.tsx`.
 - **Where what he pressed takes itself away with no window closing** (a request's dates to the grid or a man's window,
