@@ -107,10 +107,10 @@ Finds counted apart: the Opus 4 (2 tests missing, 1 known, 1 ruled and in anothe
 
 | # | Reader | Find | Disposed of |
 |---|---|---|---|
-| S1 | both | R6's mend falls short: "Reset to standard" with four presets, or its Undo, puts another preset in the picked one's place, and Save writes it | **real: the mend failed once, so a fresh Fable finds the cause and redesigns (D4340)** |
+| S1 | both | R6's mend falls short: "Reset to standard" with four presets, or its Undo, puts another preset in the picked one's place, and Save writes it | **real: the mend failed once, so a fresh Fable found the cause and redesigned it** (D4340; `../superpowers/plans/2026-12-31-event-picked-preset-design.md`): what is lit is settled as the list changes and carried by the preset itself, never its place. **Built,** S1 to S5, seven tests seen to fail first |
 | S2 | Astra | a preset lit by the name typed over an earlier press: renamed, the earlier press comes back and is saved | with S1 |
 | S3 | both | "Discard what you typed?" compares places too: two boxes changed close with no question | with S1 |
-| S4 | Opus | the picked preset removed under a name of its own: the kind goes | with S1 |
+| S4 | Opus | the picked preset removed under a name of its own: the kind goes | with S1: the kind stays, under "Other…", as on an event already saved. **The agent's reading, to be told to him** |
 | S5 | both | "Edit presets" and "‹" are one button to the page's drawing, so a second tap slipping on to "‹" goes back | with S1 |
 | S6 | both | the D2030 test pressed no preset; the narrower test read before the next frame | both tightened, passing |
 

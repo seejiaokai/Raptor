@@ -112,10 +112,22 @@ const presetOf = (defs: EventDef[], text: string, kind: EventKind | null): numbe
   defs.findIndex(d => defKey(d.name) === defKey(text) && d.kind === kind)
 const presetNamed = (defs: EventDef[], text: string): number =>
   (defKey(text) ? defs.findIndex(d => defKey(d.name) === defKey(text)) : -1)
-/* the place `i` held in `was`, in the list as it is now: by its name, or, renamed where it stands, the same place; gone, none */
+type Press = number | 'other' | null
+/* WHAT IS LIT, asked of the list as it was and as it is: "Other…" with a kind holds; else the preset the Name names; else his press; a name alone is "Other…" */
+const litOf = (defs: EventDef[], text: string, pressed: Press, otherKind: EventKind | null): Press => {
+  const named = presetNamed(defs, text)
+  return pressed === 'other' && otherKind !== null ? 'other' : named >= 0 ? named
+    : typeof pressed === 'number' ? (pressed < defs.length ? pressed : null) : pressed ?? (text.trim() ? 'other' : null)
+}
+/* WHERE A PRESET STANDS IN THE LIST AS IT IS NOW, never by its place alone: by its name; or renamed where it stands, every other preset as it was and its own
+   kind and short form too. Reset swaps the whole list: one only as long is no rename (it saved SC for National Day). Null: gone */
 const presetAfter = (was: EventDef[], now: EventDef[], i: number): number | null => {
-  const at = was[i] ? presetNamed(now, was[i]!.name) : -1
-  return at >= 0 ? at : now.length === was.length ? i : null
+  const d = was[i], r = now[i]
+  if (!d) return null
+  const at = presetNamed(now, d.name)
+  if (at >= 0) return at
+  return r && now.length === was.length && r.kind === d.kind && (r.short ?? '') === (d.short ?? '')
+    && now.every((x, j) => j === i || defKey(x.name) === defKey(was[j]!.name)) ? i : null
 }
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function, react-doctor/no-giant-component -- the event window and its presets view share one draft (name, kind, days, scope); split, its hooks and the order its effects run in would move
@@ -256,24 +268,33 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
        · else a name that matches a preset lights that preset;
        · else his own choice — and a name typed with nothing chosen is "Other…", a note.
      An existing event starts on the preset it IS (name and kind both), else on "Other…" with its real kind. */
-  const [pressed, setPressed] = useState<number | 'other' | null>(() => {
+  const [pressed, setPressed] = useState<Press>(() => {
     if (!orig) return null
     return presetOf(defs, orig.text, orig.kind ?? classifyEvent(defs, orig.text)) >= 0 ? null : 'other'
   })
   const [otherKind, setOtherKind] = useState<EventKind | null>(() => (orig ? (orig.kind ?? classifyEvent(defs, orig.text)) : null))
-  /* THE PRESET HE PICKED STAYS THE ONE PICKED as the list changes under it, in "Edit presets" or by Undo: held as a place alone, Off day picked and PH then
-     removed was saved as No Leave (a blind read, 31 Dec 26) */
+  const [kindAt, setKindAt] = useState(otherKind)
+  /* THE LIST CHANGED UNDER THE WINDOW ("Edit presets", Reset, Undo, Redo): what was lit is settled against the list as it WAS. His press follows its preset,
+     lit or under a name; its preset gone, it is no press (it came back from under a renamed "SC" and saved a public holiday). A preset that can be lit no
+     longer leaves its KIND under "Other…" where a Name is typed, as an event already saved keeps its kind; with no Name nothing is picked, and Save asks */
   const [listed, setListed] = useState(defs)
   if (listed !== defs) {
     setListed(defs)
-    if (typeof pressed === 'number') setPressed(presetAfter(listed, defs, pressed))
+    const was = litOf(listed, text, pressed, otherKind)
+    let next: Press = typeof pressed === 'number' ? presetAfter(listed, defs, pressed) : pressed
+    /* (a Name that still names a preset lights it: rule B) */
+    if (typeof was === 'number' && presetNamed(defs, text) < 0) {
+      const at = presetAfter(listed, defs, was)
+      if (at === null || next !== at) {
+        const typed = !!text.trim(), kind = listed[was]!.kind
+        if (typed) { setOtherKind(kind); setKindAt(kind) }
+        next = typed && pressed !== null ? 'other' : null
+      }
+    }
+    if (next !== pressed) setPressed(next)
   }
   const named = presetNamed(defs, text)
-  const pick: number | 'other' | null =
-    pressed === 'other' && otherKind !== null ? 'other'
-      : named >= 0 ? named
-        : typeof pressed === 'number' ? (pressed < defs.length ? pressed : null)
-          : pressed ?? (text.trim() ? 'other' : null)
+  const pick = litOf(defs, text, pressed, otherKind)
   const preset = typeof pick === 'number' ? defs[pick]! : null
   /* the event's text as it would be saved: the Name, else the picked preset's own name */
   const textNow = text.trim() || (preset ? preset.name : '')
@@ -305,11 +326,12 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
        as it opened, or carried in from the preset lit when "Other…" was pressed (D3613's row, told on his page and not
        contradicted: a box the app fills itself is not counted — applied here to the kind carried in, which is not in
        his words: READING D3613; `kindAt`, below). */
-  const [openPick] = useState(pick)
-  const [kindAt, setKindAt] = useState(otherKind)
+  /* the preset row BY NAME: by its place, a preset removed above it hid a box, or counted one */
+  const lit = preset ? `=${defKey(preset.name)}` : pick
+  const [openLit] = useState(lit)
   const evBoxes: unknown[] = [
     named >= 0 ? '' : text,
-    pressed !== null || named >= 0 ? pick : openPick,
+    pressed !== null || named >= 0 ? lit : openLit,
     pick === 'other' && otherKind !== kindAt,
     gridTyped ? grid : '', scope, mode, range,
   ]
@@ -423,9 +445,9 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
               window's own close, typesBack. Opened from an event it goes back to the event, the event's draft kept: it asks
               only for the add row's own count, the card at "‹". "Done" stays quiet (a Cancel, D3413 140 A) */}
           {presets
-            ? <SheetX testid="types-back" label="Back" glyph="‹" />
+            ? <SheetX key="back" testid="types-back" label="Back" glyph="‹" />
             : (
-              <button className="x" data-testid="types-back" aria-label="Back"
+              <button key="back" className="x" data-testid="types-back" aria-label="Back"
                 onClick={e => askTypesBack(e.currentTarget)}>
                 ‹
               </button>
@@ -515,7 +537,8 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
       <div className="bidsheet-hd">
         <span className="who">{fresh ? 'NEW EVENT' : `EVENT ${line + 1}`}</span>
         <span className={scope === 'range' ? 'dt evdt' : 'dt'}><span>{scope === 'range' && range ? shortSpan(range.from, range.to) : fresh ? '' : shortSpan(date, date)}</span></span>
-        <button className="evtypes-open" data-testid="event-edit-types" onClick={() => setView('types')}>
+        {/* (a key of its own: with the presets' "‹" one button to the page, a double tap's second half was let through to "‹") */}
+        <button key="edit" className="evtypes-open" data-testid="event-edit-types" onClick={() => setView('types')}>
           Edit presets
         </button>
         <SheetX testid="event-cancel" label="Cancel" />
@@ -528,8 +551,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
       <div className="bidsheet-row evquick" data-testid="event-quickpicks" role="group" aria-labelledby="ev-presets-lab">
         {defs.map((d, i) => (
           <button
-            // eslint-disable-next-line react-doctor/no-array-index-as-key -- a preset is picked by its place in the list (the pick holds that index), and the list is not changed while this view is up — Edit presets is a view of its own
-            key={i}
+            key={defKey(d.name)}
             className={`evchip ${d.kind}${pick === i ? ' on' : ''}`}
             data-testid={`event-quick-${i}`}
             aria-pressed={pick === i}

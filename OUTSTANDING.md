@@ -133,7 +133,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [MASTER-ROW-GREYED] — a master admin's account controls greyed for an admin who is not one, with "Only a master admin can change a master admin's account." (his D4217).
 - [DATA-CLEAR-NAMES-SQN] — Admin → Data's clear names the squadron in view (his D4218).
 - [EVENT-WINDOW-SAVE-FOOT] — the Leave War's event window: Save held at the window's foot, the green words just above it (his D4747); drawn, to build.
-- [EVENT-WINDOW-LEADS] — making a public holiday, thirty-three small things the holiday warning's and the event window's walks and reads met: an Off day named PH stays one, a refusal that outlives its cause, Save just out of sight on a phone with Other… and a range (chat 623, 28 Dec 26).
+- [EVENT-WINDOW-LEADS] — making a public holiday, thirty-four small things the holiday warning's and the event window's walks and reads met: an Off day named PH stays one, a refusal that outlives its cause, Save just out of sight on a phone with Other… and a range (chat 623, 28 Dec 26).
 - [PH-MOVE-IMPORT-WARNS] — the same green words before a public holiday is moved, imported or made by a preset (his D4744); drawn again, waiting for his look, then build.
 - [PH-PUBLISH-AGAIN-BELL] — a line on the schedulers' bell once a published day has become a public holiday, or stops being one (his D4830); drawn and answered, to build.
 - [CALENDAR-KEYS-UNSEEN] — on a computer, the arrow keys can put the calendar's cursor on a date out of sight; built and walked, stopped at one last case, his word needed.
@@ -5015,6 +5015,7 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 32. **Retry pressed over an open window does not retry:** the press goes to the sheet behind the window, which asks "Discard what you typed?" or closes it. The app tries again by itself in about 4 s.
 33. **A name's day, a refused half-day bid, "Pick a range", then PM on a phone: the note goes and the rows jump up 23 px** (269 to 246; his D4185).
 (16) to (18) were met again by walk r, 29 Dec 26, and with (23) by walks u and v.
+34. **In Edit presets a preset's ✕ pressed twice quickly removes the next preset too:** it slides up under the finger (a fresh Fable's reading of the code, 31 Dec 26; not pressed). Undo brings each back.
 **Place:** (1), (8), (19) and (27) first, with the next Leave War batch; the rest with it. (7) and (12) go with [EVENT-WINDOW-SAVE-FOOT].
 
 ### [EVENT-WINDOW-SAVE-FOOT] The Leave War's event window: Save held at the window's foot, the green words just above it (his D4747) (28 Dec 26, chat 639) — OPEN, to build after 1092 is live

@@ -278,6 +278,48 @@ describe('"Edit presets"', () => {
     press('event-quick-1'); press('event-edit-types'); press('evtype-del-0'); press('types-done'); save()
     expect([three()[0], getState().eventDefs[0]!.name]).toEqual(['No Leave', 'No Leave'])
   })
+  /* the first cure followed the preset by its place where its name was gone (two blind reads, 31 Dec 26; the redesign, D4340): what is lit is settled as the
+     list changes, and the preset's own kind goes with a Name typed */
+  const nationalDay = () => { press('event-edit-types'); press('evtype-del-0'); type('evtype-add-name', 'National Day'); press('evtype-add-btn'); press('types-done'); press('event-quick-3') }
+  const none = () => [0, 1, 2, 3].map(i => lit(`event-quick-${i}`))
+  const rename = (i: number, name: string) => { type(`evtype-name-${i}`, name); fireEvent.blur(el(`evtype-name-${i}`)) }
+  it('Reset with a preset of his own picked: none is lit in its place and Save asks for one; Undo of a Reset the same', () => {
+    open(); nationalDay()
+    expect([lit('event-quick-3'), el('event-readout').textContent]).toEqual([true, 'Public holiday · work on it earns OIL'])
+    press('event-edit-types'); press('types-reset'); press('types-done')
+    expect([none(), lit('event-other')]).toEqual([[false, false, false, false], false])
+    save()
+    expect([el('event-problem').textContent, three()]).toEqual([expect.stringMatching(/pick a preset/i), ['', null, null]])
+    press('event-quick-0'); act(() => { lwUndo() })
+    expect([none(), lit('event-other')], 'PH picked, and the list with no PH back').toEqual([[false, false, false, false], false])
+  })
+  it('the same with a name of its own typed: its kind stays, under "Other…"', () => {
+    open(); nationalDay(); type('event-text', 'NDP 26')
+    press('event-edit-types'); press('types-reset'); press('types-done')
+    expect([none(), lit('event-other'), lit('event-tag-off')]).toEqual([[false, false, false, false], true, true])
+    save(); expect(three().slice(0, 2)).toEqual(['NDP 26', 'off'])
+  })
+  it('the picked preset removed under a name of its own: the kind stays', () => {
+    open(); press('event-quick-0'); type('event-text', 'Polling Day')
+    press('event-edit-types'); press('evtype-del-0'); press('types-done')
+    expect([lit('event-other'), lit('event-tag-off')]).toEqual([true, true])
+    save(); expect(three().slice(0, 2)).toEqual(['Polling Day', 'off'])
+  })
+  it.each([['PH pressed first', true], ['nothing pressed first', false]])('a preset lit by its name typed, renamed or removed: its kind stays, and no earlier press comes back (%s)', (_, first) => {
+    for (const change of [() => rename(3, 'Squadron Conference'), () => press('evtype-del-3')]) {
+      cleanup(); initStore(memoryBackend()); lwHistInit(); setRole('admin')
+      open(); if (first) press('event-quick-0')
+      type('event-text', 'SC'); expect(lit('event-quick-3')).toBe(true)
+      press('event-edit-types'); change(); press('types-done')
+      expect([lit('event-quick-0'), lit('event-other'), lit('event-tag-work')]).toEqual([false, true, true])
+      save(); expect([three().slice(0, 2), holiday()]).toEqual([['SC', 'work'], false])
+    }
+  })
+  it('"Edit presets" and "‹" are two buttons, so the second tap of a double tap never takes one for the other', () => {
+    open(); const edit = el('event-edit-types'); press('event-edit-types')
+    const back = el('types-back'); expect(back).not.toBe(edit)
+    press('types-back'); expect(el('event-edit-types')).not.toBe(back)
+  })
   it('a preset changed there is the preset the first view offers', () => {
     open(); press('event-edit-types')
     type('evtype-short-0', 'hol'); fireEvent.blur(el('evtype-short-0'))

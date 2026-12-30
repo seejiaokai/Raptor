@@ -1,5 +1,5 @@
 /* The event window's foot: what the blind reads claim, pressed ([EVENT-WINDOW-SAVE-FOOT], chat 678, 31 Dec 26), on this build and on the live one before it.
-   Run: PORT=4604 TAG=new OUT=D:/raptor-work/678/reads node --import ./scripts/pc-browser.mjs scripts/handpass/event-foot-reads.mjs [done title] */
+   Run: PORT=4604 TAG=new OUT=D:/raptor-work/678/reads node --import ./scripts/pc-browser.mjs scripts/handpass/event-foot-reads.mjs [done presets slip title] */
 import { mkdirSync } from 'node:fs'
 import { chromium, webkit, devices } from '@playwright/test'
 
@@ -55,6 +55,26 @@ const JOBS = {
       }
     }
     await w.ctx.close()
+  }),
+  /* round 2: the picked preset as the list of presets changes under the window; what is lit, what is said, what the grid holds after Save */
+  presets: () => all([['presets-p', 402, 700, true], ['presets-d', 1440, 860, false]], async (n, x, y, t) => {
+    const w = await open(n, x, y, t), D = d => `event-0-2026-07-${d}`
+    const now = () => w.p.evaluate(() => ({ lit: [...document.querySelectorAll('[data-testid="event-quickpicks"] .on, [data-testid="event-kindrow"] .on')].map(e => e.textContent), says: document.querySelector('[data-testid="event-readout"]')?.textContent, refused: document.querySelector('[data-testid="event-problem"]')?.textContent }))
+    const cell = d => w.p.evaluate(i => { const e = document.querySelector(`[data-testid="${i}"]`); return e ? [e.textContent, e.className] : null }, D(d))
+    const done = () => w.press('types-done'), edit = () => w.press('event-edit-types')
+    await w.press(D(21)); await w.press('event-quick-1'); await edit(); await w.press('evtype-del-0'); await done(); w.say('Off day picked, PH removed', await now()); await w.press('event-apply'); w.say('saved', await cell(21))
+    await w.press(D(22)); await edit(); await w.T('evtype-add-name').fill('National Day'); await w.press('evtype-add-btn'); await done(); await w.press('event-quick-3'); w.say('National Day picked', await now())
+    await edit(); await w.press('types-reset'); await done(); await w.press('event-apply'); w.say('Reset, then Save', await now()); await w.pic('reset')
+    await w.press(PH); await w.T('event-text').fill('Polling Day'); await edit(); await w.press('evtype-del-0'); await done(); w.say('Polling Day under PH, PH removed', await now()); await w.pic('kind'); await w.press('event-apply'); w.say('saved', await cell(22))
+    await w.ctx.close()
+  }),
+  /* round 2: "Edit presets" pressed near its right edge, the second tap slipped on to "‹" */
+  slip: () => all([['slip', 320, 270, true]], async (n, x, y) => {
+    const w = await open(n, x, y, true); await w.press('event-0-2026-07-15'); await w.press('event-scope-range')
+    const a = await w.rect('event-edit-types'); await w.press('event-edit-types'); const b = await w.rect('types-back'); await w.press('types-back')
+    const from = [a[2] - 3, (a[1] + a[3]) / 2], to = [Math.max(b[0] + 2, Math.min(from[0], b[2] - 2)), Math.max(b[1] + 2, Math.min(from[1], b[3] - 2))]
+    await w.p.touchscreen.tap(...from); await w.p.waitForTimeout(120); await w.p.touchscreen.tap(...to); await w.p.waitForTimeout(500)
+    w.say('apart, presets still up', [Math.round(Math.hypot(to[0] - from[0], to[1] - from[1])), await w.T('event-types-sheet').count()]); await w.press('types-back'); w.say('then ‹ for itself: the event back', await w.T(WIN).count()); await w.ctx.close()
   }),
   /* Astra, title: is "28 Nov 26 – 28 Nov 26" the widest pair of dates the title can print? */
   title: () => all([['title-c', 402, 700, true, cr], ['title-w', 402, 700, true, wk]], async (n, x, y, t, engine) => {

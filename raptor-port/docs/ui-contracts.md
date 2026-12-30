@@ -8895,7 +8895,8 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   The one thing it is scrolled for is the box being typed in, brought clear of the title strip and of the words as he types and as the keys make the window
   shorter, never at another press (`eventfoot.ts` `bring`; D1048; 31 Dec 26: "PH" typed with 300px above the keys brought the words over Name).
   "Edit presets" and its "Done" change the view inside one window, and each stands where the other view's buttons come: what came takes nothing from the second
-  tap of a double tap (`gridguard.ts`), or "Done" twice saved, or deleted, the event. The preset picked is followed by its name while the list changes.
+  tap of a double tap (`gridguard.ts`), or "Done" twice saved, or deleted, the event. What is lit as the list of presets changes under the window ("Edit presets", Reset, Undo) is carried by the preset itself, never its place: gone, its kind
+  stays under "Other…" where a Name is typed, else nothing is picked. Pin: `eventsheet-presets.test.tsx`; the count behind "Discard what you typed?", `g1-sheet-count-b.test.tsx`.
   A tap on the words is theirs: the foot listens for one, or the iPhone's engine gives a tap on their blank top to the date behind them. A near miss
   within some 6px of Save still presses Save, the browsers' own help beside any button.
   The title keeps the room of its longest dates while the calendar is up, before the first is picked too, so no date moves as they are written into it.
