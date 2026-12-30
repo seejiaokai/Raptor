@@ -2064,7 +2064,7 @@ retry the walk's booking already has, or the tests made to tolerate it; low risk
 
 ### [SMALL-TESTS-TO-GITHUB] Grouped and slow unit tests go straight to GitHub (his D4851, 31 Dec 26) — OPEN, in build
 **What:** in the day to 31 Dec 26 about 3,300 single unit test files ran on his PC through four places, the waits adding up to 22.75 hours; GitHub had about 5 of its 40 machines in use. His words, the figures: `raptor-port/docs/superpowers/briefs/2026-12-31-tests-to-github-his-words.md`. The plan, high risk (the door and booking code every chat runs through, and what goes public): `raptor-port/docs/superpowers/plans/2026-12-31-tests-to-github-plan.md`.
-**Meanwhile:** the seven chats then working were told how to do it by hand (31 Dec 26).
+**Built (31 Dec 26, chat 682):** the names on the PC's record, ten sends at once, a helper's copy that can send, a slow file sent at once, the guides. Its reads and his "merge live" to come: the branch's `HANDOFF.md` block. **After three busy days live:** the plan's before-and-after figures, the 60 seconds looked at again.
 **With it:** the sentences elsewhere that say one unit test file is a small job, or that files run one at a time, listed by the ruling's checker: `shipping.md` §The checks, `shipping-steps.md` §The checks, `raptor-port/CLAUDE.md` and `guide-full.md` ("only the affected test file"), `AGENTS.md`, `codex-guide.md`, and the skills `dispatching-parallel-agents`, `subagent-driven-development` and `using-git-worktrees`.
 
 ### [PC-SHORTEST-FIRST] The PC serves waiting small jobs shortest first (his D4852, 31 Dec 26) — OPEN, not started

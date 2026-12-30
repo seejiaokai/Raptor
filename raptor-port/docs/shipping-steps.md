@@ -259,7 +259,7 @@ lands on the short form, which names the section here. The rulings behind each l
 - **PC bookings** (D228, D3994, D4000). Keep each chat's branch, ports and rulings range separate. Merges still have
   their own lock (§"Push" and "merge live", D1746). Run the commands below from this checkout's `raptor-port/`.
   Reading code, git, document checks, sending to GitHub and waiting there, and an idle preview take no place.
-- Run `npm run build`, `npm test -- src/…/one.test.ts`, `npm run pc -- ci` or `npm run pc -- install <package>`.
+- Run `npm run build`, `npm test -- src/…/one.test.ts` (one short test file: a slow one goes to GitHub, below), `npm run pc -- ci` or `npm run pc -- install <package>`.
   Four light jobs can run together, even beside a walk. A fifth waits its turn, and says for whom.
   Both `npm run build` and `npm run build:powerapps` count once from before typechecking through bundling.
   While a heavy check runs, or is first in line waiting for a walk or browser test to end, a light job waits its turn, up to
@@ -271,25 +271,39 @@ lands on the short form, which names the section here. The rulings behind each l
   Use the install commands here even without hooks.
 - **Heavy checks go to GitHub first, and his PC refuses the ones GitHub can run (D4430).** The full unit suite, several test files together, Tracker smoke, speed check
   and probes need the PC to themselves. The full set runs on GitHub with the pull request.
-  **Several unit test files, saved or not** ([TESTS-SEND]), in the background:
+  **Several unit test files, or one slow one, saved or not** ([TESTS-SEND], D4851): the files that test one version go as one
+  send, grouped before you start, never one by one. A file of a minute or more by GitHub's own times
+  (`src/testing/unit-times.ts`) goes the same way, alone too: the PC refuses it and prints the line. In the background:
   `cd "<this checkout>/raptor-port" && node scripts/ci/tests-send.mjs --chat <n> --files "<src/a.test.ts src/b.test.tsx>"`.
   Change nothing until it prints `SNAPSHOT TAKEN`. It sends this checkout as it is on disk, unsaved work too, on a spare
   public branch, and changes nothing in it. New code under `src/` and `scripts/` goes too. Any other new file goes only after
   `git add`. Ignored files never go, nor do this branch's own files in `raptor-port/docs/img`,
   `raptor-port/docs/handpass` and `raptor-port/docs/mock`, saved or not: GitHub's machine leaves those folders out, so no
   test there can open them.
-  Run `src/powerapps/private-files.test.ts` on the PC: it lists git's files, and a send would show it the last commit shared
-  with `main` for those folders, not this branch.
+  Run `src/powerapps/private-files.test.ts` on the PC, by itself: it reads git's own list of files, so every send refuses it.
   It names the unsaved files it sends and the new ones it leaves out, those folders aside. What is sent
   stays public after the branch is deleted, so nothing private may be in a tracked file, a new code file or a test's
   output. `--dry-run` shows the list and sends nothing. Read the last line: `PASSED` (exit 0), `FAILED` (3, each test named),
   `WRONG COMMAND` (2, nothing sent) or `NO RESULT` (4). Exit 1, or no such line, is also no result. No result is neither
-  a pass nor a failed test: send again, or run the files one at a time on the PC. A before-and-after proof is two sends: the first must say `FAILED`
+  a pass nor a failed test: send again, or run the files one at a time on the PC, a slow one by the way back, below. A before-and-after proof is two sends: the first must say `FAILED`
   and name the test you mean, the second `PASSED`
-  without listing it as skipped. A test about Windows stays on the PC: one file is a light job there, several
+  without listing it as skipped. A `FAILED` that says `did not load` ran no test, so it proves nothing about a fix.
+  A test about Windows stays on the PC: one file is a light job there (a slow one by the way back), several
   need `--why windows` (next). A send never replaces the pull request's own run.
+  Ten sends may be out at once over all chats, four for one chat, and three while two full checks are going. With no place
+  free the sender looks every 30 seconds for 5 minutes, then ends as no result (D4851).
+  **A helper's copy** cannot send by itself; its chat's checkout sends for it, run by the helper, or by the host for Astra, which
+  cannot push: `node "<the chat's checkout>/raptor-port/scripts/ci/tests-send.mjs" --chat <n> --copy "<the copy>" --commit
+  <the whole number of the commit it was made from> --files "…"`. In a copy made by the recipe (`codex-guide.md`) the PC prints this
+  line whole. The commit must be on GitHub already. Only code under `src/` and `scripts/` is taken from the copy, new files
+  too; any other tracked file that differs there, or is missing, stops the send and is named, notes and left-out pictures aside. The whole
+  difference is printed, and stays public: a new test holds no finding, ruling or name. Whoever signs a report, Astra
+  too, first gets every answer back and reads it.
+  **The way back to the PC for one slow file**, as a light job, never the whole PC: `PC_ONE_FILE=no-result npx vitest run <file>`; in
+  PowerShell, `cmd /c "set PC_ONE_FILE=no-result&& npx vitest run <file>"`. Use it only after `NO RESULT`, or where GitHub cannot be
+  given the version. With a true reason put `private`, `windows` or `timing` in its place. The summary he reads counts each.
 - **The PC's one door (D4430).** `PC DOOR — NOT RUN HERE` means nothing ran and GitHub can do it, even with the PC
-  free. Follow the way it prints: the send line for several unit test files; for the full suite, all browser tests,
+  free. Follow the way it prints: the send line for several unit test files or a slow one; for the full suite, all browser tests,
   the gate set, Tracker smoke, speed check, adapted probes or the document self-test, push and read the pull request's
   full run (a draft's quick check does not hold them: mark it ready, D4701); for a break-test list naming several test files, GitHub's break job (`breaks.yml`).
   A heavy check GitHub cannot run yet (several chosen browser files, one probe, several `node --test` files, any other
@@ -301,9 +315,9 @@ lands on the short form, which names the section here. The rulings behind each l
   Inside `exec` a check GitHub can run is refused as well, unless `exec` was given a reason. A light job given to `exec`
   as a plain command from this checkout's `raptor-port/` (no pipe, `&&`, quote, `cd` or setting in front, no `--config` or
   folder option) runs as a light job, without the lock. With a reason, or written any other way, it takes the whole PC. A script file that runs several `node --test` files at
-  once, or one by one through a variable, needs `exec`. A folder GitHub cannot take (no commit shared with `origin/main`) and a cloud
-  machine are not sent away.
-  A sandbox that cannot take the lock runs its test files one at a time, or names the check for the host.
+  once, or one by one through a variable, needs `exec`. A folder GitHub cannot take (no commit shared with `origin/main`, and no
+  settings that name its chat's checkout) and a cloud machine are not sent away.
+  A sandbox that cannot push or take the lock runs one short test file at a time, and names the rest in its report for the host.
 - **Every wait for the PC ends at 5 minutes (D4430).** Start whatever may wait in the background. A light job in the
   foreground needs a time limit that covers the wait and the job, never under 6 minutes: a build cut off part-way keeps its
   place for 15 minutes. Never put a limit on `exec`, `run` or a browser test that could cut the check short.

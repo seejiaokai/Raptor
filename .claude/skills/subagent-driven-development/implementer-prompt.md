@@ -46,7 +46,8 @@ Subagent (general-purpose):
     It's always OK to pause and clarify. Don't guess or make assumptions.
 
     While iterating, run the focused test for what you're changing; before
-    committing run the test files you touched, one at a time. The full suite is GitHub's
+    committing run the test files you touched: one short file here, several or a
+    slow one as one send to GitHub (`raptor-port/docs/shipping-steps.md` §The checks, D4851). The full suite is GitHub's
     run of the pull request (D4430).
 
     The brief is the requirement, but check it against the code it touches:

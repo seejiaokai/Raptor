@@ -44,7 +44,10 @@ named commits and check its paths against their changes. Never include working e
    `git -C <copy> -c core.longpaths=true add -A`, `git -C <copy> -c core.hooksPath=/dev/null commit -qm copy`, each
    only if the one before succeeded; then `git -C <copy> rev-parse --show-toplevel` must name the copy and
    `git -C <copy> log --oneline -1` print its new commit — Codex refuses a folder that is not a repo, and the `add`
-   failed silently on a long leftover name (19 Nov 26). To run the repo's scripts there, give each reader's copy its own
+   failed silently on a long leftover name (19 Nov 26). Then tell the copy whose it is, so that its tests can go to GitHub
+   (D4851): `git -C <copy> config raptor.host "<this chat's checkout>"` and `git -C <copy> config raptor.commit <the exported
+   commit's whole number, 40 characters>`. That commit must be on GitHub before a test is sent. A new test written in a copy
+   holds no finding, ruling or name: what is sent stays public. To run the repo's scripts there, give each reader's copy its own
    `raptor-port/node_modules`, copied in whole with PowerShell, never a link (D4333; the command: `gates-and-deploy.md`,
    the four traps met running the checks by hand). Never install through any link (D4121). Start each independent reader
    as its own copy passes these checks. Keep the time spent preparing the copy.
@@ -109,8 +112,9 @@ named commits and check its paths against their changes. Never include working e
      `npm run pc -- install …` even here. A bare install goes uncounted. Builds and unit tests count themselves.
      `--add-dir` opens only the record. Walks and light jobs need no write access to the old lock.
      If counting fails they warn and run. Heavy checks go to GitHub first, and the PC refuses the ones GitHub can
-     run (D4430). Astra cannot push, so it runs its test files one at a time, each a light job, or names the check
-     in its report. The host then sends it, or runs it from this copy when GitHub cannot (shipping steps, §The checks).
+     run (D4430). Astra cannot push, so it runs one short test file at a time, each a light job, and names several, a slow
+     one or a heavy check in its report. The host then sends them, or runs them from this copy when GitHub cannot (shipping
+     steps, §The checks), and gives Astra every answer to read before it signs (D4851).
      A light job waits up to 5 minutes for the PC. `PC BUSY — NOT RUN` is no result: ask again later, never in a loop.
      Keep the home folder private. A second grant on an existing lock cannot cover its removal and re-creation.
 

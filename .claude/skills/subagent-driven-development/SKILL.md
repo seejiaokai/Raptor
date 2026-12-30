@@ -226,8 +226,10 @@ and fix-round diffs need it.
   the ordering contracts of the code being changed ("this command raises its
   dialog before its first await, so a guard here must be synchronous").
 - **Machine rules, whenever you run gates while helpers work:** say which
-  suites, ports and folders you own; helpers run only named test files, in
-  the foreground, one at a time, and never re-run a suite they already
+  suites, ports and folders you own; helpers run only named test files: one
+  short one at a time in the foreground, several or a slow one as one send to
+  GitHub, grouped before they start (`raptor-port/docs/shipping-steps.md` §The
+  checks, D4851). They never re-run a suite they already
   started. An agent cannot see another's intent, only its side effects.
 - **Report file:** name the implementer's report file after the brief
   (brief `…/task-N-brief.md` → report `…/task-N-report.md`) and put it in
