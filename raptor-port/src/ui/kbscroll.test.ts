@@ -3,7 +3,7 @@
    layout, so every box is given a stand-in place: an element's top is its place on the page less every scroll above
    it; the visual viewport is a stand-in object, as the walk's is. */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
-import { keepAboveKeyboard, keyboardUp, isTypingBox, installKbScroll, dropLifts, noteFullHeight, GAP } from './kbscroll'
+import { keepAboveKeyboard, keyboardUp, isTypingBox, installKbScroll, dropLifts, noteFullHeight, keptClear, GAP } from './kbscroll'
 
 const H = 800, KB = 340                                   // the layout's height; the keys' height
 const vvUp = { height: H - KB, offsetTop: 0, scale: 1 }   // the visible screen with the keys up
@@ -650,5 +650,26 @@ describe('the root\'s own pad (a page with pinned rows under the bar) — the pa
       expect(keepAboveKeyboard(b, vvUp)).toBe(0)
       expect(pageST).toBe(1500)
     } finally { root.removeProperty('--pin-band') }
+  })
+})
+
+/* The Holidays form's messages hang above its buttons and cover as much (his D4741). A part of the foot that is not drawn measures 0 to 0, the screen's very top: counted, the whole
+   panel would read as covered */
+describe('what a pinned foot covers (keptClear): the panel 100 to 500, its buttons 436 to 500', () => {
+  it.each<[string, [number, number][], number]>([
+    ['its buttons alone', [[446, 490]], 64],
+    ['a message hanging above them, from 380', [[380, 436], [436, 500]], 120],
+    ['a part of it not drawn', [[0, 0], [446, 490]], 64],
+    ['a child hanging below it', [[446, 520]], 64],
+  ])('%s', (_what, kids, covers) => {
+    const at = (el: Element, top: number, bottom: number) => { el.getBoundingClientRect = () => ({ top, bottom, left: 0, right: 100, width: 100, height: bottom - top, x: 0, y: top, toJSON() {} }) as DOMRect }
+    const p = document.createElement('div')
+    p.innerHTML = `<div><input><div style="position:sticky;bottom:0">${kids.map(() => '<b></b>').join('')}</div></div>`
+    document.body.append(p)
+    try {
+      const foot = p.firstElementChild!.lastElementChild!
+      at(p, 100, 500); at(foot, 436, 500); [...foot.children].forEach((c, i) => at(c, ...kids[i]!))
+      expect(keptClear(p).bottom).toBe(covers)
+    } finally { p.remove() }
   })
 })
