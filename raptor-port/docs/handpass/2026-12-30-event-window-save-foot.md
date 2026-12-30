@@ -55,6 +55,24 @@ drawer: **YES**, `leavewar/ui/Sheet.tsx` frames every Leave War window, `ui/kbsc
 | 6 | the checker of walk order e, in the code, 31 Dec 26 | **Pressed and mended by chat 678, red first (the refusal stood 11 px down, out of sight).** More words than fit and a refusal up (a phone on its side, nine published days, 13 to 26 Jul, `#`, Save), then Edit presets, Done: the words' box comes back at its beginning, the refusal out of sight below, till Save is pressed again (`eventfoot.ts`: the last effect does not run again when the event's own view comes back, and `high` still holds the old height). The test: `eventfoot-leavewar.spec.ts`, the little-room case. After the walked commit `e09a607490`, so the walkers did not have it |
 
 ## 6. The walk
+Three fresh Opus walkers in Claude's cloud, 1.08 to 1.55 am, 31 Dec 26, on `e09a607490`, thinking=high: e 8 of 8 (832 pictures), signed off with two leads; f 7 of 7 (631); g 7 of 7 (502). Reports: `parts/2026-12-30-event-foot-walk-{e,f,g}.md`.
+Each find pressed again by the host on this PC, on this branch's build and on the live one side by side (`scripts/handpass/event-foot-finds.mjs`; `D:/raptor-work/678/finds-new.txt`, `finds-live.txt`):
+
+| # | Walker's find | This build | Live | So |
+|---|---|---|---|---|
+| W1 | f F4 (d): 300 px left above the keys, "PH" typed in Name | the green words come over Name whole (211 to 250, words from 194) | Name in sight | **NEW: to mend** |
+| W2 | f F4 (b), (e): Name tapped while half under the title strip stays half under it with the keys up and as he types | 9 px of 39 hidden | the strip covers it as well; not reached by the script's swipe there | D4747 "the box being typed in still in sight": **to mend with W1** |
+| W3 | e lead 1: the iPhone's engine, a tap on the blank top 10 px of the green words picks the date behind them | 15 to 16 became 23 | no words there | **NEW: to mend** |
+| W4 | g FIND 1: ＋ Event from the Events list, the first date picked: every date jumps up 11 px | not pressed yet (the calendar opens on today's month, not July) | - | "no date moves" (D4747): **to press, then mend** |
+| W5 | g FIND 2: a low computer window, the calendar's title pressed: the month and year lists open with the lit row behind the words and the foot; a phone on its side the same | lit row 518 to 562, words from 504 | the foot is not held there | **NEW, but filed:** [CALENDAR-KEYS-UNSEEN] is to design the lists' place once for every form (the Holidays form's held foot does the same, live); a wheel or a swipe brings the row out |
+| W6 | f F6 (a): the window dragged up 200, then "A range": its title and ✕ go off the top (top at -79; phone -142) | yes | yes (-40; -142) | older: to file |
+| W7 | f F1 (e): a window moved up beside "Not saved" grows downward as the warning goes, Save off the screen | yes | yes, to the pixel | older: to file |
+| W8 | f F1 (e): Retry pressed over an open window asks "Discard what you typed?" or closes it, and does not retry (it tries again by itself in about 4 s) | yes | yes | older: to file |
+| W9 | f F5: the one-day bid window, "Pick a range", PM: the refused bid's note goes and the rows jump up 23 px | 269 to 246 | the same | older: to file (D4185) |
+| W10 | g FIND 3, e lead 2: Undo of a moved event reads "the war's dates or name" | - | - | known, filed (D18, W13) |
+| W11 | g FIND 4: a merged holiday saved over an Off day on the same row wipes it with no word | - | - | nothing of it changed here: to press on the live build, then file |
+| W12 | g FIND 5: "Repeat each day" over a bar skips its days with no word (the green words name the right days) | - | - | the same |
+| W13 | f: a bar opened, This day lit, Delete takes the whole bar and does not say so first | - | - | the same |
 
 ## 7. The drawing beside the build
 His approved drawings of 29 Dec (`win-p700-a`, `win-p874-a`, `win-p874-a-quiet`, `win-desk-a`, `win-desk-a-quiet`) laid over the build at 402 x 700, 402 x 874 and 1536 x 864 (`D:/raptor-work/677/pairs.py`; the pairs `D:/raptor-work/677/look/pair-*.png`): the words, the line over them, Save, the
