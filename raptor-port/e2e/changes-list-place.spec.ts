@@ -273,6 +273,11 @@ for (const phone of [false, true]) test.describe(`the changes window's list whil
     const now = await words()
     if (by === 'Item') expect(now.alone, 'the premise: a heading and its lines now').toBe(false)
     expect(Math.abs(now.y - was.y), `the remark from ${was.y} to ${now.y}`).toBeLessThanOrEqual(1)
+    /* and the remark itself typed again, a word more at its end: the same change with a newer history number, so it is known by its oldest */
+    await text(fr, 'A VERY LONG REMARK AS A SCHEDULER MAY TYPE ONE ON A BUSY DAY '.repeat(phone ? 8 : 6).trim() + ' AGAIN'); await page.waitForTimeout(250)
+    const again = await words()
+    expect(await page.locator('.chgwin .cw-l', { hasText: 'AGAIN' }).count(), 'the premise: the remark was typed again').toBe(1)
+    expect(Math.abs(again.y - now.y), `the remark typed again, from ${now.y} to ${again.y}`).toBeLessThanOrEqual(1)
   })
 
   test('at the very top the newest shows, a new line and an old one', async ({ page }) => {
