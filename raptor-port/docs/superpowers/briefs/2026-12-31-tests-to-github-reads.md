@@ -29,5 +29,5 @@ The first full check's one red test, the Holidays form's scroll bar at five widt
 ## Not taken
 - **(Astra 2 D)** A place found free by the look that ends the five minutes is used, a second or so late. No harm: the place is free, and the wait is bounded.
 
-## Still to come in
-The Opus's security read (`opus-code`).
+## The security read (a fresh Opus, its probes in `D:/raptor-work/682/read1/opus-code/probe/`), all taken
+S1. A `git replace` ref or a grafts file in the chat's checkout can make an unpushed commit look public, and the push sends its true history: every git call of a send ignores both. S2. A file only the copy's own `.git/info/exclude` leaves out was sent: that list counts too. S3. A new `.gitattributes` in a copy changes what is sent: refused, as a new ignore list is. S4. A folder swapped for a link between the check and the add: looked at again after the add. S5 (older than this job). With `push.followTags` on, a send pushes unpublished tags: `--no-follow-tags`. Its two other points, a rename in capitals and the other break scripts, were fixed before it came in (8 and 5).
