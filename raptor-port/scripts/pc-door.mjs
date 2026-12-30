@@ -411,9 +411,11 @@ export const say = {
     : `  The folder's name holds a character a shell reads, so no line can be given. Go to the folder ${slash(dir)}, set PC_ONE_FILE=${word}, and there: npx vitest run ${file}`,
   smallJob: held => `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}). Run this again in the background, or ` +
     'with a limit of 6 minutes or more: it waits its turn by itself, up to 5 minutes, then says where to go.',
-  /* `moved`: several files typed for another folder than the one stood in. The guard reads words, and cannot tell which code they are of. */
-  uncounted: (held, facts, moved) => (moved && !held ? 'LOCK GUARD (D4430): these tests are typed for another folder than this one (--root, --dir, --config, --prefix, -C and their like), so this guard cannot say ' +
-    'whose code they are of, nor whether they would be counted. Go to the raptor-port it tests and run it plainly there: it runs, or says how GitHub can.' : !held ? 'LOCK GUARD (D4430): these tests would not be counted: with CI set, or settings of its own, vitest books no place and asks nobody. ' +
+  /* `unsure`: why nobody can tell from the words that vitest would count several test files. The guard reads words: it offers no send, for only
+     the test program knows whose code they are of. */
+  uncounted: (held, facts, unsure) => (unsure ? `LOCK GUARD (D4430): it cannot be told that these tests would be counted: ${unsure}. ${held ? `Another chat's check has the PC (${say.holder(held)}). ` : ''}` +
+    'Go to the raptor-port they are in by its full address, in a step of its own, and run them plainly there (cd "<that raptor-port>" && npx vitest run <the files>; in PowerShell ' +
+    'Set-Location "<that raptor-port>"; npx vitest run <the files>): they run, or vitest says how GitHub can.' : !held ? 'LOCK GUARD (D4430): these tests would not be counted: with CI set, or settings of its own, vitest books no place and asks nobody. ' +
     'Run it plainly from raptor-port: it runs, or says how GitHub can.' :
     `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}), and this command would not be counted beside it: it sets CI, ` +
     'names its own settings, or runs outside this project\'s raptor-port. Run it plainly from raptor-port, in the background, and it waits its turn; or do other work and ask again later.') +
@@ -578,7 +580,8 @@ function prepare(cmd, ps) {
  *  `&&`, `||`, `&`, `|`, `;` and new lines separate steps only OUTSIDE quotes and `$( … )`; quotes are removed from a
  *  top-level word; `(`, `)`, `{`, `}` that group steps are dropped; a `#` comment (and PowerShell's `<# … #>`) is skipped;
  *  the escape is `\` in bash and the backtick in PowerShell; the text inside `$( … )` (and bash's backticks) is kept as a
- *  command of its own to be read too — `out=$(npx vitest run)` runs the suite. */
+ *  command of its own to be read too — `out=$(npx vitest run)` runs the suite. `by`: what ended the step (`&&`, `||`, `|`, `&`, `;`, a
+ *  bracket, or `()` after a function's name). */
 export function parse(cmd, tool) {
   const ps = /powershell/i.test(tool || ''); const s = prepare(cmd, ps);
   // `q[n]` says word n BEGAN inside a quote ([PUSH-GUARD-LEFTOVERS] (1)): a quoted ">8h rest" is a word, never a
@@ -598,23 +601,23 @@ export function parse(cmd, tool) {
   const endWord = (end) => {
     if (word || has) {
       if (ps) { if (fresh || !lead && word !== '%' && PS_LOOPS.test(word)) ahead[round] = lead ? '' : word; fresh = false; }
-      else if (head && !lead) { if (OPENS.test(word)) enter({ k: word, loop: LOOPS.test(word) }); else if (CLOSES.test(word)) groups.pop(); }
+      else if (head && !lead) { if (OPENS.test(word)) enter({ k: word, loop: LOOPS.test(word), fn: !words.length && steps.at(-1)?.by === '()' }); else if (CLOSES.test(word)) groups.pop(); }
       head &&= !lead && JOINS.test(word);
       ends.push(end); starts.push(at);
       words.push(word); qs.push(lead);
     }
     word = ''; has = false; lead = false;
   };
-  const endStep = (end, piped, left, joined) => {
+  const endStep = (end, piped, left, joined, by = ';') => {
     endWord(end); head = true; const d = groups.length;
     let lead = 0; while (lead < words.length && !qs[lead] && JOINS.test(words[lead])) lead++;
     const keep = words.map((x, j) => j >= lead && x !== '{' && x !== '}');
     const w = words.filter((_, j) => keep[j]); const q = qs.filter((_, j) => keep[j]);
     const empty = !w.length && !subs.length;
-    if (!empty) steps.push({ w, q, sub: subs, pipeIn, in: seen, joined: !!joined, d, ends: ends.filter((_,j)=>keep[j]), starts: starts.filter((_,j)=>keep[j]) });
+    if (!empty) steps.push({ w, q, sub: subs, pipeIn, in: seen, joined: !!joined, by, d, ends: ends.filter((_,j)=>keep[j]), starts: starts.filter((_,j)=>keep[j]) });
     // `{ …; } &` ends in an empty step: the & is the last one's
     // a } alone closes the step before it: that one ends here, at this depth, joined or not
-    else if (steps.length && d < steps.at(-1).d) Object.assign(steps.at(-1), { d, joined: !!joined });
+    else if (steps.length && d < steps.at(-1).d) Object.assign(steps.at(-1), { d, joined: !!joined, by });
     if (left && steps.length) Object.assign(steps.at(-1), { left: true, leftAt: d });
     // an empty step (the line break after `echo main |`) passes a pending pipe on rather than dropping it (round 2)
     nextPipe = piped ? pipeIn + s.slice(stepStart, end) + ' | ' : empty ? pipeIn : '';
@@ -684,14 +687,14 @@ export function parse(cmd, tool) {
       const at = i; if (s[i + 1] === c || (c === '|' && s[i + 1] === '&')) i++;   // `||`, `&&`, and bash's `|&` (a pipe)
       // The call sign & outside ( … ) starts a statement with no word of its own: the block behind it (`& { … }`) is nobody's loop.
       // Every other statement puts its own first word in `ahead`'s place.
-      endStep(at, piped, left, !left); newStep(i + 1); ahead[round] = ''; continue;
+      endStep(at, piped, left, !left, piped ? '|' : c === '|' ? '||' : left || s[at + 1] !== '&' ? '&' : '&&'); newStep(i + 1); ahead[round] = ''; continue;
     }
     // a bash function's name, `run() { … }`, is no command: its body starts a step of its own
-    if (!ps && c === '(' && s[i + 1] === ')') { endStep(i, false); newStep(i + 2); i++; continue; }
+    if (!ps && c === '(' && s[i + 1] === ')') { endStep(i, false, false, false, '()'); newStep(i + 2); i++; continue; }
     // PowerShell's own rule: a { opens a block wherever it stands, but for @{ (a table) and ${ (a name). `ahead` is the first word of the
     // statement the block belongs to, kept over the ( … ) and the line end between them: `for ($i = 0; …) {`, and a { on a line of its own.
-    if (ps && c === '{') { const block = !/[@$]$/.test(word) && { k: c, loop: psLoop() }; braces.push(block); if (block) { endStep(i, false); enter(block); newStep(i + 1); continue; } }
-    else if (ps && c === '}' && braces.pop()) { endStep(i, false); groups.pop(); newStep(i + 1); continue; }
+    if (ps && c === '{') { const block = !/[@$]$/.test(word) && { k: c, loop: psLoop() }; braces.push(block); if (block) { endStep(i, false, false, false, c); enter(block); newStep(i + 1); continue; } }
+    else if (ps && c === '}' && braces.pop()) { endStep(i, false, false, false, c); groups.pop(); newStep(i + 1); continue; }
     if (c === '(' || c === ')') { const joined = c === '(' && !lead ? word : ''; endWord(i); if (ps) { round = Math.max(0, round + (c === '(' ? 1 : -1)); fresh = c === '('; if (fresh) ahead[round] = joined; } else if (c === '(') enter({ k: c, loop: false }); else if (groups.at(-1)?.k === '(') groups.pop(); continue; }
     if (/\s/.test(c)) { endWord(i); continue; }
     word += c;
@@ -719,7 +722,7 @@ export const redirectAt = (w, q = []) => w.findIndex((x, j) => !q[j] && REDIRECT
 /* Programs that only start the next command: the options of theirs that take a value, and how many words they need first. */
 const LAUNCHERS = {
   timeout: { valued: /^(?:-k|--kill-after|-s|--signal)$/, words: 1 },
-  env: { valued: /^(?:-u|--unset|-C|--chdir)$/ },
+  env: { valued: /^(?:-[0iv]*[uC]|--uns\w*|--ch\w*)$/ },
   nice: { valued: /^(?:-n|--adjustment)$/ },
   stdbuf: { valued: /^(?:-[ioe]|--(?:input|output|error))$/ },
   ionice: { valued: /^(?:-[cnpPu]|--(?:class|classdata|pid|pgid|uid))$/ },

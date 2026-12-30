@@ -30,8 +30,8 @@ import { homedir } from 'node:os';
 import { LOCK, holderGone, membership, startedOf, status } from '../../raptor-port/scripts/gatelock.mjs'
 import { browserRequest } from '../../raptor-port/scripts/pc-places.mjs'
 import { npmCommand, npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
-import { MOVES, NODE_VALUED, REDIRECT, ROUTES, VALUED, commandFlag, commandIndex, door, fedScript, files, launchAt, launches, leftRunning, nodeTests, opensBrowser, parse, redirectAt, runsSelfTest, safe, say,
-  scriptLeaves, scriptNeedsLock, scriptOf, sendName, startsAndLeaves, note, recordRoot } from '../../raptor-port/scripts/pc-door.mjs'
+import { NODE_VALUED, REDIRECT, ROUTES, VALUED, commandFlag, commandIndex, door, fedScript, files, launchAt, launches, leftRunning, nodeTests, opensBrowser, parse, redirectAt, runsSelfTest, safe, say,
+  scriptLeaves, scriptNeedsLock, scriptOf, realPlace, sendName, startsAndLeaves, note, recordRoot, within } from '../../raptor-port/scripts/pc-door.mjs'
 import { TEST_FILE } from '../../raptor-port/scripts/ci/tests-form.mjs'
 // install-guard.mjs and script-guard.mjs read a command through this file
 export { parse }
@@ -101,23 +101,45 @@ function launcherAt(w, here) {
  *  What a step gives another program to run is read as a step of its own: a shell's command (`bash -c "…"`, `powershell -Command
  *  "…"`), the words after the launcher's `--`, the text inside `$( … )`. Around it (every rule reads these, and nothing else):
  *  - `vars`: what `$NAME` holds in its text; `set`: the settings it is started with, those typed in front of it at any level too.
+ *  - `doubt`: why the shell may stand elsewhere when it runs, though its folder is written out, or ''. Only a count of test files asks it
+ *    (`uncountedFor`): a folder step on an arm that may not run, in a pipe, in the background or in a function's body moves nothing for
+ *    sure, and a launcher may start its program in a folder of its own.
  *  - `launcher`: the one it stands behind, or null. { reason: one was typed, own: the lock or record set in front of it }.
  *  - `left`: the shell it was given to may end before it does; `leaves`: it would, were its text given to one, as a script file is.
  *    `given` (a shell, or the launcher, was handed this text) says when that is asked. `typedKey`: the PC's key is typed for it.
  *  - `place`: where in the typed text the launcher would go: { at, lead } (in front of the outer shell, for what one is given to
  *    run), or { no: why there is none }; `own`: a lock or record set in front of that; `loop`: it stands in one. */
-export function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, launcher = null, left = false, leaves = false, given = false, there = null, lost: lostIn = '', stood: stoodIn = null } = {}) {
+export function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, launcher = null, left = false, leaves = false, given = false, there = null, lost: lostIn = '', stood: stoodIn = null, doubt: doubtIn = '' } = {}) {
   const out = [], ps = /powershell/i.test(tool || ''), all = parse(cmd, tool), amp = leftRunning(all, tool)
   const known = { ...vars }
   // The folder: `before` is where Bash's `cd -` goes back to, `kept` what popd does. The three are one thing: `shells` holds them as
   // each open ( … ) found them, and its end puts them back whole.
   // `lost`: why the folder is no longer known, or ''. `stood`: where the shell stands instead if the step into an unseen folder failed, or
   // null: a push asks neither, but a heavy script is looked for in both. They go with their folder: `before` and each of `kept` is all three.
-  let here = cwd, lost = lostIn, stood = stoodIn, before = [cwd, lostIn, stoodIn], kept = []
+  let here = cwd, lost = lostIn, stood = stoodIn, doubt = doubtIn, before = [cwd, lostIn, stoodIn, doubtIn], kept = []
+  /* A folder step stands for the steps after it as long as they are where it is: `ties` holds what must stay true of them, and the first step
+     that breaks one leaves the folder in doubt. */
+  let ties = [], firm = -1
+  const plainShell = !ps && !/^cmd$/i.test(tool || ''), unit = []
+  // which steps one & sends away together: they share a shell, and nobody after them does
+  if (plainShell) for (const [i, one] of all.entries()) if (one.left) { unit[i] ??= i; for (let j = i - 1; j >= 0 && (all[j].d > one.leftAt || all[j].d === one.leftAt && all[j].joined); j--) unit[j] ??= i }
+  const arm = g => g.fn || /^(?:if|while|until|for|select|case)$/.test(g.k)
+  /* What must hold for the steps after the folder step n; null: it moves no shell at all. */
+  function tied(n) {
+    const one = all[n], by = n ? all[n - 1].by : '', own = one.in.every(g => !n || all[n - 1].in.includes(g)), out = []
+    if (plainShell && (one.by === '|' || by === '|' && own)) return null
+    if (unit[n] !== undefined) out.push({ unit: unit[n] })
+    if (own && (by === '||' || by === '&&' && firm !== n - 1) || one.in.some(arm)) out.push({ chain: true })
+    const blocks = one.in.filter(g => g.k !== '(')
+    if (blocks.length) out.push({ blocks })
+    return out
+  }
+  const holds = (n, t) => t.chain ? all[n - 1].by === '&&' : t.blocks ? t.blocks.every(g => all[n].in.includes(g)) : unit[n] === t.unit
   const shells = [], fill = filler(known, ps)
+  let moved = ''
   /* One step's words. `more`: what the launcher in front of them adds. */
-  function read({ w, q, sub = [], pipeIn, ends, starts, in: stands = [] }, { place: outside, launcher, left, leaves = false, front = {}, cwd = here, unsure = lost, stay = stood, whole = true }) {
-    const inner = (text, tool, more) => { if (depth < 3) out.push(...steps(text, more.cwd ?? cwd, tool, { depth: depth + 1, place: outside, launcher, left, leaves: leaves || left, given, there, lost: more.unsure ?? unsure, stood: more.stay === undefined ? stay : more.stay, ...more })); return depth < 3 }
+  function read({ w, q, sub = [], pipeIn, ends, starts, in: stands = [] }, { place: outside, launcher, left, leaves = false, front = {}, cwd = here, unsure = lost, stay = stood, may = doubt, whole = true, n = -1 }) {
+    const inner = (text, tool, more) => { if (depth < 3) out.push(...steps(text, more.cwd ?? cwd, tool, { depth: depth + 1, place: outside, launcher, left, leaves: leaves || left, given, there, lost: more.unsure ?? unsure, stood: more.stay === undefined ? stay : more.stay, doubt: more.may ?? may, ...more })); return depth < 3 }
     for (const t of sub) inner(t, tool, { vars: known, place: outside ?? { no: 'the step stands inside $( … )' } })
     if (!w.length) return
     // a variable set by an earlier step is remembered, so `B=main; git push origin $B` is read as the push to main it is
@@ -134,16 +156,16 @@ export function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = nul
     const at = launchAt(w)
     const place = outside ?? { at: starts[at], lead: w[at] ?? '', end: ends.at(-1), loop: stands.some((g) => g.loop),
       own: ownNames({ ...known, ...Object.fromEntries(w.slice(0, at).map((x) => [/^(\w*)=/.exec(x)?.[1] ?? '', 1])) }) }
-    const step = { w, q, place, launcher, set, vars: { ...known }, seg: w.join(' '), cwd, lost: unsure, stood: stay, ps, typedKey, pipeIn: pipeIn || '', member: process.env.RAPTOR_GATE_HOLDER,
+    const step = { w, q, place, launcher, set, vars: { ...known }, seg: w.join(' '), cwd, lost: unsure, stood: stay, doubt: may, ps, typedKey, pipeIn: pipeIn || '', member: process.env.RAPTOR_GATE_HOLDER,
       left: left || (given || !!launcher) && startsAndLeaves(w, commandIndex(w)), leaves: leaves || left, original: depth === 0 && whole ? { cmd, ends } : null }
     if (typedKey) return out.push(step)
     // popd goes to the newest folder kept, and in Bash that is a move like any other: `cd -` then comes back from it
-    if (whole && BACK.test(w[0])) { if (kept.length) { const was = [here, lost, stood]; [here, lost, stood] = kept.pop(); before = was } return }
+    if (whole && BACK.test(w[0])) { if (kept.length) { const was = [here, lost, stood, doubt]; [here, lost, stood, doubt] = kept.pop(); ties = []; before = was } return }
     if (whole && MOVE.test(w[0])) {
       // the folder it names: the first word that is no option and no option's value
-      const j = w.findIndex((x, j) => j > 0 && !/^-./.test(x) && !(ps && PS_VALUED.test(w[j - 1]))), named = j < 0 ? '' : w[j], was = [here, lost, stood]
+      const j = w.findIndex((x, j) => j > 0 && !/^-./.test(x) && !(!plainShell && !ps && /^\/d$/i.test(x)) && !(ps && PS_VALUED.test(w[j - 1]))), named = j < 0 ? '' : w[j], was = [here, lost, stood, doubt]
       // Windows PowerShell has no `cd -`: it says so and stays where it is
-      if (named === '-') { if (!ps) { [here, lost, stood] = before; before = was } return }
+      if (named === '-') { if (!ps) { [here, lost, stood, doubt] = before; ties = []; before = was } return }
       // plain letters: no name, nothing made while running, nothing PowerShell works out inside ( … )
       const plain = !UNREAD.test(named) && !(ps && j > 0 && cmd.slice(ends[j - 1], starts[j]).includes('(')), to = named && folderFrom(here, fill(named))
       // A folder that cannot be seen from here: the step may fail and the shell stay, the command itself may make it, or the word is one only
@@ -155,6 +177,11 @@ export function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = nul
       stood = !gone && rooted(named) ? null : or && (there?.(or) ? or : from)
       here = to; before = was
       lost = !plain ? said + ': the folder is not written out in plain letters' : gone ? said + ': no such folder can be seen from here now' : rooted(named) ? '' : lost
+      const next = tied(n)
+      ties = next ?? []; if (rooted(named)) doubt = ''
+      if (!next) doubt ||= said + ': in a pipe it moves a shell of its own'
+      if (next && !next.some(t => t.chain) && !lost && !doubt) firm = n
+      moved = said
       return
     }
     if (w[0] === 'eval' && w.length > 1 && inner(w.slice(1).join(' '), tool, { vars: known, place: outside ?? { no: 'the step stands inside eval' } })) return
@@ -169,21 +196,30 @@ export function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = nul
         stay: folder ? null : stay }
       // One word holding a space is a whole command line.
       if (rest.length === 1 && /\s/.test(rest[0])) { if (inner(rest[0], process.platform === 'win32' ? 'cmd' : 'Bash', { ...more, vars: set, given: true })) return }
-      else return read({ w: rest, q: q.slice(L.dash + 1), pipeIn }, { ...more, front: set, whole: false })
+      else return read({ w: rest, q: q.slice(L.dash + 1), pipeIn }, { ...more, may, front: set, whole: false })
     }
     const si = w.findIndex((x) => SHELL.test(basename(x))), shell = si < 0 ? '' : basename(w[si]).toLowerCase().replace(/\.exe$/, '');
     const ci = si < 0 ? -1 : /^(?:bash|sh|zsh)$/.test(shell) ? commandFlag(w, si) : w.findIndex((x, j) => j > si && /^(-c|-command|\/\/?c)$/i.test(x));
     // What a shell sets is its own: `steps` works on a copy.
-    if (ci > 0 && w[ci + 1] && inner(w.slice(ci + 1).join(' '), /^(pwsh|powershell)$/.test(shell) ? 'PowerShell' : shell === 'cmd' ? 'cmd' : 'Bash', { vars: set, place, left: step.left, given: true })) return
+    if (ci > 0 && w[ci + 1] && inner(w.slice(ci + 1).join(' '), /^(pwsh|powershell)$/.test(shell) ? 'PowerShell' : shell === 'cmd' ? 'cmd' : 'Bash', { vars: set, place, left: step.left, given: true, may: startsElsewhere(w.slice(0, ci)) || may })) return
     out.push(step)
   }
   for (const [n, one] of all.entries()) {
     // a ( … ) that has ended takes its folder steps with it: the folder, the one before it and the kept ones, whole
-    while (shells.length && !one.in.includes(shells.at(-1)[0])) [, here, before, kept, lost, stood] = shells.pop()
-    for (const g of one.in) if (g.k === '(' && !shells.some(([x]) => x === g)) shells.push([g, here, before, [...kept], lost, stood])
-    read(one, { place: outer, launcher, left: left || given && amp.has(n), leaves: leaves || amp.has(n) })
+    while (shells.length && !one.in.includes(shells.at(-1)[0])) [, here, before, kept, lost, stood, doubt, ties] = shells.pop()
+    if (n) { const broken = ties.find(t => !holds(n, t)); if (broken) { doubt ||= moved + ': it may not have moved this shell, for it stands on an arm, in a function or in the background'; ties = [] } }
+    for (const g of one.in) if (g.k === '(' && !shells.some(([x]) => x === g)) shells.push([g, here, before, [...kept], lost, stood, doubt, ties])
+    read(one, { n, place: outer, launcher, left: left || given && amp.has(n), leaves: leaves || amp.has(n) })
   }
   return out;
+}
+
+/** Do the words in front of a program start it in another folder, or by an option nobody here knows? What they are, or ''. */
+function startsElsewhere(front) {
+  const env = front.findIndex(x => /^env(?:\.exe)?$/i.test(basename(x))), start = front.some(x => /^(?:start|start-process|saps)$/i.test(basename(x)))
+  const at = front.findIndex((x, i) => /^(?:--?|\/)(?:wd|wo\w*)(?:[=:]|$)/i.test(x) || start && /^\/d/i.test(x)
+    || env >= 0 && i > env && x.startsWith('-') && !/^(?:-|-[0iv]+|--(?:ignore-environment|null|debug)|-u.*|--unset(?:=.*)?)$/.test(x))
+  return at < 0 ? '' : `"${cutTo80(front.slice(at, at + 2).join(' '))}" may start them in another folder`
 }
 
 // ---- the push --------------------------------------------------------------------------------------------------------
@@ -330,11 +366,9 @@ function needAt(w, p, cwd, warn, seen) {
     const name = nativePath(names[0] ?? '')
     const one = names.length === 1 && /\.test\.[cm]?[jt]sx?$/.test(name) && !/[*?[\]{}]/.test(name.replace(/\$\{\w+\}/g, '')) &&
       (isAbsolute(name) || /^[A-Za-z]:[\\/]/.test(name) || (name.includes('$') ? /^(?:\.[\\/])?[\w@${}-]+[\\/]/.test(name) : existsSync(resolve(cwd ?? '.', name))))
-    seen.byVitest = !whole && !one
-    if (!whole || names.length === 1) return 'free'
-    // Typed for another folder, or with settings of its own: whose code it is cannot be read off the words, so no send is offered for it.
-    if (w.some(x => MOVES.test(x))) { seen.byVitest = seen.moved = true; return 'free' }
-    return held('unit files', { files: names, filtered: w.some(x => /^(?:-t|--testNamePattern)(?:=|$)/.test(x)) })
+    // Several, or a word that may stand for several: vitest books them, and offers the send, for it alone knows whose files they are.
+    seen.byVitest = !one && !(whole && names.length === 1)
+    return 'free'
   }
   const t = basename(w[p] || '').toLowerCase().replace(/\.(cmd|exe)$/, '');
   if (runsSelfTest(w, p)) return held('document self-test')
@@ -359,7 +393,7 @@ function needAt(w, p, cwd, warn, seen) {
     if (['build','build:powerapps','pc'].includes(script)) { seen.build = true; return 'free'; }
     return null;
   }
-  if (t === 'npx') { let k = p + 1; while (k < w.length && w[k].startsWith('-')) { if (/^(-p|--package)$/.test(w[k])) k++; k++; } return needAt(w, k, cwd, warn, seen); }
+  if (t === 'npx') { let k = p + 1; while (k < w.length && w[k].startsWith('-')) { if (/^(-p|--package|--prefix|-C|-w|--workspace|--cache|--userconfig)$/.test(w[k])) k++; k++; } return needAt(w, k, cwd, warn, seen); }
   if (t === 'vitest') {
     const sub = w[p + 1];
     return unitNeed(files(w, sub === 'run' ? p + 2 : p + 1));
@@ -477,6 +511,26 @@ function countsItself(step, deps) {
   const top = deps.top(prefix ? resolve(step.cwd ?? '.', nativePath(prefix)) : step.cwd)
   return !!top && deps.hasPC(resolve(top, 'raptor-port'))
 }
+/** Why several test files typed so may run with nobody counting them, or ''. Asked with the PC free too: it is counted only where vitest starts
+ *  in a checkout's own raptor-port, whose settings bring the booking. What cannot be shown is said, never guessed. */
+function uncountedFor(step, deps) {
+  if (step.lost || step.doubt) return step.lost || step.doubt
+  const w = step.w, p = commandIndex(w), tool = basename(w[p] ?? '').toLowerCase().replace(/\.(?:cmd|exe)$/, ''), rest = w.slice(p + 1), dash = rest.indexOf('--')
+  const away = startsElsewhere(w.slice(0, p))
+  if (away) return away
+  if (Object.keys(step.set).some(k => /^(?:env:)?npm_config_/i.test(k)) && tool !== 'node') return 'a setting of npm\'s own (npm_config_…) may start them in another folder'
+  const npm = tool === 'npm' || tool === 'pnpm', own = rest.slice(0, npm ? dash < 0 ? rest.length : dash : tool === 'npx' ? Math.max(0, rest.findIndex(x => /^vitest(?:@|$)/.test(x))) : 0)
+  const odd = own.find((x, i) => x.startsWith('-') && (npm ? /^(?:--(?:prefi|dir|location|userconfig|globalconfig|global)(?:=|$)|--include-workspace-root|-g$)/.test(x) : !/^(?:-y|--yes|--no|--no-install|-q|--quiet|-p|--package(?:=.*)?)$/.test(x)))
+  if (odd) return `"${cutTo80(odd)}" may start them in another folder`
+  if (!deps.top) return ''
+  const prefix = npm && npmCommand(rest).prefix, dir = prefix ? resolve(step.cwd ?? '.', nativePath(prefix)) : step.cwd, top = deps.top(dir), port = top && join(top, 'raptor-port')
+  if (!port) return `${slashed(dir)} is in no checkout of this project`
+  // npm goes up to the nearest package by itself; vitest reads the settings of the very folder it stands in
+  const at = within(realPlace(port) ?? port, realPlace(dir) ?? dir)
+  if (at !== '' && !(npm && !prefix && at)) return `they are typed in ${slashed(dir)}, where vitest does not read this project's settings`
+  return (deps.books ?? deps.hasPC ?? (() => true))(port) ? '' : `${slashed(port)} is of older code, whose settings book nothing`
+}
+const slashed = p => String(p).replace(/\\/g, '/')
 const cutTo80 = text => (text = text.replace(/\s+/g, ' ')).length > 80 ? text.slice(0, 80) + '…' : text
 /** What a step needs of the PC, and the folder it needs it in. Where nothing heavy can be read in a folder that cannot be seen, the step into
  *  it may have failed and the script be the one where the shell would still stand: asked there too, by every rule that asks. */
@@ -536,18 +590,18 @@ function lockVerdict(step, deps, typed, warn, waits) {
   const mine = !!(member && cur && first.split(' — ')[0].trim() === cur &&
     (!session || !owner || owner === 'unknown' || session === owner));
   // FULL's shared lock is held like any other chat's (ownership plan piece 4, D4030).
-  const hidden = need === 'free' && (seen.moved || hidesItself(step, seen.build))
+  const hides = need === 'free' && hidesItself(step, seen.build), unsure = need === 'free' && !hides && seen.byVitest ? uncountedFor(step, deps) : '', hidden = hides || !!unsure
   if (need === 'free' && (!live || mine) && !(hidden && seen.byVitest && !mine)) return null;
   if (need === 'held' && mine) return null;
   const holder = live && !mine && { who: first, since: startedOf(live), ageMs: live.ageMs };
   const { at, end } = step.place
-  const facts = { files: seen.files, filtered: seen.filtered, cwd: step.cwd, tested: step.cwd, branch: cur, held: holder, warning: gap && gapWarning,
+  const facts = { cwd: step.cwd, branch: cur, held: holder, warning: gap && gapWarning,
     step: cutTo80(at == null ? step.seg : typed.cmd.slice(at, end)), launcher: launcherFor(deps.top && deps.top(step.cwd)),
     // Whatever goes wrong here, the refusal stands.
     line: why => { try { return ownLine(typed, step, facts, why) } catch { return { change: 'this command cannot be read well enough. Write it more plainly' } } } }
   // What vitest would have counted, and now will not, may be the whole suite. Any other small job books for itself: where the call can
   // last the wait, it is let through and waits its turn there.
-  if (need === 'free') return hidden || holder && !countsItself(step, deps) ? say.uncounted(holder, facts, seen.moved) : waits ? null : say.smallJob(holder)
+  if (need === 'free') return hidden || holder && !countsItself(step, deps) ? say.uncounted(holder, facts, unsure) : waits ? null : say.smallJob(holder)
   const asked = door(seen.kind ?? 'other', facts)
   noteIt(asked.way ?? null)
   return asked.run ? say.needsLock({ ...facts, found: asked.why }) : asked.text
@@ -591,6 +645,11 @@ const sh = (cwd, cmd, args, ms = 4000) => {
 export const realDeps = {
   hasPC: port => {
     try { return !!JSON.parse(readFileSync(join(port,'package.json'),'utf8')).scripts?.pc } catch { return false }
+  },
+  // Does vitest, started there, load the booking? Its settings name it, no others go before them, and it is there.
+  books: port => {
+    try { return /^\s*globalSetup:.*pc-record\.mjs/m.test(readFileSync(join(port, 'vite.config.ts'), 'utf8')) && existsSync(join(port, 'scripts/pc-record.mjs')) &&
+      !['ts', 'mts', 'cts', 'js', 'mjs', 'cjs'].some(x => existsSync(join(port, 'vitest.config.' + x))) } catch { return false }
   },
   there: (cwd) => existsSync(cwd),
   branch: (cwd) => sh(cwd, 'git', ['symbolic-ref', '--short', '-q', 'HEAD']),
