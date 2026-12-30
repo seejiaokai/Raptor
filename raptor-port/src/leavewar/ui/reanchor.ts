@@ -17,12 +17,14 @@ export function landingScroll(exact: number, dpr: number): number {
    …BUT THE BROWSER MOVES IT TOO: a redraw that leaves the year shorter than where the grid stood (a row gone, its codes no
    longer widening the days) brings the scroll in to the new end by itself. Read as his, that ended DEC's landing and was taken
    off a second time: DEC slid back to October (29 Dec 26). So a grid that stood at or past the end, and stands AT it, has not
-   left. `max` — how far the grid can scroll now, asked only when the place differs (0: not laid out, asked nothing). */
-export function leftTheLanding(scrollLeft: number, own: number | null, max?: () => number): boolean {
+   left. `max` — how far the grid can scroll now, asked only when the place differs. 0 IS A REAL END: a period that fits whole in a
+   widened window can stand nowhere else, so its days and their distance are kept and given back once the space is short again
+   (30 Dec 26: read as "not laid out", it lost the month pressed, and his own place). Null: hidden or not laid out, nothing to go by. */
+export function leftTheLanding(scrollLeft: number, own: number | null, max?: () => number | null): boolean {
   if (own == null) return true
   if (Math.abs(scrollLeft - own) <= 0.01) return false
-  const m = max?.() ?? 0
-  return !(m > 0 && own >= m - 1 && scrollLeft >= m - 1)
+  const m = max?.() ?? null
+  return m === null || own < m - 1 || scrollLeft < m - 1
 }
 
 /* THE GRID'S LANDING — the one note of where the grid was asked to stand (29 Dec 26). It keeps the DAY asked for, never only the

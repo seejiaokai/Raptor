@@ -56,7 +56,13 @@ describe('the landing on the screen’s own dots, and what clears it', () => {
     expect(leftTheLanding(5800, 6000, () => 5800), 'at the new end').toBe(false)
     expect(leftTheLanding(5400, 6000, () => 5800), 'short of the new end').toBe(true)
     expect(leftTheLanding(5800, 3000, () => 5800), 'he went to the end himself').toBe(true)
-    expect(leftTheLanding(5400, 6000, () => 0), 'not laid out').toBe(true)
+    /* (asked with 0 until 30 Dec 26, which now says that the period fits whole: "not laid out" is null) */
+    expect(leftTheLanding(5400, 6000, () => null), 'not laid out').toBe(true)
+  })
+  it('a period that fits whole has a real end, 0: brought there by the browser, the grid has not left; hidden, there is nothing to go by', () => {
+    expect(leftTheLanding(0, 1960, () => 0), 'the window widened').toBe(false)
+    expect(leftTheLanding(0, 1960, () => null), 'hidden, or not laid out').toBe(true)
+    expect(leftTheLanding(0, 1960, () => 2400), 'his own scroll back to the beginning of one that does not fit').toBe(true)
   })
 })
 

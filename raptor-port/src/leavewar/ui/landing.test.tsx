@@ -88,7 +88,7 @@ beforeEach(() => {
     }
     return real.rect.call(this)
   }
-  Object.defineProperty(Element.prototype, 'scrollWidth', { configurable: true, get(this: Element) { return isBar(this) ? barW(this) : isWrap(this) ? (hiddenNow(this) ? 0 : yearW(this)) : real.sw.get!.call(this) } })
+  Object.defineProperty(Element.prototype, 'scrollWidth', { configurable: true, get(this: Element) { return isBar(this) ? barW(this) : isWrap(this) ? (hiddenNow(this) ? 0 : Math.max(yearW(this), WIDE)) : real.sw.get!.call(this) } })
   Object.defineProperty(Element.prototype, 'clientWidth', { configurable: true, get(this: Element) { return isBar(this) ? WIDE : isWrap(this) ? (hiddenNow(this) ? 0 : WIDE) : real.cw.get!.call(this) } })
   Object.defineProperty(Element.prototype, 'scrollLeft', {
     configurable: true,
@@ -856,6 +856,52 @@ describe('his own place: a fold or the Manning rows leave the days where he put 
       writes = 0
       for (const h of heads().slice(0, 3)) { await click(h); await click(again(h)) }
       expect([writes, wrap().scrollLeft, firstDay()]).toEqual([0, 0, '2029-01-01'])
+    })
+    /* THE WINDOW MADE SO WIDE THAT THE WHOLE PERIOD FITS (a reader's find, 30 Dec 26): the browser brings the grid to 0, the only place it can stand, and that
+       is nobody's scroll. Read as "not laid out", it ended his note, and the month he had pressed. `heard`: when the page hears of the browser's own move */
+    const FITS = 4600
+    const wide = async (px: number, heard: 'first' | 'after' | 'never') => {
+      const resize = () => act(async () => { fireEvent(window, new Event('resize')) }), scroll = () => act(async () => { moved() })
+      WIDE = px
+      if (heard === 'first') await scroll()
+      await resize()
+      if (heard === 'after') await scroll()
+      await beats(300)
+    }
+    it.each(['first', 'after', 'never'] as const)('a group folded, the window widened until the whole period fits, then narrowed: his place comes back (the browser\'s scroll heard: %s)', async heard => {
+      const p = await his(), h = await hisHead()
+      await click(again(h)); stillAt(p, 'folded')
+      await wide(FITS, heard)
+      expect([wrap().scrollLeft, firstDay(), lastDay()], 'the premise: all of it in view').toEqual([0, '2029-01-01', '2029-04-30'])
+      await wide(1000, heard); stillAt(p, 'narrow again')
+      await click(again(h)); stillAt(p, 'opened again')
+    })
+    it('…the same through the Manning rows: put away while it is narrow, brought back while it all fits', async () => {
+      manW = 1.5
+      const p = await his(), was = manningNow(wrap())
+      await click(manning()); expect(manningNow(wrap())).toBe(!was); stillAt(p, 'one press')
+      await wide(FITS, 'after')
+      await click(manning()); expect(manningNow(wrap())).toBe(was)
+      expect(wrap().scrollLeft, 'the premise: it all fits').toBe(0)
+      await wide(1000, 'after'); stillAt(p, 'narrow again')
+      await click(manning()); expect(manningNow(wrap())).toBe(!was); stillAt(p, 'and once more')
+    })
+    it.each(['first', 'after', 'never'] as const)('…and a month he pressed is back at the names (his D1477; the browser\'s scroll heard: %s)', async heard => {
+      await his(); const h = await hisHead()
+      await press('month-MAR'); await rest()
+      await wide(FITS, heard)
+      expect(wrap().scrollLeft, 'the premise: it all fits').toBe(0)
+      await wide(1000, heard)
+      expect(offNames('2029-03-01'), 'narrow again').toBeLessThanOrEqual(1)
+      expect(lit()).toBe('month-MAR')
+      await click(again(h)); expect(offNames('2029-03-01'), 'folded').toBeLessThanOrEqual(1)
+    })
+    it('his own scroll back to the beginning of a period that does not fit is his: the older place never comes back', async () => {
+      const p = await his(), h = await hisHead()
+      await click(again(h)); stillAt(p, 'folded')
+      await act(async () => { wrap().scrollLeft = 0; moved() })
+      await wide(900, 'never'); await click(again(h)); await wide(1000, 'after')
+      expect([wrap().scrollLeft, firstDay()]).toEqual([0, '2029-01-01'])
     })
   })
 

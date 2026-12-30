@@ -1138,8 +1138,9 @@ export function Matrix() {
     if (Math.round(want * dpr) !== Math.round(wrap.scrollLeft * dpr)) wrap.scrollLeft = want
     return wrap.scrollLeft
   }
-  /* how far the grid can scroll now (leftTheLanding asks it only when the place differs) */
-  const scrollEnd = () => { const w = wrapRef.current; return w ? w.scrollWidth - w.clientWidth : 0 }
+  /* how far the grid can scroll now (leftTheLanding asks it only when the place differs): 0 where the period fits whole, null where the grid is hidden or
+     not laid out, which has no end */
+  const scrollEnd = (): number | null => { const w = wrapRef.current, wide = w?.clientWidth; return w && wide ? w.scrollWidth - wide : null }
   /* does the grid still stand where a landing of its own put it, not his since? `sl` — where it stands */
   const standsAt = (sl: number): boolean => {
     const l = landingRef.current
@@ -1250,7 +1251,7 @@ export function Matrix() {
     if ((l && !l.his) || !cell || box.width === 0 || leftTheLanding(began ?? wrap.scrollLeft, n.at, scrollEnd)) { hisRef.current = null; return false }
     if (heldRef.current) { owedRef.current = true; n.at = wrap.scrollLeft; return true }
     const dpr = window.devicePixelRatio || 1
-    const want = hisScroll(wrap.scrollLeft + cell.getBoundingClientRect().left - box.left - frozenWidth(wrap) - n.off, dpr, scrollEnd())
+    const want = hisScroll(wrap.scrollLeft + cell.getBoundingClientRect().left - box.left - frozenWidth(wrap) - n.off, dpr, scrollEnd() ?? 0)
     const moves = Math.round(want * dpr) !== Math.round(wrap.scrollLeft * dpr)
     if (moves) wrap.scrollLeft = want
     /* (read back, so the browser's own rounding is in it: the scroll this raises is known for the grid's own) */

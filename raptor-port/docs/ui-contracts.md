@@ -10827,7 +10827,9 @@ The contract, in the order a reader meets it:
     stands from the names, read from the old grid as that redraw begins, and only where no landing stands. While it stands EVERY redraw that measures the
     days puts that day back, worked out from the note each time and rounded to a screen dot, so ten folds are one dot out at most. It ends at his own scroll,
     wheel or sideways finger, a day asked for, a zoom, another period, or the grid hidden; a window made narrower or wider ends nothing. At either end of the
-    year the day goes as near as the scroll allows, and comes back when the year is long enough again. Under a finger or in a coast nothing is written: it is
+    year the day goes as near as the scroll allows, and comes back when the year is long enough again. So too in a window made so wide that the whole period
+    fits, where the grid can stand only at its beginning: his place, and a month pressed, come back once the window is narrower (`leftTheLanding`: an end of
+    0 is a real one; a hidden grid has none). Under a finger or in a coast nothing is written: it is
     owed, and paid where a landing is given back. In each redraw one winner: a day newly asked for, a landing that stands, his place, the older note of a day
     in view (`anchorRef`). Rearrange, which widens the names' column, is as it was.
   - **It is its period's.** Another squadron's war with other dates, loaded in this one's place, asks for no day: the landing ends and the grid
