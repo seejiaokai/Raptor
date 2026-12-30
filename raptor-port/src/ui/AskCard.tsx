@@ -344,19 +344,15 @@ export interface AskCardProps {
 export function useQuestion(card: React.RefObject<HTMLElement | null>, cancel: () => void, on = true): void {
   useOffCard(card, on ? cancel : null)
   useLayoutEffect(() => { if (on) card.current?.querySelector<HTMLElement>('.abtn.primary')?.focus({ preventScroll: true }) }, [on, card])
-  /* ENTER HELD DOWN ON WHAT RAISED IT ANSWERS NOTHING, on every question card (the blind reads of 28 Dec 26; D4347: an answer takes a press of
-     its own). Its repeat pressed the safe answer and the keys went back: to the button that asked, whose next repeat asked again, over and over
-     until he let go; or, from the Input window's ✕, to the box he had typed in, whose next repeat saved the draft.
-     AND A MOUSE PRESSED ON ITS WORDS OR ITS BARE SURFACE LEAVES THE KEYS ON ITS ANSWERS: the browser gave them to the window or the page
+  /* A MOUSE PRESSED ON ITS WORDS OR ITS BARE SURFACE LEAVES THE KEYS ON ITS ANSWERS: the browser gave them to the window or the page
      behind, so Enter answered nothing and End moved no names (AskCard, below). A finger scrolling the names makes no such press, and one on
-     an answer is the answer's */
+     an answer is the answer's. (An Enter held down on what raised it answers nothing: ui/escape.ts, for the whole app.) */
   useLayoutEffect(() => {
     const el = on ? card.current : null
     if (!el) return
-    const held = (e: KeyboardEvent) => { if (e.key === 'Enter' && e.repeat) e.preventDefault() }
     const keep = (e: MouseEvent) => { if (!(e.target as Element).closest('button')) e.preventDefault() }
-    el.addEventListener('keydown', held); el.addEventListener('mousedown', keep)
-    return () => { el.removeEventListener('keydown', held); el.removeEventListener('mousedown', keep) }
+    el.addEventListener('mousedown', keep)
+    return () => el.removeEventListener('mousedown', keep)
   }, [on, card])
   useNoTextUndoBehind(on)
   useStands(card, on, cancel, { holds: 'each' })
