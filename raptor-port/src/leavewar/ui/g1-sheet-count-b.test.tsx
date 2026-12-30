@@ -201,19 +201,6 @@ describe('G1-fix item 4 — the preset row and the Kind row, one control one box
     press('event-quick-0')
     expect(counts()).toEqual([0])
   })
-  /* two blind reads, 31 Dec 26: the preset row was compared by its place in the list */
-  it('a preset removed above the one lit hides no box and counts none', () => {
-    const first = render(<EventSheet line={0} date="2026-01-05" onClose={() => {}} />)
-    press('event-quick-1'); press('event-apply'); first.unmount()
-    render(<EventSheet line={0} date="2026-01-05" onClose={() => {}} />)
-    expect(screen.getByTestId('event-quick-1').getAttribute('aria-pressed'), 'the premise: Off day lit').toBe('true')
-    press('event-edit-types'); press('evtype-del-0'); press('types-done')
-    expect(counts(), 'nothing changed in the event').toEqual([0])
-    press('event-quick-1'); type('event-short', 'ABC')
-    expect(counts(), 'No Leave, and On grid').toEqual([2])
-    press('event-edit-types'); press('evtype-del-0'); press('types-done')
-    expect(counts(), 'Off day itself removed').toEqual([2])
-  })
   it('the seed\'s PH opened, another preset pressed then PH again: one box, then none', () => {
     render(<EventSheet line={0} date="2026-01-01" onClose={() => {}} />)
     expect((screen.getByTestId('event-text') as HTMLInputElement).value, 'the premise: the seed\'s PH').toBe('PH')

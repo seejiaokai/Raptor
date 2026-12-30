@@ -95,7 +95,7 @@ Round 1, 31 Dec 26, on `628ba6e9fa`, blind, side by side: Astra (gpt-6.3-astra, 
 | R3 | Opus 3 | on a computer the arrow keys take the calendar's cursor to a date behind the foot | known: [CALENDAR-KEYS-UNSEEN], one design for every form, a first cure of this kind tried and taken out; the plan, the style and `ui-contracts.md` now say Tab only |
 | R4 | Opus 4 | a double tap on "Edit" in the event's small box may meet Delete in the window it opens (not measured) | his D4790, built in pull request 1111 (chat 666) |
 | R5 | Astra 1 | on a narrow phone "Done" of Edit presets pressed twice quickly deletes the event | **real, pressed on both builds** (`event-foot-reads.mjs done`): at 320 wide Delete, from 360 to 402 Save (or Move…) takes the second tap; live the same with the calendar down, new with it up. **Mended,** red first: what came in the view's place takes nothing from the second tap (`useFootNoteGuard`), "Edit presets" twice too |
-| R6 | Astra 2 | Off day picked, PH removed in Edit presets, Save: saved as No Leave | **real, older, the same on live; mended,** red first: the wrong kind is saved unsaid (OIL). The preset picked is followed by its name as the list changes, by Undo too |
+| R6 | Astra 2 | Off day picked, PH removed in Edit presets, Save: saved as No Leave | **real, older, the same on live:** the wrong kind is saved unsaid (OIL). A cure and a redesign both fell short (rounds 2 and 3): taken out, filed whole as [EVENT-PICKED-PRESET] |
 | R7 | Astra 3 | an arrow key puts the calendar's cursor behind the foot | R3 again |
 | R8 | Astra 4 | the window made narrower: a line more under a words' box already at its tallest, the refusal out of sight | **real, new; mended,** red first (hidden at 350 x 270) |
 | R9 | Astra, to check | the title's kept room is November's; May may be wider | **real:** May 2 px wider in six letter shapes, both engines. **Mended,** red first |
@@ -107,12 +107,14 @@ Finds counted apart: the Opus 4 (2 tests missing, 1 known, 1 ruled and in anothe
 
 | # | Reader | Find | Disposed of |
 |---|---|---|---|
-| S1 | both | R6's mend falls short: "Reset to standard" with four presets, or its Undo, puts another preset in the picked one's place, and Save writes it | **real: the mend failed once, so a fresh Fable found the cause and redesigned it** (D4340; `../superpowers/plans/2026-12-31-event-picked-preset-design.md`): what is lit is settled as the list changes and carried by the preset itself, never its place. **Built,** S1 to S5, seven tests seen to fail first |
+| S1 | both | R6's mend falls short: "Reset to standard" with four presets, or its Undo, puts another preset in the picked one's place, and Save writes it | **real: the mend failed once, so a fresh Fable found the cause and redesigned it** (D4340; `../superpowers/plans/2026-12-31-event-picked-preset-design.md`): what is lit is settled as the list changes and carried by the preset itself, never its place. Built, read, and taken out again (round 3) |
 | S2 | Astra | a preset lit by the name typed over an earlier press: renamed, the earlier press comes back and is saved | with S1 |
 | S3 | both | "Discard what you typed?" compares places too: two boxes changed close with no question | with S1 |
 | S4 | Opus | the picked preset removed under a name of its own: the kind goes | with S1: the kind stays, under "Other…", as on an event already saved. **The agent's reading, to be told to him** |
 | S5 | both | "Edit presets" and "‹" are one button to the page's drawing, so a second tap slipping on to "‹" goes back | with S1 |
 | S6 | both | the D2030 test pressed no preset; the narrower test read before the next frame | both tightened, passing |
+
+**Round 3, the redesign alone,** on `2cc5fc22e3`, blind: a fresh Opus (`D:/raptor-work/678/readers/report-opus3.md`) and a fresh Astra (`report-astra3.md` beside it). The redesign fell short on other roads (a note saved as a public holiday). **So S1 to S4 are taken out of this change:** the event window's pick is again word for word the live version's, no better and no worse, and the fault is a job of its own, [EVENT-PICKED-PRESET], for two fresh designs (D4597). S5's keys stay, S6's tests too.
 
 **`main` came in** (`3fc8b80e2a`; pull request 1112, the calendar's arrow keys): R3 and R7 are cured by it, here too: a new browser test walks the arrows in a window 440 low, every date seen, Enter taking the one seen. `eventfoot-leavewar.spec.ts` 28 passed, `calendar-keys.spec.ts` 19.
 
