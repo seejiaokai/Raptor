@@ -9303,6 +9303,13 @@ The Inputs / SANS redesign, plan §3.4. `ui/DaysWindow.tsx`, on the windows shel
   is plain ink (L17, L11); in the lists the keyboard's place is a ring over that list, and the title's ring goes round its
   words (L13). **On a phone the card's first line names its box** — "FROM", "UNTIL", "DONE ON" (L9; `cardName` where the
   box's spoken name is longer). Pinned by `ui/datecal.test.tsx`, `ui/datebox.test.tsx`, `ui/datecal-look.test.ts`.
+  **What a key moves the cursor to is scrolled whole into sight** ([CALENDAR-KEYS-UNSEEN], 30 Dec 26; `ui/sight.ts`), in every
+  window that holds the calendar: a date, a list (its chosen row, where the list is taller than the room), the title, and what
+  Tab goes to from anywhere in the same form; above the buttons and what is said over them, below a stuck title or the top bar.
+  Where not even a row fits, the date's number stands in the middle of what shows (his D4748). Only a key does it: a press, a
+  message, a wheel and typing move nothing (his D4741), a card opened by the mouse stands at its top, and while a press is down
+  on the calendar a held key's repeats do nothing, or the form would move under the button. A message that comes after Enter may
+  cover the date until the next key. Pinned by `ui/sight.test.ts` and `e2e/calendar-keys.spec.ts`.
   **A sideways finger on its dates turns its month too (D800, 13 Oct 26)** — the Calendar window's own gesture
   (`ui/sideswipe.ts`), wherever the calendar is drawn; a swipe that begins on a date picks nothing; the lists scroll and
   are not swiped.
