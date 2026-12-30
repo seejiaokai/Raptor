@@ -643,7 +643,7 @@ describe('no news of the OIL is dropped: every ending has its place, every answe
     save('saber', { start: SAT, end: SAT2 }, { [SAT]: 1, [SUN]: 1, [SAT2]: 1 })
     expect(three(), 'only his own had stopped').toEqual([[`${run}, so it earns OIL again, OIL answered: Yes · Saber`], [`${run}, OIL answered: Yes · Saber`], [`${run}, OIL answered: Yes · Saber`]])
   })
-  it('…the same with the second question that waits for him switched over (OIL_OPEN): a kept answer that earns again is enough either way', () => {
+  it('…the same with the second switch of OIL_OPEN the other way: a kept answer that earns again is enough either way', () => {
     OIL_OPEN.keptYesOnly = false
     try {
       stopped(5, () => {
@@ -651,6 +651,21 @@ describe('no news of the OIL is dropped: every ending has its place, every answe
         expect(three()).toEqual(same('Now Sun 19 Jul – Sat 25 Jul, so it earns OIL again, OIL answered: Yes · Saber'))
       })
     } finally { OIL_OPEN.keptYesOnly = true }
+  })
+  it('a Yes that earned nobody ends by the very move that brings back one switched on alone under a kept No: as built the ending, to all; the first switch of OIL_OPEN the other way, "again" to him and whoever filed it, the ending to the others', () => {
+    const none = 'Now Sat 18 Jul, which earns no OIL · Saber', again = 'Now Sat 18 Jul, so it earns OIL again · Saber'
+    /** what Hex, Outlaw, Tally and Ranger, who filed it, read of the move back */
+    const back = (): string[][] => {
+      duty({ [SAT]: 0 }, DUTY, [HEX, OUTLAW, TALLY]); tapOn(5, HEX); expect(people(), 'the premise: he alone is on').toEqual(['allow'])
+      stopped(6, () => {
+        save('saber', { start: SUN }, { [SUN]: 0.5 }); expect(told(HEX), 'the premise: a Yes that earns him nothing').toEqual(['OIL answer changed to Yes, but now Sun 19 Jul, which earns no OIL · Saber'])
+        expect(oilGate({ ...draftOf(the()), start: SAT }, the(), [HEX, OUTLAW, TALLY]).kind, 'the premise: nothing is asked').toBe('none'); save('saber', { start: SAT })
+      })
+      expect(the().oil, 'the premise: the No stands').toEqual({ [SAT]: 0, [SUN]: 0.5 }); return [told(HEX), told(OUTLAW), told(TALLY), told(RANGER)]
+    }
+    expect(back()).toEqual([[none], [none], [none], [none]])
+    OIL_OPEN.endedYesToAll = false
+    try { expect(back()).toEqual([[again], [none], [none], [again]]) } finally { OIL_OPEN.endedYesToAll = true }
   })
   it('the same No, or the same Yes, given for a day it did not ask about: told, to those in it and whoever filed it (D4762)', () => {
     for (const [v, w] of [[0, 'No'], [0.5, 'Yes']] as const) {
@@ -691,6 +706,12 @@ describe('no news of the OIL is dropped: every ending has its place, every answe
     expect(read({ k: 'when', a: SUN, b: SUN, noil: true }, { k: 'oil', v: 'y' })).toBe('Now Sun 19 Jul, which earns no OIL, OIL answer changed to Yes')
     expect(read({ k: 'when', a: SAT, b: SUN, oil: 'again' }, { k: 'oil', v: 'n', first: true })).toBe('Now Sat 18 Jul – Sun 19 Jul, so it earns OIL again, OIL answered: No')
     expect(read({ k: 'when', a: SUN, b: SUN }, { k: 'add', who: [TALLY] }, { k: 'rem', who: [HEX] }), 'a line that tells nothing of the OIL keeps its two things and its count (D2521)').toBe('Now Sun 19 Jul, Tally added, and 1 more change')
+  })
+  it('whether it stands is not counted on a line that tells of the OIL, cancelled and taken off the programme too, though no save writes the OIL beside those two today', () => {
+    const read = (...what: NoticePart[]): string => noticeWords({ id: 'n', to: HEX, by: null, at: 0, iid: 'x', name: 'Duty', day: SAT, what }).what
+    const when: NoticePart = { k: 'when', a: SUN, b: SUN }, oil: NoticePart = { k: 'oil', v: 'n' }
+    expect(read(when, oil, { k: 'cx', why: 'WX' }, { k: 'rmk' })).toBe('Now Sun 19 Jul, OIL answer changed to No, cancelled — WX, and 1 more change')
+    expect(read(when, oil, { k: 'off' }, { k: 'rmk' })).toBe('Now Sun 19 Jul, OIL answer changed to No, taken off the programme, and 1 more change')
   })
   it('a scheduler in the duty, or who only filed it, reads who was taken off beside a new date and an answer: someone he had added, or ALL AVAIL (D4663)', () => {
     for (const him of [[SABER], []]) for (const [off, w] of [[TALLY, 'Tally'], [AVAIL, 'ALL AVAIL']] as const) for (const [v, says] of [[0, 'OIL answer changed to No'], [0.5, 'OIL answered: Yes']] as const) {

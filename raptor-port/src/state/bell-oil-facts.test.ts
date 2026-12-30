@@ -132,8 +132,9 @@ describe('what a change did to each reader’s OIL (state/notices.ts oilFacts)',
   })
 })
 
-/* TWO QUESTIONS WAIT FOR HIM (the sheet's finds 20 and 23): each is one switch of OIL_OPEN, as built. Ask him before turning either */
-describe('the words picked (state/notices.ts oilSay, oilWords): the two that wait for his answer, both ways', () => {
+/* THE TWO SWITCHES OF OIL_OPEN (the plan, "What it does not do", questions 1 and 2; the sheet's finds 23 and 20), set as the bell was first
+   built. Ask him before turning either */
+describe('the words picked (state/notices.ts oilSay, oilWords): each switch of OIL_OPEN, both ways', () => {
   type Open = Partial<typeof OIL_OPEN>
   const line = (b: any, a: any, him: string, filer: boolean, given: string[], open?: Open): string[] =>
     oilWords(common(b, a, him, true), b, a, oilFacts(b, a, world(), new Set(given)), him, filer, open && { ...OIL_OPEN, ...open }).map(p => JSON.stringify(p))
