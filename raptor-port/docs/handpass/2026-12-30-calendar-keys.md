@@ -100,7 +100,7 @@ On copies of `6180d89252` (`main` in), blind to each other and to the walks; the
 **Cured the same evening, the change's own find (the sheet that ran too far):** only what sticks to the box's foot counts as its foot (`atFoot`, `src/ui/sight.ts`); a title that has not stuck yet is passed by, and where it then comes over the date the next look finds it. Red first: two unit forms (the date ended at 152 where 548 is asked) and both windows at 440 high (146 and 235 moved where at most 56 is asked). With the cure: 18 unit, 19 of 19 browser tests, build, lint, rulecheck green. Three comments put right.
 
 ## STOPPED again, 30 Dec, for his word (D4597): three places left
-A date the keys go to is still out of sight in three places, each the same on the live app: Approvals 700 wide or less with the note standing; Approvals scrolled sideways; one window laid over the form. The same kind of fault in the same piece, so not patched: put to him.
+A date the keys go to is still out of sight in three places, each the same on the live app: Approvals 700 wide or less with the note standing; Approvals scrolled sideways; one window laid over the form. The same kind of fault in the same piece, so not patched: put to him, `docs/superpowers/briefs/2026-12-30-calendar-keys-question.md`, A recommended (ship what is done, these three later).
 
 ## Break tests
 
