@@ -20,7 +20,7 @@ export const LEAST_LEFT = 74
 export function useEventFoot(said: RefObject<HTMLElement | null>, now: string, refused: boolean, shown: boolean): void {
   const tallest = useRef(0)
   const fitted = useRef(() => {})
-  const high = useRef(0)
+  const high = useRef('')
   const atEnd = useRef(refused)
   useLayoutEffect(() => { atEnd.current = refused })
   useLayoutEffect(() => {
@@ -40,8 +40,10 @@ export function useEventFoot(said: RefObject<HTMLElement | null>, now: string, r
       if (s.offsetHeight > tallest.current) tallest.current = s.offsetHeight
       put('--room', tallest.current)
       put('--foot', foot.offsetHeight + s.offsetHeight)
-      /* the window made shorter or taller under a refusal: it stays in sight */
-      if (s.clientHeight !== high.current) { high.current = s.clientHeight; if (atEnd.current) s.scrollTop = s.scrollHeight }
+      /* the window made shorter, taller or narrower under a refusal: it stays in sight. What the box holds is asked too: already at its tallest, it is
+         no taller for the line more that narrower words take (a blind read, 31 Dec 26) */
+      const tall = `${s.clientHeight} ${s.scrollHeight}`
+      if (tall !== high.current) { high.current = tall; if (atEnd.current) s.scrollTop = s.scrollHeight }
     }
     fit()   // before the first paint
     fitted.current = fit

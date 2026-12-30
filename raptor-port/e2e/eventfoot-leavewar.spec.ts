@@ -46,7 +46,7 @@ const tops = (page: Page, ids: string[]) => page.evaluate(ids => ids.map(id => d
 const moved = (a: number[], b: number[]) => a.map((v, k) => (Math.abs(v - b[k]!) < 1 ? 0 : Math.round(b[k]! - v)))
 const still = (n: number) => Array<number>(n).fill(0)
 /* how far the words stand from the buttons' row under them */
-const gapUnder = (page: Page, id: string) => page.evaluate(id => Math.round(document.querySelector('.evactions')!.getBoundingClientRect().top - document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect().bottom), id)
+const gapUnder = (page: Page, id: string) => page.evaluate(id => Math.round(document.querySelector('.evactions')!.getBoundingClientRect().top - document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect().bottom) || 0, id)
 const swipeTo = (page: Page, y: number) => page.evaluate(([id, y]) => { document.querySelector(`[data-testid="${id}"]`)!.scrollTop = y as number }, [WIN, y] as const)
 /* brought up by the window's own scroll, as a swipe brings it: can its middle be pressed somewhere on the way? */
 const reached = (page: Page, id: string) => page.evaluate(([win, id]) => {
@@ -173,6 +173,69 @@ test('a phone on its side with little room: a refusal stays under the green word
   await page.setViewportSize({ width: 874, height: 280 }); await told('the window made shorter under it')
   /* the event's own view drawn anew: its words' box starts at its first line unless told again (31 Dec 26, seen to fail first) */
   await press(tid('event-edit-types')); await press(tid('types-done')); await told('its presets opened and closed')
+})
+
+/* the blind reads' (31 Dec 26), each seen to fail first: narrower, the green words took one more line under a words' box already at its tallest, whose size told
+   nothing, and the refusal went below it */
+test('a phone on its side with little room, the window made narrower: the words take more lines and the refusal is still in sight', async ({ page }) => {
+  test.skip(!isPhone(), 'a phone held sideways')
+  await page.setViewportSize({ width: 600, height: 270 })
+  await ready(page)
+  const tid = tidOf(page)
+  await opens(page, tid('event-0-2026-01-13')); await press(tid(PH)); await tid('event-short').fill('#')
+  await press(tid('event-scope-range')); await press(tid('event-day-2026-01-15')); await press(tid('event-apply'))
+  await expect(tid('event-problem')).toBeVisible()
+  const size = () => page.evaluate(() => { const s = document.querySelector('.evsaid')!; return [s.clientHeight, s.scrollHeight] as const })
+  let grew = 0, was = await size()
+  for (let width = 590; width >= 320; width -= 10) {
+    await page.setViewportSize({ width, height: 270 })
+    const now = await size()
+    if (now[0] === was[0] && now[1] > was[1] && now[1] > now[0]) grew++
+    was = now
+    expect([await seen(page, ['event-problem', 'event-apply']), await gapUnder(page, 'event-problem')], `${width} wide`).toEqual([all(['event-problem', 'event-apply']), 0])
+  }
+  expect(grew, 'a line more in a box no taller').toBeGreaterThan(0)
+})
+/* "Done" stands where Save, Move… and Delete come: on a phone 320 wide pressed twice quickly it deleted the event, on his it saved and closed the window */
+test('"Done" of the presets pressed twice quickly deletes and saves nothing; "Edit presets" twice leaves the presets up', async ({ page }) => {
+  test.skip(!isPhone(), 'a finger')
+  await page.setViewportSize({ width: 320, height: 700 })
+  await ready(page)
+  const tid = tidOf(page)
+  await opens(page, tid('event-0-2026-01-20')); await tid('event-text').fill('Polling Day'); await press(tid('event-tag-work'))
+  await press(tid('event-scope-range')); await swipeTo(page, 9999); await press(tid('event-day-2026-01-22')); await press(tid('event-apply'))
+  await expect(tid(WIN)).toHaveCount(0)
+  const bar = tid('event-band-0-2026-01-20'), box = async (id: string) => (await tid(id).boundingBox())!
+  const twice = async (x: number, y: number) => { await page.waitForTimeout(650); await page.touchscreen.tap(x, y); await page.waitForTimeout(120); await page.touchscreen.tap(x, y); await page.waitForTimeout(400) }
+  for (const on of ['event-delete', 'event-apply']) {
+    await press(bar); await opens(page, tid('event-peek-edit'))
+    const under = await box(on), open = await box('event-edit-types')
+    await twice(open.x + open.width / 2, open.y + open.height / 2)
+    await expect(tid('event-types-sheet'), 'Edit presets twice').toBeVisible()
+    const done = await box('types-done'), l = Math.max(done.x, under.x), r = Math.min(done.x + done.width, under.x + under.width)
+    expect(r - l, `Done over ${on}`).toBeGreaterThan(4)
+    await twice((l + r) / 2, done.y + done.height / 2)
+    await expect(tid(WIN), `Done twice over ${on}`).toBeVisible()
+    await expect(bar).toHaveCount(1)
+    await page.waitForTimeout(650); await press(tid('event-cancel')); await expect(tid(WIN)).toHaveCount(0)
+  }
+  await press(bar); await opens(page, tid('event-peek-edit')); await press(tid('event-edit-types')); await page.waitForTimeout(650); await press(tid('types-done'))
+  await page.waitForTimeout(650); await press(tid('event-delete'))
+  await expect(bar, 'Delete pressed for itself').toHaveCount(0)
+})
+/* its room was kept for November; May is some 2 px wider in every letter shape tried */
+test('with the calendar up the title keeps the room of its widest dates, whatever the month', async ({ page }) => {
+  await ready(page)
+  const tid = tidOf(page)
+  await opens(page, tid('event-0-2026-01-20')); await press(tid('event-scope-range'))
+  const wide = await page.evaluate(() => {
+    const box = document.querySelector<HTMLElement>('.bidsheet-hd .evdt')!, words = box.firstElementChild!, own = words.textContent, w = () => +box.getBoundingClientRect().width.toFixed(1)
+    const least = w()
+    const out = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'].map(m => { words.textContent = `28 ${m} 26 – 28 ${m} 26`; return `${m} ${w() > least ? 'wider' : 'fits'}` })
+    words.textContent = own
+    return out.filter(x => x.endsWith('wider'))
+  })
+  expect(wide).toEqual([])
 })
 
 test('a phone\'s keys up: Save and the words just above them, the box typed in in sight; on its side, where both do not fit, the box', async ({ page }) => {

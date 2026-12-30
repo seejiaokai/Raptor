@@ -77,6 +77,8 @@ Each find pressed again by the host on this PC, on this branch's build and on th
 **The mends walked again:** walker h, a fresh Opus on this PC, 2.33 to 2.56 am, 31 Dec 26, on this branch's build after the mends (`index-BqYMy8Eo.js`), thinking=high, its order cleared as V-5fc7a38f: 7 of 7 pressed, 445 pictures (`D:/raptor-work/678/walks/2026-12-31-event-foot-h/`), `parts/2026-12-30-event-foot-walk-h.md`. H1 to H3 and H5 to H7 pass.
 H4: a tap about 6 px off Save presses Save. **Not a fault:** the browsers' own help for a near miss, the same beside any button, the aim was Save and Undo takes it back; the order asked more than was promised, and the code's note is put right. Its note, to show him: on a phone the title strip takes two lines with the calendar up.
 
+**After the reads' mends** the host's script pressed "Done" twice at eight sizes on this build and the live one (`D:/raptor-work/678/reads-new.txt`, `reads-live.txt`); the mended build: see §8's second round.
+
 ## 7. The drawing beside the build
 His approved drawings of 29 Dec (`win-p700-a`, `win-p874-a`, `win-p874-a-quiet`, `win-desk-a`, `win-desk-a-quiet`) laid over the build at 402 x 700, 402 x 874 and 1536 x 864 (`D:/raptor-work/677/pairs.py`; the pairs `D:/raptor-work/677/look/pair-*.png`): the words, the line over them, Save, the
 kept space and every date stand on the drawing's own pixels. What differs: the drawing's day (the 15th, ringed) and its yellow marker; and
@@ -92,7 +94,14 @@ Round 1, 31 Dec 26, on `628ba6e9fa`, blind, side by side: Astra (gpt-6.3-astra, 
 | R2 | Opus 2 | jsdom has no ResizeObserver, so "no press scrolls the window" and the keys cases never run `eventfoot.ts` | **added,** in a real browser: "D2030: the keys up and Name still the box typed in…", each press made without taking the keys, as an iPhone's button does; seen failing with a press made to bring Name back. The two unit files' heads now say what they cannot see |
 | R3 | Opus 3 | on a computer the arrow keys take the calendar's cursor to a date behind the foot | known: [CALENDAR-KEYS-UNSEEN], one design for every form, a first cure of this kind tried and taken out; the plan, the style and `ui-contracts.md` now say Tab only |
 | R4 | Opus 4 | a double tap on "Edit" in the event's small box may meet Delete in the window it opens (not measured) | his D4790, built in pull request 1111 (chat 666) |
+| R5 | Astra 1 | on a narrow phone "Done" of Edit presets pressed twice quickly deletes the event | **real, pressed on both builds** (`event-foot-reads.mjs done`): at 320 wide Delete, from 360 to 402 Save (or Move…) takes the second tap; live the same with the calendar down, new with it up. **Mended,** red first: what came in the view's place takes nothing from the second tap (`useFootNoteGuard`), "Edit presets" twice too |
+| R6 | Astra 2 | Off day picked, PH removed in Edit presets, Save: saved as No Leave | **real, older, the same on live; mended,** red first: the wrong kind is saved unsaid (OIL). The preset picked is followed by its name as the list changes, by Undo too |
+| R7 | Astra 3 | an arrow key puts the calendar's cursor behind the foot | R3 again |
+| R8 | Astra 4 | the window made narrower: a line more under a words' box already at its tallest, the refusal out of sight | **real, new; mended,** red first (hidden at 350 x 270) |
+| R9 | Astra, to check | the title's kept room is November's; May may be wider | **real:** May 2 px wider in six letter shapes, both engines. **Mended,** red first |
 | - | Opus, tidiness | "no script scrolls the window" still said in `eventfoot.ts`, `eventsheet-keys.test.tsx`, `file-map.md`; the space's reason told three times; `atOneMoment` left over in `doubletap.test.tsx` | the first put right; the rest left |
+
+Finds counted apart: the Opus 4 (2 tests missing, 1 known, 1 ruled and in another branch); Astra 4 and a check of its own (4 real, 1 known). Met by both: the arrow keys, the kept space with the calendar down, the stale words. **Why the walk missed them:** R5, no scenario pressed a button twice where one view takes the other's place in one window; R6, none removed a preset above the one picked; R8, sizes were changed in height and by turning, never narrower alone.
 
 ## 9. Not walked, and why
 - **A real iPhone.** The keys were a stand-in for a phone's own (the room above them set by hand), in the iPhone's engine and in Chrome. His look on his phone is the first with real ones.

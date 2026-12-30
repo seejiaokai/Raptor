@@ -72,6 +72,7 @@ import { outOfDateSaid } from '../../ui/oilday'
 import { holidayOutOfDate } from '../sync'
 import { shortSpan } from './dates'
 import { useEventFoot } from './eventfoot'
+import { useFootNoteGuard } from './gridguard'
 import { useVersion } from './useStore'
 import './eventsheet.css'
 
@@ -111,6 +112,11 @@ const presetOf = (defs: EventDef[], text: string, kind: EventKind | null): numbe
   defs.findIndex(d => defKey(d.name) === defKey(text) && d.kind === kind)
 const presetNamed = (defs: EventDef[], text: string): number =>
   (defKey(text) ? defs.findIndex(d => defKey(d.name) === defKey(text)) : -1)
+/* the place `i` held in `was`, in the list as it is now: by its name, or, renamed where it stands, the same place; gone, none */
+const presetAfter = (was: EventDef[], now: EventDef[], i: number): number | null => {
+  const at = was[i] ? presetNamed(now, was[i]!.name) : -1
+  return at >= 0 ? at : now.length === was.length ? i : null
+}
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function, react-doctor/no-giant-component -- the event window and its presets view share one draft (name, kind, days, scope); split, its hooks and the order its effects run in would move
 export function EventSheet({ line, date, to, fresh = false, presets = false, run = false, onClose, onMove, onSaved }: {
@@ -164,6 +170,9 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     fresh ? null : band ? { from: band.from, to: band.to } : { from: date, to: to ?? date },
   )
   const [view, setView] = useState<'event' | 'types'>(presets ? 'types' : 'event')
+  /* ONE VIEW COME IN THE OTHER'S PLACE at a press: "Done" stands where Save and Delete come, so pressed twice quickly it saved, or deleted, the event
+     (a blind read, 31 Dec 26). What came takes nothing from the second tap (gridguard.ts); to the grid it is one window, so it is told here */
+  useFootNoteGuard(view)
   const [problem, setProblem] = useState('')
   /* THE PRESETS' WAY BACK — to the event, or, opened from the Events list's "Edit presets", to the list (the code read's
      R3 and its fix read, 29 Oct 26). A name or short form is saved as its box loses focus, and the press that leaves is
@@ -252,6 +261,13 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     return presetOf(defs, orig.text, orig.kind ?? classifyEvent(defs, orig.text)) >= 0 ? null : 'other'
   })
   const [otherKind, setOtherKind] = useState<EventKind | null>(() => (orig ? (orig.kind ?? classifyEvent(defs, orig.text)) : null))
+  /* THE PRESET HE PICKED STAYS THE ONE PICKED as the list changes under it, in "Edit presets" or by Undo: held as a place alone, Off day picked and PH then
+     removed was saved as No Leave (a blind read, 31 Dec 26) */
+  const [listed, setListed] = useState(defs)
+  if (listed !== defs) {
+    setListed(defs)
+    if (typeof pressed === 'number') setPressed(presetAfter(listed, defs, pressed))
+  }
   const named = presetNamed(defs, text)
   const pick: number | 'other' | null =
     pressed === 'other' && otherKind !== null ? 'other'

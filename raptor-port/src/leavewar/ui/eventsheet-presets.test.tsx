@@ -11,13 +11,13 @@
      B — "Note" is "no tag", and no tag is NOT no kind: a name that matches a preset IS that preset.
    (The writers themselves — one command, one Undo step, the short form through a move — are ../eventshort-store.test.ts.) */
 import { describe, expect, it, beforeEach, afterEach } from 'vitest'
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { Matrix } from './Matrix'
-import { addEventBand, addEventType, getState, initStore, removeEventType, setDayEvent, setRole, updateEventType } from '../state/store'
+import { addEventBand, addEventType, getState, initStore, lwHistInit, lwUndo, removeEventType, setDayEvent, setRole, updateEventType } from '../state/store'
 import { memoryBackend } from '../state/storage'
 import { dayEventShort, isNonWorkingDay, SHORT_RULE } from '../engine'
 
-beforeEach(() => { initStore(memoryBackend()); setRole('admin') })
+beforeEach(() => { initStore(memoryBackend()); lwHistInit(); setRole('admin') })
 afterEach(cleanup)
 
 const D = '2026-05-12'   // a Tuesday, clear of the demo year's holidays
@@ -264,6 +264,19 @@ describe('"Edit presets"', () => {
     expect(getState().eventDefs.at(-1)).toEqual({ name: 'National Day', kind: 'off', short: 'NAT' })
     press('types-reset')
     expect(getState().eventDefs.map(d => d.short)).toEqual(['PH', 'OFF', 'NL', 'SC'])
+  })
+  /* the pick was a place in the list: PH removed, Off day picked before it saved as No Leave (a blind read, 31 Dec 26) */
+  it('the preset picked stays the one picked when one above it is removed, and back again by Undo; removed itself, nothing is picked', () => {
+    open(); press('event-quick-1'); press('event-edit-types'); press('evtype-del-0'); press('types-done')
+    expect([lit('event-quick-0'), lit('event-quick-1'), val('event-short')]).toEqual([true, false, 'OFF'])
+    act(() => { lwUndo() })
+    expect([lit('event-quick-0'), lit('event-quick-1'), val('event-short')]).toEqual([false, true, 'OFF'])
+    press('event-edit-types'); type('evtype-name-1', 'Stand down'); fireEvent.blur(el('evtype-name-1')); press('types-done')
+    expect(lit('event-quick-1')).toBe(true)
+    press('event-edit-types'); press('evtype-del-1'); press('types-done')
+    expect([0, 1, 2].map(i => lit(`event-quick-${i}`))).toEqual([false, false, false])
+    press('event-quick-1'); press('event-edit-types'); press('evtype-del-0'); press('types-done'); save()
+    expect([three()[0], getState().eventDefs[0]!.name]).toEqual(['No Leave', 'No Leave'])
   })
   it('a preset changed there is the preset the first view offers', () => {
     open(); press('event-edit-types')
