@@ -20,17 +20,6 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
-<!-- now:claude/changes-list-669 -->
-### CHAT 675 (after 672) — the calendar's keys (1112) and the list of changes (1110), both on his "merge live" of 31 Dec 26 — written 31 Dec 26, 03:20 — verify before use
-- **His words, 31 Dec 26:** "A merge live": the list ships as it is, its one rare move later; both jobs go live. A go-ahead, no ruling. 1112 merged 03:11 (`3aed9d09f0`). 1110 merges on the same word once its check with `main` in is green; then the live check (`live-check.mjs`).
-- **The sheets:** `raptor-port/docs/handpass/2026-12-30-calendar-keys.md`, `2026-12-30-changes-list-place.md`. Both items are in the archive; what is left is small and filed: [CALENDAR-KEYS-LEADS], [CHANGES-LIST-LEFT], [TWO-OWN-CALENDARS], [CALENDAR-CUT-LOW-WINDOW].
-- **Waiting for his look, no hurry:** the drawings of 30 Dec 26, https://claude.ai/artifact/JMyY7G6obsRtzPgbLwtpQ1 ([PH-MOVE-IMPORT-WARNS], [HOLIDAY-SIDEWAYS-MORE]); [PH-PUBLISH-AGAIN-BELL] is answered, to build. D4830 and D4831 are recorded; D4832 to D4839 were kept for these jobs and are free.
-- **For chat 653 (pull request 1088):** in `ChangesWindow.tsx` left as they were: the import from `./changesmodel`, `EntryLine`'s `who`, `anyDots`, the `cw-ghname` heading; `changesmodel.ts`, `changesjump.ts`, `pendlist.ts` untouched.
-- **Clean-up once both are live** (codex-guide, step 6), written results kept: `D:/raptor-work/672/list`, `read-keys-a`, `read-keys-o`; `D:/raptor-work/675/read-list-a`, `read-keys-a`, `read-keys-o`, and the walks' app builds.
-- **Rulings:** none new · **Not checked:** a real iPhone, a real Mac · **Reads owed:** none · **Work files:** `D:/raptor-work/675/`, `672/`, `669/` · **Next chat number:** 676 or the next free one by the live titles (D1744) · **Model:** Opus 5.6, high
-- **Opening line:** Chat 676, from 675 (a hint: take the next free number by the live chat titles). First list the live chats (`ListAgents`) and say where you are: `git branch --show-current`, `git status --short --untracked-files=no`, level with `origin/main` or not. If chat 675 is live, message it first. Read `HANDOFF.md`, the `claude/changes-list-669` block under `## Now`. If pull request 1110 is not merged, finish it from there: my "merge live" of 31 Dec 26 covers it. If it is, run its live check and the clean-up, then archive chat 675 once nothing is left only in its folder, `D:/raptor-work/chats/Raptor/objective-hopper-cf647f`, and tell me what you recommend next.
-<!-- /now -->
-
 <!-- now:claude/holiday-warning-623 -->
 ### CHAT 660 (after 652, 651, 639, 636, 633, 623) — the holiday warning, pull request 1092: the layout redesigned, his D4748 built; a short walk and the reads next — written 30 Dec 26, 03:05 (every walk and read done; the chat compacted at about 02:08) — verify before use
 - **30 Dec 26, 02:30 to 02:46, his words:** "Tell all chats except database chat overnight 12" (told to chats 653, 658, 666, 667 and 668, not 657; no "merge live", no "auto merge live"); "Handed off jobs 2-4. U continue job 1 here"; "Ohh wait this is only job 1 disregard", "No need overnight". **So chat 660 does one job, as an ordinary one: pull request 1092 ready for his look.** Chat 669 holds the holiday drawings, [CALENDAR-KEYS-UNSEEN] and, if 653 agrees, [CHANGES-LIST-JUMPS].
