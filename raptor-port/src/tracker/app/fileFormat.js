@@ -178,15 +178,100 @@ function checkCharts(c, version, otherCat) {
   for (const [name, events] of Object.entries(c.syllabi || {})) {
     if (!Array.isArray(events))
       throw new Error('The “' + name + '” chart in that file is damaged, so it has not been opened.');
+    /* IMPORT's door on the one rule below (eventFault). Refused, as before: an event with no usable code, and
+       prerequisites that are no list of codes — nothing can be filed under them. Taken as it came: a code twice (a
+       backup made from a chart that holds one must still come back whole) and a 'field' fault (a label or a number
+       typed as a list or a record), which the opening door puts right each time the chart is read (openable). */
     for (const e of events) {
-      if (!isPlainObject(e) || typeof e.id !== 'string' || !e.id)
+      const what = eventFault(e);
+      if (what === 'code')
         throw new Error('The “' + name + '” chart in that file has an event with no name, so it has not been opened.');
-      if (e.prereqs != null && (!Array.isArray(e.prereqs) || e.prereqs.some(p => typeof p !== 'string')))
+      if (what === 'prereqs')
         throw new Error('The “' + name + '” chart in that file lists a bad prerequisite on ' + e.id + ', so it has not been opened.');
     }
     const bad = firstCycle(events);
     if (bad) throw new Error('The “' + name + '” chart in that file runs in a circle (' + bad + '), so it has not been opened.');
   }
+}
+
+/* ============ WHAT A SOUND CHART IS — said once, here ([TRK-EVENTS-LIST-UNCHECKED], 30 Dec 26) ============
+   The drawing, the grading and every window read a chart's events as this, and nothing checked it in one place: each
+   door had its own partial test, so a list one door took blanked the app at the next drawing. The rule:
+     - a list of plain records, each with a CODE: text, not empty;
+     - `prereqs`: a list of codes (left out or null means none);
+     - `label`, if given: text. `type`, `num`, `seq`: plain values (text, a number, true/false, nothing) — the app
+       prints them and sorts by them, and a list or a record there cannot be printed;
+     - no code twice: marks are filed under the code, so two events would share one mark (D124);
+     - no event that waits for itself, alone or round a circle.
+   A code is also never one of the words every table in the browser already carries ("constructor", "toString"…):
+   the app looks codes up in plain tables, where such a word finds the browser's own entry instead of an event.
+   THREE DOORS let a chart in, and each asks here:
+     Edit events (core.js saveSylText) — chartFault: refuses, before anything changes;
+     Import (checkCharts above) — eventFault and firstCycle: refuses what cannot be filed, takes the rest;
+     a stored chart being opened (core.js sylSource) — openable: never refuses, the app must open so it can be mended. */
+const isName = c => typeof c === 'string' && !(c in Object.prototype);
+const isCode = c => isName(c) && c !== '';
+const isPlainValue = v => v == null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean';
+const PLAIN_FIELDS = ['type', 'num', 'seq'];
+
+/* What is wrong with ONE event taken alone — 'code', 'prereqs' or 'field' — or null. */
+export function eventFault(e) {
+  if (!isPlainObject(e) || !isCode(e.id)) return 'code';
+  if (e.prereqs != null && (!Array.isArray(e.prereqs) || !e.prereqs.every(isName))) return 'prereqs';
+  if ((e.label != null && typeof e.label !== 'string') || PLAIN_FIELDS.some(f => !isPlainValue(e[f]))) return 'field';
+  return null;
+}
+
+/* What is wrong with a whole chart, or null: the first event at fault in list order — its own shape, then `more`
+   (a door's own extra demand on an event: Edit events asks for a type), then a code met earlier, then itself among
+   its prerequisites — and, once every event is sound, a circle, told at the first event of it. `at` is the event's
+   place in the list. */
+export function chartFault(events, more) {
+  if (!Array.isArray(events)) return { what: 'list' };
+  const seen = new Set();
+  for (let at = 0; at < events.length; at++) {
+    const e = events[at];
+    const what = eventFault(e) || (more && more(e)) || (seen.has(e.id) ? 'twice' : (e.prereqs || []).includes(e.id) ? 'own' : null);
+    if (what) return { what, at, id: isPlainObject(e) && isCode(e.id) ? e.id : null };
+    seen.add(e.id);
+  }
+  const loop = firstCycle(events);
+  return loop ? { what: 'loop', at: events.findIndex(e => loop.startsWith(e.id + ' → ')), loop } : null;
+}
+
+/* A STORED chart as the app may open it. This door cannot refuse: a chart that will not draw leaves no way to reach
+   Edit events and mend it. So what has only one meaning is put right — prerequisites left out are none, one code
+   without its brackets is a list of that code, a number for a label is its text — and what has none is left out of
+   the copy in hand: a record with no usable code, a prerequisite that is no code, a label or a number that is a list
+   or a record. The store is not written here; it changes when he next saves the chart. A code twice and a circle are
+   left as they are: the drawing copes with both, nothing says which event or link he meant to keep, and Edit events
+   refuses the next Save there until he has chosen. A sound chart comes back as the very list given: same bytes. */
+export function openable(events) {
+  if (!Array.isArray(events)) return [];
+  const sound = e => eventFault(e) === null && Array.isArray(e.prereqs);
+  if (events.every(sound)) return events;
+  return events.filter(e => isPlainObject(e) && isCode(e.id)).map(e => {
+    if (sound(e)) return e;
+    const c = { ...e };
+    c.prereqs = Array.isArray(e.prereqs) ? e.prereqs.filter(isName) : (isCode(e.prereqs) ? [e.prereqs] : []);
+    if (typeof c.label === 'number') c.label = String(c.label);
+    else if (c.label != null && typeof c.label !== 'string') delete c.label;
+    for (const f of PLAIN_FIELDS) if (!isPlainValue(c[f])) delete c[f];
+    return c;
+  });
+}
+
+/* The bare numbers in a typed list that the browser does not give back as typed: 1.10 reads as 1.1, 1.0 as 1, a
+   17-digit number as its neighbour. A code typed so would become another code and leave its marks behind (D124), and
+   once the text is read the spelling is gone — so it is looked for in the text itself. Text in quotes is passed over
+   by the first half of the pattern; the list has already been read as JSON, so every other number is found whole. */
+export function respeltNumbers(text) {
+  const out = new Set();
+  for (const m of String(text).matchAll(/"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g)) {
+    const t = m[0];
+    if (t[0] !== '"' && String(Number(t)) !== t) out.add(Number(t));
+  }
+  return out;
 }
 
 /* A prerequisite loop makes the chart's own level-finder recurse until the

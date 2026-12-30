@@ -11859,7 +11859,16 @@ screen:
     middle and shuts the Tools set (the walk's c-F1/F5 and the re-walk's R2). Deleting a ball says its marks go at ✓ Save changes, and they
     do, in every course (D124), with the details typed on it (D130) and any
     student's "last worked" pointer to it; a deleted-but-unsaved code cannot be
-    re-added until the save (+ Add and 📋 Edit events alike). An IMPORT never
+    re-added until the save (+ Add and 📋 Edit events alike).
+    **What a readable chart is, said once** (`fileFormat.js` `eventFault`, `chartFault`, `openable`;
+    [TRK-EVENTS-LIST-UNCHECKED], 30 Dec 26): each event a record with a code (text, once, never a word every browser
+    table carries, as `constructor`); `prereqs` a list of codes, left out meaning none; a label text; type, number
+    and order plain values; nothing waiting for itself. **Edit events** refuses a list that is not one before anything
+    changes, in its one line "Event 1 needs id and type" (the place counted from 0), the window and its text staying; a bare
+    number the browser would respell (`1.10`) is refused as a code. **Import** refuses only what cannot be filed and
+    stores the rest as it came, one code twice included ([TRK-IMPORT-CODE-TWICE], his to decide). **A stored chart always
+    opens**, put right in the copy in hand, so it can be mended in Edit events. Pinned by `trk-chart-sound.test.ts`,
+    `trk-events-list.test.ts` and `trk-events-list-app.test.tsx`. An IMPORT never
     deletes a mark: a ball the imported chart lacks keeps its marks out of sight
     (D132). ↶ ↷ keep the chart's view. A lull period's × asks first;
     Copy to… has a Select all row.

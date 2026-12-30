@@ -1046,7 +1046,8 @@ him his place on 142's.
 
 ```
 charts   = { order: string[],
-             syllabi:  { name: event[] },        // event = { id, type, seq, prereqs: string[], phase, _b }
+             syllabi:  { name: event[] },        // event = { id, type, seq, prereqs: string[], phase, _b, label?, num? }
+             // prereqs may be left out or null in a file (none); what an event must hold: ui-contracts.md, "What a readable chart is"
              layouts:  { name: object },
              eventInfoBySyl: { sylId: { eventId: { name?, fmt?, hrs?, crew?, pre? } } },  // D126: each chart's OWN edits
              deleted: sylId[] }   // D127: a backup of EVERY chart names the built-ins deleted when written

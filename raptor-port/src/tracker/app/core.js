@@ -1535,7 +1535,11 @@ export function builtinOf(id) { return (isBuiltinSylId(id) && sylEntry(id)) ? id
    never as Object.prototype's (review CSID-REV-08). Resolve an override ONLY for
    a live catalogue entry, so a stale/orphan customDefs id (no entry) does not
    resurrect an identity the catalogue excludes (review CSID-B07). */
-function sylSource(id) { if (customDefs && has(customDefs, id) && sylEntry(id)) return customDefs[id]; const b = baseOf(id); return b ? SYLLABI[b] : null; }
+/* THE OPENING DOOR ([TRK-EVENTS-LIST-UNCHECKED]): every reader of a stored chart comes through here — the three loads,
+   Export, the "deleted and not saved yet" guards, ✓ Save changes — so here the stored list is made one the app can
+   draw (fileFormat.js openable). It never refuses: a chart that would not draw left no way to reach Edit events and
+   mend it. A sound chart comes back as the very list stored; the store itself is not written. */
+function sylSource(id) { if (customDefs && has(customDefs, id) && sylEntry(id)) return FMT.openable(customDefs[id]); const b = baseOf(id); return b ? SYLLABI[b] : null; }
 export function allSylIds() { return SYLS.map(e => e.id).filter(id => !isHidden(id)); }
 export function orderedSylIds() {
   const all = allSylIds(), allSet = new Set(all);
@@ -2732,8 +2736,11 @@ export function markHtml(s, id) {
 }
 /* Escapes for both text and attribute contexts: the result is interpolated into
    attribute values (e.g. data-id="…"), so quotes must be escaped too or a name
-   containing one breaks out and injects arbitrary attributes. */
-export function escapeId(s) { return (s + '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+   containing one breaks out and injects arbitrary attributes. A carriage return
+   is written as its number: the page reads a bare one as a line feed, so two
+   codes a line break apart came back from data-id as one, and a press on either
+   ball graded the same event ([TRK-EVENTS-LIST-UNCHECKED]). */
+export function escapeId(s) { return (s + '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/\r/g, '&#13;'); }
 
 /* annulus sector path (deg, clockwise, y-down) */
 function sector(cx, cy, rO, rI, a0, a1) {
@@ -6519,13 +6526,28 @@ export async function saveSylText(text) {
     if (!Array.isArray(arr)) throw new Error('Must be a JSON array');
     /* an event's code is TEXT, as Import requires: marks are filed under it, and a bare number (101 for "101") never matched
        its own marks, so deleting the event left them stored (D124) */
-    const code = x => typeof x === 'number' ? String(x) : x;
+    /* …but only a number the browser gives back as it was typed: 1.10 reads as 1.1 and a 17-digit number as its
+       neighbour, and that event would get another code and leave its marks behind. Such a number stays a number,
+       and the rule below refuses it ([TRK-EVENTS-LIST-UNCHECKED]) */
+    const respelt = FMT.respeltNumbers(text);
+    const code = x => typeof x === 'number' && !respelt.has(x) ? String(x) : x;
+    /* what has only one meaning is put right first, on this parsed copy: a number for a code, prerequisites left out
+       (none), a number for a label (its text, as for a code) */
     arr.forEach((e, i) => {
-      if (typeof e.id === 'number') e.id = code(e.id);
+      if (!e || typeof e !== 'object' || Array.isArray(e)) return;
+      e.id = code(e.id);
       if (Array.isArray(e.prereqs)) e.prereqs = e.prereqs.map(code);
-      if (!e.id || typeof e.id !== 'string' || !e.type) throw new Error('Event ' + i + ' needs id and type');
+      if (typeof e.label === 'number') e.label = String(e.label);
       e.phase = e.phase || 'Unphased'; e.seq = (e.seq != null) ? e.seq : i; e.prereqs = e.prereqs || [];
     });
+    /* THE GUARD RAIL (D2404): the list must be a sound chart — the one rule, fileFormat.js chartFault — before
+       anything changes. It used to be looked at for a code and a type only, so `"prereqs":"ST-01"` was put in place,
+       the window closed, and the drawing failed on every page from then on. A refusal here leaves the chart, the
+       store, ✓ Save changes, both Undo lists and the window with its text as they were. Every fault is told in the one
+       line this window has always had, with the event's place in the list: a new sentence here, even one another window
+       says, is drawn and shown to him first (D1625). */
+    const bad = FMT.chartFault(arr, e => e.type ? null : 'type');
+    if (bad) throw new Error('Event ' + bad.at + ' needs id and type');
     /* the same refusal as + Add (D124): a code deleted from this chart and not
        saved yet still has its marks filed, so putting it back through the list
        would bring them back with it (the two code reads, Fable F-B) */
