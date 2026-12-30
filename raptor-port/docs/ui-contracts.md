@@ -1521,7 +1521,7 @@ history).
   **The same list, drawn again under a reader, keeps the lines he is reading** (`[CHANGES-LIST-JUMPS]`, 30 Dec 26): the first line
   in sight whose item did not itself move stays where it stood on the screen, whatever came in, went or moved above it. An item
   moves when its newest change is another now (`data-last` on its group) and it passed one that stayed: so a line just changed goes
-  to the top and is never followed there. At the very top nothing is held and the newest shows; a heading folded or opened stays
+  to the top and is never followed there. At the very top (less than 12 px from it) nothing is held and the newest shows; how far the list is scrolled is asked of the box itself at each redraw, never of a copy; a heading folded or opened stays
   under the pointer; "To go out" is one string written anew, so its lines are known by their words and the first in sight that did not itself change stays. The browser's own scroll anchoring is off on this box
   (`20-changes-quals.css`, `overflow-anchor`), as it follows the line that moved. Pinned, in Chromium at a desktop's size and in
   WebKit at a phone's, by `e2e/changes-list-place.spec.ts`.

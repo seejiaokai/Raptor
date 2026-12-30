@@ -160,13 +160,15 @@ function useKeysStay(el: React.RefObject<HTMLDivElement | null>) {
 /* ANOTHER LIST STARTS AT ITS TOP; THE SAME LIST KEEPS THE LINES HE IS READING WHERE THEY STAND. The list's box is one box for
    every day, tab, view and grouping, so a new list stood where the last one was scrolled to, its newest changes out of sight (the
    walk of 25 Dec 26, scenario 12): `list` names what is listed, and when that changes the box goes to its top. The phone's slim
-   bar takes the box away, so `place` — the window's, not the box's — puts the same list back where it was.
+   bar takes the box away and leaves this standing (`bar`), so it puts the same list back where it was.
    A redraw under the reader ([CHANGES-LIST-JUMPS], 30 Dec 26): a change to a line already listed sends that line to the top as
    the newest. The browser's own scroll anchoring, where there is any, followed it there, or let go and left the lines to slide
    down — so it is off (20-changes-quals.css) and the box does it, knowing which line moved. The places are read just before the
    page is changed, which is React's getSnapshotBeforeUpdate and so a class: the last redraw's would be stale, the window having
-   been scrolled, or made taller, since. At the very top nothing is held, so the newest shows. */
-type ListPlace = { list: string; top: number }
+   been scrolled, or made taller, since. At the very top nothing is held, so the newest shows.
+   HOW FAR IT IS SCROLLED IS ASKED OF THE BOX ITSELF, NEVER OF A COPY (a fresh design, 30 Dec 26, after the first build failed one of its own tests
+   on GitHub): the copy was written by the scroll event, which the browser sends with its next picture, so a change drawn before that read the list
+   as standing at its top and held nothing. */
 type Row = { e: Element; y: number; read: boolean; open: string | null }
 type Stood = { order: { g: Element; last: string | null }[]; seen: { g: Element; rows: Row[] }[]; out: { id: string; y: number }[] }
 /* less of a line than this in sight shows none of its words, so nobody is reading it: the top line's heading, scrolled away but
@@ -183,17 +185,17 @@ const waiting = (box: HTMLElement) => {
     return { e, id: nth + ' ' + words }
   }).reverse()
 }
-class ListBox extends Component<{ list: string; place: React.RefObject<ListPlace | null>; children: React.ReactNode }> {
+type ListProps = { list: string; bar?: boolean; children?: React.ReactNode }
+class ListBox extends Component<ListProps> {
   box = createRef<HTMLDivElement>()
-  componentDidMount() {
-    const { list, place } = this.props, box = this.box.current!, was = place.current
-    if (was && was.list === list && was.top > 0) { box.scrollTop = was.top; was.top = box.scrollTop }
-    else place.current = { list, top: 0 }
-  }
-  getSnapshotBeforeUpdate(prev: { list: string }): Stood | null {
-    const box = this.box.current!
-    /* `top`, kept by the scroll itself, first: at the top the page's layout is not even asked for */
-    if (prev.list !== this.props.list || !((this.props.place.current?.top ?? 0) > 0) || box.scrollTop <= 0) return null
+  /** while the slim bar is up: the list it took away, and how far that was scrolled */
+  kept: { list: string; top: number } | null = null
+  getSnapshotBeforeUpdate(prev: ListProps): Stood | null {
+    const box = this.box.current
+    if (!box) return null   // the slim bar was up
+    if (this.props.bar) { this.kept = { list: prev.list, top: box.scrollTop }; return null }
+    /* nudged by less than a line's words is the top still: held there, the newest would come in out of sight */
+    if (prev.list !== this.props.list || box.scrollTop < READABLE) return null
     const order = [...box.querySelectorAll(':scope > .cw-g')].map(g => ({ g, last: g.getAttribute('data-last') })), b = box.getBoundingClientRect(), seen: Stood['seen'] = []
     for (const { g } of order) {
       const at = g.getBoundingClientRect()
@@ -209,17 +211,20 @@ class ListBox extends Component<{ list: string; place: React.RefObject<ListPlace
     const out = waiting(box).map(({ e, id }) => ({ id, r: e.getBoundingClientRect() })).filter(l => readable(l.r, b)).map(l => ({ id: l.id, y: l.r.top }))
     return { order, seen, out }
   }
-  componentDidUpdate(prev: { list: string }, _state: unknown, stood: Stood | null) {
-    const { list, place } = this.props, box = this.box.current!
-    if (prev.list !== list) { box.scrollTop = 0; place.current = { list, top: 0 }; return }
+  componentDidUpdate(prev: ListProps, _state: unknown, stood: Stood | null) {
+    const { list } = this.props, box = this.box.current
+    if (!box) return
+    if (prev.bar) { if (this.kept?.list === list) box.scrollTop = this.kept.top; this.kept = null; return }
+    if (prev.list !== list) { box.scrollTop = 0; return }
     if (!stood) return
     const now = stood.out.length ? new Map(waiting(box).map(l => [l.id, l.e])) : null, line = now && stood.out.find(l => now.has(l.id))
     const held = line ? { e: now.get(line.id)!, y: line.y } : heldLine(stood, [...box.children]), by = held ? held.e.getBoundingClientRect().top - held.y : 0
-    if (by) box.scrollTop += by
+    /* nothing moved, nothing written: a write may stop a finger's scroll that still runs */
+    if (Math.abs(by) >= .5) box.scrollTop += by
   }
   render() {
-    const { list, place, children } = this.props
-    return <div className="win-body cw-body" data-list={list} ref={this.box} onScroll={e => { if (place.current) place.current.top = e.currentTarget.scrollTop }}>{children}</div>
+    const { list, bar, children } = this.props
+    return bar ? null : <div className="win-body cw-body" data-list={list} ref={this.box}>{children}</div>
   }
 }
 /* WHICH LINE STAYS. A heading just folded or opened by its press: it stays under the pointer. Else the first line in sight whose
@@ -268,9 +273,6 @@ export function ChangesWindow() {
   const asBar = !!w?.bar && phoneLayout()
   useLayoutEffect(escRedraw, [asBar, chgUp])
   const keysStay = useKeysStay(el)
-  /* where the list on screen is scrolled to: kept while the phone's slim bar is up, let go as the window closes */
-  const listPlace = useRef<ListPlace | null>(null)
-  useLayoutEffect(() => { if (!chgUp) listPlace.current = null }, [chgUp])
   if (!chgUp || !w) return <div className="chgwin" hidden />
 
   const days = weekDates(CURWEEK)
@@ -322,6 +324,7 @@ export function ChangesWindow() {
      the bottom, "History on · N changes" where History draws its dots ("Changes · N changes" where it draws none — View-only
      Sched), and "Show ▴" — the whole of it one button that brings the panel back; ✕ closes the window, History with it.
      A press on it raises it over the ALL AVAIL window (Astra 07). */
+  const list = [w.day, tab, view, w.group].join(' ')
   if (asBar) {
     const n = inView.length
     return (
@@ -333,6 +336,7 @@ export function ChangesWindow() {
           <span className="cw-show">Show ▴</span>
         </button>
         <button className="win-x" onClick={close} title="Close — History off" aria-label="Close">&#10005;</button>
+        <ListBox key="list" list={list} bar />
       </div>
     )
   }
@@ -414,7 +418,7 @@ export function ChangesWindow() {
         </div>
       ) : null}
 
-      <ListBox list={[w.day, tab, view, w.group].join(' ')} place={listPlace}>
+      <ListBox key="list" list={list}>
         {tab === 'out' ? (
           one
             /* eslint-disable-next-line react-doctor/click-events-have-key-events, react-doctor/no-static-element-interactions -- a box that hands on the press of a button drawn inside it (each day's button; each waiting change's own button, from the pending list's builder) — those buttons are the controls, each a Tab stop with Enter and Space; the box itself is no control */

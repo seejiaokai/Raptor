@@ -49,14 +49,25 @@ const put = (page: Page, key: string, id: string) => page.evaluate(([key, id]) =
   w.afterSchedMutate()
 }, [key, id] as const)
 
+/* what the list was told and what the app wrote to it, for a run on a machine nobody can sit at (GitHub's first run, 30 Dec 26: a line slid there and
+   nowhere else, and nothing said why): its scroll events, and each scrollTop written, old to new */
+const record = (page: Page) => page.evaluate(() => {
+  const w = window as any, own = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTop')!
+  const log: string[] = w.__list = [], ms = () => Math.round(performance.now()), list = (e: EventTarget | null) => (e as Element | null)?.matches?.('.cw-body')
+  document.addEventListener('scroll', e => { if (list(e.target)) log.push(`${ms()} event ${own.get!.call(e.target)}`) }, true)
+  Object.defineProperty(Element.prototype, 'scrollTop', { configurable: true, get() { return own.get!.call(this) },
+    set(v) { if (list(this)) log.push(`${ms()} write ${own.get!.call(this)} > ${v}`); own.set!.call(this, v) } })
+})
 /* the first line in sight, but for those of the items named in `moved`, stands where it stood */
 async function keeps(page: Page, what: string, act: () => Promise<unknown>, moved: RegExp = /^$/) {
   const was = await read(page)
   const line = was.rows.find(r => r.seen && !moved.test(r.title))
   expect(line, `${what}: a line in sight to hold`).toBeTruthy()
-  await act(); await page.waitForTimeout(250)
+  await page.evaluate(() => { (window as any).__list?.push(`${Math.round(performance.now())} THE CHANGE`) })
+  await act()
+  const soon = (await read(page)).scroll; await page.waitForTimeout(250)
   const now = await read(page), at = now.rows.find(r => r.title === line!.title && r.text === line!.text)
-  const say = `${what}: "${line!.title} | ${line!.text}" from ${line!.y.toFixed(1)} to ${at ? at.y.toFixed(1) : 'gone'}, the list from ${was.scroll} of ${was.room} to ${now.scroll} of ${now.room}`
+  const say = `${what}: "${line!.title} | ${line!.text}" from ${line!.y.toFixed(1)} to ${at ? at.y.toFixed(1) : 'gone'}, the list from ${was.scroll} of ${was.room} to ${soon}, then ${now.scroll} of ${now.room}; ${(await page.evaluate(() => ((window as any).__list ?? []).slice(-8).join(', '))) || 'nothing told or written'}`
   test.info().annotations.push({ type: 'place', description: say })   // printed in the run's report, pass or fail
   expect.soft(now.rows.map(r => r.text), `${what}: the list was redrawn with it`).not.toEqual(was.rows.map(r => r.text))
   expect.soft(at ? Math.abs(at.y - line!.y) : 1e9, say).toBeLessThanOrEqual(1)
@@ -84,6 +95,7 @@ async function open(page: Page) {
   await expect(page.locator('.chgwin .win-ttl')).toContainText('Wed')
   await page.waitForTimeout(200)
   expect((await read(page)).room, 'room to scroll').toBeGreaterThan(220)
+  await record(page)
 }
 
 for (const phone of [false, true]) test.describe(`the changes window's list while it is read — ${phone ? 'a phone, Safari' : 'a desktop, Chrome'}`, () => {
@@ -107,6 +119,33 @@ for (const phone of [false, true]) test.describe(`the changes window's list whil
       await keeps(page, `the newest line (${above}) changed again`, () => put(page, 's:2.amt.0.+', 'stiff'), new RegExp('^' + above.replace(/[^\w ]/g, '.')))
     })
   }
+
+  /* the browser tells the page of a scroll with its next picture: a change drawn before that must not read the list as standing at its top */
+  test('a change in the very moment after a scroll from the top: the lines hold', async ({ page }) => {
+    const put2 = (id: string) => page.evaluate(async id => {
+      const w = window as any, box = document.querySelector('.chgwin .cw-body') as HTMLElement
+      box.scrollTop = 60
+      const b = box.getBoundingClientRect(), line = [...box.querySelectorAll('.cw-g')].find(g => g.getBoundingClientRect().bottom - b.top >= 12)!, was = line.getBoundingClientRect().top
+      if (!w.fillSlot('s:2.amt.0.+', id)) throw new Error('not put on')
+      w.afterSchedMutate(); await new Promise(r => setTimeout(r, 250))
+      return { was, now: line.getBoundingClientRect().top, scroll: box.scrollTop }
+    }, id)
+    for (const id of ['bane', 'stiff']) {
+      await scrollTo(page, 0)
+      const r = await put2(id)
+      expect.soft(Math.abs(r.now - r.was), JSON.stringify(r)).toBeLessThanOrEqual(1)
+      expect.soft(r.scroll, 'more came in above').toBeGreaterThan(60)
+    }
+  })
+
+  test('nudged a few pixels from the top, no line scrolled away: the newest shows', async ({ page }) => {
+    await scrollTo(page, 5)
+    await put(page, 'd:2.0.0.+', 'bane'); await page.waitForTimeout(250)
+    const now = await read(page)
+    expect(now.scroll).toBeLessThanOrEqual(5)
+    expect(now.rows[0]!.title).toMatch(/SDO/)
+    expect(now.rows[0]!.seen).toBe(true)
+  })
 
   test('the line changed is the very one being read: the next one holds', async ({ page }) => {
     const doors = [[/OFT/, 's:2.oft.0.+', 'bane'], [/AMT/, 's:2.amt.1.+', 'stiff'], [/NAV-SYS/, 'g:2.1.+', 'ammo'], [/MAINT/, 'g:2.0.+', 'glass']] as const
@@ -238,4 +277,21 @@ test('the window made taller between two changes: the lines stay where the talle
   expect((await page.locator('.chgwin').boundingBox())!.height, 'taller').toBeGreaterThan(w.height + 60)
   expect((await read(page)).scroll, 'moved by the browser').toBeLessThan(was - 20)
   await keeps(page, 'after it was made taller', () => put(page, 'd:2.0.1.+', 'stiff'), /^Duty/)
+})
+
+test.describe('the phone\'s slim bar', () => {
+  test.use({ phone: true })
+  test('hidden in the very moment after a scroll, a change behind it, shown again: the list where it was scrolled to; closed and opened: at its top', async ({ page }) => {
+    await open(page)
+    await page.evaluate(() => { document.querySelector('.chgwin .cw-body')!.scrollTop = 150; (document.querySelector('.chgwin .win-hide') as HTMLElement).click() })
+    await expect(page.locator('.chgwin.bar')).toBeVisible()
+    await press(page, '.chgwin .cw-barbtn'); await page.waitForTimeout(200)
+    expect((await read(page)).scroll, 'shown again').toBe(150)
+    await press(page, '.chgwin .win-hide'); await put(page, 's:2.amt.0.+', 'bane'); await page.waitForTimeout(150)
+    await press(page, '.chgwin .cw-barbtn'); await page.waitForTimeout(200)
+    expect((await read(page)).scroll, 'a change behind the bar').toBe(150)
+    await press(page, '.chgwin .win-x'); await expect(page.locator('.chgwin .cw-body')).toHaveCount(0)
+    await press(page, '#histBtn'); await page.waitForTimeout(200)
+    expect((await read(page)).scroll, 'closed and opened again').toBe(0)
+  })
 })
