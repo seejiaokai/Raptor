@@ -67,7 +67,7 @@ D4822 (the button and window go, Import made safe, the three costs), D122 (an im
 
 ## The reads, before the walk
 **The first,** 31 Dec, two Astras and an Opus on `874061318f`: reports `D:/raptor-work/676/read1/`. Six finds mended at once (`trk-file-odd`), three test gaps closed, three finds given the plan above, the rest filed ([TRK-IMPORT-REFUSE], [TRK-READ1-LIVE-FINDS]).
-**The second,** 31 Dec, two Astras and an Opus on `b44c69d664`, all mends since: orders and reports `D:/raptor-work/683/read2/`. Running when this was written.
+**The second,** 31 Dec, two Astras and an Opus on `b44c69d664`, all mends since: orders and reports `D:/raptor-work/683/read2/`. The host ran the finds on this branch and on the live code. **Two of the three mends are not whole,** the students file (a deleted course's plan) and the lost line (a line that runs the other way as read): both as on the live app, both stopped for his word. New with this change: an order number in quotes keeps a new event from going last; a press while the typed details cannot be read says nothing. The opening held: no reader stopped it.
 
 ## What the walks showed
 
@@ -76,7 +76,9 @@ D4822 (the button and window go, Import made safe, the three costs), D122 (an im
 
 **Same as the live app:** 33 fingerprints of the four shipped charts drawn, edited, saved, exported and brought back, on `main`'s engine and on this one, all the same (31 Dec).
 
-**Break tests:** `scripts/handpass/breaks/2026-12-30-trk-events-list.json`, 63 pieces, on GitHub's machines. 60 caught at once. The other three were gaps in the tests, none in the app, and are caught now: a chart that borrows a shipped map (its turned test went in by a road that stores the places first; mended, caught on GitHub), and a student's marks and last-flown days read back from memory, when a save is refused and rolled back or a record is put back (no test; one added to `trk-write-seam`, caught on this PC).
+**Break tests, second run,** 31 Dec, 93 pieces with the mends': 89 caught; 5, 48 and 72 not, 16 out of time; to be closed with the redesign.
+
+**Break tests, first run:** `scripts/handpass/breaks/2026-12-30-trk-events-list.json`, 63 pieces, on GitHub's machines. 60 caught at once. The other three were gaps in the tests, none in the app, and are caught now: a chart that borrows a shipped map (its turned test went in by a road that stores the places first; mended, caught on GitHub), and a student's marks and last-flown days read back from memory, when a save is refused and rolled back or a record is put back (no test; one added to `trk-write-seam`, caught on this PC).
 
 **The mends' tests on the code before them:** they fail there, as they must: `trk-opening` 35, 24 more in the other four files, on GitHub. The first run of the deep values passed on the old code and so proved nothing: a test worker copies deeper than Chrome does. The test now finds a depth that fails where it runs.
 
