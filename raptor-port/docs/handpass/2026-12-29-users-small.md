@@ -247,6 +247,17 @@ On a phone "+ Add a person" is scrolled away with the page's head: the host's fi
 | A name tapped before the keys opened the panel, its click late | he opens | nobody; tapped again, he does |
 | A finger held on a name as a mouse (now a pen too) presses the spot | he opens | nobody; tapped again, he does |
 
+**The 3A build pressed and read** (chat 667, 30 Dec 26, 12:03). `f15d7078fe`, bundle `index-fGVpr0-0.js`: 88 of 88 presses as ruled, both sizes; the pen on Redo suspends nobody, 0 of 2 (2 of 2 before); GitHub's wide sets 3,350 tests in 105 files, 4 skipped. A fresh Astra and a fresh Opus, blind (`D:/raptor-work/667/report-USERS11-ASTRA.md`; `report-USERS11-OPUS.md`): the change does what it says, and the question cards and the Leave War's windows eat as they do live. Both found the same road left:
+
+| Find | Who | Outcome |
+|---|---|---|
+| **A pen and a finger at once.** The pen taps a greyed control, taps Filter, goes down on "Suspend" beside the panel; a finger goes down elsewhere before it is lifted: he is suspended. The other pointer's press ends the eating, and the pen's click is given to its older greyed tap (`presses.ts ate` calls an eaten pen press one that makes no click; on a computer it makes one) | both; as before this change | **real, seen in Chromium 2 of 2** (`pen3.mjs`; by the keys and Redo too, `pen2.mjs`, 2 of 2); a mouse beside it 0 of 3, nothing beside it 0 of 6. **NOT PATCHED (D4597): Question 4** |
+| The same press off a question card | Opus; the live app's own code | filed, backlog 44 |
+| A right click that shuts the Filter, a finger down meanwhile: the browser's own menu shows | Astra; harmless | filed, backlog 44 |
+| No test notices `stopPropagation` gone from `eatPress`, nor a finger's touch let by while a mouse's press is eaten | Opus | filed, backlog 44 |
+
+Tried in a throwaway copy (`trial5.py`): two lines in `ui/UsersFilter.tsx`, the pen's older presses refused with the one that is eaten: every pen case of both readers passes; half-second 86, closing 34, second-press 62.
+
 ## The Filter's walk, sized (D607; 30 Dec 26)
 1. **The type of change: C and G.** C: what a press beside the open Filter does, and one at its spot for half a second after. G: nothing is saved in a new way, but a miss suspends, refuses or opens a person nobody meant. The question cards' code is shared by it. WALK, medium risk.
 2. **What only a walk could find.** What a real browser hands a tap to as the panel goes; what lies under the panel's edge at each size; the wheel, a swipe, a flick, a held finger; the top bar and the pinned row; the four kinds of question card, whose code moved. *Held by tests:* the half second's edges, each pointer and button, a late click (`users-filter-half-second`, `users-filter-closing`, the cards' `askcard-*`), nine kinds of thing beside the panel at both sizes (`e2e/users-fit.spec.ts`).
