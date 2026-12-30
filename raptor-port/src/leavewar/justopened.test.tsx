@@ -695,7 +695,7 @@ describe('a window closed over Approvals, its closing button tapped twice, decid
   })
   it('a chip and "Approve all" under it neither; and THE TOP BAR AT ONCE (D1984), as is a tap elsewhere on the page (D262)', async () => {
     await mine(); const rang = vi.fn(), all = id('appr-all'), was = waiting(); id('app-bell').addEventListener('click', rang)
-    fireEvent.click(id('appr-m-2026-01'))
+    fireEvent.click(id('appr-m-2026-01')); await wait(700)   // (its list has stood its split second: D4798)
     tap(id('pw-close'), 340, 260); await wait(150)
     tap(all, 342, 262); expect(all.getAttribute('aria-pressed')).toBe('false')
     tap(id('appr-approve-all'), 342, 262); expect(id('appr-approve-all').classList.contains('armed')).toBe(false)

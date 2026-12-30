@@ -311,6 +311,32 @@ describe('another list come while Approvals is up: every line is guarded for the
     act(() => { enterSquadron('u149'); notify() }); expect(id(`appr-line-${PID.osprey}`)).toBeTruthy()
     quickThenLater()
   })
+  /* THE SAME AFTER New, All OR A MONTH (his D4798, 30 Dec 26: Feb tapped, then quickly where Static's Approve was, and Blade's leave of 2 Feb was approved). His two of
+     July, one of February; and for New one placed by the man himself since he last looked. (Pressed in a browser: e2e/doubletap-more-leavewar.spec.ts) */
+  const FEB = '2026-02-10'
+  async function months() {
+    render(<LeaveWarPage active={true} />); act(() => setApprMode('page')); go(1000); act(() => setApprMode('off')); cleanup()
+    act(() => { signInAs('ranger'); expect(setCell(HIM, FEB, 'LL')).toBe(true) }); go(1000); act(() => { signInAs('saber') })
+    await approvals(); expect(lines()).toHaveLength(2)
+  }
+  const chips = [['a month', 'appr-m-2026-02'], ['All', 'appr-all'], ['New', 'appr-new']] as const
+  const by = { 'a finger': (el: Element) => tap(el, t, 200, 120), 'a mouse': (el: Element) => { const f = finger(200, 120, true); f.down(el); f.lift(el); f.click(el) }, 'the keys': enter } as const
+  for (const [name, chip] of chips) for (const how of Object.keys(by) as (keyof typeof by)[]) it(`${name} picked by ${how}: every line of the new list ignores a tap for the split second (D4798)`, async () => {
+    await months(); by[how](id(chip)); expect(id(chip).getAttribute('aria-pressed')).toBe('true'); expect(lines()).toHaveLength(name === 'All' ? 3 : 1)
+    quickThenLater(how === 'a mouse' ? 'appr-refuse' : 'appr-approve')
+  })
+  it('…and a finger already down on the list as the month was picked, however long it is held (D4798)', async () => {
+    await months(); const n = steps(), two = finger(200, 400)
+    two.down(first('appr-approve')); go(100); tap(id('appr-all'), t, 200, 120); go(900)
+    two.lift(first('appr-approve')); two.click(first('appr-approve')); expect(steps()).toBe(n)
+  })
+  it('THE CHIPS WORK AT ONCE (D4798): a second month, then "Pick dates…"; and the chip already lit, tapped again, changes no list, so a line under it is his at once', async () => {
+    await months(); tap(id('appr-m-2026-02'), t, 200, 120); go(100)
+    tap(id('appr-m-2026-07'), t, 260, 120); expect(lines()).toHaveLength(2); go(100)
+    tap(id('appr-pick'), t, 40, 160); expect(maybe('appr-range')).toBeTruthy(); go(1000); tap(id('appr-pick'), t, 40, 160); go(1000)
+    tap(id('appr-m-2026-07'), t, 260, 120); expect(lines()).toHaveLength(2); go(200)
+    tap(first('appr-approve'), t, 200, 400); expect(lines()).toHaveLength(1)
+  })
   it('WHAT DID NOT MOVE IS HIS AT ONCE (D262): a chip, and "Approve all", which only asks; its second tap at once approves nothing (D4062)', async () => {
     await both(); tap(id('appr-elsewhere'), t, 200, 120); const n = steps()
     go(200); tap(id('appr-approve-all'), t, 320, 200); expect(id('appr-approve-all').classList.contains('armed')).toBe(true)

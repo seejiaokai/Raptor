@@ -2239,9 +2239,9 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   scroll). Pins: `e2e/leavewar.spec.ts` ("D4794": only a browser can see it move), `leavewar/pickdates.test.tsx` (the space, and that it goes).
 - **A press that went down on the note "Approved … Undo", or "OIL granted, except to … Undo" over the grid, ends on that same note or does nothing**: the
   note goes by a clock, or the next takes its place, with a finger still on it (`leavewar/ui/apprnote.ts`). Pin: `leavewar/pickdates.test.tsx`.
-- **Another period's or another squadron's list, come while Approvals is up, is guarded whole for 0.6 s** (30 Dec 26; D4796, D4036), wherever he taps and whatever brought it: "+n pending in …",
-  View, the squadron's name, Undo. A tap aimed at the list as it had stood approved a leave of the period just come. What is no line is his at once; "Approve all" only asks
-  (`leavewar/ui/apprmotion.ts`). The list after New, All or a month is picked is to be guarded the same (D4798, being built). Pins: `leavewar/latetap-comes.test.tsx`, `e2e/doubletap-more-leavewar.spec.ts`.
+- **Another list come while Approvals is up is guarded whole for 0.6 s** (30 Dec 26; D4796, D4798, D4036), wherever he taps and whatever brought it: another period's or squadron's, by "+n pending in …",
+  View, the squadron's name or Undo; and the one after New, All or a month, by a press or a key. The chips, "Pick dates…" and the bell work at once; the lit chip pressed again changes no list, so nothing waits. A tap aimed at the list as it had stood approved a leave of the period just come. What is no line is his at once; "Approve all" only asks
+  (`leavewar/ui/apprmotion.ts`). Pins: `leavewar/latetap-comes.test.tsx`, `e2e/doubletap-more-leavewar.spec.ts`.
 - **Where what he pressed takes itself away with no window closing** (a request's dates to the grid or a man's window,
   "+n pending in <the other period> ›", "Decide it in Approvals ›"), the second tap presses nothing at that place and one elsewhere is his at once: `leavewar/ui/gridguard.ts
   useCameUnderFinger`, called at the press. Never `guardShow`, which would drop his quick tap on another day (D262). A finger whose landing the app ate

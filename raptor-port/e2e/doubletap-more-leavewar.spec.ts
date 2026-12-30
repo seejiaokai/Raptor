@@ -680,6 +680,29 @@ test.describe('what is kept after a second quick tap', () => {
     expect(await lines(page), 'kept: that one alone').toEqual(left)
   })
 
+  /* THE LIST OF ANOTHER CHOICE OF DATES (his D4798): he taps Feb, then quickly where Static's Approve was, and a leave of February was approved. (By a mouse, by the keys, New, and what stays
+     his at once: leavewar/latetap-comes.test.tsx) */
+  for (const [chip, from] of [['appr-m-2026-02', 'appr-all'], ['appr-all', 'appr-m-2026-02']] as const) for (const gap of [150, 300]) test(`"${chip === 'appr-all' ? 'All' : 'Feb'}" picked on Approvals, then ${gap} ms later a tap where an Approve of that list now stands: no leave is approved (D4798)`, async ({ page }) => {
+    await approvals(page)
+    const on = (id: string) => expect(page.locator(T(id))).toHaveAttribute('aria-pressed', 'true')
+    /* where that list's lines stand is learnt by picking it slowly */
+    await page.locator(T(chip)).tap(); await on(chip); await page.waitForTimeout(900)
+    const was = await lines(page), p = await centre(page, `${T('approvals-page')} .appr-ok`), c = await centre(page, T(chip)); expect(was.length).toBeGreaterThan(0)
+    await page.locator(T(from)).tap(); await on(from); await page.waitForTimeout(900)
+    expect(Math.hypot(c.x - p.x, c.y - p.y), 'elsewhere on the screen').toBeGreaterThan(60)
+    const cdp = await page.context().newCDPSession(page)
+    const touch = async (q: { x: number; y: number }) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [q] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) }
+    await touch(c); await page.waitForTimeout(gap); await touch(p)
+    await page.waitForTimeout(500)
+    await on(chip); expect(await at(page, p, '.appr-ok'), 'an Approve stands under the finger').toBe(true)
+    expect(await lines(page), 'nothing decided').toEqual(was)
+    await page.waitForTimeout(400); await touch(p)
+    await expect.poll(async () => (await lines(page)).length, { message: 'a later tap there is his own' }).toBe(was.length - 1)
+    const left = await lines(page)
+    await again(page); await approvals(page); await page.locator(T(chip)).tap(); await on(chip)
+    expect(await lines(page), 'kept: that one alone').toEqual(left)
+  })
+
   /* the date that lies under the form's button, whichever it is */
   for (const gap of [150, 300, 450]) test(`the Calendar's "Every Monday", its Cancel tapped twice ${gap} ms apart: the date beneath it is not changed (D4791)`, async ({ page }) => {
     await page.locator(T('settings-open')).first().tap()

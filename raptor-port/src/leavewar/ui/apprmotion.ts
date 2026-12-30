@@ -32,7 +32,7 @@ function stop(e: Event) {
   e.stopImmediatePropagation()
 }
 
-export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolean, period: string, filter: object, picking: boolean) {
+export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolean, period: string, filter: { kind: string }, picking: boolean) {
   const before = useRef<Map<HTMLElement, number> | null>(null)
   const guards = useRef(new WeakMap<Element, Guard>())
   const allRows = useRef<Guard | null>(null)
@@ -147,6 +147,8 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     const el = page.current
     const reset = prev.period !== period || !shown || !prev.shown
     const changed = reset || prev.filter !== filter || prev.picking !== picking
+    /* (another choice, and not the lit chip pressed again, which draws the same list) */
+    const chosen = filter.kind !== 'range' && JSON.stringify(prev.filter) !== JSON.stringify(filter)
     if (reset) {
       guards.current = new WeakMap()
       allRows.current = null
@@ -163,8 +165,11 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
        first tap is never refused (`start`); a chip that comes there only picks its dates, and shows it.
        SO TOO WHERE THE WHOLE LIST HAS JUST COME: the page itself, and, while it is up, another period's or another squadron's (the same night's walk: "+2 in
        JAN - DEC 27 ›", then at once a tap elsewhere on the screen, aimed at the list as it had stood, approved a leave of 27). Whatever brought it: the
-       link, View, the squadron's name, Undo. */
-    if (shown && (reset || (prev.picking && !picking))) {
+       link, View, the squadron's name, Undo.
+       AND THE LIST OF New, All OR A MONTH, by a press or a key (his D4798: Feb, then at once where Static's Approve had been, and Blade's leave of 2 Feb
+       was approved); All too where the app itself goes to it to show what an Undo brought back. The chips are no lines, so a second month tapped at once is
+       his. Dates picked in the calendar: it stands over the lines, and its going has the guard above */
+    if (shown && (reset || (prev.picking && !picking) || chosen)) {
       allRows.current = guardNow()
       const all = el?.querySelector('.appr-all')
       if (all) protect(all)

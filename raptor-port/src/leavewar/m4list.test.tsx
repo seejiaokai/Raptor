@@ -97,7 +97,8 @@ describe('pending requests only', () => {
     expect(bulk().textContent).toBe('Approve all ' + n)
   }
   const ringed = () => [...document.querySelectorAll('.appr-line.lw-ring')]
-  const feb = () => press('m-2026-02')
+  /* (its list has stood its split second: D4798) */
+  const feb = () => { press('m-2026-02'); tick() }
   const picked = (id: string) => expect(screen.getByTestId('appr-' + id).getAttribute('aria-pressed')).toBe('true')
   const back = () => press('back')
   const grid = () => click(linesOf('splice')[0]!, 'dates')

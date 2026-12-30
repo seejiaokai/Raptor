@@ -534,6 +534,7 @@ describe('the leave behind an Approvals line', () => {
     show()
     click(feb(9), 'approve')
     fireEvent.click(screen.getByTestId('appr-m-2026-02'))
+    vi.setSystemTime(Date.now() + 601)   // (its list has stood its split second: D4798)
     click(feb(11), 'dates')
     undo()
     redo()
