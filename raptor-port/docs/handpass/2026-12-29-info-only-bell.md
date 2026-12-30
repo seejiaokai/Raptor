@@ -284,6 +284,18 @@ Two fresh Opus, their orders cleared first (V-79cac48b, V-831acf04; the checker 
 | 14.6 | published three times, the OIL tracker beside the last word | desktop | PASS |
 | 14.7 | 42 orders of its own | 14 phone, the rest desktop | nobody earning nothing read "earns OIL again"; find 32 in 1 |
 
+### The short walk of finds 32 and 33's mend (chat 674; build of 0545bede94, `index-BhsMUWKQ`)
+Two fresh Opus, orders cleared first (V-fd45bfc5, V-5083c97a; their checkers mended four lines). Walker 15, 31 Dec 26 01:49 to 02:02, signs off: 5 of 5, each deciding row twice, 294 pictures. Walker 16, the breaker, 01:52 to 02:31: 6 of 6, 34 orders of its own (15 asked), 682 pictures; it opened walker 14's helper scripts early on, no report or find. No error, no find in the app. The chat opened the deciding pictures of 15. Reports: `D:/raptor-work/674/reports/walk-bell-15.md`, `walk-bell-16.md`.
+
+| Row | What | Size | Result |
+|---|---|---|---|
+| 15.1, 15.2 | behind his own ALL AVAIL: his own ends under a No with Hex on alone; off on one day only, ends and begins | both | PASS |
+| 15.3, 15.4, 15.5 | his own as it was; put in by name by that save; what was mended before | desktop | PASS |
+| 16.1 | busy on the Saturday: the date alone, by the rule as it stands (find 34) | desktop | PASS |
+| 16.2 | Undo, Redo, a reload | both | PASS |
+| 16.3 to 16.5 | ALL; a week not on screen; published, the OIL tracker beside his last word | desktop | PASS |
+| 16.6 | 34 orders of its own | 10 phone, the rest desktop | PASS |
+
 ## Carried by a test
 
 | Case | Test | What it proves |
@@ -327,6 +339,7 @@ Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:07
 | 31 (the Opus designer; walked as 12.10) | a public holiday that gave OIL is taken away: nobody is told | older, no ruling, not this change's: filed as [HOLIDAY-GONE-SILENT], his to answer |
 | 32 (walker 14, order 61, three runs of three, both sizes; pressed again by the chat, `674/walk-host/61v/`) | Ranger files a duty for ALL AVAIL, a Saturday, Yes; Saber switches him off that day in the count's window, moves it to Sunday (Yes), back to Saturday, then to Sunday: his own OIL ends, then begins, and he reads only the new date each time. Named in it he reads both | **mended 31 Dec 26 with 33: one cause.** Judged at first as rare and misleading nobody, and filed; 33 showed the same gap can leave him thinking he earns |
 | 33 (the fresh Opus reader of the fix; its test run again by the chat, red) | Ranger files a duty for ALL AVAIL, a Saturday, No; Saber switches Hex on alone, moves it to Sunday (Yes), then back to Saturday: Ranger earned the Sunday, now only Hex earns, and he reads "Now Sat 18 Jul". Before this fix he read "which earns no OIL"; named in it he still does | **mended first, by his page (D4769).** Cause of both: his own OIL was weighed only where he is named. Now by name or behind ALL AVAIL or ALL alike (`state/notices.ts oilFacts` `of`, `within`): `bell-filer-behind.test.ts`, five red first |
+| 34 (the fresh Opus of the second read; its three tests run again by the chat, red; pressed by the chat, both sizes, `674/walk-host/ask/`) | Ranger files a duty for ALL AVAIL, a Saturday, Yes; Saber cancels it, gives Ranger another duty at those hours, No, and takes the cancel off: Ranger, busy now, reads "Un-cancelled, so it earns OIL again" and earns nothing. Moved from a Sunday he earned to that Saturday, he reads only the date | older than this fix; by the rule as it stands (whoever filed it, not in it, goes by anybody's: D4766, D4767). **Not mended: put to him** |
 
 ## The reads
 
@@ -339,6 +352,8 @@ Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:07
 **Round three, the second cure alone, copies of 1db0f4406b:** the two Astras (`read-c1.md`, `read-c2.md`) each held it for find 28, the first for 29 too; everything else they tried held. The fresh Opus (`read-co.md`; security, and the changed rule lines): no fault in the app, it did not meet 28 or 29; four corrections to the records and two test cases, to go in with the next build; a next change could still drop news with no test saying so. The host pressed 28 and 29 on a phone (12:30): both as the readers said (`670/walk-bell-9/host28/`).
 
 **The small fix (D4769), copies of 25a288a5f7, 31 Dec 26:** two fresh Astras (`674/reports/fix-a1.md`, `fix-a2.md`): no fault in the app. The fresh Opus (`fix-ao.md`; security, the rulings, each line of the fix broken): held it for find 33; one line no test guarded (off on one day of two), now break 13; one rule line, mended.
+
+**The mend of finds 32 and 33, copies of 0545bede94, 31 Dec 26:** Astra 1 (`fix2-a1.md`, 41 tests of its own): nothing. Astra 2 (`fix2-a2.md`): the words right; the crowd worked out for the one who pressed Save too, and twice a save; no random save reaches whoever filed it with his own OIL changed behind ALL AVAIL, others earning on. The fresh Opus (`fix2-ao.md`): find 34, three record lines.
 
 The words of the new lines, read by a fresh Opus: `words-bell.md`; the rule lines: `rules-bell.md`, ten corrections, in.
 
