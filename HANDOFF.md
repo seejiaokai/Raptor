@@ -21,10 +21,10 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/suspicious-allen-32c8ab -->
-### CHAT 681 — GROUPED AND SLOW TESTS TO GITHUB, [SMALL-TESTS-TO-GITHUB] (his D4851): planned and read twice, nothing built — written 31 Dec 26, 02:25 — verify before use
-- **WHERE IT STANDS.** The plan, third version: `raptor-port/docs/superpowers/plans/2026-12-31-tests-to-github-plan.md`. Astra read the first version (seven findings), a fresh Opus the second (six); all taken, marked (A1) to (A7) and (O1) to (O6). The changed parts are with that same Opus to clear. No code is changed. No pull request.
+### CHAT 681 — GROUPED AND SLOW TESTS TO GITHUB, [SMALL-TESTS-TO-GITHUB] (his D4851): planned, read twice and cleared, nothing built — written 31 Dec 26, 02:35 — verify before use
+- **WHERE IT STANDS.** The plan, third version: `raptor-port/docs/superpowers/plans/2026-12-31-tests-to-github-plan.md`. Astra read the first version (seven findings), a fresh Opus the second (six); all taken, marked (A1) to (A7) and (O1) to (O6). That Opus cleared the third version (V-89cc0e30), after the plan and before any code; its slip is in `.claude/plan-clearances`. No code is changed. No pull request.
 - **PICK UP HERE:**
-  1. `node raptor-port/scripts/plan-gate.mjs state raptor-port/docs/superpowers/plans/2026-12-31-tests-to-github-plan.md`: is it cleared? If not, `check` it and settle what holds. Once cleared, `build <plan>` writes its slip, committed with the work.
+  1. **The plan is cleared, its slip committed** (the working plan may go on changing; the slip covers the six code files it names, so a change to another code file, `breaks.mjs` among them, is checked with `plan-gate.mjs risky`). Three small gaps its reader found, to build in: (a) a copy whose host folder is gone, or holds no sender, counts as naming no host; (b) when the sender refuses a copy it prints the `PC_ONE_FILE=no-result` line too, and that word covers a version GitHub cannot be given; (c) `docs-guard.yml` counts as a note on the checks' list, so the test "a changed workflow is refused" names `tests-send.yml` or `deploy.yml`. Real copies to try part 3 on: `D:/raptor-work/672/read-keys-a` (commit `6180d89252`), `675/read-list-a` (`4a358d330a`); `676/read1/opus` is rightly refused (it lacks `raptor-port/reference/`).
   2. Build in the plan's order (parts 1, 4, 3, 2, 5), each test seen failing first. High risk: the booking code every chat runs through, and what a send makes public. Run each test file singly on his PC, or by the send.
   3. Real sends in place of a walk: from a helper's copy, one passing, one failing on purpose, one refused; one slow file.
   4. Readers: two Astra sessions and a fresh Opus on the code (the Opus's security read: what a send can publish); Astra and a fresh Opus on the guides. **The same Opus compares the guide section tidied on 31 Dec** (§Walks and his PC, against `8457363f6d`): owed, no reader has seen it yet. **Astra reads the guide changes** too.
@@ -34,7 +34,8 @@ the later merge keeps both (D78).
 - **The figures and scripts:** `D:/raptor-work/pc-load-31dec/` (records saved 31 Dec 01:24, `stats.mjs`, `check.mjs`, `check2.mjs`, both readers' reports). His words and what he was told: `raptor-port/docs/superpowers/briefs/2026-12-31-tests-to-github-his-words.md`.
 - **Told to the chats** (666, 667, 674, 675, 678, 679, 680), 31 Dec, about 01:50, on his word: group tests, send the slow ones by hand, `D:/raptor-work/pc-load-31dec/HOW-TO-NOW.md`. The page was corrected after: two of the 76 slow files are over the sender's 10 minutes. **He was promised** a before-and-after look at the waiting once they have worked so for a few hours.
 - **TELL HIM in the closing report:** the 60 seconds; about ten sends, a target, three while two checks run (28% of the time); a slow test comes back about a minute later when the PC would have been free; a helper's sent code stays public; the guide tidied, §Walks and his PC's figure raised to 6,300 and the backlog's ceiling to 5,924.
-- **Overlap:** none looked for yet. Before building, compare with every live chat's branch: `pc-*.mjs`, `scripts/ci/tests-*.mjs`, `breaks.mjs`, `shipping*.md` (D3352).
+- **Overlap:** none on 31 Dec, 02:35: none of the eight open branches of chats 666, 667, 674, 675, 678, 679 and 680 changes these tools or guides. Look again before building (D3352).
+- **Branch:** `claude/suspicious-allen-32c8ab`, released by chat 681.
 - **Rulings:** D4851, D4852 · **Walk:** none, no app change · **Not checked:** no send tried · **Reads owed:** none but step 4's · **Next chat number:** 682 or the next free one by the live titles (D1744) · **Model:** Opus 5.6, high
 <!-- /now -->
 
