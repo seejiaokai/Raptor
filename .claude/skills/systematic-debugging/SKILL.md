@@ -275,9 +275,13 @@ You MUST complete each phase before proceeding to the next.
      a confirm button's promise, a dry run), the red test also performs the
      action and asserts that the prediction equals what it did — the filed
      "right answer" was wrong once the real action ran
+   - For every bug, before any fix: open `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md`
+     and do its step 1 (the nearby cases, their tests, known gaps; D4870). A case
+     filed apart, as above, is a known gap: tell your human partner
 
 2. **Implement Single Fix**
    - Address the root cause identified
+   - The simplest complete fix, never the smallest change (D4870)
    - ONE change at a time
    - No "while I'm here" improvements
    - No bundled refactoring
@@ -298,7 +302,7 @@ You MUST complete each phase before proceeding to the next.
      the events — every pointer, focus and change event on the elements
      involved, with their values — rather than re-reasoning the cause
    - Hand it to a fresh Fable (after a Fable's redesign of this same fault, to the
-     pair in step 5 instead, D4597), at high thinking, after one failed fix too (the
+     redesigners in step 5 instead, D4597, D4870), at high thinking, after one failed fix too (the
      agent's reading); extra when a reader called the design wrong, the job is very
      hard and high-risk, the last Fable's work came back thin or wrong, or the fault
      has returned after a different model took it on; never max (D4486): the symptom,
@@ -323,11 +327,13 @@ You MUST complete each phase before proceeding to the next.
    first, as a mock-up (D1625). If the same fault
    is still there or comes back after a Fable's redesign, a fresh Opus and a fresh Astra, both on extra thinking,
    each redesign it, blind to each other; the chat takes the better design and
-   Opus builds it (D4597). If that fails too, stop and tell them plainly what was
+   Opus builds it (D4597). On trial for the next ten bugs to reach Fable, a fresh
+   Astra redesigns alone in the pair's place and a fresh Opus only checks its
+   design: steps 2 to 4 of the trial's page (Phase 4, step 1; D4870). If that fails too, stop and tell them plainly what was
    tried and what you recommend.
 
    **On a device you cannot run, a second miss means the stand-in is wrong.** Say
-   so to the pair (D4597). When the fix, the Fable's redesign and the pair's all pass a stand-in (an emulated phone, a
+   so to the pair (D4597), or on the trial to Astra and the Opus checking it (D4870). When the fix, the Fable's redesign and the one after it all pass a stand-in (an emulated phone, a
    model of its keyboard) and fail on the real device, stop before another round
    and put three options to your human partner: go back to the
    last build they called better; a guardrail that hides the symptom
@@ -377,7 +383,7 @@ If you catch yourself thinking:
 | "Multiple fixes at once saves time" | Can't isolate what worked. Causes new bugs. |
 | "Reference too long, I'll adapt the pattern" | Partial understanding guarantees bugs. Read it completely. |
 | "I see the problem, let me fix it" | Seeing symptoms ≠ understanding root cause. |
-| "One more fix attempt" (after one has failed) | The cause is not known yet. A fresh Fable finds it and redesigns; if the same fault is still there or comes back after a Fable's redesign, a fresh Opus and a fresh Astra, both on extra thinking, each redesign it instead, blind to each other (Phase 4, steps 4 and 5). |
+| "One more fix attempt" (after one has failed) | The cause is not known yet. A fresh Fable finds it and redesigns; if the same fault is still there or comes back after a Fable's redesign, a fresh Opus and a fresh Astra, both on extra thinking, each redesign it instead, blind to each other; on the trial of ten bugs, Astra alone (D4870; Phase 4, steps 4 and 5). |
 
 ## Quick Reference
 

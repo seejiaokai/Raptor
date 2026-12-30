@@ -16,6 +16,10 @@ remains in `raptor-port/docs/archive/codex-arrangement-2026-10-07.md`.
 - Read the brief's live sources whole. Keep other reports out (D4341).
 - A claim is a finding only with a concrete failure, its cause and its exact fix (D489). A problem that lives only in
   data already stored is not a finding (D56).
+- Give proof and a test that catches the bug before a long fix. List what is only suspected apart from the findings,
+  marked so (D4870).
+- Called to redesign after a Fable's redesign has failed: the trial of ten bugs, step 3 of
+  `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md` (D4870). You design alone and build nothing.
 - Read-only: change no file. Never judge your own work. A separate fresh Astra session may read an Astra build (D4341).
 
 ## Reading a commit that is not the branch head

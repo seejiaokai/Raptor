@@ -185,7 +185,7 @@ for the detail and the jobs that keep their own readers. In short:
   Opus's to write, and a fresh Opus checks it before it is recorded (D4349).
 - **The Fable step** (when it is due is set in **4. The fix loop** and nowhere else): a fresh Fable finds the cause
   and redesigns, and a fresh Opus builds it (D4340). Step 1 there says when a fresh Opus and a fresh Astra take the
-  Fable's place (D4597).
+  Fable's place (D4597), or, on the trial of ten bugs, a fresh Astra alone (D4870).
 - **A task review during the build, and its re-reviews:** a fresh Opus that did not write the code (the agent's reading).
 - **The final whole-branch review, and the re-review of its fixes:** this is the job's code read, so the number of
   readers and who they are follow the job's risk (D4341).
@@ -362,7 +362,7 @@ other part of this guide points here.
 | `fix sent` | The verdict. Addressed: `closed`. Still there: `Fable due` |
 | `Fable due` (fix failed, or design called wrong) | The Fable step (D4340). At the builder's dispatch: `redesign sent` |
 | `redesign sent` | The verdict. Addressed: `closed`. Still there: `pair due` |
-| `pair due` (a Fable's redesign failed) | The Fable step with the pair in the Fable's place (D4597). At the builder's dispatch: `pair sent` |
+| `pair due` (a Fable's redesign failed) | The Fable step with the pair in the Fable's place (D4597), or, on the trial, Astra alone (D4870: **The trial**, below). At the builder's dispatch: `pair sent` |
 | `pair sent` | The verdict. Addressed: `closed`. Still there: `with human`: stop, and say what was tried |
 | `ruling due` (no fault found, or rounds used) | Your ruling, and no more building: `closed` or `with human` |
 | `with human` | Wait for their answer, dispatching nothing else in that task or review; it gives the next mark |
@@ -425,6 +425,14 @@ moves the fault instead of curing it.
 3. Dispatch a fresh Opus builder with the redesign, the brief path and the
    report-file path. It also makes the first fix of any `fix due` finding, since
    a redesign often replaces the code the breakage sits in.
+
+**The trial of ten bugs (D4870).** Open `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md` before the first
+fix of any finding. While it runs:
+- Before a finding's one fix, do the page's step 1. The fix brief carries the nearby cases and their tests.
+- At `pair due`, for a bug counted in the trial, the page's step 3 takes the pair's place: a fresh Astra redesigns alone
+  and a fresh Opus checks the design. The marks keep their names. Write a refused design on the finding's `pair due`
+  line. Refused a second time: `with human`. Astra finds no fault and the Opus agrees: `ruling due` (the agent's reading).
+- Enter the bug in `OUTSTANDING.md` [FAILED-FIX-TRIAL] when it is first marked `Fable due`.
 
 **The verdict.** Name the covering test files in the fix message; a one-line fix
 does not need the whole suite. The builder appends its fix report (those tests,

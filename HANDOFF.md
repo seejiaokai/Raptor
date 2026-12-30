@@ -21,7 +21,11 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/mystifying-chaum-ea3c9b -->
-### The bug-check figures and the trial of ten (his D4870) — written 31 Dec 26 — verify before use
+### CHAT 686 (after "Astra bug fix token cost"): the bug-check figures and the trial of ten (his D4870) — THE NIGHT OF 31 DEC 26 — written 31 Dec 26, 04:15 — verify before use
+- **After a compaction: re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).**
+- **His word for the night,** typed 31 Dec 26, about 04:00: *"/overnight 6 can u auto merge live once completed. Medium"*. Six hours, to about 10:00. "Auto merge live" covers this one job, once its reads are answered and its full check is green (D1093). It sets aside the opening line's "Nothing goes live without it" for this run.
+- **The one job:** [FAILED-FIX-TRIAL] (a) to (d), as "Pick up here" lists. Notes and guides only: tier NONE, no walk. Reads: Astra and a fresh Opus, both high, one round, blind to each other. Two to three hours, a guess. No question was open at the start.
+- **Questions waiting for him:** none yet.
 - **What:** he asked who finds, fixes and fails to fix bugs, and what to change; three days counted, Astra asked three times, his answer "A": a trial on the next ten bugs that reach Fable. No app file changed.
 - **Done:** the figures, his words, D4870's full row, the page's line, its steps (`raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md`), `bug-check.md`'s line, [FAILED-FIX-TRIAL] in the backlog.
 - **Pick up here:** (1) DONE: a fresh Opus checked D4870's words and its mends are in, as it worded them; (2) [FAILED-FIX-TRIAL] (a): the working guides, by pointer; (3) their one round of reads, Astra and a fresh Opus; (4) `OUTSTANDING.md` stands over its size figure (it did on `main` before this): make it pass for a notes-only change; the pull request, its full check, his "merge live"; (5) tell the running chats.

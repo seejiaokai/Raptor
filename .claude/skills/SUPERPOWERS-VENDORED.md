@@ -141,6 +141,11 @@ did not.
     (spec reader), `writing-plans` (plan reader, and the sentence above its prompt), `requesting-code-review`, `subagent-driven-development` (implementer, task
     reader, re-review) and the examples of `dispatching-parallel-agents`.
 
+14. **Local change of 31 Dec 26, the trial of ten bugs after a failed fix** (D4870). Reapply on refresh while the trial runs; it
+    goes or stays by his answer after the ten. `systematic-debugging`: Phase 4, steps 1, 2, 4 and 5, and the excuses.
+    `subagent-driven-development`: Model Selection, the `pair due` row and "The trial of ten bugs". Each points to
+    `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md`, never a copy of it.
+
     **Where to read changes 3–8.** Open the local checks below for the task in hand. Project rulings and
     the current method win over upstream instructions on readers, checks, approvals and commits.
 
