@@ -11,27 +11,27 @@ drawer: **YES**, `leavewar/ui/Sheet.tsx` frames every Leave War window, `ui/kbsc
 ## 2. The rulings that apply
 | Ruling | What the running app must do | Seen |
 |---|---|---|
-| D4747 | Save, Move… and Delete held at the window's foot; the green words, then the refusal, just above them, always; no date moves; with the keys up, Save above them and the box in sight | |
-| D4740 | The green words, their exact sentences and days | |
-| D4437 | "Not saved" and Retry never covered by a window that can be dragged; its own size back after | |
-| D2030 | A control tapped again does not move | |
-| D1048, D1412 | The box typed in stays in sight above the keys; nothing else jumps | |
-| D3413, D3613 | "Keep editing" brings the box back into view only when it is out of view; one box alone closes unasked | |
-| D4185, D4112, D2031, D4069 | The bid windows' notes in their places, there before any leave is pressed, nothing below them moving | |
-| D1518 | Nothing shows through or beside what is pinned | |
-| D487 | No button's size changed | |
-| D645, D686, D1012 | A name of the event's own kept when a preset is pressed; a swipe on a window moves only it; Escape closes the calendar's lists first | |
+| D4747 | Save, Move… and Delete held at the window's foot; the green words, then the refusal, just above them, always; no date moves; with the keys up, Save above them and the box in sight | yes: E1 to E8, G1 to G6; W1 to W4 mended and seen again (H1 to H5). With the keys up on its side the box wins, Save waits at the form's end: a reading to tell him |
+| D4740 | The green words, their exact sentences and days | yes, word for word, one day and several: E1, E5, G1, G5, H7 |
+| D4437 | "Not saved" and Retry never covered by a window that can be dragged; its own size back after | yes, every window that can be dragged: F1, F2. What it does to a window he had moved (W7) and Retry over an open window (W8) are older, filed |
+| D2030 | A control tapped again does not move | yes: E3, E4, G4, H3; W3 and W4 mended |
+| D1048, D1412 | The box typed in stays in sight above the keys; nothing else jumps | yes after W1 and W2 were mended: H1, H2 |
+| D3413, D3613 | "Keep editing" brings the box back into view only when it is out of view; one box alone closes unasked | yes: F3, G2, H7 |
+| D4185, D4112, D2031, D4069 | The bid windows' notes in their places, there before any leave is pressed, nothing below them moving | yes on this branch as on the live one: F5; the 23 px jump there (W9) is older, filed |
+| D1518 | Nothing shows through or beside what is pinned | yes: 16 sizes at 125%, 110%, 80% and a phone, no seam (`event-foot-seams.mjs`) |
+| D487 | No button's size changed | yes: the drawings laid over the build (§7) |
+| D645, D686, D1012 | A name of the event's own kept when a preset is pressed; a swipe on a window moves only it; Escape closes the calendar's lists first | yes: G2 and E1; F6 and E6; G6, E7 |
 
 ## 3. The roll-call: every place the three shared changes reach
 | Where | What reaches it | Right there? |
 |---|---|---|
-| The event window, from an empty cell, a filled one, a merged bar, a drag, the Events list (＋ Event, a pencil, a run) | the foot, the words, the kept space | |
-| Edit presets, the same window's other view | must not have the event's foot | |
-| The one-day bid window; the window of several days | `keepbelow.ts` back to what it was before pull request 1092; `Sheet.tsx` | |
-| The day's list; the note on a leave; Post out, Posted out, Posted in; Leave filed on the Inputs page; Your OIL award; Bidding is closed | `Sheet.tsx`, only while "Not saved" holds it shorter | |
-| A person's own window; Settings, Calendar…, Events…, Grades; a counting row and what it counts; a counter's form; the required figures and their name | the same | |
-| "+ New period"; "Open for bidding"; the OIL tracker and its settings | the same; a full page on a phone cannot be dragged and is not D4437's | |
-| Windows with a row stuck to their foot, under "Discard what you typed?": the Holidays form, the Input window, the Calendar settings, this window | `kbscroll.ts` `keptClear` | |
+| The event window, from an empty cell, a filled one, a merged bar, a drag, the Events list (＋ Event, a pencil, a run) | the foot, the words, the kept space | yes: E2 (six ways in, from the first frame), G3 (a run), H5 (＋ Event) |
+| Edit presets, the same window's other view | must not have the event's foot | has none of it: G2; back again, Save on its spot |
+| The one-day bid window; the window of several days | `keepbelow.ts` back to what it was before pull request 1092; `Sheet.tsx` | yes: F5, and F2 under "Not saved" |
+| The day's list; the note on a leave; Post out, Posted out, Posted in; Leave filed on the Inputs page; Your OIL award; Bidding is closed | `Sheet.tsx`, only while "Not saved" holds it shorter | the day's list, a note on a leave, Post out, Bidding is closed: yes, F2. **Not opened:** Posted out, Posted in, Leave filed on the Inputs page, Your OIL award (§9) |
+| A person's own window; Settings, Calendar…, Events…, Grades; a counting row and what it counts; a counter's form; the required figures and their name | the same | yes: F2, each at its longest and shortest, twice, both sizes |
+| "+ New period"; "Open for bidding"; the OIL tracker and its settings | the same; a full page on a phone cannot be dragged and is not D4437's | yes: F2; the full pages are clear of nothing, as said |
+| Windows with a row stuck to their foot, under "Discard what you typed?": the Holidays form, the Input window, the Calendar settings, this window | `kbscroll.ts` `keptClear` | this window: F3. The other three by test: `keep-editing-who-scrolls.test.tsx` |
 
 ## 4. The size of the walk
 1. **Type:** E (layout, in a phone's tightest room) and C (what stands under a finger as it presses again).
@@ -95,6 +95,11 @@ Round 1, 31 Dec 26, on `628ba6e9fa`, blind, side by side: Astra (gpt-6.3-astra, 
 | - | Opus, tidiness | "no script scrolls the window" still said in `eventfoot.ts`, `eventsheet-keys.test.tsx`, `file-map.md`; the space's reason told three times; `atOneMoment` left over in `doubletap.test.tsx` | the first put right; the rest left |
 
 ## 9. Not walked, and why
+- **A real iPhone.** The keys were a stand-in for a phone's own (the room above them set by hand), in the iPhone's engine and in Chrome. His look on his phone is the first with real ones.
+- **Four small windows under "Not saved":** Posted out, Posted in, Leave filed on the Inputs page, Your OIL award. They share the one frame that eleven others were seen in.
+- **The parts of three windows that fold:** the day's list with several entries; Grant OIL pressed back; "Include" in the required figures (not there on those days).
+- **The arrow keys in the calendar** and its month and year lists in a low window: known, [CALENDAR-KEYS-UNSEEN].
+- **Two people at once:** the app has no shared store today.
 
 ## 10. Gates
 Quick check on `e09a607490`: green, 30 Dec 26. On this PC: `eventfoot-leavewar.spec.ts` 15 passed, 5 for the other size skipped; `kbscroll.test.ts` 51 passed.
