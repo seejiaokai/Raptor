@@ -5,6 +5,7 @@
 import { existsSync, readFileSync, renameSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { isWaiting, note, NOTES, readLine, REASONS, shown } from './pc-door.mjs'
+import { chatNumber } from './ci/tests-form.mjs'
 
 const MINUTE = 60_000, HOUR = 60 * MINUTE
 const ASIDE = 'door.1.jsonl', LIGHT = 'light-history.jsonl', MOST = 10 * 1024 * 1024
@@ -16,7 +17,7 @@ const jsonLines = file => {
   return text.split('\n').flatMap(line => { try { const x = JSON.parse(line); return x && typeof x === 'object' ? [x] : [] } catch { return [] } })
 }
 /** The record, with the part moved aside. A line that cannot be read is passed over. */
-export const readNotes = root => [ASIDE, NOTES].flatMap(name => jsonLines(join(root, name))).filter(x => Number.isFinite(x.at))
+export const readNotes = root => [ASIDE, NOTES].flatMap(name => jsonLines(join(root, name))).filter(x => Number.isFinite(x.at)).map(x => x.chat == null ? x : { ...x, chat: chatNumber(x.chat) })
 
 /* Does a command run node's own tests? They leave no line of their own inside a hold. Null: it runs a script that cannot
    be read from here. */
@@ -39,6 +40,8 @@ function grouped(list, key) {
 }
 const byLength = (list, key, name) => grouped(list, key).map(([k, xs]) => ({ [name]: k, runs: xs.length, ms: sum(xs, x => x.ms) }))
   .sort((a, b) => b.ms - a.ms).map(({ ms, ...x }) => ({ ...x, min: min(ms) }))
+/* Did a send leave the PC: yes, no, or unknown (its push went unanswered, and so did the look after it). Older code wrote no such word: its verdict says. */
+const leftOf = x => x.left ?? ({ PASSED: 'yes', FAILED: 'yes', 'WRONG COMMAND': 'no' }[x.verdict] ?? 'unknown')
 const tally = (list, key) => Object.fromEntries(grouped(list, key).map(([k, xs]) => [k, xs.length]))
 
 /** The answers, as data. `history` is the lock's own history file, `held` the bookings now, `lock` who has the PC now
@@ -108,7 +111,7 @@ export function summary({ notes, history = [], light = [], held = [], unread = n
   // One test file at a time: whose they were, which files had the places longest, and the word that kept a slow one here.
   const single = light.filter(x => x.kind === 'unit file' && Number.isFinite(x.ms) && inside(x.ended))
   const whoRan = x => { const name = !x.session && !x.branch ? 'not written' : who(x); return /^(?:master|main|unknown)$/.test(name) ? 'a copy nobody can name' : name }
-  const asked = notes.filter(x => x.event === 'sent' && inside(x.at)), sends = asked.filter(x => x.pushed !== false), took = sends.map(x => x.seconds).filter(Number.isFinite).sort((a, b) => a - b)
+  const asked = notes.filter(x => x.event === 'sent' && inside(x.at)), sends = asked.filter(x => leftOf(x) === 'yes'), took = sends.map(x => x.seconds).filter(Number.isFinite).sort((a, b) => a - b)
 
   const ran = notes.filter(x => x.event === 'inside'), noRoute = holds.filter(x => x.why === 'no-route')
   const onlySmall = noRoute.filter(h => {
@@ -125,7 +128,7 @@ export function summary({ notes, history = [], light = [], held = [], unread = n
       files: byLength(single.filter(x => x.file), x => x.file, 'file').slice(0, 10), here: tally(single.filter(x => x.why), x => x.why) },
     slow: tally(notes.filter(x => x.event === 'refused' && x.kind === 'slow unit file' && inside(x.at)), x => x.file ?? 'not written'),
     sends: { n: sends.length, files: sum(sends, x => x.files ?? 0), seconds: took[(took.length - 1) >> 1] ?? null, by: tally(sends, x => x.verdict),
-      unsent: tally(asked.filter(x => x.pushed === false), x => x.verdict) },
+      unsent: tally(asked.filter(x => leftOf(x) === 'no'), x => x.verdict), unknown: tally(asked.filter(x => leftOf(x) === 'unknown'), x => x.verdict) },
     noRoute: minutes(noRoute, x => x.sort).map(([kind, n]) => ({ kind, min: n })),
     onlySmall: longestFirst(onlySmall).map(brief),
     olderCode: { holds: older.length, min: min(sum(older, x => x.ms)) },
@@ -168,6 +171,7 @@ export function inWords(s) {
   if (s.sends.n) say('', `Sent to GitHub: ${many(s.sends.n, 'send')}, ${many(s.sends.files, 'file')}${s.sends.seconds == null ? '' : `, half of them back within ${s.sends.seconds} s`}` +
     ` — ${Object.entries(s.sends.by).map(([k, n]) => `${k} ${n}`).join(', ')}`)
   if (Object.keys(s.sends.unsent).length) say('', `Never left the PC: ${counts(s.sends.unsent)}`)
+  if (Object.keys(s.sends.unknown).length) say('', `Not known whether it left the PC, so it may be public: ${counts(s.sends.unknown)}`)
   const sent = Object.entries(s.sent)
   if (sent.length) say('', 'Refused here and pointed to GitHub:', ...sent.map(([kind, n]) => `  ${kind} — ${times(n)}`))
   if (s.noRoute.length || s.onlySmall.length || s.olderCode.holds) {

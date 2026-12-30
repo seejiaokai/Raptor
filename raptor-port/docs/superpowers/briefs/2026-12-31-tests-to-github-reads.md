@@ -36,3 +36,12 @@ S1. A `git replace` ref or a grafts file in the chat's checkout can make an unpu
 
 ## The rule lines (a fresh Opus): D4402's line whole again; four findings, all taken and written
 A. The command that wakes Astra again named no model, level, sandbox or folder: the whole command stands in `codex-guide.md`, step 3, tried on 31 Dec (read-only, the copy's folder, the model and the level all held), and `shipping-steps.md` points to it. B. "No chat waits over 5 minutes" had lost "for a free PC". C. The helper's template spoke of the chat's number and checkout "from your order" with no blank for them: two blanks. D. When the project goes private, the `'send'` rows of the door's table must go too, not only the `'run'` rows: said in the steps and beside the table.
+
+## The code (Astra 1, Astra 2, a fresh Opus on security): 11 findings; five were first-round faults alive beside their fixes
+So the patching stopped (D4340): a fresh Fable found the cause and redesigned them, `docs/superpowers/plans/2026-12-31-tests-to-github-redesign.md`, its §"As built" at the foot. Each is
+shown in a failing test first ("redesign 1a" to "5b", "redesign E").
+1. **(all three)** The folder tested: a wait given up, and the shell guard for several files typed with `--root` and its kin, offered a send of the folder stood in. 2. **(Astra 1 C, Astra 2 D)** The
+PowerShell way back ran on where its folder was gone. 3. **(Astra 1 A, Astra 2 E)** A break step of two test files in a helper's copy was sent away. 4. **(Astra 2 B)** Settings and new
+workflows of a copy that the machine would not have. 5. **(Opus C)** A copy's private list kept elsewhere. 6. **(Opus A, Astra 2 A)** A clean-up push could publish tags. 7. **(Astra 1 F, Astra 2 H)** `c09`
+branches not counted for chat 9. 8. **(Opus D, Astra 1 D, Astra 2 G)** "Never left the PC" said of what may have left; older lines counted as sends. Fixed by themselves: 9. **(Astra 1 E)** `find-polluter.sh` called
+an unrun test clean. 10. **(Astra 2 F)** A test of round 1 lowered a path's capitals, and would have failed at random on GitHub. 11. **(Opus E)** The second look for links had no test.

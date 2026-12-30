@@ -80,3 +80,16 @@ FIND 7 | NOT THE APP | raptor-port/scripts/ci/walk-send.mjs 391 and 506, raptor-
 FIND 8 | NOT THE APP | raptor-port/scripts/ci/tests-send.mjs full(): c09 not counted; raptor-port/scripts/pc-report.mjs: "09" and "9" two chats (the second new, by reading)
 FIND 9 | NOT THE APP | raptor-port/scripts/ci/tests-send.mjs and pc-report.mjs: `pushed: false` on a lost reply; fieldless lines counted as sends
 FIND 10 | NOT THE APP | .claude/skills/systematic-debugging/find-polluter.sh: a refused file is called clean
+
+## As built (31 Dec 26, chat 682): where the build differs, and why
+- **1, the guard.** `MOVES` (with `--chdir`) decides whose code several test files are; `OWN_SETTINGS` stays beside it, for it answers another question,
+  whether a run hides itself from the count: `npm --prefix <a checkout> run build` counts itself today, and folding the two into one refused it. A hit is
+  `seen.moved`, with its own words in `say.uncounted`.
+- **1, the folder.** `door()` reads `tested` for a send and `cwd` for the other kinds, whose way (the pull request's own run) is the same from any folder.
+- **1, the way back.** One `say.go`: `cd "…" || exit 1; ` and `Set-Location -ErrorAction:Stop -LiteralPath "…"; `. Not `&&`: the guard puts it before a
+  chat's own text, where `cd x && a; b` would run b somewhere else. `safe()` takes `~` too, which means the same inside quotes in both shells.
+- **3b.** Both gits are asked, the checkout's and the copy's: what either leaves out is left out. Empty folders are not listed.
+- **3c.** `pages-publish.mjs` keeps its own push: it pushes from a folder it has just made, with no tag and no history of this PC. `walk-send.mjs` takes `toGitHub`;
+  what it believes of git's history is as it was.
+- **5.** Older code's NO RESULT, with no word of its own, reads as not known.
+- Left out as designed: a break runner's two-file step in a chat's own checkout, and checking `--commit` against `raptor.commit`.

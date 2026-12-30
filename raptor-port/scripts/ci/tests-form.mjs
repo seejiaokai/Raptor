@@ -27,6 +27,11 @@ export const SLOW_MS = 60_000
 export const PRIVATE_FILES = 'src/powerapps/private-files.test.ts'
 export const TEST_FILE = /^src\/(?:[\w@-][\w.@-]*\/)*[\w@-][\w.@-]*\.test\.tsx?$/
 
+/** A chat's number, as typed, in a branch's name or on an old line: 09 is chat 9. */
+export const chatNumber = text => /^\d+$/.test(text) ? String(Number(text)) : String(text)
+/** Every push of a sender goes out by these words: git's own setting push.followTags would publish this PC's tags with it, a delete's too. */
+export const toGitHub = (...words) => ['push', '--no-follow-tags', '--porcelain', 'origin', ...words]
+
 export const messageOf = (id, files) => `Chosen tests ${id}\n\n${files.join('\n')}\n`
 export const filesOf = message => String(message).split(/\r?\n/).filter(l => TEST_FILE.test(l))
 

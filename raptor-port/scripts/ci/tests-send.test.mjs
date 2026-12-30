@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { filesOf, judge, messageOf, minutesFor, readTimes, runHere } from './tests-form.mjs'
-import { PICTURES, Wrong, main, readCommand, sendId, snapshot } from './tests-send.mjs'
+import { PICTURES, Wrong, main, readCommand, sendId, snapshot, trueRun } from './tests-send.mjs'
 import { splitSends } from '../pc-door.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -96,9 +96,9 @@ function repo(t) {
   const put = (p, text) => { mkdirSync(dirname(join(dir, p)), { recursive: true }); writeFileSync(join(dir, p), text) }
   spawnSync('git', ['init', '-q', '--bare', join(base, 'remote')])
   git('init', '-q', '-b', 'main'); git('config', 'user.name', 'A Person'); git('config', 'user.email', 'person@example.invalid'); git('config', 'core.autocrlf', 'false')
-  put('.gitignore', '*.local\ndist/\n'); put(JOB, 'x'); put('raptor-port/' + A, 'old'); put('raptor-port/' + B, 'b'); put('raptor-port/src/gone.ts', 'x'); put('root.txt', 'r')
+  put('.gitignore', '*.local\n.env*\n*.log\ndist/\nnode_modules\n'); put(JOB, 'x'); put('raptor-port/' + A, 'old'); put('raptor-port/' + B, 'b'); put('raptor-port/src/gone.ts', 'x'); put('root.txt', 'r')
   git('add', '-A'); git('commit', '-qm', 'base'); git('remote', 'add', 'origin', join(base, 'remote')); git('push', '-q', 'origin', 'main'); git('fetch', '-q', 'origin')
-  const run = (cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: join(dir, 'raptor-port'), encoding: 'utf8', ...opts })
+  const run = trueRun((cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: join(dir, 'raptor-port'), encoding: 'utf8', ...opts }))
   const state = () => [raw('status', '--porcelain').stdout, git('rev-parse', 'HEAD'), git('ls-files', '-s', '-v'), git('branch', '--list'), git('stash', 'list')]
   const snap = (files = [A, B], id = sendId('9', NOW)) => { const before = state(); try { return snapshot(run, own, files, id, NOW) } finally { assert.deepEqual(state(), before) } }
   const show = (s, p) => git('show', `${s.commit}:${p}`), names = s => git('ls-tree', '-r', '-z', '--name-only', s.commit).split('\0').filter(Boolean)
@@ -252,8 +252,8 @@ test('a send: snapshot first, its own commit to its own branch, the result, then
   const w = world(); assert.equal(await w.go(), 0)
   // c9, not 9: older senders count the old name and stop at three of them
   assert.equal(w.ref(), 'refs/heads/tests/c9-20261222-144452-' + HASH)
-  assert.deepEqual(w.did(PUSH), [`git push --porcelain --no-follow-tags --force-with-lease=${w.ref()}: origin ${HASH}:${w.ref()}`])
-  assert.deepEqual(w.did(DELETE), [`git push --force-with-lease=${w.ref()}:${HASH} origin --delete ${w.ref()}`])
+  assert.deepEqual(w.did(PUSH), [`git push --no-follow-tags --porcelain origin --force-with-lease=${w.ref()}: ${HASH}:${w.ref()}`])
+  assert.deepEqual(w.did(DELETE), [`git push --no-follow-tags --porcelain origin --force-with-lease=${w.ref()}:${HASH} --delete ${w.ref()}`])
   assert.deepEqual(w.did(/cancel/), [])
   assert.equal(w.calls[0], 'snapshot'); assert.match(w.calls[1], /^said SNAPSHOT TAKEN: you may edit now/)
   assert.ok(w.said.some(l => /^Never sent.*docs\/img, .*docs\/handpass, .*docs\/mock/.test(l)))
@@ -328,9 +328,33 @@ test('four for one chat: its fifth waits while another chat\'s goes', async () =
   assert.equal((await waited(world({ branches: outNow(3, { chat: 9 }) }))).code, 0)
 })
 test('the first reads: 09 is chat 9; two checks behind many finished runs are still seen; a line says whether it left', async () => {
-  const w = world({ branches: outNow(4, { chat: 9 }) }); assert.equal(await main(['--chat', '09', '--files', `${A} ${B}`], w.deps), 4); assert.deepEqual(w.did(PUSH), []); assert.deepEqual([w.noted[0].chat, w.noted[0].pushed], ['9', false])
+  const w = world({ branches: outNow(4, { chat: 9 }) }); assert.equal(await main(['--chat', '09', '--files', `${A} ${B}`], w.deps), 4); assert.deepEqual(w.did(PUSH), []); assert.deepEqual([w.noted[0].chat, w.noted[0].left], ['9', 'no'])
   const far = world({ branches: outNow(3), checks: 0 }); await far.go(); assert.match(far.did(/deploy/)[0], /per_page=100/)
-  const sent = world(); await sent.go(); assert.equal(sent.noted[0].pushed, true)
+  const sent = world(); await sent.go(); assert.equal(sent.noted[0].left, 'yes')
+})
+test('redesign 4: four older sends of chat "09" are chat 9\'s, so its fifth waits', async () => {
+  const branches = outNow(4, { chat: 9 }).map(([sha, name]) => [sha, name.replace('tests/c9-', 'tests/c09-')]); assert.ok(branches.every(b => /tests\/c09-/.test(b[1])))
+  const got = await waited(world({ branches })); assert.deepEqual([got.code, got.pushes], [4, 0]); assert.match(got.last, /this chat has 4 sends out/)
+})
+test('redesign 5a: whether it left the PC is "no" only when GitHub says it is not there', async () => {
+  const both = world({ push: 1, fail: (l, calls) => /ls-remote origin refs\/heads\/tests\/c/.test(l) }); assert.equal(await both.go(), 4)
+  assert.equal(both.noted[0].left, 'unknown'); assert.match(both.said.at(-1), /may be public/); assert.match(both.said.join('\n'), /git ls-remote origin refs\/heads\/tests\/c9-/)
+  const none = world({ push: 1 }); await none.go(); assert.equal(none.noted[0].left, 'no')
+  const lost = world({ push: 1, there: true }); await lost.go(); assert.equal(lost.noted[0].left, 'yes')
+})
+test('redesign 3c: every push keeps this PC\'s tags at home, and every call reads the true history', async () => {
+  const branches = [['4'.repeat(40), `refs/heads/tests/4-${new Date(NOW - 61 * 60_000).toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')}-${'4'.repeat(40)}`]]
+  const w = world({ branches }), envs = [], play = w.deps.run; w.deps.run = (cmd, args, opts) => { envs.push([args.join(' '), opts?.env]); return play(cmd, args) }
+  assert.equal(await w.go(), 0); assert.equal(w.did(/^git push/).length, 3); for (const c of w.did(/^git push/)) assert.match(c, /--no-follow-tags/)
+  for (const [line, env] of envs) assert.equal(env?.GIT_NO_REPLACE_OBJECTS, '1', line)
+  for (const f of ['tests-send.mjs', 'walk-send.mjs']) assert.doesNotMatch(readFileSync(join(here, f), 'utf8'), /\['push'/, f)
+})
+test('redesign 3c: with git set to send tags along, neither a send nor its clean-up publishes one', async t => {
+  const r = repo(t), { git, base } = r, tagsThere = () => spawnSync('git', ['tag', '-l'], { cwd: join(base, 'remote'), encoding: 'utf8' }).stdout.trim()
+  git('config', 'push.followTags', 'true'); git('tag', '-a', 'private-note', '-m', 'PRIVATE')
+  const w = world(), play = w.deps.run; w.deps.run = (cmd, args, opts) => cmd === 'git' ? (args[0] === 'push' && play(cmd, args), r.run(cmd, args, opts)) : play(cmd, args)
+  w.deps.snapshot = (run, own, files, id, ms) => snapshot(run, own, files, id, ms)
+  await w.go(); assert.ok(w.said.some(l => /^NO RESULT: no machine started/.test(l)), w.said.join(' | ')); assert.equal(tagsThere(), '')
 })
 test('a place freed in the wait is taken at the next look', async () => {
   const got = await waited(world({ branches: ms => outNow(ms >= 100_000 ? 9 : 10) })); assert.deepEqual([got.code, got.pushes, got.looks], [0, 1, 5])
@@ -359,7 +383,7 @@ test('other names do not count; a dead one is cleared at its own commit', async 
   const id = i => String(i).repeat(40), name = (m, i, end = id(i)) => `refs/heads/tests/${i}-${new Date(NOW - m * 60_000).toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')}-${end}`
   const x = world({ branches: [[id(1), name(5, 1)], [id(2), name(5, 2)], ['b', 'refs/heads/tests/other'], ['b', 'refs/heads/tests/other-20200101-000000-' + id(1)], [id(4), name(61, 4)]] })
   assert.equal(await x.go(), 0)
-  assert.deepEqual(x.did(DELETE).slice(0, -1), [`git push --force-with-lease=${name(61, 4)}:${id(4)} origin --delete ${name(61, 4)}`]); assert.deepEqual(x.did(/commits\//), [])
+  assert.deepEqual(x.did(DELETE).slice(0, -1), [`git push --no-follow-tags --porcelain origin --force-with-lease=${name(61, 4)}:${id(4)} --delete ${name(61, 4)}`]); assert.deepEqual(x.did(/commits\//), [])
   // work put on a spare branch since, amended or added, has another commit's number: named, never deleted, never counted
   const z = world({ branches: [[id(5), name(61, 4)], [id(5), name(5, 1)], [id(5), name(5, 2)], [id(5), name(5, 3)], [id(6), name(61, 6, '00000006')]] })
   assert.equal(await z.go(), 0); assert.equal(z.did(DELETE).length, 1); assert.ok(z.did(DELETE)[0].includes(HASH)); assert.equal(z.said.filter(s => /left alone/.test(s)).length, 5)
@@ -380,7 +404,8 @@ function copied(t) {
   for (const [p, text] of Object.entries({ 'HANDOFF.md': 'all of it', 'OUTSTANDING.md': 'open', '.claude/hooks/guard.mjs': 'guard', '.claude/settings.json': '{}', '.claude/rules/a.md': 'rule',
     [RP + 'package.json']: '{}', [RP + 'docs/remarks-vocabulary.md']: 'words', [RP + 'src/ui/fixture.json']: '[1]', [RP + 'src/ui/logo.png']: 'png', [RP + 'e2e/a.spec.ts']: 'e', [RP + 'scripts/tool.mjs']: 'tool',
     [RP + 'docs/img/a.png']: 'pic', [RP + 'docs/handpass/sheet.json']: '{}', [RP + 'docs/superpowers/plans/p.json']: '{}', '.github/workflows/docs-guard.yml': 'g', '.github/workflows/deploy.yml': 'd' })) put(p, text)
-  git('add', '-A'); git('commit', '-qm', 'public'); git('push', '-q', 'origin', 'main'); git('fetch', '-q', 'origin')
+  // the commit's own, though the ignore rules would hide it: a copy's git leaves it out, and it is there all the same
+  put(RP + 'src/kept.log', 'kept'); git('add', '-f', RP + 'src/kept.log'); git('add', '-A'); git('commit', '-qm', 'public'); git('push', '-q', 'origin', 'main'); git('fetch', '-q', 'origin')
   const commit = git('rev-parse', 'HEAD'), copy = join(base, 'copy'), tool = (cmd, args, cwd) => { const x = spawnSync(cmd, args, { cwd, encoding: 'utf8' }); assert.equal(x.status, 0, cmd + args.join(' ') + x.stderr) }
   git('checkout', '-q', '-b', 'mine'); put(RP + 'src/secret.ts', 'UNPUSHED'); put('root.txt', 'MINE'); git('add', '-A'); git('commit', '-qm', 'mine'); put(RP + B, 'UNSAVED')
   mkdirSync(copy); git('archive', '-o', '../copy.tar', commit, '--', '.', ...['png', 'jpg', 'gif', 'mp4', 'webm'].map(x => `:(exclude,glob)**/*.${x}`)); tool('tar', ['-xf', '../copy.tar'], copy)
@@ -389,19 +414,19 @@ function copied(t) {
   tool('git', ['init', '-q'], copy); tool('git', ['add', '-A'], copy); tool('git', ['-c', 'user.name=c', '-c', 'user.email=c@c', 'commit', '-qm', 'copy'], copy)
   const send = (files = [A, B], from = {}) => { const before = r.state(), index = readFileSync(join(dir, '.git/index')); try { return snapshot(r.run, r.own, files, sendId('9', NOW), NOW, { copy, commit, ...from }) }
     finally { assert.deepEqual(r.state(), before); assert.ok(index.equals(readFileSync(join(dir, '.git/index'))), 'the chat\'s own index, byte for byte'); assert.equal(readFileSync(join(dir, RP + B), 'utf8'), 'UNSAVED') } }
-  return { ...r, commit, copy, own, send }
+  return { ...r, commit, copy, own, send, own_: r.own }
 }
 test('a copy: its code goes exactly as it is there, on the public commit, and nothing of the chat\'s own checkout does', t => {
   const { git, copy, commit, own, send, show, names } = copied(t)
   let s = send(); assert.deepEqual([s.changed, git('rev-parse', s.commit + '^{tree}')], [[], git('rev-parse', commit + '^{tree}')], 'an untouched copy is the public commit itself')
   own(RP + A, 'edited'); own(RP + 'src/ui/new.test.ts', 'new'); rmSync(join(copy, RP + 'src/gone.ts')); own(RP + 'scripts/tool.mjs', 'tool 2')
-  own(RP + 'src/notes.txt', 'a finding'); own(RP + 'src/x.local', 'KEY'); own(RP + 'src/dist/built.js', 'built'); own('report.md', 'findings')
+  own('report.md', 'findings'); own('probe/p.mjs', 'a probe'); own(RP + 'docs/new.md', 'a note')
   s = send([A, 'src/ui/new.test.ts'])
   assert.deepEqual(s.changed.sort(), ['A ' + RP + 'src/ui/new.test.ts', 'D ' + RP + 'src/gone.ts', 'M ' + RP + 'scripts/tool.mjs', 'M ' + RP + A].sort())
   assert.deepEqual([show(s, RP + A), show(s, RP + 'src/ui/new.test.ts'), show(s, RP + B), show(s, 'root.txt'), show(s, 'HANDOFF.md')], ['edited', 'new', 'b', 'r', 'all of it'])
   assert.equal(git('rev-parse', s.commit + '^'), commit); assert.ok(names(s).includes(RP + 'docs/img/a.png') && names(s).includes(RP + 'src/ui/logo.png'), 'a picture left out of the copy is the commit\'s')
-  const there = names(s); for (const no of [RP + 'src/secret.ts', RP + 'src/gone.ts', 'change.diff', 'report.md', RP + 'src/notes.txt', RP + 'src/x.local']) assert.ok(!there.includes(no), no)
-  assert.deepEqual(s.left.sort(), ['change.diff', 'report.md', RP + 'src/notes.txt'].sort()); assert.deepEqual(s.ignored.sort(), [RP + 'src/dist/built.js', RP + 'src/x.local'])
+  const there = names(s); for (const no of [RP + 'src/secret.ts', RP + 'src/gone.ts', 'change.diff', 'report.md', 'probe/p.mjs', RP + 'docs/new.md']) assert.ok(!there.includes(no), no)
+  assert.deepEqual(s.left.sort(), ['change.diff', 'probe/p.mjs', 'report.md', RP + 'docs/new.md'].sort())
   assert.match(s.patch, /^\+edited$/m); assert.match(s.patch, /^\+new$/m)
 })
 test('a copy: a tracked file that is not code, changed or missing, is refused by name', t => {
@@ -418,13 +443,35 @@ test('a copy: a tracked file that is not code, changed or missing, is refused by
   own(RP + 'src/.gitignore', '!*.local\n'); assert.throws(() => send(), /src\/\.gitignore/); rmSync(join(copy, RP + 'src/.gitignore'))
   own(RP + '.gitignore', '*\n!src/**\n'); assert.throws(() => send(), /raptor-port\/\.gitignore/); rmSync(join(copy, RP + '.gitignore')); assert.ok(send())
   // the security read: the copy's own private list counts; new attributes would change what is sent
-  writeFileSync(join(copy, '.git/info/exclude'), 'my-private.ts\n'); own(RP + 'src/my-private.ts', 'KEY'); const quiet = send(); assert.deepEqual([quiet.changed, quiet.ignored], [[], [RP + 'src/my-private.ts']]); rmSync(join(copy, RP + 'src/my-private.ts'))
+  writeFileSync(join(copy, '.git/info/exclude'), 'my-private.ts\n'); own(RP + 'src/my-private.ts', 'KEY'); assert.throws(() => send(), /src\/my-private\.ts/); rmSync(join(copy, RP + 'src/my-private.ts'))
   own(RP + 'src/ui/.gitattributes', '*.tsx filter=lfs\n'); assert.throws(() => send(), /src\/ui\/\.gitattributes/); rmSync(join(copy, RP + 'src/ui/.gitattributes'))
   // the first reads: settings vitest would load there and GitHub would not have; a name changed only in its capitals
   own(RP + '.env.test.local', 'UNITS_V2=1'); assert.throws(() => send(), /raptor-port\/\.env\.test\.local/); rmSync(join(copy, RP + '.env.test.local'))
   renameSync(join(copy, RP + 'src/gone.ts'), join(copy, RP + 'src/x.tmp')); renameSync(join(copy, RP + 'src/x.tmp'), join(copy, RP + 'src/Gone.ts'))
   const got = (() => { try { return send().changed } catch (e) { return e.message } })()
   if (Array.isArray(got)) assert.deepEqual(got.sort(), ['A ' + RP + 'src/Gone.ts', 'D ' + RP + 'src/gone.ts']); else assert.match(got, /capitals[^]*src\/gone\.ts/)
+})
+test('redesign 3a: in a copy, whatever is neither the commit\'s, code, a note nor made by a tool stops the send by its name', t => {
+  const { copy, own, send } = copied(t)
+  for (const p of [RP + '.env.production', '.env', RP + 'src/x.local', RP + 'run.log', RP + 'src/dist/built.js', '.github/workflows/x.yml', RP + 'src/x.json', RP + 'src/new/notes.txt', RP + 'probe.mjs', RP + 'public/x.json']) {
+    own(p, 'UNITS_V2=1'); assert.throws(() => send(), e => e instanceof Wrong && e.message.includes(p.replace(/built\.js$|notes\.txt$/, '')), p); rmSync(join(copy, p))
+  }
+  // a copy that has been installed, built and tested in, with a reader's own files at its top
+  for (const p of [RP + 'node_modules/vitest/x.js', RP + 'dist/index.html', RP + 'dist-mine/index.html', RP + '.vite/x', RP + '.local/tsconfig.app.tsbuildinfo', RP + 'test-results/a.txt', RP + 'results/a.json', RP + 'playwright-report/i.html', RP + 'probes/out/a.txt', 'node_modules/x/i.js', 'fixes.diff', 'probe/x.ts']) own(p, 'x')
+  assert.deepEqual(send().changed, [])
+})
+test('redesign 3b: a file only the copy\'s own git leaves out is never sent, wherever that git keeps its list', t => {
+  const { base, copy, own, send } = copied(t), git = (cwd, ...args) => { const x = spawnSync('git', args, { cwd, encoding: 'utf8' }); assert.equal(x.status, 0, x.stderr) }
+  writeFileSync(join(base, 'my-list'), 'mine.ts\n'); git(copy, 'config', 'core.excludesFile', join(base, 'my-list'))
+  own(RP + 'src/mine.ts', 'KEY'); assert.throws(() => send(), /src\/mine\.ts/); rmSync(join(copy, RP + 'src/mine.ts')); git(copy, 'config', '--unset', 'core.excludesFile')
+  // a copy that is a worktree of another clone keeps its list in that clone
+  const tree = join(base, 'tree'); git(copy, 'config', 'core.autocrlf', 'false'); git(copy, 'worktree', 'add', '-q', '--detach', tree); mkdirSync(join(copy, '.git/info'), { recursive: true }); writeFileSync(join(copy, '.git/info/exclude'), 'mine.ts\n')
+  writeFileSync(join(tree, RP + 'src/kept.log'), 'kept'); assert.ok(send(undefined, { copy: tree })); writeFileSync(join(tree, RP + 'src/mine.ts'), 'KEY'); assert.throws(() => send(undefined, { copy: tree }), /src\/mine\.ts/)
+})
+test('redesign E: a folder that becomes a link between the look and the add is refused', t => {
+  const r = copied(t), { base, copy, own, commit } = r, away = join(base, 'away'); mkdirSync(away); writeFileSync(join(away, 'new.ts'), 'PRIVATE'); own(RP + 'src/deep/new.ts', 'mine')
+  const run = (cmd, args, opts) => { if (args.includes('add') && args.includes('--pathspec-from-file=-')) { renameSync(join(copy, RP + 'src/deep'), join(base, 'was')); symlinkSync(away, join(copy, RP + 'src/deep'), 'junction') } return r.run(cmd, args, opts) }
+  assert.throws(() => snapshot(run, r.own_, [A], sendId('9', NOW), NOW, { copy, commit }), /src\/deep\/new\.ts is a link|beyond a symbolic link|git add failed/); rmSync(join(copy, RP + 'src/deep'))
 })
 test('a copy: code reached through a link to another folder is refused, whatever its name', t => {
   const { base, copy, own, send } = copied(t), away = join(base, 'away'); mkdirSync(away); writeFileSync(join(away, 'private.ts'), 'PRIVATE')
@@ -434,7 +481,7 @@ test('a copy: code reached through a link to another folder is refused, whatever
   own(RP + 'src/real.ts', 'r'); assert.ok(send().changed.includes('A ' + RP + 'src/real.ts'))
 })
 test('a copy: only a commit already on GitHub, by GitHub\'s own list of now', t => {
-  const { git, raw, put, commit, send, base } = copied(t), mine = git('rev-parse', 'HEAD')
+  const r = copied(t), { git, raw, put, commit, send, base } = r, mine = git('rev-parse', 'HEAD')
   for (const [why, no] of [['not pushed', mine], ['not known here', 'd'.repeat(40)]]) assert.throws(() => send([A], { commit: no }), /push that commit first, or run it on the PC/, why)
   // the list this checkout keeps may be old: a branch deleted on GitHub since is no longer public
   git('push', '-q', 'origin', 'mine'); git('fetch', '-q', 'origin'); assert.throws(() => send([A], { commit: mine }), e => /root\.txt/.test(e.message) && !/push that/.test(e.message), 'public now, and not what this copy was made from')
@@ -449,6 +496,8 @@ test('a copy: only a commit already on GitHub, by GitHub\'s own list of now', t 
   for (const a of [['add', 'x'], ['-c', 'user.name=o', '-c', 'user.email=o@o', 'commit', '-qm', 'x'], ['push', '-q', 'origin', 'HEAD:refs/heads/theirs']]) assert.equal(spawnSync('git', a, { cwd: other }).status, 0)
   assert.ok(send([A], { commit })); assert.throws(() => send(['src/ui/none.test.ts']), /no such test file/)
   assert.throws(() => send([A], { copy: join(base, 'nowhere') }), /no raptor-port folder/); assert.throws(() => send([A], { copy: join(base, 'copy', 'raptor-port') }), /no raptor-port folder/)
+  // a folder inside another project has no list of its own to ask: that project's would answer for it
+  const inside = join(base, 'work', 'inner'); mkdirSync(join(inside, 'raptor-port/src'), { recursive: true }); assert.throws(() => snapshot(r.run, r.own_, [A], sendId('9', NOW), NOW, { copy: inside, commit }), /git of its own/); rmSync(inside, { recursive: true })
   raw('remote', 'set-url', 'origin', join(base, 'gone')); assert.throws(() => send([A]), e => !/push that commit/.test(e.message) && /GitHub cannot be reached/.test(e.message))
 })
 test('a copy on the command line: the folder and its whole commit go together', async () => {
@@ -457,12 +506,12 @@ test('a copy on the command line: the folder and its whole commit go together', 
   for (const bad of [['--copy', 'x'], ['--commit', full], ['--copy', 'x', '--commit', 'aaaaaaa'], ['--copy', '', '--commit', full], ['--copy', 'x', '--copy', 'y', '--commit', full]]) assert.throws(() => readCommand([...chat, ...bad]), /--copy/)
 })
 test('a copy: what becomes public is printed before the push, by a dry run too', async () => {
-  const copy = { commit: HASH, left: ['p.diff'], ignored: ['k.local'], changed: ['M ' + RP + A], patch: '+edited\n', top: 'D:/c', branch: 'a copy of ' + 'a'.repeat(10) }
+  const copy = { commit: HASH, left: ['p.diff'], changed: ['M ' + RP + A], patch: '+edited\n', top: 'D:/c', branch: 'a copy of ' + 'a'.repeat(10) }
   for (const more of [[], ['--dry-run']]) {
     const w = world({ made: copy }); await w.go('--copy', 'D:/c', '--commit', 'a'.repeat(40), ...more)
     const at = re => w.calls.findIndex(c => re.test(c)); assert.ok(at(/^said Public from now on[^]*M raptor-port\/src\/ui\/a\.test\.tsx[^]*\+edited/) > 0)
     if (!more.length) assert.ok(at(/^said Public from now on/) < at(PUSH)); else assert.equal(at(PUSH), -1)
-    assert.ok(w.said.some(s => /LEFT OUT[^]*p\.diff/.test(s)) && w.said.some(s => /ignored[^]*k\.local/i.test(s)))
+    assert.ok(w.said.some(s => /LEFT OUT[^]*p\.diff/.test(s)))
   }
   const long = world({ made: { ...copy, patch: '+line\n'.repeat(2000) } }); await long.go('--copy', 'D:/c', '--commit', 'a'.repeat(40))
   assert.ok(long.said.every(s => s.length < 9000), 'a long one does not push the verdict out of sight'); assert.ok(long.said.some(s => s.includes('git show ' + HASH)))
@@ -473,9 +522,9 @@ test('the file that reads the PC\'s own list of files is never sent, alone or wi
   }
 })
 test('no result, or a copy refused: the line that runs one file here is given, in both shells\' forms', async () => {
-  const lines = (w, dir = '[^"]+raptor-port') => { const all = w.said.join('\n'); assert.match(all, RegExp(`^ {2}Bash: cd "${dir}" && PC_ONE_FILE=no-result npx vitest run src/ui/a\\.test\\.tsx$`, 'm')); assert.match(all, RegExp(`^ {2}PowerShell: cd "${dir}"; cmd /c "set PC_ONE_FILE=no-result&& npx vitest run src/ui/a\\.test\\.tsx"$`, 'm')) }
+  const lines = (w, dir = '[^"]+raptor-port') => { const all = w.said.join('\n'); assert.match(all, RegExp(`^ {2}Bash: cd "${dir}" \\|\\| exit 1; PC_ONE_FILE=no-result npx vitest run src/ui/a\\.test\\.tsx$`, 'm')); assert.match(all, RegExp(`^ {2}PowerShell: Set-Location -ErrorAction:Stop -LiteralPath "${dir}"; cmd /c "set PC_ONE_FILE=no-result&& npx vitest run src/ui/a\\.test\\.tsx"$`, 'm')) }
   // the first reads: a copy's way back is the copy's folder, or the chat's own code would be run for it
-  const copyNone = world({ push: 1, made: { commit: HASH, left: [], ignored: [], changed: [], patch: '', top: 'D:/c', branch: 'x' } }); await copyNone.go('--copy', 'D:/c', '--commit', 'a'.repeat(40)); lines(copyNone, 'D:/c/raptor-port')
+  const copyNone = world({ push: 1, made: { commit: HASH, left: [], changed: [], patch: '', top: 'D:/c', branch: 'x' } }); await copyNone.go('--copy', 'D:/c', '--commit', 'a'.repeat(40)); lines(copyNone, 'D:/c/raptor-port')
   const none = world({ push: 1 }); assert.equal(await none.go(), 4); lines(none); assert.match(none.said.at(-1), /^NO RESULT/)
   const no = world({ refuse: Object.assign(Error('x'), { wrong: 'package.json is not the commit\'s own' }) }); assert.equal(await no.go('--copy', 'D:/c', '--commit', 'a'.repeat(40)), 2); lines(no, 'D:/c/raptor-port'); assert.match(no.said.at(-1), /^WRONG COMMAND.*package\.json/)
   // a plain wrong command needs no way back to the PC
