@@ -8843,6 +8843,42 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   typed it is no longer re-suggested); a **Kind** row — Public holiday, Off day, No leave, Work, Note — only under
   "Other…". This day / A range, the merge choice, the calendar, Save, Move and Delete are as they were. The header's
   button reads **Edit presets**; its view gives each preset a short-form box.
+- **A public holiday on days already published is said before Save (his D4740, D4742; 28 Dec 26).** In a
+  row of its own, whole width: directly above the Save row, as drawn for him, and with the calendar up directly above the
+  calendar. In the Holidays form's green, size and weight (`.evoutofdate`, as `.hol-saved`): "Thu 16 Jul is already published. Publish it again so the crew earn OIL."
+  — several days: "Wed 15 Jul and Thu 16 Jul are already published. Publish them again so the crews earn OIL."
+  One sentence for both forms (`ui/oilday.ts outOfDateSaid` over `leavewar/sync.ts holidayOutOfDate`). It stands while
+  what Save would write is a public holiday, by preset, by name or by "Other…" and its Kind (with no name yet, Save would
+  write nothing and it says nothing), for the days Save would write: this day, or the dates picked, less the days a
+  "Repeat each day" skips because another merged event stands on them in that row. The kind is the one value Save itself
+  writes (`kindSaved`), never worked out a second time. It names its own squadron's days only (D2195), never a weekend or
+  a day already a holiday, and only days that WENT OUT as a working day or an Off day, read from the issued copy: a day
+  published as a holiday, the holiday taken off and put back, is not one. Days Save would refuse (one merged bar over another, no Event row free, past the leave period's end) are not named, in either form; a box to put right does not silence it. It asks nothing
+  and Save is not held by it. Before it has shown no room is kept for it; once it has, its room stays until the window closes (D4742): the window
+  stands on its foot and grows upward, so only what is above the line moves as it comes, and the dates and Save stay under the finger (D2030).
+  **Where the window is already as tall as the screen lets it be** (an iPhone's browser with the calendar up) Save keeps its
+  place all the same: the contents are scrolled by what it moved, whatever was pressed; a letter typed scrolls nothing, as
+  the box he types in must stay (D1412; pins `ui/eventsheet-keys.test.tsx`) (`ui/keepbelow.ts
+  useKeepBelowStill`, its third argument). His own scroll is never taken back. Pin: `ui/eventsheet-outofdate.test.tsx`. The days are the writer's own answer for the place the
+  window holds (`eventDays`, the same plan `saveEvent` runs), so none is named where Save would refuse it: an Event row taken away by Undo, another bar in the way.
+- **The Holidays form's messages stand just above its buttons, always in sight (his D4741; drawn in
+  `docs/mock/2026-12-28-holiday-foot/`), and answer for now, not for the last press:** the green line names a day exactly
+  when a Save pressed now, or the wait's own Save, puts it out of date; a refusal stands as long as it is true (an Event row
+  freed on the grid, or a deleted holiday back by Undo, takes it away and the days are named again); else "Saved: …", until
+  the next change in the form or until that holiday is no longer there as it was saved: the very record Save wrote (its leave period, Event row, dates, name, kind and
+  On grid: `holidayWhere`, `holidayStands`), never a line of the Holidays list, which joins neighbours into one. The form remembers two things, the reason it was last
+  given and the record it last saved, and asks the store the rest at every paint; rubbing out On grid's suggested word is a change like any other; a press that changes nothing (the kind already lit, the day already
+  picked) takes nothing down. The row (`.hol-room`) hangs above the buttons, over the form, and takes no room in it: an empty row hides no date and takes no press,
+  the window keeps the size it opened at (it differs from D706 there alone), and neither the dates nor Save move as a message comes, goes or
+  wraps anew, a phone turned with one up included. One figure is kept, the tallest message of this opening (`--room`, by a `ResizeObserver`): the space
+  under the dates, to swipe the last of them clear; on its side no more than a message may take there. `ui/kbscroll.ts keptClear` counts what hangs there as covered. Where what is said does not fit it
+  scrolls inside its own place, the refusal first, or a wait's three messages would cover every box and date: a phone held sideways (his D4746), and a form dragged low on a computer or an
+  upright phone (his D4748; `e2e/leavewar.spec.ts`, "held sideways", "dragged low"). How much may show goes by the form's own window, never the screen, for a window dragged low is held short:
+  `--left`, the room it leaves above the buttons, read by the same observer (its reading: a row of 64px for the form while 56 are left for what is said, then 44; what is said never gets less than
+  one whole line, 30px, and the form gives way there). A whole window never comes near it, so everywhere else on a computer and an upright phone all of it is in sight, the published day first. A computer's scroll bar has its room kept beside the form from the start (`scrollbar-gutter`, `--bar`), so nothing slides as it comes. A later leave period starting inside the dates means they can
+  never be one holiday, so they are refused at once ("The leave period “Exercise” starts on 5 Jan 28, inside those dates. Add
+  3–4 Jan and 5–7 Jan as two holidays."), never kept; a wait ends for good when a period makes it impossible, and only a new
+  Save starts one again. Pins: `src/ui/holidaystatus.test.tsx`, `src/leavewar/holidays.test.ts`.
 - **Opening an event never changes it.** A preset is lit only when its NAME matches the text AND its kind is the event's
   real kind; anything else — a name of its own, a "PH" someone tagged Off day, an event whose preset was since renamed,
   re-kinded or deleted — opens on "Other…" with its real kind lit. A Save with nothing changed writes the same text, tag
@@ -9304,8 +9340,12 @@ The Inputs / SANS redesign, plan §3.4. `ui/DaysWindow.tsx`, on the windows shel
   if touched — with Delete (red; no question; Undo brings it back) / Cancel / Save. The buttons stay at the foot of
   the form while it scrolls under them, so Save and Delete are never under the fold of a short phone.
   - Save, a change and Delete are one command and one Undo step each, and reach the Leave War's Event row at once.
+  - A public holiday on days its squadron already published: a green line just above the buttons names them before Save,
+    in his D4740's words ("Thu 16 Jul is already published. Publish it again so the crew earn OIL."), the same sentence the
+    Leave War's event window gives (above in this file); while an Off day is what is being made, never (D21).
   - "Save and add another" stays open: the kind kept, the calendar on the month of the day after with nothing picked,
-    the name cleared, "Saved: <name>, <dates>." shown until the next edit.
+    the name cleared, "Saved: <name>, <dates>." shown until the next edit, or until that holiday is
+    undone, deleted or changed elsewhere (D4741).
   - Refused in the form, each with its sentence and what he typed left as it was: nothing picked; a short form that is
     not one; a date no leave period covers; every Event row used on those dates; a holiday
     taken away on the Leave War meanwhile. Any edit takes the line down.
@@ -13016,7 +13056,8 @@ Pins: `ui/sanscal.test.tsx`, `ui/sansday.test.tsx`, `ui/sanssettings.test.tsx`, 
   windows stay at the foot. BUILT the same day: the phone rule of `.modal` (`08-windows-tools.css`, ≤820) and of
   `.floatwin` (`22-float-windows.css`, ≤620 — pinned to both edges with automatic margins and its own height; not
   `.rests`); the Calendar window keeps filling the screen under the top bar (`23-days.css`). Pinned by
-  `e2e/sched-phone.spec.ts` and `ui/modal-phone-height.test.ts`.)*
+  `e2e/sched-phone.spec.ts` and `ui/modal-phone-height.test.ts`.)* *(D4741, 28 Dec 26:
+  the Holidays form alone keeps its size when a message comes, so that Save stays under the finger.)*
 - **The SANS calendar's "How this works" no longer says "One commitment a day each." (owner D704, 9 Oct 26 — "Remove one
   commitment a day each").** Its fifth line is the late cut-off alone, as set, the cut-off in bold (D628, D691) — the same
   shape as the Inputs calendar's fifth line. Only the sentence went: the rule stands and is said where a second commitment
@@ -13455,6 +13496,9 @@ board's ⋯ menu hangs from its button's right edge when the left-hung menu woul
   by the stylesheet, its shrunken height would be recorded as the size he chose. One he has only resized, never moved, keeps its size but is placed by `ui/floatwin.ts` as an unplaced window is,
   below the bar and the band. **A new thing pinned at a fixed height near
   the top must do the same**, or be measured from the bar.
+- **What a person has scrolled to inside a movable window stays as the window is drawn anew** (`ui/floatwin.ts place`, 29 Dec 26): its height limit is taken off and
+  written again at every drawing, and Chrome, asked for a measure in between, puts the contents back to their top. It is the window's own list (`.win-body`) that is kept;
+  the SANS day's and the Inputs day's (`.sd-list`) scroll a box of their own.
 - **NO WINDOW THAT CAN BE DRAGGED COVERS "NOT SAVED" OR ITS RETRY (D4437, 23 Dec 26, which replaces D1523).** One that would, moved or
   resized by him or not, on a phone or a desktop, moves down to 8px below the warning; when the warning goes it is back where he had it,
   unless he has moved it since. One clear of the warning does not move. His size is kept: one too tall for the room left is held shorter
