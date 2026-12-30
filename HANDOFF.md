@@ -21,15 +21,14 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/suspicious-allen-32c8ab -->
-### CHAT 682 — GROUPED AND SLOW TESTS TO GITHUB, [SMALL-TESTS-TO-GITHUB] (his D4851): all five parts built and green, the first reads in, the code's fixes made, the guides' to write — written 31 Dec 26, 04:15 — verify before use
+### CHAT 682 — GROUPED AND SLOW TESTS TO GITHUB, [SMALL-TESTS-TO-GITHUB] (his D4851): all five parts built and green, round 1 of the reads fixed, round 2 to come — written 31 Dec 26, 04:40 — verify before use
 - **WHERE IT STANDS.** The plan (cleared, V-89cc0e30): `raptor-port/docs/superpowers/plans/2026-12-31-tests-to-github-plan.md`. All five parts are built, each test seen failing first, a commit a part: 1 the names on the record and the summary, 4 ten sends at once, 3 a helper's copy sends (`--copy`, `--commit`), 2 a slow file goes at once (`PC_ONE_FILE`), 5 the guides. Green on his PC: `pc-door.test.mjs` 80, `pc-report.test.mjs` 45, `tests-send.test.mjs` whole, `pc-record.test.ts` 29. Pull request 1114.
 - **Tried for real, 31 Dec:** from a copy made by the guide's recipe (`D:/raptor-work/682/copy-a`): one send passed, one failed on purpose, one was refused (`package.json` changed); then a slow file by the very line the door printed (37 tests, 89 s). One met a full line and waited for its place. Dry runs on real readers' copies: `672/read-keys-a` and `675/read-list-a` taken, `676/read1/opus` refused for its missing `raptor-port/reference/`. The output: `D:/raptor-work/682/real-*.txt`, `dry-*.txt`.
-- **PICK UP HERE** (pull request 1114, open; its full check on `5c155b4c24` was green but for one test that `main` has mended since):
-  1. **The reads, round 1:** `raptor-port/docs/superpowers/briefs/2026-12-31-tests-to-github-reads.md` lists every finding and what is done with it. The code's 1 to 11 are fixed.
-  2. Both guide readers' findings are written. The five whole test files ran green on 31 Dec, 04:30 (`pc-door` after one mend to its own test starter).
-  3. **Out:** a fresh Opus on security (`D:/raptor-work/682/read1/opus-code.brief.md`): its report comes to this chat; if this chat stopped, start it again from the brief and its copy.
-  4. Bring `main` in (only `HANDOFF.md` clashed), push, read the full check. Never push while one runs.
-  5. Round 2 on the fixes alone: two Astras and the Opus on the code, a fresh Opus on the rule lines. Then the report and his "merge live". No screen changes: no look or preview link, say so. Then one line to every running chat (D4401), and `D:/raptor-work/pc-load-31dec/HOW-TO-NOW.md` marked overtaken.
+- **PICK UP HERE** (pull request 1114, open, clashing with `main` in `HANDOFF.md` alone, so a push starts no check until `main` is in):
+  1. **Round 1 of the reads is closed:** every finding and its fix is in `raptor-port/docs/superpowers/briefs/2026-12-31-tests-to-github-reads.md` (the code's 1 to 11, the security read's S1 to S5, both guide reads). The security fixes came last: `tests-send.test.mjs` is still to run whole after them (its five copy and send tests are green).
+  2. Bring `main` in, `npm run docsize`, push, read the full check once near its end. Never push while one runs.
+  3. **Round 2, the fixes alone** (`git diff 5c155b4c24..HEAD`, `main`'s own changes left out): two fresh Astras and a fresh Opus on the code, a fresh Opus on the rule lines (D4402's line put back first among them). `D:/raptor-work/682/mkreads.py` makes the copies and orders: change its folder, commit and diffs, and make them side by side, it is slow one by one.
+  4. The report and his "merge live". No screen changes: no look or preview link, say so. After it is live: one line to every running chat (D4401), and `D:/raptor-work/pc-load-31dec/HOW-TO-NOW.md` marked overtaken.
 - **Where the build says more than the plan, for the readers:** a changed picture under `src/` or `public/` is refused, a missing one is not; a new ignore list and a link to another folder are refused; a chat's folder whose sender takes no `--copy` counts as naming no host; one file over 18 minutes is not sent; a run that names one line of a file stays here, as one named test does; the difference is printed whole up to 8,000 characters, then by name with the command that shows it.
 - **After it:** [PC-SHORTEST-FIRST] (his D4852, "Yes, shorter first"): first try the order and the 2 minutes against the saved records. Then [E2E-SEND] and [BREAKS-BROWSER-ON-GITHUB].
 - **The figures and scripts:** `D:/raptor-work/pc-load-31dec/`. His words: `raptor-port/docs/superpowers/briefs/2026-12-31-tests-to-github-his-words.md`. **He was promised** a before-and-after look at the waiting once the chats have worked so for a few hours.
@@ -37,7 +36,7 @@ the later merge keeps both (D78).
 - **Overlap:** none in the tools, 31 Dec 02:30. Pull request 1088 (chat 680) also changes `how-we-work-when-needed.md`, `how-we-work-room.md` and `docsize.mjs`: whichever merges later brings `main` in.
 - **Chat 681** was already archived; its folder held only what can be rebuilt.
 - **Branch:** `claude/suspicious-allen-32c8ab`, held by chat 682.
-- **Rulings:** D4851, D4852; none new · **Walk:** none, no app change · **Reads owed:** the security read still out, round 2 · **Next chat number:** 683 or the next free one by the live titles (D1744) · **Model:** Opus 5.6, high
+- **Rulings:** D4851, D4852; none new · **Walk:** none, no app change · **Reads owed:** round 2 · **Next chat number:** 683 or the next free one by the live titles (D1744) · **Model:** Opus 5.6, high
 <!-- /now -->
 
 <!-- now:claude/holiday-warning-623 -->
