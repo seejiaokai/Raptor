@@ -262,6 +262,16 @@ Tried in a throwaway copy (`trial5.py`): two lines in `ui/UsersFilter.tsx`, the 
 
 **Mended** (chat 667, the host, tests first): those two lines. `ui/users-filter-half-second.test.tsx` 110, 24 new: a pen with a finger laid down, a finger's tap, a mouse press or nothing before it is lifted; over "Suspend", at the spot again within the half second, and on Redo; **15 failed before**, none after. Each ends with a press of its own, which works.
 
+**The mended build pressed and read** (chat 667, 30 Dec 26, evening). `main` in at `bd40b64f34`, bundle `index-f953r1V_.js`: 97 of 97 presses as ruled, both sizes, nine of them a pen beside another pointer; GitHub's wide sets 3,381 tests in 105 files, 4 skipped. A fresh Astra and a fresh Opus, blind (`D:/raptor-work/667/report-USERS12-ASTRA.md`; `report-USERS12-OPUS.md`): the two lines do what they say and harm no other reader of the record.
+
+| Find | Who | Outcome |
+|---|---|---|
+| **The same pen and finger get past the guard on a quick second press** (`ui/AskCard.tsx eatAnswerTwin`): "Refuse" pressed twice refuses two; the Filter button pressed twice can suspend the man its panel covered | Opus | **real: "Refuse" in Chromium 2 of 2** (`twin.mjs`; 0 of 3 with a mouse, with no finger, or with no greyed tap); the Filter button in the test's model alone. **NOT PATCHED (D4597): Question 5** |
+| A finger on the search box, a mouse or pen down elsewhere, the finger lifted first: the box takes the keys | Astra | not so in Chromium, 0 of 8 (`search.mjs`); nothing is pressed or saved; `ui/AskCard.tsx` leaves two devices at once uncovered on purpose |
+| No test notices one half of the mend gone alone (`noClick`, or `refuse`) | Opus | no press found where one half alone fails; filed with it, backlog 44 |
+
+Tried in a throwaway copy (`trial6.py`): the two lines moved from the Filter into `ui/presses.ts ate`: "Refuse" refuses one, 5 of 5 in Chromium; both readers' proofs pass, the question card's case (backlog 44) among them; 28 files of the cards, the Leave War's guard, the text boxes and the Escape list, 630 tests, pass.
+
 ## The Filter's walk, sized (D607; 30 Dec 26)
 1. **The type of change: C and G.** C: what a press beside the open Filter does, and one at its spot for half a second after. G: nothing is saved in a new way, but a miss suspends, refuses or opens a person nobody meant. The question cards' code is shared by it. WALK, medium risk.
 2. **What only a walk could find.** What a real browser hands a tap to as the panel goes; what lies under the panel's edge at each size; the wheel, a swipe, a flick, a held finger; the top bar and the pinned row; the four kinds of question card, whose code moved. *Held by tests:* the half second's edges, each pointer and button, a late click (`users-filter-half-second`, `users-filter-closing`, the cards' `askcard-*`), nine kinds of thing beside the panel at both sizes (`e2e/users-fit.spec.ts`).
