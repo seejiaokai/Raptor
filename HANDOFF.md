@@ -22,8 +22,8 @@ the later merge keeps both (D78).
 ## Now
 <!-- now:claude/users-small-644 -->
 ### CHAT 667 (after 664, 663, 661, 659, 644): THREE SMALL FAULTS OF ADMIN → USERS, AND HIS D4812 ([FIRST-ADMIN-WALK-LEADS] 5, 21, 22, 40) — written 30 Dec 26, 06:50 — verify before use
-- **STOPPED FOR HIM: QUESTION 4** (D4597). Chat 667 holds the job; a chat that has the opening line of 30 Dec, 02:33 messages it first. After a compaction: re-read this block, the overnight guide and the files of the step in hand; note it here with its time.
-- **Question 3 answered: "A"** (30 Dec 26, 11:13): D4812, built. **QUESTION 4, put to him 30 Dec, no answer yet; record his exact word the moment it comes:**
+- **QUESTION 4 ANSWERED: A, MEND IT NOW** (compacted once more before it, 30 Dec, about 12:05). Chat 667 holds the job; a chat that has the opening line of 30 Dec, 02:33 messages it first. After a compaction: re-read this block, the overnight guide and the files of the step in hand; note it here with its time.
+- **Question 3 answered: "A"** (30 Dec 26, 11:13): D4812, built. **QUESTION 4 answered: "Ok mend it. Should we handoff"** (30 Dec 26, 21:39), which is A, mend it now. The question as he read it:
 
 **Question 4. A pen and a finger together can still suspend someone when the Filter closes. Shall I mend it now, before the walk?**
 
