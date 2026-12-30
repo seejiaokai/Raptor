@@ -284,7 +284,9 @@ lands on the short form, which names the section here. The rulings behind each l
   It names the unsaved files it sends and the new ones it leaves out, those folders aside. What is sent
   stays public after the branch is deleted, so nothing private may be in a tracked file, a new code file or a test's
   output: look before you send, for it goes at once. If anything in it must stay private, send nothing: run the files one at a
-  time on the PC, a slow one by the way back, below, with `private`. `--dry-run` shows the list and sends nothing. Read the last line: `PASSED` (exit 0), `FAILED` (3, each test named),
+  time on the PC, a slow one by the way back, below, with `private`. `--dry-run` lists the unsaved work and sends
+  nothing; what is committed here and not yet on `main` goes too, unlisted: `git diff --stat origin/main...HEAD` shows it (a helper's copy
+  shows everything). Read the last line: `PASSED` (exit 0), `FAILED` (3, each test named),
   `WRONG COMMAND` (2, nothing sent) or `NO RESULT` (4). Exit 1, or no such line, is also no result. No result is neither
   a pass nor a failed test: send again, or run the files one at a time on the PC, a slow one by the way back, below. A before-and-after proof is two sends: the first must say `FAILED`
   and name the test you mean, the second `PASSED`
@@ -302,7 +304,7 @@ lands on the short form, which names the section here. The rulings behind each l
   code, and any file git leaves out (a `.env…`, a log under `raptor-port/`), stops the send by its name: take it away, or run the test
   from the copy on the PC. What an install, a build or a test run makes stops nothing. Every changed file is named, and the difference printed or, if long, the command that shows it. All of it stays public: a new
   test holds no finding, ruling or name. A report that names unsent tests is unsigned until the same reader has read the
-  answers (Astra is woken by the command in `codex-guide.md`, step 3).
+  answers (Astra is woken by the command in `codex-guide.md` §When you build, step 3).
   **The way back to the PC for one slow file**, as a light job, never the whole PC: `PC_ONE_FILE=no-result npx vitest run <file>`; in
   PowerShell, `cmd /c "set PC_ONE_FILE=no-result&& npx vitest run <file>"`. Use it only after `NO RESULT`, or where GitHub cannot be
   given the version. With a true reason put `private`, `windows` or `timing` in its place. The summary he reads counts each.

@@ -361,8 +361,8 @@ export const say = {
     // A build or an install made for a walk counts towards that walk's five minutes (D4424, D4402).
     if (kind === 'build' || kind === 'install') lines.push('If it was for a live walk, the walk goes to Claude\'s cloud now (D4424): raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md.')
     // not for one kept here by its chat's word, nor for a part of a file
-    const from = !why && !filtered && files?.length === 1 && TEST_FILE.test(sendName(files[0])) && sendName(files[0]) !== PRIVATE_FILES && sendFrom(tested)
-    if (from) lines.push('One unit test file can also go to GitHub: ' + say.send(from, files.map(sendName)))
+    const from = ROUTES['unit files'] === 'send' && !why && !filtered && files?.length === 1 && TEST_FILE.test(sendName(files[0])) && sendName(files[0]) !== PRIVATE_FILES && sendFrom(tested)
+    if (from) lines.push('One unit test file can also go to GitHub (this folder\'s code, unsaved work too; what is sent stays public): ' + say.send(from, files.map(sendName)))
     if (on.older) lines.push('It runs older code: ask its chat to bring main in.')
     if (on.since && Date.now() - on.since > 30 * MINUTE) lines.push('It may be stuck: tell its chat.')
     return lines.join('\n') + '\nDo not loop or poll: every ask waits by itself.'
@@ -411,7 +411,7 @@ export const say = {
       try { times = readTimes() } catch {}
       for (const group of sends) lines.push(`Send them, in the background (about ${Math.ceil(minutesFor(group, times))} min): ` + say.send(facts, group))
       if (files.length < facts.files.length) lines.push(`Not among them, since it reads this PC's own list of files: run ${PRIVATE_FILES} here by itself.`)
-      lines.push('This puts this folder\'s code, unsaved work too, on a public branch for a few minutes. If anything in it must stay private, run the files one at a time here instead, a slow one with PC_ONE_FILE=private set.')
+      lines.push('This puts this folder\'s code, unsaved work too, on a public branch, and what was sent stays public. If anything in it must stay private, run the files one at a time here instead, a slow one with PC_ONE_FILE=private set.')
       if (filtered) lines.push('A test-name filter is not sent: the whole files run.')
       lines.push('Cannot push from here? List them in your report for the host. After NO RESULT, run them one at a time here (each is a small job, a slow one with PC_ONE_FILE=no-result set).')
       if (process.env.PC_ONE_FILE) lines.push('PC_ONE_FILE is for one file alone.')

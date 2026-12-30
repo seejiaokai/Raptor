@@ -1086,6 +1086,11 @@ test('redesign 1a: a wait given up offers the folder tested, never the one the c
   for (const done of first) await done()
   process.chdir(old)
 })
+test('round 3: every offer of a send says it stays public, and none is made once the door\'s own table says no send', t => {
+  const cwd = checkout(t), busy = () => say.gaveUp({ job: 'light', kind: 'unit file', on: { who: 'x' }, waited: 300_000, files: [QUICK], tested: cwd }), was = ROUTES['unit files']
+  for (const text of [door('unit files', { tested: cwd, files: three }).text, door('slow unit file', { tested: cwd, files: [SLOW] }).text, busy()]) { assert.match(text, /tests-send/); assert.match(text, /stays public/); assert.doesNotMatch(text, /few minutes/) }
+  try { ROUTES['unit files'] = null; assert.doesNotMatch(busy(), /tests-send/) } finally { ROUTES['unit files'] = was }
+})
 test('redesign 1c: the way back stops where its folder is gone, in both shells; a name a shell reads gets no line to paste', { skip: process.platform !== 'win32' }, t => {
   const gone = join(folder(t), 'gone'), [bash, ps] = say.oneHere(QUICK, gone).split('\n').map(l => l.replace(/^ {2}\w+: /, '').replace(/npx vitest/g, 'echo STARTED'))
   const a = cp.spawnSync('bash', ['-c', bash], { encoding: 'utf8' }), b = cp.spawnSync('powershell.exe', ['-NoProfile', '-Command', ps], { encoding: 'utf8' })

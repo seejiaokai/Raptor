@@ -45,3 +45,8 @@ PowerShell way back ran on where its folder was gone. 3. **(Astra 1 A, Astra 2 E
 workflows of a copy that the machine would not have. 5. **(Opus C)** A copy's private list kept elsewhere. 6. **(Opus A, Astra 2 A)** A clean-up push could publish tags. 7. **(Astra 1 F, Astra 2 H)** `c09`
 branches not counted for chat 9. 8. **(Opus D, Astra 1 D, Astra 2 G)** "Never left the PC" said of what may have left; older lines counted as sends. Fixed by themselves: 9. **(Astra 1 E)** `find-polluter.sh` called
 an unrun test clean. 10. **(Astra 2 F)** A test of round 1 lowered a path's capitals, and would have failed at random on GitHub. 11. **(Opus E)** The second look for links had no test.
+
+# Round 3, the redesign alone (copies at `c2042d7ca4`; orders and reports: `D:/raptor-work/682/read3/`)
+
+## The rule lines (a fresh Opus): no rule lost; five findings on wording, all taken
+A. The refusal of several files said "public for a few minutes", and the wait given up said nothing: both say it stays public. B. A dry run lists unsaved work only; unpushed commits go too: the steps give the line that shows them. C. The command that wakes Astra left out a build's two other settings. D. "Step 3" of `codex-guide.md` named two places. E. With the door's rows switched off, a wait given up still offered a send: it reads the same table now.

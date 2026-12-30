@@ -117,6 +117,7 @@ named commits and check its paths against their changes. Never include working e
      steps, §The checks). That report is unsigned until the same session has read every answer (D4851), woken with the
      settings it was started with (tried 31 Dec 26; the options before `resume` hold):
      `codex exec -s <as at its start> -C "<copy>" -o "<new report>" resume -m gpt-6.3-astra -c model_reasoning_effort=<its level> <the session id in its log> - < "<answers>" > "<new log>" 2>&1`
+     A build's also takes the `--add-dir …` and the `-c "shell_environment_policy…"` it was started with, both before `resume`.
      A light job waits up to 5 minutes for the PC. `PC BUSY — NOT RUN` is no result: ask again later, never in a loop.
      Keep the home folder private. A second grant on an existing lock cannot cover its removal and re-creation.
 
