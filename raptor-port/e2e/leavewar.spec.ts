@@ -4862,32 +4862,31 @@ test('the Holidays form under Off day: "Saved" and a refusal come and go, the da
 /* A COMPUTER'S SCROLL BAR TAKES ROOM, which a test browser hides (29 Dec 26): the amber box makes the form longer than the window, the bar came with it, and Save slid
    15 px to the left, the dates 4 to 6 (his D4741: nothing moves; his ruling, ask him before changing). The bar's room is kept beside the form from the start, at every
    width: the first cure went by the browser window's width, and at 620 and less Save still slid */
-test('the Holidays form on a computer whose scroll bars take room: the bar comes with the amber box, and no date, box or button moves sideways', async ({ baseURL }) => {
+/* (a test a width: the five in one took 25 of GitHub's 30 seconds, and 32 on a slow machine, 31 Dec 26) */
+for (const width of [1536, 640, 620, 500, 390]) test(`the Holidays form on a computer whose scroll bars take room, ${width} wide: the bar comes with the amber box, and no date, box or button moves sideways`, async ({ baseURL }) => {
   test.skip(isPhone(), 'a phone\'s bars float')
   const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] })
   try {
-    for (const width of [1536, 640, 620, 500, 390]) {
-      const ctx = await browser.newContext({ baseURL, viewport: { width, height: 864 } }), page = await ctx.newPage()
-      const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)))
-      await openLeaveWar(page); await lwRole(page, 'admin'); await raptorRole(page, 'admin')
-      const tid = (id: string) => page.locator(`[data-testid="${id}"]`)
-      await tid('settings-open').click(); await tid('settings-days').click()
-      if (await tid('days-tab-holidays').count()) await tid('days-tab-holidays').click()
-      await tid('hol-add').click()
-      for (let i = 0; i < 40 && !(await tid('holcal-day-2028-01-04').count()); i++) await tid('holcal-next').click()
-      const at = () => page.evaluate(() => ['holcal-day-2028-01-03', 'holcal-day-2028-01-09', 'hol-short', 'hol-cancel', 'hol-save'].flatMap(id => { const b = document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect(); return [b.left, b.right, b.top] }))
-      const body = () => page.evaluate(() => { const b = document.querySelector<HTMLElement>('[data-testid="win-holiday"] .win-body')!; return { room: b.offsetWidth - b.clientWidth, scrolls: b.scrollHeight > b.clientHeight, sideways: b.scrollWidth - b.clientWidth } })
-      await tid('holcal-day-2028-01-04').click()
-      const still = await at(), before = await body()
-      expect(before.room, `${width} wide: the bar's room is there before the bar`).toBeGreaterThan(0)
-      expect(before, `${width} wide: no bar yet`).toEqual({ room: before.room, scrolls: false, sideways: 0 })
-      await tid('hol-save').click(); await expect(tid('hol-waiting')).toBeVisible()
-      expect(await body(), `${width} wide, the premise: the amber box brings a bar that takes room, and nothing slides sideways`).toEqual({ room: before.room, scrolls: true, sideways: 0 })
-      const moves = (await at()).map((v, k) => Math.round(v - still[k]!))
-      expect(moves, `${width} wide: moved by`).toEqual(moves.map(() => 0))
-      expect(errors, `${width} wide: page errors`).toEqual([])
-      await ctx.close()
-    }
+    const ctx = await browser.newContext({ baseURL, viewport: { width, height: 864 } }), page = await ctx.newPage()
+    const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)))
+    await openLeaveWar(page); await lwRole(page, 'admin'); await raptorRole(page, 'admin')
+    const tid = (id: string) => page.locator(`[data-testid="${id}"]`)
+    await tid('settings-open').click(); await tid('settings-days').click()
+    if (await tid('days-tab-holidays').count()) await tid('days-tab-holidays').click()
+    await tid('hol-add').click()
+    for (let i = 0; i < 40 && !(await tid('holcal-day-2028-01-04').count()); i++) await tid('holcal-next').click()
+    const at = () => page.evaluate(() => ['holcal-day-2028-01-03', 'holcal-day-2028-01-09', 'hol-short', 'hol-cancel', 'hol-save'].flatMap(id => { const b = document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect(); return [b.left, b.right, b.top] }))
+    const body = () => page.evaluate(() => { const b = document.querySelector<HTMLElement>('[data-testid="win-holiday"] .win-body')!; return { room: b.offsetWidth - b.clientWidth, scrolls: b.scrollHeight > b.clientHeight, sideways: b.scrollWidth - b.clientWidth } })
+    await tid('holcal-day-2028-01-04').click()
+    const still = await at(), before = await body()
+    expect(before.room, `${width} wide: the bar's room is there before the bar`).toBeGreaterThan(0)
+    expect(before, `${width} wide: no bar yet`).toEqual({ room: before.room, scrolls: false, sideways: 0 })
+    await tid('hol-save').click(); await expect(tid('hol-waiting')).toBeVisible()
+    expect(await body(), `${width} wide, the premise: the amber box brings a bar that takes room, and nothing slides sideways`).toEqual({ room: before.room, scrolls: true, sideways: 0 })
+    const moves = (await at()).map((v, k) => Math.round(v - still[k]!))
+    expect(moves, `${width} wide: moved by`).toEqual(moves.map(() => 0))
+    expect(errors, `${width} wide: page errors`).toEqual([])
+    await ctx.close()
   } finally { await browser.close() }
 })
 

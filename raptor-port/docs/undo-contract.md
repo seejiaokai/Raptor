@@ -394,6 +394,7 @@ nothing saved (its `ask`), would take it. None is changed or joined another way 
 | What he did | What he sees | |
 |---|---|---|
 | an access change here, then one on another squadron | the ended note; in the member view "Switch back to the admin view to undo that." | once; the last one left, on the grey arrow |
+| any step he made as an admin, pressed in the member view | "Switch back to the admin view to undo that." | stands; once he is back in the admin view, by any control, that note goes at once and no other does (`view.ts VIEW_RESET`'s `admin` scope; `ui/switch-back-note.test.tsx`) |
 | "+ New squadron" here, then work there that is no access change | "Undo your changes on 151 first."; on its Tracker "…on 151’s Tracker first." | stands |
 | a step whose records an ended change, or one said once, still holds (a Quals tick before a callsign) | "A later change touches the same thing and can’t be undone."; a Redo: "An earlier undone change touches the same thing and can’t be redone." | once |
 | a step whose records one more holds, which would give a deleted man an OIL award back (that one is passed over without a word; `deadByAward`, D4491) | the same two sentences | once |
@@ -486,7 +487,8 @@ the restore left it out. A hook that is not wired hands `stood: null`, and every
 a consequence folded into it (Astra F2 — a weekend publish carries the war's OIL credit and must still land on Edit
 Schedule, the board on its day, the day read out of the week's sign-off record where that is what changed); an input's
 undo may stay on the loaded week it lands on or, for an absence, on the Leave War; a calendar change opens Inputs on its
-calendar. A refusal behind a later add / archive / restore / posting names that act and the way back (Fable F3).
+calendar; a change of a man's sign-in, role or rights opens Admin → Users at his row, and pressed there only scrolls to him; so does a name change of an archived man, who has no row on Quals (D672;
+`ui-contracts.md` "Undo and Redo leave the screen where it is"). A refusal behind a later add / archive / restore / posting names that act and the way back (Fable F3).
 
 ## 5. The checklist — plugging a NEW module or a NEW undo feature in
 

@@ -3497,3 +3497,42 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** Two minutes into its check the reader opened the page with the desktop app's built-in browser. That tool waits for a permission click, the owner was asleep, and the call never came back. No error, no notice: the helper looked busy for an hour, until its transcript's last write was compared with the clock (08:37 against 09:34).
 **Suggested improvement:** On an unattended run every helper's brief says: no tool that can ask for a click (the built-in browser, the owner's Chrome, computer use, a new folder); pictures by the project's own browser script or the Read tool. And at each timer the coordinator compares each helper's last write with the clock: silent for more than 10 minutes is looked at, not waited for.
 **Principle:** Where nobody can answer a prompt, a tool that may raise one is a tool that may never return; rule it out in the brief, and measure silence instead of trusting it.
+
+### Observation 1666: A typecheck run with the wrong switch wrote 2,280 compiled files beside the sources
+
+**Status:** OPEN
+**Date:** 30 Dec 26
+**Session context:** chat 663, checking the types after bringing main in
+**Skill:** verification-before-completion
+**Type:** open-source
+**Phase/Area:** choosing the command that checks the types
+
+**Issue:** Knowing that `tsc --noEmit` is hollow in a project of references, the agent ran `tsc -b --noEmit false`. That switches writing ON: 2,280 `.js` files landed beside the sources, some named as test files. They were found by `git status`, proved to be that run's own (each untracked, minutes old, with a source twin), and deleted by that exact list.
+**Suggested improvement:** For the types alone run `npx tsc -b`, plain, from the app's folder; the project's own settings say what is written. Read `git status` after any new check command, before the next one.
+**Principle:** A check must not write. When an option is guessed, look at the working tree before trusting the result, and clean up only by a list proved to be your own.
+
+### Observation 1668: Two blind designs agreed, and what only one of them held was lost in the building
+
+**Status:** OPEN
+**Date:** 30 Dec 26
+**Session context:** An overnight run; one piece redesigned by two designers blind to each other, the host building the better one
+**Skill:** New skill candidate: Two blind designs into one build
+**Type:** open-source
+**Phase/Area:** Choosing between two designs, before building
+
+**Issue:** Both designs came out the same way, so the host built the one that had been tried in the running app. The other named one more place the design had to cover, with its cure and a test. It was read, not carried over and not set aside in writing. The code read found exactly that place an hour later, doing worse than before the change, and the job had to stop.
+**Suggested improvement:** Before building the chosen design, write a short list of everything the other one has that it lacks (a place covered, a test, a warning), each marked taken or left with a reason. The build's brief and the walk's order both get the list.
+**Principle:** When two independent designs agree, the value left in the second is where it differs; list the differences and settle each one before the first line is written.
+
+### Observation 1671: A rule put into the guides that name it, while the guides that order the opposite were missed
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** Five working guides pointed to a new rule on what happens after a failed fix; two blind readers then followed it case by case
+**Skill:** writing-skills
+**Type:** open-source
+**Phase/Area:** Changing a rule that several guides carry
+
+**Issue:** The list of guides to change was made by searching for the old rule's number. Two guides that never cite it ordered the opposite in their own words ("the smallest change", "test fails? fix the code"), and a third keeps a ledger whose marks could not say where a chat stood inside the new step. The search found none of the three. The readers did, by walking four cases through the guides.
+**Suggested improvement:** Before writing, search for what the new rule forbids, in ordinary words, beside the old rule's number. Then follow one case from start to end through every guide, and at each step ask what a chat that has lost its memory would do from the written record alone.
+**Principle:** A rule's opponents seldom cite it; look for the behaviour it forbids as well as for its name.
