@@ -3497,3 +3497,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** Two minutes into its check the reader opened the page with the desktop app's built-in browser. That tool waits for a permission click, the owner was asleep, and the call never came back. No error, no notice: the helper looked busy for an hour, until its transcript's last write was compared with the clock (08:37 against 09:34).
 **Suggested improvement:** On an unattended run every helper's brief says: no tool that can ask for a click (the built-in browser, the owner's Chrome, computer use, a new folder); pictures by the project's own browser script or the Read tool. And at each timer the coordinator compares each helper's last write with the clock: silent for more than 10 minutes is looked at, not waited for.
 **Principle:** Where nobody can answer a prompt, a tool that may raise one is a tool that may never return; rule it out in the brief, and measure silence instead of trusting it.
+
+### Observation 1669: Six redesigns of one list's order, when its five sister lists had the answer
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** pull request 1088, where a line of the Ground Programme stands (chat 653)
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** before a second fix of one fault
+
+**Issue:** The order of one list and the name beside a changed order were redesigned six times over two days, by three models, each form breaking on a new mix of a typed time and a drag. The five other lists of the same page had never had the fault: they do not sort themselves while somebody types. A standing rule of the page said so and named this one list as its exception. No design asked why; the owner did, as a user, in one message, and his rule made the design far smaller.
+**Suggested improvement:** Before a second fix, a line to answer in writing: "which like things in the app do not have this fault, and what do they do differently?" Where a standing rule names this one as its exception, ask first whether the exception should end.
+**Principle:** When one of several like things keeps failing, compare it with those that do not before redesigning it: the exception is often the fault.
