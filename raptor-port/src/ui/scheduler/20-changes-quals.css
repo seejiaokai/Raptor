@@ -56,7 +56,9 @@
 .chgwin .cw-g-btn:first-of-type{border-radius:7px 0 0 7px}
 .chgwin .cw-g-btn:last-of-type{border-radius:0 7px 7px 0;border-left:0}
 .chgwin .cw-g-btn.on{color:#0B1419;background:var(--accent);border-color:var(--accent)}
-.chgwin .cw-body{flex:1;min-height:0;overflow:auto;padding:8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+/* the browser's own scroll anchoring is off: it followed the line just changed to the top of the list; the box keeps the lines being
+   read itself (ui/ChangesWindow.tsx ListBox — [CHANGES-LIST-JUMPS]) */
+.chgwin .cw-body{flex:1;min-height:0;overflow:auto;padding:8px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-anchor:none}
 .chgwin .cw-g{border:1px solid var(--edge);border-radius:8px;margin:0 0 8px;background:var(--panel-2);overflow:hidden}
 .chgwin .cw-gh{display:flex;align-items:center;gap:6px;width:100%;text-align:left;font:inherit;font-size:12px;font-weight:700;
   color:var(--ink);background:none;border:0;padding:8px 9px;cursor:pointer}

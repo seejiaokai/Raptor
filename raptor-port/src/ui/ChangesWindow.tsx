@@ -42,7 +42,7 @@ import { jumpToChange } from './interactions'
 import { jumpOf, partReader } from './changesjump'
 import { histJumpable, weekJumpable } from './histbubble'
 import { SBDAY, CURPAGE, DPREV } from '../state/view'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Component, createRef, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { placeToast } from './toast'
 
 const DOW = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -157,22 +157,72 @@ function useKeysStay(el: React.RefObject<HTMLDivElement | null>) {
   }
 }
 
-/* ANOTHER LIST STARTS AT ITS TOP; THE SAME LIST KEEPS HIS PLACE (the walk of 25 Dec 26, scenario 12). The list's box is one box
-   for every day, tab, view and grouping, so a new list stood where the last one was scrolled to, its newest changes out of
-   sight. `data-list` names what is listed: when that changes the box goes to its top. An update under the reader leaves the name
-   alone, and so the scroll; the phone's slim bar takes the box away, so what comes back on the same list is put where it was. */
-function useListPlace(el: React.RefObject<HTMLDivElement | null>, open: boolean) {
-  const was = useRef<{ list?: string, box: HTMLElement, top: number } | null>(null)
-  useLayoutEffect(() => {
-    if (!open) { was.current = null; return }
-    const box = el.current?.querySelector<HTMLElement>('.cw-body')
-    if (!box) return   // the slim bar is up
-    const w = was.current, list = box.dataset.list
-    if (w && w.list === list && w.box === box) return
-    box.scrollTop = w && w.list === list ? w.top : 0
-    was.current = { list, box, top: box.scrollTop }
-  })
-  return (e: React.UIEvent<HTMLElement>) => { if (was.current) was.current.top = e.currentTarget.scrollTop }
+/* ANOTHER LIST STARTS AT ITS TOP; THE SAME LIST KEEPS THE LINES HE IS READING WHERE THEY STAND. The list's box is one box for
+   every day, tab, view and grouping, so a new list stood where the last one was scrolled to, its newest changes out of sight (the
+   walk of 25 Dec 26, scenario 12): `list` names what is listed, and when that changes the box goes to its top. The phone's slim
+   bar takes the box away, so `place` — the window's, not the box's — puts the same list back where it was.
+   A redraw under the reader ([CHANGES-LIST-JUMPS], 30 Dec 26): a change to a line already listed sends that line to the top as
+   the newest. The browser's own scroll anchoring, where there is any, followed it there, or let go and left the lines to slide
+   down — so it is off (20-changes-quals.css) and the box does it, knowing which line moved. The places are read just before the
+   page is changed, which is React's getSnapshotBeforeUpdate and so a class: the last redraw's would be stale, the window having
+   been scrolled, or made taller, since. At the very top nothing is held, so the newest shows. */
+type ListPlace = { list: string; top: number }
+type Row = { e: Element; y: number; read: boolean; open: string | null }
+type Stood = { order: { g: Element; last: string | null }[]; seen: { g: Element; rows: Row[] }[] }
+/* less of a line than this in sight shows none of its words, so nobody is reading it: the top line's heading, scrolled away but
+   for its edge, would hold itself and push every line under it down */
+const READABLE = 12
+class ListBox extends Component<{ list: string; place: React.RefObject<ListPlace | null>; children: React.ReactNode }> {
+  box = createRef<HTMLDivElement>()
+  componentDidMount() {
+    const { list, place } = this.props, box = this.box.current!, was = place.current
+    if (was && was.list === list && was.top > 0) { box.scrollTop = was.top; was.top = box.scrollTop }
+    else place.current = { list, top: 0 }
+  }
+  getSnapshotBeforeUpdate(prev: { list: string }): Stood | null {
+    const box = this.box.current!
+    /* `top`, kept by the scroll itself, first: at the top the page's layout is not even asked for */
+    if (prev.list !== this.props.list || !((this.props.place.current?.top ?? 0) > 0) || box.scrollTop <= 0) return null
+    /* "To go out" is one string written anew, no line of it surviving: it has no groups, and the scroll stays as it is */
+    const order = [...box.querySelectorAll(':scope > .cw-g')].map(g => ({ g, last: g.getAttribute('data-last') })), b = box.getBoundingClientRect(), seen: Stood['seen'] = []
+    for (const { g } of order) {
+      const at = g.getBoundingClientRect()
+      if (at.bottom <= b.top) continue
+      if (at.top >= b.bottom) break
+      const rows: Row[] = []
+      for (const e of g.querySelectorAll('.cw-gh, .cw-l')) {
+        const r = e.getBoundingClientRect()
+        if (r.bottom > b.top && r.top < b.bottom) rows.push({ e, y: r.top, read: r.bottom - b.top >= READABLE && b.bottom - r.top >= READABLE, open: e.getAttribute('aria-expanded') })
+      }
+      seen.push({ g, rows })
+    }
+    return { order, seen }
+  }
+  componentDidUpdate(prev: { list: string }, _state: unknown, stood: Stood | null) {
+    const { list, place } = this.props, box = this.box.current!
+    if (prev.list !== list) { box.scrollTop = 0; place.current = { list, top: 0 }; return }
+    const held = stood && heldLine(stood, [...box.children]), by = held ? held.e.getBoundingClientRect().top - held.y : 0
+    if (by) box.scrollTop += by
+  }
+  render() {
+    const { list, place, children } = this.props
+    return <div className="win-body cw-body" data-list={list} ref={this.box} onScroll={e => { if (place.current) place.current.top = e.currentTarget.scrollTop }}>{children}</div>
+  }
+}
+/* WHICH LINE STAYS. A heading just folded or opened by its press: it stays under the pointer. Else the first line in sight whose
+   group did not itself move. The groups stand by their newest change (`data-last`), so only one whose newest change is another
+   now, and which passed one that stayed, has moved — up by a change, down by an Undo; where every line passed only one other, their
+   order alone could not say which of the two went. A line that is no longer there (one change became a heading and two lines) holds
+   nothing, so the next one does; where none in sight is left, the scroll stays as it is. */
+function heldLine({ order, seen }: Stood, now: Element[]): Row | undefined {
+  const folded = seen.flatMap(s => s.rows).find(r => r.open !== r.e.getAttribute('aria-expanded') && r.e.isConnected)
+  if (folded) return folded
+  const at = new Map(now.map((g, i) => [g, i])), was = new Map(order.map((o, i) => [o.g, i]))
+  const same = (o: Stood['order'][number]) => o.last === o.g.getAttribute('data-last')
+  const stayed = order.filter(o => at.has(o.g) && same(o)).map(o => o.g)
+  const moved = (g: Element) => !stayed.includes(g) && stayed.some(o => (was.get(o)! < was.get(g)!) !== (at.get(o)! < at.get(g)!))
+  const still = (gone: boolean) => seen.filter(s => at.has(s.g) && moved(s.g) === gone).flatMap(s => s.rows).find(r => r.read && r.e.isConnected)
+  return still(false) || still(true)   // a group that moved is held only where nothing else is in sight: one long sitting, being read
 }
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function -- one window drawn three ways (the phone's slim bar, the item list, the who list) off one set of choices — the day, the tab, the grouping, the phone layout, History's dots — and the float-window hook; split, the hook would have to run above every early return of each part, and the window's keys, its raise over the ALL AVAIL window and its phone bar would be re-wired across parts — a rewrite with nothing for a person to gain, on a window ruled line by line (D167, D339, D345)
@@ -205,7 +255,9 @@ export function ChangesWindow() {
   const asBar = !!w?.bar && phoneLayout()
   useLayoutEffect(escRedraw, [asBar, chgUp])
   const keysStay = useKeysStay(el)
-  const onListScroll = useListPlace(el, chgUp)
+  /* where the list on screen is scrolled to: kept while the phone's slim bar is up, let go as the window closes */
+  const listPlace = useRef<ListPlace | null>(null)
+  useLayoutEffect(() => { if (!chgUp) listPlace.current = null }, [chgUp])
   if (!chgUp || !w) return <div className="chgwin" hidden />
 
   const days = weekDates(CURWEEK)
@@ -349,7 +401,7 @@ export function ChangesWindow() {
         </div>
       ) : null}
 
-      <div className="win-body cw-body" data-list={[w.day, tab, view, w.group].join(' ')} onScroll={onListScroll}>
+      <ListBox list={[w.day, tab, view, w.group].join(' ')} place={listPlace}>
         {tab === 'out' ? (
           one
             /* eslint-disable-next-line react-doctor/click-events-have-key-events, react-doctor/no-static-element-interactions -- a box that hands on the press of a button drawn inside it (each day's button; each waiting change's own button, from the pending list's builder) — those buttons are the controls, each a Tab stop with Enter and Space; the box itself is no control */
@@ -372,10 +424,10 @@ export function ChangesWindow() {
           ) : <div className="cw-none">{one ? `No changes on ${(DAYS as any)[di]?.dow || 'this day'} yet.` : 'No changes this week yet.'}</div>
         ) : byItems ? items.map(g => {
           /* an item changed once is ONE line; more, a header and a line per change, newest first (D345) */
-          if (g.one) return <div className="cw-g cw-one" key={g.key}><EntryLine e={g.entries[0]!} title={g.title} onGo={go} go={may(g.entries[0]!)} /></div>
+          if (g.one) return <div className="cw-g cw-one" key={g.key} data-last={g.seq}><EntryLine e={g.entries[0]!} title={g.title} onGo={go} go={may(g.entries[0]!)} /></div>
           const open = isOpen(g.key)
           return (
-            <div className="cw-g" key={g.key}>
+            <div className="cw-g" key={g.key} data-last={g.seq}>
               <button className="cw-gh" aria-expanded={open} onClick={() => fold(g.key, open)}>
                 <span className="cw-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
                 <span className="cw-ghname">{g.title} <span className="cw-ghn">· {g.entries.length}</span></span>
@@ -388,7 +440,7 @@ export function ChangesWindow() {
           const open = isOpen(g.key)
           const when = g.from === g.to ? elogWhen(g.to) : `${elogWhen(g.from)}–${hm(g.to)}`
           return (
-            <div className="cw-g" key={g.key}>
+            <div className="cw-g" key={g.key} data-last={g.lines[0]!.seqs.join('.')}>
               <button className="cw-gh" aria-expanded={open} onClick={() => fold(g.key, open)}>
                 <span className="cw-caret" aria-hidden="true">{open ? '▾' : '▸'}</span>
                 <span className="cw-ghname">{g.who} · {g.lines.length} entr{g.lines.length === 1 ? 'y' : 'ies'}</span>
@@ -399,7 +451,7 @@ export function ChangesWindow() {
             </div>
           )
         })}
-      </div>
+      </ListBox>
 
       {anyGo && !member ? (
         /* a member has no foot here: "Read only — every change…" went, the title being clear enough (his D4561, 25 Dec 26) */
