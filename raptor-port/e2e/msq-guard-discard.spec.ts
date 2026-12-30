@@ -1518,7 +1518,7 @@ test.describe('G1-fix5 item 8 on a desktop (1536 × 864): the text undo keys beh
 test.describe('Keep editing on a desktop: the box stands clear of the buttons stuck to the window\'s foot (D3413, 142 A)', () => {
   type Parts = { win: string; box: string; row: string }
   const INPUT: Parts = { win: '[data-testid="win-inputedit"]', box: '#inpEditRmk', row: '#inpEditPop > .airpop-foot' }
-  const HOLIDAY: Parts = { win: '[data-testid="win-holiday"]', box: '[data-testid="hol-short"]', row: '[data-testid="win-holiday"] .hol-acts' }
+  const HOLIDAY: Parts = { win: '[data-testid="win-holiday"]', box: '[data-testid="hol-short"]', row: '[data-testid="win-holiday"] .hol-foot' } // what it says and its buttons, one stuck foot (his D4741)
   const read = (page: Page, parts: Parts) => page.evaluate(p => {
     const win = document.querySelector<HTMLElement>(p.win)!, body = win.querySelector<HTMLElement>('.win-body')!
     const row = document.querySelector<HTMLElement>(p.row)!, box = document.querySelector<HTMLElement>(p.box)!

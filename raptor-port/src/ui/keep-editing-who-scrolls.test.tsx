@@ -148,7 +148,7 @@ it('D3413: every row stuck to the foot of a box that scrolls, in every styleshee
   expect(stuck.sort()).toEqual([
     '.ac-lose',                     // the warning before a delete (D4761, drawing 9): "Your unsaved changes will be lost." under names that scroll: a question card, no form, no box in it
     '.docviewbox > .airpop-foot',   // a paper shown: no form
-    '.holwin .hol-acts',            // the holiday window: a form, measured below
+    '.holwin .hol-foot',            // the holiday window: a form, its message and its buttons (his D4741), measured below
     '.inped-win > .airpop-foot',    // the Input window on the Inputs page: a form, measured below
     '.oildaywin .odl-foot',         // the OIL list: no form (its row of ui/guard.ts has none), nothing typed in it
     '.upconf-box > .airpop-foot',   // the medical and the OIL question: no form
@@ -209,22 +209,32 @@ describe('row 5, the Input window on the Inputs page (D3413, 142 A): fixed to th
 
 describe('row 5, the holiday window (D3413, 142 A): fixed to the screen 96 to 656, its body 140 to 640 the box that scrolls (900 long, scrolled to 100), its buttons stuck to the body’s foot, 578 to 640', () => {
   it('the premise, from the stylesheet: the buttons are stuck to the foot of the window’s body', () => {
-    expect(sheet('23-days.css')).toContain('.holwin .hol-acts{position:sticky;bottom:0')
+    expect(sheet('23-days.css')).toContain('.holwin .hol-foot{position:sticky;bottom:0')
   })
-  it.each<[string, number, number, number]>([
+  it('its body never shifts itself under a finger: the engine’s own scroll anchoring is off (his D4741; the iPhone’s engine slid the dates 3px at a tap, and no browser test here runs that engine)', () => {
+    expect(sheet('23-days.css')).toContain('.holwin .win-body{overflow-anchor:none;')
+  })
+  it.each<[string, number, number, number, number?]>([
     ['below the body’s foot: brought to stand 10 above the buttons', 700, 730, 262],
     ['under the buttons: brought out from under them', 590, 620, 152],
     ['in sight: nothing moves', 300, 330, 100],
-  ])('the short name %s', async (_where, top, bottom, to) => {
+    ['under what is said, which hangs above the buttons from 500: brought out from under it', 520, 550, 160, 500],
+    /* a phone on its side (the walk of 29 Dec 26): 50 clear, a box of 42; 10 kept above it put its foot 2 under what is said */
+    ['where only 50 is clear above what is said: whole all the same, 4 clear on either side', 320, 362, 276, 190],
+    ['where 60 is clear: still 9 on either side', 320, 362, 271, 200],
+    ['where 62 is clear: the usual 10', 320, 362, 270, 202],
+    ['above the body’s head, 50 clear (he had swiped down to the dates): the same 4', 90, 132, 46, 190],
+    ['where 30 is clear, less than the box: its top at the head, never above it', 320, 362, 280, 170],
+  ])('the short name %s', async (_where, top, bottom, to, said) => {
     await app('hunter'); await OPEN.holiday!.open()
     await typeIn('[data-testid="hol-short"]', 'FD')
     await press(tid('win-holiday-x'), 'the holiday window’s cross')
     const win = $('[data-testid="win-holiday"]') as HTMLElement, box = $('[data-testid="hol-short"]') as HTMLElement
-    const body = box.closest('.win-body') as HTMLElement, row = win.querySelector('.hol-acts') as HTMLElement
-    expect([win?.classList.contains('holwin'), body?.parentElement === win, body?.lastElementChild === row, row?.contains(box)], 'the premise: the buttons are the last part of the window’s own body').toEqual([true, true, true, false])
+    const body = box.closest('.win-body') as HTMLElement, row = win.querySelector('.hol-foot') as HTMLElement
+    expect([win?.classList.contains('holwin'), body?.parentElement === win, body?.lastElementChild?.lastElementChild === row, row?.contains(box)], 'the premise: the buttons are the last part of the window’s own body').toEqual([true, true, true, false])
     const m = measured([bar(), { el: win, top: 96, bottom: 656, css: { position: 'fixed' } },
       { el: body, top: 140, bottom: 640, css: { overflowY: 'auto' }, scroll: { all: 900, shown: 500, at: 100 } },
-      { el: row, top: 578, bottom: 640, css: STUCK, met: true }, { el: box, top, bottom }])
+      { el: row, top: 578, bottom: 640, css: STUCK, met: true }, { el: box, top, bottom }, ...(said ? [{ el: row.querySelector('.hol-room')!, top: said, bottom: 578 }] : [])])
     await keep()
     expect(document.activeElement, 'the keys are back in the short name').toBe(box)
     expect([m.page, m.at(body)], 'the page never, the window’s body').toEqual([[], to])
