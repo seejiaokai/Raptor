@@ -366,3 +366,23 @@ describe('Approve and Refuse are asked where each stands in its line (D4799)', (
     } finally { HTMLElement.prototype.animate = was; vi.unstubAllGlobals() }
   })
 })
+
+/* THE CALENDAR OF "Pick dates…" GONE IS ANOTHER LIST (his D4794, its reading 2; D4799): scrolled to the end of its list, a page comes back by as much as the calendar took,
+   and the lines lie just where they lay. (Here they never move at all) */
+describe('as the calendar of "Pick dates…" goes, by anything, every line waits, one that lies where it lay too', () => {
+  for (const [by, close] of [['Escape', () => key(id('appr-pick'), 'Escape')], ['its own button', () => tap(id('appr-pick'), t, 100)],
+    ['a tap on the bare card, off the list', () => tap(document.querySelector('.appr-card')!, t, 90)]] as const) {
+    it(`…by ${by}: a tap 0.15 s later decides nothing, one at 0.6 s does`, () => {
+      open(); go(1000); tap(id('appr-pick'), t, 100); go(1000); expect(maybe('appr-range')).toBeTruthy()
+      close(); expect(maybe('appr-range')).toBeNull(); const was = now()
+      go(150); tap(approve(1)); expect(now()).toEqual(was)
+      go(450); tap(approve(1)); expect(lines()).toHaveLength(2)
+    })
+  }
+  it('…and "Approve all", asked by the keys while it was up: a press 0.15 s after it goes approves nothing', () => {
+    open(); go(1000); tap(id('appr-pick'), t, 100); go(1000)
+    const all = id('appr-approve-all'), was = now(); if (key(all, 'Enter')) keyClick(all)
+    expect([all.classList.contains('armed'), !!maybe('appr-range')], 'it asks, the calendar up').toEqual([true, true]); go(1000)
+    key(document.body, 'Escape'); expect(maybe('appr-range')).toBeNull(); go(150); tap(all, t, 500); expect(now()).toEqual(was)
+  })
+})

@@ -90,3 +90,26 @@ test('Approvals: the window widened till Approve stands where Refuse was, or Ref
   await page.waitForTimeout(800); await press(page, p); await expect(page.locator('.appr-line')).toHaveCount(list.length - 1)
   expect(await saved(page)).not.toBe(kept)
 })
+
+/* ------------------------------------------------------------ the calendar gone (7.3) ------------------------------------------------------------ */
+/* (the page, or a PC's box, scrolled just to the end of the list with the calendar up: as it goes, the browser brings it back by as much as the calendar took) */
+test('Approvals: "Pick dates…" closed with the list at its end, the lines lying just where they lay: a tap 0.1 s later decides nothing, one a second later does (D4794)', async ({ page }) => {
+  for (let d = 1; d <= 29; d += 2) await bid(page, `2026-06-${String(d).padStart(2, '0')}`, 'LL')
+  await approvals(page)
+  /* (a PC's list has a box of its own that scrolls; on a phone the page does) */
+  const without = await page.evaluate(() => { const s = document.querySelector('.appr-scroll') ?? document.scrollingElement!; return s.scrollHeight - s.clientHeight })
+  expect(without, 'the premise: a list longer than the screen').toBeGreaterThan(100)
+  await page.getByTestId('appr-pick').click(); await expect(page.locator(T('appr-range'))).toBeVisible()
+  /* (how much the calendar takes: the first line's place with it and without, at the same scroll) */
+  await page.evaluate(to => { const s = document.querySelector('.appr-scroll') ?? document.scrollingElement!, h = document.querySelector('.appr-pickpop')!, c = getComputedStyle(h); s.scrollTop = to + h.getBoundingClientRect().height + parseFloat(c.marginTop) + parseFloat(c.marginBottom) }, without)
+  await page.waitForTimeout(900)
+  const spot = () => page.evaluate(() => { const b = [...document.querySelectorAll('.appr-ok')].filter(b => { const r = b.getBoundingClientRect(); return r.top > 160 && r.bottom < innerHeight - 120 })[1]!, r = b.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, i: [...document.querySelectorAll('.appr-ok')].indexOf(b) } })
+  const p = await spot(), list = await lines(page), kept = await saved(page)
+  await page.keyboard.press('Escape'); await expect(page.locator(T('appr-range'))).toHaveCount(0)
+  await press(page, p); await page.waitForTimeout(300)
+  const now = await page.evaluate(i => { const r = document.querySelectorAll('.appr-ok')[i]!.getBoundingClientRect(); return r.y + r.height / 2 }, p.i)
+  expect(Math.abs(now - p.y), 'the premise: it lies where it lay').toBeLessThan(1)
+  expect(await lines(page)).toEqual(list); expect(await saved(page)).toBe(kept)
+  await page.waitForTimeout(800); await press(page, p); await expect(page.locator('.appr-line')).toHaveCount(list.length - 1)
+  expect(await saved(page)).not.toBe(kept)
+})

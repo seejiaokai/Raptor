@@ -7,7 +7,7 @@
 //   the wheel, a finger the browser took and its coast, the scroll keys, a scroll bar. A road missing from that list costs him one wait, never a leave.
 // - WHERE ITS TWO BUTTONS STAND is their place inside the line, which neither a slide nor a scroll changes: one new, or found elsewhere there, waits by itself.
 //   (A remembered place changes only as it is found moved, or by his own scroll: a creep under a pixel a step adds up. His PC draws at 125%.)
-// - ANOTHER LIST (a period, a squadron, a chip, the page back from behind the grid): none of its lines has stood, where they lie or not.
+// - ANOTHER LIST (a period, a squadron, a chip, the page back from behind the grid, the calendar of "Pick dates…" gone): none of its lines has stood, where they lie or not.
 // - WHAT THE NOTE HAD COVERED has not stood in sight: a finger reaching for its Undo as it goes lands on a button that was there unseen.
 //
 // A PRESS IS AS OLD AS HIS FINGER. Each guarded thing keeps until when, and how many presses had gone down as it was set: a press counted by then, or begun before the
@@ -236,8 +236,9 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     const reset = prev.period !== period || !shown || !prev.shown
     const changed = reset || prev.filter !== filter || prev.picking !== picking
     if (reset) last.current = null
-    /* ANOTHER LIST: none of its lines has stood (D4796, D4798). The lit chip pressed again asks for the list it has: nothing changes */
-    if (reset || JSON.stringify(prev.filter) !== JSON.stringify(filter)) places.current = new WeakMap()
+    /* ANOTHER LIST: none of its lines has stood (D4796, D4798); the calendar gone counts as one, for the page may come back by just as much as it took
+       (D4794). The lit chip pressed again asks for the list it has: nothing changes */
+    if (reset || JSON.stringify(prev.filter) !== JSON.stringify(filter) || (prev.picking && !picking)) places.current = new WeakMap()
     /* AND WHAT CAME UNDER THE FINGER THAT DID IT IS NOT HIS SECOND TAP'S, where it is no line: a chip, "Approve all" not yet asking, the other period's
        link. The calendar gone, the page may be shorter than he had scrolled it, and comes down the screen: "All" stood under a last day tapped twice and
        took his dates away. The app's one rule for that (gridguard.ts): a second tap at that place, within half a second of the drawing, presses only what

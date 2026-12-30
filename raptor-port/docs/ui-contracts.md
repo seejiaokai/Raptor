@@ -2228,9 +2228,9 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   holds the list down, so its going moves every line: closed at the landing, the click of that press fell on a line he had not pressed, and no way of finding
   that click held in every order of events. Inside is where the press went down (`presses.ts`), wherever its click falls. A press that makes no click closes
   nothing: a scroll, a long press on Android, the right button; so does a key's click, Escape aside. The click does its job on what stays where it is (the
-  top bar, a chip, "Approve all"); in the box the calendar shares with the list it only closes the calendar. Once it has gone, by anything, every line has
-  moved, so none decides for 0.6 s wherever he taps, nor does "Approve all" where it already asks for its second tap and came down the screen with a phone's
-  page (the lines' one rule, below: `leavewar/ui/apprmotion.ts`). Whatever else comes under the finger when the calendar goes
+  top bar, a chip, "Approve all"); in the box the calendar shares with the list it only closes the calendar. Once it has gone, by anything, no line
+  decides for 0.6 s wherever he taps, one that lies where it lay too (the page scrolled to the list's end comes back by as much as the calendar took), nor does "Approve
+  all" where it asks for its second tap (the lines' one rule, below: `leavewar/ui/apprmotion.ts`). Whatever else comes under the finger when the calendar goes
   or a chip is pressed, a chip, another day, the other period's link, "Approve all", presses nothing for a second tap there within half a second; what did not move is his
   at once (`gridguard.ts eatSecondTap`, `usePicture`: what stood there as the press landed). While it is up no press decides a leave it did not go down on, though the browser gives it the click;
   a chip or a day it just missed is his. The bare strip at the calendar's right is outside it. Other popups that lie over the page still go at the pointer's
@@ -2252,7 +2252,7 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   resize and as each press or key lands, never on a scroll. A line new to the list, or found elsewhere on the screen because the page laid it elsewhere, has not stood (the page just
   opened, a line slid up or pushed down, one an Undo brought back, the calendar gone); nor has one a scroll carried there, unless he scrolled: the wheel, a finger the browser took
   for a scroll and its coast, the scroll keys, a scroll bar. Every other scroll is the page's, by whatever road. Another list (another period's or squadron's, by "+n pending in …",
-  View, the squadron's name or Undo; New, All or a month, by a press or a key; the page back from behind the grid) has no line that has stood, where they lie or not. **Nor has one that now asks something else**, though it lies where it lay (D4799: an Undo gave
+  View, the squadron's name or Undo; New, All or a month, by a press or a key; the page back from behind the grid; the calendar of "Pick dates…" gone) has no line that has stood, where they lie or not. **Nor has one that now asks something else**, though it lies where it lay (D4799: an Undo gave
   18 Mar its 19 Mar back, and a quick Approve approved both): each line wears a mark of what it would decide, whose it is, the period and every request with its dates, kind, half, words
   and papers (`data-what`, by its own drawing); a balance, a ring or a decision on another line changes none. **Nor has a button that
   stands elsewhere in its line** (D4799: a PC's window widened till Approve stood where Refuse had been): each is remembered by its place inside the line, which neither the slide nor a scroll
