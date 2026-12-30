@@ -86,6 +86,7 @@ The builder broke the build one way at a time: nothing held; the places taken fr
 - `e2e/changes-list-place.spec.ts`: 30 passed, Chromium and WebKit, on his PC and on GitHub.
 - `changeswin.spec.ts`: 2 of 56 fail on his PC ("dragged to its smallest"), on `main`'s code too; all pass on GitHub.
 - `e2e/changes-list-resize.spec.ts`: 11 passed, his PC.
+- GitHub's full check of `2e512e6130` (31 Dec, 01:49, run 52806302984): red on one test of its own, twice, everything else green: "To go out" on Week, a day published above. The app was right; the test's premise failed: with GitHub's letters six day buttons left the smallest window 10 to scroll by (29 on his PC), and 10 is the very top still. The test is new since the last full check. It now makes the browser window lower (520), so this window goes lower too, and asks for more than 45 to scroll by on a computer where it asked for 20; what it expects of the days is unchanged. 2 of 2 green, both engines, 02:10.
 - GitHub's full check of `5e9babf3d7`: green, 10:07. Of `3a59abe071`, the second redesign: green at 11:41 on its second go (run 52669492716): the first failed one Leave War test of 2,000, `doubletap-windows` "the event window's Save, and then its Delete", known as unsteady; that part alone was run again, nothing changed, and passed. The message is on its backlog line.
 - Build, `lint:changed`, `rulecheck`: green.
 

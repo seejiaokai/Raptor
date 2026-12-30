@@ -227,15 +227,17 @@ for (const phone of [false, true]) test.describe(`the changes window's list whil
     for (const d of [1, 2, 3, 4, 5, 6]) await sign(d)
     await page.locator('.chgwin .cw-day', { hasText: 'Week' }).click()
     await page.locator('.chgwin .win-tab', { hasText: 'To go out' }).click()
+    /* a lower browser window, in which this one goes lower too: in a tall one six buttons leave 29 to scroll by with Windows' letters and 10 with
+       GitHub's, and 10 is the very top still */
+    if (!phone) await page.setViewportSize({ width: 1536, height: 520 })
     await small(page, phone)
-    const days = () => page.evaluate(() => {
+    const days =() => page.evaluate(() => {
       const b = document.querySelector('.chgwin:not([hidden]) .cw-body')!.getBoundingClientRect()
       return [...document.querySelectorAll<HTMLElement>('.chgwin .cw-outday')].map(e => { const r = e.getBoundingClientRect(); return { id: e.dataset.cwday!, y: r.top - b.top, seen: r.bottom - b.top >= 12 && b.bottom - r.top >= 12 } })
     })
     for (const [what, act, n] of [['Monday published', () => sign(0), 7], ['Undo', () => undo(page), 6], ['Redo', () => redo(page), 7]] as const) {
-      /* (six days leave a computer's smallest window 29 to scroll by: its foot, then) */
       const room = await page.locator('.chgwin .cw-body').evaluate(e => e.scrollHeight - e.clientHeight)
-      expect(room, 'the premise: there is something to scroll by').toBeGreaterThan(20)
+      expect(room, 'the premise: there is something to scroll by, more than a nudge').toBeGreaterThan(phone ? 20 : 45)
       await scrollTo(page, Math.min(60, room))
       const was = await days(); await act(); await page.waitForTimeout(250)
       const now = await days(), line = was.find(l => l.seen && now.some(x => x.id === l.id))!, y = now.find(x => x.id === line.id)!.y
