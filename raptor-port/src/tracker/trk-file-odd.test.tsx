@@ -82,6 +82,9 @@ it('details under half a character are left out, and the good ones beside them c
 it.each<[string, (l: any[]) => void]>([
   ['left out of every event', l => l.forEach(e => { delete e.seq })], ['a word on one', l => { l[2].seq = 'x' }],
   ['a number nobody can count to on one', l => { l[2].seq = '9'.repeat(400) }], ['left out of one', l => { delete l[2].seq }], ['nothing on one', l => { l[2].seq = null }],
+  /* the list sorts a number typed in quotes as that number, so the count of the last one reads it so too; on an event alone in its group, for Show All puts the groups by their lowest */
+  ...['500', ' 500 ', '5e2', '500.5'].map((v): [string, (l: any[]) => void] => ['typed in quotes as ' + JSON.stringify(v) + ' on one alone in its group', l => { l.push({ id: 'ZED-1', label: 'ZED-1', type: 'sim', prereqs: [], seq: v }) }]),
+  ['typed in quotes on every event', l => l.forEach((e, i) => { e.seq = String(i * 10) })],
 ])('the order number %s in a file: a new event still goes last, on screen and when opened again (D4822)', async (_n, spoil) => {
   await start()
   const s = C.curSylId(), f = await chart(s); spoil(f.charts.syllabi[s]); expect((await bringIn(f)).join('\n')).toMatch(/Brought in/)

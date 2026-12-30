@@ -4891,7 +4891,7 @@ export async function addModule(type) {
   pushUndo();
   /* last on the chart, whatever a file left of the others' order numbers: one with none stands by its row (eventOrder.js),
      and one that is no number made the new one's no number either, stored as nothing (D4822: a new event goes last) */
-  const maxSeq = SYL.reduce((m, e) => (Number.isFinite(e.seq) ? Math.max(m, e.seq) : m), SYL.length - 1);
+  const maxSeq = SYL.reduce((m, e) => { const n = Number(e.seq); return Number.isFinite(n) ? Math.max(m, n) : m; }, SYL.length - 1);
   SYL.push({ id, type, seq: maxSeq + 1, prereqs: [], phase: 'Custom' });
   indexEvents();
   const board = document.getElementById('board');
