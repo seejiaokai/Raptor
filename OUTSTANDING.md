@@ -5164,6 +5164,7 @@ planned, so picking there may be wanted in the mode. **Place:** low — his ques
 
 ### [BELL-OTHER-DUTY-OIL] Should the bell tell whoever filed an ALL AVAIL duty when another duty of his ends, or brings back, his OIL from it? (31 Dec 26, chat 684, from a fresh Opus's read of the plan for D4863) — OPEN, his question
 **What people meet:** Ranger (a member) files a Saturday duty for ALL AVAIL, answered Yes, and earns from it. Saber (an admin) then files Ranger another duty at the same hours. The first duty now earns him nothing, but his bell says only "You were added" for the new one, and its last word on the first can be "so it earns OIL again". The other way round, the second duty deleted, his last word can be "for others, not you" though he earns again. Nothing he earns is wrong: only the bell's last word.
+**The same, by the input itself** (a fresh Opus's read of the build, 31 Dec 26; run again by the chat, tests `D:/raptor-work/684/tests/zz-684-AO/b.test.ts`, 1 and 1b): told "for others, not you", he then earns because the duty's own hours move away from his other duty, or because he is put in by name; he reads "Now 14:00–15:00" or "You were added", and nothing of his OIL. D4863 settles only hours that clash. Asked with it: should new hours, or being put in by name, that make whoever filed it earn say so?
 **Why not in [INFO-ONLY-BELL]:** the bell speaks of an input only when that input itself is changed; older than that job.
 **To do:** put it to him with [OIL-SWITCH-SILENT], the same kind of question, a drawing first. **Place:** low.
 
