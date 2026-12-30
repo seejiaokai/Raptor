@@ -2227,10 +2227,16 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   top bar, a chip, "Approve all"); in the box the calendar shares with the list it only closes the calendar. Once it has gone, by anything, every line is
   guarded for 0.6 s wherever he taps, and so is "Approve all" where it already asks for its second tap: on a phone a page scrolled further than it can be
   without the calendar comes down the screen, that button with it (`leavewar/ui/apprmotion.ts`). Whatever else comes under the finger when the calendar goes
-  or other dates are chosen, a chip, another day, the other period's link, "Approve all", presses nothing for a second tap there within half a second; what did not move is his
+  or a chip is pressed, a chip, another day, the other period's link, "Approve all", presses nothing for a second tap there within half a second; what did not move is his
   at once (`gridguard.ts eatSecondTap`, `usePicture`: what stood there as the press landed). While it is up no press decides a leave it did not go down on, though the browser gives it the click;
   a chip or a day it just missed is his. The bare strip at the calendar's right is outside it. Other popups that lie over the page still go at the pointer's
   down (docs/guide-full.md). Pins: `leavewar/pickdates.test.tsx`, `leavewar/latetap-comes.test.tsx`, `e2e/leavewar.spec.ts` ("with "Pick dates…" open", ""Pick dates…": a day pressed twice").
+- **That calendar stands still from its opening to its closing: only his own scroll moves it** (30 Dec 26; D4794). A first date made the list shorter, the page came down the
+  screen, and 19 Jan tapped twice picked 5 Jan. Under it the page keeps the greatest length it has had since the calendar opened, as empty space: the card's height on a
+  phone, the box's own scroll on a PC. What is over it (a row of chips more or less, "+n pending in …", the "Not saved" band) is made up the same way, by empty space or by
+  the scroll. So a second quick tap on another date is the other end. A chip or an Undo pressed by the keys leaves it up, and then scrolls nothing. A phone turned or a
+  window made wider or narrower lays all afresh, and it is held from there. Let go in the drawing that takes it away (`leavewar/ui/pickhold.ts`, one read a drawing, none on a
+  scroll). Pins: `e2e/leavewar.spec.ts` ("D4794": only a browser can see it move), `leavewar/pickdates.test.tsx` (the space, and that it goes).
 - **A press that went down on the note "Approved … Undo", or "OIL granted, except to … Undo" over the grid, ends on that same note or does nothing**: the
   note goes by a clock, or the next takes its place, with a finger still on it (`leavewar/ui/apprnote.ts`). Pin: `leavewar/pickdates.test.tsx`.
 - **Another period's or another squadron's list, come while Approvals is up, is guarded whole for 0.6 s** (30 Dec 26; D4796, D4036), wherever he taps and whatever brought it: "+n pending in …",

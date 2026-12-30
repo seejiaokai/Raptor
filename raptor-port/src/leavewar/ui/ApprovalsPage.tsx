@@ -28,7 +28,7 @@ import { pressOf } from '../../ui/presses'
 import { isOilUp } from './lwnav'
 import { boxText, kindOf } from '../engine'
 import { aloneWhy } from './decidedwords'
-import { decideRequests, decideWhy, getState, getVersion, postedOutBy, selectWar, worldUnit, type DecideTo } from '../state/store'
+import { decideRequests, decideWhy, getState, getVersion, postedOutBy, selectWar, warKey, worldUnit, type DecideTo } from '../state/store'
 import { cellParts } from '../state/rows'
 import type { WarRec } from '../engine'
 import { type ApprRow as Row, figuresOf, linesOfWar, pendingCount, pendingElsewhere, type ApprLine } from '../approvals'
@@ -41,6 +41,7 @@ import { KeepWhole } from '../../ui/KeepWhole'
 import { askLw, askApprRing, apprMode, apprRingAsked, apprStepAsked, clearApprStep, lwNavVersion, setApprMode, subscribeLwNav, takeApprRing } from './lwnav'
 import { ringCell, verticallyInView } from './cellring'
 import { useCameUnderFinger } from './gridguard'
+import { useCalendarStays } from './pickhold'
 import { RangePicker, type Range } from './RangePicker'
 import { DecideMark } from './SheetActions'
 import { askWarSwitch } from './sheetask'
@@ -196,7 +197,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   /* …and so does another squadron's war (the fix read's A2, the re-walk's N1 — D2197): the visit is the war's squadron AND
      its period, since two squadrons' periods with the same dates share an id — kept by the period alone, a pick of the
      other squadron left the old one's rows, filter and armed Approve all on the page */
-  const periodId = `${war}|${st.period.id}`
+  const periodId = warKey(st.period.id)
   /* …and the box back to the new list's first request before the frame is drawn, never one frame at the old place (the fix
      read, 13 Nov 26). On the page's first showing this wipes nothing: the page is made anew for each visit (LeaveWarPage.tsx). */
   // eslint-disable-next-line react-hooks/exhaustive-deps -- runs only when the period changes: listTop reads the box and its place from refs and the PC/phone split as it stands then, so a re-run on those would throw away the list's place mid-visit
@@ -238,6 +239,8 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   /* …and to its LEFT: on a narrow PC the box scrolls sideways too, and scrolled right to reach Approve and Refuse the calendar,
      at the box's left, would open out of sight (the fix read's finding, 13 Nov 26) */
   useLayoutEffect(() => { const sc = scrollRef.current; if (picking && fits && sc) { sc.scrollTop = 0; sc.scrollLeft = 0 } }, [picking, fits])
+  /* …and from then until it closes only his own scroll moves it (D4794). Asked after the page is fitted and that box is at its top, above */
+  useCalendarStays(picking && shown, fits, pickRef, scrollRef)
   /* the list back to its first request, from the box's left, and that kept as his place — new dates or another period
      (`setFilter`, the period's own reset above); on a phone there is no box of its own and the window is left as it was */
   function listTop() {
@@ -332,6 +335,8 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     if (!row) return
     const index = shownRows.indexOf(row)
     askApprRing({ personId: row.line.personId, date: row.line.from, stepKey: row.key })
+    /* (Undo by the keys, the calendar of "Pick dates…" still up: its line is outlined, and nothing is scrolled under him: D4794) */
+    if (picking) return
     const sc = scrollRef.current
     const el = sc?.querySelectorAll<HTMLElement>('.appr-line')[index]
     if (!sc || !el) return
@@ -388,12 +393,18 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
      from its first request (the fresh code read's F2, 13 Nov 26): the box that scrolls kept its old place, cut to the new
      list's length, so pressing Feb at the list's foot hid February's first requests above the pinned headings, with nothing
      saying more stood above (on main the chips scrolled away with the page, so a new list always showed from its top).
-     `keepPlace`: a range's first day pressed, the calendar still open — nothing moves under the finger (2 Sep 26). */
+     `keepPlace`: a range's first day pressed, the calendar still open — nothing moves under the finger (2 Sep 26); and where a chip is pressed by
+     the keys while it is up, not before it closes (D4794). */
+  const topAsked = useRef(false)
   const setFilter = (f: Filter, keepPlace = false) => {
     setFilterRaw(f); setArmed(null)
-    if (!keepPlace) setKeptMonths(pendingMonths)
-    if (!keepPlace) listTop()
+    if (keepPlace) return
+    setKeptMonths(pendingMonths)
+    if (pickRef.current) topAsked.current = true
+    else listTop()
   }
+  const listTopIfAsked = useEffectEvent(() => { if (topAsked.current && !picking) { topAsked.current = false; listTop() } })
+  useLayoutEffect(() => { listTopIfAsked() }, [picking])
 
   const apply = (targets: Row[], to: Decision, e: ButtonClick<HTMLButtonElement>) => {
     const drawn = new Set(rowsRef.current)

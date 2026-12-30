@@ -32,10 +32,11 @@ const maybe = (t: string) => screen.queryByTestId(t)
 /* THE CLOCK: `t`, on the time of day and the page's clock alike */
 let t = 0, day0 = 0, clamp = 0, sag = 0
 const go = (ms: number) => { t += ms; vi.setSystemTime(day0 + t) }
-let undos = 0
+let undos = 0, scrolled: { mock: { calls: unknown[][] } }
 beforeEach(() => {
   t = 0; day0 = Date.now(); undos = 0; clamp = 0; sag = 0
   document.elementFromPoint = (x, y) => stands(x, y)
+  scrolled = vi.spyOn(window, 'scrollBy').mockImplementation(() => {})
   vi.spyOn(performance, 'now').mockImplementation(() => 100_000 + t)
   signInAs('saber'); setLwOnScreen(true)
 })
@@ -400,6 +401,67 @@ describe('a day tapped twice, the page coming down the screen under the finger: 
     page(); open(); months()
     tap(DAY); go(150); tap(DAY); expect(first()).toBe('28 Jul 26')
     go(150); tap([120, 130]); expect(first()).toBe('14 Jul 26')
+  })
+})
+
+/* ============================================================ IT STAYS STILL WHILE IT IS OPEN ============================================================ */
+/* (jsdom lays nothing out, so nothing here can be SEEN to move: that is e2e/leavewar.spec.ts, D4794. Here: the space the page asks for, when it grows, that it is let go
+   in the drawing that takes the calendar away, and that a scroll asks nothing. The card, the calendar and the box are given the heights a browser would give them) */
+describe('the calendar stays still from its opening to its closing (D4794)', () => {
+  let over = 0, reads = 0
+  const card = () => document.querySelector<HTMLElement>('.appr-card')!, pop = () => document.querySelector<HTMLElement>('.appr-pickpop')
+  const px = (v: string) => parseFloat(v || '0'), gap = () => px(pop()?.style.getPropertyValue('--appr-gap') ?? '')
+  /* what is over the calendar 100 tall and `over` more; the calendar 300; each line 60 */
+  const laidOut = (pc = false) => {
+    over = 0; page({ pc })
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+      const top = 100 + over + gap(), foot = top + 300 + 60 * rowsNow().length
+      if (this === pop()) { reads++; return new DOMRect(12, top, 360, 300) }
+      if (this === card()) return new DOMRect(0, 0, 402, Math.max(px(card().style.minHeight), pop() ? foot : 100 + 60 * rowsNow().length))
+      if (pop() && this === pop()!.parentElement!.lastElementChild) return new DOMRect(0, foot - 10, 402, 10)
+      return rectOf(this)
+    })
+  }
+  /* 21 July holds a bid, 14 July none */
+  const pick = (d: string) => fireEvent.click(id(`appr-range-day-${d}`)), july = () => { for (let i = 0; i < 6; i++) fireEvent.click(id('appr-range-next')) }
+  it('a phone: the card keeps the greatest height it has had, a list gone or grown under it, and lets go as the calendar goes', () => {
+    laidOut(); expect(card().style.minHeight).toBe('')
+    fireEvent.click(id('appr-pick')); expect(card().style.minHeight, 'two lines').toBe('520px')
+    july(); pick('2026-07-14'); expect(lines()).toHaveLength(0); expect(card().style.minHeight, 'none').toBe('520px')
+    act(() => { expect(setCell(HIM, '2026-07-14', 'LL')).toBe(true) }); expect(lines()).toHaveLength(1); expect(card().style.minHeight).toBe('520px')
+    fireEvent.click(id('appr-all'), { detail: 0 }); const n = document.querySelectorAll('.appr-line').length; expect(n).toBeGreaterThan(2)
+    expect(cal(), 'a chip by the keys leaves it up').toBeTruthy(); expect(card().style.minHeight, 'more lines than ever').toBe(`${400 + 60 * n}px`)
+    fireEvent.click(id('appr-pick')); expect(cal()).toBeNull(); expect(card().style.minHeight, 'let go').toBe('')
+  })
+  it('a PC: the box goes on scrolling as far, and lets go', () => {
+    laidOut(true); const far = () => pop()!.style.getPropertyValue('--appr-below')
+    fireEvent.click(id('appr-pick')); expect(far()).toBe('420px'); expect(card().style.minHeight).toBe('')
+    july(); pick('2026-07-14'); expect(lines()).toHaveLength(0); expect(far()).toBe('420px')
+    fireEvent.click(id('appr-pick')); fireEvent.click(id('appr-pick')); expect(far(), 'opened again: from what is there now').toBe('300px')
+  })
+  it('what is over it grown shorter leaves empty space over it; grown taller takes that first, then the page is scrolled by the rest', () => {
+    laidOut(); fireEvent.click(id('appr-pick')); const again = () => act(() => { window.dispatchEvent(new Event('resize')) })
+    over = -42; again(); expect(gap()).toBe(42); expect(scrolled.mock.calls).toEqual([])
+    over = -10; again(); expect(gap()).toBe(10); expect(scrolled.mock.calls).toEqual([])
+    over = 30; again(); expect(gap()).toBe(0); expect(scrolled.mock.calls).toEqual([[{ top: 30, behavior: 'instant' }]])
+    again(); expect(scrolled.mock.calls).toHaveLength(1)
+  })
+  it('the phone turned is laid out afresh: nothing is scrolled, and it is held from there', () => {
+    laidOut(); fireEvent.click(id('appr-pick')); const wide = window.innerWidth
+    over = 60; window.innerWidth = wide + 200; act(() => { window.dispatchEvent(new Event('resize')) })
+    expect([gap(), scrolled.mock.calls.length]).toEqual([0, 0])
+    over = 20; act(() => { window.dispatchEvent(new Event('resize')) }); expect(gap()).toBe(40)
+    window.innerWidth = wide
+  })
+  it('a scroll asks the page for no place', () => {
+    laidOut(); fireEvent.click(id('appr-pick')); reads = 0
+    for (let i = 0; i < 5; i++) act(() => { window.dispatchEvent(new Event('scroll')); document.dispatchEvent(new Event('scroll')) })
+    expect(reads).toBe(0)
+  })
+  it('a second quick tap on ANOTHER date is the other end: the first and it are his dates', () => {
+    page(); open(); july()
+    tapOn(() => id(`appr-range-day-${TUE}`), 100, 130); go(150); tapOn(() => id(`appr-range-day-${THU}`), 200, 130)
+    expect(cal()).toBeNull(); expect(id('appr-pick').textContent).toBe('21 Jul – 23 Jul')
   })
 })
 

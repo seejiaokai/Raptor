@@ -9344,8 +9344,10 @@ test('with "Pick dates…" open and "Approve all" asking, a double tap where tha
 
 /* A DAY OF THE CALENDAR PRESSED TWICE, QUICKLY (chat 666, 30 Dec 26). What he has scrolled further than it can be once the calendar has gone, or the list under
    it grown shorter, comes down the screen at the first press, and the second pressed what came: "All", his dates gone; or another first day. It is scrolled here
-   so far that it comes down exactly to that, and each premise is asked of the page between the two. (On a PC the chips stand still, so only the first day.) */
-test('"Pick dates…": a day pressed twice as the page comes down the screen presses nothing that came, last day or first (D4036, D262)', async ({ page }) => {
+   so far that it comes down exactly to that, and each premise is asked of the page between the two. (On a PC the chips stand still, so only the first day.)
+   SINCE D4794 (the same day) THE CALENDAR STANDS STILL WHILE IT IS OPEN, so at the first day nothing comes: the second half here held that 2 January stood under
+   the finger by then and that a later press there picked it. Now the 16th still stands there, and a later press is the 16th again */
+test('"Pick dates…": a day pressed twice as the page comes down the screen presses nothing that came, last day or first (D4036, D262, D4794)', async ({ page }) => {
   await lwRole(page, 'admin')
   /* (enough lines that it scrolls so far with the calendar up, and too few to scroll without it) */
   await page.evaluate(() => { for (const who of ['bane', 'pump', 'slipway', 'dj']) (window as any).lwSetCell(who, '2026-01-05', 'LL') })
@@ -9385,18 +9387,133 @@ test('"Pick dates…": a day pressed twice as the page comes down the screen pre
     await page.waitForTimeout(700)
   }
 
-  /* THE FIRST DAY, no request on it: the list goes, the calendar stays and comes down two weeks */
+  /* THE FIRST DAY, no request on it: the list goes, the page scrolled so far that without D4794 the calendar would come down two weeks */
   await open(); await page.getByTestId(DAY('16')).click(); await page.waitForTimeout(700)
+  /* (the empty space under the calendar taken away by hand, for this measure alone) */
+  await page.evaluate(() => { document.querySelector<HTMLElement>('.appr-card')!.style.minHeight = ''; document.querySelector<HTMLElement>('.appr-pickpop')!.style.removeProperty('--appr-below') })
   const empty = await furthest()
   await open()
   const far = empty + (await middle(DAY('16'))).y - (await middle(DAY('02'))).y
   expect(await scroll(far), 'it goes so far with the list under the calendar').toBe(far)
   const p = await middle(DAY('16')); expect(await under(p)).toBe(DAY('16'))
   await press(p); await page.waitForTimeout(200)
-  expect(await under(p), '2 January stands under the finger now').toBe(DAY('02'))
+  expect(await under(p), 'the 16th stands under the finger still').toBe(DAY('16'))
   await press(p); await page.waitForTimeout(700)
   await expect(first, 'the day he picked stands').toHaveText(/^16 Jan/)
-  await press(p); await expect(first, 'a later press is his own').toHaveText(/^2 Jan/)
+  await press(p); await page.waitForTimeout(300); await expect(first, 'a later press is the 16th again').toHaveText(/^16 Jan/)
+})
+
+/* THE CALENDAR OF "Pick dates…" STAYS STILL WHILE IT IS OPEN (his D4794, 30 Dec 26). A first date tapped made the list under it shorter, the page (on a PC the list's own
+   box) was then shorter than he had scrolled it, and everything came down the screen: 19 Jan tapped twice picked 5 Jan. Only a browser lays the page out, so only
+   these two can see the calendar move; what puts the space there and takes it away again: leavewar/pickdates.test.tsx */
+const CAL_SIZES = () => (isPhone() ? [[402, 874], [390, 664], [667, 375]] : [[1440, 900], [1100, 560], [820, 1180]]) as [number, number][]
+const pickPage = async (page: Page) => {
+  await lwRole(page, 'admin')
+  await page.evaluate(() => { for (const who of ['bane', 'pump', 'slipway', 'dj']) (window as any).lwSetCell(who, '2026-01-05', 'LL') })
+  await page.getByTestId('lw-tab-approvals').click()
+  await expect(page.getByTestId('approvals-page')).toBeVisible()
+  const day = (d: number) => `[data-testid="appr-range-day-2026-01-${String(d).padStart(2, '0')}"]`
+  /* the whole page on a phone, the list's own box on a PC */
+  const scroll = (y: number) => page.evaluate(y => { const b = document.querySelector('.appr-scroll') ?? document.documentElement; b.scrollTop = y; return Math.round(b.scrollTop) }, y)
+  /* where it stands on the screen: its frame, and three of its dates */
+  const at = () => page.evaluate(q => q.flatMap(s => { const r = document.querySelector(s)!.getBoundingClientRect(); return [r.left, r.top] }), ['.appr-pickpop > *', day(1), day(16), day(31)])
+  const moved = async (from: number[]) => (await at()).map((v, k) => Math.round(v - from[k]!)).filter(Boolean)
+  const middle = async (d: number) => { const r = (await page.locator(day(d)).boundingBox())!; return { x: r.x + r.width / 2, y: r.y + r.height / 2 } }
+  const press = (p: { x: number; y: number }) => (isPhone() ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y))
+  const first = page.getByTestId('appr-range-selection'), chip = page.getByTestId('appr-pick')
+  /* a key's press, which leaves the calendar up */
+  const enter = async (id: string) => { await page.locator(id).evaluate((e: HTMLElement) => e.focus({ preventScroll: true })); await page.keyboard.press('Enter') }
+  /* scrolled till the week of the 16th stands near the top of what shows, or as far as it goes */
+  const low = async () => {
+    await scroll(0)
+    return scroll(await page.evaluate(q => {
+      const b = document.querySelector('.appr-scroll')?.getBoundingClientRect(), y = document.querySelector(q)!.getBoundingClientRect().top
+      return b ? y - b.top - Math.min(130, b.height * .66) : y - Math.min(270, innerHeight * .66)
+    }, day(16)))
+  }
+  /* the calendar up on "All", and scrolled so */
+  const open = async () => {
+    await scroll(0); await page.getByTestId('appr-all').click(); await page.waitForTimeout(700); await chip.click(); await expect(first).toBeVisible()
+    await page.waitForTimeout(700); return low()
+  }
+  return { day, scroll, at, moved, middle, press, first, chip, enter, open, low }
+}
+test('"Pick dates…": the calendar stands still while it is open; a date tapped twice is that date, and another tapped at once is the other end (D4794)', async ({ page }) => {
+  const { at, moved, middle, press, first, chip, open, scroll } = await pickPage(page)
+  for (const [width, height] of CAL_SIZES()) {
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(300)
+    const size = `${width} by ${height}`
+    const far = await open(); expect(far, `${size}: scrolled`).toBeGreaterThan(20)
+    const p = await middle(16), q = await middle(20)
+    expect(await page.evaluate(([p, q]) => [p, q].map(({ x, y }) => (document.elementFromPoint(x, y)?.closest('[data-iso]') as HTMLElement)?.dataset.iso), [p, q]), `${size}: both dates in sight`).toEqual(['2026-01-16', '2026-01-20'])
+    let was = await at()
+    /* no request on it: every line goes */
+    await press(p); await expect(first).toHaveText(/^16 Jan/); await expect(page.locator('.appr-line')).toHaveCount(0)
+    expect(await moved(was), `${size}: moved as the list went`).toEqual([])
+    await page.waitForTimeout(300); expect(await moved(was), `${size}: …nor after`).toEqual([])
+    await page.waitForTimeout(700)
+    /* the same date twice, quickly */
+    await page.keyboard.press('Escape'); await expect(first).toHaveCount(0); await open(); was = await at()
+    await press(p); await page.waitForTimeout(150); await press(p); await page.waitForTimeout(400)
+    await expect(first, `${size}: the 16th twice is the 16th`).toHaveText(/^16 Jan/); expect(await moved(was), `${size}: moved at two taps`).toEqual([])
+    /* his own scroll still moves it, there and back */
+    await scroll(far - 15); expect(await moved(was), `${size}: his own scroll`).toEqual([15, 15, 15, 15]); await scroll(far)
+    await page.waitForTimeout(700)
+    /* another date at once */
+    await page.keyboard.press('Escape'); await open()
+    await press(p); await page.waitForTimeout(150); await press(q)
+    await expect(first, `${size}: the last date closes it`).toHaveCount(0); await expect(chip, `${size}: the 16th, then at once the 20th`).toHaveText('16 Jan – 20 Jan')
+    /* let go: the card, or on a PC what the box scrolls, ends where its list does */
+    expect(await page.evaluate(() => {
+      const box = document.querySelector('.appr-scroll, .appr-flow')!, card = document.querySelector('.appr-card')!, end = box.lastElementChild!.getBoundingClientRect().bottom
+      return getComputedStyle(box).display === 'contents' ? card.getBoundingClientRect().bottom - end : box.scrollHeight <= box.clientHeight ? 0 : box.scrollHeight - box.scrollTop - (end - box.getBoundingClientRect().top)
+    }), `${size}: nothing kept once it has closed`).toBeLessThan(30)
+    await page.waitForTimeout(700)
+  }
+})
+/* everything is then laid out afresh, and it stands still again from there */
+test('"Pick dates…": the phone turned, or the window made narrower, with the calendar up: it stays up, and a date picked then moves it no more (D4794)', async ({ page }) => {
+  const { at, moved, middle, press, first, open, low } = await pickPage(page)
+  const [[w, h], [w2, h2]] = isPhone() ? [[402, 874], [874, 402]] : [[1440, 900], [900, 620]] as const
+  for (const [a, b] of [[[w, h], [w2, h2]], [[w2, h2], [w, h]]] as const) {
+    await page.setViewportSize({ width: a[0]!, height: a[1]! }); await page.waitForTimeout(300); await open()
+    await page.setViewportSize({ width: b[0]!, height: b[1]! }); await page.waitForTimeout(500)
+    await expect(first, 'still up').toBeVisible()
+    expect(await low(), 'scrolled').toBeGreaterThan(20); const was = await at()
+    await press(await middle(16)); await expect(first).toHaveText(/^16 Jan/); await expect(page.locator('.appr-line')).toHaveCount(0)
+    await page.waitForTimeout(300); expect(await moved(was), `${a} turned to ${b}`).toEqual([])
+    await page.waitForTimeout(700); await page.keyboard.press('Escape')
+  }
+})
+test('"Pick dates…": …nor does what stands above the calendar move it: months of the chips come and go, their row is one fewer, and a chip pressed by the keys (D4794)', async ({ page }) => {
+  const { at, moved, first, enter, open, day } = await pickPage(page)
+  const above = () => page.evaluate(() => Math.round(document.querySelector('.appr-filters')!.getBoundingClientRect().height))
+  if (isPhone()) {
+    await page.setViewportSize({ width: 402, height: 874 })
+    await open(); const was = await at(), rows = await above()
+    /* a phone shows only the months that hold requests: five more, and the chips take another row */
+    for (const m of ['03', '04', '05', '06', '07']) { await page.evaluate(d => { (window as any).lwSetCell('bane', d, 'LL') }, `2026-${m}-02`); expect(await moved(was), `a request of month ${m} come`).toEqual([]) }
+    expect(await above(), 'the premise: one row of chips more').toBeGreaterThan(rows + 20)
+    /* …taken back one by one by Undo, pressed by the keys; then All by the keys, which lets the empty months go */
+    for (let i = 0; i < 5; i++) { await enter('#undoBtn'); await expect(first, 'the calendar stays').toBeVisible(); expect(await moved(was), `Undo ${i + 1}`).toEqual([]) }
+    await enter('[data-testid="appr-all"]'); await expect.poll(above).toBe(rows)
+    expect(await moved(was), 'All by the keys').toEqual([])
+    await enter('[data-testid="appr-m-2026-02"]'); expect(await moved(was), 'February by the keys').toEqual([])
+    return
+  }
+  /* A PC shows every month: the widest window at which "Approve all" stands on a row of its own; its words, and "Pick dates…", are shorter once a date with no request is picked */
+  await page.getByTestId('appr-all').click(); await page.getByTestId('appr-pick').click(); await expect(first).toBeVisible()
+  let w = 1440; await page.setViewportSize({ width: w, height: 700 }); const one = await above()
+  while (await above() === one && w > 720) { w -= 6; await page.setViewportSize({ width: w, height: 700 }) }
+  expect(await above(), 'the premise: two rows').toBeGreaterThan(one + 20)
+  await page.keyboard.press('Escape'); await open()
+  const was = await at(), tall = await above()
+  await page.locator(day(16)).click(); await expect(first).toHaveText(/^16 Jan/)
+  expect(await above(), 'the premise: one row now').toBeLessThan(tall - 20)
+  expect(await moved(was), 'the first date').toEqual([])
+  await enter('[data-testid="appr-all"]'); await expect.poll(above, { message: 'two rows again' }).toBe(tall)
+  expect(await moved(was), 'All by the keys').toEqual([])
+  await enter('[data-testid="appr-m-2026-02"]'); expect(await moved(was), 'February by the keys').toEqual([])
 })
 
 /* THE FIXES' ROUNDS 3b AND 3c, AND HIS D1541 — BACK THROUGH THE DOOR THAT STAYS (chat 197). The three tests reached a
