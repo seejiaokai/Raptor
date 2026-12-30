@@ -11899,20 +11899,25 @@ screen:
     middle and shuts the Tools set (the walk's c-F1/F5 and the re-walk's R2). Deleting a ball says its marks go at ✓ Save changes, and they
     do, in every course (D124), with the details typed on it (D130) and any
     student's "last worked" pointer to it; a deleted-but-unsaved code cannot be
-    re-added until the save (+ Add and 📋 Edit events alike).
-    **What a readable chart is, said once** (`fileFormat.js` `eventFault`, `chartFault`, `openable`;
+    re-added until the save (the five + buttons).
+    **The Edit events button and its window, where a whole chart was typed as code, are gone** (D4822, 30 Dec 26), until
+    the event list takes its place ([TRK-EVENT-LIST]): a new event goes last in the order, and many are changed at once by
+    Export, the file, Import. **What a readable chart is, said once** (`fileFormat.js` `eventFault`, `openable`;
     [TRK-EVENTS-LIST-UNCHECKED], 30 Dec 26): each event a record with a code (text, once, never a word every browser
     table carries, as `constructor`, nor a character a page or a stored key cannot hold; **any other text is a good code**,
     `__lines`, `A,B` and `A▸B` among them, and the app keeps it apart from its own words: `placeKey` for a layout's
     settings, `ekey`/`ends` and `mkey`/`halves` for the arrows' keys, `linksTyped` for the links box); `prereqs` a list of codes, left out meaning none; a label text; type, number
-    and order plain values; nothing waiting for itself. **Edit events** refuses a list that is not one before anything
-    changes, in its one line "Event 1 needs id and type" (the place counted from 0), the window and its text staying; a bare
-    number the browser would respell (`1.10`) is refused as a code or a label; and a list no rule faults is drawn once out of
-    sight first (`undrawnAt`), so one the chart cannot draw is refused the same way. **Import** refuses only what cannot be filed and
-    stores the rest as it came, one code twice included ([TRK-IMPORT-CODE-TWICE], his to decide). **A stored chart always
-    opens**, put right in the copy in hand (its layout too, `openLayout`), so it can be mended in Edit events; what the app
+    and order plain values; nothing waiting for itself. **Import** refuses only what cannot be filed and
+    stores the rest as it came, one code twice included ([TRK-IMPORT-CODE-TWICE]: told to him, kept until the event list is ready, D4822). **A stored chart always
+    opens**, put right in the copy in hand (its layout too, `openLayout`); what the app
     cannot show stays in an export and through a save (`fileable`, `keepUnshown`). One that still cannot be drawn is an
-    empty sheet, and a panel that fails draws nothing (`ChartNet`): the page never goes. Pinned by
+    empty sheet, and a panel that fails draws nothing (`ChartNet`): the page never goes, and
+    another chart is picked, or this one replaced by Import, deleted, or put back as shipped ("Revert edits only").
+    **A student's records are read, never trusted** (`readMarks`, `readDates`, `readPace`, `lullList`, wherever `core.js` takes
+    one from the store to use it, ✓ Save changes' sweep too): what a file made by hand left unreadable counts as none, a
+    failure count is a whole number from 0 to 99, and the store keeps what came until that record is next written. **A typed
+    detail in a file that is neither text nor a number says nothing**, and his own under it stays (D122). Pinned by
+    `trk-students-file.test.tsx`, `trk-no-edit-events.test.tsx`, `trk-chart-escapes.test.tsx`,
     `trk-chart-sound.test.ts`, `trk-events-list.test.ts`, `trk-events-list-app.test.tsx`, `trk-any-name.test.ts` and
     `trk-chart-net.test.tsx`. An IMPORT never
     deletes a mark: a ball the imported chart lacks keeps its marks out of sight
@@ -11993,8 +11998,8 @@ His "As recommended" to the four questions of `docs/mock/2026-10-17-tracker-r1/i
   keeps him if any mark of his there, done or N.A., is still stored (D132): he is on it when the full chart comes back.
   **An open fault, [TRK-GONE-EMPTIED-PART]:** a man who had done only some of its events stays too, as the app cannot tell
   him from one who had finished; so does one marked done on an event drawn and never saved (a mark saves itself at once).
-  Events deleted by hand and saved take their marks with them (D124), so there he leaves; a code typed as a bare number in
-  Edit events is kept as text, or its marks would be missed. An archived man stays (D4592) — pinned by the last block of
+  Events deleted by hand and saved take their marks with them (D124), so there he leaves; a code is always text
+  (Import refuses a bare number), or its marks would be missed. An archived man stays (D4592) — pinned by the last block of
   `src/tracker/gone-kept.test.ts`.
   Where he stays, his entry on that chart's list is marked (`goneKept`). A chart that later gains an event never takes him
   off, and an import passes him by: "Replace it" leaves his marks, dates, pace and lull periods as they are, though the

@@ -523,7 +523,7 @@ export const JOURNEYS = [
           { shot: 'chart-4', lines: [c(9, '✓ Save changes'), see('The event, renamed')] },
         ],
         checks: [
-          'Tools: Move, Select, Connect (prerequisite, then the event), Delete (asks), + events, Text, Line, Edit lines, Arrow, Merge, Fit, Reset layout, Edit events.',
+          'Tools: Move, Select, Connect (prerequisite, then the event), Delete (asks), + events, Text, Line, Edit lines, Arrow, Merge, Fit, Reset layout.',
           'The first structure change lights "✓ Save changes ●"; saving clears it and the undo history.',
           'A moved ball saves itself; Delete asks, and says marks go at Save.',
         ],
