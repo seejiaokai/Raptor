@@ -349,6 +349,22 @@ test('on a desktop DEC stays at the year\'s end through a fold, an unfold and a 
   expect(await first(), 'his first day, after a fold, an unfold and a narrower window').toBe(his)
 })
 
+/* THE TAP THAT STOPS THE COAST: after a flick, even one long at rest, Chromium's made-up touches take the first tap for the one that stops it and make no click of it
+   (30 Dec 26: the first group after his flick was never folded, and the tests below passed on it). It is spent on the grid's pinned corner, which holds no control */
+async function stopTheCoast(page: Page, touch: (type: 'touchStart' | 'touchEnd', x?: number, y?: number) => Promise<unknown>) {
+  /* (the corner in its row, or in the row's pinned copy: whichever of the two is on screen) */
+  const at = await page.evaluate(() => {
+    for (const th of document.querySelectorAll('#page-leavewar th.who')) {
+      const r = th.getBoundingClientRect(), x = Math.max(r.left, 0) + 20, y = r.top + r.height / 2
+      if (th.contains(document.elementFromPoint(x, y))) return { x, y }
+    }
+    return null
+  })
+  expect(at, 'the pinned corner is on screen').not.toBeNull()
+  await touch('touchStart', at!.x, at!.y); await touch('touchEnd')
+  await page.waitForTimeout(400)
+}
+
 /* A TAP IS NOT A MOVE (chat 648, 29 Dec 26). Any touch of the screen ended a landing, so on a phone a group folded after a month
    was pressed moved the days that a desktop kept. Real taps, one group after another, then a real flick: the grid is his then. */
 test('on a phone a month pressed stays at the names through groups folded by a tap, and after a flick the grid is left where the finger put it', async ({ page }) => {
@@ -373,6 +389,8 @@ test('on a phone a month pressed stays at the names through groups folded by a t
   const target = (await heads.count()) ? heads : page.locator('#page-leavewar .mx-wrap td.grphd')
   const was = await wide(), widths = new Set([was]), offs: number[] = []
   const n = await target.count()
+  /* (each of these taps folds its group: one that did nothing would move nothing, and pass) */
+  const folded = () => page.evaluate(() => document.querySelectorAll('#page-leavewar .mx-wrap tr.grp.folded').length)
   for (let i = 0; i < n; i++) {
     const h = target.nth(i)
     await h.evaluate(e => e.scrollIntoView({ block: 'center', inline: 'nearest' }))
@@ -380,6 +398,7 @@ test('on a phone a month pressed stays at the names through groups folded by a t
     const b = (await h.boundingBox())!
     await touch('touchStart', b.x + 30, b.y + b.height / 2); await touch('touchEnd')
     await page.waitForTimeout(250)
+    await expect.poll(folded, { message: `tap ${i + 1} folded its group` }).toBe(i + 1)
     widths.add(await wide()); offs.push(await off())
   }
   expect(widths.size, 'the folds changed the width of the days').toBeGreaterThan(1)
@@ -393,10 +412,14 @@ test('on a phone a month pressed stays at the names through groups folded by a t
   for (let x = 300; x >= 180; x -= 30) await touch('touchMove', x, y)
   await touch('touchEnd')
   await page.waitForTimeout(900)
+  await stopTheCoast(page, touch)
   const at = await hisPlace(page)
   expect(Math.abs(await off()), 'the flick moved the grid').toBeGreaterThan(20)
-  const b = (await target.first().boundingBox())
-  if (b) { await touch('touchStart', b.x + 30, b.y + b.height / 2); await touch('touchEnd') }
+  await target.first().evaluate(e => { const r = e.getBoundingClientRect(); window.scrollBy(0, r.top + r.height / 2 - innerHeight / 2) })
+  await page.waitForTimeout(150)
+  const b = (await target.first().boundingBox())!
+  await touch('touchStart', b.x + 30, b.y + b.height / 2); await touch('touchEnd')
+  await expect.poll(folded, { message: 'the first group is open again' }).toBe(n - 1)
   await page.waitForTimeout(700)
   expect(Math.abs(await offOf(page, at.day) - at.off), `px ${at.day} has moved from where his flick put it`).toBeLessThanOrEqual(1.1)
   expect(Math.abs(await off()), 'and March is not brought back').toBeGreaterThan(20)
@@ -418,6 +441,22 @@ const offOf = (page: Page, day: string) => page.evaluate(day => {
   const edge = wrap.getBoundingClientRect().left + wrap.querySelector('.who')!.getBoundingClientRect().width + (wrap.querySelector('.bal')?.getBoundingClientRect().width ?? 0)
   return wrap.querySelector<HTMLElement>(`.mxhead [data-testid="head-${day}"]`)!.getBoundingClientRect().left - edge
 }, day)
+/* WHAT A PRESS DID, not only that no day moved (a reader's find, 30 Dec 26: a press that did nothing moves nothing, and the round passed on it): is the
+   group folded, how many people's rows are drawn, are the Manning rows there */
+const drawnAs = (page: Page, sel: string) => page.evaluate(sel => {
+  const grid = document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!
+  return { folded: !!document.querySelector(sel)!.closest('tr.grp')?.classList.contains('folded'), people: grid.querySelectorAll('tr[data-testid^="row-"]').length, manning: grid.querySelectorAll('tbody.counts tr').length }
+}, sel)
+async function pressed(page: Page, sel: string, press: (sel: string) => Promise<void>) {
+  const was = await drawnAs(page, sel), group = !sel.includes('counts-toggle')
+  await press(sel)
+  const what = (d: typeof was) => group ? `${d.folded ? 'folded' : 'open'}, ${d.manning ? 'Manning there' : 'no Manning'}` : `Manning ${d.manning ? 'there' : 'gone'}`
+  const want = what(group ? { ...was, folded: !was.folded } : { ...was, manning: was.manning ? 0 : 1 })
+  await expect.poll(async () => what(await drawnAs(page, sel)), { message: `${sel}: the press did what it says` }).toBe(want)
+  const now = await drawnAs(page, sel)
+  if (group) expect(now.folded ? now.people < was.people : now.people > was.people, `${sel}: its people's rows ${now.folded ? 'gone' : 'back'} (${was.people}, then ${now.people})`).toBe(true)
+  else expect(now.people, 'Manning takes nobody\'s row').toBe(was.people)
+}
 /* every press of the round, each said by name: what moved, and by how much */
 async function foldRound(page: Page, press: (sel: string) => Promise<void>, say: string) {
   const heads = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#page-leavewar .mx-wrap td.grphd')].map(e => e.dataset.testid!))
@@ -425,7 +464,7 @@ async function foldRound(page: Page, press: (sel: string) => Promise<void>, say:
   const at = await hisPlace(page), widths = new Set([at.wide]), moved: string[] = []
   const g = heads.slice(0, 3).map(t => `#page-leavewar .mx-wrap [data-testid="${t}"]`), manning = '[data-testid="counts-toggle"]'
   for (const sel of [g[0], g[1], g[2], g[1], g[0], g[2], manning, manning, g[2], g[0], manning, g[0], manning, g[2]]) {
-    await press(sel!)
+    await pressed(page, sel!, press)
     await page.waitForTimeout(150)
     const d = await offOf(page, at.day) - at.off
     widths.add((await hisPlace(page)).wide)
@@ -433,6 +472,11 @@ async function foldRound(page: Page, press: (sel: string) => Promise<void>, say:
   }
   expect(widths.size, `${say}: the presses changed the width of the days`).toBeGreaterThan(1)
   return moved
+}
+/* the group that stands nth on the page, its heading clicked, and really folded or open after it */
+async function foldNth(page: Page, n: number) {
+  const id = await page.evaluate(n => document.querySelectorAll<HTMLElement>('#page-leavewar .mx-wrap td.grphd')[n]!.dataset.testid!, n)
+  await pressed(page, `#page-leavewar .mx-wrap [data-testid="${id}"]`, sel => page.evaluate(sel => { document.querySelector<HTMLElement>(sel)!.click() }, sel))
 }
 const beyond = (moved: string[], px: number) => moved.filter(m => Math.abs(Number(m.split(' ').at(-1))) > px)
 /* a mouse's own: the wheel turned sideways over the days, and the headings clicked */
@@ -482,14 +526,17 @@ test('on a phone his own flick, then groups folded and Manning put away by a tap
   for (let x = 300; x >= 180; x -= 30) await touch('touchMove', x, y)
   await touch('touchEnd')
   await page.waitForTimeout(1500)
+  await stopTheCoast(page, touch)
   /* a real tap at the control's own place, the page moved up or down to it first: up and down alone, for the browser's own "into view" slides the grid
      sideways to a heading that is as wide as the year, and that is a scroll of his */
   const tap = async (sel: string) => {
     const at = page.locator(sel).first()
     await at.evaluate(e => { const r = e.getBoundingClientRect(); window.scrollBy(0, r.top + r.height / 2 - innerHeight / 2) })
     await page.waitForTimeout(100)
+    /* (a heading's cell begins at the year's start, off the left of the screen once he has scrolled: tapped there, no group was ever folded. What he taps is
+       the part in view, the names' own copy over it) */
     const b = (await at.boundingBox())!
-    await touch('touchStart', b.x + Math.min(30, b.width / 2), b.y + b.height / 2); await touch('touchEnd')
+    await touch('touchStart', Math.max(b.x, 0) + Math.min(30, b.width / 2), b.y + b.height / 2); await touch('touchEnd')
     await page.waitForTimeout(650)   // (what the page coasts from is over: nothing is written under a coast)
   }
   const all: string[] = []
@@ -510,20 +557,44 @@ test('on a phone his own flick, then groups folded and Manning put away by a tap
   await tap('[data-testid="bid-LL"]')
   await expect(page.locator('#page-leavewar tbody.counts')).not.toHaveCount(0)
   expect(Math.abs(await offOf(page, day) - at.off), `px ${day} has moved as the bid opened the Manning rows`).toBeLessThanOrEqual(1.1)
+  /* …and "Show ›": the rows put away, a bid far down the page, where they are out of view (D1358). The bid opens them as its note comes, and Show takes him
+     up to them */
+  await pressed(page, '[data-testid="counts-toggle"]', tap)
+  await page.evaluate(day => {
+    /* (the lowest of the aircrew: ground crew stand under them, and count in no Manning row) */
+    const ground = document.querySelector('#page-leavewar .mx-wrap [data-testid="group-PERS"]')!
+    const free = [...document.querySelectorAll<HTMLElement>(`#page-leavewar .mx-wrap [data-testid^="cell-"][data-testid$="-${day}"]`)]
+      .filter(c => !c.textContent && !c.className.includes('gone') && !!(c.compareDocumentPosition(ground) & Node.DOCUMENT_POSITION_FOLLOWING)).at(-1)!
+    free.setAttribute('data-his', '2')
+  }, day)
+  await tap('[data-his="2"]')
+  await tap('[data-testid="bid-LL"]')
+  await expect(page.locator('[data-testid^="manning-bubble"]').first(), 'the bid took a Manning row lower').toBeVisible()
+  const show = page.getByTestId('manning-bubble-show'), rows = page.locator('#page-leavewar tbody.counts tr')
+  await expect(show, 'the Manning rows are out of view').toBeVisible()
+  await expect(rows).not.toHaveCount(0)
+  expect(Math.abs(await offOf(page, day) - at.off), `px ${day} has moved as the second bid opened them`).toBeLessThanOrEqual(1.1)
+  const b = (await show.boundingBox())!
+  await touch('touchStart', b.x + b.width / 2, b.y + b.height / 2); await touch('touchEnd')
+  await expect(show).toHaveCount(0)
+  await expect(page.getByTestId('counts-toggle'), 'he is taken up to them').toBeInViewport()
+  await expect(rows).not.toHaveCount(0)
+  await page.waitForTimeout(700)
+  expect(Math.abs(await offOf(page, day) - at.off), `px ${day} has moved at Show ›`).toBeLessThanOrEqual(1.1)
 })
 test('on a desktop both ends of the year through a fold: nothing moves at the start; at the end the year comes in and his place comes back (D4792)', async ({ page }) => {
   test.skip(isPhone(), 'a phone’s year is drawn a few months at a time')
   await lwRole(page, 'admin')
   await expect.poll(async () => (await drawnMonths(page)).length, { message: 'the whole year drawn', timeout: 30000 }).toBe(12)
-  const g = (n: number) => page.evaluate(n => { document.querySelectorAll<HTMLElement>('#page-leavewar .mx-wrap td.grphd')[n]!.click() }, n)
+  const did = (n: number) => foldNth(page, n)
   const to = async (sl: number) => { await page.evaluate(sl => { const w = document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!; w.scrollLeft = sl < 0 ? w.scrollWidth + sl - w.clientWidth : sl }, sl); await page.waitForTimeout(600) }
   const sl = () => page.evaluate(() => document.querySelector<HTMLElement>('#page-leavewar .mx-wrap')!.scrollLeft)
   await page.getByTestId('month-JUN').click(); await page.waitForTimeout(700)
   await to(0)
-  for (const n of [0, 1, 1, 0]) { await g(n); await page.waitForTimeout(150); expect(await sl(), 'the year’s start').toBe(0) }
+  for (const n of [0, 1, 1, 0]) { await did(n); await page.waitForTimeout(150); expect(await sl(), 'the year’s start').toBe(0) }
   await to(-3)
   const at = await hisPlace(page)
-  for (const n of [0, 1, 1, 0]) { await g(n); await page.waitForTimeout(150) }
+  for (const n of [0, 1, 1, 0]) { await did(n); await page.waitForTimeout(150) }
   expect(Math.abs(await offOf(page, at.day) - at.off), `px ${at.day} stands from where he left it, every group open again`).toBeLessThanOrEqual(1.05)
 })
 test('a period that fits whole: folding writes nothing and moves nothing (D4792)', async ({ page }) => {
@@ -539,7 +610,7 @@ test('a period that fits whole: folding writes nothing and moves nothing (D4792)
   await page.waitForTimeout(500)
   const at = await hisPlace(page)
   for (const n of [0, 1, 0, 1]) {
-    await page.evaluate(n => { document.querySelectorAll<HTMLElement>('#page-leavewar .mx-wrap td.grphd')[n]!.click() }, n)
+    await foldNth(page, n)
     await page.waitForTimeout(120)
     expect(Math.abs(await offOf(page, at.day) - at.off)).toBeLessThanOrEqual(0.05)
   }
