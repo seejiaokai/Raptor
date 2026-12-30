@@ -77,6 +77,8 @@ Walker one does not sign off: 12 of 13 rows pass, 1.5 fails at one stop in two w
 - **One row fails by the letter, older, the same on the build before:** the date whole, but the lowest 2 px of its ring cut by the window's foot or its title ("Open for bidding" at 320 and 300, the first date). Filed, [CALENDAR-KEYS-LEADS] (4); not mended here.
 - Recorded: a key that turns the month may shift the form up to 76 px within the first frame, by the browser and not the app, on both builds.
 
+**The same, walker two, the breaker** (21:01 to 21:27, the same two builds, Chromium 151; 243 pictures, `D:/raptor-work/672/walk/keys/shots-d/`; the order `docs/superpowers/briefs/2026-12-30-calendar-keys-walk-4.md`, `V-0e45b2db`, held once by its checker and mended): 6 of 6 rows, no find. From every place the form can stand, 168 stops, 0 hidden (the build before, 42 of 84); sized between two keys, 183, 10 hidden, all with the sheet dragged half way down and nothing left to scroll, filed as [CALENDAR-CUT-LOW-WINDOW] (2), the build before the same; an arrow held and a date pressed, 80, the date pressed taken; the wheel, then a key, 80, 0; a period picked at 320, made and undone, 4 of 4 as the window's words said; at 125% and 250%, 80, 0. "Keep editing": the box whole and clear of the title, 28 of 28 on each build. No page or console error. The host opened the dragged sheet's picture.
+
 ## The reads
 
 ## Break tests
