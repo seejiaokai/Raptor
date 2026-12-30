@@ -128,7 +128,7 @@ describe('the net: what cannot be read makes the Tracker view-only until a readi
     expect(touched, why + ': the store as it was, whatever was pressed').toEqual([])
     await act(async () => { if (C.arrangeMode) C.toggleArrange(); C.closeShowAll(); C.closeEdit(); C.closeInfo(); C.closeOrd(); C.closeCopy(); C.closeFlexWin(); C.closePop() }); await C.whenLoaded(); await settle()
   }
-  const changed = (was: string) => { const a = JSON.parse(was), b = JSON.parse(store()), at = (o: any) => o.entries || o; const x = at(a), y = at(b); return [...new Set([...Object.keys(x), ...Object.keys(y)])].filter(k => JSON.stringify(x[k]) !== JSON.stringify(y[k])) }
+  const changed = (was: string) => { const x = JSON.parse(was).tracker, y = JSON.parse(store()).tracker; return [...new Set([...Object.keys(x), ...Object.keys(y)])].filter(k => JSON.stringify(x[k]) !== JSON.stringify(y[k])) }
 
   it('a chart that cannot be read: an empty sheet, no command saves anything; another chart picked is the whole Tracker again; Import from there mends the first', async () => {
     const { other, held, who, good } = await world(); cannot(); await again()

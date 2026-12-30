@@ -127,7 +127,7 @@ it('the course is here already: the file\'s own pace, end date and lulls for the
   await bringIn(f); await again(); expect([JSON.stringify(C.pace[a]), JSON.stringify(C.lulls[a])]).toEqual(was); expect(JSON.parse((await C.storedRecordForTests(key(c, 'plan')))!)).toEqual({ ...JSON.parse(plan || '{}'), sylId: y })
 }, 60_000)
 it('his own full backup, brought back into a Tracker that has nothing of it: every student\'s record byte for byte', async () => {
-  const { f } = await two(), kept = () => { const o: any = JSON.parse(JSON.stringify(TRK_WB.snapshot())), e = o.entries || o; return Object.fromEntries(Object.entries(e).filter(([k]) => /:(m|d|pace|lulls|enr|plan)(:|$)/.test(k))) }
+  const { f } = await two(), kept = () => { const o: Record<string, string> = TRK_WB.snapshot().tracker; return Object.fromEntries(Object.entries(o).map(([k, v]) => [k.slice(k.indexOf('@') + 1), v] as [string, string]).filter(([k]) => /:(m|d|pace|lulls|enr|plan)(:|$)/.test(k))) }
   const was = kept(), ids = Object.keys(was); expect(ids.length).toBeGreaterThan(6)
   await act(async () => { for (const k of ids) await C.storeRecordForTests(k, '') }); await settle(); await bringIn(f)
   const now = kept(); for (const k of ids) if (was[k]) expect(now[k], k).toEqual(was[k])

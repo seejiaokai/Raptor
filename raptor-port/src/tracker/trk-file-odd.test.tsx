@@ -102,8 +102,8 @@ it('a failure count: every + is kept, past 99 too; a bare number reads at most 9
   await ballPressed(a); expect($('#pop')).toBeTruthy()
   await act(async () => { for (let i = 0; i < 5; i++) await C.popFail(1) }); await settle(); expect(counts()).toEqual([102, 2, 99, 120, 2])
   await act(async () => { await C.popFail(-1) }); expect(C.failDates(sid, a)).toHaveLength(101); await act(async () => { await C.popFail(1) })
-  await act(async () => { await C.setFailDate(sid, g, 0, '2026-08-02') }); expect(C.failDates(sid, g)).toEqual(['2026-08-02', null])
-  await again(); await act(async () => { C.setActive(sid) }); expect(counts(), 'opened again').toEqual([102, 2, 99, 120, 2]); expect(C.failDates(sid, g)).toEqual(['2026-08-02', null])
+  await act(async () => { await C.setFailDate(sid, g, 0, '2026-01-05') }); expect(C.failDates(sid, g)).toEqual(['2026-01-05', null])
+  await again(); await act(async () => { C.setActive(sid) }); expect(counts(), 'opened again').toEqual([102, 2, 99, 120, 2]); expect(C.failDates(sid, g)).toEqual(['2026-01-05', null])
 }, 60_000)
 
 it('an event that waits for one the file left out: his other words are saved, that link stays, and a link he types to no event is still refused', async () => {
