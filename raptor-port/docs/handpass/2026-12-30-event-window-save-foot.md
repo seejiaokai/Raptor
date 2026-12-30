@@ -17,9 +17,10 @@ drawer: **YES**, `leavewar/ui/Sheet.tsx` frames every Leave War window, `ui/kbsc
 | D2030 | A control tapped again does not move | |
 | D1048, D1412 | The box typed in stays in sight above the keys; nothing else jumps | |
 | D3413, D3613 | "Keep editing" brings the box back into view only when it is out of view; one box alone closes unasked | |
-| D4185, D4112, D2031 | The bid windows' notes in their places, nothing below them moving | |
+| D4185, D4112, D2031, D4069 | The bid windows' notes in their places, there before any leave is pressed, nothing below them moving | |
 | D1518 | Nothing shows through or beside what is pinned | |
 | D487 | No button's size changed | |
+| D645, D686, D1012 | A name of the event's own kept when a preset is pressed; a swipe on a window moves only it; Escape closes the calendar's lists first | |
 
 ## 3. The roll-call: every place the three shared changes reach
 | Where | What reaches it | Right there? |
@@ -43,7 +44,7 @@ drawer: **YES**, `leavewar/ui/Sheet.tsx` frames every Leave War window, `ui/kbsc
    No new route in `find-your-way.md`: nothing new to set out to do.
 5. **After the walk:** the ledger's row.
 
-## 5. Found before the walk, all mended red first
+## 5. Found before the walk: 1 to 5 mended red first, 6 waits
 | # | Found by | What |
 |---|---|---|
 | 1 | the builder | the window's own scroll margin slid it 138 px as Save was pressed or reached by the keys |
@@ -51,6 +52,7 @@ drawer: **YES**, `leavewar/ui/Sheet.tsx` frames every Leave War window, `ui/kbsc
 | 3 | the Opus designer | a swipe or a wheel begun on the words did nothing |
 | 4 | GitHub's full check | on wide letters two picked dates took a second line of the title and slid every date 15 px (older) |
 | 5 | GitHub's full check | "Keep editing" left a box behind the foot, the question card being the window's last part (`kbscroll.ts`, older) |
+| 6 | the checker of walk order e, in the code, 31 Dec 26 | **NOT YET PRESSED OR MENDED.** More words than fit and a refusal up (a phone on its side, nine published days, 13 to 26 Jul, `#`, Save), then Edit presets, Done: the words' box comes back at its beginning, the refusal out of sight below, till Save is pressed again (`eventfoot.ts`: the last effect does not run again when the event's own view comes back, and `high` still holds the old height). Red first in `eventfoot-leavewar.spec.ts` beside the little-room case, with the walk's other finds |
 
 ## 6. The walk
 
