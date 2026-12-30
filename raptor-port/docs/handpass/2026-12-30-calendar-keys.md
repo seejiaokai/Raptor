@@ -140,4 +140,4 @@ None of the app's: no page or console error in any walk. A browser crashed once 
 
 ## Gates so far
 - His PC, 31 Dec: build, `lint:changed` (no new finding), `sight.test.ts` 20 of 20, `e2e/calendar-keys.spec.ts` 19 of 19 on this app code on 30 Dec and its one mended test again today, both break lists above, the document check.
-- GitHub: quick checks green on `ae71a712dc` and `b9336a4085`. The full check, with every browser test, the adapted probes and the speed check: started once these records are pushed; read on pull request 1112.
+- GitHub: quick checks green on `ae71a712dc` and `b9336a4085`. The first full check, of `337ae37f04` (02:24, run 52812501141): red on one test, both tries, by its time limit: `e2e/leavewar.spec.ts` "the Holidays form on a computer whose scroll bars take room", five window widths in one test. Not the change: that machine ran every one of 130 tests about 1.22 times slower than the green run half an hour before, this one 1.25, and it takes 25 of its 30 seconds on a good day. Mended: a test a width, what each checks unchanged; 5 of 5 green on his PC. The full check after it is read on pull request 1112.
