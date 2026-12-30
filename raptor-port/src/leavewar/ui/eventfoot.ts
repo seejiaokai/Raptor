@@ -3,7 +3,7 @@
    Four things only the window itself knows are measured here and written as style values, never worked out from the screen, whose size says nothing of
    a window held shorter by the keys or by "Not saved" (the Holidays form's lesson, ui/HolidaysPanel.tsx, 29 Dec 26):
    - `--bar`, the room the browser keeps beside the contents for a scroll bar; 0 where bars float, as on a phone;
-   - `--left`, the room between the title strip and the buttons, which says how much may be said before it scrolls inside itself (`data-tight`);
+   - `--left`, the room between the title strip and the buttons, which says how much may be said before it scrolls inside itself;
    - `--room`, the tallest the words have been while this window is open: it only grows, so a date that takes the words away moves nothing;
    - `--foot`, the buttons and the words together, so a box or a date the keys reach is brought clear of them.
    HARDLY ANY ROOM (`data-loose`): on a phone on its side with the keys up a box and the buttons do not both fit. The box being typed in must stay in
@@ -13,10 +13,14 @@ import { useLayoutEffect, useRef, type RefObject } from 'react'
 /** under this between the title strip and the buttons, they are not held: a box (44) and one line of what is said (30) */
 export const LEAST_LEFT = 74
 
-/** `said`: the box the words stand in, inside the foot. `now`: what it says. `shown`: the event's own view is the one drawn, not its presets */
-export function useEventFoot(said: RefObject<HTMLElement | null>, now: string, shown: boolean): void {
+/** `said`: the box the words stand in, inside the foot. `now`: what it says. `refused`: why Save did not save is among it, its last line. `shown`: the event's
+    own view is the one drawn, not its presets */
+export function useEventFoot(said: RefObject<HTMLElement | null>, now: string, refused: boolean, shown: boolean): void {
   const tallest = useRef(0)
   const fitted = useRef(() => {})
+  const high = useRef(0)
+  const atEnd = useRef(refused)
+  useLayoutEffect(() => { atEnd.current = refused })
   useLayoutEffect(() => {
     const s = said.current
     const foot = s?.parentElement
@@ -34,7 +38,8 @@ export function useEventFoot(said: RefObject<HTMLElement | null>, now: string, s
       if (s.offsetHeight > tallest.current) tallest.current = s.offsetHeight
       put('--room', tallest.current)
       put('--foot', foot.offsetHeight + s.offsetHeight)
-      s.toggleAttribute('data-tight', s.scrollHeight > s.clientHeight + 1)
+      /* the window made shorter or taller under a refusal: it stays in sight */
+      if (s.clientHeight !== high.current) { high.current = s.clientHeight; if (atEnd.current) s.scrollTop = s.scrollHeight }
     }
     fit()   // before the first paint
     fitted.current = fit
@@ -42,6 +47,8 @@ export function useEventFoot(said: RefObject<HTMLElement | null>, now: string, s
     for (const n of [s, foot, head, win]) ro.observe(n)
     return () => { ro.disconnect(); fitted.current = () => {}; win.removeAttribute('data-loose') }
   }, [said, shown])
-  /* said anew, it is shown from its first line, before the paint: the box may stay just as tall while its words change, which no observer tells */
-  useLayoutEffect(() => { fitted.current(); if (said.current) said.current.scrollTop = 0 }, [said, now])
+  /* WHAT IS SAID ANEW IS IN SIGHT before the paint, whatever was swiped. The order never changes: the green words, the refusal, the buttons (his D4747, with no
+     exception for a window of little room). So where they do not all fit, a refusal shows by the box standing at its end, just above the buttons; the green words
+     alone show from their first line. The box may stay just as tall while its words change, which no observer tells */
+  useLayoutEffect(() => { fitted.current(); const s = said.current; if (s) s.scrollTop = refused ? s.scrollHeight : 0 }, [said, now, refused])
 }

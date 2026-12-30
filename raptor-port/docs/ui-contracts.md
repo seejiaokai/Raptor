@@ -8897,7 +8897,7 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   With the calendar down there is none until words have shown; then theirs stays till the window closes.
   **What only the window knows** is measured from it, never from the screen (`eventfoot.ts`): the room a computer's scroll bar takes, kept beside the
   contents from the start, so nothing slides sideways as the bar comes; and the room between the title strip and the buttons. Where that is little (a
-  phone on its side) the words scroll inside themselves, a refusal first. Under 74px of it (on its side with the keys up) the foot is let go
+  phone on its side) the words scroll inside themselves, the order the same, a refusal kept in sight just above the buttons. Under 74px of it (on its side with the keys up) the foot is let go
   (`data-loose`) and stands at the end of the form: the box typed in stays in sight (D1048).
   A box or a date the keyboard reaches is brought clear of the title strip and the foot by `scroll-margin` on what slides, never by the window's own
   `scroll-padding`: that slid the window to its end as the keys came to Save. Pin: `e2e/eventfoot-leavewar.spec.ts`; the bid windows keep

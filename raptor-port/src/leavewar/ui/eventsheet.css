@@ -356,8 +356,6 @@
   margin: 0;
   overflow-wrap: anywhere;
 }
-/* where they do not all fit, why Save did not save comes first (as the Holidays form's, D4746) */
-.bidsheet .evsaid[data-tight] > .note.warn { order: -1; }
 /* the green, size and weight of the Holidays form's line (.hol-saved), so the two forms say it alike (his D4740) */
 .bidsheet .evoutofdate {
   font-size: 12.5px;

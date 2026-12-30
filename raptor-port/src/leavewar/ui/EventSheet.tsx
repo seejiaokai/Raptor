@@ -339,10 +339,10 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const outOfDate = days?.length ? outOfDateSaid(holidayOutOfDate(days[0]!, days[days.length - 1]!).map(x => ({ ...x, days: x.days.filter(iso => written.has(iso)) }))) : ''
 
   /* SAVE IS HELD AT THE WINDOW'S FOOT, and what is said stands just above it, always (his D4747): why, and what is measured for it, is eventfoot.ts and
-     eventsheet.css `.evfoot`. `tries`: a Save refused again for the same reason shows its reason again from its first line, whatever was swiped */
+     eventsheet.css `.evfoot`. `tries`: a Save refused again for the same reason shows its reason again, whatever was swiped */
   const said = useRef<HTMLDivElement>(null)
   const [tries, setTries] = useState(0)
-  useEventFoot(said, `${outOfDate}|${problem}|${tries}`, view === 'event')
+  useEventFoot(said, `${outOfDate}|${problem}|${tries}`, !!problem, view === 'event')
 
   const apply = () => {
     setProblem('')

@@ -144,6 +144,25 @@ test('a phone on its side: "A range" leaves the words and Save in sight, and eve
   for (const id of [PH, 'event-text', 'event-scope-day', 'event-prev', 'event-day-2026-01-01', 'event-day-2026-01-31']) expect(await reached(page, id)).toBe(`${id}: reached`)
 })
 
+/* D4747 gives the order with no exception: the green words, the refusal, the buttons. Where they do not all fit the words' own box shows its foot, the refusal */
+test('a phone on its side with little room: a refusal stays under the green words and in sight just above the buttons', async ({ page }) => {
+  test.skip(!isPhone(), 'a phone held sideways')
+  await page.setViewportSize({ width: 874, height: 300 })
+  await ready(page)
+  const tid = tidOf(page)
+  await opens(page, tid('event-0-2026-01-13')); await press(tid(PH)); await tid('event-short').fill('#')
+  await press(tid('event-scope-range')); await press(tid('event-day-2026-01-15'))
+  await expect(tid('event-outofdate')).toContainText('Thu 15 Jan are already published.')
+  const told = async (when: string) => {
+    const [green, why] = await tops(page, ['event-outofdate', 'event-problem'])
+    expect([await seen(page, ['event-problem', 'event-apply']), why! > green!, await gapUnder(page, 'event-problem')], when).toEqual([all(['event-problem', 'event-apply']), true, 0])
+  }
+  await press(tid('event-apply')); await told('refused')
+  await page.evaluate(() => { document.querySelector('.evsaid')!.scrollTop = 0 })
+  await press(tid('event-apply')); await told('the words swiped back, and refused again')
+  await page.setViewportSize({ width: 874, height: 280 }); await told('the window made shorter under it')
+})
+
 test('a phone\'s keys up: Save and the words just above them, the box typed in in sight; on its side, where both do not fit, the box', async ({ page }) => {
   test.skip(!isPhone(), 'a phone\'s keys')
   await page.addInitScript(keysReady)

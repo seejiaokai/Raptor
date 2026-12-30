@@ -25,8 +25,9 @@ walk first, then the read (one Astra, one Opus).
    - No scroll anchoring (the 3 px shift of 30 Dec 26). A box or date the keyboard reaches is brought clear of the title strip and the foot (`scroll-margin` on what slides).
 3. **`eventfoot.ts`, new, one hook.** It measures what the style cannot ask, from the window itself, never the screen: the bar's room, the room left
    between the title strip and the buttons, the tallest words. It writes them as style values. It scrolls nothing but the words' own box.
-   - **Little room** (a phone on its side): the words may take what is left less a row of the form, and scroll inside themselves past that, the
-     refusal first while they do not all fit (the Holidays form's D4746 way; the agent's reading for this window).
+   - **Little room** (a phone on its side): the words may take what is left less a row of the form, and scroll inside themselves past that. The order
+     never changes: green words, refusal, buttons (D4747, no exception). Where they do not all fit, the words' own box stands at its end, so the refusal,
+     its last line, is in sight just above the buttons.
    - **Hardly any room** (on its side with the keys up: under 74 px between the strip and the buttons): the foot is not held; it stands at the end of
      the form, as today. D4747 asks for both Save above the keys and the box typed in in sight; there is no room for both there, and the box wins
      (the agent's reading, to be told to him).
@@ -39,6 +40,7 @@ walk first, then the read (one Astra, one Opus).
   b. the words directly above the buttons, seen at their top and foot, the refusal under them; the dates on one pixel as they come and go, three
      published days named among them; swiped to its end the calendar stands clear of the words;
   c. on its side (874 x 340): the words and Save both seen after "A range", every date reachable;
+  c2. on its side with little room (874 x 300), three published days named and a refusal: the refusal under the green words, in sight just above the buttons;
   d. the keys up (a stand-in screen 380 tall): Save just above them, Name seen; on its side with the keys up: Name seen;
   e. a computer's scroll bar showing: no control moves sideways as "A range" or the words come.
 - Unit: the foot is the window's last part and holds the words, the refusal, then the buttons, the calendar up or down; a letter or a press scrolls
