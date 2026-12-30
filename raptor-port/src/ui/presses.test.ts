@@ -348,9 +348,9 @@ describe('a pen’s press the app ate takes the pen’s older ones with it', () 
     expect([send(8), send(3, 'touch')]).toEqual([{ stopped: false, n: other }, { stopped: false, n: finger }])
     send(7); clock += 900; tap(7, 10, PEN); expect(send(7)).toEqual({ stopped: false, n: pressCount() })
   })
-  it('a finger’s eaten press takes none with it: a pen’s tap before it is heard', () => {
-    tap(7, 10, PEN); const pen = pressCount(); heard('pointerdown', 3); ate(pressNow()!); heard('pointerup', 3)
-    expect(send(7)).toEqual({ stopped: false, n: pen })
+  it.each([['pen', 'touch'], ['touch', 'pen']])('nor one of another kind that has its very number: a %s’s tap before a %s’s eaten press is heard', (older, eaten) => {
+    tap(7, 10, { kind: older }); const its = pressCount(); heard('pointerdown', 7, 10, { kind: eaten }); ate(pressNow()!); heard('pointerup', 7, 10, { kind: eaten })
+    expect(send(7, older)).toEqual({ stopped: false, n: its })
   })
 })
 
