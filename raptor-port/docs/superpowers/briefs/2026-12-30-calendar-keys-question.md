@@ -4,18 +4,18 @@ Put in the chat, with three pictures of the real app (`raptor-port/docs/handpass
 
 ---
 
-**One question: three rare places are left where the arrow keys still go to a date you can't see. Fix them now, or later?**
+**One question: three rare cases are left to decide, where the arrow keys still go to a date you can't see. Fix them now, or later?**
 
 **When it happens in real life:** only on a computer, only when someone picks dates with the arrow keys, and only in these three cases. All three are the same in the live app today; this fix did not cause them.
 
-1. **Leave War, Approvals, in a browser window about 700 wide or less.** Saber (master admin) opens "Pick dates…" and approves a request with the keys. For the six seconds the "Approved… Undo" note shows, the date in the bottom row is behind it.
+1. **Leave War, Approvals, in a browser window about 700 wide or less, and low.** Saber (master admin) opens "Pick dates…" and approves a request with the keys. For the six seconds the "Approved… Undo" note shows, the date in the bottom row is half behind it.
 2. **The same page in a window about 860 wide, with the list pushed sideways.** Left goes to a date off the left side, and it stays there.
 3. **Inputs, Add a holiday, with the Calendar window dragged on top of it.** Up goes to a date behind that window.
 
-In each, pressing Enter would take a date Saber can't see. The date picked then shows in the form or the filter, so it can be noticed and changed.
+In each, pressing Enter would take a date Saber can't see.
 
-**A. Ship what is done, and fix these three later (recommended).** The fix already cures every other window. It hid no date in about 1,200 key presses in the two windows that had failed, where the live app hid nearly half. The three stay as they are today, written in the backlog.
-The cost: until then, those three can still hide a date.
+**A. Ship what is done, and fix these three later (recommended).** The fix cures the other windows, except a few so low, or dragged so far down, that nothing can scroll; those are already in the backlog. It hid no date in about 1,200 key presses in the two windows that had failed, where the live app hid 46 of the 102 tried. The three stay as they are today, written in the backlog.
+The cost: until then, those three can still hide a date. One more slip was mended after those presses, so a short walk, two code reads and the full check come before your look.
 
-**B. Fix these three first.** This fix has been designed twice already, so by your rule I would not patch it again: the part that works out what is in the way gets a fresh design, then a new walk and new code reads.
-The cost: a good part of another day, and a change to code that now works in every other window.
+**B. Fix these three first.** By your rule I stop and ask when a redesign still leaves the same kind of fault. I would not patch it: the part that works out what is in the way gets a fresh design, then a new walk and new code reads.
+The cost: about half a day, and a change to code that now works in the other windows.
