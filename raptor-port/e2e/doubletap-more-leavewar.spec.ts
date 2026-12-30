@@ -509,3 +509,112 @@ test('the Calendar window\'s ✕ double-tapped with ⚙ under it: Settings does 
   await page.touchscreen.tap(r.at.x, r.at.y)
   await expect(page.locator(T('settings-sheet')), 'a tap of his own on ⚙').toBeVisible()
 })
+
+/* THE SECOND PRESS TAKES NOTHING EITHER, not only its click (a reader's find, 30 Dec 26; his D4791: "the second tap does nothing"). A browser's own mouse press,
+   just before that click, gives a box the keys: the Calendar opened from ⚙ over Balances, its ✕ over a figure's box, tapped twice, and the caret stood in the box, on a
+   phone with the keyboard up and the page moved. jsdom moves no focus by itself, so only a browser can see it */
+test.describe('the Calendar window\'s ✕, the second press begun where it stood (D4791)', () => {
+  const calendarOver = async (page: Page, tab: 'balances' | 'grid') => {
+    if (tab === 'balances') { await page.locator(T('lw-tab-balances')).tap(); await expect(page.locator(T('bal-scroll'))).toBeVisible() }
+    await page.locator(T('settings-open')).first().tap()
+    await expect(page.locator(T('settings-sheet'))).toBeVisible()
+    await fingerTap(page.locator(T('settings-days')))
+    await expect(page.locator(T('win-days'))).toBeVisible()
+    await page.waitForTimeout(650)          // past the Settings window's own going
+    return page.context().newCDPSession(page)
+  }
+  type Cdp = Awaited<ReturnType<typeof calendarOver>>
+  const touch = (cdp: Cdp, type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+  /* the window moved down by its title, as a finger moves it: where its ✕ then stands */
+  const movedDown = async (page: Page, cdp: Cdp) => {
+    const x = await centre(page, T('win-days-x'))
+    await touch(cdp, 'touchStart', x.x - 150, x.y)
+    for (let i = 1; i <= 10; i++) { await touch(cdp, 'touchMove', x.x - 150, x.y + i * 25); await page.waitForTimeout(16) }
+    await touch(cdp, 'touchEnd')
+    await page.waitForTimeout(200)
+    return centre(page, T('win-days-x'))
+  }
+  /* …and the list under it brought to where a figure's box stands under that ✕ */
+  const boxUnder = async (page: Page, cdp: Cdp) => {
+    const p = await movedDown(page, cdp)
+    await page.evaluate(p => {
+      const list = document.querySelector<HTMLElement>('[data-testid="bal-scroll"]')!
+      for (let i = 0; i < 2; i++) {
+        const b = [...list.querySelectorAll<HTMLElement>('input[data-testid^="bal-CCL-"]')].map(e => e.getBoundingClientRect()).find(r => r.top + r.height / 2 >= p.y)!
+        list.scrollLeft += b.left + b.width / 2 - p.x; list.scrollTop += b.top + b.height / 2 - p.y
+      }
+    }, p)
+    await page.waitForTimeout(400)
+    const box = await page.evaluate(p => document.elementsFromPoint(p.x, p.y).find(e => e instanceof HTMLInputElement)?.getAttribute('data-testid') ?? 'none', p)
+    expect(box, 'the premise: a figure\'s box under the ✕').toMatch(/^bal-CCL-/)
+    /* every box that takes the keys from here on, by name */
+    await page.evaluate(() => { const w = window as any; w.__keys = []; document.addEventListener('focusin', e => { if (e.target instanceof HTMLInputElement) w.__keys.push(e.target.dataset.testid ?? e.target.id) }) })
+    return { p, box }
+  }
+  const keys = (page: Page) => page.evaluate(() => ({ took: (window as any).__keys as string[], now: document.activeElement?.getAttribute('data-testid') ?? document.activeElement?.tagName }))
+
+  test('over a figure\'s box on Balances, double-tapped: the box takes no keys; tapped there after the moment it does', async ({ page }) => {
+    const cdp = await calendarOver(page, 'balances'), { p, box } = await boxUnder(page, cdp)
+    await fingerDoubleTap(page, p, T('win-days-x'))
+    await page.waitForTimeout(500)
+    const heard = (await tapTrace(page)).heard
+    expect(heard.filter(h => h.what === 'pointerdown').length, 'both taps heard').toBe(2)
+    await expect(page.locator(T('win-days'))).toHaveCount(0)
+    const got = await keys(page)
+    expect([got.took, got.now === box], 'boxes that took the keys').toEqual([[], false])
+    await afterTheMoment(page)
+    await page.touchscreen.tap(p.x, p.y)
+    await expect.poll(async () => (await keys(page)).now, { message: 'a tap of his own there' }).toBe(box)
+  })
+
+  test('…the same where the page is busy and hears the second finger land before the first tap\'s click', async ({ page }) => {
+    const cdp = await calendarOver(page, 'balances'), { p, box } = await boxUnder(page, cdp)
+    await afterItCame(page.locator(T('win-days-x')))
+    await busyAtThePress(page, 380)
+    await fingerDoubleTap(page, p, T('win-days-x'))
+    await page.waitForTimeout(700)
+    secondHeardFirst(await tapTrace(page), 'the Calendar\'s ✕')
+    await expect(page.locator(T('win-days'))).toHaveCount(0)
+    const got = await keys(page)
+    expect([got.took, got.now === box], 'boxes that took the keys').toEqual([[], false])
+  })
+
+  test('a swipe begun there at once still scrolls the list, and presses nothing', async ({ page }) => {
+    const cdp = await calendarOver(page, 'balances'), { p } = await boxUnder(page, cdp)
+    const top = () => page.evaluate(() => document.querySelector('[data-testid="bal-scroll"]')!.scrollTop)
+    const was = await top()
+    await afterItCame(page.locator(T('win-days-x')))
+    await touch(cdp, 'touchStart', p.x, p.y); await touch(cdp, 'touchEnd')
+    await expect(page.locator(T('win-days'))).toHaveCount(0)
+    await touch(cdp, 'touchStart', p.x, p.y)
+    for (let i = 1; i <= 8; i++) { await touch(cdp, 'touchMove', p.x, p.y - i * 15); await page.waitForTimeout(16) }
+    await touch(cdp, 'touchEnd')
+    await expect.poll(top, { message: 'the list went with the finger' }).toBeGreaterThan(was + 40)
+    expect((await keys(page)).took).toEqual([])
+  })
+
+  /* held there past the grid's own 0.18 s and drawn along: a pick of days would begin (select.ts) */
+  test('over a day of the grid, the second press held and drawn along picks no days; the same press after the moment does', async ({ page }) => {
+    const cdp = await calendarOver(page, 'grid')
+    const p = await movedDown(page, cdp)
+    /* (days a finger's width above and below it too: the page may settle by a little as the window goes) */
+    const days = async () => (await Promise.all([-60, -30, 0, 30, 60].map(dy => behind(page, p.x, p.y + dy)))).every(b => /^cell-/.test(b ?? ''))
+    for (let i = 0; i < 60 && !await days(); i++) { await page.evaluate(() => window.scrollBy(0, 19)); await page.waitForTimeout(40) }
+    expect(await days(), 'the premise: days under the ✕').toBe(true)
+    await page.evaluate(() => window.addEventListener('pointerdown', e => { (window as any).__pressed = (e.target as Element).closest('[data-testid]')?.getAttribute('data-testid') ?? '' }, true))
+    await afterItCame(page.locator(T('win-days-x')))
+    const drag = async () => {
+      await touch(cdp, 'touchStart', p.x, p.y); await page.waitForTimeout(260)
+      for (let i = 1; i <= 6; i++) { await touch(cdp, 'touchMove', p.x - i * 15, p.y); await page.waitForTimeout(20) }
+      const picking = await page.evaluate(() => document.querySelectorAll('#page-leavewar .selecting, #page-leavewar .selcell').length > 0)
+      await touch(cdp, 'touchEnd'); await page.waitForTimeout(500)
+      expect(await page.evaluate(() => (window as any).__pressed), 'the premise: it went down on a day').toMatch(/^cell-/)
+      return [picking ? 'days being picked' : 'no pick', ...await openNow(page)]
+    }
+    await touch(cdp, 'touchStart', p.x, p.y); await touch(cdp, 'touchEnd')
+    await expect(page.locator(T('win-days'))).toHaveCount(0)
+    expect(await drag(), 'the second press').toEqual(['no pick'])
+    await page.waitForTimeout(700)
+    expect(await drag(), 'the same press, the moment over').toEqual(['days being picked', 'select-sheet'])
+  })
+})

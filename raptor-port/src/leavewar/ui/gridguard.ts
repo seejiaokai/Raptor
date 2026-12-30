@@ -11,7 +11,8 @@
    again replaces the one standing — the left-out note's is in OilLeftNote.tsx. */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { eatAnswerTwin } from '../../ui/AskCard'
-import { clickMadeAt, forgetLastPress, isFinger, pressCount, pressNow, pressOf, type Press } from '../../ui/presses'
+import { madeAt } from '../../ui/madeat'
+import { clickMadeAt, forgetLastPress, isFinger, pressCount, pressesSince, pressNow, pressOf, refuse, unheard, type Press } from '../../ui/presses'
 import { keysDown } from '../../ui/sheetfocus'
 
 /* WHERE A PRESS COUNTS AS INSIDE A WINDOW: every Leave War window is a `.bidsheet` (Sheet.tsx — the Required panel and rename form, New period and Open
@@ -26,7 +27,13 @@ const SECOND_MS = 600, SHOW_MS = 450, SECOND_PX = 32
    page's top scrolls away behind it, so what lies under its ✕ is ⚙, MY LEAVE, the Legend or a month, by how far he has scrolled.
    The same guard, armed by the same going, with the same exceptions: only what is stopped is wider, and only here. NEVER THE APP'S TOP BAR, which
    stands outside the page and stays pressable (his D1984, of the bell under the Events list's ✕). ⚙ under the day panel's ✕ and MY LEAVE under a
-   man's window's are left as they were: a second quick tap there opens Settings, or his leave (a line each here would stop it: [LW-DOUBLETAP-LEFTOVERS] 16) */
+   man's window's are left as they were: a second quick tap there opens Settings, or his leave (a line each here would stop it: [LW-DOUBLETAP-LEFTOVERS] 16).
+   AND THE PRESS, NOT ITS CLICK ALONE (a reader's find, 30 Dec 26; seen in Chromium): "does nothing" is more than the click. A browser's own mouse press, just
+   before that click, gives a box the keys: over Balances the caret stood in a figure's box, on a phone with the keyboard up and the page moved; and held 0.2 s
+   over the grid, that press began a pick of days. So under a window with a line here the second press is refused WHOLE as it lands (`secondPress`), by its own
+   number (ui/presses.ts), its down kept from the page; its touch is left alone, so a swipe begun there scrolls. One already down as the window goes is
+   refused in what stands under it (`arm`). Judged by when it BEGAN: however long it is held, it is the second half of that double tap. Behind every
+   other window only the click is stopped, as it was */
 const UNDER: readonly (readonly [window: string, under: string])[] = [['.dayswin', '#page-leavewar']]
 const underOf = (box: Element | undefined): string | null => (box && UNDER.find(([w]) => box.matches(w))?.[1]) ?? null
 
@@ -53,6 +60,20 @@ function arm(): void {
   acts = acts.filter(x => x.box.isConnected)
   if (!a || a.keys !== keysDown() || (by && by !== a.press) || !(a.click.eventPhase !== 0 || t - a.heard < 1000)) return
   moment = { until: t + SECOND_MS, before: pressCount(), from: a.press, box: a.box, lay: a.lay }
+  const under = underOf(a.box)
+  if (!under) return
+  /* the second finger may be down already, on a busy page before the first one's click is heard: on the window that has gone, or beside where he pressed it */
+  for (const q of pressesSince(a.press)) {
+    if (q.primary && isFinger(q) && (q.path.includes(a.box) || again(a.press, a.lay, q.x, q.y))) refuse(q, e => !(e.target instanceof Element && e.target.closest(under)))
+  }
+}
+/* where the first press was, or where the control it pressed lay */
+const again = (from: Press, lay: DOMRect | null | undefined, x: number, y: number): boolean => Math.hypot(x - from.x, y - from.y) <= SECOND_PX
+  || (!!lay && lay.width > 0 && x >= lay.left && x <= lay.right && y >= lay.top && y <= lay.bottom)
+/* IS THIS THE SECOND PRESS ON A CLOSING BUTTON THAT HAS A LINE IN UNDER, on what stands there now? */
+const secondPress = (on: EventTarget | null, x: number, y: number, made: number): boolean => {
+  const what = underOf(moment?.box)
+  return !!moment?.from && !!what && made <= moment.until && on instanceof Element && !!on.closest(what) && again(moment.from, moment.lay, x, y)
 }
 function stops(e: MouseEvent, on: Element): boolean {
   const grid = !!on.closest('.mx') && !on.closest('.mstripe')
@@ -68,9 +89,7 @@ function stops(e: MouseEvent, on: Element): boolean {
   const from = moment.from, also = under(moment.box)
   if (!grid && !also) return false
   if (!from) return true
-  const x = (p ?? { x: e.clientX }).x, y = (p ?? { y: e.clientY }).y, lay = also ? moment.lay : null
-  return finger(p ?? from) && (Math.hypot(x - from.x, y - from.y) <= SECOND_PX
-    || (!!lay && lay.width > 0 && x >= lay.left && x <= lay.right && y >= lay.top && y <= lay.bottom))
+  return finger(p ?? from) && again(from, also ? moment.lay : null, (p ?? { x: e.clientX }).x, (p ?? { y: e.clientY }).y)
 }
 /** `Matrix` only, while the grid is drawn. ASKED ON THE WINDOW, ON THE WAY DOWN, so before the grid's own listeners on the document: Move's reads a click
  *  there to land the leave, and a click stopped on the same node reached it all the same */
@@ -82,10 +101,23 @@ export function watchGrid(): () => void {
     if (p && box && p.path.includes(box)) acts = [...acts.filter(a => a.box !== box).slice(-15),
       { box, press: p, click: e, heard: performance.now(), keys: keysDown(), lay: underOf(box) ? controlAt(e.target)?.getBoundingClientRect() ?? null : null }]
   }
+  /* (heard after the record of presses has numbered the press: that file's listener is hung as it loads) */
+  const down = (e: PointerEvent) => {
+    const p = pressOf(e)
+    if (!p?.primary || !isFinger(p) || !secondPress(e.target, p.x, p.y, p.down)) return
+    refuse(p); unheard(p)
+    e.stopPropagation()
+  }
+  /* a mouse's double click says so only here: its second half gives no box the keys. Its single click is his, box and all */
+  const mouse = (e: MouseEvent) => { if (e.detail >= 2 && secondPress(e.target, e.clientX, e.clientY, madeAt(e))) { e.stopPropagation(); e.preventDefault() } }
   window.addEventListener('click', guard, true)
+  window.addEventListener('pointerdown', down, true)
+  window.addEventListener('mousedown', mouse, true)
   document.addEventListener('click', note, true)
   return () => {
     window.removeEventListener('click', guard, true)
+    window.removeEventListener('pointerdown', down, true)
+    window.removeEventListener('mousedown', mouse, true)
     document.removeEventListener('click', note, true)
     acts = []; moment = null
   }

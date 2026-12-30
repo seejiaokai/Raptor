@@ -540,6 +540,64 @@ describe('the Calendar window\'s ✕ tapped twice only closes it: nothing of the
     pass(500); one.click(x); expect(maybe('win-days')).toBeNull()
     two.click(gear()); expect(maybe('settings-sheet')).toBeNull()
   })
+  /* THE SECOND PRESS, NOT ITS CLICK ALONE (a reader's find, 30 Dec 26): the browser's own mouse press, just before that click, gave a figure's box on Balances the keys;
+     held, the press began a pick of days. (jsdom moves no focus by itself: `mouse` answers whether the browser may; the real focus, the real pick and a
+     real swipe: e2e/doubletap-more-leavewar.spec.ts) */
+  const TYPES = ['pointerdown', 'pointerup', 'pointercancel', 'mousedown', 'click'] as const
+  const hears = (el: Element) => { const got: string[] = []; for (const t of TYPES) el.addEventListener(t, () => got.push(t)); return got }
+  it.each<[string, How]>([['a finger', 'touch'], ['his iPhone\'s', 'iphone'], ['a click that names nobody', 'nameless'], ['a pen', 'pen']])('…nor does the press before that click: what stands there hears nothing of it, and gets no keys (%s); 0.65 s after the close it hears all of it', async (_says, how) => {
+    await calendar()
+    const got = hears(gear())
+    tap(id('win-days-x'), 340, 60, how); await wait(150)
+    const two = finger(342, 62, how), started = vi.fn()
+    gear().addEventListener('touchstart', e => started(e.defaultPrevented))
+    two.down(gear()); act(() => { fireEvent.touchStart(gear()) }); two.lift(gear())
+    expect(two.mouse(gear()), 'the browser gives nothing there the keys').toBe(false)
+    two.click(gear())
+    expect(got, 'heard of the second press').toEqual([])
+    expect(started.mock.calls, 'its touch is left alone, so a swipe scrolls').toEqual([[false]])
+    await wait(500)
+    const his = finger(342, 62, how); his.down(gear()); his.lift(gear()); expect(his.mouse(gear())).toBe(true); his.click(gear())
+    expect(got).toEqual(['pointerdown', 'pointerup', 'mousedown', 'click']); expect(id('settings-sheet')).toBeTruthy()
+  })
+  it('…nor one that lands at 0.15 s and is held past the 0.6 s: judged by when it began', async () => {
+    await calendar()
+    tap(id('win-days-x'), 340, 60); await wait(150)
+    const two = finger(342, 62); two.down(gear()); await wait(700); two.lift(gear())
+    expect(two.mouse(gear())).toBe(false); two.click(gear()); expect(maybe('settings-sheet')).toBeNull()
+  })
+  it('…nor one already down on the ✕ as the page hears the first click; one already down far off, on the page, is his', async () => {
+    await calendar()
+    const x = id('win-days-x'), one = finger(340, 60), two = finger(342, 62)
+    one.down(x); one.lift(x); pass(120); two.down(x); pass(300); one.click(x); expect(maybe('win-days')).toBeNull()
+    two.lift(gear()); expect(two.mouse(gear())).toBe(false); two.click(gear()); expect(maybe('settings-sheet')).toBeNull()
+    cleanup(); await calendar()
+    const y = id('win-days-x'), a = finger(340, 460), b = finger(342, 62)
+    a.down(y); a.lift(y); pass(120); b.down(gear()); pass(300); a.click(y); expect(maybe('win-days')).toBeNull()
+    b.lift(gear()); expect(b.mouse(gear())).toBe(true); b.click(gear()); expect(id('settings-sheet')).toBeTruthy()
+  })
+  it('…and a mouse\'s double click gives what stands there no keys; its single click does', async () => {
+    await calendar()
+    const press = (detail: number) => { let went = true; act(() => { went = gear().dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true, button: 0, clientX: 340, clientY: 60, detail })) }); return went }
+    tap(id('win-days-x'), 340, 60, 'mouse'); expect(maybe('win-days')).toBeNull()
+    pass(150)
+    expect(press(2), 'the double click\'s second half').toBe(false)
+    expect(press(1), 'a single click, at once').toBe(true)
+    pass(600)
+    expect(press(2), 'a double click of its own, later').toBe(true)
+  })
+  it('THE TOP BAR HEARS THE WHOLE PRESS, as ever (D1984); and behind another window only the click is stopped, as it was (the day panel\'s ✕ over a day)', async () => {
+    await calendar()
+    const bell = hears(id('app-bell'))
+    tap(id('win-days-x'), 340, 60); await wait(150)
+    const two = finger(342, 62); two.down(id('app-bell')); two.lift(id('app-bell')); expect(two.mouse(id('app-bell'))).toBe(true); two.click(id('app-bell'))
+    expect(bell).toEqual(['pointerdown', 'pointerup', 'mousedown', 'click'])
+    act(() => openDayPanel('2026-01-12')); await wait(700)
+    const day = hears(id(DAY))
+    tap(id('win-lwday-x'), 340, 260); expect(maybe('win-lwday')).toBeNull(); await wait(150)
+    const next = finger(342, 262); next.down(id(DAY)); next.lift(id(DAY)); next.mouse(id(DAY)); next.click(id(DAY))
+    expect(day).toEqual(['pointerdown', 'pointerup', 'mousedown']); expect(picker()).toBeNull()
+  })
   it('…nor towards the other edge of the ✕, 36 px from the first tap, while it lies inside where the ✕ stood', async () => {
     await calendar()
     const x = id('win-days-x')

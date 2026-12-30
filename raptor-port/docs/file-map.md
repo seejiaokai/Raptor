@@ -3650,6 +3650,8 @@ Chat 666, 30 Dec 26 ([LW-GRID-LANDINGS], a window widened until the whole period
 
 Chat 666, 30 Dec 26 ([LW-GRID-LANDINGS], his place through a fold ends with his squadron: D4792). **Changed:** `src/leavewar/state/store.ts` (`warKey`: the squadron and the period on screen, one key), `src/leavewar/ui/Matrix.tsx`, `src/leavewar/ui/landing.test.tsx`.
 
+Chat 666, 30 Dec 26 ([LW-GRID-LANDINGS], the second press on the Calendar's ✕ refused whole: D4791). **Changed:** `src/leavewar/ui/gridguard.ts` (`secondPress`; a press already down as the window goes), `src/leavewar/justopened.test.tsx`, `e2e/doubletap-more-leavewar.spec.ts` (over a figure's box on Balances, a swipe, a press held over the grid).
+
 Chat 666, 30 Dec 26 ([LW-GRID-LANDINGS], an Undo's day). **Changed:** `src/state/undo-wire.ts` (`lwLandingOf`: each person's days compared over the whole step, kind and hours too) with `src/state/undo-wire.test.ts` and `src/leavewar/whoplaced.test.ts`.
 
 Chat 666, 30 Dec 26 ([LW-DOUBLETAP-LEFTOVERS] 5: tests that failed on a slow machine). **Changed:** `src/leavewar/testkit.ts` (`ownClock`: the page's clock and each press's stamp, moved by the test alone), and five files that stand on it, their answers as before: `src/leavewar/ui/doubletap.test.tsx`, `doubletap-windows.test.tsx`, `doubletap-more.test.tsx`, `daylist-double-tap.test.tsx`, `undo-twice.test.tsx`.
