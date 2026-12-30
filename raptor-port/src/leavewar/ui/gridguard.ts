@@ -29,9 +29,11 @@ const SECOND_MS = 600, SHOW_MS = 450, SECOND_PX = 32
    The same guard, armed by the same going, with the same exceptions: only what is stopped is wider, and only here. NEVER THE APP'S TOP BAR, which
    stands outside the page and stays pressable (his D1984, of the bell under the Events list's ✕). ON THE GRID'S PAGE ⚙ under the day panel's ✕ and MY LEAVE under a
    man's window's are left as they were: a second quick tap there opens Settings, or his leave (a line each here would stop it: [LW-DOUBLETAP-LEFTOVERS] 16).
-   AFTER ANY OF THEM, ANYTHING OF THE APPROVALS PAGE (chat 666's walk, 30 Dec 26: MY LEAVE over Approvals, a line's Refuse under the window's ✕, tapped
-   twice, and that leave was refused). A second tap there is no more his than the one his D4036 names, and it decides a leave. Of that page alone: the
-   grid's page, and the Leave War's top row that stands over both, are as they were.
+   AFTER ANY OF THEM, WHILE APPROVALS IS UP, ANYTHING OF THE LEAVE WAR'S PAGE (his D4795, 30 Dec 26: "a tap at that same spot is ignored"; the walk: MY LEAVE
+   over Approvals, a line's Refuse under the window's ✕, tapped twice, and that leave was refused). Its own top row too, ⚙, MY LEAVE and the tabs: he
+   may have dragged the window up over it. With the grid up all is as it was: there he has not been asked.
+   AND WHERE HE CLOSED THE WINDOW BY A TAP BESIDE IT (the same answer: "every window he closes there"). On a touch screen that tap goes to the window
+   alone, whatever it falls on (Sheet.tsx), so the second one, at that spot, decided the line there: `arm`, the last lines. Over Approvals only
    AFTER ONE OF THE CALENDAR'S OWN FORMS, ANYTHING OF THE CALENDAR TOO (the same walk: "Every Monday", its Cancel tapped twice, and 29 Dec beneath it turned
    to night flying, saved): D4791's "the second tap does nothing", of the window it came from.
    AND THE PRESS, NOT ITS CLICK ALONE (a reader's find, 30 Dec 26; seen in Chromium): "does nothing" is more than the click. A browser's own mouse press, just
@@ -40,17 +42,22 @@ const SECOND_MS = 600, SHOW_MS = 450, SECOND_PX = 32
    number (ui/presses.ts), its down kept from the page; its touch is left alone, so a swipe begun there scrolls. One already down as the window goes is
    refused in what stands under it (`arm`). Judged by when it BEGAN: however long it is held, it is the second half of that double tap. On the
    grid, behind every other window, only the click is stopped, as it was */
-const APPROVALS = '.appr-page'
-const UNDER: readonly (readonly [window: string, under: string])[] = [['.dayswin', '#page-leavewar'], ['.everywin', `.dayswin, ${APPROVALS}`], [WINDOW_PRESS, APPROVALS]]
-const underOf = (box: Element | undefined): string | null => (box && UNDER.find(([w]) => box.matches(w))?.[1]) ?? null
+const PAGE = '#page-leavewar', approvalsUp = (): boolean => !!document.querySelector('.appr-page:not([hidden])')
+const UNDER: readonly (readonly [window: string, under: string])[] = [['.dayswin', PAGE], ['.everywin', '.dayswin']]
+const underOf = (box: Element | undefined): string | null => {
+  const own = box && UNDER.find(([w]) => box.matches(w))?.[1], all = box?.matches(WINDOW_PRESS) && approvalsUp() ? PAGE : null
+  return own && all && own !== all ? `${own}, ${all}` : own ?? all
+}
 
 /* THE LAST CLICK HE MADE IN EACH WINDOW, press and click both inside it: what may be found to have closed it. `keys`: how many keys had gone down by then.
    `lay`: where the control he pressed lay, asked only of what UNDER names: a second tap towards the other edge of a 44 px ✕ is more
    than 32 px from the first, and is still a tap on where that ✕ stood */
 interface Act { box: Element; press: Press; click: MouseEvent; heard: number; keys: number; lay: DOMRect | null }
 let acts: Act[] = []
-/* the moment that runs: until when, how many presses had gone down as it began, and the press whose window went (none after "Show ›"), with that window */
-let moment: { until: number; before: number; from?: Press; box?: Element; lay?: DOMRect | null } | null = null
+/* the moment that runs: until when, how many presses had gone down as it began, and the press whose window went (none after "Show ›"), with that window.
+   `beside`: he closed it by that press beside it */
+let moment: { until: number; before: number; from?: Press; box?: Element; lay?: DOMRect | null; beside?: true } | null = null
+const underNow = (): string | null => (moment?.beside ? (approvalsUp() ? PAGE : null) : underOf(moment?.box))
 
 /** what goes now goes by no press of his: a scroll, a resize, a pinch, the top row's ask for the grid. An earlier click in it did not close it (the fix
  *  round's F1) */
@@ -61,17 +68,19 @@ export function guardShow(): void { moment = { until: performance.now() + SHOW_M
 /* A WINDOW HAS GONE. It is guarded only where he closed it by a click inside that very window: the click still being heard, however long the page took over
    it, or heard within the last second (slack for a window that goes a moment after its press; one that goes later went by itself, the fix round's F4).
    Not where another press is being heard now: a tap on the grid that put the window away is the grid's own, and the same day tapped again at once is a
-   press he meant (N1, his D1985). Nor where a key has gone down since, one a window's own listener stopped among them (N2; Astra's F1, 15 Nov 26). */
+   press he meant (N1, his D1985). But over Approvals that press, beside the window, is guarded at its own spot (D4795). Nor where a key has gone down
+   since, one a window's own listener stopped among them (N2; Astra's F1, 15 Nov 26). */
 function arm(): void {
   const t = performance.now(), by = pressNow(), a = acts.filter(x => !x.box.isConnected).at(-1)
   acts = acts.filter(x => x.box.isConnected)
-  if (!a || a.keys !== keysDown() || (by && by !== a.press) || !(a.click.eventPhase !== 0 || t - a.heard < 1000)) return
-  moment = { until: t + SECOND_MS, before: pressCount(), from: a.press, box: a.box, lay: a.lay }
-  const under = underOf(a.box)
+  if (by && by !== a?.press && approvalsUp()) moment = { until: t + SECOND_MS, before: pressCount(), from: by, beside: true }
+  else if (!a || a.keys !== keysDown() || (by && by !== a.press) || !(a.click.eventPhase !== 0 || t - a.heard < 1000)) return
+  else moment = { until: t + SECOND_MS, before: pressCount(), from: a.press, box: a.box, lay: a.lay }
+  const { from, box, lay } = moment, under = underNow()
   if (!under) return
   /* the second finger may be down already, on a busy page before the first one's click is heard: on the window that has gone, or beside where he pressed it */
-  for (const q of pressesSince(a.press)) {
-    if (q.primary && isFinger(q) && (q.path.includes(a.box) || again(a.press, a.lay, q.x, q.y))) refuse(q, e => !(e.target instanceof Element && e.target.closest(under)))
+  for (const q of pressesSince(from!)) {
+    if (q.primary && isFinger(q) && ((box && q.path.includes(box)) || again(from!, lay, q.x, q.y))) refuse(q, e => !(e.target instanceof Element && e.target.closest(under)))
   }
 }
 /* where the first press was, or where the control it pressed lay */
@@ -79,7 +88,7 @@ const again = (from: Press, lay: DOMRect | null | undefined, x: number, y: numbe
   || (!!lay && lay.width > 0 && x >= lay.left && x <= lay.right && y >= lay.top && y <= lay.bottom)
 /* IS THIS THE SECOND PRESS ON A CLOSING BUTTON THAT HAS A LINE IN UNDER, on what stands there now? */
 const secondPress = (on: EventTarget | null, x: number, y: number, made: number): boolean => {
-  const what = underOf(moment?.box)
+  const what = underNow()
   return !!moment?.from && !!what && made <= moment.until && on instanceof Element && !!on.closest(what) && again(moment.from, moment.lay, x, y)
 }
 function stops(e: MouseEvent, on: Element): boolean {
@@ -93,9 +102,10 @@ function stops(e: MouseEvent, on: Element): boolean {
   /* THE MOMENT IS ASKED OF THE PRESS, never kept by a timer, and never of when the page heard it: a slow tablet redrawing the grid hears a second tap late.
      So a click made after it goes through and ends nothing: one made inside it may still be to come */
   if (!moment || clickMadeAt(e, moment.before) > moment.until) return false
-  const from = moment.from, also = under(moment.box)
-  if (!grid && !also) return false
+  const from = moment.from, what = underNow(), also = !!what && !!on.closest(what)
+  if (!also && (!grid || moment.beside)) return false
   if (!from) return true
+  if (p === from) return false
   return finger(p ?? from) && again(from, also ? moment.lay : null, (p ?? { x: e.clientX }).x, (p ?? { y: e.clientY }).y)
 }
 /** `Matrix`, while the grid is drawn, and the Calendar window, which other pages open too (each its own listeners: a press or a click asked twice is

@@ -703,6 +703,57 @@ test.describe('what is kept after a second quick tap', () => {
     expect(await lines(page), 'kept: that one alone').toEqual(left)
   })
 
+  /* THE WHOLE OF THAT SPOT (his D4795: "a tap at that same spot is ignored", over Approvals, "for every window he closes there") */
+  for (const gap of [150, 300]) test(`MY LEAVE dragged up over Approvals, its ✕ tapped twice ${gap} ms apart with ⚙ under it: Settings does not open (D4795)`, async ({ page }) => {
+    await page.evaluate(() => (window as any).lwSetViewer('bane'))
+    await approvals(page); await page.evaluate(() => window.scrollTo(0, 0))
+    await page.locator(T('my-leave')).tap()
+    const win = page.locator(T('person-window')), gear = await centre(page, T('settings-open'))
+    await expect(win).toBeVisible()
+    /* by its title, as he moves it, till its ✕ lies on ⚙ */
+    const x0 = await centre(page, T('pw-close')), hd = (await win.locator('.bidsheet-hd').boundingBox())!, h = { x: hd.x + 30, y: x0.y }
+    await page.mouse.move(h.x, h.y); await page.mouse.down(); await page.mouse.move(h.x + gear.x - x0.x, h.y + gear.y - x0.y, { steps: 6 }); await page.mouse.up()
+    const x = await centre(page, T('pw-close'))
+    expect(await page.evaluate(({ x, y }) => document.elementsFromPoint(x, y).some(e => e.closest('[data-testid="settings-open"]')), x), 'the premise: ⚙ under the ✕').toBe(true)
+    await fingerDoubleTap(page, x, T('person-window'), gap)
+    await page.waitForTimeout(600)
+    expect((await tapTrace(page)).heard.filter(h => h.what === 'pointerdown').length, 'both taps heard').toBe(2)
+    await expect(win).toHaveCount(0)
+    expect(await at(page, x, T('settings-open')), '⚙ stands under the finger now').toBe(true)
+    expect(await openNow(page), 'nothing opened').toEqual([])
+    await afterTheMoment(page)
+    await page.touchscreen.tap(x.x, x.y)
+    await expect(page.locator(T('settings-sheet')), 'a later tap there is his own').toBeVisible()
+  })
+  for (const gap of [150, 300]) test(`Settings closed over Approvals by a tap beside it, on a line's Approve, tapped again ${gap} ms on: no leave is approved (D4795)`, async ({ page }) => {
+    await approvals(page)
+    const was = await lines(page); expect(was.length).toBeGreaterThan(3)
+    await page.locator(T('settings-open')).first().tap()
+    await expect(page.locator(T('settings-sheet'))).toBeVisible()
+    const beside = () => page.evaluate(() => {
+      for (const b of document.querySelectorAll('.appr-line .appr-ok')) {
+        const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2
+        if (document.elementFromPoint(x, y)?.closest('.appr-ok') === b) return { x, y }
+      }
+      return null
+    })
+    let p = await beside()
+    for (let i = 0; i < 40 && !p; i++) { await page.evaluate(() => window.scrollBy(0, 21)); await page.waitForTimeout(30); p = await beside() }
+    expect(p, 'the premise: an Approve in sight beside the window').not.toBeNull()
+    await fingerDoubleTap(page, p!, T('settings-sheet'), gap)
+    await page.waitForTimeout(500)
+    expect((await tapTrace(page)).heard.filter(h => h.what === 'pointerdown').length, 'both taps heard').toBe(2)
+    await expect(page.locator(T('settings-sheet')), 'the first tap closes it').toHaveCount(0)
+    expect(await at(page, p!, '.appr-ok'), 'the Approve stands under the finger').toBe(true)
+    expect(await lines(page), 'nothing decided').toEqual(was)
+    await afterTheMoment(page)
+    await page.touchscreen.tap(p!.x, p!.y)
+    await expect.poll(async () => (await lines(page)).length, { message: 'a later tap there is his own' }).toBe(was.length - 1)
+    const left = await lines(page)
+    await again(page); await approvals(page)
+    expect(await lines(page), 'kept: that one alone').toEqual(left)
+  })
+
   /* the date that lies under the form's button, whichever it is */
   for (const gap of [150, 300, 450]) test(`the Calendar's "Every Monday", its Cancel tapped twice ${gap} ms apart: the date beneath it is not changed (D4791)`, async ({ page }) => {
     await page.locator(T('settings-open')).first().tap()

@@ -2216,9 +2216,10 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
 - **One of the Calendar's own forms ("Every <weekday>", a holiday's) closed by a button of its own: the second tap there presses nothing of the Calendar beneath it** (30 Dec 26; D4791, D4797).
   Cancel tapped twice changed the date under it, and saved it. The same table, run by the window itself too (`ui/DaysWindow.tsx useFormGuard`), for other pages open it. The months' ‹ › pressed quickly,
   a date elsewhere, a mouse's single click and a tap after a key are his at once. The same pins.
-- **A Leave War window closed over Approvals by a press inside it: the second tap there presses nothing of that page** (30 Dec 26; D4795, D4036, D4791). MY LEAVE's ✕ tapped twice
-  with a line's Refuse under it refused that leave. The same table (`gridguard.ts UNDER`), every window of the war, the whole second press; a window with a shade, the
-  document viewer and a question card are held by the cards' rule (`ui/AskCard.tsx eatAnswerTwin`). At once, as ever: the app's top bar (D1984), a tap elsewhere, a
+- **A Leave War window closed over Approvals: the second tap at that spot presses nothing of the Leave War's page** (30 Dec 26; D4795, D4036, D4791). MY LEAVE's ✕ tapped twice
+  with a line's Refuse under it refused that leave. Closed by a press inside it, or by a tap beside it, which on a phone goes to the window alone; the lines, the chips and the Leave
+  War's own top row alike (⚙, My leave, the tabs: a window may be dragged over them). `gridguard.ts underOf`, `arm`, every window of the war, the whole second press; a window with a shade, the
+  document viewer and a question card are held by the cards' rule too (`ui/AskCard.tsx eatAnswerTwin`). At once, as ever: the app's top bar (D1984), a tap elsewhere, a
   mouse's single click, a tap after a key. On the grid's page ⚙ and My leave under a closing button are as they were. The same pins.
 - **The calendar of "Pick dates…" on Approvals goes at a pointer's CLICK outside it, never as the press lands** (30 Dec 26; D1421, D4036, D262, D4062, D4794). It
   holds the list down, so its going moves every line: closed at the landing, the click of that press fell on a line he had not pressed, and no way of finding

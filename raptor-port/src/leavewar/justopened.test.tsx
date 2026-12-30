@@ -711,6 +711,64 @@ describe('a window closed over Approvals, its closing button tapped twice, decid
     fireEvent.keyDown(document, { key: 'Escape' }); expect(maybe('person-window')).toBeNull()
     tap(approve(), 342, 262); expect(waiting()).toBe(was - 2)
   })
+  /* THE WHOLE OF THAT SPOT (his D4795: "a tap in that same spot is ignored", over Approvals): the Leave War's own top row, which stands over that page, was pressed */
+  const row: [string, () => HTMLElement, () => unknown][] = [
+    ['⚙', () => screen.getAllByTestId('settings-open')[0]!, () => maybe('settings-sheet')],
+    ['My leave', () => id('my-leave'), () => maybe('person-window')],
+    ['the Balances tab', () => id('lw-tab-balances'), () => (id('lw-tab-balances').getAttribute('aria-selected') === 'true' ? true : null)],
+  ]
+  it.each(row)('…nor does it press %s, in the Leave War\'s own top row; tapped 0.65 s after the close it does (D4795)', async (_what, on, up) => {
+    await mine(); expect(up() === null || _what === 'My leave').toBe(true)
+    tap(id('pw-close'), 340, 60); expect(maybe('person-window')).toBeNull(); await wait(150)
+    tap(on(), 342, 62); expect(up(), 'the second tap of the double tap').toBeNull(); await wait(500)
+    tap(on(), 342, 62); expect(up(), 'a tap of his own').toBeTruthy()
+  })
+  it('ON THE GRID\'S PAGE THAT ROW IS AS IT WAS: a man\'s window closed there, ⚙ at the same point at once opens Settings', async () => {
+    await over(); act(() => setApprMode('off')); fireEvent.click(id('my-leave')); await wait(700)
+    tap(id('pw-close'), 340, 60); expect(maybe('person-window')).toBeNull(); await wait(150)
+    tap(screen.getAllByTestId('settings-open')[0]!, 342, 62); expect(maybe('settings-sheet')).toBeTruthy()
+  })
+  /* CLOSED BY A TAP BESIDE IT (D4795: "every window he closes there"). On a touch screen that first tap goes to the window alone, whatever it falls on */
+  const touchScreen = () => vi.stubGlobal('matchMedia', (q: string) => ({ matches: /coarse|max-width: ?700px/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }))
+  it.each(rows.filter(r => ['Settings', 'the counter form', 'the Events list', 'the OIL tracker', 'New period'].includes(r[0])))('%s closed by a tap beside it, on a line\'s Approve: that spot tapped again at 0.15 s decides nothing; at 0.65 s it does (D4795)', async (_name, open, win) => {
+    touchScreen(); await over(); open(); expect(win(), 'it is up').toBeTruthy(); await wait(700)
+    const was = waiting()
+    tap(approve(), 340, 260); expect(win(), 'the first tap closes it').toBeFalsy(); expect(waiting(), '…and does no more').toBe(was)
+    await wait(150)
+    tap(approve(), 342, 262); expect(waiting(), 'the same spot again').toBe(was)
+    await wait(500)
+    tap(approve(), 342, 262); expect(waiting(), 'a tap of his own').toBe(was - 1)
+  })
+  it('the event window closed so: the Events list it was opened from comes back over the page, and that spot tapped again at 0.15 s does not close it too; at 0.65 s it does', async () => {
+    touchScreen(); await over(); rows.find(r => r[0] === 'the event window')![1](); await wait(700)
+    const was = waiting()
+    tap(approve(), 340, 260); expect(maybe('event-sheet')).toBeNull(); expect(maybe('events-sheet'), 'the list is up').toBeTruthy(); await wait(150)
+    tap(approve(), 342, 262); expect(maybe('events-sheet')).toBeTruthy(); await wait(500)
+    tap(approve(), 342, 262); expect(maybe('events-sheet')).toBeNull(); expect(waiting()).toBe(was)
+  })
+  const besideSettings = async (touch = true) => { if (touch) touchScreen(); await over(); settings(); await wait(700); return waiting() }
+  it('…nor ⚙, tapped beside Settings; a tap ELSEWHERE at once is his (D262), and the app\'s top bar at that spot (D1984)', async () => {
+    const was = await besideSettings(), gear = () => screen.getAllByTestId('settings-open')[0]!, rang = vi.fn(); id('app-bell').addEventListener('click', rang)
+    tap(gear(), 340, 60); expect(maybe('settings-sheet')).toBeNull(); await wait(150)
+    tap(gear(), 342, 62); expect(maybe('settings-sheet'), 'the same spot again').toBeNull()
+    tap(id('app-bell'), 342, 62); expect(rang).toHaveBeenCalledTimes(1)
+    tap(approve(), 342, 260); expect(waiting()).toBe(was - 1)
+  })
+  it.each([0, 900])('…nor with the second finger down there before the page hears the first tap\'s click, held %i ms more', async ms => {
+    const was = await besideSettings(), one = finger(340, 260), two = finger(342, 262)
+    one.down(approve()); one.lift(approve()); pass(120); two.down(approve()); if (!ms) two.lift(approve())
+    pass(400); one.click(approve()); expect(maybe('settings-sheet')).toBeNull()
+    if (ms) { await wait(ms); two.lift(approve()) }
+    two.click(approve()); expect(waiting()).toBe(was)
+  })
+  it('…and a mouse beside it: its double click decides nothing, its single click at once is his; after Escape a tap at once is his', async () => {
+    const was = await besideSettings(false), scrim = () => id('sheet-scrim')
+    tap(scrim(), 340, 260, 'mouse'); expect(maybe('settings-sheet')).toBeNull(); pass(150)
+    const two = finger(340, 260, 'mouse'); two.down(approve()); two.lift(approve()); two.click(approve(), 2); expect(waiting(), 'the double click\'s second half').toBe(was)
+    pass(100); tap(approve(), 340, 260, 'mouse'); expect(waiting(), 'a single click').toBe(was - 1)
+    await wait(1000); settings(); await wait(700); fireEvent.keyDown(document, { key: 'Escape' }); expect(maybe('settings-sheet')).toBeNull()
+    tap(approve(), 340, 260); expect(waiting()).toBe(was - 2)
+  })
   it('with "Pick dates…" up beneath the window, the one press takes both away, and the second presses nothing of the page: neither guard undoes the other', async () => {
     await over(); fireEvent.click(id('appr-pick')); expect(maybe('appr-range')).toBeTruthy(); fireEvent.click(id('my-leave')); await wait(700)
     const was = waiting()
