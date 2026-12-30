@@ -241,6 +241,33 @@ Recorded, none from this change: a tap on the middle of a duty's card on a phone
 Set aside, each with its reason: S1 road B (a switched-off person told "OIL answer changed to Yes": the line tells the input's answer, D4766, and the plain rule "each person his own OIL" was choice C of question 20, not taken). S2 (a time typed on one person's own row loses his switch: filed already, [OIL-SWITCH-OWN-ROW]). Astra 1 (a fresh Yes on a day OIL Earn stops for everyone: `bell-oil-grid.test.ts` holds the "but", and 11.2 walks it by Hex and Ranger). Astra 10 (a version loaded back: walked as 10.10; that road is unchanged here and tells no ending).
 **The lessons of §7.11, against these rows:** 1: 11.1 to 11.8 and the grid. 3, 22, 27, 30: the picture after each press. 8: 11.10 beside the two drawings. 23, 28: 11.0. 23b, 33: 11.5, 11.10 on the phone. 25: 12.4, 12.6, 12.8, 12.11. 32: 11.7, 11.8. 42, 62, 63: 12.1, 12.5. 44: the turned expectations, named in the plan. 53, 59: 12.2, 12.3. 55, 57: 11.9. 65, 68, 69: 12.1, 12.3. Cannot apply: those named in the first sizing, for the same reason.
 
+**Walker one, 30 Dec 26, 22:45 to 23:02: 14 of 14 PASS, no find, signs off;** 177 lines checked in 36 fresh worlds, 486 pictures, no error. Order V-15b61c27; `D:/raptor-work/674/reports/walk-bell-11.md`, pictures `674/walk-bell-11/`. The host opened the four drawings beside the build (`cmp.png`: the same words and look) and 11.4, 11.7, 11.8, 11.11 (b), 11.12: as reported.
+
+| Row | What | Size | Result |
+|---|---|---|---|
+| 11.0 | the plain-user round | phone | PASS |
+| 11.1, 11.2 | he still earns; there and back | both | PASS |
+| 11.3 | everybody replaced: by the date; by the kind, and with whoever filed it put in | both; desktop | PASS |
+| 11.4, 11.5 | where it went; nobody counted away | both, from a reject on the desktop | PASS |
+| 11.6, 11.7, 11.8 | switched off all along; whoever filed it, in it; one begins as another's ends | desktop | PASS |
+| 11.9 | the eight older lines in a row | desktop | PASS |
+| 11.10 | the look beside the drawings; the board's bell and Admin → Display | both | PASS |
+| 11.11, 11.12, 11.13 | put in or taken off as the Yes ends; date and kind together; a member does it | desktop | PASS |
+
+**Walker two, 30 Dec 26, 22:49 to 23:28: 10 of 11 rows as written, 58 orders of its own; one find (30);** 1,267 pictures, no error. Order V-f1727873; `674/reports/walk-bell-12.md`, pictures `674/walk-bell-12/`. 12.9's first half cannot be pressed as written (an input's own row has no switch for the whole event in OIL Earn); its state was reached by the two ways a person has, and read as expected.
+
+| Row | What | Size | Result |
+|---|---|---|---|
+| 12.1 | undone, redone, reloaded | both | PASS |
+| 12.2, 12.3 | a week not on screen; published twice, the OIL tracker beside the last word | desktop | PASS |
+| 12.4 | behind ALL AVAIL | desktop | PASS |
+| 12.5 | the question refused; everybody replaced and answered | both | PASS |
+| 12.6 | by the calendar's bar; a puck on the row | desktop | PASS |
+| 12.7 | 58 orders of its own | 14 phone, the rest desktop | find 30 in 2 |
+| 12.8, 12.9 | a course, an overseas duty; the whole event off, info only | desktop | PASS |
+| 12.10 | a holiday goes | desktop | recorded: find 31 |
+| 12.11 | from the Leave War's Grid | desktop | PASS |
+
 ## Carried by a test
 
 | Case | Test | What it proves |
@@ -280,6 +307,8 @@ Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:07
 | 27 (walker two of the second cure, 4 runs of 4, both sizes) | answered No, Hex switched on alone; moved to a Sunday where OIL Earn stops everyone, answered Yes; moved back to the Saturday: Hex and Ranger read "Now Sat 18 Jul, which earns no OIL", though Hex earns again | **FIXED 30 Dec 26 by his A (D4769, chat 674), its tests failing first.** Before that: **his to answer, with find 23:** D4768's own words. A test holds the line both ways of the switch that waits for his answer |
 | 28 (Astra C1 and C2, each by itself; run again by the host, 11:36) | Hex, alone on a duty answered Yes, is switched off in OIL Earn; then one save puts Outlaw in his place and moves it to Friday, or makes it a Personal: Ranger, who filed it, reads "Now Fri 17 Jul, Outlaw added, and 1 more change", nothing of the Yes that ended (D4762, D4768) | **FIXED 30 Dec 26 by his A (D4769, chat 674), its tests failing first.** Before that: **NOT FIXED: the same kind of fault once more after the second redesign, so by D4597 the work stopped at 11:37 and he was told.** Cause: `oilTold` forgets the old answers when everybody is replaced, and nobody was earning before that save; the grid and the model both leave the mix out |
 | 29 (Astra C1; run again by the host) | Ranger is put into an Other he had filed by the save that moves it, files it under Unavailable and answers it: "You were added, OIL answered: Yes", not where it went (D815) | **FIXED 30 Dec 26 by his A (D4769, chat 674), its tests failing first.** Before that: **NOT FIXED, with 28** |
+| 30 (walker two of the small fix, 12.7, orders 43 and 60, four runs of four, both sizes) | Hex files a duty for himself, a Saturday, Yes; Saber switches him off in OIL Earn, moves it to Friday, then in one save back to Saturday with Outlaw added: Hex reads "Now Sat 18 Jul, so it earns OIL again", though only Outlaw earns | **fixed 30 Dec 26, by the page he answered (D4769): a line that lets someone think he earns when he does not is mended first.** It was the agent's own reading of D4766, never put to him; now D4769's reading (5). `state/notices.ts oilSay` (`himself`); tests red first in the grid, the random saves and by the app's doors; three expectations turned |
+| 31 (the Opus designer; walked as 12.10) | a public holiday that gave OIL is taken away: nobody is told | older, no ruling, not this change's: filed as [HOLIDAY-GONE-SILENT], his to answer |
 
 ## The reads
 
