@@ -36,8 +36,8 @@ changing code. Use repository evidence, not assumptions about how the code works
 
 ## Minimal, complete changes
 
-Make the smallest maintainable change that fully satisfies the task. No unrelated features,
-dependencies, abstractions, renames, cleanup or refactors. No placeholders or half-finished branches
+Make the simplest maintainable change that fully satisfies the task: for a fix, the simplest complete one, never the
+smallest (D4870). No unrelated features, dependencies, abstractions, renames, cleanup or refactors. No placeholders or half-finished branches
 described as done. **Preserve unrelated uncommitted work.**
 
 ## The implementation stays in this session
