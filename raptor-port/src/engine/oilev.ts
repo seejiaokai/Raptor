@@ -1364,8 +1364,8 @@ export interface OilWorld { unit: string; wk: string; days: readonly any[]; inpu
  *  squadron, whichever schedule is picked: its kind, its marks and whether the day can earn are the caller's to ask. A week never
  *  opened holds none.
  *  `world` — ASKED OF AN INPUT BEFORE A CHANGE, IN THE WORLD BEFORE IT (30 Dec 26): the day comes from it where its squadron and week
- *  match, and those behind ALL AVAIL are worked out from the inputs it holds. Read after the save, one who had stood behind it and was
- *  added by name was busy with it already, so the one who earned had earned nothing. `inp` itself is read as it is handed in, so a
+ *  match, and those behind ALL AVAIL are worked out from the inputs it holds. Read after the save, someone who stood behind ALL AVAIL
+ *  and was then added by name is already busy with this input, so he would seem to have earned nothing before. `inp` itself is read as it is handed in, so a
  *  person the change took off still has his switch.
  *  Those behind its ALL AVAIL or ALL count as anybody, each by his own switch, worked out as the day's evidence works them out
  *  (oilEvidenceNow: over the input's own window, nobody named in it) — BUT WITH THE INPUT'S OWN ROW LEFT OFF THE DAY: the row is made
