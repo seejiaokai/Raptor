@@ -55,6 +55,26 @@ export function rowOnScreen(el: Element | null, under?: Element | null): boolean
   return boxOnScreen(el.getBoundingClientRect(), pageTop(under), pageBottom())
 }
 
+/** A ROW ON ADMIN → USERS, brought on screen where it is not wholly there, by the least movement; where it is, not a pixel (D672 and its
+ *  reading 6 — an Undo or Redo pressed on Admin; state/undo-wire.ts snapView). The page's own pinned rows count as out of view: the band the
+ *  page measures for them (ui/UsersJumps.tsx usePinnedTop, `--pin-band`), which its scroll stops under too. A row taller than the room is on
+ *  screen while it fills it. Where he stands in two places, one wholly on screen is enough, else the nearer is brought. A row the list does
+ *  not draw — a search, a tick, a fold — moves nothing. */
+function bringOnUsers(attr: string, ids: readonly string[]): void {
+  if (typeof document === 'undefined') return
+  const top = pageTop() + (parseFloat(document.documentElement.style.getPropertyValue('--pin-band')) || 0), bottom = pageBottom()
+  const rows = ids.flatMap(id => [...document.querySelectorAll<HTMLElement>(`#page-admin .acc-row[${attr}="${CSS.escape(id)}"]`)])
+    .map(el => ({ el, b: el.getBoundingClientRect() })).filter(r => r.b.height > 0)
+  if (rows.some(({ b }) => boxOnScreen(b, top, bottom) || (b.top <= top + SLACK && b.bottom >= bottom - SLACK))) return
+  /* (how far each would travel: its nearer edge to the edge of the room it goes to) */
+  const far = (b: VBox) => Math.min(Math.abs(b.top - top), Math.abs(b.bottom - bottom))
+  rows.sort((x, y) => far(x.b) - far(y.b))[0]?.el.scrollIntoView?.({ block: 'nearest' })
+}
+/** …a man's row, wherever the list draws him */
+export const bringManOnScreen = (pids: readonly string[]): void => bringOnUsers('data-person', pids)
+/** …a request's, in "Waiting for access" */
+export const bringRequestOnScreen = (ids: readonly string[]): void => bringOnUsers('data-req', ids)
+
 /** BRING A ROW ON SCREEN, with the least movement and clear of the top bar — for a page whose scroller is the window
  *  (the Inputs list). Where nothing is laid out (jsdom; a hidden page) there is no distance to work out, so the row is
  *  handed to the browser's own nearest-edge scroll, as before — guarded, because jsdom has no `scrollIntoView` at all. */

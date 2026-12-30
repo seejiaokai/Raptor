@@ -367,3 +367,359 @@ for (const [name, w, h] of [['desktop', 1440, 900], ['phone 402', 402, 874]] as 
     await expect(last).toHaveAttribute('aria-pressed', 'true')
   })
 }
+
+/* A QUICK SECOND PRESS ON THE OPENED ROW'S BUTTONS OPENS NOBODY ELSE'S (the walk of 28 Dec 26, lead 5; his design lesson 51; ui/UsersPanel.tsx
+   `pressClose`): Save, Suspend or Cancel closes the row, the list moves up, and the second half of the same double press fell on the row now under
+   the finger, which opened. Only a browser moves the list, so the row that came there is read off the screen. */
+const openRows = (page: Page) => page.locator('#page-admin .acc-row.od-row-on').count()
+const manAt = (page: Page, x: number, y: number) => page.evaluate(([a, b]) =>
+  document.elementFromPoint(a!, b!)?.closest('#page-admin .acc-tap')?.closest<HTMLElement>('.acc-row')?.dataset.person ?? null, [x, y])
+for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const) {
+  for (const [id, word] of [['accEdSave', 'Save'], ['accEdOnOff', 'Suspend']] as const) {
+    test(`"${word}" pressed twice quickly on Admin → Users closes his row and opens nobody else's (${tag})`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h })
+      await login(page)
+      await users(page)
+      await page.locator('#accList [data-person="bane"] .acc-tap').click()
+      const at = await page.locator(`#${id}`).evaluate(e => {
+        e.scrollIntoView({ block: 'center' })
+        const r = e.getBoundingClientRect()
+        return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+      })
+      await page.mouse.click(at.x, at.y, { clickCount: 2 })
+      await expect(page.locator('#accList [data-person="bane"].od-row-on')).toHaveCount(0)
+      const came = await manAt(page, at.x, at.y)
+      expect(came, 'another man came under the finger').not.toBeNull()
+      expect(came).not.toBe('bane')
+      expect(await openRows(page), 'and his row is not opened').toBe(0)
+      /* half a second on, a press there is an ordinary one */
+      await page.waitForTimeout(700)
+      await page.mouse.click(at.x, at.y)
+      await expect(page.locator(`#page-admin .acc-row.od-row-on[data-person="${came}"]`)).toHaveCount(1)
+    })
+  }
+}
+
+/* AN UNDO OR REDO OF A CHANGE MADE HERE BRINGS THE MAN IT CHANGED ON SCREEN (his D672; the walk of 28 Dec 26, lead 21): the last man of the list
+   given a sign-in, then Undo pressed on Edit Schedule: Users opens at his row, ringed, where it opened at its top. Pressed on Users with the list at
+   its top: another man's open row stays open, and the page only scrolls, his row whole between the pinned rows and the foot; with him in view it
+   does not move by a pixel. */
+for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const) {
+  test(`D672: an Undo or Redo of a sign-in brings its man on screen, from another page and on Users itself (${tag})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    const last = page.locator('#accList .acc-row').last()
+    const pid = await last.getAttribute('data-person')
+    await last.locator('.acc-tap').click()
+    await page.fill('#accGiveName', 'last.man@mail')
+    await page.click('#accGive')
+    const his = page.locator(`#accList .acc-row[data-person="${pid}"]`)
+    await expect(his.locator('.acc-sub')).toContainText('last.man@mail')
+    /* where his row stands: whole on screen, clear of what is pinned over the list */
+    const inSight = () => his.evaluate(r => {
+      const b = r.getBoundingClientRect(), pin = document.querySelector('#accTop input')!.getBoundingClientRect()
+      return b.bottom <= window.innerHeight + 1 && b.top >= pin.bottom - 1
+    })
+    const pair = (word: string) => page.locator(`.topbar button[aria-label="${word}"]`).click()
+
+    await page.evaluate(() => (window as any).go('editsched'))
+    await page.waitForFunction(() => (window as any).CURPAGE === 'editsched')
+    await pair('Undo')
+    await page.waitForFunction(() => (window as any).CURPAGE === 'admin')
+    await expect(his).toHaveClass(/acc-ring/)
+    await expect(his.locator('.acc-sub')).toContainText('no sign-in')
+    expect(await inSight(), 'from another page').toBe(true)
+
+    /* on Users itself: the list at its top, the second man's row open */
+    const open = page.locator('#accList .acc-row').nth(1)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await open.locator('.acc-tap').click()
+    await expect(page.locator('#page-admin .acc-row.od-row-on')).toHaveCount(1)
+    await page.evaluate(() => window.scrollTo(0, 0))
+    expect(await inSight(), 'premise: out of sight').toBe(false)
+    await pair('Redo')
+    await expect(his.locator('.acc-sub')).toContainText('last.man@mail')
+    await expect.poll(inSight, { message: 'on Users itself' }).toBe(true)
+    await expect(page.locator('#page-admin .acc-row.od-row-on')).toHaveCount(1)
+    await expect(page.locator('#page-admin .acc-row.acc-ring')).toHaveCount(0)
+
+    /* and with him in view: not a pixel */
+    const y = await page.evaluate(() => window.scrollY)
+    await pair('Undo')
+    await expect(his.locator('.acc-sub')).toContainText('no sign-in')
+    await page.waitForTimeout(300)
+    expect(await page.evaluate(() => window.scrollY)).toBe(y)
+  })
+}
+
+/* …AND THE SAME IN "WAITING FOR ACCESS" AND ON AN ARCHIVED MAN (chat 644, 29 Dec 26): Refuse pressed twice quickly refuses one person, though the
+   next request's Refuse comes under the finger; "Save name" twice saves the name and leaves Delete, which takes its place, unasked. */
+async function asksForAccess(page: Page, cs: string) {
+  await page.goto('/'); await page.waitForSelector('#luser')
+  await page.fill('#luser', `${cs.toLowerCase()}@mail`); await page.fill('#lpass', 'x')
+  await page.click('#loginForm button[type=submit]'); await page.waitForSelector('#accessRequest')
+  await page.selectOption('#accSqn', { label: '142' })
+  await page.fill('#accCs', cs); await page.selectOption('#accSeat', 'RCP'); await page.selectOption('#accCat', 'C')
+  await page.click('#accSend'); await page.waitForSelector('#accessWaiting')
+  await page.click('#accOut'); await page.waitForSelector('#luser')
+}
+const middleOf = (page: Page, sel: string) => page.locator(sel).first().evaluate(e => {
+  e.scrollIntoView({ block: 'center' })
+  const r = e.getBoundingClientRect()
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+})
+const pressedAt = (page: Page, x: number, y: number, sel: string) => page.evaluate(([a, b, q]) =>
+  !!document.elementFromPoint(a as number, b as number)?.closest(q as string), [x, y, sel])
+for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const) {
+  test(`"Refuse" pressed twice quickly refuses one person, not the next (${tag})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    for (const cs of ['Fitter', 'Fetter', 'Futter']) await asksForAccess(page, cs)
+    await login(page)
+    await users(page)
+    await expect(page.locator('#admWaiting [data-req]')).toHaveCount(3)
+    const at = await middleOf(page, '#admWaiting [data-decline]')
+    await page.mouse.click(at.x, at.y, { clickCount: 2 })
+    await expect(page.locator('#admWaiting [data-req]')).toHaveCount(2)
+    expect(await pressedAt(page, at.x, at.y, '#admWaiting [data-decline]'), 'the next Refuse came under the finger').toBe(true)
+    await page.waitForTimeout(700)
+    await page.mouse.click(at.x, at.y)
+    await expect(page.locator('#admWaiting [data-req]')).toHaveCount(1)
+  })
+  test(`"Save name" pressed twice quickly on an archived man does not arm Delete (${tag})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.locator('#accList [data-person="rocky"] .acc-tap').click()
+    await page.click('#accEdArchive')
+    await page.click('#accArchToggle')
+    await page.locator('#accArchList [data-person="rocky"] .acc-tap').click()
+    await page.fill('#accArCs', 'Hx')
+    /* (its left end: "Restore as Hx" is "Restore" again too, so the buttons come left with it; and the page off its foot, where a shorter row
+       would move it) */
+    const at = await page.locator('#accArSave').evaluate(e => {
+      e.scrollIntoView({ block: 'center' })
+      window.scrollBy(0, -150)
+      const r = e.getBoundingClientRect()
+      return { x: r.left + 6, y: r.top + r.height / 2 }
+    })
+    await page.mouse.click(at.x, at.y, { clickCount: 2 })
+    await expect(page.locator('#accArSave')).toHaveCount(0)
+    expect(await pressedAt(page, at.x, at.y, '#accArDel'), 'Delete came under the finger').toBe(true)
+    await expect(page.locator('#accArDel')).toHaveText('Delete')
+  })
+  test(`a squadron's heading folded at the page's foot, pressed twice quickly, opens nobody's row (${tag})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.click('[data-fold="u149"]')
+    const at = await page.locator('[data-fold="u149"]').evaluate(e => {
+      window.scrollTo(0, document.documentElement.scrollHeight)
+      if (e.getBoundingClientRect().top < 160) e.scrollIntoView({ block: 'center' })
+      const r = e.getBoundingClientRect()
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+    })
+    await page.mouse.click(at.x, at.y, { clickCount: 2 })
+    await expect(page.locator('[data-fold="u149"]')).toHaveAttribute('aria-expanded', 'false')
+    expect(await pressedAt(page, at.x, at.y, '.acc-tap'), 'a name came under the finger').toBe(true)
+    await expect(page.locator('.acc-edit')).toHaveCount(0)
+  })
+}
+
+/* …and "What each role allows", folded near the foot of the page: the shorter page brought his own name under the finger, and the second press
+   closed his row */
+test('"What each role allows" pressed twice quickly does not close the row whose name comes under the finger', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 864 })
+  await login(page)
+  await users(page)
+  await page.fill('#accFind', 'ranger')
+  await page.locator('#accList [data-person="bane"] .acc-tap').click()
+  const fold = page.locator('.acc-edit summary')
+  await fold.click()
+  /* where his name stands once it is folded and the page is at its foot; then the heading brought to that very place */
+  const at = await fold.evaluate(e => {
+    const d = e.parentElement as HTMLDetailsElement, foot = () => window.scrollTo(0, document.documentElement.scrollHeight)
+    d.open = false; foot()
+    const n = document.querySelector('.acc-row.od-row-on .acc-tap')!.getBoundingClientRect(), y = n.top + n.height / 2
+    d.open = true; foot()
+    const r = e.getBoundingClientRect()
+    window.scrollBy(0, r.top + r.height / 2 - y)
+    return { x: r.left + 40, y }
+  })
+  expect(await pressedAt(page, at.x, at.y, '.acc-edit summary'), 'premise: the heading there').toBe(true)
+  await page.mouse.click(at.x, at.y, { clickCount: 2 })
+  await expect(page.locator('#page-admin .acc-row.od-row-on')).toHaveCount(1)
+  expect(await page.locator('details.acc-roles').evaluate(e => (e as HTMLDetailsElement).open)).toBe(false)
+  expect(await pressedAt(page, at.x, at.y, '.acc-tap'), 'his name came under the finger').toBe(true)
+})
+
+/* WHAT STOOD BESIDE THE FIRST PRESS, UNMOVED, IS PRESSED AS EVER (the code read of 29 Dec 26; ui/stoodthere.ts), in the places the browser gives */
+test('a quick press on the control beside the first, which has not moved, is heard: "Cancel" by "Add person", a jump by a jump, a name by a name', async ({ page }) => {
+  await page.setViewportSize({ width: 1536, height: 864 })
+  await login(page)
+  await users(page)
+  /* two presses at once, one on each side of the edge the two controls face each other over */
+  const twoPresses = async (first: string, second: string, side: 'right' | 'below' | 'above') => {
+    const [a, b] = [(await page.locator(first).first().boundingBox())!, (await page.locator(second).first().boundingBox())!]
+    const at = side === 'right' ? [[a.x + a.width - 4, a.y + a.height / 2], [b.x + 4, a.y + a.height / 2]]
+      : side === 'below' ? [[a.x + 60, a.y + a.height - 3], [a.x + 60, b.y + 3]] : [[a.x + 60, a.y + 1], [a.x + 60, b.y + b.height - 1]]
+    expect(Math.abs(at[1]![0]! - at[0]![0]!) + Math.abs(at[1]![1]! - at[0]![1]!), 'premise: as near as the two halves of a double press').toBeLessThan(24)
+    await page.mouse.click(at[0]![0]!, at[0]![1]!); await page.mouse.click(at[1]![0]!, at[1]![1]!)
+  }
+  await page.click('#accAddOpen')
+  await page.fill('#accAddCs', 'Nova'); await page.selectOption('#accAddSeat', 'RCP'); await page.selectOption('#accAddCat', 'C')
+  await twoPresses('#accAdd', '#accAddCancel', 'right')
+  await expect(page.locator('#accList .acc-name', { hasText: 'Nova' })).toHaveCount(1)
+  await expect(page.locator('#accAddBlock')).toHaveCount(0)
+  await page.waitForTimeout(700)
+
+  await page.evaluate(() => { (window as any).__jumps = []; document.addEventListener('click', e => { const j = (e.target as Element).closest<HTMLElement>('[data-jump]'); if (j) (window as any).__jumps.push(j.dataset.jump) }, true) })
+  await twoPresses('.adm-jump[data-jump="people"]', '.adm-jump[data-jump="others"]', 'below')
+  expect(await page.evaluate(() => (window as any).__jumps)).toEqual(['people', 'others'])
+  await page.waitForTimeout(1200)
+
+  await page.evaluate(() => window.scrollTo(0, 0))
+  const [upper, lower] = await page.locator('#accList .acc-row').evaluateAll(r => [2, 3].map(i => (r[i] as HTMLElement).dataset.person!))
+  const tap = (pid: string) => `#accList .acc-row[data-person="${pid}"] .acc-tap`
+  await page.click(tap(lower!))
+  await expect(page.locator('#accList .od-row-on')).toHaveAttribute('data-person', lower!)
+  await page.waitForTimeout(700)
+  await twoPresses(tap(lower!), tap(upper!), 'above')
+  await expect(page.locator('#accList .od-row-on')).toHaveAttribute('data-person', upper!)
+})
+
+/* D672'S READING 6 — "in view" is WHOLLY on screen — on Users itself; a refused request put back; an archived man's name (chat 644, 29 Dec 26) */
+const topBar = (page: Page, word: string) => page.locator(`.topbar button[aria-label="${word}"]`).click()
+const wholeOn = (page: Page, sel: string) => page.locator(sel).first().evaluate(r => {
+  const b = r.getBoundingClientRect(), pin = document.querySelector('#accTop input')!.getBoundingClientRect()
+  return b.bottom <= window.innerHeight + 1 && b.top >= Math.max(pin.bottom, document.querySelector('.topbar')!.getBoundingClientRect().bottom) - 1
+})
+for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const) {
+  test(`D672: the changed man half hidden at the foot is brought wholly on screen, by the least movement (${tag})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    const last = page.locator('#accList .acc-row').last(), pid = await last.getAttribute('data-person')
+    await last.locator('.acc-tap').click()
+    await page.fill('#accGiveName', 'last.man@mail')
+    await page.click('#accGive')
+    const his = `#accList .acc-row[data-person="${pid}"]`
+    await expect(page.locator(his + ' .acc-sub')).toContainText('last.man@mail')
+    /* half his row under the foot */
+    await page.evaluate(q => { const b = document.querySelector(q)!.getBoundingClientRect(); window.scrollBy(0, b.top + b.height / 2 - window.innerHeight) }, his)
+    expect(await wholeOn(page, his), 'premise: half hidden').toBe(false)
+    const y = await page.evaluate(() => window.scrollY), tall = await page.locator(his).evaluate(e => e.getBoundingClientRect().height)
+    await topBar(page, 'Undo')
+    await expect(page.locator(his + ' .acc-sub')).toContainText('no sign-in')
+    await expect.poll(() => wholeOn(page, his)).toBe(true)
+    const moved = await page.evaluate(() => window.scrollY) - y
+    expect(moved).toBeGreaterThan(0)
+    expect(moved, 'no further than it takes').toBeLessThanOrEqual(tall)
+  })
+  test(`D672: a refused request put back out of sight is brought on screen; its Redo moves nothing (${tag})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await asksForAccess(page, 'Fitter')
+    await login(page)
+    await users(page)
+    await page.click('#admWaiting [data-decline]')
+    await expect(page.locator('#admWaiting')).toHaveCount(0)
+    await page.evaluate(() => window.scrollTo(0, 1500))
+    await topBar(page, 'Undo')
+    const his = '#admWaiting [data-req]'
+    await expect(page.locator(his)).toHaveCount(1)
+    await expect.poll(() => wholeOn(page, his)).toBe(true)
+    await expect(page.locator('#page-admin .acc-ring')).toHaveCount(0)
+    /* wholly on screen: the Redo, and the Undo after it, leave the page where it is */
+    const y = await page.evaluate(() => window.scrollY)
+    await topBar(page, 'Redo')
+    await expect(page.locator(his)).toHaveCount(0)
+    await topBar(page, 'Undo')
+    await expect(page.locator(his)).toHaveCount(1)
+    await page.waitForTimeout(200)
+    expect(await page.evaluate(() => window.scrollY)).toBe(y)
+  })
+  test(`D672: an archived man's name taken back lands at his row in the Archived list, not on Quals (${tag})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    await page.locator('#accList [data-person="rocky"] .acc-tap').click()
+    await page.click('#accEdArchive')
+    await page.click('#accArchToggle')
+    await page.locator('#accArchList [data-person="rocky"] .acc-tap').click()
+    await page.fill('#accArCs', 'Hx')
+    await page.click('#accArSave')
+    const his = '#accArchList .acc-row[data-person="rocky"]'
+    await expect(page.locator(his + ' .acc-name')).toHaveText('Hx')
+    /* pressed on Users itself, the list at its top */
+    await page.evaluate(() => window.scrollTo(0, 0))
+    await topBar(page, 'Undo')
+    await page.waitForFunction(() => !document.querySelector('#accArchList .acc-row[data-person="rocky"] .acc-name')?.textContent?.includes('Hx'))
+    expect(await page.evaluate(() => (window as any).CURPAGE)).toBe('admin')
+    await expect.poll(() => wholeOn(page, his)).toBe(true)
+    await expect(page.locator('#page-admin .acc-ring')).toHaveCount(0)
+    /* …and from another page */
+    await page.evaluate(() => (window as any).go('editsched'))
+    await page.waitForFunction(() => (window as any).CURPAGE === 'editsched')
+    await topBar(page, 'Redo')
+    await page.waitForFunction(() => (window as any).CURPAGE === 'admin')
+    await expect(page.locator(his)).toHaveClass(/acc-ring/)
+    await expect(page.locator(his + ' .acc-name')).toHaveText('Hx')
+    expect(await wholeOn(page, his)).toBe(true)
+  })
+}
+/* THE FILTER'S OPEN PANEL SHUT BY A PRESS THAT SENDS NO CLICK (29 Dec 26, D4597): his own greyed name just under the panel's foot pressed, then quickly the
+   name above it that the panel covered: not opened; the same press made slowly opens it. jsdom has no layout: here the names stand where they stand
+   (ui/stoodthere.ts; the rest: ui/users-filter-closing.test.tsx) */
+for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const) {
+  test(`Admin → Users: a greyed name beside the Filter's open panel, then quickly the name it covered: not opened (${tag})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    /* the panel's foot brought to 1 px above his greyed name; a press on that name, and one 3 px inside the foot of the name above */
+    const spots = async () => {
+      await page.evaluate(() => [...document.querySelectorAll<HTMLButtonElement>('#accList .acc-tap')].find(b => b.disabled)!.scrollIntoView({ block: 'center' }))
+      await page.click('#accFilter')
+      await page.waitForSelector('#accFilterPanel')
+      const read = () => page.evaluate(() => {
+        const all = [...document.querySelectorAll<HTMLButtonElement>('#accList .acc-tap')], i = all.findIndex(b => b.disabled)
+        const p = document.querySelector('#accFilterPanel')!.getBoundingClientRect(), a = all[i]!.getBoundingClientRect(), b = all[i - 1]!.getBoundingClientRect()
+        const s = { off: a.top - p.bottom, x: Math.max(p.left, b.left) + 30, y1: a.top + 2, y2: b.bottom - 3 }
+        return { ...s, covered: !!document.elementFromPoint(s.x, s.y2)?.closest('#accFilterPanel') }
+      })
+      await expect.poll(async () => { const s = await read(); if (Math.abs(s.off - 1) > 1) await page.evaluate(d => window.scrollBy(0, d), s.off - 1); return Math.abs((await read()).off - 1) <= 1 }).toBe(true)
+      const s = await read()
+      expect(s.covered, 'premise: behind the panel').toBe(true)
+      expect(s.y1 - s.y2, 'premise: near enough to be one double press').toBeLessThan(24)
+      return s
+    }
+    const open = page.locator('#page-admin .acc-row.od-row-on')
+    let s = await spots()
+    await page.mouse.click(s.x, s.y1); await page.mouse.click(s.x, s.y2)
+    await expect(page.locator('#accFilterPanel')).toHaveCount(0)
+    await page.waitForTimeout(700)
+    await expect(open).toHaveCount(0)
+    s = await spots()
+    await page.mouse.click(s.x, s.y1); await page.waitForTimeout(700); await page.mouse.click(s.x, s.y2)
+    await expect(open).toHaveCount(1)
+    /* HIS D4812 (30 Dec 26): the panel open, a press beside it only closes it, the top bar too (once alone: `nothing` came of it); the same spot
+       pressed again at once presses nothing, and half a second on it is his own */
+    const beside = async (sel: string, nothing: () => Promise<void>) => {
+      const b = (await page.locator(sel).boundingBox())!, at = [b.x + 12, b.y + b.height / 2] as const
+      for (const times of [1, 2]) {
+        await page.click('#accFilter'); await page.waitForSelector('#accFilterPanel')
+        for (let i = 0; i < times; i++) await page.mouse.click(...at)
+        await expect(page.locator('#accFilterPanel')).toHaveCount(0)
+        await page.waitForTimeout(700); await nothing()
+      }
+      return at
+    }
+    await page.evaluate(() => { document.querySelector<HTMLElement>('#accEdCancel')?.click(); window.scrollTo(0, 0) }); await page.waitForTimeout(700)
+    const keys = () => page.evaluate(() => document.activeElement?.id)
+    const find = await beside('#accFind', async () => { expect(await keys(), 'the search box takes no keys').not.toBe('accFind') })
+    await page.mouse.click(...find); expect(await keys(), 'pressed itself, it does').toBe('accFind')
+    await page.waitForTimeout(700)
+    const list = page.locator('[data-testid="bell-list"]')
+    const bell = await beside('#notifyBell', () => expect(list, 'the bell, in the top bar').toHaveCount(0))
+    await page.mouse.click(...bell); await expect(list).toHaveCount(1)
+  })
+}
