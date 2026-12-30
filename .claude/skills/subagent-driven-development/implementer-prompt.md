@@ -34,7 +34,10 @@ Subagent (general-purpose):
 
     Once you're clear on requirements:
     1. Implement exactly what the task specifies
-    2. Write tests (following TDD if task says to)
+    2. Write tests (following TDD if task says to). For a bug fix the tests come
+       first: the bug and each nearby case the brief lists, each seen to fail or
+       reported as already right. Then make the simplest complete fix, never the
+       smallest change (D4870)
     3. Verify implementation works
     4. Commit your work
     5. Self-review (see below)
@@ -125,8 +128,8 @@ Subagent (general-purpose):
     you — your report is the test evidence. Then reply with the same short
     status contract as your first report.
 
-    If a fault you were sent to fix is still there after your fix (its test
-    still shows it), stop. Do not try a second fix. Report BLOCKED with what
+    If a fault you were sent to fix is still there after your fix (its test,
+    or a nearby case's, still shows it), stop. Do not try a second fix. Report BLOCKED with what
     you tried and what the evidence shows (D4340).
 
     ## Report Format

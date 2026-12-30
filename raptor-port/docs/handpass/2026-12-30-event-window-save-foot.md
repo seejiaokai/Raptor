@@ -114,7 +114,7 @@ Finds counted apart: the Opus 4 (2 tests missing, 1 known, 1 ruled and in anothe
 | S5 | both | "Edit presets" and "‹" are one button to the page's drawing, so a second tap slipping on to "‹" goes back | with S1 |
 | S6 | both | the D2030 test pressed no preset; the narrower test read before the next frame | both tightened, passing |
 
-**Round 3, the redesign alone,** on `2cc5fc22e3`, blind: a fresh Opus (`D:/raptor-work/678/readers/report-opus3.md`) and a fresh Astra (`report-astra3.md` beside it). The redesign fell short on other roads (a note saved as a public holiday). **So S1 to S4 are taken out of this change:** the event window's pick is again word for word the live version's, no better and no worse, and the fault is a job of its own, [EVENT-PICKED-PRESET], for two fresh designs (D4597). S5's keys stay, S6's tests too.
+**Round 3, the redesign alone,** on `2cc5fc22e3`, blind: a fresh Opus (`D:/raptor-work/678/readers/report-opus3.md`) and a fresh Astra (`report-astra3.md` beside it). The redesign fell short on other roads (a note saved as a public holiday). **So S1 to S4 are taken out of this change:** the event window's pick is again word for word the live version's, no better and no worse, and the fault is a job of its own, [EVENT-PICKED-PRESET], the first bug of his trial (D4870). S5's keys stay, S6's tests too.
 
 Astra's round 3, blind, met the same (four finds, all the picked preset) and one that stays: "Edit presets" pressed with Enter left the keys on nothing, the two keys of S5 the cause. **Mended,** red first: they go to "‹", and back to "Edit presets". `eventfoot-leavewar.spec.ts` 29 passed.
 
@@ -132,6 +132,6 @@ Round 4: no fault that loses work, saves or deletes; one small one, met by both:
 - **Two people at once:** the app has no shared store today.
 
 ## 10. Gates
-On this PC, on the final code: `eventfoot-leavewar.spec.ts` 29 passed, 11 for the other size skipped; `calendar-keys.spec.ts` 19 on the joined code; `eventsheet-presets.test.tsx` 33; the code check no new finding; the build clean. GitHub: the quick check of each push green; the full check is the pull request's own, read before his look.
+On this PC, on the final code: `eventfoot-leavewar.spec.ts` 29 passed, 11 for the other size skipped; `calendar-keys.spec.ts` 19 on the joined code; `eventsheet-presets.test.tsx` 33; the code check no new finding; the build clean. GitHub: the quick check of each push green, the full check green on `c20b12b61c`. Then `main` in again (1105, 1115): the browser file 29 passed once more, the build clean; the full check of that push is the pull request's own, read before his look.
 
 `Walk: docs/handpass/2026-12-30-event-window-save-foot.md · 2,410 pictures (e 832, f 631, g 502, h 445) · 7 rows of the roll-call · 29 scenarios · MISSING: none in the change left open; four small windows not opened under "Not saved" (§9); the older ones filed`

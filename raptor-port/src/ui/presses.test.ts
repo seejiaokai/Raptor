@@ -325,6 +325,35 @@ describe('a press that makes no click is never given a later one\'s (both blind 
   })
 })
 
+/* a pen that hovers keeps one number and, on a computer, clicks though its down was refused; a greyed control sends no click, so the tap on it waits still
+   (30 Dec 26: that click was given to that tap, and let by) */
+describe('a pen’s press the app ate takes the pen’s older ones with it', () => {
+  const PEN = { kind: 'pen' }
+  const send = (id: number, kind = 'pen') => {
+    const e = at(new PointerEvent('click', { ...base, detail: 1, clientX: 10, clientY: 10, pointerId: id, pointerType: kind }), clock)
+    return { stopped: !document.body.dispatchEvent(e), n: pressOf(e)?.n }
+  }
+  it('its click reaches nothing, whichever of them it is given (refused, each of them)', () => {
+    tap(7, 10, PEN); clock += 100; heard('pointerdown', 7, 10, PEN); ate(pressNow()!); heard('pointerup', 7, 10, PEN)
+    expect(send(7).stopped).toBe(true)
+  })
+  it('where it made no click, the pen’s next press, 0.3 s on, is heard as its own (the older are owed none)', () => {
+    tap(7, 10, PEN); clock += 100; heard('pointerdown', 7, 10, PEN); ate(pressNow()!); heard('pointerup', 7, 10, PEN)
+    clock += 300; tap(7, 10, PEN)
+    expect(send(7)).toEqual({ stopped: false, n: pressCount() })
+  })
+  it('and only that pen’s: another’s, a finger’s, and the pen’s own next one are heard', () => {
+    tap(8, 10, PEN); const other = pressCount(); tap(3); const finger = pressCount()
+    heard('pointerdown', 7, 10, PEN); ate(pressNow()!); heard('pointerup', 7, 10, PEN); clock += 50
+    expect([send(8), send(3, 'touch')]).toEqual([{ stopped: false, n: other }, { stopped: false, n: finger }])
+    send(7); clock += 900; tap(7, 10, PEN); expect(send(7)).toEqual({ stopped: false, n: pressCount() })
+  })
+  it.each([['pen', 'touch'], ['touch', 'pen']])('nor one of another kind that has its very number: a %s’s tap before a %s’s eaten press is heard', (older, eaten) => {
+    tap(7, 10, { kind: older }); const its = pressCount(); heard('pointerdown', 7, 10, { kind: eaten }); ate(pressNow()!); heard('pointerup', 7, 10, { kind: eaten })
+    expect(send(7, older)).toEqual({ stopped: false, n: its })
+  })
+})
+
 describe('a mouse and a finger', () => {
   it('a mouse\'s click between a finger\'s lift and its click is the mouse\'s own', () => {
     tap(3); tap(1, 10, { kind: 'mouse' })
