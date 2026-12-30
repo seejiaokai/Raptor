@@ -104,8 +104,7 @@ When-needed guide: §The rules diet and §Recording or changing a ruling.
 ### A fault he finds, and the closing report
 - A fault he finds that a walk missed: the same day, as `.claude/rules/bug-check.md` §A fault he finds that the walk missed says. Any fault or finding that can cause harm only in parts of the web build that go at the move to the database on Microsoft's platform: no fix, no check, marked accepted with its reason where it is recorded. Still fix what would cause harm after the move [D4057, D4182].
 - Every closing report must say plainly under `Not checked:` what was not tested or looked at and why. The following are the agent's readings. Name gaps a person could meet. Leave out unrelated gaps. If none remain, say so and name what was covered. Claim only what the checks show [D4301].
-- A closing report's printed check is short, only what he can act on. It shows only when the report says a job is ready for his look or live, never on a progress message. Not built, today's print stands: [PRINT-RULES-OPENED] [D4861, D4643, D4647, D4301].
-- That shorter print's lines: live or not; GitHub's checks; if a separate helper checked the plan against his rulings, and after how many lines of code; which rule pages and sections the job called for were opened or not, by the record of files opened, not the chat's word; that the rest is the chat's word. Job titles only for several jobs; "This PC" only if work could be lost. The chat's own lines stay [D4861].
+- A closing report's printed check is short, only what he can act on. It shows only when the report says a job is ready for his look or live, never on a progress message. Not built, today's print stands: [PRINT-RULES-OPENED]; its lines: §Readers and checks [D4861, D4643, D4647, D4301].
 
 ## Secrets and the repo
 
