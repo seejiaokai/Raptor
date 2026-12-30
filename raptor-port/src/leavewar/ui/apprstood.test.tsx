@@ -11,6 +11,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { signInAs, useMsqWorld } from '../../test-support/msq-world'
 import { resetAnswerTwin } from '../../ui/AskCard'
 import { resetPresses } from '../../ui/presses'
+import { toast } from '../../ui/toast'
 import { globalUndo } from '../../undo'
 import { _timelineEntries } from '../../undo/timeline'
 import { setPage } from '../../state/view'
@@ -163,6 +164,34 @@ describe('a line decides only once it has stood where it stands, for the split s
     const was = now()
     tap(approve(0), t, 505); expect(now(), 'under the Undo that has gone').toEqual(was)
     tap(approve(0), t, 300); expect(lines(), 'elsewhere').toHaveLength(2)
+  })
+})
+
+/* THE NOTE GOES BY ITSELF AND UNCOVERS WHAT STOOD UNDER IT (30 Dec 26; pressed on a phone, every time: he reaches for its Undo as its six seconds end, and his finger
+   lands a moment after it has gone: the line under it was refused). Nothing moved, but he could not have seen that button, nor aimed at it (D4036) */
+describe('the note "Approved … Undo" goes with no press of his', () => {
+  const covered = () => {
+    open(); go(1000); tap(approve(2)); expect(id('appr-note')).toBeTruthy()
+    /* the note lies over the second line's Approve; the first line's stands clear of it */
+    const lay = vi.mocked(HTMLElement.prototype.getBoundingClientRect).getMockImplementation()!
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) {
+      if (this.matches('.appr-note')) return new DOMRect(0, 182, 400, 44)
+      return this.closest('.appr-line') && this.matches('.appr-ok') ? new DOMRect(300, lay.call(this.closest('.appr-line')!).top + 12, 60, 36) : lay.call(this)
+    })
+    go(1000); act(() => { window.dispatchEvent(new Event('resize')) }); go(1000)
+    act(() => toast('something else', 'ok')); expect(maybe('appr-note'), 'gone').toBeNull()
+    /* (by the page's own order: whichever of the lines lies under it) */
+    const at = [...document.querySelectorAll<HTMLElement>('.appr-line .appr-ok')], under = at.find(b => { const r = b.getBoundingClientRect(); return r.top < 226 && r.bottom > 182 })!, clear = at.find(b => b.getBoundingClientRect().bottom < 182)!
+    return { under, clear }
+  }
+  it('a tap 0.1 s later on the button it had covered decides nothing; one at 0.7 s is his own', () => {
+    const { under } = covered(), was = document.querySelectorAll('.appr-line').length
+    go(100); tap(under, t, 204); expect(document.querySelectorAll('.appr-line')).toHaveLength(was)
+    go(600); tap(under, t, 204); expect(document.querySelectorAll('.appr-line')).toHaveLength(was - 1)
+  })
+  it('…and a button that stood clear of it is his at once (D262)', () => {
+    const { clear } = covered(), was = document.querySelectorAll('.appr-line').length
+    go(100); tap(clear, t, 140); expect(document.querySelectorAll('.appr-line')).toHaveLength(was - 1)
   })
 })
 

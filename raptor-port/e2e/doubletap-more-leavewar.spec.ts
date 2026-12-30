@@ -756,6 +756,28 @@ test.describe('what is kept after a second quick tap', () => {
     expect(await lines(page), 'kept: that one alone').toEqual(left)
   })
 
+  /* THE NOTE "Approved … Undo" GONE BY ITS CLOCK (30 Dec 26, on a phone every time: he reaches for Undo as the six seconds end, and his finger lands a moment after the
+     note has gone, on a line's Refuse it had covered). And a finger already held on Undo as it goes ends on nothing (leavewar/ui/apprnote.ts) */
+  for (const held of [false, true]) test(`the note after a decision goes by its clock, ${held ? 'a finger held on its Undo, then lifted' : 'and a finger lands where its Undo was 0.1 s later'}: the line under it is not decided (D4036)`, async ({ page }) => {
+    await approvals(page)
+    const note = page.locator(T('appr-note')), cdp = await page.context().newCDPSession(page)
+    const down = (q: { x: number; y: number }) => cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [q] }), up = () => cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await page.locator(`${T('approvals-page')} .appr-ok`).first().tap(); await expect(note).toBeVisible(); await page.waitForTimeout(400)
+    /* the page scrolled until a line's button stands under the note's Undo */
+    const u = await centre(page, T('appr-note-undo'))
+    const under = () => page.evaluate(({ x, y }) => document.elementsFromPoint(x, y).some(e => e.closest('.appr-ok, .appr-no')), u)
+    for (let i = 0; i < 60 && !await under(); i++) { await page.evaluate(() => window.scrollBy(0, 9)); await page.waitForTimeout(20) }
+    expect(await under(), 'the premise: a line\'s button under Undo').toBe(true)
+    const was = await lines(page)
+    if (held) { await down(u); await expect(note).toHaveCount(0, { timeout: 9000 }) }
+    else { await expect(note).toHaveCount(0, { timeout: 9000 }); await page.waitForTimeout(100); await down(u) }
+    await page.waitForTimeout(50); await up(); await page.waitForTimeout(500)
+    expect(await lines(page), 'nothing decided').toEqual(was)
+    expect(await at(page, u, '.appr-ok, .appr-no'), 'the button stands under the finger now').toBe(true)
+    await page.waitForTimeout(700); await page.touchscreen.tap(u.x, u.y)
+    await expect.poll(async () => (await lines(page)).length, { message: 'a later tap there is his own' }).toBe(was.length - 1)
+  })
+
   /* THE DOCUMENT VIEWER, CLOSED BY A TAP ON ITS DARK SURROUND (two readers, 30 Dec 26; D4795: "every window closed over Approvals"). On a wide touch screen it is narrower
      than the list. The file is one really attached to a bid, and a line's own paperclip opens it */
   for (const gap of [150, 300]) test(`a request's document, opened from its line's paperclip on a wide touch screen, closed by a tap beside it on a line's Approve, tapped again ${gap} ms on: no leave is approved (D4795)`, async ({ page }) => {

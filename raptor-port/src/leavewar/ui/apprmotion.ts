@@ -17,6 +17,8 @@
 //   drawn: a shorter list may be brought down by the browser in a later turn, and that scroll is no coast of his.
 // - ANOTHER LIST (another period or squadron, New, All, a month, other dates; the page come back from behind the grid): none of its lines has stood,
 //   where they lie or not (his D4796, D4798: "every line").
+// - WHAT THE NOTE HAD COVERED (`under`): it goes by its clock, and a finger reaching for its Undo lands on a line's button that stood there unseen. That button has
+//   not stood in sight, so it waits the same time; the rest of its line, and a button that stood clear of the note, do not.
 // What did not move is his at once (D262): the lines above one he decides, a line after his own scroll or after the lit chip is pressed again, which leaves the list.
 //
 // A PRESS IS AS OLD AS HIS FINGER (29 Dec 26). A busy page hears a second tap late, and took it for a new one: "Approve all" tapped twice approved every
@@ -64,6 +66,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
   const focus = useRef<Focus | null>(null)
   const last = useRef<Spot | null>(null)
   const clickMade = useRef(0)   // when he made the click now being heard, on the clock of the day
+  const under = useRef<DOMRect | null>(null)   // where the note stood when last looked at
   const animations = useRef(new Map<HTMLElement, Animation>())
   const previous = useRef({ period, shown, filter, picking })
   usePicture(shown)
@@ -83,6 +86,12 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     const box = el.querySelector('.appr-scroll'), wx = window.scrollX || 0, wy = window.scrollY || 0
     const { own, page: by } = whose.current, his = own && !by
     whose.current = { own: false, page: null }
+    const note = el.querySelector('.appr-note'), had = note ? null : under.current
+    under.current = note ? note.getBoundingClientRect() : null
+    if (had) for (const b of el.querySelectorAll(':is(' + ROW + ') button')) {
+      const r = b.getBoundingClientRect()
+      if (r.top < had.bottom && r.bottom > had.top && r.left < had.right && r.right > had.left) protect(b)
+    }
     const reduced = !slide || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     for (const it of el.querySelectorAll<HTMLElement>(STANDS)) {
       const r = it.getBoundingClientRect(), boxed = !!box && box.contains(it)
