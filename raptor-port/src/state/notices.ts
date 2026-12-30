@@ -558,9 +558,11 @@ const once = <T>(fn: () => T): (() => T) => { let got: { v: T } | null = null; r
 export interface ReaderOil { before: boolean; bare: boolean; now: boolean; unmarked: boolean; kept: boolean }
 /** what a change did to an input's OIL: for all its readers alike — the answer to tell and whether a Yes ended (oilTold), nobody it held
  *  is left in it, a day it asks about waits for its answer — and `of` one reader: a person named in it, his own; '' whoever filed it,
- *  in it or not: anybody's, ALL AVAIL's too (his D4766, and its reading on the filer). `none` — this person is in it now, by name or behind
- *  its ALL AVAIL, and it earns him nothing on any day of it */
-export interface OilFacts { told: () => ReturnType<typeof oilTold>; gone: () => boolean; waits: () => boolean; none: (who: string) => boolean; of: (who: string) => ReaderOil }
+ *  in it or not: anybody's, ALL AVAIL's too (his D4766, and its reading on the filer). WHOEVER FILED IT IS IN IT by name or behind its ALL
+ *  AVAIL alike, and three ask after him so (31 Dec 26, the sheet's finds 32 and 33: weighed only where he was named, his own ending was
+ *  lost behind ALL AVAIL): `of` with `filer`, his own OIL; `within`, he is in it before and after; `none`, he is in it now and it earns
+ *  him nothing on any day of it */
+export interface OilFacts { told: () => ReturnType<typeof oilTold>; gone: () => boolean; waits: () => boolean; none: (who: string) => boolean; within: (who: string) => boolean; of: (who: string, filer?: boolean) => ReaderOil }
 /** WHAT A CHANGE DID TO AN INPUT'S OIL, worked out once for all its bell lines and only as they ask (30 Dec 26: five bodies had each
  *  asked it by their own kind of change, of the world after the save). `was` — the world before (state/sched-commit.ts tellBegin): the
  *  input before is always asked in it. `given` — the days this save answered (noteOilGiven).
@@ -572,15 +574,17 @@ export function oilFacts(b: any, a: any, was?: OilWorld, given?: ReadonlySet<str
   const then = side(b, was), now = side(a), gone = once(() => noneRemain(b, idsOf(a)))
   const kept = (d: string): boolean => said(b, d) !== null && said(b, d) === said(a, d) && !given?.has(d) && !gone()
   const seen = new Map<string, ReaderOil>()
-  const of = (who: string): ReaderOil => {
-    const had = seen.get(who)
+  const of = (who: string, filer = false): ReaderOil => {
+    const key = `${filer ? 'filer ' : ''}${who}`, had = seen.get(key)
     if (had) return had
-    const whose = who || undefined, bare = then().some(x => x.earns(whose)), days = now().filter(x => x.earns(whose)), unmarked = days.length > 0 && !oilSilent({ ...a, info: false })
+    const his = (x: { earns: ReturnType<typeof inputEarners> }): boolean => (filer ? x.earns.own(who) === true : x.earns(who || undefined))
+    const bare = then().some(his), days = now().filter(his), unmarked = days.length > 0 && !oilSilent({ ...a, info: false })
     const r = { before: bare && !oilSilent(b), bare, now: unmarked && !a.info, unmarked, kept: unmarked && !a.info && days.some(x => kept(x.iso)) }
-    seen.set(who, r)
+    seen.set(key, r)
     return r
   }
   return { told: once(() => oilTold(b, a, given)), gone, waits: () => !oilSilent(a) && now().some(x => said(a, x.iso) === null), of,
+    within: who => [then, now].every(side => side().some(x => x.earns.own(who) !== null)),
     none: who => { const own = now().map(x => x.earns.own(who)); return own.includes(false) && !own.includes(true) } }
 }
 const ofOil = (p: NoticePart): boolean => p.k === 'oil' || p.k === 'info' || ((p.k === 'uncx' || p.k === 'on' || p.k === 'unav' || p.k === 'when') && !!p.oil) || ((p.k === 'kind' || p.k === 'when') && !!p.noil)
@@ -622,10 +626,10 @@ const against = (say: NoticePart, told?: NoticePart): boolean => told?.k === 'oi
  *    own (D4769: a line that lets someone think he earns is mended).
  *  ONLY THE INFO MARK STOPS IT: the cancel off, put back or filed says that. */
 export function oilSay(out: readonly NoticePart[], b: any, a: any, f: OilFacts, him: string, filed: boolean, open = OIL_OPEN): NoticePart | OilUntold | null {
-  const { part, noil } = f.told(), own = filed ? '' : him, readers = filed && holds(b, him) && holds(a, him) ? [own, him] : [own]
+  const { part, noil } = f.told(), own = filed ? '' : him, at = (who: string): ReaderOil => f.of(who, filed && who === him)
   const partOf = <K extends NoticePart['k']>(k: K) => out.find((p): p is Extract<NoticePart, { k: K }> => p.k === k)
   const when = partOf('when'), moved = daysMoved(b, a)
-  const ended = (who: string): boolean => f.of(who).before && !f.of(who).now, back = (who: string): boolean => !f.of(who).before && f.of(who).now
+  const ended = (who: string): boolean => at(who).before && !at(who).now, back = (who: string): boolean => !at(who).before && at(who).now
   /* its place goes by what changed, never by whether the new kind can earn */
   const none = (): NoticePart | OilUntold => {
     const on = moved && oilAsks(a.type) ? when : partOf('kind') ?? when
@@ -637,7 +641,7 @@ export function oilSay(out: readonly NoticePart[], b: any, a: any, f: OilFacts, 
   if (a.cx || a.acc === 'r') return 'off'
   if (!ownOil(b, a)) return 'people'
   /* whoever filed it, in it himself now, by name or behind its ALL AVAIL, and it earns him none: the line would tell him he earns (30 Dec 26, the sheet's find 30) */
-  const himself = (): boolean => filed && f.none(him)
+  const himself = (): boolean => filed && f.none(him), readers = filed && f.within(him) ? [own, him] : [own]
   if (readers.some(ended)) {
     if (a.info) return { k: 'info', on: true }
     return part?.v === 'n' ? 'no' : f.waits() ? 'waits' : none()
@@ -650,7 +654,7 @@ export function oilSay(out: readonly NoticePart[], b: any, a: any, f: OilFacts, 
   if (!readers.some(back)) return null
   if (himself()) return 'himself'
   if (f.gone()) return 'replaced'
-  if (!readers.some(who => back(who) && (f.of(who).kept || (!open.keptYesOnly && !!part && part.v !== 'y')))) return part ? 'given' : f.waits() ? 'waits' : 'people'
+  if (!readers.some(who => back(who) && (at(who).kept || (!open.keptYesOnly && !!part && part.v !== 'y')))) return part ? 'given' : f.waits() ? 'waits' : 'people'
   if (!when || !moved) return 'people'
   when.oil = 'again'
   return when

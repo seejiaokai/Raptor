@@ -132,8 +132,9 @@ function judge(by: string, was: Side, now: Side, keeps: readonly string[], quiet
     if (!isFiler && !both) { if (/OIL/.test(line)) say('put in or taken off, and told of the OIL'); continue }
     if (quiet) { if (/OIL/.test(line)) say('an answer nobody is to be told of'); continue }
     if (!!a.cx || a.acc === 'r') { if (/OIL/.test(line)) say('cancelled or off the programme, and told of the OIL'); continue }
-    /* whoever filed it goes by anybody's; for a new date or kind by his own too, where he is named before and after */
-    const own = isFiler ? '' : p, readers = isFiler && both && (moved || retyped) ? [own, p] : [own]
+    /* whoever filed it goes by anybody's; for a new date or kind by his own too, where he is in it before and after, by name or behind its ALL AVAIL (D4769) */
+    const within = (before.includes(p) || was.crowd.has(p)) && (after.includes(p) || now.crowd.has(p))
+    const own = isFiler ? '' : p, readers = isFiler && within && (moved || retyped) ? [own, p] : [own]
     const comes = (w: string): boolean => !earns(was.credit, w) && earns(now.credit, w)
     const ended = readers.some(w => earns(was.credit, w) && !earns(now.credit, w)), back = readers.some(comes)
     if (answer !== news.length > 0) say(answer ? 'an answer told, and none was given' : `an answer given for ${news.join()} is not told`)

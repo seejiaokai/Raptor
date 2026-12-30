@@ -47,7 +47,7 @@ function each(kind: Kind, fn: (m: Mix) => void): void {
           const oil = (n: number): ReaderOil => { const bare = !!(n & 1), unmarked = !!(n & 2) && asks && !cx1 && r1 !== 'r' && !(gone && noil), now = unmarked && !i1; return { bare, before: bare && !hushB, unmarked, now, kept: now && !!(n & 4) && !gone } }
           const read = (him: string, mine: ReaderOil, any: ReaderOil): void => {
             const filed = him !== HEX, own = filed ? any : mine
-            fn({ b, a, kind, moved, hours, who, part, noil, waits, him, filed, own, readers: him === RANGER && !gone ? [any, mine] : [own], facts: { told: () => ({ part, noil }), gone: () => gone, waits: () => waits, none: () => him === RANGER && !gone && !mine.now, of: w => (w === '' ? any : mine) } })
+            fn({ b, a, kind, moved, hours, who, part, noil, waits, him, filed, own, readers: him === RANGER && !gone ? [any, mine] : [own], facts: { told: () => ({ part, noil }), gone: () => gone, waits: () => waits, within: () => him === RANGER && !gone, none: () => him === RANGER && !gone && !mine.now, of: w => (w === '' ? any : mine) } })
           }
           for (let n = 0; n < 8; n++) {
             const x = oil(n)
