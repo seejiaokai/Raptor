@@ -11698,7 +11698,7 @@ screen:
   from inside a text box or under a question dialog. Both stacks clear when
   the chart changes (course/syllabus switch, Import) and on ✓ Save changes;
   a removed student's steps go with them. NOT undoable, deliberately: adding
-  / removing / renaming students, courses and syllabi, event details, Import
+  / removing / renaming students, courses and syllabi, event details (undoable in the event list once it is built: D4824, [TRK-EVENT-LIST]), Import
   — each asks first or has its own editor. Pins: `tracker.test.tsx` (the
   history's cases) and the smoke suite (a grade undone from the bar outside
   edit mode, the greyed ↷ after a chart change).
