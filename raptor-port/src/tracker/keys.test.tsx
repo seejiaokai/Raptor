@@ -50,6 +50,19 @@ it('holding Escape after dismissing a question leaves unsaved event words in pla
   expect(core.editId).toBeNull()
 })
 
+/* the one place in the Tracker where Enter held goes on (ui/escape.ts, data-enter-walks). Green before that rule too, and must stay so */
+it('Enter held in Find event goes round the matches, one further each time', () => {
+  const box = find('#hSearch') as HTMLInputElement
+  box.focus(); fireEvent.change(box, { target: { value: 'ST' } })
+  const n = core.searchHits.length
+  expect(n, 'the premise').toBeGreaterThan(3)
+  fireEvent.keyDown(box, { key: 'Enter' })
+  const seen = [core.searchAt]
+  for (let i = 0; i < n; i++) { fireEvent.keyDown(box, { key: 'Enter', repeat: true }); seen.push(core.searchAt) }
+  expect(seen).toEqual(Array.from({ length: n + 1 }, (_, i) => (i + 1) % n))
+  act(() => { core.clearSearch() }); box.blur()
+})
+
 const lines = () => document.querySelectorAll('#flowSvg .linehit').length
 function drawLine() {
   const n = lines()

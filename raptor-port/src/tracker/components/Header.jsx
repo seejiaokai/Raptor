@@ -184,6 +184,8 @@ function HeaderSearch() {
         <input id="hSearch" ref={input} placeholder="Find event…" aria-label="Find event" value={core.searchQ}
           role="combobox" aria-autocomplete="list" aria-expanded={showList} aria-controls="hSearchList"
           autoComplete="off"
+          /* held, Enter goes round the matches (ui/escape.ts) */
+          data-enter-walks="find"
           onFocus={() => setList(true)} onBlur={() => setList(false)}
           onChange={e => { setList(true); core.runSearch(e.target.value, false); }}
           onKeyDown={e => {

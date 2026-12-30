@@ -12,10 +12,12 @@ import { INPUTS } from '../../engine/inputs'
 import { initStore, lwHistInit, setRole } from '../state/store'
 import { setLwOnScreen } from '../state/screen'
 import { memoryBackend } from '../state/storage'
-import { atOneMoment, elevenCounters } from '../testkit'
+import { atOneMoment, elevenCounters, ownClock } from '../testkit'
 import { askLw } from './lwnav'
 import { Matrix } from './Matrix'
 
+/* the time between two taps is the test's own, never the machine's (testkit `ownClock`) */
+const { wait } = ownClock()
 const ISNAP = JSON.stringify(INPUTS)
 const CELL = 'cell-asics-2026-01-29'
 const picker = () => screen.queryByTestId('bid-picker')
@@ -94,11 +96,11 @@ describe('a double tap on another window\'s closing button ([LW-DOUBLETAP-OTHER-
     expect(screen.queryByTestId('event-sheet'), 'saved and closed').toBeNull()
     second('the event window\'s Save')
     /* past the moment, the saved event opened again through its box's Edit, and deleted by a finger */
-    await act(async () => { await new Promise(r => setTimeout(r, 650)) })
+    await wait(650)
     fireEvent.click(screen.getByTestId('event-0-2026-01-05'))
     fireEvent.click(screen.getByTestId('event-peek-edit'))
     expect(screen.getByTestId('event-sheet')).toBeTruthy()
-    await act(async () => { await new Promise(r => setTimeout(r, 650)) })
+    await wait(650)
     tap(screen.getByTestId('event-delete'))
     expect(screen.queryByTestId('event-sheet'), 'deleted and closed').toBeNull()
     second('the event window\'s Delete')
@@ -119,7 +121,7 @@ describe('a double tap on another window\'s closing button ([LW-DOUBLETAP-OTHER-
     try {
       tap(screen.getByTestId('event-apply'))
       expect(screen.queryByTestId('event-sheet'), 'saved and closed').toBeNull()
-    } finally { delete (performance as { now?: unknown }).now }
+    } finally { performance.now = real }
     second('the event window\'s Save, on a slow machine')
   })
 
@@ -131,7 +133,7 @@ describe('a double tap on another window\'s closing button ([LW-DOUBLETAP-OTHER-
     tap(screen.getByTestId('cform-close'))
     expect(screen.queryByTestId('counter-form')).toBeNull()
     second('the counter form\'s ✕')
-    await act(async () => { await new Promise(r => setTimeout(r, 650)) })
+    await wait(650)
     settings()
     fireEvent.click(screen.getByTestId('counter-add'))
     tap(screen.getByTestId('cform-cancel'))
@@ -233,7 +235,7 @@ describe('a double tap on another window\'s closing button ([LW-DOUBLETAP-OTHER-
     render(<Matrix />)
     settings()
     tap(screen.getByTestId('settings-close'))
-    await act(async () => { await new Promise(r => setTimeout(r, 650)) })
+    await wait(650)
     tap(screen.getByTestId(CELL))
     expect(picker()).toBeTruthy()
   })
@@ -295,7 +297,7 @@ describe('a window that went without a press arms nothing (the fix round, F1 and
   it('…and the same when the press inside was made more than 600 ms before the scroll', async () => {
     render(<Matrix />)
     tap(openBox())
-    await act(async () => { await new Promise(r => setTimeout(r, 650)) })
+    await wait(650)
     fireEvent.scroll(window)
     expect(screen.queryByTestId('event-peek')).toBeNull()
     opens('after an old press and a scroll')
@@ -452,7 +454,7 @@ describe('the Events list\'s ✕, then a first press on the bell', () => {
     }
     full(screen.getByTestId('events-close'), 7, 10)
     expect(screen.queryByTestId('events-sheet')).toBeNull()
-    if (ms) await act(async () => { await new Promise(r => setTimeout(r, ms)) })
+    if (ms) await wait(ms)
     full(bell, 8, x)
     expect(rang).toHaveBeenCalledTimes(1)
   })
