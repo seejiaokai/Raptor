@@ -1,64 +1,47 @@
-# [TRK-EVENTS-LIST-UNCHECKED]: Edit events refuses what Import refuses, before anything changes
+# [TRK-EVENTS-LIST-UNCHECKED]: one rule for what a readable chart is, asked at every door a chart comes in by
 
-30 Dec 26, written by Opus (chat 668). A fault that harms people now (a blank app), so it is fixed on its own (D490). High risk: saved data. Tier: WALK, two walkers. Nothing new on screen: each refusal uses words the app already says (D1625), in the window's own red line.
+30 Dec 26, chat 668. First written by Opus as a longer list of refusals in Edit events; read by Astra (STOP, the design) and a fresh Opus (four things to settle), each claim run by the host and true; redesigned by a fresh Fable (D4340), whose code and tests ran on its own copy. High risk: saved data. Tier: WALK, two walkers. Fixed on its own: it harms people now (D490). Nothing new on screen: only sentences the app already says (D1625).
 
-## 1. The fault
-`saveSylText` (`raptor-port/src/tracker/app/core.js`) checks an event's code and type only. One `"prereqs":["ST-01"]` typed as `"prereqs":"ST-01"` is taken, the window closes, and drawing the chart fails: with a student showing at once, else after ✓ Save changes and a reload, on every page, until the stored chart is mended by hand. The same door takes two events with one code (they share one mark), a prerequisite that is not text (the backup it makes cannot be imported), a circle, and a number the browser cannot keep exactly (the event gets another code, its marks go).
+## 1. The fault, and its cause
+Three doors let a chart's list of events in: Edit events (`saveSylText`), Import (`checkCharts`) and a stored chart being opened (`sylSource`). Each has its own partial test or none, while the drawing, the grading and the windows assume one shape. So today (each run on today's code):
+- Edit events: `"prereqs":["ST-01"]` typed as `"prereqs":"ST-01"` is taken, and the whole app is blank from then on. Edit events cannot be reached to mend it.
+- Import: a file whose event has no `prereqs`, or `null`, is taken, and the app is blank at each opening.
+- Edit events takes a prerequisite `"constructor"` (the drawing breaks); a label typed as `{}` (Find blanks the app) or as a number (Edit poke-ball's Save does nothing); one code twice (one shared mark); a circle; and a code with its quotes taken off that the browser respells (`1.10` → `1.1`), whose marks then go.
+- Two codes that differ only by a carriage return and a line feed share one ball's presses.
 
-## 2. What is built
-All in `saveSylText`, before `pushUndo()`; it already works on a parsed copy, so a refusal changes nothing: the chart, the store, ✓ Save changes, both Undo lists and the window with its text stay. In this order, the first that holds is told:
+## 2. The rule, said once
+In `raptor-port/src/tracker/app/fileFormat.js`: `eventFault` (one event), `chartFault` (the list), `openable` (a stored chart put right), `respeltNumbers` (bare numbers the browser gives back otherwise than typed). A sound chart is a list of records, each with a code: text, not empty, not one of the 12 words every browser table already carries (`constructor`, `toString`…); `prereqs` a list of codes, left out or `null` meaning none; `label` text if given; `type`, `num` and `seq` plain values; no code twice; no event waiting for itself, alone or round a circle. A prerequisite naming no event on the chart is sound, as today.
 
-| The list has | Refused with (words the app has today) |
-|---|---|
-| something that is no event (`null`, a word, a list) | "Event 0 needs id and type" (today `null` shows the browser's own error) |
-| no code, a code that is not text, no type | the same, as today |
-| a code, or a prerequisite, typed as a number that cannot be kept exactly: not a whole number, or past `Number.isSafeInteger` | the same. A whole number the browser keeps is made text, as today |
-| `prereqs` there and not a list, or an entry in it that is not text | the same |
-| one code twice, also `"101"` and `101` | "An event with that name already exists." (+ Add's words) |
-| an event in its own prerequisites | "An event cannot be its own prerequisite." (the event window's words) |
-| a circle | "Those links would create a loop." (the same window's) |
-| a code deleted and not saved | as today |
+| Door | Refused | Put right without a word | Taken as it came |
+|---|---|---|---|
+| **Edit events** | Before anything changes: every fault of the rule, an event with no type, a respelt bare number as a code or a prerequisite, a code deleted and not saved (as today). The chart, the store, ✓ Save changes, both Undo lists and the window with its text stay | A bare number kept as typed becomes text, for a code, a prerequisite (D124) and a label; `prereqs` left out, `null`, `""`, `false` or `0` is none, as today | nothing else |
+| **Import** | As today: no code, prerequisites that are no list of text, a circle; and now the 12 words. The file's own sentences | Nothing: a file is stored byte for byte as now | `prereqs` left out or `null`; a label or number typed as a list or a record; one code twice: refusing would lose him the backup |
+| **A stored chart opened** | Never: the app must open so the chart can be mended | In the copy in hand only, the store unwritten until he saves: `prereqs` missing is none, one code without brackets is a list of it, a number for a label is its text. Left out: a record with no usable code, a prerequisite that is no code, a label or number that is a list or a record | One code twice, a circle, an own prerequisite: drawn as today; Edit events refuses each Save until mended |
 
-`prereqs` left out or `null` is none, as today and as Import has it. The circle is found by Import's own `FMT.firstCycle`, never a second finder.
+And `escapeId` writes a carriage return as `&#13;`, so each ball keeps its own code.
 
-**Clearer words wait for him:** the page put to him on 30 Dec 26 for [TRK-LINE-LOSES-LINK] shows "ACG-07: type its prerequisites as a list, like ["ACG-06"]." for a list typed wrongly. Until he has seen it, today's words stand; that job puts it in.
+**Order in Edit events:** event by event down the list (its shape, its type, a code met earlier, itself), then a circle, then the code deleted and not saved. The first is told.
 
-**Left as today, on purpose:** a prerequisite naming an event that is not on the chart (Import takes it too; charts may hold one); a whole number written another way (`1.0`, `1e2`), whose spelling is gone once read and nobody types; the event named after one of the six record names or with ▸ ([TRK-EVENT-NAMES]).
+**The words, all in the app today:** one code twice, "An event with that name already exists."; itself, "An event cannot be its own prerequisite."; a circle, "Those links would create a loop."; every other fault, "Event 0 needs id and type". That last is untrue for prerequisites that are no list, a respelt number, a label and the 12 words, and it counts from 0. **Clearer sentences, each naming the event, wait for him**; the page he has shows the first. The other proposals are in Fable's report, for the morning list.
 
 ## 3. The code
-```js
-const need = i => new Error('Event ' + i + ' needs id and type');
-/* a bare number is made text, as Import requires (D124), but only one the browser has kept exactly */
-const code = x => typeof x === 'number' && Number.isSafeInteger(x) ? String(x) : x;
-const seen = new Set();
-arr.forEach((e, i) => {
-  if (!e || typeof e !== 'object' || Array.isArray(e)) throw need(i);
-  e.id = code(e.id);
-  if (!e.id || typeof e.id !== 'string' || !e.type) throw need(i);
-  if (e.prereqs == null) e.prereqs = [];
-  if (!Array.isArray(e.prereqs)) throw need(i);
-  e.prereqs = e.prereqs.map(code);
-  if (e.prereqs.some(p => typeof p !== 'string')) throw need(i);
-  if (seen.has(e.id)) throw new Error('An event with that name already exists.');
-  seen.add(e.id);
-  if (e.prereqs.includes(e.id)) throw new Error('An event cannot be its own prerequisite.');
-  e.phase = e.phase || 'Unphased'; e.seq = (e.seq != null) ? e.seq : i;
-});
-if (FMT.firstCycle(arr)) throw new Error('Those links would create a loop.');
-```
+`raptor-port/docs/superpowers/briefs/2026-12-30-trk-events-redesign.diff.txt`: 116 lines added and 8 taken out in `core.js` and `fileFormat.js`, most of them comment. It is applied as it stands, read line by line by the host first; whatever the checks change is written here.
 
 ## 4. Tests
-**To add,** `raptor-port/src/tracker/trk-events-list.test.tsx`, from the kept ones (`raptor-port/docs/superpowers/briefs/2026-12-29-trk-events-list-tests/`), each first seen failing on today's code:
-1. Each row of §2's table: what is said, the window still open with its text, the chart, the store, ✓ Save changes and both Undo lists as they were.
-2. The whole app: the brackets left off, Save, ✓ Save changes, the app opened again: it draws, with no student and with one (`o-own3`, `o-own4`).
-3. Still taken: each shipped chart's own list saved untouched; numbers for codes and prerequisites; `prereqs` left out; a prerequisite naming no event; the list then exports and imports.
-4. Any list Edit events takes, Import takes: random lists with a fixed seed, broken at random, through both doors.
-5. **Every other field of an event typed as the wrong kind** (type, label, phase, seq, color, crew, num, _b, lane, row, name; each as a number, `true`, a word, a list, an object), the chart drawn, saved and opened again. Looked at before the build on today's code, chart 2026, two students (30 Dec 26, `D:/raptor-work/668/events/fields-probe.test.tsx`): only `prereqs` blanks the app, as a number, `true`, a word or an object. The rest draw all 210 events, so the table needs no row for them; the test keeps it so.
+**Added** (in the same diff): `trk-chart-sound.test.ts` (the rule alone, 4,000 random lists), `trk-events-list.test.ts` (37 refusals, each with ✓ unlit and again with ✓ lit and a step in Undo and in Redo; the readers' cases; Import; stored charts opened and mended with the marks kept; random lists, files and stored charts through the doors), `trk-events-list-app.test.tsx` (the windows themselves), and their random-list maker `src/test-support/trk-chart-random.ts`. On today's code: 60 of 60, 16 of 19 and 1 of 1 fail; the 3 that pass hold today's behaviour.
+**Break tests:** 26 pieces of the rule taken out one at a time, a test failing each time (Fable's run; the host runs them again after the build).
+**As written, none turned round:** every Tracker test and the `msq-guard` tests that open it. 56 files passed on the copy; `msq-guard-drops` ran past the time limit there and is run whole at the build.
+**Then GitHub's full check:** the type check and build, the code check, the browser tests, the Tracker's own browser suite, the speed check.
 
-**To pass as written:** every test that uses `saveSylText` (`gone-kept`, `gone-random`, `retest`, `tracker`, `trk-rows`, `trk-write-seam`). None turns round.
-**Break tests:** each row taken out: its case fails.
+## 5. Left as they are, and why
+- **One code twice through Import or already stored:** nothing says which event he meant to keep. New ones can no longer be made; the demo data goes at the database step (D56).
+- **A bare `1` in a list that also holds `1.0`** is refused: the rule reads the text, not the place. Quotes cure it.
+- **A stored event named one of the 12 words** is left off the chart when opened; its marks stay stored. Such a chart cannot be drawn at all today.
+- A code holding a NUL character, `"` or `\`, and a chain of 3,000 events: nobody types them.
+- The check for people who have left reads stored charts as they stand; it draws nothing.
+- Apart, filed: [TRK-DRAFT-MARK-STAYS]. [TRK-EVENT-NAMES] stands where its own item says; the line fix ([TRK-LINE-LOSES-LINK], on `claude/nostalgic-tu-23cd72`) adds its sentence to this same place and brings this in first.
 
-## 5. Order
-Read by a fresh Astra and a fresh Opus, blind (an important plan, D4341). `plan-gate.mjs check`. Build; §4. Pull request. Scenarios by Astra and a fresh Opus; two Opus walkers; fixes; then the code read, two Astra and one Opus (D4692). `raptor-port/docs/ui-contracts.md` and `raptor-port/docs/file-map.md` in the same change. No merge without his "merge live".
+## 6. Order
+Checked by a fresh helper (`plan-gate.mjs check`). Build. Its tests and the break tests. Pull request. Scenarios by Astra and a fresh Opus, blind; two Opus walkers; fixes; then the code read, two Astra and one Opus (D4341, D4692). `raptor-port/docs/ui-contracts.md`, `raptor-port/docs/data-schema.md` where it says what a stored chart's event holds, and `raptor-port/docs/file-map.md` in the same change. No merge without his "merge live".
 
-Files it changes: raptor-port/src/tracker/app/core.js, raptor-port/src/tracker/trk-events-list.test.tsx, raptor-port/docs/ui-contracts.md, raptor-port/docs/file-map.md
+Files it changes: raptor-port/src/tracker/app/core.js, raptor-port/src/tracker/app/fileFormat.js, raptor-port/src/tracker/trk-chart-sound.test.ts, raptor-port/src/tracker/trk-events-list.test.ts, raptor-port/src/tracker/trk-events-list-app.test.tsx, raptor-port/src/test-support/trk-chart-random.ts, raptor-port/docs/ui-contracts.md, raptor-port/docs/data-schema.md, raptor-port/docs/file-map.md
