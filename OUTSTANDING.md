@@ -113,6 +113,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [BOARD-DESKLAYOUT-DAYBAR-EDGE] — on a phone in the board's desktop layout, the day bar's Templates and OIL Earn stand off the right edge until he pans — older; his question with a picture.
 
 **Inputs and calendars**
+- [INPUT-SPAN-EVERY-DAY] — a commitment of several days stands on the Ground Programme on its first day only; on the others he is listed as available all day (seen on the live version, 31 Dec 26); with it, his idea of a date range on the Ground Programme's "+ Inputs".
 - [DOC-WARNING-WORDS] — his D3457–D3459 (9 Dec 26): the document warning names both files when one is refused at the same time, loses "storage may be full", and sign-out waits for it to be read; A, B and C built on the hosting trial's branch (11 Dec 26, chat 343); one FULL check of them and [DRAFT-COUNT-AFTER-UNDO] owed.
 - [ATT-C-WORDS] — his D3180 (4 Dec 26): ATT C means rest in quarters; the app's words for it (the Inputs page, the Leave War Legend) say so — words drafted, a fresh Fable's read, shown to him, then a small change.
 - [PRINT-FLYING-ONLY-ASK] — the printed page and the schedule's spreadsheet carry flying lines only, no Ground Programme row — his question, kept from [ALLAVAIL-CHECK-SEEN] (not walked again 3 Nov 26).
@@ -719,6 +720,15 @@ Its code, word for word, and the failing test: `raptor-port/docs/superpowers/bri
 **THAT DESIGN FAILED ITS READ ON WHERE A ROW STANDS; HE HAS RULED THE CURE (D4806, 29 Dec 26):** items of one start that nobody dragged stand in one fixed order, typed items first, then inputs as filed, so a plan's order asks nothing of another plan. Tried, not built: this chat's block in `HANDOFF.md`.
 **Answered by D4785:** an order dragged on one plan is that plan's own, after Auto sort too (the last, the agent's reading, told to him 29 Dec 26, 19:38).
 **Place:** with [BROUGHT-BACK-ROWS].
+
+### [INPUT-SPAN-EVERY-DAY] A commitment of several days shows on the Ground Programme on its first day only; and a date range on "+ Inputs" (his idea, 31 Dec 26, chat 653) — OPEN
+**His words:** *"Something i realised is inputs on ground programme cannot select a date range. Should we enable that too?"*, then *"but would it cause alot of bugs with this function? Im just thinking based on convenience"*. A question and an idea, no ruling yet.
+**What happens today** (pressed on a build of `main`, `8457363f6d`): Saber files a Training for Nomad on the Inputs page, Mon 20 to Wed 22 Jul, 09:00 to 12:00. Monday's Ground Programme has its row ("till 22 Jul"). Tuesday's and Wednesday's have none; pressed on Tuesday, Personal Inputs says "1 on programme" and Available Crew lists Nomad under "Available all day". The warnings do know: Nomad put on Tuesday's 10:00 flight gives "Conflict" and "Misses … brief".
+**Cause:** one request, one row (`engine/slots.ts acceptInput`; `rowElsewhere` across weeks; D175 keeps a load from making a second). The box's one day is of 19 Aug 26 (`7b7535da67`), the agent's own choice; no ruling asks for it.
+**So the calendar in the box is the small part.** Offered alone it spreads the gap above. The host's recommendation: the request shown on every day it covers, on the Ground Programme and in Available Crew, and the date range in the box with it.
+**To settle, with pictures, before a plan:** what a cancel, a new time or a Reject on one of the days does to the others; a published day among them (its count, its sign-offs, its amendment); a span over the week's edge, or over a man's move of squadron; the row's place on each day (D4806). ALL AVAIL / ALL stay one day at a time (D712, D778). [LOAD-MOVES-ROW-DAY] is the same root: take them together.
+**The simpler way, if he prefers it:** the box files one separate input for each day picked; few risks, but as many entries to change, and a range filed on the Inputs page keeps the gap.
+**Risk:** high (the published record, saved data). A job of its own, after pull request 1088, which changes the same rows. Papers: `D:/raptor-work/653/pub/zz-span.mjs`, `zz-span2.mjs`, `pic/span/three-day-training.png`.
 
 ### [PICKER-WEEK-EDGE] The crew picker is silent about a meeting on the other side of the week's edge (found 29 Dec 26, chat 650, by Astra 2's read of pull request 1088) — OPEN
 **What happens:** Pixel has an accepted meeting on Monday, 00:30 to 01:30. In the week before, Saber opens the crew list for a Sunday item of 23:30 to 02:00: nothing is said about Pixel. Once he is put on, the warning list tells the clash, once. The same backwards, from Monday to the Sunday before. Older; inside a week the two agree since pull request 1088.
