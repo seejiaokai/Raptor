@@ -214,9 +214,13 @@ export function refuse(p: Press, spare?: (e: MouseEvent) => boolean): void {
   const before = p.refused
   p.refused = e => !!before?.(e) || !spare?.(e)
 }
-/** the app ate it as it landed, and its touch: nothing of it is anybody's */
+/** the app ate it as it landed, and its touch: nothing of it is anybody's. A PEN'S OLDER PRESSES GO WITH IT, refused and owed no click (his Questions 4 and 5,
+ *  30 and 31 Dec 26): a pen that hovers keeps one number and, on a computer, clicks though its down was refused, and a greyed control sends no click, so a tap
+ *  on one waits still. The eaten press's click was given to that tap, and where another pointer had gone down before the pen was lifted, nobody was left
+ *  to eat it: it suspended a man, and refused a second one. Here, for all who eat a press: the Filter, a quick second press, a question card */
 export function ate(p: Press): void {
   p.eaten = true
+  if (p.kind === 'pen') for (const q of ring) if (q.n < p.n && q.kind === 'pen' && q.id === p.id) { noClick(q); refuse(q) }
   if (isFinger(p)) noClick(p)
   refuse(p)
 }

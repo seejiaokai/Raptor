@@ -529,6 +529,32 @@ describe('and by every other road to it (3A)', () => {
     await between(other); await later(50); await up(); expect(on(), 'the eaten press').toBe(true)
     await later(800); await pen(1100, 25); expect(on(), 'a press of its own').toBe(false)
   })
+  /* the same pen and finger past the app's two other eaters of a press, a quick second press's and a question card's (the Opus that read that mend, 30 Dec 26;
+     “Refuse” seen in Chromium, 2 of 2; his Question 5: mended in the one place all three share, ui/presses.ts ate) */
+  it.each(OTHERS)('the Filter’s button pressed twice by a pen, %s before the second is lifted: “Suspend”, come out from under the panel, suspends nobody', async other => {
+    const sus = () => $('#accEdOnOff'), on = () => accountOfPid(PID.ranger)?.on !== false, UNDER: Box = [sus, 838, 106, 92, 32]
+    await app('saber'); await goAdmin(); await kitPress(name(PID.ranger), 'his row'); place(BUTTON, [own, 420, 600, 386, 32]); clock()
+    await pen(455, 615); await later(700); await pen(880, 100); expect(panel(), 'premise: open').not.toBeNull(); await later(900)
+    place(BUTTON, PANEL, UNDER); await pen(880, 100); expect([panel(), on()], 'premise: shut by its button').toEqual([null, true]); await later(120)
+    const up = await penDown(880, 110); await later(40); await between(other); await later(40); await up(); expect(on(), 'the second half').toBe(true)
+    await later(800); await pen(880, 110); expect(on(), 'a press of its own').toBe(false)
+  })
+  it.each(OTHERS)('“Refuse” pressed twice by a pen, %s before the second is lifted: the next one up is not refused', async other => {
+    for (const cs of ['first', 'second']) { signInAs(cs + '@mail'); expect(requestAccess({ cs, ini: 'NF', seat: 'FCP', cat: 'C' }, 'u142')).toBeNull() }
+    await app('saber'); await goAdmin(); const was = ACCESS_REQS.length; expect(was, 'premise').toBeGreaterThan(1)
+    place([own, 420, 600, 386, 32], [() => $('#page-admin [data-decline]'), 700, 200, 80, 32]); clock()
+    await pen(455, 615); await later(700); await pen(740, 215); expect(ACCESS_REQS.length, 'premise: one refused').toBe(was - 1); await later(120)
+    const up = await penDown(740, 215); await later(40); await between(other); await later(40); await up(); expect(ACCESS_REQS.length, 'the second half').toBe(was - 1)
+    await later(800); await pen(740, 215); expect(ACCESS_REQS.length, 'a press of its own').toBe(was - 2)
+  })
+  it.each(OTHERS)('a pen’s press off “Discard what you typed?”, %s before it is lifted: “Suspend” under it suspends nobody', async other => {
+    const card = () => tid('discard-card'), sus = () => $('#accEdOnOff'), on = () => accountOfPid(PID.ranger)?.on !== false
+    await app('saber'); await goAdmin(); await kitPress(name(PID.ranger), 'his row'); await typeIn('#accEdName', 'another@mail'); await typeIn('#accEdRole', 'admin')
+    place([own, 420, 600, 386, 32]); clock(); await pen(455, 615); await later(800)
+    await enter($('#topnav [data-page="editsched"]')!); expect(card(), 'premise: the card').not.toBeNull(); await later(800)
+    place([sus, 420, 464, 386, 32]); const up = await penDown(455, 480); expect([card(), on()], 'only the card shut').toEqual([null, true]); await later(80)
+    await between(other); await later(80); await up(); expect(on(), 'the press off the card').toBe(true)
+  })
 })
 /* THE CURE'S SECOND READER'S OWN (a fresh Opus, 30 Dec 26) */
 describe('a tick’s late click, over what does harm, on another page, and beside a question card', () => {

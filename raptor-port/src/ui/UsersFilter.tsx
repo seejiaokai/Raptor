@@ -16,7 +16,7 @@
    - The line over the list: "Showing 1 of 61 · Clear" — Clear takes every tick off. */
 import { eatPress, onQuestionInFront } from './AskCard'
 import { eatSecondPress } from './stoodthere'
-import { noClick, pressNow, pressOf, pressesBefore, pressesOn, refuse, type Press } from './presses'
+import { pressNow, pressOf, pressesBefore, pressesOn, refuse, type Press } from './presses'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { escCloses } from './sheetfocus'
 import { screenBox } from './kbscroll'
@@ -106,9 +106,6 @@ export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) =
       else if (!beside || onQuestionInFront(t, el)) return
       eatPress(e)
       const now = pressOf(e)
-      /* (a pen keeps one number and clicks though its down was refused: its older press, still owed a click, a greyed control's say, would be given this
-         one's, and with a finger gone down since nobody was left to eat it. So the older ones go with it, refused, and owed none) */
-      if (now?.kind === 'pen') for (const q of pressesBefore(now)) if (q.kind === 'pen' && q.id === now.id) { noClick(q); refuse(q) }
       if (beside && now && e.button !== 2) shut.set(now, keys)
     }
     window.addEventListener('pointerdown', press, true)
