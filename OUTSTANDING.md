@@ -2227,6 +2227,8 @@ server's clock sets every line's time — then drop the minutes-ahead exception.
 checked by the gate (the builder's note). (3) GitHub's browser tests failed once each on screens nothing changed:
 `e2e/datecal.spec.ts` "a glide caught, held still, then dragged…" and `e2e/leavewar.spec.ts` (phone) "the pinned dates
 row follows…" (D1870) — both twice in one run (with its retry), passing on the other run and 3/3 on his PC: steady them
+(met again 30 Dec 26, pull request 1108, the dates row, twice in one run; 10 of 10 on his PC on the same files: the app had the new
+place right, 275 to 276 against a page at 206, and the copy was still drawn: the browser had not redrawn it with no scroll)
 (D87). (4) His D2228 (20 Nov 26, the night's Q1 answered "as recommended"): a filer who moved and is again an admin of
 the man's squadron is told — built 20 Nov 26 (`16a566d88`, `aa96a9a0f`; fix read 9's three proofs green), its read
 owed to fix read 14. (5) A walk owed to the batch's next walk: the bell after fix read 13's C and D2 — a moved filer, an
