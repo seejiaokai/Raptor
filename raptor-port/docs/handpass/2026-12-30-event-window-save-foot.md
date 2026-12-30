@@ -103,11 +103,24 @@ Round 1, 31 Dec 26, on `628ba6e9fa`, blind, side by side: Astra (gpt-6.3-astra, 
 
 Finds counted apart: the Opus 4 (2 tests missing, 1 known, 1 ruled and in another branch); Astra 4 and a check of its own (4 real, 1 known). Met by both: the arrow keys, the kept space with the calendar down, the stale words. **Why the walk missed them:** R5, no scenario pressed a button twice where one view takes the other's place in one window; R6, none removed a preset above the one picked; R8, sizes were changed in height and by turning, never narrower alone.
 
+**Round 2, the mends alone,** on `f1b1995cc0`, blind, side by side: a fresh Astra (`D:/raptor-work/678/readers/report-astra2.md`) and a fresh Opus. The mends of R5, R8 and R9 stand.
+
+| # | Reader | Find | Disposed of |
+|---|---|---|---|
+| S1 | both | R6's mend falls short: "Reset to standard" with four presets, or its Undo, puts another preset in the picked one's place, and Save writes it | **real: the mend failed once, so a fresh Fable finds the cause and redesigns (D4340)** |
+| S2 | Astra | a preset lit by the name typed over an earlier press: renamed, the earlier press comes back and is saved | with S1 |
+| S3 | both | "Discard what you typed?" compares places too: two boxes changed close with no question | with S1 |
+| S4 | Opus | the picked preset removed under a name of its own: the kind goes | with S1 |
+| S5 | both | "Edit presets" and "‹" are one button to the page's drawing, so a second tap slipping on to "‹" goes back | with S1 |
+| S6 | both | the D2030 test pressed no preset; the narrower test read before the next frame | both tightened, passing |
+
+**`main` came in** (`3fc8b80e2a`; pull request 1112, the calendar's arrow keys): R3 and R7 are cured by it, here too: a new browser test walks the arrows in a window 440 low, every date seen, Enter taking the one seen. `eventfoot-leavewar.spec.ts` 28 passed, `calendar-keys.spec.ts` 19.
+
 ## 9. Not walked, and why
 - **A real iPhone.** The keys were a stand-in for a phone's own (the room above them set by hand), in the iPhone's engine and in Chrome. His look on his phone is the first with real ones.
 - **Four small windows under "Not saved":** Posted out, Posted in, Leave filed on the Inputs page, Your OIL award. They share the one frame that eleven others were seen in.
 - **The parts of three windows that fold:** the day's list with several entries; Grant OIL pressed back; "Include" in the required figures (not there on those days).
-- **The arrow keys in the calendar** and its month and year lists in a low window: known, [CALENDAR-KEYS-UNSEEN].
+- **The month and year lists opened by a press** in a low window: known, [CALENDAR-KEYS-UNSEEN]; by the keys they come into sight.
 - **Two people at once:** the app has no shared store today.
 
 ## 10. Gates

@@ -189,6 +189,7 @@ test('a phone on its side with little room, the window made narrower: the words 
   let grew = 0, was = await size()
   for (let width = 590; width >= 320; width -= 10) {
     await page.setViewportSize({ width, height: 270 })
+    await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))))   // measured anew as the next frame is drawn
     const now = await size()
     if (now[0] === was[0] && now[1] > was[1] && now[1] > now[0]) grew++
     was = now
@@ -328,6 +329,13 @@ test('D2030: the keys up and Name still the box typed in: no press on a date, a 
     await tid(id).evaluate(e => (e as HTMLElement).click()); await page.waitForTimeout(80)
     expect([await at(), await page.evaluate(() => (document.activeElement as HTMLElement).dataset.testid)], id).toEqual([his, 'event-text'])
   }
+  /* the presets, which bring the green words and take the Kinds away: from a place the shorter form still reaches */
+  await swipeTo(page, 150); expect([await at(), await seen(page, ['event-text'])]).toEqual([150, ['event-text: hidden']])
+  for (const id of [PH, 'event-quick-1', PH]) {
+    await tid(id).evaluate(e => (e as HTMLElement).click()); await page.waitForTimeout(80)
+    expect([await at(), await page.evaluate(() => (document.activeElement as HTMLElement).dataset.testid)], id).toEqual([150, 'event-text'])
+  }
+  await expect(tid('event-outofdate')).toBeVisible()
 })
 
 /* the walk's (31 Dec 26), seen to fail first: with no date written yet the title strip stood 12 px taller, and the first date picked slid every date up */
