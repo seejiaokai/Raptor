@@ -9,6 +9,7 @@ import { act } from '@testing-library/react'
 import { withThird } from '../test-support/msq-world'
 import { app, settle, goTracker, C, TRK_WB } from '../test-support/msq-guard-testkit'
 import { again, bringIn, keepClean, loose, NO_TEXT, page, spoiltFile, students } from '../test-support/trk-spoilt-kit'
+import { answered } from '../test-support/trk-put-events'
 import * as F from './app/fileFormat.js'
 withThird()
 spoiltFile()
@@ -127,9 +128,11 @@ it('the course is here already: the file\'s own pace, end date and lulls for the
   await bringIn(f); await again(); expect([JSON.stringify(C.pace[a]), JSON.stringify(C.lulls[a])]).toEqual(was); expect(JSON.parse((await C.storedRecordForTests(key(c, 'plan')))!)).toEqual({ ...JSON.parse(plan || '{}'), sylId: y })
 }, 60_000)
 it('his own full backup, brought back into a Tracker that has nothing of it: every student\'s record byte for byte', async () => {
-  const { f } = await two(), kept = () => { const o: Record<string, string> = TRK_WB.snapshot().tracker; return Object.fromEntries(Object.entries(o).map(([k, v]) => [k.slice(k.indexOf('@') + 1), v] as [string, string]).filter(([k]) => /:(m|d|pace|lulls|enr|plan)(:|$)/.test(k))) }
+  await two(); await act(async () => { await answered(C, () => C.renCourse(), () => 'HIS OWN COURSE') }); await settle()
+  const f = await students(), kept = () => { const o: Record<string, string> = TRK_WB.snapshot().tracker; return Object.fromEntries(Object.entries(o).map(([k, v]) => [k.slice(k.indexOf('@') + 1), v] as [string, string]).filter(([k]) => /:(m|d|pace|lulls|enr|plan)(:|$)/.test(k))) }
   const was = kept(), ids = Object.keys(was); expect(ids.length).toBeGreaterThan(6)
-  await act(async () => { for (const k of ids) await C.storeRecordForTests(k, '') }); await settle(); await bringIn(f)
+  /* wiped: the app ships its demo course again, and his own is not there until the file brings it */
+  const all = TRK_WB.snapshot(); TRK_WB.fill({ ...all, tracker: {} }); await again(); expect(C.COURSES.some((x: any) => x.name === 'HIS OWN COURSE'), 'the premise').toBe(false); await bringIn(f)
   const now = kept(); for (const k of ids) if (was[k]) expect(now[k], k).toEqual(was[k])
 }, 60_000)
 

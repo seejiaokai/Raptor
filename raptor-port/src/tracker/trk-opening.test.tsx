@@ -33,6 +33,11 @@ const laid = async (s: string) => JSON.parse((await C.storedRecordForTests(layKe
 const defs = async () => JSON.parse((await C.storedRecordForTests('v3:master:syls')) || '{}')
 const store = () => JSON.stringify(TRK_WB.snapshot())
 const deep = (n: number) => JSON.parse('['.repeat(n) + ']'.repeat(n))
+/* deep enough that a copy of it fails HERE and its text does not: the fault itself. Each engine has its own depth (Chrome's is
+   about 2,100, a test worker's more than 2,500), so it is found, never written down: at a depth this one copies, the test was
+   green on the very fault */
+const works = (go: () => unknown) => { try { go(); return true } catch { return false } }
+const TOO_DEEP = (() => { let n = 1000; while (n < 60_000 && works(() => structuredClone(deep(n)))) n += 250; return n + 500 })()
 const mine = async (name: string) => { await act(async () => { await answered(C, () => C.dupSyl(), () => name) }); await settle(); return C.curSylId() as string }
 
 describe('(a) a value nested deep, wherever it stands', () => {
@@ -61,8 +66,9 @@ describe('(a) a value nested deep, wherever it stands', () => {
     expect(C.sylDirty).toBe(false); await again(); expect(page()).toEqual({ ...whole, balls: whole.balls + 1 }); expect(loose).toEqual([])
     return { s, f, out }
   }
-  it.each(AT)('2,500 deep on %s: the page is there after the import and opened again, it exports, and ✓ Save changes saves', async (_n, put) => {
-    const { s, f, out } = await round((x, y, c, m) => put(x, y, c, m, deep(2500)))
+  it('the premise: a copy of a value so deep fails, and its text does not', () => { expect(works(() => structuredClone(deep(TOO_DEEP)))).toBe(false); expect(works(() => JSON.stringify([[deep(TOO_DEEP)]]))).toBe(true) })
+  it.each(AT)('too deep to copy, on %s: the page is there after the import and opened again, it exports, and ✓ Save changes saves', async (_n, put) => {
+    const { s, f, out } = await round((x, y, c, m) => put(x, y, c, m, deep(TOO_DEEP)))
     const id = f.charts.syllabi[s][1].id, sent = f.charts.syllabi[s][1], kept = (await defs())[s].find((e: any) => e.id === id)
     for (const k of ['phase', 'odd', 'label']) if (Array.isArray(sent[k])) {
       expect(JSON.stringify(kept[k]) === JSON.stringify(sent[k]), 'still in the store after ✓ Save changes').toBe(true)
