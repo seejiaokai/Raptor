@@ -235,7 +235,19 @@ On a phone "+ Add a person" is scrolled away with the page's head: the host's fi
 
 **STOPPED, by his D4597:** the same kind of harm at the same piece, after a Fable's redesign and after the Opus's and Astra's. Nothing patched. All that is left sits in one exception, `own` in `ui/AskCard.tsx swallowRest`: a press made elsewhere keeps its late click. **Tried in a throwaway copy, never on the branch:** the Filter's one call without it (`eatPress(e)`), as every question card. The pen's cases, every "Suspend" and "Refuse" and `users-filter-closing` (34) pass; what fails is a tap elsewhere lost on a stalled page or beside another pointer, 6 tests of 74 in `users-filter-half-second`, which would turn. **Question 3 is put to him:** may that tap be lost (A, recommended), or is the exception mended once more (B)? It narrows D4811's "one anywhere else, works as usual".
 
-## The Filter's walk, sized (D607; 30 Dec 26; not started, waits for Question 3)
+**His answer, 3A ("A", 30 Dec 26, 11:13), recorded as D4812 (it restates D4811 and narrows it):** such a tap may be lost; no exception saves it. Told of the risk: on a stalled phone, or with two pointers at once, a tap elsewhere just before may have to be made again.
+
+**3A built** (chat 667, the host, tests first). `own` out of `ui/AskCard.tsx swallowRest` and `eatPress`; `ui/presses.ts` as `main` has it but for the two lists the Filter asks (`pressesBefore`, `pressesOn`), so every question card eats as it does live. What was pressed on the open panel or its button is still refused by its number as the panel goes. `ui/users-filter-half-second.test.tsx` 86: **8 failed before** (Astra's pen on "Suspend" and on Redo; the six turned), 0 after; `users-filter-closing` 34, `users-second-press` 62, `presses` 57 pass. Brought in: Astra's pen cases (5), the Opus reader's "Suspend" and "Refuse" under a tick (4), another page by the keys, and a question card's own late tap.
+
+| Test turned (D4503), by D4812 | Before | Now |
+|---|---|---|
+| A tap on the search box, then the spot, its click late (2) | the box takes the keys | lost; tapped again, it takes them |
+| A mouse button down on a name, a tap at the spot, let go | he opens | nobody; pressed again, he does |
+| "+ Add a person" and the Filter button tapped, then the spot, their clicks late | the panel opens | neither; pressed again, it does |
+| A name tapped before the keys opened the panel, its click late | he opens | nobody; tapped again, he does |
+| A finger held on a name as a mouse (now a pen too) presses the spot | he opens | nobody; tapped again, he does |
+
+## The Filter's walk, sized (D607; 30 Dec 26)
 1. **The type of change: C and G.** C: what a press beside the open Filter does, and one at its spot for half a second after. G: nothing is saved in a new way, but a miss suspends, refuses or opens a person nobody meant. The question cards' code is shared by it. WALK, medium risk.
 2. **What only a walk could find.** What a real browser hands a tap to as the panel goes; what lies under the panel's edge at each size; the wheel, a swipe, a flick, a held finger; the top bar and the pinned row; the four kinds of question card, whose code moved. *Held by tests:* the half second's edges, each pointer and button, a late click (`users-filter-half-second`, `users-filter-closing`, the cards' `askcard-*`), nine kinds of thing beside the panel at both sizes (`e2e/users-fit.spec.ts`).
 3. **What the ledger says.** Type C found a real fault in 8 walks of 15, type G in 4 of 7. This page's own walk of 29 Dec found one in the change; five reads since found the rest, most by the odd third press.
