@@ -655,4 +655,28 @@ test.describe('what is kept after a second quick tap', () => {
     await again(page); await approvals(page)
     expect(await lines(page), 'kept: that one alone').toEqual(left)
   })
+
+  for (const gap of [150, 300]) test(`"+n in the other period ›", then ${gap} ms later a tap where an Approve now stands: no leave of that period is approved (D4036)`, async ({ page }) => {
+    await approvals(page)
+    const link = page.locator(T('appr-elsewhere')).first(), period = page.locator(T('war-picker'))
+    const here = await period.inputValue()
+    /* where the other period's second Approve stands is learnt by going there and back, slowly */
+    await link.tap(); await expect(period).not.toHaveValue(here); await page.waitForTimeout(900)
+    const there = await period.inputValue(), was = await lines(page)
+    const p = await centre(page, `${T('approvals-page')} .appr-ok`)
+    await link.tap(); await expect(period).toHaveValue(here); await page.waitForTimeout(900)
+    const l = await centre(page, T('appr-elsewhere')), cdp = await page.context().newCDPSession(page)
+    expect(Math.hypot(l.x - p.x, l.y - p.y), 'elsewhere on the screen').toBeGreaterThan(60)
+    const touch = async (q: { x: number; y: number }) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [q] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) }
+    await touch(l); await page.waitForTimeout(gap); await touch(p)
+    await page.waitForTimeout(500)
+    await expect(period).toHaveValue(there)
+    expect(await at(page, p, '.appr-ok'), 'an Approve stands under the finger').toBe(true)
+    expect(await lines(page), 'nothing decided').toEqual(was)
+    await page.waitForTimeout(400); await touch(p)
+    await expect.poll(async () => (await lines(page)).length, { message: 'a later tap there is his own' }).toBe(was.length - 1)
+    const left = await lines(page)
+    await again(page); await approvals(page); await page.locator(T('appr-elsewhere')).first().tap(); await expect(period).toHaveValue(there)
+    expect(await lines(page), 'kept: that one alone').toEqual(left)
+  })
 })

@@ -291,7 +291,7 @@ describe('pending requests only', () => {
   it('round 14.3 cross-year Undo then grid Redo leaves the decision off the list', () => {
     other(); bid('LL'); show(); click(first(), 'approve')
     act(() => selectWar('y2027'))
-    undo(); grid(); redo(); back()
+    undo(); tick(); grid(); redo(); back()   // (the other period's list has just come: its lines wait out the split second first, D4036)
     expect(getState().views.bane![TUE]!.main?.kind).toBe('absence')
     expect(lines()).toHaveLength(0)
   })

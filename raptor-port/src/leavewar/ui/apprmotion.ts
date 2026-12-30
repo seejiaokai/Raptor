@@ -149,7 +149,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     const changed = reset || prev.filter !== filter || prev.picking !== picking
     if (reset) {
       guards.current = new WeakMap()
-      allRows.current = shown && !prev.shown ? guardNow() : null
+      allRows.current = null
       last.current = null
     }
     /* THE CALENDAR OF "Pick dates…" HAS GONE, AND EVERY LINE HAS MOVED BY ITS HEIGHT (chat 666, 30 Dec 26; D4036): whatever closed it, a click outside
@@ -160,8 +160,11 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
        once (D262).
        "APPROVE ALL" ALREADY ASKING FOR ITS SECOND TAP IS GUARDED WITH THEM. A phone's page scrolled further than it can be without the calendar comes down
        the screen as it goes, that button with it, and the second tap of a double tap then approved every bid (D4062: a double tap approves nothing). Its
-       first tap is never refused (`start`); a chip that comes there only picks its dates, and shows it. */
-    if (shown && prev.picking && !picking) {
+       first tap is never refused (`start`); a chip that comes there only picks its dates, and shows it.
+       SO TOO WHERE THE WHOLE LIST HAS JUST COME: the page itself, and, while it is up, another period's or another squadron's (the same night's walk: "+2 in
+       JAN - DEC 27 ›", then at once a tap elsewhere on the screen, aimed at the list as it had stood, approved a leave of 27). Whatever brought it: the
+       link, View, the squadron's name, Undo. */
+    if (shown && (reset || (prev.picking && !picking))) {
       allRows.current = guardNow()
       const all = el?.querySelector('.appr-all')
       if (all) protect(all)

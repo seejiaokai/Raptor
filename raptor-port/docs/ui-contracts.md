@@ -2230,6 +2230,9 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   down (docs/guide-full.md). Pins: `leavewar/pickdates.test.tsx`, `leavewar/latetap-comes.test.tsx`, `e2e/leavewar.spec.ts` ("with "Pick dates…" open", ""Pick dates…": a day pressed twice").
 - **A press that went down on the note "Approved … Undo", or "OIL granted, except to … Undo" over the grid, ends on that same note or does nothing**: the
   note goes by a clock, or the next takes its place, with a finger still on it (`leavewar/ui/apprnote.ts`). Pin: `leavewar/pickdates.test.tsx`.
+- **Another period's or another squadron's list, come while Approvals is up, is guarded whole for 0.6 s** (30 Dec 26; D4036), wherever he taps and whatever brought it: "+n pending in …",
+  View, the squadron's name, Undo. A tap aimed at the list as it had stood approved a leave of the period just come. What is no line is his at once; "Approve all" only asks
+  (`leavewar/ui/apprmotion.ts`). Pins: `leavewar/latetap-comes.test.tsx`, `e2e/doubletap-more-leavewar.spec.ts`.
 - **Where what he pressed takes itself away with no window closing** (a request's dates to the grid or a man's window,
   "+n pending in <the other period> ›", "Decide it in Approvals ›"), the second tap presses nothing at that place and one elsewhere is his at once: `leavewar/ui/gridguard.ts
   useCameUnderFinger`, called at the press. Never `guardShow`, which would drop his quick tap on another day (D262). A finger whose landing the app ate

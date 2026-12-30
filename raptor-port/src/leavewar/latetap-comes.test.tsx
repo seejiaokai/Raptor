@@ -6,10 +6,12 @@
    carries the moment it was made, on a clock of the test's own. A tap elsewhere is his own at once. */
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { signInAs, useMsqWorld } from '../test-support/msq-world'
+import { PID, signInAs, useMsqWorld } from '../test-support/msq-world'
 import { resetAnswerTwin } from '../ui/AskCard'
 import { PEOPLE, sansOn } from '../engine/people'
+import { enterSquadron, notify } from '../state/store'
 import { setPage } from '../state/view'
+import { globalUndo } from '../undo'
 import { _timelineEntries } from '../undo/timeline'
 import { clearCells, getState, openDates, recordsAt, selectWar, setCell, setShowSans } from './state/store'
 import * as sync from './sync'
@@ -256,5 +258,63 @@ describe('"Decide it in Approvals ›" in the clash note, tapped twice', () => {
   it('WHAT HE MEANS: elsewhere on the page, at once', async () => {
     await clash(); tap(id('clash-go-0')); go(200)
     tap(within(lines()[0]!).getByTestId('appr-approve'), t, 200, 400); expect(lines()).toHaveLength(1)
+  })
+})
+
+/* THE LIST OF ANOTHER PERIOD, OR ANOTHER SQUADRON, HAS JUST COME (chat 666's walk, 30 Dec 26, 8 of 8 on this build and the live one): "+2 pending in JAN - DEC 27 ›",
+   then at once a tap elsewhere on the screen, aimed at the list as it had stood: "Approved Trident's LL". D4036: a tap on a line that has just moved up is
+   ignored for a split second; here every line has just come */
+describe('another list come while Approvals is up: every line is guarded for the split second, wherever he taps (D4036)', () => {
+  const other = () => getState().wars.find(w => w.period.id !== getState().period.id)!.period
+  /* his two bids here, and two in the other period */
+  async function both() {
+    const here = getState().period.id, there = other()
+    selectWar(there.id); expect(openDates(there.start, there.end)).toBe('set')
+    const days = [`${there.start.slice(0, 4)}-07-20`, `${there.start.slice(0, 4)}-07-22`]
+    for (const d of days) { expect(setCell(HIM, d, 'LL')).toBe(true); go(1000) }
+    selectWar(here); await approvals()
+    return { here, there: there.id }
+  }
+  /* what a tap at 0.2 s decides, 100 px and more from the press; then the same tap at 0.7 s, his own */
+  const first = (what: 'appr-approve' | 'appr-refuse') => document.querySelector<HTMLElement>(`.appr-line [data-testid="${what}"]`)!
+  function quickThenLater(what: 'appr-approve' | 'appr-refuse' = 'appr-approve') {
+    const n = steps(), had = document.querySelectorAll('.appr-line').length
+    expect(had).toBeGreaterThan(0)
+    go(200); tap(first(what), t, 200, 400); expect([steps(), document.querySelectorAll('.appr-line').length], 'at 0.2 s').toEqual([n, had])
+    go(500); tap(first(what), t, 200, 400); expect([steps(), document.querySelectorAll('.appr-line').length], 'at 0.7 s').toEqual([n + 1, had - 1])
+  }
+  it.each(['appr-approve', 'appr-refuse'] as const)('the link "+2 pending in …" (%s)', async what => {
+    const { there } = await both()
+    tap(id('appr-elsewhere'), t, 200, 120); expect(getState().period.id).toBe(there)
+    quickThenLater(what)
+  })
+  it('…and a finger already down on the list as it came, however long it is held', async () => {
+    const { there } = await both(), n = steps(), two = finger(200, 400)
+    two.down(first('appr-approve')); go(100); tap(id('appr-elsewhere'), t, 200, 120); expect(getState().period.id).toBe(there)
+    go(900); two.lift(first('appr-approve')); two.click(first('appr-approve')); expect(steps()).toBe(n)
+  })
+  it('View', async () => {
+    const { there } = await both()
+    const f = finger(200, 80); f.down(id('war-picker')); f.lift(id('war-picker')); fireEvent.change(id('war-picker'), { target: { value: there } }); f.click(id('war-picker')); expect(getState().period.id).toBe(there)
+    quickThenLater()
+  })
+  it('the top bar\'s Undo of a change made in the other period', async () => {
+    const { here, there } = await both()
+    tap(first('appr-approve'), t, 200, 400); go(1000)
+    act(() => { selectWar(there) }); go(2000); expect(getState().period.id).toBe(there)
+    act(() => { expect(globalUndo().ok).toBe(true) }); expect(getState().period.id).toBe(here); expect(apprMode()).toBe('page')
+    quickThenLater()
+  })
+  it('the squadron\'s name: another squadron\'s war', async () => {
+    act(() => { signInAs('osprey'); expect(setCell(PID.osprey, '2026-02-10', 'LL')).toBe(true) }); go(1000); act(() => { signInAs('saber') })
+    await approvals()
+    act(() => { enterSquadron('u149'); notify() }); expect(id(`appr-line-${PID.osprey}`)).toBeTruthy()
+    quickThenLater()
+  })
+  it('WHAT DID NOT MOVE IS HIS AT ONCE (D262): a chip, and "Approve all", which only asks; its second tap at once approves nothing (D4062)', async () => {
+    await both(); tap(id('appr-elsewhere'), t, 200, 120); const n = steps()
+    go(200); tap(id('appr-approve-all'), t, 320, 200); expect(id('appr-approve-all').classList.contains('armed')).toBe(true)
+    go(150); tap(id('appr-approve-all'), t, 320, 200); expect(steps()).toBe(n)
+    tap(id('appr-new'), t, 40, 200); expect(id('appr-new').getAttribute('aria-pressed')).toBe('true')
   })
 })
