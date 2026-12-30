@@ -106,6 +106,7 @@ A date the keys go to is still out of sight in three places, each the same on th
 **His words, 31 Dec 26 (the first message of chat 675):** "My answers, unless my next words say otherwise: the calendar's keys A, the list of changes A." A go-ahead for this job alone, no ruling. So what is done ships, and the three places stay as they are today, in [CALENDAR-KEYS-LEADS] (5) to (7).
 
 ## Break tests
+**The unit list, twelve breaks, on GitHub** (31 Dec, 00:54, run 52796434868, `ae71a712dc`; two are new, for the last mend): 9 caught, 3 not: one look only (1), a look that moved nothing no longer ends it (2), what is in sight is moved all the same (3). Nobody had run the list before. The app is right in each; the tests could not see it. (1) The last mend had made that form right in one look. Mended in `src/ui/sight.test.ts`: the late title's room made a row and 2; a form that can scroll no further is asked once; a date out by its lowest pixel is left alone. 20 of 20 green. The whole list is to run again.
 
 ## Errors seen
 
