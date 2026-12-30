@@ -796,7 +796,7 @@ new code"; the brief's "exact, step-by-step fix instructions" gains the proof an
 5), `.claude/skills/subagent-driven-development/SKILL.md` (the roles, the Fable step, its table), `raptor-port/docs/codex-guide.md` (When you review),
 `.claude/skills/SUPERPOWERS-VENDORED.md` if its list of changes needs it; (b) those guides read by Astra and a fresh Opus, one round; (c) his "merge live"; (d) every
 running chat told in one line (D4401).
-**See if it can be made:** a check that stops an Opus build order for a bug whose last fix failed, unless a Fable's or an Astra's design is named in it (D4235).
+**See if it can be made:** a check that stops an Opus build order for a bug whose last fix failed, unless a Fable's or an Astra's design, or the Opus's standing in for Astra, is named in it (D4235).
 **The ten, each filled as it closes:** bug and chat · nearby cases listed and tested before the first fix · tries, who designed each · what came back, found by
 whom · Astra's allowance before and after. Count of ten: 0. Astra redesigns failed: 0 (two of the first three: tell him at once). After the ten: report, and he decides.
 

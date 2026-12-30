@@ -24,12 +24,12 @@ the later merge keeps both (D78).
 ### The bug-check figures and the trial of ten (his D4870) — written 31 Dec 26 — verify before use
 - **What:** he asked who finds, fixes and fails to fix bugs, and what to change; three days counted, Astra asked three times, his answer "A": a trial on the next ten bugs that reach Fable. No app file changed.
 - **Done:** the figures, his words, D4870's full row, the page's line, its steps (`raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md`), `bug-check.md`'s line, [FAILED-FIX-TRIAL] in the backlog.
-- **Pick up here:** (1) the fresh Opus check of D4870's words: its report is saved by the old chat as `D:/raptor-work/interesting-bhabha/check-D4870.md`; judge and make its changes first. If the file is not there, start that check afresh (the order: D4349's); (2) [FAILED-FIX-TRIAL] (a): the working guides, by pointer; (3) their one round of reads, Astra and a fresh Opus; (4) `OUTSTANDING.md` stands over its size figure (it did on `main` before this): make it pass for a notes-only change; the pull request, its full check, his "merge live"; (5) tell the running chats.
+- **Pick up here:** (1) DONE: a fresh Opus checked D4870's words and its mends are in, as it worded them; (2) [FAILED-FIX-TRIAL] (a): the working guides, by pointer; (3) their one round of reads, Astra and a fresh Opus; (4) `OUTSTANDING.md` stands over its size figure (it did on `main` before this): make it pass for a notes-only change; the pull request, its full check, his "merge live"; (5) tell the running chats.
 - **Not live** until his "merge live": it changes rule files and guides.
 - **Told him, 31 Dec 26, and he has not objected so far:** the three readings (every bug meanwhile, not only the ten; counted across all chats, multi-squadron too; a refused design gets one more go), that plan point 4, the judge between two designs, went out with the pair, and that the automatic check is not built.
 - **Work files:** `D:/raptor-work/interesting-bhabha/` (`bugstats/` the ledger and five helpers' reports, `astra-view/` Astra's three answers).
 - **Rulings:** D4870 (this chat holds D4870 to D4874) · **Walk:** none, no app change · **Not checked:** the "why" of each failed fix is a judgement by Opus helpers · **Reads owed:** the guides' two.
-- **Opening line:** Read HANDOFF.md, the block of claude/mystifying-chaum-ea3c9b: switch to that branch (`git switch claude/mystifying-chaum-ea3c9b`; if refused, say so and stop) and pick up at its step 1.
+- **Opening line:** Read HANDOFF.md, the block of claude/mystifying-chaum-ea3c9b: switch to that branch (`git switch claude/mystifying-chaum-ea3c9b`; if refused, say so and stop) and pick up at its step 2.
 <!-- /now -->
 <!-- now:claude/changes-list-669 -->
 ### CHAT 675 (after 672) — the calendar's keys (1112) and the list of changes (1110), both on his "merge live" of 31 Dec 26 — written 31 Dec 26, 03:20 — verify before use
