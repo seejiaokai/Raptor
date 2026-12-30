@@ -47,11 +47,15 @@ function placeByTap() {
   expect(picker(), 'the leave placed closes the window').toBeNull()
 }
 
+/* THE TWO TAPS OF A DOUBLE TAP AT ONE MOMENT too, not each alone: the guard swallows the second for 0.6 s, and on a loaded machine more than that passed
+   between them in the test, so the window rightly opened (`main`'s run 52669427921, 30 Dec 26; with 0.7 s put between them it failed the same way) */
 describe('a double tap on a leave button ((d))', () => {
   it('the second tap, landing on a day under where the button stood, opens no window', async () => {
     render(<Matrix />)
-    placeByTap()
-    tap(screen.getByTestId('cell-asics-2026-01-29'))
+    atOneMoment(() => {
+      placeByTap()
+      tap(screen.getByTestId('cell-asics-2026-01-29'))
+    })
     expect(picker(), 'no stray window').toBeNull()
     await act(async () => { await new Promise(r => setTimeout(r, 600)) })
     tap(screen.getByTestId('cell-asics-2026-01-29'))
@@ -60,17 +64,21 @@ describe('a double tap on a leave button ((d))', () => {
 
   it('…nor a man\'s figures, landing on his name', async () => {
     render(<Matrix />)
-    placeByTap()
-    tap(screen.getAllByTestId('person-asics')[0]!)
+    atOneMoment(() => {
+      placeByTap()
+      tap(screen.getAllByTestId('person-asics')[0]!)
+    })
     expect(screen.queryByTestId('person-window'), 'no figures opened').toBeNull()
   })
 
   it('a mouse’s double click on the leave: its second click (detail 2) opens nothing behind it', () => {
     render(<Matrix />)
     fireEvent.click(screen.getByTestId(`cell-dusk-${DAY}`))
-    mouse(screen.getByTestId('bid-LL'), 1)
-    expect(picker()).toBeNull()
-    mouse(screen.getByTestId('cell-asics-2026-01-29'), 2)
+    atOneMoment(() => {
+      mouse(screen.getByTestId('bid-LL'), 1)
+      expect(picker()).toBeNull()
+      mouse(screen.getByTestId('cell-asics-2026-01-29'), 2)
+    })
     expect(picker()).toBeNull()
   })
 
@@ -95,9 +103,11 @@ describe('a double tap on a leave button ((d))', () => {
     /* a window over the grid closed by a press on its ✕ — the same moment, the same fall-through */
     fireEvent.click(screen.getByTestId(`cell-dusk-${DAY}`))
     expect(picker()).toBeTruthy()
-    tap(screen.getByTestId('bid-cancel'))
-    expect(picker()).toBeNull()
-    tap(screen.getByTestId('cell-asics-2026-01-29'))
+    atOneMoment(() => {
+      tap(screen.getByTestId('bid-cancel'))
+      expect(picker()).toBeNull()
+      tap(screen.getByTestId('cell-asics-2026-01-29'))
+    })
     expect(picker(), 'a double tap on ✕ opens nothing behind it').toBeNull()
   })
 
