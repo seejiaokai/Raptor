@@ -6,7 +6,7 @@ Put in the chat with one picture of the real app (`raptor-port/docs/handpass/kep
 
 **The list of changes: one rare case still slides. Leave it for later?**
 
-**When it happens in real life:** Saber (master admin) has typed a very long remark on a flight, about 1,000 characters. He or she has the list of changes open in a small window, grouped by Item, and is reading the middle of that remark. Then another box of the same flight is changed. The remark moves under a heading, where its lines are shorter, so the words being read slide down out of sight (the picture: before and after).
+**When it happens in real life:** Saber (master admin) has typed a very long remark on a flight, about 1,000 characters. Saber has the list of changes open in a small window, grouped by Item, and is reading the middle of that remark. Then another box of the same flight is changed. The remark moves under a heading, where its lines are shorter, so the words being read slide down out of sight (the picture: before and after).
 
 It happens once for that remark. After that it holds. The live app does the same, and slides further.
 
