@@ -231,6 +231,7 @@ export function chartFault(events, more) {
   const seen = new Set();
   for (let at = 0; at < events.length; at++) {
     const e = events[at];
+    // eslint-disable-next-line react-doctor/js-set-map-lookups -- each event's own few prerequisites are looked through once, for itself; a Set per event would cost more than it saves
     const what = eventFault(e) || (more && more(e)) || (seen.has(e.id) ? 'twice' : (e.prereqs || []).includes(e.id) ? 'own' : null);
     if (what) return { what, at, id: isPlainObject(e) && isCode(e.id) ? e.id : null };
     seen.add(e.id);

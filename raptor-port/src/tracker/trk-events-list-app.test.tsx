@@ -31,7 +31,7 @@ async function editEvents(text: string) {
 
 it('Edit events, Find, the ball editor and the way back into a chart stored broken', async () => {
   await app('hunter'); await goTracker()
-  const good = JSON.parse(JSON.stringify(C.SYL)), n = good.length, before = page()
+  const good = structuredClone(C.SYL), n = good.length, before = page()
   expect(before).toEqual({ board: true, bar: true, balls: n })
   const id = good[1].id, withB = (more: any) => JSON.stringify(good.map((e: any, i: number) => i === 1 ? { ...e, ...more } : e))
 

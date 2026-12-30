@@ -351,7 +351,7 @@ describe('a chart stored before the guard rail always opens, and can be mended',
       expect(C.curSylId()).toBe(s)
       expect(bare(C.SYL), JSON.stringify(list)).toEqual(bare(F.openable(list)))
       drawn(JSON.stringify(list))
-      C.openModal(); expect(() => JSON.parse(JSON.stringify(C.SYL, null, 1))).not.toThrow(); C.closeModal()
+      const shown = JSON.stringify(C.SYL, null, 1); C.openModal(); expect(() => JSON.parse(shown)).not.toThrow(); C.closeModal()
     }
   }, 60_000)
 })
@@ -372,7 +372,8 @@ describe('random lists, fixed seeds, through the three doors', () => {
       } else {
         taken++
         drawn('seed ' + seed + ' ' + text)
-        expect(importSays(JSON.parse(JSON.stringify(C.SYL))), 'seed ' + seed + ': Import takes what Edit events took').toBeNull()
+        const asInFile = JSON.stringify(C.SYL)
+        expect(importSays(JSON.parse(asInFile)), 'seed ' + seed + ': Import takes what Edit events took').toBeNull()
         expect(F.chartFault(C.SYL, (e: any) => e.type ? null : 'type'), 'seed ' + seed + ' ' + text).toBeNull()
       }
       C.closeModal()
