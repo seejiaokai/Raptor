@@ -43,6 +43,7 @@ import { addDays, monthDates, validIso, weekdayOf } from '../state/flyplan-model
 import { MONTHS, isoToday, sayDateY } from './daysfmt'
 import { initSideSwipe, slideIn } from './sideswipe'
 import { useStands } from './sheetfocus'
+import { followTab, showCursor } from './sight'
 
 const DOW = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN']
 /** a row of a month-and-year list is a finger tall */
@@ -265,6 +266,8 @@ function Wheel({ value, label, onChange, onEnter, name, tid }: {
     const to = at + (e.key === 'ArrowDown' ? 1 : -1)
     live.current.value = to
     onChange(to)
+    /* the row chosen, in the band, stays where it can be seen in a form with little room (ui/sight.ts) */
+    if (ref.current) showCursor(ref.current)
   }
 
   const rows: ReactNode[] = []
@@ -389,7 +392,8 @@ export function DateCal(p: {
   /* a month only: the lists never shut — Escape is its layer's, and closes the card (ui/MonthJump.tsx) */
   useStands(() => root.current?.querySelector<HTMLElement>('.dcal-lists') ?? null, lists && !month, () => {
     setLists(false)
-    ;(root.current?.querySelector('.dcal-title') as HTMLElement | null)?.focus({ preventScroll: true })
+    const title = root.current?.querySelector<HTMLElement>('.dcal-title')
+    if (title) { title.focus({ preventScroll: true }); showCursor(title) }
   }, { inPlace: true })
 
   const tap = (iso: string) => {
@@ -407,11 +411,14 @@ export function DateCal(p: {
      first that may be picked */
   const firstPick = many ? [...picked].filter(d => d.slice(0, 7) === dates[0].slice(0, 7)).sort()[0] : from
   const stop = [kb, firstPick, today].find(d => !!d && d.slice(0, 7) === dates[0].slice(0, 7) && may(d)) || dates.find(may) || ''
+  /* WHAT A KEY MOVES THE KEYS TO COMES WHOLE INTO SIGHT ([CALENDAR-KEYS-UNSEEN], 30 Dec 26; ui/sight.ts). Each place below gives the keys with the
+     browser's own scroll off, as that would centre the date and move the page behind; in a low form the arrows then went on to dates behind its
+     buttons, and Enter took one unseen. All of them run for a key alone, so a press never moves the form (his D4741) */
   useLayoutEffect(() => {
     const iso = want.current
     if (!iso) return
     const el = grid.current?.querySelector<HTMLElement>(`[data-iso="${iso}"]`)
-    if (el) { want.current = null; el.focus({ preventScroll: true }) }
+    if (el) { want.current = null; el.focus({ preventScroll: true }); showCursor(el) }
   })
   useLayoutEffect(() => {
     const to = wantIn.current
@@ -423,8 +430,16 @@ export function DateCal(p: {
     const el = to === 'list'
       ? n.querySelector<HTMLElement>('.dcal-col')
       : n.querySelector<HTMLElement>('.dcal-grid button[tabindex="0"]') || n.querySelector<HTMLElement>('.dcal-title')
-    if (el) el.focus({ preventScroll: true })
+    if (el) { el.focus({ preventScroll: true }); showCursor(el) }
   })
+  /* …and Tab, which the browser or the window round the calendar moves, from wherever the keys were */
+  useEffect(() => (root.current ? followTab(root.current) : undefined), [])
+  /* A DATE PRESSED WITH THE MOUSE WHILE AN ARROW IS STILL HELD: the held key's repeats would move the form under the button, and the press would
+     miss. So while a press is down on the calendar a repeated key does nothing, and the browser does not scroll the form for it either. Asked of
+     the press itself (`:active`), so nothing is kept that could stick */
+  const heldUnderPress = (e: KeyboardEvent) => {
+    if (e.repeat && root.current?.matches(':active')) { e.preventDefault(); e.stopPropagation() }
+  }
   const onKey = (e: KeyboardEvent) => {
     const cur = (e.target as HTMLElement).getAttribute?.('data-iso')
     if (!cur) return
@@ -510,7 +525,7 @@ export function DateCal(p: {
   }
 
   return (
-    <div className={'dcal' + (p.markWd != null ? ' is-marked' : '') + (many ? ' is-many' : '')} ref={root} data-testid={tid} data-month={dates[0].slice(0, 7)} data-today={today} data-min={p.min || undefined} data-max={p.max || undefined}>
+    <div className={'dcal' + (p.markWd != null ? ' is-marked' : '') + (many ? ' is-many' : '')} ref={root} onKeyDownCapture={heldUnderPress} data-testid={tid} data-month={dates[0].slice(0, 7)} data-today={today} data-min={p.min || undefined} data-max={p.max || undefined}>
       <div className="dcal-hd">
         <button type="button" className={'dcal-title' + (lists ? ' is-open' : '')} data-testid={`${tid}-title`} aria-expanded={lists}
           aria-label={`${MONTHS[ym.m - 1]} ${ym.y} — ${lists ? 'show the dates' : 'choose the month and year'}`} onClick={openLists}>
