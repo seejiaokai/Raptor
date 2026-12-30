@@ -939,7 +939,7 @@ export function refreshAccess(s: any) {
     if (view.CURPAGE === 'editsched' || view.CURPAGE === 'admin') view.setPage('viewsched', APP_MOVE.rights)
     view.armDrop()
     view.clearAdminOpen()
-  }
+  } else view.resetViewState('admin')
   lwSetRole(isAdmin() ? 'admin' : 'member')
 }
 /* THE SWITCH ITSELF — the body the switch had before it asked anything (above): true once the role in force has moved */
@@ -953,7 +953,7 @@ function switchRoleBody(): boolean {
     view.armDrop()
     setLgEdit(false)
     view.clearAdminOpen()
-  }
+  } else view.resetViewState('admin')
   lwSetRole(isAdmin() ? 'admin' : 'member')
   return true
 }

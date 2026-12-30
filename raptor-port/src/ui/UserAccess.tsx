@@ -14,6 +14,7 @@
    The reads behind it — each line's state and words, his lines today, "also plans" — are ui/useraccess-model.ts.
    The row's Save sends every change of these at once through the one door, state/accounts.ts saveAccess — one command,
    one Undo step; the door and the commit gate judge each part again. */
+import { eatSecondPress } from './stoodthere'
 import { makeAdminWords, signInWords, type AccessLine } from '../state/accounts'
 import { units, homeOn, todayIso } from '../state/units'
 import { numOf, lineState, type RolePick } from './useraccess-model'
@@ -95,7 +96,12 @@ export function SquadronLines(p: {
 export function RolesFold() {
   return (
     <details className="acc-roles" data-testid="acc-roles">
-      <summary>What each role allows</summary>
+      {/* (folded with the page at its foot, the page comes down and something else stands under the finger: the second half of a double
+          press presses nothing there, only this heading again — ui/UsersPanel.tsx pressHead) */}
+      <summary onClick={e => {
+        const head = e.currentTarget
+        if (head.parentElement?.hasAttribute('open')) eatSecondPress(el => head.contains(el))
+      }}>What each role allows</summary>
       <p className="acc-rt-lab">{ROLES_LABEL}</p>
       <table className="acc-rt">
         <thead>
