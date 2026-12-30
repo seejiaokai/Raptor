@@ -274,7 +274,7 @@ Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:07
 
 **Round two, the one rule, copies of 42357390ad:** the two Astras (`D:/raptor-work/670/reports/read-b1.md`, `read-b2.md`) each held it for finds 25 and 26, and nothing else; the Opus (`read-bo.md`) found nothing in the app, one line of the register short. Redesigned by two, blind to each other (D4597: `redesign2-da.md`, `redesign2-do.md`).
 
-**Round three, the second cure alone, copies of 1db0f4406b:** the two Astras (`read-c1.md`, `read-c2.md`) each held it for find 28, the first for 29 too; everything else they tried held. The fresh Opus (security, and the changed rule lines): still reading when this was written, 12:15.
+**Round three, the second cure alone, copies of 1db0f4406b:** the two Astras (`read-c1.md`, `read-c2.md`) each held it for find 28, the first for 29 too; everything else they tried held. The fresh Opus (`read-co.md`; security, and the changed rule lines): no fault in the app, it did not meet 28 or 29; four corrections to the records and two test cases, to go in with the next build; a next change could still drop news with no test saying so. The host pressed 28 and 29 on a phone (12:30): both as the readers said (`670/walk-bell-9/host28/`).
 
 The words of the new lines, read by a fresh Opus: `words-bell.md`; the rule lines: `rules-bell.md`, ten corrections, in.
 
