@@ -120,6 +120,8 @@ Astra's round 3, blind, met the same (four finds, all the picked preset) and one
 
 **Round 4, the last, what stays of the mends alone:** a fresh Astra and a fresh Opus (`report-astra4.md`, `report-opus4.md`).
 
+Round 4: no fault that loses work, saves or deletes; one small one, met by both: "‹" by the mouse and its question answered by the keys (or the other way round) left the keys in the wrong place. **Mended** as the Opus's report says it, red first, both ways round; three lines, not read again. The Opus also: "Done" twice asked for more overlap than GitHub's wider letters may leave: the test steadied.
+
 **`main` came in** (`3fc8b80e2a`; pull request 1112, the calendar's arrow keys): R3 and R7 are cured by it, here too: a new browser test walks the arrows in a window 440 low, every date seen, Enter taking the one seen. `eventfoot-leavewar.spec.ts` 28 passed, `calendar-keys.spec.ts` 19.
 
 ## 9. Not walked, and why
@@ -130,4 +132,6 @@ Astra's round 3, blind, met the same (four finds, all the picked preset) and one
 - **Two people at once:** the app has no shared store today.
 
 ## 10. Gates
-Quick check on `e09a607490`: green, 30 Dec 26. On this PC: `eventfoot-leavewar.spec.ts` 15 passed, 5 for the other size skipped; `kbscroll.test.ts` 51 passed.
+On this PC, on the final code: `eventfoot-leavewar.spec.ts` 29 passed, 11 for the other size skipped; `calendar-keys.spec.ts` 19 on the joined code; `eventsheet-presets.test.tsx` 33; the code check no new finding; the build clean. GitHub: the quick check of each push green; the full check is the pull request's own, read before his look.
+
+`Walk: docs/handpass/2026-12-30-event-window-save-foot.md · 2,410 pictures (e 832, f 631, g 502, h 445) · 7 rows of the roll-call · 29 scenarios · MISSING: none in the change left open; four small windows not opened under "Not saved" (§9); the older ones filed`

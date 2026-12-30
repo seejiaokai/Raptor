@@ -214,8 +214,10 @@ test('"Done" of the presets pressed twice quickly deletes and saves nothing; "Ed
     await twice(open.x + open.width / 2, open.y + open.height / 2)
     await expect(tid('event-types-sheet'), 'Edit presets twice').toBeVisible()
     const done = await box('types-done'), l = Math.max(done.x, under.x), r = Math.min(done.x + done.width, under.x + under.width)
-    expect(r - l, `Done over ${on}`).toBeGreaterThan(4)
-    await twice((l + r) / 2, done.y + done.height / 2)
+    /* (on wide letters the two hardly meet: the tap goes to the middle of where they do, and that is on the button to come) */
+    const y = done.y + done.height / 2
+    expect([r - l > 1, y > under.y && y < under.y + under.height], `Done over ${on}`).toEqual([true, true])
+    await twice((l + r) / 2, y)
     await expect(tid(WIN), `Done twice over ${on}`).toBeVisible()
     await expect(bar).toHaveCount(1)
     await page.waitForTimeout(650); await press(tid('event-cancel')); await expect(tid(WIN)).toHaveCount(0)
@@ -404,7 +406,6 @@ test('the keyboard: Tab on to Save slides nothing; back up, each box it reaches 
   }
 })
 
-/* THE BAR'S ROOM (29 Dec 26, chat 652): it came with the calendar or with the words and slid Save and the Name box's edge 15 px to the left; test browsers hide it */
 /* the two buttons are two elements, so the keys no longer stay by themselves (a blind read, 31 Dec 26; seen to fail first) */
 test('"Edit presets" by the keys: they stand on "‹", and back on "Edit presets" after it or after Done', async ({ page }) => {
   test.skip(isPhone(), 'a computer\'s keys')
@@ -417,6 +418,16 @@ test('"Edit presets" by the keys: they stand on "‹", and back on "Edit presets
     await tid(back).focus(); await page.keyboard.press('Enter')
     await expect(tid('event-edit-types'), back).toBeFocused()
   }
+  /* "‹" by the mouse, its question answered by the keys: the answer is the press that counts */
+  await tid('event-edit-types').click(); await tid('evtype-add-name').fill('Stand-down'); await tid('evtype-add-short').fill('SD')
+  await tid('types-back').click()
+  const discard = page.locator('.askcard').getByRole('button', { name: /^Discard/ })
+  await discard.focus(); await page.keyboard.press('Enter')
+  await expect(tid('event-edit-types'), 'Discard by the keys').toBeFocused()
+  await page.keyboard.press('Enter'); await tid('evtype-add-name').fill('Stand-down'); await tid('evtype-add-short').fill('SD')
+  await tid('types-back').focus(); await page.keyboard.press('Enter'); await discard.click()
+  await expect(tid('event-edit-types')).toBeVisible()
+  await expect(tid('event-edit-types'), 'Discard by the mouse').not.toBeFocused()
 })
 /* main's calendar keys (ui/sight.ts) meet this window's foot: both blind reads found the arrows going on behind it */
 test('the arrow keys in the calendar of a low window: every date they reach is clear of the words, the foot and the title, and Enter takes the one seen', async ({ page }) => {
@@ -436,6 +447,7 @@ test('the arrow keys in the calendar of a low window: every date they reach is c
   await expect(page.locator(`[data-testid="${WIN}"] .bidsheet-hd .dt`)).toContainText('20 Jan 26')
 })
 
+/* THE BAR'S ROOM (29 Dec 26, chat 652): it came with the calendar or with the words and slid Save and the Name box's edge 15 px to the left; test browsers hide it */
 test('a computer whose scroll bar takes room: no box, date or button moves sideways as the calendar or the words bring the bar', async ({ baseURL }) => {
   test.skip(isPhone(), 'a phone\'s bars float')
   const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] })

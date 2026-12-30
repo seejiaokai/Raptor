@@ -73,7 +73,7 @@ import { holidayOutOfDate } from '../sync'
 import { shortSpan } from './dates'
 import { useEventFoot } from './eventfoot'
 import { useFootNoteGuard } from './gridguard'
-import { pressedByKeys } from '../../ui/sheetfocus'
+import { pressNow } from '../../ui/presses'
 import { useVersion } from './useStore'
 import './eventsheet.css'
 
@@ -169,8 +169,10 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   /* ONE VIEW COME IN THE OTHER'S PLACE at a press: "Done" stands where Save and Delete come, so pressed twice quickly it saved, or deleted, the event
      (a blind read, 31 Dec 26). What came takes nothing from the second tap (gridguard.ts); to the grid it is one window, so it is told here */
   useFootNoteGuard(view)
-  /* …and by the keys the press leaves them on nothing, its button gone: they go to the button that leads back */
+  /* …and by the keys the press leaves them on nothing, its button gone: they go to the button that leads back. Asked as the view turns, of the last press
+     wherever it was: "‹" by the mouse and its question answered by Enter is the keys' */
   const byKeys = useRef(false)
+  const turn = (to: 'event' | 'types') => { byKeys.current = !pressNow(); setView(to) }
   useLayoutEffect(() => {
     if (!byKeys.current) return
     byKeys.current = false
@@ -243,7 +245,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     leaving.current = false
     typesErr.current = ''
     if (hold) return
-    if (presets) onClose(); else setView('event')
+    if (presets) onClose(); else turn('event')
   }
 
   // THIS event's own tag (owner, 18 Aug 26 — "I don't want u to save it as a
@@ -422,7 +424,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
             ? <SheetX key="back" testid="types-back" label="Back" glyph="‹" />
             : (
               <button key="back" className="x" data-testid="types-back" aria-label="Back"
-                onClick={e => { byKeys.current = pressedByKeys(e.currentTarget); askTypesBack(e.currentTarget) }}>
+                onClick={e => askTypesBack(e.currentTarget)}>
                 ‹
               </button>
             )}
@@ -497,7 +499,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
           <button className="dchip" data-testid="types-reset" onClick={() => resetEventTypes()}>
             Reset to standard
           </button>
-          <button className="dchip approve" data-testid="types-done" onClick={e => { byKeys.current = pressedByKeys(e.currentTarget); typesBack() }}>
+          <button className="dchip approve" data-testid="types-done" onClick={typesBack}>
             Done
           </button>
           {problem && <span className="note warn" data-testid="event-problem">{problem}</span>}
@@ -512,7 +514,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
         <span className="who">{fresh ? 'NEW EVENT' : `EVENT ${line + 1}`}</span>
         <span className={scope === 'range' ? 'dt evdt' : 'dt'}><span>{scope === 'range' && range ? shortSpan(range.from, range.to) : fresh ? '' : shortSpan(date, date)}</span></span>
         {/* (a key of its own: with the presets' "‹" one button to the page, a double tap's second half was let through to "‹") */}
-        <button key="edit" className="evtypes-open" data-testid="event-edit-types" onClick={e => { byKeys.current = pressedByKeys(e.currentTarget); setView('types') }}>
+        <button key="edit" className="evtypes-open" data-testid="event-edit-types" onClick={() => turn('types')}>
           Edit presets
         </button>
         <SheetX testid="event-cancel" label="Cancel" />
