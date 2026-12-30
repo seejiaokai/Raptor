@@ -3510,3 +3510,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** Three independent code readers had been started 15 minutes before the handoff message. The opening line asked the next chat to fetch "the three readers' reports", but the message to the owner did not say that anything was still running, nor that a handoff would stop it. The old chat then stopped them and set out to archive itself; none left a report, and all three reads had to be started again. The owner's words: he did not know there were three readers still at work.
 **Suggested improvement:** before the opening line, list every helper and background run still at work, in the message to the owner: what each is, how long it still needs, and what the handoff does to it. Then choose one and say it: wait for them, or hand off while the old chat stays open until they have reported. Never archive or stop while one is running unless he was told what is lost.
 **Principle:** A handover names the work in flight, not only the work done: whoever approves it can only weigh what he has been told.
+
+### Observation 1668: The big tests left out the very mix the code forgot
+
+**Status:** OPEN
+**Date:** 30 Dec 26
+**Session context:** [INFO-ONLY-BELL], the second redesign (chat 670)
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** building an exhaustive or random test for a rule
+
+**Issue:** A test of every mix of changes and a random model were built beside a new rule and found nothing. Two blind readers then met a fault in one mix. Both tests skipped that mix, for the same reason the code gave for saying nothing there: the exemption had been copied from the code's own assumption.
+**Suggested improvement:** Every case an exhaustive or random test leaves out is listed by name, and each is held against the ruling, not against the code, by someone who did not write the rule, before the test is trusted.
+**Principle:** A test that borrows the code's exemptions cannot find the fault inside them.
