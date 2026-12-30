@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The holiday line on the bell, the green words’ cards, and “2 more”</title>
+<meta name="claude:search" content="Three questions with drawings for a flying-schedule app: how the bell names several published days made public holidays, whether the person who saved the holiday is told too, and whether the bell speaks when the holiday is taken off again.">
+<style>
+:root{color-scheme:light dark;--bg:#f4f5f7;--card:#fff;--ink:#15191f;--soft:#515b68;--line:#d5dae1;--link:#0b6480;--rec:#17693a;--recbg:#e0f3e6;--note:#fff5d9;--noteline:#dcb244}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1014;--card:#171b21;--ink:#eef1f5;--soft:#a9b3c0;--line:#303842;--link:#5fd0ee;--rec:#8fe3ab;--recbg:#1c3a27;--note:#2b2514;--noteline:#8d7431}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;overflow-wrap:break-word}
+main{max-width:920px;margin:0 auto;padding:22px 14px 60px}
+h1{font-size:27px;line-height:1.2;margin:0 0 14px;text-wrap:balance}
+h2{font-size:21px;line-height:1.3;margin:0 0 8px}
+h3{font-size:17px;line-height:1.4;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+a{color:var(--link)}
+.part{font-size:23px;margin:36px 0 12px}
+.note{background:var(--note);border:1px solid var(--noteline);border-radius:12px;padding:12px 14px;margin:0 0 16px}
+.note p:last-child,section>p:last-child{margin-bottom:0}
+nav{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 14px}
+nav a{display:block;padding:11px 0;border-top:1px solid var(--line);text-decoration:none;line-height:1.4}
+nav a:first-of-type{border-top:0}
+nav b{color:var(--ink)}
+nav span{display:block;color:var(--soft);font-size:15px}
+section{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 14px;margin:0 0 18px;scroll-margin-top:10px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end;max-width:640px}
+.pair.top{align-items:start}
+@media (max-width:640px){.pair.stack{grid-template-columns:1fr}}
+figure{margin:0 0 4px}
+.one{max-width:400px}
+figure button{display:block;width:100%;padding:0;border:1px solid var(--line);border-radius:10px;background:none;overflow:hidden;cursor:zoom-in;-webkit-tap-highlight-color:transparent}
+figure img{display:block;width:100%;height:auto}
+button:focus-visible,a:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+figcaption{font-size:15px;line-height:1.4;margin:7px 0 0}
+figcaption i{display:block;font-style:normal;color:var(--soft);font-size:14px}
+.choice{border:1px solid var(--line);border-radius:14px;padding:14px 12px;margin:14px 0 0;background:var(--bg)}
+.choice.rec{border:2px solid var(--rec)}
+.badge{display:inline-block;background:var(--recbg);color:var(--rec);font-weight:700;font-size:14px;border-radius:7px;padding:1px 8px;margin-left:4px}
+.new{display:inline-block;background:var(--link);color:var(--card);font-weight:700;font-size:14px;border-radius:7px;padding:1px 8px;margin-left:4px}
+.choice p{font-size:16px}
+.ask{font-weight:700;margin-top:14px}
+#big{position:fixed;inset:0;background:#07090c;z-index:9;display:none;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;text-align:center}
+#big.on{display:block}
+#big img{display:block;margin:0 auto;width:100%;max-width:580px;height:auto;padding:70px 0 30px}
+#close{position:fixed;top:12px;right:12px;font:700 17px/1 inherit;font-family:inherit;color:#0b0d10;background:#fff;border:0;border-radius:24px;padding:14px 20px;cursor:pointer;box-shadow:0 2px 12px #000a}
+@media (min-width:860px){main{padding-top:36px}section{padding:24px}.side{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}.side.q2{grid-template-columns:1.85fr 1fr}.choice{padding:16px}}
+.ruled{border-left:3px solid var(--line,#8a8f98);padding-left:12px;font-size:15px}
+.now{margin-top:6px}
+section>h3{margin-top:14px}
+.side>.choice>figure{margin-bottom:10px}
+.choice .pair{margin-bottom:10px}
+.pair{align-items:start}
+.pair,.one{margin-bottom:12px}
+section h3{margin-top:16px}
+#build{margin-top:18px}
+.side{display:block!important}
+.choice{margin-bottom:14px}
+.tag{display:inline-block;border:1px solid var(--line);color:var(--soft);font-size:13px;line-height:1.5;border-radius:7px;padding:0 8px;margin:0 0 5px}
+.tag.will{background:var(--rec);border-color:var(--rec);color:var(--card);font-weight:700}
+.chg{border-left:3px solid var(--rec);padding-left:12px;font-size:16px}
+ul{margin:0 0 12px;padding-left:20px}li{margin:0 0 6px}
+</style>
+</head>
+<body>
+<main id="page">
+<h1>The holiday line on the bell, the green words’ cards, and “2 more”</h1>
+<div class="note"><p><b>Three questions. None of the drawings is built.</b> Each picture says if it is the real app, with demo names, or a drawing made on the app’s own screen. A yellow outline marks the part to look at. Tap a picture to make it larger.</p></div>
+<nav aria-label="Questions">
+<a href="#q1"><b>Q1 · Several published days become public holidays at one save. How should the bell say it?</b><span>Recommended: B, one line a holiday</span></a>
+<a href="#q2"><b>Q2 · Does the person who saved the holiday get the line too?</b><span>Recommended: A, yes</span></a>
+<a href="#q3"><b>Q3 · A holiday is taken off a day that went out as a public holiday. Should the bell say it too?</b><span>Recommended: A, yes</span></a>
+<a href="#also"><b>Also drawn: nine things that follow what you agreed</b><span>Nothing to answer. Tell me if one looks wrong.</span></a>
+</nav>
+<section id="build">
+<h2>What I recommend building</h2>
+<ul>
+<li><b>The bell:</b> B of Q1, one line a holiday. A of Q2, the one who saved it gets it too. A of Q3, the bell also says when a holiday is taken off such a day.</li>
+<li><b>The cards and the sheet:</b> as drawn in 1 to 5 below.</li>
+<li><b>The line’s later life:</b> as drawn in 6 to 8.</li>
+<li><b>The Holidays form:</b> “↓ 2 more”, as drawn in 9.</li>
+</ul>
+<p><span class="tag will">Will build</span> is on each picture of what I would build. <span class="tag">Not built</span> is on the other choices. The step-by-step pictures of the app as it is have neither.</p>
+</section>
+<h2 class="part">Three questions</h2>
+<section id="q1">
+<h2>Q1 · Several published days become public holidays at one save. How should the bell say it?</h2>
+<p><b>When it happens:</b> a few times a year, when a holiday comes after the days are already published. Saber (master admin) adds one holiday over Thu 16 and Fri 17 Jul. Or he imports a holiday sheet, and three of its days are already published: Thu 16 Jul, Mon 10 Aug and Mon 9 Nov.</p>
+<h3>Step by step</h3>
+<div class="pair"><figure><button type="button" aria-label="Make this picture larger"><img src="img/q1-two.png" width="788" height="1300" alt="The Holidays form with 16 and 17 July picked and the green words naming both days"></button><figcaption><b>1. One holiday over two days</b><i>The real app, built but not live yet. He presses Save.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/q1-three.png" width="780" height="780" alt="The import list with a green dot on three dates and one green sentence naming all three"></button><figcaption><b>Or: a sheet that hits three days</b><i>A drawing. He presses “Add 3 holidays”.</i></figcaption></figure></div>
+<div class="pair"><figure><button type="button" aria-label="Make this picture larger"><img src="img/q1-list.png" width="796" height="664" alt="The OIL window for Thu 16 to Fri 17 Jul: Extra Holiday is now a public holiday, 2 to answer, Later and Save"></button><figcaption><b>2. The list of OIL answers opens first</b><i>The real app. He presses “Later”.</i></figcaption></figure><figure><button type="button" aria-label="Make this picture larger"><img src="img/q1-two-now.png" width="804" height="326" alt="The bell with one line: Extra Holiday, Thu 16 to Fri 17 Jul, 2 inputs need an OIL answer, Saber"></button><figcaption><b>3. The schedulers’ bell afterwards, today</b><i>The real app. It speaks of the inputs. It does not say the days must be published again.</i></figcaption></figure></div>
+<p class="ruled"><b>Already settled:</b> on 29 December you agreed (“All as recommended”) that a line goes to the schedulers’ bell: “Thu 16 Jul is now a public holiday. Publish it again so the crew earn OIL.” A tap opens that day. That speaks of one day. Nothing says how several days read.</p>
+<p class="ask">One line for the save, one line a holiday, or one line a day?</p>
+<div class="side">
+<div class="choice"><h3>A · One line for the whole save</h3><div class="pair"><figure><span class="tag">Not built</span><button type="button" aria-label="Make this picture larger"><img src="img/q1-two-one.png" width="804" height="464" alt="One new line: Thu 16 Jul and Fri 17 Jul are now public holidays. Publish them again so the crews earn OIL."></button><figcaption><b>The holiday over two days</b><i>A drawing.</i></figcaption></figure><figure><span class="tag">Not built</span><button type="button" aria-label="Make this picture larger"><img src="img/q1-three-one.png" width="804" height="464" alt="One new line naming Thu 16 Jul, Mon 10 Aug and Mon 9 Nov"></button><figcaption><b>The sheet</b><i>A drawing.</i></figcaption></figure></div><p>The bell stays short. A tap opens the first day on the line that is still to be published again. <b>The cost:</b> after a sheet, one line leads to days months apart. You come back to it for each day.</p></div>
+<div class="choice rec"><h3>B · One line a holiday <span class="badge">Recommended</span></h3><div class="pair"><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/q1-two-one.png" width="804" height="464" alt="One new line: Thu 16 Jul and Fri 17 Jul are now public holidays. Publish them again so the crews earn OIL."></button><figcaption><b>The holiday over two days</b><i>A drawing. One holiday, one line.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/q1-three-lines.png" width="804" height="638" alt="Three new lines, one each for Thu 16 Jul, Mon 10 Aug and Mon 9 Nov"></button><figcaption><b>The sheet</b><i>A drawing. Three holidays, three lines.</i></figcaption></figure></div><p>Each line is one job. The line about inputs is one line a holiday too. A tap opens the first day of that holiday that is still to be published again. <b>The cost:</b> a sheet that hits three published holidays gives three lines.</p></div>
+<div class="choice"><h3>C · One line a day</h3><div class="pair"><figure><span class="tag">Not built</span><button type="button" aria-label="Make this picture larger"><img src="img/q1-two-days.png" width="804" height="534" alt="Two new lines, one for Thu 16 Jul and one for Fri 17 Jul"></button><figcaption><b>The holiday over two days</b><i>A drawing. One holiday, two lines.</i></figcaption></figure><figure><span class="tag">Not built</span><button type="button" aria-label="Make this picture larger"><img src="img/q1-three-lines.png" width="804" height="638" alt="Three new lines, one each for Thu 16 Jul, Mon 10 Aug and Mon 9 Nov"></button><figcaption><b>The sheet</b><i>A drawing. The same as B.</i></figcaption></figure></div><p>A tap always opens the one day the line names. <b>The cost:</b> a longer holiday fills the bell with a line for each published day.</p></div>
+</div>
+</section>
+<section id="q2">
+<h2>Q2 · Does the person who saved the holiday get the line too?</h2>
+<p><b>When it happens:</b> each time a published day is made a public holiday. Saber (master admin) does it for Thu 16 Jul. He may publish the day again at once, or leave it for later.</p>
+<h3>Step by step</h3>
+<div class="pair"><figure><button type="button" aria-label="Make this picture larger"><img src="img/said-before-save.png" width="788" height="708" alt="The event window for 16 Jul with the green words above Save"></button><figcaption><b>1. The green words show before he presses Save</b><i>The real app, built but not live yet.</i></figcaption></figure><figure><button type="button" aria-label="Make this picture larger"><img src="img/oil-list.png" width="788" height="670" alt="The OIL window for Thu 16 Jul: Polling Day is now a public holiday, 2 to answer, Later and Save"></button><figcaption><b>2. The list of OIL answers opens first</b><i>The real app. He presses “Later”.</i></figcaption></figure><figure><button type="button" aria-label="Make this picture larger"><img src="img/bell-now-phone.png" width="804" height="326" alt="Saber’s bell with one line: Polling Day, Thu 16 Jul, 2 inputs need an OIL answer, Saber"></button><figcaption><b>3. His own bell afterwards, today</b><i>The real app. It already tells him about the inputs, though he made the holiday himself.</i></figcaption></figure></div>
+<p class="ruled"><b>Already settled:</b> on 29 December you agreed (“All as recommended”) that the line goes to the schedulers’ bell. The reason I gave was that the one who adds a holiday may not be the one who publishes. It does not say if the one who added it is told too.</p>
+<p class="ask">Should his own bell carry the line?</p>
+<div class="side">
+<div class="choice rec"><h3>A · Yes, every scheduler of the squadron gets it <span class="badge">Recommended</span></h3><div class="pair"><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/bell-phone.png" width="804" height="430" alt="Saber’s bell with the inputs line and the new line under it"></button><figcaption><b>The bell of Saber (master admin), who saved it</b><i>A drawing.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/q2-other.png" width="804" height="418" alt="Hunter’s bell with the same two lines"></button><figcaption><b>The bell of Hunter (admin of 142)</b><i>A drawing.</i></figcaption></figure></div><p>The green words went when he pressed Save. If he does not publish at once, the line keeps the job in sight. <b>The cost:</b> if he does publish at once, he reads the same thing twice.</p></div>
+<div class="choice"><h3>B · No, only the other schedulers</h3><div class="pair"><figure><span class="tag">Not built</span><button type="button" aria-label="Make this picture larger"><img src="img/bell-now-phone.png" width="804" height="326" alt="Saber’s bell with only the inputs line"></button><figcaption><b>The bell of Saber (master admin), who saved it</b><i>The real app. Only the inputs line, as today.</i></figcaption></figure><figure><span class="tag">Not built</span><button type="button" aria-label="Make this picture larger"><img src="img/q2-other.png" width="804" height="418" alt="Hunter’s bell with the inputs line and the new line"></button><figcaption><b>The bell of Hunter (admin of 142)</b><i>A drawing.</i></figcaption></figure></div><p>He is not told what he has just read. On 24 December you agreed that when a scheduler deletes a shared input, the bell tells the other schedulers, not him. <b>The cost:</b> if he leaves it for later, nothing on his bell reminds him.</p></div>
+</div>
+</section>
+<section id="q3">
+<h2>Q3 · A holiday is taken off a day that went out as a public holiday. Should the bell say it too?</h2>
+<p><b>When it happens:</b> seldom. Thu 16 Jul was made a public holiday and published again, so the new line about it would have gone from the bell. Then the holiday turns out to be wrong. Saber (master admin) deletes it, undoes it or moves it to another day.</p>
+<h3>Step by step</h3>
+<div class="pair"><figure><button type="button" aria-label="Make this picture larger"><img src="img/q3-again.png" width="804" height="336" alt="The top of Thursday 16 July on Edit Schedule, with AL1 outlined"></button><figcaption><b>1. Thu 16 Jul is published again as a public holiday</b><i>The real app. AL1 is out.</i></figcaption></figure><figure><button type="button" aria-label="Make this picture larger"><img src="img/q3-delete.png" width="788" height="816" alt="The event window for 16 Jul: Polling Day, Public holiday lit, Delete outlined"></button><figcaption><b>2. Later he deletes the holiday</b><i>The real app.</i></figcaption></figure><figure><button type="button" aria-label="Make this picture larger"><img src="img/q3-day-top.png" width="768" height="336" alt="The top of Thursday 16 July with 1 pending and Publish AL2 outlined"></button><figcaption><b>3. Today the day itself shows it</b><i>The real app. “1 pending” and “Publish AL2”.</i></figcaption></figure><figure><button type="button" aria-label="Make this picture larger"><img src="img/q3-day-line.png" width="804" height="338" alt="The amber line: Publish this day again to withdraw the OIL. The PH was removed after the day was published."></button><figcaption><b>4. The reason is in its list of issues</b><i>The real app.</i></figcaption></figure><figure><button type="button" aria-label="Make this picture larger"><img src="img/q3-bell-now.png" width="804" height="328" alt="The bell reads Nothing new"></button><figcaption><b>5. The bell, today</b><i>The real app. Nothing.</i></figcaption></figure></div>
+<p class="ruled"><b>Already settled:</b> on 11 November you agreed (“Yes, same way”) to the amber line in step 4. On 29 December you agreed to a bell line when a published day <i>becomes</i> a public holiday. Neither says if the bell speaks when a day <i>stops</i> being one. In November you agreed to a line that says a day is no longer a public holiday, after an Undo, for someone who had read the line about inputs. It says nothing about publishing. See 8 below.</p>
+<p class="ask">Should the schedulers’ bell tell them to publish the day again?</p>
+<div class="side">
+<div class="choice rec"><h3>A · Yes, the bell says it too <span class="badge">Recommended</span></h3><div class="one"><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/q3-bell.png" width="804" height="326" alt="One new line: Thu 16 Jul is no longer a public holiday. Saber. Publish it again to withdraw the OIL."></button><figcaption><b>The bell</b><i>A drawing. A tap opens the day.</i></figcaption></figure></div><p>It goes to the same schedulers as the line in Q2, and it disappears once the day is published again. The crew hold OIL for an ordinary working day until then, so it should not wait until someone opens that day. <b>The cost:</b> one more kind of line on the bell.</p></div>
+<div class="choice"><h3>B · No, only the day says so</h3><div class="pair"><figure><span class="tag">Not built</span><button type="button" aria-label="Make this picture larger"><img src="img/q3-bell-now.png" width="804" height="328" alt="The bell reads Nothing new"></button><figcaption><b>The bell</b><i>The real app. Nothing, as today.</i></figcaption></figure><figure><span class="tag">Not built</span><button type="button" aria-label="Make this picture larger"><img src="img/q3-day-line.png" width="804" height="338" alt="The amber line in the day’s list of issues"></button><figcaption><b>The day</b><i>The real app. The amber line, as today.</i></figcaption></figure></div><p>The bell stays shorter. <b>The cost:</b> the OIL stays until someone opens that day and sees it, and the day may be weeks away.</p></div>
+</div>
+</section>
+<h2 class="part" id="also">Also drawn: tell me if you disagree</h2>
+<p>These follow what you have agreed. Every change from a drawing you saw is named under it.</p>
+<section>
+<h2>1. Moving a holiday onto a published day</h2>
+<p>Saber (master admin) moves Polling Day from Fri 17 to Thu 16 Jul.</p>
+<div class="pair"><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/move-desk.png" width="888" height="416" alt="The card under Thu 16 Jul with the green words, Move it here in bright blue and Cancel dark"></button><figcaption><b>On a computer</b><i>A drawing. Nothing moves until “Move it here” is pressed.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/phone-move.png" width="804" height="956" alt="The bar at the bottom of the phone with the green words above Move this event here"></button><figcaption><b>On a phone</b><i>A drawing. The picture you agreed on 29 December, unchanged.</i></figcaption></figure></div>
+<p class="chg"><b>Changed from the drawing you saw:</b> “Move it here” is now the bright button and “Cancel” the quiet one.</p>
+</section>
+<section>
+<h2>2. Making a preset a public holiday</h2>
+<p>Polling Day is a preset that means “No leave”, and it is on Thu 16 Jul. Saber (master admin) presses PH beside it.</p>
+<div class="pair"><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/preset-phone.png" width="788" height="764" alt="The card above the PH button: Polling Day is on Thu 16 Jul, the green words, Make it PH and Cancel"></button><figcaption><b>On a phone</b><i>A drawing.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/preset-desk.png" width="1168" height="680" alt="The same card on a computer"></button><figcaption><b>On a computer</b><i>A drawing.</i></figcaption></figure></div>
+<p>The same card shows for a new preset typed but not added yet, at ＋ or at “Done”. An event called Polling Day is already on Thu 16 Jul.</p>
+<div class="pair"><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/typed-plus-phone.png" width="788" height="604" alt="The card above the plus button with Add preset and Cancel"></button><figcaption><b>At ＋</b><i>A drawing.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/typed-done-phone.png" width="788" height="604" alt="The card above Done with Add preset and Cancel"></button><figcaption><b>At “Done”</b><i>A drawing.</i></figcaption></figure></div>
+<p class="chg"><b>Changed from the drawings you saw:</b> “Make it PH” and “Add preset” are now the bright buttons. “Polling Day is on Thu 16 Jul.” stands above the green words. That makes the card one line taller, so on a phone it now stands above PH, not below it. “Reset to standard” is drawn in the look you agreed on 27 December.</p>
+</section>
+<section>
+<h2>3. New: a preset is given the name of an event already there</h2>
+<p>A preset called Election Day means a public holiday. An event called Polling Day is on Thu 16 Jul. Saber (master admin) changes the preset’s name to Polling Day. An event with the same name takes the preset’s kind.</p>
+<div class="pair"><figure><button type="button" aria-label="Make this picture larger"><img src="img/rename-grid.png" width="804" height="260" alt="The Leave War grid with PD on Thu 16 Jul outlined"></button><figcaption><b>1. The event on Thu 16 Jul</b><i>The real app.</i></figcaption></figure><figure><button type="button" aria-label="Make this picture larger"><img src="img/rename-was.png" width="788" height="684" alt="Edit presets with Election Day outlined and PH lit under it"></button><figcaption><b>2. The preset, PH lit</b><i>The real app.</i></figcaption></figure><figure><button type="button" aria-label="Make this picture larger"><img src="img/rename-typed-phone.png" width="788" height="684" alt="The same box now reads Polling Day"></button><figcaption><b>3. The new name is typed</b><i>The real app.</i></figcaption></figure><figure><button type="button" aria-label="Make this picture larger"><img src="img/rename-now.png" width="804" height="1060" alt="The OIL window: Polling Day is now a public holiday"></button><figcaption><b>4. Today, once he leaves the box</b><i>The real app. Polling Day is a public holiday at once. Nothing said the day is published.</i></figcaption></figure></div>
+<p>He leaves the box by pressing “Done” or anything else. The card would ask at that moment, at the name box. “Cancel” puts Election Day back. The first line says what will happen, because the button does not. “Rename preset” is a new button. <span class="new">New words</span></p>
+<div class="pair"><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/rename-phone.png" width="788" height="684" alt="The card under the name box: Polling Day on Thu 16 Jul becomes a public holiday, the green words, Rename preset and Cancel"></button><figcaption><b>On a phone</b><i>A drawing.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/rename-desk.png" width="1168" height="760" alt="The same card above the name box on a computer"></button><figcaption><b>On a computer</b><i>A drawing. “Reset to standard” already has the look you agreed on 27 December.</i></figcaption></figure></div>
+</section>
+<section>
+<h2>4. New: “Reset to standard”</h2>
+<p>Someone set the PH preset to “No leave”. An event called PH is on Thu 16 Jul. Saber (master admin) presses “Reset to standard”, which makes PH a public holiday again.</p>
+<div class="pair"><figure><button type="button" aria-label="Make this picture larger"><img src="img/reset-grid.png" width="804" height="260" alt="The Leave War grid with PH on Thu 16 Jul outlined, the date in orange"></button><figcaption><b>1. The event on Thu 16 Jul</b><i>The real app. Orange is a “No leave” day.</i></figcaption></figure><figure><button type="button" aria-label="Make this picture larger"><img src="img/reset-before-phone.png" width="788" height="896" alt="Edit presets with No leave lit beside PH, and Reset to standard outlined"></button><figcaption><b>2. “Reset to standard” is pressed</b><i>The real app.</i></figcaption></figure><figure><button type="button" aria-label="Make this picture larger"><img src="img/reset-now.png" width="804" height="1292" alt="The OIL window: Thu 16 Jul is now a public holiday"></button><figcaption><b>3. Today</b><i>The real app. Thu 16 Jul is a public holiday at once. Nothing said the day is published.</i></figcaption></figure></div>
+<p>The card would ask first. “Cancel” leaves every preset as it is. The first line says what will happen, because the button does not. The bright button repeats the name of the button pressed. <span class="new">New words</span></p>
+<div class="pair"><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/reset-phone.png" width="788" height="896" alt="The card above Reset to standard: PH on Thu 16 Jul becomes a public holiday, the green words, Reset to standard and Cancel"></button><figcaption><b>On a phone</b><i>A drawing. Behind the card, “Reset to standard” has the look you agreed on 27 December.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/reset-desk.png" width="1168" height="670" alt="The same card on a computer"></button><figcaption><b>On a computer</b><i>A drawing.</i></figcaption></figure></div>
+</section>
+<section>
+<h2>5. Importing a holiday sheet</h2>
+<p>A green dot stands beside the date of each holiday the green words are about.</p>
+<div class="pair"><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/import-phone.png" width="780" height="740" alt="The list of holidays with a small green dot beside Thu 16 Jul"></button><figcaption><b>On a phone</b><i>A drawing.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/import-desk.png" width="648" height="764" alt="The same list on a computer with the green dot beside Thu 16 Jul"></button><figcaption><b>On a computer</b><i>A drawing.</i></figcaption></figure></div>
+<p class="chg"><b>Changed from the drawing you saw:</b> only the dot is new.</p>
+</section>
+<section>
+<h2>6. The new line on the bell</h2>
+<p>It stands under the line about inputs, because the inputs are best answered before the day is published again.</p>
+<div class="pair"><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/bell-phone.png" width="804" height="430" alt="The bell on a phone: Thu 16 Jul is now a public holiday. Saber. Publish it again so the crew earn OIL."></button><figcaption><b>On a phone</b><i>A drawing.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/bell-desk.png" width="856" height="442" alt="The same bell on a computer"></button><figcaption><b>On a computer</b><i>A drawing.</i></figcaption></figure></div>
+<p>A tap opens Thu 16 Jul on Edit Schedule, with “Publish AL1” in sight.</p>
+<div class="pair"><figure><button type="button" aria-label="Make this picture larger"><img src="img/land-phone.png" width="804" height="660" alt="Edit Schedule on a phone standing on Thursday 16 July, Publish AL1 outlined"></button><figcaption><b>After the tap, on a phone</b><i>The real app.</i></figcaption></figure><figure><button type="button" aria-label="Make this picture larger"><img src="img/land-desk.png" width="1780" height="660" alt="Edit Schedule on a computer with Thursday 16 July first, Publish AL1 outlined"></button><figcaption><b>After the tap, on a computer</b><i>The real app.</i></figcaption></figure></div>
+<p>The line comes however the holiday was made: typed, moved, imported or by a preset. A day published as an Off day counts too.</p>
+<p>Where the bell shows two squadrons, each line wears its squadron’s number. Here Kestrel (admin of 149) made Fri 17 Jul a public holiday for 149. Its line goes to 149’s schedulers, not 142’s. Saber (master admin) sees both because he has both numbers lit beside “Show”.</p>
+<div class="pair"><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/bell-numbers-phone.png" width="804" height="534" alt="The bell with 142 and 149 lit: a 142 line for Thu 16 Jul and a 149 line for Fri 17 Jul"></button><figcaption><b>Two squadrons, on a phone</b><i>A drawing.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/bell-numbers-desk.png" width="856" height="614" alt="The same bell on a computer"></button><figcaption><b>Two squadrons, on a computer</b><i>A drawing.</i></figcaption></figure></div>
+</section>
+<section>
+<h2>7. Once a day is published again</h2>
+<p>The line names only the days still to be published again. When none is left, it goes by itself.</p>
+<div class="pair"><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/q1-two-one.png" width="804" height="464" alt="The line names Thu 16 Jul and Fri 17 Jul"></button><figcaption><b>Both days are waiting</b><i>A drawing.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/left-one.png" width="804" height="430" alt="The line now names only Fri 17 Jul"></button><figcaption><b>Thu 16 Jul has been published again</b><i>A drawing.</i></figcaption></figure></div>
+</section>
+<section>
+<h2>8. The holiday is undone</h2>
+<p>A line not read yet simply goes. If it was read, one new line says what is true now. It answers the line about inputs too.</p>
+<div class="pair"><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/undo-read.png" width="804" height="430" alt="The bell with both holiday lines in grey"></button><figcaption><b>1. Both lines were read</b><i>A drawing.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/undo-after.png" width="804" height="398" alt="One new line: Thu 16 Jul is no longer a public holiday. You don’t need to publish it again for OIL. Inputs on it that were waiting for an OIL answer no longer need one."></button><figcaption><b>2. Saber (master admin) presses Undo</b><i>A drawing. A tap opens nothing.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/undo-after-published.png" width="804" height="398" alt="One new line: Thu 16 Jul is no longer a public holiday. Publish it again to withdraw the OIL. Inputs on it that were waiting for an OIL answer no longer need one."></button><figcaption><b>If the day was already published again as a holiday</b><i>A drawing. This is A of Q3. A tap would open the day.</i></figcaption></figure></div>
+<p>In the last picture the line about publishing had already gone. The last sentence is there only for someone who had read the line about inputs. If you pick B in Q3, “Publish it again to withdraw the OIL.” is left out.</p>
+<p class="chg"><b>Changed from the line you agreed in November:</b> one sentence is added, “You don’t need to publish it again for OIL.” or “Publish it again to withdraw the OIL.” <span class="new">New words</span> You also agreed that a tap on this line opens nothing. In the last picture there is still a job to do, so I would let that tap open the day.</p>
+</section>
+<section>
+<h2>9. The Holidays form: “↓ 2 more”</h2>
+<p>Saber (master admin) saves a holiday for 4 Jan 28, a day already published. No leave period covers 2028, so the form has three messages. When there is no room for all three, what shows ends on a whole line. “↓ 2 more” counts the messages below that are not yet wholly in sight.</p>
+<h3>Dragged low on a computer</h3>
+<div class="pair"><figure><button type="button" aria-label="Make this picture larger"><img src="img/low-desk-now.png" width="792" height="494" alt="The form dragged low, the second line of the green words cut off"></button><figcaption><b>Today</b><i>The real app, built but not live yet. The green words are cut in half.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/low-desk-a.png" width="792" height="494" alt="Only the red reason shows, with 2 more under it"></button><figcaption><b>With the mark</b><i>A drawing. Two messages follow.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/low-desk-b.png" width="792" height="494" alt="The green words whole, with 1 more under them"></button><figcaption><b>After scrolling a little</b><i>A drawing. One follows.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/low-desk-c.png" width="792" height="494" alt="The button Create the 2028 leave period, no mark"></button><figcaption><b>At the end</b><i>A drawing. The mark is gone.</i></figcaption></figure></div>
+<h3>Dragged low on an upright phone</h3>
+<div class="pair"><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/low-phone-a.png" width="788" height="504" alt="The form on a phone with the red reason and 2 more under it"></button><figcaption><b>With the mark</b><i>A drawing.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/low-phone-b.png" width="788" height="504" alt="The green words whole, with 1 more under them"></button><figcaption><b>After a small swipe</b><i>A drawing.</i></figcaption></figure></div>
+<h3>A phone on its side</h3>
+<p>There is more room here, so two messages fit and the mark starts at “1 more”.</p>
+<div class="pair"><figure><button type="button" aria-label="Make this picture larger"><img src="img/side-now.png" width="792" height="596" alt="The form on a sideways phone, the third message cut off"></button><figcaption><b>Today</b><i>The real app, built but not live yet. The third message is cut.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/side-a.png" width="792" height="596" alt="The red reason and the green words whole, 1 more under them"></button><figcaption><b>With the mark</b><i>A drawing.</i></figcaption></figure><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/side-c.png" width="792" height="596" alt="The third message whole with its button, no mark"></button><figcaption><b>At the end</b><i>A drawing. The mark is gone.</i></figcaption></figure></div>
+<h3>The two ends of it</h3>
+<div class="pair"><figure><span class="tag will">Will build</span><button type="button" aria-label="Make this picture larger"><img src="img/foot-desk-a.png" width="792" height="344" alt="The form almost off the screen, the red reason with 2 more at its right"></button><figcaption><b>At the very bottom of the screen</b><i>A drawing. Only one line fits, so the mark stands beside it.</i></figcaption></figure><figure><button type="button" aria-label="Make this picture larger"><img src="img/fits-now.png" width="788" height="1300" alt="The whole form on an upright phone with all three messages"></button><figcaption><b>All three fit</b><i>The real app, built but not live yet. No mark, and nothing changes.</i></figcaption></figure></div>
+<p>When the form says something new, or Save is pressed again, the messages go back to their first line and the mark to its full count.</p>
+<p>A tap on the mark does nothing. That is the look you chose on 8 November for the same mark on the bell and in the Leave War’s day window.</p>
+<p class="chg"><b>Where two pictures disagree:</b> in the picture you agreed on 29 December, part of the green words showed under the red line that says why Save did not save. Now they wait whole until you scroll.</p>
+</section>
+</main>
+<div id="big" role="dialog" aria-modal="true" aria-label="Picture, large"><button type="button" id="close">Close</button><img alt=""></div>
+<script>
+(function(){
+var big=document.getElementById('big'),pic=big.querySelector('img'),shut=document.getElementById('close'),from=null;
+function close(){big.classList.remove('on');document.body.style.overflow='';if(from)from.focus({preventScroll:true})}
+document.querySelectorAll('figure button').forEach(function(b){b.addEventListener('click',function(){
+var i=b.querySelector('img');from=b;pic.src=i.src;pic.alt=i.alt;big.classList.add('on');big.scrollTop=0;document.body.style.overflow='hidden';shut.focus({preventScroll:true})})});
+shut.addEventListener('click',close);
+big.addEventListener('click',function(e){if(e.target===big)close()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&big.classList.contains('on'))close()});
+})();
+</script>
+<!--
+D4744, D4745, D4740, D4741, D4746, D4748, D2195, D2184, D2004, D2002, D2012, D2437, D2624, D1693, D1155, D1501, D4346, D1625: follows
+D2561: differs: so I would let that tap open the day
+D1788: differs: so the mark stands beside it
+D783, D781, D2194, D2198, D2638, D2423, D2562, D1295, D4622, D4490: follows
+D1222, D3121, D3165, D3263, D2439, D2841, D4029, D2920, D3483, D2833, D2840, D2164, D4374, D541, D853: follows
+D4357, D2388, D2394, D2591, D4251, D2420, D2421, D1500, D1512, D2160, D3241: does not touch this
+D2003, D2202, D4766, D4767, D4768, D2521, D4763, D4663, D760, D2251, D2808, D4765, D4762, D4513, D831, D840, D4358, D2563, D818, D671, D4258, D3225, D3326: does not touch this
+Gone through for 4cecfa32: five small wordings of the second check, no picture changed
+-->
+</body>
+</html>
