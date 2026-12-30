@@ -58,8 +58,8 @@ const JOBS = {
   /* g FIND 1: ＋ Event from the Events list, the first date picked */
   first: () => all([['first-p', 402, 700, true, cr], ['first-w', 402, 700, true, wk]], async (n, x, y, t, engine) => {
     const w = await open(n, x, y, t, { engine }); await w.press('settings-open'); await w.press('settings-events'); await w.press('events-add'); await w.press(PH)
-    const a = [await w.tb('event-day-2026-07-16'), await w.box('.bidsheet-hd'), await w.tb(WIN)]; await w.press('event-day-2026-07-14')
-    w.say('16 Jul, title, window: before | after', [a, [await w.tb('event-day-2026-07-16'), await w.box('.bidsheet-hd'), await w.tb(WIN)]]); await w.pic('picked'); await w.ctx.close()
+    const a = [await w.tb('event-day-2026-12-16'), await w.box('.bidsheet-hd'), await w.tb(WIN)]; await w.press('event-day-2026-12-14')
+    w.say('16 Dec, title, window: before | after', [a, [await w.tb('event-day-2026-12-16'), await w.box('.bidsheet-hd'), await w.tb(WIN)]]); await w.pic('picked'); await w.ctx.close()
   }),
   /* g FIND 2: the month and year lists open behind the foot */
   lists: () => all([['lists-l', 1536, 600, false], ['lists-s', 874, 340, true], ['lists-p', 402, 700, true]], async (n, x, y, t) => {
@@ -117,6 +117,20 @@ const JOBS = {
     if (!(await w.T('span-range').count())) { await c.tap(); await w.p.waitForTimeout(900) }
     await w.press('span-range'); const a = await w.tb('portion-pm'); await w.pic('1'); await w.press('portion-pm')
     w.say('PM: before | after', [a, await w.tb('portion-pm')]); await w.pic('2'); await w.ctx.close()
+  }),
+  /* g FIND 4 and 5, f's lead: a merged holiday over an Off day, then deleted; Repeat each day over a bar; Delete with "This day" lit on a bar */
+  saves: () => all([['saves-d', 1536, 864, false]], async (n, x, y, t) => {
+    const w = await open(n, x, y, t)
+    const row = () => w.p.evaluate(() => [14, 15, 16, 17, 18, 20, 21, 22, 23].map(d => { const e = document.querySelector(`[data-testid="event-0-2026-07-${d}"]`); const r = e?.getBoundingClientRect(); const u = r && document.elementsFromPoint(r.x + r.width / 2, r.y + r.height / 2).map(k => k.closest('[data-testid^="event-band-0"],[data-testid^="event-0"]')).find(Boolean); return `${d}:${(u?.textContent || '-').slice(0, 9)}` }).join(' '))
+    const later = async () => { const l = w.p.getByRole('button', { name: 'Later' }); if (await l.count()) await l.first().click(); await w.p.waitForTimeout(400) }
+    const range = async (a, b) => { await w.press('event-scope-range'); await w.press(`event-day-2026-07-${a}`); await w.press(`event-day-2026-07-${b}`) }
+    const text = () => w.p.evaluate(() => document.querySelector('.evsaid')?.textContent || document.querySelector('[data-testid="event-outofdate"]')?.textContent || '')
+    await w.day(21); await w.press('event-quick-1'); await w.press('event-apply'); await later(); w.say('Off day on 21', await row())
+    await w.day(20); await w.press(PH); await range(20, 23); await w.press('event-mode-merge'); const said = await text(); await w.press('event-apply'); await later(); w.say('PH merged 20 to 23 over it; said', [await row(), said])
+    await w.p.locator('[data-testid^="event-band-0-"]').first().click(); await w.p.waitForTimeout(600); await w.press('event-peek-edit'); await w.press('event-scope-day')
+    w.say('the bar opened, This day lit: title', await w.p.evaluate(() => document.querySelector('[data-testid="event-sheet"] .bidsheet-hd .dt')?.textContent)); await w.press('event-delete'); w.say('Delete', await row())
+    await w.day(16); await w.press('event-other'); await w.p.fill('[data-testid="event-text"]', 'Camp'); await range(16, 17); await w.press('event-mode-merge'); await w.press('event-apply'); await later()
+    await w.day(14); await w.press(PH); await range(14, 18); await w.press('event-mode-repeat'); const s2 = await text(); await w.press('event-apply'); await later(); w.say('PH repeated 14 to 18 over Camp 16 to 17; said', [await row(), s2]); await w.pic('end'); await w.ctx.close()
   }),
   /* e lead 1: the iPhone's engine, a tap on the blank top edge of the words */
   edge: () => all([['edge-w', 402, 700, true, wk]], async (n, x, y, t, engine) => {
