@@ -33,6 +33,8 @@ paths:
   - raptor-port/e2e/boardside.spec.ts
   - raptor-port/e2e/sans-unfiled-wrap.spec.ts
   - raptor-port/e2e/changeswin.spec.ts
+  - raptor-port/e2e/changes-list-place.spec.ts
+  - raptor-port/e2e/changes-list-resize.spec.ts
   - raptor-port/e2e/consistency-heights.spec.ts
   - raptor-port/e2e/calendar-keys.spec.ts
   - raptor-port/e2e/datecal.spec.ts
