@@ -75,7 +75,7 @@ holiday's list takes its place, picks and all), `msq-oil-list-whole-run` (its ti
 `msq-input-kind-and-people` and `msq-input-save-leaves` (ALL AVAIL out and the kind changed in one save), `msq-oil-bell-over-window` (the bell pressed over an unsaved window), `peek-crew-key` (the preview's squadron, names, CATs).
 `src/ui/topstate.ts` matches the input and day to the holiday list. `src/ui/inputedit.tsx` checks the people who will
 be on the saved input. Tests in `src/ui/` cover the filing squadron (`msq-oil-list-filed-sqn.test.tsx`), permissions,
-notices and the holiday question (`msq-bell-oil-own-sqn.test.ts` and `msq-bell-oil-own-sqn.test.tsx`).
+notices and the holiday question (`msq-bell-oil-own-sqn.test.ts` and `msq-bell-oil-own-sqn-discard.test.tsx`).
 A filing for several men opening the OIL list from its true first day: `leavewar/msq-filing-first-day.test.ts` (chat 515).
 
 `src/leavewar/sync.ts` reads the postings for a squadron in `postingsOf` and checks each person’s dates in `withUsOn`.

@@ -22,13 +22,13 @@
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
 import { copyFileSync, existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { basename, dirname, join, resolve } from 'node:path'
+import { homedir, tmpdir } from 'node:os'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { BUSY_SENDS, CHAT_SENDS, MAX_SENDS, PRIVATE_FILES, TEST_FILE, chatNumber, judge, messageOf, minutesFor, readTimes, toGitHub, tooWide } from './tests-form.mjs'
 import { notesOnly } from './checks-passed.mjs'
-import { note, recordRoot, say } from '../pc-door.mjs'
+import { note, realPlace, recordRoot, say } from '../pc-door.mjs'
 
 const HERE = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const JOB = '.github/workflows/tests-send.yml'
@@ -68,7 +68,7 @@ export function readCommand(argv) {
   if (bad.length) refuse('not a test file under src/, from raptor-port/: ' + bad.join(' '))
   const { copy = [], commit = [] } = v
   if (copy.length + commit.length && !(copy.length === 1 && copy[0] && commit.length === 1 && /^[0-9a-f]{40}$/.test(commit[0]))) refuse('--copy "<folder>" goes with --commit <the 40-character number of the commit it was made from>, each once')
-  return { chat: chatNumber(v.chat[0]), files, dry: !!v['dry-run'], ...copy.length && { from: { copy: copy[0], commit: commit[0] } } }
+  return { chat: chatNumber(v.chat[0]), files, dry: !!v['dry-run'], ...copy.length && { from: { copy: resolve(copy[0]), commit: commit[0] } } }
 }
 
 /* What every snapshot ends with: the asked files are in it, no other would run beside them, and one neutral commit on `base`. */
@@ -88,26 +88,90 @@ const pairs = text => { const w = list(text); return w.flatMap((s, i) => i % 2 ?
 
 /* A HELPER'S COPY (D4851) is a folder of its own, made from a commit by the guide's recipe (docs/codex-guide.md): it cannot send, and
    its chat's checkout may hold work it does not. So this checkout lends its git alone: the commit, which GitHub must already
-   hold, and on it the CODE as it stands in the copy. Nothing else is taken from the copy, so everything else must be the
-   commit's own, or the machine would test one thing and the helper mean another. EVERY path there that is not the commit's is given its
-   place by one rule, and what has none stops the send by its name (docs/superpowers/plans/2026-12-31-tests-to-github-redesign.md): a list
-   of names to refuse missed the next name each time. */
+   hold, and on it the CODE as it stands in the copy. EVERY file there that is not the commit's is found by looking through the disk, and every
+   file of the commit's by comparing it: what git lists of a folder left two holes, one after the other. Each gets its place by one rule, and what
+   has none stops the send by its name (docs/superpowers/plans/2026-12-31-tests-to-github-redesign-3.md).
+   COPY RULES 2: the words a copy's own door looks for in this file before it names it (pc-door.mjs `sendFrom`). */
 const NEVER_READ = ['superpowers', 'archive', 'handpass', 'mock', 'img'].map(f => `raptor-port/docs/${f}/`)
 const PICTURE = /\.(?:png|jpe?g|gif|mp4|webm)$/i
-/* what an install, a build or a test run leaves behind */
-const MADE = /^(?:raptor-port\/)?(?:node_modules|dist[^/]*|\.vite|\.local|test-results|results|playwright-report|probes\/out)(?:\/|$)/
-/* A path of a copy that is not the commit's own, or not any more. SENT: code nobody hides. STAYS, unsent: a note, as GitHub's own checks count
-   one, but no workflow, since a test reads every one (unitswitch.test.ts); what no test reads; a picture, which the recipe leaves out, but not
-   one put where the app keeps its own; what a tool made; a new file at the top, or in a new folder there. Anything else, null: REFUSED.
-   `gone`: the commit's, and missing here. `fresh`: not the commit's. `hidden`: git leaves it out. `tops`: the commit's own top folders. */
-function place(path, { gone, fresh, hidden, tops }) {
-  if (CODE.test(path)) return hidden ? null : 'sent'
-  if (fresh && MADE.test(path)) return 'made'
-  if (path.startsWith('.github/')) return null
-  if (notesOnly([path]) || NEVER_READ.some(d => path.startsWith(d)) || PICTURE.test(path) && (gone || !/^raptor-port\/(?:src|public)\//.test(path))) return 'stays'
-  return fresh && !hidden && !tops.includes(path.split('/')[0]) ? 'stays' : null
+/* what an install, a build or a test run leaves behind: whole folders, not looked into, and the two lists tsc keeps */
+const MADE = /^(?:raptor-port\/)?(?:node_modules|dist(?:-[^/]+)?|\.vite|test-results|results|playwright-report|probes\/out)$/
+const MADE_FILE = /^raptor-port\/\.local\/tsconfig\.(?:app|node)\.tsbuildinfo$/
+/* A test reads these by name in either folder (unitswitch.test.ts), whatever follows .env; a list or a workflow changes what is sent or run. */
+const LIST = /(?:^|\/)\.git(?:ignore|attributes)$/i
+const READ = /^(?:raptor-port\/)?(?:\.env[^/]*|package\.json|vercel\.json)(?:\/|$)|^\.github\/|^\.claude\/hooks\//i
+/* the scripts tests-send.yml puts back of the folder it leaves out */
+export const RESTORED = ['walk-late', 'lib', 'trk-lib', 'tf-walk-c-lib'].map(f => `raptor-port/scripts/handpass/${f}.mjs`)
+/* a reader's own: its patch, its notes and report at the copy's top, its probes in a folder probe/ there */
+const READERS = /^(?:[^/]+\.(?:diff|patch|md)|(?:[^/]+\.)?report\.txt|probe\/.+)$/
+/** The place of a path that is not the commit's own in a copy, or not any more: 'sent' (code nobody hides), 'stays' (unsent: a note, as GitHub's own
+ *  checks count one, or what no test reads; a reader's own file; a picture that is not there, which the recipe leaves out), 'made' (a tool's), or
+ *  { no: why } it stops the send. In this order: what a test may read or git goes by, what somebody hides, then the rest. `gone`: the commit's, and
+ *  missing here. `fresh`: not the commit's. `hidden`: a git leaves it out, or is told to overlook it. */
+export function copyPlace(path, { gone, fresh, hidden }) {
+  if (gone && PICTURE.test(path)) return 'stays'
+  if (LIST.test(path)) return { no: 'list' }
+  if (READ.test(path)) return { no: 'other' }
+  if (fresh && MADE_FILE.test(path)) return 'made'
+  if (hidden) return { no: 'hidden' }
+  if (CODE.test(path)) return path.startsWith('raptor-port/scripts/handpass/') && !RESTORED.includes(path) ? { no: 'script' } : 'sent'
+  if (/^raptor-port\/(?:src|public)\//.test(path)) return { no: 'other' }
+  return fresh && READERS.test(path) || notesOnly([path]) || NEVER_READ.some(d => path.startsWith(d)) ? 'stays' : { no: 'other' }
+}
+const STOPS = {
+  list: some => `a list of what git leaves out or changes that is not the commit's, which could let a private file through: ${some}. Put the commit's back, or take a new one away`,
+  hidden: some => `left out by git here (by the commit's list, the copy's own or this PC's, or marked to be overlooked), so it may be private, and GitHub would test without it: ${some}. Take it out of the copy, or run it on the PC`,
+  script: some => `walk scripts GitHub's machine does not have, so a test that reads one would read another there: ${some}. Put them back, or run it on the PC`,
+  other: some => `not the commit's own in this copy, and neither code git would send nor a note, so GitHub would test another version: ${some}. Put back what is the commit's; a file of your own goes in a folder probe/ at the copy's top. Or run it on the PC`,
 }
 const some = (paths, n = 20) => paths.slice(0, n).join(', ') + (paths.length > n ? ` and ${paths.length - n} more` : '')
+const same = (a, b) => process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b
+const thereIn = top => p => lstatSync(join(top, p), { throwIfNoEntry: false })
+
+/* Files of one folder alone may go: one that is a link, or stands behind one, is another folder's. Asked before the add and after it, since
+   a folder can become a link between the two. */
+function checkLinks(top, paths) {
+  const there = thereIn(top), real = realpathSync.native(top)
+  for (const p of paths) {
+    const file = there(p)
+    if (file && !(file.isFile() && same(realpathSync.native(dirname(join(top, p))), dirname(join(real, p))))) refuse(`${p} is a link, or stands behind one: only this folder's own files are sent`)
+  }
+}
+/* Every file of a copy by its name, but for the folders of pictures and what tools make; no link is followed. */
+function filesIn(top) {
+  const out = new Set(), links = []
+  const walk = dir => {
+    for (const e of readdirSync(join(top, dir), { withFileTypes: true })) {
+      const p = dir ? dir + '/' + e.name : e.name
+      if (p === '.git' || PICTURES.includes(p) || MADE.test(p) && (e.isDirectory() || e.isSymbolicLink())) continue
+      if (e.name.toLowerCase() === '.git') refuse(`${dir} is a repository of its own: take it out of the copy`)
+      if (e.isSymbolicLink()) links.push(p)
+      else if (e.isDirectory()) walk(p)
+      else out.add(p)
+    }
+  }
+  walk('')
+  if (links.length) refuse(`a link to another place, and only the copy's own files are sent: ${some(links)}. Take it away`)
+  return out
+}
+/* Which of these names a git leaves out, asked of each by its name: { cwd, env } says whose. An answer that is not whole is none. */
+function hiddenPaths(run, whose, names) {
+  const ask = (...args) => run('git', ['-c', 'core.fsmonitor=false', '-c', 'core.longpaths=true', ...args], whose)
+  const dumb = why => { throw Error('git cannot say what is left out here: ' + why) }
+  // a list nobody can read hides nothing, and git may not say so
+  const set = ask('config', '--type=path', '--get', 'core.excludesFile'), own = ask('rev-parse', '--path-format=absolute', '--git-path', 'info/exclude')
+  if (own.status !== 0 || set.status > 1) dumb('its lists cannot be found')
+  for (const [f, must] of [[own.stdout.trim()], set.status ? [join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'git/ignore')] : [set.stdout.trim(), true]]) if (f) {
+    const at = resolve(whose.cwd, f)
+    try { readFileSync(at) } catch (e) { if (must || !['ENOENT', 'ENOTDIR'].includes(e.code)) dumb(`its list ${at} cannot be read`) }
+  }
+  if (!names.length) return new Set()
+  const r = run('git', ['-c', 'core.fsmonitor=false', '-c', 'core.longpaths=true', 'check-ignore', '--no-index', '-v', '-n', '-z', '--stdin'], { ...whose, input: names.join('\0') + '\0' })
+  // four words a name: the list, its line, its pattern, the name. No pattern, or one that begins with !, leaves nothing out; the exit 1 says that of all.
+  const words = String(r.stdout).split('\0').slice(0, -1)
+  if (![0, 1].includes(r.status) || String(r.stderr ?? '').trim() || words.length !== names.length * 4 || names.some((n, i) => words[i * 4 + 3] !== n)) dumb((r.stderr || 'its answer is not whole').trim().split('\n')[0])
+  return new Set(names.filter((_, i) => words[i * 4 + 2] && !words[i * 4 + 2].startsWith('!')))
+}
 
 function copySnapshot(run, own, files, id, ms, { copy, commit }) {
   const top = resolve(copy)
@@ -115,8 +179,8 @@ function copySnapshot(run, own, files, id, ms, { copy, commit }) {
   // the copy's own git, by its own settings: this checkout's must not answer for it
   const ITS = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)))
   const its = (...args) => { const r = run('git', ['-c', 'core.fsmonitor=false', '-c', 'core.longpaths=true', ...args], { cwd: top, env: ITS }); return r.status === 0 ? r.stdout : null }
-  const same = (a, b) => process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b, real = realpathSync.native(top), itsTop = its('rev-parse', '--show-toplevel')?.trim()
-  if (!itsTop || !same(realpathSync.native(itsTop), real)) refuse(`${copy} has no git of its own, so it cannot say what it leaves out: make the copy by the recipe in raptor-port/docs/codex-guide.md`)
+  const itsTop = its('rev-parse', '--show-toplevel')?.trim()
+  if (!itsTop || !same(realpathSync.native(itsTop), realpathSync.native(top))) refuse(`${copy} has no git of its own, so it cannot say what it leaves out: make the copy by the recipe in raptor-port/docs/codex-guide.md`)
   // GitHub's branches as they are now, not as this checkout last saw them; a send's own spare branch is gone in minutes
   const heads = run('git', ['ls-remote', 'origin', 'refs/heads/*'])
   if (heads.status !== 0) throw Error('GitHub cannot be reached')
@@ -125,48 +189,38 @@ function copySnapshot(run, own, files, id, ms, { copy, commit }) {
   const known = run('git', ['cat-file', '-e', commit + '^{commit}']).status === 0
   const rest = known && run('git', ['rev-list', '--ignore-missing', '--max-count=1', '--stdin'], { input: [commit, ...tips.map(t => '^' + t)].join('\n') + '\n' })
   if (!known || rest.status !== 0 || rest.stdout.trim()) refuse(`${commit.slice(0, 10)} is not on GitHub, as far as this checkout can see: push that commit first, or run it on the PC`)
+  // the copy says itself whose it is and what it was made from
+  const said = key => its('config', '--local', '--get', key)?.trim(), host = realPlace(said('raptor.host') || ''), here = realPlace(run('git', ['rev-parse', '--show-toplevel']).stdout.trim())
+  if (!host || !here || !same(host, here) || said('raptor.commit') !== commit) refuse(`${copy} does not say that it is this checkout's copy of ${commit.slice(0, 10)} (its git settings raptor.host and raptor.commit): make the copy by the recipe in raptor-port/docs/codex-guide.md`)
 
   const index = join(own, 'index'), gitDir = run('git', ['rev-parse', '--absolute-git-dir']).stdout.trim(), at = {}
+  const OURS_ENV = { ...process.env, GIT_DIR: gitDir, GIT_WORK_TREE: top, GIT_INDEX_FILE: index }
   const git = (args, opts = {}) => {
     // this checkout's own ways of saving time must not reach another folder's files, nor its list of what it leaves out
     const quiet = ['core.splitIndex', 'core.sparseCheckout', 'core.fsmonitor', 'core.untrackedCache'].flatMap(k => ['-c', k + '=false'])
-    const r = run('git', [...quiet, '-c', 'core.longpaths=true', ...args], { cwd: top, ...opts, env: { ...process.env, GIT_DIR: gitDir, GIT_WORK_TREE: top, GIT_INDEX_FILE: index, ...opts.env } })
+    const r = run('git', [...quiet, '-c', 'core.longpaths=true', ...args], { cwd: top, ...opts, env: { ...OURS_ENV, ...opts.env } })
     if (r.status !== 0) throw Error(`git ${args[0]} failed: ${(r.stderr || '').trim().split('\n').at(-1)}`)
     return r.stdout
   }
   git(['read-tree', commit])
-  const there = p => lstatSync(join(top, p), { throwIfNoEntry: false })
-  // the folders of pictures are the commit's, and too many to look through
-  const changed = list(git(['ls-files', '-m', '-z', '--', ':/', ...PICTURES.map(p => ':(exclude,top,literal)' + p)]))
-  const differs = changed.filter(p => !place(p, { gone: !there(p) }))
-  if (differs.length) refuse(`not the commit's own in this copy, and only code is sent, so GitHub would test another version: ${some(differs)}. Put them back, or run it on the PC`)
-  // Left out by the commit's rules, by this checkout's own list, or by the copy's git, wherever that keeps its lists. A folder left out whole is one line.
-  const LEFT = ['ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory', '--no-empty-directory'], itsList = its(...LEFT)
-  if (itsList == null) throw Error('git cannot say what this copy leaves out')
-  const ours = list(git([...LEFT, '--', ':/'])), hides = [...ours, ...list(itsList)], isHidden = p => hides.some(h => h === p || h.endsWith('/') && p.startsWith(h))
-  // every path there that is not the commit's: the copy's own list may also name files that are, and those are no news
-  const others = [...list(git(['ls-files', '-z', '--others', '--exclude-standard', '--', ':/'])), ...ours], fresh = others.filter(p => !isHidden(p))
-  // the commit's ignore rules are read from the copy: a tracked list that differs is refused above, a new one here
-  const lists = others.filter(p => /^\.git(?:ignore|attributes)$/i.test(basename(p)))
-  if (lists.length) refuse(`a new list of what git leaves out or changes, which could let a private file through: ${some(lists)}. Take it away`)
-  const tops = list(git(['ls-tree', '-z', '--name-only', commit])), where = p => place(p, { fresh: true, hidden: isHidden(p), tops }), lost = others.filter(p => !where(p))
-  if (lost.length) refuse(`here, and neither the commit's, nor code git would send, nor a note, so GitHub would test without it: ${some(lost)}. Take it away, or run it on the PC`)
+  const there = thereIn(top), disk = filesIn(top), its_ = list(git(['ls-files', '-z'])), theirs = new Set(its_)
   // Windows hides a name changed only in its capitals, from git too, and a test may list the names
-  const names = new Set(), walk = dir => { for (const e of readdirSync(join(top, dir), { withFileTypes: true })) if (e.isDirectory()) walk(dir + '/' + e.name); else names.add(dir + '/' + e.name) }
-  const roots = ['raptor-port/src', 'raptor-port/scripts'].filter(there)
-  for (const dir of roots) walk(dir)
-  const recased = list(git(['ls-files', '-z', '--', ...roots.map(d => ':/' + d)])).filter(p => !names.has(p) && there(p))
+  const recased = its_.filter(p => !disk.has(p) && !pictured(p) && !p.split('/').some((_, n, w) => MADE.test(w.slice(0, n).join('/'))) && there(p))
   if (recased.length) refuse(`named otherwise in this copy, in its capitals alone, which git does not see here: ${some(recased)}. Name it as the commit does, or run it on the PC`)
-  const code = [...changed, ...fresh].filter(p => CODE.test(p))
-  const onlyItsOwn = () => { for (const p of code) {
-    const file = there(p)
-    if (file && !(file.isFile() && same(realpathSync.native(dirname(join(top, p))), dirname(join(real, p))))) refuse(`${p} is a link, or stands behind one: only the copy's own files are sent`)
-  } }
-  onlyItsOwn()
+  const changed = list(git(['ls-files', '-m', '-z', '--', ':/', ...PICTURES.map(p => ':(exclude,top,literal)' + p)])), fresh = [...disk].filter(p => !theirs.has(p)), all = [...changed, ...fresh]
+  const marks = its('ls-files', '-v', '-z')
+  if (marks == null) throw Error('git cannot say what this copy leaves out')
+  const marked = new Set(list(marks).filter(x => /^[a-zS] /.test(x)).map(x => x.slice(2)))
+  const hides = [hiddenPaths(run, { cwd: top, env: ITS }, all), hiddenPaths(run, { cwd: top, env: OURS_ENV }, all)]
+  const where = new Map(all.map(p => [p, copyPlace(p, { gone: theirs.has(p) && !disk.has(p), fresh: !theirs.has(p), hidden: marked.has(p) || hides.some(h => h.has(p)) })]))
+  const stops = Object.entries(STOPS).map(([why, words]) => [words, all.filter(p => where.get(p).no === why)]).filter(([, paths]) => paths.length)
+  if (stops.length) refuse(stops.map(([words, paths]) => words(some(paths))).join('.\n'))
+  const code = all.filter(p => where.get(p) === 'sent')
+  checkLinks(top, code)
   if (code.length) git(['add', '--pathspec-from-file=-', '--pathspec-file-nul'], { input: code.map(p => ':(top,literal)' + p).join('\0') })
-  onlyItsOwn()   // again: a folder can become a link between the look and the add
+  checkLinks(top, code)
   const tree = git(['write-tree']).trim(), sent = seal(git, at, tree, commit, files, id, ms), difference = ['diff-tree', '-r', '--no-renames', commit, tree]
-  return { commit: sent, top, branch: 'a copy of ' + commit.slice(0, 10), left: fresh.filter(p => where(p) === 'stays' && !pictured(p)),
+  return { commit: sent, top, branch: 'a copy of ' + commit.slice(0, 10), left: fresh.filter(p => where.get(p) === 'stays'),
     changed: pairs(git([...difference, '-z', '--name-status'])).map(p => p.join(' ')), patch: git([...difference, '-p']) }
 }
 
@@ -186,6 +240,8 @@ export function snapshot(run, own, files, id, ms, from) {
   copyFileSync(real(['rev-parse', '--path-format=absolute', '--git-path', 'index']), index)
   // looked for before the add, which would hide them
   if (git(['ls-files', '-u', '-z'], at)) refuse('a merge here still has conflicts: settle them first')
+  const touched = list(git(['ls-files', '-m', '-z', '--', ':/'], at)).filter(p => !pictured(p))
+  checkLinks(top, touched)
   // --sparse: without it a file kept out of this checkout but written again goes in with its old text
   git(['add', '-u', '--sparse', '--', ':/'], at)
   for (const entry of list(git(['ls-files', '-v', '-z'], at))) {
@@ -195,7 +251,9 @@ export function snapshot(run, own, files, id, ms, from) {
   }
   const fresh = list(git(['ls-files', '-z', '--others', '--exclude-standard', '--', ':/'], at))
   const code = fresh.filter(f => CODE.test(f)), left = fresh.filter(f => !CODE.test(f) && !pictured(f))
+  checkLinks(top, code)
   if (code.length) git(['add', '--sparse', '--pathspec-from-file=-', '--pathspec-file-nul'], { ...at, input: code.map(f => ':(literal)' + f).join('\0') })
+  checkLinks(top, [...touched, ...code])
   const base = run('git', ['merge-base', 'HEAD', 'refs/remotes/origin/main'])
   if (base.status !== 0) refuse('no commit shared with origin/main: git fetch origin first')
   // in the copied index alone; a folder missing on either side is added or dropped, and one kept out of the checkout stays out
@@ -263,7 +321,9 @@ async function send({ chat, files, dry, from }, { run, log, sleep, now, snapshot
 
   after.push(() => {
     // git refuses, and changes nothing, if the branch is gone or holds any other commit
-    if (run('git', toGitHub(`--force-with-lease=${ref}:${commit}`, '--delete', ref)).status !== 0) log(`The spare branch ${ref.slice(11)} was not deleted, if it was made at all; a send an hour from now clears it.`)
+    // and a delete it confirms proves the branch was there, whatever was said of the push
+    if (run('git', toGitHub(`--force-with-lease=${ref}:${commit}`, '--delete', ref)).status === 0) after.left = 'yes'
+    else log(`The spare branch ${ref.slice(11)} was not deleted, if it was made at all; a send an hour from now clears it.`)
   })
   after.left = 'unknown'                     // until GitHub answers, for the push or for the look after it
   const push = run('git', toGitHub(`--force-with-lease=${ref}:`, `${commit}:${ref}`))
@@ -274,10 +334,9 @@ async function send({ chat, files, dry, from }, { run, log, sleep, now, snapshot
       log("GitHub's answer to the push:\n" + [push.stderr, push.stdout].filter(Boolean).join('\n').trim())
       if (there.status !== 0) {
         log(`Neither the push nor the look after it was answered. To look: git ls-remote origin ${ref}`)
-        return none('GitHub did not answer, so it is not known whether the code left this PC: it may be public')
-      }
-      after.left = 'no'
-      return none('the push did not go through')
+      } else after.left = 'no'
+      // said once the clean-up has had its answer too
+      return none(left => ({ yes: 'GitHub did not answer the push, but the code reached it, so it was public', no: 'the push did not go through' })[left] ?? 'GitHub did not answer, so it is not known whether the code left this PC: it may be public')
     }
   }
   after.left = 'yes'
@@ -326,6 +385,7 @@ export async function main(argv, deps = {}) {
     v = await send(command, d, own, after)
   } catch (e) { v = e instanceof Wrong ? { word: 'WRONG COMMAND', tally: e.message + '. Nothing sent.' } : { word: 'NO RESULT', tally: String(e?.message ?? e) } }
   for (const undo of after.reverse()) { try { undo() } catch (e) { d.log('Tidying up: ' + (e?.message ?? e)) } }
+  if (typeof v.tally === 'function') v.tally = v.tally(after.left)
   if (own) rmSync(join(own, 'index'), { force: true })   // about 19 MB
   if (own && v.word === 'FAILED') d.log('The report is kept in ' + own)
   else if (own) try { rmSync(own, { recursive: true, force: true }) } catch { /* a temporary folder */ }

@@ -4,10 +4,10 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { filesOf, judge, messageOf, minutesFor, readTimes, runHere } from './tests-form.mjs'
-import { PICTURES, Wrong, main, readCommand, sendId, snapshot, trueRun } from './tests-send.mjs'
+import { PICTURES, RESTORED, Wrong, copyPlace, main, readCommand, sendId, snapshot, trueRun } from './tests-send.mjs'
 import { splitSends } from '../pc-door.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -337,9 +337,9 @@ test('redesign 4: four older sends of chat "09" are chat 9\'s, so its fifth wait
   const got = await waited(world({ branches })); assert.deepEqual([got.code, got.pushes], [4, 0]); assert.match(got.last, /this chat has 4 sends out/)
 })
 test('redesign 5a: whether it left the PC is "no" only when GitHub says it is not there', async () => {
-  const both = world({ push: 1, fail: (l, calls) => /ls-remote origin refs\/heads\/tests\/c/.test(l) }); assert.equal(await both.go(), 4)
+  const stale = l => /--delete/.test(l), both = world({ push: 1, fail: l => stale(l) || /ls-remote origin refs\/heads\/tests\/c/.test(l) }); assert.equal(await both.go(), 4)
   assert.equal(both.noted[0].left, 'unknown'); assert.match(both.said.at(-1), /may be public/); assert.match(both.said.join('\n'), /git ls-remote origin refs\/heads\/tests\/c9-/)
-  const none = world({ push: 1 }); await none.go(); assert.equal(none.noted[0].left, 'no')
+  const none = world({ push: 1, fail: stale }); await none.go(); assert.equal(none.noted[0].left, 'no')
   const lost = world({ push: 1, there: true }); await lost.go(); assert.equal(lost.noted[0].left, 'yes')
 })
 test('redesign 3c: every push keeps this PC\'s tags at home, and every call reads the true history', async () => {
@@ -411,8 +411,8 @@ function copied(t) {
   mkdirSync(copy); git('archive', '-o', '../copy.tar', commit, '--', '.', ...['png', 'jpg', 'gif', 'mp4', 'webm'].map(x => `:(exclude,glob)**/*.${x}`)); tool('tar', ['-xf', '../copy.tar'], copy)
   const own = (p, text) => { mkdirSync(dirname(join(copy, p)), { recursive: true }); writeFileSync(join(copy, p), text) }
   own('HANDOFF.md', 'withheld'); own('OUTSTANDING.md', 'withheld'); own('change.diff', 'the patch'); own(RP + 'docs/superpowers/plans/p.json', '{"withheld":1}')
-  tool('git', ['init', '-q'], copy); tool('git', ['add', '-A'], copy); tool('git', ['-c', 'user.name=c', '-c', 'user.email=c@c', 'commit', '-qm', 'copy'], copy)
-  const send = (files = [A, B], from = {}) => { const before = r.state(), index = readFileSync(join(dir, '.git/index')); try { return snapshot(r.run, r.own, files, sendId('9', NOW), NOW, { copy, commit, ...from }) }
+  tool('git', ['init', '-q'], copy); tool('git', ['add', '-A'], copy); tool('git', ['-c', 'user.name=c', '-c', 'user.email=c@c', 'commit', '-qm', 'copy'], copy); tool('git', ['config', 'raptor.host', dir], copy); tool('git', ['config', 'raptor.commit', commit], copy)
+  const send = (files = [A, B], from = {}) => { if (existsSync(join(copy, '.git'))) tool('git', ['config', 'raptor.commit', from.commit ?? commit], copy); const before = r.state(), index = readFileSync(join(dir, '.git/index')); try { return snapshot(r.run, r.own, files, sendId('9', NOW), NOW, { copy, commit, ...from }) }
     finally { assert.deepEqual(r.state(), before); assert.ok(index.equals(readFileSync(join(dir, '.git/index'))), 'the chat\'s own index, byte for byte'); assert.equal(readFileSync(join(dir, RP + B), 'utf8'), 'UNSAVED') } }
   return { ...r, commit, copy, own, send, own_: r.own }
 }
@@ -468,6 +468,94 @@ test('redesign 3b: a file only the copy\'s own git leaves out is never sent, whe
   const tree = join(base, 'tree'); git(copy, 'config', 'core.autocrlf', 'false'); git(copy, 'worktree', 'add', '-q', '--detach', tree); mkdirSync(join(copy, '.git/info'), { recursive: true }); writeFileSync(join(copy, '.git/info/exclude'), 'mine.ts\n')
   writeFileSync(join(tree, RP + 'src/kept.log'), 'kept'); assert.ok(send(undefined, { copy: tree })); writeFileSync(join(tree, RP + 'src/mine.ts'), 'KEY'); assert.throws(() => send(undefined, { copy: tree }), /src\/mine\.ts/)
 })
+test('trial II: in a new folder beside a file git shows, one that either git leaves out stops the send by its name', t => {
+  const { base, copy, own, send } = copied(t), out = []
+  const tried = (name, files, before = () => {}, after = () => {}) => { before(); for (const f of files) own(f, 'KEY'); own(RP + 'src/new/ok.ts', 'o')
+    let got; try { got = 'sent: ' + send().changed.join(', ') } catch (e) { got = e.message } ; if (!files.every(f => got.includes(f.replace(/k\.ts$/, ''))) || /^sent/.test(got)) out.push(name + ' -> ' + got.slice(0, 160)); rmSync(join(copy, RP + 'src/new'), { recursive: true }); after() }
+  const list = join(copy, '.git/info/exclude'), hide = text => () => { mkdirSync(dirname(list), { recursive: true }); writeFileSync(list, text) }, show = hide('')
+  tried('the copy\'s own list', [RP + 'src/new/mine.ts'], hide('mine.ts\n'), show); tried('a hidden folder', [RP + 'src/new/private/k.ts'], hide('private/\n'), show); tried('deeper', [RP + 'src/new/a/b/mine.ts'], hide('mine.ts\n'), show)
+  const cfg = (...a) => spawnSync('git', ['config', ...a], { cwd: copy }); writeFileSync(join(base, 'l'), 'mine.ts\n')
+  tried('core.excludesFile', [RP + 'src/new/mine.ts'], () => cfg('core.excludesFile', join(base, 'l')), () => cfg('--unset', 'core.excludesFile'))
+  for (const f of ['.env', 'x.local', 'x.log']) tried('the commit\'s own rules: ' + f, [RP + 'src/new/' + f])
+  own(RP + 'src/new/ok.ts', 'o'); own(RP + 'src/new/.gitignore', '.gitignore\nmine.ts\n'); own(RP + 'src/new/mine.ts', 'KEY'); try { send(); out.push('a list that hides itself -> sent') } catch (e) { if (!/src\/new\//.test(e.message)) out.push(e.message) }
+  assert.deepEqual(out, [])
+})
+test('trial II: a tracked file the copy has taken out of its git and leaves out is not sent when it changes', t => {
+  const { copy, own, send } = copied(t); spawnSync('git', ['rm', '-q', '--cached', RP + 'src/gone.ts'], { cwd: copy }); mkdirSync(join(copy, '.git/info'), { recursive: true }); writeFileSync(join(copy, '.git/info/exclude'), 'gone.ts\n')
+  own(RP + 'src/gone.ts', 'KEY'); assert.throws(() => send(), /src\/gone\.ts/)
+})
+test('trial II: a settings file a test reads stops the send, whatever its ending and wherever it is', t => {
+  const { copy, own, send } = copied(t), missed = []
+  for (const [p, text] of [['package.json', '{"units_v2":true}'], [RP + '.env.notes.md', 'UNITS_V2=1']]) { own(p, text); try { send(); missed.push(p) } catch (e) { if (!e.message.includes(p)) missed.push(p + ': ' + e.message) } rmSync(join(copy, p)) }
+  assert.deepEqual(missed, [])
+})
+test('trial V: a copy named by a relative address is named whole in the way back', async () => {
+  for (const more of [{ push: 1 }, { refuse: Object.assign(Error('x'), { wrong: 'no' }) }]) { const w = world({ made: { commit: HASH, left: [], changed: [], patch: '', top: 'D:/c', branch: 'x' }, ...more }); await w.go('--copy', '.', '--commit', 'a'.repeat(40)); assert.doesNotMatch(w.said.join('\n'), /"raptor-port"/) }
+})
+test('trial, the checker\'s 23: "not there", then its clean-up confirmed, was public, and the last words say so', async () => {
+  const w = world({ push: 1 }); assert.equal(await w.go(), 4); assert.equal(w.noted[0].left, 'yes'); assert.doesNotMatch(w.said.join('\n'), /did not go through/)
+})
+test('trial, the checker\'s 13, 15 and 16: what a copy\'s own git is told to overlook is found all the same', t => {
+  const { copy, own, send } = copied(t), out = [], g = (...a) => assert.equal(spawnSync('git', a, { cwd: copy }).status, 0, a.join(' ')), stops = (what, name) => { try { out.push(`${what} -> sent: ${send().changed.join(', ')}`) } catch (e) { if (!e.message.includes(name)) out.push(`${what} -> ${e.message.slice(0, 160)}`) } }
+  for (const p of ['.env.local.md', 'vercel.json', RP + 'vercel.json', RP + 'dist-setup.ts']) { own(p, '{}'); stops(p, p); rmSync(join(copy, p)) }
+  const list = join(copy, '.git/info/exclude'); mkdirSync(dirname(list), { recursive: true }); writeFileSync(list, 'gone.ts\n')
+  g('rm', '-q', RP + 'src/gone.ts'); stops('gone and left out', 'src/gone.ts'); writeFileSync(list, ''); g('-c', 'user.name=c', '-c', 'user.email=c@c', 'reset', '-q', '--hard')
+  for (const mark of ['--skip-worktree', '--assume-unchanged']) { g('update-index', mark, RP + 'src/gone.ts'); own(RP + 'src/gone.ts', 'KEY'); stops(mark, 'src/gone.ts'); g('update-index', mark.replace('--', '--no-'), RP + 'src/gone.ts') }
+  assert.deepEqual(out, [])
+})
+test('build IX: no test file\'s name is part of another\'s, or vitest could never run the one alone, here or on GitHub', () => {
+  const src = join(here, '../../src'), all = readdirSync(src, { recursive: true }).map(f => 'src/' + String(f).replace(/\\/g, '/')).filter(f => /\.test\.tsx?$/.test(f)), low = all.map(f => f.toLowerCase())
+  assert.ok(all.length > 1600); const whole = low.join('\n') + '\n'
+  assert.deepEqual(all.filter((_, i) => whole.split(low[i]).length !== 2), [], 'rename one of the two')
+})
+test('build 3: every path of a copy has its place, in one order: what a test may read, what somebody hides, code, a reader\'s own, the rest', () => {
+  const fresh = { fresh: true }, gone = { gone: true }, hid = { fresh: true, hidden: true }, at = (p, x = {}) => copyPlace(p, x).no ?? copyPlace(p, x)
+  for (const [want, x, paths] of [
+    ['sent', fresh, [RP + 'src/a.ts', RP + 'scripts/x.mjs', RP + 'src/ui/x.css', ...RESTORED]], ['sent', gone, [RP + 'src/a.ts']], ['sent', {}, [RP + 'src/a.ts', RP + 'scripts/ci/tests-send.mjs']],
+    ['stays', gone, [RP + 'src/ui/logo.png', RP + 'public/x.svg'.replace('svg', 'jpg'), RP + 'docs/superpowers/x.webm', 'docs/x.mp4']], ['stays', { gone: true, hidden: true }, [RP + 'src/ui/logo.png']],
+    ['stays', fresh, ['fixes.diff', 'change.diff', 'a.patch', 'DESIGN.md', 'report.md', 'report.txt', 'astra.report.txt', 'probe/p.mjs', 'probe/x.ts', 'probe/deep/out.txt', 'probe/shot.png', RP + 'docs/new.md']],
+    ['stays', {}, ['HANDOFF.md', 'OUTSTANDING.md', '.claude/rules/a.md', RP + 'docs/superpowers/plans/p.json', RP + 'docs/archive/x.md']],
+    ['made', fresh, [RP + '.local/tsconfig.app.tsbuildinfo']], ['made', hid, [RP + '.local/tsconfig.node.tsbuildinfo']],
+    ['list', fresh, ['.gitignore', RP + 'src/new/.gitignore', RP + 'src/.GitAttributes']], ['list', gone, ['.gitattributes']],
+    ['other', fresh, ['.env', '.ENV.x.md', '.env.d/x.md', RP + '.env.notes.md', 'package.json', RP + 'vercel.json', 'Vercel.json', '.github/workflows/x.yml', '.github/x.md', '.claude/hooks/x.mjs']], ['other', hid, [RP + '.env.test.local']],
+    ['other', {}, [RP + 'src/ui/logo.png', RP + 'src/ui/x.json', RP + 'docs/engine-rules.md', RP + 'vite.config.ts', RP + 'e2e/a.spec.ts']], ['other', gone, [RP + 'src/x.json', RP + 'index.html']],
+    ['other', fresh, [RP + 'src/notes.md', RP + 'public/a.md', RP + 'dist-setup.ts', 'dist-setup.ts', RP + 'report.txt', RP + 'probe.mjs', RP + '.local/x', 'check.mjs', 'notes.txt', 'shot.png', 'probes/x.mjs', 'x/report.txt', 'deep/a.diff']],
+    ['script', {}, [RP + 'scripts/handpass/w.mjs']], ['script', fresh, [RP + 'scripts/handpass/new.mjs']], ['hidden', hid, [RP + 'src/mine.ts', 'probe/out.log', '.claude/settings.local.json', RP + 'out.log']], ['hidden', { gone: true, hidden: true }, [RP + 'src/mine.ts']]])
+    for (const p of paths) assert.equal(at(p, x), want, p + ' ' + JSON.stringify(x))
+  // the four scripts are the ones GitHub's job puts back
+  const yml = readFileSync(join(here, '../../..', JOB), 'utf8'); assert.deepEqual([...yml.matchAll(/^ +\/(raptor-port\/scripts\/handpass\/\S+)$/gm)].map(m => m[1]).sort(), [...RESTORED].sort())
+})
+test('build 3: a copy that was installed, built and tested in, with a reader\'s own files and packages that carry lists of their own, sends its code and nothing else', t => {
+  const { base, copy, own, send } = copied(t)
+  for (const p of ['node_modules/p/.gitignore', 'node_modules/p/.gitattributes', 'dist/i.html', 'dist-mine/.gitignore', '.local/tsconfig.app.tsbuildinfo', 'results/a.json', 'test-results/x', 'playwright-report/i.html', 'probes/out/a.txt', '.vite/x']) own(RP + p, '*')
+  for (const p of ['fixes.diff', 'DESIGN.md', 'report.md', 'a.report.txt', 'probe/p.mjs', 'probe/x.ts']) own(p, 'mine')
+  own(RP + A, 'edited\r\n'); let s = send(); assert.deepEqual(s.changed, ['M ' + RP + A]); assert.deepEqual(s.left.sort(), ['DESIGN.md', 'a.report.txt', 'change.diff', 'fixes.diff', 'probe/p.mjs', 'probe/x.ts', 'report.md'].sort())
+  // its packages may be a link to another folder's
+  rmSync(join(copy, RP + 'node_modules'), { recursive: true }); mkdirSync(join(base, 'far')); symlinkSync(join(base, 'far'), join(copy, RP + 'node_modules'), 'junction'); s = send(); assert.deepEqual(s.changed, ['M ' + RP + A]); rmSync(join(copy, RP + 'node_modules'))
+  for (const [p, word] of [['probe/out.log', /left out by git here[^]*Take it out of the copy/], ['check.mjs', /in a folder probe\/ at the copy's top/]]) { own(p, 'x'); assert.throws(() => send(), e => word.test(e.message) && e.message.includes(p), p); rmSync(join(copy, p)) }
+  mkdirSync(join(copy, RP + 'src/nest')); spawnSync('git', ['init', '-q'], { cwd: join(copy, RP + 'src/nest') }); assert.throws(() => send(), /src\/nest is a repository of its own/)
+})
+test('build 3: a list of git\'s that cannot be read stops the send; one that keeps a file by a ! hides nothing', t => {
+  const { base, copy, own, send } = copied(t), cfg = (...a) => assert.equal(spawnSync('git', ['config', ...a], { cwd: copy }).status, 0), list = join(base, 'l'); own(RP + 'src/keep.ts', 'k')
+  writeFileSync(list, '*.ts\n!keep.ts\n'); cfg('core.excludesFile', list); assert.deepEqual(send().changed, ['A ' + RP + 'src/keep.ts'])
+  for (const bad of [base, join(base, 'no-such-list')]) { cfg('core.excludesFile', bad); assert.throws(() => send(), e => !(e instanceof Wrong) && /cannot say what is left out here/.test(e.message), bad) }
+  cfg('--unset', 'core.excludesFile'); assert.ok(send())
+})
+test('build 3: a copy goes only when it says itself whose it is and what it was made from', t => {
+  const { base, copy, commit, send, run, own_ } = copied(t), go = () => snapshot(run, own_, [A], sendId('9', NOW), NOW, { copy, commit }), cfg = (...a) => spawnSync('git', ['config', ...a], { cwd: copy }); assert.ok(send())
+  for (const [k, v] of [['raptor.commit', 'b'.repeat(40)], ['raptor.host', base]]) { const was = spawnSync('git', ['config', k], { cwd: copy, encoding: 'utf8' }).stdout.trim(); cfg(k, v); assert.throws(go, /does not say that it is this checkout's copy/, k); cfg('--unset', k); assert.throws(go, /does not say/, k); cfg(k, was); assert.ok(go()) }
+})
+test('trial, the checker\'s 18: a chat\'s own send never takes code that lies behind a link', t => {
+  const { base, dir, put, snap } = repo(t), far = join(base, 'far'); mkdirSync(far); writeFileSync(join(far, 's.ts'), 'KEY'); put(RP + 'src/ok.ts', 'o'); symlinkSync(far, join(dir, RP + 'src/link'), 'junction')
+  let got; try { got = 'sent ' + JSON.stringify(snap()) } catch (e) { got = e.message } finally { rmSync(join(dir, RP + 'src/link'), { force: true }) }
+  assert.match(got, /src\/link/); assert.doesNotMatch(got, /^sent/)
+  // a checkout that is itself reached through a link is its own
+  const link = join(base, 'to-work'); symlinkSync(dir, link, 'junction'); const run = trueRun((cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: join(link, 'raptor-port'), encoding: 'utf8', ...opts }))
+  put(RP + A, 'edited'); const s = snapshot(run, join(base, 'own'), [A], sendId('9', NOW), NOW); assert.ok(s.unsaved.includes('M ' + RP + A)); rmSync(link)
+})
+test('trial VI: a clean-up that GitHub confirms proves the code had left', async () => {
+  const w = world({ push: 1, fail: l => /ls-remote origin refs\/heads\/tests\/c/.test(l) }); await w.go(); assert.equal(w.noted[0].left, 'yes')
+})
 test('redesign E: a folder that becomes a link between the look and the add is refused', t => {
   const r = copied(t), { base, copy, own, commit } = r, away = join(base, 'away'); mkdirSync(away); writeFileSync(join(away, 'new.ts'), 'PRIVATE'); own(RP + 'src/deep/new.ts', 'mine')
   const run = (cmd, args, opts) => { if (args.includes('add') && args.includes('--pathspec-from-file=-')) { renameSync(join(copy, RP + 'src/deep'), join(base, 'was')); symlinkSync(away, join(copy, RP + 'src/deep'), 'junction') } return r.run(cmd, args, opts) }
@@ -502,7 +590,7 @@ test('a copy: only a commit already on GitHub, by GitHub\'s own list of now', t 
 })
 test('a copy on the command line: the folder and its whole commit go together', async () => {
   const chat = ['--chat', '9', '--files', A], full = 'a'.repeat(40)
-  assert.deepEqual(readCommand([...chat, '--copy', 'D:/raptor-work/9/c', '--commit', full]), { chat: '9', files: [A], dry: false, from: { copy: 'D:/raptor-work/9/c', commit: full } })
+  assert.deepEqual(readCommand([...chat, '--copy', 'D:/raptor-work/9/c', '--commit', full]), { chat: '9', files: [A], dry: false, from: { copy: resolve('D:/raptor-work/9/c'), commit: full } })
   for (const bad of [['--copy', 'x'], ['--commit', full], ['--copy', 'x', '--commit', 'aaaaaaa'], ['--copy', '', '--commit', full], ['--copy', 'x', '--copy', 'y', '--commit', full]]) assert.throws(() => readCommand([...chat, ...bad]), /--copy/)
 })
 test('a copy: what becomes public is printed before the push, by a dry run too', async () => {

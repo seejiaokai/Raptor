@@ -1118,6 +1118,9 @@ test('trial, the checker\'s 5: files from another folder get no send of this one
     assert.ok(!got.includes(name), got)
   }
 })
+test('build 3: the words a copy\'s door looks for stand in the real sender', () => {
+  assert.ok(fs.readFileSync(join(PORT, 'scripts/ci/tests-send.mjs'), 'utf8').includes(doorway.COPY_RULES))
+})
 test('build 1: whose code a run tests is told by real places, however they are named; anything elsewhere, and nobody\'s is sent', async t => {
   const own = checkout(t), other = checkout(t), { unitTarget } = doorway, put = (d, f) => { fs.mkdirSync(dirname(join(d, f)), { recursive: true }); fs.writeFileSync(join(d, f), ''); return join(d, f) }
   const a = put(own, 'src/a.test.ts'), b = put(own, 'src/b.test.ts'), far = put(other, 'src/b.test.ts'), real = fs.realpathSync.native(own), names = ['src/a.test.ts', 'src/b.test.ts'], base = { root: own, files: [a, b] }
