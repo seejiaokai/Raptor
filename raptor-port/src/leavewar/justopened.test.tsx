@@ -941,6 +941,18 @@ describe('a form of the Calendar closed by a button of its own, tapped twice, pr
       const two = finger(200, 600, 'mouse'); two.down(step()); two.lift(step()); two.click(step(), 2); expect(saved(), 'its second half').toBe(was)
       pass(50); tap(step(), 200, 600, 'mouse'); expect(saved(), 'a single click').not.toBe(was); was = saved()
     })
+    /* its press is heard BEFORE the browser says that it is a double click's second, and the Calendar came in front of the form (the host's press, 31 Dec 26) */
+    it('a mouse: its double click leaves the form in front, as it was; its single click there, and a double click elsewhere on the Calendar, bring the Calendar forward', async () => {
+      const front = (t: string) => id(t).classList.contains('front'), press = (x: number, y: number, detail: number) => {
+        const f = finger(x, y, 'mouse'); f.down(step()); fireEvent.mouseDown(step(), { clientX: x, clientY: y, detail }); f.lift(step()); f.click(step(), detail)
+      }
+      await open(); tap(remove(), 200, 600, 'mouse'); expect([front('win-every'), front('win-days')]).toEqual([true, false]); const was = saved(); pass(150)
+      press(200, 600, 2); expect([front('win-every'), front('win-days'), saved()], 'the second half of the double click').toEqual([true, false, was])
+      press(200, 600, 1); expect([front('win-every'), front('win-days'), saved() === was], 'a single click').toEqual([false, true, false])
+      tap(id('win-every'), 60, 300, 'mouse'); expect(front('win-every')).toBe(true); press(500, 300, 2); expect(front('win-days'), 'a double click elsewhere').toBe(true)
+      /* once the moment is over, a double click there is his whole */
+      tap(id('win-every'), 60, 300, 'mouse'); await wait(700); press(200, 600, 2); expect(front('win-days')).toBe(true)
+    })
     it('WHAT HE MEANS, at once: another button of the form, a date elsewhere, the months\' ›; and one Undo a removal', async () => {
       await open(); const x = remove(); tap(x, 200, 600); const was = saved(); await wait(100)
       tap(id('every-cls-day'), 60, 300); expect(id('every-cls-day').getAttribute('aria-pressed')).toBe('true')

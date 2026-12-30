@@ -14,6 +14,7 @@ import { eatAnswerTwin } from '../../ui/AskCard'
 import { madeAt } from '../../ui/madeat'
 import { clickMadeAt, forgetLastPress, ignore, isFinger, pressCount, pressesSince, pressNow, pressOf, refuse, unheard, type Press } from '../../ui/presses'
 import { keysDown } from '../../ui/sheetfocus'
+import { pressForward } from '../../ui/winorder'
 
 /* WHERE A PRESS COUNTS AS INSIDE A WINDOW: every Leave War window is a `.bidsheet` (Sheet.tsx — the Required panel and rename form, New period and Open
    for bidding among them); the event box is its own small box (`.evpeek`); the day panel the app's movable window (`.lwday`); the Required number pad
@@ -68,8 +69,9 @@ const underOf = (box: Element | undefined): string | null => {
 interface Act { box: Element; press: Press; click: MouseEvent; heard: number; keys: number; on: Element | null; lay: DOMRect | null }
 let acts: Act[] = []
 /* the moment that runs: until when, how many presses had gone down as it began, and the press whose window went (none after "Show ›"), with that window.
-   `beside`: he closed it by that press beside it. `button`: only the button he pressed went */
-let moment: { until: number; before: number; from?: Press; box?: Element; lay?: DOMRect | null; beside?: true; button?: true } | null = null
+   `beside`: he closed it by that press beside it. `button`: only the button he pressed went,
+   and this is the window it stood in, by its id among the app's windows */
+let moment: { until: number; before: number; from?: Press; box?: Element; lay?: DOMRect | null; beside?: true; button?: string } | null = null
 /* what a second tap at that spot presses nothing of, beside the grid */
 const underNow = (): ((on: Element) => boolean) | null => {
   if (moment?.button) return on => !on.closest(BAR)
@@ -98,18 +100,18 @@ const didIt = (a: Act): boolean => {
   const by = pressNow()
   return a.keys === keysDown() && (!by || by === a.press) && (a.click.eventPhase !== 0 || performance.now() - a.heard < 1000)
 }
-/** THE "EVERY…" FORM'S REMOVE: `rules` names what it lists. One gone by his own press on its Remove arms the same guard, by the same signs, though the form is still there; not
+/** THE "EVERY…" FORM'S REMOVE: `win` is the form's id among the app's windows, `rules` names what it lists. One gone by his own press on its Remove arms the same guard, by the same signs, though the form is still there; not
  *  one gone by a key or an Undo, nor a removal refused or not yet answered, which takes nothing off the list */
-export function useGuardOnRemove(rules: string): void {
+export function useGuardOnRemove(win: string, rules: string): void {
   const was = useRef(rules)
   useLayoutEffect(() => {
     if (was.current === rules) return
     was.current = rules
     const a = acts.find(x => x.box.matches('.everywin') && x.box.isConnected && !!x.on && !x.on.isConnected)
-    if (a && didIt(a)) begin({ from: a.press, lay: a.lay, button: true })
-  }, [rules])
+    if (a && didIt(a)) begin({ from: a.press, lay: a.lay, button: win })
+  }, [win, rules])
 }
-function begin(m: { from: Press; box?: Element; lay?: DOMRect | null; beside?: true; button?: true }): void {
+function begin(m: { from: Press; box?: Element; lay?: DOMRect | null; beside?: true; button?: string }): void {
   moment = { until: performance.now() + SECOND_MS, before: pressCount(), ...m }
   const { from, box, lay } = m, under = underNow()
   if (!under) return
@@ -164,8 +166,13 @@ export function watchGrid(): () => void {
     refuse(p); unheard(p)
     e.stopPropagation()
   }
-  /* a mouse's double click says so only here: its second half gives no box the keys. Its single click is his, box and all */
-  const mouse = (e: MouseEvent) => { if (e.detail >= 2 && secondPress(e.target, e.clientX, e.clientY, madeAt(e))) { e.stopPropagation(); e.preventDefault() } }
+  /* a mouse's double click says so only here: its second half gives no box the keys. Its single click is his, box and all.
+     Its `pointerdown`, just before, could not say so, and brought the window it fell on in front of the form that stayed: put back at once, before a frame is drawn */
+  const mouse = (e: MouseEvent) => {
+    if (e.detail < 2 || !secondPress(e.target, e.clientX, e.clientY, madeAt(e))) return
+    if (moment?.button) pressForward(moment.button)
+    e.stopPropagation(); e.preventDefault()
+  }
   window.addEventListener('click', guard, true)
   window.addEventListener('pointerdown', down, true)
   window.addEventListener('mousedown', mouse, true)

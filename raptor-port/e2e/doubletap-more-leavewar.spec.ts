@@ -106,8 +106,9 @@ async function pickBlock(page: Page, a: Locator, b: Locator) {
   await cdp.detach()
 }
 
+const MOUSE = '@mouse'
 test.beforeEach(async ({ page }) => {
-  test.skip(!isPhone(), 'a finger\'s double tap: the phone project; a mouse\'s double click is held by doubletap-more.test.tsx')
+  test.skip(isPhone() === test.info().tags.includes(MOUSE), 'a finger\'s double tap: the phone project; a mouse\'s double click is held by doubletap-more.test.tsx, but for those tagged')
   await openLeaveWar(page)
   await lwRole(page, 'admin')
   await raptorRole(page, 'admin')
@@ -924,6 +925,25 @@ test.describe('what is kept after a second quick tap', () => {
     await again(page)
     await page.locator(T('settings-open')).first().tap(); await fingerTap(page.locator(T('settings-days'))); await expect(page.locator(T('days-month'))).toHaveText(month!)
     expect(await lit(page), 'as saved: that one date alone').toEqual(left)
+  })
+  test('…by a mouse\'s double click: no date changes and the form stays in front, whole; a single click there a moment after a removal is his, the Calendar coming forward with it (D4890)', { tag: MOUSE }, async ({ page }) => {
+    await page.setViewportSize({ width: 1180, height: 820 }); await page.waitForTimeout(600)
+    const click = async (id: string) => { await page.locator(T(id)).first().click(); await page.waitForTimeout(800) }
+    await click('settings-open'); await click('settings-days'); await click('days-wd-0'); await click('every-save'); await click('days-wd-0')
+    const remove = page.locator('[data-testid^="every-remove-"]'), DATE = '[data-testid^="days-d-"], [data-testid^="days-n-"], [data-testid^="days-nf-"]', form = page.locator(T('win-every'))
+    const p = await remove.evaluate((el, DATE) => {
+      const r = el.getBoundingClientRect()
+      for (let x = r.left + 4; x < r.right - 4; x += 3) for (let y = r.top + 4; y < r.bottom - 4; y += 3) if (document.elementsFromPoint(x, y).some(e => e.closest(DATE)?.getAttribute('aria-pressed') === 'false')) return { x, y }
+      return null
+    }, DATE)
+    expect(p, 'the premise: a date under Remove').not.toBeNull()
+    await page.mouse.dblclick(p!.x, p!.y, { delay: 20 }); await page.waitForTimeout(400)
+    await expect(remove).toHaveCount(0); await expect(form).toHaveClass(/front/); expect(await at(page, p!, DATE), 'the date stands under the mouse now').toBe(true)
+    const was = await lit(page)
+    await page.locator('#undoBtn').click(); await expect(remove, 'one Undo brings the rule back').toHaveCount(1); await page.waitForTimeout(800)
+    await remove.click(); await expect(remove, 'and it can be pressed again: nothing lies over it').toHaveCount(0); expect(await lit(page)).toEqual(was)
+    /* (a click of its own, not the browser's double: so far from that press in time) */
+    await page.waitForTimeout(550); await page.mouse.click(p!.x, p!.y); await expect(page.locator(T('win-days'))).toHaveClass(/front/); expect((await lit(page)).filter((d, i) => d !== was[i])).toHaveLength(1)
   })
   test('…scrolled to its foot, so that its own Save comes where Remove stood: tapped twice, no rule is made and the form stays open; Save a moment later is his (D4890)', async ({ page }) => {
     await everyMonday(page, 420)
