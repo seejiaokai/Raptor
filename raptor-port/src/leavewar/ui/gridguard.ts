@@ -12,7 +12,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { eatAnswerTwin } from '../../ui/AskCard'
 import { madeAt } from '../../ui/madeat'
-import { clickMadeAt, forgetLastPress, isFinger, pressCount, pressesSince, pressNow, pressOf, refuse, unheard, type Press } from '../../ui/presses'
+import { clickMadeAt, forgetLastPress, ignore, isFinger, pressCount, pressesSince, pressNow, pressOf, refuse, unheard, type Press } from '../../ui/presses'
 import { keysDown } from '../../ui/sheetfocus'
 
 /* WHERE A PRESS COUNTS AS INSIDE A WINDOW: every Leave War window is a `.bidsheet` (Sheet.tsx — the Required panel and rename form, New period and Open
@@ -123,7 +123,7 @@ function stops(e: MouseEvent, on: Element): boolean {
 let watching = 0
 export function watchGrid(): () => void {
   watching++
-  const guard = (e: MouseEvent) => { if (e.detail > 0 && e.target instanceof Element && stops(e, e.target)) { e.stopPropagation(); e.preventDefault() } }
+  const guard = (e: MouseEvent) => { if (e.detail > 0 && e.target instanceof Element && stops(e, e.target)) { ignore(e); e.stopPropagation(); e.preventDefault() } }
   /* (on the document: a click the app has taken for itself on the window is no click in a window) */
   const note = (e: MouseEvent) => {
     const p = pressOf(e), box = e.target instanceof Element ? e.target.closest(WINDOW_PRESS) : null
@@ -182,6 +182,8 @@ const look = (e: PointerEvent): void => {
     if (c && !around.has(c)) around.set(c, c.getBoundingClientRect())
   }
 }
+/** the small button this press went down on, where it then stood; null for a wide one, whose far end is another place (D4797) */
+export const smallButton = (p: Press): DOMRect | null => { const was = pictures.get(p), on = was?.pressedOn; return on?.matches(CONTROL) ? small(was!.around.get(on)) : null }
 /** The picture is taken as each press lands, so before anything it does moves the page, while `on`. (A listener of its own for each who asks: a window of the
  *  grid may stay open under Approvals, and the one that goes must not take the other's with it) */
 export function usePicture(on: boolean): void {

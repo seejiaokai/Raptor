@@ -133,3 +133,28 @@ test('Approvals: "Approve all" asking, the top bar\'s greyed Undo pressed, which
   await press(page, await middle(page, T('appr-approve-all'))); await expect(all).toHaveClass(/armed/); await page.waitForTimeout(700)
   await press(page, await middle(page, '#undoBtn')); await expect(all).not.toHaveClass(/armed/)
 })
+
+/* ------------------------------------------------------------ a second tap where the first pressed something else (7.7) ------------------------------------------------------------ */
+/** two taps (or a mouse's double click) at one spot, `gap` apart, neither waiting for the page */
+async function twice(page: Page, p: Spot, gap = 200) {
+  if (!isPhone()) return page.mouse.dblclick(p.x, p.y, { delay: 20 })
+  const cdp = await page.context().newCDPSession(page), t0 = Date.now()
+  const send = async (type: 'touchStart' | 'touchEnd', ms: number) => { await new Promise<void>(r => setTimeout(r, Math.max(0, t0 + ms - Date.now()))); await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchStart' ? [p] : [], timestamp: (t0 + ms) / 1000 }) }
+  await Promise.all([send('touchStart', 0), send('touchEnd', 50), send('touchStart', gap), send('touchEnd', gap + 50)]); await cdp.detach()
+}
+test('Approvals: the side menu closed by two quick taps on the dark strip beside it, a line\'s Refuse beneath: that leave is not refused; a later tap there refuses it (D4795)', async ({ page }) => {
+  await approvals(page)
+  /* (a PC's window made narrow enough for ☰, wide enough for the PC's own lines) */
+  if (!isPhone()) { await page.setViewportSize({ width: 780, height: 900 }); await page.waitForTimeout(800) }
+  await expect(page.locator('#burger')).toBeVisible()
+  await page.locator('.appr-no').first().evaluate(b => { for (let n = b.parentElement; n; n = n.parentElement) if (n.scrollWidth > n.clientWidth + 1 && getComputedStyle(n).overflowX !== 'visible') n.scrollLeft = 9999 }); await page.waitForTimeout(800)
+  const b = (await page.locator('.appr-no').first().boundingBox())!, width = page.viewportSize()!.width, p = { x: Math.min(b.x + b.width, width) - 8, y: b.y + b.height / 2 }
+  const list = await lines(page), kept = await saved(page)
+  await press(page, await middle(page, '#burger')); await expect(page.locator('#drawer')).toBeVisible(); await page.waitForTimeout(700)
+  expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('.drawer-panel, .appr-line'), p), 'the premise: the dark strip').toBe(false)
+  await twice(page, p); await page.waitForTimeout(500)
+  expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('button')?.getAttribute('data-testid'), p), 'the premise: the menu has gone, and Refuse is there').toBe('appr-refuse')
+  expect(await lines(page)).toEqual(list); expect(await saved(page)).toBe(kept)
+  await page.waitForTimeout(500); await press(page, p); await expect(page.locator('.appr-line')).toHaveCount(list.length - 1)
+  expect(await saved(page)).not.toBe(kept)
+})

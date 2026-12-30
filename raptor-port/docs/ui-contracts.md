@@ -2249,6 +2249,13 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   that it lets go).
 - **A press that went down on the note "Approved … Undo", or "OIL granted, except to … Undo" over the grid, ends on that same note or does nothing**: the
   note goes by a clock, or the next takes its place, with a finger still on it (`leavewar/ui/apprnote.ts`). Pin: `leavewar/pickdates.test.tsx`.
+- **On Approvals a second tap where the first pressed something else decides nothing** (30 Dec 26; D4795), whatever that first tap closed or shortened, and with no list of windows: a phone's
+  side menu closed by two quick taps on the dark strip beside it refused the leave beneath. A finger's tap, or a mouse's double click, that falls on a line or on "Approve all" asking is
+  refused if an earlier tap of his, anywhere in the app, was at that spot, had gone down on neither that line nor that button, and DID something less than 0.6 s before the second went
+  down: its click was heard and no guard refused it. The spot is 32 px round it, or anywhere on the small button it went down on. Every earlier tap is asked, not the newest alone, and the 0.6 s
+  runs from when its click had done its work (`presses.ts pressesJustDone`, `ignore`; `gridguard.ts smallButton`). No such tap: an ignored one, a scroll, a touch that only stopped the
+  page coasting, a press off a question card (D3286). At once, as ever: a tap elsewhere, a mouse's single click, a tap after a key, the top bar. Pins: `leavewar/ui/apprstood.test.tsx`,
+  `e2e/approvals-stood-leavewar.spec.ts`.
 - **On Approvals a line decides only once it has stood where it stands, for 0.6 s, before the press began** (30 Dec 26; D4036, D4796, D4798, D4794, D4799). One fact, asked of each
   line and of "Approve all" while it asks for its second tap, and no list of what may have moved them: its place on the screen, looked at as the page is drawn, at a
   resize and as each press or key lands, never on a scroll. A line new to the list, or found elsewhere on the screen because the page laid it elsewhere, has not stood (the page just
