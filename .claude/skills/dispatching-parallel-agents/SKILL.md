@@ -177,9 +177,11 @@ brief:
   <commit>:<path>` (9 Nov 26: the checkout went detached under the host while
   helpers worked, and three commits went off the branch).
 - **Machine resources:** which test suites, ports and folders are already in
-  use. Agents run named test files: one short one at a time in the foreground,
-  several or a slow one as one send to GitHub, grouped before they start
-  (`raptor-port/docs/shipping-steps.md` §The checks, D4851). They
+  use. Agents run named unit test files: a single short one in the foreground,
+  several on one version, or a slow one, as one send to GitHub, grouped before
+  they start (`raptor-port/docs/shipping-steps.md` §The checks, D4851; browser
+  and Node tests by their own rules there). The order gives the chat's number and
+  checkout; an agent that cannot push lists the files for its host. They
   never re-run a suite they already started — backgrounded full runs pile up
   until none finishes.
 - **Never commit a tree an agent is still writing**, whatever a hook or

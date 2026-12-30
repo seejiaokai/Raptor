@@ -68,7 +68,7 @@ lands on the short form, which names the section here. The rulings behind each l
   together (D485); his "merge live" for that named batch, typed in the chat that merges it (D1742; a clash settled in a job's
   app code goes back for his look, D1746); the job pull requests closed with a pointer once it is green; then the four steps
   above. Not a notes-only pull request (D1407, D3603, D1980) nor the D1795/D1796 chats' own rule; never stacked on another's branch.
-- Change → its own tests green locally (the whole gate set too once the repo is private again — §The checks) → commit
+- Change → its own tests green, one short unit file here, several or a slow one by the send (D4851) (the whole gate set too once the repo is private again — §The checks) → commit
   and push to the session branch (one open pull request accumulates the lot) → once the work is ready for his look
   (built and checked) and its GitHub preview link serves the pushed commit's build (below), send him that link — not
   after every push of unfinished work (D905, D906, D3356).
@@ -94,7 +94,7 @@ lands on the short form, which names the section here. The rulings behind each l
      **A full check is red, the first or the last:** read which parts failed. One that fell over by chance: its evidence filed,
      and one re-run (`gates-and-deploy.md`, "An intermittent gate stop"). A fault: from step 2, and before marking it ready run
      the very tests that failed. A quick check runs none of the app's unit tests but those that only read files, no browser test
-     and nothing of the Tracker's: unit files by the send (one alone on the PC), one browser file on the PC
+     and nothing of the Tracker's: unit files by the send (one short one alone on the PC), one browser file on the PC
      (`npm run test:e2e -- e2e/<file>`). The Tracker's smoke, the adapted probes and the speed check run in the full check alone:
      mark it ready for those, and see that very part pass.
   6. He asks for a change, or settling a clash changed this job's own app code: from step 2 again, and his look again (D1742,
@@ -272,9 +272,9 @@ lands on the short form, which names the section here. The rulings behind each l
 - **Heavy checks go to GitHub first, and his PC refuses the ones GitHub can run (D4430).** The full unit suite, several test files together, Tracker smoke, speed check
   and probes need the PC to themselves. The full set runs on GitHub with the pull request.
   **Several unit test files, or one slow one, saved or not** ([TESTS-SEND], D4851): the files that test one version go as one
-  send, grouped before you start, never one by one. A file of a minute or more by GitHub's own times
+  send, grouped before you start, never one by one; if the sender says to split them, as it says. A file of a minute or more by GitHub's own times
   (`src/testing/unit-times.ts`) goes the same way, alone too: the PC refuses it and prints the line. In the background:
-  `cd "<this checkout>/raptor-port" && node scripts/ci/tests-send.mjs --chat <n> --files "<src/a.test.ts src/b.test.tsx>"`.
+  `node "<this checkout>/raptor-port/scripts/ci/tests-send.mjs" --chat <n> --files "<src/a.test.ts src/b.test.tsx>"`.
   Change nothing until it prints `SNAPSHOT TAKEN`. It sends this checkout as it is on disk, unsaved work too, on a spare
   public branch, and changes nothing in it. New code under `src/` and `scripts/` goes too. Any other new file goes only after
   `git add`. Ignored files never go, nor do this branch's own files in `raptor-port/docs/img`,
@@ -283,22 +283,25 @@ lands on the short form, which names the section here. The rulings behind each l
   Run `src/powerapps/private-files.test.ts` on the PC, by itself: it reads git's own list of files, so every send refuses it.
   It names the unsaved files it sends and the new ones it leaves out, those folders aside. What is sent
   stays public after the branch is deleted, so nothing private may be in a tracked file, a new code file or a test's
-  output. `--dry-run` shows the list and sends nothing. Read the last line: `PASSED` (exit 0), `FAILED` (3, each test named),
+  output: look before you send, for it goes at once. If anything in it must stay private, send nothing: run the files one at a
+  time on the PC, a slow one by the way back, below, with `private`. `--dry-run` shows the list and sends nothing. Read the last line: `PASSED` (exit 0), `FAILED` (3, each test named),
   `WRONG COMMAND` (2, nothing sent) or `NO RESULT` (4). Exit 1, or no such line, is also no result. No result is neither
   a pass nor a failed test: send again, or run the files one at a time on the PC, a slow one by the way back, below. A before-and-after proof is two sends: the first must say `FAILED`
   and name the test you mean, the second `PASSED`
   without listing it as skipped. A `FAILED` that says `did not load` ran no test, so it proves nothing about a fix.
   A test about Windows stays on the PC: one file is a light job there (a slow one by the way back), several
   need `--why windows` (next). A send never replaces the pull request's own run.
-  Ten sends may be out at once over all chats, four for one chat, and three while two full checks are going. With no place
+  Ten sends may be out at once over all chats, four for one chat, and three while two of the pull requests' check runs (`deploy.yml`, quick ones too) are going or queued, or GitHub does not say. With no place
   free the sender looks every 30 seconds for 5 minutes, then ends as no result (D4851).
   **A helper's copy** cannot send by itself; its chat's checkout sends for it, run by the helper, or by the host for Astra, which
   cannot push: `node "<the chat's checkout>/raptor-port/scripts/ci/tests-send.mjs" --chat <n> --copy "<the copy>" --commit
   <the whole number of the commit it was made from> --files "…"`. In a copy made by the recipe (`codex-guide.md`) the PC prints this
   line whole. The commit must be on GitHub already. Only code under `src/` and `scripts/` is taken from the copy, new files
-  too; any other tracked file that differs there, or is missing, stops the send and is named, notes and left-out pictures aside. The whole
-  difference is printed, and stays public: a new test holds no finding, ruling or name. Whoever signs a report, Astra
-  too, first gets every answer back and reads it.
+  too; any other tracked file that differs there, or is missing, stops the send and is named, notes and left-out pictures aside. A new
+  file that is not code never goes, `git add` or not: it is named as left out, and a test that needs it runs from the copy on the
+  PC. Every changed file is named, and the difference printed or, if long, the command that shows it. All of it stays public: a new
+  test holds no finding, ruling or name. A report that names unsent tests is unsigned until the same reader has read the
+  answers (Astra: `codex exec resume <its session> -`, the answers on its input).
   **The way back to the PC for one slow file**, as a light job, never the whole PC: `PC_ONE_FILE=no-result npx vitest run <file>`; in
   PowerShell, `cmd /c "set PC_ONE_FILE=no-result&& npx vitest run <file>"`. Use it only after `NO RESULT`, or where GitHub cannot be
   given the version. With a true reason put `private`, `windows` or `timing` in its place. The summary he reads counts each.
@@ -317,7 +320,8 @@ lands on the short form, which names the section here. The rulings behind each l
   folder option) runs as a light job, without the lock. With a reason, or written any other way, it takes the whole PC. A script file that runs several `node --test` files at
   once, or one by one through a variable, needs `exec`. A folder GitHub cannot take (no commit shared with `origin/main`, and no
   settings that name its chat's checkout) and a cloud machine are not sent away.
-  A sandbox that cannot push or take the lock runs one short test file at a time, and names the rest in its report for the host.
+  A sandbox that cannot push or take the lock runs a single short unit test file here; several on one version, a slow one or a
+  heavy check it names in its report for the host.
 - **Every wait for the PC ends at 5 minutes (D4430).** Start whatever may wait in the background. A light job in the
   foreground needs a time limit that covers the wait and the job, never under 6 minutes: a build cut off part-way keeps its
   place for 15 minutes. Never put a limit on `exec`, `run` or a browser test that could cut the check short.

@@ -37,7 +37,7 @@ checks and the deploy are in `raptor-port/docs/gates-and-deploy.md`.
 - Not held to the end: two to four related jobs of one area share one branch, one check and one merge on his "merge
   live"; a job he wants live at once goes on its own; nothing is piled up for one merge at the end (D1087, D485, D822).
 - Finished jobs waiting on his "merge live" at once may merge as one — **open the steps first** (D822, D1930).
-- Change → its own tests green locally → commit and push to the session branch (one open pull request accumulates the
+- Change → its own tests green → commit and push to the session branch (one open pull request accumulates the
   lot) → open the pull request into `main` as soon as the job is built, so its checks run during the walk or
   the read, whichever is first (D1086, D4692, D4701, D4851) → once the work is ready for his look, send him its GitHub preview link, built by the pull request's own
   run, its saved data kept till another preview opens; all links GitHub's, Vercel's on his ask (D3353, D3356, D3367).

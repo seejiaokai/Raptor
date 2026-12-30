@@ -112,9 +112,10 @@ named commits and check its paths against their changes. Never include working e
      `npm run pc -- install …` even here. A bare install goes uncounted. Builds and unit tests count themselves.
      `--add-dir` opens only the record. Walks and light jobs need no write access to the old lock.
      If counting fails they warn and run. Heavy checks go to GitHub first, and the PC refuses the ones GitHub can
-     run (D4430). Astra cannot push, so it runs one short test file at a time, each a light job, and names several, a slow
-     one or a heavy check in its report. The host then sends them, or runs them from this copy when GitHub cannot (shipping
-     steps, §The checks), and gives Astra every answer to read before it signs (D4851).
+     run (D4430). Astra cannot push, so it runs a single short unit test file here, a light job; several on one version, a slow
+     one or a heavy check it names in its report. The host then sends them, or runs them from this copy when GitHub cannot (shipping
+     steps, §The checks). That report is unsigned until the same session has read every answer: `codex exec resume <its session> -`
+     with the answers as its input (D4851).
      A light job waits up to 5 minutes for the PC. `PC BUSY — NOT RUN` is no result: ask again later, never in a loop.
      Keep the home folder private. A second grant on an existing lock cannot cover its removal and re-creation.
 
