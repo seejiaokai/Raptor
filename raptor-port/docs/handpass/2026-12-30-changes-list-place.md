@@ -72,7 +72,14 @@ Find 1 is the same kind of fault in the same piece, a line being read lost where
 ## His word: A (31 Dec 26, chat 675)
 **His words, 31 Dec 26 (the first message of chat 675):** "My answers, unless my next words say otherwise: the calendar's keys A, the list of changes A." A go-ahead for this job alone, no ruling. So what is done ships, and the long remark that slides once stays as it is, in [CHANGES-LIST-LEFT].
 
+## The last read (one Astra, low risk, blind; 31 Dec, 00:50 to 00:56)
+On a copy of `4a358d330a` (`main` in; build, lint and 281 unit tests in five files green); whole: `D:/raptor-work/675/report-list-astra.md`. The plan's parts found done, no press lost, no assertion weakened. Four finds:
+1. **Real, this change's own, the live app right** (pressed by the host on both builds, Chromium, `D:/raptor-work/675/walk/list/twins2.mjs`): two Ground rows of one name and hours, the same new start typed on both within a minute, "To go out" scrolled so that the upper of the two waiting lines is first in sight; either change taken back: the line left moves down 48 px, one line; the live app 0. Such lines are known by their words and their place from the foot. With another line first in sight, 0 on both. The same kind of fault in the same piece, so not patched (D4597): to be put to him, [CHANGES-LIST-LEFT] (4).
+2. Older, on `main` too, by reading, not pressed: by Who, at 2,000 changes kept the oldest falls away and the sitting takes another name, so the place is lost once. [CHANGES-LIST-LEFT] (5).
+3. and 4. **Right, both tests:** the long remark's test wrote to a box that does not exist, and the sizing test never showed that the window had been sized. Mended: each now proves its premise. Not run yet.
+
 ## The break tests
+**Of the three parts he said yes to, and more:** `scripts/handpass/breaks/changes-list.browser.json`, eight breaks, written, not run yet.
 The builder broke the build one way at a time: nothing held; the places taken from the last redraw; held at the top; a fold not known; another list not sent to its top; a moved item held. Each was caught by a test of the new file. "To go out": its test failed on the build before its mend.
 
 ## Checks
