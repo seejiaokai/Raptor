@@ -226,6 +226,21 @@ The two Astras' finds 25 and 26 came back in the same kind, so by D4597 a fresh 
 
 Recorded, none from this change: a tap on the middle of a duty's card on a phone can land on its LATE mark; "Hex earns OIL from Range duty again" said on a first credit (already in the backlog).
 
+### The walk of the small fix (his D4769; chat 674)
+
+**The sizing (D607), 30 Dec 26, by the host (Opus 5.6).**
+1. **Type:** F and D, words chosen for each reader, with G (undo, a reload, a published day). FULL, high risk; new words on the bell: walk, fix, then read (D4692).
+2. **What only a walk can find:** the words as each person reads them after real saves, by every door that changes a date, a kind or the people; the count and the wrap on a phone; what is saved beside the line. The tests hold who reads what (the grid, the random saves), never that a save on screen gives those facts.
+3. **The ledger:** three walks of these lines before it, 10 to 19 rows and 48 to 75 orders of the breaker's own; each found one silence or one wrong line, always in one save of several changes. So the breaker's own orders stay.
+4. **The walk:** two fresh Opus (D4365), one signing off (14 rows), one breaking it (11 rows, thirty orders of its own among them); phone 402 WebKit and desktop 1229 Chrome, each row's size in the order. Tests carry, with the claim: the preview on Admin → Display draws the same list (`ui/bellnotices.test.tsx`), yet one line is looked at there.
+5. Its row in the ledger: at the close.
+
+**The build:** frozen from ecb7980d69, `D:/raptor-work/674/build-bell`, port 4601. **The host's own press first,** the walkers' recipe `D:/raptor-work/674/walks/host11.mjs`: his cases 1 to 4, the member's save that takes a person off, and "Now Sun 19 Jul – Sat 25 Jul, which earn no OIL, OIL answered", desktop and phone (the kind made Personal, desktop only): every line as D4769 has it; the phone's pictures of the last two opened, nothing cut. Pictures `D:/raptor-work/674/walk-host/`.
+
+**The scenarios:** two lists, each designer blind to the other: `D:/raptor-work/674/reports/scen-opus.md` (S1 to S9), `scen-astra.md` (1 to 10); their brief `D:/raptor-work/674/orders/scen.md`. In the walk: S1 road A = 11.2; S3 = 11.3, 11.11; S4 and Astra 6 = 11.7; S5 = 11.13; S6 and 9 = 12.8; S7 = 11.12; S8 = 12.10; S9 = 12.4; Astra 2 and 3 = 12.9; 4 = 11.10; 5 = 12.11; 7 = 11.3; 8 = 12.5. Their corrections to the host's rows (11.4, 11.5, 11.7, 11.8, 11.10, 12.1, 12.5, 12.6, 12.7) are in.
+Set aside, each with its reason: S1 road B (a switched-off person told "OIL answer changed to Yes": the line tells the input's answer, D4766, and the plain rule "each person his own OIL" was choice C of question 20, not taken). S2 (a time typed on one person's own row loses his switch: filed already, [OIL-SWITCH-OWN-ROW]). Astra 1 (a fresh Yes on a day OIL Earn stops for everyone: `bell-oil-grid.test.ts` holds the "but", and 11.2 walks it by Hex and Ranger). Astra 10 (a version loaded back: walked as 10.10; that road is unchanged here and tells no ending).
+**The lessons of §7.11, against these rows:** 1: 11.1 to 11.8 and the grid. 3, 22, 27, 30: the picture after each press. 8: 11.10 beside the two drawings. 23, 28: 11.0. 23b, 33: 11.5, 11.10 on the phone. 25: 12.4, 12.6, 12.8, 12.11. 32: 11.7, 11.8. 42, 62, 63: 12.1, 12.5. 44: the turned expectations, named in the plan. 53, 59: 12.2, 12.3. 55, 57: 11.9. 65, 68, 69: 12.1, 12.3. Cannot apply: those named in the first sizing, for the same reason.
+
 ## Carried by a test
 
 | Case | Test | What it proves |
@@ -258,13 +273,13 @@ Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:07
 | 20 (the Opus) | Hex switched off on the Saturday, the duty moved to the next Saturday, answered Yes as before: he earns, his last word stays "earns no OIL" | **his to answer:** mended, then taken out again: the plan's checker held that D4767 speaks of a Yes the input had kept, and this one is given in that save; "again" could also be untrue. In the night's questions, with find 23 |
 | 21 (Astra 2; the words older than this change) | a rejected Other made an overseas duty: "Back on the programme", though it stands under Unavailable | **fixed** (`changesOf`): "Filed under Unavailable, and it earns OIL again" (D815) |
 | 22 (the Opus) | Saber has 149's schedule picked and moves a 142 duty from his Inputs page: the OIL read from 149's switches | **fixed** (`inputEarns`, `leavewar/sync.ts availableFor`): the input's own squadron's week, and its own people behind ALL AVAIL |
-| 23 (Astra 1 and 2) | a duty of Saturday No and Sunday Yes, Hex switched on alone for the Saturday; the Sunday taken away: he reads "Now Sat 18 Jul, which earns no OIL", though he earns that Saturday | **his to answer:** D4768's own words ("everyone D4762 names still reads it"). In the night's questions |
+| 23 (Astra 1 and 2) | a duty of Saturday No and Sunday Yes, Hex switched on alone for the Saturday; the Sunday taken away: he reads "Now Sat 18 Jul, which earns no OIL", though he earns that Saturday | **FIXED 30 Dec 26 by his A (D4769, chat 674), its tests failing first.** Before that: **his to answer:** D4768's own words ("everyone D4762 names still reads it"). In the night's questions |
 | 24 (walker two of the one rule; its orders 41, 42 and five more) | an answer the same as before, given for a day the duty did not ask about before, was told to nobody: the last word could stay "earns no OIL" though it earns | **fixed in the second cure** (`state/notices.ts oilTold`): every answer given is told (D4762) |
 | 25 (Astra B1 and B2, each by itself; run again by the host) | Hex, switched on alone under a No, taken off in the save that makes the duty a Meeting: Ranger, who filed it, read nothing of the OIL ending | **fixed in the second cure** (`oilSay`): an ending always has its place, on the date or the kind |
 | 26 (the same two) | a kept Yes gives Hex his OIL back while another day is answered Yes: "OIL answered" left out | **fixed in the second cure:** both said (D4767) |
-| 27 (walker two of the second cure, 4 runs of 4, both sizes) | answered No, Hex switched on alone; moved to a Sunday where OIL Earn stops everyone, answered Yes; moved back to the Saturday: Hex and Ranger read "Now Sat 18 Jul, which earns no OIL", though Hex earns again | **his to answer, with find 23:** D4768's own words. A test holds the line both ways of the switch that waits for his answer |
-| 28 (Astra C1 and C2, each by itself; run again by the host, 11:36) | Hex, alone on a duty answered Yes, is switched off in OIL Earn; then one save puts Outlaw in his place and moves it to Friday, or makes it a Personal: Ranger, who filed it, reads "Now Fri 17 Jul, Outlaw added, and 1 more change", nothing of the Yes that ended (D4762, D4768) | **NOT FIXED: the same kind of fault once more after the second redesign, so by D4597 the work stopped at 11:37 and he was told.** Cause: `oilTold` forgets the old answers when everybody is replaced, and nobody was earning before that save; the grid and the model both leave the mix out |
-| 29 (Astra C1; run again by the host) | Ranger is put into an Other he had filed by the save that moves it, files it under Unavailable and answers it: "You were added, OIL answered: Yes", not where it went (D815) | **NOT FIXED, with 28** |
+| 27 (walker two of the second cure, 4 runs of 4, both sizes) | answered No, Hex switched on alone; moved to a Sunday where OIL Earn stops everyone, answered Yes; moved back to the Saturday: Hex and Ranger read "Now Sat 18 Jul, which earns no OIL", though Hex earns again | **FIXED 30 Dec 26 by his A (D4769, chat 674), its tests failing first.** Before that: **his to answer, with find 23:** D4768's own words. A test holds the line both ways of the switch that waits for his answer |
+| 28 (Astra C1 and C2, each by itself; run again by the host, 11:36) | Hex, alone on a duty answered Yes, is switched off in OIL Earn; then one save puts Outlaw in his place and moves it to Friday, or makes it a Personal: Ranger, who filed it, reads "Now Fri 17 Jul, Outlaw added, and 1 more change", nothing of the Yes that ended (D4762, D4768) | **FIXED 30 Dec 26 by his A (D4769, chat 674), its tests failing first.** Before that: **NOT FIXED: the same kind of fault once more after the second redesign, so by D4597 the work stopped at 11:37 and he was told.** Cause: `oilTold` forgets the old answers when everybody is replaced, and nobody was earning before that save; the grid and the model both leave the mix out |
+| 29 (Astra C1; run again by the host) | Ranger is put into an Other he had filed by the save that moves it, files it under Unavailable and answers it: "You were added, OIL answered: Yes", not where it went (D815) | **FIXED 30 Dec 26 by his A (D4769, chat 674), its tests failing first.** Before that: **NOT FIXED, with 28** |
 
 ## The reads
 
@@ -281,11 +296,13 @@ The words of the new lines, read by a fresh Opus: `words-bell.md`; the rule line
 ## Break tests
 The one rule: 29 parts each taken out once, every one turned a test red. The second cure: 39 parts, every one red (`D:/raptor-work/670/orders/bell/s2/breaks.txt`, `breaks2.txt`); "Cancelled" and "Taken off the programme" had no test and got one.
 
+The small fix (D4769): 6 parts, `scripts/handpass/breaks/bell-d4769.json`, on GitHub's machines 30 Dec 26 (five caught; the third ran out of time on the longest test file) and the third here, against the grid alone: caught. All six red, the tests of D4769 by name.
+
 ## Errors seen
 None: no console error, page error or failed request in any of the walks.
 
 ## Not walked, and why
-- The bell cannot be called ready: finds 28 and 29 stand, and the work waits for his answer (D4597).
+- Finds 28 and 29 stopped the work on 30 Dec 26 (D4597); his answer, D4769, mended them.
 - Tally's bell row by row in the first walks (the demo gives Tally no sign-in; read in the later ones). The calendar drag on a phone was made with the test browser's mouse, not a finger. The OIL tracker was held against the bell on published days only in 2.8, 6.3, 8.2 and 10.5.
 - Rows set for one size were not walked at the other.
 
