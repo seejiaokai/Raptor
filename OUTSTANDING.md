@@ -133,7 +133,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [MASTER-ROW-GREYED] — a master admin's account controls greyed for an admin who is not one, with "Only a master admin can change a master admin's account." (his D4217).
 - [DATA-CLEAR-NAMES-SQN] — Admin → Data's clear names the squadron in view (his D4218).
 - [EVENT-WINDOW-SAVE-FOOT] — the Leave War's event window: Save held at the window's foot, the green words just above it (his D4747); drawn, to build.
-- [EVENT-WINDOW-LEADS] — making a public holiday, twenty-six small things the holiday warning's walk and reads met: an Off day named PH stays one, a refusal that outlives its cause, Save just out of sight on a phone with Other… and a range (chat 623, 28 Dec 26).
+- [EVENT-WINDOW-LEADS] — making a public holiday, thirty-three small things the holiday warning's and the event window's walks and reads met: an Off day named PH stays one, a refusal that outlives its cause, Save just out of sight on a phone with Other… and a range (chat 623, 28 Dec 26).
 - [PH-MOVE-IMPORT-WARNS] — the same green words before a public holiday is moved, imported or made by a preset (his D4744); answered, four small things to draw, then build.
 - [PH-PUBLISH-AGAIN-BELL] — a line on the schedulers' bell once a published day has become a public holiday (his D4745); to draw, then build.
 - [CALENDAR-KEYS-UNSEEN] — on a computer, the arrow keys can put the calendar's cursor on a date out of sight in the input window and the other forms with it; to fix.
@@ -4975,7 +4975,7 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 **To do:** change the two labels, red first; words only.
 **Where:** People & accounts — `ui/AdminPage.tsx` (`ClearControl`); with the guard batch.
 
-### [EVENT-WINDOW-LEADS] Making a public holiday: what the holiday warning's walk met beside it (filed 28 Dec 26, chat 623) — OPEN
+### [EVENT-WINDOW-LEADS] Making a public holiday: what the holiday warning's walks met beside it (filed 28 Dec 26, chat 623) — OPEN
 **What:** all small, all older than pull request 1092; the sheet `raptor-port/docs/handpass/2026-12-28-holiday-warning.md`, the walkers' reports beside it in `parts/`.
 1. **An event saved as an Off day under the name PH stays an Off day when the PH preset is pressed:** Leave War, an empty Event cell, type PH, Other…, Off day, Save; open it, press PH, Save: PH lights, the day is still an Off day and earns no OIL. The preset gives its kind only where the name changes (`leavewar/ui/EventSheet.tsx`, the preset's press beside `kindSaved`). The new green line follows what Save writes, so it says nothing there. Reproduced by the builder (`D:/raptor-work/623/job2/look2.mjs`); red first.
 2. **A press on Off day that does nothing and says nothing:** Other…, Off day, then type PH: the Kind turns to Public holiday by itself, and Off day pressed again only folds the Kinds away; PH stays lit and Save makes a public holiday. Drawn first if it is to say why.
@@ -5003,8 +5003,16 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 24. **A date half under the messages, tapped on its very last pixel** (a phone on its side, the messages at their end): Chrome gives the tap to "Create the 2028 leave period" below, which makes it and saves the holiday; five pixels higher the date is taken, and the iPhone's engine takes the date at every pixel. Walk u, chat 652.
 25. **Save pressed twice quickly on a phone:** saved once, but the second press brings the Calendar in front of the OIL question that has just opened, wholly hiding it; closing the Calendar shows it again. On a computer the second press opens a day's window over part of it. The same root as (18). Walk v, chat 652.
 26. **The phone turned while Name is typed in:** on its side the box lies under the buttons until a swipe, or the keyboard, brings it up. Walk u, chat 652.
+**From the event window's walk of 31 Dec 26 (chats 677 and 678), each pressed again on this PC and the same on the live build, `raptor-port/docs/handpass/2026-12-30-event-window-save-foot.md` §6:**
+27. **A holiday saved as one merged bar over an Off day on the same Event row wipes the Off day with no word,** before or after; deleting the bar does not bring it back. First of these: something saved is lost unsaid. (Undo of the save not tried.)
+28. **"Repeat each day" over dates another bar holds skips them with no word:** Camp on 16 to 17 Jul, PH on 14 to 18, Save: 14, 15 and 18 are saved. The green words name the right days.
+29. **A bar opened, "This day" lit, its title reading that one day, then Delete: the whole bar goes** and nothing said so first (Undo brings it back).
+30. **A window dragged up, then made taller, grows off the top of the screen:** the event window up 200 px, "A range": title and ✕ gone, nothing left to take hold of; a name's day with "Pick a range" the same. Ways out: Save, Escape, a tap outside. Every window of the Leave War (`leavewar/ui/Sheet.tsx`): one cure for (30) and (31).
+31. **A window moved up beside "Not saved" grows downward as the warning goes, Save off the screen** (a low computer window, a phone; Settings too).
+32. **Retry pressed over an open window does not retry:** the press goes to the sheet behind the window, which asks "Discard what you typed?" or closes it. The app tries again by itself in about 4 s.
+33. **A name's day, a refused half-day bid, "Pick a range", then PM on a phone: the note goes and the rows jump up 23 px** (269 to 246; his D4185).
 (16) to (18) were met again by walk r, 29 Dec 26, and with (23) by walks u and v.
-**Place:** (1), (7), (8) and (19) first, with the next Leave War batch; the rest with it.
+**Place:** (1), (8), (19) and (27) first, with the next Leave War batch; the rest with it. (7) and (12) go with [EVENT-WINDOW-SAVE-FOOT].
 
 ### [EVENT-WINDOW-SAVE-FOOT] The Leave War's event window: Save held at the window's foot, the green words just above it (his D4747) (28 Dec 26, chat 639) — OPEN, to build after 1092 is live
 **What:** on an iPhone, with the calendar up, a name typed instead of a preset tapped leaves Save about two rows of dates further down once the keyboard has closed; it is the same on the live app. His D4743: Save held at the window's foot, everything else sliding behind it, as in the Holidays form. It would also cure [EVENT-WINDOW-LEADS] (7) and (12); (11) is drawn beside it.
@@ -5025,6 +5033,7 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 ### [CALENDAR-KEYS-UNSEEN] The arrow keys put the calendar's cursor on a date nobody can see (30 Dec 26, chat 660) — OPEN, to design once for every form, then build
 **What:** on a computer, in a form with little room (a low browser window, or a window dragged low), Tab to the dates, then the arrows past what shows: the form does not scroll, and Enter takes a date out of sight. Older, live, in every form that holds this calendar and scrolls: the Holidays form (there the messages cover dates too, D4741), the input window, the Leave War's date sheets, the OIL question's days. Cause: the calendar moves its cursor with the browser's own scroll off (`ui/DateCal.tsx`), and the browser takes what is behind a stuck foot for in sight.
 **Tried in the Holidays form alone and taken out of pull request 1092 (30 Dec 26):** a first cure (arrow down only) and a fresh Fable's redesign, FB-11 (`raptor-port/docs/superpowers/plans/2026-12-29-holiday-form-window-design.md`; the code and its tests at commit `2d7e9c9aef`): walked, every arrow stop whole in sight, held arrows and month edges too. What it still missed, for the design to answer: (1) a cursor that comes from outside the form's own box: Tab from the window's cross, or after a press on a word; (2) a thing taller than the room (the month and year lists): its top was shown, not the row picked; (3) an arrow held and repeating while a date is pressed with the mouse: the form moves under the button and the press misses.
+**And the month and year lists (the event window's walk, 31 Dec 26, pressed again):** in a low computer window (1536 x 600), and on a phone on its side, the calendar's title pressed opens them with the month shown behind the green words and Save, held at the foot since [EVENT-WINDOW-SAVE-FOOT]; a turn of the wheel or a swipe brings it out. The Holidays form's foot is held the same way.
 **To do:** one listener for every window with this calendar, not four handlers a form; by D4597 a fresh Opus and a fresh Astra, both on extra thinking, each design it blind; red first.
 **Where:** app-wide — `ui/DateCal.tsx`, `ui/kbscroll.ts`, `ui/floatwin.ts`.
 

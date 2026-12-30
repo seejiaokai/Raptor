@@ -9,6 +9,7 @@
    HARDLY ANY ROOM (`data-loose`): on a phone on its side with the keys up a box and the buttons do not both fit. The box being typed in must stay in
    sight (D4747, D1048), so the buttons are let go and stand at the end of the form, a swipe below. No message changes `--left`, so none ever lets them go. */
 import { useLayoutEffect, useRef, type RefObject } from 'react'
+import { isTypingBox, keyboardUp } from '../../ui/kbscroll'
 
 /** under this between the title strip and the buttons, they are not held: a box (44) and one line of what is said (30) */
 export const LEAST_LEFT = 74
@@ -45,7 +46,31 @@ export function useEventFoot(said: RefObject<HTMLElement | null>, now: string, r
     fitted.current = fit
     const ro = new ResizeObserver(fit)
     for (const n of [s, foot, head, win]) ro.observe(n)
-    return () => { ro.disconnect(); fitted.current = () => {}; win.removeAttribute('data-loose') }
+    /* THE BOX HE TYPES IN STAYS IN SIGHT (his D4747, D1048), the one thing the window is scrolled for: with little room above the keys the words came over
+       Name as "PH" was typed in it, and a box tapped while half under the title strip stayed there (the walk, 31 Dec 26). Asked only as he types and as the keys
+       make the window shorter, never as a date or a preset is pressed: his own swipe is not taken back and nothing slides from under a finger (D2030) */
+    const bring = () => {
+      const a = document.activeElement
+      if (!isTypingBox(a) || !win.contains(a)) return
+      const b = a.getBoundingClientRect(), top = head.getBoundingClientRect().bottom
+      const end = Math.min((s.offsetHeight ? s : foot).getBoundingClientRect().top, win.getBoundingClientRect().bottom)
+      if (b.top >= top && b.bottom <= end) return
+      const aim = top + Math.max(0, Math.min(10, (end - top - b.height) / 2))
+      win.scrollTop += b.top < top ? b.top - aim : Math.min(b.bottom - end + 10, b.top - aim)
+    }
+    let frame = 0, tall = win.clientHeight
+    const typed = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(bring) }   // once the words the letter brings are drawn, before the paint
+    const shorter = new ResizeObserver(() => { const was = tall; tall = win.clientHeight; if (tall < was && keyboardUp(window.visualViewport)) bring() })
+    shorter.observe(win)
+    win.addEventListener('input', typed)
+    /* a tap on the foot is the foot's: the iPhone's engine gives a tap where nothing listens to the nearest thing that can be pressed, and the blank top of the
+       words picked the date behind them (the walk, 31 Dec 26) */
+    const stay = () => {}
+    foot.addEventListener('click', stay)
+    return () => {
+      ro.disconnect(); shorter.disconnect(); cancelAnimationFrame(frame); fitted.current = () => {}; win.removeAttribute('data-loose')
+      win.removeEventListener('input', typed); foot.removeEventListener('click', stay)
+    }
   }, [said, shown])
   /* WHAT IS SAID ANEW IS IN SIGHT before the paint, whatever was swiped. The order never changes: the green words, the refusal, the buttons (his D4747, with no
      exception for a window of little room). So where they do not all fit, a refusal shows by the box standing at its end, just above the buttons; the green words

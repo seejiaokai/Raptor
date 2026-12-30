@@ -198,6 +198,41 @@ test('a phone\'s keys up: Save and the words just above them, the box typed in i
   expect(await reached(page, 'event-apply')).toBe('event-apply: reached')
 })
 
+/* the walk's (31 Dec 26), each seen to fail first: the words came over Name as "PH" was typed in it, and a box tapped half under the title strip stayed there */
+test('a phone\'s keys up with little room above them: the box typed in is in sight at every letter, and one tapped half under the title strip comes out', async ({ page }) => {
+  test.skip(!isPhone(), 'a phone\'s keys')
+  await page.addInitScript(keysReady)
+  await page.setViewportSize({ width: 402, height: 700 })
+  await ready(page)
+  const tid = tidOf(page), name = tid('event-text')
+  await opens(page, tid('event-0-2026-01-13')); await press(tid('event-other')); await name.focus(); await keysTo(page, 300)
+  for (const c of ['P', 'H', 'x']) {
+    await page.keyboard.type(c)
+    await expect.poll(() => seen(page, ['event-text', 'event-apply']), `typed ${c}`).toEqual(all(['event-text', 'event-apply']))
+  }
+  await keysTo(page, 700); await press(tid('event-scope-range')); await name.blur()
+  const half = await page.evaluate(id => {
+    const w = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!, b = w.querySelector('[data-testid="event-text"]')!.getBoundingClientRect(), h = w.querySelector('.bidsheet-hd')!.getBoundingClientRect()
+    w.scrollTop += b.top + b.height / 2 - h.bottom
+    return w.querySelector('[data-testid="event-text"]')!.getBoundingClientRect().top < h.bottom - 10
+  }, WIN)
+  expect(half, 'half under the strip').toBe(true)
+  await name.evaluate(e => (e as HTMLElement).focus({ preventScroll: true })); await keysTo(page, 380)
+  await expect.poll(() => seen(page, ['event-text', 'event-apply']), 'the keys up').toEqual(all(['event-text', 'event-apply']))
+})
+
+/* the walk's (31 Dec 26), seen to fail first: with no date written yet the title strip stood 12 px taller, and the first date picked slid every date up */
+test('a new event from the Events list: the first date picked moves no date', async ({ page }) => {
+  await ready(page)
+  const tid = tidOf(page)
+  await press(tid('settings-open')); await press(tid('settings-events')); await opens(page, tid('events-add')); await press(tid(PH))
+  const days = page.locator(`[data-testid="${WIN}"] [data-testid^="event-day-"]:enabled`), at = () => days.evaluateAll(l => l.map(e => Math.round(e.getBoundingClientRect().top)))
+  const was = await at()
+  await press(days.nth(1))
+  await expect(page.locator(`[data-testid="${WIN}"] .bidsheet-hd .dt`)).toHaveText(/\d/)
+  expect(await at()).toEqual(was)
+})
+
 /* the designers' two finds in the code (30 Dec 26), each seen to fail first */
 test('"Not saved" up, which holds the window shorter: the calendar put away again, Save is still at its foot', async ({ page }) => {
   await page.setViewportSize(isPhone() ? { width: 402, height: 700 } : { width: 1536, height: 600 })

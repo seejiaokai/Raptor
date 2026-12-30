@@ -8892,6 +8892,10 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   30 Dec 26).** The green words, then a refusal, then the buttons (`.evfoot`; `eventsheet.css`). The style alone holds it (`position:sticky`): no
   script scrolls the window, so his own swipe is never taken back and nothing slides from under his finger (D2030). What is said hangs over the
   window's contents and takes no room in them, so no date moves as it comes, goes or wraps anew.
+  The one thing it is scrolled for is the box being typed in, brought clear of the title strip and of the words as he types and as the keys make the window
+  shorter, never at another press (`eventfoot.ts` `bring`; D1048; 31 Dec 26: "PH" typed with 300px above the keys brought the words over Name).
+  A tap on the foot is the foot's: it listens for one, or the iPhone's engine gives a tap on the words' blank top to the date behind them.
+  The title keeps the room of its longest dates while the calendar is up, before the first is picked too, so no date moves as they are written into it.
   **The space above the foot** while the calendar is up: 42px on a phone, 26px on a computer, the words' usual height. Words taller than that make
   it as tall as they are, left out of the window's own height: the window keeps its size, the words cover the lowest dates, a swipe brings them out.
   With the calendar down there is none until words have shown; then theirs stays till the window closes.

@@ -60,10 +60,10 @@ Each find pressed again by the host on this PC, on this branch's build and on th
 
 | # | Walker's find | This build | Live | So |
 |---|---|---|---|---|
-| W1 | f F4 (d): 300 px left above the keys, "PH" typed in Name | the green words come over Name whole (211 to 250, words from 194) | Name in sight | **NEW: to mend** |
-| W2 | f F4 (b), (e): Name tapped while half under the title strip stays half under it with the keys up and as he types | 9 px of 39 hidden | the strip covers it as well; not reached by the script's swipe there | D4747 "the box being typed in still in sight": **to mend with W1** |
-| W3 | e lead 1: the iPhone's engine, a tap on the blank top 10 px of the green words picks the date behind them | 15 to 16 became 23 | no words there | **NEW: to mend** |
-| W4 | g FIND 1: ＋ Event from the Events list, the first date picked: every date jumps up 11 px | 12 px in Chrome, 8 px in the iPhone's engine: the title strip 73 to 61 (with no date written yet its empty line stands lower) | still, the strip 45 | **NEW: to mend** ("no date moves", D4747) |
+| W1 | f F4 (d): 300 px left above the keys, "PH" typed in Name | the green words come over Name whole (211 to 250, words from 194) | Name in sight | **NEW: mended,** red first |
+| W2 | f F4 (b), (e): Name tapped while half under the title strip stays half under it with the keys up and as he types | 9 px of 39 hidden | the strip covers it as well; not reached by the script's swipe there | D4747 "the box being typed in still in sight": **mended with W1;** its test seen failing with that part of the mend out |
+| W3 | e lead 1: the iPhone's engine, a tap on the blank top 10 px of the green words picks the date behind them | 15 to 16 became 23 | no words there | **NEW: mended** (that engine is not in the browser tests: pressed by `event-foot-finds.mjs edge`) |
+| W4 | g FIND 1: ＋ Event from the Events list, the first date picked: every date jumps up 11 px | 12 px in Chrome, 8 px in the iPhone's engine: the title strip 73 to 61 (with no date written yet its empty line stands lower) | still, the strip 45 | **NEW: mended,** red first ("no date moves", D4747) |
 | W5 | g FIND 2: a low computer window, the calendar's title pressed: the month and year lists open with the lit row behind the words and the foot; a phone on its side the same | lit row 518 to 562, words from 504 | the foot is not held there | **NEW, but filed:** [CALENDAR-KEYS-UNSEEN] is to design the lists' place once for every form (the Holidays form's held foot does the same, live); a wheel or a swipe brings the row out |
 | W6 | f F6 (a): the window dragged up 200, then "A range": its title and ✕ go off the top (top at -79; phone -142) | yes | yes (-40; -142) | older: to file |
 | W7 | f F1 (e): a window moved up beside "Not saved" grows downward as the warning goes, Save off the screen | yes | yes, to the pixel | older: to file |
