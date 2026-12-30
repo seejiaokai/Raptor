@@ -268,6 +268,22 @@ Set aside, each with its reason: S1 road B (a switched-off person told "OIL answ
 | 12.10 | a holiday goes | desktop | recorded: find 31 |
 | 12.11 | from the Leave War's Grid | desktop | PASS |
 
+### The short walk of find 30's mend (chat 674; build of a74d65c05f, `index-BbcyZJNE`)
+Two fresh Opus, their orders cleared first (V-79cac48b, V-831acf04; the checker mended two rows of the second). Walker 13, 30 Dec 26 23:56 to 31 Dec 00:12, signs off: 7 of 7, 431 pictures. Walker 14, the breaker, 00:00 to 00:23: 7 of 7, 42 orders of its own (20 asked), 700 pictures. No error in either. The chat opened the deciding pictures of both. Reports: `D:/raptor-work/674/reports/walk-bell-13.md`, `walk-bell-14.md`.
+
+| Row | What | Size | Result |
+|---|---|---|---|
+| 13.0 | the plain-user round | phone | PASS |
+| 13.1, 13.3 | away and back, whoever filed it in it and off; the presses that found it | both | PASS |
+| 13.2 | a cancel off, put back, the mark off, a cancel off still marked, filed under Unavailable | desktop | PASS |
+| 13.4 | still said where it is true | desktop | PASS |
+| 13.5 | behind his own ALL AVAIL, on and off | desktop | PASS |
+| 13.6 | put in under a No | desktop | PASS |
+| 14.1 | Undo; Undo, Redo, a reload | both | PASS |
+| 14.2 to 14.5 | only he earns; one day of two; a week not on screen; beside an answer | desktop | PASS |
+| 14.6 | published three times, the OIL tracker beside the last word | desktop | PASS |
+| 14.7 | 42 orders of its own | 14 phone, the rest desktop | nobody earning nothing read "earns OIL again"; find 32 in 1 |
+
 ## Carried by a test
 
 | Case | Test | What it proves |
@@ -309,6 +325,7 @@ Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:07
 | 29 (Astra C1; run again by the host) | Ranger is put into an Other he had filed by the save that moves it, files it under Unavailable and answers it: "You were added, OIL answered: Yes", not where it went (D815) | **FIXED 30 Dec 26 by his A (D4769, chat 674), its tests failing first.** Before that: **NOT FIXED, with 28** |
 | 30 (walker two of the small fix, 12.7, orders 43 and 60, four runs of four, both sizes) | Hex files a duty for himself, a Saturday, Yes; Saber switches him off in OIL Earn, moves it to Friday, then in one save back to Saturday with Outlaw added: Hex reads "Now Sat 18 Jul, so it earns OIL again", though only Outlaw earns | **fixed 30 Dec 26, by the page he answered (D4769): a line that lets someone think he earns when he does not is mended first.** It was the agent's own reading of D4766, never put to him; now D4769's reading (5). `state/notices.ts oilSay` (`himself`); tests red first in the grid, the random saves and by the app's doors; three expectations turned. The fresh reader of its rule line named one more road, read in the code: he stands behind his own ALL AVAIL, switched off; mended with it, red first |
 | 31 (the Opus designer; walked as 12.10) | a public holiday that gave OIL is taken away: nobody is told | older, no ruling, not this change's: filed as [HOLIDAY-GONE-SILENT], his to answer |
+| 32 (walker 14, order 61, three runs of three, both sizes; pressed again by the chat, `674/walk-host/61v/`) | Ranger files a duty for ALL AVAIL, a Saturday, Yes; Saber switches him off that day in the count's window, moves it to Sunday (Yes), back to Saturday, then to Sunday: his own OIL ends, then begins, and he reads only the new date each time. Named in it he reads both | **not mended: as rare, and no line says he earns when he does not** (his page, D4769). Filed as case (4) of [BELL-OIL-SAYS-LITTLE]. Cause: `oilSay` weighs his own OIL only where he is named (`holds`) |
 
 ## The reads
 
@@ -325,7 +342,7 @@ The words of the new lines, read by a fresh Opus: `words-bell.md`; the rule line
 ## Break tests
 The one rule: 29 parts each taken out once, every one turned a test red. The second cure: 39 parts, every one red (`D:/raptor-work/670/orders/bell/s2/breaks.txt`, `breaks2.txt`); "Cancelled" and "Taken off the programme" had no test and got one.
 
-The small fix (D4769): 6 parts, `scripts/handpass/breaks/bell-d4769.json`, on GitHub's machines 30 Dec 26 (five caught; the third ran out of time on the longest test file) and the third here, against the grid alone: caught. All six red, the tests of D4769 by name.
+The small fix (D4769): 6 parts, `scripts/handpass/breaks/bell-d4769.json`, on GitHub's machines 30 Dec 26 (five caught; the third ran out of time on the longest test file) and the third here, against the grid alone: caught. All six red, the tests of D4769 by name. With find 30's mend, ten: 1, 2, 3, 7, 8, 9 caught on GitHub (run 52784674077); 4, 5, 6, 10 ran past the tool's 4 minutes there (the door tests take 6 whole), so they ran on this PC against the tests that cover them, 31 Dec 26: all four caught (`674/logs/breaks-by-part*.txt`). 10 is guarded by the random saves since; 4 to 6 still name the long file.
 
 ## Errors seen
 None: no console error, page error or failed request in any of the walks.
@@ -334,6 +351,7 @@ None: no console error, page error or failed request in any of the walks.
 - Finds 28 and 29 stopped the work on 30 Dec 26 (D4597); his answer, D4769, mended them.
 - Tally's bell row by row in the first walks (the demo gives Tally no sign-in; read in the later ones). The calendar drag on a phone was made with the test browser's mouse, not a finger. The OIL tracker was held against the bell on published days only in 2.8, 6.3, 8.2 and 10.5.
 - Rows set for one size were not walked at the other.
+- Whoever filed it, in it himself, on an input of the other squadron (tests only); a real iPhone.
 
 ## Gates
 - Pull request 1104, a draft: quick check green on `a1d38a74ab`, 29 Dec 26. Its first full check (on `9f115d5ed6`) was red in one part, a tap on the new line that opened nothing, mended in `a1d38a74ab`.
