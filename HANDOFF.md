@@ -20,6 +20,24 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/suspicious-allen-32c8ab -->
+### CHAT 681 — GROUPED AND SLOW TESTS TO GITHUB, [SMALL-TESTS-TO-GITHUB] (his D4851): planned and read twice, nothing built — written 31 Dec 26, 02:25 — verify before use
+- **WHERE IT STANDS.** The plan, third version: `raptor-port/docs/superpowers/plans/2026-12-31-tests-to-github-plan.md`. Astra read the first version (seven findings), a fresh Opus the second (six); all taken, marked (A1) to (A7) and (O1) to (O6). The changed parts are with that same Opus to clear. No code is changed. No pull request.
+- **PICK UP HERE:**
+  1. `node raptor-port/scripts/plan-gate.mjs state raptor-port/docs/superpowers/plans/2026-12-31-tests-to-github-plan.md`: is it cleared? If not, `check` it and settle what holds. Once cleared, `build <plan>` writes its slip, committed with the work.
+  2. Build in the plan's order (parts 1, 4, 3, 2, 5), each test seen failing first. High risk: the booking code every chat runs through, and what a send makes public. Run each test file singly on his PC, or by the send.
+  3. Real sends in place of a walk: from a helper's copy, one passing, one failing on purpose, one refused; one slow file.
+  4. Readers: two Astra sessions and a fresh Opus on the code (the Opus's security read: what a send can publish); Astra and a fresh Opus on the guides. **The same Opus compares the guide section tidied on 31 Dec** (§Walks and his PC, against `8457363f6d`): owed, no reader has seen it yet. **Astra reads the guide changes** too.
+  5. The pull request, the full check, the report, his "merge live". No screen changes, so no look or preview link is needed: say so.
+- **The rule's ripples** still to edit, listed by the ruling's checker: the backlog item [SMALL-TESTS-TO-GITHUB]. `shipping.md`'s lines are done, on this branch.
+- **After it:** [PC-SHORTEST-FIRST] (his D4852, "Yes, shorter first"): first try the order and the 2 minutes against the saved records. Then [E2E-SEND] and [BREAKS-BROWSER-ON-GITHUB].
+- **The figures and scripts:** `D:/raptor-work/pc-load-31dec/` (records saved 31 Dec 01:24, `stats.mjs`, `check.mjs`, `check2.mjs`, both readers' reports). His words and what he was told: `raptor-port/docs/superpowers/briefs/2026-12-31-tests-to-github-his-words.md`.
+- **Told to the chats** (666, 667, 674, 675, 678, 679, 680), 31 Dec, about 01:50, on his word: group tests, send the slow ones by hand, `D:/raptor-work/pc-load-31dec/HOW-TO-NOW.md`. The page was corrected after: two of the 76 slow files are over the sender's 10 minutes. **He was promised** a before-and-after look at the waiting once they have worked so for a few hours.
+- **TELL HIM in the closing report:** the 60 seconds; about ten sends, a target, three while two checks run (28% of the time); a slow test comes back about a minute later when the PC would have been free; a helper's sent code stays public; the guide tidied, §Walks and his PC's figure raised to 6,300 and the backlog's ceiling to 5,924.
+- **Overlap:** none looked for yet. Before building, compare with every live chat's branch: `pc-*.mjs`, `scripts/ci/tests-*.mjs`, `breaks.mjs`, `shipping*.md` (D3352).
+- **Rulings:** D4851, D4852 · **Walk:** none, no app change · **Not checked:** no send tried · **Reads owed:** none but step 4's · **Next chat number:** 682 or the next free one by the live titles (D1744) · **Model:** Opus 5.6, high
+<!-- /now -->
+
 <!-- now:claude/holiday-warning-623 -->
 ### CHAT 660 (after 652, 651, 639, 636, 633, 623) — the holiday warning, pull request 1092: the layout redesigned, his D4748 built; a short walk and the reads next — written 30 Dec 26, 03:05 (every walk and read done; the chat compacted at about 02:08) — verify before use
 - **30 Dec 26, 02:30 to 02:46, his words:** "Tell all chats except database chat overnight 12" (told to chats 653, 658, 666, 667 and 668, not 657; no "merge live", no "auto merge live"); "Handed off jobs 2-4. U continue job 1 here"; "Ohh wait this is only job 1 disregard", "No need overnight". **So chat 660 does one job, as an ordinary one: pull request 1092 ready for his look.** Chat 669 holds the holiday drawings, [CALENDAR-KEYS-UNSEEN] and, if 653 agrees, [CHANGES-LIST-JUMPS].
