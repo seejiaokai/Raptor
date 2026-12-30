@@ -10,6 +10,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import * as core from './app/core.js'
 import { commit, definePermission, anyone, isOk, onCommit } from '../command'
 import type { RecordEntry, CommitResult, CommitEnvelope } from '../command'
+import { addEvent, answered } from '../test-support/trk-put-events'
 
 let board: HTMLDivElement
 
@@ -57,17 +58,23 @@ describe('Tracker capture/restore — selection + signature (R3-005/C9)', () => 
 
   it('restore() preserves an unsaved flow DRAFT (SYL), not a rebuild from the persisted def (CMDLF-005/006)', async () => {
     const store = (core as any).trkStore
-    // an unsaved structural edit: SYL diverges from the persisted def, dirty flag up
-    await (core as any).saveSylText(JSON.stringify([{ id: 'DRAFT-EV', type: 'flight' }]))
-    expect((core as any).SYL.map((e: any) => e.id)).toEqual(['DRAFT-EV'])
+    const ids = () => (core as any).SYL.map((e: any) => e.id), saved = ids()
+    // an unsaved structural edit, by + Flight: SYL diverges from the persisted def, dirty flag up
+    await addEvent(core, 'DRAFT-EV', 'flight')
+    expect(ids()).toEqual([...saved, 'DRAFT-EV'])
+    expect((core as any).sylDirty).toBe(true)
     const snap = store.capture()
     // the draft moves on (as a rejected gesture's interim state might)
-    await (core as any).saveSylText(JSON.stringify([{ id: 'OTHER-EV', type: 'flight' }]))
-    expect((core as any).SYL.map((e: any) => e.id)).toEqual(['OTHER-EV'])
+    // (taken off in Edit poke-ball, then + Flight again: a delete makes a new list, which is what a snapshot is held against)
+    ;(core as any).openEdit('DRAFT-EV')
+    await answered(core, () => (core as any).deleteFromEditModal())
+    await addEvent(core, 'OTHER-EV', 'flight')
+    expect(ids()).toEqual([...saved, 'OTHER-EV'])
     // rollback restores the EXACT draft, not the def rebuilt from mem
     store.restore(snap)
-    expect((core as any).SYL.map((e: any) => e.id)).toEqual(['DRAFT-EV'])
+    expect(ids()).toEqual([...saved, 'DRAFT-EV'])
     expect((core as any).byid['DRAFT-EV']).toBeTruthy()
+    expect((core as any).byid['OTHER-EV']).toBeUndefined()
   })
 
   it('the durable-version signature advances on a write', () => {

@@ -1,6 +1,6 @@
-/* [TRK-EVENTS-LIST-UNCHECKED] THE ONE RULE FOR A SOUND CHART (app/fileFormat.js: eventFault, chartFault, openable,
-   respeltNumbers), by itself, in plain Node — no page, no store. The three doors that use it are pressed in
-   trk-events-list.test.ts (the engine) and trk-events-list-app.test.tsx (the whole app). */
+/* [TRK-EVENTS-LIST-UNCHECKED] THE ONE RULE FOR A SOUND CHART (app/fileFormat.js: eventFault, firstCycle, openable), by
+   itself, in plain Node — no page, no store. The two doors that use it, Import and a stored chart being opened, are
+   pressed in trk-events-list.test.ts (the engine) and trk-events-list-app.test.tsx (the whole app). */
 import { describe, expect, it } from 'vitest'
 import * as FMT from './app/fileFormat.js'
 import { SYLLABI } from './data/syllabi.js'
@@ -12,6 +12,20 @@ const fileOf = (events: any) => ({ format: 'ocu-tracker', version: 2, contains: 
 const importSays = (events: any): string | null => { try { F.readFile(fileOf(events)); return null } catch (e: any) { return String(e.message) } }
 /* every name a plain table in the browser already carries */
 const INHERITED = Object.getOwnPropertyNames(Object.prototype)
+/* a whole list against the rule: every kind of fault it holds. The app has no one function for it since the window where
+   a chart was typed is gone (his D4822): Import asks eventFault and firstCycle, and takes a code twice. */
+function faultsOf(list: any[]): string[] {
+  const out = new Set<string>(), seen = new Set()
+  for (const e of list) {
+    const w = F.eventFault(e); if (w) out.add(w); if (w === 'code') continue
+    if (!e.type) out.add('type')
+    if (seen.has(e.id)) out.add('twice')
+    seen.add(e.id)
+  }
+  /* a circle is only looked for where every event can be filed, as Import does */
+  if (!out.has('code') && !out.has('prereqs')) { const l = F.firstCycle(list); if (l) out.add(l.split(' → ').length === 2 ? 'own' : 'loop') }
+  return [...out]
+}
 
 describe('one event against the rule', () => {
   it('a sound event has no fault', () => {
@@ -42,27 +56,23 @@ describe('a whole chart against the rule', () => {
     expect(names.length).toBeGreaterThanOrEqual(4)
     for (const n of names) {
       const list = (SYLLABI as any)[n], before = JSON.stringify(list)
-      expect(F.chartFault(list, (e: any) => e.type ? null : 'type'), n).toBeNull()
+      expect(faultsOf(list), n).toEqual([])
       expect(F.openable(list), n + ': the same list, not a copy').toBe(list)
       expect(JSON.stringify(list), n + ': untouched').toBe(before)
       expect(importSays(list), n).toBeNull()
     }
   })
-  it('the first fault in list order is the one told', () => {
-    expect(F.chartFault('x')).toEqual({ what: 'list' })
-    expect(F.chartFault([ev('A'), null])).toEqual({ what: 'code', at: 1, id: null })
-    expect(F.chartFault([ev('A'), ev('B', { prereqs: 'A' })])).toEqual({ what: 'prereqs', at: 1, id: 'B' })
-    expect(F.chartFault([ev('A'), ev('B', { label: {} })])).toEqual({ what: 'field', at: 1, id: 'B' })
-    expect(F.chartFault([ev('A'), ev('B'), ev('A')])).toEqual({ what: 'twice', at: 2, id: 'A' })
-    expect(F.chartFault([ev('A', { prereqs: ['A'] })])).toEqual({ what: 'own', at: 0, id: 'A' })
-    expect(F.chartFault([ev('A', { prereqs: ['B'] }), ev('B', { prereqs: ['A'] })])).toEqual({ what: 'loop', at: 0, loop: 'A → B → A' })
-    expect(F.chartFault([ev('Z', { prereqs: ['B'] }), ev('A', { prereqs: ['B'] }), ev('B', { prereqs: ['A'] })]), 'an event that only waits for the circle is not the one told').toEqual({ what: 'loop', at: 2, loop: 'B → A → B' })
-    /* a door's own demand comes after the event's shape and before the code met earlier */
-    const type = (e: any) => e.type ? null : 'type'
-    expect(F.chartFault([ev('A'), { id: 'A' }], type)).toEqual({ what: 'type', at: 1, id: 'A' })
-    /* Astra's order: A needing itself first, A again second, null third — the first event at fault is told */
-    expect(F.chartFault([ev('A', { prereqs: ['A'] }), ev('A'), null]).what).toBe('own')
-    expect(F.chartFault([null, ev('A', { prereqs: ['A'] }), ev('A')]).what).toBe('code')
+  it('Import tells the event at fault, the first in the list; a circle by the events on it, never one that only waits for it', () => {
+    expect(importSays('x')).toMatch(/The “X” chart in that file is damaged/)
+    expect(importSays([ev('A'), null, ev('B', { prereqs: 'A' })])).toMatch(/has an event with no name/)
+    expect(importSays([ev('A'), ev('B', { prereqs: 'A' }), null])).toMatch(/lists a bad prerequisite on B,/)
+    expect(importSays([ev('A'), ev('C', { prereqs: 'A' }), ev('B', { prereqs: 'A' })])).toMatch(/lists a bad prerequisite on C,/)
+    expect(importSays([ev('A', { prereqs: ['A'] })])).toMatch(/runs in a circle \(A → A\)/)
+    expect(importSays([ev('A', { prereqs: ['B'] }), ev('B', { prereqs: ['A'] })])).toMatch(/runs in a circle \(A → B → A\)/)
+    expect(importSays([ev('Z', { prereqs: ['B'] }), ev('A', { prereqs: ['B'] }), ev('B', { prereqs: ['A'] })]), 'Z only waits for the circle').toMatch(/runs in a circle \(B → A → B\)/)
+    /* what nothing can be filed under comes before a circle; and what the opening door puts right, or copes with, is taken */
+    expect(importSays([ev('A', { prereqs: ['A'] }), ev('A'), null])).toMatch(/has an event with no name/)
+    for (const l of [[ev('A'), ev('B', { label: {} })], [ev('A'), ev('B'), ev('A')], [ev('A'), { id: 'B' }]]) expect(importSays(l), JSON.stringify(l)).toBeNull()
   })
 })
 
@@ -92,29 +102,17 @@ describe('a stored chart made openable', () => {
   })
 })
 
-describe('the numbers the browser does not give back as typed', () => {
-  it.each([['4503599627370496.1', 4503599627370496], ['1e-400', 0], ['9007199254740993', 9007199254740992], ['1.10', 1.1], ['1.0', 1], ['1e2', 100], ['12345678901234567890', 12345678901234567000]])('%s is respelt', (typed, read) => {
-    const set = F.respeltNumbers('[{"id":' + typed + ',"type":"sim"}]')
-    expect(JSON.parse(typed)).toBe(read)
-    expect(set.has(read)).toBe(true)
-  })
-  it('a number kept as typed is not, and text in quotes is passed over', () => {
-    expect([...F.respeltNumbers('[{"id":101,"seq":2.5,"prereqs":[7,-3]}]')]).toEqual([])
-    expect([...F.respeltNumbers('[{"id":"1.10","label":"say \\"1.0\\" and 1e2","x":"\\\\"},{"id":"007"}]')]).toEqual([])
-    expect([...F.respeltNumbers('[{"id":"A\\"","seq":1.50}]')]).toEqual([1.5])
-    expect(F.respeltNumbers('[{"id":-0}]').has(0), 'minus nought reads as nought').toBe(true)
-  })
-})
-
 /* ---- RANDOM, FIXED SEEDS: lists made at random and broken at random, through the rule ---- */
 describe('random lists, fixed seeds', () => {
-  it('whatever the rule calls sound, Import takes; whatever is stored comes out openable', () => {
+  it('Import refuses what cannot be filed or runs in a circle and takes the rest, all that is sound with it; whatever is stored comes out openable', () => {
     let sound = 0, faulty = 0, mended = 0
     const kinds: Record<string, number> = {}
     for (let seed = 1; seed <= 4000; seed++) {
       const r = rng(seed), list = randomList(r, seed % 4 !== 0), before = JSON.stringify(list)
-      const bad = F.chartFault(list, (e: any) => e.type ? null : 'type')
-      if (bad) { faulty++; kinds[bad.what] = (kinds[bad.what] || 0) + 1 } else { sound++; expect(importSays(list), 'seed ' + seed + ' ' + before).toBeNull() }
+      const all = faultsOf(list), bad = all.length > 0
+      if (bad) { faulty++; for (const w of all) kinds[w] = (kinds[w] || 0) + 1 } else sound++
+      /* Import refuses just these: nothing can be filed under them, or the drawing would never end */
+      expect(importSays(list) !== null, 'seed ' + seed + ' ' + before).toBe(all.some(w => ['code', 'prereqs', 'own', 'loop'].includes(w)))
       /* the opening door: never throws, and what comes out is sound event by event, every list filled */
       const got = F.openable(list)
       expect(JSON.stringify(list), 'seed ' + seed + ': the list given is not written').toBe(before)
@@ -125,8 +123,7 @@ describe('random lists, fixed seeds', () => {
       if (!bad && list.every((e: any) => Array.isArray(e.prereqs))) expect(got, 'seed ' + seed).toBe(list)
       if (!bad) expect(JSON.stringify(got.map((e: any) => ({ ...e, prereqs: undefined }))), 'seed ' + seed).toBe(JSON.stringify(list.map((e: any) => ({ ...e, prereqs: undefined }))))
       /* what is left wrong after the opening door is only what nothing can put right */
-      const left = F.chartFault(got)
-      if (left) expect(['twice', 'own', 'loop'], 'seed ' + seed + ' ' + JSON.stringify(got)).toContain(left.what)
+      for (const w of faultsOf(got)) expect(['twice', 'own', 'loop', 'type'], 'seed ' + seed + ' ' + JSON.stringify(got)).toContain(w)
     }
     /* the generator reaches every kind of fault, or the test proves nothing */
     expect(Object.keys(kinds).sort()).toEqual(['code', 'field', 'loop', 'own', 'prereqs', 'twice', 'type'])

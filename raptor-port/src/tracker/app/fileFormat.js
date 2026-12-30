@@ -160,7 +160,8 @@ function checkCharts(c, version, otherCat) {
        and students catalogues are cross-checked for AGREEMENT at import
        (buildUnionSylcat); the file boundary only needs every ref to be labelled
        SOMEWHERE in the file. */
-    const catIds = new Set([...(c.sylcat || []), ...(otherCat || [])].filter(isSylEntry).map(e => e.id));
+    /* (the students' list is not looked at yet: checkStudents says what is wrong with one that is no list) */
+    const catIds = new Set([...(c.sylcat || []), ...(Array.isArray(otherCat) ? otherCat : [])].filter(isSylEntry).map(e => e.id));
     /* a details key a deleted built-in names needs no label — it has no chart in
        the file, and the `deleted` check above already holds it to a shipped id (D127) */
     const deletedIds = new Set(Array.isArray(c.deleted) ? c.deleted : [])
@@ -277,7 +278,7 @@ export function placeOf(layout, id) { const p = layout ? layout[placeKey(id)] : 
    reads (a file made by hand) is left out of the copy in hand, the rest kept. A sound one comes back as the very record given. */
 const isText = v => typeof v === 'string';
 const isTie = a => a == null || (isPlainObject(a) && [a.id, a.p, a.c].every(v => v == null || isText(v))
-  && (a.t !== 'edge' || (isText(a.p) && isText(a.c))) && (a.u == null || Number.isFinite(a.u)));
+  && (a.t !== 'edge' || (isText(a.p) && isText(a.c))) && [a.i, a.u].every(v => v == null || Number.isFinite(v)));
 const isLine = L => isPlainObject(L) && isText(L.id) && Array.isArray(L.pts) && L.pts.every(isPlace) && isTie(L.a) && isTie(L.b);
 const isShape = m => isPlainObject(m) && (m.mid == null || isPlace(m.mid));
 const LISTS = { __lines: isLine, __derived: isText, __merges: isText, __unmerges: isText }, TABLES = { __edgeMeta: isShape, __font: Number.isFinite };

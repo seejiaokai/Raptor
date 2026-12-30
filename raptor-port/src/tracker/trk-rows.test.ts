@@ -20,6 +20,7 @@ import { bootStorage } from '../storage/boot'
 import { FOLD_FORMAT, targetFormat } from '../storage/fold'
 import { SCHEMA_VERSION } from '../storage/reset'
 import { readSchema } from '../storage/schema'
+import { addEvent } from '../test-support/trk-put-events'
 import '../boot'   /* the app's own boot module: every converter the fold needs is registered by what it imports */
 
 const tick = () => new Promise(r => setTimeout(r, 0))
@@ -43,12 +44,13 @@ async function addStudent(core: any, name: string) {
 async function addCourse(core: any, name: string) {
   const p = core.addCourse(); await until(() => core.dlg); core.dlgClose(name); await p; await core.whenLoaded()
 }
-/* a structural chart edit — one ball added through the chart's own list editor — then ✓ Save changes */
+/* a structural chart edit — one ball added by + Sim in Edit chart layout — then ✓ Save changes */
 async function addBall(core: any, id: string) {
-  const arr = structuredClone(core.SYL)
-  arr.push({ id, type: 'sim', seq: 999, prereqs: [], phase: arr.length ? arr[0].phase : 'P' })
-  expect(await core.saveSylText(JSON.stringify(arr))).toBeNull()
-  await core.persistSyl()
+  core.toggleArrange()
+  expect(await addEvent(core, id)).toEqual(['Name for the new sim event:'])
+  core.toggleArrange()
+  expect(core.sylDirty, 'an edit for ✓ Save changes').toBe(true)
+  expect(await core.persistSyl()).toBe(true)
   await core.whenLoaded()
 }
 const names = (core: any) => core.roster.map((r: any) => r.name)

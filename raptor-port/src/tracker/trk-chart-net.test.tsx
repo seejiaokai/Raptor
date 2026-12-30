@@ -1,13 +1,15 @@
 // @vitest-environment jsdom
 /* [TRK-EVENTS-LIST-UNCHECKED] THE LAST NET, in the whole app: a chart that cannot be drawn, or a panel that cannot be
-   worked out from it, for a reason no rule names, leaves the bar, Edit events and the way to mend it on screen. Thrown on,
-   either took the page with it, at every opening. The doors that keep such a chart out: trk-any-name.test.ts. */
+   worked out from it, for a reason no rule names, leaves the bar, the menus and the way to mend it, Import, on screen.
+   Thrown on, either took the page with it, at every opening. What such a chart is, on the engine: trk-any-name.test.ts. */
 import { afterEach, expect, it, vi } from 'vitest'
 import { act, cleanup, render } from '@testing-library/react'
 import { createElement } from 'react'
 import { withThird } from '../test-support/msq-world'
 import { $, app, press, typeIn, settle, goTracker, trkDo, C } from '../test-support/msq-guard-testkit'
 import { APP_WORDS, BROWSER_WORDS } from '../test-support/trk-chart-random'
+import { addEvent, putEvents } from '../test-support/trk-put-events'
+import * as F from './app/fileFormat.js'
 import { App } from '../ui/App'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 withThird()
@@ -20,8 +22,10 @@ async function again() {
   render(createElement(App)); await settle(); await act(async () => { await new Promise(x => setTimeout(x, 200)) })
   await goTracker()
 }
+/* the chart on screen given these events by the File menu's Import; what the app said, in order */
+async function put(events: any[]) { let said: string[] = []; await act(async () => { said = await putEvents(C, F, events) }); await settle(); return said.join('\n') }
 
-it('a stored chart that will not draw: the app opens, Edit events is reached by the menu\'s own way and mends it', async () => {
+it('a stored chart that will not draw: the app opens, its layout editor too, and Import mends it', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {})
   await app('hunter'); await goTracker()
   const good = structuredClone(C.SYL), whole = page(), s = C.curSylId()
@@ -31,14 +35,13 @@ it('a stored chart that will not draw: the app opens, Edit events is reached by 
   defs[s] = good.map((e: any, i: number) => i === 1 ? { ...e, prereqs: Array(150_000).fill(good[0].id) } : e)
   await act(async () => { await C.storeRecordForTests(SYLS, JSON.stringify(defs)) }); await settle(); await again()
   expect(page(), 'an empty sheet, and all the rest of the page').toEqual({ ...whole, balls: 0 })
-  await trkDo(() => C.toggleArrange()); await trkDo(() => C.openModal())
-  expect(($('#sylText') as HTMLTextAreaElement).value.length).toBeGreaterThan(150_000)
-  await typeIn('#sylText', JSON.stringify(good)); await press($('#sylSave'), 'Save'); await press($('#saveChanges'), '✓ Save changes'); await settle()
+  await trkDo(() => C.toggleArrange()); expect(page()).toEqual({ ...whole, balls: 0 }); await trkDo(() => C.toggleArrange())
+  expect(await put(good)).toMatch(/Brought in[\s\S]*It is saved/)
   expect(page().balls, 'mended, it draws').toBe(good.length)
   await again(); expect(page()).toEqual(whole)
 }, 170_000)
 
-it('a panel that cannot be worked out draws nothing and comes back when it can; the bar, the chart and Edit events stay', async () => {
+it('a panel that cannot be worked out draws nothing and comes back when it can; the bar, the chart and its editor stay', async () => {
   const said = vi.spyOn(console, 'error').mockImplementation(() => {})
   await app('hunter'); await goTracker()
   const whole = page(), who = C.active; expect(whole.panel).toBe(true); expect(who).toBeTruthy()
@@ -47,8 +50,8 @@ it('a panel that cannot be worked out draws nothing and comes back when it can; 
   await act(async () => { C.notify() })
   expect(said, 'told to whoever looks for the cause').toHaveBeenCalled()
   expect(page()).toEqual({ ...whole, panel: false })
-  await trkDo(() => C.toggleArrange()); await trkDo(() => C.openModal()); expect($('#sylText'), 'Edit events opens').toBeTruthy()
-  await trkDo(() => C.closeModal()); await trkDo(() => C.toggleArrange())
+  await trkDo(() => C.toggleArrange()); await trkDo(() => C.openEdit(C.SYL[0].id)); expect($('#editModal'), 'the ball editor opens').toBeTruthy()
+  await trkDo(() => C.closeEdit()); await trkDo(() => C.toggleArrange())
   C.pace[who] = pace; await act(async () => { C.notify() })
   expect(page()).toEqual(whole)
 }, 170_000)
@@ -59,12 +62,14 @@ it('the worst codes and types there are, through the windows themselves: Show Al
   const s = C.curSylId(), codes = [...APP_WORDS, ...APP_WORDS.map(w => w + '-1'), ...BROWSER_WORDS.map(w => w + '-1'), '~__lines', 'A,B', 'A', 'B', 'p▸q', 'a|b', 'x\ny', 'q"r', "'", '\\', '<b>', '&amp;', ' ', 'z'.repeat(2000), '😀', '1.10', '0']
   const kinds = ['sim', 'flight', 'acad', 'test', 'device', '__proto__', 'constructor', 'toString']
   const list = codes.map((id, i) => ({ id, type: kinds[i % kinds.length], seq: i, phase: 'P', prereqs: i ? [codes[i - 1]] : [], ...(i % 9 === 0 ? { label: '__proto__', num: '__lines' } : {}) }))
-  await trkDo(() => C.toggleArrange()); await trkDo(() => C.openModal())
-  await typeIn('#sylText', JSON.stringify(list)); await press($('#sylSave'), 'Save'); expect($('#sylModal'), 'taken: ' + $('#sylErr')?.textContent).toBeNull()
-  await trkDo(() => C.toggleArrange()); await press($('#saveChanges'), '✓ Save changes'); await settle()
+  /* one of them, named as the chart's own drawn lines are, by its + button and ✓ Save changes; the rest by a file */
+  const drawnLines = C.layout.__lines.length, own = list.shift()!; expect(own.id).toBe('__lines'); expect(drawnLines, 'the premise: a chart with lines drawn').toBeGreaterThan(50)
+  expect(await put(list), 'taken').toMatch(/Brought in/)
+  await trkDo(() => C.toggleArrange()); await act(async () => { expect(await addEvent(C, own.id), 'its name asked, and no refusal').toHaveLength(1) })
+  await trkDo(() => C.toggleArrange()); await press($('#saveChanges'), '✓ Save changes'); await settle(); expect(C.sylDirty).toBe(false)
   const whole = { bar: true, board: true, balls: codes.length, panel: true }
   const round = async (why: string) => {
-    expect(page(), why).toEqual(whole)
+    expect(page(), why).toEqual(whole); expect(C.layout.__lines, why + ': its drawn lines').toHaveLength(drawnLines)
     await press($('#showAllBtn'), 'Show All'); expect(document.querySelectorAll('#saBody .sarow').length, why + ': Show All lists each').toBe(codes.length)
     for (const q of ['constructor', '__', 'A,', '"']) { await typeIn('#saSearch', q); expect(document.querySelectorAll('#saBody .sarow').length, why + ' ' + q).toBeGreaterThan(0) }
     await press($('#saClose'), 'Close')
@@ -103,9 +108,7 @@ it.each(['ST-01', 'ZZ-9'])('a file whose chart will not draw, its first event %s
   await act(async () => { await answer(() => C.dupSyl(), name + ' 2') }); await settle()
   expect(page()).toMatchObject({ bar: true, board: true, balls: 0 })
   await act(async () => { await C.switchSyllabus(s) }); await settle()
-  if (!C.arrangeMode) await trkDo(() => C.toggleArrange())
-  await trkDo(() => C.openModal())
-  await typeIn('#sylText', JSON.stringify([events[0], { ...events[1], prereqs: [first] }])); await press($('#sylSave'), 'Save'); await press($('#saveChanges'), '✓ Save changes'); await settle()
+  expect(await put([events[0], { ...events[1], prereqs: [first] }])).toContain('Brought in ' + name)
   expect(page().balls, 'mended, it draws').toBe(2)
   const at = [...document.querySelectorAll('#flowSvg .ball')].map(b => b.getAttribute('transform')); expect(new Set(at).size, 'and not stacked').toBe(2)
   await again(); expect(page().balls).toBe(2)

@@ -3233,6 +3233,7 @@ function refreshLine(id) {
   const P = linePts(L); if (P.length < 2) return;
   let d;
   const kk = lkey(id);
+  // eslint-disable-next-line react-doctor/js-set-map-lookups -- a crossing names two arrows: there is nothing to look up in a list of two
   if ([...unmerges].some(mk => halves(mk).includes(kk))) {
     const routes = allRoutes(), vs = vertSegs(routes), me = routes.filter(r => r.k === kk)[0];
     d = me ? edgePath(me, vs) : P.map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' ');
@@ -3343,6 +3344,7 @@ function deriveLineLinks() {
   want.forEach(k => {
     const [p, c] = ends(k);
     byid[c].prereqs = byid[c].prereqs || [];
+    // eslint-disable-next-line react-doctor/js-set-map-lookups -- each event's own few prerequisites, and the list grows as this loop links
     if (byid[c].prereqs.indexOf(p) >= 0) return;
     if (wouldCycle(p, c)) return;
     byid[c].prereqs.push(p); der.push(k); added.push(p + ' → ' + c);

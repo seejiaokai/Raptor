@@ -188,18 +188,14 @@ describe('G1-6b (2) — "Edit poke-ball" (no ✕): its surround and Escape ask a
     expect(C.editId).toBe(ev0())
     expect([val('#edText'), val('#edCrew')]).toEqual([T.text, T.ecrew])
   })
-  it('the surround with the syllabus editor open under it — Discard runs both its closes, as today (the first check\'s F10)', async () => {
-    await app('hunter'); await goTracker()
-    await trkDo(() => C.openModal())
-    await trkDo(() => C.openEdit(ev0()))
-    await typeIn('#edText', T.text)
-    await typeIn('#edCrew', T.ecrew)
+  it('the surround — Discard closes the editor, nothing saved (the first check\'s F10)', async () => {
+    await editTwo()
     const label = C.byid[ev0()].label
     await press($('#overlay'), 'the surround')
     expect(card()).not.toBeNull()
-    expect(C.sylModalOpen, 'nothing closed while it stands').toBe(true)
+    expect(C.editId, 'nothing closed while it stands').toBe(ev0())
     await press(tid('discard-go'), 'Discard')
-    expect([C.editId, C.sylModalOpen], 'both closed').toEqual([null, false])
+    expect(C.editId, 'closed').toBeNull()
     expect(C.byid[ev0()].label, 'nothing saved').toBe(label)
   })
   it('Escape — the card; Discard closes the editor', async () => {
@@ -208,13 +204,6 @@ describe('G1-6b (2) — "Edit poke-ball" (no ✕): its surround and Escape ask a
     expect(cardSub()).toBe('Edit poke-ball')
     await press(tid('discard-go'), 'Discard')
     expect(C.editId).toBeNull()
-  })
-  it('pin: the syllabus editor alone — its surround closes it quietly (no poke-ball editor, nothing asks)', async () => {
-    await app('hunter'); await goTracker()
-    await trkDo(() => C.openModal())
-    await press($('#overlay'), 'the surround')
-    expect(card()).toBeNull()
-    expect(C.sylModalOpen).toBe(false)
   })
   it('pin: Cancel with two boxes changed — closed, no card', async () => {
     await editTwo()

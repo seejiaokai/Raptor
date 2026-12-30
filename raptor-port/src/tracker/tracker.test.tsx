@@ -34,6 +34,7 @@ import { join } from 'node:path'
 import { useSyncExternalStore } from 'react'
 import { GEAR_INNER, RESET_INNER } from '../ui/glyphs'
 import { drawnAs } from '../testing/drawn'
+import { answered, putEvents } from '../test-support/trk-put-events'
 /* a stored student list or course list read back as the Tracker reads it ([DB-READINESS] group A, phase 5b — D462: they
    are stored one row per enrolment / course now, so a raw read of the old key finds nothing) — the doorway's shape */
 const rec = async (k: string) => { const v = await (core as any).storedRecordForTests(k); return v == null ? null : { key: k, value: v } }
@@ -50,7 +51,6 @@ describe('D121 — the Tracker reads no role: admin and member have the same acc
     expect(core.pop).toEqual({ id: 'ST-01', x: 10, y: 10 })
     core.closePop()
     core.openInfo('ST-01'); expect(core.infoId).toBe('ST-01'); core.closeInfo?.()
-    core.openModal(); expect(core.sylModalOpen).toBe(true); core.closeModal()
     core.openOrdCrew(); expect(core.ordMode).toBe('crew'); core.closeOrd?.()
     /* a student is an enrolment id since 10 Sep 26; this runs before the chart
        engine boots, so there is no roster to look one up on — the point of the
@@ -208,8 +208,9 @@ describe('the header: one bar for every login (D121 — it hid the File menu fro
     const typed = /[✋▣→🗑╱❐✕⌢➤⤢↺📋⧉×]/u
     for (const b of tools) expect(typed.test(b.textContent!), `"${b.textContent}" has no typed mark`).toBe(false)
     const named = (w: string) => tools.find(b => b.textContent!.trim() === w)
-    for (const w of ['Move', 'Select', 'Connect', 'Delete', 'Text', 'Line', 'Edit lines', 'Arrow', 'Select all', 'Fit', 'Reset layout', 'Edit events'])
+    for (const w of ['Move', 'Select', 'Connect', 'Delete', 'Text', 'Line', 'Edit lines', 'Arrow', 'Select all', 'Fit', 'Reset layout'])
       expect(named(w)?.querySelector('svg.trkglyph'), `${w} wears its drawn mark`).toBeTruthy()
+    expect(tools.filter(b => /edit events/i.test(b.textContent!) || b.id === 'editSyl'), 'no Edit events: a chart is not typed as code any more (D4822)').toEqual([])
     for (const w of ['Merge', 'Unmerge']) {
       expect(named(w), w).toBeTruthy()
       expect(named(w)!.querySelector('svg'), `${w} is its words alone`).toBeNull()
@@ -458,11 +459,16 @@ describe('dated failures and the day an event was done (core.js)', () => {
 
 describe('the Find box lists its predictions (core.js + Header.jsx)', () => {
   const SYL3 = [{ id: 'ST-01', type: 'flight' }, { id: 'ST-02', type: 'flight' }, { id: 'ACG-01', type: 'acad' }]
+  let shipped: string[] = []
+  beforeAll(async () => { await core.init(); await core.whenLoaded(); shipped = core.SYL.map((e: any) => e.id) })
   beforeEach(async () => {
-    expect(await core.saveSylText(JSON.stringify(SYL3))).toBeNull()
+    await putEvents(core, FMT, SYL3)
+    expect(core.SYL.map((e: any) => e.id)).toEqual(SYL3.map(e => e.id))
     core.clearSearch()
     document.body.innerHTML = ''
   })
+  /* an import is stored at once: the shipped chart is put back for the tests below ("Revert edits only") */
+  afterAll(async () => { await answered(core, () => core.delSyl(), () => '__alt__'); expect(core.SYL.map((e: any) => e.id)).toEqual(shipped) })
 
   it('runSearch exposes the hits in order; ↑ ↓ walk them, a pick lands on one, clearing empties them', () => {
     core.runSearch('ST', false)
@@ -667,7 +673,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
   beforeAll(async () => {
     board = document.createElement('div'); board.id = 'board'; document.body.appendChild(board); await C.init()
     homeCourse = C.course
-    /* the Find-box tests above leave a flow edit unsaved; a course or syllabus
+    /* a test above may leave a flow edit unsaved; a course or syllabus
        rename would ask about it first, and these tests answer ONE question */
     if (C.sylDirty) await C.saveChangesClick()
   })

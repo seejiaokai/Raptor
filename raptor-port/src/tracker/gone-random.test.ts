@@ -17,6 +17,7 @@ import * as st from './storage.js'
 import { setPeople, setGonePeople } from './people.js'
 import { Whiteboard } from '../storage/whiteboard'
 import { trackerTarget } from '../storage/adapters'
+import { addEvent } from '../test-support/trk-put-events'
 
 const C: any = core, F: any = FMT, S: any = st
 const env = (globalThis as any).process?.env || {}
@@ -163,9 +164,10 @@ async function run(seed: number) {
   const chart = async (s: string) => { await C.switchSyllabus(s); await settle(); bookRight(unit); done({ say: 'chart ' + C.curSylName() }) }
   const go = async (c: string) => { await C.switchCourse(c); await settle(); bookRight(unit); done({ say: 'course ' + C.courseName(c) }) }
   const ball = async () => {
-    const id = `ZZ-${seed}-${n++}`, arr = structuredClone(C.SYL), s = C.curSylId(); arr.push({ id, type: 'sim', seq: 900 + n, prereqs: [], phase: arr[0]?.phase || 'P' })
-    expect(await C.saveSylText(JSON.stringify(arr))).toBeNull(); await C.persistSyl(); books[unit].events[s] = [...books[unit].events[s], id]; await settle(); bookRight(unit)
-    done({ say: `Edit ${C.curSylName()}: an event added, Save changes` })
+    const id = `ZZ-${seed}-${n++}`, s = C.curSylId()
+    C.toggleArrange(); expect(await addEvent(C, id)).toEqual(['Name for the new sim event:']); C.toggleArrange(); expect(C.sylDirty).toBe(true)
+    expect(await C.persistSyl()).toBe(true); books[unit].events[s] = [...books[unit].events[s], id]; await settle(); bookRight(unit)
+    done({ say: `Edit chart layout ${C.curSylName()}: + Sim, Save changes` })
   }
   const dup = async () => { const from = C.curSylId(), nm = `COPY${n++}`; await press(() => C.dupSyl(), () => nm); books[unit].events[C.curSylId()] = [...books[unit].events[from]]; bookRight(unit); done({ say: 'Duplicate as ' + nm }) }
   /* + Add syllabus, an empty one, with men put on it */

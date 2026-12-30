@@ -475,7 +475,7 @@ describe('closingForDoor() — a value a box refuses is dropped silently at a do
 })
 
 /* ================= the Tracker, on its bridge ================= */
-const TRK_REFUSING = ['infoId', 'editId', 'sylModalOpen', 'ordMode', 'copyOpen', 'flexWinOpen', 'showAllOpen', 'lullPick', 'lullCopy', 'dlg'] as const
+const TRK_REFUSING = ['infoId', 'editId', 'ordMode', 'copyOpen', 'flexWinOpen', 'showAllOpen', 'lullPick', 'lullCopy', 'dlg'] as const
 const refusingUp = () => trackerWindowsOpen().filter((w: any) => w.counts === 'window').map((w: any) => w.id)
 describe('the Tracker — each window that refuses closed by its own Close on the bridge; a job\'s question ended first (D2825; the plan §5 3b)', () => {
   for (const id of TRK_REFUSING) {

@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-/* [TRK-EVENTS-LIST-UNCHECKED] THE THREE DOORS A CHART COMES IN BY, on the real engine: Edit events refuses a list that is
-   no sound chart before anything changes; Import refuses what cannot be filed and takes the rest; a stored chart
-   always opens, draws and can be mended in Edit events. The rule itself: trk-chart-sound.test.ts. The whole app
-   (Find, the ball editor, the page opened again): trk-events-list-app.test.tsx. */
+/* [TRK-EVENTS-LIST-UNCHECKED] THE TWO DOORS A CHART COMES IN BY, on the real engine: Import refuses what cannot be filed
+   before anything changes, and takes the rest; a stored chart always opens, draws and can be mended. (The third door,
+   the window where a chart was typed as code, is gone: his D4822.) The rule itself: trk-chart-sound.test.ts. The whole
+   app (Find, the ball editor, the page opened again): trk-events-list-app.test.tsx. */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import * as core from './app/core.js'
 import * as FMT from './app/fileFormat.js'
@@ -13,6 +13,7 @@ import { trackerTarget } from '../storage/adapters'
 import { wireRows } from '../state/persist'
 import { rng } from '../test-support/undo-rng'
 import { randomList } from '../test-support/trk-chart-random'
+import { addEvent, answered, bringIn, putEvents } from '../test-support/trk-put-events'
 const C: any = core, F: any = FMT
 let board: HTMLDivElement
 const everyone = () => Array.from({ length: 90 }, (_, i) => ({ id: 'p' + i, cs: 'MAN' + i, seat: 'FCP', q: 'OCU', sxo: false })) as any
@@ -29,17 +30,7 @@ const restart = async () => { C.resetInitForTests(); await C.init(); await settl
 async function yes(go: () => Promise<any>, answer: any = true) { const p = go(); await until(() => C.dlg); C.dlgClose(answer); await p; await settle() }
 async function blank(name: string) { await yes(() => C.addSyl(), name); expect(C.SYL.length, 'the premise: no events').toBe(0); return C.curSylId() as string }
 /* Import a file by the app's own button, answering its questions; what it said, in order */
-async function imp(file: any) {
-  ;(window as any).__pickOpenForTests = async () => ({ name: 'b.json', text: JSON.stringify(file) })
-  const said: string[] = []
-  try {
-    let over = false; const p = C.importClick().then(() => { over = true })
-    while (!over) { await until(() => C.dlg || over); if (over) break
-      said.push(String(C.dlg.msg)); C.dlgClose(true); await tick() }
-    await p
-  } finally { delete (window as any).__pickOpenForTests }
-  await settle(); return said
-}
+async function imp(file: any) { const said = await bringIn(C, file); await settle(); return said }
 /* Export the charts (and, when asked, the people) by the app's own button; the file it wrote */
 async function out(full = false) {
   await C.openCopy()
@@ -61,19 +52,27 @@ afterAll(() => { board.remove(); setStorageImpl(null); setSaveHealth(null) })
 /* a course of its own, an empty chart of its own, one student picked — so the drawing reads marks and prerequisites */
 async function make(n: number) {
   /* an unsaved chart edit left by the test before would be asked about first */
-  C.closeModal(); if (C.sylDirty) { await C.saveChangesClick(); await settle() }
+  if (C.sylDirty) await save()
   const c = await newCourse('COURSE' + n), s = await blank('CHART' + n), p = 'p' + n
   await addMember(p)
   const id = idOf(p)
   C.setActive(id)
   return { c, s, id, marks: async () => JSON.parse((await raw('v3:' + c + ':' + s + ':m:' + id)) || '{}') }
 }
-/* Edit events → Save, then ✓ Save changes */
+/* the chart now holds these events, and is stored so: put there by Import */
 async function edit(text: string) {
-  C.openModal()
-  expect(await C.saveSylText(text)).toBeNull()
-  await C.saveChangesClick(); await settle()
+  expect((await putEvents(C, F, JSON.parse(text))).join('\n')).toMatch(/Brought in/); await settle()
   expect(C.sylDirty).toBe(false)
+}
+/* one more by + Sim, an edit not saved yet: one question, its name, and no refusal after it */
+async function add(id: string) { expect((await addEvent(C, id)).length, id).toBe(1); await settle() }
+async function save() { await C.saveChangesClick(); await settle(); expect(C.sylDirty).toBe(false) }
+/* a file made by hand: the app's own export of the chart on screen, its events the very text typed (1.10 stays 1.10) */
+async function handFile(text: string, answer?: (msg: string) => any) {
+  const s = C.curSylId(), charts = structuredClone(await C.collectCharts([s])); charts.syllabi[s] = '@@'
+  const whole = JSON.stringify(F.buildFile({ savedAt: '2026-12-30T00:00:00Z', charts })).replace('"@@"', () => text)
+  ;(window as any).__pickOpenForTests = async () => ({ name: 'b.json', text: whole })
+  try { return await answered(C, () => C.importClick(), answer) } finally { delete (window as any).__pickOpenForTests; await settle() }
 }
 async function mark(ev: string, grade = 'dco') { C.openPop(ev, { clientX: 1, clientY: 1 }); await C.popGrade(grade); await settle() }
 const balls = () => [...board.querySelectorAll('.ball')] as HTMLElement[]
@@ -88,132 +87,136 @@ function drawn(why: string) {
 }
 /* all a refusal must leave alone */
 const stacks = () => { const u = (window as any).__undoForTests(); return [u.undo, u.redo] }
-const state = async () => ({ chart: JSON.stringify(C.SYL), store: await raw(SYLS), unsaved: C.sylDirty, stacks: stacks(), window: C.sylModalOpen })
-async function refused(text: string, words: string, why: string) {
-  C.openModal(); const before = await state()
-  expect(await C.saveSylText(text), why).toBe(words)
-  await settle()
-  expect(await state(), why + ': the chart, the store, ✓ Save changes, both Undo lists and the open window as they were').toEqual(before)
-  drawn(why)
-}
-const NEED = (i: number) => 'Event ' + i + ' needs id and type'
+const state = async () => ({ chart: JSON.stringify(C.SYL), store: await raw(SYLS), unsaved: C.sylDirty, stacks: stacks() })
 const A = '{"id":"A","type":"sim"}', B = (more: string) => '{"id":"B","type":"sim"' + more + '}'
 const INHERITED = ['constructor', 'toString', 'valueOf', '__proto__', 'hasOwnProperty']
 
-/* every list Edit events must refuse, and the sentence: the window's own line, with the event's place (D1625) */
-const REFUSED: [string, string, string][] = [
-  ['null in the list', `[${A},null]`, NEED(1)],
-  ['the brackets left off a prerequisite', `[${A},${B(',"prereqs":"A"')}]`, NEED(1)],
-  ['prerequisites as a number', `[${A},${B(',"prereqs":7')}]`, NEED(1)],
-  ['prerequisites as true', `[${A},${B(',"prereqs":true')}]`, NEED(1)],
-  ['prerequisites as a record', `[${A},${B(',"prereqs":{"a":1}')}]`, NEED(1)],
-  ['a prerequisite that is true', `[${A},${B(',"prereqs":["A",true]')}]`, NEED(1)],
-  ['a prerequisite that is null', `[${A},${B(',"prereqs":[null]')}]`, NEED(1)],
-  ['a prerequisite that is a record', `[${A},${B(',"prereqs":[{"toString":null}]')}]`, NEED(1)],
-  ['a prerequisite that is a list', `[${A},${B(',"prereqs":[["A"]]')}]`, NEED(1)],
-  ['a code the browser rounds: a long fraction', '[{"id":4503599627370496.1,"type":"sim"}]', NEED(0)],
-  ['a code the browser rounds: too small', '[{"id":1e-400,"type":"sim"}]', NEED(0)],
-  ['a code the browser rounds: 17 digits', '[{"id":9007199254740993,"type":"sim"}]', NEED(0)],
-  ['a code the browser respells: 1.10', '[{"id":1.10,"type":"sim"}]', NEED(0)],
-  ['a code the browser respells: 1.0', '[{"id":1.0,"type":"sim"}]', NEED(0)],
-  ['a prerequisite the browser respells', `[{"id":"1.1","type":"sim"},${B(',"prereqs":[1.10]')}]`, NEED(1)],
-  ...INHERITED.map(w => [`a prerequisite named ${w}`, `[${A},${B(`,"prereqs":["${w}"]`)}]`, NEED(1)] as [string, string, string]),
-  ...INHERITED.map(w => [`an event named ${w}`, `[{"id":"${w}","type":"sim"},${A}]`, NEED(0)] as [string, string, string]),
-  ['a label that is a record', `[${A},${B(',"label":{}')}]`, NEED(1)],
-  ['a label that cannot be made text', `[${A},${B(',"label":{"toString":null}')}]`, NEED(1)],
-  ['a label that is a list', `[${A},${B(',"label":["x"]')}]`, NEED(1)],
-  ['a label that is true', `[${A},${B(',"label":true')}]`, NEED(1)],
-  ['a type that is a record', `[${A},{"id":"B","type":{"a":1}}]`, NEED(1)],
-  ['a number badge that is a list', `[${A},${B(',"num":[1]')}]`, NEED(1)],
-  ['an order that is a record', `[${A},${B(',"seq":{"toString":null}')}]`, NEED(1)],
-  ['one code twice', `[${A},{"id":"A","type":"flight"}]`, NEED(1)],
-  ['one code twice, once as a number', '[{"id":"101","type":"sim"},{"id":101,"type":"flight"}]', NEED(1)],
-  ['an event in its own prerequisites', `[{"id":"A","type":"sim","prereqs":["A"]}]`, NEED(0)],
-  ['a circle of two', `[{"id":"A","type":"sim","prereqs":["B"]},${B(',"prereqs":["A"]')}]`, NEED(0)],
-  ['a circle of three', `[{"id":"A","type":"sim","prereqs":["C"]},${B(',"prereqs":["A"]')},{"id":"C","type":"sim","prereqs":["B"]}]`, NEED(0)],
-]
-/* refused today too, in the same words: kept so */
-const REFUSED_TODAY: [string, string, string][] = [
-  ['a word in the list', '["word"]', NEED(0)],
-  ['a list in the list', '[[]]', NEED(0)],
-  ['no code', '[{"type":"sim"}]', NEED(0)],
-  ['a code that is true', '[{"id":true,"type":"sim"}]', NEED(0)],
-  ['a code that is empty', '[{"id":"","type":"sim"}]', NEED(0)],
-  ['no type', `[${A},{"id":"B"}]`, NEED(1)],
-  ['not a list', '{"id":"A","type":"sim"}', 'Must be a JSON array'],
+/* every list a hand has been found to get wrong, and what Import says of it: the event that has no code it can file, the
+   one with a bad prerequisite, the circle — or null, taken: the chart copes with it, or the opening puts it right */
+const NO_NAME = /has an event with no name, so it has not been opened/, BAD = (id: string) => new RegExp('lists a bad prerequisite on ' + id + ', so it has not been opened'), CIRCLE = (l: string) => new RegExp('runs in a circle \\(' + l + '\\), so it has not been opened')
+const WRONG: [string, string, RegExp | null][] = [
+  ['null in the list', `[${A},null]`, NO_NAME],
+  ['the brackets left off a prerequisite', `[${A},${B(',"prereqs":"A"')}]`, BAD('B')],
+  ['prerequisites as a number', `[${A},${B(',"prereqs":7')}]`, BAD('B')],
+  ['prerequisites as true', `[${A},${B(',"prereqs":true')}]`, BAD('B')],
+  ['prerequisites as a record', `[${A},${B(',"prereqs":{"a":1}')}]`, BAD('B')],
+  ['a prerequisite that is true', `[${A},${B(',"prereqs":["A",true]')}]`, BAD('B')],
+  ['a prerequisite that is null', `[${A},${B(',"prereqs":[null]')}]`, BAD('B')],
+  ['a prerequisite that is a record', `[${A},${B(',"prereqs":[{"toString":null}]')}]`, BAD('B')],
+  ['a prerequisite that is a list', `[${A},${B(',"prereqs":[["A"]]')}]`, BAD('B')],
+  ['a code the browser rounds: a long fraction', '[{"id":4503599627370496.1,"type":"sim"}]', NO_NAME],
+  ['a code the browser rounds: too small', '[{"id":1e-400,"type":"sim"}]', NO_NAME],
+  ['a code the browser rounds: 17 digits', '[{"id":9007199254740993,"type":"sim"}]', NO_NAME],
+  ['a code the browser respells: 1.10', '[{"id":1.10,"type":"sim"}]', NO_NAME],
+  ['a code the browser respells: 1.0', '[{"id":1.0,"type":"sim"}]', NO_NAME],
+  ['a prerequisite the browser respells', `[{"id":"1.1","type":"sim"},${B(',"prereqs":[1.10]')}]`, BAD('B')],
+  ...INHERITED.map(w => [`a prerequisite named ${w}`, `[${A},${B(`,"prereqs":["${w}"]`)}]`, BAD('B')] as [string, string, RegExp]),
+  ...INHERITED.map(w => [`an event named ${w}`, `[{"id":"${w}","type":"sim"},${A}]`, NO_NAME] as [string, string, RegExp]),
+  ['a label that is a record', `[${A},${B(',"label":{}')}]`, null],
+  ['a label that cannot be made text', `[${A},${B(',"label":{"toString":null}')}]`, null],
+  ['a label that is a list', `[${A},${B(',"label":["x"]')}]`, null],
+  ['a label that is true', `[${A},${B(',"label":true')}]`, null],
+  ['a type that is a record', `[${A},{"id":"B","type":{"a":1}}]`, null],
+  ['a number badge that is a list', `[${A},${B(',"num":[1]')}]`, null],
+  ['an order that is a record', `[${A},${B(',"seq":{"toString":null}')}]`, null],
+  ['one code twice', `[${A},{"id":"A","type":"flight"}]`, null],
+  ['one code twice, once as a number', '[{"id":"101","type":"sim"},{"id":101,"type":"flight"}]', NO_NAME],
+  ['an event in its own prerequisites', `[{"id":"A","type":"sim","prereqs":["A"]}]`, CIRCLE('A → A')],
+  ['a circle of two', `[{"id":"A","type":"sim","prereqs":["B"]},${B(',"prereqs":["A"]')}]`, CIRCLE('A → B → A')],
+  ['a circle of three', `[{"id":"A","type":"sim","prereqs":["C"]},${B(',"prereqs":["A"]')},{"id":"C","type":"sim","prereqs":["B"]}]`, CIRCLE('A → C → B → A')],
+  ['a word in the list', '["word"]', NO_NAME],
+  ['a list in the list', '[[]]', NO_NAME],
+  ['no code', '[{"type":"sim"}]', NO_NAME],
+  ['a code that is true', '[{"id":true,"type":"sim"}]', NO_NAME],
+  ['a code that is empty', '[{"id":"","type":"sim"}]', NO_NAME],
+  ['no type', `[${A},{"id":"B"}]`, null],
+  ['not a list', '{"id":"A","type":"sim"}', /chart in that file is damaged, so it has not been opened/],
 ]
 
-describe('Edit events refuses what is no sound chart, before anything changes', () => {
-  it('✓ Save changes unlit, nothing to undo: each list refused in its words, nothing moved', async () => {
-    await make(1); await edit(`[${A},${B(',"prereqs":["A"]')}]`)
+describe('Import and what is no sound chart', () => {
+  it('nothing unsaved: refused in its words with nothing moved, or taken and drawn, now and opened again', async () => {
+    const good = `[${A},${B(',"prereqs":["A"]')}]`
+    const { s } = await make(1); await edit(good)
     expect(stacks()).toEqual([0, 0])
-    for (const [why, text, words] of REFUSED) await refused(text, words, why)
-    C.closeModal()
+    for (const [why, text, words] of WRONG) {
+      const before = await state(), said = (await handFile(text)).join('\n')
+      if (words) {
+        expect(said, why).toMatch(words)
+        expect(await state(), why + ': the chart, the store, ✓ Save changes and both Undo lists as they were').toEqual(before)
+        drawn(why); continue
+      }
+      expect(said, why).toMatch(/Brought in/)
+      expect(await storedChart(s), why + ': stored as it came').toEqual(JSON.parse(text))
+      expect(C.SYL.length, why).toBe(2); drawn(why)
+      await restart(); expect(C.curSylId()).toBe(s); expect(C.SYL.length, why).toBe(2); drawn(why + ', opened again')
+      await edit(good)
+    }
   }, 60_000)
-  it('✓ Save changes lit, a step to undo and a step to redo: the same, and all three still there', async () => {
-    await make(2); await edit(`[${A}]`)
-    C.openModal(); expect(await C.saveSylText(`[${A},${B('')}]`)).toBeNull()
-    C.openModal(); expect(await C.saveSylText(`[${A},${B(',"prereqs":["A"]')}]`)).toBeNull()
-    await C.doUndo(); await settle()
+  it('✓ Save changes lit, a step to undo and a step to redo: "no" to the question keeps all three; "yes" to a file then refused leaves the chart as it is stored', async () => {
+    await make(2); await edit(`[${A}]`); await add('B'); await add('C'); await C.doUndo(); await settle()
     expect(stacks(), 'the premise: one step each way').toEqual([1, 1]); expect(C.sylDirty).toBe(true)
-    for (const [why, text, words] of REFUSED) await refused(text, words, why)
-    expect(stacks()).toEqual([1, 1]); expect(C.sylDirty).toBe(true)
-    C.closeModal()
-  }, 60_000)
-  it('what it refused before, it refuses in the same words', async () => {
-    await make(3); await edit(`[${A}]`)
-    for (const [why, text, words] of REFUSED_TODAY) await refused(text, words, why)
-    C.closeModal()
+    const before = await state(), stored = before.store
+    for (const [why, text] of WRONG) {
+      const said = await handFile(text, () => false)
+      expect(said, why + ': one question, about the edits').toHaveLength(1); expect(said[0]).toMatch(/unsaved flow edits[\s\S]*Discard them and bring the file in\?/)
+      expect(await state(), why).toEqual(before)
+    }
+    drawn('all kept')
+    expect((await handFile(`[${A},null]`)).at(-1)).toMatch(NO_NAME)
+    expect(await raw(SYLS)).toBe(stored); expect(C.SYL.map((e: any) => e.id)).toEqual(['A']); expect(C.sylDirty).toBe(false); drawn('as it is stored')
   }, 60_000)
 })
 
-describe('Edit events still takes', () => {
-  it('each shipped chart, saved untouched: the same list, and nothing stored for it', async () => {
+describe('Import takes', () => {
+  it('each shipped chart, brought in untouched: the same list, and nothing stored for it, by the import or by ✓ Save changes', async () => {
     await newCourse('SHIPPED'); await addMember('p9')
     for (const s of C.orderedSylIds().filter((x: string) => C.builtinOf(x))) {
       await C.switchSyllabus(s); await settle()
       const list = JSON.stringify(C.SYL), store = await raw(SYLS)
-      C.openModal(); expect(await C.saveSylText(JSON.stringify(C.SYL, null, 1)), s).toBeNull()
+      expect((await putEvents(C, F, JSON.parse(list))).join('\n'), s).toMatch(/Brought in/); await settle()
       expect(JSON.stringify(C.SYL), s).toBe(list)
-      await C.saveChangesClick(); await settle()
+      await save()
       expect(await raw(SYLS), s + ': a shipped chart saved untouched stores nothing').toBe(store)
       drawn(s)
     }
   }, 60_000)
-  it('numbers for codes and prerequisites (made text), prerequisites left out, one naming no event, a number for a label', async () => {
+  it('prerequisites left out or null, one naming no event, a number for a label; and what it took, its own export brings back', async () => {
     const { s } = await make(4)
-    await edit('[{"id":101,"type":"sim"},{"id":"B","type":"sim","prereqs":[101,"NOT-HERE"]},{"id":2.5,"type":"sim","prereqs":null},{"id":"D","type":"sim","prereqs":"","label":12},{"id":"E","type":"sim","prereqs":false},{"id":"F","type":"sim","prereqs":0}]')
-    expect(C.SYL.map((e: any) => [e.id, e.prereqs])).toEqual([['101', []], ['B', ['101', 'NOT-HERE']], ['2.5', []], ['D', []], ['E', []], ['F', []]])
-    expect(C.SYL[3].label, 'a number for a label is its text, as for a code').toBe('12')
+    await edit('[{"id":"101","type":"sim"},{"id":"B","type":"sim","prereqs":["101","NOT-HERE"]},{"id":"2.5","type":"sim","prereqs":null},{"id":"D","type":"sim","prereqs":[""],"label":12}]')
+    expect(C.SYL.map((e: any) => [e.id, e.prereqs])).toEqual([['101', []], ['B', ['101', 'NOT-HERE']], ['2.5', []], ['D', ['']]])
+    expect(C.SYL[3].label, 'a number for a label is its text').toBe('12')
     drawn('taken')
-    expect(F.chartFault(await storedChart(s)), 'what it stored is sound').toBeNull()
-    /* and what it took, Import takes back */
+    /* ✓ Save changes stores the chart as the app holds it: every list written, the label its text */
+    await add('E'); await save()
+    expect((await storedChart(s)).map((e: any) => [e.id, e.prereqs, e.label])).toEqual([['101', [], undefined], ['B', ['101', 'NOT-HERE'], undefined], ['2.5', [], undefined], ['D', [''], '12'], ['E', [], undefined]])
+    expect((await storedChart(s)).map(F.eventFault), 'what it stored is sound').toEqual([null, null, null, null, null])
     const f = await out()
     const said = await imp(f)
     expect(said.join('\n')).toMatch(/Brought in/)
-    expect(C.SYL.map((e: any) => e.id)).toEqual(['101', 'B', '2.5', 'D', 'E', 'F'])
+    expect(C.SYL.map((e: any) => e.id)).toEqual(['101', 'B', '2.5', 'D', 'E'])
     drawn('after the import')
   }, 60_000)
 })
 
 describe('the readers\' cases', () => {
-  it('the quotes taken off a code the browser would respell: refused, and the event keeps its marks', async () => {
-    for (const [n, code] of [[11, '4503599627370496.1'], [12, '1e-400'], [13, '9007199254740993'], [14, '1.10']] as [number, string][]) {
+  it('the quotes taken off a code in the file, one the browser would respell or not: refused, and the event keeps its marks', async () => {
+    for (const [n, code] of [[11, '4503599627370496.1'], [12, '1e-400'], [13, '9007199254740993'], [14, '1.10'], [18, '101'], [19, '2.5']] as [number, string][]) {
       const { marks } = await make(n); await edit(`[{"id":"${code}","type":"sim"}]`); await mark(code)
       expect(Object.keys(await marks()), code).toEqual([code])
-      await refused(`[{"id":${code},"type":"sim"}]`, NEED(0), code)
-      C.closeModal(); await C.saveChangesClick(); await settle()
+      const before = await state()
+      expect((await handFile(`[{"id":${code},"type":"sim"}]`)).join('\n'), code).toMatch(NO_NAME); expect(await state(), code).toEqual(before)
+      await save()
       expect(C.SYL.map((e: any) => e.id), code).toEqual([code])
       expect(Object.keys(await marks()), code + ': its marks are where they were').toEqual([code])
     }
   }, 60_000)
-  it('the quotes taken off a code the browser keeps: the same event, the same marks (D124)', async () => {
-    const { marks } = await make(15); await edit('[{"id":"101","type":"sim"},{"id":"2.5","type":"sim"}]'); await mark('101'); await mark('2.5')
-    await edit('[{"id":101,"type":"sim"},{"id":2.5,"type":"sim"}]')
+  it('a code that reads as a number is text to the app, by + Sim and brought back: the same event, the same marks (D124)', async () => {
+    const { marks } = await make(15); await add('101'); await add('2.5'); await save(); await mark('101'); await mark('2.5')
+    expect((await imp(await out())).join('\n')).toMatch(/Brought in/)
     expect(C.SYL.map((e: any) => e.id)).toEqual(['101', '2.5'])
-    expect(Object.keys(await marks()).sort()).toEqual(['101', '2.5'])
+    expect(Object.keys(await marks()).sort()).toEqual(['101', '2.5']); expect(C.gradeOf(C.active, '101')).toBe('dco')
   }, 60_000)
-  it('a number typed for a label: the ball editor\'s Save works, and adds one Undo step, not one each press', async () => {
+  it('a number for a label: the ball editor\'s Save works, and adds one Undo step, not one each press', async () => {
     await make(16); await edit('[{"id":"A","type":"sim","label":12}]')
     expect(C.SYL[0].label).toBe('12')
     C.openEdit('A')
@@ -249,9 +252,8 @@ describe('Import', () => {
       await restart(); expect(C.curSylId()).toBe(s)
       expect(C.SYL.map((e: any) => [e.id, e.prereqs]), why + ': opened again').toEqual([['A', []], ['B', ['A']]])
       drawn(why + ', opened again')
-      /* Edit events opens on it and its Save is taken */
-      C.openModal(); expect(await C.saveSylText(JSON.stringify(C.SYL, null, 1)), why).toBeNull()
-      await C.saveChangesClick(); await settle()
+      /* an edit is taken on it, and ✓ Save changes writes the list */
+      await add('NEW'); await save()
       expect((await storedChart(s))[0].prereqs, why + ': saved, the list is written').toEqual([])
       expect(C.gradeOf(C.active, 'A'), why + ': the mark is still there').toBe('dco')
     }
@@ -271,33 +273,33 @@ describe('Import', () => {
     }
     drawn('after the refusals')
   }, 60_000)
-  it('still takes a backup holding one code twice (refusing it would lose him the backup); Edit events then asks for it to be mended', async () => {
+  it('still takes a backup holding one code twice (refusing it would lose him the backup); the file mended is taken over it', async () => {
     const { s } = await make(23); await edit(`[${A}]`); const f = await out()
     f.charts.syllabi[s].push({ id: 'A', type: 'flight', prereqs: [], seq: 2, phase: 'P' })
     expect((await imp(f)).join('\n')).toMatch(/Brought in/)
     expect(C.SYL.map((e: any) => e.id + ' ' + e.type)).toEqual(['A sim', 'A flight'])
     drawn('one code twice')
     await restart(); drawn('one code twice, opened again')
-    C.openModal(); expect(await C.saveSylText(JSON.stringify(C.SYL))).toBe(NEED(1))
-    const mended = C.SYL.map((e: any, i: number) => i ? { ...e, id: 'A2' } : e)
-    expect(await C.saveSylText(JSON.stringify(mended))).toBeNull()
-    await C.saveChangesClick(); await settle()
+    /* its own export carries both, and that file with the second renamed mends it */
+    const g = await out(); expect(g.charts.syllabi[s].map((e: any) => e.id)).toEqual(['A', 'A'])
+    g.charts.syllabi[s][1].id = 'A2'
+    expect((await imp(g)).join('\n')).toMatch(/Brought in/); drawn('mended')
     expect((await storedChart(s)).map((e: any) => e.id)).toEqual(['A', 'A2'])
   }, 60_000)
   it('still takes a label or a number badge that is a record (a file made by hand): the chart opens with it left off', async () => {
     const { s } = await make(24); await edit(`[${A},${B('')}]`); const f = await out()
     Object.assign(f.charts.syllabi[s][1], { label: { a: 1 }, num: ['x'], seq: { toString: null } })
     expect((await imp(f)).join('\n')).toMatch(/Brought in/)
-    expect(C.SYL[1]).toEqual({ id: 'B', type: 'sim', phase: 'Unphased', prereqs: [] })
+    expect(bare(C.SYL)[1]).toEqual({ id: 'B', type: 'sim', prereqs: [] })
     drawn('left off')
     expect((await storedChart(s))[1].label, 'stored as it came').toEqual({ a: 1 })
   }, 60_000)
 })
 
 describe('a chart stored before the guard rail always opens, and can be mended', () => {
-  /* written straight into the store, as an older build's Edit events left it */
+  /* written straight into the store, as an older build's window left it */
   async function store(s: string, list: any) { const defs = JSON.parse((await raw(SYLS)) || '{}'); defs[s] = list; await C.storeRecordForTests(SYLS, JSON.stringify(defs)); await settle() }
-  it('the brackets left off (the blank app): it opens, draws, Edit events shows the list, the mend saves, the marks are kept', async () => {
+  it('the brackets left off (the blank app): it opens, draws, its own export brought back mends it, the marks are kept', async () => {
     const { s, marks } = await make(31); await edit(`[${A},${B(',"prereqs":["A"]')},{"id":"C","type":"sim"}]`); await mark('A'); await mark('C')
     const broken = [{ id: 'A', type: 'sim', phase: 'Unphased', seq: 0, prereqs: [] }, { id: 'B', type: 'sim', phase: 'Unphased', seq: 1, prereqs: 'A' }, { id: 'C', type: 'sim', phase: 'Unphased', seq: 2, prereqs: [] }]
     await store(s, broken)
@@ -312,30 +314,33 @@ describe('a chart stored before the guard rail always opens, and can be mended',
     const f = await out(true)
     expect(f.charts.syllabi[s][1].prereqs).toEqual(['A'])
     expect(() => F.readFile(f)).not.toThrow()
-    /* Edit events: the list as the app holds it; Save and ✓ Save changes store the mended chart */
-    C.openModal(); const text = JSON.stringify(C.SYL, null, 1)
-    expect(await C.saveSylText(text)).toBeNull()
-    await C.saveChangesClick(); await settle()
+    /* …and brought in, the chart is stored mended */
+    f.contains.students = false; delete f.students; f.charts.order = [s]
+    expect((await imp(f)).join('\n')).toMatch(/Brought in/)
     expect((await storedChart(s)).map((e: any) => e.prereqs)).toEqual([[], ['A'], []])
     await restart(); drawn('opened after the mend')
     expect(Object.keys(await marks()).sort(), 'no mark lost').toEqual(['A', 'C'])
+    /* the other way: an edit of his own, and ✓ Save changes, stores the list as the app holds it */
+    await store(s, broken); await restart(); await add('D'); await save()
+    expect((await storedChart(s)).map((e: any) => e.prereqs)).toEqual([[], ['A'], [], []])
+    await restart(); drawn('opened after the save'); expect(Object.keys(await marks()).sort()).toEqual(['A', 'C'])
   }, 60_000)
-  it('a circle, an own prerequisite, one code twice: it opens and draws as stored; any Save in Edit events is refused until it is mended', async () => {
+  it('a circle, an own prerequisite, one code twice: it opens and draws as stored; an edit that has nothing to do with it is saved and the rest left as it was; Import mends it', async () => {
     const { s, marks } = await make(32); await edit(`[${A},${B('')},{"id":"C","type":"sim"}]`); await mark('C')
     const ev = (id: string, prereqs: string[] = [], type = 'sim') => ({ id, type, phase: 'Unphased', seq: 0, prereqs })
-    for (const [why, list, words] of [
-      ['a circle', [ev('A', ['B']), ev('B', ['A']), ev('C')], NEED(0)],
-      ['an own prerequisite', [ev('A', ['A']), ev('B'), ev('C')], NEED(0)],
-      ['one code twice', [ev('A'), ev('A', [], 'flight'), ev('B'), ev('C')], NEED(1)],
-    ] as [string, any[], string][]) {
+    for (const [why, list] of [
+      ['a circle', [ev('A', ['B']), ev('B', ['A']), ev('C')]],
+      ['an own prerequisite', [ev('A', ['A']), ev('B'), ev('C')]],
+      ['one code twice', [ev('A'), ev('A', [], 'flight'), ev('B'), ev('C')]],
+    ] as [string, any[]][]) {
       await store(s, list); await restart()
       expect(bare(C.SYL), why + ': as stored').toEqual(list)
       drawn(why)
-      /* an edit that has nothing to do with the fault is refused too: the way out is to mend it */
-      const other = structuredClone(list); other[other.length - 1].label = 'Charlie'
-      await refused(JSON.stringify(other), words, why)
-      expect(await C.saveSylText(`[${A},${B('')},{"id":"C","type":"sim"}]`), why + ': mended').toBeNull()
-      await C.saveChangesClick(); await settle()
+      await add('NEW'); await save()
+      expect(bare(await storedChart(s)).slice(0, -1), why + ': nothing said which he meant, so nothing is guessed').toEqual(list)
+      await restart(); drawn(why + ', saved and opened again')
+      await edit(`[${A},${B('')},{"id":"C","type":"sim"}]`)
+      expect((await storedChart(s)).map((e: any) => e.id), why).toEqual(['A', 'B', 'C'])
       await restart(); drawn(why + ', mended and opened again')
       expect(Object.keys(await marks()), why + ': the mark on the event nobody touched').toEqual(['C'])
     }
@@ -351,32 +356,27 @@ describe('a chart stored before the guard rail always opens, and can be mended',
       expect(C.curSylId()).toBe(s)
       expect(bare(C.SYL), JSON.stringify(list)).toEqual(bare(F.openable(list)))
       drawn(JSON.stringify(list))
-      const shown = JSON.stringify(C.SYL, null, 1); C.openModal(); expect(() => JSON.parse(shown)).not.toThrow(); C.closeModal()
+      /* and the way to mend it, its own export, can be made and is a file Import takes */
+      const f = await out(); expect(() => F.readFile(f), JSON.stringify(list)).not.toThrow()
     }
   }, 60_000)
 })
 
-/* ---- RANDOM, FIXED SEEDS, THROUGH ALL THREE DOORS ---- */
-describe('random lists, fixed seeds, through the three doors', () => {
+/* ---- RANDOM, FIXED SEEDS, THROUGH BOTH DOORS ---- */
+describe('random lists, fixed seeds, through both doors', () => {
   const importSays = (events: any): string | null => { try { F.readFile({ format: 'ocu-tracker', version: 2, contains: { charts: true }, charts: { order: ['X'], syllabi: { X: events } } }); return null } catch (e: any) { return String(e.message) } }
-  it('what Edit events takes draws, and Import takes; what it refuses changes nothing', async () => {
-    await make(41); await edit('[]')
+  it('what Import takes draws, and its own export is taken again; what it refuses changes nothing', async () => {
+    const { s } = await make(41); await edit('[]')
     let taken = 0, turned = 0
     for (let seed = 1; seed <= 400; seed++) {
-      const list = randomList(rng(seed), seed % 3 !== 0), text = JSON.stringify(list)
-      C.openModal(); const before = await state(); const said = await C.saveSylText(text)
-      if (said) {
-        turned++
-        expect(said, 'seed ' + seed + ': a sentence the app has').toMatch(/^Event \d+ needs id and type$/)
-        expect(await state(), 'seed ' + seed + ' ' + text).toEqual(before)
-      } else {
-        taken++
-        drawn('seed ' + seed + ' ' + text)
-        const asInFile = JSON.stringify(C.SYL)
-        expect(importSays(JSON.parse(asInFile)), 'seed ' + seed + ': Import takes what Edit events took').toBeNull()
-        expect(F.chartFault(C.SYL, (e: any) => e.type ? null : 'type'), 'seed ' + seed + ' ' + text).toBeNull()
-      }
-      C.closeModal()
+      const list = randomList(rng(seed), seed % 3 !== 0), text = JSON.stringify(list), why = 'seed ' + seed + ' ' + text
+      const before = await state(), said = (await putEvents(C, F, list)).join('\n')
+      if (/has not been opened/.test(said)) { turned++; expect(await state(), why).toEqual(before); continue }
+      taken++
+      expect(said, why).toMatch(/Brought in/); drawn(why)
+      // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- the backup as the file holds it, its text read back: a structuredClone would keep what a file cannot hold
+      const file = JSON.parse(JSON.stringify(await C.collectCharts([s])))
+      expect(importSays(file.syllabi[s]), why + ': the backup of it can come back').toBeNull()
     }
     expect(taken).toBeGreaterThan(100); expect(turned).toBeGreaterThan(150)
   }, 170_000)
@@ -397,23 +397,24 @@ describe('random lists, fixed seeds, through the three doors', () => {
     }
     expect(taken).toBeGreaterThan(25); expect(turned).toBeGreaterThan(25)
   }, 170_000)
-  it('whatever is stored: the app opens, draws, and Edit events opens and says only what is still to be mended', async () => {
+  it('whatever is stored: the app opens, draws, takes an edit of his and ✓ Save changes, and Import refuses its export only for a circle', async () => {
     const { s } = await make(43); await edit(`[${A}]`)
-    let mended = 0, asked = 0
+    let mended = 0, circles = 0
     for (let seed = 2001; seed <= 2120; seed++) {
-      const list = randomList(rng(seed), seed % 5 !== 0)
+      const list = randomList(rng(seed), seed % 5 !== 0), why = 'seed ' + seed + ' ' + JSON.stringify(list)
       const defs = JSON.parse((await raw(SYLS)) || '{}'); defs[s] = list; await C.storeRecordForTests(SYLS, JSON.stringify(defs)); await settle()
       await restart()
       expect(C.curSylId(), 'seed ' + seed).toBe(s)
-      drawn('seed ' + seed + ' ' + JSON.stringify(list))
-      expect(bare(C.SYL), 'seed ' + seed + ' ' + JSON.stringify(list)).toEqual(bare(F.openable(list)))
+      drawn(why)
+      expect(bare(C.SYL), why).toEqual(bare(F.openable(list)))
       if (JSON.stringify(bare(C.SYL)) !== JSON.stringify(bare(Array.isArray(list) ? list : []))) mended++
       expect(JSON.stringify(await storedChart(s)), 'seed ' + seed + ': opening writes nothing').toBe(JSON.stringify(list))
-      C.openModal(); const text = JSON.stringify(C.SYL, null, 1); const said = await C.saveSylText(text)
-      if (said) { asked++; expect(said, 'seed ' + seed + ' ' + text).toMatch(/^Event \d+ needs id and type$/) }
-      else { drawn('seed ' + seed + ', saved in Edit events'); await C.saveChangesClick(); await settle(); expect(C.sylDirty).toBe(false) }
-      C.closeModal()
+      // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- the backup as the file holds it, its text read back: a structuredClone would keep what a file cannot hold
+      const said = importSays(JSON.parse(JSON.stringify((await C.collectCharts([s])).syllabi[s])))
+      if (said) { circles++; expect(said, why).toMatch(/runs in a circle/) }
+      await add('ONE-MORE'); drawn('seed ' + seed + ', added to'); await save()
+      expect((await storedChart(s)).at(-1).id, why).toBe('ONE-MORE')
     }
-    expect(mended).toBeGreaterThan(30); expect(asked).toBeGreaterThan(10)
+    expect(mended).toBeGreaterThan(30); expect(circles).toBeGreaterThan(10)
   }, 170_000)
 })
