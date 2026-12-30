@@ -9325,9 +9325,11 @@ test('with "Pick dates…" open, a tap beside "Approve all" and then at once on 
   await expect(page.getByTestId('appr-approve-all'), 'it asks for the second tap').toHaveClass(/armed/)
 })
 
-/* (a phone wider than the calendar and the card's edges, 440: the card stands bare to the calendar's right. "Approve all" pressed once and so asking, the calendar
-   opened, the page scrolled to its foot: without the calendar it cannot be scrolled so far, so it comes down the screen, and that button lands where he tapped) */
-test('with "Pick dates…" open and "Approve all" asking, a double tap where that button comes approves nothing (D4062)', async ({ page }) => {
+/* (a phone wider than the calendar and the card's edges, 440: the card stands bare to the calendar's right. The calendar open, "Approve all" pressed by the keys
+   and so asking, the page scrolled to its foot: without the calendar it cannot be scrolled so far, so it comes down the screen, and that button lands where he
+   tapped. SINCE D4416 (30 Dec 26) that tap, elsewhere, has ended its question: asked before the calendar was opened it is ended by the opening, so the keys ask it
+   here; it comes under the finger asking nothing, and the later tap, which approved, only asks) */
+test('with "Pick dates…" open and "Approve all" asking, a double tap where that button comes approves nothing, and a later one only asks (D4062, D4416)', async ({ page }) => {
   test.skip(!isPhone(), 'a finger on a phone')
   await lwRole(page, 'admin')
   await page.setViewportSize({ width: 440, height: 874 })
@@ -9336,12 +9338,11 @@ test('with "Pick dates…" open and "Approve all" asking, a double tap where tha
   await page.getByTestId('appr-m-2026-01').tap()
   const all = page.getByTestId('appr-approve-all')
   await page.waitForTimeout(700)
-  await all.tap(); await expect(all).toHaveClass(/armed/)
   const requests = await page.locator('.appr-line').allTextContents()
   expect(requests.length).toBeGreaterThan(1)
-  await page.waitForTimeout(700)
   await page.getByTestId('appr-pick').tap()
   await expect(page.getByTestId('appr-range')).toBeVisible()
+  await all.focus(); await page.keyboard.press('Enter'); await expect(all).toHaveClass(/armed/); await expect(page.getByTestId('appr-range')).toBeVisible()
   /* (the page's length by what is drawn: while the calendar is up the page can be scrolled a screen further, into the room kept under it, D4794; approvals.css.
      Here he has scrolled to the end of the list, as before, and no further) */
   const length = await page.evaluate(() => {
@@ -9362,13 +9363,14 @@ test('with "Pick dates…" open and "Approve all" asking, a double tap where tha
   await page.touchscreen.tap(p.x, p.y)
   await expect(page.getByTestId('appr-range'), 'the calendar closes').toHaveCount(0)
   await page.waitForTimeout(100)
-  expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('button')?.className, p), 'the button stands under the finger, still asking').toBe('appr-all armed')
+  expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('button')?.className, p), 'the button stands under the finger').toBe('appr-all')
   await page.touchscreen.tap(p.x, p.y)
   await page.waitForTimeout(400)
   expect(await page.locator('.appr-line').allTextContents()).toEqual(requests)
   await page.waitForTimeout(600)
   await page.touchscreen.tap(p.x, p.y)
-  await expect(page.locator('.appr-line'), 'a later tap is his own').toHaveCount(0)
+  await expect(all, 'a later tap is his own: it asks').toHaveClass(/armed/)
+  expect(await page.locator('.appr-line').allTextContents()).toEqual(requests)
 })
 
 /* A DAY OF THE CALENDAR PRESSED TWICE, QUICKLY (chat 666, 30 Dec 26). What he has scrolled further than it can be once the calendar has gone, or the list under

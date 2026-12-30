@@ -386,3 +386,38 @@ describe('as the calendar of "Pick dates…" goes, by anything, every line waits
     key(document.body, 'Escape'); expect(maybe('appr-range')).toBeNull(); go(150); tap(all, t, 500); expect(now()).toEqual(was)
   })
 })
+
+/* "Approve all" FORGETS ITS FIRST TAP AT ANY PRESS ELSEWHERE (his D4416, that one button; D4799): asked, the calendar opened and closed, and one more tap approved everything */
+describe('"Approve all" asking stops asking at a press anywhere else', () => {
+  const all = () => id('appr-approve-all'), asks = () => all().classList.contains('armed')
+  const asked = () => { open(); go(1000); tap(all(), t, 500); expect(asks()).toBe(true); go(1000); return now() }
+  const grey = () => { const b = document.createElement('button'); b.disabled = true; document.body.append(b); return b }
+  const card = () => document.querySelector('.appr-card')!
+  const ELSEWHERE: [string, () => void][] = [
+    ['"Pick dates…"', () => tap(id('appr-pick'), t, 100)],
+    ['the chip already lit', () => tap(id('appr-all'), t, 100)],
+    ['the bare card', () => tap(card(), t, 90)],
+    ['the page beside it', () => tap(document.body, t, 40)],
+    ['a line, on no button', () => tap(lines()[1]!, t, 200)],
+    ['Approve on a line that ignores him, for it has just moved', () => { shift = 44; tap(approve(0)) }],
+    ['a button by a key', () => { const b = id('appr-pick'); if (key(b, 'Enter')) keyClick(b) }],
+    ['Escape', () => key(document.body, 'Escape')],
+    ['a greyed button, which makes no click', () => { const b = grey(), f = finger(40); f.down(b); f.up(b); b.remove() }],
+  ]
+  for (const [what, press] of ELSEWHERE) it(`${what}: it asks no more, and one tap on it later only asks again`, () => {
+    const was = asked(); press(); expect(asks()).toBe(false)
+    go(1000); tap(all(), t, 500); expect([asks(), now()]).toEqual([true, was])
+  })
+  it('a scroll, a touch the browser took for one, a press only landed, Tab and a held key\'s repeat are no such press: it still asks, and a second tap approves', () => {
+    asked()
+    send(box(), new Event('wheel', { bubbles: true })); scrolled(60); expect(asks()).toBe(true)
+    const f = finger(); f.down(card()); expect(asks(), 'landed').toBe(true); f.taken(card()); f.gone(card()); expect(asks()).toBe(true)
+    key(document.body, 'Tab'); key(document.body, 'Escape', { repeat: true }); expect(asks()).toBe(true)
+    go(1000); tap(all(), t, 500); expect(lines()).toHaveLength(0)
+  })
+  it('asked by the keys with the calendar up it goes on asking, the calendar too', () => {
+    open(); go(1000); tap(id('appr-pick'), t, 100); go(1000); if (key(all(), 'Enter')) keyClick(all()); go(1000)
+    expect([asks(), !!maybe('appr-range')]).toEqual([true, true])
+    if (key(all(), 'Enter')) keyClick(all()); expect(lines()).toHaveLength(0)
+  })
+})

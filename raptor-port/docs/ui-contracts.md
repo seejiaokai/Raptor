@@ -2230,7 +2230,9 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   nothing: a scroll, a long press on Android, the right button; so does a key's click, Escape aside. The click does its job on what stays where it is (the
   top bar, a chip, "Approve all"); in the box the calendar shares with the list it only closes the calendar. Once it has gone, by anything, no line
   decides for 0.6 s wherever he taps, one that lies where it lay too (the page scrolled to the list's end comes back by as much as the calendar took), nor does "Approve
-  all" where it asks for its second tap (the lines' one rule, below: `leavewar/ui/apprmotion.ts`). Whatever else comes under the finger when the calendar goes
+  all" where it asks for its second tap (the lines' one rule, below: `leavewar/ui/apprmotion.ts`). **"Approve all" asking for its second tap stops asking at a press anywhere else** (30 Dec
+  26; D4416, D1420), an ignored tap's, a greyed button's, a key's or Escape too, once that press has been judged and never as it lands; a scroll, a touch the browser took for one, Tab and a held
+  key's repeat are no press. So opening this calendar ends a question asked before; one asked by the keys while it is up is kept. Whatever else comes under the finger when the calendar goes
   or a chip is pressed, a chip, another day, the other period's link, "Approve all", presses nothing for a second tap there within half a second; what did not move is his
   at once (`gridguard.ts eatSecondTap`, `usePicture`: what stood there as the press landed). While it is up no press decides a leave it did not go down on, though the browser gives it the click;
   a chip or a day it just missed is his. The bare strip at the calendar's right is outside it. Other popups that lie over the page still go at the pointer's

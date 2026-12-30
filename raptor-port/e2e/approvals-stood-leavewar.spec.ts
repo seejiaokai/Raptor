@@ -113,3 +113,23 @@ test('Approvals: "Pick dates…" closed with the list at its end, the lines lyin
   await page.waitForTimeout(800); await press(page, p); await expect(page.locator('.appr-line')).toHaveCount(list.length - 1)
   expect(await saved(page)).not.toBe(kept)
 })
+
+/* ------------------------------------------------------------ "Approve all" forgets (7.4) ------------------------------------------------------------ */
+test('Approvals: "Approve all" asking, "Pick dates…" opened and closed: one more tap on it approves nothing, it only asks again (D4416)', async ({ page }) => {
+  await approvals(page); const all = page.locator(T('appr-approve-all')), list = await lines(page), kept = await saved(page)
+  await press(page, await middle(page, T('appr-approve-all'))); await expect(all).toHaveClass(/armed/); await page.waitForTimeout(800)
+  await press(page, await middle(page, T('appr-pick'))); await expect(page.locator(T('appr-range'))).toBeVisible(); await expect(all).not.toHaveClass(/armed/)
+  await page.waitForTimeout(800); await press(page, await middle(page, T('appr-pick'))); await expect(page.locator(T('appr-range'))).toHaveCount(0)
+  await page.waitForTimeout(1000); await press(page, await middle(page, T('appr-approve-all'))); await expect(all).toHaveClass(/armed/)
+  expect(await lines(page)).toEqual(list); expect(await saved(page)).toBe(kept)
+  /* his own scroll is no press: it still asks, and the second tap approves */
+  await page.waitForTimeout(800)
+  if (!isPhone()) { await page.mouse.move(700, 600); await page.mouse.wheel(0, 40); await page.waitForTimeout(400); await expect(all).toHaveClass(/armed/) }
+  await press(page, await middle(page, T('appr-approve-all'))); await expect(page.locator('.appr-line')).toHaveCount(0)
+})
+test('Approvals: "Approve all" asking, the top bar\'s greyed Undo pressed, which makes no click: it asks no more (D4416)', async ({ page }) => {
+  await approvals(page); const all = page.locator(T('appr-approve-all')), undo = page.locator('#undoBtn'); await expect(undo).toBeVisible()
+  expect(await undo.evaluate(b => (b as HTMLButtonElement).disabled || b.getAttribute('aria-disabled') === 'true'), 'the premise: nothing to undo').toBe(true)
+  await press(page, await middle(page, T('appr-approve-all'))); await expect(all).toHaveClass(/armed/); await page.waitForTimeout(700)
+  await press(page, await middle(page, '#undoBtn')); await expect(all).not.toHaveClass(/armed/)
+})

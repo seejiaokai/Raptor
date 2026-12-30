@@ -52,7 +52,8 @@ function stop(e: Event) {
   e.stopImmediatePropagation()
 }
 
-export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolean, period: string, filter: { kind: string }, picking: boolean) {
+/** `forget`: "Approve all" stops asking, at a press anywhere else (D4416) */
+export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolean, period: string, filter: { kind: string }, picking: boolean, forget: () => void) {
   const guards = useRef(new WeakMap<Element, Guard>())
   const places = useRef(new WeakMap<Element, Place>())
   const inside = useRef(new WeakMap<Element, { x: number; y: number }>())   // where each button stands in its line
@@ -115,6 +116,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     }
   }
   const lookNow = useEffectEvent(() => look())
+  const forgetNow = useEffectEvent(() => forget())
   /** a change of the leave is about to be drawn: where the lines stand now is where they slide from */
   function measure() { look(); slides.current = true }
   function remember(event: MouseEvent) {
@@ -153,7 +155,11 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     /* (the app's own word to whoever heard a refused press go down, ui/presses.ts, is no scroll: that press was lifted) */
     function taken(e: PointerEvent) { if (e.pointerType !== 'mouse' && !pressesOwed().some(p => p.id === e.pointerId && p.up !== null)) finger = true }
     function lifted(e: Event) { if (finger && !(e as TouchEvent).touches?.length) { finger = false; more() } }
-    function up() { if (bar) { bar = false; more() } }
+    function up(e: PointerEvent) {
+      if (bar) { bar = false; more() }
+      /* (a press on a greyed button makes no click) */
+      if (e.target instanceof Element && e.target.closest('button:disabled')) forgetNow()
+    }
     function start(e: Event) {
       const button = e.target instanceof Element && e.target.closest('button')
       if (!button || !el?.contains(button)) return null
@@ -175,6 +181,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     function onKey(e: KeyboardEvent) {
       bar = false
       if (SCROLL_KEYS.has(e.key)) more()
+      if (e.key === 'Escape' && !e.repeat) forgetNow()
       if (!e.repeat) enter = null
       if (e.key !== 'Enter' && e.key !== ' ') return
       lookNow()
@@ -188,7 +195,13 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       if (e.key === ' ') space = key
       else enter = key
     }
+    /* "Approve all" ASKING FORGETS IT AT A PRESS ANYWHERE ELSE (D4416), an ignored one's too, once that press has been judged and never as it lands: its words
+       going back may lay the chips anew, and the list moves. (A scroll, a touch the browser took, Tab and a held key's repeat are no press) */
     function click(e: MouseEvent) {
+      judge(e)
+      if (!(e.target instanceof Element && e.target.closest('.appr-all'))) forgetNow()
+    }
+    function judge(e: MouseEvent) {
       lookNow()
       const p = start(e), press = pressOf(e), key = e.detail === 0 ? enter ?? space : null
       if (key && key === enter) enter = null

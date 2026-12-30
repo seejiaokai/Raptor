@@ -320,12 +320,15 @@ describe('once the calendar has gone, the lines that came up are guarded for the
 /* (a phone, the page scrolled further than it can be once the calendar has gone: the browser brings the whole page down, the chips and "Approve all" with it, so
    another of them may stand under the finger for its second tap) */
 describe('a short page on a phone comes down the screen as the calendar goes', () => {
-  it('"Approve all", already asking for its second tap, comes under the finger: the second tap of a double tap approves nothing (D4062); a later one does', () => {
-    page()
-    tap(ALL); expect(all().classList.contains('armed')).toBe(true); go(1000)
-    const was = open(); expect(all().classList.contains('armed'), 'it still asks, the calendar up').toBe(true)
+  /* (asked by the keys, the calendar up. A LATER TAP APPROVED, UNTIL 30 DEC 26: the tap that closes the calendar is a press elsewhere, so it asks no more, D4416,
+     and that later tap only asks again) */
+  it('"Approve all", asking for its second tap, comes under the finger: the second tap of a double tap approves nothing (D4062), and a later one only asks (D4416)', () => {
+    page(); const was = open()
+    enter(all()); expect([all().classList.contains('armed'), !!cal()], 'it asks, the calendar up').toEqual([true, true]); go(1000)
     clamp = 100; tap(STRIP); expect(cal()).toBeNull(); expect(all().contains(stands(...STRIP)), 'it stands under the finger now').toBe(true)
+    expect(all().classList.contains('armed'), 'that tap was elsewhere').toBe(false)
     go(200); tap(STRIP); expect(now()).toEqual(was)
+    go(700); tap(STRIP); expect(all().classList.contains('armed')).toBe(true); expect(now()).toEqual(was)
     go(700); tap(STRIP); expect(lines()).toHaveLength(0)
   })
   /* THE OPPOSITE OF WHAT ITS SECOND TAP HELD (30 Dec 26; it read "…and asking nothing yet, it only asks"). His D4794 as read, (2): at the same spot
@@ -516,10 +519,11 @@ it('A CHIP TAPPED TWICE, NO CALENDAR UP, presses nothing that came as the shorte
 
 /* ============================================================ A CLICK THAT FALLS ELSEWHERE THAN ITS PRESS ============================================================ */
 describe('with the calendar up, no press decides a leave it did not go down on, wherever the browser delivers its click', () => {
-  const armed = () => { page(); tap(ALL); go(1000); const was = open(); expect(all().classList.contains('armed')).toBe(true); return was }
-  it('begun on the calendar: a line\'s Approve, and "Approve all" already asking. The calendar stays', () => {
+  /* (asked by the keys, the calendar up: asked before it was opened, "Approve all" has forgotten, D4416) */
+  const armed = () => { page(); const was = open(); enter(all()); go(1000); expect([all().classList.contains('armed'), !!cal()]).toEqual([true, true]); return was }
+  it('begun on the calendar: "Approve all" already asking, and a line\'s Approve. The calendar stays', () => {
     const was = armed()
-    for (const p of [LINE, ALL]) { const f = finger(60, 130); f.down(); f.lift(); f.click(t, 1, stands(p[0], p[1])); expect(now()).toEqual(was); expect(cal()).toBeTruthy(); go(1000) }
+    for (const p of [ALL, LINE]) { const f = finger(60, 130); f.down(); f.lift(); f.click(t, 1, stands(p[0], p[1])); expect(now()).toEqual(was); expect(cal()).toBeTruthy(); go(1000) }
   })
   it('begun on the bare card: "Approve all" already asking approves nothing. The calendar goes', () => {
     const was = armed(), f = finger(...GAP)

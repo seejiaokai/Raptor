@@ -31,6 +31,7 @@ const ALIAS = /['"`]Esc['"`]|(?:keyCode|which)\s*===?\s*27|=\s*['"`]Escape['"`]\
 /* EVERY PLACE THAT NAMES THE KEY */
 const NAMES: Table = {
   'leavewar/ui/BalancesPage.tsx': [1, 'a box: the phone\'s search, cleared and put away'],
+  'leavewar/ui/apprmotion.ts': [1, '"Approve all" asking for its second tap asks no more, as at any press elsewhere (D4416): nothing is closed, and the key goes on'],
   'tracker/app/core.js': [1, 'a sliding list leaves the key alone'],
   'tracker/components/Header.jsx': [1, 'a box: the Tracker\'s search, cleared'],
   'ui/InputsCal.tsx': [1, 'a box: the day\'s title, put back'],
@@ -74,7 +75,7 @@ const HEARS: Table = {
   'leavewar/ui/Matrix.tsx': [1, 'the grid\'s own keys: a picked block, a range (its other one forgot the remembered press at a key: ui/presses.ts keeps the key count with each press instead, 29 Dec 26)'],
   'leavewar/ui/SelectSheet.tsx': [1, 'a held key is no second press'],
   'leavewar/ui/Sheet.tsx': [1, 'Tab stays in a window that blocks'],
-  'leavewar/ui/apprmotion.ts': [1, 'any key: the moved line may be pressed again'],
+  'leavewar/ui/apprmotion.ts': [1, 'any key: Enter and Space, what each began on; the keys that scroll; at Escape "Approve all" stops asking, and no key is taken for it'],
   'state/doorwait.ts': [1, 'any key: he is not waiting'],
   'tracker/App.jsx': [1, 'the Tracker\'s own shortcuts'],
   'tracker/app/core.js': [2, 'the Tracker\'s chart'],
