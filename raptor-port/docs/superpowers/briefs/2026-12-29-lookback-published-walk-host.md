@@ -4,6 +4,8 @@ Drafted while the trial of D4780 was being built; brought up to D4781, D4782, D4
 changes in it and why. The orders are put together from both by a script, only once the code is final and read (D4691), and each is cleared by `plan-gate.mjs` before a walker starts.
 
 ## 1. The size
+**Replaced, 31 Dec 26: `2026-12-31-lookback-published-walk-ground.md`, §C.** What follows is the older count.
+
 | Walker | What | Expected |
 |---|---|---|
 | W1, signs off | the plan's twelve cases, W1-1 to W1-12, with §2 below | about 70 minutes |
@@ -71,7 +73,7 @@ Desktop; case 3-1 on the phone too. Undo belongs to the person signed in and end
 - **3-10. A clash on the day that went out, and a meeting of two days (two days).** (1) A duty all day (OD) for Nomad, and a meeting at 09:00 for Nomad and Ranger beside the two Ground items: a clash stands when S publishes; the meeting was filed after B was copied. H picks B, A, B, S re-times the meeting to the
   Ground items' own start and back, H picks A. **EXPECTED** nothing waits at the end, no "Conflict … changed", no "order changed", the row drawn where it stood, and the published face shows the same clash throughout (D98, D4781). On B then H drags the two Ground items to the other order: that is a line, H's, and it stays through
   B, A, B. (2) A meeting for Badger, Thursday and Friday, its row on Friday; Friday published, Thursday a draft. H rejects it on Friday and puts it on Thursday (→ Ground there). **EXPECTED** Friday's line for the meeting is H's; the same after S picks Friday's other plan. A line "Conflict: REVIEW & Review", its own 1 in the count, may stand beside it: older, on the live app too ([MIDNIGHT-CLASHES]): RECORD, never a FAIL. The same begun with the row on Thursday and moved to Friday.
-- **3-11. A typed line and two meetings of one start, over two and three plans (one day).** (1) A meeting at 09:00; Plan B copied; on B alone H types a Ground item MIDDLE at 09:00, then a second meeting at 09:00 is filed. **EXPECTED (D4806)** on B: MIDDLE, first meeting, second meeting; on A the two meetings alone. H drags MIDDLE below the first meeting on B, B is signed and published. S picks A, then B; H the
+- **3-11 is replaced, 31 Dec 26, by `2026-12-31-lookback-published-walk-ground.md`, §B (D4880); what follows held D4806.** A typed line and two meetings of one start, over two and three plans (one day).** (1) A meeting at 09:00; Plan B copied; on B alone H types a Ground item MIDDLE at 09:00, then a second meeting at 09:00 is filed. **EXPECTED (D4806)** on B: MIDDLE, first meeting, second meeting; on A the two meetings alone. H drags MIDDLE below the first meeting on B, B is signed and published. S picks A, then B; H the
   same. **EXPECTED** B as it went out, nothing waits, nobody named, its four names standing; with A live, MIDDLE missing is one change, the name of whoever picked A, and no "Order changed". (2) A holds a 09:00 meeting; B is copied and a line typed at 09:00 on it; C is copied from B. On B, S rejects the meeting and accepts it again; B is signed and published. H picks A, then C, then B. **EXPECTED (D4806, D98)** C and B
   alike, the typed line above the meeting on both, nothing pending on either, B's four names standing. The same with the meeting re-timed and put back; and with one of the two dragged on C after B went out: C then waits as "Order changed" in the dragger's name, B still nothing.
 - **Hunt, ten minutes,** beginning on the day of 3-1 with H going A, B, A, B, and then any presses by three hands. One question: does "To go out" ever name somebody who did not do it, or a plan bring back what was taken away? Write down the presses as you go, so the host can press them again.
@@ -80,6 +82,8 @@ Desktop; case 3-1 on the phone too. Undo belongs to the person signed in and end
 published are D4496, not built. "Same as on the live app" for a sort: the host's.
 
 ## 3b. Walker four: the one order of the Ground Programme, and whose an "Order changed" is
+**Replaced whole, 31 Dec 26: `2026-12-31-lookback-published-walk-ground.md`, §A (D4880). What follows held D4806 and is not walked.**
+
 Written 30 Dec 26 by chat 653 from two lists made blind to each other (`D:/raptor-work/653/pub/scen13-astra.md`, `scen13-opus.md`); every row, count and name below is held by a test pressed on the same days (`ui/plan-order-scenes.test.tsx`).
 
 **(OVERTAKEN by D4840, 31 Dec 26: to be written again before any walk, with every EXPECTED of §3b.) The rules, EXPECTED in every case (D4806, D4780, D4165, D98).** *Order:* start time first, rows with no time last; of one start, typed lines as typed, then inputs as filed, whenever each was added. *A drag* moves the row dragged alone: until Auto sort it stays where it was dropped; after it, beside the row of its own start it was dropped next to, for as long as it has that start. Every other row stands by its start at once. It is that
