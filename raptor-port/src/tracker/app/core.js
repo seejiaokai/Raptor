@@ -870,10 +870,11 @@ let refusedLatch = false, refusedBox = false, refusedQuiet = 0;
    from that would be saved over the real records. So while a hold stands EVERY write is refused, whichever the record and
    whatever pressed it, here at the one door they all go through: no list of records or buttons, for each such list had a hole.
      - `sheetHeld`: the course and chart could not be read (loadCourseNow). Each reading of a course begins by lifting it, so
-       picking another chart or course is the way out, and Import goes through it (`importing`, for its own press alone).
+       picking another chart or course is the way out, and Import goes through it (`importing`, for its own writes alone:
+       put down while one of its questions is up, _dlgShow).
      - `detailsHeld`: his typed details could not be read (loadEventInfo). Only a reading of them that works lifts it.
    `passing` lets one write through: the pointer a pick writes. The boot's own writes come before commands are on. */
-let sheetHeld = false, detailsHeld = false, importing = false, passing = false;
+let sheetHeld = false, detailsHeld = false, importing = false, passing = false, importRun = 0;
 const held = () => TRK_COMMANDS && !passing && (detailsHeld || (sheetHeld && !importing));
 function letPass(fn) { const was = passing; passing = true; try { return fn(); } finally { passing = was; } }
 /* a command as the door takes it: held, its body never runs, and the refusal puts back what its caller had changed in hand */
@@ -939,6 +940,16 @@ export const trkStore = {
     for (const kk of Object.keys(mem)) delete mem[kk];
     Object.assign(mem, snap.mem);
     for (const kk of Object.keys(mem)) bumpMemGen(kk);
+    /* THE ROLL BACK NEVER THROWS (31 Dec 26): thrown, the refusal went unsaid and the press stayed in hand. What it reads
+       again and cannot holds the sheet, as at the opening. */
+    try { trkStore.putBack(snap, sheetHeld || detailsHeld); } catch (e) { holdSheet(e); }
+    try { renderBoard(); renderSide(); } catch (e) { console.error('Tracker: the roll back could not be drawn', e); }
+    notify();
+  },
+  /* `viewOnly`: a hold stood before the press. Nothing in hand under one is work that could be saved, and the snapshot was
+     taken at the door, after the press had changed the chart in hand: so nothing of it is kept, and the sheet is read afresh.
+     A hold this very reading sets is the other case: unsaved work may be in hand, and it stays on screen. */
+  putBack: (snap, viewOnly) => {
     undoStack = snap.undo.slice(); redoStack = snap.redo.slice(); active = snap.active; sylDirty = snap.sylDirty;
     // [CMDL-FINISH] CMDLF-005/006/Fable#9 — restore the course POINTER and the exact
     // in-editor flow DRAFT (SYL/byid). A rejected gesture must leave an unsaved flow
@@ -954,10 +965,9 @@ export const trkStore = {
        Astra #3) */
     trkReloadGlobalsFromMem();
     DELCOURSES = sParse(memGet(kDelCourses), [], 'array').filter(c => isCourseEntry(c) && !COURSES.some(x => isCourseEntry(x) && x.id === c.id));
-    SYL = snap.syl; indexEvents();
+    if (viewOnly) { undoStack = []; redoStack = []; lastPush = null; sylDirty = false; } else { SYL = snap.syl; indexEvents(); }
     TRK_SIG++;
-    trkReloadCurrentFromMem(false);
-    renderBoard(); renderSide(); notify();
+    trkReloadCurrentFromMem(viewOnly);
   },
   records: () => {
     const m = new Map();
@@ -1072,9 +1082,11 @@ function trkReloadGlobalsFromMem() {
   SYL_HIDDEN = Array.isArray(hid) ? hid.filter(isSylId) : [];
   const tomb = sParse(memGet(kSylTomb()), {}, 'object');
   SYL_TOMB = (tomb && typeof tomb === 'object') ? tomb : {};
-  eventInfo = sParse(memGet(kEventInfo()), {}, 'object') || {};
-  if (!isDetailsTable(eventInfo)) eventInfo = {};
-  flexFromMem();   /* the flex settings (D1006) — a change from another person, or a refused one rolled back */
+  /* the nets their readings at the opening have (loadEventInfo, loadFlex) */
+  try { eventInfo = sParse(memGet(kEventInfo()), {}, 'object') || {}; if (!isDetailsTable(eventInfo)) eventInfo = {}; }
+  catch (e) { console.error('Tracker: the event details could not be read', e); eventInfo = {}; detailsHeld = true; }
+  /* the flex settings (D1006) — a change from another person, or a refused one rolled back */
+  try { flexFromMem(); } catch (e) { flexUnread(e); }
 }
 /* [CMDL-FINISH] §3 (F8/GU-007, M1/R4-003/R4-004) — the batch, delete-aware,
    per-collection record write for the undo seam, driven by the key-grammar→scope
@@ -2733,10 +2745,16 @@ function _dlgShow(msg, { input = false, def = '', cancel = true, cancelLabel = '
   const shape = { msg, input, def, cancel, cancelLabel, ok, alt, list, listFn, filter, placeholder, listTitle, date };
   /* the Tracker is moving to another squadron (D2395): a job of the old one asks nothing more, over either */
   if (unitLeaving) return Promise.resolve(_dlgCancelled(shape));
-  return new Promise(res => {
+  const asked = new Promise(res => {
     if (dlg || _dlgQueue.length) { _dlgQueue.push({ shape, res }); return; }
     _dlgOpen(shape, res);
   });
+  /* IMPORT'S LEAVE TO WRITE ON A HELD SHEET IS FOR ITS OWN WRITES, never for the time a question of its is up, when another
+     press can land: put down as one is asked, taken up as it is answered. An answer that comes once that Import has ended
+     takes nothing up. */
+  if (!importing) return asked;
+  const run = importRun; importing = false;
+  return asked.then(v => { if (run === importRun) importing = true; return v; });
 }
 export function setDlgDate(v) { if (!dlg || !dlg.date || !isWholeDay(v)) return; dlg.date.value = v; notify(); }
 export function dlgClose(val) {
@@ -4863,6 +4881,7 @@ const BALL_HALF = 29;
 function onChart(pt) { return { x: Math.max(0, pt.x), y: Math.max(0, pt.y) }; }
 function svgPtOnChart(ev) { return onChart(svgPt(ev)); }
 function connectClick(id) {
+  if (held()) { connectSrc = null; trkRefused(); renderBoard(); return; }   /* it changes the chart in hand and saves nothing itself, so the door is asked here */
   if (!connectSrc) { connectSrc = id; renderBoard(); notify(); return; }
   if (connectSrc === id) { connectSrc = null; renderBoard(); return; }
   const src = connectSrc, dst = id; connectSrc = null;
@@ -5174,8 +5193,9 @@ export function flexOf(v) {
 function flexFromMem() { FLEX = flexOf(sParse(memGet(kFlex()), null, 'object')); }
 async function loadFlex() {
   try { FLEX = flexOf(sParse(await sGet(kFlex()), null, 'object')); }
-  catch (e) { console.error('Tracker: the flex settings could not be read', e); FLEX = { on: true, from: FLEX_DEFAULT_FROM.slice() }; }
+  catch (e) { flexUnread(e); }
 }
+function flexUnread(e) { console.error('Tracker: the flex settings could not be read', e); FLEX = { on: true, from: FLEX_DEFAULT_FROM.slice() }; }
 /* the setting as it stands, a copy */
 export function flexSetting() { return { on: FLEX.on, from: FLEX.from.slice() }; }
 /* the settings window, opened by the ⚙ in the bar (D1014) — for everyone: a member sees it read-only (D1018). Held
@@ -6722,7 +6742,7 @@ export async function persistSyl() {
   });
   /* THE SAVE WAS REFUSED (W3-F4): the edit stays as it is, still to be saved — never cleared, never "saved". The command
      layer put the chart's records back; the draft on screen and its Undo list are the ones he had (trkStore.restore). */
-  if (TRK_REFUSED_N !== refusedBefore) { sylDirty = true; notify(); return false; }
+  if (TRK_REFUSED_N !== refusedBefore) { notify(); return false; }   /* the roll back has set the button: lit over his edits, unlit under a hold */
   clearDirty(); refreshSyl(); renderBoard(); renderSide();
   setSaveStatus('syllabus “' + sylName(id) + '” saved' + (isBuiltinSylId(id) && sylHasOwnDef(id) ? ' (overrides the built-in)' : ''), 'ok');
   return true;
@@ -7935,7 +7955,7 @@ export async function importClick() {
   let parsed; try { parsed = FMT.readFile(obj); } catch (e) { await uiAlert(e.message); return; }
   let norm; try { norm = normalizeImport(parsed); } catch (e) { await uiAlert(e.message); return; }
   /* its own writes go through a held sheet, from here to its end and no further: it is what mends one */
-  importing = true; try { await bringFileIn(parsed, norm, ended); } finally { importing = false; }
+  importRun++; importing = true; try { await bringFileIn(parsed, norm, ended); } finally { importing = false; importRun++; }
 }
 async function bringFileIn(parsed, norm, ended) {
   const charts = norm.charts;
@@ -7974,6 +7994,7 @@ async function bringFileIn(parsed, norm, ended) {
       await applyCharts(charts, { ids: [id], mode: 'add', rename: { from: id, to: newId, label: to } });
       addAsNew[id] = newId; done.push(to);
     }
+    if (ended()) return;   /* …and under the last one: his squadron or his session is another now, and the rest below is written */
     /* THE FILE'S ORDER. Each chart above comes in on its own (applyCharts with
        `ids`), and only a whole-block applyCharts ever applied the order the file
        saved — a path this button never takes, so export → wipe → import put his
