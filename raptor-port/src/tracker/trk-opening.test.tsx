@@ -194,7 +194,7 @@ describe('the net: what cannot be read makes the Tracker view-only until a readi
   const ballOf = (id: string) => [...document.querySelectorAll('#flowSvg .ball')].find(x => (x as HTMLElement).dataset.id === id)!
   const connect = async (from: string, to: string) => { C.setTool('connect'); for (const id of [from, to]) { ballOf(id).dispatchEvent(new MouseEvent('click', { bubbles: true })); await soon() } await C.whenLoaded() }
   /* everything said by a press, the box that comes as its job ends too */
-  const saidBy = async (job: () => Promise<unknown>, answer?: (m: string) => any) => { let said: string[] = []; await act(async () => { said = await answered(C, async () => { await job(); for (let i = 0; i < 5; i++) await soon() }, answer) }); await settle(); return said }
+  const saidBy = async (job: () => Promise<unknown>, answer?: (m: string) => any) => { let said: string[] = []; await act(async () => { said = await answered(C, async () => { await job(); await soon(); for (let i = 0; i < 2000 && C.dlg; i++) await soon() }, answer) }); await settle(); return said }
   const typed = async () => { const id = C.SYL[0].id; await act(async () => { await answered(C, () => C.saveInfoFor(id, { ...C.infoFor(id), name: 'TYPED BY HIM' })) }); await settle() }
   it.each<[string, () => Promise<unknown>]>([
     ['a grade', async () => { C.openPop(C.SYL[0].id, { clientX: 1, clientY: 1 }); await C.popGrade('dco') }], ['+ Sim', () => addEvent(C, 'NEW-9')], ['the pace', async () => { await C.setEpw('7') }],
