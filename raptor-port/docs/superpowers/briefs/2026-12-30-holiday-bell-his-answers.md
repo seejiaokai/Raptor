@@ -1,6 +1,6 @@
 # His answers of 30 Dec 26: the holiday line on the bell, and the two cures
 
-**His exact words, 30 Dec 26, about 12:40, to chat 672 (opened as "Chat 671, from 669"; that number was already another
+**His exact words, 30 Dec 26, about 20:35, to chat 672 (opened as "Chat 671, from 669"; that number was already another
 chat's):** "My answers: 1 B, 2 A, 3 A, 4 yes, 5 yes, both cures the way Fable's review says. Record them first, then
 finish the calendar's keys (pull request 1112) and the list of changes (1110, branch claude/changes-list-669). Nothing
 merges without my "merge live". For Q4 what does reset to standard mean and do"
