@@ -1550,7 +1550,7 @@ export async function layoutSnapshotFor(sylId, events) {
   const out = {};
   let saved = null;
   try { const r = await sGet(kLayoutFor(course, sylId)); if (r) saved = JSON.parse(r); } catch (_) {}
-  const places = FMT.openLayout(saved);   /* a place typed as text is read here as on the chart */
+  const places = FMT.openLayout(saved);   /* a place typed as text counts here too */
   const own = defaultLayoutOf(sylId);
   const live = (sylId === curSylId() && layout) ? layout : null;
   const evs = JSON.parse(JSON.stringify(events || []));      /* computeFlow scribbles on what it is given */
