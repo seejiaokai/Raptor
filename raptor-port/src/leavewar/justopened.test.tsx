@@ -918,6 +918,7 @@ describe('a form of the Calendar closed by a button of its own, tapped twice, pr
     it('…nor with the second finger down on it before the page hears the first tap\'s click; one down elsewhere in the form then is his', async () => {
       await open(); const x = remove(), one = finger(200, 600), two = finger(203, 602), far = finger(60, 300), was = saved()
       one.down(x); one.lift(x); pass(100); two.down(x); two.lift(x); far.down(id('every-cls-day')); pass(500); one.click(x); expect(rules()).toEqual([])
+      expect(two.mouse(step()), 'the mouse press a browser makes of it, which would give a box the keys').toBe(false)
       two.click(step()); expect(saved(), 'the second finger of the double tap').toBe(was)
       far.lift(id('every-cls-day')); far.click(id('every-cls-day')); expect(id('every-cls-day').getAttribute('aria-pressed'), 'another, elsewhere').toBe('true')
     })

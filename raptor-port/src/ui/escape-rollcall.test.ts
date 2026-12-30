@@ -31,7 +31,7 @@ const ALIAS = /['"`]Esc['"`]|(?:keyCode|which)\s*===?\s*27|=\s*['"`]Escape['"`]\
 /* EVERY PLACE THAT NAMES THE KEY */
 const NAMES: Table = {
   'leavewar/ui/BalancesPage.tsx': [1, 'a box: the phone\'s search, cleared and put away'],
-  'leavewar/ui/apprmotion.ts': [1, '"Approve all" asking for its second tap asks no more, as at any press elsewhere (D4416): nothing is closed, and the key goes on'],
+  'leavewar/ui/apprmotion.ts': [2, '"Approve all" asking for its second tap asks no more, as at any press elsewhere (D4416); and it is one of the three keys that part two taps (D4890): nothing is closed, and the key goes on'],
   'tracker/app/core.js': [1, 'a sliding list leaves the key alone'],
   'tracker/components/Header.jsx': [1, 'a box: the Tracker\'s search, cleared'],
   'ui/InputsCal.tsx': [1, 'a box: the day\'s title, put back'],

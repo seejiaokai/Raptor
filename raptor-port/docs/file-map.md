@@ -3661,7 +3661,7 @@ Chat 666, 30 Dec 26 ([LW-GRID-LANDINGS], an Undo's day). **Changed:** `src/state
 
 Chat 666, 31 Dec 26 ([LW-GRID-LANDINGS], step 8 of `docs/superpowers/plans/2026-12-30-lw-his-five-answers-plan.md`, 8.3: Enter or Space that a waiting line ignores takes back the question of "Approve all": D4416). **Changed:** `src/leavewar/ui/apprmotion.ts` (`onKey`); tests in `src/leavewar/ui/apprstood.test.tsx` and `e2e/approvals-stood-leavewar.spec.ts`.
 The same, 8.4: a press belongs to the asking of "Approve all" it began on (D4416, D4062). **Changed:** `src/leavewar/ui/ApprovalsPage.tsx` (`armed.n`, drawn as the button's `data-what`), `src/leavewar/ui/apprmotion.ts` (`marked`, `Landing`); tests in the same two files.
-The same, 8.2: which key makes a second tap his own, and when (D4795, D4890). **Changed:** `src/leavewar/ui/apprmotion.ts` (`Parted`, kept as each press goes down); tests in the same two files.
+The same, 8.2: which key makes a second tap his own, and when (D4795, D4890). **Changed:** `src/leavewar/ui/apprmotion.ts` (`Parted`, kept as each press goes down); tests in the same two files, and its row in `src/ui/escape-rollcall.test.ts`.
 The same, 8.1: Remove on an "Every…" form tapped twice (D4890). **Changed:** `src/leavewar/ui/gridguard.ts` (`useGuardOnRemove`, `begin`, `didIt`), `src/ui/EveryWeekday.tsx`; tests in `src/leavewar/justopened.test.tsx`, `src/ui/everyweekday.test.tsx` and `e2e/doubletap-more-leavewar.spec.ts`.
 The same, 8.5: the outline of the line an Undo brought back begins again as the calendar closes (D4013). **Changed:** `src/leavewar/ui/ApprovalsPage.tsx` (`calendarGone`); tests in `src/leavewar/ui/apprstood.test.tsx` and `e2e/approvals-stood-leavewar.spec.ts`.
 
