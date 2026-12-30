@@ -78,6 +78,10 @@ function bringIntoView(cell: HTMLElement, padTop: number | null) {
    admin has put under Available W */
 const footOfBlock = () => document.querySelector<HTMLElement>('[data-testid="fly-row-avail-w"]')?.parentElement?.lastElementChild?.getBoundingClientRect().bottom ?? null
 
+/* held, Enter walks this row's days; only from and through boxes nobody has typed in, so a held key never saves twice and never runs past
+   the day after the figure he typed (ui/escape.ts) */
+const walkedRow = (row: ReqRow, fresh: boolean, mode: 'day' | 'run') => (fresh && mode === 'day' ? row : undefined)
+
 export function FlyEditor({ at, dates, onMove, onClose }: {
   at: FlyEditAt
   /** the DRAWN dates, in order — Enter walks these */
@@ -95,7 +99,7 @@ export function FlyEditor({ at, dates, onMove, onClose }: {
   const opened = useRef(first)
   const [text, setText] = useState(first)
   /* on the pad, the first digit REPLACES the figure that was there (what select-all does for the input) — and the figure is
-     DRAWN selected until then (D1630), so the look says what the next key will do */
+     DRAWN selected until then (D1630), so the look says what the next key will do; typed in on a desktop too: ui/escape.ts */
   const [fresh, setFresh] = useState(true)
   const [mode, setMode] = useState<'day' | 'run'>('day')
   const [err, setErr] = useState('')
@@ -276,6 +280,9 @@ export function FlyEditor({ at, dates, onMove, onClose }: {
         className="flyedit" data-testid="fly-edit-input" aria-label={label}
         type="text" inputMode="numeric" autoComplete="off" spellCheck={false} maxLength={MAX_DIGITS}
         value={text}
+        data-enter-walks={walkedRow(at.row, fresh, mode)}
+        /* (onInput: React has no onChange for 8 typed over 8) */
+        onInput={() => setFresh(false)}
         onChange={e => { setErr(''); setText(digits(e.target.value)) }}
         onKeyDown={onKeyDown}
       />
