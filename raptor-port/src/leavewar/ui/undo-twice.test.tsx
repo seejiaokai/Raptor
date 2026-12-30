@@ -10,8 +10,11 @@ import { useMsqWorld } from '../../test-support/msq-world'
 import { writeInputs } from '../../state/store'
 import { changeAbsenceById, openDates, placeApproved, recordsAt, setCell } from '../state/store'
 import { leaveInputsAt } from '../sync'
+import { ownClock } from '../testkit'
 
 useMsqWorld()
+/* the time between two taps is the test's own, never the machine's (testkit `ownClock`) */
+const { wait } = ownClock()
 const pointed = document.elementFromPoint
 afterEach(async () => { document.elementFromPoint = pointed; vi.restoreAllMocks(); await guardTeardown() })
 const R = 'bane', D = '2026-07-24'
@@ -22,7 +25,6 @@ const tap = async (at: Element, x = 900, y = 20) => {
   await act(async () => { at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, button: 0, clientX: x, clientY: y })) })
   await settle()
 }
-const wait = (ms: number) => act(async () => { await new Promise(r => setTimeout(r, ms)) })
 function leave(name: string, s: number, e: number) {
   expect(placeApproved([{ personId: R, date: '2026-07-29' }], 'LL', { remarks: name }).approved).toBe(1)
   expect(writeInputs(() => { const r = leaveInputsAt(R, '2026-07-29').find(x => String(x.remarks) === name) as any; delete r.half; delete r.endDate; r.date = 'Jul 24'; r.allday = false; r.s = s; r.e = e })).toBe(true)

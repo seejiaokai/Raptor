@@ -315,6 +315,55 @@ test('D1622, D4347: Enter held down on the Input window\'s own cross only asks: 
   expect(await kept(page)).toEqual(before)
   await w.context.close()
 })
+/* ENTER HELD ON A SAFE ANSWER GOES ON TO SAVE NOTHING ([HELD-KEY-MOVES], src/ui/escape.ts; the first press lets the answer go and the keys go back
+   to a box or to "Save", where each repeat used to land). Looked for after every repeat; longer than D4416's half second */
+const holdEnter = async (page: Page, each: (n: number) => Promise<void>) => {
+  await page.keyboard.down('Enter'); await each(0)
+  for (let n = 1; n <= 16; n++) { await page.waitForTimeout(40); await page.keyboard.down('Enter'); await each(n) }
+  await page.keyboard.up('Enter'); await page.waitForTimeout(600)
+}
+/* every input as it is kept, but for when it was changed */
+const all = (page: Page) => page.evaluate(() => (window as any).INPUTS.map((r: any) => JSON.stringify([r.iid, r.type, r.title, r.to, r.remarks, (r.people ?? [r.person]).map((e: any) => e?.p ?? e)])).sort() as string[])
+for (const [name, box] of [['Remarks', '#inpEditRmk'], ['Title', '#inpEditOwnTitle'], ['an Attach\'s To', '#inpEditTo']] as const)
+  test(`D3413: Enter held down on "Keep editing", with ${name} typed in: the window stays and nothing is saved; pressed afresh it saves, once`, async ({ browser, baseURL }) => {
+    test.setTimeout(90_000)
+    const w = await at(browser, baseURL, 1536, 864), { page } = w
+    await login(page, 'user')
+    if (box === '#inpEditTo') {
+      await list(w); await w.press('#inNew'); await page.selectOption('#inpEditType', 'Attach')
+      await w.press(`#inpEdCal [data-iso="${ISO}"]`); await w.press(`#inpEdCal [data-iso="${ISO}"]`)
+      await page.fill('#inpEditTo', '145 Sqn'); await w.press('#inpEditSave'); await expect(page.locator(WIN)).toHaveCount(0)
+      await page.getByText('Attach · 145 Sqn', { exact: true }).filter({ visible: true }).first().click(); await expect(page.locator(WIN)).toBeVisible()
+    } else { await file(w, ['Hex', 'Ranger']); await open(w) }
+    const before = await all(page), ask = page.locator(t('inped-escask'))
+    await page.fill(box, 'draft'); await page.locator(t('win-inputedit-x')).focus(); await page.keyboard.press('Enter')
+    await expect(page.locator(t('inped-escask-stay'))).toBeFocused(); await page.waitForTimeout(600)
+    await holdEnter(page, async n => {
+      if (!n) await expect(ask).toHaveCount(0)
+      expect([await page.locator(WIN).count(), await ask.count(), await page.evaluate(() => '#' + document.activeElement?.id), await all(page)], `held, ${n}`).toEqual([1, 0, box, before])
+    })
+    await page.keyboard.press('Enter'); await expect(page.locator(WIN)).toHaveCount(0)
+    const after = await all(page)
+    expect([after.length, after.filter(r => !before.includes(r)).length], 'one input changed').toEqual([before.length, 1])
+    expect(after.find(r => !before.includes(r))).toContain('"draft"')
+    await page.reload(); await login(page, 'user'); await expect.poll(() => all(page)).toEqual(after)
+    await w.context.close()
+  })
+test('D4761: Enter held down on "Keep them": the two are picked again, the window stays and nothing is saved', async ({ browser, baseURL }) => {
+  test.setTimeout(60_000)
+  const w = await at(browser, baseURL, 1536, 864), { page } = w
+  await login(page, 'user'); await file(w, ['Drifter', 'Hex', 'Ranger', 'Tally']); await open(w)
+  const before = await all(page), ask = page.locator(t('inped-takeoff'))
+  await pick(w, ['Hex', 'Ranger']); await page.fill('#inpEditRmk', 'draft'); await page.locator('#inpEditSave').focus(); await page.keyboard.press('Enter')
+  await expect(page.locator(t('inped-takeoff-no'))).toBeFocused(); await page.waitForTimeout(600)
+  await holdEnter(page, async n => {
+    if (!n) await expect(ask).toHaveCount(0)
+    expect([await page.locator(WIN).count(), await ask.count(), await page.evaluate(() => document.activeElement?.id), await all(page)], `held, ${n}`).toEqual([1, 0, 'inpEditSave', before])
+  })
+  await expect(page.locator('#toastEl')).toHaveText('Drifter and Tally are picked again. Nothing is saved yet.')
+  await page.keyboard.press('Enter'); await isKept(page, 'Drifter Hex Ranger Tally', 'draft')
+  await w.context.close()
+})
 test('D1622, D4346 on a desktop: the words of the Input window\'s own question clicked: the keys stay on "Keep editing"', async ({ browser, baseURL }) => {
   test.setTimeout(60_000)
   const w = await at(browser, baseURL, 1536, 864), { page } = w

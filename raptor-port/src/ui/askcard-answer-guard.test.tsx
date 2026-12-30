@@ -6,6 +6,7 @@
    deleted. The raising press made again answers nothing now, on the card as off it, and nor does a third or a fourth; nor does the
    repeat of an Enter held down. Every press aimed elsewhere, or made half a second on, answers as it always did.
    In a real browser: e2e/inputs-shared-delete.spec.ts, e2e/inputs-leavewar-question-cards.spec.ts. */
+import './escape'
 import { useRef, useState } from 'react'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
