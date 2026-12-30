@@ -15,3 +15,5 @@ The cost: that one slide can still happen with a very long remark.
 
 **B. Fix it first.** The part that holds your place in the list has been designed again twice already. By your rule I stop and ask when the same kind of fault is still there. It would get a fresh design, a new walk and a new code read.
 The cost: about two to three hours.
+
+**Answered 31 Dec 26: A.**

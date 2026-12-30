@@ -69,6 +69,9 @@ Find 1 is the same kind of fault in the same piece, a line being read lost where
   - FIND 2, older, the live app the same: a phone, the first change that puts a gold dot on the schedule brings "History on: Tap a gold dot…" in above the list, which stands 34 px lower on the screen; the line keeps its place in the list. FIND 3, older, the same: a phone turned on its side and back, the list within about 34 px of its foot: the line comes back up to 34 px lower. Both filed, [CHANGES-LIST-LEFT] (2), (3).
 - **Still owed:** his word on find 1, one Astra read, the break tests of the three parts, the ledger's row, the full check.
 
+## His word: A (31 Dec 26, chat 675)
+**His words, 31 Dec 26 (the first message of chat 675):** "My answers, unless my next words say otherwise: the calendar's keys A, the list of changes A." A go-ahead for this job alone, no ruling. So what is done ships, and the long remark that slides once stays as it is, in [CHANGES-LIST-LEFT].
+
 ## The break tests
 The builder broke the build one way at a time: nothing held; the places taken from the last redraw; held at the top; a fold not known; another list not sent to its top; a moved item held. Each was caught by a test of the new file. "To go out": its test failed on the build before its mend.
 
