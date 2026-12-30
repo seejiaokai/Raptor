@@ -528,7 +528,7 @@ function uncountedFor(step, deps) {
   // npm goes up to the nearest package by itself; vitest reads the settings of the very folder it stands in
   const at = within(realPlace(port) ?? port, realPlace(dir) ?? dir)
   if (at !== '' && !(npm && !prefix && at)) return `they are typed in ${slashed(dir)}, where vitest does not read this project's settings`
-  return (deps.books ?? deps.hasPC ?? (() => true))(port) ? '' : `${slashed(port)} is of older code, whose settings book nothing`
+  return (deps.books ?? deps.hasPC ?? (() => true))(port) ? '' : `${slashed(port)} is of older code, whose settings book nothing (bring main in there, or give them the PC as below)`
 }
 const slashed = p => String(p).replace(/\\/g, '/')
 const cutTo80 = text => (text = text.replace(/\s+/g, ' ')).length > 80 ? text.slice(0, 80) + '…' : text

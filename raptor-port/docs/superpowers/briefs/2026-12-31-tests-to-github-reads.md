@@ -61,3 +61,22 @@ New, in the same places: **IV.** The printed send does not check the copy's fold
 **The security Opus, the same day:** II (a) proven to a stand-in GitHub, the file's text read back from it, and **worse than before Fable's redesign**: `--no-empty-directory` was the builder's addition, and `--exclude-from`, which it replaced, kept the copy's own list out. The same with `core.excludesFile`, a hidden folder and deeper down; a file the commit's own rules hide there (`src/new/.env`, `x.log`) is neither sent nor refused nor named; a new `.gitignore` that hides itself passes too. Nearby cases of I: **(c)** `npx vitest run --dir <B>/src <one slow file>`: `setup` takes vitest's root for the folder tested, though the file lies under B; **(d)** `npx vitest run <B>/raptor-port/src/ui/a.test.ts <B>/raptor-port/src/ui/b.test.ts`, and the same by `../../`: `sendName` strips the folder in front, and this folder's send is offered. New: **IX.** `find-polluter.sh` can never pass `src/ui/msq-bell-oil-own-sqn.test.ts`, whose name is also part of its `.test.tsx` twin's: two files, refused. Older, not this change's: a plain send publishes code reached through a link under `src`.
 Checked and right by all: the slow line, the four words, holds, break marks passed down, chat numbers, tags, the splitting of sends.
 
+# Round 4, Astra's design as built (copies at `6e9ee9a751`; orders and reports: `D:/raptor-work/682/read4/`)
+
+**Fault I is still there: D4870's step 4, so nothing is built until he has chosen.** The host put every claim to the real guard (`D:/raptor-work/682/r4-probe.mjs`) and looked where the shells really stand.
+- **What is cured:** no wrong send. The guard offers none any more, and the readers found no line that sends another folder's code.
+- **What is not:** the guard still works out from typed text in which folder the tests start, and gets it wrong. It now lets several files through where it believes they are counted, so what it misreads
+  starts with nobody counting it. **The guard before this job refused every one of these** (the same file, the guard at `8457363f6d`). Proved, each allowed today though the tests start outside `raptor-port`:
+  (a) `npm exec -- vitest run a b` in `raptor-port/src`, and `npm --prefix raptor-port exec -- vitest run a b` at the top: npm's `exec` stays where it was typed, only a script moves;
+  (b) `cd . || cd raptor-port && npx vitest run a b`, `true || cd …`, `[ -d raptor-port ] || cd raptor-port && …`: the step is skipped;
+  (c) PowerShell: `Pop-Location` inside an `if`, `Set-Location -Path:..`, `$where = Set-Location .. -PassThru`.
+- **New, in the same guard, proved:** (d) an owner of the PC's lock that cannot be read lets several files through, at the top and with `CI=true` too (the early return was there before; what it lets by was refused before);
+  (e) `CI` set in the chat's own environment, or as `ci` in `cmd /c "set ci=true&& …"`, is not seen; (f) `npx --offline vitest run a b`, typed in the right place, is refused.
+- **From the source, not run:** (g) with a `vitest.config.*` beside the project's own settings the launcher (`booksItself` in `pc-door.mjs`) still says that the run books itself, and runs it without the lock (both Astras);
+  (h) `pc-record.mjs` still falls back on the typed words where vitest names no files; the way back's test never runs the printed line for the refused file.
+- **Astra 2, the sender.** Refuted on a real copy (`D:/raptor-work/682/r4-privacy.sh`): a marked private file whose capitals change is refused, both marks. Proved: a hard link to a file outside is sent (named, its text shown); an empty
+  folder named `.env…` is not refused (nothing in it to send). Taken, not yet mended: a dry run says "Public from now on"; the summary's "Slow test files sent away" counts refusals; a push whose answer is lost, with the branch then found on
+  another commit, is written as "did not leave" where nobody can know.
+- **The guides' lines (a fresh Opus): five findings, all taken** (`guides6.py`; test "round 4"): the order every reader gets now says that a new test goes under `raptor-port/src/` and stays public; the way out of the guard's refusal is one command;
+  a copy without its packages; a `.log` in `probe/`; three small untruths.
+- **The security Opus:** its report is not in yet.

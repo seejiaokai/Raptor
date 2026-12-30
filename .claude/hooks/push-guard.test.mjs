@@ -1471,7 +1471,9 @@ test('redesign 1b and trial I: several test files in a folder this guard cannot 
     const text = ask(c, tool, from); if (!/^LOCK GUARD \(D4430\): /.test(text) || /tests-send/.test(text)) wrong.push([c, from, text.slice(0, 200)])
   }
   assert.deepEqual(wrong, [])
-  assert.match(ask(BOTH_WHOLE, 'Bash', old), /older code[^]*Go to the raptor-port they are in by its full address/)
+  // round 4: the folder a chat stands in may be put back between two calls, so the way out is one command; older code gets a way that can work there
+  for (const from of [old, port + '/src']) { const text = ask(BOTH_WHOLE, 'Bash', from); assert.match(text, /by its full address[^]*both in one command/); assert.doesNotMatch(text, /a step of its own/) }
+  assert.match(ask(BOTH_WHOLE, 'Bash', old), /older code[^]*bring main in there[^]*needs the PC to itself/)
 })
 test('build 2: a folder step that must have moved the shell keeps several test files going to vitest, in both shells', t => {
   const { top, port, old, ask } = checkouts(t), named = 'src/ui/a.test.ts src/ui/b.test.ts'

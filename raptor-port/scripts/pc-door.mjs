@@ -414,7 +414,7 @@ export const say = {
   /* `unsure`: why nobody can tell from the words that vitest would count several test files. The guard reads words: it offers no send, for only
      the test program knows whose code they are of. */
   uncounted: (held, facts, unsure) => (unsure ? `LOCK GUARD (D4430): it cannot be told that these tests would be counted: ${unsure}. ${held ? `Another chat's check has the PC (${say.holder(held)}). ` : ''}` +
-    'Go to the raptor-port they are in by its full address, in a step of its own, and run them plainly there (cd "<that raptor-port>" && npx vitest run <the files>; in PowerShell ' +
+    'Go to the raptor-port they are in by its full address and run them plainly there, both in one command (cd "<that raptor-port>" && npx vitest run <the files>; in PowerShell ' +
     'Set-Location "<that raptor-port>"; npx vitest run <the files>): they run, or vitest says how GitHub can.' : !held ? 'LOCK GUARD (D4430): these tests would not be counted: with CI set, or settings of its own, vitest books no place and asks nobody. ' +
     'Run it plainly from raptor-port: it runs, or says how GitHub can.' :
     `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}), and this command would not be counted beside it: it sets CI, ` +

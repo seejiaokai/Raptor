@@ -376,7 +376,7 @@ and host check (automation filed as `[CHECK-TOOLS-HARDEN]` (g)).
   lost read goes on the reads-owed list (19 and 20 Nov 26: readers stopped by their provider in fix reads 5, 8, 9, 10,
   11 and 13; a re-run on a cut brief was refused).
 - A code reader's brief says where its proof tests go — its own scratch folder, never a test name under the app's
-  source (staging while helpers work: the dispatching guide's "Stage by explicit path") (8 Nov 26: a reader's
+  source, except in an exported copy of its own, where they go under `raptor-port/src/` so that they can be sent (`codex-guide.md`, step 3: D4851) (staging while helpers work: the dispatching guide's "Stage by explicit path") (8 Nov 26: a reader's
   deliberately failing test was swept into the builder's commit).
 - A recommended answer to a question parked for him is checked against his words in the full rows — not only that
   the question is still open.

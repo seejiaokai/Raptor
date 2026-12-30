@@ -525,6 +525,11 @@ test('build 3: every path of a copy has its place, in one order: what a test may
   // the four scripts are the ones GitHub's job puts back
   const yml = readFileSync(join(here, '../../..', JOB), 'utf8'); assert.deepEqual([...yml.matchAll(/^ +\/(raptor-port\/scripts\/handpass\/\S+)$/gm)].map(m => m[1]).sort(), [...RESTORED].sort())
 })
+test('round 4: what the recipe tells every reader of its own files is what the sender does with them', () => {
+  const guide = readFileSync(join(here, '../../docs/codex-guide.md'), 'utf8').replace(/\s+/g, ' '), order = /\*\*Every reader's order says\*\* \(D4851\): "([^"]+)"/.exec(guide)?.[1] ?? assert.fail('no such line')
+  for (const words of [/new test or code goes under `raptor-port\/src\/`, is sent, and stays public/, /no finding, ruling or name/, /everything else of yours goes in a new folder `probe\/`/, /`\.txt`, not `\.log`/]) assert.match(order, words)
+  assert.equal(copyPlace(RP + 'src/ui/proof.test.ts', { fresh: true }), 'sent'); assert.equal(copyPlace('probe/out.txt', { fresh: true }), 'stays'); assert.ok(copyPlace('probe/out.log', { fresh: true, hidden: true }).no)
+})
 test('build 3: a copy that was installed, built and tested in, with a reader\'s own files and packages that carry lists of their own, sends its code and nothing else', t => {
   const { base, copy, own, send } = copied(t)
   for (const p of ['node_modules/p/.gitignore', 'node_modules/p/.gitattributes', 'dist/i.html', 'dist-mine/.gitignore', '.local/tsconfig.app.tsbuildinfo', 'results/a.json', 'test-results/x', 'playwright-report/i.html', 'probes/out/a.txt', '.vite/x']) own(RP + p, '*')
