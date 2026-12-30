@@ -80,6 +80,12 @@ Walker one does not sign off: 12 of 13 rows pass, 1.5 fails at one stop in two w
 **The same, walker two, the breaker** (21:01 to 21:27, the same two builds, Chromium 151; 243 pictures, `D:/raptor-work/672/walk/keys/shots-d/`; the order `docs/superpowers/briefs/2026-12-30-calendar-keys-walk-4.md`, `V-0e45b2db`, held once by its checker and mended): 6 of 6 rows, no find. From every place the form can stand, 168 stops, 0 hidden (the build before, 42 of 84); sized between two keys, 183, 10 hidden, all with the sheet dragged half way down and nothing left to scroll, filed as [CALENDAR-CUT-LOW-WINDOW] (2), the build before the same; an arrow held and a date pressed, 80, the date pressed taken; the wheel, then a key, 80, 0; a period picked at 320, made and undone, 4 of 4 as the window's words said; at 125% and 250%, 80, 0. "Keep editing": the box whole and clear of the title, 28 of 28 on each build. No page or console error. The host opened the dragged sheet's picture.
 
 ## The reads
+On copies of `6180d89252` (`main` in), blind to each other and to the walks; the brief `docs/superpowers/briefs/2026-12-30-calendar-keys-coderead-brief.md`.
+
+**The fresh Opus** (21:43 to 21:50; whole: `D:/raptor-work/672/report-keys-opus.md`): the design right and small enough; no press lost; "Keep editing" the same line for line; no test weakened; no sign-in or right touched. Three finds, each pressed by the host in the real app (Chromium; the probe `D:/raptor-work/672/probe672-calendar-keys.spec.ts`, its pictures `D:/raptor-work/672/probe-keys/`), all three real:
+1. **Approvals, a browser 700 wide or less, the note with Undo standing:** the date in the row at the screen's foot goes behind the note (650 x 420, 700 x 420, 600 x 500: one stop of six each; 860 none). There the page scrolls and not a box, and what lies at the page's foot is not looked for. On the live app too, by the code.
+2. **New, this change's own:** a Leave War sheet at its very top, the arrow to the first date below its foot: the date is in sight, but the sheet moves much further than it need ("+ New period" at 440 high 146 where about 9 would do; "Open for bidding" 235). The sheet's own title, not yet stuck, is taken for something lying over the dates.
+3. **Approvals scrolled sideways** (860 wide): an arrow to a date off the list's left side leaves it there. Up and down only is looked at. On the live app too, by the code.
 
 ## Break tests
 
