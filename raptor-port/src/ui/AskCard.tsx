@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { madeAt } from './madeat'
-import { ate, away, forgetLastPress, noClick, pressNow, pressOf, pressesSince, refuse, resetPresses, type Press } from './presses'
+import { ate, forgetLastPress, noClick, pressNow, pressOf, pressesSince, refuse, resetPresses, type Press } from './presses'
 import { onAnswered, useStands } from './sheetfocus'
 
 /* A QUESTION HANGS FROM THE CONTROL PRESSED (owner D1626, 3 Nov 26 — "if u want to close, you position your hand to reach
@@ -60,14 +60,11 @@ const BLOCKING_QUESTION = '.upconf-pop'
 const REST = ['pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click', 'auxclick', 'dblclick', 'contextmenu'] as const
 const TAIL_MS = 400
 let restOff: (() => void) | null = null
-/* eat the rest of the press that has just begun with `first`. `own` (the Filter of Admin → Users alone, his D4811: ui/UsersFilter.tsx): ONLY what is that
-   press's own, and what the app's record gives to no press. What it gives to one that went down BEFORE is that press's, its let-go, and its click come
-   late on a busy phone (a tap on a name was lost so, 30 Dec 26), and is let by: where that press is refused the record has stopped it already, before
-   this hears it, and only what it refuses (asked here again as "is it refused at all?", it lost a tap on the Filter button). But not where the event lies
-   nearer the press eaten: a pen that hovers keeps one number and a greyed control sends no click, so the record may give the eaten press's own click to
-   the press before it. Without `own` whatever is heard is eaten, as ever: a press made before the one eaten was aimed at what that one took away, and its
-   click would land on whatever came under it. (The Filter refuses those by their numbers, as its panel goes) */
-function swallowRest(first: PointerEvent, own = false): void {
+/* eat the rest of the press that has just begun with `first`: WHATEVER is heard until it ends, another press's late click among it. A tap made elsewhere just
+   before, on a stalled page or by another pointer, may so be lost and he has to make it again (his D4812, 3A, 30 Dec 26). An exception that let such a click by was
+   built for the Filter and taken out: whose a click is cannot always be told (a pen keeps one number, a greyed control sends none), and by it a press that
+   only shuts the Filter suspended a man. Do not build it again */
+function swallowRest(first: PointerEvent): void {
   const id = first.pointerId, p = pressOf(first)
   restOff?.()
   /* (refused by its own number from here on, however long after the end below its click comes: it pressed what it was only to uncover (D3286). A
@@ -81,10 +78,6 @@ function swallowRest(first: PointerEvent, own = false): void {
     if ((e.type === 'click' || e.type === 'auxclick') && m.detail === 0) return
     if (e.type === 'contextmenu' && menuKey && m.button !== 2) { menuKey = false; return }
     menuKey = false
-    /* (a mouse has no touch of its own: a finger's, still down as the mouse pressed, is that finger's) */
-    if (own && p?.kind === 'mouse' && e.type.startsWith('touch')) return
-    const q = own ? pressOf(e) : null
-    if (q && p && q.n < p.n && away(q, m) <= away(p, m)) return
     e.stopPropagation()
     /* (a touch's end refused → the browser makes no mouse events and no click for it; a mouse's down → no focus moved, no
        text picked; a click → nothing pressed. touchstart only stopped: refusing it would stop the page from scrolling) */
@@ -118,12 +111,12 @@ function swallowRest(first: PointerEvent, own = false): void {
   window.addEventListener('keydown', key, true)
 }
 /** A PRESS THAT ONLY CLOSES SOMETHING, heard on the window as it lands: it presses nothing, whatever it landed on and wherever a phone hands its tap.
- *  Off a question card (`useOffCard`), and beside the open Filter of Admin → Users (his D4811: ui/UsersFilter.tsx) */
+ *  Off a question card (`useOffCard`), and beside the open Filter of Admin → Users (his D4812: ui/UsersFilter.tsx) */
 // eslint-disable-next-line react-doctor/only-export-components -- the one way a press is eaten whole, beside the rest of it (swallowRest)
-export function eatPress(e: PointerEvent, own = false): void {
+export function eatPress(e: PointerEvent): void {
   e.stopPropagation()
   if (e.cancelable) e.preventDefault()
-  swallowRest(e, own)
+  swallowRest(e)
 }
 /** does `t` stand on a question in front of `under`: another question card, or a question that blocks and does not hold `under` itself? A press there is
  *  that question's, one press and never two (D3287, D3292) */

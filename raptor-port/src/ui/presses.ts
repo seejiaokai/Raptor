@@ -91,8 +91,7 @@ export const isFinger = (p: Pick<Press, 'kind'>): boolean => p.kind === 'touch' 
 /* is it by the browser's own name that this click is the press's? Its number and its kind; or a finger's number alone, where no press has both */
 const exactly = (e: MouseEvent, p: Press): boolean => (e as PointerEvent).pointerId === p.id && (e as PointerEvent).pointerType === p.kind
 const names = (e: MouseEvent, p: Press): boolean => exactly(e, p) || (isFinger(p) && (e as PointerEvent).pointerId === p.id && !ring.some(q => exactly(e, q)))
-/** how far this event lies from where the press was lifted; until then, from where it went down */
-export const away = (p: Press, e: MouseEvent): number => Math.hypot(e.clientX - p.lx, e.clientY - p.ly)
+const away = (p: Press, e: MouseEvent): number => Math.hypot(e.clientX - p.lx, e.clientY - p.ly)
 const setNow = (p: Press | null): void => {
   now = p
   window.clearTimeout(nowOff)
@@ -180,7 +179,6 @@ function mouse(e: MouseEvent): void {
   if (last?.kind === 'mouse' && last.click !== 'heard' && !last.refused) return
   /* (a finger's the app ate waits for no click, so `owner` passes it over: asked by itself while nothing newer has gone down) */
   const p = owner(e) ?? (last?.eaten && last.click !== 'heard' && away(last, e) <= CLICK_PX ? last : null)
-  if (p) whose.set(e, p)
   if (p?.refused?.(e)) { e.stopPropagation(); e.preventDefault() }
 }
 if (typeof window !== 'undefined') {

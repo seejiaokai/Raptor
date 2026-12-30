@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-/* A PRESS BESIDE THE FILTER'S OPEN PANEL ONLY CLOSES IT AND PRESSES NOTHING ELSE (Admin → Users; his D4811, 30 Dec 26). Until then the same press
+/* A PRESS BESIDE THE FILTER'S OPEN PANEL ONLY CLOSES IT AND PRESSES NOTHING ELSE (Admin → Users; his D4812, 30 Dec 26). Until then the same press
    was heard by what he pressed too, and the tests here said so (the search word, his name, a heading, his Role, "Add person", a link of the top
    bar): turned with the ruling. What he pressed needs a press of its own, and for half a second after the closing press the same spot presses nothing,
    whatever stands there (a few hours of that day a quick second press was heard on what had stood in plain sight; those tests turned with it). The
@@ -66,7 +66,7 @@ const users = async (open = true) => { await app('saber'); await goAdmin(); if (
 /* the panel as it hangs, over whatever lies under it */
 const PANEL: Box = [panel, 550, 111, 380, 237]
 
-describe('D4811: the panel open, a press beside it only closes it; pressed again at once, nothing; half a second on, it is his own', () => {
+describe('D4812: the panel open, a press beside it only closes it; pressed again at once, nothing; half a second on, it is his own', () => {
   it('a word in the search box: the panel shut, both halves of a double-click are heard, as ever', async () => {
     await users(false); await typeIn('#accFind', 'ran')
     place([() => $('#accFind'), 465, 69, 365, 36], PANEL)
@@ -281,7 +281,7 @@ describe('the click of the very press that shuts the panel, moved by a phone’s
     await moved(document.body, name(PID.ranger)!, 560, 344); expect([panel(), openRow()]).toEqual([null, null])
     await later(700); await at(560, 330); expect(openRow(), 'a press of its own').toBe(PID.ranger)
   })
-  it('nor a name in plain sight (D4811); pressed itself, later, it is', async () => {
+  it('nor a name in plain sight (D4812); pressed itself, later, it is', async () => {
     await users(); place(PANEL, [() => name(PID.ranger), 465, 353, 386, 32])
     await moved(document.body, name(PID.ranger)!, 560, 361); expect([panel(), openRow()]).toEqual([null, null])
     await later(700); await at(560, 361); expect(openRow()).toBe(PID.ranger)

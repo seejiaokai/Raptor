@@ -11,7 +11,7 @@
      his D2654 E8: every page shows the other squadrons folded, for everyone — drawn without it, s2-21-*-master-top.)
    - A click-open popup closes on a press outside it (the standing rule, 4 Sep 26) and on Escape, the keys back on the
      button (the design guide §2); a tick keeps it open, so several can be set at once. THAT PRESS ONLY CLOSES IT (his
-     D4811, 30 Dec 26: this panel alone, the search box and the top bar too): it is eaten as a press off a question card
+     D4812, 30 Dec 26: this panel alone, the search box and the top bar too): it is eaten as a press off a question card
      is, and for half a second after it so is a press at the same spot, so what he pressed needs a later press of its own.
    - The line over the list: "Showing 1 of 61 · Clear" — Clear takes every tick off. */
 import { eatPress, onQuestionInFront } from './AskCard'
@@ -27,7 +27,7 @@ import {
 /* the panel's name in the Escape list: an opened row on the page asks it to answer first ((p), his D2396) */
 export const FILTER_ESC = 'accFilterPanel'
 
-/* FOR HALF A SECOND AFTER A PRESS BESIDE THE OPEN PANEL HAS SHUT IT, ITS SPOT PRESSES NOTHING (his D4811). ONE FACT, KEPT ON THE PRESS ITSELF: `shut`
+/* FOR HALF A SECOND AFTER A PRESS BESIDE THE OPEN PANEL HAS SHUT IT, ITS SPOT PRESSES NOTHING (his D4812). ONE FACT, KEPT ON THE PRESS ITSELF: `shut`
    marks, in the app's one record of presses (ui/presses.ts), each press that shut the panel so. Nothing else is kept: no listener that lives for the half
    second, no timer, no place of its own. Every press that goes down while Users is on his screen is asked of the record (`shutHere`): is it by the same
    kind of pointer and the same button as a marked press, within 24 px of where that one went down, and no later than half a second after that one's own
@@ -89,8 +89,8 @@ export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) =
      `beside`: the panel is open and the press is outside it: it shuts the panel. `first`: it is on a spot that presses nothing yet (above). Either way
      it is eaten whole; a press beside starts a half second of its own, but the right button's. (A press on a question raised in front by the keys is that
      question's: it shuts the panel and is heard. Heard on the window, before anything on the page, the top bar's own among it; a press on a spot that
-     presses nothing goes no further on the window either, so a card or a window come up since never takes it for a press off it. What the eating hears of
-     ANOTHER press, a tap elsewhere whose click comes late, is that press's own: AskCard.tsx swallowRest, `own`.) The second half of a press on the BUTTON
+     presses nothing goes no further on the window either, so a card or a window come up since never takes it for a press off it. A tap
+     made elsewhere whose click comes late, while a press is being eaten, may be lost: his 3A, AskCard.tsx swallowRest.) The second half of a press on the BUTTON
      that shut it presses nothing the panel covered: ui/stoodthere.ts, below */
   useEffect(() => {
     if (p.away) return
@@ -104,7 +104,7 @@ export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) =
       }
       if (first) e.stopImmediatePropagation()
       else if (!beside || onQuestionInFront(t, el)) return
-      eatPress(e, true)
+      eatPress(e)
       const now = pressOf(e)
       if (beside && now && e.button !== 2) shut.set(now, keys)
     }

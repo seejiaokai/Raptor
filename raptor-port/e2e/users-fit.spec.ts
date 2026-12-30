@@ -701,7 +701,7 @@ for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const
     s = await spots()
     await page.mouse.click(s.x, s.y1); await page.waitForTimeout(700); await page.mouse.click(s.x, s.y2)
     await expect(open).toHaveCount(1)
-    /* HIS D4811 (30 Dec 26): the panel open, a press beside it only closes it, the top bar too (once alone: `nothing` came of it); the same spot
+    /* HIS D4812 (30 Dec 26): the panel open, a press beside it only closes it, the top bar too (once alone: `nothing` came of it); the same spot
        pressed again at once presses nothing, and half a second on it is his own */
     const beside = async (sel: string, nothing: () => Promise<void>) => {
       const b = (await page.locator(sel).boundingBox())!, at = [b.x + 12, b.y + b.height / 2] as const
