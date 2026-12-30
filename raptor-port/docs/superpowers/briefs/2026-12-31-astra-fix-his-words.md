@@ -20,6 +20,15 @@ check and its homes are still owed.
    its own plan? Would taking out opus make sense in that case if fable can't fix it? Also because of my limited tokens for Astra, do u think fable and
    Astra should both read after a failed fix? Or fable first then Astra? Astra what do u think?"*
 
+6. *"A"*, to "Shall I make this the rule for every chat: A, B, C or D?", A (recommended) being: "try it on the next ten bugs that reach Fable, then I
+   report back." B was a lasting rule now; C, Opus redesigning too, a fresh judge picking with the names hidden; D, leave it. The order he had before
+   him: "1. Opus tests the nearby cases, then fixes the bug. 2. If that fails, Fable finds the cause and redesigns. 3. If that fails, Astra redesigns
+   alone, and a fresh Opus checks the design. 4. If that fails, everything stops and the chat comes to you." Beside it: "Opus still builds each fix, and
+   Astra and Opus still read it afterwards"; "If Astra's allowance runs out, a fresh Opus does step 3"; the fresh Opus "first writes down how a fix could
+   fail, before it sees Astra's design. It then accepts or rejects that design with evidence, but can't swap in its own"; "I'd rethink this straight away
+   if two of its first three redesigns fail"; "The other steps from the last plan stay: complete fixes instead of smallest ones, and more proof in Astra's
+   reports"; and that it waits for his "merge live".
+
 What he had been told: Astra already writes a fix in words for each bug and Opus builds it; Astra building fixes would
 cost about one more Astra run a fix round; his Astra week was at 21% after 17 hours; where Opus and Astra both
 redesigned a returned fault, the Opus design was picked far more often, by a chat that was itself Opus.
