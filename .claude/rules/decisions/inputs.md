@@ -56,6 +56,7 @@ paths:
   - raptor-port/e2e/datecal.spec.ts
   - raptor-port/e2e/feedback-marks.spec.ts
   - raptor-port/e2e/geometry.spec.ts
+  - raptor-port/e2e/held-enter.spec.ts
   - raptor-port/e2e/leavewar.spec.ts
   - raptor-port/e2e/look-keys.spec.ts
   - raptor-port/e2e/medical.spec.ts
@@ -214,6 +215,8 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - "Every <weekday>"'s from date and Until's "A date" are the app's own date field opening the app's own calendar, never the phone's box; any date may be picked, the weekday standing out [D795, D796].
 - On a phone a sideways swipe anywhere on its month changes the month, on the Holidays list the year, never pressing a date; the "Every <weekday>" from box fits at any phone width [D786, D795, D796].
 - The holiday form picks its dates on the Leave War Event sheet's one-calendar picker — a tap for the start, a tap for the end; its "Add a day" form carries the short form "On grid" beside the name [D671, D652].
+- In the Holidays form every message stands just above the buttons, always in sight but on a phone on its side or a form dragged low (next line): the green line, a refusal, a holiday kept waiting, "Saved: …". Neither the dates nor Save move as one comes or goes: the window keeps its size, and a message covers the lowest dates until he swipes up. "Saved: …" goes at the next change in the form, as before, and also once the holiday it names is undone or deleted (or changed elsewhere: the agent's reading) [D4741, D4746, D4748].
+- On a phone held on its side, and where the form is dragged so low on a computer or an upright phone that they and a row of the form do not both fit, those messages scroll inside their own space above the buttons, with the reason Save did not save shown first; a row of the form, or at the very foot part of one, stays in reach, and, on a phone on its side, Save stays whole. What shows is to end on a whole line with a mark such as "2 more" (the mark not built: [HOLIDAY-SIDEWAYS-MORE]) [D4746, D4748, D4741].
 
 ### The late cut-off
 - It is set as a number of days or as a weekday of a number of weeks before, behind each calendar's own gear (the SANS calendar and the Inputs calendar each their own), the Logic page listing both; it is the end of its day; the desktop inputs month is compact, no roomy / compact switch [D639].

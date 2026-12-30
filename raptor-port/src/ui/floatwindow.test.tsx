@@ -241,6 +241,24 @@ describe('dragging', () => {
     expect(win().style.top).toBe('400px')
     expect(win().style.maxHeight).toBe('292px')                        // 700 - 400 - 8
   })
+  /* The cap is taken off and written anew at every drawing; Chrome, asked for a measure in between, finds nothing to scroll and puts the contents back to their top
+     (walk w of the holiday warning, 29 Dec 26). jsdom scrolls nothing, so that is played here; the real one is in e2e/leavewar.spec.ts */
+  it('dragged low, what he had scrolled to inside it stays as the window is drawn anew', () => {
+    layOut()
+    Object.defineProperty(window, 'innerHeight', { value: 700, configurable: true })
+    render(<Page />); open()
+    const bar = win().querySelector('.win-bar') as HTMLElement
+    fireEvent.pointerDown(bar, { clientX: 100, clientY: 100, pointerId: 1 })
+    fireEvent.pointerMove(bar, { clientX: 100, clientY: 500, pointerId: 1 })
+    fireEvent.pointerUp(bar, { clientX: 100, clientY: 500, pointerId: 1 })
+    let cap = win().style.maxHeight, at = 120, off = 0
+    Object.defineProperty(win().style, 'maxHeight', { configurable: true, get: () => cap, set: (v: string) => { cap = v; if (!v) { at = 0; off++ } } })
+    Object.defineProperty(win().querySelector('.win-body')!, 'scrollTop', { configurable: true, get: () => at, set: (v: number) => { at = v } })
+    fireEvent.click(screen.getByTestId('behind'))
+    expect(off, 'the premise: the drawing took the cap off').toBeGreaterThan(0)
+    expect(cap).toBe('292px')
+    expect(at).toBe(120)
+  })
   /* WHAT MUST NEVER BE COVERED (walk W1's E-04 and E-24, 23 Dec 26; ui/layers.ts KEEP_CLEAR): he feels the window stop, as at the screen's edge */
   describe('kept clear of what must be read, and of what stands over every window', () => {
     const put = (html: string, top: number, height: number) => {

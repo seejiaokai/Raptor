@@ -1410,13 +1410,17 @@ export function unitDayFacts(unit: string, iso: string): { kind: 'ph' | 'off' | 
 /** THE PUBLISHED DAYS OF A SQUADRON ON A RUN OF DATES — the loaded week's (when it is that squadron's schedule in view)
  *  and every stashed week of that squadron's (the OIL pass's own two sources, desiredOilCells), each a day whose
  *  publish state says it went out. A week never visited has published nothing, so these two are the whole session. */
-export function publishedDaysOf(unit: string, from: string, to: string): string[] {
-  const out = new Set<string>()
-  if (!validIso(from) || !validIso(to) || to < from) return []
+export function publishedDaysOf(unit: string, from: string, to: string): string[] { return [...issuedDaysOf(unit, from, to).keys()].sort() }
+/** …each with whether it WENT OUT earning OIL, read from its issued copy (the block the credits are drawn from, R-1): a
+ *  weekend or a public holiday then, whatever the calendar says of it now. A copy that will not read answers false. */
+function issuedDaysOf(unit: string, from: string, to: string): Map<string, boolean> {
+  const out = new Map<string, boolean>()
+  if (!validIso(from) || !validIso(to) || to < from) return out
+  const earned = (snap: { d?: { oilev?: { earns?: unknown } } } | null) => !!snap?.d?.oilev?.earns
   if (unit === UNIT) {
     for (let di = 0; di < DAYS.length; di++) {
       const iso = labelToISO(DATES[di])
-      if (iso && iso >= from && iso <= to && dayApproved(di)) out.add(iso)
+      if (iso && iso >= from && iso <= to && dayApproved(di)) out.set(iso, earned(daySnapOf(di, dayCurVer(di))))
     }
   }
   for (const v of stashUnitKeys(unit)) {
@@ -1425,20 +1429,21 @@ export function publishedDaysOf(unit: string, from: string, to: string): string[
     if (!wk) continue
     for (let di = 0; di < 7; di++) {
       const iso = weekDayISO(String(v), di)
-      if (iso && iso >= from && iso <= to && (wk.sc.dayOK || {})[di]) out.add(iso)
+      if (iso && iso >= from && iso <= to && (wk.sc.dayOK || {})[di]) out.set(iso, earned(daySnapIn(wk.sc, di, dayCurVerIn(wk.sc, di, String(v)), String(v))))
     }
   }
-  return [...out].sort()
+  return out
 }
 /** WHAT A NEW PUBLIC HOLIDAY WOULD PUT OUT OF DATE, BEFORE IT IS SAVED (multi-squadron batch 1, step 4 — D2184 R32; his
  *  D2195 narrowed it to its own squadron, the reshape plan §7, A4): the published days on `from`..`to` of the loaded war's
- *  squadron — whose list the holiday is written into, and whose days alone it touches — that are working days for it now
- *  and would become a public holiday. Such a day was published as a working day, so it must be published again before
- *  its OIL is earned (the day's own amber line, D2003). None: an empty list. */
+ *  squadron — whose list the holiday is written into, and whose days alone it touches — that went out as a working day
+ *  or an Off day (D4740) and would become a public holiday. Such a day must be published again before its OIL is earned (the day's own
+ *  amber line, D2003, which reads the same issued copy). A day that went out as a holiday, taken off since, earns by that
+ *  copy already: put back, there is nothing to publish again. None: an empty list. */
 export function holidayOutOfDate(from: string, to: string): { unit: string; days: string[] }[] {
   if (!validIso(from) || !validIso(to) || to < from) return []
   const home = worldUnit()
-  const days = publishedDaysOf(home, from, to).filter(iso => !isWeekend(iso) && !nonWorkingFor(home, iso))
+  const days = [...issuedDaysOf(home, from, to)].filter(([iso, earned]) => !earned && !isWeekend(iso) && !nonWorkingFor(home, iso)).map(([iso]) => iso).sort()
   return days.length ? [{ unit: home, days }] : []
 }
 
@@ -4978,7 +4983,7 @@ export interface WarDayFacts extends DayFacts {
  *  stands for (engine/holidays.ts HolidayRef: its period, where it is, its dates, kind and name) and an id for the list.
  *  The list's three writers take the line itself: holidayChange(line, …), holidayRemove(line). */
 export interface HolidayLine extends HolidayRef { id: string }
-export { holidayAdd, holidayChange, holidayCheck, holidayRemove, holidaysImport, type HolidayResult, type HolidayFail, type HolidayImportResult } from './state/store'
+export { holidayAdd, holidayChange, holidayCheck, holidayRemove, holidayStands, holidayWhere, holidaysImport, type HolidayResult, type HolidayFail, type HolidayImportResult } from './state/store'
 /* holidays by file (D1501): the sheet the Calendar window's Export sheet writes and Import sheet reads */
 export { holidaySheetRows, readHolidaySheet, type SheetRow } from './engine/holidaysheet'
 export { MAX_HOLIDAY_NAME, type HolidayDraft, type HolidayRef } from './engine'
@@ -4988,8 +4993,9 @@ let WF_SIG: readonly unknown[] = []
 const FACTS = new Map<string, WarDayFacts>()
 export function warFactsVersion(): number {
   const s = getState()
-  /* the Required rows' names too (D1193): the calendars and the war's rows name them, so a rename must move this */
-  const sig: unknown[] = [s.people, s.requirements, s.eventDefs, s.reqNames, ...s.wars]
+  /* the Required rows' names too (D1193): the calendars and the war's rows name them, so a rename must move this; and how many
+     Event rows there are, which decides whether a holiday has a row to go on (holidayCheck) */
+  const sig: unknown[] = [s.people, s.requirements, s.eventDefs, s.reqNames, s.eventRows, ...s.wars]
   if (sig.length !== WF_SIG.length || sig.some((x, i) => x !== WF_SIG[i])) {
     WF_SIG = sig
     WF_VER += 1

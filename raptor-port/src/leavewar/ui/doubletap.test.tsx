@@ -12,9 +12,11 @@ import { INPUTS } from '../../engine/inputs'
 import { initStore, lwHistInit, setRole } from '../state/store'
 import { setLwOnScreen } from '../state/screen'
 import { memoryBackend } from '../state/storage'
-import { atOneMoment } from '../testkit'
+import { atOneMoment, ownClock } from '../testkit'
 import { Matrix } from './Matrix'
 
+/* the time between two taps is the test's own, never the machine's (testkit `ownClock`) */
+const { wait } = ownClock()
 const ISNAP = JSON.stringify(INPUTS)
 const DAY = '2026-01-30'
 const picker = () => screen.queryByTestId('bid-picker')
@@ -53,7 +55,7 @@ describe('a double tap on a leave button ((d))', () => {
     placeByTap()
     tap(screen.getByTestId('cell-asics-2026-01-29'))
     expect(picker(), 'no stray window').toBeNull()
-    await act(async () => { await new Promise(r => setTimeout(r, 600)) })
+    await wait(601)
     tap(screen.getByTestId('cell-asics-2026-01-29'))
     expect(picker(), 'a tap after the moment opens as ever').toBeTruthy()
   })

@@ -197,8 +197,8 @@ export function toastAt(msg:string,at:NoteAt,kind:'blocked'|'ok'='blocked'):void
    stands, and whatever ends that, or opens under the note, starts with a press or a key of his. It had a list of its own for when to go, and on a phone
    the ✕'s question, not on the list, opened under it. Heard on the window as it comes in, before anything it opens is drawn; nothing of it is taken or
    stopped. A finger counts at its lift, and only one that went down since: a scroll ends in a cancel, and the lift of the press that raised the note is
-   that press's. `input`: what an iPhone hears spoken makes no key. A key held down is the press that raised it, still (`repeat`), till it presses
-   something else: a click no pointer made (`detail` 0). Enter held on "Keep them" goes on to press "Save", which closes the window. That very note
+   that press's. `input`: what an iPhone hears spoken makes no key. A key held down is the press that raised it, still (`repeat`), and presses nothing
+   more (ui/escape.ts). A click no pointer made (`detail` 0) ends it too: one may come with no key heard. That very note
    alone: one raised since, of the same words too, stays. The listeners go with the note, however it goes: its time, another note, a sign-out, a hush. */
 let pressOff:(()=>void)|null=null, pressEnd:(()=>void)|null=null;
 const stopHearing=()=>{ pressOff?.() };

@@ -151,16 +151,40 @@
    inside the form (leavewar/ui/RangePicker.tsx); it fills the form's width */
 .hol-cal .dcal-inline{max-width:none}
 .hol-saved{margin:10px 0 0;font-size:12.5px;font-weight:700;color:#7FDCA0}
+/* THE FORM'S MESSAGES STAND JUST ABOVE ITS BUTTONS, ALWAYS IN SIGHT (his D4741; drawn in docs/mock/2026-12-28-holiday-foot/). The buttons are stuck to the window's
+   foot and what is said hangs above them, over the form, taking no room in it: so nothing moves as it comes, goes or wraps anew, a phone turned among it. The space
+   under the dates (`.hol-gap`) is 52px, or the tallest message there has been (`--room`, set by HolidaysPanel.tsx), so the last dates can be swiped out from under it.
+   What it takes past 52px is left out of the form's own height (the margin below), so the window keeps its size: the one difference from D706.
+   WHERE IT DOES NOT FIT IT SCROLLS INSIDE ITSELF: a phone held sideways (his D4746), a form dragged low (his D4748; e2e/leavewar.spec.ts, "held sideways", "dragged low").
+   `--most`: the most that may show, worked out from `--left`, the room the form's OWN window leaves above the buttons (HolidaysPanel.tsx), never from the screen: dragged
+   low, the window is far shorter than the screen (29 Dec 26). A whole window never comes near it. The form keeps one row, 64px, while 56 are left for what is said; then
+   44, a row of dates, as long as that leaves what is said its 30, one whole line: a refusal nobody can read is none, so lower still the form gives way. The space under
+   the dates is no more than `--most` either, or a tall message from upright would leave it all blank */
+.holwin .hol-form{--most:max(30px,min(56px,calc(var(--left,1000px) - 44px)),calc(var(--left,1000px) - 64px));
+  --hold:max(52px,min(var(--room,0px),var(--most)));margin-bottom:calc(52px - var(--hold))}
+.holwin .hol-gap{height:var(--hold)}
+.holwin .hol-foot{position:sticky;bottom:0;z-index:1;background:var(--panel)}
+.holwin .hol-room{position:absolute;left:0;right:0;bottom:100%;display:flex;flex-direction:column;gap:8px;max-height:var(--most);overflow-y:auto;background:var(--panel)}
+.holwin .hol-room:not(:empty){border-top:1px solid var(--edge);padding-top:9px}
+.holwin .hol-room > *{flex:none;margin:0;overflow-wrap:anywhere}
+/* why Save did not save stands first where they do not all fit (`data-tight`, HolidaysPanel.tsx), and always on a phone held sideways (a finger, never a computer's window made low); else the published day does */
+.holwin .hol-room[data-tight] > .every-err{order:-1}
+@media (max-height:500px) and (pointer:coarse){.holwin .hol-room > .every-err{order:-1}}
 /* a holiday that waits for a leave period: what is kept, and the way to make the period */
-.hol-wait{margin:8px 0 0;padding:9px 11px;border:1px solid rgba(229,168,59,.45);border-radius:10px;background:rgba(229,168,59,.08)}
+.hol-wait{padding:9px 11px;border:1px solid rgba(229,168,59,.45);border-radius:10px;background:rgba(229,168,59,.08)}
 .hol-waiting{margin:0 0 8px;font-size:12.5px;line-height:1.4;color:var(--ink)}
 .hol-wait .abtn{width:100%;min-height:40px}
 .every-acts.three{grid-template-columns:auto 1fr auto}
 .every-acts.three .abtn{padding-left:14px;padding-right:14px}
 /* the form's buttons stay in sight at its foot: the body scrolls under them (a calendar makes the form taller than a
    short phone) */
-.holwin .win-body{padding-bottom:0}
-.holwin .hol-acts{position:sticky;bottom:0;z-index:1;margin-top:10px;padding:10px 0 12px;background:var(--panel);border-top:1px solid var(--edge)}
+/* A COMPUTER'S SCROLL BAR TAKES ROOM: it came with the amber box and pushed Save 15px to the left, the dates 4 to 6 (29 Dec 26; his D4741, nothing moves). So the
+   browser keeps the bar's room beside the form from the start, at every width of window, and the form's own margin at its right gives way to it (`--bar`, the room
+   kept: HolidaysPanel.tsx). A phone's bars float and take none: `--bar` is 0 there */
+/* no scroll anchoring: as the space under the dates first grew, the iPhone's engine shifted a form swiped to one place by 3px at a tap (walk z, 30 Dec 26; his D4741) */
+.holwin .win-body{overflow-anchor:none;padding-bottom:0;scrollbar-gutter:stable;padding-right:max(0px,calc(12px - var(--bar,0px)))}
+.holwin .hol-acts{margin-top:0;padding:10px 0 12px;border-top:1px solid var(--edge)}
+.holwin .hol-room:not(:empty) + .hol-acts{border-top-color:transparent}
 .holwin .hol-acts .abtn.danger{min-width:76px}
 /* A PHONE: the month takes the screen down to its foot — never a short box scrolled inside the page (D664); the
    window's own body scrolls as one. It starts UNDER the app's top bar (48px tall on a phone), so Undo and Redo stay in
