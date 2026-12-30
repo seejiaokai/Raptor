@@ -712,6 +712,12 @@ describe('a window closed over Approvals, its closing button tapped twice, decid
     fireEvent.keyDown(document, { key: 'Escape' }); expect(maybe('person-window')).toBeNull()
     tap(approve(), 342, 262); expect(waiting()).toBe(was - 2)
   })
+  it.each(['Enter', ' ', 'Shift', 'a'])('WHERE HIS OWN TAP CLOSED IT NO KEY ENDS THE WAIT (D4890, reading 5): "%s" between the two taps, or once the second is down, and that one decides nothing', async k => {
+    const was = await mine(), press = () => fireEvent.keyDown(document.body, { key: k })
+    tap(id('pw-close'), 340, 260); expect(maybe('person-window')).toBeNull(); await wait(100); press(); await wait(50); tap(approve(), 342, 262); expect(waiting()).toBe(was)
+    const f = finger(342, 262); f.down(approve()); press(); await wait(50); f.lift(approve()); f.click(approve()); expect(waiting()).toBe(was)
+    await wait(600); tap(approve(), 342, 262); expect(waiting()).toBe(was - 1)
+  })
   /* THE WHOLE OF THAT SPOT (his D4795: "a tap in that same spot is ignored", over Approvals): the Leave War's own top row, which stands over that page, was pressed */
   const row: [string, () => HTMLElement, () => unknown][] = [
     ['⚙', () => screen.getAllByTestId('settings-open')[0]!, () => maybe('settings-sheet')],
@@ -876,7 +882,7 @@ describe('a form of the Calendar closed by a button of its own, tapped twice, pr
     expect(id('days-month').textContent).toBe('May 2026')
   })
 
-  /* REMOVE ON SUCH A FORM, WHICH STAYS OPEN (his D4870, 31 Dec 26): the rule goes and the list closes up, so the second tap fell on a date, on the next rule's Remove come up there, or,
+  /* REMOVE ON SUCH A FORM, WHICH STAYS OPEN (his D4890, 31 Dec 26): the rule goes and the list closes up, so the second tap fell on a date, on the next rule's Remove come up there, or,
      the form scrolled to its foot, on its own Save */
   describe('Remove on an "Every…" form, tapped twice: the rule goes, the form stays, and the second tap presses nothing there', () => {
     const rules = () => getFlyPlan().rules.map(r => r.from), remove = (i = 0) => document.querySelectorAll<HTMLElement>('[data-testid^="every-remove-"]')[i]!
@@ -884,10 +890,17 @@ describe('a form of the Calendar closed by a button of its own, tapped twice, pr
       act(() => { for (const from of froms) expect(setFlyRule({ wd: 0, cls: 'nf', from }).ok).toBe(true) })
       await calendar(war); await every(); expect(rules()).toEqual(froms)
     }
-    it('a date come there: nothing at 0.15 s; the same tap at 0.65 s changes it', async () => {
-      await open(); tap(remove(), 200, 600); expect([rules(), !!maybe('win-every')]).toEqual([[], true]); const was = saved()
-      await wait(150); tap(step(), 203, 602); expect(saved(), 'the second tap of the double tap').toBe(was)
-      await wait(500); tap(step(), 203, 602); expect(saved(), 'a tap of his own').not.toBe(was)
+    it.each<[string, How]>([['a finger', 'touch'], ['a finger on his iPhone, its click a mouse\'s with the touch\'s number', 'iphone'], ['a finger, its click named for no press', 'nameless'], ['a pen', 'pen']])('a date come there, %s: nothing at 0.15 s; the same tap at 0.65 s changes it', async (_says, how) => {
+      await open(); tap(remove(), 200, 600, how); expect([rules(), !!maybe('win-every')]).toEqual([[], true]); const was = saved()
+      await wait(150); tap(step(), 203, 602, how); expect(saved(), 'the second tap of the double tap').toBe(was)
+      await wait(500); tap(step(), 203, 602, how); expect(saved(), 'a tap of his own').not.toBe(was)
+    })
+    it('…a third at 0.45 s neither, nor one that lands at 0.55 s and is held past the 0.6 s; and no key between ends the wait (D4890, reading 5)', async () => {
+      await open(); tap(remove(), 200, 600); const was = saved(); await wait(150); tap(step(), 203, 602); await wait(150); fireEvent.keyDown(document.body, { key: 'Enter' }); await wait(150); tap(step(), 203, 602)
+      expect(saved()).toBe(was); await wait(100); const f = finger(203, 602); f.down(step()); await wait(500); f.lift(step()); f.click(step()); expect(saved(), 'held').toBe(was)
+    })
+    it('another rule\'s Remove, tapped at once at its own place further down, takes that rule away: no wait for what he means', async () => {
+      await open(['2026-01-05', '2026-01-19', '2026-02-02']); tap(remove(), 200, 600); await wait(100); tap(remove(1), 200, 648); expect(rules()).toEqual(['2026-01-19'])
     })
     it('two rules on one weekday: the next one\'s Remove, come up there, takes nothing away; at 0.65 s it does', async () => {
       await open(['2026-01-05', '2026-01-19']); tap(remove(), 200, 600); expect(rules()).toEqual(['2026-01-19'])
@@ -897,7 +910,7 @@ describe('a form of the Calendar closed by a button of its own, tapped twice, pr
       const was = saved(); await wait(150); tap(step(), 200, 600); expect(saved()).toBe(was)
     })
     it.each<[string, string, () => unknown]>([['its own Save', 'every-save', () => rules().length + (maybe('win-every') ? '' : ' closed')], ['its own Cancel', 'every-cancel', () => !!maybe('win-every')],
-      ['a weekday\'s heading', 'days-wd-1', () => id('win-every').getAttribute('aria-label')], ['⚙ on the Leave War\'s page behind', 'settings-open', () => !!maybe('settings-sheet')]])('%s come there: nothing at 0.15 s; at 0.65 s it does its job', async (_name, on, says) => {
+      ['the months\' ›', 'days-next', () => id('days-month').textContent], ['a weekday\'s heading', 'days-wd-1', () => id('win-every').getAttribute('aria-label')], ['⚙ on the Leave War\'s page behind', 'settings-open', () => !!maybe('settings-sheet')]])('%s come there: nothing at 0.15 s; at 0.65 s it does its job', async (_name, on, says) => {
       await open(); tap(remove(), 200, 600); const was = says()
       await wait(150); tap(screen.getAllByTestId(on)[0]!, 203, 602); expect(says()).toEqual(was)
       await wait(500); tap(screen.getAllByTestId(on)[0]!, 203, 602); expect(says()).not.toEqual(was)

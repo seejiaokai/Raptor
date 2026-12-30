@@ -310,7 +310,7 @@ describe('the rules already made for that weekday', () => {
     act(() => { globalUndo() })
     expect(rules().length).toBe(1); expect(t(`every-remove-${id}`).getAttribute('aria-label')).toBe('Remove: No fly from Thu 5 Nov 2026')
   })
-  /* his D4870 (31 Dec 26): a finger's double tap on Remove. The rest of its cases, on a clock of the test's: leavewar/justopened.test.tsx */
+  /* his D4890 (31 Dec 26): a finger's double tap on Remove. The rest of its cases, on a clock of the test's: leavewar/justopened.test.tsx */
   it('Remove tapped twice by a finger takes the rule away and changes nothing else: one step, the form open, the date come under the finger as it was', () => {
     act(() => { setFlyRule({ wd: 3, cls: 'nf', from: '2026-11-05' }) }); openEvery(3); const before = steps()
     const tap = (el: Element, pointerId: number) => { for (const type of ['pointerdown', 'pointerup', 'click']) act(() => { el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, isPrimary: true, button: 0, clientX: 340, clientY: 600, pointerId, pointerType: 'touch', detail: type === 'click' ? 1 : 0 })) }) }

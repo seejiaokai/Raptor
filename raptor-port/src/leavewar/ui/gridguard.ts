@@ -47,7 +47,7 @@ const small = (r: DOMRect | undefined): DOMRect | null => (r && r.width <= 2 * S
    number (ui/presses.ts), its down kept from the page; its touch is left alone, so a swipe begun there scrolls. One already down as the window goes is
    refused in what stands under it (`arm`). Judged by when it BEGAN: however long it is held, it is the second half of that double tap. On the
    grid, behind every other window, only the click is stopped, as it was.
-   AND WHERE NO WINDOW GOES BUT THE VERY BUTTON HE PRESSED: Remove on an "Every…" form (his D4870, 31 Dec 26; `useGuardOnRemove`). The rule goes, the form stays and closes up, and a
+   AND WHERE NO WINDOW GOES BUT THE VERY BUTTON HE PRESSED: Remove on an "Every…" form (his D4890, 31 Dec 26; `useGuardOnRemove`). The rule goes, the form stays and closes up, and a
    date, the next rule's Remove or the form's own Save stands there: at that spot, the whole of that Remove with it, the second press presses nothing but the app's top bar */
 const PAGE = '#page-leavewar', approvalsUp = (): boolean => !!document.querySelector('.appr-page:not([hidden])')
 /* what a tap may fall on at the spot of a window closed over Approvals: the Leave War's page, and the Calendar with its forms where they stand over it */

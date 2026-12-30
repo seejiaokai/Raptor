@@ -66,7 +66,7 @@ export function EveryWeekday({ wd, from: from0, unit, onClose }: {
   /* this weekday's rules, in date order (the plan keeps its rules sorted by start). Read at every paint: this window is
      drawn by Days, which repaints on the scheduler's signal — so the list follows a Remove, an Undo, a Save */
   const mine = getFlyPlan(unit).rules.filter(r => r.wd === wd)
-  /* Remove tapped twice: the second tap presses nothing of what comes there as the list closes up (his D4870) */
+  /* Remove tapped twice: the second tap presses nothing of what comes there as the list closes up (his D4890) */
   useGuardOnRemove(mine.map(r => r.id).join(' '))
   const said = (r: FlyRule) => `${LEAD[r.cls]} · from ${sayDateYY(r.from)} · ${r.until ? 'until ' + sayDateYY(r.until) : 'no end'}`
 

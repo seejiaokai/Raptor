@@ -34,7 +34,7 @@ type Spot = { x: number; y: number; at: number }
 type Key = { button: Element; refused: boolean; what: string }
 /* a finger's or a mouse's press, as it went down: was it refused, and which question of "Approve all" was it on, if any? */
 type Landing = { refused: boolean; question: string; parted: Parted }
-/* his last Enter, Space or Escape, which alone part two taps (D4870, reading 5): every press gone down by then, less those still down, for only a finger lifted has made its tap */
+/* his last Enter, Space or Escape, which alone part two taps (D4890, reading 5): every press gone down by then, less those still down, for only a finger lifted has made its tap */
 type Parted = { by: number; held: Set<Press> }
 const PARTS = new Set(['Enter', ' ', 'Escape'])
 /* `until` on the time of day, `end` on the page's own clock: over once either says so, for a device may put its clock back, and every line then waited as long */

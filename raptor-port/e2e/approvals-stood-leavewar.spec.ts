@@ -209,10 +209,10 @@ test('Approvals: the side menu closed by two quick taps on the dark strip beside
   await page.waitForTimeout(500); await press(page, p); await expect(page.locator('.appr-line')).toHaveCount(list.length - 1)
   expect(await saved(page)).not.toBe(kept)
 })
-/* WHICH KEY MAKES THE SECOND TAP HIS OWN, AND WHEN (step 8.2; D4870, its reading 5): Enter, Space or Escape alone, once the first finger was lifted and before the second is down */
+/* WHICH KEY MAKES THE SECOND TAP HIS OWN, AND WHEN (step 8.2; D4890, its reading 5): Enter, Space or Escape alone, once the first finger was lifted and before the second is down */
 for (const [name, key, when, his] of [['Shift between them', 'Shift', 'between', false], ['Shift while the second finger is down', 'Shift', 'second down', false],
   ['Escape while the second finger is down', 'Escape', 'second down', false], ['Escape between them', 'Escape', 'between', true]] as const) {
-  test(`Approvals: the side menu closed by a tap on the dark strip, and a second tap there with ${name}: Refuse beneath ${his ? 'refuses, for that tap is his own' : 'decides nothing'} (D4795, D4870)`, async ({ page }) => {
+  test(`Approvals: the side menu closed by a tap on the dark strip, and a second tap there with ${name}: Refuse beneath ${his ? 'refuses, for that tap is his own' : 'decides nothing'} (D4795, D4890)`, async ({ page }) => {
     test.skip(!isPhone(), 'fingers, with a keyboard beside the screen')
     const p = await menuOverRefuse(page), list = await lines(page), kept = await saved(page)
     const cdp = await page.context().newCDPSession(page), t0 = Date.now()

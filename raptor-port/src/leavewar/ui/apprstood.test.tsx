@@ -5,7 +5,7 @@
    moved the line: has it stood where it now stands on the screen, for the split second, before the press began? Only his own scroll does not move it.
    jsdom lays nothing out, so the lines are given a place: 60 apart from 120 down, less what the list's box is scrolled, plus `shift` (something above
    them grown, drawn by nobody here). One clock of the test's own moves the time of day and the page's together; every press carries when it was MADE. */
-import { useSyncExternalStore } from 'react'
+import { useRef, useSyncExternalStore } from 'react'
 import { act, cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { signInAs, useMsqWorld } from '../../test-support/msq-world'
@@ -18,6 +18,7 @@ import { setPage } from '../../state/view'
 import { clearCells, recordsAt, setCell, setRequestWords } from '../state/store'
 import { setLwOnScreen } from '../state/screen'
 import { ApprovalsPage, SlimBar } from './ApprovalsPage'
+import { useListMotion } from './apprmotion'
 import { apprMode, setApprMode, subscribeLwNav } from './lwnav'
 
 vi.setConfig({ testTimeout: 30000 })
@@ -355,6 +356,10 @@ describe('a press belongs to the question of "Approve all" it began on', () => {
     if (key(all(), ' ')) { go(80); keyClick(all()) }
     expect(lines()).toHaveLength(0)
   })
+  it('…nor where the keys changed the list under it and asked again: let go, it approves nothing of the new list', () => {
+    const was = asking(), f = finger(500, 'mouse'); f.down(all()); go(100); const july = id('appr-m-2026-07'); if (key(july, 'Enter')) keyClick(july); expect(asks()).toBe(false)
+    go(100); byKey('Enter'); expect(asks()).toBe(true); go(900); f.up(all()); f.click(all()); expect([asks(), now()]).toEqual([true, was])
+  })
   it('a click whose landing the page never heard is judged as ever: it asks, and the next approves', () => {
     open(); go(1000); const click = () => send(all(), at(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: 200, clientY: 500 }), t))
     click(); expect(asks()).toBe(true); go(1100); click(); expect(lines()).toHaveLength(0)
@@ -428,6 +433,19 @@ describe('as the calendar of "Pick dates…" goes, by anything, every line waits
   })
 })
 
+/* (no press of his leaves "Approve all" asking as the calendar goes, since D4416; were it to, it has not stood either: asked of the lines' guard by itself) */
+const ALL = { kind: 'all' }, nothing = () => {}
+function Asking({ picking, hit }: { picking: boolean; hit: () => void }) {
+  const page = useRef<HTMLElement>(null)
+  useListMotion(page, true, 'p', ALL, picking, nothing)
+  return <section ref={page} className="appr-page"><button className="appr-all armed" data-testid="asking" data-what="1" onClick={hit}>Approve 3</button></section>
+}
+it('"Approve all" still asking as the calendar goes ignores a tap 0.15 s later; one at 0.6 s is his', () => {
+  const hit = vi.fn(), page = render(<Asking picking hit={hit} />); go(1000); tap(id('asking')); expect(hit).toHaveBeenCalledTimes(1); go(1000)
+  page.rerender(<Asking picking={false} hit={hit} />); go(150); tap(id('asking')); expect(hit).toHaveBeenCalledTimes(1)
+  go(450); tap(id('asking')); expect(hit).toHaveBeenCalledTimes(2)
+})
+
 /* "Approve all" FORGETS ITS FIRST TAP AT ANY PRESS ELSEWHERE (his D4416, that one button; D4799): asked, the calendar opened and closed, and one more tap approved everything */
 describe('"Approve all" asking stops asking at a press anywhere else', () => {
   const all = () => id('appr-approve-all'), asks = () => all().classList.contains('armed')
@@ -463,6 +481,12 @@ describe('"Approve all" asking stops asking at a press anywhere else', () => {
     open(); go(100); const was = now(); tap(all(), t, 500); expect(asks()).toBe(true); go(100)
     expect(key(dates(), k), 'the premise: refused, so the browser makes no click of it').toBe(false); expect([asks(), apprMode()]).toEqual([false, 'page'])
     go(1000); if (key(all(), k)) keyClick(all()); expect([asks(), now()]).toEqual([true, was])
+  })
+  it('…nor does it ask after a key on the line\'s Approve or Refuse, which ignores it', () => {
+    open(); go(1000); const was = now()
+    const on: [string, () => HTMLElement][] = [['Approve', () => approve(0)], ['Refuse', () => within(lines()[0]!).getByTestId('appr-refuse')]]
+    for (const [what, button] of on) for (const k of ['Enter', ' ']) { shift += 44; tap(all(), t, 500); expect(asks()).toBe(true); expect(key(button(), k), what).toBe(false); expect(asks(), what).toBe(false); go(1000) }
+    expect(now()).toEqual(was)
   })
   it('…but Tab, a held key\'s repeat on those dates and a second press on "Approve all" itself made too soon take nothing back: it still asks, and the next press approves', () => {
     open(); go(100); tap(all(), t, 500); go(100)
@@ -523,7 +547,7 @@ describe('a second tap where the first pressed something else decides nothing', 
     open(); go(1000); const was = now(); mouse(something(), 140, 1); go(200); mouse(approve(0), 140, 2); expect(now()).toEqual(was)
     go(1000); mouse(something(), 140, 1); go(200); mouse(approve(0), 140, 1); expect(lines()).toHaveLength(2)
   })
-  /* WHICH KEY PARTS TWO TAPS, AND WHEN (31 Dec 26, two readers; his D4795 as D4870's reading 5 puts it): the last key was read as the second tap's click was heard, whatever key it
+  /* WHICH KEY PARTS TWO TAPS, AND WHEN (31 Dec 26, two readers; his D4795 as D4890's reading 5 puts it): the last key was read as the second tap's click was heard, whatever key it
      was, so Shift pressed with the second finger already down let that tap refuse the leave beneath the side menu */
   for (const k of ['Enter', ' ', 'Escape']) it(`${k === ' ' ? 'Space' : k} pressed between the two, the first finger lifted: the tap after it is his at once, the first one's click heard late too`, () => {
     open(); go(1000); tap(something(), t, 140); go(100); key(document.body, k); go(50); tap(approve(0), t, 140); expect(lines()).toHaveLength(2); go(2000)
@@ -533,6 +557,14 @@ describe('a second tap where the first pressed something else decides nothing', 
   for (const k of ['Shift', 'Control', 'Alt', 'a', 'Tab', 'ArrowDown']) it(`${k} between the two does not: the second decides nothing`, () => {
     open(); go(1000); const was = now(); tap(something(), t, 140); go(100); key(document.body, k); go(50); tap(approve(0), t, 140); expect(now()).toEqual(was)
     go(600); tap(approve(0), t, 140); expect(lines(), 'later it is his').toHaveLength(2)
+  })
+  it('Shift pressed before, between and during the two taps, all three: the second decides nothing', () => {
+    open(); go(1000); const was = now(), on = approve(0); key(document.body, 'Shift'); go(30); tap(something(), t, 140); go(100); key(document.body, 'Shift'); go(50)
+    const f = finger(140); f.down(on); go(30); key(document.body, 'Shift'); go(60); f.up(on); f.click(on); expect(now()).toEqual(was)
+  })
+  it('a mouse\'s double click there: Shift between its two presses frees nothing, Enter does', () => {
+    open(); go(1000); const was = now(); mouse(something(), 140, 1); go(80); key(document.body, 'Shift'); go(80); mouse(approve(0), 140, 2); expect(now()).toEqual(was)
+    go(1000); mouse(something(), 140, 1); go(80); key(document.body, 'Enter'); go(80); mouse(approve(0), 140, 2); expect(lines()).toHaveLength(2)
   })
   for (const k of ['Shift', 'Enter', ' ', 'Escape']) it(`${k === ' ' ? 'Space' : k} once the second finger is down changes nothing: that tap decides nothing`, () => {
     open(); go(1000); const was = now(); tap(something(), t, 140); go(200)

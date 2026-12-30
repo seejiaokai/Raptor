@@ -889,7 +889,7 @@ test.describe('what is kept after a second quick tap', () => {
     expect(await days(), 'kept: that one alone').toEqual(left)
   })
 
-  /* REMOVE ON SUCH A FORM, WHICH STAYS OPEN (his D4870): the rule goes, the list closes up, and the date behind it stood under the second tap. On a wide touch screen the
+  /* REMOVE ON SUCH A FORM, WHICH STAYS OPEN (his D4890): the rule goes, the list closes up, and the date behind it stood under the second tap. On a wide touch screen the
      form lies over the Calendar's first columns */
   const everyMonday = async (page: Page, height: number) => {
     await page.setViewportSize({ width: 1180, height }); await page.waitForTimeout(600)
@@ -899,7 +899,7 @@ test.describe('what is kept after a second quick tap', () => {
   }
   /** each day of the month as the Calendar says it: which of its three buttons is lit */
   const lit = (page: Page) => page.locator('[data-testid^="days-cell-"]').evaluateAll(all => all.map(c => c.getAttribute('data-testid') + ' ' + [...c.querySelectorAll('button')].map(b => b.getAttribute('aria-pressed') === 'true' ? '1' : '0').join('')))
-  for (const gap of [150, 300, 450]) test(`the Calendar's "Every Monday", its Remove tapped twice ${gap} ms apart: the rule goes, the form stays, and the date beneath is not changed (D4870)`, async ({ page }) => {
+  for (const gap of [150, 300, 450]) test(`the Calendar's "Every Monday", its Remove tapped twice ${gap} ms apart: the rule goes, the form stays, and the date beneath is not changed (D4890)`, async ({ page }) => {
     await everyMonday(page, 820)
     const DATE = '[data-testid^="days-d-"], [data-testid^="days-n-"], [data-testid^="days-nf-"]'
     /* a point of the button with a date's own button beneath it, one that is not lit */
@@ -925,7 +925,7 @@ test.describe('what is kept after a second quick tap', () => {
     await page.locator(T('settings-open')).first().tap(); await fingerTap(page.locator(T('settings-days'))); await expect(page.locator(T('days-month'))).toHaveText(month!)
     expect(await lit(page), 'as saved: that one date alone').toEqual(left)
   })
-  test('…scrolled to its foot, so that its own Save comes where Remove stood: tapped twice, no rule is made and the form stays open; Save a moment later is his (D4870)', async ({ page }) => {
+  test('…scrolled to its foot, so that its own Save comes where Remove stood: tapped twice, no rule is made and the form stays open; Save a moment later is his (D4890)', async ({ page }) => {
     await everyMonday(page, 420)
     /* (the form scrolls inside itself; the room it has over must be more than the list of rules is high) */
     const p = await page.locator('[data-testid^="every-remove-"]').evaluate(el => {
