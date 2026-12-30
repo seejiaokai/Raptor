@@ -498,7 +498,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     <Sheet testid="event-sheet" label="Edit event" onClose={onClose} count={count}>
       <div className="bidsheet-hd">
         <span className="who">{fresh ? 'NEW EVENT' : `EVENT ${line + 1}`}</span>
-        <span className="dt">{scope === 'range' && range ? shortSpan(range.from, range.to) : fresh ? '' : shortSpan(date, date)}</span>
+        <span className={scope === 'range' ? 'dt evdt' : 'dt'}><span>{scope === 'range' && range ? shortSpan(range.from, range.to) : fresh ? '' : shortSpan(date, date)}</span></span>
         <button className="evtypes-open" data-testid="event-edit-types" onClick={() => setView('types')}>
           Edit presets
         </button>

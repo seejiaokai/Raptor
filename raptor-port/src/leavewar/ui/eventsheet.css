@@ -301,6 +301,11 @@
   /* the iPhone's engine shifted a form swiped to one place as the space under its dates grew (30 Dec 26) */
   overflow-anchor: none;
 }
+/* with the calendar up the title keeps the room its longest dates take: on wide letters two dates took a second line and slid every date 15px under the
+   finger picking them (30 Dec 26, seen on GitHub's machines; an iPhone's letters are wider than a PC's too). Nothing shows of it, and where one line fits, one it is */
+.bidsheet-hd .evdt { display: inline-grid; }
+.bidsheet-hd .evdt > span, .bidsheet-hd .evdt::after { grid-area: 1 / 1; }
+.bidsheet-hd .evdt::after { content: '28 Nov 26 – 28 Nov 26'; visibility: hidden; }
 /* a box or a date the keys reach is brought clear of the title strip and of the foot; asked of what slides, never of the window: asked of the window, the
    keys on Save, which is the foot, slid the window to its end */
 .bidsheet .evform :is(button, input) { scroll-margin: 48px 0 var(--foot, 60px); }
@@ -340,8 +345,7 @@
   flex-direction: column;
   gap: 8px;
   max-height: var(--most);
-  overflow-y: auto;
-  overscroll-behavior: contain;
+  overflow-y: auto;   /* and no `overscroll-behavior`: a swipe begun on the words must slide the form under them (his D4747, "until he swipes up") */
   box-sizing: border-box;
   padding: 0 var(--side) 0 12px;
 }

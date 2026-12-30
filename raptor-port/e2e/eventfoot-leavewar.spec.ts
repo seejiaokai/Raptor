@@ -10,6 +10,16 @@ const tidOf = (page: Page) => (id: string) => page.locator(`[data-testid="${id}"
 const press = (l: Locator) => (isPhone() ? l.tap() : l.click())
 const WIN = 'event-sheet', PH = 'event-quick-0', TUE = 'event-day-2026-01-13', WED = 'event-day-2026-01-14'
 const ONE = 'Tue 13 Jan is already published. Publish it again so the crew earn OIL.'
+/* WIDE LETTERS ON DEMAND, as leavewar.spec.ts has them: LW_WIDE_LETTERS=1 draws every page in Verdana, as wide as GitHub's Linux machines draw this app and
+   nearer his iPhone. Their width took the words to a third line, which slid the dates (30 Dec 26, GitHub's first run) */
+if (process.env.LW_WIDE_LETTERS) {
+  test.beforeEach(async ({ page }) => {
+    await page.addInitScript(() => {
+      const add = () => document.head.appendChild(Object.assign(document.createElement('style'), { textContent: '*, *::before, *::after { font-family: Verdana, "DejaVu Sans", sans-serif !important }' }))
+      if (document.head) add(); else document.addEventListener('DOMContentLoaded', add)
+    })
+  })
+}
 /* the window opened, and left to stand before its first press, as a person leaves it: one just opened is to ignore a finger's tap for about half a second (his D4790) */
 const opens = async (page: Page, by: Locator) => { await press(by); await expect(page.locator(`[data-testid="${WIN}"]`)).toBeVisible(); await page.waitForTimeout(650) }
 
@@ -184,6 +194,44 @@ test('a phone\'s keys up: Save and the words just above them, the box typed in i
   await tid('event-text').evaluate(e => e.scrollIntoView({ block: 'nearest' }))   // as the phone itself does for the box its keys are for
   expect(await seen(page, ['event-text']), 'on its side').toEqual(all(['event-text']))
   expect(await reached(page, 'event-apply')).toBe('event-apply: reached')
+})
+
+/* the designers' two finds in the code (30 Dec 26), each seen to fail first */
+test('"Not saved" up, which holds the window shorter: the calendar put away again, Save is still at its foot', async ({ page }) => {
+  await page.setViewportSize(isPhone() ? { width: 402, height: 700 } : { width: 1536, height: 600 })
+  await ready(page)
+  const tid = tidOf(page)
+  /* storage refuses, as save-note.spec.ts makes it, and a change is made */
+  await page.evaluate(() => { Storage.prototype.setItem = () => { throw new DOMException('test: forced', 'QuotaExceededError') } })
+  await opens(page, tid('event-0-2026-01-27')); await press(tid(PH)); await press(tid('event-apply'))
+  await expect(page.locator('.savestat.failed')).toContainText('Not saved')
+  await opens(page, tid('event-0-2026-01-20')); await press(tid(PH))
+  /* from Save's foot to the window's: the buttons' own margin and the window's edge */
+  const under = () => page.evaluate(id => Math.round(document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect().bottom - document.querySelector('[data-testid="event-apply"]')!.getBoundingClientRect().bottom), WIN)
+  const was = await under(), at = await tops(page, ['event-apply'])
+  for (const id of ['event-scope-range', 'event-scope-day', 'event-scope-range', 'event-scope-day']) {
+    await press(tid(id))
+    await expect.poll(under, { message: id }).toBe(was)
+    expect(moved(at, await tops(page, ['event-apply'])), id).toEqual([0])
+  }
+})
+
+test('a swipe, or a wheel, begun on the green words slides the form under them, and picks and saves nothing', async ({ page }) => {
+  await page.setViewportSize(isPhone() ? { width: 402, height: 700 } : { width: 1536, height: 600 })
+  await ready(page)
+  const tid = tidOf(page)
+  await opens(page, tid('event-0-2026-01-20')); await press(tid(PH)); await press(tid('event-scope-range')); await press(tid(TUE))
+  await expect(tid('event-outofdate')).toHaveText(ONE)
+  await swipeTo(page, 0)
+  const b = (await tid('event-outofdate').boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2
+  if (isPhone()) {
+    const cdp = await page.context().newCDPSession(page), touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', at: { x: number; y: number }[]) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: at })
+    await touch('touchStart', [{ x, y }])
+    for (let k = 1; k <= 12; k++) await touch('touchMove', [{ x, y: y - 10 * k }])
+    await touch('touchEnd', [])
+  } else { await page.mouse.move(x, y); await page.mouse.wheel(0, 120) }
+  await expect.poll(() => page.evaluate(id => document.querySelector(`[data-testid="${id}"]`)!.scrollTop, WIN)).toBeGreaterThan(60)
+  await expect(tid('event-outofdate'), 'the same day picked, the window still open').toHaveText(ONE)
 })
 
 test('the keyboard: Tab on to Save slides nothing; back up, each box it reaches is clear of the foot and the title strip', async ({ page }) => {
