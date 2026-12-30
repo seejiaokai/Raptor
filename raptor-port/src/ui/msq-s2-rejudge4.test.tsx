@@ -424,7 +424,8 @@ describe('§19 — the archived man\'s row: its copy, field by field', () => {
     expect(stored(PID.osprey, ACCT.osprey), 'nothing of his was written').toBe(was)
     closedWithNote(p, PID.osprey)
   })
-  /* (the list drawn alone, with no arrow: in the app an Undo of a callsign goes to Quals, and one box typed goes quietly with the page — D3349) */
+  /* (the list drawn alone, with no arrow: in the app the Undo of an archived man's name lands here, at his row, since 29 Dec 26, and its own
+     receipt says a third name typed was lost — undo-lands-on-man.test.tsx) */
   it('his callsign through the signed-in admin\'s own Undo and Redo (a rename made on Quals\' door before he was archived is no step here — the rename is made on his archived row, then taken back from the top bar)', async () => {
     signInAs('kestrel')
     expect(archivePerson(PID.osprey).bad).toBeFalsy()
