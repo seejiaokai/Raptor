@@ -1,0 +1,12 @@
+[
+  {"n":1,"name":"one look only: a title that sticks late ends over the date","file":"src/ui/sight.ts","find":"look < 3 && !seen(el); look++","put":"look < 1 && !seen(el); look++","tests":["src/ui/sight.test.ts"]},
+  {"n":2,"name":"a look that moved nothing no longer ends it: a tall list is written to again and again","file":"src/ui/sight.ts","find":"    if (Math.abs(el.getBoundingClientRect().top - was) < .5) return\n","put":"","tests":["src/ui/sight.test.ts"]},
+  {"n":3,"name":"what is in sight already is moved all the same","file":"src/ui/sight.ts","find":"look < 3 && !seen(el); look++","put":"look < 3; look++","tests":["src/ui/sight.test.ts"]},
+  {"n":4,"name":"a thing in a pinned row is scrolled for","file":"src/ui/sight.ts","find":"  if (inPinned(el)) return\n","put":"","tests":["src/ui/sight.test.ts"]},
+  {"n":5,"name":"the room is what the box declares, not what lies there","file":"src/ui/sight.ts","find":"sc instanceof HTMLElement ? openFoot(sc, r.left + r.width / 2, top, s.foot) : Math.min(s.foot, window.innerHeight)","put":"Math.min(s.foot, window.innerHeight)","tests":["src/ui/sight.test.ts"]},
+  {"n":6,"name":"a calendar's tall stop is shown by its top, not its middle","file":"src/ui/sight.ts","find":"      if (el.closest('.dcal')) a = (a + b - h) / 2\n","put":"","tests":["src/ui/sight.test.ts"]},
+  {"n":7,"name":"nothing is brought down from under the title","file":"src/ui/sight.ts","find":"a < top ? a - top - gap : b > foot","put":"b > foot","tests":["src/ui/sight.test.ts"]},
+  {"n":8,"name":"nothing is brought up from behind the buttons","file":"src/ui/sight.ts","find":"b > foot ? b - foot + gap : 0","put":"0","tests":["src/ui/sight.test.ts"]},
+  {"n":9,"name":"only the box is moved, never the page after it","file":"src/ui/sight.ts","find":"    else if (dy) window.scrollBy({ top: dy, behavior: 'instant' as ScrollBehavior })\n","put":"","tests":["src/ui/sight.test.ts"]},
+  {"n":10,"name":"Option+Tab is not followed","file":"src/ui/sight.ts","find":"e.key !== 'Tab' || e.ctrlKey","put":"e.key !== 'Tab' || e.ctrlKey || e.altKey","tests":["src/ui/sight.test.ts"]}
+]

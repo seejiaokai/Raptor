@@ -1,0 +1,17 @@
+{
+ "spec": "e2e/calendar-keys.spec.ts",
+ "grep": ".",
+ "port": 4600,
+ "breaks": [
+  {"n":1,"name":"the arrows: the date they go to is not brought into sight","file":"src/ui/DateCal.tsx","find":"want.current = null; el.focus({ preventScroll: true }); showCursor(el) }","put":"want.current = null; el.focus({ preventScroll: true }) }"},
+  {"n":2,"name":"into the lists and back: not brought into sight","file":"src/ui/DateCal.tsx","find":"    if (el) { el.focus({ preventScroll: true }); showCursor(el) }","put":"    if (el) { el.focus({ preventScroll: true }) }"},
+  {"n":3,"name":"Escape to the title: not brought into sight","file":"src/ui/DateCal.tsx","find":"title.focus({ preventScroll: true }); showCursor(title)","put":"title.focus({ preventScroll: true })"},
+  {"n":4,"name":"a list's own arrows: the band is not brought into sight","file":"src/ui/DateCal.tsx","find":"    if (ref.current) showCursor(ref.current)\n","put":""},
+  {"n":5,"name":"Tab is not followed","file":"src/ui/DateCal.tsx","find":"(root.current ? followTab(root.current) : undefined)","put":"undefined"},
+  {"n":6,"name":"a held arrow goes on while a date is pressed","file":"src/ui/DateCal.tsx","find":" onKeyDownCapture={heldUnderPress}","put":""},
+  {"n":7,"name":"a date box opened by a key: its date is not brought into sight","file":"src/ui/DateBox.tsx","find":"if (box && pressedByKeys(box)) showCursor(to)","put":"void pressedByKeys"},
+  {"n":8,"name":"a date box opened by the mouse is scrolled too","file":"src/ui/DateBox.tsx","find":"if (box && pressedByKeys(box)) showCursor(to)","put":"if (box) { void pressedByKeys; showCursor(to) }"},
+  {"n":9,"name":"one look only: the two Leave War windows whose title sticks late","file":"src/ui/sight.ts","find":"look < 3 && !seen(el); look++","put":"look < 1 && !seen(el); look++"},
+  {"n":10,"name":"what lies over the form is not looked for: the note with Undo","file":"src/ui/sight.ts","find":"sc instanceof HTMLElement ? openFoot(sc, r.left + r.width / 2, top, s.foot) : Math.min(s.foot, window.innerHeight)","put":"Math.min(s.foot, window.innerHeight)"}
+ ]
+}
