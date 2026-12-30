@@ -30,7 +30,7 @@ import { memoryBackend } from './state/storage'
 import { elevenCounters, ownClock } from './testkit'
 import { LeaveWarPage } from './LeaveWarPage'
 import { pendingCount } from './approvals'
-import { openDays, openRequestDocs } from './sync'
+import { flyMonth, openDays, openRequestDocs } from './sync'
 import { Topbar } from './ui/Chrome'
 import { closeDayPanel, openDayPanel } from './ui/daypanelopen'
 import { lwEscCloses } from './ui/lwescape'
@@ -662,6 +662,7 @@ describe('a window closed over Approvals, its closing button tapped twice, decid
     ['the OIL tracker', () => act(() => askLw({ kind: 'oil' })), T('oil-sheet'), 'oil-close'],
     ['New period', () => { fireEvent.change(id('war-picker'), { target: { value: '\u0000new' } }) }, T('war-sheet'), 'war-cancel'],
     ['the Calendar', () => act(() => openDays('2026-01-12')), T('win-days'), 'win-days-x'],
+    ['the Calendar\'s "Every Monday", its Cancel', () => { act(() => openDays('2026-01-12')); fireEvent.click(id('days-wd-0')) }, T('win-every'), 'every-cancel'],
     ['the day panel', () => act(() => openDayPanel('2026-01-12')), T('win-lwday'), 'win-lwday-x'],
     ['the document viewer, its ✕', papers, viewer, '#docViewClose'],
     ['the document viewer, its Close', papers, viewer, '#docViewDone'],
@@ -717,5 +718,56 @@ describe('a window closed over Approvals, its closing button tapped twice, decid
     tap(approve(), 342, 262); tap(id('appr-m-2026-01'), 342, 262)
     expect([waiting(), id('appr-m-2026-01').getAttribute('aria-pressed')]).toEqual([was, 'false'])
     await wait(600); tap(approve(), 342, 262); expect(waiting()).toBe(was - 1)
+  })
+})
+
+/* ONE OF THE CALENDAR'S OWN FORMS CLOSED BY ITS OWN BUTTON, TAPPED TWICE (the same walk, 3 of 3 on this build and the live one): "Every Monday", Cancel twice, and 29
+   Dec beneath it turned from day to night flying, saved. His D4791 read for the forms: the second tap does nothing */
+describe('a form of the Calendar closed by a button of its own, tapped twice, presses nothing of the Calendar beneath it (D4791)', () => {
+  const narrow = () => vi.stubGlobal('matchMedia', (q: string) => ({ matches: /max-width: ?(820|1509|700)px/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} }))
+  const D = '2026-01-06', saved = () => flyMonth(2026, 1)[D]!.cls
+  const calendar = async (war = true) => {
+    narrow(); render(<>{war && <section id="page-leavewar" className="page on"><LeaveWarPage /></section>}<DaysWindow /></>)
+    act(() => openDays('2026-01-12')); expect(id('win-days')).toBeTruthy(); await wait(700)
+  }
+  const every = async () => { fireEvent.click(id('days-wd-0')); expect(id('win-every')).toBeTruthy(); await wait(700) }
+  const step = () => id(`days-step-${D}`)
+  it.each([['Cancel', 'every-cancel'], ['its ✕', 'win-every-x'], ['Save', 'every-save']])('"Every Monday", %s: nothing at 0.15 s; the same tap at 0.65 s changes the date', async (_name, press) => {
+    await calendar(); await every()
+    tap(id(press), 200, 600); expect(maybe('win-every')).toBeNull()
+    const was = saved()
+    await wait(150)
+    tap(step(), 203, 602); expect(saved(), 'the second tap of the double tap').toBe(was)
+    await wait(500)
+    tap(step(), 203, 602); expect(saved(), 'a tap of his own').not.toBe(was)
+  })
+  it.each([['Cancel', 'hol-cancel'], ['its ✕', 'win-holiday-x']])('the holiday form, %s: "+ Add" beneath opens no other form; the same tap at 0.65 s does', async (_name, press) => {
+    await calendar(); fireEvent.click(id('days-tab-holidays')); fireEvent.click(id('hol-add')); expect(id('win-holiday')).toBeTruthy(); await wait(700)
+    tap(id(press), 200, 600); expect(maybe('win-holiday')).toBeNull(); await wait(150)
+    tap(id('hol-add'), 203, 602); expect(maybe('win-holiday')).toBeNull(); await wait(500)
+    tap(id('hol-add'), 203, 602); expect(maybe('win-holiday')).toBeTruthy()
+  })
+  it('…nor with the second finger down on Cancel before the page hears the first tap\'s click; nor where the Leave War was never drawn, the Calendar opened from another page', async () => {
+    await calendar(); await every()
+    const x = id('every-cancel'), one = finger(200, 600), two = finger(203, 602), was = saved()
+    one.down(x); one.lift(x); pass(120); two.down(x); two.lift(x); pass(500); one.click(x); expect(maybe('win-every')).toBeNull()
+    two.click(step()); expect(saved()).toBe(was)
+    cleanup(); act(() => setDaysWin(null)); await calendar(false); await every()
+    tap(id('every-cancel'), 200, 600); await wait(150); tap(step(), 203, 602); expect(saved()).toBe(was)
+    await wait(500); tap(step(), 203, 602); expect(saved()).not.toBe(was)
+  })
+  it('WHAT HE MEANS: a date elsewhere at once, a mouse\'s single click, a date after Escape, and the months stepped quickly', async () => {
+    await calendar(); await every()
+    let was = saved()
+    tap(id('every-cancel'), 200, 600); await wait(150)
+    tap(step(), 200, 400); expect(saved(), 'elsewhere').not.toBe(was); was = saved()
+    await wait(700); await every()
+    tap(id('every-cancel'), 200, 600, 'mouse'); pass(150)
+    const two = finger(200, 600, 'mouse'); two.down(step()); two.lift(step()); two.click(step(), 2); expect(saved(), 'a double click\'s second half').toBe(was)
+    pass(50); tap(step(), 200, 600, 'mouse'); expect(saved(), 'a single click').not.toBe(was); was = saved()
+    await wait(700); await every(); tap(id('win-every'), 200, 600); fireEvent.keyDown(document, { key: 'Escape' }); expect(maybe('win-every')).toBeNull()
+    tap(step(), 200, 600); expect(saved(), 'after a key').not.toBe(was)
+    for (let i = 0; i < 4; i++) { tap(id('days-next'), 300, 200); await wait(120) }
+    expect(id('days-month').textContent).toBe('May 2026')
   })
 })

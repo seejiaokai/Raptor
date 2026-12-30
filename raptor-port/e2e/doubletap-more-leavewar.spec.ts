@@ -679,4 +679,35 @@ test.describe('what is kept after a second quick tap', () => {
     await again(page); await approvals(page); await page.locator(T('appr-elsewhere')).first().tap(); await expect(period).toHaveValue(there)
     expect(await lines(page), 'kept: that one alone').toEqual(left)
   })
+
+  /* the date that lies under the form's button, whichever it is */
+  for (const gap of [150, 300, 450]) test(`the Calendar's "Every Monday", its Cancel tapped twice ${gap} ms apart: the date beneath it is not changed (D4791)`, async ({ page }) => {
+    await page.locator(T('settings-open')).first().tap()
+    await fingerTap(page.locator(T('settings-days')))
+    await expect(page.locator(T('win-days'))).toBeVisible()
+    const days = () => page.locator('[data-testid^="days-step-"]').evaluateAll(all => all.map(b => `${b.getAttribute('data-testid')} ${b.getAttribute('data-cls')}`))
+    const was = await days(); expect(was.length).toBeGreaterThan(20)
+    await fingerTap(page.locator(T('days-wd-0')))
+    await expect(page.locator(T('win-every'))).toBeVisible()
+    /* a point of the button with a date's own button beneath it */
+    const p = await page.locator(T('every-cancel')).evaluate(el => {
+      const r = el.getBoundingClientRect()
+      for (let x = r.left + 4; x < r.right - 4; x += 4) for (let y = r.top + 4; y < r.bottom - 4; y += 4) if (document.elementsFromPoint(x, y).some(e => e.closest('[data-testid^="days-step-"]'))) return { x, y }
+      return null
+    })
+    expect(p, 'the premise: a date under Cancel').not.toBeNull()
+    await fingerDoubleTap(page, p!, T('win-every'), gap)
+    await page.waitForTimeout(500)
+    expect((await tapTrace(page)).heard.filter(h => h.what === 'pointerdown').length, 'both taps heard').toBe(2)
+    await expect(page.locator(T('win-every'))).toHaveCount(0)
+    expect(await at(page, p!, '[data-testid^="days-step-"]'), 'the date stands under the finger now').toBe(true)
+    expect(await days(), 'no date changed').toEqual(was)
+    await afterTheMoment(page)
+    await page.touchscreen.tap(p!.x, p!.y)
+    await expect.poll(async () => (await days()).filter((d, i) => d !== was[i]).length, { message: 'a later tap there is his own' }).toBe(1)
+    const left = await days(), month = await page.locator(T('days-month')).textContent()
+    await again(page)
+    await page.locator(T('settings-open')).first().tap(); await fingerTap(page.locator(T('settings-days'))); await expect(page.locator(T('days-month'))).toHaveText(month!)
+    expect(await days(), 'kept: that one alone').toEqual(left)
+  })
 })

@@ -18,8 +18,9 @@ import { keysDown } from '../../ui/sheetfocus'
 /* WHERE A PRESS COUNTS AS INSIDE A WINDOW: every Leave War window is a `.bidsheet` (Sheet.tsx — the Required panel and rename form, New period and Open
    for bidding among them); the event box is its own small box (`.evpeek`); the day panel the app's movable window (`.lwday`); the Required number pad
    (`.flypad`); the under-manned days list (`.umlist`); the move banners (`.mv-banner`); the slim "Back to Approvals" bar (`.appr-slim`) and the
-   scheduler's Calendar window, opened from ⚙ (`.dayswin`) — the two blind reads of 15 Nov 26. */
-const WINDOW_PRESS = '.bidsheet, .evpeek, .lwday, .flypad, .umlist, .mv-banner, .appr-slim, .dayswin'
+   scheduler's Calendar window, opened from ⚙ (`.dayswin`) — the two blind reads of 15 Nov 26 — with its own two forms, "Every <weekday>" and a
+   holiday's (`.everywin`). */
+const WINDOW_PRESS = '.bidsheet, .evpeek, .lwday, .flypad, .umlist, .mv-banner, .appr-slim, .dayswin, .everywin'
 const SECOND_MS = 600, SHOW_MS = 450, SECOND_PX = 32
 /* WHAT ELSE A SECOND TAP NEVER PRESSES, BESIDE THE GRID: what stands under one window's closing button. One line a window: [the window, what may
    lie under its ✕]. THE CALENDAR'S (his D4791, 29 Dec 26: on a phone a quick double tap on that ✕ closed the Calendar and opened Settings, for ⚙ stands
@@ -31,6 +32,8 @@ const SECOND_MS = 600, SHOW_MS = 450, SECOND_PX = 32
    AFTER ANY OF THEM, ANYTHING OF THE APPROVALS PAGE (chat 666's walk, 30 Dec 26: MY LEAVE over Approvals, a line's Refuse under the window's ✕, tapped
    twice, and that leave was refused). A second tap there is no more his than the one his D4036 names, and it decides a leave. Of that page alone: the
    grid's page, and the Leave War's top row that stands over both, are as they were.
+   AFTER ONE OF THE CALENDAR'S OWN FORMS, ANYTHING OF THE CALENDAR TOO (the same walk: "Every Monday", its Cancel tapped twice, and 29 Dec beneath it turned
+   to night flying, saved): D4791's "the second tap does nothing", of the window it came from.
    AND THE PRESS, NOT ITS CLICK ALONE (a reader's find, 30 Dec 26; seen in Chromium): "does nothing" is more than the click. A browser's own mouse press, just
    before that click, gives a box the keys: over Balances the caret stood in a figure's box, on a phone with the keyboard up and the page moved; and held 0.2 s
    over the grid, that press began a pick of days. So under a window with a line here the second press is refused WHOLE as it lands (`secondPress`), by its own
@@ -38,7 +41,7 @@ const SECOND_MS = 600, SHOW_MS = 450, SECOND_PX = 32
    refused in what stands under it (`arm`). Judged by when it BEGAN: however long it is held, it is the second half of that double tap. On the
    grid, behind every other window, only the click is stopped, as it was */
 const APPROVALS = '.appr-page'
-const UNDER: readonly (readonly [window: string, under: string])[] = [['.dayswin', '#page-leavewar'], [WINDOW_PRESS, APPROVALS]]
+const UNDER: readonly (readonly [window: string, under: string])[] = [['.dayswin', '#page-leavewar'], ['.everywin', `.dayswin, ${APPROVALS}`], [WINDOW_PRESS, APPROVALS]]
 const underOf = (box: Element | undefined): string | null => (box && UNDER.find(([w]) => box.matches(w))?.[1]) ?? null
 
 /* THE LAST CLICK HE MADE IN EACH WINDOW, press and click both inside it: what may be found to have closed it. `keys`: how many keys had gone down by then.
@@ -95,9 +98,12 @@ function stops(e: MouseEvent, on: Element): boolean {
   if (!from) return true
   return finger(p ?? from) && again(from, also ? moment.lay : null, (p ?? { x: e.clientX }).x, (p ?? { y: e.clientY }).y)
 }
-/** `Matrix` only, while the grid is drawn. ASKED ON THE WINDOW, ON THE WAY DOWN, so before the grid's own listeners on the document: Move's reads a click
+/** `Matrix`, while the grid is drawn, and the Calendar window, which other pages open too (each its own listeners: a press or a click asked twice is
+ *  answered the same). ASKED ON THE WINDOW, ON THE WAY DOWN, so before the grid's own listeners on the document: Move's reads a click
  *  there to land the leave, and a click stopped on the same node reached it all the same */
+let watching = 0
 export function watchGrid(): () => void {
+  watching++
   const guard = (e: MouseEvent) => { if (e.detail > 0 && e.target instanceof Element && stops(e, e.target)) { e.stopPropagation(); e.preventDefault() } }
   /* (on the document: a click the app has taken for itself on the window is no click in a window) */
   const note = (e: MouseEvent) => {
@@ -123,7 +129,8 @@ export function watchGrid(): () => void {
     window.removeEventListener('pointerdown', down, true)
     window.removeEventListener('mousedown', mouse, true)
     document.removeEventListener('click', note, true)
-    acts = []; moment = null
+    /* (the Calendar going keeps what the grid's own guard still needs: that very press closed it) */
+    if (!--watching) { acts = []; moment = null }
   }
 }
 
