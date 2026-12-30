@@ -643,7 +643,7 @@ describe('no news of the OIL is dropped: every ending has its place, every answe
     save('saber', { start: SAT, end: SAT2 }, { [SAT]: 1, [SUN]: 1, [SAT2]: 1 })
     expect(three(), 'only his own had stopped').toEqual([[`${run}, so it earns OIL again, OIL answered: Yes · Saber`], [`${run}, OIL answered: Yes · Saber`], [`${run}, OIL answered: Yes · Saber`]])
   })
-  it('…the same with the second switch of OIL_OPEN the other way: a kept answer that earns again is enough either way', () => {
+  it('…the same with the switch of OIL_OPEN the other way: a kept answer that earns again is enough either way', () => {
     OIL_OPEN.keptYesOnly = false
     try {
       stopped(5, () => {
@@ -652,7 +652,7 @@ describe('no news of the OIL is dropped: every ending has its place, every answe
       })
     } finally { OIL_OPEN.keptYesOnly = true }
   })
-  it('a Yes that earned nobody ends by the very move that brings back one switched on alone under a kept No: as built the ending, to all; the first switch of OIL_OPEN the other way, "again" to him and whoever filed it, the ending to the others', () => {
+  it('a Yes that earned nobody ends by the very move that brings back one switched on alone under a kept No: "again" to him and whoever filed it, the ending to the others (D4769)', () => {
     const none = 'Now Sat 18 Jul, which earns no OIL · Saber', again = 'Now Sat 18 Jul, so it earns OIL again · Saber'
     /** what Hex, Outlaw, Tally and Ranger, who filed it, read of the move back */
     const back = (): string[][] => {
@@ -663,9 +663,7 @@ describe('no news of the OIL is dropped: every ending has its place, every answe
       })
       expect(the().oil, 'the premise: the No stands').toEqual({ [SAT]: 0, [SUN]: 0.5 }); return [told(HEX), told(OUTLAW), told(TALLY), told(RANGER)]
     }
-    expect(back()).toEqual([[none], [none], [none], [none]])
-    OIL_OPEN.endedYesToAll = false
-    try { expect(back()).toEqual([[again], [none], [none], [again]]) } finally { OIL_OPEN.endedYesToAll = true }
+    expect(back()).toEqual([[again], [none], [none], [again]])
   })
   it('the same No, or the same Yes, given for a day it did not ask about: told, to those in it and whoever filed it (D4762)', () => {
     for (const [v, w] of [[0, 'No'], [0.5, 'Yes']] as const) {
@@ -742,6 +740,69 @@ describe('no news of the OIL is dropped: every ending has its place, every answe
     press({ acc: 'x', accd: '5', acck: iid() }); expect(the().acc, 'the premise: rejected').toBe('r'); NOTICES.length = 0
     for (let i = 0; i < 2 && the().acc === 'r'; i++) press({ restore: '5', rver })
     expect([the().acc, readers()]).toEqual(['g', [HEX, OUTLAW, RANGER].sort()]); expect(three()).toEqual(same('Back on the programme, so it earns OIL again · Saber'))
+  })
+})
+
+/* HIS SMALL FIX (D4769, 30 Dec 26; the same plan, "The small fix"): who reads that a Yes ended, an ending where everybody is replaced, and
+   where an input went for whoever filed it and is put into it */
+describe('a Yes that ends, by each reader’s own OIL; and where an input went (D4769)', () => {
+  const FRI = '2026-07-17', OTHER = { type: 'Other', start: SAT, title: 'Base visit' }
+  const tapOn = (di: number, ...ps: string[]) => { signInAs('saber'); for (const p of ps) toggleOilPerson(di, p, `i:${iid()}`) }
+  const three = () => [told(HEX), told(OUTLAW), told(RANGER)]
+  /** the row's own "→ Unavail", with this changed in the same command */
+  const away = (more: (r: any) => void = () => {}) => (r: any): void => { r.acc = 'u'; more(r) }
+
+  it('his page’s first case: the Sunday taken away, the one switched on for the Saturday earns on and reads the date alone, as does whoever filed it', () => {
+    duty({ [SAT]: 0, [SUN]: 1 }, TWO); tapOn(5, HEX); save('saber', { end: '' })
+    expect(three()).toEqual([['Now Sat 18 Jul · Saber'], ['Now Sat 18 Jul, which earns no OIL · Saber'], ['Now Sat 18 Jul · Saber']])
+  })
+  it('its third: the only one in it switched off, then replaced by the save that moves it, or makes it a kind that earns none: whoever filed it reads that the Yes ended', () => {
+    for (const [over, says] of [[{ start: FRI }, 'Now Fri 17 Jul, which earns no OIL'], [{ type: 'Personal' }, 'Duty changed to Personal, which earns no OIL']] as const) {
+      duty({ [SAT]: 0.5 }, DUTY, [HEX]); tapOn(5, HEX); save('saber', over, undefined, [OUTLAW])
+      expect(three()).toEqual([['You were taken off · Saber'], ['You were added · Saber'], [`${says}, Outlaw added, Hex taken off · Saber`]])
+    }
+  })
+  it('…the same where he is the one taken off, or the one put in', () => {
+    filed('saber', [SABER], DUTY); save('saber', {}, { [SAT]: 0.5 }); tapOn(5, SABER); save('hunter', { start: FRI }, undefined, [OUTLAW])
+    expect(told(SABER), 'an admin who takes him off becomes its filer').toEqual(['You were taken off · Hunter'])
+    duty({ [SAT]: 0.5 }, DUTY, [HEX]); tapOn(5, HEX); save('saber', { start: FRI }, undefined, [RANGER])
+    expect(told(RANGER)).toEqual(['You were added, now Fri 17 Jul, which earns no OIL · Saber'])
+  })
+  it('…replaced with the day still asked about: it waits for its answer, and no Yes is said to have ended', () => {
+    duty({ [SAT]: 0.5 }, DUTY, [HEX]); tapOn(5, HEX); save('saber', { sTime: '08:00' }, undefined, [OUTLAW]); expect(the().oil?.[SAT], 'the premise').toBeUndefined()
+    expect(told(RANGER)).toEqual(['Now 08:00–10:00, Outlaw added, and 1 more change · Saber'])
+    duty({ [SAT]: 0.5 }, DUTY, [HEX]); tapOn(5, HEX); save('saber', { type: 'Meeting' }, undefined, [OUTLAW])
+    expect(told(RANGER)[0]).not.toMatch(/OIL/)
+  })
+  it('…replaced, moved to another day and answered No: a first answer, never a changed one', () => {
+    duty({ [SAT]: 0.5 }, DUTY, [HEX]); save('saber', { start: SUN }, { [SUN]: 0 }, [OUTLAW])
+    expect(told(RANGER)).toEqual(['Now Sun 19 Jul, OIL answered: No, Outlaw added, Hex taken off · Saber'])
+  })
+  it('whoever filed it, put into it by the save that files it under Unavailable, reads where it went; anyone else added does not (D815)', () => {
+    const put = (...ps: string[]) => (r: any): void => { r.people = [...r.people, ...ps.map(p => ({ p }))] }
+    duty({ [SAT]: 0.5 }, OTHER); byHand(away(put(RANGER, TALLY)))
+    expect([told(RANGER), told(TALLY)]).toEqual([['You were added, filed under Unavailable · Saber'], ['You were added · Saber']])
+    expect(told(HEX), 'as one in it all along').toEqual(['Filed under Unavailable, Ranger, Tally added · Saber'])
+    duty({ [SAT]: 0.5 }, OTHER); byHand(r => { r.acc = 'r' }); byHand(away(put(RANGER)))
+    expect(told(RANGER), 'from a reject, its Yes kept').toEqual(['You were added, filed under Unavailable, and it earns OIL again · Saber'])
+    duty({ [SAT]: 0.5 }, OTHER); byHand(r => { r.acc = 'r' }); byHand(away(r => { put(RANGER)(r); r.date = 'Jul 19'; r.oil = mergeOil(r, { [SUN]: 0.5 }) }))
+    expect(told(RANGER), 'moved and answered too').toEqual(['You were added, OIL answered: Yes, filed under Unavailable · Saber'])
+  })
+  it('…by its own window, a course too; an Other made an overseas duty says it to nobody (D815)', () => {
+    duty(undefined, { ...OTHER, start: MON }); save('saber', { type: 'CSE' }, undefined, [HEX, OUTLAW, RANGER])
+    expect(told(RANGER)).toEqual(['You were added, filed under Unavailable · Saber'])
+    duty(undefined, { ...OTHER, start: MON }); save('saber', { type: 'OD' }, undefined, [HEX, OUTLAW, RANGER])
+    expect([told(RANGER), ...told(HEX)].join()).not.toMatch(/Unavailable/i)
+  })
+  it('…taken off by the save that files it: "You were taken off" alone', () => {
+    duty({ [SAT]: 0.5 }, OTHER, [HEX, OUTLAW, RANGER]); signInAs('hex'); NOTICES.length = 0
+    expect(writeInputs(() => away(r => { r.people = r.people.filter((x: any) => x.p !== RANGER) })(the()))).toBe(true)
+    expect([String(the().by), told(RANGER)], 'he is still its filer').toEqual([RANGER, ['You were taken off · Hex']])
+  })
+  it('a line of three parts, who was taken off (D4668) and where it went: both are named, none counted; any other added line keeps its count', () => {
+    const read = (...what: NoticePart[]): string => noticeWords({ id: 'n', to: HEX, by: null, at: 0, iid: 'x', name: 'Base visit', day: SAT, what }).what
+    expect(read({ k: 'in' }, { k: 'rem', who: [TALLY] }, { k: 'unav' })).toBe('You were added, Tally taken off, filed under Unavailable')
+    expect(read({ k: 'in' }, { k: 'when', t: '10:00–11:00' }, { k: 'rmk' })).toBe('You were added, now 10:00–11:00, and 1 more change')
   })
 })
 

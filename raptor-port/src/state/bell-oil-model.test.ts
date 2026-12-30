@@ -12,7 +12,7 @@
    and only if, one was given for a day not asked about just before, or says another thing now, with its Yes or No.
    LEFT OUT, each named where it is counted (`leave`) and worked out from the save, never from the words read: an ending while a day waits
    for its answer (D4768, reading 5); an ending or a return by the input's people or its hours alone, and a return by its kind (the plan,
-   "What it does not do", question 3); a return where a Yes ended for all (question 1); a return an answer of that save says (question 2);
+   "What it does not do", question 3); a return an answer of that save says (question 2);
    a return with everybody it held replaced. NOT HELD AT ALL: whoever did it (D4763); an Undo and a Redo (D2437, D2561); taps in OIL Earn
    (D4766); answers told to nobody (D781, D818). "Cancelled" and "Taken off the programme" may say nothing of the OIL (D4768); a date or
    kind changed while it stays cancelled, marked or off the programme earns nobody anything before or after, so nothing may be said
@@ -99,7 +99,7 @@ function kept(b: any, a: any, book: Book, oil: Record<string, number> | undefine
 
 /* ---- what the lines may say ---- */
 /** how many endings, returns and answers were held against their lines, and those left out, each by its name: a judge that asks nothing passes everything */
-const HELD = { ends: 0, returns: 0, answers: 0 }, LEFT: Record<string, number> = {}
+const HELD = { ends: 0, returns: 0, answers: 0, spared: 0, replaced: 0 }, LEFT: Record<string, number> = {}
 const leave = (why: string): void => { LEFT[why] = (LEFT[why] ?? 0) + 1 }
 /** how often each phrase was printed (some without their first letter, which the line makes small after another part) */
 const PHRASES = ['which earns no OIL', 'which earn no OIL', 'Marked info only, which earns no OIL', 'No longer info only, so it earns OIL again', 'cancelled, so it earns OIL again', 'cancelled, but info only, so it earns no OIL',
@@ -117,7 +117,7 @@ function judge(by: string, was: Side, now: Side, keeps: readonly string[], quiet
   /* the answers to tell (D4762): given for a day it did not ask about just before, or saying another thing now; of one whose people are all new, each is a first */
   const news = gave.filter(d => asked(a).includes(d) && (nobody || !asked(b).includes(d) || was.book[d] !== now.book[d]))
   const vals = asked(a).map(d => now.book[d]), whole = vals.every(v => v === true) ? 'Yes' : vals.every(v => v === false) ? 'No' : ''
-  const yesEnded = !news.length && !nobody && !silent(a) && asked(b).some(d => was.book[d]) && asked(a).every(d => now.book[d] === false)
+  const yesEnded = !news.length && !silent(a) && asked(b).some(d => was.book[d]) && asked(a).every(d => now.book[d] === false)
   for (const p of new Set([...before, ...after, filer])) {
     if (p === AVAIL || p === by) continue                                                                // whoever did it
     const isFiler = p === filer && String(a.by) === p, both = before.includes(p) && after.includes(p)
@@ -139,16 +139,19 @@ function judge(by: string, was: Side, now: Side, keeps: readonly string[], quiet
     else if (answer) { HELD.answers++; const v = /OIL answer(?:ed: | changed to )(Yes|No)/.exec(line)?.[1] ?? ''; if (v !== whole) say(`the answer is ${whole || 'neither'}`) }
     if (/earns? no OIL, OIL answer(ed: | changed to )Yes|earns OIL again, OIL answer(ed: | changed to )No/.test(line)) say('the answer has the last word against his own')
     if (info !== (lifted && a.info && earns(now.unmarked, own) ? 1 : 0)) say('"but info only", and the mark alone does not stop it; or it does, and that is not said')
-    /* it ends: said, but for what is named */
-    const hush = yesEnded ? '' : waits ? 'an ending: a day waits for its answer (D4768, reading 5)' : alone ? 'an ending: its people or its hours alone (question 3)' : news.length && whole === 'No' ? 'said by the No' : ''
-    if (end !== (yesEnded || (ended && !hush))) say(end ? 'it ended, and it did not' : 'its end is not told')
+    /* it ends: said, but for what is named; a Yes that ends, to each whom it earns nothing now, everybody replaced or not (D4769) */
+    const stopped = yesEnded && !earns(now.credit, own)
+    if (yesEnded && !stopped && !ended) HELD.spared++
+    if (stopped && nobody && !ended) HELD.replaced++
+    const hush = stopped ? '' : waits ? 'an ending: a day waits for its answer (D4768, reading 5)' : alone ? 'an ending: its people or its hours alone (question 3)' : news.length && whole === 'No' ? 'said by the No' : ''
+    if (end !== (stopped || (ended && !hush))) say(end ? 'it ended, and it did not' : 'its end is not told')
     if (ended) { if (!hush || hush === 'said by the No' || (alone && answer)) HELD.ends++; else leave(hush) }
     /* it comes back: on what took a mark off, unless an answer given is what earns it; or on its new days, by an answer kept */
     const byMark = (lifted || unmarked) && comes(own) && (!news.length || (earns(now.credit, own, keeps) && earns(was.bare, own)))
-    const byDays = moved && !nobody && readers.some(w => comes(w) && earns(now.credit, w, keeps)), owed = back && !yesEnded && (byMark || byDays)
+    const byDays = moved && !nobody && readers.some(w => comes(w) && earns(now.credit, w, keeps)), owed = back && !end && (byMark || byDays)
     if (again !== owed) say(again ? 'again, and it is none' : 'its return is not told')
     if (owed) HELD.returns++
-    else if (back) leave(yesEnded ? 'a return: a Yes ended for all (question 1)' : nobody ? 'a return: everybody replaced' : answer ? 'a return: the answer given says it (question 2)' : waits ? 'a return: a day waits for its answer' : 'a return: its people, hours or kind alone (question 3)')
+    else if (back) leave(end ? 'a return: his own OIL ends by it (D4769)' : nobody ? 'a return: everybody replaced' : answer ? 'a return: the answer given says it (question 2)' : waits ? 'a return: a day waits for its answer' : 'a return: its people, hours or kind alone (question 3)')
   }
   return bad
 }
@@ -258,6 +261,18 @@ describe('the finds by themselves, in fixed order', () => {
   })
 })
 
+describe('his small fix, by itself (D4769; the finds 23, 27 and 28)', () => {
+  it('a Yes that ends while one earns on by his own switch, or begins to; and where the only one in it, switched off, is replaced', () => {
+    const at = { ...HELD }
+    const a = new Road([HEX, OUTLAW], { ...ALLDAY, end: SUN }, { [SAT]: 0, [SUN]: 1 }); a.tap(SAT, HEX); a.save('saber', { end: '' })
+    const b = new Road([HEX, OUTLAW, TALLY], {}, { [SAT]: 0 }); b.tap(SAT, HEX); b.tap(SUN, 'the day'); b.save('saber', { start: SUN }, undefined, yes); b.save('saber', { start: SAT }); b.tap(SUN, 'the day')
+    const c = new Road([HEX], {}, { [SAT]: 0.5 }); c.tap(SAT, HEX); c.save('saber', { start: FRI }, [OUTLAW])
+    const d = new Road([HEX], {}, { [SAT]: 0.5 }); d.tap(SAT, HEX); d.save('saber', { type: 'Personal' }, [OUTLAW])
+    expect([...a.bad, ...b.bad, ...c.bad, ...d.bad]).toEqual([]); expect([a, b, c, d].map(x => x.steps)).toEqual([1, 2, 1, 1])
+    expect([HELD.spared - at.spared, HELD.replaced - at.replaced], 'the premise: both mixes were met').toEqual([4, 2])
+  })
+})
+
 describe('the two roads that were left, by themselves (the plan, "Why two roads were left")', () => {
   it('the only one who earns, taken off by the save that makes it another kind that can earn; everybody replaced as it moves away', () => {
     const a = new Road([HEX, OUTLAW], {}, { [SAT]: 0 }); a.tap(SAT, HEX); a.save('saber', { type: 'Meeting' }, [OUTLAW])
@@ -282,8 +297,8 @@ describe('the two roads that were left, by themselves (the plan, "Why two roads 
 })
 
 /* RANDOM ROADS, FROM FIXED SEEDS: `RUNS` roads a test of `STEPS` steps each, from each of these seeds on, chosen because the rule as it
-   stood before the two roads were closed fails in each of them. To hunt further, raise them here and run this file alone */
-const RUNS = 4, STEPS = 12, NAMED = [3, 31, 48], CROWD = [1016, 1030, 1057]
+   stood before the two roads were closed fails in each of them; 112 and 117, because it fails in them as it stood before D4769. To hunt further, raise them here and run this file alone */
+const RUNS = 4, STEPS = 12, NAMED = [3, 31, 48, 112, 117], CROWD = [1016, 1030, 1057]
 const rng = (seed: number) => (): number => { seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff; return seed / 0x7fffffff }
 /** one road from this seed */
 function wander(seed: number, crowd: boolean): Road {

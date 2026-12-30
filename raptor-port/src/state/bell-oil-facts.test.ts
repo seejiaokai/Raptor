@@ -132,20 +132,41 @@ describe('what a change did to each reader’s OIL (state/notices.ts oilFacts)',
   })
 })
 
-/* THE TWO SWITCHES OF OIL_OPEN (the plan, "What it does not do", questions 1 and 2; the sheet's finds 23 and 20), set as the bell was first
-   built. Ask him before turning either */
-describe('the words picked (state/notices.ts oilSay, oilWords): each switch of OIL_OPEN, both ways', () => {
+/* THE SWITCH OF OIL_OPEN (the plan, "What it does not do", question 2; the sheet's find 20), set as the bell was first built: ask him before
+   turning it. The other one, find 23, went with his answer (D4769) */
+describe('the words picked (state/notices.ts oilSay, oilWords): who reads that a Yes ended (D4769), and the switch of OIL_OPEN both ways', () => {
   type Open = Partial<typeof OIL_OPEN>
   const line = (b: any, a: any, him: string, filer: boolean, given: string[], open?: Open): string[] =>
     oilWords(common(b, a, him, true), b, a, oilFacts(b, a, world(), new Set(given)), him, filer, open && { ...OIL_OPEN, ...open }).map(p => JSON.stringify(p))
   const none = '"noil":true', again = '"oil":"again"'
   const has = (lines: string[], w: string): boolean => lines.some(x => x.includes(w))
 
-  it('a Yes ends while one still earns by his own switch under a No (find 23): told to all; or to all but those it still earns for', () => {
+  const WEEKEND = { ...DUTY, allday: true, sTime: '', eTime: '', end: SUN }
+  /** the duty as it stands made one day long, no answer given: does each of these read the ending, and "again"? */
+  const cut = (day: string, ...ps: string[]): string[] => {
+    const b = structuredClone(the()), a = { ...structuredClone(b), date: day, endDate: undefined }
+    return ps.map(p => { const l = line(b, a, p, p === RANGER, []); return has(l, none) ? 'ends' : has(l, again) ? 'again' : '' })
+  }
+  it('a Yes ends while one still earns by his own switch under a No (find 23): told to all but those it still earns for, and whoever filed it (D4769)', () => {
     duty({ [SAT]: 0, [SUN]: 1 }, [HEX, OUTLAW], { ...DUTY, allday: true, sTime: '', eTime: '', end: SUN }); tap(5, HEX)
-    const b = structuredClone(the()), a = { ...structuredClone(b), endDate: undefined }
-    const all = (open?: Open) => [HEX, OUTLAW, RANGER].map(p => has(line(b, a, p, p === RANGER, [], open), none))
-    expect([all(), all({ endedYesToAll: true }), all({ endedYesToAll: false })]).toEqual([[true, true, true], [true, true, true], [false, true, false]])
+    expect(cut('Jul 18', HEX, OUTLAW, RANGER)).toEqual(['', 'ends', ''])
+  })
+  it('one switched off all along reads the Yes that ends; whoever filed it, named in it, only where nobody earns any more or his own OIL ends (D4769)', () => {
+    duty({ [SAT]: 0, [SUN]: 1 }, [HEX, OUTLAW, RANGER], WEEKEND); tap(5, HEX); tap(6, OUTLAW)
+    expect(oilFacts(structuredClone(the()), structuredClone(the()), world()).of(OUTLAW).before, 'the premise: off, he earned nothing').toBe(false)
+    expect(cut('Jul 18', HEX, OUTLAW, RANGER), 'his own ends while Hex earns on').toEqual(['', 'ends', 'ends'])
+    tap(6, RANGER); expect(cut('Jul 18', HEX, OUTLAW, RANGER), 'switched off all along himself').toEqual(['', 'ends', ''])
+    tap(5, HEX); expect(cut('Jul 18', HEX, OUTLAW, RANGER), 'nobody earns any more').toEqual(['ends', 'ends', 'ends'])
+  })
+  it('one begins to earn under a kept No by the move that ends the Yes: "again" to him; to whoever filed it where nobody earned just before, or where it is his own (D4769, D4767)', () => {
+    duty({ [SAT]: 0, [SUN]: 1 }, [HEX, OUTLAW], WEEKEND); tap(5, HEX); tap(6, HEX); const long = structuredClone(the())
+    const b = { ...structuredClone(long), date: 'Jul 19', endDate: undefined }, a = { ...structuredClone(long), endDate: undefined }
+    const read = (p: string): string => { const l = line(b, a, p, p === RANGER, []); return has(l, none) ? 'ends' : has(l, again) ? 'again' : '' }
+    expect([HEX, OUTLAW, RANGER].map(read), 'Hex begins, Outlaw ends: whoever filed it, not in it, the date alone').toEqual(['again', 'ends', ''])
+    tap(6, OUTLAW); expect([HEX, OUTLAW, RANGER].map(read), 'nobody earned just before').toEqual(['again', 'ends', 'again'])
+    duty({ [SAT]: 0, [SUN]: 1 }, [HEX, RANGER], WEEKEND); tap(5, HEX, RANGER); tap(6, RANGER); const two = structuredClone(the())
+    const b2 = { ...structuredClone(two), date: 'Jul 19', endDate: undefined }, a2 = { ...structuredClone(two), endDate: undefined }
+    expect([HEX, RANGER].map(p => has(line(b2, a2, p, p === RANGER, []), again)), 'Hex earned all along; his own begins').toEqual([false, true])
   })
   it('moved to days answered in that save, a Yes and a No, to someone it earned nothing just before (find 20): the date and the answer; or "again" too', () => {
     duty({ [SAT]: 0.5 }); tap(5, HEX)

@@ -40,10 +40,11 @@ function each(kind: Kind, fn: (m: Mix) => void): void {
       const b = row('Duty', 'Jul 18', 540, people, r0, cx0, i0)
       const a = row(kind, moved ? 'Jul 19' : 'Jul 18', hours ? 480 : 540, who === 'same' ? people : who === 'off' ? people.filter(x => x.p !== OUTLAW) : [{ p: TALLY }], r1, cx1, i1)
       const hushB = !!(cx0 || i0 || r0 === 'r'), hushA = !!(cx1 || i1 || r1 === 'r'), gone = who === 'replaced'
-      for (const part of asks && !hushA ? ANSWERS : [null]) for (const noil of !part && !hushA && !hushB && !gone && (moved || hours || !asks) ? [false, true] : [false])
+      for (const part of asks && !hushA ? ANSWERS : [null]) for (const noil of !part && !hushA && !hushB && (moved || hours || !asks) ? [false, true] : [false])
+        /* (everybody replaced and a Yes ended: no day is asked about now, so it earns nobody anything) */
         for (const waits of asks && !hushA && !noil && (!part || part.v === 'mix') ? [false, true] : [false]) {
           /** three yes-or-noes: would it have earned him some without its marks, would it now, on a kept answer */
-          const oil = (n: number): ReaderOil => { const bare = !!(n & 1), unmarked = !!(n & 2) && asks && !cx1 && r1 !== 'r', now = unmarked && !i1; return { bare, before: bare && !hushB, unmarked, now, kept: now && !!(n & 4) && !gone } }
+          const oil = (n: number): ReaderOil => { const bare = !!(n & 1), unmarked = !!(n & 2) && asks && !cx1 && r1 !== 'r' && !(gone && noil), now = unmarked && !i1; return { bare, before: bare && !hushB, unmarked, now, kept: now && !!(n & 4) && !gone } }
           const read = (him: string, mine: ReaderOil, any: ReaderOil): void => {
             const filed = him !== HEX, own = filed ? any : mine
             fn({ b, a, kind, moved, hours, who, part, noil, waits, him, filed, own, readers: him === RANGER && !gone ? [any, mine] : [own], facts: { told: () => ({ part, noil }), gone: () => gone, waits: () => waits, of: w => (w === '' ? any : mine) } })
@@ -66,7 +67,7 @@ function ought(m: Mix): { words?: string; why?: OilUntold } {
   const uncancelled = !!b.cx && !a.cx, putBack = b.acc === 'r' && a.acc !== 'r', unmarked = !!b.info && !a.info
   const date = `now ${[moved ? 'Sun 19 Jul' : '', m.hours ? '08:00–10:00' : ''].filter(Boolean).join(' ')}`
   const ending = moved && m.kind !== 'Personal' ? `${date}, ${NONE}` : retyped ? `Duty changed to ${m.kind}, ${NONE}` : `${date}, ${NONE}`
-  if (m.noil) return { words: ending }                                                                  // a Yes ended: to everyone (D4762)
+  if (m.noil && !m.own.now) return { words: ending }                                                    // a Yes ended: to each whom it earns nothing now, by anybody's for whoever filed it (D4769)
   if (m.readers.some(x => x.before && !x.now)) {
     if (off) return { why: 'off' }                                                                      // "Cancelled", "Taken off the programme" stay short (D4768)
     if (!!a.info && !b.info) return { words: `marked info only, ${NONE}` }                              // D4763
@@ -138,6 +139,26 @@ describe('every mix of changes in one save: each ending and each return has its 
 })
 
 describe('three days, every way they can be asked about and answered before and after', () => {
+  it('everybody in it replaced: the Yes they held ends where no day asks any more, and every answer told is a first (D4769, D4762)', () => {
+    const DAYS3 = ['2026-07-18', '2026-07-19', '2026-07-25'], bad: string[] = [], seen = { told: 0, ended: 0, waits: 0 }
+    const sets = Array.from({ length: 8 }, (_x, m) => DAYS3.filter((_d, i) => m & (1 << i))), threes = Array.from({ length: 27 }, (_x, m) => [m % 3, Math.floor(m / 3) % 3, Math.floor(m / 9)])
+    setOilPlan((r: any) => r.asks.map((iso: string) => ({ iso, amt: 1 })))
+    try {
+      for (const was of sets) for (const now of sets) for (const old of threes) for (const act of threes) {
+        if (act.some((v, i) => v && !now.includes(DAYS3[i]!))) continue
+        /* the old answers go with the people; only what this save gives is left */
+        const oil: Record<string, number> = {}, next: Record<string, number> = {}
+        DAYS3.forEach((d, i) => { if (old[i]) oil[d] = old[i]! - 1; if (act[i]) next[d] = act[i]! - 1 })
+        const b = { type: 'Duty', date: 'Jul 18', people: [{ p: HEX }], asks: was, oil }, a = { ...b, date: 'Jul 19', asks: now, oil: next, people: [{ p: OUTLAW }] }
+        const { part, noil } = oilTold(b, a, new Set(Object.keys(next))), gave = Object.keys(next).length > 0
+        const ends = !gave && was.some(d => oil[d] === 1) && !now.length
+        if (!!part !== gave || (part && !part.first) || noil !== ends) bad.push(JSON.stringify({ was, oil, now, next, part, noil }))
+        if (part) seen.told++; else if (noil) seen.ended++; else seen.waits++
+      }
+    } finally { setOilPlan(oilAskPlan) }
+    expect([bad.length, bad[0]]).toEqual([0, undefined])
+    for (const [what, n] of Object.entries(seen)) expect(n, what).toBeGreaterThan(50)
+  })
   it('an answer is told if, and only if, one was given for a day not asked about just before, or says another thing now (D4762)', () => {
     const DAYS3 = ['2026-07-18', '2026-07-19', '2026-07-25'], NAMES = ['Sat 18', 'Sun 19', 'Sat 25'], bad = new Map<string, { n: number; first: string }>()
     const sets = Array.from({ length: 8 }, (_x, m) => DAYS3.filter((_d, i) => m & (1 << i))), threes = Array.from({ length: 27 }, (_x, m) => [m % 3, Math.floor(m / 3) % 3, Math.floor(m / 9)])
