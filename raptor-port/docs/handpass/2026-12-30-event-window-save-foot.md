@@ -1,0 +1,68 @@
+# The Leave War's event window, Save held at its foot — the evidence sheet (chats 673 and 677, 30 and 31 Dec 26)
+
+[EVENT-WINDOW-SAVE-FOOT] (his D4747). Branch `claude/event-save-foot-660`, pull request 1113. The plan: `../superpowers/plans/2026-12-30-event-window-save-foot-plan.md`, cleared as V-e5114da3. Pictures:
+the build's `D:/raptor-work/677/look/`; the walk's `D:/raptor-work/677/walks/2026-12-31-event-foot-<walker>/`. OIL is earned leave, never pay.
+
+## 1. The eight answers and the tier: WALK, risk medium
+1. Money (OIL counts): NO, no one's OIL moves; the green words are the same words, in another place. 2. The published record: NO, read as before, never written. 3. Saved data: NO, Save writes what it wrote. 4. A shared
+drawer: **YES**, `leavewar/ui/Sheet.tsx` frames every Leave War window, `ui/kbscroll.ts` `keptClear` serves every form that asks "Discard what you typed?", `keepbelow.ts` the two bid windows. 5. A new gesture: NO, no new control.
+6. A new surface: NO. 7. Roles: NO; members have no event window. 8. The warning list: NO. So WALK; the walk first, then the read (D4692).
+
+## 2. The rulings that apply
+| Ruling | What the running app must do | Seen |
+|---|---|---|
+| D4747 | Save, Move… and Delete held at the window's foot; the green words, then the refusal, just above them, always; no date moves; with the keys up, Save above them and the box in sight | |
+| D4740 | The green words, their exact sentences and days | |
+| D4437 | "Not saved" and Retry never covered by a window that can be dragged; its own size back after | |
+| D2030 | A control tapped again does not move | |
+| D1048, D1412 | The box typed in stays in sight above the keys; nothing else jumps | |
+| D3413, D3613 | "Keep editing" brings the box back into view only when it is out of view; one box alone closes unasked | |
+| D4185, D4112, D2031 | The bid windows' notes in their places, nothing below them moving | |
+| D1518 | Nothing shows through or beside what is pinned | |
+| D487 | No button's size changed | |
+
+## 3. The roll-call: every place the three shared changes reach
+| Where | What reaches it | Right there? |
+|---|---|---|
+| The event window, from an empty cell, a filled one, a merged bar, a drag, the Events list (＋ Event, a pencil, a run) | the foot, the words, the kept space | |
+| Edit presets, the same window's other view | must not have the event's foot | |
+| The one-day bid window; the window of several days | `keepbelow.ts` back to what it was before pull request 1092; `Sheet.tsx` | |
+| The day's list; the note on a leave; Post out, Posted out, Posted in; Leave filed on the Inputs page; Your OIL award; Bidding is closed | `Sheet.tsx`, only while "Not saved" holds it shorter | |
+| A person's own window; Settings, Calendar…, Events…, Grades; a counting row and what it counts; a counter's form; the required figures and their name | the same | |
+| "+ New period"; "Open for bidding"; the OIL tracker and its settings | the same; a full page on a phone cannot be dragged and is not D4437's | |
+| Windows with a row stuck to their foot, under "Discard what you typed?": the Holidays form, the Input window, the Calendar settings, this window | `kbscroll.ts` `keptClear` | |
+
+## 4. The size of the walk
+1. **Type:** E (layout, in a phone's tightest room) and C (what stands under a finger as it presses again).
+2. **What only a walk could find:** what moves under a finger at the second press, what lies under the words or the title strip, a window shrinking and growing under "Not saved" in seventeen files of windows no test opens there, a swipe begun on the words,
+   the first frame of each way in. The tests hold Save's pixel through nine presses, the words' place, the turn of the keys once, the scroll bar at three sizes, the swipe on the words once (`e2e/eventfoot-leavewar.spec.ts`), and the shrinking frame by made-up measures
+   (`leavewar/ui/sheet-warning.test.tsx`).
+3. **The ledger:** the last four walks of these windows (chats 623 to 652) each found something, from the second state and the second press, never the first.
+4. **The walk:** 22 scenarios from two blind designers (Astra 24, a fresh Opus 25) and the two rows the handoff added; three fresh Opus in Claude's cloud side by side (D4365, D4342), phone 402 x 700, 402 x 874, on its side 874 x 402 and 340, computer 1536 x 864 and x 600.
+   Walker e (8) signs off; the second walker's part is dealt over f (7) and g (7) so that none runs long. Exact fit, the seams at 125%, the scroll bar and the drawings are the host's, on his PC. Scenarios, where each came from, and the lessons of §7.11: `parts/2026-12-30-event-foot-scenarios.md`.
+   No new route in `find-your-way.md`: nothing new to set out to do.
+5. **After the walk:** the ledger's row.
+
+## 5. Found before the walk, all mended red first
+| # | Found by | What |
+|---|---|---|
+| 1 | the builder | the window's own scroll margin slid it 138 px as Save was pressed or reached by the keys |
+| 2 | the Opus designer, in the code | "Not saved" up and the calendar put away: Save stood half way up an empty panel (`Sheet.tsx`, older) |
+| 3 | the Opus designer | a swipe or a wheel begun on the words did nothing |
+| 4 | GitHub's full check | on wide letters two picked dates took a second line of the title and slid every date 15 px (older) |
+| 5 | GitHub's full check | "Keep editing" left a box behind the foot, the question card being the window's last part (`kbscroll.ts`, older) |
+
+## 6. The walk
+
+## 7. The drawing beside the build
+His approved drawings of 29 Dec (`win-p700-a`, `win-p874-a`, `win-p874-a-quiet`, `win-desk-a`, `win-desk-a-quiet`) laid over the build at 402 x 700, 402 x 874 and 1536 x 864 (`D:/raptor-work/677/pairs.py`; the pairs `D:/raptor-work/677/look/pair-*.png`): the words, the line over them, Save, the
+kept space and every date stand on the drawing's own pixels. What differs: the drawing's day (the 15th, ringed) and its yellow marker; and
+- **on purpose:** "Edit presets" stands about 38 points further right with one day picked, because the title keeps the room of two dates while the calendar is up, so nothing slides as dates are picked (§5, 4);
+- **on a computer,** On grid, ✕ and Save stand 3 points further left: the room a scroll bar takes is kept from the start (as the plan says).
+
+## 8. The reads
+
+## 9. Not walked, and why
+
+## 10. Gates
+Quick check on `e09a607490`: green, 30 Dec 26. On this PC: `eventfoot-leavewar.spec.ts` 15 passed, 5 for the other size skipped; `kbscroll.test.ts` 51 passed.
