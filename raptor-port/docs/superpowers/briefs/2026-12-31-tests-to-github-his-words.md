@@ -8,6 +8,8 @@ Saved as he said them. The rule lines are written from these and checked by a fr
 4. *"Honestly claude cloud or github the app looks pretty similar to our app right? So do u agree that most of it can be offloaded ?"*
 5. *"start sending the grouped and slow tests to github"*: his go for step 1.
 6. *"For the queue it isn't fair because sometimes it's better to progress the shorter tests first then the longer test if they are being held up right? And it's for up to the chats to decide. Thoughts?"*: a question about step 2, not a ruling until he answers what is put to him.
+7. *"Yes, shorter first"* (31 Dec 26), to "Shall the PC run shorter tests first, with a limit so long ones still get a turn?". Told: any test that has waited about 2 minutes goes next, whatever its length; the PC decides the order by itself from the times the project already lists, not the chats, who still decide what to run and when; both figures are tested against the saved records before building; it belongs to step 2, after step 1. The other choice was "Let chats decide".
+8. *"If u can tell all chats currently on how to work so we can save time now u can do so."* (31 Dec 26): done the same night, to the seven Raptor chats then working, by way of today's tools: `D:/raptor-work/pc-load-31dec/HOW-TO-NOW.md`.
 
 ## What he had been told when he gave his go (5)
 
