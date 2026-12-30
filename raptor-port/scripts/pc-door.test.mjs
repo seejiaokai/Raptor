@@ -1044,8 +1044,8 @@ test('reads 1: a copy\'s settings send its chosen unit files alone; its break li
   assert.equal(door('unit files', { cwd, files: three }).run, false)
 })
 test('reads 2: the way back names the folder it is for, in both forms', async t => {
-  const cwd = checkout(t), top = fs.realpathSync.native(cwd).replaceAll('\\', '/').toLowerCase(), got = (await ask(t, [SLOW], { cwd })).text.toLowerCase()
-  for (const form of ['bash: cd "', 'powershell: cd "']) { const at = got.indexOf(form); assert.ok(at > 0, form); assert.equal(fs.realpathSync.native(got.slice(at + form.length).split('"')[0]).replaceAll('\\', '/').toLowerCase(), top) }
+  const cwd = checkout(t), top = fs.realpathSync.native(cwd), got = (await ask(t, [SLOW], { cwd })).text
+  for (const form of ['Bash: cd "', 'PowerShell: cd "']) { const at = got.indexOf(form); assert.ok(at > 0, form); assert.equal(fs.realpathSync.native(got.slice(at + form.length).split('"')[0]), top) }
 })
 test('reads 3: a wait given up offers no public send to a run kept here by a word, nor for a part of a file', () => {
   const words = more => say.gaveUp({ job: 'light', kind: 'unit file', on: { who: 'x' }, waited: 300_000, files: [SLOW], ...more })
@@ -1058,6 +1058,19 @@ test('reads 4: the folder tested decides where a send comes from, not the folder
   await assert.rejects(setupUnits(units([SLOW], { config: { root: tested }, globTestSpecifications: async () => [{ moduleId: join(tested, SLOW) }] }), pc), e => { assert.match(e.message, /--copy "[^"]+" --commit a{40}/); return true })
   assert.ok(fs.existsSync(join(root, 'door.jsonl')))
   process.chdir(old)
+})
+test('reads 2-E: the search for a polluting test never calls a test clean that did not run', t => {
+  const dir = folder(t), key = Object.keys(process.env).find(k => /^path$/i.test(k)), bin = join(dir, 'bin'), work = join(dir, 'work'); fs.mkdirSync(bin); fs.mkdirSync(join(work, 'src'), { recursive: true })
+  for (const f of ['a', 'b']) fs.writeFileSync(join(work, `src/${f}.test.ts`), '')
+  const slash = p => p.replaceAll('\\', '/'), look = (code, status) => {
+    fs.writeFileSync(join(bin, 'npm'), `#!/usr/bin/env bash\necho "$PC_ONE_FILE" >> "${slash(dir)}/word"\ncase "$*" in *b.test.ts) ${code} ;; esac\n`, { mode: 0o755 })
+    const r = cp.spawnSync('bash', ['-c', `bash "${slash(join(PORT, '../.claude/skills/systematic-debugging/find-polluter.sh'))}" bad.tmp 'src/*.test.ts'`], { cwd: work, encoding: 'utf8', env: { ...process.env, [key]: bin + (process.platform === 'win32' ? ';' : ':') + process.env[key] } })
+    assert.equal(r.status, status, r.stdout + r.stderr); return r.stdout
+  }
+  for (const code of [2, 75]) { const out = look(`exit ${code}`, 2); assert.doesNotMatch(out, /all tests clean/); assert.match(out, /NOT RUN: \.\/src\/b\.test\.ts/) }
+  assert.match(look('exit 1', 0), /all tests clean/, 'a failing test ran')
+  assert.match(look('touch bad.tmp', 1), /FOUND POLLUTER/)
+  assert.match(fs.readFileSync(join(dir, 'word'), 'utf8'), /^private\n/, 'it looks at this PC\'s own files, so a slow one runs here')
 })
 test('reads 5: every break script marks its runs, so a slow test file of its list is not sent away while the line is broken', () => {
   const dir = join(PORT, 'scripts/handpass'), all = fs.readdirSync(dir, { recursive: true }).map(String).filter(f => /\.(?:mjs|py)$/.test(f) && f !== 'not_run.py')
