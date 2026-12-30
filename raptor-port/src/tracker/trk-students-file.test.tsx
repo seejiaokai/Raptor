@@ -44,6 +44,9 @@ async function bringIn(file: any) {
 // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- a backup is a file: what comes back is exactly its JSON text
 const students = async () => JSON.parse(JSON.stringify(F.buildFile({ savedAt: '2026-12-30T00:00:00Z', students: await C.collectStudents() })))
 
+/* a value JSON can hold and nothing can turn into text: it throws wherever the app prints it or compares it */
+const NO_TEXT = { toString: 1, valueOf: 1 }
+const marksAll = (cv: any, s: string, y: string, m: any) => { cv.bySyllabus[y].marks[s] = Object.fromEntries(C.SYL.map((e: any) => [e.id, m])) }
 type Bad = [string, (cv: any, sid: string, syl: string) => void]
 const BAD: Bad[] = [
   ['the course: lulls a record', cv => { cv.plan.lulls = {} }],
@@ -61,6 +64,18 @@ const BAD: Bad[] = [
   ['a student: a mark that is a word', (cv, s, y) => { cv.bySyllabus[y].marks[s] = Object.fromEntries(C.SYL.map((e: any) => [e.id, 'x'])) }],
   ['a student: a mark of records', (cv, s, y) => { cv.bySyllabus[y].marks[s] = Object.fromEntries(C.SYL.map((e: any) => [e.id, { g: { a: 1 }, d: { a: 1 }, by: { a: 1 }, at: { a: 1 }, fails: 5 }])) }],
   ['a student: dates of records', (cv, s, y) => { cv.bySyllabus[y].dates[s] = { lastSyll: { a: 1 }, lastCurr: [1] } }],
+  /* the plan's check, 30 Dec: the fields the app does read, and the value nothing can print */
+  ['a student: a lull whose days have no text', (cv, s) => { cv.lulls = { ...cv.lulls, [s]: [{ start: NO_TEXT, end: NO_TEXT }] } }],
+  ['a student: a grade with no text', (cv, s, y) => { marksAll(cv, s, y, { g: NO_TEXT, f: 0 }) }],
+  ['a student: a failure count with no text', (cv, s, y) => { marksAll(cv, s, y, { g: 0, f: NO_TEXT }) }],
+  ['a student: a failure count that is a word', (cv, s, y) => { marksAll(cv, s, y, { g: 0, f: 'many' }) }],
+  ['a student: a done day with no text', (cv, s, y) => { marksAll(cv, s, y, { g: 'dco', f: 0, d: NO_TEXT }) }],
+  ['a student: a failure day with no text', (cv, s, y) => { marksAll(cv, s, y, { g: 0, f: 2, fd: [NO_TEXT, '2026-08-01'] }) }],
+  ['a student: who marked it and when, with no text', (cv, s, y) => { marksAll(cv, s, y, { g: 'dco', f: 1, by: NO_TEXT, at: NO_TEXT }) }],
+  ['a student: pace with no text', (cv, s) => { cv.pace = { ...cv.pace, [s]: { epw: NO_TEXT, target: NO_TEXT, target2: NO_TEXT, courseStart: NO_TEXT } } }],
+  ['a student: a pace too small to end', (cv, s) => { cv.pace = { ...cv.pace, [s]: { epw: 1e-300, target: '9999-12-31', target2: '0001-01-01' } } }],
+  ['the course: pace with no text', cv => { Object.assign(cv.plan, { epw: NO_TEXT, target: NO_TEXT, target2: NO_TEXT, mode: NO_TEXT }) }],
+  ['a student: dates with no text', (cv, s, y) => { cv.bySyllabus[y].dates[s] = { lastSyll: NO_TEXT, lastCurr: NO_TEXT, handSyll: NO_TEXT, handCurr: NO_TEXT } }],
 ]
 
 it.each(BAD)('%s: the Tracker is there, and there again when opened', async (_name, spoil) => {
@@ -76,6 +91,16 @@ it.each(BAD)('%s: the Tracker is there, and there again when opened', async (_na
   expect(after, 'after the import').toEqual(before)
   expect(opened, 'opened again').toEqual(before)
   expect(loose, 'no error left uncaught').toEqual([])
+}, 60_000)
+
+it('a failure count no one could reach: the student has no more than 99 on an event, and the page draws no more', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {}); loose.length = 0
+  await app('hunter'); await goTracker(); clean ??= TRK_WB.snapshot()
+  const sid = C.roster[0].id, syl = C.curSylId(), id = C.SYL[0].id, f = await students()
+  /* (2,000 here: at 4,000,000,000 the tab itself hung, and so would this test on the code before the cure) */
+  f.students.byCourse[C.course].bySyllabus[syl].marks[sid] = { [id]: { g: 0, f: 2000 } }
+  await bringIn(f); await act(async () => { C.setActive(sid) }); await settle()
+  expect(C.failDates(sid, id).length).toBe(99); expect(document.querySelectorAll('#failChips > *').length).toBe(99)
 }, 60_000)
 
 /* THE TWO LIKE FINDS, in a file's CHARTS part, by the same doors */
@@ -94,6 +119,26 @@ it.each([['a record', { toString: 1 }], ['a list of one', [{ toString: 1, valueO
   expect(C.infoFor(a).crew, 'and what can be read beside the bad one').toBe('Two')
   await again(); expect(page(), 'opened again').toEqual(before); expect(C.infoFor(b).name).toBe('Typed in the file')
   expect(loose, 'no error left uncaught').toEqual([])
+}, 60_000)
+
+it('a typed detail in the file that cannot be made text never takes his own typing with it (D122)', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {}); loose.length = 0
+  await app('hunter'); await goTracker(); clean ??= TRK_WB.snapshot()
+  const s = C.curSylId(), a = C.SYL[0].id, f = await chart(s)
+  await act(async () => { await C.saveInfoFor(a, { ...C.infoFor(a), name: 'TYPED HERE' }) }); await settle()
+  f.charts.eventInfoBySyl = { [s]: { [a]: { name: NO_TEXT, crew: 'Two' } } }
+  const said = await bringIn(f)
+  expect(said[said.length - 1]).toMatch(/It is saved/)
+  expect([C.infoFor(a).name, C.infoFor(a).crew]).toEqual(['TYPED HERE', 'Two']); expect(loose).toEqual([])
+}, 60_000)
+
+it('the same in an older file, its details in one table for every chart: the import goes on to its end', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {}); loose.length = 0
+  await app('hunter'); await goTracker(); clean ??= TRK_WB.snapshot()
+  const s = C.curSylId(), [a, b] = C.SYL.map((e: any) => e.id), f = await chart(s)
+  delete f.charts.eventInfoBySyl; f.charts.eventInfo = { [a]: { name: NO_TEXT }, [b]: { name: 'Typed in the file' } }
+  const said = await bringIn(f)
+  expect(said[said.length - 1]).toMatch(/It is saved/); expect(C.infoFor(b).name).toBe('Typed in the file'); expect(loose).toEqual([])
 }, 60_000)
 
 it('a drawn line whose id holds a quote: its end is dragged like any other', async () => {
