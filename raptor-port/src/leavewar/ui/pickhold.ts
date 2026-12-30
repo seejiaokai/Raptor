@@ -20,8 +20,11 @@ export function useCalendarStays(up: boolean, pc: boolean, pop: RefObject<HTMLEl
   const stay = useEffectEvent(() => {
     const cal = pop.current, sc = box.current, card = cal?.closest<HTMLElement>('.appr-card')
     if (!up || !cal || !sc || !card) return
+    /* (another page of the app is in front, and this one, kept behind it, is laid out nowhere: a change made there must not scroll that page) */
+    const r = cal.getBoundingClientRect(), now = r.top
+    if (!r.width) return
     const was = held.current, same = was?.wide === window.innerWidth
-    const now = cal.getBoundingClientRect().top, inPage = now + window.scrollY + (pc ? sc.scrollTop : 0)
+    const inPage = now + window.scrollY + (pc ? sc.scrollTop : 0)
     /* how far what is above has pushed it down; under a pixel is the browser's rounding */
     const by = was && same && Math.abs(inPage - was.top) >= 0.5 ? inPage - was.top : 0
     const old = was?.gap ?? 0, gap = same ? Math.max(0, old - by) : 0, scroll = by - (old - gap)

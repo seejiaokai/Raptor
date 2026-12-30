@@ -175,7 +175,8 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       if (all) protect(all)
     }
     /* AND WHAT CAME UNDER THE FINGER THAT DID IT IS NOT HIS SECOND TAP'S (the same night). The calendar gone, or other dates chosen, the page may be shorter than
-       he had scrolled it, and comes down the screen: "All" stood under a last day tapped twice and took his dates away, and another first day took the place of his.
+       he had scrolled it, and comes down the screen: "All" stood under a last day tapped twice and took his dates away, and another first day took the place of his
+       (not since D4794: while the calendar is up nothing comes, ui/pickhold.ts).
        The app's one rule for that (gridguard.ts): a second tap at that place, within half a second of the drawing, presses only what stood there as the first
        landed; one elsewhere is his at once (D262). (Another period's list has its own: `useCameUnderFinger`, at the link) */
     if (changed && !reset) eatSecondTap()

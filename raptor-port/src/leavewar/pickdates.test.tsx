@@ -453,6 +453,14 @@ describe('the calendar stays still from its opening to its closing (D4794)', () 
     over = 20; act(() => { window.dispatchEvent(new Event('resize')) }); expect(gap()).toBe(40)
     window.innerWidth = wide
   })
+  it('another page of the app in front, this one kept behind it and laid out nowhere: a change made there scrolls nothing, and it is held as before when he is back', () => {
+    laidOut(); fireEvent.click(id('appr-pick')); const kept = card().style.minHeight, laid = vi.mocked(HTMLElement.prototype.getBoundingClientRect).getMockImplementation()!
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(() => new DOMRect(0, 0, 0, 0))
+    act(() => { expect(setCell(HIM, '2026-07-14', 'LL')).toBe(true); window.dispatchEvent(new Event('resize')) })
+    expect([card().style.minHeight, gap(), scrolled.mock.calls.length]).toEqual([kept, 0, 0])
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(laid)
+    over = -42; act(() => { window.dispatchEvent(new Event('resize')) }); expect(gap()).toBe(42)
+  })
   it('a scroll asks the page for no place', () => {
     laidOut(); fireEvent.click(id('appr-pick')); reads = 0
     for (let i = 0; i < 5; i++) act(() => { window.dispatchEvent(new Event('scroll')); document.dispatchEvent(new Event('scroll')) })
