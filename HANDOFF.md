@@ -155,8 +155,8 @@ the later merge keeps both (D78).
 <!-- /now -->
 
 <!-- now:claude/info-only-bell-647 -->
-### CHAT 674 (after 670; 673 was taken): THE BELL'S SMALL FIX — the plan's part for D4769 is written, its two reads next — 30 Dec 26 — verify before use
-- **Where it stands (chat 674):** step 1 below: the plan's part "The small fix, his D4769" is written, NOT yet read; nothing built. Work files `D:/raptor-work/674/`. Told to him: FULL, high risk; walk, fix, then read; about 15 to 20 rows, 30 to 45 minutes, a first estimate.
+### CHAT 674 (after 670; 673 was taken): THE BELL'S SMALL FIX — the plan's part for D4769 is written and read, the build next — 30 Dec 26 — verify before use
+- **Where it stands (chat 674):** step 1 below is DONE: the plan's part "The small fix, his D4769" is written, read by Astra and a fresh Opus, corrected. **Next: step 2, the build, tests failing first;** then the rule lines it names (D4769's row, `inputs.md` line 100, B9a: whoever filed it, where one begins as another ends, reads the date alone), written by the chat and read by a fresh Opus. `674/plan-read-judged.md` says what was taken and why. Work files `D:/raptor-work/674/`. Told to him: FULL, high risk; walk, fix, then read; about 15 to 20 rows, 30 to 45 minutes, a first estimate.
 - **His go:** *"Go with the small fix and keep all three lines"* and *"Do the job in new chat"* (30 Dec 26, 21:23, to chat 670). Nothing merges without his "merge live".
 - **The job:** [INFO-ONLY-BELL] and [FILE-OTHERS-LINE], this branch, pull request 1104, a DRAFT, `main` in as of 21:08 (pull requests 1107 and 1108, live). Read first: D4769's full row (what he chose, its readings), the item [INFO-ONLY-BELL] in `OUTSTANDING.md` ("Where it stands": the four things to build and what done means), the sheet `raptor-port/docs/handpass/2026-12-29-info-only-bell.md` (finds 1 to 29), the plan `raptor-port/docs/superpowers/plans/2026-12-29-info-only-bell-plan.md`. His page: https://claude.ai/artifact/ULdaPUyju9Q1K9DqQQhEry (source `D:/raptor-work/670/page/`; `drawc.png` and `drawa.png` are the two lines he approved as drawn: the build is held beside them).
 - **In order:**
