@@ -234,8 +234,9 @@ You MUST complete each phase before proceeding to the next.
    - Did it work? Yes → Phase 4
    - Didn't work? Take the change back and form a NEW hypothesis
    - A change you decided beforehand to take back, whatever it shows, is an
-     experiment, not a fix. A change you meant to keep is a fix: if the fault is
-     still there, go to Phase 4, step 4 (the agent's reading of D4340)
+     experiment, not a fix. A change you mean to keep is a fix: do Phase 4, step 1
+     before you make it (D4870). If the fault is still there after it, go to Phase 4,
+     step 4 (the agent's reading of D4340)
    - DON'T add more fixes on top
    - An intermittent failure: a run of passes proves nothing until the old
      rate would almost surely have shown in it — at one failure in five, 8
@@ -308,6 +309,9 @@ You MUST complete each phase before proceeding to the next.
      has returned after a different model took it on; never max (D4486): the symptom,
      how to reproduce it, what was tried and what the evidence shows. It finds
      the cause and redesigns; Opus builds the redesign
+   - At that first hand-over enter the bug in `OUTSTANDING.md` [FAILED-FIX-TRIAL],
+     unless ten are entered already, as that item says (D4870; the ten's limit is
+     the agent's reading)
    - A helper that cannot start one stops and reports this evidence to the chat
      that started it
 
@@ -383,7 +387,7 @@ If you catch yourself thinking:
 | "Multiple fixes at once saves time" | Can't isolate what worked. Causes new bugs. |
 | "Reference too long, I'll adapt the pattern" | Partial understanding guarantees bugs. Read it completely. |
 | "I see the problem, let me fix it" | Seeing symptoms ≠ understanding root cause. |
-| "One more fix attempt" (after one has failed) | The cause is not known yet. A fresh Fable finds it and redesigns; if the same fault is still there or comes back after a Fable's redesign, a fresh Opus and a fresh Astra, both on extra thinking, each redesign it instead, blind to each other; on the trial of ten bugs, Astra alone (D4870; Phase 4, steps 4 and 5). |
+| "One more fix attempt" (after one has failed) | The cause is not known yet. Stop patching: Phase 4, steps 4 and 5, say who finds it and redesigns (D4340, D4597, D4870). |
 
 ## Quick Reference
 

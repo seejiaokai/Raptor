@@ -21,19 +21,17 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/mystifying-chaum-ea3c9b -->
-### CHAT 686 (after "Astra bug fix token cost"): the bug-check figures and the trial of ten (his D4870) — THE NIGHT OF 31 DEC 26 — written 31 Dec 26, 04:15 — verify before use
+### CHAT 686 (after "Astra bug fix token cost"): the trial of ten bugs after a failed fix (his D4870), pull request 1115 — THE NIGHT OF 31 DEC 26 — written 31 Dec 26, 04:35 — verify before use
 - **After a compaction: re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).**
-- **His word for the night,** typed 31 Dec 26, about 04:00: *"/overnight 6 can u auto merge live once completed. Medium"*. Six hours, to about 10:00. "Auto merge live" covers this one job, once its reads are answered and its full check is green (D1093). It sets aside the opening line's "Nothing goes live without it" for this run.
-- **The one job:** [FAILED-FIX-TRIAL] (a) to (d), as "Pick up here" lists. Notes and guides only: tier NONE, no walk. Reads: Astra and a fresh Opus, both high, one round, blind to each other. Two to three hours, a guess. No question was open at the start.
-- **Questions waiting for him:** none yet.
-- **What:** he asked who finds, fixes and fails to fix bugs, and what to change; three days counted, Astra asked three times, his answer "A": a trial on the next ten bugs that reach Fable. No app file changed.
-- **Done:** the figures, his words, D4870's full row, the page's line, its steps (`raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md`), `bug-check.md`'s line, [FAILED-FIX-TRIAL] in the backlog.
-- **Pick up here:** (1) DONE: a fresh Opus checked D4870's words and its mends are in, as it worded them; (2) [FAILED-FIX-TRIAL] (a): the working guides, by pointer; (3) their one round of reads, Astra and a fresh Opus; (4) `OUTSTANDING.md` stands over its size figure (it did on `main` before this): make it pass for a notes-only change; the pull request, its full check, his "merge live"; (5) tell the running chats.
-- **Not live** until his "merge live": it changes rule files and guides.
-- **Told him, 31 Dec 26, and he has not objected so far:** the three readings (every bug meanwhile, not only the ten; counted across all chats, multi-squadron too; a refused design gets one more go), that plan point 4, the judge between two designs, went out with the pair, and that the automatic check is not built.
-- **Work files:** `D:/raptor-work/interesting-bhabha/` (`bugstats/` the ledger and five helpers' reports, `astra-view/` Astra's three answers).
-- **Rulings:** D4870 (this chat holds D4870 to D4874) · **Walk:** none, no app change · **Not checked:** the "why" of each failed fix is a judgement by Opus helpers · **Reads owed:** the guides' two.
-- **Opening line:** Read HANDOFF.md, the block of claude/mystifying-chaum-ea3c9b: switch to that branch (`git switch claude/mystifying-chaum-ea3c9b`; if refused, say so and stop) and pick up at its step 2.
+- **His word for the night,** typed 31 Dec 26, about 04:00: *"/overnight 6 can u auto merge live once completed. Medium"*. "Auto merge live" covers this one job, once its reads are answered and its full check is green (D1093).
+- **Where it stands:** the guides follow the trial, both reads and the check of the mended lines are answered (`raptor-port/docs/superpowers/briefs/2026-12-31-failed-fix-guides-reads.md`). Pull request 1115 merges on his word for the night once its full check is green; then the live check (`live-check.mjs`) and one line to every running chat (D4401). If `main` does not hold it, start there.
+- **In force from then:** the trial's page, `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md`; the ten are counted in `OUTSTANDING.md` [FAILED-FIX-TRIAL], none so far.
+- **Next, no hurry:** whether a check can stop an Opus build order after a failed fix ([FAILED-FIX-TRIAL], "See if it can be made"). After the ten: the report, and he decides.
+- **To tell him, his to change:** five readings the reads made necessary, at the end of D4870's row. Told before, no objection so far: every bug meanwhile, not only the ten; counted across all chats, multi-squadron too; a refused design gets one more go.
+- **Questions waiting for him:** none.
+- **Limit raised:** `OUTSTANDING.md` 5788 to 5955 lines; `main` already stood 160 over. People & accounts' page 70305 to 70320 bytes.
+- **Rulings:** D4870 (this chat holds D4870 to D4874; D4871 to D4874 are free) · **Walk:** none, no app change · **Not checked:** the trial has not been used on a bug yet · **Reads owed:** none · **Next chat number:** 687 or the next free one by the live titles.
+- **Work files:** `D:/raptor-work/686/` (the reads), `D:/raptor-work/interesting-bhabha/` (the figures, Astra's three answers).
 <!-- /now -->
 <!-- now:claude/changes-list-669 -->
 ### CHAT 675 (after 672) — the calendar's keys (1112) and the list of changes (1110), both on his "merge live" of 31 Dec 26 — written 31 Dec 26, 03:20 — verify before use

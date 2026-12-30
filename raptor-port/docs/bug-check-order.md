@@ -664,8 +664,8 @@ pictures are the defect's evidence. Read every re-walk FAIL against the NEW flow
 regression: a step whose premise the fix itself consumed (nothing unsaved is left to test; a refusal now drawn
 on top of the window it used to hide behind) is walked again with a fresh premise, not reported.
 
-**Before any fix,** list and test the bug's nearby cases, and order the simplest complete fix: step 1 of the trial's
-page, which §4 names (D4870).
+**Before any fix,** list and test the bug's nearby cases, and order the simplest complete fix: step 1 of
+`raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md` (D4870).
 
 **A fix is new code.** Give fresh readers just the fix and the findings it answers, at the seats and rounds
 in How we work §Models and readers (D4341). Ask "is each fix right and complete, and what did it break beside it?"
@@ -673,7 +673,7 @@ Repeat on each round's fixes for at most about three rounds (the agent's cap). T
 was last and what carries the rest. At that point record what must be fixed, what can be filed and what
 must stay unchanged until proved. Keep every required final read. A fault still there after its fix, one that comes back, or any
 reader's design objection stops patching immediately for a fresh Fable rethink (D4340), or, for the same fault after
-a Fable's redesign, for the fresh Opus and Astra of §4 (D4597), or, on the trial, for Astra alone (D4870). "All
+a Fable's redesign, for the redesign §4 names (D4597, D4870). "All
 findings fixed" is a claim about the findings, not about the fixes. **A fix that turns a refusal into a skip, a block
 or a lasting state** lists every twin path (undo AND redo, add AND remove) and every step that can sit behind the blocked
 one and still pick it, each with a test, before it is called complete (22 Oct 26: the read's fix unjammed Undo; the
