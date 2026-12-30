@@ -1,6 +1,6 @@
-# The Edit events window goes, and no file or odd name can blank the app: evidence (30 and 31 Dec 26, chats 668, 671, 676)
+# The Edit events window goes, and no file or odd name can blank the app: evidence (30 and 31 Dec 26, chats 668, 671, 676, 679, 683)
 
-[TRK-EVENTS-LIST-UNCHECKED], his D4822, branch `claude/trk-events-list-668`, pull request 1109. Plan: `docs/superpowers/plans/2026-12-30-tracker-edit-events-refusals-plan.md`, cleared as V-9c28549e before the code. This sheet is for the shape that is built, the fourth; the first design's sheet is in this file's history.
+[TRK-EVENTS-LIST-UNCHECKED], his D4822, branch `claude/trk-events-list-668`, pull request 1109. Plan: `docs/superpowers/plans/2026-12-30-tracker-edit-events-refusals-plan.md`, cleared as V-9c28549e before the code. This sheet is for the shape that is built, the fourth; the first design's sheet is in this file's history. **The three mends after the first read** (the opening, the students file, the lost line) have a plan of their own, `docs/superpowers/plans/2026-12-31-trk-three-mends-plan.md`, cleared as V-9918fef9 before their code.
 
 **The fault, on the live app too.** In the Tracker's Edit events, one prerequisite typed without its brackets and saved blanks the whole app from then on; a chart or students' file made by hand does the same or hangs it, and so does an event given one of the app's own words as its name.
 
@@ -18,7 +18,7 @@ D4822 (the button and window go, Import made safe, the three costs), D122 (an im
 | Import, under a new name | yes | yes | the same | not yet walked |
 | Import of a full backup, students and marks too | yes | yes | the same; a student's bad record is read as none | the host's press; not yet walked |
 | Import of an older file, its details in one table | yes | yes | a detail that is no text says nothing | by a test |
-| The app opened, or the page reloaded | yes | must not refuse | opens it put right, the store unwritten | the host's press; not yet walked |
+| The app opened, or the page reloaded | yes | must not refuse | opens it put right; the store gets missing places and nothing else | the host's press; not yet walked |
 | Another syllabus or course picked | yes | must not refuse | the same | not yet walked |
 | Another squadron's Tracker picked | yes | must not refuse | the same | not yet walked |
 | ✓ Save changes, Revert edits only | yes: they read every student's marks and days | yes | reads them as at opening | not yet walked |
@@ -36,9 +36,20 @@ D4822 (the button and window go, Import made safe, the three costs), D122 (an im
 | The grading pop-up | the ball's own event | not yet walked |
 | Edit poke-ball | a label that was a number is text; links left alone stay | not yet walked |
 | Find | a label is always text | not yet walked |
-| Show All, Overall, the pace, Failures, the lull periods | the same events; a count no one could reach is 99 | the host's press (Failures); not yet walked |
+| Show All, Overall, the pace, Failures, the lull periods | the same events; every failure listed, a bare number at most 99 | the host's press (Failures); not yet walked |
 | Export's file, and the file brought back | what is on the chart, and what cannot be shown | not yet walked |
 | The check for a deleted man's charts | must not change: it draws nothing | by the tests |
+
+**What the three mends add to it**
+| Place | Must | Seen |
+|---|---|---|
+| The opening: the course, its chart and students, the typed details, the flex settings, the converters, the deleted men's sweep | never end in "Loading…" or a blank app; unread means view-only | by tests; not yet walked |
+| Every write while view-only | refused at the one door, "This change could not be saved.", the store byte for byte as before | by a test over every command the program exports; not yet walked |
+| Another chart or course picked, Import, a move of squadron, while view-only | the way out: the Tracker whole again | by tests, the squadron's not; not yet walked |
+| Export and Duplicate while view-only | refused before anything is asked | by tests; not yet walked |
+| A students file: marks, days, pace, lulls, the course's own plan | only the students on its lists | by tests; not yet walked |
+| A drawn line, its two ends, its points; a place | read by its kind; the prerequisite stays | by tests; not yet walked |
+| The twelve windows | shut by itself when it cannot be drawn, the page there | by tests, all twelve; nothing known makes one fail, so not walked |
 
 **The door check:** no new control, so no new door. One goes: its tool strip closes up, and the windows' lists other code asks about lose it.
 
@@ -55,15 +66,23 @@ D4822 (the button and window go, Import made safe, the three costs), D122 (an im
 - The script's first run of the last two proved nothing (it spoiled no mark and never opened the chart); run again, as above.
 
 ## The reads, before the walk
+**The first,** 31 Dec, two Astras and an Opus on `874061318f`: reports `D:/raptor-work/676/read1/`. Six finds mended at once (`trk-file-odd`), three test gaps closed, three finds given the plan above, the rest filed ([TRK-IMPORT-REFUSE], [TRK-READ1-LIVE-FINDS]).
+**The second,** 31 Dec, two Astras and an Opus on `b44c69d664`, all mends since: orders and reports `D:/raptor-work/683/read2/`. Running when this was written.
 
 ## What the walks showed
 
 ## Tests and break tests
-**What stands:** `trk-students-file` (38), `trk-write-seam` (7), `trk-spoilt-engine-1` to `-4`, `trk-spoilt-app-1` to `-3` and `trk-spoilt-refused` (about 1,270 files, every value of a backup wrong in eight ways), `trk-no-edit-events` (5), `trk-chart-escapes` (5), `trk-any-name` (34), `trk-chart-net` (5), `trk-chart-sound` (52), `trk-events-list` (18), `trk-events-list-app` (1). The spoiling case was one eight-minute file; split 31 Dec, 45 tests before and the same 45 after, with a roll-call that every part has its file.
+**What stands:** `trk-opening` (52) and `trk-window-nets` (13), new with the mends, `trk-students-file` (51), `trk-file-odd`, `trk-write-seam` (7), `trk-spoilt-engine-1` to `-4`, `trk-spoilt-app-1` to `-3` and `trk-spoilt-refused` (about 1,270 files, every value of a backup wrong in eight ways), `trk-no-edit-events` (5), `trk-chart-escapes` (5), `trk-any-name` (34), `trk-chart-net` (5), `trk-chart-sound` (52), `trk-events-list` (18), `trk-events-list-app` (1). The spoiling case was one eight-minute file; split 31 Dec, 45 tests before and the same 45 after, with a roll-call that every part has its file.
 
 **Same as the live app:** 33 fingerprints of the four shipped charts drawn, edited, saved, exported and brought back, on `main`'s engine and on this one, all the same (31 Dec).
 
 **Break tests:** `scripts/handpass/breaks/2026-12-30-trk-events-list.json`, 63 pieces, on GitHub's machines. 60 caught at once. The other three were gaps in the tests, none in the app, and are caught now: a chart that borrows a shipped map (its turned test went in by a road that stores the places first; mended, caught on GitHub), and a student's marks and last-flown days read back from memory, when a save is refused and rolled back or a record is put back (no test; one added to `trk-write-seam`, caught on this PC).
+
+**The mends' tests on the code before them:** they fail there, as they must: `trk-opening` 35, 24 more in the other four files, on GitHub. The first run of the deep values passed on the old code and so proved nothing: a test worker copies deeper than Chrome does. The test now finds a depth that fails where it runs.
+
+**Turned by the mends (D4503), none live before:** "a sound event has no fault": a field nobody reads could hold a list, now only a plain value (D4822: a bad file never blanks the app). The failure count: the + stopped at 99, now every press is kept and only a bare number stops there (told to him). "+ Add of a student another chart holds": a file's spoilt lulls were stored, now his own stay, so the spoilt ones are put in the store by the test itself (D132).
+
+**Narrower than the plan's (c)3, on purpose:** missing places are stored at the opening only where a shipped map can be borrowed, as before the mends: `trk-any-name` holds that opening any other chart writes nothing.
 
 **Turned tests: what each expected, and expects now (D4503). His D4822 allows each; none was loosened.**
 | Test | Before | Now |
