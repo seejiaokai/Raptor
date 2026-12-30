@@ -324,7 +324,7 @@ he reports it again, ask which button he pressed and what the status line said.
 - **`#ordModal` serves syllabi, courses AND crew** — one `core.ordMode`, one set
   of ids, `data-ord` says which. Only one can ever be open.
 - **Target elements by ID in tests** (`#showAllBtn`, `#detailsBtn`,
-  `#saveChanges`, `#dupSyl`, `#addStu`, `#trUndoBtn`, `#editSyl`,
+  `#saveChanges`, `#dupSyl`, `#addStu`, `#trUndoBtn`,
   `#importFileBtn`, `#exportBtn`). Most sit inside a menu
   (`#courseMenuBtn`, `#sylMenuBtn`, `#fileMenuBtn`) — open it first.
   `#saveChanges` exists only while a flow edit is unsaved. The app uses its

@@ -11952,7 +11952,7 @@ screen:
     one from the store to use it, ✓ Save changes' sweep too): what a file made by hand left unreadable counts as none, a
     failure count is a whole number from 0 to 99, and the store keeps what came until that record is next written. **A typed
     detail in a file that is neither text nor a number says nothing**, and his own under it stays (D122). Pinned by
-    `trk-students-file.test.tsx`, `trk-no-edit-events.test.tsx`, `trk-chart-escapes.test.tsx`,
+    `trk-students-file.test.tsx`, `trk-spoilt-*.test.ts`, `trk-no-edit-events.test.tsx`, `trk-chart-escapes.test.tsx`,
     `trk-chart-sound.test.ts`, `trk-events-list.test.ts`, `trk-events-list-app.test.tsx`, `trk-any-name.test.ts` and
     `trk-chart-net.test.tsx`. An IMPORT never
     deletes a mark: a ball the imported chart lacks keeps its marks out of sight
