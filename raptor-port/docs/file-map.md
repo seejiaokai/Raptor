@@ -3653,3 +3653,4 @@ Chat 669, 30 Dec 26 (the calendar's keyboard cursor, always in sight, [CALENDAR-
 
 Chat 669, 30 Dec 26 (three holiday drawings). **New:** `docs/mock/2026-12-30-holiday-drawings/` (the page put to him: the holiday line on the bell with its three questions, the green words' cards, "2 more"; [PH-MOVE-IMPORT-WARNS], [PH-PUBLISH-AGAIN-BELL], [HOLIDAY-SIDEWAYS-MORE]), `docs/mock/2026-12-29-holiday-other-ways/` (chat 639's page, the one he answered in D4744).
 Chat 685, 31 Dec 26 (the holiday drawings agreed). **New:** `docs/superpowers/briefs/2026-12-31-holiday-drawings-his-answer.md` (his words, D4832).
+Chat 687, 31 Dec 26 ("↓ 2 more" checked). **New:** `docs/handpass/2026-12-31-holiday-more-mark.md` (its evidence sheet), `docs/handpass/parts/2026-12-31-holiday-more-mark-scenarios.md` (where the walk's scenarios come from).

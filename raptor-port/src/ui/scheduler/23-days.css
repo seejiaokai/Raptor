@@ -178,7 +178,9 @@
 .hol-more > span{flex:1;height:18px;box-sizing:border-box;border-top:1px solid var(--edge);font-size:12px;line-height:16px;color:var(--ink-3);white-space:nowrap}
 .holwin .hol-room[data-low]{padding-right:64px}
 .holwin .hol-room[data-low] > .hol-more{margin-right:-64px}
-.hol-room[data-low] .hol-more > span{position:absolute;right:2px;bottom:100%;border-top:0}
+.hol-room[data-low] .hol-more > span{position:absolute;right:2px;border-top:0}
+/* there the box is lower than the wait's button: without this at the end of the messages the button's words were cut in half */
+.holwin .hol-room[data-low] > .hol-wait{padding-bottom:0}
 /* a holiday that waits for a leave period: what is kept, and the way to make the period */
 .hol-wait{padding:9px 11px;border:1px solid rgba(229,168,59,.45);border-radius:10px;background:rgba(229,168,59,.08)}
 .hol-waiting{margin:0 0 8px;font-size:12.5px;line-height:1.4;color:var(--ink)}

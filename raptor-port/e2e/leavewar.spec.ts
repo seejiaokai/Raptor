@@ -5173,6 +5173,67 @@ test('the Holidays form dragged low: what is said ends on a whole line, and "↓
   const part = await holSaidSeen(page)
   expect.soft([part.mark, part.hidden > 0], 'swiped a little').toEqual(['↓ 1 more', true])
 })
+/* scrolled slowly and stopped at any place (the walk's scenario design, 31 Dec 26): with the form at its lowest the mark went out of sight between two messages, the strip blank, with the way out
+   still to come, and a line, or the button's words, stood cut at the foot. `sweep`: every stop from here to the end, and what is wrong at each */
+const holStops = (room: Locator, sweep = true) => room.evaluate(async (e, sweep) => {
+  const drawn = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r))))
+  const at = (n: Element, x: number, y: number) => { const t = document.elementFromPoint(x, y); return !!t && n.contains(t) }
+  const box = e.getBoundingClientRect(), end = e.scrollHeight - e.clientHeight, faults: string[] = []
+  let stops = 0
+  for (let to = sweep ? 0 : e.scrollTop; to < end - 1; to += sweep ? 3 : 9999, stops++) {
+    e.scrollTop = to; await drawn()
+    const mark = e.querySelector('[data-testid="hol-more"]'), words = mark?.querySelector('span')?.getBoundingClientRect()
+    if (!words) faults.push(`${to}: no mark, ${Math.round(end - to)} to go`)
+    else if (words.top < box.top - 1 || words.bottom > box.bottom + 1) faults.push(`${to}: the mark is cut, ${Math.round(words.top - box.top)} to ${Math.round(words.bottom - box.top)} of ${Math.round(box.height)}`)
+    for (const kid of e.children) if (kid !== mark) for (const part of kid.children.length ? kid.children : [kid]) {
+      const g = document.createRange(); g.selectNodeContents(part)
+      for (const b of g.getClientRects()) if (b.width > 4 && b.top >= box.top && at(kid, b.left + 3, b.top + 4) && !at(kid, b.left + 3, b.bottom - 4)) faults.push(`${to}: cut at its foot: ${part.textContent!.slice(0, 24)}`)
+    }
+  }
+  if (sweep) { e.scrollTop = end + 9; await drawn() }
+  return { stops, faults }
+}, sweep)
+/** the button's words at the end of what is said: each seen whole */
+const holWayOut = (room: Locator) => room.evaluate(e => {
+  const btn = e.querySelector('.hol-wait button')!, g = document.createRange(); g.selectNodeContents(btn)
+  return [...g.getClientRects()].filter(b => b.width > 4).every(b => [b.top + 3, b.bottom - 3].every(y => { const t = document.elementFromPoint(b.left + 3, y); return !!t && btn.contains(t) }))
+})
+test('the Holidays form dragged low: stopped anywhere on the way to the end of what is said, no line is cut at its foot, and the mark is whole until the end', async ({ page }) => {
+  test.slow()
+  const { tid, press, drag, room } = await lowHolidayForm(page)
+  await press(tid('holcal-day-2028-01-04')); await press(tid('hol-save')); await expect(tid('hol-waiting')).toHaveCount(1)
+  for (const y of [430, 456, 480, 580]) {
+    await drag(y); await press(tid('hol-save'))
+    const { stops, faults } = await holStops(room)
+    expect(stops, `the premise: many stops at ${y}`).toBeGreaterThan(15)
+    expect.soft(faults, `dragged to ${y}`).toEqual([])
+    await expect(tid('hol-more'), `at the end, ${y}`).toHaveCount(0)
+    expect.soft(await holWayOut(room), `the button's words whole at the end, ${y}`).toBe(true)
+  }
+  /* dragged while it is swiped part of the way */
+  await drag(456); await press(tid('hol-save')); await room.evaluate(e => { e.scrollTop = 60 })
+  for (const y of [500, 580, 456]) { await drag(y); expect.soft((await holStops(room, false)).faults, `swiped to 60, then dragged to ${y}`).toEqual([]) }
+  /* letters so large that one line is taller than the room: a part of it shows, never nothing */
+  await drag(580); await page.addStyleTag({ content: '.hol-room .every-err{font-size:40px!important;line-height:56px!important}' }); await page.waitForTimeout(150); await press(tid('hol-save'))
+  expect.soft(await room.evaluate(e => { const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.left + 12, b.bottom - 4); return !!t?.closest('.every-err') }), 'a line taller than the room').toBe(true)
+})
+test('the Holidays form, days published one after another: a long message stopped anywhere ends on a whole line, with the mark', async ({ page }) => {
+  test.slow()
+  const { tid, press, drag, room } = await lowHolidayForm(page)
+  await press(tid('holcal-day-2028-01-03')); await press(tid('holcal-day-2028-01-14'))
+  await expect(tid('hol-outdate')).toContainText('Fri 14 Jan')
+  /* alone, longer than the room: one message, so "1 more" to its very end */
+  await drag(580); await page.waitForTimeout(150)
+  await expect(tid('hol-more')).toHaveText('↓ 1 more'); expect.soft((await holStops(room)).faults, 'the green line alone').toEqual([]); await expect(tid('hol-more')).toHaveCount(0)
+  await press(tid('hol-save')); await expect(tid('hol-waiting')).toHaveCount(1); await expect(tid('hol-more')).toHaveText('↓ 2 more')
+  for (const y of [456, 580]) { await drag(y); await press(tid('hol-save')); expect.soft((await holStops(room)).faults, `with the two others, dragged to ${y}`).toEqual([]) }
+  if (!isPhone()) return
+  for (const [width, height] of [[874, 402], [740, 340]] as const) {
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(300); await press(tid('hol-save'))
+    expect.soft((await holStops(room)).faults, `on its side, ${width} by ${height}`).toEqual([])
+    expect.soft(await holWayOut(room), `the button's words whole at the end, ${width} by ${height}`).toBe(true)
+  }
+})
 test('the Holidays form on a phone held sideways: what is said ends on a whole line, with the mark', async ({ page }) => {
   test.skip(!isPhone(), 'a phone held sideways')
   const { tid, press, room } = await lowHolidayForm(page)

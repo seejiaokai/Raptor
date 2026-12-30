@@ -297,33 +297,39 @@ export function HolidaysPanel({ year, setYear, onOpen }: {
 /** under this much room the mark has no line of its own (9 above the words, 17 a line, 18 the mark, and a hair): it stands beside the last line instead (`data-low`) */
 const ONE_LINE = 45
 const MARK = 18
-/** the lines of words in a message, each as it is drawn; a button is one line, its whole box */
-const linesOf = (e: Element): DOMRect[] => (e.children.length ? Array.from(e.children) : [e]).flatMap(part => {
-  if (part.tagName === 'BUTTON') return [part.getBoundingClientRect()]
+/** a line of what is said, as it is drawn: from `top` to `words`, the foot of its letters, and to `end`. A button is one line, in sight once its words are: it is taller than the lowest room */
+type Line = { top: number; words: number; end: number }
+const lineOf = (b: DOMRect, words = b): Line => ({ top: b.top, words: words.bottom, end: b.bottom })
+const linesOf = (e: Element): Line[] => (e.children.length ? Array.from(e.children) : [e]).flatMap(part => {
   const g = document.createRange()
   g.selectNodeContents(part)
-  return Array.from(g.getClientRects())
+  return part.tagName === 'BUTTON' ? [lineOf(part.getBoundingClientRect(), g.getBoundingClientRect())] : Array.from(g.getClientRects(), b => lineOf(b))
 })
-/** the mark for the messages in `room` as they are scrolled now, and how much of the box's foot it covers; null where all that is left is in sight */
-function markOf(room: HTMLElement): { more: number; tall: number } | null {
+type Mark = { more: number; tall: number; up: number }
+/** the mark for the messages in `room` as they are scrolled now: how much of the box's foot it covers and, where it stands beside a line, how far up from that foot (never out of the box);
+ *  null where all that is left is in sight */
+function markOf(room: HTMLElement): Mark | null {
   if (!room.hasAttribute('data-tight') || room.scrollTop + room.clientHeight >= room.scrollHeight - 1) return null
   const box = room.getBoundingClientRect(), foot = box.bottom - (room.hasAttribute('data-low') ? 0 : MARK)
   const said = Array.from(room.children).filter(e => !e.classList.contains('hol-more'))
-  const fits = (b: DOMRect) => b.bottom <= foot + 1 && b.bottom > box.top + 1
-  const boxes = said.map(e => e.getBoundingClientRect()), more = boxes.filter(b => b.bottom > foot + 1).length
+  const fits = (l: Line) => l.words <= foot + 1 && l.end > box.top + 1
+  const boxes = said.map(e => lineOf(e.getBoundingClientRect())), more = boxes.filter(l => l.end > foot + 1).length
   if (!more) return null
   /* until he swipes, a message that does not fit whole waits whole; swiped, or where not one fits, what shows goes line by line */
-  const whole = room.scrollTop < 1 ? boxes.filter(fits) : []
-  const last = Math.max(0, ...(whole.length ? whole : said.flatMap(linesOf).filter(fits)).map(b => b.bottom))
-  return { more, tall: Math.ceil(box.bottom - (last ? Math.min(foot, last + 1) : foot)) }
+  const whole = room.scrollTop < 1 ? boxes.filter(fits) : [], lines = said.flatMap(linesOf)
+  const last = Math.max(0, ...(whole.length ? whole : lines.filter(fits)).map(l => l.end + 1))
+  /* no line whole in sight, between two of them: the next waits as well, unless it is taller than the room, when a part of it is better than nothing */
+  const next = lines.find(l => l.words > foot + 1)
+  const from = Math.min(foot, last || (next && next.words - next.top <= foot - box.top + 1 ? next.top : foot)), tall = Math.ceil(box.bottom - from)
+  return { more, tall, up: Math.min(tall, room.clientHeight - MARK) }
 }
 function MoreSaid({ room, count }: { room: RefObject<HTMLElement | null>; count: { current: () => void } }) {
-  const [mark, setMark] = useState<{ more: number; tall: number } | null>(null)
+  const [mark, setMark] = useState<Mark | null>(null)
   /* after every drawing, before the paint; the form asks again (`count`) whenever its window or its words change */
   useLayoutEffect(() => {
     count.current = () => {
       const is = room.current && markOf(room.current)
-      setMark(was => (is?.more === was?.more && is?.tall === was?.tall ? was : is))
+      setMark(was => (is?.more === was?.more && is?.tall === was?.tall && is?.up === was?.up ? was : is))
     }
     count.current()
   })
@@ -332,7 +338,7 @@ function MoreSaid({ room, count }: { room: RefObject<HTMLElement | null>; count:
     r?.addEventListener('scroll', moved, { passive: true })
     return () => r?.removeEventListener('scroll', moved)
   }, [room, count])
-  return mark && <div className="hol-more" data-testid="hol-more" style={{ height: mark.tall, marginTop: -mark.tall - 8 }}><span>↓ {mark.more} more</span></div>
+  return mark && <div className="hol-more" data-testid="hol-more" style={{ height: mark.tall, marginTop: -mark.tall - 8 }}><span style={{ bottom: mark.up }}>↓ {mark.more} more</span></div>
 }
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function -- one form for a new holiday and a changed one, its Save, "Save and add another" and the wait for a period to cover it share one set of state; split, the wait could press a Save of a form that no longer holds what he pressed
