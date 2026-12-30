@@ -138,8 +138,8 @@ did not.
       `dispatching-parallel-agents` (machine resources): of the unit test files it touched a helper runs a single short one on his PC;
       several, or a slow one, go as one send to GitHub, or to its host's list where it cannot push; the full suite is GitHub's run,
       and his PC refuses it without a true reason.
-    - `systematic-debugging/find-polluter.sh` keeps a slow test on his PC (`PC_ONE_FILE=private`) and names each test the PC did
-      not run, never calling it clean.
+    - `systematic-debugging/find-polluter.sh` keeps a slow test on his PC (`PC_ONE_FILE=private`) and stops, in the PC's own
+      words and with its code, at a test the PC did not run, never calling it clean.
 
 13. **Local change of 28 Dec 26, what a start says of itself** (D4643). Reapply on refresh: the first line `Not a walk: …` in the prompts of `brainstorming`
     (spec reader), `writing-plans` (plan reader, and the sentence above its prompt), `requesting-code-review`, `subagent-driven-development` (implementer, task

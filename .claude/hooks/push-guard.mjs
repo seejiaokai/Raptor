@@ -30,7 +30,7 @@ import { homedir } from 'node:os';
 import { LOCK, holderGone, membership, startedOf, status } from '../../raptor-port/scripts/gatelock.mjs'
 import { browserRequest } from '../../raptor-port/scripts/pc-places.mjs'
 import { npmCommand, npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
-import { NODE_VALUED, REDIRECT, ROUTES, VALUED, commandFlag, commandIndex, door, fedScript, files, launchAt, launches, leftRunning, nodeTests, opensBrowser, parse, redirectAt, runsSelfTest, safe, say,
+import { MOVES, NODE_VALUED, REDIRECT, ROUTES, VALUED, commandFlag, commandIndex, door, fedScript, files, launchAt, launches, leftRunning, nodeTests, opensBrowser, parse, redirectAt, runsSelfTest, safe, say,
   scriptLeaves, scriptNeedsLock, scriptOf, sendName, startsAndLeaves, note, recordRoot } from '../../raptor-port/scripts/pc-door.mjs'
 import { TEST_FILE } from '../../raptor-port/scripts/ci/tests-form.mjs'
 // install-guard.mjs and script-guard.mjs read a command through this file
@@ -332,6 +332,8 @@ function needAt(w, p, cwd, warn, seen) {
       (isAbsolute(name) || /^[A-Za-z]:[\\/]/.test(name) || (name.includes('$') ? /^(?:\.[\\/])?[\w@${}-]+[\\/]/.test(name) : existsSync(resolve(cwd ?? '.', name))))
     seen.byVitest = !whole && !one
     if (!whole || names.length === 1) return 'free'
+    // Typed for another folder, or with settings of its own: whose code it is cannot be read off the words, so no send is offered for it.
+    if (w.some(x => MOVES.test(x))) { seen.byVitest = seen.moved = true; return 'free' }
     return held('unit files', { files: names, filtered: w.some(x => /^(?:-t|--testNamePattern)(?:=|$)/.test(x)) })
   }
   const t = basename(w[p] || '').toLowerCase().replace(/\.(cmd|exe)$/, '');
@@ -421,7 +423,7 @@ const areSet = names => names.join(' and ') + (names.length > 1 ? ' are' : ' is'
 function ownLine({ cmd, cwd, tool, all = [] }, step, facts, why) {
   const { at, lead, no, own, loop } = step.place, dir = String(cwd).replace(/\\/g, '/'), ps = /powershell/i.test(tool), named = safe(dir)
   // A step of its own, ending it all where the folder is gone: `cd x && a & b` runs b somewhere else.
-  const go = ps ? `Set-Location -ErrorAction:Stop "${dir}"` : `cd "${dir}" || exit 1`
+  const go = say.go(dir, ps)
   // What the launcher would not cover in the steps that will stand behind it is changed first, while this guard still reads them.
   const stop = (list, inFile) => {
     for (const s of list) {
@@ -432,7 +434,7 @@ function ownLine({ cmd, cwd, tool, all = [] }, step, facts, why) {
     }
     return null
   }
-  const file = because => stop(all, true) ?? ({ file: because, first: named ? go : '(a cd to this folder)', run: ps ? '"<the file>.ps1"' : 'bash "<the file>"' })
+  const file = because => stop(all, true) ?? ({ file: because, first: named ? go.slice(0, -2) : '(a cd to this folder)', run: ps ? '"<the file>.ps1"' : 'bash "<the file>"' })
   if (hasCI(step)) return { change: CI_SET }
   if (step.left) return { change: LEFT }
   if (startsAndLeaves(step.w, commandIndex(step.w))) return { change: `"${lead}" is the shell's own word, and comes back before its program ends. Start the program by its own name` }
@@ -442,7 +444,7 @@ function ownLine({ cmd, cwd, tool, all = [] }, step, facts, why) {
   if (loop) return { ...file('it stands in a loop, so each turn would ask for the PC by itself, and a turn that gives up is lost among the others'), kept: true }
   if (SHELL_WORD.test(lead)) return file(`"${lead}" is the shell's own word, and the launcher starts programs`)
   if (!named || !safe(facts.launcher)) return file('the folder\'s name holds a character a shell reads')
-  const text = go + '; ' + cmd.slice(0, at) + say.front({ ...facts, why }) + ' ' + cmd.slice(at)
+  const text = go + cmd.slice(0, at) + say.front({ ...facts, why }) + ' ' + cmd.slice(at)
   return text.length > 3000 ? file('the command is too long to give back') : stop(all.filter(s => s.place === step.place && s !== step), false) ?? { text }
 }
 /** The launcher to name: the folder's own, or this guard's where the folder is in no checkout that has one. */
@@ -534,18 +536,18 @@ function lockVerdict(step, deps, typed, warn, waits) {
   const mine = !!(member && cur && first.split(' — ')[0].trim() === cur &&
     (!session || !owner || owner === 'unknown' || session === owner));
   // FULL's shared lock is held like any other chat's (ownership plan piece 4, D4030).
-  const hidden = need === 'free' && hidesItself(step, seen.build)
+  const hidden = need === 'free' && (seen.moved || hidesItself(step, seen.build))
   if (need === 'free' && (!live || mine) && !(hidden && seen.byVitest && !mine)) return null;
   if (need === 'held' && mine) return null;
   const holder = live && !mine && { who: first, since: startedOf(live), ageMs: live.ageMs };
   const { at, end } = step.place
-  const facts = { files: seen.files, filtered: seen.filtered, cwd: step.cwd, branch: cur, held: holder, warning: gap && gapWarning,
+  const facts = { files: seen.files, filtered: seen.filtered, cwd: step.cwd, tested: step.cwd, branch: cur, held: holder, warning: gap && gapWarning,
     step: cutTo80(at == null ? step.seg : typed.cmd.slice(at, end)), launcher: launcherFor(deps.top && deps.top(step.cwd)),
     // Whatever goes wrong here, the refusal stands.
     line: why => { try { return ownLine(typed, step, facts, why) } catch { return { change: 'this command cannot be read well enough. Write it more plainly' } } } }
   // What vitest would have counted, and now will not, may be the whole suite. Any other small job books for itself: where the call can
   // last the wait, it is let through and waits its turn there.
-  if (need === 'free') return hidden || holder && !countsItself(step, deps) ? say.uncounted(holder, facts) : waits ? null : say.smallJob(holder)
+  if (need === 'free') return hidden || holder && !countsItself(step, deps) ? say.uncounted(holder, facts, seen.moved) : waits ? null : say.smallJob(holder)
   const asked = door(seen.kind ?? 'other', facts)
   noteIt(asked.way ?? null)
   return asked.run ? say.needsLock({ ...facts, found: asked.why }) : asked.text

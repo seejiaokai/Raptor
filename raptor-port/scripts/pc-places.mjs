@@ -437,7 +437,7 @@ export function createPC(options = {}) {
       const on = ticket.on ?? { who: ticket.who || ticket.problem || 'a free place', freeIn: null }
       // A check's usual finish past the limit: no use waiting for it.
       if (!waitingForRecord && (now() >= end || on.freeIn > end-now()))
-        throw new PcBusy(say.gaveUp({ job: job.testFile ? 'test file' : job.type, kind: job.kind, on, waited: spent+now()-began, files: job.files, why: job.why, filtered: job.filtered, early: now() < end }))
+        throw new PcBusy(say.gaveUp({ job: job.testFile ? 'test file' : job.type, kind: job.kind, on, waited: spent+now()-began, files: job.files, why: job.why, filtered: job.filtered, tested: job.tested, early: now() < end }))
       if (now() >= report || failures === 1) {
         log(waitingForRecord || ticket.problem && !ticket.on ? 'WAIT — '+(job.kind || job.type)+' waiting for '+ticket.problem : say.waiting(job.kind || job.type,on))
         report = now()+MINUTE
@@ -609,7 +609,7 @@ export function noteInside(root = recordRoot(), kind, facts) {
 }
 /** The door's answer to a script in this folder, inside a hold or out of one. */
 export function askHere(kind, more) {
-  const { inside, live } = membership(), facts = { branch: branchName(process.cwd(), '<branch>', 500), dir: process.cwd(), ...more }
+  const { inside, live } = membership(), facts = { branch: branchName(process.cwd(), '<branch>', 500), ...more }
   return { inside, facts, asked: inside ? insideDoor(kind, facts, live?.owner) : theDoor(kind, facts) }
 }
 /* vitest and Playwright put an error from their setup under lines of their own ("No test files found") and above a stack,
@@ -633,7 +633,7 @@ export function requireExclusive(command, kind = 'other') {
 }
 // What a runner inside a hold is about to do, asked of the door: refused, it throws and nothing runs.
 export function enterHold(kind, pc, facts = {}) {
-  const asked = insideDoor(kind, { branch: pc?.branch, dir: process.cwd(), ...facts }, membership().live?.owner, pc?.door)
+  const asked = insideDoor(kind, { branch: pc?.branch, ...facts }, membership().live?.owner, pc?.door)
   const root = pc?.root ?? recordRoot()
   // to the summary a slow test file is a small job like any other
   if (asked.run) return noteInside(root, kind === 'slow unit file' ? 'unit file' : kind, facts)
@@ -710,7 +710,7 @@ export async function startJob(job, pc = createPC(), lost) {
   return { ...ticket, finish, finishNow, completed, valid:()=>!interrupted && pc.now()-confirmed < EXPIRY-MINUTE }
 }
 
-export async function startLightJob(kind, pc, children, files, spent, { filtered, why } = {}) {
+export async function startLightJob(kind, pc, children, files, spent, { filtered, why, tested } = {}) {
   if (process.env.CI !== undefined) return
   const inherited = process.env.RAPTOR_LIGHT_TICKET
   if (inherited) {
@@ -722,7 +722,7 @@ export async function startLightJob(kind, pc, children, files, spent, { filtered
       return
     }
   }
-  const hold = await startJob({ type: 'light', kind, files, spent, filtered, why }, pc)
+  const hold = await startJob({ type: 'light', kind, files, spent, filtered, why, tested }, pc)
   if (children && hold.id) children.RAPTOR_LIGHT_TICKET = hold.id
   return hold.finish
 }
@@ -1205,7 +1205,7 @@ async function build(env, args = []) {
 // The door is asked first: refused, nothing is taken and nothing runs.
 export async function startHeavy(kind, pc = createPC(), facts = {}, waitMs) {
   const { lock, branch } = pc
-  const asked = (pc.door ?? theDoor)(kind, { branch, dir: process.cwd(), ...facts })
+  const asked = (pc.door ?? theDoor)(kind, { branch, ...facts })
   const told = { kind, what: facts.command ?? kind, branch, session: mySession() }
   if (!asked.run) { noteRefused(pc.root, { ...told, way: asked.way, ...namesOf(facts) }); throw new DoorRefused(asked.text) }
   const ask = noteAsk(pc.root, { ...told, why: asked.why })

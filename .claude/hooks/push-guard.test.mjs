@@ -271,7 +271,7 @@ test('finding 5: a lock held by a branch whose name only begins like this one is
 
 test('finding 6: in the PowerShell tool the way through is written for PowerShell', () => {
   const v = verdict({ tool_name: 'PowerShell', cwd: '/repo', tool_input: { command: 'Set-Location raptor-port; npx vitest run' } }, world());
-  assert.match(v.refuse, /^Set-Location -ErrorAction:Stop "\/repo"; Set-Location raptor-port; node /m); assert.doesNotMatch(v.refuse, /&&/);
+  assert.match(v.refuse, /^Set-Location -ErrorAction:Stop -LiteralPath "\/repo"; Set-Location raptor-port; node /m); assert.doesNotMatch(v.refuse, /&&/);
 });
 
 test('finding 7: asking a test tool for its version, help or list needs no lock', () => {
@@ -744,7 +744,7 @@ test('D4430 the send line comes with the PC free, for whole test file names only
 test('D4430 the way through is written for the shell that asked', () => {
   const ask = tool_name => verdict({ tool_name, cwd: PORT, tool_input: { command: 'npx vitest run src/a.test.ts src/b.test.ts' } }, world()).refuse
   assert.doesNotMatch(ask('PowerShell'), /&&/)
-  assert.match(ask('PowerShell'), /Set-Location -ErrorAction:Stop "[^"]+raptor-port"; node "[^"]+gatelock\.mjs" exec/)
+  assert.match(ask('PowerShell'), /Set-Location -ErrorAction:Stop -LiteralPath "[^"]+raptor-port"; node "[^"]+gatelock\.mjs" exec/)
   assert.match(ask('Bash'), /cd "[^"]+raptor-port" \|\| exit 1; node "[^"]+gatelock\.mjs" exec/)
 })
 
@@ -881,7 +881,7 @@ test('line 1: whatever was typed comes back letter for letter, the launcher\'s w
     const refuse = verdict({ tool_name, cwd: '/repo', tool_input: { command } }, world())?.refuse, text = WHOLE.exec(refuse ?? '')?.[1]
     if (!text) continue
     given++
-    const go = tool_name === 'Bash' ? 'cd "/repo" || exit 1; ' : 'Set-Location -ErrorAction:Stop "/repo"; '
+    const go = tool_name === 'Bash' ? 'cd "/repo" || exit 1; ' : 'Set-Location -ErrorAction:Stop -LiteralPath "/repo"; '
     assert.ok(text.startsWith(go), text)
     assert.equal(text.slice(go.length).replace(FRONT, ''), command, tool_name)
     assert.match(text, FRONT)
@@ -1020,12 +1020,12 @@ test('read 3.3: CI typed in a shell behind the launcher never gets a check GitHu
 })
 test('read 3.4: the folder step ends it all where the folder is gone, and passes the background-folder guard', async () => {
   const { refusal } = await import('./bg-cwd-guard.mjs'), command = 'sleep 1 & npm run perf'
-  for (const [tool, start] of [['Bash', /^cd "[^"]+raptor-port" \|\| exit 1; sleep/], ['PowerShell', /^Set-Location -ErrorAction:Stop "[^"]+raptor-port"; npm/]]) {
+  for (const [tool, start] of [['Bash', /^cd "[^"]+raptor-port" \|\| exit 1; sleep/], ['PowerShell', /^Set-Location -ErrorAction:Stop -LiteralPath "[^"]+raptor-port"; npm/]]) {
     const text = WHOLE.exec(told(tool === 'Bash' ? command : 'npm run perf; npm run build', tool, world(), PORT))[1].replace(/node "[^"]+" exec "[^"]+" (?:--why \S+ )?-- /, '')
     assert.match(text, start)
     assert.equal(refusal({ tool_input: { run_in_background: true, command: text } }, { CLAUDE_PROJECT_DIR: 'D:/x' }), null, tool)
     // and this guard reads the folder in it
-    assert.match(told(text, tool, world(), '/elsewhere'), RegExp(tool === 'Bash' ? 'cd "/elsewhere"' : 'Stop "/elsewhere"'))
+    assert.match(told(text, tool, world(), '/elsewhere'), RegExp(tool === 'Bash' ? 'cd "/elsewhere"' : 'Stop -LiteralPath "/elsewhere"'))
   }
 })
 test('read 3.5: a step in a loop is told to put the whole command in a script file', () => {
@@ -1442,4 +1442,13 @@ test('read 2.6: a watch flag, a test\'s name and a file only checked are what th
     assert.equal(told(c, 'Bash', w, PORT), 'let through', c)
   assert.match(told('npm -w other run build', 'Bash', world({ lock }), PORT), /would not be counted/)
   assert.equal(told("cd scripts && node gatelock.mjs exec \"x\" -- bash -c '" + TWO_FILES + "'", 'Bash', world(), PORT), 'let through', 'the launcher by its bare name')
+})
+// ---- the redesign of 31 Dec 26 ([SMALL-TESTS-TO-GITHUB], D4340), shown failing first ----
+test('redesign 1b: several test files typed for another folder get no send, which would be of this folder\'s code; the plain line keeps its own', () => {
+  const two = 'src/engine/elogwho.test.ts src/engine/keys.test.ts', X = 'D:/other/raptor-port'
+  assert.match(told('npx vitest run ' + two, 'Bash', world(), PORT), /tests-send\.mjs" --chat/)
+  for (const c of [`npx vitest run --root ${X} ${two}`, `npx vitest run --root=${X} ${two}`, `npm --prefix ${X} test -- ${two}`, `npm -C ${X} test -- ${two}`, `env -C ${X} npx vitest run ${two}`, `env --chdir=${X} npx vitest run ${two}`, `npx vitest run --dir ${X}/src ${two}`]) {
+    const text = told(c, 'Bash', world(), PORT)
+    assert.match(text, /^LOCK GUARD \(D4430\): /, c); assert.doesNotMatch(text, /tests-send/, c); assert.match(text, /raptor-port it tests/, c)
+  }
 })

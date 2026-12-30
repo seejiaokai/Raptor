@@ -41,6 +41,8 @@ export const REASONS = {
    whole PC, so it is not among them: --why, a hold and several files refuse it. */
 const ONE_FILE = ['no-result', ...Object.keys(REASONS)]
 export const oneFileWord = (env = process.env) => ONE_FILE.find(w => w === env.PC_ONE_FILE)
+/** Is this a break list's own run (handpass/breaks.mjs and its kin mark theirs)? A send would test the line unbroken. */
+export const breakRun = (env = process.env) => !!env.PC_BREAK_RUN
 /** Is this one unit test file known to be slow? A list of times nobody can read: no, so the PC does as it always did. */
 export const isSlow = f => { try { return slowFile(sendName(f)) } catch { return false } }
 export class DoorRefused extends Error {}
@@ -235,8 +237,10 @@ export function noteBroke(root, owner, last) {
 /* Can GitHub take this folder? Its sender needs git, a commit shared with main, and itself: { port }, its raptor-port. A helper's copy
    shares none, but its own git settings, written by the guide's recipe (codex-guide.md), say its chat's folder and the commit it was
    made from: { port: the chat's, copy, commit }. Null: neither, or a chat's folder that is gone or whose sender takes no copy.
-   A few git calls, made only when the door is about to refuse. */
+   A few git calls, made only when the door is about to refuse. The folder is always said, never guessed: another folder's code would go
+   public, and its verdict be taken for this one's (docs/superpowers/plans/2026-12-31-tests-to-github-redesign.md). */
 function sendFrom(cwd) {
+  if (!cwd) return null
   const git = (...args) => spawnSync('git', args, { cwd, encoding: 'utf8', windowsHide: true, timeout: 10_000 })
   const top = git('rev-parse', '--show-toplevel')
   if (top.status !== 0) return null
@@ -258,9 +262,10 @@ export const namesOf = ({ files, filtered } = {}) => {
 }
 
 /** May this check have the whole PC? { run: true, why } or { run: false, code, text, way (GitHub's, when that is the answer) }.
- *  facts: files (unit test files), why (typed), cwd, branch, command (to run it here all the same), filtered (a test-name filter). */
+ *  facts: files (unit test files), tested (the folder they are tested in, said by the runner that knows it: without it no send is
+ *  offered), why (typed), cwd, branch, command (to run it here all the same), filtered (a test-name filter). */
 export function door(kind, facts = {}) {
-  const { why, cwd = process.cwd() } = facts
+  const { why } = facts
   if (why != null) {
     if (Object.hasOwn(REASONS, why)) return { run: true, why }
     return { run: false, code: 2, text: `PC DOOR — NOT RUN (D4430): --why takes one of ${list(REASONS)}. Anything else the door finds by itself.` }
@@ -271,9 +276,9 @@ export function door(kind, facts = {}) {
   if (route === 'send' && !files.every(f => TEST_FILE.test(f))) route = null
   if (!route) return { run: true, why: 'no-route' }
   if (process.env.CLAUDE_CODE_REMOTE) return { run: true, why: 'cloud' }
-  const from = sendFrom(cwd)
-  // a copy's settings send its chosen unit files (tests-send.mjs --copy), and nothing else: its branch is not on GitHub
-  if (!from || from.copy && route !== 'send') return { run: true, why: 'copy' }
+  const from = sendFrom(route === 'send' ? facts.tested : facts.cwd ?? process.cwd())
+  // a copy's settings send its chosen unit files (tests-send.mjs --copy), and nothing else: its branch is not on GitHub; nor a break list's
+  if (!from || from.copy && (route !== 'send' || breakRun())) return { run: true, why: 'copy' }
   return { run: false, code: 2, way: route, text: say.refused(kind, route, { ...facts, files, ...from }) }
 }
 /** The same question inside a hold, whose owner file says why it was given. Only a hold given to a command nobody could
@@ -299,7 +304,7 @@ export function splitSends(files, times) {
 const list = reasons => Object.entries(reasons).map(([k, v]) => `${k} (${v})`).join(', ')
 const clock = ms => new Date(ms).toTimeString().slice(0, 5)
 /** Means the same inside "…" in Bash and in PowerShell. */
-export const safe = text => /^[\w .:/@+-]+$/.test(text)
+export const safe = text => /^[\w .:/@+~-]+$/.test(text)
 const TYPED = '<private|windows|timing>'
 /* NOBODY WRITES A CHAT'S COMMAND BACK (docs/superpowers/plans/2026-12-23-pc-door-line.md): a line rebuilt from the words read
    lost a loop, a setting or a quote each time a new shape came. The guard, which has the typed text, gives that text back
@@ -341,7 +346,7 @@ export const say = {
     'on this PC can say what is running now. Ask every running chat: once none has a walk, browser test, build or install on, rename that file. The next ask makes a new one.',
   /** The wait is over with no PC. job: 'heavy', 'walk', 'browser', 'test file' or 'light'; asks: how often this check has asked;
    *  early: it left before its time, because what it waits for cannot end within it. */
-  gaveUp({ job, kind, on, waited, asks = 1, files, early, why, filtered }) {
+  gaveUp({ job, kind, on, waited, asks = 1, files, early, why, filtered, tested }) {
     // One that has waited says how long: "not within 5 minutes" is for an ask that left as it came.
     early &&= waited < 5000
     const n = on.freeIn > 0 ? Math.ceil(on.freeIn / MINUTE) : 5, lines = []
@@ -356,7 +361,7 @@ export const say = {
     // A build or an install made for a walk counts towards that walk's five minutes (D4424, D4402).
     if (kind === 'build' || kind === 'install') lines.push('If it was for a live walk, the walk goes to Claude\'s cloud now (D4424): raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md.')
     // not for one kept here by its chat's word, nor for a part of a file
-    const from = !why && !filtered && files?.length === 1 && TEST_FILE.test(sendName(files[0])) && sendName(files[0]) !== PRIVATE_FILES && sendFrom(process.cwd())
+    const from = !why && !filtered && files?.length === 1 && TEST_FILE.test(sendName(files[0])) && sendName(files[0]) !== PRIVATE_FILES && sendFrom(tested)
     if (from) lines.push('One unit test file can also go to GitHub: ' + say.send(from, files.map(sendName)))
     if (on.older) lines.push('It runs older code: ask its chat to bring main in.')
     if (on.since && Date.now() - on.since > 30 * MINUTE) lines.push('It may be stuck: tell its chat.')
@@ -368,14 +373,19 @@ export const say = {
   // By its full address, so the same line works in either shell and from any folder.
   send: ({ port, copy, commit }, names) => `node "${slash(port)}/scripts/ci/tests-send.mjs" --chat <your chat's number> ` +
     (copy ? `--copy "${slash(copy)}" --commit ${commit} ` : '') + `--files "${names.join(' ')}"`,
+  /* Into a folder, ending it all where that fails: after a plain `cd "x";` the rest runs in the folder stood in. Only for a name safe() takes. */
+  go: (dir, ps) => ps ? `Set-Location -ErrorAction:Stop -LiteralPath "${slash(dir)}"; ` : `cd "${slash(dir)}" || exit 1; `,
   /* The way back to this PC for ONE unit test file, whatever its length (D4851): each shell's own form, from the folder the test is in: another
      folder's file of that name is other code. `cmd /c` keeps the test's
      own ending, and the setting ends with it. */
-  oneHere: (file, dir, word = 'no-result') => [`  Bash: ${dir ? `cd "${slash(dir)}" && ` : ''}PC_ONE_FILE=${word} npx vitest run ${file}`,
-    `  PowerShell: ${dir ? `cd "${slash(dir)}"; ` : ''}cmd /c "set PC_ONE_FILE=${word}&& npx vitest run ${file}"`].join('\n'),
+  oneHere: (file, dir, word = 'no-result') => safe(slash(dir)) ? [`  Bash: ${say.go(dir)}PC_ONE_FILE=${word} npx vitest run ${file}`,
+    `  PowerShell: ${say.go(dir, true)}cmd /c "set PC_ONE_FILE=${word}&& npx vitest run ${file}"`].join('\n')
+    : `  The folder's name holds a character a shell reads, so no line can be given. Go to the folder ${slash(dir)}, set PC_ONE_FILE=${word}, and there: npx vitest run ${file}`,
   smallJob: held => `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}). Run this again in the background, or ` +
     'with a limit of 6 minutes or more: it waits its turn by itself, up to 5 minutes, then says where to go.',
-  uncounted: (held, facts) => (!held ? 'LOCK GUARD (D4430): these tests would not be counted: with CI set, or settings of its own, vitest books no place and asks nobody. ' +
+  /* `moved`: several files typed for another folder than the one stood in. The guard reads words, and cannot tell which code they are of. */
+  uncounted: (held, facts, moved) => (moved && !held ? 'LOCK GUARD (D4430): these tests are typed for another folder than this one (--root, --dir, --config, --prefix, -C and their like), so this guard cannot say ' +
+    'whose code they are of, nor whether they would be counted. Go to the raptor-port it tests and run it plainly there: it runs, or says how GitHub can.' : !held ? 'LOCK GUARD (D4430): these tests would not be counted: with CI set, or settings of its own, vitest books no place and asks nobody. ' +
     'Run it plainly from raptor-port: it runs, or says how GitHub can.' :
     `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}), and this command would not be counted beside it: it sets CI, ` +
     'names its own settings, or runs outside this project\'s raptor-port. Run it plainly from raptor-port, in the background, and it waits its turn; or do other work and ask again later.') +
@@ -439,7 +449,8 @@ function plainWords(parts) {
 }
 /* the tool without Windows' own ending */
 const toolOf = w => w && [w[0].replace(/^(np[mx])\.cmd$/i, '$1'), ...w.slice(1)]
-const MOVES = /^(?:--(?:no-config|config|root|dir|prefix|workspaces?|global-?setup)|-c|-C|-r|-w)(?:=|$)/i
+/* a word that can take a run to another folder, or to settings of its own: read by its name alone, so a false hit costs a plainer line */
+export const MOVES = /^(?:--(?:no-config|config|root|dir|chdir|prefix|workspaces?|global-?setup)|-c|-C|-r|-w)(?:=|$)/i
 const same = (a, b) => process.platform === 'win32' ? resolve(a).toLowerCase() === resolve(b).toLowerCase() : resolve(a) === resolve(b)
 /** Does this command's own process book its place (a small job, or its browsers), or meet the door, by itself? Then exec
  *  runs it with no lock. A runner that sees CI books nothing, so with CI set the answer is no. */
