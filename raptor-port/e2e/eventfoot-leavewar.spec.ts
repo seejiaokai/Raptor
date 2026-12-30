@@ -1,0 +1,190 @@
+/* THE LEAVE WAR'S EVENT WINDOW: SAVE HELD AT ITS FOOT, THE GREEN WORDS JUST ABOVE IT (his D4747 — his ruling, ask him before changing;
+   [EVENT-WINDOW-SAVE-FOOT], 30 Dec 26). What only a layout can say: Save, Move… and Delete whole and in sight whatever is pressed or typed, on one
+   pixel; what is said directly above them, seen; no date moving as it comes or goes; the last dates a swipe away; on a phone upright, on its side and
+   with its keys up, and on a computer whose scroll bar takes room. */
+import { chromium, expect, test, type Locator, type Page } from '@playwright/test'
+import { lwRole, openLeaveWar, raptorRole } from './app'
+
+const isPhone = () => test.info().project.name === 'lw-phone'
+const tidOf = (page: Page) => (id: string) => page.locator(`[data-testid="${id}"]`)
+const press = (l: Locator) => (isPhone() ? l.tap() : l.click())
+const WIN = 'event-sheet', PH = 'event-quick-0', TUE = 'event-day-2026-01-13', WED = 'event-day-2026-01-14'
+const ONE = 'Tue 13 Jan is already published. Publish it again so the crew earn OIL.'
+
+/* the admin's Leave War, Tue 13 to Thu 15 Jan 26 published */
+async function ready(page: Page) {
+  await openLeaveWar(page)
+  await lwRole(page, 'admin'); await raptorRole(page, 'admin')
+  await page.evaluate(() => {
+    const w = window as any
+    w.loadWeek('12/01/2026')
+    for (const di of [1, 2, 3]) { Object.assign(w.signOf(di), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); w.setDayApproved(di, true) }
+  })
+}
+/* is it, near its top and its foot, the thing a finger there would meet? */
+const seen = (page: Page, ids: string[]) => page.evaluate(ids => ids.map(id => {
+  const e = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)
+  if (!e) return `${id}: not there`
+  const b = e.getBoundingClientRect(), hit = (y: number) => { const t = document.elementFromPoint(b.left + 14, y); return !!t && (t === e || e.contains(t)) }
+  return `${id}: ${hit(b.top + 4) && hit(b.bottom - 4) ? 'seen' : 'hidden'}`
+}), ids)
+const all = (ids: string[]) => ids.map(id => `${id}: seen`)
+const tops = (page: Page, ids: string[]) => page.evaluate(ids => ids.map(id => document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect().top), ids)
+/* under a pixel is the browser rounding a foot that sticks, not a move */
+const moved = (a: number[], b: number[]) => a.map((v, k) => (Math.abs(v - b[k]!) < 1 ? 0 : Math.round(b[k]! - v)))
+const still = (n: number) => Array<number>(n).fill(0)
+/* how far the words stand from the buttons' row under them */
+const gapUnder = (page: Page, id: string) => page.evaluate(id => Math.round(document.querySelector('.evactions')!.getBoundingClientRect().top - document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect().bottom), id)
+const swipeTo = (page: Page, y: number) => page.evaluate(([id, y]) => { document.querySelector(`[data-testid="${id}"]`)!.scrollTop = y as number }, [WIN, y] as const)
+/* brought up by the window's own scroll, as a swipe brings it: can its middle be pressed somewhere on the way? */
+const reached = (page: Page, id: string) => page.evaluate(([win, id]) => {
+  const w = document.querySelector<HTMLElement>(`[data-testid="${win}"]`)!, e = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!, from = w.scrollTop
+  for (let y = 0; y <= w.scrollHeight; y += 2) {
+    w.scrollTop = y
+    const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)
+    if (t && (t === e || e.contains(t))) { w.scrollTop = from; return `${id}: reached` }
+  }
+  w.scrollTop = from
+  return `${id}: never`
+}, [WIN, id] as const)
+/* a phone's keys: the visible screen handed to the app `see` px tall (the drawings' own stand-in, 639/mock/scripts/draw.mjs) */
+const keysReady = () => {
+  class V extends EventTarget { width = innerWidth; height = innerHeight; offsetTop = 0; offsetLeft = 0; pageTop = 0; pageLeft = 0; scale = 1 }
+  const v = new V()
+  Object.defineProperty(window, 'visualViewport', { configurable: true, get: () => v })
+  ;(window as any).__vv = v
+}
+const keysTo = (page: Page, see: number) => page.evaluate(see => { const v = (window as any).__vv; v.height = see; v.dispatchEvent(new Event('resize')); v.dispatchEvent(new Event('scroll')) }, see)
+
+test('Save is whole, in sight and on one pixel whatever is pressed or typed, the calendar up or not', async ({ page }) => {
+  if (isPhone()) await page.setViewportSize({ width: 402, height: 700 })
+  await ready(page)
+  const tid = tidOf(page)
+  await press(tid('event-0-2026-01-14'))
+  const at = await tops(page, ['event-apply'])
+  const steps: [string, () => Promise<unknown>][] = [
+    ['Other…', () => press(tid('event-other'))],
+    ['Kind: Public holiday', () => press(tid('event-tag-off'))],
+    ['a name typed', () => tid('event-text').pressSequentially('Polling Day')],
+    ['A range', () => press(tid('event-scope-range'))],
+    ['Repeat each day', () => press(tid('event-mode-repeat'))],
+    ['PH', () => press(tid(PH))],
+    ['Edit presets, and Done', async () => { await press(tid('event-edit-types')); await press(tid('types-done')) }],
+    ['a short form it refuses, and Save', async () => { await tid('event-short').fill('#'); await press(tid('event-apply')); await expect(tid('event-problem')).toBeVisible() }],
+    ['This day', () => press(tid('event-scope-day'))],
+  ]
+  for (const [name, go] of steps) {
+    await go()
+    expect([await seen(page, ['event-apply']), moved(at, await tops(page, ['event-apply']))], name).toEqual([all(['event-apply']), [0]])
+  }
+})
+
+test('an event already there: Move…, Save and Delete all in sight at its foot, "Other…" lit and the calendar up', async ({ page }) => {
+  if (isPhone()) await page.setViewportSize({ width: 402, height: 700 })
+  await ready(page)
+  const tid = tidOf(page)
+  await press(tid('event-0-2026-01-20')); await tid('event-text').fill('Polling Day'); await press(tid('event-tag-work'))
+  await press(tid('event-scope-range')); await swipeTo(page, 9999); await press(tid('event-day-2026-01-22')); await press(tid('event-apply'))
+  await expect(tid(WIN)).toHaveCount(0)
+  await press(tid('event-band-0-2026-01-20')); await press(tid('event-peek-edit'))
+  await expect(tid(WIN)).toBeVisible()
+  const three = ['event-move', 'event-apply', 'event-delete']
+  expect(await seen(page, three)).toEqual(all(three))
+  const x = await page.evaluate(ids => ids.map(id => document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect().left), three)
+  expect([...x].sort((a, b) => a - b), 'in today\'s order').toEqual(x)
+})
+
+test('the words stand just above the buttons, seen, and no date moves as they come and go; swiped to its end the calendar is clear of them', async ({ page }) => {
+  if (isPhone()) await page.setViewportSize({ width: 402, height: 700 })
+  await ready(page)
+  const tid = tidOf(page)
+  await press(tid('event-0-2026-01-20')); await press(tid(PH)); await press(tid('event-scope-range'))
+  await expect(tid('event-outofdate')).toHaveCount(0)
+  const watch = [WED, 'event-day-2026-01-07', 'event-apply', WIN]
+  const at = await tops(page, watch)
+  await press(tid(TUE))
+  await expect(tid('event-outofdate')).toHaveText(ONE)
+  expect([await seen(page, ['event-outofdate', 'event-apply']), moved(at, await tops(page, watch))], 'one day named').toEqual([all(['event-outofdate', 'event-apply']), still(4)])
+  expect(await gapUnder(page, 'event-outofdate'), 'directly above the buttons').toBe(0)
+  await press(tid('event-day-2026-01-15'))
+  await expect(tid('event-outofdate')).toContainText('Tue 13 Jan, Wed 14 Jan and Thu 15 Jan are already published.')
+  expect([await seen(page, ['event-outofdate']), moved(at, await tops(page, watch))], 'three days named, a line more').toEqual([all(['event-outofdate']), still(4)])
+  await press(tid('event-day-2026-01-07'))
+  await expect(tid('event-outofdate')).toHaveCount(0)
+  expect(moved(at, await tops(page, watch)), 'the words gone').toEqual(still(4))
+  /* a refusal under the green words, both seen, nothing moved */
+  await press(tid(TUE)); await tid('event-short').fill('#')
+  await swipeTo(page, 0); const top = await tops(page, watch)
+  await press(tid('event-apply'))
+  await expect(tid('event-problem')).toBeVisible()
+  expect([await seen(page, ['event-outofdate', 'event-problem', 'event-apply']), moved(top, await tops(page, watch))], 'a refusal').toEqual([all(['event-outofdate', 'event-problem', 'event-apply']), still(4)])
+  expect((await tops(page, ['event-problem']))[0]!, 'the refusal under the green words').toBeGreaterThan((await tops(page, ['event-outofdate']))[0]!)
+  await swipeTo(page, 9999)
+  const clear = await page.evaluate(() => document.querySelector('[data-testid="event-picker"]')!.getBoundingClientRect().bottom - document.querySelector('.evsaid')!.getBoundingClientRect().top)
+  expect(clear, 'the whole calendar above the words').toBeLessThanOrEqual(0.5)
+  /* swiped there, a date that takes the words away stays under the finger */
+  const end = await tops(page, watch)
+  await press(tid('event-day-2026-01-21'))
+  await press(tid('event-day-2026-01-22'))
+  await expect(tid('event-outofdate')).toHaveCount(0)
+  expect(moved(end, await tops(page, watch)), 'gone with the window swiped to its end').toEqual(still(4))
+})
+
+test('a phone on its side: "A range" leaves the words and Save in sight, and every box and date within reach', async ({ page }) => {
+  test.skip(!isPhone(), 'a phone held sideways')
+  await page.setViewportSize({ width: 874, height: 340 })
+  await ready(page)
+  const tid = tidOf(page)
+  await press(tid('event-0-2026-01-13')); await press(tid(PH))
+  await press(tid('event-scope-range'))
+  await expect(tid('event-outofdate')).toHaveText(ONE)
+  expect(await seen(page, ['event-outofdate', 'event-apply'])).toEqual(all(['event-outofdate', 'event-apply']))
+  for (const id of [PH, 'event-text', 'event-scope-day', 'event-prev', 'event-day-2026-01-01', 'event-day-2026-01-31']) expect(await reached(page, id)).toBe(`${id}: reached`)
+})
+
+test('a phone\'s keys up: Save and the words just above them, the box typed in in sight; on its side, where both do not fit, the box', async ({ page }) => {
+  test.skip(!isPhone(), 'a phone\'s keys')
+  await page.addInitScript(keysReady)
+  await page.setViewportSize({ width: 402, height: 700 })
+  await ready(page)
+  const tid = tidOf(page)
+  await press(tid('event-0-2026-01-13')); await press(tid(PH)); await tid('event-text').focus()
+  await keysTo(page, 380)
+  const up = ['event-text', 'event-outofdate', 'event-apply']
+  expect(await seen(page, up)).toEqual(all(up))
+  const foot = await page.evaluate(() => document.querySelector('[data-testid="event-apply"]')!.getBoundingClientRect().bottom)
+  expect(foot, 'just above the keys').toBeGreaterThan(380 - 40)
+  expect(foot).toBeLessThanOrEqual(380)
+  await tid('event-text').pressSequentially('Polling')
+  expect(await seen(page, up), 'typed in').toEqual(all(up))
+  await keysTo(page, 700)
+  await page.setViewportSize({ width: 874, height: 402 })
+  await keysTo(page, 402); await tid('event-text').focus(); await keysTo(page, 190)
+  await tid('event-text').evaluate(e => e.scrollIntoView({ block: 'nearest' }))   // as the phone itself does for the box its keys are for
+  expect(await seen(page, ['event-text']), 'on its side').toEqual(all(['event-text']))
+  expect(await reached(page, 'event-apply')).toBe('event-apply: reached')
+})
+
+/* THE BAR'S ROOM (29 Dec 26, chat 652): it came with the calendar or with the words and slid Save and the Name box's edge 15 px to the left; test browsers hide it */
+test('a computer whose scroll bar takes room: no box, date or button moves sideways as the calendar or the words bring the bar', async ({ baseURL }) => {
+  test.skip(isPhone(), 'a phone\'s bars float')
+  const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] })
+  try {
+    for (const [width, height] of [[1536, 700], [1536, 600], [500, 700]] as const) {
+      const ctx = await browser.newContext({ baseURL, viewport: { width, height } }), page = await ctx.newPage()
+      await ready(page)
+      const tid = tidOf(page)
+      await tid('event-0-2026-01-14').click(); await tid(PH).click()
+      const sides = (ids: string[]) => page.evaluate(ids => ids.flatMap(id => { const b = document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect(); return [b.left, b.right] }), ids)
+      const win = () => page.evaluate(id => { const w = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!; return { scrolls: w.scrollHeight > w.clientHeight, sideways: w.scrollWidth - w.clientWidth } }, WIN)
+      const ids = ['event-text', 'event-short', 'event-apply'], at = await sides(ids)
+      expect(await win(), `${width} x ${height}: no bar yet`).toEqual({ scrolls: false, sideways: 0 })
+      await tid('event-scope-range').click()
+      expect(moved(at, await sides(ids)), `${width} x ${height}: the calendar`).toEqual(still(6))
+      const cal = await sides([...ids, TUE]); await tid(TUE).click(); await expect(tid('event-outofdate')).toBeVisible()
+      expect(moved(cal, await sides([...ids, TUE])), `${width} x ${height}: the words`).toEqual(still(8))
+      expect(await win(), `${width} x ${height}, the premise: it scrolls now, and never sideways`).toEqual({ scrolls: true, sideways: 0 })
+      await ctx.close()
+    }
+  } finally { await browser.close() }
+})

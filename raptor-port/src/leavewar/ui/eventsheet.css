@@ -77,7 +77,7 @@
   text-transform: uppercase;
   color: var(--ink-3);
 }
-.bidsheet > .evlab {
+.bidsheet .evform > .evlab {
   margin: 10px 0 5px;
 }
 /* The picked preset is LIT in its kind's colour — the one thing the old sheet never said: which is chosen. */
@@ -285,31 +285,91 @@
   border-top: 1px solid var(--edge);
 }
 
-/* The published days a public holiday puts out of date, in a row of its own above Save, or above the calendar when it is up (his D4740, D4742): the green, size
-   and weight of the Holidays form's line (ui/scheduler/23-days.css .hol-saved), so the two forms say it alike. Silent, it takes no room until it has shown once;
-   then EventSheet.tsx keeps the room it took, the words standing at its foot, next to what is below. */
-.bidsheet .evoutofdate {
+/* SAVE HELD AT THE WINDOW'S FOOT, WHAT IS SAID JUST ABOVE IT, ALWAYS (his D4747; drawn in 639/mock, "just above Save, always"). The buttons are stuck to the
+   window's foot and the words hang above them, over the window's contents, taking no room in them: so nothing moves as they come, go or wrap anew. The space
+   kept over the buttons while the calendar is up (`--keep`: the words' usual height, two lines on a phone, one on a computer) lets them stand there without
+   covering a date where the window has room. Words taller than that make the space as tall as they are, but leave it out of the window's own height (the
+   margin below), so the window keeps its size and a swipe brings the last dates out. With the calendar down there is no space before the first words; then
+   theirs stays, so the presets do not jump as they come and go. The Holidays form's own way (ui/scheduler/23-days.css `.hol-room`).
+   `--left`, `--room`, `--bar` and `--foot` are the window's own measures: eventfoot.ts */
+.bidsheet:has(> .evform) {
+  padding-bottom: 0;
+  /* a computer's scroll bar takes room and slid Save 15px to the left as it came (29 Dec 26): the browser keeps its room from the start, the margin gives way */
+  --side: max(0px, calc(12px - var(--bar, 0px)));
+  padding-right: var(--side);
+  scrollbar-gutter: stable;
+  /* the iPhone's engine shifted a form swiped to one place as the space under its dates grew (30 Dec 26) */
+  overflow-anchor: none;
+  /* a box or a date the keys reach is brought clear of the title strip and of the foot */
+  scroll-padding: 48px 0 var(--foot, 60px);
+}
+.bidsheet .evform {
+  --keep: 0px;
+  /* the most that may be said at once: what the window leaves above the buttons, less a row of the form (64), then less a row of dates (44), never under one line (30) */
+  --most: max(30px, min(56px, calc(var(--left, 1000px) - 44px)), calc(var(--left, 1000px) - 64px));
+  --hold: max(var(--keep), min(var(--room, 0px), var(--most)));
+}
+.bidsheet .evform.cal {
+  --keep: 26px;
+  margin-bottom: calc(var(--keep) - var(--hold));
+}
+/* (the window is the screen's width less 24px up to 560px, so this asks for its own width: the sentence takes two lines) */
+@media (max-width: 560px) {
+  .bidsheet .evform.cal { --keep: 42px; }
+}
+.bidsheet .evgap { height: var(--hold); }
+/* out to the window's two edges, so nothing shows beside it as it slides behind */
+.bidsheet .evfoot {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 8px calc(-1 * var(--side)) 0 -12px;
+  padding: 0 var(--side) 0 12px;
+  background: var(--panel);
+}
+/* on a phone on its side with the keys up the box typed in and the buttons do not both fit: the buttons wait at the end of the form (eventfoot.ts) */
+.bidsheet[data-loose] .evfoot { position: relative; }
+.bidsheet .evsaid {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
   display: flex;
-  align-items: flex-end;
+  flex-direction: column;
+  gap: 8px;
+  max-height: var(--most);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: 0 var(--side) 0 12px;
+}
+/* the line over them, as the buttons' own, stands inside the window's margins */
+.bidsheet .evsaid:not(:empty) {
+  padding-top: 10px;
+  background: linear-gradient(var(--edge), var(--edge)) 12px 0 / calc(100% - 12px - var(--side)) 1px no-repeat, var(--panel);
+}
+.bidsheet .evsaid > .evoutofdate,
+.bidsheet .evsaid > .note.warn {
+  flex: none;
   margin: 0;
-  padding: 10px 0 0;
+  overflow-wrap: anywhere;
+}
+/* where they do not all fit, why Save did not save comes first (as the Holidays form's, D4746) */
+.bidsheet .evsaid[data-tight] > .note.warn { order: -1; }
+/* the green, size and weight of the Holidays form's line (.hol-saved), so the two forms say it alike (his D4740) */
+.bidsheet .evoutofdate {
   font-size: 12.5px;
   font-weight: 700;
   color: #7FDCA0;
 }
-.bidsheet .evoutofdate:empty {
-  padding: 0;
-}
-/* Save + Delete sit at the RIGHT of the footer (owner, 31 Aug 26 — "move the
-   save and delete buttons to the right"). A problem note keeps the LEFT via
-   margin-right:auto, so an error never shoves the two buttons around. */
-.bidsheet .evactions {
+/* Save + Delete sit at the RIGHT of the footer (owner, 31 Aug 26 — "move the save and delete buttons to the right"). */
+.bidsheet .evfoot .evactions {
   justify-content: flex-end;
+  margin-top: 0;
+  padding: 10px 0 12px;
+  border-top: 1px solid var(--edge);
 }
-
-.bidsheet .evactions .note {
-  margin-right: auto;
-}
+.bidsheet .evsaid:not(:empty) + .evactions { border-top-color: transparent; }
 
 /* Save is the one commit button, in the app's cyan accent (owner, 31 Aug 26 —
    "Save … make it blue cyan like how it is usually") — a solid primary, so it
