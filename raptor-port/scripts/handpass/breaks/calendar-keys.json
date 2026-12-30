@@ -8,5 +8,7 @@
   {"n":7,"name":"nothing is brought down from under the title","file":"src/ui/sight.ts","find":"a < top ? a - top - gap : b > foot","put":"b > foot","tests":["src/ui/sight.test.ts"]},
   {"n":8,"name":"nothing is brought up from behind the buttons","file":"src/ui/sight.ts","find":"b > foot ? b - foot + gap : 0","put":"0","tests":["src/ui/sight.test.ts"]},
   {"n":9,"name":"only the box is moved, never the page after it","file":"src/ui/sight.ts","find":"    else if (dy) window.scrollBy({ top: dy, behavior: 'instant' as ScrollBehavior })\n","put":"","tests":["src/ui/sight.test.ts"]},
-  {"n":10,"name":"Option+Tab is not followed","file":"src/ui/sight.ts","find":"e.key !== 'Tab' || e.ctrlKey","put":"e.key !== 'Tab' || e.ctrlKey || e.altKey","tests":["src/ui/sight.test.ts"]}
+  {"n":10,"name":"Option+Tab is not followed","file":"src/ui/sight.ts","find":"e.key !== 'Tab' || e.ctrlKey","put":"e.key !== 'Tab' || e.ctrlKey || e.altKey","tests":["src/ui/sight.test.ts"]},
+  {"n":11,"name":"a title that has not stuck yet is taken for the foot: the sheet runs too far","file":"src/ui/sight.ts","find":"s.position === 'sticky' && s.bottom !== 'auto' && s.bottom !== ''","put":"s.position === 'sticky'","tests":["src/ui/sight.test.ts"]},
+  {"n":12,"name":"nothing in the form counts as its foot: a date ends behind the buttons","file":"src/ui/sight.ts","find":"s.position === 'sticky' && s.bottom !== 'auto' && s.bottom !== ''","put":"s.position === 'sticky' && s.bottom === 'never'","tests":["src/ui/sight.test.ts"]}
 ]

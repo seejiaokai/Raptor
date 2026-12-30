@@ -12,6 +12,8 @@
   {"n":7,"name":"a date box opened by a key: its date is not brought into sight","file":"src/ui/DateBox.tsx","find":"if (box && pressedByKeys(box)) showCursor(to)","put":"void pressedByKeys"},
   {"n":8,"name":"a date box opened by the mouse is scrolled too","file":"src/ui/DateBox.tsx","find":"if (box && pressedByKeys(box)) showCursor(to)","put":"if (box) { void pressedByKeys; showCursor(to) }"},
   {"n":9,"name":"one look only: the two Leave War windows whose title sticks late","file":"src/ui/sight.ts","find":"look < 3 && !seen(el); look++","put":"look < 1 && !seen(el); look++"},
-  {"n":10,"name":"what lies over the form is not looked for: the note with Undo","file":"src/ui/sight.ts","find":"sc instanceof HTMLElement ? openFoot(sc, r.left + r.width / 2, top, s.foot) : Math.min(s.foot, window.innerHeight)","put":"Math.min(s.foot, window.innerHeight)"}
+  {"n":10,"name":"what lies over the form is not looked for: the note with Undo","file":"src/ui/sight.ts","find":"sc instanceof HTMLElement ? openFoot(sc, r.left + r.width / 2, top, s.foot) : Math.min(s.foot, window.innerHeight)","put":"Math.min(s.foot, window.innerHeight)"},
+  {"n":11,"name":"a title that has not stuck yet is taken for the foot: the sheet runs too far","file":"src/ui/sight.ts","find":"s.position === 'sticky' && s.bottom !== 'auto' && s.bottom !== ''","put":"s.position === 'sticky'"},
+  {"n":12,"name":"nothing in the form counts as its foot: a date ends behind the buttons","file":"src/ui/sight.ts","find":"s.position === 'sticky' && s.bottom !== 'auto' && s.bottom !== ''","put":"s.position === 'sticky' && s.bottom === 'never'"}
  ]
 }
