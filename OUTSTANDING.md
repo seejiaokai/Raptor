@@ -139,7 +139,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [CALENDAR-KEYS-UNSEEN] — on a computer, the arrow keys can put the calendar's cursor on a date out of sight; built and walked, stopped at one last case, his word needed.
 - [CALENDAR-KEYS-LEADS] — two small older things: Tab moves the Approvals list for a button in sight; in Safari the Holidays form slides under a dragged month list.
 - [CALENDAR-CUT-LOW-WINDOW] — two Leave War calendars run out of sight in a low window, where nothing scrolls; to press, then fix.
-- [CHANGES-LIST-JUMPS] — the list of changes, open and scrolled, jumps to its top when a person is put on a line it already names; to fix.
+- [CHANGES-LIST-JUMPS] — the list of changes, open and scrolled, jumps to its top when a person is put on a line it already names; built and walked (pull request 1110, a draft), stopped at one small list, his word needed.
 - [HOLIDAY-SIDEWAYS-MORE] — a phone on its side, or the form dragged low: the form's messages end on a whole line, with "2 more" (his D4746, D4748); drawn, waiting for his look, then build.
 - [OWN-ROW-PHONE-LINE] — a phone tap on one's own row on Admin → Users shows why it does not open (his D4221).
 - [ASTRA-LOOK-BACK-FAULTS] — 21 real faults the Astra look-back proved by failing tests: six on OIL (three built 28 Dec 26, pull request 1087, waiting for his "merge live"; left: [AWARD-EDIT-STALE-DAYS], [CUT-INPUT-OIL-DOUBLE], [LW-SILENT-DROPS]), ten on the published record, five on accounts and shared inputs (one now the build of D4239); fixed on the multi-squadron batch, OIL first, each chat started on his word.
@@ -5020,9 +5020,10 @@ A scheduler presses CUR CK on a day with an unanswered OIL question; the list op
 **To do:** press both first; then a cure drawn if it shows (D1625), red first.
 **Where:** the Leave War — `leavewar/ui/OilTracker.tsx`, `leavewar/ui/WarSheet.tsx`, `ui/floatwin.ts`.
 
-### [CHANGES-LIST-JUMPS] The list of changes jumps to its top as the schedule changes behind it (30 Dec 26, chat 660) — OPEN, to fix
+### [CHANGES-LIST-JUMPS] The list of changes jumps to its top as the schedule changes behind it (30 Dec 26, chat 660) — OPEN, built and walked 30 Dec 26 on `claude/changes-list-669`, pull request 1110 (a draft), STOPPED for his word
 **What:** on a computer, Edit Schedule, a day's board, about eight changes on the day, the list of changes open on it and scrolled about 60 down: put another person on a line that already has an entry in the list, or Undo it: the list goes to its top, though it grew longer. In other presses it moves by 31 to 56, which keeps the same lines in view. Older than pull request 1092 (the same on the build before it), dragged or not.
-**Likely cause, not proved:** the entry changed goes to the top as the newest, and Chrome's own scroll anchoring follows it there.
+**Cause, proved 30 Dec 26 (chat 669), Chrome and Safari's engine:** the entry changed goes to the top as the newest, and the browser's own scroll anchoring follows it there.
+**Where it stands:** the main fault is cured (12 changes of 12 keep the lines, 7 of 12 on the live app). Stopped after its second redesign (D4597), as the last read found one list the change makes worse than the live app: "To go out" on Week in a small window, a day published pushes the days down by one button; and a remark longer than a very small window's list still moves. The cure proposed, the routes and the evidence: on that branch, `raptor-port/docs/handpass/2026-12-30-changes-list-place.md`, its section STOPPED; the short of it in chat 669's block in `HANDOFF.md`.
 **Where:** Scheduler — `ui/ChangesWindow.tsx` (`useListPlace`, `.cw-body`); the walker's script and pictures `D:/raptor-work/660/walk/outx/` (`x3u.mjs`).
 
 ### [CALENDAR-KEYS-LEADS] Two small older things the calendar's walk met (30 Dec 26, chat 669) — OPEN, to look at with the next work on either window
