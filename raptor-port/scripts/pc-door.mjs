@@ -237,6 +237,13 @@ function sendFrom(cwd) {
 /* a test file as the sender takes it: src/…, whatever folder or slashes it was named with */
 export const sendName = f => slash(f).replace(/^.*\/raptor-port\//, '').replace(/^(?:\.\/)?(?:raptor-port\/)?/, '')
 
+/* What the record says of a run of unit test files (D4851): the one file, by its path from src/, else by its name alone (a
+   path elsewhere may hold anything), and whether only a part of it ran. Left out where there is nothing to say. */
+export const namesOf = ({ files, filtered } = {}) => {
+  const name = files?.length === 1 ? sendName(files[0]) : null
+  return { file: name ? TEST_FILE.test(name) ? name : basename(name) : undefined, filtered: filtered ? true : undefined }
+}
+
 /** May this check have the whole PC? { run: true, why } or { run: false, code, text, way (GitHub's, when that is the answer) }.
  *  facts: files (unit test files), why (typed), cwd, branch, command (to run it here all the same), filtered (a test-name filter). */
 export function door(kind, facts = {}) {

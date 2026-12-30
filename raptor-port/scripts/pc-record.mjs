@@ -117,8 +117,8 @@ export default async function setup(project, pc) {
   const facts = { files, filtered: !!vitest.config?.testNamePattern, command: ['npx', 'vitest', ...typed ?? ['run', ...filters ?? []]] }
   let finish
   try {
-    if (ownExclusive()) return kind === 'unit file' ? noteInside(pc?.root, kind) : enterHold(kind, pc, facts)
-    finish = kind === 'unit file' ? await startLightJob(kind, pc, undefined, files) : await startHeavy(kind, pc, facts)
+    if (ownExclusive()) return kind === 'unit file' ? noteInside(pc?.root, kind, facts) : enterHold(kind, pc, facts)
+    finish = kind === 'unit file' ? await startLightJob(kind, pc, undefined, files, undefined, facts) : await startHeavy(kind, pc, facts)
   } catch (e) { if (pc) throw e; endRefused(e) }
   return () => finish?.(!process.exitCode && !vitest.getTestModules?.().some(m => m.state() === 'failed'))
 }

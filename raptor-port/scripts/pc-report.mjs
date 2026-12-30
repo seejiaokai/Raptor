@@ -1,12 +1,13 @@
 // THE PC'S SUMMARY ([PC-DOOR] §2.5, his D4430): `gatelock.mjs report`. It reads the record the door, the lock and the
 // bookings write (door.jsonl, pc-door.mjs `note`) and answers three questions in plain words: who had the whole PC, who
-// waited, and what should have gone elsewhere. It writes nothing but the morning mark.
+// waited, and what should have gone elsewhere; and, from the small jobs' own history, which single test files ran and for
+// whom (D4851). It writes nothing but the morning mark.
 import { existsSync, readFileSync, renameSync, statSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { isWaiting, note, NOTES, readLine, REASONS, shown } from './pc-door.mjs'
 
 const MINUTE = 60_000, HOUR = 60 * MINUTE
-const ASIDE = 'door.1.jsonl', MOST = 10 * 1024 * 1024
+const ASIDE = 'door.1.jsonl', LIGHT = 'light-history.jsonl', MOST = 10 * 1024 * 1024
 const clock = ms => new Date(ms).toTimeString().slice(0, 5)
 const min = ms => Math.round(ms / MINUTE)
 const jsonLines = file => {
@@ -36,22 +37,28 @@ function grouped(list, key) {
   for (const x of list) { const k = key(x); out.has(k) ? out.get(k).push(x) : out.set(k, [x]) }
   return [...out]
 }
+const byLength = (list, key, name) => grouped(list, key).map(([k, xs]) => ({ [name]: k, runs: xs.length, ms: sum(xs, x => x.ms) }))
+  .sort((a, b) => b.ms - a.ms).map(({ ms, ...x }) => ({ ...x, min: min(ms) }))
 const tally = (list, key) => Object.fromEntries(grouped(list, key).map(([k, xs]) => [k, xs.length]))
 
 /** The answers, as data. `history` is the lock's own history file, `held` the bookings now, `lock` who has the PC now
  *  ({ pid, started, last: its last sign of life, live, hung: live with no such sign }), `unread` a file of the record nobody can read and `waiting` the
- *  programs waiting in line. */
-export function summary({ notes, history = [], held = [], unread = null, lock = null, waiting = [], since, now }) {
+ *  programs waiting in line; `light` the small jobs' history. */
+export function summary({ notes, history = [], light = [], held = [], unread = null, lock = null, waiting = [], since, now }) {
   const inside = at => at >= since && at <= now, only = (list, key, value) => {
     const out = new Map(grouped(list, key).map(([k, xs]) => [k, [...new Set(xs.map(value))]]))
     return k => out.get(k)?.length === 1 ? out.get(k)[0] : null
   }
-  // A line with no chat number takes its branch's, where only one chat has given one; one with no branch its session's.
+  // A line with no chat number takes its session's, or its branch's, where only one chat has given one. A helper's copy is a
+  // folder of its own, its branch "master" or nothing: it shares its chat's session, so it takes the chat's last branch before it.
+  const real = x => x.session && x.session !== 'unknown', own = x => /^claude\//.test(x.branch ?? '')
+  const chatIn = only(notes.filter(x => x.chat && real(x)), x => x.session, x => x.chat)
   const chatOf = only(notes.filter(x => x.chat && x.branch), x => x.branch, x => x.chat)
-  const known = x => x.branch && x.branch !== 'unknown', real = x => x.session && x.session !== 'unknown'
-  const branchOf = only(notes.filter(x => known(x) && real(x)), x => x.session, x => x.branch)
+  const branches = new Map(grouped([...notes, ...light.map(x => ({ ...x, at: x.ended }))].filter(x => own(x) && real(x)), x => x.session)
+    .map(([k, xs]) => [k, xs.sort((a, b) => a.at - b.at)]))
+  const branchOf = x => { const seen = real(x) && branches.get(x.session); return seen && (seen.findLast(y => y.at <= (x.at ?? x.ended)) ?? seen[0]).branch }
   const who = x => {
-    const branch = known(x) ? x.branch : real(x) && branchOf(x.session) || x.branch, chat = x.chat ?? chatOf(branch)
+    const branch = own(x) ? x.branch : branchOf(x) || x.branch, chat = x.chat ?? (real(x) && chatIn(x.session) || chatOf(branch))
     return chat ? `chat ${chat} (${branch ?? 'no branch'})` : branch ?? 'unknown'
   }
   const byId = event => new Map(notes.filter(x => x.event === event).map(x => [x.id, x]))
@@ -98,6 +105,11 @@ export function summary({ notes, history = [], held = [], unread = null, lock = 
       small: min(sum(small, x => x.ms)), smallGaveUp: small.filter(x => x.outcome === 'gave-up').length }
   }).filter(x => x.min || x.gaveUp || x.stopped || x.small || x.smallGaveUp || Object.keys(x.failed).length).sort((a, b) => b.min + b.small - a.min - a.small)
 
+  // One test file at a time: whose they were, which files had the places longest, and the word that kept a slow one here.
+  const single = light.filter(x => x.kind === 'unit file' && Number.isFinite(x.ms) && inside(x.ended))
+  const whoRan = x => { const name = !x.session && !x.branch ? 'not written' : who(x); return /^(?:master|main|unknown)$/.test(name) ? 'a copy nobody can name' : name }
+  const sends = notes.filter(x => x.event === 'sent' && inside(x.at)), took = sends.map(x => x.seconds).filter(Number.isFinite).sort((a, b) => a - b)
+
   const ran = notes.filter(x => x.event === 'inside'), noRoute = holds.filter(x => x.why === 'no-route')
   const onlySmall = noRoute.filter(h => {
     const seen = ran.filter(x => x.at >= h.from && x.at <= h.to)
@@ -109,6 +121,10 @@ export function summary({ notes, history = [], held = [], unread = null, lock = 
       longest: longestFirst(all).slice(0, 5).map(brief), typed: longestFirst(holds.filter(x => x.why in REASONS)).map(brief) },
     waited,
     sent: tally(notes.filter(x => x.event === 'refused' && x.way && inside(x.at)), x => x.kind),
+    single: { runs: single.length, min: min(sum(single, x => x.ms)), by: byLength(single, whoRan, 'who'),
+      files: byLength(single.filter(x => x.file), x => x.file, 'file').slice(0, 10), here: tally(single.filter(x => x.why), x => x.why) },
+    slow: tally(notes.filter(x => x.event === 'refused' && x.kind === 'slow unit file' && inside(x.at)), x => x.file ?? 'not written'),
+    sends: { n: sends.length, files: sum(sends, x => x.files ?? 0), seconds: took[(took.length - 1) >> 1] ?? null, by: tally(sends, x => x.verdict) },
     noRoute: minutes(noRoute, x => x.sort).map(([kind, n]) => ({ kind, min: n })),
     onlySmall: longestFirst(onlySmall).map(brief),
     olderCode: { holds: older.length, min: min(sum(older, x => x.ms)) },
@@ -141,6 +157,15 @@ export function inWords(s) {
     x.gaveUp && `gave up ${times(x.gaveUp)}${x.gaveUp >= 3 ? ' (look at this one)' : ''}`, x.smallGaveUp && `gave up a small job or walk ${times(x.smallGaveUp)}`,
     x.stopped && `stopped part-way ${times(x.stopped)}`, failures(x.failed)].filter(Boolean).join(', ')))
   else say('', 'Nobody waited long.')
+  const many = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`, counts = by => Object.entries(by).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${k} (${n})`).join(', ')
+  if (s.single.runs) {
+    say('', `One test file at a time: ${many(s.single.runs, 'run')}, ${long(s.single.min)} added up`, ...s.single.by.map(x => `  ${long(x.min)} — ${x.who}, ${many(x.runs, 'run')}`))
+    if (s.single.files.length) say('The files that held a place longest:', ...s.single.files.map(x => `  ${long(x.min)} — ${x.file}, ${many(x.runs, 'run')}`))
+    if (Object.keys(s.single.here).length) say(`Run here all the same, with a word for it: ${counts(s.single.here)}`)
+  }
+  if (Object.keys(s.slow).length) say('', `Slow test files sent away: ${counts(s.slow)}`)
+  if (s.sends.n) say('', `Sent to GitHub: ${many(s.sends.n, 'send')}, ${many(s.sends.files, 'file')}${s.sends.seconds == null ? '' : `, half of them back within ${s.sends.seconds} s`}` +
+    ` — ${Object.entries(s.sends.by).map(([k, n]) => `${k} ${n}`).join(', ')}`)
   const sent = Object.entries(s.sent)
   if (sent.length) say('', 'Refused here and pointed to GitHub:', ...sent.map(([kind, n]) => `  ${kind} — ${times(n)}`))
   if (s.noRoute.length || s.onlySmall.length || s.olderCode.holds) {
@@ -167,7 +192,7 @@ export function report({ root, history, held, unread, lock, since: from, json, m
   const notes = readNotes(root), last = morning && notes.filter(x => x.event === 'morning').at(-1)
   const since = from != null ? timeOf(from, now) : last ? last.at : now - 12 * HOUR
   if (!Number.isFinite(since) || since > now) { console.error(`Not a time: ${from}. Use 22:30, or 2026-12-23T22:30.`); return 2 }
-  const s = summary({ notes, history: jsonLines(history), held, unread, lock, waiting: readLine(root).filter(e => isWaiting(e)).map(e => e.pid), since, now })
+  const s = summary({ notes, history: jsonLines(history), light: jsonLines(join(root, LIGHT)), held, unread, lock, waiting: readLine(root).filter(e => isWaiting(e)).map(e => e.pid), since, now })
   if (last && now - last.at < 12 * HOUR) print(`The morning summary was given at ${clock(last.at)} by ${last.who}. New since then (the whole night again: report --since <time>):`)
   print(json ? JSON.stringify(s) : inWords(s))
   if (morning) {

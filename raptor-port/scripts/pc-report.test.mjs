@@ -9,6 +9,7 @@ import { tmpdir } from 'node:os'
 import { fileURLToPath } from 'node:url'
 import { createPC, startHeavy, startJob } from './pc-places.mjs'
 import { branchName } from './gatelock.mjs'
+import setupUnits from './pc-record.mjs'
 import * as doorway from './pc-door.mjs'
 import { verdict } from '../../.claude/hooks/push-guard.mjs'
 
@@ -565,4 +566,72 @@ test('read 1.5: a stopped check never counts past the next one, whoever has its 
   const got = JSON.parse(w.cli(['report', '--json']).stdout), had = Object.fromEntries(got.had.by.map(x => [x.who, x.min]))
   assert.deepEqual(had, { 'claude/one': 1, 'claude/two': 49, 'claude/three': 8, 'claude/five': 20 })
   assert.equal(got.waited.find(x => x.who === 'claude/four')?.stopped, 1)
+})
+
+// ---- which tests ran, and whose ([SMALL-TESTS-TO-GITHUB] part 1, his D4851) --------------------------------------------------
+const light = w => fs.readFileSync(join(w.root, 'light-history.jsonl'), 'utf8').trim().split('\n').map(x => JSON.parse(x))
+const vitestOf = (path, config = {}) => ({ isRootProject: () => true, vitest: { filenamePattern: ['x'], config, globTestSpecifications: async () => [{ moduleId: path }] } })
+test('names: a finished run says its file, its chat\'s session and whether it was a part of the file', async t => {
+  const w = world(t)
+  await (await setupUnits(vitestOf('D:/raptor-work/9/copy/raptor-port/src/ui/a.test.tsx'), w.pc()))()
+  await (await setupUnits(vitestOf(join(PORT, 'src/b.test.ts'), { testNamePattern: /one/ }), w.pc()))()
+  // a path that is not under src/ may hold anything: its name alone
+  await (await setupUnits(vitestOf('C:/Users/Someone/private/c.test.ts'), w.pc()))()
+  await (await startJob({ type: 'light', kind: 'build' }, w.pc())).finish()
+  assert.deepEqual(light(w).map(x => [x.kind, x.file, x.session, x.branch, x.filtered]), [['unit file', 'src/ui/a.test.tsx', 'small', 'claude/small', undefined],
+    ['unit file', 'src/b.test.ts', 'small', 'claude/small', true], ['unit file', 'c.test.ts', 'small', 'claude/small', undefined], ['build', undefined, 'small', 'claude/small', undefined]])
+})
+test('names: a wait, a dropped place, a run inside a hold and a refusal say the same', async t => {
+  const w = world(t), file = 'src/ui/a.test.tsx', path = join(PORT, file)
+  w.book(...Array.from({ length: 4 }, () => ({ type: 'light', kind: 'unit file' })))
+  await assert.rejects(startJob({ type: 'light', kind: 'unit file', files: [path] }, w.pc({ waitMs: 200 })), /PC BUSY/)
+  w.book({ type: 'light', kind: 'unit file', pid: dead(), file, session: 'other' })
+  w.pc().snapshot(); w.advance(3 * MINUTE); w.pc().snapshot()
+  w.book()
+  const done = await startHeavy('other', w.pc(), { command: 'bash x.sh' })
+  await setupUnits(vitestOf(path), w.pc())
+  done(true)
+  await assert.rejects(startHeavy('unit files', w.pc({ door: () => ({ run: false, text: 'no', code: 2, way: 'send' }) }), { files: [path], filtered: true }))
+  assert.deepEqual(['waited', 'dropped', 'inside', 'refused'].map(e => { const [x] = w.lines(e); return [e, x?.file, x?.session, x?.filtered] }),
+    [['waited', file, 'small', undefined], ['dropped', file, 'other', undefined], ['inside', file, 'me', undefined], ['refused', file, 'me', true]])
+})
+/* a day of small jobs: old lines with no names, a chat's own, and its helper's copy, whose branch is "master" */
+function smallDay(w) {
+  const now = Date.now(), at = min => now - min * MINUTE
+  const ran = (min, ms, more = {}) => ({ kind: 'unit file', started: at(min), ended: at(min) + ms, ms, passed: true, ...more })
+  fs.writeFileSync(join(w.root, 'light-history.jsonl'), [ran(100, 4 * MINUTE), ran(2000, 9 * MINUTE, { file: 'src/yesterday.test.ts', session: 's1', branch: 'claude/one' }),
+    ran(90, 5 * MINUTE, { file: 'src/slow.test.ts', session: 's1', branch: 'claude/one' }), ran(80, 5 * MINUTE, { file: 'src/slow.test.ts', session: 's1', branch: 'master', why: 'no-result' }),
+    ran(70, MINUTE, { file: 'src/quick.test.ts', session: 's2', branch: 'claude/two' }), { ...ran(60, 2 * MINUTE, { session: 's2', branch: 'master' }), kind: 'build' },
+    ran(50, MINUTE, { file: 'src/quick.test.ts', session: 's3', branch: 'master' })].map(x => JSON.stringify(x)).join('\n') + '\n{"half\n')
+  fs.writeFileSync(join(w.root, 'door.jsonl'), [
+    { at: at(120), event: 'ask', id: 'a', kind: 'other', why: 'no-route', branch: 'claude/one', session: 's1', chat: '701' }, { at: at(119), event: 'end', id: 'a', outcome: 'ran', waited: 0, ran: MINUTE },
+    { at: at(75), event: 'waited', type: 'light', kind: 'unit file', ms: 3 * MINUTE, outcome: 'granted', branch: 'master', session: 's1' },
+    { at: at(40), event: 'refused', by: 'door', kind: 'slow unit file', way: 'send', branch: 'master', session: 's1', file: 'src/slow.test.ts' },
+    { at: at(30), event: 'sent', files: 3, chat: '701', verdict: 'PASSED', seconds: 80, session: 's1' }, { at: at(20), event: 'sent', files: 1, chat: '702', verdict: 'NO RESULT', seconds: 300, session: 's2' },
+    { at: at(10), event: 'sent', files: 1, chat: '702', verdict: 'FAILED', seconds: 100, session: 's2' }].map(x => JSON.stringify(x)).join('\n') + '\n')
+}
+test('names: the summary counts single runs by chat, a helper\'s copy under its chat, old lines read beside new', t => {
+  const w = world(t)
+  smallDay(w)
+  const r = w.cli(['report', '--json']), got = JSON.parse(r.stdout)
+  assert.equal(r.status, 0, r.stderr)
+  assert.deepEqual(got.single.by, [{ who: 'chat 701 (claude/one)', runs: 2, min: 10 }, { who: 'not written', runs: 1, min: 4 }, { who: 'chat 702 (claude/two)', runs: 1, min: 1 }, { who: 'a copy nobody can name', runs: 1, min: 1 }])
+  assert.deepEqual(got.single.files, [{ file: 'src/slow.test.ts', runs: 2, min: 10 }, { file: 'src/quick.test.ts', runs: 2, min: 2 }])
+  assert.deepEqual(got.single.here, { 'no-result': 1 })
+  assert.deepEqual(got.slow, { 'src/slow.test.ts': 1 })
+  assert.deepEqual(got.sends, { n: 3, files: 5, seconds: 100, by: { PASSED: 1, 'NO RESULT': 1, FAILED: 1 } })
+  assert.deepEqual(got.waited.map(x => [x.who, x.small]), [['chat 701 (claude/one)', 3]], 'a helper\'s wait is its chat\'s too')
+})
+test('names: the same in plain words, and nothing said of a record without them', t => {
+  const w = world(t)
+  assert.doesNotMatch(w.cli(['report']).stdout, /One test file|Sent to GitHub/)
+  smallDay(w)
+  const said = w.cli(['report']).stdout
+  assert.match(said, /One test file at a time: 5 runs, 16 min added up/)
+  assert.match(said, /10 min — chat 701 \(claude\/one\), 2 runs/)
+  assert.match(said, /10 min — src\/slow\.test\.ts, 2 runs/)
+  assert.match(said, /Run here all the same, with a word for it: no-result \(1\)/)
+  assert.match(said, /Slow test files sent away: src\/slow\.test\.ts \(1\)/)
+  assert.match(said, /Sent to GitHub: 3 sends, 5 files, half of them back within 100 s — PASSED 1, NO RESULT 1, FAILED 1/)
+  assert.doesNotMatch(said, /undefined|NaN|\[object/)
 })
