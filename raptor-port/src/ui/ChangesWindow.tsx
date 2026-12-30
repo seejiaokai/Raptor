@@ -77,6 +77,9 @@ function EntryChange({ e }: { e: Entry }) {
     </>
   )
 }
+/* A CHANGE IS KNOWN BY ITS OLDEST HISTORY NUMBER, whatever element draws it: alone it is one line, with another under its item it is drawn anew
+   below their heading, and a man taken off one place is one line with his being put on the next. ListBox holds the line being read by it */
+const lineId = (e: Entry) => `${Math.min(...e.line.seqs)}.${e.move || ''}`
 function EntryLine({ e, title, onGo, go: may }: { e: Entry; title?: string; onGo: (e: Entry) => void; go: boolean }) {
   const who = <span className="cw-who">{e.line.who} · {elogWhen(e.t)}</span>
   const change = <EntryChange e={e} />
@@ -86,8 +89,8 @@ function EntryLine({ e, title, onGo, go: may }: { e: Entry; title?: string; onGo
     ? <><span className="cw-top"><b className="cw-what">{title}</b>{who}</span><span className="cw-txt">{change}</span>{names}</>
     : <><span className="cw-top cw-sub"><span className="cw-txt">{change}</span>{who}</span>{names}</>
   return may
-    ? <button className="cw-l" data-cwkey={e.key || undefined} onClick={() => onGo(e)} title="Go to this change">{body}</button>
-    : <div className="cw-l still" data-cwkey={e.key || undefined} title="This change has no place on this page to go to">{body}</div>
+    ? <button className="cw-l" data-cwline={lineId(e)} data-cwkey={e.key || undefined} onClick={() => onGo(e)} title="Go to this change">{body}</button>
+    : <div className="cw-l still" data-cwline={lineId(e)} data-cwkey={e.key || undefined} title="This change has no place on this page to go to">{body}</div>
 }
 
 /* "AFFECTS SCHEDULE · EVERYTHING" — the two views of All changes (his D4204, D4293; the approved drawing D4295, its picture
@@ -172,15 +175,21 @@ function useKeysStay(el: React.RefObject<HTMLDivElement | null>) {
    HOW FAR IT IS SCROLLED IS ASKED OF THE BOX ITSELF, NEVER OF A COPY (a fresh design, 30 Dec 26, after the first build failed one of its own tests
    on GitHub): the copy was written by the scroll event, which the browser sends with its next picture, so a change drawn before that read the list
    as standing at its top and held nothing. */
-type Row = { e: Element; y: number; read: boolean; open: string | null }
+/* `id`: a change's own (lineId); a heading has none and is known by its element */
+type Row = { e: Element; id: string | null; y: number; read: boolean; open: string | null }
 type Stood = { top: number; order: { g: Element; last: string | null }[]; seen: { g: Element; rows: Row[] }[]; out: { id: string; y: number }[] }
 /* less of a line than this in sight shows none of its words, so nobody is reading it: the top line's heading, scrolled away but
    for its edge, would hold itself and push every line under it down */
 const READABLE = 12
 const readable = (r: DOMRect, b: DOMRect) => r.bottom - b.top >= READABLE && b.bottom - r.top >= READABLE
+/* where a line stands is where its words do: alone, its item's name stands over them, and under a heading it does not */
+const wordsTop = (e: Element) => (e.querySelector('.cw-txt') ?? e).getBoundingClientRect().top
 /* "To go out" is one string written anew, no element of it surviving, so its lines are known by their words: a line that changed is
-   another line, and the next one holds. Lines of the same words are counted from the foot, a new one coming in on top */
+   another line, and the next one holds. Lines of the same words are counted from the foot, a new one coming in on top.
+   The week's is a button a day, known by its date */
 const waiting = (box: HTMLElement) => {
+  const days = [...box.querySelectorAll<HTMLElement>('.cw-outday')]
+  if (days.length) return days.map(e => ({ e: e as Element, id: e.dataset.cwday! }))
   const n = new Map<string, number>()
   return [...box.querySelectorAll('.pl-item')].reverse().map(e => {
     const words = e.textContent || '', nth = n.get(words) ?? 0
@@ -209,7 +218,7 @@ class ListBox extends Component<ListProps> {
       const rows: Row[] = []
       for (const e of g.querySelectorAll('.cw-gh, .cw-l')) {
         const r = e.getBoundingClientRect()
-        if (r.bottom > b.top && r.top < b.bottom) rows.push({ e, y: r.top - b.top, read: readable(r, b), open: e.getAttribute('aria-expanded') })
+        if (r.bottom > b.top && r.top < b.bottom) rows.push({ e, id: e.getAttribute('data-cwline'), y: wordsTop(e) - b.top, read: readable(r, b), open: e.getAttribute('aria-expanded') })
       }
       seen.push({ g, rows })
     }
@@ -224,8 +233,9 @@ class ListBox extends Component<ListProps> {
     if (!stood) return
     const now = stood.out.length ? new Map(waiting(box).map(l => [l.id, l.e])) : null, line = now && stood.out.find(l => now.has(l.id))
     const held = line ? { e: now.get(line.id)!, y: line.y } : heldLine(stood, [...box.children])
-    /* with nothing to hold, back to where it was: the browser may have moved it */
-    const by = held ? held.e.getBoundingClientRect().top - box.getBoundingClientRect().top - held.y : stood.top - box.scrollTop
+    /* WITH NO LINE KNOWN, THE BROWSER'S PLACE IS LEFT AS IT IS: put back where it was, what the browser had held was lost (the week's "To go out", the
+       read's find 1, 30 Dec 26), so what this box does not know behaves as if the box were not there. Only the nudged top goes back to the top */
+    const by = held ? wordsTop(held.e) - box.getBoundingClientRect().top - held.y : stood.top < READABLE ? stood.top - box.scrollTop : 0
     /* nothing moved, nothing written: a write may stop a finger's scroll that still runs */
     if (Math.abs(by) >= .5) box.scrollTop += by
   }
@@ -237,16 +247,21 @@ class ListBox extends Component<ListProps> {
 /* WHICH LINE STAYS. A heading just folded or opened by its press: it stays under the pointer. Else the first line in sight whose
    group did not itself move. The groups stand by their newest change (`data-last`), so only one whose newest change is another
    now, and which passed one that stayed, has moved — up by a change, down by an Undo; where every line passed only one other, their
-   order alone could not say which of the two went. A line that is no longer there (one change became a heading and two lines) holds
-   nothing, so the next one does; where none in sight is left, the scroll stays as it is. */
-function heldLine({ order, seen }: Stood, now: Element[]): Row | undefined {
+   order alone could not say which of the two went. A line that is no longer there holds nothing, so the next one does; where none in
+   sight is left, the scroll stays as the browser put it. */
+function heldLine({ order, seen }: Stood, now: Element[]): { e: Element; y: number } | undefined {
   const folded = seen.flatMap(s => s.rows).find(r => r.open !== r.e.getAttribute('aria-expanded') && r.e.isConnected)
   if (folded) return folded
   const at = new Map(now.map((g, i) => [g, i])), was = new Map(order.map((o, i) => [o.g, i]))
   const same = (o: Stood['order'][number]) => o.last === o.g.getAttribute('data-last')
   const stayed = order.filter(o => at.has(o.g) && same(o)).map(o => o.g)
   const moved = (g: Element) => !stayed.includes(g) && stayed.some(o => (was.get(o)! < was.get(g)!) !== (at.get(o)! < at.get(g)!))
-  const still = (gone: boolean) => seen.filter(s => at.has(s.g) && moved(s.g) === gone).flatMap(s => s.rows).find(r => r.read && r.e.isConnected)
+  const still = (gone: boolean) => {
+    for (const s of seen) if (at.has(s.g) && moved(s.g) === gone) for (const r of s.rows) {
+      const e = !r.read ? null : r.id != null ? s.g.querySelector(`[data-cwline="${r.id}"]`) : r.e.isConnected ? r.e : null
+      if (e) return { e, y: r.y }
+    }
+  }
   return still(false) || still(true)   // a group that moved is held only where nothing else is in sight: one long sitting, being read
 }
 

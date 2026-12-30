@@ -37,7 +37,8 @@ const read = (page: Page): Promise<Read> => page.evaluate(() => {
 const scrollTo = async (page: Page, to: number) => {
   await page.locator('.chgwin .cw-body').evaluate((e, to) => { e.scrollTop = to }, to)
   await page.waitForTimeout(150)
-  expect(Math.abs((await read(page)).scroll - to), `scrolled to ${to}`).toBeLessThanOrEqual(1)
+  const at = await read(page), win = (await page.locator('.chgwin').boundingBox())!
+  expect(Math.abs(at.scroll - to), `scrolled to ${to}: at ${at.scroll} of ${at.room}, the window ${Math.round(win.width)} by ${Math.round(win.height)}; ${(await page.evaluate(() => ((window as any).__list ?? []).slice(-6).join(', ')))}`).toBeLessThanOrEqual(1)
 }
 const press = (page: Page, sel: string) => page.locator(sel).first().evaluate(e => (e as HTMLElement).click())
 const undo = (page: Page) => press(page, 'button[title^="Undo"], button[aria-label^="Undo"]')
@@ -96,6 +97,13 @@ async function open(page: Page) {
   await page.waitForTimeout(200)
   expect((await read(page)).room, 'room to scroll').toBeGreaterThan(220)
   await record(page)
+}
+
+/* the window as small as a person can make it: its corner dragged in, on a computer; the phone's own screen made low */
+const small = async (page: Page, phone: boolean) => {
+  if (phone) { await page.setViewportSize({ width: 402, height: 460 }); await page.waitForTimeout(300); return }
+  const b = (await page.locator('.chgwin').boundingBox())!, x = b.x + b.width - 4, y = b.y + b.height - 4
+  await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x - 600, y - 600, { steps: 12 }); await page.mouse.up(); await page.waitForTimeout(250)
 }
 
 for (const phone of [false, true]) test.describe(`the changes window's list while it is read — ${phone ? 'a phone, Safari' : 'a desktop, Chrome'}`, () => {
@@ -208,6 +216,59 @@ for (const phone of [false, true]) test.describe(`the changes window's list whil
     await page.locator('.chgwin .cw-body').evaluate(e => { e.scrollTop = 0 }); await page.waitForTimeout(150)
     await put(page, 's:2.amt.2.+', 'bane'); await page.waitForTimeout(250)
     expect((await read(page)).scroll, 'at the top it stays at the top').toBe(0)
+  })
+
+  /* THE WEEK'S "TO GO OUT", A BUTTON A DAY (the read's find 1, 30 Dec 26): no line of it was known to the box, which then put the scroll back and undid
+     what the browser had done right, so a day published above pushed the days being read down by one button. The window as small as it goes */
+  test('"To go out" on Week, a day published above the days being read, undone and done again: they stay', async ({ page, phone }) => {
+    const sign = (d: number) => page.evaluate(d => {
+      const w = window as any, g = w.signOf(d); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'; w.setDayApproved(d, true); w.afterSchedMutate()
+    }, d)
+    for (const d of [1, 2, 3, 4, 5, 6]) await sign(d)
+    await page.locator('.chgwin .cw-day', { hasText: 'Week' }).click()
+    await page.locator('.chgwin .win-tab', { hasText: 'To go out' }).click()
+    await small(page, phone)
+    const days = () => page.evaluate(() => {
+      const b = document.querySelector('.chgwin:not([hidden]) .cw-body')!.getBoundingClientRect()
+      return [...document.querySelectorAll<HTMLElement>('.chgwin .cw-outday')].map(e => { const r = e.getBoundingClientRect(); return { id: e.dataset.cwday!, y: r.top - b.top, seen: r.bottom - b.top >= 12 && b.bottom - r.top >= 12 } })
+    })
+    for (const [what, act, n] of [['Monday published', () => sign(0), 7], ['Undo', () => undo(page), 6], ['Redo', () => redo(page), 7]] as const) {
+      /* (six days leave a computer's smallest window 29 to scroll by: its foot, then) */
+      const room = await page.locator('.chgwin .cw-body').evaluate(e => e.scrollHeight - e.clientHeight)
+      expect(room, 'the premise: there is something to scroll by').toBeGreaterThan(20)
+      await scrollTo(page, Math.min(60, room))
+      const was = await days(); await act(); await page.waitForTimeout(250)
+      const now = await days(), line = was.find(l => l.seen && now.some(x => x.id === l.id))!, y = now.find(x => x.id === line.id)!.y
+      expect(now.length, `${what}: the premise, the days listed`).toBe(n)
+      expect.soft(Math.abs(y - line.y), `${what}: ${line.id} from ${line.y} to ${y}`).toBeLessThanOrEqual(1)
+    }
+  })
+
+  /* A CHANGE ALONE BECOMES A HEADING AND TWO LINES (the read's find 3, 30 Dec 26): another element, the same change. A remark longer than the list is all
+     that is in sight, and its flight is changed again: the words being read stay where they stand, on Item; on Who the new line comes in above */
+  for (const by of ['Item', 'Who'] as const) test(`a long remark all that is in sight, its flight changed again, by ${by}: the words stay`, async ({ page, phone }) => {
+    const text = (key: string, words: string) => page.evaluate(([key, words]) => { const w = window as any; w.txtSet(key, words); w.afterSchedMutate() }, [key, words] as const)
+    /* a flight with no change of its own yet: Thursday's first, so its remark stands alone in the list; other lines after it, to scroll by */
+    const fr = await page.evaluate(() => document.querySelector<HTMLElement>('#eWeek .day[data-day="3"] [data-txt^="fr:"]')!.dataset.txt!)
+    await page.locator('.chgwin .cw-day', { hasText: 'Thu' }).click()
+    await text(fr, 'A VERY LONG REMARK AS A SCHEDULER MAY TYPE ONE ON A BUSY DAY '.repeat(phone ? 8 : 6).trim())
+    const others = await page.evaluate(fr => [...new Set([...document.querySelectorAll<HTMLElement>('#eWeek .day[data-day="3"] [data-txt^="gr:"]')].map(e => e.dataset.txt!))].filter(k => k !== fr).slice(0, 4), fr)
+    for (const k of others) await text(k, 'LATER')
+    if (by === 'Who') await press(page, '.chgwin .cw-grp .cw-g-btn:last-child')
+    await small(page, phone)
+    const words = () => page.evaluate(() => {
+      const box = document.querySelector('.chgwin:not([hidden]) .cw-body')!, l = [...box.querySelectorAll('.cw-l')].find(e => /VERY LONG REMARK/.test(e.textContent!))!
+      const b = box.getBoundingClientRect(), r = l.querySelector('.cw-txt')!.getBoundingClientRect()
+      return { y: r.top - b.top, foot: r.bottom - b.bottom, alone: !!l.closest('.cw-one') }
+    })
+    await scrollTo(page, Math.round((await read(page)).scroll + (await words()).y + 10))
+    const was = await words()
+    expect(was.y < 0 && was.foot > 0, `the premise: nothing but the remark is in sight, ${JSON.stringify(was)}`).toBe(true)
+    if (by === 'Item') expect(was.alone, 'the premise: its flight changed once').toBe(true)
+    await text(fr.replace(/^fr:/, 'ff:'), '1111'); await page.waitForTimeout(250)
+    const now = await words()
+    if (by === 'Item') expect(now.alone, 'the premise: a heading and its lines now').toBe(false)
+    expect(Math.abs(now.y - was.y), `the remark from ${was.y} to ${now.y}`).toBeLessThanOrEqual(1)
   })
 
   test('at the very top the newest shows, a new line and an old one', async ({ page }) => {

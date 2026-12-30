@@ -59,6 +59,13 @@ A fresh Opus and a fresh Astra, blind to each other, came to the same design: th
 ## STOPPED, 30 Dec, 11:27, FOR HIS WORD (D4597)
 Find 1 is the same kind of fault in the same piece, a line being read lost where the live app keeps it, after the second redesign. So no further patch: he is told. Pull request 1110 is a draft, so it cannot be merged. The cure proposed, if he says yes: the day buttons known by their date; a change known by its own history number whether it stands alone or under a heading; with no line known, the browser's own place left as it is. Each with a test that fails first, then a short walk, one read, the full check.
 
+## His word, and the cure (30 Dec, chat 672)
+**His words, 30 Dec, about 20:35:** "4 yes, 5 yes, both cures the way Fable's review says" (recorded on `claude/holiday-drawings-669`, `docs/superpowers/briefs/2026-12-30-holiday-bell-his-answers.md`). A go-ahead for this job alone, no ruling.
+- **Built, the three together, in `src/ui/ChangesWindow.tsx`:** the week's day buttons known by their date; a change known by its oldest history number, alone or under a heading, on Item and on Who; with no line known, nothing is moved, "back to where it was" kept only for the top nudged by less than 12 px.
+- **One thing past the review's words, the builder's:** where a line stands is where its words do. Alone, a change has its item's name over its words; under a heading it has not, so held by its own top the words would jump up by that name's height.
+- **Red first** (`e2e/changes-list-place.spec.ts`, a computer in Chromium, a phone's size in WebKit): Monday published under the week's "To go out" pushed the days 38 to 40 px (a computer: 21 above the list's top to 19 below, the read's own figures), its Undo and Redo moved them too; the long remark slid 54 and 74 px. By Who the remark held already: that test is a guard. (The computer's week test first failed at its own premise, six days leaving 29 to scroll by and not 60; mended, and seen failing on the code before the cure.) With the cure: 47 of 47 in the two browser files, 43 unit, build, lint, rulecheck green.
+- **Still owed:** a short walk, one Astra read, the break tests of the three parts, the ledger's row, the full check.
+
 ## The break tests
 The builder broke the build one way at a time: nothing held; the places taken from the last redraw; held at the top; a fold not known; another list not sent to its top; a moved item held. Each was caught by a test of the new file. "To go out": its test failed on the build before its mend.
 
