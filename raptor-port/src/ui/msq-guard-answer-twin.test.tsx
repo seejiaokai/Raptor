@@ -15,7 +15,7 @@ import { describe, it, expect, afterEach } from 'vitest'
 import { act, cleanup, render } from '@testing-library/react'
 import { DiscardCard } from './DiscardCard'
 import { askDiscard, discardStanding } from './discard'
-import { AskCard, resetAnswerTwin } from './AskCard'
+import { AskCard, eatAnswerTwin, resetAnswerTwin } from './AskCard'
 import { withThird } from '../test-support/msq-world'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -190,5 +190,54 @@ describe('G1-fix3 item 5 — the eater never outlives its test', () => {
     document.body.appendChild(b)
     await tapAt(b, 100, 100)
     expect(n, 'not eaten by the test before').toBe(1)
+  })
+})
+
+/* THE SECOND FINGER DOWN BEFORE THE ANSWER'S OWN CLICK (the blind pair's redesign, 29 Dec 26) */
+describe('the second press begun before the first one\'s click answers', () => {
+  const send = (el: Element, type: string, id: number, x: number) => act(async () => { el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true,
+    clientX: x, clientY: 100, pointerId: id, pointerType: 'touch', isPrimary: true, button: 0, detail: type === 'click' ? 1 : 0 })) })
+  it.each([false, true])('Keep editing, the second already lifted: %s. It presses nothing; the tap after it does', async lifted => {
+    const s = await setup(), a = stayBtn()
+    await act(async () => {
+      a.dispatchEvent(ptr('pointerdown', 100, 100, 'touch', 7)); a.dispatchEvent(ptr('pointerup', 100, 100, 'touch', 7))
+      a.dispatchEvent(ptr('pointerdown', 102, 100, 'touch', 8))
+      if (lifted) a.dispatchEvent(ptr('pointerup', 102, 100, 'touch', 8))
+      a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: 100, clientY: 100 }))
+    })
+    expect(s.answer()).toBe(false)
+    await act(async () => {
+      if (!lifted) s.under.dispatchEvent(ptr('pointerup', 102, 100, 'touch', 8))
+      s.under.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: 102, clientY: 100 }))
+    })
+    expect(s.pressed()).toBe(0)
+    await tapAt(s.under, 102, 100, 'touch', 9)
+    expect(s.pressed()).toBe(1)
+  })
+  it('Discard, the clicks named: its second half presses nothing on what arrived', async () => {
+    const s = await setup(), go = goBtn()
+    await send(go, 'pointerdown', 1, 100); await send(go, 'pointerup', 1, 100); await send(go, 'pointerdown', 2, 101)
+    await send(go, 'click', 1, 100)
+    expect(s.answer(), 'the premise').toBe(true)
+    await send(s.under, 'pointerup', 2, 101); await send(s.under, 'click', 2, 101)
+    expect(s.pressed()).toBe(0)
+  })
+  it('Keep editing, the second finger down on the page behind the card: the first still answered, so a third tap at its place is eaten or his by the same rule as ever', async () => {
+    const s = await setup(), a = stayBtn(), behind = document.createElement('button')
+    document.body.appendChild(behind)
+    await send(a, 'pointerdown', 1, 100); await send(a, 'pointerup', 1, 100); await send(behind, 'pointerdown', 2, 110)
+    behind.remove()
+    await send(a, 'click', 1, 100)
+    await send(s.under, 'pointerup', 2, 110); await send(s.under, 'click', 2, 110)
+    expect(s.pressed(), 'what it pressed has gone from under it').toBe(0)
+  })
+  it('the control it went down on, still under it, is pressed: Undo twice on a slow page is two steps', async () => {
+    const undo = document.createElement('button'); document.body.appendChild(undo)
+    let steps = 0
+    undo.addEventListener('click', () => { steps++; eatAnswerTwin(() => false) })
+    await send(undo, 'pointerdown', 1, 100); await send(undo, 'pointerup', 1, 100); await send(undo, 'pointerdown', 2, 101)
+    await send(undo, 'click', 1, 100)
+    await send(undo, 'pointerup', 2, 101); await send(undo, 'click', 2, 101)
+    expect(steps).toBe(2)
   })
 })

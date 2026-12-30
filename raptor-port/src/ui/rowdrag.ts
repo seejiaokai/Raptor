@@ -1,5 +1,4 @@
 import { applyMove, popLandedKey } from '../engine/reorder'
-import { logOrders, ordersOf } from './rowlines'
 import { canEditSched } from '../state/auth'
 import * as view from '../state/view'
 import { flushSync } from 'react-dom'
@@ -156,9 +155,7 @@ export function wireRowDrag(el: HTMLElement) {
     raf = 0; vel = 0; scroller = null
   }
 
-  let letGo = () => {}
-  /* the finger (or mouse) that holds the grip: no other one aims, drops or ends the drag, as a puck's (ui/drag.ts TD.id) */
-  let pid: number | null = null
+  let letGo = () => {}, held: number | null = null
   const clear = () => {
     /* rowdrag/secdrag are STATE classes now (they recolour the grip); the box
        is the shared .lift, so both come off together — liftOff also ends a
@@ -167,7 +164,7 @@ export function wireRowDrag(el: HTMLElement) {
     if (carry) { carry.classList.remove('rowdrag', 'secdrag'); liftOff(carry) }
     letGo(); letGo = () => {}
     if (over) over.classList.remove('rowdrop', 'secdrop')
-    carry = null; over = null; from = ''; fromSec = ''; kind = ''; pid = null
+    carry = null; over = null; from = ''; fromSec = ''; kind = ''; held = null
     stopScroll()
   }
   /* the acceptance rule, identical to engine/reorder.ts applyMove: same kind,
@@ -239,7 +236,7 @@ export function wireRowDrag(el: HTMLElement) {
       carry = row; row.classList.add('rowdrag'); liftOn(row)
     }
     /* the newest thing there is while it is in the hand: Escape puts it back and letting go moves nothing (his D1581; as a puck, ui/drag.ts) */
-    letGo = escHeld(cancelRowDrags); pid = e.pointerId
+    letGo = escHeld(cancelRowDrags); held = e.pointerId
     try { grip.releasePointerCapture?.(e.pointerId) } catch { /* mouse: nothing to release */ }
     /* the surface this drag can reach off-screen ends of, and the loop that
        scrolls it while the finger holds an edge */
@@ -273,15 +270,13 @@ export function wireRowDrag(el: HTMLElement) {
     if (over) over.classList.add(fromSec ? 'secdrop' : 'rowdrop')
   }
   const onMove = (e: any) => {
-    if ((!from && !fromSec) || e.pointerId !== pid) return
+    if (!from && !fromSec || e.pointerId !== held) return
     lastX = e.clientX; lastY = e.clientY
     vel = edgeVel(lastY)                         // arm/disarm the edge scroll
     hoverAt(e.target as HTMLElement)
   }
-  /* the device took the drag away (a call, a system gesture): put back, nothing moved, as Escape (his D1581) and as a puck's */
-  const onCancel = (e: any) => { if (e.pointerId === pid) clear() }
-  const onUp = (e: any) => {
-    if ((from || fromSec) && e.pointerId !== pid) return
+  const onUp = (e: PointerEvent) => {
+    if ((from || fromSec) && e.pointerId !== held) return
     const sec = fromSec, src = from, dst = over?.dataset, where = landScope()
     /* mv:/secmove addresses are index-based and captured at pointerdown/-move; a
        panel repaint mid-drag (innerHTML swap — e.g. a sort confirmed by keyboard
@@ -306,9 +301,8 @@ export function wireRowDrag(el: HTMLElement) {
          batched and nothing re-renders until this handler returns. */
       if (moveSectionTo(di, fromKey, toKey)) { markLand(`${where}[data-secmove="${di}.${fromKey}"]`); setSecDefOffer(di); notify() }
     } else {
-      const to = dst?.move, di = Number(src?.split('.')[1]), was = src && to ? ordersOf(di) : null
-      if (src && to && was && applyMove(src, to)) {
-        logOrders(di, was)
+      const to = dst?.move
+      if (src && to && applyMove(src, to)) {
         /* a ground row lands where the engine says it did — on a day's first hand move that is not the address it was
            dropped on (the order on screen is frozen into the model first; engine/reorder.ts LANDED_KEY) */
         const g = /^gr:(\d+)\.(\d+)\.prog$/.exec(String(popLandedKey() || ''))
@@ -330,13 +324,16 @@ export function wireRowDrag(el: HTMLElement) {
      don't collide. */
   document.addEventListener('pointermove', onMove)
   document.addEventListener('pointerup', onUp)
-  document.addEventListener('pointercancel', onCancel)
+  /* (its press taken away, by the browser or by the app that refused it, puts the row back and moves nothing, as every other drag's does; another
+     finger's taken away leaves it) */
+  const taken = (e: PointerEvent) => { if (e.pointerId === held) clear() }
+  document.addEventListener('pointercancel', taken)
   return () => {
     LIVE_CLEARS.delete(clear); letGo()
     el.removeEventListener('pointerdown', onDown)
     document.removeEventListener('pointermove', onMove)
     document.removeEventListener('pointerup', onUp)
-    document.removeEventListener('pointercancel', onCancel)
+    document.removeEventListener('pointercancel', taken)
     stopScroll()
   }
 }

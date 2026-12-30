@@ -25,6 +25,8 @@ import { CURWEEK } from '../engine/waves'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { openScheduler, closeScheduler, boardTab } from './board'
+import { pressNow, pressOf, refuse, type Press } from './presses'
+import { eatAnswerTwin } from './AskCard'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
@@ -381,6 +383,40 @@ describe('a warning\'s ✕ pressed as a box is left hides the warning pressed, n
     expect(list().some(x => /05:10/.test(x.t)), 'its near twin stands').toBe(true)
     expect(hid()).toEqual([]); expect(toast.mock.calls.map(c => c[0])).toContain('That warning is no longer raised on this day')
     toast.mockRestore()
+  })
+})
+
+/* the second reads' find of 29 Dec 26 (chat 648): the copy was no press's, so what the control did went by none, and the guard on a double tap's
+   second tap was off for every control pressed with the caret in a box */
+describe('the click sent again is the same press\'s (ui/presses.ts)', () => {
+  let go: HTMLButtonElement, under: HTMLButtonElement
+  beforeEach(() => { [go, under] = [0, 1].map(() => document.body.appendChild(document.createElement('button'))) as [HTMLButtonElement, HTMLButtonElement] })
+  afterEach(() => { go.remove(); under.remove() })
+  /* a mouse's whole press, made at `made` by the browser's own stamp, however long the page takes over it */
+  const mouse = async (el: Element, made: number, before?: (d: PointerEvent) => void) => {
+    const o = { bubbles: true, cancelable: true, isPrimary: true, button: 0, clientX: 100, clientY: 100, pointerId: 1, pointerType: 'mouse' }
+    const ev = (type: string, detail = 0) => Object.defineProperty(new PointerEvent(type, { ...o, detail }), 'timeStamp', { value: made })
+    const d = ev('pointerdown')
+    await act(async () => { el.dispatchEvent(d) }); before?.(d)
+    await act(async () => { el.dispatchEvent(ev('pointerup')); el.dispatchEvent(ev('click', 1)) })
+  }
+  it('the control still knows the press that pressed it, and the second half of a double click presses nothing on what was under it', async () => {
+    await start(WEEK, [A, Z]); await type(WEEK, 0, TWO)
+    let who: Press | null = null, n = 0, pressed = 0
+    go.addEventListener('click', () => { n++; who = pressNow(); eatAnswerTwin(); go.remove() })
+    under.addEventListener('click', () => { pressed++ })
+    const at = performance.now()
+    await mouse(go, at - 200)
+    expect([n, (who as Press | null)?.kind, lines()], 'the premise: pressed once, the box left').toEqual([1, 'mouse', [VL, RU, Z]])
+    await mouse(under, at - 50)
+    expect(pressed).toBe(0)
+  })
+  it('a click the app has refused is not sent again, and the box is not left for it', async () => {
+    await start(WEEK, [A, Z]); const box = await type(WEEK, 0, TWO)
+    let n = 0
+    go.addEventListener('click', () => { n++ })
+    await mouse(go, performance.now() - 50, d => refuse(pressOf(d)!))
+    expect([n, document.activeElement === box, lines()]).toEqual([0, true, [A, Z]])
   })
 })
 

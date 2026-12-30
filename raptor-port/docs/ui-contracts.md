@@ -1179,7 +1179,8 @@ every device alike (`textedit.ts`):
   lift, and a press slid off, or a board closed meanwhile, does nothing;
 - the click is stopped on the window, the box left (it saves), and a copy of the same click sent to the same place from
   inside that listener. React draws between two listeners but never while a script runs, so the control acts on the page
-  as it was pressed. Never `.click()`: its `detail` of 0 reads as the keyboard.
+  as it was pressed. Never `.click()`: its `detail` of 0 reads as the keyboard. The copy is the same press's (`presses.ts samePress`), so a double
+  tap's second tap is still eaten; a click the app has refused is not sent again, nor the box left for it.
 - Left alone: Undo and Redo (`data-own-leave`; `topstate.ts offCaret` leaves the box), the bell (the same mark:
   its list opens over the typing and touches none of it, D4258) and the Blue or Red question (`data-role-ui`), which keeps the
   caret.
@@ -2243,7 +2244,14 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   else: `drag.ts dropDragInHand`, `rowdrag.ts cancelRowDrags`.
 - **A press that closes what took the page away is one press, however fast he makes it twice** (lesson 51): the list says a question, a sheet or a shaded
   window was closed by a press in it, and the second half of that double tap is eaten (`AskCard.tsx eatAnswerTwin`), judged by when he pressed,
-  not by when a busy page heard it. Where something else comes under his finger in its place, the half second runs from when he can see it:
+  not by when a busy page heard it. **Which press did what is asked of the app's one record of presses (`ui/presses.ts`, which says how a click
+  finds its press), never of the newest one:** on a busy page the second finger is heard to land before the first tap's click. What gave an answer is
+  the press whose event is being heard (`pressNow`); what closed a Leave War window is the click made inside that very window, found when it goes; a
+  click is as old as its own press (`clickMadeAt`). A press already down by then was made before he could see what came, so it is refused by its own number
+  (`refuse`), whatever is pressed meanwhile, and whoever heard it go down hears it taken away (a `pointercancel`: a puck is not left in the air): not what stands behind a closed window (the Leave War grid's own guard, `leavewar/ui/gridguard.ts`), nor a
+  question card come under the finger (`useOffCard`). A press the app ate, or one dragged, makes no click, so it is never given a later one's
+  (`noClick`). The grid's guard is asked on the window, before Move's own listener: Move pressed twice moves nothing. Pins: `presses.test.ts`,
+  `leavewar/ui/gridguard.test.tsx`, `askcard-second-down-first.test.tsx`, `leavewar/ui/doubletap-busy.test.tsx`. Where something else comes under his finger in its place, the half second runs from when he can see it:
   one Leave War window in another's place at a press (`leavewar/ui/gridguard.ts useSwapGuard`: the day's list to the one-day window,
   the one-day window to the list, and the others whose state lives in `Matrix.tsx`), and the next entry of the day's list after "Delete",
   "OK, seen" or "Add to the …" took its own away (`daylist-double-tap.test.tsx`). What stood there before the first press, unmoved, did not
@@ -4070,7 +4078,8 @@ board row and reorders it by DRAG at ALL widths (owner, 31 Aug 26 — "remove up
 down arrow and add a drag marker to those lines"). This REPLACED the 8 Aug split where
 the phone hid `.sb-grip` and showed a ▲▼ nudge (`.mbtn.nudge`, `sbNudge`) instead:
 `sbNudge` now returns '' (no ▲▼ renders at any width — and ~2 nodes/row come off the
-board DOM budget), and the grip paints everywhere. The grip is still ALWAYS emitted
+board DOM budget), and the grip paints everywhere. A press taken away (`pointercancel`: the browser's, or the
+app's for a press it refuses) puts the row back and moves nothing (29 Dec 26). The grip is still ALWAYS emitted
 (`.ro` alone hides it on a read-only board), never conditionally on viewport width, so
 the panel's string-diff stays width-independent and survives a resize.
 

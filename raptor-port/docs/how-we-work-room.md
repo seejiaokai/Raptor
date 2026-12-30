@@ -41,8 +41,7 @@ never needs his yes.
 
 | What | Bytes |
 |---|---|
-| The page | 46,453 |
-| Held: the database limits test (`claude/db-limits-test-398`) | 4,850 |
+| The page | 41,754 |
 | Any other section | 6,000 |
 | §The rules diet | 16,500 |
 | §The platform and the database | 14,650 |
@@ -54,8 +53,11 @@ never needs his yes.
 A figure goes up, or held room is taken, only with this line rewritten in the same change: the date, what was tidied or
 which job's lines came in, and who compared before and after.
 
-**Last tidied:** 28 Dec 26 (chat 634), for D4770's eight lines in §The platform and the database: three lines there shortened (looking at his work environment, React Doctor, February 2027), 297 bytes, then its figure raised from 12,000 to 14,650, no more room seen that drops no rule. One fresh Opus worded the shorter lines; another compared them before and after.
-**Last tidied:** 28 Dec 26 (chat 641), as `main` came in with D4701's words, §Walks and his PC standing 66 bytes over: the line of the one-off D4690 and the line on where a refusal points chats shortened; no figure raised. Compared before and after by a fresh Opus, 28 Dec 26.
+**Last tidied:** 29 Dec 26 (chat 657), as the database limits test's rulings came in from its branch: its own rules (eighteen lines, two halves of another and the line on how the IT side's kit is run once) moved whole to `raptor-port/docs/superpowers/specs/2026-12-29-db-limits-test-rules.md`, one pointer line left in §The platform and the database; that section's figure not raised, with room made for what every chat on the database needs (Teams messages, old data, the full test before the hand-over, the IT side's kit, the hidden bar). On the page the held room is used and its row out: 151 bytes of the 4,850 taken, the figure down to 41,754. A fresh Opus compared before and after.
+
+**Before that:** 28 Dec 26 (chat 634), for D4770's eight lines in §The platform and the database: three lines there shortened (looking at his work environment, React Doctor, February 2027), 297 bytes, then its figure raised from 12,000 to 14,650, no more room seen that drops no rule. One fresh Opus worded the shorter lines; another compared them before and after.
+
+**Before that:** 28 Dec 26 (chat 641), as `main` came in with D4701's words, §Walks and his PC standing 66 bytes over: the line of the one-off D4690 and the line on where a refusal points chats shortened; no figure raised. Compared before and after by a fresh Opus, 28 Dec 26.
 
 **Before that:** 28 Dec 26 (chat 628), for D4692's line, the page standing full: the line on where a live walk runs moved word for word to §Walks and his PC, which the page's top list opens before a walk; the two lines on a fault he finds joined into one, shorter, its first half pointing to `.claude/rules/bug-check.md`, which every chat loads too; no figure raised. Compared before and after by a fresh Opus, 28 Dec 26, whose words the joined line now has.
 

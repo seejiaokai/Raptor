@@ -22,6 +22,10 @@ cause and redesign (D4340). The first reads: `2026-12-28-checks-step1-build-read
   leave the list's job out. Still not taken, and the reason stated whole: GitHub may stall before a job's first step, which no limit of a step covers; past
   15 minutes of that the link waits for `main`'s own check. Slower, never wrong. The rest is taken: the first job's own failures, the step order held by the
   one step that may follow, the test of a part cut off put back at the script.
+- **The final lines were read a last time** (commit c674290269; at the end here): both Astras READY. One accept, the same from both: the first job failing on a
+  change to notes alone, and passing on the next push rather than on a second try, is not named.
+- **The last full check** (run 52283344710): green, the same 33,482 test cases as `main`'s last run, none missing. One browser test failed once and passed on its
+  retry, and the list named it: filed under [LW-APPROVALS-PHONE-FLAKE]. **Merged on his "merge live", 28 Dec 26, 19:38;** the main link showed it early, proven.
 - 31 rules were taken out in turn: a test went red for 29; the other two showed the condition that was then left out.
 - Tried on real runs: 51961627092 (its recovery named), 52242896841 (cancelled whole: nothing), 48833907609 (cut off at its limit: named).
 
@@ -826,3 +830,59 @@ FIND 3 | NOT THE APP | unsteady.test.mjs
 
 FIND 1 | NOT THE APP | raptor-port/scripts/ci/unsteady.test.mjs
 FIND 2 | NOT THE APP | raptor-port/scripts/ci/unsteady.mjs
+
+## The final lines read: Astra 1
+
+READY — Chat 635, blind review, high thinking.
+
+**1. ACCEPT — A recovery can still go unlisted.**  
+`deploy.yml:986`
+
+The first job fails downloading a notes-only change. A further notes-only push succeeds. That starts a new run at attempt one, so the reporting job skips.
+
+I reproduced this in memory. The same run’s second attempt records the recovery correctly. A new run would find it too if the reporting job started.
+
+Running the reporting job on every notes-only change would cover this case. I would leave it alone. The list only informs, and the extra work would affect every notes-only change.
+
+**Checked and sound**
+
+- All 78,125 combinations of full-check results matched the intended verdict.
+- The revised ordering test rejected six forms of later steps, including both spacing cases previously missed.
+- All seven step limits total 11 minutes against the job’s 15. The accepted risk before the first step remains.
+- The timeout record is tested again. No changed test asks less under D4503.
+- Read-only permissions and both required checks remain intact.
+- 139 local tests passed. GitHub passed all four relevant test steps on this revision.
+
+Rulings: none this session.
+
+**Not checked:** Eleven local tests needed temporary folders the sandbox refused. No live cancellation, timeout, actual merge, browser or full suite. No files changed.
+
+FIND 1 | NOT THE APP | deploy.yml
+
+## The final lines read: Astra 2
+
+READY
+
+**1. Accept — A recovery can still go unlisted.**  
+`.github/workflows/deploy.yml:986`
+
+The first job fails downloading a notes-only change. Another note is pushed and the download succeeds. This starts a new run, so its attempt number is one and reporting skips.
+
+I reproduced one recovery on a retry of the original run and none on a new run with identical app files. The script recognised both when called.
+
+Leave this limitation in place. Running the reporting job on every successful notes-only change costs more than recording this occasional download recovery. It affects no merge decision.
+
+**Checked and sound**
+
+- The original run’s retry now records first-job failures and individual timeouts when reporting starts.
+- All seven reporting steps have limits, totalling 11 of 15 minutes.
+- The ordering test rejected all five extra-step spellings I tried.
+- The saved-timeout test is restored. Unrelated saved files cause no false warning. No test was weakened under D4503.
+- All 78,125 full-check combinations gave the expected answer. No new merge bypass, permanent refusal or wider access found.
+- GitHub passed the reporting and early-link tests on this revision.
+
+Rulings: none.
+
+**Not checked:** Eleven local tests could not create temporary folders. No real timeout, cancellation or merge tried. GitHub’s full run was still underway.
+
+FIND 1 | NOT THE APP | .github/workflows/deploy.yml:986

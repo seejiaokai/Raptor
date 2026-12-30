@@ -5,6 +5,7 @@
    model rather than by a rebuild. */
 import './armescape'
 import { pressActs } from './sheetfocus'
+import { samePress } from './presses'
 // eslint-disable-next-line react-doctor/no-flush-sync -- a turned wave is drawn whole before a next press can begin, as Tab's redraw is (drawTurned, below); no view transition is used here
 import { flushSync } from 'react-dom'
 import { DAYS } from '../engine/data'
@@ -251,7 +252,8 @@ const goneWithTurn = (t: HTMLElement | null) => {
    ONE TURN: a real browser runs React's redraw between two listeners, but never while a script is running. The click is
    therefore stopped here, the box left, and the same click sent again to the same place from inside this listener, so the
    control acts on the page as it was pressed, before anything is redrawn. On the window, or a listener ahead of this one
-   would hear the click twice; a copy of the event, never `.click()`, whose `detail` of 0 reads as a press of the keys.
+   would hear the click twice; a copy of the event, never `.click()`, whose `detail` of 0 reads as a press of the keys. The copy is the same press's
+   (presses.ts `samePress`): with none, the second tap of a double tap was let through (29 Dec 26). A click the app has refused is not sent again.
    Left alone: Undo and Redo, which leave the box their own way (`data-own-leave`, topstate.ts offCaret); the bell,
    whose list opens over the typing and touches none of it (the same mark; D4258); the Blue or Red question, which keeps
    the caret (`data-role-ui`, mission-role-offer.ts).
@@ -266,13 +268,18 @@ if (typeof document !== 'undefined') {
   document.addEventListener('mousedown', e => { if (e.button === 0 && boxToLeave(e.target)) e.preventDefault() }, true)
   let again = false
   window.addEventListener('click', e => {
-    const a = again ? null : boxToLeave(e.target)
+    const a = again || e.defaultPrevented ? null : boxToLeave(e.target)
     if (!a) return
     e.stopImmediatePropagation(); e.preventDefault()
     again = true
     /* (what it opens gives the keys back to it: nothing has them by then, sheetfocus.ts keysNow) */
     try {
-      pressActs((e.target as HTMLElement).closest<HTMLElement>(CONTROL), () => { a.blur(); e.target!.dispatchEvent(new (e.constructor as typeof MouseEvent)(e.type, e)) })
+      pressActs((e.target as HTMLElement).closest<HTMLElement>(CONTROL), () => {
+        a.blur()
+        const copy = new (e.constructor as typeof MouseEvent)(e.type, e)
+        samePress(e, copy)
+        e.target!.dispatchEvent(copy)
+      })
     } finally { again = false }
   }, true)
 }
