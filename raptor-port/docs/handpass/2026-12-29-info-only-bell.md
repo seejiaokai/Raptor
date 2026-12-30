@@ -188,6 +188,44 @@ Recorded, none from this change: on the board too, a rejected input's "→ Unava
 
 Recorded, by the rulings: someone taken off while it was rejected and added again reads "You were added", nothing of OIL; whoever filed it, named in it and tapped off, still reads "so it earns OIL again" where it earns for the others (D4766).
 
+### The walk of the one rule (chat 670, after the reads' first redesign)
+
+All three code reads held the build for the same kind of fault, so how the bell works out what a change did to a reader's OIL was designed anew (D4340) and built as one rule (42357390ad). Two fresh Opus (D4365) on that build, desktop 1229 Chrome and phone 402 WebKit; orders V-878b4bc1 (signs off) and V-1a61dc44 (breaks), each cleared first. Reports `D:/raptor-work/670/reports/walk-bell-7.md`, `walk-bell-8.md`; pictures `670/walk-bell-7/`, `walk-bell-8/`.
+
+- **Walker one, 30 Dec 26, 08:03 to 08:29: 10 of 10 PASS, no find, signs off;** 500 pictures, a sample opened by the host.
+- **Walker two, 30 Dec 26, 08:03 to 08:46: 9 of 10 rows and 48 orders of its own;** 937 pictures. No expected line failed. 8.4 could not be pressed as written (149's Inputs page does not hold a 142 duty); its nearest road was walked. One silence, find 24.
+
+### The walk of the second cure
+
+The two Astras' finds 25 and 26 came back in the same kind, so by D4597 a fresh Opus and a fresh Astra each redesigned it, blind to each other; the Opus's was built (8b231f33c3). Two fresh Opus again, on the build of 7a51dee92f; orders V-0c97de27 (signs off) and V-c401e078 (breaks), each cleared first. Reports `670/reports/walk-bell-9.md`, `walk-bell-10.md`; pictures `670/walk-bell-9/`, `walk-bell-10/`.
+
+**Walker one, 30 Dec 26, 10:41 to 11:16: 19 of 19 PASS (13 rows, by size), no fault on the bell, signs off;** 613 pictures, no console error, page error or failed request. The host opened 9.1, 9.6 (a) and 9.6 (b) on the phone: as reported.
+
+| Row | What | Size | Result |
+|---|---|---|---|
+| 9.0 | the plain-user round | phone | PASS |
+| 9.1, 9.2 | the one who earned taken off as the kind changes, one that can earn too; ALL AVAIL, filed under Unavailable | both; desktop | PASS |
+| 9.3 | a kept Yes comes back while another day is answered Yes: both said | both | PASS |
+| 9.4, 9.5 | the same answer given for a new day, a No and a Yes | desktop; both | PASS |
+| 9.6 | the two "but" lines | both | PASS |
+| 9.7 | the eight single changes in a row (D4763, D4765 to D4768) | desktop | PASS |
+| 9.8, 9.9 | a day dropped; an answer beside his own OIL's return or ending | desktop; both | PASS |
+| 9.10, 9.11, 9.12 | everybody replaced; who was taken off never counted away; nor where it was filed | desktop; both; desktop | PASS |
+
+**Walker two, 30 Dec 26, 10:41 to 11:27: 10 of 10 PASS, and 75 orders of its own; one find (27), his to answer;** 1,381 pictures, no error of any kind. The host opened the find's bell and OIL Earn beside it: as reported.
+
+| Row | What | Size | Result |
+|---|---|---|---|
+| 10.1 | Undo and Redo of a "but" line, the record after a reload | both | PASS |
+| 10.2 | nothing asked, nothing said of an answer: seven kinds of change | both, one on the desktop | PASS |
+| 10.3, 10.4 | an answer told once by every road that gives one; answered, No, Yes | desktop | PASS |
+| 10.5 | published twice: the OIL tracker beside the bell's last word | desktop | PASS |
+| 10.6, 10.7, 10.9 | the filer named in it, taken off, replaced | desktop | PASS |
+| 10.8 | 75 orders, 73 of them saves of two changes or more | 18 phone, the rest desktop | find 27 in 3 |
+| 10.10 | a version loaded back puts a rejected duty back | desktop | PASS |
+
+Recorded, none from this change: a tap on the middle of a duty's card on a phone can land on its LATE mark; "Hex earns OIL from Range duty again" said on a first credit (already in the backlog).
+
 ## Carried by a test
 
 | Case | Test | What it proves |
@@ -221,21 +259,43 @@ Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:07
 | 21 (Astra 2; the words older than this change) | a rejected Other made an overseas duty: "Back on the programme", though it stands under Unavailable | **fixed** (`changesOf`): "Filed under Unavailable, and it earns OIL again" (D815) |
 | 22 (the Opus) | Saber has 149's schedule picked and moves a 142 duty from his Inputs page: the OIL read from 149's switches | **fixed** (`inputEarns`, `leavewar/sync.ts availableFor`): the input's own squadron's week, and its own people behind ALL AVAIL |
 | 23 (Astra 1 and 2) | a duty of Saturday No and Sunday Yes, Hex switched on alone for the Saturday; the Sunday taken away: he reads "Now Sat 18 Jul, which earns no OIL", though he earns that Saturday | **his to answer:** D4768's own words ("everyone D4762 names still reads it"). In the night's questions |
+| 24 (walker two of the one rule; its orders 41, 42 and five more) | an answer the same as before, given for a day the duty did not ask about before, was told to nobody: the last word could stay "earns no OIL" though it earns | **fixed in the second cure** (`state/notices.ts oilTold`): every answer given is told (D4762) |
+| 25 (Astra B1 and B2, each by itself; run again by the host) | Hex, switched on alone under a No, taken off in the save that makes the duty a Meeting: Ranger, who filed it, read nothing of the OIL ending | **fixed in the second cure** (`oilSay`): an ending always has its place, on the date or the kind |
+| 26 (the same two) | a kept Yes gives Hex his OIL back while another day is answered Yes: "OIL answered" left out | **fixed in the second cure:** both said (D4767) |
+| 27 (walker two of the second cure, 4 runs of 4, both sizes) | answered No, Hex switched on alone; moved to a Sunday where OIL Earn stops everyone, answered Yes; moved back to the Saturday: Hex and Ranger read "Now Sat 18 Jul, which earns no OIL", though Hex earns again | **his to answer, with find 23:** D4768's own words. A test holds the line both ways of the switch that waits for his answer |
+| 28 (Astra C1 and C2, each by itself; run again by the host, 11:36) | Hex, alone on a duty answered Yes, is switched off in OIL Earn; then one save puts Outlaw in his place and moves it to Friday, or makes it a Personal: Ranger, who filed it, reads "Now Fri 17 Jul, Outlaw added, and 1 more change", nothing of the Yes that ended (D4762, D4768) | **NOT FIXED: the same kind of fault once more after the second redesign, so by D4597 the work stopped at 11:37 and he was told.** Cause: `oilTold` forgets the old answers when everybody is replaced, and nobody was earning before that save; the grid and the model both leave the mix out |
+| 29 (Astra C1; run again by the host) | Ranger is put into an Other he had filed by the save that moves it, files it under Unavailable and answers it: "You were added, OIL answered: Yes", not where it went (D815) | **NOT FIXED, with 28** |
 
 ## The reads
 
 **First start, 30 Dec 26, 02:42 to 02:57: stopped at the change of chats, no report from any of the three.** What they had said and their tests: `D:/raptor-work/658/reports/partial/`. Their proven finds are 17 to 23 above. All three seats are read again, by fresh readers, on the mended work.
 
+**Round one, the mended work, 30 Dec 26:** two fresh Astras and a fresh Opus (security too). All three held it for the same kind of fault: a save that does several things, and a reader's news of his OIL lost. Not patched again; redesigned (D4340).
+
+**Round two, the one rule, copies of 42357390ad:** the two Astras (`D:/raptor-work/670/reports/read-b1.md`, `read-b2.md`) each held it for finds 25 and 26, and nothing else; the Opus (`read-bo.md`) found nothing in the app, one line of the register short. Redesigned by two, blind to each other (D4597: `redesign2-da.md`, `redesign2-do.md`).
+
+**Round three, the second cure alone, copies of 1db0f4406b:** the two Astras (`read-c1.md`, `read-c2.md`) each held it for find 28, the first for 29 too; everything else they tried held. The fresh Opus (security, and the changed rule lines): still reading when this was written, 12:15.
+
+The words of the new lines, read by a fresh Opus: `words-bell.md`; the rule lines: `rules-bell.md`, ten corrections, in.
+
 ## Break tests
+The one rule: 29 parts each taken out once, every one turned a test red. The second cure: 39 parts, every one red (`D:/raptor-work/670/orders/bell/s2/breaks.txt`, `breaks2.txt`); "Cancelled" and "Taken off the programme" had no test and got one.
 
 ## Errors seen
+None: no console error, page error or failed request in any of the walks.
 
 ## Not walked, and why
+- The bell cannot be called ready: finds 28 and 29 stand, and the work waits for his answer (D4597).
+- Tally's bell row by row in the first walks (the demo gives Tally no sign-in; read in the later ones). The calendar drag on a phone was made with the test browser's mouse, not a finger. The OIL tracker was held against the bell on published days only in 2.8, 6.3, 8.2 and 10.5.
+- Rows set for one size were not walked at the other.
 
 ## Gates
 - Pull request 1104, a draft: quick check green on `a1d38a74ab`, 29 Dec 26. Its first full check (on `9f115d5ed6`) was red in one part, a tap on the new line that opened nothing, mended in `a1d38a74ab`.
 - Build plan `raptor-port/docs/superpowers/plans/2026-12-29-info-only-bell-plan.md`, cleared as V-78013938 (`.claude/plan-clearances/`).
 - The new tests seen failing before the change (16, two of them only too slow on a busy PC). Typecheck and changed-files lint clean, 29 Dec 26. The 278 neighbouring test files on GitHub in three parts, 29 Dec 26: 277 green whole; in `sharedinput-keeps-bell.test.ts` two of the new tests failed on their own set-up (a switch an earlier test had left on; a person who was not behind ALL AVAIL at those hours), mended in the tests, the app unchanged. Run again with D4767 in (30 Dec 26, on GitHub, four parts): all 278 files green, 6,044 tests, 7 skipped; `sharedinput-keeps-bell.test.ts` 68 of 68 on this PC too.
+
+- The one rule and the second cure: `sharedinput-keeps-bell` 124 tests, `bell-oil-facts` 18, the grid of every mix 5, the random saves 13, run again on the PC with `main` in (30 Dec 26, 12:11): all passed. 264 neighbouring test files, 7,702 tests, on GitHub before the last two commits (tests and one line of a document): passed. Types, lint of the changed files and the document check clean.
+- **Not yet:** the full check of pull request 1104 on its last files. It stays a draft until he has answered.
 
 ## The host's own press (D4692's first look), 29 Dec 26, 12:05
 On the built app (`index-BrTA_zfp.js`, before find 1's fix), desktop 1229 and phone 402 at once: Ranger files the Saturday duty for Hex, Outlaw and Tally, OIL Yes; Saber marks it on the board, then takes the mark off. Hex and Ranger read each line word for word, Saber nothing; the tap opens the input. 4 of 4 on each size, no page error. Pictures `D:/raptor-work/649/walks/host/`.
