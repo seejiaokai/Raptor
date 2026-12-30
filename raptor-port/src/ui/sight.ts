@@ -61,7 +61,8 @@ export function sightOf(sc: Scroller, form: HTMLElement, box: HTMLElement, ignor
   }
   /* WHAT IS STUCK TO A BOX'S FOOT COVERS IT TOO (24 Dec 26): Remarks brought "10 above the foot" stood behind Delete / Cancel / Save. How much
      is asked of kbscroll.ts keptClear, never measured again here: the keyboard's lift goes by the same answer, so the two can never put one
-     box in two places. The page keeps its whole foot */
+     box in two places. The page keeps its whole foot. (The calendar's cursor alone asks what really lies there, `openFoot` below: it has no keyboard
+     to agree with) */
   return { top: bottom, foot: head + high - (own ? keptClear(own).bottom : 0), whole }
 }
 /* THE CALENDAR'S KEYBOARD CURSOR IS ALWAYS IN SIGHT ([CALENDAR-KEYS-UNSEEN], 30 Dec 26). The calendar moves its cursor with the browser's own
@@ -75,15 +76,20 @@ const seen = (el: HTMLElement): boolean => {
   const r = el.getBoundingClientRect(), x = r.left + r.width / 2
   return [r.top + 2, r.bottom - 2].every(y => el.contains(document.elementFromPoint(x, y)))
 }
-/** how low a box really shows, at `x`: from `top` down to the first thing that lies over it, a row stuck in it or anything drawn before it. What a box
+/** stuck to the foot of what scrolls it */
+const atFoot = (s: CSSStyleDeclaration): boolean => s.position === 'sticky' && s.bottom !== 'auto' && s.bottom !== ''
+/** how low a box really shows, at `x`: from `top` down to the first thing that lies over it, a row stuck to its foot or anything drawn before it. What a box
  *  DECLARES it keeps clear is no answer: the Leave War's Approvals list keeps 96 for its note with Undo, seldom there, and in a very low window that
- *  leaves 24 of 120; in a narrow one the note is two lines deep and covers more (the walk, 30 Dec 26). `told`: the foot where nothing shows at `top` */
+ *  leaves 24 of 120; in a narrow one the note is two lines deep and covers more (the walk, 30 Dec 26). `told`: the foot where nothing shows at `top`.
+ *  What sticks to its HEAD is no foot: a sheet's title stands a little lower than the sheet's top until the sheet has scrolled, so it lies in the way
+ *  down, and taken for the foot it left a room of 10: the sheet ran 146 where 9 was asked (both readers, 30 Dec 26). Where the scroll then brings it
+ *  over the thing, the next look finds it */
 function openFoot(box: HTMLElement, x: number, top: number, told: number): number {
   const end = Math.min(box.getBoundingClientRect().top + box.clientTop + box.clientHeight, window.innerHeight)
   const open = (y: number) => {
     let e = document.elementFromPoint(x, y)
     if (!e || !box.contains(e)) return false
-    while (e && e !== box && getComputedStyle(e).position !== 'sticky') e = e.parentElement
+    while (e && e !== box && !atFoot(getComputedStyle(e))) e = e.parentElement
     return e === box
   }
   let y = Math.ceil(top) + 1

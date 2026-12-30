@@ -204,6 +204,24 @@ for (const [name, height, open] of [
   expect(await hidden(page, [...times('ArrowDown', 4), ...times('ArrowUp', 4), ...times('ArrowDown', 4)]), 'the dates the keys went to and nobody could see').toEqual([])
 })
 
+/* the same title, before it sticks, stood in the way down from the sheet's top and was taken for a foot: the sheet ran 146 to 343 where a row or less
+   was asked, and the rows above were gone (both readers of 30 Dec 26). The window's height is worked out so that one row stands across its foot */
+for (const [name, cal, open] of [
+  ['"+ New period"', 'war', async (page: Page) => { await tid(page, 'war-picker').selectOption({ label: '+ New period' }); await expect(tid(page, 'war-sheet')).toBeVisible() }],
+  ['"Open for bidding", exact days', 'od-range', async (page: Page) => { await tid(page, 'open-chip').click(); await tid(page, 'od-cal-2026-01-01').focus(); await page.keyboard.press('Enter') }],
+] as const) test(`the Leave War's ${name}, the sheet at its top: the arrow to the first date below its foot moves it no further than that date needs`, async ({ page }) => {
+  await page.setViewportSize({ width: WIDE, height: 440 })
+  await openLeaveWar(page, 'a'); await open(page)
+  await onDates(page, cal, 'top')
+  const at = () => page.evaluate(() => { const e = document.activeElement as HTMLElement; let s = e.parentElement!; while (!(/auto|scroll/.test(getComputedStyle(s).overflowY) && s.scrollHeight > s.clientHeight)) s = s.parentElement!; const r = e.getBoundingClientRect(); return { put: Math.round(s.scrollTop), tall: Math.round(r.height), low: Math.round(s.getBoundingClientRect().bottom - r.bottom) } })
+  expect((await at()).put, 'the premise: the sheet stands at its top').toBe(0)
+  let now = await at()
+  for (let i = 0; i < 5 && !now.put; i++) { await page.keyboard.press('ArrowDown'); expect((await cursor(page)).whole).toBe(true); now = await at() }
+  expect(now.put, 'the premise: a date below the foot was come to').toBeGreaterThan(0)
+  expect(now.put, 'how far the sheet moved: a row and what is kept clear at most').toBeLessThanOrEqual(now.tall + 12)
+  expect(now.low, 'and the date stands just above the foot').toBeLessThanOrEqual(12)
+})
+
 /* The list keeps 96 clear at its foot for the note with Undo, which is there only after an answer: a very low window has room for a row all the same */
 test('the Leave War\'s Approvals, "Pick dates…", in a very low window: down and up', async ({ page }) => {
   await page.setViewportSize({ width: WIDE, height: 864 })

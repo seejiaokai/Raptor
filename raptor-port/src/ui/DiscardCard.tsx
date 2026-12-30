@@ -117,7 +117,7 @@ function caretBox(els: readonly (HTMLElement | null)[]): { box: HTMLElement; for
 /** KEEP EDITING, WHATEVER QUESTION ASKED: the form into view, the keys back in its box, in the press's own handler, before the question goes.
  *  `forms`: their own boxes on the page, the first the one meant where he typed in none. `at`: the control the question hangs from. This
  *  card's, and the Input window's own two questions' (InputWindow.tsx), which left the box out of sight and the keys on the cross */
-// eslint-disable-next-line react-doctor/only-export-components -- the one body of "Keep editing", beside the card it was made for and the measuring only it uses; the Input window's own two questions call it too
+// eslint-disable-next-line react-doctor/only-export-components -- the one body of "Keep editing", beside the card it was made for; the Input window's own two questions call it too
 export function backToHisBox(forms: readonly (HTMLElement | null)[], at: HTMLElement | null): void {
   const to = caretBox(forms)
   if (to) {

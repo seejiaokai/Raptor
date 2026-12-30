@@ -87,6 +87,21 @@ On copies of `6180d89252` (`main` in), blind to each other and to the walks; the
 2. **New, this change's own:** a Leave War sheet at its very top, the arrow to the first date below its foot: the date is in sight, but the sheet moves much further than it need ("+ New period" at 440 high 146 where about 9 would do; "Open for bidding" 235). The sheet's own title, not yet stuck, is taken for something lying over the dates.
 3. **Approvals scrolled sideways** (860 wide): an arrow to a date off the list's left side leaves it there. Up and down only is looked at. On the live app too, by the code.
 
+
+**Astra** (GPT-6.3 Astra, high; 21:43 to 21:57; whole: `D:/raptor-work/672/report-keys-astra.md`): the same three, found alone, and more. Each that has presses was pressed by the host on this build and on the one before the change (`D:/raptor-work/672/walk/keys/e-finds.mjs`, `e-over.mjs`; pictures `D:/raptor-work/672/probe-keys/new`, `main`):
+- **Its 1 and 2 are the first reader's 3 and 1: on the build before the change exactly the same.**
+- **Its 3, real, the same on the build before:** the Calendar window dragged over the upper part of the holiday form; the arrow up goes to dates behind it, though the form has room below. A person has to lay one window over the other first.
+- Its 4: from 880 wide the note's corner covers the lowest 7 px of the date's round, never its number (the build before hides the whole date there). No fault for a person.
+- Its 5 (a date pressed in the sixtieth of a second after Tab), 6 (a hidden calendar still listens for Tab, nothing seen to move) and 7 (Shift+Tab and Tab within 0.4 s of a click): by reading; no person's hand is that quick, or nothing shows. Left.
+- Its 8 is the first reader's 2.
+- Its 9 and 10, older, no part of this change: Medical's "as of" and the Tracker's lull period draw calendars of their own, with no arrow keys. Filed, [TWO-OWN-CALENDARS].
+- Its 11, the tests: the page's own move is now held (the box runs out first, then the page); the others are asked by the break tests below.
+
+**Cured the same evening, the change's own find (the sheet that ran too far):** only what sticks to the box's foot counts as its foot (`atFoot`, `src/ui/sight.ts`); a title that has not stuck yet is passed by, and where it then comes over the date the next look finds it. Red first: two unit forms (the date ended at 152 where 548 is asked) and both windows at 440 high (146 and 235 moved where at most 56 is asked). With the cure: 18 unit, 19 of 19 browser tests, build, lint, rulecheck green. Three comments put right.
+
+## STOPPED again, 30 Dec, for his word (D4597): three places left
+A date the keys go to is still out of sight in three places, each the same on the live app: Approvals 700 wide or less with the note standing; Approvals scrolled sideways; one window laid over the form. The same kind of fault in the same piece, so not patched: put to him.
+
 ## Break tests
 
 ## Errors seen
