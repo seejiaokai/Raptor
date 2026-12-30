@@ -1,58 +1,95 @@
-# One rule for a readable Tracker chart: evidence (30 Dec 26, chat 668, overnight)
+# The Edit events window goes, and no file or odd name can blank the app: evidence (30 and 31 Dec 26, chats 668, 671, 676)
 
-[TRK-EVENTS-LIST-UNCHECKED], branch `claude/trk-events-list-668`. Plan: `docs/superpowers/plans/2026-12-30-tracker-edit-events-refusals-plan.md`, cleared as V-c0510b7d before the code.
+[TRK-EVENTS-LIST-UNCHECKED], his D4822, branch `claude/trk-events-list-668`, pull request 1109. Plan: `docs/superpowers/plans/2026-12-30-tracker-edit-events-refusals-plan.md`, cleared as V-9c28549e before the code. This sheet is for the shape that is built, the fourth; the first design's sheet is in this file's history.
 
-**The fault, on the live app too.** In the Tracker's Edit events, one prerequisite typed without its brackets and saved blanks the whole app from then on; so does importing a chart in which one event has no prerequisites written. A chart saved so could not be opened to mend it.
+**The fault, on the live app too.** In the Tracker's Edit events, one prerequisite typed without its brackets and saved blanks the whole app from then on; a chart or students' file made by hand does the same or hangs it, and so does an event given one of the app's own words as its name.
 
 ## The eight answers and the tier
-1 Money NO: no earned leave on the Tracker. 2 Published record NO. **3 Saved data YES:** what may be stored as a chart, and how a stored one is read. 4 Shared drawer NO: the balls are drawn as before; one character of a code is written another way in the page. 5 Gesture NO: no new control. 6 Surface NO. 7 Roles NO: whoever could edit or import still can. 8 Warnings NO. **Tier FULL, high risk. Read first, then the walk (D4692):** only what the app allows, saves and opens changes; nothing new to press, no new screen, no mark in a new place.
+1 Money NO: no earned leave on the Tracker. 2 Published record NO. **3 Saved data YES:** what may be stored as a chart, how a stored chart and a student's stored records are read. 4 Shared drawer NO: the balls are drawn as before, 33 fingerprints the same. 5 Gesture NO: a button goes, none comes. 6 Surface NO. 7 Roles NO: whoever could edit or import still can. 8 Warnings NO. **Tier FULL, high risk. Read first, then the walk (D4692):** only what the app allows, saves and opens changes, but for one button that goes; nothing new to press, no new screen, no mark in a new place.
 
 ## The rulings that apply
-D124 (marks go with their event, a new ball is ungraded), D132 (Import never deletes marks), D464 (his charts are kept), D1625 (new words drawn and shown first: every refusal uses this window's own line), D2404 (a guard rail before patches), D4340 (a fresh Fable's redesign once a reader stopped the first design).
+D4822 (the button and window go, Import made safe, the three costs), D122 (an import never wipes typed details), D124 (marks go with their event, a new ball is ungraded), D132 (Import never deletes marks), D464 (his charts are kept), D372 (what Undo takes back), D1014 (a member does all an admin does, flex aside), D1705 (the tools' marks; the list mark goes with its button), D1625 (new words drawn first: none here), D4503 (each turned test named), D4597 (the same fault again: stop and tell him), D56 (stored data only is no finding).
 
 ## Roll-call
-**Every door a chart comes in by**
-| Door | Asks the rule | Usable | What it does with a chart that is not readable | Seen |
+**Every door a chart, or a student's records, come in by**
+| Door | Asks the rule | Usable | What it does with what is not readable | Seen |
 |---|---|---|---|---|
-| Edit events, Save | yes | yes, refused or not | refuses, nothing changed, the text stays | not yet walked |
-| Import, "Replace it" | yes | yes | refuses what cannot be filed, stores the rest | not yet walked |
+| Import, "Replace it" | yes | yes | refuses what cannot be filed, stores the rest | the host's press; not yet walked |
 | Import, under a new name | yes | yes | the same | not yet walked |
-| Import of a full backup, students and marks too | yes | yes | the same | not yet walked |
-| The app opened, or the page reloaded | yes | must not refuse | opens it put right, the store unwritten | not yet walked |
+| Import of a full backup, students and marks too | yes | yes | the same; a student's bad record is read as none | the host's press; not yet walked |
+| Import of an older file, its details in one table | yes | yes | a detail that is no text says nothing | by a test |
+| The app opened, or the page reloaded | yes | must not refuse | opens it put right, the store unwritten | the host's press; not yet walked |
 | Another syllabus or course picked | yes | must not refuse | the same | not yet walked |
 | Another squadron's Tracker picked | yes | must not refuse | the same | not yet walked |
+| ✓ Save changes, Revert edits only | yes: they read every student's marks and days | yes | reads them as at opening | not yet walked |
 | Undo and Redo | must not, because each step holds a chart that was already in hand | yes | | not yet walked |
-| Duplicate | must not, because it copies the chart in hand | yes | | not yet walked |
-| Revert edits, a restored chart or course | yes, at the opening after it | yes | the same as opened | not yet walked |
-| + Acad and the like, Edit poke-ball, a drawn line | must not, because each has its own refusals and makes one readable event | yes | | not yet walked |
+| Duplicate, Export | must not, because they copy what is stored, what cannot be shown too | yes | | not yet walked |
+| + Flight, + Acad, + Test, + Sim, + CFT | yes: a name the app cannot take | yes | refused in today's sentence | the host's press; not yet walked |
+| Edit poke-ball, Connect, a drawn line | must not, because each makes one readable event | yes | | not yet walked |
+| **Edit events** | gone | gone | | the host's press, desktop and phone; by a test, admin and member |
 
-**Every place that reads a chart's events**
+**Every place that reads them**
 | Place | Must read right | Seen |
 |---|---|---|
-| The balls and the arrows between them | every event, once | not yet walked |
+| The balls and the arrows between them | every event, once | the host's press; not yet walked |
 | What a student can do next | prerequisites left out are none | not yet walked |
-| The grading pop-up, on the ball pressed | the ball's own event | not yet walked |
-| Edit poke-ball | a label that was a number is text | not yet walked |
+| The grading pop-up | the ball's own event | not yet walked |
+| Edit poke-ball | a label that was a number is text; links left alone stay | not yet walked |
 | Find | a label is always text | not yet walked |
-| Show All, Overall, the pace | the same events | not yet walked |
-| Export's file, and the file brought back | what is on the chart | not yet walked |
+| Show All, Overall, the pace, Failures, the lull periods | the same events; a count no one could reach is 99 | the host's press (Failures); not yet walked |
+| Export's file, and the file brought back | what is on the chart, and what cannot be shown | not yet walked |
 | The check for a deleted man's charts | must not change: it draws nothing | by the tests |
 
-**The door check:** no new control, so no new door.
+**The door check:** no new control, so no new door. One goes: its tool strip closes up, and the windows' lists other code asks about lose it.
 
 ## The five sizing lines
 (after the read's fixes)
 
 ## The host's press of the main route, before the read
+31 Dec 26, the built app, desktop 1440 and phone 390, the script turned from the window to Import and the + buttons; pictures in `D:/raptor-work/676/walks/2026-12-31-host/`. No error on any page.
+- **Edit chart layout:** 18 tools, no Edit events; the rest close up, no gap.
+- **Odd names:** `__lines` and `constructor-1` by + Sim, saved, there after a reload; `constructor` refused in today's words.
+- **A chart file:** brackets left off, and two events each needing the other: refused, each saying which event, the chart behind untouched. No prerequisites written: taken, drawn, there after a reload.
+- **A students' file** with 4,000,000,000 failures on five events for both students and every lull list wrong: taken; 99 failures shown on each, the page there, and there after a reload.
+- **A chart stored broken by the app as it was:** opens with its events; Import over it mends it.
+- The script's first run of the last two proved nothing (it spoiled no mark and never opened the chart); run again, as above.
 
 ## The reads, before the walk
 
 ## What the walks showed
 
 ## Tests and break tests
+**What stands:** `trk-students-file` (37), `trk-spoilt-engine-1` to `-4`, `trk-spoilt-app-1` to `-3` and `trk-spoilt-refused` (about 1,270 files, every value of a backup wrong in eight ways), `trk-no-edit-events` (5), `trk-chart-escapes` (5), `trk-any-name` (34), `trk-chart-net` (5), `trk-chart-sound` (52), `trk-events-list` (18), `trk-events-list-app` (1). The spoiling case was one eight-minute file; split 31 Dec, 45 tests before and the same 45 after, with a roll-call that every part has its file.
+
+**Same as the live app:** 33 fingerprints of the four shipped charts drawn, edited, saved, exported and brought back, on `main`'s engine and on this one, all the same (31 Dec).
+
+**Break tests:** `scripts/handpass/breaks/2026-12-30-trk-events-list.json`, 63 pieces, on GitHub's machines. 60 caught at once; 3 slipped through, each a gap in the tests and none in the app: the chart that borrows a shipped map (its turned test went in by a road that stores the places first) and, on Undo, a student's marks and last-flown days read again from memory (no test). A test mended, a test added; those three run again on GitHub: the run's result is the first thing to read (`gh run list --workflow breaks.yml --branch claude/trk-events-list-668`).
+
+**Turned tests: what each expected, and expects now (D4503). His D4822 allows each; none was loosened.**
+| Test | Before | Now |
+|---|---|---|
+| `gone-kept`, BLANK A, C, P | an unsaved edit made in the window | the same, made by + Sim |
+| `gone-kept`, BLANK A2, B, TWO, SEVEN, THIRTEEN B, TWENTY-ONE; `gone-random`; `trk-rows` | an event typed in the window, saved | the same, by + Sim, then ✓ Save changes |
+| `gone-kept`, BLANK G, L, M | events taken off in the window: their marks go at the save | the same, by Select all and Delete, its question answered |
+| `trk-write-seam`, the unsaved draft | kept by a restore, typed in the window | the same, by + Flight |
+| `retest`, W1-3 | events never placed, typed in the window | the same, by Import |
+| `retest`, Fable F-B | a deleted, unsaved code refused in the window | refused by + Acad, its whole sentence checked |
+| `tracker.test` | Edit events among the tools | "no such button" |
+| `msq-guard-discard-tracker` | the surround closes both editors | the poke-ball editor alone |
+| `msq-guard-rollcall` | 9 frames, 8 mapped | 8 frames, 7 mapped |
+| `trk-events-list`, `trk-events-list-app`, `trk-chart-sound`, `trk-any-name`, `trk-chart-net` (new on this branch, never live) | refused or mended through the window | through Import, or a + button and ✓ Save changes |
+| `trk-any-name`, "What he types himself wins" | the event's hidden order number is the one typed | it stays the file's: no box sets it now |
+
+**Gone with the window, because what they proved is gone:** `gone-kept` BLANK N (the window refuses a code) and the half of BLANK M about a code typed as a bare number (Import refuses a number, a + button gives text); `tracker.test`'s "opens for a member"; the window's line in `msq-trk-follows-pick`; its case in `msq-guard-closers` and in `msq-guard-discard-tracker`; and, new on this branch and never live, the window's own sentences, its keeping of the typed text, and `respeltNumbers`.
+
+**Astra's 34 tests of the other design,** run against the one taken: 21 pass; 13 stop at a name this design refuses on purpose (6), at Astra's own way of building or of keeping a damaged file (6), at 150,000 prerequisites (1). The four a refused name had stopped pass to their end without it.
 
 ## Found beside it, not cured here
-- [TRK-DRAFT-MARK-STAYS]: a new event's grade outlives it when the chart was never saved with it.
-- [TRK-IMPORT-CODE-TWICE]: Import takes one event code twice. His to decide.
+- [TRK-DRAFT-MARK-STAYS], [TRK-DRAFT-LAST-FLOWN]: grade a new or changed event only after ✓ Save changes.
+- [TRK-IMPORT-CODE-TWICE]: Import takes one code twice, and the two share a grade. Told to him, kept until the event list (D4822).
+- A hand-made file of 12,000 events in one chain is refused with the browser's own words, nothing changed.
+- An unknown event type or grade is drawn with no colour.
+- An event's hidden order number can no longer be set by hand.
+- Import's refusal names the chart by its code (“scmy…”), not its name, when the file is this app's own export. As before this change; its words are drawn for him with the event list.
 
 ## Not walked, and why

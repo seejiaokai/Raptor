@@ -19,7 +19,7 @@ import { trackerTarget } from '../storage/adapters'
 import { wireRows } from '../state/persist'
 import { rng } from '../test-support/undo-rng'
 import { APP_WORDS, BROWSER_WORDS, nastyCode } from '../test-support/trk-chart-random'
-import { putEvents } from '../test-support/trk-put-events'
+import { bringIn, putEvents } from '../test-support/trk-put-events'
 const C: any = core, F: any = FMT
 let board: HTMLDivElement
 const tick = () => new Promise(r => setTimeout(r, 0))
@@ -155,7 +155,11 @@ describe('a code that reads as one of the app\'s own words is only a code', () =
     C.toggleArrange(); await save()
   }, 60_000)
   it('a chart whose only event has such a name is no copy of a shipped one: opening it writes nothing', async () => {
-    const { s } = await make(18); await edit([ev('__lines'), ev('__font')]); const laid = await raw(layKey(s))
+    const { s } = await make(18)
+    /* from a file that names no places, as a chart drawn up elsewhere: only a chart with none stored is asked at its opening whose copy it is */
+    const charts = structuredClone(await C.collectCharts([s])); charts.syllabi[s] = [ev('__lines'), ev('__font')]; delete charts.layouts
+    expect((await bringIn(C, F.buildFile({ savedAt: '2026-12-30T00:00:00Z', charts }))).at(-1)).toMatch(/Brought in/); await settle()
+    const laid = await raw(layKey(s)); expect(Object.keys(JSON.parse(laid || '{}')), 'the premise: no place is stored').toEqual([])
     await restart(); expect(C.curSylId()).toBe(s); drawn('opened again'); expect(await raw(layKey(s)), 'its stored layout as it was').toBe(laid)
   }, 30_000)
   it('the letters\' size set for one ball called __all is that ball\'s alone', async () => {

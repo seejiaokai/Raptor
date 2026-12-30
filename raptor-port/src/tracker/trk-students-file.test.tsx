@@ -105,6 +105,23 @@ it('✓ Save changes after an event is deleted: the count stays read, and a last
   if (C.arrangeMode) await act(async () => { C.toggleArrange() })
 }, 60_000)
 
+/* Undo puts a student's records back from memory, by a road of its own (core.js trkLoadStudentsFromMem): what comes back is the
+   file's own record, for grading him had written it as read */
+it('↶ Undo after a grade on a student a bad file spoiled: his records are read again, never trusted', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {}); loose.length = 0
+  await app('hunter'); await goTracker(); keepClean()
+  const before = page(), sid = C.roster[0].id, syl = C.curSylId(), f = await students(), cv = f.students.byCourse[C.course], [a, d] = C.SYL.map((e: any) => e.id)
+  cv.bySyllabus[syl].marks[sid] = { [a]: { g: 0, f: 2000 } }   /* (a grade with no text hung the test, not failed it, on the code without the reader) */
+  cv.bySyllabus[syl].dates[sid] = { lastSyll: NO_TEXT, lastCurr: NO_TEXT }
+  cv.lulls = { ...cv.lulls, [sid]: {} }; cv.pace = { ...cv.pace, [sid]: { epw: NO_TEXT, target: NO_TEXT } }
+  await bringIn(f); await act(async () => { C.setActive(sid) }); await settle()
+  await act(async () => { C.openPop(d, { clientX: 1, clientY: 1 }); await C.popGrade('dco'); C.closePop() }); await settle()
+  expect(C.gradeOf(sid, d), 'the premise: graded').toBe('dco')
+  await act(async () => { await C.doUndo() }); await settle()
+  expect(C.gradeOf(sid, d), 'the premise: undone').not.toBe('dco')
+  expect(C.failDates(sid, a).length, 'the count as read').toBe(99); expect(page(), 'the page is there').toEqual(before); expect(loose).toEqual([])
+}, 60_000)
+
 it.each([['a record', { a: 1 }], ['nothing', null], ['a list', ['x']], ['yes', true]])('a typed detail in the file that is %s never takes his own typing with it (D122)', async (_n, bad) => {
   vi.spyOn(console, 'error').mockImplementation(() => {}); loose.length = 0
   await app('hunter'); await goTracker(); keepClean()
