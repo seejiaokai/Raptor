@@ -63,8 +63,8 @@ export function useEventFoot(said: RefObject<HTMLElement | null>, now: string, r
     const shorter = new ResizeObserver(() => { const was = tall; tall = win.clientHeight; if (tall < was && keyboardUp(window.visualViewport)) bring() })
     shorter.observe(win)
     win.addEventListener('input', typed)
-    /* a tap on the foot is the foot's: the iPhone's engine gives a tap where nothing listens to the nearest thing that can be pressed, and the blank top of the
-       words picked the date behind them (the walk, 31 Dec 26) */
+    /* a tap on the words is theirs: the iPhone's engine gives a tap where nothing listens to the nearest thing that can be pressed, and the blank top of the
+       words picked the date behind them (the walk, 31 Dec 26). A near miss within some 6px of a button still presses it, the browsers' own help, as anywhere */
     const stay = () => {}
     foot.addEventListener('click', stay)
     return () => {

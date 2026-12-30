@@ -74,6 +74,9 @@ Each find pressed again by the host on this PC, on this branch's build and on th
 | W12 | g FIND 5: "Repeat each day" over a bar skips its days with no word (the green words name the right days) | yes | the same | older: to file |
 | W13 | f: a bar opened, This day lit, Delete takes the whole bar and does not say so first | yes, its title reading "20 Jul 26" alone | the same | older: to file |
 
+**The mends walked again:** walker h, a fresh Opus on this PC, 2.33 to 2.56 am, 31 Dec 26, on this branch's build after the mends (`index-BqYMy8Eo.js`), thinking=high, its order cleared as V-5fc7a38f: 7 of 7 pressed, 445 pictures (`D:/raptor-work/678/walks/2026-12-31-event-foot-h/`), `parts/2026-12-30-event-foot-walk-h.md`. H1 to H3 and H5 to H7 pass.
+H4: a tap about 6 px off Save presses Save. **Not a fault:** the browsers' own help for a near miss, the same beside any button, the aim was Save and Undo takes it back; the order asked more than was promised, and the code's note is put right. Its note, to show him: on a phone the title strip takes two lines with the calendar up.
+
 ## 7. The drawing beside the build
 His approved drawings of 29 Dec (`win-p700-a`, `win-p874-a`, `win-p874-a-quiet`, `win-desk-a`, `win-desk-a-quiet`) laid over the build at 402 x 700, 402 x 874 and 1536 x 864 (`D:/raptor-work/677/pairs.py`; the pairs `D:/raptor-work/677/look/pair-*.png`): the words, the line over them, Save, the
 kept space and every date stand on the drawing's own pixels. What differs: the drawing's day (the 15th, ringed) and its yellow marker; and
