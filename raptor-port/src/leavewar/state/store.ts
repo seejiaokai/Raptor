@@ -79,6 +79,7 @@ import {
   bandOverlaps,
   bandAt,
   defKey,
+  dayEventKind,
   dayEventShort,
   normShort,
   shortOf,
@@ -157,6 +158,7 @@ import {
   AVAIL_DELETE_MSG,
   writeDayEvent,
   freeEventLine,
+  holidayEventKind,
   withHoliday,
   withoutHoliday,
   validDate,
@@ -5056,8 +5058,10 @@ export interface EventSave {
 export type EventSaveFail = 'forbidden' | 'short' | 'noshort' | 'label' | 'dates' | 'backwards' | 'outside' | 'overlap'
 export type EventSaveResult = { ok: true } | { ok: false; reason: EventSaveFail; message: string }
 
-export function saveEvent(e: EventSave): EventSaveResult {
-  const fail = (reason: EventSaveFail, message: string): EventSaveResult => ({ ok: false, reason, message })
+/** WHAT A SAVE OF THIS EVENT WOULD DO, nothing written: why it is refused, or the days it writes and the write itself. `placeOnly`: asked of its row and dates
+ *  alone, the boxes still to put right (a name, a short form) passed over. */
+function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { ok: true }> | { days: string[]; run: () => void } {
+  const fail = (reason: EventSaveFail, message: string) => ({ ok: false as const, reason, message })
   if (state.role !== 'admin') return fail('forbidden', 'Only an admin can edit events.')
   if (!state.wars.some(w => w.period.id === state.currentId)) return fail('outside', NOT_SAVED)
   if (!e || typeof e !== 'object' || !Number.isInteger(e.line) || e.line < 0 || e.line >= state.eventRows)
@@ -5065,7 +5069,7 @@ export function saveEvent(e: EventSave): EventSaveResult {
   const p = state.period
   const line = e.line
   const text = typeof e.text === 'string' ? e.text.trim() : ''
-  if (badShort(e.short)) return fail('short', SHORT_RULE)
+  if (!placeOnly && badShort(e.short)) return fail('short', SHORT_RULE)
   const short = normShort(e.short)
   const from = e.scope === 'day' ? e.date : e.from, to = e.scope === 'day' ? e.date : e.to
   if (!from || !to) return fail('dates', 'Pick the dates first.')
@@ -5076,17 +5080,20 @@ export function saveEvent(e: EventSave): EventSaveResult {
   const oldText = old ? old.text : (p.days.find(d => d.date === e.date)?.events[line] ?? '')
   /* A NEW name with no letter or digit in it has nothing the grid could print: one must be typed. An OLD event of
      such a name is left alone — saved again unchanged it keeps its name and kind, and prints a dot. */
-  if (text && !short && text !== oldText && shortOf(state.eventDefs, text, null) === '•')
+  if (!placeOnly && text && !short && text !== oldText && shortOf(state.eventDefs, text, null) === '•')
     return fail('noshort', 'Type what the grid should print for this event — its name has no letter or digit.')
   if (e.scope === 'merge') {
-    if (!text) return fail('label', 'A merged event needs a name.')
+    if (!placeOnly && !text) return fail('label', 'A merged event needs a name.')
     /* against every OTHER band on the line: the one being replaced does not clash with itself */
     if (bandOverlaps(p.bands.filter(b => b !== old), line, from, to)) return fail('overlap', 'Those dates already carry a merged event on this line.')
   }
   const kind = EVENT_KINDS.includes(e.kind as EventKind) ? e.kind : null
   /* the note Undo's words are made from (undo/describe.ts eventLabel) and its landing reads (state/undo-wire.ts) */
   const note = JSON.stringify({ text: text || oldText, from, to })
-  gesture(text ? 'lw.event.save' : 'lw.event.remove', () => updateCurrent(w => {
+  /* a repeat writes only the free days: a day under another band keeps the band */
+  const others = old ? p.bands.filter(b => b !== old) : p.bands
+  const days = p.days.map(d => d.date).filter(iso => iso >= from && iso <= to && !(e.scope === 'repeat' && bandCoversDate(others, line, iso)))
+  return { days, run: () => { gesture(text ? 'lw.event.save' : 'lw.event.remove', () => updateCurrent(w => {
     const bands = old ? w.period.bands.filter(b => b !== old) : w.period.bands
     if (e.scope === 'merge') {
       return {
@@ -5112,8 +5119,21 @@ export function saveEvent(e: EventSave): EventSaveResult {
         }),
       },
     }
-  }), { note })
+  }), { note }) } }
+}
+export function saveEvent(e: EventSave): EventSaveResult {
+  const plan = eventPlan(e)
+  if ('ok' in plan) return plan
+  plan.run()
   return { ok: true }
+}
+/** where an event is to stand, before its name and kind */
+export type EventPlace = Omit<EventSave, 'text' | 'kind' | 'short'>
+/** THE DAYS a Save at that place writes — null where the writer itself would refuse the place, whatever the reason: the event window names a published day only
+ *  from this, so its line and Save can never part (an Event row taken away by Undo was still named, 28 Dec 26). */
+export function eventDays(place: EventPlace | null): string[] | null {
+  const plan = place && eventPlan({ ...place, text: '', kind: null }, true)
+  return plan && 'days' in plan ? plan.days : null
 }
 
 /** Take away the event on a cell — the merged band covering it, or the day's own word — text, kind and short form
@@ -5169,14 +5189,32 @@ export type HolidayResult = { ok: true } | { ok: false; reason: HolidayFail; mes
 const HOL_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 /* the day-first date voice of the war's own sentences ("9 Aug 26") */
 const holDate = (iso: string) => `${+iso.slice(8, 10)} ${HOL_MON[+iso.slice(5, 7) - 1]} ${iso.slice(2, 4)}`
+/** one part of a refused run, as the refusal names it: "4 Jan", "3–4 Jan", "30 Jan–2 Feb" */
+const holSpan = (from: string, to: string) => {
+  const day = (iso: string) => `${+iso.slice(8, 10)} ${HOL_MON[+iso.slice(5, 7) - 1]}`
+  return from === to ? day(from) : from.slice(0, 7) === to.slice(0, 7) ? `${+from.slice(8, 10)}–${day(to)}` : `${day(from)}–${day(to)}`
+}
+/** a run cut wherever a leave period starts or has ended inside it: each part can be a holiday of its own */
+const holParts = (wars: readonly LeaveWar[], from: string, to: string): string[] => {
+  const starts = [...new Set([from, ...wars.flatMap(w => [w.period.start, addDays(w.period.end, 1)]).filter(d => d > from && d <= to)])].sort()
+  return starts.map((d, i) => holSpan(d, i + 1 < starts.length ? addDays(starts[i + 1]!, -1) : to))
+}
 const holFail = (reason: HolidayFail, message: string): HolidayResult => ({ ok: false, reason, message })
 
 /* What a holiday write would do, worked out and checked before anything changes: the periods to write, or the refusal.
    `replacing` = the line being changed (its record is taken away first, and its own days then count as free). */
-function holidayPlan(h: HolidayDraft, replacing: HolidayRef | null, wars: LeaveWar[] = state.wars): HolidayResult | { writes: Array<[string, Period]>; draft: HolidayDraft } {
+function holidayPlan(h: HolidayDraft, replacing: HolidayRef | null, wars: LeaveWar[] = state.wars): HolidayResult | { writes: Array<[string, Period]>; draft: HolidayDraft; made: HolidayRef } {
   if (state.role !== 'admin') return holFail('forbidden', 'Only an admin can change the holidays.')
   if (!h || typeof h !== 'object' || (h.kind !== 'ph' && h.kind !== 'off') || !validDate(h.from) || !validDate(h.to) || h.to < h.from)
     return holFail('bad', 'Choose public holiday or Off day, and a first and last day — the last cannot be before the first.')
+  /* the line being changed, gone since it was opened, is said before any box to put right: Delete says the same (`holidayRemove`), and the
+     form shows a refusal only while this planner still gives it (ui/HolidaysPanel.tsx) */
+  let source: LeaveWar | undefined, cleared: Period | null = null
+  if (replacing) {
+    source = wars.find(w => w.period.id === replacing.warId)
+    cleared = source ? withoutHoliday(source.period, replacing, state.eventDefs) : null
+    if (!source || !cleared) return holFail('gone', 'That holiday is no longer there — it was changed on the Leave War.')
+  }
   const typed = typeof h.name === 'string' ? h.name.trim().replace(/\s+/g, ' ') : ''
   if (typed.length > MAX_HOLIDAY_NAME) return holFail('bad', `A holiday's name is at most ${MAX_HOLIDAY_NAME} letters.`)
   /* no name typed: the squadron's own word for the kind (its first event type of that kind), else the standard one */
@@ -5186,11 +5224,7 @@ function holidayPlan(h: HolidayDraft, replacing: HolidayRef | null, wars: LeaveW
   if (badShort(h.short)) return holFail('bad', SHORT_RULE)
   let short = normShort(h.short)
 
-  let source: LeaveWar | undefined, cleared: Period | null = null
-  if (replacing) {
-    source = wars.find(w => w.period.id === replacing.warId)
-    cleared = source ? withoutHoliday(source.period, replacing, state.eventDefs) : null
-    if (!source || !cleared) return holFail('gone', 'That holiday is no longer there — it was changed on the Leave War.')
+  if (replacing && source) {
     /* A CHANGE THAT NAMES NO SHORT FORM KEEPS THE ONE THE HOLIDAY HAD — while its name stands. Under a new name the
        old one would mis-name it, so it goes and the new name's own prints. */
     if (h.short === undefined && defKey(name) === defKey(replacing.name)) {
@@ -5205,7 +5239,18 @@ function holidayPlan(h: HolidayDraft, replacing: HolidayRef | null, wars: LeaveW
   }
   const draft: HolidayDraft = { kind: h.kind, name, from: h.from, to: h.to, ...(short ? { short } : {}) }
   const target = warHolding(wars, draft.from)
-  if (!target) return holFail('noperiod', `No leave period covers ${holDate(draft.from)} yet.`)
+  if (!target) {
+    /* a period that starts inside the dates: no period made later can take them whole, so they are never "not yet" */
+    const inside = wars.map(w => w.period).filter(p => p.start > draft.from && p.start <= draft.to).sort((a, b) => (a.start < b.start ? -1 : 1))[0]
+    if (inside) {
+      /* the two parts named (his D4741); three or more, a rare case, keep the sentence true for any number of them */
+      const parts = holParts(wars, draft.from, draft.to)
+      return holFail('crosses', parts.length === 2
+        ? `The leave period “${inside.name}” starts on ${holDate(inside.start)}, inside those dates. Add ${parts[0]} and ${parts[1]} as two holidays.`
+        : `Those dates run into ${holDate(inside.start)}, the start of the leave period “${inside.name}” — add each part as its own holiday.`)
+    }
+    return holFail('noperiod', `No leave period covers ${holDate(draft.from)} yet.`)
+  }
   if (draft.to > target.period.end) return holFail('crosses', `Those dates run past ${holDate(target.period.end)}, the end of the leave period "${target.period.name}" — add each part to its own period.`)
   const base = source && source === target ? cleared! : target.period
   const line = freeEventLine(base, state.eventRows, draft.from, draft.to)
@@ -5213,7 +5258,7 @@ function holidayPlan(h: HolidayDraft, replacing: HolidayRef | null, wars: LeaveW
   const writes: Array<[string, Period]> = []
   if (source && source !== target) writes.push([source.period.id, cleared!])
   writes.push([target.period.id, withHoliday(base, line, draft)])
-  return { writes, draft }
+  return { writes, draft, made: { warId: target.period.id, src: draft.from === draft.to ? 'day' : 'band', line, from: draft.from, to: draft.to, kind: draft.kind, name: draft.name, ...(draft.short ? { short: draft.short } : {}) } }
 }
 function holidayRun(type: string, op: 'add' | 'change' | 'remove', writes: Array<[string, Period]>, what: { kind: string; from: string; to: string }): HolidayResult {
   /* the note Undo's words are made from (undo/describe.ts lwLabel) and its landing reads (state/undo-wire.ts) */
@@ -5232,10 +5277,26 @@ export function holidayChange(line: HolidayRef, h: HolidayDraft): HolidayResult 
   if ('ok' in plan) return plan
   return holidayRun('lw.holiday.change', 'change', plan.writes, plan.draft)
 }
-/** What `holidayAdd` would answer, worked out without writing anything — the import's preview asks it of each line of a
- *  sheet before he presses Add (D1501). */
-export function holidayCheck(h: HolidayDraft): HolidayResult {
+/** THE RECORD `holidayAdd` would write for this holiday — its period, Event row, dates, name, kind and own short form — nothing written; null where it would
+ *  refuse. Asked before the add, in the same press: after it, the answer is the next free row. */
+export function holidayWhere(h: HolidayDraft): HolidayRef | null {
   const plan = holidayPlan(h, null)
+  return 'made' in plan ? plan.made : null
+}
+/** Is that very record still there, exactly as it was written? Asked of the period itself, never of the Holidays list, which joins neighbours into one line and
+ *  so lets a twin on another row, a longer bar or a neighbour's name answer for it (the form's "Saved: …", his D4741). */
+export function holidayStands(ref: HolidayRef): boolean {
+  const p = state.wars.find(w => w.period.id === ref.warId)?.period
+  if (!p || ref.line === null) return false
+  const kind = holidayEventKind(ref.kind), short = normShort(ref.short)
+  if (ref.src === 'band') return p.bands.some(b => b.line === ref.line && b.from === ref.from && b.to === ref.to && b.text === ref.name && b.kind === kind && normShort(b.short) === short)
+  const d = p.days.find(x => x.date === ref.from)
+  return !!d && d.events[ref.line] === ref.name && dayEventKind(d, ref.line) === kind && normShort(dayEventShort(d, ref.line)) === short
+}
+/** What `holidayAdd` — or `holidayChange`, given the line being changed — would answer, worked out without writing anything: the import's
+ *  preview asks it of each line of a sheet before he presses Add (D1501), the form before it names a day (HolidaysPanel.tsx). */
+export function holidayCheck(h: HolidayDraft, replacing: HolidayRef | null = null): HolidayResult {
+  const plan = holidayPlan(h, replacing)
   return 'ok' in plan ? plan : { ok: true }
 }
 
