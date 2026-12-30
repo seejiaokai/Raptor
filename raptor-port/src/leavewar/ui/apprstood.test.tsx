@@ -451,6 +451,10 @@ describe('a second tap where the first pressed something else decides nothing', 
     open(); go(1000); const was = now(); tap(something(), t, 140); go(200); tap(something(), t, 140)
     go(450); tap(approve(0), t, 140); expect(now()).toEqual(was)
   })
+  it('…nor where the second stood elsewhere: the tap back at the first one\'s spot is asked of the first, not of the newest alone', () => {
+    open(); go(1000); const was = now(); tap(something(), t, 140); go(200); tap(something(), t, 500); go(200); tap(approve(0), t, 140); expect(now()).toEqual(was)
+    go(250); tap(approve(0), t, 140); expect(lines()).toHaveLength(2)
+  })
   it('the page busy 1.1 s with the first: a tap made while it was, and one 0.4 s after it had done, decide nothing', () => {
     open(); go(1000); const was = now(), first = t; tap(something(1100), t, 140); expect(t - first).toBe(1100)
     tap(approve(0), first + 900, 140); expect(now()).toEqual(was)
@@ -526,10 +530,10 @@ describe('an Undo by the keys with the calendar up, and the calendar closed late
     start(2); undo(); undo(); expect(lines()).toHaveLength(3); outlineEnds()
     close(); expect([ringed(), seen]).toEqual([[lines()[2]], [lines()[2]]])
   })
-  it('…and so does another choice of dates: a first day picked, nothing is brought anywhere', () => {
+  it('…and so does another choice of dates: that very day picked as the first, its line shown, nothing is brought anywhere', () => {
     start(1); undo(); outlineEnds()
-    act(() => { document.querySelector<HTMLElement>('[data-testid^="appr-range-day-"]:not(:disabled)')!.click() })
-    if (maybe('appr-range')) close()
-    expect([ringed(), seen]).toEqual([[], []])
+    for (let i = 0; i < 12 && !maybe('appr-range-day-' + NEXT); i++) act(() => id('appr-range-next').click())
+    act(() => id('appr-range-day-' + NEXT).click()); expect([lines().length, !!maybe('appr-range')], 'the premise: his line, the calendar up').toEqual([1, true])
+    close(); expect([ringed(), seen]).toEqual([[], []])
   })
 })
