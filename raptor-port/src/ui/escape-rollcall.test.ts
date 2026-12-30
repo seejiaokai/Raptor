@@ -91,6 +91,7 @@ const HEARS: Table = {
   'ui/interactions.ts': [6, 'above, Enter in a box, and the last press'],
   'ui/lastpress.ts': [1, 'any key: the last press'],
   'ui/sheetfocus.ts': [5, 'the list, Tab in what draws a shade, a menu\'s arrows; any key: the last press is over'],
+  'ui/sight.ts': [1, 'Tab, with a calendar on screen: what it comes to is scrolled into sight; no key is taken or stopped'],
   'ui/timing.ts': [2, 'above'],
   'ui/toast.ts': [1, 'any key, only while the note after "Keep them" shows: that note goes. Escape too, once the list has answered it; no key is taken or stopped'],
   'ui/topbits.tsx': [2, 'typing elsewhere closes the bell\'s list (D4258)'],

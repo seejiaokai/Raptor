@@ -149,9 +149,9 @@ const scrolls = (a: Element) => {
    foot. The input window says by how much in the standard way, its scroll padding — the margin the browser itself keeps clear
    when it scrolls a thing into view there (25-inputs-calendar.css); Holidays' says nothing, and its row is found by measure. The
    lift measured the panel's bare edge, so a box brought to the panel's foot sat exactly behind the buttons. In screen pixels, as
-   the panel's box is. "Keep editing" asks it too (DiscardCard.tsx sightOf). */
+   the panel's box is. "Keep editing" asks it too (sight.ts sightOf). */
 /* (a question card drawn inside the window is not its foot, though its last child: with "Discard what you typed?" up the Leave War event window's stuck Save was
-   not found, and "Keep editing" left Name behind it, 30 Dec 26; DiscardCard.tsx sightOf leaves the card out too) */
+   not found, and "Keep editing" left Name behind it, 30 Dec 26; sight.ts sightOf leaves the card out too) */
 const lastPart = (a: Element) => { let c = a.lastElementChild; while (c?.matches('.askcard')) c = c.previousElementSibling; return c }
 export function keptClear(a: Element): { top: number, bottom: number } {
   const cs = getComputedStyle(a), k = scaleOf(a)
@@ -198,7 +198,7 @@ function pinnedPad(): number {
    more at every zoom; 48 on its side). Such a box stands above the pinned rows' foot by its nature, and the page's scroll
    cannot bring it down — it sticks: "lowering" it only moved the list under it. A box with a part that sticks above it
    (the phone's pinned wrapper, a desktop's stuck top row) is never lowered. */
-const inPinned = (el: HTMLElement): boolean => {
+export const inPinned = (el: HTMLElement): boolean => {
   for (let a = el.parentElement; a && a !== document.body && a !== document.documentElement; a = a.parentElement) if (getComputedStyle(a).position === 'sticky') return true
   return false
 }

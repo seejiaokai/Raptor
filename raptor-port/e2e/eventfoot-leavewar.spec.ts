@@ -396,6 +396,24 @@ test('the keyboard: Tab on to Save slides nothing; back up, each box it reaches 
 })
 
 /* THE BAR'S ROOM (29 Dec 26, chat 652): it came with the calendar or with the words and slid Save and the Name box's edge 15 px to the left; test browsers hide it */
+/* main's calendar keys (ui/sight.ts) meet this window's foot: both blind reads found the arrows going on behind it */
+test('the arrow keys in the calendar of a low window: every date they reach is clear of the words, the foot and the title, and Enter takes the one seen', async ({ page }) => {
+  test.skip(isPhone(), 'a computer\'s keys')
+  await page.setViewportSize({ width: 1440, height: 440 })
+  await ready(page)
+  const tid = tidOf(page)
+  await opens(page, tid('event-0-2026-01-13')); await press(tid(PH)); await press(tid('event-scope-range'))
+  await expect(tid('event-outofdate')).toHaveText(ONE)
+  await tid(TUE).focus()
+  for (const [key, day] of [['ArrowDown', 20], ['ArrowDown', 27], ['ArrowUp', 20], ['ArrowUp', 13], ['ArrowUp', 6], ['ArrowDown', 13], ['ArrowDown', 20]] as const) {
+    await page.keyboard.press(key)
+    const id = `event-day-2026-01-${String(day).padStart(2, '0')}`
+    expect([await page.evaluate(() => (document.activeElement as HTMLElement).dataset.testid), await seen(page, [id])], `${key} to ${day}`).toEqual([id, all([id])])
+  }
+  await page.keyboard.press('Enter')
+  await expect(page.locator(`[data-testid="${WIN}"] .bidsheet-hd .dt`)).toContainText('20 Jan 26')
+})
+
 test('a computer whose scroll bar takes room: no box, date or button moves sideways as the calendar or the words bring the bar', async ({ baseURL }) => {
   test.skip(isPhone(), 'a phone\'s bars float')
   const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] })

@@ -8906,7 +8906,7 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   contents from the start, so nothing slides sideways as the bar comes; and the room between the title strip and the buttons. Where that is little (a
   phone on its side) the words scroll inside themselves, the order the same, a refusal kept in sight just above the buttons. Under 74px of it (on its side with the keys up) the foot is let go
   (`data-loose`) and stands at the end of the form: the box typed in stays in sight (D1048).
-  A box or a date Tab reaches (not yet the arrow keys: [CALENDAR-KEYS-UNSEEN]) is brought clear of the title strip and the foot by `scroll-margin` on what slides, never by the window's own
+  A box or a date Tab reaches (the arrow keys' date: `ui/sight.ts`) is brought clear of the title strip and the foot by `scroll-margin` on what slides, never by the window's own
   `scroll-padding`: that slid the window to its end as the keys came to Save. Pin: `e2e/eventfoot-leavewar.spec.ts`; the bid windows keep
   `ui/keepbelow.ts`.
 - **The Holidays form's messages stand just above its buttons, always in sight (his D4741; drawn in
@@ -9311,6 +9311,13 @@ The Inputs / SANS redesign, plan §3.4. `ui/DaysWindow.tsx`, on the windows shel
   is plain ink (L17, L11); in the lists the keyboard's place is a ring over that list, and the title's ring goes round its
   words (L13). **On a phone the card's first line names its box** — "FROM", "UNTIL", "DONE ON" (L9; `cardName` where the
   box's spoken name is longer). Pinned by `ui/datecal.test.tsx`, `ui/datebox.test.tsx`, `ui/datecal-look.test.ts`.
+  **What a key moves the cursor to is scrolled whole into sight** ([CALENDAR-KEYS-UNSEEN], 30 Dec 26; `ui/sight.ts`), in every
+  window that holds the calendar: a date, a list (its chosen row, where the list is taller than the room), the title, and what
+  Tab goes to from anywhere in the same form; above the buttons and what is said over them, below a stuck title or the top bar.
+  Where not even a row fits, the date's number stands in the middle of what shows (his D4748). Only a key does it: a press, a
+  message, a wheel and typing move nothing (his D4741), a card opened by the mouse stands at its top, and while a press is down
+  on the calendar a held key's repeats do nothing, or the form would move under the button. A message that comes after Enter may
+  cover the date until the next key. Pinned by `ui/sight.test.ts` and `e2e/calendar-keys.spec.ts`.
   **A sideways finger on its dates turns its month too (D800, 13 Oct 26)** — the Calendar window's own gesture
   (`ui/sideswipe.ts`), wherever the calendar is drawn; a swipe that begins on a date picks nothing; the lists scroll and
   are not swiped.

@@ -6,7 +6,7 @@
    - `--bar`, the room the browser keeps beside the contents for a scroll bar; 0 where bars float, as on a phone;
    - `--left`, the room between the title strip and the buttons, which says how much may be said before it scrolls inside itself;
    - `--room`, the tallest the words have been while this window is open: it only grows, so a date that takes the words away moves nothing;
-   - `--foot`, the buttons and the words together, so a box or a date Tab reaches is brought clear of them (the arrow keys: [CALENDAR-KEYS-UNSEEN]).
+   - `--foot`, the buttons and the words together, so a box or a date Tab reaches is brought clear of them (the calendar brings its own cursor: ui/sight.ts).
    HARDLY ANY ROOM (`data-loose`): on a phone on its side with the keys up a box and the buttons do not both fit. The box being typed in must stay in
    sight (D4747, D1048), so the buttons are let go and stand at the end of the form, a swipe below. No message changes `--left`, so none ever lets them go. */
 import { useLayoutEffect, useRef, type RefObject } from 'react'
