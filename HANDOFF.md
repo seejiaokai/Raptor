@@ -22,8 +22,9 @@ the later merge keeps both (D78).
 ## Now
 <!-- now:claude/users-small-644 -->
 ### CHAT 667 (after 664, 663, 661, 659, 644): THREE SMALL FAULTS OF ADMIN → USERS, AND HIS D4812 ([FIRST-ADMIN-WALK-LEADS] 5, 21, 22, 40) — written 30 Dec 26, 06:50 — verify before use
-- **STOPPED FOR HIM: QUESTION 5** (compacted last 30 Dec, about 12:05). Chat 667 holds the job; a chat that has the opening line of 30 Dec, 02:33 messages it first. After a compaction: re-read this block, the overnight guide and the files of the step in hand; note it here with its time.
+- **STOPPED FOR HIM: QUESTION 5** (compacted last 30 Dec, after 22:27). Chat 667 holds the job; a chat that has the opening line of 30 Dec, 02:33 messages it first. After a compaction: re-read this block, the overnight guide and the files of the step in hand; note it here with its time.
 - **Question 3 answered: "A"** (30 Dec 26, 11:13): D4812, built. **QUESTION 4 answered: "Ok mend it. Should we handoff"** (30 Dec 26, 21:39), which is A, mend it now. The question as he read it, its words: `D:/raptor-work/667/question4.md`.
+- **HOW THE FIX IS TESTED, his wish for this job** (31 Dec 26, 00:42, asked while Question 5 is open, not yet an A): "can the fix not use my computer to run the test? so use github or the cloud". So: every unit test, a single file too, by `scripts/ci/tests-send.mjs` (`D:/raptor-work/667/send1.sh`, `sendq4.sh`); the build and types by the pull request's quick check; the browser presses (`twin`, `pen`, `pen2`, `pen3`, `between`, `suspend`, `card`, `d4811`, `busy`), phone sizes too, and both walks in Claude's cloud; the two readers read here and run nothing here: the host sends their failing tests to GitHub. If one of these cannot run away from his PC, ask him before running it here.
 - **QUESTION 5, put to him 30 Dec, evening, no answer yet; record his exact word the moment it comes:**
 
 **Question 5. The same pen-and-finger fault can also refuse a second person. Shall I mend it in the one place all these presses share, before the walk?**
