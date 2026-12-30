@@ -1975,7 +1975,7 @@ Also seen: at 1440 wide an ordinary leave and return redraws the pinned date row
 **Where:** `raptor-port/src/ui/ChangesWindow.tsx` (`ListBox`, `kept`).
 
 ### [TO-GO-OUT-OPEN-LINE] A line opened on "To go out" closes at the next change (30 Dec 26, chat 669) — OPEN, low, with the next work on the changes window
-**What:** a published day of six or more flights whose brief is left blank; Logic, "Brief before take-off" changed; Edit Schedule, the changes window, "To go out": "Suggested briefs changed" opened by its "▸" to read its flights, then any other change on that day: the opened line closes. Older than pull request 1110. Read in the code by two helpers, not pressed.
+**What:** a published day of six or more flights whose brief is left blank; Logic, "Brief before take-off" changed; Edit Schedule, the changes window, "To go out": "Suggested briefs changed" opened by its "▸" to read its flights, then any other change on that day: the opened line closes, and those under it jump up about 40 px. Older than pull request 1110. Pressed by its walker, both builds (30 Dec 26).
 **Where:** `raptor-port/src/ui/ChangesWindow.tsx` ("To go out" is one string written anew at each change), `ui/pendlist.ts`.
 
 ### [MOVED-INPUT-HISTORY] An input's whole history on the day it now stands (his D4143, D4148, D4298; split from [DRAFT-COUNT-HANDOVER] when its release was closed, 26 Dec 26, chat 601) — OPEN

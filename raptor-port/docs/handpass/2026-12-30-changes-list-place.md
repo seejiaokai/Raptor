@@ -13,6 +13,8 @@
 3. **The walk chosen:** one fresh Opus on his PC (low risk, D4342), the plain-user round and 11 rows, the build before beside it. First estimate: 60 minutes. Two lists designed blind (Astra 19, a fresh Opus 20), joined by the host.
 4. **Found by the scenarios before any walker:** "To go out" is written anew whole at every change, and the plan had left its scroll alone. Pressed by the host on both builds: every change pushed the lines being read down one line (47 px on a computer, 43 on a phone), on the live app too. **Mended the same hour,** its test failing first at both sizes; pressed again, 14 of 14 presses with a line to hold hold it.
 
+**One test red on GitHub, the deciding part designed anew (30 Dec, 09:13 to 10:07, D4340).** The first full check failed one new test, twice, in WebKit at a phone's size on GitHub's Linux alone: the scroll was not moved and the line being read went down 29 px. A fresh Fable found the cause: whether anything is held was decided by a copy of the scroll that the browser's scroll event writes, and a change drawn before that event read the list as standing at its top. Its design asks the box itself; the copy and its handler are gone; the box stays through the phone's slim bar. Five new tests, all red on the build before, green after. **Proven on GitHub's next run (52657350122, green):** the test that had failed records its scroll at 8685 ms, the change at 8950, and no scroll event between them; the line held.
+
 **Scenarios set aside, each with its reason**
 - Astra 1, 7, 12 to 14, 17 and 18 where they ask what a tap opens, what is counted or which box is marked ("as before"): nothing there changed; a tap and its place are walked once each on a computer and a phone.
 - The fresh Opus's 6 (one item filling the box): the plan says which line is held; row 2 records the like.
@@ -22,11 +24,25 @@
 - Held by a row: 1 (each tab and grouping, rows 1 to 5), 2 (a flick, row 8), 4 (the page behind an open window: every row), 10 and 60 (the bar and back, row 7), 11 (the window at three sizes, row 6), 12 (each door, rows 1, 3, 11), 19 and 56 (Escape, the keys, row 10), 25 (lists made in the walk, not the demo's), 26 and 40 (where the line stands, not how far the list scrolled: the driver measures it), 28 (real presses), 31 (125%), 39 (the browser's own scroll anchoring: the very cause), 45 and 52 (the driver says when the list did not change).
 - Cannot apply: 3, 5, 6, 7, 8, 9, 13 to 18, 20 to 24, 27, 29, 30, 32 to 38, 41 to 44, 46 to 51, 53 to 55, 57 to 59, 61 to 69 (no drawing, box to type in, keyboard, pinch, print, clock, question, right, count, saved answer or word is touched).
 
-## Roll-call: every door to the list
-To be filled from the walk.
+## Roll-call: every door to the list (the first walk's, pressed, a computer and a phone)
+| Place | Keeps the lines being read | Row |
+|---|---|---|
+| The top bar's clock (a week, a day), Edit Schedule | yes | 1 |
+| A day's History, a day's "N pending" | yes | 1, 3 |
+| The Scheduler Board's History, its "N pending" | yes | 1, 3 |
+| All changes: Item, Who, Affects schedule, Everything | yes | 1, 4, 5 |
+| "To go out", a day's | yes, after the mend before the walk | 3 |
+| "To go out", the week's (a button a day) | must not: a list of days, nothing comes in above | 5 |
+| View-only Sched, a member | yes at a line pressed; a change under it: nobody else's can arrive today | 11 |
+| The phone's slim bar and back | as far down as it was scrolled; the lines a change brought in: [CHANGES-LIST-BAR-PLACE] | 7 |
+| The window resized, a computer | **NO: this change's own fault, below** | 6 |
 
 ## The walk
-To be filled.
+**The first, on `index-Brcszxjw.js` (the build before the redesign), the live app's beside it** (09:19 to 10:28; Chromium 151, WebKit 26.5; 376 pictures, `D:/raptor-work/669/list/walk/shots/a/`): 12 of 12 rows pass. Changes pressed and held, new against live: Edit Schedule and the Board, computer and phone, 12 of 12 each against 7 of 12 each; twenty changes and their Undos in a row 0 px against about 1,400; "To go out" 15 of 15 against 1 of 15, phone the same; the line being read the one that changes 7 of 7 against 3 of 7; folds and tabs 4 of 4 against 1 of 4. No console, page or request error.
+- **FIND 1, new, this change's own, every time (Chromium, a computer):** the window dragged narrower by its corner, then wider: the line being read goes from 4 px below the list's top to about 190, then out of sight above it. The live app keeps it. The builder had measured a narrowing alone and called it no worse. The host opened both pictures. The same kind of fault in the same piece after a redesign: designed again by a fresh Opus and a fresh Astra, blind to each other (D4597).
+- FIND 2, older, both builds: [TO-GO-OUT-OPEN-LINE], now pressed; the lines under the opened one jump up about 40 px.
+- Recorded: the newest item changed again, its heading half out of sight: the heading stays, the new line comes in under it. A change of plan with "To go out" open can turn the lines' order round: the place is lost, on both builds.
+- For the guide, hard to find on a phone: how to change a man already on a flight seat; a row's second "+ add" shows only once tapped.
 
 ## The read
 To be filled.
@@ -35,12 +51,13 @@ To be filled.
 The builder broke the build one way at a time: nothing held; the places taken from the last redraw; held at the top; a fold not known; another list not sent to its top; a moved item held. Each was caught by a test of the new file. "To go out": its test failed on the build before its mend.
 
 ## Checks
-- `e2e/changes-list-place.spec.ts`: 25 passed, Chromium and WebKit, after the mend.
-- `changeswin.spec.ts`: 2 of 56 fail on his PC ("dragged to its smallest"), on `main`'s code too; GitHub's run decides.
+- `e2e/changes-list-place.spec.ts`: 30 passed, Chromium and WebKit, on his PC and on GitHub.
+- `changeswin.spec.ts`: 2 of 56 fail on his PC ("dragged to its smallest"), on `main`'s code too; all pass on GitHub.
+- GitHub's full check of `5e9babf3d7`: green, 10:07.
 - Build, `lint:changed`, `rulecheck`: green.
 
 ## Errors
-To be filled.
+None in the first walk.
 
 ## What was not walked, and why
 - A real iPhone (its flick, its bounce): no machine.
