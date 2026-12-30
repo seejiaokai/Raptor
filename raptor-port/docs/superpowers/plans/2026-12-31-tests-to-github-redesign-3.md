@@ -1,6 +1,6 @@
 # The second redesign, amended: grouped and slow tests to GitHub ([SMALL-TESTS-TO-GITHUB], his D4851; Astra alone, by D4870's step 3)
 
-31 Dec 26, chat 682. **NOT YET ACCEPTED: the same Opus that refused the first answer (`../briefs/2026-12-31-tests-to-github-checkers-list.md`) judges it; nothing is built from it before that.** It
+31 Dec 26, chat 682. **ACCEPTED by the checking Opus, with nine conditions the build must meet** (`../briefs/2026-12-31-tests-to-github-checkers-list.md`, at its foot: they win where the words differ). It
 replaces `2026-12-31-tests-to-github-redesign-2.md`. Its order: `D:/raptor-work/682/design/astra-2.brief.md`. The answer, whole:
 
 # Amended design — [SMALL-TESTS-TO-GITHUB]

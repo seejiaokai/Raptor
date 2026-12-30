@@ -118,3 +118,62 @@ Probe: `D:/raptor-work/682/design/checker/probe/part2.mjs`.
 
 FIND 1 | NOT THE APP | DESIGN.md B5: a reader's copy with a patch, report or probe folder at its top cannot send
 FIND 2 | NOT THE APP | .claude/hooks/push-guard.mjs: part names of several test files typed at the project's top, in `raptor-port/src` or in a checkout with no booking code are let through uncounted today
+
+# Its verdict on the amended design (`../plans/2026-12-31-tests-to-github-redesign-3.md`), 31 Dec 26: accepted, nine conditions
+
+**ACCEPT**, with nine conditions. I found no state in which one of the three faults, or an ordinary way of working, must fail with the design built as written. Conditions 1 and 2 are the closest: the design's own words disagree there, and its own tests decide.
+
+I wrote section 2's six steps as a small program and ran copies made the recipe's way through it (`D:/raptor-work/682/design/checker/probe/part3.mjs`, `part3b.mjs`). PROVED means shown there. The rest is by reading.
+
+**My list and cases I to IX**
+
+| Cases | Result |
+|---|---|
+| 1 to 5, I | Ended. The guard prints no send, and `unitTarget` judges the files vitest resolved. |
+| 6, 7 | Kept, by real path. |
+| 8 | Ended. Being counted now needs proof, with the PC free too. |
+| 9, 11, 13, 14, II(a), II(b) | Ended, PROVED. Hidden files, removed files and skip-worktree edits stop at step 3; the plain neighbour is sent. |
+| 10 | Ended, PROVED: a package's own ignore lists are never reached. |
+| 12 | Ended, if condition 1 is met. |
+| 15, 16, II(c) | Ended, PROVED, capitals too (`.ENV.x.md`). `dist-setup.ts` is refused, `dist-mine/` passes. |
+| 17 | Ended, PROVED. A copy installed, built and tested, holding every reader's file the design names, sends its code and nothing else. |
+| 18 | Ended: the link check is shared by both sends. |
+| 19, 20, 21, III | Ended. The child's real environment decides, and marked runs book for themselves. |
+| 22, 23, 25, IV to VIII | Ended. |
+| 24, IX | Ended. PROVED: after the rename no name overlaps another, and `msq-guard-rollcall.test.ts` still counts its eleven files. |
+
+**What is new**
+- **1A.** I found no run of several files that is refused today and left uncounted by the design. It also closes today's gap for part names at the project's top.
+- **Six steps.** Two files reach the wrong step if the words are read to the letter: conditions 1 and 2.
+- **A mark in a chat's own checkout.** The ordinary break scripts keep working. A step of two files, refused today, now takes the PC. `breaks.mjs` still asks before it breaks anything, so its lists still go to GitHub's break job.
+
+**Conditions**
+1. **A missing picture is never step 2.** The recipe leaves out every picture, wherever it lies. PROVED: with "missing … project inputs" read to the letter, a missing `raptor-port/src/ui/logo.png` refuses an untouched copy. It belongs to step 5. A changed picture under `src` or `public` is still refused. Test: row 12 with a picture outside the three picture folders.
+2. **The two `.local/*.tsbuildinfo` files are accepted before step 3.** PROVED: `.gitignore`'s `*.local` hides them, so step 3 would refuse every built copy. Test: C3 after a real build.
+3. **Doubt comes from where the folder change stands, not where the run stands.** These go through today for part names (PROVED) and must still, for whole names too:
+   - `cd raptor-port; T`
+   - `cd raptor-port`, a new line, then `T 2>&1 | tail -20`
+   - `(cd raptor-port && T)`
+   - `timeout 600 T`
+   - PowerShell `cd raptor-port; if ($?) { T }` and `Set-Location "…"; T | Select-Object -Last 20`
+
+   PowerShell 5.1 has no `&&`, so its forms matter most.
+4. **A launcher or npm option that can change the folder counts as unknown unless it is followed.** `env -C"<older checkout>" T` (joined) and `npm --prefix <older checkout> test a b` must be refused, not judged by the folder typed in. PROVED: the joined `env` form goes through today for part names.
+5. **Only runs that may hold several files need the proof.** One whole file name stays a small job wherever it is typed, as today.
+6. **Readers are told the list.** Today any new top file or folder is left behind. PROVED: `check.mjs`, `notes.txt`, `shot.png` and `probes/` at the top would now be refused. My own order allowed probes "in your folder" and named no `probe/`. The recipe must say where probes and reports go, and the refusal must say "move it into `probe/`".
+7. **Hidden files a reader leaves are named with their cure.** `probe/out.log` is refused today and stays so. New: `.claude/settings.local.json`, which this PC's own git ignore list hides (PROVED), is passed over today and would be refused. The words must say it can be taken out of the copy.
+8. **The record gives a marked group its own reason.** Anyone can type the mark, and it now takes the whole PC in either checkout, so the report must show "break run", not "GitHub cannot take this folder". Test: `breaks.mjs` with two test files in a chat's own checkout is still sent to GitHub's break job before any file changes.
+9. **Turned-round tests are all named, not only C6's.** Every guard test that expects a send for several files now expects none. D4503 wants each named in the closing report with the decision that allows it.
+
+**Is it the simplest complete fix?** Nearly. The parts I called too much are gone: the parent's permission for break runs, the disk walk of a chat's own checkout, the rebuild from captured bytes and the file selector. One part could still go without letting a fault back: checking every configured ignore list for readability. It is small and harmless.
+
+**Costs he should know**
+- A changed walk script in a helper's copy now stops that copy's send.
+- A stray top-level file does too.
+- Each is named, and the tests can still run here.
+
+**Impossible or untrue?** Nothing found. The complete-answer form of `check-ignore` works as described: four fields a name, exits 0 and 1, `!` meaning visible (PROVED). Your vitest facts agree with the rename.
+
+**Not checked:** the real vitest, Linux, a real push, a real installed copy, and which pictures the public commit holds outside the three folders (this export has none).
+
+FIND 1 | NOT THE APP | .claude/hooks/push-guard.mjs: `env -C"<folder>"` with part names of several test files is let through uncounted today when that folder has no booking code
