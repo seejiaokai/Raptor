@@ -86,14 +86,15 @@ for (const phone of [false, true]) test.describe(phone ? 'WebKit' : 'Chromium', 
       const w = window as any, n = document.querySelector('.chgwin') as HTMLElement, was = n.offsetWidth, now = () => ({ wide: n.offsetWidth, long: Math.max(...[...n.querySelectorAll<HTMLElement>('.cw-l')].filter(e => /RATHER LONG/.test(e.textContent!)).map(e => e.offsetHeight)), lines: n.querySelectorAll('.cw-l').length })
       const from = now()
       n.style.right = 'auto'; n.style.width = was - 90 + 'px'; const narrow = now()
-      w.fillSlot('d:2.0.0.+', 'bane'); w.afterSchedMutate(); n.style.width = was - 60 + 'px'
+      w.fillSlot('d:2.0.0.+', 'bane'); w.afterSchedMutate()
       return { from, narrow }
     })
-    await l.holds('narrower, a change, narrower still')
+    await l.holds('narrower, a change, its own width again')
     const end = await page.evaluate(() => ({ wide: (document.querySelector('.chgwin') as HTMLElement).offsetWidth, lines: document.querySelectorAll('.chgwin .cw-l').length }))
     expect(at.narrow.wide, 'the premise: the window was made narrower').toBe(at.from.wide - 90)
     expect(at.narrow.long, 'the premise: the long lines wrapped anew').toBeGreaterThan(at.from.long)
-    expect(end.wide, 'the premise: and then a little wider').toBe(at.from.wide - 60)
+    /* (a window nobody has placed gets its own width back at the next redraw: ui/floatwin.ts place) */
+    expect(end.wide, 'the premise: and its own width again').toBe(at.from.wide)
     expect(end.lines, 'the premise: the change came in').toBeGreaterThan(at.from.lines)
     await put(page, 'd:2.0.1.+', 'stiff'); await l.holds('a change after it')
   })
