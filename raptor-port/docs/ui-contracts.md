@@ -11955,18 +11955,28 @@ screen:
     [TRK-EVENTS-LIST-UNCHECKED], 30 Dec 26): each event a record with a code (text, once, never a word every browser
     table carries, as `constructor`, nor a character a page or a stored key cannot hold; **any other text is a good code**,
     `__lines`, `A,B` and `A▸B` among them, and the app keeps it apart from its own words: `placeKey` for a layout's
-    settings, `ekey`/`ends` and `mkey`/`halves` for the arrows' keys, `linksTyped` for the links box); `prereqs` a list of codes, left out meaning none; a label text; type, number
-    and order plain values; nothing waiting for itself. **Import** refuses only what cannot be filed and
+    settings, `ekey`/`ends` and `mkey`/`halves` for the arrows' keys, `linksTyped` for the links box); `prereqs` a list of codes, left out meaning none; a label text; every
+    other field, whatever its name, a plain value (31 Dec 26: one nested deep could not be copied, and the Tracker never
+    opened again); nothing waiting for itself. **Import** refuses only what cannot be filed and
     stores the rest as it came, one code twice included ([TRK-IMPORT-CODE-TWICE]: told to him, D4822; still taken, D4860). **A stored chart always
     opens**, put right in the copy in hand (its layout too, `openLayout`); what the app
     cannot show stays in an export and through a save (`fileable`, `keepUnshown`). One that still cannot be drawn is an
     empty sheet, and a panel that fails draws nothing (`ChartNet`): the page never goes, and
     another chart is picked, or this one replaced by Import, deleted, or put back as shipped ("Revert edits only").
+    Every window of `TRK_WINDOWS` has a net of its own and is shut when it fails (`shutWindow`). **What could not be READ
+    makes the Tracker view-only, whole, until a reading works** (31 Dec 26, the hold at `core.js` `trkCommit`): an empty
+    sheet, every write refused at the one door ("This change could not be saved."), Export and Duplicate refused; another
+    chart or course picked lifts it, and Import goes through it; typed details unread hold it, Import too, until they read.
+    **Opening a chart adds missing places and changes nothing else in its stored layout** (`healPlaces`): a drawn line's end is
+    read by its kind, one odd value never costs the line, and a link whose line or place could not be read stays on its
+    event as a prerequisite of its own (`letLinksGo`).
+    **A students file writes only for the students it lists** (`listedOnly`, D132), and a course already here takes from its
+    plan the chart alone.
     **A student's records are read, never trusted** (`readMarks`, `readDates`, `readPace`, `lullList`, wherever `core.js` takes
     one from the store to use it, ✓ Save changes' sweep too): what a file made by hand left unreadable counts as none, a
-    failure count is a whole number from 0 to 99, and the store keeps what came until that record is next written. **A typed
+    failure count is the failures its list of days holds, or at most 99 where a bare number claims more (the + never stops), and the store keeps what came until that record is next written. **A typed
     detail in a file that is neither text nor a number says nothing**, and his own under it stays (D122). Pinned by
-    `trk-students-file.test.tsx`, `trk-spoilt-*.test.ts`, `trk-no-edit-events.test.tsx`, `trk-chart-escapes.test.tsx`,
+    `trk-opening.test.tsx`, `trk-window-nets.test.tsx`, `trk-students-file.test.tsx`, `trk-spoilt-*.test.ts`, `trk-no-edit-events.test.tsx`, `trk-chart-escapes.test.tsx`,
     `trk-chart-sound.test.ts`, `trk-events-list.test.ts`, `trk-events-list-app.test.tsx`, `trk-any-name.test.ts` and
     `trk-chart-net.test.tsx`. An IMPORT never
     deletes a mark: a ball the imported chart lacks keeps its marks out of sight

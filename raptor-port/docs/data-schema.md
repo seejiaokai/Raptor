@@ -1147,7 +1147,7 @@ gets nothing and shows "—".
 `<syl>` segment above is a syllabus id: built-ins carry a deterministic
 shipped id from `app/sylIds.js:BUILTIN_SYL` (`sb…`), user charts a minted
 `sc…`; the global catalogue is `v3:master:sylcat` (`{id,name,base?,userNamed?}[]`),
-definitions `v3:master:syls` and layouts `v3:master:lay:<sylId>` are id-keyed,
+definitions `v3:master:syls` and layouts `v3:master:lay:<sylId>` (which opening a chart may add missing places to, nothing else) are id-keyed,
 and `plan.sylId` replaces `plan.sylName`. `migrateSylIds` converts the
 catalogue in place (payload journal, flags `v3:sylcatmig`/`v3:sylreset`) and
 RESETS the per-(course,syllabus) student layer ("keep charts, reset marks").
