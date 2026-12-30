@@ -7,6 +7,11 @@ check (D4700), break lists.
 **Second version:** Astra read the first (seven findings, all taken; its part that joined a burst by itself is cut). What each
 finding changed is marked (A1) to (A7).
 
+Files it changes: `raptor-port/scripts/pc-door.mjs`, `raptor-port/scripts/pc-record.mjs`, `raptor-port/scripts/pc-places.mjs`,
+`raptor-port/scripts/pc-report.mjs`, `raptor-port/scripts/ci/tests-send.mjs`, `raptor-port/scripts/ci/tests-form.mjs`,
+`raptor-port/scripts/handpass/breaks.mjs`, `raptor-port/scripts/pc-door.test.mjs`, `raptor-port/scripts/pc-record.test.ts`,
+`raptor-port/scripts/ci/tests-send.test.mjs`.
+
 ## What is wrong today
 
 In 24 hours: 3,291 runs of one unit test file, 46.9 h; 1,097 recorded waits, 22.75 h. Runs of 60 s or more were 20% of the runs
