@@ -20,7 +20,7 @@ import { _resetTimeline } from '../undo/timeline'
 import { installGlobalUndo } from '../state/undo-wire'
 import { projectPeople } from './state/raptorRoster'
 import {
-  addEventBand, addEventRow, getState, holidayAdd, holidayChange, holidayCheck, holidayRemove, holidaysImport, initStore as lwInitStore, lwHistInit,
+  addEventBand, addEventRow, getState, holidayAdd, holidayChange, holidayCheck, holidayRemove, holidayStands, holidayWhere, holidaysImport, initStore as lwInitStore, deleteEvent, saveEvent, lwUndo, lwRedo, lwHistInit,
   setDayEvent, setPeople, setRole,
 } from './state/store'
 import { memoryBackend, type StorageBackend } from './state/storage'
@@ -118,6 +118,15 @@ describe('add', () => {
     const r = holidayAdd({ kind: 'off', name: '', from: '2026-12-30', to: '2027-01-02' })
     expect(r).toMatchObject({ ok: false, reason: 'crosses' })
     expect(bands('y2026')).toEqual([]); expect(bands('y2027')).toEqual([])
+  })
+
+  it('dates that start where no period is and run into one are refused for good, naming the first they meet, not as "not yet"', () => {
+    const run = (from: string, to: string) => holidayCheck({ kind: 'ph', name: '', from, to })
+    expect(run('2025-12-30', '2026-01-01')).toMatchObject({ ok: false, reason: 'crosses', message: expect.stringMatching(/^The leave period “.+” starts on 1 Jan 26, inside those dates\. Add 30–31 Dec and 1 Jan as two holidays\.$/) })
+    expect(run('2025-11-29', '2026-02-02'), 'across months').toMatchObject({ message: expect.stringMatching(/Add 29 Nov–31 Dec and 1 Jan–2 Feb as two holidays\.$/) })
+    expect(run('2025-12-31', '2026-01-02'), 'a part of one day').toMatchObject({ message: expect.stringMatching(/Add 31 Dec and 1–2 Jan as two holidays\.$/) })
+    expect(run('2025-12-30', '2027-02-01'), 'two periods inside: three parts, the sentence true for any number').toMatchObject({ reason: 'crosses', message: expect.stringMatching(/^Those dates run into 1 Jan 26, the start of the leave period “.+” — add each part as its own holiday\.$/) })
+    expect(run('2025-12-30', '2025-12-31'), 'up to the day before it: none covers them yet').toMatchObject({ ok: false, reason: 'noperiod' })
   })
 
   it('a date no period covers is refused, and says which', () => {
@@ -437,4 +446,18 @@ describe('import (D1501)', () => {
   it('the command gate maps lw.holiday.import to the LeaveWar row, as its siblings', () => {
     expect(COMMAND_OPS['lw.holiday.import']).toMatchObject({ table: T.war, act: 'U' })
   })
+})
+
+describe('the record a Save writes is asked for itself (holidayWhere, holidayStands)', () => {
+  const run = { kind: 'ph' as const, name: 'Rest', from: '2026-07-20', to: '2026-07-21' }, one = { ...run, to: run.from, short: 'RST' }
+  it.each([['a run', run], ['one day', one]])('%s: there once added; gone by Undo, back by Redo; gone deleted, as another kind, name or On grid', (_, h) => {
+    const at = holidayWhere(h)!
+    expect(holidayStands(at), 'not written yet').toBe(false)
+    expect(holidayAdd(h)).toEqual({ ok: true }); expect(holidayStands(at)).toBe(true)
+    lwUndo(); expect(holidayStands(at)).toBe(false); lwRedo(); expect(holidayStands(at)).toBe(true)
+    const again = (to: object) => { saveEvent({ line: at.line!, date: h.from, scope: h.from === h.to ? 'day' : 'merge', from: h.from, to: h.to, text: 'Rest', kind: 'off', short: (h as { short?: string }).short ?? null, ...to }) }
+    for (const to of [{ kind: 'free' }, { text: 'REST' }, { short: 'XYZ' }]) { again(to); expect(holidayStands(at), JSON.stringify(to)).toBe(false); lwUndo(); expect(holidayStands(at)).toBe(true) }
+    deleteEvent(at.line!, h.from); expect(holidayStands(at)).toBe(false)
+  })
+  it('no place where the add would refuse', () => { expect(holidayWhere({ ...run, to: '2026-07-19' })).toBeNull() })
 })

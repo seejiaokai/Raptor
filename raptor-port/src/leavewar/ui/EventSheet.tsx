@@ -54,11 +54,13 @@ import {
 import {
   addEventType,
   deleteEvent,
+  eventDays,
   getState,
   removeEventType,
   resetEventTypes,
   saveEvent,
   updateEventType,
+  type EventPlace,
 } from '../state/store'
 import { RangePicker, type Range } from './RangePicker'
 import { Sheet, SheetX } from './Sheet'
@@ -66,7 +68,10 @@ import { changedBoxes, formsOneByOne } from './sheetcount'
 import { askSheet, sheetCountAsks } from './sheetask'
 import { closingForDoor } from '../../state/guard'
 import { discardStanding } from '../../ui/discard'
+import { outOfDateSaid } from '../../ui/oilday'
+import { holidayOutOfDate } from '../sync'
 import { shortSpan } from './dates'
+import { useKeepBelowStill } from './keepbelow'
 import { useVersion } from './useStore'
 import './eventsheet.css'
 
@@ -307,40 +312,67 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const hint = shortOf(defs, textNow, null)
   const suggestion = hint === '•' ? '' : hint
 
+  /* THE KIND SAVED ON THE EVENT. Under "Other…": the kind lit there (Note = none). Under a preset: its kind, saved
+     on the event itself when the name is the event's own ("National Day" under PH) so the name need not match a
+     library word; with the preset's own name the event carries no tag and follows its preset, as a typed "PH"
+     always has — unless it is the event as it was opened, which keeps the tag it had. */
+  const sameText = !!orig && defKey(orig.text) === defKey(textNow)
+  const kindSaved: EventKind | null = !preset ? otherKind
+    : defKey(textNow) !== defKey(preset.name) ? preset.kind : sameText ? orig!.kind : null
+  /* A PUBLIC HOLIDAY ON DAYS ALREADY PUBLISHED is said before Save, in the Holidays form's own sentence (his D4740): those
+     that went out as a working day or an Off day earn their crews no OIL until they are published again. Read from what Save would
+     write and from nothing else — the kind above, or with no tag the preset its name matches (as every reader of a saved
+     event takes it); no name yet, nothing would be saved — and the days Save would write: this day, or the dates picked,
+     less those a repeat skips (another merged bar on this line; one merged over it is refused, so nothing). Its own squadron's days alone (D2195 —
+     holidayOutOfDate). A line, never a question: Save is not held by it. */
+  const savesHoliday = !!textNow && (kindSaved ?? classifyEvent(defs, textNow)) === 'off'
+  /* WHERE IT IS TO STAND, one draft for the line and for Save alike: a new event from the list takes the first row free across its dates (engine/holidays.ts
+     freeEventLine — the Holidays list's own finder), and one day picked saves as that day, a run as the merge or repeat chosen; null with no dates yet */
+  const place = (): EventPlace | null => {
+    if ((fresh || scope !== 'day') && !range) return null
+    const oneDay = fresh && range!.from === range!.to
+    return { line: fresh ? freeEventLine(period, eventRows, range!.from, range!.to) : line, date: fresh ? range!.from : date, scope: scope === 'day' || oneDay ? 'day' : mode, from: range?.from, to: range?.to }
+  }
+  /* the days are the writer's own answer (`eventDays`): none where it would refuse the place. A box to put right — a short form that is none — does not silence
+     the line: the same Save goes through a moment later on the same days */
+  const days = savesHoliday ? eventDays(place()) : null, written = new Set(days)
+  const outOfDate = days?.length ? outOfDateSaid(holidayOutOfDate(days[0]!, days[days.length - 1]!).map(x => ({ ...x, days: x.days.filter(iso => written.has(iso)) }))) : ''
+
+  /* SAVE KEEPS ITS PLACE. The window stands on its foot and grows upward until it is as tall as the screen lets it be (an iPhone's browser: about
+     690px with the calendar up); from there whatever comes above Save — the calendar, the published days' line, a preset's words, a refusal, the
+     event's own rows back from the presets — would push it below the foot, out of sight, so the contents are scrolled by just that much, whatever
+     was pressed and in any order (the bid windows' own part: D2031, D4185). His own scroll is never taken back. */
+  const saveRef = useRef<HTMLButtonElement>(null)
+  /* THE LINE'S ROOM: none before it has shown; from then on as tall as it has been, till the window closes, above the calendar or above Save alike
+     (his D4742), so a date that takes the line away never lifts the dates, even with the window swiped to its very top. Set before Save's place is read */
+  const pastRow = useRef<HTMLParagraphElement>(null), pastRoom = useRef(0)
+  useLayoutEffect(() => {
+    if (!pastRow.current) return
+    pastRoom.current = Math.max(pastRoom.current, pastRow.current.offsetHeight)
+    pastRow.current.style.minHeight = `${pastRoom.current}px`
+  })
+  useKeepBelowStill(saveRef, [view, scope, pick, otherKind, outOfDate, problem, range?.from, range?.to].join('|'), true)
+  /* THE PUBLISHED DAYS this holiday puts out of date, a row of its own, whole width: directly above Save, and with the calendar up directly above
+     the calendar (his D4742). The window grows upward, so only what stands above the line moves as it comes or grows; the dates and Save stay
+     under the finger (D2030). */
+  const pastLine = <p className="evoutofdate" data-testid="event-outofdate" ref={pastRow}>{outOfDate}</p>
+
   const apply = () => {
     setProblem('')
     if (pick === null) return setProblem('Pick a preset, or type a name.')
     if (pick === 'other' && !text.trim()) return setProblem('Type a name for it.')
-    /* THE KIND SAVED ON THE EVENT. Under "Other…": the kind lit there (Note = none). Under a preset: its kind, saved
-       on the event itself when the name is the event's own ("National Day" under PH) so the name need not match a
-       library word; with the preset's own name the event carries no tag and follows its preset, as a typed "PH"
-       always has — unless it is the event as it was opened, which keeps the tag it had. */
-    const sameText = !!orig && defKey(orig.text) === defKey(textNow)
-    let kind: EventKind | null
-    if (pick === 'other') {
-      kind = otherKind
-      /* rule B, kept at the save as well as on screen: "Note" is never paired with a preset's name */
-      if (kind === null && named >= 0) return setProblem(`“${defs[named]!.name}” is a preset — pick it above, or choose its kind here.`)
-    } else {
-      kind = defKey(textNow) !== defKey(preset!.name) ? preset!.kind : sameText ? orig!.kind : null
-    }
+    /* rule B, kept at the save as well as on screen: "Note" is never paired with a preset's name */
+    if (pick === 'other' && kindSaved === null && named >= 0) return setProblem(`“${defs[named]!.name}” is a preset — pick it above, or choose its kind here.`)
     /* THE SHORT FORM SAVED ON THE EVENT: what he typed in "On grid"; untouched, the one it had while its name stands;
        else none — it then prints its preset's or one from its name, and follows them if they change. */
     const short = gridTyped ? grid : sameText ? orig!.short : null
     if (fresh && !range) return setProblem('Pick its day — or its first and last day — on the calendar.')
     if (scope !== 'day' && !range) return setProblem('Pick the dates first.')
-    /* A NEW EVENT FROM THE LIST: its row is the first one free across its dates (engine/holidays.ts freeEventLine — the
-       Holidays list's own finder), and one day picked saves as that day, a run as the merge or repeat chosen */
-    const at = fresh ? freeEventLine(period, eventRows, range!.from, range!.to) : line
-    if (at < 0) return setProblem('Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again.')
-    const oneDay = fresh && range!.from === range!.to
-    const r = saveEvent({
-      line: at, date: fresh ? range!.from : date,
-      scope: scope === 'day' || oneDay ? 'day' : mode,
-      from: range?.from, to: range?.to,
-      text: textNow, kind, short,
-    })
-    if (r.ok) { if (fresh) onSaved?.(at, range!.from); return onClose() }
+    const at = place()
+    if (!at) return setProblem('Pick the dates first.')
+    if (at.line < 0) return setProblem('Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again.')
+    const r = saveEvent({ ...at, text: textNow, kind: kindSaved, short })
+    if (r.ok) { if (fresh) onSaved?.(at.line, range!.from); return onClose() }
     setProblem(r.message)
   }
 
@@ -617,6 +649,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
               Repeat each day
             </button>
           </div>
+          {pastLine}
           <div className="bidsheet-row">
             <RangePicker
               testid="event"
@@ -629,6 +662,8 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
           </div>
         </>
       )}
+
+      {scope !== 'range' && pastLine}
 
       {/* Save + Delete sit at the RIGHT of the footer, Save in the app's cyan
           (owner, 31 Aug 26 — "move the save and delete buttons to the right …
@@ -655,7 +690,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
             Move…
           </button>
         )}
-        <button className="dchip save" data-testid="event-apply" onClick={apply}>
+        <button ref={saveRef} className="dchip save" data-testid="event-apply" onClick={apply}>
           Save
         </button>
         {!fresh && (band || (day && day.events[line])) && (

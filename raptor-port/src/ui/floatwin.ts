@@ -217,6 +217,13 @@ export function useFloatWin(opts: {
     const n = el.current
     if (!open) kept.current = 0
     if (!n || !open || drag.current || opts.pulled?.()) return
+    /* WHAT HE HAD SCROLLED TO STAYS (walk w of the holiday warning, 29 Dec 26). Below, the height limit is taken off and written anew at every drawing; measured in between,
+       the window is whole, its contents have nothing to scroll, and Chrome puts them back to their top: a date pressed in a form dragged low on a tall phone threw it there */
+    const list = n.style.maxHeight ? n.querySelector('.win-body') : null, at = list ? list.scrollTop : 0
+    stand(n)
+    if (list && at && list.scrollTop !== at) list.scrollTop = at
+  }
+  const stand = (n: HTMLElement) => {
     down.current = held.current = false
     n.style.minHeight = ''
     placeOwn(n)
