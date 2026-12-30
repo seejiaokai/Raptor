@@ -15,7 +15,7 @@
 // A PRESS BELONGS TO THE DECISION IT BEGAN ON: it ends on that same button, asking what it asked then, or does nothing.
 // A SECOND TAP WHERE THE FIRST PRESSED SOMETHING ELSE DECIDES NOTHING, with no list of what may have closed (D4795): a tap, or a mouse's double click, at the spot
 // of an earlier tap of his, anywhere in the app, that did something less than the same time ago and had not gone down on this line or button. A mouse's single
-// click, a tap elsewhere and one after an ignored tap, a scroll or a touch that only stopped the page are his.
+// click, a tap elsewhere and one after a key, an ignored tap, a scroll or a touch that only stopped the page are his.
 import { useEffectEvent, useLayoutEffect, useRef, type RefObject } from 'react'
 import { ageOf, ignore, isFinger, pressCount, pressOf, pressesJustDone, pressesOwed, type Press } from '../../ui/presses'
 import { eatSecondTap, smallButton, usePicture } from './gridguard'
@@ -41,9 +41,10 @@ type Place = { left: number; top: number; sx: number; sy: number; drawn: number;
 /* what a press on this control would do now, by what is drawn: what its line would decide; of "Approve all", whether it asks or approves */
 const marked = (b: Element) => (b.matches('.appr-all') ? String(b.matches('.armed')) : b.closest<HTMLElement>(ROW)?.dataset.what ?? '')
 
-/* was this press at the spot of one that had just pressed something else: 32 px round it, or anywhere on the small button that one went down on? */
-const secondOf = (p: Press, on: Element): boolean => pressesJustDone(p, GUARD).some(q => {
-  if (q.path.includes(on)) return false
+/* was this press at the spot of one that had just pressed something else: 32 px round it, or anywhere on the small button that one went down on? `keyed`: how many
+   presses had gone down at his last key, for a tap after a key is no second one */
+const secondOf = (p: Press, on: Element, keyed: number): boolean => pressesJustDone(p, GUARD).some(q => {
+  if (q.n <= keyed || q.path.includes(on)) return false
   const r = smallButton(q)
   return Math.hypot(p.x - q.x, p.y - q.y) <= 32 || (!!r && p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom)
 })
@@ -154,7 +155,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     if (!shown || !el) return
     const refusedDown = new WeakSet<Press>()
     /* each key's own press: a second key lends the first nothing. An Enter's click comes with it or never; Space acts at its lift */
-    let enter: Key | null = null, space: Key | null = null
+    let enter: Key | null = null, space: Key | null = null, keyed = 0
     /* HIS OWN SCROLL: a finger the browser took, a mouse on a scroll bar, and for a moment after each (`hand`) */
     let finger = false, bar = false
     const more = () => { hand.current = performance.now() + OWN_MS }
@@ -192,7 +193,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       bar = false
       if (SCROLL_KEYS.has(e.key)) more()
       if (e.key === 'Escape' && !e.repeat) forgetNow()
-      if (!e.repeat) enter = null
+      if (!e.repeat) { enter = null; keyed = pressCount() }
       if (e.key !== 'Enter' && e.key !== ' ') return
       lookNow()
       const was = e.key === ' ' ? space : enter
@@ -224,7 +225,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       const elsewhere = !!began && began !== p?.button && (other || began.matches('.appr-undo'))
       const refused = (key ? key.refused || (!!p && key.what !== p.what) : !!press && refusedDown.has(press)) || elsewhere
       const on = e.target instanceof Element ? e.target.closest(ROW) ?? e.target.closest('.appr-all.armed') : null
-      if (press && on && el!.contains(on) && (isFinger(press) || e.detail >= 2) && secondOf(press, on)) { ignore(e); return stop(e) }
+      if (press && on && el!.contains(on) && (isFinger(press) || e.detail >= 2) && secondOf(press, on, keyed)) { ignore(e); return stop(e) }
       if (!p) { if (refused) ignore(e); return }
       clickMade.current = Date.now() - ageOf(e, 0)
       const prev = last.current

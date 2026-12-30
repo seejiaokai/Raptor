@@ -465,6 +465,11 @@ describe('a second tap where the first pressed something else decides nothing', 
     open(); go(1000); const was = now(); mouse(something(), 140, 1); go(200); mouse(approve(0), 140, 2); expect(now()).toEqual(was)
     go(1000); mouse(something(), 140, 1); go(200); mouse(approve(0), 140, 1); expect(lines()).toHaveLength(2)
   })
+  it('a key pressed between the two: the tap after it is his at once, as after any key', () => {
+    open(); go(1000); tap(something(), t, 140); go(100); key(document.body, 'Escape'); go(50); tap(approve(0), t, 140); expect(lines()).toHaveLength(2)
+    /* (a held key's repeat is no press) */
+    go(1000); const was = now(); tap(something(), t, 140); go(100); key(document.body, 'a', { repeat: true }); go(50); tap(approve(0), t, 140); expect(now()).toEqual(was)
+  })
   it('elsewhere, 40 px away, a tap is his at once (D262, D4797)', () => {
     open(); go(1000); tap(something(), t, 100); go(150); tap(approve(0), t, 140); expect(lines()).toHaveLength(2)
   })
