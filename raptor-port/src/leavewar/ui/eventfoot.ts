@@ -49,6 +49,7 @@ export function useEventFoot(said: RefObject<HTMLElement | null>, now: string, r
   }, [said, shown])
   /* WHAT IS SAID ANEW IS IN SIGHT before the paint, whatever was swiped. The order never changes: the green words, the refusal, the buttons (his D4747, with no
      exception for a window of little room). So where they do not all fit, a refusal shows by the box standing at its end, just above the buttons; the green words
-     alone show from their first line. The box may stay just as tall while its words change, which no observer tells */
-  useLayoutEffect(() => { fitted.current(); const s = said.current; if (s) s.scrollTop = refused ? s.scrollHeight : 0 }, [said, now, refused])
+     alone show from their first line. The box may stay just as tall while its words change, which no observer tells. `shown` too: back from its presets the
+     event's view is drawn anew, its words' box at its first line */
+  useLayoutEffect(() => { fitted.current(); const s = said.current; if (s) s.scrollTop = refused ? s.scrollHeight : 0 }, [said, now, refused, shown])
 }

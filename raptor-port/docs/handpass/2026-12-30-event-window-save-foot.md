@@ -44,7 +44,7 @@ drawer: **YES**, `leavewar/ui/Sheet.tsx` frames every Leave War window, `ui/kbsc
    No new route in `find-your-way.md`: nothing new to set out to do.
 5. **After the walk:** the ledger's row.
 
-## 5. Found before the walk: 1 to 5 mended red first, 6 waits
+## 5. Found before the walk, each mended red first
 | # | Found by | What |
 |---|---|---|
 | 1 | the builder | the window's own scroll margin slid it 138 px as Save was pressed or reached by the keys |
@@ -52,7 +52,7 @@ drawer: **YES**, `leavewar/ui/Sheet.tsx` frames every Leave War window, `ui/kbsc
 | 3 | the Opus designer | a swipe or a wheel begun on the words did nothing |
 | 4 | GitHub's full check | on wide letters two picked dates took a second line of the title and slid every date 15 px (older) |
 | 5 | GitHub's full check | "Keep editing" left a box behind the foot, the question card being the window's last part (`kbscroll.ts`, older) |
-| 6 | the checker of walk order e, in the code, 31 Dec 26 | **NOT YET PRESSED OR MENDED.** More words than fit and a refusal up (a phone on its side, nine published days, 13 to 26 Jul, `#`, Save), then Edit presets, Done: the words' box comes back at its beginning, the refusal out of sight below, till Save is pressed again (`eventfoot.ts`: the last effect does not run again when the event's own view comes back, and `high` still holds the old height). Red first in `eventfoot-leavewar.spec.ts` beside the little-room case, with the walk's other finds |
+| 6 | the checker of walk order e, in the code, 31 Dec 26 | **Pressed and mended by chat 678, red first (the refusal stood 11 px down, out of sight).** More words than fit and a refusal up (a phone on its side, nine published days, 13 to 26 Jul, `#`, Save), then Edit presets, Done: the words' box comes back at its beginning, the refusal out of sight below, till Save is pressed again (`eventfoot.ts`: the last effect does not run again when the event's own view comes back, and `high` still holds the old height). The test: `eventfoot-leavewar.spec.ts`, the little-room case. After the walked commit `e09a607490`, so the walkers did not have it |
 
 ## 6. The walk
 

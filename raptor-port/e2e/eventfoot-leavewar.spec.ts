@@ -171,6 +171,8 @@ test('a phone on its side with little room: a refusal stays under the green word
   await page.evaluate(() => { document.querySelector('.evsaid')!.scrollTop = 0 })
   await press(tid('event-apply')); await told('the words swiped back, and refused again')
   await page.setViewportSize({ width: 874, height: 280 }); await told('the window made shorter under it')
+  /* the event's own view drawn anew: its words' box starts at its first line unless told again (31 Dec 26, seen to fail first) */
+  await press(tid('event-edit-types')); await press(tid('types-done')); await told('its presets opened and closed')
 })
 
 test('a phone\'s keys up: Save and the words just above them, the box typed in in sight; on its side, where both do not fit, the box', async ({ page }) => {
