@@ -643,7 +643,7 @@ describe('no news of the OIL is dropped: every ending has its place, every answe
     save('saber', { start: SAT, end: SAT2 }, { [SAT]: 1, [SUN]: 1, [SAT2]: 1 })
     expect(three(), 'only his own had stopped').toEqual([[`${run}, so it earns OIL again, OIL answered: Yes · Saber`], [`${run}, OIL answered: Yes · Saber`], [`${run}, OIL answered: Yes · Saber`]])
   })
-  it('…the same with the second question that waits for him switched over (OIL_OPEN): a kept answer that earns again is enough either way', () => {
+  it('…the same with the second switch of OIL_OPEN the other way: a kept answer that earns again is enough either way', () => {
     OIL_OPEN.keptYesOnly = false
     try {
       stopped(5, () => {

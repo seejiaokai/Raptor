@@ -581,7 +581,7 @@ export function oilFacts(b: any, a: any, was?: OilWorld, given?: ReadonlySet<str
 }
 const ofOil = (p: NoticePart): boolean => p.k === 'oil' || p.k === 'info' || ((p.k === 'uncx' || p.k === 'on' || p.k === 'unav' || p.k === 'when') && !!p.oil) || ((p.k === 'kind' || p.k === 'when') && !!p.noil)
 
-/** TWO QUESTIONS THAT WAIT FOR HIM, each as built until he answers; ask him before turning either. `endedYesToAll` — a Yes that ended is
+/** TWO SWITCHES, each set as the bell was first built (the plan, "What it does not do", questions 1 and 2). `endedYesToAll` — a Yes that ended is
  *  told to everyone, him too for whom the input still earns on another day by his own switch (the sheet's find 23). `keptYesOnly` — new
  *  days bring his OIL back only on a day whose answer was kept, never on one answered in that save (find 20) */
 export const OIL_OPEN = { endedYesToAll: true, keptYesOnly: true }
