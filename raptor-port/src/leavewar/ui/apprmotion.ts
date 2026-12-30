@@ -15,7 +15,8 @@
 // A PRESS BELONGS TO THE DECISION IT BEGAN ON: it ends on that same button, asking what it asked then, or does nothing. Each asking of "Approve all" is another.
 // A SECOND TAP WHERE THE FIRST PRESSED SOMETHING ELSE DECIDES NOTHING, with no list of what may have closed (D4795): a tap, or a mouse's double click, at the spot
 // of an earlier tap of his, anywhere in the app, that did something less than the same time ago and had not gone down on this line or button. A mouse's single
-// click, a tap elsewhere and one after a key, an ignored tap, a scroll or a touch that only stopped the page are his.
+// click, a tap elsewhere, one begun after an Enter, Space or Escape that came once the first was lifted (never another key, nor one later), an ignored tap, a scroll
+// or a touch that only stopped the page are his.
 import { useEffectEvent, useLayoutEffect, useRef, type RefObject } from 'react'
 import { ageOf, ignore, isFinger, pressCount, pressOf, pressesJustDone, pressesOwed, type Press } from '../../ui/presses'
 import { eatSecondTap, smallButton, usePicture } from './gridguard'
@@ -32,7 +33,10 @@ type Spot = { x: number; y: number; at: number }
 /* a key's press: the button it went down on, and what that asked then */
 type Key = { button: Element; refused: boolean; what: string }
 /* a finger's or a mouse's press, as it went down: was it refused, and which question of "Approve all" was it on, if any? */
-type Landing = { refused: boolean; question: string }
+type Landing = { refused: boolean; question: string; parted: Parted }
+/* his last Enter, Space or Escape, which alone part two taps (D4870, reading 5): every press gone down by then, less those still down, for only a finger lifted has made its tap */
+type Parted = { by: number; held: Set<Press> }
+const PARTS = new Set(['Enter', ' ', 'Escape'])
 /* `until` on the time of day, `end` on the page's own clock: over once either says so, for a device may put its clock back, and every line then waited as long */
 type Guard = { until: number; end: number; before: number }
 type Focus = { column: string; index: number }
@@ -43,10 +47,10 @@ type Place = { left: number; top: number; sx: number; sy: number; drawn: number;
 /* what a press on this control would do now, by the mark its own drawing wrote: what its line would decide; of "Approve all", which asking of its question ('': it asks nothing) */
 const marked = (b: Element) => b.closest<HTMLElement>(STANDS)?.dataset.what ?? ''
 
-/* was this press at the spot of one that had just pressed something else: 32 px round it, or anywhere on the small button that one went down on? `keyed`: how many
-   presses had gone down at his last key, for a tap after a key is no second one */
-const secondOf = (p: Press, on: Element, keyed: number): boolean => pressesJustDone(p, GUARD).some(q => {
-  if (q.n <= keyed || q.path.includes(on)) return false
+/* was this press at the spot of one that had just pressed something else: 32 px round it, or anywhere on the small button that one went down on? `parted`: the key that
+   came before this press went down, for a tap after such a key is no second one */
+const secondOf = (p: Press, on: Element, parted: Parted | undefined): boolean => pressesJustDone(p, GUARD).some(q => {
+  if ((parted && q.n <= parted.by && !parted.held.has(q)) || q.path.includes(on)) return false
   const r = smallButton(q)
   return Math.hypot(p.x - q.x, p.y - q.y) <= 32 || (!!r && p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom)
 })
@@ -157,7 +161,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     if (!shown || !el) return
     const landed = new WeakMap<Press, Landing>()
     /* each key's own press: a second key lends the first nothing. An Enter's click comes with it or never; Space acts at its lift */
-    let enter: Key | null = null, space: Key | null = null, keyed = 0
+    let enter: Key | null = null, space: Key | null = null, parted: Parted = { by: 0, held: new Set() }
     /* HIS OWN SCROLL: a finger the browser took, a mouse on a scroll bar, and for a moment after each (`hand`) */
     let finger = false, bar = false
     const more = () => { hand.current = performance.now() + OWN_MS }
@@ -187,14 +191,14 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       bar = e.pointerType === 'mouse' && on instanceof Element && (on === document.documentElement || on.matches('.appr-scroll'))
       lookNow()
       const press = pressOf(e), at = start(e)
-      if (press) landed.set(press, { refused: !!at?.refused, question: at?.button.matches('.appr-all') ? at.what : '' })
+      if (press) landed.set(press, { refused: !!at?.refused, question: at?.button.matches('.appr-all') ? at.what : '', parted })
       if (press && at?.refused) stop(e)
     }
     function onKey(e: KeyboardEvent) {
       bar = false
       if (SCROLL_KEYS.has(e.key)) more()
       if (e.key === 'Escape' && !e.repeat) forgetNow()
-      if (!e.repeat) { enter = null; keyed = pressCount() }
+      if (!e.repeat) { enter = null; if (PARTS.has(e.key)) parted = { by: pressCount(), held: new Set(pressesOwed().filter(p => p.up === null)) } }
       if (e.key !== 'Enter' && e.key !== ' ') return
       lookNow()
       const was = e.key === ' ' ? space : enter
@@ -232,7 +236,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       const asked = key ? key.what : landing?.question
       const refused = !!(key ?? landing)?.refused || (!!p && !!(key ?? asked) && asked !== p.what) || elsewhere
       const on = e.target instanceof Element ? e.target.closest(ROW) ?? e.target.closest('.appr-all.armed') : null
-      if (press && on && el!.contains(on) && (isFinger(press) || e.detail >= 2) && secondOf(press, on, keyed)) { ignore(e); return stop(e) }
+      if (press && on && el!.contains(on) && (isFinger(press) || e.detail >= 2) && secondOf(press, on, landing?.parted)) { ignore(e); return stop(e) }
       if (!p) { if (refused) ignore(e); return }
       clickMade.current = Date.now() - ageOf(e, 0)
       const prev = last.current

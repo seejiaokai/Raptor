@@ -523,10 +523,29 @@ describe('a second tap where the first pressed something else decides nothing', 
     open(); go(1000); const was = now(); mouse(something(), 140, 1); go(200); mouse(approve(0), 140, 2); expect(now()).toEqual(was)
     go(1000); mouse(something(), 140, 1); go(200); mouse(approve(0), 140, 1); expect(lines()).toHaveLength(2)
   })
-  it('a key pressed between the two: the tap after it is his at once, as after any key', () => {
+  /* WHICH KEY PARTS TWO TAPS, AND WHEN (31 Dec 26, two readers; his D4795 as D4870's reading 5 puts it): the last key was read as the second tap's click was heard, whatever key it
+     was, so Shift pressed with the second finger already down let that tap refuse the leave beneath the side menu */
+  for (const k of ['Enter', ' ', 'Escape']) it(`${k === ' ' ? 'Space' : k} pressed between the two, the first finger lifted: the tap after it is his at once, the first one's click heard late too`, () => {
+    open(); go(1000); tap(something(), t, 140); go(100); key(document.body, k); go(50); tap(approve(0), t, 140); expect(lines()).toHaveLength(2); go(2000)
+    const b = something(), f = finger(140), s = finger(140); f.down(b); go(50); f.up(b); go(50); key(document.body, k); go(50); s.down(approve(0)); go(50); s.up(approve(0)); f.click(b); s.click(approve(0))
+    expect(lines()).toHaveLength(1)
+  })
+  for (const k of ['Shift', 'Control', 'Alt', 'a', 'Tab', 'ArrowDown']) it(`${k} between the two does not: the second decides nothing`, () => {
+    open(); go(1000); const was = now(); tap(something(), t, 140); go(100); key(document.body, k); go(50); tap(approve(0), t, 140); expect(now()).toEqual(was)
+    go(600); tap(approve(0), t, 140); expect(lines(), 'later it is his').toHaveLength(2)
+  })
+  for (const k of ['Shift', 'Enter', ' ', 'Escape']) it(`${k === ' ' ? 'Space' : k} once the second finger is down changes nothing: that tap decides nothing`, () => {
+    open(); go(1000); const was = now(); tap(something(), t, 140); go(200)
+    const f = finger(140), on = approve(0); f.down(on); go(40); key(document.body, k); go(60); f.up(on); f.click(on); expect(now()).toEqual(was)
+  })
+  for (const k of ['Enter', ' ', 'Escape']) it(`${k === ' ' ? 'Space' : k} while the FIRST finger is still down parts nothing, nor does one from before it: the second tap decides nothing`, () => {
+    open(); go(1000); const was = now(), b = something(), f = finger(140); key(document.body, k); go(20); f.down(b); go(30); key(document.body, k); go(30); f.up(b); f.click(b)
+    go(150); tap(approve(0), t, 140); expect(now()).toEqual(was)
+  })
+  it('Escape pressed between the two: the tap after it is his at once; its repeat, held down, is no press', () => {
     open(); go(1000); tap(something(), t, 140); go(100); key(document.body, 'Escape'); go(50); tap(approve(0), t, 140); expect(lines()).toHaveLength(2)
     /* (a held key's repeat is no press) */
-    go(1000); const was = now(); tap(something(), t, 140); go(100); key(document.body, 'a', { repeat: true }); go(50); tap(approve(0), t, 140); expect(now()).toEqual(was)
+    go(1000); const was = now(); tap(something(), t, 140); go(100); key(document.body, 'Escape', { repeat: true }); go(50); tap(approve(0), t, 140); expect(now()).toEqual(was)
   })
   it('elsewhere, 40 px away, a tap is his at once (D262, D4797)', () => {
     open(); go(1000); tap(something(), t, 100); go(150); tap(approve(0), t, 140); expect(lines()).toHaveLength(2)
