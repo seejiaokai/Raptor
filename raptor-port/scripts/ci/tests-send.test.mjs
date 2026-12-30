@@ -252,7 +252,7 @@ test('a send: snapshot first, its own commit to its own branch, the result, then
   const w = world(); assert.equal(await w.go(), 0)
   // c9, not 9: older senders count the old name and stop at three of them
   assert.equal(w.ref(), 'refs/heads/tests/c9-20261222-144452-' + HASH)
-  assert.deepEqual(w.did(PUSH), [`git push --porcelain --force-with-lease=${w.ref()}: origin ${HASH}:${w.ref()}`])
+  assert.deepEqual(w.did(PUSH), [`git push --porcelain --no-follow-tags --force-with-lease=${w.ref()}: origin ${HASH}:${w.ref()}`])
   assert.deepEqual(w.did(DELETE), [`git push --force-with-lease=${w.ref()}:${HASH} origin --delete ${w.ref()}`])
   assert.deepEqual(w.did(/cancel/), [])
   assert.equal(w.calls[0], 'snapshot'); assert.match(w.calls[1], /^said SNAPSHOT TAKEN: you may edit now/)
@@ -417,6 +417,9 @@ test('a copy: a tracked file that is not code, changed or missing, is refused by
   // the commit's ignore rules hold for new files: a new list could let a private file through
   own(RP + 'src/.gitignore', '!*.local\n'); assert.throws(() => send(), /src\/\.gitignore/); rmSync(join(copy, RP + 'src/.gitignore'))
   own(RP + '.gitignore', '*\n!src/**\n'); assert.throws(() => send(), /raptor-port\/\.gitignore/); rmSync(join(copy, RP + '.gitignore')); assert.ok(send())
+  // the security read: the copy's own private list counts; new attributes would change what is sent
+  writeFileSync(join(copy, '.git/info/exclude'), 'my-private.ts\n'); own(RP + 'src/my-private.ts', 'KEY'); const quiet = send(); assert.deepEqual([quiet.changed, quiet.ignored], [[], [RP + 'src/my-private.ts']]); rmSync(join(copy, RP + 'src/my-private.ts'))
+  own(RP + 'src/ui/.gitattributes', '*.tsx filter=lfs\n'); assert.throws(() => send(), /src\/ui\/\.gitattributes/); rmSync(join(copy, RP + 'src/ui/.gitattributes'))
   // the first reads: settings vitest would load there and GitHub would not have; a name changed only in its capitals
   own(RP + '.env.test.local', 'UNITS_V2=1'); assert.throws(() => send(), /raptor-port\/\.env\.test\.local/); rmSync(join(copy, RP + '.env.test.local'))
   renameSync(join(copy, RP + 'src/gone.ts'), join(copy, RP + 'src/x.tmp')); renameSync(join(copy, RP + 'src/x.tmp'), join(copy, RP + 'src/Gone.ts'))
@@ -437,6 +440,10 @@ test('a copy: only a commit already on GitHub, by GitHub\'s own list of now', t 
   git('push', '-q', 'origin', 'mine'); git('fetch', '-q', 'origin'); assert.throws(() => send([A], { commit: mine }), e => /root\.txt/.test(e.message) && !/push that/.test(e.message), 'public now, and not what this copy was made from')
   git('push', '-q', 'origin', '--delete', 'mine'); git('update-ref', 'refs/remotes/origin/mine', mine); assert.throws(() => send([A], { commit: mine }), /push that commit first/)
   git('push', '-q', 'origin', mine + ':refs/heads/tests/c9-x'); assert.throws(() => send([A], { commit: mine }), /push that commit first/, 'a send\'s own branch goes in minutes')
+  // the security read: git's own ways of rewriting history on this PC are not believed, since a push sends the true one
+  const kept = git('rev-parse', commit); git('replace', '--graft', kept, mine); assert.throws(() => send([A], { commit: mine }), /push that commit first/, 'a replace ref'); git('replace', '-d', kept)
+  const grafts = join(git('rev-parse', '--absolute-git-dir'), 'info/grafts'); mkdirSync(dirname(grafts), { recursive: true }); writeFileSync(grafts, `${kept} ${mine}\n`)
+  assert.throws(() => send([A], { commit: mine }), /push that commit first/, 'a graft'); rmSync(grafts)
   // a branch on GitHub this checkout has not fetched is passed over, not a fault
   const other = join(base, 'other'); spawnSync('git', ['clone', '-q', join(base, 'remote'), other]); writeFileSync(join(other, 'x'), 'x')
   for (const a of [['add', 'x'], ['-c', 'user.name=o', '-c', 'user.email=o@o', 'commit', '-qm', 'x'], ['push', '-q', 'origin', 'HEAD:refs/heads/theirs']]) assert.equal(spawnSync('git', a, { cwd: other }).status, 0)

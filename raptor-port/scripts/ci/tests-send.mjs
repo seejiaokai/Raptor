@@ -98,7 +98,8 @@ const mayDiffer = (path, gone) => !path.startsWith('.github/') && mayBeOld(path,
 const mayBeOld = (path, gone) => notesOnly([path]) || NEVER_READ.some(d => path.startsWith(d)) || PICTURE.test(path) && (gone || !/^raptor-port\/(?:src|public)\//.test(path))
 const some = (paths, n = 20) => paths.slice(0, n).join(', ') + (paths.length > n ? ` and ${paths.length - n} more` : '')
 
-function copySnapshot(run, own, files, id, ms, { copy, commit }) {
+function copySnapshot(asked, own, files, id, ms, { copy, commit }) {
+  const run = (cmd, args, opts = {}) => asked(cmd, args, { ...opts, env: { ...(opts.env ?? process.env), ...TRUE_HISTORY } })
   const top = resolve(copy)
   if (!existsSync(join(top, 'raptor-port', 'src'))) refuse(`${copy} is no copy of the project: it has no raptor-port folder with the app in it`)
   // GitHub's branches as they are now, not as this checkout last saw them; a send's own spare branch is gone in minutes
@@ -124,11 +125,13 @@ function copySnapshot(run, own, files, id, ms, { copy, commit }) {
   const changed = list(git(['ls-files', '-m', '-z', '--', ':/', ...PICTURES.map(p => ':(exclude,top,literal)' + p)]))
   const differs = changed.filter(p => !CODE.test(p) && !mayDiffer(p, !there(p)))
   if (differs.length) refuse(`not the commit's own in this copy, and only code is sent, so GitHub would test another version: ${some(differs)}. Put them back, or run it on the PC`)
-  const fresh = list(git(['ls-files', '-z', '--others', '--exclude-standard', '--', ':/']))
+  // the copy's own private list of what to leave out counts as well as the commit's rules
+  const its = join(top, '.git/info/exclude')
+  const fresh = list(git(['ls-files', '-z', '--others', '--exclude-standard', ...existsSync(its) ? ['--exclude-from=' + its] : [], '--', ':/']))
   const all = list(git(['ls-files', '-z', '--others', '--', ':/raptor-port/src', ':/raptor-port/scripts']))
   // the commit's ignore rules are read from the copy: a tracked list that differs is refused above, a new one here
-  const lists = [...new Set([...fresh, ...all, ...['.gitignore', 'raptor-port/.gitignore'].filter(p => there(p) && !git(['ls-files', '-z', '--', ':/' + p]))])].filter(p => basename(p).toLowerCase() === '.gitignore')
-  if (lists.length) refuse(`a new list of what git leaves out, which could let a private file through: ${some(lists)}. Take it away`)
+  const lists = [...new Set([...fresh, ...all, ...['', 'raptor-port/'].flatMap(d => [d + '.gitignore', d + '.gitattributes']).filter(p => there(p) && !git(['ls-files', '-z', '--', ':/' + p]))])].filter(p => /^\.git(?:ignore|attributes)$/i.test(basename(p)))
+  if (lists.length) refuse(`a new list of what git leaves out or changes, which could let a private file through: ${some(lists)}. Take it away`)
   // settings vitest reads by itself, and git leaves out: the machine would not have them
   const settings = ['.env', '.env.local', '.env.test', '.env.test.local'].map(f => 'raptor-port/' + f).filter(there)
   if (settings.length) refuse(`settings the tests here would read and GitHub's would not: ${some(settings)}. Take them away, or run it on the PC`)
@@ -140,11 +143,13 @@ function copySnapshot(run, own, files, id, ms, { copy, commit }) {
   if (recased.length) refuse(`named otherwise in this copy, in its capitals alone, which git does not see here: ${some(recased)}. Name it as the commit does, or run it on the PC`)
   const code = [...changed, ...fresh].filter(p => CODE.test(p)), real = realpathSync.native(top)
   const same = (a, b) => process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b
-  for (const p of code) {
+  const onlyItsOwn = () => { for (const p of code) {
     const file = there(p)
     if (file && !(file.isFile() && same(realpathSync.native(dirname(join(top, p))), dirname(join(real, p))))) refuse(`${p} is a link, or stands behind one: only the copy's own files are sent`)
-  }
+  } }
+  onlyItsOwn()
   if (code.length) git(['add', '--pathspec-from-file=-', '--pathspec-file-nul'], { input: code.map(p => ':(top,literal)' + p).join('\0') })
+  onlyItsOwn()   // again: a folder can become a link between the look and the add
   const tree = git(['write-tree']).trim(), sent = seal(git, at, tree, commit, files, id, ms), difference = ['diff-tree', '-r', '--no-renames', commit, tree]
   return { commit: sent, top, branch: 'a copy of ' + commit.slice(0, 10), left: fresh.filter(p => !CODE.test(p) && !pictured(p)), ignored: all.filter(p => !fresh.includes(p)),
     changed: pairs(git([...difference, '-z', '--name-status'])).map(p => p.join(' ')), patch: git([...difference, '-p']) }
@@ -189,6 +194,8 @@ export function snapshot(run, own, files, id, ms, from) {
 const mine = () => process.env.CLAUDE_CODE_HOST_SESSION_ID || process.env.CLAUDE_CODE_SESSION_ID || 'unknown'
 const defaults = { now: Date.now, log: console.log, note: line => note(recordRoot(), { ...line, session: mine() }), sleep: ms => new Promise(r => setTimeout(r, ms)), snapshot, times: readTimes,
   run: (cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: HERE, encoding: 'utf8', windowsHide: true, timeout: 180_000, maxBuffer: 1 << 28, ...opts }) }
+/* git's ways of telling this PC another history (replace refs, a grafts file) are not believed: a push sends the true one */
+const TRUE_HISTORY = { GIT_NO_REPLACE_OBJECTS: '1', GIT_GRAFT_FILE: join(tmpdir(), 'raptor-no-grafts') }
 
 /* Everything after the command line is read. Gives the verdict; what must be undone goes on `after`. */
 async function send({ chat, files, dry, from }, { run, log, sleep, now, snapshot, times }, own, after) {
@@ -243,7 +250,7 @@ async function send({ chat, files, dry, from }, { run, log, sleep, now, snapshot
     // git refuses, and changes nothing, if the branch is gone or holds any other commit
     if (run('git', ['push', `--force-with-lease=${ref}:${commit}`, 'origin', '--delete', ref]).status !== 0) log(`The spare branch ${ref.slice(11)} was not deleted, if it was made at all; a send an hour from now clears it.`)
   })
-  const push = run('git', ['push', '--porcelain', `--force-with-lease=${ref}:`, 'origin', `${commit}:${ref}`])
+  const push = run('git', ['push', '--porcelain', '--no-follow-tags', `--force-with-lease=${ref}:`, 'origin', `${commit}:${ref}`])
   if (push.status !== 0) {
     const there = run('git', ['ls-remote', 'origin', ref])   // the reply may be lost, not the push
     if (there.status !== 0 || there.stdout.trim().split(/\s+/)[0] !== commit) {
