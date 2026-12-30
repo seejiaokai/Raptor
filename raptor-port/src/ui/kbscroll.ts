@@ -159,7 +159,11 @@ export function keptClear(a: Element): { top: number, bottom: number } {
   let foot = 0
   for (let f = a.lastElementChild, d = 0; f && d < 3; f = f.lastElementChild, d++) {
     const s = getComputedStyle(f)
-    if (s.position === 'sticky' && s.bottom !== 'auto') { foot = f.getBoundingClientRect().height; break }
+    if (s.position === 'sticky' && s.bottom !== 'auto') {
+      /* from the top of what it draws: the Holidays form's messages hang above its buttons and cover as much (his D4741) */
+      const r = f.getBoundingClientRect(), drawn = [...f.children].map(c => c.getBoundingClientRect()).filter(c => c.height > 0)
+      foot = r.bottom - Math.min(r.top, ...drawn.map(c => c.top)); break
+    }
   }
   return { top: px(cs.scrollPaddingTop || cs.getPropertyValue('scroll-padding-top')), bottom: Math.max(foot, px(cs.scrollPaddingBottom || cs.getPropertyValue('scroll-padding-bottom'))) }
 }

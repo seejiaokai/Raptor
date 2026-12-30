@@ -898,8 +898,8 @@ reader of "is this day a holiday" for a squadron that may not be the loaded war'
 142's holiday becomes 149's (the flying plan's own-page answers did, and an input's OIL question — both now by the
 squadron asked for);
 (3) a new holiday names, before it is saved, its OWN squadron's published days it puts out of date
-(`sync.ts holidayOutOfDate` → `ui/oilday.ts outOfDateSaid`, his words with no squadron number — D2207, its words replaced by D4215 (to build, [HOLIDAY-WARNING-WORDS]); shown by
-`ui/HolidaysPanel.tsx`), and the OIL bell line goes to that squadron's admins of today, a plain admin holding Plan of it
+(`sync.ts holidayOutOfDate` → `ui/oilday.ts outOfDateSaid`, his words with no squadron number — D4740; shown by both forms that make a public holiday,
+`ui/HolidaysPanel.tsx` and the Leave War's event window, `leavewar/ui/EventSheet.tsx`), and the OIL bell line goes to that squadron's admins of today, a plain admin holding Plan of it
 among them (`sync.ts holidayTodo` → `state/accounts.ts adminsOf`; D2195, D2202 — PB3); each line carries its squadron
 (`u`, `data-schema.md` §The bell's notices), and its count, its dates and name, the list it opens, that list's Save and
 which days it takes from an older line are read by that squadron, never the reader's home (`state/notices.ts holOf`, `noticeSpan`,
