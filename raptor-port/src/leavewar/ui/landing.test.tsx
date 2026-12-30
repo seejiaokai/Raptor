@@ -1008,6 +1008,53 @@ describe('another squadron\'s war in place of this one', () => {
     await press('lw-tab-grid', false); await rest()
     expect([firstDay(), lit()]).toEqual(['2029-09-10', 'month-SEP'])
   }, 30000)
+
+  /* HIS PLACE IS ONE SQUADRON'S TOO (a reader's find, 30 Dec 26): two squadrons' periods of the same dates share an id, so his note through a fold (D4792) outlived
+     the change, and the first redraw of 149's grid put 142's day and distance back in it. The days of the two are of different widths */
+  describe('his place through a fold ends with his squadron, the dates the same', () => {
+    const head = () => wrap().querySelector<HTMLElement>('td.grphd')!
+    const fold = () => act(async () => { fireEvent.click(head()) })
+    const lift = async () => { await act(async () => { fireEvent.touchEnd(wrap(), { touches: [] }) }); await beats(700) }
+    const in142 = async () => {
+      setMemberTodayForTests('2029-08-05')
+      screenOf('phone', 402)
+      const other = world('u149', '2029-01-01')
+      const same = getState().period.id
+      world('u142', '2029-01-01')
+      expect(getState().period.id, 'the premise: one id for the two').toBe(same)
+      await open()
+      await press('month-MAY'); await rest()
+      await act(async () => { wrap().scrollLeft += 157; moved() }); await rest()
+      return { other, p: placeNow() }
+    }
+    /* 149 picked, its days wider: the grid stands where it stood, and nothing of 142's is written, then or at any redraw after */
+    const pick149 = async (other: ReturnType<typeof world>) => {
+      const stood = wrap().scrollLeft
+      writes = 0; bump = 1.5
+      await load(other, 'u149')
+      return stood
+    }
+    it('a group folded in 142, 149 picked, then a bid there that widens its days: nothing is written, and his next fold keeps the place he sees in 149', async () => {
+      const { other, p } = await in142()
+      await fold(); stillAt(p, 'folded in 142')
+      const stood = await pick149(other)
+      await act(async () => { moved() }); await rest()
+      await widenByABid('in 149')
+      expect([writes, wrap().scrollLeft], 'the place written, and where it stands').toEqual([0, stood])
+      const now = placeNow()
+      await fold(); stillAt(now, 'a group folded in 149')
+      await widenByABid('in 149'); stillAt(now, 'and it stands there')
+    }, 30000)
+    it('…the same where it is owed under a finger: 149 comes while the finger is down, and its lift pays nothing', async () => {
+      const { other, p } = await in142()
+      await act(async () => { fireEvent.touchStart(wrap(), { touches: at(200, 500) }) })
+      await act(async () => { bump = 0.4 }); await fold()
+      expect(Math.abs(offOf(p.day) - p.off), 'the premise: the days moved under it, and he is owed them').toBeGreaterThan(1)
+      const stood = await pick149(other)
+      await lift()
+      expect([writes, wrap().scrollLeft], 'the place written, and where it stands').toEqual([0, stood])
+    }, 30000)
+  })
 })
 
 /* the second tap of a double tap is eaten as it lands, its touchstart with it; a finger trembles, and its touchmove was heard alone */

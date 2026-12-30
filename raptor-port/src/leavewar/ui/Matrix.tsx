@@ -6,7 +6,7 @@ import { dayLabel, shortDate, shortSpan } from './dates'
 import { isCommitCode, isLeaveCode, isSickCode, touchesAM, touchesPM, winsOf, type Contrib, type DayView } from '../engine/dayview'
 import { INPUTS, remarksShown, remarksTyped } from '../../engine/inputs'
 import { addDays, warHolding, awayFromHome, boxText, canDecide, canEditRow, focusDateOf, memberToday, openFrom, codeOf, columnKindFor, evaluatePeriod, groupOf, assignGroup, groupLabel, matchesGroup, OTHER_ID, OTHER_LABEL, SANS_GROUP_ID, inSquadron, postingSheetFor, isBiddable, opsCatOf, DEFAULT_FIGURE_ID, FIGURES, figureForLeave, dayName, isWeekend, monthsIn, parseCell, lockedOnWar, shiftedFrom, stateOf, type Person, type Period, type DayInfo, type Grid } from '../engine'
-import { actCount, filedSince, awardsOnDay, balanceAfterFill, canBidOn, ownPendingOnClosedDay, clearRecordById, oilOnDay, setDayAward, groupsInOrder, groupPriorityIds, lwHistEpoch, displayRoster, getState, takeFocusOpen, takeFocusRow, movableRecords, moveRecords, moveRecordsProblem, stayingIn, moveEvent, moveEventProblem, worldUnit, manningBlockOrder, setPostIn, postingProblem, hasAccount, postingBlocked, postingEndsPlan, postingRan, postingLocked, type MoveResult, type MoveRec, type EventMoveResult } from '../state/store'
+import { actCount, filedSince, awardsOnDay, balanceAfterFill, canBidOn, ownPendingOnClosedDay, clearRecordById, oilOnDay, setDayAward, groupsInOrder, groupPriorityIds, lwHistEpoch, displayRoster, getState, takeFocusOpen, takeFocusRow, movableRecords, moveRecords, moveRecordsProblem, stayingIn, moveEvent, moveEventProblem, worldUnit, warKey, manningBlockOrder, setPostIn, postingProblem, hasAccount, postingBlocked, postingEndsPlan, postingRan, postingLocked, type MoveResult, type MoveRec, type EventMoveResult } from '../state/store'
 import { AwardSheet, BidPicker, PostInSheet, PostOutSheet, RaptorSheet, type HeldLine } from './BidPicker'
 import { PersonWindow } from './PersonWindow'
 import { openOwnWindow } from '../../state/lwseen'
@@ -3374,11 +3374,14 @@ export function Matrix() {
      period does (D1177). The same dates: the same period, and he stays where he was. Before the days are measured, which lands it. */
   /* `openedRef`, and not a landing that still stands: an Undo that brings back another period with its day in view drops the landing and makes none (29 Dec
      26). Before the first visit nothing is landed here: the page asks for its day itself */
+  /* HIS PLACE THROUGH A FOLD IS ONE WAR'S: ended by another period and by another squadron's of the same dates, what a finger still owed of it too (`giveBack`
+     pays from this note alone). Nothing is written for it: the grid stands where it stood. Before the days are measured, which would put it back */
+  const war = warKey(period.id)
+  useLayoutEffect(() => { hisRef.current = null }, [war])
   const landedPeriod = useRef(period.id)
   useLayoutEffect(() => {
     if (landedPeriod.current === period.id) return
     landedPeriod.current = period.id
-    hisRef.current = null   // his place was the other period's
     if (openedRef.current && (!focusDate || focusQuiet) && period.id) jumpTo(openDay)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- once a period, with that commit's own day and months: jumpTo is new at every render
   }, [period.id])

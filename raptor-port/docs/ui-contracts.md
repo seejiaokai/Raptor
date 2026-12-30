@@ -10826,14 +10826,15 @@ The contract, in the order a reader meets it:
     the days exactly where he put them. One note, `HisPlace` (`reanchor.ts`; `Matrix.tsx notePlace`, `keepHis`): the first whole day in view and how far it
     stands from the names, read from the old grid as that redraw begins, and only where no landing stands. While it stands EVERY redraw that measures the
     days puts that day back, worked out from the note each time and rounded to a screen dot, so ten folds are one dot out at most. It ends at his own scroll,
-    wheel or sideways finger, a day asked for, a zoom, another period, or the grid hidden; a window made narrower or wider ends nothing. At either end of the
+    wheel or sideways finger, a day asked for, a zoom, another period, another squadron (next point), or the grid hidden; a window made narrower or wider ends nothing. At either end of the
     year the day goes as near as the scroll allows, and comes back when the year is long enough again. So too in a window made so wide that the whole period
     fits, where the grid can stand only at its beginning: his place, and a month pressed, come back once the window is narrower (`leftTheLanding`: an end of
     0 is a real one; a hidden grid has none). Under a finger or in a coast nothing is written: it is
     owed, and paid where a landing is given back. In each redraw one winner: a day newly asked for, a landing that stands, his place, the older note of a day
     in view (`anchorRef`). Rearrange, which widens the names' column, is as it was.
   - **It is its period's.** Another squadron's war with other dates, loaded in this one's place, asks for no day: the landing ends and the grid
-    opens on that period's own day (D1177). The same dates: he stays where he was.
+    opens on that period's own day (D1177). The same dates: he stays where he was, but his place through a fold ends there, what a finger still owed of it
+    too, for the two periods share an id. A note that is one war's alone asks `store.ts warKey` (squadron and period), never the period's id.
   - **Everything that goes by where the grid stands is read where it lands** (`readPlace`): the lit month, the year, the months in
     view, whether the phone's copy of the names takes the taps. The rows too, before the paint, for a day asked for, when the grid is
     shown again and when it is made wider or narrower; a month button whose month is already drawn reads them at the scroll's rest.

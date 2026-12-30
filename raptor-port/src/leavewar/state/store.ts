@@ -1144,6 +1144,9 @@ export function _setInitHook(fn: (() => void) | null): void { INIT_HOOK = fn }
    are simply not in it. 'u142' — the demo's squadron — until a boot or a swap names one. */
 let WORLD_UNIT = 'u142'
 export const worldUnit = (): string => WORLD_UNIT
+/** WHICH WAR IS ON SCREEN, for whatever a page keeps of one alone: its squadron and its period, since two squadrons' periods of the same dates share
+ *  an id (their grids' own notes: ui/Matrix.tsx) */
+export const warKey = (periodId: string): string => `${WORLD_UNIT}|${periodId}`
 
 export function initStore(b?: StorageBackend, opts: {
   started?: boolean; seedDemo?: boolean
