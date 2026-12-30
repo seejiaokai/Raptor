@@ -2,7 +2,7 @@
 /* GIVE PRESSED TWICE, FAST, GIVES ONCE AND TAKES NOTHING BACK (the look-back's OIL check, 28 Dec 26; his design lesson 51, D4491). The
    note that says who was left out came under the finger, and the second tap pressed its Undo. Each press carries the time it was made,
    so a slow redraw between the two does not turn a double tap into two presses. By a blind reader. */
-import { it,expect,afterEach } from 'vitest'
+import { it,expect,afterEach ,vi} from 'vitest'
 import {act,cleanup,fireEvent,render,screen} from '@testing-library/react'
 import { useMsqWorld,signInAs } from '../../test-support/msq-world'
 import { deletePerson } from '../../state/person-delete'
@@ -138,6 +138,7 @@ it.each([22,45])('Approvals: refused one line, and at once the line above it, %i
   setLwOnScreen(true)
   render(<ApprovalsPage shown={true}/>)
   fireEvent.click(el('appr-m-2026-07'))
+  vi.setSystemTime(Date.now()+1100)   // (its list has stood its split second as the first press, made 0.45 s ago, lands: D4798)
   const [above,below]=screen.getAllByTestId('appr-refuse')
   const states=()=>[20,22].map(d=>recordsAt('bane','2026-07-'+d).find(r=>r.kind==='request')?.state).sort()
   const start=performance.now()-450
