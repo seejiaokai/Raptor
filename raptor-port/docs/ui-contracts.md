@@ -2213,14 +2213,14 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   stays pressable (D1984). The whole second press is refused, not its click alone, by when it began: the browser's own mouse press before that click gave a
   figure's box on Balances the keys and the keyboard, and held over the grid it began a pick of days. Its touch is left alone, so a swipe begun there scrolls.
   On the grid, behind the war's other windows, the click alone is stopped, as before. Pins: `leavewar/justopened.test.tsx`, `e2e/doubletap-more-leavewar.spec.ts`.
-- **One of the Calendar's own forms ("Every <weekday>", a holiday's) closed by a button of its own: the second tap there presses nothing of the Calendar beneath it** (30 Dec 26; D4791).
+- **One of the Calendar's own forms ("Every <weekday>", a holiday's) closed by a button of its own: the second tap there presses nothing of the Calendar beneath it** (30 Dec 26; D4791, D4797).
   Cancel tapped twice changed the date under it, and saved it. The same table, run by the window itself too (`ui/DaysWindow.tsx useFormGuard`), for other pages open it. The months' ‹ › pressed quickly,
   a date elsewhere, a mouse's single click and a tap after a key are his at once. The same pins.
-- **A Leave War window closed over Approvals by a press inside it: the second tap there presses nothing of that page** (30 Dec 26; D4036, D4791). MY LEAVE's ✕ tapped twice
+- **A Leave War window closed over Approvals by a press inside it: the second tap there presses nothing of that page** (30 Dec 26; D4795, D4036, D4791). MY LEAVE's ✕ tapped twice
   with a line's Refuse under it refused that leave. The same table (`gridguard.ts UNDER`), every window of the war, the whole second press; a window with a shade, the
   document viewer and a question card are held by the cards' rule (`ui/AskCard.tsx eatAnswerTwin`). At once, as ever: the app's top bar (D1984), a tap elsewhere, a
   mouse's single click, a tap after a key. On the grid's page ⚙ and My leave under a closing button are as they were. The same pins.
-- **The calendar of "Pick dates…" on Approvals goes at a pointer's CLICK outside it, never as the press lands** (30 Dec 26; D1421, D4036, D262, D4062). It
+- **The calendar of "Pick dates…" on Approvals goes at a pointer's CLICK outside it, never as the press lands** (30 Dec 26; D1421, D4036, D262, D4062, D4794). It
   holds the list down, so its going moves every line: closed at the landing, the click of that press fell on a line he had not pressed, and no way of finding
   that click held in every order of events. Inside is where the press went down (`presses.ts`), wherever its click falls. A press that makes no click closes
   nothing: a scroll, a long press on Android, the right button; so does a key's click, Escape aside. The click does its job on what stays where it is (the
@@ -2233,9 +2233,9 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   down (docs/guide-full.md). Pins: `leavewar/pickdates.test.tsx`, `leavewar/latetap-comes.test.tsx`, `e2e/leavewar.spec.ts` ("with "Pick dates…" open", ""Pick dates…": a day pressed twice").
 - **A press that went down on the note "Approved … Undo", or "OIL granted, except to … Undo" over the grid, ends on that same note or does nothing**: the
   note goes by a clock, or the next takes its place, with a finger still on it (`leavewar/ui/apprnote.ts`). Pin: `leavewar/pickdates.test.tsx`.
-- **Another period's or another squadron's list, come while Approvals is up, is guarded whole for 0.6 s** (30 Dec 26; D4036), wherever he taps and whatever brought it: "+n pending in …",
+- **Another period's or another squadron's list, come while Approvals is up, is guarded whole for 0.6 s** (30 Dec 26; D4796, D4036), wherever he taps and whatever brought it: "+n pending in …",
   View, the squadron's name, Undo. A tap aimed at the list as it had stood approved a leave of the period just come. What is no line is his at once; "Approve all" only asks
-  (`leavewar/ui/apprmotion.ts`). Pins: `leavewar/latetap-comes.test.tsx`, `e2e/doubletap-more-leavewar.spec.ts`.
+  (`leavewar/ui/apprmotion.ts`). The list after New, All or a month is picked is to be guarded the same (D4798, being built). Pins: `leavewar/latetap-comes.test.tsx`, `e2e/doubletap-more-leavewar.spec.ts`.
 - **Where what he pressed takes itself away with no window closing** (a request's dates to the grid or a man's window,
   "+n pending in <the other period> ›", "Decide it in Approvals ›"), the second tap presses nothing at that place and one elsewhere is his at once: `leavewar/ui/gridguard.ts
   useCameUnderFinger`, called at the press. Never `guardShow`, which would drop his quick tap on another day (D262). A finger whose landing the app ate
@@ -13910,7 +13910,7 @@ Built on `claude/leave-war-m4-planning-d18224` from `docs/superpowers/plans/2026
   then every Manning row it turns amber or red, each in its colour; "SANS · not in Avail") · PLACED ("by <name>" when
   someone else placed it; a dash for a request saved before M4, which sorts first) · the paperclip (its count from two;
   a tap opens the documents read only) · Approve · Refuse. On a phone two lines a request (A11).
-- **Deciding (D1361, D1330, D1421):** Approve and Refuse rest grey, their words green and red; a tap decides that line at
+- **Deciding (D1361, D1330, D1421; since D4036 a decided line leaves the list at once and Undo brings it back, so the lit button described here is no longer met):** Approve and Refuse rest grey, their words green and red; a tap decides that line at
   once (one command, one Undo — `store.ts decideRequests`) and its button lights ("Approved" / "Refused"); the line stays
   where it is until he leaves Approvals or changes the dates, and a second tap on the lit button sends it back to pending.
   The lit one wears the cyan ring and the other turns grey, each with its drawn tick or cross, as in the bid windows
