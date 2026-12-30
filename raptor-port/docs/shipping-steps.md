@@ -253,8 +253,8 @@ lands on the short form, which names the section here. The rulings behind each l
   (D902, D1086).
 - While the repo is public the checks run on GitHub's machines — the workflow sends a public repo there by itself — and
   his PC's runner stays stopped. Once it is private again (D106 ended — D1530, D3904 keep it public until everything is built and handed to his IT side),
-  the runner starts again and the full check is back on his PC. First switch off the door's "pull request's run" rows
-  (`raptor-port/scripts/pc-door.mjs`, `ROUTES`: each `'run'` to `null`), or his PC goes on refusing it (D4430); read first how they then run, moved whole to
+  the runner starts again and the full check is back on his PC. First switch off the door's rows
+  (`raptor-port/scripts/pc-door.mjs`, `ROUTES`: each `'run'` and `'send'` to `null`), or his PC goes on refusing it, and grouped or slow unit tests with it (D4430, D4851); read first how they then run, moved whole to
   `raptor-port/docs/gates-and-deploy.md` §The checks run on HIS PC (D89, D106, D1530, D1556).
 - **PC bookings** (D228, D3994, D4000). Keep each chat's branch, ports and rulings range separate. Merges still have
   their own lock (§"Push" and "merge live", D1746). Run the commands below from this checkout's `raptor-port/`.
@@ -301,7 +301,7 @@ lands on the short form, which names the section here. The rulings behind each l
   file that is not code never goes, `git add` or not: it is named as left out, and a test that needs it runs from the copy on the
   PC. Every changed file is named, and the difference printed or, if long, the command that shows it. All of it stays public: a new
   test holds no finding, ruling or name. A report that names unsent tests is unsigned until the same reader has read the
-  answers (Astra: `codex exec resume <its session> -`, the answers on its input).
+  answers (Astra is woken by the command in `codex-guide.md`, step 3).
   **The way back to the PC for one slow file**, as a light job, never the whole PC: `PC_ONE_FILE=no-result npx vitest run <file>`; in
   PowerShell, `cmd /c "set PC_ONE_FILE=no-result&& npx vitest run <file>"`. Use it only after `NO RESULT`, or where GitHub cannot be
   given the version. With a true reason put `private`, `windows` or `timing` in its place. The summary he reads counts each.

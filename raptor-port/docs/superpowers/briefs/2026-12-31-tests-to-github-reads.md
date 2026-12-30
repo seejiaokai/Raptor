@@ -31,3 +31,8 @@ The first full check's one red test, the Holidays form's scroll bar at five widt
 
 ## The security read (a fresh Opus, its probes in `D:/raptor-work/682/read1/opus-code/probe/`), all taken
 S1. A `git replace` ref or a grafts file in the chat's checkout can make an unpushed commit look public, and the push sends its true history: every git call of a send ignores both. S2. A file only the copy's own `.git/info/exclude` leaves out was sent: that list counts too. S3. A new `.gitattributes` in a copy changes what is sent: refused, as a new ignore list is. S4. A folder swapped for a link between the check and the add: looked at again after the add. S5 (older than this job). With `push.followTags` on, a send pushes unpublished tags: `--no-follow-tags`. Its two other points, a rename in capitals and the other break scripts, were fixed before it came in (8 and 5).
+
+# Round 2, the fixes alone (commit read: `0341c585b0`; orders and reports: `D:/raptor-work/682/read2/`)
+
+## The rule lines (a fresh Opus): D4402's line whole again; four findings, all taken and written
+A. The command that wakes Astra again named no model, level, sandbox or folder: the whole command stands in `codex-guide.md`, step 3, tried on 31 Dec (read-only, the copy's folder, the model and the level all held), and `shipping-steps.md` points to it. B. "No chat waits over 5 minutes" had lost "for a free PC". C. The helper's template spoke of the chat's number and checkout "from your order" with no blank for them: two blanks. D. When the project goes private, the `'send'` rows of the door's table must go too, not only the `'run'` rows: said in the steps and beside the table.

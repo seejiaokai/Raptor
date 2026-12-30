@@ -20,8 +20,8 @@ const slash = p => String(p).replaceAll('\\', '/')
 // ---- who may have the whole PC ---------------------------------------------------------------------------------------
 /* What GitHub can do with each kind: 'send' (the chosen-tests sender), 'run' (the pull request's own run), 'breaks' (its
    break job, breaks.yml), null (no way
-   yet). A kind that is not here has none. WHEN THE REPO GOES PRIVATE (his D3904) the full check returns to his PC: the
-   'run' rows become null, here and nowhere else. */
+   yet). A kind that is not here has none. WHEN THE REPO GOES PRIVATE (his D3904) the full check returns to his PC, and
+   D4851 (public only) ends: the 'run' and 'send' rows become null, here and nowhere else. */
 export const ROUTES = {
   'unit files': 'send', 'slow unit file': 'send',
   'unit suite': 'run', 'browser suite': 'run', 'the full gate set': 'run', 'Tracker smoke': 'run', 'speed check': 'run',
