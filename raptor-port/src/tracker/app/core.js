@@ -873,10 +873,10 @@ let refusedLatch = false, refusedBox = false, refusedQuiet = 0;
        picking another chart or course is the way out, and Import goes through it (`importing`, for its own writes alone:
        put down while one of its questions is up, _dlgShow).
      - `detailsHeld`: his typed details could not be read (loadEventInfo). Only a reading of them that works lifts it.
-   `passing` lets one write through: the pointer a pick writes. The boot's own writes come before commands are on. */
-let sheetHeld = false, detailsHeld = false, importing = false, passing = false, importRun = 0;
-const held = () => TRK_COMMANDS && !passing && (detailsHeld || (sheetHeld && !importing));
-function letPass(fn) { const was = passing; passing = true; try { return fn(); } finally { passing = was; } }
+   A pick needs no leave: a signed-in person's chart is his own place, no record of the Tracker (openSylHere). The boot's own
+   writes come before commands are on. */
+let sheetHeld = false, detailsHeld = false, importing = false, importRun = 0;
+const held = () => TRK_COMMANDS && (detailsHeld || (sheetHeld && !importing));
 /* a command as the door takes it: held, its body never runs, and the refusal puts back what its caller had changed in hand */
 const atDoor = cmd => (held() ? { ...cmd, apply: txn => { txn.enlist(trkStore); throw new Error(NOT_SAVED); } } : cmd);
 /* did the write just asked for go through? a command does not go on to open what it did not save */
@@ -2678,11 +2678,9 @@ function mySylOn(c) {
 /* Open another chart on the course on screen: a signed-in person's own place; with nobody signed in as a person, the
    course's plan, as it was always kept. Runs on the chain, with the load that follows. */
 async function openSylHere(id) {
-  /* the plan in hand may be another course's, or none, on a sheet that could not be read: the stored one takes the pointer */
-  if (sheetHeld) plan = sParse(await sGet(kPlan(course)), null, 'object') || { lulls: [], mode: 'pace', epw: 2, target: null };
   plan.sylId = id;
   if (whoamiId()) prefSet(placePick('lastSyl:' + course), id);
-  else await letPass(savePlan);
+  else await savePlan();
 }
 async function loadStudent() {
   marks = {}; dates = {}; lulls = {}; lastEdit = {}; pace = {};

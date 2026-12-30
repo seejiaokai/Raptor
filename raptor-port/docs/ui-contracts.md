@@ -12013,12 +12013,16 @@ screen:
     Every window of `TRK_WINDOWS` has a net of its own and is shut when it fails (`shutWindow`). **What could not be READ
     makes the Tracker view-only, whole, until a reading works** (31 Dec 26, the hold at `core.js` `trkCommit`): an empty
     sheet, every write refused at the one door ("This change could not be saved."), Export and Duplicate refused; another
-    chart or course picked lifts it, and Import goes through it; typed details unread hold it, Import too, until they read.
+    chart or course picked lifts it, and Import's own writes go through it, never a press made while one of its questions is up; typed details unread hold it, Import too, until they read.
+    **A refused press leaves nothing in hand under it** (`trkStore.putBack`: the sheet read afresh, no Undo step, ✓ Save changes unlit), and the roll back never throws, so the refusal is always said.
+    **Import stops where the app itself shuts its question** (a bell message pressed, a squadron picked): nothing more of it is written.
     **Opening a chart adds missing places and changes nothing else in its stored layout** (`healPlaces`): a drawn line's end is
     read by its kind, one odd value never costs the line, and a link whose line or place could not be read stays on its
     event as a prerequisite of its own (`letLinksGo`).
-    **A students file writes only for the students it lists** (`listedOnly`, D132), and a course already here takes from its
-    plan the chart alone.
+    **A students file writes only for the students it lists** (`listedOnly`, D132), and a course whose records are here, a
+    deleted one too (D128), takes from its plan the chart alone (`courseHasRecords`). **Who an entry is** (`ids.js` `reconcileIds`): an id held here is that student, then his person,
+    then his name. A backup from before a rename, or before two swapped names, is taken, each under his name here; an entry linked to another person than the one here, or a person
+    already on the course as somebody else, refuses the students whole.
     **A student's records are read, never trusted** (`readMarks`, `readDates`, `readPace`, `lullList`, wherever `core.js` takes
     one from the store to use it, ✓ Save changes' sweep too): what a file made by hand left unreadable counts as none, a
     failure count is the failures its list of days holds, or at most 99 where a bare number claims more (the + never stops), and the store keeps what came until that record is next written. **A typed

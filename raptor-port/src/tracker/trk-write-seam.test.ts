@@ -64,6 +64,17 @@ describe('Tracker write() and restore() — a student\'s records are read, never
   })
 })
 
+describe('Tracker write() — a chart and its layout put back together', () => {
+  it('a link its lines do not make is let go once the events are in hand too', async () => {
+    const C = core as any, home = C.curSylId(); await answered(C, () => C.dupSyl(), () => 'MINE'); await addEvent(C, 'PUT-BACK'); await C.persistSyl()
+    const syl = C.curSylId(), rows = [...C.trkStore.records().values()].filter((r: any) => (r.collection === 'trk.syls' || r.collection === 'trk.layout') && r.id.includes(syl)).map((r: any) => ({ ...r, op: 'put' })), lay = rows.find((r: any) => r.collection === 'trk.layout')
+    expect(new Set(rows.map((r: any) => r.collection)).size, 'the premise: both').toBe(2); C.openEdit('PUT-BACK'); await answered(C, () => C.deleteFromEditModal()); await C.persistSyl(); expect(C.byid['PUT-BACK']).toBeUndefined()
+    const v = JSON.parse(lay.value), first = C.SYL[0].id; delete v['PUT-BACK']; v.__lines = []; v.__derived = [first + '▸PUT-BACK']; lay.value = JSON.stringify(v)
+    expect(isOk(restore([lay, ...rows.filter((r: any) => r !== lay)]))).toBe(true); expect(C.byid['PUT-BACK'], 'the event is back').toBeTruthy(); expect(C.layout.__derived).toEqual([])
+    C.openEdit('PUT-BACK'); await answered(C, () => C.deleteFromEditModal()); await C.persistSyl(); await C.switchSyllabus(home); await C.whenLoaded(); expect(C.active).toBeTruthy()
+  })
+})
+
 describe('Tracker capture/restore — selection + signature (R3-005/C9)', () => {
   it('restore() puts back the selection captured before a mutation', () => {
     const store = (core as any).trkStore

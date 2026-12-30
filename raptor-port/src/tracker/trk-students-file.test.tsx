@@ -157,6 +157,15 @@ it.each([['a new man has his old name', false], ['the two names swapped', true]]
   expect((await bringIn(f)).join('\n')).toMatch(/students & marks restored/i); await again()
   expect(names(), 'each under his name here').toEqual(now); expect(C.gradeOf(a, id), 'the file\'s marks, on him').toBe('dco'); expect(C.gradeOf(other, id)).toBe(swap ? 'dpco' : 'marg')
 }, 60_000)
+it.each<[string, any, any]>([
+  ['its own values', { epw: 7, target: '2027-01-01', target2: '2027-02-01' }, { epw: 7, target: '2027-01-01', target2: '2027-02-01' }],
+  ['values that are none', { epw: { a: 1 }, target: { a: 1 }, target2: [1] }, { epw: null, target: null, target2: null }],
+])('a course new here takes the file\'s plan whole, %s: read for a student with none of his own', async (_n, plan, want) => {
+  const { c, y, a, f } = await two(), id = 'cbrandnew1', s = f.students
+  s.courses = [{ id, name: 'BRAND NEW' }]; s.byCourse = { [id]: s.byCourse[c] }; const cv = s.byCourse[id]; cv.pace = {}; cv.lulls = {}; Object.assign(cv.plan, plan, { sylId: y })
+  expect((await bringIn(f)).join('\n')).toMatch(/students & marks restored/i); await act(async () => { await C.switchCourse(id) }); await settle()
+  expect(C.course).toBe(id); const { epw, target, target2 } = C.pace[a]; expect({ epw, target, target2 }).toEqual(want); expect(page().panel).toBe(true)
+}, 60_000)
 it('a course no list here names, its records still held: a student the file leaves out is not reached', async () => {
   const { c, y, a, b, f } = await two(), cv = f.students.byCourse[c], read = async () => [await C.storedRecordForTests(key(c, 'plan')), await his(c, a, y)]
   const plan = JSON.parse((await C.storedRecordForTests(key(c, 'plan')))!); await act(async () => { await answered(C, () => C.addCourse(), () => 'SECOND') }); await settle()

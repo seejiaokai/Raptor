@@ -22,7 +22,7 @@ const guarded = vi.hoisted(() => (real: any, names: string[]) => ({ ...real, ...
 vi.mock('./app/fileFormat.js', async real => guarded(await real(), ['readMarks', 'flexFromProblem']))
 vi.mock('./app/courseIds.js', async real => guarded(await real(), ['isCourseEntry']))
 vi.mock('./app/eventDetails.js', async real => guarded(await real(), ['isDetailsTable']))
-vi.mock('./people.js', async real => { const r: any = await real(); return { ...r, getGonePeople: () => (trap.gone ? ['nobody'] : r.getGonePeople()) } })
+vi.mock('./people.js', async real => { const r: any = await real(); return { ...r, getGonePeople: () => (trap.gone ? ['nobody'] : r.getGonePeople()), whoamiId: () => { boom(); return r.whoamiId() } } })
 withThird()
 spoiltFile()
 beforeEach(() => { trap.at = ''; trap.gone = false })
@@ -160,6 +160,11 @@ describe('the net: what cannot be read makes the Tracker view-only until a readi
     expect(C.gradeOf(who, C.SYL[0].id)).toBe('dpco'); await act(async () => { await C.switchSyllabus(other) }); await settle(); expect(C.gradeOf(who, C.SYL[0].id)).toBe('marg')
   }, 60_000)
 
+  it('a course that cannot be read even before its charts are: Import on it keeps every other chart', async () => {
+    const { other, held, good } = await world(), was = JSON.stringify((await defs())[other]); trap.at = 'readCourse '; await again(); empty(); trap.at = ''
+    expect((await bringIn(good)).at(-1)).toMatch(/It is saved/); await settle(); expect(Object.keys(await defs()).sort()).toEqual([other, held].sort()); expect(JSON.stringify((await defs())[other])).toBe(was); expect(page().balls).toBeGreaterThan(5)
+  }, 60_000)
+
   it('Export and ⧉ Duplicate on a held sheet: refused, with nothing asked and nothing written', async () => {
     await world(); cannot(); await again(); const was = store()
     for (const press of [() => C.openCopy(), () => C.dupSyl()]) expect(await act(async () => await answered(C, press)), 'said, and nothing asked').toEqual([C.NOT_SAVED])
@@ -262,7 +267,7 @@ describe('the net: what cannot be read makes the Tracker view-only until a readi
     expect(await saidBy(() => C.addCourse(), () => 'NEVER')).toContain(C.NOT_SAVED); expect(store()).toBe(was)
   }, 60_000)
   /* the app shuts Import's last question itself (a door that closes what is open; a squadron picked): it is over, and writes no more */
-  it.each<[string, () => Promise<unknown>, string]>([
+  it.each<[string, () => unknown, string]>([
     ['its last question shut by the app, as a bell message pressed does', async () => { trackerCloseOpen('dlg') }, 'u142'], ['another squadron picked at the last question', () => pickSquadron('u149'), 'u149'],
   ])('Import of two charts in another order, both skipped, %s: no record of either squadron changes', async (_n, shut, on) => {
     await start('saber'); const [x, y] = C.orderedSylIds(), f = copy(F.buildFile({ savedAt: '2026-12-31T00:00:00Z', charts: await C.collectCharts([x, y]) })); f.charts.order = [y, x]
