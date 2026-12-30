@@ -170,6 +170,15 @@
 /* why Save did not save stands first where they do not all fit (`data-tight`, HolidaysPanel.tsx), and always on a phone held sideways (a finger, never a computer's window made low); else the published day does */
 .holwin .hol-room[data-tight] > .every-err{order:-1}
 @media (max-height:500px) and (pointer:coarse){.holwin .hol-room > .every-err{order:-1}}
+/* "↓ 2 more" (HolidaysPanel.tsx, `MoreSaid`; his D4832): the bell's small grey words under a hairline, stuck to the foot of the messages' own box and as tall as what it covers; its margin (set
+   with its height) gives back what it takes, the gap too, so the messages scroll as far as without it. Where one line alone fits it stands beside that line, and the words keep clear of it.
+   The keys bring the wait's button clear of the mark: that is the end of the messages, where the mark goes */
+.holwin .hol-room{scroll-padding-bottom:18px}
+.holwin .hol-room > .hol-more{position:sticky;bottom:0;display:flex;align-items:flex-end;background:var(--panel)}
+.hol-more > span{flex:1;height:18px;box-sizing:border-box;border-top:1px solid var(--edge);font-size:12px;line-height:16px;color:var(--ink-3);white-space:nowrap}
+.holwin .hol-room[data-low]{padding-right:64px}
+.holwin .hol-room[data-low] > .hol-more{margin-right:-64px}
+.hol-room[data-low] .hol-more > span{position:absolute;right:2px;bottom:100%;border-top:0}
 /* a holiday that waits for a leave period: what is kept, and the way to make the period */
 .hol-wait{padding:9px 11px;border:1px solid rgba(229,168,59,.45);border-radius:10px;background:rgba(229,168,59,.08)}
 .hol-waiting{margin:0 0 8px;font-size:12.5px;line-height:1.4;color:var(--ink)}

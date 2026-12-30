@@ -38,7 +38,7 @@
    holiday BY ITSELF the moment a leave period covers its first day — however that period came to be (the plan §3.4:
    "the holiday being added is kept and saved once that period exists"). An edit, Cancel or ✕ ends the wait: what is
    saved is only ever what the form held when he pressed Save. */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { FloatWin } from './FloatWindow'
 import {
   createOilPeriodFor, holidayOutOfDate, holidayAdd, holidayChange, holidayCheck, holidayRemove, holidayShortHint, holidaySheetRows, holidayStands, holidayWhere, holidayWord, holidaysImport,
@@ -290,6 +290,51 @@ export function HolidaysPanel({ year, setYear, onOpen }: {
   )
 }
 
+/* WHAT SHOWS OF THE FORM'S MESSAGES ENDS ON A WHOLE LINE, WITH "↓ 2 more" (his D4746, D4748, D4832; as drawn: docs/mock/2026-12-30-holiday-drawings/, part 9). The bell's cue by its own rule
+   (D1788: the messages not wholly in sight are counted, a press does nothing, gone at the end), with a counter of its own: `ui/morebelow.ts` counts under a foot that stands outside its
+   list, and here there is no room for one. The mark lies INSIDE the messages' box, stuck to its foot and taking no room in it (ui/scheduler/23-days.css `.hol-more`): a swipe on it scrolls
+   the messages, a press on it never reaches the wait's button behind it, and nothing in the form moves as it comes and goes. It is as tall as what it must cover */
+/** under this much room the mark has no line of its own (9 above the words, 17 a line, 18 the mark, and a hair): it stands beside the last line instead (`data-low`) */
+const ONE_LINE = 45
+const MARK = 18
+/** the lines of words in a message, each as it is drawn; a button is one line, its whole box */
+const linesOf = (e: Element): DOMRect[] => (e.children.length ? Array.from(e.children) : [e]).flatMap(part => {
+  if (part.tagName === 'BUTTON') return [part.getBoundingClientRect()]
+  const g = document.createRange()
+  g.selectNodeContents(part)
+  return Array.from(g.getClientRects())
+})
+/** the mark for the messages in `room` as they are scrolled now, and how much of the box's foot it covers; null where all that is left is in sight */
+function markOf(room: HTMLElement): { more: number; tall: number } | null {
+  if (!room.hasAttribute('data-tight') || room.scrollTop + room.clientHeight >= room.scrollHeight - 1) return null
+  const box = room.getBoundingClientRect(), foot = box.bottom - (room.hasAttribute('data-low') ? 0 : MARK)
+  const said = Array.from(room.children).filter(e => !e.classList.contains('hol-more'))
+  const fits = (b: DOMRect) => b.bottom <= foot + 1 && b.bottom > box.top + 1
+  const boxes = said.map(e => e.getBoundingClientRect()), more = boxes.filter(b => b.bottom > foot + 1).length
+  if (!more) return null
+  /* until he swipes, a message that does not fit whole waits whole; swiped, or where not one fits, what shows goes line by line */
+  const whole = room.scrollTop < 1 ? boxes.filter(fits) : []
+  const last = Math.max(0, ...(whole.length ? whole : said.flatMap(linesOf).filter(fits)).map(b => b.bottom))
+  return { more, tall: Math.ceil(box.bottom - (last ? Math.min(foot, last + 1) : foot)) }
+}
+function MoreSaid({ room, count }: { room: RefObject<HTMLElement | null>; count: { current: () => void } }) {
+  const [mark, setMark] = useState<{ more: number; tall: number } | null>(null)
+  /* after every drawing, before the paint; the form asks again (`count`) whenever its window or its words change */
+  useLayoutEffect(() => {
+    count.current = () => {
+      const is = room.current && markOf(room.current)
+      setMark(was => (is?.more === was?.more && is?.tall === was?.tall ? was : is))
+    }
+    count.current()
+  })
+  useEffect(() => {
+    const r = room.current, moved = () => count.current()
+    r?.addEventListener('scroll', moved, { passive: true })
+    return () => r?.removeEventListener('scroll', moved)
+  }, [room, count])
+  return mark && <div className="hol-more" data-testid="hol-more" style={{ height: mark.tall, marginTop: -mark.tall - 8 }}><span>↓ {mark.more} more</span></div>
+}
+
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function -- one form for a new holiday and a changed one, its Save, "Save and add another" and the wait for a period to cover it share one set of state; split, the wait could press a Save of a form that no longer holds what he pressed
 export function HolidayForm({ line, year, onClose }: {
   /** the line being changed; null = a new one */
@@ -379,6 +424,7 @@ export function HolidayForm({ line, year, onClose }: {
   }
   /* eslint-enable react-doctor/no-adjust-state-on-prop-change */
   const remove = () => {
+    toTop()
     if (!line) return
     const r = holidayRemove(line)
     if (r.ok) onClose()
@@ -409,8 +455,8 @@ export function HolidayForm({ line, year, onClose }: {
      With it, the two things only the form's OWN WINDOW knows and the style cannot ask: `--left`, the room it leaves above the buttons (it is held shorter the lower
      it is dragged), which says how much may show before what is said scrolls inside itself (`data-tight` while it does: his D4746, D4748); and `--bar`, the room the browser
      keeps in it for a scroll bar. No message changes either */
-  const form = useRef<HTMLDivElement>(null), room = useRef<HTMLDivElement>(null), fitted = useRef(() => {})
-  const toTop = () => { if (room.current) room.current.scrollTop = 0 }
+  const form = useRef<HTMLDivElement>(null), room = useRef<HTMLDivElement>(null), fitted = useRef(() => {}), marked = useRef(() => {})
+  const toTop = () => { if (room.current) room.current.scrollTop = 0; marked.current() }
   useLayoutEffect(() => {
     const f = form.current, r = room.current
     if (!f || !r || typeof ResizeObserver === 'undefined') return
@@ -422,7 +468,12 @@ export function HolidayForm({ line, year, onClose }: {
       put(body, '--bar', body.offsetWidth - body.clientWidth)
       if (body.clientHeight) put(f, '--left', Math.max(0, body.clientHeight - foot.offsetHeight))
       if (r.offsetHeight > tallest) { tallest = r.offsetHeight; put(f, '--room', tallest) }
-      r.toggleAttribute('data-tight', r.scrollHeight > r.clientHeight + 1)
+      /* asked without the room the mark takes beside a line, or a message that wraps only for that room would keep it there */
+      r.removeAttribute('data-low')
+      const tight = r.scrollHeight > r.clientHeight + 1
+      r.toggleAttribute('data-tight', tight)
+      r.toggleAttribute('data-low', tight && r.clientHeight < ONE_LINE)
+      marked.current()
     }
     fit()   // before the first paint
     fitted.current = fit
@@ -431,7 +482,7 @@ export function HolidayForm({ line, year, onClose }: {
     return () => ro.disconnect()
   }, [])
   /* WHAT IS SAID ANEW IS SHOWN FROM ITS FIRST LINE, before the paint: swiped down, its place kept the swipe and why Save did not save came above what shows; and the box
-     may stay just as tall while more is said in it, which no observer tells (the reads of 30 Dec 26). `save` does it too, for a refusal that has not changed */
+     may stay just as tall while more is said in it, which no observer tells (the reads of 30 Dec 26). `save` and `remove` do it too, for a refusal that has not changed */
   useLayoutEffect(() => { fitted.current(); toTop() }, [why, outdate, savedSaid, waiting])
 
   /* its ✕ and Escape ask "Discard what you typed?" at two boxes changed, Cancel never (his D3413 140 A — FloatWindow's `asks`) */
@@ -504,6 +555,7 @@ export function HolidayForm({ line, year, onClose }: {
               : <button type="button" className="abtn" data-testid="hol-wait-period" onClick={() => openNewPeriod(gap.from, gap.to)}>Add a leave period for {gapSaid(gap)}…</button>}
           </div>
         )}
+        <MoreSaid room={room} count={marked} />
       </div>
       <div className="every-acts three hol-acts">
         {line

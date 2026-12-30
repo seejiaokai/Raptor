@@ -4897,13 +4897,15 @@ test('the event window: no gap before a published day is named, and the dates an
 
 /* a control brought up by the scroll of the box it lies in, as a swipe brings it: is it, top and foot, the thing under the finger there? `middle`: is its middle? */
 const HOL_CONTROLS = ['hol-kind-off', 'hol-name', 'hol-short', 'holcal-day-2028-01-04', 'holcal-day-2028-01-31', 'hol-wait-create']
-const reached = (page: Page, id: string, middle = false) => page.evaluate(([id, middle]) => {
+const reached = (page: Page, id: string, middle = false) => page.evaluate(async ([id, middle]) => {
   const e = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!
   let box = e.parentElement!
   while (box.scrollHeight <= box.clientHeight + 1 || !/auto|scroll/.test(getComputedStyle(box).overflowY)) { if (box === document.body) return 'no box that scrolls'; box = box.parentElement! }
   const from = box.scrollTop
   for (let y = 0; y <= box.scrollHeight; y += 2) {
     box.scrollTop = y
+    /* "↓ 2 more" stands over the foot of the messages until they are drawn at their new place: looked at then, as a person does */
+    if (box.querySelector('.hol-more')) await new Promise(r => requestAnimationFrame(() => setTimeout(r)))
     const b = e.getBoundingClientRect(), hit = (v: number) => { const t = document.elementFromPoint(b.left + b.width / 2, v); return !!t && (t === e || e.contains(t)) }
     if (middle ? hit(b.top + b.height / 2) : hit(b.top + 3) && hit(b.bottom - 3)) { box.scrollTop = from; return 'reached' }
   }
@@ -5116,6 +5118,72 @@ test('the Holidays form dragged low: why Save did not save is in sight at every 
   expect.soft(await red(), 'swiped, then Save').toEqual([true, true])
   expect(await swipe(), 'the premise: swiped again').toBeGreaterThan(20)
   await press(tid('hol-save')); expect.soft(await red(), 'swiped again, Save again').toEqual([true, true])
+})
+
+/* WHAT SHOWS ENDS ON A WHOLE LINE, WITH "↓ 2 more" (his D4746, D4748; the drawing docs/mock/2026-12-30-holiday-drawings/, part 9, agreed 31 Dec 26: his ruling, ask him before changing). The mark
+   counts the messages not yet wholly in sight and goes at the end; where one line alone fits it stands beside that line; a press on it does nothing, though the wait's button may lie behind it */
+/** what a person sees of the messages: each line of words seen in part, how many messages are not wholly in sight, the mark's words, and whether it stands beside a line */
+const holSaidSeen = (page: Page) => page.evaluate(() => {
+  const room = document.querySelector<HTMLElement>('[data-testid="hol-room"]')!, mark = room.querySelector<HTMLElement>('[data-testid="hol-more"]')
+  const lines = (e: Element) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()].filter(b => b.width > 4) }
+  const at = (e: Element, x: number, y: number) => { const t = document.elementFromPoint(x, y); return !!t && e.contains(t) }
+  const kids = [...room.children].filter(e => e !== mark), cut: string[] = [], part: string[] = []
+  let hidden = 0
+  for (const e of kids) {
+    const seen = lines(e).map(b => [b.top + 2, b.bottom - 2].map(y => at(e, b.left + 3, y)))
+    if (seen.some(([a, b]) => a !== b)) cut.push(e.textContent!.slice(0, 30))
+    if (!seen.every(([a, b]) => a && b)) { hidden++; if (seen.some(([a, b]) => a || b)) part.push(e.textContent!.slice(0, 30)) }
+  }
+  const words = mark?.querySelector('span')?.getBoundingClientRect()
+  const beside = !!words && kids.some(e => lines(e).some(b => at(e, b.left + 3, b.top + b.height / 2) && words.top < b.bottom - 4 && words.bottom > b.top + 4))
+  const over = !!words && kids.some(e => lines(e).some(b => at(e, b.left + 3, b.top + b.height / 2) && words.top < b.bottom - 1 && words.bottom > b.top + 1 && words.left < b.right && words.right > b.left))
+  return { cut, part, hidden, mark: mark?.textContent ?? '', beside, over, high: room.clientHeight }
+})
+test('the Holidays form dragged low: what is said ends on a whole line, and "↓ 2 more" counts the messages out of sight', async ({ page }) => {
+  const { tid, press, drag, room, swipe, red } = await lowHolidayForm(page)
+  await press(tid('holcal-day-2028-01-04')); await press(tid('hol-save')); await expect(tid('hol-waiting')).toHaveCount(1)
+  expect.soft((await holSaidSeen(page)).mark, 'all three fit: no mark').toBe('')
+  const shapes = new Set<string>()
+  for (let y = 400; y <= 580; y += 15) {
+    await drag(y)
+    const s = await holSaidSeen(page), where = `dragged to ${y}, ${s.high} high`
+    expect.soft([s.cut, s.part], `no line cut, and a message that does not fit waits whole, ${where}`).toEqual([[], []])
+    expect.soft(s.mark, `the mark, ${where}`).toBe(s.hidden ? `↓ ${s.hidden} more` : '')
+    expect.soft(s.over, `the mark lies over no words, ${where}`).toBe(false)
+    expect.soft(await red(), `why Save did not save, whole, ${where}`).toEqual([true, true])
+    if (s.mark) shapes.add(`${s.mark}${s.beside ? ' beside' : ''}`)
+  }
+  expect(shapes.has('↓ 2 more') && shapes.has('↓ 2 more beside'), `the premise: met both under and beside the line, ${[...shapes]}`).toBe(true)
+  for (const y of [456, 580]) {
+    await drag(y); await press(tid('hol-save'))
+    const full = (await holSaidSeen(page)).mark
+    expect(full, `the premise: a mark at ${y}`).not.toBe('')
+    /* pressed: nothing happens, whatever lies behind it */
+    const m = (await tid('hol-more').locator('span').boundingBox())!, was = await room.evaluate(e => e.scrollTop)
+    if (isPhone()) await page.touchscreen.tap(m.x + 20, m.y + m.height / 2); else await page.mouse.click(m.x + 20, m.y + m.height / 2)
+    await page.waitForTimeout(150)
+    expect.soft([await tid('hol-waiting').count(), await room.evaluate(e => e.scrollTop) - was, (await holSaidSeen(page)).mark], `the mark pressed at ${y}`).toEqual([1, 0, full])
+    /* swiped to the end the mark is gone and the way out whole; Save again: from the first line, the full count */
+    await swipe(); await expect(tid('hol-more'), `at the end, ${y}`).toHaveCount(0)
+    await press(tid('hol-save')); expect.soft((await holSaidSeen(page)).mark, `Save again at ${y}`).toBe(full)
+  }
+  /* a small swipe: the count goes down as a message comes wholly into sight */
+  await drag(456); await room.evaluate(e => { e.scrollTop += Math.ceil(e.querySelector('[data-testid="hol-outdate"]')!.getBoundingClientRect().bottom - e.getBoundingClientRect().bottom + 18) }); await page.waitForTimeout(150)
+  const part = await holSaidSeen(page)
+  expect.soft([part.mark, part.hidden > 0], 'swiped a little').toEqual(['↓ 1 more', true])
+})
+test('the Holidays form on a phone held sideways: what is said ends on a whole line, with the mark', async ({ page }) => {
+  test.skip(!isPhone(), 'a phone held sideways')
+  const { tid, press, room } = await lowHolidayForm(page)
+  await press(tid('holcal-day-2028-01-04')); await press(tid('hol-save')); await expect(tid('hol-waiting')).toHaveCount(1)
+  for (const [width, height] of [[874, 402], [740, 340]] as const) {
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(300)
+    await room.evaluate(e => { e.scrollTop = 0 }); await page.waitForTimeout(100)
+    const s = await holSaidSeen(page)
+    expect.soft([s.cut, s.part], `no line cut, and a message that does not fit waits whole, ${width} by ${height}`).toEqual([[], []])
+    expect.soft(s.mark, `the mark, ${width} by ${height}, ${s.high} high`).toBe(s.hidden ? `↓ ${s.hidden} more` : '')
+    if (height === 402) expect.soft(s.mark, 'two fit there, as drawn').toBe('↓ 1 more')
+  }
 })
 
 /* one published day: the height at which its green line just fits is worked out from the room its messages have (a pixel lower, a pixel less), then each height about it is pressed: the fault stood at two of them on a phone */

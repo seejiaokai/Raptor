@@ -342,6 +342,10 @@ describe('A holiday deleted on the grid while its own line is open', () => {
     press('hol-save')
     expect(dayFacts(WED).kind).toBe('ph')
   })
+  it('Delete refused twice, the messages swiped between: its reason from the top, as Save brings it', () => {
+    press('hol-delete'); el('hol-room').scrollTop = 40
+    press('hol-delete'); expect([said().why, el('hol-room').scrollTop]).toEqual([GONE, 0])
+  })
   it('with a short form that is none in the box, Delete still says why it was refused', () => {
     fireEvent.change(el('hol-short'), { target: { value: '#' } }); press('hol-delete')
     expect(said().why).toBe(GONE)

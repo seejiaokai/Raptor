@@ -20,6 +20,21 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/musing-germain-677029 -->
+### CHAT 685 (after 675) — the holiday drawings agreed, "↓ 2 more" built, not yet walked or read — written 31 Dec 26 — verify before use
+- **His words, 31 Dec 26:** "Nothing merges without my "merge live". Pictures looks good u can build": every drawing of 30 Dec 26 is agreed, none is put to him again (D4832; `raptor-port/docs/superpowers/briefs/2026-12-31-holiday-drawings-his-answer.md`). D4833 to D4839 are free for these jobs.
+- **BUILT, [HOLIDAY-SIDEWAYS-MORE]**, no other open chat in its files: `src/ui/HolidaysPanel.tsx` (`MoreSaid`, `markOf`, `ONE_LINE`; `remove` calls `toTop`), the `.hol-more` rules of `23-days.css`, two browser tests in `e2e/leavewar.spec.ts` ("what is said ends on a whole line") and one unit test ("Delete refused twice"). Each was seen failing on the old code. The type check is clean.
+- **PICK UP HERE:**
+  1. Run `npx playwright test e2e/leavewar.spec.ts --trace off --project=lw-desktop --project=lw-phone -g "Holidays form"` (`E2E_PORT=4685`, in the background, about 2 min). Its first run: 17 passed, 6 failed, all in the tests, not the app: the helper `reached` looked before the mark was drawn away, and one swipe of a fixed 26 px was too short on a phone. Both are changed, NOT YET RUN AGAIN. If `hol-wait-create` is still "never" reached, it is a real fault.
+  2. Take pictures of the real app beside the drawing's part 9 (`raptor-port/docs/mock/2026-12-30-holiday-drawings/img/`: `low-desk-a` to `c`, `low-phone-a`, `b`, `side-a`, `c`, `foot-desk-a`), at the same sizes; the drawing's scripts: `D:/raptor-work/669/mock/scripts/` (`form.mjs`, `lib.mjs`, `go.sh`). A departure is named to him.
+  3. The check: **WALK** (a new mark; not OIL, saved data or roles; the walk before the read, D4692). Still to do: the evidence sheet, scenarios by Astra and a fresh Opus, the sizing, the walk, the read by the risk, the pull request (none is open).
+  4. The item's three small leads: Delete's is built; the two of walk w (`ui/floatwin.ts`: the Leave War's right edge under the page's scroll bar; the form's lowest 7 px on a phone in Chrome) are not begun.
+- **THEN, each waiting for others' pull requests** (all four chats told, 31 Dec): [PH-MOVE-IMPORT-WARNS] after 1113 (chat 678, `EventSheet.tsx`) and 1111 (chat 666, `Matrix.tsx`), its import part in `HolidaysPanel.tsx` free now; OIL, so a WALK. [PH-PUBLISH-AGAIN-BELL] after 1104 (the other chat 684) and 1088 (chat 680), both in `state/notices.ts`; the words of its second line for one holiday over two days are drawn and shown to him first.
+- **Chat 675:** archived already, its folder clean. Its closing notes are one commit on `origin/claude/notes-675`; on 31 Dec they were not yet in pull request 1114: ask chat 682 before that branch is deleted.
+- **Rulings:** D4832 · **Not checked:** the walk, the reads, a real iPhone · **Work files:** `D:/raptor-work/685/` · **Next chat number:** 686 or the next free one by the live titles (D1744) · **Model:** Opus 5.6, high
+- **Opening line:** Chat 686, from 685 (a hint: take the next free number by the live chat titles). First list the live chats and say where you are: the branch, any unsaved changes, level with `main` or not. If chat 685 is live, message it first. Switch to `claude/musing-germain-677029` (if refused, say so and stop), read `HANDOFF.md`, that branch's block under `## Now`, and carry on from "Pick up here". Nothing merges without my "merge live". Archive chat 685 once nothing is left only in its folder.
+<!-- /now -->
+
 <!-- now:claude/changes-list-669 -->
 ### CHAT 675 (after 672) — the calendar's keys (1112) and the list of changes (1110), both on his "merge live" of 31 Dec 26 — written 31 Dec 26, 03:20 — verify before use
 - **His words, 31 Dec 26:** "A merge live": the list ships as it is, its one rare move later; both jobs go live. A go-ahead, no ruling. 1112 merged 03:11 (`3aed9d09f0`). 1110 merges on the same word once its check with `main` in is green; then the live check (`live-check.mjs`).
