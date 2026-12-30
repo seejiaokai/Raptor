@@ -333,7 +333,8 @@ test('D2030: the keys up and Name still the box typed in: no press on a date, a 
   await swipeTo(page, 150); expect([await at(), await seen(page, ['event-text'])]).toEqual([150, ['event-text: hidden']])
   for (const id of [PH, 'event-quick-1', PH]) {
     await tid(id).evaluate(e => (e as HTMLElement).click()); await page.waitForTimeout(80)
-    expect([await at(), await page.evaluate(() => (document.activeElement as HTMLElement).dataset.testid)], id).toEqual([150, 'event-text'])
+    expect([await at(), await page.evaluate(() => (document.activeElement as HTMLElement).dataset.testid), await tid('event-outofdate').count()], id).toEqual([150, 'event-text', id === PH ? 1 : 0])
+    await expect(tid(id)).toHaveAttribute('aria-pressed', 'true')
   }
   await expect(tid('event-outofdate')).toBeVisible()
 })
@@ -404,6 +405,19 @@ test('the keyboard: Tab on to Save slides nothing; back up, each box it reaches 
 })
 
 /* THE BAR'S ROOM (29 Dec 26, chat 652): it came with the calendar or with the words and slid Save and the Name box's edge 15 px to the left; test browsers hide it */
+/* the two buttons are two elements, so the keys no longer stay by themselves (a blind read, 31 Dec 26; seen to fail first) */
+test('"Edit presets" by the keys: they stand on "‹", and back on "Edit presets" after it or after Done', async ({ page }) => {
+  test.skip(isPhone(), 'a computer\'s keys')
+  await ready(page)
+  const tid = tidOf(page)
+  await opens(page, tid('event-0-2026-01-20'))
+  for (const back of ['types-back', 'types-done']) {
+    await tid('event-edit-types').focus(); await page.keyboard.press('Enter')
+    await expect(tid('types-back')).toBeFocused()
+    await tid(back).focus(); await page.keyboard.press('Enter')
+    await expect(tid('event-edit-types'), back).toBeFocused()
+  }
+})
 /* main's calendar keys (ui/sight.ts) meet this window's foot: both blind reads found the arrows going on behind it */
 test('the arrow keys in the calendar of a low window: every date they reach is clear of the words, the foot and the title, and Enter takes the one seen', async ({ page }) => {
   test.skip(isPhone(), 'a computer\'s keys')

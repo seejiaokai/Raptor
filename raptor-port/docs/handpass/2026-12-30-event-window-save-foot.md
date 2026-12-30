@@ -116,6 +116,10 @@ Finds counted apart: the Opus 4 (2 tests missing, 1 known, 1 ruled and in anothe
 
 **Round 3, the redesign alone,** on `2cc5fc22e3`, blind: a fresh Opus (`D:/raptor-work/678/readers/report-opus3.md`) and a fresh Astra (`report-astra3.md` beside it). The redesign fell short on other roads (a note saved as a public holiday). **So S1 to S4 are taken out of this change:** the event window's pick is again word for word the live version's, no better and no worse, and the fault is a job of its own, [EVENT-PICKED-PRESET], for two fresh designs (D4597). S5's keys stay, S6's tests too.
 
+Astra's round 3, blind, met the same (four finds, all the picked preset) and one that stays: "Edit presets" pressed with Enter left the keys on nothing, the two keys of S5 the cause. **Mended,** red first: they go to "‹", and back to "Edit presets". `eventfoot-leavewar.spec.ts` 29 passed.
+
+**Round 4, the last, what stays of the mends alone:** a fresh Astra and a fresh Opus (`report-astra4.md`, `report-opus4.md`).
+
 **`main` came in** (`3fc8b80e2a`; pull request 1112, the calendar's arrow keys): R3 and R7 are cured by it, here too: a new browser test walks the arrows in a window 440 low, every date seen, Enter taking the one seen. `eventfoot-leavewar.spec.ts` 28 passed, `calendar-keys.spec.ts` 19.
 
 ## 9. Not walked, and why
