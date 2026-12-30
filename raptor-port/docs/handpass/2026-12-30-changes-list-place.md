@@ -32,10 +32,10 @@
 | The Scheduler Board's History, its "N pending" | yes | 1, 3 |
 | All changes: Item, Who, Affects schedule, Everything | yes | 1, 4, 5 |
 | "To go out", a day's | yes, after the mend before the walk | 3 |
-| "To go out", the week's (a button a day) | must not: a list of days, nothing comes in above | 5 |
+| "To go out", the week's (a button a day) | **NO: a day published puts its button in above; this change does worse than the live app** (the row said "must not", wrongly, until the read) | the read, 1 |
 | View-only Sched, a member | yes at a line pressed; a change under it: nobody else's can arrive today | 11 |
 | The phone's slim bar and back | as far down as it was scrolled; the lines a change brought in: [CHANGES-LIST-BAR-PLACE] | 7 |
-| The window resized, a computer | **NO: this change's own fault, below** | 6 |
+| The window resized, a computer; a phone turned | the first build NO (below); since the second redesign yes, by 11 tests | 6 |
 
 ## The walk
 **The first, on `index-Brcszxjw.js` (the build before the redesign), the live app's beside it** (09:19 to 10:28; Chromium 151, WebKit 26.5; 376 pictures, `D:/raptor-work/669/list/walk/shots/a/`): 12 of 12 rows pass. Changes pressed and held, new against live: Edit Schedule and the Board, computer and phone, 12 of 12 each against 7 of 12 each; twenty changes and their Undos in a row 0 px against about 1,400; "To go out" 15 of 15 against 1 of 15, phone the same; the line being read the one that changes 7 of 7 against 3 of 7; folds and tabs 4 of 4 against 1 of 4. No console, page or request error.
@@ -44,8 +44,20 @@
 - Recorded: the newest item changed again, its heading half out of sight: the heading stays, the new line comes in under it. A change of plan with "To go out" open can turn the lines' order round: the place is lost, on both builds.
 - For the guide, hard to find on a phone: how to change a man already on a flight seat; a row's second "+ add" shows only once tapped.
 
-## The read
-To be filled.
+**The second, on `index-D2mpba0H.js` (the second redesign, `3a59abe071`), the same walker** (11:16 to 11:47; Chromium 151, WebKit 26.5; 215 pictures, `D:/raptor-work/669/list/walk/shots/b/`; the order `docs/superpowers/briefs/2026-12-30-changes-list-walk-2.md`, `V-1fd64fb8`): 8 of 8 rows pass, no find. The window sized 18 of 18 on a computer, the phone turned 8 of 8, a change after each 16 of 16 and 8 of 8; the fault itself 12 of 12 on each; the very top 12 of 12; another list 13 of 13; folds, "To go out" 12 of 12 each; an Undo during a scroll, 40 on a computer and 30 at a phone's size, never thrown to the top. The host opened `pair-r8-wider` and `pair-r1-desk`. Its order never asked for a day published under the week's "To go out", so the read's find 1 was not met by it: the roll-call had set that list aside with a wrong reason.
+
+## The second redesign (30 Dec, 10:32 to 11:15, D4597)
+A fresh Opus and a fresh Astra, blind to each other, came to the same design: the browser's own holding stays on, a redraw corrects what is left over, places are measured from the list's own top. The Opus's was built, as it had been pressed in both engines. `e2e/changes-list-resize.spec.ts`, 11 tests: 5 red on the build before, 11 green after; the 30 of the other file green. **Astra's design also had the week's day buttons known by their date; the host left that part out in building, and it is the read's find 1.**
+
+## The read (one Astra, low risk, blind, on `3a59abe071`), each find pressed by the host on the new build and the live app's
+1. **Real, this change's own, worse than the live app** (Chromium, the window at 280 x 371): six days published, "To go out" on Week, scrolled to its foot, Monday published: "Tuesday" goes from 21 px above the list's top to 19 below it, one button's height; Undo and Redo pressed, the same. The live app holds it. Cause: no line of that list is known to the box, so it holds nothing and puts the scroll back, undoing what the browser did right.
+2. Two waiting changes of the same words, the older one changed again: not brought about in three tries (the older twin never stood first in sight with room under it). By the code it stands. The live app holds no line of that list at any change.
+3. **Real** (Chromium, 280 x 371): a remark longer than the list's box is all that is in sight, and its flight is changed again: the remark moves up 179 px, its last lines still in sight; on the live app it moves down 65. Neither holds it; this change moves it further. The plan's line 1 promises it held.
+4. A short window at its foot, the selected day pressed again: did not happen, on Edit Schedule or on the Scheduler Board with the Original looked at, at 1024 x 600.
+5. The test of "To go out" counts twins as the code does, so it would not see find 2: right.
+
+## STOPPED, 30 Dec, 11:27, FOR HIS WORD (D4597)
+Find 1 is the same kind of fault in the same piece, a line being read lost where the live app keeps it, after the second redesign. So no further patch: he is told. Pull request 1110 is a draft, so it cannot be merged. The cure proposed, if he says yes: the day buttons known by their date; a change known by its own history number whether it stands alone or under a heading; with no line known, the browser's own place left as it is. Each with a test that fails first, then a short walk, one read, the full check.
 
 ## The break tests
 The builder broke the build one way at a time: nothing held; the places taken from the last redraw; held at the top; a fold not known; another list not sent to its top; a moved item held. Each was caught by a test of the new file. "To go out": its test failed on the build before its mend.
@@ -53,12 +65,15 @@ The builder broke the build one way at a time: nothing held; the places taken fr
 ## Checks
 - `e2e/changes-list-place.spec.ts`: 30 passed, Chromium and WebKit, on his PC and on GitHub.
 - `changeswin.spec.ts`: 2 of 56 fail on his PC ("dragged to its smallest"), on `main`'s code too; all pass on GitHub.
-- GitHub's full check of `5e9babf3d7`: green, 10:07.
+- `e2e/changes-list-resize.spec.ts`: 11 passed, his PC.
+- GitHub's full check of `5e9babf3d7`: green, 10:07. Of `3a59abe071`, the second redesign: green at 11:41 on its second go (run 52669492716): the first failed one Leave War test of 2,000, `doubletap-windows` "the event window's Save, and then its Delete", known as unsteady; that part alone was run again, nothing changed, and passed. The message is on its backlog line.
 - Build, `lint:changed`, `rulecheck`: green.
 
 ## Errors
-None in the first walk.
+None in either walk.
 
 ## What was not walked, and why
-- A real iPhone (its flick, its bounce): no machine.
+- A real iPhone (its flick, its bounce; Undo tapped while the list still glides): no machine.
+- The corner dragged in WebKit on a computer: the test could not take hold of it.
+- "To go out" on Week, a day published under it: by the host after the read, in Chromium only (WebKit's window could not be made small enough to scroll).
 - A second person's change arriving while the list is read: nobody can do it in the app today.
