@@ -11710,7 +11710,7 @@ screen:
   header's saved/saving indicator is the storage seam's), and so does a MOVED
   BALL (its position is written on the drop); ✓ Save changes appears only
   while a STRUCTURE edit (an added/removed event, a changed prerequisite, a
-  drawn line, a font, the JSON editor, undo) is unsaved, and writes it to the
+  drawn line, a font, undo) is unsaved, and writes it to the
   store — never a file. The
   File menu is TWO one-way moves (owner: "is it possible to just have 1
   button?"): ⇪ Import (reads what the file holds — charts go in chart by
@@ -11753,7 +11753,7 @@ screen:
   (`#trUndoBtn` / `#trRedoBtn`, `.sm.icon`, right after ⓘ) left the edit
   strip; ONE history holds two kinds of step (`core.js`, the undo section):
   a **chart step** (events, prerequisites, drawn lines, arrows, fonts, a moved
-  ball, the JSON editor, Reset layout — restoring one lights ✓ Save changes
+  ball, Reset layout — restoring one lights ✓ Save changes
   and writes the positions, as the edit did) and a **mark step** — one
   student's grade, failure count or a date box (Last Flown ×2, down days,
   upchit *[the down days and Upchit boxes went 18 Oct 26 — D1002; the course start, D1003, is a mark step]*), marks AND dates snapshotted together because a flight graded done

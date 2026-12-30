@@ -299,9 +299,12 @@ export function openLayout(layout) {
    failure). So each is READ through its own function here, wherever core.js takes one from the store to use it: what
    cannot be read counts as none. A sound record comes back as the very one given. The store is not written by reading;
    it takes the record as read the next time that student's record is written. Export reads the store itself. */
-const FAILS_MOST = 99;   /* nobody fails one event a hundred times */
+export const FAILS_MOST = 99;   /* nobody fails one event a hundred times; the + stops there too (core.js popFail) */
 const readDay = v => (isText(v) ? v : null);
 const readValue = v => (isPlainValue(v) ? v : null);
+/* a grade is looked up in tables of the app's own, where a word of the browser's finds the browser's own entry: Show All
+   drew nothing for that student, and took his marking window with it. Such a word was never a grade. */
+const readGrade = g => (typeof g === 'string' && g in Object.prototype ? null : readValue(g));
 const readCount = f => (Number.isInteger(f) && f >= 0 && f <= FAILS_MOST ? f : isPlainValue(f) ? Math.min(FAILS_MOST, Math.max(0, Math.floor(Number(f)) || 0)) : 0);
 /* a record with each value read by its own reader (`by`; any other, readValue); an unread one is null */
 function readRecord(r, by) {
@@ -313,7 +316,7 @@ function readMark(m) {
   const f = readCount(m.f);
   /* a failure with no day recorded is nothing on purpose (D371), so a day that is none reads as that, in its place */
   const readDays = l => (!Array.isArray(l) ? null : l.length <= f && l.every(d => d == null || isText(d)) ? l : l.slice(0, f).map(readDay));
-  return readRecord(m, { f: readCount, fd: readDays, d: readDay });
+  return readRecord(m, { g: readGrade, f: readCount, fd: readDays, d: readDay });
 }
 /* { code: mark }; a mark that is no record is left out, or that event could never be graded for him */
 export function readMarks(marks) {

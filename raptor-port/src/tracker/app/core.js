@@ -4804,7 +4804,9 @@ export async function addModule(type) {
     return;
   }
   pushUndo();
-  const maxSeq = SYL.reduce((m, e) => Math.max(m, e.seq || 0), 0);
+  /* last on the chart, whatever a file left of the others' order numbers: one with none stands by its row (eventOrder.js),
+     and one that is no number made the new one's no number either, stored as nothing (D4822: a new event goes last) */
+  const maxSeq = SYL.reduce((m, e) => (Number.isFinite(e.seq) ? Math.max(m, e.seq) : m), SYL.length - 1);
   SYL.push({ id, type, seq: maxSeq + 1, prereqs: [], phase: 'Custom' });
   indexEvents();
   const board = document.getElementById('board');
@@ -4941,7 +4943,8 @@ export async function saveEdit(vals) {
   const ev = byid[editId]; if (!ev) { closeEdit(); return null; }
   /* --- validate the prereq links before touching anything --- */
   const list = linksTyped(vals.links, ev);
-  const bad = list.filter(p => !byid[p]);
+  /* (one the event has already may name an event a file left out: it was not typed here, and his other words are saved) */
+  const had = new Set(ev.prereqs || []), bad = list.filter(p => !byid[p] && !had.has(p));
   if (bad.length) return 'No such event: ' + bad.join(', ');
   if (list.includes(ev.id)) return 'An event cannot be its own prerequisite.';
   /* cycle guard: with the new links applied, ev must not reach itself */
@@ -5012,6 +5015,9 @@ export function nextOfCat(s, pred) {
 }
 export function stats(s) {
   const r = { buckets: {}, totDone: 0, totAct: 0 };
+  /* the total is every event on the chart, not the five rows' sum: one whose type is none of theirs (a file's) is on no
+     row, and the course read 100% complete with it still to do */
+  SYL.forEach(e => { const g = gradeOf(s, e.id); if (g === 'na') return; r.totAct++; if (DONE.has(g)) r.totDone++; });
   BUCKETS.forEach(b => {
     let total = 0, done = 0, na = 0;
     SYL.filter(e => b.types.includes(e.type)).forEach(e => {
@@ -5019,7 +5025,6 @@ export function stats(s) {
       if (g === 'na') { na++; return; } total++; if (DONE.has(g)) done++;
     });
     r.buckets[b.key] = { label: b.label, total, done, na, pct: total ? done / total : 0 };
-    r.totDone += done; r.totAct += total;
   });
   r.totPct = r.totAct ? r.totDone / r.totAct : 0;
   r.remaining = r.totAct - r.totDone;
@@ -5627,6 +5632,8 @@ export async function popGrade(v) {
 }
 export async function popFail(delta) {
   const s = active; const popId = pop && pop.id; if (!popId || !s) return;
+  /* the most a record is read with (fileFormat.js readCount): one more would show until the next opening and then be gone */
+  if (delta > 0 && failOf(s, popId) >= FMT.FAILS_MOST) return;
   marks[s] = marks[s] || {};
   const m = marks[s][popId] = marks[s][popId] || { g: 0, f: 0 };
   /* Not applicable means it never has to be flown, so it cannot be failed.

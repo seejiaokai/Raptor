@@ -58,13 +58,14 @@ const said = o => Object.fromEntries(Object.entries(o).filter(([f, v]) => !DETAI
 
 /* Merge an incoming block into a chart's own, field by field: the incoming
    edits win where they speak, every other typed detail on the chart stays
-   (D122: an import never wipes an event's typed details). */
+   (D122: an import never wipes an event's typed details). A record under half a character is left out: no event can be
+   called so (fileFormat.js isCode), the store has no address for it, and the whole save fell, the good ones beside it too. */
 export function mergeBlock(mine, incoming, shippedOf) {
   /* a copy, never the chart's own block: every caller hands in plain JSON (stored details, or diffDetails' strings) */
   const out = structuredClone(isObj(mine) ? mine : {});
   if (isObj(incoming)) {
     for (const id of Object.keys(incoming)) {
-      if (!isObj(incoming[id])) continue;
+      if (!isObj(incoming[id]) || /[\ud800-\udfff]/u.test(id)) continue;
       out[id] = Object.assign({}, out[id] || {}, said(incoming[id]));
     }
   }

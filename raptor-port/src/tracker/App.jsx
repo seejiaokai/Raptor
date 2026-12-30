@@ -274,14 +274,14 @@ export default function App({ active = true, locked = false }) {
           <SideZoomCtl zoom={sideZoom} setZoom={setSideZoom} />
         </div>
       </div>
-      <ChartNet at={core.getVersion()}>
-        <Pop />
-        <ShowAllPanel />
-        <InfoModal />
-      </ChartNet>
+      {/* a net each, so one that cannot be drawn does not take the others; shut only where it is open, or a part that failed
+          when shut would be shut again without end */}
+      <ChartNet at={core.getVersion()} shut={() => core.pop && core.closePop()}><Pop /></ChartNet>
+      <ChartNet at={core.getVersion()} shut={() => core.showAllOpen && core.closeShowAll()}><ShowAllPanel /></ChartNet>
+      <ChartNet at={core.getVersion()} shut={() => core.infoId != null && core.closeInfo()}><InfoModal /></ChartNet>
       <OrdModal />
       <CopyModal />
-      <ChartNet at={core.getVersion()}><EditModal /></ChartNet>
+      <ChartNet at={core.getVersion()} shut={() => core.editId != null && core.closeEdit()}><EditModal /></ChartNet>
       <DlgModal />
     </div>
   );

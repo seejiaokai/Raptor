@@ -48,10 +48,12 @@ describe('Tracker write() — marks record round-trips into the live let', () =>
 describe('Tracker write() and restore() — a student\'s records are read, never trusted', () => {
   it('a count no one could reach, days, pace and lulls that are none: each read as it can be, put back or rolled back', () => {
     const C = core as any, c = C.course, syl = C.curSylId(), s = C.active, bad = { toString: 1, valueOf: 1 }, store = C.trkStore
-    const at: [string, string, unknown][] = [['trk.marks', `v3:${c}:${syl}:m:${s}`, { 'ST-01': { g: 0, f: 2000 }, 'ST-02': 'x' }], ['trk.dates', `v3:${c}:${syl}:d:${s}`, { lastSyll: bad, lastCurr: bad }]]
+    const at: [string, string, unknown][] = [['trk.marks', `v3:${c}:${syl}:m:${s}`, { 'ST-01': { g: 0, f: 2000 }, 'ST-02': 'x' }], ['trk.dates', `v3:${c}:${syl}:d:${s}`, { lastSyll: bad, lastCurr: bad }],
+      ['trk.pace', `v3:${c}:pace:${s}`, { epw: bad, target: bad, courseStart: 5 }], ['trk.lulls', `v3:${c}:lulls:${s}`, { a: 1 }]]
     const asRead = (what: string) => {
       expect(C.marks[s], what).toEqual({ 'ST-01': { g: 0, f: 99 } })
       expect([C.dates[s].lastSyll, C.dates[s].lastCurr], what).toEqual([null, null])
+      expect([C.pace[s].epw, C.pace[s].target, C.pace[s].courseStart], what + ': pace').toEqual([null, null, null]); expect(C.lulls[s], what + ': lulls').toEqual([])
     }
     expect(isOk(restore(at.map(([collection, id, v]) => ({ collection, id, value: JSON.stringify(v), op: 'put' }) as RecordEntry)))).toBe(true)
     asRead('put back'); const snap = store.capture()

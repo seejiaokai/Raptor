@@ -346,7 +346,7 @@ button.datebox.trpopdate.is-notyet .datebox-txt{color:var(--muted)}
 .saedit-btns button:first-child{margin-right:auto}
 @media(max-width:560px){.saedit{grid-template-columns:1fr}}
 #infoModal .field label{min-width:96px}
-/* five short fields — the generic 300px .modal textarea is for the raw-JSON editor */
+/* five short fields: the generic .modal textarea is 300px tall, a size only the window of code that is gone needed (D4822) */
 #infoModal textarea{width:100%;height:52px;min-height:34px;resize:vertical;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px;font:inherit}
 /* touch-action:pan-x pan-y — a finger scrolls the chart by the phone's own scrolling, at its own frame rate, with its own glide,
    bounce and touch-to-stop (D992, replacing the app's own glide of D985–D989, held near 60 frames on an iPhone); the
