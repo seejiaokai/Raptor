@@ -5,7 +5,7 @@ path), Astra 2 (the sender), a fresh Opus (security, then the whole), Astra and 
 a failing test before its fix. High risk: the next round's readers get only the fixes: two Astras, and the Opus, since a
 refusal and what goes public are touched.
 
-## Taken, to fix
+## Taken: 1 to 11 fixed on 31 Dec, each with its failing test first
 1. **(Astra 1 C, Astra 2 C)** A copy that names its host is sent away for break lists and full checks too, by its own `master`. In `door`: a copy's settings count for chosen unit test files alone (route `send`); any other kind keeps `{ run: true, why: 'copy' }`.
 2. **(Astra 1 B)** After NO RESULT for a copy, the way back does not say which folder: run in the chat's own, it tests other code. `say.oneHere` takes the folder and both forms open with it; the sender gives the copy's `raptor-port`, the door its own folder's.
 3. **(Astra 1 E)** A wait given up offers a public send even with `PC_ONE_FILE=private`. The word goes to `say.gaveUp`; with any word, and for a part of a file, no send is offered.
@@ -21,10 +21,13 @@ refusal and what goes public are touched.
 ## The guides (Astra), all taken, to write
 A. Before a send, check every changed and new code file for private matter; the real send publishes without waiting; a long difference is shown by the command it names. B. A file listed as left out or ignored that a test needs: run it from the copy on the PC. C. The three skills say "unit test files"; browser and Node tests keep their own routes. D. "One short file at a time" (AGENTS, codex-guide, shipping-steps): run one here only when it is the only one needed for this version; the whole group goes to the host. E. "One send" unless the sender says to split. F. The send example without `cd … &&`: the sender's whole path. G. Old words left: `shipping.md` §The loop and `shipping-steps.md` ("green locally", "one alone on the PC"), `bug-check-order.md` ("the touched tests on his PC"), `SUPERPOWERS-VENDORED.md`. H. "Two full checks" is any two unfinished runs of `deploy.yml`, quick and queued ones too.
 
+## The guides (a fresh Opus), all taken, to write with Astra's
+A. `shipping-steps.md`: "If anything in it must stay private, send nothing: run the files one at a time on the PC, a slow one with `PC_ONE_FILE=private`." B. **The tidy of 31 Dec weakened D4402** (`how-we-work-when-needed.md` §Walks and his PC, the one door's line): put back "When another chat holds his PC, the guard's refusal and the PC status point at once to Claude's cloud or GitHub, by the rules here for walks, scripts and tests, wherever one can take the job. No chat waits over 5 minutes (a finished desktop walk script, about 2½); it then goes there, or does other work and asks again;". Every other rule and number there stands. C. AGENTS, codex-guide, shipping-steps: "runs a single short test file here; several on one version, a slow one or a heavy check it names in its report". D. `SUPERPOWERS-VENDORED.md`, change 12, would bring the old rule back at a refresh: the D4851 wording, all four skill files named. E. A copy: every changed file is named, the difference printed or, if long, a `git show` line; a new file that is not code is never sent, `git add` or not, and is named as left out. F. "Reads every answer before it signs" has no method: a report naming unsent tests is unsigned until that same session has read the answers; give the tested `codex exec resume` command or say so. G. The skills: the order gives the chat's number and checkout; a helper that cannot push lists the files for its host. H. `gatelock.mjs`, `NO_ACCESS` and `ELSEWHERE`: "one at a time (each is a small job)" and "a unit test file" become a SHORT one.
+
 The first full check's one red test, the Holidays form's scroll bar at five widths (`e2e/leavewar.spec.ts`), is not this change's: chat 675 split it on `main` the same night.
 
 ## Not taken
 - **(Astra 2 D)** A place found free by the look that ends the five minutes is used, a second or so late. No harm: the place is free, and the wait is bounded.
 
 ## Still to come in
-The Opus's security read; the Opus's guide read, with the tidy of §Walks and his PC.
+The Opus's security read (`opus-code`).
