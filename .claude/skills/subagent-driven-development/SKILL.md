@@ -185,7 +185,7 @@ for the detail and the jobs that keep their own readers. In short:
   Opus's to write, and a fresh Opus checks it before it is recorded (D4349).
 - **The Fable step** (when it is due is set in **4. The fix loop** and nowhere else): a fresh Fable finds the cause
   and redesigns, and a fresh Opus builds it (D4340). Step 1 there says when a fresh Opus and a fresh Astra take the
-  Fable's place (D4597).
+  Fable's place (D4597), or, on the trial of ten bugs, a fresh Astra alone (D4870).
 - **A task review during the build, and its re-reviews:** a fresh Opus that did not write the code (the agent's reading).
 - **The final whole-branch review, and the re-review of its fixes:** this is the job's code read, so the number of
   readers and who they are follow the job's risk (D4341).
@@ -366,8 +366,8 @@ other part of this guide points here.
 | `fix sent` | The verdict. Addressed: `closed`. Still there: `Fable due` |
 | `Fable due` (fix failed, or design called wrong) | The Fable step (D4340). At the builder's dispatch: `redesign sent` |
 | `redesign sent` | The verdict. Addressed: `closed`. Still there: `pair due` |
-| `pair due` (a Fable's redesign failed) | The Fable step with the pair in the Fable's place (D4597). At the builder's dispatch: `pair sent` |
-| `pair sent` | The verdict. Addressed: `closed`. Still there: `with human`: stop, and say what was tried |
+| `pair due` (a Fable's redesign failed) | The Fable step with the pair in the Fable's place (D4597), or, on the trial, Astra alone (D4870: **The trial**, below). At the builder's dispatch: `pair sent` |
+| `pair sent` | The verdict. Addressed: `closed`. Still there: `with human`: stop, and say what was tried, what keeps defeating it and what you recommend (D4870) |
 | `ruling due` (no fault found, or rounds used) | Your ruling, and no more building: `closed` or `with human` |
 | `with human` | Wait for their answer, dispatching nothing else in that task or review; it gives the next mark |
 | `closed` (addressed, or parked with a ruling) | None |
@@ -383,7 +383,7 @@ the whole ledger, other tasks included. A closed finding that comes back is
 entered as a new finding of the task in hand, its line naming the one it
 continues. Take the first that fits:
 
-1. it has a `pair sent` line: `with human`;
+1. it has a `pair sent` line, or a trial design refused twice: `with human`;
 2. it has a `redesign sent` line: `pair due`;
 3. it has a `fix sent` line, or fixing it was a task's own job: `Fable due` (a
    fault that comes back later is a fix that failed: the agent's reading of D4340);
@@ -411,7 +411,7 @@ moves the fault instead of curing it.
 1. Dispatch a fresh Fable (or, where the same fault is still there or has come
    back after a Fable's redesign, the pair: a fresh Opus and a fresh Astra, both on extra
    thinking and blind to each other, neither having built or read this piece,
-   D4597) with the brief path, the report-file path, the failed
+   D4597; for a bug in the trial of ten, **The trial**, below, instead of the pair) with the brief path, the report-file path, the failed
    fix's diff if there is one (for the pair, the Fable's failed redesign too) and the finding lines: at high thinking, after one
    failed fix too (the agent's reading); extra when a reader called the design
    wrong, the job is very hard and high-risk, the last Fable's work came back thin
@@ -430,6 +430,22 @@ moves the fault instead of curing it.
    report-file path. It also makes the first fix of any `fix due` finding, since
    a redesign often replaces the code the breakage sits in.
 
+**The trial of ten bugs (D4870).** Open `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md` before the first
+fix of any bug. While it runs:
+- Before you dispatch any bug fix (a task whose own job is a fix, a finding's one fix, the build of a redesign), do the
+  page's step 1. The brief carries the nearby cases. The builder writes their tests first, and keeps those already written.
+- When a finding is first marked `Fable due`, enter the bug in `OUTSTANDING.md` [FAILED-FIX-TRIAL], unless ten are
+  entered already (the agent's reading), and write `trial <n>` on its line.
+- At `pair due`, a bug with a trial number takes the page's step 3 in place of the pair, and gets the pair's hand-over.
+  The mark stays `pair due` until the builder is dispatched. In the same message as each action, add a `pair due` line
+  saying what is done, the file it is saved in and the one next action: the Opus's list of how a cure could fail, saved
+  before it sees a design; Astra sent; design 1 (or 2) back, not yet checked; design 1 refused, the evidence, back to
+  Astra with it; design accepted. Only an accepted design goes on to the Fable step's steps 2 and 3, then `pair sent`.
+  Refused a second time, it counts as a failed redesign, one of Astra's first three only if Astra made it: `with human`.
+  Astra unable to run, at either design: a fresh Opus, not the one checking, takes its place in all of this, and the
+  `pair due` line says so (the agent's readings). Astra finds no fault: `ruling due` if the
+  Opus agrees; if not, that is a refusal (the agent's reading).
+
 **The verdict.** Name the covering test files in the fix message; a one-line fix
 does not need the whole suite. The builder appends its fix report (those tests,
 the command, the output) to the same report file. Then one of:
@@ -442,8 +458,8 @@ the command, the output) to the same report file. Then one of:
   the `sent` findings, the brief, the report file and the printed diff path. It
   verdicts each ADDRESSED or NOT ADDRESSED and flags new breakage in the fix diff
   only; out-of-scope observations become deferred minors.
-- **Unmarked task: the fault's own test** in that fix report, failing before and
-  passing after, read by you. No re-review (the agent's reading of D4082).
+- **Unmarked task: the fault's own test and its nearby cases' tests** in that fix report, the
+  fault's failing before and all of them passing after, read by you. No re-review (the agent's reading of D4082).
 - **A builder's BLOCKED saying its fix failed, or a test or the walk still showing
   the fault,** is already the verdict for the findings it names: still there. The
   others get theirs as above. A builder that made no fix keeps the mark `sent`:
