@@ -433,7 +433,7 @@ function heldByOther(lock, why = 'no-route', kind = 'node tests x') {
 }
 const later = (args, opts = {}) => new Promise(res => {
   let all = ''
-  const p = cp.spawn(process.execPath, args, { cwd: PORT, env: process.env, windowsHide: true, ...opts })
+  const p = cp.spawn(process.execPath, args, { cwd: PORT, windowsHide: true, ...opts, env: { ...(opts.env ?? process.env), ...opts.cwd && { PC_DOOR_FROM: opts.cwd } } })
   p.stdout.on('data', d => { all += d }); p.stderr.on('data', d => { all += d }); p.on('close', status => res({ status, all }))
 })
 const VITEST = join(PORT, 'node_modules/vitest/vitest.mjs'), GATELOCK = join(PORT, 'scripts/gatelock.mjs')
