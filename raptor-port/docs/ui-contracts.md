@@ -1516,8 +1516,15 @@ history).
   till date, and a man's initials, flight or remarks on Quals; anything else with no line, or more than one kind in one step,
   under "Affects schedule" (`state/changelines.ts linelessKind`).
   **Another list starts at its top** (25 Dec 26): a new day or week, tab, view or grouping shows its first line, however far the
-  last was scrolled. The same list keeps its place while it updates under the reader, and behind the phone's slim bar
-  (`ChangesWindow.tsx useListPlace`; pinned by `e2e/changeswin.spec.ts`).
+  last was scrolled. Behind the phone's slim bar the same list keeps its scroll (`ChangesWindow.tsx ListBox`; pinned by
+  `e2e/changeswin.spec.ts`).
+  **The same list, drawn again under a reader, keeps the lines he is reading** (`[CHANGES-LIST-JUMPS]`, 30 Dec 26): the first line
+  in sight whose item did not itself move stays where it stood on the screen, whatever came in, went or moved above it. An item
+  moves when its newest change is another now (`data-last` on its group) and it passed one that stayed: so a line just changed goes
+  to the top and is never followed there. At the very top (less than 12 px from it) nothing is held and the newest shows; how far the list is scrolled is asked of the box itself at each redraw, never of a copy; a heading folded or opened stays
+  under the pointer; "To go out" is one string written anew, so its lines are known by their words and the first in sight that did not itself change stays. The browser's own scroll anchoring stays on, so the line stays while the window is sized or a
+  phone turned; as it follows a line that moved, each redraw corrects what is left over, measured from the list's own top. Pinned, in
+  Chromium at a desktop's size and in WebKit at a phone's, by `e2e/changes-list-place.spec.ts` and `e2e/changes-list-resize.spec.ts`.
   **The keys never fall out of it:** a control that greys or goes with its own press (a day's button on
   "To go out", Hide and Show) leaves them on the tab that is on, or on the phone bar's one button. On the Scheduler Board Tab
   goes into the window from the button that opened it (below, the paragraph on the board's small menus by the keys).
