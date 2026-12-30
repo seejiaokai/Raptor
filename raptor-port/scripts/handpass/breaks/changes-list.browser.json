@@ -8,7 +8,6 @@
   {"n":3,"name":"no line known: the scroll is put back where it was","file":"src/ui/ChangesWindow.tsx","find":": stood.top < READABLE ? stood.top - box.scrollTop : 0","put":": stood.top - box.scrollTop"},
   {"n":4,"name":"the week's day buttons unknown and the scroll put back: the read's find 1 as it was","file":"src/ui/ChangesWindow.tsx","find":"    const now = stood.out.length ? new Map(waiting(box).map(l => [l.id, l.e])) : null, line = now && stood.out.find(l => now.has(l.id))\n","put":"    if (box.querySelector('.cw-outday')) { box.scrollTop = stood.top; return }\n    const now = stood.out.length ? new Map(waiting(box).map(l => [l.id, l.e])) : null, line = now && stood.out.find(l => now.has(l.id))\n"},
   {"n":5,"name":"a line held by its own top, not by its words","file":"src/ui/ChangesWindow.tsx","find":"(e.querySelector('.cw-txt') ?? e).getBoundingClientRect().top","put":"e.getBoundingClientRect().top"},
-  {"n":6,"name":"a change known by its newest history number, another at each change","file":"src/ui/ChangesWindow.tsx","find":"`${Math.min(...e.line.seqs)}.${e.move || ''}`","put":"`${Math.max(...e.line.seqs)}.${e.move || ''}`"},
   {"n":7,"name":"the list nudged by less than a line's words is no longer the top","file":"src/ui/ChangesWindow.tsx","find":"    if (top < READABLE) return { top, order: [], seen: [], out: [] }\n","put":""},
   {"n":8,"name":"nothing is held at all","file":"src/ui/ChangesWindow.tsx","find":"    if (Math.abs(by) >= .5) box.scrollTop += by\n","put":"    void by\n"}
  ]

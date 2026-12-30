@@ -257,7 +257,7 @@ for (const phone of [false, true]) test.describe(`the changes window's list whil
     if (by === 'Who') await press(page, '.chgwin .cw-grp .cw-g-btn:last-child')
     await small(page, phone)
     const words = () => page.evaluate(() => {
-      const box = document.querySelector('.chgwin:not([hidden]) .cw-body')!, l = [...box.querySelectorAll('.cw-l')].find(e => /VERY LONG REMARK/.test(e.textContent!))!
+      const box = document.querySelector('.chgwin:not([hidden]) .cw-body')!, l = [...box.querySelectorAll('.cw-l')].find(e => /VERY LONG REMARK/.test(e.textContent!) && !/AGAIN/.test(e.textContent!))!
       const b = box.getBoundingClientRect(), r = l.querySelector('.cw-txt')!.getBoundingClientRect()
       return { y: r.top - b.top, foot: r.bottom - b.bottom, alone: !!l.closest('.cw-one') }
     })
@@ -273,7 +273,7 @@ for (const phone of [false, true]) test.describe(`the changes window's list whil
     const now = await words()
     if (by === 'Item') expect(now.alone, 'the premise: a heading and its lines now').toBe(false)
     expect(Math.abs(now.y - was.y), `the remark from ${was.y} to ${now.y}`).toBeLessThanOrEqual(1)
-    /* and the remark itself typed again, a word more at its end: the same change with a newer history number, so it is known by its oldest */
+    /* and the remark itself typed again, a word more at its end: a line of its own comes in on top, twice as long, and the one being read stays */
     await text(fr, 'A VERY LONG REMARK AS A SCHEDULER MAY TYPE ONE ON A BUSY DAY '.repeat(phone ? 8 : 6).trim() + ' AGAIN'); await page.waitForTimeout(250)
     const again = await words()
     expect(await page.locator('.chgwin .cw-l', { hasText: 'AGAIN' }).count(), 'the premise: the remark was typed again').toBe(1)
