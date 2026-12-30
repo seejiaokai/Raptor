@@ -43,6 +43,25 @@ describe('Tracker write() — marks record round-trips into the live let', () =>
   })
 })
 
+/* the road back from memory (core.js trkLoadStudentsFromMem: a record put back, a save refused and rolled back) reads a
+   student's records as the opening does ([TRK-EVENTS-LIST-UNCHECKED]) */
+describe('Tracker write() and restore() — a student\'s records are read, never trusted', () => {
+  it('a count no one could reach, days, pace and lulls that are none: each read as it can be, put back or rolled back', () => {
+    const C = core as any, c = C.course, syl = C.curSylId(), s = C.active, bad = { toString: 1, valueOf: 1 }, store = C.trkStore
+    const at: [string, string, unknown][] = [['trk.marks', `v3:${c}:${syl}:m:${s}`, { 'ST-01': { g: 0, f: 2000 }, 'ST-02': 'x' }], ['trk.dates', `v3:${c}:${syl}:d:${s}`, { lastSyll: bad, lastCurr: bad }]]
+    const asRead = (what: string) => {
+      expect(C.marks[s], what).toEqual({ 'ST-01': { g: 0, f: 99 } })
+      expect([C.dates[s].lastSyll, C.dates[s].lastCurr], what).toEqual([null, null])
+    }
+    expect(isOk(restore(at.map(([collection, id, v]) => ({ collection, id, value: JSON.stringify(v), op: 'put' }) as RecordEntry)))).toBe(true)
+    asRead('put back'); const snap = store.capture()
+    expect(isOk(restore(at.map(([collection, id]) => ({ collection, id, op: 'delete' }) as RecordEntry)))).toBe(true)
+    expect(C.marks[s], 'the premise: taken away').toEqual({})
+    store.restore(snap); asRead('rolled back')
+    expect(isOk(restore(at.map(([collection, id]) => ({ collection, id, op: 'delete' }) as RecordEntry)))).toBe(true)
+  })
+})
+
 describe('Tracker capture/restore — selection + signature (R3-005/C9)', () => {
   it('restore() puts back the selection captured before a mutation', () => {
     const store = (core as any).trkStore

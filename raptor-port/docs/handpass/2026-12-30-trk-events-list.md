@@ -59,11 +59,11 @@ D4822 (the button and window go, Import made safe, the three costs), D122 (an im
 ## What the walks showed
 
 ## Tests and break tests
-**What stands:** `trk-students-file` (37), `trk-spoilt-engine-1` to `-4`, `trk-spoilt-app-1` to `-3` and `trk-spoilt-refused` (about 1,270 files, every value of a backup wrong in eight ways), `trk-no-edit-events` (5), `trk-chart-escapes` (5), `trk-any-name` (34), `trk-chart-net` (5), `trk-chart-sound` (52), `trk-events-list` (18), `trk-events-list-app` (1). The spoiling case was one eight-minute file; split 31 Dec, 45 tests before and the same 45 after, with a roll-call that every part has its file.
+**What stands:** `trk-students-file` (38), `trk-write-seam` (7), `trk-spoilt-engine-1` to `-4`, `trk-spoilt-app-1` to `-3` and `trk-spoilt-refused` (about 1,270 files, every value of a backup wrong in eight ways), `trk-no-edit-events` (5), `trk-chart-escapes` (5), `trk-any-name` (34), `trk-chart-net` (5), `trk-chart-sound` (52), `trk-events-list` (18), `trk-events-list-app` (1). The spoiling case was one eight-minute file; split 31 Dec, 45 tests before and the same 45 after, with a roll-call that every part has its file.
 
 **Same as the live app:** 33 fingerprints of the four shipped charts drawn, edited, saved, exported and brought back, on `main`'s engine and on this one, all the same (31 Dec).
 
-**Break tests:** `scripts/handpass/breaks/2026-12-30-trk-events-list.json`, 63 pieces, on GitHub's machines. 60 caught at once; 3 slipped through, each a gap in the tests and none in the app: the chart that borrows a shipped map (its turned test went in by a road that stores the places first) and, on Undo, a student's marks and last-flown days read again from memory (no test). A test mended, a test added; those three run again on GitHub: the run's result is the first thing to read (`gh run list --workflow breaks.yml --branch claude/trk-events-list-668`).
+**Break tests:** `scripts/handpass/breaks/2026-12-30-trk-events-list.json`, 63 pieces, on GitHub's machines. 60 caught at once. The other three were gaps in the tests, none in the app, and are caught now: a chart that borrows a shipped map (its turned test went in by a road that stores the places first; mended, caught on GitHub), and a student's marks and last-flown days read back from memory, when a save is refused and rolled back or a record is put back (no test; one added to `trk-write-seam`, caught on this PC).
 
 **Turned tests: what each expected, and expects now (D4503). His D4822 allows each; none was loosened.**
 | Test | Before | Now |

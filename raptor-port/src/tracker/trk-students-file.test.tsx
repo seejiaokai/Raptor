@@ -105,13 +105,12 @@ it('✓ Save changes after an event is deleted: the count stays read, and a last
   if (C.arrangeMode) await act(async () => { C.toggleArrange() })
 }, 60_000)
 
-/* Undo puts a student's records back from memory, by a road of its own (core.js trkLoadStudentsFromMem): what comes back is the
-   file's own record, for grading him had written it as read */
+/* grading him writes his record as read; Undo then takes the grade back, and the count must stay the one read */
 it('↶ Undo after a grade on a student a bad file spoiled: his records are read again, never trusted', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {}); loose.length = 0
   await app('hunter'); await goTracker(); keepClean()
   const before = page(), sid = C.roster[0].id, syl = C.curSylId(), f = await students(), cv = f.students.byCourse[C.course], [a, d] = C.SYL.map((e: any) => e.id)
-  cv.bySyllabus[syl].marks[sid] = { [a]: { g: 0, f: 2000 } }   /* (a grade with no text hung the test, not failed it, on the code without the reader) */
+  cv.bySyllabus[syl].marks[sid] = { [a]: { g: 0, f: 2000 } }
   cv.bySyllabus[syl].dates[sid] = { lastSyll: NO_TEXT, lastCurr: NO_TEXT }
   cv.lulls = { ...cv.lulls, [sid]: {} }; cv.pace = { ...cv.pace, [sid]: { epw: NO_TEXT, target: NO_TEXT } }
   await bringIn(f); await act(async () => { C.setActive(sid) }); await settle()
