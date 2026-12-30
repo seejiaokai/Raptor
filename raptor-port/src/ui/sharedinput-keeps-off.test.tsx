@@ -4,6 +4,7 @@
    10 — one "Save" that takes two or more off asks first; 10b — so does one the "Several people" switch dropped, never one unpicked by
    hand; 10a — "Keep them" picks them again, saves nothing, and says so where the window does not show it. A press off the card or
    Escape leaves his picks (D3225). The words' whole table: takeoff-model.test.ts. The card's place on a real screen: e2e. */
+import './escape'
 import { act } from 'react'
 import { fireEvent } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -304,13 +305,15 @@ describe('the note after "Keep them" goes at his next press or key, whatever it 
       await finger('pointercancel', 116, 200); expect(up(), 'cancelled').toBeNull()
     } finally { doc.elementFromPoint = had }
   })
-  /* (that a held Enter saves at all is a fault of its own: [HELD-KEY-MOVES]) */
-  it('Enter held longer on "Keep them" presses "Save", which has the keys again: the note does not outlive the window', async () => {
+  it('D4761: Enter held longer on "Keep them" saves nothing, the window and the note stand; "Save" pressed afresh ends both', async () => {
     filed('ranger', [HEX, TALLY]); await open('hex'); await several(); await save()
     await act(async () => { fireEvent.keyDown(tid('inped-takeoff-no')!, { key: 'Enter' }); fireEvent.click(tid('inped-takeoff-no')!, { detail: 0 }) })
     expect([document.activeElement?.id, up()], 'the premise').toEqual(['inpEditSave', 'Tally is picked again.'])
-    await act(async () => { fireEvent.keyDown($('#inpEditSave')!, { key: 'Enter', repeat: true }); fireEvent.click($('#inpEditSave')!, { detail: 0 }) })
-    expect([win(), up()]).toEqual([null, null])
+    let pressed = true
+    await act(async () => { pressed = fireEvent.keyDown($('#inpEditSave')!, { key: 'Enter', repeat: true }) })
+    expect([pressed, !!win(), up()], 'held').toEqual([false, true, 'Tally is picked again.'])
+    await act(async () => { fireEvent.keyDown($('#inpEditSave')!, { key: 'Enter' }); fireEvent.click($('#inpEditSave')!, { detail: 0 }) })
+    expect([win(), up()], 'afresh').toEqual([null, null])
   })
 })
 
