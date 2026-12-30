@@ -897,7 +897,9 @@ new code"; the brief's "exact, step-by-step fix instructions" gains the proof an
 running chat told in one line (D4401).
 **See if it can be made:** a check that stops an Opus build order for a bug whose last fix failed, unless a Fable's or an Astra's design, or the Opus's standing in for Astra, is named in it (D4235).
 **The ten, each entered when it reaches Fable and filled as it closes** (chats run side by side: search every open branch for this item before giving a bug its number)**:** bug and chat · nearby cases listed and tested before the first fix · tries, who designed each · what came back, found by
-whom · Astra's allowance before and after. Count of ten: 0. Astra redesigns tried: 0, failed: 0 (two of the first three failed: tell him at once). After the ten: report, and he decides.
+whom · Astra's allowance before and after. Count of ten: 3 (1 is on `claude/event-save-foot-660`, 2 on `claude/suspicious-allen-32c8ab`). Astra redesigns tried: 0, failed: 0 (two of the first three failed: tell him at once). After the ten: report, and he decides.
+3. **Where an input's row stands on the Ground Programme** (chat 680, [ASTRA-LOOK-BACK-FAULTS], pull request 1088). Entered 31 Dec 26, 05:10, when a fresh Opus reading the plan for D4880 ("C") found a line standing elsewhere than the rule puts it in four places, and a name in a fifth (`D:/raptor-work/680/pub/plancheck-c-a5773d9d.md`); two scenario designers, blind, found two of them too. It has older redesigns, before the trial and by older rules (the names plan §12, 8 (iv)).
+   *Nearby cases before the fix:* 62 before the read; then 16 for a line dragged while the input is off, 10 of them failing, and the reader's five. *Tries:* (1) a fresh Fable, thinking extra, out since 31 Dec, 05:12. *What came back:* open. *Astra's allowance:* none spent on a redesign.
 
 ### [MODEL-MIX-SCORE] A running score of which model mix works best for each kind of job (his D4125, 15 Dec 26, chat 412) — OPEN
 
