@@ -296,6 +296,23 @@ Two fresh Opus, orders cleared first (V-fd45bfc5, V-5083c97a; their checkers men
 | 16.3 to 16.5 | ALL; a week not on screen; published, the OIL tracker beside his last word | desktop | PASS |
 | 16.6 | 34 orders of its own | 10 phone, the rest desktop | PASS |
 
+### D4863, "for others, not you": the walk of 31 Dec 26 (chat 684)
+**The sizing (D607), 31 Dec 26, by the host (Opus 5.6).**
+1. **Type:** F (words), D (a line told to several people, each by a test of his own), G (a saved line, Undo, publishing). High risk: it is saved, and it tells of OIL. New words, so walk, fix, then read (D4692).
+2. **What only a walk finds:** that each press of the board, the inputs window, the calendar's bar, OIL Earn, the sign-off box and the holiday's list reaches the bell with the ending; that it reads well on a phone beside the approved drawing; that what he reads agrees with what the published day credits. The tests hold the words by every state (`bell-for-others.test.ts` 94, the grid, the random saves); all 12 breaks of the new lines and all 9 left of D4769's were caught.
+3. **The ledger:** this job's own pairs: 23 to 46 minutes a walker, side by side; every find but one came from the second walker's own orders.
+4. **The walk chosen:** two fresh Opus on his PC (D4365), both sizes: 17 signs off, 17 rows; 18 breaks it and checks what was saved, 13 rows and thirty orders of its own. No size beyond the required two: nothing is laid out anew, a line of the list grows by five words.
+   Carried by tests, each with what it proves: the ending never lost to "and 1 more change" (`bell-for-others.test.ts`, "the count hides neither the ending…"); a cancel and a mark coming off in one save, which no press does ("two of them come off in one save"); the kinds not walked, Training, Appointment, Event, CSE, Attach (one question for all, `oilAsks`; a Duty, an Other and a Meeting are walked); a line saved before this build ("a line saved before reads as it did").
+5. **After it:** the ledger's row.
+
+**The build:** frozen from 3280362568 (`main` in, no app file on both sides), `D:/raptor-work/684/build`, port 4601. **The host's own press first**, the walkers' kit `D:/raptor-work/684/walks/host17.mjs`: the cancel off (both sizes, read again after a reload), the move with its Yes (phone), a published Saturday (desktop: Hex credited, Ranger not): all as D4863 says; the two lines held beside drawings 1 and 6, the same words and wrapping (`684/walk-host/beside.png`).
+
+**The scenarios:** two lists, each designer blind to the other: `D:/raptor-work/684/reports/scen-opus.md` (12), `scen-astra.md` (9); their brief `684/orders/scen.md`; joined by the host, `684/orders/joined.md`. Neither met a fault in the app. Set aside: none; what a list asked and no row walks stands under 4.
+
+**The builder's noted gaps** (`684/reports/build.md`): one hand-made command that takes off the cancel and the mark and answers Yes tells the filer nothing of the mark: no press makes it (each comes off by its own button), so no row.
+
+**The lessons of §7.11, against these rows:** 1: 17.1 to 17.12 and the grid. 3, 22, 27, 30: the picture after each press. 8: 17.1 to 17.8 beside their drawings. 23, 28: 17.0, 17.16. 23b, 33: every line read as its reader, 17.0, 17.15. 25: 17.8, 17.13, 18.9, 18.10. 32: the plan's readings 1 to 7, each with a row that shows it (17.7 and 18.10; 18.6; 18.12; 18.4; 17.15; a test, "taken off by that save, nobody standing for the rest"; 18.1), to be told to him with the build. 37: each line beside the drawing's words. 42, 53, 62: 18.2, 18.8. 44: the turned expectations, listed in `build.md`. 55: 18.6, 18.13 (the question left, then answered). 59, 61: the roll-call is every door that writes an input: 17.0 to 17.16 and 18.10, 18.13. 63: what is saved, read after each save. 65: 18.8, a part taken away and given back. 68: 18.8, two of one name. 69: 17.16, 18.12. Cannot apply, nothing of the kind changed: 2, 7, 13, 20, 21, 26, 35, 45, 49, 51, 52 (a gesture, a scroll or a hold); 4, 12, 14, 16, 19, 36, 56, 57, 60, 64 (a window, a box or a form); 5, 6, 9, 10, 11, 15, 17, 18, 24, 31, 34, 38, 39, 40, 41, 46, 47 (a pinned, fitted, measured or printed part); 29, 48 (today's date); 43, 50, 54, 58, 66, 67 (a guard, a right, a timed test or a button left waiting).
+
 ## Carried by a test
 
 | Case | Test | What it proves |
