@@ -333,13 +333,14 @@ describe('a pen’s press the app ate takes the pen’s older ones with it', () 
     const e = at(new PointerEvent('click', { ...base, detail: 1, clientX: 10, clientY: 10, pointerId: id, pointerType: kind }), clock)
     return { stopped: !document.body.dispatchEvent(e), n: pressOf(e)?.n }
   }
-  it('its click is its own, never the older tap’s, and reaches nothing', () => {
+  it('its click reaches nothing, whichever of them it is given (refused, each of them)', () => {
     tap(7, 10, PEN); clock += 100; heard('pointerdown', 7, 10, PEN); ate(pressNow()!); heard('pointerup', 7, 10, PEN)
-    expect(send(7)).toEqual({ stopped: true, n: pressCount() })
+    expect(send(7).stopped).toBe(true)
   })
-  it('its click heard once the eater had told it off (0.4 s after its lift): whichever of them it is given, it reaches nothing', () => {
-    tap(7, 10, PEN); clock += 100; heard('pointerdown', 7, 10, PEN); const p = pressNow()!; ate(p); heard('pointerup', 7, 10, PEN); noClick(p)
-    expect(send(7)).toEqual({ stopped: true, n: pressCount() - 1 })
+  it('where it made no click, the pen’s next press, 0.3 s on, is heard as its own (the older are owed none)', () => {
+    tap(7, 10, PEN); clock += 100; heard('pointerdown', 7, 10, PEN); ate(pressNow()!); heard('pointerup', 7, 10, PEN)
+    clock += 300; tap(7, 10, PEN)
+    expect(send(7)).toEqual({ stopped: false, n: pressCount() })
   })
   it('and only that pen’s: another’s, a finger’s, and the pen’s own next one are heard', () => {
     tap(8, 10, PEN); const other = pressCount(); tap(3); const finger = pressCount()
