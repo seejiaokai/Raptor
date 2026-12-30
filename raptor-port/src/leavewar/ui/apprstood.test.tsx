@@ -419,6 +419,20 @@ describe('"Approve all" asking stops asking at a press anywhere else', () => {
     key(document.body, 'Tab'); key(document.body, 'Escape', { repeat: true }); expect(asks()).toBe(true)
     go(1000); tap(all(), t, 500); expect(lines()).toHaveLength(0)
   })
+  /* A KEY THE GUARD REFUSES MAKES NO CLICK, and the question was taken back only at a click (31 Dec 26, two readers): Enter on a waiting line's dates, and one Enter on
+     "Approve all" later approved everything */
+  const dates = () => within(lines()[0]!).getByTestId('appr-dates')
+  for (const k of ['Enter', ' ']) it(`${k === ' ' ? 'Space' : k} on a line's dates that ignore it, for the line has not stood: it asks no more, and one press on it later only asks again`, () => {
+    open(); go(100); const was = now(); tap(all(), t, 500); expect(asks()).toBe(true); go(100)
+    expect(key(dates(), k), 'the premise: refused, so the browser makes no click of it').toBe(false); expect([asks(), apprMode()]).toEqual([false, 'page'])
+    go(1000); if (key(all(), k)) keyClick(all()); expect([asks(), now()]).toEqual([true, was])
+  })
+  it('…but Tab, a held key\'s repeat on those dates and a second press on "Approve all" itself made too soon take nothing back: it still asks, and the next press approves', () => {
+    open(); go(100); tap(all(), t, 500); go(100)
+    key(document.body, 'Tab'); for (const k of ['Enter', ' ']) for (const on of [dates(), approve(0)]) expect(key(on, k, { repeat: true }), 'refused').toBe(false)
+    expect(asks()).toBe(true); expect(key(all(), 'Enter'), 'too soon').toBe(false); expect(asks()).toBe(true)
+    go(1000); if (key(all(), 'Enter')) keyClick(all()); expect(lines()).toHaveLength(0)
+  })
   it('asked by the keys with the calendar up it goes on asking, the calendar too', () => {
     open(); go(1000); tap(id('appr-pick'), t, 100); go(1000); if (key(all(), 'Enter')) keyClick(all()); go(1000)
     expect([asks(), !!maybe('appr-range')]).toEqual([true, true])

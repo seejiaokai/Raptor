@@ -202,11 +202,15 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       if (key && e.repeat && key.button.matches(controls + ', .appr-undo')) {
         key = was?.button === key.button ? was : { ...key, refused: true }
         stop(e)
-      } else if (key?.refused) stop(e)
+      } else if (key?.refused) {
+        stop(e)
+        /* (it makes no click, at which the question of "Approve all" would be taken back; a press too soon on that button itself takes nothing back) */
+        if (!e.repeat && !key.button.matches('.appr-all')) forgetNow()
+      }
       if (e.key === ' ') space = key
       else enter = key
     }
-    /* "Approve all" ASKING FORGETS IT AT A PRESS ANYWHERE ELSE (D4416), an ignored one's too, once that press has been judged and never as it lands: its words
+    /* "Approve all" ASKING FORGETS IT AT A PRESS ANYWHERE ELSE (D4416), an ignored one's too (a key's: `onKey`), once that press has been judged and never as it lands: its words
        going back may lay the chips anew, and the list moves. (A scroll, a touch the browser took, Tab and a held key's repeat are no press) */
     function click(e: MouseEvent) {
       judge(e)

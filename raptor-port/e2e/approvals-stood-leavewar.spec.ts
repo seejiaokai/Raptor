@@ -127,6 +127,17 @@ test('Approvals: "Approve all" asking, "Pick dates…" opened and closed: one mo
   if (!isPhone()) { await page.mouse.move(700, 600); await page.mouse.wheel(0, 40); await page.waitForTimeout(400); await expect(all).toHaveClass(/armed/) }
   await press(page, await middle(page, T('appr-approve-all'))); await expect(page.locator('.appr-line')).toHaveCount(0)
 })
+for (const k of ['Enter', ' ']) test(`Approvals: "Approve all" asking, ${k === ' ' ? 'Space' : k} on the dates of a line that has just moved, which ignores it: it asks no more, and one Enter on it approves nothing (D4416)`, async ({ page }) => {
+  test.skip(isPhone(), 'a PC\'s keyboard')
+  for (let d = 1; d <= 29; d += 2) await bid(page, `2026-06-${String(d).padStart(2, '0')}`, 'LL')
+  await approvals(page); const all = page.locator(T('appr-approve-all')), list = await lines(page), kept = await saved(page)
+  await all.focus(); await page.keyboard.press('Enter'); await expect(all).toHaveClass(/armed/); await page.waitForTimeout(800)
+  /* the list moved by the page and the keys put on a line's dates in one turn, so the key falls inside the line's wait however slow the machine */
+  await page.evaluate(() => { document.querySelector('.appr-scroll')!.scrollTop += 60; document.querySelectorAll<HTMLElement>('.appr-line .appr-dlink')[3]!.focus({ preventScroll: true }) })
+  await page.keyboard.press(k); await expect(page.locator(T('approvals-page')), 'the premise: the dates ignored it').toBeVisible(); await expect(all).not.toHaveClass(/armed/)
+  await page.waitForTimeout(800); await all.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(300)
+  expect(await lines(page)).toEqual(list); expect(await saved(page)).toBe(kept); await expect(all, 'it only asks').toHaveClass(/armed/)
+})
 test('Approvals: "Approve all" asking, the top bar\'s greyed Undo pressed, which makes no click: it asks no more (D4416)', async ({ page }) => {
   await approvals(page); const all = page.locator(T('appr-approve-all')), undo = page.locator('#undoBtn'); await expect(undo).toBeVisible()
   expect(await undo.evaluate(b => (b as HTMLButtonElement).disabled || b.getAttribute('aria-disabled') === 'true'), 'the premise: nothing to undo').toBe(true)
