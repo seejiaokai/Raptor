@@ -2243,8 +2243,9 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   it and, on a PC whose box scrolls sideways, a screen's width beside it (`approvals.css`, `[data-room]`; said for each way only once the page scrolls that way, so no scroll bar
   comes that was not there). Whatever got shorter or narrower, and however the window grew, nothing in sight is then brought down. (2) What is over it (a row of chips more or
   less, "+n pending in …", the "Not saved" band) is made up by empty space above it or by the scroll, which (1) always leaves room for. So a second quick tap on another date is
-  the other end. A chip or an Undo pressed by the keys leaves it up, and then scrolls nothing: the list's top, or the line the Undo brought back (D4013), is given once it has
-  closed. A phone turned or a window made wider or narrower lays all afresh, and it is held from there. Let go in the drawing that takes it away (`leavewar/ui/pickhold.ts`,
+  the other end. A chip or an Undo pressed by the keys leaves it up, and then scrolls nothing: once it has closed, however long that takes, the list goes to its top,
+  or the line now holding the request the Undo brought back is outlined afresh and brought into view, if it still waits and the list shows it (D4013); a later Undo or another
+  choice of dates takes its place. A phone turned or a window made wider or narrower lays all afresh, and it is held from there. Let go in the drawing that takes it away (`leavewar/ui/pickhold.ts`,
   one read a drawing, none on a scroll). Pins: `e2e/leavewar.spec.ts` ("D4794": only a browser can see it move), `leavewar/pickdates.test.tsx` (which ways it scrolls, and
   that it lets go).
 - **A press that went down on the note "Approved … Undo", or "OIL granted, except to … Undo" over the grid, ends on that same note or does nothing**: the

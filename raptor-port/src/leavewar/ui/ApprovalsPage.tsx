@@ -250,7 +250,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     const sc = scrollRef.current
     if (fits && sc) { sc.scrollTop = 0; sc.scrollLeft = 0 }
   }
-  const owed = useRef<{ top?: true; view?: string }>({})
+  const owed = useRef<{ top?: true; view?: { at: string; ids: ReadonlySet<string> } }>({})
   /* a line of the list brought into view where it is out of it: under the pinned headings or the top bar, past the foot or the note */
   function intoView(index: number) {
     const sc = scrollRef.current
@@ -296,7 +296,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     setRing(null)
     setBlocked(new Map())
   }
-  useLayoutEffect(() => { trip.current = { changed: false, ids: new Set() } }, [periodId])
+  useLayoutEffect(() => { trip.current = { changed: false, ids: new Set() }; owed.current = {} }, [periodId])
   useLayoutEffect(() => {
     if (!shown) {
       setArmed(null)
@@ -309,6 +309,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     const keys = rowsRef.current.filter(({ line }) => line.parts.some(p =>
       ids.has(JSON.stringify([line.warId, line.personId, p.recId])))).map(r => r.key)
     if (keys.length) {
+      owed.current = {}
       setKeptMonths(pendingMonths)
       setFilterRaw({ kind: 'all' })
       setPicking(false)
@@ -345,23 +346,28 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   useLayoutEffect(() => {
     if (!landing || (landing.switching && (filter.kind !== 'all' || picking))) return
     clearApprStep()
+    owed.current.view = undefined
     if (!row) return
     const index = shownRows.indexOf(row)
     askApprRing({ personId: row.line.personId, date: row.line.from, stepKey: row.key })
     /* (Undo by the keys, the calendar of "Pick dates…" still up: its line is outlined, and nothing is scrolled under him: D4794. It is brought into
        view once the calendar has closed, below: D4013) */
-    if (picking) { owed.current = { view: row.key }; return }
+    if (picking) { owed.current = { view: { at: periodId, ids: new Set(landing.requestIds) } }; return }
     landOn(index)
-  }, [landing, filter.kind, picking, row, shownRows])
+  }, [landing, filter.kind, picking, periodId, row, shownRows])
   /* WHAT THE LIST IS OWED ONCE THE CALENDAR HAS CLOSED, the later ask of the two: its top, where a chip was pressed by the keys while it was up; or the
-     line an Undo brought back, while it is still outlined (D4013: "outlined in blue and brought into view"; the plan's check, 30 Dec 26: the line stayed
-     out of view). In this drawing, so before the lines are looked at where they stand (apprmotion.ts) */
+     line holding a request an Undo brought back, if it still waits, outlined afresh (D4013: "outlined in blue and brought into view"). THE REQUEST ITSELF IS
+     REMEMBERED, never its outline: that lasts 6 seconds and the calendar as long as he likes, and the line stayed out of view. A later Undo or another choice of
+     dates takes its place. In this drawing, so before the lines are looked at where they stand (apprmotion.ts) */
   const calendarGone = useEffectEvent(() => {
     const { top, view } = owed.current
     if (picking || (!top && !view)) return
     owed.current = {}
-    if (top) listTop()
-    else if (ring?.keys.has(view!)) intoView(shownRows.findIndex(r => r.key === view))
+    if (top) { listTop(); return }
+    const index = view!.at === periodId ? shownRows.findIndex(r => r.line.parts.some(p => p.recId && view!.ids.has(p.recId))) : -1
+    if (index < 0) return
+    setRing({ keys: new Set([shownRows[index]!.key]), center: false })
+    intoView(index)
   })
   useLayoutEffect(() => { calendarGone() }, [picking])
   const toApprove = shownRows
@@ -421,6 +427,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     setArmed(null)
     if (!keepPlace && JSON.stringify(f) === JSON.stringify(filter)) return
     setFilterRaw(f)
+    owed.current = {}
     if (keepPlace) return
     setKeptMonths(pendingMonths)
     if (pickRef.current) owed.current = { top: true }

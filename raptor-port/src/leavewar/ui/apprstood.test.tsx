@@ -486,3 +486,45 @@ describe('a second tap where the first pressed something else decides nothing', 
     open(); go(1000); tap(lines()[0]!, t, 140); go(150); tap(within(lines()[0]!).getByTestId('appr-refuse'), t, 140); expect(lines()).toHaveLength(2)
   })
 })
+
+/* THE LINE AN UNDO BROUGHT BACK, HOWEVER LONG THE CALENDAR STAYS (D4013, D4794): it was remembered by its outline, which lasts 6 seconds; after them the line stayed out of view */
+describe('an Undo by the keys with the calendar up, and the calendar closed later than its outline lasts', () => {
+  const seen: Element[] = [], late: (() => void)[] = []
+  afterEach(() => { delete (HTMLElement.prototype as { scrollIntoView?: unknown }).scrollIntoView })
+  const ringed = () => [...document.querySelectorAll('.appr-line.lw-ring')], undo = () => act(() => { expect(globalUndo().ok).toBe(true) })
+  const close = () => { key(id('appr-pick'), 'Escape'); expect(maybe('appr-range')).toBeNull() }
+  /* the outline's six seconds, ended by the test: every wait of that length asked for so far */
+  const outlineEnds = () => { go(7000); act(() => { for (const f of late.splice(0)) f() }) }
+  /* `n` of his three approved, the last first, and the calendar opened over the rest, all of it out of sight */
+  function start(n: number) {
+    seen.length = 0; late.length = 0; HTMLElement.prototype.scrollIntoView = function (this: HTMLElement) { seen.push(this) }
+    const wait = window.setTimeout.bind(window)
+    vi.spyOn(window, 'setTimeout').mockImplementation(((f: () => void, ms?: number, ...a: unknown[]) => { if (ms === 6000) { late.push(f); return 0 } return wait(f, ms, ...a) }) as typeof setTimeout)
+    open(); go(1000); for (let i = 0; i < n; i++) { tap(approve(lines().length - 1), t, 300 - 60 * i); go(1000) }
+    expect(lines()).toHaveLength(3 - n)
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) { return this.matches('.appr-line') ? new DOMRect(0, 5000, 400, 60) : new DOMRect(0, 0, 400, this.matches('.appr-scroll') ? 600 : 0) })
+    tap(id('appr-pick'), t, 100); go(1000)
+  }
+  it('its line is outlined afresh and brought into view', () => {
+    start(1); undo(); outlineEnds(); expect([ringed().length, seen.length], 'the calendar still up').toEqual([0, 0])
+    close(); expect([ringed(), seen]).toEqual([[lines()[2]], [lines()[2]]])
+  })
+  it('…found by the request itself, though its line holds a day more by then', () => {
+    start(1); undo(); act(() => { expect(setCell(HIM, '2026-07-29', 'LL')).toBe(true) }); outlineEnds()
+    close(); expect(within(lines()[2]!).getByTestId('appr-dates').textContent).toMatch(/28 .*29 Jul/); expect([ringed(), seen]).toEqual([[lines()[2]], [lines()[2]]])
+  })
+  it('…not where it waits no more: the Redo approved it again', () => {
+    start(1); undo(); outlineEnds(); act(() => { expect(globalRedo().ok).toBe(true) }); outlineEnds()
+    close(); expect([lines().length, ringed(), seen]).toEqual([2, [], []])
+  })
+  it('…a second Undo\'s line takes its place', () => {
+    start(2); undo(); undo(); expect(lines()).toHaveLength(3); outlineEnds()
+    close(); expect([ringed(), seen]).toEqual([[lines()[2]], [lines()[2]]])
+  })
+  it('…and so does another choice of dates: a first day picked, nothing is brought anywhere', () => {
+    start(1); undo(); outlineEnds()
+    act(() => { document.querySelector<HTMLElement>('[data-testid^="appr-range-day-"]:not(:disabled)')!.click() })
+    if (maybe('appr-range')) close()
+    expect([ringed(), seen]).toEqual([[], []])
+  })
+})
