@@ -21,12 +21,13 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/suspicious-allen-32c8ab -->
-### CHAT 682 — GROUPED AND SLOW TESTS TO GITHUB, [SMALL-TESTS-TO-GITHUB] (his D4851): all five parts built and green, the reads to come — written 31 Dec 26, 03:20 — verify before use
-- **WHERE IT STANDS.** The plan (cleared, V-89cc0e30): `raptor-port/docs/superpowers/plans/2026-12-31-tests-to-github-plan.md`. All five parts are built, each test seen failing first, a commit a part: 1 the names on the record and the summary, 4 ten sends at once, 3 a helper's copy sends (`--copy`, `--commit`), 2 a slow file goes at once (`PC_ONE_FILE`), 5 the guides. Green on his PC: `pc-door.test.mjs` 80, `pc-report.test.mjs` 45, `tests-send.test.mjs` whole, `pc-record.test.ts` 29. No pull request yet.
+### CHAT 682 — GROUPED AND SLOW TESTS TO GITHUB, [SMALL-TESTS-TO-GITHUB] (his D4851): all five parts built and green, the first reads in, their fixes to come — written 31 Dec 26, 03:50 — verify before use
+- **WHERE IT STANDS.** The plan (cleared, V-89cc0e30): `raptor-port/docs/superpowers/plans/2026-12-31-tests-to-github-plan.md`. All five parts are built, each test seen failing first, a commit a part: 1 the names on the record and the summary, 4 ten sends at once, 3 a helper's copy sends (`--copy`, `--commit`), 2 a slow file goes at once (`PC_ONE_FILE`), 5 the guides. Green on his PC: `pc-door.test.mjs` 80, `pc-report.test.mjs` 45, `tests-send.test.mjs` whole, `pc-record.test.ts` 29. Pull request 1114.
 - **Tried for real, 31 Dec:** from a copy made by the guide's recipe (`D:/raptor-work/682/copy-a`): one send passed, one failed on purpose, one was refused (`package.json` changed); then a slow file by the very line the door printed (37 tests, 89 s). One met a full line and waited for its place. Dry runs on real readers' copies: `672/read-keys-a` and `675/read-list-a` taken, `676/read1/opus` refused for its missing `raptor-port/reference/`. The output: `D:/raptor-work/682/real-*.txt`, `dry-*.txt`.
-- **PICK UP HERE:**
-  1. **Readers, none started:** two Astra sessions and a fresh Opus on the code (the Opus's security read: what a send can publish), each holding it against the clearance (`plan-gate.mjs risky` gives the words); Astra and a fresh Opus on the guides (the diff of part 5). The same Opus compares §Walks and his PC, tidied on 31 Dec, against `8457363f6d`: owed. Every finding is shown in a failing test before it is believed.
-  2. The pull request, the full check, the report, his "merge live". No screen changes: no look or preview link, say so. Then one line to every running chat (D4401), and `D:/raptor-work/pc-load-31dec/HOW-TO-NOW.md` marked overtaken.
+- **PICK UP HERE** (pull request 1114, open; its first full check ran on `5c155b4c24`):
+  1. **The reads, round 1:** `raptor-port/docs/superpowers/briefs/2026-12-31-tests-to-github-reads.md` lists each finding and what is done with it; the reports: `D:/raptor-work/682/read1/`. Both code Astras are in. Out, 31 Dec 03:50: a fresh Opus (security), Astra and a fresh Opus (the guides): if this chat stopped, start again whichever left no report, from its `.brief.md` and its copy there.
+  2. Fix each, its failing test first. Bring `main` in (only `HANDOFF.md` clashed) before the push that starts the full check; never push while one runs.
+  3. Round 2 on the fixes alone: two Astras and the Opus. Then the report and his "merge live". No screen changes: no look or preview link, say so. Then one line to every running chat (D4401), and `D:/raptor-work/pc-load-31dec/HOW-TO-NOW.md` marked overtaken.
 - **Where the build says more than the plan, for the readers:** a changed picture under `src/` or `public/` is refused, a missing one is not; a new ignore list and a link to another folder are refused; a chat's folder whose sender takes no `--copy` counts as naming no host; one file over 18 minutes is not sent; a run that names one line of a file stays here, as one named test does; the difference is printed whole up to 8,000 characters, then by name with the command that shows it.
 - **After it:** [PC-SHORTEST-FIRST] (his D4852, "Yes, shorter first"): first try the order and the 2 minutes against the saved records. Then [E2E-SEND] and [BREAKS-BROWSER-ON-GITHUB].
 - **The figures and scripts:** `D:/raptor-work/pc-load-31dec/`. His words: `raptor-port/docs/superpowers/briefs/2026-12-31-tests-to-github-his-words.md`. **He was promised** a before-and-after look at the waiting once the chats have worked so for a few hours.
@@ -34,7 +35,7 @@ the later merge keeps both (D78).
 - **Overlap:** none in the tools, 31 Dec 02:30. Pull request 1088 (chat 680) also changes `how-we-work-when-needed.md`, `how-we-work-room.md` and `docsize.mjs`: whichever merges later brings `main` in.
 - **Chat 681** was already archived; its folder held only what can be rebuilt.
 - **Branch:** `claude/suspicious-allen-32c8ab`, held by chat 682.
-- **Rulings:** D4851, D4852; none new · **Walk:** none, no app change · **Reads owed:** step 1's · **Next chat number:** 683 or the next free one by the live titles (D1744) · **Model:** Opus 5.6, high
+- **Rulings:** D4851, D4852; none new · **Walk:** none, no app change · **Reads owed:** the three still out, round 2 · **Next chat number:** 683 or the next free one by the live titles (D1744) · **Model:** Opus 5.6, high
 <!-- /now -->
 
 <!-- now:claude/holiday-warning-623 -->
