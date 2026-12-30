@@ -295,11 +295,30 @@ Tried in a throwaway copy (`trial6.py`): the two lines moved from the Filter int
 4. **The walk chosen.** Two fresh Opus 5.6 (D4365, D4342), high, one after the other on his PC, idle for the night, about 90 minutes each. **a** (12 scenarios, the Filter) signs off; **b** (9: the cards, bad data, what is saved). Phone 402 × 874 in the copy of Safari, desktop 1536 × 864; once the phone on its side. Scenarios from two blind lists, Astra's and an Opus's. The lessons: `D:/raptor-work/667/sizing.md`. *Left for his iPhone:* to which button it hands a tap beside one.
 5. **After it:** its row in the ledger.
 
+## The Filter's walk (31 Dec 26)
+Two fresh Opus 5.6 in Claude's cloud at the same time, thinking high, on `f0002c3af2` (bundle `index-DUi_vZK5.js`; every later commit is tests and notes). Both orders cleared (V-93fa14a1, V-cdd99962). Desktop 1536 × 864 in Chrome, phone 402 × 874 in the copy of Safari, once on its side; a finger's swipes in Chrome's phone mode. Reports, steps and pictures: `D:/raptor-work/667/walks/2026-12-31-users-filter-a/` (798) and `-b/` (609), the counts right; four kept in `kept/2026-12-29-users-small/` (`filter-phone-…`, `card-far-…`).
+
+| Part | Scenarios | Result |
+|---|---|---|
+| **a**, who signs off: a press beside the open Filter, once, twice, three times, late; every kind of row, the top bar, the forms with typing in them, gestures, leaving the page | 12 of 12, both sizes | **Signed off, no find.** 145 double and triple presses: nobody suspended, refused, archived, deleted, added or changed by a press that should do nothing. Dead to 469 ms after the let-go, alive from 519; dead 22 px away, alive at 27 |
+| **b**: the pens and fingers of Questions 4 and 5 by the given scripts, every kind of question card, bad data, the last button after a switch, what is saved | 10 of 10 | The given run 114 of 114 as ruled: "Refuse" pressed twice refuses one. **One find, older than this job, and it does harm** (below) |
+
+| Find | Outcome |
+|---|---|
+| **b: Ranger's row open, two boxes changed, up the list, another name pressed: "Discard what you typed?" comes; two quick presses beside the card.** The first closes it and brings the page back to his row, as Keep editing does; the second lands on whatever of his row stands there: "Suspend" or "Archive" at once, "Delete" at the third. Both sizes; on the phone the third press missed "Delete" | **reproduced by the host on GitHub's Windows machines, on this build (run 52822154299) and on the live version `8457363f6d` (run 52822774354): the same on both, 4 tries of 4 each** (`D:/raptor-work/667/cardjump.mjs`; a first pair of runs pressed the card itself and proves nothing). `ui/DiscardCard.tsx` is untouched here, and `ui/AskCard.tsx` answers a press off a card as it did. **Not of this job, not patched: filed, (45), to be mended next.** With the Filter open as well the second press does nothing |
+| b: the strip of highlights above the week stays open at a press outside it | no fault: it covers nothing and is folded by its own button; the order's line was too wide |
+| b: part A of `pair` pressed bare ground | the walker aimed it at "Give access" and ran it again, 4 of 4 as ruled |
+| a, b: nine small leads | (44) and (46); two are as ruled (one changed box asks nothing, D3349; a press at another place counts, D4812) |
+
+**The same press twice at a longer pause** (0.9 s) also lands on his row, on both versions: by then the page has stood still and he can see it.
+
 ## Not walked, and why
-- **The code read's fixes and the Filter's redesign by a walker:** pressed by the host only, above; no fresh walker went over them.
+- **The first walk's scenarios again on the last build:** not run whole; the second walk's plain-user round, its rows and its own paths went over the same buttons.
+- **A "Refuse" behind the panel's edge on a desktop:** at 1536 wide it stands 55 px beside the panel, never behind it; pressed from the gap beside it, and behind the edge on the phone.
+- **A real pen, a tablet, a finger and a mouse on one screen:** the pens and second pointers were imitated in Chrome.
 - **A real iPhone** (its own double-tap zoom, bounce, folding bar, and to which button it hands a tap that falls beside one): the phone parts ran in the copy of Safari on a computer.
 - **The board's Undo pressed twice on a phone:** never heard fast enough to count.
 - **That no size, place or colour differs from before:** by the change itself, which touches no style and draws nothing new; no picture beside picture was made.
 - **The undo of "Add person and give access":** known and filed (30).
 
-**Walk:** WALK; two fresh Opus in Claude's cloud, 23 scenarios, 1,894 pictures, one find in the change, fixed; the host on his PC on that fix and on the code read's, phone and desktop.
+**Walk:** WALK, twice; first two fresh Opus in Claude's cloud, 23 scenarios, 1,894 pictures, one find in the change, fixed; then, on the Filter as it stands, two more, 22 scenarios, 1,407 pictures, thinking high, no find in the change, one older one that does harm, filed. The host opened the deciding pictures and pressed that find on GitHub, here and on the live version.
