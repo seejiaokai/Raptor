@@ -7,7 +7,7 @@
 import { expect, it, vi } from 'vitest'
 import { act } from '@testing-library/react'
 import { withThird } from '../test-support/msq-world'
-import { app, settle, goTracker, C } from '../test-support/msq-guard-testkit'
+import { app, settle, goTracker, C, TRK_WB } from '../test-support/msq-guard-testkit'
 import { again, bringIn, keepClean, loose, NO_TEXT, page, spoiltFile, students } from '../test-support/trk-spoilt-kit'
 import * as F from './app/fileFormat.js'
 withThird()
@@ -68,6 +68,69 @@ it('a failure count no one could reach: the student has no more than 99 on an ev
   f.students.byCourse[C.course].bySyllabus[syl].marks[sid] = { [id]: { g: 0, f: 2000 } }
   await bringIn(f); await act(async () => { C.setActive(sid) }); await settle()
   expect(C.failDates(sid, id).length).toBe(99); expect(document.querySelectorAll('#failChips > *').length).toBe(99)
+}, 60_000)
+
+/* A STUDENTS FILE WRITES ONLY FOR THE STUDENTS IT LISTS: the question he says yes to promises "Anyone the file does not name
+   keeps theirs, untouched" (D132). One taken off a chart's list, his record left under it, was written over with it. */
+const key = (c: string, ...p: string[]) => ['v3', c, ...p].join(':')
+const his = async (c: string, s: string, y: string) => Object.fromEntries(await Promise.all(([['marks', [y, 'm', s]], ['dates', [y, 'd', s]], ['pace', ['pace', s]], ['lulls', ['lulls', s]]] as [string, string[]][]).map(async ([n, p]) => [n, await C.storedRecordForTests(key(c, ...p))])))
+async function two() {
+  vi.spyOn(console, 'error').mockImplementation(() => {}); loose.length = 0
+  await app('hunter'); await goTracker(); keepClean()
+  const c = C.course, y = C.curSylId(), [a, b] = C.roster.map((r: any) => r.id), id = C.SYL[0].id
+  for (const s of [a, b]) { await act(async () => {
+    await C.storeRecordForTests(key(c, y, 'm', s), JSON.stringify({ [id]: { g: 'marg', f: 0 } })); await C.storeRecordForTests(key(c, y, 'd', s), JSON.stringify({ lastSyll: '2026-08-01', lastCurr: '2026-08-02' }))
+    await C.storeRecordForTests(key(c, 'pace', s), JSON.stringify({ epw: 3, target: '2026-12-01' })); await C.storeRecordForTests(key(c, 'lulls', s), JSON.stringify([{ start: '2026-08-05', end: '2026-08-06' }])) }) }
+  await settle(); await again(); return { c, y, a, b, id, was: await his(c, a, y), f: await students() }
+}
+const FULL = { m: { g: 'dco', f: 3 }, d: { lastSyll: '2025-01-01', lastCurr: '2025-01-01' }, p: { epw: 9 }, l: [{ start: '2025-01-01', end: '2025-01-02' }] }
+it.each<[string, (cv: any, s: string, y: string, id: string) => void]>([
+  ['an empty record of his left', (cv, s, y) => { Object.assign(cv.bySyllabus[y].marks, { [s]: {} }); cv.bySyllabus[y].dates[s] = {}; cv.pace[s] = {}; cv.lulls[s] = [] }],
+  ['a full one', (cv, s, y, id) => { cv.bySyllabus[y].marks[s] = { [id]: FULL.m }; cv.bySyllabus[y].dates[s] = FULL.d; cv.pace[s] = FULL.p; cv.lulls[s] = FULL.l }],
+  ['nothing', (cv, s, y) => { cv.bySyllabus[y].marks[s] = null; cv.bySyllabus[y].dates[s] = null; cv.pace[s] = null; cv.lulls[s] = null }],
+  ['his pace and lulls alone', (cv, s, y) => { delete cv.bySyllabus[y].marks[s]; delete cv.bySyllabus[y].dates[s]; cv.pace[s] = FULL.p; cv.lulls[s] = FULL.l }],
+])('a student taken off the file\'s list, %s under it: every record of his as it was', async (_n, spoil) => {
+  const { c, y, a, b, id, was, f } = await two(), cv = f.students.byCourse[c]
+  for (const s of Object.values(cv.bySyllabus) as any[]) s.roster = (s.roster || []).filter((r: any) => r.id !== a)
+  spoil(cv, a, y, id); cv.bySyllabus[y].marks[b] = { [id]: { g: 'dco', f: 1 } }
+  expect((await bringIn(f)).join('\n')).toMatch(/students & marks restored/i)
+  expect(await his(c, a, y)).toEqual(was); expect(C.roster.some((r: any) => r.id === a), 'still on the chart').toBe(true)
+  expect(C.gradeOf(b, id), 'the one it lists is brought in').toBe('dco'); await again(); expect(C.gradeOf(a, id)).toBe('marg')
+}, 60_000)
+it('off one chart\'s list and on another\'s: that chart alone is brought in; his pace too', async () => {
+  const { c, y, a, id, was, f } = await two(), cv = f.students.byCourse[c], other = C.orderedSylIds().find((s: string) => s !== y)
+  cv.bySyllabus[other] = { roster: [cv.bySyllabus[y].roster.find((r: any) => r.id === a)], marks: { [a]: { X: { g: 'dco', f: 0 } } }, dates: {} }
+  if (!f.students.sylcat.some((e: any) => e.id === other)) f.students.sylcat.push({ id: other, name: C.sylName(other) })
+  cv.bySyllabus[y].roster = cv.bySyllabus[y].roster.filter((r: any) => r.id !== a); cv.bySyllabus[y].marks[a] = {}; cv.pace[a] = FULL.p
+  await bringIn(f); const now = await his(c, a, y)
+  expect([now.marks, now.dates]).toEqual([was.marks, was.dates]); expect(JSON.parse((await his(c, a, other)).marks!)).toEqual({ X: { g: 'dco', f: 0 } }); expect(JSON.parse(now.pace!)).toEqual(FULL.p); expect(id).toBeTruthy()
+}, 60_000)
+it('the file knows him by another id, and holds a record under this browser\'s own id for him: his listed one is brought in', async () => {
+  const { c, y, a, id, f } = await two(), cv = f.students.byCourse[c], r = cv.bySyllabus[y].roster.find((x: any) => x.id === a)
+  r.id = 'sfromafar'; cv.bySyllabus[y].marks = { sfromafar: { [id]: { g: 'dpco', f: 0 } }, [a]: {} }; cv.lulls = {}; cv.pace = {}; cv.bySyllabus[y].dates = {}
+  await bringIn(f); expect(C.gradeOf(a, id)).toBe('dpco')
+}, 60_000)
+it('a list of names with a record under an id beside it: that record is no one\'s the file names', async () => {
+  const { c, y, a, b, was, f } = await two(), cv = f.students.byCourse[c], name = (s: string) => cv.bySyllabus[y].roster.find((r: any) => r.id === s).name
+  const nb = name(b); cv.bySyllabus = { [y]: { roster: [nb], marks: { [nb]: {}, [a]: {} }, dates: { [a]: {} } } }; cv.pace = { [a]: FULL.p }; cv.lulls = { [a]: [] }
+  await bringIn(f); expect(await his(c, a, y)).toEqual(was)
+}, 60_000)
+it.each([['nothing', null, false], ['a word', 'x', false], ['a list', [], false], ['an empty record', {}, true]])('a listed student whose marks in the file are %s: his own stay, but for an empty record, which is a record', async (_n, v, replaced) => {
+  const { c, y, a, was, f } = await two(); f.students.byCourse[c].bySyllabus[y].marks[a] = v; f.students.byCourse[c].bySyllabus[y].dates[a] = v; f.students.byCourse[c].pace[a] = v
+  await bringIn(f); const now = await his(c, a, y)
+  if (replaced) expect(JSON.parse(now.marks!)).toEqual({}); else expect(now).toEqual(was)
+}, 60_000)
+it('the course is here already: the file\'s own pace, end date and lulls for the whole course do not reach a student it never names', async () => {
+  const { c, y, a, b, f } = await two(), cv = f.students.byCourse[c], plan = await C.storedRecordForTests(key(c, 'plan'))
+  await act(async () => { for (const s of [a, b]) for (const k of ['pace', 'lulls']) await C.storeRecordForTests(key(c, k, s), '') }); await settle(); await again(); const was = [JSON.stringify(C.pace[a]), JSON.stringify(C.lulls[a])]
+  cv.bySyllabus[y].roster = cv.bySyllabus[y].roster.filter((r: any) => r.id !== a); cv.pace = {}; cv.lulls = {}; Object.assign(cv.plan, { epw: 7, target: '2027-01-01', lulls: FULL.l, sylId: y })
+  await bringIn(f); await again(); expect([JSON.stringify(C.pace[a]), JSON.stringify(C.lulls[a])]).toEqual(was); expect(JSON.parse((await C.storedRecordForTests(key(c, 'plan')))!)).toEqual({ ...JSON.parse(plan || '{}'), sylId: y })
+}, 60_000)
+it('his own full backup, brought back into a Tracker that has nothing of it: every student\'s record byte for byte', async () => {
+  const { f } = await two(), kept = () => { const o: any = JSON.parse(JSON.stringify(TRK_WB.snapshot())), e = o.entries || o; return Object.fromEntries(Object.entries(e).filter(([k]) => /:(m|d|pace|lulls|enr|plan)(:|$)/.test(k))) }
+  const was = kept(), ids = Object.keys(was); expect(ids.length).toBeGreaterThan(6)
+  await act(async () => { for (const k of ids) await C.storeRecordForTests(k, '') }); await settle(); await bringIn(f)
+  const now = kept(); for (const k of ids) if (was[k]) expect(now[k], k).toEqual(was[k])
 }, 60_000)
 
 /* THE TWO LIKE FINDS, in a file's CHARTS part, by the same doors */

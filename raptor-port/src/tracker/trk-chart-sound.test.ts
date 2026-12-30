@@ -33,7 +33,7 @@ describe('one event against the rule', () => {
     expect(F.eventFault({ id: 'A' }), 'prerequisites left out are none').toBeNull()
     expect(F.eventFault({ id: 'A', prereqs: null })).toBeNull()
     expect(F.eventFault(ev('A', { prereqs: ['NOT-ON-THE-CHART', ''] })), 'a prerequisite naming no event stays legal').toBeNull()
-    expect(F.eventFault(ev('A', { label: 'Alpha', num: '3', seq: 4, phase: ['kept', 'as', 'typed'], notes: { any: 1 } })), 'a field the app never reads may hold anything').toBeNull()
+    expect(F.eventFault(ev('A', { label: 'Alpha', num: '3', seq: 4, phase: 'P', _b: 2, notes: null, x: true })), 'a field the app never reads may hold any plain value').toBeNull()
   })
   it.each([[null], ['word'], [7], [[]], [{}], [{ id: '' }], [{ id: 7 }], [{ id: true }], [{ id: ['A'] }], [{ id: { a: 1 } }]])('no usable code: %j', (e) => {
     expect(F.eventFault(e)).toBe('code')
@@ -45,7 +45,7 @@ describe('one event against the rule', () => {
   it.each([['ST-01'], [7], [true], [{ a: 1 }], [''], [0], [false], [[7]], [[true]], [[null]], [[['A']]], [[{ toString: null }]]])('prerequisites that are no list of codes: %j', (p) => {
     expect(F.eventFault(ev('A', { prereqs: p }))).toBe('prereqs')
   })
-  it.each([['label', 12], ['label', true], ['label', {}], ['label', ['x']], ['label', { toString: null }], ['type', {}], ['type', ['sim']], ['num', { a: 1 }], ['num', [1]], ['seq', {}], ['seq', [1]], ['seq', { toString: null, valueOf: null }]])('%s as %j cannot be printed', (f, v) => {
+  it.each([['phase', ['kept']], ['notes', { any: 1 }], ['__proto__x', []], ['label', 12], ['label', true], ['label', {}], ['label', ['x']], ['label', { toString: null }], ['type', {}], ['type', ['sim']], ['num', { a: 1 }], ['num', [1]], ['seq', {}], ['seq', [1]], ['seq', { toString: null, valueOf: null }]])('%s as %j cannot be printed', (f, v) => {
     expect(F.eventFault(ev('A', { [f]: v }))).toBe('field')
   })
 })

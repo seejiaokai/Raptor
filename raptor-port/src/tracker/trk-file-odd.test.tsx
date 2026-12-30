@@ -92,17 +92,18 @@ it.each<[string, (l: any[]) => void]>([
   const rows = showAllRows(); expect(rows).toHaveLength(C.SYL.length); expect(rows.findIndex(r => r.includes('NEW-9'))).toBe(rows.length - 1)
 }, 60_000)
 
-it('a failure count: the + stops where the reading does, so what he sees is what is there when opened again; a half is no failure', async () => {
+it('a failure count: every + is kept, past 99 too; a bare number reads at most 99, a listed failure always counts; a half is no failure', async () => {
   await start()
-  const sid = C.roster[0].id, syl = C.curSylId(), [a, b] = C.SYL.map((e: any) => e.id), f = await students()
-  f.students.byCourse[C.course].bySyllabus[syl].marks[sid] = { [a]: { g: 0, f: 97 }, [b]: { g: 0, f: 2.5 } }
+  const sid = C.roster[0].id, syl = C.curSylId(), [a, b, d, e, g] = C.SYL.map((x: any) => x.id), f = await students()
+  f.students.byCourse[C.course].bySyllabus[syl].marks[sid] = { [a]: { g: 0, f: 97 }, [b]: { g: 0, f: 2.5 }, [d]: { g: 0, f: 4e9 }, [e]: { g: 0, f: 4e9, fd: Array(120).fill('2026-08-01') }, [g]: { g: 0, f: 2 } }
   await bringIn(f); await act(async () => { C.setActive(sid) }); await settle()
-  expect(C.failOf(sid, b), 'whole numbers only').toBe(2)
+  const counts = () => [a, b, d, e, g].map(id => C.failDates(sid, id).length)
+  expect(counts(), 'as read').toEqual([97, 2, 99, 120, 2])
   await ballPressed(a); expect($('#pop')).toBeTruthy()
-  await act(async () => { for (let i = 0; i < 5; i++) await C.popFail(1) }); await settle(); expect(C.failDates(sid, a)).toHaveLength(99)
-  await act(async () => { await C.popFail(-1) }); expect(C.failDates(sid, a)).toHaveLength(98)
-  await act(async () => { await C.popFail(1) }); expect(C.failDates(sid, a)).toHaveLength(99)
-  await again(); await act(async () => { C.setActive(sid) }); expect(C.failDates(sid, a)).toHaveLength(99)
+  await act(async () => { for (let i = 0; i < 5; i++) await C.popFail(1) }); await settle(); expect(counts()).toEqual([102, 2, 99, 120, 2])
+  await act(async () => { await C.popFail(-1) }); expect(C.failDates(sid, a)).toHaveLength(101); await act(async () => { await C.popFail(1) })
+  await act(async () => { await C.setFailDate(sid, g, 0, '2026-08-02') }); expect(C.failDates(sid, g)).toEqual(['2026-08-02', null])
+  await again(); await act(async () => { C.setActive(sid) }); expect(counts(), 'opened again').toEqual([102, 2, 99, 120, 2]); expect(C.failDates(sid, g)).toEqual(['2026-08-02', null])
 }, 60_000)
 
 it('an event that waits for one the file left out: his other words are saved, that link stays, and a link he types to no event is still refused', async () => {
@@ -116,11 +117,13 @@ it('an event that waits for one the file left out: his other words are saved, th
   await trkDo(() => C.closeEdit()); await act(async () => { await C.saveChangesClick() }); await settle(); if (C.arrangeMode) await trkDo(() => C.toggleArrange())
 }, 60_000)
 
-it('+ Add of a student another chart holds, his pace and lulls spoiled by a file: read as at the opening, the Info panel there', async () => {
+it('+ Add of a student another chart holds, his stored pace and lulls spoiled: read as at the opening, the Info panel there', async () => {
   await start()
   const c = C.course, him = { ...C.roster[0] }, f = await students(), cv = f.students.byCourse[c]
   cv.pace = { ...cv.pace, [him.id]: 'x' }; cv.lulls = { ...cv.lulls, [him.id]: { a: 1 } }
-  await bringIn(f)
+  const kept = await C.storedRecordForTests('v3:' + c + ':lulls:' + him.id); await bringIn(f)
+  expect(await C.storedRecordForTests('v3:' + c + ':lulls:' + him.id), 'what is no list does not take the place of his own').toBe(kept)
+  await act(async () => { await C.storeRecordForTests('v3:' + c + ':lulls:' + him.id, '{"a":1}'); await C.storeRecordForTests('v3:' + c + ':pace:' + him.id, '"x"') }); await settle()
   const other = C.orderedSylIds().find((s: string) => s !== C.curSylId())
   await act(async () => { await C.switchSyllabus(other) }); await settle()
   expect(C.roster.some((r: any) => r.id === him.id), 'the premise: not on this chart').toBe(false)
