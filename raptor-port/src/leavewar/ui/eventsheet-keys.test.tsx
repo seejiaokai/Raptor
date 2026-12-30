@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
-/* THE EVENT WINDOW ON A PHONE, THE KEYS UP: A LETTER TYPED MOVES NOTHING (his D1048, D1412 for the box he types in). No script scrolls the window: Save is held at
-   its foot by the style alone (his D4747), which a browser proves with the keys up and down (e2e/eventfoot-leavewar.spec.ts).
+/* THE EVENT WINDOW ON A PHONE, THE KEYS UP: A LETTER TYPED MOVES NOTHING (his D1048, D1412 for the box he types in). Save is held at
+   the window's foot by the style alone (his D4747). The one scroll by script, for a box typed in while out of sight (eventfoot.ts `bring`), needs a layout this
+   simulated browser has not: a real one proves it, and that no other press scrolls, with the keys up and down (e2e/eventfoot-leavewar.spec.ts).
    A small model of the window's layout: its rows' heights, its greatest height, and a scroll that stops at its ends. */
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, expect, it } from 'vitest'

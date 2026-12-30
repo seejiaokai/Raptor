@@ -88,9 +88,9 @@ Round 1, 31 Dec 26, on `628ba6e9fa`, blind, side by side: Astra (gpt-6.3-astra, 
 
 | # | Reader | Find | Disposed of |
 |---|---|---|---|
-| R1 | Opus 1 | no test holds the words' kept space with the calendar down (what still stands of D4742), nor the small space with it up (D4747); two old tests that did are gone | to add: two browser cases, each seen failing by its break |
-| R2 | Opus 2 | jsdom has no ResizeObserver, so "no press scrolls the window" and the keys cases never run `eventfoot.ts` | to add: the observer stubbed, a press sets no scroll, a letter does |
-| R3 | Opus 3 | on a computer the arrow keys take the calendar's cursor to a date behind the foot | known: [CALENDAR-KEYS-UNSEEN], one design for every form, a first cure of this kind tried and taken out; the plan's and the style's "a date the keys reach" to say Tab |
+| R1 | Opus 1 | no test holds the words' kept space with the calendar down (what still stands of D4742), nor the small space with it up (D4747); two old tests that did are gone | **added:** two browser cases ("D4742: the calendar down…", "D4747: the calendar up and room for it…"), each seen failing with its part taken out: the space there before the words, the space gone with them, no small space |
+| R2 | Opus 2 | jsdom has no ResizeObserver, so "no press scrolls the window" and the keys cases never run `eventfoot.ts` | **added,** in a real browser: "D2030: the keys up and Name still the box typed in…", each press made without taking the keys, as an iPhone's button does; seen failing with a press made to bring Name back. The two unit files' heads now say what they cannot see |
+| R3 | Opus 3 | on a computer the arrow keys take the calendar's cursor to a date behind the foot | known: [CALENDAR-KEYS-UNSEEN], one design for every form, a first cure of this kind tried and taken out; the plan, the style and `ui-contracts.md` now say Tab only |
 | R4 | Opus 4 | a double tap on "Edit" in the event's small box may meet Delete in the window it opens (not measured) | his D4790, built in pull request 1111 (chat 666) |
 | - | Opus, tidiness | "no script scrolls the window" still said in `eventfoot.ts`, `eventsheet-keys.test.tsx`, `file-map.md`; the space's reason told three times; `atOneMoment` left over in `doubletap.test.tsx` | the first put right; the rest left |
 

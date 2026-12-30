@@ -462,7 +462,8 @@ describe('the Holidays form says the same', () => {
 })
 
 /* SAVE'S PLACE AT THE FOOT IS THE STYLE'S ALONE (his D4747; a browser proves it: e2e/eventfoot-leavewar.spec.ts), so no press scrolls the window by script: his own
-   swipe is never taken back, and nothing he presses slides from under his finger (D2030) */
+   swipe is never taken back, and nothing he presses slides from under his finger (D2030). eventfoot.ts does not run here, no size being told in this simulated
+   browser: that its one scroll, for the box typed in, answers no press is the browser file's too ("the keys up and Name still the box typed in") */
 it('no press scrolls the window by script, whatever comes above Save or goes', () => {
   at142(WED)
   open(WED)

@@ -308,7 +308,7 @@
 .bidsheet-hd .evdt::after { content: '28 Nov 26 – 28 Nov 26'; visibility: hidden; }
 /* no date picked yet (＋ Event, from the Events list): an empty line stood lower on the strip than a written one, and the first date slid every date up 12px (31 Dec 26) */
 .bidsheet-hd .evdt > span:empty::before { content: '\200b'; }
-/* a box or a date the keys reach is brought clear of the title strip and of the foot; asked of what slides, never of the window: asked of the window, the
+/* a box or a date Tab reaches is brought clear of the title strip and of the foot; asked of what slides, never of the window: asked of the window, the
    keys on Save, which is the foot, slid the window to its end */
 .bidsheet .evform :is(button, input) { scroll-margin: 48px 0 var(--foot, 60px); }
 .bidsheet .evform .evfoot button { scroll-margin: 0; }

@@ -8890,7 +8890,7 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   window holds (`eventDays`, the same plan `saveEvent` runs), so none is named where Save would refuse it: an Event row taken away by Undo, another bar in the way.
 - **Save, with Move… and Delete, is held at the event window's foot, everything else sliding behind it, what is said just above it (his D4747;
   30 Dec 26).** The green words, then a refusal, then the buttons (`.evfoot`; `eventsheet.css`). The style alone holds it (`position:sticky`): no
-  script scrolls the window, so his own swipe is never taken back and nothing slides from under his finger (D2030). What is said hangs over the
+  script scrolls the window for them, so his own swipe is never taken back and nothing slides from under his finger (D2030). What is said hangs over the
   window's contents and takes no room in them, so no date moves as it comes, goes or wraps anew.
   The one thing it is scrolled for is the box being typed in, brought clear of the title strip and of the words as he types and as the keys make the window
   shorter, never at another press (`eventfoot.ts` `bring`; D1048; 31 Dec 26: "PH" typed with 300px above the keys brought the words over Name).
@@ -8904,7 +8904,7 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   contents from the start, so nothing slides sideways as the bar comes; and the room between the title strip and the buttons. Where that is little (a
   phone on its side) the words scroll inside themselves, the order the same, a refusal kept in sight just above the buttons. Under 74px of it (on its side with the keys up) the foot is let go
   (`data-loose`) and stands at the end of the form: the box typed in stays in sight (D1048).
-  A box or a date the keyboard reaches is brought clear of the title strip and the foot by `scroll-margin` on what slides, never by the window's own
+  A box or a date Tab reaches (not yet the arrow keys: [CALENDAR-KEYS-UNSEEN]) is brought clear of the title strip and the foot by `scroll-margin` on what slides, never by the window's own
   `scroll-padding`: that slid the window to its end as the keys came to Save. Pin: `e2e/eventfoot-leavewar.spec.ts`; the bid windows keep
   `ui/keepbelow.ts`.
 - **The Holidays form's messages stand just above its buttons, always in sight (his D4741; drawn in

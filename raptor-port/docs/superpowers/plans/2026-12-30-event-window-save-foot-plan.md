@@ -14,7 +14,7 @@ walk first, then the read (one Astra, one Opus).
    - `.evgap`, the kept space, empty;
    - `.evfoot`: `.evsaid` (the green words, then the refusal, each drawn only when there is one) and today's button row, order unchanged.
    The green words leave their two old places. The presets view is not touched.
-2. **`eventsheet.css`.** The foot is held by the style alone (`position:sticky;bottom:0`), no script scrolls the window. What is said hangs above the
+2. **`eventsheet.css`.** The foot is held by the style alone (`position:sticky;bottom:0`), no script scrolls the window (since the walk, one does for the box being typed in: §3's hook, `bring`). What is said hangs above the
    buttons and takes no room in the window, as in the Holidays form (`23-days.css` `.hol-room`), so words coming or going move nothing.
    - The kept space is 42 px on a phone and 26 px on a computer while the calendar is up (the drawings' figures, re-measured on the build), or the
      tallest words so far. With the calendar down it is nothing until words have shown, then as tall as they were, as today.
@@ -22,7 +22,7 @@ walk first, then the read (one Astra, one Opus).
      words cover the lowest dates, a swipe brings them out.
    - The foot reaches the window's two edges, so nothing shows beside it. A line stands above it, as drawn.
    - A computer's scroll bar: its room is kept beside the window's contents from the start (`scrollbar-gutter`), the right margin giving way to it.
-   - No scroll anchoring (the 3 px shift of 30 Dec 26). A box or date the keyboard reaches is brought clear of the title strip and the foot (`scroll-margin` on what slides).
+   - No scroll anchoring (the 3 px shift of 30 Dec 26). A box or date Tab reaches (the arrow keys: [CALENDAR-KEYS-UNSEEN]) is brought clear of the title strip and the foot (`scroll-margin` on what slides).
 3. **`eventfoot.ts`, new, one hook.** It measures what the style cannot ask, from the window itself, never the screen: the bar's room, the room left
    between the title strip and the buttons, the tallest words. It writes them as style values. It scrolls nothing but the words' own box.
    - **Little room** (a phone on its side): the words may take what is left less a row of the form, and scroll inside themselves past that. The order

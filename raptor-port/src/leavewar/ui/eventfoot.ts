@@ -1,11 +1,12 @@
 /* THE EVENT WINDOW'S FOOT: WHAT ITS STYLE CANNOT ASK (his D4747). Save, Move… and Delete are held at the window's foot by the style alone, and what is
-   said hangs above them, taking no room in the window (eventsheet.css `.evfoot`), so no script scrolls the window and nothing moves as words come or go.
+   said hangs above them, taking no room in the window (eventsheet.css `.evfoot`), so nothing moves as words come or go. The window is scrolled by
+   script for one thing only, the box being typed in (`bring`, below).
    Four things only the window itself knows are measured here and written as style values, never worked out from the screen, whose size says nothing of
    a window held shorter by the keys or by "Not saved" (the Holidays form's lesson, ui/HolidaysPanel.tsx, 29 Dec 26):
    - `--bar`, the room the browser keeps beside the contents for a scroll bar; 0 where bars float, as on a phone;
    - `--left`, the room between the title strip and the buttons, which says how much may be said before it scrolls inside itself;
    - `--room`, the tallest the words have been while this window is open: it only grows, so a date that takes the words away moves nothing;
-   - `--foot`, the buttons and the words together, so a box or a date the keys reach is brought clear of them.
+   - `--foot`, the buttons and the words together, so a box or a date Tab reaches is brought clear of them (the arrow keys: [CALENDAR-KEYS-UNSEEN]).
    HARDLY ANY ROOM (`data-loose`): on a phone on its side with the keys up a box and the buttons do not both fit. The box being typed in must stay in
    sight (D4747, D1048), so the buttons are let go and stand at the end of the form, a swipe below. No message changes `--left`, so none ever lets them go. */
 import { useLayoutEffect, useRef, type RefObject } from 'react'
