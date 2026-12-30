@@ -2213,7 +2213,7 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   stays pressable (D1984). The whole second press is refused, not its click alone, by when it began: the browser's own mouse press before that click gave a
   figure's box on Balances the keys and the keyboard, and held over the grid it began a pick of days. Its touch is left alone, so a swipe begun there scrolls.
   On the grid, behind the war's other windows, the click alone is stopped, as before. Pins: `leavewar/justopened.test.tsx`, `e2e/doubletap-more-leavewar.spec.ts`.
-- **One of the Calendar's own forms ("Every <weekday>", a holiday's) closed by a button of its own: the second tap there presses nothing of the Calendar beneath it** (30 Dec 26; D4791, D4797).
+- **One of the Calendar's own forms ("Every <weekday>", a holiday's) closed by a button of its own: the second tap there presses nothing of the Calendar beneath it** (30 Dec 26; D4791, D4797). **Remove on such a form, which stays open, the same** (31 Dec 26; D4870; not built yet).
   Cancel tapped twice changed the date under it, and saved it. The same table, run by the window itself too (`ui/DaysWindow.tsx useFormGuard`), for other pages open it. The months' ‹ › pressed quickly,
   a date elsewhere, a mouse's single click and a tap after a key are his at once. The same pins.
 - **A Leave War window closed over Approvals: the second tap at that spot presses nothing of the Leave War's page** (30 Dec 26; D4795, D4036, D4791). MY LEAVE's ✕ tapped twice
