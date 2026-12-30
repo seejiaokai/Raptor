@@ -1048,7 +1048,8 @@ him his place on 142's.
 charts   = { order: string[],
              syllabi:  { name: event[] },        // event = { id, type, seq, prereqs: string[], phase, _b, label?, num? }
              // prereqs may be left out or null in a file (none); what an event must hold: ui-contracts.md, "What a readable chart is"
-             layouts:  { name: object },
+             layouts:  { name: object },         // { [code]: {x,y}, __lines, __edgeMeta, __merges, __unmerges, __font, __derived }
+             // a code that itself begins with two underscores is filed with a ~ before it ("~__lines"), here and in __font
              eventInfoBySyl: { sylId: { eventId: { name?, fmt?, hrs?, crew?, pre? } } },  // D126: each chart's OWN edits
              deleted: sylId[] }   // D127: a backup of EVERY chart names the built-ins deleted when written
              // a file written before D126 carries `eventInfo: { eventId: fields }` (one table)

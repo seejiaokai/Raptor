@@ -5,6 +5,20 @@ import { rng } from './undo-rng'
 export const ODD_CODES = ['A', 'B', 'C', 'D', 'E', '101', 'ST-01', 'A B', 'A\rB', 'A\nB', '', 'constructor', 'toString', '__proto__', 'valueOf', 'hasOwnProperty']
 export const ODD_VALUES: any[] = [null, undefined, true, false, 0, 7, 1.5, '', 'word', [], ['A'], [7], [null], {}, { a: 1 }, { toString: null }, { toString: null, valueOf: null }]
 const plain = (e: any) => !!e && typeof e === 'object' && !Array.isArray(e)
+/* THE WORST CODES THERE ARE (tracker/trk-any-name.test.ts): the words the app itself writes beside the codes, the 12 every
+   browser table carries, the marks the app joins codes with, and whatever a page, a key or a search could misread */
+export const APP_WORDS = ['__lines', '__edgeMeta', '__merges', '__unmerges', '__font', '__derived', '__all']
+export const BROWSER_WORDS = Object.getOwnPropertyNames(Object.prototype)
+const MARKS = ['▸', '|', ',', ', ', ' → ', '\u0001', '\u0001a', '\u0000L', ':', '~', '-', '/', '#', '.ball', '[data-id="x"]']
+const TEXTS = ['A', 'B', 'ST', 'ST-01', '1', '007', '1.10', '-0', '1e3', ' ', '  A', 'A ', '\t', '\n', '\r', '\r\n', '\u00a0', '\u2028', '"', "'", '`', '\\', '&amp;', '&#13;', '</text>', '<b>', '${x}', '%', '%E0', '\ud800', '\u202eAB', '😀', 'é', 'null', 'undefined', 'NaN', 'true', '[object Object]', 'x', 'y', 'id', 'length', 'v3:master:lay:sb2026']
+export function nastyCode(r: ReturnType<typeof rng>): string {
+  const word = () => r.of([APP_WORDS, APP_WORDS, BROWSER_WORDS, MARKS, TEXTS, TEXTS, TEXTS][r.n(7)]!)
+  const how = r.n(12)
+  if (how === 0) return word().repeat(400)
+  if (how < 5) return word() || 'A'
+  if (how < 8) return word() + '-' + r.n(4)
+  return Array.from({ length: 2 + r.n(3) }, word).join('')
+}
 export function randomList(r: ReturnType<typeof rng>, breakIt: boolean): any[] {
   const n = 1 + r.n(6), codes = ['A', 'B', 'C', 'D', 'E', '101', 'ST-01'].slice(0, n), list: any[] = []
   codes.forEach((id, i) => {

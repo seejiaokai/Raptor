@@ -6,7 +6,8 @@ import ArrangeTools from './components/ArrangeTools.jsx';
 import SidePanel from './components/SidePanel.jsx';
 import Pop from './components/Pop.jsx';
 import ShowAllPanel from './components/ShowAllPanel.jsx';
-import { EditModal, InfoModal, SylModal, OrdModal, CopyModal, DlgModal } from './components/Modals.jsx';
+import ChartNet from './components/ChartNet.jsx';
+import { EditModal, InfoModal, OrdModal, CopyModal, DlgModal } from './components/Modals.jsx';
 import { SideZoomCtl, FlowZoomCtl } from './components/ZoomControls.jsx';
 import { useTrkWindow } from './components/useTrkWindow.js';
 
@@ -269,17 +270,18 @@ export default function App({ active = true, locked = false }) {
         </div>
         <Resizer />
         <div className="sidecol">
-          <SidePanel zoom={sideZoom} />
+          <ChartNet at={core.getVersion()}><SidePanel zoom={sideZoom} /></ChartNet>
           <SideZoomCtl zoom={sideZoom} setZoom={setSideZoom} />
         </div>
       </div>
-      <Pop />
-      <ShowAllPanel />
-      <InfoModal />
+      <ChartNet at={core.getVersion()}>
+        <Pop />
+        <ShowAllPanel />
+        <InfoModal />
+      </ChartNet>
       <OrdModal />
       <CopyModal />
-      <EditModal />
-      <SylModal />
+      <ChartNet at={core.getVersion()}><EditModal /></ChartNet>
       <DlgModal />
     </div>
   );

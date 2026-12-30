@@ -204,13 +204,16 @@ function checkCharts(c, version, otherCat) {
      - no code twice: marks are filed under the code, so two events would share one mark (D124);
      - no event that waits for itself, alone or round a circle.
    A code is also never one of the words every table in the browser already carries ("constructor", "toString"…):
-   the app looks codes up in plain tables, where such a word finds the browser's own entry instead of an event.
-   THREE DOORS let a chart in, and each asks here:
-     Edit events (core.js saveSylText) — chartFault: refuses, before anything changes;
+   the app looks codes up in plain tables, where such a word finds the browser's own entry instead of an event. And
+   never one holding a NUL or half of a two-part character: a page gives the first back as another character and a
+   stored key cannot hold the second, so a press or a detail would reach no event.
+   EVERY OTHER TEXT IS A GOOD CODE, and it is the app's business to keep it apart from its own words, never a door's to
+   know them all: placeKey below (the layout's settings) and core.js ekey / ends, mkey / halves (the joins).
+   TWO DOORS let a whole chart in, and each asks here (the window where one was typed as code is gone — D4822):
      Import (checkCharts above) — eventFault and firstCycle: refuses what cannot be filed, takes the rest;
      a stored chart being opened (core.js sylSource) — openable: never refuses, the app must open so it can be mended. */
-const isName = c => typeof c === 'string' && !(c in Object.prototype);
-const isCode = c => isName(c) && c !== '';
+const isName = c => typeof c === 'string' && !(c in Object.prototype) && !c.includes('\0') && !/[\ud800-\udfff]/u.test(c);
+export const isCode = c => isName(c) && c !== '';
 const isPlainValue = v => v == null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean';
 const PLAIN_FIELDS = ['type', 'num', 'seq'];
 
@@ -222,57 +225,109 @@ export function eventFault(e) {
   return null;
 }
 
-/* What is wrong with a whole chart, or null: the first event at fault in list order — its own shape, then `more`
-   (a door's own extra demand on an event: Edit events asks for a type), then a code met earlier, then itself among
-   its prerequisites — and, once every event is sound, a circle, told at the first event of it. `at` is the event's
-   place in the list. */
-export function chartFault(events, more) {
-  if (!Array.isArray(events)) return { what: 'list' };
-  const seen = new Set();
-  for (let at = 0; at < events.length; at++) {
-    const e = events[at];
-    // eslint-disable-next-line react-doctor/js-set-map-lookups -- each event's own few prerequisites are looked through once, for itself; a Set per event would cost more than it saves
-    const what = eventFault(e) || (more && more(e)) || (seen.has(e.id) ? 'twice' : (e.prereqs || []).includes(e.id) ? 'own' : null);
-    if (what) return { what, at, id: isPlainObject(e) && isCode(e.id) ? e.id : null };
-    seen.add(e.id);
-  }
-  const loop = firstCycle(events);
-  return loop ? { what: 'loop', at: events.findIndex(e => loop.startsWith(e.id + ' → ')), loop } : null;
-}
-
 /* A STORED chart as the app may open it. This door cannot refuse: a chart that will not draw leaves no way to reach
-   Edit events and mend it. So what has only one meaning is put right — prerequisites left out are none, one code
+   the menus that replace it. So what has only one meaning is put right — prerequisites left out are none, one code
    without its brackets is a list of that code, a number for a label is its text — and what has none is left out of
    the copy in hand: a record with no usable code, a prerequisite that is no code, a label or a number that is a list
    or a record. The store is not written here; it changes when he next saves the chart. A code twice and a circle are
-   left as they are: the drawing copes with both, nothing says which event or link he meant to keep, and Edit events
-   refuses the next Save there until he has chosen. A sound chart comes back as the very list given: same bytes. */
+   left as they are: the drawing copes with both, and nothing says which event or link he meant to keep. A sound chart comes back as the very list given: same bytes. */
 export function openable(events) {
-  if (!Array.isArray(events)) return [];
-  const sound = e => eventFault(e) === null && Array.isArray(e.prereqs);
-  if (events.every(sound)) return events;
-  return events.filter(e => isPlainObject(e) && isCode(e.id)).map(e => {
+  const list = fileable(events), sound = e => eventFault(e) === null && Array.isArray(e.prereqs);
+  if (list.every(sound)) return list;
+  return list.map(e => {
     if (sound(e)) return e;
-    const c = { ...e };
-    c.prereqs = Array.isArray(e.prereqs) ? e.prereqs.filter(isName) : (isCode(e.prereqs) ? [e.prereqs] : []);
+    const c = { ...e, prereqs: e.prereqs || [] };
     if (typeof c.label === 'number') c.label = String(c.label);
-    else if (c.label != null && typeof c.label !== 'string') delete c.label;
-    for (const f of PLAIN_FIELDS) if (!isPlainValue(c[f])) delete c[f];
+    for (const f of SHOWN_FIELDS) if (unshown(c, f)) delete c[f];
     return c;
   });
 }
+/* The same chart as a BACKUP carries it: only what Import would refuse is put right (so the file can come back), and
+   every other value stays as it was stored, one the app cannot show too: read for the screen first, a label a file
+   brought as a record left the next export for good. */
+export function fileable(events) {
+  if (!Array.isArray(events)) return [];
+  const taken = e => { const what = eventFault(e); return what === null || what === 'field'; };
+  if (events.every(taken)) return events;
+  return events.filter(e => isPlainObject(e) && isCode(e.id)).map(e => taken(e) ? e
+    : { ...e, prereqs: Array.isArray(e.prereqs) ? e.prereqs.filter(isName) : (isCode(e.prereqs) ? [e.prereqs] : []) });
+}
+/* …and ✓ Save changes writes the chart from the screen's reading, so what that left out goes back on its event, unless
+   he has given the event one of his own since. Writes on `events`, the copy about to be stored. */
+export function keepUnshown(events, stored) {
+  const was = new Map(fileable(stored).map(e => [e.id, e]));
+  for (const e of events) for (const f of SHOWN_FIELDS) { const o = was.get(e.id); if (o && e[f] === undefined && unshown(o, f)) e[f] = o[f]; }
+  return events;
+}
+const SHOWN_FIELDS = ['label', ...PLAIN_FIELDS];
+const unshown = (e, f) => (f === 'label' ? e.label != null && typeof e.label !== 'string' && typeof e.label !== 'number' : !isPlainValue(e[f]));
 
-/* The bare numbers in a typed list that the browser does not give back as typed: 1.10 reads as 1.1, 1.0 as 1, a
-   17-digit number as its neighbour. A code typed so would become another code and leave its marks behind (D124), and
-   once the text is read the spelling is gone — so it is looked for in the text itself. Text in quotes is passed over
-   by the first half of the pattern; the list has already been read as JSON, so every other number is found whole. */
-export function respeltNumbers(text) {
-  const out = new Set();
-  for (const m of String(text).matchAll(/"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g)) {
-    const t = m[0];
-    if (t[0] !== '"' && String(Number(t)) !== t) out.add(Number(t));
-  }
-  return out;
+/* ============ A CHART'S LAYOUT: PLACES AND SETTINGS IN ONE RECORD ============
+   It holds each ball's place under the event's code, and the chart's own settings (its drawn lines, arrow shapes, merged
+   crossings, letter sizes…) under words that begin with two underscores. The settings' table of letter sizes is the
+   same: codes, and "__all". So an event called "__lines" took the drawn lines' place, and the chart never drew again.
+   placeKey is the ONE road from a code to its key in either: a code that begins as a setting does is filed with a ~
+   before it (and one that begins with ~ and then so, with one more), so a code never reads as a setting, today's or a
+   later one. Every other code is its own key, as every stored layout and exported file has it. */
+export const placeKey = id => (/^~*__/.test(id) ? '~' + id : id);
+const isPlace = p => isPlainObject(p) && Number.isFinite(p.x) && Number.isFinite(p.y);
+/* the place a layout gives an event, or null: one that is no two numbers is none, and the ball goes where one never moved goes */
+export function placeOf(layout, id) { const p = layout ? layout[placeKey(id)] : null; return isPlace(p) ? p : null; }
+/* A STORED LAYOUT AS THE APP MAY OPEN IT, the twin of openable: a setting, or a part of one, that is not what the drawing
+   reads (a file made by hand) is left out of the copy in hand, the rest kept. A sound one comes back as the very record given. */
+const isText = v => typeof v === 'string';
+const isTie = a => a == null || (isPlainObject(a) && [a.id, a.p, a.c].every(v => v == null || isText(v))
+  && (a.t !== 'edge' || (isText(a.p) && isText(a.c))) && (a.u == null || Number.isFinite(a.u)));
+const isLine = L => isPlainObject(L) && isText(L.id) && Array.isArray(L.pts) && L.pts.every(isPlace) && isTie(L.a) && isTie(L.b);
+const isShape = m => isPlainObject(m) && (m.mid == null || isPlace(m.mid));
+const LISTS = { __lines: isLine, __derived: isText, __merges: isText, __unmerges: isText }, TABLES = { __edgeMeta: isShape, __font: Number.isFinite };
+export function openLayout(layout) {
+  if (!isPlainObject(layout)) return {};
+  const out = { ...layout };
+  let mended = false;
+  const read = (k, right, some) => { if (out[k] == null) return; const v = right(out[k]) ? some(out[k]) : null; if (v === out[k]) return; mended = true; if (v) out[k] = v; else delete out[k]; };
+  for (const [k, ok] of Object.entries(LISTS)) read(k, Array.isArray, v => (v.every(ok) ? v : v.filter(ok)));
+  for (const [k, ok] of Object.entries(TABLES)) read(k, isPlainObject, v => (Object.values(v).every(ok) ? v : Object.fromEntries(Object.entries(v).filter(([, x]) => ok(x)))));
+  return mended ? out : layout;
+}
+
+/* ============ A STUDENT'S RECORDS, AS THE APP MAY READ THEM ([TRK-EVENTS-LIST-UNCHECKED], D4822) ============
+   His marks, last-flown days, pace and lull periods come in by a file's students part and are stored as they came, and
+   nothing looked inside them: a lull list that was no list left the Tracker on "Loading…" at every opening, a day or a
+   grade nothing can print took the page, and a failure count of four thousand million hung it (one entry is made a
+   failure). So each is READ through its own function here, wherever core.js takes one from the store to use it: what
+   cannot be read counts as none. A sound record comes back as the very one given. The store is not written by reading;
+   it takes the record as read the next time that student's record is written. Export reads the store itself. */
+const FAILS_MOST = 99;   /* nobody fails one event a hundred times */
+const readDay = v => (isText(v) ? v : null);
+const readValue = v => (isPlainValue(v) ? v : null);
+const readCount = f => (Number.isInteger(f) && f >= 0 && f <= FAILS_MOST ? f : isPlainValue(f) ? Math.min(FAILS_MOST, Math.max(0, Math.floor(Number(f)) || 0)) : 0);
+/* a record with each value read by its own reader (`by`; any other, readValue); an unread one is null */
+function readRecord(r, by) {
+  const out = {}; let same = true;
+  for (const k of Object.keys(r)) { const v = r[k] == null ? r[k] : (Object.hasOwn(by, k) ? by[k] : readValue)(r[k]); if (v !== r[k]) same = false; out[k] = v; }
+  return same ? r : out;
+}
+function readMark(m) {
+  const f = readCount(m.f);
+  /* a failure with no day recorded is nothing on purpose (D371), so a day that is none reads as that, in its place */
+  const readDays = l => (!Array.isArray(l) ? null : l.length <= f && l.every(d => d == null || isText(d)) ? l : l.slice(0, f).map(readDay));
+  return readRecord(m, { f: readCount, fd: readDays, d: readDay });
+}
+/* { code: mark }; a mark that is no record is left out, or that event could never be graded for him */
+export function readMarks(marks) {
+  if (!isPlainObject(marks)) return {};
+  const read = Object.entries(marks).filter(([, m]) => isPlainObject(m)).map(([id, m]) => [id, readMark(m)]);
+  return read.length === Object.keys(marks).length && read.every(([id, m]) => m === marks[id]) ? marks : Object.fromEntries(read);
+}
+/* the last-flown days, or null when there is no such record */
+export const readDates = d => (isPlainObject(d) ? readRecord(d, { lastSyll: readDay, lastCurr: readDay }) : null);
+/* a pace with its end dates and course start (a course's own plan is asked the same), or null */
+export const readPace = p => (isPlainObject(p) ? readRecord(p, { target: readDay, target2: readDay, courseStart: readDay }) : null);
+export function lullList(l) {
+  if (!Array.isArray(l)) return [];
+  const read = l.filter(isPlainObject).map(x => readRecord(x, { start: readDay, end: readDay }));
+  return read.length === l.length && read.every((x, i) => x === l[i]) ? l : read;
 }
 
 /* A prerequisite loop makes the chart's own level-finder recurse until the
@@ -282,7 +337,7 @@ export function firstCycle(events) {
   const state = {};   /* 1 = being visited, 2 = finished */
   const walk = (id, trail) => {
     if (state[id] === 2) return null;
-    if (state[id] === 1) return trail.slice(trail.indexOf(id)).concat(id).join(' → ');
+    if (state[id] === 1) return trail.slice(trail.indexOf(id)).concat(id);
     state[id] = 1;
     for (const p of (by[id].prereqs || [])) {
       if (!by[p]) continue;
@@ -292,7 +347,7 @@ export function firstCycle(events) {
     state[id] = 2;
     return null;
   };
-  for (const id of Object.keys(by)) { const hit = walk(id, []); if (hit) return hit; }
+  for (const id of Object.keys(by)) { const hit = walk(id, []); if (hit) return hit.join(' → '); }
   return null;
 }
 

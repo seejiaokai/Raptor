@@ -272,11 +272,11 @@ export function EditModal() {
   const id = core.editId;
   return (
     <>
-      {(id != null || core.sylModalOpen) && (
+      {id != null && (
         /* role="presentation": the shade, not a control — a tap on it closes the editor, as Escape does; with two of the
-           poke-ball editor's boxes changed it asks "Discard what you typed?" first, Discard running both closes as today
-           (his D3413 140 A, D3613 121 A — G1-6b, core.js closeAsking; the syllabus editor alone asks nothing) */
-        <div className="overlay" id="overlay" style={{ display: 'block' }} role="presentation" onClick={() => core.closeAsking('editId', null, () => { core.closeModal(); core.closeEdit(); })}></div>
+           poke-ball editor's boxes changed it asks "Discard what you typed?" first, Discard closing it
+           (his D3413 140 A, D3613 121 A — G1-6b, core.js closeAsking) */
+        <div className="overlay" id="overlay" style={{ display: 'block' }} role="presentation" onClick={() => core.closeAsking('editId', null, () => core.closeEdit())}></div>
       )}
       {id != null && core.byid[id] && <EditModalInner key={id} id={id} />}
     </>
@@ -333,30 +333,6 @@ export function InfoModal() {
   const id = core.infoId;
   if (id == null) return null;
   return <InfoModalInner key={id} id={id} />;
-}
-
-/* ---------- syllabus editor (raw JSON) ---------- */
-function SylModalInner() {
-  useTrkWindow('sylModal');
-  const [text, setText] = useState(() => JSON.stringify(core.SYL, null, 1));
-  const [err, setErr] = useState('');
-  const save = async () => { const e = await core.saveSylText(text); if (e) setErr(e); };
-  return (
-    <div className="modal" id="sylModal" style={{ display: 'block' }}>
-      <h2>Edit events / flow</h2>
-      <small className="hint">Each event: {'{'}"id","type","phase","seq","prereqs":[...]{'}'}. type = flight | acad | test | sim | device. Two events sharing the same prereqs run in parallel (branch). Edit and Save to regenerate the board — then hit “Save changes” in the header to keep it.</small>
-      <textarea id="sylText" aria-label="Edit events / flow" spellCheck={false} value={text} onChange={e => setText(e.target.value)} />
-      <div style={{ display: 'flex', gap: 8, marginTop: 10, justifyContent: 'flex-end' }}>
-        <button id="sylCancel" onClick={core.closeModal}>Cancel</button>
-        <button className="primary" id="sylSave" onClick={save}>Save</button>
-      </div>
-      <div id="sylErr" style={{ color: 'var(--red)', marginTop: 8, fontSize: 12 }}>{err}</div>
-    </div>
-  );
-}
-export function SylModal() {
-  if (!core.sylModalOpen) return null;
-  return <SylModalInner />;
 }
 
 /* ---------- reorder syllabi, courses or crew ----------

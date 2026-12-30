@@ -11902,13 +11902,19 @@ screen:
     re-added until the save (+ Add and 📋 Edit events alike).
     **What a readable chart is, said once** (`fileFormat.js` `eventFault`, `chartFault`, `openable`;
     [TRK-EVENTS-LIST-UNCHECKED], 30 Dec 26): each event a record with a code (text, once, never a word every browser
-    table carries, as `constructor`); `prereqs` a list of codes, left out meaning none; a label text; type, number
+    table carries, as `constructor`, nor a character a page or a stored key cannot hold; **any other text is a good code**,
+    `__lines`, `A,B` and `A▸B` among them, and the app keeps it apart from its own words: `placeKey` for a layout's
+    settings, `ekey`/`ends` and `mkey`/`halves` for the arrows' keys, `linksTyped` for the links box); `prereqs` a list of codes, left out meaning none; a label text; type, number
     and order plain values; nothing waiting for itself. **Edit events** refuses a list that is not one before anything
     changes, in its one line "Event 1 needs id and type" (the place counted from 0), the window and its text staying; a bare
-    number the browser would respell (`1.10`) is refused as a code. **Import** refuses only what cannot be filed and
+    number the browser would respell (`1.10`) is refused as a code or a label; and a list no rule faults is drawn once out of
+    sight first (`undrawnAt`), so one the chart cannot draw is refused the same way. **Import** refuses only what cannot be filed and
     stores the rest as it came, one code twice included ([TRK-IMPORT-CODE-TWICE], his to decide). **A stored chart always
-    opens**, put right in the copy in hand, so it can be mended in Edit events. Pinned by `trk-chart-sound.test.ts`,
-    `trk-events-list.test.ts` and `trk-events-list-app.test.tsx`. An IMPORT never
+    opens**, put right in the copy in hand (its layout too, `openLayout`), so it can be mended in Edit events; what the app
+    cannot show stays in an export and through a save (`fileable`, `keepUnshown`). One that still cannot be drawn is an
+    empty sheet, and a panel that fails draws nothing (`ChartNet`): the page never goes. Pinned by
+    `trk-chart-sound.test.ts`, `trk-events-list.test.ts`, `trk-events-list-app.test.tsx`, `trk-any-name.test.ts` and
+    `trk-chart-net.test.tsx`. An IMPORT never
     deletes a mark: a ball the imported chart lacks keeps its marks out of sight
     (D132). ↶ ↷ keep the chart's view. A lull period's × asks first;
     Copy to… has a Select all row.
