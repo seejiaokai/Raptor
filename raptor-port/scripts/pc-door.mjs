@@ -12,7 +12,7 @@ import { homedir } from 'node:os'
 import { createHash, randomUUID } from 'node:crypto'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { SPLIT_SENDS, minutesFor, readTimes, TEST_FILE, TOO_WIDE } from './ci/tests-form.mjs'
+import { SPLIT_SENDS, minutesFor, readTimes, TEST_FILE, tooWide } from './ci/tests-form.mjs'
 
 const PORT = fileURLToPath(new URL('../', import.meta.url)).replace(/[\\/]$/, '')
 const slash = p => String(p).replaceAll('\\', '/')
@@ -275,7 +275,7 @@ export function splitSends(files, times) {
   const groups = [[]]
   for (const f of files) {
     const last = groups.at(-1)
-    if (last.length && minutesFor([...last, f], times) > TOO_WIDE) groups.push([f])
+    if (last.length && tooWide([...last, f], minutesFor([...last, f], times))) groups.push([f])
     else last.push(f)
   }
   return groups.length <= SPLIT_SENDS ? groups : null
@@ -352,6 +352,9 @@ export const say = {
   tooMany: (booked, wanted) => `This test file opens ${wanted} browsers at once and booked ${booked}. Set WALK_BROWSERS=${wanted} and run the file again.`,
   // By its full address, so the same line works in either shell and from any folder.
   send: (port, names) => `node "${slash(port)}/scripts/ci/tests-send.mjs" --chat <your chat's number> --files "${names.join(' ')}"`,
+  /* The way back to this PC for ONE unit test file, whatever its length (D4851): each shell's own form. `cmd /c` keeps the test's
+     own ending, and the setting ends with it. */
+  oneHere: (file, word = 'no-result') => [`  Bash: PC_ONE_FILE=${word} npx vitest run ${file}`, `  PowerShell: cmd /c "set PC_ONE_FILE=${word}&& npx vitest run ${file}"`].join('\n'),
   smallJob: held => `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}). Run this again in the background, or ` +
     'with a limit of 6 minutes or more: it waits its turn by itself, up to 5 minutes, then says where to go.',
   uncounted: (held, facts) => (!held ? 'LOCK GUARD (D4430): these tests would not be counted: with CI set, or settings of its own, vitest books no place and asks nobody. ' +

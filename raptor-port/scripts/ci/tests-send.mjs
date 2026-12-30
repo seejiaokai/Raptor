@@ -4,6 +4,7 @@
    docs/superpowers/plans/2026-12-22-tests-send-redesign.md. In the background:
 
      cd "<this checkout>/raptor-port" && node scripts/ci/tests-send.mjs --chat 515 --files "src/ui/a.test.tsx src/b.test.ts" [--dry-run]
+     … --copy "<folder>" --commit <its commit's whole number>      a helper's copy, by its chat's own checkout (D4851)
 
    One send is one commit, one branch, one machine, one report.
    1. THE SNAPSHOT: this checkout as it is on disk, unsaved work too, built in a copy of the index, so nothing in the
@@ -20,13 +21,14 @@
       Never 1: node and cd give 1 for a wrong folder, which would pass for "fails before the fix". */
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { copyFileSync, lstatSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
-import { BUSY_SENDS, CHAT_SENDS, MAX_SENDS, TEST_FILE, TOO_WIDE, judge, messageOf, minutesFor, readTimes } from './tests-form.mjs'
-import { note, recordRoot } from '../pc-door.mjs'
+import { BUSY_SENDS, CHAT_SENDS, MAX_SENDS, PRIVATE_FILES, TEST_FILE, judge, messageOf, minutesFor, readTimes, tooWide } from './tests-form.mjs'
+import { notesOnly } from './checks-passed.mjs'
+import { note, recordRoot, say } from '../pc-door.mjs'
 
 const HERE = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const JOB = '.github/workflows/tests-send.yml'
@@ -35,6 +37,7 @@ const PICKUP_MS = 15 * MINUTE               // of 1,304 jobs measured, none wait
 const WHOLE_MS = 22 * MINUTE                // the job's own limit is 20
 const DEAD_MS = 60 * MINUTE
 const LINE_MS = 5 * MINUTE, LOOK_MS = 30_000 // a wait for a place, and for a machine at work
+const PRINTED = 8000                        // the most of a copy's difference that is printed: its verdict must stay in sight
 const SETUP_MS = 20_000                     // a machine's checkout and install, before the first test
 const CODE = /^raptor-port\/(?:src|scripts)\/.*\.(?:tsx?|mts|cts|jsx?|mjs|cjs|css)$/
 /* Left out of the machine's checkout by tests-send.yml, so no test there can open them (git's own list there shows the
@@ -46,7 +49,7 @@ const pictured = path => PICTURES.some(p => path === p || path.startsWith(p + '/
 /* c<chat>, or an older sender's <chat>: those count the old name alone, and stop at three of them */
 const OURS = /^refs\/heads\/tests\/c?(\d+)-(\d{4})(\d\d)(\d\d)-(\d\d)(\d\d)(\d\d)-([0-9a-f]{8}|[0-9a-f]{40})$/
 
-class Wrong extends Error {}
+export class Wrong extends Error {}
 const refuse = why => { throw new Wrong(why) }
 export const sendId = (chat, ms) => `c${chat}-${new Date(ms).toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')}-${randomBytes(4).toString('hex')}`
 const list = text => text.split('\0').filter(Boolean)
@@ -55,18 +58,91 @@ export function readCommand(argv) {
   let v
   try {
     v = parseArgs({ args: argv, strict: true, allowPositionals: false,
-      options: { chat: { type: 'string', multiple: true }, files: { type: 'string', multiple: true }, 'dry-run': { type: 'boolean' } } }).values
+      options: { chat: { type: 'string', multiple: true }, files: { type: 'string', multiple: true }, 'dry-run': { type: 'boolean' },
+        copy: { type: 'string', multiple: true }, commit: { type: 'string', multiple: true } } }).values
   } catch (e) { refuse(e.message) }
   if (v.chat?.length !== 1 || !/^\d+$/.test(v.chat[0])) refuse('--chat takes the chat\'s number, once')
   const files = [...new Set((v.files ?? []).join(' ').split(/\s+/).filter(Boolean))]
   if (!files.length) refuse('--files "<src/a.test.ts src/b.test.tsx>": no test file named')
   const bad = files.filter(f => !TEST_FILE.test(f))
   if (bad.length) refuse('not a test file under src/, from raptor-port/: ' + bad.join(' '))
-  return { chat: v.chat[0], files, dry: !!v['dry-run'] }
+  const { copy = [], commit = [] } = v
+  if (copy.length + commit.length && !(copy.length === 1 && copy[0] && commit.length === 1 && /^[0-9a-f]{40}$/.test(commit[0]))) refuse('--copy "<folder>" goes with --commit <the 40-character number of the commit it was made from>, each once')
+  return { chat: v.chat[0], files, dry: !!v['dry-run'], ...copy.length && { from: { copy: copy[0], commit: commit[0] } } }
+}
+
+/* What every snapshot ends with: the asked files are in it, no other would run beside them, and one neutral commit on `base`. */
+function seal(git, at, tree, base, files, id, ms) {
+  const tests = list(git(['ls-tree', '-r', '-z', '--name-only', tree, '--', 'raptor-port/src'], at)).map(f => f.slice(12)).filter(f => TEST_FILE.test(f))
+  for (const f of files) {
+    if (!tests.includes(f)) refuse(`${f}: no such test file here (capitals count)`)
+    // vitest takes a file's name as part of a path, whatever its capitals
+    const twin = tests.find(t => t !== f && !files.includes(t) && t.toLowerCase().includes(f.toLowerCase()))
+    if (twin) refuse(`${f} would also run ${twin}: ask for both`)
+  }
+  const who = { NAME: 'Claude', EMAIL: 'noreply@anthropic.com', DATE: `${Math.floor(ms / 1000)} +0000` }
+  const env = Object.fromEntries(['AUTHOR', 'COMMITTER'].flatMap(r => Object.entries(who).map(([k, v]) => [`GIT_${r}_${k}`, v])))
+  return git(['commit-tree', tree, '-p', base], { ...at, env, input: messageOf(id, files) }).trim()
+}
+const pairs = text => { const w = list(text); return w.flatMap((s, i) => i % 2 ? [] : [[s, w[i + 1]]]) }
+
+/* A HELPER'S COPY (D4851) is a folder of its own, made from a commit by the guide's recipe (docs/codex-guide.md): it cannot send, and
+   its chat's checkout may hold work it does not. So this checkout lends its git alone: the commit, which GitHub must already
+   hold, and on it the CODE as it stands in the copy. Nothing else is taken from the copy, so everything else must be the
+   commit's own, or the machine would test one thing and the helper mean another. */
+const NEVER_READ = ['superpowers', 'archive', 'handpass', 'mock', 'img'].map(f => `raptor-port/docs/${f}/`)
+const PICTURE = /\.(?:png|jpe?g|gif|mp4|webm)$/i
+/* May this tracked file differ in a copy, unsent? A note, as GitHub's own checks count one; what no test reads; a picture: the recipe
+   leaves them out, but one changed where the app keeps its own is refused. */
+const mayDiffer = (path, gone) => notesOnly([path]) || NEVER_READ.some(d => path.startsWith(d)) || PICTURE.test(path) && (gone || !/^raptor-port\/(?:src|public)\//.test(path))
+const some = (paths, n = 20) => paths.slice(0, n).join(', ') + (paths.length > n ? ` and ${paths.length - n} more` : '')
+
+function copySnapshot(run, own, files, id, ms, { copy, commit }) {
+  const top = resolve(copy)
+  if (!existsSync(join(top, 'raptor-port', 'src'))) refuse(`${copy} is no copy of the project: it has no raptor-port folder with the app in it`)
+  // GitHub's branches as they are now, not as this checkout last saw them; a send's own spare branch is gone in minutes
+  const heads = run('git', ['ls-remote', 'origin', 'refs/heads/*'])
+  if (heads.status !== 0) throw Error('GitHub cannot be reached')
+  const tips = heads.stdout.split('\n').map(l => l.trim().split(/\s+/)).filter(([sha, name]) => sha && !name.startsWith('refs/heads/tests/')).map(([sha]) => sha)
+  // nothing is left of it once all they hold is taken away; one not fetched here is passed over
+  const known = run('git', ['cat-file', '-e', commit + '^{commit}']).status === 0
+  const rest = known && run('git', ['rev-list', '--ignore-missing', '--max-count=1', '--stdin'], { input: [commit, ...tips.map(t => '^' + t)].join('\n') + '\n' })
+  if (!known || rest.status !== 0 || rest.stdout.trim()) refuse(`${commit.slice(0, 10)} is not on GitHub, as far as this checkout can see: push that commit first, or run it on the PC`)
+
+  const index = join(own, 'index'), gitDir = run('git', ['rev-parse', '--absolute-git-dir']).stdout.trim(), at = {}
+  const git = (args, opts = {}) => {
+    // this checkout's own ways of saving time must not reach another folder's files, nor its list of what it leaves out
+    const quiet = ['core.splitIndex', 'core.sparseCheckout', 'core.fsmonitor', 'core.untrackedCache'].flatMap(k => ['-c', k + '=false'])
+    const r = run('git', [...quiet, '-c', 'core.longpaths=true', ...args], { cwd: top, ...opts, env: { ...process.env, GIT_DIR: gitDir, GIT_WORK_TREE: top, GIT_INDEX_FILE: index, ...opts.env } })
+    if (r.status !== 0) throw Error(`git ${args[0]} failed: ${(r.stderr || '').trim().split('\n').at(-1)}`)
+    return r.stdout
+  }
+  git(['read-tree', commit])
+  const there = p => lstatSync(join(top, p), { throwIfNoEntry: false })
+  // the folders of pictures are the commit's, and too many to look through
+  const changed = list(git(['ls-files', '-m', '-z', '--', ':/', ...PICTURES.map(p => ':(exclude,top,literal)' + p)]))
+  const differs = changed.filter(p => !CODE.test(p) && !mayDiffer(p, !there(p)))
+  if (differs.length) refuse(`not the commit's own in this copy, and only code is sent, so GitHub would test another version: ${some(differs)}. Put them back, or run it on the PC`)
+  const fresh = list(git(['ls-files', '-z', '--others', '--exclude-standard', '--', ':/']))
+  const all = list(git(['ls-files', '-z', '--others', '--', ':/raptor-port/src', ':/raptor-port/scripts']))
+  // the commit's ignore rules are read from the copy: a tracked list that differs is refused above, a new one here
+  const lists = [...new Set([...fresh, ...all, ...['.gitignore', 'raptor-port/.gitignore'].filter(p => there(p) && !git(['ls-files', '-z', '--', ':/' + p]))])].filter(p => basename(p).toLowerCase() === '.gitignore')
+  if (lists.length) refuse(`a new list of what git leaves out, which could let a private file through: ${some(lists)}. Take it away`)
+  const code = [...changed, ...fresh].filter(p => CODE.test(p)), real = realpathSync.native(top)
+  const same = (a, b) => process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b
+  for (const p of code) {
+    const file = there(p)
+    if (file && !(file.isFile() && same(realpathSync.native(dirname(join(top, p))), dirname(join(real, p))))) refuse(`${p} is a link, or stands behind one: only the copy's own files are sent`)
+  }
+  if (code.length) git(['add', '--pathspec-from-file=-', '--pathspec-file-nul'], { input: code.map(p => ':(top,literal)' + p).join('\0') })
+  const tree = git(['write-tree']).trim(), sent = seal(git, at, tree, commit, files, id, ms), difference = ['diff-tree', '-r', '--no-renames', commit, tree]
+  return { commit: sent, top, branch: 'a copy of ' + commit.slice(0, 10), left: fresh.filter(p => !CODE.test(p) && !pictured(p)), ignored: all.filter(p => !fresh.includes(p)),
+    changed: pairs(git([...difference, '-z', '--name-status'])).map(p => p.join(' ')), patch: git([...difference, '-p']) }
 }
 
 /* The commit to send. `own` is this send's folder, `run` a spawnSync in the checkout. Refuses by throwing Wrong. */
-export function snapshot(run, own, files, id, ms) {
+export function snapshot(run, own, files, id, ms, from) {
+  if (from) return copySnapshot(run, own, files, id, ms, from)
   const index = join(own, 'index')
   const git = (args, opts = {}) => {
     // a split index, if one is on, would keep its other half in the real .git
@@ -95,18 +171,9 @@ export function snapshot(run, own, files, id, ms) {
   // in the copied index alone; a folder missing on either side is added or dropped, and one kept out of the checkout stays out
   git(['reset', '-q', '--no-refresh', base.stdout.trim(), '--', ...PICTURES.map(p => ':(top,literal)' + p)], at)
   const tree = git(['write-tree'], at).trim()
-  const tests = list(git(['ls-tree', '-r', '-z', '--name-only', tree, '--', 'raptor-port/src'], at)).map(f => f.slice(12)).filter(f => TEST_FILE.test(f))
-  for (const f of files) {
-    if (!tests.includes(f)) refuse(`${f}: no such test file here (capitals count)`)
-    // vitest takes a file's name as part of a path, whatever its capitals
-    const twin = tests.find(t => t !== f && !files.includes(t) && t.toLowerCase().includes(f.toLowerCase()))
-    if (twin) refuse(`${f} would also run ${twin}: ask for both`)
-  }
-  const who = { NAME: 'Claude', EMAIL: 'noreply@anthropic.com', DATE: `${Math.floor(ms / 1000)} +0000` }
-  const env = Object.fromEntries(['AUTHOR', 'COMMITTER'].flatMap(r => Object.entries(who).map(([k, v]) => [`GIT_${r}_${k}`, v])))
-  const commit = git(['commit-tree', tree, '-p', base.stdout.trim()], { ...at, env, input: messageOf(id, files) }).trim()
-  const unsaved = list(git(['diff-tree', '-r', '-z', '--name-status', '--no-renames', 'HEAD', tree], at))
-  return { commit, left, top, unsaved: unsaved.flatMap((w, i) => i % 2 || pictured(unsaved[i + 1]) ? [] : [`${w} ${unsaved[i + 1]}`]), branch: real(['branch', '--show-current']) || 'no branch' }
+  const commit = seal(git, at, tree, base.stdout.trim(), files, id, ms)
+  const unsaved = pairs(git(['diff-tree', '-r', '-z', '--name-status', '--no-renames', 'HEAD', tree], at))
+  return { commit, left, top, unsaved: unsaved.filter(([, p]) => !pictured(p)).map(p => p.join(' ')), branch: real(['branch', '--show-current']) || 'no branch' }
 }
 
 const mine = () => process.env.CLAUDE_CODE_HOST_SESSION_ID || process.env.CLAUDE_CODE_SESSION_ID || 'unknown'
@@ -114,19 +181,22 @@ const defaults = { now: Date.now, log: console.log, note: line => note(recordRoo
   run: (cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: HERE, encoding: 'utf8', windowsHide: true, timeout: 180_000, maxBuffer: 1 << 28, ...opts }) }
 
 /* Everything after the command line is read. Gives the verdict; what must be undone goes on `after`. */
-async function send({ chat, files, dry }, { run, log, sleep, now, snapshot, times }, own, after) {
+async function send({ chat, files, dry, from }, { run, log, sleep, now, snapshot, times }, own, after) {
   const none = tally => ({ word: 'NO RESULT', tally })
   const minutes = minutesFor(files, times())
-  if (minutes > TOO_WIDE) refuse(`about ${Math.round(minutes)} minutes on one machine: split it in two`)
+  if (files.includes(PRIVATE_FILES)) refuse(`${PRIVATE_FILES} reads git's own list of files, and GitHub's is not this PC's: run it on this PC, and send the others without it`)
+  if (tooWide(files, minutes)) refuse(`about ${Math.round(minutes)} minutes on one machine: ${files.length > 1 ? 'split it in two' : 'more than it is given'}`)
   const id = sendId(chat, now())
-  const { commit, left, unsaved, top, branch } = snapshot(run, own, files, id, now())
+  const { commit, left, unsaved, top, branch, changed, ignored, patch } = snapshot(run, own, files, id, now(), from)
   // it ends in its own commit's number: work put on it later has another, and is never taken for this tool's
   const ref = 'refs/heads/tests/' + id.slice(0, -8) + commit
   log(`SNAPSHOT TAKEN: you may edit now. ${files.length} test files from ${top} (${branch}).`)
-  log(unsaved.length ? 'Unsaved work sent too:\n  ' + unsaved.join('\n  ') : 'No unsaved work.')
-  const leftOut = left.length ? 'New files LEFT OUT (git add one to send it):\n  ' + left.join('\n  ') : ''
+  if (from) log(changed.length ? `Public from now on, beside the commit it was made from:\n  ${changed.join('\n  ')}\n` + (patch.length > PRINTED ? `(${patch.split('\n').length} lines: git show ${commit})` : patch.trimEnd()) : 'The copy\'s code is the public commit\'s own.')
+  else log(unsaved.length ? 'Unsaved work sent too:\n  ' + unsaved.join('\n  ') : 'No unsaved work.')
+  if (ignored?.length) log('Ignored by git, so never sent: ' + some(ignored))
+  const leftOut = left.length ? (from ? 'New files LEFT OUT (only code goes from a copy):' : 'New files LEFT OUT (git add one to send it):') + '\n  ' + left.join('\n  ') : ''
   if (leftOut) log(leftOut)
-  log('Never sent, and not on the machine: this branch\'s own files in ' + PICTURES.join(', '))
+  log(`Never sent, and not on the machine: this ${from ? 'copy' : 'branch'}'s own files in ` + PICTURES.join(', '))
   if (dry) return none('a dry run, nothing sent')
 
   const ask = path => {                      // a failed read is "not known yet", never an answer
@@ -219,7 +289,9 @@ export async function main(argv, deps = {}) {
   if (own) rmSync(join(own, 'index'), { force: true })   // about 19 MB
   if (own && v.word === 'FAILED') d.log('The report is kept in ' + own)
   else if (own) try { rmSync(own, { recursive: true, force: true }) } catch { /* a temporary folder */ }
-  if (v.word === 'NO RESULT') d.log('Neither a pass nor a failed test: send again, or run the files one at a time on the PC.')
+  // never "one at a time" alone: a slow file would only be sent back here
+  if (v.word === 'NO RESULT' && !command?.dry) d.log('Neither a pass nor a failed test: send again. Or run it on this PC from raptor-port, one file at a time, each so:\n' + say.oneHere(command?.files[0] ?? '<file>'))
+  else if (v.word === 'WRONG COMMAND' && command?.from) d.log('Where GitHub cannot be given this version, run it from the copy\'s raptor-port, one file at a time, each so:\n' + say.oneHere(command.files[0]))
   // on the PC's record: who sends, and what came back (gatelock.mjs report)
   if (command && !command.dry) try { d.note({ event: 'sent', files: command.files.length, chat: command.chat, verdict: v.word, seconds: Math.round((d.now() - began) / 1000) }) } catch { /* it stops nothing */ }
   d.log(`${v.word}: ${v.tally}`)

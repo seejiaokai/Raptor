@@ -2,12 +2,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { filesOf, judge, messageOf, minutesFor, readTimes, runHere } from './tests-form.mjs'
-import { PICTURES, main, readCommand, sendId, snapshot } from './tests-send.mjs'
+import { PICTURES, Wrong, main, readCommand, sendId, snapshot } from './tests-send.mjs'
 import { splitSends } from '../pc-door.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -96,13 +96,13 @@ function repo(t) {
   const put = (p, text) => { mkdirSync(dirname(join(dir, p)), { recursive: true }); writeFileSync(join(dir, p), text) }
   spawnSync('git', ['init', '-q', '--bare', join(base, 'remote')])
   git('init', '-q', '-b', 'main'); git('config', 'user.name', 'A Person'); git('config', 'user.email', 'person@example.invalid'); git('config', 'core.autocrlf', 'false')
-  put('.gitignore', '*.local\n'); put(JOB, 'x'); put('raptor-port/' + A, 'old'); put('raptor-port/' + B, 'b'); put('raptor-port/src/gone.ts', 'x'); put('root.txt', 'r')
+  put('.gitignore', '*.local\ndist/\n'); put(JOB, 'x'); put('raptor-port/' + A, 'old'); put('raptor-port/' + B, 'b'); put('raptor-port/src/gone.ts', 'x'); put('root.txt', 'r')
   git('add', '-A'); git('commit', '-qm', 'base'); git('remote', 'add', 'origin', join(base, 'remote')); git('push', '-q', 'origin', 'main'); git('fetch', '-q', 'origin')
   const run = (cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: join(dir, 'raptor-port'), encoding: 'utf8', ...opts })
   const state = () => [raw('status', '--porcelain').stdout, git('rev-parse', 'HEAD'), git('ls-files', '-s', '-v'), git('branch', '--list'), git('stash', 'list')]
   const snap = (files = [A, B], id = sendId('9', NOW)) => { const before = state(); try { return snapshot(run, own, files, id, NOW) } finally { assert.deepEqual(state(), before) } }
   const show = (s, p) => git('show', `${s.commit}:${p}`), names = s => git('ls-tree', '-r', '-z', '--name-only', s.commit).split('\0').filter(Boolean)
-  return { base, dir, git, raw, put, snap, show, names, state }
+  return { base, dir, own, run, git, raw, put, snap, show, names, state }
 }
 
 test('saved and unsaved work go; the checkout stays exactly as it was; new files are sent or named', t => {
@@ -220,7 +220,7 @@ test('every wrong command is refused before anything is sent, with exit 2', asyn
 // ---- the send, with git's and GitHub's replies played ----
 /* `branches`: what is out, or a function of the time passed; `checks`: full checks going, null when GitHub does not say;
    `takes`: how long the machine needs, in place of a number of looks */
-function world({ branches = [], checks = 0, takes, push = 0, there = false, runs, job = {}, finish = 3, report = good, download = 0, fail = () => false, times = {}, refuse, left = [] } = {}) {
+function world({ branches = [], checks = 0, takes, push = 0, there = false, runs, job = {}, finish = 3, report = good, download = 0, fail = () => false, times = {}, refuse, left = [], made } = {}) {
   const calls = [], said = [], noted = []; let clock = NOW, ref, looks = 0, pushed
   const reply = (stdout, status = 0) => ({ status, stdout, stderr: status ? 'no' : '' })
   const run = (cmd, args) => {
@@ -241,7 +241,7 @@ function world({ branches = [], checks = 0, takes, push = 0, there = false, runs
     throw Error('unexpected: ' + line)
   }
   const deps = { run, note: line => noted.push(line), log: s => { said.push(s); calls.push('said ' + s) }, now: () => clock, sleep: async ms => { clock += ms }, times: () => times,
-    snapshot: (_, own) => { calls.push('snapshot'); deps.own = own; writeFileSync(join(own, 'index'), ''); if (refuse) throw refuse; return { commit: HASH, left, unsaved: ['M x'], top: 'D:/here', branch: 'mine' } } }
+    snapshot: (_, own) => { calls.push('snapshot'); deps.own = own; writeFileSync(join(own, 'index'), ''); if (refuse?.wrong) throw new Wrong(refuse.wrong); if (refuse) throw refuse; return made ?? { commit: HASH, left, unsaved: ['M x'], top: 'D:/here', branch: 'mine' } } }
   const go = (...more) => main(['--chat', '9', '--files', `${A} ${B}`, ...more], deps)
   const did = re => calls.filter(c => re.test(c))
   return { calls, said, noted, deps, go, did, ref: () => ref, minutes: () => (clock - NOW) / 60_000 }
@@ -364,4 +364,112 @@ test('tidying up never changes the verdict, and the temporary folder goes', asyn
   const before = readdirSync(tmpdir()).filter(f => f.startsWith('raptor-tests-send-')).length
   assert.equal(await world({ fail: l => DELETE.test(l) }).go(), 0)
   assert.equal(readdirSync(tmpdir()).filter(f => f.startsWith('raptor-tests-send-')).length, before)
+})
+
+// ---- a helper's copy, sent from the chat's own checkout ([SMALL-TESTS-TO-GITHUB] part 3, his D4851): what may become public ----
+const RP = 'raptor-port/'
+/* A chat's checkout with work of its own that nobody may see, a public commit, and a copy of that commit made by the guide's recipe
+   (codex-guide.md, "Reading a commit that is not the branch head"): no pictures, a block withheld, its own git. */
+function copied(t) {
+  const r = repo(t), { base, git, put, dir } = r
+  for (const [p, text] of Object.entries({ 'HANDOFF.md': 'all of it', 'OUTSTANDING.md': 'open', '.claude/hooks/guard.mjs': 'guard', '.claude/settings.json': '{}', '.claude/rules/a.md': 'rule',
+    [RP + 'package.json']: '{}', [RP + 'docs/remarks-vocabulary.md']: 'words', [RP + 'src/ui/fixture.json']: '[1]', [RP + 'src/ui/logo.png']: 'png', [RP + 'e2e/a.spec.ts']: 'e', [RP + 'scripts/tool.mjs']: 'tool',
+    [RP + 'docs/img/a.png']: 'pic', [RP + 'docs/handpass/sheet.json']: '{}', [RP + 'docs/superpowers/plans/p.json']: '{}', '.github/workflows/docs-guard.yml': 'g', '.github/workflows/deploy.yml': 'd' })) put(p, text)
+  git('add', '-A'); git('commit', '-qm', 'public'); git('push', '-q', 'origin', 'main'); git('fetch', '-q', 'origin')
+  const commit = git('rev-parse', 'HEAD'), copy = join(base, 'copy'), tool = (cmd, args, cwd) => { const x = spawnSync(cmd, args, { cwd, encoding: 'utf8' }); assert.equal(x.status, 0, cmd + args.join(' ') + x.stderr) }
+  git('checkout', '-q', '-b', 'mine'); put(RP + 'src/secret.ts', 'UNPUSHED'); put('root.txt', 'MINE'); git('add', '-A'); git('commit', '-qm', 'mine'); put(RP + B, 'UNSAVED')
+  mkdirSync(copy); git('archive', '-o', '../copy.tar', commit, '--', '.', ...['png', 'jpg', 'gif', 'mp4', 'webm'].map(x => `:(exclude,glob)**/*.${x}`)); tool('tar', ['-xf', '../copy.tar'], copy)
+  const own = (p, text) => { mkdirSync(dirname(join(copy, p)), { recursive: true }); writeFileSync(join(copy, p), text) }
+  own('HANDOFF.md', 'withheld'); own('OUTSTANDING.md', 'withheld'); own('change.diff', 'the patch'); own(RP + 'docs/superpowers/plans/p.json', '{"withheld":1}')
+  tool('git', ['init', '-q'], copy); tool('git', ['add', '-A'], copy); tool('git', ['-c', 'user.name=c', '-c', 'user.email=c@c', 'commit', '-qm', 'copy'], copy)
+  const send = (files = [A, B], from = {}) => { const before = r.state(), index = readFileSync(join(dir, '.git/index')); try { return snapshot(r.run, r.own, files, sendId('9', NOW), NOW, { copy, commit, ...from }) }
+    finally { assert.deepEqual(r.state(), before); assert.ok(index.equals(readFileSync(join(dir, '.git/index'))), 'the chat\'s own index, byte for byte'); assert.equal(readFileSync(join(dir, RP + B), 'utf8'), 'UNSAVED') } }
+  return { ...r, commit, copy, own, send }
+}
+test('a copy: its code goes exactly as it is there, on the public commit, and nothing of the chat\'s own checkout does', t => {
+  const { git, copy, commit, own, send, show, names } = copied(t)
+  let s = send(); assert.deepEqual([s.changed, git('rev-parse', s.commit + '^{tree}')], [[], git('rev-parse', commit + '^{tree}')], 'an untouched copy is the public commit itself')
+  own(RP + A, 'edited'); own(RP + 'src/ui/new.test.ts', 'new'); rmSync(join(copy, RP + 'src/gone.ts')); own(RP + 'scripts/tool.mjs', 'tool 2')
+  own(RP + 'src/notes.txt', 'a finding'); own(RP + 'src/x.local', 'KEY'); own(RP + 'src/dist/built.js', 'built'); own('report.md', 'findings')
+  s = send([A, 'src/ui/new.test.ts'])
+  assert.deepEqual(s.changed.sort(), ['A ' + RP + 'src/ui/new.test.ts', 'D ' + RP + 'src/gone.ts', 'M ' + RP + 'scripts/tool.mjs', 'M ' + RP + A].sort())
+  assert.deepEqual([show(s, RP + A), show(s, RP + 'src/ui/new.test.ts'), show(s, RP + B), show(s, 'root.txt'), show(s, 'HANDOFF.md')], ['edited', 'new', 'b', 'r', 'all of it'])
+  assert.equal(git('rev-parse', s.commit + '^'), commit); assert.ok(names(s).includes(RP + 'docs/img/a.png') && names(s).includes(RP + 'src/ui/logo.png'), 'a picture left out of the copy is the commit\'s')
+  const there = names(s); for (const no of [RP + 'src/secret.ts', RP + 'src/gone.ts', 'change.diff', 'report.md', RP + 'src/notes.txt', RP + 'src/x.local']) assert.ok(!there.includes(no), no)
+  assert.deepEqual(s.left.sort(), ['change.diff', 'report.md', RP + 'src/notes.txt'].sort()); assert.deepEqual(s.ignored.sort(), [RP + 'src/dist/built.js', RP + 'src/x.local'])
+  assert.match(s.patch, /^\+edited$/m); assert.match(s.patch, /^\+new$/m)
+})
+test('a copy: a tracked file that is not code, changed or missing, is refused by name', t => {
+  const { copy, own, send, git, commit } = copied(t)
+  const refused = [RP + 'docs/remarks-vocabulary.md', '.github/workflows/deploy.yml', '.claude/hooks/guard.mjs', '.claude/settings.json', RP + 'src/ui/fixture.json', RP + 'package.json', RP + 'e2e/a.spec.ts', '.gitignore']
+  for (const p of refused) own(p, 'changed')
+  assert.throws(() => send(), e => { for (const p of refused) assert.ok(e.message.includes(p), p); return !/HANDOFF|OUTSTANDING|change\.diff|p\.json/.test(e.message) })
+  for (const p of refused) writeFileSync(join(copy, p), git('show', `${commit}:${p}`) + (p === '.gitignore' ? '\n' : ''))
+  // what GitHub's own checks count as a note goes by, changed or gone
+  own('.github/workflows/docs-guard.yml', 'changed'); rmSync(join(copy, '.claude/rules/a.md')); rmSync(join(copy, RP + 'docs/handpass/sheet.json')); assert.deepEqual(send().changed, [])
+  for (const p of [RP + 'package.json', RP + 'src/ui/fixture.json']) { rmSync(join(copy, p)); assert.throws(() => send(), e => e.message.includes(p), 'missing: ' + p); own(p, git('show', `${commit}:${p}`)) }
+  own(RP + 'src/ui/logo.png', 'another'); assert.throws(() => send(), /src\/ui\/logo\.png/, 'a picture a test may read, changed'); rmSync(join(copy, RP + 'src/ui/logo.png'))
+  // the commit's ignore rules hold for new files: a new list could let a private file through
+  own(RP + 'src/.gitignore', '!*.local\n'); assert.throws(() => send(), /src\/\.gitignore/); rmSync(join(copy, RP + 'src/.gitignore'))
+  own(RP + '.gitignore', '*\n!src/**\n'); assert.throws(() => send(), /raptor-port\/\.gitignore/); rmSync(join(copy, RP + '.gitignore')); assert.ok(send())
+})
+test('a copy: code reached through a link to another folder is refused, whatever its name', t => {
+  const { base, copy, own, send } = copied(t), away = join(base, 'away'); mkdirSync(away); writeFileSync(join(away, 'private.ts'), 'PRIVATE')
+  symlinkSync(away, join(copy, RP, 'src/linked'), 'junction')
+  try { const s = send(); assert.doesNotMatch(s.patch, /PRIVATE/); assert.ok(!s.changed.some(c => /private\.ts/.test(c))) } catch (e) { assert.match(e.message, /src\/linked/) }
+  rmSync(join(copy, RP, 'src/linked')); assert.equal(readFileSync(join(away, 'private.ts'), 'utf8'), 'PRIVATE')
+  own(RP + 'src/real.ts', 'r'); assert.ok(send().changed.includes('A ' + RP + 'src/real.ts'))
+})
+test('a copy: only a commit already on GitHub, by GitHub\'s own list of now', t => {
+  const { git, raw, put, commit, send, base } = copied(t), mine = git('rev-parse', 'HEAD')
+  for (const [why, no] of [['not pushed', mine], ['not known here', 'd'.repeat(40)]]) assert.throws(() => send([A], { commit: no }), /push that commit first, or run it on the PC/, why)
+  // the list this checkout keeps may be old: a branch deleted on GitHub since is no longer public
+  git('push', '-q', 'origin', 'mine'); git('fetch', '-q', 'origin'); assert.throws(() => send([A], { commit: mine }), e => /root\.txt/.test(e.message) && !/push that/.test(e.message), 'public now, and not what this copy was made from')
+  git('push', '-q', 'origin', '--delete', 'mine'); git('update-ref', 'refs/remotes/origin/mine', mine); assert.throws(() => send([A], { commit: mine }), /push that commit first/)
+  git('push', '-q', 'origin', mine + ':refs/heads/tests/c9-x'); assert.throws(() => send([A], { commit: mine }), /push that commit first/, 'a send\'s own branch goes in minutes')
+  // a branch on GitHub this checkout has not fetched is passed over, not a fault
+  const other = join(base, 'other'); spawnSync('git', ['clone', '-q', join(base, 'remote'), other]); writeFileSync(join(other, 'x'), 'x')
+  for (const a of [['add', 'x'], ['-c', 'user.name=o', '-c', 'user.email=o@o', 'commit', '-qm', 'x'], ['push', '-q', 'origin', 'HEAD:refs/heads/theirs']]) assert.equal(spawnSync('git', a, { cwd: other }).status, 0)
+  assert.ok(send([A], { commit })); assert.throws(() => send(['src/ui/none.test.ts']), /no such test file/)
+  assert.throws(() => send([A], { copy: join(base, 'nowhere') }), /no raptor-port folder/); assert.throws(() => send([A], { copy: join(base, 'copy', 'raptor-port') }), /no raptor-port folder/)
+  raw('remote', 'set-url', 'origin', join(base, 'gone')); assert.throws(() => send([A]), e => !/push that commit/.test(e.message) && /GitHub cannot be reached/.test(e.message))
+})
+test('a copy on the command line: the folder and its whole commit go together', async () => {
+  const chat = ['--chat', '9', '--files', A], full = 'a'.repeat(40)
+  assert.deepEqual(readCommand([...chat, '--copy', 'D:/raptor-work/9/c', '--commit', full]), { chat: '9', files: [A], dry: false, from: { copy: 'D:/raptor-work/9/c', commit: full } })
+  for (const bad of [['--copy', 'x'], ['--commit', full], ['--copy', 'x', '--commit', 'aaaaaaa'], ['--copy', '', '--commit', full], ['--copy', 'x', '--copy', 'y', '--commit', full]]) assert.throws(() => readCommand([...chat, ...bad]), /--copy/)
+})
+test('a copy: what becomes public is printed before the push, by a dry run too', async () => {
+  const copy = { commit: HASH, left: ['p.diff'], ignored: ['k.local'], changed: ['M ' + RP + A], patch: '+edited\n', top: 'D:/c', branch: 'a copy of ' + 'a'.repeat(10) }
+  for (const more of [[], ['--dry-run']]) {
+    const w = world({ made: copy }); await w.go('--copy', 'D:/c', '--commit', 'a'.repeat(40), ...more)
+    const at = re => w.calls.findIndex(c => re.test(c)); assert.ok(at(/^said Public from now on[^]*M raptor-port\/src\/ui\/a\.test\.tsx[^]*\+edited/) > 0)
+    if (!more.length) assert.ok(at(/^said Public from now on/) < at(PUSH)); else assert.equal(at(PUSH), -1)
+    assert.ok(w.said.some(s => /LEFT OUT[^]*p\.diff/.test(s)) && w.said.some(s => /ignored[^]*k\.local/i.test(s)))
+  }
+  const long = world({ made: { ...copy, patch: '+line\n'.repeat(2000) } }); await long.go('--copy', 'D:/c', '--commit', 'a'.repeat(40))
+  assert.ok(long.said.every(s => s.length < 9000), 'a long one does not push the verdict out of sight'); assert.ok(long.said.some(s => s.includes('git show ' + HASH)))
+})
+test('the file that reads the PC\'s own list of files is never sent, alone or with others', async () => {
+  for (const files of ['src/powerapps/private-files.test.ts', `${A} src/powerapps/private-files.test.ts`]) {
+    const w = world(); assert.equal(await main(['--chat', '9', '--files', files], w.deps), 2); assert.match(w.said.at(-1), /private-files\.test\.ts[^]*run it on this PC/); assert.deepEqual(w.did(PUSH), [])
+  }
+})
+test('no result, or a copy refused: the line that runs one file here is given, in both shells\' forms', async () => {
+  const lines = w => { const all = w.said.join('\n'); assert.match(all, /^ {2}Bash: PC_ONE_FILE=no-result npx vitest run src\/ui\/a\.test\.tsx$/m); assert.match(all, /^ {2}PowerShell: cmd \/c "set PC_ONE_FILE=no-result&& npx vitest run src\/ui\/a\.test\.tsx"$/m) }
+  const none = world({ push: 1 }); assert.equal(await none.go(), 4); lines(none); assert.match(none.said.at(-1), /^NO RESULT/)
+  const no = world({ refuse: Object.assign(Error('x'), { wrong: 'package.json is not the commit\'s own' }) }); assert.equal(await no.go('--copy', 'D:/c', '--commit', 'a'.repeat(40)), 2); lines(no); assert.match(no.said.at(-1), /^WRONG COMMAND.*package\.json/)
+  // a plain wrong command needs no way back to the PC
+  const typo = world(); await main(['--chat', '9', '--files', 'x'], typo.deps); assert.doesNotMatch(typo.said.join('\n'), /PC_ONE_FILE/)
+  const fine = world(); await fine.go(); assert.doesNotMatch(fine.said.join('\n'), /PC_ONE_FILE/)
+})
+test('a file that did not load is still FAILED, and says that it proves nothing', async () => {
+  const w = world({ report: whole({ ...one(A), status: 'failed', message: 'Cannot find module' }, one(B, ['y', 'passed'])), job: { conclusion: 'failure' } })
+  assert.equal(await w.go(), 3); assert.match(w.said.join('\n'), /did not load: no test ran, so this proves nothing about a fix/); assert.match(w.said.at(-1), /^FAILED/); rmSync(w.deps.own, { recursive: true, force: true })
+  const real = world({ report: whole(one(A, ['x', 'failed']), one(B, ['y', 'passed'])), job: { conclusion: 'failure' } }); await real.go(); assert.doesNotMatch(real.said.join('\n'), /did not load/); rmSync(real.deps.own, { recursive: true, force: true })
+})
+test('one file longer than ten minutes goes alone, inside the machine\'s twenty; two such are refused', async () => {
+  const go = (files, times) => { const w = world({ times, report: whole(...files.split(' ').map(f => one(f, ['x', 'passed']))) }); return main(['--chat', '9', '--files', files], w.deps) }
+  assert.equal(await go(A, { [A]: 11.7 * 60_000 }), 0); assert.equal(await go(A, { [A]: 19 * 60_000 }), 2)
+  assert.equal(await go(`${A} ${B}`, { [A]: 11.7 * 60_000, [B]: 10.6 * 60_000 }), 2)
 })

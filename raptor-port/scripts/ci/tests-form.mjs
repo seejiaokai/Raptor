@@ -18,6 +18,11 @@ export const CHAT_SENDS = 4                 // of them, one chat's
 export const BUSY_SENDS = 3                 // while two full checks are going, or GitHub does not say
 export const SPLIT_SENDS = 3                // one ask is split into at most this many
 export const TOO_WIDE = 10                  // minutes on one machine
+const ALONE = 18                            // one file by itself: the machine's own limit is 20, its install counted
+/** Would these files be too much for one machine? `minutes` as minutesFor gives them. */
+export const tooWide = (files, minutes) => minutes > (files.length === 1 ? ALONE : TOO_WIDE)
+/** It asks git for the list of files the PC's own project holds: on GitHub it would read another's, and prove nothing. */
+export const PRIVATE_FILES = 'src/powerapps/private-files.test.ts'
 export const TEST_FILE = /^src\/(?:[\w@-][\w.@-]*\/)*[\w@-][\w.@-]*\.test\.tsx?$/
 
 export const messageOf = (id, files) => `Chosen tests ${id}\n\n${files.join('\n')}\n`
@@ -60,7 +65,8 @@ export function judge(report, files, conclusion) {
     if (!files.includes(name)) continue
     const bad = testsOf(t).filter(a => a?.status === 'failed')
     for (const a of bad) lines.push(`failed: ${name} — ${a.fullName}`, `    ${first(a.failureMessages?.[0]) || 'no message: read the log'}`)
-    if (!bad.length && t.status === 'failed') lines.push(`failed: ${name} — the file itself`, `    ${first(t.message) || 'no message: read the log'}`)
+    if (!bad.length && t.status === 'failed') lines.push(`failed: ${name} — the file itself`, `    ${first(t.message) || 'no message: read the log'}`,
+      ...testsOf(t).length ? [] : ['    did not load: no test ran, so this proves nothing about a fix'])
     failed += bad.length || (t.status === 'failed' ? 1 : 0)
   }
   if (failed) return { word: 'FAILED', lines, tally: `${failed} failed` }
