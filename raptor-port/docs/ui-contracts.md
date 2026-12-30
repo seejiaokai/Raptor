@@ -2247,7 +2247,7 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   that it lets go).
 - **A press that went down on the note "Approved … Undo", or "OIL granted, except to … Undo" over the grid, ends on that same note or does nothing**: the
   note goes by a clock, or the next takes its place, with a finger still on it (`leavewar/ui/apprnote.ts`). Pin: `leavewar/pickdates.test.tsx`.
-- **On Approvals a line decides only once it has stood where it stands, for 0.6 s, before the press began** (30 Dec 26; D4036, D4796, D4798, D4794). One fact, asked of each
+- **On Approvals a line decides only once it has stood where it stands, for 0.6 s, before the press began** (30 Dec 26; D4036, D4796, D4798, D4794, D4799 — still to build of D4799: a line whose dates change where it stands, and a button that moves inside its line). One fact, asked of each
   line and of "Approve all" while it asks for its second tap, and no list of what may have moved them: its place on the screen, looked at as the page is drawn, at a
   resize and as each press or key lands, never on a scroll. A line new to the list, or found elsewhere on the screen because the page laid it elsewhere, has not stood (the page just
   opened, a line slid up or pushed down, one an Undo brought back, the calendar gone); nor has one a scroll carried there, unless he scrolled: the wheel, a finger the browser took
