@@ -548,7 +548,8 @@ test('build 3: a copy goes only when it says itself whose it is and what it was 
 test('trial, the checker\'s 18: a chat\'s own send never takes code that lies behind a link', t => {
   const { base, dir, put, snap } = repo(t), far = join(base, 'far'); mkdirSync(far); writeFileSync(join(far, 's.ts'), 'KEY'); put(RP + 'src/ok.ts', 'o'); symlinkSync(far, join(dir, RP + 'src/link'), 'junction')
   let got; try { got = 'sent ' + JSON.stringify(snap()) } catch (e) { got = e.message } finally { rmSync(join(dir, RP + 'src/link'), { force: true }) }
-  assert.match(got, /src\/link/); assert.doesNotMatch(got, /^sent/)
+  // Windows sees a folder there, and the send is refused; Linux sees one file that is no code, which is left behind and named
+  assert.match(got, /src\/link/); if (process.platform === 'win32') assert.doesNotMatch(got, /^sent/); else assert.doesNotMatch(got, /[AM] raptor-port\/src\/link/)
   // a checkout that is itself reached through a link is its own
   const link = join(base, 'to-work'); symlinkSync(dir, link, 'junction'); const run = trueRun((cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: join(link, 'raptor-port'), encoding: 'utf8', ...opts }))
   put(RP + A, 'edited'); const s = snapshot(run, join(base, 'own'), [A], sendId('9', NOW), NOW); assert.ok(s.unsaved.includes('M ' + RP + A)); rmSync(link)
@@ -612,9 +613,10 @@ test('the file that reads the PC\'s own list of files is never sent, alone or wi
 test('no result, or a copy refused: the line that runs one file here is given, in both shells\' forms', async () => {
   const lines = (w, dir = '[^"]+raptor-port') => { const all = w.said.join('\n'); assert.match(all, RegExp(`^ {2}Bash: cd "${dir}" \\|\\| exit 1; PC_ONE_FILE=no-result npx vitest run src/ui/a\\.test\\.tsx$`, 'm')); assert.match(all, RegExp(`^ {2}PowerShell: Set-Location -ErrorAction:Stop -LiteralPath "${dir}"; cmd /c "set PC_ONE_FILE=no-result&& npx vitest run src/ui/a\\.test\\.tsx"$`, 'm')) }
   // the first reads: a copy's way back is the copy's folder, or the chat's own code would be run for it
-  const copyNone = world({ push: 1, made: { commit: HASH, left: [], changed: [], patch: '', top: 'D:/c', branch: 'x' } }); await copyNone.go('--copy', 'D:/c', '--commit', 'a'.repeat(40)); lines(copyNone, 'D:/c/raptor-port')
+  const its = resolve('D:/c').replaceAll('\\', '/') + '/raptor-port'
+  const copyNone = world({ push: 1, made: { commit: HASH, left: [], changed: [], patch: '', top: 'D:/c', branch: 'x' } }); await copyNone.go('--copy', 'D:/c', '--commit', 'a'.repeat(40)); lines(copyNone, its)
   const none = world({ push: 1 }); assert.equal(await none.go(), 4); lines(none); assert.match(none.said.at(-1), /^NO RESULT/)
-  const no = world({ refuse: Object.assign(Error('x'), { wrong: 'package.json is not the commit\'s own' }) }); assert.equal(await no.go('--copy', 'D:/c', '--commit', 'a'.repeat(40)), 2); lines(no, 'D:/c/raptor-port'); assert.match(no.said.at(-1), /^WRONG COMMAND.*package\.json/)
+  const no = world({ refuse: Object.assign(Error('x'), { wrong: 'package.json is not the commit\'s own' }) }); assert.equal(await no.go('--copy', 'D:/c', '--commit', 'a'.repeat(40)), 2); lines(no, its); assert.match(no.said.at(-1), /^WRONG COMMAND.*package\.json/)
   // a plain wrong command needs no way back to the PC
   const typo = world(); await main(['--chat', '9', '--files', 'x'], typo.deps); assert.doesNotMatch(typo.said.join('\n'), /PC_ONE_FILE/)
   const fine = world(); await fine.go(); assert.doesNotMatch(fine.said.join('\n'), /PC_ONE_FILE/)
