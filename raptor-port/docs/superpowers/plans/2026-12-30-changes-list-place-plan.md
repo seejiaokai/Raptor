@@ -1,0 +1,28 @@
+# The list of changes keeps the lines being read: the plan ([CHANGES-LIST-JUMPS], chat 669, 30 Dec 26)
+
+**For:** the changes window (`src/ui/ChangesWindow.tsx`), on Edit Schedule, View-only Sched and the Scheduler Board. Built by a fresh Opus from the chat's order. **Said plainly:** this plan was written after the build, which came out larger than the order expected (about 75 lines); the build is held against it all the same. Risk: low (one window, nothing saved, nobody's rights). Tier: WALK, the walk first, then the read (D4692).
+
+Files it changes: raptor-port/src/ui/ChangesWindow.tsx, raptor-port/src/ui/scheduler/20-changes-quals.css
+
+## What a person meets today
+The list open and scrolled a little; someone is put on a line that already has an entry in it: the list jumps to its top and the lines being read are gone. The entry goes to the top as the newest, and the browser's own scroll anchoring follows it there.
+
+## What a person gets
+1. The list redrawn under a reader keeps the first line in sight where it stood, if that line is still there and its item did not itself move to another place in the list; else the next such line. Where only the item that moved is in sight, that one is held.
+2. At the very top the newest shows, as now.
+3. Another day, tab, view or grouping starts at its top, as now. After the phone's slim bar the same list stands where it was, as now.
+4. A heading pressed to fold or open its item stays under the pointer.
+5. "To go out" is written anew whole: its scroll stays where it was.
+6. Groups are open until folded, newest first, one change one line, a header and a line a change for more (D345); the window stays open at a press on a line (D167); Escape as now (D2112). None of it changes. Nothing new is on screen, so nothing is drawn first (D1625).
+
+## The build
+- The style line: the browser's own anchoring off on the list's box.
+- `ListBox`, a small class in place of `useListPlace`: it draws the box, reads where the lines in sight stand just before the page is changed (`getSnapshotBeforeUpdate`: the last redraw's places would be stale, the window having been scrolled or resized since), and scrolls by as much as the held line moved. At the top it reads no layout.
+- A group has moved if its newest change is another now (`data-last`) and it passed one that stayed. A line with less than 12 px in sight shows none of its words and is not held.
+- Left as they are, another chat's branch changes them: the import from `./changesmodel`, `EntryLine`'s `who`, `anyDots`, the `cw-ghname` heading, `changesmodel.ts`, `changesjump.ts`, `pendlist.ts`.
+
+## Tests, each seen failing on the app as it was, or shown to bite by breaking the build
+`e2e/changes-list-place.spec.ts`, in Chromium at a computer's size and in WebKit at a phone's: a line already listed, scrolled 60 and 150; its Undo and Redo; a line not listed yet; the line being read the one changed; at the very top; "Who"; fold and open; the window made taller between two changes; another day and back; "To go out".
+
+## Not in it
+The window made narrower, its words wrapping anew: the lines shift as before.
