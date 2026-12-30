@@ -9,7 +9,8 @@ finding changed is marked (A1) to (A7).
 
 Files it changes: `raptor-port/scripts/pc-door.mjs`, `raptor-port/scripts/pc-record.mjs`, `raptor-port/scripts/pc-places.mjs`,
 `raptor-port/scripts/pc-report.mjs`, `raptor-port/scripts/ci/tests-send.mjs`, `raptor-port/scripts/ci/tests-form.mjs`,
-`raptor-port/scripts/handpass/breaks.mjs`, `raptor-port/scripts/pc-door.test.mjs`, `raptor-port/scripts/pc-record.test.ts`,
+`raptor-port/scripts/handpass/breaks.mjs`, `raptor-port/scripts/pc-door.test.mjs`, `raptor-port/scripts/pc-report.test.mjs`,
+`raptor-port/src/testing/pc-record.test.ts`,
 `raptor-port/scripts/ci/tests-send.test.mjs`.
 
 ## What is wrong today
