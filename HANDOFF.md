@@ -20,6 +20,16 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/mystifying-chaum-ea3c9b -->
+### The bug-check figures and the trial of ten (his D4870) — written 31 Dec 26 — verify before use
+- **What:** he asked who finds, fixes and fails to fix bugs, and what to change; three days counted, Astra asked three times, his answer "A": a trial on the next ten bugs that reach Fable. No app file changed.
+- **Done:** the figures, his words, D4870's full row, the page's line, its steps (`raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md`), `bug-check.md`'s line, [FAILED-FIX-TRIAL] in the backlog.
+- **Pick up here:** (1) the fresh Opus check of D4870's words, if its result is not noted below; (2) [FAILED-FIX-TRIAL] (a): the working guides, by pointer; (3) their one round of reads, Astra and a fresh Opus; (4) `OUTSTANDING.md` stands over its size figure (it did on `main` before this): make it pass for a notes-only change; the pull request, its full check, his "merge live"; (5) tell the running chats.
+- **Not live** until his "merge live": it changes rule files and guides.
+- **Work files:** `D:/raptor-work/interesting-bhabha/` (`bugstats/` the ledger and five helpers' reports, `astra-view/` Astra's three answers).
+- **Rulings:** D4870 (this chat holds D4870 to D4874) · **Walk:** none, no app change · **Not checked:** the "why" of each failed fix is a judgement by Opus helpers · **Reads owed:** the guides' two.
+- **Opening line:** Read HANDOFF.md, the block of claude/mystifying-chaum-ea3c9b: switch to that branch (`git switch claude/mystifying-chaum-ea3c9b`; if refused, say so and stop) and pick up at its step 1.
+<!-- /now -->
 <!-- now:claude/changes-list-669 -->
 ### CHAT 675 (after 672) — the calendar's keys (1112) and the list of changes (1110), both on his "merge live" of 31 Dec 26 — written 31 Dec 26, 03:20 — verify before use
 - **His words, 31 Dec 26:** "A merge live": the list ships as it is, its one rare move later; both jobs go live. A go-ahead, no ruling. 1112 merged 03:11 (`3aed9d09f0`). 1110 merges on the same word once its check with `main` in is green; then the live check (`live-check.mjs`).

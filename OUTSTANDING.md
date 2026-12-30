@@ -476,6 +476,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [REPO-PRIVATE] — the repo is public until everything is built and handed to his IT side (D106, D1530, D3904; public on 18 Oct 26): making it private at that handover, and restarting his PC's check runner, is his step; the sharing half (adding developers) is his call — the checks runner comes off first.
 - [NO-ASTRA-LIST] — the jobs that went ahead without a ChatGPT reader, and walks that went without a required scenario designer (Fable's seat before Model C, D2444, those debts kept; D4345 once a chat works by Model C) — put to him to call or drop (D761).
 - [OPUS-SECOND-READ-GUIDE] — the checking guide's line on when a second, blind Opus read is run: decided (D595), not written — it waits for Astra's and Sol's reads (D70) when ChatGPT is back, then his approval; and whether it still earns its place then.
+- **[FAILED-FIX-TRIAL]** — his D4870 (31 Dec 26): the new order after a failed fix, tried on ten bugs; the guides to follow, then the ten counted and reported
 - [MODEL-MIX-SCORE] — his D4125: a running score of the best model mix per kind of job, from history, kept on the Model B tally; retested when new models come out
 - [ASTRA-BLIND-TEST] — the blind test done (Astra 31.5, Opus's first builds 27.5); the Model B trial that followed ended 22 Dec 26 by his Model C (D4340); ready to archive once Model C is live, its end totals not drawn up.
 - [ASTRA-RULES-LOADER] — a script puts the right rules pages into every work order for Astra; built before the Model B trial's first Astra job (his D3942, 12 Dec 26). Built by chat 373; the reads, then his "merge live".
@@ -784,6 +785,20 @@ Records only: `src/state/accounts.ts`'s head comment says two sign-ins keep thei
 ### [HIGH-RISK-ASTRA-GUIDES] The working guides still say Fable builds high-risk work (his D4070, 15 Dec 26, filed by chat 404) — OPEN
 
 **What:** his D4070 (15 Dec 26) — on high-risk work Astra builds the code from a fresh Fable helper's design and plan, a fresh Fable, a fresh Opus and a separate Astra session reading it blind, an Opus chat hosting. The rulings page states it; these still say high-risk building is Fable's and are reworded to match: `raptor-port/docs/codex-guide.md` §When you build (the Model B trial bullet, "high-risk work stays Fable's"); `raptor-port/docs/bug-check-order.md` (the note after §4's table citing D2258 and D2440, "the agent picks Fable itself for the work it ranks high risk"; the line that no build or fix leaves Opus but high-risk work and tough screen-design builds; the fix-round line); `raptor-port/docs/superpowers/plans/2026-12-12-model-b-trial-tally.md`'s opening ("Fable keeps high-risk work" — a note; high-risk Astra builds are counted from 15 Dec 26); `raptor-port/CLAUDE.md`'s MODELS line ("Fable high risk") and its full text, `raptor-port/docs/guide-full.md` §Models. **To do:** each a working-guide change — its new words by Astra (D4037), read blind by a fresh Opus and a reader that did not write it (a fresh Fable in Astra's seat), merged only on his "merge live" (D1407, D1980). Nothing waits on it meanwhile: the newer ruling wins (D90).
+
+### [FAILED-FIX-TRIAL] After a failed fix: Fable alone, then Astra alone, on ten bugs (his D4870, 31 Dec 26) — OPEN
+
+**What:** the rule is D4870's full row, its steps `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md`. Why, with the
+figures: `raptor-port/docs/superpowers/briefs/2026-12-31-bug-check-stats.md`; his words: `2026-12-31-astra-fix-his-words.md` beside it.
+**Before it goes live:** (a) every working guide that states D4597's pair says the trial's order, by a pointer to that page, never a copy:
+(`.claude/rules/bug-check.md` done) `raptor-port/docs/bug-check-order.md` (§4 "Who reads the finished code now", §5 "A fix is
+new code"; the brief's "exact, step-by-step fix instructions" gains the proof and the catching test), `.claude/skills/systematic-debugging/SKILL.md` (steps 4 and
+5), `.claude/skills/subagent-driven-development/SKILL.md` (the roles, the Fable step, its table), `raptor-port/docs/codex-guide.md` (When you review),
+`.claude/skills/SUPERPOWERS-VENDORED.md` if its list of changes needs it; (b) those guides read by Astra and a fresh Opus, one round; (c) his "merge live"; (d) every
+running chat told in one line (D4401).
+**See if it can be made:** a check that stops an Opus build order for a bug whose last fix failed, unless a Fable's or an Astra's design is named in it (D4235).
+**The ten, each filled as it closes:** bug and chat · nearby cases listed and tested before the first fix · tries, who designed each · what came back, found by
+whom · Astra's allowance before and after. Count of ten: 0. Astra redesigns failed: 0 (two of the first three: tell him at once). After the ten: report, and he decides.
 
 ### [MODEL-MIX-SCORE] A running score of which model mix works best for each kind of job (his D4125, 15 Dec 26, chat 412) — OPEN
 
