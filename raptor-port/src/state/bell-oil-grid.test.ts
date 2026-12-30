@@ -81,8 +81,10 @@ function ought(m: Mix): { words?: string; why?: OilUntold } {
   if (lift && !off && a.info && m.own.unmarked) return { words: `${lift}, ${STILL}` }
   const back = m.readers.filter(x => !x.before && x.now)
   if (!back.length) return {}
-  if ((lift || unmarked) && free && !m.own.before && m.own.now) return { words: lift ? `${lift}, ${lift.startsWith('filed') ? 'and it earns OIL again' : AGAIN}` : `no longer info only, ${AGAIN}` }
+  const idle = !!m.readers[1] && !m.readers[1].now                                                      // whoever filed it, in it himself, whom it earns none (D4769)
+  if (!idle && (lift || unmarked) && free && !m.own.before && m.own.now) return { words: lift ? `${lift}, ${lift.startsWith('filed') ? 'and it earns OIL again' : AGAIN}` : `no longer info only, ${AGAIN}` }
   if (!moved && !retyped && !lift && !unmarked) return { why: 'people' }                                // its hours or its people alone
+  if (idle) return { why: 'himself' }
   if (m.who === 'replaced') return { why: 'replaced' }
   if (!back.some(x => x.kept)) return { why: part ? 'given' : m.waits ? 'waits' : 'people' }            // as built (the plan, question 2), but where an answer says it
   return moved ? { words: `${date}, ${AGAIN}` } : { why: 'people' }                                     // D4767
@@ -133,7 +135,7 @@ describe('every mix of changes in one save: each ending and each return has its 
       /* what it was asked: a grid that brings a phrase or a reason out nowhere would pass whatever became of it */
       const earns = kind !== 'Personal', can = SAID.filter(w => (earns ? kind !== 'OD' || !w.startsWith('back on') : w === `, ${NONE}` || w.startsWith('marked')))
       expect(Object.keys(said).sort(), JSON.stringify(said)).toEqual([...can].sort())
-      expect(Object.keys(untold).sort(), JSON.stringify(untold)).toEqual(earns ? ['given', 'no', 'off', 'people', 'replaced', 'waits'] : ['off'])
+      expect(Object.keys(untold).sort(), JSON.stringify(untold)).toEqual(earns ? ['given', 'himself', 'no', 'off', 'people', 'replaced', 'waits'] : ['off'])
     })
   }
 })

@@ -148,10 +148,12 @@ function judge(by: string, was: Side, now: Side, keeps: readonly string[], quiet
     if (ended) { if (!hush || hush === 'said by the No' || (alone && answer)) HELD.ends++; else leave(hush) }
     /* it comes back: on what took a mark off, unless an answer given is what earns it; or on its new days, by an answer kept */
     const byMark = (lifted || unmarked) && comes(own) && (!news.length || (earns(now.credit, own, keeps) && earns(was.bare, own)))
-    const byDays = moved && !nobody && readers.some(w => comes(w) && earns(now.credit, w, keeps)), owed = back && !end && (byMark || byDays)
+    const byDays = moved && !nobody && readers.some(w => comes(w) && earns(now.credit, w, keeps)), idle = isFiler && after.includes(p) && !earns(now.credit, p)
+    /* (whoever filed it, in it himself: never that it earns again where it earns him none, whoever else it does, D4769) */
+    const owed = back && !end && !idle && (byMark || byDays)
     if (again !== owed) say(again ? 'again, and it is none' : 'its return is not told')
     if (owed) HELD.returns++
-    else if (back) leave(end ? 'a return: his own OIL ends by it (D4769)' : nobody ? 'a return: everybody replaced' : answer ? 'a return: the answer given says it (question 2)' : waits ? 'a return: a day waits for its answer' : 'a return: its people, hours or kind alone (question 3)')
+    else if (back) leave(idle && !end && (byMark || byDays) ? 'a return: not to whoever filed it, whom it earns none (D4769)' : end ? 'a return: his own OIL ends by it (D4769)' : nobody ? 'a return: everybody replaced' : answer ? 'a return: the answer given says it (question 2)' : waits ? 'a return: a day waits for its answer' : 'a return: its people, hours or kind alone (question 3)')
   }
   return bad
 }

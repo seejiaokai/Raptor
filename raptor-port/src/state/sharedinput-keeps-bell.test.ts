@@ -219,9 +219,9 @@ describe('the info mark is told to those whose own OIL it changes, and to whoeve
     duty({ [SAT]: 0 }); tap(HEX); expect(people(), 'the premise').toEqual(['allow'])
     mark(true); expect(three()).toEqual([[ON], [], [ON]]); mark(false); expect(three()).toEqual([[OFF], [], [OFF]])
   })
-  it('its filer, named in it and switched off: told while another in it still earns, and not once nobody does', () => {
+  it('its filer, named in it and switched off: the mark on told him while another in it still earns, the mark off never, for it earns him none (D4769)', () => {
     duty({ [SAT]: 0.5 }, DUTY, [HEX, OUTLAW, RANGER]); tap(RANGER)
-    mark(true); expect(three()).toEqual([[ON], [ON], [ON]]); mark(false); expect(three()).toEqual([[OFF], [OFF], [OFF]])
+    mark(true); expect(three()).toEqual([[ON], [ON], [ON]]); mark(false); expect(three()).toEqual([[OFF], [OFF], []])
     tap(HEX, OUTLAW); mark(true); expect(NOTICES).toEqual([]); mark(false); expect(NOTICES).toEqual([])
   })
   it('whoever pressed it is never told, though it is his own OIL', () => {
@@ -283,7 +283,7 @@ describe('a cancel comes off: the line says how the OIL stands (his D4765, D4766
     duty({ [SAT]: 0.5 }); tap(HEX); expect(uncancel()).toEqual([[BARE], [AGAIN], [AGAIN]])
     mark(true); expect(uncancel()).toEqual([[BARE], [STILL], [STILL]])
     duty({ [SAT]: 0 }); tap(HEX); expect(uncancel()).toEqual([[AGAIN], [BARE], [AGAIN]])
-    duty({ [SAT]: 0.5 }, DUTY, [HEX, OUTLAW, RANGER]); tap(RANGER); expect(uncancel(), 'its filer, switched off himself').toEqual(all(AGAIN))
+    duty({ [SAT]: 0.5 }, DUTY, [HEX, OUTLAW, RANGER]); tap(RANGER); expect(uncancel(), 'its filer, switched off himself: it earns him none (D4769)').toEqual([[AGAIN], [AGAIN], [BARE]])
   })
   it('whoever takes it off is never told, though named in it; a day of a week not on screen is read the same', () => {
     duty({ [SAT]: 0.5 }, DUTY, [HEX, SABER]); uncancel(); expect([told(HEX), readers()]).toEqual([[AGAIN], [HEX, RANGER].sort()])
@@ -328,7 +328,7 @@ describe('its days changed so that a Yes it had kept earns OIL again (his D4767,
   it('one person switched off reads the date alone, the others and its filer the longer line; one switched on alone under a No the other way round', () => {
     duty({ [SAT]: 0.5 }); tap(HEX); move(MON); expect(move(SAT)).toEqual([[DATE], [BACK], [BACK]])
     duty({ [SAT]: 0 }); tap(HEX); move(MON); expect(people(), 'the premise: his switch stands').toEqual(['allow']); expect(move(SAT)).toEqual([[BACK], [DATE], [BACK]])
-    duty({ [SAT]: 0.5 }, DUTY, [HEX, OUTLAW, RANGER]); tap(RANGER); move(MON); expect(move(SAT), 'its filer, switched off himself').toEqual(all(BACK))
+    duty({ [SAT]: 0.5 }, DUTY, [HEX, OUTLAW, RANGER]); tap(RANGER); move(MON); expect(move(SAT), 'its filer, switched off himself: it earns him none (D4769)').toEqual([[BACK], [BACK], [DATE]])
   })
   it('OIL Earn stops it for everyone: the date alone; a No that comes back, the same', () => {
     duty({ [SAT]: 0.5 }); move(MON); signInAs('saber'); setOilBlanket(5, true); expect(move(SAT)).toEqual(all(DATE))
@@ -767,6 +767,23 @@ describe('a Yes that ends, by each reader’s own OIL; and where an input went (
     expect(told(SABER), 'an admin who takes him off becomes its filer').toEqual(['You were taken off · Hunter'])
     duty({ [SAT]: 0.5 }, DUTY, [HEX]); tapOn(5, HEX); save('saber', { start: FRI }, undefined, [RANGER])
     expect(told(RANGER)).toEqual(['You were added, now Fri 17 Jul, which earns no OIL · Saber'])
+  })
+  it('whoever filed it, in it himself and switched off, never reads that it earns again: the others do, he the plain line (D4769; walk 12, find 30)', () => {
+    const ALL3 = [HEX, OUTLAW, RANGER], plain = (w: string, again: string) => [[again], [again], [w]].map(x => x.map(y => `${y} · Saber`))
+    duty({ [SAT]: 0.5 }, DUTY, ALL3); tapOn(5, RANGER); save('saber', { start: FRI }); save('saber', { start: SAT })
+    expect(three()).toEqual(plain('Now Sat 18 Jul', 'Now Sat 18 Jul, so it earns OIL again'))
+    for (const [on, off, w, again] of [
+      [(r: any) => { r.cx = true }, (r: any) => { delete r.cx }, 'Un-cancelled', 'Un-cancelled, so it earns OIL again'],
+      [(r: any) => { r.acc = 'r' }, (r: any) => { r.acc = 'g' }, 'Back on the programme', 'Back on the programme, so it earns OIL again'],
+    ] as const) {
+      duty({ [SAT]: 0.5 }, DUTY, ALL3); tapOn(5, RANGER); byHand(on); byHand(off); expect(three()).toEqual(plain(w, again))
+    }
+    duty({ [SAT]: 0.5 }, DUTY, ALL3); tapOn(5, RANGER); byHand(r => { r.info = true }); NOTICES.length = 0; byHand(r => { delete r.info })
+    expect(three().map(x => x.length), 'the mark off: nothing to him, as to anyone it earns none').toEqual([1, 1, 0])
+    filed('hex', [HEX], DUTY); save('saber', {}, { [SAT]: 0.5 }); tapOn(5, HEX); save('saber', { start: FRI }); save('saber', { start: SAT }, undefined, [HEX, OUTLAW])
+    expect(told(HEX), 'the walker’s own presses').toEqual(['Now Sat 18 Jul, Outlaw added · Saber'])
+    duty({ [SAT]: 0 }); tapOn(5, HEX); save('saber', { start: FRI }); save('saber', { start: SAT }, undefined, [HEX, OUTLAW, RANGER])
+    expect(told(RANGER), 'put in by that save, under a No').toEqual(['You were added · Saber'])
   })
   it('…replaced with the day still asked about: it waits for its answer, and no Yes is said to have ended', () => {
     duty({ [SAT]: 0.5 }, DUTY, [HEX]); tapOn(5, HEX); save('saber', { sTime: '08:00' }, undefined, [OUTLAW]); expect(the().oil?.[SAT], 'the premise').toBeUndefined()

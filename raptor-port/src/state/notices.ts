@@ -589,9 +589,9 @@ export const OIL_OPEN = { keptYesOnly: true }
 /** WHY A LINE SAYS NOTHING OF AN ENDING OR A RETURN OF THE READER'S OIL: it is `off` now, cancelled or rejected, and "Cancelled" or "Taken
  *  off the programme" says no more; its `people`, its hours or its answer alone did it, its kind brought it back, or no part of the line can
  *  carry it; the plain `no`
- *  told says it ended; a day `waits` for its answer; everybody it held was `replaced`, and the question is asked again; the answer
+ *  told says it ended; he filed it, is in it `himself`, and it earns him none, whoever else it does; a day `waits` for its answer; everybody it held was `replaced`, and the question is asked again; the answer
  *  `given` in that save says it came back */
-export type OilUntold = 'off' | 'people' | 'no' | 'waits' | 'replaced' | 'given'
+export type OilUntold = 'off' | 'people' | 'no' | 'himself' | 'waits' | 'replaced' | 'given'
 /* can it have changed one reader's OIL and not another's: the info mark, a cancel taken off, an input put back, new days, a new kind */
 const ownOil = (b: any, a: any): boolean => !!b.info !== !!a.info || (!!b.cx && !a.cx) || (b.acc === 'r' && a.acc !== 'r') || b.type !== a.type || daysMoved(b, a)
 /* does `say`, on the reader's own OIL, go against the plain answer told: a Yes, and it earns him none; a No, and it earns him some? */
@@ -616,6 +616,8 @@ const against = (say: NoticePart, told?: NoticePart): boolean => told?.k === 'oi
  *    cancel off, put back or filed from a reject, the info mark off, its days. The first three, beside an answer told, only where a day
  *    whose answer was kept earns him now and it would have earned him some before without them: a first Yes is no "again". The days only
  *    on a day whose answer was kept (D4767) — `keptYesOnly`; off, an answer given that is no plain Yes is enough, a plain Yes says it.
+ *    Never to whoever filed it where he is in it himself and it earns him none, whoever else it does: "it earns OIL again" is read as his
+ *    own (D4769: a line that lets someone think he earns is mended).
  *  ONLY THE INFO MARK STOPS IT: the cancel off, put back or filed says that. */
 export function oilSay(out: readonly NoticePart[], b: any, a: any, f: OilFacts, him: string, filed: boolean, open = OIL_OPEN): NoticePart | OilUntold | null {
   const { part, noil } = f.told(), own = filed ? '' : him, readers = filed && holds(b, him) && holds(a, him) ? [own, him] : [own]
@@ -632,6 +634,8 @@ export function oilSay(out: readonly NoticePart[], b: any, a: any, f: OilFacts, 
   if (noil && !f.of(own).now) return none()
   if (a.cx || a.acc === 'r') return 'off'
   if (!ownOil(b, a)) return 'people'
+  /* whoever filed it, in it himself now, and it earns him none: the line would tell him he earns (30 Dec 26, the sheet's find 30) */
+  const himself = filed && holds(a, him) && !f.of(him).now
   if (readers.some(ended)) {
     if (a.info) return { k: 'info', on: true }
     return part?.v === 'n' ? 'no' : f.waits() ? 'waits' : none()
@@ -639,9 +643,10 @@ export function oilSay(out: readonly NoticePart[], b: any, a: any, f: OilFacts, 
   const lifted = partOf('uncx') ?? (b.acc === 'r' ? partOf('on') ?? partOf('unav') : undefined), x = f.of(own)
   if ((lifted || (b.info && !a.info)) && (!part || (x.kept && x.bare))) {
     if (lifted && a.info && x.unmarked) { lifted.oil = 'info'; return lifted }
-    if (back(own)) { if (!lifted) return { k: 'info', on: false }; lifted.oil = 'again'; return lifted }
+    if (back(own) && !himself) { if (!lifted) return { k: 'info', on: false }; lifted.oil = 'again'; return lifted }
   }
   if (!readers.some(back)) return null
+  if (himself) return 'himself'
   if (f.gone()) return 'replaced'
   if (!readers.some(who => back(who) && (f.of(who).kept || (!open.keptYesOnly && !!part && part.v !== 'y')))) return part ? 'given' : f.waits() ? 'waits' : 'people'
   if (!when || !moved) return 'people'
