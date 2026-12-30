@@ -34,7 +34,7 @@ import { apprMode, setApprMode, subscribeLwNav } from './ui/lwnav'
 
 /* THE PAGE JUST DRAWN HAS STOOD ITS SPLIT SECOND BEFORE THE FIRST PRESS (chat 666, 30 Dec 26; D4796 as read: the lines wait as Approvals itself is opened,
    and since that day they do). So every drawing here moves the day's clock on by it: what these tests ask comes after */
-/* (0.7 s: a press is asked when it BEGAN, by the page's own clock, which runs on a few ms here while the day's stands) */
+/* (2 s: a press is asked when it BEGAN, by the page's own clock, which runs on a few ms here while the day's stands) */
 const stood = () => { vi.setSystemTime(Date.now() + 2000) }
 const render: typeof draw = ((...a: Parameters<typeof draw>) => { const r = draw(...a); stood(); return r }) as typeof draw
 

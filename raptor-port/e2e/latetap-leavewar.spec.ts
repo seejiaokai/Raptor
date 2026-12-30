@@ -95,8 +95,9 @@ test('Approve on a line twice, the second heard late: the line that moved up is 
   await twice(page, p)
   await expect(page.locator(LINES)).toHaveCount(n - 1)
   await expect(page.locator(T('appr-note')), 'the note of the one decision stands').toBeVisible()
-  /* (at the first one's own spot, so 0.6 s from when that one's work was done, the busy second with it: D4795. It pressed here 0.4 s after, until 31 Dec 26) */
-  await page.waitForTimeout(500)
+  /* (at the first one's own spot, so 0.6 s from when that one's work was done, the busy second with it: D4795. It pressed here 0.4 s after, until 31 Dec 26. A mouse's single click is
+     his at once, so on a PC it still does) */
+  if (isPhone()) await page.waitForTimeout(500)
   await once(page, await middle(page, T('appr-approve')))
   await expect(page.locator(LINES)).toHaveCount(n - 2)
 })

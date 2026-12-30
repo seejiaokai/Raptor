@@ -122,8 +122,13 @@ const PINNED = '@pinned-today'
 /* noon in Greenwich: still 4 Nov in every time zone from UTC−11 to UTC+11, whatever machine runs it (the fresh code read's
    note B — the browser takes the machine's zone) */
 const PIN_T0 = '2026-11-04T12:00:00Z'
+/* A TEST THAT STEPS THE TIME OF DAY (`setFixedTime`) has the clock installed before the app loads too, the real day kept: first set in the middle of a test it throws the
+   browser's stopwatch back to 0, which no device does, and every tap since he signed in then looks just done to Approvals (D4795): a tap on a request's dates did
+   nothing, on GitHub's machines alone, for the sign-in had been pressed at that spot (31 Dec 26) */
+const STEPPED = '@stepped-date'
 test.beforeEach(async ({ page }) => {
   if (test.info().tags.includes(PINNED)) await page.clock.install({ time: new Date(PIN_T0) })
+  else if (test.info().tags.includes(STEPPED)) await page.clock.install()
   await openLeaveWar(page)
 })
 
@@ -10765,7 +10770,7 @@ async function decisionList(page: Page, less = false) {
   return { at, rows, count, ok, spot, tap, settle }
 }
 
-test('D4062 1 and 3 double tap or mouse double-click on Approve decides only one', async ({ page }) => {
+test('D4062 1 and 3 double tap or mouse double-click on Approve decides only one', { tag: STEPPED }, async ({ page }) => {
   const { rows, ok, count, spot, tap, at, settle } = await decisionList(page)
   const p = await spot(ok(0))
   if (isPhone()) {
@@ -10775,13 +10780,14 @@ test('D4062 1 and 3 double tap or mouse double-click on Approve decides only one
   await expect(page.getByTestId('appr-note')).toBeVisible()
   await settle()
   await at(1100)
-  /* (`at` moves the time of day alone, and a tap at the spot of one that decided another line a moment before is that one's second, by the page's own clock: D4795) */
-  await page.waitForTimeout(700)
+  /* (`at` moves the time of day alone, and a finger's tap at the spot of one that decided another line a moment before is that one's second, by the page's own clock:
+     D4795. A mouse's single click is his at once) */
+  if (isPhone()) await page.waitForTimeout(700)
   await tap(await spot(ok(0)))
   await expect(rows).toHaveCount(count - 2)
 })
 
-test('D4062 2 a press begun at 400 ms and lifted at 900 ms cannot decide', async ({ page }) => {
+test('D4062 2 a press begun at 400 ms and lifted at 900 ms cannot decide', { tag: STEPPED }, async ({ page }) => {
   const { rows, ok, count, spot, tap, at, settle } = await decisionList(page)
   await tap(await spot(ok(0)))
   await expect(rows).toHaveCount(count - 1)
@@ -10802,7 +10808,7 @@ test('D4062 2 a press begun at 400 ms and lifted at 900 ms cannot decide', async
   await expect(page.getByTestId('appr-note')).toBeVisible()
 })
 
-test('D4062 4 Enter follows the column without scrolling, repeated and held keys are inert, then All', async ({ page }) => {
+test('D4062 4 Enter follows the column without scrolling, repeated and held keys are inert, then All', { tag: STEPPED }, async ({ page }) => {
   test.skip(isPhone(), 'desktop keyboard')
   const { rows, ok, count, at } = await decisionList(page)
   const place = () => page.getByTestId('appr-scroll').evaluate(e => [e.scrollTop, scrollY])
@@ -10822,7 +10828,7 @@ test('D4062 4 Enter follows the column without scrolling, repeated and held keys
   await expect(page.getByTestId('appr-all')).toBeFocused()
 })
 
-test('D4062 5 the line above a last decision at the foot is protected and clears the note', async ({ page }) => {
+test('D4062 5 the line above a last decision at the foot is protected and clears the note', { tag: STEPPED }, async ({ page }) => {
   const { rows, ok, count, spot, tap, settle, at } = await decisionList(page)
   await wheelBy(page, 20000)
   expect(await page.evaluate(() => { const b = document.querySelector('.appr-scroll') ?? document.documentElement; return Math.round(b.scrollHeight - b.clientHeight - b.scrollTop) }), 'the premise: at the list\'s foot').toBeLessThan(2)
@@ -10846,7 +10852,7 @@ test('D4062 5 the line above a last decision at the foot is protected and clears
   expect(b.y + b.height).toBeLessThanOrEqual((await undid.boundingBox())!.y + 1)
 })
 
-test('D4062 20 Approve all twice only arms, an arrival and withdrawal disarm for good', async ({ page }) => {
+test('D4062 20 Approve all twice only arms, an arrival and withdrawal disarm for good', { tag: STEPPED }, async ({ page }) => {
   const { rows, count, spot, tap, at } = await decisionList(page)
   const all = page.getByTestId('appr-approve-all')
   await tap(await spot(all)); await tap(await spot(all))
@@ -10860,7 +10866,7 @@ test('D4062 20 Approve all twice only arms, an arrival and withdrawal disarm for
   await expect(all).toContainText('tap again')
 })
 
-test('D4062 21 Back twice cannot decide, and Back slides nothing', async ({ page }) => {
+test('D4062 21 Back twice cannot decide, and Back slides nothing', { tag: STEPPED }, async ({ page }) => {
   const { rows, count, ok, spot, tap, at } = await decisionList(page)
   await tap(await spot(rows.first().getByTestId('appr-dates')))
   const back = page.getByTestId('appr-back')
@@ -10880,7 +10886,7 @@ test('D4062 21 Back twice cannot decide, and Back slides nothing', async ({ page
 })
 
 for (const less of [false, true]) {
-  test('D4062 scroll then decide, only lower lines slide, reduced motion ' + less, async ({ page }) => {
+  test('D4062 scroll then decide, only lower lines slide, reduced motion ' + less, { tag: STEPPED }, async ({ page }) => {
     const { rows, ok, count, spot, tap, settle } = await decisionList(page, less)
     await wheelBy(page, await rows.nth(9).evaluate(e => {
       const r = e.getBoundingClientRect(), b = document.querySelector('.appr-scroll')?.getBoundingClientRect()

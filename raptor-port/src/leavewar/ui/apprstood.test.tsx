@@ -142,11 +142,12 @@ describe('a line decides only once it has stood where it stands, for the split s
   it('…nor is a scroll of the page\'s heard only a moment after the list was drawn, though he had been scrolling just before he pressed', () => {
     open(); go(1000); scrolled(120); go(1000)
     send(box(), new Event('wheel', { bubbles: true })); scrolled(180); go(60)
-    tap(approve(2)); expect(lines()).toHaveLength(2)
+    /* (each tap at a place of its own: at one spot the second is refused as the first one's, D4795, and this could not fail) */
+    tap(approve(2), t, 60); expect(lines()).toHaveLength(2)
     /* the list is shorter, so the browser brings it down: an iPhone may say so in a later turn */
     go(60); scrolled(60); go(100); const was = now()
-    tap(approve(0)); expect(now()).toEqual(was)
-    go(600); tap(approve(0)); expect(lines()).toHaveLength(1)
+    tap(approve(0), t, 180); expect(now()).toEqual(was)
+    go(600); tap(approve(0), t, 180); expect(lines()).toHaveLength(1)
   })
   it('moved by something nobody here drew (what is above it grown): the tap decides nothing, whatever put the line there; then it is his', () => {
     open(); go(1000); const was = now()
@@ -362,8 +363,9 @@ describe('Approve and Refuse are asked where each stands in its line (D4799)', (
     HTMLElement.prototype.animate = function () { return { get playState() { return off ? 'running' : 'finished' }, cancel() { off = 0 } } as unknown as Animation }
     try {
       tap(approve(0)); expect(lines()).toHaveLength(2); const one = now()
-      off = 30; go(100); tap(approve(0)); expect(now(), 'part of the way').toEqual(one)
-      off = 0; go(550); tap(approve(0)); expect(lines()).toHaveLength(1)
+      /* (more than 32 px from the first: at one spot it is refused as that one's second, D4795) */
+      off = 30; go(100); tap(approve(0), t, 360); expect(now(), 'part of the way').toEqual(one)
+      off = 0; go(550); tap(approve(0), t, 360); expect(lines()).toHaveLength(1)
     } finally { HTMLElement.prototype.animate = was; vi.unstubAllGlobals() }
   })
 })
@@ -380,11 +382,12 @@ describe('as the calendar of "Pick dates…" goes, by anything, every line waits
       go(450); tap(approve(1)); expect(lines()).toHaveLength(2)
     })
   }
-  it('…and "Approve all", asked by the keys while it was up: a press 0.15 s after it goes approves nothing', () => {
+  it('…and "Approve all", asked by the keys while it was up, has forgotten as it goes (D4416): a press 0.15 s after only asks again', () => {
     open(); go(1000); tap(id('appr-pick'), t, 100); go(1000)
     const all = id('appr-approve-all'), was = now(); if (key(all, 'Enter')) keyClick(all)
     expect([all.classList.contains('armed'), !!maybe('appr-range')], 'it asks, the calendar up').toEqual([true, true]); go(1000)
-    key(document.body, 'Escape'); expect(maybe('appr-range')).toBeNull(); go(150); tap(all, t, 500); expect(now()).toEqual(was)
+    key(document.body, 'Escape'); expect([maybe('appr-range'), all.classList.contains('armed')], 'the calendar gone, nothing asked').toEqual([null, false])
+    go(150); tap(all, t, 500); expect(all.classList.contains('armed')).toBe(true); expect(now()).toEqual(was)
   })
 })
 

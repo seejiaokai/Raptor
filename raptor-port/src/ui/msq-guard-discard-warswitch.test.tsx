@@ -227,7 +227,7 @@ const pressAtOnce = press
 describe('Approvals shows the decision brought back by Undo or Redo (D4006, D1421)', () => {
   /* THE DAY'S CLOCK STANDS STILL IN THIS WORLD, and on Approvals a line decides only once it has stood where it stands for its split second (D4036, D4796;
      leavewar/ui/apprstood.test.tsx): the list just opened, and the line an Undo or a Redo brought back, would never decide here. So each press in this group
-     comes 0.7 s after whatever went before it, as a person's does. What a press made sooner does is that file's to ask */
+     comes 2 s after whatever went before it, as a person's does. What a press made sooner does is that file's to ask */
   const press: typeof pressAtOnce = async (el, what) => { vi.setSystemTime(Date.now() + 2000); await pressAtOnce(el, what) }
   const day = '2026-02-12'
   const lines = (code: string) => [...document.querySelectorAll<HTMLElement>(`[data-testid="appr-line-${PID.ranger}"]`)]
