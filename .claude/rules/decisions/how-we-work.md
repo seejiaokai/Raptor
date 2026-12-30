@@ -53,7 +53,7 @@ When-needed guide: §Readers and checks.
 
 ### Who does what
 - Model C, no end date: Opus 5.6 hosts each chat, plans, builds and fixes at every risk, tough screens included. It runs commands, checks every helper's result against the real files, judges whether a finding is real, keeps records and speaks to him. Sonnet may build the small fixes below. Opus reads Codex plans. No chat or session reads its own work. The agent ranks each job's risk [D4340, D4597, D67, D353, D590, D601, D790, D3471, D4341, D903, D1761, D2085, D2255, D2257, D2258, D2440, D3472].
-- Sonnet 5.6 runs the checks and does document chores too. The host checks the results. Sonnet never reads code for bugs. A cheaper-model trial stays small and the agent tells him what it decided and why [D588, D3472, D595]. The host opens the walkers' pictures, reproduces every finding and may run a short look itself where the sizing step says a helper is not worth starting. No trial of a Sonnet against an Opus walker is run or offered. For now the walks are Opus's, until he says to go back to Sonnet [D4342, D4365].
+- Sonnet 5.6 runs the checks and does document chores too. The host checks the results. Sonnet never reads code for bugs. A cheaper-model trial stays small and the agent tells him what it decided and why [D588, D3472, D595]. The host opens the walkers' pictures, reproduces every finding and may run a short look itself where the sizing step says a helper is not worth starting. No trial of a Sonnet against an Opus walker is run or offered [D4342, D4365].
 - What stays off Sonnet: plans, a line stating a ruling or a rule, every build or fix but a small, fully specified one — a rename, a test's title, a records fix — which Opus reads, anything touching earned leave, permissions, sign-in, the published record, saved data or the rules engine, reading code to find bugs, deciding whether a finding is real, and the roll-call; Haiku is not opened [D588, D595, D3472, D4349].
 - Every Claude helper makes one wait in a step, 4 minutes at most, then takes a quick look and waits again: past 5 minutes its cache lapses and storing it all again costs about 12 looks. A wait likely to pass about 40 minutes is one wait, no looks. Which tests run does not change. The agent's readings: a wait is a command holding the step for minutes (quick ones may go together); start any run over 4 minutes in the background, one over 40 left until its finish notice; a look never stops, restarts or cuts short a run; every helper's order says this; the chat and Astra are not bound [D4550].
 
@@ -89,8 +89,6 @@ When-needed guide: §Readers and checks.
 
 ## Checking the running app (detail: `raptor-port/docs/bug-check-order.md`)
 
-When-needed guide: §Walks and his PC.
-
 ### What a check is
 - Do everything the chosen size of check requires [D4064]. Driving the running app is the bug test. A code read and green tests cannot replace it [D5]. WALK and FULL both need a walk of the running app, with a roll-call table first for every FULL and for WALK with a shared drawer. Scale the code read, automated tests and hand pass to the change. Before a walk the agent says what type of change it is and Opus sizes the walk. Record the type of change, walk size, cost and findings for every walk to show which changes benefit [D7, D607, D608].
 - The bug-check order is the one method [D8, D10]. It adapts to any kind of work [D12]. The old bug-testing list is retired. Nothing adds to it and no handoff checks it [D72]. The checklist sends a walk to the whole of §2a of the order [D1937].
@@ -107,10 +105,9 @@ When-needed guide: §Walks and his PC.
 ### A fault he finds, and the closing report
 - A fault he finds that a walk missed: the same day, as `.claude/rules/bug-check.md` §A fault he finds that the walk missed says. Any fault or finding that can cause harm only in parts of the web build that go at the move to the database on Microsoft's platform: no fix, no check, marked accepted with its reason where it is recorded. Still fix what would cause harm after the move [D4057, D4182].
 - Every closing report must say plainly under `Not checked:` what was not tested or looked at and why. The following are the agent's readings. Name gaps a person could meet. Leave out unrelated gaps. If none remain, say so and name what was covered. Claim only what the checks show [D4301].
+- A closing report's printed check is short, only what he can act on. It shows only when the report says a job is ready for his look or live, never on a progress message. Its lines: live or not; GitHub's checks; if a separate helper checked the plan against his rulings, and how many lines late; which rule pages and sections the job called for were opened or not, by the record of files opened, not the chat's word; that the rest is. Job titles only for several jobs; "This PC" only if work could be lost. The chat's own lines stay. Not built: [PRINT-RULES-OPENED] [D4861, D4643, D4647, D4301].
 
 ## Secrets and the repo
-
-When-needed guide: §Secrets and the repo.
 
 - Of that section: the SWiFT kit's red flags, its rule against Vercel and its rule that the project be private stay set aside — the last until the handover to his IT side [D3904] — none put back to him unasked, and the kit's own files stay out of the public project (the agent's reading) [D1530]; every link for his look is GitHub's, Vercel's only when he asks; Vercel stays on the free plan (the agent's reading) and builds `main` only, the steps in `shipping.md` [D343, D2832, D2839, D59, D106, D2906, D2907, D3353, D3355, D3356, D3367, D1794, D2032, D143].
 - What chats and helpers make goes in `D:\raptor-work\<chat>\`, never loose; once merged live a chat deletes its own copies and builds, never written results or another's; a weekly sweep deletes on his go; the main folder stays on C, chats' copies on D [D3373].
@@ -119,8 +116,6 @@ When-needed guide: §Secrets and the repo.
 - When a chat makes a spare copy of the app for testing, that copy always gets its own installed packages, never a link to another folder’s. The agent’s readings also cover blind reads, walks and older builds. Copying the whole packages folder in counts. Leave links made before 22 Dec 26 until their job’s clean-up. Before archiving a chat, check for links into its folder [D4333, D4121, D4431].
 
 ## Showing him, asking him
-
-When-needed guide: §Mock-ups and question pages.
 
 ### Talking to him
 - He is never asked what he has already settled, nor about what the app's guard rails already stop. The agent's reading: hold each question and fault against his full rulings and what a person can do on screen today, by hand until he agrees that [ASK-GATE]'s checker replaces that [D4568, D4573, D4594, D4235].
@@ -148,16 +143,12 @@ When-needed guide: §Mock-ups and question pages.
 
 ## Design (the guide: `raptor-port/docs/design-practices.md`)
 
-When-needed guide: §Design jobs.
-
 - Before designing, drawing or changing anything people see in the app, find, refer to and follow the app's design for it, both what is built and what he has agreed but is not yet built. The agent's readings: search main and every open branch for the thing by name, in the rulings' full rows, the backlog and the mock-ups; when suggesting a different design, show the agreed one beside it and say what would change [D4348].
 - What the app is: an all-in-one that makes information flow and cross-checks; schedulers mostly at a desk, only occasionally on a phone for minor changes, and wanting to be as efficient as possible; members mostly on phones [D820]. The look: the Raptor style made cleaner the way Apple's are, intuitive enough to need few instructions [D821]; smooth motion counts as part of quality, a new design judged by it as well as by how it looks [D991]; button sizes do not change without his word [D487].
 - The app is not built for screen readers: no spoken words written, reviewed, tested or put to him; those built stay [D3162].
 - One combined design guide for all interface work, the design skill (Impeccable) on top for a design job; his rulings win [D812, D813, D819]; a mock-up uses the app's own parts [D1496].
 
 ## Order of work
-
-When-needed guide: §Order of work.
 
 - Limits test first [D4802]. Features first, grouped by area; an area's small finds and tidy-up ride with its batch; related features share one branch and one bug check for the lot, sized by its riskiest change; one whole-app check at the end [D490, D485]; architecture before individual bugs [D144]. A fault that harms people now — a wrong published record, wrong OIL, lost data — is still fixed at once, not held for a batch (the agent's reading of D490).
 - Never weaken a test to pass; no reason excuses it. If a test now expects the opposite of before, say in plain words in the closing report what it used to expect and what it expects now. Name his decision that allowed the change. If there is none, ask him before the change goes live [D4503].

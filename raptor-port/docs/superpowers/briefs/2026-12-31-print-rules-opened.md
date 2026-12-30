@@ -31,7 +31,7 @@ Told beside it, line by line: Live, GitHub's checks, Walk and Not checked useful
 says "none"; the job's title only when a message covers several jobs; This PC only when work could be lost; the long bold ending no.
 The print had been added to three progress messages that night: the stop that asks for it must know a finished job's report from a progress message.
 
-**The rule as it now stands, both answers in it, drafted for the fresh Opus's check:**
+**Recorded as D4861, in the wording a fresh Opus mended (its full row holds it). The draft it checked:**
 
 > **The printed check of a closing report is short and holds only what he can act on. It shows only when a job is ready for his look or live, never on a progress message.** Its lines: live or not; GitHub's checks; whether a separate helper checked the plan against his rulings, and if late, by how many lines; which rule pages and sections the job called for that the chat opened and which it did not, read by the program from the record of files opened, never the chat's word; and that the rest of the message is the chat's own word. A job's title shows only when the message covers several jobs, the "This PC" line only when work could be lost. The chat's own Walk, Not checked and Rulings lines stay. Not built: [PRINT-RULES-OPENED].
 
