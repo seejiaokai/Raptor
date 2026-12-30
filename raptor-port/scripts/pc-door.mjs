@@ -272,7 +272,8 @@ export function door(kind, facts = {}) {
   if (!route) return { run: true, why: 'no-route' }
   if (process.env.CLAUDE_CODE_REMOTE) return { run: true, why: 'cloud' }
   const from = sendFrom(cwd)
-  if (!from) return { run: true, why: 'copy' }
+  // a copy's settings send its chosen unit files (tests-send.mjs --copy), and nothing else: its branch is not on GitHub
+  if (!from || from.copy && route !== 'send') return { run: true, why: 'copy' }
   return { run: false, code: 2, way: route, text: say.refused(kind, route, { ...facts, files, ...from }) }
 }
 /** The same question inside a hold, whose owner file says why it was given. Only a hold given to a command nobody could
@@ -340,7 +341,7 @@ export const say = {
     'on this PC can say what is running now. Ask every running chat: once none has a walk, browser test, build or install on, rename that file. The next ask makes a new one.',
   /** The wait is over with no PC. job: 'heavy', 'walk', 'browser', 'test file' or 'light'; asks: how often this check has asked;
    *  early: it left before its time, because what it waits for cannot end within it. */
-  gaveUp({ job, kind, on, waited, asks = 1, files, early }) {
+  gaveUp({ job, kind, on, waited, asks = 1, files, early, why, filtered }) {
     // One that has waited says how long: "not within 5 minutes" is for an ask that left as it came.
     early &&= waited < 5000
     const n = on.freeIn > 0 ? Math.ceil(on.freeIn / MINUTE) : 5, lines = []
@@ -354,7 +355,8 @@ export const say = {
     else lines.push((job === 'test file' ? 'This test file did not run: node calls it failed; it is not. ' : '') + `Ask again in about ${n} min, in the background.`)
     // A build or an install made for a walk counts towards that walk's five minutes (D4424, D4402).
     if (kind === 'build' || kind === 'install') lines.push('If it was for a live walk, the walk goes to Claude\'s cloud now (D4424): raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md.')
-    const from = files?.length === 1 && TEST_FILE.test(sendName(files[0])) && sendName(files[0]) !== PRIVATE_FILES && sendFrom(process.cwd())
+    // not for one kept here by its chat's word, nor for a part of a file
+    const from = !why && !filtered && files?.length === 1 && TEST_FILE.test(sendName(files[0])) && sendName(files[0]) !== PRIVATE_FILES && sendFrom(process.cwd())
     if (from) lines.push('One unit test file can also go to GitHub: ' + say.send(from, files.map(sendName)))
     if (on.older) lines.push('It runs older code: ask its chat to bring main in.')
     if (on.since && Date.now() - on.since > 30 * MINUTE) lines.push('It may be stuck: tell its chat.')
@@ -366,9 +368,11 @@ export const say = {
   // By its full address, so the same line works in either shell and from any folder.
   send: ({ port, copy, commit }, names) => `node "${slash(port)}/scripts/ci/tests-send.mjs" --chat <your chat's number> ` +
     (copy ? `--copy "${slash(copy)}" --commit ${commit} ` : '') + `--files "${names.join(' ')}"`,
-  /* The way back to this PC for ONE unit test file, whatever its length (D4851): each shell's own form. `cmd /c` keeps the test's
+  /* The way back to this PC for ONE unit test file, whatever its length (D4851): each shell's own form, from the folder the test is in: another
+     folder's file of that name is other code. `cmd /c` keeps the test's
      own ending, and the setting ends with it. */
-  oneHere: (file, word = 'no-result') => [`  Bash: PC_ONE_FILE=${word} npx vitest run ${file}`, `  PowerShell: cmd /c "set PC_ONE_FILE=${word}&& npx vitest run ${file}"`].join('\n'),
+  oneHere: (file, dir, word = 'no-result') => [`  Bash: ${dir ? `cd "${slash(dir)}" && ` : ''}PC_ONE_FILE=${word} npx vitest run ${file}`,
+    `  PowerShell: ${dir ? `cd "${slash(dir)}"; ` : ''}cmd /c "set PC_ONE_FILE=${word}&& npx vitest run ${file}"`].join('\n'),
   smallJob: held => `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}). Run this again in the background, or ` +
     'with a limit of 6 minutes or more: it waits its turn by itself, up to 5 minutes, then says where to go.',
   uncounted: (held, facts) => (!held ? 'LOCK GUARD (D4430): these tests would not be counted: with CI set, or settings of its own, vitest books no place and asks nobody. ' +
@@ -388,7 +392,7 @@ export const say = {
         'Cannot push from here? List it in your report for your host.')
       if (facts.inside) lines.push('This ran inside a command that was given the PC with no reason. Run the file by itself, outside it; or, with a true reason, ' +
         `start that command again with --why ${TYPED} before its "--".`)
-      lines.push(`Only after NO RESULT, or where GitHub cannot be given this version, it runs here by itself, as a small job (in place of no-result, a true reason: ${list(REASONS)}):`, say.oneHere(files[0]))
+      lines.push(`Only after NO RESULT, or where GitHub cannot be given this version, it runs here by itself, as a small job (in place of no-result, a true reason: ${list(REASONS)}):`, say.oneHere(files[0], facts.copy ? join(facts.copy, 'raptor-port') : facts.port))
       return lines.join('\n')
     }
     if (sends) {

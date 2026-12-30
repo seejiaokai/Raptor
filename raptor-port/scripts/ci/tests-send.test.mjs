@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -327,6 +327,11 @@ test('four for one chat: its fifth waits while another chat\'s goes', async () =
   assert.equal((await waited(world({ branches: outNow(4, { chat: 19 }) }))).code, 0)
   assert.equal((await waited(world({ branches: outNow(3, { chat: 9 }) }))).code, 0)
 })
+test('the first reads: 09 is chat 9; two checks behind many finished runs are still seen; a line says whether it left', async () => {
+  const w = world({ branches: outNow(4, { chat: 9 }) }); assert.equal(await main(['--chat', '09', '--files', `${A} ${B}`], w.deps), 4); assert.deepEqual(w.did(PUSH), []); assert.deepEqual([w.noted[0].chat, w.noted[0].pushed], ['9', false])
+  const far = world({ branches: outNow(3), checks: 0 }); await far.go(); assert.match(far.did(/deploy/)[0], /per_page=100/)
+  const sent = world(); await sent.go(); assert.equal(sent.noted[0].pushed, true)
+})
 test('a place freed in the wait is taken at the next look', async () => {
   const got = await waited(world({ branches: ms => outNow(ms >= 100_000 ? 9 : 10) })); assert.deepEqual([got.code, got.pushes, got.looks], [0, 1, 5])
   // GitHub silent for one look of the wait is not an answer
@@ -401,17 +406,22 @@ test('a copy: its code goes exactly as it is there, on the public commit, and no
 })
 test('a copy: a tracked file that is not code, changed or missing, is refused by name', t => {
   const { copy, own, send, git, commit } = copied(t)
-  const refused = [RP + 'docs/remarks-vocabulary.md', '.github/workflows/deploy.yml', '.claude/hooks/guard.mjs', '.claude/settings.json', RP + 'src/ui/fixture.json', RP + 'package.json', RP + 'e2e/a.spec.ts', '.gitignore']
+  const refused = [RP + 'docs/remarks-vocabulary.md', '.github/workflows/deploy.yml', '.github/workflows/docs-guard.yml', '.claude/hooks/guard.mjs', '.claude/settings.json', RP + 'src/ui/fixture.json', RP + 'package.json', RP + 'e2e/a.spec.ts', '.gitignore']
   for (const p of refused) own(p, 'changed')
   assert.throws(() => send(), e => { for (const p of refused) assert.ok(e.message.includes(p), p); return !/HANDOFF|OUTSTANDING|change\.diff|p\.json/.test(e.message) })
   for (const p of refused) writeFileSync(join(copy, p), git('show', `${commit}:${p}`) + (p === '.gitignore' ? '\n' : ''))
   // what GitHub's own checks count as a note goes by, changed or gone
-  own('.github/workflows/docs-guard.yml', 'changed'); rmSync(join(copy, '.claude/rules/a.md')); rmSync(join(copy, RP + 'docs/handpass/sheet.json')); assert.deepEqual(send().changed, [])
+  rmSync(join(copy, '.claude/rules/a.md')); rmSync(join(copy, RP + 'docs/handpass/sheet.json')); assert.deepEqual(send().changed, [])
   for (const p of [RP + 'package.json', RP + 'src/ui/fixture.json']) { rmSync(join(copy, p)); assert.throws(() => send(), e => e.message.includes(p), 'missing: ' + p); own(p, git('show', `${commit}:${p}`)) }
   own(RP + 'src/ui/logo.png', 'another'); assert.throws(() => send(), /src\/ui\/logo\.png/, 'a picture a test may read, changed'); rmSync(join(copy, RP + 'src/ui/logo.png'))
   // the commit's ignore rules hold for new files: a new list could let a private file through
   own(RP + 'src/.gitignore', '!*.local\n'); assert.throws(() => send(), /src\/\.gitignore/); rmSync(join(copy, RP + 'src/.gitignore'))
   own(RP + '.gitignore', '*\n!src/**\n'); assert.throws(() => send(), /raptor-port\/\.gitignore/); rmSync(join(copy, RP + '.gitignore')); assert.ok(send())
+  // the first reads: settings vitest would load there and GitHub would not have; a name changed only in its capitals
+  own(RP + '.env.test.local', 'UNITS_V2=1'); assert.throws(() => send(), /raptor-port\/\.env\.test\.local/); rmSync(join(copy, RP + '.env.test.local'))
+  renameSync(join(copy, RP + 'src/gone.ts'), join(copy, RP + 'src/x.tmp')); renameSync(join(copy, RP + 'src/x.tmp'), join(copy, RP + 'src/Gone.ts'))
+  const got = (() => { try { return send().changed } catch (e) { return e.message } })()
+  if (Array.isArray(got)) assert.deepEqual(got.sort(), ['A ' + RP + 'src/Gone.ts', 'D ' + RP + 'src/gone.ts']); else assert.match(got, /capitals[^]*src\/gone\.ts/)
 })
 test('a copy: code reached through a link to another folder is refused, whatever its name', t => {
   const { base, copy, own, send } = copied(t), away = join(base, 'away'); mkdirSync(away); writeFileSync(join(away, 'private.ts'), 'PRIVATE')
@@ -456,9 +466,11 @@ test('the file that reads the PC\'s own list of files is never sent, alone or wi
   }
 })
 test('no result, or a copy refused: the line that runs one file here is given, in both shells\' forms', async () => {
-  const lines = w => { const all = w.said.join('\n'); assert.match(all, /^ {2}Bash: PC_ONE_FILE=no-result npx vitest run src\/ui\/a\.test\.tsx$/m); assert.match(all, /^ {2}PowerShell: cmd \/c "set PC_ONE_FILE=no-result&& npx vitest run src\/ui\/a\.test\.tsx"$/m) }
+  const lines = (w, dir = '[^"]+raptor-port') => { const all = w.said.join('\n'); assert.match(all, RegExp(`^ {2}Bash: cd "${dir}" && PC_ONE_FILE=no-result npx vitest run src/ui/a\\.test\\.tsx$`, 'm')); assert.match(all, RegExp(`^ {2}PowerShell: cd "${dir}"; cmd /c "set PC_ONE_FILE=no-result&& npx vitest run src/ui/a\\.test\\.tsx"$`, 'm')) }
+  // the first reads: a copy's way back is the copy's folder, or the chat's own code would be run for it
+  const copyNone = world({ push: 1, made: { commit: HASH, left: [], ignored: [], changed: [], patch: '', top: 'D:/c', branch: 'x' } }); await copyNone.go('--copy', 'D:/c', '--commit', 'a'.repeat(40)); lines(copyNone, 'D:/c/raptor-port')
   const none = world({ push: 1 }); assert.equal(await none.go(), 4); lines(none); assert.match(none.said.at(-1), /^NO RESULT/)
-  const no = world({ refuse: Object.assign(Error('x'), { wrong: 'package.json is not the commit\'s own' }) }); assert.equal(await no.go('--copy', 'D:/c', '--commit', 'a'.repeat(40)), 2); lines(no); assert.match(no.said.at(-1), /^WRONG COMMAND.*package\.json/)
+  const no = world({ refuse: Object.assign(Error('x'), { wrong: 'package.json is not the commit\'s own' }) }); assert.equal(await no.go('--copy', 'D:/c', '--commit', 'a'.repeat(40)), 2); lines(no, 'D:/c/raptor-port'); assert.match(no.said.at(-1), /^WRONG COMMAND.*package\.json/)
   // a plain wrong command needs no way back to the PC
   const typo = world(); await main(['--chat', '9', '--files', 'x'], typo.deps); assert.doesNotMatch(typo.said.join('\n'), /PC_ONE_FILE/)
   const fine = world(); await fine.go(); assert.doesNotMatch(fine.said.join('\n'), /PC_ONE_FILE/)

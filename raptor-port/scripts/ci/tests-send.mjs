@@ -21,7 +21,7 @@
       Never 1: node and cd give 1 for a wrong folder, which would pass for "fails before the fix". */
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { copyFileSync, existsSync, lstatSync, mkdtempSync, readFileSync, realpathSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { basename, dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -68,7 +68,7 @@ export function readCommand(argv) {
   if (bad.length) refuse('not a test file under src/, from raptor-port/: ' + bad.join(' '))
   const { copy = [], commit = [] } = v
   if (copy.length + commit.length && !(copy.length === 1 && copy[0] && commit.length === 1 && /^[0-9a-f]{40}$/.test(commit[0]))) refuse('--copy "<folder>" goes with --commit <the 40-character number of the commit it was made from>, each once')
-  return { chat: v.chat[0], files, dry: !!v['dry-run'], ...copy.length && { from: { copy: copy[0], commit: commit[0] } } }
+  return { chat: String(Number(v.chat[0])), files, dry: !!v['dry-run'], ...copy.length && { from: { copy: copy[0], commit: commit[0] } } }
 }
 
 /* What every snapshot ends with: the asked files are in it, no other would run beside them, and one neutral commit on `base`. */
@@ -93,8 +93,9 @@ const pairs = text => { const w = list(text); return w.flatMap((s, i) => i % 2 ?
 const NEVER_READ = ['superpowers', 'archive', 'handpass', 'mock', 'img'].map(f => `raptor-port/docs/${f}/`)
 const PICTURE = /\.(?:png|jpe?g|gif|mp4|webm)$/i
 /* May this tracked file differ in a copy, unsent? A note, as GitHub's own checks count one; what no test reads; a picture: the recipe
-   leaves them out, but one changed where the app keeps its own is refused. */
-const mayDiffer = (path, gone) => notesOnly([path]) || NEVER_READ.some(d => path.startsWith(d)) || PICTURE.test(path) && (gone || !/^raptor-port\/(?:src|public)\//.test(path))
+   leaves them out, but one changed where the app keeps its own is refused. No workflow: a test reads every one (unitswitch.test.ts). */
+const mayDiffer = (path, gone) => !path.startsWith('.github/') && mayBeOld(path, gone)
+const mayBeOld = (path, gone) => notesOnly([path]) || NEVER_READ.some(d => path.startsWith(d)) || PICTURE.test(path) && (gone || !/^raptor-port\/(?:src|public)\//.test(path))
 const some = (paths, n = 20) => paths.slice(0, n).join(', ') + (paths.length > n ? ` and ${paths.length - n} more` : '')
 
 function copySnapshot(run, own, files, id, ms, { copy, commit }) {
@@ -128,6 +129,15 @@ function copySnapshot(run, own, files, id, ms, { copy, commit }) {
   // the commit's ignore rules are read from the copy: a tracked list that differs is refused above, a new one here
   const lists = [...new Set([...fresh, ...all, ...['.gitignore', 'raptor-port/.gitignore'].filter(p => there(p) && !git(['ls-files', '-z', '--', ':/' + p]))])].filter(p => basename(p).toLowerCase() === '.gitignore')
   if (lists.length) refuse(`a new list of what git leaves out, which could let a private file through: ${some(lists)}. Take it away`)
+  // settings vitest reads by itself, and git leaves out: the machine would not have them
+  const settings = ['.env', '.env.local', '.env.test', '.env.test.local'].map(f => 'raptor-port/' + f).filter(there)
+  if (settings.length) refuse(`settings the tests here would read and GitHub's would not: ${some(settings)}. Take them away, or run it on the PC`)
+  // Windows hides a name changed only in its capitals, from git too, and a test may list the names
+  const names = new Set(), walk = dir => { for (const e of readdirSync(join(top, dir), { withFileTypes: true })) if (e.isDirectory()) walk(dir + '/' + e.name); else names.add(dir + '/' + e.name) }
+  const roots = ['raptor-port/src', 'raptor-port/scripts'].filter(there)
+  for (const dir of roots) walk(dir)
+  const recased = list(git(['ls-files', '-z', '--', ...roots.map(d => ':/' + d)])).filter(p => !names.has(p) && there(p))
+  if (recased.length) refuse(`named otherwise in this copy, in its capitals alone, which git does not see here: ${some(recased)}. Name it as the commit does, or run it on the PC`)
   const code = [...changed, ...fresh].filter(p => CODE.test(p)), real = realpathSync.native(top)
   const same = (a, b) => process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b
   for (const p of code) {
@@ -220,7 +230,7 @@ async function send({ chat, files, dry, from }, { run, log, sleep, now, snapshot
     if (mine >= CHAT_SENDS) return `this chat has ${mine} sends out already, the most for one chat`
     if (out >= MAX_SENDS) return `${out} sends are out already, the most at once`
     if (out < BUSY_SENDS) return ''
-    const checks = ask('workflows/deploy.yml/runs?per_page=30')?.workflow_runs?.filter(r => r.status !== 'completed').length
+    const checks = ask('workflows/deploy.yml/runs?per_page=100')?.workflow_runs?.filter(r => r.status !== 'completed').length
     return checks < 2 ? '' : `${out} sends are out already, the most while ${checks == null ? 'GitHub does not say whether full checks are going' : 'two full checks are going'}`
   }
   let why = full()
@@ -242,6 +252,7 @@ async function send({ chat, files, dry, from }, { run, log, sleep, now, snapshot
       return none('the push did not go through')
     }
   }
+  after.pushed = true
   const pushed = now()
   let mine, job, started, next
   after.push(() => {
@@ -290,10 +301,10 @@ export async function main(argv, deps = {}) {
   if (own && v.word === 'FAILED') d.log('The report is kept in ' + own)
   else if (own) try { rmSync(own, { recursive: true, force: true }) } catch { /* a temporary folder */ }
   // never "one at a time" alone: a slow file would only be sent back here
-  if (v.word === 'NO RESULT' && !command?.dry) d.log('Neither a pass nor a failed test: send again. Or run it on this PC from raptor-port, one file at a time, each so:\n' + say.oneHere(command?.files[0] ?? '<file>'))
-  else if (v.word === 'WRONG COMMAND' && command?.from) d.log('Where GitHub cannot be given this version, run it from the copy\'s raptor-port, one file at a time, each so:\n' + say.oneHere(command.files[0]))
+  if (v.word === 'NO RESULT' && !command?.dry) d.log('Neither a pass nor a failed test: send again. Or run it on this PC, one file at a time, each so:\n' + say.oneHere(command?.files[0] ?? '<file>', command?.from ? join(command.from.copy, 'raptor-port') : HERE))
+  else if (v.word === 'WRONG COMMAND' && command?.from) d.log('Where GitHub cannot be given this version, run it from the copy, one file at a time, each so:\n' + say.oneHere(command.files[0], join(command.from.copy, 'raptor-port')))
   // on the PC's record: who sends, and what came back (gatelock.mjs report)
-  if (command && !command.dry) try { d.note({ event: 'sent', files: command.files.length, chat: command.chat, verdict: v.word, seconds: Math.round((d.now() - began) / 1000) }) } catch { /* it stops nothing */ }
+  if (command && !command.dry) try { d.note({ event: 'sent', files: command.files.length, chat: command.chat, verdict: v.word, seconds: Math.round((d.now() - began) / 1000), pushed: !!after.pushed }) } catch { /* it stops nothing */ }
   d.log(`${v.word}: ${v.tally}`)
   return CODES[v.word]
 }

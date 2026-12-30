@@ -301,7 +301,9 @@ test('every kind a runner names has its row', () => {
 
 // ---- the read of step 1 (chat 542, 23 Dec 26): each finding with its own input ------------------------------------------
 const node = (args, opts = {}) => {
-  const r = cp.spawnSync(process.execPath, args, { cwd: PORT, encoding: 'utf8', env: process.env, windowsHide: true, timeout: 60_000, ...opts })
+  // the real vitest here tests PORT: the folder a test stands in is named to the door (pc-record.mjs)
+  const env = { ...(opts.env ?? process.env), ...opts.cwd && { PC_DOOR_FROM: opts.cwd } }
+  const r = cp.spawnSync(process.execPath, args, { cwd: PORT, encoding: 'utf8', windowsHide: true, timeout: 60_000, ...opts, env })
   return { ...r, all: r.stdout + r.stderr }
 }
 const TWO = [ONE, 'src/engine/keys.test.ts']
@@ -951,7 +953,7 @@ test('slow: refused before it books, in its own words, with the line that sends 
   assert.deepEqual([got.refused.kind, got.refused.way, got.refused.file], ['slow unit file', 'send', SLOW])
   assert.match(got.text, /must stay private[^\n]*private/); assert.match(got.text, /Cannot push from here\? List it [^\n]*host/)
   assert.doesNotMatch(got.text, /one at a time/, 'it would be refused again')
-  assert.match(got.text, new RegExp(`\\n {2}Bash: PC_ONE_FILE=no-result npx vitest run ${SLOW}\\n {2}PowerShell: cmd /c "set PC_ONE_FILE=no-result&& npx vitest run ${SLOW}"$`))
+  assert.match(got.text, new RegExp(`\\n {2}Bash: cd "[^"]+" && PC_ONE_FILE=no-result npx vitest run ${SLOW}\\n {2}PowerShell: cd "[^"]+"; cmd /c "set PC_ONE_FILE=no-result&& npx vitest run ${SLOW}"$`))
   assert.ok(got.text.split('\n').length <= 7, 'whole within the last lines a chat reads')
 })
 test('slow: everything else stays a small job here', async t => {
@@ -1023,7 +1025,7 @@ test('slow: the real vitest, refused, ends with 2; its way back runs, in both sh
   const cwd = checkout(t); pcWorld(t)
   const r = node([join(PORT, 'node_modules/vitest/vitest.mjs'), 'run', '--root', PORT, SLOW], { cwd })
   assert.equal(r.status, 2, r.all); assert.match(r.stderr, /PC DOOR — NOT RUN HERE \(D4430\)/); assert.ok(doorway.notRun(r)); assert.doesNotMatch(r.all, /No test files found|\n\s+at /)
-  const forms = say.oneHere(QUICK).split('\n').map(l => /^ {2}(\w+): (.+)$/.exec(l).slice(1))
+  const forms = say.oneHere(QUICK, PORT).split('\n').map(l => /^ {2}(\w+): (.+)$/.exec(l).slice(1))
   assert.deepEqual(forms.map(f => f[0]), ['Bash', 'PowerShell'])
   for (const [tool, command] of forms) assert.equal(verdict({ tool_name: tool, cwd: PORT, tool_input: { command } }, { hasPC: () => false, branch: () => 'claude/one', top: () => resolve(PORT, '..'), config: () => null, remoteSha: () => null, runs: () => [], lock: () => null, note() {} })?.refuse, undefined, command)
 })
@@ -1032,4 +1034,35 @@ test('slow: a break list marks its own runs, so its test files stay as they were
   fs.mkdirSync(resolve(fake, '..'), { recursive: true }); fs.writeFileSync(fake, 'console.log("marked: " + process.env.PC_BREAK_RUN)\nprocess.exitCode = 1\n')
   fs.writeFileSync(list, JSON.stringify([{ n: 1, name: 'a', file: '../a.txt', find: 'a', put: 'b', tests: [SLOW] }]))
   assert.match(node([join(PORT, 'scripts/handpass/breaks.mjs'), list], { cwd }).all, /marked: 1/)
+})
+
+// ---- the first reads of [SMALL-TESTS-TO-GITHUB] (31 Dec 26): each finding, first shown failing -----------------------------------
+const hostOf = t => { const host = resolve(checkout(t), '..'); fs.writeFileSync(join(host, 'raptor-port/scripts/ci/tests-send.mjs'), '// takes --copy'); return host }
+test('reads 1: a copy\'s settings send its chosen unit files alone; its break lists and whole checks stay as they were', t => {
+  const cwd = copyOf(t, { host: hostOf(t) })
+  for (const kind of ['break tests', 'unit suite', 'browser suite', 'the full gate set', 'Tracker smoke']) assert.deepEqual(door(kind, { cwd, files: three }), { run: true, why: 'copy' }, kind)
+  assert.equal(door('unit files', { cwd, files: three }).run, false)
+})
+test('reads 2: the way back names the folder it is for, in both forms', async t => {
+  const cwd = checkout(t), top = fs.realpathSync.native(cwd).replaceAll('\\', '/').toLowerCase(), got = (await ask(t, [SLOW], { cwd })).text.toLowerCase()
+  for (const form of ['bash: cd "', 'powershell: cd "']) { const at = got.indexOf(form); assert.ok(at > 0, form); assert.equal(fs.realpathSync.native(got.slice(at + form.length).split('"')[0]).replaceAll('\\', '/').toLowerCase(), top) }
+})
+test('reads 3: a wait given up offers no public send to a run kept here by a word, nor for a part of a file', () => {
+  const words = more => say.gaveUp({ job: 'light', kind: 'unit file', on: { who: 'x' }, waited: 300_000, files: [SLOW], ...more })
+  for (const more of [{ why: 'private' }, { why: 'no-result' }, { why: 'breaks' }, { filtered: true }]) assert.doesNotMatch(words(more), /tests-send/, JSON.stringify(more))
+})
+test('reads 4: the folder tested decides where a send comes from, not the folder the command was typed in', async t => {
+  const typedIn = checkout(t), tested = copyOf(t, { host: hostOf(t) }), { root } = pcWorld(t), old = process.cwd()
+  process.chdir(typedIn); t.after(() => process.chdir(old))
+  const pc = createPC({ ...quiet })
+  await assert.rejects(setupUnits(units([SLOW], { config: { root: tested }, globTestSpecifications: async () => [{ moduleId: join(tested, SLOW) }] }), pc), e => { assert.match(e.message, /--copy "[^"]+" --commit a{40}/); return true })
+  assert.ok(fs.existsSync(join(root, 'door.jsonl')))
+  process.chdir(old)
+})
+test('reads 5: every break script marks its runs, so a slow test file of its list is not sent away while the line is broken', () => {
+  const dir = join(PORT, 'scripts/handpass'), all = fs.readdirSync(dir, { recursive: true }).map(String).filter(f => /\.(?:mjs|py)$/.test(f) && f !== 'not_run.py')
+  const runners = all.filter(f => { const s = fs.readFileSync(join(dir, f), 'utf8'); return /vitest/.test(s) && /mustRun|stopIfNotRun|must_run/.test(s) })
+  assert.ok(runners.length >= 17)
+  assert.match(fs.readFileSync(join(dir, 'not_run.py'), 'utf8'), /os\.environ\['PC_BREAK_RUN'\] = '1'/)
+  for (const f of runners) assert.match(fs.readFileSync(join(dir, f), 'utf8'), /\.py$/.test(f) ? /not_run import/ : /PC_BREAK_RUN/, f)
 })

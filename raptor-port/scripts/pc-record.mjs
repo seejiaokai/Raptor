@@ -115,7 +115,10 @@ export default async function setup(project, pc) {
   }
   // The door knows vitest's own list of files, never the words typed ([PC-DOOR]): a folder or part of a name is counted here.
   // a test's name, or its line (a.test.ts:12), asks for a part of a file
-  const facts = { files, filtered: !!vitest.config?.testNamePattern || !!filters?.some(f => /:\d+$/.test(f)), command: ['npx', 'vitest', ...typed ?? ['run', ...filters ?? []]] }
+  /* The folder tested, which `--root` can name from another one: a send, or the way back, must be of its code. PC_DOOR_FROM stands for it in
+     tests, only beside a disposable lock. */
+  const tested = process.env.RAPTOR_GATE_LOCK && process.env.PC_DOOR_FROM || config?.root
+  const facts = { ...tested && { cwd: tested }, files, filtered: !!vitest.config?.testNamePattern || !!filters?.some(f => /:\d+$/.test(f)), command: ['npx', 'vitest', ...typed ?? ['run', ...filters ?? []]] }
   /* One file known to be slow goes to GitHub at once, even with the PC free (D4851). Not a part of one, nor a list of its tests; and a break
      list (handpass/breaks.mjs) marks its own runs, which stay as they are. */
   const one = kind === 'unit file', breaks = !!process.env.PC_BREAK_RUN
@@ -133,7 +136,7 @@ export default async function setup(project, pc) {
 
 /* Refused before it books: it throws, and nothing was held. What the door lets through is a small job, as it was. */
 function askSlow(pc = createPC(), facts) {
-  const kind = 'slow unit file', { branch, root } = pc, asked = (pc.door ?? door)(kind, { branch, dir: process.cwd(), files: facts.files })
+  const kind = 'slow unit file', { branch, root } = pc, asked = (pc.door ?? door)(kind, { branch, dir: process.cwd(), cwd: facts.cwd, files: facts.files })
   if (asked.run) return
   noteRefused(root, { kind, way: asked.way, what: facts.command, branch, session: mySession(), ...namesOf(facts) })
   throw new DoorRefused(asked.text)

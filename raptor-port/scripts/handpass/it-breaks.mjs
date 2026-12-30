@@ -7,6 +7,7 @@
 import { execSync, spawnSync } from 'node:child_process'
 import { readFileSync, writeFileSync } from 'node:fs'
 import { stopIfNotRun, waitLimit } from '../pc-door.mjs'
+process.env.PC_BREAK_RUN = '1'   // a slow test file of this list is not sent away while the line is broken (D4851)
 
 const sh = (c) => execSync(c, { encoding: 'utf8' })
 if (sh('git status --porcelain -- src').trim()) { console.log('REFUSED: src/ has uncommitted changes — commit first, so every break can be put back from git'); process.exit(2) }

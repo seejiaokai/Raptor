@@ -437,7 +437,7 @@ export function createPC(options = {}) {
       const on = ticket.on ?? { who: ticket.who || ticket.problem || 'a free place', freeIn: null }
       // A check's usual finish past the limit: no use waiting for it.
       if (!waitingForRecord && (now() >= end || on.freeIn > end-now()))
-        throw new PcBusy(say.gaveUp({ job: job.testFile ? 'test file' : job.type, kind: job.kind, on, waited: spent+now()-began, files: job.files, early: now() < end }))
+        throw new PcBusy(say.gaveUp({ job: job.testFile ? 'test file' : job.type, kind: job.kind, on, waited: spent+now()-began, files: job.files, why: job.why, filtered: job.filtered, early: now() < end }))
       if (now() >= report || failures === 1) {
         log(waitingForRecord || ticket.problem && !ticket.on ? 'WAIT — '+(job.kind || job.type)+' waiting for '+ticket.problem : say.waiting(job.kind || job.type,on))
         report = now()+MINUTE

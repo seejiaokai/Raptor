@@ -53,7 +53,7 @@ export function summary({ notes, history = [], light = [], held = [], unread = n
   // folder of its own, its branch "master" or nothing: it shares its chat's session, so it takes the chat's last branch before it.
   const real = x => x.session && x.session !== 'unknown', own = x => /^claude\//.test(x.branch ?? '')
   const chatIn = only(notes.filter(x => x.chat && real(x)), x => x.session, x => x.chat)
-  const chatOf = only(notes.filter(x => x.chat && x.branch), x => x.branch, x => x.chat)
+  const chatOf = only(notes.filter(x => x.chat && x.branch && !/^(?:master|main|unknown)$/.test(x.branch)), x => x.branch, x => x.chat)
   const branches = new Map(grouped([...notes, ...light.map(x => ({ ...x, at: x.ended }))].filter(x => own(x) && real(x)), x => x.session)
     .map(([k, xs]) => [k, xs.sort((a, b) => a.at - b.at)]))
   const branchOf = x => { const seen = real(x) && branches.get(x.session); return seen && (seen.findLast(y => y.at <= (x.at ?? x.ended)) ?? seen[0]).branch }
@@ -108,7 +108,7 @@ export function summary({ notes, history = [], light = [], held = [], unread = n
   // One test file at a time: whose they were, which files had the places longest, and the word that kept a slow one here.
   const single = light.filter(x => x.kind === 'unit file' && Number.isFinite(x.ms) && inside(x.ended))
   const whoRan = x => { const name = !x.session && !x.branch ? 'not written' : who(x); return /^(?:master|main|unknown)$/.test(name) ? 'a copy nobody can name' : name }
-  const sends = notes.filter(x => x.event === 'sent' && inside(x.at)), took = sends.map(x => x.seconds).filter(Number.isFinite).sort((a, b) => a - b)
+  const asked = notes.filter(x => x.event === 'sent' && inside(x.at)), sends = asked.filter(x => x.pushed !== false), took = sends.map(x => x.seconds).filter(Number.isFinite).sort((a, b) => a - b)
 
   const ran = notes.filter(x => x.event === 'inside'), noRoute = holds.filter(x => x.why === 'no-route')
   const onlySmall = noRoute.filter(h => {
@@ -124,7 +124,8 @@ export function summary({ notes, history = [], light = [], held = [], unread = n
     single: { runs: single.length, min: min(sum(single, x => x.ms)), by: byLength(single, whoRan, 'who'),
       files: byLength(single.filter(x => x.file), x => x.file, 'file').slice(0, 10), here: tally(single.filter(x => x.why), x => x.why) },
     slow: tally(notes.filter(x => x.event === 'refused' && x.kind === 'slow unit file' && inside(x.at)), x => x.file ?? 'not written'),
-    sends: { n: sends.length, files: sum(sends, x => x.files ?? 0), seconds: took[(took.length - 1) >> 1] ?? null, by: tally(sends, x => x.verdict) },
+    sends: { n: sends.length, files: sum(sends, x => x.files ?? 0), seconds: took[(took.length - 1) >> 1] ?? null, by: tally(sends, x => x.verdict),
+      unsent: tally(asked.filter(x => x.pushed === false), x => x.verdict) },
     noRoute: minutes(noRoute, x => x.sort).map(([kind, n]) => ({ kind, min: n })),
     onlySmall: longestFirst(onlySmall).map(brief),
     olderCode: { holds: older.length, min: min(sum(older, x => x.ms)) },
@@ -166,6 +167,7 @@ export function inWords(s) {
   if (Object.keys(s.slow).length) say('', `Slow test files sent away: ${counts(s.slow)}`)
   if (s.sends.n) say('', `Sent to GitHub: ${many(s.sends.n, 'send')}, ${many(s.sends.files, 'file')}${s.sends.seconds == null ? '' : `, half of them back within ${s.sends.seconds} s`}` +
     ` — ${Object.entries(s.sends.by).map(([k, n]) => `${k} ${n}`).join(', ')}`)
+  if (Object.keys(s.sends.unsent).length) say('', `Never left the PC: ${counts(s.sends.unsent)}`)
   const sent = Object.entries(s.sent)
   if (sent.length) say('', 'Refused here and pointed to GitHub:', ...sent.map(([kind, n]) => `  ${kind} — ${times(n)}`))
   if (s.noRoute.length || s.onlySmall.length || s.olderCode.holds) {
