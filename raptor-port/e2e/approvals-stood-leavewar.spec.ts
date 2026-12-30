@@ -181,6 +181,15 @@ test('Approvals: an Undo by the keys with "Pick dates…" up, the calendar close
   await page.waitForTimeout(2000); expect(await line.evaluate(l => getComputedStyle(l).boxShadow), 'and it is seen').toContain('rgb(59, 198, 232)')
 })
 
+test('Approvals: two Undos 2 s apart, each giving the same line a day back: its outline begins its six seconds again at the second (D4013)', async ({ page }) => {
+  for (const [d, c] of [['18', 'LL'], ['19', 'LL'], ['20', 'LL'], ['20', ''], ['19', '']] as const) await bid(page, `2026-03-${d}`, c)
+  await approvals(page); await press(page, await middle(page, '#undoBtn')); const line = page.locator('.appr-line.lw-ring'); await expect(line).toHaveCount(1)
+  const clock = () => line.evaluate(l => Number(l.getAnimations().find(a => (a as CSSAnimation).animationName === 'lwring')?.currentTime ?? -1)), row = await line.elementHandle()
+  await expect.poll(clock, { timeout: 8000 }).toBeGreaterThan(2000)
+  await press(page, await middle(page, '#undoBtn')); await expect(page.locator('.appr-line.lw-ring', { hasText: /18\D.*20 Mar/ })).toHaveCount(1)
+  const t = await clock(); expect(await line.evaluate((l, r) => l === r, row), 'the premise: the very row').toBe(true); expect(t, 'begun again').toBeGreaterThanOrEqual(0); expect(t).toBeLessThan(1500)
+})
+
 /* ------------------------------------------------------------ a second tap where the first pressed something else (7.7) ------------------------------------------------------------ */
 /** two taps (or a mouse's double click) at one spot, `gap` apart, neither waiting for the page */
 async function twice(page: Page, p: Spot, gap = 200) {
