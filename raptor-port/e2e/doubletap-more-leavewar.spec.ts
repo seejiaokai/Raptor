@@ -643,6 +643,8 @@ test.describe('what is kept after a second quick tap', () => {
     const x = await centre(page, T('pw-close'))
     const under = () => page.evaluate(({ x, y }) => document.elementsFromPoint(x, y).some(e => e.closest('.appr-no')), x)
     for (let i = 0; i < 80 && !await under(); i++) { await page.evaluate(() => window.scrollBy(0, 13)); await page.waitForTimeout(30) }
+    /* (brought there by the test's own scroll, which is the page's and not his: the lines first stand, or their own rule stops the second tap before what is asked here; apprmotion.ts) */
+    await page.waitForTimeout(700)
     expect(await under(), 'the premise: a Refuse under the ✕').toBe(true)
     await fingerDoubleTap(page, x, T('person-window'), gap)
     await page.waitForTimeout(500)
@@ -741,6 +743,8 @@ test.describe('what is kept after a second quick tap', () => {
     })
     let p = await beside()
     for (let i = 0; i < 40 && !p; i++) { await page.evaluate(() => window.scrollBy(0, 21)); await page.waitForTimeout(30); p = await beside() }
+    /* (brought there by the test's own scroll, which is the page's and not his: the lines first stand, or their own rule stops the second tap before what is asked here; apprmotion.ts) */
+    await page.waitForTimeout(700)
     expect(p, 'the premise: an Approve in sight beside the window').not.toBeNull()
     await fingerDoubleTap(page, p!, T('settings-sheet'), gap)
     await page.waitForTimeout(500)
@@ -770,7 +774,13 @@ test.describe('what is kept after a second quick tap', () => {
     expect(await under(), 'the premise: a line\'s button under Undo').toBe(true)
     const was = await lines(page)
     if (held) { await down(u); await expect(note).toHaveCount(0, { timeout: 9000 }) }
-    else { await expect(note).toHaveCount(0, { timeout: 9000 }); await page.waitForTimeout(100); await down(u) }
+    else {
+      /* (asked of the page at each frame: `toHaveCount` may hear of it half a second late, and by 0.6 s the tap is his own) */
+      const gone = await page.waitForFunction(() => !document.querySelector('[data-testid="appr-note"]') && performance.now(), null, { polling: 'raf', timeout: 9000 }).then(h => h.jsonValue())
+      await page.evaluate(() => window.addEventListener('touchstart', () => { (window as any).__landed ??= performance.now() }, { capture: true, passive: true }))
+      await page.waitForTimeout(80); await down(u)
+      expect(await page.evaluate(() => (window as any).__landed) - Number(gone), 'the premise: the finger landed well inside the split second').toBeLessThan(500)
+    }
     await page.waitForTimeout(50); await up(); await page.waitForTimeout(500)
     expect(await lines(page), 'nothing decided').toEqual(was)
     expect(await at(page, u, '.appr-ok, .appr-no'), 'the button stands under the finger now').toBe(true)
