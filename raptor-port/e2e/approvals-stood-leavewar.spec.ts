@@ -1,0 +1,71 @@
+/* APPROVALS: NO STRAY TAP DECIDES A LEAVE (his D4799, D4416, D4794, D4795; chat 666, 30 Dec 26: the last fix of the lines' guard, step 7 of
+   docs/superpowers/plans/2026-12-30-lw-his-five-answers-plan.md). What only a browser can say: where the lines, their buttons and the windows really stand, which
+   press the browser makes a click of, and where it delivers it. What was saved is read beside the screen, from the browser's own store, each time. The rule's own
+   cases, on a clock of the test's: src/leavewar/ui/apprstood.test.tsx. */
+import { expect, test, type Page } from '@playwright/test'
+import { lwRole, openLeaveWar } from './app'
+
+const isPhone = () => test.info().project.name === 'lw-phone'
+type Spot = { x: number; y: number }
+const T = (id: string) => `[data-testid="${id}"]`
+const press = (page: Page, p: Spot) => (isPhone() ? page.touchscreen.tap(p.x, p.y) : page.mouse.click(p.x, p.y))
+const middle = async (page: Page, sel: string): Promise<Spot> => { const b = (await page.locator(sel).first().boundingBox())!; return { x: b.x + b.width / 2, y: b.y + b.height / 2 } }
+/** every line on the screen, by the man and the dates */
+const lines = (page: Page) => page.evaluate(() => [...document.querySelectorAll('.appr-line')].map(l => `${l.getAttribute('data-testid')} ${l.querySelector('.appr-dlink')!.textContent}`))
+/** every bid as it is SAVED: what the browser keeps of the war's own records (a bid approved is one no more, a refused one says so), once the save has landed */
+const saved = async (page: Page) => {
+  const now = () => page.evaluate(() => Object.keys(localStorage).filter(k => /leavewar\/.*@rec:/.test(k)).sort().map(k => k + localStorage.getItem(k)).join('\n'))
+  let was = await now()
+  for (let i = 0; i < 20; i++) { await page.waitForTimeout(250); const n = await now(); if (n === was) return n; was = n }
+  return was
+}
+/** the middle of a button of the first line holding these words, that line brought well clear of the top, the foot and the note, and left to stand */
+async function button(page: Page, words: RegExp, name: 'approve' | 'refuse' = 'approve'): Promise<Spot> {
+  const line = page.locator('.appr-line', { hasText: words }).first()
+  await line.evaluate(l => l.scrollIntoView({ block: 'center' })); await page.waitForTimeout(800)
+  const b = (await line.getByTestId(`appr-${name}`).boundingBox())!
+  return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
+}
+async function approvals(page: Page) {
+  await page.setViewportSize(isPhone() ? { width: 402, height: 874 } : { width: 1440, height: 900 })
+  await page.locator(T('lw-tab-approvals')).click(); await expect(page.locator(T('approvals-page'))).toBeVisible()
+  await page.waitForTimeout(700)
+}
+const bid = (page: Page, date: string, code: string, who = 'bane') => page.evaluate(([w, d, c]) => (window as any).lwSetCell(w, d, c), [who, date, code])
+/* his 18 March had a 19 March beside it, taken off again: the bar's Undo gives it back */
+async function shortened(page: Page) { for (const [d, c] of [['18', 'LL'], ['19', 'LL'], ['19', '']] as const) await bid(page, `2026-03-${d}`, c) }
+
+test.beforeEach(async ({ page }) => { await openLeaveWar(page, 'a'); await lwRole(page, 'admin') })
+
+/* ------------------------------------------------------------ what a line would decide (7.1, 7.5) ------------------------------------------------------------ */
+test('Approvals: an Undo gives a line a day more where it stands, and a quick Approve approves neither day; a later one both (D4799)', async ({ page }) => {
+  await shortened(page); await approvals(page)
+  const p = await button(page, /18 Mar/), was = await saved(page), top = await page.locator('.appr-line', { hasText: '18 Mar' }).evaluate(l => l.getBoundingClientRect().top)
+  await press(page, await middle(page, '#undoBtn')); await page.waitForTimeout(200)
+  const line = page.locator('.appr-line', { hasText: /18\D.*19 Mar/ })
+  expect(await line.evaluate(l => l.getBoundingClientRect().top), 'the premise: both days, on the line that stood there').toBe(top)
+  const both = await lines(page); await press(page, p); await page.waitForTimeout(400)
+  expect(await lines(page), 'the quick one decides nothing').toEqual(both)
+  const back = await saved(page); expect(back).not.toBe(was); expect(back).toMatch(/pending[^\n]*2026-03-18/); expect(back).toMatch(/pending[^\n]*2026-03-19/)
+  await press(page, p); await expect(line).toHaveCount(0)
+  expect(await saved(page)).not.toMatch(/2026-03-1[89]/)
+})
+test('Approvals: the mouse held down on Approve while the keys press Undo decides nothing as it is let go (D4799)', async ({ page }) => {
+  test.skip(isPhone(), 'a PC\'s mouse and keyboard')
+  await shortened(page); await approvals(page)
+  const p = await button(page, /18 Mar/); await page.mouse.move(p.x, p.y); await page.mouse.down(); await page.waitForTimeout(100)
+  await page.locator('#undoBtn').focus(); await page.keyboard.press('Enter'); await expect(page.locator('.appr-line', { hasText: /18\D.*19 Mar/ })).toHaveCount(1)
+  const both = await lines(page), was = await saved(page)
+  await page.waitForTimeout(900); await page.mouse.up(); await page.waitForTimeout(300)
+  expect(await lines(page)).toEqual(both); expect(await saved(page)).toBe(was)
+})
+test('Approvals: Space held on "Approve all", Enter pressed there, Space let go 0.8 s later: it asks, and approves nothing; a press of its own does (D4062)', async ({ page }) => {
+  test.skip(isPhone(), 'a PC\'s keyboard')
+  await approvals(page); const both = await lines(page), was = await saved(page)
+  const all = page.locator(T('appr-approve-all')); await all.focus()
+  await page.keyboard.down(' '); await page.waitForTimeout(100); await page.keyboard.press('Enter'); await expect(all).toHaveClass(/armed/)
+  await page.waitForTimeout(800); await page.keyboard.up(' '); await page.waitForTimeout(300)
+  expect(await lines(page), 'Space went down before it asked').toEqual(both); expect(await saved(page)).toBe(was)
+  await expect(all).toHaveClass(/armed/)
+  await page.keyboard.press(' '); await expect(page.locator('.appr-line'), 'a press of its own').toHaveCount(0)
+})

@@ -12,10 +12,10 @@ import { signInAs, useMsqWorld } from '../../test-support/msq-world'
 import { resetAnswerTwin } from '../../ui/AskCard'
 import { resetPresses } from '../../ui/presses'
 import { toast } from '../../ui/toast'
-import { globalUndo } from '../../undo'
+import { globalRedo, globalUndo } from '../../undo'
 import { _timelineEntries } from '../../undo/timeline'
 import { setPage } from '../../state/view'
-import { recordsAt, setCell } from '../state/store'
+import { clearCells, recordsAt, setCell, setRequestWords } from '../state/store'
 import { setLwOnScreen } from '../state/screen'
 import { ApprovalsPage, SlimBar } from './ApprovalsPage'
 import { apprMode, setApprMode, subscribeLwNav } from './lwnav'
@@ -52,6 +52,8 @@ function finger(y = 300) {
 }
 const tap = (el: Element, made = t, y = 300) => { const f = finger(y); f.down(el, made); f.up(el, made); f.click(el, made) }
 const key = (el: Element, k: string, init: KeyboardEventInit = {}) => send(el, at(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true, ...init }), t))
+/* the click a browser makes of a key, stamped as it is made */
+const keyClick = (el: Element) => send(el, at(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 0 }), t))
 
 function Visit() {
   const mode = useSyncExternalStore(subscribeLwNav, apprMode, apprMode)
@@ -258,5 +260,60 @@ describe('an Undo by the keys with the calendar of "Pick dates…" up (D4013, D4
       key(id('appr-pick'), 'Escape'); expect(maybe('appr-range')).toBeNull()
       expect(seen, 'brought into view').toEqual([lines()[2]])
     } finally { delete (HTMLElement.prototype as { scrollIntoView?: unknown }).scrollIntoView }
+  })
+})
+
+/* WHAT IT WOULD DECIDE (his D4799): an Undo gave Ranger's 18 Mar its 19 Mar back, where the line stood, and a quick Approve approved both days. A line that now asks
+   something else has not stood, wherever it lies; one whose neighbour changed asks what it asked */
+describe('a line whose request changes where it stands has not stood (D4799)', () => {
+  const MORE = '2026-07-29', his = () => recordsAt(HIM, MORE).map((r: any) => `${r.code} ${r.state}`).join(), dates = (i: number) => within(lines()[i]!).getByTestId('appr-dates').textContent
+  /* his 28 Jul had a 29 Jul beside it, taken off: an Undo gives it back */
+  function shorter() {
+    open(); expect(setCell(HIM, MORE, 'LL')).toBe(true); go(1000); act(() => { clearCells([{ personId: HIM, date: MORE }]) }); go(1000)
+    act(() => { window.dispatchEvent(new Event('resize')) }); expect(lines()).toHaveLength(3); expect(dates(2)).toMatch(/28 Jul/); expect(dates(2)).not.toMatch(/29/)
+  }
+  const undone = () => { const was = lines()[2]; act(() => { expect(globalUndo().ok).toBe(true) }); expect(dates(2), 'the premise: both days, on the very line that stood there').toMatch(/28 .*29 Jul/); expect(lines()[2]).toBe(was) }
+  it('an Undo gives it a day more: a tap 0.2 s later approves neither day; one at 0.6 s both', () => {
+    shorter(); go(1000); undone(); const was = [now(), his()]
+    go(200); tap(approve(2), t, 420); expect([now(), his()]).toEqual(was)
+    go(400); tap(approve(2), t, 420); expect(lines()).toHaveLength(2); expect(his()).toBe('')
+  })
+  it('…and the lines whose requests did not change are his at once', () => {
+    shorter(); go(1000); undone(); go(100); tap(approve(0), t, 140); expect(lines()).toHaveLength(2)
+  })
+  it('…a finger down on it before the Undo and lifted long after decides nothing', () => {
+    shorter(); go(1000); const f = finger(420), on = approve(2); f.down(on); go(50); undone(); const was = [now(), his()]
+    go(900); f.up(on); f.click(on); expect([now(), his()]).toEqual(was)
+  })
+  it('…nor does Space put down on it before the Undo and let go long after; a press of its own then does', () => {
+    shorter(); go(1000); const on = approve(2), first = key(on, ' '); go(50); undone(); const was = [now(), his()]
+    go(900); if (first) keyClick(on); expect([now(), his()]).toEqual(was)
+    if (key(on, ' ')) keyClick(on); expect(lines()).toHaveLength(2)
+  })
+  it('its words changed where it stands: the same', () => {
+    shorter(); go(1000); const line = lines()[0]!, rec = recordsAt(HIM, TUE)[0] as any
+    act(() => { expect(setRequestWords(HIM, TUE, rec.id, { remarks: 'Trip' })).toBe(true) }); expect(lines()[0], 'the very line').toBe(line)
+    const was = now(); go(200); tap(approve(0), t, 140); expect(now()).toEqual(was)
+    go(400); tap(approve(0), t, 140); expect(lines()).toHaveLength(2)
+  })
+})
+
+/* A PRESS BELONGS TO THE DECISION IT BEGAN ON (D4799, D4062) */
+describe('a press ends on the button it began on, asking what it asked then, or decides nothing', () => {
+  it('begun on one line\'s Approve and delivered to another\'s, his own scroll between: nothing', () => {
+    open(); go(1000); const was = now(), f = finger()
+    f.down(approve(0)); send(box(), new Event('wheel', { bubbles: true })); scrolled(60); go(900); f.up(approve(1)); f.click(approve(1)); expect(now()).toEqual(was)
+  })
+  it('…nor to the same line\'s Refuse; one begun on the bare line, which a browser gives to the nearest button, is his as before', () => {
+    open(); go(1000); const was = now(), f = finger(), no = within(lines()[0]!).getByTestId('appr-refuse')
+    f.down(approve(0)); f.up(no); f.click(no); expect(now()).toEqual(was); go(1000)
+    const g = finger(); g.down(lines()[0]!); g.up(lines()[0]!); g.click(no); expect(lines()).toHaveLength(2)
+  })
+  it('Space put down on "Approve all", Enter pressed there, Space let go 0.7 s later: it asks, and approves nothing; a press of its own does', () => {
+    open(); go(1000); const all = id('appr-approve-all'), was = now(), space = key(all, ' ')
+    go(100); if (key(all, 'Enter')) keyClick(all); expect(all.classList.contains('armed')).toBe(true)
+    go(700); if (space) keyClick(all); expect(now()).toEqual(was); expect(all.classList.contains('armed')).toBe(true)
+    if (key(all, ' ')) { go(80); keyClick(all) }
+    expect(lines()).toHaveLength(0)
   })
 })

@@ -73,6 +73,8 @@ function currentLines() {
 // A move or an edit to the request's words or papers may keep the record id.
 const coverage = (lines: ApprLine[]) => JSON.stringify(lines.map(l =>
   [l.warId, l.personId, l.parts, l.remarks ?? '', l.till ?? null, l.docIds]))
+/* what a press on this one line would decide: the mark each line wears for the list's guard (apprmotion.ts; D4799) */
+const lineMark = (l: ApprLine) => coverage([l])
 
 // A cell change also carries the other half and any awards. Follow only the
 // requests actually added, moved, retyped or returned to waiting on the grid.
@@ -690,7 +692,7 @@ function Line({ r, phone, fresh, ringed, onPress, onDates }: { r: Row; phone: bo
   if (phone) {
     return (
       // eslint-disable-next-line react-doctor/prefer-tag-over-role -- a line of the list above, which stays a role="list" box (it holds its column headings): an <li> outside a <ul> is not valid
-      <div className={`appr-line ph${ringed ? ' lw-ring' : ''}`} role="listitem" data-testid={`appr-line-${l.personId}`}>
+      <div className={`appr-line ph${ringed ? ' lw-ring' : ''}`} role="listitem" data-testid={`appr-line-${l.personId}`} data-what={lineMark(l)}>
         <div className="appr-l1">{puck}{box}{dates}{clip}{btns}</div>
         <div className="appr-l2">{days}{bal}{avail}{placed}</div>
       </div>
@@ -698,7 +700,7 @@ function Line({ r, phone, fresh, ringed, onPress, onDates }: { r: Row; phone: bo
   }
   return (
     // eslint-disable-next-line react-doctor/prefer-tag-over-role -- a line of the list above, which stays a role="list" box (it holds its column headings): an <li> outside a <ul> is not valid
-    <div className={`appr-line${ringed ? ' lw-ring' : ''}`} role="listitem" data-testid={`appr-line-${l.personId}`}>
+    <div className={`appr-line${ringed ? ' lw-ring' : ''}`} role="listitem" data-testid={`appr-line-${l.personId}`} data-what={lineMark(l)}>
       {puck}{box}{dates}{days}{bal}{avail}{placed}<span className="appr-cliphold">{clip}</span>{btns}
     </div>
   )

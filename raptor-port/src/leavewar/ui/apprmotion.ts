@@ -1,31 +1,16 @@
-// D4062, D4036.
+// WHEN A LINE OF APPROVALS, OR "Approve all" ASKING FOR ITS SECOND TAP, MAY DECIDE (D4036, D4062, D4794, D4796, D4798, D4799; the rule whole: docs/ui-contracts.md).
 //
-// A LINE DECIDES ONLY ONCE IT HAS STOOD STILL (chat 666, 30 Dec 26; D4036, D4794, D4796, D4798). ONE FACT, AND NO LIST OF OCCASIONS. The guard was armed
-// by each thing known to move the lines (the calendar gone, another period, a choice, a line slid up), and each round met one the list lacked: the page
-// just opened, an Undo bringing a line back, the lit chip sending the list to its top. So nothing is asked of what happened. Each line, and "Approve all",
-// is asked the one thing that decides it: HAS IT STOOD WHERE IT NOW STANDS ON THE SCREEN, FOR THE SPLIT SECOND, BEFORE THE PRESS BEGAN, whatever put it there?
-// - WHERE IT STANDS is its place on the screen (`look`). A line new to the list has not stood. One found elsewhere on the screen than it stood is asked
-//   one thing more, where the page has laid it in what scrolls (the window and, on a PC, the list's own box): laid elsewhere, it has not stood; laid
-//   where it was, a scroll carried it, and it has not stood unless the scroll was his own: THE ONE THING THAT MOVES A LINE AND DOES NOT COUNT.
-// - WHEN IT IS LOOKED AT: as the page is drawn, every time; at a resize; and as each press and each key lands, before it is judged. So what moved by
-//   something nobody told this file of (another part of the app grown, a scroll made in a later turn) is still found by the press it would have
-//   deceived, and that press is refused. Never on a scroll (docs/performance.md Part 1): a scroll heard only leaves a note of whose it was.
-// - WHOSE A SCROLL IS (`whose`). EVERY SCROLL IS THE PAGE'S UNLESS HE IS SCROLLING: the wheel, a finger the browser has taken for a scroll and its coast,
-//   the scroll keys, a mouse held on a scroll bar, and for OWN_MS after each, while the browser goes on saying so. That list is of his hands, not of the
-//   app's doings, and what it lacks costs him a split second's wait, never a leave: a scroll by any road not known to be his guards the lines.
-//   And his scroll ends where the page looks: what it then finds moved, with no scroll heard since, the page moved. It ends too as a changed list is
-//   drawn: a shorter list may be brought down by the browser in a later turn, and that scroll is no coast of his.
-// - ANOTHER LIST (another period or squadron, New, All, a month, other dates; the page come back from behind the grid): none of its lines has stood,
-//   where they lie or not (his D4796, D4798: "every line").
-// - WHAT THE NOTE HAD COVERED (`under`): it goes by its clock, and a finger reaching for its Undo lands on a line's button that stood there unseen. That button has
-//   not stood in sight, so it waits the same time; the rest of its line, and a button that stood clear of the note, do not.
-// What did not move is his at once (D262): the lines above one he decides, a line after his own scroll or after the lit chip is pressed again, which leaves the list.
+// ONE QUESTION, AND NO LIST OF OCCASIONS: has it stood where it stands, asking what it asks, for the split second before the press BEGAN? Looked at as the page is
+// drawn, at a resize and as each press and key lands, before it is judged; never on a scroll (docs/performance.md Part 1): one heard only leaves a note of whose it was.
+// - WHAT IT ASKS is the mark its own drawing writes on it (`data-what`). Another mark, and it has not stood, wherever it lies.
+// - WHERE IT STANDS is its place on the screen. New to the list, or laid elsewhere by the page, it has not stood; nor where a scroll carried it, unless he scrolled:
+//   the wheel, a finger the browser took and its coast, the scroll keys, a scroll bar. A road missing from that list costs him one wait, never a leave.
+// - ANOTHER LIST (a period, a squadron, a chip, the page back from behind the grid): none of its lines has stood, where they lie or not.
+// - WHAT THE NOTE HAD COVERED has not stood in sight: a finger reaching for its Undo as it goes lands on a button that was there unseen.
 //
-// A PRESS IS AS OLD AS HIS FINGER (29 Dec 26). A busy page hears a second tap late, and took it for a new one: "Approve all" tapped twice approved every
-// bid. So each guarded thing keeps until when it is guarded, and how many presses had gone down as it was drawn, moved or armed. A press counted by then,
-// or begun before the time was over, is refused on that thing however late it is heard, and on nothing else: so a press held as another decision brings
-// a new note never takes that note's Undo. Which press a click is of is asked of the app's one record (ui/presses.ts). The time runs from when he can
-// see it, never from a press: an ignored tap never makes the wait longer.
+// A PRESS IS AS OLD AS HIS FINGER. Each guarded thing keeps until when, and how many presses had gone down as it was set: a press counted by then, or begun before the
+// time was over, is refused on that thing however late it is heard, and on nothing else (ui/presses.ts). An ignored tap makes no wait longer.
+// A PRESS BELONGS TO THE DECISION IT BEGAN ON: it ends on that same button, asking what it asked then, or does nothing.
 import { useEffectEvent, useLayoutEffect, useRef, type RefObject } from 'react'
 import { ageOf, pressCount, pressOf, pressesOwed, type Press } from '../../ui/presses'
 import { eatSecondTap, usePicture } from './gridguard'
@@ -39,13 +24,17 @@ const controls = '.appr-ok, .appr-no, .appr-all'
 const OWN_MS = 200
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', 'Tab'])
 type Spot = { x: number; y: number; at: number }
-type Key = { button: Element; refused: boolean }
+/* a key's press: the button it went down on, and what that asked then */
+type Key = { button: Element; refused: boolean; what: string }
 /* `until` on the time of day, `end` on the page's own clock: over once either says so, for a device may put its clock back, and every line then waited as long */
 type Guard = { until: number; end: number; before: number }
 type Focus = { column: string; index: number }
 /** where it stood on the screen when it was looked at (`left`, `top`), and where the page had laid it in what scrolls (`x`, `y`). `drawn`: a line still
- *  sliding is drawn short of where it stands, and slides on from there */
-type Place = { left: number; top: number; drawn: number; x: number; y: number }
+ *  sliding is drawn short of where it stands, and slides on from there. `what`: its mark then */
+type Place = { left: number; top: number; drawn: number; x: number; y: number; what: string }
+
+/* what a press on this control would do now, by what is drawn: what its line would decide; of "Approve all", whether it asks or approves */
+const marked = (b: Element) => (b.matches('.appr-all') ? String(b.matches('.armed')) : b.closest<HTMLElement>(ROW)?.dataset.what ?? '')
 
 const guardNow = (): Guard => ({ until: Date.now() + GUARD, end: performance.now() + GUARD, before: pressCount() })
 const guarded = (e: Event, g: Guard | null | undefined) => {
@@ -101,9 +90,9 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       const r = it.getBoundingClientRect(), boxed = !!box && box.contains(it)
       const sx = wx + (boxed ? box.scrollLeft : 0), sy = wy + (boxed ? box.scrollTop : 0)
       const left = r.left, top = r.top - sliding(it)
-      const now = { left, top, drawn: r.top, x: left + sx, y: top + sy }, was = places.current.get(it)
+      const now = { left, top, drawn: r.top, x: left + sx, y: top + sy, what: it.dataset.what ?? '' }, was = places.current.get(it)
       places.current.set(it, now)
-      if (!was) protect(it)
+      if (!was || was.what !== now.what) protect(it)
       else if (far(was.left, left) || far(was.top, top)) {
         /* elsewhere on the screen: laid elsewhere by the page; or laid where it was, and carried by a scroll, his own or not */
         if (far(was.x, now.x) || far(was.y, now.y)) protect(it)
@@ -142,7 +131,8 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     const el = page.current
     if (!shown || !el) return
     const refusedDown = new WeakSet<Press>()
-    let key: Key | null = null
+    /* each key's own press: a second key lends the first nothing. An Enter's click comes with it or never; Space acts at its lift */
+    let enter: Key | null = null, space: Key | null = null
     /* HIS OWN SCROLL: a finger the browser took, a mouse on a scroll bar, and for a moment after each (`hand`) */
     let finger = false, bar = false
     const more = () => { hand.current = performance.now() + OWN_MS }
@@ -159,7 +149,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       if (!button || !el?.contains(button)) return null
       const row = button.closest(ROW)
       const refused = !button.matches('.appr-all:not(.armed)') && guarded(e, guards.current.get(button)) || !!row && guarded(e, guards.current.get(row))
-      return { button, refused }
+      return { button, refused, what: marked(button) }
     }
     function down(e: PointerEvent) {
       const on = e.target
@@ -175,27 +165,31 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     function onKey(e: KeyboardEvent) {
       bar = false
       if (SCROLL_KEYS.has(e.key)) more()
+      if (!e.repeat) enter = null
       if (e.key !== 'Enter' && e.key !== ' ') return
       lookNow()
-      const was = key
-      key = start(e)
-      if (!key) return
-      /* a held key's repeat is no press, and takes nothing from the first: Space acts at its lift */
-      if (e.repeat && key.button.matches(controls + ', .appr-undo')) {
+      const was = e.key === ' ' ? space : enter
+      let key: Key | null = start(e)
+      /* a held key's repeat is no press, and takes nothing from the first */
+      if (key && e.repeat && key.button.matches(controls + ', .appr-undo')) {
         key = was?.button === key.button ? was : { ...key, refused: true }
-        return stop(e)
-      }
-      if (key.refused) stop(e)
+        stop(e)
+      } else if (key?.refused) stop(e)
+      if (e.key === ' ') space = key
+      else enter = key
     }
     function click(e: MouseEvent) {
       lookNow()
-      const p = start(e)
-      const keyboard = e.detail === 0 && key !== null
-      const press = pressOf(e)
-      /* a press begun on the note's Undo ends on that same button or does nothing: the note may go, or be replaced, while it is held */
-      const began = keyboard ? key!.button : press?.path.find(n => n.matches('button'))
-      const refused = (keyboard ? key!.refused : !!press && refusedDown.has(press)) || (!!began?.matches('.appr-undo') && began !== p?.button)
-      if (keyboard) key = null
+      const p = start(e), press = pressOf(e), key = e.detail === 0 ? enter ?? space : null
+      if (key && key === enter) enter = null
+      else if (key) space = null
+      /* a press begun on the note's Undo ends on that same button or does nothing: the note may go, or be replaced, while it is held. So does one begun on a
+         decision button and delivered to another; one begun on bare card, which a browser gives to the nearest button, is his. A key is given to no neighbour.
+         (With "Pick dates…" up, a click on a line only closes it: ApprovalsPage.tsx) */
+      const began = key ? key.button : press?.path.find(n => n.matches('button'))
+      const other = !!p?.button.matches(controls) && !(previous.current.picking && p.button.closest(ROW)) && (!!key || !!began?.matches(controls))
+      const elsewhere = !!began && began !== p?.button && (other || began.matches('.appr-undo'))
+      const refused = (key ? key.refused || (!!p && key.what !== p.what) : !!press && refusedDown.has(press)) || elsewhere
       if (!p) return
       clickMade.current = Date.now() - ageOf(e, 0)
       const prev = last.current
@@ -210,10 +204,12 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
           (double && (p.button.closest(ROW) || p.button.matches('.appr-undo')))) stop(e)
     }
     const resized = () => lookNow()
-    const heard: [string, (e: never) => void][] = [['pointerdown', down], ['keydown', onKey], ['click', click], ['scroll', scroll], ['wheel', more],
+    const heard: [string, (e: never) => void][] = [['pointerdown', down], ['click', click], ['scroll', scroll], ['wheel', more],
       ['pointercancel', taken], ['touchend', lifted], ['touchcancel', lifted], ['pointerup', up], ['resize', resized]]
     for (const [type, fn] of heard) window.addEventListener(type, fn as EventListener, { capture: true, passive: type === 'scroll' || type === 'wheel' || type.startsWith('touch') })
+    window.addEventListener('keydown', onKey, true)
     return () => {
+      window.removeEventListener('keydown', onKey, true)
       for (const [type, fn] of heard) window.removeEventListener(type, fn as EventListener, true)
       whose.current = { own: false, page: null }
     }
