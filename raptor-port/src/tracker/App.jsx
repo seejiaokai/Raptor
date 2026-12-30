@@ -193,7 +193,7 @@ export default function App({ active = true, locked = false }) {
             <button data-testid="trk-first-import" onClick={core.importClick}><UploadGlyph /> Import a file…</button>
           </div>
         </div>
-        <DlgModal />
+        <ChartNet at={core.getVersion()} win="dlg"><DlgModal /></ChartNet>
       </div>
     );
   return (
@@ -274,15 +274,14 @@ export default function App({ active = true, locked = false }) {
           <SideZoomCtl zoom={sideZoom} setZoom={setSideZoom} />
         </div>
       </div>
-      {/* a net each, so one that cannot be drawn does not take the others; shut only where it is open, or a part that failed
-          when shut would be shut again without end */}
-      <ChartNet at={core.getVersion()} shut={() => core.pop && core.closePop()}><Pop /></ChartNet>
-      <ChartNet at={core.getVersion()} shut={() => core.showAllOpen && core.closeShowAll()}><ShowAllPanel /></ChartNet>
-      <ChartNet at={core.getVersion()} shut={() => core.infoId != null && core.closeInfo()}><InfoModal /></ChartNet>
-      <OrdModal />
-      <CopyModal />
-      <ChartNet at={core.getVersion()} shut={() => core.editId != null && core.closeEdit()}><EditModal /></ChartNet>
-      <DlgModal />
+      {/* a net each, so one that cannot be drawn does not take the others */}
+      <ChartNet at={core.getVersion()} win="pop"><Pop /></ChartNet>
+      <ChartNet at={core.getVersion()} win="showAllOpen"><ShowAllPanel /></ChartNet>
+      <ChartNet at={core.getVersion()} win="infoId"><InfoModal /></ChartNet>
+      <ChartNet at={core.getVersion()} win="ordMode"><OrdModal /></ChartNet>
+      <ChartNet at={core.getVersion()} win="copyOpen"><CopyModal /></ChartNet>
+      <ChartNet at={core.getVersion()} win="editId"><EditModal /></ChartNet>
+      <ChartNet at={core.getVersion()} win="dlg"><DlgModal /></ChartNet>
     </div>
   );
 }

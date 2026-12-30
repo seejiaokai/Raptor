@@ -4,6 +4,7 @@ import * as core from '../app/core.js';
 import { isComposing } from './keys.js';
 import Legend from './Legend.jsx';
 import FlexSettings from './FlexSettings.jsx';
+import ChartNet from './ChartNet.jsx';
 import { fixedOrigin } from '../../ui/kbscroll';
 import { useStands } from '../../ui/sheetfocus';
 
@@ -341,7 +342,7 @@ export default function Header() {
 
         {/* The flex settings' ⚙ (owner D1014, D1018, 18 Oct 26 — the picture 02-topbar-proposed): after Find event, before
             the bar's own Hide; for everyone — an admin changes them, a member sees them read-only. */}
-        <FlexSettings />
+        <ChartNet at={core.getVersion()} win="flexWinOpen"><FlexSettings /></ChartNet>
 
         {/* Hide the whole bar to give the chart the column (owner phone ask,
             9 Sep 26). It sits at the END of the choose/act group, LEFT of the

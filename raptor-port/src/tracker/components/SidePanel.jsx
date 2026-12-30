@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { CopyGlyph, PenGlyph, ReorderGlyph, XGlyph } from './Glyphs.jsx';
 import * as core from '../app/core.js';
+import ChartNet from './ChartNet.jsx';
 import { useTrkWindow } from './useTrkWindow.js';
 import { DateBox } from './DateBox.jsx';
 
@@ -605,10 +606,10 @@ export default function SidePanel({ zoom }) {
 
       <LullCard s={s} />
       </div>
-      {core.lullPick ? <LullCalendar /> : null}
-      {core.lullCopy ? <LullCopy /> : null}
-      {core.failLog ? <FailLog /> : null}
-      {core.downLog ? <DownLog /> : null}
+      <ChartNet at={core.getVersion()} win="lullPick">{core.lullPick ? <LullCalendar /> : null}</ChartNet>
+      <ChartNet at={core.getVersion()} win="lullCopy">{core.lullCopy ? <LullCopy /> : null}</ChartNet>
+      <ChartNet at={core.getVersion()} win="failLog">{core.failLog ? <FailLog /> : null}</ChartNet>
+      <ChartNet at={core.getVersion()} win="downLog">{core.downLog ? <DownLog /> : null}</ChartNet>
     </div>
   );
 }

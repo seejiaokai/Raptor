@@ -200,8 +200,9 @@ function checkCharts(c, version, otherCat) {
    door had its own partial test, so a list one door took blanked the app at the next drawing. The rule:
      - a list of plain records, each with a CODE: text, not empty;
      - `prereqs`: a list of codes (left out or null means none);
-     - `label`, if given: text. `type`, `num`, `seq`: plain values (text, a number, true/false, nothing) — the app
-       prints them and sorts by them, and a list or a record there cannot be printed;
+     - `label`, if given: text. Every other field: a plain value (text, a number, true/false, nothing) — the app prints
+       some and sorts by them, and a list or a record there cannot be printed; and one nested deep enough, in a field no
+       rule read, could not be copied at all, so the Tracker never opened again (31 Dec 26);
      - no code twice: marks are filed under the code, so two events would share one mark (D124);
      - no event that waits for itself, alone or round a circle.
    A code is also never one of the words every table in the browser already carries ("constructor", "toString"…):
@@ -216,21 +217,20 @@ function checkCharts(c, version, otherCat) {
 const isName = c => typeof c === 'string' && !(c in Object.prototype) && !c.includes('\0') && !/[\ud800-\udfff]/u.test(c);
 export const isCode = c => isName(c) && c !== '';
 const isPlainValue = v => v == null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean';
-const PLAIN_FIELDS = ['type', 'num', 'seq'];
 
 /* What is wrong with ONE event taken alone — 'code', 'prereqs' or 'field' — or null. */
 export function eventFault(e) {
   if (!isPlainObject(e) || !isCode(e.id)) return 'code';
   if (e.prereqs != null && (!Array.isArray(e.prereqs) || !e.prereqs.every(isName))) return 'prereqs';
-  if ((e.label != null && typeof e.label !== 'string') || PLAIN_FIELDS.some(f => !isPlainValue(e[f]))) return 'field';
+  if ((e.label != null && typeof e.label !== 'string') || Object.keys(e).some(f => unshown(e, f))) return 'field';
   return null;
 }
 
 /* A STORED chart as the app may open it. This door cannot refuse: a chart that will not draw leaves no way to reach
    the menus that replace it. So what has only one meaning is put right — prerequisites left out are none, one code
    without its brackets is a list of that code, a number for a label is its text — and what has none is left out of
-   the copy in hand: a record with no usable code, a prerequisite that is no code, a label or a number that is a list
-   or a record. The store is not written here; it changes when he next saves the chart. A code twice and a circle are
+   the copy in hand: a record with no usable code, a prerequisite that is no code, any field that is a list or a record,
+   whatever its name: an event so made is flat, and no copy of it can fail. The store is not written here; it changes when he next saves the chart. A code twice and a circle are
    left as they are: the drawing copes with both, and nothing says which event or link he meant to keep. A sound chart comes back as the very list given: same bytes. */
 export function openable(events) {
   const list = fileable(events), sound = e => eventFault(e) === null && Array.isArray(e.prereqs);
@@ -239,7 +239,7 @@ export function openable(events) {
     if (sound(e)) return e;
     const c = { ...e, prereqs: e.prereqs || [] };
     if (typeof c.label === 'number') c.label = String(c.label);
-    for (const f of SHOWN_FIELDS) if (unshown(c, f)) delete c[f];
+    for (const f of Object.keys(c)) if (unshown(c, f)) delete c[f];
     return c;
   });
 }
@@ -254,14 +254,19 @@ export function fileable(events) {
     : { ...e, prereqs: Array.isArray(e.prereqs) ? e.prereqs.filter(isName) : (isCode(e.prereqs) ? [e.prereqs] : []) });
 }
 /* …and ✓ Save changes writes the chart from the screen's reading, so what that left out goes back on its event, unless
-   he has given the event one of his own since. Writes on `events`, the copy about to be stored. */
+   he has given the event one of his own since. Two events of one code each take back their own: matched by the code and by
+   which of them it is. Writes on `events`, the copy about to be stored. */
 export function keepUnshown(events, stored) {
-  const was = new Map(fileable(stored).map(e => [e.id, e]));
-  for (const e of events) for (const f of SHOWN_FIELDS) { const o = was.get(e.id); if (o && e[f] === undefined && unshown(o, f)) e[f] = o[f]; }
+  const which = () => { const n = new Map(); return id => { const i = n.get(id) || 0; n.set(id, i + 1); return i + ' ' + id; }; };
+  const at = which(), was = new Map(fileable(stored).map(e => [at(e.id), e])), here = which();
+  for (const e of events) {
+    const o = was.get(here(e.id)); if (!o) continue;
+    /* defined, not assigned: a field may be called __proto__ */
+    for (const f of Object.keys(o)) if (unshown(o, f) && !Object.hasOwn(e, f)) Object.defineProperty(e, f, { value: o[f], enumerable: true, configurable: true, writable: true });
+  }
   return events;
 }
-const SHOWN_FIELDS = ['label', ...PLAIN_FIELDS];
-const unshown = (e, f) => (f === 'label' ? e.label != null && typeof e.label !== 'string' && typeof e.label !== 'number' : !isPlainValue(e[f]));
+const unshown = (e, f) => (f === 'prereqs' ? false : f === 'label' ? e.label != null && typeof e.label !== 'string' && typeof e.label !== 'number' : !isPlainValue(e[f]));
 
 /* ============ A CHART'S LAYOUT: PLACES AND SETTINGS IN ONE RECORD ============
    It holds each ball's place under the event's code, and the chart's own settings (its drawn lines, arrow shapes, merged
@@ -274,21 +279,47 @@ export const placeKey = id => (/^~*__/.test(id) ? '~' + id : id);
 const isPlace = p => isPlainObject(p) && Number.isFinite(p.x) && Number.isFinite(p.y);
 /* the place a layout gives an event, or null: one that is no two numbers is none, and the ball goes where one never moved goes */
 export function placeOf(layout, id) { const p = layout ? layout[placeKey(id)] : null; return isPlace(p) ? p : null; }
-/* A STORED LAYOUT AS THE APP MAY OPEN IT, the twin of openable: a setting, or a part of one, that is not what the drawing
-   reads (a file made by hand) is left out of the copy in hand, the rest kept. A sound one comes back as the very record given. */
+/* A STORED LAYOUT AS THE APP MAY OPEN IT, the twin of openable: what has one meaning is put right (a coordinate typed as
+   text, a code or a line's id typed as a number), and what the drawing cannot read is left out of the copy in hand, the
+   rest kept. A LINE'S END IS READ BY ITS KIND, and nothing else on it is looked at: one stray field threw the whole line
+   away, and an event then lost the prerequisite that line had made (31 Dec 26). A sound layout comes back as the very
+   record given, so a reader knows by that whether anything was put right (core.js letLinksGo). */
 const isText = v => typeof v === 'string';
-const isTie = a => a == null || (isPlainObject(a) && [a.id, a.p, a.c].every(v => v == null || isText(v))
-  && (a.t !== 'edge' || (isText(a.p) && isText(a.c))) && [a.i, a.u].every(v => v == null || Number.isFinite(v)));
-const isLine = L => isPlainObject(L) && isText(L.id) && Array.isArray(L.pts) && L.pts.every(isPlace) && isTie(L.a) && isTie(L.b);
-const isShape = m => isPlainObject(m) && (m.mid == null || isPlace(m.mid));
-const LISTS = { __lines: isLine, __derived: isText, __merges: isText, __unmerges: isText }, TABLES = { __edgeMeta: isShape, __font: Number.isFinite };
+const readNumber = v => (Number.isFinite(v) ? v : isText(v) && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : null);
+const readName = v => (isText(v) ? v : Number.isFinite(v) ? String(v) : null);
+const readPoint = p => { if (isPlace(p)) return p; const x = isPlainObject(p) ? readNumber(p.x) : null, y = isPlainObject(p) ? readNumber(p.y) : null; return x === null || y === null ? null : { ...p, x, y }; };
+/* what an end holds on to, by its kind; an end that names nothing it can be tied to is a loose one */
+const TIES = { ball: ['id'], line: ['id'], edge: ['p', 'c'] };
+function readTie(a) {
+  if (a == null) return a;
+  const names = isPlainObject(a) && isText(a.t) && Object.hasOwn(TIES, a.t) ? TIES[a.t] : null;
+  if (!names || names.some(k => readName(a[k]) === null)) return null;
+  const out = { ...a }; let same = true;
+  for (const k of names) if (!isText(a[k])) { out[k] = readName(a[k]); same = false; }
+  /* where along the line or the arrow: left out, the drawing takes its own */
+  if (a.t !== 'ball') for (const k of ['i', 'u']) if (a[k] != null && !Number.isFinite(a[k])) { delete out[k]; same = false; }
+  return same ? a : out;
+}
+/* left out only when it has no id, or fewer than two points */
+function readLine(L) {
+  const id = isPlainObject(L) ? readName(L.id) : null; if (id === null || !Array.isArray(L.pts)) return null;
+  const read = L.pts.map(readPoint), pts = read.every((p, i) => p && p === L.pts[i]) ? L.pts : read.filter(Boolean);
+  if (pts.length < 2) return null;
+  const a = readTie(L.a), b = readTie(L.b);
+  return id === L.id && pts === L.pts && a === L.a && b === L.b ? L : { ...L, id, pts, a, b };
+}
+const readShape = m => { if (!isPlainObject(m) || m.mid == null) return isPlainObject(m) ? m : null; const mid = readPoint(m.mid); return !mid ? null : mid === m.mid ? m : { ...m, mid }; };
+const textOnly = v => (isText(v) ? v : null);
+const LISTS = { __lines: readLine, __derived: textOnly, __merges: textOnly, __unmerges: textOnly }, TABLES = { __edgeMeta: readShape, __font: v => (Number.isFinite(v) ? v : null) };
 export function openLayout(layout) {
   if (!isPlainObject(layout)) return {};
   const out = { ...layout };
   let mended = false;
-  const read = (k, right, some) => { if (out[k] == null) return; const v = right(out[k]) ? some(out[k]) : null; if (v === out[k]) return; mended = true; if (v) out[k] = v; else delete out[k]; };
-  for (const [k, ok] of Object.entries(LISTS)) read(k, Array.isArray, v => (v.every(ok) ? v : v.filter(ok)));
-  for (const [k, ok] of Object.entries(TABLES)) read(k, isPlainObject, v => (Object.values(v).every(ok) ? v : Object.fromEntries(Object.entries(v).filter(([, x]) => ok(x)))));
+  const put = (k, v) => { if (v === out[k]) return; mended = true; if (v) out[k] = v; else delete out[k]; };
+  for (const [k, read] of Object.entries(LISTS)) if (out[k] != null) put(k, !Array.isArray(out[k]) ? null : (l => (l.every((x, i) => x !== null && x === out[k][i]) ? out[k] : l.filter(x => x !== null)))(out[k].map(read)));
+  for (const [k, read] of Object.entries(TABLES)) if (out[k] != null) put(k, !isPlainObject(out[k]) ? null : (l => (l.every(([n, x]) => x !== null && x === out[k][n]) ? out[k] : Object.fromEntries(l.filter(([, x]) => x !== null))))(Object.entries(out[k]).map(([n, x]) => [n, read(x)])));
+  /* the places: one that cannot be read stays as it came, and counts as none (placeOf) */
+  for (const k of Object.keys(out)) if (!k.startsWith('__')) { const p = readPoint(out[k]); if (p) put(k, p); }
   return mended ? out : layout;
 }
 
@@ -299,13 +330,16 @@ export function openLayout(layout) {
    failure). So each is READ through its own function here, wherever core.js takes one from the store to use it: what
    cannot be read counts as none. A sound record comes back as the very one given. The store is not written by reading;
    it takes the record as read the next time that student's record is written. Export reads the store itself. */
-export const FAILS_MOST = 99;   /* nobody fails one event a hundred times; the + stops there too (core.js popFail) */
+/* A FAILURE IS ONE THE RECORD LISTS (every + writes an entry in its list of days, dated or not), or one of at most 99 that a
+   bare number claims: so no press is ever lost, and no number typed in a file can hang the page (a fresh Fable's judgement,
+   31 Dec 26; the + itself stopped at 99 for some hours before it) */
+const FAILS_CLAIMED = 99;
 const readDay = v => (isText(v) ? v : null);
 const readValue = v => (isPlainValue(v) ? v : null);
 /* a grade is looked up in tables of the app's own, where a word of the browser's finds the browser's own entry: Show All
    drew nothing for that student, and took his marking window with it. Such a word was never a grade. */
 const readGrade = g => (typeof g === 'string' && g in Object.prototype ? null : readValue(g));
-const readCount = f => (Number.isInteger(f) && f >= 0 && f <= FAILS_MOST ? f : isPlainValue(f) ? Math.min(FAILS_MOST, Math.max(0, Math.floor(Number(f)) || 0)) : 0);
+const readCount = (f, listed = 0) => { const most = Math.max(FAILS_CLAIMED, listed); return Number.isInteger(f) && f >= 0 && f <= most ? f : isPlainValue(f) ? Math.min(most, Math.max(0, Math.floor(Number(f)) || 0)) : 0; };
 /* a record with each value read by its own reader (`by`; any other, readValue); an unread one is null */
 function readRecord(r, by) {
   const out = {}; let same = true;
@@ -313,10 +347,10 @@ function readRecord(r, by) {
   return same ? r : out;
 }
 function readMark(m) {
-  const f = readCount(m.f);
+  const count = v => readCount(v, Array.isArray(m.fd) ? m.fd.length : 0), f = count(m.f);
   /* a failure with no day recorded is nothing on purpose (D371), so a day that is none reads as that, in its place */
   const readDays = l => (!Array.isArray(l) ? null : l.length <= f && l.every(d => d == null || isText(d)) ? l : l.slice(0, f).map(readDay));
-  return readRecord(m, { g: readGrade, f: readCount, fd: readDays, d: readDay });
+  return readRecord(m, { g: readGrade, f: count, fd: readDays, d: readDay });
 }
 /* { code: mark }; a mark that is no record is left out, or that event could never be graded for him */
 export function readMarks(marks) {
@@ -332,6 +366,26 @@ export function lullList(l) {
   if (!Array.isArray(l)) return [];
   const read = l.filter(isPlainObject).map(x => readRecord(x, { start: readDay, end: readDay }));
   return read.length === l.length && read.every((x, i) => x === l[i]) ? l : read;
+}
+
+/* A STUDENTS FILE WRITES ONLY FOR THE STUDENTS IT LISTS. One course of the file, as it came: on each chart the marks and
+   dates of that chart's own list, the pace and lulls of those on some list of the course; an entry that is no record is left
+   out too, so his own stays. A student taken off the list, his record left under it, had his grades here written over,
+   though the question promises "Anyone the file does not name keeps theirs, untouched" (D132; 31 Dec 26). Asked before any
+   name or id is matched to one here (core.js applyStudents): matched first, his record could take a listed man's place. */
+export function listedOnly(cv) {
+  if (!isPlainObject(cv)) return cv;
+  const only = (o, who, sound) => (isPlainObject(o) ? Object.fromEntries(Object.entries(o).filter(([k, v]) => who.has(k) && sound(v))) : o);
+  const all = new Set(), out = { ...cv };
+  if (isPlainObject(cv.bySyllabus)) out.bySyllabus = Object.fromEntries(Object.entries(cv.bySyllabus).map(([syl, b]) => {
+    if (!isPlainObject(b)) return [syl, b];
+    const who = new Set((Array.isArray(b.roster) ? b.roster : []).map(e => (isText(e) ? e : e && e.id)));
+    for (const id of who) all.add(id);
+    return [syl, { ...b, marks: only(b.marks, who, isPlainObject), dates: only(b.dates, who, isPlainObject) }];
+  }));
+  if (cv.pace != null) out.pace = only(cv.pace, all, isPlainObject);
+  if (cv.lulls != null) out.lulls = only(cv.lulls, all, Array.isArray);
+  return out;
 }
 
 /* A prerequisite loop makes the chart's own level-finder recurse until the
