@@ -168,6 +168,19 @@ test('Approvals: "Approve all" asking, the top bar\'s greyed Undo pressed, which
   await press(page, await middle(page, '#undoBtn')); await expect(all).not.toHaveClass(/armed/)
 })
 
+/* ------------------------------------------------------------ the outline of a line an Undo brought back (7.6, 8.5) ------------------------------------------------------------ */
+test('Approvals: an Undo by the keys with "Pick dates…" up, the calendar closed 5 s later: the line\'s outline begins its six seconds again (D4013)', async ({ page }) => {
+  await approvals(page); await press(page, await button(page, /./)); await expect(page.locator(T('appr-note'))).toBeVisible()
+  await page.waitForTimeout(800); await press(page, await middle(page, T('appr-pick'))); await expect(page.locator(T('appr-range'))).toBeVisible()
+  await page.locator('#undoBtn').focus(); await page.keyboard.press('Enter'); const line = page.locator('.appr-line.lw-ring'); await expect(line).toHaveCount(1)
+  const clock = () => line.evaluate(l => Number(l.getAnimations().find(a => (a as CSSAnimation).animationName === 'lwring')?.currentTime ?? -1))
+  await expect.poll(clock, { timeout: 8000, message: 'the browser\'s own clock of it' }).toBeGreaterThan(4800)
+  const row = await line.elementHandle(); await page.keyboard.press('Escape'); await expect(page.locator(T('appr-range'))).toHaveCount(0)
+  const t = await clock(); expect(t, 'begun again').toBeGreaterThanOrEqual(0); expect(t).toBeLessThan(3000)
+  expect(await line.evaluate((l, r) => l === r, row), 'the very line').toBe(true)
+  await page.waitForTimeout(2000); expect(await line.evaluate(l => getComputedStyle(l).boxShadow), 'and it is seen').toContain('rgb(59, 198, 232)')
+})
+
 /* ------------------------------------------------------------ a second tap where the first pressed something else (7.7) ------------------------------------------------------------ */
 /** two taps (or a mouse's double click) at one spot, `gap` apart, neither waiting for the page */
 async function twice(page: Page, p: Spot, gap = 200) {

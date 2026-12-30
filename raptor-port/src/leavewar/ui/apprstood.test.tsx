@@ -591,6 +591,16 @@ describe('an Undo by the keys with the calendar up, and the calendar closed late
     start(1); undo(); outlineEnds(); expect([ringed().length, seen.length], 'the calendar still up').toEqual([0, 0])
     close(); expect([ringed(), seen]).toEqual([[lines()[2]], [lines()[2]]])
   })
+  /* CLOSED BEFORE THAT, the class was on the line already, and a stylesheet's animation does not start over for it: the outline was gone 0.4 s after (31 Dec 26; D4013) */
+  it('closed while it still wears its outline: the outline\'s own six seconds begin again, on that very row, and nothing else of the row\'s does', () => {
+    start(1); undo(); go(5700); const row = lines()[2]!; expect(ringed()).toEqual([row])
+    const ring = { animationName: 'lwring', currentTime: 5700 }, slide = { currentTime: 120 }; row.getAnimations = () => [slide, ring] as unknown as Animation[]
+    close(); expect([ring.currentTime, slide.currentTime]).toEqual([0, 120]); expect([ringed(), lines()[2]]).toEqual([[row], row])
+  })
+  it('…nor is one begun again on a line with no such Undo, nor for a reader who asked for less motion, whose outline is steady', () => {
+    start(1); undo(); go(3000); const other = { animationName: 'lwring', currentTime: 100 }; lines()[0]!.getAnimations = () => [other] as unknown as Animation[]; lines()[2]!.getAnimations = () => []
+    close(); expect(other.currentTime).toBe(100); expect(ringed()).toEqual([lines()[2]])
+  })
   it('…found by the request itself, though its line holds a day more by then', () => {
     start(1); undo(); act(() => { expect(setCell(HIM, '2026-07-29', 'LL')).toBe(true) }); outlineEnds()
     close(); expect(within(lines()[2]!).getByTestId('appr-dates').textContent).toMatch(/28 .*29 Jul/); expect([ringed(), seen]).toEqual([[lines()[2]], [lines()[2]]])

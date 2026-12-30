@@ -369,6 +369,9 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     const index = view!.at === periodId ? shownRows.findIndex(r => r.line.parts.some(p => p.recId && view!.ids.has(p.recId))) : -1
     if (index < 0) return
     setRing({ keys: new Set([shownRows[index]!.key]), center: false })
+    /* (an outline it still wears does not start over because it is asked for again: its own clock is put back, as the Inputs page does; never the row, nor its slide) */
+    const line = scrollRef.current?.querySelectorAll('.appr-line')[index]
+    for (const a of line?.getAnimations?.() ?? []) if ((a as CSSAnimation).animationName === 'lwring') a.currentTime = 0
     intoView(index)
   })
   useLayoutEffect(() => { calendarGone() }, [picking])
