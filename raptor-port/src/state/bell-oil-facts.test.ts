@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
 /* WHAT THE BELL KNOWS OF AN INPUT'S OIL BEFORE IT PICKS A WORD ([INFO-ONLY-BELL], 30 Dec 26; the plan
    docs/superpowers/plans/2026-12-29-info-only-bell-plan.md, "The design", parts 1 to 4): the world before the save, the answers that save
-   gave, and who earns (engine/oilev.ts inputEarns). His rulings: D4762, D4763, D4765, D4766, D4767, D4768.
+   gave, and who earns (engine/oilev.ts inputEarns). His rulings: D4762, D4763, D4765 to D4769, D4863.
    The words themselves, through the real doors: state/sharedinput-keeps-bell.test.ts. Sat 18 and Sun 19 Jul 26 are the week's non-working days. */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { withThird, signInAs } from '../test-support/msq-world'
-import { AVAIL, HEX, OUTLAW, RANGER, filed, iid, the } from '../test-support/shareddelete-bell-kit'
+import { AVAIL, HEX, OUTLAW, RANGER, TALLY, filed, iid, the } from '../test-support/shareddelete-bell-kit'
 import { INPUTS, idsOf, inpWin } from '../engine/inputs'
 import { DAYS } from '../engine/data'
 import { HOOKS } from '../engine/hooks'
@@ -119,6 +119,15 @@ describe('what a change did to each reader’s OIL (state/notices.ts oilFacts)',
     signInAs('saber'); loadWeek('20/07/2026'); const him = someone(SAT2, 5); tap(5, him); loadWeek(here)
     const f = change({}, { date: 'Jul 24', people: [{ p: OUTLAW }, { p: him }] }); expect([of(f, ''), of(f, him), of(f, OUTLAW)]).toEqual(['before bare', '', ''])
   })
+  it('whose it is, for whoever filed it: named in it, or it is for ALL AVAIL, though he is busy then and stands behind it on no day; and it earns him nothing on any day (D4863)', () => {
+    const his = (f: OilFacts): boolean[] => [f.within(RANGER), f.none(RANGER)], all = [AVAIL].map(p => ({ p })), two = [HEX, OUTLAW].map(p => ({ p })), me = [HEX, RANGER].map(p => ({ p }))
+    duty({ [SAT]: 0.5 }, [HEX, OUTLAW]); expect(his(change({}, { title: 'x' })), 'for others, by name').toEqual([false, false])
+    expect([his(change({ people: me }, { title: 'x' })), his(change({ people: all }, { title: 'x' }))], 'named in it, or behind it: he earns').toEqual([[true, false], [true, false]])
+    expect([his(change({ people: two }, { people: me })), his(change({ people: me }, { people: two })), his(change({ people: me }, { people: all }))], 'put in, taken off, or then behind it').toEqual([[false, false], [false, false], [true, false]])
+    tap(5, RANGER); expect([his(change({ people: me }, { title: 'x' })), his(change({ people: all }, { title: 'x' }))], 'switched off').toEqual([[true, true], [true, true]])
+    tap(5, RANGER); filed('ranger', [RANGER, TALLY], { ...DUTY, title: 'Another' }); duty({ [SAT]: 0.5 }, [AVAIL]); expect(behind(SAT, 5), 'the premise: he stands behind nothing').not.toContain(RANGER)
+    const f = change({}, { title: 'x' }); expect([his(f), of(f, '')], 'busy').toEqual([[true, true], ALL])
+  })
   it('those behind ALL AVAIL are worked out once a day and a side, however many read; never for a change its OIL has no part in', () => {
     duty({ [SAT]: 0 }, [HEX, OUTLAW, AVAIL]); const was = HOOKS.oilSentinel; let asks = 0
     HOOKS.oilSentinel = (...x) => { asks++; return was(...x) }
@@ -138,14 +147,14 @@ describe('the words picked (state/notices.ts oilSay, oilWords): who reads that a
   type Open = Partial<typeof OIL_OPEN>
   const line = (b: any, a: any, him: string, filer: boolean, given: string[], open?: Open): string[] =>
     oilWords(common(b, a, him, true), b, a, oilFacts(b, a, world(), new Set(given)), him, filer, open && { ...OIL_OPEN, ...open }).map(p => JSON.stringify(p))
-  const none = '"noil":true', again = '"oil":"again"'
+  const none = '"noil":true', again = '"oil":"again"', others = '"oth":true'
   const has = (lines: string[], w: string): boolean => lines.some(x => x.includes(w))
 
   const WEEKEND = { ...DUTY, allday: true, sTime: '', eTime: '', end: SUN }
-  /** the duty as it stands made one day long, no answer given: does each of these read the ending, and "again"? */
+  /** the duty as it stands made one day long, no answer given: does each of these read the ending, that it earns others alone (D4863), or "again"? */
   const cut = (day: string, ...ps: string[]): string[] => {
     const b = structuredClone(the()), a = { ...structuredClone(b), date: day, endDate: undefined }
-    return ps.map(p => { const l = line(b, a, p, p === RANGER, []); return has(l, none) ? 'ends' : has(l, again) ? 'again' : '' })
+    return ps.map(p => { const l = line(b, a, p, p === RANGER, []); return has(l, none) ? 'ends' : has(l, others) ? 'others' : has(l, again) ? 'again' : '' })
   }
   it('a Yes ends while one still earns by his own switch under a No (find 23): told to all but those it still earns for, and whoever filed it (D4769)', () => {
     duty({ [SAT]: 0, [SUN]: 1 }, [HEX, OUTLAW], { ...DUTY, allday: true, sTime: '', eTime: '', end: SUN }); tap(5, HEX)
@@ -154,7 +163,8 @@ describe('the words picked (state/notices.ts oilSay, oilWords): who reads that a
   it('one switched off all along reads the Yes that ends; whoever filed it, named in it, only where nobody earns any more or his own OIL ends (D4769)', () => {
     duty({ [SAT]: 0, [SUN]: 1 }, [HEX, OUTLAW, RANGER], WEEKEND); tap(5, HEX); tap(6, OUTLAW)
     expect(oilFacts(structuredClone(the()), structuredClone(the()), world()).of(OUTLAW).before, 'the premise: off, he earned nothing').toBe(false)
-    expect(cut('Jul 18', HEX, OUTLAW, RANGER), 'his own ends while Hex earns on').toEqual(['', 'ends', 'ends'])
+    /* (D4863: Hex earns on, so whoever filed it reads "for others, not you"; before, "which earns no OIL") */
+    expect(cut('Jul 18', HEX, OUTLAW, RANGER), 'his own ends while Hex earns on').toEqual(['', 'ends', 'others'])
     tap(6, RANGER); expect(cut('Jul 18', HEX, OUTLAW, RANGER), 'switched off all along himself').toEqual(['', 'ends', ''])
     tap(5, HEX); expect(cut('Jul 18', HEX, OUTLAW, RANGER), 'nobody earns any more').toEqual(['ends', 'ends', 'ends'])
   })

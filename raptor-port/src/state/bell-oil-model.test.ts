@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /* THE BELL'S OIL LINES HELD AGAINST THE OIL ITSELF, OVER RANDOM SAVES ([INFO-ONLY-BELL], 30 Dec 26; the plan
-   docs/superpowers/plans/2026-12-29-info-only-bell-plan.md; his D4762, D4763, D4765 to D4768). Written line by line, the bell left people
+   docs/superpowers/plans/2026-12-29-info-only-bell-plan.md; his D4762, D4763, D4765 to D4769, D4863). Written line by line, the bell left people
    with an untrue last word on a new road each time it was checked (the sheet docs/handpass/2026-12-29-info-only-bell.md, finds 7 to 23), so
    the one rule (state/notices.ts oilFacts, oilSay) is checked by what it is for, not by its roads: random people change one input, one
    save often several things at once, and after each what every reader reads is held against what the save did to his OIL.
@@ -9,7 +9,9 @@
    gave, dropped and kept is this test's own book (`Book`, below), never read from the bell.
    HELD OF EVERY LINE: an ending and a return are said where the rulings have them said and nowhere else, once; "but info only" once
    wherever the mark alone stops the OIL as a cancel comes off or the input is put back or filed, and nowhere else; an answer is told if,
-   and only if, one was given for a day not asked about just before, or says another thing now, with its Yes or No.
+   and only if, one was given for a day not asked about just before, or says another thing now, with its Yes or No. "For others, not you" is
+   said to whoever filed it wherever it is his (named in it, or it is for ALL AVAIL) and the credit holds others and never him, and to
+   anyone told of a Yes that earns others and never him; and it is wrong wherever the credit holds him, or holds nobody (D4863).
    LEFT OUT, each named where it is counted (`leave`) and worked out from the save, never from the words read: an ending while a day waits
    for its answer (D4768, reading 5); an ending or a return by the input's people or its hours alone, and a return by its kind (the plan,
    "What it does not do", question 3); a return an answer of that save says (question 2);
@@ -17,11 +19,11 @@
    (D4766); answers told to nobody (D781, D818). "Cancelled" and "Taken off the programme" may say nothing of the OIL (D4768); a date or
    kind changed while it stays cancelled, marked or off the programme earns nobody anything before or after, so nothing may be said
    (reading 8).
-   NOT MET HERE: another input that changes who is behind ALL AVAIL, holidays, versions and plans loaded back, postings. */
-import { beforeEach, describe, expect, it } from 'vitest'
+   NOT MET HERE: another input filed or taken away in the middle of a road (what keeps whoever filed it busy or away stands from its start), holidays, versions and plans loaded back, postings. */
+import { beforeEach, describe, expect, it as test } from 'vitest'
 import { withThird, signInAs } from '../test-support/msq-world'
-import { AVAIL, HEX, HUNTER, OUTLAW, RANGER, SABER, TALLY, filed, iid, the, told } from '../test-support/shareddelete-bell-kit'
-import { idsOf } from '../engine/inputs'
+import { AVAIL, HEX, HUNTER, OUTLAW, RANGER, SABER, TALLY, draft, filed, iid, the, told } from '../test-support/shareddelete-bell-kit'
+import { INPUTS, idsOf } from '../engine/inputs'
 import { daySnap } from '../engine/publish'
 import { oilEarnedWork } from '../engine/oilev'
 import { DAYS } from '../engine/data'
@@ -37,6 +39,9 @@ import { loadWeek, writeInputs } from './store'
 
 withThird()
 beforeEach(() => { NOTICES.length = 0 })
+/** every test here, counted as it is listed and as it is run: the last one asks what they met between them, and is left out only where one of them was */
+const TESTS = { listed: 0, run: 0 }
+const it = (name: string, fn: () => void): void => { TESTS.listed++; test(name, () => { TESTS.run++; fn() }) }
 
 const FRI = '2026-07-17', SAT = '2026-07-18', SUN = '2026-07-19', MON = '2026-07-20', SAT2 = '2026-07-25'
 const HERE = '13/07/2026', NEXT = '20/07/2026'
@@ -48,7 +53,7 @@ const ACTORS: readonly Actor[] = ['saber', 'saber', 'hunter', 'ranger']
 type Book = Record<string, boolean>
 type Credit = Map<string, Set<string>>
 /** the input and its answers as they stand, and who is credited from it: as it stands; were it not marked info only; were it not cancelled, rejected or marked */
-interface Side { r: any; book: Book; crowd: Set<string>; credit: Credit; unmarked: Credit; bare: Credit }
+interface Side { r: any; book: Book; credit: Credit; unmarked: Credit; bare: Credit }
 
 /* ---- the truth ---- */
 const covers = (r: any, iso: string): boolean => oilAskPlan(r).some(p => p.iso === iso)
@@ -56,8 +61,8 @@ const covers = (r: any, iso: string): boolean => oilAskPlan(r).some(p => p.iso =
  *  aside. ONE OLDER FAULT OF THE CREDIT IS SET RIGHT HERE, or the bell would be held to it ([OIL-SECOND-WEEK-STALE], 30 Dec 26, a road of
  *  the hunt): a cancel or an "information only" mark taken off is still read, for a day of the input's second week, off its row in the
  *  first week's saved copy (engine/oilev.ts stashStanding), until that copy is written again. The input's own marks decide (D760) */
-function credited(): Pick<Side, 'crowd' | 'credit' | 'unmarked' | 'bare'> {
-  const { cx, info, acc } = the(), out = { crowd: new Set<string>(), credit: new Map() as Credit, unmarked: new Map() as Credit, bare: new Map() as Credit }
+function credited(): Pick<Side, 'credit' | 'unmarked' | 'bare'> {
+  const { cx, info, acc } = the(), out = { credit: new Map() as Credit, unmarked: new Map() as Credit, bare: new Map() as Credit }
   /** the day's credit; or as it would be with none of its marks on it, on the input and on its row, both put back at once */
   const who = (di: number, aside: boolean): Set<string> => {
     const r = the(), rows = DAYS[di].ground.filter((g: any) => String(g.src ?? '') === iid()), had = [r, ...rows].map(x => [x, x.cx, x.info] as const)
@@ -65,7 +70,6 @@ function credited(): Pick<Side, 'crowd' | 'credit' | 'unmarked' | 'bare'> {
     try {
       const { d } = daySnap(di), its = d.oilev.inputs.find((x: any) => String(x.iid) === iid())
       if (its && (aside || (!cx && !info && (its.stand === 'cx' || its.stand === 'info')))) its.stand = 'active'
-      for (const p of d.oilev.sent[`i:${iid()}`] ?? []) out.crowd.add(String(p))                         // who stands behind its ALL AVAIL, by the day's own evidence
       const work = oilEarnedWork(d, d.oilev)
       return new Set(Object.keys(work).filter(p => work[p]!.some(w => w.item === `i:${iid()}`)))
     } finally { if (aside) { for (const [x, c, i] of had) { if (c === undefined) delete x.cx; else x.cx = c; if (i === undefined) delete x.info; else x.info = i } if (acc !== undefined) r.acc = acc } }
@@ -100,13 +104,21 @@ function kept(b: any, a: any, book: Book, oil: Record<string, number> | undefine
 
 /* ---- what the lines may say ---- */
 /** how many endings, returns and answers were held against their lines, and those left out, each by its name: a judge that asks nothing passes everything */
-const HELD = { ends: 0, returns: 0, answers: 0, spared: 0, replaced: 0 }, LEFT: Record<string, number> = {}
+const HELD = { ends: 0, returns: 0, answers: 0, spared: 0, replaced: 0, yes: 0 }, LEFT: Record<string, number> = {}
 const leave = (why: string): void => { LEFT[why] = (LEFT[why] ?? 0) + 1 }
 /** how often each phrase was printed (some without their first letter, which the line makes small after another part) */
 const PHRASES = ['which earns no OIL', 'which earn no OIL', 'Marked info only, which earns no OIL', 'No longer info only, so it earns OIL again', 'cancelled, so it earns OIL again', 'cancelled, but info only, so it earns no OIL',
   'ack on the programme, so it earns OIL again', 'ack on the programme, but info only, so it earns no OIL', 'iled under Unavailable, and it earns OIL again', 'iled under Unavailable, but info only, so it earns no OIL',
-  ', so it earns OIL again, OIL answered', 'OIL answered: Yes', 'OIL answered: No', 'OIL answer changed'] as const
-const PRINTED: Record<string, number> = Object.fromEntries(PHRASES.map(w => [w, 0]))
+  ', so it earns OIL again, OIL answered', 'OIL answered: Yes', 'OIL answered: No', 'OIL answer changed',
+  'which earns OIL for others, not you', 'which earn OIL for others, not you', 'Yes, which earns OIL for others, not you', 'Yes, which earns no OIL', 'cancelled, so it earns OIL again for others, not you',
+  'No longer info only, so it earns OIL again for others, not you', 'ack on the programme, so it earns OIL again for others, not you', 'iled under Unavailable, and it earns OIL again for others, not you', 'Jul, so it earns OIL again for others, not you'] as const
+const OTHERS = 'for others, not you', PRINTED: Record<string, number> = Object.fromEntries(PHRASES.map(w => [w, 0]))
+/** is it on the line, and not as the start of the longer one? */
+const holds = (line: string, w: string): boolean => line.split(w).slice(1).some(rest => !rest.startsWith(` ${OTHERS}`))
+/** why whoever filed it earns nothing from it while others do, on the road being walked; and how often a line of his was held against it, and read the ending, for each */
+type Idle = 'busy' | 'away' | 'off'
+const MET: Record<Idle, number> = { busy: 0, away: 0, off: 0 }
+let IDLE: Idle = 'off'
 const days = (r: any): string => [r.date, r.endDate ?? r.date].join()
 /** what is wrong with what these people read of one save by `by`, '' being nothing: `keeps` the days whose answer it kept, `gave` those it answered */
 function judge(by: string, was: Side, now: Side, keeps: readonly string[], quiet: boolean, gave: readonly string[]): string[] {
@@ -118,58 +130,73 @@ function judge(by: string, was: Side, now: Side, keeps: readonly string[], quiet
   /* the answers to tell (D4762): given for a day it did not ask about just before, or saying another thing now; of one whose people are all new, each is a first */
   const news = gave.filter(d => asked(a).includes(d) && (nobody || !asked(b).includes(d) || was.book[d] !== now.book[d]))
   const vals = asked(a).map(d => now.book[d]), whole = vals.every(v => v === true) ? 'Yes' : vals.every(v => v === false) ? 'No' : ''
+  /* one answer, the same on every line that tells it, whatever ending each reader's own copy bears (D4863) */
+  if (new Set(NOTICES.flatMap(n => n.what).flatMap(x => (x.k === 'oil' ? [`${x.v} ${x.first}`] : []))).size > 1) bad.push('two readers of one save hold two answers')
   const yesEnded = !news.length && !silent(a) && asked(b).some(d => was.book[d]) && asked(a).every(d => now.book[d] === false)
   for (const p of new Set([...before, ...after, filer])) {
     if (p === AVAIL || p === by) continue                                                                // whoever did it
     const isFiler = p === filer && String(a.by) === p, both = before.includes(p) && after.includes(p)
     const lines = told(p), line = lines[0] ?? ''
     const answer = /OIL answer/.test(line), info = line.split('but info only, so it earns no OIL').length - 1
-    const end = /which earns? no OIL/.test(line), again = /earns OIL again/.test(line)
-    for (const w of PHRASES) if (line.includes(w)) PRINTED[w]!++
+    const end = /which earns? (no OIL|OIL for others, not you)/.test(line), again = /earns OIL again/.test(line), forOthers = line.includes(OTHERS)
+    for (const w of PHRASES) if (holds(line, w)) PRINTED[w]!++
     const say = (why: string): void => { bad.push(`${why}: ${p}${isFiler ? ' (filed it)' : ''} [${earns(was.credit, p)}/${earns(was.credit, '')} -> ${earns(now.credit, p)}/${earns(now.credit, '')}] reads "${line}"`) }
     if (lines.length > 1) say('two lines of one save')
-    if ((line.match(/earns? (OIL again|no OIL)/g) ?? []).length > 1) say('how the OIL stands said twice')
+    if (forOthers && (earns(now.credit, p) || !earns(now.credit, ''))) say('for others, not him: he is credited, or nobody is')
+    if ((line.match(/earns? (OIL again|no OIL|OIL for others)/g) ?? []).length > 1) say('how the OIL stands said twice')
     if (!isFiler && !both) { if (/OIL/.test(line)) say('put in or taken off, and told of the OIL'); continue }
     if (quiet) { if (/OIL/.test(line)) say('an answer nobody is to be told of'); continue }
     if (!!a.cx || a.acc === 'r') { if (/OIL/.test(line)) say('cancelled or off the programme, and told of the OIL'); continue }
-    /* whoever filed it goes by anybody's; for a new date or kind by his own too, where he is in it before and after, by name or behind its ALL AVAIL (D4769) */
-    const within = (before.includes(p) || was.crowd.has(p)) && (after.includes(p) || now.crowd.has(p))
-    const own = isFiler ? '' : p, readers = isFiler && within && (moved || retyped) ? [own, p] : [own]
+    /* whoever filed it goes by anybody's; for a new date or kind by his own too, where it is his before and after: named in it, or it is for ALL AVAIL, though he may be busy then (D4769, D4863) */
+    const his = (ps: readonly string[]): boolean => ps.includes(p) || ps.includes(AVAIL), others = earns(now.credit, ''), idle = isFiler && his(after) && !earns(now.credit, p)
+    const own = isFiler ? '' : p, readers = isFiler && his(before) && his(after) && (moved || retyped) ? [own, p] : [own]
     const comes = (w: string): boolean => !earns(was.credit, w) && earns(now.credit, w)
     const ended = readers.some(w => earns(was.credit, w) && !earns(now.credit, w)), back = readers.some(comes)
     if (answer !== news.length > 0) say(answer ? 'an answer told, and none was given' : `an answer given for ${news.join()} is not told`)
     else if (answer) { HELD.answers++; const v = /OIL answer(?:ed: | changed to )(Yes|No)/.exec(line)?.[1] ?? ''; if (v !== whole) say(`the answer is ${whole || 'neither'}`) }
-    if (/earns? no OIL, OIL answer(ed: | changed to )Yes|earns OIL again, OIL answer(ed: | changed to )No/.test(line)) say('the answer has the last word against his own')
+    if (/earns? (?:no OIL|OIL for others, not you), OIL answer(ed: | changed to )Yes|earns OIL again(?: for others, not you)?, OIL answer(ed: | changed to )No/.test(line)) say('the answer has the last word against his own')
     if (info !== (lifted && a.info && earns(now.unmarked, own) ? 1 : 0)) say('"but info only", and the mark alone does not stop it; or it does, and that is not said')
     /* it ends: said, but for what is named; a Yes that ends, to each whom it earns nothing now, everybody replaced or not (D4769) */
     const stopped = yesEnded && !earns(now.credit, own)
     if (yesEnded && !stopped && !ended) HELD.spared++
     if (stopped && nobody && !ended) HELD.replaced++
     const hush = stopped ? '' : waits ? 'an ending: a day waits for its answer (D4768, reading 5)' : alone ? 'an ending: its people or its hours alone (question 3)' : news.length && whole === 'No' ? 'said by the No' : ''
-    if (end !== (stopped || (ended && !hush))) say(end ? 'it ended, and it did not' : 'its end is not told')
-    if (ended) { if (!hush || hush === 'said by the No' || (alone && answer)) HELD.ends++; else leave(hush) }
+    /* a Yes told to one whom it earns nothing (D4863): the ending, once, whatever the save did to it; but the info mark off, which brings a kept Yes back for others, says it to whoever filed it */
+    const yesNone = news.length > 0 && whole === 'Yes' && (isFiler ? idle || !others : !earns(now.credit, p))
+    const markSays = yesNone && idle && unmarked && !lifted && comes('') && earns(now.credit, '', keeps) && earns(was.bare, '')
+    const wantEnd = yesNone ? !markSays : stopped || (ended && !hush)
+    if (end !== wantEnd) say(end ? 'it ended, and it did not' : 'its end is not told')
+    else if (end && forOthers !== ((yesNone || idle) && others)) say('the wrong ending')
+    if (yesNone) HELD.yes++
+    if (idle && others && (end || again)) MET[IDLE]++
+    if (ended && !yesNone) { if (!hush || hush === 'said by the No' || (alone && answer)) HELD.ends++; else leave(hush) }
     /* it comes back: on what took a mark off, unless an answer given is what earns it; or on its new days, by an answer kept */
     const byMark = (lifted || unmarked) && comes(own) && (!news.length || (earns(now.credit, own, keeps) && earns(was.bare, own)))
-    const byDays = moved && !nobody && readers.some(w => comes(w) && earns(now.credit, w, keeps)), idle = isFiler && (after.includes(p) || now.crowd.has(p)) && !earns(now.credit, p)
-    /* (whoever filed it, in it himself, by name or behind its ALL AVAIL: never that it earns again where it earns him none, whoever else it does, D4769) */
-    const owed = back && !end && !idle && (byMark || byDays)
+    const byDays = moved && !nobody && readers.some(w => comes(w) && earns(now.credit, w, keeps))
+    const owed = markSays || (back && !yesNone && !wantEnd && (byMark || byDays))
     if (again !== owed) say(again ? 'again, and it is none' : 'its return is not told')
+    else if (again && forOthers !== idle) say('the wrong return')
     if (owed) HELD.returns++
-    else if (back) leave(idle && !end && (byMark || byDays) ? 'a return: not to whoever filed it, whom it earns none (D4769)' : end ? 'a return: his own OIL ends by it (D4769)' : nobody ? 'a return: everybody replaced' : answer ? 'a return: the answer given says it (question 2)' : waits ? 'a return: a day waits for its answer' : 'a return: its people, hours or kind alone (question 3)')
+    else if (back) leave(yesNone ? 'a return: the Yes told says it earns others, not him (D4863)' : end ? 'a return: his own OIL ends by it (D4769)' : nobody ? 'a return: everybody replaced' : answer ? 'a return: the answer given says it (question 2)' : waits ? 'a return: a day waits for its answer' : 'a return: its people, hours or kind alone (question 3)')
   }
   return bad
 }
 
 /* ---- the steps ---- */
+const ALLDAY = { allday: true, sTime: '', eTime: '' }, ELSEWHERE = 'Elsewhere'
 /** one input, changed step by step; every step is judged, and what is wrong is kept with the road to it */
 class Road {
   readonly bad: string[] = []
   readonly trail: string[] = []
   steps = 0
   private last: Side
-  constructor(people: readonly string[], over: Record<string, unknown>, oil?: Record<string, number>) {
-    signInAs('saber')                                                                                 // the road before leaves nothing: neither its input, whose people would be busy with it, nor "No OIL earned", nor a step to undo
+  /** `kept`: whoever filed it is kept from it by another input of his own, on these days: another duty at its hours, answered No, or an overseas duty all day */
+  constructor(people: readonly string[], over: Record<string, unknown>, oil?: Record<string, number>, kept?: { why: 'busy' | 'away'; on: readonly string[] }) {
+    signInAs('saber')                                                                                 // the road before leaves nothing: neither its input, whose people would be busy with it, nor what kept him from it, nor "No OIL earned", nor a step to undo
     if (the()) expect(removeInput(the())).toBe(true)
+    for (const x of INPUTS.filter((i: any) => i.title === ELSEWHERE)) expect(removeInput(x)).toBe(true)
+    IDLE = kept?.why ?? 'off'
+    for (const start of kept?.on ?? []) expect(commitInput(null, draft({ type: kept!.why === 'busy' ? 'Duty' : 'OD', title: ELSEWHERE, start, ...(kept!.why === 'busy' ? { sTime: '09:00', eTime: '10:00' } : ALLDAY) }), [RANGER], { oil: { [start]: 0 } })).toBe(true)
     for (const di of [5, 6]) if ((DAYS[di] as any).oild?.blanket) setOilBlanket(di, false)
     loadWeek(NEXT); if ((DAYS[5] as any).oild?.blanket) setOilBlanket(5, false); loadWeek(HERE); _resetTimeline()
     filed('ranger', people, { type: 'Duty', title: '', start: SAT, ...over })
@@ -213,6 +240,12 @@ class Road {
     expect(writeInputs(() => { fn(the()); if (some) the().oil = mergeOil(the(), some); if (quiet) noteQuietOil(activeEnvelope(), iid()) })).toBe(true)
     this.judged(SABER, `saber ${what}${some ? ` answering ${JSON.stringify(some)}` : ''}${quiet ? ' quietly' : ''}`, some, quiet)
   }
+  /** "Change…" in its window: every day it asks about answered so, and nothing else changed */
+  answers(v: boolean): void {
+    signInAs('saber'); NOTICES.length = 0
+    const oil = Object.fromEntries(oilAskPlan(the()).map(p => [p.iso, v ? p.amt : 0]))
+    expect(commitInput(the(), draftOf(the()), idsOf(the()).map(String), { oil })).toBe(true); this.judged(SABER, `saber answers ${JSON.stringify(oil)}`, oil)
+  }
   private unjudged(what: string): void { this.trail.push(what); NOTICES.length = 0; this.last = state() }
   /** a tap in OIL Earn: nobody is told, and what he earns is another from here on (D4766) */
   tap(iso: string, who: string): void {
@@ -237,7 +270,6 @@ const CX = (on: boolean) => (r: any): void => { if (on) r.cx = true; else delete
 const INFO = (on: boolean) => (r: any): void => { if (on) r.info = true; else delete r.info }
 const ACC = (to: string) => (r: any): void => { r.acc = to }
 const yes = (): boolean => true, no = (): boolean => false
-const ALLDAY = { allday: true, sTime: '', eTime: '' }
 
 describe('the finds by themselves, in fixed order', () => {
   it('moved, rejected or marked, and brought back by another road (finds 7, 10 and 13)', () => {
@@ -300,16 +332,47 @@ describe('the two roads that were left, by themselves (the plan, "Why two roads 
   })
 })
 
+describe('it earns others and not whoever filed it, by itself (D4863)', () => {
+  it('off on the Saturday alone, moved both ways; behind ALL AVAIL, and by name', () => {
+    for (const people of [[AVAIL], [HEX, RANGER]]) {
+      const a = new Road(people, {}, { [SAT]: 0.5 }); a.tap(SAT, RANGER); a.save('saber', { start: SUN }, undefined, yes); a.save('saber', { start: SAT }); a.save('saber', { start: SUN }); a.save('saber', { start: MON }); a.save('saber', { start: SAT })
+      expect(a.bad).toEqual([]); expect(a.steps).toBe(5)
+    }
+  })
+  it('busy, or away, on the Saturday alone or on both days: each way back, moved, and a Yes told', () => {
+    const at = { ...MET }
+    for (const why of ['busy', 'away'] as const) for (const on of [[SAT], [SAT, SUN]]) {
+      const a = new Road([AVAIL], {}, { [SAT]: 0.5 }, { why, on })
+      for (const [way, back] of [[CX(true), CX(false)], [INFO(true), INFO(false)], [ACC('r'), ACC('g')]] as const) { a.press('takes it off', way); a.press('brings it back', back) }
+      a.save('saber', { start: SUN }, undefined, yes); a.save('saber', { start: SAT }); a.answers(false); a.answers(true); a.save('saber', { start: MON }); a.save('saber', { start: SAT })
+      expect(a.bad).toEqual([]); expect(a.steps).toBe(12)
+    }
+    expect([MET.busy - at.busy, MET.away - at.away].every(n => n >= 10), JSON.stringify(MET)).toBe(true)
+  })
+  it('the info mark off beside a Yes for the day it gained; filed under Unavailable; a run of days', () => {
+    const a = new Road([HEX, RANGER], ALLDAY, { [SAT]: 1 }); a.tap(SAT, RANGER); a.press('marks it, two days long', r => { INFO(true)(r); r.endDate = 'Jul 19' }); a.tap(SUN, 'the day'); a.press('takes the mark off', INFO(false), yes); a.tap(SUN, 'the day')
+    const b = new Road([HEX, RANGER], { type: 'Other', title: 'Base visit' }, { [SAT]: 0.5 }); b.tap(SAT, RANGER); b.press('rejects it', ACC('r')); b.press('files it', ACC('u'))
+    const c = new Road([HEX, RANGER], { ...ALLDAY, end: SUN }, { [SAT]: 1, [SUN]: 1 }); c.tap(SUN, RANGER); c.save('saber', { start: SUN, end: SAT2 }, undefined, d => d === SUN)
+    expect([...a.bad, ...b.bad, ...c.bad]).toEqual([])
+  })
+  it('a Yes told where "No OIL earned" stops everyone: nobody’s, not others’', () => {
+    const a = new Road([AVAIL, HEX], {}, { [SAT]: 0 }); a.tap(SAT, 'the day'); a.answers(true); a.save('saber', { start: MON }); a.save('saber', { start: SAT }); a.tap(SAT, 'the day')
+    const b = new Road([HEX, OUTLAW], { start: MON }); b.tap(SAT, 'the day'); b.save('saber', { start: SAT }, undefined, yes); b.tap(SAT, 'the day')
+    expect([...a.bad, ...b.bad]).toEqual([]); expect([a.steps, b.steps]).toEqual([3, 1])
+  })
+})
+
 /* RANDOM ROADS, FROM FIXED SEEDS: `RUNS` roads a test of `STEPS` steps each, from each of these seeds on, chosen because the rule as it
-   stood before the two roads were closed fails in each of them; 112 and 117, because it fails in them as it stood before D4769. To hunt further, raise them here and run this file alone */
-const RUNS = 4, STEPS = 12, NAMED = [3, 31, 48, 112, 117], CROWD = [1016, 1030, 1057]
+   stood before the two roads were closed fails in each of them; 112 and 117, because it fails in them as it stood before D4769; and IDLE_FROM, by what keeps whoever filed it from its ALL AVAIL, because each
+   met him so, and fails where the rule asks whether he stands behind it, not whether it is his (D4863). To hunt further, raise them here and run this file alone */
+const RUNS = 4, STEPS = 12, NAMED = [3, 31, 48, 112, 117], CROWD = [1016, 1030, 1057], IDLE_FROM = { busy: [2005, 2029], away: [3013, 3017] } as const
 const rng = (seed: number) => (): number => { seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff; return seed / 0x7fffffff }
-/** one road from this seed */
-function wander(seed: number, crowd: boolean): Road {
+/** one road from this seed; with `why`, whoever filed it is kept from its ALL AVAIL on one of the two days, and it goes mostly between them, by others' saves and on a Yes */
+function wander(seed: number, crowd: boolean, why?: 'busy' | 'away'): Road {
   const r = rng(seed * 7919 + 13), pick = <T,>(xs: readonly T[]): T => xs[Math.floor(r() * xs.length)]!, luck = (p: number): boolean => r() < p
-  const answer = (): boolean | undefined => (luck(0.1) ? undefined : luck(0.6))
+  const answer = (): boolean | undefined => (luck(0.1) ? undefined : luck(why ? 0.85 : 0.6))
   const on = pick([{ start: SAT }, { start: SAT }, { start: FRI }, crowd ? { start: SUN } : { ...ALLDAY, start: SAT, end: SUN }])
-  const road = new Road(crowd ? pick([[HEX, AVAIL], [OUTLAW, HEX, AVAIL], [AVAIL, OUTLAW]]) : pick([[HEX, OUTLAW], [HEX, OUTLAW, RANGER], [HEX]]), { type: pick(['Duty', 'Duty', 'Other']), title: 'Range', ...on })
+  const road = new Road(crowd ? pick([[HEX, AVAIL], [OUTLAW, HEX, AVAIL], [AVAIL, OUTLAW]]) : pick([[HEX, OUTLAW], [HEX, OUTLAW, RANGER], [HEX]]), { type: pick(['Duty', 'Duty', 'Other']), title: 'Range', ...on }, undefined, why && { why, on: [seed % 2 ? SAT : SUN] })
   /* its first answers, then somebody switched another way than the answer: most roads worth walking begin there */
   road.save('ranger', {}, undefined, answer); const him = crowd ? road.behind() : HEX
   road.tap(on.start === SUN ? SUN : SAT, pick([him, HEX, him]))
@@ -317,7 +380,7 @@ function wander(seed: number, crowd: boolean): Road {
     const act = pick(['save', 'save', 'save', 'save', 'save', 'save', 'row', 'row', 'row', 'tap', 'tap', pick(['undo', 'quiet'])])
     if (act === 'save') {
       const over: Record<string, unknown> = {}, people = new Set(idsOf(the()).map(String))
-      if (luck(0.65)) Object.assign(over, crowd || luck(0.5) ? { start: pick([FRI, SAT, SAT, SUN, MON, SAT2]), end: '' } : pick([{ start: SAT, end: SUN }, { start: FRI, end: SAT }, { start: SUN, end: SAT2 }, { start: SAT, end: SAT2 }]))
+      if (luck(0.65)) Object.assign(over, crowd || luck(0.5) ? { start: pick(why ? [SAT, SUN, SAT, SUN, MON] : [FRI, SAT, SAT, SUN, MON, SAT2]), end: '' } : pick([{ start: SAT, end: SUN }, { start: FRI, end: SAT }, { start: SUN, end: SAT2 }, { start: SAT, end: SAT2 }]))
       if (luck(0.25)) Object.assign(over, pick<Record<string, unknown>>([ALLDAY, { allday: false, sTime: '09:00', eTime: '10:00' }, { allday: false, sTime: '08:00', eTime: '10:00' }, { allday: false, sTime: '09:00', eTime: '17:00' }]))
       if (luck(the().type === 'Personal' ? 0.8 : 0.2)) Object.assign(over, { type: pick(['Duty', 'Meeting', 'Personal', 'Other', 'CSE']) })
       if (luck(0.3)) for (const p of [pick([HEX, OUTLAW, RANGER, TALLY, ...(crowd ? [AVAIL, him, him] : [])]), ...(luck(0.3) ? [pick([HEX, OUTLAW])] : [])]) if (!people.delete(p)) people.add(p)
@@ -331,7 +394,7 @@ function wander(seed: number, crowd: boolean): Road {
       if ((over.type ?? the().type) === 'CSE') people.delete(AVAIL)                                   // a course is for the people named in it
       if (!people.size) people.add(TALLY)
       if (luck(0.1)) over.remarks = `note ${i}`
-      road.save(people.has(OUTLAW) && idsOf(the()).includes(OUTLAW) && luck(0.2) ? 'outlaw' : pick(ACTORS), over, [...people], answer, luck(0.3))
+      road.save(people.has(OUTLAW) && idsOf(the()).includes(OUTLAW) && luck(0.2) ? 'outlaw' : pick(why ? ACTORS.slice(0, 3) : ACTORS), over, [...people], answer, luck(0.3))
     } else if (act === 'row') {
       /* a mark that stands comes off more often than another goes on, or most roads would end cancelled */
       const { cx, info, acc } = the(), stands = [...(cx ? ['cx'] : []), ...(info ? ['info'] : []), ...(acc === 'r' ? ['acc'] : [])]
@@ -345,16 +408,17 @@ function wander(seed: number, crowd: boolean): Road {
   return road
 }
 describe('random saves by random people: no line says more, or less, than the save did to the reader’s OIL', () => {
-  for (const first of [...NAMED, ...CROWD]) {
-    const crowd = CROWD.includes(first)
-    it(`${crowd ? 'with' : 'without'} ALL AVAIL, seeds ${first} to ${first + RUNS - 1}`, () => {
-      const held = HELD.ends + HELD.returns, roads = Array.from({ length: RUNS }, (_x, n) => wander(first + n, crowd))
+  for (const [first, crowd, why] of [...NAMED.map(n => [n, false] as const), ...CROWD.map(n => [n, true] as const), ...IDLE_FROM.busy.map(n => [n, true, 'busy'] as const), ...IDLE_FROM.away.map(n => [n, true, 'away'] as const)]) {
+    it(`${crowd ? 'with' : 'without'} ALL AVAIL${why ? `, whoever filed it ${why} on one day` : ''}, seeds ${first} to ${first + RUNS - 1}`, () => {
+      const held = HELD.ends + HELD.returns, met = MET[why ?? 'off'], roads = Array.from({ length: RUNS }, (_x, n) => wander(first + n, crowd, why))
       expect(roads.flatMap(r => r.bad)).toEqual([])
+      if (why) expect(MET[why] - met, 'lines of his that said it earns others, not him').toBeGreaterThan(0)
       expect(HELD.ends + HELD.returns - held, 'endings and returns held against their lines').toBeGreaterThan(RUNS / 2)
     })
   }
-  it('…and between them, with the finds above, every phrase was printed and every kind of news held', ({ skip }) => {
-    if (HELD.answers < RUNS * 6) skip()                                                                // (one of the tests run by itself)
-    expect(PHRASES.filter(w => !PRINTED[w]), JSON.stringify({ PRINTED, HELD, LEFT })).toEqual([])
+  test('…and between them, with the finds above, every phrase was printed, every kind of news held, and whoever filed it met busy, away and switched off', ({ skip }) => {
+    if (TESTS.run < TESTS.listed) skip()                                                               // (some of the tests run by themselves)
+    const all = JSON.stringify({ PRINTED, HELD, LEFT, MET })
+    expect(PHRASES.filter(w => !PRINTED[w]), all).toEqual([]); expect(Object.entries({ ...HELD, ...MET }).filter(([, n]) => !n), all).toEqual([]); expect(HELD.answers, all).toBeGreaterThan(RUNS * 6)
   })
 })

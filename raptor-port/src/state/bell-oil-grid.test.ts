@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 /* EVERY MIX OF CHANGES ONE SAVE CAN MAKE, AGAINST WHAT ITS LINE MUST SAY OF THE OIL ([INFO-ONLY-BELL], 30 Dec 26; the plan
-   docs/superpowers/plans/2026-12-29-info-only-bell-plan.md, "Why two roads were left"; his D4762, D4763, D4765 to D4768). A save that did
+   docs/superpowers/plans/2026-12-29-info-only-bell-plan.md, "Why two roads were left" and "For others, not you"; his D4762, D4763, D4765 to D4769, D4863). A save that did
    several things at once lost its news on a new road each time it was looked at, because the rule had been tried one road at a time. So here
    each mix of a new date, new hours, a new kind, its people, its three marks, the answer told and what it earns the reader before and after
    goes through the bell's own line (state/notices.ts common, noticeWords).
@@ -25,7 +25,8 @@ interface Mix {
   // any: an input record is untyped (a verbatim port, src/engine/inputs.ts)
   b: any; a: any; kind: Kind; moved: boolean; hours: boolean; who: 'same' | 'off' | 'replaced'
   part: Told; noil: boolean; waits: boolean
-  him: string; filed: boolean; own: ReaderOil; readers: ReaderOil[]; facts: OilFacts
+  /** `own`: the OIL his line goes by, his own or, for whoever filed it, anybody's; `idle`: he filed it, it is his, and it earns him nothing */
+  him: string; filed: boolean; own: ReaderOil; anybody: ReaderOil; readers: ReaderOil[]; idle: boolean; facts: OilFacts
 }
 const ON_OFF = [[0, 0], [1, 0], [0, 1], [1, 1]] as const
 /** its row: on the programme (g), rejected (r), filed under Unavailable (u) */
@@ -45,28 +46,43 @@ function each(kind: Kind, fn: (m: Mix) => void): void {
         for (const waits of asks && !hushA && !noil && (!part || part.v === 'mix') ? [false, true] : [false]) {
           /** three yes-or-noes: would it have earned him some without its marks, would it now, on a kept answer */
           const oil = (n: number): ReaderOil => { const bare = !!(n & 1), unmarked = !!(n & 2) && asks && !cx1 && r1 !== 'r' && !(gone && noil), now = unmarked && !i1; return { bare, before: bare && !hushB, unmarked, now, kept: now && !!(n & 4) && !gone } }
-          const read = (him: string, mine: ReaderOil, any: ReaderOil): void => {
-            const filed = him !== HEX, own = filed ? any : mine
-            fn({ b, a, kind, moved, hours, who, part, noil, waits, him, filed, own, readers: him === RANGER && !gone ? [any, mine] : [own], facts: { told: () => ({ part, noil }), gone: () => gone, waits: () => waits, within: () => him === RANGER && !gone, none: () => him === RANGER && !gone && !mine.now, of: w => (w === '' ? any : mine) } })
+          /** `his`: whose it is, of whoever filed it — his before and after, by name or by its ALL AVAIL, though he may be busy; his now alone, put in by this save; or no more his than anyone's (D4863) */
+          const read = (him: string, mine: ReaderOil, any: ReaderOil, his: 'both' | 'now' | '' = ''): void => {
+            const filed = him !== HEX, own = filed ? any : mine, idle = !!his && !mine.now
+            fn({ b, a, kind, moved, hours, who, part, noil, waits, him, filed, own, anybody: any, idle, readers: his === 'both' ? [any, mine] : [own], facts: { told: () => ({ part, noil }), gone: () => gone, waits: () => waits, within: () => his === 'both', none: () => idle, of: w => (w === '' ? any : mine) } })
           }
           for (let n = 0; n < 8; n++) {
             const x = oil(n)
             if (gone) { read(RANGER, x, x); continue }
-            read(HEX, x, x); read(SABER, oil(0), x)                                                       // Hex, his own; one who filed it and is not in it, anybody's
-            for (let o = 0; o < 8; o++) { const y = oil(o); read(RANGER, x, { bare: x.bare || y.bare, before: x.before || y.before, unmarked: x.unmarked || y.unmarked, now: x.now || y.now, kept: x.kept || y.kept }) }
+            read(SABER, oil(0), x)                                                                        // one who filed it for others by name: anybody's
+            for (let o = 0; o < 8; o++) {
+              const y = oil(o), any = { bare: x.bare || y.bare, before: x.before || y.before, unmarked: x.unmarked || y.unmarked, now: x.now || y.now, kept: x.kept || y.kept }
+              if (o === 0 || o === 3) read(HEX, x, any)                                                   // Hex, his own: beside nobody else who earns, or others who did and do
+              read(RANGER, x, any, 'both'); if (!x.bare) read(RANGER, x, any, 'now')
+            }
           }
         }
     }
 }
 
 /* ---- what its line must say ---- */
-const NONE = 'which earns no OIL', AGAIN = 'so it earns OIL again', STILL = 'but info only, so it earns no OIL'
+const NONE = 'which earns no OIL', AGAIN = 'so it earns OIL again', STILL = 'but info only, so it earns no OIL', OTHERS = 'for others, not you'
+/** the answer as the line tells it */
+const answered = (part: Told): string => (!part ? '' : `${part.first ? 'OIL answered' : 'OIL answer changed'}${part.v === 'mix' ? '' : `${part.first ? ': ' : ' to '}${part.v === 'y' ? 'Yes' : 'No'}`}`)
 /** the very words on how his OIL stands, or why there are none; neither: it did not change, and nothing may be said of it */
 function ought(m: Mix): { words?: string; why?: OilUntold } {
   const { b, a, moved, part } = m, retyped = m.kind !== 'Duty', off = !!a.cx || a.acc === 'r'
   const uncancelled = !!b.cx && !a.cx, putBack = b.acc === 'r' && a.acc !== 'r', unmarked = !!b.info && !a.info
   const date = `now ${[moved ? 'Sun 19 Jul' : '', m.hours ? '08:00–10:00' : ''].filter(Boolean).join(' ')}`
-  const ending = moved && m.kind !== 'Personal' ? `${date}, ${NONE}` : retyped ? `Duty changed to ${m.kind}, ${NONE}` : `${date}, ${NONE}`
+  const some = m.anybody.now, ends = m.idle && some ? `which earns OIL ${OTHERS}` : NONE, not = m.idle ? ` ${OTHERS}` : ''   // it earns others, and not him who filed it (D4863)
+  const ending = moved && m.kind !== 'Personal' ? `${date}, ${ends}` : retyped ? `Duty changed to ${m.kind}, ${ends}` : `${date}, ${ends}`
+  /* a Yes told to one whom it earns nothing (D4863): the ending once, on its new days, on the kind that ended it for everyone, or on the answer; but
+     the info mark off, which brings a kept Yes back for others, says it itself */
+  if (part?.v === 'y' && (m.filed ? m.idle || !some : !m.own.now)) {
+    if (unmarked && !uncancelled && !putBack && m.idle && some && !m.own.before && m.own.kept && m.own.bare) return { words: `no longer info only, ${AGAIN}${not}` }
+    const says = some ? `which earns OIL ${OTHERS}` : NONE
+    return { words: moved ? `${date}, ${says}` : !some && retyped && m.readers.some(x => x.before && !x.now) ? `Duty changed to ${m.kind}, ${says}` : `${answered(part)}, ${says}` }
+  }
   if (m.noil && !m.own.now) return { words: ending }                                                    // a Yes ended: to each whom it earns nothing now, by anybody's for whoever filed it (D4769)
   if (m.readers.some(x => x.before && !x.now)) {
     if (off) return { why: 'off' }                                                                      // "Cancelled", "Taken off the programme" stay short (D4768)
@@ -81,13 +97,11 @@ function ought(m: Mix): { words?: string; why?: OilUntold } {
   if (lift && !off && a.info && m.own.unmarked) return { words: `${lift}, ${STILL}` }
   const back = m.readers.filter(x => !x.before && x.now)
   if (!back.length) return {}
-  const idle = !!m.readers[1] && !m.readers[1].now                                                      // whoever filed it, in it himself, whom it earns none (D4769)
-  if (!idle && (lift || unmarked) && free && !m.own.before && m.own.now) return { words: lift ? `${lift}, ${lift.startsWith('filed') ? 'and it earns OIL again' : AGAIN}` : `no longer info only, ${AGAIN}` }
+  if ((lift || unmarked) && free && !m.own.before && m.own.now) return { words: `${lift ? `${lift}, ${lift.startsWith('filed') ? 'and it earns OIL again' : AGAIN}` : `no longer info only, ${AGAIN}`}${not}` }
   if (!moved && !retyped && !lift && !unmarked) return { why: 'people' }                                // its hours or its people alone
-  if (idle) return { why: 'himself' }
   if (m.who === 'replaced') return { why: 'replaced' }
   if (!back.some(x => x.kept)) return { why: part ? 'given' : m.waits ? 'waits' : 'people' }            // as built (the plan, question 2), but where an answer says it
-  return moved ? { words: `${date}, ${AGAIN}` } : { why: 'people' }                                     // D4767
+  return moved ? { words: `${date}, ${AGAIN}${not}` } : { why: 'people' }                               // D4767
 }
 /** the words as `count` finds them, whatever letter the line gives them */
 const count = (line: string, w: string): number => line.toLowerCase().split(w.toLowerCase()).length - 1
@@ -98,13 +112,15 @@ function told(m: Mix): string {
     (b.cx || a.cx) && `cancelled ${!!b.cx} → ${!!a.cx}`, (b.info || a.info) && `info only ${!!b.info} → ${!!a.info}`, (b.acc !== 'g' || a.acc !== 'g') && `row ${b.acc} → ${a.acc ?? 'shown there by its kind'}`,
     m.part && `answer told: ${m.part.v}`, m.noil && 'a Yes ended', m.waits && 'a day waits']
   const who = m.him === HEX ? 'Hex, in it' : m.him === RANGER ? 'Ranger, who filed it' : 'Saber, who filed it, not in it'
-  return `${changes.filter(Boolean).join('; ') || 'nothing changed'} | ${who}: ${m.filed ? `anybody ${oil(m.own)}${m.readers[1] ? `, himself ${oil(m.readers[1])}` : ''}` : oil(m.own)}`
+  return `${changes.filter(Boolean).join('; ') || 'nothing changed'} | ${who}: ${m.filed ? `anybody ${oil(m.own)}${m.readers[1] ? `, himself ${oil(m.readers[1])}` : m.idle ? ', put in, and it earns him none' : ''}` : `${oil(m.own)}, anybody ${oil(m.anybody)}`}`
 }
 const words = (what: NoticePart[]): string => noticeWords({ id: 'n', to: HEX, by: null, at: 0, iid: 'x', name: 'Duty', day: '2026-07-18', what }).what
 
-/* the phrases of how the OIL stands, and which of them each kind can bring out: a Personal earns none, so it can only end */
+/* the phrases of how the OIL stands, each as the end of what is said, and which of them each kind can bring out: a Personal earns none, so it can only end */
 const SAID = [`Sun 19 Jul, ${NONE}`, `, ${NONE}`, `marked info only, ${NONE}`, `un-cancelled, ${AGAIN}`, `un-cancelled, ${STILL}`, `back on the programme, ${AGAIN}`, `back on the programme, ${STILL}`,
-  'filed under Unavailable, and it earns OIL again', `filed under Unavailable, ${STILL}`, `no longer info only, ${AGAIN}`, `Sun 19 Jul, ${AGAIN}`]
+  'filed under Unavailable, and it earns OIL again', `filed under Unavailable, ${STILL}`, `no longer info only, ${AGAIN}`, `Sun 19 Jul, ${AGAIN}`,
+  ...[`Sun 19 Jul, which earns OIL`, `Yes, which earns OIL`, `un-cancelled, ${AGAIN}`, `back on the programme, ${AGAIN}`, 'filed under Unavailable, and it earns OIL again', `no longer info only, ${AGAIN}`, `Sun 19 Jul, ${AGAIN}`].map(w => `${w} ${OTHERS}`),
+  `Yes, ${NONE}`]
 describe('every mix of changes in one save: each ending and each return has its words, or its reason', () => {
   for (const kind of ['Duty', 'Meeting', 'OD', 'Personal'] as const) {
     it(kind === 'Duty' ? 'a duty that stays one' : `a duty made ${kind}`, () => {
@@ -115,12 +131,14 @@ describe('every mix of changes in one save: each ending and each return has its 
         const line = words(common(m.b, m.a, m.him, false, m.filed, m.facts)), { words: want, why } = ought(m), low = line.toLowerCase()
         const fault = (what: string): void => { const had = bad.get(what); if (had) had.n++; else bad.set(what, { n: 1, first: `${told(m)} => reads "${line}"${want ? `, not "${want}"` : ''}` }) }
         if (want && count(line, want) !== 1) fault('how his OIL stands is not said')
-        if ((low.match(/earns? no oil|earns oil again/g) ?? []).length !== (want ? 1 : 0)) fault(want ? 'how his OIL stands is said twice, or another way' : `said, and it is to say nothing${why ? ` (${why})` : ''}`)
+        if ((low.match(/earns? no oil|earns oil again|earns? oil for others/g) ?? []).length !== (want ? 1 : 0)) fault(want ? 'how his OIL stands is said twice, or another way' : `said, and it is to say nothing${why ? ` (${why})` : ''}`)
+        if (count(line, OTHERS) !== (want?.endsWith(OTHERS) ? 1 : 0)) fault('"for others, not you" where he earns or nobody does, or not where it is owed')
+        if (m.part && Object.keys(m.part).some(k => k === 'oth' || k === 'noil')) fault('his ending written on the answer every reader shares')
         if (count(line, STILL) !== (want?.endsWith(STILL) ? 1 : 0)) fault('"but info only" where the info mark alone does not stop it, or not where it does')
-        const answer = !m.part ? '' : m.part.first ? `OIL answered${m.part.v === 'mix' ? '' : m.part.v === 'y' ? ': Yes' : ': No'}` : 'OIL answer changed to No'
+        const answer = answered(m.part)
         if (count(line, 'OIL answer') !== (answer ? 1 : 0) || !line.includes(answer)) fault('the answer is not told, or told though none was given')
         /* against a plain answer: the answer, then "but", then his own (D4768, reading 5) */
-        const against = !!want && ((m.part?.v === 'y' && want.endsWith(NONE)) || (m.part?.v === 'n' && want.endsWith('earns OIL again')))
+        const against = !!want && !want.startsWith('OIL answer') && ((m.part?.v === 'y' && /which earns (no OIL|OIL for)/.test(want)) || (m.part?.v === 'n' && want.includes('earns OIL again')))
         if (against ? !low.includes(`${answer}, but ${want}`.toLowerCase()) : /, but (?!info only)/.test(low)) fault('the last word goes against his own OIL, or a "but" that is none')
         /* a line that tells of the OIL counts neither where it stands nor who was taken off (D4663, D815, D4765, D4768) */
         if (/oil/.test(low)) for (const [on, w] of [[m.a.cx && !m.b.cx, 'cancelled'], [m.b.cx && !m.a.cx, 'un-cancelled'], [m.b.acc === 'g' && m.a.acc === 'r', 'taken off the programme'], [m.a.acc === 'u', 'filed under unavailable'], [m.b.acc === 'r' && m.a.acc !== 'r' && m.a.acc !== 'u', kind === 'OD' ? 'filed under unavailable' : 'back on the programme'], [m.who !== 'same', 'taken off']] as const)
@@ -129,13 +147,13 @@ describe('every mix of changes in one save: each ending and each return has its 
         /* (cancelled or rejected, or by its people or its hours alone, it answers so before it asks whether there was anything to tell) */
         if (why ? rule !== why : rule && (want || (rule !== 'off' && rule !== 'people'))) fault(`the rule’s own reason is ${rule ?? 'none'}, not ${why ?? 'none'}`)
         if (why) untold[why] = (untold[why] ?? 0) + 1
-        if (want) for (const w of SAID) if (count(want, w)) said[w] = (said[w] ?? 0) + 1
+        if (want) for (const w of SAID) if (want.endsWith(w)) said[w] = (said[w] ?? 0) + 1
       })
       expect([...bad].map(([what, { n, first }]) => `${what}, ${n} of ${mixes} mixes; the first: ${first}`)).toEqual([])
       /* what it was asked: a grid that brings a phrase or a reason out nowhere would pass whatever became of it */
       const earns = kind !== 'Personal', can = SAID.filter(w => (earns ? kind !== 'OD' || !w.startsWith('back on') : w === `, ${NONE}` || w.startsWith('marked')))
       expect(Object.keys(said).sort(), JSON.stringify(said)).toEqual([...can].sort())
-      expect(Object.keys(untold).sort(), JSON.stringify(untold)).toEqual(earns ? ['given', 'himself', 'no', 'off', 'people', 'replaced', 'waits'] : ['off'])
+      expect(Object.keys(untold).sort(), JSON.stringify(untold)).toEqual(earns ? ['given', 'no', 'off', 'people', 'replaced', 'waits'] : ['off'])
     })
   }
 })

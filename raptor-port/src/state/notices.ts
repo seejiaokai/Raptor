@@ -50,30 +50,32 @@ export type NoticePart =
   | { k: 'in' }                                    // HE was put in it (or it was filed for him)
   | { k: 'out' }                                   // HE was taken out of it
   | { k: 'cx'; why?: string }                      // cancelled, with its reason (D760)
-  /* brought back — and how its OIL stands for whoever reads it (his D4765): it earns again, or it is still information only */
-  | { k: 'uncx'; oil?: 'again' | 'info' }
+  /* brought back — and how its OIL stands for whoever reads it (his D4765): it earns again, or it is still information only. `oth`, on
+     any part that tells of the OIL: it earns it for others, not for its reader (his D4863) — oilSay, below */
+  | { k: 'uncx'; oil?: 'again' | 'info'; oth?: true }
   /* taken off the programme / put back on it; filed under Unavailable / taken out of it (D815) — with `oil` as above, where it was off
      the programme before (his D4768) */
-  | { k: 'off' } | { k: 'on'; oil?: 'again' | 'info' }
-  | { k: 'unav'; oil?: 'again' | 'info' } | { k: 'unavoff' }
+  | { k: 'off' } | { k: 'on'; oil?: 'again' | 'info'; oth?: true }
+  | { k: 'unav'; oil?: 'again' | 'info'; oth?: true } | { k: 'unavoff' }
   /* what it is NOW: its day(s) where they moved, its hours where they did — `t` the hours as clock times; a half day
      (his D2521 Q2, round 4 of the words pass) is `h` instead, AM or PM, said as the app says a half everywhere else
      (D1525), with `c` its kind where its bold name is its kind ("Now LL (AM)"); a line saved before keeps its `t`. `oil` — its
      new days bring back OIL for whoever reads it (his D4767): oilSay, below */
-  | { k: 'when'; a?: string; b?: string; t?: string; h?: 'AM' | 'PM'; c?: string; noil?: true; oil?: 'again' }
+  | { k: 'when'; a?: string; b?: string; t?: string; h?: 'AM' | 'PM'; c?: string; noil?: true; oil?: 'again'; oth?: true }
   | { k: 'add'; who: string[] }                    // others put in — ids; a placeholder is one of them
   | { k: 'rem'; who: string[] }                    // others taken out
   /* ITS KIND CHANGED (his D2521 Q1): "LL changed to OL" — was "Renamed — was LL" whenever the bold name was the kind.
      Said whenever the kind changes, title or no title; a line saved before reads as its `title` part always did */
-  | { k: 'kind'; was: string; now: string; noil?: true }
+  | { k: 'kind'; was: string; now: string; noil?: true; oth?: true }
   /* ITS OIL ANSWER GIVEN OR CHANGED (his D4762, drawing 11 — D4761), on an input of one person or of several: `v` the whole input as
      it now stands — every day the question asks about Yes, every one No, or neither; `first` — given, not changed. And `noil`,
      above, on the change that ENDED a Yes: its new kind, or its new days or hours, earn none ("Duty changed to Personal, which
-     earns no OIL"), or the OIL of whoever reads it (his D4768): oilTold and oilSay, below */
-  | { k: 'oil'; v: 'y' | 'n' | 'mix'; first?: true }
+     earns no OIL"), or the OIL of whoever reads it (his D4768): oilTold and oilSay, below. On the answer itself, a Yes that earns its
+     reader none: `noil` nobody, `oth` others alone (his D4863) */
+  | { k: 'oil'; v: 'y' | 'n' | 'mix'; first?: true; noil?: true; oth?: true }
   /* MARKED "INFORMATION ONLY" ON THE SCHEDULE, SO ITS YES EARNS NO OIL (his D4763) — `on` — or the mark taken off and it earns
      again: oilSay, below */
-  | { k: 'info'; on: boolean }
+  | { k: 'info'; on: boolean; oth?: true }
   | { k: 'title'; was: string }                    // renamed — its title's own words changed (or an Attach's "To")
   | { k: 'rmk' }                                   // its remark changed
   /* …AND IT REPLACED HIS PENDING LEAVE WAR BID (the overhaul's M4, 9.3a — D1142: "a bid replaced by a clashing input"):
@@ -559,9 +561,10 @@ export interface ReaderOil { before: boolean; bare: boolean; now: boolean; unmar
 /** what a change did to an input's OIL: for all its readers alike — the answer to tell and whether a Yes ended (oilTold), nobody it held
  *  is left in it, a day it asks about waits for its answer — and `of` one reader: a person named in it, his own; '' whoever filed it,
  *  in it or not: anybody's, ALL AVAIL's too (his D4766, and its reading on the filer). WHOEVER FILED IT IS IN IT by name or behind its ALL
- *  AVAIL alike, and three ask after him so (31 Dec 26, the sheet's finds 32 and 33: weighed only where he was named, his own ending was
- *  lost behind ALL AVAIL): `of` with `filer`, his own OIL; `within`, he is in it before and after; `none`, he is in it now and it earns
- *  him nothing on any day of it */
+ *  AVAIL alike (31 Dec 26, the sheet's finds 32 and 33: weighed only where he was named, his own ending was lost behind ALL AVAIL): `of`
+ *  with `filer`, his own OIL. And IT IS HIS where he is named in it, or it is for ALL AVAIL or ALL, though he is busy, away or never free
+ *  then and stands behind it on no day (his D4863): `within`, it is his before and after; `none`, it is his now and it earns him nothing
+ *  on any day of it */
 export interface OilFacts { told: () => ReturnType<typeof oilTold>; gone: () => boolean; waits: () => boolean; none: (who: string) => boolean; within: (who: string) => boolean; of: (who: string, filer?: boolean) => ReaderOil }
 /** WHAT A CHANGE DID TO AN INPUT'S OIL, worked out once for all its bell lines and only as they ask (30 Dec 26: five bodies had each
  *  asked it by their own kind of change, of the world after the save). `was` — the world before (state/sched-commit.ts tellBegin): the
@@ -573,6 +576,7 @@ export function oilFacts(b: any, a: any, was?: OilWorld, given?: ReadonlySet<str
   const side = (r: any, world?: OilWorld) => once(() => (oilAsks(r.type) ? oilPlanOf(r) : []).map(({ iso }) => ({ iso, earns: inputEarners(r, iso, said(r, iso) === true, world) })))
   const then = side(b, was), now = side(a), gone = once(() => noneRemain(b, idsOf(a)))
   const kept = (d: string): boolean => said(b, d) !== null && said(b, d) === said(a, d) && !given?.has(d) && !gone()
+  const itsHis = (r: any, who: string): boolean => holds(r, who) || !!placeholderOf(r)
   const seen = new Map<string, ReaderOil>()
   const of = (who: string, filer = false): ReaderOil => {
     const key = `${filer ? 'filer ' : ''}${who}`, had = seen.get(key)
@@ -584,35 +588,39 @@ export function oilFacts(b: any, a: any, was?: OilWorld, given?: ReadonlySet<str
     return r
   }
   return { told: once(() => oilTold(b, a, given)), gone, waits: () => !oilSilent(a) && now().some(x => said(a, x.iso) === null), of,
-    within: who => [then, now].every(side => side().some(x => x.earns.own(who) !== null)),
-    none: who => { const own = now().map(x => x.earns.own(who)); return own.includes(false) && !own.includes(true) } }
+    within: who => itsHis(b, who) && itsHis(a, who),
+    none: who => itsHis(a, who) && !now().some(x => x.earns.own(who) === true) }
 }
-const ofOil = (p: NoticePart): boolean => p.k === 'oil' || p.k === 'info' || ((p.k === 'uncx' || p.k === 'on' || p.k === 'unav' || p.k === 'when') && !!p.oil) || ((p.k === 'kind' || p.k === 'when') && !!p.noil)
+const ofOil = (p: NoticePart): boolean => p.k === 'oil' || p.k === 'info' || ((p.k === 'uncx' || p.k === 'on' || p.k === 'unav' || p.k === 'when') && !!p.oil) || ((p.k === 'kind' || p.k === 'when') && (!!p.noil || !!p.oth))
 
 /** A SWITCH, set as the bell was first built (the plan, "What it does not do", question 2; the sheet's find 20), his to answer. `keptYesOnly` —
  *  new days bring his OIL back only on a day whose answer was kept, never on one answered in that save */
 export const OIL_OPEN = { keptYesOnly: true }
 /** WHY A LINE SAYS NOTHING OF AN ENDING OR A RETURN OF THE READER'S OIL: it is `off` now, cancelled or rejected, and "Cancelled" or "Taken
  *  off the programme" says no more; its `people`, its hours or its answer alone did it, its kind brought it back, or no part of the line can
- *  carry it; the plain `no`
- *  told says it ended; he filed it, is in it `himself`, and it earns him none, whoever else it does; a day `waits` for its answer; everybody it held was `replaced`, and the question is asked again; the answer
- *  `given` in that save says it came back */
-export type OilUntold = 'off' | 'people' | 'no' | 'himself' | 'waits' | 'replaced' | 'given'
+ *  carry it; the plain `no` told says it ended; a day `waits` for its answer; everybody it held was `replaced`, and the question is asked
+ *  again; the answer `given` in that save says it came back */
+export type OilUntold = 'off' | 'people' | 'no' | 'waits' | 'replaced' | 'given'
 /* can it have changed one reader's OIL and not another's: the info mark, a cancel taken off, an input put back, new days, a new kind */
 const ownOil = (b: any, a: any): boolean => !!b.info !== !!a.info || (!!b.cx && !a.cx) || (b.acc === 'r' && a.acc !== 'r') || b.type !== a.type || daysMoved(b, a)
-/* does `say`, on the reader's own OIL, go against the plain answer told: a Yes, and it earns him none; a No, and it earns him some? */
-const against = (say: NoticePart, told?: NoticePart): boolean => told?.k === 'oil' && (told.v === 'y' ? (say.k === 'when' || say.k === 'kind') && !!say.noil
+/* does `say`, on the reader's own OIL, go against the plain answer told: a Yes, and it earns him none, or others alone; a No, and it earns some? */
+const against = (say: NoticePart, told?: NoticePart): boolean => told?.k === 'oil' && (told.v === 'y' ? ((say.k === 'when' || say.k === 'kind') && !!say.noil) || (say.k === 'when' && !!say.oth && !say.oil)
   : told.v === 'n' && (say.k === 'info' ? !say.on : (say.k === 'when' || say.k === 'uncx' || say.k === 'on' || say.k === 'unav') && say.oil === 'again'))
 
 /** THE ONE RULE ON WHAT A BELL LINE SAYS OF THE OIL (30 Dec 26, the plan docs/superpowers/plans/2026-12-29-info-only-bell-plan.md "The
- *  design"; his D4762, D4763, D4765 to D4768) — for one reader of a line whose parts are `out`: the part that tells what the change did
+ *  design"; his D4762, D4763, D4765 to D4769, D4863) — for one reader of a line whose parts are `out`: the part that tells what the change did
  *  to his own OIL, its words put on it; or the reason it is not told (OilUntold: `off` and `people` are answered before it is asked
  *  whether there was anything to tell, which costs); or null, his OIL neither ended nor came back. It goes
  *  by what the change did to his OIL (oilFacts), never by which button made it. Every way out but null names its reason (30 Dec 26: "a ruling
  *  says nothing here" and "no place was found" were the same nothing); that it is the right one is held by state/bell-oil-grid.test.ts, for
  *  the changes it lists, not by the compiler.
- *  `filed` — he is told as whoever filed it, in it or not: by anybody's OIL, and for a new date or kind by his own too where he is named
- *  before and after (put in or taken off by this very save, "You were" says it).
+ *  `filed` — he is told as whoever filed it, in it or not: by anybody's OIL, and for a new date or kind by his own too where it is his
+ *  before and after, by name or by its ALL AVAIL or ALL (oilFacts).
+ *  FOR OTHERS, NOT YOU (`oth` — his D4863): where it is his who filed it, and it earns others some and him none, what says that it earns
+ *    again, or that his own ended, ends so.
+ *  A YES TOLD to one whom it earns nothing, whoever filed it or not: the same ending, or "which earns no OIL" where it earns nobody any,
+ *    said once — on its new days; else on the new kind that ended it for everyone; else on the answer; and no other part then says more of
+ *    the OIL. But the info mark coming off, which brings back a kept Yes for others, says it itself: no other part tells that the mark went.
  *  A YES ENDED, no answer told: to each reader whom it earns nothing now, one switched off all along too; never to one who earns on by his
  *    own switch, nor to whoever filed it while anybody earns, unless his own OIL ends (D4769, over D4762's "everyone").
  *  IT ENDS (earned him some before, none now): the info mark put on says it on its own part; a new date says it on the date, where its
@@ -622,47 +630,56 @@ const against = (say: NoticePart, told?: NoticePart): boolean => told?.k === 'oi
  *    cancel off, put back or filed from a reject, the info mark off, its days. The first three, beside an answer told, only where a day
  *    whose answer was kept earns him now and it would have earned him some before without them: a first Yes is no "again". The days only
  *    on a day whose answer was kept (D4767) — `keptYesOnly`; off, an answer given that is no plain Yes is enough, a plain Yes says it.
- *    Never to whoever filed it where he is in it himself and it earns him none, whoever else it does: "it earns OIL again" is read as his
- *    own (D4769: a line that lets someone think he earns is mended).
  *  ONLY THE INFO MARK STOPS IT: the cancel off, put back or filed says that. */
 export function oilSay(out: readonly NoticePart[], b: any, a: any, f: OilFacts, him: string, filed: boolean, open = OIL_OPEN): NoticePart | OilUntold | null {
   const { part, noil } = f.told(), own = filed ? '' : him, at = (who: string): ReaderOil => f.of(who, filed && who === him)
   const partOf = <K extends NoticePart['k']>(k: K) => out.find((p): p is Extract<NoticePart, { k: K }> => p.k === k)
-  const when = partOf('when'), moved = daysMoved(b, a)
+  const when = partOf('when'), moved = daysMoved(b, a), readers = filed && f.within(him) ? [own, him] : [own]
   const ended = (who: string): boolean => at(who).before && !at(who).now, back = (who: string): boolean => !at(who).before && at(who).now
+  /* whoever filed it, and it is his, but it earns him none */
+  const notHim = (): boolean => filed && f.none(him), others = (): boolean => f.of('').now
   /* its place goes by what changed, never by whether the new kind can earn */
   const none = (): NoticePart | OilUntold => {
     const on = moved && oilAsks(a.type) ? when : partOf('kind') ?? when
     if (!on) return 'people'
-    on.noil = true
+    on[notHim() && others() ? 'oth' : 'noil'] = true
+    return on
+  }
+  const lifted = partOf('uncx') ?? (b.acc === 'r' ? partOf('on') ?? partOf('unav') : undefined), unmarked = !!b.info && !a.info
+  /* may what took a mark off say that it earns again: beside an answer told, only by a kept answer that would have earned without the mark */
+  const lifts = (): boolean => (!!lifted || unmarked) && (!part || (f.of(own).kept && f.of(own).bare))
+  if (part?.v === 'y' && (notHim() || !f.of(own).now)) {
+    const oth = others()
+    if (unmarked && !lifted && notHim() && back(own) && lifts()) return { k: 'info', on: false, oth: true }
+    /* (its own copy of the answer: every reader's line holds the same one) */
+    const on = (moved ? when : !oth && readers.some(ended) ? partOf('kind') : undefined) ?? { ...part }
+    on[oth ? 'oth' : 'noil'] = true
     return on
   }
   if (noil && !f.of(own).now) return none()
   if (a.cx || a.acc === 'r') return 'off'
   if (!ownOil(b, a)) return 'people'
-  /* whoever filed it, in it himself now, by name or behind its ALL AVAIL, and it earns him none: the line would tell him he earns (30 Dec 26, the sheet's find 30) */
-  const himself = (): boolean => filed && f.none(him), readers = filed && f.within(him) ? [own, him] : [own]
+  const again = <P extends NoticePart & { oth?: true }>(p: P): P => { if (notHim()) p.oth = true; return p }
   if (readers.some(ended)) {
     if (a.info) return { k: 'info', on: true }
     return part?.v === 'n' ? 'no' : f.waits() ? 'waits' : none()
   }
-  const lifted = partOf('uncx') ?? (b.acc === 'r' ? partOf('on') ?? partOf('unav') : undefined), x = f.of(own)
-  if ((lifted || (b.info && !a.info)) && (!part || (x.kept && x.bare))) {
-    if (lifted && a.info && x.unmarked) { lifted.oil = 'info'; return lifted }
-    if (back(own) && !himself()) { if (!lifted) return { k: 'info', on: false }; lifted.oil = 'again'; return lifted }
+  if (lifts()) {
+    if (lifted && a.info && f.of(own).unmarked) { lifted.oil = 'info'; return lifted }
+    if (back(own)) { if (!lifted) return again({ k: 'info', on: false }); lifted.oil = 'again'; return again(lifted) }
   }
   if (!readers.some(back)) return null
-  if (himself()) return 'himself'
   if (f.gone()) return 'replaced'
   if (!readers.some(who => back(who) && (at(who).kept || (!open.keptYesOnly && !!part && part.v !== 'y')))) return part ? 'given' : f.waits() ? 'waits' : 'people'
   if (!when || !moved) return 'people'
   when.oil = 'again'
-  return when
+  return again(when)
 }
 /** …AND WHERE IT STANDS ON THE LINE: the date, how his own OIL stands (oilSay), the answer told, then the rest; but where his own OIL goes
- *  against a plain answer, the answer first, and the line then reads "but" (firstTwo; D4768, reading 5) */
+ *  against a plain answer, the answer first, and the line then reads "but" (firstTwo; D4768, reading 5). Where the answer itself says how
+ *  it stands (D4863), it stands once */
 export function oilWords(out: NoticePart[], b: any, a: any, f: OilFacts, him: string, filed: boolean, open = OIL_OPEN): NoticePart[] {
-  const got = oilSay(out, b, a, f, him, filed, open), say = typeof got === 'string' ? null : got, { part } = f.told()
+  const got = oilSay(out, b, a, f, him, filed, open), say = typeof got === 'string' ? null : got, told = f.told().part, part = say?.k === 'oil' ? null : told
   if (!say && !part) return out
   const when = out.find(p => p.k === 'when'), oil = [say, part].filter(p => p !== null)
   if (say && part && against(say, part)) oil.reverse()
@@ -829,7 +846,7 @@ export function noticePass(before: ReadonlyMap<string, any>, live: readonly any[
     if (a.lw) continue
     const from = splitFrom(a)
     /* (who else was in the shared one is no change to HIS part: only what his own input now says differently) */
-    if (from) { const him = ids(a)[0]!; split.set(String(from.iid), him); tell(him, a, common(from, a, him, false, false, oilFacts(from, a, o.was, o.given?.get(iid))).filter(x => x.k !== 'add' && x.k !== 'rem')); continue }
+    if (from) { const him = ids(a)[0]!; split.set(String(from.iid), him); if (him !== o.actor) tell(him, a, common(from, a, him, false, false, oilFacts(from, a, o.was, o.given?.get(iid))).filter(x => x.k !== 'add' && x.k !== 'rem')); continue }
     for (const p of ids(a)) tell(p, a, [{ k: 'in' }])
   }
   /* (the records this command removed, for the leaves it folded into another — foldedInto, fix read 15, Astra 1) */
@@ -893,16 +910,17 @@ export function noticePass(before: ReadonlyMap<string, any>, live: readonly any[
     const wasIn = new Set(was), isIn = new Set(is)
     let shared: NoticePart[] | null = null
     /* what the change did to its OIL, worked out once for all its lines; and those told by each reader's own (his D4766, D4767, D4768 —
-       the info mark, a cancel taken off, an input put back, new days or a new kind): worked out for each of them */
+       the info mark, a cancel taken off, an input put back, new days or a new kind; and an answer told that is Yes, D4863): worked out for
+       each of them */
     const facts = oilFacts(b, a, o.was, o.given?.get(iid))
-    const own = ownOil(b, a)
     const quiet = !!o.quiet?.has(iid)
+    const own = ownOil(b, a) || (!quiet && facts.told().part?.v === 'y')
     /* (WHOEVER FILED IT AND STILL IS ITS FILER, taken off or put in by this very save, is told of its OIL on that one line — D4762,
        D4492: anyone else just taken off or added reads nothing of what else changed); put in by the save that files it under
        Unavailable, he reads that too (D4769): "You were added" alone left him looking for it on the programme */
     const filers = (p: string, also?: NoticePart['k']): NoticePart[] => (p === filer && String(a.by ?? '') === p ? common(b, a, p, quiet, true, facts).filter(x => ofOil(x) || x.k === also) : [])
     for (const p of everyone) {
-      if (!p) continue
+      if (!p || p === o.actor) continue                 // (whoever did it is told nothing, so his line is not worked out)
       if (wasIn.has(p) && !isIn.has(p)) { if (split.get(iid) !== p) tell(p, a, [{ k: 'out' }, ...filers(p)]); continue }
       if (!wasIn.has(p) && isIn.has(p)) { tell(p, a, [{ k: 'in' }, ...filers(p, 'unav')]); continue }
       /* in it before and after, or its filer: what changed about the input — but for `own`, the same words for each of them
@@ -1631,27 +1649,28 @@ function heldWords(held: readonly string[]): string {
   return [...(named.length === 1 ? [cs(named[0]!)] : named.length ? [`${named.length} people`] : []), ...ph].join(' and ')
 }
 /* …AND THAT IT EARNS NO OIL, on the change that ended a Yes (D4761, D4762): the kind, the day or the run of days. Said of what they
-   earn, never "no longer": a published day keeps its OIL until it is published again */
-const noOil = (p: { noil?: true }, run = false): string => (p.noil ? `, which ${run ? 'earn' : 'earns'} no OIL` : '')
+   earn, never "no longer": a published day keeps its OIL until it is published again. Or that it earns it for others alone (D4863) */
+const OTHERS = 'for others, not you'
+const noOil = (p: { noil?: true; oth?: true }, run = false): string => (p.noil || p.oth ? `, which ${run ? 'earn' : 'earns'} ${p.oth ? `OIL ${OTHERS}` : 'no OIL'}` : '')
 /* …or that its new days bring it back (D4767); and how it stands once its cancel is off, or it is put back or filed (D4765, D4768) */
-const oilStands = (oil: 'again' | 'info' | undefined, again = ', so it earns OIL again'): string => (oil === 'again' ? again : oil === 'info' ? ', but info only, so it earns no OIL' : '')
-const whenOil = (p: Extract<NoticePart, { k: 'when' }>): string => (p.oil === 'again' ? ', so it earns OIL again' : noOil(p, !!p.a && !!p.b && p.b !== p.a))
+const oilStands = ({ oil, oth }: { oil?: 'again' | 'info'; oth?: true }, again = ', so it earns OIL again'): string => (oil === 'again' ? again + (oth ? ` ${OTHERS}` : '') : oil === 'info' ? ', but info only, so it earns no OIL' : '')
+const whenOil = (p: Extract<NoticePart, { k: 'when' }>): string => (p.oil ? oilStands(p) : noOil(p, !!p.a && !!p.b && p.b !== p.a))
 function partWords(p: NoticePart): string {
   switch (p.k) {
     case 'oil': {
       const v = p.v === 'y' ? 'Yes' : p.v === 'n' ? 'No' : ''
-      return p.first ? 'OIL answered' + (v && `: ${v}`) : 'OIL answer changed' + (v && ` to ${v}`)
+      return (p.first ? 'OIL answered' + (v && `: ${v}`) : 'OIL answer changed' + (v && ` to ${v}`)) + noOil(p)
     }
-    case 'info': return p.on ? 'Marked info only, which earns no OIL' : 'No longer info only, so it earns OIL again'
+    case 'info': return p.on ? 'Marked info only, which earns no OIL' : 'No longer info only' + oilStands({ oil: 'again', oth: p.oth })
     case 'del': return 'Deleted'
     case 'sqinp': return p.c === 'off' ? `${names(p.ids)} taken off` : p.c === 'last' ? `Deleted, with only ${names(p.ids)} in it` : `Deleted for ${heldWords(p.ids)}`
     case 'in': return 'You were added'
     case 'out': return 'You were taken off'
     case 'cx': return p.why ? `Cancelled — ${p.why}` : 'Cancelled'
-    case 'uncx': return 'Un-cancelled' + oilStands(p.oil)
+    case 'uncx': return 'Un-cancelled' + oilStands(p)
     case 'off': return 'Taken off the programme'
-    case 'on': return 'Back on the programme' + oilStands(p.oil)
-    case 'unav': return 'Filed under Unavailable' + oilStands(p.oil, ', and it earns OIL again')
+    case 'on': return 'Back on the programme' + oilStands(p)
+    case 'unav': return 'Filed under Unavailable' + oilStands(p, ', and it earns OIL again')
     case 'unavoff': return 'Taken out of Unavailable'
     case 'rbid': return `replaces your ${lwCode(p.c)} bid`
     case 'when': {
