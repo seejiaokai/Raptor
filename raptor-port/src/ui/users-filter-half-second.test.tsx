@@ -463,11 +463,12 @@ describe('and by every other road to it (3A)', () => {
      the eaten press's click to the press before it. (Astra, 30 Dec 26: at the very same place that click was let by, and the press that only shuts the
      Filter ran what stood there; seen in Chromium, 2 of 2) */
   const own = () => [...document.querySelectorAll<HTMLButtonElement>('#page-admin .acc-tap')].find(b => b.disabled) ?? null
-  const pen = async (x: number, y: number, id = 7) => {
+  const penDown = async (x: number, y: number, id = 7) => {
     const el = document.elementFromPoint(x, y)!, h: How = { type: 'pen', id }
     await act(async () => { el.dispatchEvent(new PointerEvent('pointerdown', point(x, y, h))) })
-    await act(async () => { el.dispatchEvent(new PointerEvent('pointerup', point(x, y, h))); if (!el.matches(':disabled')) el.dispatchEvent(new PointerEvent('click', { ...point(x, y, h), detail: 1 })) })
+    return () => act(async () => { el.dispatchEvent(new PointerEvent('pointerup', point(x, y, h))); if (!el.matches(':disabled')) el.dispatchEvent(new PointerEvent('click', { ...point(x, y, h), detail: 1 })) })
   }
+  const pen = async (x: number, y: number, id = 7) => (await penDown(x, y, id))()
   it.each([615, 428])('a pen: the spot, a greyed name at %i (428: the very next row), the spot again: nobody opens; half a second on, he does', async y => {
     await start(NAME); place(PANEL, [own, 465, y - 10, 386, 32], NAME); expect(own(), 'premise').not.toBeNull()
     await pen(600, 400); expect([panel(), openRow()]).toEqual([null, null]); await later(150)
@@ -494,6 +495,39 @@ describe('and by every other road to it (3A)', () => {
     await enter($('#accFilter')!); expect(panel(), 'premise: open').not.toBeNull(); await later(400)
     await pen(1100, 25, id); expect([panel(), on()]).toEqual([null, true])
     await later(800); await pen(1100, 25, id); expect(on(), 'a press of its own').toBe(false)
+  })
+  /* and another pointer gone down elsewhere before the pen is lifted: the eater of the pen's press had stopped listening by its click, which went by the pen's
+     older press, still owed one (both readers of the build before, 30 Dec 26; seen in Chromium, 2 of 2; his Question 4: mended) */
+  const between = async (other: string) => {
+    if (other === 'a finger laid down') await down(300, 700, { type: 'touch' })
+    else if (other !== 'nothing') await press(300, 700, { type: other === 'a mouse press' ? 'mouse' : 'touch' })
+  }
+  const OTHERS = ['a finger laid down', 'a finger’s tap', 'a mouse press', 'nothing']
+  it.each(OTHERS.flatMap(o => [[o, 1], [o, 3], [o, 0]] as [string, number][]))('a pen, %s before it is lifted, %i greyed taps before: the press that shuts the Filter over “Suspend” suspends nobody', async (other, greyed) => {
+    const sus = () => $('#accEdOnOff'), on = () => accountOfPid(PID.ranger)?.on !== false
+    await app('saber'); await goAdmin(); await kitPress(name(PID.ranger), 'his row'); place([own, 420, 600, 386, 32], BUTTON); clock()
+    for (let i = 0; i < greyed; i++) { await pen(455, 615); await later(700) }
+    await pen(880, 87); expect(panel(), 'premise: open').not.toBeNull(); await later(800)
+    place(PANEL, [sus, 420, 464, 386, 32]); const up = await penDown(455, 480); expect([panel(), on()], 'shut').toEqual([null, true]); await later(80)
+    await between(other); await later(80); await up(); expect(on(), 'the closing press').toBe(true)
+    await later(800); await pen(455, 480); expect(on(), 'a press of its own').toBe(false)
+  })
+  it.each(OTHERS)('a pen, %s before it is lifted, at the spot again within the half second: nobody opens; half a second on, he does', async other => {
+    await start(NAME); place(PANEL, [own, 465, 600, 386, 32], NAME); await pen(600, 400); expect([panel(), openRow()]).toEqual([null, null]); await later(100)
+    await pen(600, 615); await later(100); const up = await penDown(600, 400); await later(40)
+    await between(other); await later(40); await up(); expect(openRow(), 'the second press').toBeNull()
+    await later(800); await pen(600, 400); expect(openRow(), 'a press of its own').toBe(PID.ranger)
+  })
+  it.each(OTHERS.flatMap(o => [[o, false], [o, true]] as [string, boolean][]))('a pen on Redo, %s before it is lifted, the spot pressed a second time after a greyed Undo: %s; nothing is redone', async (other, second) => {
+    const redo = () => $('#redoBtn') as HTMLButtonElement | null, undo = () => $('#undoBtn') as HTMLButtonElement | null, on = () => accountOfPid(PID.ranger)?.on !== false
+    await app('saber'); await goAdmin(); await kitPress(name(PID.ranger), 'his row'); await kitPress($('#accEdOnOff'), 'Suspend')
+    expect([on(), redo()?.disabled], 'premise').toEqual([false, true]); place(PANEL, [redo, 1080, 8, 40, 36], [undo, 1035, 8, 40, 36]); clock()
+    await pen(1100, 25); await later(450); await enter(undo()!); expect([on(), redo()?.disabled], 'premise: undone').toEqual([true, false]); await later(1400)
+    await enter($('#accFilter')!); expect(panel(), 'premise: open').not.toBeNull(); await later(400)
+    if (second) { await pen(1100, 25); expect([panel(), on()]).toEqual([null, true]); await later(120); expect(undo()?.disabled, 'premise').toBe(true); await pen(1055, 25); await later(120) }
+    const up = await penDown(1100, 25); expect([panel(), on()]).toEqual([null, true]); await later(50)
+    await between(other); await later(50); await up(); expect(on(), 'the eaten press').toBe(true)
+    await later(800); await pen(1100, 25); expect(on(), 'a press of its own').toBe(false)
   })
 })
 /* THE CURE'S SECOND READER'S OWN (a fresh Opus, 30 Dec 26) */

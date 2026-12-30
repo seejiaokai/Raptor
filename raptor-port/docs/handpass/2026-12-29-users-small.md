@@ -258,6 +258,10 @@ On a phone "+ Add a person" is scrolled away with the page's head: the host's fi
 
 Tried in a throwaway copy (`trial5.py`): two lines in `ui/UsersFilter.tsx`, the pen's older presses refused with the one that is eaten: every pen case of both readers passes; half-second 86, closing 34, second-press 62.
 
+**His answer to Question 4: "Ok mend it" (30 Dec 26, 21:39), which is A.** The choice was to mend it now or leave it filed and walk; no ruling number, for D4812 already says such a press may press nothing. The question-card case stays filed (backlog 44), as he was told.
+
+**Mended** (chat 667, the host, tests first): those two lines. `ui/users-filter-half-second.test.tsx` 110, 24 new: a pen with a finger laid down, a finger's tap, a mouse press or nothing before it is lifted; over "Suspend", at the spot again within the half second, and on Redo; **15 failed before**, none after. Each ends with a press of its own, which works.
+
 ## The Filter's walk, sized (D607; 30 Dec 26)
 1. **The type of change: C and G.** C: what a press beside the open Filter does, and one at its spot for half a second after. G: nothing is saved in a new way, but a miss suspends, refuses or opens a person nobody meant. The question cards' code is shared by it. WALK, medium risk.
 2. **What only a walk could find.** What a real browser hands a tap to as the panel goes; what lies under the panel's edge at each size; the wheel, a swipe, a flick, a held finger; the top bar and the pinned row; the four kinds of question card, whose code moved. *Held by tests:* the half second's edges, each pointer and button, a late click (`users-filter-half-second`, `users-filter-closing`, the cards' `askcard-*`), nine kinds of thing beside the panel at both sizes (`e2e/users-fit.spec.ts`).
