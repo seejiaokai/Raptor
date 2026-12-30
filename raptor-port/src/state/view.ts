@@ -1061,7 +1061,10 @@ export function toggleNotePub(key:any){
    ONE declared home for that policy. Each entry says which resets clear it:
      · 'session' — cleared on every login/logout (a new user inherits nothing);
      · 'week'    — cleared on every week swap (no pointer into a row/day that
-                   the new week does not have).
+                   the new week does not have);
+     · 'admin'   — cleared as the signed-in person is in the admin view again
+                   (store.ts switchRoleBody, refreshAccess): what was true only
+                   in the member view.
    resetSession and loadWeek now iterate this list instead of hand-listing the
    clears, so a new field is registered ONCE and both paths pick it up — and the
    drift-guard test (view-reset.test.ts) fails if a session/week Set is added
@@ -1078,7 +1081,7 @@ export function toggleNotePub(key:any){
 /* 'page' (30 Oct 26, [TRAFFIC-WIN-COVERS-UNDO]) — cleared on a real page change (setPage), for a window that belongs to
    the page it was opened on and lives outside view.ts (ui/pops.ts's Traffic window); the hand-written page closes in
    setPage stay where they are. */
-type ResetScope = 'session' | 'week' | 'page'
+type ResetScope = 'session' | 'week' | 'page' | 'admin'
 export const VIEW_RESET: { name: string; scopes: ResetScope[]; reset: () => void }[] = [
   /* per-day / per-week panel and preview sets — both a new session and a new
      week must start from their defaults, or a fold/preview points at a day or
