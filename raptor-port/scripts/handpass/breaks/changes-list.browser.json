@@ -1,0 +1,14 @@
+{
+ "spec": "e2e/changes-list-place.spec.ts",
+ "grep": ".",
+ "port": 4600,
+ "breaks": [
+  {"n":1,"name":"the week's day buttons are not known by their date","file":"src/ui/ChangesWindow.tsx","find":"  if (days.length) return days.map(e => ({ e: e as Element, id: e.dataset.cwday! }))\n","put":"  if (days.length) return []\n"},
+  {"n":2,"name":"a change is known by the element that drew it, not by its history number","file":"src/ui/ChangesWindow.tsx","find":"r.id != null ? s.g.querySelector(`[data-cwline=\"${r.id}\"]`) : r.e.isConnected ? r.e : null","put":"r.e.isConnected ? r.e : null"},
+  {"n":3,"name":"no line known: the scroll is put back where it was","file":"src/ui/ChangesWindow.tsx","find":": stood.top < READABLE ? stood.top - box.scrollTop : 0","put":": stood.top - box.scrollTop"},
+  {"n":4,"name":"the week's day buttons unknown and the scroll put back: the read's find 1 as it was","file":"src/ui/ChangesWindow.tsx","find":"    const now = stood.out.length ? new Map(waiting(box).map(l => [l.id, l.e])) : null, line = now && stood.out.find(l => now.has(l.id))\n","put":"    if (box.querySelector('.cw-outday')) { box.scrollTop = stood.top; return }\n    const now = stood.out.length ? new Map(waiting(box).map(l => [l.id, l.e])) : null, line = now && stood.out.find(l => now.has(l.id))\n"},
+  {"n":5,"name":"a line held by its own top, not by its words","file":"src/ui/ChangesWindow.tsx","find":"(e.querySelector('.cw-txt') ?? e).getBoundingClientRect().top","put":"e.getBoundingClientRect().top"},
+  {"n":7,"name":"the list nudged by less than a line's words is no longer the top","file":"src/ui/ChangesWindow.tsx","find":"    if (top < READABLE) return { top, order: [], seen: [], out: [] }\n","put":""},
+  {"n":8,"name":"nothing is held at all","file":"src/ui/ChangesWindow.tsx","find":"    if (Math.abs(by) >= .5) box.scrollTop += by\n","put":"    void by\n"}
+ ]
+}

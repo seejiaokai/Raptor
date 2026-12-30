@@ -33,7 +33,10 @@ paths:
   - raptor-port/e2e/boardside.spec.ts
   - raptor-port/e2e/sans-unfiled-wrap.spec.ts
   - raptor-port/e2e/changeswin.spec.ts
+  - raptor-port/e2e/changes-list-place.spec.ts
+  - raptor-port/e2e/changes-list-resize.spec.ts
   - raptor-port/e2e/consistency-heights.spec.ts
+  - raptor-port/e2e/calendar-keys.spec.ts
   - raptor-port/e2e/datecal.spec.ts
   - raptor-port/e2e/feedback-marks.spec.ts
   - raptor-port/e2e/find-your-way.spec.ts
@@ -605,7 +608,7 @@ His words, the agent's readings (never stated here as his rule) and the history 
 - That line is to say every change of one save in words, never a count — today, past two changes, it still says the first two then "and 1 more change"; the fuller line is drawn for him on the real app at his iPhone's size, the worst case included, before it is built [D2600, D2521].
 - A change undone after people were told of it gets a notification of its own saying so, on the phone alert as in the bell — his lean, not built; what it says, and when, is put to him with a worked example first [D2601].
 - A bell line its reader has not read simply goes when taken back; one he has read gets a new unread line saying what is true now — "Your LL on Mon 20 – Tue 21 Jul is no longer approved. · Saber / It's pending again." — on every line alike (built today: struck, "taken back · <who>"); the one who pressed Undo gets nothing; a tap opens what the line opened; a changed posting tells again when it runs; the SANS reminder simply goes [D1699, D1693, D1710, D2391, D2423, D2437].
-- Also, not built: input and holiday lines get it too; the SANS untick's reads "You're SANS again."; a Redo's adds "again"; a Post out date moved earlier gives two lines; "…is no longer a public holiday" opens nothing; two changes, the first in the title [D2561]; bell lines stay instant, no settling time [D2562]; an input's "Deleted" line too, drawn first [D2563].
+- Also, not built: input and holiday lines get it too; the SANS untick's reads "You're SANS again."; a Redo's adds "again"; a Post out date moved earlier gives two lines; "…is no longer a public holiday" opens that day where it must be published again, else nothing; two changes, the first in the title [D2561, D4830]; bell lines stay instant, no settling time [D2562]; an input's "Deleted" line too, drawn first [D2563].
 
 ### View-only Sched, print and export
 - On View-only Sched the Traffic window is the plain read-only list for everyone, an admin included, as a member sees it there; traffic is edited on Edit Schedule and the Scheduler Board only [D1647]; from the issued day or a look back it shows that version's only [D3141]; on Edit Schedule a look back keeps the button, opening that version's traffic read only [D3163]; a look at a saved plan on View-only shows that plan's [D3172].

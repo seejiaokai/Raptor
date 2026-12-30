@@ -141,6 +141,12 @@ did not.
     (spec reader), `writing-plans` (plan reader, and the sentence above its prompt), `requesting-code-review`, `subagent-driven-development` (implementer, task
     reader, re-review) and the examples of `dispatching-parallel-agents`.
 
+14. **Local change of 31 Dec 26, the trial of ten bugs after a failed fix** (D4870). Reapply on refresh while the trial runs; it
+    goes or stays by his answer after the ten. `systematic-debugging`: Phase 3 step 3, Phase 4 steps 1, 2, 4 and 5, and the excuses.
+    `subagent-driven-development`: Model Selection, the table, the first mark, the Fable step, "The trial of ten bugs" and
+    `implementer-prompt.md`. `test-driven-development`: Verify GREEN. Each points to
+    `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md`, never a copy of it.
+
     **Where to read changes 3–8.** Open the local checks below for the task in hand. Project rulings and
     the current method win over upstream instructions on readers, checks, approvals and commits.
 
@@ -158,8 +164,8 @@ did not.
 ## Updating
 
 There is no auto-update. Re-clone upstream, copy `skills/` over, and re-apply
-change 1 — then changes 3 to 11: `cp -a` overwrites every edited file (and keeps
-the added reference files), so diff each skill in the tables of changes 3 to 11
+change 1 — then changes 3 to 14, each as it says: `cp -a` overwrites every edited file (and keeps
+the added reference files), so diff each skill and prompt that changes 3 to 14 name
 against the pre-refresh commit and carry the local lines forward:
 
 ```sh

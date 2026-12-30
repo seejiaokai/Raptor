@@ -1516,8 +1516,15 @@ history).
   till date, and a man's initials, flight or remarks on Quals; anything else with no line, or more than one kind in one step,
   under "Affects schedule" (`state/changelines.ts linelessKind`).
   **Another list starts at its top** (25 Dec 26): a new day or week, tab, view or grouping shows its first line, however far the
-  last was scrolled. The same list keeps its place while it updates under the reader, and behind the phone's slim bar
-  (`ChangesWindow.tsx useListPlace`; pinned by `e2e/changeswin.spec.ts`).
+  last was scrolled. Behind the phone's slim bar the same list keeps its scroll (`ChangesWindow.tsx ListBox`; pinned by
+  `e2e/changeswin.spec.ts`).
+  **The same list, drawn again under a reader, keeps the lines he is reading** (`[CHANGES-LIST-JUMPS]`, 30 Dec 26): the first line
+  in sight whose item did not itself move stays where it stood on the screen, whatever came in, went or moved above it. An item
+  moves when its newest change is another now (`data-last` on its group) and it passed one that stayed: so a line just changed goes
+  to the top and is never followed there. At the very top (less than 12 px from it) nothing is held and the newest shows; how far the list is scrolled is asked of the box itself at each redraw, never of a copy; a heading folded or opened stays
+  under the pointer; "To go out" is one string written anew, so its lines are known by their words and the first in sight that did not itself change stays. The browser's own scroll anchoring stays on, so the line stays while the window is sized or a
+  phone turned; as it follows a line that moved, each redraw corrects what is left over, measured from the list's own top. Pinned, in
+  Chromium at a desktop's size and in WebKit at a phone's, by `e2e/changes-list-place.spec.ts` and `e2e/changes-list-resize.spec.ts`.
   **The keys never fall out of it:** a control that greys or goes with its own press (a day's button on
   "To go out", Hide and Show) leaves them on the tab that is on, or on the phone bar's one button. On the Scheduler Board Tab
   goes into the window from the button that opened it (below, the paragraph on the board's small menus by the keys).
@@ -2242,6 +2249,42 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   grade; a run of dates, a block of days, months being swept, anything pressed on the Tracker's chart; every file that follows a pointer says so in
   `escape-rollcall.test.ts`) answers Escape before everything: it goes back, and letting go then writes and presses nothing (D1581). To put a carry back from anywhere
   else: `drag.ts dropDragInHand`, `rowdrag.ts cancelRowDrags`.
+- **So is a press that closes an opened row on Admin → Users** (lesson 51; the walk of 28 Dec 26): Save, Suspend, Enable, Give sign-in, Archive,
+  Delete's second press, Restore and Cancel, the short row's two among them (`ui/UsersPanel.tsx pressClose`, the one `onClose` handed to every row).
+  The list moves up as the row closes, and the second half of the double press opened the row that came under the finger. A refused Save closes
+  nothing, so its second press is Save's again. A name pressed while a row is open is the same (`pressName`): what came under the finger is not
+  pressed, the name itself, there all along, is. A key, a press elsewhere and one half a second later are ordinary. Held by
+  `ui/users-second-press.test.tsx` and, where the list really moves, `e2e/users-fit.spec.ts`.
+  **And every other press there that takes its own button, a form or rows away** (29 Dec 26): in "Waiting for access", "Refuse", "Give access",
+  the form's own "Give access" or "Add person and give access" and its Cancel; "+ Add a person", its Cancel, and an add that went through; an
+  archived man's "Save name", whose place "Delete" takes; "Clear" by the Filter's count; "Edit on 142 →"; and a heading that folds ("Archived",
+  a squadron, "Outgoing", "Incoming", "From other squadrons", "View only", "What each role allows"), where the heading itself is spared
+  (`pressHead`); and a jump, for on a phone the page glides under the finger, the jump itself spared (`ui/UsersJumps.tsx press`, the walk of 29 Dec 26). Refused by the app, each keeps its button and its second press. Left alone, for nothing that can be pressed comes under the
+  finger, or the same button stays there: the Filter's opening, ticks and "Clear all", None / View / Plan, and unfolding.
+  **With the Filter's panel open, a press beside it only closes it and presses nothing else** (his D4812, 30 Dec 26: this panel alone; the search box, the top
+  bar and a greyed button too). It is eaten as a press off a question card is (`ui/AskCard.tsx eatPress`, called by `ui/UsersFilter.tsx` on the window as
+  the press lands): no box takes the keys, no list opens, and a finger's touch end is refused, so a phone makes no click to hand to the nearest button. A
+  question raised in front by the keys keeps its own press (`onQuestionInFront`). The keys, where they stood in the panel, go back to the button. **For half a
+  second from that press's own let-go the same spot presses nothing, whatever stands there** (D4812): a press by the same kind of pointer and button within
+  24 px of where it went down, a third as the second, and none starts the half second again; a press elsewhere, or by another button or kind of pointer, is
+  heard and ends nothing. It is kept as one mark on the closing press itself, in the app's record of presses (`ui/UsersFilter.tsx`, over `shut`): no timer,
+  and no place shared with the page's other guards. A key pressed once the closing press has gone down ends it, its button still held or not; off Users
+  nothing is held back; back on it, or on another squadron's, within the half second, the spot presses nothing still. A let-go heard late counts from when it
+  was made; one never heard, from the going down. The panel opened again within it, a press at the old spot shuts it, presses nothing and starts a half
+  second of its own. A tap made elsewhere, whose click comes late (a stalled phone, or two pointers at once) while the closing press or one at the spot is eaten, may be lost and has to be made again, as off a question card (his 3A; no exception: `ui/AskCard.tsx swallowRest`). A pen's older presses go with any press the app eats, here, a quick second press's or off a question card (`ui/presses.ts ate`), refused and owed no click: a pen keeps
+  one number and clicks though its down was refused, and that click, given to its tap on a greyed control, suspended a man where a finger went down before the pen was lifted. And what was
+  pressed on the open panel or its button and is still owed its click as the panel goes, by any road (Escape and another page too), presses nothing: refused by
+  its number (`ui/presses.ts pressesOn`), or a tick's late tap suspended the man under it. The button's own second press is spared where the button shut it. One
+  press beside both the panel and a question card raised by the keys shuts both, and the half second stands. A press the browser takes for a scroll closes
+  the panel and scrolls, and starts no half second, nor does the right button's; a key's press is no press beside it. The press on the Filter's own button is guarded as the others are, the
+  button spared. The panel shuts when Users leaves his screen (its ticks stay only where another part of Admin was opened, as before), and off Users the page's
+  guard holds back no press (`ui/users-filter-closing.test.tsx`, `ui/users-filter-half-second.test.tsx`; in a browser, `e2e/users-fit.spec.ts`).
+  **What stood at that very place before the first press, could be pressed there and is unchanged, is pressed as ever** (29 Dec 26): "Cancel" beside "Add person" after an add with
+  no sign-in, the jump beside a jump, the name above a row folded by its own name. Every guard on the page goes through one helper
+  (`ui/stoodthere.ts eatSecondPress`), which notes what is on top round each press while Users is drawn, and hears the second press only on proof: its control in the same place
+  saying the same, and nothing gone or moved from the points round it (so not a name that lay behind the Filter's panel, nor an armed "Delete"
+  that slid under the finger; a control showing under 8 pixels is not heard either); "Add person" pressed
+  twice itself adds once and its receipt stands. Where something came, a third quick press is not heard by it either.
 - **A press that closes what took the page away is one press, however fast he makes it twice** (lesson 51): the list says a question, a sheet or a shaded
   window was closed by a press in it, and the second half of that double tap is eaten (`AskCard.tsx eatAnswerTwin`), judged by when he pressed,
   not by when a busy page heard it. **Which press did what is asked of the app's one record of presses (`ui/presses.ts`, which says how a click
@@ -8149,7 +8192,7 @@ groups combine; a man with no sign-in holds no role. The button lit (pale blue w
 count, "Filter · 2"; the line over the list "Showing 1 of 61 · Clear" (the rows shown
 of those the list shows with no Seat, CAT or Role tick — People's own men alone, never the men standing in Outgoing,
 Incoming or "From other squadrons"; the search narrows its "of", D3081, D3085), Clear taking every tick off. Rows are only hidden, A to Z kept
-(D322); the Archived fold's rows and count follow the ticks too. The panel closes on a press outside it and on Escape,
+(D322); the Archived fold's rows and count follow the ticks too. The panel closes on a press outside it, which presses nothing else (D4812), and on Escape,
 the keys back on the button; a tick keeps it open. What each tick keeps: `ui/usersfilter-model.ts`. Every change of
 the squadron in view (the picker, a bell line or "Edit on 142 →" bringing another squadron, his own move at midnight, a
 pick made while another Admin card shows) takes every tick and the search off, the squadron opening whole (his D3315);
@@ -9275,6 +9318,17 @@ view. Unless it's outside the screen view then it's ok to snap into view."
   judges by the WINDOW's edges — a row that had been above the screen landed at the window's very top, hidden behind
   the app's sticky bar (found by the browser check below: Undo lifted the input and the page hid it). Where nothing is
   laid out (jsdom) the row still goes to that browser scroll, guarded.
+- **Admin → Users (D672; built 29 Dec 26).** An Undo or Redo of a man's sign-in, its name, his role, the master mark or his View or Plan names that
+  man, read from the step's own records (`state/undo-wire.ts menOf`). Pressed on another page it opens Users at his row, ringed: the landing a
+  bell line's makes (`requestAdminUsers(false, person)`), an archived man's or another squadron's heading opened for him. Until then Users
+  opened at its top with him out of sight. **Pressed on Admin itself nothing closes and nothing is let go of:** the open row, what is typed, the
+  search and the ticks stay, no ring is drawn, and the page only scrolls, only where he is drawn and not WHOLLY on screen (D672's reading 6; half hidden moves it), by the least movement,
+  stopping under the pinned rows (`ui/onscreen.ts bringManOnScreen`). A row taller than the room is in view while it fills it; where he stands
+  in two places, one wholly in view is enough. **A refused request put back** is brought on screen the same way when pressed on Admin
+  (`bringRequestOnScreen`), and its Redo moves nothing; from another page it opens Users at its top, where the requests stand. **An archived
+  man has no row on Quals**, so a step that leaves him archived ("Save name" undone or redone) lands at his row in the Archived list here;
+  every other name, CAT or qual change lands on Quals. Only a step that went through points at anyone. Pins: `ui/undo-lands-on-man.test.tsx`,
+  `e2e/users-fit.spec.ts`.
 - **Already so, unaltered:** Edit Schedule's week steps sideways to the changed day only when that day is not on screen
   (`ui/highlights.ts bringDayIntoView`, 28 Sep 26); the Scheduler Board changes day only when the change is on another
   day; the Inputs calendar changes month only when the change is in another month; the Tracker's Undo moves nothing.
@@ -9380,6 +9434,13 @@ The Inputs / SANS redesign, plan §3.4. `ui/DaysWindow.tsx`, on the windows shel
   is plain ink (L17, L11); in the lists the keyboard's place is a ring over that list, and the title's ring goes round its
   words (L13). **On a phone the card's first line names its box** — "FROM", "UNTIL", "DONE ON" (L9; `cardName` where the
   box's spoken name is longer). Pinned by `ui/datecal.test.tsx`, `ui/datebox.test.tsx`, `ui/datecal-look.test.ts`.
+  **What a key moves the cursor to is scrolled whole into sight** ([CALENDAR-KEYS-UNSEEN], 30 Dec 26; `ui/sight.ts`), in every
+  window that holds the calendar: a date, a list (its chosen row, where the list is taller than the room), the title, and what
+  Tab goes to from anywhere in the same form; above the buttons and what is said over them, below a stuck title or the top bar.
+  Where not even a row fits, the date's number stands in the middle of what shows (his D4748). Only a key does it: a press, a
+  message, a wheel and typing move nothing (his D4741), a card opened by the mouse stands at its top, and while a press is down
+  on the calendar a held key's repeats do nothing, or the form would move under the button. A message that comes after Enter may
+  cover the date until the next key. Pinned by `ui/sight.test.ts` and `e2e/calendar-keys.spec.ts`.
   **A sideways finger on its dates turns its month too (D800, 13 Oct 26)** — the Calendar window's own gesture
   (`ui/sideswipe.ts`), wherever the calendar is drawn; a swipe that begins on a date picks nothing; the lists scroll and
   are not swiped.
