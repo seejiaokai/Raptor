@@ -228,4 +228,61 @@ describe('the second tap of a double tap presses nothing on what took the listâ€
     tap(el('bid-CCL'))
     expect(onDay()).toEqual(['CCL '])
   })
+
+  /* WHEN THE HALF SECOND BEGINS, AND WHAT IT IS ASKED OF (ui/AskCard.tsx eatAnswerTwin; a read of 30 Dec 26): from when the window can be seen, and
+     of when a tap was made, never of when the page heard it. Each of these goes red with the guard wrong in just that way */
+  /* an event of a finger's tap, made now, whenever it is heard */
+  const finger = (type: 'pointerdown' | 'pointerup' | 'click') => {
+    const at = { bubbles: true, cancelable: true, button: 0, clientX: 300, clientY: 700 }
+    const e = type === 'click' ? new MouseEvent(type, { ...at, detail: 1 }) : new PointerEvent(type, { ...at, pointerId: 1, pointerType: 'touch', isPrimary: true })
+    void e.timeStamp
+    return e
+  }
+  const hear = (on: Element, ...events: Event[]) => { for (const e of events) act(() => { on.dispatchEvent(e) }) }
+  const windowCame = () => expect([has('daylist'), has('bid-picker')], 'the one-day window came in its place').toEqual([false, true])
+  it('"Delete" tapped three times, the third heard 0.65 s after it was made: it places nothing', async () => {
+    beside()
+    await stood()
+    tap(button('Bank', 'delete'), 300, 700, 'touch')
+    windowCame()
+    tap(el('bid-CCL'), 300, 700, 'touch')
+    expect(onDay(), 'the second').toEqual(['refused Dentist'])
+    const third = [finger('pointerdown'), finger('pointerup'), finger('click')]
+    await wait(650)
+    hear(el('bid-CCL'), ...third)
+    expect(onDay(), 'the third').toEqual(['refused Dentist'])
+  })
+  it('"Delete", its click heard 0.3 s after its lift, the page\'s timers running on between: a tap 0.35 s after that places nothing', async () => {
+    beside()
+    await stood()
+    hear(button('Bank', 'delete'), finger('pointerdown'), finger('pointerup'))
+    await wait(300)
+    hear(button('Bank', 'delete'), finger('click'))
+    windowCame()
+    await wait(350)
+    tap(el('bid-CCL'), 302, 701, 'touch')
+    expect(onDay()).toEqual(['refused Dentist'])
+  })
+  it.each(['mouse', 'touch'])('"Delete", the window first drawn 0.3 s after it is put up (%s): a tap 0.35 s after that places nothing', async kind => {
+    beside()
+    await stood()
+    tap(button('Bank', 'delete'), 300, 700, kind)
+    windowCame()
+    pass(300)
+    await wait(350)
+    tap(el('bid-CCL'), 302, 701, kind)
+    expect(onDay()).toEqual(['refused Dentist'])
+  })
+  it('"Delete" on a page that took 0.3 s to draw it, again 0.35 s later and before its first frame: no leave is placed', async () => {
+    beside()
+    await stood()
+    busy = 300
+    tap(button('Bank', 'delete'), 300, 700, 'touch')
+    busy = 0
+    windowCame()
+    /* (nothing here gives the page a turn, so no frame has run: the half second is the one begun as the window was put up) */
+    pass(350)
+    tap(el('bid-CCL'), 302, 701, 'touch')
+    expect(onDay()).toEqual(['refused Dentist'])
+  })
 })

@@ -9,6 +9,7 @@
    an input that small makes iOS zoom the page. A no-fly cell cannot be typed. A member types nothing.
 
    What the cells SHOW is flyrows.test.tsx; picking several is its own file. */
+import '../../ui/escape'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { storeBackend } from '../../engine/hooks'
@@ -181,6 +182,64 @@ describe('on a desktop, a click on a Required cell', () => {
     expect(box().value).toBe('18')
     expect(strip()).toContain('Tue 6 Jan')
     expect(screen.getByTestId('fly-edit-err').textContent).not.toBe('')
+  })
+})
+
+/* ENTER HELD DOWN ([HELD-KEY-MOVES], ui/escape.ts; D636): it walks the row's days through the boxes nobody has typed in; after a figure he
+   typed it stops at the next one, so the figure he types next goes on the day he sees */
+describe('Enter held down in the box', () => {
+  const rep = (o: KeyboardEventInit = {}) => fireEvent.keyDown(box(), { key: 'Enter', repeat: true, ...o })
+  const hold = () => { key('Enter'); rep(); rep(); rep() }
+  const put = (v: string) => fireEvent.input(box(), { target: { value: v } })
+  it('nothing typed: it walks on, a flying day at each repeat, and writes nothing', () => {
+    setFlyDays([{ iso: TUE, p: 16 }])
+    render(<Matrix />)
+    const was = JSON.stringify(days())
+    open('req-p', TUE); hold()
+    expect(strip()).toContain('Mon 12 Jan'); expect(JSON.stringify(days())).toBe(was)
+  })
+  it('a figure typed: saved on that day alone, the box one day on', () => {
+    render(<Matrix />)
+    open('req-p', TUE); put('18'); hold()
+    expect(strip()).toContain('Wed 7 Jan'); expect(req(TUE).p).toBe(18)
+    expect(Object.keys(days())).toEqual([TUE]); expect(box().value).toBe('')
+  })
+  it('the same figure typed over itself, or typed back, is a figure typed all the same', () => {
+    setFlyDays([{ iso: TUE, p: 18 }])
+    render(<Matrix />)
+    for (const typed of [['18'], ['19', '18']]) {
+      open('req-p', TUE); typed.forEach(put); hold()
+      expect(strip(), typed.join()).toContain('Wed 7 Jan'); expect(req(TUE).p).toBe(18); expect(Object.keys(days())).toEqual([TUE])
+      fireEvent.keyDown(document.body, { key: 'Escape' })
+    }
+  })
+  it('"From 6 Jan on" picked and nothing typed: one running figure, the box one day on', () => {
+    setFlyDays([{ iso: TUE, p: 18 }])
+    render(<Matrix />)
+    open('req-p', TUE); fireEvent.click(screen.getByTestId('fly-edit-run')); hold()
+    expect(getFlyPlan().runs).toEqual({ [TUE]: { p: 18 } }); expect(strip()).toContain('Wed 7 Jan')
+  })
+  it.each([['the other row', 'req-w', 'Required W'], ['the same row', 'req-p', 'Required P']] as const)('a far cell of %s pressed with Enter still down: the walk is over, the box stays where he pressed', (_, row, name) => {
+    render(<Matrix />)
+    open('req-p', TUE); key('Enter'); rep(); expect(strip(), 'the premise').toContain('Thu 8 Jan')
+    fireEvent.pointerDown(cell(row, FRI)); fireEvent.click(cell(row, FRI)); rep(); rep()
+    expect(strip()).toContain(name); expect(strip()).toContain('Fri 9 Jan')
+    expect(box().getAttribute('data-enter-walks'), 'each row a walk of its own').toBe(row)
+  })
+  it('the window losing the keys ends it too', () => {
+    render(<Matrix />)
+    open('req-p', TUE); key('Enter'); rep(); fireEvent.blur(window); rep(); rep()
+    expect(strip()).toContain('Thu 8 Jan')
+  })
+  it('an Enter begun on a button elsewhere moves nothing here', () => {
+    render(<Matrix />)
+    open('req-p', TUE); fireEvent.keyDown(screen.getByTestId('fly-edit-day'), { key: 'Enter' }); rep(); rep()
+    expect(strip()).toContain('Tue 6 Jan')
+  })
+  it('Shift+Enter held walks back; Shift let go, it stops', () => {
+    render(<Matrix />)
+    open('req-p', MON12); key('Enter', true); rep({ shiftKey: true }); expect(strip()).toContain('Thu 8 Jan')
+    rep(); rep(); expect(strip()).toContain('Thu 8 Jan')
   })
 })
 
