@@ -168,3 +168,54 @@ Revision read: tag `head`, 0366160737; compared with tag `base`, ef8f9df969.
 
 FIND 1-2 | NOT THE APP | raptor-port/e2e/leavewar.spec.ts
 END-MARK 660-R11-O
+
+# Round 12: the one style line of the last walk
+
+## Astra (GPT-6.3 Astra, high)
+
+BEGIN-MARK 660-R12-A
+
+FINDS: none
+
+I read the exported copy’s change and traced the form, calendar and window placement.
+
+- **Kind** has a permanent label, an independently positioned hint and two non-wrapping buttons at least 40px high. Selection changes colours only.
+- **Name and On grid** keep their labels and single-line boxes, at least 42px high, side by side. Typing, changing Kind and clearing the boxes add no rows.
+- **Dates** keeps its label. The calendar’s top row has a 44px minimum, a non-wrapping month and year, Today and the navigation arrows. Opening the lists removes the arrows without reducing that minimum.
+
+Evidence: HolidaysPanel 439–482, 23-days 64–83 and 137–152, DateCal 514–544, 26-date-calendar 64–96.
+
+**BY ARITHMETIC:** Every month has 42 places, blanks included. Weekdays plus six rows equal 20 + 6 × 44 = 284px, exactly the lists’ height. At screen heights of 430px or less, both equal 248px. Crossing that threshold changes the height independently of messages. DateCal 489–509, 26-date-calendar 158–191.
+
+The selected dates’ wording and growing message allowance are below the dates. Messages overlay the form. The window restores its scroll position when repositioned (floatwin 216–225).
+
+**Not checked:** Actual browser movement, as instructed. Historical findings appeared in source comments. No separate review, walk report or handoff opened.
+
+**Rulings:** None this session.
+
+**Verdict:** Yes, this line may go live on this code read.
+
+END-MARK 660-R12-A
+
+## The fresh Opus (5.6, high)
+
+BEGIN-MARK 660-R12-O
+
+**No app fault found. One test gap (NEW).**
+
+FIND 1: nothing holds the line. The only test text naming `23-days.css` checks `.hol-foot` (`keep-editing-who-scrolls.test.tsx:212`), and Playwright is forced to Chromium (`playwright.config.ts:78`), which never slid. Deleted, every check stays green. Fix: beside line 212, `expect(sheet('23-days.css')).toContain('.holwin .win-body{overflow-anchor:none')`.
+
+**Tried (by reading)**
+- **Reach:** one box. `holwin` is used once; the form is a sibling of the Calendar window, not inside it. The property isn't inherited, so `.hol-room` keeps its own anchoring, which cannot move dates or Save.
+- **Order:** `.floatwin .win-body` has equal weight, sits in an earlier file, and `overflow:auto` doesn't reset it. No later rule does.
+- **`floatwin.ts`:** independent. `place()` undoes the browser's clamp to the top when the height limit is lifted; anchoring never did that. Keep both. Other windows are untouched.
+- **D4741:** above the dates every height is fixed: calendar always 42 places, month lists 284 = 20 + 6×44, hint absolute. So anchoring protected nothing here. The gap grows below the dates, cancelled by the margin; the foot is sticky. This holds opened, dragged, with Delete, and with dates cleared by "Save and add another".
+- **Turned sideways under 430px high,** rows go 44 to 38px, so the view may shift up to 36px (BY ARITHMETIC). That is the turn, not a message: no finding.
+
+**Not reached:** real WebKit or Safari; the Leave War's Event sheet (own scroller, outside this selector) for the same slide.
+
+**Verdict:** yes, this line may go live.
+
+FIND 1 | NOT THE APP | src/ui/keep-editing-who-scrolls.test.tsx (missing assertion)
+
+END-MARK 660-R12-O

@@ -5089,7 +5089,8 @@ test('the Holidays form dragged low on a tall upright phone: a date pressed leav
 
 /* THE REASON IS NEVER OUT OF SIGHT (his D4746, D4748; the reads of 30 Dec 26). Dragged low the messages scroll in their own place: swiped down, it stayed swiped as Save was refused, and the
    red line came above what shows; and where the green line alone just fitted, nothing said that the three no longer did, so the red one stayed second, below what shows */
-test('the Holidays form dragged low: why Save did not save is in sight at every press of Save, whatever was swiped and at every height', async ({ page }) => {
+/** a new-holiday form on a window 700 high, January 2028 up with its first two weeks published; what its messages show, and the drag by its title */
+const lowHolidayForm = async (page: Page) => {
   await page.setViewportSize(isPhone() ? { width: 402, height: 700 } : { width: 1536, height: 700 })
   await lwRole(page, 'admin')
   await raptorRole(page, 'admin')
@@ -5099,24 +5100,33 @@ test('the Holidays form dragged low: why Save did not save is in sight at every 
   if (await tid('days-tab-holidays').count()) await press(tid('days-tab-holidays'))
   await press(tid('hol-add'))
   for (let i = 0; i < 40 && !(await tid('holcal-day-2028-01-04').count()); i++) await press(tid('holcal-next'))
-  await press(tid('holcal-day-2028-01-03')); await press(tid('holcal-day-2028-01-14'))
   const drag = async (to: number) => {
     const t = (await tid('win-holiday').locator('.win-ttl').boundingBox())!, top = (await tid('win-holiday').boundingBox())!.y
     await page.mouse.move(t.x + 40, t.y + 8); await page.mouse.down(); await page.mouse.move(t.x + 40, t.y + 8 + to - top, { steps: 4 }); await page.mouse.up()
   }
   const room = tid('hol-room'), swipe = () => room.evaluate(e => { e.scrollTop = e.scrollHeight; return e.scrollTop })
   const red = () => tid('hol-err').evaluate(e => { const b = e.getBoundingClientRect(); return [b.top + 4, b.bottom - 4].map(y => e.contains(document.elementFromPoint(b.left + 20, y))) })
+  return { tid, press, drag, room, swipe, red }
+}
+test('the Holidays form dragged low: why Save did not save is in sight at every press of Save, whatever was swiped', async ({ page }) => {
+  const { tid, press, drag, swipe, red } = await lowHolidayForm(page)
+  await press(tid('holcal-day-2028-01-03')); await press(tid('holcal-day-2028-01-14'))
   await drag(494)
   expect(await swipe(), 'the premise: ten published days say more than fits').toBeGreaterThan(20)
   await press(tid('hol-save')); await expect(tid('hol-waiting')).toHaveCount(1)
   expect.soft(await red(), 'swiped, then Save').toEqual([true, true])
   expect(await swipe(), 'the premise: swiped again').toBeGreaterThan(20)
   await press(tid('hol-save')); expect.soft(await red(), 'swiped again, Save again').toEqual([true, true])
-  /* one published day, the form a pixel lower each time: past the height at which its two lines just fit */
-  await tid('win-holiday').locator('.win-body').evaluate(e => { e.scrollTop = 0 })
+})
+
+/* one published day: the height at which its green line just fits is worked out from the room its messages have (a pixel lower, a pixel less), then each height about it is pressed: the fault stood at two of them on a phone */
+test('the Holidays form dragged low: why Save did not save is in sight at the height where the green line alone just fitted', async ({ page }) => {
+  const { tid, press, drag, room, red } = await lowHolidayForm(page)
   const missed: number[] = [], met: number[] = [], box = () => room.evaluate(e => [e.clientHeight, e.scrollHeight])
   await drag(300); await press(tid('holcal-day-2028-01-04'))
-  for (let y = 478; y <= 496; y++) {
+  await drag(486)   // low, yet above where the messages' room stops shrinking (one whole line)
+  const fits = 486 - await room.evaluate(e => { const s = getComputedStyle(e); return Math.round(e.scrollHeight - parseFloat(s.maxHeight)) })
+  for (let y = fits - 3; y <= fits + 3; y++) {
     await drag(y - 60); await drag(y)   // away and back: a drag of 3px or less is a tap, and moves nothing
     expect(Math.round((await tid('win-holiday').boundingBox())!.y), 'the premise: the form stands at each height in turn').toBe(y)
     await tid('win-holiday').locator('.win-body').evaluate(e => { e.scrollTop = 0 }); await press(tid('hol-kind-off')); await press(tid('hol-kind-ph'))

@@ -211,6 +211,9 @@ describe('row 5, the holiday window (D3413, 142 A): fixed to the screen 96 to 65
   it('the premise, from the stylesheet: the buttons are stuck to the foot of the window’s body', () => {
     expect(sheet('23-days.css')).toContain('.holwin .hol-foot{position:sticky;bottom:0')
   })
+  it('its body never shifts itself under a finger: the engine’s own scroll anchoring is off (his D4741; the iPhone’s engine slid the dates 3px at a tap, and no browser test here runs that engine)', () => {
+    expect(sheet('23-days.css')).toContain('.holwin .win-body{overflow-anchor:none;')
+  })
   it.each<[string, number, number, number, number?]>([
     ['below the body’s foot: brought to stand 10 above the buttons', 700, 730, 262],
     ['under the buttons: brought out from under them', 590, 620, 152],
