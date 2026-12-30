@@ -622,6 +622,11 @@ test('names: the summary counts single runs by chat, a helper\'s copy under its 
   assert.deepEqual(got.sends, { n: 3, files: 5, seconds: 100, by: { PASSED: 1, 'NO RESULT': 1, FAILED: 1 }, unsent: {}, unknown: {} })
   assert.deepEqual(got.waited.map(x => [x.who, x.small]), [['chat 701 (claude/one)', 3]], 'a helper\'s wait is its chat\'s too')
 })
+test('trial VII: an older line that says it was pushed is a send, one that says it was not proves nothing', t => {
+  const w = world(t), line = more => JSON.stringify({ at: Date.now() - MINUTE, event: 'sent', files: 1, chat: '9', seconds: 10, verdict: 'NO RESULT', ...more })
+  fs.writeFileSync(join(w.root, 'door.jsonl'), [line({ pushed: true }), line({ pushed: false }), line({ pushed: true, left: 'no' })].join('\n') + '\n')
+  const got = JSON.parse(w.cli(['report', '--json']).stdout); assert.deepEqual([got.sends.by, got.sends.unsent, got.sends.unknown], [{ 'NO RESULT': 1 }, { 'NO RESULT': 1 }, { 'NO RESULT': 1 }])
+})
 test('reads 6 and 9: a number given on "master" is not every copy\'s; what was never pushed is no send', t => {
   const w = world(t), at = Date.now() - MINUTE
   fs.writeFileSync(join(w.root, 'light-history.jsonl'), JSON.stringify({ kind: 'unit file', started: at - 1000, ended: at, ms: MINUTE, passed: true, session: 's9', branch: 'master' }) + '\n')

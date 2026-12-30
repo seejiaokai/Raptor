@@ -1,6 +1,6 @@
 // Step 2 measurement and port formats remain readable by older branches.
 import { atomic, createPC, endRefused, enterHold, noteInside, ownExclusive, startLightJob, startHeavy } from './pc-places.mjs'
-import { breakRun, door, DoorRefused, isSlow, namesOf, noteRefused, oneFileWord } from './pc-door.mjs'
+import { breakRun, door, DoorRefused, isSlow, namesOf, noteRefused, oneFileWord, unitTarget } from './pc-door.mjs'
 import { appendFileSync, linkSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
@@ -87,7 +87,7 @@ export function endLight(id) {
 
 // Both projects extend the root. Vitest always sets up that root, even when
 // only the other project's tests matched. Its parsed filters omit option values.
-export default async function setup(project, pc) {
+export default async function setup(project, pc, targetOf = unitTarget) {
   if (!project.isRootProject() || process.env.CI !== undefined) return
   const { vitest } = project
   const filters = vitest.filenamePattern, { config } = vitest
@@ -115,10 +115,10 @@ export default async function setup(project, pc) {
   }
   // The door knows vitest's own list of files, never the words typed ([PC-DOOR]): a folder or part of a name is counted here.
   // a test's name, or its line (a.test.ts:12), asks for a part of a file
-  /* The folder tested, which `--root` can name from another one: a send, or the way back, must be of its code. PC_DOOR_FROM stands for it in
-     tests, only beside a disposable lock. */
-  const tested = process.env.RAPTOR_GATE_LOCK && process.env.PC_DOOR_FROM || config?.root
-  const facts = { ...tested && { cwd: tested, tested }, files, filtered: !!vitest.config?.testNamePattern || !!filters?.some(f => /:\d+$/.test(f)), command: ['npx', 'vitest', ...typed ?? ['run', ...filters ?? []]] }
+  /* Whose code it is: this checkout's own, every file of it, or nobody's to send (`unitTarget`). A list of tests is never sent. */
+  const target = files?.length && typed?.[0] !== 'list' ? targetOf({ root: config?.root, dir: config?.dir, projects: vitest.projects?.map(p => p.config?.root), files, named: filters }) : null
+  if (target) files = target.files
+  const facts = { ...target && { cwd: target.tested, tested: target.tested }, files, filtered: !!vitest.config?.testNamePattern || !!filters?.some(f => /:\d+$/.test(f)), command: ['npx', 'vitest', ...typed ?? ['run', ...filters ?? []]] }
   /* One file known to be slow goes to GitHub at once, even with the PC free (D4851). Not a part of one, nor a list of its tests; and a break
      list (handpass/breaks.mjs) marks its own runs, which stay as they are. */
   const one = kind === 'unit file', breaks = breakRun()

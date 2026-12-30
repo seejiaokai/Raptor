@@ -40,8 +40,9 @@ function grouped(list, key) {
 }
 const byLength = (list, key, name) => grouped(list, key).map(([k, xs]) => ({ [name]: k, runs: xs.length, ms: sum(xs, x => x.ms) }))
   .sort((a, b) => b.ms - a.ms).map(({ ms, ...x }) => ({ ...x, min: min(ms) }))
-/* Did a send leave the PC: yes, no, or unknown (its push went unanswered, and so did the look after it). Older code wrote no such word: its verdict says. */
-const leftOf = x => x.left ?? ({ PASSED: 'yes', FAILED: 'yes', 'WRONG COMMAND': 'no' }[x.verdict] ?? 'unknown')
+/* Did a send leave the PC: yes, no, or unknown (its push went unanswered, and so did the look after it). Older code wrote no such word:
+   its `pushed: true` says yes (its false proved nothing), else its verdict. */
+const leftOf = x => x.left ?? (x.pushed === true ? 'yes' : { PASSED: 'yes', FAILED: 'yes', 'WRONG COMMAND': 'no' }[x.verdict] ?? 'unknown')
 const tally = (list, key) => Object.fromEntries(grouped(list, key).map(([k, xs]) => [k, xs.length]))
 
 /** The answers, as data. `history` is the lock's own history file, `held` the bookings now, `lock` who has the PC now
@@ -138,7 +139,7 @@ export function summary({ notes, history = [], light = [], held = [], unread = n
 }
 
 const long = n => n < 90 ? `${n} min` : `${Math.floor(n / 60)} h ${n % 60} min`
-const WHY = { 'no-route': 'GitHub has no way to run it yet', copy: 'a folder GitHub cannot take', cloud: 'on a cloud machine', none: 'no reason written', ...REASONS }
+const WHY = { 'no-route': 'GitHub has no way to run it yet', copy: 'a folder GitHub cannot take', breaks: 'a break list\'s own run', cloud: 'on a cloud machine', none: 'no reason written', ...REASONS }
 // The asks that ended with no wait and no PC, and why.
 const FAILED = { 'record-broken': "the PC's record could not be read", 'record-busy': 'was busy', failed: 'another fault' }
 const failures = by => { const n = sum(Object.values(by), x => x), said = Object.keys(FAILED).filter(k => by[k]).map(k => (k === 'record-busy' && !by['record-broken'] ? "the PC's record " : '') + `${FAILED[k]} (${by[k]})`)

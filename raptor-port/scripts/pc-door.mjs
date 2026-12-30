@@ -7,10 +7,10 @@
 // decide what the command is: each runner knows what it is about to run, and git knows whether GitHub can take this folder.
 // On GitHub (CI set) nothing asks it: that check stays the first line of every runner's setup.
 import { spawnSync } from 'node:child_process'
-import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
+import { appendFileSync, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, renameSync, unlinkSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { createHash, randomUUID } from 'node:crypto'
-import { basename, dirname, join, resolve } from 'node:path'
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { minutesFor, PRIVATE_FILES, readTimes, slowFile, SPLIT_SENDS, TEST_FILE, tooWide } from './ci/tests-form.mjs'
 
@@ -41,7 +41,8 @@ export const REASONS = {
    whole PC, so it is not among them: --why, a hold and several files refuse it. */
 const ONE_FILE = ['no-result', ...Object.keys(REASONS)]
 export const oneFileWord = (env = process.env) => ONE_FILE.find(w => w === env.PC_ONE_FILE)
-/** Is this a break list's own run (handpass/breaks.mjs and its kin mark theirs)? A send would test the line unbroken. */
+/** Is this a break list's own run (handpass/breaks.mjs and its kin mark theirs)? Read where the test program itself starts, whoever set it: its
+ *  broken line is in this folder for a moment only, so its test files are never sent, from any folder. */
 export const breakRun = (env = process.env) => !!env.PC_BREAK_RUN
 /** Is this one unit test file known to be slow? A list of times nobody can read: no, so the PC does as it always did. */
 export const isSlow = f => { try { return slowFile(sendName(f)) } catch { return false } }
@@ -236,9 +237,11 @@ export function noteBroke(root, owner, last) {
 
 /* Can GitHub take this folder? Its sender needs git, a commit shared with main, and itself: { port }, its raptor-port. A helper's copy
    shares none, but its own git settings, written by the guide's recipe (codex-guide.md), say its chat's folder and the commit it was
-   made from: { port: the chat's, copy, commit }. Null: neither, or a chat's folder that is gone or whose sender takes no copy.
-   A few git calls, made only when the door is about to refuse. The folder is always said, never guessed: another folder's code would go
-   public, and its verdict be taken for this one's (docs/superpowers/plans/2026-12-31-tests-to-github-redesign.md). */
+   made from: { port: the chat's, copy, commit }. Null: neither, or a chat's folder that is gone or whose sender keeps no copy's private
+   files at home (older code: it says so by COPY_RULES). A few git calls, made only when the door is about to refuse. The folder is always
+   said, never guessed: another folder's code would go public, and its verdict be taken for this one's
+   (docs/superpowers/plans/2026-12-31-tests-to-github-redesign-3.md). */
+export const COPY_RULES = 'COPY RULES 2'
 function sendFrom(cwd) {
   if (!cwd) return null
   const git = (...args) => spawnSync('git', args, { cwd, encoding: 'utf8', windowsHide: true, timeout: 10_000 })
@@ -249,9 +252,31 @@ function sendFrom(cwd) {
   const set = key => (git('config', '--local', '--get', key).stdout ?? '').trim(), host = set('raptor.host'), commit = set('raptor.commit')
   if (!host || !/^[0-9a-f]{40}$/.test(commit)) return null
   const port = join(host, 'raptor-port')
-  try { return readFileSync(join(port, sender), 'utf8').includes('--copy') ? { port, copy, commit } : null } catch { return null }
+  try { return readFileSync(join(port, sender), 'utf8').includes(COPY_RULES) ? { port, copy, commit } : null } catch { return null }
 }
-/* a test file as the sender takes it: src/…, whatever folder or slashes it was named with */
+/* One folder or file by its real place, however it was named: d: or D:, Git Bash's /d/…, a link to it. */
+export const realPlace = p => { try { return realpathSync.native(process.platform === 'win32' ? String(p).replace(/^\/([a-zA-Z])(?=\/|$)/, '$1:') : p) } catch { return null } }
+/** Where a real place lies in a folder's: '' (the folder itself), its path from there, or null (not in it). */
+export function within(root, place) {
+  if (!root || !place) return null
+  const to = relative(root, place)
+  return to === '..' || to.startsWith('..' + sep) || isAbsolute(to) ? null : slash(to)
+}
+/** WHOSE CODE A RUN TESTS ([SMALL-TESTS-TO-GITHUB]): answered by the test program alone, from its own settings and the very files it chose,
+ *  never from words typed. { root, dir, projects: their roots, files, named: the paths typed } to { tested, files: from its folder }. It is a
+ *  checkout's own raptor-port, and every one of them lies in it; else null, and nobody is offered a send. */
+export function unitTarget({ root, dir, projects = [], files = [], named = [] }) {
+  const own = root && realPlace(root)
+  if (!own || !files.length) return null
+  const top = spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: own, encoding: 'utf8', windowsHide: true, timeout: 10_000 })
+  if (top.status !== 0 || within(realPlace(join(top.stdout.trim(), 'raptor-port')), own) !== '') return null
+  if (dir && within(own, realPlace(resolve(own, dir))) == null || projects.some(p => within(own, realPlace(p)) !== '')) return null
+  // a path typed that leads elsewhere chose nothing here, and its test would be thought run
+  if (named.some(f => /^(?:[A-Za-z]:)?[\\/]|^\.\.?[\\/]/.test(f) && within(own, realPlace(resolve(own, f.replace(/:\d+$/, '')))) == null)) return null
+  const names = files.map(f => within(own, realPlace(resolve(own, f))))
+  return names.every(Boolean) ? { tested: own, files: names } : null
+}
+/* a test file's name from src/, whatever stood in front of it: for the record and for reading typed words. No send is made from it. */
 export const sendName = f => slash(f).replace(/^.*\/raptor-port\//, '').replace(/^(?:\.\/)?(?:raptor-port\/)?/, '')
 
 /* What the record says of a run of unit test files (D4851): the one file, by its path from src/, else by its name alone (a
@@ -262,8 +287,8 @@ export const namesOf = ({ files, filtered } = {}) => {
 }
 
 /** May this check have the whole PC? { run: true, why } or { run: false, code, text, way (GitHub's, when that is the answer) }.
- *  facts: files (unit test files), tested (the folder they are tested in, said by the runner that knows it: without it no send is
- *  offered), why (typed), cwd, branch, command (to run it here all the same), filtered (a test-name filter). */
+ *  facts: files (unit test files, from their folder), tested (that folder, by `unitTarget`: without it no send is offered), why (typed), cwd,
+ *  branch, command (to run it here all the same), filtered (a test-name filter). */
 export function door(kind, facts = {}) {
   const { why } = facts
   if (why != null) {
@@ -271,14 +296,15 @@ export function door(kind, facts = {}) {
     return { run: false, code: 2, text: `PC DOOR — NOT RUN (D4430): --why takes one of ${list(REASONS)}. Anything else the door finds by itself.` }
   }
   let route = ROUTES[kind] ?? null
-  const files = (facts.files ?? []).map(sendName)
+  const files = (facts.files ?? []).map(slash)
   if (route === 'send' && !files.length) return { run: false, code: 2, text: 'PC DOOR — NOT RUN (D4430): no unit test file matches that name.' }
   if (route === 'send' && !files.every(f => TEST_FILE.test(f))) route = null
   if (!route) return { run: true, why: 'no-route' }
   if (process.env.CLAUDE_CODE_REMOTE) return { run: true, why: 'cloud' }
+  if (route === 'send' && breakRun()) return { run: true, why: 'breaks' }
   const from = sendFrom(route === 'send' ? facts.tested : facts.cwd ?? process.cwd())
-  // a copy's settings send its chosen unit files (tests-send.mjs --copy), and nothing else: its branch is not on GitHub; nor a break list's
-  if (!from || from.copy && (route !== 'send' || breakRun())) return { run: true, why: 'copy' }
+  // a copy's settings send its chosen unit files (tests-send.mjs --copy), and nothing else: its branch is not on GitHub
+  if (!from || from.copy && route !== 'send') return { run: true, why: 'copy' }
   return { run: false, code: 2, way: route, text: say.refused(kind, route, { ...facts, files, ...from }) }
 }
 /** The same question inside a hold, whose owner file says why it was given. Only a hold given to a command nobody could
@@ -361,8 +387,8 @@ export const say = {
     // A build or an install made for a walk counts towards that walk's five minutes (D4424, D4402).
     if (kind === 'build' || kind === 'install') lines.push('If it was for a live walk, the walk goes to Claude\'s cloud now (D4424): raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md.')
     // not for one kept here by its chat's word, nor for a part of a file
-    const from = ROUTES['unit files'] === 'send' && !why && !filtered && files?.length === 1 && TEST_FILE.test(sendName(files[0])) && sendName(files[0]) !== PRIVATE_FILES && sendFrom(tested)
-    if (from) lines.push('One unit test file can also go to GitHub (this folder\'s code, unsaved work too; what is sent stays public): ' + say.send(from, files.map(sendName)))
+    const from = ROUTES['unit files'] === 'send' && !why && !filtered && !breakRun() && files?.length === 1 && TEST_FILE.test(slash(files[0])) && slash(files[0]) !== PRIVATE_FILES && sendFrom(tested)
+    if (from) lines.push('One unit test file can also go to GitHub (this folder\'s code, unsaved work too; what is sent stays public): ' + say.send(from, files.map(slash)))
     if (on.older) lines.push('It runs older code: ask its chat to bring main in.')
     if (on.since && Date.now() - on.since > 30 * MINUTE) lines.push('It may be stuck: tell its chat.')
     return lines.join('\n') + '\nDo not loop or poll: every ask waits by itself.'
@@ -370,9 +396,11 @@ export const say = {
   oneTry: on => `PC BUSY — NOT RUN: ${say.on(on)}. A test cannot wait for the PC inside itself: its own limit would end it first, and the ` +
     'browser would open after it. Set WALK_BROWSERS=1 (or as many browsers as it opens at once) and run the file again: its places are then booked before its first test.',
   tooMany: (booked, wanted) => `This test file opens ${wanted} browsers at once and booked ${booked}. Set WALK_BROWSERS=${wanted} and run the file again.`,
-  // By its full address, so the same line works in either shell and from any folder.
-  send: ({ port, copy, commit }, names) => `node "${slash(port)}/scripts/ci/tests-send.mjs" --chat <your chat's number> ` +
-    (copy ? `--copy "${slash(copy)}" --commit ${commit} ` : '') + `--files "${names.join(' ')}"`,
+  // By its full address, so the same line works in either shell and from any folder. A name a shell would read as another folder's gets words.
+  send: ({ port, copy, commit }, names) => [port, copy].every(p => !p || safe(slash(p))) ? `node "${slash(port)}/scripts/ci/tests-send.mjs" --chat <your chat's number> ` +
+    (copy ? `--copy "${slash(copy)}" --commit ${commit} ` : '') + `--files "${names.join(' ')}"`
+    : 'a folder\'s name holds a character a shell reads, so no line can be given. Quote each folder as your shell needs it: node, the file scripts/ci/tests-send.mjs of the folder ' +
+      `${slash(port)}, then --chat and your chat's number, ${copy ? `--copy and the folder ${slash(copy)}, --commit ${commit}, ` : ''}--files and in one word: ${names.join(' ')}`,
   /* Into a folder, ending it all where that fails: after a plain `cd "x";` the rest runs in the folder stood in. Only for a name safe() takes. */
   go: (dir, ps) => ps ? `Set-Location -ErrorAction:Stop -LiteralPath "${slash(dir)}"; ` : `cd "${slash(dir)}" || exit 1; `,
   /* The way back to this PC for ONE unit test file, whatever its length (D4851): each shell's own form, from the folder the test is in: another
@@ -432,7 +460,7 @@ export const say = {
     return lines.join('\n')
   },
   needsLock: facts => ['LOCK GUARD (D4430): a full check run needs the PC to itself' + ({ 'no-route': ', and GitHub cannot run this one yet',
-    copy: ', and GitHub cannot take this folder (only a checkout that shares a commit with main)' }[facts.found] ?? '') + (facts.step ? ': ' + facts.step : '') + '.',
+    copy: ', and GitHub cannot take this folder (only a checkout that shares a commit with main)', breaks: ', and a break list\'s broken line is in this folder alone' }[facts.found] ?? '') + (facts.step ? ': ' + facts.step : '') + '.',
     ...facts.held ? ['Held now by ' + say.holder(facts.held) + '.'] : [],
     'It waits up to 5 minutes and keeps its place. One test file at a time needs no lock. Cannot take the lock from here? Name it in your report for the host.',
     ...facts.warning ? [facts.warning] : [],
