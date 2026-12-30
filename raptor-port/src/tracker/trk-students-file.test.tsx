@@ -121,6 +121,34 @@ it.each([['a record', { toString: 1 }], ['a list of one', [{ toString: 1, valueO
   expect(loose, 'no error left uncaught').toEqual([])
 }, 60_000)
 
+/* ✓ Save changes reads the students' records from the store by a road of its own (core.js sweepChart) */
+it('✓ Save changes after an event is deleted: the count stays read, and a last-flown day with no text does not stop the save', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {}); loose.length = 0
+  await app('hunter'); await goTracker(); clean ??= TRK_WB.snapshot()
+  const sid = C.roster[0].id, syl = C.curSylId(), f = await students(), cv = f.students.byCourse[C.course].bySyllabus[syl]
+  const fl = C.SYL.filter((e: any) => e.type === 'flight').map((e: any) => e.id)
+  cv.marks[sid] = { [fl[0]]: { g: 'dco', f: 0, d: '2026-08-03' }, [fl[1]]: { g: 0, f: 2000 }, [fl[2]]: { g: 'dco', f: 0, d: '2026-08-04' } }
+  cv.dates[sid] = { lastSyll: NO_TEXT, lastCurr: NO_TEXT, handSyll: true, handCurr: true }
+  await bringIn(f); await act(async () => { C.setActive(sid); C.toggleArrange(); C.openEdit(fl[0]) }); await settle()
+  await act(async () => { const d = C.deleteFromEditModal(); await vi.waitFor(() => expect(C.dlg).toBeTruthy()); C.dlgClose(true); await d }); await settle()
+  const threw: string[] = []
+  await act(async () => { await C.saveChangesClick().catch((e: any) => { threw.push(String(e.message)) }) }); await settle()
+  expect(threw, 'the save goes through').toEqual([]); expect(C.sylDirty, 'saved').toBe(false)
+  expect(C.failDates(sid, fl[1]).length, 'the count as read').toBe(99); expect(page().panel).toBe(true)
+  if (C.arrangeMode) await act(async () => { C.toggleArrange() })
+}, 60_000)
+
+it.each([['a record', { a: 1 }], ['nothing', null], ['a list', ['x']], ['yes', true]])('a typed detail in the file that is %s never takes his own typing with it (D122)', async (_n, bad) => {
+  vi.spyOn(console, 'error').mockImplementation(() => {}); loose.length = 0
+  await app('hunter'); await goTracker(); clean ??= TRK_WB.snapshot()
+  const s = C.curSylId(), a = C.SYL.map((e: any) => e.id).find((id: string) => C.docInfoFor(id).crew), f = await chart(s)
+  expect(a, 'the premise: an event shipped with its crew').toBeTruthy()
+  await act(async () => { await C.saveInfoFor(a, { ...C.infoFor(a), name: 'TYPED HERE' }) }); await settle()
+  f.charts.eventInfoBySyl = { [s]: { [a]: { name: bad, crew: '' } } }
+  await bringIn(f)
+  expect([C.infoFor(a).name, C.infoFor(a).crew], 'his name stays; a field the file says was emptied is emptied').toEqual(['TYPED HERE', ''])
+}, 60_000)
+
 it('a typed detail in the file that cannot be made text never takes his own typing with it (D122)', async () => {
   vi.spyOn(console, 'error').mockImplementation(() => {}); loose.length = 0
   await app('hunter'); await goTracker(); clean ??= TRK_WB.snapshot()
