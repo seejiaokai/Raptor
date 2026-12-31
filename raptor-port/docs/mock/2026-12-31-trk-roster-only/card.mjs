@@ -11,7 +11,7 @@ const CSS = `.toast, .toasts, #toast, #toastEl { display: none !important; }
 .mk-list { display: grid; gap: 4px 14px; margin-top: 2px; }
 .mk-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .mk-row svg.mk-ring { width: 22px; height: 22px; flex: none; }
-.mk-row .x { padding: 0 2px; color: var(--muted) !important; } .mk-row .x svg { width: 11px; height: 11px; }`
+.mk-row .x { padding: 0 2px; color: var(--muted) !important; } .mk-row .x svg { width: 11px !important; height: 11px !important; vertical-align: -1px; }`
 
 async function one(sz) {
   const s = await world(sz), { page } = s, out = {}
@@ -59,7 +59,8 @@ async function one(sz) {
       chips.style.display = 'none'; ball.style.display = 'none'; chips.after(list)
     }
     const p = card.querySelector('.mk-new .puck')
-    return { active, h: Math.round(card.getBoundingClientRect().height), w: Math.round(card.getBoundingClientRect().width), puck: p ? `${Math.round(p.getBoundingClientRect().width)}x${Math.round(p.getBoundingClientRect().height)} ${getComputedStyle(p).backgroundColor}` : '', spill: card.scrollWidth - card.clientWidth }
+    const cross = [...card.querySelectorAll('.x svg')].filter(seen)[0].getBoundingClientRect().width.toFixed(1)
+    return { active, cross, h: Math.round(card.getBoundingClientRect().height), w: Math.round(card.getBoundingClientRect().width), puck: p ? `${Math.round(p.getBoundingClientRect().width)}x${Math.round(p.getBoundingClientRect().height)} ${getComputedStyle(p).backgroundColor}` : '', spill: card.scrollWidth - card.clientWidth }
   }, way)
   const clear = () => page.evaluate(() => {
     document.querySelectorAll('.mk-new, .mk-tag, .mk-cover').forEach(e => e.remove())

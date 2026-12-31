@@ -19,6 +19,8 @@
   .row { display:flex; flex-wrap:wrap; gap:16px 24px; align-items:flex-start; } figure { margin:0; max-width:100%; } figcaption { font-size:14px; color:var(--dim); margin:0 0 6px; }
   img { display:block; max-width:100%; height:auto; border:1px solid var(--line); border-radius:8px; } .p { width:270px; } .d { width:400px; } .w { width:100%; }
   .small { font-size:14px; color:var(--dim); }
+  img { cursor:zoom-in; } #big { position:fixed; inset:0; background:#000d; display:none; overflow:auto; padding:64px 8px 16px; } #big.on { display:block; } #big img { width:auto; max-width:none; margin:0 auto; cursor:auto; }
+  #big button { position:fixed; top:12px; right:12px; min-height:44px; padding:0 18px; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--cy); border-radius:8px; }
 </style>
 </head>
 <body>
@@ -40,26 +42,39 @@
 
 <section>
 <h2>A. Pucks in the list, the ball stays</h2>
-<p>The smallest change. Each name in the list becomes his puck. The names still show twice, and on a phone the card grows by about a third, because only one puck fits a row.</p>
+<p>The smallest change. Each name in the list becomes his puck, and the blue dots go. The names still show twice, and on a phone the card grows by about a third, because only one puck fits a row.</p>
 <div class="row"><figure><figcaption>Phone</figcaption><img class="p" src="img/card-A-p.png" alt="Phone, A: six rows, each a number, a puck with CAT and a cross, and the ball below"></figure>
 <figure><figcaption>Desktop</figcaption><img class="d" src="img/card-A-d.png" alt="Desktop, A: pucks two to a row, and the ball below"></figure></div>
 </section>
 
 <section class="pick">
 <h2>B. One line each, names once</h2>
-<p>A small ball stands before each puck with that student’s part lit. It does the big ball’s job, so the big ball goes. The student you have picked is lit blue, as now: here, Ace. On a desktop the card is less than half as tall, and on a phone a little shorter.</p>
+<p>A small ball stands before each puck with that student’s part lit. It does the big ball’s job, so the big ball goes. The blue dots, the numbers and the outline round each name go too. The student you have picked is lit blue, as now: here, Ace. On a desktop the card is less than half as tall, and on a phone a little shorter.</p>
 <p>The cost: the small balls are harder to read than the big one, more so on a big course. The course’s name in the middle goes too. It still shows in the Course box at the top.</p>
 <div class="row"><figure><figcaption>Phone</figcaption><img class="p" src="img/card-B-p.png" alt="Phone, B: six rows, each a small ball with one part lit, a puck with CAT and a cross"></figure>
 <figure><figcaption>Desktop</figcaption><img class="d" src="img/card-B-d.png" alt="Desktop, B: the same in two columns"></figure></div>
 <figure style="margin-top:16px"><figcaption>Desktop, beside the chart: Ace’s part is blue on every ball, and on his line</figcaption><img class="w" src="img/card-B-chart.png" alt="The chart with Ace's part outlined in blue on each ball, and the card with Ace's small ball lit in the same place"></figure>
 </section>
 
-<p class="small">Every picture is the real app with demo names. A and B are drawn onto it, with the app’s own pucks. Nothing is built. In A and B, Reorder, + Add and the ✕ work as now. The phone pictures come from a test browser at your iPhone’s size, so its letters differ a little.</p>
+<p class="small">Every picture is the real app with demo names. A and B are drawn onto it, with the app’s own pucks. Nothing is built. In A and B, Reorder, + Add and the ✕ work as now, and pressing a puck or a small ball does nothing. An archived or deleted student keeps the grey word after his name that you agreed, not built yet. Tap a picture to see it larger. The phone pictures come from a test browser at your iPhone’s size, so its letters differ a little.</p>
 </main>
+<div id="big" role="dialog" aria-label="Picture"><button type="button">Close</button><img src="img/card-B-p.png" alt=""></div>
+<script>
+{
+  const big = document.getElementById('big'), im = big.querySelector('img')
+  const shut = () => { big.classList.remove('on'); document.body.style.overflow = '' }
+  for (const p of document.querySelectorAll('main img')) p.addEventListener('click', () => {
+    im.src = p.src; im.alt = p.alt; im.style.width = p.classList.contains('w') ? '1100px' : Math.min(innerWidth - 16, 600) + 'px'
+    big.classList.add('on'); document.body.style.overflow = 'hidden'; big.scrollTop = 0; big.scrollLeft = 9999; big.querySelector('button').focus()
+  })
+  big.addEventListener('click', e => { if (e.target !== im) shut() })
+  addEventListener('keydown', e => { if (e.key === 'Escape') shut() })
+}
+</script>
 </body>
 </html>
 <!--
-D4900, D1180, D853, D541, D1625, D1222, D3121, D2920, D2439, D3263, D2164, D1135, D1496, D649: follows
-D4821, D1005, D376, D566, D474, D1134, D977, D727, D1132, D724, D919, D1113, D721, D38, D743, D707, D651: does not touch this
-Gone through for 95290ee3: first version
+D4900, D1180, D853, D541, D1625, D1222, D3121, D2920, D2439, D3263, D2164, D1135, D1496, D649, D651, D4374, D487: follows
+D4821, D1005, D376, D566, D474, D1134, D977, D727, D1132, D724, D919, D1113, D721, D38, D743, D707: does not touch this
+Gone through for 118b2416: the cross at its size, the dots, numbers and outlines said, pictures open larger
 -->
