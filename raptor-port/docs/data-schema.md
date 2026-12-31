@@ -1084,7 +1084,7 @@ moves, reused if the run is interrupted so a retry lands every record under
 the same id), each record is written under the id and read back before its
 name key is deleted, the roster is written last and the flag after it; the
 map is deleted with the flag. Run at the first mount they are the Tracker's one exempt writer; run AFTER it (an
-Import bringing a course this browser never converted) the flags, the map and the old `v3:links` record are each saved
+Import bringing a course this browser never converted, until D4900, 31 Dec 26: it now refuses those students) the flags, the map and the old `v3:links` record are each saved
 as a command of their own (`trk.meta`) with its change-log batch (the group-wide walk's W5 finding 1, 30 Sep 26 — they
 had gone out bare). A course whose conversion did not finish
 (the roster still a string list after the retry) refuses roster writes

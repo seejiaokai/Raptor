@@ -929,7 +929,7 @@ async function trkQuietly(fn) { refusedQuiet++; try { return await fn(); } final
 /* A COURSE CONVERSION'S OWN RECORDS — its flags, its in-progress name → id map, the old links record ([DB-READINESS]
    group A, the group-wide walk — Astra's finding A, W5 finding 1, 30 Sep 26). They stay raw writes (not records of any
    command: a conversion is bookkeeping, never an undo step), and at the first mount they are the named exempt writer.
-   But written AFTER it — an Import bringing a course this browser never converted runs the conversion — each went out as
+   But written AFTER it — an Import bringing a course this browser never converted ran the conversion until D4900 (31 Dec 26) — each went out as
    a bare group with no change-log batch, so another reader of the log would never learn the conversion is done. Now,
    outside every command, the raw write runs inside a command of its own (`trk.meta`): one saved group, one batch. */
 function isMetaKey(k) {
@@ -1340,9 +1340,10 @@ export function courseEntry(id) { return COURSES.find(c => isCourseEntry(c) && c
 export function courseIdOf(name) { const e = COURSES.find(c => isCourseEntry(c) && c.name === name); return e ? e.id : null; }
 export function curCourseName() { return courseName(course); }
 /* `roster` is [{ id, name, pid? }] since 10 Sep 26 (stable ids): the id is the
-   enrolment — minted once, never re-used — the name is a label the user can
-   change, and `pid` is the Raptor PEOPLE id the student was picked off the
-   squadron roster with (absent for a typed name). Every map below keys by that
+   enrolment — minted once, never re-used — and `pid` is the Raptor PEOPLE id
+   the student was picked off the squadron roster with (D4900: every student but
+   the demo's two); the name is the callsign of that day, shown only where
+   there is no such person. Every map below keys by that
    ID, never by the name, and `active` is an id. app/ids.js is the converter. */
 export let SYL = [], byid = Object.create(null), roster = [], marks = {}, dates = {}, plan = {};
 /* the chart's events by code, made again whenever the list changes: a table with no words of its own, so a name typed in a
@@ -1763,7 +1764,7 @@ async function saveCourses() { await sSet(kCourses, JSON.stringify(COURSES)); }
 
 /* THE PERSON ON THE ENTRY (10 Sep 26, stable ids — replaces the v3:links
    record of 9 Sep 26): a roster entry { id, name, pid? } carries the Raptor
-   PEOPLE id it was picked with; a typed student has none. app/ids.js is the
+   PEOPLE id it was picked with; only the demo's two have none. app/ids.js is the
    converter; migrateIds below folds an old links record in once per course. */
 const kLinks = 'v3:links';   /* legacy record, read by migrateIds only */
 /* WHAT A STUDENT IS CALLED (his D4900, 31 Dec 26): the callsign the app has for his person now, in the Tracker's capitals.

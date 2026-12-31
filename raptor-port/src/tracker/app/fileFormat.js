@@ -19,8 +19,8 @@
                 (stable ids, 10 Sep 26: a roster is EITHER the legacy string
                 list, keyed by name, OR entries {id, name, pid?}, and then
                 marks/dates/lulls/pace are keyed by the entry id — never a
-                mix on one roster. A later step converts a legacy file's
-                names to ids on import; this format only reads both.)
+                mix on one roster. This format reads both; Import takes only
+                entries, and refuses a list of names (D4900, 31 Dec 26).)
 
      links    = { course: { studentName: personId } }   (9 Sep 26 — the
                 student's link to Raptor's person record; LEGACY ONLY since
@@ -504,9 +504,8 @@ function checkStudents(s) {
 
 /* course → student name → person id, every leaf a non-empty string — the
    LEGACY links block of a pre-10 Sep 26 export. The id is Raptor's PEOPLE
-   key; whether it still names somebody is the app's business when the file
-   is applied (core.js applyStudents folds it into the roster entry's pid
-   through app/ids.js, and a name on no roster is ignored), not the format's.
+   key. Read and checked, and used for nothing: a file old enough to carry it
+   lists its students by name, and Import refuses those (D4900, 31 Dec 26).
    Export has not written this block since students became entries. */
 function checkLinks(l) {
   if (!isPlainObject(l)) throw new Error('The links in that file are damaged, so it has not been opened.');

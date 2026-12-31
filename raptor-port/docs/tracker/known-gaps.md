@@ -127,13 +127,8 @@
 >   live until pressed. (A one-line notice in the card was the follow-up; it is
 >   moot under D120 — only OLDER stored data can end up held, and that is wiped
 >   before the database.) The
->   way out is a reload that converts (or an Import, which converts the
->   course through the same migration). Narrow edge of that Import route: if
->   the interrupted run had already moved a mark under its parked `idmap` id
->   and the file carries the same student under a DIFFERENT id, the
->   already-moved record is left as a dead key under the old id (nothing is
->   overwritten; the file's id wins the roster). Only after an interrupted
->   conversion followed by a restore.
+>   way out is a reload that converts. An Import no longer converts such a
+>   course: it refuses the file's students (D4900, 31 Dec 26).
 > - **Loads and roster writes share ONE queue (9 Sep 26).** `loadCourse`
 >   reads a dozen records with an await between each and then replaces the
 >   roster with what it fetched; a `+ Add` or a removal finishing inside that

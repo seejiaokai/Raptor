@@ -236,3 +236,8 @@ it('W04 a chart skipped, its students brought in: a man deleted since is left ou
   let said = (await skipAll(f, true)).at(-1)!; expect(said).toMatch(/deleted since the backup was made: MERLIN/); expect(said).toMatch(open); expect(all(B)).toEqual([])
   await finish(A); await del(A); f = await whole([y]); await grade(his(A), 'marg'); said = (await skipAll(f, true)).at(-1)!; expect(has(A), 'as it is here').toBe('marg'); expect(said).toMatch(open)
 })
+/* a guard only old stored data can reach: a course here whose students still stand under names takes nothing of a file */
+it('W05 a course here not converted yet: the file\'s students are refused and said, and what is stored of the course is as it was', async () => {
+  const c = await course(); await pick(A); await grade(his(A), 'dco'); const f = await file(); await grade(his(A), 'marg'); await job(() => C.storeRecordForTests(`v3:${c}:idmig`, '')); const was = rows()
+  const said = (await bring(f)).join('|'); expect(said).toMatch(/could not be brought in/); expect(rows()).toEqual(was)
+})

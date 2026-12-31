@@ -12045,7 +12045,7 @@ screen:
   (`SidePanel.jsx fitPucks`). A demo student, or a man the app does not hold, shows the plain name he came with. While he is
   archived or deleted his name is grey wherever the Tracker draws it, no word after it (`components/Who.jsx`, `core.js
   nameHtml`; the picked student stays blue on the ball), and on this card his whole puck fades instead, his number, the ✕ and
-  his place as they were. In Copy to…'s list and the marking window's title, whose other words are grey, a man still here is in the full ink. Where grey cannot be drawn the word is said, "RECON · archived" (`core.fullName`): the crew box's
+  his place as they were. In Copy to…'s list and the marking window's title, whose other words are grey, a man still here is in the full ink. What is open on a student goes with him: his bubble, a question about him and the cursor in Set pace, as his windows do; left open while he is archived or restored, a bubble and a question say it (`core.js redrawBubble`, `dlgCancelOf`). Where grey cannot be drawn the word is said, "RECON · archived" (`core.fullName`): the crew box's
   open list, questions, hovers, Undo. Pins: `trk-students-card.test.tsx`, `e2e/trk-students-card.spec.ts`, `trk-who.test.tsx`.
 - **The question box never takes a cursor it already has (25 Sep 26 —
   [TRK-SMOKE-ADD-RACE], D190).** `DlgModal` — every question the Tracker asks —
@@ -12229,7 +12229,7 @@ His "As recommended" to the four questions of `docs/mock/2026-10-17-tracker-r1/i
 - **D980 — the chart by keyboard (desktop), built and live 17 Oct 26 (pull request 530).** One Tab into the chart; → the next event along a line, ← back to the
   event it needs first, ↑ ↓ the event above or below; Enter opens the marking pop-up with the keyboard inside it; Escape back
   to the same event; the event the keyboard is on wears the plain blue ring (D876). Not a Tab stop per event.
-- **D981 — a deleted man's Tracker courses, built and live 17 Oct 26 (pull request 530).** (D4591, 26 Dec 26: he also leaves a chart with no events yet, built 29 Dec 26, below; not built: a backup made before his delete never adds him back; a new man with his callsign may join a course he is on.) Deleted through Post out, he leaves every course on which he still
+- **D981 — a deleted man's Tracker courses, built and live 17 Oct 26 (pull request 530).** (D4591, 26 Dec 26: he also leaves a chart with no events yet, built 29 Dec 26, below; a backup made before his delete never adds him back, and a new man with his callsign may join a course he is on, both built 1 Jan 27 with D4900.) Deleted through Post out, he leaves every course on which he still
   has an event neither done (DCO, DPCO, Marginal) nor N.A., and stays, his record kept, where all of his are — what D299's
   "a course still running" means; tested at the delete, by his own marks, course by course: on two charts of one course with an
   event to do on either, he leaves both.

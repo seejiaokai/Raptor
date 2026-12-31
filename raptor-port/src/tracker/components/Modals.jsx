@@ -16,9 +16,8 @@ import { markLand, paintLand } from '../../ui/lift';
    complexity check, 31 Oct 26). Each does exactly what the same lines did inside it. */
 
 /* A list (9 Sep 26, the + Add roster picker): the search box and the list
-   sit ABOVE the text box, so the roster is the first thing offered and the
-   free-text box the fallback. An empty list draws nothing — the dialog is
-   then the old prompt to the byte. */
+   are the whole box: + Add takes a name from the roster and nothing typed
+   (D4900, D4901). A box with no list draws none. */
 /* a list may be given as a function, read on every render — the + Add roster, so a
    person added or taken off while the box is open shows at once ([TRK-RETEST-NOTES] C11) */
 function dlgListOf(d) {
