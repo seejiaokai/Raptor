@@ -109,3 +109,9 @@ The page: the same address, version 1798693002-6476, four questions: 1 the windo
 - **"Yes to all"** (31 Dec 26, about 14:45, to chat 699), to the page redrawn after Fable's review: the same address, version 1798699317-a407 (its copy: `raptor-port/docs/mock/2026-12-31-lw-windows-keys/page.html`, its pictures `D:/raptor-work/699/page-final/`), its four questions:
   1 the computer's window at the side and narrower; 2 the buttons "All 5 days" and "Fri 18", Save, "Move…" and Delete following the lit one, the amber line only for dates picked that leave some of the event's days out; 3 the brighter cyan mark; 4 the Kinds with the keyboard, on one row.
   Its list "How I read the rest" stood under them: "Nothing to answer unless one is wrong". Told beside it in the chat: changing a middle day splits the event in two, each part then moved, renamed or deleted by itself.
+
+## An event saved over another one, [EVENT-WINDOW-LEADS] 27 and 28 (31 Dec 26, chat 708)
+
+The page: https://claude.ai/artifact/L4uCg4jZ45Fy6yBTMkK1h1, version 1798716621-317d, kept in `raptor-port/docs/mock/2026-12-31-event-over-event/`. Its Question 1, "When a new event covers a day that already has one, what should happen when you press Save?", A recommended: keep both, the new one on a free Event row, an amber line first; B: warn, then the same as today.
+
+His answer, whole (31 Dec 26, evening, to chat 708): *"A"*. He named nothing to change in the page's list "How I read the rest", which said: nothing to answer unless one is wrong.
