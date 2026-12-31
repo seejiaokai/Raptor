@@ -170,4 +170,9 @@ card's listener and the Filter. The checking Opus wrote 36 ways a cure could fai
 beside a question, until he stops for half a second, only the very thing he pressed first answers (D3286 kept to the letter); everything else on the page waits. It needs no distance and no look at what stood where, and closes the 30-pixel road, which no other form does. Its cost: any other button pressed within
 half a second of the last press needs one more. The late click on a stalled phone needs its own small mend in either case.
 
+## The pause: its plan and its two readers (31 Dec 26, evening; nothing built)
+Rewritten to D4940 and D4941, ranked high risk (a safety guard, D4341). **A fresh Opus** refused it once and held it three times, then accepted the design: a second finger ended the wait while the first was still down; a drag begun on the spared thing was cancelled; a day of the
+Leave War's grid must count as one thing, but an award's open editor must not. **A fresh Fable, blind to it,** (Astra's service stopped its read on its safeguard, D4644) accepted it with four finds: a finger that slides into a scroll counted as stopped while still on the glass; a
+question raised again inside the wait had no test; a pinch on the grid would have armed a selection (D1282); his iPhone's keys may move the page late, which only his phone can show. All are in the plan. Reports: `D:/raptor-work/697/report-plan-OPUS.md`, `report-plan-FABLE.md`.
+
 ## Not checked
