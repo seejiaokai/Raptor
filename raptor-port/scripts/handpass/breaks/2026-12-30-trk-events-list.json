@@ -1729,26 +1729,6 @@
   ]
  },
  {
-  "n": 177,
-  "name": "a window left open on a man who has left",
-  "file": "src/tracker/app/core.js",
-  "find": "        shutWindowsOf(leaving);\n",
-  "put": "",
-  "tests": [
-   "src/tracker/trk-who.test.tsx"
-  ]
- },
- {
-  "n": 178,
-  "name": "his tick stays in Copy to…",
-  "file": "src/tracker/app/core.js",
-  "find": "picked: lullCopy.picked.filter(v => !gone.has(v)) };",
-  "put": "};",
-  "tests": [
-   "src/tracker/trk-who.test.tsx"
-  ]
- },
- {
   "n": 179,
   "name": "his row stays in Crew order",
   "file": "src/tracker/components/Modals.jsx",
@@ -1785,20 +1765,38 @@
  {"n":186,"name":"a gone name at the ball's top not raised","file":"src/tracker/app/core.js","find":"gone && y < 33 ? -6 : 7","put":"7","tests":["src/tracker/trk-students-card.test.tsx"]},
  {"n":187,"name":"the crew box's open list without the word","file":"src/tracker/components/Header.jsx","find":"{core.fullName(r.id)}</option>","put":"{core.nameOf(r.id)}</option>","tests":["src/tracker/trk-students-card.test.tsx"]},
  {"n":188,"name":"his puck not marked to fade","file":"src/tracker/components/SidePanel.jsx","find":"core.goneWord(r.id) ? 'chip gone' : 'chip'","put":"'chip'","tests":["src/tracker/trk-students-card.test.tsx"]},
- {"n":189,"name":"another man leaving shuts the marking window","file":"src/tracker/app/core.js","find":"if (pop && leaving.has(active)) closePop();","put":"if (pop && leaving.size) closePop();","tests":["src/tracker/trk-who.test.tsx"]},
  {"n":190,"name":"a left-out deleted man's records brought in all the same","file":"src/tracker/app/core.js","find":"const block = FMT.listedOnly(matched);","put":"const block = matched;","tests":["src/tracker/trk-import-who.test.tsx"]},
  {"n":191,"name":"Import's order save without its leave","file":"src/tracker/app/core.js","find":"await importWrite(ticket, () => { SYL_ORDER = [...inFile,","put":"await importWrite(null, () => { SYL_ORDER = [...inFile,","tests":["src/tracker/trk-import-held.test.tsx"]},
  {"n":192,"name":"Import's put-away save without its leave","file":"src/tracker/app/core.js","find":"await importWrite(ticket, () => {\n        SYLS = SYLS.filter(e => e.id !== id);","put":"await importWrite(null, () => {\n        SYLS = SYLS.filter(e => e.id !== id);","tests":["src/tracker/trk-import-held.test.tsx"]},
  {"n":193,"name":"Import's flex save without its leave","file":"src/tracker/app/core.js","find":"else if ((await setFlexSetting(f, ticket)).ok)","put":"else if ((await setFlexSetting(f)).ok)","tests":["src/tracker/trk-import-held.test.tsx"]},
  {"n":194,"name":"the list of courses not asked for whole when an import is read back","file":"src/tracker/app/core.js","find":"for (const k of [kCourses, kDelCourses, kSylCat()","put":"for (const k of [kDelCourses, kSylCat()","tests":["src/tracker/trk-list-door.test.tsx"]},
  {"n":195,"name":"the pace box shared by two students","file":"src/tracker/components/SidePanel.jsx","find":"<input key={s + ':epw'} type=\"number\"","put":"<input type=\"number\"","tests":["src/tracker/trk-who.test.tsx"]},
- {"n":196,"name":"a question outlives its student","file":"src/tracker/app/core.js","find":"function shutWindowsOf(gone) {\n  dlgCancelOf(gone);\n","put":"function shutWindowsOf(gone) {\n","tests":["src/tracker/trk-who.test.tsx"]},
- {"n":197,"name":"a question waiting behind another outlives its student","file":"src/tracker/app/core.js","find":"_dlgQueue = _dlgQueue.filter(q => !gone.has(q.shape.who));\n  for (const q of his) q.res(_dlgCancelled(q.shape));","put":"_dlgQueue = _dlgQueue.slice();","tests":["src/tracker/trk-who.test.tsx"]},
+ {"n":196,"name":"a question outlives its student","file":"src/tracker/app/core.js","find":"    dlgCancelOf(off);\n  } finally","put":"  } finally","tests":["src/tracker/trk-who.test.tsx"]},
+ {"n":197,"name":"a question waiting behind another outlives its student","file":"src/tracker/app/core.js","find":"  if (his.length) _dlgQueue = _dlgQueue.filter(q => !gone(q.shape));\n  for (const q of his) q.res(_dlgCancelled(q.shape));\n","put":"","tests":["src/tracker/trk-who.test.tsx"]},
  {"n":198,"name":"an open bubble not drawn again as somebody changes","file":"src/tracker/app/core.js","find":"onPeople(() => { redrawBubble(); notify(); });","put":"onPeople(() => notify());","tests":["src/tracker/trk-who.test.tsx"]},
  {"n":200,"name":"the hover on a gone student's puck without the word","file":"src/tracker/peoplewire.ts","find":"(word ? ` title=\"${t} · ${word}\"` : all)","put":"(all)","tests":["src/tracker/trk-who.test.tsx"]},
  {"n":201,"name":"every student said to have the marks of the file","file":"src/tracker/app/core.js","find":"' may now have the file’s marks.'","put":"' now have the file’s marks.'","tests":["src/tracker/trk-import-who.test.tsx"]},
  {"n":202,"name":"a course not converted yet takes the students of a file","file":"src/tracker/app/core.js","find":"x.id === c) && !(await sGet(kIdMig(c)))) fail();","put":"x.id === c) && !(await sGet(kIdMig(c)))) { /* on */ }","tests":["src/tracker/trk-import-who.test.tsx"]},
  {"n":203,"name":"a callsign's markup read as markup in a bubble","file":"src/tracker/app/core.js","find":"'<span class=\"gonenm\">' + escapeId(nameOf(id)) + '</span>' : escapeId(nameOf(id))","put":"'<span class=\"gonenm\">' + nameOf(id) + '</span>' : nameOf(id)","tests":["src/tracker/trk-who.test.tsx"]},
  {"n":204,"name":"a put-away chart's typed details saved without the import's leave","file":"src/tracker/app/core.js","find":"if (gone.some(id => delInfo[id])) await importWrite(ticket, () => {","put":"if (gone.some(id => delInfo[id])) await importWrite(null, () => {","tests":["src/tracker/trk-import-held.test.tsx"]},
- {"n":205,"name":"the names two charts swap in the file saved without the import's leave","file":"src/tracker/app/core.js","find":"await importWrite(ticket, () => { for (const id of Object.keys(wanted))","put":"await importWrite(null, () => { for (const id of Object.keys(wanted))","tests":["src/tracker/trk-import-held.test.tsx"]}
+ {"n":205,"name":"the names two charts swap in the file saved without the import's leave","file":"src/tracker/app/core.js","find":"await importWrite(ticket, () => { for (const id of Object.keys(wanted))","put":"await importWrite(null, () => { for (const id of Object.keys(wanted))","tests":["src/tracker/trk-import-held.test.tsx"]},
+ {"n":206,"name":"what is open is asked again inside a command that is then refused","file":"src/tracker/app/core.js","find":"if (settling || !ready || cmdInReducer()) return;","put":"if (settling || !ready) return;","tests":["src/tracker/msq-warfix-trk-refused.test.tsx"]},
+ {"n":207,"name":"a chart change leaves what is open on a man of both charts","file":"src/tracker/app/core.js","find":"shuts = s => moved || off(s);","put":"shuts = s => off(s);","tests":["src/tracker/trk-open-on.test.tsx"]},
+ {"n":208,"name":"a man off the list keeps his windows","file":"src/tracker/app/core.js","find":"shuts = s => moved || off(s);","put":"shuts = s => moved;","tests":["src/tracker/trk-open-on.test.tsx"]},
+ {"n":209,"name":"a chart change shuts the Syllabus and Course order windows","file":"src/tracker/app/core.js","find":"if (moved && ordMode === 'crew') ordMode = null;","put":"if (moved && ordMode) ordMode = null;","tests":["src/tracker/trk-open-on.test.tsx"]},
+ {"n":210,"name":"a chart change leaves Crew order open","file":"src/tracker/app/core.js","find":"if (moved && ordMode === 'crew') ordMode = null;","put":"","tests":["src/tracker/trk-open-on.test.tsx"]},
+ {"n":211,"name":"the marking window goes on to the next man","file":"src/tracker/app/core.js","find":"if (pop && (moved || popWho !== active)) closePop();","put":"if (pop && moved) closePop();","tests":["src/tracker/trk-open-on.test.tsx"]},
+ {"n":212,"name":"a man who left stays ticked in Copy to","file":"src/tracker/app/core.js","find":"if (lullCopy && lullCopy.picked.some(off))","put":"if (false)","tests":["src/tracker/trk-who.test.tsx"]},
+ {"n":213,"name":"the sheet read again is not another sheet","file":"src/tracker/app/core.js","find":"picked, repairs) {\n  sheetReads++;","put":"picked, repairs) {","tests":["src/tracker/trk-open-on.test.tsx"]},
+ {"n":214,"name":"Copy pressed before the redraw is not asked again","file":"src/tracker/app/core.js","find":"export async function applyLullCopy() {\n  settleOpen();","put":"export async function applyLullCopy() {","tests":["src/tracker/trk-open-on.test.tsx"]},
+ {"n":215,"name":"a day pressed before the redraw is not asked again","file":"src/tracker/app/core.js","find":"export async function lullDayClick(iso) {\n  settleOpen();","put":"export async function lullDayClick(iso) {","tests":["src/tracker/trk-open-on.test.tsx"]},
+ {"n":216,"name":"a period set to its own days is a change","file":"src/tracker/app/core.js","find":"if (sameLulls(was, next)) { renderSide(); return; }","put":"","tests":["src/tracker/trk-open-on.test.tsx"]},
+ {"n":217,"name":"a man who has those periods already is in the Copy step","file":"src/tracker/app/core.js","find":"lullCopy.picked.filter(s => !sameLulls(lulls[s] || [], src));","put":"lullCopy.picked;","tests":["src/tracker/trk-open-on.test.tsx"]},
+ {"n":218,"name":"a lull period removed of a man who has left","file":"src/tracker/app/core.js","find":"if (!his() || !roster.some(x => x.id === s)) return;   /* he has left","put":"if (!his()) return;   /* he has left","tests":["src/tracker/trk-open-on.test.tsx"]},
+ {"n":219,"name":"a lull period looked for by its record, not its dates","file":"src/tracker/app/core.js","find":"now.findIndex(x => x.start === l.start && x.end === l.end)","put":"now.indexOf(l)","tests":["src/tracker/trk-open-on.test.tsx"]},
+ {"n":220,"name":"Save order at its turn, another session","file":"src/tracker/app/core.js","find":"    if (!his()) return;\n    if (c !== course || syl !== curSylId()) { trkRefused(); return; }\n    asked = true;","put":"    if (c !== course || syl !== curSylId()) { trkRefused(); return; }\n    asked = true;","tests":["src/tracker/trk-open-on.test.tsx"]},
+ {"n":221,"name":"Save order at its turn, another chart","file":"src/tracker/app/core.js","find":"    if (c !== course || syl !== curSylId()) { trkRefused(); return; }\n    asked = true;","put":"    asked = true;","tests":["src/tracker/trk-open-on.test.tsx"]},
+ {"n":222,"name":"a row in the hand goes on by its place as the list changes","file":"src/tracker/components/Modals.jsx","find":"if (dragEnd.current) dragEnd.current(false); if (pressEnd.current) pressEnd.current(); }, [list]);","put":"}, [list]);","tests":["src/tracker/trk-open-on.test.tsx"]},
+ {"n":223,"name":"a held answer becomes the next question’s","file":"src/tracker/components/Modals.jsx","find":"<DlgButtons key={core.dlgSerial} d={d}","put":"<DlgButtons d={d}","tests":["src/tracker/trk-open-on.test.tsx"]},
+ {"n":224,"name":"a held ✕ becomes the next man’s","file":"src/tracker/components/SidePanel.jsx","find":"<LullCard key={s + ':lull'} s={s} />","put":"<LullCard s={s} />","tests":["src/tracker/trk-open-on.test.tsx"]}
 ]

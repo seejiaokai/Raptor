@@ -356,3 +356,19 @@ Listed from every call of the five functions that give them (`fullName`, `nameOf
 3. **The ledger:** the last three Tracker walks of this risk (26, 28 and 29 Dec) took two fresh Opus each, 18 to 24 scenarios, 14 to 36 minutes, and found none to four in the change; the drawn ones (3 and 8 Nov) found theirs in one engine alone. So both engines, and every place pressed.
 4. **The walk chosen:** two fresh Opus side by side on one frozen build, their own worlds: walker 1 what a person sees, walker 2 what is saved. The plain-user round and 27 scenarios, W1 to W27, from the two blind lists: `docs/superpowers/briefs/2026-12-31-trk-roster-only-walk.md`, which also gives every lesson its row, or why it cannot apply. 402 and 1536, with 360 for the crew box. The drawing check: the card's measures are `e2e/trk-students-card.spec.ts`, run on GitHub, and W1 sets the build beside the drawings. Left to tests, each named there: the readings no press can spoil.
 5. **After the walk:** its row in the ledger.
+
+## The short read of the fixes, and the one cure for what is open on a student (1 Jan 27)
+
+Read on `7b160ff861`, fresh and blind: Astra 1 STOP, Astra 2 STOP, the Opus no STOP (reports: `D:/raptor-work/713/read6/`).
+
+| Find | Who | What became of it |
+|---|---|---|
+| G1. Copy to… or the lull window open as the chart changes writes over saved lull periods (live too) | both Astras, each alone | seen here; the same kind as Z37, Z38, Z40 to Z43, mended window by window: to a fresh Fable (D4856), one design, two blind readers (both "build it with these changes"), built. `core.js settleOpen` |
+| G2. A row held in Crew order as its man leaves, or as A–Z or an arrow moves the list: another is dropped and saved | Astra | in the same build. O08, O11, O17 |
+| G3. A lull question answered in the turn his delete is signalled | Astra | in the same build: the act waits its turn. O07 |
+| G4. A lull period set or copied to what it was ends Redo (D4590) | Astra | in the same build. O09, O15 |
+| G5. Import's ending false of a finisher the file brings back | an Astra, the Opus | mended, words only (F3 above) |
+| G6. "Nothing was brought in" though the file's chart order was put back (older) | Astra | filed, [TRK-IMPORT-REFUSE] |
+| G7. Tests: a name in a bubble made safe; Import's two other saves; one left the sheet held | the Opus, both Astras | `trk-who` Z45, `trk-import-held` N6 and N7, mended |
+
+The design, what its readers changed and what was not taken: `docs/superpowers/plans/2027-01-01-trk-open-on-a-student-design.md`. Its tests: `trk-open-on.test.tsx` (O01 to O18; O01 to O09 and O11 to O15 seen red on the code before it) and a refused Remove in `msq-warfix-trk-refused.test.tsx`. Break pieces 206 to 224 new, 196 and 197 refitted, 177, 178 and 189 out (their lines went; 208, 211 and 212 hold the same). No test's meaning turned (D4503). Nothing new on screen.

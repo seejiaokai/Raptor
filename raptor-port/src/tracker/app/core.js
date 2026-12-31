@@ -43,7 +43,7 @@ import {
 } from '../../command';
 /* the Tracker's own Undo / Redo is a RESTORE — the internal door the global undo uses too ([DB-READINESS] group A,
    phase 4.1, P4.1-TRACKER-RESTORE): origin `restore`, never a new step of anyone's */
-import { commitAs as cmdCommitAs } from '../../command/commit';
+import { commitAs as cmdCommitAs, isInReducer as cmdInReducer } from '../../command/commit';
 
 export { SYLLABI, SYL_NAMES, DEFAULT_SYL_NAME, DEFAULT_SYL_ORDER, DEFAULT_LAYOUTS, EVENT_INFO };
 export { mintId };
@@ -53,7 +53,32 @@ let version = 0;
 const listeners = new Set();
 export function subscribe(cb) { listeners.add(cb); return () => listeners.delete(cb); }
 export function getVersion() { return version; }
-export function notify() { version++; listeners.forEach(f => { try { f(); } catch (e) {} }); }
+/* WHAT IS OPEN ON A STUDENT STANDS ONLY OVER THE SHEET IT WAS OPENED ON (a Fable's design, 1 Jan 27, after window by window
+   had been mended six times: docs/superpowers/plans/2027-01-01-trk-open-on-a-student-design.md). The same course and chart,
+   not read again from the store, and he still on its list: else it shuts, a question about him is answered "cancelled",
+   and his tick in Copy to… goes. Asked at the one redraw door, so whatever changes the sheet need not know what is open:
+   Copy to… left open as the chart changed wrote one man's lull periods, then read as none, over another's.
+   Idle until the opening is over, and inside a command: that can still be refused, and he is then back on the list. */
+let sheetReads = 0;          /* raised as readCourse begins */
+let sheetSeen = null, settling = false;
+function settleOpen() {
+  if (settling || !ready || cmdInReducer()) return;
+  settling = true;
+  try {
+    const sheet = course + '|' + curSylId() + '|' + sheetReads, moved = sheetSeen !== null && sheetSeen !== sheet;
+    sheetSeen = sheet;
+    const off = s => !roster.some(r => r.id === s), shuts = s => moved || off(s);
+    if (failLog && shuts(failLog)) failLog = null;
+    if (downLog && shuts(downLog)) downLog = null;
+    if (lullPick && shuts(lullPick.student)) lullPick = null;
+    if (lullCopy && shuts(lullCopy.from)) lullCopy = null;
+    if (lullCopy && lullCopy.picked.some(off)) lullCopy = { ...lullCopy, picked: lullCopy.picked.filter(s => !off(s)) };
+    if (moved && ordMode === 'crew') ordMode = null;      /* the Syllabus and Course order windows hold no student */
+    if (pop && (moved || popWho !== active)) closePop();  /* it marks whoever is picked: another now, and it is not his */
+    dlgCancelOf(off);
+  } finally { settling = false; }
+}
+export function notify() { settleOpen(); version++; listeners.forEach(f => { try { f(); } catch (e) {} }); }
 /* the original called these to repaint the header/side panel; in React they
    are all just "something changed, re-render from state" */
 const renderSide = notify;
@@ -2584,6 +2609,7 @@ function emptySheet() {
   undoStack = []; redoStack = []; sylDirty = false; pop = null; popByKey = false;
 }
 async function readCourse(c, restoreLastSyllabus, picked, repairs) {
+  sheetReads++;
   /* NO COURSE AT ALL ([DB-READINESS] group A, phase 5 — D463): a shared store's Tracker starts with none, and the screen
      says so (App.jsx). Nothing is read or written for a course that does not exist — every per-course key would file
      under "undefined" — and nobody is on screen. */
@@ -2819,7 +2845,7 @@ function _dlgOpen(shape, res) { _dlgRes = res; dlg = shape; dlgSerial++; notify(
    answer; the box writes into it through setDlgDate. Without it the dialog is as it was. */
 function _dlgShow(msg, { input = false, def = '', cancel = true, cancelLabel = 'Cancel', ok = 'OK', alt = null, list = null, listFn = null, filter = false, placeholder = '', listTitle = '', date = null, who = null } = {}) {
   /* words given as a function are read as they are drawn, so a question left open names its student as he is now; `who` is
-     the student it is about: it goes when he leaves the course (shutWindowsOf) */
+     the student it is about: it goes when he is no longer on the list (settleOpen) */
   const shape = { get msg() { return typeof msg === 'function' ? msg() : msg; }, who, input, def, cancel, cancelLabel, ok, alt, list, listFn, filter, placeholder, listTitle, date };
   /* the Tracker is moving to another squadron (D2395): a job of the old one asks nothing more, over either */
   if (unitLeaving) return Promise.resolve(_dlgCancelled(shape));
@@ -2844,11 +2870,12 @@ function dlgCancelAll() {
   for (const q of waiting) q.res(_dlgCancelled(q.shape));
   if (dlg) dlgClose(_dlgCancelled(dlg));
 }
-/* the questions about students who have left are answered "cancelled", the one on screen and those waiting behind it */
-function dlgCancelOf(gone) {
-  const his = _dlgQueue.filter(q => gone.has(q.shape.who)); _dlgQueue = _dlgQueue.filter(q => !gone.has(q.shape.who));
+/* the questions about students who are off the list are answered "cancelled", the one on screen and those waiting behind it */
+function dlgCancelOf(off) {
+  const gone = shape => shape.who != null && off(shape.who), his = _dlgQueue.filter(q => gone(q.shape));
+  if (his.length) _dlgQueue = _dlgQueue.filter(q => !gone(q.shape));
   for (const q of his) q.res(_dlgCancelled(q.shape));
-  if (dlg && gone.has(dlg.who)) dlgClose(_dlgCancelled(dlg));
+  if (dlg && gone(dlg)) dlgClose(_dlgCancelled(dlg));
 }
 export async function uiConfirm(msg, who) { return await _dlgShow(msg, { who }); }
 export async function uiPrompt(msg, def) { const v = await _dlgShow(msg, { input: true, def }); return v === null ? null : (v + ''); }
@@ -5467,11 +5494,16 @@ export async function setTarget2(s, v) { if ((paceOf(s).target2 || '') === (v ||
    (28 Sep 26) it IS a step ↶ takes back; the question stays. */
 export async function removeLull(s, i) {
   const l = (lulls[s] || [])[i]; if (!l) return;
+  const his = pressedBy();
   if (!await uiConfirm(() => 'Remove ' + fullName(s) + '’s lull period ' + fmt(parseD(l.start)) + ' → ' + fmt(parseD(l.end)) + '?', s)) return;
-  if (!roster.some(x => x.id === s)) return;   /* he has left: his periods stay on record */
-  const now = lulls[s] || []; const at = now.indexOf(l); if (at < 0) return;
-  pushMarkUndo(s, 'the lull periods');
-  now.splice(at, 1); await saveLulls(s); renderSide();
+  /* at its turn, behind whatever is on its way: his delete, another chart. The period is found by its dates: his list may
+     have been read afresh under the question */
+  await onChain(async () => {
+    if (!his() || !roster.some(x => x.id === s)) return;   /* he has left: his periods stay on record */
+    const now = lulls[s] || [], at = now.findIndex(x => x.start === l.start && x.end === l.end); if (at < 0) return;   /* gone already: what he asked for */
+    pushMarkUndo(s, 'the lull periods');
+    now.splice(at, 1); await saveLulls(s); renderSide();
+  });
 }
 export function calPrev() { calView = new Date(calView.getFullYear(), calView.getMonth() - 1, 1); notify(); }
 export function calNext() { calView = new Date(calView.getFullYear(), calView.getMonth() + 1, 1); notify(); }
@@ -5494,22 +5526,25 @@ export function openLullPicker(s, index) {
 }
 export function closeLullPicker() { lullPick = null; notify(); }
 export async function lullDayClick(iso) {
+  settleOpen();
   if (!lullPick) return;
   if (!lullPick.start) { lullPick = { ...lullPick, start: iso }; notify(); return; }
   let a = lullPick.start, b = iso;
   if (parseD(b) < parseD(a)) { const t = a; a = b; b = t; }   /* clicked backwards */
-  const s = lullPick.student;
-  pushMarkUndo(s, 'the lull periods');   /* a period set or changed is one step (D372) */
-  lulls[s] = lulls[s] || [];
+  const s = lullPick.student, was = lulls[s] || [], next = was.slice();
   /* a period that is no longer there (an undo shortened the list under the calendar) is a
      new one — writing past the end left a hole, stored as null, and a null blanked the
      whole app on the next open (Fable's final read F1, 28 Sep 26) */
-  if (lullPick.index >= 0 && lullPick.index < lulls[s].length) lulls[s][lullPick.index] = { start: a, end: b };
-  else lulls[s].push({ start: a, end: b });
-  lulls[s].sort((x, y) => (x.start < y.start ? -1 : 1));
+  if (lullPick.index >= 0 && lullPick.index < next.length) next[lullPick.index] = { start: a, end: b };
+  else next.push({ start: a, end: b });
+  next.sort((x, y) => (x.start < y.start ? -1 : 1));
   lullPick = null;
+  if (sameLulls(was, next)) { renderSide(); return; }   /* nothing changed: no step, and Redo is kept (D4590) */
+  pushMarkUndo(s, 'the lull periods');   /* a period set or changed is one step (D372) */
+  lulls[s] = next;
   await saveLulls(s); renderSide();
 }
+const sameLulls = (x, y) => x.length === y.length && x.every((l, i) => l.start === y[i].start && l.end === y[i].end);
 
 /* ---------- copying periods between students ---------- */
 export let lullCopy = null;   /* {from, picked:[...]} while the tick-list is up */
@@ -5527,9 +5562,12 @@ export function setLullCopyAll(on) {
   lullCopy = { ...lullCopy, picked: on ? roster.map(r => r.id).filter(id => id !== lullCopy.from) : [] }; notify();
 }
 export async function applyLullCopy() {
+  settleOpen();
   if (!lullCopy) return;
   const src = (lulls[lullCopy.from] || []).map(l => ({ start: l.start, end: l.end }));
-  const picked = lullCopy.picked;
+  /* only who changes is written, and is in the step: nobody, and there is no step (D4590) */
+  const picked = lullCopy.picked.filter(s => !sameLulls(lulls[s] || [], src));
+  if (!picked.length) { lullCopy = null; renderSide(); return; }
   pushGroupUndo(picked, 'the lull periods');   /* ONE step for every student ticked (D372) */
   // [CMDL-FINISH] §4 (Class B, R3-002) — copying the lull periods to every picked
   // student is ONE gesture = ONE envelope, not one save per student.
@@ -5599,6 +5637,7 @@ export let pop = null;               /* {id, x, y} */
    so a grade lands dated the day it was pressed and the box can change it
    after. popFailDate is the day the next + records a failure on — today until
    the user picks another. Both are per pop-up, never stored on their own. */
+let popWho = null;                       /* the student picked as it opened (settleOpen) */
 export let popDoneDate = '';
 export let popFailDate = '';
 export function isoOf(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -5611,7 +5650,7 @@ export function openPop(id, evt) {
   /* the keyboard carries on from the event a pop-up was opened on, however it was opened (D980) */
   if (kbdId !== id) kbdCame = null;
   kbdId = id; popByKey = !!(evt && evt.byKey);
-  pop = { id, x: evt.clientX, y: evt.clientY };
+  pop = { id, x: evt.clientX, y: evt.clientY }; popWho = active;
   popDoneDate = doneDate(active, id) || isoToday();
   popFailDate = isoToday();
   popMsg = null; popDonePartial = false; popFailPartial = false;
@@ -6276,14 +6315,6 @@ async function leaveRunningCoursesNow(gone) {
   if (held()) { departuresDue = true; return 0; }
   try { return await leaveCoursesOf(gone); } catch (e) { departuresDue = true; console.error('Tracker: a deleted man\'s courses could not be read', e); return 0; }
 }
-/* a window open on a man who leaves says nothing any more: shut, and his tick in Copy to… goes (Crew order drops his row itself) */
-function shutWindowsOf(gone) {
-  dlgCancelOf(gone);
-  if (gone.has(failLog)) failLog = null;
-  if (gone.has(downLog)) downLog = null;
-  if (lullPick && gone.has(lullPick.student)) lullPick = null;
-  if (lullCopy) lullCopy = gone.has(lullCopy.from) ? null : { ...lullCopy, picked: lullCopy.picked.filter(v => !gone.has(v)) };
-}
 async function leaveCoursesOf(gone) {
   let left = 0;
   const wasActive = active;
@@ -6344,8 +6375,6 @@ async function leaveCoursesOf(gone) {
         const leaving = new Set(list.filter(e => goes(ch, e)).map(e => e.id));
         roster = keep; for (const v of leaving) { delete marks[v]; delete dates[v]; }
         dropUndoOf(leaving);
-        if (pop && leaving.has(active)) closePop();   /* the marking window is the picked man's: another who leaves shuts nothing */
-        shutWindowsOf(leaving);
         if (leaving.has(active)) active = roster[0] ? roster[0].id : null;
         sSet(kRosterFor(c, n), JSON.stringify(roster));
       }
@@ -6597,15 +6626,23 @@ export async function saveCourseOrder(list) {
    assignment until the next grade. */
 export async function saveCrewOrder(ids) {
   if (rosterHeld) { closeOrd(); await uiAlert(HELD_MSG); return; }
-  let done;
-  await onChain(() => { done = changeRoster(() => {
+  const c = course, syl = curSylId(), his = pressedBy();
+  let done, asked = false;
+  await onChain(() => {
+    /* at its turn: another session's, or another chart on the screen by then, and this order is not that one's */
+    if (!his()) return;
+    if (c !== course || syl !== curSylId()) { trkRefused(); return; }
+    asked = true;
+    done = changeRoster(() => {
     /* the window hands over each man's own number, never his name (two may wear one callsign); anyone it did not
        hold (added meanwhile) keeps his place after */
     const byId = new Map(roster.map(r => [r.id, r]));
     const ranked = ids.map(i => byId.get(i)).filter(Boolean);
     const rankedSet = new Set(ranked);
     roster = [...ranked, ...roster.filter(r => !rankedSet.has(r))];
-  }); });
+    });
+  });
+  if (!asked) return;
   closeOrd(); refreshActive(); renderBoard(); renderSide();
   if (!(done && done.ok === false)) setSaveStatus('crew order saved', 'ok');   /* refused, it was said already */
 }

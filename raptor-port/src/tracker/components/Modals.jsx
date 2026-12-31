@@ -208,7 +208,8 @@ export function DlgModal() {
                press carry on to the document and shut the editor underneath. */
             onKeyDown={e => { if (e.key === 'Enter' && !isComposing(e)) ok(); }} />
         )}
-        <DlgButtons d={d} cancel={cancel} ok={ok} />
+        {/* keyed by the question: a button held as it is cancelled is not the next question's */}
+        <DlgButtons key={core.dlgSerial} d={d} cancel={cancel} ok={ok} />
       </div>
     </>
   );
@@ -387,6 +388,8 @@ function OrdModalInner({ mode }) {
   const dragEnd = useRef(null);                // ends the drag in flight (a cancel), or null
   const pressEnd = useRef(null);               // ends a mouse press still under its 4px (not yet a drag), or null
   useEffect(() => () => { if (dragEnd.current) dragEnd.current(false); if (pressEnd.current) pressEnd.current(); }, []);
+  /* the list changed under a row in the hand (he left, A–Z, an arrow): it is moved by its place, so it is let go where it was */
+  useLayoutEffect(() => { if (dragEnd.current) dragEnd.current(false); if (pressEnd.current) pressEnd.current(); }, [list]);
   /* the moved row flashes where it landed (lift.ts — the mark is taken at the drop, painted once React has redrawn) */
   useLayoutEffect(() => { paintLand(); });
   /* ONE POINTER A DRAG (the code read of 15 Oct 26, F1): every listener answers only the pointer that took the row —

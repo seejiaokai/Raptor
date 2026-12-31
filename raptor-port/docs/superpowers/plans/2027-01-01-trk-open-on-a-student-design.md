@@ -59,3 +59,22 @@ FIND 6 | NO PRESSES KNOWN | D: delete signalled and Yes in one turn, a test
 FIND 7 | TODAY | an admin ; Tracker, Info panel ; set two lull periods, Undo, tap the one left, press its own two days | D4590: breaks it
 FIND 8 | NO PRESSES KNOWN | Crew order open, chart changed, Save order, a test
 FIND 9 | NO PRESSES KNOWN | marking window open as its man is removed, a test
+
+---
+
+# What its two readers changed (1 Jan 27, about 06:00; the host's judgement)
+
+Astra and a fresh Opus, blind to each other: both **BUILD IT WITH THESE CHANGES**; the cause, the nine places and the one rule stand (the Opus built it as a trial: 19 test files unchanged). Reports: `D:/raptor-work/713/read6/report-design-astra.md`; the Opus's in chat 713. Where this part and the design differ, this part wins.
+
+1. **Never inside a command that can still be refused** (both): `settleOpen` returns at once while `isInReducer()`. A refused Remove leaves everything open.
+2. **Save order** (both): it notes the course, the chart and whose press it is, and asks again at its turn: another chart, refused and said, as Remove; another session, nothing. It then closes nothing and says no "saved".
+3. **`ordMode === 'crew'`** alone shuts as the sheet moves; the Syllabus and Course order windows stay (the Opus).
+4. **Any change of the list** ends a row in the hand or a press on one, not only a shorter list: A–Z and the arrows too (Astra).
+5. **A button held on one man is never the next man's** (Astra): the lull card is keyed by its student, the question's buttons by the question.
+6. **`removeLull`** finds its period by its dates, at its turn in the queue (the Opus). So a question left open over a chart changed to another the same man is on still does what it says: lull periods are the course's, not the chart's. Astra would cancel it there; not taken, as nothing is lost and Yes now works. A period already gone: nothing is said, as Remove's "gone already: what he asked for" (a second press on one ✕ must not say a change could not be saved).
+7. **Copy to…**: only the men whose periods change are in the step; none, no step (both).
+8. **Remove's question** goes without a word when its man is not on the new chart; he on both, it stays and is refused at its turn (Z30 to Z32). Both pinned.
+9. **The three `pop` resets stay** (both). The bubble is asked again only as people change, never at every redraw (Astra).
+10. **A pick of another squadron**: the design's "refuses" is out of date: D2825, an open lull window closes as an allowed pick goes through; untouched here.
+
+Not taken: keeping half-made choices over an unrelated Import (Astra's suggestion): the sheet is read afresh, so what stood over the old one goes (the Opus agrees). Left, nobody can press it today: a period removed under its own open window (the Opus's suspicion; the shade and Tab block it).

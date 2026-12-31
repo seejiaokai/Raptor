@@ -193,7 +193,7 @@ function FailChip({ s, id, i, date }) {
 function FailLog() {
   useTrkWindow('failLog');
   const s = core.failLog;
-  const list = core.roster.some(r => r.id === s) ? core.failList(s) : [];
+  const list = core.failList(s);
   return (
     <>
       {/* role="presentation": the shade, not a control — a tap on it closes the list, as Escape does */}
@@ -644,7 +644,8 @@ export default function SidePanel({ zoom }) {
       <PaceCard s={s} st={st} today={today} />
       <FailsCard s={s} />
 
-      <LullCard s={s} />
+      {/* keyed by the student: a ✕ held on his period as he leaves is not the next man's */}
+      <LullCard key={s + ':lull'} s={s} />
       </div>
       <ChartNet at={core.getVersion()} win="lullPick">{core.lullPick ? <LullCalendar /> : null}</ChartNet>
       <ChartNet at={core.getVersion()} win="lullCopy">{core.lullCopy ? <LullCopy /> : null}</ChartNet>
