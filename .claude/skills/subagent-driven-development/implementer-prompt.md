@@ -54,7 +54,8 @@ Subagent (general-purpose):
     committing run the unit test files you touched: a single short one here, several or a
     slow one as one send to GitHub, by the exact line given above (D4854)
     (`raptor-port/docs/shipping-steps.md` §The checks, D4851; browser and Node tests by their own rules
-    there). If you cannot push, list them for your host. The full suite is GitHub's
+    there). If you cannot push, or share your folder with another helper that writes,
+    send nothing and list them for your host. The full suite is GitHub's
     run of the pull request (D4430).
 
     The brief is the requirement, but check it against the code it touches:
