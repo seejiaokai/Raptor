@@ -144,7 +144,7 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Outlaw 
 
 **C1. A run that drifts** · Saber (142's master admin) · P and D; (a) on L too
 - **Setup:** Admin → Users, Ranger's (142's member's) row, his Role and his access to 149 changed, not saved. Scroll to the top of the list (P and L: a finger's flick; D: the wheel). Raise: another person's name pressed.
-- **Presses:** a RUN = the first press beside the question, the others after it, 80 to 150 ms after each let-go, none stopping. (a) three presses, each 16 px to the right of the last, all of them where **Suspend** comes to stand. (b) five presses, 16 px on each time, starting where **Suspend** comes and ending past it, over **Archive** and **Delete**. (c) three, each 12 px right and 6 px down, on **Delete**. (d) three, 20 px to the left each time, from **Archive** to **Suspend**. Each in a fresh raise.
+- **Presses:** a RUN = the first press beside the question, the others after it, 80 to 150 ms after each let-go, none stopping. (a) three presses, each 16 px to the right of the last, all of them where **Suspend** comes to stand. (b) five presses, 22 px on each time, starting where **Suspend** comes and ending past it, over **Archive** and **Delete**. (c) three, each 12 px right and 6 px down, on **Delete**. (d) three, 20 px to the left each time, from **Archive** to **Suspend**. Each in a fresh raise.
 - **EXPECTED:** the first closes the question and brings his row back, both changes as left. No later one does anything: nobody suspended, archived or deleted, **Delete** still reading "Delete".
 - **RECORD:** for every press its place, what lay under it, the milliseconds.
 - **TWIN:** (a) the first press, then one press at the last place after LATE: it suspends him. A world of its own.
@@ -160,19 +160,19 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Outlaw 
 | six, 0.35 s apart | nothing after the first, though the last falls near 2 s after it |
 | ten, as fast as they come | the same |
 | three at 0.1 s, a rest of 0.7 s, then one | the last one suspends him (the TWIN) |
-| two at 0.1 s, then **Save** at once, 200 px away or more | saved: his Role reads as changed |
-| two at 0.1 s, then at once a letter typed, then one press | the letter in his box; the press its own |
+| two at 0.1 s, then **Save** at once, at least 24 px from the last press | saved: his Role reads as changed |
+| his sign-in name typed in LAST in the setup; two at 0.1 s, then at once a letter typed, the box read, then one press on **Suspend** | the letter in the sign-in box, read there before the last press; that press is its own and suspends him |
 
 - **RECORD:** every time in milliseconds, from the presses themselves.
 - **DISPROVED BY:** he is suspended inside a run; a button dead after a rest of 0.7 s; the **Save** or the letter lost.
 - **DECIDES:** 0.3 s, six at 0.35 s, the rest, **Save**.
 
 **C3. His own control, then a drift off it** · Saber · P and D
-- **Setup:** C1's. The question raised; the spot on the Filter's button, which stays pinned near the top (look where it stands before and after).
+- **Setup:** C1's two boxes, but NOT the very top of the list: scroll up only until Ranger's row is out of sight while the row with the search box and **Filter** is already pinned near the top. Raise the question by a name in sight. Rehearse: **Filter** must stand at the same spot before the first press and after it, or the try is void.
 - **Presses:** (a) beside the question on **Filter**, then twice more on it, quickly. (b) the first on **Filter** near its edge, then two more, each 14 px on, toward and past that edge. (c) D: the first on a name of the list that Keep editing carries off, then two quick ones there.
-- **EXPECTED:** (a) the first only closes the question; the later ones are ordinary presses on **Filter**: it opens, then shuts, or the rule of its own open panel holds the third (D4812: record which). (b) while still on **Filter** the same; past its edge, what came there is not pressed and what stood there unmoved is. (c) nothing that came is pressed.
+- **EXPECTED:** (a) the first only closes the question; the later ones are ordinary presses on **Filter**: the second opens its panel, the third shuts it. (b) a press still on **Filter** the same; a press past its edge while the panel is OPEN only shuts the panel and presses nothing (D4812); past its edge with the panel shut, what came there is not pressed and what stood there unmoved is. (c) nothing that came is pressed.
 - **RECORD:** what lay past the edge before and after.
-- **DISPROVED BY:** a name opened, a person changed, that had come under the finger; **Filter** dead to a press on it.
+- **DISPROVED BY:** a name opened, a person changed, that had come under the finger; **Filter** dead to a press on it, the third press of (a) among them.
 - **DECIDES:** a, b.
 
 **C4. Two fingers** · Saber · P's size in the installed Chrome, by its touch input
@@ -193,7 +193,7 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Outlaw 
 
 **C6. The Input window: its ✕, and another input** · Ranger on P, Saber on D
 - **Setup:** Inputs, the calendar; an input of several people opened, its Remarks typed, the window scrolled to its other end.
-- **Presses:** (a) its ✕ raises "Close it and lose them?"; a run of three, 16 px on each, on the people's pucks or the dates that come there. (b) the first press ON the window's title or Remarks box, still in sight, then two more there. (c) D: with another input asked for behind the window, "Open … and lose them?", a run of three beside it at 0.3 s.
+- **Presses:** (a) its ✕ raises "Close it and lose them?"; a run of three, 16 px on each, on the people's pucks or the dates that come there. (b) the window scrolled so that Remarks is only just out of sight; the first press ON its title box, in sight, then two more there. Rehearse: the title box must still lie under the finger after the first press, or the try is void. (c) D: with another input asked for behind the window, "Open … and lose them?", a run of three beside it at 0.3 s.
 - **EXPECTED:** (a), (c) nobody and no date picked, the words kept. (b) the second press puts the cursor in the box (D3286) and the third is an ordinary one: a letter typed lands there.
 - **DISPROVED BY:** a person or a date changed; the cursor not in the box after the second press in (b).
 - **DECIDES:** a, b, c.
