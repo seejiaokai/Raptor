@@ -41,6 +41,9 @@ open, his two changes kept, "Delete" not armed. Two presses 900 ms apart suspend
 which hold that a third tap after an answer is his own, and one in the Leave War's `dragoildeleted`. The app's tests stand; the addition went. Left: three quick presses ON "Keep editing", with "Suspend"
 come under that very spot, would press it. Filed at (45).
 
+**The final form** (commit `44b975f658`): 408 tests in 16 files passed, the five among them (runs 52888727933, 52888727796); the browser script again, the same results as above (run 52888846428,
+`D:/raptor-work/690/cj-final/`). The browser parts of the full check had passed on the first form, `users-fit.spec.ts` at both sizes among them; the full check on the final form is still to run.
+
 ## What the walk found
 
 ## What the readers found
