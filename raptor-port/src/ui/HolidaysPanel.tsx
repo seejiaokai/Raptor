@@ -472,6 +472,20 @@ export function HolidayForm({ line, year, onClose }: {
      keeps in it for a scroll bar. No message changes either */
   const form = useRef<HTMLDivElement>(null), room = useRef<HTMLDivElement>(null), fitted = useRef(() => {}), marked = useRef(() => {})
   const toTop = () => { if (room.current) room.current.scrollTop = 0; marked.current() }
+  /* THE KEYS ARE NEVER ON WHAT IS OUT OF SIGHT (the design guide, part 2). A leave period made from the wait's button leaves it saying other words, so what is said goes back to its first line;
+     the New period window, closing, gave the button the keys all the same, below what shows, and Enter opened that window again unseen (31 Dec 26). They go to Save, always in sight,
+     and Shift+Tab brings the button back with them. Asked by where the words lie, not by the mark as drawn, which follows a scroll a moment later */
+  const saveAt = useRef<HTMLButtonElement>(null)
+  const keysSeen = () => {
+    const r = room.current, on = document.activeElement
+    if (!r?.hasAttribute('data-tight') || !on || on === r || !r.contains(on)) return
+    const g = document.createRange()
+    g.selectNodeContents(on)
+    const words = g.getBoundingClientRect(), box = r.getBoundingClientRect()
+    if (words.top >= box.bottom - (markOf(r)?.tall ?? 0) - 1 || words.bottom <= box.top + 1) saveAt.current?.focus({ preventScroll: true })
+  }
+  /** the keys come to the button: asked once the browser has brought it into sight, which it does after telling us */
+  const keysCome = () => { requestAnimationFrame(keysSeen) }
   useLayoutEffect(() => {
     const f = form.current, r = room.current
     if (!f || !r || typeof ResizeObserver === 'undefined') return
@@ -516,7 +530,7 @@ export function HolidayForm({ line, year, onClose }: {
   }, [])
   /* WHAT IS SAID ANEW IS SHOWN FROM ITS FIRST LINE, before the paint: swiped down, its place kept the swipe and why Save did not save came above what shows; and the box
      may stay just as tall while more is said in it, which no observer tells (the reads of 30 Dec 26). `save` and `remove` do it too, for a refusal that has not changed */
-  useLayoutEffect(() => { fitted.current(); toTop() }, [why, outdate, savedSaid, waiting, wayOut])
+  useLayoutEffect(() => { fitted.current(); toTop(); keysSeen() }, [why, outdate, savedSaid, waiting, wayOut])
 
   /* its ✕ and Escape ask "Discard what you typed?" at two boxes changed, Cancel never (his D3413 140 A — FloatWindow's `asks`) */
   return (
@@ -584,8 +598,8 @@ export function HolidayForm({ line, year, onClose }: {
                 and a squadron switch all drop it — so the line says "only while this window stays open", never "kept here" */}
             <p className="hol-waiting" data-testid="hol-waiting" role="status">It is kept only while this window stays open, and saved by itself as soon as a leave period covers it.</p>
             {wholeYear(gap)
-              ? <button type="button" className="abtn" data-testid="hol-wait-create" onClick={createYear}>{wayOut}</button>
-              : <button type="button" className="abtn" data-testid="hol-wait-period" onClick={() => openNewPeriod(gap.from, gap.to)}>{wayOut}</button>}
+              ? <button type="button" className="abtn" data-testid="hol-wait-create" onFocus={keysCome} onClick={createYear}>{wayOut}</button>
+              : <button type="button" className="abtn" data-testid="hol-wait-period" onFocus={keysCome} onClick={() => openNewPeriod(gap.from, gap.to)}>{wayOut}</button>}
           </div>
         )}
         <MoreSaid room={room} count={marked} />
@@ -597,7 +611,7 @@ export function HolidayForm({ line, year, onClose }: {
         {line
           ? <button type="button" className="abtn" data-testid="hol-cancel" onClick={onClose}>Cancel</button>
           : <button type="button" className="abtn" data-testid="hol-save-more" onClick={() => save(true)}>Save and add another</button>}
-        <button type="button" className="abtn primary" data-testid="hol-save" onClick={() => save(false)}>Save</button>
+        <button ref={saveAt} type="button" className="abtn primary" data-testid="hol-save" onClick={() => save(false)}>Save</button>
       </div>
       </div>
       </div>
