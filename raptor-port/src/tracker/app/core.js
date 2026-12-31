@@ -6625,6 +6625,7 @@ export async function saveCrewOrder(ids) {
   await onChain(() => {
     /* at its turn: another session's, or another chart on the screen by then, and this order is not that one's */
     if (!his()) return;
+    if (c !== course || syl !== curSylId()) { trkRefused(); return; }
     asked = true;
     done = changeRoster(() => {
     /* the window hands over each man's own number, never his name (two may wear one callsign); anyone it did not

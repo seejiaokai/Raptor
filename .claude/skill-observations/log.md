@@ -3692,3 +3692,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** A walker met a lost tap in a test browser and tried to rule that browser out by giving each click its own tap's number. The browser gives every tap the number 0, so the stand-in handed 0 to every click, the loss stayed, and the report said the numbers were not the cause. They were: with a different number for each tap nothing was lost.
 **Suggested improvement:** Before a try rules a cause out, print what it really changed (here the numbers themselves) and see that they differ.
 **Principle:** A try that changed nothing proves nothing: look at the changed value before believing the result.
+
+### Observation 1690: a break test cut off by a time limit leaves the broken line in the code
+
+**Status:** OPEN
+**Date:** 1 Jan 2027
+**Session context:** chat 713, [TRK-NO-TYPED-STUDENT], proving tests by breaking one line at a time
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** seeing a test fail by breaking the code
+
+**Issue:** a throwaway script broke a line, ran the test and restored the line in a `finally`. It ran under a shell time limit and a `head`; the limit killed the script itself, so the `finally` never ran, and the broken line was committed and pushed with the next save. The size of the diff was printed and looked right; only the strengthened test, run elsewhere, showed it.
+**Suggested improvement:** break a copy, never the working code, or send breaks to the project's own runner. If the working code must be broken by hand, commit first, and after the run compare the file with that commit (`git diff --exit-code <file>`) before anything else; never put a time limit or a pipe that closes early round a script that restores.
+**Principle:** a clean-up step inside a process does not survive the process being killed; check the state from outside it.
