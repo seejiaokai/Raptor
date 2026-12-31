@@ -105,17 +105,17 @@ const scenes = {
     await s.openBar(bar, 4, 5); await s.press(s.T('event-day-2026-12-14')); await s.press(s.T('event-day-2026-12-16')); await s.quiet()
     console.log('fewer', JSON.stringify(await s.say(W.fewer)), 'window', await s.box(WIN)); await s.shot('fewer'); await done(s)
   },
-  /* with the green words: Tue 13 to Thu 15 Jan published, then made a public holiday, one bar; its middle day tapped, This day */
+  /* with the green words: Exercise, one bar on Tue 13 to Thu 15 Jan, all published; Tue 13 tapped, This day, then PH: that day is being made a holiday */
   both: async () => {
     const s = await start(true, 1)
     await s.p.evaluate(() => { const w = window; w.loadWeek('12/01/2026'); for (const di of [1, 2, 3]) { Object.assign(w.signOf(di), { cur: 'ignite', sked: 'bane', plan: 'stiff', appr: 'pump' }); w.setDayApproved(di, true) } })
-    await s.p.waitForTimeout(500); const bar = await s.make('01', '13', '15', '', true)
+    await s.p.waitForTimeout(500); const bar = await s.make('01', '13', '15', 'Exercise')
     const later = s.p.locator('button:visible', { hasText: /^Later$/ }); if (await later.count()) await s.press(later)
     await s.p.waitForTimeout(600)
     await s.p.evaluate(b => { const e = document.querySelector(`[data-testid="${b}"]`), w = e.closest('.mx-wrap'); w.scrollLeft += e.getBoundingClientRect().left - 200 }, bar); await s.p.waitForTimeout(600)
-    await s.openBar(bar, 1, 3); await s.press(s.T('event-scope-day')); await s.quiet()
-    console.log('both', JSON.stringify(await s.say(W.both, '14 Jan 26')), 'green', await s.T('event-outofdate').innerText({ timeout: 800 }).catch(() => 'none')); await s.lift(`[data-testid="${bar}"]`)
-    console.log('  day', await s.dayOf(bar, 1, 3), 'window', await s.box(WIN), 'amber', await s.box('.evloses')); await s.shot('both'); await done(s)
+    await s.openBar(bar, 0, 3); await s.press(s.T('event-scope-day')); await s.press(s.T('event-quick-0')); await s.quiet()
+    console.log('both', JSON.stringify(await s.say(W.both)), 'green', await s.T('event-outofdate').innerText({ timeout: 800 }).catch(() => 'none')); await s.lift(`[data-testid="${bar}"]`)
+    console.log('  day', await s.dayOf(bar, 0, 3), 'window', await s.box(WIN), 'amber', await s.box('.evloses')); await s.shot('both'); await done(s)
   },
 }
 let bad = 0
