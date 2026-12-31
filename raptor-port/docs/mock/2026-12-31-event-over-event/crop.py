@@ -10,7 +10,7 @@ Y = (255, 214, 74)
 
 
 def cut(src, out, box, w, pick=None, rings=None):
-    k = 3 if src[0] == 'p' else 2
+    k = 3 if os.path.basename(src)[0] == 'p' else 2
     im = Image.open(D + src + '.png').convert('RGB')
     d = ImageDraw.Draw(im)
     marks = rings if rings is not None else [B[src][i] for i in (pick if pick is not None else range(len(B[src])))]
@@ -37,4 +37,8 @@ cut('p-a27-window', 'a27-window', WHOLE, 804)
 cut('p-b27-window', 'b27-window', WHOLE, 804)
 cut('p-a28-window', 'a28-window', FOOT, 804)
 cut('p-b28-window', 'b28-window', FOOT, 804)
-cut('d-a27-window', 'a27-desk', (470, 40, 1536, 864), 1500)
+cut('d-a27-window', 'a27-desk', (486, 560, 1052, 852), 1000)
+# today's window, nothing said beside Save: the empty place marked (today.mjs, chat 706)
+NONE = [(25, 632, 300, 664)]
+cut('old/p-27-window', 'today27-window', WHOLE, 804, rings=NONE)
+cut('old/p-28-window', 'today28-window', WHOLE, 804, rings=NONE)

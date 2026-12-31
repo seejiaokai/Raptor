@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>An event saved over another, drawn</title>
-<meta name="claude:search" content="One question on the Leave War's event window: when a new event covers a day that already has one, does the new event go on the next free Event row, or does Save warn and then delete or skip. Two choices drawn, A recommended. Tap a picture to make it larger.">
+<meta name="claude:search" content="One question on the Leave War's event window: when a new event covers a day that already has one, does the new event go on a free Event row, or does the app warn and then delete or skip. Two choices drawn, A recommended. Tap a picture to make it larger.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0e1318);--ink:light-dark(#111a21,#eef3f6);--dim:light-dark(#53626d,#a3b1bb);--line:light-dark(#d5dde2,#2a353e);--blue:light-dark(#0b7fa3,#3cc4e8);--pick:light-dark(#e6f6fb,#12262e)}
@@ -38,45 +38,48 @@ dialog img{width:auto;max-width:100%;margin:68px auto 20px}
 <div class="now">
 <p><b>One question. I recommend A.</b></p>
 <ol>
-<li><a href="#q1">When a new event covers a day that already has one, what should Save do?</a><br><b>A:</b> keep both, the new one on the next free Event row.<br><b>B:</b> warn first, then delete or skip as today.</li>
+<li><a href="#q1">When a new event covers a day that already has one, what should happen when you press "Save"?</a><br><b>A:</b> keep both, the new one on a free Event row.<br><b>B:</b> warn first, then delete or skip as today.</li>
 </ol>
 <p>Answer in the chat: "A" or "B", and anything to change.</p>
 </div>
-<p class="dim">The grids are the real app. In the event windows only the amber line is drawn. The yellow boxes only show you where to look.</p>
+<p class="dim">The grids are the real app. In the event windows under A and B only the amber line is drawn. The yellow boxes only show you where to look. Tap a picture to make it larger.</p>
 
-<h2 id="q1">1. When a new event covers a day that already has one, what should Save do?</h2>
+<h2 id="q1">1. When a new event covers a day that already has one, what should happen when you press "Save"?</h2>
 <p>When it happens: now and then, when an admin adds an event of several days on the Leave War, and one of those days already has another event on the same Event row.</p>
 
 <h3 class="case">Today, example 1: an Off day is lost</h3>
-<p>Wed 16 Dec is an Off day. You tap Mon 14 Dec on the Event 1 row, add Exercise on 14 to 18 Dec as "One merged bar", and press Save.</p>
+<p>Wed 16 Dec is an Off day. You tap Mon 14 Dec on the Event 1 row, add Exercise on 14 to 18 Dec as "One merged bar", and press "Save".</p>
 <div class="grid1"><figure><button class="pic"><img src="img/before27.jpg" width="1000" height="275" alt="Phone, the Leave War grid: OFF on Wed 16 Dec on the Event 1 row"></button><figcaption><b>Before</b>The Off day is on the Event 1 row.</figcaption></figure></div>
-<div class="grid1"><figure><button class="pic"><img src="img/today27.jpg" width="1000" height="275" alt="Phone today, after Save: one Exercise bar on 14 to 18 Dec on the Event 1 row, OFF gone"></button><figcaption><b>Today, after Save</b>The Off day is gone, and nothing said so. A public holiday goes the same way, and then the crew who work that day earn no OIL for it.</figcaption></figure></div>
+<div class="win"><figure><button class="pic"><img src="img/today27-window.jpg" width="804" height="1380" alt="Phone today: the event window for Exercise, 14 to 18 Dec, One merged bar lit, nothing said beside the Save button"></button><figcaption><b>Today, before saving</b>Nothing in the window says the Off day will go.</figcaption></figure></div>
+<div class="grid1"><figure><button class="pic"><img src="img/today27.jpg" width="1000" height="275" alt="Phone today, after Save: one Exercise bar on 14 to 18 Dec on the Event 1 row, OFF gone"></button><figcaption><b>Today, after saving</b>The Off day is gone. A public holiday goes the same way, and then the crew who work that day earn no OIL for it.</figcaption></figure></div>
 
 <h3 class="case">Today, example 2: a holiday misses two days</h3>
-<p>Camp is on 16 to 17 Dec. You tap Mon 14 Dec on the Event 1 row, add PH on 14 to 18 Dec with "Repeat each day", and press Save.</p>
+<p>Camp is on 16 to 17 Dec. You tap Mon 14 Dec on the Event 1 row, add PH on 14 to 18 Dec with "Repeat each day", and press "Save".</p>
 <div class="grid1"><figure><button class="pic"><img src="img/before28.jpg" width="1000" height="275" alt="Phone, the Leave War grid: a Camp bar on 16 to 17 Dec on the Event 1 row"></button><figcaption><b>Before</b>Camp is on the Event 1 row.</figcaption></figure></div>
-<div class="grid1"><figure><button class="pic"><img src="img/today28.jpg" width="1000" height="275" alt="Phone today, after Save: PH on 14, 15 and 18 Dec, Camp still on 16 to 17 Dec"></button><figcaption><b>Today, after Save</b>PH is on 14, 15 and 18 Dec only, and nothing said so. Crew who work on 16 or 17 Dec earn no OIL for it.</figcaption></figure></div>
+<div class="win"><figure><button class="pic"><img src="img/today28-window.jpg" width="804" height="1380" alt="Phone today: the event window for PH, 14 to 18 Dec, Repeat each day lit, nothing said beside the Save button"></button><figcaption><b>Today, before saving</b>Nothing in the window says two days will be left out.</figcaption></figure></div>
+<div class="grid1"><figure><button class="pic"><img src="img/today28.jpg" width="1000" height="275" alt="Phone today, after Save: PH on 14, 15 and 18 Dec, Camp still on 16 to 17 Dec"></button><figcaption><b>Today, after saving</b>PH is on 14, 15 and 18 Dec only. Crew who work on 16 or 17 Dec earn no OIL for it.</figcaption></figure></div>
 
-<div class="opt"><h3>A. Keep both: the new event goes on the next free Event row <span class="rec">(recommended)</span></h3>
-<p>Save never deletes another event and never skips a day. An amber line above Save tells you before you press it. The Holidays form already picks a free row this way.</p>
+<div class="opt"><h3>A. Keep both: the new event goes on a free Event row <span class="rec">(recommended)</span></h3>
+<p>No other event is ever deleted and no day is skipped. An amber line above the "Save" button tells you before you press it.</p>
+<p>The event goes on the first row, from the top, that is free on all its days. The Holidays form already picks its row like that.</p>
 <h4>Example 1</h4>
-<div class="win"><figure><button class="pic"><img src="img/a27-window.jpg" width="804" height="1380" alt="Phone, drawn: the event window for Exercise, 14 to 18 Dec, an amber line above Save saying Off day is already on 16 Dec, so Save puts this event on the Event 2 row"></button><figcaption><b>A, before Save</b>The line names what is in the way and where your event will go.</figcaption></figure></div>
-<div class="grid1"><figure><button class="pic"><img src="img/a27.jpg" width="1000" height="275" alt="Phone: OFF still on 16 Dec on the Event 1 row, the Exercise bar on 14 to 18 Dec on the Event 2 row"></button><figcaption><b>A, after Save</b>The Off day stays, and Exercise is on the Event 2 row.</figcaption></figure></div>
-<div class="wide"><figure><button class="pic"><img src="img/a27-desk.jpg" width="1500" height="1159" alt="Computer, drawn: the same event window with the amber line above Save"></button><figcaption><b>A, on a computer</b>The same line, in the same place.</figcaption></figure></div>
+<div class="win"><figure><button class="pic"><img src="img/a27-window.jpg" width="804" height="1380" alt="Phone, drawn: the event window for Exercise, 14 to 18 Dec, an amber line above Save saying Off day is already on 16 Dec, so Save puts this event on the Event 2 row"></button><figcaption><b>A, before saving</b>The line names what is in the way and where your event will go.</figcaption></figure></div>
+<div class="grid1"><figure><button class="pic"><img src="img/a27.jpg" width="1000" height="275" alt="Phone: OFF still on 16 Dec on the Event 1 row, the Exercise bar on 14 to 18 Dec on the Event 2 row"></button><figcaption><b>A, after saving</b>The Off day stays, and Exercise is on the Event 2 row.</figcaption></figure></div>
+<div class="grid1"><figure><button class="pic"><img src="img/a27-desk.jpg" width="1000" height="516" alt="Computer, drawn: the foot of the same event window, with the amber line above Save"></button><figcaption><b>A, on a computer</b>The same line, in the same place.</figcaption></figure></div>
 <h4>Example 2</h4>
-<div class="foot"><figure><button class="pic"><img src="img/a28-window.jpg" width="804" height="604" alt="Phone, drawn: the foot of the event window, the amber line saying Camp is already on 16 to 17 Dec, so Save puts this event on the Event 2 row"></button><figcaption><b>A, before Save</b>The foot of the window, with the line.</figcaption></figure></div>
-<div class="grid1"><figure><button class="pic"><img src="img/a28.jpg" width="1000" height="275" alt="Phone: Camp still on 16 to 17 Dec on the Event 1 row, PH on all five days on the Event 2 row"></button><figcaption><b>A, after Save</b>Camp stays, and PH is on all five days.</figcaption></figure></div>
-<p style="margin-top:20px"><b>What it costs you:</b> to replace an event, you delete the old one first. If no Event row is free on those days, Save saves nothing and says so in red.</p>
+<div class="foot"><figure><button class="pic"><img src="img/a28-window.jpg" width="804" height="604" alt="Phone, drawn: the foot of the event window, the amber line saying Camp is already on 16 to 17 Dec, so Save puts this event on the Event 2 row"></button><figcaption><b>A, before saving</b>The foot of the window, with the line.</figcaption></figure></div>
+<div class="grid1"><figure><button class="pic"><img src="img/a28.jpg" width="1000" height="275" alt="Phone: Camp still on 16 to 17 Dec on the Event 1 row, PH on all five days on the Event 2 row"></button><figcaption><b>A, after saving</b>Camp stays, and PH is on all five days.</figcaption></figure></div>
+<p style="margin-top:20px"><b>What it costs you:</b> to replace an event, you delete the old one first. If no Event row is free on those days, nothing is saved, and red words say so.</p>
 </div>
 
 <div class="opt"><h3>B. Warn first, then delete or skip as today</h3>
-<p>Save does what it does today, but an amber line tells you before you press it.</p>
+<p>The same happens as today, but an amber line tells you before you press "Save".</p>
 <h4>Example 1</h4>
-<div class="win"><figure><button class="pic"><img src="img/b27-window.jpg" width="804" height="1380" alt="Phone, drawn: the event window for Exercise, an amber line above Save saying Save deletes Off day on 16 Dec"></button><figcaption><b>B, before Save</b>The line says what Save deletes.</figcaption></figure></div>
-<div class="grid1"><figure><button class="pic"><img src="img/today27.jpg" width="1000" height="275" alt="Phone, after Save: one Exercise bar on 14 to 18 Dec, OFF gone"></button><figcaption><b>B, after Save</b>The Off day is gone, as today.</figcaption></figure></div>
+<div class="win"><figure><button class="pic"><img src="img/b27-window.jpg" width="804" height="1380" alt="Phone, drawn: the event window for Exercise, an amber line above Save saying Save deletes Off day on 16 Dec"></button><figcaption><b>B, before saving</b>The line says what will be deleted.</figcaption></figure></div>
+<div class="grid1"><figure><button class="pic"><img src="img/today27.jpg" width="1000" height="275" alt="Phone, after Save: one Exercise bar on 14 to 18 Dec, OFF gone"></button><figcaption><b>B, after saving</b>The Off day is gone, as today.</figcaption></figure></div>
 <h4>Example 2</h4>
-<div class="foot"><figure><button class="pic"><img src="img/b28-window.jpg" width="804" height="604" alt="Phone, drawn: the foot of the event window, the amber line saying Save leaves this event off 16 to 17 Dec, because Camp is already there"></button><figcaption><b>B, before Save</b>The line says which days Save leaves out.</figcaption></figure></div>
-<div class="grid1"><figure><button class="pic"><img src="img/today28.jpg" width="1000" height="275" alt="Phone, after Save: PH on 14, 15 and 18 Dec, Camp on 16 to 17 Dec"></button><figcaption><b>B, after Save</b>PH is still missing on 16 and 17 Dec, as today.</figcaption></figure></div>
+<div class="foot"><figure><button class="pic"><img src="img/b28-window.jpg" width="804" height="604" alt="Phone, drawn: the foot of the event window, the amber line saying Save leaves this event off 16 to 17 Dec, because Camp is already there"></button><figcaption><b>B, before saving</b>The line says which days will be left out.</figcaption></figure></div>
+<div class="grid1"><figure><button class="pic"><img src="img/today28.jpg" width="1000" height="275" alt="Phone, after Save: PH on 14, 15 and 18 Dec, Camp on 16 to 17 Dec"></button><figcaption><b>B, after saving</b>PH is still missing on 16 and 17 Dec, as today.</figcaption></figure></div>
 <p style="margin-top:20px"><b>What it costs you:</b> if you miss the line, the Off day is lost. To get PH on all five days, you add it again on another Event row.</p>
 </div>
 
@@ -85,15 +88,18 @@ dialog img{width:auto;max-width:100%;margin:68px auto 20px}
 <ul class="rest">
 <li><b>"Repeat each day" over an event of one day</b> writes over it today, with no word. A and B treat it as in example 1.</li>
 <li><b>An event's own days are never in its way.</b> Rename an event, or turn a repeated one into one merged bar, and it stays on its row.</li>
+<li><b>The same event already on a day</b> is not in the way either. Add PH over a day that is already PH on that row, and there is still one PH on that day.</li>
 <li><b>With A, an event you make longer can move.</b> If its new days meet another event, the line ends "…so Save moves this event to the Event 2 row."</li>
 <li><b>With A, two events in the way are both named:</b> "“Off day” is already on 15 Dec and “PH” on 17 Dec, so…" From three on it reads "Other events are already on 4 of these days, so…"</li>
-<li><b>One merged bar over another</b> is refused at Save today. With A it goes to a free row like the rest. With B it is still refused.</li>
+<li><b>One merged bar over another</b> is refused today when you press "Save". With A it goes to a free row like the rest. With B it is still refused.</li>
 <li><b>With A, when no row is free,</b> the red words are the ones the app has today: "Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again."</li>
+<li><b>Six Event rows is the most there can be.</b> If all six are used on those days, the red words will tell you to delete an event or pick other dates, because no row can be added. The Holidays form will say the same.</li>
+<li><b>On a phone the amber line can cover the days you picked</b> until you swipe the calendar up, as the green words can today.</li>
 <li><b>"Move…" can delete an event too:</b> a merged bar moved onto an event of one day wipes it today. With A or B the move is refused, in the words the app has for this: "Those days already carry an event on this line."</li>
 <li><b>An Off day and a public holiday on the same date</b> count as a public holiday, whichever row each is on, as today.</li>
-<li><b>One Undo</b> takes the whole Save back, as today.</li>
-<li><b>The green words about published days</b> name the days Save really writes. They stand under the amber line.</li>
-<li><b>The Holidays form</b> does not change.</li>
+<li><b>One Undo</b> takes all of it back, as today.</li>
+<li><b>The green words about published days</b> name only the days that are really saved. They stand under the amber line.</li>
+<li><b>The Holidays form</b> does not change in any other way.</li>
 <li><b>The window is drawn as it is today.</b> The look you approved on 31 Dec comes later, with its own job, and will carry this line too.</li>
 </ul>
 </main>
@@ -109,10 +115,10 @@ big.addEventListener('click', e => { if (e.target === big) big.close() })
 }</script>
 <!--
 D4747, D4740, D638, D1259, D1500, D2404, D754, D634, D645: follows
-D1625, D2439, D2920, D3121, D4029, D853, D1237, D1363, D2164, D1222, D3165: follows
+D1625, D2439, D2920, D3121, D4029, D853, D1237, D1363, D2164, D1222, D3165, D2185: follows
 D4920, D4921, D4922, D4750, D4751: differs: The window is drawn as it is today
 D2195, D4742, D4744, D4830, D4831, D4832, D671, D652, D1155, D1512: does not touch this
-D2184, D844, D4824, D4765: does not touch this
-Gone through for f45bfaec: first version
+D2184, D844, D4824, D4765, D4276, D4812, D4741, D4240, D4360: does not touch this
+Gone through for 0e98b158: the first check's points: the button never written as a doer, today's window shown in both examples, the computer picture cut to the foot, a free row from the top, the line covering the days picked said; new, the same event on a day, and six rows full
 -->
 </body></html>
