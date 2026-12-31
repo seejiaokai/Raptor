@@ -3536,3 +3536,42 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The list of guides to change was made by searching for the old rule's number. Two guides that never cite it ordered the opposite in their own words ("the smallest change", "test fails? fix the code"), and a third keeps a ledger whose marks could not say where a chat stood inside the new step. The search found none of the three. The readers did, by walking four cases through the guides.
 **Suggested improvement:** Before writing, search for what the new rule forbids, in ordinary words, beside the old rule's number. Then follow one case from start to end through every guide, and at each step ask what a chat that has lost its memory would do from the written record alone.
 **Principle:** A rule's opponents seldom cite it; look for the behaviour it forbids as well as for its name.
+
+### Observation 1673: A test stand-in that remembers more than the browser hid the fault
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** The Leave War's Approvals, the shorter wait after one decision (chat 666)
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** Writing the failing test, choosing the stand-in
+
+**Issue:** A fake animation kept its start time after cancel(); a real one forgets it at once. The fault was exactly that forgetting, so every test on the fake stayed green while the app let a stray press decide. A second one: a WebKit case pressed 5 ms too early was refused by another rule, so it passed with the thing it named taken out. Two blind readers saw that; the green run did not.
+**Suggested improvement:** Before trusting a stand-in, ask the real thing the same questions in a real browser at each point of its life (asked for, begun, cancelled, over) and copy the answers. For each refusal a test expects, take out the one rule it names and see it fail.
+**Principle:** A stand-in is a claim about the real thing; a refusal proves only that something refused.
+
+### Observation 1674: The second failed fix ended when the next designer had not seen the first two, and the checker wrote the failures down first
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** The Leave War's Approvals, the shorter wait after one decision (chat 666)
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** A fix that fails twice
+
+**Issue:** Two cures of one timing fault each fell to a rarer order of the same events. The third came from a fresh designer working alone; another fresh reader first wrote 18 ways a cure could fail, before seeing it, then judged against that list and found a second road to the fault that nobody had pressed, already closed by the design.
+**Suggested improvement:** After a second failure: one fresh designer with the evidence but not the earlier designs, and a checker whose list of failures is written before the design is opened. Accept only with each line of that list met by a test that was run, or named as left.
+**Principle:** A list of ways to fail written before the answer is seen judges the answer; one written after it defends it.
+
+### Observation 1675: A fact told from a note hours old
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** The Leave War's Approvals, the shorter wait after one decision (chat 666)
+**Skill:** verification-before-completion
+**Type:** internal
+**Phase/Area:** What is told to him
+
+**Issue:** He was told that another chat was waiting on this one. The note was five hours old; that chat had moved on. He had to ask "Why didn't u check? I have to ask u".
+**Suggested improvement:** Any sentence about what another chat, a branch, a run or the live app is doing now is checked in the same turn it is said, and never taken from a handoff or a running note.
+**Principle:** A note says what was true when it was written; a report says what is true now.
