@@ -1154,9 +1154,9 @@ describe('one by one: after one line\'s Approve or Refuse the lines that move up
     })
     it('9: a slide counted from its asking once the page is free (WebKit): a tap ignored while it was pending makes no wait longer', () => {
       open(); go(1000); const animate = HTMLElement.prototype.animate, began = t
-      HTMLElement.prototype.animate = function () { const asked = t; return { get pending() { return t < began + 350 }, get startTime() { return t < began + 350 ? null : 100_000 + asked }, cancel() {} } as unknown as Animation }
+      HTMLElement.prototype.animate = function () { const asked = t; return { get pending() { return t < began + 380 }, get startTime() { return t < began + 380 ? null : 100_000 + asked }, cancel() {} } as unknown as Animation }
       try {
-        const p = press(top('approve'), { held: 40 }); p.next(345); press(top('approve')); expect(lines(), 'pending').toHaveLength(2)
+        const p = press(top('approve'), { held: 40 }); p.next(360); press(top('approve')); expect(lines(), 'pending, and past the 0.35 s').toHaveLength(2)
         p.next(400); press(top('approve')); expect(lines()).toHaveLength(1)
       } finally { HTMLElement.prototype.animate = animate }
     })

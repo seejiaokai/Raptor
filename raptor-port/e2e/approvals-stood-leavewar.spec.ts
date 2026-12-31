@@ -239,7 +239,7 @@ for (const [name, key, when, his] of [['Shift between them', 'Shift', 'between',
 /** presses at one spot, a thumb's, the clicks of a PC's mouse counted as a quick run; or each at a spot of its own */
 const run = (page: Page, where: Spot | Spot[], times: number[], held = 90) =>
   timedPresses(page, isPhone(), times.map((at, i) => ({ p: Array.isArray(where) ? where[i]! : where, at, held, n: Array.isArray(where) ? 1 : i + 1 })))
-/** WHICH WAY EACH OF THESE LINES IS SAVED, read from what the browser keeps: its request, waiting or refused; or, the request gone, the approved leave itself, filed for that man on that day */
+/** WHICH WAY EACH OF THESE LINES IS SAVED, read from what the browser keeps: its request, waiting or refused; or, the request gone, the approved leave itself, filed for that man on that day; both at once is said */
 async function ways(page: Page, of: string[]): Promise<string[]> {
   await saved(page)
   return page.evaluate(of => {
@@ -248,7 +248,8 @@ async function ways(page: Page, of: string[]): Promise<string[]> {
     return of.map(l => {
       const [, who, rest] = /^appr-line-(\S+) (.*)$/.exec(l)!, [, day, mon] = /(\d+)(?: ([A-Z][a-z]{2}))?/.exec(rest!)!, m = mon ?? /\d ([A-Z][a-z]{2})/.exec(rest!)![1]!
       const bid = bids.find(b => b.kind === 'request' && b.pid === who && b.date === `2026-${String(MON.indexOf(m) + 1).padStart(2, '0')}-${day!.padStart(2, '0')}`)
-      return bid ? bid.state : leave.some(i => i.lw && i.yr === 2026 && i.date === `${m} ${Number(day)}` && i.people?.some((p: { p: string }) => p.p === who)) ? 'approved' : 'NEITHER'
+      const filed = leave.some(i => i.lw && i.yr === 2026 && i.date === `${m} ${Number(day)}` && i.people?.some((p: { p: string }) => p.p === who))
+      return bid ? bid.state + (filed ? ' AND APPROVED' : '') : filed ? 'approved' : 'NEITHER'
     })
   }, of)
 }
