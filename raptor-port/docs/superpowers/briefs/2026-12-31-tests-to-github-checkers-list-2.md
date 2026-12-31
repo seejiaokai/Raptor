@@ -107,3 +107,67 @@ FIND 4 | NOT THE APP | the design page, §4: two gaps not told, the outward shor
 # What came of it (the host, 31 Dec 26)
 
 The host had wrongly told the Opus it might accept with exact mendings of its own. The plan check held the page: the Opus may accept or refuse, never put its own in the design's place (D4871). So the judgement above counts as a REFUSAL, its runs as the evidence: they went to the same Astra once, without the Opus's code, and Astra amends its own text.
+
+# Its judgement of Astra's own amended text, on runs (31 Dec 26)
+
+ACCEPT
+
+Nothing I ran breaks A, B, C, E, F or G, turns a standing test red, or refuses or loses ordinary work. All runs used the trial build as remade from the page. GitHub was faked, except that two dry runs read its real list of branches.
+
+**The points I refused on, run again**
+- **Another worktree makes a branch from `origin/main`, runs `push -u`, `worktree add` or `git config`**, during the snapshot and during the tests: every send PASSED and its public branch was deleted. This was run from a main folder and from a worktree. With `push -u` and a machine that never ends, the machine is stopped, the branch deleted and the way back given.
+- **The red standing test** is green. The sender's tests whole: 123 of 123. Door tests: 45 of 47; the same two need the real vitest, which the build lacks.
+- **The words** name both folders, with no command.
+- **The way back** is held by a real (not dry) run, N12, which fails when the safeguard is taken out.
+
+**Can an ordinary act now stop the delete?** I found none. Also tried: `gc`, `worktree prune`, `repair` and `remove`; and, in the sender's own checkout, a commit, a branch switch, a merge, a stash, an editor saving, an install, `raptor-port` renamed, `src` remade. All PASSED, all branches deleted. With `raptor-port` renamed, today's sender leaves the branch public; this design does not. Removing the sender's own worktree during a send leaves the branch in both. The page says so.
+
+**The new climb: ordinary sends**
+- From 314 real folders (157 worktrees on this PC, each also from its `raptor-port`): all let go, as today. None is reached through a link.
+- On throwaway folders these are the same as today: a linked temp folder, a `node_modules` junction, a subst drive, the short 8.3 name, a `\\?\` path, capitals, a shortcut to a shortcut, no project at all. A network spelling is refused by both. A mapped network drive was not tried.
+- A Bash path never reaches it: node is handed `D:\…`.
+
+**What it newly refuses that today lets go; none is ordinary:**
+1. The chat's checkout opened through a shortcut standing inside a helper's copy.
+2. A shortcut from copy A into copy B, with B named.
+3. A folder deleted under the shell, or a shortcut to nothing: NO RESULT. My own condition asked for this.
+
+**Real folders, dry run:** from the chat's checkout and from a real recipe copy, today's sender and the design build the same tree. Times: 18.6 s and 20.0 s; 17.8 s and 10.4 s. One check costs about 1 ms.
+
+| | Met | Run |
+|---|---|---|
+| A same folder | Yes | Another copy of the same chat, a copy remade in place, a new `.git`: refused. A note or a commit in the copy: goes |
+| B no way back | Yes | N12, and its safeguard taken out |
+| C printed lines | Yes | `$` in either name gives words naming both folders; a host shortcut prints the real folder, in the sender and at the door |
+| D climb | Yes | Caught in both directions; the table of folders above |
+| E own send | Yes | Nine ordinary states give the same tree as today; the "round 7" folder case is refused |
+| F silence | Yes | Ten questions silenced: NO RESULT. "Never fetched", "not here" and "not pushed" stay WRONG COMMAND |
+| G `unitTarget` | Yes | Right under a real `git rebase --exec` (today: null). Silent git: null, no crash; now told in section 4 |
+| H safeguards | Yes, but three | 17 taken out, 14 noticed, among them all but one of those I had found unheld |
+| I standing tests | Yes | 123 of 123, none changed |
+| J small | Yes | One judge, one look, no lock, no new file |
+| K after the build | To do | Linux, a real send, the two vitest tests, the rest of the door's tests |
+
+**For the builder and the readers to know (none stops this)**
+- Three safeguards no test notices alone:
+  - the folder itself being watched (its `raptor-port` and `.git` are watched beside it);
+  - the ignore list's own status check (`gitAnswer` catches it first; N13's title says "independently", which is not so);
+  - the look at the repository before each later call (with it gone, all else still holds).
+- No test holds the door with silent git; my probe showed it.
+- For newly refused case 1 the words say "typed in a helper's copy… Add --copy A". Followed blindly, that tests the copy, not the checkout; the last line would name the copy.
+- After the snapshot, a vanished repository is still told as "changed while it was read. Send again", though the push has happened.
+- Section 4 says the cost of the checks is not measured. It is now: about 1 ms a check, 0.2 to 0.3 s for the whole question.
+
+**Still open, to tell the owner**
+- If git does not answer while tests are booked, a group runs on his PC, with the PC to itself, instead of being sent.
+- Replacing a copy, or changing its settings, while the snapshot is made (10 to 20 seconds) ends in "send again".
+- If the sender's own checkout is removed before the send ends, its public branch may stay, as today; a later send clears one over an hour old.
+- A helper whose shell starts in its chat's folder, or whose copy is a worktree of the same git, is still not caught. He was told this before.
+- It is a check against mistakes, not a lock.
+
+**Not checked:** Linux; a real push; the two vitest tests; door tests outside the names you gave; a mapped network drive.
+
+My probes and results are in `D:/raptor-work/682/checker8` (`p3.mjs` to `p6.mjs`, `mut3.txt`, `whole-send2.txt`, `door2.txt`). I changed no checkout file.
+
+FIND 1 | NOT THE APP | raptor-port/scripts/ci/tests-send.test.mjs (as designed): three safeguards that no test notices alone
+FIND 2 | NOT THE APP | raptor-port/scripts/pc-door.test.mjs: no test holds the door with silent git
