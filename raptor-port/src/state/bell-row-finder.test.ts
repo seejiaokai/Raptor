@@ -147,4 +147,12 @@ describe('the finder asks the squadron whose week is worked out', () => {
     expect(CURWEEK).toBe(HOME)
     expect(rows(unsavedWeek(`u142@${AUG}`).days, r)).toEqual([5])
   })
+  it('the demo’s own second week, whose days are written without a year, saved and unreadable: still an unknown with 2027 on screen', () => {
+    const week = '20/07/2026'
+    expect(commitInput(null, draft({ type: 'Duty', title: 'Gate', start: '2026-07-24', end: '2026-07-27', sTime: '14:00', eTime: '15:00' }), [TALLY])).toBe(true)
+    const r = the('Gate')
+    stashPut(week, '{bad')
+    try { for (const from of [HOME, JAN]) { loadWeek(from); expect(rowElsewhere(r.iid, r), from).toBe('unreadable') } }
+    finally { stashDrop(week) }
+  })
 })
