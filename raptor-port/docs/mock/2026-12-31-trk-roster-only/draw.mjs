@@ -149,7 +149,7 @@ async function one(sz) {
     note('emptyToday', await text('#dlgMsg'))
     await dress({ marks: [['#dlgInput', '7', 'above']] })
     await shot('empty-today', '#dlgModal'); await undress()
-    await dress({ hides: ['.dlg-date', '#dlgInput', '#dlgCancel'], words: [['#dlgMsg', W_EMPTY]], marks: [['#dlgMsg', '8', 'above']] })
+    await dress({ hides: ['.dlg-date', '#dlgInput', '#dlgCancel', '.c-students .ren'], words: [['#dlgMsg', W_EMPTY]], marks: [['#dlgMsg', '8', 'above']] })
     await shot('empty-new', '#dlgModal'); await undress()
     await hit(s, '#dlgCancel', 300)
   } catch (e) {
