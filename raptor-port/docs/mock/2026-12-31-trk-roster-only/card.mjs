@@ -1,20 +1,25 @@
 // The Students card with each man's CAT (his ask, 31 Dec 26, on the picture of part 3): drawn on the running app.
 //   now  the card as part 3 draws it (no pencils)      A  the same card, his puck in place of the dot and name
 //   B    one line a student: a small ball with his slice lit, his puck, the ✕; the big ball gone
-// The puck is the app's own (window.puck, ui/html.ts), never a copy by eye. Run as draw.mjs (lib.mjs says how).
+// On a phone A's pills stand two to a row (his ask, 31 Dec 26): two equal columns, less spare room inside each pill, every puck one width.
+// TRK_N students (6), TRK_W the phone's width (402): the pictures then end in -<N> or -<N>-<W>. The puck is the app's own (window.puck, ui/html.ts), never a copy by eye. Run as draw.mjs (lib.mjs says how).
 import { world, vis, hit, go, sleep, OUT, finishWalk } from './lib.mjs'
 
 const CSS = `.toast, .toasts, #toast, #toastEl { display: none !important; }
 .mk-tag { position: fixed; z-index: 2147483647; background: #ff2d95; color: #fff; font: 700 11px/16px system-ui, sans-serif; padding: 0 6px; border-radius: 8px; white-space: nowrap; }
 .mk-cover { position: fixed; z-index: 2147483646; background: #0d1014; }
 .mk-new .puck { flex: none; }
+.mk-two { display: grid !important; grid-template-columns: 1fr 1fr; } .mk-two .chip { padding: 2px 4px !important; gap: 4px !important; min-width: 0; }
+.mk-two .puck { flex: 1 1 0 !important; min-width: 0; width: auto !important; max-width: none !important; } .mk-two .chip b { min-width: var(--n); text-align: center; }
 .mk-list { display: grid; gap: 4px 14px; margin-top: 2px; }
 .mk-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .mk-row svg.mk-ring { width: 22px; height: 22px; flex: none; }
 .mk-row .x { padding: 0 2px; color: var(--muted) !important; } .mk-row .x svg { width: 11px !important; height: 11px !important; vertical-align: -1px; }`
 
+const N = +(process.env.TRK_N || 6), W = +(process.env.TRK_W || 402), END = (N === 6 ? '' : '-' + N) + (W === 402 ? '' : '-' + W)
 async function one(sz) {
   const s = await world(sz), { page } = s, out = {}
+  if (s.phone && W !== 402) await page.setViewportSize({ width: W, height: 874 })
   await page.addStyleTag({ content: CSS })
   const setVal = (q, v) => page.evaluate(([q, v]) => {
     const e = document.querySelector(q)
@@ -36,6 +41,7 @@ async function one(sz) {
     const active = card.closest('#page-tracker').querySelector('#activeSel').selectedOptions[0].text
     if (way === 'A') {
       const box = chips.cloneNode(false); box.classList.add('mk-new')
+      if (card.getBoundingClientRect().width <= 260) { box.classList.add('mk-two'); box.style.setProperty('--n', men.length > 9 ? '2ch' : '1ch') }
       men.forEach((m, i) => {
         const c = document.createElement('span'); c.className = 'chip'
         c.innerHTML = `<b>${i + 1}</b> ${window.puck(m.id, false, true, false)} `; c.append(m.x); box.append(c)
@@ -60,7 +66,9 @@ async function one(sz) {
     }
     const p = card.querySelector('.mk-new .puck')
     const cross = [...card.querySelectorAll('.x svg')].filter(seen)[0].getBoundingClientRect().width.toFixed(1)
-    return { active, cross, h: Math.round(card.getBoundingClientRect().height), w: Math.round(card.getBoundingClientRect().width), puck: p ? `${Math.round(p.getBoundingClientRect().width)}x${Math.round(p.getBoundingClientRect().height)} ${getComputedStyle(p).backgroundColor}` : '', spill: card.scrollWidth - card.clientWidth }
+    const cut = [...card.querySelectorAll('.mk-new .puck .nm')].filter(n => n.scrollWidth > n.clientWidth).map(n => n.textContent)
+    const rows = new Set([...card.querySelectorAll('.mk-new .puck')].map(q => Math.round(q.getBoundingClientRect().top))).size, wide = [...new Set([...card.querySelectorAll('.mk-new .puck')].map(q => q.getBoundingClientRect().width.toFixed(1)))].join('/')
+    return { active, cross, rows, wide, cut: cut.join(), h: Math.round(card.getBoundingClientRect().height), w: Math.round(card.getBoundingClientRect().width), puck: p ? `${Math.round(p.getBoundingClientRect().width)}x${Math.round(p.getBoundingClientRect().height)} ${getComputedStyle(p).backgroundColor}` : '', spill: card.scrollWidth - card.clientWidth }
   }, way)
   const clear = () => page.evaluate(() => {
     document.querySelectorAll('.mk-new, .mk-tag, .mk-cover').forEach(e => e.remove())
@@ -81,17 +89,17 @@ async function one(sz) {
     await hit(s, '#courseMenuBtn'); await hit(s, '#addCourse')
     await setVal('#dlgInput', '27ABSG'); await hit(s, '#dlgOk', 1500)
     if (s.phone) await hit(s, '#page-tracker [data-view="info"]', 700)
-    for (let i = 0; i < 6; i++) { await hit(s, '#addStu', 450); await hit(s, vis(s, '#dlgList .dlg-item').nth(i), 600) }
+    for (let i = 0; i < N; i++) { await hit(s, '#addStu', 450); await hit(s, vis(s, '#dlgList .dlg-item').nth(i), 600) }
     if (!s.phone) await page.mouse.move(900, 700)
     for (const [way, words] of [['now', 'Now: names only'], ['A', 'A: pucks, ball stays'], ['B', 'B: names once']]) {
       out[way] = await draw(way)
       await sleep(150)
       if (way === 'B' && !s.phone) {
         const r = await vis(s, '.c-students').first().boundingBox()
-        await page.screenshot({ path: `${OUT}/card-B-chart.png`, clip: { x: 330, y: 108, width: 1536 - 330, height: Math.max(420, r.height + 60) } })
+        await page.screenshot({ path: `${OUT}/card-B-chart${END}.png`, clip: { x: 330, y: 108, width: 1536 - 330, height: Math.max(420, r.height + 60) } })
       }
       const clip = await label(words)
-      await page.screenshot({ path: `${OUT}/card-${way}-${sz}.png`, clip })
+      await page.screenshot({ path: `${OUT}/card-${way}-${sz}${END}.png`, clip })
       await clear()
     }
   } catch (e) { out.FAILED = e.message.slice(0, 300); process.exitCode = 1; await page.screenshot({ path: `${OUT}/FAILED-${sz}.png` }) }
