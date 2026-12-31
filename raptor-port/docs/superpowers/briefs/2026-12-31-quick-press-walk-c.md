@@ -169,7 +169,7 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Outlaw 
 
 **C3. His own control, then a drift off it** · Saber · P and D
 - **Setup:** C1's two boxes, but NOT the very top of the list: scroll up only until Ranger's row is out of sight while the row with the search box and **Filter** is already pinned near the top. Raise the question by a name in sight. Rehearse: **Filter** must stand at the same spot before the first press and after it, or the try is void.
-- **Presses:** (a) beside the question on **Filter**, then twice more on it, quickly. (b) the first on **Filter** near its edge, then two more, each 14 px on, toward and past that edge. (c) D: the first on a name of the list that Keep editing carries off, then two quick ones there.
+- **Presses:** (a) beside the question on **Filter**, then twice more on it, quickly. (b) the first on **Filter** near its left or right edge, then two more, each 14 px on, sideways, toward and past that edge (never past its foot: the panel opens there). (c) D: the first on a name of the list that Keep editing carries off, then two quick ones there.
 - **EXPECTED:** (a) the first only closes the question; the later ones are ordinary presses on **Filter**: the second opens its panel, the third shuts it. (b) a press still on **Filter** the same; a press past its edge while the panel is OPEN only shuts the panel and presses nothing (D4812); past its edge with the panel shut, what came there is not pressed and what stood there unmoved is. (c) nothing that came is pressed.
 - **RECORD:** what lay past the edge before and after.
 - **DISPROVED BY:** a name opened, a person changed, that had come under the finger; **Filter** dead to a press on it, the third press of (a) among them.
