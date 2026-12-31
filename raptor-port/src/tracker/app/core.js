@@ -1771,11 +1771,12 @@ const kLinks = 'v3:links';   /* legacy record, read by migrateIds only */
 export function labelOf(e) { const p = e && personFor(e.pid); return p ? p.cs.toUpperCase() : (e ? e.name : ''); }
 const entryOf = id => roster.find(x => x.id === id);
 export function nameOf(id) { return labelOf(entryOf(id)); }
-/* "archived" or "deleted" where he is gone from the app, else nothing (D4610, D4611) */
+/* "archived" or "deleted" where he is gone from the app, else nothing. His name is then grey wherever it is drawn (D4960);
+   fullName, the word after it, is for what cannot be drawn grey: the crew box's open list, a question, a hover, Undo */
 export function goneWord(id) { const e = entryOf(id), p = e && personFor(e.pid); return p ? (p.deleted ? 'deleted' : p.archived ? 'archived' : '') : ''; }
 export function fullName(id) { const w = goneWord(id); return nameOf(id) + (w ? ' · ' + w : ''); }
-/* the same for what is built as a string: the word a grey part of its own, as components/Who.jsx draws it */
-const fullNameHtml = id => { const w = goneWord(id); return escapeId(nameOf(id)) + (w ? '<span class="gonew"> · ' + w + '</span>' : ''); };
+/* his name for what is built as a string, grey as components/Who.jsx draws it */
+const nameHtml = id => (goneWord(id) ? '<span class="gonenm">' + escapeId(nameOf(id)) + '</span>' : escapeId(nameOf(id)));
 export function puckOf(id) { return puckFor(pidOf(id)); }   /* the app's own puck of him, or '' (D4901) */
 export function pidOf(id) { const r = roster.find(x => x.id === id); return (r && r.pid) || null; }
 /* The app's person a student on the CURRENT course is, or null —
@@ -2919,8 +2920,8 @@ export function markHtml(s, id) {
   const fd = failDates(s, id);
   if (!gl && !fd.length) return '';
   const rows = [];
-  if (gl) rows.push('<b>' + fullNameHtml(s) + ':</b> ' + gl + (DONE.has(g) && doneDate(s, id) ? ' on ' + fmt(parseD(doneDate(s, id))) : ''));
-  if (fd.length) rows.push('<b>Failed' + (gl ? '' : ' (' + fullNameHtml(s) + ')') + ':</b> ' + fd.map((d, i) => escapeId(failLabel(id, i)) + ' ' + (d ? fmt(parseD(d)) : 'date not recorded')).join(' · '));
+  if (gl) rows.push('<b>' + nameHtml(s) + ':</b> ' + gl + (DONE.has(g) && doneDate(s, id) ? ' on ' + fmt(parseD(doneDate(s, id))) : ''));
+  if (fd.length) rows.push('<b>Failed' + (gl ? '' : ' (' + nameHtml(s) + ')') + ':</b> ' + fd.map((d, i) => escapeId(failLabel(id, i)) + ' ' + (d ? fmt(parseD(d)) : 'date not recorded')).join(' · '));
   return '<div class="mkrec">' + rows.join('<br>') + '</div>';
 }
 /* Escapes for both text and attribute contexts: the result is interpolated into
@@ -5566,10 +5567,10 @@ export function renderKeyBall() {
     const x = cx + lr * Math.cos(mid), y = cy + lr * Math.sin(mid);
     const anchor = Math.cos(mid) > 0.3 ? 'start' : Math.cos(mid) < -0.3 ? 'end' : 'middle';
     const nm = labelOf(r), fs = keyFont(nm, anchor, x, on ? 21 : 19, on ? 800 : 700);
-    /* an archived or deleted man's word, small under his name as drawn (3a, 3b); at the ring's top the name rises to make room */
-    const gone = r ? goneWord(r.id) : '', top = !!gone && y < 33, at = y + (top ? -6 : 7);
-    if (gone) labels += `<text x="${x.toFixed(0)}" y="${(at + 13).toFixed(0)}" text-anchor="${anchor}" font-size="12" font-weight="500" style="fill:var(--muted)">${gone}</text>`;
-    labels += `<text x="${x.toFixed(0)}" y="${at.toFixed(0)}" text-anchor="${anchor}" font-size="${fs.size}"${fs.squeeze ? ` textLength="${fs.squeeze}" lengthAdjust="spacingAndGlyphs"` : ''} font-weight="${on ? 800 : 700}" fill="${on ? PAL.accent : PAL.ink}">${escapeId(nm)}</text>`;
+    /* an archived or deleted man's name is grey, but the picked man's keeps its blue; at the ring's top it stands a little
+       higher, clear of the two beside it (D4960, as drawn) */
+    const gone = !!r && !!goneWord(r.id), at = y + (gone && y < 33 ? -6 : 7);
+    labels += `<text x="${x.toFixed(0)}" y="${at.toFixed(0)}" text-anchor="${anchor}" font-size="${fs.size}"${fs.squeeze ? ` textLength="${fs.squeeze}" lengthAdjust="spacingAndGlyphs"` : ''} font-weight="${on ? 800 : 700}" fill="${on ? PAL.accent : PAL.ink}"${gone && !on ? ' style="fill:var(--muted)"' : ''}>${escapeId(nm)}</text>`;
   }
   /* Wide and short: the names run out to either side, so the box wants the shape
      of a name, not of a circle. The centre names the COURSE: `course` has been
@@ -6035,7 +6036,7 @@ export function showFailBubble(s, id, i, el, kept) {
   const nm = infoFor(id).name;
   const html = `<div class="dbId">${escapeId(failLabel(id, i))}</div>` +
     (nm ? `<div style="font-weight:600;margin-bottom:3px">${escapeId(nm)}</div>` : '') +
-    `<b>${fullNameHtml(s)}:</b> ${ORD(i + 1)} failure of ${fd.length} on ${escapeId(id)}<br>` +
+    `<b>${nameHtml(s)}:</b> ${ORD(i + 1)} failure of ${fd.length} on ${escapeId(id)}<br>` +
     `<b>Failed on:</b> ${fd[i] ? fmt(parseD(fd[i])) : 'date not recorded'}`;
   showDetailBubble(id, el, html, kept);
 }

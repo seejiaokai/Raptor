@@ -220,10 +220,10 @@ it('Z34 picked in + Add, and his session ends before his turn comes: he is added
 it('Z35 picked again on the chart he is already on: he is the one on screen, once, his list and pace as they were', async () => {
   const c = await course(), y = C.curSylId(); await pick(A); await grade(his(A), 'dco'); await pick(B); const was = await list(c, y), pace = JSON.stringify(C.paceOf(his(A))); await pick(A); expect(C.active).toBe(his(A)); expect(await list(c, y)).toEqual(was); expect(has(A)).toBe('dco'); expect(JSON.stringify(C.paceOf(his(A)))).toBe(pace)
 })
-it('Z36 Crew order with an archived man: the window says so beside his name, and A–Z goes by the callsign alone, two alike keeping their places', async () => {
+it('Z36 Crew order with an archived man: his name is grey, no word after it (D4960), and A–Z goes by the callsign alone, two alike keeping their places', async () => {
   await course(); for (const p of [A, B, M, N]) await pick(p); await archive(A); await callsign({ [M]: 'Raven', [N]: 'Raven B' }); const [a, b, m, n] = [his(A), his(B), his(M), his(N)]
-  C.openOrdCrew(); const w = render(createElement(OrdModal as any)); const names = () => [...document.querySelectorAll('#ordList .onm')].map(x => x.textContent)
-  expect(names()).toEqual(['RAVEN · archived', 'MERLIN', 'RAVEN', 'RAVEN B']); fireEvent.click(document.querySelector('#ordAlpha')!); expect(names()).toEqual(['MERLIN', 'RAVEN · archived', 'RAVEN', 'RAVEN B'])
+  C.openOrdCrew(); const w = render(createElement(OrdModal as any)); const names = () => [...document.querySelectorAll('#ordList .onm')].map(x => (x.querySelector('.gonenm') ? 'grey ' : '') + x.textContent)
+  expect(names()).toEqual(['grey RAVEN', 'MERLIN', 'RAVEN', 'RAVEN B']); fireEvent.click(document.querySelector('#ordAlpha')!); expect(names()).toEqual(['MERLIN', 'grey RAVEN', 'RAVEN', 'RAVEN B'])
   fireEvent.click(document.querySelector('#ordSave')!); await settle(); w.unmount(); expect(C.roster.map((r: any) => r.id)).toEqual([b, a, m, n])
 })
 
@@ -246,15 +246,15 @@ it('Z38 Failures, Down days, a lull period or Copy to… open on a man then dele
     C.closeFailLog(); C.closeDownLog(); C.closeLullPicker(); C.closeLullCopy(); Object.assign(P[A], { archived: false, deleted: false }); delete P[A].archivedBy; await crossed()
   }
 })
-/* THE WORD IS GREY WHEREVER THE TRACKER DRAWS IT (D4610, D4611; found by the reader of the walk's order, 31 Dec 26): three places wrote it in the name's own ink */
-it('Z39 the grey word in Crew order, in an event\'s bubble and in a failure\'s bubble: a part of its own, for an archived and a deleted man, and none for a man here', async () => {
+/* THE NAME IS GREY WHEREVER THE TRACKER DRAWS IT, NO WORD AFTER IT (D4960; the three places the reader of the walk's order found writing the old word in the name's own ink) */
+it('Z39 the grey name in Crew order, in an event\'s bubble and in a failure\'s bubble, for an archived and a deleted man, and not for a man here', async () => {
   await course(); for (const p of [A, B, M]) await pick(p); const [a, b, m] = [his(A), his(B), his(M)], ev = C.SYL[0].id
   for (const s of [a, b, m]) { C.setActive(s); await C.storeRecordForTests(`v3:${C.course}:${C.curSylId()}:m:${s}`, JSON.stringify(Object.fromEntries(C.SYL.map((e: any) => [e.id, { g: 'dco', f: 1 }])))) } await go(C.curSylId()); await archive(A); await del(B)
-  const words = (html: string) => { const d = document.createElement('div'); d.innerHTML = html; return [...d.querySelectorAll('.gonew')].map(x => x.textContent) }, chip = document.createElement('span'); document.body.appendChild(chip)
-  for (const [s, w] of [[a, [' · archived']], [b, [' · deleted']], [m, []]] as const) {
+  const words = (html: string) => { const d = document.createElement('div'); d.innerHTML = html; expect(d.textContent).not.toMatch(/archived|deleted/); return [...d.querySelectorAll('.gonenm')].map(x => x.textContent) }, chip = document.createElement('span'); document.body.appendChild(chip)
+  for (const [s, w] of [[a, [C.nameOf(a)]], [b, [C.nameOf(b)]], [m, []]] as const) {
     expect(C.gradeOf(s, ev), 'the premise').toBe('dco'); expect(words(C.markHtml(s, ev)), 'an event\'s bubble').toEqual(w); expect(C.markHtml(s, ev)).toContain(C.nameOf(s))
     C.showFailBubble(s, ev, 0, chip); expect(words(document.getElementById('detailBubble')?.innerHTML || 'no bubble'), 'a failure\'s bubble').toEqual(w)
   }
-  expect(readFileSync('src/tracker/tracker.css', 'utf8'), 'the bubble hangs outside the page, whose own rule for the word does not reach it').toMatch(/^#detailBubble \.gonew\{color:/m)
-  C.openOrdCrew(); const w = render(createElement(OrdModal as any)); expect([...document.querySelectorAll('#ordList .onm')].map(x => x.querySelector('.gonew')?.textContent || '')).toEqual([' · archived', ' · deleted', '']); w.unmount(); C.closeOrd(); chip.remove()
+  expect(readFileSync('src/tracker/tracker.css', 'utf8'), 'the bubble hangs outside the page, whose own rule for the grey name does not reach it').toMatch(/^#detailBubble \.gonenm\{color:/m)
+  C.openOrdCrew(); const w = render(createElement(OrdModal as any)); expect([...document.querySelectorAll('#ordList .onm')].map(x => [x.textContent, !!x.querySelector('.gonenm')])).toEqual([[C.nameOf(a), true], [C.nameOf(b), true], [C.nameOf(m), false]]); w.unmount(); C.closeOrd(); chip.remove()
 })

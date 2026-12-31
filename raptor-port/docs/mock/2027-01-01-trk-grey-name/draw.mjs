@@ -1,3 +1,4 @@
+// (Ran on the app before the build of D4960, whose word it takes off; the built app's pictures: built.mjs.)
 // An archived or deleted student's name greyed in the Tracker, with no word after it (his D4960, chat 713, 1 Jan 27): drawn on the
 // running app, whose word is taken off and whose name is greyed as the build would. Run as the 31 Dec drawings' lib.mjs says:
 //   WALK_PORT=auto WALK_BROWSERS=2 TRK_OUT=<folder> node --import ./scripts/pc-browser.mjs docs/mock/2027-01-01-trk-grey-name/draw.mjs [p|d]

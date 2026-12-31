@@ -327,7 +327,7 @@ function fitPucks(box) {
 }
 function StudentsCard() {
   const box = useRef(null);
-  const names = core.roster.map(r => core.fullName(r.id) + core.puckOf(r.id)).join('|');
+  const names = core.roster.map(r => core.nameOf(r.id) + core.puckOf(r.id)).join('|');
   useLayoutEffect(() => {
     const el = box.current; if (!el) return undefined;
     fitPucks(el);
@@ -344,18 +344,18 @@ function StudentsCard() {
         <button className="sm" id="addStu" onClick={core.addStudent}>+ Add</button></span></h3>
       <div className={core.roster.length > 9 ? 'chips ten' : 'chips'} ref={box}>
         {/* HIS NUMBER, THE APP'S OWN PUCK, THE ✕ (his D4901, 31 Dec 26: docs/mock/2026-12-31-trk-roster-only/ way A). A press on the
-            puck does nothing. A person the app does not hold, or a demo student, shows his plain name. */}
+            puck does nothing. A person the app does not hold, or a demo student, shows his plain name. An archived or deleted
+            man's puck fades whole (D4960; `.chip.gone`). */}
         {/* The remove ✕ is a real button since 31 Oct 26 (React Doctor's clean-up: the keyboard reaches it; `.trbtn` keeps
             the span's look). A press on it never scrolls this half (core.js dragScroll leaves `[data-rm]` alone). The
             pencil went with the renaming: a student wears the callsign he has in the app (D4900). */}
         {core.roster.map((r, i) => {
-          const puck = core.puckOf(r.id), gone = core.goneWord(r.id);
+          const puck = core.puckOf(r.id);
           return (
-            <span key={r.id} className={gone ? 'chip gone' : 'chip'}>
+            <span key={r.id} className={core.goneWord(r.id) ? 'chip gone' : 'chip'}>
               <span className="chipwho"><b>{i + 1}</b>{puck
                 ? <span className="puckin" dangerouslySetInnerHTML={{ __html: puck }} />
                 : <span className="chipnm">{core.nameOf(r.id)}</span>}</span>
-              {gone ? <span className="gonew">{gone}</span> : null}
               <button type="button" className="x trbtn" data-rm={r.id} title="Remove this student" aria-label="Remove this student" onClick={() => core.removeStudent(r.id)}><XGlyph /></button></span>
           );
         })}

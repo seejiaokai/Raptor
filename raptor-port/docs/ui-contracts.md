@@ -12037,15 +12037,16 @@ screen:
   with one message; since 13 Sep 26 a syllabus or chart name may carry one (a label, not a key — [TRK-CSID] §8).
   Pins: `trk-add-window.test.tsx`, `trk-who.test.tsx`, `tracker.test.tsx`, the smoke suite. Wiring: `docs/data-schema.md`
   §The person link.
-- **What a student is called, and his place on the Students card (D4900, D4901, D4960, D4611, 31 Dec 26).** *[1 Jan 27, D4960, not built yet: the grey word below goes, and with it his row to himself on a phone; his name itself is greyed wherever the Tracker draws it, save on the Students card's puck, which fades whole instead, and the word stays only where grey cannot be drawn.]* His callsign is
+- **What a student is called, and his place on the Students card (D4900, D4901, D4960, D4611, 31 Dec 26).** His callsign is
   read live from the app, in capitals everywhere but on the puck, so a change on Quals (an archived man's, on Admin → Users)
   shows at once on every course; nothing in the Tracker renames him. On the card he is his number, the app's own puck with his
   CAT (`peoplewire.ts puckForTracker`, less what makes a puck pressable: a press on it does nothing) and the ✕, in one
   outline; two to a row on a phone as on a desktop, one to a row where two would cut a name the usual puck shows whole
   (`SidePanel.jsx fitPucks`). A demo student, or a man the app does not hold, shows the plain name he came with. While he is
-  archived or deleted a grey word follows his name wherever it is drawn (`components/Who.jsx`; in questions and hovers
-  `core.fullName`, "RECON · archived"); in the closed crew box it is "arch" or "del"; on a phone his outline takes a row to
-  itself. Pins: `trk-students-card.test.tsx`, `e2e/trk-students-card.spec.ts`, `trk-who.test.tsx`.
+  archived or deleted his name is grey wherever the Tracker draws it, no word after it (`components/Who.jsx`, `core.js
+  nameHtml`; the picked student stays blue on the ball), and on this card his whole puck fades instead, his number, the ✕ and
+  his place as they were. Where grey cannot be drawn the word is said, "RECON · archived" (`core.fullName`): the crew box's
+  open list, questions, hovers, Undo. Pins: `trk-students-card.test.tsx`, `e2e/trk-students-card.spec.ts`, `trk-who.test.tsx`.
 - **The question box never takes a cursor it already has (25 Sep 26 —
   [TRK-SMOKE-ADD-RACE], D190).** `DlgModal` — every question the Tracker asks —
   moves the cursor a beat after it opens (30ms): into the roster search when

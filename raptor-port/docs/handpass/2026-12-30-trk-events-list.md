@@ -260,7 +260,7 @@ Chrome draws each row 0.6 taller, so the test there allows 5. The built pictures
 | Find | What the host saw | What was done |
 |---|---|---|
 | C1. On an iPhone a ten-letter name (Sidewinder) is cut on the card, though the schedule shows it whole (D4901) | red in WebKit at 402 with 12, 10, 9 and 3 students and at 360 with 9 and 3: Safari draws no letter below 9px, so at the Info half's 80% the puck shrank and its letters did not; the fit asked the shrunk puck | mended: the fit asks a copy of the puck outside the half, and one to a row the pucks take the width that name needs. `e2e/trk-students-card.spec.ts` "Safari: …", every length from 4 to 14 letters, both widths, an archived man too: 8 of 8 in the file. The file ran in Chrome's engine only before: that is why it was missed |
-| C2. On the big ball with about 10 or more students (clear at 6 to 9 on the host's measure, but for a 14-letter name) the grey word stands beside another man's name ("ECHO archived", the archived man being Sidewinder) (D4610) | the same on the host's own picture, `D:/raptor-work/713/safari-shots/safari-402-12-sidewinder-archived.png` | a new look, so drawn and put to him first (D1625). The names themselves ran together before this job: [TRK-BALL-NAMES-TOUCH] |
+| C2. On the big ball with about 10 or more students (clear at 6 to 9 on the host's measure, but for a 14-letter name) the grey word stands beside another man's name ("ECHO archived", the archived man being Sidewinder) (D4610) | the same on the host's own picture, `D:/raptor-work/713/safari-shots/safari-402-12-sidewinder-archived.png` | drawn and put to him (D1625): Question 3, then 4; he ruled D4960, the name grey and no word, the puck on the card faded. Built, below. The names themselves ran together before this job: [TRK-BALL-NAMES-TOUCH] |
 
 For the record: with a name that long on it, a list of twelve stands twelve rows tall on his phone (told as D4901's first reading); at 360 wide twelve students always go one to a row in Safari; on its side a phone shows four to a row, no ruling on it; the name is grey with the word in the marking window and in Copy to…; one page error, "ResizeObserver loop completed with undelivered notifications", once while zooming and turning, nothing seen wrong.
 
@@ -288,15 +288,20 @@ For the record: with a name that long on it, a list of twelve stands twelve rows
 | "No students on this course yet." while he is on another chart of it | older words; W20 records it |
 | The Delete question says nothing of the Tracker | ruled, filed: [TRK-GONE-OLD-BACKUP] 5a, 5b |
 
-## Roll-call: a student's name, his grey word, his puck
+**D4960 built (chat 713, 1 Jan 27, after his "4 yes", 02:05).** The grey name, no word; on the Students card the whole puck fades (`.chip.gone .puck`, .55) and he keeps his place in the two to a row; the closed crew box his name alone; the ball without the word, the picked man blue, a gone name at the ring's top raised as before. Red first: `trk-students-card` (4 of 9), `trk-who` Z36 and Z39. Then green, with the browser file (8 of 8, Chrome's engine and his phone's). Beside the drawing (D1424): `docs/mock/2027-01-01-trk-grey-name/built.mjs`, the same twelve men at both sizes; the card 192 by 234 and 325 by 368, to the pixel the drawing's; the crew box, the Overall heading and Crew order the same. No difference found. The crew box's third bar row at 360 with "RECON · arch" is gone with the word (measured: the bar as for a man still here).
+
+**Turned tests (D4503), all by D4960, none live before:** what drew "RECON · archived" or "· arch", "· del" (the card, headings, the closed crew box, the marking window, the bar put away, Crew order, both bubbles) now expects the name alone, grey; the word under the name on the ball, now none; an archived man's row to himself on a phone, now his place in the two to a row. Kept as they were: the word in the crew box's open list, in questions, hovers and Undo.
+
+## Roll-call: a student's name, his grey, his puck
+(Its "grey word" column is the grey name since D4960; where grey cannot be drawn, the word: the rows that say so.)
 Listed from every call of the five functions that give them (`fullName`, `nameOf`, `labelOf`, `goneWord`, `puckOf`) and of `Who`. Gesture: none of these is pressable but where said.
-| Place | Callsign of now | Grey word | Usable, and what else is painted there | Seen |
+| Place | Callsign of now | Grey name, no word | Usable, and what else is painted there | Seen |
 |---|---|---|---|---|
-| Students card, each row | yes, in his puck | yes, whole; his own row on a phone | the ✕ only; a press on the puck must not do anything (D4901) | W1, W2 |
+| Students card, each row | yes, in his puck | his whole puck fades instead; his place in the two to a row | the ✕ only; a press on the puck must not do anything (D4901) | W1, W2 |
 | The same, a man the app does not hold, or a demo student | must not be a puck, because the app has none: his plain name | must not, because nobody knows | the ✕ | W1, W21 |
-| Big ball | yes | yes, under the name | a press picks him; the next man's name beside it | W6, W10 |
-| Crew box, closed | yes | yes, short: "arch", "del" | opens the list; two texts on one spot, the box's own made clear | W5 |
-| Crew box, its list | yes | yes, whole | a pick | W5 |
+| Big ball | yes | yes; the picked man must not, because he keeps his blue | a press picks him; the next man's name beside it | W6, W10 |
+| Crew box, closed | yes | yes | opens the list; two texts on one spot, the box's own made clear | W5 |
+| Crew box, its list | yes | the word, because a phone's list cannot be counted on to show grey | a pick | W5 |
 | The bar put away (^) | yes | yes | | W5 |
 | Overall, Plannable now, Pace, Lull periods, their headings | yes | yes | | W9, W14 |
 | Failures, its card and its window; "No failures recorded for…" | yes | yes | its ✕; shut when he leaves | W11, W14 |
@@ -304,10 +309,10 @@ Listed from every call of the five functions that give them (`fullName`, `nameOf
 | The lull calendar; Copy to…, its heading, each tick, its foot | yes | yes | shut when he leaves; his tick goes | W11, W14 |
 | The marking window's title | yes | yes | shut when he leaves | W8, W9 |
 | The event bubble, the failure bubble | yes | yes | | W9 |
-| Show All, the hover of each mark | yes | yes | D | W9 |
+| Show All, the hover of each mark | yes | the word, a hover | D | W9 |
 | Crew order | yes | yes; A to Z by the callsign alone | drag, ▲▼; his row goes when he leaves | W10, W11 |
-| The questions: Remove, remove a lull period | yes | yes | | W7, W15 |
-| Undo and Redo's hover words, on the app's top bar | yes | yes | D | W9, W23 |
+| The questions: Remove, remove a lull period | yes | the word, plain text | | W7, W15 |
+| Undo and Redo's hover words, on the app's top bar | yes | the word, a hover | D | W9, W23 |
 | Import's report, a man left out | yes | must not, because the sentence itself says he was deleted | | W18 |
 | Export's file | yes, as it is that day | must not, because the file is no screen, and Import asks the app here | | W17, W27 |
 | Who gave a mark (in the file alone) | must not, because it keeps the name as at the time (D1589) | must not | | W27 |

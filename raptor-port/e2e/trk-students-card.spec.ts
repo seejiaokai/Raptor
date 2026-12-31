@@ -1,5 +1,5 @@
-/* THE STUDENTS CARD AND THE GREY WORDS, MEASURED ([TRK-NO-TYPED-STUDENT] — his D4901, D4610, D4611, D487; the drawings
-   docs/mock/2026-12-31-trk-roster-only/ way A and docs/mock/2026-12-26-five-drawings/ 3b and 3c). What only a browser can say:
+/* THE STUDENTS CARD AND THE GREY NAMES, MEASURED ([TRK-NO-TYPED-STUDENT] — his D4901, D4960, D487; the drawings
+   docs/mock/2026-12-31-trk-roster-only/ way A and docs/mock/2027-01-01-trk-grey-name/). What only a browser can say:
    two to a row on a phone, every puck one width, one to a row where two would cut a name the puck shows whole at its usual
    width, the card no taller than drawn, the ✕ its old size, and the closed crew box's words whole on a bar no taller.
    TRK_SHOTS=<folder> also saves the pictures put beside the drawings. The callsigns are set here, so a machine with wider
@@ -44,6 +44,17 @@ const look = (page: Page) => page.evaluate(() => {
     cut: [...c.querySelectorAll('.puck .nm')].filter(x => x.scrollWidth > x.clientWidth).map(x => x.textContent),
     cross: r(c.querySelector('.x svg')!).width,
     out: chips.filter(x => [...x.children].some(k => r(k).right > r(x).right + 0.5)).length,
+  }
+})
+/* the greys, as the browser paints them: each puck's fade, his number and ✕ beside it, and who on the ball is grey */
+const greys = (page: Page) => page.evaluate(() => {
+  const probe = document.createElement('i'); probe.style.color = 'var(--muted)'; document.querySelector('.c-students')!.appendChild(probe)
+  const muted = getComputedStyle(probe).color; probe.remove(); const on = (e: Element | null) => (e ? +getComputedStyle(e).opacity : 1)
+  return {
+    pucks: [...document.querySelectorAll('.c-students .chip')].map(c => on(c.querySelector('.puck'))),
+    rest: [...document.querySelectorAll('.c-students .chip')].flatMap(c => [on(c), on(c.querySelector('.chipwho')), on(c.querySelector('b')), on(c.querySelector('.x'))]).filter(o => o !== 1).length,
+    ball: [...document.querySelectorAll('.keyball text')].filter(t => getComputedStyle(t).fill === muted).map(t => t.textContent),
+    said: document.querySelector('.c-students')!.textContent!.match(/archived|deleted/g),
   }
 })
 const same = (l: number[]) => Math.max(...l) - Math.min(...l)
@@ -92,36 +103,42 @@ for (const width of [402, 360]) {
       expect(seen.join(' ')).toMatch(width === 402 ? /^(two )+(one )*cut( cut)*$/ : /^(two )+(one )+cut( cut)*$/)
     })
 
-    test('an archived man takes the row, his puck as wide as the rest, his word whole; the crew box says it short (D4610)', async ({ page }) => {
-      await card(page, 5); const was = await crew(page)
-      await page.selectOption('#activeSel', { index: 1 }); await told(page, [null, 'Recon'], [1])
-      await expect(page.locator('.c-students .gonew')).toHaveText('archived')
+    test('an archived man: his puck faded, his name grey on the ball, no word, his place in the two to a row; the crew box his name alone, grey (D4960)', async ({ page }) => {
+      await card(page, 6); const was = await crew(page), full = await look(page); expect((await greys(page)).pucks).toEqual([1, 1, 1, 1, 1, 1])
+      await page.selectOption('#activeSel', { index: 1 }); const usual = (await crew(page)).bar; await told(page, [null, 'Recon'], [1, 4])
+      await expect(page.locator('.c-students .chip.gone')).toHaveCount(2)
       const l = await look(page); await shot(page, `gone-${width}`)
-      expect(l).toMatchObject({ one: false, rows: 4, cut: [], spill: 0, out: 0 }); expect(same(l.wide), 'one width still').toBeLessThan(0.6)
+      expect(l, 'nothing moves').toMatchObject({ one: false, rows: 3, cut: [], spill: 0, out: 0 }); expect(l.h).toBeCloseTo(full.h, 0); expect(same(l.wide)).toBeLessThan(0.6)
+      expect(await greys(page), 'the picked one keeps his blue on the ball').toEqual({ pucks: [1, 0.55, 1, 1, 0.55, 1], rest: 0, ball: ['ANVIL'], said: null })
       for (const cs of ['Recon', 'Talisman', 'Fourteenletter']) {
-        await told(page, [null, cs], [1]); await expect(page.locator('.crewnow')).toHaveText(`${cs.toUpperCase()} · arch`)
+        await told(page, [null, cs], [1]); await expect(page.locator('.crewnow')).toHaveText(cs.toUpperCase())
         const c = await crew(page); await shot(page, `bar-${width}-${cs}`, '#page-tracker header')
         expect(c.left, cs).toBeGreaterThan(4); expect(c.right, `${cs}: clear of the arrow`).toBeGreaterThan(14); expect(Math.abs(c.mid), cs).toBeLessThan(1.5)
-        expect(c.clear).toBe('rgba(0, 0, 0, 0)'); expect(c.arrow, 'the arrow keeps its colour').toBe(was.arrow); expect(c.h).toBe(was.h); 
-        /* 360 wide in Chrome holds two rows only while the box is 93 wide or less: a longer callsign takes the third row there
-           today, and "RECON · arch" does too (put to him, 31 Dec 26). 402 keeps its two, but for the longest callsign there can
-           be (14 letters), which takes a third where the letters are wide: GitHub's machines, not this PC's. */
-        if (width === 402 && cs.length < 14) expect(c.bar, `${cs}: the bar takes no more room`).toBe(was.bar); else expect(c.bar).toBeLessThanOrEqual(was.bar + 33)
+        expect(c.clear).toBe('rgba(0, 0, 0, 0)'); expect(c.arrow, 'the arrow keeps its colour').toBe(was.arrow); expect(c.h).toBe(was.h)
+        /* the bar is as tall as the same callsign makes it for a man still here, but for the longest there can be (14 letters),
+           which the ordinary box shortens and this one shows whole */
+        if (cs === 'Recon') expect(c.bar, 'the bar takes no more room').toBe(usual); else expect(c.bar).toBeLessThanOrEqual(was.bar + 33)
       }
+      await told(page, [null, 'Recon'], []); await expect(page.locator('.crewnow')).toHaveCount(0); expect((await greys(page)).pucks).toEqual([1, 1, 1, 1, 1, 1])
     })
   })
 }
 
 test.describe('desktop', () => {
   test.use({ viewport: { width: 1536, height: 864 } })
-  test('two to a row, the app\'s puck at its own size, the words whole (D4901, D4610)', async ({ page }) => {
+  test('two to a row, the app\'s puck at its own size; an archived man faded and grey, the heading with him (D4901, D4960)', async ({ page }) => {
     await card(page, 6); const was = await crew(page), l = await look(page); await shot(page, 'card-d')
     expect(l).toMatchObject({ rows: 3, cut: [], spill: 0, out: 0 }); for (const w of l.wide) expect(w).toBeCloseTo(74, 0)
     await page.selectOption('#activeSel', { index: 1 }); await told(page, [null, 'Fourteenletter'], [1])
-    await expect(page.locator('.crewnow')).toHaveText('FOURTEENLETTER · arch')
+    await expect(page.locator('.crewnow')).toHaveText('FOURTEENLETTER')
     const c = await crew(page); await shot(page, 'gone-d'); await shot(page, 'bar-d', '#page-tracker header')
     expect(c.left).toBeGreaterThan(4); expect(c.right).toBeGreaterThan(14); expect(c.bar).toBe(was.bar)
     expect((await look(page)).out).toBe(0)
+    expect(await greys(page)).toEqual({ pucks: [1, 0.55, 1, 1, 1, 1], rest: 0, ball: [], said: null })
+    const who = page.locator('.card h3 .who').first(), colour = () => who.evaluate(e => [getComputedStyle(e).color, getComputedStyle(e.querySelector('.gonenm') || e).color])
+    const grey = await colour(); expect(grey[0], 'the heading is one grey, its dash with it').toBe(grey[1]); await shot(page, 'head-gone-d', '.card:has(h3 .who)')
+    await page.selectOption('#activeSel', { index: 0 }); expect((await colour())[0], 'another man\'s keeps its colour').not.toBe(grey[0])
+    expect((await greys(page)).ball).toEqual(['FOURTEENLETTER'])
   })
 })
 
@@ -152,8 +169,8 @@ test('Safari: a name the schedule shows whole is whole on the card, at every cou
           if (!usual && l.one && row[0] === '2') bad.push(`${width} wide, ${n} students, ${cs}: one to a row for a name cut everywhere`)
           if (l.spill > 0 || l.out || same(l.wide) > 0.6) bad.push(`${width} wide, ${n} students, ${cs}: spill ${l.spill}, out ${l.out}, widths ${same(l.wide)}`)
           if (cs === 'Sidewinder') {
-            await shot(page, `safari-${width}-${n}-sidewinder`); await told(page, [cs], [0]); await expect(page.locator('.c-students .gonew')).toHaveText('archived')
-            const g = await look(page); await shot(page, `safari-${width}-${n}-sidewinder-archived`)
+            await shot(page, `safari-${width}-${n}-sidewinder`); await told(page, [cs], [0]); await expect(page.locator('.c-students .chip.gone')).toHaveCount(1)
+            const g = await look(page); if (g.one !== l.one) bad.push(`${width} wide, ${n} students, Sidewinder archived: the rows changed`); await shot(page, `safari-${width}-${n}-sidewinder-archived`)
             if (g.cut.length || g.spill > 0 || g.out || same(g.wide) > 0.6) bad.push(`${width} wide, ${n} students, Sidewinder archived: cut ${g.cut}, spill ${g.spill}, out ${g.out}, widths ${same(g.wide)}`)
             await told(page, [cs])
           }

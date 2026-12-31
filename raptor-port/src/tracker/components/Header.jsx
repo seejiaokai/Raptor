@@ -245,8 +245,9 @@ export default function Header() {
      every login now. The one thing an admin alone changes is the flex settings
      (D1014) — their ⚙ is drawn for everyone too, read-only for a member. */
 
-  /* THE CLOSED CREW BOX OF AN ARCHIVED OR DELETED MAN (D4610, drawing 3c): it says "RECON · arch", its list "RECON · archived".
-     A closed native box shows its option's own words, so the short ones are drawn over it and take no press. */
+  /* THE CLOSED CREW BOX OF AN ARCHIVED OR DELETED MAN (D4960): it says "RECON" in grey, its open list "RECON · archived", as a
+     phone's own list cannot be counted on to show grey. A closed native box shows its option's own words, so his name is drawn
+     over it and takes no press. */
   const gone = core.goneWord(core.active);
   return (
     <header>
@@ -266,7 +267,7 @@ export default function Header() {
             <select id="activeSel" value={core.active || ''} onChange={e => core.setActive(e.target.value)}>
               {core.roster.map(r => <option key={r.id} value={r.id}>{core.fullName(r.id)}</option>)}
             </select>
-            {gone ? <span className="crewnow" aria-hidden="true"><Who id={core.active} short /></span> : null}
+            {gone ? <span className="crewnow" aria-hidden="true"><Who id={core.active} /></span> : null}
           </span>
         </label>
         {/* Course: pick from the dropdown; the ✎ pencil beside it holds add /

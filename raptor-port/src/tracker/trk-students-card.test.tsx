@@ -1,8 +1,9 @@
 // @vitest-environment jsdom
-/* THE STUDENTS CARD AND THE GREY WORDS AS DRAWN (his D4901, 31 Dec 26: "build the two per row pucks, rest as drawn"; D4610 and
-   D4611, 26 Dec 26 — [TRK-NO-TYPED-STUDENT]; docs/mock/2026-12-31-trk-roster-only/ way A, docs/mock/2026-12-26-five-drawings/
-   3a to 3c). A student is his number, the app's own puck and the ✕; an archived or deleted man's name is followed by the grey
-   word wherever the Tracker names him, until he is restored. Sizes and rows are a browser's: e2e/trk-students-card.spec.ts. */
+/* THE STUDENTS CARD AND THE GREY NAMES AS DRAWN (his D4901, 31 Dec 26: "build the two per row pucks, rest as drawn"; D4960,
+   1 Jan 27 — [TRK-NO-TYPED-STUDENT]; docs/mock/2026-12-31-trk-roster-only/ way A, docs/mock/2027-01-01-trk-grey-name/). A
+   student is his number, the app's own puck and the ✕; an archived or deleted man's puck fades and his name is grey wherever
+   the Tracker draws it, no word after it, until he is restored. The word stays where grey cannot be drawn: the crew box's open
+   list, questions, hovers, Undo. Colours, sizes and rows are a browser's: e2e/trk-students-card.spec.ts. */
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import { useSyncExternalStore } from 'react'
@@ -65,7 +66,7 @@ afterEach(async () => {
 
 it('D4901: each student is his number, the app\'s own puck with his CAT, and the ✕; no blue dot, no pencil, no "On the squadron roster"', async () => {
   await live(SidePanel); const c = chip(his(A))
-  expect([...c.querySelectorAll('b, .puck, .chipnm, .gonew, button')].map(x => x.className.split(' ')[0] || x.tagName)).toEqual(['B', 'puck', 'x'])
+  expect([...c.querySelectorAll('b, .puck, .chipnm, .gonenm, .gonew, button')].map(x => x.className.split(' ')[0] || x.tagName)).toEqual(['B', 'puck', 'x'])
   expect(c.textContent, 'and nothing else in it').toBe('1RavenO')
   expect(c.querySelector('b')!.textContent).toBe('1')
   /* the app's own puck, never a copy: the same mark-up but for what makes it pressable */
@@ -94,45 +95,67 @@ it('D4900: a person the app does not hold, and a demo student linked to nobody, 
   await live(SidePanel)
   for (const [id, name] of [['sfar', 'FARMAN'], ['sdemo', 'STUDENT 1']]) {
     expect(chip(id!).querySelector('.puck')).toBeNull(); expect(chip(id!).querySelector('.chipnm')!.textContent).toBe(name)
-    expect(chip(id!).querySelector('.gonew')).toBeNull()
+    expect(chip(id!).classList.contains('gone')).toBe(false)
   }
 })
-it('D4610: a grey "archived" follows an archived student on the card, the ball, every heading and the crew box, and is gone once he is restored', async () => {
+/* what the ball draws of a name: its letters, and whether they are grey */
+const onBall = () => $$('.keyball text').map(x => [x.textContent, (x.getAttribute('style') || '').includes('var(--muted)')])
+it('D4960: an archived student is grey on the card, the ball, every heading and in the closed crew box, no word anywhere drawn, and himself again once he is restored', async () => {
   await act(async () => { C.setActive(his(A)) }); await live(SidePanel); await live(Header)
-  const heads = () => $$('.card h3 .who').map(x => x.textContent), ball = () => $$('.keyball text').map(x => x.textContent)
-  expect($$('.gonew')).toEqual([]); expect(ball()).not.toContain('archived')
+  const heads = () => $$('.card h3 .who'), plain = onBall()
+  expect($$('.gonenm, .gonew, .crewnow, .chip.gone')).toEqual([]); expect(plain.some(x => x[1])).toBe(false)
   await archive(A)
-  expect(chip(his(A)).classList.contains('gone')).toBe(true); expect(chip(his(A)).querySelector('.gonew')!.textContent).toBe('archived')
-  expect(chip(his(A)).querySelector('.puck'), 'still his puck').toBeTruthy(); expect(chip(his(B)).querySelector('.gonew')).toBeNull()
+  expect(chip(his(A)).classList.contains('gone')).toBe(true); expect(chip(his(B)).classList.contains('gone')).toBe(false)
+  expect(chip(his(A)).textContent, 'number, puck, CAT, and no word').toBe('1RavenO'); expect(chip(his(A)).querySelector('.puck'), 'still his puck').toBeTruthy()
   expect(heads().length).toBeGreaterThan(3)
-  for (const h of heads()) expect(h!.trim()).toBe('— RAVEN · archived')
-  expect(ball()).toContain('RAVEN'); expect(ball().filter(x => x === 'archived').length, 'the word under his name alone').toBe(1)
-  expect($$('#activeSel option').map(x => x.textContent)).toEqual(['RAVEN · archived', 'MERLIN'])
-  expect($('.crewnow').textContent, 'closed, the word is short').toBe('RAVEN · arch'); expect($('.crewnow').getAttribute('aria-hidden')).toBe('true')
-  await archive(A, false)
-  expect($$('.gonew, .crewnow, .chip.gone')).toEqual([]); expect(ball()).not.toContain('archived')
-  for (const h of heads()) expect(h!.trim()).toBe('— RAVEN')
+  for (const h of heads()) { expect(h.textContent!.trim()).toBe('— RAVEN'); expect(h.querySelector('.gonenm')!.textContent).toBe('RAVEN') }
+  expect(onBall(), 'picked, he keeps his blue, and there is no word').toEqual(plain)
+  expect($$('#activeSel option').map(x => x.textContent), 'the open list cannot be counted on to show grey').toEqual(['RAVEN · archived', 'MERLIN'])
+  expect($('.crewnow').textContent).toBe('RAVEN'); expect($('.crewnow').getAttribute('aria-hidden')).toBe('true')
+  await act(async () => { C.setActive(his(B)) })
+  expect(onBall().filter(x => x[1]), 'not picked: grey, he alone').toEqual([['RAVEN', true]]); expect(onBall().map(x => x[0])).toEqual(plain.map(x => x[0]))
+  expect($('.crewnow')).toBeNull(); expect($$('.card h3 .gonenm')).toEqual([])
+  await act(async () => { C.setActive(his(A)) }); await archive(A, false)
+  expect($$('.gonenm, .gonew, .crewnow, .chip.gone')).toEqual([]); expect(onBall()).toEqual(plain)
+  for (const h of heads()) expect(h.textContent!.trim()).toBe('— RAVEN')
   expect($$('#activeSel option').map(x => x.textContent)).toEqual(['RAVEN', 'MERLIN'])
 })
-it('D4611: "deleted" follows a deleted student who had finished, "del" in the closed crew box; a new man of his callsign wears no word', async () => {
+it('D4960: a deleted student who had finished looks the same; a new man of his callsign is not grey', async () => {
   const a = his(A), b = his(B)
   Object.assign(P[A], { archived: true, archivedBy: 'del', deleted: true, deletedFrom: '2026-12-31' }); P[B].cs = 'Raven'; await crossed()
   await putList([{ id: a, name: 'RAVEN', pid: A, goneKept: true }, { id: b, name: 'MERLIN', pid: B }])
   await act(async () => { C.setActive(a) }); await live(SidePanel); await live(Header)
-  expect(chip(a).querySelector('.gonew')!.textContent).toBe('deleted'); expect(chip(b).querySelector('.gonew')).toBeNull()
-  expect($('.crewnow').textContent).toBe('RAVEN · del'); expect($$('#activeSel option').map(x => x.textContent)).toEqual(['RAVEN · deleted', 'RAVEN'])
+  expect([a, b].map(x => [chip(x).classList.contains('gone'), chip(x).textContent])).toEqual([[true, '1RavenO'], [false, '2RavenO']])
+  expect($('.crewnow').textContent).toBe('RAVEN'); expect($$('#activeSel option').map(x => x.textContent), 'told apart by the word there').toEqual(['RAVEN · deleted', 'RAVEN'])
   await act(async () => { C.setActive(b) }); expect($('.crewnow'), 'nothing over the box of a man of today').toBeNull()
+  expect(onBall().filter(x => x[0] === 'RAVEN').map(x => x[1])).toEqual([true, false])
 })
-it('D4610: the marking window and the collapsed bar name him with the word; questions, Undo and hovers say it in full', async () => {
+it('D4960: the ball, 6 to 12 students, two gone side by side, one deleted, a 14-letter name at its foot: each gone name grey, the picked one blue, no word, every other name where it was', async () => {
+  const ids = Array.from({ length: 12 }, (_, k) => 'zzq' + k)
+  ids.forEach((id, k) => { P[id] = { cs: k === 5 ? 'Fourteenletter' : 'Man' + k, seat: 'FCP', q: 'OCU' } }); await crossed()
+  /* the course's name, in the middle, is drawn first */
+  const read = (on: number) => { C.setActive('s' + on); const d = document.createElement('div'); d.innerHTML = C.renderKeyBall(); return [...d.querySelectorAll('text')].slice(1).map(x => ({ t: x.textContent, x: x.getAttribute('x'), y: +x.getAttribute('y')!, grey: (x.getAttribute('style') || '').includes('var(--muted)'), size: x.getAttribute('font-size'), fill: x.getAttribute('fill') })) }
+  const all = Array.from({ length: 12 }, (_, k) => k)
+  await putList(ids.map((id, k) => ({ id: 's' + k, name: 'X', pid: id, goneKept: true })))
+  expect(C.roster).toHaveLength(12)
+  for (const n of [12, 11, 10, 9, 8, 7, 6]) { C.roster.length = n; const clean = all.slice(0, n).map(read); for (const gone of [[0, 1], [4, 5], [n - 1, 0], [2]]) { gone.forEach((g, k) => Object.assign(P[ids[g]!], { archived: true, deleted: k === 1 })); await crossed(); for (const on of [3, gone[0]!]) {
+    const was = clean[on]!; expect(was).toHaveLength(n)
+    const now = read(on), at = `${n} students, ${gone} gone, ${on} picked`
+    expect(now.map(x => x.t), at).toEqual(was.map(x => x.t)); expect(now.map((x, k) => (x.grey ? k : -1)).filter(k => k >= 0), at).toEqual(gone.filter(g => g !== on).sort((p, q) => p - q))
+    now.forEach((x, k) => { const w = was[k]!; expect([x.x, x.size, x.fill], at).toEqual([w.x, w.size, w.fill]); if (!gone.includes(k)) expect(x.y, at).toBe(w.y); else expect(x.y - w.y, at + ': raised only at the ring\'s top').toBe(w.y < 40 ? -13 : 0) })
+  } for (const g of gone) Object.assign(P[ids[g]!], { archived: false, deleted: false }); await crossed() } }
+})
+it('D4960: the marking window, the collapsed bar and an event\'s bubble grey his name; questions, Undo and hovers, which cannot, say the word', async () => {
   const a = his(A); await act(async () => { C.setActive(a) }); await archive(A); const id = C.SYL[0].id
   await act(async () => { C.openPop(id, { clientX: 1, clientY: 1 }) }); await live(Pop)
-  expect($('#popTitle').textContent).toBe(`${id}  ·  RAVEN · archived`); expect($('#popTitle .gonew').textContent).toBe(' · archived')
+  expect($('#popTitle').textContent).toBe(`${id}  ·  RAVEN`); expect($('#popTitle .gonenm').textContent).toBe('RAVEN')
   expect($('#pop').getAttribute('aria-label')).toBe(`${id} · RAVEN · archived`)
   await act(async () => { await C.popGrade('dco'); await settle(); C.closePop() })
-  expect(C.undoWhat()).toMatch(/ for RAVEN · archived$/); const rec = document.createElement('div'); rec.innerHTML = C.markHtml(a, id); expect(rec.textContent).toContain('RAVEN · archived:')
+  expect(C.undoWhat()).toMatch(/ for RAVEN · archived$/); const rec = document.createElement('div'); rec.innerHTML = C.markHtml(a, id)
+  expect(rec.querySelector('.gonenm')!.textContent).toBe('RAVEN'); expect(rec.textContent).toContain('RAVEN:'); expect(rec.textContent).not.toContain('archived')
   expect((await job(() => C.removeStudent(a), () => false))[0]).toMatch(/^Remove RAVEN · archived from /)
   cleanup(); await act(async () => { C.toggleBar(); render(<App />); await settle() })
-  expect($('.barpeek-who').textContent).toBe('RAVEN · archived'); expect($('.barpeek-who .gonew')).toBeTruthy()
+  expect($('.barpeek-who').textContent).toBe('RAVEN'); expect($('.barpeek-who .gonenm')).toBeTruthy()
 })
 it('beside Z23: a change in the app that shows on no puck and in no name still draws nothing', async () => {
   let n = 0; const end = C.subscribe(() => { n++ })

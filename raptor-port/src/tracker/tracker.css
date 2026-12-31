@@ -21,7 +21,7 @@
 body.tr-on{padding-bottom:0;overflow:hidden}
 #detailBubble{position:fixed;z-index:66;display:none;max-width:260px;background:var(--panel);border:1px solid var(--accent);border-radius:9px;padding:9px 11px;font-size:12.5px;line-height:1.5;color:var(--ink);box-shadow:0 8px 26px rgba(0,0,0,.6);pointer-events:none}
 #detailBubble .dbId{font-weight:700;font-size:12px;letter-spacing:.4px;color:var(--accent);margin-bottom:3px}
-#detailBubble .gonew{color:var(--ink-3);font-weight:500}   /* "archived", "deleted" after his name: the page's own .gonew does not reach here */
+#detailBubble .gonenm{color:var(--ink-3)}   /* an archived or deleted man's name (D4960): the page's own .gonenm does not reach here */
 /* The student's own record inside the bubble, under the event's details. It sat
    INSIDE the #page-tracker wrapper below, which made it "#page-tracker
    #detailBubble .mkrec" — a bubble hung off <body> never matched it, so the record
@@ -586,8 +586,10 @@ svg.perf .edgehit{pointer-events:none}
 .chipwho{display:flex;align-items:center;gap:inherit;min-width:0}.chipwho b{font-variant-numeric:tabular-nums}
 .puckin{display:contents}.puckin .puck,.puckin .puck *{cursor:default}
 .chipnm{min-width:0;overflow-wrap:anywhere}
-/* the grey word after an archived or deleted man's name (D4610, D4611) */
-.gonew{color:var(--muted);font-weight:500}
+/* AN ARCHIVED OR DELETED MAN (his D4960): his name grey wherever it is drawn, a card's heading with its dash; on the Students
+   card his whole puck fades, name, colour and CAT together, his number and the ✕ as they are. */
+.gonenm,.card h3 .who:has(.gonenm){color:var(--muted)}
+.chip.gone .puck{opacity:.55}
 /* …and in the closed crew box, drawn over it (Header.jsx): the box is as wide as the words, its own letters clear (their
    fill, never `color`: Chrome draws the box's arrow in that). The open
    list's lines say their own colours, or Windows would open them clear too. */
@@ -842,14 +844,13 @@ small.hint{color:var(--muted);font-size:11px}
     (D226) reads whole — at 124px it read 12 of 14 (the leftovers' walk, F4) */
  @media(min-width:600px){ .controls #activeSel{max-width:176px} }
  .crewnow{font-size:12px;padding:0 22px 0 11px}
- /* A PHONE'S STUDENTS CARD (his D4901): two equal columns, less empty room inside each outline, every puck one width; an
-    archived or deleted man takes the row, his puck as wide as the rest, so his word fits. `one`: SidePanel.jsx fitPucks. */
+ /* A PHONE'S STUDENTS CARD (his D4901): two equal columns, less empty room inside each outline, every puck one width.
+    `one`: SidePanel.jsx fitPucks. */
  @media(max-width:600px){
   .c-students .chips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   .c-students .chip{padding:2px 4px;gap:4px;min-width:0}
   .c-students .chipwho{flex:1 1 0}.c-students .chipwho b{min-width:1ch;text-align:center}.c-students .ten .chipwho b{min-width:2ch}
   .c-students .puckin .puck{flex:1 1 0;min-width:0;width:auto;max-width:none}
-  .c-students .chip.gone{grid-column:1/-1}.c-students .chip.gone .chipwho{flex:0 0 calc(50% - 22px)}.c-students .chip.gone .x{margin-left:auto}
   .c-students .chips.one{grid-template-columns:minmax(0,1fr)}
   .c-students .one .chip{justify-self:start}.c-students .one .chip .chipwho{flex:0 1 auto}.c-students .one .chip .x{margin-left:0}
   .c-students .one .puckin .puck{flex:0 0 var(--puck-one,var(--puck-w));width:var(--puck-one,var(--puck-w))}
