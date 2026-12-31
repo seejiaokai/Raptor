@@ -3601,3 +3601,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** Four break tests ended "out of time" twice. The notes carried the guess that a test waited for good once the code was broken, and asked for shorter waits. Run alone, the case failed cleanly in 4 seconds. The test file simply took longer than the runner allows, broken or not; its ordinary time stood in an earlier log.
 **Suggested improvement:** In the first phase, for any timeout, read the ordinary duration of the same command from a passing run and compare it with the limit before looking for a hang. If it is near or over, split the work.
 **Principle:** A timeout says only that the work was longer than the limit. Rule out ordinary length before searching for a hang.
+
+### Observation 1676: An accepted technical design had moved an approved sentence to another window
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** chat 703, the Tracker's build plan ([TRK-NO-TYPED-STUDENT]; numbered past every branch's log, 1675)
+**Skill:** writing-plans
+**Type:** open-source
+**Phase/Area:** From the accepted design to the plan
+
+**Issue:** A design passed two rounds of hard checking for lost data. Its trial put an approved line of words in the closing report where the drawing had it in the question, and dropped the capitals every drawing shows. The checkers' orders spoke of data, so neither was asked to look. Opening the drawings beside the trial, while writing the plan, showed both in minutes.
+**Suggested improvement:** Before a plan is written from a design that touches a screen, open each approved drawing beside the design and list every difference with a decision, as the plan's own table.
+**Principle:** A design checked for one danger is unchecked for the others. Hold it against each approved source before building from it.
