@@ -4063,9 +4063,9 @@ before accounts; evidence `docs/handpass/2026-09-25-req-one-row.md`).**
   worked out, whichever is in view, and holds their dates with the year, 31 Dec 26; `stashGroundBySrc`, one memoised map per stored week, which
   `oilev.ts` reads too): `acceptInput` refuses a second row (and the Accept says where the first stands); a request
   taken off ('r') whose row still stands on a loaded day is ADOPTED (acc 'g') rather than given a second row;
-  `relandInputs` does not re-park such a request; a load or plan switch leaves out a row standing on another stored week
+  a load or plan switch leaves out a row standing on another stored week
   and names its day; a request whose row stands on a stored, unloaded week can be edited or deleted
-  from here, and its row follows when that week is read (on a published day, as a change waiting to go out; a row put back after its request was taken off keeps its old words until it is accepted; a row that a loaded version brought back can outlast its request, D363);
+  from here, and its row follows when that week is read (the working copy follows the request; on a published day, what differs from the issued copy waits to go out; a row put back while its request stays rejected stands by itself; loading an older version can bring back the row of a deleted request without the request, D363);
   deleted where its row is loaded, the row goes with it — an 'r' request's row included (`overlay.ts viewOfWeek`, both).
   **A saved week the request covers that cannot be read fails closed** (Astra's final read #1): a load or plan switch
   leaves the incoming row out and says the week could not be read (`rowsLeftOut` → `away` 'unreadable', `drafts.ts

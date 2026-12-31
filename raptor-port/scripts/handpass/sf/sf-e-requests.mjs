@@ -55,7 +55,7 @@ note('E1 next week: rows and the control', JSON.stringify({ mon, ctl }))
 check('E1a Monday has NO second row for it', mon.length === 0, JSON.stringify(mon))
 check('E1b its control says where the row is, not "Accept"', ctl.some(c => /^On Sun 19 Jul$/.test(c.text)) && !ctl.some(c => c.btn && /Accept/.test(c.text)), JSON.stringify(ctl))
 
-/* E2 — deleting it from the NEXT week, through its own edit window, is refused and names the week to load */
+/* E2 — (superseded 1 Oct 26: editing and deleting work across weeks) deleting it from the NEXT week, through its own edit window, is refused and names the week to load */
 const delOnce = async () => {
   const l = page.locator(`#schedBoard [data-inpedit="${iid}"]:visible`).first()
   if (await l.count()) { await l.evaluate(e => e.scrollIntoView({ block: 'center' })); await l.click(); await page.waitForTimeout(800) }
