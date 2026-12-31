@@ -115,3 +115,9 @@ The page: the same address, version 1798693002-6476, four questions: 1 the windo
 The page: https://claude.ai/artifact/L4uCg4jZ45Fy6yBTMkK1h1, version 1798716621-317d, kept in `raptor-port/docs/mock/2026-12-31-event-over-event/`. Its Question 1, "When a new event covers a day that already has one, what should happen when you press Save?", A recommended: keep both, the new one on a free Event row, an amber line first; B: warn, then the same as today.
 
 His answer, whole (31 Dec 26, evening, to chat 708): *"A"*. He named nothing to change in the page's list "How I read the rest", which said: nothing to answer unless one is wrong.
+
+## The red words when all six Event rows are used, [EVENT-WINDOW-LEADS] 42 (31 Dec 26, chat 711)
+
+The page: https://claude.ai/artifact/7WEVvtNq1DzS1DDQwWuadF, version 1798722298-2473, kept in `raptor-port/docs/mock/2026-12-31-event-six-rows/`. Nothing to choose: "Say "OK", or what to change." Its two points: the new words, "All six Event rows on the Leave War are already used on those dates. Delete an event there, or pick other dates.", in the event window and the Holidays form; and every line above "Save" in the event window that says why nothing was saved turning from amber to the Holidays form's own red, bold letters. Told to him: "on the Leave War" was added to the words he had been told before; with fewer than six Event rows the words stay as they are; the messages of "Edit presets" stay as they are.
+
+His answer, whole (31 Dec 26, evening, to chat 711): *"Ok"*. The same message recommended a fresh chat for the build, started after Monday 4 January 2027, 19:00.
