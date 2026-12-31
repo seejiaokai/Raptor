@@ -3562,3 +3562,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The list of guides to change was made by searching for the old rule's number. Two guides that never cite it ordered the opposite in their own words ("the smallest change", "test fails? fix the code"), and a third keeps a ledger whose marks could not say where a chat stood inside the new step. The search found none of the three. The readers did, by walking four cases through the guides.
 **Suggested improvement:** Before writing, search for what the new rule forbids, in ordinary words, beside the old rule's number. Then follow one case from start to end through every guide, and at each step ask what a chat that has lost its memory would do from the written record alone.
 **Principle:** A rule's opponents seldom cite it; look for the behaviour it forbids as well as for its name.
+
+### Observation 1673: Two chats asked who owns "the new repo" while its plan, name and rehearsal stood in the backlog
+
+**Status:** OPEN
+**Date:** 31 Dec 26 (numbered past the open branches' highest, 1672)
+**Session context:** Chats 700 and 702, looking for the clean point before a move to a new repo
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** The opening line and the "not settled" list of a handoff
+
+**Issue:** The user spoke of "the new repo". One chat wrote in its handoff that who would own it was not settled, and told the next chat to ask. The next chat asked, and the user had to have the two choices explained. The move had been ruled, named, planned over five revisions and rehearsed three weeks before, filed under another word ("shrink"), so a search for "repo" and "move" in the handoff did not meet it. The question checker, tried afterwards, did not list that ruling either.
+**Suggested improvement:** Before a handoff lists something as "not settled", or tells the next chat to ask it, search the backlog's headings and the rulings for the THING under two or three other names (what it does, why it was wanted), and write in the handoff what was searched. The next chat does the same search before asking, whatever the opening line says.
+**Principle:** An instruction to ask is not proof that the answer is missing. Look for the thing by its purpose, not only by the word used today.
