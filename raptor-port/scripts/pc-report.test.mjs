@@ -655,7 +655,7 @@ test('names: the same in plain words, and nothing said of a record without them'
   assert.match(said, /10 min — chat 701 \(claude\/one\), 2 runs/)
   assert.match(said, /10 min — src\/slow\.test\.ts, 2 runs/)
   assert.match(said, /Run here all the same, with a word for it: no-result \(1\)/)
-  assert.match(said, /Slow test files sent away: src\/slow\.test\.ts \(1\)/)
+  assert.match(said, /Slow test files refused here: src\/slow\.test\.ts \(1\)/)
   assert.match(said, /Sent to GitHub: 3 sends, 5 files, half of them back within 100 s — PASSED 1, NO RESULT 1, FAILED 1/)
   assert.doesNotMatch(said, /undefined|NaN|\[object/)
 })

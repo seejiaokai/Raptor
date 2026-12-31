@@ -48,7 +48,7 @@ import { fileURLToPath } from 'node:url'
 import { homedir, tmpdir } from 'node:os'
 import { createServer, connect } from 'node:net'
 import { howToStart, startWords } from './start-words.mjs'
-import { booksItself, door, firstWaiting, hidesByCI, InvalidBooking, isWaiting, joinLine, leaveLine, masked, movedTo, noteAsk, noteBroke, noteRefused, PcBusy, readLine, recordRoot, say, touchLine, unvalued, whose, WAIT, waitLimit, wholeCheck } from './pc-door.mjs'
+import { asksItself, booksItself, door, severalNamed, firstWaiting, hidesByCI, InvalidBooking, isWaiting, joinLine, leaveLine, masked, movedTo, noteAsk, noteBroke, noteRefused, PcBusy, readLine, recordRoot, say, touchLine, unvalued, whose, WAIT, waitLimit, wholeCheck } from './pc-door.mjs'
 
 export const LOCK = process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock')
 export const STALE_MS = 2 * 60 * 60 * 1000
@@ -924,8 +924,10 @@ async function main() {
     const kind = wholeCheck(parts)
     // A frozen copy has no branch: the words the chat gave say whose it is.
     const branch = branchName(process.cwd(), ownerBranch(who)), told = { kind, what: parts.length > 1 ? parts : cmd, branch, session: mySession(), chat }
-    const asked = door(kind, { why: typed, cwd: movedTo(parts), branch, from: 'exec' })
-    if (!asked.run) { noteRefused(recordRoot(), { ...told, way: asked.way }); console.error(asked.text); process.exitCode = asked.code; return }
+    // Several unit test files with no reason go on only where the test program is known to ask the door for them (D4853).
+    const named = typed === undefined && !asksItself(parts) && severalNamed(parts)
+    const asked = named ? door('unit files', { typed: true, files: named, branch, from: 'exec' }) : door(kind, { why: typed, cwd: movedTo(parts), branch, from: 'exec' })
+    if (!asked.run) { noteRefused(recordRoot(), { ...told, ...named && { kind: 'unit files' }, way: asked.way }); console.error(asked.text); process.exitCode = asked.code; return }
     // Given with no reason, the PC is asked for again by each runner inside, and with CI set none asks: CI is not passed on.
     const unasked = asked.why === 'no-route', ci = unasked && Object.keys(process.env).filter(k => /^CI$/i.test(k))
     if (unasked && hidesByCI(parts)) {

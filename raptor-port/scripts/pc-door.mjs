@@ -288,7 +288,8 @@ export const namesOf = ({ files, filtered } = {}) => {
 
 /** May this check have the whole PC? { run: true, why } or { run: false, code, text, way (GitHub's, when that is the answer) }.
  *  facts: files (unit test files, from their folder), tested (that folder, by `unitTarget`: without it no send is offered), why (typed), cwd,
- *  branch, command (to run it here all the same), filtered (a test-name filter). */
+ *  branch, command (to run it here all the same), filtered (a test-name filter). typed: several unit test files read from the words of a command,
+ *  by the guard or the launcher: refused in words alone, for words do not say whose files they are (D4853). */
 export function door(kind, facts = {}) {
   const { why } = facts
   if (why != null) {
@@ -297,6 +298,7 @@ export function door(kind, facts = {}) {
   }
   let route = ROUTES[kind] ?? null
   const files = (facts.files ?? []).map(slash)
+  if (route === 'send' && facts.typed && !process.env.CLAUDE_CODE_REMOTE) return { run: false, code: 2, way: route, text: say.grouped({ ...facts, files }) }
   if (route === 'send' && !files.length) return { run: false, code: 2, text: 'PC DOOR — NOT RUN (D4430): no unit test file matches that name.' }
   if (route === 'send' && !files.every(f => TEST_FILE.test(f))) route = null
   if (!route) return { run: true, why: 'no-route' }
@@ -411,15 +413,21 @@ export const say = {
     : `  The folder's name holds a character a shell reads, so no line can be given. Go to the folder ${slash(dir)}, set PC_ONE_FILE=${word}, and there: npx vitest run ${file}`,
   smallJob: held => `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}). Run this again in the background, or ` +
     'with a limit of 6 minutes or more: it waits its turn by itself, up to 5 minutes, then says where to go.',
-  /* `unsure`: why nobody can tell from the words that vitest would count several test files. The guard reads words: it offers no send, for only
-     the test program knows whose code they are of. */
-  uncounted: (held, facts, unsure) => (unsure ? `LOCK GUARD (D4430): it cannot be told that these tests would be counted: ${unsure}. ${held ? `Another chat's check has the PC (${say.holder(held)}). ` : ''}` +
-    'Go to the raptor-port they are in by its full address and run them plainly there, both in one command (cd "<that raptor-port>" && npx vitest run <the files>; in PowerShell ' +
-    'Set-Location "<that raptor-port>"; npx vitest run <the files>): they run, or vitest says how GitHub can.' : !held ? 'LOCK GUARD (D4430): these tests would not be counted: with CI set, or settings of its own, vitest books no place and asks nobody. ' +
+  uncounted: (held, facts) => (!held ? 'LOCK GUARD (D4430): these tests would not be counted: with CI set, or settings of its own, vitest books no place and asks nobody. ' +
     'Run it plainly from raptor-port: it runs, or says how GitHub can.' :
     `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}), and this command would not be counted beside it: it sets CI, ` +
     'names its own settings, or runs outside this project\'s raptor-port. Run it plainly from raptor-port, in the background, and it waits its turn; or do other work and ask again later.') +
     '\nIf it cannot run plainly, it needs the PC to itself. ' + say.again(facts),
+  /* Several unit test files, known by their typed names alone (D4853). Words, with no folder and no name filled in: a line made here named the wrong
+     folder's code three designs running. The exact line comes from the test program, which has the files. */
+  grouped: facts => [`PC DOOR — NOT RUN HERE (D4430, D4853): several unit test files go to GitHub as one send, wherever they are typed. Only words were read, so nobody here can say whose code they are, and no line is given.`,
+    'Send them, in the background: node, then raptor-port/scripts/ci/tests-send.mjs of your chat\'s own checkout, by its full address, then --chat <its number> --files "<the names, from src/>". ' +
+      'A helper in a copy of its own uses the line in its order, with --copy "<the copy>" --commit <the commit it was made from>: without them your chat\'s code is tested, not yours. The last line of a send says whose code it was.',
+    'Not sure of the line? In the raptor-port the tests are in, by its full address, start them behind the launcher with no reason ' +
+      `(${say.front(facts)} npx vitest run <the files>): the test program knows the files and prints the exact line, or, where GitHub cannot take them, runs them with the PC to itself.`,
+    'What is sent stays public. If anything in it must stay private, run one file at a time here instead, a slow one with PC_ONE_FILE=private set.' + (facts.filtered ? ' A test-name filter is not sent: the whole files run.' : ''),
+    'Cannot push from here? List them in your report for the host. After NO RESULT, run them one at a time here (each is a small job, a slow one with PC_ONE_FILE=no-result set).',
+    ...facts.warning ? [facts.warning] : [], say.again(facts, TYPED)].join('\n'),
   refused(kind, route, facts) {
     const { filtered } = facts, files = facts.files?.filter(f => f !== PRIVATE_FILES), sends = route === 'send' && splitSends(files)
     const lines = []
@@ -482,20 +490,40 @@ const toolOf = w => w && [w[0].replace(/^(np[mx])\.cmd$/i, '$1'), ...w.slice(1)]
 /* a word that can take a run to another folder, or to settings of its own: read by its name alone, so a false hit costs a plainer line */
 export const MOVES = /^(?:--(?:no-config|config|root|dir|chdir|prefix|workspaces?|global-?setup)|-c|-C|-r|-w)(?:=|$)/i
 const same = (a, b) => process.platform === 'win32' ? resolve(a).toLowerCase() === resolve(b).toLowerCase() : resolve(a) === resolve(b)
+/** Does the test program, started in this folder, load the booking? The project's settings there name it, it is there, and no settings stand beside
+ *  them that vitest would read first. */
+export function loadsBooking(dir) {
+  try {
+    return /^\s*globalSetup:.*pc-record\.mjs/m.test(readFileSync(join(dir, 'vite.config.ts'), 'utf8')) && existsSync(join(dir, 'scripts/pc-record.mjs')) &&
+      !readdirSync(dir).some(f => /^vitest\.(?:config|workspace|projects)\.\w+$/i.test(f))
+  } catch { return false }
+}
+/** The unit test files named whole in one step of a command given to exec, where there are several; else null. */
+export function severalNamed(parts, depth = 0) {
+  for (const { w } of parts.length > 1 ? [{ w: parts }] : parse(String(parts[0] ?? ''))) {
+    const at = w.findIndex(x => /^(?:vitest(?:\.mjs|\.cmd|\.exe)?|test|t)$/i.test(basename(slash(x))))
+    const names = at < 0 ? [] : files(w, at + 1).filter(f => TEST_FILE.test(sendName(f)))
+    if (names.length > 1) return names
+    // what a shell in it is given to run
+    const deeper = depth < 3 && w.filter(x => /\s/.test(x) && x !== parts[0]).map(x => severalNamed([x], depth + 1)).find(Boolean)
+    if (deeper) return deeper
+  }
+  return null
+}
 /** Does this command's own process book its place (a small job, or its browsers), or meet the door, by itself? Then exec
  *  runs it with no lock. A runner that sees CI books nothing, so with CI set the answer is no. */
-export function booksItself(parts, { cwd = process.cwd(), env = process.env, oneBrowserFile }) {
-  const w = toolOf(plainWords(parts))
-  if (!w || env.CI !== undefined || !same(cwd, PORT) || w.some(x => MOVES.test(x))) return false
+export function booksItself(parts, { cwd = process.cwd(), env = process.env, oneBrowserFile, home = PORT, loads = loadsBooking }) {
+  const w = toolOf(plainWords(parts)), unit = () => loads(cwd)
+  if (!w || env.CI !== undefined || !same(cwd, home) || w.some(x => MOVES.test(x))) return false
   if (w[0] === 'npm') {
     const script = w[1] === 'run' ? w[2] : w[1] === 'test' ? 'test' : null
     let args = w.slice(w[1] === 'run' ? 3 : 2)
     if (args[0] === '--') args = args.slice(1)
     if (script === 'test:e2e') return oneBrowserFile(args)
-    return ['build', 'build:powerapps', 'pc', 'test', 'e2e:leave'].includes(script)
+    return ['build', 'build:powerapps', 'pc', 'e2e:leave'].includes(script) || script === 'test' && unit()
   }
   const at = w[0] === 'npx' ? 1 : 0
-  if (w[at] === 'vitest') return w[at + 1] === 'run'
+  if (w[at] === 'vitest') return w[at + 1] === 'run' && unit()
   return w[at] === 'playwright' && w[at + 1] === 'test' && oneBrowserFile(w.slice(at + 2))
 }
 const MOVED = /^\s*cd\s+(?:\/d\s+)?(?:"([^"]*)"|([^\s"&|;]+))\s*&&\s*/i
@@ -504,6 +532,15 @@ export function movedTo(parts, cwd = process.cwd()) {
   let text = parts.join(' ')
   for (let m; (m = MOVED.exec(text)); text = text.slice(m[0].length)) cwd = resolve(cwd, m[1] ?? m[2])
   return cwd
+}
+/** Several unit test files given to exec with no reason (D4853): will the test program ask the door for them itself? Only for a command read whole,
+ *  after any `cd … &&` it opens with, with no word that moves it or names other settings, in a folder whose own settings load the booking. A short
+ *  list of what is known to ask: anything else is refused, never guessed at. exec passes no CI on. */
+export function asksItself(parts, cwd = process.cwd()) {
+  const at = movedTo(parts, cwd)
+  let own = parts.join(' ')
+  while (MOVED.test(own)) own = own.replace(MOVED, '')
+  return booksItself(parts.length > 1 ? parts : [own], { cwd: at, home: at, env: {}, oneBrowserFile: () => false })
 }
 /** A command that is, word for word, a check the pull request's run covers meets the door before the PC is closed for it
  *  (after a `cd`, too). The document self-test asks no door of its own, so it is looked for in the whole of the command, and in

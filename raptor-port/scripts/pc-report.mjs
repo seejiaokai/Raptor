@@ -168,7 +168,7 @@ export function inWords(s) {
     if (s.single.files.length) say('The files that held a place longest:', ...s.single.files.map(x => `  ${long(x.min)} — ${x.file}, ${many(x.runs, 'run')}`))
     if (Object.keys(s.single.here).length) say(`Run here all the same, with a word for it: ${counts(s.single.here)}`)
   }
-  if (Object.keys(s.slow).length) say('', `Slow test files sent away: ${counts(s.slow)}`)
+  if (Object.keys(s.slow).length) say('', `Slow test files refused here: ${counts(s.slow)}`)
   if (s.sends.n) say('', `Sent to GitHub: ${many(s.sends.n, 'send')}, ${many(s.sends.files, 'file')}${s.sends.seconds == null ? '' : `, half of them back within ${s.sends.seconds} s`}` +
     ` — ${Object.entries(s.sends.by).map(([k, n]) => `${k} ${n}`).join(', ')}`)
   if (Object.keys(s.sends.unsent).length) say('', `Never left the PC: ${counts(s.sends.unsent)}`)

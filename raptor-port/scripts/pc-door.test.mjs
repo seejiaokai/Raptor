@@ -1177,3 +1177,66 @@ test('reads 5: every break script marks its runs, so a slow test file of its lis
   assert.match(fs.readFileSync(join(dir, 'not_run.py'), 'utf8'), /os\.environ\['PC_BREAK_RUN'\] = '1'/)
   for (const f of runners) assert.match(fs.readFileSync(join(dir, f), 'utf8'), /\.py$/.test(f) ? /not_run import/ : /PC_BREAK_RUN/, f)
 })
+
+// ---- D4853: several files named whole, and round 4's smaller faults, each seen failing first ----
+const PAIR = `${QUICK} ${three.find(f => f !== QUICK)}`, SETTINGS = "export default {\n  globalSetup: ['./scripts/pc-record.mjs'],\n}\n"
+/* A folder as vitest would find it: `books`, its settings load the booking. */
+const settled = (port, books = true) => { fs.mkdirSync(join(port, 'scripts'), { recursive: true }); fs.mkdirSync(join(port, 'src/ui'), { recursive: true }); fs.writeFileSync(join(port, 'vite.config.ts'), books ? SETTINGS : 'export default {}\n'); fs.writeFileSync(join(port, 'scripts/pc-record.mjs'), ''); return port }
+test('D4853 several files known by typed words alone are refused in words, whatever the folder, with nothing filled in', t => {
+  const facts = { typed: true, files: ['src/a.test.ts', 'D:/x/raptor-port/src/b.test.ts'], cwd: checkout(t) }, got = door('unit files', facts)
+  assert.equal(got.run, false); assert.equal(got.way, 'send'); assert.match(got.text, /^PC DOOR — NOT RUN HERE \(D4430, D4853\): /); assert.doesNotMatch(got.text, /a\.test\.ts|b\.test\.ts|--copy "D:|tests-send\.mjs" --chat/)
+  assert.match(got.text, /last line of a send says whose code it was/); assert.equal(door('unit files', { ...facts, why: 'windows' }).run, true)
+  const was = ROUTES['unit files'], cloud = process.env.CLAUDE_CODE_REMOTE
+  try { ROUTES['unit files'] = null; assert.deepEqual(door('unit files', facts), { run: true, why: 'no-route' }) } finally { ROUTES['unit files'] = was }
+  try { process.env.CLAUDE_CODE_REMOTE = '1'; assert.deepEqual(door('unit files', facts).run, true) } finally { if (cloud === undefined) delete process.env.CLAUDE_CODE_REMOTE; else process.env.CLAUDE_CODE_REMOTE = cloud }
+})
+test('D4853 the launcher with no reason refuses several whole names in every form but the plain one, and starts nothing', t => {
+  const base = folder(t), port = settled(join(base, 'mine/raptor-port')), old = settled(join(base, 'old/raptor-port'), false), { lock, root } = pcWorld(t), started = join(base, 'started')
+  for (const p of [port, old]) { const v = join(p, 'node_modules/vitest'); fs.mkdirSync(v, { recursive: true }); fs.writeFileSync(join(v, 'vitest.mjs'), `require('fs').writeFileSync(${JSON.stringify(started)}, '')`) }
+  const exec = (cwd, ...words) => node([join(PORT, 'scripts/gatelock.mjs'), 'exec', 'claude/one — two', '--', ...words], { cwd }), S = p => p.replaceAll('\\', '/'), two = PAIR.split(' '), wrong = []
+  for (const [cwd, ...words] of [
+    [resolve(port, '..'), 'npx', 'vitest', 'run', ...two], [join(port, 'src'), 'npx', 'vitest', 'run', ...two], [old, 'npx', 'vitest', 'run', ...two], [port, `cd "${S(old)}" && npx vitest run ${PAIR}`], [port, `cd src; npx vitest run ${PAIR}`],
+    [port, 'npx', 'vitest', 'run', ...two, '--config', 'x.ts'], [port, 'npx', 'vitest', 'run', ...two, '--no-config'], [port, 'npx', 'vitest', 'run', ...two, '--root', S(old)], [port, 'npm', '--prefix', S(old), 'test', '--', ...two], [port, 'npm', `--prefi=${S(old)}`, 'test', '--', ...two],
+    [port, 'env', '-C', S(old), 'npx', 'vitest', 'run', ...two], [port, 'bash', '-c', `cd ${S(old)} && npx vitest run ${PAIR}`], [port, `bash -c "cd ${S(old)} && npx vitest run ${PAIR}"`], [port, `npx vitest run ${PAIR} | tail -5`], [port, 'node', 'node_modules/vitest/vitest.mjs', 'run', ...two]]) {
+    const r = exec(cwd, ...words); if (r.status !== 2 || !(/PC DOOR — NOT RUN HERE \(D4430, D4853\)/.test(r.stderr) || /;|\|/.test(words[0]) && /^gatelock: a quoted command line is run by the system's own shell/m.test(r.stderr)) || fs.existsSync(started) || fs.existsSync(lock)) wrong.push([words.join(' '), r.status, r.all.slice(0, 300)])
+  }
+  assert.deepEqual(wrong, []); assert.match(node([join(PORT, 'scripts/gatelock.mjs'), 'exec', 'claude/one — two', '--', 'npx', 'vitest', 'run', ...two], { cwd: resolve(port, '..') }).stderr, /start the same command again with --why/)
+  assert.ok(fs.readFileSync(join(root, 'door.jsonl'), 'utf8').trim().split('\n').map(x => JSON.parse(x)).some(x => x.event === 'refused' && x.kind === 'unit files'))
+})
+test('D4853 the launcher lets the plain form go on where the test program asks for itself, and any form with a true reason', t => {
+  const base = folder(t), port = settled(join(base, 'mine/raptor-port')), old = settled(join(base, 'old/raptor-port'), false), { asksItself, severalNamed } = doorway, S = p => p.replaceAll('\\', '/')
+  for (const c of [`npx vitest run ${PAIR}`, `vitest run ${PAIR}`, `npm test -- ${PAIR}`, `npm run test -- ${PAIR}`, `npx vitest run ${PAIR} > out.log 2>&1`]) { assert.equal(asksItself([c], port), true, c); assert.equal(asksItself([`cd "${S(port)}" && ${c}`], old), true, c); assert.equal(asksItself([c], old), false, c) }
+  assert.deepEqual(severalNamed(['npx', 'vitest', 'run', ...PAIR.split(' ')]), PAIR.split(' '))
+  for (const c of [`npx vitest run ${QUICK}`, 'npx vitest run ui/a ui/b', `node --test scripts/a.test.mjs scripts/b.test.mjs`, `git add ${PAIR}`, `npx vitest run ${QUICK} && npx vitest run ${QUICK}`]) assert.equal(severalNamed([c]), null, c)
+  const { lock } = pcWorld(t), out = join(base, 'ran'); fs.writeFileSync(join(old, 'vitest.mjs'), `import { writeFileSync } from 'node:fs'; writeFileSync(${JSON.stringify(out)}, 'x')\n`)
+  const r = node([join(PORT, 'scripts/gatelock.mjs'), 'exec', 'claude/one — two', '--why', 'windows', '--', 'node', 'vitest.mjs', 'run', ...PAIR.split(' ')], { cwd: old }); assert.equal(r.status, 0, r.all); assert.ok(fs.existsSync(out)); assert.ok(!fs.existsSync(lock))
+})
+test('D4853 the real launcher and the real vitest give the exact line, in a chat\'s checkout and in a helper\'s copy', t => {
+  pcWorld(t); const run = cwd => node([join(PORT, 'scripts/gatelock.mjs'), 'exec', 'claude/one — two', '--', 'npx', 'vitest', 'run', 'src/engine/keys.test.ts', 'src/engine/elogwho.test.ts'], { cwd })
+  const r = run(PORT); assert.notEqual(r.status, 0); assert.match(r.all, RegExp(`tests-send\\.mjs" --chat <your chat's number> --files "src/engine/(?:keys|elogwho)\\.test\\.ts src/engine/(?:keys|elogwho)\\.test\\.ts"`)); assert.doesNotMatch(r.all, /--copy "/)
+  const text = door('unit files', { tested: copyOf(t, { host: hostOf(t) }), files: three }).text; assert.match(text, /--copy "[^"]+" --commit [0-9a-f]{40} --files "/)
+})
+test('round 4: a settings file vitest would read before the project\'s own is seen: that run does not book for itself', t => {
+  const port = settled(join(folder(t), 'raptor-port')), { loadsBooking } = doorway; assert.equal(loadsBooking(port), true); assert.equal(loadsBooking(PORT), true)
+  for (const f of ['vitest.config.ts', 'vitest.config.mjs', 'vitest.workspace.ts', 'vitest.projects.json']) { fs.writeFileSync(join(port, f), ''); assert.equal(loadsBooking(port), false, f); fs.rmSync(join(port, f)) }
+  assert.equal(loadsBooking(join(port, 'src')), false); fs.rmSync(join(port, 'scripts/pc-record.mjs')); assert.equal(loadsBooking(port), false)
+  for (const c of [`npx vitest run ${QUICK}`, 'npm test']) { assert.equal(booksItself([c], { cwd: PORT, env: {}, oneBrowserFile: () => false }), true); assert.equal(booksItself([c], { cwd: PORT, env: {}, oneBrowserFile: () => false, loads: () => false }), false, c) }
+})
+test('round 4: where vitest gives no list of its files, the typed words are never offered as a send', async t => {
+  const cwd = checkout(t); pcWorld(t)
+  const got = await setupUnits(units(three, { config: { root: cwd }, globTestSpecifications: undefined }), createPC({ ...quiet })).then(async done => { await done?.(); return 'ran' }, e => e.message); assert.doesNotMatch(got, /tests-send/)
+})
+test('round 4: the way back printed for a refused slow file runs that very file, past the guard, in the shell it is for', t => {
+  const cwd = checkout(t); pcWorld(t)
+  const text = door('slow unit file', { tested: cwd, files: [SLOW] }).text, real = fs.realpathSync.native(cwd).replaceAll('\\', '/')
+  const forms = [...text.matchAll(/^ {2}(Bash|PowerShell): (.+)$/gm)].map(m => m.slice(1)); assert.deepEqual(forms.map(f => f[0]), ['Bash', 'PowerShell'])
+  for (const [tool, command] of forms) {
+    assert.ok(command.includes(SLOW) && command.toLowerCase().includes(real.toLowerCase()), command)
+    assert.equal(verdict({ tool_name: tool, cwd: PORT, tool_input: { command } }, { hasPC: () => false, branch: () => 'claude/one', top: () => resolve(cwd, '..'), config: () => null, remoteSha: () => null, runs: () => [], lock: () => null, note() {} })?.refuse, undefined, command)
+    // with a stand-in for the test program, to see the word, the folder and the file it is started with
+    if (process.platform !== 'win32' && tool === 'PowerShell') continue
+    const say_ = command.replace('npx vitest run', `node "${join(cwd, 'said.mjs').replaceAll('\\', '/')}"`); fs.writeFileSync(join(cwd, 'said.mjs'), 'console.log([process.env.PC_ONE_FILE, process.cwd(), ...process.argv.slice(2)].join("|"))\n')
+    const quoted = tool === 'PowerShell' ? command.replace('npx vitest run', 'node said.mjs') : say_, r = tool === 'Bash' ? cp.spawnSync('bash', ['-c', quoted], { encoding: 'utf8' }) : cp.spawnSync('powershell.exe', ['-NoProfile', '-Command', quoted], { encoding: 'utf8' })
+    assert.equal(r.stdout.trim().replaceAll('\\', '/').toLowerCase(), `no-result|${real}|${SLOW}`.toLowerCase(), r.stderr)
+  }
+})

@@ -25,6 +25,8 @@ function world({ branch = 'claude/job', cfg = {}, sha = { 'origin/claude/job': '
 }
 const refused = (v) => !!(v && v.refuse);
 const PORT = join(HERE, '../../raptor-port');
+/* how several whole test file names are refused (D4853) */
+const SEVERAL = /^PC DOOR — NOT RUN HERE \(D4430, D4853\): /
 
 test('refuses a push that names main, however it is written', () => {
   for (const c of [
@@ -729,16 +731,24 @@ test('D4430 a script file is read one level deep: only one hiding several node t
     assert.equal(at(c), null, 'cannot be read, or not run: ' + c)
 })
 
-test('several unit test files, named whole or in part, are vitest\'s to count: this guard lets them through and offers no send of its own', () => {
-  for (const c of ['npx vitest run src/engine/elogwho.test.ts src/testing/pc-record.test.ts', 'npm test -- raptor-port/src/engine/elogwho.test.ts src/testing/pc-record.test.ts -t "a b"', 'npx vitest run src/engine src/ui', 'npx vitest run elogwho pc-record']) {
+test('D4853 several whole test file names are refused with the PC free or not, in words and with no line of their own; names in part are vitest\'s to count', () => {
+  const two = 'npx vitest run src/engine/elogwho.test.ts src/testing/pc-record.test.ts'
+  for (const deps of [world(), busy()]) for (const c of [two, 'npm test -- raptor-port/src/engine/elogwho.test.ts src/testing/pc-record.test.ts -t "a b"']) {
+    const { refuse } = verdict(call(c, PORT), deps)
+    assert.match(refuse, SEVERAL, c); assert.doesNotMatch(refuse, /--files "src|--copy "D:|tests-send\.mjs" --chat/, 'no name and no folder read from what was typed')
+    for (const words of [/tests-send\.mjs of your chat's own checkout/, /--copy "<the copy>" --commit/, /whose code it was/, /with no reason[^]*prints the exact line/, /stays public/, /one (?:file )?at a time/, /--why <private\|windows\|timing>/]) assert.match(refuse, words)
+    assert.match(refuse, /exec "claude\/job — <what>" -- np[xm] /)
+  }
+  assert.match(verdict(call(two + ' -t "a b"', PORT), world()).refuse, /test-name filter is not sent/)
+  // vitest counts a folder or part of a name itself, and its own setup asks the door
+  for (const c of ['npx vitest run src/engine src/ui', 'npx vitest run elogwho pc-record']) {
     assert.equal(verdict(call(c, PORT), world()), null, c)
-    // beside another chat's check it needs a call that can last the wait, like every small job
     assert.match(verdict(call(c, PORT), busy()).refuse, /Run this again in the background/, c)
   }
 })
 
 test('D4430 the way through is written for the shell that asked', () => {
-  const ask = tool_name => verdict({ tool_name, cwd: PORT, tool_input: { command: 'npx vitest run' } }, world()).refuse
+  const ask = tool_name => verdict({ tool_name, cwd: PORT, tool_input: { command: 'npx vitest run src/a.test.ts src/b.test.ts' } }, world()).refuse
   assert.doesNotMatch(ask('PowerShell'), /&&/)
   assert.match(ask('PowerShell'), /Set-Location -ErrorAction:Stop -LiteralPath "[^"]+raptor-port"; node "[^"]+gatelock\.mjs" exec/)
   assert.match(ask('Bash'), /cd "[^"]+raptor-port" \|\| exit 1; node "[^"]+gatelock\.mjs" exec/)
@@ -798,10 +808,10 @@ test('final 2.11: a script holding the self-test is told the pull request runs i
 test('last 3.7: a runner started by its own file, and a typed holder after env\'s options, are read like any other', () => {
   const V = 'node node_modules/vitest/vitest.mjs', P = 'node ./node_modules/playwright/cli.js', P2 = 'node node_modules/@playwright/test/cli.js'
   const held = { owner: 'claude/other — all\nstarted: ' + new Date().toISOString() + '\nholder-pid: ' + process.ppid, ageMs: 1000 }
-  for (const c of [V + ' run', 'CI=1 ' + V + ' run', P + ' test', 'CI=1 ' + P2 + ' test', 'CI=1 ' + V + ' run src/a.test.ts src/b.test.ts'])
+  for (const c of [V + ' run', 'CI=1 ' + V + ' run', P + ' test', 'CI=1 ' + P2 + ' test', V + ' run src/a.test.ts src/b.test.ts'])
     assert.match(verdict(call(c), world())?.refuse ?? 'let through', /D4430/, c)
   assert.match(verdict(call('CI=1 ' + V + ' run src/a.test.ts'), world({ lock: held }))?.refuse ?? 'let through', /would not be counted/)
-  for (const c of [V + ' run src/a.test.ts', V + ' run src/a.test.ts src/b.test.ts', P + ' test e2e/geometry.spec.ts', P + ' show-report', V + ' --version']) assert.equal(verdict(call(c), world()), null, c)
+  for (const c of [V + ' run src/a.test.ts', P + ' test e2e/geometry.spec.ts', P + ' show-report', V + ' --version']) assert.equal(verdict(call(c), world()), null, c)
   for (const c of ['env -u X RAPTOR_GATE_HOLDER=5 npm run build', 'env -i RAPTOR_GATE_HOLDER=5 npm run build', 'timeout 60 env RAPTOR_GATE_HOLDER=5 npm run build'])
     assert.match(verdict(call(c), world())?.refuse ?? 'let through', /never typed/, c)
 })
@@ -1452,42 +1462,68 @@ function checkouts(t) {
   return { top, port: top + '/raptor-port', old: base + '/old/raptor-port', deps, ask }
 }
 const BOTH_WHOLE = 'npx vitest run src/ui/a.test.ts src/ui/b.test.ts', BOTH_PART = 'npx vitest run ui/a ui/b'
-test('redesign 1b and trial I: several test files in a folder this guard cannot be sure of are refused in words, with no send, the PC free or not', t => {
-  const { port, old, ask } = checkouts(t), named = 'src/ui/a.test.ts src/ui/b.test.ts'
-  const wrong = []
-  for (const T of [BOTH_WHOLE, BOTH_PART]) for (const [c, tool, from = port] of [
-    // the folder step may not have moved this shell (the checker's 1 and 3)
+/* Every way a chat was seen, or thought, to type its folder: no answer may lean on any of them (D4853). [command, shell, where it is typed] */
+function ways({ top, port, old }, T, named) {
+  const PS = 'PowerShell'
+  return [
+    // the folder step may not have moved this shell
     [`[ -d /none ] && cd "${port}"; ${T}`, 'Bash', old], [`if [ -d /none ]; then cd "${port}"; fi; ${T}`, 'Bash', old], [`cd "${old}" || cd "${port}"; ${T}`, 'Bash', old], [`cd "${port}" | cat; ${T}`, 'Bash', old], [`cd "${port}" & ${T}`, 'Bash', old],
     [`f() { cd "${port}"; }; ${T}`, 'Bash', old], [`case x in y) cd "${port}";; esac; ${T}`, 'Bash', old], [`for d in 1; do cd "${port}"; done; ${T}`, 'Bash', old], [`git status && cd "${port}"; ${T}`, 'Bash', old], [`{ cd "${port}" && true; } & ${T}`, 'Bash', old],
-    [`if (Test-Path D:/none) { cd "${port}" }; ${T}`, 'PowerShell', old], [`try { throw 1; cd "${port}" } catch { }; ${T}`, 'PowerShell', old], [`d="${port}"; cd "$d" && ${T}`, 'Bash', old], [`$d = '${port}'; cd $d; ${T}`, 'PowerShell', old], [`cd gone; ${T}`],
-    // a launcher, or an option of npm's or npx's, that takes them elsewhere (4)
+    [`if (Test-Path D:/none) { cd "${port}" }; ${T}`, PS, old], [`try { throw 1; cd "${port}" } catch { }; ${T}`, PS, old], [`d="${port}"; cd "$d" && ${T}`, 'Bash', old], [`$d = '${port}'; cd $d; ${T}`, PS, old], [`cd gone; ${T}`],
+    // a launcher, or an option of npm's or npx's, that takes them elsewhere
     [`env -C "${old}" ${T}`], [`env -C"${old}" ${T}`], [`env --chdir="${old}" ${T}`], [`env --chd="${old}" ${T}`], [`env -iC "${old}" ${T}`], [`env -C "${old}" bash -c '${T}'`], [`env -C "${old}" node node_modules/vitest/vitest.mjs run ${named}`],
-    [`pwsh -WorkingDirectory "${old}" -Command "${T}"`, 'PowerShell'], [`pwsh -wd "${old}" -c "${T}"`, 'PowerShell'], [`cmd /c "cd /d ${old} && ${T}"`, 'PowerShell'], [`npm --prefix "${old}" test ${named}`], [`npm -C "${old}" test -- ${named}`], [`npm test ${named} --prefix="${old}"`],
-    [`npm --prefi="${old}" test ${named}`], [`npm_config_local_prefix="${old}" npm test ${named}`], [`npx --prefix "${old}" vitest run ${named}`],
-    // settings of their own, after a redirect too
-    [`${T} --root "${old}"`], [`${T} > out.txt --root "${old}"`], [`${T} --config x.ts`], [`CI=1 ${T}`],
-    // where vitest finds no settings of this project, or finds older ones (1)
-    [T, 'Bash', resolve(port, '..')], [T, 'Bash', port + '/src'], [T, 'Bash', old], [T, 'PowerShell', old], [`cd "${old}" && ${T}`], [T, 'Bash', resolve(port, '../..')], [`npx vitest run raptor-port/src/ui/a.test.ts raptor-port/src/ui/b.test.ts`, 'Bash', resolve(port, '..')]]) {
-    const text = ask(c, tool, from); if (!/^LOCK GUARD \(D4430\): /.test(text) || /tests-send/.test(text)) wrong.push([c, from, text.slice(0, 200)])
+    [`pwsh -WorkingDirectory "${old}" -Command "${T}"`, PS], [`pwsh -wd "${old}" -c "${T}"`, PS], [`cmd /c "cd /d ${old} && ${T}"`, PS], [`npm --prefix "${old}" test ${named}`], [`npm -C "${old}" test -- ${named}`], [`npm test ${named} --prefix="${old}"`],
+    [`npm --prefi="${old}" test ${named}`], [`npm_config_local_prefix="${old}" npm test ${named}`], [`npx --prefix "${old}" vitest run ${named}`], [`npx --offline vitest run ${named}`],
+    // round 4: npm's exec stays where it was typed; a step that is skipped; PowerShell's own ways
+    [`npm exec -- vitest run ${named}`, 'Bash', port + '/src'], [`npm --prefix raptor-port exec -- vitest run ${named}`, 'Bash', top], [`cd . || cd raptor-port && ${T}`, 'Bash', top], [`true || cd raptor-port && ${T}`, 'Bash', top], [`[ -d raptor-port ] || cd raptor-port && ${T}`, 'Bash', top],
+    [`cd raptor-port; Push-Location ..; if (Test-Path src) { Pop-Location }; ${T}`, PS, top], [`cd raptor-port; Set-Location -Path:..; ${T}`, PS, top], [`cd raptor-port; $where = Set-Location .. -PassThru; ${T}`, PS, top],
+    // settings of their own, after a redirect too, and CI by every spelling
+    [`${T} --root "${old}"`], [`${T} > out.txt --root "${old}"`], [`${T} --config x.ts`], [`CI=1 ${T}`], [`cmd /c "set ci=true&& ${T}"`, PS], [`$env:ci = '1'; ${T}`, PS],
+    // no checkout, no settings, older ones; and the right folder, reached plainly
+    [T, 'Bash', top], [T, 'Bash', port + '/src'], [T, 'Bash', old], [T, PS, old], [`cd "${old}" && ${T}`], [T, 'Bash', resolve(top, '..')], [T, 'Bash', '/elsewhere'], [T], [T, PS], [`cd raptor-port && ${T}`, 'Bash', top], [`cd raptor-port; ${T}`, 'Bash', top], [`cd raptor-port\n${T} 2>&1 | tail -20`, 'Bash', top],
+    [`(cd raptor-port && ${T})`, 'Bash', top], [`timeout 600 ${T}`], [`cd "${port}" && ${T}`, 'Bash', old], [`cd ${port} || exit 1; ${T}`, 'Bash', old], [`cd raptor-port && ${T} &`, 'Bash', top], [`bash -c 'cd raptor-port && ${T}'`, 'Bash', top], [`pushd "${port}"; ${T}; popd`, 'Bash', old],
+    [`cd raptor-port && ${T} -t "a b" > out.txt`, 'Bash', top], [`cd raptor-port; if ($?) { ${T} }`, PS, top], [`Set-Location "${port}"; ${T} | Select-Object -Last 20`, PS, old], [`npm test ${named}`], [`npm test -- ${named}`, 'Bash', port + '/src'], [`npm --prefix="${port}" test -- ${named}`, 'Bash', old], [`npx -y vitest run ${named}`],
+    [`node node_modules/vitest/vitest.mjs run ${named}`], [`for i in 1 2; do ${T}; done`], [`echo "$(${T})"`],
+  ].map(([c, tool = 'Bash', from = port]) => [c, tool, from])
+}
+test('D4853 several whole test file names are refused however and wherever they are typed, with no send worked out', t => {
+  const w = checkouts(t), wrong = [], named = 'src/ui/a.test.ts src/ui/b.test.ts'
+  for (const T of [BOTH_WHOLE, `npx vitest run "${w.port}/src/ui/a.test.ts" "${w.port}/src/ui/b.test.ts"`]) for (const way of ways(w, T, named)) {
+    const text = w.ask(...way); if (!SEVERAL.test(text) || /tests-send\.mjs" --chat|--files "src|--copy "[^<]/.test(text)) wrong.push([...way, text.slice(0, 200)])
   }
   assert.deepEqual(wrong, [])
-  // round 4: the folder a chat stands in may be put back between two calls, so the way out is one command; older code gets a way that can work there
-  for (const from of [old, port + '/src']) { const text = ask(BOTH_WHOLE, 'Bash', from); assert.match(text, /by its full address[^]*both in one command/); assert.doesNotMatch(text, /a step of its own/) }
-  assert.match(ask(BOTH_WHOLE, 'Bash', old), /older code[^]*bring main in there[^]*needs the PC to itself/)
 })
-test('build 2: a folder step that must have moved the shell keeps several test files going to vitest, in both shells', t => {
-  const { top, port, old, ask } = checkouts(t), named = 'src/ui/a.test.ts src/ui/b.test.ts'
-  const wrong = []
-  for (const T of [BOTH_WHOLE, BOTH_PART]) for (const [c, tool = 'Bash', from = top] of [
-    [T, 'Bash', port], [T, 'PowerShell', port], [`cd raptor-port && ${T}`], [`cd raptor-port; ${T}`], [`cd raptor-port\n${T} 2>&1 | tail -20`], [`(cd raptor-port && ${T})`], [`(cd raptor-port; ${T})`], [`timeout 600 ${T}`, 'Bash', port], [`cd "${port}" && ${T}`, 'Bash', old], [`cd ${port} || exit 1; ${T}`, 'Bash', old],
-    [`cd "${top}" && cd raptor-port && ${T}`, 'Bash', old], [`cd "${top}" && cd raptor-port; ${T}`, 'Bash', old], [`git status && cd raptor-port && ${T}`], [`cd raptor-port && ${T} &`], [`(cd raptor-port && ${T}) &`], [`bash -c 'cd raptor-port && ${T}'`], [`env -u X FOO=1 ${T}`, 'Bash', port], [`git status && (cd raptor-port; ${T})`],
-    [`[ -d x ] && cd x; cd "${port}"; ${T}`], [`pushd "${port}"; ${T}; popd`, 'Bash', old], [`cd raptor-port && ${T} -t "a b" > out.txt`],
-    [`cd raptor-port; if ($?) { ${T} }`, 'PowerShell'], [`Set-Location "${port}"; ${T} | Select-Object -Last 20`, 'PowerShell', old], [`Set-Location -ErrorAction:Stop -LiteralPath "${port}"; cmd /c "set X=1&& ${T}"`, 'PowerShell', old], [`if ($true) { cd raptor-port; ${T} }`, 'PowerShell'], [`Push-Location raptor-port; ${T}; Pop-Location`, 'PowerShell'],
-    [`npm test ${named}`, 'Bash', port], [`npm test -- ${named}`, 'Bash', port + '/src'], [`npm --prefix raptor-port test -- ${named}`], [`npm --prefix="${port}" test -- ${named}`, 'Bash', old], [`npx -y vitest run ${named}`, 'Bash', port], [`node node_modules/vitest/vitest.mjs run ${named}`, 'Bash', port], [`${T} --dir "${old}/src"`, 'Bash', port],
-    [`npx vitest run "${port}/src/ui/a.test.ts" "${port}/src/ui/b.test.ts"`, 'Bash', port]]) { const text = ask(c, tool, from); if (text !== 'let through') wrong.push([c, from, text.slice(0, 260)]) }
+test('D4853 the launcher with a true reason takes them, and with none it is let through to ask', t => {
+  const { port, ask } = checkouts(t), L = `node ${PORT.replaceAll('\\', '/')}/scripts/gatelock.mjs exec "x — y" `
+  for (const why of ['', '--why windows ']) assert.equal(ask(`${L}${why}-- ${BOTH_WHOLE}`, 'Bash', port), 'let through', why)
+  assert.match(ask(`${L}-- env CI=1 ${BOTH_WHOLE}`, 'Bash', port), /^LOCK GUARD[^]*CI is set/)
+})
+test('D4853 one whole name, and names in part, a folder or --changed, pass from any folder as before', t => {
+  const w = checkouts(t), wrong = []
+  for (const from of [w.port, w.old, w.port + '/src', w.top]) for (const T of ['npx vitest run src/ui/a.test.ts', BOTH_PART, 'npx vitest run src/ui --project raptor', 'npx vitest run --changed', 'npx --offline vitest run ui/a ui/b']) for (const tool of ['Bash', 'PowerShell']) {
+    const text = w.ask(T, tool, from); if (text !== 'let through') wrong.push([T, tool, from, text.slice(0, 160)])
+  }
   assert.deepEqual(wrong, [])
-  // one whole file name is one small job wherever it is typed
-  for (const from of [port, old, port + '/src', top]) assert.equal(ask('npx vitest run src/ui/a.test.ts', 'Bash', from), 'let through', from)
+  // settings of their own hide a run from the count: refused with the PC free too, as before
+  for (const c of [`${BOTH_PART} --root "${w.old}"`, `${BOTH_PART} --config x.ts`, `CI=1 ${BOTH_PART}`]) assert.match(w.ask(c, 'Bash', w.port), /^LOCK GUARD \(D4430\): /, c)
+})
+test('round 4: CI is seen by any spelling cmd takes, and where the chat\'s own settings have it', t => {
+  const { port, ask, deps } = checkouts(t)
+  assert.match(ask(`cmd /c "set ci=true&& ${BOTH_PART}"`, 'PowerShell', port), /would not be counted/)
+  assert.equal(ask(`$ci = 'x'; ${BOTH_PART}`, 'PowerShell', port), 'let through', 'a variable of that name reaches no program')
+  const inherited = c => verdict({ tool_name: 'Bash', cwd: port, tool_input: { command: c, run_in_background: true } }, { ...deps, ci: () => true })?.refuse ?? 'let through'
+  assert.match(inherited(BOTH_PART), /would not be counted/); assert.equal(inherited('npx vitest run src/ui/a.test.ts'), 'let through', 'one file is a small job'); assert.match(inherited(BOTH_WHOLE), SEVERAL)
+  const was = { ...process.env }
+  try {
+    for (const k of ['CI', 'GITHUB_ACTIONS', 'CLAUDE_CODE_REMOTE']) delete process.env[k]
+    assert.equal(realDeps.ci(), false); process.env.CI = '1'; assert.equal(realDeps.ci(), true)
+    for (const k of ['GITHUB_ACTIONS', 'CLAUDE_CODE_REMOTE']) { process.env[k] = '1'; assert.equal(realDeps.ci(), false, k); delete process.env[k] }
+  } finally { for (const k of ['CI', 'GITHUB_ACTIONS', 'CLAUDE_CODE_REMOTE']) if (was[k] === undefined) delete process.env[k]; else process.env[k] = was[k] }
+})
+test('round 4: an owner of the PC\'s lock that cannot be read lets no several files through uncounted', t => {
+  const { port, top, deps } = checkouts(t), bad = { ...deps, lock: () => { throw Error('unreadable') } }, ask = (command, cwd = port) => verdict({ tool_name: 'Bash', cwd, tool_input: { command, run_in_background: true } }, bad)?.refuse ?? 'let through'
+  for (const [c, from] of [[BOTH_WHOLE], [BOTH_WHOLE, top], ['CI=true ' + BOTH_WHOLE], ['CI=true ' + BOTH_PART], [BOTH_PART + ' --config x.ts']]) assert.match(ask(c, from), /cannot verify a heavy hold/, c)
+  for (const c of [BOTH_PART, 'npx vitest run src/ui/a.test.ts', 'CI=1 npx vitest run src/ui/a.test.ts']) assert.equal(ask(c), 'let through', c)
 })
 // ---- round 3's cases ([SMALL-TESTS-TO-GITHUB], D4870), each shown failing before the build ----
 const PAIR = 'src/engine/elogwho.test.ts src/engine/keys.test.ts', slashed = p => p.replaceAll('\\', '/')
@@ -1514,5 +1550,5 @@ test('trial III: a break list\'s run typed in a helper\'s copy gets no send, whi
   const say = (c, tool) => told(c, tool, world(), port), plain = say('npx vitest run ' + PAIR), marked = [say('PC_BREAK_RUN=1 npx vitest run ' + PAIR), ...["$env:PC_BREAK_RUN='1'; ", "$Env:pc_break_run='1'; "].map(m => say(m + 'npx vitest run ' + PAIR, 'PowerShell')), say('export PC_BREAK_RUN=1; npx vitest run ' + PAIR), say(`cmd /c "set PC_BREAK_RUN=1&& npx vitest run ${PAIR}"`, 'PowerShell')]
   rmSync(copy, { recursive: true, force: true })
   for (const text of marked) assert.doesNotMatch(text, /tests-send\.mjs" --chat/)
-  assert.match(plain, /^(?:PC DOOR|LOCK GUARD|let through)/)
+  for (const text of [plain, ...marked]) assert.match(text, SEVERAL)
 })

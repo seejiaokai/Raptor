@@ -108,6 +108,7 @@ export default async function setup(project, pc, targetOf = unitTarget) {
       return endRefused(e)
     }
   } else if (filters?.length || chosen) {
+    // Without vitest's own list the typed words only say how much to book, never what a send names.
     const hits = chosen ? vitest.state.getPaths().map(moduleId => ({ moduleId }))
       : vitest.globTestSpecifications ? await vitest.globTestSpecifications(filters) : null
     files = hits ? [...new Set(hits.map(h => h.moduleId))] : filters
@@ -116,7 +117,7 @@ export default async function setup(project, pc, targetOf = unitTarget) {
   // The door knows vitest's own list of files, never the words typed ([PC-DOOR]): a folder or part of a name is counted here.
   // a test's name, or its line (a.test.ts:12), asks for a part of a file
   /* Whose code it is: this checkout's own, every file of it, or nobody's to send (`unitTarget`). A list of tests is never sent. */
-  const target = files?.length && typed?.[0] !== 'list' ? targetOf({ root: config?.root, dir: config?.dir, projects: vitest.projects?.map(p => p.config?.root), files, named: filters }) : null
+  const target = files?.length && files !== filters && typed?.[0] !== 'list' ? targetOf({ root: config?.root, dir: config?.dir, projects: vitest.projects?.map(p => p.config?.root), files, named: filters }) : null
   if (target) files = target.files
   const facts = { ...target && { cwd: target.tested, tested: target.tested }, files, filtered: !!vitest.config?.testNamePattern || !!filters?.some(f => /:\d+$/.test(f)), command: ['npx', 'vitest', ...typed ?? ['run', ...filters ?? []]] }
   /* One file known to be slow goes to GitHub at once, even with the PC free (D4851). Not a part of one, nor a list of its tests; and a break

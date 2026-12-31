@@ -312,8 +312,9 @@ lands on the short form, which names the section here. The rulings behind each l
   PowerShell, `cmd /c "set PC_ONE_FILE=no-result&& npx vitest run <file>"`. Use it only after `NO RESULT`, or where GitHub cannot be
   given the version. With a true reason put `private`, `windows` or `timing` in its place. The summary he reads counts each.
 - **The PC's one door (D4430).** `PC DOOR — NOT RUN HERE` means nothing ran and GitHub can do it, even with the PC
-  free. Several test files named in full are refused however they are typed, in words alone, for the guard cannot know whose code they are (D4853): write the send as above. Unsure of the line? Start the same command with
-  `gatelock.mjs exec` in front and no reason: vitest, which knows the files, prints it, and where GitHub cannot take them they run here with the PC to themselves. Names in part, a folder or `--changed` are counted only in
+  free. Several test files named in full are refused however they are typed, in words alone, for the guard cannot know whose code they are (D4853): write the send as above. Unsure of the line? Type it plainly in the tests' own `raptor-port/`
+  (`npx vitest run <files>`, no other settings) with `gatelock.mjs exec` in front and no reason: vitest, which knows the files, prints it, or, where GitHub cannot take them, runs them here with the PC to itself. In any
+  other form or folder the launcher refuses them without a true reason. Names in part, a folder or `--changed` are counted only in
   `raptor-port/` itself: type them there. The chosen-tests sender never takes a break list's own runs. Otherwise follow the way it prints: the send line for several unit test files or a slow one; for the full suite, all browser tests,
   the gate set, Tracker smoke, speed check, adapted probes or the document self-test, push and read the pull request's
   full run (a draft's quick check does not hold them: mark it ready, D4701); for a break-test list naming several test files, GitHub's break job (`breaks.yml`).
