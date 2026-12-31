@@ -5274,6 +5274,9 @@ test('the Holidays form 320 wide with the longer button, dragged to every height
     await drag(y); await press(tid('hol-save')); high.push(await room.evaluate(e => e.clientHeight))
     expect.soft((await holStops(room)).faults, `dragged to ${y}`).toEqual([])
     expect.soft(await holWayOut(room), `its words whole at the end, ${y}`).toBe(true)
+    /* one pixel before the end the mark is gone already, and the words are as whole */
+    await room.evaluate(e => { e.scrollTop = e.scrollHeight - e.clientHeight - 1 }); await page.waitForTimeout(60)
+    expect.soft([await tid('hol-more').count(), await holWayOut(room)], `a pixel before the end, ${y}`).toEqual([0, true])
   }
   expect(await tid('hol-wait-period').evaluate(e => { const g = document.createRange(); g.selectNodeContents(e); return new Set([...g.getClientRects()].filter(b => b.width > 4).map(b => Math.round(b.top))).size }), 'the premise: its words take two lines').toBe(2)
   expect(high.some(h => h >= 45 && h <= 50) && high.some(h => h < 45), `the premise: boxes on both sides of the line, ${high}`).toBe(true)

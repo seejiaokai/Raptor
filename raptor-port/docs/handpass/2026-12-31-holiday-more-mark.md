@@ -155,3 +155,14 @@ Number 11 of [FAILED-FIX-TRIAL]. The first cure (commit `1005b87aea`) sent the k
 (`../superpowers/briefs/2026-12-31-holiday-more-mark-coderead-3-brief.md`, `D:/raptor-work/701/read/astra3-report.md`) named that frame, and the host pressed it: a second Enter 0, 10 and 40 ms behind the first, and 120 on a computer slowed six times, still opened the
 window (`fast-*.txt`). Its other finds: a wait ended by a refusal leaves the keys on nothing (older, on `main` too; pressed; goes with the redesign); a Leave War window that opens leaves the keys behind it (older, every such window:
 [EVENT-WINDOW-LEADS] (39)); a stop the test skipped (cured). **A fresh Fable redesigns it:** `../superpowers/briefs/2026-12-31-holiday-keys-redesign-order.md`. The nearby cases, each seen to fail first: `e2e/leavewar.spec.ts`, the tests whose names hold "the keys".
+
+### Fable's redesign, built (commit `870de2f905`), pressed and read
+**Its cause, one for both:** the shared way a closing window gives the keys back never asks whether the button is still in sight, or there. Now the form is asked as they are given (`useKeysRest`, `ui/sheetfocus.ts`), and sees to it itself as it scrolls, fits or takes the button away. Nothing new is drawn.
+| Checked | Result |
+|---|---|
+| The form's browser tests, phone and desktop | 47 passed, 9 stand aside by design (a phone's on a computer, a computer's on a phone); the eight new runs among them |
+| The host, on the built app (`D:/raptor-work/701/host/fast2-*.txt`) | a second Enter 0, 10, 40, 120 ms behind, the same slowed six times, and held: no window, the keys on Save each time; a wait ended by a refusal: on Save |
+| `keysrest.test.tsx`, `escholds.test.tsx`, build, code check | 5, 18, clean, clean |
+
+**Its fresh, blind Astra** (`../superpowers/briefs/2026-12-31-holiday-more-mark-coderead-4-brief.md`, `D:/raptor-work/701/read/astra4-report.md`): no fault on the roads it was built for. Two others to the same button, both on `main` before this job, both pressed by the host
+(`road-held.txt`, `road-short.txt`): Enter with the title still held in a drag, and the browser made low while "Discard what you typed?" stands: [EVENT-WINDOW-LEADS] (40), (41), and put to him. A stop one pixel before the end: now in the test. A press begun on one of the button's two meanings and let go on the other: not pressed; the same before.
