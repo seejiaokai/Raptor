@@ -389,3 +389,5 @@ The design, what its readers changed and what was not taken: `docs/superpowers/p
 A slip of the host's, 1 Jan 27: a break script cut off by a time limit left Save order's check out of the app; committed (`0d7c9ed36c`), found by O12 on GitHub within minutes, put back (`23283429a0`); every break's line was then checked to be whole. Breaks run only on GitHub since.
 
 **The batch's own short read** (on `499a7097ed`; reports `D:/raptor-work/713/read8/`): both Astras STOP, each alone, none about what is open on a student: a held bend, a picked line, Last Flown's held ✕ and Merge's hint over another chart, the first three live too. The host had stretched the cure to Connect, Merge and a drawn line; Merge and the line are out of it again (that alone made the hint false), Connect stays, and the editor's tools are one job of their own: [TRK-EDIT-TOOLS-CROSS]. Break 232 was not caught (O25 did not carry the row far enough); mended.
+
+The Opus on the same batch: no STOP; the same picks of the editor (filed), O20 and O25 (mended before it came), three half-gone lines no test held: O26, pieces 234 to 236. No app code changed after `aa6406e278`, the walk's build.

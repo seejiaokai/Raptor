@@ -199,11 +199,11 @@ it('O17 Crew order: a man above the row in the hand leaves, or an arrow moves th
     }
   } finally { undo() }
 })
-/* a press between the new sheet and its redraw: nobody's finger is that quick, but what it would write is saved */
 it('O19 two questions about one man, one behind the other, and he leaves: both are answered "cancelled", neither is left up', async () => {
   const { b } = await twoCharts([]); const p = C.uiConfirm('one', b), q = C.uiConfirm('two', b); expect(C.dlg.msg, 'the premise').toBe('one'); let up = ''; const un = C.subscribe(() => queueMicrotask(() => { if (C.dlg && !C.roster.some((r: any) => r.id === b)) up = C.dlg.msg }))
   await del(B); un(); expect({ up: up === 'two' ? 'left up' : '', dlg: C.dlg, got: [await p, await q] }).toEqual({ up: '', dlg: null, got: [false, false] }); expect(await lullsOf(b)).toEqual(B1)
 })
+/* a press between the new sheet and its redraw: nobody's finger is that quick, but what it would write is saved */
 it('O18 Copy and a second day pressed at every step of a chart change: both men\'s periods as they were, no box says a change was not saved, and the new chart shows its list', async () => {
   const { y, z, a, b } = await twoCharts([B]); let hit = 0
   for (const press of ['copy', 'day']) for (let n = 0; n < 40; n += 3) {
@@ -248,3 +248,11 @@ it('O25 Crew order: the mouse pressed on a row and not yet moved, as the man abo
     await act(async () => { fireEvent.click(document.querySelector('#ordSave')!); await settle() }); w.unmount(); expect(C.roster.map((r: any) => r.id)).toEqual([b, m])
   } finally { undo() }
 })
+it('O26 a period whose first day alone changes is a change; of two that end on one day, the one asked about is removed; Save order as the course changes, the chart the same, changes neither course', async () => {
+  const { a, b, y } = await twoCharts([]); C.openLullPicker(a, 0); await C.lullDayClick('2027-01-09'); await C.lullDayClick('2027-01-12'); await settle(); expect(await lullsOf(a)).toEqual(['2027-01-09>2027-01-12'])
+  await lull(b, '2027-01-15', '2027-01-19'); const l = await lullsOf(b); expect(l, 'the premise: two of one last day').toEqual(['2027-01-15>2027-01-19', '2027-01-18>2027-01-19']); const q = C.removeLull(b, 1); await tick(); C.dlgClose(true); await q; await settle(); expect(await lullsOf(b)).toEqual([l[0]])
+  const c1 = C.course; await course('ZZ SECOND'); const c2 = C.course as string; await go(y); await C.storeRecordForTests(`v3:${c2}:${y}:roster`, JSON.stringify([{ id: b, name: 'MERLIN', pid: B }, { id: a, name: 'RAVEN', pid: A }])); await C.switchCourse(c1); await settle(); await go(y)
+  const both = async () => [(await list(c1, y)).map((r: any) => r.id), (await list(c2, y)).map((r: any) => r.id)], was = await both(); expect(was, 'the premise').toEqual([[a, b], [b, a]])
+  let landed = 0, said = 0; for (let n = 0; n < 40 && !said; n++) { C.openOrdCrew(); const sw = C.switchCourse(c2); for (let i = 0; i < n; i++) await Promise.resolve(); const early = C.course === c1; const sv = early ? C.saveCrewOrder([a, b]) : null; if (early) landed++; await sw; await sv; await settle(); while (C.dlg) { if (String(C.dlg.msg) === C.NOT_SAVED) said++; C.dlgClose(true); await tick() } C.closeOrd(); expect(await both(), 'pressed at ' + n).toEqual(was); await C.switchCourse(c1); await settle(); await go(y) }
+  expect([landed > 0, said > 0], 'some were pressed before the course changed, and some of those refused and said').toEqual([true, true])
+}, 40_000)
