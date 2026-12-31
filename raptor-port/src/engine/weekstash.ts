@@ -207,11 +207,10 @@ export function stashDays(v:any){
 /* ONE REQUEST, ONE ROW — ACROSS WEEKS ([REQ-ORPHAN-ROW], 28 Sep 26; D175's rule, which acceptInput has always kept for
    the LOADED week only). A request can cover days in two weeks (Sun 19 – Mon 20 Jul); landed on Sunday, its row sits in
    week 1, and once week 2 was loaded its card offered Accept on Monday and made a SECOND row (Fable's G3, D175's
-   scenario round). The readers of "is this request's row somewhere else?" — acceptInput's guard, the delete/edit refusal
-   (inputedit.tsx landedOnUnloadedWeek), the card (html.ts accCtl), a load's leave-out (publish.ts rowsLeftOut) — ask it
+   scenario round). The readers of "is this request's row somewhere else?" — acceptInput's guard, the card (html.ts accCtl), a load's leave-out (publish.ts rowsLeftOut) — ask it
    HERE, one body. READ-ONLY: it never writes a stash, and it never changes a request's filing (`acc` stays week-local —
    Astra 02: a filing read from another week would move a published day's pending count by navigation alone).
-   The LOADED week's own entry is skipped: it is the stale copy written on the way out, never read back over DAYS (the
+   The LOADED week's own entry is skipped, for its own squadron only: it is the stale copy written on the way out, never read back over DAYS (the
    same rule oilev.ts stashStanding keeps). A week never visited has no entry, so it holds no row. A stash that cannot
    be read FAILS CLOSED for a caller that would otherwise make a second row: 'unreadable' (Fable F7). */
 /* THE FINDER READS STANDING ROWS ONLY ([DB-READINESS] group A, phase 6 (c) — Fable's round-2 F2). A row stands in a saved

@@ -1673,7 +1673,7 @@ week that is stored but not loaded is now read (`engine/weekstash.ts rowElsewher
 stands ("Bane's Meeting is already on the programme — on Sun 19 Jul; load that week to change it"; a stored week that cannot
 be read: "Can't tell whether … already has a row on another week — load that week first"), the day's accept control on
 such a request says where it is instead ("On Sun 19 Jul"), a load or plan switch leaves such a row out and names the
-day; and a request whose row stands on a week that is not loaded cannot be deleted (or edited) from here — it says where to go ("Load the week of Sun 19 Jul to delete this accepted input"), and deleted from that week its row goes with it, so nothing is ever left with no request behind it. A request taken off ('r') whose row still stands on
+day; and a request whose row stands on a week that is not loaded can be edited or deleted from here, its row following when that week is read, so nothing is ever left with no request behind it. A request taken off ('r') whose row still stands on
 a loaded day is adopted back rather than duplicated ("… is on the ground programme again — its row was already there").
 The button that takes an accepted request off — **"Reject" since 16 Oct 26** (owner D945; it read "Undo") — names its
 day when the row is on another loaded day ("Reject · Tue"; pressed: "… taken off Tuesday's programme"). On a phone an

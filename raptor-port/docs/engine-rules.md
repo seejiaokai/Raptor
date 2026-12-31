@@ -4064,8 +4064,8 @@ before accounts; evidence `docs/handpass/2026-09-25-req-one-row.md`).**
   `oilev.ts` reads too): `acceptInput` refuses a second row (and the Accept says where the first stands); a request
   taken off ('r') whose row still stands on a loaded day is ADOPTED (acc 'g') rather than given a second row;
   `relandInputs` does not re-park such a request; a load or plan switch leaves out a row standing on another stored week
-  and names its day; a request whose row stands on a stored, unloaded week cannot be edited or deleted from here
-  (`inputedit.tsx landedOnUnloadedWeek` — "Load the week of Sun 19 Jul to delete this accepted input"); deleted where
+  and names its day; a request whose row stands on a stored, unloaded week can be edited or deleted
+  from here, and its row follows when that week is read (`overlay.ts viewOfWeek`); deleted where
   its row is loaded, the row goes with it — an 'r' request's row included (`dropInputRow`, through `unacceptInput`).
   **A saved week the request covers that cannot be read fails closed** (Astra's final read #1): a load or plan switch
   leaves the incoming row out and says the week could not be read (`rowsLeftOut` → `away` 'unreadable', `drafts.ts

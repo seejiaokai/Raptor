@@ -284,8 +284,8 @@ add form / row editor / week cell / board cell / board panel adds *[GONE 10 Oct 
   → ONE REQUEST, ONE ROW reads the STORED weeks too (`weekstash.ts rowElsewhere`, 28 Sep 26 — [REQ-ORPHAN-ROW];
     a reader that works out another squadron's week names that squadron, 31 Dec 26 — the bell's OIL reads it):
     acceptInput refuses a second row, an 'r' request whose row stands on a loaded day is adopted, a load / plan
-    switch leaves out a row standing elsewhere; a delete from another week is refused and names the day, and a
-    delete where its row is loaded takes the row with it                                   → BOARD/WEEK/STASH
+    switch leaves out a row standing elsewhere; a delete from another week takes the row off when that week is
+    read, and a delete where its row is loaded takes the row with it                                   → BOARD/WEEK/STASH
   → SINCE 8 Oct 26: who placed or changed it is stamped at EVERY door (state/inputstamp.ts stampPlaced /
     stampChanged); one input may be filed for SEVERAL people — commitGroup / removeEntry (inputedit.tsx) write
     every man's record in ONE command, one Undo step; the Inputs month's bars and opened day read ENTRIES

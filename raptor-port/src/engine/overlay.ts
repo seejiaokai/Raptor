@@ -447,8 +447,8 @@ function landRequests(days: any[], ctx: ViewCtx, info: ViewDayInfo[], taken?: Se
     if (di < 0) continue
     const id = String(r.iid)
     if (stands(days, id)) continue
-    /* a week read that is not on screen: the loaded week's own rows stand too */
-    if (!ctx.loaded && stands(DAYS as any[], id)) continue
+    /* a week read that is not on screen: the loaded week's own rows stand too, where it is this squadron's */
+    if (!ctx.loaded && unit === UNIT && stands(DAYS as any[], id)) continue
     /* …and every other saved week's of THIS week's squadron, whichever is in view (the finder never lands, so this cannot
        recurse); unreadable fails closed */
     if (rowElsewhere(id, r, unit) !== null) continue

@@ -123,12 +123,12 @@ describe('the finder asks the squadron whose week is worked out', () => {
     const r = the('Gate')
     view('u149'); loadWeek(LATER)
     expect(acceptInput(0, r, 'g'), 'the premise: 149 puts it on its Monday').toBe(true)
-    markMoved(r); afterSchedMutate(); loadWeek(HOME)
-    const seen: number[][] = []
+    markMoved(r); afterSchedMutate()
+    const seen: number[][] = [rows(unsavedWeek(`u142@${AUG}`).days, r)]          // 149’s Monday still on screen
+    loadWeek(HOME)
     for (const u of ['u149', 'u142']) { if (UNIT !== u) view(u); seen.push(rows(unsavedWeek(`u142@${AUG}`).days, r)) }
     loadWeek(AUG); seen.push(rows(DAYS, r))
-    expect(seen, 'as opening 142’s week shows it').toEqual([seen[2], seen[2], seen[2]])
-    expect(seen[2]).toEqual([5])
+    expect(seen, 'as opening 142’s week shows it').toEqual([[5], [5], [5], [5]])
   })
   for (const from of ['142 in view', '149 in view', '2027 on screen']) it(`its saved Monday cannot be read: no row is worked out on an unknown, ${from}`, () => {
     const r = duty(SAT, MON, LATER, 0)
