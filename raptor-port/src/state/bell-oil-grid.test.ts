@@ -128,6 +128,7 @@ describe('every mix of changes in one save: each ending and each return has its 
       let mixes = 0
       each(kind, m => {
         mixes++
+        const answer = answered(m.part)                    // before the app is asked: it is shared by every reader, and a change made to it would move what is expected with it
         const line = words(common(m.b, m.a, m.him, false, m.filed, m.facts)), { words: want, why } = ought(m), low = line.toLowerCase()
         const fault = (what: string): void => { const had = bad.get(what); if (had) had.n++; else bad.set(what, { n: 1, first: `${told(m)} => reads "${line}"${want ? `, not "${want}"` : ''}` }) }
         if (want && count(line, want) !== 1) fault('how his OIL stands is not said')
@@ -135,7 +136,7 @@ describe('every mix of changes in one save: each ending and each return has its 
         if (count(line, OTHERS) !== (want?.endsWith(OTHERS) ? 1 : 0)) fault('"for others, not you" where he earns or nobody does, or not where it is owed')
         if (m.part && Object.keys(m.part).some(k => k === 'oth' || k === 'noil')) fault('his ending written on the answer every reader shares')
         if (count(line, STILL) !== (want?.endsWith(STILL) ? 1 : 0)) fault('"but info only" where the info mark alone does not stop it, or not where it does')
-        const answer = answered(m.part)
+        if (answered(m.part) !== answer) fault('the answer every reader shares, changed by asking for one line')
         if (count(line, 'OIL answer') !== (answer ? 1 : 0) || !line.includes(answer)) fault('the answer is not told, or told though none was given')
         /* against a plain answer: the answer, then "but", then his own (D4768, reading 5) */
         const against = !!want && !want.startsWith('OIL answer') && ((m.part?.v === 'y' && /which earns (no OIL|OIL for)/.test(want)) || (m.part?.v === 'n' && want.includes('earns OIL again')))

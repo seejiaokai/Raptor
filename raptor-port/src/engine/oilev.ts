@@ -1362,8 +1362,8 @@ export interface OilWorld { unit: string; wk: string; days: readonly any[]; inpu
  *  answered are the same) and OIL Earn's switches over it: the day's "No OIL earned", the item, and each person's own, which can stop
  *  one under a Yes or let one earn under a No? For the bell's lines, which go by each reader's own OIL (his D4763, D4765 to D4768;
  *  state/notices.ts oilFacts). The decisions alone, on the working copy of whichever week holds the date, of the input's own
- *  squadron, whichever schedule is picked: its kind, its marks and whether the day can earn are the caller's to ask. A week never
- *  opened holds none, and its programme is worked out as opening it would (weekctx.ts unsavedWeek): who is on it says who stands behind
+ *  squadron, whichever schedule is picked: its kind, its marks and whether the day can earn are the caller's to ask. A week with
+ *  no saved copy holds no switches, and its programme is worked out as opening it would (weekctx.ts unsavedWeek): who is on it says who stands behind
  *  an ALL AVAIL that day (a SANS person only then, D2329; one flying at those hours not).
  *  `world` — ASKED OF AN INPUT BEFORE A CHANGE, IN THE WORLD BEFORE IT (30 Dec 26): the day comes from it where its squadron and week
  *  match, and those behind ALL AVAIL are worked out from the inputs it holds. Read after the save, someone who stood behind ALL AVAIL
@@ -1371,7 +1371,7 @@ export interface OilWorld { unit: string; wk: string; days: readonly any[]; inpu
  *  person the change took off still has his switch.
  *  Those behind its ALL AVAIL or ALL count as anybody, each by his own switch, worked out as the day's evidence works them out
  *  (oilEvidenceNow: over the input's own window, nobody named in it) — BUT WITH THE INPUT'S OWN ROW LEFT OFF THE DAY: the row is made
- *  again only after the bell has spoken, and in a stored week from the inputs as they stand now, so on either side it can hold people
+ *  again only after the bell has spoken, and in a week not on screen from the inputs as they stand now, so on either side it can hold people
  *  the input does not. Whom it keeps busy, the inputs of that side say. */
 export function inputEarns(inp: any, iso: string, yes: boolean, person?: string, world?: OilWorld): boolean {
   return inputEarners(inp, iso, yes, world)(person)

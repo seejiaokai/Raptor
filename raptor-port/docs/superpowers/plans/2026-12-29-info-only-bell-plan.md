@@ -141,7 +141,7 @@ The judges, so that they cannot pass a wrong ending: the grid gives Hex and whoe
 ## A week nobody has opened: the mend of find 35 (31 Dec 26, chat 688), his A to question 25
 His answer, 31 Dec 26, to chat 688: *"My answer to question 25: A."* A: mend it before this goes live. No ruling number: D4863 already says what is read; this makes it true.
 
-**What people meet without it.** Tally (a SANS person) files a Meeting for ALL AVAIL on a Saturday of a week nobody has opened, and has another duty that day, so he stands behind it (D2329). Its answer changed to Yes, he reads "for others, not you" and is credited half a day; moved on or off that day, his own OIL begins or ends and he reads the date alone.
+**What people meet without it.** Tally (a SANS person) files a Meeting for ALL AVAIL on a Saturday of a week nobody has opened, and has another duty that day, so he stands behind it (D2329). Its answer changed to Yes, he reads "for others, not you" though he would earn half a day once it is published; moved on or off that day, his own OIL begins or ends and he reads the date alone.
 
 **Cause.** `engine/oilev.ts inputEarners` reads a week with no saved copy as no days at all. Opening the week works its programme out (its own seed, then the requests' rows, `overlay.ts viewOfWeek`), and so do the checks across weeks (`weekctx.ts bundle`, its lower half) and the peek. So this one reader misses everybody the programme holds: a SANS person on it is left out, and in a week with flying in it a person flying is counted free.
 

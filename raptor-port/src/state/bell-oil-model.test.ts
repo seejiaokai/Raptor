@@ -137,6 +137,7 @@ function judge(by: string, was: Side, now: Side, keeps: readonly string[], quiet
     || (oldDays.length > 0 && oldDays.every(d => d in was.book) && !asked(a).some(d => oldDays.includes(d)) && sayAll(oldDays, was) !== sayAll(asked(a), now)))
   /* one answer, the same on every line that tells it, whatever ending each reader's own copy bears (D4863) */
   if (new Set(NOTICES.flatMap(n => n.what).flatMap(x => (x.k === 'oil' ? [`${x.v} ${x.first}`] : []))).size > 1) bad.push('two readers of one save hold two answers')
+  if (NOTICES.some(n => n.what.filter(x => x.k === 'oil').length > 1)) bad.push('one line holds its answer twice')
   const yesEnded = !news.length && !silent(a) && asked(b).some(d => was.book[d]) && asked(a).every(d => now.book[d] === false)
   for (const p of new Set([...before, ...after, filer])) {
     if (p === AVAIL || p === by) continue                                                                // whoever did it

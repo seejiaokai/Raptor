@@ -133,7 +133,7 @@ function bundle(v:any){
 }
 /* A WEEK WITH NO SAVED COPY, AS OPENING IT WOULD SHOW IT — bundle()'s other half, and what the bell asks of a week nobody has
    opened (engine/oilev.ts inputEarners; 31 Dec 26: it read such a week as empty, so a SANS person on its programme was told
-   that he earned nothing from a day that credits him). `v` bare is the unit in view's, qualified its own unit's. READ ONLY:
+   that he earned nothing from a day that would credit him once published). `v` bare is the unit in view's, qualified its own unit's. READ ONLY:
    with nothing to land it hands back the cache itself. */
 export function unsavedWeek(v:any):{days:any[],dates:any[]}{
   /* keyed by v AND the loaded year (24 Aug 26): a blank week's labels leave

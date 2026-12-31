@@ -1,20 +1,23 @@
 // @vitest-environment jsdom
 /* A WEEK NOBODY HAS OPENED ([INFO-ONLY-BELL], the evidence sheet's find 35, 31 Dec 26; the plan docs/superpowers/plans/2026-12-29-info-only-bell-plan.md,
    the part of that name). The bell asks who stands behind an input's ALL AVAIL (his D4863, D2329). For a week with no saved copy it read an
-   empty day: Tally, a SANS person with another duty that day, was told "for others, not you" of a day that credits him, and nothing where a
+   empty day: Tally, a SANS person with another duty that day, was told "for others, not you" of a day that would credit him once published, and nothing where a
    move began or ended his own OIL. Every case here is saved by the app's own doors with the week still closed, and then held against what the
-   day credits once it is opened. The first tests are Astra's (chat 684's read), moved in. */
+   day credits once it is opened. The first tests are Astra's (chat 684's read), moved in; the
+   last four are a fresh Opus's (chat 688's read). */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { withThird, signInAs } from '../test-support/msq-world'
 import { ALL, AVAIL, KESTREL, RANGER, SABER, TALLY, draft, told } from '../test-support/shareddelete-bell-kit'
 import { INPUTS, idsOf } from '../engine/inputs'
 import { PEOPLE } from '../engine/people'
+import { rosterOf } from '../engine/roster'
 import { CURWEEK } from '../engine/waves'
 import { DAYS } from '../engine/data'
 import { stashDrop, stashHas } from '../engine/weekstash'
 import { daySnap } from '../engine/publish'
 import { inputEarners, oilAmount, oilEarnedWork } from '../engine/oilev'
 import { addAccount } from './accounts'
+import { redo, undo } from './history'
 import { stampChanged } from './inputstamp'
 import { NOTICES } from './notices'
 import { enterSquadron, loadWeek, writeInputs } from './store'
@@ -23,7 +26,7 @@ import { setOilBlanket } from '../ui/oilmode'
 
 withThird()
 /* (the week an earlier test opened is nobody's here) */
-beforeEach(() => { NOTICES.length = 0; for (const w of ['u142', 'u149']) for (const d of ['20/07/2026', '27/07/2026', '17/08/2026']) stashDrop(`${w}@${d}`) })
+beforeEach(() => { NOTICES.length = 0; for (const w of ['u142', 'u149']) for (const d of ['20/07/2026', '27/07/2026', '17/08/2026', '21/12/2026', '28/12/2026']) stashDrop(`${w}@${d}`) })
 const HOME = '13/07/2026', OTHERS = ', which earns OIL for others, not you'
 const the = (title = 'Brief'): any => INPUTS.find((r: any) => r.title === title)
 const credited = (di: number, title = 'Brief'): string[] => {
@@ -166,4 +169,64 @@ it('asking twice reads the same, and leaves the week’s own days as they were',
   loadWeek(week)
   expect(DAYS[5].ground.filter((g: any) => g.src === String(the().iid))).toHaveLength(1)
   expect(idsOf(the())).toEqual([AVAIL])
+})
+
+it('a week across New Year, moved out of it and back', () => {
+  const sat = '2027-01-02', week = '28/12/2026', sun = '2026-12-27'
+  signInAs('saber'); loadWeek(HOME)
+  expect(addAccount('tally', TALLY, 'main')).toBeNull()
+  gate(sat); meeting(sat, AVAIL, 0.5); signInAs('saber')
+  expect(commitInput(the(), { ...draftOf(the()), start: sun }, [AVAIL], { oil: { [sun]: 0.5 } })).toBe(true)
+  const lines: string[][] = []
+  for (const start of [sat, sun]) { NOTICES.length = 0; expect(commitInput(the(), { ...draftOf(the()), start }, [AVAIL])).toBe(true); lines.push(told(TALLY)); closed(week); closed('21/12/2026') }
+  expect(lines[0]).toHaveLength(1); expect(lines[0]![0]).toMatch(/^Now Sat 2 Jan.*, so it earns OIL again · Saber$/)
+  expect(lines[1]).toHaveLength(1); expect(lines[1]![0]).toMatch(/^Now Sun 27 Dec.*, which earns OIL for others, not you · Saber$/)
+  expect(commitInput(the(), { ...draftOf(the()), start: sat }, [AVAIL])).toBe(true)
+  const behind = held(sat); closed(week); loadWeek(week)
+  expect(behind).toContain(TALLY); expect(behind).toEqual(credited(5))
+})
+
+it('a SANS person of 149, on a day of 149’s nobody opened, with 149 in view or 142', () => {
+  const sat = '2026-08-01', week = '27/07/2026'
+  const man = rosterOf('u149', sat).find((p: string) => p !== KESTREL && !(PEOPLE as any)[p].special && !(PEOPLE as any)[p].pers)!
+  const was = (PEOPLE as any)[man].san
+  ;(PEOPLE as any)[man].san = true
+  try {
+    signInAs('kestrel')
+    expect(commitInput(null, draft({ type: 'Meeting', start: sat, title: 'Brief' }), [AVAIL], { oil: { [sat]: 0.5 } })).toBe(true)
+    expect(held(sat), 'the premise: with no other duty he is not behind it').not.toContain(man)
+    expect(commitInput(null, draft({ type: 'Duty', start: sat, title: 'Gate', sTime: '15:00', eTime: '16:00' }), [man], { oil: { [sat]: 0 } })).toBe(true)
+    closed(week)
+    const in149 = held(sat)
+    signInAs('saber'); enterSquadron('u142')
+    const from142 = held(sat)
+    signInAs('kestrel'); loadWeek(week)
+    const got = credited(5)
+    expect(got).toContain(man); expect(got).not.toContain(TALLY)
+    expect(in149).toEqual(got); expect(from142).toEqual(got)
+  } finally { (PEOPLE as any)[man].san = was }
+})
+
+it('from the week on screen to one nobody opened, and back, where he works only the second day', () => {
+  const sat = '2026-08-01', here = '2026-07-18'
+  signInAs('saber'); loadWeek(HOME)
+  expect(addAccount('tally', TALLY, 'main')).toBeNull()
+  gate(sat); meeting(sat, AVAIL, 0.5); signInAs('saber')
+  expect(commitInput(the(), { ...draftOf(the()), start: here }, [AVAIL], { oil: { [here]: 0.5 } })).toBe(true)
+  const lines: string[][] = []
+  for (const start of [sat, here]) { NOTICES.length = 0; expect(commitInput(the(), { ...draftOf(the()), start }, [AVAIL])).toBe(true); lines.push(told(TALLY)) }
+  expect(lines).toEqual([['Now Sat 1 Aug, so it earns OIL again · Saber'], [`Now Sat 18 Jul${OTHERS} · Saber`]])
+  closed('27/07/2026')
+})
+
+it('Undo and Redo of the answer: the line goes, and the same line comes back, the week still never saved', () => {
+  const sat = '2026-08-01'
+  signInAs('saber'); loadWeek(HOME)
+  expect(addAccount('tally', TALLY, 'main')).toBeNull()
+  gate(sat); meeting(sat, AVAIL, 0); answer(sat, 0.5)
+  const one = told(TALLY)
+  expect(one).toEqual(['OIL answer changed to Yes · Saber'])
+  undo(); expect(told(TALLY).join()).not.toMatch(/OIL/)
+  redo(); expect(told(TALLY)).toEqual(one)
+  closed('27/07/2026')
 })

@@ -790,7 +790,7 @@ export type NoticePartRec = {
   was?: string
   /** kind: the kind it is now — screen. */
   now?: string
-  /** when / kind: the change ended a Yes to the OIL question, or its reader's own OIL (D4768) — what it is now earns none (D4762) · oil: the
+  /** when / kind: the change ended a Yes to the OIL question, or its reader's own OIL (D4768), or, on when, a Yes is told that earns nobody any (D4863) — what it is now earns none (D4762) · oil: the
    *  Yes told earns nobody any (D4863) — screen. */
   noil?: true
   /** It earns OIL for others, not for whoever reads it (D4863): uncx / on / unav / when, beside `oil` 'again' · info, with `on` false ·
