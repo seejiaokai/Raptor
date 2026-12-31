@@ -1,7 +1,7 @@
 /* E — [REQ-ORPHAN-ROW] + [REQ-DOOR-WORDS] 2: one request, one row — across WEEKS. A meeting filed for Sun 19 Jul →
    Mon 20 Jul crosses the week line. Its row lands on Sunday (week of 13 Jul); then on the next week:
    E1 Monday does NOT grow a second row for it, and its accept control says where the row is ("On Sun 19 Jul");
-   E2 deleting it from the next week is refused, naming the week to load ("Load the week of Sun 19 Jul to delete this
+   E2 (AS IT WAS until 1 Oct 26: today the delete goes through and the row follows, so this check now fails) deleting it from the next week is refused, naming the week to load ("Load the week of Sun 19 Jul to delete this
       accepted input") — the request and its row both stay; E3 deleted from Sunday's own week, its row goes with it —
       nothing left with no request behind it.
    Written as the RIGHT behaviour: on `main` Monday gets a second row (or an Accept that makes one). Usage: node sf-e-requests.mjs [outdir-suffix] */

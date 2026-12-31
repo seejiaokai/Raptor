@@ -34,7 +34,8 @@ beforeEach(() => {
   signInAs('saber'); loadWeek(HOME); NOTICES.length = 0
 })
 const the = (title: string): any => INPUTS.find((r: any) => r.title === title)
-const rows = (days: any[], r: any): number[] => days.flatMap((d: any, i: number) => ((d?.ground || []) as any[]).some(g => g.src === r.iid) ? [i] : [])
+/** the day of every row it has: two on one day read [5, 5] */
+const rows = (days: any[], r: any): number[] => days.flatMap((d: any, i: number) => ((d?.ground || []) as any[]).filter(g => g.src === r.iid).map(() => i))
 /** Tally's duty over these days, answered No, put on the programme of the week's `di`th day by a scheduler */
 const duty = (start: string, end: string, week: string, di: number, who = TALLY): any => {
   expect(commitInput(null, draft({ type: 'Duty', title: 'Gate', start, end, sTime: '14:00', eTime: '15:00' }), [who], { oil: { [start]: 0 } })).toBe(true)

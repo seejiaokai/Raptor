@@ -326,11 +326,11 @@ Two fresh Opus, orders cleared first (V-fd45bfc5, V-5083c97a; their checkers men
 1. **Type:** F, D, G as before; high risk (it tells of OIL).
 2. **What only a walk finds:** that the real presses of three weeks and two years, in one sign-in, reach the finder in the order that broke it; that the bell, the card, the note of a loaded version and of a switched plan, and the opened day agree. The tests hold the finder by squadron and year (32) and the bell by state (46).
 3. **The ledger:** this job's pairs, 23 to 46 minutes a walker.
-4. **The walk chosen:** two fresh Opus on his PC (D4365): 19 signs off, 11 rows; 20 breaks it, 6 rows and twenty orders of its own. No size beyond the required two.
+4. **The walk chosen:** two fresh Opus (D4365), in Claude's cloud at once, each expected over 15 minutes (D4424; this line first said his PC): 19 signs off, 11 rows; 20 breaks it, 6 rows and twenty orders of its own. No size beyond the required two.
    Carried by tests: another squadron picked (no press reaches it); a saved week that cannot be read; someone who changes squadron.
 5. **After it:** the ledger's row.
 
-**The scenarios:** two lists, blind to each other: `D:/raptor-work/692/reports/scen-opus.md`, `scen-astra.md` (brief `692/orders/scen.md`), joined in `692/orders/rows-19.md` and `rows-20.md`. Both took the row with another squadron picked out as not pressable, and gave the New Year card the middle week without which it passes on a broken app.
+**The scenarios:** two lists, blind to each other: `D:/raptor-work/692/reports/scen-opus.md`, `scen-astra.md` (brief `692/orders/scen.md`), joined in `692/orders/rows-19.md` and `rows-20.md`; the orders as walked: `docs/superpowers/briefs/2026-12-31-bell-walk/walk-19.md` and `walk-20.md`. Their checker held both once, for three gaps in the presses ("+ SANS" before Tally is read in the OIL tracker; hours for a duty; a name taken out of a meeting), then cleared them. Both took the row with another squadron picked out as not pressable, and gave the New Year card the middle week without which it passes on a broken app.
 
 **The lessons of §7.11, against these rows:** 1: 19.1 to 19.5, 20.1, 20.5. 3, 22, 30: the picture after each press. 23, 28: 19.0. 23b, 33: every line read as its reader. 25: 20.1, 20.6, where the demo has nothing. 32: 19.2, 19.4. 42, 53, 62: 20.7. 59, 61: the finder's askers, 19.5, 19.9, 19.10, 20.6. 63: read after each save, 19.3, 20.1. 65: 20.3. 68: 20.7, two Gates of one day. 69: 19.6. Cannot apply, nothing of the kind changed: the gestures, windows, pinned or measured parts, today's date, guards and timed buttons, as listed for D4863's walk.
 
@@ -389,6 +389,9 @@ Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:07
 | 42 (the fresh Opus designer; Astra 2) | on a desktop the preview of next week keeps a row that has moved to a later week | older; proved by a test; filed, [PEEK-ROW-OTHER-WEEK] |
 | 43 (both Astras) | a duty shortened off its day and made longer again stands on two days; a Reject takes one off | older, the same on the code before the mend, another cause; filed, [REQ-ROW-REVIVES] |
 | 44 (Astra 2; the tests, not the app) | two lines of the finder had no test | two tests, breaks 7 and 8 |
+| 45 (Astra 1 of the small read; its test run again by chat 696, 2 red of 7) | nobody today (`man-moved`): somebody moves to 149 part-way through a duty, and the bell asks 142's switches about both days: "OIL answer changed to Yes" while neither day earns him anything, or the other way round | older; filed under [XFER], its test kept (`docs/superpowers/briefs/2026-12-31-bell-walk/moved-person.test.ts.txt`) |
+| 46 (Astra 2 of the small read; the tests, not the app) | two rows on ONE day passed all 32 tests: their helper counted days that hold a row, not rows | the helper counts every row, in `bell-row-finder.test.ts` and `reqorphan.test.ts`; break 9 |
+| 47 (the fresh Opus of the small read; words) | the card of a duty standing in another week still says "load that week to change it", though it can be changed from there since 1 Oct 26; five sentences of the documents said too much or the old thing | the documents corrected; the words on screen older, filed, [REQ-AWAY-WORDS] |
 
 ## The reads
 
@@ -410,7 +413,9 @@ Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:07
 
 The words of the new lines, read by a fresh Opus: `words-bell.md`; the rule lines: `rules-bell.md`, ten corrections, in.
 
-**The mend of find 40, copies of 8f4bed7253 against 95eb4da7dd, 31 Dec 26 (chat 692):** the fresh Opus (`D:/raptor-work/692/reports/read-ao.md`, security too): holds for all a person can press; find 41; three documents that said a request in another week cannot be deleted from here, corrected. Astra 2 (`read-a2.md`): finds 41, 42, 43, 44; held for 43. Astra 1 (`read-a1.md`): 648 comparisons over three squadrons and three years agree; finds 41 and 43; "the original mend works, but the one-row guarantee remains incomplete". The chat ran 43 again on the code before the mend: the same, so its own job. **Owed: a fresh read of find 41's one line, its tests and the corrected sentences (D4341).**
+**The mend of find 40, copies of 8f4bed7253 against 95eb4da7dd, 31 Dec 26 (chat 692):** the fresh Opus (`D:/raptor-work/692/reports/read-ao.md`, security too): holds for all a person can press; find 41; three documents that said a request in another week cannot be deleted from here, corrected. Astra 2 (`read-a2.md`): finds 41, 42, 43, 44; held for 43. Astra 1 (`read-a1.md`): 648 comparisons over three squadrons and three years agree; finds 41 and 43; "the original mend works, but the one-row guarantee remains incomplete". The chat ran 43 again on the code before the mend: the same, so its own job. The read then owed, of find 41's one line, its tests and the corrected sentences: next.
+
+**Find 41's line, copies of b8d04289d3 against 8f4bed7253, 31 Dec 26 (chat 696), all three blind; reports in `D:/raptor-work/696/reports/` and, the Opus's, as finds 45 to 47 above:** Astra 1: "the mend passes this read"; its table of three squadrons, three weeks on screen, untouched, changed and saved copies, moves, a shared input, Undo, Redo and reload agrees; find 45. Astra 2: "the mend is sound, with one gap in its tests"; all eight breaks caught, every caller traced; find 46. The fresh Opus, security too: "the mend is right and does nothing else; only words need correcting"; it proved on the card, the board and the list that a request standing in another week is edited and deleted from here (6 of 6, run again by the chat); find 47. No test weakened, nothing new to be learned of another squadron.
 
 ## Break tests
 The one rule: 29 parts each taken out once, every one turned a test red. The second cure: 39 parts, every one red (`D:/raptor-work/670/orders/bell/s2/breaks.txt`, `breaks2.txt`); "Cancelled" and "Taken off the programme" had no test and got one.
@@ -419,7 +424,7 @@ The small fix (D4769): 6 parts, `scripts/handpass/breaks/bell-d4769.json`, on Gi
 
 Find 35's mend, 31 Dec 26 (chat 688), on this PC: 4 breaks, `scripts/handpass/breaks/bell-unopened-week.json`, all caught; the third (the week read as the squadron in view's) first escaped, and got a test of 149's own flying week. The fourth is Astra 2's: a changed Yes told as a first, which both judges now catch. Its escaped break (whoever splits an input left out early) is no gap: `tell` leaves out whoever pressed Save too, so taking the first check away changes nothing anybody reads, only work saved.
 
-Find 40's mend and finds 41 and 44, 31 Dec 26 (chat 692), on this PC: 8 breaks, `scripts/handpass/breaks/bell-row-finder.json`, all caught; the fourth first escaped (dates without a year differ only in the demo's own July weeks) and got its test.
+Find 40's mend and finds 41 and 44, 31 Dec 26 (chat 692), on this PC: 8 breaks, `scripts/handpass/breaks/bell-row-finder.json`, all caught; the fourth first escaped (dates without a year differ only in the demo's own July weeks) and got its test. The ninth, a request landed twice on one day (find 46), chat 696: caught.
 
 ## Errors seen
 None: no console error, page error or failed request in any of the walks.

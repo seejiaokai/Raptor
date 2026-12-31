@@ -502,7 +502,7 @@ export function requestsSig(): string {
   for (const r of INPUTS as any[]) if (r && (isPersonal(r.type) || r.odGround)) s += `${r.iid}|${r.acc || ''}|${r.odGround ? 'o' : ''}|${r.date}|${r.endDate || ''}|${r.yr || ''}|${srcvOf(r)};`
   return s
 }
-/* the loaded week's ground rows, by the request each came from (`src`) — a request with a row there lands nowhere else
+/* the loaded week's ground rows, by the request each came from (`src`) — a request with a row there lands nowhere else in its own squadron's weeks
    (weekstash.ts rowElsewhere), so a memo of another week's worked-out rows keys on it too: the peek (ui/peek.ts), and the
    SANS reminder's weeks held (leavewar/sansunfiled.ts — moved here from the peek, round 2 of the reads of f73602f9f) */
 /* ONLY THE ROWS A REQUEST LANDED (round 3 of the reads of the SANS words — the Opus read's O3-2): every row once wrote an
