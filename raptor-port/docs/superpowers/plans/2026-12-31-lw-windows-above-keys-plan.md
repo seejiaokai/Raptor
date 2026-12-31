@@ -1,10 +1,10 @@
 # The Leave War's windows and the phone's keyboard: the build plan ([LW-WINDOWS-ABOVE-KEYS], chat 699, 31 Dec 26)
 
-**ON HOLD until the move to the new repo (31 Dec 26): not to be worked on before it.** **DRAFT. Not read by anyone yet, nothing built, and the drawings it rests on are NOT approved** (he took his yes back, 31 Dec 26). To do before the build: his yes, finish the open points at the foot, then its two readers (Astra, then a fresh Opus), one round each.
+**ON HOLD until the move to the new repo (31 Dec 26): not to be worked on before it.** **DRAFT, written before the drawings changed, read by nobody, nothing built. The drawings are approved ("Yes to all", 31 Dec 26).** To do before the build: part 4 and the tests rewritten to D4920, a part for D4921 and D4922, the open points at the foot settled, then its two readers (Astra, then a fresh Opus), one round each.
 
-**The rules:** D4750, D4751, D4752 (their full rows), and the ruling his yes to the drawings will make. Beside them: D4747 (Save at the foot, the words' order), D4749, D4437 ("Not saved"), D1412 (one movement),
+**The rules:** D4750, D4751, D4920 (a merged event's two buttons, one day changed alone), D4921 (the computer's place), D4922 (the look: 420 wide on a computer, the brighter mark, the five Kinds on one row), their full rows. Beside them: D4747 (Save at the foot, the words' order), D4749, D4437 ("Not saved"), D1412 (one movement),
 D1048, D2030 and D2031 (what is pressed stays), D1289 and D1290 (the mark, the grid moving up), D3613 (what counts as typed), D487. The drawings of record:
-`raptor-port/docs/mock/2026-12-31-lw-windows-keys/` (`draw.mjs` holds the style rules). The other areas: the item in `OUTSTANDING.md` and Astra's review it names.
+`raptor-port/docs/mock/2026-12-31-lw-windows-keys/` (`page.html`, `img`; `v2.mjs` holds the style rules). The other areas: the item in `OUTSTANDING.md` and Astra's review it names.
 Files it changes: raptor-port/src/leavewar/ui/Sheet.tsx, EventSheet.tsx, EventRows.tsx, Matrix.tsx, eventfoot.ts, cellinsight.ts, eventsheet.css, matrix.css, a new
 eventmark.ts (all in leavewar/ui), raptor-port/src/ui/kbscroll.ts if part 1 needs it, their tests, `raptor-port/docs/ui-contracts.md`, `file-map.md`.
 
@@ -46,7 +46,7 @@ eventmark.ts (all in leavewar/ui), raptor-port/src/ui/kbscroll.ts if part 1 need
 - On a phone the grid moves up until the day stands 8 above the window, with 21 more for a preset's line when it has to move; again when the window grows over it. Never while the keys
   are up, never sideways, never past the pinned dates, never again once he has scrolled himself. The room lent under the grid is given back at the close (`releaseCellRoom`).
 
-## 4. The day tapped, and the amber line
+## 4. The day tapped, and the amber line (OLD: written to D4752; D4920 changes it — one day changed, moved or deleted splits the bar and leaves the rest, Delete names its days, the line is for Save alone)
 - `EventRows` gives the day under the finger, found by the date columns, not the first day of the bar. **Nearby case, the same root:** the bar that prints a blocked run's reason opens
   the window on the run's first day, wherever it is tapped. The same cure (the agent's reading, to be told to him).
 - The line, only on a merged bar of several days: the bar's days less the days Save would write (`eventDays(place())`). None left out, or a place Save would refuse: Delete's half alone.
@@ -69,7 +69,7 @@ a window whose test name or label changes while it is up counts as just opened a
 finger's press. Its `doubletap*.test.tsx` files stay whole.
 
 ## Open points
-1. **On a computer, the window over the day picked** (his question of 31 Dec 26): being drawn: the window opens beside the days picked, on the side with more room, the grid not moving. It joins this build once he approves it.
+1. An iPad's place for the window (D4921 speaks of a computer only); which part of a split bar keeps the event's own record; the undo of a split is one step.
 2. How long the window holds its place after a press that closes the keys.
 3. Whether part 1 goes live alone or with the rest.
 4. [EVENT-PICKED-PRESET] is in the same file: after this job, never at the same time.
