@@ -68,4 +68,13 @@ What he was told, each picture and answer checked by a fresh Opus (drawn over th
 - Three rows, and six (the most): it works. The gap found: pressing PH adds a line, the window grows 21 points up and covers most of a day standing just above it. So
   where the grid has to move it leaves room for that line; a day already in sight moves only when the window grows over it.
 - To know when building: a tap leaves the row's faint tint on the Event row, and it hides the mark's fill (`matrix.css`, `tr:hover td`).
-**Asked, not answered yet:** "just above the keyboard" for every Leave War window (recommended) or the event window only.
+**His exact words, 31 Dec 26, about 10:02, to chat 678** (with a picture of Sidewinder's one-day window at the top of his iPhone's screen, the keys up): "My concern is in the leave war branch not built yet, or what we discussed previously. The window might grow vertically in some situations. So if the window is sitting at the top of just above the keyboard. Will it become a problem if the height grows and gets blocked by the keyboard? Or u make it grow upwards when we put above the keyboard". Then: "Does it work on android keyboard too".
+What he was told (a fresh Opus read it twice; scripts, numbers and pictures `D:/raptor-work/678/idea`, `grow.*`, `android.*`, `k-a` to `k-d`; keys imitated, no real phone):
+- The window's foot stays just above the keys and it grows upwards, the buttons under a new line staying put (D4185, D2030); out of room, it stops at the top of the screen,
+  its title stays and the rest scrolls inside, the box typed in and its Save in sight. About 374 points of room on his iPhone; agreed and not built: a day with two leaves
+  about 445, three leaves of one man dragged 389, six people's "Refuse 8?" 378. A line under the box typed in moves that box up.
+- "Open for bidding" and the Events list stay full pages from the top (D1264, D1511).
+- Android: works both where the keys shrink only what is seen (Chrome) and where they shrink the whole page (Firefox and Edge, by Google's page). A floating keyboard cannot be seen by the app.
+- For the build: a tap in the window never moves the button just tapped, even if the tap closes the keys (D2030, D2031; to be tried on his iPhone); while "Not saved" shows
+  the window stops under it (D4437); it rises in step with the keys (D1412).
+**Asked, not answered yet:** "just above the keyboard" for every Leave War window that floats over the grid (recommended) or the event window only.
