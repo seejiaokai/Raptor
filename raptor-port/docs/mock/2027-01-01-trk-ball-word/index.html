@@ -21,6 +21,7 @@
   .small { font-size:14px; color:var(--dim); }
   img { cursor:zoom-in; } #big { position:fixed; inset:0; background:#000d; display:none; overflow:auto; padding:64px 8px 16px; } #big.on { display:block; } #big img { width:auto; max-width:none; margin:0 auto; cursor:auto; }
   #big button { position:fixed; top:12px; right:12px; min-height:44px; padding:0 18px; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--cy); border-radius:8px; }
+  .tg { display:inline-block; font-size:12px; border-radius:6px; padding:0 7px; margin-right:4px; } .tg.y { background:var(--cy); color:var(--bg); } .tg.n { background:var(--line); color:var(--ink); }
 </style>
 </head>
 <body>
@@ -28,13 +29,13 @@
 <h1>Tracker: an archived student on a full ball</h1>
 <div class="ask">
 <p class="q">Question 3. When the word “archived” has no room on the big ball, turn his name grey instead: A or B?</p>
-<p><b>When it happens:</b> a course has about eight students or more, and one of them has been archived or deleted. Anyone who opens that course’s Students card sees it.</p>
+<p><b>When it happens:</b> a course has about ten students or more, and one of them has been archived or deleted. Anyone who opens that course’s Students card sees it.</p>
 <p><b>An example:</b> twelve students are on the course. An admin has archived Recon and Tally.</p>
-<p><span class="rec">I recommend A</span> Nobody can then look archived who isn’t. The word still stands beside his puck in the list just above the ball.</p>
+<p><span class="rec">I recommend A</span> Nobody can then look archived who isn’t. The list just above the ball still says it in words.</p>
 </div>
 
 <section>
-<h2>Today, in this build (not live yet)</h2>
+<h2>As it is built now (not live yet)</h2>
 <p>You approved the small word under his name on a drawing of a course with four students. With twelve it runs into the next man. Here it reads “COBRA archived”, but Cobra is not archived: Recon is. Lower down, Ace’s name covers part of Tally’s word.</p>
 <div class="row"><figure><figcaption>Phone, twelve students</figcaption><img class="p" src="img/now-12-p.png" alt="The big ball on a phone. The word archived stands between Cobra and Talisman, under Recon; a second one is partly covered by Ace"></figure>
 <figure><figcaption>Desktop, twelve students</figcaption><img class="d" src="img/now-12-d.png" alt="The same on a desktop"></figure></div>
@@ -42,19 +43,23 @@
 
 <section class="pick">
 <h2>A. No room for the word: his name turns grey</h2>
-<p>Where the word would touch or stand beside another man’s name, it is left off and his own name turns grey. If he is the student picked in the Crew box, his name stays blue, and the Crew box says “arch” or “del”.</p>
-<div class="row"><figure><figcaption>Phone, twelve students</figcaption><img class="p" src="img/A-12-p.png" alt="The big ball on a phone. Recon and Tally are grey, with no word beside them"></figure>
-<figure><figcaption>Desktop, twelve students</figcaption><img class="d" src="img/A-12-d.png" alt="The same on a desktop"></figure></div>
+<p>Where the word would touch or stand beside another man’s name, it is left off and his own name turns grey. Grey means archived or deleted. The list above the ball says which.</p>
+<div class="row"><figure><figcaption><b class="tg y">Will build</b> Phone: Recon and Tally turn grey</figcaption><img class="p" src="img/A-12-p.png" alt="The big ball on a phone. Recon and Tally are grey, with no word beside them"></figure>
+<figure><figcaption><b class="tg y">Will build</b> Desktop: the same</figcaption><img class="d" src="img/A-12-d.png" alt="The same on a desktop"></figure>
+<figure><figcaption><b class="tg y">Will build</b> Phone: the list just above the ball still says “archived”</figcaption><img class="p" src="img/A-list-p.png" alt="The whole Students card. Recon and Tally have the word archived beside their pucks in the list, and grey names on the ball"></figure>
+<figure><figcaption><b class="tg y">Will build</b> Phone, Recon picked: his name on the ball stays blue, and the Crew box says “arch”</figcaption><img class="p" src="img/A-picked-p.png" alt="The Tracker on a phone with Recon picked. The Crew box reads RECON arch, and his name on the ball is blue"></figure></div>
 <p style="margin-top:12px">Where the word has room, nothing changes. It stays as you approved it:</p>
-<div class="row"><figure><figcaption>Phone, six students</figcaption><img class="p" src="img/A-6-p.png" alt="The big ball with six students. The word archived stands under Recon and under Tally, clear of every other name"></figure></div>
+<div class="row"><figure><figcaption><b class="tg y">Will build</b> Phone, six students: the word stays</figcaption><img class="p" src="img/A-6-p.png" alt="The big ball with six students. The word archived stands under Recon and under Tally, clear of every other name"></figure></div>
 </section>
 
 <section>
-<h2>B. Leave it as it is in this build</h2>
-<p>The word always stands under his name, as in the first two pictures. On a full ball it can be read as the next man’s.</p>
+<h2>B. Leave it as it is built now</h2>
+<p>The word always stands under his name. On a full ball it can be read as the next man’s: here it reads “COBRA archived”.</p>
+<div class="row"><figure><figcaption><b class="tg n">Not built</b> Phone, twelve students</figcaption><img class="p" src="img/now-12-p.png" alt="The big ball on a phone, the word archived between Cobra and Talisman"></figure>
+<figure><figcaption><b class="tg n">Not built</b> Desktop, twelve students</figcaption><img class="d" src="img/now-12-d.png" alt="The same on a desktop"></figure></div>
 </section>
 
-<p class="small">Names on a full ball already touch each other today, on the live app too. That is a separate job, and neither choice changes it. The purple dashed lines only mark the place; they are not part of the app. The pictures are the real app, with A drawn on it. The phone pictures come from a test browser at your iPhone’s size, so its letters differ a little. Tap a picture to see it larger.</p>
+<p class="small">Names on a full ball already touch each other today, on the live app too. That is a separate job, and neither choice changes it. The purple dashed lines only mark the place; they are not part of the app. The pictures are the real app, with A drawn on it. The phone pictures come from a test browser at your iPhone’s size, so its letters differ a little, and it cuts the words in the course and year boxes, which your iPhone does not. Tap a picture to see it larger.</p>
 </main>
 <div id="big" role="dialog" aria-label="Picture"><button type="button">Close</button><img src="img/A-12-p.png" alt=""></div>
 <script>
@@ -73,7 +78,7 @@
 </html>
 <!--
 D4610, D4611: differs: it is left off and his own name turns grey
-D4901, D4900, D4592, D4348, D1625, D853, D541, D3121, D2920, D2439, D2841, D3263, D2164, D1496, D487: follows
-D286, D2628, D3329, D2638, D2639, D2646, D2655, D4822, D372, D981, D871, D474, D376, D844, D1118, D124, D727, D1667, D1564, D130: does not touch this
-Gone through for 66e04370: first version
+D4901, D4900, D4592, D4348, D1625, D853, D541, D3121, D2920, D2439, D2841, D3263, D2164, D1496, D3165, D1222, D4591, D1564: follows
+D286, D2628, D3329, D2638, D2639, D2646, D2655, D4822, D372, D981, D871, D474, D376, D844, D1118, D124, D727, D1667, D130, D487, D4821: does not touch this
+Gone through for c22367ef: the reader's four points and the number of students, two new pictures
 -->

@@ -48,7 +48,7 @@ const draw = (s, way, mark) => s.page.evaluate(([way, mark]) => {
   return out
 }, [way, mark])
 
-for (const sz of ['p', 'd']) for (const n of [12, 6]) {
+for (const [sz, n] of [['p', 12], ['p', 9], ['p', 8], ['p', 7], ['p', 6], ['d', 12]]) {
   const s = await world(sz)
   try {
     await setUp(s, MEN.slice(0, n)); const ball = card(s).locator('.keyball'), keep = await card(s).locator('.keyball').innerHTML()
@@ -56,6 +56,17 @@ for (const sz of ['p', 'd']) for (const n of [12, 6]) {
     for (const way of ['now', 'A']) {
       await ball.evaluate((e, h) => { e.innerHTML = h }, keep)
       console.log(sz, n, way, JSON.stringify(await draw(s, way, n === 12))); await shot(way)
+    }
+    if (sz === 'p' && n === 12) {
+      /* A, with the list above it: the word beside each puck, marked on the word itself */
+      const mark = on => s.page.evaluate(on => document.querySelectorAll('.c-students .gonew, .crewnow').forEach(e => { e.style.outline = on ? '1.6px dashed #c084fc' : ''; e.style.outlineOffset = '3px' }), on)
+      await mark(true); await card(s).screenshot({ path: OUT + '/A-list-p.png' }); await mark(false)
+      /* A, Recon picked in the Crew box by its own list: the bar and the ball in one screen */
+      const id = await s.page.locator('#activeSel option').evaluateAll(l => l.find(o => /^RECON/.test(o.text)).value)
+      await s.page.locator('#activeSel').selectOption(id); await sleep(500); const said = await draw(s, 'A', true); await mark(true)
+      await ball.evaluate(e => e.scrollIntoView({ block: 'end' })); await sleep(300)
+      const b = await ball.boundingBox(); console.log('picked', JSON.stringify(said), await s.page.locator('.crewnow').textContent(), JSON.stringify(b))
+      await s.page.screenshot({ path: OUT + '/A-picked-p.png', clip: { x: 0, y: 0, width: 402, height: Math.min(874, Math.ceil(b.y + b.height + 8)) } })
     }
     console.log(sz, n, 'errors', s.errs.length)
   } finally { await s.ctx.close(); await s.browser.close() }
