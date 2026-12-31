@@ -115,3 +115,17 @@ Before the fresh read of the two cures the host pressed the longer button throug
 
 **Why it was missed:** the reader had named 320 wide; the cure was tested at 402 and 360 alone. And no test looked for the mark over a button's words: `holStops` does now, at every stop.
 By D4871 no second patch: number 10 of [FAILED-FIX-TRIAL], a fresh Fable's redesign, order `../superpowers/briefs/2026-12-31-holiday-more-mark-redesign-order.md`. The other cure (a refusal in larger letters) stands, its fresh read owed with the redesign's.
+
+### The redesign (a fresh Fable, high, 31 Dec 26: `D:/raptor-work/694/fable/design.md`), built by Opus
+**The cause, one for both:** the button is a box 40 high scrolled through a strip of 29 as if it were a line of words. The end of a swipe shows its foot, so two lines of words lose the first; and for the
+last 14 px its words stand whole while the mark, which went only as the scroll stopped, is still beside them.
+| Its rule | Built |
+|---|---|
+| At the lowest the mark goes once the button's words are whole in sight, never the two together | as designed |
+| Where the strip is too low for the button's words and its foot, the foot gives way, never the words | as designed |
+| A button of two lines waits until its words are whole | as designed |
+| The button's words change while he looks: the form fitted anew, and back to its first line | **the first half alone.** His place stays: `holidaystatus.test.tsx` holds that on `main` on purpose (§10, find 3); the designer could not run it. The form's own measuring moved that place by 9 to 17 px (a new test found it): it is put back now |
+
+Its guard rail, not taken: the form stopped about 55 px higher than other windows. It would change what he approved (the drawing's last picture) and the cure does not need it.
+**A changed test (D4503):** `holStops` expected the mark at every stop short of the scroll's end; at the lowest strip alone it now expects none once the button's words are whole in sight, and never the two together. The
+agent's reading of D4832's "it goes at the end", told to him with its picture.

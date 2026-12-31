@@ -297,20 +297,21 @@ export function HolidaysPanel({ year, setYear, onOpen }: {
 /** under this much room the mark has no line of its own (9 above the words, 17 a line, 18 the mark, and a hair): it stands beside the last line instead (`data-low`) */
 const ONE_LINE = 45
 const MARK = 18
-/** a line of what is said, as it is drawn: from `top` to `words`, the foot of its letters, and to `end`. A button is one line, in sight once its words are: it is taller than the lowest room */
-type Line = { top: number; words: number; end: number }
-const lineOf = (b: DOMRect, words = b): Line => ({ top: b.top, words: words.bottom, end: b.bottom })
+/** a line of what is said, as it is drawn: from `top` to `end`, its letters from `said` to `words`. The wait's button is one line (`way`), all its words together, in sight once they are:
+ *  it is taller than the lowest room */
+type Line = { top: number; said: number; words: number; end: number; way?: boolean }
+const lineOf = (b: DOMRect, words = b): Line => ({ top: b.top, said: words.top, words: words.bottom, end: b.bottom })
 const linesOf = (e: Element): Line[] => (e.children.length ? Array.from(e.children) : [e]).flatMap(part => {
   const g = document.createRange()
   g.selectNodeContents(part)
-  return part.tagName === 'BUTTON' ? [lineOf(part.getBoundingClientRect(), g.getBoundingClientRect())] : Array.from(g.getClientRects(), b => lineOf(b))
+  return part.tagName === 'BUTTON' ? [{ ...lineOf(part.getBoundingClientRect(), g.getBoundingClientRect()), way: true }] : Array.from(g.getClientRects(), b => lineOf(b))
 })
 type Mark = { more: number; tall: number; up: number }
 /** the mark for the messages in `room` as they are scrolled now: how much of the box's foot it covers and, where it stands beside a line, how far up from that foot (never out of the box);
  *  null where all that is left is in sight */
 function markOf(room: HTMLElement): Mark | null {
   if (!room.hasAttribute('data-tight') || room.scrollTop + room.clientHeight >= room.scrollHeight - 1) return null
-  const box = room.getBoundingClientRect(), foot = box.bottom - (room.hasAttribute('data-low') ? 0 : MARK)
+  const low = room.hasAttribute('data-low'), box = room.getBoundingClientRect(), foot = box.bottom - (low ? 0 : MARK)
   const said = Array.from(room.children).filter(e => !e.classList.contains('hol-more'))
   const fits = (l: Line) => l.words <= foot + 1 && l.end > box.top + 1
   const boxes = said.map(e => lineOf(e.getBoundingClientRect())), more = boxes.filter(l => l.end > foot + 1).length
@@ -318,9 +319,15 @@ function markOf(room: HTMLElement): Mark | null {
   /* until he swipes, a message that does not fit whole waits whole; swiped, or where not one fits, what shows goes line by line */
   const top = room.scrollTop < 1, whole = top ? boxes.filter(fits) : [], lines = said.flatMap(linesOf).sort((a, b) => a.top - b.top)   // as they stand on screen: red may be drawn before green
   const last = Math.max(0, ...(whole.length ? whole : lines.filter(fits)).map(l => l.end + 1))
-  /* no line whole in sight, between two of them: the next waits as well, unless it is taller than the room, or the very first (nothing brings that one higher), when a part of it is better than nothing */
+  /* no line whole in sight, between two of them: the next waits as well, unless its letters are taller than the room, or it is the very first (nothing brings that one higher), when a part of it is better than nothing */
   const next = lines.find(l => l.words > foot + 1)
-  const from = Math.min(foot, last || (!top && next && next.words - next.top <= foot - box.top + 1 ? next.top : foot)), tall = Math.ceil(box.bottom - from)
+  const from = Math.min(foot, last || (!top && next && next.words - next.said <= foot - box.top + 1 ? next.top : foot)), tall = Math.ceil(box.bottom - from)
+  /* BESIDE A LINE THE MARK HAS NO ROOM OF ITS OWN (`data-low`). The lines of words keep clear of it; the wait's button does not: it is the last of what is said and its words take the
+     whole width (ui/scheduler/23-days.css). So the two are never in sight together: once the button shows (its words whole or, taller than the room, a part of it with nothing over it)
+     the mark goes, as nothing is left to come but the button's own foot. The first build kept the mark's room free beside the button, whose words then took two lines; the first cure
+     gave the button the width and left the mark over its last letters (31 Dec 26) */
+  const way = low && !top ? lines.find(l => l.way) : undefined
+  if (way && (fits(way) || (from >= foot && way.top < foot - 1 && way.end > box.top + 1))) return null
   return { more, tall, up: Math.min(tall, room.clientHeight - MARK) }
 }
 function MoreSaid({ room, count }: { room: RefObject<HTMLElement | null>; count: { current: () => void } }) {
@@ -441,6 +448,8 @@ export function HolidayForm({ line, year, onClose }: {
      the war's signal); the moment a period holds its dates, the same Save is pressed for him. Refused by then for another reason
      (a period made inside its dates), it says so and stops waiting for good: a later change elsewhere never saves it unasked. */
   const gap = waiting ? gapOf(from) : null
+  /* the words of the way out. They change while he looks, when a period is made or undone that covers a part of the year: fitted anew then, his place kept (below) */
+  const wayOut = gap ? (wholeYear(gap) ? `Create the ${gap.from.slice(0, 4)} leave period` : `Add a leave period for ${gapSaid(gap)}…`) : ''
   /* only a public holiday moves OIL — an Off day earns nothing (D21) — and only on days that can take it: dates a Save would refuse
      (every Event row used, a period's edge inside them) put no day out of date. Dates no period covers yet are no such refusal, as they are
      kept and saved once one is made; nor is a box to put right (a name, On grid), so the dates alone are asked */
@@ -473,12 +482,30 @@ export function HolidayForm({ line, year, onClose }: {
     const fit = () => {
       put(body, '--bar', body.offsetWidth - body.clientWidth)
       if (body.clientHeight) put(f, '--left', Math.max(0, body.clientHeight - foot.offsetHeight))
-      if (r.offsetHeight > tallest) { tallest = r.offsetHeight; put(f, '--room', tallest) }
-      /* asked without the room the mark takes beside a line, or a message that wraps only for that room would keep it there */
-      r.removeAttribute('data-low')
+      /* asked without the room the mark takes beside a line, or a message that wraps only for that room would keep it there; and with the way out's foot whole (next), so that the
+         answer is the same however he came here */
+      const at = r.scrollTop
+      r.removeAttribute('data-low'); r.removeAttribute('data-cut')
       const tight = r.scrollHeight > r.clientHeight + 1
       r.toggleAttribute('data-tight', tight)
       r.toggleAttribute('data-low', tight && r.clientHeight < ONE_LINE)
+      /* THE END OF WHAT IS SAID SHOWS THE WAY OUT'S WORDS WHOLE, ALL LINES OF THEM. Swiped to its end, the box shows its last pixels: the button's words, and under them the button's
+         own foot and the amber box's. Where the box is too low for both, the foot gives way and not the words: so much of it (`--cut`, `data-cut`: ui/scheduler/23-days.css) is left
+         out of what scrolls. At its lowest the box has 29: one line of ours and the foot ask for 28, nothing is cut; two lines, on a narrow phone, ask for 36, and 7 of the foot's 8 go.
+         Measured as it will stand (`data-low` has taken the amber box's own space under the button away) */
+      const way = tight ? r.querySelector('.hol-wait .abtn') : null
+      let cut = 0
+      if (way) {
+        const g = document.createRange()
+        g.selectNodeContents(way)
+        const words = g.getBoundingClientRect(), end = way.parentElement!.getBoundingClientRect().bottom
+        cut = Math.max(0, Math.min(Math.floor(end - words.bottom), Math.ceil(end - words.top - r.clientHeight)))
+      }
+      put(r, '--cut', cut)
+      r.toggleAttribute('data-cut', cut > 0)
+      /* asked so, the messages are shorter for a moment, and the browser pulls a swipe near their end up by as much (9 to 17px, 31 Dec 26) */
+      if (r.scrollTop !== at) r.scrollTop = at
+      if (r.offsetHeight > tallest) { tallest = r.offsetHeight; put(f, '--room', tallest) }
       marked.current()
     }
     fit()   // before the first paint
@@ -490,6 +517,8 @@ export function HolidayForm({ line, year, onClose }: {
   /* WHAT IS SAID ANEW IS SHOWN FROM ITS FIRST LINE, before the paint: swiped down, its place kept the swipe and why Save did not save came above what shows; and the box
      may stay just as tall while more is said in it, which no observer tells (the reads of 30 Dec 26). `save` and `remove` do it too, for a refusal that has not changed */
   useLayoutEffect(() => { fitted.current(); toTop() }, [why, outdate, savedSaid, waiting])
+  /* the way out's other words may take a line more in a box just as tall: only the fit is asked again. What changed is what he looks at, so a swipe stays (holidaystatus.test.tsx) */
+  useLayoutEffect(() => { fitted.current() }, [wayOut])
 
   /* its ✕ and Escape ask "Discard what you typed?" at two boxes changed, Cancel never (his D3413 140 A — FloatWindow's `asks`) */
   return (
@@ -557,8 +586,8 @@ export function HolidayForm({ line, year, onClose }: {
                 and a squadron switch all drop it — so the line says "only while this window stays open", never "kept here" */}
             <p className="hol-waiting" data-testid="hol-waiting" role="status">It is kept only while this window stays open, and saved by itself as soon as a leave period covers it.</p>
             {wholeYear(gap)
-              ? <button type="button" className="abtn" data-testid="hol-wait-create" onClick={createYear}>Create the {gap.from.slice(0, 4)} leave period</button>
-              : <button type="button" className="abtn" data-testid="hol-wait-period" onClick={() => openNewPeriod(gap.from, gap.to)}>Add a leave period for {gapSaid(gap)}…</button>}
+              ? <button type="button" className="abtn" data-testid="hol-wait-create" onClick={createYear}>{wayOut}</button>
+              : <button type="button" className="abtn" data-testid="hol-wait-period" onClick={() => openNewPeriod(gap.from, gap.to)}>{wayOut}</button>}
           </div>
         )}
         <MoreSaid room={room} count={marked} />

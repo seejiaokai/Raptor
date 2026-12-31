@@ -29,3 +29,7 @@ WALK: a new mark on one screen, no OIL figure, saved data, published record or r
 
 ## 6. Added by chat 687, 31 Dec 26, before the walk
 The three additions above (a line that waits, the mark kept in its strip, the button by its words). Why: scrolled slowly at the lowest, the mark went out of sight between two messages with the way out still to come, and lines stood cut at the foot. The nearby cases, each a test seen to fail first where it was at fault: the evidence sheet `../../handpass/2026-12-31-holiday-more-mark.md` §5.
+
+## 7. The redesign of the button at the lowest (chat 694, 31 Dec 26; number 10 of [FAILED-FIX-TRIAL])
+At the form's lowest: the amber button takes the strip's whole width; the mark goes once its words are whole in sight; where the strip is too low for its words and its foot, the foot gives way (`--cut`).
+Why, and what was left out of the design: the evidence sheet, §11.

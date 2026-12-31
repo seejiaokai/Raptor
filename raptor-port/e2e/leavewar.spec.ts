@@ -5150,7 +5150,12 @@ const holStops = (room: Locator, sweep = true) => room.evaluate(async (e, sweep)
   for (let to = sweep ? 0 : e.scrollTop; to < end - 1; to += sweep ? 3 : 9999, stops++) {
     e.scrollTop = to; await drawn()
     const mark = e.querySelector('[data-testid="hol-more"]'), words = mark?.querySelector('span')?.getBoundingClientRect()
-    if (!words) faults.push(`${to}: no mark, ${Math.round(end - to)} to go`)
+    /* at the form's lowest the mark stands beside a line and the wait's button takes the whole width, so the two are never in sight together: there, and there alone, the mark goes before
+       the end, once the button's words are whole in sight and nothing is left to come but the button's own foot (the redesign of 31 Dec 26) */
+    const way = e.hasAttribute('data-low') ? e.querySelector('.hol-wait button') : null
+    const said = way ? (() => { const g = document.createRange(); g.selectNodeContents(way); return [...g.getClientRects()].filter(b => b.width > 4) })() : []
+    if (words && said.some(b => b.bottom > box.top && b.top < box.bottom && at(way!, b.left + 3, (Math.max(b.top, box.top) + Math.min(b.bottom, box.bottom)) / 2))) faults.push(`${to}: the mark, with the button in sight`)
+    if (!words) { if (!way || !said.every(b => at(way, b.left + 3, b.top + 3) && at(way, b.left + 3, b.bottom - 3))) faults.push(`${to}: no mark, ${Math.round(end - to)} to go`) }
     else if (words.top < box.top - 1 || words.bottom > box.bottom + 1) faults.push(`${to}: the mark is cut, ${Math.round(words.top - box.top)} to ${Math.round(words.bottom - box.top)} of ${Math.round(box.height)}`)
     const m = document.createRange(); if (mark) m.selectNodeContents(mark)
     const own = mark ? m.getBoundingClientRect() : null
@@ -5244,6 +5249,42 @@ test('the Holidays form at its lowest, the longest words the button has, and let
       expect.soft((await holStops(room)).faults, `${width} wide${wider ? ', wider letters' : ''}`).toEqual([])
       expect.soft(await holWayOut(room), `its words whole at the end, ${width} wide${wider ? ', wider letters' : ''}`).toBe(true)
     }
+  }
+})
+/* the redesign of 31 Dec 26. A box just too high for the mark to stand beside a line (45 to 50 high) took a button of two lines for a line taller than its room, and showed it in part, the
+   second line cut at the mark; and at the form's lowest the two lines never stood whole at the end */
+test('the Holidays form 320 wide with the longer button, dragged to every height near its lowest: no stop cuts a line at its foot, and the button\'s words are whole at the end', async ({ page }) => {
+  test.slow()
+  const { tid, press, drag, room } = await lowHolidayForm(page)
+  expect(await page.evaluate(() => (window as any).lwCreateWar('Quarter', '2028-01-01', '2028-03-31'))).toBe('created')
+  await page.setViewportSize({ width: 320, height: 700 }); await page.waitForTimeout(200); await drag(70)
+  for (let i = 0; i < 12 && !(await tid('holcal-day-2028-08-09').count()); i++) await press(tid('holcal-next'))
+  await press(tid('holcal-day-2028-08-09')); await press(tid('hol-save')); await expect(tid('hol-wait-period')).toHaveText('Add a leave period for 1 Apr – 31 Dec…')
+  const high: number[] = []
+  for (let y = 464; y <= 540; y += 4) {
+    await drag(y); await press(tid('hol-save')); high.push(await room.evaluate(e => e.clientHeight))
+    expect.soft((await holStops(room)).faults, `dragged to ${y}`).toEqual([])
+    expect.soft(await holWayOut(room), `its words whole at the end, ${y}`).toBe(true)
+  }
+  expect(await tid('hol-wait-period').evaluate(e => { const g = document.createRange(); g.selectNodeContents(e); return new Set([...g.getClientRects()].filter(b => b.width > 4).map(b => Math.round(b.top))).size }), 'the premise: its words take two lines').toBe(2)
+  expect(high.some(h => h >= 45 && h <= 50) && high.some(h => h < 45), `the premise: boxes on both sides of the line, ${high}`).toBe(true)
+})
+/* the same redesign: the button's words change while he looks, when a period is made that covers a part of the year. His place stays, as on main (src/ui/holidaystatus.test.tsx, "it stays as
+   the wait's own button changes its words"), and the form is fitted anew: on a narrow phone they go from one line to two */
+test('the Holidays form at its lowest, a leave period made while a holiday waits: his place stays, and the button\'s new words are whole at the end', async ({ page }) => {
+  test.slow()
+  const { tid, press, drag, room, swipe } = await lowHolidayForm(page)
+  for (let i = 0; i < 12 && !(await tid('holcal-day-2028-08-09').count()); i++) await press(tid('holcal-next'))
+  await press(tid('holcal-day-2028-08-09')); await press(tid('hol-save')); await expect(tid('hol-wait-create')).toHaveText('Create the 2028 leave period')
+  for (const [width, name, from, to, words] of [[page.viewportSize()!.width, 'One', '2028-01-01', '2028-03-31', 'Add a leave period for 1 Apr – 31 Dec…'], [320, 'Two', '2028-04-01', '2028-05-29', 'Add a leave period for 30 May – 31 Dec…']] as const) {
+    await page.setViewportSize({ width, height: 700 }); await page.waitForTimeout(200); await drag(560); await press(tid('hol-save'))
+    const was = await swipe(); expect(was, `the premise: swiped, ${width} wide`).toBeGreaterThan(20); await expect(tid('hol-more')).toHaveCount(0)
+    expect(await page.evaluate(([name, from, to]) => (window as any).lwCreateWar(name, from, to), [name, from, to] as const)).toBe('created')
+    await expect(tid('hol-wait-period')).toHaveText(words)
+    expect.soft(Math.abs(await room.evaluate(e => e.scrollTop) - was), `his place, ${width} wide`).toBeLessThanOrEqual(8)   // no more than the foot now left out (`--cut`)
+    await page.waitForTimeout(100); expect.soft((await holStops(room, false)).faults, `where he was, ${width} wide`).toEqual([])
+    expect.soft((await holStops(room)).faults, `${width} wide`).toEqual([])
+    expect.soft(await holWayOut(room), `its new words whole at the end, ${width} wide`).toBe(true)
   }
 })
 /* the same read: letters larger than ours in the lowest strip. The line is shorter than the room but begins below its top, so it was judged to fit by waiting, and hidden whole; with the green line
