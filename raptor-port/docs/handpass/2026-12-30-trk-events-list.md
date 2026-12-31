@@ -264,6 +264,19 @@ Chrome draws each row 0.6 taller, so the test there allows 5. The built pictures
 
 For the record: with a name that long on it, a list of twelve stands twelve rows tall on his phone (told as D4901's first reading); at 360 wide twelve students always go one to a row in Safari; on its side a phone shows four to a row, no ruling on it; the name is grey with the word in the marking window and in Copy to…; one page error, "ResizeObserver loop completed with undelivered notifications", once while zooming and turning, nothing seen wrong.
 
+**Walker A (Claude's cloud, a fresh Opus, thinking high, 31 Dec 26 23:47 to 1 Jan 27 00:52, on `c44379817f` and the live app beside it): 11 of 11 rows, no fault new in this build;** the right person under the right name on every reading. Report and 501 pictures: `D:/raptor-work/713/walks/2026-12-31-trk-students-a/`. Not done as written: a rename or a restore behind an open window (W11), a seat change (W13: Quals has no control for it), a posting made through the drag sheet (W12), W11 to W14 on the phone.
+
+**Walker B (Claude's cloud, a fresh Opus, thinking high, 31 Dec 26 23:48 to 1 Jan 27 00:31, the same builds): 13 of 13 rows.** No grade, date or person lost, doubled or moved but by its fault 1, older. Report and 356 pictures: `D:/raptor-work/713/walks/2026-12-31-trk-students-b/`.
+
+| Find (A or B; every one is on the live app too) | What the host saw | What is done |
+|---|---|---|
+| B1. Import, "Skip this one" for a chart, yes to the students: their marks on that chart become the file's, and the report says "Skipped, left as they are here: X" | true by the code and the walker's files (`core.js` importClick): the students' question before it says the marks "will be replaced by the file's" and he says yes, so no mark goes unasked; the report's sentence is false | its words mended in this job |
+| B2. Quals: a callsign another squadron's man wears is refused, and all he reads is "Quals saved" | true by the code: the refusal's reason is shown as the box is left, and Done's own note replaces it in the same moment; the same for any refused box left by pressing Done | not the Tracker's: filed, [QUALS-DONE-HIDES-REFUSAL] |
+| B3. Remove's question names pace and lull periods as deleted, though they stay while he is on another chart of the course | true by the code | its words mended in this job |
+| B4. A refused file names its course and man by codes; an event named `constructor` is "an event with no name" | true | words of the refusals: with [TRK-IMPORT-REFUSE] |
+| B, N1. A file from another browser puts a second STUDENT A and B on the course | as designed: linked to nobody, never matched by a name; told to him 31 Dec 26; demo students only | nothing |
+| A1 to A4. A press ignored just after Show All closes; a drop well below the Reorder list is lost; Reorder pressed twice opens and shuts; + Add's search also matches seat and CAT words | the same on the live app, each cured by one more press or letter; not run again by the host | filed, [TRK-WALK-SMALL-ONES] |
+
 **The designers' other finds, judged:**
 | Find | Verdict |
 |---|---|

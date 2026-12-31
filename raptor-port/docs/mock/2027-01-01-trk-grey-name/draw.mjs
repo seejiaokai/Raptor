@@ -28,8 +28,9 @@ async function setUp(s, men) {
   if (words.length !== 2 || words.some(w => w !== 'archived')) throw new Error('not archived on the card: ' + words)
 }
 
-/* the greys tried on a puck's name: the app's own grey; the name's own white, thinner; the whole puck drained */
-const WAYS = { grey: 'color:#8A96A3', thin: 'opacity:.5', light: 'color:#B6C0CB;opacity:.75', whole: '' }
+/* On a coloured puck the name takes the app's lighter grey (--ink-2: 3.0 to 1 on olive, 3.3 on green, where --ink-3, the grey of
+   the ball and the bar, reads 1.9 and 2.0); a whole puck drained means "busy" on Edit Schedule, so it was not taken. */
+const WAYS = { puck: 'color:#B6C0CB' }
 
 const draw = (s, way, mark) => s.page.evaluate(([way, css, mark]) => {
   const c = [...document.querySelectorAll('.c-students')].find(e => e.offsetWidth), said = []
@@ -39,12 +40,17 @@ const draw = (s, way, mark) => s.page.evaluate(([way, css, mark]) => {
     puck.style.cssText = puck.style.cssText.replace(/filter:[^;]*;?/, ''); name.style.color = ''; name.style.opacity = ''
     if (way === 'whole') puck.style.filter = 'grayscale(1) opacity(.55)'; else name.setAttribute('style', (name.getAttribute('style') || '') + ';' + css)
     said.push([name.className, getComputedStyle(name).color, getComputedStyle(puck).backgroundColor])
-    chip.style.outline = mark ? '1.6px dashed #c084fc' : ''; chip.style.outlineOffset = '2px'
+    puck.style.outline = mark ? '1.6px dashed #c084fc' : ''; puck.style.outlineOffset = '2px'
   }
   const svg = c.querySelector('.keyball svg')
   for (const w of [...svg.querySelectorAll('text')].filter(t => /^(archived|deleted)$/.test(t.textContent))) {
     const own = w.nextElementSibling; if (+w.getAttribute('y') < 45) own.setAttribute('y', +own.getAttribute('y') + 13)
-    if (own.getAttribute('font-weight') !== '800') own.style.fill = 'var(--muted)'; w.remove()
+    if (own.getAttribute('font-weight') !== '800') own.style.fill = 'var(--muted)'; w.remove(); own.dataset.gone = '1'
+  }
+  svg.querySelectorAll('.mk').forEach(e => e.remove())
+  if (mark) for (const own of svg.querySelectorAll('[data-gone]')) {
+    const b = own.getBBox(), q = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
+    for (const [k, v] of Object.entries({ class: 'mk', x: b.x - 3, y: b.y + 2, width: b.width + 6, height: b.height - 3, rx: 5, fill: 'none', stroke: '#c084fc', 'stroke-width': 1.6, 'stroke-dasharray': '5 3' })) q.setAttribute(k, v); svg.append(q)
   }
   /* the headings, the closed Crew box and anything else that writes ' · archived' */
   for (const g of document.querySelectorAll('.gonew')) { if (!c.contains(g)) { g.style.display = 'none'; if (g.parentElement) g.parentElement.style.color = 'var(--muted)' } }
@@ -53,17 +59,22 @@ const draw = (s, way, mark) => s.page.evaluate(([way, css, mark]) => {
 
 for (const sz of (process.argv[2] ? [process.argv[2]] : ['p', 'd'])) {
   const s = await world(sz)
+  const shot = async (name, clip) => { await sleep(150); await (clip ? s.page.screenshot({ path: `${OUT}/${name}-${sz}.png`, clip }) : card(s).screenshot({ path: `${OUT}/${name}-${sz}.png` })) }
+  const size = async w => { const b = await card(s).boundingBox(); console.log(sz, w, 'card', Math.round(b.width), Math.round(b.height)) }
   try {
-    await setUp(s, MEN)
-    await card(s).scrollIntoViewIfNeeded(); await card(s).screenshot({ path: `${OUT}/now-${sz}.png` })
-    for (const way of Object.keys(WAYS)) {
-      console.log(sz, way, JSON.stringify(await draw(s, way, false))); await sleep(150)
-      const b = await card(s).boundingBox(); console.log(' card', Math.round(b.width), Math.round(b.height)); await card(s).screenshot({ path: `${OUT}/${way}-${sz}.png` })
-    }
-    /* Recon picked: the bar, the headings and the ball */
+    await setUp(s, MEN); await card(s).scrollIntoViewIfNeeded()
+    await size('now'); await shot('now')
+    console.log(sz, JSON.stringify(await draw(s, 'puck', true))); await size('grey'); await shot('list')
+    /* Recon picked: the Crew box, and his name on the ball blue */
     const id = await s.page.locator('#activeSel option').evaluateAll(l => l.find(o => /^RECON/.test(o.text)).value)
-    await s.page.locator('#activeSel').selectOption(id); await sleep(500); await draw(s, 'grey', false); await sleep(150)
-    await s.page.evaluate(() => scrollTo(0, 0)); await s.page.screenshot({ path: `${OUT}/picked-${sz}.png` })
+    await s.page.locator('#activeSel').selectOption(id); await sleep(500); await draw(s, 'puck', true)
+    await s.page.evaluate(() => { scrollTo(0, 0); const e = [...document.querySelectorAll('.crewnow')].find(x => x.offsetWidth); e.style.outline = '1.6px dashed #c084fc'; e.style.outlineOffset = '1px' })
+    const b = await card(s).boundingBox()
+    await shot('picked', sz === 'p' ? { x: 0, y: 0, width: 402, height: Math.ceil(b.y + b.height + 8) } : { x: 0, y: 56, width: 1536, height: Math.ceil(b.y + b.height + 8) - 56 })
+    /* Crew order, where his name is plain words in a list */
+    await hit(s, card(s).locator('#ordCrew'), 600)
+    await s.page.evaluate(() => { for (const g of document.querySelectorAll('.gonew')) if (g.offsetWidth) { const p = g.parentElement; g.style.display = 'none'; p.style.color = 'var(--muted)'; p.style.outline = '1.6px dashed #c084fc'; p.style.outlineOffset = '2px' } })
+    await s.page.screenshot({ path: `${OUT}/order-${sz}.png` })
     console.log(sz, 'errors', s.errs.length)
   } finally { await s.ctx.close(); await s.browser.close() }
 }

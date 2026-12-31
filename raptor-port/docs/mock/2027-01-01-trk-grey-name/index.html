@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracker: an archived student's name in grey</title>
+<meta name="claude:search" content="Pictures of the Tracker with an archived or deleted student's name greyed and no word after it: the Students card, the big ball, the Crew box and Crew order. Dark look.">
+<style>
+  :root { color-scheme: dark; --bg:#0d1014; --card:#171b22; --line:#2a303a; --ink:#e8ecf2; --dim:#a3adbb; --cy:#39c5e8; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:1000px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:26px; line-height:1.25; margin:0 0 12px; text-wrap:balance; } h2 { font-size:18px; margin:0 0 8px; }
+  p { margin:0 0 12px; max-width:68ch; } a { color:var(--cy); }
+  .ask { padding:16px; margin:0 0 20px; border:2px solid var(--cy); border-radius:12px; background:var(--card); } .ask p:last-child { margin:0; }
+  .q { font-size:18px; font-weight:600; }
+  .rec { display:inline-block; font-size:14px; font-weight:600; color:var(--bg); background:var(--cy); border-radius:6px; padding:1px 8px; }
+  section { border:1px solid var(--line); border-radius:12px; background:var(--card); padding:16px; margin:0 0 16px; } section.pick { border:2px solid var(--cy); }
+  .row { display:flex; flex-wrap:wrap; gap:16px 24px; align-items:flex-start; } figure { margin:0; max-width:100%; } figcaption { font-size:14px; color:var(--dim); margin:0 0 6px; }
+  img { display:block; max-width:100%; height:auto; border:1px solid var(--line); border-radius:8px; } .p { width:270px; } .d { width:400px; } .w { width:100%; }
+  .small { font-size:14px; color:var(--dim); }
+  img { cursor:zoom-in; } #big { position:fixed; inset:0; background:#000d; display:none; overflow:auto; padding:64px 8px 16px; } #big.on { display:block; } #big img { width:auto; max-width:none; margin:0 auto; cursor:auto; }
+  #big button { position:fixed; top:12px; right:12px; min-height:44px; padding:0 18px; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--cy); border-radius:8px; }
+  .tg { display:inline-block; font-size:12px; border-radius:6px; padding:0 7px; margin-right:4px; } .tg.y { background:var(--cy); color:var(--bg); } .tg.n { background:var(--line); color:var(--ink); }
+</style>
+</head>
+<body>
+<main>
+<h1>Tracker: an archived student’s name in grey</h1>
+<div class="ask">
+<p class="q">Question 4. Build it as drawn here: yes, or what should change?</p>
+<p><b>When it happens:</b> an admin has archived or deleted someone who is still on a course. Anyone who opens that course sees it.</p>
+<p><b>The example in every picture:</b> twelve students are on the course. Recon and Tally are archived.</p>
+<p><span class="rec">I recommend yes</span> You said “No need to show archived yeah just grey out the text”, and that settles the rule. You have not yet seen how the grey looks, so I am showing you before I build it.</p>
+</div>
+
+<section>
+<h2>The Students card</h2>
+<p>An archived student no longer takes a row to himself, so the card is shorter. On the coloured pucks I used a lighter grey than on the ball, because the darker one is hard to read there.</p>
+<div class="row"><figure><figcaption>Phone, as built now (not live yet)</figcaption><img class="p" src="img/now-p.png" alt="The Students card on a phone. Recon and Tally each take a whole row with the word archived after the puck"></figure>
+<figure><figcaption><b class="tg y">Will build</b> Phone: the two names in grey, no word</figcaption><img class="p" src="img/list-p.png" alt="The Students card on a phone. Recon and Tally are grey on their pucks and on the big ball, two students to a row"></figure>
+<figure><figcaption><b class="tg y">Will build</b> Desktop: the same</figcaption><img class="d" src="img/list-d.png" alt="The Students card on a desktop with the same two names in grey"></figure></div>
+</section>
+
+<section>
+<h2>The Crew box</h2>
+<p>With Recon picked, the closed box shows his name in grey, with no “arch”. On the ball he stays blue, as the picked student always does.</p>
+<div class="row"><figure><figcaption><b class="tg y">Will build</b> Phone, Recon picked</figcaption><img class="p" src="img/picked-p.png" alt="The top of the Tracker on a phone with Recon picked. His name is grey in the Crew box and on his puck, and blue on the ball"></figure></div>
+</section>
+
+<section>
+<h2>Other lists and windows</h2>
+<p>His name is grey there too. Crew order is the example. The small names beside the desktop card headings are already grey for every student, so nothing will show there.</p>
+<div class="row"><figure><figcaption><b class="tg y">Will build</b> Phone: Crew order</figcaption><img class="p" src="img/order-p.png" alt="The Crew order window on a phone. Recon and Tally are grey, the other names white"></figure></div>
+</section>
+
+<section>
+<h2>Where the word stays</h2>
+<p>Four places show plain words that can’t be relied on to turn grey. There it still says “RECON · archived”, or “deleted”:</p>
+<ul>
+<li>the Crew list while it is open, on a phone and on a computer;</li>
+<li>questions, such as the one asked before removing a student;</li>
+<li>the small label that appears when the mouse rests on something;</li>
+<li>what Undo says it will take back.</li>
+</ul>
+<p><b>Why:</b> if Recon’s callsign is given to a new man, both can be on one course. Without the word you would read two identical “RECON”s, and could mark or remove the wrong one.</p>
+</section>
+
+<p class="small">The purple dashed lines only mark the place; they are not part of the app. The pictures are the real app with the change drawn on it. The phone pictures come from a test browser at your iPhone’s size, so its letters differ a little, and it cuts the words in the course and year boxes, which your iPhone does not. Names on a full ball already touch each other today, on the live app too; this changes nothing there. Tap a picture to see it larger.</p>
+</main>
+<div id="big" role="dialog" aria-label="Picture"><button type="button">Close</button><img src="img/list-p.png" alt=""></div>
+<script>
+{
+  const big = document.getElementById('big'), im = big.querySelector('img')
+  const shut = () => { big.classList.remove('on'); document.body.style.overflow = '' }
+  for (const p of document.querySelectorAll('main img')) p.addEventListener('click', () => {
+    im.src = p.src; im.alt = p.alt; im.style.width = p.classList.contains('w') ? '1100px' : Math.min(innerWidth - 16, 600) + 'px'
+    big.classList.add('on'); document.body.style.overflow = 'hidden'; big.scrollTop = 0; big.scrollLeft = 9999; big.querySelector('button').focus()
+  })
+  big.addEventListener('click', e => { if (e.target !== im) shut() })
+  addEventListener('keydown', e => { if (e.key === 'Escape') shut() })
+}
+</script>
+</body>
+</html>
+<!--
+D4960, D4611, D4901, D4900, D4592, D4348, D1625, D853, D541, D3121, D2920, D2439, D2841, D3263, D2164, D1496, D3165, D1222, D4591, D1564: follows
+D286, D2628, D3329, D2638, D2639, D2646, D2655, D4822, D372, D981, D871, D474, D376, D844, D1118, D124, D727, D1667, D130, D487, D4821, D2926, D2907, D897, D304, D1136, D3096: does not touch this
+Gone through for cc4d62e0: first version
+-->
