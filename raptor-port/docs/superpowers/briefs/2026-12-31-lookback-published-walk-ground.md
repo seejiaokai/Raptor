@@ -2,12 +2,12 @@
 
 Written by a fresh Astra (his D4690) from the two designers' lists of 31 Dec 26, blind to each other; checked by the host against D4880. **Not walked, not cleared.** It takes the place of three parts of
 `2026-12-29-lookback-published-walk-host.md`: §1 (the size), §3b (walker four) and case 3-11. All else on that page stands, with "Corrections elsewhere" below.
-**The host's changes:** in 4-3 the last RECORD has its answer, by the rule (so §E 1 below is no question for him). The sign's block waits for his answer to Question 2, and the ring of a meeting that leaves the Common Programme for his answer to Question 3.
+**The host's changes:** in 4-3 the last RECORD has its answer, by the rule (so §E 1 below is no question for him). The sign's block is in, by his answer to Question 2 (D4881); the ring of a meeting that leaves the Common Programme waits for his answer to Question 3.
 **Before a walker starts:** the cases held once more against the design as it is built, the starting routes driven once by the host, each walker's order cleared by `plan-gate.mjs`, the firm size told to him.
 
 ## A. §3b. Walker four — Where a Ground Programme line stands, and whose change it is
 
-**D4880 replaces D4806 and D4840.** Sixteen cases. Three further cases marked SIGN can be left out together.
+**D4880 replaces D4806 and D4840.** Sixteen cases, and three marked SIGN (D4881).
 
 ### Before starting
 
@@ -485,9 +485,9 @@ From the saved first AL1 also load Original, Undo the load, then **Unpublish →
 
 ---
 
-### SIGN — leave this entire block out until the owner approves the drawing
+### SIGN — approved 31 Dec 26 (D4881)
 
-The following checks assume the proposed amber **Times out of order** beside the Ground Programme heading on the Board and Edit Schedule. No sign on View-only Sched. It adds no pending change or History line and blocks no signature or issue. D4880, D1625.
+**The sign is the Ground Programme's own Auto sort button on the Board, amber in its words and its edge while the times are out of order (D4881).** Wherever an EXPECTED cell says "Sign" or "sign", look at that button; where it says "Week", "both" or "both editable faces", Edit Schedule shows NO sign, and that is checked too. Pointed at on a PC: "Times out of order. Sort this section." The other sections' Auto sort buttons never change. A line with no time never brings it up: the two **RECORD** steps of SIGN-3 expect none. No sign on View-only Sched. It adds no pending change or History line and blocks no signature or issue. D4880, D1625.
 
 #### SIGN-1. A sign appears, clears and survives publication
 
@@ -626,7 +626,7 @@ Reload and sign back in. B remains MIDDLE, REVIEW, LUNCH. Original still shows B
 
 ### The five sizing lines
 
-1. **Type — FULL, high risk. G, D, A, C and H.** Saved plans, publication, signatures, Undo, shared calculations, real drags, independently drawn marks and different roles. E also applies if the sign is approved.
+1. **Type — FULL, high risk. G, D, A, C and H.** Saved plans, publication, signatures, Undo, shared calculations, real drags, independently drawn marks and different roles. E also applies, for the sign (D4881).
 2. **What only the walk can find.** A lost last keystroke, the wrong row carried, a hidden meeting, a wrong flash or ring, a control that cannot be reached, a false name after changing people, a plan that differs after reopening, or a disagreement between the working, issued and printed day.
 3. **What the ledger says.** The December pending handover found 19 faults across 45 scenarios. Its later release took 86 and 61 minutes for two walkers. The 28 December shared-input walk took four walkers 34–43 minutes each for 56 scenarios. The next shared-input walk took four walkers 47 minutes for 42 rows and found three faults in passing notes. The 30 December changes-list walk took 69 minutes for eleven rows and a plain-user round. Allow more per joined case here for signatures, multiple people and repeated saved comparisons.
 4. **Chosen walk.** Four fresh Opus 5.6, high thinking, one frozen build, separate saved worlds, blind to one another. W1 signs off. The host does the exact appearance checks on his PC. Three unaided Ground tasks come before any explanation.
@@ -643,15 +643,13 @@ A press below means a meaningful operation to check. A completed form, a drag, a
 | W3 | 3-1 to 3-11, including the replacement above. Attribution across plans, inputs, OIL, postings, loading and three-plan returns. Ten-minute hunt. | 11 | 155–195 | 85–100 |
 | W4, first part | 4-1 to 4-8. Returns, arrivals, two hands, two plans, sorts and changed kinds. | 8 | 75–90 | 45–55 |
 | W4, second part | 4-9 to 4-16. Calendar, shared inputs, Common Programme, typing, touch, loads and amendments. | 8 | 100–125 | 55–65 |
-| W4, optional | SIGN-1 to SIGN-3. Both sizes and sideways. | 3 | 30–40 | 15–20 |
+| W4, the sign | SIGN-1 to SIGN-3. Both sizes and sideways. | 3 | 30–40 | 15–20 |
 | W4, first of all | Three unaided Ground tasks. | 3 | 20–35 | 10–15 |
 | Host, PC | PC-1 to PC-6. Appearance, fit, wrapping, actual output and any touch route the cloud could not deliver. | 6 | 40–60 | 20–30 |
 
-**Total without SIGN:** 51 numbered walker cases, three additional unaided tasks and six host cases. About **840–1,055 meaningful operations**.
+**Total:** 54 numbered walker cases, three additional unaided tasks and six host cases. About **870–1,095 meaningful operations**.
 
-**With SIGN:** 54 numbered walker cases, three additional unaided tasks and six host cases. About **870–1,095 meaningful operations**.
-
-**Elapsed time:** allow **110–135 minutes** without SIGN, **125–155 minutes** with it, plus roughly 5–10 minutes to start. These figures assume the starting days are ready. They exclude fixes, repeated walks and time spent waiting for the owner's drawing decision.
+**Elapsed time:** allow **125–155 minutes**, plus roughly 5–10 minutes to start. These figures assume the starting days are ready. They exclude fixes and repeated walks.
 
 All four walkers can start together. W4 does the unaided round first, then its two parts separately. No fifth walker. The host's appearance pass can run alongside them. If the cloud cannot start, use the permitted PC fallback and report the revised time.
 
@@ -682,10 +680,10 @@ Keep their first explanation before helping. Capture each wrong turn. Have them 
 ### Coverage before dispatch
 
 - Keep the existing roll-call and the 69-lesson check. Add Ground order, ring, return, sort, plan preview, issued face and History to the relevant rows. Give W4 the lessons on real gestures, passing feedback, pinned controls, focus, saved results, changed input kinds and a second press inside a mark's lifetime.
-- Exercise Ground addition, editing, acceptance, dragging, both sorts, the changes window and the issued face at both widths across the four assignments. Use a short phone, sideways phone and 700-pixel-high laptop for fit. If SIGN proceeds, also check the narrowest desktop just above the phone layout and a middle width.
+- Exercise Ground addition, editing, acceptance, dragging, both sorts, the changes window and the issued face at both widths across the four assignments. Use a short phone, sideways phone and 700-pixel-high laptop for fit. For SIGN, also check the narrowest desktop just above the phone layout and a middle width.
 - The host first proves each starting route on the frozen build. Check the actual control wording, the permission for R to file for somebody else, where the plan look opens, and the weekly dates. Check the saved order before relying on a starting copy.
 - Keep W1's crowded weekend and adjacent days. Compare the signed and issued content, including after Undo of publication. Keep the older-build saved-data comparison and reset route.
-- The host checks the approved mark and bubble drawings at both sizes. If SIGN is approved, add its drawing and measured parts before walking it. Name any drawing with no corresponding measurement record.
+- The host checks the approved mark and bubble drawings at both sizes. For SIGN, add its drawing and measured parts before walking it. Name any drawing with no corresponding measurement record.
 - Use the existing route guide after the unaided round. No new user task needs a new route solely because a line now stays still.
 - Clear each walker's complete order independently before starting. The host checks this plan against the rulings, examines the deciding pictures and reproduces each finding. W1 alone signs off once the combined evidence is complete.
 
@@ -700,7 +698,7 @@ These are the checks to verify on the final build before counting their coverage
 | Every parked sheet after each input change | **Plan sheets** and **Plan inputs**. A pick, copy, removal and reversal preserve the right input and each sheet's order. | Saved records and simulated controls. The walk checks visible previews, picks and the reloaded result. |
 | Identical wording, exact ties and competing histories | **Who did it — lines alike**, **Order who**, and **Ground order names**. Preserve each known maker. Use “earlier” only when the record cannot tell. | Prepared records and comparisons. Confirm each named case exists on the final build. |
 | Exact ring expiry and repeated expiry | **Ground order**. Check the same row a second time, the old expiry firing, and another row arriving meanwhile. | Controlled clock. The walk checks what the person sees. |
-| Sign's repeated combinations, if approved | **Ground times out of order**. Timed inversion, equality, missing time, Undo, editable faces, exclusion from counts and signatures. | Simulated rendering. The walk checks actual fit, appearance and neighbouring presses. |
+| Sign's repeated combinations | **Ground times out of order**. Timed inversion, equality, missing time, Undo, the Board alone, exclusion from counts and signatures. | Simulated rendering. The walk checks actual fit, appearance and neighbouring presses. |
 
 Exact simultaneous creation, damaged records, cancelled browser gestures, two fingers, and a redraw during a carry need their own named checks if claimed. Where the host cannot identify one, mark the claim uncovered. Do not substitute an invented control.
 
@@ -740,7 +738,7 @@ Exact simultaneous creation, damaged records, cancelled browser gestures, two fi
 | Astra 11 | 4-12. Retained Common's filing order and A's actual Ground sort. B keeps the earlier place. |
 | Astra 12 | 4-15. A load and a pick give no ring. Kept both confirmation answers and three Undo steps. |
 | Astra 13 | SIGN-2. Combined with the phone appearance check. Kept both sides of publication. |
-| Astra 14 | SIGN-3. Equal starts never raise the proposed sign. Missing starts still need the owner's decision on its appearance. |
+| Astra 14 | SIGN-3. Equal starts never raise the proposed sign. Missing starts never raise it (D4881). |
 | Both plain-user lists | Three joined tasks. The third has two endings. Every distinct misunderstanding has a prompt or observation. |
 | Older 4-1, 4-4, 4-5, 4-8, 4-9 | Replaced automatic time movement and preserved same-start drags after sorting. Both contradict D4880. Their remaining dangers are in 4-4 to 4-7, 4-11, 4-13 and 4-14. |
 | Older 4-6 and 4-7 | Retained the order-only amendments, withdrawal, issued copies and actual print in 4-16. |
@@ -772,7 +770,7 @@ DRILL was filed first for 10:00. A scheduler rejects it. SAFETY is filed for 10:
 
 **Recommend A.** The earlier filing keeps its place among meetings of the same time. Auto sort then leaves the pair alone.
 
-### 2. The proposed amber sign
+### 2. The amber sign — ANSWERED 31 Dec 26 (D4881)
 
 A meeting at the foot of Friday changes from 11:00 to 07:00.
 
@@ -781,7 +779,7 @@ A meeting at the foot of Friday changes from 11:00 to 07:00.
 
 **Recommend A**, with the proposed drawing and real phone and PC pictures. A blank start gives no time to compare. A visible cancelled line can still make the list read out of sequence. Keep the sign out of the issued schedule, signatures, History and pending count.
 
-The owner has already chosen a sign. Its appearance and treatment of these two cases remain for him.
+**Answered:** the Auto sort button itself turns amber, on the Board alone; a blank start never brings it up. The choices above are the old proposal. That a cancelled line counts is the agent's reading, to be told him.
 
 ### 3. A meeting comes from Common to Ground
 
