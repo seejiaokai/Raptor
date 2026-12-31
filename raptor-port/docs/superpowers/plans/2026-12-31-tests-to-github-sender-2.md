@@ -2,7 +2,7 @@
 
 Files it changes: `raptor-port/scripts/ci/tests-send.mjs`, `raptor-port/scripts/ci/tests-send.test.mjs`, `raptor-port/scripts/pc-door.mjs`, `raptor-port/scripts/pc-door.test.mjs`, `raptor-port/docs/shipping-steps.md`, `raptor-port/docs/codex-guide.md`, `raptor-port/docs/file-map.md`
 
-(A fresh Astra's design of 31 Dec 26, word for word but for this line and the one above it. It replaces what `2026-12-31-tests-to-github-sender.md` says of the same functions; the rest of that page stands. How a fresh Opus judged it: `../briefs/2026-12-31-tests-to-github-checkers-list-2.md`.)
+(A fresh Astra's design of 31 Dec 26, as Astra itself amended it the same day on the evidence of its trial, word for word but for this line and the one above it. It replaces what `2026-12-31-tests-to-github-sender.md` says of the same functions; the rest of that page stands. How a fresh Opus judged it: `../briefs/2026-12-31-tests-to-github-checkers-list-2.md`.)
 
 **Design only. No build, file changes or push.** Independent Astra assignment for chat 682.
 
@@ -175,13 +175,14 @@ In `tests-send.mjs` add `statSync` to the filesystem import and `gitAnswer, safe
 The identity check uses the volume and file number reported by the filesystem, with full integer precision. A directory's modification time is deliberately excluded because creating ordinary files changes it.
 
 ```js
-function watchFolder(top, home, gitDir) {
-  const paths = [...new Set([
-    top, join(top, 'raptor-port'), join(top, 'raptor-port', 'src'),
-    join(top, '.git'), home, gitDir, join(home, 'config')
-  ])]
+function watchFolder(top, home, gitDir, copy = false) {
+  const repository = [...new Set([top, join(top, '.git'), home, gitDir])]
+  const source = [join(top, 'raptor-port'), join(top, 'raptor-port', 'src')]
+  // Other worktrees and Git's own filters write the host's shared config.
+  // Only the separate copy's config establishes whose copy it is.
+  if (copy) source.push(join(home, 'config'))
 
-  function read() {
+  function read(paths) {
     return paths.map(p => {
       const s = statSync(p, { bigint: true, throwIfNoEntry: false })
       if (!s) return null
@@ -194,19 +195,19 @@ function watchFolder(top, home, gitDir) {
     })
   }
 
-  const before = JSON.stringify(read())
-  return () => {
+  const repoBefore = JSON.stringify(read(repository))
+  const sourceBefore = JSON.stringify(read(source))
+  return (scope = 'all') => {
     try {
-      if (JSON.stringify(read()) === before) return
+      if (JSON.stringify(read(repository)) === repoBefore &&
+          (scope === 'repository' ||
+           JSON.stringify(read(source)) === sourceBefore)) return
     } catch { /* no longer possible to establish the same identity */ }
     throw Error(`the folder or its git changed while it was read: ${top}. Send again`)
   }
 }
 
-function projectAbove(cwd) {
-  if (cwd == null) return null
-  let at = realPlace(cwd)
-  if (!at) throw Error('cannot find the real folder the command was typed in')
+function projectAbove(at) {
   for (;;) {
     const src = statSync(join(at, 'raptor-port', 'src'),
       { throwIfNoEntry: false })
@@ -233,8 +234,10 @@ export function typedIn(run, cwd, from, accept) {
 
 export function whose(run, cwd, from) {
   const env = gitEnv()
-  const of = folder => folderOf(folder, run, env, watchFolder)
-  const own = of(null)
+  const own = folderOf(null, run, env, watchFolder)
+  const of = folder => folderOf(folder, run, env,
+    (top, home, gitDir) =>
+      watchFolder(top, home, gitDir, !same(home, own.home)))
   if (!own.top) throw Error('git cannot say whose checkout this is' +
     (own.why ? `: ${own.why}` : ''))
 
@@ -247,7 +250,7 @@ export function whose(run, cwd, from) {
       `a helper's copy is sent by its chat's checkout, with --copy` }
 
   if (own.host && !own.sends()) {
-    const host = of(own.host)
+    const host = folderOf(own.host, run, env, watchFolder)
     if (!ours(host)) {
       const can = itsOwn(host) && host.sends()
       const printable = can && safePlace(host.top) && safePlace(own.top)
@@ -257,7 +260,9 @@ export function whose(run, cwd, from) {
         ? `node "${slashed(host.top)}/${SENDER}" with your --chat and ` +
           `--files, and ${correction(own.top, own.commit)}` +
           (from ? ', in place of the --copy and --commit typed' : '')
-        : 'Ask your chat for the line. The checkout must be available ' +
+        : `The copy is ${own.top}. Its settings name ` +
+          `${host.top ?? own.host} as its chat's checkout. ` +
+          'Ask your chat for the line. The checkout must be available ' +
           'and the folder names quoted for your shell'
       return { no: `this sender stands in a helper's copy, which sends ` +
         `for no folder, its own or another: its chat's checkout sends for it. ` +
@@ -265,8 +270,31 @@ export function whose(run, cwd, from) {
     }
   }
 
-  const at = projectAbove(cwd)
-  const typed = at && of(at)
+  let typed
+  if (cwd != null) {
+    const real = realPlace(cwd)
+    if (!real) throw Error('cannot find the real folder the command was typed in')
+
+    // A shortcut may lead into a copy or out of one. For the spelling,
+    // climb from the parent of its first shortcut, before following it.
+    const written = resolve(cwd)
+    let outside = written
+    for (let p = written; dirname(p) !== p; p = dirname(p)) {
+      if (lstatSync(p).isSymbolicLink()) outside = dirname(p)
+    }
+
+    const roots = new Set([projectAbove(real), projectAbove(outside)])
+    for (const root of roots) {
+      if (!root) continue
+      const f = of(root)
+      if (!f.at) throw Error('the folder the command was typed in has moved')
+      if (ours(f)) continue
+      if (typed && !same(typed.at, f.at))
+        return { no: `the shortcut crosses two different copies, ` +
+          `${typed.at} and ${f.at}. Start in the intended copy directly` }
+      typed = f
+    }
+  }
   const named = from && realPlace(from.copy)
   const copy = from
     ? named && typed?.at && same(named, typed.at)
@@ -421,7 +449,7 @@ function checkoutSnapshot(run, own, files, id, ms, place) {
       ...opts, env: { ...ITS, GIT_INDEX_FILE: index, ...opts.env }
     })
     if (r.status !== 0) throw Error(
-      `git ${args[0]} failed: ${(r.stderr || '').trim().split('\n').at(-1)}`)
+      `git ${args.find(a => !/^-c$|=/.test(a))} failed: ${(r.stderr || '').trim().split('\n').at(-1)}`)
     return r.stdout
   }
   const real = args => {
@@ -539,7 +567,9 @@ Keep the existing catch. Add `place` as the final parameter of `send`. Replace i
   if (place) {
     const original = run
     run = (cmd, args, opts = {}) => {
-      place.own.check()
+      // After capture the source may be edited or moved. Only the
+      // repository executing this operation still has to be the same.
+      place.own.check('repository')
       return original(cmd, args, { ...opts, cwd: place.own.top })
     }
   }
@@ -579,7 +609,7 @@ Retain the existing two ways back, record and final verdict immediately afterwar
 
 ## 3. Nearby cases and tests
 
-**PROVED** identifies existing evidence or coverage. **SUSPECTED** identifies the proposed result pending execution. R4–R7 refer to the existing test titles. N1–N8 are additions below.
+**PROVED** identifies existing evidence or coverage. **SUSPECTED** identifies the proposed result pending execution. R4–R7 refer to the existing test titles. N1–N15 are additions below. The amended N2 retry test is N12.
 
 | Case | Expected result — SUSPECTED | Test or evidence — PROVED where existing |
 |---|---|---|
@@ -604,6 +634,23 @@ Retain the existing two ways back, record and final verdict immediately afterwar
 | Reused runner, earlier decision obsolete | Fresh decision | N8 |
 | Failure removing index or temporary folder | Preserve verdict, record and attribution | N8 |
 | Network calls inherit unrelated Git location | No inherited location | R7 «it holds today», N8 |
+| Shared settings change during capture or testing | Keep result, cancellation and deletion | N9, standing tracked non-code test |
+| Later calls lose checkout binding | Detect wrong or absent working directory | N9 |
+| Git unavailable during booking | Group runs exclusively here | N10 |
+| Check after the branch list removed | Detect any subsequent Git call | N2 |
+| Last identity check removed | Detect replacement after writing the tree | N11 |
+| Repository remade inside existing copy | Refuse | N11 |
+| Only the copy's Git replaced | Refuse | N11 |
+| Linked worktree's Git pointer replaced | Refuse | N11 |
+| Ordinary note or commit during capture | Accept | N11 |
+| Check before retry removed | Detect the misleading local command | N12 |
+| Either Git-answer check removed | Require an explicit unanswered-Git error | N13 |
+| Shortcut out of a copy or between copies | Refuse ambiguous or unnamed send | N14 |
+| Unsafe host or copy | Name both without a command | N3, N14 |
+| Checkout's explicit code names removed from final look | Require the directory-specific refusal | N15 |
+| Missing decision in main | Stop before capture with its own explanation | N15 |
+| Git failure with preceding options | Name the actual Git command | N15 |
+| Host source changes after capture | Preserve result and cleanup | N9 |
 
 No existing expectation needs reversing. Keep the ineffective R6 clean-up test and supplement it with a failure that actually throws.
 
@@ -631,7 +678,9 @@ test('N2: replacing a copy with identical settings, or rewriting them', t => {
     const b = second(r, 'same-settings')
     writeFileSync(join(b, RP + A), 'other work')
     let changed = false
+    const later = []
     const run = (cmd, args, opts) => {
+      if (changed) later.push(args.join(' '))
       const x = r.run(cmd, args, opts)
       if (!changed && args.includes('ls-remote')) {
         changed = true
@@ -651,14 +700,20 @@ test('N2: replacing a copy with identical settings, or rewriting them', t => {
       e => !(e instanceof Wrong) &&
         /folder or its git changed/.test(e.message))
     assert.ok(changed)
+    assert.deepEqual(later, [], 'stop immediately after the branch list')
   }
 })
 
-test('N2: a replacement suppresses the way back as well', async t => {
+test('N12: replacement suppresses the ordinary way back', async t => {
   const r = copied(t), b = second(r, 'same'), said = []
   const was = process.cwd()
-  let moved = false
+  let moved = false, network = 0
   const run = (cmd, args, opts) => {
+    if (cmd === 'gh' || args.includes('push') ||
+        args.includes('refs/heads/tests/*')) {
+      network++
+      return { status: 1, stdout: '', stderr: 'simulated' }
+    }
     const x = r.run(cmd, args, opts)
     if (!moved && args.includes('ls-remote')) {
       moved = true
@@ -670,11 +725,13 @@ test('N2: a replacement suppresses the way back as well', async t => {
   try {
     process.chdir(r.dir)
     assert.equal(await main(['--chat', '9', '--files', A,
-      '--copy', r.copy, '--commit', r.commit, '--dry-run'],
+      '--copy', r.copy, '--commit', r.commit],
       { run, log: s => said.push(s), times: () => ({}), note() {} }), 4)
   } finally { process.chdir(was) }
   assert.ok(moved)
+  assert.equal(network, 0)
   assert.match(said.at(-1), /^NO RESULT: .*folder or its git changed/)
+  assert.match(said.join('\n'), /Neither a pass nor a failed test/)
   assert.doesNotMatch(said.join('\n'), /SNAPSHOT TAKEN|npx vitest/)
 })
 
@@ -694,6 +751,11 @@ test('N3: both corrections use actual folders and safe words', t => {
     for (const s of [typedIn(r.run, odd), typedIn(inFolder(odd), odd)]) {
       assert.ok(s)
       assert.doesNotMatch(s, /node "|--copy "/)
+      assert.ok(s.replaceAll('\\', '/').includes(odd.replaceAll('\\', '/')))
+    }
+    {
+      const s = typedIn(inFolder(odd), odd)
+      assert.ok(s.replaceAll('\\', '/').includes(r.dir.replaceAll('\\', '/')))
     }
   }
 })
@@ -830,9 +892,248 @@ test('N8: listing, push, API and deletion lose inherited Git locations',
   })
 ```
 
+Append these further tests to `tests-send.test.mjs`. All network replies are simulated or use the existing fixture's local bare repository.
+
+```js
+test('N9: another worktree changing settings cannot interrupt a send',
+  async t => {
+    for (const timeout of [false, true]) {
+      const r = repo(t), tree = join(r.base, 'tree')
+      r.git('worktree', 'add', '-q', '--detach', tree)
+      const branch = n => r.git('-C', tree, 'checkout', '-q',
+        '--track', '-b', n, 'origin/main')
+      let sent, made = false, tested = false
+      const later = []
+      const w = world({
+        finish: timeout ? Infinity : 3,
+        runs: m => [{ ...m, head_sha: sent }]
+      })
+      const { typedIn: _t, snapshot: _s, ...deps } = w.deps
+      deps.run = (cmd, args, o = {}) => {
+        if (cmd === 'gh' || args.includes('push') ||
+            args.includes('ls-remote')) {
+          later.push([cmd, args.join(' '), o.cwd])
+          if (cmd === 'gh' && /runs\/9\/jobs/.test(args.join(' ')) &&
+              !tested) {
+            tested = true
+            branch('during')
+            if (timeout)
+              renameSync(join(r.dir, RP, 'src'), join(r.base, 'held'))
+          }
+          return w.deps.run(cmd, args, o)
+        }
+        if (args.includes('write-tree') && !made) {
+          made = true
+          branch('making')
+        }
+        const x = r.run(cmd, args, o)
+        if (args.includes('commit-tree')) sent = x.stdout.trim()
+        return x
+      }
+      const was = process.cwd()
+      try {
+        process.chdir(r.dir)
+        assert.equal(await main(['--chat', '9', '--files', `${A} ${B}`],
+          deps), timeout ? 4 : 0, w.said.join('\n'))
+      } finally { process.chdir(was) }
+      assert.ok(made && tested)
+      assert.equal(w.did(DELETE).length, 1)
+      assert.equal(w.did(/^gh run cancel/).length, timeout ? 1 : 0)
+      assert.equal(w.noted[0].left, 'yes')
+      assert.ok(later.length >= 4)
+      for (const [cmd, args, cwd] of later) {
+        assert.ok(cwd, `${cmd} ${args}`)
+        assert.equal(resolve(cwd).toLowerCase(),
+          resolve(r.dir).toLowerCase(), args)
+      }
+    }
+  })
+
+test('N11: identity survives ordinary work and detects replacements', t => {
+  for (const mode of ['late', 'contents', 'git', 'note', 'commit']) {
+    const r = copied(t), b = second(r, 'second')
+    const word = mode === 'late' ? 'write-tree' : 'ls-remote'
+    let did = false
+    const run = (cmd, args, o) => {
+      const x = r.run(cmd, args, o)
+      if (!did && args.includes(word)) {
+        did = true
+        const old = join(r.base, 'old')
+        if (mode === 'late') {
+          renameSync(r.copy, old)
+          renameSync(b, r.copy)
+        } else if (mode === 'contents' || mode === 'git') {
+          mkdirSync(old)
+          for (const p of mode === 'git' ? ['.git'] : readdirSync(b)) {
+            renameSync(join(r.copy, p), join(old, p))
+            renameSync(join(b, p), join(r.copy, p))
+          }
+        } else {
+          r.own('memo.md', 'ordinary note')
+          if (mode === 'commit') {
+            r.git('-C', r.copy, 'add', 'memo.md')
+            r.git('-C', r.copy, '-c', 'user.name=t',
+              '-c', 'user.email=t@t', 'commit', '-qm', 'note')
+          }
+        }
+      }
+      return x
+    }
+    const take = () => snapshot(run, r.own_, [A], sendId('9', NOW),
+      NOW, { copy: r.copy, commit: r.commit })
+    if (mode === 'note' || mode === 'commit') {
+      const s = take()
+      assert.deepEqual(s.changed, [])
+      assert.ok(s.left.includes('memo.md'))
+    } else {
+      assert.throws(take, e => !(e instanceof Wrong) &&
+        /folder or its git changed/.test(e.message), mode)
+    }
+    assert.ok(did, mode)
+  }
+})
+
+test('N11: a worktree pointer is distinct from its Git directory', t => {
+  const r = repo(t), tree = join(r.base, 'tree')
+  r.git('worktree', 'add', '-q', '--detach', tree)
+  const pointer = join(tree, '.git'), raw = inFolder(tree)
+  let changed = false
+  const run = (cmd, args, opts) => {
+    const x = raw(cmd, args, opts)
+    if (!changed && args.includes('write-tree')) {
+      const bytes = readFileSync(pointer)
+      renameSync(pointer, join(r.base, 'old-pointer'))
+      writeFileSync(pointer, bytes)
+      changed = true
+    }
+    return x
+  }
+  assert.throws(() => snapshot(run, r.own, [A], sendId('9', NOW), NOW),
+    e => !(e instanceof Wrong) && /folder or its git changed/.test(e.message))
+  assert.ok(changed)
+})
+
+test('N13: both Git answer checks recognise silence independently', t => {
+  const r = copied(t)
+  r.own(RP + 'src/new.ts', 'new')
+  for (const word of ['--get-regexp', 'core.excludesFile']) {
+    for (const failure of [
+      { status: null, stdout: '', stderr: '' },
+      { status: 0, stdout: '', stderr: '', error: Error('interrupted') }
+    ]) {
+      let asked = false
+      const run = (cmd, args, opts) => {
+        if (args.includes(word)) {
+          asked = true
+          return failure
+        }
+        return r.run(cmd, args, opts)
+      }
+      assert.throws(() => snapshot(run, r.own_, [A], sendId('9', NOW),
+        NOW, { copy: r.copy, commit: r.commit }),
+        e => !(e instanceof Wrong) && /git did not answer/.test(e.message))
+      assert.ok(asked, word)
+    }
+  }
+})
+
+test('N14: a shortcut out of a copy retains its original ancestry', t => {
+  const r = copied(t), b = second(r, 'b')
+  const link = join(r.copy, 'probe')
+  for (const target of [r.base, r.dir, b]) {
+    symlinkSync(target, link, 'junction')
+    try {
+      assert.ok(typedIn(r.run, link), target)
+      assert.ok(typedIn(r.run, link, { copy: b, commit: r.commit }), target)
+      if (target === b)
+        assert.match(typedIn(r.run, link,
+          { copy: r.copy, commit: r.commit }), /two different copies/)
+    } finally { rmSync(link) }
+  }
+})
+
+test('N14: an unsafe host is named without a command', t => {
+  const r = copied(t), host = join(r.base, 'host$old')
+  renameSync(r.dir, host)
+  assert.equal(spawnSync('git', ['config', 'raptor.host', host],
+    { cwd: r.copy }).status, 0)
+  const s = typedIn(inFolder(r.copy), r.copy)
+  assert.doesNotMatch(s, /node "|--copy "/)
+  for (const p of [host, r.copy])
+    assert.ok(s.replaceAll('\\', '/').includes(p.replaceAll('\\', '/')))
+})
+
+test('N15: the checkout checks the chosen name before its children', t => {
+  const r = repo(t), name = RP + 'src/new.ts', file = join(r.dir, name)
+  r.put(name, 'chosen')
+  let changed = false
+  const run = (cmd, args, opts) => {
+    if (args.includes('--pathspec-from-file=-') && !changed) {
+      changed = true
+      rmSync(file)
+      mkdirSync(file)
+      writeFileSync(join(file, 'child.ts'), 'new')
+    }
+    return r.run(cmd, args, opts)
+  }
+  assert.throws(() => snapshot(run, r.own, [A], sendId('9', NOW), NOW),
+    e => e instanceof Wrong && /src\/new\.ts is a folder here/.test(e.message))
+  assert.ok(changed)
+})
+
+test('N15: missing decision stops before a real snapshot', async () => {
+  const w = world()
+  delete w.deps.snapshot
+  assert.equal(await w.go('--dry-run'), 4)
+  assert.match(w.said.at(-1), /could not establish whose folder this is/)
+  assert.doesNotMatch(w.said.join('\n'), /SNAPSHOT TAKEN|npx vitest/)
+})
+
+test('N15: Git failure names the command after its settings', t => {
+  const r = repo(t)
+  r.put(RP + A, 'changed')
+  let reached = false
+  const run = (cmd, args, opts) => {
+    if (args[0] === '-c' && args.includes('-m') &&
+        args.includes('ls-files')) {
+      reached = true
+      return { status: 1, stderr: 'failed look', stdout: '' }
+    }
+    return r.run(cmd, args, opts)
+  }
+  assert.throws(() => snapshot(run, r.own, [A], sendId('9', NOW), NOW),
+    /git ls-files failed: failed look/)
+  assert.ok(reached)
+})
+```
+
 Append to `pc-door.test.mjs`.
 
 ```js
+test('N10: Git unavailable means an exclusive local group', async t => {
+  const root = checkout(t), { lock } = pcWorld(t)
+  const project = units(three, { config: { root } })
+  const files = three.map(f => join(root, f))
+  assert.ok(doorway.unitTarget({ root, files }))
+  const keys = Object.keys(process.env).filter(k => /^path$/i.test(k))
+  const saved = keys.map(k => process.env[k])
+  let done
+  try {
+    const empty = folder(t)
+    for (const k of keys) process.env[k] = empty
+    assert.equal(doorway.unitTarget({ root, files }), null)
+    assert.deepEqual(door('unit files', { tested: root, files: three }),
+      { run: true, why: 'copy' })
+    done = await setupUnits(project, createPC({ ...quiet }))
+    assert.match(fs.readFileSync(join(lock, 'owner.txt'), 'utf8'),
+      /^why: no-route$/m)
+  } finally {
+    keys.forEach((k, i) => { process.env[k] = saved[i] })
+    await done?.()
+  }
+  assert.equal(fs.existsSync(lock), false)
+})
+
 test('N5: the booking itself still refuses a group with inherited Git location',
   async t => {
     const cwd = checkout(t)
@@ -874,7 +1175,10 @@ test('N5: a host shortcut is printed as the real checkout', t => {
 
 - This is a check against mistakes. It does not provide a filesystem lock, defend against deliberate coordinated replacements, or establish that an ordinary file's contents are suitable for publication.
 - The filesystem must provide usable file numbers. Otherwise preparation stops with NO RESULT. The cost of checking them on this PC has not been measured.
-- A change to the folder or its Git settings during preparation can require a retry. After a successful snapshot, disappearance of the copy suppresses the local retry command without changing the test verdict.
+- Replacing the selected folder, its Git repository or the copy's own settings during preparation can require a retry. Another chat changing shared Git settings does not invalidate the send. A note saved or commit made in the copy does not by itself invalidate it.
+- After capture the source may change. A missing or replaced source suppresses the local retry instruction. Later GitHub operations remain bound to the original checkout and its physical repository. If that repository itself disappears or is replaced, the result or removal of the public branch may still be lost. Leave the checkout and its Git repository in place until the send ends.
+- A shortcut leading into or out of a copy is checked from both directions where the operating system supplies the original spelling. Two different copies require starting again directly in the intended one. A shell that has already discarded the shortcut's spelling leaves only the real destination to examine.
+- If Git cannot answer while tests are being booked, the test program cannot establish whose files they are. A group runs here with the PC to itself, which can delay another chat. A single slow file can also remain here. No send command is offered. During preparation of an actual send, unanswered Git questions instead give NO RESULT.
 - An already committed file may still have a second name. The existing R4 test expressly requires that distinction.
 - The supplied Git settings, local configuration and recorded copy origin remain trusted. The existing instruction to leave the folder unchanged until the snapshot is taken remains necessary.
 
