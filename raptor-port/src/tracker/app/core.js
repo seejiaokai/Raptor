@@ -6170,7 +6170,7 @@ async function addPicked(pid, startDay) {
 export async function removeStudent(v) {
   if (rosterHeld) { await uiAlert(HELD_MSG); return; }
   const c = course, syl = curSylId(), his = pressedBy();
-  if (!await uiConfirm('Remove ' + fullName(v) + ' from ' + curSylName() + '?\n\nTheir marks, dates, pace and lull periods on this syllabus are deleted.')) return;
+  if (!await uiConfirm('Remove ' + fullName(v) + ' from ' + curSylName() + '?\n\nTheir marks and dates on this syllabus are deleted. Their pace and lull periods are deleted too, unless ' + nameOf(v) + ' is also on another syllabus of this course. This cannot be undone.')) return;
   await onChain(() => {
     if (!his()) return undefined;
     if (c !== course || syl !== curSylId()) { trkRefused(); return undefined; }
@@ -8068,7 +8068,10 @@ async function bringFileIn(parsed, norm, ended, ticket) {
   const what = [done.length ? 'brought in ' + done.join(', ') : null, people ? 'students & marks restored' : null, flexIn === 'restored' ? 'flex settings restored' : null].filter(Boolean).join(' · ');
   if (what) setSaveStatus(what, 'ok');
   const skip = (leftOut.length ? '\n\nNot brought in, deleted since the backup was made: ' + leftOut.join(', ') + '.' : '')
-    + (skipped.length ? '\n\nSkipped, left as they are here: ' + skipped.join(', ') + '.' : '')
+    /* with the students in, a skipped chart is not left as it is: whoever the file lists on it has the file's marks there now */
+    + (skipped.length ? (people
+      ? '\n\nSkipped: ' + skipped.join(', ') + (skipped.length === 1 ? '. The chart itself is unchanged, but any student the file lists on it' : '. The charts themselves are unchanged, but any student the file lists on one of them') + ' now has the file’s marks there.'
+      : '\n\nSkipped, left as they are here: ' + skipped.join(', ') + '.') : '')
     /* Restore and Reorder by their words alone, as the course delete's question (D1860) */
     + (keptDeleted.length ? '\n\nDeleted, as in the backup: ' + keptDeleted.join(', ') + ' (Restore in Reorder brings ' + (keptDeleted.length === 1 ? 'it' : 'them') + ' back).' : '')
     + (flexIn === 'refused' ? '\n\nFlex settings not brought in: only an admin can change them.' : '')

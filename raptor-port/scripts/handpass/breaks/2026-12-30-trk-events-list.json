@@ -1777,5 +1777,7 @@
   "tests": [
    "src/tracker/trk-who.test.tsx"
   ]
- }
+ },
+ {"n":182,"name":"a skipped chart said to be left as it is, its students brought in","file":"src/tracker/app/core.js","find":"(skipped.length ? (people\n","put":"(skipped.length ? (false\n","tests":["src/tracker/trk-import-who.test.tsx"]},
+ {"n":183,"name":"Remove's question silent on the pace that stays","file":"src/tracker/app/core.js","find":"' is also on another syllabus of this course. This cannot be undone.'","put":"''","tests":["src/tracker/trk-import-who.test.tsx"]}
 ]

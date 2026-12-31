@@ -202,3 +202,25 @@ it('D4611 the question says the day the file was made; a man on two charts, dele
 it('D4611 a file with no date: the question says nothing of one', async () => {
   await course(); await pick(A); const f = await file(); f.savedAt = null; expect((await bring(f))[0]).toMatch(/^This file also contains students and marks\.\n\nBring them in too\? /)
 }, 30_000)
+
+/* THE REPORT SAYS WHAT CAME IN ON A SKIPPED CHART (walker B's find 1, 1 Jan 27): "Skipped, left as they are here" stood over a
+   chart whose students had just taken the file's marks. */
+const whole = async (ids: string[]) => ({ ...(await file()), ...F.buildFile({ savedAt: '2026-12-31T00:00:00Z', charts: await C.collectCharts(ids), students: await C.collectStudents() }) })
+const skipAll = (f: any, people: boolean) => { (window as any).__pickOpenForTests = async () => ({ name: 'b.json', text: JSON.stringify(f) }); return job(() => C.importClick(), m => (/already exists/.test(m) ? false : /also contains students/.test(m) ? people : true)).finally(() => { delete (window as any).__pickOpenForTests }) }
+it('W01 a chart skipped, its students brought in: the report says the chart is unchanged and the file\'s marks came in; without the students it is left as it is', async () => {
+  await course(); const y = C.curSylId() as string, z = charts().find(x => x !== y)!; await pick(A); await grade(his(A), 'dco'); const nm = C.curSylName(), one = await whole([y]), two = await whole([y, z]); await go(y)
+  await grade(his(A), 'marg')
+  let said = await skipAll(one, false); expect(said.at(-1)).toBe('Nothing was brought in.\n\nSkipped, left as they are here: ' + nm + '.'); expect(has(A), 'his mark here').toBe('marg')
+  said = await skipAll(one, true); expect(has(A), 'the file\'s mark, as the question said').toBe('dco')
+  expect(said.at(-1)).toBe('Students & marks restored.\n\nIt is saved.\n\nSkipped: ' + nm + '. The chart itself is unchanged, but any student the file lists on it now has the file’s marks there.')
+  said = await skipAll(two, true); expect(said.at(-1)).toMatch(/\n\nSkipped: [^,.]+, [^,.]+\. The charts themselves are unchanged, but any student the file lists on one of them now has the file’s marks there\.$/)
+})
+/* THE QUESTION BEFORE A STUDENT GOES SAYS WHAT GOES (walker B's find 3, 1 Jan 27): pace and lull periods are the course's, and
+   stay while he is on another chart of it. */
+it('W02 Remove\'s question: his marks and dates on this syllabus go, his pace and lull periods only with the last syllabus of the course; and so it is', async () => {
+  const c = await course(), y = C.curSylId() as string, z = charts().find(x => x !== y)!; await pick(A); await go(z); await pick(A); const id = his(A), paceKey = `v3:${c}:pace:${id}`
+  expect(await C.storedRecordForTests(paceKey), 'the premise: a pace is stored').toBeTruthy()
+  const said = await off(A); expect(said[0]).toBe('Remove RAVEN from ' + C.curSylName() + '?\n\nTheir marks and dates on this syllabus are deleted. Their pace and lull periods are deleted too, unless RAVEN is also on another syllabus of this course. This cannot be undone.')
+  expect(await C.storedRecordForTests(paceKey), 'on the other chart still: kept').toBeTruthy()
+  await go(y); await off(A); expect(await C.storedRecordForTests(paceKey), 'off the last one: gone').toBeFalsy()
+})
