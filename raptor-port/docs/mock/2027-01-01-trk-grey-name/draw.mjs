@@ -50,7 +50,7 @@ const draw = (s, way, mark) => s.page.evaluate(([way, css, mark]) => {
   svg.querySelectorAll('.mk').forEach(e => e.remove())
   if (mark) for (const own of svg.querySelectorAll('[data-gone]')) {
     const b = own.getBBox(), q = document.createElementNS('http://www.w3.org/2000/svg', 'rect')
-    for (const [k, v] of Object.entries({ class: 'mk', x: b.x - 3, y: b.y + 2, width: b.width + 6, height: b.height - 3, rx: 5, fill: 'none', stroke: '#c084fc', 'stroke-width': 1.6, 'stroke-dasharray': '5 3' })) q.setAttribute(k, v); svg.append(q)
+    for (const [k, v] of Object.entries({ class: 'mk', x: b.x - 3, y: Math.max(8, b.y + 2), width: b.width + 6, height: b.y + b.height - 1 - Math.max(8, b.y + 2), rx: 5, fill: 'none', stroke: '#c084fc', 'stroke-width': 1.6, 'stroke-dasharray': '5 3' })) q.setAttribute(k, v); svg.append(q)
   }
   /* the headings, the closed Crew box and anything else that writes ' · archived' */
   for (const g of document.querySelectorAll('.gonew')) { if (!c.contains(g)) { g.style.display = 'none'; if (g.parentElement) g.parentElement.style.color = 'var(--muted)' } }
