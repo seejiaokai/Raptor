@@ -25,7 +25,8 @@
 // A SECOND TAP WHERE THE FIRST PRESSED SOMETHING ELSE DECIDES NOTHING, with no list of what may have closed (D4795; after one line's own Approve or Refuse for `QUICK`
 // from when that tap began, no longer: what came up there has its own wait): a tap, or a mouse's double click, at the spot
 // of an earlier tap of his, anywhere in the app, that did something less than the same time ago and had not gone down on this line or button. A mouse's single
-// click, a tap elsewhere, one after a tap on this page itself that decided nothing (D4892: so the bell's list, closed by a tap beside it here, guards no spot), one begun after an Enter, Space or Escape that came once the first was lifted (never another key, nor one later), an ignored tap, a scroll
+// click, a tap elsewhere, one after a tap on this page itself that decided no line (D4892: so the bell's list, closed by a tap beside it here, guards no spot),
+// one begun after an Enter, Space or Escape that came once the first was lifted (never another key, nor one later), an ignored tap, a scroll
 // or a touch that only stopped the page are his.
 import { useEffectEvent, useLayoutEffect, useRef, type RefObject } from 'react'
 import { madeAt } from '../../ui/madeat'
@@ -75,11 +76,11 @@ const decisions = new WeakSet<Press>()
 
 /* was this press at the spot of one that had just pressed something else: 32 px round it, or anywhere on the small button that one went down on? `parted`: the key that
    came before this press went down, for a tap after such a key is no second one */
-const secondOf = (p: Press, on: Element, parted: Parted | undefined, page: Element): boolean => pressesJustDone(p, GUARD).some(q => {
-  /* A TAP ON THIS PAGE ITSELF THAT DECIDED NOTHING IS NO FIRST TAP (his D4892: a miss is never why his next tap is ignored). Each line keeps its own waits all the same */
-  if (q.path.includes(page) && !decisions.has(q)) return false
-  /* (the line itself keeps its slide's time) */
-  if ((parted && q.n <= parted.by && !parted.held.has(q)) || q.path.includes(on) || (decisions.has(q) && p.down >= q.down + QUICK)) return false
+const secondOf = (p: Press, parted: Parted | undefined, page: Element): boolean => pressesJustDone(p, GUARD).some(q => {
+  /* A TAP ON THIS PAGE ITSELF THAT DECIDED NO LINE IS NO FIRST TAP (his D4892: a miss is never why his next tap is ignored; "Approve all" and the note's Undo neither, they have
+     guards of their own). Each line keeps its own waits all the same. One that did decide holds its spot for `QUICK`, whatever line it had landed on */
+  if (decisions.has(q) ? p.down >= q.down + QUICK : q.path.includes(page)) return false
+  if (parted && q.n <= parted.by && !parted.held.has(q)) return false
   const r = smallButton(q)
   return Math.hypot(p.x - q.x, p.y - q.y) <= 32 || (!!r && p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom)
 })
@@ -291,7 +292,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       const asked = key ? key.what : landing?.question
       const refused = !!(key ?? landing)?.refused || (!!p && !!(key ?? asked) && asked !== p.what) || elsewhere
       const on = e.target instanceof Element ? e.target.closest(ROW) ?? e.target.closest('.appr-all.armed') : null
-      if (press && on && el!.contains(on) && (isFinger(press) || e.detail >= 2) && secondOf(press, on, landing?.parted, el!)) { ignore(e); return stop(e) }
+      if (press && on && el!.contains(on) && (isFinger(press) || e.detail >= 2) && secondOf(press, landing?.parted, el!)) { ignore(e); return stop(e) }
       if (!p) { if (refused) ignore(e); return }
       clickMade.current = p.day
       pressedAt.current = p.at

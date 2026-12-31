@@ -15,6 +15,7 @@ import { ate, pressOf, resetPresses } from '../../ui/presses'
 import { toast } from '../../ui/toast'
 import * as pops from '../../ui/pops'
 import { BellList } from '../../ui/topbits'
+import { SquadronMenu } from '../../ui/SquadronMenu'
 import { notify } from '../../state/store'
 import { globalRedo, globalUndo } from '../../undo'
 import { _timelineEntries } from '../../undo/timeline'
@@ -1225,9 +1226,9 @@ describe('one by one: after one line\'s Approve or Refuse the lines that move up
     it('a miss on the headings strip just above the first line', () => {
       open({ march: true }); go(1000); const cols = document.querySelector('.appr-cols')!, p = press(top('approve')); p.next(150); stray(cols, cols, { y: 115 }); p.next(500); press(top('refuse')); expect(lines()).toHaveLength(2)
     })
-    it.each(['a finger', 'a pen'] as const)('a press too early, let go in the gap between the two buttons, by %s: the line after next is his at that spot', by => {
-      open({ march: true }); go(1000); const p = press(top('approve'), { by }); p.next(300); stray(on('refuse'), gap(), { by, y: 210 }); expect(lines()).toHaveLength(3)
-      p.next(400); press(top('approve'), { by }); expect(lines()).toHaveLength(2); p.next(800); press(top('refuse'), { by, y: 210 }); expect(lines()).toHaveLength(1)
+    it.each(['a finger', 'a pen'] as const)('a press slid off Refuse and let go in the gap between the two buttons, by %s: the line after next is his at that spot', by => {
+      open({ march: true }); go(1000); const p = press(top('approve'), { by }); p.next(360); stray(on('refuse'), gap(), { by, y: 210 }); expect(lines()).toHaveLength(3)
+      p.next(460); press(top('approve'), { by }); expect(lines()).toHaveLength(2); p.next(900); press(top('refuse'), { by, y: 210 }); expect(lines()).toHaveLength(1)
     })
     it.each(['a finger', 'a pen'] as const)('a miss in the gap of a line at rest, by %s, then the line above, close beside it: his', by => {
       open(); go(1000); stray(gap(1), gap(1), { by, y: 185 }); go(150); tap(on('approve'), t, 165); expect(lines()).toHaveLength(2)
@@ -1238,7 +1239,7 @@ describe('one by one: after one line\'s Approve or Refuse the lines that move up
     it('Shift pressed as the stray finger is down: the next is his', () => {
       open({ march: true }); go(1000); const p = press(top('approve')), f = finger(140); p.next(100); f.down(list()); p.next(125); key(document.body, 'Shift'); p.next(150); f.up(list()); f.click(list()); p.next(500); press(top('approve')); expect(lines()).toHaveLength(2)
     })
-    it('Escape closes the bell\'s list while an early finger is held on the next Approve: the next tap there is his', async () => {
+    it('(an ignored press) Escape closes the bell\'s list while a finger that came too early is held on the next Approve: the next tap there is his', async () => {
       open({ march: true }); go(1000); render(<BellList />); const p = press(top('approve')); await turn(); p.next(100); bell(true); await turn(); p.next(280); const f = finger(140); f.down(on('approve')); await turn(); expect(maybe('bell-list'), 'the premise').toBeTruthy()
       p.next(310); key(document.body, 'Escape'); bell(false); await turn(); p.next(370); f.up(on('approve')); f.click(on('approve')); await turn(); expect(lines()).toHaveLength(3); p.next(500); press(top('approve')); expect(lines()).toHaveLength(2)
     })
@@ -1247,6 +1248,15 @@ describe('one by one: after one line\'s Approve or Refuse the lines that move up
       open(); go(1000); render(<BellList />); bell(true); expect(maybe('bell-list'), 'the premise: open').toBeTruthy(); const was = states()
       stray(list(), list()); expect(maybe('bell-list'), 'closed by it').toBeNull(); go(200); tap(on('approve'), t, 140); expect(lines()).toHaveLength(2)
       act(() => { globalUndo() }); expect(states()).toEqual(was)
+    })
+    it('the squadron list the same', () => {
+      open(); render(<SquadronMenu num="142" />); go(1000); tap(document.getElementById('sqnMenuBtn')!, t, 600); expect(document.getElementById('sqnMenu'), 'the premise: open').toBeTruthy(); go(700)
+      stray(list(), list()); expect(document.getElementById('sqnMenu'), 'closed by it').toBeNull(); go(200); tap(on('approve'), t, 140); expect(lines()).toHaveLength(2)
+    })
+    /* A DOUBLE TAP DECIDES ONE, WHATEVER LINE IT LANDED ON: a browser may hand a finger's tap on one line's bare part to the button nearest it, on the line below */
+    it('a tap on a line\'s bare part, its click given to the next line\'s Approve; a second 0.2 s later beside it, given to the first line\'s: one alone; at 0.4 s it is his', () => {
+      open(); go(1000); const x = lines()[0]!; stray(x, on('approve', 1), { y: 186 }); expect(lines()).toHaveLength(2); expect(lines()[0], 'the premise: it did not move').toBe(x)
+      go(200); stray(x, on('approve'), { y: 170 }); expect(lines()).toHaveLength(2); go(200); stray(x, on('approve'), { y: 170 }); expect(lines()).toHaveLength(1)
     })
     /* WHAT STAYS: something ON TOP of the page, tapped twice */
     it('a thing over the page that goes as he taps it: a miss on the page after it frees nothing; a line there decides nothing at 0.45 s, and at 0.65 s it does', () => {

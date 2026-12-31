@@ -239,6 +239,11 @@ for (const [name, key, when, his] of [['Shift between them', 'Shift', 'between',
 /** presses at one spot, a thumb's, the clicks of a PC's mouse counted as a quick run; or each at a spot of its own */
 const run = (page: Page, where: Spot | Spot[], times: number[], held = 90) =>
   timedPresses(page, isPhone(), times.map((at, i) => ({ p: Array.isArray(where) ? where[i]! : where, at, held, n: Array.isArray(where) ? 1 : i + 1 })))
+/** how many lines waited as each press went down: which press decided, not only how many did */
+async function linesAtEach(page: Page): Promise<() => Promise<number[]>> {
+  await page.evaluate(() => { const w = window as unknown as { __at: number[] }; w.__at = []; window.addEventListener('pointerdown', () => w.__at.push(document.querySelectorAll('.appr-line').length), true) })
+  return () => page.evaluate(() => (window as unknown as { __at: number[] }).__at)
+}
 /** WHICH WAY EACH OF THESE LINES IS SAVED, read from what the browser keeps: its request, waiting or refused; or, the request gone, the approved leave itself, filed for that man on that day; both at once is said */
 async function ways(page: Page, of: string[]): Promise<string[]> {
   await saved(page)
@@ -300,15 +305,15 @@ for (const [name, way] of [['approve', 'approved'], ['refuse', 'refused']] as co
     expect(await lines(page)).toEqual(was.slice(1)); await savedSo(page, had, was, [way])
   })
   /* (as the lines slide up, the second of the three falls on the bare list or on a line still moving: it decides nothing, and took the third with it: before D4892 this failed 4 of 4) */
-  test(`Approvals: a double tap on the first line's ${name}, then a tap he means 0.7 s after the first: two leaves, and the stray tap costs nothing (D4891, D4795)`, async ({ page }) => {
+  test(`Approvals: a double tap on the first line's ${name}, then a tap he means 0.7 s after the first: two leaves, and the stray tap costs nothing (D4892, D4891)`, async ({ page }) => {
     await longList(page); const p = await middle(page, `.appr-line ${T('appr-' + name)}`), was = await lines(page), had = await requests(page)
-    await run(page, p, [0, 150, 700], 60); await expect(page.locator('.appr-line')).toHaveCount(was.length - 2); expect(await lines(page)).toEqual(was.slice(2)); await savedSo(page, had, was, [way, way])
+    const met = await linesAtEach(page); await run(page, p, [0, 150, 700], 60); await expect(page.locator('.appr-line')).toHaveCount(was.length - 2); expect(await met(), 'the first decided one, the stray one none').toEqual([was.length, was.length - 1, was.length - 1]); expect(await lines(page)).toEqual(was.slice(2)); await savedSo(page, had, was, [way, way])
   })
 }
-test('Approvals: Approve, a stray tap where Refuse stood, then Refuse there 0.7 s after the first: two leaves, each its own way (D4891, D4795)', async ({ page }) => {
+test('Approvals: Approve, a stray tap where Refuse stood, then Refuse there 0.7 s after the first: two leaves, each its own way (D4892, D4891)', async ({ page }) => {
   await longList(page); const a = await middle(page, `.appr-line ${T('appr-approve')}`), b = await middle(page, `.appr-line ${T('appr-refuse')}`), was = await lines(page), had = await requests(page)
-  await timedPresses(page, isPhone(), [{ p: a, at: 0, held: 60, n: 1 }, { p: b, at: 150, held: 60, n: 1 }, { p: b, at: 700, held: 60, n: 2 }])
-  await expect(page.locator('.appr-line')).toHaveCount(was.length - 2); expect(await lines(page)).toEqual(was.slice(2)); await savedSo(page, had, was, ['approved', 'refused'])
+  const met = await linesAtEach(page); await timedPresses(page, isPhone(), [{ p: a, at: 0, held: 60, n: 1 }, { p: b, at: 150, held: 60, n: 1 }, { p: b, at: 700, held: 60, n: 2 }])
+  await expect(page.locator('.appr-line')).toHaveCount(was.length - 2); expect(await met(), 'the first decided one, the stray one none').toEqual([was.length, was.length - 1, was.length - 1]); expect(await lines(page)).toEqual(was.slice(2)); await savedSo(page, had, was, ['approved', 'refused'])
 })
 /* what D4892 costs, as he was told: the bell's list goes as a finger lands beside it, and a second tap there decides that leave, as on the live app; Undo brings it back */
 test('Approvals: the bell\'s list closed by a tap beside it, a second 0.2 s later on a button there decides that leave alone, and the note\'s Undo brings it back (D4892)', async ({ page }) => {
@@ -320,14 +325,14 @@ test('Approvals: the bell\'s list closed by a tap beside it, a second 0.2 s late
       const q = b.getBoundingClientRect(), x = q.left + q.width / 2, y = q.top + q.height / 2; if (q.bottom > innerHeight - 90) continue
       for (let dy = -30; dy <= 30; dy += 3) for (let dx = -30; dx <= 30; dx += 3) {
         const X = x + dx, Y = y + dy; if (Math.hypot(dx, dy) > 30 || (Y <= over.bottom + 2 && X >= over.left && X <= over.right) || near.some(k => X > k.left - 9 && X < k.right + 9 && Y > k.top - 9 && Y < k.bottom + 9)) continue
-        const e = document.elementFromPoint(X, Y); if (e?.matches('.appr-list, .appr-scroll, .appr-flow, .appr-card, .appr-line') && e.closest('.appr-line') !== b.closest('.appr-line')) return { bare: { x: X, y: Y }, button: { x, y } }
+        const e = document.elementFromPoint(X, Y); if (e?.matches('.appr-list, .appr-scroll, .appr-flow, .appr-card, .appr-line') && e.closest('.appr-line') !== b.closest('.appr-line')) return { bare: { x: X, y: Y }, button: { x, y }, line: [...document.querySelectorAll('.appr-line')].indexOf(b.closest('.appr-line')!), way: b.matches('.appr-ok') ? 'approved' : 'refused' }
       }
     }
     return null
   })
-  expect(spot, 'the premise: a bare place within 32 px of a button').not.toBeNull(); const was = await lines(page)
-  await run(page, [spot!.bare, spot!.button], [0, 200], 60); await expect(page.locator(T('bell-list'))).toHaveCount(0); await expect(page.locator('.appr-line')).toHaveCount(was.length - 1)
-  await page.waitForTimeout(700); await press(page, await middle(page, T('appr-note-undo'))); await expect(page.locator('.appr-line')).toHaveCount(was.length); expect(await lines(page)).toEqual(was)
+  expect(spot, 'the premise: a bare place within 32 px of a button').not.toBeNull(); const was = await lines(page), had = await requests(page), left = was.filter((_, i) => i !== spot!.line)
+  await run(page, [spot!.bare, spot!.button], [0, 200], 60); await expect(page.locator(T('bell-list'))).toHaveCount(0); await expect(page.locator('.appr-line')).toHaveCount(was.length - 1); expect(await lines(page)).toEqual(left); expect(await ways(page, [was[spot!.line]!])).toEqual([spot!.way])
+  await page.waitForTimeout(700); await press(page, await middle(page, T('appr-note-undo'))); await expect(page.locator('.appr-line')).toHaveCount(was.length); expect(await lines(page)).toEqual(was); expect(await requests(page)).toEqual(had)
 })
 test('Approvals: Approve, Refuse, Refuse, Approve on the first line, 0.5 s apart: each its own way, and the note\'s Undo takes back the last alone (D4891, D4062)', async ({ page }) => {
   await longList(page); const [yes, no] = [await middle(page, `.appr-line ${T('appr-approve')}`), await middle(page, `.appr-line ${T('appr-refuse')}`)], was = await lines(page), had = await requests(page)
