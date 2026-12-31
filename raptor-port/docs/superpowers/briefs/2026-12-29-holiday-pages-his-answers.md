@@ -57,7 +57,7 @@ The question was: when you drag the event window down, what should it do? 1 A: s
 With it two pictures from his iPhone, the same preview: (1) the window at the foot of the screen, no keyboard, the grid's dates and event rows in sight above
 it, "+" in every cell and nothing marking 18 Dec; (2) the name box tapped, the keyboard up, the window just above it with names of the grid in sight over it.
 
-**Not recorded as a ruling yet:** he put it as a question ("Idk should"); it is answered in the chat and is recorded with 1 B once he says yes.
+**Recorded since as D4749 and D4750.** At the time: he put it as a question ("Idk should"); it is answered in the chat and is recorded with 1 B once he says yes.
 
 **His exact words, 31 Dec 26, to chat 678:** "/impeccable what do u think", then "Did u take into account if some admins add 1 more event row, so now there's 3. This will still work".
 What he was told, each picture and answer checked by a fresh Opus (drawn over the running app, 402 x 690; pictures and scripts `D:/raptor-work/678/idea`):
@@ -77,7 +77,7 @@ What he was told (a fresh Opus read it twice; scripts, numbers and pictures `D:/
 - Android: works both where the keys shrink only what is seen (Chrome) and where they shrink the whole page (Firefox and Edge, by Google's page). A floating keyboard cannot be seen by the app.
 - For the build: a tap in the window never moves the button just tapped, even if the tap closes the keys (D2030, D2031; to be tried on his iPhone); while "Not saved" shows
   the window stops under it (D4437); it rises in step with the keys (D1412).
-**Asked, not answered yet:** "just above the keyboard" for every Leave War window that floats over the grid (recommended) or the event window only.
+**Asked, and answered below ("all windows"), recorded as D4750 to D4752:** "just above the keyboard" for every Leave War window that floats over the grid (recommended) or the event window only.
 
 **His exact words, 31 Dec 26, to chat 678:** "thats weird. I cant repllicate the fault of pressing the wrong date on my phone"; "which is faster, doing this job first then merge together or merge first then do the new design" (told: merge first); then, his answer:
 
