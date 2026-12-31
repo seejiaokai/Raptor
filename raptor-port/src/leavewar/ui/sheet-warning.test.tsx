@@ -7,18 +7,18 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { Sheet } from './Sheet'
 
 const realRect = Element.prototype.getBoundingClientRect
-let natural = 700, sizes: Array<() => void> = []
+let natural = 700, sizes: Array<{ cb: () => void; on: Set<Element> }> = []
 const num = (n: HTMLElement, v: string) => parseFloat(n.style.getPropertyValue(v)) || 0
 const rect = (top: number, height: number) => ({ left: 0, top, x: 0, y: top, width: 390, height, right: 390, bottom: top + height, toJSON() {} }) as DOMRect
 beforeEach(() => {
   natural = 700; sizes = []
   vi.stubGlobal('innerHeight', 800)
   vi.stubGlobal('requestAnimationFrame', (f: () => void) => { f(); return 0 })
-  vi.stubGlobal('ResizeObserver', class { constructor(cb: () => void) { sizes.push(cb) } observe() {} unobserve() {} disconnect() {} })
+  vi.stubGlobal('ResizeObserver', class { me: { cb: () => void; on: Set<Element> }; constructor(cb: () => void) { sizes.push(this.me = { cb, on: new Set() }) } observe(e: Element) { this.me.on.add(e) } unobserve(e: Element) { this.me.on.delete(e) } disconnect() { this.me.on.clear() } })
   Element.prototype.getBoundingClientRect = function (this: HTMLElement) {
     if (this.matches?.('[data-band]')) return rect(58, 36)
     if (!this.matches?.('.bidsheet')) return realRect.call(this)
-    const h = Math.min(natural, parseFloat(this.style.height) || Infinity)
+    const h = parseFloat(this.style.height) || natural   // a height written on it is its height, whatever it holds
     return rect(800 - 14 - h + num(this, '--lw-dy') + num(this, '--lw-warn'), h)
   }
 })
@@ -29,7 +29,10 @@ const comes = () => {
   document.body.appendChild(Object.assign(document.createElement('div'), { innerHTML: html })).setAttribute('data-page', ''); say()
 }
 const goes = () => { document.querySelectorAll('[data-page]').forEach(n => n.remove()); say() }
-const resized = () => act(() => { for (const f of [...sizes]) f() })
+/* as the browser tells it: whoever watches the window, when the window itself changes its size; whoever watches its parts, when they do — a window given a
+   height does not change with what it holds */
+const tell = (who: (e: Element) => boolean) => act(() => { for (const s of [...sizes]) if ([...s.on].some(who)) s.cb() })
+const resized = () => tell(e => e.matches('.bidsheet')), partsResized = () => { const was = tall(); tell(e => !e.matches('.bidsheet')); if (tall() !== was) resized() }
 const show = (more = {}) => render(<Sheet testid="s" label="S" onClose={() => {}} {...more}><div className="bidsheet-hd" data-testid="hd">S</div></Sheet>)
 const s = () => screen.getByTestId('s'), top = () => s().getBoundingClientRect().top, tall = () => s().getBoundingClientRect().height
 const drag = (by: number) => {
@@ -71,6 +74,18 @@ it('dragged up against the warning it stops there; only pressed, it is not moved
   drag(0); goes(); expect(top(), 'only pressed: back').toBe(26)
   comes(); drag(-300); expect(top()).toBe(94)
   goes(); expect(top()).toBe(94)
+})
+it('held short, and then less in it: as tall as what it holds, its foot where it was — moved by him or not; more in it again, no taller than it was held', () => {
+  for (const by of [0, 50]) {
+    natural = 728; show(); comes(); if (by) drag(by)
+    const foot = 786 + by
+    expect([tall(), top() + tall()], `held, moved ${by}`).toEqual([684, foot])
+    natural = 300; partsResized()
+    expect([tall(), top() + tall()], `less in it, moved ${by}`).toEqual([300, foot])
+    natural = 728; if (s().style.height) partsResized(); else resized()
+    expect([tall(), top() + tall()], `more again, moved ${by}`).toEqual([684, foot])
+    goes(); expect(tall()).toBe(728); cleanup()
+  }
 })
 it('opened with the warning up, or grown over it: below it', () => {
   comes(); show(); resized()

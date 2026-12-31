@@ -135,7 +135,7 @@ const sheet = (f: string) => readFileSync(join(SRC, 'ui', 'scheduler', f), 'utf8
 
 /* THE ROLL-CALL OF ROWS STUCK TO A FOOT: the fault was found in one window and stood in a second. A new rule fails this until its window is
    listed and, where "Discard what you typed?" can name that window (a row of ui/guard.ts with `form`), measured in a case below */
-it('D3413: every row stuck to the foot of a box that scrolls, in every stylesheet of the app, is one of these six', () => {
+it('D3413: every row stuck to the foot of a box that scrolls, in every stylesheet of the app, is one of these seven', () => {
   const sheets: string[] = []
   const walk = (dir: string) => { for (const f of readdirSync(dir, { withFileTypes: true })) { if (f.isDirectory()) { if (f.name !== 'node_modules') walk(join(dir, f.name)) } else if (f.name.endsWith('.css')) sheets.push(join(dir, f.name)) } }
   walk(SRC)
@@ -147,6 +147,7 @@ it('D3413: every row stuck to the foot of a box that scrolls, in every styleshee
   expect(sheets.length, 'the premise: the stylesheets were found').toBeGreaterThan(30)
   expect(stuck.sort()).toEqual([
     '.ac-lose',                     // the warning before a delete (D4761, drawing 9): "Your unsaved changes will be lost." under names that scroll: a question card, no form, no box in it
+    '.bidsheet .evfoot',            // the Leave War's event window: a form, what it says and its buttons (his D4747), measured below
     '.docviewbox > .airpop-foot',   // a paper shown: no form
     '.holwin .hol-foot',            // the holiday window: a form, its message and its buttons (his D4741), measured below
     '.inped-win > .airpop-foot',    // the Input window on the Inputs page: a form, measured below
@@ -238,6 +239,28 @@ describe('row 5, the holiday window (D3413, 142 A): fixed to the screen 96 to 65
     await keep()
     expect(document.activeElement, 'the keys are back in the short name').toBe(box)
     expect([m.page, m.at(body)], 'the page never, the window’s body').toEqual([[], to])
+  })
+})
+
+describe('row 4, the Leave War’s event window (D3413, 142 A; D4747): fixed to the screen 96 to 656 and scrolling itself (900 long, scrolled to 100), its buttons stuck to its foot, 600 to 656, what it says hanging above them from 558', () => {
+  it.each<[string, number, number, number, number]>([
+    ['below its foot: brought to stand 10 above the words', 700, 739, 291, 558],
+    ['under the words: brought out from under them', 562, 601, 153, 558],
+    ['with nothing said, just above the buttons, in sight: nothing moves', 555, 594, 100, 600],
+    ['in sight: nothing moves', 300, 339, 100, 558],
+  ])('Name %s', async (_where, top, bottom, to, said) => {
+    await app('hunter'); await goLeaveWar()
+    await press(tid('event-0-2026-07-15')!, 'an empty Event day')
+    await press(tid('event-quick-0')!, 'a preset'); await press(tid('event-scope-range')!, 'A range'); await typeIn('[data-testid="event-text"]', 'Sports Day')
+    await press($('[data-testid="event-sheet"] [data-sheet-x]'), 'the cross')
+    const panel = $('[data-testid="event-sheet"]') as HTMLElement, box = $('[data-testid="event-text"]') as HTMLElement, foot = panel.querySelector('.evfoot') as HTMLElement
+    act(() => box.focus())
+    expect([!!foot, foot.contains(box), foot.lastElementChild?.classList.contains('evactions')], 'the premise: the buttons’ row holds what is said and the buttons, not the box').toEqual([true, false, true])
+    const m = measured([bar(), { el: panel, top: 96, bottom: 656, css: { position: 'fixed', overflowY: 'auto' }, scroll: { all: 900, shown: 560, at: 100 } },
+      { el: foot, top: 600, bottom: 656, css: STUCK, met: true }, { el: foot.querySelector('.evsaid')!, top: said, bottom: 600 }, { el: foot.querySelector('.evactions')!, top: 600, bottom: 656 }, { el: box, top, bottom }])
+    await keep()
+    expect(document.activeElement, 'the keys are back in Name').toBe(box)
+    expect([m.page, m.at(panel)], 'the page never, the window itself').toEqual([[], to])
   })
 })
 
