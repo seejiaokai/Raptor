@@ -1,6 +1,6 @@
 # The Leave War's windows and the phone's keyboard: the build plan ([LW-WINDOWS-ABOVE-KEYS], chat 699, 31 Dec 26)
 
-**DRAFT. Not read by anyone yet, nothing built, and the drawings it rests on are NOT approved** (he took his yes back, 31 Dec 26). To do before the build: his yes, finish the open points at the foot, then its two readers (Astra, then a fresh Opus), one round each.
+**ON HOLD until the move to the new repo (31 Dec 26): not to be worked on before it.** **DRAFT. Not read by anyone yet, nothing built, and the drawings it rests on are NOT approved** (he took his yes back, 31 Dec 26). To do before the build: his yes, finish the open points at the foot, then its two readers (Astra, then a fresh Opus), one round each.
 
 **The rules:** D4750, D4751, D4752 (their full rows), and the ruling his yes to the drawings will make. Beside them: D4747 (Save at the foot, the words' order), D4749, D4437 ("Not saved"), D1412 (one movement),
 D1048, D2030 and D2031 (what is pressed stays), D1289 and D1290 (the mark, the grid moving up), D3613 (what counts as typed), D487. The drawings of record:
