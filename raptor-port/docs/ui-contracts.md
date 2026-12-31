@@ -2160,6 +2160,7 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   lost calls it as well. The line that names a form is part of it
   (`guard.ts formEl`): a row of Admin's lists with its name, a part of Admin → Data with its heading; too long for the room, the box still wins. A form with
   nothing to type in ("Every Monday") gets the keys on its first row of choices, at the one that is lit.
+- **A form that moves or takes down its own control says where the keys rest** (31 Dec 26, [HOLIDAY-SIDEWAYS-MORE]). A window closing gives the keys back to what opened it, without scrolling; where the form has since put that control out of sight, or taken it away, `useKeysRest(box, had => …)` (`ui/sheetfocus.ts`) is asked as they are given, never a frame later: in that frame a second Enter pressed the button unseen. One caller: the Holidays form's way out of a wait, whose keys go to Save. The form itself does the same as it scrolls, fits or takes the button away with the keys on it. Tab is the browser's own.
 - **A question scrolls nothing as it appears** (25 Dec 26). Its safe answer, the filled button, is given the keys by `useQuestion` with no scrolling,
   never by `autoFocus`: a card is first drawn at the head of what it hangs in, and in a Leave War window, itself the box that scrolls, the
   browser then jumped the list to its top. `ui/keep-editing-who-scrolls.test.tsx` fails a card that does it.
