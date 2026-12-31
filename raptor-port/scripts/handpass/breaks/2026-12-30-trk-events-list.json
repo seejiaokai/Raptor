@@ -1779,7 +1779,7 @@
   ]
  },
  {"n":182,"name":"a skipped chart said to be left as it is, its students brought in","file":"src/tracker/app/core.js","find":"(skipped.length ? (people\n","put":"(skipped.length ? (false\n","tests":["src/tracker/trk-import-who.test.tsx"]},
- {"n":183,"name":"Remove's question silent on the pace that stays","file":"src/tracker/app/core.js","find":", unless they are also on another syllabus of this course. This cannot be undone.'","put":".'","tests":["src/tracker/trk-import-who.test.tsx"]},
+ {"n":183,"name":"Remove's question silent on the pace that stays","file":"src/tracker/app/core.js","find":", unless this student is also on another syllabus of this course. This cannot be undone.'","put":".'","tests":["src/tracker/trk-import-who.test.tsx"]},
  {"n":184,"name":"the picked student greyed on the ball","file":"src/tracker/app/core.js","find":"${gone && !on ? ","put":"${gone ? ","tests":["src/tracker/trk-students-card.test.tsx"]},
  {"n":185,"name":"nobody grey on the ball","file":"src/tracker/app/core.js","find":"${gone && !on ? ","put":"${false ? ","tests":["src/tracker/trk-students-card.test.tsx"]},
  {"n":186,"name":"a gone name at the ball's top not raised","file":"src/tracker/app/core.js","find":"gone && y < 33 ? -6 : 7","put":"7","tests":["src/tracker/trk-students-card.test.tsx"]},

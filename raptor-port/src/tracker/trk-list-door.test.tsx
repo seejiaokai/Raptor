@@ -201,7 +201,8 @@ it('the charts record comes back short of one chart for one reading, then anothe
 }, 60_000)
 it('the list of courses comes back short of one while an import is read back, then another course is made: the first is still there', async () => {
   const one = await course('ZZ ONE'); await adds(MEN[0]!, 'one'); const two = await course('ZZ TWO'); await adds(MEN[1]!, 'two'); const f = await file(), ids = async () => JSON.parse((await C.storedRecordForTests('v3:courses'))!).map((x: any) => x.id)
-  await bring(f, m => { if (/also contains students/.test(m)) storage.get = async (q: string) => { const r: any = await get0.call(storage, q); return q === 'v3:courses' && r ? { ...r, value: JSON.stringify(JSON.parse(r.value).filter((x: any) => x.id !== one)) } : r }; return true }); storage.get = get0
+  /* each course is a record of its own, found by the listing */
+  await bring(f, m => { if (/also contains students/.test(m)) storage.list = async (p: string) => { const l = await list0.call(storage, p); return { ...l, keys: (l.keys || []).filter((k: string) => k !== 'v3:master:course:' + one) } }; return true }); storage.list = list0
   await job(() => C.addCourse(), m => (/name/i.test(m) ? 'ZZ THREE' : true)); expect(await ids()).toEqual(expect.arrayContaining([one, two]))
 }, 60_000)
 it('a pace that comes back short for one reading, then the pace changed: his course start and end date stay', async () => {
