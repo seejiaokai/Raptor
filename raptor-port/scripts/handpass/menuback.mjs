@@ -1,5 +1,5 @@
 /* A computer window too narrow for the page names, so ☰ holds them (D1641): his row changed, a search that hides it, ☰, a page, "Keep editing": is his row in sight once the menu has closed? (the scenario design of
-   31 Dec 26, [FIRST-ADMIN-WALK-LEADS] (45), lead b). Beside it the same with no search, which holds. Chromium at 900 by 700 with a mouse: GitHub's machines
+   31 Dec 26, [FIRST-ADMIN-WALK-LEADS] (45), lead b). Beside it the same with no search, which holds. Chromium at 830 by 700, where the names no longer fit, with a mouse: GitHub's machines
    refuse a phone, whose turn is the cloud walk's.
    node scripts/handpass/menuback.mjs D    HP_URL the served build, HP_SHOTS the pictures' folder. Exit 0 when every try could be made, whatever it found. */
 import { createRequire } from 'node:module'
@@ -19,7 +19,7 @@ const state = page => page.evaluate(() => {
     row: r && [Math.round(r.top), Math.round(r.bottom)], keysInRow: !!row?.contains(on), keys: b && [Math.round(b.top), Math.round(b.bottom)], boxInSight: !!row?.contains(on) && !!top && (on === top || on.contains(top)) }
 })
 async function world(name, find) {
-  const ctx = await browser.newContext({ viewport: { width: 900, height: 700 }, baseURL: URL }), page = await ctx.newPage(), wait = ms => page.waitForTimeout(ms)
+  const ctx = await browser.newContext({ viewport: { width: 830, height: 700 }, baseURL: URL }), page = await ctx.newPage(), wait = ms => page.waitForTimeout(ms)
   page.setDefaultTimeout(15000)
   page.on('pageerror', e => console.log('PAGEERROR', e.message))
   try {
