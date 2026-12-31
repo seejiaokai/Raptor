@@ -3657,7 +3657,7 @@ Chat 668, 30 Dec 26 (one rule for a readable Tracker chart, asked by Edit events
 
 Chat 679, 31 Dec 26 (the first code read's finds — [TRK-EVENTS-LIST-UNCHECKED]). **New:** `src/tracker/trk-file-odd.test.tsx` (what a file leaves odd on the page without blanking it: a type the app does not know and the course's total, a grade that is a word of the browser's, a window that fails shut by itself, details under half a character, order numbers left out, the count's ceiling, a link to an event left out).
 
-Chat 691, 31 Dec 26 (the Tracker's + Add and Students card drawn for D4900 — [TRK-NO-TYPED-STUDENT]). **New:** `docs/mock/2026-12-31-trk-roster-only/` (the page put to him, the script that draws it on the running app, its sixteen pictures).
+Chat 691, 31 Dec 26 (the Tracker's + Add and Students card drawn for D4900 — [TRK-NO-TYPED-STUDENT]). **New:** `docs/mock/2026-12-31-trk-roster-only/` (the page put to him, the script that draws it on the running app, its sixteen pictures; `card.html`, `card.mjs` and seven pictures: the Students card with each CAT, his Question 2).
 
 Chat 683, 31 Dec 26 (the three mends after that read — [TRK-EVENTS-LIST-UNCHECKED]). **New:** `src/tracker/trk-opening.test.tsx` (the Tracker opens whatever is stored: a value nested too deep to copy, wherever it stands; the net under the opening, view-only until a reading works, tried with every command the module exports; a drawn line with one odd value keeps its link), `src/tracker/trk-window-nets.test.tsx` (each window of the app's own list, made to fail, is shut and the page is there).
 
