@@ -177,15 +177,14 @@ describe('a deleted man who had FINISHED is never lost (D981, D299)', () => {
     await imp(newer.f); expect(await namesOn(old.id, s), 'the newer file').toEqual(['MAN14', 'MAN15'])
   })
 
-  it('FAULT — a student given his callsign with the pencil on one chart, then picked from the list on another, both finished: he stays on both, and both name him', async () => {
-    const { c: c0, s } = shipped; await C.switchCourse(c0); await settle(); await chart(s)
-    const y = otherChart(s), st = C.roster.find((r: any) => !r.pid); await yes(() => C.renameStudent(st.id), 'MAN38')
-    await chart(y); await addMember('p38')
-    /* he ships on more charts than these two: done on every one he is on */
-    for (const n of C.orderedSylIds()) if ((await listOf(c0, n)).some((r: any) => r.id === st.id)) { await chart(n); const all = allDone(); C.marks[st.id] = all; await C.storeRecordForTests(`v3:${c0}:${n}:m:${st.id}`, JSON.stringify(all)) }
-    expect((await listOf(c0, s)).find((r: any) => r.id === st.id).pid, 'the premise: the first chart names nobody').toBeUndefined()
+  /* D4900 (31 Dec 26): nobody is given a callsign with a pencil any more; he is picked on each chart, and each entry says who he is.
+     It was: named by the pencil on the first chart, picked on the second, and both then named him */
+  it('D4900 — a man picked on two charts of a course, both finished: he stays on both, and both name him', async () => {
+    const { c: c0, s } = shipped; await C.switchCourse(c0); await settle(); await chart(s); await addMember('p38'); const id = idOf('p38'), y = otherChart(s); await chart(y); await addMember('p38')
+    expect(idOf('p38'), 'one student').toBe(id)
+    for (const n of [s, y]) { await chart(n); const all = allDone(); C.marks[id] = all; await C.storeRecordForTests(`v3:${c0}:${n}:m:${id}`, JSON.stringify(all)) }
     await del('p38')
-    for (const n of [s, y]) expect((await listOf(c0, n)).find((r: any) => r.id === st.id)).toMatchObject({ name: 'MAN38', pid: 'p38', goneKept: true })
+    for (const n of [s, y]) expect((await listOf(c0, n)).find((r: any) => r.id === id)).toMatchObject({ name: 'MAN38', pid: 'p38', goneKept: true })
   })
 
   it('KEEP — his label is the course’s: a backup from before he was relabelled brings its own, and he stays', async () => {
@@ -248,11 +247,10 @@ describe('a deleted man with EVENTS TO DO never stays and never comes back (D981
     await restart(); expect(await namesOn(c, s)).toEqual(['MAN26'])
   })
 
-  it('FAULT — a student given his callsign with the pencil on one chart, then picked from the list on another: one student, and he leaves both', async () => {
-    const { c: c0, s } = shipped; await C.switchCourse(c0); await settle(); await chart(s)
-    const y = otherChart(s), st = C.roster.find((r: any) => !r.pid); expect(st, 'the course as it ships has students with no link').toBeTruthy()
-    await yes(() => C.renameStudent(st.id), 'MAN27'); await chart(y); await addMember('p27')
-    expect((await listOf(c0, s)).find((r: any) => r.name === 'MAN27').id, 'one student').toBe(idOf('p27'))
+  /* D4900 (31 Dec 26): as above. It was: named by the pencil on the first chart */
+  it('D4900 — a man picked on two charts of a course, with events to do: one student, and he leaves both', async () => {
+    const { c: c0, s } = shipped; await C.switchCourse(c0); await settle(); await chart(s); await addMember('p27'); const id = idOf('p27'), y = otherChart(s); await chart(y); await addMember('p27')
+    expect(idOf('p27'), 'one student').toBe(id)
     await del('p27'); expect(await namesOn(c0, y)).not.toContain('MAN27'); expect(await namesOn(c0, s)).not.toContain('MAN27')
   })
 

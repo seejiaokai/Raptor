@@ -33,6 +33,9 @@ beforeAll(async () => {
   for (const [id, name] of [[Z, 'RST Z'], [Y, 'RST Y']]) if (!(core as any).byName(name)) ((core as any).roster as any).push({ id, name })
   /* a student the Tracker holds marks for (its Undo passes over a step whose student has none — liveEntry) */
   for (const id of [Z, Y]) if (!(core as any).marks[id]) (core as any).marks[id] = {}
+  /* on the stored list too: the list on screen must be the one the Tracker holds, or a change to it is refused
+     ([TRK-NO-TYPED-STUDENT], 31 Dec 26; until then these two were in memory alone) */
+  await (core as any).storeRecordForTests(`v3:${(core as any).course}:${(core as any).curSylId()}:roster`, JSON.stringify((core as any).roster))
   wb.subscribe(g => groups.push(g))
 })
 afterAll(() => { board.remove(); setStorageImpl(null) })
@@ -89,8 +92,7 @@ describe('a list kept one row per thing, saved', () => {
     expect(g, 'the add is saved').toBeTruthy()
     const enr = trackerRows(g).filter(c => c.id.includes(':enr:'))
     const id = (core as any).byName('ROWS ONE').id
-    /* his row — and this file's two students pushed into the list in memory without a save (beforeAll) are stored with
-       it, as anything on the list not yet stored is; no student ALREADY stored has his row rewritten */
+    /* his row alone: no student ALREADY stored has his row rewritten */
     const mine = enr.find(c => c.id.endsWith(':enr:' + id))
     expect(mine, 'his row').toBeTruthy()
     expect(enr.filter(c => before.includes(c.id)), 'no stored student\'s row is rewritten').toEqual([])

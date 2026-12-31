@@ -124,3 +124,27 @@ D4822 (the button and window go, Import made safe, the three costs), D122 (an im
 - Import's refusal names the chart by its code (“scmy…”), not its name, when the file is this app's own export. As before this change; its words are drawn for him with the event list.
 
 ## Not walked, and why
+
+## The build of [TRK-NO-TYPED-STUDENT] (his D4900, D4901; plan V-1b0cd3a4), chat 705, from 31 Dec 26
+
+Tier FULL, walk first (a new look on the Students card; order §5). Built so far: Task 1, and Task 2 but for Import's own leave.
+
+**A reading of a chart, its states against who else acts (order §6, waits and reloads).** Every cell a named test.
+
+| While a reading runs, or stands failed | What happens | Test |
+|---|---|---|
+| it ends well | the hold lifts, then what it would put right is saved as one command | `trk-list-door` E2, E3 |
+| that save is refused | the sheet is held and it is said; a new reading tries again | `trk-reading`, a genuine refusal |
+| a press outside the queue is refused in mid-read | the sheet is emptied, so the reading cannot count as good | `trk-reading`, a refused press |
+| another chart, + Add, Remove, Crew order pressed meanwhile | each waits its turn; both lists whole | `trk-list-door` E6, E7 |
+| another squadron, a sign-out, a course left | no hold is carried over | `trk-reading-app` K1, K2, K3, K5, K6 |
+| a man deleted meanwhile | he stays due, and leaves after the next good reading | `trk-reading-app` K4; `trk-list-door`, a deleted man whose leaving is refused |
+| the store answers short (a man, or his marks) | the job that asked stops and says so; nothing is dropped | `trk-list-door`, Export, Remove, a deleted man, a chart |
+
+**Red on the code before it:** Z01, Z05; E3, E8, both refused Removes, the refused leaving, Export, the short marks (two); all three of `trk-reading`; K4.
+
+**Kept tests that turned (D4503), old answer to new:**
+- `tracker.test.tsx`, four lines on who a student is linked to: the line + Add offers (seat, CAT), now his line among all the app's people (callsign, archived, deleted). D4900.
+- `tracker.test.tsx`, the corrupt links record: a course converted by reading it again; now by opening the app again, as the opening alone converts. The accepted design, part D.
+- `gone-kept.test.ts`, two cases: named with the pencil on one chart and picked on another; now picked on both. D4900.
+- Set-ups only, no answer changed: `trk-restore` (its two students stored, not in memory alone), `tracker.test.tsx` (a hidden chart's list written through the Tracker's own door), `trk-batch-ui` (the man whose down days are counted is one of the app's people).

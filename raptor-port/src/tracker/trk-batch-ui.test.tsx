@@ -17,7 +17,7 @@ import Pop from './components/Pop.jsx'
 import SidePanel from './components/SidePanel.jsx'
 import { initStore, resetSession } from '../state/store'
 import { endTrackerSession } from './role.js'
-import { setMedInputs } from './people.js'
+import { getPeople, setMedInputs, setPeople } from './people.js'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 const C: any = core
@@ -215,7 +215,10 @@ describe('D1004 — the currency bar without down days', () => {
     const before = host.querySelectorAll('.flexbar')[0]?.textContent
     const since = host.querySelectorAll('.curKv .kv')
     const sinceBefore = [...since].map(k => k.textContent)
+    const people = getPeople()
     await act(async () => {
+      /* one of the app's people (D4900): days are counted for nobody else */
+      setPeople([...people, { id: 'pD1004', cs: 'DOWN MAN', seat: 'FCP', q: 'OCU', sxo: false }])
       entry.pid = 'pD1004'
       setMedInputs({ pD1004: [{ iid: 'x', type: 'ATT C', startIso: back(8), endIso: back(4), half: '' }] })
       await C.setCourseStart(s, back(30))
@@ -226,7 +229,7 @@ describe('D1004 — the currency bar without down days', () => {
     expect(host.textContent || '').not.toMatch(/minus down days/)
     expect(host.querySelectorAll('.flexbar')[0]?.textContent, 'the bar reads as before').toBe(before)
     expect([...host.querySelectorAll('.curKv .kv')].map(k => k.textContent), 'and the days since').toEqual(sinceBefore)
-    await act(async () => { setMedInputs({}); if (pid0) entry.pid = pid0; else delete entry.pid; await C.setCourseStart(s, '') })
+    await act(async () => { setMedInputs({}); setPeople(people); if (pid0) entry.pid = pid0; else delete entry.pid; await C.setCourseStart(s, '') })
     host.remove()
   })
 })

@@ -846,7 +846,9 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     await storage.set('v3:links', JSON.stringify(bad))
     await storage.delete(`v3:${C.course}:idmig`)        /* make the migration run again */
     const before = C.roster.map((r: any) => ({ ...r }))
-    await C.loadCourse(C.course); await C.whenLoaded()
+    /* the app opened again: a conversion is the opening's own work, and a reading after it converts nothing
+       ([TRK-NO-TYPED-STUDENT], 31 Dec 26; it read the course again, which converted it then) */
+    C.resetInitForTests(); await C.rehydrateForTests(); await C.init(); await C.whenLoaded()
     expect(C.roster, 'every entry kept its id and its person').toEqual(before)
     expect((await storage.get(`v3:${C.course}:idmig`))!.value, 'and the course is flagged done again').toBe('1')
     const p = C.addStudent(); C.dlgClose({ pick: 'p2' }); await p; await C.whenLoaded()
@@ -1434,7 +1436,8 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     const syl = C.curSyl()
     const other = (C.allSylIds() as string[]).find((n: string) => n !== syl)!
     const entry = { id: 'sHIDDENONE', name: 'RANGER', pid: 'p1' }
-    await storage.set(`v3:${C.course}:${other}:roster`, JSON.stringify([entry]))
+    /* through the Tracker's own record door: a list changed behind it reads back short, which stops a Remove (31 Dec 26) */
+    await C.storeRecordForTests(`v3:${C.course}:${other}:roster`, JSON.stringify([entry]))
     ;(C.SYL_HIDDEN as string[]).push(other)
     try {
       const n = C.roster.length
@@ -1445,7 +1448,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
       expect(C.active).toBe(entry.id)
     } finally {
       ;(C.SYL_HIDDEN as string[]).splice((C.SYL_HIDDEN as string[]).indexOf(other), 1)
-      await storage.delete(`v3:${C.course}:${other}:roster`)
+      await C.storeRecordForTests(`v3:${C.course}:${other}:roster`, '[]')
       const rm = C.removeStudent(entry.id); await answer(true); await rm
     }
   })
