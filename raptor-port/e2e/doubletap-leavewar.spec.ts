@@ -12,7 +12,7 @@
    A phone only (the lw-phone project, an iPhone by touch): on a desktop the same guard is held by the unit tests' mouse
    double click. */
 import { expect, test, type Page } from '@playwright/test'
-import { elevenCounters, fingerDoubleTap, lwRole, openLeaveWar, secondClickHeard, secondTapMet, tapTrace, type SecondTap, type TapHeard, type TapTrace } from './app'
+import { afterItCame, elevenCounters, fingerDoubleTap, lwRole, openLeaveWar, secondClickHeard, secondTapMet, tapTrace, type SecondTap, type TapHeard, type TapTrace } from './app'
 
 const T = (id: string) => `[data-testid="${id}"]`
 const isPhone = () => test.info().project.name === 'lw-phone'
@@ -186,6 +186,7 @@ test('after a window\'s ✕ a quick tap on another day opens it, and the place o
   /* another day, well away from the ✕ */
   const far = { x: x.x - 150, y: x.y }
   expect(await behind(page, far.x, far.y), 'a day stands there too').toMatch(/^cell-/)
+  await afterItCame(page.locator(T('manning-info-close')))
   await page.touchscreen.tap(x.x, x.y)
   await page.waitForTimeout(80)
   await page.touchscreen.tap(far.x, far.y)

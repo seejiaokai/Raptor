@@ -20,8 +20,9 @@ if (process.env.LW_WIDE_LETTERS) {
     })
   })
 }
-/* the window opened, and left to stand before its first press, as a person leaves it: one just opened is to ignore a finger's tap for about half a second (his D4790) */
-const opens = async (page: Page, by: Locator) => { await press(by); await expect(page.locator(`[data-testid="${WIN}"]`)).toBeVisible(); await page.waitForTimeout(650) }
+/* the window opened, and left to stand before its first press, as a person leaves it: one just opened ignores a finger's tap for about half a second (his D4790) */
+const stands = (page: Page) => page.waitForTimeout(650)
+const opens = async (page: Page, by: Locator) => { await press(by); await expect(page.locator(`[data-testid="${WIN}"]`)).toBeVisible(); await stands(page) }
 
 /* the admin's Leave War, Tue 13 to Thu 15 Jan 26 published */
 async function ready(page: Page) {
@@ -81,7 +82,7 @@ test('Save is whole, in sight and on one pixel whatever is pressed or typed, the
     ['A range', () => press(tid('event-scope-range'))],
     ['Repeat each day', () => press(tid('event-mode-repeat'))],
     ['PH', () => press(tid(PH))],
-    ['Edit presets, and Done', async () => { await press(tid('event-edit-types')); await press(tid('types-done')) }],
+    ['Edit presets, and Done', async () => { await press(tid('event-edit-types')); await stands(page); await press(tid('types-done')); await stands(page) }],
     ['a short form it refuses, and Save', async () => { await tid('event-short').fill('#'); await press(tid('event-apply')); await expect(tid('event-problem')).toBeVisible() }],
     ['This day', () => press(tid('event-scope-day'))],
   ]
@@ -98,7 +99,7 @@ test('an event already there: Move…, Save and Delete all in sight at its foot,
   await opens(page, tid('event-0-2026-01-20')); await tid('event-text').fill('Polling Day'); await press(tid('event-tag-work'))
   await press(tid('event-scope-range')); await swipeTo(page, 9999); await press(tid('event-day-2026-01-22')); await press(tid('event-apply'))
   await expect(tid(WIN)).toHaveCount(0)
-  await press(tid('event-band-0-2026-01-20')); await opens(page, tid('event-peek-edit'))
+  await press(tid('event-band-0-2026-01-20')); await stands(page); await opens(page, tid('event-peek-edit'))
   await expect(tid(WIN)).toBeVisible()
   const three = ['event-move', 'event-apply', 'event-delete']
   expect(await seen(page, three)).toEqual(all(three))
@@ -172,7 +173,7 @@ test('a phone on its side with little room: a refusal stays under the green word
   await press(tid('event-apply')); await told('the words swiped back, and refused again')
   await page.setViewportSize({ width: 874, height: 280 }); await told('the window made shorter under it')
   /* the event's own view drawn anew: its words' box starts at its first line unless told again (31 Dec 26, seen to fail first) */
-  await press(tid('event-edit-types')); await press(tid('types-done')); await told('its presets opened and closed')
+  await press(tid('event-edit-types')); await stands(page); await press(tid('types-done')); await told('its presets opened and closed')
 })
 
 /* the blind reads' (31 Dec 26), each seen to fail first: narrower, the green words took one more line under a words' box already at its tallest, whose size told
@@ -209,7 +210,7 @@ test('"Done" of the presets pressed twice quickly deletes and saves nothing; "Ed
   const bar = tid('event-band-0-2026-01-20'), box = async (id: string) => (await tid(id).boundingBox())!
   const twice = async (x: number, y: number) => { await page.waitForTimeout(650); await page.touchscreen.tap(x, y); await page.waitForTimeout(120); await page.touchscreen.tap(x, y); await page.waitForTimeout(400) }
   for (const on of ['event-delete', 'event-apply']) {
-    await press(bar); await opens(page, tid('event-peek-edit'))
+    await press(bar); await stands(page); await opens(page, tid('event-peek-edit'))
     const under = await box(on), open = await box('event-edit-types')
     await twice(open.x + open.width / 2, open.y + open.height / 2)
     await expect(tid('event-types-sheet'), 'Edit presets twice').toBeVisible()
@@ -222,7 +223,7 @@ test('"Done" of the presets pressed twice quickly deletes and saves nothing; "Ed
     await expect(bar).toHaveCount(1)
     await page.waitForTimeout(650); await press(tid('event-cancel')); await expect(tid(WIN)).toHaveCount(0)
   }
-  await press(bar); await opens(page, tid('event-peek-edit')); await press(tid('event-edit-types')); await page.waitForTimeout(650); await press(tid('types-done'))
+  await press(bar); await stands(page); await opens(page, tid('event-peek-edit')); await press(tid('event-edit-types')); await page.waitForTimeout(650); await press(tid('types-done'))
   await page.waitForTimeout(650); await press(tid('event-delete'))
   await expect(bar, 'Delete pressed for itself').toHaveCount(0)
 })
@@ -345,7 +346,7 @@ test('D2030: the keys up and Name still the box typed in: no press on a date, a 
 test('a new event from the Events list: the first date picked moves no date', async ({ page }) => {
   await ready(page)
   const tid = tidOf(page)
-  await press(tid('settings-open')); await press(tid('settings-events')); await opens(page, tid('events-add')); await press(tid(PH))
+  await press(tid('settings-open')); await stands(page); await press(tid('settings-events')); await stands(page); await opens(page, tid('events-add')); await press(tid(PH))
   const days = page.locator(`[data-testid="${WIN}"] [data-testid^="event-day-"]:enabled`), at = () => days.evaluateAll(l => l.map(e => Math.round(e.getBoundingClientRect().top)))
   const was = await at()
   await press(days.nth(1))

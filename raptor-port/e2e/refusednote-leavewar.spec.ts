@@ -9,7 +9,7 @@
    names only the man whose bid goes, his line led by his name (D4116, D4120). Runs in both Leave War projects — his
    iPhone's 402 (a touch screen) and a desktop. The words themselves are the unit tests' (src/leavewar/ui/refusednote.test.tsx). */
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { lwRole, openLeaveWar, untickApprove } from './app'
+import { fingerTap, lwRole, openLeaveWar, untickApprove } from './app'
 
 const P = 'slipway'
 /* the day the tests stand on: the first day of February on which Drifter and the man on the row under him hold nothing in
@@ -18,7 +18,7 @@ let TUE = ''
 let OTHER = ''
 const T = (id: string) => `[data-testid="${id}"]`
 const isPhone = () => test.info().project.name === 'lw-phone'
-const press = (l: Locator) => (isPhone() ? l.tap() : l.click())
+const press = (l: Locator) => (isPhone() ? fingerTap(l) : l.click())
 
 async function openDay(page: Page, d = TUE, who = P) {
   await page.locator(T('month-FEB')).click()

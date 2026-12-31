@@ -45,6 +45,8 @@ export async function centre(page, sel, scroll = true) {
   return { x: b.x + b.width / 2, y: b.y + b.height / 2 }
 }
 export async function press(w, sel, quickName = null, scroll = true) {
+  /* a line of Approvals a script has just scrolled into view decides nothing till it has stood there for its split second (D4036; leavewar/ui/apprmotion.ts) */
+  if (scroll && /appr-(line|approve"|refuse|dates|clip)/.test(sel)) { await centre(w.page, sel); await w.page.waitForTimeout(700) }
   const c = await centre(w.page, sel, scroll)
   const ok = await w.page.locator(sel).first().evaluate((e, { x, y }) => { const h = document.elementFromPoint(x, y); return !!h && (e === h || e.contains(h)) }, { x: c.x, y: c.y })
   if (!ok) console.log(`   !! the point of ${sel} is covered by something else`)
@@ -63,7 +65,8 @@ export const switchTo = (w, who) => L.switchTo(w, who)
 export async function openApprovals(w, pic = null) {
   await press(w, T('lw-tab-approvals'), pic ? pic + '-q' : null)
   await w.page.waitForSelector(T('approvals-page'), { state: 'visible' })
-  await w.page.waitForTimeout(500)
+  /* (0.7 s: a line of Approvals decides only once it has stood where it stands for its split second, D4036, D4796; leavewar/ui/apprmotion.ts) */
+  await w.page.waitForTimeout(700)
   if (pic) await shot(w, pic)
 }
 export async function openGrid(w) { await press(w, T('lw-tab-grid')); await w.page.waitForTimeout(500) }

@@ -360,6 +360,7 @@ export interface TapTrace { heard: TapHeard[]; goneAfter: number | null; gap: nu
    click is noted by the page as it hears it, ahead of the app's own listeners, and nothing is changed by the noting:
    `tapTrace` reads it once both taps are over, `secondTapMet` asks it. */
 export async function fingerDoubleTap(page: Page, p: { x: number; y: number }, gone: string, gap = 200, second = p) {
+  await afterItCame(page.locator(gone).first())
   await page.evaluate(({ sel, gap }) => {
     const w = window as any
     w.__tapsOff?.()
@@ -481,6 +482,26 @@ export function secondHeardFirst(t: TapTrace, what: string) {
 export async function afterTheMoment(page: Page) {
   await page.waitForFunction(() => { const at = (window as any).__goneAt; return at !== null && performance.now() - at > 650 })
 }
+/** HE HAS SEEN THE WINDOW FOR HALF A SECOND (his D4790, 29 Dec 26: on the Leave War a window just opened ignores a finger's tap; src/ui/opened.ts). Asked before a
+ *  finger's tap `on` something in a window: two frames of the page's own, then half a second on its own clock, from the moment this first finds the window up
+ *  (never sooner than the app's). An ignored tap is gone for good, so waiting for what it should bring never ends, and tapping again turns a switch
+ *  back. Once for each opening, so the next tap in it goes at once; nothing for what stands in no window (the grid, the page), nor for the number pad. An
+ *  event window turned into its presets is another window: known by its two names, as the app knows it. */
+export async function afterItCame(on: Locator) {
+  await on.evaluate(async el => {
+    const box = el.closest('.bidsheet, .floatwin, .evpeek, .umlist, .leglist, .mv-banner, .appr-slim, .airpop, .modal, .availwin, .chgwin')
+    if (!box) return
+    const seen: WeakMap<Element, string> = ((window as any).__cameSeen ??= new WeakMap()), names = `${box.getAttribute('data-testid')} ${box.getAttribute('aria-label')}`
+    if (seen.get(box) === names) return
+    const frame = () => new Promise(r => requestAnimationFrame(r))
+    await frame(); await frame()
+    const from = performance.now()
+    while (performance.now() - from < 520) await frame()
+    seen.set(box, names)
+  })
+}
+/** a finger's tap, the window it falls in seen for half a second first (`afterItCame`) */
+export const fingerTap = async (on: Locator) => { await afterItCame(on); await on.tap() }
 /** THE PAGE HELD BUSY, ONCE, as a slow tablet's redraw holds it — for `ms`, in the same turn of its work in which `gone` leaves
  *  the page (a window closing), so the page hears nothing that is pressed meanwhile until it is free again. */
 export async function busyAfterItGoes(page: Page, gone: string, ms: number) {
@@ -680,10 +701,10 @@ export async function tapCalendarDate(page: Page, iso: string, touch = false) {
   await expect(page.locator('[data-testid="dcal-card"]'), 'a tap on a date closes the calendar').toHaveCount(0)
 }
 
-/** open a date box and pick a date on its calendar, as a person does */
+/** open a date box and pick a date on its calendar, as a person does (its window seen for half a second first: D4790) */
 export async function pickDate(page: Page, sel: string, iso: string, touch = false) {
   const box = page.locator(sel).first()
-  await (touch ? box.tap() : box.click())
+  await (touch ? fingerTap(box) : box.click())
   await expect(page.locator('[data-testid="dcal-card"]')).toBeVisible()
   await tapCalendarDate(page, iso, touch)
   await expect(box).toHaveAttribute('data-value', iso)
@@ -711,3 +732,28 @@ export async function pressMore(page: Page, item: string, prefix: 'bid' | 'sel' 
   await page.locator(`[data-testid="${prefix}-more"]`).click()
   await page.locator(`[data-testid="${item}"]`).click()
 }
+
+/** Presses each BEGUN at its own time (`at`, ms from the first) and held `held` ms: a phone's finger, or a PC's mouse, `n` the click of a quick run it counts as.
+ *  (Sent through the browser's own tool, one not waiting for the other to be answered. It gives each the time at which it HEARS it, whatever stamp is sent, 31 Dec 26: on a slow machine they may
+ *  come later than asked, never sooner.) */
+export async function timedPresses(page: Page, phone: boolean, presses: { p: { x: number; y: number }; at: number; held: number; n?: number; after?: Promise<unknown> }[]) {
+  const cdp = await page.context().newCDPSession(page), all: Promise<unknown>[] = []
+  let t0 = Date.now()
+  for (const { p, at, held, n = 1, after } of presses) for (const [down, when] of [[true, at], [false, at + held]] as const) {
+    /* (`after`: it goes down once that has come, not at its time) */
+    if (down && after) { await after; t0 = Date.now() - at }
+    await new Promise<void>(r => setTimeout(r, Math.max(0, t0 + when - Date.now())))
+    all.push(phone ? cdp.send('Input.dispatchTouchEvent', { type: down ? 'touchStart' : 'touchEnd', touchPoints: down ? [p] : [] })
+      : cdp.send('Input.dispatchMouseEvent', { type: down ? 'mousePressed' : 'mouseReleased', x: p.x, y: p.y, button: 'left', clickCount: n }))
+  }
+  await Promise.all(all); await cdp.detach()
+}
+/** From now on, note what each press refused as it goes down had met on Approvals: the button, its line, and "(moving)" where that line was still sliding. */
+export const noteRefusals = (page: Page) => page.evaluate(() => {
+  const stop = Event.prototype.stopImmediatePropagation, met: string[] = (window as any).met = []
+  Event.prototype.stopImmediatePropagation = function () {
+    if (this.type === 'pointerdown') { const e = this.target as Element, l = e.closest('.appr-line'); met.push(`${e.closest('button')?.getAttribute('data-testid')} ${l?.getAttribute('data-testid')}${l?.textContent}${l && getComputedStyle(l).transform !== 'none' ? ' (moving)' : ''}`) }
+    stop.call(this)
+  }
+})
+export const refusedOn = (page: Page): Promise<string[]> => page.evaluate(() => (window as any).met)

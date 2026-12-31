@@ -83,3 +83,12 @@ export function ownClock(): { wait: (ms: number) => Promise<void>; pass: (ms: nu
   const pass = (ms: number) => { t += ms }
   return { pass, wait: async ms => { await act(async () => { await new Promise(r => setTimeout(r, ms)); pass(ms) }) } }
 }
+
+/** A WINDOW HE HAS SEEN FOR HALF A SECOND (his D4790, 29 Dec 26: one just opened ignores a finger's tap; ui/opened.ts): the page draws what came, two
+ *  frames, then the clock alone moves 0.6 s (`pass`: `ownClock` above). Said after an OPENING, before a finger's tap IN that window; never between the
+ *  two taps a test is about. A file on the machine's own clock gives no `pass`: the time is then waited out. */
+export async function hasStood(pass?: (ms: number) => void): Promise<void> {
+  await act(async () => { await new Promise<void>(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))) })
+  if (pass) pass(600)
+  else await act(async () => { await new Promise(r => setTimeout(r, 600)) })
+}

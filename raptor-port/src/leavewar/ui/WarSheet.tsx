@@ -96,7 +96,8 @@ export function WarSheet({ onClose, initial = null }: {
          (Astra's read of [LW-RETURN-KEEPS-SEARCH], finding 1; the fix round's narrow read, finding 1). "+ New period"
          pressed on the war itself is as before. */
       if (made && initial) showWarGrid()
-      if (made) { selectWar(made.period.id); focusDay(start) }
+      /* (`own`: the page's landing, never a day he asked for, so it wears today's ring only where the new period holds today — D4793) */
+      if (made) { selectWar(made.period.id); focusDay(start, { own: true }) }
       return onClose()
     }
     // An overlap NAMES the war it hit. The generic sentence sent the owner

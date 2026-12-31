@@ -19,6 +19,7 @@ import { validIso, type FlyCls, type FlyRule } from '../state/flyplan-model'
 import { WD_LONG, sayDateY, sayDateYY } from './daysfmt'
 import { DateBox } from './DateBox'
 import { useGuardWork, useGuardCount } from './guard'
+import { useGuardOnRemove } from '../leavewar/ui/gridguard'
 
 type Cls = 'day' | 'night' | 'nf'
 /* a rule is never "no flying set" from this form: a Saturday has none until he says otherwise, and a rule that said
@@ -65,6 +66,8 @@ export function EveryWeekday({ wd, from: from0, unit, onClose }: {
   /* this weekday's rules, in date order (the plan keeps its rules sorted by start). Read at every paint: this window is
      drawn by Days, which repaints on the scheduler's signal — so the list follows a Remove, an Undo, a Save */
   const mine = getFlyPlan(unit).rules.filter(r => r.wd === wd)
+  /* Remove tapped twice: the second tap presses nothing of what comes there as the list closes up (his D4890) */
+  useGuardOnRemove('everywd', mine.map(r => r.id).join(' '))
   const said = (r: FlyRule) => `${LEAD[r.cls]} · from ${sayDateYY(r.from)} · ${r.until ? 'until ' + sayDateYY(r.until) : 'no end'}`
 
   const done = (then: () => void) => (r: FlySave) => { if (r.ok) then(); else setErr(r.message || 'This change could not be saved.') }

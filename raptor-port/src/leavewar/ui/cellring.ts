@@ -15,6 +15,10 @@ const LOOK_MS = 4000
 let timer: ReturnType<typeof setTimeout> | null = null
 let ringed: HTMLElement | null = null
 let GEN = 0
+let lookedFor = ''
+
+/** The grid was asked for another day: a cell still being looked for is no longer the newest ask, and moves nothing. */
+export function stopRingLook(date: string | null): void { if (date !== lookedFor) GEN++ }
 
 function clearRing(): void {
   if (timer) { clearTimeout(timer); timer = null }
@@ -24,6 +28,7 @@ function clearRing(): void {
 /** Bring this man's day into view on the grid and ring his cell. `bar` — the height kept clear at the foot (the slim bar). */
 export function ringCell(personId: string, date: string, bar = 0): void {
   clearRing()
+  lookedFor = date
   focusDay(date)
   /* looked for by TIME, not by a count of frames: a far month, or the war's first visit of a session, takes about a second
      to draw, and 40 frames (two-thirds of a second) gave up before it came (the scenario designer's ★3) */

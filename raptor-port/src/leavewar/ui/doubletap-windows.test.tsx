@@ -12,12 +12,15 @@ import { INPUTS } from '../../engine/inputs'
 import { initStore, lwHistInit, setRole } from '../state/store'
 import { setLwOnScreen } from '../state/screen'
 import { memoryBackend } from '../state/storage'
-import { atOneMoment, elevenCounters, ownClock } from '../testkit'
+import { atOneMoment, elevenCounters, hasStood, ownClock } from '../testkit'
 import { askLw } from './lwnav'
 import { Matrix } from './Matrix'
 
 /* the time between two taps is the test's own, never the machine's (testkit `ownClock`) */
-const { wait } = ownClock()
+const { wait, pass } = ownClock()
+/* THE WINDOW HAS STOOD HALF A SECOND BEFORE HE PRESSES IN IT (his D4790, 29 Dec 26: one just opened ignores a finger's tap; ui/opened.ts): drawn,
+   then the clock alone moves. The time between the tap that closes it and the tap after is what these tests are about, and is left as it was */
+const stood = () => hasStood(pass)
 const ISNAP = JSON.stringify(INPUTS)
 const CELL = 'cell-asics-2026-01-29'
 const picker = () => screen.queryByTestId('bid-picker')
@@ -53,35 +56,39 @@ beforeEach(() => {
 afterEach(() => { INPUTS.length = 0; JSON.parse(ISNAP).forEach((i: any) => INPUTS.push(i)) })
 
 describe('a double tap on another window\'s closing button ([LW-DOUBLETAP-OTHER-WINDOWS])', () => {
-  it('the person window\'s ✕', () => {
+  it('the person window\'s ✕', async () => {
     render(<Matrix />)
     fireEvent.click(screen.getAllByTestId('person-asics')[0]!)
+    await stood()
     expect(screen.getByTestId('person-window')).toBeTruthy()
     tap(screen.getByTestId('pw-close'))
     expect(screen.queryByTestId('person-window')).toBeNull()
     second('the person window')
   })
 
-  it('⚙ Settings\' ✕', () => {
+  it('⚙ Settings\' ✕', async () => {
     render(<Matrix />)
     settings()
+    await stood()
     tap(screen.getByTestId('settings-close'))
     expect(screen.queryByTestId('settings-sheet')).toBeNull()
     second('Settings')
   })
 
-  it('⚙ Settings\' "Rearrange the grid", which closes it onto the grid', () => {
+  it('⚙ Settings\' "Rearrange the grid", which closes it onto the grid', async () => {
     render(<Matrix />)
     settings()
+    await stood()
     tap(screen.getByTestId('settings-rearrange'))
     expect(screen.queryByTestId('settings-sheet')).toBeNull()
     tap(screen.getAllByTestId('person-asics')[0]!)
     expect(screen.queryByTestId('person-window'), 'no figures opened behind it').toBeNull()
   })
 
-  it('the event window\'s ✕', () => {
+  it('the event window\'s ✕', async () => {
     render(<Matrix />)
     fireEvent.click(screen.getByTestId('event-0-2026-01-05'))
+    await stood()
     expect(screen.getByTestId('event-sheet')).toBeTruthy()
     tap(screen.getByTestId('event-cancel'))
     expect(screen.queryByTestId('event-sheet')).toBeNull()
@@ -91,6 +98,7 @@ describe('a double tap on another window\'s closing button ([LW-DOUBLETAP-OTHER-
   it('the event window\'s Save, and then its Delete', async () => {
     render(<Matrix />)
     fireEvent.click(screen.getByTestId('event-0-2026-01-05'))
+    await stood()
     fireEvent.change(screen.getByTestId('event-text'), { target: { value: 'Range day' } })
     tap(screen.getByTestId('event-apply'))
     expect(screen.queryByTestId('event-sheet'), 'saved and closed').toBeNull()
@@ -111,9 +119,10 @@ describe('a double tap on another window\'s closing button ([LW-DOUBLETAP-OTHER-
      machine's slowness is played here by a clock that leaps 1.2 s at every reading; a tap stays one moment all the same
      (testkit `atOneMoment`), so the guard is judged on what the person did, never on how long jsdom took to draw. Red
      first: without it this failed with GitHub's very words. */
-  it('the event window\'s Save on a slow machine — the clock leaping 1.2 s at each reading', () => {
+  it('the event window\'s Save on a slow machine — the clock leaping 1.2 s at each reading', async () => {
     render(<Matrix />)
     fireEvent.click(screen.getByTestId('event-0-2026-01-05'))
+    await stood()
     fireEvent.change(screen.getByTestId('event-text'), { target: { value: 'Range day' } })
     const real = performance.now
     let at = real.call(performance)
@@ -129,6 +138,7 @@ describe('a double tap on another window\'s closing button ([LW-DOUBLETAP-OTHER-
     render(<Matrix />)
     settings()
     fireEvent.click(screen.getByTestId('counter-add'))
+    await stood()
     expect(screen.getByTestId('counter-form')).toBeTruthy()
     tap(screen.getByTestId('cform-close'))
     expect(screen.queryByTestId('counter-form')).toBeNull()
@@ -136,15 +146,17 @@ describe('a double tap on another window\'s closing button ([LW-DOUBLETAP-OTHER-
     await wait(650)
     settings()
     fireEvent.click(screen.getByTestId('counter-add'))
+    await stood()
     tap(screen.getByTestId('cform-cancel'))
     expect(screen.queryByTestId('counter-form')).toBeNull()
     second('the counter form\'s Cancel')
   })
 
-  it('the counter form\'s Delete (a counter opened from its Manning sheet)', () => {
+  it('the counter form\'s Delete (a counter opened from its Manning sheet)', async () => {
     render(<Matrix />)
     fireEvent.click(screen.getByTestId('manning-info-sets'))
     fireEvent.click(screen.getByTestId('counter-edit-open'))
+    await stood()
     expect(screen.getByTestId('counter-form')).toBeTruthy()
     /* "Delete counter" asks once (D677): its first press arms it, its second deletes and closes */
     fireEvent.click(screen.getByTestId('cform-delete'))
@@ -153,47 +165,52 @@ describe('a double tap on another window\'s closing button ([LW-DOUBLETAP-OTHER-
     second('the counter form\'s Delete')
   })
 
-  it('the counter form\'s Save (a counter opened from its Manning sheet, renamed)', () => {
+  it('the counter form\'s Save (a counter opened from its Manning sheet, renamed)', async () => {
     render(<Matrix />)
     fireEvent.click(screen.getByTestId('manning-info-sets'))
     fireEvent.click(screen.getByTestId('counter-edit-open'))
+    await stood()
     fireEvent.change(screen.getByTestId('cform-name'), { target: { value: 'CREW SETS 2' } })
     tap(screen.getByTestId('cform-save'))
     expect(screen.queryByTestId('counter-form'), 'saved and closed').toBeNull()
     second('the counter form\'s Save')
   })
 
-  it('the Events list\'s ✕', () => {
+  it('the Events list\'s ✕', async () => {
     render(<Matrix />)
     settings()
     fireEvent.click(screen.getByTestId('settings-events'))
+    await stood()
     expect(screen.getByTestId('events-sheet')).toBeTruthy()
     tap(screen.getByTestId('events-close'))
     expect(screen.queryByTestId('events-sheet')).toBeNull()
     second('the Events list')
   })
 
-  it('the Manning sheet\'s ✕', () => {
+  it('the Manning sheet\'s ✕', async () => {
     render(<Matrix />)
     fireEvent.click(screen.getByTestId('manning-info-sets'))
+    await stood()
     expect(screen.getByTestId('manning-sheet')).toBeTruthy()
     tap(screen.getByTestId('manning-info-close'))
     expect(screen.queryByTestId('manning-sheet')).toBeNull()
     second('the Manning sheet')
   })
 
-  it('the OIL tracker\'s ✕', () => {
+  it('the OIL tracker\'s ✕', async () => {
     render(<Matrix />)
     act(() => askLw({ kind: 'oil' }))
+    await stood()
     expect(screen.getByTestId('oil-sheet')).toBeTruthy()
     tap(screen.getByTestId('oil-close'))
     expect(screen.queryByTestId('oil-sheet')).toBeNull()
     second('the OIL tracker')
   })
 
-  it('the event box\'s Edit — a press inside the box that takes it away', () => {
+  it('the event box\'s Edit — a press inside the box that takes it away', async () => {
     render(<Matrix />)
     fireEvent.click(screen.getByTestId('event-0-2026-01-01'))
+    await stood()
     expect(screen.getByTestId('event-peek')).toBeTruthy()
     tap(screen.getByTestId('event-peek-edit'))
     expect(screen.queryByTestId('event-peek')).toBeNull()
@@ -201,9 +218,10 @@ describe('a double tap on another window\'s closing button ([LW-DOUBLETAP-OTHER-
   })
 
   /* what the built guard lets through, it lets through here too */
-  it('a finger\'s quick tap on another day, away from the ✕, opens it', () => {
+  it('a finger\'s quick tap on another day, away from the ✕, opens it', async () => {
     render(<Matrix />)
     settings()
+    await stood()
     tap(screen.getByTestId('settings-close'))
     tap(screen.getByTestId(CELL), 200, 300)
     expect(picker()).toBeTruthy()
@@ -221,9 +239,10 @@ describe('a double tap on another window\'s closing button ([LW-DOUBLETAP-OTHER-
     expect(picker(), 'a desktop\'s quick next click').toBeTruthy()
   })
 
-  it('a window closed by Escape leaves no press to guard: a tap at once opens', () => {
+  it('a window closed by Escape leaves no press to guard: a tap at once opens', async () => {
     render(<Matrix />)
     fireEvent.click(screen.getAllByTestId('person-asics')[0]!)
+    await stood()
     tap(screen.getByTestId('pw-name'))   // a press inside the window, at the old spot
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByTestId('person-window')).toBeNull()
@@ -234,6 +253,7 @@ describe('a double tap on another window\'s closing button ([LW-DOUBLETAP-OTHER-
   it('a tap after the moment opens as ever', async () => {
     render(<Matrix />)
     settings()
+    await stood()
     tap(screen.getByTestId('settings-close'))
     await wait(650)
     tap(screen.getByTestId(CELL))
@@ -268,9 +288,10 @@ const opens = (what: string) => {
 }
 
 describe('a window that went without a press arms nothing (the fix round, F1 and F4)', () => {
-  it('the event box: a touch inside it, then Escape — a tap at once at that place opens the day', () => {
+  it('the event box: a touch inside it, then Escape — a tap at once at that place opens the day', async () => {
     render(<Matrix />)
     const box = openBox()
+    await stood()
     tap(box)
     expect(screen.getByTestId('event-peek'), 'a tap inside leaves it open').toBeTruthy()
     fireEvent.keyDown(box, { key: 'Escape' })
@@ -278,17 +299,21 @@ describe('a window that went without a press arms nothing (the fix round, F1 and
     opens('after Escape')
   })
 
-  it('…then a scroll closes it — the same', () => {
+  it('…then a scroll closes it — the same', async () => {
     render(<Matrix />)
-    tap(openBox())
+    const box = openBox()
+    await stood()
+    tap(box)
     fireEvent.scroll(window)
     expect(screen.queryByTestId('event-peek')).toBeNull()
     opens('after a scroll')
   })
 
-  it('…then a resize closes it — the same', () => {
+  it('…then a resize closes it — the same', async () => {
     render(<Matrix />)
-    tap(openBox())
+    const box = openBox()
+    await stood()
+    tap(box)
     fireEvent(window, new Event('resize'))
     expect(screen.queryByTestId('event-peek')).toBeNull()
     opens('after a resize')
@@ -296,7 +321,9 @@ describe('a window that went without a press arms nothing (the fix round, F1 and
 
   it('…and the same when the press inside was made more than 600 ms before the scroll', async () => {
     render(<Matrix />)
-    tap(openBox())
+    const box = openBox()
+    await stood()
+    tap(box)
     await wait(650)
     fireEvent.scroll(window)
     expect(screen.queryByTestId('event-peek')).toBeNull()
@@ -305,9 +332,10 @@ describe('a window that went without a press arms nothing (the fix round, F1 and
 
   /* F4: a finger put ON the box that became a swipe — the browser takes the touch over (pointercancel), the page scrolls
      and the box goes */
-  it('a press on the event box that became a swipe: the day under it, tapped at once, opens', () => {
+  it('a press on the event box that became a swipe: the day under it, tapped at once, opens', async () => {
     render(<Matrix />)
     const box = openBox()
+    await stood()
     press(box, 'pointerdown')
     press(box, 'pointercancel')
     fireEvent.scroll(window)
@@ -317,9 +345,10 @@ describe('a window that went without a press arms nothing (the fix round, F1 and
 
   /* F4, the cancelled touch by itself (the test above is also held by the box's own scroll close): a finger put on a
      window that the browser took over, and the window then gone without a press, within the second */
-  it('a touch on a window the browser took over (pointercancel), the window then closed without a press: the day opens', () => {
+  it('a touch on a window the browser took over (pointercancel), the window then closed without a press: the day opens', async () => {
     render(<Matrix />)
     act(() => askLw({ kind: 'oil' }))
+    await stood()
     const sheet = screen.getByTestId('oil-sheet')
     press(sheet, 'pointerdown')
     press(sheet, 'pointercancel')
@@ -330,9 +359,10 @@ describe('a window that went without a press arms nothing (the fix round, F1 and
 
   /* …but only THAT touch is forgotten (the narrow read of the fix round): one finger rests on the screen and the browser
      takes it over for a scroll while ANOTHER finger taps the ✕ — the ✕ press is still the press that closed the window */
-  it('another finger the browser took over (a pointercancel for another pointer) does not forget the ✕ press: the second tap is still swallowed', () => {
+  it('another finger the browser took over (a pointercancel for another pointer) does not forget the ✕ press: the second tap is still swallowed', async () => {
     render(<Matrix />)
     act(() => askLw({ kind: 'oil' }))
+    await stood()
     const x = screen.getByTestId('oil-close')
     press(x, 'pointerdown')
     x.dispatchEvent(new PointerEvent('pointercancel', { bubbles: true, pointerId: 9, pointerType: 'touch' }))
@@ -343,12 +373,14 @@ describe('a window that went without a press arms nothing (the fix round, F1 and
 
   /* F4: an OLD press inside a window, and the window then closed by something that is no press (here the top row's ask
      for the grid, which takes the OIL tracker down) */
-  it('a press inside a window 1.2 s ago, the window then closed without a press: a tap at that place opens the day', () => {
+  it('a press inside a window 1.2 s ago, the window then closed without a press: a tap at that place opens the day', async () => {
     render(<Matrix />)
     let t = 5000
     const now = vi.spyOn(performance, 'now').mockImplementation(() => t)
     try {
       act(() => askLw({ kind: 'oil' }))
+      await stood()
+      t += 600            // (this test's own clock: the window has stood half a second on it too)
       tap(screen.getByTestId('oil-sheet'))
       t += 1200
       act(() => askLw({ kind: 'grid' }))
@@ -359,12 +391,14 @@ describe('a window that went without a press arms nothing (the fix round, F1 and
 
   /* …and the real protection stays: the ✕ held 1.2 s and then let go still closes the window by that press — the time
      counts from the release */
-  it('the ✕ held 1.2 s, then released: the second tap at once is still swallowed', () => {
+  it('the ✕ held 1.2 s, then released: the second tap at once is still swallowed', async () => {
     render(<Matrix />)
     let t = 5000
     const now = vi.spyOn(performance, 'now').mockImplementation(() => t)
     try {
       fireEvent.click(screen.getAllByTestId('person-asics')[0]!)
+      await stood()
+      t += 600            // (this test's own clock: the window has stood half a second on it too)
       const x = screen.getByTestId('pw-close')
       press(x, 'pointerdown')
       t += 1200
@@ -379,10 +413,11 @@ describe('a window that went without a press arms nothing (the fix round, F1 and
 /* PROMISED, NOW HELD (the fix round, F3): what the guard's comment says of two windows up at once, of one window handing
    over to the next, and of a Save that keeps its window open */
 describe('two windows, a hand-over and a refused save (the fix round, F3)', () => {
-  it('the person window stays up while ⚙ Settings closes by its ✕: the second tap there is swallowed, a press on the person window answers', () => {
+  it('the person window stays up while ⚙ Settings closes by its ✕: the second tap there is swallowed, a press on the person window answers', async () => {
     render(<Matrix />)
     fireEvent.click(screen.getAllByTestId('person-asics')[0]!)
     settings()
+    await stood()
     tap(screen.getByTestId('settings-close'))
     expect(screen.queryByTestId('settings-sheet')).toBeNull()
     expect(screen.getByTestId('person-window'), 'the person window stays').toBeTruthy()
@@ -391,47 +426,61 @@ describe('two windows, a hand-over and a refused save (the fix round, F3)', () =
     expect(screen.queryByTestId('person-window'), 'a press on the person window right after answers').toBeNull()
   })
 
-  it('…and a tap on a day 60 px away opens it', () => {
+  it('…and a tap on a day 60 px away opens it', async () => {
     render(<Matrix />)
     fireEvent.click(screen.getAllByTestId('person-asics')[0]!)
     settings()
+    await stood()
     tap(screen.getByTestId('settings-close'))
     tap(screen.getByTestId(CELL), 70, 10)
     expect(picker()).toBeTruthy()
   })
 
-  it('a hand-over costs nothing: Settings → "＋ Counter", the counter form\'s own button pressed at once at that place answers', () => {
+  /* ANOTHER ANSWER SINCE HIS D4790 (29 Dec 26; told to him, D4503), in this test and the next. Before: the new window's own button, pressed the instant
+     the window came at that place, answered ("a hand-over costs nothing": the GRID's guard eats nothing on the new window, which still holds). Now
+     the window just opened ignores a finger's tap for half a second, and its button answers after it */
+  it('a hand-over costs the grid\'s guard nothing: Settings → "＋ Counter", the counter form\'s own button pressed at once presses nothing (D4790), and after half a second answers', async () => {
     render(<Matrix />)
     settings()
+    await stood()
     tap(screen.getByTestId('counter-add'))
     expect(screen.getByTestId('counter-form')).toBeTruthy()
+    tap(screen.getByTestId('cform-cancel'))
+    expect(screen.queryByTestId('counter-form'), 'the form has only just come').toBeTruthy()
+    await stood()
     tap(screen.getByTestId('cform-cancel'))
     expect(screen.queryByTestId('counter-form'), 'its Cancel answered').toBeNull()
   })
 
-  it('…the event box\'s Edit → the event window\'s first button pressed at once at that place answers', () => {
+  it('…the event box\'s Edit → the event window\'s first button pressed at once presses nothing (D4790), and after half a second answers', async () => {
     render(<Matrix />)
     openBox()
+    await stood()
     tap(screen.getByTestId('event-peek-edit'))
     expect(screen.getByTestId('event-sheet')).toBeTruthy()
+    tap(screen.getByTestId('event-edit-types'))
+    expect(screen.queryByTestId('event-types-sheet'), 'the event window has only just come').toBeNull()
+    await stood()
     tap(screen.getByTestId('event-edit-types'))
     expect(screen.getByTestId('event-types-sheet'), 'its first button answered').toBeTruthy()
   })
 
-  it('an event Save refused keeps its window open and arms nothing', () => {
+  it('an event Save refused keeps its window open and arms nothing', async () => {
     render(<Matrix />)
     /* an empty Event cell: the window opens with nothing picked, so its Save is refused ("Pick a preset, or type a name.") */
     fireEvent.click(screen.getByTestId('event-0-2026-01-05'))
+    await stood()
     tap(screen.getByTestId('event-apply'))
     expect(screen.getByTestId('event-sheet'), 'refused: the window stays').toBeTruthy()
     expect(screen.getByTestId('event-problem')).toBeTruthy()
     opens('after a refused Save')
   })
 
-  it('a counter Save that cannot go through (no name yet) keeps its window open and arms nothing', () => {
+  it('a counter Save that cannot go through (no name yet) keeps its window open and arms nothing', async () => {
     render(<Matrix />)
     settings()
     fireEvent.click(screen.getByTestId('counter-add'))
+    await stood()
     tap(screen.getByTestId('cform-save'))
     expect(screen.getByTestId('counter-form'), 'not saved: the window stays').toBeTruthy()
     opens('after a Save that did not go through')
@@ -446,6 +495,7 @@ describe('the Events list\'s ✕, then a first press on the bell', () => {
     render(<><div className="topbar lw-top"><button className="bellbtn" data-testid="test-bell">Notifications</button></div><Matrix /></>)
     settings()
     fireEvent.click(screen.getByTestId('settings-events'))
+    await stood()
     const bell = screen.getByTestId('test-bell'), rang = vi.fn()
     bell.addEventListener('click', rang)
     const full = (el: Element, id: number, at: number) => {

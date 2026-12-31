@@ -24,10 +24,11 @@ import { lwEscCloses } from './lwescape'
 import { decisionWords, emptyPeriodWords, useDecisionNote } from './apprnote'
 import { useListMotion } from './apprmotion'
 import { noteTop } from '../../ui/toast'
+import { ignore, pressOf } from '../../ui/presses'
 import { isOilUp } from './lwnav'
 import { boxText, kindOf } from '../engine'
 import { aloneWhy } from './decidedwords'
-import { decideRequests, decideWhy, getState, getVersion, postedOutBy, selectWar, worldUnit, type DecideTo } from '../state/store'
+import { decideRequests, decideWhy, getState, getVersion, postedOutBy, selectWar, warKey, worldUnit, type DecideTo } from '../state/store'
 import { cellParts } from '../state/rows'
 import type { WarRec } from '../engine'
 import { type ApprRow as Row, figuresOf, linesOfWar, pendingCount, pendingElsewhere, type ApprLine } from '../approvals'
@@ -39,6 +40,8 @@ import { ClipIcon } from '../../ui/icons'
 import { KeepWhole } from '../../ui/KeepWhole'
 import { askLw, askApprRing, apprMode, apprRingAsked, apprStepAsked, clearApprStep, lwNavVersion, setApprMode, subscribeLwNav, takeApprRing } from './lwnav'
 import { ringCell, verticallyInView } from './cellring'
+import { useCameUnderFinger } from './gridguard'
+import { useCalendarStays } from './pickhold'
 import { RangePicker, type Range } from './RangePicker'
 import { DecideMark } from './SheetActions'
 import { askWarSwitch } from './sheetask'
@@ -70,6 +73,8 @@ function currentLines() {
 // A move or an edit to the request's words or papers may keep the record id.
 const coverage = (lines: ApprLine[]) => JSON.stringify(lines.map(l =>
   [l.warId, l.personId, l.parts, l.remarks ?? '', l.till ?? null, l.docIds]))
+/* what a press on this one line would decide: the mark each line wears for the list's guard (apprmotion.ts; D4799) */
+const lineMark = (l: ApprLine) => coverage([l])
 
 // A cell change also carries the other half and any awards. Follow only the
 // requests actually added, moved, retyped or returned to waiting on the grid.
@@ -138,82 +143,65 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   const [picking, setPicking] = useState(false)
   const pickRef = useRef<HTMLDivElement | null>(null)
   const pickBtn = useRef<HTMLButtonElement | null>(null)
-  /* "Pick dates…" is a click-open popup: it closes on a press outside it (its button counting as inside) and on Escape,
-     the keyboard back on its button (4 Sep 26; the scenario designer's 14) */
-  // eslint-disable-next-line react-doctor/effect-needs-cleanup -- a press's own listeners must outlive this effect (that press closes the picker, which ends it) to take the click it makes; each removes itself at that click, a cancel, the next press or 500 ms after the lift
+  const came = useCameUnderFinger()
+  /* "Pick dates…" is a click-open popup: it closes on a click outside it (its button counting as inside) and on Escape, the keyboard back on its button
+     (4 Sep 26; the scenario designer's 14).
+     IT GOES AT THAT PRESS'S CLICK, NEVER AS THE PRESS LANDS (chat 666, 30 Dec 26: the cause of M4 and of every mend to it since). The calendar stands above the
+     list, so its going moves every line. Closed as a press landed, the list moved under a finger still down, and the click the browser then made of that
+     press was hit against lines that had not been there when he pressed. So the click had to be found and taken, and each way of finding it (so long from
+     the press, from the lift, by the control each was on, by the app's record of presses) left an order of events in which it was missed, or another was
+     taken for it: a key's click before it, no click at all, one later than the wait, a control that never moved. A click is the browser's own word that the
+     press is over and was a tap. Until it comes nothing has moved, so it falls on what he pressed and nothing of that press is left to find: no listener
+     here outlives the calendar, and none keeps a clock.
+     - A PRESS THAT MAKES NO CLICK CLOSES NOTHING: a finger that scrolls the page from outside it (D1421: the list jumped under that very finger), a long
+       press, the right button.
+     - INSIDE IS WHERE THE PRESS WENT DOWN (ui/presses.ts), wherever its click falls: one dragged off the calendar leaves it up, and one that went down
+       outside picks no day and does not open it again. A click no press here made is judged by where it falls.
+     - A KEY'S CLICK IS NO PRESS OUTSIDE: Enter on a chip does the chip's job and leaves it up, as it always did. Of the keys only Escape closes it.
+     - THE CLICK DOES ITS JOB WHERE NOTHING WILL MOVE (R2-2): the top bar's Undo, the bell, the Grid tab, a chip, "Approve all" need no second press. In the
+       box the calendar shares with the list it only closes the calendar (M4, D1421): every line there is about to move.
+     - THE LINES THAT THEN COME UP ARE THE LIST'S OWN TO GUARD, whatever closed it: this click, the last day, its own button, Escape; and so is whatever else
+       the page brings under the finger, for its second tap (apprmotion.ts; D4036).
+     - NO PRESS DECIDES A LEAVE IT DID NOT GO DOWN ON: a click that falls on a line, or on "Approve all" already asking, its press begun elsewhere, does
+       nothing there (the page had moved between the two: read in the code, no way to press it known). ONLY THOSE: a browser moves a finger's tap that just
+       missed a chip or a day to it, and that is the chip or the day he meant.
+     WHY NOT THE POINTER'S DOWN, as the project's guide writes this rule (docs/guide-full.md, "A click-open popup closes on a click outside it"): his own word
+     is a click outside it, and the guide's example lies over the page, so nothing moves as it goes. This calendar holds the list down.
+     HIS IPHONE MAKES A CLICK OF A TAP ON BARE CARD: Safari does so where the thing tapped, or anything round it up to the document, listens for one (WebKit's
+     nodeRespondingToClickEvents). React listens on #root, round the whole app (main.tsx); below the app's foot, where the page has only its own bottom pad,
+     this listener on the document does. So nothing is added for it. */
   useEffect(() => {
     if (!picking) return
-    const down = (e: Event) => {
-      const t = e.target as Node | null
-      if (t && (pickRef.current?.contains(t) || pickBtn.current?.contains(t))) return
-      /* on a PC the calendar opens inside the box that scrolls (the walk's W3, below): a press on that box's own scroll bar,
-         dragged to reach the calendar's last weeks on a short window, is not a press outside it */
-      const sc = scrollRef.current
-      if (sc && t === sc && (e as PointerEvent).offsetX >= sc.clientWidth) return
+    /* (the calendar itself: its box runs on past its right side, and that strip is bare card) */
+    const inside = (n: Node | null): boolean => !!n && (!!pickRef.current?.firstElementChild?.contains(n) || !!pickBtn.current?.contains(n))
+    const click = (e: MouseEvent) => {
+      if (e.detail === 0) return
+      const t = e.target instanceof Node ? e.target : null, p = pressOf(e), sc = scrollRef.current
+      const decides = e.target instanceof Element ? e.target.closest('.appr-line, .appr-aline, .appr-all.armed') : null, strayed = !!p && !!decides && !p.path.includes(decides)
+      const stop = () => { e.preventDefault(); e.stopPropagation() }
+      /* (a finger just beside a day of its last column, and the browser gives that day the click: inside) */
+      if (p ? p.path.some(inside) || (inside(t) && p.path.includes(pickRef.current!)) : inside(t)) { if (strayed) { ignore(e); stop() } return }
+      /* on a PC the calendar opens inside the box that scrolls (the walk's W3, below): a press on that box's own scroll bar, dragged to reach the
+         calendar's last weeks on a short window, is not a press outside it */
+      if (sc && t === sc && e.offsetX >= sc.clientWidth) return
       setPicking(false)
-      /* …AND THAT PRESS ONLY CLOSES IT (the fixes' M4 — the re-walk's B-F3): on a phone the calendar stands inline above the
-         list, so closing it on the press moved the list up under the finger, and the click that ends the press landed on
-         ANOTHER man's Approve — a decision he never made (D1421: nothing moves under his finger). The click this press
-         makes is taken here, before anything under it can act — on a desktop by the mouse as on a phone by a finger: the
-         click that follows THIS press's lift, and only that one; a press that makes no click (a scroll) leaves nothing
-         waiting for the next.
-         FROM THE LIFT, HOWEVER LONG THE PRESS (the fixes' round 2, R2-1): the taker was timed from the press, so a press held
-         about a second — an iPhone fires the click at the lift — found nothing waiting and approved the line then under the
-         finger. It is armed at this press's own lift and ends on a cancelled press, the next press, or half a second after
-         the lift (the click follows the lift at once).
-         ONLY WHERE THE PRESS WOULD MISS (R2-2): a click on what was pressed, which has not moved, does its job — the top
-         bar's Undo, the bell, the Grid tab need no second press; one that lands elsewhere, or on a thing the calendar's
-         closing moved, is taken.
-         …MEASURED BY THE CONTROL EACH IS ON (the fixes' round 3, R3-1, R3-2): round 2 asked whether the press's target
-         CONTAINED the click's — so a finger on the empty card beside or under the calendar (the card holds every line and
-         never moves) let its click, landing on a line's Approve as the list moved up, act: M4 again; and an icon pressed and
-         its button's edge lifted was taken, the icon not holding its own button. Now the press and the click each resolve to
-         the nearest pressable thing; they must be the same one, and it must not have moved. */
-      const PRESS = 'button, a[href], input, select, textarea, label, summary, [role="button"], [role="tab"], [role="link"], [role="option"], [tabindex]:not([tabindex="-1"])'
-      const t0 = e.target instanceof Element ? e.target : null
-      const a0 = t0 ? t0.closest(PRESS) : null
-      const box = a0 ?? t0
-      const r0 = box ? box.getBoundingClientRect() : null
-      const pid = (e as PointerEvent).pointerId
-      let timer = 0
-      const moved = () => {
-        if (!box || !r0 || !box.isConnected) return true
-        const r = box.getBoundingClientRect()
-        return Math.abs(r.top - r0.top) >= 1 || Math.abs(r.left - r0.left) >= 1
-      }
-      const eat = (c: Event) => {
-        const a1 = c.target instanceof Element ? c.target.closest(PRESS) : null
-        if (a1 !== a0 || moved()) { c.preventDefault(); c.stopPropagation() }
-        done()
-      }
-      const lift = (u: Event) => {
-        const up = (u as PointerEvent).pointerId
-        if (pid !== undefined && up !== undefined && up !== pid) return
-        document.removeEventListener('pointerup', lift, true)
-        document.addEventListener('click', eat, true)
-        timer = window.setTimeout(done, 500)
-      }
-      const done = () => {
-        document.removeEventListener('pointerup', lift, true); document.removeEventListener('click', eat, true)
-        document.removeEventListener('pointercancel', done, true); document.removeEventListener('pointerdown', done, true)
-        clearTimeout(timer)
-      }
-      document.addEventListener('pointerup', lift, true)
-      document.addEventListener('pointercancel', done, true)
-      setTimeout(() => document.addEventListener('pointerdown', done, true), 0)
+      if (strayed || inside(t) || (sc && t && sc.contains(t))) stop()
     }
     const offEsc = lwEscCloses(() => pickRef.current, () => { setPicking(false); pickBtn.current?.focus() }, pickBtn.current, { inPlace: true })
-    document.addEventListener('pointerdown', down, true)
-    return () => { document.removeEventListener('pointerdown', down, true); offEsc() }
+    /* (on the document, on the way down: after the window's guards, so a click one of them refused closes nothing, and before anything it falls on) */
+    document.addEventListener('click', click, true)
+    return () => { document.removeEventListener('click', click, true); offEsc() }
   }, [picking])
-  const [armed, setArmed] = useState<string | null>(null)
+  /* "Approve all" asking: for which requests, and which asking it is, counted, for a press answers only the one it began on (apprmotion.ts) */
+  const [armed, setArmed] = useState<{ sig: string; n: number } | null>(null)
+  const asked = useRef(0)
   /* ANOTHER PERIOD STARTS THE PICK AFRESH (the D1444 read's F2): the rows already start afresh with the period (D1421), but the
      filter did not — "+2 in JAN - DEC 27 ›" with Feb picked opened the other period on the old Feb ("Nothing here for these
      dates", no chip lit, Approve all 0). The filter, the date picker and an armed Approve all go with the period. */
   /* …and so does another squadron's war (the fix read's A2, the re-walk's N1 — D2197): the visit is the war's squadron AND
      its period, since two squadrons' periods with the same dates share an id — kept by the period alone, a pick of the
      other squadron left the old one's rows, filter and armed Approve all on the page */
-  const periodId = `${war}|${st.period.id}`
+  const periodId = warKey(st.period.id)
   /* …and the box back to the new list's first request before the frame is drawn, never one frame at the old place (the fix
      read, 13 Nov 26). On the page's first showing this wipes nothing: the page is made anew for each visit (LeaveWarPage.tsx). */
   // eslint-disable-next-line react-hooks/exhaustive-deps -- runs only when the period changes: listTop reads the box and its place from refs and the PC/phone split as it stands then, so a re-run on those would throw away the list's place mid-visit
@@ -255,12 +243,24 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   /* …and to its LEFT: on a narrow PC the box scrolls sideways too, and scrolled right to reach Approve and Refuse the calendar,
      at the box's left, would open out of sight (the fix read's finding, 13 Nov 26) */
   useLayoutEffect(() => { const sc = scrollRef.current; if (picking && fits && sc) { sc.scrollTop = 0; sc.scrollLeft = 0 } }, [picking, fits])
+  /* …and from then until it closes only his own scroll moves it (D4794). Asked after the page is fitted and that box is at its top, above */
+  useCalendarStays(picking && shown, fits, pickRef, scrollRef)
   /* the list back to its first request, from the box's left, and that kept as his place — new dates or another period
      (`setFilter`, the period's own reset above); on a phone there is no box of its own and the window is left as it was */
   function listTop() {
     listY.current = 0
     const sc = scrollRef.current
     if (fits && sc) { sc.scrollTop = 0; sc.scrollLeft = 0 }
+  }
+  const owed = useRef<{ top?: true; view?: { at: string; ids: ReadonlySet<string> } }>({})
+  /* a line of the list brought into view where it is out of it: under the pinned headings or the top bar, past the foot or the note */
+  function intoView(index: number) {
+    const sc = scrollRef.current
+    const el = sc?.querySelectorAll<HTMLElement>('.appr-line')[index]
+    if (!sc || !el) return
+    const top = (phone ? document.querySelector('.topbar') : sc.querySelector('.appr-cols'))?.getBoundingClientRect().bottom ?? 0
+    const bottom = Math.min(phone ? window.innerHeight : sc.getBoundingClientRect().bottom, noteTop(window.innerHeight) ?? Infinity)
+    if (!verticallyInView(el.getBoundingClientRect(), top, bottom)) el.scrollIntoView?.({ block: 'center', inline: 'nearest' })
   }
   const [ring, setRing] = useState<{ keys: Set<string>; center: boolean } | null>(null)
   /* A blocked press changes no record. Keep its reason only for this exact request. */
@@ -298,7 +298,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     setRing(null)
     setBlocked(new Map())
   }
-  useLayoutEffect(() => { trip.current = { changed: false, ids: new Set() } }, [periodId])
+  useLayoutEffect(() => { trip.current = { changed: false, ids: new Set() }; owed.current = {} }, [periodId])
   useLayoutEffect(() => {
     if (!shown) {
       setArmed(null)
@@ -311,6 +311,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     const keys = rowsRef.current.filter(({ line }) => line.parts.some(p =>
       ids.has(JSON.stringify([line.warId, line.personId, p.recId])))).map(r => r.key)
     if (keys.length) {
+      owed.current = {}
       setKeptMonths(pendingMonths)
       setFilterRaw({ kind: 'all' })
       setPicking(false)
@@ -343,30 +344,50 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     setArmed(null)
   }
   if (landing && !row && ring) setRing(null)
+  const landOn = useEffectEvent(intoView)
   useLayoutEffect(() => {
     if (!landing || (landing.switching && (filter.kind !== 'all' || picking))) return
     clearApprStep()
+    owed.current.view = undefined
     if (!row) return
     const index = shownRows.indexOf(row)
     askApprRing({ personId: row.line.personId, date: row.line.from, stepKey: row.key })
-    const sc = scrollRef.current
-    const el = sc?.querySelectorAll<HTMLElement>('.appr-line')[index]
-    if (!sc || !el) return
-    const top = (phone ? document.querySelector('.topbar') : sc.querySelector('.appr-cols'))?.getBoundingClientRect().bottom ?? 0
-    const bottom = Math.min(phone ? window.innerHeight : sc.getBoundingClientRect().bottom, noteTop(window.innerHeight) ?? Infinity)
-    const r = el.getBoundingClientRect()
-    if (!verticallyInView(r, top, bottom)) el.scrollIntoView?.({ block: 'center', inline: 'nearest' })
-  }, [landing, filter.kind, picking, row, shownRows, phone])
+    /* (Undo by the keys, the calendar of "Pick dates…" still up: its line is outlined, and nothing is scrolled under him: D4794. It is brought into
+       view once the calendar has closed, below: D4013) */
+    if (picking) { owed.current = { view: { at: periodId, ids: new Set(landing.requestIds) } }; return }
+    landOn(index)
+  }, [landing, filter.kind, picking, periodId, row, shownRows])
+  /* WHAT THE LIST IS OWED ONCE THE CALENDAR HAS CLOSED, the later ask of the two: its top, where a chip was pressed by the keys while it was up; or the
+     line holding a request an Undo brought back, if it still waits, outlined afresh (D4013: "outlined in blue and brought into view"). THE REQUEST ITSELF IS
+     REMEMBERED, never its outline: that lasts 6 seconds and the calendar as long as he likes, and the line stayed out of view. A later Undo or another choice of
+     dates takes its place. In this drawing, so before the lines are looked at where they stand (apprmotion.ts) */
+  const calendarGone = useEffectEvent(() => {
+    const { top, view } = owed.current
+    if (picking || (!top && !view)) return
+    owed.current = {}
+    if (top) { listTop(); return }
+    const index = view!.at === periodId ? shownRows.findIndex(r => r.line.parts.some(p => p.recId && view!.ids.has(p.recId))) : -1
+    if (index < 0) return
+    setRing({ keys: new Set([shownRows[index]!.key]), center: false })
+    /* (an outline it still wears does not start over because it is asked for again: its own clock is put back, as the Inputs page does; never the row, nor its slide) */
+    const line = scrollRef.current?.querySelectorAll('.appr-line')[index]
+    for (const a of line?.getAnimations?.() ?? []) if ((a as CSSAnimation).animationName === 'lwring') a.currentTime = 0
+    intoView(index)
+  })
+  useLayoutEffect(() => { calendarGone() }, [picking])
   const toApprove = shownRows
   const sig = coverage(shownRows.map(r => r.line))
-  const isArmed = armed !== null && armed === sig && shownRows.length > 0
+  const isArmed = armed !== null && armed.sig === sig && shownRows.length > 0
   if (armed !== null && !isArmed) setArmed(null)
 
-  const motion = useListMotion(pageRef, shown, periodId, filter, picking)
-  const { current: note, button: undoButton, show: showNote, take: takeNote } = useDecisionNote(
+  const motion = useListMotion(pageRef, shown, periodId, filter, picking, () => setArmed(null))
+  const { current: note, button: undoButton, show: showNote, take: takeNote, retire: dropNote } = useDecisionNote(
     JSON.stringify([periodId, pid]), shown && !isOilUp())
   const protectNote = useEffectEvent(() => { if (undoButton.current) motion.protect(undoButton.current) })
   useLayoutEffect(() => { if (note) protectNote() }, [note])
+  const allButton = useRef<HTMLButtonElement | null>(null)
+  const protectAll = useEffectEvent(() => { if (allButton.current) motion.protect(allButton.current) })
+  useLayoutEffect(() => { if (isArmed) protectAll() }, [isArmed])
   const decisionStep = useRef<number | null>(null)
 
   const onWarCommit = useEffectEvent((env: CommitEnvelope) => {
@@ -383,7 +404,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     // Check every command, including two changes reversed before React paints.
     if (armed === null && !blocked.size) return
     const lines = currentLines()
-    if (armed !== null && coverage(lines.filter(l => inFilter(l, filter, seen, mePid))) !== armed) setArmed(null)
+    if (armed !== null && coverage(lines.filter(l => inFilter(l, filter, seen, mePid))) !== armed.sig) setArmed(null)
     if (blocked.size) {
       const byKey = new Map(lines.map(l => [l.key, l]))
       const changed = [...blocked].filter(([key, reason]) => JSON.stringify(byKey.get(key)) !== reason.contents)
@@ -402,11 +423,20 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
      from its first request (the fresh code read's F2, 13 Nov 26): the box that scrolls kept its old place, cut to the new
      list's length, so pressing Feb at the list's foot hid February's first requests above the pinned headings, with nothing
      saying more stood above (on main the chips scrolled away with the page, so a new list always showed from its top).
-     `keepPlace`: a range's first day pressed, the calendar still open — nothing moves under the finger (2 Sep 26). */
+     `keepPlace`: a range's first day pressed, the calendar still open — nothing moves under the finger (2 Sep 26); and where a chip is pressed by
+     the keys while it is up, not before it closes (D4794). */
+  /* THE CHIP ALREADY LIT, PRESSED AGAIN, LEAVES THE LIST AS IT IS (chat 666, 30 Dec 26; three readers): it asked for the list it has. It sent a PC's list
+     to its top, so "All" again and at once an Approve decided another man's leave (D4798); and on a phone it dropped a month's dimmed button, which
+     stays until he changes the filter (D4091). It still stops an "Approve all" that is asking, as it always did (D1420) */
   const setFilter = (f: Filter, keepPlace = false) => {
-    setFilterRaw(f); setArmed(null)
-    if (!keepPlace) setKeptMonths(pendingMonths)
-    if (!keepPlace) listTop()
+    setArmed(null)
+    if (!keepPlace && JSON.stringify(f) === JSON.stringify(filter)) return
+    setFilterRaw(f)
+    owed.current = {}
+    if (keepPlace) return
+    setKeptMonths(pendingMonths)
+    if (pickRef.current) owed.current = { top: true }
+    else listTop()
   }
 
   const apply = (targets: Row[], to: Decision, e: ButtonClick<HTMLButtonElement>) => {
@@ -414,6 +444,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     if (!targets.every(r => drawn.has(r))) return
     motion.measure()
     decisionStep.current = null
+    dropNote()
     const out = decideRequests(targets.map(r => ({ personId: r.line.personId, parts: r.line.parts, to })))
     const done = targets.filter((_, i) => out[i]?.kind === 'done').map(r => r.line)
     if (done.length) {
@@ -435,9 +466,8 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   const press = (r: Row, to: Decision, e: ButtonClick<HTMLButtonElement>) => apply([r], to, e)
   const approveAll = (e: ButtonClick<HTMLButtonElement>) => {
     if (!isArmed) {
-      motion.protect(e.currentTarget)
       motion.pressed(e.nativeEvent)
-      setArmed(sig)
+      setArmed({ sig, n: ++asked.current })
       return
     }
     apply(toApprove, 'approved', e)
@@ -475,6 +505,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   /* a request's dates → the Grid, the day ringed, the slim bar up (8.5); a man with no row on the grid → his person window.
      The "also" lines' dates the same (D1231's reading): a withdrawn bid's day ringed, nothing in it. */
   const openAt = (personId: string, date: string) => {
+    came()
     const onGrid = getState().people.some(p => p.id === personId)
     setApprMode('bar')
     if (onGrid) ringCell(personId, date, 76)
@@ -518,7 +549,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
       <button ref={pickBtn} type="button" className={`appr-f${filter.kind === 'range' ? ' on' : ''}`} data-testid="appr-pick" aria-expanded={picking}
         onClick={() => setPicking(v => !v)}>{filter.kind === 'range' ? rangeWords(filter.from, filter.to) : 'Pick dates…'}</button>
       <span className="appr-spring" />
-      <button type="button" className={`appr-all${isArmed ? ' armed' : ''}`} data-testid="appr-approve-all" disabled={!toApprove.length}
+      <button ref={allButton} type="button" className={`appr-all${isArmed ? ' armed' : ''}`} data-testid="appr-approve-all" data-what={isArmed ? armed.n : undefined} disabled={!toApprove.length}
         aria-live="polite" onClick={approveAll}>{isArmed ? `Approve ${toApprove.length} — tap again` : `Approve all ${toApprove.length}`}</button>
     </div>
   )
@@ -535,7 +566,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
           period switched drops it: G1-fix3 item 4, sheetask.ts askWarSwitch, the card at this button; the period still one
           of the squadron's after his Discard, before the panel closes — G1-fix5 item 5, as the Period picker) */}
       {elsewhere.map(e => (
-        <button key={e.warId} type="button" className="appr-elsewhere" data-testid="appr-elsewhere" onClick={ev => askWarSwitch({ differs: e.warId !== getState().period.id, at: ev.currentTarget, still: () => getState().wars.some(w => w.period.id === e.warId) }, () => selectWar(e.warId))}>
+        <button key={e.warId} type="button" className="appr-elsewhere" data-testid="appr-elsewhere" onClick={ev => askWarSwitch({ differs: e.warId !== getState().period.id, at: ev.currentTarget, still: () => getState().wars.some(w => w.period.id === e.warId) }, () => { came(); selectWar(e.warId) })}>
           {/* on a phone "+2 in JAN – DEC 27 ›" — the period's own name, "pending" dropped — so it stands on the title's line
               (his D1444); the desktop keeps its words */}
           +{e.n}{phone ? '' : ' pending'} in {e.name} ›
@@ -602,10 +633,12 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
           {pickPop}{body}
         </div>
       </div>
+      {/* THE NOTE'S Undo TAKES ITSELF AWAY, and the list goes on under it: its second tap presses nothing there (`came`). The line it brings back, and
+          those that line pushes down, have not stood (apprmotion.ts); one that did not move, tapped elsewhere, is his at once (D262) */}
       {note && <div className="appr-note" data-testid="appr-note" key={note.step}>
         <span data-testid="appr-note-words">{note.words}</span>
         <button type="button" ref={undoButton} className="appr-undo" data-testid="appr-note-undo"
-          onClick={e => { motion.guardRows(e.nativeEvent); takeNote() }}>Undo</button>
+          onClick={e => { came(); motion.pressed(e.nativeEvent); takeNote() }}>Undo</button>
       </div>}
     </section>
   )
@@ -672,7 +705,7 @@ function Line({ r, phone, fresh, ringed, onPress, onDates }: { r: Row; phone: bo
   if (phone) {
     return (
       // eslint-disable-next-line react-doctor/prefer-tag-over-role -- a line of the list above, which stays a role="list" box (it holds its column headings): an <li> outside a <ul> is not valid
-      <div className={`appr-line ph${ringed ? ' lw-ring' : ''}`} role="listitem" data-testid={`appr-line-${l.personId}`}>
+      <div className={`appr-line ph${ringed ? ' lw-ring' : ''}`} role="listitem" data-testid={`appr-line-${l.personId}`} data-what={lineMark(l)}>
         <div className="appr-l1">{puck}{box}{dates}{clip}{btns}</div>
         <div className="appr-l2">{days}{bal}{avail}{placed}</div>
       </div>
@@ -680,7 +713,7 @@ function Line({ r, phone, fresh, ringed, onPress, onDates }: { r: Row; phone: bo
   }
   return (
     // eslint-disable-next-line react-doctor/prefer-tag-over-role -- a line of the list above, which stays a role="list" box (it holds its column headings): an <li> outside a <ul> is not valid
-    <div className={`appr-line${ringed ? ' lw-ring' : ''}`} role="listitem" data-testid={`appr-line-${l.personId}`}>
+    <div className={`appr-line${ringed ? ' lw-ring' : ''}`} role="listitem" data-testid={`appr-line-${l.personId}`} data-what={lineMark(l)}>
       {puck}{box}{dates}{days}{bal}{avail}{placed}<span className="appr-cliphold">{clip}</span>{btns}
     </div>
   )

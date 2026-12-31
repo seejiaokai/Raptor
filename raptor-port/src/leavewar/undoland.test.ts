@@ -356,6 +356,24 @@ describe('an Undo from another page with Balances left up (D672, D3606)', () => 
     expect(globalRedo().ok).toBe(true)
     expect(ask(), 'Redo: the day taken away again').toMatchObject({ date: '2026-09-21', soft: true })
   })
+  /* A LEAVE CUT IN TWO (the reads of 29 Dec 26): its last part is a record of its own, and Redo landed on that part's first day, which had not changed */
+  it('approved leave 9-11 Feb, its middle day deleted, then moved to 15 Sep: Undo and Redo ask for the day that changed', async () => {
+    const { placeApproved, changeAbsenceById, moveRecords } = await import('./state/store')
+    const { leaveInputAt } = await import('./sync')
+    setPage('leavewar')
+    const pid = getState().people[0].id
+    expect(placeApproved(['09', '10', '11'].map(d => ({ personId: pid, date: `2026-02-${d}` })), 'LL').written).toBe(3)
+    const iid = () => String(leaveInputAt(pid, '2026-02-10')!.iid)
+    expect(changeAbsenceById(pid, '2026-02-10', iid(), 'removed')).toBeNull()
+    expect(globalUndo().ok).toBe(true); expect(ask(), 'deleted, Undo').toMatchObject({ date: '2026-02-10' })
+    focusDay('2026-09-01')
+    expect(globalRedo().ok).toBe(true); expect(ask(), 'deleted, Redo').toMatchObject({ date: '2026-02-10' })
+    expect(globalUndo().ok).toBe(true)
+    const delta = (Date.parse('2026-09-15') - Date.parse('2026-02-10')) / 86400000
+    expect(moveRecords([{ personId: pid, date: '2026-02-10', kind: 'absence', id: iid() } as never], delta)).toBe('moved')
+    expect(globalUndo().ok).toBe(true); expect(ask(), 'moved, Undo').toMatchObject({ date: '2026-02-10' })
+    expect(globalRedo().ok).toBe(true); expect(ask(), 'moved, Redo').toMatchObject({ date: '2026-09-15' })
+  })
   /* THE FRESH OPUS READ OF THAT FIX (chat 358, F1): a step that changed only an approved leave's WORDS (the drag window's
      remarks, `lw.reqmeta`) changed no day — pressed on the grid it asked for the leave's first day, so with 1 Sep out of
      view the grid jumped from the days he was working on (D670); before this job it asked for nothing. Pressed on the war

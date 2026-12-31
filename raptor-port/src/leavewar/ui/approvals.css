@@ -32,7 +32,13 @@
     font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; white-space: nowrap; }
   .appr-all.armed { background: var(--adv); border-color: var(--adv); color: #1d1405; }
   .appr-all:disabled { opacity: .45; cursor: default; }
-  .appr-pickpop { margin: 10px 0; max-width: 360px; }
+  .appr-pickpop { margin: calc(10px + var(--appr-gap, 0px)) 0 10px; max-width: 360px; position: relative; }
+  /* WHILE THAT CALENDAR IS UP, WHAT IT STANDS IN CAN BE SCROLLED TILL IT IS OUT OF SIGHT (D4794; ui/pickhold.ts says which ways it scrolls): a screen's
+     length kept under it, and on a PC a screen's width beside it. A browser brings a page down or across the screen only where it is scrolled further
+     than it now can be: with this it can do so only once the calendar is out of sight. Nothing is drawn; on a phone it reaches past the card's foot */
+  .appr-pickpop::after { content: ''; position: absolute; left: 0; top: 0; width: 1px; height: 1px; pointer-events: none; visibility: hidden; }
+  .appr-pickpop[data-room*="y"]::after { height: calc(100% + 100vh); height: calc(100% + 100lvh); }
+  .appr-pickpop[data-room*="x"]::after { width: calc(100% + 100vw); }
   .appr-empty { padding: 28px 4px; color: var(--ink-3); }
 
   /* D4062. Keep the space even while there is no note. Like the slim Back

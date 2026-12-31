@@ -13,7 +13,7 @@ import { OpenDatesSheet } from './OpenDatesSheet'
 import { dayLabel, shortDate } from './dates'
 import { usePhone } from './phone'
 import { WarSheet } from './WarSheet'
-import { useGuardOnClose } from './gridguard'
+import { useCameUnderFinger, useGuardOnClose } from './gridguard'
 import { clearNewWarAsk, peekNewWarAsk, subscribeNewWarAsk, type WarAsk } from './warask'
 import { useVersion } from './useStore'
 import { askApprRing, askLw, isOilUp, lwNavVersion, subscribeLwNav, apprMode, setApprMode, lwPage, setBalancesUp } from './lwnav'
@@ -341,6 +341,7 @@ export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen
        press doing nothing. The state read then, never the role this render drew with) */
     askWarSwitch({ differs: !!c.war && c.war !== period.id, at, still: () => getState().role === 'admin' }, () => goClashWar(c))
   }
+  const came = useCameUnderFinger()
   const goClashWar = (c: SyncClash) => {
     /* the belt (G1-fix3 item 2): the same right judged once more as it goes — askWarSwitch's `still` has already judged it
        before the panel closed (G1-fix4 item 1) */
@@ -349,6 +350,7 @@ export function StageBar({ manningOpen = true, onManning, extra }: { manningOpen
       /* (his D1542, as above) a bid on the Approvals page (the clash's own period on screen first), his request on that day
          ringed there */
       if (c.wayOut === 'bid') {
+        came()
         if (c.war && c.war !== period.id) selectWar(c.war)
         askApprRing({ personId: c.person, date: c.date, code: c.bidCode, ...(c.reqId ? { reqId: c.reqId } : {}) })
         askLw({ kind: 'grid' })
