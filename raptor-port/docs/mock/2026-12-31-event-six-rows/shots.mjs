@@ -8,7 +8,7 @@ import { chromium, webkit, devices } from '@playwright/test'
 const OUT = 'D:/raptor-work/711/draw/', URL = `http://localhost:${process.env.WALK_PORT}`
 mkdirSync(OUT, { recursive: true })
 const OLD = 'Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again.'
-const NEW = 'All six Event rows are already used on those dates. Delete an event there, or pick other dates.'
+const NEW = 'All six Event rows on the Leave War are already used on those dates. Delete an event there, or pick other dates.'
 const [wk, cr] = await Promise.all([webkit.launch(), chromium.launch()])
 const BOX = {}
 const NAMES = ['Off day', 'Camp', 'Visit', 'Audit', 'Range', 'Brief']
@@ -55,9 +55,12 @@ const scenes = {
     for (let i = 0; i < 14 && !(await s.T('event-day-2026-12-14').count()); i++) { await s.press(s.p.locator('[data-testid="event-sheet"] button[aria-label*="revious"], [data-testid="event-prev"]').first()); await s.wait(200) }
     await s.press(s.T('event-day-2026-12-14')); await s.wait(250); await s.press(s.T('event-day-2026-12-18')); await s.wait(300)
     /* DRAWN: the refusal in the Holidays form's own red, size and weight (.every-err); amber as built, where D4950 says red */
-    if (tag === 'new') await s.p.addStyleTag({ content: '.bidsheet .evsaid > .note.warn { font-size: 12.5px; font-weight: 700; color: #FF7A84; }' })
+    if (tag === 'new') await s.p.addStyleTag({ content: '#page-leavewar .bidsheet .evsaid > .note.warn { font-size: 12.5px; font-weight: 700; color: #FF7A84; }' })
     await s.quiet(); await s.press(s.T('event-apply')); await s.wait(700)
     await s.quiet(); await s.shot(`window-${tag}`, ['[data-testid="event-problem"]', '[data-testid="event-sheet"]'])
+    /* the drawn red once lost to the app's own rule and the picture stayed amber: the colour on screen is asked, never assumed */
+    const is = await s.T('event-problem').evaluate(e => getComputedStyle(e).color), want = tag === 'new' ? 'rgb(255, 122, 132)' : 'rgb(242, 200, 121)'
+    if (is !== want) throw new Error(`the words are ${is}, not ${want}`)
     return await s.T('event-problem').textContent()
   },
   /* the Holidays form: Settings, Calendar…, Holidays, + Add; PH on 16 Dec, Save */
@@ -76,7 +79,7 @@ const t = Date.now()
 /* ONLY="window new" takes that scene alone, at both sizes; the other pictures and their places stay */
 const only = process.env.ONLY
 if (only) Object.assign(BOX, JSON.parse(readFileSync(OUT + 'boxes.json', 'utf8')))
-await Promise.all(Object.entries(scenes).flatMap(([n, f]) => [true, false].flatMap(phone => ['new', 'today'].filter(tag => !only || only === `${n} ${tag}`).map(async tag => {
+await Promise.all(Object.entries(scenes).flatMap(([n, f]) => [true, false].flatMap(phone => ['new', 'today'].filter(tag => !only || `${n} ${tag}`.includes(only)).map(async tag => {
   const who = `${phone ? 'PHONE' : 'DESK '} ${n} ${tag}`
   let s
   try { s = await start(phone, tag === 'new'); console.log(who, '-', JSON.stringify(await f(s, tag)), '-', s.say()) }
