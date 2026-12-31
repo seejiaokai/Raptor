@@ -212,15 +212,15 @@ it('W01 a chart skipped, its students brought in: the report says the chart is u
   await grade(his(A), 'marg')
   let said = await skipAll(one, false); expect(said.at(-1)).toBe('Nothing was brought in.\n\nSkipped, left as they are here: ' + nm + '.'); expect(has(A), 'his mark here').toBe('marg')
   said = await skipAll(one, true); expect(has(A), 'the file\'s mark, as the question said').toBe('dco')
-  expect(said.at(-1)).toBe('Students & marks restored.\n\nIt is saved.\n\nSkipped: ' + nm + '. The chart itself is unchanged, but any student the file lists on it now has the file’s marks there.')
-  said = await skipAll(two, true); expect(said.at(-1)).toMatch(/\n\nSkipped: [^,.]+, [^,.]+\. The charts themselves are unchanged, but any student the file lists on one of them now has the file’s marks there\.$/)
+  expect(said.at(-1)).toBe('Students & marks restored.\n\nIt is saved.\n\nSkipped: ' + nm + '. The chart itself is unchanged, but any student the file lists on it now has the file’s marks there, unless they have been deleted.')
+  said = await skipAll(two, true); expect(said.at(-1)).toMatch(/\n\nSkipped: [^,.]+, [^,.]+\. The charts themselves are unchanged, but any student the file lists on one of them now has the file’s marks there, unless they have been deleted\.$/)
 })
 /* THE QUESTION BEFORE A STUDENT GOES SAYS WHAT GOES (walker B's find 3, 1 Jan 27): pace and lull periods are the course's, and
    stay while he is on another chart of it. */
 it('W02 Remove\'s question: his marks and dates on this syllabus go, his pace and lull periods only with the last syllabus of the course; and so it is', async () => {
   const c = await course(), y = C.curSylId() as string, z = charts().find(x => x !== y)!; await pick(A); await go(z); await pick(A); const id = his(A), paceKey = `v3:${c}:pace:${id}`
   expect(await C.storedRecordForTests(paceKey), 'the premise: a pace is stored').toBeTruthy()
-  const said = await off(A); expect(said[0]).toBe('Remove RAVEN from ' + C.curSylName() + '?\n\nTheir marks and dates on this syllabus are deleted. Their pace and lull periods are deleted too, unless RAVEN is also on another syllabus of this course. This cannot be undone.')
+  const said = await off(A); expect(said[0]).toBe('Remove RAVEN from ' + C.curSylName() + '?\n\nTheir marks and dates on this syllabus are deleted. Their pace and lull periods are deleted too, unless they are also on another syllabus of this course. This cannot be undone.')
   expect(await C.storedRecordForTests(paceKey), 'on the other chart still: kept').toBeTruthy()
   await go(y); await off(A); expect(await C.storedRecordForTests(paceKey), 'off the last one: gone').toBeFalsy()
 })
@@ -229,4 +229,10 @@ it('W02 Remove\'s question: his marks and dates on this syllabus go, his pace an
 it('W03 a backup made before a man was deleted: he is left out, and so is every record of his', async () => {
   await course(); for (const p of [A, B]) await pick(p); await grade(his(A), 'dco'); await C.setEpw(his(A), '3'); await settle(); const f = await file(); await del(A); expect(all(A), 'the premise: he left').toEqual([])
   const was = Object.keys(rows()); expect((await bring(f)).join('|')).toMatch(OK); expect(Object.keys(rows()).filter(k => !was.includes(k))).toEqual([])
+})
+/* the same report with a deleted man in the file (the third read, 1 Jan 27): it said of everyone the file lists that the file's marks were in */
+it('W04 a chart skipped, its students brought in: a man deleted since is left out and named; a deleted finisher\'s grade put right here stays; the report says neither has the file\'s marks', async () => {
+  await course(); const y = C.curSylId() as string, open = / now has the file’s marks there, unless they have been deleted\.$/; for (const p of [A, B]) { await pick(p); await grade(his(p), 'dco') } let f = await whole([y]); await del(B)
+  let said = (await skipAll(f, true)).at(-1)!; expect(said).toMatch(/deleted since the backup was made: MERLIN/); expect(said).toMatch(open); expect(all(B)).toEqual([])
+  await finish(A); await del(A); f = await whole([y]); await grade(his(A), 'marg'); said = (await skipAll(f, true)).at(-1)!; expect(has(A), 'as it is here').toBe('marg'); expect(said).toMatch(open)
 })

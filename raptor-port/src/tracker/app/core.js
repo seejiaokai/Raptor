@@ -1785,7 +1785,7 @@ export function linkedPerson(id) { return personFor(pidOf(id)) || null; }
 /* The roster chips read linkedPerson on every paint, so a change to Raptor's
    people (a callsign edit, an archive) repaints them; the bridge's own guard
    already swallows every notify that changed nobody. */
-onPeople(() => notify());
+onPeople(() => { redrawBubble(); notify(); });
 /* a medical input filed, moved or cut on the Inputs page repaints the down days (D1002); the bridge's guard swallows
    every notify that changed nobody's medical days */
 onMedInputs(() => notify());
@@ -2816,8 +2816,10 @@ function _dlgOpen(shape, res) { _dlgRes = res; dlg = shape; dlgSerial++; notify(
 /* `date` (18 Oct 26 — D1018, the course start in "+ Add"): { label, value } — a date box drawn ABOVE the list (a tap on
    a name answers at once, so the day has to be set before it). The asker keeps the object and reads `value` after the
    answer; the box writes into it through setDlgDate. Without it the dialog is as it was. */
-function _dlgShow(msg, { input = false, def = '', cancel = true, cancelLabel = 'Cancel', ok = 'OK', alt = null, list = null, listFn = null, filter = false, placeholder = '', listTitle = '', date = null } = {}) {
-  const shape = { msg, input, def, cancel, cancelLabel, ok, alt, list, listFn, filter, placeholder, listTitle, date };
+function _dlgShow(msg, { input = false, def = '', cancel = true, cancelLabel = 'Cancel', ok = 'OK', alt = null, list = null, listFn = null, filter = false, placeholder = '', listTitle = '', date = null, who = null } = {}) {
+  /* words given as a function are read as they are drawn, so a question left open names its student as he is now; `who` is
+     the student it is about: it goes when he leaves the course (shutWindowsOf) */
+  const shape = { get msg() { return typeof msg === 'function' ? msg() : msg; }, who, input, def, cancel, cancelLabel, ok, alt, list, listFn, filter, placeholder, listTitle, date };
   /* the Tracker is moving to another squadron (D2395): a job of the old one asks nothing more, over either */
   if (unitLeaving) return Promise.resolve(_dlgCancelled(shape));
   const asked = new Promise(res => {
@@ -2841,7 +2843,13 @@ function dlgCancelAll() {
   for (const q of waiting) q.res(_dlgCancelled(q.shape));
   if (dlg) dlgClose(_dlgCancelled(dlg));
 }
-export async function uiConfirm(msg) { return await _dlgShow(msg); }
+/* the questions about students who have left are answered "cancelled", the one on screen and those waiting behind it */
+function dlgCancelOf(gone) {
+  const his = _dlgQueue.filter(q => gone.has(q.shape.who)); _dlgQueue = _dlgQueue.filter(q => !gone.has(q.shape.who));
+  for (const q of his) q.res(_dlgCancelled(q.shape));
+  if (dlg && gone.has(dlg.who)) dlgClose(_dlgCancelled(dlg));
+}
+export async function uiConfirm(msg, who) { return await _dlgShow(msg, { who }); }
 export async function uiPrompt(msg, def) { const v = await _dlgShow(msg, { input: true, def }); return v === null ? null : (v + ''); }
 export async function uiAlert(msg) { await _dlgShow(msg, { cancel: false }); }
 /* Pick from a list: resolves { pick: key } for a click on an entry, null for Cancel. */
@@ -5458,7 +5466,8 @@ export async function setTarget2(s, v) { if ((paceOf(s).target2 || '') === (v ||
    (28 Sep 26) it IS a step ↶ takes back; the question stays. */
 export async function removeLull(s, i) {
   const l = (lulls[s] || [])[i]; if (!l) return;
-  if (!await uiConfirm('Remove ' + fullName(s) + '’s lull period ' + fmt(parseD(l.start)) + ' → ' + fmt(parseD(l.end)) + '?')) return;
+  if (!await uiConfirm(() => 'Remove ' + fullName(s) + '’s lull period ' + fmt(parseD(l.start)) + ' → ' + fmt(parseD(l.end)) + '?', s)) return;
+  if (!roster.some(x => x.id === s)) return;   /* he has left: his periods stay on record */
   const now = lulls[s] || []; const at = now.indexOf(l); if (at < 0) return;
   pushMarkUndo(s, 'the lull periods');
   now.splice(at, 1); await saveLulls(s); renderSide();
@@ -5996,8 +6005,15 @@ function settleLastFlown(s) {
    an Escape meant for them closed the window behind instead (his D2112; the read of 23 Dec 26, F5). The ones that follow the pointer do not:
    they go with it. */
 let bubbleKept = null;
+let bubbleHtml = null;   /* what the open bubble says, asked again when somebody on it changes or leaves */
+function redrawBubble() {
+  if (!bubbleHtml || !detailBubbleShown()) return;
+  const now = bubbleHtml(), b = document.getElementById('detailBubble');
+  if (now == null) hideDetailBubble(); else if (now !== b.trkHtml) b.innerHTML = b.trkHtml = now;
+}
 export function hideDetailBubble() {
   if (bubbleKept) { bubbleKept(); bubbleKept = null; }
+  bubbleHtml = null;
   const b = document.getElementById('detailBubble'); if (b) { b.style.display = 'none'; b.classList.remove('kept'); }
 }
 /* the bubble is up — its one element on the page body, shown by showDetailBubble (the guard's `bubble`, TRK_WINDOWS) */
@@ -6009,7 +6025,8 @@ function showDetailBubble(id, anchorEl, html, kept) {
   /* The event's details, then the selected student's own record on it (grade,
      the day, each failure's day) — so the bubble answers for the person the
      chart is showing, not only for the event. */
-  b.innerHTML = html != null ? html : `<div class="dbId">${escapeId(id)}</div>${infoHtml(id, 'bubble')}${markHtml(active, id)}`;
+  bubbleHtml = html || (() => (byid[id] ? `<div class="dbId">${escapeId(id)}</div>${infoHtml(id, 'bubble')}${markHtml(active, id)}` : null));
+  b.innerHTML = b.trkHtml = bubbleHtml() || '';
   b.style.display = 'block'; b.style.left = '-9999px'; b.style.top = '0px';
   const r = anchorEl.getBoundingClientRect();
   const bw = b.offsetWidth, bh = b.offsetHeight, gap = 8, vw = innerWidth, vh = innerHeight;
@@ -6034,10 +6051,10 @@ export function showFailBubble(s, id, i, el, kept) {
   if (!el) return;
   const fd = failDates(s, id); if (i < 0 || i >= fd.length) return;
   const nm = infoFor(id).name;
-  const html = `<div class="dbId">${escapeId(failLabel(id, i))}</div>` +
+  const html = () => (!roster.some(r => r.id === s) ? null : `<div class="dbId">${escapeId(failLabel(id, i))}</div>` +
     (nm ? `<div style="font-weight:600;margin-bottom:3px">${escapeId(nm)}</div>` : '') +
     `<b>${nameHtml(s)}:</b> ${ORD(i + 1)} failure of ${fd.length} on ${escapeId(id)}<br>` +
-    `<b>Failed on:</b> ${fd[i] ? fmt(parseD(fd[i])) : 'date not recorded'}`;
+    `<b>Failed on:</b> ${fd[i] ? fmt(parseD(fd[i])) : 'date not recorded'}`);
   showDetailBubble(id, el, html, kept);
 }
 /* Tapping a chip snaps the chart to that ball, whichever tab a phone is on, and
@@ -6171,7 +6188,8 @@ async function addPicked(pid, startDay) {
 export async function removeStudent(v) {
   if (rosterHeld) { await uiAlert(HELD_MSG); return; }
   const c = course, syl = curSylId(), his = pressedBy();
-  if (!await uiConfirm('Remove ' + fullName(v) + ' from ' + curSylName() + '?\n\nTheir marks and dates on this syllabus are deleted. Their pace and lull periods are deleted too, unless ' + nameOf(v) + ' is also on another syllabus of this course. This cannot be undone.')) return;
+  const at = curSylName();
+  if (!await uiConfirm(() => 'Remove ' + fullName(v) + ' from ' + at + '?\n\nTheir marks and dates on this syllabus are deleted. Their pace and lull periods are deleted too, unless they are also on another syllabus of this course. This cannot be undone.', v)) return;
   await onChain(() => {
     if (!his()) return undefined;
     if (c !== course || syl !== curSylId()) { trkRefused(); return undefined; }
@@ -6259,6 +6277,7 @@ async function leaveRunningCoursesNow(gone) {
 }
 /* a window open on a man who leaves says nothing any more: shut, and his tick in Copy to… goes (Crew order drops his row itself) */
 function shutWindowsOf(gone) {
+  dlgCancelOf(gone);
   if (gone.has(failLog)) failLog = null;
   if (gone.has(downLog)) downLog = null;
   if (lullPick && gone.has(lullPick.student)) lullPick = null;
@@ -6327,6 +6346,7 @@ async function leaveCoursesOf(gone) {
         if (pop && leaving.has(active)) closePop();   /* the marking window is the picked man's: another who leaves shuts nothing */
         shutWindowsOf(leaving);
         if (leaving.has(active)) active = roster[0] ? roster[0].id : null;
+        redrawBubble();
         sSet(kRosterFor(c, n), JSON.stringify(roster));
       }
       if (lastS && off.has(lastS)) delKey(kLastStudent(c));
@@ -8071,7 +8091,7 @@ async function bringFileIn(parsed, norm, ended, ticket) {
   const skip = (leftOut.length ? '\n\nNot brought in, deleted since the backup was made: ' + leftOut.join(', ') + '.' : '')
     /* with the students in, a skipped chart is not left as it is: whoever the file lists on it has the file's marks there now */
     + (skipped.length ? (people
-      ? '\n\nSkipped: ' + skipped.join(', ') + (skipped.length === 1 ? '. The chart itself is unchanged, but any student the file lists on it' : '. The charts themselves are unchanged, but any student the file lists on one of them') + ' now has the file’s marks there.'
+      ? '\n\nSkipped: ' + skipped.join(', ') + (skipped.length === 1 ? '. The chart itself is unchanged, but any student the file lists on it' : '. The charts themselves are unchanged, but any student the file lists on one of them') + ' now has the file’s marks there, unless they have been deleted.'
       : '\n\nSkipped, left as they are here: ' + skipped.join(', ') + '.') : '')
     /* Restore and Reorder by their words alone, as the course delete's question (D1860) */
     + (keptDeleted.length ? '\n\nDeleted, as in the backup: ' + keptDeleted.join(', ') + ' (Restore in Reorder brings ' + (keptDeleted.length === 1 ? 'it' : 'them') + ' back).' : '')

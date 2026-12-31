@@ -54,7 +54,10 @@ export function directoryForTracker(people: any): TrackerName[] {
    two things that make it pressable. With them a press lights that man all over the app (ui/interactions.ts), and there a
    press does nothing. */
 export function puckForTracker(id: string): string {
+  const p = PEOPLE[id], word = p && p.deleted ? 'deleted' : p && p.archived ? 'archived' : ''
   return puck(id, false, true, false).replace(/ (?:tabindex="0"|data-person="[^"]*")/g, '')
+    /* a hover cannot be grey, so it says the word (D4960's fourth reading) */
+    .replace(/ title="([^"]*)"/, (all, t) => (word ? ` title="${t} · ${word}"` : all))
 }
 
 /* The men deleted through Post out (D290's hidden mark — state/person-delete.ts), for the Tracker's D981 */

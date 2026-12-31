@@ -442,7 +442,8 @@ function PaceCard({ s, st, today }) {
           <div className="t">Set pace</div>
           <div className="paceRow">
             <div className="field" style={{ margin: 0 }}>
-              <input type="number" step="0.1" min="0.5" id="epwIn" aria-label="Set pace" value={epwRaw ?? ''} style={{ width: 52 }} onChange={e => core.setEpw(s, e.target.value)} /> <span className="mini">/wk</span>
+              {/* its own for each student, as the date boxes are: the cursor in it does not pass to the next man when he leaves */}
+              <input key={s + ':epw'} type="number" step="0.1" min="0.5" id="epwIn" aria-label="Set pace" value={epwRaw ?? ''} style={{ width: 52 }} onChange={e => core.setEpw(s, e.target.value)} /> <span className="mini">/wk</span>
             </div>
             <div style={{ textAlign: 'right' }}>
               <div className="r">{projEnd}</div><div className="mini">projected end</div>

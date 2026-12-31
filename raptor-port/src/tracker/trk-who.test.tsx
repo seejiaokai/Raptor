@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { cleanup, fireEvent, render } from '@testing-library/react'
+import { act, cleanup, fireEvent, render } from '@testing-library/react'
 import * as core from './app/core.js'
 import * as FMT from './app/fileFormat.js'
 import { setStorageImpl } from './storage.js'
@@ -256,6 +256,46 @@ it('Z40 the marking window open on one man as another is deleted with events to 
     expect([b, m].map(s => C.gradeOf(s, ev) || '0')).toEqual(mine ? ['0', '0'] : ['dco', '0'])
     Object.assign(P[A], { archived: false, deleted: false }); delete P[A].archivedBy; await crossed()
   }
+})
+/* WHAT IS OPEN ON A STUDENT AS HE CHANGES OR LEAVES (the third read, 1 Jan 27) */
+const panel = async () => { const { useSyncExternalStore } = await import('react'), Live = () => { useSyncExternalStore(C.subscribe, C.getVersion); return createElement(SidePanel as any, { zoom: 1 }) }; return render(createElement(Live)) }
+const back = async (id: string) => { Object.assign(P[id], { archived: false, deleted: false }); delete P[id].archivedBy; delete P[id].deletedFrom; await crossed() }
+it('Z41 the cursor in Set pace as the man picked is deleted: what is typed next is nobody\'s; as he is archived, or another man leaves, it is his still', async () => {
+  const epw = () => document.querySelector('#epwIn') as HTMLInputElement, kept = async (id: string) => String(JSON.parse((await C.storedRecordForTests(`v3:${C.course}:pace:${id}`)) || '{}').epw)
+  for (const way of ['he is deleted', 'he is archived', 'another is deleted']) {
+    await course('ZZ ' + way); for (const p of [A, B, M]) await pick(p); const [a, b, m] = [his(A), his(B), his(M)]; for (const s of [a, b, m]) await C.setEpw(s, '2'); C.setActive(b); await settle()
+    const w = await panel(); epw().focus(); await act(async () => { await (way === 'he is archived' ? archive(B) : del(way === 'he is deleted' ? B : A)) })
+    const at = document.activeElement as HTMLInputElement; if (at.id === 'epwIn') await act(async () => { fireEvent.change(at, { target: { value: at.value + '5' } }); await settle() })
+    expect([await kept(a), await kept(b), await kept(m)], way).toEqual(way === 'he is deleted' ? ['2', '2', '2'] : ['2', '25', '2']); w.unmount(); for (const p of [A, B]) await back(p)
+  }
+})
+it('Z42 "Remove his lull period?" open as he is deleted: shut, and his period stays on record; as he is archived it says so and still removes; as another leaves it is as it was; a question waiting behind it goes with its man alone', async () => {
+  for (const way of ['deleted', 'archived', 'another', 'waiting']) {
+    await course('ZZ ' + way); for (const p of [A, B]) await pick(p); const b = his(B); C.openLullPicker(b); await C.lullDayClick('2027-01-11'); await C.lullDayClick('2027-01-12'); await settle()
+    const key = `v3:${C.course}:lulls:${b}`, was = await C.storedRecordForTests(key); expect(was, 'the premise').toMatch(/2027-01-11/)
+    const first = way === 'waiting' ? C.uiConfirm('another question') : null, p = C.removeLull(b, 0); await tick()
+    if (way === 'archived') await archive(B); else await del(way === 'another' ? A : B)
+    expect(C.dlg ? String(C.dlg.msg).split('’s lull')[0] : null, way).toBe(({ deleted: null, archived: 'Remove MERLIN · archived', another: 'Remove MERLIN', waiting: 'another question' } as any)[way])
+    while (C.dlg) { C.dlgClose(true); await tick() } await first; await p; await settle(); if (way === 'deleted' || way === 'waiting') expect(await C.storedRecordForTests(key), way).toBe(was); else expect(JSON.parse((await C.storedRecordForTests(key))!), way).toEqual([])
+    for (const x of [A, B]) await back(x)
+  }
+})
+it('Z43 an event\'s bubble, a failure\'s and Remove\'s question left open: his name goes grey, or says the word, as he is archived, and is as it was when he is restored; as he leaves, none of them is on him', async () => {
+  const el = document.createElement('i'), bub = () => { const x = document.getElementById('detailBubble'); return x && x.style.display === 'block' ? x : null }, grey = () => [...(bub()?.querySelectorAll('.gonenm') || [])].map(x => x.textContent); document.body.appendChild(el)
+  for (const kind of ['event', 'failure']) {
+    await course('ZZ ' + kind); for (const p of [A, B]) await pick(p); const a = his(A), e0 = ev(); for (const s of [a, his(B)]) await C.storeRecordForTests(`v3:${C.course}:${C.curSylId()}:m:${s}`, JSON.stringify({ [e0]: { g: 'dco', f: 1 } })); await go(C.curSylId()); C.setActive(a)
+    if (kind === 'event') C.showEventBubble(e0, el, true); else C.showFailBubble(a, e0, 0, el, true); const q = C.removeStudent(a); await tick()
+    expect([bub()?.textContent?.includes('RAVEN'), grey(), String(C.dlg.msg).split(' from ')[0]], 'the premise').toEqual([true, [], 'Remove RAVEN'])
+    await archive(A); expect([bub()?.textContent?.includes('RAVEN'), new Set(grey()), String(C.dlg.msg).split(' from ')[0]], kind).toEqual([true, new Set(['RAVEN']), 'Remove RAVEN · archived'])
+    await back(A); expect([grey(), String(C.dlg.msg).split(' from ')[0]], kind).toEqual([[], 'Remove RAVEN'])
+    await del(A); expect(all(A), 'he left').toEqual([]); expect(bub()?.textContent?.includes('RAVEN') || false, kind).toBe(false); expect(C.dlg, kind).toBe(null); await q; C.hideDetailBubble(); await back(A)
+  }
+  el.remove()
+})
+it('Z44 the hover on his puck says archived or deleted, and on a man still here says neither (D4960\'s fourth reading)', async () => {
+  await course(); for (const p of [A, B, M]) await pick(p); for (const p of [A, B]) await C.storeRecordForTests(`v3:${C.course}:${C.curSylId()}:m:${his(p)}`, JSON.stringify(Object.fromEntries(C.SYL.map((e: any) => [e.id, { g: 'dco', f: 0 }])))); await go(C.curSylId()); await archive(A); await del(B)
+  const d = document.createElement('div'); d.innerHTML = renderToStaticMarkup(createElement(SidePanel as any)); const t = [...d.querySelectorAll('.chips .puck')].map(x => x.getAttribute('title') || '')
+  expect(t.map(x => [/^(Raven|Merlin|Fourth) · /.test(x), (/ · (archived|deleted)$/.exec(x) || [])[1]])).toEqual([[true, 'archived'], [true, 'deleted'], [true, undefined]])
 })
 /* THE NAME IS GREY WHEREVER THE TRACKER DRAWS IT, NO WORD AFTER IT (D4960; the three places the reader of the walk's order found writing the old word in the name's own ink) */
 it('Z39 the grey name in Crew order, in an event\'s bubble and in a failure\'s bubble, for an archived and a deleted man, and not for a man here', async () => {
