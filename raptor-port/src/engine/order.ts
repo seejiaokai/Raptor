@@ -68,7 +68,7 @@ export function placeBack(list:any[],was:{over:string[],under:string[]}):number|
    after. That orthogonality is the whole reason the owner's "don't corrupt the
    rules" requirement is met — keep secOrder out of the key grammar and out of
    SCHED.*. It rides undo and week navigation for free because history.ts:histSnap
-   and weekstash both serialise DAYS wholesale .
+   and weekstash both serialise DAYS wholesale.
    Its one write path is state/store.ts:moveSection (histPush + notify, no
    markEdit). Persistence of a chosen order is via the DAY TEMPLATE
    (engine/daytpl.ts), not localStorage of the live day — session-only like the

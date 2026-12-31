@@ -2790,8 +2790,6 @@ export const unavMarkAtt=(di:any,inp:any)=>unavPendAtt(di,inp)||inpAlAttr(di,inp
    said so. One line under the heading, in the removed-input note's own small style, ONLY on a day where an input stands
    on the Ground Programme and only where it can be done (Edit Schedule's week, the Scheduler Board) — one wording for both. */
 export const GP_TAKEOFF_NOTE='To take an input off, press Reject on it in Personal Inputs below.';
-/* THE TIMES ARE OUT OF ORDER (owner, D4882): a new time moves no line, so the list can stand out of time order till somebody drags or sorts it. Beside the
-   heading on the two screens a scheduler edits on (the order itself is put right on the Scheduler Board); it stops nothing, and counts nowhere. */
 /* ==== AN INPUT FILED FOR ALL / ALL AVAIL STANDS ON THE COMMON PROGRAMME (owner D954, D955, D957 — 17 Oct 26) ====
    One rule: a row that came from an input (`src`) and holds ALL or ALL AVAIL among its people is DRAWN on the day's
    Common Programme, among its own rows by start time; without them it is drawn on the Ground Programme, as every input's

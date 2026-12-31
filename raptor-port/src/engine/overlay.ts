@@ -539,8 +539,8 @@ function landRequests(days: any[], ctx: ViewCtx, info: ViewDayInfo[], taken?: Se
     /* …and every other saved week's of THIS week's squadron, whichever is in view (the finder never lands, so this cannot
        recurse); unreadable fails closed */
     if (savedRowElsewhere(id, r, unit) !== null) continue
-    /* The issue supplies identity and people order, never a veto on a fresh arrival. The load's
-       Keep the old default for unnumbered days with no explicit placement decision. */
+    /* The issue supplies identity and people order, never a veto on a fresh arrival. An input with no number (an older save's) keeps the old default: its
+       day went out with it and holds it no more, so it is not landed again. */
     const snap = ctx.issued(di), out = issuedRowOf(snap, id), t = r.came?.t
     if (out && !t) continue
     come[di]!.push({ ...asIssuedOrder(requestRowFields(r, ctx.year), out), src: id, srcv: srcvOf(r, ctx.year), ...(t && { arr: t }), rid: landedRid(id, days, taken, out?.rid, di) })

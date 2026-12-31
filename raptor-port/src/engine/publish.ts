@@ -1300,8 +1300,8 @@ function passMemo<T>(kind:string,di:number,calc:()=>T):T{
    day has changes iff its normalized delta is non-empty. Derived SOLELY from
    dayDelta — the one authority for eligibility, the panel counts and the stored
    diff (F-02). The old digest fast-path is gone (P2-IMPL-07): the positional
-   digest flips on a reorder whose EFFECTIVE display order is unchanged (a ground
-   move a gman/time-sort compensates), which enabled a zero-change AL the panel
+   digest flips on a reorder whose EFFECTIVE display order is unchanged (a move
+   of a row its section draws by time), which enabled a zero-change AL the panel
    then offered no way to publish. dayDelta already gates on dayApproved + a
    resolvable issued snapshot, so this reads straight through it. */
 export function dayHasChanges(di:any):boolean{di=+di;return dayDelta(di).length>0;}
