@@ -65,7 +65,7 @@ function settleOpen() {
   if (settling || !ready || cmdInReducer()) return;
   settling = true;
   try {
-    const sheet = course + '|' + curSylId() + '|' + sheetReads, moved = sheetSeen !== null && sheetSeen !== sheet;
+    const sheet = JSON.stringify([course, curSylId(), sheetReads]), moved = sheetSeen !== null && sheetSeen !== sheet;
     sheetSeen = sheet;
     const off = s => !roster.some(r => r.id === s), shuts = s => moved || off(s);
     if (failLog && shuts(failLog)) failLog = null;
