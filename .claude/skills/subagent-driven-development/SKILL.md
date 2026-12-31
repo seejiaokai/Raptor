@@ -369,14 +369,15 @@ other part of this guide points here.
 | `fix due` | Its one fix. At the dispatch: `fix sent` |
 | `fix sent` | The verdict. Addressed: `closed`. Still there: `Fable due` |
 | `Fable due` (fix failed, or design called wrong) | The Fable step (D4340). At the builder's dispatch: `redesign sent` |
-| `redesign sent` | The verdict. Addressed: `closed`. Still there: `Astra due` |
-| `Astra due` (a Fable's redesign failed) | First offer your human partner a simpler way, such as refusing the case, and wait (D4856). Only on their no, the Astra step (D4856). At the builder's dispatch: `Astra sent` |
+| `redesign sent` | The verdict. Addressed: `closed`. Still there: `with human`, its line saying "simpler way offered before Astra": stop, offer one, such as refusing the case, and wait (D4856). Their no: `Astra due`. A simpler way chosen: built by the Fable step's steps 2 and 3, `redesign sent` |
+| `Astra due` (they said no to a simpler way) | The Astra step (D4856). At the builder's dispatch: `Astra sent` |
 | `Astra sent` | The verdict. Addressed: `closed`. Still there: `with human`: stop, and say what was tried, what keeps defeating it and what you recommend (D4856) |
 | `ruling due` (no fault found, or rounds used) | Your ruling, and no more building: `closed` or `with human` |
 | `with human` | Wait for their answer, dispatching nothing else in that task or review; it gives the next mark |
 | `closed` (addressed, or parked with a ruling) | None |
 
 In an older ledger `pair due` reads as `Astra due` and `pair sent` as `Astra sent`.
+An `Astra due` with neither their no nor an Astra already asked in its lines: `with human`, the offer first.
 
 Write the line in the same message as the dispatch, verdict or ruling that moved
 the mark: a step that left no line is repeated after a compaction, which for a
@@ -390,7 +391,7 @@ entered as a new finding of the task in hand, its line naming the one it
 continues. Take the first that fits:
 
 1. its mark has been `Astra sent`, or a design was refused twice at the Astra step: `with human`;
-2. it has a `redesign sent` line: `Astra due`;
+2. it has a `redesign sent` line: `with human`, the offer first; `Astra due` if their no for this fault is in the ledger;
 3. it has a `fix sent` line, or fixing it was a task's own job: `Fable due` (a
    fault that comes back later is a fix that failed: the agent's reading of D4340);
 4. a reader says the design itself is wrong: `Fable due`, with no fix first;
@@ -435,8 +436,7 @@ fix of any bug.
   page's step 1. The brief carries the nearby cases. The builder writes their tests first, and keeps those already written.
 - When a finding is first marked `Fable due`, enter the bug in `OUTSTANDING.md` [FAILED-FIX-TRIAL].
 
-**The Astra step (D4856).** At `Astra due`, the page's step 3. First the question: an `Astra due` line saying it is asked, then
-their answer; a simpler way they choose is built and marked `redesign sent` (D4856). On their no, a fresh Astra, on extra thinking, redesigns alone, and a
+**The Astra step (D4856).** At `Astra due`, the page's step 3 from their no on; the first `Astra due` line quotes that no. A fresh Astra, on extra thinking, redesigns alone, and a
 fresh Opus only checks its design. Neither has built or read this piece. Astra gets the Fable step's hand-over and the
 Fable's failed redesign too.
 - The mark stays `Astra due` until the builder is dispatched. In the same message as each action, add an `Astra due` line

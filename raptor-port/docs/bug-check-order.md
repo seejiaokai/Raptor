@@ -672,7 +672,7 @@ Repeat on each round's fixes for at most about three rounds (the agent's cap). T
 was last and what carries the rest. At that point record what must be fixed, what can be filed and what
 must stay unchanged until proved. Keep every required final read. A fault still there after its fix, one that comes back, or any
 reader's design objection stops patching immediately for a fresh Fable rethink (D4340), or, for the same fault after
-a Fable's redesign, for the redesign §4 names (D4856). "All
+a Fable's redesign, for the question to him and, only on his no, the redesign §4 names (D4856). "All
 findings fixed" is a claim about the findings, not about the fixes. **A fix that turns a refusal into a skip, a block
 or a lasting state** lists every twin path (undo AND redo, add AND remove) and every step that can sit behind the blocked
 one and still pick it, each with a test, before it is called complete (22 Oct 26: the read's fix unjammed Undo; the

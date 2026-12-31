@@ -18,8 +18,8 @@ remains in `raptor-port/docs/archive/codex-arrangement-2026-10-07.md`.
   data already stored is not a finding (D56).
 - Give proof and a test that catches the bug before a long fix. List what is only suspected apart from the findings,
   marked so (D4856).
-- Called to redesign after a Fable's redesign has failed: follow step 3 of
-  `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md` (D4856). You alone redesign, a fresh Opus
+- Called to redesign after a Fable's redesign has failed: the chat has already settled the question to him; follow step 3 of
+  `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md` from the redesign on (D4856). You alone redesign, a fresh Opus
   checks the design, and you build nothing.
 - Read-only: change no file. Never judge your own work. A separate fresh Astra session may read an Astra build (D4341).
 
