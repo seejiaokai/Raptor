@@ -678,6 +678,9 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     if (C.sylDirty) await C.saveChangesClick()
   })
   afterAll(() => board.remove())
+  /* who a student is reads from the list of every person the app holds, which says his callsign and whether he is gone, not
+     his seat or CAT (his D4900, 31 Dec 26; it answered with the line + Add offers) */
+  const HELD = (p: any) => ({ id: p.id, cs: p.cs, archived: false, deleted: false })
   beforeEach(() => { setPeople(P); setWhoami(null); document.body.querySelectorAll('.host').forEach(h => h.remove()) })
 
   it('the projection: OCU first, pilots before WSOs, then callsign — no archived, sentinel or ground body, five fields each', () => {
@@ -713,7 +716,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     expect(C.active).toBe(r.id)
     expect(r.pid, 'the person rides the entry now, not a separate record').toBe('p1')
     expect(C.pidOf(r.id)).toBe('p1')
-    expect(C.linkedPerson(r.id)).toEqual(P[0])
+    expect(C.linkedPerson(r.id)).toEqual(HELD(P[0]))
     const stored = JSON.parse((await rec(`v3:${C.course}:${C.curSyl()}:roster`))!.value)
     expect(stored.find((e: any) => e.name === 'RANGER')).toEqual(r)
     expect(await storage.get('v3:links'), 'no separate links record is written').toBeNull()
@@ -1222,7 +1225,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     expect(C.byName('RANGER'), 'the old label is gone').toBeNull()
     expect(after.id, 'the same enrolment id').toBe(before.id)
     expect(after.pid, 'still linked to the same person').toBe('p1')
-    expect(C.linkedPerson(after.id)).toEqual(P[0])
+    expect(C.linkedPerson(after.id)).toEqual(HELD(P[0]))
     const stored = JSON.parse((await rec(`v3:${C.course}:${C.curSyl()}:roster`))!.value)
     expect(stored.find((r: any) => r.id === before.id).name, 'the roster carries the new label under the same id').toBe('VIPER')
     expect((await storage.get(markKey))!.value, 'the id-keyed mark record is untouched').toBe(marksVal)
@@ -1304,7 +1307,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     expect(C.byName('BRAVO')!.id, 'the same enrolment').toBe(bravo.id)
     expect(C.byName('BRAVO')!.pid).toBe('p2')
     expect((await storage.get(`v3:${old}:${C.curSyl()}:m:${bravo.id}`)), 'their marks stay under the id — a rename moves nothing').toBeTruthy()
-    expect(C.linkedPerson(bravo.id)).toEqual(P[1])
+    expect(C.linkedPerson(bravo.id)).toEqual(HELD(P[1]))
     p = C.renCourse(); await answer(oldName); await p
     expect(C.courseName(old)).toBe(oldName)
     expect(C.byName('BRAVO')!.pid).toBe('p2')
@@ -1452,7 +1455,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     let p = C.addStudent(); C.dlgClose({ pick: 'p1' }); await p; await C.whenLoaded()
     const r = C.byName('RANGER')!
     expect(r).toEqual({ id: expect.stringMatching(/^s/), name: 'RANGER', pid: 'p1' })
-    expect(C.active).toBe(r.id); expect(C.linkedPerson(r.id)).toEqual(P[0])
+    expect(C.active).toBe(r.id); expect(C.linkedPerson(r.id)).toEqual(HELD(P[0]))
     p = C.addStudent(); C.dlgClose('solo'); await p; await C.whenLoaded()
     expect(C.byName('SOLO')).toEqual({ id: expect.stringMatching(/^s/), name: 'SOLO' })
     const n = C.roster.length

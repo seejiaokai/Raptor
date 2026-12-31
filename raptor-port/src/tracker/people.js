@@ -26,7 +26,12 @@
    Raptor's wire ran — and core.js omits the field rather than writing an
    empty name. */
 let list = []            /* [{ id, cs, seat: 'FCP'|'RCP', q, sxo }] */
-let sig = ''
+/* WHO A STUDENT IS (his D4900, 31 Dec 26 — [TRK-NO-TYPED-STUDENT]): the list above is who + Add may offer; this one is
+   every person the app holds, by his fixed id: archived, deleted, ground crew and another squadron's too, each with the
+   callsign he has now. It names a student already on a course and never widens the offer. Handed over with the list, under
+   one guard, so a callsign changed, an archive, a restore and a delete each repaint and nothing else does. */
+let dir = new Map()      /* id → { id, cs, archived, deleted } */
+let sig = '\u001d'
 let who = () => ''
 /* WHO, as a person id (28 Sep 26 — D376, "own place"): the course and student a
    person reopens the Tracker on are remembered per PERSON, so the next person on a
@@ -41,13 +46,18 @@ const subs = new Set()
    of the same roster does not */
 const sigOf = l => l.map(p => [p.id, p.cs, p.seat, p.q || '', p.sxo ? 1 : 0].join('\u001f')).join('\u001e')
 
-export function setPeople(next) {
-  const l = Array.isArray(next) ? next : []
-  const s = sigOf(l); if (s === sig) return
+const dirSigOf = l => l.map(p => [p.id, p.cs, p.archived ? 1 : 0, p.deleted ? 1 : 0].join('\u001f')).join('\u001e')
+
+/* with no second list, the people offered are all the people there are */
+export function setPeople(next, directory = next) {
+  const l = Array.isArray(next) ? next : [], d = Array.isArray(directory) ? directory : []
+  const s = sigOf(l) + '\u001d' + dirSigOf(d); if (s === sig) return
   list = l; sig = s
+  dir = new Map(d.map(p => [String(p.id), { id: String(p.id), cs: String(p.cs || p.id), archived: !!p.archived, deleted: !!p.deleted }]))
   subs.forEach(f => { try { f(list) } catch (_) {} })
 }
 export function getPeople() { return list }
+export function personFor(id) { return id ? dir.get(String(id)) : undefined }
 export function onPeople(f) { subs.add(f); return () => subs.delete(f) }
 /* WHO HAS BEEN DELETED (owner D981, 17 Oct 26 — what D299's "his place on any course still running — goes" means for
    the Tracker). A man deleted through Post out is kept underneath as a hidden "deleted" mark (D290), so Raptor knows

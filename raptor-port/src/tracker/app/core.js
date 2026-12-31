@@ -21,7 +21,7 @@ import { onTrackerSessionEnd, onBeforeTrackerLogout, onBeforeTrackerSwitch, trac
 import { edgePan } from '../../ui/edgescroll';
 /* the app's one Escape list: what of this page is hidden, and an event's details he opened */
 import { escCloses, escHeld, hidesPart } from '../../ui/sheetfocus';
-import { getPeople, onPeople, whoami, whoamiId, getGonePeople, onGonePeople, getMedInputs, onMedInputs } from '../people.js';
+import { getPeople, personFor, onPeople, whoami, whoamiId, getGonePeople, onGonePeople, getMedInputs, onMedInputs } from '../people.js';
 import { setTrackerUndo, pingTrackerUndo } from '../undo-bridge.js';
 /* the Tracker one piece per thing ([DB-READINESS] group A, phase 5b — D462): the student lists, the course list and the
    chart records are STORED one row per thing, through the door below (sGet / sSet / memGet / delKey) */
@@ -1736,12 +1736,19 @@ async function saveCourses() { await sSet(kCourses, JSON.stringify(COURSES)); }
    PEOPLE id it was picked with; a typed student has none. app/ids.js is the
    converter; migrateIds below folds an old links record in once per course. */
 const kLinks = 'v3:links';   /* legacy record, read by migrateIds only */
-export function nameOf(id) { const r = roster.find(x => x.id === id); return r ? r.name : ''; }
+/* WHAT A STUDENT IS CALLED (his D4900, 31 Dec 26): the callsign the app has for his person now, in the Tracker's capitals.
+   The name on his entry is only what he came with, shown where the app does not hold him, or he is linked to nobody. */
+export function labelOf(e) { const p = e && personFor(e.pid); return p ? p.cs.toUpperCase() : (e ? e.name : ''); }
+const entryOf = id => roster.find(x => x.id === id);
+export function nameOf(id) { return labelOf(entryOf(id)); }
+/* "archived" or "deleted" where he is gone from the app, else nothing (D4610, D4611) */
+export function goneWord(id) { const e = entryOf(id), p = e && personFor(e.pid); return p ? (p.deleted ? 'deleted' : p.archived ? 'archived' : '') : ''; }
+export function fullName(id) { const w = goneWord(id); return nameOf(id) + (w ? ' · ' + w : ''); }
 export function pidOf(id) { const r = roster.find(x => x.id === id); return (r && r.pid) || null; }
 export function byName(name) { return roster.find(x => x.name === name) || null; }
-/* The bridge person a student on the CURRENT course is linked to, or null —
-   null too when the pid names somebody Raptor no longer offers. */
-export function linkedPerson(id) { const pid = pidOf(id); if (!pid) return null; return getPeople().find(p => p.id === pid) || null; }
+/* The app's person a student on the CURRENT course is, or null —
+   null too when the pid names somebody the app does not hold. */
+export function linkedPerson(id) { return personFor(pidOf(id)) || null; }
 /* The roster chips read linkedPerson on every paint, so a change to Raptor's
    people (a callsign edit, an archive) repaints them; the bridge's own guard
    already swallows every notify that changed nobody. */
@@ -5340,12 +5347,12 @@ export async function setCourseStart(s, v) { if (courseStartOf(s) === (v || ''))
    today — the Tracker's own today (`isoToday`, the squadron's day), not Raptor's demo week; an input an upchit cut
    counts as cut (it is stored cut), and keeps the end it was filed with only where D999 kept it (`firstEnd`). The
    student is the man his roster entry is linked to (`pid`); a student with no link — none since D1005, but an older
-   record may carry one — and a student with no course start count nothing: `total` null, the panel's "—".
+   record may carry one — a student whose person the app does not hold, and a student with no course start count nothing: `total` null, the panel's "—".
    It feeds no bar: the currency bar counts only the days since his last currency flight (D1004). */
 const isoDay = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / DAY : null; };
 export function downDaysOf(s) {
   const start = courseStartOf(s), pid = pidOf(s);
-  if (!pid) return { start, total: null, rows: [], why: 'unlinked' };
+  if (!personFor(pid)) return { start, total: null, rows: [], why: 'unlinked' };
   if (isoDay(start) == null) return { start: '', total: null, rows: [], why: 'nostart' };
   const today = isoToday(), s0 = isoDay(start), t = isoDay(today);
   const rows = [];
@@ -5495,7 +5502,7 @@ export function renderKeyBall() {
     const mid = (a0 + a1) / 2 * Math.PI / 180; const lr = rO + 10;
     const x = cx + lr * Math.cos(mid), y = cy + lr * Math.sin(mid);
     const anchor = Math.cos(mid) > 0.3 ? 'start' : Math.cos(mid) < -0.3 ? 'end' : 'middle';
-    const nm = r ? r.name : '', fs = keyFont(nm, anchor, x, on ? 21 : 19, on ? 800 : 700);
+    const nm = labelOf(r), fs = keyFont(nm, anchor, x, on ? 21 : 19, on ? 800 : 700);
     labels += `<text x="${x.toFixed(0)}" y="${(y + 7).toFixed(0)}" text-anchor="${anchor}" font-size="${fs.size}"${fs.squeeze ? ` textLength="${fs.squeeze}" lengthAdjust="spacingAndGlyphs"` : ''} font-weight="${on ? 800 : 700}" fill="${on ? PAL.accent : PAL.ink}">${escapeId(nm)}</text>`;
   }
   /* Wide and short: the names run out to either side, so the box wants the shape
@@ -6565,7 +6572,7 @@ export async function saveCrewOrder(list) {
   await onChain(async () => {
     /* the modal lists names; rank the entries by them, anyone it did not
        name (added meanwhile) keeps their place after */
-    const byN = new Map(roster.map(r => [r.name, r]));
+    const byN = new Map(roster.map(r => [labelOf(r), r]));
     const ranked = list.map(n => byN.get(n)).filter(Boolean);
     const rankedSet = new Set(ranked);
     roster = [...ranked, ...roster.filter(r => !rankedSet.has(r))];

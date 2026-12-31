@@ -39,6 +39,15 @@ export function projectForTracker(people: any): TrackerPerson[] {
   return out
 }
 
+/* EVERY PERSON THE APP HOLDS, by his fixed id, with the callsign he has now (his D4900, 31 Dec 26 — [TRK-NO-TYPED-STUDENT]):
+   what names a student already on a course, whichever squadron he is on, archived and deleted men too. Never who is offered:
+   that is projectForTracker's list alone. Only the sentinels (ALL, ALL AVAIL) are left out: they are nobody. */
+export type TrackerName = { id: string; cs: string; archived: boolean; deleted: boolean }
+export function directoryForTracker(people: any): TrackerName[] {
+  return Object.keys(people || {}).filter(id => people[id] && !people[id].special)
+    .map(id => ({ id, cs: String(people[id].cs || id), archived: !!people[id].archived, deleted: !!people[id].deleted }))
+}
+
 /* The men deleted through Post out (D290's hidden mark — state/person-delete.ts), for the Tracker's D981 */
 export function deletedForTracker(people: any): string[] {
   return Object.keys(people || {}).filter(id => !!(people[id] && people[id].deleted))
@@ -124,7 +133,7 @@ export function wireTrackerPeople(): void {
        A-ii): his own, a master admin's or Plan holder's following his pick (D2197). */
     const unit = storageUnit() || pageUnit('own')
     const people = unitPeople(unit, rosterToday())
-    setPeople(projectForTracker(people)); setGonePeople(deletedForTracker(PEOPLE)); setMedInputs(medForTracker(inputsTouching(unit)))
+    setPeople(projectForTracker(people), directoryForTracker(PEOPLE)); setGonePeople(deletedForTracker(PEOPLE)); setMedInputs(medForTracker(inputsTouching(unit)))
   }
   subscribe(push)
   /* the door moved to another squadron (his D2395): its roster, down days and gone men at once, before its records are

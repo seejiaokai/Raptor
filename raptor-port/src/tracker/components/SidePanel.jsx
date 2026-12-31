@@ -106,7 +106,7 @@ function LullCopy() {
           ? others.map(r => (
             <label className="sub lullpick" key={r.id}>
               <input type="checkbox" value={r.id} checked={picked.has(r.id)}
-                onChange={e => core.toggleLullCopy(r.id, e.target.checked)} /> {r.name}
+                onChange={e => core.toggleLullCopy(r.id, e.target.checked)} /> {core.nameOf(r.id)}
             </label>
           ))
           : <div className="mini">Nobody else on this course yet.</div>}
@@ -317,7 +317,7 @@ function StudentsCard() {
           const p = core.linkedPerson(r.id);
           return (
             <span key={r.id} className={p ? 'chip linked' : 'chip'} title={p ? 'On the squadron roster as ' + p.cs : undefined}>
-              <b>{i + 1}</b> {r.name} <button type="button" className="ren trbtn" data-ren={r.id} data-dragscroll="" title="Rename this student" aria-label="Rename this student" onClick={() => core.renameStudent(r.id)}><PenGlyph solo /></button> <button type="button" className="x trbtn" data-rm={r.id} title="Remove this student" aria-label="Remove this student" onClick={() => core.removeStudent(r.id)}><XGlyph /></button></span>
+              <b>{i + 1}</b> {core.nameOf(r.id)} <button type="button" className="ren trbtn" data-ren={r.id} data-dragscroll="" title="Rename this student" aria-label="Rename this student" onClick={() => core.renameStudent(r.id)}><PenGlyph solo /></button> <button type="button" className="x trbtn" data-rm={r.id} title="Remove this student" aria-label="Remove this student" onClick={() => core.removeStudent(r.id)}><XGlyph /></button></span>
           );
         })}
       </div>
