@@ -215,5 +215,7 @@ on its side and computer, about 115 and 125 minutes. 5. Its row in `docs/walk-le
 **The lessons of §7.11:** as held for the first walk above, with these places: 1, 20, 30, 51, 55: A1, A2, B1. 2: A9, B6. 4, 12, 19: B1, B2, B5. 5, 34, 38: A3, A4. 10, 46: A7 (d). 14, 36: A9 (c). 17, 66: A1 (c), A7, B10. 25, 57: B3. 33: every question's words read, in the order. 35, 45, 52: A4, B6. 49: A3. 60: B5. 63: A2 (one Undo for one Save).
 21, 47: his iPhone, named to him. What cannot apply is as listed there, and 67 to 69 with it: no right, no note naming two things, no figure changed.
 **Guide:** none: nothing people set out to do was added.
+**The orders' own check:** two fresh Opus held them once each, d twice (steps the app's screens do not allow, a question it rightly does not ask, a try that proves nothing), all mended, then cleared: V-86b582c5, V-deb8aa68.
+**The first full check** (run 52968746841, on 2daa0a4826): green, nothing failed and then passed; `e2e/users-fit.spec.ts` at both sizes in it, and the Leave War's new guards beside this one.
 
 ## Not checked
