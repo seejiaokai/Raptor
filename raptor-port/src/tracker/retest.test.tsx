@@ -17,6 +17,7 @@ import ShowAllPanel from './components/ShowAllPanel.jsx'
 import { InfoModal } from './components/Modals.jsx'
 import { initStore, resetSession } from '../state/store'
 import { addEvent, putEvents } from '../test-support/trk-put-events'
+import { addFromRoster } from '../test-support/trk-pick-student'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 /* core.js is plain JS; TypeScript infers its `let`s from their initialisers, so
@@ -721,7 +722,7 @@ describe('[HUMAN-RETEST] the Tracker — a deleted course can be restored (round
     const home = C.course
     const a = C.addCourse(); await answer('KEEP D128'); await a; await C.whenLoaded()
     const cid = C.course
-    const s1 = C.addStudent(); await answer('ALPHA D128'); await s1
+    await addFromRoster(C, 'ALPHA D128')   /* picked, no longer typed (D4900) */
     const s = C.roster.find((r: any) => r.name === 'ALPHA D128').id
     C.setActive(s); C.openPop('ST-01', at); await C.popGrade('dco')
     const d = C.delCourse()
@@ -883,7 +884,7 @@ describe('[HUMAN-RETEST] the Tracker — marking, Last Flown, deleting a ball, l
     const s = await setup()
     /* a course of three, so there are two others to tick (the + Add route) */
     let added: string | null = null
-    if (C.roster.length < 3) { const p = C.addStudent(); await answer('LULL THREE'); await p; added = C.roster.find((r: any) => r.name === 'LULL THREE')?.id || null; C.setActive(s) }
+    if (C.roster.length < 3) { await addFromRoster(C, 'LULL THREE'); added = C.roster.find((r: any) => r.name === 'LULL THREE')?.id || null; C.setActive(s) }
     expect(C.roster.length, 'the premise: three on the course').toBeGreaterThanOrEqual(3)
     const { default: SidePanel } = await import('./components/SidePanel.jsx')
     const Live = () => { useSyncExternalStore(C.subscribe, C.getVersion); return <SidePanel zoom={1} /> }
