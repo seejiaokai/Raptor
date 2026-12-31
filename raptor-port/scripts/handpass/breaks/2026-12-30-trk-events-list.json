@@ -1,130 +1,1781 @@
 [
-  {"n":1,"name":"a student opened from memory: his marks as they came","file":"src/tracker/app/core.js","find":"marks[s] = FMT.readMarks(sParse(memGet(kMarks(course, s)), {}, 'object'));","put":"marks[s] = sParse(memGet(kMarks(course, s)), {}, 'object');","tests":["src/tracker/trk-write-seam.test.ts"]},
-  {"n":2,"name":"a student opened from memory: his last-flown days as they came","file":"src/tracker/app/core.js","find":"dates[s] = FMT.readDates(sParse(memGet(kDates(course, s)), null, 'object')) ||","put":"dates[s] = sParse(memGet(kDates(course, s)), null, 'object') ||","tests":["src/tracker/trk-write-seam.test.ts"]},
-  {"n":3,"name":"a student opened from the store: his marks as they came","file":"src/tracker/app/core.js","find":"marks[s] = FMT.readMarks(sParse(m, {}, 'object'));","put":"marks[s] = sParse(m, {}, 'object');","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":4,"name":"a student opened from the store: his last-flown days as they came","file":"src/tracker/app/core.js","find":"dates[s] = FMT.readDates(sParse(d, null, 'object')) ||","put":"dates[s] = sParse(d, null, 'object') ||","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":5,"name":"the course's own pace as it came","file":"src/tracker/app/core.js","find":"const coursePace = () => FMT.readPace({ epw: plan.epw ?? 2, target: plan.target ?? null, target2: plan.target2 ?? null });","put":"const coursePace = () => ({ epw: plan.epw ?? 2, target: plan.target ?? null, target2: plan.target2 ?? null });","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":6,"name":"✓ Save changes: the marks it puts back in hand as they came","file":"src/tracker/app/core.js","find":"const m = { ...FMT.readMarks(stored) };","put":"const m = { ...stored };","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":7,"name":"✓ Save changes: the last-flown days it works from as they came","file":"src/tracker/app/core.js","find":"const d0 = FMT.readDates(sParse(await sGet(dk), null, 'object'));","put":"const d0 = sParse(await sGet(dk), null, 'object');","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":8,"name":"a pace read for the page as it came","file":"src/tracker/app/fileFormat.js","find":"export const readPace = p => (isPlainObject(p) ? readRecord(p, { target: readDay, target2: readDay, courseStart: readDay }) : null);","put":"export const readPace = p => p;","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":9,"name":"a lull list as it came","file":"src/tracker/app/fileFormat.js","find":"export function lullList(l) {","put":"export function lullList(l) { if (l !== undefined) return l;","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":10,"name":"a failure count with no ceiling","file":"src/tracker/app/fileFormat.js","find":"const FAILS_CLAIMED = 99;","put":"const FAILS_CLAIMED = 2000;","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":11,"name":"a line's end keeps a place along it that is no number","file":"src/tracker/app/fileFormat.js","find":"if (a.t !== 'ball') for (const k of ['i', 'u'])","put":"for (const k of [])","tests":["src/tracker/trk-spoilt-engine-1.test.ts","src/tracker/trk-spoilt-engine-2.test.ts","src/tracker/trk-spoilt-engine-3.test.ts","src/tracker/trk-spoilt-engine-4.test.ts"]},
-  {"n":12,"name":"the students' chart list looped over, whatever it is","file":"src/tracker/app/fileFormat.js","find":"...(Array.isArray(otherCat) ? otherCat : [])","put":"...(otherCat || [])","tests":["src/tracker/trk-spoilt-engine-1.test.ts","src/tracker/trk-spoilt-engine-2.test.ts","src/tracker/trk-spoilt-engine-3.test.ts","src/tracker/trk-spoilt-engine-4.test.ts"]},
-  {"n":13,"name":"a detail that is no text laid over his own","file":"src/tracker/app/eventDetails.js","find":"out[id] = Object.assign({}, out[id] || {}, said(incoming[id]));","put":"out[id] = Object.assign({}, out[id] || {}, incoming[id]);","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":14,"name":"the same in an older file's one table","file":"src/tracker/app/eventDetails.js","find":"const o = said(flat[id]);","put":"const o = flat[id];","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":15,"name":"a line's handles found by a page search with its id in","file":"src/tracker/app/core.js","find":"const mine = [...document.querySelectorAll('#flowSvg .lend, #flowSvg .lvert')].filter(x => x.dataset.lid === id);","put":"const mine = [...document.querySelectorAll('#flowSvg [data-lid=\"' + id + '\"]')];","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":16,"name":"a stored chart opened as it stands","file":"src/tracker/app/core.js","find":"return FMT.openable(customDefs[id]); const b","put":"return Array.isArray(customDefs[id]) ? customDefs[id] : []; const b","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":17,"name":"Import takes a bad code","file":"src/tracker/app/fileFormat.js","find":"if (what === 'code')\n","put":"if (false)\n","tests":["src/tracker/trk-events-list.test.ts","src/tracker/trk-chart-sound.test.ts"]},
-  {"n":18,"name":"Import takes prerequisites that are no list","file":"src/tracker/app/fileFormat.js","find":"if (what === 'prereqs')\n","put":"if (false)\n","tests":["src/tracker/trk-events-list.test.ts","src/tracker/trk-chart-sound.test.ts"]},
-  {"n":19,"name":"Import takes a circle","file":"src/tracker/app/fileFormat.js","find":"const bad = firstCycle(events);","put":"const bad = null;","tests":["src/tracker/trk-events-list.test.ts","src/tracker/trk-chart-sound.test.ts"]},
-  {"n":20,"name":"the circle told with what leads to it","file":"src/tracker/app/fileFormat.js","find":"trail.slice(trail.indexOf(id)).concat(id)","put":"trail.concat(id)","tests":["src/tracker/trk-chart-sound.test.ts"]},
-  {"n":21,"name":"a browser's word is a good code","file":"src/tracker/app/fileFormat.js","find":"typeof c === 'string' && !(c in Object.prototype) && ","put":"typeof c === 'string' && ","tests":["src/tracker/trk-any-name.test.ts","src/tracker/trk-chart-sound.test.ts"]},
-  {"n":22,"name":"a line break in a code lost on the page","file":"src/tracker/app/core.js","find":".replace(/\\r/g, '&#13;')","put":"","tests":["src/tracker/trk-events-list.test.ts"]},
-  {"n":23,"name":"a number as a label not made text","file":"src/tracker/app/fileFormat.js","find":"if (typeof c.label === 'number') c.label = String(c.label);","put":"","tests":["src/tracker/trk-events-list.test.ts","src/tracker/trk-chart-sound.test.ts"]},
-  {"n":24,"name":"the shipped chart brought in stored as his own","file":"src/tracker/app/core.js","find":"if (shipped && sameDef(events, shipped)) delete customDefs[target];","put":"if (false) ;","tests":["src/tracker/trk-events-list.test.ts"]},
-  {"n":25,"name":"the shipped chart saved stored as his own","file":"src/tracker/app/core.js","find":"if (shipped && sameDef(def, shipped)) delete customDefs[id];","put":"if (false) ;","tests":["src/tracker/trk-events-list.test.ts"]},
-  {"n":26,"name":"Import does not ask about unsaved edits","file":"src/tracker/app/core.js","find":"if (!await leaveFlowEdits('Discard them and bring the file in?')) return;","put":"clearDirty();","tests":["src/tracker/trk-events-list.test.ts"]},
-  {"n":27,"name":"Import refuses one code twice","file":"src/tracker/app/fileFormat.js","find":"const bad = firstCycle(events);","put":"const bad = firstCycle(events) || (new Set(events.map(e => e.id)).size < events.length ? 'twice' : null);","tests":["src/tracker/trk-events-list.test.ts","src/tracker/trk-chart-sound.test.ts"]},
-  {"n":28,"name":"+ Acad takes a browser's word","file":"src/tracker/app/core.js","find":"if (byid[id] || !FMT.isCode(id)) {","put":"if (byid[id]) {","tests":["src/tracker/trk-any-name.test.ts"]},
-  {"n":29,"name":"a deleted, unsaved code taken again","file":"src/tracker/app/core.js","find":"if ((sylSource(curSylId()) || []).some(e => e && e.id === id)) {","put":"if (false) {","tests":["src/tracker/trk-any-name.test.ts","src/tracker/retest.test.tsx"]},
-  {"n":30,"name":"a code filed as it stands among the settings","file":"src/tracker/app/fileFormat.js","find":"(/^~*__/.test(id) ? '~' + id : id)","put":"id","tests":["src/tracker/trk-any-name.test.ts"]},
-  {"n":31,"name":"Show All's table with the browser's words in it","file":"src/tracker/app/eventOrder.js","find":"Object.create(null)","put":"{}","tests":["src/tracker/trk-any-name.test.ts"]},
-  {"n":32,"name":"a stored layout taken as it is","file":"src/tracker/app/fileFormat.js","find":"return mended ? out : layout;","put":"return layout;","tests":["src/tracker/trk-any-name.test.ts"]},
-  {"n":33,"name":"the untouched links box split again","file":"src/tracker/app/core.js","find":"kept = own.length > 0 && (text === shown || text.startsWith(shown + ','));","put":"kept = false;","tests":["src/tracker/trk-any-name.test.ts"]},
-  {"n":34,"name":"a save loses what the screen left out","file":"src/tracker/app/fileFormat.js","find":"for (const f of Object.keys(o)) if (unshown(o, f) && !Object.hasOwn(e, f))","put":"for (const f of [])","tests":["src/tracker/trk-any-name.test.ts"]},
-  {"n":35,"name":"an export loses what the screen left out","file":"src/tracker/app/core.js","find":"FMT.fileable(customDefs[id])","put":"FMT.openable(customDefs[id])","tests":["src/tracker/trk-any-name.test.ts"]},
-  {"n":36,"name":"an arrow's mark inside a code left as it is","file":"src/tracker/app/core.js","find":"return veil(p, '▸', 'a') + '▸' + veil(c, '▸', 'a');","put":"return p + '▸' + c;","tests":["src/tracker/trk-any-name.test.ts"]},
-  {"n":37,"name":"a crossing's mark inside a code left as it is","file":"src/tracker/app/core.js","find":"return veil(x, '|', 'b') + '|' + veil(y, '|', 'b');","put":"return x + '|' + y;","tests":["src/tracker/trk-any-name.test.ts"]},
-  {"n":38,"name":"the typed links box split at every comma","file":"src/tracker/app/core.js","find":"let most = 1; SYL.forEach(e => { most = Math.max(most, e.id.split(',').length); });","put":"const most = 1;","tests":["src/tracker/trk-any-name.test.ts"]},
-  {"n":39,"name":"the chart's index with the browser's words in it","file":"src/tracker/app/core.js","find":"function indexEvents() { byid = Object.create(null);","put":"function indexEvents() { byid = {};","tests":["src/tracker/trk-any-name.test.ts"]},
-  {"n":40,"name":"a place that is no two numbers taken","file":"src/tracker/app/fileFormat.js","find":"return isPlace(p) ? p : null;","put":"return p || null;","tests":["src/tracker/trk-any-name.test.ts"]},
-  {"n":41,"name":"the group's balls found by a page search","file":"src/tracker/app/core.js","find":"const el = groupDrag.els.get(bid);","put":"const el = document.querySelector('#flowSvg .ball[data-id=\"' + bid + '\"]');","tests":["src/tracker/trk-any-name.test.ts"]},
-  {"n":42,"name":"a letter size read under the bare code","file":"src/tracker/app/core.js","find":"return f[FMT.placeKey(id)] || f.__all || 8.5; }\nexport","put":"return f[id] || f.__all || 8.5; }\nexport","tests":["src/tracker/trk-any-name.test.ts"]},
-  {"n":43,"name":"a NUL and half a character taken as a code","file":"src/tracker/app/fileFormat.js","find":" && !c.includes('\\0') && !/[\\ud800-\\udfff]/u.test(c)","put":"","tests":["src/tracker/trk-any-name.test.ts"]},
-  {"n":44,"name":"the map borrowed by a setting's word","file":"src/tracker/app/core.js","find":".map(e => FMT.placeKey(e.id))); let best","put":".map(e => e.id)); let best","tests":["src/tracker/trk-any-name.test.ts"]},
-  {"n":45,"name":"the record healed at the opening taken in hand unread","file":"src/tracker/app/core.js","find":"await sSet(kLayout(), text); takeLayout(text); letLinksGo();","put":"await sSet(kLayout(), text); layout = JSON.parse(text);","tests":["src/tracker/trk-any-name.test.ts"]},
-  {"n":46,"name":"the board's net gone","file":"src/tracker/app/core.js","find":"let d; try { d = chartDrawing(); } catch (e) {","put":"let d; try { d = chartDrawing(); } catch (e) { throw e;","tests":["src/tracker/trk-chart-escapes.test.tsx","src/tracker/trk-chart-net.test.tsx"]},
-  {"n":47,"name":"the places' net gone","file":"src/tracker/app/core.js","find":"let auto = null; try { auto = computeFlow(evs).pos; } catch (e) {","put":"let auto = null; try { auto = computeFlow(evs).pos; } catch (e) { throw e;","tests":["src/tracker/trk-chart-escapes.test.tsx","src/tracker/trk-chart-net.test.tsx"]},
-  {"n":48,"name":"the page's net gone","file":"src/tracker/components/ChartNet.jsx","find":"  static getDerivedStateFromError() { return { failed: true }; }\n","put":"  static getDerivedStateFromError(e) { throw e; }\n","tests":["src/tracker/trk-chart-net.test.tsx"]},
-  {"n":49,"name":"a net that never tries again","file":"src/tracker/components/ChartNet.jsx","find":"this.setState({ failed: false })","put":"void 0","tests":["src/tracker/trk-chart-net.test.tsx"]},
-  {"n":50,"name":"Revert edits only does nothing","file":"src/tracker/app/core.js","find":"await sweepChart(id, new Set(gone), edited, shipped, () => { delete customDefs[id]; sSet(kSyls(course), JSON.stringify(customDefs)); });","put":"","tests":["src/tracker/trk-chart-escapes.test.tsx"]},
-  {"n":51,"name":"a refusal not told","file":"src/tracker/app/core.js","find":"let parsed; try { parsed = FMT.readFile(obj); } catch (e) { await uiAlert(e.message); return; }","put":"const parsed = FMT.readFile(obj);","tests":["src/tracker/trk-chart-escapes.test.tsx","src/tracker/trk-events-list-app.test.tsx"]},
-  {"n":52,"name":"the Edit events button back","file":"src/tracker/components/ArrangeTools.jsx","find":"<div className=\"arrnote\">","put":"<button id=\"editSyl\" title=\"back\" onClick={() => {}}><PenGlyph /> Edit events</button><div className=\"arrnote\">","tests":["src/tracker/trk-no-edit-events.test.tsx","src/tracker/tracker.test.tsx"]},
-  {"n":53,"name":"the window's old opener back","file":"src/tracker/app/core.js","find":"export function closeEdit() {","put":"export function openModal() {}\nexport function closeEdit() {","tests":["src/tracker/trk-no-edit-events.test.tsx"]},
-  {"n":54,"name":"the ball editor's surround closes nothing","file":"src/tracker/components/Modals.jsx","find":"core.closeAsking('editId', null, () => core.closeEdit())","put":"core.closeAsking('editId', null, () => {})","tests":["src/ui/msq-guard-discard-tracker.test.tsx"]},
-  {"n":55,"name":"a deleted event's marks kept at the save","file":"src/tracker/app/core.js","find":"const gone = saved.map(e => e && e.id).filter(x => x && !byid[x]);","put":"const gone = [];","tests":["src/tracker/gone-kept.test.ts"]},
-  {"n":56,"name":"an empty chart judged","file":"src/tracker/app/core.js","find":"if (!todo && (evs.length || ","put":"if (!todo && (true || ","tests":["src/tracker/gone-kept.test.ts"]},
-  {"n":57,"name":"a man judged twice","file":"src/tracker/app/core.js","find":"untested = e => isGone(e) && !e.goneKept;","put":"untested = e => isGone(e);","tests":["src/tracker/gone-kept.test.ts","src/tracker/gone-random.test.ts"]},
-  {"n":58,"name":"a chart put away judged without its saved edits","file":"src/tracker/app/core.js","find":"return (has(defs, n) && (shipped || sylEntry(n))) ? defs[n] : shipped;","put":"return shipped || defs[n];","tests":["src/tracker/gone-kept.test.ts"]},
-  {"n":59,"name":"his marks on an empty chart not read","file":"src/tracker/app/core.js","find":"if (!todo && (evs.length || Object.values(m).some(x => x && (DONE.has(x.g) || x.g === 'na')))) continue;","put":"if (!todo && evs.length) continue;","tests":["src/tracker/gone-kept.test.ts"]},
-  {"n":60,"name":"an unsaved edit lost at a restore","file":"src/tracker/app/core.js","find":"SYL = snap.syl; indexEvents();","put":"SYL = structuredClone(sylSource(curSylId()) || []); indexEvents();","tests":["src/tracker/trk-write-seam.test.ts"]},
-  {"n":61,"name":"every row written, not the changed ones","file":"src/tracker/app/rows.js","find":"for (const [k, v] of next) if (fam.get(k) !== v) ch.set(k, v);","put":"for (const [k, v] of next) ch.set(k, v);","tests":["src/tracker/trk-rows.test.ts"]},
-  {"n":62,"name":"events never placed all at one spot","file":"src/tracker/app/core.js","find":"|| (auto && (auto[e.id] || { x: 60, y: 60 }));","put":"|| { x: 60, y: 60 };","tests":["src/tracker/retest.test.tsx"]},
-  {"n":63,"name":"Find does not step","file":"src/tracker/app/core.js","find":"export function searchStep(d) { return searchGo(searchAt + d); }","put":"export function searchStep(d) { return searchGo(searchAt); }","tests":["src/tracker/tracker.test.tsx"]},
-  {"n":64,"name":"a field no rule names is carried into the copy in hand","file":"src/tracker/app/fileFormat.js","find":"for (const f of Object.keys(c)) if (unshown(c, f)) delete c[f];","put":"for (const f of ['label', 'type', 'num', 'seq']) if (unshown(c, f)) delete c[f];","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":65,"name":"two events of one code: the last one's value for both","file":"src/tracker/app/fileFormat.js","find":"n.set(id, i + 1); return i + ' ' + id;","put":"n.set(id, i + 1); return id;","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":66,"name":"Export copies a chart by structuredClone","file":"src/tracker/app/core.js","find":"syllabi[id] = JSON.parse(JSON.stringify(src));","put":"syllabi[id] = structuredClone(src);","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":67,"name":"Export has no second try without indentation","file":"src/tracker/app/core.js","find":"try { text = JSON.stringify(file, null, 2); } catch (_) { text = JSON.stringify(file); }","put":"text = JSON.stringify(file, null, 2);","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":68,"name":"the net under the opening gone","file":"src/tracker/app/core.js","find":"try { await readCourse(c, restoreLastSyllabus); } catch (e) { holdSheet(e); }","put":"await readCourse(c, restoreLastSyllabus);","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":69,"name":"an empty sheet that is not held","file":"src/tracker/app/core.js","find":"sheetHeld = true; loading = false; emptySheet();","put":"loading = false; emptySheet();","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":70,"name":"a reading that works does not lift the hold","file":"src/tracker/app/core.js","find":"  sheetHeld = false;\n  try { await readCourse(","put":"  try { await readCourse(","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":71,"name":"Import does not go through a held sheet","file":"src/tracker/app/core.js","find":"importing = true; try { await bringFileIn","put":"try { await bringFileIn","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":72,"name":"Import on a held sheet adds to what is in hand","file":"src/tracker/app/core.js","find":"if (sheetHeld) customDefs = sParse(await sGet(kSyls(course))","put":"if (false) customDefs = sParse(await sGet(kSyls(course))","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":73,"name":"the details unread, and nothing held","file":"src/tracker/app/core.js","find":"  try { await readEventInfo(); } catch (e) { console.error('Tracker: the event details could not be read', e); eventInfo = {}; detailsHeld = true; }","put":"  try { await readEventInfo(); } catch (e) { eventInfo = {}; }","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":74,"name":"Import with the details unread asks for a file","file":"src/tracker/app/core.js","find":"  if (detailsHeld) { trkRefused(); return; }","put":"","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":75,"name":"Export of what could not be read","file":"src/tracker/app/core.js","find":"  if (held()) { trkRefused(); setSaveStatus('copy NOT saved', 'err'); return; }","put":"","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":76,"name":"a refused new course is opened","file":"src/tracker/app/core.js","find":"  if (refusedSince(n)) return;\n  await loadCourse(id); refreshCourses();","put":"  await loadCourse(id); refreshCourses();","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":77,"name":"a refused rename stays in hand","file":"src/tracker/app/core.js","find":"if (l && l.length === COURSES.length) COURSES = l;","put":"","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":78,"name":"the flex settings' own catch gone","file":"src/tracker/app/core.js","find":"sParse(await sGet(kFlex()), null, 'object')); }\n  catch (e) { flexUnread(e); }","put":"sParse(await sGet(kFlex()), null, 'object')); }\n  catch (e) { throw e; }","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":79,"name":"a deleted man's sweep that throws stops the opening","file":"src/tracker/app/core.js","find":"try { return await leaveCoursesOf(gone); } catch (e) {","put":"try { return await leaveCoursesOf(gone); } catch (e) { throw e;","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":80,"name":"a course's conversion that throws stops the opening","file":"src/tracker/app/core.js","find":"catch (e) { console.error('Tracker: a course could not be converted', e); }","put":"catch (e) { throw e; }","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":81,"name":"the opening's last catch gone","file":"src/tracker/app/core.js","find":"try { await bootOnce(); } catch (e) {","put":"try { await bootOnce(); } catch (e) { throw e;","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":82,"name":"a stray field on a line's end throws the line away","file":"src/tracker/app/fileFormat.js","find":"  const names = isPlainObject(a) && isText(a.t)","put":"  if (isPlainObject(a) && ['i', 'u', 'p', 'c'].some(k => a[k] != null && !Number.isFinite(a[k]) && !(a.t === 'edge' && isText(a[k])))) return null;\n  const names = isPlainObject(a) && isText(a.t)","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":83,"name":"a line's id typed as a number loses the line","file":"src/tracker/app/fileFormat.js","find":"const id = isPlainObject(L) ? readName(L.id) : null;","put":"const id = isPlainObject(L) && isText(L.id) ? L.id : null;","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":84,"name":"a point typed as text is no point","file":"src/tracker/app/fileFormat.js","find":"isText(v) && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : null);","put":"null);","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":85,"name":"links are never let go","file":"src/tracker/app/core.js","find":"if (!layoutMended && !SYL.some(unplaced)) return;","put":"return;","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":86,"name":"links let go only for a line, not for a place","file":"src/tracker/app/core.js","find":"if (!layoutMended && !SYL.some(unplaced)) return;","put":"if (!layoutMended) return;","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":87,"name":"the cut list is not stored with the places","file":"src/tracker/app/core.js","find":"if (Array.isArray(rec.__derived)) rec.__derived = layout.__derived || [];","put":"","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":88,"name":"a student the file does not list is written over","file":"src/tracker/app/core.js","find":"[c, FMT.listedOnly(cv)]","put":"[c, cv]","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":89,"name":"an entry that is no record takes the place of his own","file":"src/tracker/app/fileFormat.js","find":"who.has(k) && sound(v)","put":"who.has(k)","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":90,"name":"the course's own pace in a file reaches everyone","file":"src/tracker/app/core.js","find":"if (await courseHasRecords(c)) block.plan =","put":"if (false) block.plan =","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":91,"name":"a failure past 99 is lost at the next opening","file":"src/tracker/app/fileFormat.js","find":"const most = Math.max(FAILS_CLAIMED, listed);","put":"const most = FAILS_CLAIMED;","tests":["src/tracker/trk-file-odd.test.tsx"]},
-  {"n":92,"name":"a window that fails is left open","file":"src/tracker/components/ChartNet.jsx","find":"if (this.props.win) core.shutWindow(this.props.win);","put":"","tests":["src/tracker/trk-window-nets.test.tsx"]},
-  {"n":93,"name":"the question box has no net","file":"src/tracker/App.jsx","find":"      <ChartNet at={core.getVersion()} win=\"dlg\"><DlgModal /></ChartNet>\n    </div>","put":"      <DlgModal />\n    </div>","tests":["src/tracker/trk-window-nets.test.tsx"]},
-  {"n":94,"name":"a deleted course is not here","file":"src/tracker/app/core.js","find":"if (await courseHasRecords(c)) block.plan =","put":"if (COURSES.some(x => x.id === c)) block.plan =","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":95,"name":"a store that cannot be asked counts as empty","file":"src/tracker/app/core.js","find":".length > 0; } catch (_) { return true; }","put":".length > 0; } catch (_) { return false; }","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":96,"name":"an id held here goes by name again","file":"src/tracker/app/ids.js","find":"has(map, e.id) || has(storeOf, e.id)) continue;","put":"has(map, e.id)) continue;","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":97,"name":"an older backup is refused after a rename","file":"src/tracker/app/ids.js","find":"mate.id !== at && !has(storeOf, at) ? mate.id","put":"mate.id !== at ? mate.id","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":98,"name":"two of one name after an older backup","file":"src/tracker/app/ids.js","find":"      if (has(storeOf, out.id) && has(byName, out.name) && byName[out.name].id !== out.id) out.name = storeOf[out.id].name;\n","put":"","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":99,"name":"another person's enrolment written over","file":"src/tracker/app/ids.js","find":"pid && known && pid !== known ? at\n      : ","put":"","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":100,"name":"one person on two enrolments","file":"src/tracker/app/ids.js","find":"pid && has(byPid, pid) && byPid[pid].id !== at ? byPid[pid].id\n      : ","put":"","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":101,"name":"who he is, from the first chart alone","file":"src/tracker/app/ids.js","find":"if (e.pid && !has(herePid, e.id)) herePid[e.id] = e.pid;","put":"if (e.pid && storeOf[e.id] === e) herePid[e.id] = e.pid;","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":102,"name":"the roll back throws","file":"src/tracker/app/core.js","find":"try { trkStore.putBack(snap, sheetHeld || detailsHeld); } catch (e) { holdSheet(e); }","put":"trkStore.putBack(snap, sheetHeld || detailsHeld);","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":103,"name":"under a hold the press stays in hand","file":"src/tracker/app/core.js","find":"trkStore.putBack(snap, sheetHeld || detailsHeld)","put":"trkStore.putBack(snap, false)","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":104,"name":"unsaved edits go at the first unreadable detail","file":"src/tracker/app/core.js","find":"trkStore.putBack(snap, sheetHeld || detailsHeld)","put":"trkStore.putBack(snap, true)","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":105,"name":"the details unread in the roll back","file":"src/tracker/app/core.js","find":"if (!isDetailsTable(eventInfo)) eventInfo = {}; }\n  catch (e) { console.error('Tracker: the event details could not be read', e); eventInfo = {}; detailsHeld = true; }","put":"if (!isDetailsTable(eventInfo)) eventInfo = {}; }\n  finally { /* no net */ }","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":106,"name":"details unread in the roll back hold nothing","file":"src/tracker/app/core.js","find":"if (!isDetailsTable(eventInfo)) eventInfo = {}; }\n  catch (e) { console.error('Tracker: the event details could not be read', e); eventInfo = {}; detailsHeld = true; }","put":"if (!isDetailsTable(eventInfo)) eventInfo = {}; }\n  catch (e) { eventInfo = {}; }","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":107,"name":"the flex settings unread in the roll back","file":"src/tracker/app/core.js","find":"function flexFromMem() { try { FLEX = flexOf(sParse(memGet(kFlex()), null, 'object')); } catch (e) { flexUnread(e); } }","put":"function flexFromMem() { FLEX = flexOf(sParse(memGet(kFlex()), null, 'object')); }","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":108,"name":"Save changes lit after a refusal","file":"src/tracker/app/core.js","find":"{ notify(); return false; }   /* the roll back has set the button","put":"{ sylDirty = true; notify(); return false; }   /* the roll back has set the button","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":109,"name":"Connect asks no door","file":"src/tracker/app/core.js","find":"  if (held()) { connectSrc = null; trkRefused(); renderBoard(); return; }","put":"  if (false) return;","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":110,"name":"Import's leave stands while its question is up","file":"src/tracker/app/core.js","find":"  importing = false;\n  return asked.then","put":"  return asked.then","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":111,"name":"Import's leave is not taken up again","file":"src/tracker/app/core.js","find":"importing = true; return v;","put":"return v;","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":112,"name":"Import goes on after its last question was shut","file":"src/tracker/app/core.js","find":"    if (ended()) return;   /* …and under the last one: his squadron or his session is another now, and the rest below is written */\n","put":"","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":113,"name":"a record of no command saved under a hold","file":"src/tracker/app/core.js","find":"const heldBare = k => held() &&","put":"const heldBare = k => false && held() &&","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":114,"name":"records put back from memory under a hold","file":"src/tracker/app/core.js","find":"function trkWriteRecords(entries) {\n  if (held()) throw new Error(NOT_SAVED);","put":"function trkWriteRecords(entries) {","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":115,"name":"Undo under a hold","file":"src/tracker/app/core.js","find":"cmdCommitAs(atDoor({","put":"cmdCommitAs(((x) => x)({","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":116,"name":"a course unread as records are put back","file":"src/tracker/app/core.js","find":"try { readCourseFromMem(rebuildSyl); } catch (e) { holdSheet(e); }","put":"readCourseFromMem(rebuildSyl);","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":117,"name":"Delete course goes on when refused","file":"src/tracker/app/core.js","find":"  });  if (refusedSince(n)) return;\n\n  await loadCourse(COURSES[0]","put":"  });\n\n  await loadCourse(COURSES[0]","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":118,"name":"a layout put back lets no link go","file":"src/tracker/app/core.js","find":"if (laid) letLinksGo();","put":"if (laid) void 0;","tests":["src/tracker/trk-write-seam.test.ts"]},
-  {"n":119,"name":"links let go before the events are in hand","file":"src/tracker/app/core.js","find":"takeLayout(memGet(e.id)); laid = true; }","put":"takeLayout(memGet(e.id)); letLinksGo(); }","tests":["src/tracker/trk-write-seam.test.ts"]},
-  {"n":120,"name":"an order number in quotes","file":"src/tracker/app/core.js","find":"Number(e.seq)","put":"e.seq","tests":["src/tracker/trk-file-odd.test.tsx"]},
-  {"n":121,"name":"one enrolment linked to two people","file":"src/tracker/app/core.js","find":"if (e.pid && !person[e.id]) person[e.id] = e.pid;","put":"","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":122,"name":"two names after an older backup","file":"src/tracker/app/core.js","find":"const nm = isEntry(e) && has(label, e.id) ? label[e.id] : e && e.name;","put":"const nm = e && e.name;","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":123,"name":"a name given up is not free","file":"src/tracker/app/ids.js","find":" && !leaves.has(byName[e.name].id)","put":"","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":124,"name":"a name free though its holder keeps it","file":"src/tracker/app/ids.js","find":"has(storeOf, re(e.id)) && !has(byName, e.name)) leaves","put":"has(storeOf, re(e.id))) leaves","tests":["src/tracker/app/ids.test.ts"]},
-  {"n":125,"name":"by name before by person","file":"src/tracker/app/ids.js","find":"for (const byWho of [true, false])","put":"for (const byWho of [false])","tests":["src/tracker/app/ids.test.ts"]},
-  {"n":126,"name":"his person from one chart of the file alone","file":"src/tracker/app/ids.js","find":"const personOf = e => e.pid || filePid[e.id];","put":"const personOf = e => e.pid;","tests":["src/tracker/trk-students-file.test.tsx"]},
-  {"n":127,"name":"the first ball stays picked after a refusal","file":"src/tracker/app/core.js","find":"if (held()) { connectSrc = null; trkRefused();","put":"if (held()) { trkRefused();","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]},
-  {"n":128,"name":"a roll back that cannot be drawn","file":"src/tracker/app/core.js","find":"try { renderBoard(); renderSide(); } catch (e) { console.error('Tracker: the roll back could not be drawn', e); }","put":"renderBoard(); renderSide();","tests":["src/tracker/trk-opening.test.tsx", "src/tracker/trk-opening-held.test.tsx", "src/tracker/trk-opening-lines.test.tsx"]}
+ {
+  "n": 1,
+  "name": "a student opened from memory: his marks as they came",
+  "file": "src/tracker/app/core.js",
+  "find": "marks[s] = FMT.readMarks(sParse(memGet(kMarks(course, s)), {}, 'object'));",
+  "put": "marks[s] = sParse(memGet(kMarks(course, s)), {}, 'object');",
+  "tests": [
+   "src/tracker/trk-write-seam.test.ts"
+  ]
+ },
+ {
+  "n": 2,
+  "name": "a student opened from memory: his last-flown days as they came",
+  "file": "src/tracker/app/core.js",
+  "find": "dates[s] = FMT.readDates(sParse(memGet(kDates(course, s)), null, 'object')) ||",
+  "put": "dates[s] = sParse(memGet(kDates(course, s)), null, 'object') ||",
+  "tests": [
+   "src/tracker/trk-write-seam.test.ts"
+  ]
+ },
+ {
+  "n": 3,
+  "name": "a student opened from the store: his marks as they came",
+  "file": "src/tracker/app/core.js",
+  "find": "marks[s] = FMT.readMarks(sParse(m, {}, 'object'));",
+  "put": "marks[s] = sParse(m, {}, 'object');",
+  "tests": [
+   "src/tracker/trk-students-file.test.tsx"
+  ]
+ },
+ {
+  "n": 4,
+  "name": "a student opened from the store: his last-flown days as they came",
+  "file": "src/tracker/app/core.js",
+  "find": "dates[s] = FMT.readDates(sParse(d, null, 'object')) ||",
+  "put": "dates[s] = sParse(d, null, 'object') ||",
+  "tests": [
+   "src/tracker/trk-students-file.test.tsx"
+  ]
+ },
+ {
+  "n": 5,
+  "name": "the course's own pace as it came",
+  "file": "src/tracker/app/core.js",
+  "find": "const coursePace = () => FMT.readPace({ epw: plan.epw ?? 2, target: plan.target ?? null, target2: plan.target2 ?? null });",
+  "put": "const coursePace = () => ({ epw: plan.epw ?? 2, target: plan.target ?? null, target2: plan.target2 ?? null });",
+  "tests": [
+   "src/tracker/trk-students-file.test.tsx"
+  ]
+ },
+ {
+  "n": 6,
+  "name": "✓ Save changes: the marks it puts back in hand as they came",
+  "file": "src/tracker/app/core.js",
+  "find": "const m = { ...FMT.readMarks(stored) };",
+  "put": "const m = { ...stored };",
+  "tests": [
+   "src/tracker/trk-students-file.test.tsx"
+  ]
+ },
+ {
+  "n": 7,
+  "name": "✓ Save changes: the last-flown days it works from as they came",
+  "file": "src/tracker/app/core.js",
+  "find": "const d0 = FMT.readDates(sParse(await sGet(dk), null, 'object'));",
+  "put": "const d0 = sParse(await sGet(dk), null, 'object');",
+  "tests": [
+   "src/tracker/trk-students-file.test.tsx"
+  ]
+ },
+ {
+  "n": 8,
+  "name": "a pace read for the page as it came",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "export const readPace = p => (isPlainObject(p) ? readRecord(p, { target: readDay, target2: readDay, courseStart: readDay }) : null);",
+  "put": "export const readPace = p => p;",
+  "tests": [
+   "src/tracker/trk-students-file.test.tsx"
+  ]
+ },
+ {
+  "n": 9,
+  "name": "a lull list as it came",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "export function lullList(l) {",
+  "put": "export function lullList(l) { if (l !== undefined) return l;",
+  "tests": [
+   "src/tracker/trk-students-file.test.tsx"
+  ]
+ },
+ {
+  "n": 10,
+  "name": "a failure count with no ceiling",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "const FAILS_CLAIMED = 99;",
+  "put": "const FAILS_CLAIMED = 2000;",
+  "tests": [
+   "src/tracker/trk-students-file.test.tsx"
+  ]
+ },
+ {
+  "n": 11,
+  "name": "a line's end keeps a place along it that is no number",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "if (a.t !== 'ball') for (const k of ['i', 'u'])",
+  "put": "for (const k of [])",
+  "tests": [
+   "src/tracker/trk-spoilt-engine-1.test.ts",
+   "src/tracker/trk-spoilt-engine-2.test.ts",
+   "src/tracker/trk-spoilt-engine-3.test.ts",
+   "src/tracker/trk-spoilt-engine-4.test.ts"
+  ]
+ },
+ {
+  "n": 12,
+  "name": "the students' chart list looped over, whatever it is",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "...(Array.isArray(otherCat) ? otherCat : [])",
+  "put": "...(otherCat || [])",
+  "tests": [
+   "src/tracker/trk-spoilt-engine-1.test.ts",
+   "src/tracker/trk-spoilt-engine-2.test.ts",
+   "src/tracker/trk-spoilt-engine-3.test.ts",
+   "src/tracker/trk-spoilt-engine-4.test.ts"
+  ]
+ },
+ {
+  "n": 13,
+  "name": "a detail that is no text laid over his own",
+  "file": "src/tracker/app/eventDetails.js",
+  "find": "out[id] = Object.assign({}, out[id] || {}, said(incoming[id]));",
+  "put": "out[id] = Object.assign({}, out[id] || {}, incoming[id]);",
+  "tests": [
+   "src/tracker/trk-students-file.test.tsx"
+  ]
+ },
+ {
+  "n": 14,
+  "name": "the same in an older file's one table",
+  "file": "src/tracker/app/eventDetails.js",
+  "find": "const o = said(flat[id]);",
+  "put": "const o = flat[id];",
+  "tests": [
+   "src/tracker/trk-students-file.test.tsx"
+  ]
+ },
+ {
+  "n": 15,
+  "name": "a line's handles found by a page search with its id in",
+  "file": "src/tracker/app/core.js",
+  "find": "const mine = [...document.querySelectorAll('#flowSvg .lend, #flowSvg .lvert')].filter(x => x.dataset.lid === id);",
+  "put": "const mine = [...document.querySelectorAll('#flowSvg [data-lid=\"' + id + '\"]')];",
+  "tests": [
+   "src/tracker/trk-students-file.test.tsx"
+  ]
+ },
+ {
+  "n": 16,
+  "name": "a stored chart opened as it stands",
+  "file": "src/tracker/app/core.js",
+  "find": "return FMT.openable(customDefs[id]); const b",
+  "put": "return Array.isArray(customDefs[id]) ? customDefs[id] : []; const b",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 17,
+  "name": "Import takes a bad code",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "if (what === 'code')\n",
+  "put": "if (false)\n",
+  "tests": [
+   "src/tracker/trk-events-list.test.ts",
+   "src/tracker/trk-chart-sound.test.ts"
+  ]
+ },
+ {
+  "n": 18,
+  "name": "Import takes prerequisites that are no list",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "if (what === 'prereqs')\n",
+  "put": "if (false)\n",
+  "tests": [
+   "src/tracker/trk-events-list.test.ts",
+   "src/tracker/trk-chart-sound.test.ts"
+  ]
+ },
+ {
+  "n": 19,
+  "name": "Import takes a circle",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "const bad = firstCycle(events);",
+  "put": "const bad = null;",
+  "tests": [
+   "src/tracker/trk-events-list.test.ts",
+   "src/tracker/trk-chart-sound.test.ts"
+  ]
+ },
+ {
+  "n": 20,
+  "name": "the circle told with what leads to it",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "trail.slice(trail.indexOf(id)).concat(id)",
+  "put": "trail.concat(id)",
+  "tests": [
+   "src/tracker/trk-chart-sound.test.ts"
+  ]
+ },
+ {
+  "n": 21,
+  "name": "a browser's word is a good code",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "typeof c === 'string' && !(c in Object.prototype) && ",
+  "put": "typeof c === 'string' && ",
+  "tests": [
+   "src/tracker/trk-any-name.test.ts",
+   "src/tracker/trk-chart-sound.test.ts"
+  ]
+ },
+ {
+  "n": 22,
+  "name": "a line break in a code lost on the page",
+  "file": "src/tracker/app/core.js",
+  "find": ".replace(/\\r/g, '&#13;')",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-events-list.test.ts"
+  ]
+ },
+ {
+  "n": 23,
+  "name": "a number as a label not made text",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "if (typeof c.label === 'number') c.label = String(c.label);",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-events-list.test.ts",
+   "src/tracker/trk-chart-sound.test.ts"
+  ]
+ },
+ {
+  "n": 24,
+  "name": "the shipped chart brought in stored as his own",
+  "file": "src/tracker/app/core.js",
+  "find": "if (shipped && sameDef(events, shipped)) delete customDefs[target];",
+  "put": "if (false) ;",
+  "tests": [
+   "src/tracker/trk-events-list.test.ts"
+  ]
+ },
+ {
+  "n": 25,
+  "name": "the shipped chart saved stored as his own",
+  "file": "src/tracker/app/core.js",
+  "find": "if (shipped && sameDef(def, shipped)) delete customDefs[id];",
+  "put": "if (false) ;",
+  "tests": [
+   "src/tracker/trk-events-list.test.ts"
+  ]
+ },
+ {
+  "n": 26,
+  "name": "Import does not ask about unsaved edits",
+  "file": "src/tracker/app/core.js",
+  "find": "if (!await leaveFlowEdits('Discard them and bring the file in?')) return;",
+  "put": "clearDirty();",
+  "tests": [
+   "src/tracker/trk-events-list.test.ts"
+  ]
+ },
+ {
+  "n": 27,
+  "name": "Import refuses one code twice",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "const bad = firstCycle(events);",
+  "put": "const bad = firstCycle(events) || (new Set(events.map(e => e.id)).size < events.length ? 'twice' : null);",
+  "tests": [
+   "src/tracker/trk-events-list.test.ts",
+   "src/tracker/trk-chart-sound.test.ts"
+  ]
+ },
+ {
+  "n": 28,
+  "name": "+ Acad takes a browser's word",
+  "file": "src/tracker/app/core.js",
+  "find": "if (byid[id] || !FMT.isCode(id)) {",
+  "put": "if (byid[id]) {",
+  "tests": [
+   "src/tracker/trk-any-name.test.ts"
+  ]
+ },
+ {
+  "n": 29,
+  "name": "a deleted, unsaved code taken again",
+  "file": "src/tracker/app/core.js",
+  "find": "if ((sylSource(curSylId()) || []).some(e => e && e.id === id)) {",
+  "put": "if (false) {",
+  "tests": [
+   "src/tracker/trk-any-name.test.ts",
+   "src/tracker/retest.test.tsx"
+  ]
+ },
+ {
+  "n": 30,
+  "name": "a code filed as it stands among the settings",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "(/^~*__/.test(id) ? '~' + id : id)",
+  "put": "id",
+  "tests": [
+   "src/tracker/trk-any-name.test.ts"
+  ]
+ },
+ {
+  "n": 31,
+  "name": "Show All's table with the browser's words in it",
+  "file": "src/tracker/app/eventOrder.js",
+  "find": "Object.create(null)",
+  "put": "{}",
+  "tests": [
+   "src/tracker/trk-any-name.test.ts"
+  ]
+ },
+ {
+  "n": 32,
+  "name": "a stored layout taken as it is",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "return mended ? out : layout;",
+  "put": "return layout;",
+  "tests": [
+   "src/tracker/trk-any-name.test.ts"
+  ]
+ },
+ {
+  "n": 33,
+  "name": "the untouched links box split again",
+  "file": "src/tracker/app/core.js",
+  "find": "kept = own.length > 0 && (text === shown || text.startsWith(shown + ','));",
+  "put": "kept = false;",
+  "tests": [
+   "src/tracker/trk-any-name.test.ts"
+  ]
+ },
+ {
+  "n": 34,
+  "name": "a save loses what the screen left out",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "for (const f of Object.keys(o)) if (unshown(o, f) && !Object.hasOwn(e, f))",
+  "put": "for (const f of [])",
+  "tests": [
+   "src/tracker/trk-any-name.test.ts"
+  ]
+ },
+ {
+  "n": 35,
+  "name": "an export loses what the screen left out",
+  "file": "src/tracker/app/core.js",
+  "find": "FMT.fileable(customDefs[id])",
+  "put": "FMT.openable(customDefs[id])",
+  "tests": [
+   "src/tracker/trk-any-name.test.ts"
+  ]
+ },
+ {
+  "n": 36,
+  "name": "an arrow's mark inside a code left as it is",
+  "file": "src/tracker/app/core.js",
+  "find": "return veil(p, '▸', 'a') + '▸' + veil(c, '▸', 'a');",
+  "put": "return p + '▸' + c;",
+  "tests": [
+   "src/tracker/trk-any-name.test.ts"
+  ]
+ },
+ {
+  "n": 37,
+  "name": "a crossing's mark inside a code left as it is",
+  "file": "src/tracker/app/core.js",
+  "find": "return veil(x, '|', 'b') + '|' + veil(y, '|', 'b');",
+  "put": "return x + '|' + y;",
+  "tests": [
+   "src/tracker/trk-any-name.test.ts"
+  ]
+ },
+ {
+  "n": 38,
+  "name": "the typed links box split at every comma",
+  "file": "src/tracker/app/core.js",
+  "find": "let most = 1; SYL.forEach(e => { most = Math.max(most, e.id.split(',').length); });",
+  "put": "const most = 1;",
+  "tests": [
+   "src/tracker/trk-any-name.test.ts"
+  ]
+ },
+ {
+  "n": 39,
+  "name": "the chart's index with the browser's words in it",
+  "file": "src/tracker/app/core.js",
+  "find": "function indexEvents() { byid = Object.create(null);",
+  "put": "function indexEvents() { byid = {};",
+  "tests": [
+   "src/tracker/trk-any-name.test.ts"
+  ]
+ },
+ {
+  "n": 40,
+  "name": "a place that is no two numbers taken",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "return isPlace(p) ? p : null;",
+  "put": "return p || null;",
+  "tests": [
+   "src/tracker/trk-any-name.test.ts"
+  ]
+ },
+ {
+  "n": 41,
+  "name": "the group's balls found by a page search",
+  "file": "src/tracker/app/core.js",
+  "find": "const el = groupDrag.els.get(bid);",
+  "put": "const el = document.querySelector('#flowSvg .ball[data-id=\"' + bid + '\"]');",
+  "tests": [
+   "src/tracker/trk-any-name.test.ts"
+  ]
+ },
+ {
+  "n": 42,
+  "name": "a letter size read under the bare code",
+  "file": "src/tracker/app/core.js",
+  "find": "return f[FMT.placeKey(id)] || f.__all || 8.5; }\nexport",
+  "put": "return f[id] || f.__all || 8.5; }\nexport",
+  "tests": [
+   "src/tracker/trk-any-name.test.ts"
+  ]
+ },
+ {
+  "n": 43,
+  "name": "a NUL and half a character taken as a code",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": " && !c.includes('\\0') && !/[\\ud800-\\udfff]/u.test(c)",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-any-name.test.ts"
+  ]
+ },
+ {
+  "n": 44,
+  "name": "the map borrowed by a setting's word",
+  "file": "src/tracker/app/core.js",
+  "find": ".map(e => FMT.placeKey(e.id))); let best",
+  "put": ".map(e => e.id)); let best",
+  "tests": [
+   "src/tracker/trk-any-name.test.ts"
+  ]
+ },
+ {
+  "n": 45,
+  "name": "the record healed at the opening taken in hand unread",
+  "file": "src/tracker/app/core.js",
+  "find": "repairs.set(kLayout(), text); takeLayout(text); letLinksGo();",
+  "put": "repairs.set(kLayout(), text); layout = JSON.parse(text);",
+  "tests": [
+   "src/tracker/trk-any-name.test.ts"
+  ]
+ },
+ {
+  "n": 46,
+  "name": "the board's net gone",
+  "file": "src/tracker/app/core.js",
+  "find": "let d; try { d = chartDrawing(); } catch (e) {",
+  "put": "let d; try { d = chartDrawing(); } catch (e) { throw e;",
+  "tests": [
+   "src/tracker/trk-chart-escapes.test.tsx",
+   "src/tracker/trk-chart-net.test.tsx"
+  ]
+ },
+ {
+  "n": 47,
+  "name": "the places' net gone",
+  "file": "src/tracker/app/core.js",
+  "find": "let auto = null; try { auto = computeFlow(evs).pos; } catch (e) {",
+  "put": "let auto = null; try { auto = computeFlow(evs).pos; } catch (e) { throw e;",
+  "tests": [
+   "src/tracker/trk-chart-escapes.test.tsx",
+   "src/tracker/trk-chart-net.test.tsx"
+  ]
+ },
+ {
+  "n": 48,
+  "name": "the page's net gone",
+  "file": "src/tracker/components/ChartNet.jsx",
+  "find": "  static getDerivedStateFromError() { return { failed: true }; }\n",
+  "put": "  static getDerivedStateFromError(e) { throw e; }\n",
+  "tests": [
+   "src/tracker/trk-chart-net.test.tsx"
+  ]
+ },
+ {
+  "n": 49,
+  "name": "a net that never tries again",
+  "file": "src/tracker/components/ChartNet.jsx",
+  "find": "this.setState({ failed: false })",
+  "put": "void 0",
+  "tests": [
+   "src/tracker/trk-chart-net.test.tsx"
+  ]
+ },
+ {
+  "n": 50,
+  "name": "Revert edits only does nothing",
+  "file": "src/tracker/app/core.js",
+  "find": "await sweepChart(id, new Set(gone), edited, shipped, () => { delete customDefs[id]; sSet(kSyls(course), JSON.stringify(customDefs)); });",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-chart-escapes.test.tsx"
+  ]
+ },
+ {
+  "n": 51,
+  "name": "a refusal not told",
+  "file": "src/tracker/app/core.js",
+  "find": "let parsed; try { parsed = FMT.readFile(obj); } catch (e) { await uiAlert(e.message); return; }",
+  "put": "const parsed = FMT.readFile(obj);",
+  "tests": [
+   "src/tracker/trk-chart-escapes.test.tsx",
+   "src/tracker/trk-events-list-app.test.tsx"
+  ]
+ },
+ {
+  "n": 52,
+  "name": "the Edit events button back",
+  "file": "src/tracker/components/ArrangeTools.jsx",
+  "find": "<div className=\"arrnote\">",
+  "put": "<button id=\"editSyl\" title=\"back\" onClick={() => {}}><PenGlyph /> Edit events</button><div className=\"arrnote\">",
+  "tests": [
+   "src/tracker/trk-no-edit-events.test.tsx",
+   "src/tracker/tracker.test.tsx"
+  ]
+ },
+ {
+  "n": 53,
+  "name": "the window's old opener back",
+  "file": "src/tracker/app/core.js",
+  "find": "export function closeEdit() {",
+  "put": "export function openModal() {}\nexport function closeEdit() {",
+  "tests": [
+   "src/tracker/trk-no-edit-events.test.tsx"
+  ]
+ },
+ {
+  "n": 54,
+  "name": "the ball editor's surround closes nothing",
+  "file": "src/tracker/components/Modals.jsx",
+  "find": "core.closeAsking('editId', null, () => core.closeEdit())",
+  "put": "core.closeAsking('editId', null, () => {})",
+  "tests": [
+   "src/ui/msq-guard-discard-tracker.test.tsx"
+  ]
+ },
+ {
+  "n": 55,
+  "name": "a deleted event's marks kept at the save",
+  "file": "src/tracker/app/core.js",
+  "find": "const gone = saved.map(e => e && e.id).filter(x => x && !byid[x]);",
+  "put": "const gone = [];",
+  "tests": [
+   "src/tracker/gone-kept.test.ts"
+  ]
+ },
+ {
+  "n": 56,
+  "name": "an empty chart judged",
+  "file": "src/tracker/app/core.js",
+  "find": "if (!todo && (evs.length || ",
+  "put": "if (!todo && (true || ",
+  "tests": [
+   "src/tracker/gone-kept.test.ts"
+  ]
+ },
+ {
+  "n": 57,
+  "name": "a man judged twice",
+  "file": "src/tracker/app/core.js",
+  "find": "untested = e => isGone(e) && !e.goneKept;",
+  "put": "untested = e => isGone(e);",
+  "tests": [
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/gone-random.test.ts"
+  ]
+ },
+ {
+  "n": 58,
+  "name": "a chart put away judged without its saved edits",
+  "file": "src/tracker/app/core.js",
+  "find": "return (has(defs, n) && (shipped || sylEntry(n))) ? defs[n] : shipped;",
+  "put": "return shipped || defs[n];",
+  "tests": [
+   "src/tracker/gone-kept.test.ts"
+  ]
+ },
+ {
+  "n": 59,
+  "name": "his marks on an empty chart not read",
+  "file": "src/tracker/app/core.js",
+  "find": "if (!todo && (evs.length || Object.values(m).some(x => x && (DONE.has(x.g) || x.g === 'na')))) continue;",
+  "put": "if (!todo && evs.length) continue;",
+  "tests": [
+   "src/tracker/gone-kept.test.ts"
+  ]
+ },
+ {
+  "n": 60,
+  "name": "an unsaved edit lost at a restore",
+  "file": "src/tracker/app/core.js",
+  "find": "SYL = snap.syl; indexEvents();",
+  "put": "SYL = structuredClone(sylSource(curSylId()) || []); indexEvents();",
+  "tests": [
+   "src/tracker/trk-write-seam.test.ts"
+  ]
+ },
+ {
+  "n": 61,
+  "name": "every row written, not the changed ones",
+  "file": "src/tracker/app/rows.js",
+  "find": "for (const [k, v] of next) if (fam.get(k) !== v) ch.set(k, v);",
+  "put": "for (const [k, v] of next) ch.set(k, v);",
+  "tests": [
+   "src/tracker/trk-rows.test.ts"
+  ]
+ },
+ {
+  "n": 62,
+  "name": "events never placed all at one spot",
+  "file": "src/tracker/app/core.js",
+  "find": "|| (auto && (auto[e.id] || { x: 60, y: 60 }));",
+  "put": "|| { x: 60, y: 60 };",
+  "tests": [
+   "src/tracker/retest.test.tsx"
+  ]
+ },
+ {
+  "n": 63,
+  "name": "Find does not step",
+  "file": "src/tracker/app/core.js",
+  "find": "export function searchStep(d) { return searchGo(searchAt + d); }",
+  "put": "export function searchStep(d) { return searchGo(searchAt); }",
+  "tests": [
+   "src/tracker/tracker.test.tsx"
+  ]
+ },
+ {
+  "n": 64,
+  "name": "a field no rule names is carried into the copy in hand",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "for (const f of Object.keys(c)) if (unshown(c, f)) delete c[f];",
+  "put": "for (const f of ['label', 'type', 'num', 'seq']) if (unshown(c, f)) delete c[f];",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 65,
+  "name": "two events of one code: the last one's value for both",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "n.set(id, i + 1); return i + ' ' + id;",
+  "put": "n.set(id, i + 1); return id;",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 66,
+  "name": "Export copies a chart by structuredClone",
+  "file": "src/tracker/app/core.js",
+  "find": "syllabi[id] = JSON.parse(JSON.stringify(src));",
+  "put": "syllabi[id] = structuredClone(src);",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 67,
+  "name": "Export has no second try without indentation",
+  "file": "src/tracker/app/core.js",
+  "find": "try { text = JSON.stringify(file, null, 2); } catch (_) { text = JSON.stringify(file); }",
+  "put": "text = JSON.stringify(file, null, 2);",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 68,
+  "name": "the net under the opening gone",
+  "file": "src/tracker/app/core.js",
+  "find": "  } catch (e) { holdSheet(e); return; }\n  sheetHeld = false;",
+  "put": "  } catch (e) { throw e; }\n  sheetHeld = false;",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 69,
+  "name": "an empty sheet that is not held",
+  "file": "src/tracker/app/core.js",
+  "find": "sheetHeld = true; loading = false; emptySheet();",
+  "put": "loading = false; emptySheet();",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 70,
+  "name": "a reading that works does not lift the hold",
+  "file": "src/tracker/app/core.js",
+  "find": "  sheetHeld = false;\n  /* his typed details unread, nothing",
+  "put": "  /* his typed details unread, nothing",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 72,
+  "name": "Import on a held sheet adds to what is in hand",
+  "file": "src/tracker/app/core.js",
+  "find": "if (sheetHeld) customDefs = sParse(memGet(kSyls(course)), {}, 'object');",
+  "put": "if (false) customDefs = {};",
+  "tests": [
+   "src/tracker/trk-import-leave.test.tsx",
+   "src/tracker/trk-import-held.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx"
+  ]
+ },
+ {
+  "n": 73,
+  "name": "the details unread, and nothing held",
+  "file": "src/tracker/app/core.js",
+  "find": "eventInfo = {}; detailsHeld = true; }\n}\nasync function readEventInfo",
+  "put": "eventInfo = {}; }\n}\nasync function readEventInfo",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 74,
+  "name": "Import with the details unread asks for a file",
+  "file": "src/tracker/app/core.js",
+  "find": "  if (detailsHeld) { trkRefused(); return; }",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 75,
+  "name": "Export of what could not be read",
+  "file": "src/tracker/app/core.js",
+  "find": "  if (held()) { trkRefused(); setSaveStatus('copy NOT saved', 'err'); return; }",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 76,
+  "name": "a refused new course is opened",
+  "file": "src/tracker/app/core.js",
+  "find": "  if (refusedSince(n)) return;\n  await loadCourse(id); refreshCourses();",
+  "put": "  await loadCourse(id); refreshCourses();",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 77,
+  "name": "a refused rename stays in hand",
+  "file": "src/tracker/app/core.js",
+  "find": "if (l && l.length === COURSES.length) COURSES = l;",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 78,
+  "name": "the flex settings' own catch gone",
+  "file": "src/tracker/app/core.js",
+  "find": "sParse(await sGet(kFlex()), null, 'object')); }\n  catch (e) { flexUnread(e); }",
+  "put": "sParse(await sGet(kFlex()), null, 'object')); }\n  catch (e) { throw e; }",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 79,
+  "name": "a deleted man's sweep that throws stops the opening",
+  "file": "src/tracker/app/core.js",
+  "find": "try { return await leaveCoursesOf(gone); } catch (e) {",
+  "put": "try { return await leaveCoursesOf(gone); } catch (e) { throw e;",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 80,
+  "name": "a course's conversion that throws stops the opening",
+  "file": "src/tracker/app/core.js",
+  "find": "catch (e) { console.error('Tracker: a course could not be converted', e); }",
+  "put": "catch (e) { throw e; }",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 81,
+  "name": "the opening's last catch gone",
+  "file": "src/tracker/app/core.js",
+  "find": "try { await bootOnce(); } catch (e) {",
+  "put": "try { await bootOnce(); } catch (e) { throw e;",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 82,
+  "name": "a stray field on a line's end throws the line away",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "  const names = isPlainObject(a) && isText(a.t)",
+  "put": "  if (isPlainObject(a) && ['i', 'u', 'p', 'c'].some(k => a[k] != null && !Number.isFinite(a[k]) && !(a.t === 'edge' && isText(a[k])))) return null;\n  const names = isPlainObject(a) && isText(a.t)",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 83,
+  "name": "a line's id typed as a number loses the line",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "const id = isPlainObject(L) ? readName(L.id) : null;",
+  "put": "const id = isPlainObject(L) && isText(L.id) ? L.id : null;",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 84,
+  "name": "a point typed as text is no point",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "isText(v) && v.trim() !== '' && Number.isFinite(Number(v)) ? Number(v) : null);",
+  "put": "null);",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 85,
+  "name": "links are never let go",
+  "file": "src/tracker/app/core.js",
+  "find": "if (!layoutMended && !SYL.some(unplaced)) return;",
+  "put": "return;",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 86,
+  "name": "links let go only for a line, not for a place",
+  "file": "src/tracker/app/core.js",
+  "find": "if (!layoutMended && !SYL.some(unplaced)) return;",
+  "put": "if (!layoutMended) return;",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 87,
+  "name": "the cut list is not stored with the places",
+  "file": "src/tracker/app/core.js",
+  "find": "if (Array.isArray(rec.__derived)) rec.__derived = layout.__derived || [];",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 88,
+  "name": "a student the file does not list is written over",
+  "file": "src/tracker/app/core.js",
+  "find": "[c, FMT.listedOnly(cv)]",
+  "put": "[c, cv]",
+  "tests": [
+   "src/tracker/trk-students-file.test.tsx"
+  ]
+ },
+ {
+  "n": 89,
+  "name": "an entry that is no record takes the place of his own",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "who.has(k) && sound(v)",
+  "put": "who.has(k)",
+  "tests": [
+   "src/tracker/trk-students-file.test.tsx"
+  ]
+ },
+ {
+  "n": 90,
+  "name": "the course's own pace in a file reaches everyone",
+  "file": "src/tracker/app/core.js",
+  "find": "if (present) block.plan = ",
+  "put": "if (false) block.plan = ",
+  "tests": [
+   "src/tracker/trk-students-file.test.tsx"
+  ]
+ },
+ {
+  "n": 91,
+  "name": "a failure past 99 is lost at the next opening",
+  "file": "src/tracker/app/fileFormat.js",
+  "find": "const most = Math.max(FAILS_CLAIMED, listed);",
+  "put": "const most = FAILS_CLAIMED;",
+  "tests": [
+   "src/tracker/trk-file-odd.test.tsx"
+  ]
+ },
+ {
+  "n": 92,
+  "name": "a window that fails is left open",
+  "file": "src/tracker/components/ChartNet.jsx",
+  "find": "if (this.props.win) core.shutWindow(this.props.win);",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-window-nets.test.tsx"
+  ]
+ },
+ {
+  "n": 93,
+  "name": "the question box has no net",
+  "file": "src/tracker/App.jsx",
+  "find": "      <ChartNet at={core.getVersion()} win=\"dlg\"><DlgModal /></ChartNet>\n    </div>",
+  "put": "      <DlgModal />\n    </div>",
+  "tests": [
+   "src/tracker/trk-window-nets.test.tsx"
+  ]
+ },
+ {
+  "n": 94,
+  "name": "a deleted course is not here",
+  "file": "src/tracker/app/core.js",
+  "find": "present = await courseHasRecords(c);",
+  "put": "present = COURSES.some(x => x.id === c);",
+  "tests": [
+   "src/tracker/trk-students-file.test.tsx",
+   "src/tracker/trk-import-who.test.tsx",
+   "src/tracker/trk-import-list.test.tsx"
+  ]
+ },
+ {
+  "n": 95,
+  "name": "a store that cannot be asked counts as empty",
+  "file": "src/tracker/app/core.js",
+  "find": ".length > 0; } catch (_) { return true; }",
+  "put": ".length > 0; } catch (_) { return false; }",
+  "tests": [
+   "src/tracker/trk-students-file.test.tsx"
+  ]
+ },
+ {
+  "n": 102,
+  "name": "the roll back throws",
+  "file": "src/tracker/app/core.js",
+  "find": "try { trkStore.putBack(snap, sheetHeld || detailsHeld); } catch (e) { holdSheet(e); }",
+  "put": "trkStore.putBack(snap, sheetHeld || detailsHeld);",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 103,
+  "name": "under a hold the press stays in hand",
+  "file": "src/tracker/app/core.js",
+  "find": "trkStore.putBack(snap, sheetHeld || detailsHeld)",
+  "put": "trkStore.putBack(snap, false)",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 104,
+  "name": "unsaved edits go at the first unreadable detail",
+  "file": "src/tracker/app/core.js",
+  "find": "trkStore.putBack(snap, sheetHeld || detailsHeld)",
+  "put": "trkStore.putBack(snap, true)",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 105,
+  "name": "the details unread in the roll back",
+  "file": "src/tracker/app/core.js",
+  "find": "if (!isDetailsTable(eventInfo)) eventInfo = {}; }\n  catch (e) { console.error('Tracker: the event details could not be read', e); eventInfo = {}; detailsHeld = true; }",
+  "put": "if (!isDetailsTable(eventInfo)) eventInfo = {}; }\n  finally { /* no net */ }",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 106,
+  "name": "details unread in the roll back hold nothing",
+  "file": "src/tracker/app/core.js",
+  "find": "if (!isDetailsTable(eventInfo)) eventInfo = {}; }\n  catch (e) { console.error('Tracker: the event details could not be read', e); eventInfo = {}; detailsHeld = true; }",
+  "put": "if (!isDetailsTable(eventInfo)) eventInfo = {}; }\n  catch (e) { eventInfo = {}; }",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 107,
+  "name": "the flex settings unread in the roll back",
+  "file": "src/tracker/app/core.js",
+  "find": "function flexFromMem() { try { FLEX = flexOf(sParse(memGet(kFlex()), null, 'object')); } catch (e) { flexUnread(e); } }",
+  "put": "function flexFromMem() { FLEX = flexOf(sParse(memGet(kFlex()), null, 'object')); }",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 108,
+  "name": "Save changes lit after a refusal",
+  "file": "src/tracker/app/core.js",
+  "find": "{ notify(); return false; }   /* the roll back has set the button",
+  "put": "{ sylDirty = true; notify(); return false; }   /* the roll back has set the button",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 109,
+  "name": "Connect asks no door",
+  "file": "src/tracker/app/core.js",
+  "find": "  if (held()) { connectSrc = null; trkRefused(); renderBoard(); return; }",
+  "put": "  if (false) return;",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 112,
+  "name": "Import goes on after its last question was shut",
+  "file": "src/tracker/app/core.js",
+  "find": "    if (ended()) return;   /* …and under the last one: his squadron or his session is another now, and the rest below is written */\n",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 113,
+  "name": "a record of no command saved under a hold",
+  "file": "src/tracker/app/core.js",
+  "find": "const heldBare = k => held() &&",
+  "put": "const heldBare = k => false && held() &&",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 114,
+  "name": "records put back from memory under a hold",
+  "file": "src/tracker/app/core.js",
+  "find": "function trkWriteRecords(entries) {\n  if (held()) throw new Error(NOT_SAVED);",
+  "put": "function trkWriteRecords(entries) {",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 115,
+  "name": "Undo under a hold",
+  "file": "src/tracker/app/core.js",
+  "find": "cmdCommitAs(atDoor({",
+  "put": "cmdCommitAs(((x) => x)({",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 116,
+  "name": "a course unread as records are put back",
+  "file": "src/tracker/app/core.js",
+  "find": "try { readCourseFromMem(rebuildSyl); } catch (e) { holdSheet(e); }",
+  "put": "readCourseFromMem(rebuildSyl);",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 117,
+  "name": "Delete course goes on when refused",
+  "file": "src/tracker/app/core.js",
+  "find": "  });  if (refusedSince(n)) return;\n\n  await loadCourse(COURSES[0]",
+  "put": "  });\n\n  await loadCourse(COURSES[0]",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 118,
+  "name": "a layout put back lets no link go",
+  "file": "src/tracker/app/core.js",
+  "find": "if (laid) letLinksGo();",
+  "put": "if (laid) void 0;",
+  "tests": [
+   "src/tracker/trk-write-seam.test.ts"
+  ]
+ },
+ {
+  "n": 119,
+  "name": "links let go before the events are in hand",
+  "file": "src/tracker/app/core.js",
+  "find": "takeLayout(memGet(e.id)); laid = true; }",
+  "put": "takeLayout(memGet(e.id)); letLinksGo(); }",
+  "tests": [
+   "src/tracker/trk-write-seam.test.ts"
+  ]
+ },
+ {
+  "n": 120,
+  "name": "an order number in quotes",
+  "file": "src/tracker/app/core.js",
+  "find": "Number(e.seq)",
+  "put": "e.seq",
+  "tests": [
+   "src/tracker/trk-file-odd.test.tsx"
+  ]
+ },
+ {
+  "n": 127,
+  "name": "the first ball stays picked after a refusal",
+  "file": "src/tracker/app/core.js",
+  "find": "if (held()) { connectSrc = null; trkRefused();",
+  "put": "if (held()) { trkRefused();",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 128,
+  "name": "a roll back that cannot be drawn",
+  "file": "src/tracker/app/core.js",
+  "find": "try { renderBoard(); renderSide(); } catch (e) { console.error('Tracker: the roll back could not be drawn', e); }",
+  "put": "renderBoard(); renderSide();",
+  "tests": [
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 129,
+  "name": "the list in hand saved unasked",
+  "file": "src/tracker/app/core.js",
+  "find": "    if (TRK_COMMANDS) checkSheet();\n    change();",
+  "put": "    change();",
+  "tests": [
+   "src/tracker/trk-list-door.test.tsx",
+   "src/tracker/trk-reading.test.tsx"
+  ]
+ },
+ {
+  "n": 130,
+  "name": "the list compared without his person",
+  "file": "src/tracker/app/core.js",
+  "find": " && (e.pid || '') === (x.pid || '')",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-list-door.test.tsx",
+   "src/tracker/trk-reading.test.tsx"
+  ]
+ },
+ {
+  "n": 131,
+  "name": "the list compared without a finished man's mark",
+  "file": "src/tracker/app/core.js",
+  "find": " && !!e.goneKept === !!x.goneKept",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-list-door.test.tsx",
+   "src/tracker/trk-reading.test.tsx"
+  ]
+ },
+ {
+  "n": 132,
+  "name": "a list naming one man twice is saved",
+  "file": "src/tracker/app/core.js",
+  "find": "if (new Set(roster.map(e => e.id)).size !== roster.length) throw new Error(NOT_SAVED);",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-list-door.test.tsx",
+   "src/tracker/trk-reading.test.tsx"
+  ]
+ },
+ {
+  "n": 133,
+  "name": "a reading is not held",
+  "file": "src/tracker/app/core.js",
+  "find": "  const clears = sheetClears;\n  sheetHeld = true;",
+  "put": "  const clears = sheetClears;",
+  "tests": [
+   "src/tracker/trk-reading.test.tsx",
+   "src/tracker/trk-list-door.test.tsx",
+   "src/tracker/trk-reading-app.test.tsx"
+  ]
+ },
+ {
+  "n": 134,
+  "name": "an emptied sheet counts as read",
+  "file": "src/tracker/app/core.js",
+  "find": "    if (clears !== sheetClears) throw new Error('the sheet was emptied while it was being read');\n",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-reading.test.tsx",
+   "src/tracker/trk-list-door.test.tsx",
+   "src/tracker/trk-reading-app.test.tsx"
+  ]
+ },
+ {
+  "n": 135,
+  "name": "the list read is not the one held",
+  "file": "src/tracker/app/core.js",
+  "find": "    if (TRK_COMMANDS && course != null && !rosterHeld) checkSheet();\n",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-reading.test.tsx",
+   "src/tracker/trk-list-door.test.tsx",
+   "src/tracker/trk-reading-app.test.tsx"
+  ]
+ },
+ {
+  "n": 136,
+  "name": "repairs saved while his details are unread",
+  "file": "src/tracker/app/core.js",
+  "find": "if (repairs.size && !held()) {",
+  "put": "if (repairs.size) {",
+  "tests": [
+   "src/tracker/trk-reading.test.tsx",
+   "src/tracker/trk-list-door.test.tsx",
+   "src/tracker/trk-reading-app.test.tsx",
+   "src/tracker/trk-opening.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-opening-lines.test.tsx"
+  ]
+ },
+ {
+  "n": 137,
+  "name": "a record read short is taken for whole",
+  "file": "src/tracker/app/core.js",
+  "find": "  if (TRK_COMMANDS && got !== had) throw new Error(NOT_SAVED);\n",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-list-door.test.tsx",
+   "src/tracker/trk-reading.test.tsx"
+  ]
+ },
+ {
+  "n": 138,
+  "name": "a list read short is taken for whole",
+  "file": "src/tracker/app/core.js",
+  "find": "async function wholeList(c, n) { return sParse(await wholeText(kRosterFor(c, n)),",
+  "put": "async function wholeList(c, n) { return sParse(await sGet(kRosterFor(c, n)),",
+  "tests": [
+   "src/tracker/trk-list-door.test.tsx",
+   "src/tracker/trk-reading.test.tsx"
+  ]
+ },
+ {
+  "n": 139,
+  "name": "dates read short",
+  "file": "src/tracker/app/core.js",
+  "find": "let d = await wholeText(kDates(course, s));",
+  "put": "let d = (await sGet(kDates(course, s))) || '';",
+  "tests": [
+   "src/tracker/trk-reading.test.tsx",
+   "src/tracker/trk-list-door.test.tsx",
+   "src/tracker/trk-reading-app.test.tsx"
+  ]
+ },
+ {
+  "n": 140,
+  "name": "Export with marks read short",
+  "file": "src/tracker/app/core.js",
+  "find": "const m = await wholeText(kMarksFor(c, n, s)); if (m)",
+  "put": "const m = await sGet(kMarksFor(c, n, s)); if (m)",
+  "tests": [
+   "src/tracker/trk-list-door.test.tsx",
+   "src/tracker/trk-reading.test.tsx"
+  ]
+ },
+ {
+  "n": 141,
+  "name": "a ticket outlives its session",
+  "file": "src/tracker/app/core.js",
+  "find": "t === importTicket && t.serial === sessionSerial && t.door",
+  "put": "t === importTicket && t.door",
+  "tests": [
+   "src/tracker/trk-import-leave.test.tsx",
+   "src/tracker/trk-import-held.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx"
+  ]
+ },
+ {
+  "n": 142,
+  "name": "a ticket goes over to another squadron",
+  "file": "src/tracker/app/core.js",
+  "find": " && t.serial === sessionSerial && t.door === storageUnit();",
+  "put": " && t.serial === sessionSerial;",
+  "tests": [
+   "src/tracker/trk-import-leave.test.tsx",
+   "src/tracker/trk-import-held.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx"
+  ]
+ },
+ {
+  "n": 143,
+  "name": "a ticket is not taken back",
+  "file": "src/tracker/app/core.js",
+  "find": "finally { if (importTicket === ticket) importTicket = null; }",
+  "put": "finally { /* kept */ }",
+  "tests": [
+   "src/tracker/trk-import-leave.test.tsx",
+   "src/tracker/trk-import-held.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx"
+  ]
+ },
+ {
+  "n": 144,
+  "name": "a ticket saves over details unread",
+  "file": "src/tracker/app/core.js",
+  "find": "(ticket ? live(ticket) && !detailsHeld : !held())",
+  "put": "(ticket ? live(ticket) : !held())",
+  "tests": [
+   "src/tracker/trk-import-leave.test.tsx",
+   "src/tracker/trk-import-held.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx"
+  ]
+ },
+ {
+  "n": 145,
+  "name": "Import has no ticket",
+  "file": "src/tracker/app/core.js",
+  "find": "  importTicket = ticket;\n  try { await bringFileIn",
+  "put": "  try { await bringFileIn",
+  "tests": [
+   "src/tracker/trk-import-leave.test.tsx",
+   "src/tracker/trk-import-held.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx"
+  ]
+ },
+ {
+  "n": 146,
+  "name": "a save of an import lands inside a reading",
+  "file": "src/tracker/app/core.js",
+  "find": "  await onChain(() => {\n    if (ticket && !live(ticket)) throw IMPORT_STOPPED;",
+  "put": "  await (async f => f())(() => {\n    if (ticket && !live(ticket)) throw IMPORT_STOPPED;",
+  "tests": [
+   "src/tracker/trk-import-leave.test.tsx",
+   "src/tracker/trk-import-held.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-import-who.test.tsx",
+   "src/tracker/trk-import-list.test.tsx"
+  ]
+ },
+ {
+  "n": 147,
+  "name": "the reload after an import is not held from its start",
+  "file": "src/tracker/app/core.js",
+  "find": "    const repairs = new Map();\n    sheetHeld = true;\n",
+  "put": "    const repairs = new Map();\n",
+  "tests": [
+   "src/tracker/trk-import-leave.test.tsx",
+   "src/tracker/trk-import-held.test.tsx",
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-reading.test.tsx",
+   "src/tracker/trk-list-door.test.tsx",
+   "src/tracker/trk-reading-app.test.tsx"
+  ]
+ },
+ {
+  "n": 148,
+  "name": "something changed while the file was matched, and it is written",
+  "file": "src/tracker/app/core.js",
+  "find": "if (TRK_SIG !== was || getGonePeople().some(pid => !goneHere.has(pid))) throw new Error(NOT_SAVED);",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-import-who.test.tsx",
+   "src/tracker/trk-import-list.test.tsx"
+  ]
+ },
+ {
+  "n": 149,
+  "name": "a grade given while the file was matched",
+  "file": "src/tracker/app/core.js",
+  "find": "if (TRK_SIG !== was || getGonePeople()",
+  "put": "if (getGonePeople()",
+  "tests": [
+   "src/tracker/trk-import-who.test.tsx",
+   "src/tracker/trk-import-list.test.tsx"
+  ]
+ },
+ {
+  "n": 150,
+  "name": "a man deleted while the file was matched",
+  "file": "src/tracker/app/core.js",
+  "find": "if (TRK_SIG !== was || getGonePeople().some(pid => !goneHere.has(pid))) throw",
+  "put": "if (TRK_SIG !== was) throw",
+  "tests": [
+   "src/tracker/trk-import-who.test.tsx",
+   "src/tracker/trk-import-list.test.tsx"
+  ]
+ },
+ {
+  "n": 151,
+  "name": "a course new here is not born converted",
+  "file": "src/tracker/app/core.js",
+  "find": "      sSet(kRosterMig(c), '1'); sSet(kIdMig(c), '1');\n    }\n    if (added.length)",
+  "put": "    }\n    if (added.length)",
+  "tests": [
+   "src/tracker/trk-import-who.test.tsx",
+   "src/tracker/trk-import-list.test.tsx"
+  ]
+ },
+ {
+  "n": 152,
+  "name": "+ Add finds a man by his name",
+  "file": "src/tracker/app/core.js",
+  "find": "const e = l.find(x => x.pid === pid); if (e) return e;",
+  "put": "const e = l.find(x => x.pid === pid || x.name === String((personFor(pid) || {}).cs || '').toUpperCase()); if (e) return e;",
+  "tests": [
+   "src/tracker/trk-who.test.tsx"
+  ]
+ },
+ {
+  "n": 153,
+  "name": "+ Add looks on the chart on screen alone",
+  "file": "src/tracker/app/core.js",
+  "find": "(n === cur ? roster : wholeList(c, n))",
+  "put": "(n === cur ? roster : [])",
+  "tests": [
+   "src/tracker/trk-who.test.tsx"
+  ]
+ },
+ {
+  "n": 154,
+  "name": "Remove acts on whichever chart is up",
+  "file": "src/tracker/app/core.js",
+  "find": "    if (c !== course || syl !== curSylId()) { trkRefused(); return undefined; }\n",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-who.test.tsx"
+  ]
+ },
+ {
+  "n": 155,
+  "name": "Undo's step changed where it stands",
+  "file": "src/tracker/app/core.js",
+  "find": ".map(u => (u.group ? { ...u, group: u.group.filter(g => !gone.has(g.who)) } : u));",
+  "put": ".map(u => { if (u.group) u.group = u.group.filter(g => !gone.has(g.who)); return u; });",
+  "tests": [
+   "src/tracker/trk-list-door.test.tsx",
+   "src/tracker/trk-reading.test.tsx"
+  ]
+ },
+ {
+  "n": 156,
+  "name": "a press outlives its session",
+  "file": "src/tracker/app/core.js",
+  "find": "return () => s === sessionSerial && u === storageUnit(); };",
+  "put": "return () => u === storageUnit(); };",
+  "tests": [
+   "src/tracker/trk-who.test.tsx"
+  ]
+ },
+ {
+  "n": 157,
+  "name": "+ Add offers everyone the app holds",
+  "file": "src/tracker/peoplewire.ts",
+  "find": "setPeople(projectForTracker(",
+  "put": "((l: any, d: any) => setPeople(d, d))(projectForTracker(",
+  "tests": [
+   "src/tracker/trk-who.test.tsx"
+  ]
+ },
+ {
+  "n": 158,
+  "name": "the name he came with is shown, not his callsign",
+  "file": "src/tracker/app/core.js",
+  "find": "return p ? p.cs.toUpperCase() : (e ? e.name : ''); }",
+  "put": "return e ? e.name : (p ? p.cs : ''); }",
+  "tests": [
+   "src/tracker/trk-who.test.tsx"
+  ]
+ },
+ {
+  "n": 159,
+  "name": "a file's name has a vote",
+  "file": "src/tracker/app/ids.js",
+  "find": "map.set(id, (pid && here.people.get(pid)) || (keeps ? id : fresh()));",
+  "put": "map.set(id, (pid && here.people.get(pid)) || ((existing || []).find(x => x.name === (charts.flatMap(([, b]) => (b || {}).roster || []).find(e => e.id === id) || {}).name) || {}).id || (keeps ? id : fresh()));",
+  "tests": [
+   "src/tracker/trk-import-who.test.tsx",
+   "src/tracker/trk-import-list.test.tsx",
+   "src/tracker/app/ids.test.ts"
+  ]
+ },
+ {
+  "n": 160,
+  "name": "one id, two people",
+  "file": "src/tracker/app/ids.js",
+  "find": "(ids.has(e.id) && ids.get(e.id) !== pid) || ",
+  "put": "",
+  "tests": [
+   "src/tracker/app/ids.test.ts",
+   "src/tracker/trk-students-file.test.tsx"
+  ]
+ },
+ {
+  "n": 161,
+  "name": "one person, two ids",
+  "file": "src/tracker/app/ids.js",
+  "find": " || (pid && people.has(pid) && people.get(pid) !== e.id)",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-import-who.test.tsx",
+   "src/tracker/trk-import-list.test.tsx",
+   "src/tracker/app/ids.test.ts"
+  ]
+ },
+ {
+  "n": 162,
+  "name": "an unlinked entry under a real man's id",
+  "file": "src/tracker/app/ids.js",
+  "find": "    if (!pid && here.ids.get(id)) conflicts.push({ id });\n",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-import-who.test.tsx",
+   "src/tracker/trk-import-list.test.tsx",
+   "src/tracker/app/ids.test.ts"
+  ]
+ },
+ {
+  "n": 163,
+  "name": "the file's own number kept where another man may have had it",
+  "file": "src/tracker/app/ids.js",
+  "find": "keySafe(id) && (!pid || neverHeld)",
+  "put": "keySafe(id)",
+  "tests": [
+   "src/tracker/trk-import-held.test.tsx",
+   "src/tracker/app/ids.test.ts",
+   "src/tracker/trk-import-who.test.tsx",
+   "src/tracker/trk-import-list.test.tsx"
+  ]
+ },
+ {
+  "n": 164,
+  "name": "a list of names alone is taken",
+  "file": "src/tracker/app/core.js",
+  "find": "if (((b && b.roster) || []).some(e => !isEntry(e))) fail();",
+  "put": "{ /* taken */ }",
+  "tests": [
+   "src/tracker/trk-import-who.test.tsx",
+   "src/tracker/trk-import-list.test.tsx",
+   "src/tracker/tracker.test.tsx"
+  ]
+ },
+ {
+  "n": 165,
+  "name": "a backup brings a deleted man back",
+  "file": "src/tracker/app/core.js",
+  "find": "if (!goneHere.has(e.pid) || e.goneKept === true) return true;",
+  "put": "return true;",
+  "tests": [
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/trk-import-who.test.tsx"
+  ]
+ },
+ {
+  "n": 166,
+  "name": "a man deleted after he finished is left out",
+  "file": "src/tracker/app/core.js",
+  "find": "if (!goneHere.has(e.pid) || e.goneKept === true) return true;",
+  "put": "if (!goneHere.has(e.pid)) return true;",
+  "tests": [
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/trk-import-who.test.tsx"
+  ]
+ },
+ {
+  "n": 167,
+  "name": "nobody is told who was left out",
+  "file": "src/tracker/app/core.js",
+  "find": "      omitted.push([c, e.pid, labelOf(e)]); return false;",
+  "put": "      return false;",
+  "tests": [
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/trk-import-who.test.tsx"
+  ]
+ },
+ {
+  "n": 168,
+  "name": "a finished man's marks written over",
+  "file": "src/tracker/app/core.js",
+  "find": "      for (const e of now) if (e.goneKept) { delete b.marks[e.id]; delete b.dates[e.id]; }\n",
+  "put": "",
+  "tests": [
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/trk-import-who.test.tsx"
+  ]
+ },
+ {
+  "n": 169,
+  "name": "a finished man's pace written over",
+  "file": "src/tracker/app/core.js",
+  "find": "    for (const e of existing) if (e.goneKept) { delete block.pace[e.id]; delete block.lulls[e.id]; }\n",
+  "put": "",
+  "tests": [
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/trk-import-who.test.tsx"
+  ]
+ },
+ {
+  "n": 170,
+  "name": "his leaving forgotten after a list read short",
+  "file": "src/tracker/app/core.js",
+  "find": "catch (e) { departuresDue = true; console.error('Tracker: a deleted man",
+  "put": "catch (e) { console.error('Tracker: a deleted man",
+  "tests": [
+   "src/tracker/trk-list-door.test.tsx",
+   "src/tracker/trk-reading.test.tsx",
+   "src/tracker/trk-reading-app.test.tsx"
+  ]
+ },
+ {
+  "n": 171,
+  "name": "his leaving forgotten under a hold",
+  "file": "src/tracker/app/core.js",
+  "find": "if (held()) { departuresDue = true; return 0; }",
+  "put": "if (held()) return 0;",
+  "tests": [
+   "src/tracker/trk-reading-app.test.tsx"
+  ]
+ },
+ {
+  "n": 172,
+  "name": "his leaving forgotten after a refusal",
+  "file": "src/tracker/app/core.js",
+  "find": "if (done && done.ok === false) { departuresDue = true; break; }",
+  "put": "if (done && done.ok === false) break;",
+  "tests": [
+   "src/tracker/trk-list-door.test.tsx",
+   "src/tracker/trk-reading.test.tsx"
+  ]
+ },
+ {
+  "n": 173,
+  "name": "an empty sheet is evidence he is on no chart",
+  "file": "src/tracker/app/core.js",
+  "find": "Promise.all(syls.map(n => wholeList(c, n)));\n    const charts",
+  "put": "Promise.all(syls.map(n => (here(n) ? roster : wholeList(c, n))));\n    const charts",
+  "tests": [
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/trk-import-who.test.tsx",
+   "src/tracker/trk-reading.test.tsx",
+   "src/tracker/trk-list-door.test.tsx",
+   "src/tracker/trk-reading-app.test.tsx"
+  ]
+ },
+ {
+  "n": 174,
+  "name": "a changed CAT does not redraw his puck",
+  "file": "src/tracker/people.js",
+  "find": "p.deleted ? 1 : 0, p.face || '']",
+  "put": "p.deleted ? 1 : 0]",
+  "tests": [
+   "src/tracker/trk-students-card.test.tsx"
+  ]
+ },
+ {
+  "n": 175,
+  "name": "his puck can be pressed",
+  "file": "src/tracker/peoplewire.ts",
+  "find": "return puck(id, false, true, false).replace(/ (?:tabindex=\"0\"|data-person=\"[^\"]*\")/g, '')",
+  "put": "return puck(id, false, true, false)",
+  "tests": [
+   "src/tracker/trk-students-card.test.tsx"
+  ]
+ },
+ {
+  "n": 176,
+  "name": "no grey word",
+  "file": "src/tracker/app/core.js",
+  "find": "return p ? (p.deleted ? 'deleted' : p.archived ? 'archived' : '') : ''; }",
+  "put": "return ''; }",
+  "tests": [
+   "src/tracker/trk-students-card.test.tsx",
+   "src/tracker/trk-who.test.tsx"
+  ]
+ }
 ]

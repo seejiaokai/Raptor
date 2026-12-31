@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 /* AN IMPORT'S STUDENTS AND THE STORED LISTS (his D4900, 31 Dec 26 — [TRK-NO-TYPED-STUDENT], the plan's Task 4): one save for them
    all, made only if nothing here changed since they were matched. The set-up is trk-list-door.test.tsx's. */
-import { afterEach, beforeEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import * as core from './app/core.js'
 import * as FMT from './app/fileFormat.js'
 import { setStorageImpl, storage } from './storage.js'
@@ -11,6 +11,10 @@ import { notify } from '../state/store'
 import { commandStream } from '../command/commit'
 import { Whiteboard } from '../storage/whiteboard'
 import { trackerTarget } from '../storage/adapters'
+
+/* one press made here at the very moment a file's students have been matched to ours */
+const trap = vi.hoisted(() => ({ go: null as null | (() => void), ran: 0 }))
+vi.mock('./app/ids.js', async real => { const r: any = await real(); return { ...r, reconcileIds: (...a: any[]) => { const v = r.reconcileIds(...a), go = trap.go; trap.go = null; if (go) { trap.ran++; go() } return v } } })
 
 const C: any = core, F: any = FMT, P: any = PEOPLE
 const MEN = ['zzp1', 'zzp2', 'zzp3', 'zzp4', 'zzp5', 'zzp6', 'zzp7', 'zzp8', 'zzp9'], CS = ['Raven', 'Merlin', 'Newman', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth']
@@ -47,6 +51,7 @@ const two = async () => { const a = C.curSylId() as string, b = charts().find(x 
 const seed = { ...P }
 const get0 = storage.get, list0 = storage.list
 beforeEach(async () => {
+  trap.go = null; trap.ran = 0
   for (const k of MEN) delete P[k]
   MEN.forEach((k, i) => { P[k] = { cs: CS[i], seat: 'FCP', q: 'OCU' } })
   try { localStorage.clear() } catch { /* none */ }
@@ -97,3 +102,17 @@ it('Y4 a file\'s students saved while + Add is answered in the same moment (forc
   }
   expect(out).toEqual([])
 }, 110_000)
+
+/* the import is refused if anything here changed between its students being matched and their one save */
+it.each([['a man here has his pace changed', false], ['a man of the file, on no chart here, is deleted', true]])('Y5 while a file\'s students are matched, %s: refused and said, nothing of the file written; brought in again, it goes in', async (_n, deleted) => {
+  const c = await course('ZZ ONE'); await pick(MEN[0]!); const y = C.curSylId() as string, id = his(MEN[0]!), ev = C.SYL[0].id; await grade(id, 'dco')
+  await pick(MEN[1]!); const gone = his(MEN[1]!); await grade(gone, 'marg'); const f = await file(); await job(() => C.removeStudent(gone)); C.setActive(id)
+  expect((await list(c, y)).map(e => e.pid), 'the premise: one on it').toEqual([MEN[0]]); const was = rows()
+  trap.go = () => { if (deleted) { Object.assign(P[MEN[1]!], { archived: true, archivedBy: 'del', deleted: true, deletedFrom: '2026-12-31' }); indexCallsigns(); notify() } else void C.setEpw(id, '7') }
+  const said = await bring(f); expect(trap.ran, 'the premise: it was changed meanwhile').toBe(1)
+  expect(said).toContain(C.NOT_SAVED); expect(said.join(' | ')).toContain('The students could not be brought in.'); expect(said.join(' | ')).not.toMatch(/students & marks restored/i)
+  const now = rows(), changed = [...new Set([...Object.keys(was), ...Object.keys(now)])].filter(k => was[k] !== now[k]); expect(changed.filter(k => !/:pace:/.test(k)), 'his pace alone may differ').toEqual([])
+  expect((await marks(c, y, id))[ev].g).toBe('dco'); if (!deleted) expect(C.paceOf(id).epw).toBe('7')
+  const again = await bring(f); expect(again).not.toContain(C.NOT_SAVED)
+  expect((await list(c, y)).map(e => e.pid)).toEqual(deleted ? [MEN[0]] : [MEN[0], MEN[1]])
+}, 60_000)
