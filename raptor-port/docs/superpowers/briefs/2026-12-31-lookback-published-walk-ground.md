@@ -1,6 +1,6 @@
 # [ASTRA-LOOK-BACK-FAULTS]: walker four on the Ground Programme, and the walk's size (31 Dec 26, chat 680)
 
-Revised 31 Dec 26 for D4882, D4883 and D4884. **Cases written, not walked or cleared.** This page replaces three parts of
+Revised 31 Dec 26 for D4882, D4883 and D4884, and 1 Jan 27 for D4885 (4-15, 4-16, 4-21, 4-23 and the two BOX cases; each result there was first read off the trial code by the same presses, then held against the ruling). **Cases written, not walked or cleared.** This page replaces three parts of
 `2026-12-29-lookback-published-walk-host.md`: §1 (the size), §3b (walker four) and case 3-11. All else on that page stands, with "Corrections elsewhere" below.
 Use the names plan of 28 Dec, §12, 8 (iv), with today's rulings. Give W4 the three unaided tasks in §C first. Each walker starts the numbered work with their date case, using 4-17's common instructions. The division of work and minutes are in §C.
 **Before starting**, the host proves the starting routes on the frozen build, checks the saved forks and clears each complete order through `plan-gate.mjs`.
@@ -42,6 +42,7 @@ The following expectations apply to every row below.
 | History, D4078, D4135 | Open **History → All changes**, by **Item** and **Who**. One genuine drag writes one order line. A moving section sort writes **Ground · Auto sorted**. A moving day sort writes **Every section on Fri sorted**. A sort that moves nothing says **Already in order** and writes nothing. Check the latter as the promised behaviour of this build. |
 | Restoration, D98, D103, D178 | **0** means no waiting line, count or amendment. Restoring signed working content restores its four names. Publishing uses the working names. Undo restores the whole previous list on each plan, including a dragged place. Redo restores the whole result. Neither inserts afresh. The issued face keeps its issued rows, times and signatures until the next issue. |
 | Plans, D4781, D4783, D4785 | One input on every plan or none. Each plan keeps its own typed lines and order. A look writes nothing. Picks and loads give no ring. A draft has History and no pending count. |
+| Loads, D4885 | **Load V** = look at version V on Edit Schedule or the Board → **Load onto working copy** → where it asks, **Discard N edits & load — confirm**. It puts no input on a day and takes none off, that day or any other. An input that is on goes to V's place for it, or to its time if V never had it. N counts no change to an input. **Box X, reason** = the box "Left out when V was loaded" on that day of the live copy, one line an input: name, people, reason. **No box** = check both pages. Read the passing note each time. |
 | Marks, D2619 | A changed time waits with a dotted underline. On the newest issued amendment it has a solid underline. Returning the value clears its waiting mark. |
 
 Read an unchanged count even when the order changes. Check for an extra line as carefully as a missing one. A mere opening, look or confirmation question leaves the working day unchanged. Apply the ring rules even in rows that only give the order and count. A Board + Item also rings when added. For an arrival from Inputs go straight to the destination Board inside six seconds. Repeat from the saved start for the lists if necessary. A member cannot see his Board ring. A later sign-in never inherits it.
@@ -448,49 +449,52 @@ On the phone also type FOD WALK, its two times and remark straight through on th
 
 ### 4-15. Load the issued day over a drag and a rejection
 
-**PC · S → H · Ties, A and B alike, A issued.** D98, D363, D4781, D4785, D4780.
+**PC · S → H · Ties, A and B alike, A issued.** D4885, D98, D4781, D4785, D4780.
 
 | Press | EXPECTED |
 |---|---|
 | S drags LUNCH onto STORES. | LUNCH, STORES, REVIEW. **1 Order S**. |
 | S rejects REVIEW. | LUNCH, STORES. **2** removal S and Order S. |
 | H chooses Original. | Read-only STORES, REVIEW, LUNCH. Live A remains LUNCH, STORES. **2** S. |
-| Load onto working copy. | The confirmation names **2 edits**. Nothing discarded yet. |
-| Keep editing. | Live A LUNCH, STORES. **2** S. |
-| Original → Load onto working copy → Discard 2 edits & load — confirm. | STORES, REVIEW, LUNCH. **0**. No ring. REVIEW on the programme again. |
-| Pick B. Pick A. | After each STORES, REVIEW, LUNCH. **0**. |
-| Undo once. Undo again. | B then A. Each STORES, REVIEW, LUNCH. **0**. |
-| Undo the load. | **LUNCH, STORES. 2** removal S and Order S. REVIEW rejected. |
-| Redo. | STORES, REVIEW, LUNCH. **0**. No ring. |
+| Load onto working copy. | The confirmation names **1 edit**, the drag; the rejection is not counted. Nothing discarded yet. |
+| Keep editing. | Live A LUNCH, STORES. **2** S. No box. |
+| Load Original, confirm. | STORES, LUNCH. **1** removal S. No ring. **Box REVIEW, Ranger, Rejected**. Note: "Friday is back to the Original, but 1 input is left out. Viewers still see the Original." |
+| Load Original again. | The same list, count, box and note. No confirmation. |
+| Undo once. | **LUNCH, STORES. 2** removal S and Order S. No box. |
+| Redo. | STORES, LUNCH. **1** removal S. The box is back. No ring. |
+| Pick B. Pick A. | After each STORES, LUNCH. **1** removal S. No box. |
+| Undo once. Undo again. | B then A. Each STORES, LUNCH, **1** removal S. The box is back on A. |
+| H accepts REVIEW. | STORES, REVIEW, LUNCH. **0**. Ring REVIEW. The box is gone. |
+| Undo. | STORES, LUNCH. **1** removal S. The box is back. |
 
 Look at Original again. It remains STORES, REVIEW, LUNCH, with its issued signatures.
 
-**Picture:** the confirmation before anything changes, Keep editing, the clean load, the two original S lines after Undo and the unchanged issued face.
+**Picture:** the confirmation, the load with its box and note together, the two S lines after Undo without the box, and the unchanged issued face.
 
 ### 4-16. A version without the meeting, then an order-only amendment
 
-**PC · R → H → S · Stores, issued as Original.** Turn on the members' switch for filing a commitment for someone else (D654). Use a free member. Make a copy B before issue for the extra picks below. D363, D98, D4780, D4781, D4882, D4165.
+**PC · R → H → S · Stores, issued as Original.** Turn on the members' switch for filing a commitment for someone else (D654). Use a free member. Make a copy B before issue for the extra picks below. D4885, D98, D4780, D4781, D4882, D4165.
 
 | Press | EXPECTED |
 |---|---|
 | R files LUNCH for that person alone, 09:00–09:30. | STORES, REVIEW, LUNCH, BRIEF. **1** filing R. |
 | H drags BRIEF onto STORES. | BRIEF, STORES, REVIEW, LUNCH. **2** filing R and Order H. |
 | H signs and publishes AL1. | BRIEF, STORES, REVIEW, LUNCH. **0**. Original still STORES, REVIEW, BRIEF. |
-| S looks at Original, then loads it onto the working copy. | The look leaves AL1 live. The load gives STORES, REVIEW, BRIEF. **2** LUNCH off S and Order S. No ring. LUNCH waits for acceptance. Stop at each load confirmation before accepting it. A look or a question leaves the live count alone. |
-| S accepts LUNCH. | STORES, REVIEW, LUNCH, BRIEF. **1 Order S** for BRIEF against all three. Ring LUNCH. No LUNCH change. |
+| S looks at Original, then loads it. | The look leaves AL1 live. The load gives STORES, REVIEW, LUNCH, BRIEF. **1 Order S**. No ring, no box. Note: "Friday is back to the Original. Viewers still see AL1. 1 input accepted or filed since the Original stays on the programme." |
 | S drags BRIEF onto STORES. | BRIEF, STORES, REVIEW, LUNCH. **0**. |
+| Undo. Load AL1. | **1 Order S**, then BRIEF, STORES, REVIEW, LUNCH, **0**. No box. |
 
-**Isolate the return.** Reopen the point immediately after R filed LUNCH. H drags LUNCH onto BRIEF. Expect STORES, REVIEW, BRIEF, LUNCH, **1** addition R. H signs and publishes AL1, **0**.
+**An input the loaded version never had is not in its box.** From there S rejects LUNCH.
 
-S loads Original. Expect STORES, REVIEW, BRIEF, **1** missing LUNCH S. S accepts LUNCH. Expect **STORES, REVIEW, LUNCH, BRIEF, 1 Order S** at Accept, ring LUNCH. Drag LUNCH onto BRIEF for STORES, REVIEW, BRIEF, LUNCH, **0**.
+| Press | EXPECTED |
+|---|---|
+| S rejects LUNCH. | BRIEF, STORES, REVIEW. **1** removal S. |
+| S loads Original. | STORES, REVIEW, BRIEF. **2** removal S and Order S. No box. |
+| S drags BRIEF onto STORES, then BRIEF onto REVIEW. | BRIEF, STORES, REVIEW, **1** removal S. Then STORES, REVIEW, BRIEF, **2**. |
+| S loads AL1. | BRIEF, STORES, REVIEW. **1** removal S. **Box LUNCH, its person, Rejected**, headed "Left out when AL1 was loaded". |
+| S accepts LUNCH. | BRIEF, STORES, REVIEW, LUNCH. **0**. Ring LUNCH. No box. |
 
-From that loaded Original before Accept, H looks at B, picks B, copies to C and picks A. Each shows STORES, REVIEW, BRIEF. Live **1** missing LUNCH S throughout. H accepts LUNCH. STORES, REVIEW, LUNCH, BRIEF, **1 Order H**. Ring LUNCH. Pick C then B. Same rows, **1 Order H** each time.
-
-**Also prove a sort while the loaded version has it off.** Reopen the loaded Original before acceptance. S drags BRIEF onto STORES, then presses Auto sort.
-
-- After the drag — BRIEF, STORES, REVIEW. **2** missing LUNCH S and Order S.
-- After Auto sort — STORES, REVIEW, BRIEF. **1** missing LUNCH S.
-- Accept LUNCH — STORES, REVIEW, LUNCH, BRIEF. **1 Order S**. Ring LUNCH. Same return as without the sort.
+**A dragged newcomer.** Reopen the point immediately after R filed LUNCH. H drags LUNCH onto BRIEF. Expect STORES, REVIEW, BRIEF, LUNCH, **1** addition R. H signs and publishes AL1, **0**. S loads Original. Expect STORES, REVIEW, LUNCH, BRIEF, **1 Order S**, no box: LUNCH goes to its time, for the Original has no place for it. S loads AL1. Expect STORES, REVIEW, BRIEF, LUNCH, **0**.
 
 **Order alone.** Reopen Stores as issued, with B copied before issue.
 
@@ -508,7 +512,7 @@ From that loaded Original before Accept, H looks at B, picks B, copies to C and 
 
 From the saved order-only AL1 have S load Original, Undo the load, then **Unpublish → Withdraw — confirm** where offered. Expect STORES, REVIEW, BRIEF, **1 Order S**. Undo gives BRIEF, STORES, REVIEW, **0**. Withdrawal leaves BRIEF, STORES, REVIEW, **1 Order S** against Original. Drag BRIEF onto REVIEW. Expect STORES, REVIEW, BRIEF, **0**.
 
-**Picture:** the row absent on Original, the same timed return with and without a sort, both issued versions, the actual printed page and the surviving name at withdrawal.
+**Picture:** the note after the Original is loaded, AL1's box, the dragged newcomer before and after each load, both issued versions, the actual printed page and the surviving name at withdrawal.
 
 ---
 
@@ -602,10 +606,11 @@ Keep Wed **0** throughout. For the first three steps, Thu shows **1** while the 
 
 | Press | EXPECTED |
 |---|---|
-| P rejects REVIEW. | EARLY, BRIEF. **1** removal P. |
-| Original → Load onto working copy. | Original REVIEW, EARLY, BRIEF. Confirmation for **1** edit. Still EARLY, BRIEF, **1** P on working copy. |
-| Confirm discard and load. | Load goes through. **REVIEW, EARLY, BRIEF**, **0**. No ring. The version had REVIEW first. |
-| Undo. Redo. | EARLY, BRIEF, **1** removal P. Then REVIEW, EARLY, BRIEF, **0**. No ring. |
+| P rejects REVIEW and accepts it again. | EARLY, REVIEW, BRIEF. **1 Order P**. Ring REVIEW. |
+| Original → Load onto working copy. | Confirmation for **1** edit. Still EARLY, REVIEW, BRIEF, **1 Order P** on the working copy. |
+| Confirm discard and load. | Load goes through. **REVIEW, EARLY, BRIEF**, **0**. No ring, no box: the version's own place for it. |
+| Undo. Redo. | EARLY, REVIEW, BRIEF, **1 Order P**. Then REVIEW, EARLY, BRIEF, **0**. No ring. |
+| P rejects REVIEW, then loads Original. | EARLY, BRIEF, **1** removal P. **Box REVIEW, its person, Rejected**. The other squadron's Friday shows no box. |
 
 **Day template.** In the target squadron make a separate draft Thursday with only typed PACK 08:00, VAN 11:00 on Ground. Save by **+ Save this day as a template** as KIT RUN. Start Friday on draft Top with its own local REVIEW. Use a separate world from the load. A published day refuses templates.
 
@@ -647,15 +652,56 @@ From S's rejection, Undo, Redo. Expect REVIEW, EARLY, BRIEF **0**, then EARLY, B
 | Press | EXPECTED |
 |---|---|
 | S moves REVIEW to Thursday. | Thu KIT, REVIEW, BUS, **1** S. Ring REVIEW. Fri EARLY, BRIEF **1** removal S. |
-| On Friday choose Original, then Load onto working copy and confirm. | Original EARLY, BRIEF, REVIEW. Friday working EARLY, BRIEF, **1** missing REVIEW S. The note identifies REVIEW left on Thursday. Thursday KIT, REVIEW, BUS, **1** S. No ring. |
-| Look at B, pick B, copy C and pick A. | Every Friday list EARLY, BRIEF. **1** missing REVIEW S. Check B's first left-out note. Thu KIT, REVIEW, BUS, **1** S. |
-| S moves REVIEW back to Friday. | Thu KIT, BUS **0**. Fri **EARLY, REVIEW, BRIEF**, **1 Order S**. Ring REVIEW. |
-| Undo the move. Redo. | Thu middle and Fri without, **1** each S. Then Thu **0**, Fri middle **1 Order S**. No fresh ring. |
-| Pick C, B, A. | EARLY, REVIEW, BRIEF, **1 Order S** on each. Thu KIT, BUS **0**. |
+| On Friday load Original. | Friday EARLY, BRIEF, **1** no longer on this day S. **Box REVIEW, Ranger, Now on Thursday**. Thursday KIT, REVIEW, BUS, **1** S. No ring. |
+| Look at B, pick B, then Undo. | At the pick EARLY, BRIEF, **1** S, no box; its own note names REVIEW on Thursday's programme. At the Undo the box is back. Thursday unchanged throughout. |
+| S moves REVIEW back to Friday. | Thu KIT, BUS **0**. Fri **EARLY, REVIEW, BRIEF**, **1 Order S**. Ring REVIEW. No box. |
+| Undo the move. Redo. | Thu middle and Fri without, **1** each S, the box back. Then Thu **0**, Fri middle **1 Order S**, no box. No fresh ring. |
+| Pick C (a copy made now), B, A. | EARLY, REVIEW, BRIEF, **1 Order S** on each. Thu KIT, BUS **0**. |
+| Load Original. | EARLY, BRIEF, REVIEW. **0**. No ring, no box. Thursday unchanged. |
 
-Also return directly after the load without looking at another plan. Same Friday middle, **1 Order S**, ring REVIEW. No second Accept. Wednesday MAP, CAR **0** throughout.
+Wednesday MAP, CAR **0** throughout.
 
-**Picture:** the note, both days directly after Load and the single returned row on first opening each plan.
+**Picture:** the box beside both days directly after the load, the returned row, and the last load at 0.
+
+---
+
+### BOX — "Left out" after a load, approved 1 Jan 27 (D4885)
+
+Hold each picture beside the approved drawing, `D:/raptor-work/680/pub/left/left-out.png`, and name any difference.
+
+#### BOX-1. His drawing, and everything that ends it
+
+**PC, then Phone · S → H · Early, with a second meeting DET PREP 10:00 for four people, issued.**
+
+| Press | EXPECTED |
+|---|---|
+| S rejects REVIEW and deletes DET PREP. | EARLY, BRIEF. **2**. No box. |
+| S loads Original. | It loads without a confirmation. EARLY, BRIEF. **2**. Box, on the Week above the sign-off and on the Board first in the checks: "Left out when the Original was loaded"; REVIEW, Ranger, Rejected; DET PREP, its four people A to Z, Deleted. Note: "Friday is back to the Original, but 2 inputs are left out. Viewers still see the Original." |
+| Open Original. Close it. | It still shows both. No box on the look. The box is still on the live copy. |
+| S types a line. Opens Thursday, the next week, Inputs, and comes back. | The box is unchanged. |
+| S accepts REVIEW on the Week. Undo. | REVIEW's line goes, DET PREP's stays. Ring REVIEW. Undo: the line is back. |
+| S presses ✕ on the Week. | The box is gone from the Week and the Board. No Undo step: Undo takes back the step before it. |
+| Load Original again. | The box is back. |
+| H signs in. S signs in again. | No box for either. |
+
+From a saved copy with the box up, one ending each: publish AL1; Unpublish; pick another plan; reload the page. No box after any. A member on View-only Sched and Export as PDF never show it. History has one line for the load, ending with both names and their reasons.
+
+**Picture:** the Week and the Board with the box, both widths; the passing note while it shows; the PDF without it.
+
+#### BOX-2. The long list, the other reasons and a wrong Reject
+
+**Phone, then PC · S · Friday issued with eight inputs, one with a very long title and four people, one for ALL AVAIL, one an Other.**
+
+| Press | EXPECTED |
+|---|---|
+| Reject four, delete one, move one to Thursday and one to next Friday, put the Other under Unavailable. Load Original. | Eight lines, the Common Programme's first, then in the Original's order. Reasons Rejected, Deleted, Now on Thursday, Now on Fri 31 Jul, Under Unavailable. About five show; the rest scroll, with "↓ N more" at the foot. The long title wraps; no person's name breaks. The page never scrolls sideways. |
+| Scroll the box to its end. | "↓ N more" counts down and goes. The page behind stays. |
+| Accept the wrongly rejected one. | Its line goes, it stands at its time with the ring, the count drops by one unless the order then waits. |
+| Sign and publish AL1. | The box is gone. AL1 goes out without those still off. No filing changed: check each on Inputs. |
+
+No OIL list opens after any load, also where an input left out is on a weekend and earns OIL. Any other day an input covers keeps its rows, count and signatures.
+
+**Picture:** the long box at rest and at its end on the phone, the same on the PC.
 
 ---
 
@@ -892,25 +938,27 @@ These are minutes of walking with prepared starting copies, a working route guid
 | SIGN-3 | W1 | PC | 5 |
 | RING-1 | W1 | PC 6, phone 8 | 14 |
 | RING-2 | W1 | PC 5, phone 7 | 12 |
+| BOX-1 | W1 | PC 8, phone 6 | 14 |
+| BOX-2 | W3 | Phone 7, PC 4 | 11 |
 | 3-11 | W3 | PC, parts 1 / 2 / 3 at 5 / 7 / 6 | 18 |
 | Task 1 | W4 | Phone | 5 |
 | Task 2 | W4 | PC | 4 |
 | Task 3 | W4 | Phone 4, PC 3 | 7 |
-| **This page** | **All four** | **29 numbered cases and three tasks** | **413** |
+| **This page** | **All four** | **31 numbered cases and three tasks** | **438** |
 
-**Ground work by walker** comes to W1 80, W2 80, W3 84 (including 18 for 3-11) and W4 169. The date cases alone take 139. No fifth walker.
+**Ground work by walker** comes to W1 94, W2 80, W3 95 (including 18 for 3-11) and W4 169. The date cases alone take 139. No fifth walker.
 
 | Walker | Work carried over from the host plan | Minutes carried over | With this page |
 |---|---|---:|---:|
-| W1, signs off | W1-1 to W1-12, both widths, ordinary use, marks, History, grips, templates and output | 80 | 160 |
+| W1, signs off | W1-1 to W1-12, both widths, ordinary use, marks, History, grips, templates and output | 80 | 174 |
 | W2 | W2-1 to W2-12, both widths as assigned, several hands, postings, publication, withdrawal and five-minute hunt | 85 | 165 |
-| W3 | 3-1 to 3-10, PC and 3-1 on phone too, inputs, OIL, postings, loads and ten-minute hunt. Count 3-11 only above. | 78 | 162 |
+| W3 | 3-1 to 3-10, PC and 3-1 on phone too, inputs, OIL, postings, loads and ten-minute hunt. Count 3-11 only above. | 78 | 173 |
 | W4 | All this walker's work is above | 0 | 169 |
 | Host | PC-1 to PC-6, appearance, fit, wrapping and actual output, comparing the phone pictures too | 25 | 25 |
 
-**Whole walk** — 24 + 11 + 23 + 3 SIGN + 2 RING = **63 numbered cases**, three tasks and six host cases. **656 walker-minutes**, **681 person-minutes** with the host. With all four starting together and the host alongside, allow **169 minutes elapsed**, plus 5–10 to get going. These are estimates. Making the worlds, clearing orders, fixes, retries and sign-off after evidence is in are extra. Log actual times. If the cloud cannot start, use the permitted PC fallback and recalculate.
+**Whole walk** — 24 + 11 + 23 + 3 SIGN + 2 RING + 2 BOX = **65 numbered cases**, three tasks and six host cases. **681 walker-minutes**, **706 person-minutes** with the host. With all four starting together and the host alongside, allow **174 minutes elapsed**, plus 5–10 to get going. These are estimates. Making the worlds, clearing orders, fixes, retries and sign-off after evidence is in are extra. Log actual times. If the cloud cannot start, use the permitted PC fallback and recalculate.
 
-**If time is cut**, drop 4-15 first (6, W2, the clean load is also in 4-21), 4-2 next (5, W3, the same lower-gap choice is in 4-1), then 4-5 (6, W4, two hands also in task 3) and 4-4 (7, W4, time and sort also in 4-6). That leaves 160 / 159 / 157 / 156 minutes before start-up. The ✕ note, the precise surviving times and the disappearing drag name would lose coverage. Keep all four cases unless time is cut.
+**If time is cut**, drop 4-15 first (6, W2, the clean load is also in 4-21), 4-2 next (5, W3, the same lower-gap choice is in 4-1), then 4-5 (6, W4, two hands also in task 3) and 4-4 (7, W4, time and sort also in 4-6). That leaves 174 / 159 / 168 / 156 minutes before start-up; W1's BOX-1 and W3's BOX-2 stay, being new and approved by him. The ✕ note, the precise surviving times and the disappearing drag name would lose coverage. Keep all four cases unless time is cut.
 
 If the ceiling is **160 person-minutes for this page alone**, keep one clean Here and one Away run per date case, including H and R between them, both doors, the intermediate checks, Undo and Redo. Allow 14 + 20 + 15 + 17 = 66 minutes. Keep all six 4-21 runs (30), 4-22 (9), SIGN-1 to SIGN-3 (19), RING-1 and RING-2 (26) and 4-9 (10). That is **160**, a partial walk only. Defer the other cases and duplicate endings. Record exactly which combinations went unpressed.
 
