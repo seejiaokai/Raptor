@@ -20,10 +20,10 @@
 
 **Taken and drawn** (`v2.mjs`, `page-3.py` in `raptor-port/docs/mock/2026-12-31-lw-windows-keys/`), each put to him:
 - The computer's window 420 wide, not 547 to 560: everything already fits a phone's 402. It hides less and lands at the left less often.
-- On an event already several days long, the two buttons read "Only Fri 18 Dec" and "Whole event", and Delete reads "Delete Fri 18 Dec" or "Delete whole event". "Whole event", not Fable's "All 5 days": it stays true when the dates are changed on the calendar. The amber line is then only for fewer days picked. A new or one-day event keeps "This day", "A range", "Delete".
+- On an event already several days long, the two buttons are the leave window's own, in its order (D1461, D2965, built in `BidPicker.tsx`): "All 5 days", lit as it opens, and the day tapped, "Fri 18". Delete reads "Delete all 5 days" or "Delete Fri 18", and "Move…" follows the lit button. The amber line is then only for dates picked that leave some of the event's days out, shifted dates too. A new or one-day event keeps "This day", "A range", "Delete". (First drawn as "Only Fri 18 Dec" and "Whole event", new words for a thing the app already names: dropped the same day.)
 - The mark in the app's own brighter picked look (`.mx-wrap.selecting .mx td.selcell`), shown with no yellow box over it.
 - The five Kinds on one row (8 of padding at each side, 6 between), so "This day" and "A range" stand in sight above Save with the keys up.
-- Told to him as readings: a middle day splits the event in two; "Only" with nothing changed leaves one bar; an event opened from the Events list has no tapped day, so no "Only" button.
+- Told to him as readings: a middle day splits the event in two; the one day picked and nothing changed leaves one bar; an event opened from the Events list has no tapped day, so only "All 5 days".
 
 **Left, and why:**
 - A click on the grid while the window is open, on a computer (D641's wish): it is [LW-WINDOWS-NONBLOCKING]'s, waiting on his choice there; said to him in one line.

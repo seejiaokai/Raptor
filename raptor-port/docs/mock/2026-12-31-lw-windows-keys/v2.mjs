@@ -39,7 +39,7 @@ const exercise = async () => {
   /* the words on the buttons, the amber line, the title, the mark's share of the bar: put on last, since the app draws its own again at every press */
   s.dress = async ({ del, amber, title, from, n }) => p.evaluate(([w, bar, del, amber, title, from, n]) => {
     const q = x => document.querySelector(`${w} [data-testid="${x}"]`)
-    q('event-scope-day').textContent = 'Only Fri 18 Dec'; q('event-scope-range').textContent = 'Whole event'; q('event-delete').textContent = del
+    q('event-scope-day').textContent = 'Fri 18'; q('event-scope-range').textContent = 'All 5 days'; q('event-scope-day').before(q('event-scope-range')); /* the leave window's own words and order (D1461, D2965) */ q('event-delete').textContent = del
     if (title) document.querySelector(w + ' .bidsheet-hd .dt > span').textContent = title
     if (amber) { const l = document.createElement('p'); l.className = 'evloses'; l.textContent = amber; document.querySelector(w + ' .evsaid').prepend(l) }
     const e = document.querySelector(bar), i = document.createElement('i'); i.className = 'evday'; i.style.left = 20 * from + '%'; i.style.width = 20 * n + '%'; e.append(i)
@@ -86,15 +86,15 @@ const scenes = {
   },
   only: async () => {
     const s = await exercise(); await s.T('event-scope-day').tap(); await s.p.fill('#ev-name', 'Recovery'); await s.quiet()
-    console.log('only', await s.dress({ del: 'Delete Fri 18 Dec', title: '18 Dec 26', from: 4, n: 1 })); await s.lift(s.bar); console.log('  window', await s.box(WIN), 'bar', await s.box(s.bar)); await s.shot('only'); await s.c.close()
+    console.log('only', await s.dress({ del: 'Delete Fri 18', title: '18 Dec 26', from: 4, n: 1 })); await s.lift(s.bar); console.log('  window', await s.box(WIN), 'bar', await s.box(s.bar)); await s.shot('only'); await s.c.close()
   },
   whole: async () => {
-    const s = await exercise(); await s.quiet(); console.log('whole', await s.dress({ del: 'Delete whole event', from: 0, n: 5 }))
+    const s = await exercise(); await s.quiet(); console.log('whole', await s.dress({ del: 'Delete all 5 days', from: 0, n: 5 }))
     await s.p.evaluate(w => { document.querySelector(w).scrollTop = 9999 }, WIN); await s.shot('whole'); await s.c.close()
   },
   fewer: async () => {
     const s = await exercise(); await s.T('event-day-2026-12-14').tap(); await s.T('event-day-2026-12-16').tap(); await s.quiet()
-    console.log('fewer', await s.dress({ del: 'Delete whole event', amber: 'Save takes this event off 17–18 Dec.', from: 0, n: 3 })); await s.p.waitForTimeout(300)
+    console.log('fewer', await s.dress({ del: 'Delete all 5 days', amber: 'Save takes this event off 17–18 Dec.', from: 0, n: 3 })); await s.p.waitForTimeout(300)
     await s.p.evaluate(w => { document.querySelector(w).scrollTop = 9999 }, WIN); await s.shot('fewer'); await s.c.close()
   },
 }
