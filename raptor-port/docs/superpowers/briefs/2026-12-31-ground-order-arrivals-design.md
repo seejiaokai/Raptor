@@ -1,6 +1,6 @@
 # The new design for D4882: where a line of the Ground Programme stands (chat 680, Opus, 31 Dec 26, 13:20)
 
-Written whole before anything is built. It takes the place of `redesign-report-3.md` and `mend-report-4.md`. Start: `Q/try`, head `604384faf8`. NOT READ, NOT TRIED YET.
+Written whole before anything is built. It takes the place of `redesign-report-3.md` and `mend-report-4.md`. Start: `Q/try`, head `604384faf8`. READ ONCE, REVISED: **read Revision 1, at the foot, first; it holds.** Not tried yet.
 
 ## The one idea
 Every arrival has a number, and a row carries the number of the arrival that put it there.
@@ -44,3 +44,27 @@ Every arrival has a number, and a row carries the number of the arrival that put
 
 ## What must hold (tests)
 His examples; the plan reader's six (`plancheck-b1d38fa0.test.tsx`); D2 and l1; the judge's 193, those resting on "its own place" turned round by D4882 and named for him (D4503); the 18 older tests of the mark; 100 random rounds and the judge's random model, its rule rewritten: an arrival goes to its time by the lines that show, nothing else is remembered; what is saved and signed (`zz-golden-dump`).
+
+---
+
+# REVISION 1 (chat 680, 31 Dec 26, 13:30), after a fresh Astra's read: NOT SOUND as written above, its nine finds taken
+
+The read, whole: `2026-12-31-ground-order-arrivals-read-astra.md`, beside this file. Its evidence is from the code, not pressed: each find becomes a failing test first. Where this part and the part above differ, this part holds.
+
+**Kept:** every arrival has a number, a row wears the number of the arrival that put it there, and no place is kept for a line that has left. **Put right:**
+
+1. **Undo gives back the SAVED day, not the day as it was worked out (F1).** A meeting deleted, the day changed and so saved without its row, then both Undone: the first Undo must give back the saved day that still held the row where it was dragged. So an Undo step's before-picture of a day is the holder's saved day (`holderbase.ts` BASE), its marks with it, wherever a command takes a worked-out day up into the saved one. Nothing is reserved on the live day. Expected: LUNCH above EARLY as it went out, nothing pending.
+2. **A version loaded writes down what it leaves off (F2).** `d.off = { [input id]: number }`, written by the load alone, in the scheduler's own save, no place in it: "left off by a load, while the input wears this number". The working-out does not land such an input. An Accept, or any fresh arrival (a new number), ends it by itself. This takes the place of door 6: no look at the version that is out in the ordinary working-out. **An Accept where the row is absent is always a new arrival,** though the input's filing reads the same before and after it. D2 and its simpler form come right by the same line.
+3. **A returning meeting keeps its row's own id on that day (F3).** The stale rows go first and give their ids back; only then are the arrivals given theirs (`landedRid`), so one moved away and back in its own time and order is the same row to the count and the signatures: nothing pending. The same people in the order they went out in (`asIssuedOrder`).
+4. **One order of work, everywhere (F4):** first every departure, then the standing rows brought to their inputs' present words and times, then the arrivals one at a time, by number, each seeing the ones before it. On screen, off screen, on a sheet, at a load.
+5. **A load (F5):** first what it restores is settled (other days, filings, kept rows, what it leaves off); then its rows take their inputs' present times; then they are given their inputs' present numbers; then the inputs filed since are put in at their time. "Discard N edits" counts by the same body.
+6. **"Does its row stand" asks the number too, wherever it is asked (F6):** `standsOn`, `standingRow`, the second row for one request, the search of the other weeks, an Accept, the load's leave-out. The target squadron's weeks, less the week being worked out.
+7. **The name of an order (F7, D4780):** an input's arrival is an act on the order of every pair it is in, its maker whoever brought it; the newest act that made the turn names it. A departure turns nothing. Where it cannot be told, "earlier".
+8. **The older step list (F8):** a step is filled in once the day is worked out, never a second step.
+9. **The ring (F9):** by what is on the Ground list before and after the command (`keepCame` knows it), so ALL AVAIL taken off a named input rings too. Never at an Undo or Redo, a new time or a look.
+
+**Also from it:** `came.over`, `under` are read against neighbours that still wear the number they had when named (one that left and came back is no neighbour): so each name is kept with its number. At equal starts, the order filed, never the arrival's number. `arr` and `off` are taken out of a day template (`daytpl.ts` 146 to 155) and out of what a member may be seen to have changed (`perms.ts` 997 to 1033, tested, not exempted). The off-screen weeks' stored comparison (`overlay.ts` 684 to 705) takes the number in. The demo's filings are numbered once, rows and inputs alike (`ground-order-week.test.tsx` 61 to 76 decides it). `placeBack` and the gathering of neighbours stay, for an unsaved arrival alone.
+
+**The leak test:** two days alike but for the numbers: the print, the count, the four signatures, the discard count, the named history and a stored template are the same.
+
+**Next:** a fresh reader reads this revision (a fresh Astra, only the finds and what they touched, D4341's way), then the plan's own Opus through the gate; then the build, F1 to F3 first.
