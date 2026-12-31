@@ -1,4 +1,4 @@
-<!-- A fresh Fable's design (1 Jan 27, 04:58, chat 713; his D4856), word for word, on the app code of `eaab6ed083`. The brief: ../briefs/2027-01-01-trk-open-on-a-student-brief.md. What its readers changed, if anything, stands at the end. -->
+<!-- A fresh Fable's design (1 Jan 27, about 05:28, chat 713; his D4856), word for word, on the app code of `eaab6ed083`. The brief: ../briefs/2027-01-01-trk-open-on-a-student-brief.md. What its readers changed, if anything, stands at the end. -->
 
 # One cure for what is open on a student
 
