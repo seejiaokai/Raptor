@@ -28,11 +28,10 @@ async function setUp(s, men) {
   if (words.length !== 2 || words.some(w => w !== 'archived')) throw new Error('not archived on the card: ' + words)
 }
 
-/* On a coloured puck the name takes the app's lighter grey (--ink-2: 3.0 to 1 on olive, 3.3 on green, where --ink-3, the grey of
-   the ball and the bar, reads 1.9 and 2.0); a whole puck drained means "busy" on Edit Schedule, so it was not taken. */
-const WAYS = { puck: 'color:#B6C0CB' }
+/* His idea of 1 Jan 27, 01:37: the whole puck fades, name, colour and CAT together, in place of a grey name on a full-colour puck */
+const WAYS = { puck: '' }, FADE = '.5'
 
-const draw = (s, way, mark) => s.page.evaluate(([way, css, mark]) => {
+const draw = (s, way, mark) => s.page.evaluate(([way, css, mark, fade]) => {
   const c = [...document.querySelectorAll('.c-students')].find(e => e.offsetWidth), said = []
   for (const chip of c.querySelectorAll('.chip.gone, .chip[data-was]')) {
     chip.classList.remove('gone'); chip.dataset.was = '1'; const w = chip.querySelector('.gonew'); if (w) w.style.display = 'none'
@@ -40,7 +39,7 @@ const draw = (s, way, mark) => s.page.evaluate(([way, css, mark]) => {
     puck.style.cssText = puck.style.cssText.replace(/filter:[^;]*;?/, ''); name.style.color = ''; name.style.opacity = ''
     if (way === 'whole') puck.style.filter = 'grayscale(1) opacity(.55)'; else name.setAttribute('style', (name.getAttribute('style') || '') + ';' + css)
     said.push([name.className, getComputedStyle(name).color, getComputedStyle(puck).backgroundColor])
-    puck.style.outline = mark ? '1.6px dashed #c084fc' : ''; puck.style.outlineOffset = '2px'
+    puck.style.opacity = fade; const at = puck.parentElement; at.style.display = 'flex'; at.style.borderRadius = '4px'; at.style.outline = mark ? '1.6px dashed #c084fc' : ''; at.style.outlineOffset = '2px'
   }
   const svg = c.querySelector('.keyball svg')
   for (const w of [...svg.querySelectorAll('text')].filter(t => /^(archived|deleted)$/.test(t.textContent))) {
@@ -55,7 +54,7 @@ const draw = (s, way, mark) => s.page.evaluate(([way, css, mark]) => {
   /* the headings, the closed Crew box and anything else that writes ' · archived' */
   for (const g of document.querySelectorAll('.gonew')) { if (!c.contains(g)) { g.style.display = 'none'; if (g.parentElement) g.parentElement.style.color = 'var(--muted)' } }
   return said
-}, [way, WAYS[way], mark])
+}, [way, WAYS[way], mark, FADE])
 
 for (const sz of (process.argv[2] ? [process.argv[2]] : ['p', 'd'])) {
   const s = await world(sz)
