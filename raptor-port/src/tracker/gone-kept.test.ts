@@ -187,9 +187,10 @@ describe('a deleted man who had FINISHED is never lost (D981, D299)', () => {
     for (const n of [s, y]) expect((await listOf(c0, n)).find((r: any) => r.id === id)).toMatchObject({ name: 'MAN38', pid: 'p38', goneKept: true })
   })
 
-  it('KEEP — his label is the course’s: a backup from before he was relabelled brings its own, and he stays', async () => {
+  /* D4900 (31 Dec 26): the pencil that relabelled him between the backup and its return is gone; the backup's return is as it was */
+  it('KEEP — a backup from before he was deleted, brought in: he stays', async () => {
     const c = await newCourse('NINE B', 'p39', 'p40'), s = C.curSylId(); await finish('p39'); const file = await backup(); await del('p39')
-    await yes(() => C.renameStudent(idOf('p39')), 'OLD39'); expect(await namesOn(c, s)).toEqual(['MAN40', 'OLD39'])
+    expect(await namesOn(c, s)).toEqual(['MAN39', 'MAN40'])
     await imp(file); expect(await namesOn(c, s)).toEqual(['MAN39', 'MAN40']); await restart(); expect(await namesOn(c, s)).toEqual(['MAN39', 'MAN40'])
   })
 

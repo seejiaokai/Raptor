@@ -71,7 +71,7 @@ function DlgDate({ date }) {
 }
 
 /* The roster picker: its title, the search box and the list of entries (see dlgListOf above). */
-function DlgPick({ d, q, setQ, filterRef, shown, searchAsNew, pick, ok }) {
+function DlgPick({ d, q, setQ, filterRef, any, shown, pick }) {
   return (
     <>
       {d.listTitle && <div className="mini dlg-listtitle">{d.listTitle}</div>}
@@ -80,12 +80,11 @@ function DlgPick({ d, q, setQ, filterRef, shown, searchAsNew, pick, ok }) {
         <input id="dlgFilter" ref={filterRef} type="search" placeholder="Search by callsign" aria-label="Search by callsign" value={q}
           onChange={e => setQ(e.target.value)}
           /* Enter on the search box picks the one entry left — the keyboard
-             route through a long roster — and, with nobody left, does what
-             OK does: adds the name typed (D191) */
+             route through a long roster. With nobody left it does nothing: a
+             student is picked, never typed (D4900, which ended D191) */
           onKeyDown={e => {
             if (e.key !== 'Enter' || isComposing(e)) return;
             if (shown.length === 1) { e.preventDefault(); pick(shown[0].key); }
-            else if (searchAsNew) { e.preventDefault(); ok(); }
           }} /></span>
       )}
       <div id="dlgList" role="listbox">
@@ -96,19 +95,19 @@ function DlgPick({ d, q, setQ, filterRef, shown, searchAsNew, pick, ok }) {
             {it.sub ? <span className="dlg-sub">{it.sub}</span> : null}
           </button>
         ))}
-        {!shown.length && <div className="mini dlg-none">Nobody on the roster matches “{q.trim()}”.{searchAsNew ? ' OK adds them as a new crew member.' : ''}</div>}
+        {!shown.length && <div className="mini dlg-none">{any ? `No aircrew on the roster match “${q.trim()}”.` : core.NO_AIRCREW}</div>}
       </div>
     </>
   );
 }
 
-/* Cancel, the alternative answer and OK, at the box's foot */
+/* Cancel, the alternative answer and OK, at the box's foot. No OK on a list to pick from: a press on a name is the answer (D4901) */
 function DlgButtons({ d, cancel, ok }) {
   return (
     <div style={{ display: 'flex', gap: 8, justifyContent: 'flex-end' }}>
       {d.cancel && <button id="dlgCancel" onClick={cancel}>{d.cancelLabel || 'Cancel'}</button>}
       {d.alt && <button id="dlgAlt" onClick={() => core.dlgClose('__alt__')}>{d.alt}</button>}
-      <button className="primary" id="dlgOk" onClick={ok}>{d.ok}</button>
+      {!d.list && <button className="primary" id="dlgOk" onClick={ok}>{d.ok}</button>}
     </div>
   );
 }
@@ -182,15 +181,7 @@ export function DlgModal() {
   if (!d) return null;
   const needle = q.trim().toLowerCase();
   const shown = dlgShown(list, needle);
-  /* A callsign typed into the SEARCH that matches nobody on the roster, with
-     "Or type a callsign" left empty, IS the name to add (D191, 25 Sep 26 — his
-     "A"). + Add opens with the cursor in the search, so this is where a new
-     name is most often typed; OK used to close the box having added nobody,
-     silently ([TRK-SMOKE-ADD-RACE]'s sibling, Fable F1). A name in the box
-     below still wins, and a search that matches someone adds nothing by
-     itself — pick them. The line under the search says so while it is true. */
-  const searchAsNew = (list && d.input && needle && !shown.length && !val.trim()) ? q.trim() : '';
-  const ok = () => core.dlgClose(d.input ? (searchAsNew || val) : true);
+  const ok = () => core.dlgClose(d.input ? val : true);
   const cancel = () => core.dlgClose(d.input ? null : false);
   const pick = key => core.dlgClose({ pick: key });
   return (
@@ -207,7 +198,7 @@ export function DlgModal() {
       <div className="modal" id="dlgModal" ref={modalRef} role="dialog" aria-modal="true" aria-labelledby="dlgMsg" onKeyDown={trapTab} style={{ zIndex: 101, width: 'min(420px, 92vw)', display: 'block' }}>
         <div id="dlgMsg" style={{ fontSize: 13.5, whiteSpace: 'pre-wrap', marginBottom: 12 }}>{d.msg}</div>
         {d.date && <DlgDate date={d.date} />}
-        {list && <DlgPick d={d} q={q} setQ={setQ} filterRef={filterRef} shown={shown} searchAsNew={searchAsNew} pick={pick} ok={ok} />}
+        {d.list && <DlgPick d={d} q={q} setQ={setQ} filterRef={filterRef} any={!!list} shown={shown} pick={pick} />}
         {d.input && (
           <input id="dlgInput" ref={inputRef} style={{ width: '100%', marginBottom: 12 }} value={val}
             placeholder={d.placeholder || undefined}
@@ -368,7 +359,10 @@ const ORD_MODES = {
   crew: {
     title: 'Crew order',
     note: 'This also sets which slice of every ball belongs to whom — first in the list is the first slice.',
-    read: () => core.roster.map(r => core.nameOf(r.id)),
+    /* each row is the man's own number, shown by his name of now: two men of one callsign are two rows (D4900) */
+    read: () => core.roster.map(r => r.id),
+    label: id => core.fullName(id),
+    sortBy: id => core.nameOf(id),   /* the callsign alone, never the word "archived" beside it */
     tag: (n, i) => '#' + (i + 1),
     save: l => core.saveCrewOrder(l),
   },
@@ -524,7 +518,7 @@ function OrdModalInner({ mode }) {
               <div key={n} className={'ordrow' + (drag === i ? ' dragging' : '') + (over && over.i === i ? (over.after ? ' dragover after' : ' dragover') : '')}
                 onPointerDown={e => rowDown(e, i)}>
                 <span className="grip" onPointerDown={e => gripDown(e, i)}>⠿</span>
-                <span className="onm">{n}</span>
+                <span className="onm">{cfg.label ? cfg.label(n) : n}</span>
                 <span className="otag">{tag}</span>
                 <button title="Move up" disabled={i === 0} onClick={e => { e.stopPropagation(); move(i, i - 1); }}>▲</button>
                 <button title="Move down" disabled={i === list.length - 1} onClick={e => { e.stopPropagation(); move(i, i + 1); }}>▼</button>
@@ -548,7 +542,7 @@ function OrdModalInner({ mode }) {
           </div>
         )}
         <div style={{ display: 'flex', gap: 8, marginTop: 12, justifyContent: 'flex-end' }}>
-          <button id="ordAlpha" style={{ marginRight: 'auto' }} title="Sort A to Z" onClick={() => setList(l => [...l].sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })))}>A–Z</button>
+          <button id="ordAlpha" style={{ marginRight: 'auto' }} title="Sort A to Z" onClick={() => { const by = cfg.sortBy || (n => n); setList(l => [...l].sort((a, b) => by(a).localeCompare(by(b), undefined, { numeric: true, sensitivity: 'base' }))); }}>A–Z</button>
           <button id="ordCancel" onClick={core.closeOrd}>Cancel</button>
           <button className="primary" id="ordSave" onClick={() => cfg.save(list)}>Save order</button>
         </div>

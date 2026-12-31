@@ -194,12 +194,6 @@ async function run(seed: number) {
   const remove = async (p: string) => { const e = C.roster.find((r: any) => r.pid === p); if (!e) return; const c = C.course, s = C.curSylId(); await press(() => C.removeStudent(e.id)); done({ say: `Remove ${p} from ${C.courseName(c)}/${C.curSylName()}`, off: (x, y, z) => x === c && y === s && z === p }) }
   const del = async (p: string) => { if (dead.has(p)) return; dead.add(p); count.deletes++; setPeople(men.filter(x => !dead.has(x)).map(x => ({ id: x, cs: callsign[x], seat: 'FCP', q: 'OCU', sxo: false })) as any); setGonePeople([...dead]); await settle(); done({ say: 'Admin → Users, Delete ' + p }) }
   const reload = async () => { C.resetInitForTests(); await C.init(); await settle(); done({ say: 'reload' }) }
-  /* the pencil gives a student with no roster link a man's callsign; he is then picked on another chart: one student, linked on one list */
-  const pencil = async (p: string) => {
-    const free = C.roster.find((r: any) => !r.pid && !men.some(x => callsign[x] === r.name)); if (!free || dead.has(p) || Object.values(books[unit].lists[C.course] || {}).some(l => l[p])) return
-    await press(() => C.renameStudent(free.id), () => callsign[p]); const s2 = one((C.allSylIds() as string[]).filter(x => x !== C.curSylId())); log.push(`pencil ${free.name} → ${callsign[p]}`)
-    await chart(s2); await add(p); count.linked++
-  }
   const exp = async (all: boolean, students: boolean) => {
     const ids = all ? C.orderedSylIds() : [C.curSylId()]
     // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- a backup is a file: what comes back is exactly its JSON text
@@ -267,7 +261,7 @@ async function run(seed: number) {
     [4, delCourse], [6, restoreCourse], [7, async () => { const h = here(); if (h.length) await remove(one(h)) }], [9, async () => pick(units.find(u => u !== unit) as string)],
     [6, reload], [8, async () => { const h = here(); if (h.length) await setMarks(one(h), 'all') }], [2, async () => { const h = here(); if (h.length) await setMarks(one(h), 'butone') }],
     [3, async () => { const h = here(); if (h.length) await setMarks(one(h), 'undone') }], [6, async () => add(one(men))], [8, () => chart(one(C.allSylIds() as string[]))],
-    [5, () => go((one(C.COURSES as any[]) as any).id)], [1, () => course(`CRX${n++}`)], [4, () => pencil(one(men))], [5, blank],
+    [5, () => go((one(C.COURSES as any[]) as any).id)], [1, () => course(`CRX${n++}`)], [5, blank],
   ]
   const presses = async (many: number, from: typeof table) => {
     const total = from.reduce((t, x) => t + x[0], 0)

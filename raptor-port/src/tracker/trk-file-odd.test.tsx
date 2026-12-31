@@ -9,6 +9,7 @@ import { withThird } from '../test-support/msq-world'
 import { $, app, press, settle, goTracker, trkDo, C } from '../test-support/msq-guard-testkit'
 import { again, bringIn, keepClean, loose, page, spoiltFile, students } from '../test-support/trk-spoilt-kit'
 import { addEvent, answered } from '../test-support/trk-put-events'
+import { addFromRoster, pidFor } from '../test-support/trk-pick-student'
 import * as F from './app/fileFormat.js'
 withThird()
 spoiltFile()
@@ -122,7 +123,8 @@ it('an event that waits for one the file left out: his other words are saved, th
 
 it('+ Add of a student another chart holds, his stored pace and lulls spoiled: read as at the opening, the Info panel there', async () => {
   await start()
-  const c = C.course, him = { ...C.roster[0] }, f = await students(), cv = f.students.byCourse[c]
+  await act(async () => { await addFromRoster(C, 'ODD STU') }); await settle()   /* one of the app's people, picked on both charts (D4900) */
+  const c = C.course, him = { ...C.roster.find((r: any) => r.pid === pidFor('ODD STU')) }, f = await students(), cv = f.students.byCourse[c]
   cv.pace = { ...cv.pace, [him.id]: 'x' }; cv.lulls = { ...cv.lulls, [him.id]: { a: 1 } }
   const kept = await C.storedRecordForTests('v3:' + c + ':lulls:' + him.id); await bringIn(f)
   expect(await C.storedRecordForTests('v3:' + c + ':lulls:' + him.id), 'what is no list does not take the place of his own').toBe(kept)
@@ -130,7 +132,7 @@ it('+ Add of a student another chart holds, his stored pace and lulls spoiled: r
   const other = C.orderedSylIds().find((s: string) => s !== C.curSylId())
   await act(async () => { await C.switchSyllabus(other) }); await settle()
   expect(C.roster.some((r: any) => r.id === him.id), 'the premise: not on this chart').toBe(false)
-  await act(async () => { await answered(C, () => C.addStudent(), () => him.name) }); await settle()
+  await act(async () => { await addFromRoster(C, 'ODD STU') }); await settle()
   expect(C.roster.some((r: any) => r.id === him.id), 'the same enrolment').toBe(true)
   await act(async () => { C.setActive(him.id) }); await settle()
   expect(C.lulls[him.id]).toEqual([]); expect(typeof C.pace[him.id]).toBe('object'); expect(page().panel).toBe(true); expect(loose).toEqual([])

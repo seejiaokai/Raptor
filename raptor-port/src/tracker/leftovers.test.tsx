@@ -18,6 +18,7 @@ import SidePanel from './components/SidePanel.jsx'
 import { initStore, resetSession } from '../state/store'
 import { boxValue, calPage, pickDate } from '../ui/datecal-testkit'
 import { fireEvent, screen } from '@testing-library/react'
+import { addFromRoster } from '../test-support/trk-pick-student'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 const C: any = core
@@ -151,10 +152,10 @@ describe('[TRK-DLG-LEFTOVERS] B2 — Enter while a phone keyboard is still compo
     } finally { await clearQuestions(); await act(async () => { root.unmount() }); host.remove() }
   })
 
-  it('the + Add search: a composing Enter neither picks the one left nor adds the name typed', async () => {
+  it('the + Add search: a composing Enter does not pick the one left; and no Enter adds a name typed (D4900)', async () => {
     const { host, root } = await render(<Live draw={() => <div className="tr-root"><DlgModal /></div>} />)
     try {
-      const p = C.uiPick('Add a crew member', [{ key: 'p1', label: 'ALPHA', sub: 'Pilot' }, { key: 'p2', label: 'BRAVO', sub: 'WSO' }], { input: true })
+      const p = C.uiPick('Add a crew member', [{ key: 'p1', label: 'ALPHA', sub: 'Pilot' }, { key: 'p2', label: 'BRAVO', sub: 'WSO' }])
       await act(async () => { await tick() })
       const filter = host.querySelector('#dlgFilter') as HTMLInputElement
       const setVal = (v: string) => act(async () => {
@@ -168,7 +169,10 @@ describe('[TRK-DLG-LEFTOVERS] B2 — Enter while a phone keyboard is still compo
       await key(filter, 'Enter', { isComposing: true })
       expect(C.dlg, 'the typed name is not added mid-word').toBeTruthy()
       await key(filter, 'Enter')
-      expect(await p, 'a plain Enter adds it, as D191 has it').toBe('zulu')
+      expect(C.dlg, 'nor by a plain Enter: a student is picked, never typed (D4900; until 31 Dec 26 it added "zulu", D191)').toBeTruthy()
+      await setVal('alp')
+      await key(filter, 'Enter')
+      expect(await p, 'a plain Enter picks the one left').toEqual({ pick: 'p1' })
     } finally { await clearQuestions(); await act(async () => { root.unmount() }); host.remove() }
   })
 
@@ -470,7 +474,7 @@ describe('D370 — the Failures card leaves out an N.A. event’s failures, as t
 let added = 0
 async function threeStudents() {
   for (let k = 0; k < 3 && C.roster.length < 3; k++) {
-    const p = C.addStudent(); await until(() => C.dlg); C.dlgClose('LO STU ' + (++added)); await p; await C.whenLoaded()
+    await addFromRoster(C, 'LO STU ' + (++added))
   }
   expect(C.roster.length, 'the premise: three students').toBeGreaterThanOrEqual(3)
   return C.roster.map((r: any) => r.id)
@@ -568,7 +572,7 @@ describe('[TRK-SESSION-PICK] D376 — each person reopens the Tracker on their o
     expect(C.COURSES.length, 'the premise: two courses').toBeGreaterThanOrEqual(2)
     const second = C.COURSES[1].id
     await C.switchCourse(second); await C.whenLoaded()
-    if (C.roster.length < 2) { const p = C.addStudent(); await until(() => C.dlg); C.dlgClose('LO PICK B'); await p; await C.whenLoaded() }
+    if (C.roster.length < 2) await addFromRoster(C, 'LO PICK B')
     const b = C.roster[C.roster.length - 1].id
     C.setActive(b, { land: false })
     expect(localStorage.getItem('ocuLocal:who:stiff:lastCourse'), 'remembered under HIS name').toBe(second)
@@ -598,7 +602,7 @@ describe('[TRK-SESSION-PICK] D376 — each person reopens the Tracker on their o
 
   it('+ Add remembers the student it picks, for this person', async () => {
     await signIn(ADMIN)
-    const p = C.addStudent(); await until(() => C.dlg); C.dlgClose('LO ADDED'); await p; await C.whenLoaded()
+    await addFromRoster(C, 'LO ADDED')
     expect(localStorage.getItem('ocuLocal:who:stiff:lastCrew:' + C.course), 'the added student is the remembered pick').toBe(C.active)
   })
 
@@ -628,12 +632,12 @@ describe('[TRK-SESSION-PICK] D376 — each person reopens the Tracker on their o
     expect(charts.length, 'the premise: two charts to choose from').toBeGreaterThanOrEqual(2)
     const [A, B] = charts
     await C.switchSyllabus(A); await C.whenLoaded()
-    { const p = C.addStudent(); await until(() => C.dlg); C.dlgClose('LO ADM ON A'); await p; await C.whenLoaded() }
+    await addFromRoster(C, 'LO ADM ON A')
     const adminStu = C.active
     await signIn(MEMBER)
     await C.switchCourse(C.COURSES[0].id); await C.whenLoaded()
     await C.switchSyllabus(B); await C.whenLoaded()
-    { const p = C.addStudent(); await until(() => C.dlg); C.dlgClose('LO MEM ON B'); await p; await C.whenLoaded() }
+    await addFromRoster(C, 'LO MEM ON B')
     const memberStu = C.active
     await signIn(ADMIN)
     expect(C.curSylId(), 'the admin’s own chart').toBe(A)
@@ -1108,7 +1112,7 @@ describe('the final code reads (28 Sep 26)', () => {
   })
 
   it('Fable F4 — undoing a new student’s first pace change leaves the default pace, after a reload too', async () => {
-    const p = C.addStudent(); await until(() => C.dlg); C.dlgClose('LO PACE NEW'); await p; await C.whenLoaded()
+    await addFromRoster(C, 'LO PACE NEW')
     const s = C.active
     const def = String(C.paceOf(s).epw)
     await C.setEpw(s, '3')

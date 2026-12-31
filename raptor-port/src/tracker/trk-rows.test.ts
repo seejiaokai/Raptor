@@ -26,6 +26,7 @@ import '../boot'   /* the app's own boot module: every converter the fold needs 
 const tick = () => new Promise(r => setTimeout(r, 0))
 const until = async (f: () => any) => { for (let i = 0; i < 800; i++) { if (f()) return; await tick() } throw new Error('timed out waiting for the Tracker') }
 
+const peopleOf = new Map<any, any>()   /* each browser's own copy of the roster */
 /* ONE CLIENT: a fresh copy of the Tracker (its own memory, its own command layer), on the shared store — a browser */
 async function client(wb: Whiteboard, who?: string): Promise<any> {
   vi.resetModules()
@@ -34,12 +35,14 @@ async function client(wb: Whiteboard, who?: string): Promise<any> {
   const people: any = await import('./people.js')
   st.setStorageImpl(trackerTarget(wb))
   if (who) people.setWhoamiId(() => who)
+  peopleOf.set(core, people)
   await core.init()
   await core.whenLoaded()
   return core
 }
 async function addStudent(core: any, name: string) {
-  const p = core.addStudent(); await until(() => core.dlg); core.dlgClose(name); await p; await core.whenLoaded()
+  const id = 'zz' + name.toLowerCase(), ppl = peopleOf.get(core); ppl.setPeople([...ppl.getPeople(), { id, cs: name, seat: 'FCP', q: 'OCU', sxo: false }])   /* picked from the roster, never typed (D4900) */
+  const p = core.addStudent(); await until(() => core.dlg); core.dlgClose({ pick: id }); await p; await core.whenLoaded()
 }
 async function addCourse(core: any, name: string) {
   const p = core.addCourse(); await until(() => core.dlg); core.dlgClose(name); await p; await core.whenLoaded()
@@ -119,7 +122,7 @@ describe('order is kept across a reload', () => {
     const wb = new Whiteboard()
     const a = await client(wb)
     await addStudent(a, 'ALPHA'); await addStudent(a, 'BRAVO')
-    await a.saveCrewOrder(['BRAVO', 'STUDENT A', 'ALPHA', 'STUDENT B'])
+    await a.saveCrewOrder(['BRAVO', 'STUDENT A', 'ALPHA', 'STUDENT B'].map(n => a.byName(n).id))   /* by each man's own number (D4900) */
     await addCourse(a, '27B'); await addCourse(a, '28C')
     await a.saveCourseOrder(['26ABSG', '28C', '27B'])
     const b = await client(wb)

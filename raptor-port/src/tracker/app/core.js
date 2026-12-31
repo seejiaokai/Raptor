@@ -2841,16 +2841,14 @@ function dlgCancelAll() {
 export async function uiConfirm(msg) { return await _dlgShow(msg); }
 export async function uiPrompt(msg, def) { const v = await _dlgShow(msg, { input: true, def }); return v === null ? null : (v + ''); }
 export async function uiAlert(msg) { await _dlgShow(msg, { cancel: false }); }
-/* Pick from a list, or type: resolves { pick: key } for a click on an entry,
-   the typed string for OK, null for Cancel. */
-export async function uiPick(msg, list, { input = false, placeholder = '', listTitle = '', date = null } = {}) {
+/* Pick from a list: resolves { pick: key } for a click on an entry, null for Cancel. */
+export async function uiPick(msg, list, { listTitle = '', date = null } = {}) {
   /* a list given as a function is read LIVE by the box (listFn) — the + Add roster,
      so a person added or taken off while it is open shows at once ([TRK-RETEST-NOTES]
      C11); `list` keeps the list it opened with, for anything that reads it */
   const fn = typeof list === 'function' ? list : null;
-  const v = await _dlgShow(msg, { input, list: (fn ? fn() : list) || [], listFn: fn, filter: true, placeholder, listTitle, date });
-  if (v && typeof v === 'object' && 'pick' in v) return v;
-  return v === null ? null : (v + '');
+  const v = await _dlgShow(msg, { list: (fn ? fn() : list) || [], listFn: fn, filter: true, listTitle, date });
+  return v && typeof v === 'object' && 'pick' in v ? v : null;
 }
 /* Three-way ask: returns 'ok', 'alt' or 'cancel'. */
 export async function uiChoice(msg, okLabel, altLabel, cancelLabel) {
@@ -6097,43 +6095,25 @@ export function openShowAll() { showAllOpen = true; notify(); }
 export function closeShowAll() { showAllOpen = false; notify(); }
 
 /* ---------- roster / course ops ---------- */
-/* + Add (9 Sep 26): the same dialog it always was, with the squadron roster
-   above the text box. A PICK adds the person under their callsign — upper-
-   cased, as every roster name is — and records the link; a TYPED name adds an
-   unlinked student exactly as before (a visitor from another unit, or the
-   smoke suite's #dlgInput flow). Somebody already on the roster is not added
-   twice (the silent dedupe of old) but the link is recorded for them.
-   NO ROSTER = THE OLD PROMPT, byte for byte. Kept first for the standalone
-   app (owner, 9 Sep 26), which D1538 retired (31 Oct 26 — the Tracker is never
-   exported again); it stays because Raptor itself can hand over nobody: the
-   roster offers aircrew only (peoplewire.ts projectForTracker), so a new
-   shared store whose one person is ground crew, or a roster whose aircrew are
-   all archived, offers an empty list ([TRK-STANDALONE-LEFTOVERS], 5 Nov 26 —
-   pinned in tracker.test.tsx). An empty list must not draw an empty roster
-   section, a search box or a "nobody matches" line — so the picker only
-   exists when there is somebody to offer. */
-/* The enrolment belongs to the COURSE, not the chart: pace and lull periods
-   are filed under it, so the same person added to a second chart of the
-   course must land under the SAME id. Looked up across every roster of the
-   course — the person id first (a callsign can change in Raptor), then the
-   name — and the existing entry's name is kept so every chart agrees. Every
-   syllabus the STORE knows, not the visible ones: somebody enrolled only on a
-   chart that is currently hidden is still enrolled, and minting them a second
-   id would split their pace and lull periods off their marks.
-   WHO HE IS IS ASKED OF EVERY CHART TOO (31 Dec 26): a callsign typed on one chart and picked from the roster on another
-   leaves the first entry linked to nobody, and the first match alone let a second person onto his enrolment. */
-export async function findEnrolment(pid, name) {
-  let byPid = null, byNm = null; const person = Object.create(null);
-  const c = course, syls = await storeSylIds(c), cur = curSylId();
-  /* the stored rosters read together (reads only), then searched in the same chart order, so the first match still wins */
-  const stored = await Promise.all(syls.map(n => (n === cur ? null : sGet(kRosterFor(c, n)))));
-  syls.forEach((n, i) => {
-    const r = (n === cur) ? roster : sParse(stored[i], [], 'array').filter(isEntry);
-    for (const e of r) { if (pid && e.pid === pid && !byPid) byPid = e; if (e.name === name && !byNm) byNm = e; if (e.pid && !person[e.id]) person[e.id] = e.pid; }
-  });
-  const whole = e => (e && !e.pid && person[e.id] ? { ...e, pid: person[e.id] } : e);
-  return { byPid: whole(byPid), byNm: whole(byNm) };
+/* WHO A STUDENT IS (his D4900, 31 Dec 26 — [TRK-NO-TYPED-STUDENT]): one of the app's people, picked from the roster and never
+   typed, known by his person's fixed id alone. A name finds nobody: two men of one callsign, a callsign changed, or one given
+   on to a new man, each gave one man's grades to another while it did.
+   HIS ENROLMENT BELONGS TO THE COURSE, not the chart: pace and lull periods are filed under it, so the same man added to a
+   second chart of the course lands under the SAME id. Every list of the course is asked, hidden charts too (somebody enrolled
+   only on a chart put away is still enrolled), and each must come back whole: one short could hide him, and he would be given
+   a second id, his pace and lull periods left on the first. The chart on screen is asked of the list in hand, which the save
+   itself compares with the one held (checkSheet): read again here, a man somebody else had just added to it, on another
+   browser, stopped every + Add of this one, where both are to stay (D462). */
+export async function findEnrolment(pid) {
+  const c = course, cur = curSylId(), lists = await Promise.all((await storeSylIds(c)).map(n => (n === cur ? roster : wholeList(c, n))));
+  for (const l of lists) { const e = l.find(x => x.pid === pid); if (e) return e; }
+  return undefined;
 }
+export const NO_AIRCREW = 'There are no aircrew on the squadron roster. An admin can add them on Admin → Users.';
+/* whose press it is: the session and the squadron it was made in. Another now, and it does nothing and says nothing */
+const pressedBy = () => { const s = sessionSerial, u = storageUnit(); return () => s === sessionSerial && u === storageUnit(); };
+/* + Add: the roster to pick from, the course start above it (owner D1003, D1018 — 18 Oct 26: today by default, and above
+   because a tap on a name adds him at once). With no aircrew to offer it says so, and there is no window (D4901). */
 export async function addStudent() {
   /* the guard is a BARE read, not an awaited helper: every entry point here
      raises its dialog before the first await (the browser spends the click),
@@ -6142,65 +6122,55 @@ export async function addStudent() {
   /* the list is read LIVE while the box is open: a person added or taken off the roster
      meanwhile shows at once ([TRK-RETEST-NOTES] C11 — it kept the list it opened with) */
   const people = () => getPeople().map(p => ({ key: p.id, label: p.cs, sub: seatWord(p.seat) + (p.q ? ' · ' + p.q : '') }));
-  /* THE COURSE START IS SET HERE (owner D1003, D1018 — 18 Oct 26): a date box above the list, today by default — above
-     it because a tap on a name adds him at once. The typed-name box (nobody on the roster to offer) carries it too. */
-  const start = { label: 'Course start', value: isoToday() };
-  let r;
-  if (people().length) r = await uiPick('Add a crew member', people, { input: true, placeholder: 'Or type a callsign', listTitle: 'From the squadron roster', date: start });
-  else { const t = await _dlgShow('Student callsign:', { input: true, date: start }); r = t === null ? null : (t + ''); }
-  let v, link = null;
-  if (r && typeof r === 'object') {
-    const p = getPeople().find(x => x.id === r.pick); if (!p) return;
-    v = String(p.cs || '').trim().toUpperCase(); link = p.id;
-  } else v = (r || '').trim().toUpperCase();
-  if (!v) return;
-  const { byPid, byNm } = await findEnrolment(link, v);
-  /* a picked person whose callsign is already on the course under SOMEBODY
-     ELSE is a conflict the user resolves, never a silent second id */
-  if (link && byNm && byNm.pid && byNm.pid !== link) { await uiAlert('A student named ' + v + ' is already on this course, linked to a different person on the roster. Remove them first, or pick the other name.'); return; }
-  const src = byPid || byNm;
-  /* on the chain: a switch still loading would throw this push away, and a
-     switch starting mid-way would re-key the saves below */
-  await onChain(async () => {
-    let r = src ? roster.find(x => x.id === src.id) : null;
-    const isNew = !r;
-    /* [CMDL-FINISH] §4 (Class B) — HOIST the reused-enrolment reads (an enrolment
-       REUSED from another chart of this course already has a pace and lull periods,
-       both hanging off the course not the syllabus — loadStudent only fills those
-       for the roster it loaded) BEFORE the sync gesture, so the mem they mirror is
-       in the gesture's before-image. Then the roster/marks/dates writes are ONE
-       envelope. */
-    let paceRead = null, lullsRead = null;
-    if (isNew) {
-      r = src ? { id: src.id, name: src.name } : { id: mintId(), name: v };
-      const pid = (src && src.pid) || link; if (pid) r.pid = pid;
-      if (src) { paceRead = await sGet(kPace(course, r.id)); lullsRead = await sGet(kLulls(course, r.id)); }
-    }
-    (isNew || (link && !r.pid) ? changeRoster : trkGesture)(() => {
-      if (isNew) {
-        roster.push(r); marks[r.id] = {}; dates[r.id] = { lastSyll: null, lastCurr: null };
-        if (paceRead) { try { pace[r.id] = FMT.readPace(JSON.parse(paceRead)) || coursePace(); } catch (_) {} }
-        if (lullsRead) { try { lulls[r.id] = FMT.lullList(JSON.parse(lullsRead)); } catch (_) {} }
-        saveMarks(r.id); saveDates(r.id);
-        /* his course start, from the box (D1003): only where he has no pace yet — an enrolment reused from another chart
-           of this course already has his, course start and all, and keeps it; the rest of a new pace is the default
-           loadStudent gives a student with none (the course plan's pace, else 2 a week) */
-        if (!paceRead && isWholeDay(start.value)) { pace[r.id] = { ...coursePace(), courseStart: start.value }; savePace(r.id); }
-        /* a pace already kept for him (another chart of the course, an older backup) with NO course start takes the day
-           picked here; one already set still wins (the fresh read of job 7, 1 — it was dropped without a word) */
-        else if (isWholeDay(start.value) && !(pace[r.id] && pace[r.id].courseStart)) { pace[r.id] = { ...paceOf(r.id), courseStart: start.value }; savePace(r.id); }
-      } else if (link && !r.pid) r.pid = link;
-      active = r.id; refreshActive(); renderBoard(); renderSide();
-    });
-    /* the student just added is the one on screen, so it is this person's pick too —
-       it never was, and the next visit reopened on the one before (Fable A13) */
-    if (active) prefSet(placePick('lastCrew:' + course), active);
-  });
+  if (!people().length) { await uiAlert(NO_AIRCREW); return; }
+  const start = { label: 'Course start', value: isoToday() }, his = pressedBy();
+  const r = await uiPick('Add a crew member', people, { listTitle: 'From the squadron roster', date: start });
+  if (!r) return;
+  /* on the chain: a switch still loading would throw this push away, and a switch starting mid-way would re-key the saves.
+     The chart on screen when his turn comes is the one he goes on. */
+  await onChain(() => (his() ? addPicked(r.pick, start.value) : undefined));
 }
+async function addPicked(pid, startDay) {
+  /* asked again at his turn: archived meanwhile, or the list held by a conversion, he is not added, and it is said */
+  const p = getPeople().find(x => x.id === pid);
+  if (!p || rosterHeld) { trkRefused(); return; }
+  /* every read BEFORE the command ([CMDL-FINISH] §4, Class B), each whole or not at all: his pace and lull periods hang off
+     the course, so an enrolment reused from another chart has them already, and one read short would be saved over */
+  let src, paceRead = '', lullsRead = '';
+  try {
+    src = await findEnrolment(pid);
+    if (src) { paceRead = await wholeText(kPace(course, src.id)); lullsRead = await wholeText(kLulls(course, src.id)); }
+  } catch (_) { trkRefused(); return; }
+  const on = src && roster.find(x => x.id === src.id);
+  /* already on this chart: he is the one on screen, and nothing is saved but a person missing from his entry here */
+  const e = on || { id: src ? src.id : mintId(), name: src ? src.name : String(p.cs || '').trim().toUpperCase(), pid };
+  const done = (on && on.pid ? trkGesture : changeRoster)(() => {
+    if (!on) {
+      roster.push(e); marks[e.id] = {}; dates[e.id] = { lastSyll: null, lastCurr: null };
+      if (paceRead) pace[e.id] = FMT.readPace(sParse(paceRead, null, 'object')) || coursePace();
+      if (lullsRead) lulls[e.id] = FMT.lullList(sParse(lullsRead, [], 'array'));
+      saveMarks(e.id); saveDates(e.id);
+      /* the course start picked in the box, where he has none: a new pace is the course plan's (else 2 a week), one kept
+         from another chart stays as it is, and a start already set wins (D1003; the fresh read of job 7, 1) */
+      if (isWholeDay(startDay) && !(paceRead && pace[e.id].courseStart)) { pace[e.id] = { ...(paceRead ? pace[e.id] : coursePace()), courseStart: startDay }; savePace(e.id); }
+    } else if (!on.pid) on.pid = pid;
+    active = e.id; refreshActive(); renderBoard(); renderSide();
+  });
+  /* the student just added is the one on screen, so it is this person's pick too —
+     it never was, and the next visit reopened on the one before (Fable A13) */
+  if (!(done && done.ok === false) && active) prefSet(placePick('lastCrew:' + course), active);
+}
+/* The question names a course, a chart and a man, and only they are acted on: with another chart on screen by its turn (a
+   switch, an import) it is refused and said. It took his marks off whichever chart had come up meanwhile. */
 export async function removeStudent(v) {
   if (rosterHeld) { await uiAlert(HELD_MSG); return; }
+  const c = course, syl = curSylId(), his = pressedBy();
   if (!await uiConfirm('Remove ' + nameOf(v) + ' from ' + curSylName() + '?\n\nTheir marks, dates, pace and lull periods on this syllabus are deleted.')) return;
-  await onChain(() => removeStudentNow(v));
+  await onChain(() => {
+    if (!his()) return undefined;
+    if (c !== course || syl !== curSylId()) { trkRefused(); return undefined; }
+    return roster.some(x => x.id === v) ? removeStudentNow(v) : undefined;   /* gone already: what he asked for */
+  });
 }
 /* THE UNDO STEPS OF WHO LEAVES go, and he leaves any "Copy to…" step he was part of (liveEntry drops a step left with nobody).
    Such a step is REPLACED, never changed in place: a refused Remove puts back the steps it found, and one changed where it
@@ -6359,54 +6329,6 @@ async function leaveCoursesOf(gone) {
   return left;
 }
 onGonePeople(() => { leaveRunningCourses(); });
-/* RENAME A STUDENT (10 Sep 26). A student IS an enrolment id and the name is
-   only a label (stable ids), so a rename touches ONE thing — the entry's
-   `name` — and nothing filed under the id moves. The pencil on each chip opens
-   this. Everyone may rename, exactly as everyone may + Add and Remove; only the
-   file portion (Import / Export) is the admin's, so this is NOT gated on the
-   file lock. It IS held while the id-migration is still running, the same as
-   adding and removing are, because saveRoster is a no-op then. A colon is
-   allowed: a student name is never a storage-key segment, unlike a course or
-   syllabus name. */
-export async function renameStudent(id) {
-  if (rosterHeld) { await uiAlert(HELD_MSG); return; }
-  const cur = roster.find(x => x.id === id); if (!cur) return;
-  const v = ((await uiPrompt('Rename “' + cur.name + '” to:', cur.name)) || '').trim().toUpperCase();
-  if (!v || v === cur.name) return;
-  /* Two students on the course sharing a name is the ambiguity + Add refuses:
-     byName and the dropdown would then resolve one of them at random. Looked up
-     course-wide, hidden charts included, the same way + Add finds an enrolment
-     — but a match on THIS enrolment (its own name) is not a clash. */
-  const { byNm } = await findEnrolment(null, v);
-  if (byNm && byNm.id !== id) { await uiAlert('A student named ' + v + ' is already on this course. Pick a different name.'); return; }
-  await onChain(async () => {
-    /* [CMDL-FINISH] §4 (Class C) — HOIST the other syllabi's stored rosters (read
-       across the whole course, the SAME breadth findEnrolment used for the clash
-       check above) BEFORE the gesture, so relabelling every roster the id sits on
-       lands as ONE envelope. */
-    const c = course, syl = curSylId();
-    const otherSyls = (await storeSylIds(c)).filter(sn => sn !== syl);
-    const otherRosters = new Map();
-    const otherRaw = await Promise.all(otherSyls.map(sn => sGet(kRosterFor(c, sn))));   /* reads only; the writes are the gesture's */
-    otherSyls.forEach((sn, i) => otherRosters.set(sn, sParse(otherRaw[i], [], 'array')));
-    trkGesture(() => {
-      /* The name is the enrolment's ONE label, and findEnrolment relies on every
-         chart of the course agreeing on it (a person can sit on several syllabi
-         under the same id). So set it on every roster the id appears in — the
-         live roster here plus each other syllabus's stored one — not just the
-         visible chart. No per-student record moves: they are keyed by the id. */
-      let hit = false;
-      const r = roster.find(x => x.id === id); if (r) { r.name = v; hit = true; sSet(kRosterFor(course, curSylId()), JSON.stringify(roster)); }
-      for (const sn of otherSyls) {
-        const rr = otherRosters.get(sn);
-        let changed = false;
-        for (const e of rr) { if (isEntry(e) && e.id === id && e.name !== v) { e.name = v; changed = true; } }
-        if (changed) { sSet(kRosterFor(c, sn), JSON.stringify(rr)); hit = true; }
-      }
-      if (hit) { refreshActive(); renderBoard(); renderSide(); }
-    });
-  });
-}
 export function setActive(v, opts) {
   active = v;
   /* ballTap passes land:false — a pick made ON the chart stays put. */
@@ -6639,14 +6561,14 @@ export async function saveCourseOrder(list) {
 /* renderBoard is NOT optional: wedge(i,n) slices every ball's ring by roster
    index, so without it the key re-orders while the balls keep the old
    assignment until the next grade. */
-export async function saveCrewOrder(list) {
+export async function saveCrewOrder(ids) {
   if (rosterHeld) { closeOrd(); await uiAlert(HELD_MSG); return; }
   let done;
   await onChain(() => { done = changeRoster(() => {
-    /* the modal lists names; rank the entries by them, anyone it did not
-       name (added meanwhile) keeps their place after */
-    const byN = new Map(roster.map(r => [labelOf(r), r]));
-    const ranked = list.map(n => byN.get(n)).filter(Boolean);
+    /* the window hands over each man's own number, never his name (two may wear one callsign); anyone it did not
+       hold (added meanwhile) keeps his place after */
+    const byId = new Map(roster.map(r => [r.id, r]));
+    const ranked = ids.map(i => byId.get(i)).filter(Boolean);
     const rankedSet = new Set(ranked);
     roster = [...ranked, ...roster.filter(r => !rankedSet.has(r))];
   }); });
@@ -7826,7 +7748,7 @@ export async function applyStudents(students, links, version, ticket) {
        whose conversion has not finished) rides along the same way and the
        migration below converts it. The file's marks and dates are written per
        student, so a student it does not carry keeps theirs untouched.
-       ONE LABEL PER ENROLMENT ACROSS THE COURSE (the rule renameStudent keeps): the name the file brings in goes onto
+       ONE LABEL PER ENROLMENT ACROSS THE COURSE (kept until Import goes by person): the name the file brings in goes onto
        every chart, one kept here on a chart the file holds without him included (31 Dec 26: he kept his old name there,
        and the next backup was refused for one student of two names), or findEnrolment would read two students. */
     const label = Object.create(null);

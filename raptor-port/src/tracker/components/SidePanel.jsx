@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { CopyGlyph, PenGlyph, ReorderGlyph, XGlyph } from './Glyphs.jsx';
+import { CopyGlyph, ReorderGlyph, XGlyph } from './Glyphs.jsx';
 import * as core from '../app/core.js';
 import ChartNet from './ChartNet.jsx';
 import { useTrkWindow } from './useTrkWindow.js';
@@ -309,15 +309,14 @@ function StudentsCard() {
       <div className="chips">
         {/* A student linked to Raptor's roster (9 Sep 26) wears a dot and
             says who they are there; an unlinked chip is untouched. */}
-        {/* The rename pencil and the remove ✕ are real buttons since 31 Oct 26 (React Doctor's clean-up — the keyboard
-            reaches them; `.trbtn` keeps the spans' look). The pencil is drag-through (`data-dragscroll`), as the span was:
-            a mouse drag that starts on it still scrolls this half. The ✕ is not, as the span was not (core.js dragScroll
-            has always left a press on `[data-rm]` alone). */}
+        {/* The remove ✕ is a real button since 31 Oct 26 (React Doctor's clean-up: the keyboard reaches it; `.trbtn` keeps
+            the span's look). A press on it never scrolls this half (core.js dragScroll leaves `[data-rm]` alone). The
+            pencil went with the renaming: a student wears the callsign he has in the app (D4900). */}
         {core.roster.map((r, i) => {
           const p = core.linkedPerson(r.id);
           return (
             <span key={r.id} className={p ? 'chip linked' : 'chip'} title={p ? 'On the squadron roster as ' + p.cs : undefined}>
-              <b>{i + 1}</b> {core.nameOf(r.id)} <button type="button" className="ren trbtn" data-ren={r.id} data-dragscroll="" title="Rename this student" aria-label="Rename this student" onClick={() => core.renameStudent(r.id)}><PenGlyph solo /></button> <button type="button" className="x trbtn" data-rm={r.id} title="Remove this student" aria-label="Remove this student" onClick={() => core.removeStudent(r.id)}><XGlyph /></button></span>
+              <b>{i + 1}</b> {core.nameOf(r.id)} <button type="button" className="x trbtn" data-rm={r.id} title="Remove this student" aria-label="Remove this student" onClick={() => core.removeStudent(r.id)}><XGlyph /></button></span>
           );
         })}
       </div>

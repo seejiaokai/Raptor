@@ -205,13 +205,25 @@ it('a pace that comes back short for one reading, then the pace changed: his cou
   storage.get = async (q: string) => (q === real ? null : get0.call(storage, q)); await go(a); storage.get = get0; expect(C.SYL, 'held').toEqual([]); await go(a)
   await C.setEpw(id, '7'); await settle(); const p = JSON.parse((rows() as any)[real]); expect(p.target).toBe('2027-05-05'); expect(p.courseStart).toBe('2026-01-01')
 }, 60_000)
-it('a Crew order that would name one man twice is refused and said, and the chart still opens', async () => {
+/* Crew order goes by each man's own number since Task 3, so two of one callsign are two men (it was refused while it went by the name) */
+it('Crew order with two men of one callsign keeps both; an order naming one man twice (forced) is refused and said, and the chart still opens', async () => {
   const c = await course('ZZ ONE'); const y = C.curSylId(); await adds(MEN[0]!, 'a'); await adds(MEN[1]!, 'b'); await adds(MEN[2]!, 'c')
   Object.assign(P[MEN[0]!], { archived: true, archivedBy: 'admin' }); await crossed(); P[MEN[1]!].cs = CS[0]; await crossed()
   const was = (await list(c, y)).map(e => e.id)
-  expect(await job(() => C.saveCrewOrder(C.roster.map((r: any) => C.nameOf(r.id))))).toContain(C.NOT_SAVED); expect((await list(c, y)).map(e => e.id)).toEqual(was); await job(() => C.switchSyllabus(y))
-  
+  expect(await job(() => C.saveCrewOrder([was[1], was[0], was[2]]))).toEqual([]); expect((await list(c, y)).map(e => e.id)).toEqual([was[1], was[0], was[2]])
+  expect(await job(() => C.saveCrewOrder([was[0], was[0], was[1]]))).toContain(C.NOT_SAVED); expect((await list(c, y)).map(e => e.id)).toEqual([was[1], was[0], was[2]]); await job(() => C.switchSyllabus(y))
   expect(C.SYL.length).toBeGreaterThan(0)
+}, 60_000)
+it.each([['pace', 'pace:'], ['lull periods', 'lulls:']])('+ Add of a man already on another chart, his %s coming back short: refused and said, nothing of his replaced; the next press adds him with them', async (_n, key) => {
+  const c = await course('ZZ ONE'); const [a, b] = await two(); await go(a); await adds(MEN[0]!, 'a'); const id = C.roster[0].id as string
+  await C.setCourseStart(id, '2026-01-01'); await C.setTarget(id, '2027-05-05'); await C.storeRecordForTests('v3:' + c + ':lulls:' + id, JSON.stringify([{ start: '2026-02-01', end: '2026-02-05' }])); await go(b)
+  const kept = () => Object.entries(rows()).filter(([k]) => k.includes(id)).map(([k, v]) => k + v).sort(), was = kept(); expect(was.join()).toContain('2026-02-01')
+  storage.get = async (q: string) => (q.includes(key + id) ? null : get0.call(storage, q)); expect(await pick(MEN[0]!)).toContain(C.NOT_SAVED); storage.get = get0
+  expect(await list(c, b)).toEqual([]); expect(kept()).toEqual(was); await adds(MEN[0]!, 'read whole'); expect(C.roster[0].id).toBe(id); expect([C.paceOf(id).courseStart, C.paceOf(id).target, C.lulls[id]]).toEqual(['2026-01-01', '2027-05-05', [{ start: '2026-02-01', end: '2026-02-05' }]])
+}, 60_000)
+it('+ Add, while the list of another chart comes back short: he may be on it under a number of his own, so it is refused and said, and the next press gives him that number', async () => {
+  const c = await course('ZZ ONE'); const [a, b] = await two(); await go(a); await adds(MEN[0]!, 'a'); const id = C.roster[0].id as string; await go(b)
+  short(':' + a + ':enr:' + id); expect(await pick(MEN[0]!)).toContain(C.NOT_SAVED); expect(await list(c, b)).toEqual([]); storage.list = list0; await adds(MEN[0]!, 'read whole'); expect(C.roster[0].id).toBe(id)
 }, 60_000)
 it('a chart picked while one man of its list comes back short: not opened without him; read whole, he is there', async () => {
   const c = await course('ZZ ONE'); const [a, b] = await two(); await go(a); await adds(MEN[0]!, 'a'); await adds(MEN[1]!, 'a'); const ids = C.roster.map((r: any) => r.id); await go(b)

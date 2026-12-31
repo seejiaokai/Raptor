@@ -174,3 +174,27 @@ A save of the import refused: it saves nothing more, the refusal is said once, a
 Its simpler idea, reading from what the Tracker already holds once it is open, is not taken: it leaves the plan's row 5, and the database step needs a true reading again. No reader has read these fixes yet: the finished code's three readers take them.
 
 **5. Guards it broke with no test going red, in the two or three files it ran for each. For Task 6's break list, each to be caught or given a test:** the end check that the list is the stored one; the end check that the sheet was emptied; the reload held from its start; `checkSheet` on the person and on `goneKept`; the ticket against unread details, another session, another squadron, its `finally`, and its turn on the queue; the sweep due after an unread list, and reading the chart on screen from the store; dates, and Export's marks, read whole; repairs waiting on unread details; that hold lifted only by a good reading, and no conversion stored under it; a new course's two flags in the command; the names given back after an import. Caught since: the id twice, a short list on a pick, "The students could not be brought in."
+
+**Task 3, + Add, Remove and Crew order by person (chat 709, 31 Dec 26).** Red on the code before it, 24: `trk-who` Z02, Z03, Z04 (two), Z09, Z13, Z16, Z20, Z21, Z22, Z30, Z32 (the import moves the chart), Z33, Z34, Z36, and Z31 through a slip of the test's own (it pressed the switch in the same instant as the answer); `trk-add-window`, four of five; `trk-list-door`, four. D1, Z10 to Z12, Z14, Z15, Z17, Z24 and Z35 are guards that passed before.
+
+| A press waits its turn, and meanwhile | What happens | Test |
+|---|---|---|
+| Remove asked, another chart comes up (a switch, an import) | refused and said; both charts as they were | `trk-who` Z30, Z32 |
+| Remove answered, then the switch | off the chart he was asked about alone | Z31, Z32 |
+| picked in + Add, then archived | not added, and said | Z33 |
+| picked in + Add, then the session ends | added to nothing, nothing said | Z34 |
+| + Add, his pace, lull periods or another chart's list read back short | refused and said; the next press works | `trk-list-door`, three |
+| two browsers each add to one chart | both stay (D462): the list on screen is not read again, the save compares it | `trk-rows`, two |
+
+**Kept tests that turned in Task 3 (D4503), old answer to new, all by D4900 and D4901 but where said:**
+- Set-ups only: a typed student is now a man of the roster, picked (`test-support/trk-pick-student.ts`): `leftovers`, `trk-rows`, `trk-restore`, `trk-file-odd`, `undo-grey-return`, `undo-grey-words`, both `msq-undo-*`.
+- `leftovers`, a composing Enter: a plain Enter added the typed "zulu" (D191); now it adds nobody, and picks the one name left.
+- `trk-list-door`, Crew order with two of one callsign: refused; now both kept, and only an order naming one man twice is refused.
+- `trk-rows`, Crew order: by names; now by each man's number.
+- `trk-write-seam`: renaming was one command; now there is no renaming.
+- `trk-down-days`: with no roster a typed student got the date box; now the plain message alone.
+- `gone-kept`, the backup from before he was relabelled: the pencil step is out, the rest as it was. `gone-random`: the pencil's press is out.
+- `trk-students-file`, taken out, as only the pencil or a typed callsign could make them: "a callsign typed on one chart… renamed" (two), "a typed student linked on another chart" (now `trk-who` Z02, Z03, Z09, Z13). **Owed in Task 4, by a callsign changed in the app** (parked `zz-c2-import`): "an older backup, and since then a student renamed" (two), "a backup, then a student of it added to a second chart and renamed", "a renamed student and a new man of his old name" (two).
+- `tracker.test.tsx`: its first five are turned; the rest are not yet (the handoff lists them).
+
+**Not explained:** one run of `trk-who`, beside five other checks on his PC, had 4 of 35 fail, its output not kept; alone and again under load, 35 of 35.

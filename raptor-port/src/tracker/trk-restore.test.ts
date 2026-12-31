@@ -11,6 +11,7 @@
      Now each is ONE restore command (`tracker.undo`, `tracker.redo`, origin `restore`): its records written inside it,
      saved as one group with one batch — a chart edit, one student's marks, a copy to several students, a redo, and a
      pace that had never been set, taken away again. */
+import { addFromRoster } from '../test-support/trk-pick-student'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import * as core from './app/core.js'
 import { setStorageImpl } from './storage.js'
@@ -82,8 +83,7 @@ describe('a list kept one row per thing, saved', () => {
     const before = wb.keys('tracker').filter(k => k.includes(':enr:'))
     const envs: any[] = []
     const off = onCommit(e => envs.push(e))
-    const p = (core as any).addStudent(); for (let i = 0; i < 50 && !(core as any).dlg; i++) await settle()
-    ;(core as any).dlgClose('ROWS ONE'); await p; await (core as any).whenLoaded(); await settle()
+    await addFromRoster(core, 'ROWS ONE'); await settle()
     off()
     /* his row is a Tracker record in the command's own change (`trk.roster`), so the one Undo and the stream see it */
     const sid = (core as any).byName('ROWS ONE').id

@@ -35,6 +35,7 @@ import { useSyncExternalStore } from 'react'
 import { GEAR_INNER, RESET_INNER } from '../ui/glyphs'
 import { drawnAs } from '../testing/drawn'
 import { answered, putEvents } from '../test-support/trk-put-events'
+import { addFromRoster, onRoster, pidFor } from '../test-support/trk-pick-student'
 /* a stored student list or course list read back as the Tracker reads it ([DB-READINESS] group A, phase 5b — D462: they
    are stored one row per enrolment / course now, so a raw read of the old key finds nothing) — the doorway's shape */
 const rec = async (k: string) => { const v = await (core as any).storedRecordForTests(k); return v == null ? null : { key: k, value: v } }
@@ -708,7 +709,8 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
 
   it('+ Add offers the roster with the production copy; a pick adds under the callsign, upper-cased, links, and is saved', async () => {
     const p = C.addStudent()
-    expect(C.dlg).toMatchObject({ msg: 'Add a crew member', input: true, filter: true, placeholder: 'Or type a callsign', listTitle: 'From the squadron roster' })
+    /* D4900, D4901 (31 Dec 26): no box to type a callsign in; it was input: true, placeholder 'Or type a callsign' */
+    expect(C.dlg).toMatchObject({ msg: 'Add a crew member', input: false, filter: true, placeholder: '', listTitle: 'From the squadron roster' })
     expect(C.dlg.list).toEqual([{ key: 'p1', label: 'Ranger', sub: 'Pilot · OCU' }, { key: 'p2', label: 'Bravo', sub: 'WSO · D' }])
     C.dlgClose({ pick: 'p1' }); await p
     expect(C.roster.map((r: any) => r.name)).toContain('RANGER')
@@ -742,9 +744,10 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
        the stale roster it fetched — so that is the order staged here. */
     const rosterKey = `v3:${C.course}:${other}:roster`
     const realGet = storage.get; let staged = false
+    onRoster('RACER')   /* picked, never typed (D4900) */
     storage.get = async function (k: string) {
       const r = await realGet.call(storage, k)
-      if (!staged && k === rosterKey) { staged = true; C.dlgClose('RACER'); await tick(); await tick(); await tick() }
+      if (!staged && k === rosterKey) { staged = true; C.dlgClose({ pick: pidFor('RACER') }); await tick(); await tick(); await tick() }
       return r
     } as any
     try {
@@ -779,7 +782,8 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
       if (!fired && k.startsWith(rosterKey.replace(/roster$/, 'enr:'))) { fired = true; sw = C.switchSyllabus(other); await tick(); await tick(); await tick() }
       return r
     } as any
-    try { const p = C.addStudent(); await tick(); C.dlgClose('RACER'); await p; await sw } finally { storage.set = realSet }
+    onRoster('RACER')
+    try { const p = C.addStudent(); await tick(); C.dlgClose({ pick: pidFor('RACER') }); await p; await sw } finally { storage.set = realSet; setPeople(P) }
     expect(fired, 'the switch started inside the add').toBe(true)
     const val = async (k: string) => (await storage.get(k))?.value ?? null
     /* the add landed as an ENTRY on the old syllabus; every key below is its id */
@@ -811,7 +815,8 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     } finally { HOOKS.whoami = real }
   })
 
-  it('with nobody on the roster to offer, + Add is the old "Student callsign:" prompt, byte for byte', async () => {
+  /* D4900, D4901 (31 Dec 26). It was: the old "Student callsign:" prompt, byte for byte, and a typed name added */
+  it('with nobody on the roster to offer, + Add says so in place of a window, and adds nobody', async () => {
     /* Kept inside Raptor ([TRK-STANDALONE-LEFTOVERS], 5 Nov 26), though it was first kept for the standalone app (owner,
        9 Sep 26), which D1538 retired: Raptor itself can hand over an EMPTY roster — the roster offers aircrew only
        (peoplewire.ts projectForTracker), so a new shared store whose one person is its first admin, ground crew, offers
@@ -826,14 +831,11 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     await act(async () => { root.render(<Live />) })
     const p = C.addStudent()
     await act(async () => { await tick() })
-    expect(C.dlg).toMatchObject({ msg: 'Student callsign:', input: true, filter: false, listTitle: '' })
-    expect(C.dlg.list ?? null).toBeNull()
-    expect($('#dlgInput')).toBeTruthy(); expect($('#dlgFilter')).toBeNull(); expect($('#dlgList')).toBeNull()
-    expect($('#dlgModal')!.textContent).not.toContain('roster')
-    expect(($('#dlgInput') as HTMLInputElement).getAttribute('placeholder')).toBeNull()
-    await act(async () => { C.dlgClose('solo') }); await p
-    expect(C.byName('SOLO'), 'a typed name mints an entry with no person on it').toEqual({ id: expect.stringMatching(/^s/), name: 'SOLO' })
-    expect(C.pidOf(C.byName('SOLO')!.id)).toBeNull()
+    const n = C.roster.length
+    expect($('#dlgMsg')!.textContent).toBe('There are no aircrew on the squadron roster. An admin can add them on Admin → Users.')
+    expect($('#dlgInput')).toBeNull(); expect($('#dlgFilter')).toBeNull(); expect($('#dlgList')).toBeNull(); expect($('#dlgCancel')).toBeNull()
+    await act(async () => { C.dlgClose(true) }); await p
+    expect(C.roster.length).toBe(n)
     await act(async () => { root.unmount() }); host.remove()
   })
 
@@ -873,11 +875,9 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     await act(async () => { C.dlgClose(null) }); await p
     p = C.addStudent()
     await act(async () => { await tick() })
-    expect($('#dlgFilter')).toBeTruthy(); expect($('#dlgList')).toBeTruthy(); expect($('#dlgInput')).toBeTruthy()
-    expect(($('#dlgInput') as HTMLInputElement).placeholder).toBe('Or type a callsign')
+    /* D4900, D4901 (31 Dec 26): it had the box "Or type a callsign" under the list, and OK */
+    expect($('#dlgFilter')).toBeTruthy(); expect($('#dlgList')).toBeTruthy(); expect($('#dlgInput')).toBeNull(); expect($('#dlgOk')).toBeNull()
     expect($('#dlgModal')!.textContent).toContain('From the squadron roster')
-    const order = [...$('#dlgModal')!.querySelectorAll('#dlgList, #dlgInput')].map(e => e.id)
-    expect(order, 'list above the text box').toEqual(['dlgList', 'dlgInput'])
     const items = () => [...document.querySelectorAll('#dlgList button.dlg-item')].map(b => (b as HTMLElement).dataset.key)
     expect(items()).toEqual(['p1', 'p2'])
     expect($('#dlgList .dlg-item[data-key="p2"]')!.textContent).toContain('Bravo')
@@ -1459,11 +1459,11 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     const r = C.byName('RANGER')!
     expect(r).toEqual({ id: expect.stringMatching(/^s/), name: 'RANGER', pid: 'p1' })
     expect(C.active).toBe(r.id); expect(C.linkedPerson(r.id)).toEqual(HELD(P[0]))
-    p = C.addStudent(); C.dlgClose('solo'); await p; await C.whenLoaded()
+    await addFromRoster(C, 'solo')
     expect(C.byName('SOLO')).toEqual({ id: expect.stringMatching(/^s/), name: 'SOLO' })
     const n = C.roster.length
     p = C.addStudent(); C.dlgClose({ pick: 'p1' }); await p; await C.whenLoaded()
-    p = C.addStudent(); C.dlgClose('SOLO'); await p; await C.whenLoaded()
+    await addFromRoster(C, 'SOLO')
     expect(C.roster.length).toBe(n)
     expect((await storage.get('v3:' + C.course + ':' + C.curSyl() + ':m:' + r.id))!.value).toBe('{}')
     expect(await storage.get('v3:' + C.course + ':' + C.curSyl() + ':m:RANGER')).toBeNull()
@@ -1483,7 +1483,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
      the one-enrolment-per-person-per-course rule. */
   it('a mark files under the id, never the name; undo carries the id and the tooltip reads the name', async () => {
     let r = C.byName('SOLO')
-    if (!r) { const p = C.addStudent(); C.dlgClose('solo'); await p; await C.whenLoaded(); r = C.byName('SOLO')! }
+    if (!r) { await addFromRoster(C, 'solo'); r = C.byName('SOLO')! }
     C.setActive(r.id); C.openPop('ST-01', { clientX: 0, clientY: 0 }); await C.popGrade('dco')
     expect(C.gradeOf(r.id, 'ST-01')).toBe('dco')
     expect(JSON.parse((await storage.get(`v3:${C.course}:${C.curSyl()}:m:${r.id}`))!.value)['ST-01'].g).toBe('dco')
@@ -1616,12 +1616,12 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     let p: Promise<any> = C.addCourse(); await answer('XBROWSER'); await p; await C.whenLoaded()
     const xid = C.course                    /* the minted course id (course ids, 1B-i) */
     const syl1 = C.curSyl()
-    p = C.addStudent(); C.dlgClose('pilot one'); await p; await C.whenLoaded()
+    await addFromRoster(C, 'pilot one')
     p = C.addStudent(); C.dlgClose({ pick: 'p1' }); await p; await C.whenLoaded()
     const s1 = C.byName('PILOT ONE')!.id, sR = C.byName('RANGER')!.id
     p = C.addSyl(); await answer('XB TWO'); await p; await C.whenLoaded()
     const syl2 = C.curSylId()
-    p = C.addStudent(); C.dlgClose('pilot one'); await p; await C.whenLoaded()
+    await addFromRoster(C, 'pilot one')
     p = C.addStudent(); C.dlgClose({ pick: 'p1' }); await p; await C.whenLoaded()
     expect(C.byName('PILOT ONE')!.id, 'one enrolment on both charts').toBe(s1); expect(C.byName('RANGER')!.id).toBe(sR)
     /* the laptop's export: the same two under the ids minted THERE, the linked
@@ -1638,7 +1638,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     expect(JSON.parse((await rec('v3:' + xid + ':' + syl2 + ':roster'))!.value), 'the chart the file did not carry reads the label it brought').toEqual([{ id: s1, name: 'PILOT ONE' }, { id: sR, name: 'RANGER NEW', pid: 'p1' }])
   })
   it('a student added since the export is still on the chart after the file comes in — added to what is here, not written over it', async () => {
-    let p: Promise<any> = C.addStudent(); C.dlgClose('pilot two'); await p; await C.whenLoaded()
+    await addFromRoster(C, 'pilot two')
     const s2 = C.byName('PILOT TWO')!.id, syl1 = C.curSyl()
     C.setActive(s2); C.openPop('ST-02', at); await C.popGrade('dpco')
     await C.applyStudents(withCat({ courses: ['XBROWSER'], byCourse: { XBROWSER: { plan: { sylId: syl1 }, lulls: {}, pace: {},
@@ -1731,7 +1731,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     expect(C.byName('RANGER')).toBeNull()
     p = C.addStudent(); C.dlgClose({ pick: 'p1' }); await p; await C.whenLoaded()
     expect(C.byName('RANGER')).toEqual(r); expect(C.paceOf(r.id).epw).toBe('7')             // one enrolment, one pace
-    p = C.addStudent(); C.dlgClose('ranger'); await p; await C.whenLoaded()
+    await addFromRoster(C, 'ranger')
     expect(C.roster.filter((x: any) => x.name === 'RANGER').length).toBe(1)                 // typed again: the same entry
     /* a different person on the roster whose callsign collides */
     setPeople([...P, { id: 'p3', cs: 'Ranger', seat: 'FCP', q: 'A', sxo: false }])

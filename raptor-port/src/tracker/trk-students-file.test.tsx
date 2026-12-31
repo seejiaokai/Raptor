@@ -147,19 +147,6 @@ it.each<[string, (plan: any) => void]>([
 /* WHO AN ENTRY IS: the enrolment's own id first. Matched by name first, an older backup laid the renamed man's marks over the
    new man who has his old name now (Astra, 31 Dec 26) */
 const names = () => Object.fromEntries(C.roster.map((r: any) => [r.id, r.name]))
-it.each([['a new man has his old name', false], ['the two names swapped', true]])('an older backup, and since then a student renamed: %s: it is taken, each man\'s marks on him, under his name here', async (_n, swap) => {
-  const { a, b, id, y, c, f } = await two(), was = names(), old = was[a]; let other = b
-  f.students.byCourse[c].bySyllabus[y].marks[a] = { [id]: { g: 'dco', f: 0 } }; f.students.byCourse[c].bySyllabus[y].marks[b] = { [id]: { g: 'dpco', f: 0 } }
-  const rename = async (who: string, to: string) => { await act(async () => { await answered(C, () => C.renameStudent(who), () => to) }); await settle(); expect(names()[who]).toBe(to) }
-  await rename(a, 'FOR A WHILE')
-  if (swap) { await rename(b, old); await rename(a, was[b]) } else {
-    await act(async () => { await answered(C, () => C.addStudent(), () => old) }); await settle(); other = C.active; expect([a, b]).not.toContain(other)
-    await act(async () => { C.openPop(id, { clientX: 1, clientY: 1 }); await C.popGrade('marg') }); await settle()
-  }
-  const now = names(); expect(now[other]).toBe(old)
-  expect((await bringIn(f)).join('\n')).toMatch(/students & marks restored/i); await again()
-  expect(names(), 'each under his name here').toEqual(now); expect(C.gradeOf(a, id), 'the file\'s marks, on him').toBe('dco'); expect(C.gradeOf(other, id)).toBe(swap ? 'dpco' : 'marg')
-}, 60_000)
 it.each<[string, any, any]>([
   ['its own values', { epw: 7, target: '2027-01-01', target2: '2027-02-01' }, { epw: 7, target: '2027-01-01', target2: '2027-02-01' }],
   ['values that are none', { epw: { a: 1 }, target: { a: 1 }, target2: [1] }, { epw: null, target: null, target2: null }],
@@ -212,31 +199,6 @@ const go = async (y: string) => { await act(async () => { await C.switchSyllabus
 /* one list of every name each enrolment of the course has, over all its charts */
 const labels = async (c: string) => { const o: Record<string, Set<string>> = {}; for (const e of C.SYLS) for (const r of JSON.parse((await C.storedRecordForTests(key(c, e.id, 'roster'))) || '[]')) (o[r.id] ??= new Set()).add(r.name); return Object.values(o).map(x => x.size) }
 const taken = async () => { const f = await students(); expect((await bringIn(f)).join('\n')).toMatch(/students & marks restored/i) }
-it.each([['on the chart before', 0], ['on the chart after', 1]])('a callsign typed on one chart, the same man picked from the roster on another, renamed, and a second man picked %s: refused, one man to an enrolment, and the backup is taken', async (_n, first) => {
-  const { c } = await two(), [x, y] = C.orderedSylIds() as string[]; const at = first ? [y!, x!] : [x!, y!]; let p: any[] = []
-  await go(at[0]!); await add(l => { const on = new Set(C.roster.map((r: any) => r.name)); p = l.filter(q => !on.has(String(q.label).toUpperCase())); return String(p[0].label) }); const id = C.active, typed = C.roster.find((r: any) => r.id === id); expect(typed.pid, 'the premise: typed, linked to nobody').toBeFalsy()
-  await go(at[1]!); await add(() => ({ pick: p[0].key })); expect(C.active, 'the same enrolment').toBe(id); await rename(id, String(p[1].label).toUpperCase())
-  await go(at[0]!); const n = C.roster.length; expect((await add(() => ({ pick: p[1].key }))).join('\n')).toMatch(/linked to a different person on the roster/); expect(C.roster.length).toBe(n)
-  const who = new Set<string>(); for (const e of C.SYLS) for (const r of JSON.parse((await C.storedRecordForTests(key(c, e.id, 'roster'))) || '[]')) if (r.id === id && r.pid) who.add(r.pid); expect([...who]).toEqual([p[0].key]); await taken()
-  await add(() => ({ pick: p[0].key })); expect(C.roster.find((r: any) => r.id === id)?.pid, 'the man himself picked there: his link carried').toBe(p[0].key); await taken()
-}, 90_000)
-it('a typed student linked on another chart, his callsign typed on a third: the link rides along', async () => {
-  await two(); const [x, y, z] = C.orderedSylIds() as string[]; let p: any[] = []
-  await go(x!); await add(l => { const on = new Set(C.roster.map((r: any) => r.name)); p = l.filter(q => !on.has(String(q.label).toUpperCase())); return String(p[0].label) }); const id = C.active
-  await go(y!); await add(() => ({ pick: p[0].key })); await go(z!); await add(() => String(p[0].label)); expect(C.active).toBe(id); expect(C.roster.find((r: any) => r.id === id)?.pid).toBe(p[0].key)
-}, 60_000)
-it('a backup, then a student of it added to a second chart and renamed: brought back, one name on every chart, and the next backup is taken', async () => {
-  const { c, a, y, f } = await two(), other = C.orderedSylIds().find((s: string) => s !== y)
-  const only = f.students.byCourse[c], man = only.bySyllabus[y].roster.find((r: any) => r.id === a); only.bySyllabus[other] = { roster: [], marks: {}, dates: {} }
-  if (!f.students.sylcat.some((e: any) => e.id === other)) f.students.sylcat.push({ id: other, name: C.sylName(other) })
-  await go(other); await add(() => man.name); expect(C.active).toBe(a); await rename(a, 'HIS NEW NAME')
-  expect((await bringIn(f)).join('\n')).toMatch(/students & marks restored/i); await again(); expect(new Set(await labels(c)), 'one name each').toEqual(new Set([1])); await taken(); await again(); expect(C.roster.length).toBeGreaterThan(0)
-}, 60_000)
-it.each([['the new man still here: both as they are here', false], ['the new man taken off, and his old name given back: both as in the file', true]])('a renamed student and a new man of his old name, backed up; brought back with %s', async (_n, back) => {
-  const { a } = await two(), old = C.roster.find((r: any) => r.id === a).name; await rename(a, 'HIS NEW NAME'); await add(() => old); const b = C.active, both = Object.fromEntries(C.roster.map((r: any) => [r.id, r.name])), f = await students()
-  if (back) { await act(async () => { await answered(C, () => C.removeStudent(b)) }); await settle(); await rename(a, old) }
-  expect((await bringIn(f)).join('\n')).toMatch(/students & marks restored/i); await again(); expect(Object.fromEntries(C.roster.map((r: any) => [r.id, r.name]))).toEqual(both)
-}, 60_000)
 it('the file links him to his person on one chart alone, and that is not the man here: refused', async () => {
   const { c, y, a, f } = await two(), cv = f.students.byCourse[c], other = C.orderedSylIds().find((s: string) => s !== y), list = structuredClone(C.roster) as any[], was = await his(c, a, y)
   list.find(r => r.id === a).pid = 'person-one'; await act(async () => { await C.storeRecordForTests(key(c, y, 'roster'), JSON.stringify(list)) }); await settle(); await again()
