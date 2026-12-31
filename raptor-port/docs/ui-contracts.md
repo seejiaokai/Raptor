@@ -12003,7 +12003,7 @@ screen:
   from inside a text box or under a question dialog. Both stacks clear when
   the chart changes (course/syllabus switch, Import) and on ✓ Save changes;
   a removed student's steps go with them. NOT undoable, deliberately: adding
-  / removing / renaming students, courses and syllabi, event details (undoable in the event list once it is built: D4824, [TRK-EVENT-LIST]), Import
+  / removing students, adding / removing / renaming courses and syllabi, event details (undoable in the event list once it is built: D4824, [TRK-EVENT-LIST]), Import
   — each asks first or has its own editor. Pins: `tracker.test.tsx` (the
   history's cases) and the smoke suite (a grade undone from the bar outside
   edit mode, the greyed ↷ after a chart change).
@@ -12023,36 +12023,29 @@ screen:
   (`.on` shows it). Pins: `tracker.test.tsx`, the smoke suite (desktop and
   phone, hit-tested).
 - **`+ Add` in the Students card offers the squadron roster (9 Sep 26).** The
-  dialog is the same `DlgModal`, now with a list section ABOVE the free-text
-  box when the people bridge holds anyone: a heading "From the squadron
+  dialog is the same `DlgModal`, with the date box "Course start" and a list: a heading "From the squadron
   roster", a search box (`#dlgFilter`), and one `button.dlg-item[data-key]`
   per person — the callsign, then a muted "Pilot · OCU" / "WSO · C" sub-line
   (seat, then the category when there is one). Order is OCU first, pilots
   before WSOs, then callsign — the trainees the card is for come first. The
   search narrows by callsign as you type; Enter in the search picks a sole
-  match; a click picks. *[31 Dec 26, D4900: no student can be
-  added by a typed name nor renamed in the Tracker — the typed adds below, and the pencil, go when [TRK-NO-TYPED-STUDENT]
-  is built; until then they stand as described.]* **A callsign typed into the search that matches
-  NOBODY, with "Or type a callsign" empty, is the name to add (D191, 25 Sep
-  26):** the line under the search reads "Nobody on the roster matches “…”.
-  OK adds them as a new crew member." while that is true, and OK — or Enter in
-  the search — adds it as an unlinked student, exactly as if typed below. A
-  name in the box below always wins (the line then makes no promise); a search
-  that still matches someone adds nothing by itself. Pins: `tracker.test.tsx`
-  (the four D191 tests); the walk `scripts/handpass/trk-add-race-walk.mjs`.
-  A pick adds the person under their callsign
-  (upper-cased, as every roster name is) and records the link; the free-text
-  box below ("Or type a callsign") still adds an unlinked name exactly as
-  before, so the old flow and the smoke suite's `#dlgInput` path are
-  unchanged. With nobody in the bridge (a standalone Tracker) the dialog is
-  byte-identical to the old prompt. A linked student's roster chip carries
-  `.linked` (a small accent dot before the name) and the title "On the
-  squadron roster as <callsign>". A course name containing a colon is refused
-  with one message; since 13 Sep 26 a student, syllabus or chart name may carry
-  one (a label, not a key — [TRK-CSID] §8). Pins: `tracker.test.tsx` (the live
-  dialog render, order, narrowing, the linked chip, the refusal), the smoke
-  suite (12 checks after the `addStudent` helper, incl. a real Export
-  carrying `links`). Wiring: `docs/data-schema.md` §The person link.
+  match; a click picks, and the window has no box to type a name in and no OK (D4900, D4901, 31 Dec 26: it ended D191). A
+  search that matches nobody says "No aircrew on the roster match “…”." and adds nobody. With no aircrew on the roster there is
+  no window: "There are no aircrew on the squadron roster. An admin can add them on Admin → Users." in the plain message box.
+  The pick is matched by the person's fixed id alone, on every chart of the course (`core.js findEnrolment`): the same man is
+  one enrolment on two charts, and two men of one callsign are two students. A course name containing a colon is refused
+  with one message; since 13 Sep 26 a syllabus or chart name may carry one (a label, not a key — [TRK-CSID] §8).
+  Pins: `trk-add-window.test.tsx`, `trk-who.test.tsx`, `tracker.test.tsx`, the smoke suite. Wiring: `docs/data-schema.md`
+  §The person link.
+- **What a student is called, and his place on the Students card (D4900, D4901, D4610, D4611, 31 Dec 26).** His callsign is
+  read live from the app, in capitals everywhere but on the puck, so a change on Quals (an archived man's, on Admin → Users)
+  shows at once on every course; nothing in the Tracker renames him. On the card he is his number, the app's own puck with his
+  CAT (`peoplewire.ts puckForTracker`, less what makes a puck pressable: a press on it does nothing) and the ✕, in one
+  outline; two to a row on a phone as on a desktop, one to a row where two would cut a name the usual puck shows whole
+  (`SidePanel.jsx fitPucks`). A demo student, or a man the app does not hold, shows the plain name he came with. While he is
+  archived or deleted a grey word follows his name wherever it is drawn (`components/Who.jsx`; in questions and hovers
+  `core.fullName`, "RECON · archived"); in the closed crew box it is "arch" or "del"; on a phone his outline takes a row to
+  itself. Pins: `trk-students-card.test.tsx`, `e2e/trk-students-card.spec.ts`, `trk-who.test.tsx`.
 - **The question box never takes a cursor it already has (25 Sep 26 —
   [TRK-SMOKE-ADD-RACE], D190).** `DlgModal` — every question the Tracker asks —
   moves the cursor a beat after it opens (30ms): into the roster search when
@@ -12286,9 +12279,7 @@ His "As recommended" to the four questions of `docs/mock/2026-10-17-tracker-r1/i
   delete, and into a backup; brought in from one, it counts only where he is deleted too. That he left is not kept: a newer
   file in which he had finished puts him on, "+ Add" never does.
   A built-in chart an import put away holds him after its Restore only if he had finished it, and takes him off no other
-  chart. A student given his callsign with the pencil on one chart and picked from the list on another is one man, and leaves
-  both. (26 Dec 26, chat 599 — pins `src/tracker/gone-kept.test.ts`, `src/tracker/gone-random.test.ts`.) One road is left,
-  until the build of D4900 removes it: his callsign typed in "+ Add" puts him on a chart until the next start.
+  chart. (26 Dec 26, chat 599 — pins `src/tracker/gone-kept.test.ts`, `src/tracker/gone-random.test.ts`.)
   Each squadron's Tracker is told of every squadron's deleted men, by id alone: a file of 142's course imported on 149 holds 142's men (26 Dec 26, chat 599).
 - **D982.** As ruled.
 - **Landing.** Coming back to the Tracker (a Log out and in, a member's first visit) lands as a pick does, on the last
