@@ -83,7 +83,7 @@ D4822 (the button and window go, Import made safe, the three costs), D122 (an im
 
 **Break tests, second run,** 31 Dec, 93 pieces with the mends': 89 caught; 5, 48 and 72 not, 16 out of time; closed with the redesign.
 
-**The four that ran out of time (75, 109, 114, 127): the cause, 31 Dec 26 (chat 698).** Not a test that waits for good: `trk-opening` alone took 4 min 22 s on GitHub, past the break run's limit. 75, tried on this PC on its own case, is caught in 4 s. The file is split in three, no case dropped (73: 15, 31, 27), and every break that named it names all three. To be proved by the next break run.
+**The four that ran out of time (75, 109, 114, 127): the cause, 31 Dec 26 (chat 698).** Not a test that waits for good: `trk-opening` alone took 4 min 22 s on GitHub, past the break run's limit. 75, tried on this PC on its own case, is caught in 4 s. The file is split in three, no case dropped (73: 15, 31, 27), and every break that named it names all three. All four are caught on GitHub (run 52902130150).
 
 **Break tests, third run,** 31 Dec, 120 pieces with the redesign's (run 52865685496): 115 caught; 72, 95, 102, 113 and 117 not, all gaps in the tests, each with a test now. Eight more pieces for the third read's mends: 128.
 
