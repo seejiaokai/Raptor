@@ -57,6 +57,56 @@ D3286, and failing before (run 52893762544); after it, all 16 files again (runs 
 looked for right after, in 26 test files that raise the card at each of its doors (runs 52891878865, 52892239377). 238 tests: none. 11: only lines and squadron buttons of the bell's list, which Keep
 editing closes (D3442).
 
+## The three leads of the scenario designers, settled before the walk (chat 697, 31 Dec 26)
+Two true, shown first by 12 failing cases (run 52897982280) and mended (ae10af481a); one not shown. After the mends 23 test files passed (840 tests, one file run twice; runs 52898484986, 52898484490,
+52898931324, 52899126758, 52899126844; `msq-guard-open.test.tsx` alone is too long for one machine there and waits for the full check).
+- **(a) Bare ground tapped twice beside the card.** A phone hands a tap's click to a button a few pixels off, so a "Refuse" or "LL" scrolled up beside the finger was pressed (in the tests' model; a real phone browser: the walk's B2). Wider than the lead
+  had it: the ground of a panel stands still while what it holds scrolls, so "spare a control only" would have let it through all the same. And a second press let through ended the guard, so a third,
+  12 pixels off, pressed what had come. **The mend** (`ui/AskCard.tsx eatAnswerTwin`, for a press beside a card only): the click of a tap let through is asked again where it lands, and the guard stands to
+  its end. **A cell of the Leave War's grid, a calendar's day:** the very thing he pressed is his, button or not, so nothing had to be ruled a control; a test holds a cell. The plan's words stand.
+- **(b) His row hidden by a search, the question asked from the ☰ menu: NOT SHOWN, nothing changed.** By the code the menu closes after the row is shown and puts the page's old place back. A test in the model
+  failed so (run 52897981811) and a mend was written, then pressed in a real browser on GitHub, in a computer window too narrow for the page names, for its machines refuse a phone
+  (`scripts/handpass/menuback.mjs`, 830 by 700; runs 52899523261 before the mend, 52899587173 after): his row in sight, the keys in its box, the four pictures the same to the byte. The model stands in for
+  the browser's scrolling. The mend and its test were taken out, kept as `D:/raptor-work/697/lead-b.patch`; the phone's own engine decides it: the walk's A3 (e), (f).
+- **(c) A name at the screen's very foot.** Past the window's edge there is nothing to look at, and a name that had not moved lost its second press; the same at the head and both sides, and on every
+  guard of Admin → Users. **The mend** (`ui/stoodthere.ts topAt`): such a point is read at the edge itself. A strip at the foot that covered a name and went is still told apart (a test).
+
+## The two scenario lists joined (Astra 24, a fresh Opus 24, each blind to the other)
+Walker a (Admin → Users), A1 to A10; walker b (the rest), B1 to B11. O = the Opus list, S = Astra's.
+| Here | From | | Here | From |
+|---|---|---|---|---|
+| A1 | O23, S21 | | B1 | O24, S22 |
+| A2 | O1, O2, S2 | | B2 | O4, S14 (its windows), lead (a) |
+| A3 | O9, S19, lead (b) | | B3 | O14, O15, S8, S9 |
+| A4 | O10, S19, S20, lead (c) | | B4 | O16, S23 |
+| A5 | O11 | | B5 | O17, S11, S12 |
+| A6 | O12, O13, S17, S18 | | B6 | O18, S1, S13 |
+| A7 | O5, O19, S6, S7 | | B7 | O20, S10 |
+| A8 | O6, O7, O21 b, S5, S24 (squadrons) | | B8 | O3, S24 (armed buttons) |
+| A9 | O8, O21 a, S3, S4 | | B9 | O22, S22 (its table), S23 |
+| A10 | a round of his own | | B10, B11 | O23 (last doors), S14 to S16, S24; a round of his own |
+
+**Set aside, each with its reason:** S16's five Tracker editors but two, S15's five Leave War forms but two, S12's sheet read in: all come back by the one function `backToHisBox`, asked before anything moves, and the older
+browser tests open each door (`msq-guard-discard*.spec.ts`); B10 walks one of each kind of window. S4's look-alike row: a test (its like, come there from another row). S18's exact 24 pixels, the 490 to 510 ms edge, the diagonal
+pairs: tests with a set clock. S2's deletion with a future input and leave: what a delete takes with it is untouched here. S13's and S14's one-box cases, S15's Kind: whether the card comes at all is untouched. S7's bell
+routes but one: one list, one closing. S21's Plan holder and View holder: they meet the same card by the same code; who may do what is untouched.
+
+## Sizing the walk (31 Dec 26, by the host)
+1. **Type:** C (what a quick second and third press does) with D (every door of three cards that share one body). No look changed, no drawing.
+2. **What only a walk can find:** where the page, a window's own scroll, the ☰ menu, the bell's list or another part of Admin really puts a button; what a phone's browser does with a second tap; whether a guard outlives its form.
+   The tests hold the rule at made-up places, for a mouse, a finger and a pen.
+3. **The ledger:** its two nearest, 29 and 31 Dec (the same page, two fresh Opus in the cloud): 40 to 91 minutes side by side; 1 fault in the first change, none in the second, but this very fault found.
+4. **The walk:** two fresh Opus in Claude's cloud at once, a signs off, b breaks: 10 and 11 scenarios, phone, phone on its side and computer; about 110 and 120 minutes each by estimate, side by side.
+5. Its row in `docs/walk-ledger.md` after it.
+
+**Every lesson of §7.11 held against it.** 1: A2, A3, A8 (armed or not, hidden or shown). 2, 20, 28, 30, 51, 55: every pair. 3, 22: every picture. 4: B3, B5. 5, 34, 38, 39: A3, A4 (his box clear of what is pinned; the search box). 10, 46:
+A8. 12, 19: B2, B3, B5, B10. 14, 36: B1, B3 (the cursor, then a letter). 16: a refusal, none here. 17: A7. 21, 47: the iPhone's own keyboard, his look. 23, 32: D3286 read for a thing that is no button, a test and this sheet. 24: A4 (the
+page's foot after a flick). 25, 57, 62: A9, B6 (two of a kind made). 33: B9 (each question's words read). 35, 45, 52: A4, A5 (nothing moves), A6. 49: A6 (a slowed page). 56: B4. 58, 61: tests (`msq-guard-rollcall.test.ts`); two
+people signed in at once is NOT TODAY. 59: the roll-call above, by a search for the callers of `backToHisBox`. 60: B7. 63: B7, B9 (one step, after a reload). 66: B8. **Cannot apply** (no gesture steered by frame, no drawing, table, zoom, print,
+clock, posting date, message, count or compared value changed): 6 but for the keyboard, 7, 8, 9, 11, 13, 15, 18, 23b, 26, 27, 29, 31, 37, 40 to 44, 48, 50, 53, 54, 64, 65, 67, 68, 69.
+
+**Guide:** no route in `docs/find-your-way.md` is new or changed: nothing people set out to do was added.
+
 ## What the walk found
 
 ## What the readers found
