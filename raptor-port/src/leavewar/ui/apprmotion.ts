@@ -26,10 +26,12 @@
 // from when that tap began, no longer: what came up there has its own wait): a tap, or a mouse's double click, at the spot
 // of an earlier tap of his, anywhere in the app, that did something less than the same time ago and had not gone down on this line or button. A mouse's single
 // click, a tap elsewhere, one begun after an Enter, Space or Escape that came once the first was lifted (never another key, nor one later), an ignored tap, a scroll
-// or a touch that only stopped the page are his. The second half of a double tap on something now gone, which met no button, is an ignored tap too (`strayOf`).
+// or a touch that only stopped the page are his. A miss that put something away still holds its spot.
 import { useEffectEvent, useLayoutEffect, useRef, type RefObject } from 'react'
 import { madeAt } from '../../ui/madeat'
-import { ageOf, ignore, isFinger, pressCount, pressOf, pressesBefore, pressesJustDone, pressesOwed, type Press } from '../../ui/presses'
+import { STANDS as layers } from '../../ui/layers'
+import { ageOf, ignore, isFinger, onPressEvent, pressCount, pressNow, pressOf, pressesBefore, pressesJustDone, pressesOwed, type Press } from '../../ui/presses'
+import { escCount, subscribeEscOrder } from '../../ui/sheetfocus'
 import { eatSecondTap, smallButton, usePicture } from './gridguard'
 
 const GUARD = 600, QUICK = 350, SLIDE = 200
@@ -56,7 +58,7 @@ type Spot = { x: number; y: number; at: number; quick: boolean }
 /* a key's press: the button it went down on, what that asked then, and when */
 type Key = { button: Element; refused: boolean; what: string; at: number }
 /* a finger's or a mouse's press, as it went down: was it refused, and which question of "Approve all" was it on, if any? */
-type Landing = { refused: boolean; question: string; parted: Parted; beside: readonly Press[] }
+type Landing = { refused: boolean; question: string; parted: Parted }
 /* his last Enter, Space or Escape, which alone part two taps (D4890, reading 5): every press gone down by then, less those still down, for only a finger lifted has made its tap */
 type Parted = { by: number; held: Set<Press> }
 const PARTS = new Set(['Enter', ' ', 'Escape'])
@@ -79,24 +81,60 @@ const atSpot = (p: Press, q: Press): boolean => {
   return Math.hypot(p.x - q.x, p.y - q.y) <= 32 || (!!r && p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom)
 }
 /* was this press at the spot of one that had just pressed something else? `parted`: the key that came before this press went down, for a tap after such a key is no second one */
-const secondOf = (p: Press, on: Element, parted: Parted | undefined): boolean => pressesJustDone(p, GUARD).some(q =>
-  /* (the line itself keeps its slide's time) */
-  !((parted && q.n <= parted.by && !parted.held.has(q)) || q.path.includes(on) || (decisions.has(q) && p.down >= q.down + QUICK)) && atSpot(p, q))
-/* A SECOND TAP IS ONE WHATEVER IT MEETS. One that met no button: was it the second half of a double tap on something that has GONE from under his finger (a line just
-   decided, the next still sliding up to its place; a window's ✕)? Then it is ignored as one that met a line is, and is no first tap in its turn: his next proper tap was
-   lost (walk F). Asked so that such a tap can have done nothing the first had not done already, with no list of what closes at a press beside it:
-   - of the NEWEST tap that did anything, and no other: nothing was opened by a tap between the two;
-   - no key since that one went down (`keyed`): nothing was opened by a key;
-   - by the same hand (finger, pen or mouse): what closes at a finger beside it closed at the first;
-   - what that tap went down on has left the page: one that opened something stands yet, and so does one still to be pressed again;
-   - and it stood in nothing outside this page, still there as the second landed, that the second stood outside of (`beside`): the bell's list, one of its lines pressed,
-     closes at the tap beside it.
-   So every thing that closes at a press beside it closed as the FIRST landed, at that spot; what this page's own things do (the calendar, "Approve all" asking) leaves its
-   lines their own waits. Any other tap that met no button did something, for all the page knows (the bell's list, a menu, a window closed by a tap beside it): the next
-   tap there waits, as ever. For 0.6 s after the first, a decision too: no line is asked here that would keep its own time. */
-const strayOf = (p: Press, landing: Landing, keyed: number): boolean => {
-  const q = pressesJustDone(p, GUARD).at(-1)
-  return !!q && q.kind === p.kind && keyed < q.n && !!q.path[0] && !q.path[0].isConnected && !landing.beside.includes(q) && atSpot(p, q)
+const secondOf = (p: Press, on: Element, parted: Parted | undefined, gaps: ReturnType<typeof watchGaps>): boolean => pressesJustDone(p, GUARD).some(q => {
+  if (parted && q.n <= parted.by && !parted.held.has(q)) return false
+  if (gaps.misses.has(q)) return gaps.closed.has(q) && gaps.misses.get(q) !== on && atSpot(p, q)
+  return !q.path.includes(on) && !(decisions.has(q) && p.down >= q.down + QUICK) && atSpot(p, q)
+})
+
+/* A click on known background, or one we stopped, cannot act there. But did it put anything away?
+   Count departures from the app's Escape list, including an in-place close. A window staying up
+   contributes nothing. Also catch a separate surface outside the app, one that never joined,
+   and a real hide or close (never one that only fades by its style: such a thing must join the list). Drawing a line, a count, a status or writing hidden again is none of these. */
+const bare = '.appr-list, .appr-scroll, .appr-flow, .appr-card, .appr-line'
+const surface = [...layers.map(([selector]) => selector), 'dialog', '[popover]', '[aria-modal]', '[role="dialog"]', '[role="menu"]', '[role="listbox"]'].join(',')
+function watchGaps() {
+  /* A bare click on the very line where it began keeps that line's own exception.
+     A refused click or one delivered off the line pressed no line at all. */
+  const misses = new WeakMap<Press, Element | null>(), closed = new WeakSet<Press>()
+  /* When the browser delivers the loss between events (focusout, a delayed close), give every
+     possible owner the benefit of the doubt. A close is the press's in whose turn it came: a thing over the
+     page that went only at a finger's late `mousedown`, as the next finger landed, would be the next one's.
+     None does (Step 9 point 5 (e) of the plan). */
+  let latest: Press | null = null, size = escCount()
+  function gone() {
+    const by = pressNow()
+    if (by) closed.add(by)
+    else if (latest) {
+      closed.add(latest)
+      for (const p of pressesBefore(latest)) closed.add(p)
+    }
+  }
+  const leave = subscribeEscOrder(() => {
+    const n = escCount()
+    if (n < size) gone()
+    size = n
+  })
+  function notice(rs: MutationRecord[]) {
+    for (const r of rs) {
+      for (const n of r.removedNodes) {
+        if (n instanceof Element && (r.target === document.body || n.matches(surface) || n.querySelector(surface))) return gone()
+      }
+      if (r.attributeName === 'hidden' && r.oldValue === null) return gone()
+      if (r.attributeName === 'open' && r.oldValue !== null && !(r.target as Element).hasAttribute('open')) return gone()
+      if (r.attributeName === 'data-what' && r.oldValue !== null && (r.target as Element).matches('.appr-all')) return gone()
+    }
+  }
+  const observer = new MutationObserver(notice)
+  observer.observe(document.body, { subtree: true, childList: true, attributeFilter: ['hidden', 'open', 'data-what'], attributeOldValue: true })
+  const off = onPressEvent((p, e) => {
+    /* Drain the preceding event under its own name, even if the next finger is down before
+       this one's click. Between turns the observer reports delayed dismissals. */
+    const pending = observer.takeRecords()
+    if (pressNow() || e.type !== 'pointerdown') notice(pending)
+    if (e.type === 'pointerdown') latest = p
+  })
+  return { misses, closed, stop: () => { leave(); off(); observer.disconnect() } }
 }
 
 const guardNow = (ms = GUARD, now = performance.now()): Guard => ({ until: Date.now() + ms, end: now + ms, before: pressCount() })
@@ -220,8 +258,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     const landed = new WeakMap<Press, Landing>()
     /* each key's own press: a second key lends the first nothing. An Enter's click comes with it or never; Space acts at its lift */
     let enter: Key | null = null, space: Key | null = null, parted: Parted = { by: 0, held: new Set() }
-    /* how many presses had gone down as his last key did, whatever key (`strayOf`) */
-    let keyed = -1
+    const gaps = watchGaps()
     /* HIS OWN SCROLL: a finger the browser took, a mouse on a scroll bar, and for a moment after each (`hand`) */
     let finger = false, bar = false
     const more = () => { hand.current = performance.now() + OWN_MS }
@@ -262,17 +299,14 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       bar = e.pointerType === 'mouse' && on instanceof Element && (on === document.documentElement || on.matches('.appr-scroll'))
       lookNow()
       const press = pressOf(e), at = start(e)
-      /* (asked as it lands, on the way down, so before anything hears it and closes: the earlier presses that went down in something outside this page, still standing, that this
-         one did not go down in. A few comparisons over at most 16 presses, at a press alone) */
-      const here = new Set(press?.path), beside = press ? pressesBefore(press).filter(q => q.path.some(n => n.isConnected && !el!.contains(n) && !here.has(n))) : []
-      if (press) landed.set(press, { refused: !!at?.refused, question: at?.button.matches('.appr-all') ? at.what : '', parted, beside })
+      if (press) landed.set(press, { refused: !!at?.refused, question: at?.button.matches('.appr-all') ? at.what : '', parted })
       if (press && at?.refused) stop(e)
     }
     function onKey(e: KeyboardEvent) {
       bar = false
       if (SCROLL_KEYS.has(e.key)) more()
       if (e.key === 'Escape' && !e.repeat) forgetNow()
-      if (!e.repeat) { keyed = pressCount(); enter = null; if (PARTS.has(e.key)) parted = { by: pressCount(), held: new Set(pressesOwed().filter(p => p.up === null)) } }
+      if (!e.repeat) { enter = null; if (PARTS.has(e.key)) parted = { by: pressCount(), held: new Set(pressesOwed().filter(p => p.up === null)) } }
       if (e.key !== 'Enter' && e.key !== ' ') return
       lookNow()
       const was = e.key === ' ' ? space : enter
@@ -312,9 +346,26 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       const refused = !!(key ?? landing)?.refused || (!!p && !!(key ?? asked) && asked !== p.what) || elsewhere
       const on = e.target instanceof Element ? e.target.closest(ROW) ?? e.target.closest('.appr-all.armed') : null
       const second = !!press && (isFinger(press) || e.detail >= 2)
-      if (press && second && on && el!.contains(on) && secondOf(press, on, landing?.parted)) { ignore(e); return stop(e) }
-      /* (one that met no button, gone down on this page and its click given to it: `strayOf`) */
-      if (!p) { if (refused || (press && second && landing && press.path.includes(el!) && e.target instanceof Node && el!.contains(e.target) && strayOf(press, landing, keyed))) ignore(e); return }
+      const repeat = press && second && on && el!.contains(on) && secondOf(press, on, landing?.parted, gaps)
+      const here = press && landing && press.path.includes(el!)
+      const background = here && press.path[0]?.matches(bare)
+      const reject = () => {
+        /* A refusal takes back no close that has already happened. */
+        if (here) gaps.misses.set(press, null)
+        else ignore(e)
+        stop(e)
+      }
+      if (repeat) return reject()
+      if (!p) {
+        if (here && e.target instanceof Element && el!.contains(e.target) && e.target.matches(bare)) {
+          /* A decision button may have gone between down and click. A press that slid off a live
+             button, or came back to one still standing, keeps the ordinary spot rule. */
+          const vanished = began?.matches('.appr-ok, .appr-no') && !began.isConnected
+          const stood = background && pressesJustDone(press, GUARD).some(q => !gaps.misses.has(q) && q.path[0]?.closest('button')?.isConnected && atSpot(press, q))
+          if (refused || vanished || (background && !stood)) gaps.misses.set(press, !refused && on && press.path.includes(on) ? on : null)
+        }
+        return
+      }
       clickMade.current = p.day
       pressedAt.current = p.at
       const prev = last.current
@@ -322,11 +373,11 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
         Math.hypot(e.clientX - prev.x, e.clientY - prev.y) <= 32
       // Keep the whole click sequence from confirming, even past the arming guard.
       if (double && p.button.matches('.appr-all')) {
-        remember(e); ignore(e)
-        return stop(e)
+        remember(e)
+        return reject()
       }
       if (p.refused || refused ||
-          (double && (p.button.closest(ROW) ? !prev.quick : p.button.matches('.appr-undo')))) { ignore(e); stop(e) }
+          (double && (p.button.closest(ROW) ? !prev.quick : p.button.matches('.appr-undo')))) reject()
     }
     const resized = () => lookNow()
     const heard: [string, (e: never) => void][] = [['pointerdown', down], ['click', click], ['scroll', scroll], ['wheel', more],
@@ -334,6 +385,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     for (const [type, fn] of heard) window.addEventListener(type, fn as EventListener, { capture: true, passive: type === 'scroll' || type === 'wheel' || type.startsWith('touch') })
     window.addEventListener('keydown', onKey, true)
     return () => {
+      gaps.stop()
       window.removeEventListener('keydown', onKey, true)
       for (const [type, fn] of heard) window.removeEventListener(type, fn as EventListener, true)
       whose.current = { own: false, page: null }

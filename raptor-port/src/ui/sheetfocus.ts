@@ -280,6 +280,8 @@ type EscEntry = EscMore & { at: number; box: () => HTMLElement | null; close: ()
 const escs: EscEntry[] = []                       // oldest first, by `at`
 const watchers = new Set<() => void>()
 const moved = (): void => { drawOrder(escs); for (const w of [...watchers]) w() }
+/** Each departure changes the count before anything can rejoin, even in the same click. */
+export const escCount = (): number => escs.length
 /** told whenever the order changes: a thing opened, closed or brought forward */
 export const subscribeEscOrder = (fn: () => void): (() => void) => { watchers.add(fn); return () => { watchers.delete(fn) } }
 /* CAN IT BE SEEN NOW? The one answer, asked by this list, by what holds Tab, and by the tests' checker. A page that hides a part of itself by its
