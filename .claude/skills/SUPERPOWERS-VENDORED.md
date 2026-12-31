@@ -137,7 +137,8 @@ did not.
     - `using-git-worktrees` Step 3, `subagent-driven-development/SKILL.md` (machine rules) and its `implementer-prompt.md`, and
       `dispatching-parallel-agents` (machine resources): of the unit test files it touched a helper runs a single short one on his PC;
       several, or a slow one, go as one send to GitHub, by the exact line in its order, or to its host's list where it cannot push; the full suite is GitHub's run,
-      and his PC refuses it without a true reason.
+      and his PC refuses it without a true reason. `re-review-prompt.md` (the final reader's hand-back) and the dispatching guide's
+      worked brief say the same.
     - `systematic-debugging/find-polluter.sh` keeps a slow test on his PC (`PC_ONE_FILE=private`) and stops, in the PC's own
       words and with its code, at a test the PC did not run, never calling it clean.
 

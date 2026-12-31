@@ -363,6 +363,8 @@ function needAt(w, p, cwd, warn, seen) {
   if (t === 'npx') { let k = p + 1; while (k < w.length && w[k].startsWith('-')) { if (/^(-p|--package|--prefix|-C|-w|--workspace|--cache|--userconfig)$/.test(w[k])) k++; k++; } return needAt(w, k, cwd, warn, seen); }
   if (t === 'vitest') {
     const sub = w[p + 1];
+    // `vitest list` runs no test: its own setup says what to ask for
+    if (sub === 'list') { seen.byVitest = true; return 'free'; }
     return unitNeed(files(w, sub === 'run' ? p + 2 : p + 1));
   }
   if (t === 'playwright') return w[p + 1] === 'test' ? browserNeed(w.slice(p+2)) : null;
@@ -459,6 +461,8 @@ function launcherFor(top) {
 const OWN_SETTINGS = /^(?:--(?:no-config|config|root|workspaces?|global-?setup)|-c|-r|-w)(?:=|$)/i
 /* Typed before it, or in a step before this one. A shell variable merely named ci reaches no program. */
 const hasCI = step => 'CI' in step.set || 'env:ci' in step.set
+/* The way the refusal gives, where the chat's own shell has it set: taken out in the command itself. */
+const CI_OUT = /(?:^|[\s;&|(])(?:env\s+(?:-\S+\s+)*?(?:-u\s*|--unset=)CI(?=\s)|unset\s+(?:-v\s+)?CI(?![\w]))|\b(?:Remove-Item|ri|del|rm)\s+(?:-Path\s+)?Env:[\\/]?CI(?![\w])/
 function hidesItself(step, build) {
   if (hasCI(step)) return true
   // What follows a build's `--` is the build's own; an option's value is not an option.
@@ -529,7 +533,7 @@ function lockVerdict(step, deps, typed, warn, waits) {
     need = 'held'
   }
   const { live, member, inside } = membership(deps.lock, step.member)
-  const hidden = need === 'free' && (hidesItself(step, seen.build) || !!deps.ci?.())
+  const hidden = need === 'free' && (hidesItself(step, seen.build) || !!deps.ci?.() && !CI_OUT.test(typed.cmd))
   // A counted command rechecks before starting. Never send it back to
   // wait for an owner we could not read.
   // Nor let one through that nobody would count: it may be the whole suite.

@@ -273,7 +273,7 @@ lands on the short form, which names the section here. The rulings behind each l
   and probes need the PC to themselves. The full set runs on GitHub with the pull request.
   **Several unit test files, or one slow one, saved or not** ([TESTS-SEND], D4851): the files that test one version go as one
   send, grouped before you start, never one by one; if the sender says to split them, as it says. A file of a minute or more by GitHub's own times
-  (`src/testing/unit-times.ts`) goes the same way, alone too: the PC refuses it and prints the line. Two or more files named in full in one command it refuses
+  (`src/testing/unit-times.ts`) goes the same way, alone too: the PC refuses it and prints the line. Two or more files named in full in one test run it refuses
   wherever they are typed, with no ready line (D4853): write the send yourself. In the background:
   `node "<this checkout>/raptor-port/scripts/ci/tests-send.mjs" --chat <n> --files "<src/a.test.ts src/b.test.tsx>"`.
   Change nothing until it prints `SNAPSHOT TAKEN`. It sends this checkout as it is on disk, unsaved work too, on a spare
@@ -287,7 +287,7 @@ lands on the short form, which names the section here. The rulings behind each l
   output: look before you send, for it goes at once. If anything in it must stay private, send nothing: run the files one at a
   time on the PC, a slow one by the way back, below, with `private`. `--dry-run` lists the unsaved work and sends
   nothing; what is committed here and not yet on `main` goes too, unlisted: `git diff --stat origin/main...HEAD` shows it (a helper's copy
-  shows everything). Read the last line, which ends with `Whose code:` and a folder (D4853: is it the one you mean?): `PASSED` (exit 0), `FAILED` (3, each test named),
+  shows everything). Read the last line, which, once the code was taken, ends with `Whose code:` and a folder (D4853: is it the one you mean?): `PASSED` (exit 0), `FAILED` (3, each test named),
   `WRONG COMMAND` (2, nothing sent) or `NO RESULT` (4). Exit 1, or no such line, is also no result. No result is neither
   a pass nor a failed test: send again, or run the files one at a time on the PC, a slow one by the way back, below. A before-and-after proof is two sends: the first must say `FAILED`
   and name the test you mean, the second `PASSED`
@@ -300,8 +300,8 @@ lands on the short form, which names the section here. The rulings behind each l
   cannot push. The host writes this whole line into the helper's order, all but the files filled in (D4853): `node "<the chat's checkout>/raptor-port/scripts/ci/tests-send.mjs" --chat <n> --copy "<the copy>" --commit
   <the whole number of the commit it was made from> --files "…"`. In a copy made by the recipe (`codex-guide.md`) vitest prints this
   line, all but the chat's number, once its packages are in (several files named in full: with the launcher in front, below); without them fill it in yourself: the send needs none there. Typed in a copy with no `--copy`, or with another folder's, the sender
-  refuses. **It sees only the folder the command stands in, and a Claude helper's shell starts every command in its chat's folder:** there a line without `--copy` tests the chat's code and says `PASSED`. So use the line in your order, open the
-  command with `cd "<the copy>" &&`, and read `Whose code:`. **A helper in a worktree of this git** uses that worktree's own `tests-send.mjs`, with no `--copy` and no `--commit`: the chat's sender would take its own folder, or refuse. The commit must be on GitHub already. Only code under `src/` and `scripts/` is taken from the copy, new files
+  refuses. **It sees only the folder the command stands in, and a Claude helper's shell starts every command in its chat's folder:** there a line without `--copy` tests the chat's code and says `PASSED`. So use the line in your order
+  whole, and read `Whose code:`. A copy's commit must be on GitHub already. Only code under `src/` and `scripts/` is taken from the copy, new files
   too. A reader's own files never go, stop nothing and are named as left out: at the copy's top a patch (`.diff`, `.patch`), a note (`.md`), `report.txt` or
   `….report.txt`, and what git does not leave out in a new folder `probe/` there (output as `.txt`: a `.log` is left out). **Anything else that differs from the commit stops the send by its name**, left-out pictures and notes aside
   (but not the few documents a test reads, `engine-rules.md` among them): another stray file or folder (move it into `probe/`), a changed walk script (GitHub's machine has only four of them), any `.env…`, and any file
@@ -309,13 +309,15 @@ lands on the short form, which names the section here. The rulings behind each l
   from the copy on the PC. What an install, a build or a test run makes stops nothing. Every changed file is named, and the difference printed or, if long, the command that shows it. All of it stays public: a new
   test holds no finding, ruling or name. A report that names unsent tests is unsigned until the same reader has read the
   answers (Astra is woken by the command in `codex-guide.md` §When you build, step 3).
+  **A helper in a worktree of this git** is no copy: it uses that worktree's own `tests-send.mjs`, with no `--copy` and no `--commit`, its unsaved and unpushed work included; the chat's sender would take the chat's folder, or refuse.
+  **A send takes the whole folder,** another helper's half-done work in it too: helpers that share one folder send nothing and list their files; the host sends once all have stopped.
   **The way back to the PC for one slow file**, as a light job, never the whole PC: `PC_ONE_FILE=no-result npx vitest run <file>`; in
   PowerShell, `cmd /c "set PC_ONE_FILE=no-result&& npx vitest run <file>"`. Use it only after `NO RESULT`, or where GitHub cannot be
   given the version. With a true reason put `private`, `windows` or `timing` in its place. The summary he reads counts each.
 - **The PC's one door (D4430).** `PC DOOR — NOT RUN HERE` means nothing ran and GitHub can do it, even with the PC
   free. Several test files named in full are refused however they are typed, in a folder GitHub cannot take too, in words alone, for the guard cannot know whose code they are (D4853): write the send as above. Unsure of the line? Type it plainly in the tests' own `raptor-port/`
   (`npx vitest run <files>`, no other settings) with `gatelock.mjs exec` in front and no reason: vitest, which knows the files, prints it, or, where GitHub cannot take them, runs them here with the PC to itself. In any
-  other form or folder the launcher refuses them without a true reason. Names in part, a folder or `--changed` are counted only in
+  other form or folder the launcher refuses them without a true reason. One file, names in part, a folder or `--changed` are counted only in
   `raptor-port/` itself: type them there. The chosen-tests sender never takes a break list's own runs. Otherwise follow the way it prints: the send line for several unit test files or a slow one; for the full suite, all browser tests,
   the gate set, Tracker smoke, speed check, adapted probes or the document self-test, push and read the pull request's
   full run (a draft's quick check does not hold them: mark it ready, D4701); for a break-test list naming several test files, GitHub's break job (`breaks.yml`).
@@ -329,7 +331,7 @@ lands on the short form, which names the section here. The rulings behind each l
   as a plain command from this checkout's `raptor-port/` (no pipe, `&&`, quote, `cd` or setting in front, no `--config` or
   folder option) runs as a light job, without the lock. With a reason, or written any other way, it takes the whole PC. A script file that runs several `node --test` files at
   once, or one by one through a variable, needs `exec`. A folder GitHub cannot take (no commit shared with `origin/main`, and no
-  settings that name its chat's checkout) and a cloud machine are not sent away.
+  settings that name its chat's checkout) and a cloud machine are not sent away, but in that folder several files named in full need the launcher in front, as above.
   A sandbox that cannot push or take the lock runs a single short unit test file here; several on one version, a slow one or a
   heavy check it names in its report for the host.
 - **Every wait for the PC ends at 5 minutes (D4430).** Start whatever may wait in the background. A light job in the

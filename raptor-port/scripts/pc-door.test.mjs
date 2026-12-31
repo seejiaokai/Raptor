@@ -1212,6 +1212,8 @@ test('D4853 the launcher lets the plain form go on where the test program asks f
   for (const c of [`npx vitest run ${QUICK}`, 'npx vitest run ui/a ui/b', `node --test scripts/a.test.mjs scripts/b.test.mjs`, `git add ${PAIR}`, `npx vitest run ${QUICK} && npx vitest run ${QUICK}`, `git grep -F "npx vitest run ${PAIR}" -- x`, `echo "npx vitest run ${PAIR}"`,
     // a reader's own tests, outside the project's: GitHub cannot take them
     'npx vitest run --config D:/x/v.ts D:/x/a.test.ts D:/x/b.test.ts', 'npx vitest run --config probe/v.ts probe/a.test.ts probe/b.test.ts', 'npx vitest run "$S/a.test.ts" "$S/b.test.ts"']) assert.equal(severalNamed([c]), null, c)
+  for (const c of ['npx vitest list src/ui/a.test.ts src/ui/b.test.ts', 'npx vitest run src/ui/a.test.ts:12 ./src/ui/a.test.ts:21']) assert.equal(severalNamed([c]), null, c)
+  assert.match(door('unit files', { typed: true, files: ['src/ui/a.test.ts:12', 'src/ui/b.test.ts'] }).text, /whole files run/)
   assert.deepEqual(severalNamed(['npx vitest run ui/a.test.ts ./src/ui/b.test.ts D:/x/c.test.ts']), ['ui/a.test.ts', './src/ui/b.test.ts'])
   assert.equal(severalNamed(['git', 'grep', '-F', `npx vitest run ${PAIR}`]), null); for (const c of [['bash', '-c', `npx vitest run ${PAIR}`], ['cmd', '/c', 'npx', 'vitest', 'run', ...PAIR.split(' ')], ['npx', 'vitest@latest', 'run', ...PAIR.split(' '), '--mode', 'test']]) assert.deepEqual(severalNamed(c), PAIR.split(' '), c.join(' '))
   const { lock } = pcWorld(t), out = join(base, 'ran'); fs.writeFileSync(join(old, 'vitest.mjs'), `import { writeFileSync } from 'node:fs'; writeFileSync(${JSON.stringify(out)}, 'x')\n`)

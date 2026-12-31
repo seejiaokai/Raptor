@@ -231,8 +231,8 @@ and fix-round diffs need it.
   one send to GitHub, grouped before they start (`raptor-port/docs/shipping-steps.md`
   §The checks, D4851; browser and Node tests by their own rules there). The order
   gives the exact send line, all but the files filled in (D4853; for a worktree,
-  that worktree's own sender); a helper that cannot push lists the files
-  for its host. They never re-run a suite they already
+  that worktree's own sender); a helper that cannot push, or shares its
+  folder with another that writes, lists the files for its host. They never re-run a suite they already
   started. An agent cannot see another's intent, only its side effects.
 - **Report file:** name the implementer's report file after the brief
   (brief `…/task-N-brief.md` → report `…/task-N-report.md`) and put it in

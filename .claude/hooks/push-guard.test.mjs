@@ -1503,7 +1503,9 @@ test('D4853 the launcher with a true reason takes them, and with none it is let 
 })
 test('D4853 one whole name, and names in part, a folder or --changed, pass from any folder as before', t => {
   const w = checkouts(t), wrong = []
-  for (const from of [w.port, w.old, w.port + '/src', w.top]) for (const T of ['npx vitest run src/ui/a.test.ts', BOTH_PART, 'npx vitest run src/ui --project raptor', 'npx vitest run --changed', 'npx --offline vitest run ui/a ui/b', 'npx vitest run src/ui/a.test.ts ui/b', 'npx vitest run src/ui/a.test.ts --exclude src/ui/b.test.ts', 'npx vitest run src/ui/a.test.ts src/ui/a.test.ts:12']) for (const tool of ['Bash', 'PowerShell']) {
+  for (const from of [w.port, w.old, w.port + '/src', w.top]) for (const T of ['npx vitest run src/ui/a.test.ts', BOTH_PART, 'npx vitest run src/ui --project raptor', 'npx vitest run --changed', 'npx --offline vitest run ui/a ui/b', 'npx vitest run src/ui/a.test.ts ui/b', 'npx vitest run src/ui/a.test.ts --exclude src/ui/b.test.ts', 'npx vitest run src/ui/a.test.ts src/ui/a.test.ts:12', 'npx vitest run src/ui/a.test.ts:12 ./src/ui/a.test.ts:21',
+    // it runs nothing: vitest's own setup says what to ask for
+    'npx vitest list src/ui/a.test.ts src/ui/b.test.ts', 'npx vitest list --filesOnly src/ui/a.test.ts src/ui/b.test.ts']) for (const tool of ['Bash', 'PowerShell']) {
     const text = w.ask(T, tool, from); if (text !== 'let through') wrong.push([T, tool, from, text.slice(0, 160)])
   }
   assert.deepEqual(wrong, [])
@@ -1516,6 +1518,9 @@ test('round 4: CI is seen by any spelling cmd takes, and where the chat\'s own s
   assert.equal(ask(`$ci = 'x'; ${BOTH_PART}`, 'PowerShell', port), 'let through', 'a variable of that name reaches no program')
   const inherited = c => verdict({ tool_name: 'Bash', cwd: port, tool_input: { command: c, run_in_background: true } }, { ...deps, ci: () => true })?.refuse ?? 'let through'
   assert.match(inherited(BOTH_PART), /would not be counted/); assert.equal(inherited('npx vitest run src/ui/a.test.ts'), 'let through', 'one file is a small job'); assert.match(inherited(BOTH_WHOLE), SEVERAL)
+  for (const c of [`env -u CI ${BOTH_PART}`, `unset CI; ${BOTH_PART}`, `unset CI && ${BOTH_PART}`]) assert.equal(inherited(c), 'let through', c)
+  for (const c of [`env -u OTHER ${BOTH_PART}`, `unset CI_X; ${BOTH_PART}`, `echo CI; ${BOTH_PART}`]) assert.match(inherited(c), /would not be counted/, c)
+  assert.equal(verdict({ tool_name: 'PowerShell', cwd: port, tool_input: { command: `Remove-Item Env:CI; ${BOTH_PART}`, run_in_background: true } }, { ...deps, ci: () => true }), null)
   const was = { ...process.env }
   try {
     for (const k of ['CI', 'GITHUB_ACTIONS', 'CLAUDE_CODE_REMOTE']) delete process.env[k]

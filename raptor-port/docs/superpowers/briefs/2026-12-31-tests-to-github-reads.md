@@ -103,3 +103,16 @@ helper's shell starts every command in its chat's folder**, so the check sees it
 cannot push hands grouped or slow files to its host and signs after reading the answers; (6) `file-map.md`, the `pc-door.mjs` row: `exec` reads `asksItself` and `severalNamed` too.
 **Found by the whole runs after it:** the one count took in test files that are nobody's project (a reader's own, elsewhere, with its own settings), which GitHub cannot take, and refused them with words that led nowhere. It counts the project's own only,
 named from `src/` or from a folder in it; the others are held to what stood before (`push-guard` "read 2.1" and `pc-door` "exec with CI set…" stood red and are green, unchanged).
+
+# Round 6, the mends of round 5 (copies at `72f533e4fc`; orders and reports: `D:/raptor-work/682/read6/`; the two Opus readers reported by message)
+
+Three Astras and two Opus, as before. No test weakened without a ruling; no rule of the guides dropped.
+- **THE GUARD, several whole names typed in forms it does not read** (Astra 1's A, the Opus's C and D; proved by the host on this build and on `main`'s guard: the same ones pass both): names in a variable or an array, joined by commas (PowerShell), in braces, fed by
+  `xargs`, bare or `./`, `../` names typed inside `src/`, `npx -c "…"`, `yarn`, inside `$( … )` for the launcher. Not the folder misread again, but the same outcome; not mended: put to him. Counted (`forms4.mjs`, 3 days, 1,808 commands that ran vitest, this job's own trials
+  left out): several whole names typed in one of these forms, none.
+- **THE SENDER, two faults back beside their mends** (D4871, step 2: [FAILED-FIX-TRIAL] number 9; a fresh Fable, order `D:/raptor-work/682/fable3.brief.md`): *whose folder* (a copy's own sender with another `--copy`; git's given settings thrown away by the snapshot; a way back printed where git
+  did not answer; and `raptor.host` typed for a worktree stops every chat's own send) and *a file with a second name* got between the look and the add. With them: a failing clean-up takes the answer. Tests "round 6: …", six, seen failing first; built after its design.
+- **Mended by the host, each with a test seen failing first:** `vitest list` refused as a run; one file in two spellings counted as two; CI taken out in the command itself still refused; the refusal says a line number is not sent, and that GitHub may need more than one send.
+- **The guides, mended:** the worktree sentence stood where it took the next one's meaning; a folder GitHub cannot take; one whole name uncounted elsewhere too; what the sender's check does not see; a result without `Whose code:`; every reader's order has the line, marked for the host where it
+  cannot push; **a send takes the whole folder, so helpers that share one list their files and the host sends.** §Walks and his PC to 6,700 from 6,900.
+- **Not taken:** a copy whose folder name holds a `$` (nobody makes one; the test program prints no line for it); two paths in other capitals of `raptor-port` (as on `main`; the forms above).

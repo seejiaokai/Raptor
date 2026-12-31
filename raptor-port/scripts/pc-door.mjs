@@ -420,13 +420,14 @@ export const say = {
     '\nIf it cannot run plainly, it needs the PC to itself. ' + say.again(facts),
   /* Several unit test files, known by their typed names alone (D4853). Words, with no folder and no name filled in: a line made here named the wrong
      folder's code three designs running. The exact line comes from the test program, which has the files. */
-  grouped: facts => [`PC DOOR — NOT RUN HERE (D4430, D4853): several unit test files go to GitHub as one send, wherever they are typed. Only words were read, so nobody here can say whose code they are, and no line is given.`,
+  grouped: facts => [`PC DOOR — NOT RUN HERE (D4430, D4853): several unit test files go to GitHub as one send (or the few the sender says they need), wherever they are typed. Only words were read, so nobody here can say whose code they are, and no line is given.`,
     'Send them, in the background: node, then raptor-port/scripts/ci/tests-send.mjs of your chat\'s own checkout, by its full address, then --chat <its number> --files "<the names, from src/>". ' +
       'A helper in a copy of its own uses the line in its order, with --copy "<the copy>" --commit <the commit it was made from>: without them your chat\'s code is tested, not yours, unless the send is typed in the copy, where it is refused. ' +
       'A helper in a worktree of this git uses that worktree\'s own tests-send.mjs, with neither. The last line of a send says whose code it was.',
     'Not sure of the line? In the raptor-port the tests are in, by its full address, start them behind the launcher with no reason ' +
       `(${say.front(facts)} npx vitest run <the files>): the test program knows the files and prints the exact line, or, where GitHub cannot take them, runs them with the PC to itself.`,
-    'What is sent stays public. If anything in it must stay private, run one file at a time here instead, a slow one with PC_ONE_FILE=private set.' + (facts.filtered ? ' A test-name filter is not sent: the whole files run.' : ''),
+    'What is sent stays public. If anything in it must stay private, run one file at a time here instead, a slow one with PC_ONE_FILE=private set.' + (facts.filtered ? ' A test-name filter is not sent: the whole files run.' : '') +
+      (facts.files?.some(f => /:\d+$/.test(f)) ? ' A line number is not sent: take it out of the name, and the whole files run.' : ''),
     'Cannot push from here? List them in your report for the host. After NO RESULT, run them one at a time here (each is a small job, a slow one with PC_ONE_FILE=no-result set).',
     ...facts.warning ? [facts.warning] : [], say.again(facts, TYPED)].join('\n'),
   refused(kind, route, facts) {
@@ -499,13 +500,18 @@ export function loadsBooking(dir) {
       !readdirSync(dir).some(f => /^vitest\.(?:config|workspace|projects)\.\w+$/i.test(f))
   } catch { return false }
 }
-/** Of these words, the project's own unit test files named whole: the one count the guard and the launcher go by (D4853). One named twice, or by a line
- *  of it, is one; a pattern the shell fills in is none. Named from src/, or from a folder that stands in it (`ui/x.test.ts`, typed in src). A file of
+/** Of these words, the project's own unit test files named whole: the one count the guard and the launcher go by (D4853). One named twice, by a line
+ *  of it or in another spelling, is one, given back as it was typed; a pattern the shell fills in is none. Named from src/, or from a folder that stands in it (`ui/x.test.ts`, typed in src). A file of
  *  nobody's project, a reader's own test elsewhere, GitHub cannot take: it is not counted here, and is held to what stood before. */
-export const wholeNames = words => [...new Set(words.map(f => String(f).replace(/(?<=[jt]sx?)(?::\d+)+$/, '')))].filter(f => {
-  const n = sendName(f), top = /^([\w@-][\w.@-]*)\//.exec(n)?.[1]
-  return TEST_FILE.test(n) || !!top && top !== 'src' && TEST_FILE.test('src/' + n) && existsSync(join(PORT, 'src', top))
-})
+export function wholeNames(words) {
+  const own = new Map()
+  for (const f of words) {
+    const n = sendName(String(f).replace(/(?<=[jt]sx?)(?::\d+)+$/, '')), top = /^([\w@-][\w.@-]*)\//.exec(n)?.[1]
+    const name = TEST_FILE.test(n) ? n : top && top !== 'src' && TEST_FILE.test('src/' + n) && existsSync(join(PORT, 'src', top)) ? 'src/' + n : null
+    if (name && !own.has(name)) own.set(name, String(f))
+  }
+  return [...own.values()]
+}
 /** The unit test files named whole in one step of a command given to exec, where there are several; else null. Read only where the step starts the test
  *  program, or hands a shell a command that does: a search for such words is a search. */
 export function severalNamed(parts, depth = 0) {
@@ -513,7 +519,7 @@ export function severalNamed(parts, depth = 0) {
   for (const { w } of parts.length > 1 ? [{ w: parts }] : parse(String(parts[0] ?? ''))) {
     const p = Math.max(0, commandIndex(w)), starts = tool(w[p])
     if (!/^(?:npx|p?npm|node|vitest(?:@.*)?|env|timeout|bash|sh|zsh|cmd|pwsh|powershell)$/.test(starts)) continue
-    const at = w.findIndex((x, i) => i >= p && /^(?:vitest(?:\.mjs)?(?:@.*)?|test|t)$/.test(tool(x))), names = at < 0 ? [] : wholeNames(files(w, at + 1))
+    const at = w.findIndex((x, i) => i >= p && /^(?:vitest(?:\.mjs)?(?:@.*)?|test|t)$/.test(tool(x))), names = at < 0 || w[at + 1] === 'list' ? [] : wholeNames(files(w, at + 1))   // `vitest list` runs none
     if (names.length > 1) return names
     const deeper = depth < 3 && w.some(x => /^(?:bash|sh|zsh|cmd|pwsh|powershell)$/.test(tool(x))) && w.slice(p + 1).filter(x => /\s/.test(x)).map(x => severalNamed([x], depth + 1)).find(Boolean)
     if (deeper) return deeper
