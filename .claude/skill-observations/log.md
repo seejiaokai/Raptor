@@ -3614,3 +3614,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** A design passed two rounds of hard checking for lost data. Its trial put an approved line of words in the closing report where the drawing had it in the question, and dropped the capitals every drawing shows. The checkers' orders spoke of data, so neither was asked to look. Opening the drawings beside the trial, while writing the plan, showed both in minutes.
 **Suggested improvement:** Before a plan is written from a design that touches a screen, open each approved drawing beside the design and list every difference with a decision, as the plan's own table.
 **Principle:** A design checked for one danger is unchecked for the others. Hold it against each approved source before building from it.
+
+### Observation 1677: A chat that waits on a plan's reads fills itself with the build it cannot start
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** Chat 704, hosting the two blind reads of a high-risk build plan
+**Skill:** executing-plans
+**Type:** open-source
+**Phase/Area:** before the first task
+
+**Issue:** While two readers worked, the host read the whole trial change and the code to be changed, to be ready to build. That, and the rules pages those files bring with them, took the chat from 27% to 67% full. The mending and records then took it past 80%, so the build went to a fresh chat, which must read it all again.
+**Suggested improvement:** While a plan is being read by others, open only what judging the finds needs. Read the code to be changed in the chat that will build, after the plan is cleared.
+**Principle:** Preparing for a step costs the same whether or not you take it. Load a step's material when the step is certain to be yours.
