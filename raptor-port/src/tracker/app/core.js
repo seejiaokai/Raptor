@@ -7444,6 +7444,8 @@ export async function collectStudents() {
   for (const cE of COURSES) {
     const c = cE.id;   /* export keys byCourse by the course id since 1B-i */
     const { block } = await readCourseBlock(c, false);
+    /* each student goes out under his callsign of now; one whose person the app does not hold, under the name he came with */
+    for (const b of Object.values(block.bySyllabus)) for (const e of b.roster) if (isEntry(e)) e.name = labelOf(e);
     /* a course the migration could not finish (a write that did not land)
        still exports whole: converted on the fly, its old links folded in */
     if (await sGet(kIdMig(c))) { byCourse[c] = block; continue; }
@@ -7649,7 +7651,8 @@ function reconcileStudentsSyllabi(students, version) {
 async function courseHasRecords(c) {
   try { return ((await storage.list('v3:' + c + ':')).keys || []).length > 0; } catch (_) { return true; }
 }
-/* People only. Never writes a syllabus or layout key. */
+const STUDENTS_NOT_IN = 'The students could not be brought in.';
+/* People only. Never writes a syllabus or layout key. `omitted`: each deleted man left out, [course, person, callsign]. */
 export async function applyStudents(students, links, version, ticket) {
   /* GUARDRAIL FIRST (§19): refuse a pre-v3 / unresolved student block outright,
      before any write; reconcile+remap syllabus ids for a valid v3 block. The
@@ -7680,150 +7683,64 @@ export async function applyStudents(students, links, version, ticket) {
     for (const e of ((b && b.roster) || [])) if (isEntry(e) && !goneHere.has(e.pid)) delete e.goneKept;
   const courseEntries = students.courses || [];       /* {id,name}[] */
   const courses = courseEntries.map(e => e.id);        /* course IDS to write */
-  const cName = id => { const e = courseEntries.find(x => x.id === id); return (e && e.name) || courseName(id) || id; };
-  /* REFUSE A FILE THAT NAMES TWO DIFFERENT PEOPLE UNDER ONE CALLSIGN (bug-check,
-     11 Sep 26 — Astra/Fable). applyStudents writes course-by-course; a clash
-     caught mid-loop would leave earlier courses written and the list unmerged,
-     and the old code silently DROPPED the store's student (name guard below),
-     orphaning their marks. So check EVERY course first — against the enrolments
-     already here (reconcileIds) AND the legacy names still carried under a link
-     (a course not yet id-converted) — and throw before anything is written. The
-     message reads like the conflict ids.js/fileFormat.js already hand the user;
-     importClick catches it and nothing is touched. This also hoists the
-     upgradeCourseBlock validation ahead of the first write, so a bad file
-     (empty name, etc.) no longer half-imports either. */
-  for (const c of courses) {
-    const pcs = (students.byCourse || {})[c] || {};
-    const pUp = upgradeCourseBlock({ plan: pcs.plan, lulls: pcs.lulls, pace: pcs.pace, bySyllabus: pcs.bySyllabus }, (links || {})[c] || null).block;
-    const pExisting = [], pSyls = await storeSylIds(c);
-    // eslint-disable-next-line react-doctor/async-await-in-loop -- Import's check of the students already here (D464), kept in one fixed pass beside the writes that follow; the storage under it is synchronous, so reading together would gain nothing
-    for (const n of pSyls) for (const e of sParse(await sGet(kRosterFor(c, n)), [], 'array')) if (isEntry(e)) pExisting.push(e);
-    const { conflicts } = reconcileIds(pUp, pExisting);
-    /* a course still on its legacy bare-string roster carries its people as
-       names with a v3:links link; reconcileIds cannot see them (not entries),
-       so match the file's linked people against those names by hand. Read the
-       per-syllabus rosters AND the pre-syllabus FLAT roster (v3:<c>:roster) —
-       a course never opened since the roster split still holds its people only
-       there, with empty per-syllabus rosters, and missing it let a conflicting
-       import write straight over them (bug-check, 12 Sep 26 — Astra 2nd pass). */
-    const storeLinks = sParse(await sGet(kLinks), {}, 'object')[c] || null;
-    const legacyPid = Object.create(null);
-    if (storeLinks) {
-      const legRosters = [await sGet(kRoster(c))];
-      // eslint-disable-next-line react-doctor/async-await-in-loop -- Import's check of the students already here (D464), kept in one fixed pass beside the writes that follow; the storage under it is synchronous, so reading together would gain nothing
-      for (const n of pSyls) legRosters.push(await sGet(kRosterFor(c, n)));
-      for (const raw of legRosters) for (const e of sParse(raw, [], 'array'))
-        if (typeof e === 'string' && e && has(storeLinks, e) && typeof storeLinks[e] === 'string' && storeLinks[e]) legacyPid[e] = storeLinks[e];
-    }
-    const clash = new Set(conflicts.map(x => x.name));
-    for (const n in pUp.bySyllabus) for (const e of (pUp.bySyllabus[n].roster || []))
-      if (isEntry(e) && e.pid && has(legacyPid, e.name) && legacyPid[e.name] !== e.pid) clash.add(e.name);
-    /* say "no students" rather than "nothing changed": charts import first, on
-       the user's own per-chart yes, so a chart may already be in — but the whole
-       student import is refused here before it writes a thing (Astra 2nd pass). */
-    if (clash.size) throw new Error('The students could not be brought in: “' + [...clash][0] + '” names a different person than the one already on ' + cName(c) + '. Rename one of them, then import again — no students or marks have been changed.');
-  }
+  /* EVERY COURSE IS PREPARED FIRST, NOTHING WRITTEN; THEN ONE COMMAND WRITES THEM ALL (his D4900, 31 Dec 26 —
+     [TRK-NO-TYPED-STUDENT]). It was written a course at a time, so one refused half-way left some of the file in. */
+  await whenLoaded();   /* a reading still putting something right would be a change under the preparing */
+  const was = TRK_SIG, plans = [], omitted = [];
+  const fail = () => { throw new Error(STUDENTS_NOT_IN); };
   for (const c of courses) {
     const cs = (students.byCourse || {})[c] || {};
-    /* an older file is name-keyed and may carry a links block; the converter
-       lands both as entries with pids — the same path the store's own data took */
-    const up = upgradeCourseBlock({ plan: cs.plan, lulls: cs.lulls, pace: cs.pace, bySyllabus: cs.bySyllabus }, (links || {})[c] || null).block;
-    /* THE FILE'S STUDENTS ARE MATCHED TO THE ENROLMENTS ALREADY HERE (bug-check,
-       10 Sep 26 — ids.js reconcileIds says why): every roster the store holds
-       for the course, so a chart the file does not carry still counts. */
-    const existing = [];
-    // eslint-disable-next-line react-doctor/async-await-in-loop -- Import's check of the students already here (D464), kept in one fixed pass beside the writes that follow; the storage under it is synchronous, so reading together would gain nothing
-    for (const n of await storeSylIds(c)) for (const e of sParse(await sGet(kRosterFor(c, n)), [], 'array')) if (isEntry(e)) existing.push(e);
-    const { block } = reconcileIds(up, existing);
-    /* A DELETED MAN WHO HAD FINISHED IS PASSED BY (D981 — leaveRunningCourses): on a chart where his entry is marked, the
-       entry, his marks and his dates stay as they are, and so do his pace and lull periods, which are the course's. The
-       file gives him its label alone, one label a course. On any other chart he comes in as everyone does and is tested
-       as the import ends. */
+    /* a list of names alone says who nobody is: it stays in the backup (the accepted design, settlement 3) */
+    for (const b of Object.values(cs.bySyllabus || {})) if (((b && b.roster) || []).some(e => !isEntry(e))) fail();
+    const up = upgradeCourseBlock({ plan: cs.plan, lulls: cs.lulls, pace: cs.pace, bySyllabus: cs.bySyllabus }, null).block;
+    /* a course here whose old records are not converted yet: its students still stand under names */
+    // eslint-disable-next-line react-doctor/async-await-in-loop -- one course after another, each read whole before any is written (D464); the storage under it is synchronous, so reading together would gain nothing
+    if ([...COURSES, ...DELCOURSES].some(x => isCourseEntry(x) && x.id === c) && !(await sGet(kIdMig(c)))) fail();
+    const lists = new Map();
+    for (const n of await storeSylIds(c)) lists.set(n, await wholeList(c, n));
+    const existing = [...lists.values()].flat(), present = await courseHasRecords(c);
+    const { block: matched, conflicts } = reconcileIds(up, existing, !present);
+    if (conflicts.length) fail();
+    /* A MAN DELETED HERE is left out, unless the file was made after he had finished and stayed (its entry says so): a backup
+       from before his delete never adds him back (D4591). His marks, dates, pace and lull periods go with him, and he is named. */
+    for (const b of Object.values(matched.bySyllabus)) b.roster = b.roster.filter(e => {
+      if (!goneHere.has(e.pid) || e.goneKept === true) return true;
+      omitted.push([c, e.pid, labelOf(e)]); return false;
+    });
+    const block = FMT.listedOnly(matched);
+    /* A DELETED MAN WHO HAD FINISHED HERE (D981 — leaveRunningCourses): where his place is closed, his entry, marks and dates
+       stay as they are, and so do his pace and lull periods, which are the course's */
     for (const e of existing) if (e.goneKept) { delete block.pace[e.id]; delete block.lulls[e.id]; }
-    /* ADDED TO WHAT IS HERE, NOT WRITTEN OVER IT — the promise the Import
-       dialog makes. Writing the file's roster whole dropped every student
-       added to that chart since the export (their marks stayed in storage,
-       reachable by nothing). Anyone on the chart now whom the file does not
-       name keeps their place, after the file's people; a bare string (a course
-       whose conversion has not finished) rides along the same way and the
-       migration below converts it. The file's marks and dates are written per
-       student, so a student it does not carry keeps theirs untouched.
-       ONE LABEL PER ENROLMENT ACROSS THE COURSE (kept until Import goes by person): the name the file brings in goes onto
-       every chart, one kept here on a chart the file holds without him included (31 Dec 26: he kept his old name there,
-       and the next backup was refused for one student of two names), or findEnrolment would read two students. */
-    const label = Object.create(null);
-    for (const n in block.bySyllabus) for (const e of (block.bySyllabus[n].roster || [])) if (isEntry(e) && !has(label, e.id)) label[e.id] = e.name;
-    for (const n in block.bySyllabus) {
-      const b = block.bySyllabus[n], roster = b.roster || [];
-      const ids = new Set(roster.map(e => isEntry(e) ? e.id : e)), names = new Set(roster.map(e => isEntry(e) ? e.name : e));
-      for (const e of sParse(await sGet(kRosterFor(c, n)), [], 'array')) {
-        if (isEntry(e) && e.goneKept && ids.has(e.id)) {
-          const i = roster.findIndex(x => isEntry(x) && x.id === e.id);
-          roster[i] = { ...e, name: roster[i].name }; delete b.marks[e.id]; delete b.dates[e.id]; continue;
-        }
-        const nm = isEntry(e) && has(label, e.id) ? label[e.id] : e && e.name;
-        if (isEntry(e) ? (!ids.has(e.id) && !names.has(nm)) : (typeof e === 'string' && e && !names.has(e))) roster.push(isEntry(e) && e.name !== nm ? { ...e, name: nm } : e);
-      }
-      b.roster = roster;
+    /* ADDED TO WHAT IS HERE, NOT WRITTEN OVER IT, the promise Import's question makes: everyone on a chart now keeps his entry
+       and his place, in the order here, whether the file lists him or not; its newcomers come last. */
+    for (const [n, b] of Object.entries(block.bySyllabus)) {
+      if (!b.roster.length) { delete block.bySyllabus[n]; continue; }
+      const now = lists.get(n) || [], on = new Set(now.map(e => e.id));
+      for (const e of now) if (e.goneKept) { delete b.marks[e.id]; delete b.dates[e.id]; }
+      b.roster = [...now, ...b.roster.filter(e => !on.has(e.id))];
     }
     /* A COURSE ALREADY HERE takes from the file's plan its chart alone: the plan's own pace, end dates and lulls are what a
        student with none of his own reads, so they would reach students the file never names (D132) */
-    if (await courseHasRecords(c)) block.plan = block.plan && block.plan.sylId ? { ...sParse(await sGet(kPlan(c)), {}, 'object'), sylId: block.plan.sylId } : {};
-    /* a course new here is born converted, as + Add course's is: there is no older record of it to convert */
-    const fresh = ![...COURSES, ...DELCOURSES].some(x => isCourseEntry(x) && x.id === c) && !(await sGet(kRoster(c)));
-    await importWrite(ticket, () => { writeCourseBlock(c, block); if (fresh) { sSet(kRosterMig(c), '1'); sSet(kIdMig(c), '1'); } });
-    /* the chart the file's course is on is the one the person bringing it in now sees there: the course's plan takes the
-       file's chart, and so does HIS OWN place on that course (D376) — no one else's ([DB-READINESS] group A, phase 5b:
-       his chart is no longer the course's plan, so the reload below would otherwise keep him where he was) */
-    if (whoamiId() && block.plan && block.plan.sylId && sylSource(block.plan.sylId)) prefSet(placePick('lastSyl:' + c), block.plan.sylId);
-    /* …and onto every chart the file did NOT write */
-    for (const n of await storeSylIds(c)) {
-      if (has(block.bySyllabus, n)) continue;
-      // eslint-disable-next-line react-doctor/async-await-in-loop -- Import relabels each other chart's student list in turn, reading and writing it in one step (D464: never a reordered write)
-      const rr = sParse(await sGet(kRosterFor(c, n)), [], 'array'); let changed = false;
-      for (const e of rr) if (isEntry(e) && has(label, e.id) && e.name !== label[e.id]) { e.name = label[e.id]; changed = true; }
-      if (changed) await importWrite(ticket, () => { sSet(kRosterFor(c, n), JSON.stringify(rr)); });
-    }
-    /* THE IMPORT CONVERTS THE COURSE; IT DOES NOT DECLARE IT CONVERTED. Stamping
-       the flag here was a claim about the whole COURSE made on the strength of
-       one FILE, and the file only ever carries what somebody exported — never
-       whatever else the store is still holding under a name. Two upgrade-time
-       shapes lost people that way. A course caught HALF-CONVERTED (rosterHeld,
-       its flag still unset) took the stamp, so migrateIds never ran again: any
-       syllabus of it the file did not carry kept its string roster, which the
-       next load filters away to an empty crew list with the read-only block now
-       lifted — and the first + Add writes that empty list over their names. And
-       a course nobody had opened since the roster split took the stamp before
-       migrateRosters had even run, so the names that split later out of its flat
-       roster were forbidden from ever converting.
-       So: lend the flag only where it is honestly true — the roster split has
-       nothing left to do because there is no flat legacy roster to split — and
-       then run the real conversion. migrateIds takes the imported entries' own
-       ids as the mapping, moves whatever is still filed under a name, and sets
-       the flag itself; with nothing left to move it takes its no-names path and
-       sets the flag just the same. A course that still has a flat roster is left
-       unflagged on purpose: migrateIds refuses it until the split has run, and
-       that happens on the course's first open, which is where migrateRosters
-       lives — the same way such a course has always converted. */
-    if (!(await sGet(kRosterMig(c)))) {
-      const flat = await sGet(kRoster(c));
-      if (flat == null || flat === '' || flat === '[]') await sSet(kRosterMig(c), '1');
-    }
-    await migrateIds(c);
+    if (present) block.plan = block.plan && block.plan.sylId ? { ...sParse(await wholeText(kPlan(c)), {}, 'object'), sylId: block.plan.sylId } : {};
+    plans.push({ c, block });
   }
-  /* Merge, never replace. Overwriting the list dropped every course of the
-     person doing the opening: their marks stayed in storage but the course was
-     no longer in the dropdown, so there was no way back to them. Their own
-     courses (entries) stay first; a file course that reconciled to one already
-     here keeps the store's entry, and a genuinely new one is appended. */
-  if (courseEntries.length) {
-    const mine = COURSES.slice();
-    const haveId = new Set(mine.map(c => c.id));
-    const merged = [...mine, ...courseEntries.filter(e => !haveId.has(e.id))];
-    if (merged.length !== mine.length) await importWrite(ticket, () => { sSet(kCourses, JSON.stringify(merged)); });
-  }
+  /* The course list: merged, never replaced. A course here keeps its entry and its place; a new one is put last (D375). */
+  const mine = new Set(COURSES.map(e => e.id)), added = courseEntries.filter(e => !mine.has(e.id));
+  await importWrite(ticket, () => {
+    /* changed here since it was prepared (a man added, a grade, a man deleted): nothing of it is written */
+    if (TRK_SIG !== was || getGonePeople().some(pid => !goneHere.has(pid))) throw new Error(NOT_SAVED);
+    for (const { c, block } of plans) {
+      writeCourseBlock(c, block);
+      /* a course new here is born converted, as + Add course's is, or its students could not be changed */
+      sSet(kRosterMig(c), '1'); sSet(kIdMig(c), '1');
+    }
+    if (added.length) sSet(kCourses, JSON.stringify([...COURSES, ...added]));
+  });
+  /* the chart the file's course is on is the one the person bringing it in now sees there: the course's plan takes the
+     file's chart, and so does HIS OWN place on that course (D376) — no one else's */
+  for (const { c, block } of plans) if (whoamiId() && block.plan && block.plan.sylId && sylSource(block.plan.sylId)) prefSet(placePick('lastSyl:' + c), block.plan.sylId);
   await reloadFromStore();
-  return { courses: courseEntries.slice() };
+  return { courses: courseEntries.slice(), omitted, none: omitted.length > 0 && !added.length && !plans.some(p => Object.keys(p.block.bySyllabus).length) };
 }
 
 /* ---------- the File menu: Import, Export ----------
@@ -7994,7 +7911,8 @@ async function bringFileIn(parsed, norm, ended, ticket) {
   const wanted = Object.create(null);     /* store id → the name the file gives it */
   let flexIn = '';                        /* the flex settings the backup carries: '' / 'restored' / 'refused' (D1006) */
   const settled = new Set();              /* the file's charts brought in, skipped or turned away, by the file's id */
-  let people = false;
+  let people = false, leftOut = [];
+  const made = FMT.madeOn(parsed.savedAt, isoToday());
   /* one of its saves refused, it saves nothing more and goes to its report, which names what did come in and no more */
   try {
   if (hasCharts) {
@@ -8094,7 +8012,7 @@ async function bringFileIn(parsed, norm, ended, ticket) {
   }
   if (ended()) return;
   if (parsed.contains.students && parsed.students) {
-    people = await uiConfirm('This file also contains students and marks.\n\nBring them in too? A student already here who is ALSO in the file will have their marks replaced by the file’s. Anyone the file does not name keeps theirs, untouched.');
+    people = await uiConfirm('This file also contains students and marks.' + (made ? ' It was made on ' + made + '.' : '') + '\n\nBring them in too? A student already here who is ALSO in the file will have their marks replaced by the file’s. Anyone the file does not name keeps theirs, untouched.');
     if (ended()) return;
     /* the student guardrail (§19) lives in applyStudents: a pre-v3 / unresolved
        student block is refused with a plain message; charts (above) still import.
@@ -8117,8 +8035,13 @@ async function bringFileIn(parsed, norm, ended, ticket) {
            refuse the students as a name clash (review CSID-B01). */
         if (Array.isArray(block.sylcat)) block = { ...block, sylcat: block.sylcat.map(e => (sylEntry(e.id) ? { ...e, name: sylName(e.id) } : e)) };
       }
-      try { await applyStudents(block, parsed.links, norm.version, ticket); }
-      catch (e) { people = false; if (e === IMPORT_STOPPED) throw e; await uiAlert((e && e.message) || 'The students could not be brought in.'); }
+      try {
+        const { omitted, none } = await applyStudents(block, parsed.links, norm.version, ticket);
+        people = !none;
+        /* each man once a course, however many of its charts he was on (D4611, drawing 4b) */
+        leftOut = [...new Map(omitted.map(([c, pid, cs]) => [c + ' ' + pid, cs + ' (' + courseName(c) + ')'])).values()];
+      }
+      catch (e) { people = false; if (e === IMPORT_STOPPED || (e && e.message === NOT_SAVED)) throw e; await uiAlert((e && e.message) || STUDENTS_NOT_IN); }
     }
   }
   } catch (e) {
@@ -8126,13 +8049,14 @@ async function bringFileIn(parsed, norm, ended, ticket) {
     /* an error nobody thought of stops it as a refusal does, and is said the same way */
     if (e !== IMPORT_STOPPED) { console.error('Tracker: the import stopped', e); await uiAlert(NOT_SAVED); }
     /* a refusal's own box was said as it happened; the file's students did not come in, and nor did the charts not reached */
-    if (parsed.contains.students) await uiAlert('The students could not be brought in.');
+    if (parsed.contains.students) await uiAlert(STUDENTS_NOT_IN);
     if (hasCharts) for (const id of charts.order) if ((charts.syllabi || {})[id] && !settled.has(id) && sylEntry(id)) skipped.push(sylName(id));
   }
   if (ended()) return;   /* the closing report is the ended session's, not the next person's */
   const what = [done.length ? 'brought in ' + done.join(', ') : null, people ? 'students & marks restored' : null, flexIn === 'restored' ? 'flex settings restored' : null].filter(Boolean).join(' · ');
   if (what) setSaveStatus(what, 'ok');
-  const skip = (skipped.length ? '\n\nSkipped, left as they are here: ' + skipped.join(', ') + '.' : '')
+  const skip = (leftOut.length ? '\n\nNot brought in, deleted since the backup was made: ' + leftOut.join(', ') + '.' : '')
+    + (skipped.length ? '\n\nSkipped, left as they are here: ' + skipped.join(', ') + '.' : '')
     /* Restore and Reorder by their words alone, as the course delete's question (D1860) */
     + (keptDeleted.length ? '\n\nDeleted, as in the backup: ' + keptDeleted.join(', ') + ' (Restore in Reorder brings ' + (keptDeleted.length === 1 ? 'it' : 'them') + ' back).' : '')
     + (flexIn === 'refused' ? '\n\nFlex settings not brought in: only an admin can change them.' : '')

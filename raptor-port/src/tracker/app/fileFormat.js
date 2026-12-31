@@ -456,9 +456,6 @@ function checkStudents(s) {
       throw new Error('Course “' + course + '” in that file is damaged, so it has not been opened.');
     if (cv.bySyllabus != null && !isPlainObject(cv.bySyllabus))
       throw new Error('Course “' + course + '” in that file is damaged, so it has not been opened.');
-    /* one id must not carry two names across this course's syllabi (review
-       finding 5): a Map remembers the name each id was first seen under. */
-    const idToName = new Map();
     for (const [syl, sv] of Object.entries(cv.bySyllabus || {})) {
       /* a bySyllabus key is a syllabus NAME (v1/v2) or a syllabus ID (v3); a
          colon is allowed either way now (§8 — a syllabus name is a label). */
@@ -479,8 +476,8 @@ function checkStudents(s) {
       const allStr = rs.every(n => typeof n === 'string'), allEntry = rs.every(isEntry);
       if (!(allStr || allEntry))
         throw new Error('The crew list for “' + syl + '” on course “' + course + '” is damaged, so that file has not been opened.');
-      /* per roster: no id twice, no name twice; an entry id also can't
-         disagree with the name it already carries on an earlier syllabus */
+      /* per roster: no id twice; in a list of names alone, no name twice. An entry's name is a label (D4900): two men may
+         share a callsign, and one man have another on another chart */
       const ids = new Set(), names = new Set();
       for (const n of rs) {
         const id = allEntry ? n.id : null, name = allEntry ? n.name : n;
@@ -489,15 +486,9 @@ function checkStudents(s) {
             throw new Error('The crew list on course “' + course + '” lists id ' + id + ' twice on “' + syl + '”, so that file has not been opened.');
           ids.add(id);
         }
-        if (names.has(name))
+        if (!allEntry && names.has(name))
           throw new Error('The crew list on course “' + course + '” lists “' + name + '” twice on “' + syl + '”, so that file has not been opened.');
         names.add(name);
-        if (allEntry) {
-          const prev = idToName.get(id);
-          if (prev != null && prev !== name)
-            throw new Error('Course “' + course + '” in that file gives id ' + id + ' two names, so it has not been opened.');
-          idToName.set(id, name);
-        }
       }
       for (const f of ['marks', 'dates']) {
         if (sv[f] != null && !isPlainObject(sv[f]))
@@ -578,6 +569,15 @@ function dayOfSave(savedAt) {
   if (!t || isNaN(t.getTime())) return (savedAt || '').slice(0, 10);
   try { if (SG_DAY_FMT) return SG_DAY_FMT.format(t); } catch (e) {}
   return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+}
+
+/* THE DAY THE FILE WAS MADE, as Import's question says it (his D4611, drawing 4a): "Mon 3 Aug", or "3 Aug 25" when it is not
+   this year's. The squadron's day, as in the file's name. A file with no date, or none that is one, answers ''. */
+export function madeOn(savedAt, today) {
+  if (typeof savedAt !== 'string' || isNaN(new Date(savedAt).getTime())) return '';
+  const [y, m, d] = dayOfSave(savedAt).split('-').map(Number), day = new Date(Date.UTC(y, m - 1, d));
+  const say = o => day.toLocaleDateString('en-GB', { timeZone: 'UTC', ...o }), short = d + ' ' + say({ month: 'short' }).slice(0, 3);
+  return String(today).slice(0, 4) === String(y) ? say({ weekday: 'short' }) + ' ' + short : short + ' ' + String(y).slice(-2);
 }
 
 /* The name is a safety feature: a file holding people must look different in

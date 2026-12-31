@@ -59,3 +59,104 @@ it('N4 the sheet still held after it (its chart skipped), the students said yes 
 it('N5 the chart is in and the student save is then refused: nothing of the students written, and what was and was not brought in is said', async () => {
   const { good, held, who, id } = await world(false), key = `v3:${C.course}:${held}:m:${who}`; good.students.byCourse[C.course].bySyllabus[held].marks[who][id].g = 'dpco'; const g = await bring(good, m => { if (/also contains students/.test(m)) setTrkUnitProbe(() => 'u149'); return true }); const kept = await C.storedRecordForTests(key); bootTrkProbe(); expect(g, 'the premise: refused').toContain(C.NOT_SAVED); expect(g.filter(m => m === 'The students could not be brought in.')).toHaveLength(1); expect(JSON.parse(kept)[id].g).toBe('dco'); expect(g.at(-1)).not.toMatch(/students & marks restored/i); expect(g.some(m => /Brought in HELD/i.test(m)), 'that the chart is in, is said').toBe(true); expect((await listOf(held)).length).toBe(2)
 }, 60_000)
+/* the design's condition 4 (31 Dec 26): only a course that never held a record may keep the file's numbers */
+it('an unused course keeps the incoming numbers. Emptying it does not make it unused again', async()=>{
+  const {good,held,who,id}=await world(false)
+  bad=false
+  await go(held)
+  const file=copy(good), course='cbrandnew'
+  delete file.charts
+  file.contains.charts=false
+  const s=file.students, block=s.byCourse[C.course]
+  s.courses=[{id:course,name:'NEVER USED'}]
+  s.byCourse={[course]:block}
+  block.bySyllabus={[held]:block.bySyllabus[held]}
+  const pid=block.bySyllabus[held].roster.find((r:any)=>r.id===who).pid
+  expect((await bring(file)).join('|')).toMatch(/students & marks restored/i)
+  await run(()=>C.switchCourse(course))
+  await go(held)
+  expect(C.pidOf(who)).toBe(pid)
+  expect(C.gradeOf(who,id)).toBe('dco')
+  for(const r of [...C.roster]) await run(()=>C.removeStudent(r.id))
+  expect(await listOf(held)).toEqual([])
+  expect((await bring(file)).join('|')).toMatch(/students & marks restored/i)
+  expect(C.course).toBe(course)
+  const stored=await listOf(held)
+  expect(stored).toHaveLength(2)
+  expect(stored.find((r:any)=>r.pid===pid).id).not.toBe(who)
+  await go(held)
+  const back=C.roster.find((r:any)=>r.pid===pid)
+  expect(back.id).toBe(stored.find((r:any)=>r.pid===pid).id)
+  expect(back.id).not.toBe(who)
+  expect(C.gradeOf(back.id,id)).toBe('dco')
+  expect(loose).toEqual([])
+},60000)
+
+it.each([4871, 4900, 4611])('history: %i interleave holds, readings, good and bad charts and blocked saves',async seed=>{
+  const {other,held,good,who,id}=await world(true)
+  const old=copy(good), mend=copy(good)
+  old.charts.syllabi[held]=JSON.parse(await C.storedRecordForTests('v3:master:syls'))[held]
+  const places=mend.charts.layouts[held]
+  delete places[Object.keys(places).find(k=>!k.startsWith('__'))!]
+  delete mend.students;mend.contains.students=false
+  const lists=[held,other]
+  const seen=new Map<string,Map<string,string>>()
+  const check=async(where:string)=>{
+    for(const y of lists) {
+      const rows=await listOf(y)
+      const ids=new Map<string,string>(rows.map((e:any)=>[e.id,e.pid]))
+      expect(ids.size,where).toBe(rows.length)
+      expect(new Set(ids.values()).size,where).toBe(rows.length)
+      expect(ids.size,where).toBeGreaterThanOrEqual(2)
+      for(const [id,pid] of seen.get(y)||[]) expect(ids.get(id),where+' '+id).toBe(pid)
+      seen.set(y,ids)
+      if(C.curSylId()===y && C.SYL.length) expect(C.roster,where).toEqual(rows)
+    }
+    expect(loose,where).toEqual([])
+  }
+  let state=seed, denied=0, blank=0, added=0
+  const next=()=>state=(Math.imul(state,1664525)+1013904223)>>>0
+  await check('opened')
+  for(let pass=0;pass<3;pass++) {
+    const bag=['fail','heal','bad file','replace','skip chart','refuse chart','refuse students','pick held','pick other','add','reorder','add']
+    while(bag.length) {
+      const op=bag.splice(next()%bag.length,1)[0]
+      const prev=C.roster.length
+      let msg:string[]=[]
+      try {
+        switch(op) {
+          case 'fail':bad=true;msg=await go(held);break
+          case 'heal':bad=false;msg=await go(held);break
+          case 'bad file':bad=true;msg=await bring(old);break
+          case 'replace':msg=await bring(mend);break
+          case 'skip chart':msg=await bring(good,m=>!/already exists/.test(m));break
+          case 'refuse chart': {
+            const different=copy(mend)
+            different.charts.layouts[held].__font=17+pass
+            const was=await C.storedRecordForTests(layKey(held))
+            msg=await bring(different,m=>{if(/already exists/.test(m))setTrkUnitProbe(()=>'u149');return true})
+            expect(await C.storedRecordForTests(layKey(held))).toBe(was)
+            break
+          }
+          case 'refuse students': {
+            const different=copy(good)
+            different.students.byCourse[C.course].bySyllabus[held].marks[who][id].g='marg'
+            msg=await bring(different,m=>{if(/also contains/.test(m))setTrkUnitProbe(()=>'u149');return true})
+            const key='v3:'+C.course+':'+held+':m:'+who
+            expect(JSON.parse(await C.storedRecordForTests(key))[id].g).toBe('dco')
+            break
+          }
+          case 'pick held':msg=await go(held);break
+          case 'pick other':msg=await go(other);break
+          case 'add':msg=await addNth(0);if(C.roster.length>prev)added++;break
+          case 'reorder':msg=await run(()=>C.saveCrewOrder(C.roster.map((r:any)=>r.id).reverse()));break
+        }
+      }finally{bootTrkProbe()}
+      if(op.startsWith('refuse')) {expect(msg,op+JSON.stringify(msg)).toContain(C.NOT_SAVED);denied++}
+      if(!C.SYL.length)blank++
+      await check(seed+' '+pass+' '+op)
+    }
+  }
+  console.log('history:',seed,{denied,blank,added})
+  expect(denied).toBe(6);expect(blank).toBeGreaterThan(0)
+},150000)
