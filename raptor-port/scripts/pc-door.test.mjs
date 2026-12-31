@@ -1325,6 +1325,9 @@ test('round 8: a copy\'s files that need more than three sends get the first thr
   const named = lines.join(' ').match(/src\/[^ "]+/g); assert.deepEqual(named, files.slice(0, named.length)); assert.match(said, RegExp(`the other ${files.length - named.length}\\b`))
   // the test program finds them in another order each time, and the same three come first (round 9)
   assert.equal(say.refused('unit files', 'send', { ...facts, files: [...files].reverse() }), said)
+  // nor does the order say whether three sends are enough: by the times of 31 Dec 26 these four fit in three only where the two short ones stand together (round 10)
+  const four = ['histbubble', 'histjump', 'histlist', 'msq-guard-open'].map(n => `src/ui/${n}.test.tsx`), other = [1, 3, 0, 2].map(i => four[i])
+  assert.equal(say.refused('unit files', 'send', { ...facts, files: other }), say.refused('unit files', 'send', { ...facts, files: four }))
   // a chat's own folder: saved and pushed, the pull request runs them all
   assert.match(say.refused('unit files', 'send', { ...facts, copy: undefined }), /pull request's own run/)
 })

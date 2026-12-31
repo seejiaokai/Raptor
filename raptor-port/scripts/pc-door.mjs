@@ -552,8 +552,9 @@ export const say = {
     const { filtered } = facts; let files = facts.files?.filter(f => f !== PRIVATE_FILES)
     // no pull request can test a copy's unsaved work, so where it needs more sends than one ask gives, it gets the first of them (round 8),
     // by name: the test program finds them in another order each time
-    let sends = route === 'send' && splitSends(files)
-    if (route === 'send' && !sends && facts.copy) sends = splitSends(files = [...files].sort(), undefined, Infinity).slice(0, SPLIT_SENDS)
+    if (route === 'send' && facts.copy) files = [...files].sort()
+    let sends = route === 'send' && splitSends(files, undefined, facts.copy ? Infinity : SPLIT_SENDS)
+    if (sends) sends = sends.slice(0, SPLIT_SENDS)
     const lines = []
     if (kind === 'slow unit file') {
       let min = 1

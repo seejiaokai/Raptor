@@ -164,3 +164,8 @@ Two Astras and one Opus. **THE SAME FAULT, whose folder, is back in narrow forms
 5. The test of the shell's own address stood on the real sender, and failed in a copy: now in a throwaway checkout.
 6. NOT TODAY (Astra 1): on a Windows folder set to tell capitals apart, `Work/out` leading to `work/out` would pass; Windows refuses that setting without an administrator.
 7. Filed, both older: [LINK-ADDRESS-LEFTOVERS].
+
+# Round 10, round 9's mends (copies at `647ef73877`: two Astras and an Opus; `D:/raptor-work/682/read10/`)
+
+Nothing of whose folder, nor of what goes public. Mended: (1) the door put a copy's files in the order of their names only after it had asked whether three sends are enough, and the answer hangs on the order: now before (a test with four files in two orders). (2) The two reviewers' prompts: a reviewer with a send line for a copy of its own may use it; one that lists files names them in its report, its verdict unsigned until it has read the answers. (3) `shipping-steps.md`: while `CI` is set nothing counts a run anywhere, the app's own folder too.
+Left, a known gap, now in the guide's list: `CI` taken out in a pipe or a job of its own (`{ unset CI; … } | tail; T`) is believed for what follows; so it was before this job.
