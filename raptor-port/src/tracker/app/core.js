@@ -73,7 +73,7 @@ function settleOpen() {
     if (lullPick && shuts(lullPick.student)) lullPick = null;
     if (lullCopy && shuts(lullCopy.from)) lullCopy = null;
     if (lullCopy && lullCopy.picked.some(off)) lullCopy = { ...lullCopy, picked: lullCopy.picked.filter(s => !off(s)) };
-    if (moved) { connectSrc = null; mergeFirst = null; drawing = null; }   /* a link, a merge or a line begun on the chart that went */
+    if (moved) connectSrc = null;                         /* a link begun on the chart that went (the other tools' half-made things: [TRK-EDIT-TOOLS-CROSS]) */
     if (moved && ordMode === 'crew') ordMode = null;      /* the Syllabus and Course order windows hold no student */
     if (pop && (moved || popWho !== active)) closePop();  /* it marks whoever is picked: another now, and it is not his */
     dlgCancelOf(off);

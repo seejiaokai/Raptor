@@ -377,7 +377,7 @@ The design, what its readers changed and what was not taken: `docs/superpowers/p
 
 | Find | Who | What became of it |
 |---|---|---|
-| H1. A Connect begun on one chart is finished on the next | Astra 2 | seen here, mended in the same rule (`settleOpen`: a link, a merge or a line begun goes with its chart). O20 |
+| H1. A Connect begun on one chart is finished on the next | Astra 2 | seen here, mended in the same rule (`settleOpen`: a link begun goes with its chart). O20. The editor's other tools: [TRK-EDIT-TOOLS-CROSS], below |
 | H2. A held Failures or Down days button becomes the next man's | Astra 2 | seen here, both keyed by the student. O21 |
 | H3. "Remove his lull period?" does not ask which course (this build's own slip; forced) | Astra 1 | seen here, mended. O22 |
 | H4. Tests that did not bite: Save order over another chart, a last day alone, the session's end, a mouse press under its 4 px | the Opus | O12 mended, O23 to O25, pieces 229 to 233; the breaks run had shown the first by itself |
@@ -387,3 +387,5 @@ The design, what its readers changed and what was not taken: `docs/superpowers/p
 | H8. Four that must be forced between two steps of one turn | both Astras | [TRK-SHORT-READS] |
 
 A slip of the host's, 1 Jan 27: a break script cut off by a time limit left Save order's check out of the app; committed (`0d7c9ed36c`), found by O12 on GitHub within minutes, put back (`23283429a0`); every break's line was then checked to be whole. Breaks run only on GitHub since.
+
+**The batch's own short read** (on `499a7097ed`; reports `D:/raptor-work/713/read8/`): Astra 2 STOP, four, none about what is open on a student: a held bend, a picked line, Last Flown's held ✕ and Merge's hint over another chart, the first three live too. The host had stretched the cure to Connect, Merge and a drawn line; Merge and the line are out of it again (that alone made the hint false), Connect stays, and the editor's tools are one job of their own: [TRK-EDIT-TOOLS-CROSS]. Break 232 was not caught (O25 did not carry the row far enough); mended.

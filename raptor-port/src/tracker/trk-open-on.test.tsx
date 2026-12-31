@@ -244,7 +244,7 @@ it('O25 Crew order: the mouse pressed on a row and not yet moved, as the man abo
   try {
     await course(); for (const p of [A, B, M]) await pick(p); const [b, m] = [his(B), his(M)]; C.openOrdCrew(); const w = await live(OrdModal)
     await act(async () => { ordRows()[1]!.querySelector('.onm')!.dispatchEvent(mouse('pointerdown', TOPY + ROW + 20)) }); await act(async () => { await del(A) })
-    for (const y of [TOPY + ROW + 34, TOPY + ROW + 36]) await act(async () => { window.dispatchEvent(mouse('pointermove', y)) }); await act(async () => { window.dispatchEvent(mouse('pointerup', TOPY + ROW + 36)) })
+    for (const y of [TOPY + 30, TOPY + 6, TOPY + 4]) await act(async () => { window.dispatchEvent(mouse('pointermove', y)) }); await act(async () => { window.dispatchEvent(mouse('pointerup', TOPY + 4)) })
     await act(async () => { fireEvent.click(document.querySelector('#ordSave')!); await settle() }); w.unmount(); expect(C.roster.map((r: any) => r.id)).toEqual([b, m])
   } finally { undo() }
 })
