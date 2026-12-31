@@ -1,5 +1,7 @@
 # The rule for a load: the fresh Opus reader's check of its wording (1 Jan 27, chat 680)
 
+**Put right 1 Jan 27, after this check:** where it says an input accepted again goes "to its time" at a load, it goes to its place in the version loaded (D4885's row, "and the order"; D98); only one that version never had goes to its time. Its line numbers have moved since `main` came in, by up to about 100 in `ui-contracts.md`: search for the words.
+
 Recorded as D4885. For [ASTRA-LOOK-BACK-FAULTS]. Its list of every place that states the old rule is what the build changes with it. The draft it read stands at the foot.
 
 **NOT CLEARED.** The rule is his, and most of it is right. The changes below either stop a wrong build or make a line true today. I read the draft, the picture, the full rows, the pages, the docs, the messages he was sent (in the chat's own record) and the load's code in `Q/try`. I ran nothing and changed no project file; I put one small reading script in the scratchpad.
