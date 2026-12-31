@@ -81,7 +81,7 @@ function DlgPick({ d, q, setQ, filterRef, any, shown, pick }) {
           onChange={e => setQ(e.target.value)}
           /* Enter on the search box picks the one entry left — the keyboard
              route through a long roster. With nobody left it does nothing: a
-             student is picked, never typed (D4900, which ended D191) */
+             student is picked, never typed (D4900; D191's typed add is gone) */
           onKeyDown={e => {
             if (e.key !== 'Enter' || isComposing(e)) return;
             if (shown.length === 1) { e.preventDefault(); pick(shown[0].key); }
@@ -361,6 +361,7 @@ const ORD_MODES = {
     note: 'This also sets which slice of every ball belongs to whom — first in the list is the first slice.',
     /* each row is the man's own number, shown by his name of now: two men of one callsign are two rows (D4900) */
     read: () => core.roster.map(r => r.id),
+    here: id => core.roster.some(r => r.id === id),
     label: id => core.fullName(id),
     sortBy: id => core.nameOf(id),   /* the callsign alone, never the word "archived" beside it */
     tag: (n, i) => '#' + (i + 1),
@@ -371,6 +372,9 @@ function OrdModalInner({ mode }) {
   useTrkWindow('ordModal');
   const cfg = ORD_MODES[mode] || ORD_MODES.syllabus;
   const [list, setList] = useState(() => cfg.read());
+  /* a man who has left the chart while the window stood (deleted, on its day or by an admin) leaves the list too: out of the
+     list itself, as a row is moved by its place in it */
+  if (cfg.here && !list.every(cfg.here)) setList(list.filter(cfg.here));
   /* THE DRAG (D922, D924). One pointer machine for a finger and a mouse, the shape of a day's notes on the Inputs
      calendar (ui/InputsCal.tsx startSecDrag): window listeners for the life of one drag, the row under the pointer
      read at a point, the row-half rule, one line a gap. The looks ride classes React writes from state (`dragging`,

@@ -1777,5 +1777,35 @@
    "src/tracker/trk-students-card.test.tsx",
    "src/tracker/trk-who.test.tsx"
   ]
+ },
+ {
+  "n": 177,
+  "name": "a window left open on a man who has left",
+  "file": "src/tracker/app/core.js",
+  "find": "        shutWindowsOf(leaving);\n",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-who.test.tsx"
+  ]
+ },
+ {
+  "n": 178,
+  "name": "his tick stays in Copy to…",
+  "file": "src/tracker/app/core.js",
+  "find": "picked: lullCopy.picked.filter(v => !gone.has(v)) };",
+  "put": "};",
+  "tests": [
+   "src/tracker/trk-who.test.tsx"
+  ]
+ },
+ {
+  "n": 179,
+  "name": "his row stays in Crew order",
+  "file": "src/tracker/components/Modals.jsx",
+  "find": "  if (cfg.here && !list.every(cfg.here)) setList(list.filter(cfg.here));\n",
+  "put": "",
+  "tests": [
+   "src/tracker/trk-who.test.tsx"
+  ]
  }
 ]

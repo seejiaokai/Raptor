@@ -12029,7 +12029,7 @@ screen:
   (seat, then the category when there is one). Order is OCU first, pilots
   before WSOs, then callsign — the trainees the card is for come first. The
   search narrows by callsign as you type; Enter in the search picks a sole
-  match; a click picks, and the window has no box to type a name in and no OK (D4900, D4901, 31 Dec 26: it ended D191). A
+  match; a click picks, and the window has no box to type a name in and no OK (D4900, D4901, built 31 Dec 26; D191's typed add is gone). A
   search that matches nobody says "No aircrew on the roster match “…”." and adds nobody. With no aircrew on the roster there is
   no window: "There are no aircrew on the squadron roster. An admin can add them on Admin → Users." in the plain message box.
   The pick is matched by the person's fixed id alone, on every chart of the course (`core.js findEnrolment`): the same man is

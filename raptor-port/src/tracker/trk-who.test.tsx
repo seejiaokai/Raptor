@@ -225,3 +225,23 @@ it('Z36 Crew order with an archived man: the window says so beside his name, and
   expect(names()).toEqual(['RAVEN · archived', 'MERLIN', 'RAVEN', 'RAVEN B']); fireEvent.click(document.querySelector('#ordAlpha')!); expect(names()).toEqual(['MERLIN', 'RAVEN · archived', 'RAVEN', 'RAVEN B'])
   fireEvent.click(document.querySelector('#ordSave')!); await settle(); w.unmount(); expect(C.roster.map((r: any) => r.id)).toEqual([b, a, m, n])
 })
+
+/* A WINDOW LEFT OPEN ON A MAN WHO THEN LEAVES (the Opus scenario designer's first find, 31 Dec 26): deleted by keyboard, or by a posting on its day */
+it('Z37 Crew order open, and a man on it deleted with events to do: his row goes, the others stay in the order set, and it saves', async () => {
+  await course(); for (const p of [A, B, M]) await pick(p); const [b, m] = [his(B), his(M)]
+  C.openOrdCrew(); const w = render(createElement(OrdModal as any)); const names = () => [...document.querySelectorAll('#ordList .onm')].map(x => x.textContent)
+  fireEvent.click(document.querySelector('#ordAlpha')!); const was = names(); expect(was).toHaveLength(3); const his0 = C.nameOf(his(A))
+  await del(A); w.rerender(createElement(OrdModal as any)); expect(names()).toEqual(was.filter(x => x !== his0))
+  fireEvent.click(document.querySelector('#ordSave')!); await settle(); w.unmount(); expect(new Set(C.roster.map((r: any) => r.id))).toEqual(new Set([b, m])); expect(C.roster).toHaveLength(2)
+})
+it('Z38 Failures, Down days, a lull period or Copy to… open on a man then deleted with events to do: shut; open on another, it stays, he is no longer ticked in Copy to…', async () => {
+  for (const mine of [true, false]) {
+    await course('ZZ ' + mine); for (const p of [A, B, M]) await pick(p); const a = his(A), b = his(B), m = his(M), on = mine ? a : b
+    C.openFailLog(on); C.openDownLog(on); C.openLullPicker(on); C.openLullCopy(on); C.toggleLullCopy(mine ? b : a, true); C.toggleLullCopy(m, true)
+    const down = C.downLog; expect(C.failLog, 'the premise').toBe(on); expect(C.lullCopy.picked).toHaveLength(2)
+    await del(A)
+    expect([C.failLog, C.downLog, C.lullPick && C.lullPick.student, C.lullCopy && C.lullCopy.from]).toEqual(mine ? [null, null, null, null] : [b, down, b, b])
+    if (!mine) expect(C.lullCopy.picked).toEqual([m])
+    C.closeFailLog(); C.closeDownLog(); C.closeLullPicker(); C.closeLullCopy(); Object.assign(P[A], { archived: false, deleted: false }); delete P[A].archivedBy; await crossed()
+  }
+})

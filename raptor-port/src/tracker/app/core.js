@@ -6254,6 +6254,13 @@ async function leaveRunningCoursesNow(gone) {
   if (held()) { departuresDue = true; return 0; }
   try { return await leaveCoursesOf(gone); } catch (e) { departuresDue = true; console.error('Tracker: a deleted man\'s courses could not be read', e); return 0; }
 }
+/* a window open on a man who leaves says nothing any more: shut, and his tick in Copy to… goes (Crew order drops his row itself) */
+function shutWindowsOf(gone) {
+  if (gone.has(failLog)) failLog = null;
+  if (gone.has(downLog)) downLog = null;
+  if (lullPick && gone.has(lullPick.student)) lullPick = null;
+  if (lullCopy) lullCopy = gone.has(lullCopy.from) ? null : { ...lullCopy, picked: lullCopy.picked.filter(v => !gone.has(v)) };
+}
 async function leaveCoursesOf(gone) {
   let left = 0;
   const wasActive = active;
@@ -6315,6 +6322,7 @@ async function leaveCoursesOf(gone) {
         roster = keep; for (const v of leaving) { delete marks[v]; delete dates[v]; }
         dropUndoOf(leaving);
         if (pop && leaving.size) closePop();
+        shutWindowsOf(leaving);
         if (leaving.has(active)) active = roster[0] ? roster[0].id : null;
         sSet(kRosterFor(c, n), JSON.stringify(roster));
       }

@@ -1133,7 +1133,8 @@ existing enrolment; since 31 Dec 26 (D4900) he is found by `pid` alone, so two
 people of one callsign are two students. The 9 Sep 26 record
 `v3:links` = `{ [course]: { [studentName]: personId } }` is read once by
 the migration, folded into `pid`, and deleted; a file's `links` block is
-read the same way on Import and never written by Export.
+checked for damage on Import but links nobody (31 Dec 26: a list of names alone
+brings in no student), and Export never writes one.
 
 **The medical rider (18 Oct 26 — D1002, D1003, D1018): the down days are read, never stored.** The same bridge carries
 a third channel, each man's downchits (HL, OML, ATT C, ATT B) worked out on Raptor's side by `peoplewire.ts

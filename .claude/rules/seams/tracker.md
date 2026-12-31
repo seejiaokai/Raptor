@@ -84,7 +84,7 @@ once, which projects Raptor's `PEOPLE` into the bridge on every notify
 rider on this seam, not a fourth: `peoplewire.ts medForTracker` works his downchits out on Raptor's side into plain ISO
 days (`people.js setMedInputs`, its own guard), and the Info panel counts his down days from them since his course start
 (`pace.courseStart`); the Tracker reads nothing of Raptor's store.]* That is how a person from the squadron roster is picked into
-a course (the Students card's `+ Add` lists the roster, the only way in)
+a course (the Students card's `+ Add` lists the roster, the only way to add one by hand; Import brings in a file's)
 and how every mark and date write is stamped `by`/`at`. **A student is an
 ENROLMENT ID (stable ids, 10 Sep 26)**: a roster entry is `{ id, name, pid? }`,
 every per-student key (`:m:`, `:d:`, `pace:`, `lulls:`, `last:`, `lastStudent`)

@@ -96,7 +96,7 @@
 >   roster (via the no-import bridge `people.js`, fed by `TrackerPage.tsx`);
 >   picking one adds an entry `{ id, name, pid }` (the
 >   9 Sep 26 `v3:links` record is folded into `pid` by the once-per-course
->   migration and gone). **Since 31 Dec 26 (D4900) that is the only way in:** no student is typed or
+>   migration and gone). **Since 31 Dec 26 (D4900) that is the only way to add one by hand (Import brings in a file's):** no student is typed or
 >   renamed here, he is known by his fixed id in the app, and with no aircrew to offer + Add says so
 >   and adds nobody (`core.js addStudent`, pinned in `trk-add-window.test.tsx`). The roster,
 >   marks, dates, pace, lulls and undo are all keyed by the entry's id; the
@@ -110,7 +110,8 @@
 >   NEW, empty course; restoring the old one beside it names it "(restored)". A
 >   deleted course does NOT ride an Export (the students block carries the live
 >   courses) — restore it first to back it up. Export carries the entries (no `links` block); Import
->   reads both the entry shape and a legacy string roster with its `links`.
+>   brings in students from the entry shape alone; a legacy list of names, with or without `links`, brings in
+>   none (31 Dec 26).
 >   **Import matches the file's students to the enrolments the course already
 >   has (bug-check, 10 Sep 26 — `ids.js reconcileIds`):** by person id alone since 31 Dec 26 (D4900), a demo student
 >   by his own id — the store's id wins and the file's callsign has no vote — and it ADDS to a chart rather than
