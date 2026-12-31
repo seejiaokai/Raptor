@@ -31,27 +31,30 @@
 <p class="q">Question 5. In the two windows where every name is already grey, how should you tell who has left: A or B?</p>
 <p><b>When it happens:</b> Recon is archived. Later a new student is given the callsign Recon and joins the same course. Seldom, but then the two look the same in these windows.</p>
 <p><b>What it can cost:</b> Saber (the master admin) copies Ace’s lull periods to “RECON” and ticks the wrong one. The archived Recon’s own periods are replaced. Undo brings them back, if he notices.</p>
-<p><span class="rec">I recommend A</span> It keeps your rule: grey means he has left, and no word is needed. The other names also become easier to read.</p>
+<p><span class="rec">I recommend A</span> In both windows, the students still here turn white and the one who left stays grey. It keeps your rule: grey means he has left, and no word is needed.</p>
 </div>
 
 <section>
-<h2>Copy to…</h2>
-<p>The window that copies one student’s lull periods to others. The first RECON is the archived one.</p>
-<div class="row"><figure><figcaption>As built now (not live yet): both look the same</figcaption><img class="p" src="img/copy-now.png" alt="The Copy to window. Two rows read RECON and one COBRA, all in the same grey"></figure>
-<figure><figcaption><b class="tg y">A</b> Students still here in white, the one who left in grey</figcaption><img class="p" src="img/copy-A.png" alt="The same window. The first RECON is grey, the second RECON and COBRA are white"></figure>
-<figure><figcaption><b class="tg n">B</b> The word comes back, here only</figcaption><img class="p" src="img/copy-B.png" alt="The same window. The first row reads RECON archived, every name grey"></figure></div>
+<h2>As built now (not live yet): the two Recons look the same</h2>
+<div class="row"><figure><figcaption>Copy to…, the window that copies one student’s lull periods to others. The first RECON is the archived one</figcaption><img class="p" src="img/copy-now.png" alt="The Copy to window. Two rows read RECON and one COBRA, all in the same grey"></figure>
+<figure><figcaption>The window where you give a grade: the archived Recon’s on the left, the new one’s on the right</figcaption><img class="p" src="img/pop-now.png" alt="Two marking windows. Both titles read ST-01 RECON in the same grey"></figure></div>
+</section>
+
+<section style="border:2px solid var(--cy)">
+<h2>A · Students still here in white, the one who left in grey</h2>
+<div class="row"><figure><figcaption><b class="tg y">Will build</b> Copy to…</figcaption><img class="p" src="img/copy-A.png" alt="The Copy to window. The first RECON is grey, the second RECON and COBRA are white"></figure>
+<figure><figcaption><b class="tg y">Will build</b> The window where you give a grade: the archived Recon’s on the left, the new one’s on the right</figcaption><img class="p" src="img/pop-A.png" alt="Two marking windows. The left title has RECON in grey, the right one in white"></figure></div>
+<p style="margin-top:14px">This holds all the time, not only when two share a callsign.</p>
 </section>
 
 <section>
-<h2>The window where you give a grade</h2>
-<p>Its title names the student. In each picture the archived Recon is on the left and the new one on the right.</p>
-<div class="row"><figure><figcaption>As built now</figcaption><img class="p" src="img/pop-now.png" alt="Two marking windows. Both titles read ST-01 RECON in the same grey"></figure>
-<figure><figcaption><b class="tg y">A</b> The new Recon’s name in white</figcaption><img class="p" src="img/pop-A.png" alt="Two marking windows. The left title has RECON in grey, the right one in white"></figure>
-<figure><figcaption><b class="tg n">B</b> “archived” after the old Recon’s name</figcaption><img class="p" src="img/pop-B.png" alt="Two marking windows. The left title reads ST-01 RECON archived, the right one ST-01 RECON"></figure></div>
-<p>With A, every student’s name in this title turns white, all the time. Only one who has left stays grey.</p>
+<h2>B · The word “archived” after his name, in these two windows only</h2>
+<div class="row"><figure><figcaption><b class="tg n">Not built</b> Copy to…</figcaption><img class="p" src="img/copy-B.png" alt="The Copy to window. The first row reads RECON archived, every name grey"></figure>
+<figure><figcaption><b class="tg n">Not built</b> The window where you give a grade: the archived Recon’s on the left, the new one’s on the right</figcaption><img class="p" src="img/pop-B.png" alt="Two marking windows. The left title reads ST-01 RECON archived, the right one ST-01 RECON"></figure></div>
+<p style="margin-top:14px">Every name stays grey.</p>
 </section>
 
-<p class="small">The purple dashed lines only mark the place; they are not part of the app. The pictures are the real app at your iPhone’s size, with the change drawn on it. A desktop gets the same. Tap a picture to see it larger.</p>
+<p class="small">The purple dashed lines only mark the place; they are not part of the app. The pictures are the real app at your iPhone’s size, with the change drawn on it. A desktop gets the same. A deleted student on a course he had finished is shown the same way; with B his word is “deleted”. Tap a picture to see it larger.</p>
 </main>
 <div id="big" role="dialog" aria-label="Picture"><button type="button">Close</button><img src="img/copy-A.png" alt=""></div>
 <script>
@@ -69,7 +72,8 @@
 </body>
 </html>
 <!--
-D4960, D4611, D4900, D4592, D4348, D1625, D853, D541, D3121, D2920, D2439, D2841, D3263, D2164, D1496, D3165, D1222, D1564, D372: follows
-D4901, D4591, D286, D2628, D3329, D2638, D2639, D2646, D2655, D4822, D981, D871, D474, D376, D844, D1118, D124, D727, D1667, D130, D487, D4821, D2926, D2907, D897, D304, D1136, D3096, D132, D4114, D676, D348, D1538, D728, D349, D854: does not touch this
-Gone through for f0a1a78a: first version
+D4960: differs: The word “archived” after his name, in these two windows only (choice B alone; A follows it)
+D4611, D4900, D4592, D4348, D1625, D853, D541, D3121, D2920, D2439, D2841, D3263, D2164, D1496, D3165, D1222, D372, D286: follows
+D1564, D4901, D4591, D2628, D3329, D2638, D2639, D2646, D2655, D4822, D981, D871, D474, D376, D844, D1118, D124, D727, D1667, D130, D487, D4821, D2926, D2907, D897, D304, D1136, D3096, D132, D4114, D676, D348, D1538, D728, D349, D854, D4612: does not touch this
+Gone through for 6094356a: each choice in its own box, tags, the marks on the names that change
 -->

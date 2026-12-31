@@ -28,7 +28,7 @@ async function setUp(s, men, GONE) {
 }
 
 
-const MARK = "outline:1.6px dashed #c084fc;outline-offset:2px;border-radius:3px"
+const MARK = "outline:1.6px dashed #c084fc;outline-offset:0px;border-radius:3px"
 const what = process.argv[2] || 'copy', s = await world('p'), { page } = s
 try {
   if (what === 'copy') {
@@ -45,9 +45,10 @@ try {
     const paint = way => page.evaluate(([way, MARK]) => {
       for (const l of document.querySelectorAll('#lullCopy label.lullpick:not(.lullall)')) {
         const gone = l.querySelector('.gonenm'); l.querySelectorAll('.wd').forEach(x => x.remove()); l.style.color = ''; if (gone) gone.style.cssText = ''
-        if (way === 'A') l.style.color = 'var(--ink)'
+        if (way === 'A') { l.style.color = 'var(--ink)'; const t = [...l.childNodes].at(-1); if (!gone) { const x = document.createElement('span'); x.className = 'liv'; x.textContent = t.textContent.trim(); x.style.cssText = MARK + ';outline-offset:3px'; t.replaceWith(' ', x) } }
+        else l.querySelectorAll('.liv').forEach(x => { x.style.cssText = '' })
         if (way === 'B' && gone) { const w = document.createElement('span'); w.className = 'wd'; w.textContent = ' · archived'; w.style.color = 'var(--muted)'; gone.after(w) }
-        if (gone) (way === 'B' ? l.querySelector('.wd') : gone).style.cssText += ';' + MARK
+        if (gone && way === 'B') { const w = l.querySelector('.wd'); w.textContent = 'archived'; w.style.cssText += ';' + MARK + ';outline-offset:3px'; w.before(' · ') }
       }
     }, [way, MARK])
     await paint('A'); await sleep(100); await shot('A'); await paint('B'); await sleep(100); await shot('B')
@@ -57,9 +58,9 @@ try {
     for (const [n, who] of [[1, 'gone'], [2, 'here']]) {
       await pick(n); await hit(s, vis(s, '#flowSvg .ball').first(), 600); const pop = page.locator('#pop'); if (!(await pop.isVisible())) throw new Error('no marking window')
       console.log(who, await page.locator('#popTitle').textContent()); await pop.screenshot({ path: `${OUT}/pop-now-${who}.png` })
-      await page.evaluate(([who, MARK]) => { const t = document.querySelector('#popTitle'), g = t.querySelector('.gonenm'), last = g || [...t.childNodes].at(-1), x = document.createElement('span'); x.textContent = last.textContent; x.style.cssText = 'color:var(' + (who === 'gone' ? '--muted' : '--ink') + ');' + MARK; last.replaceWith(x) }, [who, MARK]); await sleep(100)
+      await page.evaluate(([who, MARK]) => { const t = document.querySelector('#popTitle'), g = t.querySelector('.gonenm'), last = g || [...t.childNodes].at(-1), x = document.createElement('span'); x.textContent = last.textContent; x.style.cssText = 'color:var(' + (who === 'gone' ? '--muted' : '--ink') + ');' + (who === 'gone' ? '' : MARK + ';outline-offset:1px'); last.replaceWith(x) }, [who, MARK]); await sleep(100)
       await pop.screenshot({ path: `${OUT}/pop-A-${who}.png` })
-      if (who === 'gone') { await page.evaluate(MARK => { const x = document.querySelector('#popTitle span:last-child'); x.style.cssText = 'color:var(--muted)'; const w = document.createElement('span'); w.textContent = ' · archived'; w.style.cssText = 'color:var(--muted);' + MARK; x.after(w) }, MARK); await sleep(100); await pop.screenshot({ path: `${OUT}/pop-B-gone.png` }) }
+      if (who === 'gone') { await page.evaluate(MARK => { const x = document.querySelector('#popTitle span:last-child'); x.style.cssText = 'color:var(--muted)'; const w = document.createElement('span'); w.textContent = 'archived'; w.style.cssText = 'color:var(--muted);' + MARK + ';outline-offset:2px'; x.after(' · ', w) }, MARK); await sleep(100); await pop.screenshot({ path: `${OUT}/pop-B-gone.png` }) }
       await page.keyboard.press('Escape'); await sleep(300)
     }
   } else {
