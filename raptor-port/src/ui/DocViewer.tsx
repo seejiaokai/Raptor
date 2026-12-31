@@ -24,11 +24,16 @@ import { clickedOutside } from './outside'
 import { useSheet } from './sheetfocus'
 import { showInputWin } from './winorder'
 import { useBarFree } from './barfree'
+import { useGuardOnClose } from '../leavewar/ui/gridguard'
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function -- one window for a document and the entries beside it (turn, upchit, close), whose state and effects run in one order; split, that order would move
 export function DocViewer() {
   useVersion()
   const v = DOCVIEW
+  /* OVER THE LEAVE WAR'S APPROVALS, IT SAYS THAT IT HAS GONE, as that page's own windows do (his D4795: "every window closed over Approvals"; leavewar/ui/gridguard.ts).
+     A request's papers open it from a line's paperclip; a tap on its dark surround closes it, and the second tap of a double tap decided the leave under that spot.
+     Anywhere else this asks nothing: the guard holds only while that page is up */
+  useGuardOnClose(v ? 1 : 0)
   /* one document or an episode. A single-row caller (a puck tap, a pending
      card) gives { row, up }; the Medical page gives { rows, idx } for a
      person's overlapping medical documents (owner, 1 Sep 26), paged in place.

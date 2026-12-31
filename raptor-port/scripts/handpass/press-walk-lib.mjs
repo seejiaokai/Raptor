@@ -35,14 +35,15 @@ function iphoneNames(real) {
 
 /** open({build:'new'|'main', engine:'chromium'|'webkit', size:'phone'|'side'|'desk'|{width,height}, who:'ad'|'us', slow:1, counters:false, at:'2026-12-28T10:00:00'})
  *  names:'iphone' or 'iphone-real' (Chromium, a touch screen): every touch and its click named as his iPhone names them, before the app hears them (`iphoneNames`).
+ *  bars:true (Chromium): a PC's scroll bars, drawn and taking their room; the test browser hides them unless asked.
  *  → {browser, ctx, page, errs}; the Leave War is up unless war:false. `at` sets the clock and leaves it running. */
 export async function open(o = {}) {
-  const { build = 'new', engine = 'chromium', size = 'phone', who = 'ad', slow = 1, counters = false, war = true, at = null, scale = null, names = '' } = o
+  const { build = 'new', engine = 'chromium', size = 'phone', who = 'ad', slow = 1, counters = false, war = true, at = null, scale = null, names = '', bars = false } = o
   const dist = BUILDS[build]
   if (!dist) throw Error('name the build: PW_NEW, PW_OLD')
   const box = typeof size === 'object' ? size : size === 'desk' ? { width: 1536, height: 864 } : size === 'side' ? { width: 874, height: 402 } : { width: 402, height: 874 }
   const phone = size === 'phone' || size === 'side' || size.touch
-  const browser = await pw[engine].launch({ headless: true, ...(engine === 'chromium' && process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {}) })
+  const browser = await pw[engine].launch({ headless: true, ...(bars ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {}), ...(engine === 'chromium' && process.env.PW_CHROME ? { executablePath: process.env.PW_CHROME } : {}) })
   const base = phone ? { ...pw.devices[engine === 'webkit' ? 'iPhone 13' : 'Pixel 7'] } : {}
   delete base.defaultBrowserType
   const ctx = await browser.newContext({ ...base, timezoneId: 'Etc/GMT-8', viewport: { width: box.width, height: box.height }, screen: { width: box.width, height: box.height }, deviceScaleFactor: scale ?? (phone ? 2 : 1.25) })

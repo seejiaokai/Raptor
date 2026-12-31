@@ -262,6 +262,23 @@ nothing measured (D991). Measured against the shadows it replaced, paired on the
 the grid's own. A year-long swipe on a phone or a desktop, and Ctrl+scroll on a desktop: every figure inside the run-to-run
 spread, no difference seen (a desktop swipe's paint 1,392 → 1,362). The time between frames: no difference seen anywhere.
 
+**The grid stays where it lands, and opening is no slower for it (29 Dec 26, [LW-GRID-LANDINGS]).** The landing and the reading of
+its rows now come in the same frame as the redraw that brings them; three things keep that from costing time, and none may go:
+- **The grid made ahead of its first visit keeps the month the period opens on.** Nobody sees it, and its scroll stands at the year's
+  start: read there, "the months in view" were January's, and the first visit drew December and its rows again before anything
+  showed, 0.7 to 1.0 s later on a desktop (`measureStrip` notes them only of a grid on screen).
+- **The rows of a period are said before its first redraw** (`reanchor.ts landingWindow`, from `openDay`), so the measure after the
+  landing asks for no second redraw of the whole grid. A wrong guess costs a redraw, never a wrong row.
+- **A landing's own scroll is not a scroll in motion:** the drawing keeps its resting beat after it.
+And nothing is measured, or landed, by a child's layout effect in the commit that changes the period (`remeasureRef` is empty between
+the two): with the last period's months it drew the new period's last month first, a whole redraw thrown away.
+Measured in pairs on the built bundle, old and new at the same moment, CPU 4x, eight pairs each; medians, ms, and the median
+difference by pair. Opening, first sight, the grid made ahead: desktop 1,216 → 1,181 (−112), phone 3,369 → 3,306 (0). To the last change:
+a month press, desktop 1,190 → 1,167 (−13), phone 2,331 → 2,380 (+18); a month press then a flick forward, desktop 3,759 → 3,787 (+55),
+phone 4,984 → 4,825 (+6); the return from Approvals, desktop 425 → 407 (−8), phone 960 → 929 (+54); a scroll across four months,
+long tasks, desktop 5,110 → 5,192 (+131), phone 4,142 → 4,486 (+262). That last difference is the second browser of a pair, not the
+build: with the two sides swapped the OLD build was the slower by 230 to 261. No striped day came into view in any of them.
+
 **The names as the schedule's puck (28 Oct 26, [LW-NAME-PUCKS] — D1468–D1471, D1476).** One node more a drawn name (the puck holding the name and its chip, where the bar and badge were two): measured paired on the built bundle at 4x CPU (`scripts/handpass/lw-name-pucks-perf.mjs`), the desktop grid 24,348 → 24,397 nodes and the phone's 11,178 → 11,276 (the row and its frozen copy); the tab opened to the names drawn 455–469 → 471–478 ms on a desktop and 1,057–1,557 → 1,080–1,471 ms on a phone, inside each size's own run-to-run spread. The day cells are untouched.
 
 **One bid redraws its own month, not the grid (23–24 Oct 26, M3 — [LW-MONTH-MEMO-UNPINNED]).** Measured in the unit grid (16 drawn rows, the redraw counter of `matrix-rows-memo.test.tsx`): one `setCell` drew 5,840 day cells again — every day of every drawn row — because four inputs every month is handed (`evKind`, the drawn days and their month slices, `lockedCols`) were rebuilt on every store change (keyed on `version`). Keyed now on what each reads (the period, the event types, the role, today — a bid leaves the period the same object, checked), and `PersonMonth` compares its own person's slices, then only its own days, a day the merge rebuilt with the same content read by content (`MatrixRows.tsx sameMonth`): after, 28 — February's days alone. The store's `version` no longer reaches a month; everything a month draws arrives in its props (a new day or new open dates replace `lockedCols` / the period — D1266 still holds). The built bundle's tap-to-bid timing is measured in the M3 walk. **WIDENED 30 Oct 26 ([LW-MONTH-MEMO-UNPINNED], the second

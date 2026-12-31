@@ -2233,6 +2233,105 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   come and is pressed as ever: Undo twice takes back two steps, Undo then Redo does both (`gridguard.ts eatSecondTap`, `undo-twice.test.tsx`).
   The drag window's note at its foot moves every button when it comes, goes or changes, so the same holds there: "Refuse" or "Approve" twice
   places no leave; the same leave tapped twice still goes ahead (`gridguard.ts useFootNoteGuard`, `dragwindow-double-tap.test.tsx`).
+- **What must be pressed twice, or has just moved, asks when he BEGAN the press** (29 Dec 26; D4062, D4036, D4891, D4272, D4276): Approvals' "Approve all", a
+  line that moved, the note's Undo and the list come back by Undo or Back (0.6 s; 0.35 s from tap to tap for a line one line's own Approve or Refuse brought up, D4891; `leavewar/ui/apprmotion.ts`); the drag window's Delete and its way
+  out after a refused save (half a second, `leavewar/ui/secondtap.ts`). Each thing keeps its own pair, until when and how many presses had gone down
+  as it was drawn. A press counted by then, or begun before the time was over, is refused on that thing however long it is held and however late the
+  page hears it, and on nothing else: a finger already down on a line that did not move decides it. The pair is written in a layout effect, never in
+  the press's own handler, so the time runs from when he can see it. A refused press changes nothing and starts no new time. A press begun on
+  the note's Undo ends on that same button or does nothing, the note gone or replaced meanwhile; a held key's repeat is no press. The one question is
+  `presses.ts ageOf`: an age, so the page's clock and the time of day are never held against each other; `clickMadeAt` answers with the lift and is the
+  grid's alone. A key is as old as its own stamp, asked as it goes down. Pins: `leavewar/latetap.test.tsx`, `e2e/latetap-leavewar.spec.ts`.
+- **Over the Leave War, a window that has just opened ignores a finger's or a pen's tap for half a second** (30 Dec 26; his D4790). The one question, asked on the
+  side of what is pressed: since when could he see it? A press counts in a window only if it BEGAN half a second or more after he could first see every window
+  the thing stands in: two frames after the window's own drawing, never when the page heard the press. An ignored tap reaches nothing there, never makes the
+  half second longer, and is never stopped as a touch, so a swipe still scrolls the window; beside the window a tap does what it always did. A mouse (READING D4790, open), a key and
+  a click no press made are never asked. **Nothing is said by a window:** the moment is noted as a thing joins the app's one Escape list, so a new window is
+  covered by joining; the same sheet showing another window (`Sheet.tsx`, its `testid` or `label`) and a kept window whose page comes back count as opened, a
+  redraw never. What joins and is no window (menus, pickers, question cards, notes) is one table with its reasons, `ui/opened.ts NOT_A_WINDOW`; the two bars no
+  Escape closes say it themselves (`useCame`: the move banners, "Back to Approvals"). **The number pad and the desktop's figure box are left out (READING D4790, open):**
+  one line, `UNASKED`. A test that taps by finger in a Leave War window lets it stand first: `leavewar/testkit.ts hasStood`, `e2e/app.ts afterItCame` and
+  `fingerTap`; never between the two taps it is about. Pins: `leavewar/justopened.test.tsx`, `ui/opened.test.ts`.
+- **The second tap on the Calendar window's ✕ presses nothing of the Leave War's page** (30 Dec 26; his D4791): on a phone ⚙, My leave, the Legend or a month
+  button may lie under it. The grid's own guard, with one table of what else it covers after which window: `leavewar/ui/gridguard.ts UNDER`. The app's top bar
+  stays pressable (D1984). The whole second press is refused, not its click alone, by when it began: the browser's own mouse press before that click gave a
+  figure's box on Balances the keys and the keyboard, and held over the grid it began a pick of days. Its touch is left alone, so a swipe begun there scrolls.
+  On the grid, behind the war's other windows, the click alone is stopped, as before. Pins: `leavewar/justopened.test.tsx`, `e2e/doubletap-more-leavewar.spec.ts`.
+- **One of the Calendar's own forms ("Every <weekday>", a holiday's) closed by a button of its own: the second tap there presses nothing of the Calendar beneath it** (30 Dec 26; D4791, D4797). **Remove on such a form, which stays open, the same** (31 Dec 26; D4890): once the
+  rule has gone, a second tap where that Remove stood, or within 32 px of the first, presses nothing there but the app's top bar: no date, no next rule's Remove come up there, nor the form's own Save or Cancel; and the form stays in front, at a mouse's double click too. A Remove by a key, one refused
+  or one not yet answered arms nothing (`gridguard.ts useGuardOnRemove`; also `ui/everyweekday.test.tsx`).
+  Cancel tapped twice changed the date under it, and saved it. The same table, run by the window itself too (`ui/DaysWindow.tsx useFormGuard`), for other pages open it. The months' ‹ › pressed quickly,
+  a date elsewhere and a mouse's single click are his at once, as is a tap after a key that closed the form. Where his tap closed it, no key ends the wait (D4890, reading 5). The same pins.
+- **A Leave War window closed over Approvals: the second tap at that spot presses nothing of the Leave War's page** (30 Dec 26; D4795, D4036, D4791). MY LEAVE's ✕ tapped twice
+  with a line's Refuse under it refused that leave. Closed by a press inside it, or by a tap beside it, which on a phone goes to the window alone; the lines, the chips and the Leave
+  War's own top row alike (⚙, My leave, the tabs: a window may be dragged over them), and the Calendar with its forms where they stand over that page (MY LEAVE's ✕ over a
+  date's button). `gridguard.ts underOf`, `OVER`, `arm`, every window of the war, the whole second press; a window with a shade, the
+  document viewer and a question card are held by the cards' rule too (`ui/AskCard.tsx eatAnswerTwin`), and the document viewer says that it has gone as the war's windows do
+  (`ui/DocViewer.tsx`: a tap on its dark surround is no part of its box). The whole box of the closing button counts as the spot only where it is small, a ✕
+  (`small`): a wide button's far end is elsewhere. At once, as ever: the app's top bar (D1984), a tap elsewhere, a
+  mouse's single click, a tap after a key that closed the window; where his tap closed it, no key ends the wait (D4890, reading 5). On the grid's page ⚙ and My leave under a closing button are as they were. The same pins.
+- **The calendar of "Pick dates…" on Approvals goes at a pointer's CLICK outside it, never as the press lands** (30 Dec 26; D1421, D4036, D262, D4062, D4794). It
+  holds the list down, so its going moves every line: closed at the landing, the click of that press fell on a line he had not pressed, and no way of finding
+  that click held in every order of events. Inside is where the press went down (`presses.ts`), wherever its click falls. A press that makes no click closes
+  nothing: a scroll, a long press on Android, the right button; so does a key's click, Escape aside. The click does its job on what stays where it is (the
+  top bar, a chip, "Approve all"); in the box the calendar shares with the list it only closes the calendar. Once it has gone, by anything, no line
+  decides for 0.6 s wherever he taps, one that lies where it lay too (the page scrolled to the list's end comes back by as much as the calendar took), nor does "Approve
+  all" where it asks for its second tap (the lines' one rule, below: `leavewar/ui/apprmotion.ts`). **"Approve all" asking for its second tap stops asking at a press anywhere else** (30 Dec
+  26; D4416, D1420), an ignored tap's, a greyed button's, a key's (one a waiting line ignores too: it makes no click) or Escape too, once that press has been judged and never as it lands; a scroll, a touch the browser took for one, Tab and a held
+  key's repeat are no press. So opening this calendar ends a question asked before; one asked by the keys while it is up is kept. Whatever else comes under the finger when the calendar goes
+  or a chip is pressed, a chip, another day, the other period's link, "Approve all", presses nothing for a second tap there within half a second; what did not move is his
+  at once (`gridguard.ts eatSecondTap`, `usePicture`: what stood there as the press landed). While it is up no press decides a leave it did not go down on, though the browser gives it the click;
+  a chip or a day it just missed is his. The bare strip at the calendar's right is outside it. Other popups that lie over the page still go at the pointer's
+  down (docs/guide-full.md). Pins: `leavewar/pickdates.test.tsx`, `leavewar/latetap-comes.test.tsx`, `e2e/leavewar.spec.ts` ("with "Pick dates…" open", ""Pick dates…": a day pressed twice").
+- **That calendar stands still from its opening to its closing: only his own scroll moves it** (30 Dec 26; D4794). A first date made the list shorter, the page came down the
+  screen, and 19 Jan tapped twice picked 5 Jan. TWO THINGS HOLD IT, neither asking what happened. (1) A browser brings a page down or across the screen only where it is
+  scrolled further than it now can be: so while the calendar is up, what it stands in can always be scrolled till the calendar is out of sight, a screen's length kept under
+  it and, on a PC whose box scrolls sideways, a screen's width beside it (`approvals.css`, `[data-room]`; said for each way only once the page scrolls that way, so no scroll bar
+  comes that was not there). Whatever got shorter or narrower, and however the window grew, nothing in sight is then brought down. (2) What is over it (a row of chips more or
+  less, "+n pending in …", the "Not saved" band) is made up by empty space above it or by the scroll, which (1) always leaves room for. So a second quick tap on another date is
+  the other end. A chip or an Undo pressed by the keys leaves it up, and then scrolls nothing: once it has closed, however long that takes, the list goes to its top,
+  or the line now holding the request the Undo brought back is outlined afresh, its six seconds begun again where it still wears its outline, and brought into view, if it still waits and the list shows it (D4013); a later Undo or another
+  choice of dates takes its place. A phone turned or a window made wider or narrower lays all afresh, and it is held from there. Let go in the drawing that takes it away (`leavewar/ui/pickhold.ts`,
+  one read a drawing, none on a scroll). Pins: `e2e/leavewar.spec.ts` ("D4794": only a browser can see it move), `leavewar/pickdates.test.tsx` (which ways it scrolls, and
+  that it lets go).
+- **A press that went down on the note "Approved … Undo", or "OIL granted, except to … Undo" over the grid, ends on that same note or does nothing**: the
+  note goes by a clock, or the next takes its place, with a finger still on it (`leavewar/ui/apprnote.ts`). Pin: `leavewar/pickdates.test.tsx`.
+- **On Approvals a second tap where the first pressed something else decides nothing** (30 Dec 26; D4795), whatever that first tap closed or shortened, and with no list of windows: a phone's
+  side menu closed by two quick taps on the dark strip beside it refused the leave beneath. A finger's tap, or a mouse's double click, that falls on a line or on "Approve all" asking is
+  refused if an earlier tap of his, anywhere in the app, was at that spot, and DID something less than 0.6 s before the second went
+  down: its click was heard and no guard refused it. The spot is 32 px round it, or anywhere on the small button it went down on. Every earlier tap is asked, not the newest alone, and the 0.6 s
+  runs from when its click had done its work (`presses.ts pressesJustDone`, `ignore`; `gridguard.ts smallButton`). No such tap: an ignored one, a scroll, a touch that only stopped the
+  page coasting, a press off a question card (D3286), and ANY TAP THAT WENT DOWN ON APPROVALS ITSELF AND DECIDED NO LINE (his D4892; "Approve all" and the note's Undo too, which have guards of their own): a miss is never why the next tap is ignored. (The waits a line keeps for itself stand whatever he tapped: a month picked, an Undo, "Pick dates…" closing.) So the bell's list, or the squadron list, closed by a tap beside it on that page guards no spot: a second tap there may decide, as on the live app, and Undo brings it back; what lies ON TOP of the page, a window's ✕ or a shade, is asked as said. An earlier tap that was one line's own Approve or Refuse is asked for the shorter time below, no longer (D4891). At once, as ever: a tap elsewhere, a mouse's single click, the top bar, and a tap after Enter, Space or Escape alone,
+  pressed once the first finger was lifted and before the second went down: Shift or any other key changes nothing, nor does one pressed later (D4890, reading 5; `Parted`). Pins: `leavewar/ui/apprstood.test.tsx`,
+  `e2e/approvals-stood-leavewar.spec.ts`.
+- **On Approvals a line decides only once it has stood where it stands, for 0.6 s, before the press began** (30 Dec 26; D4036, D4796, D4798, D4794, D4799). **A line that one line's own
+  Approve or Refuse brought UP waits 0.35 s, so he goes one by one quickly (31 Dec 26; D4891)**, by finger, pen, mouse or key: from when he BEGAN the press that decided, and never less than the slide's 0.2 s after its
+  drawing (`rested`, told by `decided` to the look at that very drawing). After it a click that a mouse's quick run counts as double is no longer refused on a line for that alone (the line's own
+  wait still holds it); on "Approve all" and the note's Undo it is refused for a second as before. A line come DOWN at the foot of the list (he had passed it over), one found to one side as well as it rose, by a pixel or more (a PC's list scrolled sideways to its end is carried 17 px as its scroll bar goes, and Approve stands
+  where Refuse was: brought up is straight up, nothing else), one new to the list or asking something else, a button found
+  elsewhere INSIDE a line that rose (a PC's scroll bar gone, Approve stood where Refuse had), the button the keys come to in a line that did not rise, and all that "Approve all" leaves, wait 0.6 s even then, and of two waits the one with more
+  left holds. A line that slides, whatever moved it, is held until the slide itself is over: 0.2 s from when the browser BEGAN it, asked of it as each press is judged (`over`), for a busy page begins it long after it
+  was asked for; one never begun holds its line 2 s at most from its own asking, and one of under a pixel is no slide. When it ended stays with its line once the slide is thrown away (any redraw after a
+  decision, a blocked one too), so a press made while the line moved decides nothing however late it is heard (`stopped`). After such a decision a second tap at its spot is asked 0.35 s from when the first began, no more. The note is replaced in one drawing (`apprnote.ts` `elsewhere`, `retire`): with a drawing between, the line it had covered waited as if the note had gone. One fact, asked of each
+  line and of "Approve all" while it asks for its second tap, and no list of what may have moved them: its place on the screen, looked at as the page is drawn, at a
+  resize and as each press or key lands, never on a scroll. A line new to the list, or found elsewhere on the screen because the page laid it elsewhere, has not stood (the page just
+  opened, a line slid up or pushed down, one an Undo brought back, the calendar gone); nor has one a scroll carried there, unless he scrolled: the wheel, a finger the browser took
+  for a scroll and its coast, the scroll keys, a scroll bar. Every other scroll is the page's, by whatever road. Another list (another period's or squadron's, by "+n pending in …",
+  View, the squadron's name or Undo; New, All or a month, by a press or a key; the page back from behind the grid; the calendar of "Pick dates…" gone) has no line that has stood, where they lie or not. **Nor has one that now asks something else**, though it lies where it lay (D4799: an Undo gave
+  18 Mar its 19 Mar back, and a quick Approve approved both): each line wears a mark of what it would decide, whose it is, the period and every request with its dates, kind, half, words
+  and papers (`data-what`, by its own drawing); a balance, a ring or a decision on another line changes none. **Nor has a button that
+  stands elsewhere in its line** (D4799: a PC's window widened till Approve stood where Refuse had been): each is remembered by its place inside the line, which neither the slide nor a scroll
+  changes, and waits by itself; a creep of less than a pixel a step adds up, the line's too. **A press belongs to the decision it began on**: it ends on that same button,
+  asking what it asked then, or decides nothing, a finger's, a mouse's or a key's, and a second key pressed meanwhile lends the first nothing. Each asking of "Approve all" is a question of its
+  own (its `data-what`): a press held on it through Escape asks nothing afresh as it is let go, nor answers a question asked since. What did
+  not move is his at once (D262): the lines above one he decides, a line after his own scroll, the chips, "Pick dates…" and the bell. The lit chip pressed again leaves the
+  list as it is: a PC's stays where he scrolled it, a phone keeps a month's dimmed button (D4091); only an "Approve all" that is asking stops (D1420). The note's Undo takes itself away: its second
+  tap presses nothing at that spot. A line's button the note had covered waits the same time once the note has gone, by its clock or any road: he reached for Undo, and it stood there unseen. The wait is over once the time of day or the page's own clock says so: a device's clock put back holds no line. `leavewar/ui/apprmotion.ts`. Pins: `leavewar/ui/apprstood.test.tsx`, `leavewar/latetap-comes.test.tsx`, `e2e/leavewar.spec.ts`
+  ("Approvals just opened", "the top bar's Undo", "the chip already lit", "his own scroll"), `e2e/doubletap-more-leavewar.spec.ts`, `e2e/approvals-stood-leavewar.spec.ts` (one by one: D4891).
+- **Where what he pressed takes itself away with no window closing** (a request's dates to the grid or a man's window,
+  "+n pending in <the other period> ›", "Decide it in Approvals ›"), the second tap presses nothing at that place and one elsewhere is his at once: `leavewar/ui/gridguard.ts
+  useCameUnderFinger`, called at the press. Never `guardShow`, which would drop his quick tap on another day (D262). A finger whose landing the app ate
+  moves no landing of the grid (`Matrix.tsx`, "A FINGER"). Pin: `leavewar/latetap-comes.test.tsx`.
 - **A date, a leave and its half, and hours never part at a line's end** in the bid windows' amber and grey lines, Approvals' red words and
   "Changes": "24 Jul", "LL (AM)", "10:00–11:00". One component draws them (`ui/KeepWhole.tsx`); the words keep ordinary spaces, so a copy or a
   search is as before. In Approvals' column at 360 hours may still part, where the column is narrower than they are. `keep-whole.test.tsx`.
@@ -9237,6 +9336,10 @@ view. Unless it's outside the screen view then it's ok to snap into view."
   — even half under — or off either edge. In view, the scroll position does not change by a pixel, however he has moved
   the grid since. Every plain ask still jumps and lands the day just past the frozen columns: a month button, the
   under-manned list, a period opened, switched or made.
+- **Which day a Leave War step asks for** (`state/undo-wire.ts lwLandingOf`, 29 Dec 26): the FIRST day it changes, of waiting bids,
+  OIL given and approved leave alike, in whatever order the step wrote them; days the step puts something on come before days it only
+  empties, so a moved leave is met where it returns to. What stands there before and after is no part of it, over the whole step: a leave cut in two gives its last part a record of
+  its own, whose days (the same man, kind and hours) had not changed. Pins: `state/undo-wire.test.ts`, `leavewar/undoland.test.ts`.
 - **Quals (D672).** The man's row is outlined as before; the page moves to it — the row to the middle of the window —
   only when the row is not wholly on screen, clear of the top bar and the table's stuck heading (`ui/onscreen.ts
   rowOnScreen`). **Once for each ask ([QUALS-OUTLINE-RESCROLL], 11 Nov 26):** the outline is put back on every repaint
@@ -10046,7 +10149,7 @@ Reset order), `roster.test.ts` (resetRosterOrder …) and `undoaudit.test.ts` (R
 
 **A period across two years on the month strip ([LW-MONTHSTRIP-TWO-YEARS], 2 Nov 26).** Its labels carry the year ("JAN 29"); up to 820 wide the year stands under its month (`.mjy`), and the strip's room is 760 wide, so the twelve hold one line on a phone and a desktop alike (on his iPhone MAY and JUN had run past the edge; on a desktop they wrapped onto a second line). Pin: `e2e/year-leavewar.spec.ts`.
 
-**Which month is lit (his D1477, 28 Oct 26 — "i click on the jan icon, MAR lights up"):** the month he presses stays lit while the grid sits where the jump left it (its first day at the frozen edge, or the view at the year's end with the month whole on screen — `Matrix.tsx pressedRef`); once he scrolls, the first month from the left with at least half of it on screen, and only where none is, the month filling most of the screen (`monthview.ts monthInView`). It was the month filling most of the screen alone, which on a desktop wide enough for three or four months lit a later one. Checked at 1536, 1536 with the grid zoomed out, a 2560-wide screen and a phone: `scripts/handpass/lw-month-strip-check.mjs`.
+**Which month is lit (his D1477, 28 Oct 26 — "i click on the jan icon, MAR lights up"):** the month he presses stays lit while the grid sits where the jump left it (its first day at the frozen edge, or the view at the year's end with the month whole on screen — `lit` on the grid's landing, `leavewar/ui/reanchor.ts`; a month that must be drawn first lights at the press); once he scrolls, the first month from the left with at least half of it on screen, and only where none is, the month filling most of the screen (`monthview.ts monthInView`). It was the month filling most of the screen alone, which on a desktop wide enough for three or four months lit a later one. Checked at 1536, 1536 with the grid zoomed out, a 2560-wide screen and a phone: `scripts/handpass/lw-month-strip-check.mjs`.
 
 **The − / + ZOOM pair sits in the counter block's top row after OIL at BOTH
 widths, and a phone opens ONE step out (owner, 6 Sep 26 — "Can this be the
@@ -10933,6 +11036,45 @@ The contract, in the order a reader meets it:
   view parked nowhere near the drawn window (a scrubber drag, a long fling
   over placeholders) REPLACES the window with the visible months first, then
   the runway grows outward from there.
+- **The grid stays where it lands** (29 Dec 26, [LW-GRID-LANDINGS] — D1477, D1177, D670, D672, D1231). Where the grid was asked to
+  stand is one note, the `Landing` (`leavewar/ui/reanchor.ts`; `Matrix.tsx jumpTo`, `land`, `landAgain`): the DAY asked for, never
+  only where the scroll came out. The newest ask is the only one, whatever the older one was waiting for, and it ends the ring's
+  and the row's search for another day (`cellring.ts`).
+  - **Made again whenever the days are measured again:** a row that comes or goes, a month drawn, a bid, a group folded, Manning,
+    Rearrange, the window's size, the page's own scroll bar. So the day asked for stays at the names, and the year's last day in
+    view at the year's end. The browser bringing the scroll in to a shorter year is nobody's scroll.
+  - **Only his own move ends it:** any scroll the grid did not write, a sideways wheel the grid can follow, a press on a scroll bar, a pinch, a finger
+    that goes sideways. From then on the grid keeps HIS first day in view (`reanchorShift`; through a fold, the next point). A tap is not a move, nor is moving the page
+    up or down. Nothing is ever written sideways while a finger is down or anything coasts from it: a landing the days moved from
+    meanwhile is put back after: at a tap's lift where they moved under that finger, 0.4 s later where they had moved before it went down
+    (he aimed at what he saw). A lift is heard on what the finger touched too, for a row may go from under it.
+  - **His own place through a fold, and the Manning rows** (30 Dec 26; his D4792): a group folded or opened, or the Manning rows drawn or not, by any road, leaves
+    the days exactly where he put them. One note, `HisPlace` (`reanchor.ts`; `Matrix.tsx notePlace`, `keepHis`): the first whole day in view and how far it
+    stands from the names, read from the old grid as that redraw begins, and only where no landing stands. While it stands EVERY redraw that measures the
+    days puts that day back, worked out from the note each time and rounded to a screen dot, so ten folds are one dot out at most. It ends at his own scroll,
+    wheel or sideways finger, a day asked for, a zoom, another period, another squadron (next point), or the grid hidden; a window made narrower or wider ends nothing. At either end of the
+    year the day goes as near as the scroll allows, and comes back when the year is long enough again. So too in a window made so wide that the whole period
+    fits, where the grid can stand only at its beginning: his place, and a month pressed, come back once the window is narrower (`leftTheLanding`: an end of
+    0 is a real one; a hidden grid has none). Under a finger or in a coast nothing is written: it is
+    owed, and paid where a landing is given back. In each redraw one winner: a day newly asked for, a landing that stands, his place, the older note of a day
+    in view (`anchorRef`). Rearrange, which widens the names' column, is as it was.
+  - **It is its period's.** Another squadron's war with other dates, loaded in this one's place, asks for no day: the landing ends and the grid
+    opens on that period's own day (D1177). The same dates: he stays where he was, but his place through a fold ends there, what a finger still owed of it
+    too, for the two periods share an id. A note that is one war's alone asks `store.ts warKey` (squadron and period), never the period's id.
+  - **Everything that goes by where the grid stands is read where it lands** (`readPlace`): the lit month, the year, the months in
+    view, whether the phone's copy of the names takes the taps. The rows too, before the paint, for a day asked for, when the grid is
+    shown again and when it is made wider or narrower; a month button whose month is already drawn reads them at the scroll's rest.
+  - **Hidden** (Approvals or Balances in its place) the grid stands nowhere: a landing asked there is kept, the grid draws round it,
+    and it is made as the grid shows. Off screen with none asked, the grid keeps the month the period opens on.
+  Pins: `leavewar/ui/landing.test.tsx`, `leavewar/ui/reanchor.test.ts`, `e2e/grid-jump-leavewar.spec.ts`.
+- **The ring on the date row says today, so a day the page chose for itself wears it only where the period holds today** (30 Dec 26; his D4793, beside D1177,
+  D1266, D2158). The store keeps who chose the day (`store.ts focusOwn`, written with `focusDate` every time). The page's own: its first visit, a period
+  picked, made, come back or come in another's place, a squadron picked, midnight. Asked for: every other `focusDay` (the bell and Approvals' dates, the
+  under-manned list, a clash, an Undo), ringed in any period. The period itself decides, its first and last day counted in, never the year. The mark still
+  moves at midnight (D1266), and what midnight writes is the page's own: 31 December loses its ring and the year gone by never rings its 1 January. Where
+  the grid lands, the year in the corner and the months drawn go by the day itself, unringed too. The six-second ring on a man's cell (D1449) is another
+  thing. A new road to a landing says which it is: `focusDay(date, { own: true })`, or it counts as asked for. Pins: `leavewar/ui/todayring.test.tsx`,
+  `leavewar/ui/dayclock.test.ts`.
 - **Every row spans exactly the drawn columns plus the placeholders** — the
   header, the brackets, the fills, the roster rows, the count rows and the
   event rows (a band that began before the window is emitted from the first
@@ -13973,7 +14115,7 @@ Built on `claude/leave-war-m4-planning-d18224` from `docs/superpowers/plans/2026
   then every Manning row it turns amber or red, each in its colour; "SANS · not in Avail") · PLACED ("by <name>" when
   someone else placed it; a dash for a request saved before M4, which sorts first) · the paperclip (its count from two;
   a tap opens the documents read only) · Approve · Refuse. On a phone two lines a request (A11).
-- **Deciding (D1361, D1330, D1421):** Approve and Refuse rest grey, their words green and red; a tap decides that line at
+- **Deciding (D1361, D1330, D1421; since D4036 a decided line leaves the list at once and Undo brings it back, so the lit button described here is no longer met):** Approve and Refuse rest grey, their words green and red; a tap decides that line at
   once (one command, one Undo — `store.ts decideRequests`) and its button lights ("Approved" / "Refused"); the line stays
   where it is until he leaves Approvals or changes the dates, and a second tap on the lit button sends it back to pending.
   The lit one wears the cyan ring and the other turns grey, each with its drawn tick or cross, as in the bid windows

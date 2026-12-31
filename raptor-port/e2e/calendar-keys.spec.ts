@@ -241,6 +241,7 @@ test('the Leave War\'s Approvals, the note with Undo standing over the list in a
   await page.getByRole('button', { name: 'Pick dates…' }).click(); await expect(tid(page, 'appr-range')).toBeVisible()
   /* pressed by the keys, as a person at the keyboard would: a press of the mouse outside it shuts the calendar */
   await tid(page, 'appr-approve').first().focus()
+  await page.waitForTimeout(700)   // (the lines have just moved down under the calendar, and decide nothing for the first half second: his D4799)
   await page.keyboard.press('Enter'); await expect(tid(page, 'appr-note-undo')).toBeVisible()
   /* back to the dates by Shift+Tab: the list stands scrolled sideways at Approve, and it is the browser's own Tab that brings it back */
   for (let i = 0; i < 12 && !(await cursor(page)).id.startsWith('appr-range-day-'); i++) await page.keyboard.press('Shift+Tab')
