@@ -28,7 +28,8 @@ the later merge keeps both (D78).
 - **The 11 harmful jobs put to him, NOT YET ANSWERED ("Should detachments start once these 11 harmful fixes are done, whatever small faults turn up?"):** the five detachments rest on: [OIL-SECOND-WEEK-STALE] with [OIL-SWITCH-OWN-ROW]; [REQ-ROW-REVIVES]; [MIDNIGHT-CLASHES]; [CUT-INPUT-OIL-DOUBLE] with [LOAD-VOID-REFUSAL] and [LOAD-CUT-INPUT-PLACE]; [SIGNED-DAY-NAMES]. The six beside them: [FIRST-ADMIN-WALK-LEADS] (34); [UNDO-BOXES-FOLLOW]; [EVENT-PICKED-PRESET]; [TRK-IMPORT-REFUSE]; [TRK-LINE-LOSES-LINK]; D2 of [MSQ-LATER-LIST] (on his hold) with [LW-SILENT-DROPS] (2). Several of these items stand on the open branches of pull requests 1088, 1104 and 1109.
 - **To ask him, by D4910:** [FIRST-ADMIN-WALK-LEADS] (44), a pen or finger put down while the right mouse button is held can take a person off a calendar note; it does harm and he named that kind as low. Recommended: leave it last.
 - **Not settled:** whether the new repo is his own copy or the IT side's; what expanding SANS means. **Not compared by anybody:** the look-back's seven walks, listed as not started, against the full check of 27 Dec 26.
-- **Rulings:** D4910 · **Walk:** none, no app change · **Reads owed:** none · **Model:** Opus 5.6, high.
+- **Later the same day, D4911:** nobody uses the app yet, so the move waits only for a clean point, about 3 to 4 Jan; the eleven can be done after it. **Asked, not answered:** shall the chats finish their one job and start nothing new until the move (recommended, [LW-WINDOWS-ABOVE-KEYS] stopping at its drawings)?
+- **Rulings:** D4910, D4911 · **Walk:** none, no app change · **Reads owed:** Astra and a fresh Opus on the one line changed in `raptor-port/docs/bug-check-order.md` §5 (D4349) · **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/event-save-foot-660 -->

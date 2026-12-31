@@ -605,8 +605,8 @@ check can hold — about two to four features of one area. A feature he wants li
 
 **Features first, fixes riding along, one whole-app check at the end (owner, D490, 2 Oct 26).** New features are built first,
 grouped by area. An area's open small finds, and any tidy-up of its code, go into the feature batch that touches that area —
-never fixed and checked just before a feature changes the same screens, which pays for the check twice. A fault that harms
-people now (a wrong published record, wrong earned leave, lost data) is still fixed at once. Once the features are in, and
+never fixed and checked just before a feature changes the same screens, which pays for the check twice. A harmful fault
+(a wrong published record, wrong earned leave, lost data) is fixed before other faults; at once only when people use the app (D4911). Once the features are in, and
 before the database step (D473), ONE check of the whole app is run; its shape is designed when it is due.
 
 **Which machine runs the gates (owner D1086, 20 Oct 26):** while the repo is public, GitHub's run of the pull request is
