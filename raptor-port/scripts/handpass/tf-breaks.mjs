@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 import { stopIfNotRun } from '../pc-door.mjs'
+process.env.PC_BREAK_RUN = '1'   // a slow test file of this list is not sent away while the line is broken (D4851)
 
 const BREAKS = [
   ['B1 html.ts — the button drops its version', 'src/ui/html.ts',

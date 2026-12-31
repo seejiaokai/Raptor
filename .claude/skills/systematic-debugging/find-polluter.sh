@@ -47,8 +47,15 @@ for TEST_FILE in $TEST_FILES; do
 
   echo "[$COUNT/$TOTAL] Testing: $TEST_FILE"
 
-  # Run the test
-  npm test "$TEST_FILE" > /dev/null 2>&1 || true
+  # Run the test here, a slow one too: it is this PC's own files that are looked at (D4851).
+  # 2 and 75 are the PC saying it did not run the test: that is no clean test, so the search stops there, in the PC's own words.
+  CODE=0
+  SAID=$(PC_ONE_FILE=private npm test "$TEST_FILE" 2>&1) || CODE=$?
+  if [ "$CODE" = 2 ] || [ "$CODE" = 75 ]; then
+    printf '%s\n' "$SAID" | grep -A 12 'NOT RUN' || printf '%s\n' "$SAID" | tail -5
+    echo "INCOMPLETE: $TEST_FILE did not run, nor any after it. No polluter among the $((COUNT - 1)) before it."
+    exit "$CODE"
+  fi
 
   # Check if pollution appeared
   if [ -e "$POLLUTION_CHECK" ]; then

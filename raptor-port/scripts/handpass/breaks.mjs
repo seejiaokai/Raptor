@@ -90,7 +90,8 @@ function vitest(files, limitMs) {
   const t0 = Date.now()
   // It may wait for its place on his PC first: that is not the tests' own time, and its give-up must be heard.
   const r = spawnSync(process.execPath, [VITEST, 'run', ...files, '--reporter=dot', '--reporter=json', `--outputFile.json=${report}`],
-    { encoding: 'utf8', timeout: limitMs + (process.env.CI === undefined ? waitLimit() : 0), maxBuffer: 256 * 1024 * 1024, killSignal: 'SIGKILL' })
+    // marked: a break list's test file is never sent away as a slow one (pc-record.mjs, D4851)
+    { encoding: 'utf8', env: { ...process.env, PC_BREAK_RUN: '1' }, timeout: limitMs + (process.env.CI === undefined ? waitLimit() : 0), maxBuffer: 256 * 1024 * 1024, killSignal: 'SIGKILL' })
   let parsed = null
   if (existsSync(report)) { try { parsed = JSON.parse(readFileSync(report, 'utf8')) } catch { parsed = null } }
   const timedOut = r.error?.code === 'ETIMEDOUT' || (r.status === null && !!r.signal)

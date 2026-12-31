@@ -10,10 +10,27 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-/* The sender's limits, which the PC's door reads too (scripts/pc-door.mjs): sends out at once, minutes on one machine. */
-export const MAX_SENDS = 3                  // GitHub's machines also run the checks that gate merges
-export const TOO_WIDE = 10
+/* The sender's limits, which the PC's door reads too (scripts/pc-door.mjs). Sends out at once (D4851): targets, not ceilings,
+   since two chats asking in one moment can pass them by one or two; GitHub's 40 machines then queue the last. They also run
+   the checks that gate merges, so while two of those go the old three hold. */
+export const MAX_SENDS = 10
+export const CHAT_SENDS = 4                 // of them, one chat's
+export const BUSY_SENDS = 3                 // while two full checks are going, or GitHub does not say
+export const SPLIT_SENDS = 3                // one ask is split into at most this many
+export const TOO_WIDE = 10                  // minutes on one machine
+const ALONE = 18                            // one file by itself: the machine's own limit is 20, its install counted
+/** Would these files be too much for one machine? `minutes` as minutesFor gives them. */
+export const tooWide = (files, minutes) => minutes > (files.length === 1 ? ALONE : TOO_WIDE)
+/** One file this slow goes to GitHub at once (D4851): a send costs about 1.3 minutes and the push, so a shorter one costs less here. */
+export const SLOW_MS = 60_000
+/** It asks git for the list of files the PC's own project holds: on GitHub it would read another's, and prove nothing. */
+export const PRIVATE_FILES = 'src/powerapps/private-files.test.ts'
 export const TEST_FILE = /^src\/(?:[\w@-][\w.@-]*\/)*[\w@-][\w.@-]*\.test\.tsx?$/
+
+/** A chat's number, as typed, in a branch's name or on an old line: 09 is chat 9. */
+export const chatNumber = text => /^\d+$/.test(text) ? String(Number(text)) : String(text)
+/** Every push of a sender goes out by these words: git's own setting push.followTags would publish this PC's tags with it, a delete's too. */
+export const toGitHub = (...words) => ['push', '--no-follow-tags', '--porcelain', 'origin', ...words]
 
 export const messageOf = (id, files) => `Chosen tests ${id}\n\n${files.join('\n')}\n`
 export const filesOf = message => String(message).split(/\r?\n/).filter(l => TEST_FILE.test(l))
@@ -29,6 +46,9 @@ export function minutesFor(files, times) {
   const each = files.map(f => (times[f] ?? 5000) + 1000)
   return Math.max(...each, each.reduce((a, b) => a + b, 0) / 3) / 60_000
 }
+
+/** Is this file known to be slow, and one GitHub can run? One with no listed time is not known to be. */
+export const slowFile = (f, times = readTimes()) => TEST_FILE.test(f) && f !== PRIVATE_FILES && times[f] >= SLOW_MS && !tooWide([f], minutesFor([f], times))
 
 /* A share of 1/1 starts the longest files first (src/testing/timed-sequencer.ts). */
 const vitestArgs = (files, report) => ['vitest', 'run', ...files, '--shard=1/1', '--reporter=default', '--reporter=json', `--outputFile.json=${report}`]
@@ -55,7 +75,8 @@ export function judge(report, files, conclusion) {
     if (!files.includes(name)) continue
     const bad = testsOf(t).filter(a => a?.status === 'failed')
     for (const a of bad) lines.push(`failed: ${name} — ${a.fullName}`, `    ${first(a.failureMessages?.[0]) || 'no message: read the log'}`)
-    if (!bad.length && t.status === 'failed') lines.push(`failed: ${name} — the file itself`, `    ${first(t.message) || 'no message: read the log'}`)
+    if (!bad.length && t.status === 'failed') lines.push(`failed: ${name} — the file itself`, `    ${first(t.message) || 'no message: read the log'}`,
+      ...testsOf(t).length ? [] : ['    did not load: no test ran, so this proves nothing about a fix'])
     failed += bad.length || (t.status === 'failed' ? 1 : 0)
   }
   if (failed) return { word: 'FAILED', lines, tally: `${failed} failed` }

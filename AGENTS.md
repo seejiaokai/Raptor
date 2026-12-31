@@ -54,9 +54,10 @@ or change anything.**
 - **Branches:** each build job gets its own branch, `codex/<short-name>`, cut from `main` unless he names another
   base.
 - **Heavy checks go to GitHub first, and his PC refuses the ones GitHub can run** (the full unit suite, several
-  unit test files together, all browser tests, the gate set, Tracker smoke, speed check, the adapted probes, the document
+  unit test files together, one slow unit test file, all browser tests, the gate set, Tracker smoke, speed check, the adapted probes, the document
   self-test), printing how to send them. If you cannot push from your
-  sandbox, run the test files one at a time, or name the check in your report for the host. Any other heavy check
+  sandbox, run a single short unit test file yourself; several on one version, a slow one or a heavy check you name in your
+  report for the host. It is unsigned until you have read every answer the host gives back (D4851). Any other heavy check
   (several chosen browser files, one probe, several `node --test` files) runs from this checkout's `raptor-port/` through `node scripts/gatelock.mjs exec "<branch> — <what>" -- <command>`, several as one
   command. Never take the checks lock by hand. Every wait for the PC ends at 5 minutes: `PC BUSY — NOT RUN` means nothing
   ran, so do other work and ask again, never in a loop. A fanned-out walk books browser places and takes no lock
