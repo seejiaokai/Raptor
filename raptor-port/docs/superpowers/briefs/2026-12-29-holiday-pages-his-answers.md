@@ -53,4 +53,8 @@ up, the window stands at the top with Save in sight, and the grid's dates and ev
 The question was: when you drag the event window down, what should it do? 1 A: shorten it so Save stays in sight, the calendar a swipe away. 1 B
 (recommended by then): leave it as it is, Save below the screen until the window is dragged back up. The page: https://claude.ai/artifact/WHhJefxTd9KqvhzAMxJuF6.
 
-**Not recorded as a ruling yet:** his ideal setup is still to come, and it may change 1 B.
+**His exact words, 31 Dec 26, about 09:48, to chat 678:** "Idk should It remain unclicked on the name first, then show the cyan box selection on which day the user had selected. Then once the user clicks on the name, the window goes to just above the keyboard and not fully high up"
+With it two pictures from his iPhone, the same preview: (1) the window at the foot of the screen, no keyboard, the grid's dates and event rows in sight above
+it, "+" in every cell and nothing marking 18 Dec; (2) the name box tapped, the keyboard up, the window just above it with names of the grid in sight over it.
+
+**Not recorded as a ruling yet:** he put it as a question ("Idk should"); it is answered in the chat and is recorded with 1 B once he says yes.
