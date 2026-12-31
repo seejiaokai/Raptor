@@ -78,3 +78,11 @@ What he was told (a fresh Opus read it twice; scripts, numbers and pictures `D:/
 - For the build: a tap in the window never moves the button just tapped, even if the tap closes the keys (D2030, D2031; to be tried on his iPhone); while "Not saved" shows
   the window stops under it (D4437); it rises in step with the keys (D1412).
 **Asked, not answered yet:** "just above the keyboard" for every Leave War window that floats over the grid (recommended) or the event window only.
+
+**His exact words, 31 Dec 26, to chat 678:** "thats weird. I cant repllicate the fault of pressing the wrong date on my phone"; "which is faster, doing this job first then merge together or merge first then do the new design" (told: merge first); then, his answer:
+
+> merge live. all windows. make sure u save what we discussed on the various other areas of the design from astra and opus
+
+"all windows" answers: should "just above the keyboard" cover every Leave War window, or only the event window? He was told it means those that float over the grid, and that either reply is
+also his yes to the changes from Astra's review, listed to him in the same message (`2026-12-31-event-window-phone-astra-review.md`), with the new parts drawn for him before they are built.
+"merge live" is for pull request 1113.
