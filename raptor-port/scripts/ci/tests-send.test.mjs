@@ -2,12 +2,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { filesOf, judge, messageOf, minutesFor, readTimes, runHere } from './tests-form.mjs'
-import { PICTURES, RESTORED, Wrong, copyPlace, main, readCommand, sendId, snapshot, trueRun } from './tests-send.mjs'
+import { PICTURES, RESTORED, Wrong, copyPlace, main, readCommand, sendId, snapshot, trueRun, typedIn } from './tests-send.mjs'
 import { splitSends } from '../pc-door.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -240,7 +240,7 @@ function world({ branches = [], checks = 0, takes, push = 0, there = false, runs
     if (/^gh run download 9 -n tests-report/.test(line)) { const to = args.at(-1); mkdirSync(to, { recursive: true }); writeFileSync(join(to, 'tests.json'), typeof report === 'string' ? report : JSON.stringify(report)); return reply('', download) }
     throw Error('unexpected: ' + line)
   }
-  const deps = { run, note: line => noted.push(line), log: s => { said.push(s); calls.push('said ' + s) }, now: () => clock, sleep: async ms => { clock += ms }, times: () => times,
+  const deps = { typedIn: () => null, run, note: line => noted.push(line), log: s => { said.push(s); calls.push('said ' + s) }, now: () => clock, sleep: async ms => { clock += ms }, times: () => times,
     snapshot: (_, own) => { calls.push('snapshot'); deps.own = own; writeFileSync(join(own, 'index'), ''); if (refuse?.wrong) throw new Wrong(refuse.wrong); if (refuse) throw refuse; return made ?? { commit: HASH, left, unsaved: ['M x'], top: 'D:/here', branch: 'mine' } } }
   const go = (...more) => main(['--chat', '9', '--files', `${A} ${B}`, ...more], deps)
   const did = re => calls.filter(c => re.test(c))
@@ -570,7 +570,7 @@ test('redesign E: a folder that becomes a link between the look and the add is r
 test('a copy: code reached through a link to another folder is refused, whatever its name', t => {
   const { base, copy, own, send } = copied(t), away = join(base, 'away'); mkdirSync(away); writeFileSync(join(away, 'private.ts'), 'PRIVATE')
   symlinkSync(away, join(copy, RP, 'src/linked'), 'junction')
-  try { const s = send(); assert.doesNotMatch(s.patch, /PRIVATE/); assert.ok(!s.changed.some(c => /private\.ts/.test(c))) } catch (e) { assert.match(e.message, /src\/linked/) }
+  assert.throws(() => send(), e => e instanceof Wrong && /a link to another place[^]*src\/linked/.test(e.message))
   rmSync(join(copy, RP, 'src/linked')); assert.equal(readFileSync(join(away, 'private.ts'), 'utf8'), 'PRIVATE')
   own(RP + 'src/real.ts', 'r'); assert.ok(send().changed.includes('A ' + RP + 'src/real.ts'))
 })
@@ -603,8 +603,8 @@ test('a copy: what becomes public is printed before the push, by a dry run too',
   const copy = { commit: HASH, left: ['p.diff'], changed: ['M ' + RP + A], patch: '+edited\n', top: 'D:/c', branch: 'a copy of ' + 'a'.repeat(10) }
   for (const more of [[], ['--dry-run']]) {
     const w = world({ made: copy }); await w.go('--copy', 'D:/c', '--commit', 'a'.repeat(40), ...more)
-    const at = re => w.calls.findIndex(c => re.test(c)); assert.ok(at(/^said Public from now on[^]*M raptor-port\/src\/ui\/a\.test\.tsx[^]*\+edited/) > 0)
-    if (!more.length) assert.ok(at(/^said Public from now on/) < at(PUSH)); else assert.equal(at(PUSH), -1)
+    const at = re => w.calls.findIndex(c => re.test(c)), shown = /^said (?:This|A send) (?:goes|would put) public[^]*M raptor-port\/src\/ui\/a\.test\.tsx[^]*\+edited/; assert.ok(at(shown) > 0)
+    if (!more.length) { assert.ok(at(shown) < at(PUSH)); assert.ok(at(PUSH) < at(/^said Public from now on/)) } else { assert.equal(at(PUSH), -1); assert.doesNotMatch(w.said.join('\n'), /from now on/) }
     assert.ok(w.said.some(s => /LEFT OUT[^]*p\.diff/.test(s)))
   }
   const long = world({ made: { ...copy, patch: '+line\n'.repeat(2000) } }); await long.go('--copy', 'D:/c', '--commit', 'a'.repeat(40))
@@ -635,4 +635,85 @@ test('one file longer than ten minutes goes alone, inside the machine\'s twenty;
   const go = (files, times) => { const w = world({ times, report: whole(...files.split(' ').map(f => one(f, ['x', 'passed']))) }); return main(['--chat', '9', '--files', files], w.deps) }
   assert.equal(await go(A, { [A]: 11.7 * 60_000 }), 0); assert.equal(await go(A, { [A]: 19 * 60_000 }), 2)
   assert.equal(await go(`${A} ${B}`, { [A]: 11.7 * 60_000, [B]: 10.6 * 60_000 }), 2)
+})
+
+// ---- D4853: the extra check, and round 4's smaller faults, each seen failing first ----
+test('D4853 a send typed in a helper\'s copy that does not name that copy is refused, with settings, with none, and with no git at all', t => {
+  const { base, dir, copy, commit, run } = copied(t), here = (cwd, from) => typedIn(run, cwd, from), its = resolve(copy).replaceAll('\\', '/')
+  for (const cwd of [copy, join(copy, 'raptor-port'), join(copy, 'raptor-port/src/ui')]) {
+    assert.match(here(cwd), /copy/); assert.ok(here(cwd).includes(`--copy "${its}" --commit ${commit}`), here(cwd)); assert.equal(here(cwd, { copy, commit }), null)
+    assert.equal(here(cwd, { copy: copy + '/', commit }), null)
+  }
+  // another folder's copy named, and the chat's own checkout named as one
+  const other = join(base, 'other'); mkdirSync(join(other, 'raptor-port/src'), { recursive: true })
+  for (const named of [other, dir]) assert.match(here(copy, { copy: named, commit }), /another folder/)
+  // no settings: refused all the same, and the number is left to fill in
+  for (const k of ['raptor.host', 'raptor.commit']) spawnSync('git', ['config', '--unset', k], { cwd: copy })
+  assert.match(here(copy), /--commit <the 40-character number of the commit it was made from>/)
+  for (const bare of [other, join(other, 'raptor-port/src')]) assert.match(here(bare), /--copy "/, 'no git at all')
+  // laid inside the chat's own checkout, with no git of its own: that one's must not answer for it
+  const inside = join(dir, 'inner'); mkdirSync(join(inside, 'raptor-port/src'), { recursive: true }); assert.match(here(join(inside, 'raptor-port')), /--copy "/); rmSync(inside, { recursive: true })
+})
+test('D4853 a send typed in a chat\'s own checkout, another worktree of it, or no project folder at all goes through', t => {
+  const { base, dir, copy, commit, git, run } = copied(t), tree = join(base, 'tree'); git('worktree', 'add', '-q', '--detach', tree)
+  for (const cwd of [dir, join(dir, 'raptor-port'), tree, join(tree, 'raptor-port/src'), base, tmpdir()]) { assert.equal(typedIn(run, cwd), null, cwd); assert.equal(typedIn(run, cwd, { copy, commit }), null, cwd) }
+  // reached through a link it is the same checkout
+  const link = join(base, 'to-work'); symlinkSync(dir, link, 'junction'); assert.equal(typedIn(run, join(link, 'raptor-port')), null); rmSync(link)
+})
+test('D4853 the sender asks where it was typed before anything is made, and a refusal sends nothing', async () => {
+  const w = world(); w.deps.typedIn = (run, cwd, from) => { assert.equal(cwd, process.cwd()); assert.equal(from, undefined); return 'typed in a copy' }
+  assert.equal(await w.go(), 2); assert.match(w.said.at(-1), /^WRONG COMMAND: typed in a copy\. Nothing sent\.$/); assert.deepEqual(w.did(/snapshot|git push/), [])
+  const c = world({ made: { commit: HASH, left: [], changed: [], patch: '', top: 'D:/c', branch: 'x' } }); let asked; c.deps.typedIn = (run, cwd, from) => { asked = from; return null }
+  await c.go('--copy', 'D:/c', '--commit', 'a'.repeat(40)); assert.deepEqual(asked, { copy: resolve('D:/c'), commit: 'a'.repeat(40) })
+})
+test('D4853 the last line says whose code was tested, whatever came of it', async () => {
+  for (const [w, word] of [[world(), 'PASSED'], [world({ report: whole(one(A, ['x', 'failed', 'no']), one(B, ['y', 'passed'])) }), 'FAILED'], [world({ push: 1 }), 'NO RESULT']]) { await w.go(); assert.match(w.said.at(-1), RegExp(`^${word}: [^]*The code tested: D:/here \\(mine\\)\\.$`)) }
+  const dry = world(); await dry.go('--dry-run'); assert.match(dry.said.at(-1), /^NO RESULT: a dry run, nothing sent\. The code (?:it would test|tested): D:\/here \(mine\)\.$/)
+  const typo = world(); await main(['--chat', '9', '--files', 'x'], typo.deps); assert.doesNotMatch(typo.said.at(-1), /The code/)
+})
+test('round 4: a chat\'s own send refuses code behind a link, edited, added or committed long ago', t => {
+  const { base, dir, put, snap, git } = repo(t), far = join(base, 'far'), link = join(dir, RP + 'src/link'); mkdirSync(far); writeFileSync(join(far, 'k.ts'), 'PRIVATE')
+  symlinkSync(far, link, 'junction'); t.after(() => rmSync(link, { force: true }))
+  const refused = why => assert.throws(() => snap(), e => e instanceof Wrong && /src\/link[^]*link/.test(e.message), why)
+  if (process.platform === 'win32') refused('not added')
+  git('add', '-A'); refused('added'); git('commit', '-qm', 'mine'); refused('committed'); writeFileSync(join(far, 'k.ts'), 'PRIVATE 2'); refused('committed, then edited')
+  rmSync(link, { force: true }); git('rm', '-rq', '--cached', RP + 'src/link'); git('commit', '-qm', 'gone')
+  // a tracked folder swapped for a link, its file edited there
+  put(RP + 'src/deep/e.ts', 'mine'); git('add', '-A'); git('commit', '-qm', 'deep'); git('push', '-q', 'origin', 'HEAD:main'); git('fetch', '-q', 'origin'); assert.ok(snap())
+  writeFileSync(join(far, 'e.ts'), 'PRIVATE'); renameSync(join(dir, RP + 'src/deep'), join(base, 'was')); symlinkSync(far, join(dir, RP + 'src/deep'), 'junction')
+  try { assert.throws(() => snap(), /src\/deep/) } finally { rmSync(join(dir, RP + 'src/deep'), { force: true }) }
+})
+test('round 4: a file with a second name elsewhere on the disk is not sent, from a copy or unsaved from a chat\'s own folder', t => {
+  const { base, copy, dir, own, send, own_, run, put, git } = copied(t); writeFileSync(join(base, 'outside.ts'), 'PRIVATE')
+  linkSync(join(base, 'outside.ts'), join(copy, RP + 'src/hard.ts')); assert.throws(() => send(), e => e instanceof Wrong && /src\/hard\.ts has a second name/.test(e.message)); rmSync(join(copy, RP + 'src/hard.ts')); own(RP + 'src/fine.ts', 'f'); assert.ok(send())
+  const snap = () => snapshot(run, own_, [A], sendId('9', NOW), NOW); assert.ok(snap())
+  linkSync(join(base, 'outside.ts'), join(dir, RP + 'src/hard.ts')); assert.throws(snap, /src\/hard\.ts has a second name/)
+  rmSync(join(dir, RP + 'src/hard.ts')); rmSync(join(dir, RP + 'src/gone.ts')); linkSync(join(base, 'outside.ts'), join(dir, RP + 'src/gone.ts')); assert.throws(snap, /src\/gone\.ts has a second name/, 'a tracked file put in its place')
+  rmSync(join(dir, RP + 'src/gone.ts')); put(RP + 'src/gone.ts', 'x'); put(RP + 'src/x.ts', 'x'); git('add', '-A'); git('commit', '-qm', 'x'); linkSync(join(dir, RP + 'src/x.ts'), join(base, 'twin.ts')); assert.ok(snap(), 'committed: it is in the history already')
+})
+test('round 4: an empty folder named like a settings file stops a copy\'s send; a file that became a folder is called one', t => {
+  const { copy, own, send } = copied(t)
+  for (const p of ['.env.d', RP + '.env.local']) { mkdirSync(join(copy, p)); assert.throws(() => send(), e => e instanceof Wrong && e.message.includes(p), p); rmSync(join(copy, p), { recursive: true }) }
+  mkdirSync(join(copy, RP + 'src/empty')); assert.ok(send(), 'any other empty folder is nothing')
+  rmSync(join(copy, RP + 'src/gone.ts')); mkdirSync(join(copy, RP + 'src/gone.ts')); own(RP + 'src/gone.ts/in.ts', 'i')
+  assert.throws(() => send(), e => /src\/gone\.ts is a folder here/.test(e.message) && !/link/.test(e.message))
+})
+test('round 4: a send that found no place says that nothing left; a push nobody answered, with the branch at another commit, is not known', async () => {
+  const w = world({ branches: outNow(10) }); assert.equal(await w.go(), 4); assert.match(w.said.at(-1), /after 5 minutes' wait: nothing left this PC/); assert.equal(w.noted[0].left, 'no')
+  const odd = world({ push: 1, there: 'd'.repeat(40), fail: l => /--delete/.test(l) }); assert.equal(await odd.go(), 4); assert.equal(odd.noted[0].left, 'unknown'); assert.match(odd.said.at(-1), /may be public/)
+})
+test('round 4: git\'s answer on what is left out counts only when it is whole and without a warning, and this PC\'s own list must be readable', t => {
+  const r = copied(t), { base, copy, commit, own } = r, go = run => snapshot(run, r.own_, [A], sendId('9', NOW), NOW, { copy, commit }); own(RP + 'src/new.ts', 'n'); assert.ok(go(r.run))
+  const changed = by => (cmd, args, opts) => { const x = r.run(cmd, args, opts); return args.includes('check-ignore') ? { ...x, ...by(x) } : x }, dumb = e => !(e instanceof Wrong) && /cannot say what is left out here/.test(e.message)
+  assert.throws(() => go(changed(() => ({ stderr: 'warning: unable to access a list' }))), dumb, 'a warning')
+  assert.throws(() => go(changed(x => ({ stdout: x.stdout.split('\0').slice(0, -5).join('\0') + '\0' }))), dumb, 'cut short')
+  assert.throws(() => go(changed(x => ({ stdout: x.stdout.replace('src/new.ts', 'src/old.ts') }))), dumb, 'of another name')
+  assert.throws(() => go((cmd, args, opts) => args.includes('info/exclude') ? { status: 1, stdout: '', stderr: '' } : r.run(cmd, args, opts)), dumb, 'its own list cannot be found')
+  const was = process.env.XDG_CONFIG_HOME, home = join(base, 'cfg'); mkdirSync(join(home, 'git/ignore'), { recursive: true })
+  const plain = (cmd, args, opts = {}) => args.includes('core.excludesFile') && args.includes('--get') ? { status: 1, stdout: '', stderr: '' } : r.run(cmd, args, opts)
+  try { process.env.XDG_CONFIG_HOME = home; assert.throws(() => go(plain), dumb, 'this PC\'s default list is no file') } finally { if (was === undefined) delete process.env.XDG_CONFIG_HOME; else process.env.XDG_CONFIG_HOME = was }
+})
+test('round 4: what the chat\'s own checkout leaves out is left out of its helper\'s copy too', t => {
+  const { dir, own, send } = copied(t), list = join(dir, '.git/info/exclude'); mkdirSync(dirname(list), { recursive: true }); own(RP + 'src/mine.ts', 'KEY'); assert.ok(send())
+  writeFileSync(list, 'mine.ts\n'); assert.throws(() => send(), e => e instanceof Wrong && /src\/mine\.ts/.test(e.message))
 })

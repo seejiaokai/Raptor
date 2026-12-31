@@ -535,11 +535,13 @@ export function movedTo(parts, cwd = process.cwd()) {
 }
 /** Several unit test files given to exec with no reason (D4853): will the test program ask the door for them itself? Only for a command read whole,
  *  after any `cd … &&` it opens with, with no word that moves it or names other settings, in a folder whose own settings load the booking. A short
- *  list of what is known to ask: anything else is refused, never guessed at. exec passes no CI on. */
+ *  list of what is known to ask: anything else is refused, never guessed at, an option too (npm takes `--prefi=` for its --prefix). exec passes no CI on. */
+const HARMLESS = /^(?:--|-t|--(?:testNamePattern|project|reporter|bail|testTimeout)(?:=.*)?)$/
 export function asksItself(parts, cwd = process.cwd()) {
   const at = movedTo(parts, cwd)
   let own = parts.join(' ')
   while (MOVED.test(own)) own = own.replace(MOVED, '')
+  if ((plainWords(parts.length > 1 ? parts : [own]) ?? []).some(x => x.startsWith('-') && !HARMLESS.test(x))) return false
   return booksItself(parts.length > 1 ? parts : [own], { cwd: at, home: at, env: {}, oneBrowserFile: () => false })
 }
 /** A command that is, word for word, a check the pull request's run covers meets the door before the PC is closed for it
