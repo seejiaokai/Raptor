@@ -3,7 +3,7 @@
    22 Dec 26; heavy checks go to GitHub first, D3994). The design and why each part is as it is:
    docs/superpowers/plans/2026-12-22-tests-send-redesign.md. In the background:
 
-     cd "<this checkout>/raptor-port" && node scripts/ci/tests-send.mjs --chat 515 --files "src/ui/a.test.tsx src/b.test.ts" [--dry-run]
+     node "<this checkout>/raptor-port/scripts/ci/tests-send.mjs" --chat 515 --files "src/ui/a.test.tsx src/b.test.ts" [--dry-run]
      … --copy "<folder>" --commit <its commit's whole number>      a helper's copy, by its chat's own checkout (D4851)
 
    One send is one commit, one branch, one machine, one report.
@@ -79,16 +79,17 @@ export function typedIn(run, cwd, from) {
   let at = resolve(cwd)
   while (!existsSync(join(at, 'raptor-port', 'src'))) { const up = dirname(at); if (up === at) return null; at = up }
   at = realPlace(at)
-  const ITS = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_/i.test(k)))
+  const ITS = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_(?!CONFIG)/i.test(k)))   // its settings stay: they may be what lets git read this folder at all
   const git = (opts, ...args) => { const r = run('git', args, { env: ITS, ...opts }); return r.status === 0 ? r.stdout.trim() : '' }
   const home = opts => realPlace(git(opts, 'rev-parse', '--path-format=absolute', '--git-common-dir') || ''), ours = home({}), top = realPlace(git({ cwd: at }, 'rev-parse', '--show-toplevel') || '')
   if (!ours) throw Error('git cannot say whose checkout this is')
-  if (top && same(top, at) && same(home({ cwd: at }) ?? '', ours)) return null
+  const its = key => top && same(top, at) ? git({ cwd: at }, 'config', '--local', '--get', key) : '', commit = /^[0-9a-f]{40}$/.test(its('raptor.commit')) ? its('raptor.commit') : '<the 40-character number of the commit it was made from>'
+  const add = `--copy "${at.replaceAll('\\', '/')}" --commit ${commit}`, host = its('raptor.host')
+  if (top && same(top, at) && same(home({ cwd: at }) ?? '', ours)) return host && !from ? `this is a helper's copy, and its chat's checkout sends for it: node "${host.replaceAll('\\', '/')}/raptor-port/scripts/ci/tests-send.mjs" with the same words and ${add}` : null
   const named = from && realPlace(from.copy)
   if (named && same(named, at)) return null
-  const commit = top && same(top, at) ? git({ cwd: at }, 'config', '--local', '--get', 'raptor.commit') : ''
-  return `${from ? `--copy names another folder than the copy it is typed in, so another folder's code would be tested` : 'it is typed in a helper\'s copy that it does not name, so your chat\'s code would be tested, not the copy\'s'}. ` +
-    `Add --copy "${at.replaceAll('\\', '/')}" --commit ${/^[0-9a-f]{40}$/.test(commit) ? commit : '<the 40-character number of the commit it was made from>'}`
+  return from ? `--copy names another folder than the copy it is typed in, so another folder's code would be tested. Put in their place ${add}`
+    : `it is typed in a helper's copy that it does not name, so your chat's code would be tested, not the copy's. Add ${add}`
 }
 
 /* What every snapshot ends with: the asked files are in it, no other would run beside them, and one neutral commit on `base`. */
@@ -268,7 +269,6 @@ export function snapshot(run, own, files, id, ms, from) {
   // looked for before the add, which would hide them
   if (git(['ls-files', '-u', '-z'], at)) refuse('a merge here still has conflicts: settle them first')
   const touched = list(git(['ls-files', '-m', '-z', '--', ':/'], at)).filter(p => !pictured(p))
-  checkNames(top, touched)
   // --sparse: without it a file kept out of this checkout but written again goes in with its old text
   git(['add', '-u', '--sparse', '--', ':/'], at)
   for (const entry of list(git(['ls-files', '-v', '-z'], at))) {
@@ -278,7 +278,6 @@ export function snapshot(run, own, files, id, ms, from) {
   }
   const fresh = list(git(['ls-files', '-z', '--others', '--exclude-standard', '--', ':/'], at))
   const code = fresh.filter(f => CODE.test(f)), left = fresh.filter(f => !CODE.test(f) && !pictured(f))
-  checkNames(top, code)
   if (code.length) git(['add', '--sparse', '--pathspec-from-file=-', '--pathspec-file-nul'], { ...at, input: code.map(f => ':(literal)' + f).join('\0') })
   const base = run('git', ['merge-base', 'HEAD', 'refs/remotes/origin/main'])
   if (base.status !== 0) refuse('no commit shared with origin/main: git fetch origin first')
@@ -287,6 +286,8 @@ export function snapshot(run, own, files, id, ms, from) {
   const tree = git(['write-tree'], at).trim()
   // every path that is not the public commit's, saved long ago or just now: git takes a folder behind a link for this folder's own once it is added
   checkLinks(top, list(git(['diff-tree', '-r', '-z', '--name-only', '--no-renames', '--diff-filter=d', base.stdout.trim(), tree], at)))
+  // and none that is not saved in a commit yet, added or not, may be another folder's file under a second name
+  checkNames(top, list(git(['diff-tree', '-r', '-z', '--name-only', '--no-renames', '--diff-filter=d', 'HEAD', tree], at)).filter(p => !pictured(p)))
   const commit = seal(git, at, tree, base.stdout.trim(), files, id, ms)
   const unsaved = pairs(git(['diff-tree', '-r', '-z', '--name-status', '--no-renames', 'HEAD', tree], at))
   return { commit, left, top, unsaved: unsaved.filter(([, p]) => !pictured(p)).map(p => p.join(' ')), branch: real(['branch', '--show-current']) || 'no branch' }
@@ -309,9 +310,9 @@ async function send({ chat, files, dry, from }, { run, log, sleep, now, snapshot
   const { commit, left, unsaved, top, branch, changed, patch } = snapshot(run, own, files, id, now(), from)
   // it ends in its own commit's number: work put on it later has another, and is never taken for this tool's
   const ref = 'refs/heads/tests/' + id.slice(0, -8) + commit
-  after.tested = `${dry ? 'The code it would test' : 'The code tested'}: ${top.replaceAll('\\', '/')} (${branch}).`
+  after.whose = `Whose code: ${top.replaceAll('\\', '/')} (${branch}).`
   log(`SNAPSHOT TAKEN: you may edit now. ${files.length} test files from ${top} (${branch}).`)
-  if (from) log(changed.length ? `${dry ? 'A send would put public' : 'This goes public with this send'}, beside the commit it was made from:\n  ${changed.join('\n  ')}\n` + (patch.length > PRINTED ? `(${patch.split('\n').length} lines: git show ${commit})` : patch.trimEnd()) : 'The copy\'s code is the public commit\'s own.')
+  if (from) log(changed.length ? `${dry ? 'A send would put public' : 'This goes public with this send'}, beside the commit it was made from:\n  ${changed.join('\n  ')}\n` + (patch.length > PRINTED ? `(${patch.split('\n').length} lines: git -C "${join(HERE, '..').replaceAll('\\', '/').replace(/\/$/, '')}" show ${commit})` : patch.trimEnd()) : 'The copy\'s code is the public commit\'s own.')
   else log(unsaved.length ? 'Unsaved work sent too:\n  ' + unsaved.join('\n  ') : 'No unsaved work.')
   const leftOut = left.length ? (from ? 'New files LEFT OUT (only code goes from a copy):' : 'New files LEFT OUT (git add one to send it):') + '\n  ' + left.join('\n  ') : ''
   if (leftOut) log(leftOut)
@@ -412,7 +413,7 @@ export async function main(argv, deps = {}) {
   try {
     command = readCommand(argv)
     const elsewhere = d.typedIn(d.run, process.cwd(), command.from)
-    if (elsewhere) refuse(elsewhere)
+    if (elsewhere) { command.from = null; refuse(elsewhere) }      // no way back is printed for a folder it should not have named
     own = mkdtempSync(join(tmpdir(), 'raptor-tests-send-'))
     v = await send(command, d, own, after)
   } catch (e) { v = e instanceof Wrong ? { word: 'WRONG COMMAND', tally: e.message + '. Nothing sent.' } : { word: 'NO RESULT', tally: String(e?.message ?? e) } }
@@ -426,7 +427,7 @@ export async function main(argv, deps = {}) {
   else if (v.word === 'WRONG COMMAND' && command?.from) d.log('Where GitHub cannot be given this version, run it from the copy, one file at a time, each so:\n' + say.oneHere(command.files[0], join(command.from.copy, 'raptor-port')))
   // on the PC's record: who sends, and what came back (gatelock.mjs report)
   if (command && !command.dry) try { d.note({ event: 'sent', files: command.files.length, chat: command.chat, verdict: v.word, seconds: Math.round((d.now() - began) / 1000), left: after.left ?? 'no' }) } catch { /* it stops nothing */ }
-  d.log(`${v.word}: ${v.tally}` + (after.tested ? `${/[.]$/.test(v.tally) ? '' : '.'} ${after.tested}` : ''))
+  d.log(`${v.word}: ${v.tally}` + (after.whose ? `${/[.]$/.test(v.tally) ? '' : '.'} ${after.whose}` : ''))
   return CODES[v.word]
 }
 

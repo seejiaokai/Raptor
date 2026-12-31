@@ -920,13 +920,14 @@ async function main() {
     if (membership().inside) { ran = true; ran = await runPlain(how); return }
     const { browserRequest } = await import('./pc-places.mjs')
     const oneBrowserFile = args => browserRequest(args, 1).type === 'browser'
-    if (typed === undefined && booksItself(parts, { oneBrowserFile })) { ran = true; ran = await runPlain(how); return }
+    // Several unit test files with no reason go on only where the test program is known to ask the door for them (D4853): asked first, for a command
+    // that seems to book for itself may be led elsewhere by an option.
+    const named = typed === undefined && !asksItself(parts) && severalNamed(parts)
+    if (typed === undefined && !named && booksItself(parts, { oneBrowserFile })) { ran = true; ran = await runPlain(how); return }
     const kind = wholeCheck(parts)
     // A frozen copy has no branch: the words the chat gave say whose it is.
     const branch = branchName(process.cwd(), ownerBranch(who)), told = { kind, what: parts.length > 1 ? parts : cmd, branch, session: mySession(), chat }
-    // Several unit test files with no reason go on only where the test program is known to ask the door for them (D4853).
-    const named = typed === undefined && !asksItself(parts) && severalNamed(parts)
-    const asked = named ? door('unit files', { typed: true, files: named, branch, from: 'exec' }) : door(kind, { why: typed, cwd: movedTo(parts), branch, from: 'exec' })
+    const asked = named ? door('unit files', { typed: true, files: named, filtered: /(?:^|\s)(?:-t|--testNamePattern)(?:[\s=]|$)/.test(parts.join(' ')), branch, from: 'exec' }) : door(kind, { why: typed, cwd: movedTo(parts), branch, from: 'exec' })
     if (!asked.run) { noteRefused(recordRoot(), { ...told, ...named && { kind: 'unit files' }, way: asked.way }); console.error(asked.text); process.exitCode = asked.code; return }
     // Given with no reason, the PC is asked for again by each runner inside, and with CI set none asks: CI is not passed on.
     const unasked = asked.why === 'no-route', ci = unasked && Object.keys(process.env).filter(k => /^CI$/i.test(k))

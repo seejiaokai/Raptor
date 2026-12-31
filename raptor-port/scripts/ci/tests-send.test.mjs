@@ -608,7 +608,7 @@ test('a copy: what becomes public is printed before the push, by a dry run too',
     assert.ok(w.said.some(s => /LEFT OUT[^]*p\.diff/.test(s)))
   }
   const long = world({ made: { ...copy, patch: '+line\n'.repeat(2000) } }); await long.go('--copy', 'D:/c', '--commit', 'a'.repeat(40))
-  assert.ok(long.said.every(s => s.length < 9000), 'a long one does not push the verdict out of sight'); assert.ok(long.said.some(s => s.includes('git show ' + HASH)))
+  assert.ok(long.said.every(s => s.length < 9000), 'a long one does not push the verdict out of sight'); assert.ok(long.said.some(s => /git -C "[^"]+" show c{40}/.test(s)), 'from any folder: the commit is in the chat\'s git')
 })
 test('the file that reads the PC\'s own list of files is never sent, alone or with others', async () => {
   for (const files of ['src/powerapps/private-files.test.ts', `${A} src/powerapps/private-files.test.ts`]) {
@@ -667,9 +667,9 @@ test('D4853 the sender asks where it was typed before anything is made, and a re
   await c.go('--copy', 'D:/c', '--commit', 'a'.repeat(40)); assert.deepEqual(asked, { copy: resolve('D:/c'), commit: 'a'.repeat(40) })
 })
 test('D4853 the last line says whose code was tested, whatever came of it', async () => {
-  for (const [w, word] of [[world(), 'PASSED'], [world({ report: whole(one(A, ['x', 'failed', 'no']), one(B, ['y', 'passed'])) }), 'FAILED'], [world({ push: 1 }), 'NO RESULT']]) { await w.go(); assert.match(w.said.at(-1), RegExp(`^${word}: [^]*The code tested: D:/here \\(mine\\)\\.$`)) }
-  const dry = world(); await dry.go('--dry-run'); assert.match(dry.said.at(-1), /^NO RESULT: a dry run, nothing sent\. The code (?:it would test|tested): D:\/here \(mine\)\.$/)
-  const typo = world(); await main(['--chat', '9', '--files', 'x'], typo.deps); assert.doesNotMatch(typo.said.at(-1), /The code/)
+  for (const [w, word] of [[world(), 'PASSED'], [world({ report: whole(one(A, ['x', 'failed', 'no']), one(B, ['y', 'passed'])) }), 'FAILED'], [world({ push: 1 }), 'NO RESULT']]) { await w.go(); assert.match(w.said.at(-1), RegExp(`^${word}: [^]*Whose code: D:/here \\(mine\\)\\.$`)) }
+  const dry = world(); await dry.go('--dry-run'); assert.match(dry.said.at(-1), /^NO RESULT: a dry run, nothing sent\. Whose code: D:\/here \(mine\)\.$/)
+  const typo = world(); await main(['--chat', '9', '--files', 'x'], typo.deps); assert.doesNotMatch(typo.said.at(-1), /Whose code/)
 })
 test('round 4: a chat\'s own send refuses code behind a link, edited, added or committed long ago', t => {
   const { base, dir, put, snap, git } = repo(t), far = join(base, 'far'), link = join(dir, RP + 'src/link'); mkdirSync(far); writeFileSync(join(far, 'k.ts'), 'PRIVATE')
@@ -688,6 +688,7 @@ test('round 4: a file with a second name elsewhere on the disk is not sent, from
   linkSync(join(base, 'outside.ts'), join(copy, RP + 'src/hard.ts')); assert.throws(() => send(), e => e instanceof Wrong && /src\/hard\.ts has a second name/.test(e.message)); rmSync(join(copy, RP + 'src/hard.ts')); own(RP + 'src/fine.ts', 'f'); assert.ok(send())
   const snap = () => snapshot(run, own_, [A], sendId('9', NOW), NOW); assert.ok(snap())
   linkSync(join(base, 'outside.ts'), join(dir, RP + 'src/hard.ts')); assert.throws(snap, /src\/hard\.ts has a second name/)
+  git('add', '-A'); assert.throws(snap, /src\/hard\.ts has a second name/, 'added, not saved'); git('rm', '-q', '--cached', RP + 'src/hard.ts')
   rmSync(join(dir, RP + 'src/hard.ts')); rmSync(join(dir, RP + 'src/gone.ts')); linkSync(join(base, 'outside.ts'), join(dir, RP + 'src/gone.ts')); assert.throws(snap, /src\/gone\.ts has a second name/, 'a tracked file put in its place')
   rmSync(join(dir, RP + 'src/gone.ts')); put(RP + 'src/gone.ts', 'x'); put(RP + 'src/x.ts', 'x'); git('add', '-A'); git('commit', '-qm', 'x'); linkSync(join(dir, RP + 'src/x.ts'), join(base, 'twin.ts')); assert.ok(snap(), 'committed: it is in the history already')
 })
@@ -716,4 +717,18 @@ test('round 4: git\'s answer on what is left out counts only when it is whole an
 test('round 4: what the chat\'s own checkout leaves out is left out of its helper\'s copy too', t => {
   const { dir, own, send } = copied(t), list = join(dir, '.git/info/exclude'); mkdirSync(dirname(list), { recursive: true }); own(RP + 'src/mine.ts', 'KEY'); assert.ok(send())
   writeFileSync(list, 'mine.ts\n'); assert.throws(() => send(), e => e instanceof Wrong && /src\/mine\.ts/.test(e.message))
+})
+test('round 5: a send refused for the folder it was typed in gives no command that would run the other one, and says to replace what was typed', async t => {
+  const { base, copy, commit, run } = copied(t), other = join(base, 'other'); mkdirSync(join(other, 'raptor-port/src'), { recursive: true })
+  const words = typedIn(run, copy, { copy: other, commit }); assert.match(words, /Put in their place --copy "/); assert.ok(words.includes(resolve(copy).replaceAll('\\', '/')) && !words.includes(resolve(other).replaceAll('\\', '/')))
+  const w = world(); w.deps.typedIn = () => 'elsewhere'; assert.equal(await w.go('--copy', 'D:/c', '--commit', 'a'.repeat(40)), 2); assert.doesNotMatch(w.said.join('\n'), /npx vitest|D:\/c/i)
+})
+test('round 5: what a program was given to read a folder that is another user\'s stays; what points git elsewhere does not', t => {
+  const { copy, dir, run } = copied(t), was = {}, set = { GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'safe.directory', GIT_CONFIG_VALUE_0: '*', GIT_DIR: join(copy, '.git') }, seen = []
+  try { for (const [k, v] of Object.entries(set)) { was[k] = process.env[k]; process.env[k] = v } assert.match(typedIn((c, a, o) => { seen.push(o.env); return run(c, a, o) }, copy), /--copy "/) } finally { for (const k of Object.keys(set)) if (was[k] === undefined) delete process.env[k]; else process.env[k] = was[k] }
+  for (const env of seen) { assert.equal(env.GIT_CONFIG_COUNT, '1'); assert.equal(env.GIT_DIR, undefined) } assert.equal(typedIn(run, dir), null)
+})
+test('round 5: a copy\'s own sender says that its chat\'s checkout sends for it, by the whole line', t => {
+  const { copy, dir, commit } = copied(t), own = trueRun((cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: join(copy, 'raptor-port'), encoding: 'utf8', ...opts })), said = typedIn(own, copy)
+  assert.ok(said.includes(`${dir.replaceAll('\\', '/')}/raptor-port/scripts/ci/tests-send.mjs`) && said.includes(`--commit ${commit}`), said)
 })

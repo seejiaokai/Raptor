@@ -414,7 +414,7 @@ export const say = {
   smallJob: held => `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}). Run this again in the background, or ` +
     'with a limit of 6 minutes or more: it waits its turn by itself, up to 5 minutes, then says where to go.',
   uncounted: (held, facts) => (!held ? 'LOCK GUARD (D4430): these tests would not be counted: with CI set, or settings of its own, vitest books no place and asks nobody. ' +
-    'Run it plainly from raptor-port: it runs, or says how GitHub can.' :
+    'Run it plainly from raptor-port, with CI taken out if the shell has it set: it runs, or says how GitHub can.' :
     `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}), and this command would not be counted beside it: it sets CI, ` +
     'names its own settings, or runs outside this project\'s raptor-port. Run it plainly from raptor-port, in the background, and it waits its turn; or do other work and ask again later.') +
     '\nIf it cannot run plainly, it needs the PC to itself. ' + say.again(facts),
@@ -422,7 +422,8 @@ export const say = {
      folder's code three designs running. The exact line comes from the test program, which has the files. */
   grouped: facts => [`PC DOOR — NOT RUN HERE (D4430, D4853): several unit test files go to GitHub as one send, wherever they are typed. Only words were read, so nobody here can say whose code they are, and no line is given.`,
     'Send them, in the background: node, then raptor-port/scripts/ci/tests-send.mjs of your chat\'s own checkout, by its full address, then --chat <its number> --files "<the names, from src/>". ' +
-      'A helper in a copy of its own uses the line in its order, with --copy "<the copy>" --commit <the commit it was made from>: without them your chat\'s code is tested, not yours. The last line of a send says whose code it was.',
+      'A helper in a copy of its own uses the line in its order, with --copy "<the copy>" --commit <the commit it was made from>: without them your chat\'s code is tested, not yours, unless the send is typed in the copy, where it is refused. ' +
+      'A helper in a worktree of this git uses that worktree\'s own tests-send.mjs, with neither. The last line of a send says whose code it was.',
     'Not sure of the line? In the raptor-port the tests are in, by its full address, start them behind the launcher with no reason ' +
       `(${say.front(facts)} npx vitest run <the files>): the test program knows the files and prints the exact line, or, where GitHub cannot take them, runs them with the PC to itself.`,
     'What is sent stays public. If anything in it must stay private, run one file at a time here instead, a slow one with PC_ONE_FILE=private set.' + (facts.filtered ? ' A test-name filter is not sent: the whole files run.' : ''),
@@ -498,14 +499,19 @@ export function loadsBooking(dir) {
       !readdirSync(dir).some(f => /^vitest\.(?:config|workspace|projects)\.\w+$/i.test(f))
   } catch { return false }
 }
-/** The unit test files named whole in one step of a command given to exec, where there are several; else null. */
+/** Of these words, the unit test files named whole: the one count the guard and the launcher go by (D4853). One named twice, or by a line of it, is one;
+ *  a pattern the shell fills in is none. */
+export const wholeNames = words => [...new Set(words.map(f => String(f).replace(/(?<=[jt]sx?)(?::\d+)+$/, '')))].filter(f => /\.test\.[cm]?[jt]sx?$/i.test(f) && !/[*?]/.test(f))
+/** The unit test files named whole in one step of a command given to exec, where there are several; else null. Read only where the step starts the test
+ *  program, or hands a shell a command that does: a search for such words is a search. */
 export function severalNamed(parts, depth = 0) {
+  const tool = x => basename(slash(x ?? '')).toLowerCase().replace(/\.(?:cmd|exe)$/, '')
   for (const { w } of parts.length > 1 ? [{ w: parts }] : parse(String(parts[0] ?? ''))) {
-    const at = w.findIndex(x => /^(?:vitest(?:\.mjs|\.cmd|\.exe)?|test|t)$/i.test(basename(slash(x))))
-    const names = at < 0 ? [] : files(w, at + 1).filter(f => TEST_FILE.test(sendName(f)))
+    const p = Math.max(0, commandIndex(w)), starts = tool(w[p])
+    if (!/^(?:npx|p?npm|node|vitest(?:@.*)?|env|timeout|bash|sh|zsh|cmd|pwsh|powershell)$/.test(starts)) continue
+    const at = w.findIndex((x, i) => i >= p && /^(?:vitest(?:\.mjs)?(?:@.*)?|test|t)$/.test(tool(x))), names = at < 0 ? [] : wholeNames(files(w, at + 1))
     if (names.length > 1) return names
-    // what a shell in it is given to run
-    const deeper = depth < 3 && w.filter(x => /\s/.test(x) && x !== parts[0]).map(x => severalNamed([x], depth + 1)).find(Boolean)
+    const deeper = depth < 3 && w.some(x => /^(?:bash|sh|zsh|cmd|pwsh|powershell)$/.test(tool(x))) && w.slice(p + 1).filter(x => /\s/.test(x)).map(x => severalNamed([x], depth + 1)).find(Boolean)
     if (deeper) return deeper
   }
   return null

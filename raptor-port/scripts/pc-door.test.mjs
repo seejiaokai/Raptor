@@ -1202,19 +1202,24 @@ test('D4853 the launcher with no reason refuses several whole names in every for
   }
   assert.deepEqual(wrong, []); assert.match(node([join(PORT, 'scripts/gatelock.mjs'), 'exec', 'claude/one — two', '--', 'npx', 'vitest', 'run', ...two], { cwd: resolve(port, '..') }).stderr, /start the same command again with --why/)
   assert.ok(fs.readFileSync(join(root, 'door.jsonl'), 'utf8').trim().split('\n').map(x => JSON.parse(x)).some(x => x.event === 'refused' && x.kind === 'unit files'))
+  // round 5: from the launcher's own folder too, where a command may be thought to book for itself; and the filter is spoken of
+  for (const words of [['npm', 'test', '--prefi=src', '--', ...two], ['npx', 'vitest', 'run', ...two, '--some-new-option'], ['npx', 'vitest', 'run', ...two, 'ui/c', '--mode', 'test']]) { const r = exec(PORT, ...words, '-t', 'hello'); assert.equal(r.status, 2, words.join(' ')); assert.match(r.stderr, /^PC DOOR — NOT RUN HERE \(D4430, D4853\)[^]*test-name filter is not sent/m, words.join(' ')); assert.ok(!fs.existsSync(lock)) }
 })
 test('D4853 the launcher lets the plain form go on where the test program asks for itself, and any form with a true reason', t => {
   const base = folder(t), port = settled(join(base, 'mine/raptor-port')), old = settled(join(base, 'old/raptor-port'), false), { asksItself, severalNamed } = doorway, S = p => p.replaceAll('\\', '/')
   for (const c of [`npx vitest run ${PAIR}`, `vitest run ${PAIR}`, `npm test -- ${PAIR}`, `npm run test -- ${PAIR}`, `npx vitest run ${PAIR} > out.log 2>&1`, `npx vitest run --project raptor ${PAIR} -t name --reporter=verbose`]) { assert.equal(asksItself([c], port), true, c); assert.equal(asksItself([`cd "${S(port)}" && ${c}`], old), true, c); assert.equal(asksItself([c], old), false, c) }
   assert.deepEqual(severalNamed(['npx', 'vitest', 'run', ...PAIR.split(' ')]), PAIR.split(' '))
-  for (const c of [`npx vitest run ${QUICK}`, 'npx vitest run ui/a ui/b', `node --test scripts/a.test.mjs scripts/b.test.mjs`, `git add ${PAIR}`, `npx vitest run ${QUICK} && npx vitest run ${QUICK}`]) assert.equal(severalNamed([c]), null, c)
+  for (const c of [`npx vitest run ${QUICK}`, 'npx vitest run ui/a ui/b', `node --test scripts/a.test.mjs scripts/b.test.mjs`, `git add ${PAIR}`, `npx vitest run ${QUICK} && npx vitest run ${QUICK}`, `git grep -F "npx vitest run ${PAIR}" -- x`, `echo "npx vitest run ${PAIR}"`]) assert.equal(severalNamed([c]), null, c)
+  assert.equal(severalNamed(['git', 'grep', '-F', `npx vitest run ${PAIR}`]), null); for (const c of [['bash', '-c', `npx vitest run ${PAIR}`], ['cmd', '/c', 'npx', 'vitest', 'run', ...PAIR.split(' ')], ['npx', 'vitest@latest', 'run', ...PAIR.split(' '), '--mode', 'test']]) assert.deepEqual(severalNamed(c), PAIR.split(' '), c.join(' '))
   const { lock } = pcWorld(t), out = join(base, 'ran'); fs.writeFileSync(join(old, 'vitest.mjs'), `import { writeFileSync } from 'node:fs'; writeFileSync(${JSON.stringify(out)}, 'x')\n`)
   const r = node([join(PORT, 'scripts/gatelock.mjs'), 'exec', 'claude/one — two', '--why', 'windows', '--', 'node', 'vitest.mjs', 'run', ...PAIR.split(' ')], { cwd: old }); assert.equal(r.status, 0, r.all); assert.ok(fs.existsSync(out)); assert.ok(!fs.existsSync(lock))
 })
 test('D4853 the real launcher and the real vitest give the exact line, in a chat\'s checkout and in a helper\'s copy', t => {
   pcWorld(t); const run = cwd => node([join(PORT, 'scripts/gatelock.mjs'), 'exec', 'claude/one — two', '--', 'npx', 'vitest', 'run', 'src/engine/keys.test.ts', 'src/engine/elogwho.test.ts'], { cwd })
   const r = run(PORT); assert.notEqual(r.status, 0); assert.match(r.all, RegExp(`tests-send\\.mjs" --chat <your chat's number> --files "src/engine/(?:keys|elogwho)\\.test\\.ts src/engine/(?:keys|elogwho)\\.test\\.ts"`)); assert.doesNotMatch(r.all, /--copy "/)
-  const text = door('unit files', { tested: copyOf(t, { host: hostOf(t) }), files: three }).text; assert.match(text, /--copy "[^"]+" --commit [0-9a-f]{40} --files "/)
+  // the copy: the launcher lets the plain form go on there, and the real test program, started in it, names it
+  const copy = copyOf(t, { host: hostOf(t) }), files = [QUICK, SLOW], c = node([join(PORT, 'node_modules/vitest/vitest.mjs'), 'run', ...realVitest(t, copy), ...files], { cwd: copy })
+  assert.notEqual(c.status, 0); assert.match(c.all, /--copy "[^"]+" --commit [0-9a-f]{40} --files "/); settled(copy); assert.equal(doorway.asksItself([`npx vitest run ${files.join(' ')}`], copy), true)
 })
 test('round 4: a settings file vitest would read before the project\'s own is seen: that run does not book for itself', t => {
   const port = settled(join(folder(t), 'raptor-port')), { loadsBooking } = doorway; assert.equal(loadsBooking(port), true); assert.equal(loadsBooking(PORT), true)
@@ -1224,7 +1229,7 @@ test('round 4: a settings file vitest would read before the project\'s own is se
 })
 test('round 4: where vitest gives no list of its files, the typed words are never offered as a send', async t => {
   const cwd = checkout(t); pcWorld(t)
-  const got = await setupUnits(units(three, { config: { root: cwd }, globTestSpecifications: undefined }), createPC({ ...quiet })).then(async done => { await done?.(); return 'ran' }, e => e.message); assert.doesNotMatch(got, /tests-send/)
+  const got = await setupUnits(units(three, { config: { root: cwd }, globTestSpecifications: undefined, filenamePattern: three }), createPC({ ...quiet })).then(async done => { await done?.(); return 'ran' }, e => e.message); assert.doesNotMatch(got, /tests-send/)
 })
 test('round 4: the way back printed for a refused slow file runs that very file, past the guard, in the shell it is for', t => {
   const cwd = checkout(t); pcWorld(t)

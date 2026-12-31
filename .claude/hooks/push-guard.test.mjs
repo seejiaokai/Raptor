@@ -1483,6 +1483,9 @@ function ways({ top, port, old }, T, named) {
     [T, 'Bash', top], [T, 'Bash', port + '/src'], [T, 'Bash', old], [T, PS, old], [`cd "${old}" && ${T}`], [T, 'Bash', resolve(top, '..')], [T, 'Bash', '/elsewhere'], [T], [T, PS], [`cd raptor-port && ${T}`, 'Bash', top], [`cd raptor-port; ${T}`, 'Bash', top], [`cd raptor-port\n${T} 2>&1 | tail -20`, 'Bash', top],
     [`(cd raptor-port && ${T})`, 'Bash', top], [`timeout 600 ${T}`], [`cd "${port}" && ${T}`, 'Bash', old], [`cd ${port} || exit 1; ${T}`, 'Bash', old], [`cd raptor-port && ${T} &`, 'Bash', top], [`bash -c 'cd raptor-port && ${T}'`, 'Bash', top], [`pushd "${port}"; ${T}; popd`, 'Bash', old],
     [`cd raptor-port && ${T} -t "a b" > out.txt`, 'Bash', top], [`cd raptor-port; if ($?) { ${T} }`, PS, top], [`Set-Location "${port}"; ${T} | Select-Object -Last 20`, PS, old], [`npm test ${named}`], [`npm test -- ${named}`, 'Bash', port + '/src'], [`npm --prefix="${port}" test -- ${named}`, 'Bash', old], [`npx -y vitest run ${named}`],
+    // round 5: another word beside them, by whatever way it came to read as a name
+    ...['ui/c', 'src/engine', '--mode test', '--fileParallelism false', '--silent true', 'src/ui/a.test.ts:12', 'src/ui/c.test.ts'].map(x => [`${T} ${x}`]), [`npx vitest run --mode test ${named}`, PS], [`npx vitest watch ${named}`], [`npx vitest@latest run ${named}`], [`pnpm vitest run ${named}`],
+    ['npx vitest run ui/a.test.ts ui/b.test.ts', 'Bash', port + '/src'], [`cmd /c "SET CI=1&& ${T}"`, PS],
     [`node node_modules/vitest/vitest.mjs run ${named}`], [`for i in 1 2; do ${T}; done`], [`echo "$(${T})"`],
   ].map(([c, tool = 'Bash', from = port]) => [c, tool, from])
 }
@@ -1500,7 +1503,7 @@ test('D4853 the launcher with a true reason takes them, and with none it is let 
 })
 test('D4853 one whole name, and names in part, a folder or --changed, pass from any folder as before', t => {
   const w = checkouts(t), wrong = []
-  for (const from of [w.port, w.old, w.port + '/src', w.top]) for (const T of ['npx vitest run src/ui/a.test.ts', BOTH_PART, 'npx vitest run src/ui --project raptor', 'npx vitest run --changed', 'npx --offline vitest run ui/a ui/b']) for (const tool of ['Bash', 'PowerShell']) {
+  for (const from of [w.port, w.old, w.port + '/src', w.top]) for (const T of ['npx vitest run src/ui/a.test.ts', BOTH_PART, 'npx vitest run src/ui --project raptor', 'npx vitest run --changed', 'npx --offline vitest run ui/a ui/b', 'npx vitest run src/ui/a.test.ts ui/b', 'npx vitest run src/ui/a.test.ts --exclude src/ui/b.test.ts', 'npx vitest run src/ui/a.test.ts src/ui/a.test.ts:12']) for (const tool of ['Bash', 'PowerShell']) {
     const text = w.ask(T, tool, from); if (text !== 'let through') wrong.push([T, tool, from, text.slice(0, 160)])
   }
   assert.deepEqual(wrong, [])
@@ -1509,7 +1512,7 @@ test('D4853 one whole name, and names in part, a folder or --changed, pass from 
 })
 test('round 4: CI is seen by any spelling cmd takes, and where the chat\'s own settings have it', t => {
   const { port, ask, deps } = checkouts(t)
-  assert.match(ask(`cmd /c "set ci=true&& ${BOTH_PART}"`, 'PowerShell', port), /would not be counted/)
+  for (const set of ['set ci=true', 'SET CI=1', 'Set Ci=1']) assert.match(ask(`cmd /c "${set}&& ${BOTH_PART}"`, 'PowerShell', port), /would not be counted/, set)
   assert.equal(ask(`$ci = 'x'; ${BOTH_PART}`, 'PowerShell', port), 'let through', 'a variable of that name reaches no program')
   const inherited = c => verdict({ tool_name: 'Bash', cwd: port, tool_input: { command: c, run_in_background: true } }, { ...deps, ci: () => true })?.refuse ?? 'let through'
   assert.match(inherited(BOTH_PART), /would not be counted/); assert.equal(inherited('npx vitest run src/ui/a.test.ts'), 'let through', 'one file is a small job'); assert.match(inherited(BOTH_WHOLE), SEVERAL)
@@ -1524,6 +1527,7 @@ test('round 4: an owner of the PC\'s lock that cannot be read lets no several fi
   const { port, top, deps } = checkouts(t), bad = { ...deps, lock: () => { throw Error('unreadable') } }, ask = (command, cwd = port) => verdict({ tool_name: 'Bash', cwd, tool_input: { command, run_in_background: true } }, bad)?.refuse ?? 'let through'
   for (const [c, from] of [[BOTH_WHOLE], [BOTH_WHOLE, top], ['CI=true ' + BOTH_WHOLE], ['CI=true ' + BOTH_PART], [BOTH_PART + ' --config x.ts']]) assert.match(ask(c, from), /cannot verify a heavy hold/, c)
   for (const c of [BOTH_PART, 'npx vitest run src/ui/a.test.ts', 'CI=1 npx vitest run src/ui/a.test.ts']) assert.equal(ask(c), 'let through', c)
+  const bare = checkouts(t).old; writeFileSync(join(bare, 'package.json'), '{}'); assert.match(ask(BOTH_PART, bare), /cannot verify a heavy hold/, 'a checkout that books nothing')
 })
 // ---- round 3's cases ([SMALL-TESTS-TO-GITHUB], D4870), each shown failing before the build ----
 const PAIR = 'src/engine/elogwho.test.ts src/engine/keys.test.ts', slashed = p => p.replaceAll('\\', '/')

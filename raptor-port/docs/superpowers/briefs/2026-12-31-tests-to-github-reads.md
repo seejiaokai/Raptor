@@ -85,3 +85,19 @@ Checked and right by all: the slow line, the four words, holds, break marks pass
   `hiddenPaths` on a warning, on a cut answer, on an unreadable list of this PC; the chat's own `.git/info/exclude` asked of a copy; `filesIn`'s refusal of a link, whose test also accepts "sent";
   (k) a tracked file replaced by a folder of its name is refused in untrue words; (l) "Public from now on" before anything is public, as Astra 2, and a send that found no place never says that nothing left; (m) suspected: git slower than
   4 seconds is read by the guard as "in no checkout of this project".
+
+# Round 5, the D4853 build (copies at `737501eb35`; orders and reports: `D:/raptor-work/682/read5/`; the two Opus readers reported by message)
+
+Three Astras (guard and launcher, sender, guides) and two Opus (security with his rulings and weakened tests; guides). **The folder fault (fault I) is gone in every report, and no test was weakened without a ruling or a line of the plan.**
+Taken, each with a test seen failing first ("round 5", and forms added to the D4853 tests):
+- **Two whole names beside any other word passed the guard** (a part name, a folder, `--mode test`), from any folder; so on `main` too, but not what D4853 says. One count now, `wholeNames`, for the guard and the launcher; `vitest@latest`, `pnpm vitest` and names without `src/` with it.
+- **The launcher** first asked whether a command books for itself, so `npm --prefi=<elsewhere>` started from its own folder: now last. It took a search for such words as a run; it said nothing of a `-t` filter.
+- **The sender:** a hard link added to git and not saved went (looked at now against `HEAD` in the finished tree); a refused wrong copy printed a way back into that copy; `git show` pointed at the copy's git; "The code tested" where nothing ran
+  (now "Whose code: …"); a git setting that lets a program read the folder was thrown away; a copy's own sender now gives the whole line to use.
+- **`SET CI=1`** in capitals; an unreadable lock in a folder that books nothing.
+- **Two tests that did not reach what they claim** (the copy half of "the real launcher and the real vitest"; the missing list of files).
+**LEFT, the guides (nothing of it done yet):** (1) a helper in a worktree of this git uses that worktree's own sender with no `--copy` (`shipping-steps.md` "A helper's copy", the dispatching guide, the subagent guide and its implementer's order); (2) **a Claude
+helper's shell starts every command in its chat's folder**, so the check sees it only after a `cd "<copy>"` in the same command (`shipping-steps.md`; the when-needed line; D4853's row; to be told to him: he was told only of one that "moved" there);
+(3) `shipping-steps.md` "The PC's one door": several whole names in a folder GitHub cannot take are refused first too; "in a copy vitest prints this line whole" needs the launcher in front; "ends with the folder whose code was tested": the words are now
+"Whose code: …"; (4) the when-needed line: "unless it goes through the launcher, which asks for a true reason"; (5) `re-review-prompt.md` lines 75–78, `how-we-work-when-needed.md` line 193 and the dispatching guide's example at line 201: a reader that
+cannot push hands grouped or slow files to its host and signs after reading the answers; (6) `file-map.md`, the `pc-door.mjs` row: `exec` reads `asksItself` and `severalNamed` too.

@@ -31,7 +31,7 @@ import { LOCK, holderGone, membership, startedOf, status } from '../../raptor-po
 import { browserRequest } from '../../raptor-port/scripts/pc-places.mjs'
 import { npmCommand, npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
 import { NODE_VALUED, REDIRECT, ROUTES, VALUED, commandFlag, commandIndex, door, fedScript, files, launchAt, launches, leftRunning, nodeTests, opensBrowser, parse, redirectAt, runsSelfTest, safe, say,
-  scriptLeaves, scriptNeedsLock, scriptOf, sendName, startsAndLeaves, note, recordRoot } from '../../raptor-port/scripts/pc-door.mjs'
+  scriptLeaves, scriptNeedsLock, scriptOf, sendName, startsAndLeaves, note, recordRoot, wholeNames } from '../../raptor-port/scripts/pc-door.mjs'
 import { TEST_FILE } from '../../raptor-port/scripts/ci/tests-form.mjs'
 // install-guard.mjs and script-guard.mjs read a command through this file
 export { parse }
@@ -60,7 +60,7 @@ const PS_VALUED = /^-(?:ErrorAction|ea|ErrorVariable|ev|WarningAction|wa|Warning
 /** What a step that only sets variables sets: `B=main`, `export CI=1 B=main`, `declare -x B=main`, PowerShell's `$B = 'main'` —
  *  [name, value] of each, or null. */
 function assignments(w) {
-  const lead = /^(?:export|set|declare|typeset|readonly|local)$/.test(w[0]);
+  const lead = /^(?:export|declare|typeset|readonly|local)$/.test(w[0]) || /^set$/i.test(w[0]);
   const v = lead ? w.slice(1).filter((x) => !/^[-+]/.test(x)) : w;
   const pairs = v.map((x) => /^\$?([A-Za-z_]\w*)=(.*)$/.exec(x)).map((m) => m && [m[1], m[2]]);
   // `$B= 'main'` is one name and its value, not a name set to nothing
@@ -323,7 +323,7 @@ function needAt(w, p, cwd, warn, seen) {
   function unitNeed(names) {
     if (!names.length && !w.some((x, i) => /^--changed(?:=|$)/.test(x) && !VALUED.test(w[i - 1]))) return held('unit suite')
     // A folder, part of a name or --changed is counted by vitest, whose own setup then asks the door with the real list.
-    const whole = names.length > 0 && names.every(f => TEST_FILE.test(sendName(f)))
+    const several = wholeNames(names), whole = names.length === 1 && TEST_FILE.test(sendName(names[0]))
     // One file by its whole name is one small job wherever it stands: a reader's own test, with its own settings, outside src/.
     // To vitest a name is part of a path (./store.test.ts is fourteen files): it is one file by its full address, or where that very file
     // is there. One a loop fills in cannot be looked up: a folder of its own in front of it has to do.
@@ -331,12 +331,12 @@ function needAt(w, p, cwd, warn, seen) {
     const one = names.length === 1 && /\.test\.[cm]?[jt]sx?$/.test(name) && !/[*?[\]{}]/.test(name.replace(/\$\{\w+\}/g, '')) &&
       (isAbsolute(name) || /^[A-Za-z]:[\\/]/.test(name) || (name.includes('$') ? /^(?:\.[\\/])?[\w@${}-]+[\\/]/.test(name) : existsSync(resolve(cwd ?? '.', name))))
     /* Several files named whole are refused wherever they are typed (D4853). Three designs tried to tell from the words in which folder they
-       would start, to let through what the test program counts, and each was beaten by one more way of typing a folder. */
+       would start, to let through what the test program counts, and each was beaten by one more way of typing a folder. What else stands beside them does not matter: any other word may read as a name. */
     seen.byVitest = !whole && !one
-    if (!whole || names.length === 1) return 'free'
-    return held('unit files', { files: names, filtered: w.some(x => /^(?:-t|--testNamePattern)(?:=|$)/.test(x)) })
+    if (several.length < 2) return 'free'
+    return held('unit files', { files: several, filtered: w.some(x => /^(?:-t|--testNamePattern)(?:=|$)/.test(x)) })
   }
-  const t = basename(w[p] || '').toLowerCase().replace(/\.(cmd|exe)$/, '');
+  const t = basename(w[p] || '').toLowerCase().replace(/\.(cmd|exe)$/, '').replace(/^(vitest|playwright)@.*$/, '$1');
   if (runsSelfTest(w, p)) return held('document self-test')
   if (nodeTests(w, p) > 1) return held('node tests')
   if (t === 'npm' || t === 'pnpm') {
@@ -345,6 +345,7 @@ function needAt(w, p, cwd, warn, seen) {
     if (job.command === 'ci' || job.command === 'install') return job.global ? null : 'install'
     const script = job.script ?? job.command
     let k = p + 1 + job.at
+    if (t === 'pnpm' && /^(?:vitest|playwright)$/.test(script)) return needAt(w, k, cwd, warn, seen);
     if (script === 'exec' || script === 'x' || script === 'dlx') { k++; while (k < w.length && w[k].startsWith('-')) k++; return needAt(w, k, cwd, warn, seen); }
     const f = script ? files(w, k + 1) : [];
     if (script === 'test' || script === 't') return unitNeed(f);
@@ -532,7 +533,7 @@ function lockVerdict(step, deps, typed, warn, waits) {
   // A counted command rechecks before starting. Never send it back to
   // wait for an owner we could not read.
   // Nor let one through that nobody would count: it may be the whole suite.
-  if (member === null) return need === 'free' && !(hidden && seen.byVitest) || inside ? null : 'LOCK GUARD: cannot verify a heavy hold.'
+  if (member === null) return need === 'free' && !(seen.byVitest && (hidden || !countsItself(step, deps))) || inside ? null : 'LOCK GUARD: cannot verify a heavy hold.'
   const first = live ? live.owner.split('\n')[0] : '';
   const owner = live && /^session: (.+)$/m.exec(live.owner)?.[1];
   const mine = !!(member && cur && first.split(' — ')[0].trim() === cur &&
