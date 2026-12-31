@@ -4,6 +4,7 @@
 import { readFileSync, writeFileSync } from 'fs'
 import { execSync } from 'child_process'
 import { notRun, stopIfNotRun } from '../pc-door.mjs'
+process.env.PC_BREAK_RUN = '1'   // a slow test file of this list is not sent away while the line is broken (D4851)
 
 const F = 'src/ui/LogicPage.tsx'
 const orig = readFileSync(F, 'utf8')

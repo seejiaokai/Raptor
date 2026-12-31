@@ -45,6 +45,7 @@ import { randomBytes } from 'node:crypto'
 import { mkdirSync, readFileSync, writeFileSync, statSync, readdirSync, unlinkSync, rmdirSync, renameSync } from 'node:fs'
 import { join, dirname, posix, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { toGitHub } from './tests-form.mjs'
 import { checkScripts, checkInputs, jobTimes, shown, checkZone, ZONE_RE } from './walk-trial.mjs'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
@@ -388,7 +389,7 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
   // 4. A lease prevents overwriting another send. Git can still report "up to date" for the very same commit.
   const ref = `refs/heads/${branch}`
   const t0 = now(), deadline = t0 + PICKUP_MS
-  const pushed = must('git', ['push', '--porcelain', `--force-with-lease=${ref}:`, 'origin', `${commit}:${ref}`], 'pushing the spare branch')
+  const pushed = must('git', toGitHub(`--force-with-lease=${ref}:`, `${commit}:${ref}`), 'pushing the spare branch')
   if (!/^\*\t/m.test(pushed)) {
     log(`REFUSED: ${branch} was not created by this send.`)
     return 1
@@ -503,7 +504,7 @@ async function sendClaimed({ chat, list, pictures, out, args, port, has, start, 
     }
     if (remote && !finished) stopped = await cancel(remote)
     if (stopped) clearPending(pending)
-    const d = run('git', ['push', `--force-with-lease=${ref}:${commit}`, 'origin', '--delete', ref])
+    const d = run('git', toGitHub(`--force-with-lease=${ref}:${commit}`, '--delete', ref))
     log(d.status === 0 ? `spare branch ${branch} deleted` : `could not delete ${branch}. Check who owns it before removing it.`)
   }
   if (!stopped) return 1

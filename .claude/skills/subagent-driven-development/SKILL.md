@@ -185,7 +185,7 @@ for the detail and the jobs that keep their own readers. In short:
   Opus's to write, and a fresh Opus checks it before it is recorded (D4349).
 - **The Fable step** (when it is due is set in **4. The fix loop** and nowhere else): a fresh Fable finds the cause
   and redesigns, and a fresh Opus builds it (D4340). After a Fable's
-  redesign has failed, the Astra step there takes its place (D4871).
+  redesign has failed, your human partner is offered a simpler way first, and the Astra step there comes only on their no (D4856).
 - **A task review during the build, and its re-reviews:** a fresh Opus that did not write the code (the agent's reading).
 - **The final whole-branch review, and the re-review of its fixes:** this is the job's code read, so the number of
   readers and who they are follow the job's risk (D4341).
@@ -226,8 +226,13 @@ and fix-round diffs need it.
   the ordering contracts of the code being changed ("this command raises its
   dialog before its first await, so a guard here must be synchronous").
 - **Machine rules, whenever you run gates while helpers work:** say which
-  suites, ports and folders you own; helpers run only named test files, in
-  the foreground, one at a time, and never re-run a suite they already
+  suites, ports and folders you own; helpers run only named unit test files: a
+  single short one in the foreground, several on one version, or a slow one, as
+  one send to GitHub, grouped before they start (`raptor-port/docs/shipping-steps.md`
+  §The checks, D4851; browser and Node tests by their own rules there). The order
+  gives the exact send line, all but the files filled in (D4854; for a worktree,
+  that worktree's own sender); a helper that cannot push, or shares its
+  folder with another that writes, lists the files for its host. They never re-run a suite they already
   started. An agent cannot see another's intent, only its side effects.
 - **Report file:** name the implementer's report file after the brief
   (brief `…/task-N-brief.md` → report `…/task-N-report.md`) and put it in
@@ -296,6 +301,9 @@ once, at the end.
   call. Use the BASE you recorded before dispatching the implementer —
   never `HEAD~1`, which silently truncates multi-commit tasks. Never
   dispatch a task reviewer without a diff file.
+- **A review that lists test files for you is not finished:** send them, give the
+  same reviewer the answers, and take its verdict only then
+  (`raptor-port/docs/shipping-steps.md` §The checks).
 - **Reviewer inputs:** the task reviewer gets three paths — the same brief
   file, the report file, and the review package — plus the global
   constraints that bind the task.
@@ -361,14 +369,15 @@ other part of this guide points here.
 | `fix due` | Its one fix. At the dispatch: `fix sent` |
 | `fix sent` | The verdict. Addressed: `closed`. Still there: `Fable due` |
 | `Fable due` (fix failed, or design called wrong) | The Fable step (D4340). At the builder's dispatch: `redesign sent` |
-| `redesign sent` | The verdict. Addressed: `closed`. Still there: `Astra due` |
-| `Astra due` (a Fable's redesign failed) | The Astra step (D4871). At the builder's dispatch: `Astra sent` |
-| `Astra sent` | The verdict. Addressed: `closed`. Still there: `with human`: stop, and say what was tried, what keeps defeating it and what you recommend (D4871) |
+| `redesign sent` | The verdict. Addressed: `closed`. Still there: `with human`, its line saying "simpler way offered before Astra": stop, offer one, such as refusing the case, and wait (D4856). Their no: `Astra due`. A simpler way chosen: a `with human` line with their answer and the path of its design, then built by the Fable step's steps 2 and 3, `redesign sent` |
+| `Astra due` (they said no to a simpler way) | The Astra step (D4856). At the builder's dispatch: `Astra sent` |
+| `Astra sent` | The verdict. Addressed: `closed`. Still there: `with human`: stop, and say what was tried, what keeps defeating it and what you recommend (D4856) |
 | `ruling due` (no fault found, or rounds used) | Your ruling, and no more building: `closed` or `with human` |
 | `with human` | Wait for their answer, dispatching nothing else in that task or review; it gives the next mark |
 | `closed` (addressed, or parked with a ruling) | None |
 
 In an older ledger `pair due` reads as `Astra due` and `pair sent` as `Astra sent`.
+An `Astra due` with neither their no nor an Astra already asked in its lines: `with human`, the offer first.
 
 Write the line in the same message as the dispatch, verdict or ruling that moved
 the mark: a step that left no line is repeated after a compaction, which for a
@@ -377,12 +386,13 @@ fix means a second patch. The first line states the finding and who raised it. A
 model and thinking level (D4486).
 
 **The first mark** depends on the fault's history, so look for the same fault in
-the whole ledger, other tasks included. A closed finding that comes back is
+the whole ledger, other tasks included, and in `OUTSTANDING.md` [FAILED-FIX-TRIAL]
+for earlier jobs. A closed finding that comes back is
 entered as a new finding of the task in hand, its line naming the one it
 continues. Take the first that fits:
 
 1. its mark has been `Astra sent`, or a design was refused twice at the Astra step: `with human`;
-2. it has a `redesign sent` line: `Astra due`;
+2. it has a `redesign sent` line: `with human`, the offer first; `Astra due` if their no for this fault is in the ledger;
 3. it has a `fix sent` line, or fixing it was a task's own job: `Fable due` (a
    fault that comes back later is a fix that failed: the agent's reading of D4340);
 4. a reader says the design itself is wrong: `Fable due`, with no fix first;
@@ -391,12 +401,14 @@ continues. Take the first that fits:
    reading of D4340).
 
 **Order and rounds.** Each time you act: the verdicts that are due, then the
-rulings (a load-bearing finding stops the plan), then one build dispatch for
-everything marked `fix due`, `Fable due` or `Astra due` (two builders in the same files
+rulings (a load-bearing finding stops the plan), then, where nothing in this
+task or review is `with human` unanswered, one build dispatch for
+everything marked `fix due`, `Fable due` or `Astra due`, a simpler way they chose too (two builders in the same files
 collide). That dispatch and its verdicts are a round. A task has five, and the
 final review five of its own (the agent's reading); after the fifth, every
 finding still due a fix or a Fable step becomes `ruling due`, and one still due
-the Astra step goes `with human`.
+the Astra step or a simpler way goes `with human`: say the rounds are used and ask
+whether to go on.
 
 **Its one fix.** Resume the implementer that last built the task with every
 `fix due` finding, verbatim: its context is intact. If your harness cannot
@@ -421,13 +433,13 @@ moves the fault instead of curing it.
    report-file path. It also makes the first fix of any `fix due` finding, since
    a redesign often replaces the code the breakage sits in.
 
-**Before any bug fix, and the count (D4871).** Open `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md` before the first
+**Before any bug fix, and the count (D4856).** Open `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md` before the first
 fix of any bug.
 - Before you dispatch any bug fix (a task whose own job is a fix, a finding's one fix, the build of a redesign), do the
   page's step 1. The brief carries the nearby cases. The builder writes their tests first, and keeps those already written.
 - When a finding is first marked `Fable due`, enter the bug in `OUTSTANDING.md` [FAILED-FIX-TRIAL].
 
-**The Astra step (D4871).** At `Astra due`, the page's step 3: a fresh Astra, on extra thinking, redesigns alone, and a
+**The Astra step (D4856).** At `Astra due`, the page's step 3 from their no on; the first `Astra due` line quotes that no. A fresh Astra, on extra thinking, redesigns alone, and a
 fresh Opus only checks its design. Neither has built or read this piece. Astra gets the Fable step's hand-over and the
 Fable's failed redesign too.
 - The mark stays `Astra due` until the builder is dispatched. In the same message as each action, add an `Astra due` line
@@ -435,7 +447,7 @@ Fable's failed redesign too.
   before it sees a design; Astra asked for design 1 (or 2), not yet back; design 1 (or 2) back, not yet checked; design 1 refused, the evidence, back to
   Astra with it; design accepted. Only an accepted design goes on to the Fable step's steps 2 and 3, then `Astra sent`.
   Never write `Astra sent` before the builder goes.
-- Refused a second time, it counts as a failed redesign, one of Astra's first three only if Astra made it: `with human`.
+- Refused a second time, it counts as a failed redesign, Astra's only if Astra made it: `with human`.
 - Astra unable to run, at either design: a fresh Opus, not the one checking, takes its place in all of this, and the
   `Astra due` line says so. Astra finds no fault: `ruling due` if the Opus agrees; if not, that is a refusal (the
   agent's readings).

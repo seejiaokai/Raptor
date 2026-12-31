@@ -14,7 +14,7 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renam
 import { LOCK, STALE_MS, status, branchName, mySession, membership, portBusy, childAlive,
   take, keepBeating, releaseIfMine, typicalMs, readHistory, heldBy } from './gatelock.mjs'
 import { livePorts, liveLight, claimPort, ownedPort, returnPort } from './pc-record.mjs'
-import { door as theDoor, DoorRefused, firstWaiting, insideDoor, InvalidBooking, note, noteAsk, noteRefused, PcBusy, programGone, recordRoot, say, WAIT, waitLimit } from './pc-door.mjs'
+import { door as theDoor, DoorRefused, firstWaiting, insideDoor, InvalidBooking, namesOf, note, noteAsk, noteRefused, PcBusy, programGone, recordRoot, say, WAIT, waitLimit } from './pc-door.mjs'
 
 const PLACES = 12, RESERVE = 2, LIGHT = 4, TEST = 8
 const MINUTE = 60_000
@@ -215,7 +215,7 @@ export function createPC(options = {}) {
           throw e
         }
         for (const t of data.tickets) if (!current(t, time)) note(root, { event: 'dropped', type: t.type, kind: t.kind, branch: t.branch,
-          why: due(t, time) ? 'its program had ended' : '15 minutes with no sign of life' })
+          file: t.file, session: t.session, filtered: t.filtered, why: due(t, time) ? 'its program had ended' : '15 minutes with no sign of life' })
       }
       // A return cannot free a port still named by a published booking.
       if (result?.port && result.id && !result.answer) {
@@ -319,7 +319,7 @@ export function createPC(options = {}) {
       }
       const ticket = { v: 2, id: randomUUID(), branch, session, kind, type, grid, places,
         numbers: state.available.slice(0, places), started: time, last: time,
-        alsoLight: state.light.length, pid: process.pid }
+        alsoLight: state.light.length, pid: process.pid, ...namesOf(job), why: job.why }
       if (!light) {
         const claim = claimPort(root, candidates, { ...ticket, who: kind, port: job.port })
         if (!claim && job.port) throw new InvalidBooking('Check the port reservation for ' + job.port)
@@ -388,12 +388,12 @@ export function createPC(options = {}) {
 
   // A wait worth a line in the record: past ten seconds, or given up. One that found itself inside a hold says so too.
   async function book(job) {
-    const began = now(), facts = { type: job.type, kind: job.kind ?? job.type, branch, session }
+    const began = now(), facts = { type: job.type, kind: job.kind ?? job.type, branch, session, ...namesOf(job), why: job.why }
     const waited = outcome => { if (now()-began > 10_000 || outcome === 'gave-up') note(root, { event: 'waited', ...facts, ms: now()-began, outcome }) }
     try {
       const ticket = await turn({ ...job, asked: began })
       waited(ticket.answer === 'UNCOUNTED' ? 'uncounted' : 'granted')
-      if (ticket.answer === 'INHERITED') noteInside(root, facts.kind)
+      if (ticket.answer === 'INHERITED') noteInside(root, facts.kind, job)
       return ticket
     } catch (e) { waited(e.busy ? 'gave-up' : 'failed'); throw e }
   }
@@ -437,7 +437,7 @@ export function createPC(options = {}) {
       const on = ticket.on ?? { who: ticket.who || ticket.problem || 'a free place', freeIn: null }
       // A check's usual finish past the limit: no use waiting for it.
       if (!waitingForRecord && (now() >= end || on.freeIn > end-now()))
-        throw new PcBusy(say.gaveUp({ job: job.testFile ? 'test file' : job.type, kind: job.kind, on, waited: spent+now()-began, files: job.files, early: now() < end }))
+        throw new PcBusy(say.gaveUp({ job: job.testFile ? 'test file' : job.type, kind: job.kind, on, waited: spent+now()-began, files: job.files, why: job.why, filtered: job.filtered, tested: job.tested, early: now() < end }))
       if (now() >= report || failures === 1) {
         log(waitingForRecord || ticket.problem && !ticket.on ? 'WAIT — '+(job.kind || job.type)+' waiting for '+ticket.problem : say.waiting(job.kind || job.type,on))
         report = now()+MINUTE
@@ -506,7 +506,8 @@ export function createPC(options = {}) {
   function record(ticket, passed, ended = now()) {
     const light = ticket.type === 'light'
     const ms = ended - ticket.started
-    const entry = { kind: ticket.kind, started: ticket.started, ended, ms, passed, alsoLight: ticket.alsoLight }
+    const entry = { kind: ticket.kind, started: ticket.started, ended, ms, passed, alsoLight: ticket.alsoLight,
+      ...light && { file: ticket.file, session: ticket.session, branch: ticket.branch, filtered: ticket.filtered, why: ticket.why } }
     const path = light ? join(root, 'light-history.jsonl') : history
     appendFileSync(path, JSON.stringify(entry) + '\n')
   }
@@ -603,12 +604,12 @@ export function ownExclusive() {
 }
 
 /** A job that runs inside a hold, on the record: a hold in which only small jobs ran need not have had the whole PC. */
-export function noteInside(root = recordRoot(), kind) {
-  note(root, { event: 'inside', kind, holder: membership(undefined, undefined, () => {}).live?.owner.split('\n')[0] })
+export function noteInside(root = recordRoot(), kind, facts) {
+  note(root, { event: 'inside', kind, session: mySession(), ...namesOf(facts), holder: membership(undefined, undefined, () => {}).live?.owner.split('\n')[0] })
 }
 /** The door's answer to a script in this folder, inside a hold or out of one. */
 export function askHere(kind, more) {
-  const { inside, live } = membership(), facts = { branch: branchName(process.cwd(), '<branch>', 500), dir: process.cwd(), ...more }
+  const { inside, live } = membership(), facts = { branch: branchName(process.cwd(), '<branch>', 500), ...more }
   return { inside, facts, asked: inside ? insideDoor(kind, facts, live?.owner) : theDoor(kind, facts) }
 }
 /* vitest and Playwright put an error from their setup under lines of their own ("No test files found") and above a stack,
@@ -632,10 +633,11 @@ export function requireExclusive(command, kind = 'other') {
 }
 // What a runner inside a hold is about to do, asked of the door: refused, it throws and nothing runs.
 export function enterHold(kind, pc, facts = {}) {
-  const asked = insideDoor(kind, { branch: pc?.branch, dir: process.cwd(), ...facts }, membership().live?.owner, pc?.door)
+  const asked = insideDoor(kind, { branch: pc?.branch, ...facts }, membership().live?.owner, pc?.door)
   const root = pc?.root ?? recordRoot()
-  if (asked.run) return noteInside(root, kind)
-  noteRefused(root, { kind, way: asked.way, what: facts.command, branch: pc?.branch, session: mySession() })
+  // to the summary a slow test file is a small job like any other
+  if (asked.run) return noteInside(root, kind === 'slow unit file' ? 'unit file' : kind, facts)
+  noteRefused(root, { kind, way: asked.way, what: facts.command, branch: pc?.branch, session: mySession(), ...namesOf(facts) })
   throw new DoorRefused(asked.text)
 }
 
@@ -651,7 +653,7 @@ export async function startJob(job, pc = createPC(), lost) {
   if (!ticket.id) return { ...ticket, finish(){} }
   let confirmed = ticket.last, interrupted = false
   function expire(why = 'Browser booking expired. Retry the whole group.', short) {
-    if (short) note(pc.root, { event: 'dropped', type: ticket.type, kind: ticket.kind, branch: ticket.branch, why: short })
+    if (short) note(pc.root, { event: 'dropped', type: ticket.type, kind: ticket.kind, branch: ticket.branch, file: ticket.file, session: ticket.session, filtered: ticket.filtered, why: short })
     interrupted = true
     clearInterval(timer)
     pc.log(why)
@@ -708,7 +710,7 @@ export async function startJob(job, pc = createPC(), lost) {
   return { ...ticket, finish, finishNow, completed, valid:()=>!interrupted && pc.now()-confirmed < EXPIRY-MINUTE }
 }
 
-export async function startLightJob(kind, pc, children, files, spent) {
+export async function startLightJob(kind, pc, children, files, spent, { filtered, why, tested } = {}) {
   if (process.env.CI !== undefined) return
   const inherited = process.env.RAPTOR_LIGHT_TICKET
   if (inherited) {
@@ -720,7 +722,7 @@ export async function startLightJob(kind, pc, children, files, spent) {
       return
     }
   }
-  const hold = await startJob({ type: 'light', kind, files, spent }, pc)
+  const hold = await startJob({ type: 'light', kind, files, spent, filtered, why, tested }, pc)
   if (children && hold.id) children.RAPTOR_LIGHT_TICKET = hold.id
   return hold.finish
 }
@@ -1203,9 +1205,9 @@ async function build(env, args = []) {
 // The door is asked first: refused, nothing is taken and nothing runs.
 export async function startHeavy(kind, pc = createPC(), facts = {}, waitMs) {
   const { lock, branch } = pc
-  const asked = (pc.door ?? theDoor)(kind, { branch, dir: process.cwd(), ...facts })
+  const asked = (pc.door ?? theDoor)(kind, { branch, ...facts })
   const told = { kind, what: facts.command ?? kind, branch, session: mySession() }
-  if (!asked.run) { noteRefused(pc.root, { ...told, way: asked.way }); throw new DoorRefused(asked.text) }
+  if (!asked.run) { noteRefused(pc.root, { ...told, way: asked.way, ...namesOf(facts) }); throw new DoorRefused(asked.text) }
   const ask = noteAsk(pc.root, { ...told, why: asked.why })
   await ask.wait(take(branch + ' — ' + kind, { lock, holderPid: process.pid, kind, pc, what: told.what, why: asked.why, waitMs }))
   const stop = keepBeating(lock)

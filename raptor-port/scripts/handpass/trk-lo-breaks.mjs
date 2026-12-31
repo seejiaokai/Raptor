@@ -10,6 +10,7 @@ import { resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import { stopIfNotRun } from '../pc-door.mjs'
+process.env.PC_BREAK_RUN = '1'   // a slow test file of this list is not sent away while the line is broken (D4851)
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const T = 'src/tracker/leftovers.test.tsx'
