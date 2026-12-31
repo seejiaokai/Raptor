@@ -51,7 +51,7 @@ named commits and check its paths against their changes. Never include working e
    `git -C <copy> log --oneline -1` print its new commit — Codex refuses a folder that is not a repo, and the `add`
    failed silently on a long leftover name (19 Nov 26). Then tell the copy whose it is, so that its tests can go to GitHub
    (D4851): `git -C <copy> config raptor.host "<this chat's checkout>"` and `git -C <copy> config raptor.commit <the exported
-   commit's whole number, 40 characters>`. That commit must be on GitHub before a test is sent. **Every reader's order says** (D4851): "A new test or code goes under `raptor-port/src/`, is sent, and stays public: no finding,
+   commit's whole number, 40 characters>`. That commit must be on GitHub before a test is sent. A reader that can push gets the exact send line in its order, its copy and that commit filled in (D4853; shipping steps, §The checks). **Every reader's order says** (D4851): "A new test or code goes under `raptor-port/src/`, is sent, and stays public: no finding,
    ruling or name in it. A patch or a report may lie at the copy's top as `.diff`, `.md` or `report.txt`; everything else of yours goes in a new folder `probe/` there, output as
    `.txt`, not `.log`. Any other file of yours, and any git leaves out, stops your tests from going to GitHub, by its name." To run the repo's scripts there, give each reader's copy its own
    `raptor-port/node_modules`, copied in whole with PowerShell, never a link (D4333; the command: `gates-and-deploy.md`,

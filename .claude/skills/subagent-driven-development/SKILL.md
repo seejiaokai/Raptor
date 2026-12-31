@@ -230,7 +230,7 @@ and fix-round diffs need it.
   single short one in the foreground, several on one version, or a slow one, as
   one send to GitHub, grouped before they start (`raptor-port/docs/shipping-steps.md`
   §The checks, D4851; browser and Node tests by their own rules there). The order
-  gives the chat's number and checkout; a helper that cannot push lists the files
+  gives the exact send line, all but the files filled in (D4853); a helper that cannot push lists the files
   for its host. They never re-run a suite they already
   started. An agent cannot see another's intent, only its side effects.
 - **Report file:** name the implementer's report file after the brief

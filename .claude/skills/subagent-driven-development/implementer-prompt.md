@@ -44,14 +44,15 @@ Subagent (general-purpose):
     6. Report back
 
     Work from: [directory]
-    The chat's number: [N]. The chat's own checkout: [CHECKOUT]
+    The line that sends unit test files to GitHub, all but the files filled in (from a copy
+    of its own, with `--copy` and `--commit`): [SEND LINE]
 
     **While you work:** If you encounter something unexpected or unclear, **ask questions**.
     It's always OK to pause and clarify. Don't guess or make assumptions.
 
     While iterating, run the focused test for what you're changing; before
     committing run the unit test files you touched: a single short one here, several or a
-    slow one as one send to GitHub, with the chat's number and checkout given above
+    slow one as one send to GitHub, by the exact line given above (D4853)
     (`raptor-port/docs/shipping-steps.md` §The checks, D4851; browser and Node tests by their own rules
     there). If you cannot push, list them for your host. The full suite is GitHub's
     run of the pull request (D4430).

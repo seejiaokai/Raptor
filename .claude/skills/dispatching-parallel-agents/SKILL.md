@@ -180,8 +180,8 @@ brief:
   use. Agents run named unit test files: a single short one in the foreground,
   several on one version, or a slow one, as one send to GitHub, grouped before
   they start (`raptor-port/docs/shipping-steps.md` §The checks, D4851; browser
-  and Node tests by their own rules there). The order gives the chat's number and
-  checkout; an agent that cannot push lists the files for its host. They
+  and Node tests by their own rules there). The order gives the exact send line,
+  all but the files filled in (D4853); an agent that cannot push lists the files for its host. They
   never re-run a suite they already started — backgrounded full runs pile up
   until none finishes.
 - **Never commit a tree an agent is still writing**, whatever a hook or
