@@ -794,7 +794,7 @@ export type NoticePartRec = {
    *  Yes told earns nobody any (D4863) — screen. */
   noil?: true
   /** It earns OIL for others, not for whoever reads it (D4863): uncx / on / unav / when, beside `oil` 'again' · info, with `on` false ·
-   *  when / kind, by itself, where the change ended his own · oil, a Yes told that earns him none. Never beside `noil` — screen. */
+   *  when / kind, by itself, where the change ended his own (or, on when, where a Yes is told that earns him none) · oil, a Yes told that earns him none. Never beside `noil` — screen. */
   oth?: true
   /** oil: the input's whole answer as it now stands, every day Yes, every day No, or neither — screen. */
   v?: 'y' | 'n' | 'mix'

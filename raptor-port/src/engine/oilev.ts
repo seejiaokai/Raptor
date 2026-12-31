@@ -47,6 +47,7 @@ import { INPUTS, inputsOnDay, inputUnitOf, inpId, inpWin, oilAsks, dateOrd, date
 import { weekKeyOfOrd } from './weeks-data'
 import { CURWEEK } from './waves'
 import { stashHas, stashDays, standingRowIn } from './weekstash'
+import { unsavedWeek } from './weekctx'   // functions only both ways, so the import loop is safe
 import { dayIso } from './verid'
 import { standsOn } from './overlay'
 import { PEOPLE, whoId, isSpecial } from './people'
@@ -1362,7 +1363,8 @@ export interface OilWorld { unit: string; wk: string; days: readonly any[]; inpu
  *  one under a Yes or let one earn under a No? For the bell's lines, which go by each reader's own OIL (his D4763, D4765 to D4768;
  *  state/notices.ts oilFacts). The decisions alone, on the working copy of whichever week holds the date, of the input's own
  *  squadron, whichever schedule is picked: its kind, its marks and whether the day can earn are the caller's to ask. A week never
- *  opened holds none.
+ *  opened holds none, and its programme is worked out as opening it would (weekctx.ts unsavedWeek): who is on it says who stands behind
+ *  an ALL AVAIL that day (a SANS person only then, D2329; one flying at those hours not).
  *  `world` — ASKED OF AN INPUT BEFORE A CHANGE, IN THE WORLD BEFORE IT (30 Dec 26): the day comes from it where its squadron and week
  *  match, and those behind ALL AVAIL are worked out from the inputs it holds. Read after the save, someone who stood behind ALL AVAIL
  *  and was then added by name is already busy with this input, so he would seem to have earned nothing before. `inp` itself is read as it is handed in, so a
@@ -1380,7 +1382,7 @@ export function inputEarners(inp: any, iso: string, yes: boolean, world?: OilWor
   const unit = inputUnitOf(inp) ?? UNIT, wk = weekKeyOfOrd(+String(iso).replace(/-/g, '')), held = qualify(unit, wk)
   /* (the loaded week is DAYS; its stored copy is the stale one written on the way in — stashStanding, above) */
   const days: readonly any[] = world && world.days.length && world.unit === unit && world.wk === wk ? world.days
-    : unit === UNIT && wk === CURWEEK ? DAYS : (stashHas(held) && stashDays(held)?.days) || []
+    : unit === UNIT && wk === CURWEEK ? DAYS : stashHas(held) ? stashDays(held)?.days || [] : unsavedWeek(held).days
   const day = days.find((_d, i) => dayIso(wk, i) === iso)
   const d: OilDecisions = clone((day && day.oild) || {})
   pruneHandedOverDecisions(d, day, inp)
