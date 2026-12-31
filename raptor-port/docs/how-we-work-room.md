@@ -49,12 +49,12 @@ never needs his yes.
 | §Order of work | 16,700 |
 | §Multi-squadron reads and one-offs | 10,654 |
 | §Mock-ups and question pages | 7,200 |
-| §Walks and his PC | 6,800 |
+| §Walks and his PC | 6,900 |
 
 A figure goes up, or held room is taken, only with this line rewritten in the same change: the date, what was tidied or
 which job's lines came in, and who compared before and after.
 
-**Last tidied:** 31 Dec 26 (the chat on his PC's load, with [SMALL-TESTS-TO-GITHUB]), for the lines of D4851 and D4852 in §Walks and his PC: the three lines on the PC's one door joined into one, the line on a waiting heavy check joined to the one on booked places, the Bitdefender line shortened, 246 bytes; then its figure raised from 6,000 to 6,300; the same day, for D4853, its rule joined to D4851's line, and the figure raised to 6,800. A fresh Opus compares before and after with that job's guide read, before it goes live.
+**Last tidied:** 31 Dec 26 (the chat on his PC's load, with [SMALL-TESTS-TO-GITHUB]), for the lines of D4851 and D4852 in §Walks and his PC: the three lines on the PC's one door joined into one, the line on a waiting heavy check joined to the one on booked places, the Bitdefender line shortened, 246 bytes; then its figure raised from 6,000 to 6,300; the same day, for D4853, its rule joined to D4851's line, and the figure raised to 6,900. A fresh Opus compares before and after with that job's guide read, before it goes live.
 
 **Before that:** 29 Dec 26 (chat 657), as the database limits test's rulings came in from its branch: its own rules (eighteen lines, two halves of another and the line on how the IT side's kit is run once) moved whole to `raptor-port/docs/superpowers/specs/2026-12-29-db-limits-test-rules.md`, one pointer line left in §The platform and the database; that section's figure not raised, with room made for what every chat on the database needs (Teams messages, old data, the full test before the hand-over, the IT side's kit, the hidden bar). On the page the held room is used and its row out: 151 bytes of the 4,850 taken, the figure down to 41,754. A fresh Opus compared before and after.
 

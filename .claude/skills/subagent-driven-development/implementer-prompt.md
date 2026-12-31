@@ -45,7 +45,7 @@ Subagent (general-purpose):
 
     Work from: [directory]
     The line that sends unit test files to GitHub, all but the files filled in (from a copy
-    of its own, with `--copy` and `--commit`): [SEND LINE]
+    of its own, with `--copy` and `--commit`; from a worktree, that worktree's own sender): [SEND LINE]
 
     **While you work:** If you encounter something unexpected or unclear, **ask questions**.
     It's always OK to pause and clarify. Don't guess or make assumptions.

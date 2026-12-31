@@ -181,7 +181,8 @@ brief:
   several on one version, or a slow one, as one send to GitHub, grouped before
   they start (`raptor-port/docs/shipping-steps.md` §The checks, D4851; browser
   and Node tests by their own rules there). The order gives the exact send line,
-  all but the files filled in (D4853); an agent that cannot push lists the files for its host. They
+  all but the files filled in (D4853; for a worktree, that worktree's own
+  sender); an agent that cannot push lists the files for its host. They
   never re-run a suite they already started — backgrounded full runs pile up
   until none finishes.
 - **Never commit a tree an agent is still writing**, whatever a hook or
@@ -198,8 +199,8 @@ onto the new rule by helpers who did not write the build, they are a second,
 independent scenario pass — it found eight to twelve product faults a step
 where the builder's own tests had found one. The brief:
 
-- disjoint file lists per helper; one file run at a time, in the foreground;
-  no git writes;
+- disjoint file lists per helper; a single short test file run in the foreground,
+  several or a slow one by the send line in the order (D4851); no git writes;
 - four allowed outcomes per old case and no others: the rule survives (rebuild
   the fixture) · a named decision changed it (re-express it, cite the
   decision) · the old rule still holds for old data (keep it as a legacy
