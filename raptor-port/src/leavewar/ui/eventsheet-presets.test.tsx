@@ -265,6 +265,11 @@ describe('"Edit presets"', () => {
     press('types-reset')
     expect(getState().eventDefs.map(d => d.short)).toEqual(['PH', 'OFF', 'NL', 'SC'])
   })
+  it('"Edit presets" and "‹" are two buttons, so the second tap of a double tap never takes one for the other', () => {
+    open(); const edit = el('event-edit-types'); press('event-edit-types')
+    const back = el('types-back'); expect(back).not.toBe(edit)
+    press('types-back'); expect(el('event-edit-types')).not.toBe(back)
+  })
   it('a preset changed there is the preset the first view offers', () => {
     open(); press('event-edit-types')
     type('evtype-short-0', 'hol'); fireEvent.blur(el('evtype-short-0'))
