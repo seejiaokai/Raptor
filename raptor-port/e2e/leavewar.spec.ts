@@ -10772,9 +10772,9 @@ async function decisionList(page: Page, less = false) {
 test('D4062 1 and 3 double tap or mouse double-click on Approve decides only one', { tag: STEPPED }, async ({ page }) => {
   const { rows, ok, count, spot, tap, at, settle } = await decisionList(page)
   const p = await spot(ok(0))
-  if (isPhone()) {
-    await tap(p); await settle(); await tap(p)
-  } else await page.mouse.dblclick(p.x, p.y)
+  /* (at once: 0.35 s from tap to tap since D4891, by the page's own clock, which this list does not hold) */
+  if (isPhone()) { await tap(p); await tap(p) }
+  else await page.mouse.dblclick(p.x, p.y)
   await expect(rows).toHaveCount(count - 1)
   await expect(page.getByTestId('appr-note')).toBeVisible()
   await settle()
@@ -10786,23 +10786,18 @@ test('D4062 1 and 3 double tap or mouse double-click on Approve decides only one
   await expect(rows).toHaveCount(count - 2)
 })
 
-test('D4062 2 a press begun at 400 ms and lifted at 900 ms cannot decide', { tag: STEPPED }, async ({ page }) => {
-  const { rows, ok, count, spot, tap, at, settle } = await decisionList(page)
-  await tap(await spot(ok(0)))
-  await expect(rows).toHaveCount(count - 1)
-  await settle()
-  const p = await spot(ok(0))
-  await at(400)
-  if (isPhone()) {
-    const cdp = await page.context().newCDPSession(page)
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] })
-    await at(900)
-    await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-    await cdp.detach()
-  } else {
-    await page.mouse.move(p.x, p.y)
-    await page.mouse.down(); await at(900); await page.mouse.up()
+/* (it began at 400 ms, which since D4891, 31 Dec 26, is his own: after one line's Approve the next waits 0.35 s from tap to tap. The presses are stamped as made, so a slow machine keeps their times) */
+test('D4062 2 a press begun at 250 ms and lifted at 900 ms cannot decide', { tag: STEPPED }, async ({ page }) => {
+  const { rows, ok, count, spot } = await decisionList(page)
+  const p = await spot(ok(0)), cdp = await page.context().newCDPSession(page), t0 = Date.now(), all: Promise<unknown>[] = []
+  if (!isPhone()) await page.mouse.move(p.x, p.y)
+  for (const [down, ms, n] of [[true, 0, 1], [false, 50, 1], [true, 250, 2], [false, 900, 2]] as const) {
+    await new Promise<void>(r => setTimeout(r, Math.max(0, t0 + ms - Date.now())))
+    const timestamp = (t0 + ms) / 1000
+    all.push(isPhone() ? cdp.send('Input.dispatchTouchEvent', { type: down ? 'touchStart' : 'touchEnd', touchPoints: down ? [p] : [], timestamp })
+      : cdp.send('Input.dispatchMouseEvent', { type: down ? 'mousePressed' : 'mouseReleased', x: p.x, y: p.y, button: 'left', clickCount: n, timestamp }))
   }
+  await Promise.all(all); await cdp.detach()
   await expect(rows).toHaveCount(count - 1)
   await expect(page.getByTestId('appr-note')).toBeVisible()
 })
@@ -10901,12 +10896,13 @@ for (const less of [false, true]) {
         return a
       }
     }))
-    await tap(await spot(ok(9)))
+    /* (the second at once: a line slid up is his 0.35 s after the tap that brought it, D4891) */
+    const nine = await spot(ok(9))
+    await tap(nine); await tap(nine)
     await expect(rows).toHaveCount(count - 1)
     await settle()
     const durations = await rows.evaluateAll(els => els.map(el => el.getAttribute('data-slide-ms')))
     expect(durations).toEqual(durations.map((_, i) => less || i < 9 ? null : '200'))
-    await tap(await spot(ok(9)))
     await expect(rows).toHaveCount(count - 1)
     await tap(await spot(ok(8)))
     await expect(rows).toHaveCount(count - 2)

@@ -234,3 +234,46 @@ for (const [name, key, when, his] of [['Shift between them', 'Shift', 'between',
     await nowRefuse(page, p); expect(await lines(page)).toEqual(list); expect(await saved(page)).toBe(kept)
   })
 }
+
+/* ------------------------------------------------------- one by one, quickly (step 9; D4891) ------------------------------------------------------- */
+/** presses at one spot, each BEGUN at its own time and held `held` ms, as a thumb is, stamped as made, so a slow machine keeps their pace: a phone's finger, or a PC's mouse with its
+ *  clicks counted as the browser counts a quick run */
+async function run(page: Page, p: Spot, times: number[], held = 90) {
+  const cdp = await page.context().newCDPSession(page), t0 = Date.now(), all: Promise<unknown>[] = []
+  for (const [i, ms] of times.entries()) for (const [down, when] of [[true, ms], [false, ms + held]] as const) {
+    await new Promise<void>(r => setTimeout(r, Math.max(0, t0 + when - Date.now())))
+    const timestamp = (t0 + when) / 1000
+    all.push(isPhone() ? cdp.send('Input.dispatchTouchEvent', { type: down ? 'touchStart' : 'touchEnd', touchPoints: down ? [p] : [], timestamp })
+      : cdp.send('Input.dispatchMouseEvent', { type: down ? 'mousePressed' : 'mouseReleased', x: p.x, y: p.y, button: 'left', clickCount: i + 1, timestamp }))
+  }
+  await Promise.all(all); await cdp.detach()
+}
+/** a list longer than the screen, at its top */
+async function longList(page: Page) { for (let d = 1; d <= 29; d += 2) await bid(page, `2026-06-${String(d).padStart(2, '0')}`, 'LL'); await approvals(page) }
+for (const name of ['approve', 'refuse'] as const) {
+  test(`Approvals: four quick presses on the first line's ${name}, begun 0.5 s apart, a thumb that stays where it is: four leaves decided, the next left as they were (D4891)`, async ({ page }) => {
+    await longList(page)
+    const p = await middle(page, `.appr-line ${T('appr-' + name)}`), was = await lines(page), kept = await saved(page)
+    await run(page, p, [0, 500, 1000, 1500])
+    await expect(page.locator('.appr-line')).toHaveCount(was.length - 4); expect(await lines(page)).toEqual(was.slice(4)); expect(await saved(page)).not.toBe(kept)
+  })
+  /* The next line's button lay under the note "Approved … Undo": the note went and came again as two drawings, and that line, slid up under his thumb, waited as one the note had uncovered */
+  test(`Approvals: the same on the line just above the note, by ${name}: four decided there too (D4891)`, async ({ page }) => {
+    test.skip(!isPhone(), 'a phone\'s note lies over the list')
+    await longList(page); await run(page, await middle(page, `.appr-line ${T('appr-approve')}`), [0]); await expect(page.locator(T('appr-note'))).toBeVisible(); await page.waitForTimeout(400)   // (the slide over)
+    const i = await page.evaluate(sel => {
+      const mid = (e: Element) => { const r = e.getBoundingClientRect(); return r.top + r.height / 2 }, note = document.querySelector('.appr-note')!, all = [...document.querySelectorAll(sel)]
+      const next = all.findIndex(b => mid(b) > mid(note)); window.scrollBy(0, mid(all[next]!) - mid(note)); return next - 1
+    }, T('appr-' + name))
+    await page.waitForTimeout(800)
+    const at = async (n: number) => (await page.locator(T('appr-' + name)).nth(n).boundingBox())!, b = await at(i), under = await at(i + 1), note = (await page.locator('.appr-note').boundingBox())!
+    expect([b.y + b.height <= note.y, under.y < note.y + note.height && under.y + under.height > note.y], `the premise: this one clear of the note, the next under it (${JSON.stringify({ i, b, under, note })})`).toEqual([true, true])
+    const was = await lines(page); await run(page, { x: b.x + b.width / 2, y: b.y + b.height / 2 }, [0, 500, 1000, 1500])
+    await expect(page.locator('.appr-line')).toHaveCount(was.length - 4); expect(await lines(page)).toEqual([...was.slice(0, i), ...was.slice(i + 4)])
+  })
+  test(`Approvals: a quick double tap on the first line's ${name}, 0.2 s apart: that one leave alone (D4036, D4891)`, async ({ page }) => {
+    await longList(page); const p = await middle(page, `.appr-line ${T('appr-' + name)}`), was = await lines(page)
+    await run(page, p, [0, 200], 60); await page.waitForTimeout(500)
+    expect(await lines(page)).toEqual(was.slice(1))
+  })
+}

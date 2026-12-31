@@ -381,7 +381,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
   if (armed !== null && !isArmed) setArmed(null)
 
   const motion = useListMotion(pageRef, shown, periodId, filter, picking, () => setArmed(null))
-  const { current: note, button: undoButton, show: showNote, take: takeNote } = useDecisionNote(
+  const { current: note, button: undoButton, show: showNote, take: takeNote, retire: dropNote } = useDecisionNote(
     JSON.stringify([periodId, pid]), shown && !isOilUp())
   const protectNote = useEffectEvent(() => { if (undoButton.current) motion.protect(undoButton.current) })
   useLayoutEffect(() => { if (note) protectNote() }, [note])
@@ -444,6 +444,7 @@ export function ApprovalsPage({ shown }: { shown: boolean }) {
     if (!targets.every(r => drawn.has(r))) return
     motion.measure()
     decisionStep.current = null
+    dropNote()
     const out = decideRequests(targets.map(r => ({ personId: r.line.personId, parts: r.line.parts, to })))
     const done = targets.filter((_, i) => out[i]?.kind === 'done').map(r => r.line)
     if (done.length) {

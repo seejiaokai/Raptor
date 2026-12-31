@@ -1,4 +1,4 @@
-// WHEN A LINE OF APPROVALS, OR "Approve all" ASKING FOR ITS SECOND TAP, MAY DECIDE (D4036, D4062, D4794, D4796, D4798, D4799; the rule whole: docs/ui-contracts.md).
+// WHEN A LINE OF APPROVALS, OR "Approve all" ASKING FOR ITS SECOND TAP, MAY DECIDE (D4036, D4062, D4794, D4796, D4798, D4799, D4891; the rule whole: docs/ui-contracts.md).
 //
 // ONE QUESTION, AND NO LIST OF OCCASIONS: has it stood where it stands, asking what it asks, for the split second before the press BEGAN? Looked at as the page is
 // drawn, at a resize and as each press and key lands, before it is judged; never on a scroll (docs/performance.md Part 1): one heard only leaves a note of whose it was.
@@ -8,6 +8,9 @@
 // - WHERE ITS TWO BUTTONS STAND is their place inside the line, which neither a slide nor a scroll changes: one new, or found elsewhere there, waits by itself.
 //   (A remembered place changes only as it is found moved, or by his own scroll: a creep under a pixel a step adds up. His PC draws at 125%.)
 // - ANOTHER LIST (a period, a squadron, a chip, the page back from behind the grid, the calendar of "Pick dates…" gone): none of its lines has stood, where they lie or not.
+// - ONE BY ONE, QUICKLY (D4891): a line that one line's own Approve or Refuse brought UP waits the shorter time, and the tap that decided is a first tap for no longer:
+//   `QUICK` from when he BEGAN that tap, as he counts it, never less than the slide. A line come down, new to the list or asking something else waits the whole time
+//   even then, and so does all that "Approve all" leaves.
 // - WHAT THE NOTE HAD COVERED has not stood in sight: a finger reaching for its Undo as it goes lands on a button that was there unseen.
 //
 // A PRESS IS AS OLD AS HIS FINGER. Each guarded thing keeps until when, and how many presses had gone down as it was set: a press counted by then, or begun before the
@@ -21,7 +24,9 @@ import { useEffectEvent, useLayoutEffect, useRef, type RefObject } from 'react'
 import { ageOf, ignore, isFinger, pressCount, pressOf, pressesJustDone, pressesOwed, type Press } from '../../ui/presses'
 import { eatSecondTap, smallButton, usePicture } from './gridguard'
 
-const GUARD = 600
+const GUARD = 600, QUICK = 350, SLIDE = 200
+/* until when what a decision brought up waits: he began the press that decided at `began`, and saw what it did at `seen` */
+const rested = (began: number, seen: number) => Math.max(began + QUICK, seen + SLIDE)
 const ROW = '.appr-line, .appr-aline'
 /* what is asked where it stands: the lines, and "Approve all", refused only while it asks for its second tap (D4062) */
 const STANDS = ROW + ', .appr-all'
@@ -29,9 +34,10 @@ const controls = '.appr-ok, .appr-no, .appr-all'
 /* how long after the last sign of his own scrolling a scroll heard is still his: a wheel's glide, a finger's coast, each frame of which says so again */
 const OWN_MS = 200
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End', 'Tab'])
-type Spot = { x: number; y: number; at: number }
-/* a key's press: the button it went down on, and what that asked then */
-type Key = { button: Element; refused: boolean; what: string }
+/* `quick`: it was one line's own Approve or Refuse, and decided it */
+type Spot = { x: number; y: number; at: number; quick: boolean }
+/* a key's press: the button it went down on, what that asked then, and when */
+type Key = { button: Element; refused: boolean; what: string; at: number }
 /* a finger's or a mouse's press, as it went down: was it refused, and which question of "Approve all" was it on, if any? */
 type Landing = { refused: boolean; question: string; parted: Parted }
 /* his last Enter, Space or Escape, which alone part two taps (D4890, reading 5): every press gone down by then, less those still down, for only a finger lifted has made its tap */
@@ -47,15 +53,18 @@ type Place = { left: number; top: number; sx: number; sy: number; drawn: number;
 /* what a press on this control would do now, by the mark its own drawing wrote: what its line would decide; of "Approve all", which asking of its question ('': it asks nothing) */
 const marked = (b: Element) => b.closest<HTMLElement>(STANDS)?.dataset.what ?? ''
 
+/* the presses that were one line's own Approve or Refuse, and decided it */
+const decisions = new WeakSet<Press>()
+
 /* was this press at the spot of one that had just pressed something else: 32 px round it, or anywhere on the small button that one went down on? `parted`: the key that
    came before this press went down, for a tap after such a key is no second one */
 const secondOf = (p: Press, on: Element, parted: Parted | undefined): boolean => pressesJustDone(p, GUARD).some(q => {
-  if ((parted && q.n <= parted.by && !parted.held.has(q)) || q.path.includes(on)) return false
+  if ((parted && q.n <= parted.by && !parted.held.has(q)) || q.path.includes(on) || (decisions.has(q) && p.down >= rested(q.down, q.done!))) return false
   const r = smallButton(q)
   return Math.hypot(p.x - q.x, p.y - q.y) <= 32 || (!!r && p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom)
 })
 
-const guardNow = (): Guard => ({ until: Date.now() + GUARD, end: performance.now() + GUARD, before: pressCount() })
+const guardNow = (ms = GUARD): Guard => ({ until: Date.now() + ms, end: performance.now() + ms, before: pressCount() })
 const left = (g: Guard | undefined) => (g ? Math.min(g.until - Date.now(), g.end - performance.now()) : 0)
 const guarded = (e: Event, g: Guard | null | undefined) => {
   const age = g ? ageOf(e, g.before) : 0
@@ -78,6 +87,8 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
   const whose = useRef<{ own: boolean; page: Guard | null }>({ own: false, page: null })
   const hand = useRef(0)   // until when a scroll heard is still his
   const slides = useRef(false)
+  const pressedAt = useRef(0)   // when he began the press or key whose click is now being heard, on the page's own clock
+  const quick = useRef<number | null>(null)   // the next drawing is of one line's own Approve or Refuse, begun then
   const focus = useRef<Focus | null>(null)
   const last = useRef<Spot | null>(null)
   const clickMade = useRef(0)   // when he made the click now being heard, on the clock of the day
@@ -95,8 +106,8 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     return m && m !== 'none' && typeof DOMMatrixReadOnly === 'function' ? new DOMMatrixReadOnly(m).m42 : 0
   }
   /** WHERE EACH STANDS NOW, held against where it stood when last looked at. `slide`: a decision or another change of the leave has just been drawn,
-   *  so the lines it moved slide to their places */
-  function look(slide = false) {
+   *  so the lines it moved slide to their places. `wait`: how long what it brought up waits */
+  function look(slide = false, wait = GUARD) {
     const el = page.current
     if (!shown || !el || el.hidden) return
     const box = el.querySelector('.appr-scroll'), wx = window.scrollX || 0, wy = window.scrollY || 0
@@ -112,23 +123,25 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     for (const it of el.querySelectorAll<HTMLElement>(STANDS)) {
       const r = it.getBoundingClientRect(), boxed = !!box && box.contains(it)
       const sx = wx + (boxed ? box.scrollLeft : 0), sy = wy + (boxed ? box.scrollTop : 0)
+      let ms = GUARD
       const now: Place = { left: r.left, top: r.top - sliding(it), sx, sy, drawn: r.top, what: it.dataset.what ?? '' }, was = places.current.get(it)
       if (!was || was.what !== now.what) protect(it)
       else {
         /* elsewhere on the screen: laid elsewhere by the page; or laid where it was, and carried by a scroll, his own or not */
         const x = now.left - was.left, y = now.top - was.top, rx = sx - was.sx, ry = sy - was.sy, moved = far(x, y), laid = far(x + rx, y + ry)
-        if (moved && (laid || !his)) protect(it, laid ? guardNow() : by ?? guardNow())
+        if (y <= -1) ms = wait
+        if (moved && (laid || !his)) protect(it, laid ? guardNow(ms) : by ?? guardNow(ms))
         else { now.left = was.left; now.top = was.top; if (his && !laid) { now.left -= rx; now.top -= ry } }
       }
       places.current.set(it, now)
       for (const b of it.querySelectorAll('.appr-ok, .appr-no')) {
         const p = b.getBoundingClientRect(), stood = inside.current.get(b), at = { x: p.left - r.left, y: p.top - r.top }
         if (stood && !far(at.x - stood.x, at.y - stood.y)) continue
-        inside.current.set(b, at); protect(b)
+        inside.current.set(b, at); protect(b, guardNow(ms))
       }
       const dy = was && slide && it.matches(ROW) ? was.drawn - now.top : 0
       if (dy && !reduced && it.animate) {
-        animations.current.set(it, it.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 200, easing: 'ease-out' }))
+        animations.current.set(it, it.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: SLIDE, easing: 'ease-out' }))
       }
     }
   }
@@ -136,13 +149,16 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
   const forgetNow = useEffectEvent(() => forget())
   /** a change of the leave is about to be drawn: where the lines stand now is where they slide from */
   function measure() { look(); slides.current = true }
-  function remember(event: MouseEvent) {
-    last.current = event.detail > 0 ? { x: event.clientX, y: event.clientY, at: clickMade.current } : null
+  function remember(event: MouseEvent, decided = false) {
+    last.current = event.detail > 0 ? { x: event.clientX, y: event.clientY, at: clickMade.current, quick: decided } : null
   }
 
   // Remember which column to return the keyboard to before its button leaves the document.
   function decided(button: HTMLElement, event: MouseEvent) {
-    remember(event)
+    const press = pressOf(event)
+    quick.current = button.matches('.appr-ok, .appr-no') ? pressedAt.current : null
+    if (quick.current !== null && press) decisions.add(press)
+    remember(event, quick.current !== null)
     if (!event.detail && document.activeElement === button) {
       const row = button.closest('.appr-line')
       focus.current = {
@@ -182,7 +198,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       if (!button || !el?.contains(button)) return null
       const row = button.closest(ROW)
       const refused = !button.matches('.appr-all:not(.armed)') && guarded(e, guards.current.get(button)) || !!row && guarded(e, guards.current.get(row))
-      return { button, refused, what: marked(button) }
+      return { button, refused, what: marked(button), at: performance.now() - ageOf(e, 0) }
     }
     function down(e: PointerEvent) {
       const on = e.target
@@ -239,6 +255,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       if (press && on && el!.contains(on) && (isFinger(press) || e.detail >= 2) && secondOf(press, on, landing?.parted)) { ignore(e); return stop(e) }
       if (!p) { if (refused) ignore(e); return }
       clickMade.current = Date.now() - ageOf(e, 0)
+      pressedAt.current = key ? key.at : p.at
       const prev = last.current
       const double = e.detail >= 2 && prev && clickMade.current - prev.at <= 1000 &&
         Math.hypot(e.clientX - prev.x, e.clientY - prev.y) <= 32
@@ -248,7 +265,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
         return stop(e)
       }
       if (p.refused || refused ||
-          (double && (p.button.closest(ROW) || p.button.matches('.appr-undo')))) { ignore(e); stop(e) }
+          (double && (p.button.closest(ROW) ? !prev.quick : p.button.matches('.appr-undo')))) { ignore(e); stop(e) }
     }
     const resized = () => lookNow()
     const heard: [string, (e: never) => void][] = [['pointerdown', down], ['click', click], ['scroll', scroll], ['wheel', more],
@@ -267,6 +284,8 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     previous.current = { period, shown, filter, picking }
     const slide = slides.current
     slides.current = false
+    const wait = quick.current === null ? GUARD : rested(quick.current, performance.now()) - performance.now()
+    quick.current = null
     const target = focus.current
     focus.current = null
     const el = page.current
@@ -287,16 +306,16 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       animations.current.clear()
     }
     if (!el || !shown) return
-    look(slide && !changed)
+    look(slide && !changed, changed ? GUARD : wait)
     if (target && !reset) {
       const buttons = el.querySelectorAll<HTMLElement>(target.column)
       const next = buttons[Math.min(target.index, buttons.length - 1)] ?? el.querySelector<HTMLElement>('[data-testid="appr-all"]')
       if (next) {
         /* (the keys have just come to it: where it stands or not, it is no older than that) */
-        protect(next)
+        protect(next, guardNow(buttons[target.index] === next ? wait : GUARD))
         next.focus({ preventScroll: true })
       }
     }
   })
-  return { measure, decided, protect, pressed: remember }
+  return { measure, decided, protect, pressed: (event: MouseEvent) => remember(event) }
 }

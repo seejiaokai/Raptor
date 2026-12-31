@@ -66,10 +66,12 @@ export function useDecisionNote(visit: string, visible: boolean, oncePress?: () 
     const stop = onToast(close)
     const timer = setTimeout(close, 6000)
     // A click, not a down: scrolling across a button leaves the note alone.
-    // The guard has first refusal at window capture.
+    // The guard has first refusal at window capture. One line's own Approve or Refuse takes it away itself (ApprovalsPage.tsx `apply`): let go here, the page was
+    // drawn once with no note before the next came, and the line it had covered, sliding up under his thumb, waited as if the note had gone (D4891). A click taken from
+    // it, as where it only closes "Pick dates…", is a tap elsewhere like any other.
     const elsewhere = (e: Event) => {
       const action = e.target instanceof Element && e.target.closest('button:enabled, a[href], select, input, [role="tab"], [role="button"]')
-      if (action && action !== button.current) close()
+      if (action && action !== button.current && (e.defaultPrevented || !action.matches('.appr-ok, .appr-no'))) close()
     }
     document.addEventListener('click', elsewhere, true)
     // A window can also open without a click (keys, another part of the app).
@@ -88,5 +90,5 @@ export function useDecisionNote(visit: string, visible: boolean, oncePress?: () 
       document.removeEventListener('click', elsewhere, true)
     }
   }, [current, note])
-  return { current, show, take, button }
+  return { current, show, take, retire, button }
 }

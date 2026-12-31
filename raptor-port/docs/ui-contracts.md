@@ -2232,8 +2232,8 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   come and is pressed as ever: Undo twice takes back two steps, Undo then Redo does both (`gridguard.ts eatSecondTap`, `undo-twice.test.tsx`).
   The drag window's note at its foot moves every button when it comes, goes or changes, so the same holds there: "Refuse" or "Approve" twice
   places no leave; the same leave tapped twice still goes ahead (`gridguard.ts useFootNoteGuard`, `dragwindow-double-tap.test.tsx`).
-- **What must be pressed twice, or has just moved, asks when he BEGAN the press** (29 Dec 26; D4062, D4036, D4272, D4276): Approvals' "Approve all", a
-  line that moved, the note's Undo and the list come back by Undo or Back (0.6 s, `leavewar/ui/apprmotion.ts`); the drag window's Delete and its way
+- **What must be pressed twice, or has just moved, asks when he BEGAN the press** (29 Dec 26; D4062, D4036, D4891, D4272, D4276): Approvals' "Approve all", a
+  line that moved, the note's Undo and the list come back by Undo or Back (0.6 s; 0.35 s from tap to tap for a line one line's own Approve or Refuse brought up, D4891; `leavewar/ui/apprmotion.ts`); the drag window's Delete and its way
   out after a refused save (half a second, `leavewar/ui/secondtap.ts`). Each thing keeps its own pair, until when and how many presses had gone down
   as it was drawn. A press counted by then, or begun before the time was over, is refused on that thing however long it is held and however late the
   page hears it, and on nothing else: a finger already down on a line that did not move decides it. The pair is written in a layout effect, never in
@@ -2300,10 +2300,14 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   refused if an earlier tap of his, anywhere in the app, was at that spot, had gone down on neither that line nor that button, and DID something less than 0.6 s before the second went
   down: its click was heard and no guard refused it. The spot is 32 px round it, or anywhere on the small button it went down on. Every earlier tap is asked, not the newest alone, and the 0.6 s
   runs from when its click had done its work (`presses.ts pressesJustDone`, `ignore`; `gridguard.ts smallButton`). No such tap: an ignored one, a scroll, a touch that only stopped the
-  page coasting, a press off a question card (D3286). At once, as ever: a tap elsewhere, a mouse's single click, the top bar, and a tap after Enter, Space or Escape alone,
+  page coasting, a press off a question card (D3286). An earlier tap that was one line's own Approve or Refuse is asked for the shorter time below, no longer (D4891). At once, as ever: a tap elsewhere, a mouse's single click, the top bar, and a tap after Enter, Space or Escape alone,
   pressed once the first finger was lifted and before the second went down: Shift or any other key changes nothing, nor does one pressed later (D4890, reading 5; `Parted`). Pins: `leavewar/ui/apprstood.test.tsx`,
   `e2e/approvals-stood-leavewar.spec.ts`.
-- **On Approvals a line decides only once it has stood where it stands, for 0.6 s, before the press began** (30 Dec 26; D4036, D4796, D4798, D4794, D4799). One fact, asked of each
+- **On Approvals a line decides only once it has stood where it stands, for 0.6 s, before the press began** (30 Dec 26; D4036, D4796, D4798, D4794, D4799). **A line that one line's own
+  Approve or Refuse brought UP waits 0.35 s, so he goes one by one quickly (31 Dec 26; D4891)**, by finger, pen, mouse or key: from when he BEGAN the press that decided, and never less than the slide's 0.2 s after its
+  drawing (`rested`, told by `decided` to the look at that very drawing). After it a click that a mouse's quick run counts as double is no longer refused on a line for that alone (the line's own
+  wait still holds it); on "Approve all" and the note's Undo it is refused for a second as before. A line come DOWN at the foot of the list (he had passed it over), one new to the list or asking something else, and all that "Approve all" leaves, wait 0.6 s even then, and of two waits the one with more
+  left holds. The note is replaced in one drawing (`apprnote.ts` `elsewhere`, `retire`): with a drawing between, the line it had covered waited as if the note had gone. One fact, asked of each
   line and of "Approve all" while it asks for its second tap, and no list of what may have moved them: its place on the screen, looked at as the page is drawn, at a
   resize and as each press or key lands, never on a scroll. A line new to the list, or found elsewhere on the screen because the page laid it elsewhere, has not stood (the page just
   opened, a line slid up or pushed down, one an Undo brought back, the calendar gone); nor has one a scroll carried there, unless he scrolled: the wheel, a finger the browser took

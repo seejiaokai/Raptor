@@ -493,23 +493,26 @@ describe('pending requests only', () => {
     }
     const decide = () => { bid('LL'); show(); click(first(), 'approve') }
 
+    /* 1 to 3: THE WAIT AFTER ONE LINE'S APPROVE OR REFUSE IS 0.35 s, FROM TAP TO TAP, SINCE D4891 (31 Dec 26: he wants to go one by one, fast). They asked 0.6 s, and of a
+       mouse's double click a second: tapped at 599 ms, from 400 ms and at 999 ms, nothing was decided. The same is asked now inside the shorter wait. (0.19 s, for here the time of
+       day alone is the test's and the page's own clock is real, so what the page took over the first tap counts too; to the millisecond: ui/apprstood.test.tsx, "one by one") */
     it.each(['approve', 'refuse', 'dates', 'clip'])('1 a second tap on the moved %s does nothing and leaves the original six seconds', name => {
       layout()
       bid('LL'); T(9); expect(setCell('bane', WED, 'OL', { docIds: ['d'] })).toBe(true)
       show()
       click(first(), 'approve')
-      step(599)
+      step(190)
       expect(fireEvent.click(button(0, name))).toBe(false)
       expect(apprMode()).toBe('page')
       expect(lines()).toHaveLength(1)
-      step(5400)
+      step(5809)
       expect(words()).toBe("Approved Ranger's LL · Tue 10 Feb")
       step(1)
       expect(note()).toBeNull()
     })
 
-    it('2 a finger held from 400 to 900 ms still cannot decide', () => {
-      layout(); pair(); click(first(), 'approve'); step(400)
+    it('2 a finger held from 190 to 690 ms still cannot decide', () => {
+      layout(); pair(); click(first(), 'approve'); step(190)
       fireEvent.pointerDown(button(), { pointerType: 'touch' })
       step(500)
       fireEvent.pointerUp(button())
@@ -520,8 +523,8 @@ describe('pending requests only', () => {
       expect(lines()).toHaveLength(0)
     })
 
-    it.each([[31, 999, 1], [33, 700, 0], [0, 1001, 0]])('3 mouse double click %i px away at %i ms leaves %i', (dx, ms, n) => {
-      pair()
+    it.each([[31, 190, 1], [31, 360, 0], [33, 700, 0], [0, 1001, 0]])('3 mouse double click %i px away at %i ms leaves %i', (dx, ms, n) => {
+      layout(); pair()
       fireEvent.click(button(), { detail: 1, clientX: 101, clientY: 72 })
       step(ms)
       fireEvent.click(button(), { detail: 2, clientX: 101 + dx, clientY: 72 })

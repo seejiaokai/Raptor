@@ -8,6 +8,7 @@
 import { useRef, useSyncExternalStore } from 'react'
 import { act, cleanup, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { onCommit } from '../../command'
 import { signInAs, useMsqWorld } from '../../test-support/msq-world'
 import { resetAnswerTwin } from '../../ui/AskCard'
 import { ate, pressOf, resetPresses } from '../../ui/presses'
@@ -650,5 +651,115 @@ describe('an Undo by the keys with the calendar up, and the calendar closed late
     for (let i = 0; i < 12 && !maybe('appr-range-day-' + NEXT); i++) act(() => id('appr-range-next').click())
     act(() => id('appr-range-day-' + NEXT).click()); expect([lines().length, !!maybe('appr-range')], 'the premise: his line, the calendar up').toEqual([1, true])
     close(); expect([ringed(), seen]).toEqual([[], []])
+  })
+})
+
+/* ONE BY ONE, QUICKLY (his D4891, 31 Dec 26: "some admin rather click 1 by 1 fast"). A line that slides UP after one line's Approve or Refuse waits 0.35 s from tap to tap, not
+   0.6 s from its drawing. Every tap here falls at one spot, the first line's (y 140), as a thumb that stays where it is; it is on the glass for `held` ms, and the page takes
+   `work` ms over each decision: counted from the drawing, those two came on top, and every second tap of a quick run was lost */
+describe('one by one: after one line\'s Approve or Refuse the lines that move up wait 0.35 s from tap to tap, and nothing else waits less than before', () => {
+  let work = 0, off = () => {}
+  beforeEach(() => { work = 0; off = onCommit(() => { t += work; vi.setSystemTime(day0 + t) }) })
+  afterEach(() => off())
+  type By = 'a finger' | 'a pen' | 'a mouse' | 'Enter' | 'Space'
+  /* one press begun now, lifted `held` later, its click with it; `n`: which click of a mouse's quick run it is */
+  function press(el: () => HTMLElement, { by = 'a finger' as By, held = 0, n = 1, y = 140 } = {}) {
+    const began = t, b = el()
+    if (by === 'Enter') { if (key(b, 'Enter')) keyClick(b) }
+    else if (by === 'Space') { const went = key(b, ' '); go(held); if (went) keyClick(b) }
+    else {
+      const init = { bubbles: true, cancelable: true, isPrimary: true, button: 0, clientX: 200, clientY: y, pointerId: by === 'a mouse' ? 1 : ++fingers, pointerType: by === 'a mouse' ? 'mouse' : by === 'a pen' ? 'pen' : 'touch' }
+      send(b, at(new PointerEvent('pointerdown', init), t)); go(held); send(b, at(new PointerEvent('pointerup', init), t)); send(b, at(new PointerEvent('click', { ...init, detail: by === 'a mouse' ? n : 1 }), t))
+    }
+    return { next: (ms: number) => go(began + ms - t) }
+  }
+  const on = (what: 'approve' | 'refuse', i = 0) => within(lines()[i]!).getByTestId('appr-' + what)
+  const top = (what: 'approve' | 'refuse') => () => on(what)
+  for (const what of ['approve', 'refuse'] as const) {
+    it.each(['a finger', 'a pen', 'a mouse', 'Enter', 'Space'] as const)(`four, begun 0.4 s apart, by %s: "${what}" decides all four`, by => {
+      open({ march: true }); go(1000); const had = steps(); work = 40
+      if (by === 'Enter' || by === 'Space') on(what).focus()
+      for (let n = 1; n <= 4; n++) {
+        if (by === 'Enter' || by === 'Space') expect(document.activeElement).toBe(on(what))
+        const p = press(top(what), { by, held: 90, n }); expect(lines(), 'tap ' + n).toHaveLength(4 - n); p.next(400)
+      }
+      expect(steps()).toBe(had + 4)
+    })
+  }
+  it.each([[200, 3], [349, 3], [350, 2]])('a second tap begun %i ms after the first leaves %i: a double tap decides one', (ms, left) => {
+    open({ march: true }); go(1000); press(top('refuse'), { held: 90 }).next(ms); press(top('refuse'), { held: 90 }); expect(lines()).toHaveLength(left)
+  })
+  it('the same for a mouse\'s double click: 0.3 s decides one, 0.36 s two', () => {
+    open({ march: true }); go(1000); press(top('approve'), { by: 'a mouse', held: 60 }).next(300); press(top('approve'), { by: 'a mouse', held: 60, n: 2 }); expect(lines()).toHaveLength(3)
+    go(1500); press(top('approve'), { by: 'a mouse', held: 60 }).next(360); press(top('approve'), { by: 'a mouse', held: 60, n: 2 }); expect(lines()).toHaveLength(1)
+  })
+  it.each([['held 0.3 s, then one 0.1 s after its lift', 300, 0, 400, 3], ['held 0.3 s, then one 0.2 s after its lift', 300, 0, 500, 2], ['the page busy 0.5 s with it, then one 0.1 s after', 50, 500, 650, 3]] as const)(
+    'never before the slide is over: a first tap %s', (_, held, busy, next, left) => {
+      open({ march: true }); go(1000); work = busy; const p = press(top('approve'), { held }); work = 0; p.next(next); press(top('approve')); expect(lines()).toHaveLength(left)
+    })
+  it('an ignored tap makes no wait longer: taps every 0.2 s decide every second one', () => {
+    open({ march: true }); go(1000); for (let n = 0; n < 5; n++) press(top('approve'), { held: 50 }).next(200)
+    expect(lines()).toHaveLength(1)
+  })
+  it('a tap put down at 0.3 s and lifted at 0.5 s decides nothing: judged by when it began', () => {
+    open(); go(1000); press(top('approve')).next(300); press(top('approve'), { held: 200 }); expect(lines()).toHaveLength(2)
+  })
+  /* WHAT STILL WAITS 0.6 s */
+  it('at the foot of the list the line come DOWN under the finger is one he had passed over: at 0.45 s nothing, at 0.65 s his', () => {
+    open(); go(1000); send(box(), new Event('wheel', { bubbles: true })); scrolled(60); go(1000); const last = () => on('approve', lines().length - 1)
+    off(); off = onCommit(() => { box().scrollTop = 0 })
+    press(last, { y: 200 }).next(450); expect(lines()).toHaveLength(2); press(last, { y: 200 }); expect(lines()).toHaveLength(2)
+    go(200); press(last, { y: 200 }); expect(lines()).toHaveLength(1)
+  })
+  it('…nor by Enter, the keys gone back one', () => {
+    open(); go(1000); on('approve', 2).focus(); press(() => on('approve', 2), { by: 'Enter' }).next(450); expect(document.activeElement).toBe(on('approve', 1))
+    press(() => on('approve', 1), { by: 'Enter' }); expect(lines()).toHaveLength(2)
+    go(200); press(() => on('approve', 1), { by: 'Enter' }); expect(lines()).toHaveLength(1)
+  })
+  it('a month just picked: 0.4 s later its lines decide nothing', () => {
+    open({ march: true }); go(1000); tap(id('appr-m-2026-07'), t, 40); expect(lines()).toHaveLength(3); const was = now()
+    go(400); tap(on('approve'), t, 140); expect(now()).toEqual(was)
+    go(200); tap(on('approve'), t, 140); expect(lines()).toHaveLength(2)
+  })
+  it('a line come back by Undo 0.1 s after a decision waits its 0.6 s, and so does the one it pushed down', () => {
+    open(); go(1000); tap(on('approve'), t, 140); go(100)
+    act(() => { expect(globalUndo().ok).toBe(true) }); expect(lines()).toHaveLength(3); const was = now()
+    go(400); tap(on('approve', 0), t, 140); tap(on('approve', 1), t, 200); expect(now()).toEqual(was)
+    go(200); tap(on('approve', 0), t, 140); expect(lines()).toHaveLength(2)
+  })
+  it('a decision cuts no older wait: a line an Undo brought back, slid up by an Approve above it 0.1 s later, still waits its 0.6 s', () => {
+    open(); go(1000); tap(on('approve', 1), t, 200); go(1000); act(() => { expect(globalUndo().ok).toBe(true) }); expect(lines()).toHaveLength(3)
+    go(100); tap(on('approve', 0), t, 140); expect(lines(), 'the one above had not moved').toHaveLength(2); const was = now()
+    go(400); tap(on('approve', 0), t, 140); expect(now()).toEqual(was)
+    tap(on('approve', 1), t, 200); expect(now(), 'nor the one the Undo had pushed down').toEqual(was)
+    go(150); tap(on('approve', 0), t, 140); expect(lines()).toHaveLength(1)
+  })
+  it('a line that asks something else since the decision, where it slid to: 0.6 s', () => {
+    open(); go(1000); tap(on('approve'), t, 140)
+    act(() => { expect(setCell(HIM, '2026-07-24', 'LL')).toBe(true) }); expect(lines()).toHaveLength(2); const was = now()
+    go(400); tap(on('approve'), t, 140); expect(now()).toEqual(was)
+    go(200); tap(on('approve'), t, 140); expect(lines()).toHaveLength(1)
+  })
+  it('…and one whose question changes in the very drawing of the decision that brought it up: 0.6 s', () => {
+    open(); go(1000); off(); let once = true; off = onCommit(() => { if (once) { once = false; setCell(HIM, '2026-07-24', 'LL') } })
+    tap(on('approve'), t, 140); expect(lines()).toHaveLength(2); expect(within(lines()[0]!).getByTestId('appr-dates').textContent, 'the premise').toMatch(/23 .*24 Jul/); const was = now()
+    go(400); tap(on('approve'), t, 140); expect(now()).toEqual(was)
+    go(200); tap(on('approve'), t, 140); expect(lines()).toHaveLength(1)
+  })
+  it('a window closed at that spot: the tap there at 0.4 s decides nothing, though a line was decided just before', () => {
+    open(); go(1000); tap(on('approve'), t, 140); go(400)
+    const b = document.createElement('button'); document.body.append(b); b.addEventListener('click', () => b.remove()); tap(b, t, 140); const was = now()
+    go(400); tap(on('approve'), t, 140); expect(now()).toEqual(was)
+    go(200); tap(on('approve'), t, 140); expect(lines()).toHaveLength(1)
+  })
+  it('a line decided by Enter with the calendar up, then another line\'s Approve tapped: the calendar and the note go, and nothing more is decided', () => {
+    open(); go(1000); tap(id('appr-pick'), t, 40); go(1000); on('approve').focus(); press(top('approve'), { by: 'Enter' }); expect([lines().length, !!maybe('appr-note'), !!maybe('appr-range')]).toEqual([2, true, true])
+    go(1000); tap(on('approve'), t, 140); expect([lines().length, !!maybe('appr-note'), !!maybe('appr-range')]).toEqual([2, false, false])
+  })
+  it('"Approve all": its second tap at 0.4 s approves nothing, though a line was decided just before', () => {
+    open(); go(1000); tap(on('approve'), t, 140); go(400); const all = () => id('appr-approve-all')
+    tap(all(), t, 40); expect(all().className).toMatch(/armed/); const was = now()
+    go(400); tap(all(), t, 40); expect(now()).toEqual(was)
+    go(250); tap(all(), t, 40); expect(lines()).toHaveLength(0)
   })
 })
