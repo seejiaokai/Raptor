@@ -178,3 +178,42 @@ it('a chart whose marks do not come back whole is not opened as a sheet with non
   storage.get = async (k: string) => (k.endsWith(':m:' + id) ? null : get0.call(storage, k)); await go(a); expect(C.SYL).toEqual([]); expect(await pick(MEN[1]!)).toContain(C.NOT_SAVED)
   storage.get = get0; await go(a); expect(C.gradeOf(id, ev)).toBe('dco'); expect((await list(c, a)).length).toBe(1)
 }, 60_000)
+
+/* ---------- the build review's proofs (31 Dec 26): the same short answer for a drawing, the charts, a pace; and one man twice ---------- */
+const layK = (y: string) => 'v3:master:lay:' + y
+async function own(name: string) { await job(() => C.dupSyl(), m => (/name/i.test(m) ? name : true)); expect(C.curSylName()).toBe(name); return C.curSylId() as string }
+it('a layout that comes back short for one reading: his drawing is not replaced', async () => {
+  await course('ZZ ONE'); const a = C.curSylId(), y = await own('MINE'), k = layK(y)
+  const l = JSON.parse((await C.storedRecordForTests(k))!); l.__font = 17
+  const ball = Object.keys(l).find(x => !x.startsWith('__'))!; l[ball] = { ...l[ball], x: 4321, y: 1234 }
+  await go(a); await C.storeRecordForTests(k, JSON.stringify(l)); await settle(); const was = await C.storedRecordForTests(k)
+  storage.get = async (q: string) => (q === k ? null : get0.call(storage, q))
+  await job(() => C.switchSyllabus(y)); storage.get = get0
+  expect(C.SYL, 'held, not opened as a drawing with nothing in it').toEqual([]); expect(String(C.saveStat && C.saveStat.text)).not.toMatch(/switched to/); expect((await C.storedRecordForTests(k)) === was).toBe(true); await go(y); expect(C.SYL.length).toBeGreaterThan(0)
+}, 60_000)
+it('the charts record comes back short of one chart for one reading, then another chart is saved: the first is still there', async () => {
+  await course('ZZ ONE'); const a = C.curSylId(), y1 = await own('FIRST'); await go(a); const y2 = await own('SECOND'); await go(a)
+  const defs = async () => Object.keys(JSON.parse((await C.storedRecordForTests('v3:master:syls'))!)); expect(await defs()).toEqual(expect.arrayContaining([y1, y2]))
+  storage.list = async (p: string) => { const l = await list0.call(storage, p); return { ...l, keys: (l.keys || []).filter((k: string) => k !== 'v3:master:chart:' + y1) } }
+  await job(() => C.switchSyllabus(y2)); storage.list = list0
+  expect(C.SYL, 'held').toEqual([]); const third = () => job(() => C.dupSyl(), m => (/name/i.test(m) ? 'THIRD' : true)); await third(); expect(await defs()).toEqual(expect.arrayContaining([y1, y2]))
+  await go(y2); const n = (await defs()).length; await third(); expect(await defs()).toEqual(expect.arrayContaining([y1, y2])); expect((await defs()).length, 'read whole, it is copied').toBe(n + 1)
+}, 60_000)
+it('a pace that comes back short for one reading, then the pace changed: his course start and end date stay', async () => {
+  await course('ZZ ONE'); const [a, b] = await two(); await go(a); await adds(MEN[0]!, 'a'); const id = C.roster[0].id; await C.setTarget(id, '2027-05-05'); await C.setCourseStart(id, '2026-01-01'); await go(b)
+  const real = Object.keys(rows()).find(x => x.includes(':pace') && x.includes(id))!; 
+  storage.get = async (q: string) => (q === real ? null : get0.call(storage, q)); await go(a); storage.get = get0; expect(C.SYL, 'held').toEqual([]); await go(a)
+  await C.setEpw(id, '7'); await settle(); const p = JSON.parse((rows() as any)[real]); expect(p.target).toBe('2027-05-05'); expect(p.courseStart).toBe('2026-01-01')
+}, 60_000)
+it('a Crew order that would name one man twice is refused and said, and the chart still opens', async () => {
+  const c = await course('ZZ ONE'); const y = C.curSylId(); await adds(MEN[0]!, 'a'); await adds(MEN[1]!, 'b'); await adds(MEN[2]!, 'c')
+  Object.assign(P[MEN[0]!], { archived: true, archivedBy: 'admin' }); await crossed(); P[MEN[1]!].cs = CS[0]; await crossed()
+  const was = (await list(c, y)).map(e => e.id)
+  expect(await job(() => C.saveCrewOrder(C.roster.map((r: any) => C.nameOf(r.id))))).toContain(C.NOT_SAVED); expect((await list(c, y)).map(e => e.id)).toEqual(was); await job(() => C.switchSyllabus(y))
+  
+  expect(C.SYL.length).toBeGreaterThan(0)
+}, 60_000)
+it('a chart picked while one man of its list comes back short: not opened without him; read whole, he is there', async () => {
+  const c = await course('ZZ ONE'); const [a, b] = await two(); await go(a); await adds(MEN[0]!, 'a'); await adds(MEN[1]!, 'a'); const ids = C.roster.map((r: any) => r.id); await go(b)
+  short(`:${a}:enr:` + ids[1]); await go(a); expect([C.SYL, C.roster]).toEqual([[], []]); storage.list = list0; await go(a); expect(C.roster.map((r: any) => r.id)).toEqual(ids); expect((await list(c, a)).length).toBe(2)
+}, 60_000)

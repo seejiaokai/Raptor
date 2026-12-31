@@ -160,3 +160,17 @@ A save of the import refused: it saves nothing more, the refusal is said once, a
 - `gone-kept.test.ts`, two cases: named with the pencil on one chart and picked on another; now picked on both. D4900.
 - The parked cases, changed as they became the project's: L02 threw after a refusal, a place an import no longer reaches, so it throws on a chart skipped; `zz-held`'s two are L01 and L02, so not kept twice; L05 asserts the whole report.
 - Set-ups only, no answer changed: `trk-restore` (its two students stored, not in memory alone), `tracker.test.tsx` (a hidden chart's list written through the Tracker's own door), `trk-batch-ui` (the man whose down days are counted is one of the app's people).
+
+**The build review of Task 2** (a fresh Opus, high thinking, 31 Dec 26; whole: `D:/raptor-work/705/review-task2.md`): SOUND WITH FIXES. Five finds; 1, 2 and 3a run again by the host and red, 3b red as L02 before its turn, 4 read from the lines.
+
+| Find | Can it be met today | What was done |
+|---|---|---|
+| 1. Crew order with two men of one callsign stored one man twice, and the chart then opened for nobody (this branch only, never live) | yes | the door refuses a list that names a man twice; Task 3 makes Crew order go by id |
+| 2. A drawing, the charts, a pace, lulls or the plan read back short were taken for empty and saved over | no presses known | a reading, Export and the reload after an Import read them whole |
+| 3a. A chart that could not be read was called "switched to" | no presses known | no longer said; that nothing is said at all is filed, [TRK-UNREAD-PICK-SILENT] |
+| 3b. An import stopped by an error nobody thought of ended with no word | no presses known | "This change could not be saved.", then the report (L02 turned: it held the throw as its premise) |
+| 4. A deleted man a backup brings back, the reading after it failing early | no presses known | marked due before those readings |
+
+Its simpler idea, reading from what the Tracker already holds once it is open, is not taken: it leaves the plan's row 5, and the database step needs a true reading again. No reader has read these fixes yet: the finished code's three readers take them.
+
+**5. Guards it broke with no test going red, in the two or three files it ran for each. For Task 6's break list, each to be caught or given a test:** the end check that the list is the stored one; the end check that the sheet was emptied; the reload held from its start; `checkSheet` on the person and on `goneKept`; the ticket against unread details, another session, another squadron, its `finally`, and its turn on the queue; the sweep due after an unread list, and reading the chart on screen from the store; dates, and Export's marks, read whole; repairs waiting on unread details; that hold lifted only by a good reading, and no conversion stored under it; a new course's two flags in the command; the names given back after an import. Caught since: the id twice, a short list on a pick, "The students could not be brought in."

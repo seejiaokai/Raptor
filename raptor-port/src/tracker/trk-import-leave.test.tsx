@@ -67,8 +67,8 @@ it('L05 a write of an Import on a held sheet is refused, its box left standing: 
   expect(await C.storedRecordForTests('v3:master:syls'), 'not brought in').toContain('ONLY-HERE'); expect(said.filter(m => m === C.NOT_SAVED), 'said once').toHaveLength(1)
   expect(said.at(-1)).toBe('Nothing was brought in.\n\nSkipped, left as they are here: HELD.')
 }, 60_000)
-it('L02 an Import on a held sheet that throws, its chart skipped: the leave is not up for good', async () => {
+it('L02 an Import on a held sheet stopped by an error nobody thought of: said, reported, and the leave is not up for good', async () => {
   const { id, good, was } = await held(); good.charts.flex = { on: true, from: [1, 2, 3, 4, 5, 6] }
-  const { threw } = await importing(good, async m => { if (/already exists/.test(m)) trap.flex = true; return false }); trap.flex = false; expect(threw, 'the premise: it threw').not.toBe(''); expect(C.SYL, 'the premise: still held').toEqual([])
+  const { said, threw } = await importing(good, async m => { if (/already exists/.test(m)) trap.flex = true; return false }); trap.flex = false; expect(threw).toBe(''); expect(said.slice(-2)).toEqual([C.NOT_SAVED, 'Nothing was brought in.\n\nSkipped, left as they are here: HELD.']); expect(C.SYL, 'the premise: still held').toEqual([])
   await font(); expect((await C.storedRecordForTests(layKey(id))) === was, 'the stored layout as it was').toBe(true); expect(C.dlg && C.dlg.msg).toBe(C.NOT_SAVED); await act(async () => { while (C.dlg) { C.dlgClose(true); await turns() } })
 }, 60_000)

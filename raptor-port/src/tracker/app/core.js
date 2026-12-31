@@ -1511,7 +1511,7 @@ const kLayout = () => SYL_NS + ':lay:' + curSylId();
    these paths; loadLayout no longer adopts them (the reset owns the fold). */
 const kLayoutOwnFor = (c, name) => 'v3:lay:' + c + ':' + name;
 const kLayoutOldMasterFor = name => 'v3:lay:SYLLABUS EDIT:' + name;
-async function loadLayout() { takeLayout(await sGet(kLayout())); }
+async function loadLayout() { takeLayout((await wholeText(kLayout())) || null); }
 /* a stored layout put in hand, as the drawing may read it (fileFormat.js openLayout) */
 function takeLayout(r) { const was = sParse(r, {}, 'object'); layout = FMT.openLayout(was); layoutMended = layout !== was; loadLineDefaults(); loadEdgeMeta(); }
 let layoutMended = false;   /* something of the layout in hand was put right, or left out, as it was read */
@@ -2512,13 +2512,14 @@ async function readCourseBlock(c, withNames) {
     }
     bySyllabus[n] = { roster, marks, dates };
   }
-  let plan = {}; try { const p = await sGet(kPlan(c)); if (p) plan = JSON.parse(p); } catch (_) {}
+  const planText = await wholeText(kPlan(c));
+  let plan = {}; try { if (planText) plan = JSON.parse(planText); } catch (_) {}
   const lulls = {}, pace = {};
   for (const n in bySyllabus) for (const e of bySyllabus[n].roster) {
     const s = isEntry(e) ? e.id : e; if (lulls[s] || pace[s]) continue;
     // eslint-disable-next-line react-doctor/async-await-in-loop -- the one course block Export and Import share (D464), built in one fixed pass in chart order; the storage under it is synchronous, so reading together would gain nothing
-    const l = await sGet(kLulls(c, s)); if (l) { try { lulls[s] = JSON.parse(l); } catch (_) {} }
-    const pc = await sGet(kPace(c, s)); if (pc) { try { pace[s] = JSON.parse(pc); } catch (_) {} }
+    const l = await wholeText(kLulls(c, s)); if (l) { try { lulls[s] = JSON.parse(l); } catch (_) {} }
+    const pc = await wholeText(kPace(c, s)); if (pc) { try { pace[s] = JSON.parse(pc); } catch (_) {} }
   }
   return { block: { plan, lulls, pace, bySyllabus }, names: withNames ? [...names] : [] };
 }
@@ -2605,7 +2606,7 @@ async function readCourse(c, restoreLastSyllabus, picked, repairs) {
      went through clearDirty, so an Undo pressed afterwards stamped the old
      course's chart onto the new one's syllabus and saved it immediately. */
   undoStack = []; redoStack = [];
-  const pr = await sGet(kPlan(c)); plan = sParse(pr, null, 'object') || { lulls: [], mode: 'pace', epw: 2, target: null, sylId: firstSylId() };
+  const pr = await wholeText(kPlan(c)); plan = sParse(pr, null, 'object') || { lulls: [], mode: 'pace', epw: 2, target: null, sylId: firstSylId() };
   if (!plan.sylId) plan.sylId = firstSylId();
   const __storedSyl = plan.sylId;
   /* the id-keyed definition store is GLOBAL (v3:master:syls) — customs and
@@ -2614,7 +2615,7 @@ async function readCourse(c, restoreLastSyllabus, picked, repairs) {
      old-master def adoption and the plan.custom / SYL_RENAME / __oldSyl folds
      that used to live here are OWNED BY migrateSylIds now (§4/§5.2), which runs
      before any course opens — this path is purely id-native. */
-  customDefs = sParse(await sGet(kSyls(c)), {}, 'object');
+  customDefs = sParse(await wholeText(kSyls(c)), {}, 'object');
   /* Open on whatever was last marked (a syllabus id). Done before the roster and
      layout load so it costs no second pass. Only at app start; every other
      caller has already decided the syllabus. */
@@ -2708,7 +2709,7 @@ async function readCourse(c, restoreLastSyllabus, picked, repairs) {
    links the drawing owns as letLinksGo left it, or the next opening finds nothing to put right and owns them again. It stored
    the drawing as read, once, a line it could not read gone from it (31 Dec 26). */
 async function healPlaces(repairs) {
-  const rec = { ...sParse(await sGet(kLayout()), {}, 'object') }, all = await snapshotLayout(plan.sylId);
+  const rec = { ...sParse(await wholeText(kLayout()), {}, 'object') }, all = await snapshotLayout(plan.sylId);
   for (const e of SYL) { const k = FMT.placeKey(e.id); if (!FMT.placeOf(layout, e.id) && all[k]) rec[k] = all[k]; }
   if (Array.isArray(rec.__derived)) rec.__derived = layout.__derived || [];
   const text = JSON.stringify(rec);
@@ -2740,7 +2741,10 @@ function checkSheet() {
 function changeRoster(change) {
   return trkGesture(() => {
     if (TRK_COMMANDS) checkSheet();
-    change(); sSet(kRosterFor(course, curSylId()), JSON.stringify(roster));
+    change();
+    /* nor is a list saved that names one man twice: the next reading would refuse it, and the chart would open for nobody */
+    if (new Set(roster.map(e => e.id)).size !== roster.length) throw new Error(NOT_SAVED);
+    sSet(kRosterFor(course, curSylId()), JSON.stringify(roster));
   });
 }
 /* THE CHART A SIGNED-IN PERSON HAS OPEN ON A COURSE — his own place (owner D376 reading 5, confirmed D377), kept on his
@@ -2767,9 +2771,10 @@ async function loadStudent(repairs) {
        plan.epw / plan.target / plan.target2 are left in place, unread, so an
        older saved file migrates the same way when it is opened. */
     let pr = null;
-    try { pr = JSON.parse(await sGet(kPace(course, s)) || 'null'); } catch (_) {}
+    const paceText = await wholeText(kPace(course, s));   /* outside the try: short, it stops the reading */
+    try { pr = JSON.parse(paceText || 'null'); } catch (_) {}
     pace[s] = FMT.readPace(pr) || coursePace();
-    const l = await sGet(kLulls(course, s));
+    const l = await wholeText(kLulls(course, s));
     if (l == null || l === '') lulls[s] = FMT.lullList(plan.lulls).map(x => ({ start: x.start, end: x.end }));
     else { try { lulls[s] = FMT.lullList(JSON.parse(l)); } catch (_) { lulls[s] = []; } }
   }
@@ -6588,7 +6593,7 @@ export async function switchSyllabus(v) {
   /* the id flip rides the chain with the load: kMarks/kDates key on curSylId(),
      so a flip landing inside a roster write's tail re-keyed its saves */
   await onChain(() => loadCourseNow(course, false, v));
-  refreshCourses(); refreshSyl(); refreshActive(); renderBoard(); renderSide(); setSaveStatus('switched to ' + nm, 'ok');
+  refreshCourses(); refreshSyl(); refreshActive(); renderBoard(); renderSide(); saySwitched(nm);
 }
 /* ---------- reorder syllabi, courses or crew (modal is <OrdModal/>) ----------
    One mode variable, so only one list can ever be open and the modal keeps a
@@ -6664,6 +6669,8 @@ export async function restoreHiddenSyl(id) {
   refreshSyl();
   setSaveStatus('restored built-in “' + sylName(id) + '”', 'ok');
 }
+/* a chart or course that could not be read is not one he was switched to */
+function saySwitched(nm) { if (sheetHeld) setSaveStatus('', 'ok'); else setSaveStatus('switched to ' + nm, 'ok'); }
 export async function switchCourse(v) {
   /* v is a course ID (the dropdown's option value since 1B-i). */
   const nm = courseName(v) || v;
@@ -6675,7 +6682,7 @@ export async function switchCourse(v) {
   await loadCourse(v, true); refreshCourses(); refreshSyl(); refreshActive(); renderBoard(); renderSide();
   /* Same words as a syllabus switch. Left alone, the status kept saying
      "unsaved flow edits" about a chart that had just been discarded. */
-  setSaveStatus('switched to ' + nm, 'ok');
+  saySwitched(nm);
 }
 export async function addCourse() {
   if (!await leaveFlowEdits('Discard them and add a course?')) return;
@@ -7426,7 +7433,13 @@ async function reloadFromStore() {
   await onChain(async () => {
     const repairs = new Map();
     sheetHeld = true;
+    /* a file made before a man was deleted names him again: he leaves the courses still running for him here, as at a start
+       (D981) — after the chart on screen is loaded, whose list this reads; due from here, whichever reading gets there */
+    departuresDue = getGonePeople().length > 0;
     try {
+      /* these are read by loaders that take a short answer for an empty one: asked for whole first */
+      // eslint-disable-next-line react-doctor/async-await-in-loop -- eight records, one after another; the storage under it is synchronous
+      for (const k of [kCourses, kDelCourses, kSylCat(), kSylOrder(), kSylHidden(), kSylTomb(), kFlex(), kEventInfo()]) await wholeText(k);
       await loadCourses();
       await loadDelCourses();
       try { await loadSylPrefs(); } catch (_) {}
@@ -7438,9 +7451,6 @@ async function reloadFromStore() {
       await loadFlex();
     } catch (e) { holdSheet(e); return; }
     const c = COURSES.some(x => isCourseEntry(x) && x.id === course) ? course : (COURSES[0] && COURSES[0].id);
-    /* a file made before a man was deleted names him again: he leaves the courses still running for him here, as at a start
-       (D981) — after the chart on screen is loaded, whose list this reads */
-    departuresDue = getGonePeople().length > 0;
     await loadCourseNow(c, false, null, repairs);
   });
   if (bootError) { notify(); return; }
@@ -8190,9 +8200,10 @@ async function bringFileIn(parsed, norm, ended, ticket) {
     }
   }
   } catch (e) {
-    if (e !== IMPORT_STOPPED) throw e;
     if (ended()) return;
-    /* the refusal's own box was said as it happened; the file's students did not come in, and nor did the charts not reached */
+    /* an error nobody thought of stops it as a refusal does, and is said the same way */
+    if (e !== IMPORT_STOPPED) { console.error('Tracker: the import stopped', e); await uiAlert(NOT_SAVED); }
+    /* a refusal's own box was said as it happened; the file's students did not come in, and nor did the charts not reached */
     if (parsed.contains.students) await uiAlert('The students could not be brought in.');
     if (hasCharts) for (const id of charts.order) if ((charts.syllabi || {})[id] && !settled.has(id) && sylEntry(id)) skipped.push(sylName(id));
   }
