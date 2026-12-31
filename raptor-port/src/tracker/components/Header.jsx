@@ -5,6 +5,7 @@ import { isComposing } from './keys.js';
 import Legend from './Legend.jsx';
 import FlexSettings from './FlexSettings.jsx';
 import ChartNet from './ChartNet.jsx';
+import Who from './Who.jsx';
 import { fixedOrigin } from '../../ui/kbscroll';
 import { useStands } from '../../ui/sheetfocus';
 
@@ -244,6 +245,9 @@ export default function Header() {
      every login now. The one thing an admin alone changes is the flex settings
      (D1014) — their ⚙ is drawn for everyone too, read-only for a member. */
 
+  /* THE CLOSED CREW BOX OF AN ARCHIVED OR DELETED MAN (D4610, drawing 3c): it says "RECON · arch", its list "RECON · archived".
+     A closed native box shows its option's own words, so the short ones are drawn over it and take no press. */
+  const gone = core.goneWord(core.active);
   return (
     <header>
       <div>
@@ -258,9 +262,12 @@ export default function Header() {
             checks scope to "header .controls" and a sibling would silently
             drop out of them. */}
         <label className="sub"><span className="lbltx">Crew</span>{' '}
-          <select id="activeSel" value={core.active || ''} onChange={e => core.setActive(e.target.value)}>
-            {core.roster.map(r => <option key={r.id} value={r.id}>{core.nameOf(r.id)}</option>)}
-          </select>
+          <span className={gone ? 'crewbox gone' : 'crewbox'}>
+            <select id="activeSel" value={core.active || ''} onChange={e => core.setActive(e.target.value)}>
+              {core.roster.map(r => <option key={r.id} value={r.id}>{core.fullName(r.id)}</option>)}
+            </select>
+            {gone ? <span className="crewnow" aria-hidden="true"><Who id={core.active} short /></span> : null}
+          </span>
         </label>
         {/* Course: pick from the dropdown; the ✎ pencil beside it holds add /
             rename / reorder / delete (owner, 9 Sep 26 — the wide "Course ▾"

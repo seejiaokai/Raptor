@@ -4,6 +4,7 @@ import * as core from '../app/core.js';
 import { useTrkWindow } from './useTrkWindow.js';
 import { placePop } from '../app/popPlace.js';
 import { DateBox as AppDateBox } from '../../ui/DateBox';
+import Who from './Who.jsx';
 
 
 /* The pop-up's two date rows and its failures, each its own component since 31 Oct 26 so Pop's body stays short enough
@@ -210,8 +211,8 @@ export default function Pop() {
     : { display: 'block', left: p.x + 'px', top: (p.y + 12) + 'px', visibility: 'hidden' };
 
   return (
-    <div className="pop" id="pop" ref={ref} style={style} role="dialog" aria-label={p.id + ' · ' + core.nameOf(s)} onKeyDown={onKeyDown}>
-      <div className="t" id="popTitle">{p.id}  ·  {core.nameOf(s)}</div>
+    <div className="pop" id="pop" ref={ref} style={style} role="dialog" aria-label={p.id + ' · ' + core.fullName(s)} onKeyDown={onKeyDown}>
+      <div className="t" id="popTitle">{p.id}  ·  <Who id={s} /></div>
       <div className="opts">
         <button data-g="0" onClick={() => core.popGrade('0')}><span className="dot" style={{ background: '#fff' }}></span>Not done</button>
         <button data-g="dco" onClick={() => core.popGrade('dco')}><span className="dot" style={{ background: '#000' }}></span>DCO</button>

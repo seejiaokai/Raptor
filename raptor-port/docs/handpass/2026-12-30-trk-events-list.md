@@ -216,3 +216,27 @@ Its simpler idea, reading from what the Tracker already holds once it is open, i
 - D4900, `tracker.test`, five: a list of names was matched by name, now refused; the file's callsign was brought in onto every chart, now it has no vote; another man under a callsign already here was refused, now he is another student. `trk-students-file`, seven: another person under the id of a man here was refused, now another student; an entry with no person under a real man's id was taken, now refused; the words of the refusal; one set-up. `ids.test`: matching by name, a kept label, a refused callsign. `fileFormat.test`: two entries of one name, one id under two names, no longer damage.
 - Set-ups only: `retest.test.tsx`, two typed students now picked (it was on no list of the plan; its other five failures followed from the first). Found by the run of all 84 Tracker test files on GitHub, run 52971596101, the only file of them red.
 - The callsign changed in the app that Task 3 owed to this one: I01, I02, I03, I11, I24.
+
+**Task 5, the Students card and the grey words (chat 713, 31 Dec 26).** Red on the code before it, 7 of `trk-students-card`'s 8 (the eighth, "still draws nothing", is a guard). Then green: it, `tracker.test` (77), `trk-who` (35), `people` (5), `trk-palette` (44), `retest` (51), `trk-batch-ui` (23), `trk-import-who` (34), `trk-down-days` (20), one file each on his PC; types and the code check clean; `e2e/trk-students-card.spec.ts` 7 of 7 (added to `playwright.config.ts`'s list, or it never runs).
+
+| Beside the drawing (402 wide, his phone's engine) | Drawn | Built |
+|---|---|---|
+| the card with six students | 172 | 172.0 |
+| with twelve | 234 | 234.3 |
+| the ✕ | 8.8 | 8.8 |
+| two to a row, every puck one width, no name cut, Wildcard whole with twelve | yes | yes |
+
+Chrome draws each row 0.6 taller, so the test there allows 5. The built pictures: `docs/mock/2026-12-31-trk-roster-only/built.mjs` makes them (`D:/raptor-work/713/built/`, `shots/`).
+
+**How it is made.** The app's puck crosses on the people bridge (`peoplewire.ts puckForTracker`, `people.js puckFor`), as nothing under the Tracker may read the app's people itself; a changed CAT, seat, SANS or SXO now redraws the card. In `Who.jsx` one place draws a name and its grey word.
+
+**Differences from the drawings, each to be named to him:**
+- 3a to 3c drew the archived man's name grey; on the card he now wears his puck in its own colours, the grey word after it without the dot; in headings his name keeps its colour and the word is grey.
+- His row on a phone is the whole width, the ✕ at its right end (no drawing showed it).
+- One to a row (a narrower phone): each outline is only as wide as its puck (no drawing showed it).
+- With about eight students or more, the small word on the big ball runs into the next man's name, as the names do there already.
+- **To put to him (the plan's Task 5 says any extra row is shown):** 360 wide in Chrome, the bar holds two rows only while the Crew box is 93 wide or less; "RECON · arch" needs 103, so a third row comes. Any longer callsign does the same there today (the demo's students need 103), and in his phone's engine 360 is three rows with no word at all. 375 and wider, his 402 included: no extra row (`bar360.mjs` measures it).
+
+**Kept test that turned in Task 5 (D4503):** `tracker.test`, "a linked student's chip says so": a blue dot and "On the squadron roster as Ranger"; now no student wears either (D4901).
+
+**Not looked at yet:** the open crew list on a real Windows screen (its lines are given their own colours); his iPhone.

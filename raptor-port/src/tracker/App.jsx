@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import * as core from './app/core.js';
 import Header from './components/Header.jsx';
+import Who from './components/Who.jsx';
 import { InfoGlyph, ListGlyph, MapGlyph, DownGlyph, UploadGlyph } from './components/Glyphs.jsx';
 import ArrangeTools from './components/ArrangeTools.jsx';
 import SidePanel from './components/SidePanel.jsx';
@@ -212,7 +213,7 @@ export default function App({ active = true, locked = false }) {
       {core.barHidden
         ? <button className="barpeek" id="barShowBtn" title="Show the bar" onClick={core.toggleBar}>
             <span className="barpeek-chev" aria-hidden="true"><DownGlyph /></span>
-            <span className="barpeek-who">{core.nameOf(core.active)}</span>
+            <span className="barpeek-who"><Who id={core.active} /></span>
             <span className="barpeek-lbl">Show bar</span>
           </button>
         : <Header />}

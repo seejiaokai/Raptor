@@ -893,18 +893,15 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     await act(async () => { root.unmount() }); host.remove()
   })
 
-  it("a linked student's chip says so; an unlinked one is untouched", async () => {
+  /* TURNED by his D4901 (31 Dec 26): a linked student wore a blue dot and "On the squadron roster as Ranger". He is drawn as
+     the app's own puck now (trk-students-card.test.tsx); no student wears the dot or the hover, linked or not. */
+  it('no student wears the blue dot or its hover (D4901)', async () => {
     const host = document.createElement('div'); host.className = 'host'; document.body.appendChild(host)
     const root = createRoot(host)
     await act(async () => { root.render(<SidePanel zoom={1} />) })
-    const chip = $('.c-students .chip.linked') as HTMLElement
-    expect(chip).toBeTruthy()
-    expect(chip.title).toBe('On the squadron roster as Ranger')
-    expect(chip.textContent).toContain('RANGER')
-    expect(document.querySelectorAll('.c-students .chip.linked').length).toBe(2)
-    const plain = [...document.querySelectorAll('.c-students .chip:not(.linked)')] as HTMLElement[]
-    expect(plain.length).toBeGreaterThan(0)
-    for (const c of plain) expect(c.getAttribute('title')).toBeNull()
+    const chips = [...document.querySelectorAll('.c-students .chip')] as HTMLElement[]
+    expect(chips.length).toBe(C.roster.length); expect(chips.length).toBeGreaterThan(2)
+    for (const c of chips) { expect(c.classList.contains('linked')).toBe(false); expect(c.getAttribute('title')).toBeNull() }
     await act(async () => { root.unmount() }); host.remove()
   })
 

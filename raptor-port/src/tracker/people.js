@@ -46,7 +46,8 @@ const subs = new Set()
    of the same roster does not */
 const sigOf = l => l.map(p => [p.id, p.cs, p.seat, p.q || '', p.sxo ? 1 : 0].join('\u001f')).join('\u001e')
 
-const dirSigOf = l => l.map(p => [p.id, p.cs, p.archived ? 1 : 0, p.deleted ? 1 : 0].join('\u001f')).join('\u001e')
+/* `face` is what his puck shows beside his callsign (CAT, seat, SANS): a change of it repaints, and it is kept nowhere */
+const dirSigOf = l => l.map(p => [p.id, p.cs, p.archived ? 1 : 0, p.deleted ? 1 : 0, p.face || ''].join('\u001f')).join('\u001e')
 
 /* with no second list, the people offered are all the people there are */
 export function setPeople(next, directory = next) {
@@ -58,6 +59,11 @@ export function setPeople(next, directory = next) {
 }
 export function getPeople() { return list }
 export function personFor(id) { return id ? dir.get(String(id)) : undefined }
+/* THE APP'S OWN PUCK OF A PERSON (his D4901, 31 Dec 26), as mark-up drawn on Raptor's side; '' where nobody is wired or the
+   app does not hold him, and the card then shows his plain name. */
+let drawPuck = () => ''
+export function setPuckOf(fn) { drawPuck = typeof fn === 'function' ? fn : () => '' }
+export function puckFor(id) { if (!personFor(id)) return ''; try { return String(drawPuck(String(id)) || '') } catch (_) { return '' } }
 export function onPeople(f) { subs.add(f); return () => subs.delete(f) }
 /* WHO HAS BEEN DELETED (owner D981, 17 Oct 26 — what D299's "his place on any course still running — goes" means for
    the Tracker). A man deleted through Post out is kept underneath as a hidden "deleted" mark (D290), so Raptor knows

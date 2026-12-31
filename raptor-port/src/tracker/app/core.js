@@ -21,7 +21,7 @@ import { onTrackerSessionEnd, onBeforeTrackerLogout, onBeforeTrackerSwitch, trac
 import { edgePan } from '../../ui/edgescroll';
 /* the app's one Escape list: what of this page is hidden, and an event's details he opened */
 import { escCloses, escHeld, hidesPart } from '../../ui/sheetfocus';
-import { getPeople, personFor, onPeople, whoami, whoamiId, getGonePeople, onGonePeople, getMedInputs, onMedInputs } from '../people.js';
+import { getPeople, personFor, puckFor, onPeople, whoami, whoamiId, getGonePeople, onGonePeople, getMedInputs, onMedInputs } from '../people.js';
 import { setTrackerUndo, pingTrackerUndo } from '../undo-bridge.js';
 /* the Tracker one piece per thing ([DB-READINESS] group A, phase 5b — D462): the student lists, the course list and the
    chart records are STORED one row per thing, through the door below (sGet / sSet / memGet / delKey) */
@@ -1774,6 +1774,7 @@ export function nameOf(id) { return labelOf(entryOf(id)); }
 /* "archived" or "deleted" where he is gone from the app, else nothing (D4610, D4611) */
 export function goneWord(id) { const e = entryOf(id), p = e && personFor(e.pid); return p ? (p.deleted ? 'deleted' : p.archived ? 'archived' : '') : ''; }
 export function fullName(id) { const w = goneWord(id); return nameOf(id) + (w ? ' · ' + w : ''); }
+export function puckOf(id) { return puckFor(pidOf(id)); }   /* the app's own puck of him, or '' (D4901) */
 export function pidOf(id) { const r = roster.find(x => x.id === id); return (r && r.pid) || null; }
 export function byName(name) { return roster.find(x => x.name === name) || null; }
 /* The app's person a student on the CURRENT course is, or null —
@@ -2917,8 +2918,8 @@ export function markHtml(s, id) {
   const fd = failDates(s, id);
   if (!gl && !fd.length) return '';
   const rows = [];
-  if (gl) rows.push('<b>' + escapeId(nameOf(s)) + ':</b> ' + gl + (DONE.has(g) && doneDate(s, id) ? ' on ' + fmt(parseD(doneDate(s, id))) : ''));
-  if (fd.length) rows.push('<b>Failed' + (gl ? '' : ' (' + escapeId(nameOf(s)) + ')') + ':</b> ' + fd.map((d, i) => escapeId(failLabel(id, i)) + ' ' + (d ? fmt(parseD(d)) : 'date not recorded')).join(' · '));
+  if (gl) rows.push('<b>' + escapeId(fullName(s)) + ':</b> ' + gl + (DONE.has(g) && doneDate(s, id) ? ' on ' + fmt(parseD(doneDate(s, id))) : ''));
+  if (fd.length) rows.push('<b>Failed' + (gl ? '' : ' (' + escapeId(fullName(s)) + ')') + ':</b> ' + fd.map((d, i) => escapeId(failLabel(id, i)) + ' ' + (d ? fmt(parseD(d)) : 'date not recorded')).join(' · '));
   return '<div class="mkrec">' + rows.join('<br>') + '</div>';
 }
 /* Escapes for both text and attribute contexts: the result is interpolated into
@@ -3794,8 +3795,8 @@ export function canRedo() { return !!liveEntry(redoStack); }
 /* What the next press takes back, for the buttons' tooltips. */
 function whatOf(u) {
   if (!u) return '';
-  if (u.group) return u.group.length === 1 ? (u.what || 'the lull periods') + ' for ' + nameOf(u.group[0].who) : (u.what || 'the lull periods') + ' for ' + u.group.length + ' students';
-  return u.who != null ? (u.what || 'a mark') + ' for ' + nameOf(u.who) : 'a chart edit';
+  if (u.group) return u.group.length === 1 ? (u.what || 'the lull periods') + ' for ' + fullName(u.group[0].who) : (u.what || 'the lull periods') + ' for ' + u.group.length + ' students';
+  return u.who != null ? (u.what || 'a mark') + ' for ' + fullName(u.who) : 'a chart edit';
 }
 export function undoWhat() { return whatOf(liveEntry(undoStack)); }
 export function redoWhat() { return whatOf(liveEntry(redoStack)); }
@@ -5455,7 +5456,7 @@ export async function setTarget2(s, v) { if ((paceOf(s).target2 || '') === (v ||
    (28 Sep 26) it IS a step ↶ takes back; the question stays. */
 export async function removeLull(s, i) {
   const l = (lulls[s] || [])[i]; if (!l) return;
-  if (!await uiConfirm('Remove ' + nameOf(s) + '’s lull period ' + fmt(parseD(l.start)) + ' → ' + fmt(parseD(l.end)) + '?')) return;
+  if (!await uiConfirm('Remove ' + fullName(s) + '’s lull period ' + fmt(parseD(l.start)) + ' → ' + fmt(parseD(l.end)) + '?')) return;
   const now = lulls[s] || []; const at = now.indexOf(l); if (at < 0) return;
   pushMarkUndo(s, 'the lull periods');
   now.splice(at, 1); await saveLulls(s); renderSide();
@@ -5564,7 +5565,10 @@ export function renderKeyBall() {
     const x = cx + lr * Math.cos(mid), y = cy + lr * Math.sin(mid);
     const anchor = Math.cos(mid) > 0.3 ? 'start' : Math.cos(mid) < -0.3 ? 'end' : 'middle';
     const nm = labelOf(r), fs = keyFont(nm, anchor, x, on ? 21 : 19, on ? 800 : 700);
-    labels += `<text x="${x.toFixed(0)}" y="${(y + 7).toFixed(0)}" text-anchor="${anchor}" font-size="${fs.size}"${fs.squeeze ? ` textLength="${fs.squeeze}" lengthAdjust="spacingAndGlyphs"` : ''} font-weight="${on ? 800 : 700}" fill="${on ? PAL.accent : PAL.ink}">${escapeId(nm)}</text>`;
+    /* an archived or deleted man's word, small under his name as drawn (3a, 3b); at the ring's top the name rises to make room */
+    const gone = r ? goneWord(r.id) : '', top = !!gone && y < 33, at = y + (top ? -6 : 7);
+    if (gone) labels += `<text x="${x.toFixed(0)}" y="${(at + 13).toFixed(0)}" text-anchor="${anchor}" font-size="12" font-weight="500" style="fill:var(--muted)">${gone}</text>`;
+    labels += `<text x="${x.toFixed(0)}" y="${at.toFixed(0)}" text-anchor="${anchor}" font-size="${fs.size}"${fs.squeeze ? ` textLength="${fs.squeeze}" lengthAdjust="spacingAndGlyphs"` : ''} font-weight="${on ? 800 : 700}" fill="${on ? PAL.accent : PAL.ink}">${escapeId(nm)}</text>`;
   }
   /* Wide and short: the names run out to either side, so the box wants the shape
      of a name, not of a circle. The centre names the COURSE: `course` has been
@@ -6030,7 +6034,7 @@ export function showFailBubble(s, id, i, el, kept) {
   const nm = infoFor(id).name;
   const html = `<div class="dbId">${escapeId(failLabel(id, i))}</div>` +
     (nm ? `<div style="font-weight:600;margin-bottom:3px">${escapeId(nm)}</div>` : '') +
-    `<b>${escapeId(nameOf(s))}:</b> ${ORD(i + 1)} failure of ${fd.length} on ${escapeId(id)}<br>` +
+    `<b>${escapeId(fullName(s))}:</b> ${ORD(i + 1)} failure of ${fd.length} on ${escapeId(id)}<br>` +
     `<b>Failed on:</b> ${fd[i] ? fmt(parseD(fd[i])) : 'date not recorded'}`;
   showDetailBubble(id, el, html, kept);
 }
@@ -6165,7 +6169,7 @@ async function addPicked(pid, startDay) {
 export async function removeStudent(v) {
   if (rosterHeld) { await uiAlert(HELD_MSG); return; }
   const c = course, syl = curSylId(), his = pressedBy();
-  if (!await uiConfirm('Remove ' + nameOf(v) + ' from ' + curSylName() + '?\n\nTheir marks, dates, pace and lull periods on this syllabus are deleted.')) return;
+  if (!await uiConfirm('Remove ' + fullName(v) + ' from ' + curSylName() + '?\n\nTheir marks, dates, pace and lull periods on this syllabus are deleted.')) return;
   await onChain(() => {
     if (!his()) return undefined;
     if (c !== course || syl !== curSylId()) { trkRefused(); return undefined; }
