@@ -58,3 +58,14 @@ With it two pictures from his iPhone, the same preview: (1) the window at the fo
 it, "+" in every cell and nothing marking 18 Dec; (2) the name box tapped, the keyboard up, the window just above it with names of the grid in sight over it.
 
 **Not recorded as a ruling yet:** he put it as a question ("Idk should"); it is answered in the chat and is recorded with 1 B once he says yes.
+
+**His exact words, 31 Dec 26, to chat 678:** "/impeccable what do u think", then "Did u take into account if some admins add 1 more event row, so now there's 3. This will still work".
+What he was told, each picture and answer checked by a fresh Opus (drawn over the running app, 402 x 690; pictures and scripts `D:/raptor-work/678/idea`):
+- On a phone the window opens with no keyboard, an event already there too; the tapped day wears the grid's cyan mark (D1289's); where the window would cover that day the
+  grid moves up until it stands just above the window (D1290's); the name box tapped, the window rises with the keys in one movement, only as far as needed (D1412).
+  "Other..." does not bring the keyboard up. On a computer it opens ready to type, as today, and the mark shows there too.
+- With a range's calendar open the window fills the screen and hides the marks; while he types the day may be out of sight.
+- Three rows, and six (the most): it works. The gap found: pressing PH adds a line, the window grows 21 points up and covers most of a day standing just above it. So
+  where the grid has to move it leaves room for that line; a day already in sight moves only when the window grows over it.
+- To know when building: a tap leaves the row's faint tint on the Event row, and it hides the mark's fill (`matrix.css`, `tr:hover td`).
+**Asked, not answered yet:** "just above the keyboard" for every Leave War window (recommended) or the event window only.
