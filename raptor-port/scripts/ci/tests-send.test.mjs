@@ -789,7 +789,8 @@ test('round 6+: git that does not answer settles nothing, so no words and no lin
   assert.match(typedIn((cmd, args, o = {}) => o.cwd ? { status: 128, stdout: '', stderr: 'fatal: not a git repository' } : run(cmd, args, o), copy), /--copy "/)
 })
 test('round 6+: where git will not read the sender\'s own folder, nobody knows whose it is, and git\'s own words say why', t => {
-  const { dir, run } = copied(t), foreign = (cmd, args, o = {}) => run(cmd, args, { ...o, env: { ...o.env ?? process.env, GIT_TEST_ASSUME_DIFFERENT_OWNER: '1' } })
+  // by none of the machine's own settings: GitHub's Linux machines trust every folder
+  const { base, dir, run } = copied(t), foreign = (cmd, args, o = {}) => run(cmd, args, { ...o, env: { ...o.env ?? process.env, GIT_TEST_ASSUME_DIFFERENT_OWNER: '1', GIT_CONFIG_NOSYSTEM: '1', GIT_CONFIG_GLOBAL: join(base, 'no-settings') } })
   assert.throws(() => typedIn(foreign, dir), /git cannot say whose checkout this is: [^]*dubious ownership/)
 })
 test('round 6+: what the shell hands down to point git elsewhere reaches no git of a send, a chat\'s own or a copy\'s; its settings do', t => {
