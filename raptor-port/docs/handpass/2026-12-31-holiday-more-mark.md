@@ -1,4 +1,4 @@
-# "↓ 2 more" in the Holidays form — the evidence sheet (chats 685 and 687, 31 Dec 26)
+# "↓ 2 more" in the Holidays form — the evidence sheet (chats 685, 687 and 689, 31 Dec 26)
 
 [HOLIDAY-SIDEWAYS-MORE] (D4746, D4748, D4832). Branch `claude/musing-germain-677029`, pull request 1116. The plan, cleared after the code:
 `../superpowers/plans/2026-12-31-holiday-more-mark-plan.md`. OIL is earned leave, never pay.
@@ -12,21 +12,21 @@ list: NO. Walk first, then the read (D4692).
 ## 2. The rulings that apply
 | Ruling | What the running app must do | Seen |
 |---|---|---|
-| D4832, D4746, D4748 | What shows ends on a whole line; a message that does not fit whole waits until he scrolls | |
-| D4832, D1788 | "↓ N more" counts the messages below not yet wholly in sight; gone at the end; a tap does nothing | |
-| D4832 | Beside the line where one alone fits | |
-| D4832 | Something new said, or Save again: the first line, the full count | |
-| D4741 | Everywhere else every message in sight, green above red, no mark; no date and no Save moves | |
+| D4832, D4746, D4748 | What shows ends on a whole line; a message that does not fit whole waits until he scrolls | PASS: M2, M7, M8, M10 |
+| D4832, D1788 | "↓ N more" counts the messages below not yet wholly in sight; gone at the end; a tap does nothing | PASS: M2, M9 |
+| D4832 | Beside the line where one alone fits | PASS: M10, M11, M12 |
+| D4832 | Something new said, or Save again: the first line, the full count | PASS: M5, M6, M8, M11, M12 |
+| D4741 | Everywhere else every message in sight, green above red, no mark; no date and no Save moves | PASS: M1, M7, M8, M13 |
 
 ## 3. The roll-call: where the mark is, and is not
 | Where | Has the mark? | Seen |
 |---|---|---|
-| Add a holiday, a phone on its side | must | |
-| Add a holiday, dragged low: a computer, an upright phone | must | |
-| Change a holiday (a line opened; its Delete), dragged low | must | |
-| The form where it opens, upright or on a computer | must not: all fits (D4741) | |
-| The Holidays list, its import preview, "Every …day", the Event window, New period | must not: D4832 names the Holidays form alone | |
-| A member, a guest | must not: they have no such form | |
+| Add a holiday, a phone on its side | must | yes, M1, M7 |
+| Add a holiday, dragged low: a computer, an upright phone | must | yes, M2 to M10, M12, M13 |
+| Change a holiday (a line opened; its Delete), dragged low | must | yes, M11 |
+| The form where it opens, upright or on a computer | must not: all fits (D4741) | none, M1, M7 |
+| The Holidays list, its import preview, "Every …day", the Event window, New period | must not: D4832 names the Holidays form alone | none on the list, the Event window and New period (M1, M4, M5, M11); the preview and "Every …day" by the code: one place draws the mark, the form |
+| A member, a guest | must not: they have no such form | not walked; untouched, an admin alone opens the Calendar window |
 
 ## 4. The size of the walk
 1. **The type of change:** a mark that comes, goes and moves inside a strip that scrolls, in one window.
@@ -47,11 +47,28 @@ list: NO. Walk first, then the read (D4692).
 | 5 | both designers | The keys bring the amber button under the mark | not so: pressed at two heights, the ring's button stands clear |
 
 **The one cause of 1 to 3:** what may show was judged as if a line always fitted, and the mark was set on top of what is covered, even where that is the whole strip.
-**The nearby cases, each with a test before the cure (D4870):** every stop of a scroll at four heights; a phone on its side at both sizes; a green message several lines
+**The nearby cases, each with a test before the cure (D4871):** every stop of a scroll at four heights; a phone on its side at both sizes; a green message several lines
 long, alone and with the others; the form dragged while part-way swiped; letters so large that one line is taller than the strip; the end itself.
 `e2e/leavewar.spec.ts`, the two tests "… stopped anywhere …", both seen to fail on the code before.
 
 ## 6. The walk
+One fresh Opus on his PC, 31 Dec 26, 09:59 to 10:49, on commit `2c22508a7a` (no app file changed since); its order, cleared after two mends, `D:/raptor-work/687/walk/m.md`;
+its report, 2,035 pictures, its log and scripts, `D:/raptor-work/687/walk/out/`. **14 of 14 scenarios walked, no fault in the change.** One part not done: a refusal at the form's lowest with the phone's keys up (§9).
+Kept: [the phone on its side](kept/2026-12-31-holiday-more-mark/phone-on-its-side.png), [dragged low at his PC's 125%](kept/2026-12-31-holiday-more-mark/desktop-low-at-125.png), [one line, the mark beside it](kept/2026-12-31-holiday-more-mark/phone-lowest-beside-the-line.png),
+[the end, the button's words whole](kept/2026-12-31-holiday-more-mark/phone-lowest-the-end.png), [an ordinary form, all three, no mark](kept/2026-12-31-holiday-more-mark/everyday-upright-all-three-no-mark.png).
+
+**What the host did with it (chat 689):** opened the deciding pictures of all 14; and
+| What the walk said | What the host found | Disposition |
+|---|---|---|
+| A thin line of hidden words under the mark on a computer | only where the test browser pretends to a scale of 125% or 150%. In browsers started at 100, 110, 112.5, 125, 137.5, 150, 175 and 200%: measured on 672 pictures, with the mark and at the end, none | not the app |
+| 33 lines of its log marked "FAIL?", which its report does not name | each opened. 3: a swipe too short, or a wheel 1 px from the end. 28: its script counted a message already gone by the top, or 1 px of a hidden line; the pictures are right. 2, in the phone's engine: the mark read before it had followed the scroll | no fault; the last, next row |
+| The mark late in the phone's engine | that engine, hidden, draws about 3 times a second here (every 215 to 360 ms), so every scroll is told late; in Chrome the mark follows the scroll's word in 1 ms | not the app here; how it goes under a real finger is his phone's to show |
+| A tap 8 px above Cancel, just under the strip, is taken as Cancel in Chrome with a finger, and the waiting holiday goes unasked | pressed on the build before this change (`259500de94`): the same, at the same pixel | older; [EVENT-WINDOW-LEADS] (27) |
+| A holiday saved in another year than the list shows, without a word | known | [EVENT-WINDOW-LEADS] (17) |
+| Dragged to the lowest while part-way swiped, the strip can hold no words at all, only "↓ 1 more" | seen; the messages stand between two lines there, the next waits (D4832's "waits", line by line, the agent's reading) | told to him |
+| One press on 3 Nov, to move a holiday of 20 Oct, picks 20 Oct to 3 Nov | the one calendar's way: a tap for the start, a tap for the end (D671) | as ruled |
+
+**Errors on the page:** none in any world.
 
 ## 7. The cases carried by a test
 | Case | Test | What it proves, and how |
@@ -65,5 +82,10 @@ long, alone and with the others; the form dragged while part-way swiped; letters
 Part 9 of `../mock/2026-12-30-holiday-drawings/`, five views side by side (`D:/raptor-work/687/pair-*.png`): the same, but for the mark at the very foot, about 2 px higher than drawn.
 
 ## 9. What was not walked, and why
+- **A real iPhone:** its letters, its elastic pull, a flick that glides on after the finger lifts, and whether the mark keeps up with it. No test browser here shows them: on his look card.
+- **A refusal at the form's lowest with the phone's keys up:** the test browser has no keyboard; with the page made as low as the keys leave it, and the form high, the reason stood whole.
+- **On a computer M3 to M6 and M9 to M14 at the pretended 125% alone;** M8 walked the strip itself, scrolled each way, dragged and saved, at eight real scales.
+- **A member and a guest:** they have no such form, and nothing of who may open it changed.
+- **The import preview and "Every …day":** untouched, by the code only.
 
 ## 10. The code read
