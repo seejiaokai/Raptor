@@ -71,8 +71,8 @@ Subagent (general-purpose):
     package-wide suite, race detector run, or repeated/high-count loop. If
     heavy validation seems warranted, recommend it in your report instead of
     running it. Several unit test files, or a whole slow one, you list for your
-    host, who sends them, unless your order gives a send line for a copy of your
-    own: a send takes the whole folder, another helper's half-done work too
+    host, who sends them, unless you can push and your order gives a send line for
+    a copy of your own: a send takes the whole folder, another helper's half-done work too
     (`raptor-port/docs/shipping-steps.md` §The checks). Name them in your report:
     your verdict is unsigned until you have read the answers. If you cannot run
     commands in this environment, name the test you would run.

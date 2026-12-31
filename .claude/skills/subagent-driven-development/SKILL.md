@@ -301,6 +301,9 @@ once, at the end.
   call. Use the BASE you recorded before dispatching the implementer —
   never `HEAD~1`, which silently truncates multi-commit tasks. Never
   dispatch a task reviewer without a diff file.
+- **A review that lists test files for you is not finished:** send them, give the
+  same reviewer the answers, and take its verdict only then
+  (`raptor-port/docs/shipping-steps.md` §The checks).
 - **Reviewer inputs:** the task reviewer gets three paths — the same brief
   file, the report file, and the review package — plus the global
   constraints that bind the task.
