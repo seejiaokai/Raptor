@@ -99,11 +99,32 @@ const scenes = {
     await s.openBar(bar, 4, 5); await s.press(s.T('event-scope-day')); await s.quiet()
     console.log('wordsdesk', JSON.stringify(await s.say(W.last, '18 Dec 26')), 'day', await s.dayOf(bar, 4, 5), 'window', await s.box(WIN)); await s.shot('wordsdesk'); await done(s)
   },
-  /* the calendar's dates made fewer: 14 to 16 */
+  /* the calendar's dates made fewer: 14 to 16, the form swiped up until they show */
   fewer: async () => {
     const s = await start(true, 12), bar = await s.make('12', '14', '18', 'Exercise')
     await s.openBar(bar, 4, 5); await s.press(s.T('event-day-2026-12-14')); await s.press(s.T('event-day-2026-12-16')); await s.quiet()
-    console.log('fewer', JSON.stringify(await s.say(W.fewer)), 'window', await s.box(WIN)); await s.shot('fewer'); await done(s)
+    const said = JSON.stringify(await s.say(W.fewer)); await s.p.waitForTimeout(300); await s.p.evaluate(w => { document.querySelector(w).scrollTop = 9999 }, WIN)
+    console.log('fewer', said, 'days', await s.box('[data-testid="event-day-2026-12-14"]'), 'window', await s.box(WIN)); await s.shot('fewer'); await done(s)
+  },
+  /* a merged event just opened, all its days picked: Save takes none away, Delete takes all */
+  opens: async () => {
+    const s = await start(true, 12), bar = await s.make('12', '14', '18', 'Exercise')
+    await s.openBar(bar, 4, 5); await s.quiet(); const said = JSON.stringify(await s.say(W.opens)); await s.p.waitForTimeout(300)
+    await s.p.evaluate(w => { document.querySelector(w).scrollTop = 9999 }, WIN)
+    console.log('opens', said, 'amber', await s.box('.evloses'), 'window', await s.box(WIN)); await s.shot('opens'); await done(s)
+  },
+  /* TODAY, nothing drawn but the keyboard's block: 18 Dec tapped, the Name box active at once */
+  today: async () => {
+    const s = await start(true, 12), { p } = s
+    await s.press(s.T('event-0-2026-12-18')); await p.waitForTimeout(400)
+    await p.evaluate(see => { const v = window.__vv; v.height = see; v.dispatchEvent(new Event('resize')); v.dispatchEvent(new Event('scroll')) }, SEE)
+    await p.evaluate(h => { const k = document.createElement('div'); k.textContent = 'Keyboard'; k.style.cssText = `position:fixed;left:0;right:0;bottom:0;height:${h}px;background:#3a3b3f;color:#cfd2d8;z-index:2147483647;display:grid;place-items:center;font:600 20px system-ui;pointer-events:none;border-radius:16px 16px 0 0`; document.body.append(k) }, H - SEE)
+    await p.waitForTimeout(1100); console.log('today', await p.evaluate(() => document.activeElement?.id), 'window', await s.box(WIN), 'day', await s.box('[data-testid="event-0-2026-12-18"]')); await s.shot('today'); await done(s)
+  },
+  /* TODAY: the merged event's last day tapped, Edit, This day; the title is the app's own */
+  today3: async () => {
+    const s = await start(true, 12), bar = await s.make('12', '14', '18', 'Exercise')
+    await s.openBar(bar, 4, 5); await s.press(s.T('event-scope-day')); await s.quiet(); console.log('today3', JSON.stringify(await s.say(''))); await s.shot('today3'); await done(s)
   },
   /* with the green words: Exercise, one bar on Tue 13 to Thu 15 Jan, all published; Tue 13 tapped, This day, then PH: that day is being made a holiday */
   both: async () => {
