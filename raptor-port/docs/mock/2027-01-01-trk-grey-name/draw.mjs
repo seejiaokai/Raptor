@@ -44,7 +44,7 @@ const draw = (s, way, mark) => s.page.evaluate(([way, css, mark]) => {
   }
   const svg = c.querySelector('.keyball svg')
   for (const w of [...svg.querySelectorAll('text')].filter(t => /^(archived|deleted)$/.test(t.textContent))) {
-    const own = w.nextElementSibling; if (+w.getAttribute('y') < 45) own.setAttribute('y', +own.getAttribute('y') + 13)
+    const own = w.nextElementSibling   /* a name at the ring's top stays raised, clear of the two beside it, as built */
     if (own.getAttribute('font-weight') !== '800') own.style.fill = 'var(--muted)'; w.remove(); own.dataset.gone = '1'
   }
   svg.querySelectorAll('.mk').forEach(e => e.remove())
@@ -67,10 +67,26 @@ for (const sz of (process.argv[2] ? [process.argv[2]] : ['p', 'd'])) {
     console.log(sz, JSON.stringify(await draw(s, 'puck', true))); await size('grey'); await shot('list')
     /* Recon picked: the Crew box, and his name on the ball blue */
     const id = await s.page.locator('#activeSel option').evaluateAll(l => l.find(o => /^RECON/.test(o.text)).value)
-    await s.page.locator('#activeSel').selectOption(id); await sleep(500); await draw(s, 'puck', true)
+    await s.page.locator('#activeSel').selectOption(id); await sleep(500)
+    const bar = sz === 'p' ? { x: 0, y: 49, width: 402, height: 68 } : { x: 0, y: 58, width: 620, height: 48 }
+    const markBox = () => s.page.evaluate(() => { scrollTo(0, 0); const e = [...document.querySelectorAll('.crewnow')].find(x => x.offsetWidth); e.style.outline = '1.6px dashed #c084fc'; e.style.outlineOffset = '-1px' })
+    await markBox(); await shot('box-now', bar)
+    await hit(s, card(s).locator('#ordCrew'), 600); await s.page.screenshot({ path: `${OUT}/order-now-${sz}.png` }); await s.page.keyboard.press('Escape'); await sleep(400)
+    await draw(s, 'puck', true); await markBox(); await shot('box', bar)
     await s.page.evaluate(() => { scrollTo(0, 0); const e = [...document.querySelectorAll('.crewnow')].find(x => x.offsetWidth); e.style.outline = '1.6px dashed #c084fc'; e.style.outlineOffset = '1px' })
     const b = await card(s).boundingBox()
     await shot('picked', sz === 'p' ? { x: 0, y: 0, width: 402, height: Math.ceil(b.y + b.height + 8) } : { x: 0, y: 56, width: 1536, height: Math.ceil(b.y + b.height + 8) - 56 })
+    if (sz === 'd') {
+      /* a card's heading: another student's name, as it is, then Recon's */
+      const over = s.page.locator('.card').filter({ hasText: /^OVERALL|^Overall/ }).filter({ visible: true }).first(), who = over.locator('.who')
+      const mark = () => who.evaluate(e => { e.style.outline = '1.6px dashed #c084fc'; e.style.outlineOffset = '3px' })
+      await mark(); console.log('heading, Recon', await who.evaluate(e => e.textContent + ' ' + getComputedStyle(e).color)); const h = async () => { const q = await over.boundingBox(); return { x: q.x, y: q.y, width: q.width, height: 90 } }
+      await shot('head-recon', await h())
+      const other = await s.page.locator('#activeSel option').evaluateAll(l => l.find(o => /^COBRA/.test(o.text)).value)
+      await s.page.locator('#activeSel').selectOption(other); await sleep(500); await who.evaluate(e => { e.style.color = '' })
+      console.log('heading, Cobra', await who.evaluate(e => e.textContent + ' ' + getComputedStyle(e).color)); await shot('head-cobra', await h())
+      await s.page.locator('#activeSel').selectOption(id); await sleep(400)
+    }
     /* Crew order, where his name is plain words in a list */
     await hit(s, card(s).locator('#ordCrew'), 600)
     await s.page.evaluate(() => { for (const g of document.querySelectorAll('.gonew')) if (g.offsetWidth) { const p = g.parentElement; g.style.display = 'none'; p.style.color = 'var(--muted)'; p.style.outline = '1.6px dashed #c084fc'; p.style.outlineOffset = '2px' } })
