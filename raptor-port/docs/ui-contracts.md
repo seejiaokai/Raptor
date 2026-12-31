@@ -9501,6 +9501,9 @@ The Inputs / SANS redesign, plan §3.4. `ui/DaysWindow.tsx`, on the windows shel
 
 ## The event sheet on a phone keyboard (owner, 31 Aug 26)
 
+**To change, not built (D4750, D4751, 31 Dec 26; [LW-WINDOWS-ABOVE-KEYS]):** it opens with no keyboard for one day too, and every Leave War window over the grid
+is held by its foot just above the keys, not by its top. What follows is the app as it is.
+
 The event sheet autofocused its name field, so a phone raised the on-screen
 keyboard and — because the panel is `position:fixed; bottom:14px` (LAYOUT
 coordinates) while the keyboard shrinks and pans the VISUAL viewport — its lower
