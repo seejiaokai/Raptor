@@ -2870,13 +2870,9 @@ function dlgCancelAll() {
   for (const q of waiting) q.res(_dlgCancelled(q.shape));
   if (dlg) dlgClose(_dlgCancelled(dlg));
 }
-/* the questions about students who are off the list are answered "cancelled", the one on screen and those waiting behind it */
-function dlgCancelOf(off) {
-  const gone = shape => shape.who != null && off(shape.who), his = _dlgQueue.filter(q => gone(q.shape));
-  if (his.length) _dlgQueue = _dlgQueue.filter(q => !gone(q.shape));
-  for (const q of his) q.res(_dlgCancelled(q.shape));
-  if (dlg && gone(dlg)) dlgClose(_dlgCancelled(dlg));
-}
+/* a question about a student who is off the list is answered "cancelled", and the next of his behind it; one waiting behind
+   another's goes the same way as it comes up */
+function dlgCancelOf(off) { while (dlg && dlg.who != null && off(dlg.who)) dlgClose(_dlgCancelled(dlg)); }
 export async function uiConfirm(msg, who) { return await _dlgShow(msg, { who }); }
 export async function uiPrompt(msg, def) { const v = await _dlgShow(msg, { input: true, def }); return v === null ? null : (v + ''); }
 export async function uiAlert(msg) { await _dlgShow(msg, { cancel: false }); }
@@ -5526,7 +5522,6 @@ export function openLullPicker(s, index) {
 }
 export function closeLullPicker() { lullPick = null; notify(); }
 export async function lullDayClick(iso) {
-  settleOpen();
   if (!lullPick) return;
   if (!lullPick.start) { lullPick = { ...lullPick, start: iso }; notify(); return; }
   let a = lullPick.start, b = iso;
@@ -5562,7 +5557,6 @@ export function setLullCopyAll(on) {
   lullCopy = { ...lullCopy, picked: on ? roster.map(r => r.id).filter(id => id !== lullCopy.from) : [] }; notify();
 }
 export async function applyLullCopy() {
-  settleOpen();
   if (!lullCopy) return;
   const src = (lulls[lullCopy.from] || []).map(l => ({ start: l.start, end: l.end }));
   /* only who changes is written, and is in the step: nobody, and there is no step (D4590) */
@@ -6631,7 +6625,6 @@ export async function saveCrewOrder(ids) {
   await onChain(() => {
     /* at its turn: another session's, or another chart on the screen by then, and this order is not that one's */
     if (!his()) return;
-    if (c !== course || syl !== curSylId()) { trkRefused(); return; }
     asked = true;
     done = changeRoster(() => {
     /* the window hands over each man's own number, never his name (two may wear one callsign); anyone it did not

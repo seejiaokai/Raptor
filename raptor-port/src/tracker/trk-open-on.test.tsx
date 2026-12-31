@@ -164,8 +164,8 @@ it('O11 Crew order: a row in the hand as A–Z is pressed is let go: the list is
 })
 it('O12 Save order pressed as another chart is on its way in, or as the session ends: no chart\'s order changes', async () => {
   const { y, z, a, b } = await twoCharts([B, A]); const orders = async () => [(await list(C.course, y)).map((r: any) => r.id), (await list(C.course, z)).map((r: any) => r.id)], was = await orders(); expect(was, 'the premise').toEqual([[a, b], [b, a]])
-  C.openOrdCrew(); const sw = C.switchSyllabus(z), sv = C.saveCrewOrder([a, b]); await sw; await sv; await settle(); const byChart = await orders(); await go(y)
-  C.openOrdCrew(); const s2 = C.saveCrewOrder([b, a]); endTrackerSession(); await s2; await settle(); expect({ byChart, bySession: await orders() }).toEqual({ byChart: was, bySession: was })
+  const byChart: any[] = []; for (let n = 0; n < 40; n += 3) { C.openOrdCrew(); const sw = C.switchSyllabus(z); for (let i = 0; i < n; i++) await Promise.resolve(); const sv = C.saveCrewOrder(C.curSylId() === z ? [b, a] : [b, a].reverse()); await sw; for (let i = 0; i < 9 && C.dlg; i++) { C.dlgClose(true); await tick() } await sv; await settle(); while (C.dlg) { C.dlgClose(true); await tick() } byChart.push(await orders()); await go(y) }
+  C.openOrdCrew(); const s2 = C.saveCrewOrder([b, a]); endTrackerSession(); await s2; await settle(); expect({ byChart, bySession: await orders() }).toEqual({ byChart: byChart.map(() => was), bySession: was })
 })
 it('O13 a button held on one man is not another man\'s button when he has gone: ✕ of a lull period, and the answer to a question', async () => {
   const { a } = await twoCharts([]); C.setActive(a); await settle(); const w = await live(SidePanel, { zoom: 1 }); const x = [...document.querySelectorAll('button')].filter(n => /lull/i.test(n.title || n.getAttribute('aria-label') || '') && /remove|delete/i.test(n.title || n.getAttribute('aria-label') || ''))
@@ -200,6 +200,10 @@ it('O17 Crew order: a man above the row in the hand leaves, or an arrow moves th
   } finally { undo() }
 })
 /* a press between the new sheet and its redraw: nobody's finger is that quick, but what it would write is saved */
+it('O19 two questions about one man, one behind the other, and he leaves: both are answered "cancelled", neither is left up', async () => {
+  const { b } = await twoCharts([]); const p = C.uiConfirm('one', b), q = C.uiConfirm('two', b); expect(C.dlg.msg, 'the premise').toBe('one'); let up = ''; const un = C.subscribe(() => queueMicrotask(() => { if (C.dlg && !C.roster.some((r: any) => r.id === b)) up = C.dlg.msg }))
+  await del(B); un(); expect({ up: up === 'two' ? 'left up' : '', dlg: C.dlg, got: [await p, await q] }).toEqual({ up: '', dlg: null, got: [false, false] }); expect(await lullsOf(b)).toEqual(B1)
+})
 it('O18 Copy and a second day pressed at every step of a chart change: both men\'s periods as they were', async () => {
   const { y, z, a, b } = await twoCharts([B]); let hit = 0
   for (const press of ['copy', 'day']) for (let n = 0; n < 40; n += 3) {
