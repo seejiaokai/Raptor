@@ -10873,9 +10873,9 @@ for (const less of [false, true]) {
     /* (with less motion the line come up is there at once; sliding, its button is pressed as it comes under the finger, still moving) */
     if (less) await timedPresses(page, isPhone(), [{ p: nine, at: 0, held: 50 }, { p: nine, at: 250, held: 50 }])
     else {
-      await timedPresses(page, isPhone(), [{ p: nine, at: 0, held: 50 }])
-      await page.waitForFunction(({ x, y }) => { const l = document.elementFromPoint(x, y)?.closest('.appr-ok')?.closest('.appr-line'); return !!l && getComputedStyle(l).transform !== 'none' }, nine, { polling: 'raf' })
-      await timedPresses(page, isPhone(), [{ p: nine, at: 0, held: 50 }])
+      /* (watched for before the first tap: on a busy machine what is left of the 0.35 s is short) */
+      const moving = page.waitForFunction(({ x, y }) => { const l = document.elementFromPoint(x, y)?.closest('.appr-ok')?.closest('.appr-line'); return !!l && getComputedStyle(l).transform !== 'none' }, nine, { polling: 'raf' })
+      await timedPresses(page, isPhone(), [{ p: nine, at: 0, held: 50 }, { p: nine, at: 60, held: 50, after: moving }])
     }
     await expect(rows).toHaveCount(count - 1)
     expect(await refusedOn(page), 'the second met the line come up').toEqual(['appr-approve ' + next])

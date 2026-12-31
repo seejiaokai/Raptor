@@ -956,6 +956,29 @@ describe('one by one: after one line\'s Approve or Refuse the lines that move up
       p.next(10_210); press(top('approve')); expect(lines()).toHaveLength(1)
     } finally { back() }
   })
+  /* another line drawn afresh BETWEEN his press on the moving line and the page hearing it (a blocked Approve above, pressed again): what that line was doing as he pressed is not forgotten */
+  it.each([[500, 549, 2], [500, 570, 2], [555, 570, 1]])('a press on the line that slid up, MADE at %i ms and heard after a blocked Approve pressed again above, that heard at %i ms: the line moved until 550 ms, and %i are left', (made, heard, count) => {
+    const door = absenceDoor()!; setAbsenceDoor({ ...door, approveWhy: q => q.date === TUE ? 'Held' : null }); let back = () => {}
+    const hear = (b: HTMLElement, y: number, made: number) => {
+      const init = { bubbles: true, cancelable: true, isPrimary: true, button: 0, clientX: 200, clientY: y, pointerId: ++fingers, pointerType: 'touch' }
+      send(b, at(new PointerEvent('pointerdown', init), made)); send(b, at(new PointerEvent('pointerup', init), made)); send(b, at(new PointerEvent('click', { ...init, detail: 1 }), made))
+    }
+    try {
+      open(); go(1000); press(top('approve')); expect(lines(), 'the premise: blocked').toHaveLength(3); go(1000); back = slidesLate(350)
+      const began = t, p = press(() => on('approve', 1), { y: 200 }); expect(lines()).toHaveLength(2); p.next(heard)
+      hear(on('approve', 0), 140, began + 450); expect(lines(), 'the premise: blocked still').toHaveLength(2); p.next(heard + 10)
+      hear(on('approve', 1), 200, began + made); expect(lines()).toHaveLength(count)
+    } finally { back(); setAbsenceDoor(door) }
+  })
+  it('…and each line\'s 2 s are its own: the last line\'s slide asked for 0.1 s after the first\'s, the first is his 2 s from its own asking', () => {
+    open({ march: true }); go(1000); const animate = HTMLElement.prototype.animate, first = lines()[1]!; let asked = 0
+    HTMLElement.prototype.animate = function (this: HTMLElement) { if (this === first) asked = t; else go(100); return { playState: 'running', pending: true, startTime: null, cancel() {} } as unknown as Animation }
+    try {
+      press(top('approve')); expect([lines()[0], asked > 0], 'the premise').toEqual([first, true]); const n = lines().length
+      go(asked + 1950 - t); press(top('approve')); expect(lines(), 'not yet').toHaveLength(n)
+      go(asked + 2050 - t); press(top('approve')); expect(lines(), 'its own 2 s over').toHaveLength(n - 1)
+    } finally { HTMLElement.prototype.animate = animate }
+  })
   it('NO LINE IS LEFT REFUSING FOR GOOD: a slide the browser never begins holds its line at 0.5 s, and no longer than 2 s from its asking', () => {
     open(); go(1000); const animate = HTMLElement.prototype.animate
     HTMLElement.prototype.animate = function () { return { playState: 'running', pending: true, startTime: null, cancel() {} } as unknown as Animation }

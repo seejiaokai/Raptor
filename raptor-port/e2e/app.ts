@@ -736,9 +736,12 @@ export async function pressMore(page: Page, item: string, prefix: 'bid' | 'sel' 
 /** Presses each BEGUN at its own time (`at`, ms from the first) and held `held` ms: a phone's finger, or a PC's mouse, `n` the click of a quick run it counts as.
  *  (Sent through the browser's own tool, one not waiting for the other to be answered. It gives each the time at which it HEARS it, whatever stamp is sent, 31 Dec 26: on a slow machine they may
  *  come later than asked, never sooner.) */
-export async function timedPresses(page: Page, phone: boolean, presses: { p: { x: number; y: number }; at: number; held: number; n?: number }[]) {
-  const cdp = await page.context().newCDPSession(page), t0 = Date.now(), all: Promise<unknown>[] = []
-  for (const { p, at, held, n = 1 } of presses) for (const [down, when] of [[true, at], [false, at + held]] as const) {
+export async function timedPresses(page: Page, phone: boolean, presses: { p: { x: number; y: number }; at: number; held: number; n?: number; after?: Promise<unknown> }[]) {
+  const cdp = await page.context().newCDPSession(page), all: Promise<unknown>[] = []
+  let t0 = Date.now()
+  for (const { p, at, held, n = 1, after } of presses) for (const [down, when] of [[true, at], [false, at + held]] as const) {
+    /* (`after`: it goes down once that has come, not at its time) */
+    if (down && after) { await after; t0 = Date.now() - at }
     await new Promise<void>(r => setTimeout(r, Math.max(0, t0 + when - Date.now())))
     all.push(phone ? cdp.send('Input.dispatchTouchEvent', { type: down ? 'touchStart' : 'touchEnd', touchPoints: down ? [p] : [] })
       : cdp.send('Input.dispatchMouseEvent', { type: down ? 'mousePressed' : 'mouseReleased', x: p.x, y: p.y, button: 'left', clickCount: n }))

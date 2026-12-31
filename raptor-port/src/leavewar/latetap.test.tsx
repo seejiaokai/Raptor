@@ -83,7 +83,8 @@ function list({ rows = false } = {}) {
   expect(setCell(HIM, TUE, 'LL')).toBe(true); go(1000)
   expect(setCell(HIM, THU, 'OL')).toBe(true); go(1000)
   if (rows) vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-    const all = [...document.querySelectorAll('.appr-line')], i = all.indexOf(this)
+    /* (a line's two buttons stand in it, and go with it) */
+    const all = [...document.querySelectorAll('.appr-line')], i = all.indexOf((this.matches('.appr-ok, .appr-no') ? this.closest('.appr-line, .appr-aline') : this)!)
     return i < 0 ? new DOMRect(0, 0, 400, 0) : new DOMRect(0, 120 + i * 60 + all.slice(0, i).filter(l => l.querySelector('.appr-why')).length * 20, 400, 60)
   })
   setPage('leavewar'); setApprMode('page')
