@@ -3792,6 +3792,7 @@ line (`docs/superpowers/specs/2026-09-24-amendment-behaviour-register.md`).**
   squadron of the day — the app's dot and that squadron's number, "Hunter · 142", the number handed in by
   `state/sign-more.ts` (`setSignNum`; the engine reads no squadron rows). A later move never rewrites an issued
   version; `signPeople` is untouched.
+- **TO CHANGE WITH THE BUILD (D4885, 1 Jan 27, not built): a load leaves every filed input as it is and a box names those left out; every line here that says otherwise is listed in `raptor-port/docs/superpowers/briefs/2027-01-01-load-rule-check.md`.**
 - **A load puts back what the version filed (D98, AM6).** `loadVersionToWorkingCopy` sets every request covering the
   day to the filing state the loaded version froze (`snap.fil`), in the load alone — never the general reconcile —
   and only where that moves no other day (`filingRestorePlan`: 'g' only with its row on a loaded day; never away from

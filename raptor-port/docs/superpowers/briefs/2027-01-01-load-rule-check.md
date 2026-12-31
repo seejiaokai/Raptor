@@ -1,6 +1,6 @@
 # The rule for a load: the fresh Opus reader's check of its wording (1 Jan 27, chat 680)
 
-For [ASTRA-LOOK-BACK-FAULTS]. Its list of every place that states the old rule is what the build changes with it. The draft it read stands at the foot.
+Recorded as D4885. For [ASTRA-LOOK-BACK-FAULTS]. Its list of every place that states the old rule is what the build changes with it. The draft it read stands at the foot.
 
 **NOT CLEARED.** The rule is his, and most of it is right. The changes below either stop a wrong build or make a line true today. I read the draft, the picture, the full rows, the pages, the docs, the messages he was sent (in the chat's own record) and the load's code in `Q/try`. I ran nothing and changed no project file; I put one small reading script in the scratchpad.
 

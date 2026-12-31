@@ -1935,6 +1935,7 @@ this plan"** (`data-draftgo` → `draftSelect`, gated on `vsel`).
 line, the same already-live refusal — where it used to run its own `draftSelect` and word the switch its own way. Its
 gates stay on the banner, so a frozen button is inert; a plan really gone reads "That plan is no longer available".
 The `data-restore` button routes through `routeClick` →
+**TO CHANGE WITH THE BUILD (D4885, 1 Jan 27, not built): a load leaves every filed input as it is and a box names those left out; every line here that says otherwise is listed in `raptor-port/docs/superpowers/briefs/2027-01-01-load-rule-check.md`.**
 `loadVersionToWorkingCopy` (`engine/drafts.ts`) — **NOT a rollback** (owner, 16
 Aug 26 — "the view only schedule should still see AL1, it shouldn't go to
 Original without me publishing"). It installs the version's content on the
