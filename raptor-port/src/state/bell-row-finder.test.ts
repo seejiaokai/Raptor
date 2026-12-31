@@ -147,6 +147,19 @@ describe('the finder asks the squadron whose week is worked out', () => {
     expect(CURWEEK).toBe(HOME)
     expect(rows(unsavedWeek(`u142@${AUG}`).days, r)).toEqual([5])
   })
+  it('the week on screen is never “elsewhere” for its own squadron, though a saved copy of it is kept (Astra 2’s)', () => {
+    const r = duty(SAT, MON, LATER, 0)
+    loadWeek(HOME); loadWeek(LATER)
+    expect(rows(DAYS, r)).toEqual([0]); expect(stashHas(LATER), 'the premise: its saved copy is kept').toBe(true)
+    expect(rowElsewhere(r.iid, r)).toBe(null)
+  })
+  it('its own squadron’s unreadable week, on no day of the request, holds nothing up (Astra 2’s)', () => {
+    expect(commitInput(null, draft({ type: 'Duty', title: 'Gate', start: SAT, end: MON, sTime: '14:00', eTime: '15:00' }), [TALLY], { oil: { [SAT]: 0, [SUN]: 0 } })).toBe(true)
+    const r = the('Gate')
+    stashPut('u142@21/12/2026', '{bad')
+    expect(rowElsewhere(r.iid, r)).toBe(null)
+    expect(rows(unsavedWeek(`u142@${AUG}`).days, r)).toEqual([5])
+  })
   it('the demo’s own second week, whose days are written without a year, saved and unreadable: still an unknown with 2027 on screen', () => {
     const week = '20/07/2026'
     expect(commitInput(null, draft({ type: 'Duty', title: 'Gate', start: '2026-07-24', end: '2026-07-27', sTime: '14:00', eTime: '15:00' }), [TALLY])).toBe(true)

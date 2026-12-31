@@ -321,6 +321,19 @@ Two fresh Opus, orders cleared first (V-fd45bfc5, V-5083c97a; their checkers men
 **Noted, as built before this change, not finds:** the mark coming off with a first Yes says only the answer (D4765); someone taken off by the save that also moves the input reads "You were taken off, OIL answered: Yes", its new day only in the line's heading (D4663).
 **Not walked:** publishing on the phone; 17.9 to 17.12, 17.14, 17.16, 18.3 to 18.7 and 18.9 to 18.12 on the phone (the same list draws them); the credit of a two-day input once published; Undo of the reject itself and of the calendar's bar; a real iPhone.
 
+### The walk of finds 35 and 40 (chat 692)
+**The sizing (D607), 31 Dec 26, by the host (Opus 5.6).** Read first, then walk (D4692: only what the app works out changed, nothing new to press or in a new place).
+1. **Type:** F, D, G as before; high risk (it tells of OIL).
+2. **What only a walk finds:** that the real presses of three weeks and two years, in one sign-in, reach the finder in the order that broke it; that the bell, the card, the note of a loaded version and of a switched plan, and the opened day agree. The tests hold the finder by squadron and year (32) and the bell by state (46).
+3. **The ledger:** this job's pairs, 23 to 46 minutes a walker.
+4. **The walk chosen:** two fresh Opus on his PC (D4365): 19 signs off, 11 rows; 20 breaks it, 6 rows and twenty orders of its own. No size beyond the required two.
+   Carried by tests: another squadron picked (no press reaches it); a saved week that cannot be read; someone who changes squadron.
+5. **After it:** the ledger's row.
+
+**The scenarios:** two lists, blind to each other: `D:/raptor-work/692/reports/scen-opus.md`, `scen-astra.md` (brief `692/orders/scen.md`), joined in `692/orders/rows-19.md` and `rows-20.md`. Both took the row with another squadron picked out as not pressable, and gave the New Year card the middle week without which it passes on a broken app.
+
+**The lessons of §7.11, against these rows:** 1: 19.1 to 19.5, 20.1, 20.5. 3, 22, 30: the picture after each press. 23, 28: 19.0. 23b, 33: every line read as its reader. 25: 20.1, 20.6, where the demo has nothing. 32: 19.2, 19.4. 42, 53, 62: 20.7. 59, 61: the finder's askers, 19.5, 19.9, 19.10, 20.6. 63: read after each save, 19.3, 20.1. 65: 20.3. 68: 20.7, two Gates of one day. 69: 19.6. Cannot apply, nothing of the kind changed: the gestures, windows, pinned or measured parts, today's date, guards and timed buttons, as listed for D4863's walk.
+
 ## Carried by a test
 
 | Case | Test | What it proves |
@@ -371,6 +384,11 @@ Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:07
 | 38 (Astra 2 of the mend's read; run again by the chat, red, `688/tests/zz-688-A2/check.test.ts`, `years.test.ts`) | With a 2027 week on screen, Saber (an admin) changes the answer of Tally's ALL AVAIL meeting on Sat 25 Jul 2026 to Yes: Tally still reads "for others, not you", and a kept Yes moved back there says nothing of his OIL | **ACCEPTED, not mended (D4182), 31 Dec 26:** only the demo's own prefilled weeks (13 and 20 Jul 2026) do it, whose day labels carry no year (`weeks-data.ts` WEEK1_DATES, WEEK2_DATES); every reader of a week not on screen meets it, older than this job. On the real database those weeks are off and the dates are blank weeks (`setAuthoredWeeks(false)`): the chat's 13 cases over the years (ordinary weeks, New Year, saved and never saved, asked from another year) all pass there (`yearsoff.test.ts`); with the demo on, the 10 cases outside this find pass and its three fail. To tell him |
 | 39 (the same read; the tests, not the app) | the grid let the app change the answer every reader shares, as its own expectation moved with it; the random saves let one line hold its answer twice | both closed in the tests, the second shown on Astra's own case. Its third, a title that itself reads "OIL answer changed", is a line the random saves never make: left |
 | 40 (Astra 1 of the mend's read; run again by the chat, 12 red of 59, `688/tests/zz-688-A1/saves.test.ts`; pressed by the chat, both sizes, `688/walks/host40.mjs`, `688/walk-host/year-p`, `year-d`) | Tally (SANS) has a Duty Sat 1 to Mon 3 Aug whose row a scheduler put on Monday, and files a Meeting for ALL AVAIL on the Saturday, that week never opened. Its answer changed to Yes with a 2027 week on screen: he reads "OIL answer changed to Yes" and is not among those who earn it. The same with another squadron picked; moved back there with a kept Yes, he reads "so it earns OIL again" | cause, older than this job: the finder that says a duty's row already stands in another week (`weekstash.ts rowElsewhere`, `stashRowsBySrc`) looks in the squadron in view's saved weeks only, and remembers dates without their year, so a second copy of the duty is worked out on Saturday. Find 35's mend made the bell read it: in ten of the twelve cases the line was right before the mend. **STOPPED (D4597, D4870; D4769: a line that lets someone think he earns is mended first). Put to him as question 26; his answer, 31 Dec 26: A, mend it at its cause before this goes live** (the plan, "The row finder"). Tried in the reader's copy only (`688/try-cure.diff`): ask the input's own squadron's weeks, keep the year; its 59 cases, the 42 of the mend, the finder's own two test files (35) and the types all pass. Not on the branch |
+| 40, built 31 Dec 26 (chat 692) | as above | the finder asks the weeks of the squadron whose week it is, its dates with their year: `src/state/bell-row-finder.test.ts`, 19 of its first 28 red before. Pressed by the chat on the built app, both sizes, 2027 on screen: "OIL answer changed to Yes, which earns OIL for others, not you", and the opened day does not hold Tally (`692/walk-host/year-p`, `year-d`). With another squadron picked nobody can press it today (both designers of the scenarios, blind to each other): held by tests |
+| 41 (all three readers of find 40's mend) | nobody today (`man-moved`, `shared-entry`): with 149's week on screen, 142's day asked it too, and lost its own row | mended: the week on screen is asked only for its own squadron (`overlay.ts landRequests`); a test, break 6 |
+| 42 (the fresh Opus designer; Astra 2) | on a desktop the preview of next week keeps a row that has moved to a later week | older; proved by a test; filed, [PEEK-ROW-OTHER-WEEK] |
+| 43 (both Astras) | a duty shortened off its day and made longer again stands on two days; a Reject takes one off | older, the same on the code before the mend, another cause; filed, [REQ-ROW-REVIVES] |
+| 44 (Astra 2; the tests, not the app) | two lines of the finder had no test | two tests, breaks 7 and 8 |
 
 ## The reads
 
@@ -392,12 +410,16 @@ Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:07
 
 The words of the new lines, read by a fresh Opus: `words-bell.md`; the rule lines: `rules-bell.md`, ten corrections, in.
 
+**The mend of find 40, copies of 8f4bed7253 against 95eb4da7dd, 31 Dec 26 (chat 692):** the fresh Opus (`D:/raptor-work/692/reports/read-ao.md`, security too): holds for all a person can press; find 41; three documents that said a request in another week cannot be deleted from here, corrected. Astra 2 (`read-a2.md`): finds 41, 42, 43, 44; held for 43. Astra 1 (`read-a1.md`): 648 comparisons over three squadrons and three years agree; finds 41 and 43; "the original mend works, but the one-row guarantee remains incomplete". The chat ran 43 again on the code before the mend: the same, so its own job. **Owed: a fresh read of find 41's one line, its tests and the corrected sentences (D4341).**
+
 ## Break tests
 The one rule: 29 parts each taken out once, every one turned a test red. The second cure: 39 parts, every one red (`D:/raptor-work/670/orders/bell/s2/breaks.txt`, `breaks2.txt`); "Cancelled" and "Taken off the programme" had no test and got one.
 
 The small fix (D4769): 6 parts, `scripts/handpass/breaks/bell-d4769.json`, on GitHub's machines 30 Dec 26 (five caught; the third ran out of time on the longest test file) and the third here, against the grid alone: caught. All six red, the tests of D4769 by name. With find 30's mend, ten: 1, 2, 3, 7, 8, 9 caught on GitHub (run 52784674077); 4, 5, 6, 10 ran past the tool's 4 minutes there (the door tests take 6 whole), so they ran on this PC against the tests that cover them, 31 Dec 26: all four caught (`674/logs/breaks-by-part*.txt`). 10 is guarded by the random saves since; 4 to 6 still name the long file. With finds 32 and 33, thirteen: 7 to 13 run on this PC on the mended lines, all caught; 1 to 6 as before, their lines unchanged.
 
 Find 35's mend, 31 Dec 26 (chat 688), on this PC: 4 breaks, `scripts/handpass/breaks/bell-unopened-week.json`, all caught; the third (the week read as the squadron in view's) first escaped, and got a test of 149's own flying week. The fourth is Astra 2's: a changed Yes told as a first, which both judges now catch. Its escaped break (whoever splits an input left out early) is no gap: `tell` leaves out whoever pressed Save too, so taking the first check away changes nothing anybody reads, only work saved.
+
+Find 40's mend and finds 41 and 44, 31 Dec 26 (chat 692), on this PC: 8 breaks, `scripts/handpass/breaks/bell-row-finder.json`, all caught; the fourth first escaped (dates without a year differ only in the demo's own July weeks) and got its test.
 
 ## Errors seen
 None: no console error, page error or failed request in any of the walks.
