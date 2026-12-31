@@ -51,12 +51,35 @@ export const nextTurn = (): number => ++lastJoined
    thing in front of what opened over it. With it, what had the keys then (a box that takes them as it is drawn has not yet), and the way back
    to it: a button of a menu or a window that goes as this one opens leads on to where that one would have given them */
 interface Turn { at: number; keys: HTMLElement | null; back: (() => HTMLElement | null) | null }
+/* WHERE THE KEYS REST IN A BOX WHOSE OWN CONTROLS GO, OR GO OUT OF SIGHT, WHILE IT STANDS (the redesign of 31 Dec 26). What closes gives the keys back to what had
+   them, without scrolling: right for a button that stays where it was, and wrong for one its form has since scrolled away or taken down. Such a form says here
+   where they go instead (`useKeysRest`), and is asked AS THEY ARE GIVEN, never after: `had` is the control that had them, null once it is gone. Until then the
+   form found out a frame later, by the button's own focus, and a second Enter within that frame pressed the button unseen; and a button gone left the keys on
+   nothing. The Holidays form's way out of a wait is the one such control (ui/HolidaysPanel.tsx). Tab and a press are the browser's own, and never ask */
+type Rest = (had: HTMLElement | null) => HTMLElement | null
+const rests = new Map<HTMLElement, Rest>()
+export function useKeysRest(box: RefObject<HTMLElement | null>, rest: Rest): void {
+  const now = useRef(rest)
+  useLayoutEffect(() => { now.current = rest })
+  useLayoutEffect(() => {
+    const b = box.current
+    if (!b) return
+    rests.set(b, had => now.current(had))
+    return () => { rests.delete(b) }
+  }, [box])
+}
+const restOf = (keys: HTMLElement): { box: HTMLElement; rest: Rest } | null => {
+  for (const [box, rest] of rests) if (box.contains(keys)) return { box, rest }
+  return null
+}
 const turnOf = (open: unknown): Turn & { open: unknown } => {
   const keys = keysNow()
   if (!keys) return { open, at: nextTurn(), keys, back: null }
-  const its = locate(keys), round = [...escs].reverse().find(x => x.box()?.contains(keys))
+  const its = locate(keys), home = restOf(keys), round = [...escs].reverse().find(x => x.box()?.contains(keys))
   const on = round ? round.back ?? (round.from ? locate(round.from) : null) : null
-  return { open, at: nextTurn(), keys, back: () => its() ?? on?.() ?? null }
+  /* (its box gone too, the form closed: as before, where that one would have given them) */
+  const at = () => { const had = its(); return home?.box.isConnected ? home.rest(had) : had }
+  return { open, at: nextTurn(), keys, back: () => at() ?? on?.() ?? null }
 }
 export function useTurn(open: unknown): Turn {
   const [mine, setMine] = useState(() => turnOf(open))
