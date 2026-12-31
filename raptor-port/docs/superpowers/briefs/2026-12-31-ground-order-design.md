@@ -1,6 +1,6 @@
 # The Ground Programme's order, anew (D4840) — the design, not built, not tried
 
-**Overtaken the same day by his "C" (D4880): kept as the record of the choice put to him.**
+**Overtaken the same day by his "C" (D4880, then D4882): kept as the record of the choice put to him.**
 
 Written 31 Dec 26 by chat 653 (Opus) from the code of `claude/lookback-published` at `1693eb0bbb`. Pull request 1088, [ASTRA-LOOK-BACK-FAULTS], [PLAN-ORDER-THIRD]. It takes the place of
 "HIS CURE, D4806" in the names plan §12, 8 (iv), and of the trial scripts `cure.py` and the two designs of the name in `D:/raptor-work/653/pub/` (`c9-opus`, `c9-astra2`): none of those is built. Read D4840's full row first.

@@ -7,6 +7,8 @@ Written by a fresh Astra (his D4690) from the two designers' lists of 31 Dec 26,
 
 ## A. §3b. Walker four — Where a Ground Programme line stands, and whose change it is
 
+**TO BE PUT RIGHT BEFORE IT IS WALKED (31 Dec 26): D4882 has replaced D4880.** An input that comes back (accepted again, from another day, Unavailable or ALL AVAIL) goes to its time, on every plan, with the ring; no line off the list keeps a place. Every expected order below that rests on "its own place" is to be worked out again; the rest of D4880 stands in D4882.
+
 **D4880 replaces D4806 and D4840.** Sixteen cases, and three marked SIGN (D4881).
 
 ### Before starting
