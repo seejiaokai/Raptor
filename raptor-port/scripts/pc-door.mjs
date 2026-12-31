@@ -249,41 +249,125 @@ export const COPY_RULES = 'COPY RULES 2'
 const GIT_KEPT = /^GIT_(?:CONFIG|ASKPASS$|SSH|TERMINAL_PROMPT$|SSL_|HTTP_|PROXY_)/i
 export const gitEnv = (env = process.env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^GIT_/i.test(k) || GIT_KEPT.test(k)))
 const plainGit = (cmd, args, opts) => spawnSync(cmd, args, { encoding: 'utf8', windowsHide: true, timeout: 10_000, ...opts })
+// A negative answer is meaningful only when Git actually answered.
+export function gitAnswer(r) {
+  if (r?.error || r?.signal || !Number.isInteger(r?.status) ||
+      r.status < 0 || typeof r.stdout !== 'string') {
+    throw Error('git did not answer' +
+      (r?.error?.code ? ` (${r.error.code})` : ''))
+  }
+  return r
+}
+
+const badGit = (r, what) => {
+  throw Error(`git cannot say ${what}: ` +
+    (String(r.stderr ?? '').trim().split('\n')[0] || 'incomplete answer'))
+}
+
+/** May this folder be put in a line as it stands? Not where a shell reads a letter of it as something else. */
+export const safePlace = p =>
+  typeof p === 'string' && !!p &&
+  (process.platform === 'win32' || !p.includes('\\')) &&
+  safe(slash(p))
+
 /** ONE FOLDER AS ITS GIT HAS IT (round 6): the only reader of these facts, for the door's line (`sendFrom`) and for the sender
  *  (tests-send.mjs `whose`). `folder`: any folder, or null for the one `run` starts in. { at: its real place (null: not there; undefined: not
  *  asked), top: its git's top folder by its real place, said: the same in git's own words, inside: where the folder lies in it ('' at the
- *  top, 'raptor-port/'), home: that git's shared folder (one for all its worktrees), host and commit: what that git's OWN settings say (raptor.host as written; raptor.commit only when it is a whole number),
- *  sends(): has it a commit shared with origin/main, which a sender needs }. Where git says no (no repository, another user's folder):
- *  { at, why: git's first line }, with no top. Where git does not answer at all (it could not start, or ran out of time) it throws: nobody
+ *  top, 'raptor-port/'), home: that git's shared folder (one for all its worktrees), gitDir: its own, check(): `watch`'s, throws where it is another folder by now, host and commit: what that git's OWN settings say (raptor.host as written; raptor.commit only when it is a whole number),
+ *  base(): the commit it shares with origin/main, or null, and sends(): has it one, which a sender needs }. Where git says no (no repository, another user's folder):
+ *  { at, why: git's first line }, with no top. Where git does not answer (it could not start, ran out of time, or its answer is not whole) it throws: nobody
  *  may take silence for "no git". */
-export function folderOf(folder, run = plainGit, env = gitEnv()) {
+export function folderOf(folder, run = plainGit, env = gitEnv(), watch) {
   const at = folder == null ? undefined : realPlace(folder)
   if (at === null) return { at, why: 'it is not there' }
-  const git = (...args) => {
-    const r = run('git', args, { env, ...at && { cwd: at } })
-    if (typeof r?.status !== 'number') throw Error(`git did not answer for ${at ? slash(at) : 'the sender\'s own folder'}${r?.error?.code ? ` (${r.error.code})` : ''}`)
-    return r
+
+  const git = (...args) => gitAnswer(
+    run('git', args, { env, ...at && { cwd: at } })
+  )
+
+  const where = git('rev-parse', '--show-toplevel',
+    '--path-format=absolute', '--git-common-dir', '--show-prefix',
+    '--absolute-git-dir')
+
+  if (where.status !== 0) {
+    return { at, why: String(where.stderr ?? '').trim().split('\n')[0] ||
+      'git names no folder for it' }
   }
-  const where = git('rev-parse', '--show-toplevel', '--path-format=absolute', '--git-common-dir', '--show-prefix')
-  const [said, common, inside = ''] = where.status === 0 ? String(where.stdout).split('\n').map(l => l.trim()) : []
-  const top = said ? realPlace(said) : null, home = common ? realPlace(common) : null
-  if (!top || !home) return { at, why: String(where.stderr ?? '').trim().split('\n')[0] || 'git names no folder for it' }
-  const set = git('config', '--local', '-z', '--get-regexp', '^raptor\\.(host|commit)$')
-  const its = Object.fromEntries(String(set.status === 0 ? set.stdout : '').split('\0').filter(Boolean).map(w => { const n = w.indexOf('\n'); return n < 0 ? [w, ''] : [w.slice(0, n), w.slice(n + 1)] }))
-  return { at, top, said, home, inside, host: its['raptor.host'] ?? '', commit: /^[0-9a-f]{40}$/.test(its['raptor.commit'] ?? '') ? its['raptor.commit'] : '',
-    sends: () => git('merge-base', 'HEAD', 'refs/remotes/origin/main').status === 0 }
+
+  const [said, common, inside, privateDir] =
+    where.stdout.replaceAll('\r\n', '\n').split('\n')
+  const top = said && realPlace(said)
+  const home = common && realPlace(common)
+  const gitDir = privateDir && realPlace(privateDir)
+
+  if (!top || !home || !gitDir || inside == null)
+    badGit(where, 'which checkout this is')
+
+  // Capture the identity before reading the settings that describe it.
+  const check = watch?.(top, home, gitDir)
+
+  const set = git('config', '--local', '-z', '--get-regexp',
+    '^raptor\\.(host|commit)$')
+  if (![0, 1].includes(set.status))
+    badGit(set, 'whose settings these are')
+
+  const its = Object.fromEntries(
+    (set.status === 0 ? set.stdout : '').split('\0').filter(Boolean)
+      .map(w => {
+        const n = w.indexOf('\n')
+        return n < 0 ? [w, ''] : [w.slice(0, n), w.slice(n + 1)]
+      })
+  )
+
+  // A recipe copy normally has no origin/main. Git's merge-base gives
+  // 128 for an absent ref as well as for operational failures.
+  let shared
+  function base() {
+    if (shared !== undefined) return shared
+    const ref = git('rev-parse', '--verify', '--quiet',
+      'refs/remotes/origin/main^{commit}')
+    if (ref.status === 1) return shared = null
+    if (ref.status !== 0 || !/^[0-9a-f]{40}$/.test(ref.stdout.trim()))
+      badGit(ref, 'which commit origin/main names')
+
+    const r = git('merge-base', 'HEAD', ref.stdout.trim())
+    if (r.status === 1) return shared = null
+    if (r.status !== 0 || !/^[0-9a-f]{40}$/.test(r.stdout.trim()))
+      badGit(r, 'whether the histories meet')
+    return shared = r.stdout.trim()
+  }
+
+  check?.()
+  return {
+    at, top, said, home, gitDir, inside, check, base,
+    host: its['raptor.host'] ?? '',
+    commit: /^[0-9a-f]{40}$/.test(its['raptor.commit'] ?? '')
+      ? its['raptor.commit'] : '',
+    sends: () => !!base()
+  }
 }
+
 function sendFrom(cwd) {
   if (!cwd) return null
   try {
-    const f = folderOf(cwd), copy = f.said, sender = 'scripts/ci/tests-send.mjs'
+    const env = gitEnv()
+    const f = folderOf(cwd, plainGit, env)
+    const sender = 'scripts/ci/tests-send.mjs'
     if (!f.top) return null
-    const own = join(copy, 'raptor-port')
-    if (existsSync(join(own, sender)) && f.sends()) return { port: own }
+
+    const own = join(f.top, 'raptor-port')
+    if (f.sends())
+      return existsSync(join(own, sender)) ? { port: own } : null
+
     if (!f.host || !f.commit) return null
-    const port = join(f.host, 'raptor-port')
-    return readFileSync(join(port, sender), 'utf8').includes(COPY_RULES) ? { port, copy, commit: f.commit } : null
-  } catch { return null }   // git that does not answer, or a host with no sender: no line
+    const h = folderOf(f.host, plainGit, env)
+    if (!h.top || within(h.top, h.at) !== '' ||
+        within(h.home, f.home) === '' || !h.sends()) return null
+
+    const port = join(h.top, 'raptor-port')
+    return readFileSync(join(port, sender), 'utf8').includes(COPY_RULES)
+      ? { port, copy: f.top, commit: f.commit } : null
+  } catch { return null }
 }
 /* One folder or file by its real place, however it was named: d: or D:, Git Bash's /d/…, a link to it. */
 export const realPlace = p => { try { return realpathSync.native(process.platform === 'win32' ? String(p).replace(/^\/([a-zA-Z])(?=\/|$)/, '$1:') : p) } catch { return null } }
@@ -299,8 +383,10 @@ export function within(root, place) {
 export function unitTarget({ root, dir, projects = [], files = [], named = [] }) {
   const own = root && realPlace(root)
   if (!own || !files.length) return null
-  const top = spawnSync('git', ['rev-parse', '--show-toplevel'], { cwd: own, encoding: 'utf8', windowsHide: true, timeout: 10_000 })
-  if (top.status !== 0 || within(realPlace(join(top.stdout.trim(), 'raptor-port')), own) !== '') return null
+  let f
+  try { f = folderOf(own) } catch { return null }
+  if (!f.top || within(join(f.top, 'raptor-port'), own) !== '')
+    return null
   if (dir && within(own, realPlace(resolve(own, dir))) == null || projects.some(p => within(own, realPlace(p)) !== '')) return null
   // a path typed that leads elsewhere chose nothing here, and its test would be thought run
   if (named.some(f => /^(?:[A-Za-z]:)?[\\/]|^\.\.?[\\/]/.test(f) && within(own, realPlace(resolve(own, f.replace(/:\d+$/, '')))) == null)) return null
@@ -430,7 +516,7 @@ export const say = {
     'browser would open after it. Set WALK_BROWSERS=1 (or as many browsers as it opens at once) and run the file again: its places are then booked before its first test.',
   tooMany: (booked, wanted) => `This test file opens ${wanted} browsers at once and booked ${booked}. Set WALK_BROWSERS=${wanted} and run the file again.`,
   // By its full address, so the same line works in either shell and from any folder. A name a shell would read as another folder's gets words.
-  send: ({ port, copy, commit }, names) => [port, copy].every(p => !p || safe(slash(p))) ? `node "${slash(port)}/scripts/ci/tests-send.mjs" --chat <your chat's number> ` +
+  send: ({ port, copy, commit }, names) => [port, copy].every(p => !p || safePlace(p)) ? `node "${slash(port)}/scripts/ci/tests-send.mjs" --chat <your chat's number> ` +
     (copy ? `--copy "${slash(copy)}" --commit ${commit} ` : '') + `--files "${names.join(' ')}"`
     : 'a folder\'s name holds a character a shell reads, so no line can be given. Quote each folder as your shell needs it: node, the file scripts/ci/tests-send.mjs of the folder ' +
       `${slash(port)}, then --chat and your chat's number, ${copy ? `--copy and the folder ${slash(copy)}, --commit ${commit}, ` : ''}--files and in one word: ${names.join(' ')}`,
@@ -439,7 +525,7 @@ export const say = {
   /* The way back to this PC for ONE unit test file, whatever its length (D4851): each shell's own form, from the folder the test is in: another
      folder's file of that name is other code. `cmd /c` keeps the test's
      own ending, and the setting ends with it. */
-  oneHere: (file, dir, word = 'no-result') => safe(slash(dir)) ? [`  Bash: ${say.go(dir)}PC_ONE_FILE=${word} npx vitest run ${file}`,
+  oneHere: (file, dir, word = 'no-result') => safePlace(dir) ? [`  Bash: ${say.go(dir)}PC_ONE_FILE=${word} npx vitest run ${file}`,
     `  PowerShell: ${say.go(dir, true)}cmd /c "set PC_ONE_FILE=${word}&& npx vitest run ${file}"`].join('\n')
     : `  The folder's name holds a character a shell reads, so no line can be given. Go to the folder ${slash(dir)}, set PC_ONE_FILE=${word}, and there: npx vitest run ${file}`,
   smallJob: held => `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}). Run this again in the background, or ` +
@@ -539,7 +625,8 @@ export function wholeNames(words) {
   for (const f of words) {
     const n = sendName(String(f).replace(/(?<=[jt]sx?)(?::\d+)+$/, '')), top = /^([\w@-][\w.@-]*)\//.exec(n)?.[1]
     const name = TEST_FILE.test(n) ? n : top && top !== 'src' && TEST_FILE.test('src/' + n) && existsSync(join(PORT, 'src', top)) ? 'src/' + n : null
-    if (name && !own.has(name)) own.set(name, String(f))
+    const key = process.platform === 'win32' ? name?.toLowerCase() : name
+    if (name && !own.has(key)) own.set(key, String(f))
   }
   return [...own.values()]
 }

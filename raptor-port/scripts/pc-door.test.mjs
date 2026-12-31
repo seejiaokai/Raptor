@@ -1258,3 +1258,61 @@ test('round 6+: the door reads a folder\'s git as the sender does: what the shel
   try { process.env.GIT_DIR = join(other, '.git'); assert.match(door('unit files', { tested: own, files: three }).text ?? '', /tests-send\.mjs" --chat/) } finally { if (was === undefined) delete process.env.GIT_DIR; else process.env.GIT_DIR = was }
   assert.deepEqual(Object.keys(doorway.gitEnv({ GIT_DIR: 'x', GIT_WORK_TREE: 'x', GIT_INDEX_FILE: 'x', GIT_CEILING_DIRECTORIES: 'x', GIT_NAMESPACE: 'x', GIT_OBJECT_DIRECTORY: 'x', GIT_CONFIG_COUNT: '1', GIT_ASKPASS: 'a', GIT_SSH_COMMAND: 's', PATH: 'p' })), ['GIT_CONFIG_COUNT', 'GIT_ASKPASS', 'GIT_SSH_COMMAND', 'PATH'])
 })
+test('round 7: whose code a run tests is asked in the one environment too: git bisect run and rebase --exec hand down a GIT_DIR', t => {
+  const port = checkout(t), was = process.env.GIT_DIR; fs.mkdirSync(join(port, 'src'), { recursive: true }); fs.writeFileSync(join(port, 'src/a.test.ts'), '')
+  const want = doorway.unitTarget({ root: port, files: [join(port, 'src/a.test.ts')] }); assert.ok(want)
+  try { process.env.GIT_DIR = join(resolve(port, '..'), '.git'); assert.deepEqual(doorway.unitTarget({ root: port, files: [join(port, 'src/a.test.ts')] }), want) } finally { if (was === undefined) delete process.env.GIT_DIR; else process.env.GIT_DIR = was }
+})
+test('round 7: one file in two spellings of its capitals is one file where the disk says so', () => {
+  const two = ['src/engine/keys.test.ts:12', './src/engine/Keys.test.ts:21'], names = doorway.wholeNames(two)
+  assert.deepEqual(names, process.platform === 'win32' ? two.slice(0, 1) : two)
+  assert.equal(doorway.wholeNames(['src/engine/keys.test.ts', 'src/engine/elogwho.test.ts']).length, 2)
+})
+test('N10: Git unavailable means an exclusive local group', async t => {
+  const root = checkout(t), { lock } = pcWorld(t)
+  const project = units(three, { config: { root } })
+  const files = three.map(f => join(root, f))
+  assert.ok(doorway.unitTarget({ root, files }))
+  const keys = Object.keys(process.env).filter(k => /^path$/i.test(k))
+  const saved = keys.map(k => process.env[k])
+  let done
+  try {
+    const empty = folder(t)
+    for (const k of keys) process.env[k] = empty
+    assert.equal(doorway.unitTarget({ root, files }), null)
+    assert.deepEqual(door('unit files', { tested: root, files: three }),
+      { run: true, why: 'copy' })
+    done = await setupUnits(project, createPC({ ...quiet }))
+    assert.match(fs.readFileSync(join(lock, 'owner.txt'), 'utf8'),
+      /^why: no-route$/m)
+  } finally {
+    keys.forEach((k, i) => { process.env[k] = saved[i] })
+    await done?.()
+  }
+  assert.equal(fs.existsSync(lock), false)
+})
+
+test('N5: the booking itself still refuses a group with inherited Git location',
+  async t => {
+    const cwd = checkout(t)
+    const gitDir = join(resolve(cwd, '..'), '.git')
+    const result = await ask(t, three, {
+      cwd, env: { GIT_DIR: gitDir }
+    })
+    assert.match(result.text, /tests-send\.mjs" --chat/)
+    assert.equal(result.refused.way, 'send')
+    assert.equal(result.light, 0)
+  })
+
+test('N5: a host shortcut is printed as the real checkout', t => {
+  const host = hostOf(t), short = join(folder(t), 'host-shortcut')
+  fs.symlinkSync(host, short, 'junction')
+  try {
+    const cwd = copyOf(t, { host: short })
+    const result = door('unit files', { tested: cwd, files: three })
+    assert.equal(result.run, false)
+    const text = result.text.replaceAll('\\', '/')
+    assert.ok(text.includes(fs.realpathSync.native(host).replaceAll('\\', '/')))
+    assert.ok(!text.includes(short.replaceAll('\\', '/')))
+  } finally { fs.rmSync(short) }
+})

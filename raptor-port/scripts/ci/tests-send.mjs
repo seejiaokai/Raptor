@@ -21,14 +21,14 @@
       Never 1: node and cd give 1 for a wrong folder, which would pass for "fails before the fix". */
 import { spawnSync } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { copyFileSync, existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync } from 'node:fs'
+import { copyFileSync, existsSync, lstatSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseArgs } from 'node:util'
 import { BUSY_SENDS, CHAT_SENDS, MAX_SENDS, PRIVATE_FILES, TEST_FILE, chatNumber, judge, messageOf, minutesFor, readTimes, toGitHub, tooWide } from './tests-form.mjs'
 import { notesOnly } from './checks-passed.mjs'
-import { folderOf, gitEnv, note, realPlace, recordRoot, say } from '../pc-door.mjs'
+import { folderOf, gitAnswer, gitEnv, note, realPlace, recordRoot, safePlace, say } from '../pc-door.mjs'
 
 const HERE = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 const JOB = '.github/workflows/tests-send.yml'
@@ -71,59 +71,199 @@ export function readCommand(argv) {
   return { chat: chatNumber(v.chat[0]), files, dry: !!v['dry-run'], ...copy.length && { from: { copy: resolve(copy[0]), commit: commit[0] } } }
 }
 
+const same = (a, b) => process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b
+const slashed = p => p.replaceAll('\\', '/')
+const SENDER = 'raptor-port/scripts/ci/tests-send.mjs', NUMBER = '<the 40-character number of the commit it was made from>'
+/* WHICH FOLDER IT REALLY IS (round 7). A place on the disk can come to hold another folder: a copy swapped for another, or made again. So what is
+   remembered is the folder itself, by the disk's own number for it, with its git, and the function given back throws where any of that is another
+   by then. A folder's time is left out: every file saved in it moves that. `copy`: its own settings are watched too. The function asks about
+   everything, or, once the snapshot is made, about the 'repository' alone. */
+function watchFolder(top, home, gitDir, copy = false) {
+  const repository = [...new Set([top, join(top, '.git'), home, gitDir])]
+  const source = [join(top, 'raptor-port'), join(top, 'raptor-port', 'src')]
+  // Other worktrees and Git's own filters write the host's shared config.
+  // Only the separate copy's config establishes whose copy it is.
+  if (copy) source.push(join(home, 'config'))
+
+  function read(paths) {
+    return paths.map(p => {
+      const s = statSync(p, { bigint: true, throwIfNoEntry: false })
+      if (!s) return null
+      if (!s.ino) throw Error(`cannot identify this folder on disk: ${p}`)
+      const real = realpathSync.native(p)
+      // The worktree pointer and local config are files. A rewrite
+      // in place can change their meaning without changing their number.
+      return [real, String(s.dev), String(s.ino),
+        ...s.isFile() ? [String(s.size), String(s.mtimeNs)] : []]
+    })
+  }
+
+  const repoBefore = JSON.stringify(read(repository))
+  const sourceBefore = JSON.stringify(read(source))
+  return (scope = 'all') => {
+    try {
+      if (JSON.stringify(read(repository)) === repoBefore &&
+          (scope === 'repository' ||
+           JSON.stringify(read(source)) === sourceBefore)) return
+    } catch { /* no longer possible to establish the same identity */ }
+    throw Error(`the folder or its git changed while it was read: ${top}. Send again`)
+  }
+}
+
+/* The nearest project folder at or above this one. */
+function projectAbove(at) {
+  for (;;) {
+    const src = statSync(join(at, 'raptor-port', 'src'),
+      { throwIfNoEntry: false })
+    if (src?.isDirectory()) return at
+    const up = dirname(at)
+    if (up === at) return null
+    at = up
+  }
+}
+
+/* What to add to the line, by the folder's real place; words alone where a shell would read its name as something else. */
+function correction(at, commit) {
+  return safePlace(at)
+    ? `--copy "${slashed(at)}" --commit ${commit || NUMBER}`
+    : `the copy at ${at}, with commit ${commit || NUMBER}. ` +
+      'Its name needs quoting for your shell. Ask your chat for the line'
+}
+
 /** WHERE A SEND WAS TYPED (D4854). A helper stands in a copy of the project; left without --copy, a send tests its chat's code and tells the helper that
  *  its own passed. So the nearest project folder at or above the shell's is asked for its git: another one than this checkout's, or none, is a copy, and
  *  must be the one named. What to say, or null. Another worktree of this git goes through: a chat's background shell starts in the folder the chat was
  *  opened in. Not seen: a helper whose shell stands in its chat's folder, as a Claude helper's does at the start of every command; the last line of a send says whose code it was. */
-export const typedIn = (run, cwd, from) => { const w = whose(run, cwd, from); if (!w.no) SETTLED.set(run, { from, w }); return w.no ?? null }
+export function typedIn(run, cwd, from, accept) {
+  const p = whose(run, cwd, from)
+  if (p.no) return p.no
+  accept?.(p)
+  return null
+}
 
-const same = (a, b) => process.platform === 'win32' ? a.toLowerCase() === b.toLowerCase() : a === b
-const slashed = p => p.replaceAll('\\', '/')
-const SENDER = 'raptor-port/scripts/ci/tests-send.mjs', NUMBER = '<the 40-character number of the commit it was made from>'
-/* What the first question settled for a send, by the send's own runner (`main` makes one a send): its snapshot takes it and asks nothing again. */
-const SETTLED = new WeakMap()
 /** WHOSE FOLDER (D4854; round 6) — THE ONE PLACE. Three folders are in play: the sender's own checkout, the project folder the command was
  *  typed in (the nearest at or above `cwd` that holds raptor-port/src; none, or `cwd` null: not asked), and the copy named by --copy. Each is
  *  read once, by `folderOf` (pc-door.mjs), in one environment, and judged here in this order. Nothing else in this file asks git whose a
  *  folder is: the snapshot is handed the answer, and the ways back and the last line follow from it.
- *  { env, own, copy } to go on; { no: the words } to refuse (a wrong command); it throws where git cannot say whose the sender's own folder
+ *  { env, own, copy, port: the raptor-port to be tested, check(): throws where a folder is another by now } to go on; { no: the words } to refuse (a wrong command); it throws where git cannot say whose the sender's own folder
  *  is or does not answer at all: then nobody knows, and no line is given.
  *  A COPY is a project folder that is not a checkout of the sender's own git: another git's, or none that git will read as that folder's own.
  *  Its settings never make a folder a copy; they only say whose copy it is. */
 export function whose(run, cwd, from) {
-  const env = gitEnv(), of = folder => folderOf(folder, run, env), own = of(null)
-  if (!own.top) throw Error('git cannot say whose checkout this is' + (own.why ? `: ${own.why}` : ''))
-  const itsOwn = f => !!f.top && same(f.top, f.at), ours = f => itsOwn(f) && same(f.home, own.home)
-  const line = (f, commit) => `--copy "${slashed(f.at)}" --commit ${commit || NUMBER}`
+  const env = gitEnv()
+  const own = folderOf(null, run, env, watchFolder)
+  const of = folder => folderOf(folder, run, env,
+    (top, home, gitDir) =>
+      watchFolder(top, home, gitDir, !same(home, own.home)))
+  if (!own.top) throw Error('git cannot say whose checkout this is' +
+    (own.why ? `: ${own.why}` : ''))
+
+  const itsOwn = f => !!f?.top && !!f.at && same(f.top, f.at)
+  const ours = f => itsOwn(f) && same(f.home, own.home)
+
   /* 1. The sender's own folder: the raptor-port of a checkout, by that checkout's own git (a folder with none, laid inside a checkout, would be
      answered for by the one around it). One that shares no commit with origin/main and names another git's checkout as its chat's is a
      helper's copy: it sends for nobody, whatever it is given, and where that checkout can send, its line is said. Settings alone make no
      copy: typed for a worktree, git writes them where all the chats' worktrees read them. */
-  if (!same(own.inside, 'raptor-port/')) return { no: `this sender stands in a folder that has no git of its own (git names ${slashed(own.top)} for it), so it sends for nobody: a helper's copy is sent by its chat's checkout, with --copy` }
+  if (!same(own.inside, 'raptor-port/'))
+    return { no: `this sender stands in a folder that has no git of its own ` +
+      `(git names ${slashed(own.top)} for it), so it sends for nobody: ` +
+      `a helper's copy is sent by its chat's checkout, with --copy` }
+
   if (own.host && !own.sends()) {
-    const host = of(own.host), can = itsOwn(host) && host.sends()   // a line only for a folder that is a checkout and can send
-    if (!(itsOwn(host) && same(host.home, own.home))) return { no: `this sender stands in a helper's copy, which sends for no folder, its own or another: its chat's checkout sends for it. ` + (can
-      ? `node "${slashed(own.host)}/${SENDER}" with your --chat and --files, and ${line({ at: own.top }, own.commit)}${from ? ', in place of the --copy and --commit typed' : ''}`
-      : `The folder its settings name, ${slashed(own.host)}, is no checkout that can send: ask your chat for the line`) }
+    const host = folderOf(own.host, run, env, watchFolder)
+    if (!ours(host)) {
+      const can = itsOwn(host) && host.sends()
+      const printable = can && safePlace(host.top) && safePlace(own.top)
+      own.check()
+      host.check?.()
+      const help = printable
+        ? `node "${slashed(host.top)}/${SENDER}" with your --chat and ` +
+          `--files, and ${correction(own.top, own.commit)}` +
+          (from ? ', in place of the --copy and --commit typed' : '')
+        : `The copy is ${own.top}. Its settings name ` +
+          `${host.top ?? own.host} as its chat's checkout. ` +
+          'Ask your chat for the line. The checkout must be available ' +
+          'and the folder names quoted for your shell'
+      return { no: `this sender stands in a helper's copy, which sends ` +
+        `for no folder, its own or another: its chat's checkout sends for it. ` +
+        help }
+    }
   }
-  // 2. The folder it was typed in. A copy must be the one named.
-  let at = cwd == null ? null : resolve(cwd)
-  while (at && !existsSync(join(at, 'raptor-port', 'src'))) { const up = dirname(at); at = up === at ? null : up }
-  const typed = at && of(at), copy = from ? of(from.copy) : null
-  if (typed && !ours(typed) && !(copy?.at && same(copy.at, typed.at))) {
-    const add = line(typed, itsOwn(typed) && typed.commit)
-    return { no: from ? `--copy names another folder than the copy it is typed in, so another folder's code would be tested. Put in their place ${add}`
-      : `it is typed in a helper's copy that it does not name, so your chat's code would be tested, not the copy's. Add ${add}` }
+
+  // 2. The folder it was typed in, from both ends of a shortcut (round 7). A copy must be the one named.
+  let typed
+  if (cwd != null) {
+    const real = realPlace(cwd)
+    if (!real) throw Error('cannot find the real folder the command was typed in')
+
+    // A shortcut may lead into a copy or out of one. For the spelling,
+    // climb from the parent of its first shortcut, before following it.
+    const written = resolve(cwd)
+    let outside = written
+    for (let p = written; dirname(p) !== p; p = dirname(p)) {
+      if (lstatSync(p).isSymbolicLink()) outside = dirname(p)
+    }
+
+    const roots = new Set([projectAbove(real), projectAbove(outside)])
+    for (const root of roots) {
+      if (!root) continue
+      const f = of(root)
+      if (!f.at) throw Error('the folder the command was typed in has moved')
+      if (ours(f)) continue
+      if (typed && !same(typed.at, f.at))
+        return { no: `the shortcut crosses two different copies, ` +
+          `${typed.at} and ${f.at}. Start in the intended copy directly` }
+      typed = f
+    }
   }
+  const named = from && realPlace(from.copy)
+  const copy = from
+    ? named && typed?.at && same(named, typed.at)
+      ? typed : of(from.copy)
+    : null
+
+  if (typed && !ours(typed) &&
+      !(copy?.at && same(copy.at, typed.at))) {
+    typed.check?.()
+    const add = correction(typed.at, itsOwn(typed) && typed.commit)
+    return { no: from
+      ? `--copy names another folder than the copy it is typed in, ` +
+        `so another folder's code would be tested. Put in their place ${add}`
+      : `it is typed in a helper's copy that it does not name, ` +
+        `so your chat's code would be tested, not the copy's. Add ${add}` }
+  }
+
   // 3. The copy named. It says itself whose it is and what it was made from, and is no checkout of this git.
   if (from) {
     const recipe = 'make the copy by the recipe in raptor-port/docs/codex-guide.md'
-    if (!copy.at || !existsSync(join(copy.at, 'raptor-port', 'src'))) return { no: `${from.copy} is no copy of the project: it has no raptor-port folder with the app in it` }
-    if (!itsOwn(copy)) return { no: `${from.copy} has no git of its own${copy.why ? ` that git will read here (${copy.why})` : ''}, so it cannot say what it leaves out: ${recipe}` }
-    if (same(copy.home, own.home)) return { no: `${from.copy} is a checkout of this sender's own git, not a helper's copy: its own sender sends it, with no --copy` }
-    if (!same(realPlace(copy.host) ?? '', own.top) || copy.commit !== from.commit) return { no: `${from.copy} does not say that it is this checkout's copy of ${from.commit.slice(0, 10)} (its git settings raptor.host and raptor.commit): ${recipe}` }
+    if (!copy.at || !existsSync(join(copy.at, 'raptor-port', 'src')))
+      return { no: `${from.copy} is no copy of the project: ` +
+        'it has no raptor-port folder with the app in it' }
+    if (!itsOwn(copy))
+      return { no: `${from.copy} has no git of its own` +
+        (copy.why ? ` that git will read here (${copy.why})` : '') +
+        `, so it cannot say what it leaves out: ${recipe}` }
+    if (ours(copy))
+      return { no: `${from.copy} is a checkout of this sender's own git, ` +
+        `not a helper's copy: its own sender sends it, with no --copy` }
+    if (!copy.host || !same(realPlace(copy.host) ?? '', own.top) ||
+        copy.commit !== from.commit)
+      return { no: `${from.copy} does not say that it is this checkout's ` +
+        `copy of ${from.commit.slice(0, 10)} ` +
+        `(its git settings raptor.host and raptor.commit): ${recipe}` }
   }
-  return { env, own, copy }
+
+  function check() {
+    own.check()
+    copy?.check()
+  }
+  check()
+
+  return {
+    env, own, copy, check,
+    port: join(copy?.top ?? own.top, 'raptor-port')
+  }
 }
 
 /* What every snapshot ends with: the asked files are in it, no other would run beside them, and one neutral commit on `base`. */
@@ -233,7 +373,7 @@ function hiddenPaths(run, whose, names) {
   const dumb = why => { throw Error('git cannot say what is left out here: ' + why) }
   // a list nobody can read hides nothing, and git may not say so
   const set = ask('config', '--type=path', '--get', 'core.excludesFile'), own = ask('rev-parse', '--path-format=absolute', '--git-path', 'info/exclude')
-  if (own.status !== 0 || set.status > 1) dumb('its lists cannot be found')
+  if (own.status !== 0 || ![0, 1].includes(set.status)) dumb('its lists cannot be found')
   for (const [f, must] of [[own.stdout.trim()], set.status ? [join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'git/ignore')] : [set.stdout.trim(), true]]) if (f) {
     const at = resolve(whose.cwd, f)
     try { readFileSync(at) } catch (e) { if (must || !['ENOENT', 'ENOTDIR'].includes(e.code)) dumb(`its list ${at} cannot be read`) }
@@ -248,21 +388,53 @@ function hiddenPaths(run, whose, names) {
 
 /* `settled`: what `whose` gave. Whose folder this is, is not asked here: the copy is the one settled, by its real place, and every git is
    asked in the one environment. */
-function copySnapshot(run, own, files, id, ms, { commit }, { env: ITS, copy: { at: top } }) {
+function copySnapshot(run, own, files, id, ms, place) {
+  const { env: ITS, copy: { top, commit } } = place
   const ask = (args, opts = {}) => run('git', args, { env: ITS, ...opts })
   // the copy's own git, by its own settings: this checkout's must not answer for it
-  const its = (...args) => { const r = ask(['-c', 'core.fsmonitor=false', '-c', 'core.longpaths=true', ...args], { cwd: top }); return r.status === 0 ? r.stdout : null }
+  const its = (...args) => {
+    const r = ask(['-c', 'core.fsmonitor=false',
+      '-c', 'core.longpaths=true', ...args], { cwd: top })
+    return r.status === 0 ? r.stdout : null
+  }
+
   // GitHub's branches as they are now, not as this checkout last saw them; a send's own spare branch is gone in minutes
   const heads = ask(['ls-remote', 'origin', 'refs/heads/*'])
+  place.check()
   if (heads.status !== 0) throw Error('GitHub cannot be reached')
-  const tips = heads.stdout.split('\n').map(l => l.trim().split(/\s+/)).filter(([sha, name]) => sha && !name.startsWith('refs/heads/tests/')).map(([sha]) => sha)
-  // nothing is left of it once all they hold is taken away; one not fetched here is passed over
-  const known = ask(['cat-file', '-e', commit + '^{commit}']).status === 0
-  const rest = known && ask(['rev-list', '--ignore-missing', '--max-count=1', '--stdin'], { input: [commit, ...tips.map(t => '^' + t)].join('\n') + '\n' })
-  if (!known || rest.status !== 0 || rest.stdout.trim()) refuse(`${commit.slice(0, 10)} is not on GitHub, as far as this checkout can see: push that commit first, or run it on the PC`)
 
-  const index = join(own, 'index'), gitDir = ask(['rev-parse', '--absolute-git-dir']).stdout.trim(), at = {}
-  const OURS_ENV = { ...ITS, GIT_DIR: gitDir, GIT_WORK_TREE: top, GIT_INDEX_FILE: index }
+  const tips = []
+  for (const line of heads.stdout.split(/\r?\n/).filter(Boolean)) {
+    const m = /^([0-9a-f]{40})\s+(refs\/heads\/\S+)$/.exec(line)
+    if (!m) throw Error('GitHub did not give a complete list of branches')
+    if (!m[2].startsWith('refs/heads/tests/')) tips.push(m[1])
+  }
+
+  const absent = () => refuse(`${commit.slice(0, 10)} is not on GitHub, ` +
+    'as far as this checkout can see: push that commit first, or run it on the PC')
+
+  // A successful batch answer distinguishes a missing object from a
+  // failure of cat-file itself.
+  const obj = ask(['cat-file', '--batch-check=%(objectname) %(objecttype)'],
+    { input: commit + '\n' })
+  if (obj.status !== 0) throw Error('git could not check the copy’s commit')
+  const what = obj.stdout.trim()
+  if (what === `${commit} missing` ||
+      ['tree', 'tag', 'blob'].some(t => what === `${commit} ${t}`)) absent()
+  if (what !== `${commit} commit`)
+    throw Error('git gave no clear answer about the copy’s commit')
+
+  // nothing is left of it once all they hold is taken away; one not fetched here is passed over
+  const rest = ask(['rev-list', '--ignore-missing', '--max-count=1', '--stdin'],
+    { input: [commit, ...tips.map(t => '^' + t)].join('\n') + '\n' })
+  if (rest.status !== 0) throw Error('git could not check the public history')
+  if (rest.stdout.trim() === commit) absent()
+  if (rest.stdout.trim()) throw Error('git gave an incomplete history answer')
+
+  const index = join(own, 'index'), at = {}
+  const OURS_ENV = { ...ITS, GIT_DIR: place.own.gitDir,
+    GIT_WORK_TREE: top, GIT_INDEX_FILE: index }
+
   const git = (args, opts = {}) => {
     // this checkout's own ways of saving time must not reach another folder's files, nor its list of what it leaves out
     const quiet = ['core.splitIndex', 'core.sparseCheckout', 'core.fsmonitor', 'core.untrackedCache'].flatMap(k => ['-c', k + '=false'])
@@ -289,8 +461,7 @@ function copySnapshot(run, own, files, id, ms, { commit }, { env: ITS, copy: { a
   const went = pairs(git([...difference, '-z', '--name-status'])), goes = went.filter(([how]) => how !== 'D').map(([, p]) => p)
   // the one look: of what the tree holds, and of every path given to the add (one that is a folder now took in files nobody judged)
   ownNow(top, [...new Set([...code, ...goes])], goes, paths => list(git(['ls-files', '-m', '-z', '--', ...paths])))
-  const unjudged = goes.filter(p => where.get(p) !== 'sent')
-  if (unjudged.length) throw Error(`came into the copy while it was read, and nobody has judged it: ${some(unjudged)}. Send again`)
+  judged(went.map(([, p]) => p), new Set(code))
   const sent = seal(git, at, tree, commit, files, id, ms)
   return { commit: sent, top, branch: 'a copy of ' + commit.slice(0, 10), left: fresh.filter(p => where.get(p) === 'stays'),
     changed: went.map(p => p.join(' ')), patch: git([...difference, '-p']) }
@@ -299,64 +470,157 @@ function copySnapshot(run, own, files, id, ms, { commit }, { env: ITS, copy: { a
 /* The commit to send. `own` is this send's folder, `run` a spawnSync in the checkout. Refuses by throwing Wrong. Whose folder it is, is
    settled by `whose`: by the first question, where that was asked for this send, else here and in the same way. */
 export function snapshot(run, own, files, id, ms, from) {
-  const first = SETTLED.get(run); SETTLED.delete(run)
-  const settled = first && first.from === from ? first.w : whose(run, null, from)
-  if (settled.no) refuse(settled.no)
-  if (from) return copySnapshot(run, own, files, id, ms, from, settled)
-  const index = join(own, 'index'), ITS = settled.env, top = settled.own.top, at = { cwd: top }
+  const place = whose(run, null, from)
+  if (place.no) refuse(place.no)
+  return take(run, own, files, id, ms, place)
+}
+
+/* A send's snapshot, by the one answer its first question gave (`main` hands it on). Each program of it must really answer: silence is NO RESULT,
+   never a wrong command. Its folders are looked at again when it ends, however it ends. */
+function take(run, own, files, id, ms, place) {
+  place.check()
+  const local = (cmd, args, opts = {}) => gitAnswer(run(cmd, args, {
+    cwd: place.own.top, env: place.env, ...opts
+  }))
+
+  try {
+    const build = place.copy ? copySnapshot : checkoutSnapshot
+    return build(local, own, files, id, ms, place)
+  } finally {
+    // A replacement also invalidates a refusal about the replacement's files.
+    place.check()
+  }
+}
+
+/* Every file that goes was chosen by its name: git reads a chosen name that is a folder by then as all that lies in it (round 7). */
+function judged(paths, allowed) {
+  const extra = paths.filter(p => !allowed.has(p))
+  if (extra.length) throw Error(
+    `came in while the folder was read, and nobody has judged it: ` +
+    `${some(extra)}. Send again`)
+}
+
+function checkoutSnapshot(run, own, files, id, ms, place) {
+  const index = join(own, 'index')
+  const { env: ITS, own: host } = place
+  const top = host.top, at = { cwd: top }
   const git = (args, opts = {}) => {
     // a split index, if one is on, would keep its other half in the real .git
-    const r = run('git', ['-c', 'core.splitIndex=false', ...args], { ...opts, env: { ...ITS, GIT_INDEX_FILE: index, ...opts.env } })
-    if (r.status !== 0) throw Error(`git ${args.find(a => !/^-c$|=/.test(a))} failed: ${(r.stderr || '').trim().split('\n').at(-1)}`)
+    const r = run('git', ['-c', 'core.splitIndex=false', ...args], {
+      ...opts, env: { ...ITS, GIT_INDEX_FILE: index, ...opts.env }
+    })
+    if (r.status !== 0) throw Error(
+      `git ${args.find(a => !/^-c$|=/.test(a))} failed: ${(r.stderr || '').trim().split('\n').at(-1)}`)
     return r.stdout
   }
-  const real = args => run('git', args, { env: ITS }).stdout.trim()
-  copyFileSync(real(['rev-parse', '--path-format=absolute', '--git-path', 'index']), index)
+  const real = args => {
+    const r = run('git', args, { env: ITS })
+    if (r.status !== 0) throw Error(`git ${args[0]} failed`)
+    return r.stdout.trim()
+  }
+
+  copyFileSync(real(['rev-parse', '--path-format=absolute',
+    '--git-path', 'index']), index)
+
   // looked for before the add, which would hide them
-  if (git(['ls-files', '-u', '-z'], at)) refuse('a merge here still has conflicts: settle them first')
+  if (git(['ls-files', '-u', '-z'], at))
+    refuse('a merge here still has conflicts: settle them first')
+
+  // both lists of what may go are made before the first add: what git already follows, and new code
+  const allowed = new Set(list(git(['ls-files', '--cached', '-z'], at)))
+  const fresh = list(git(['ls-files', '-z', '--others',
+    '--exclude-standard', '--', ':/'], at))
+  const code = fresh.filter(p => CODE.test(p))
+  const left = fresh.filter(p => !CODE.test(p) && !pictured(p))
+  for (const p of code) allowed.add(p)
+
   // --sparse: without it a file kept out of this checkout but written again goes in with its old text
   git(['add', '-u', '--sparse', '--', ':/'], at)
+
   for (const entry of list(git(['ls-files', '-v', '-z'], at))) {
     const tag = entry[0], path = entry.slice(2)
-    if (/[a-z]/.test(tag)) refuse(`${path} is marked assume-unchanged, so git hides its edits: clear the mark first`)
-    if (tag === 'S' && lstatSync(join(top, path), { throwIfNoEntry: false })) refuse(`${path} is marked to be skipped but is there: clear the mark first`)
+    if (/[a-z]/.test(tag))
+      refuse(`${path} is marked assume-unchanged, so git hides its edits: clear the mark first`)
+    if (tag === 'S' && lstatSync(join(top, path), { throwIfNoEntry: false }))
+      refuse(`${path} is marked to be skipped but is there: clear the mark first`)
   }
-  const fresh = list(git(['ls-files', '-z', '--others', '--exclude-standard', '--', ':/'], at))
-  const code = fresh.filter(f => CODE.test(f)), left = fresh.filter(f => !CODE.test(f) && !pictured(f))
-  if (code.length) git(['add', '--sparse', '--pathspec-from-file=-', '--pathspec-file-nul'], { ...at, input: code.map(f => ':(literal)' + f).join('\0') })
-  const base = run('git', ['merge-base', 'HEAD', 'refs/remotes/origin/main'], { env: ITS })
-  if (base.status !== 0) refuse('no commit shared with origin/main: git fetch origin first (a helper\'s copy has none: its chat\'s checkout sends for it, with --copy)')
+
+  if (code.length) git(['add', '--sparse', '--pathspec-from-file=-',
+    '--pathspec-file-nul'], {
+    ...at, input: code.map(p => ':(top,literal)' + p).join('\0')
+  })
+
+  const base = host.base()
+  if (!base) refuse('no commit shared with origin/main: git fetch origin first ' +
+    '(a helper\'s copy has none: its chat\'s checkout sends for it, with --copy)')
+
   // in the copied index alone; a folder missing on either side is added or dropped, and one kept out of the checkout stays out
-  git(['reset', '-q', '--no-refresh', base.stdout.trim(), '--', ...PICTURES.map(p => ':(top,literal)' + p)], at)
-  const tree = git(['write-tree'], at).trim(), notIn = of => list(git(['diff-tree', '-r', '-z', '--name-only', '--no-renames', '--diff-filter=d', of, tree], at))
+  git(['reset', '-q', '--no-refresh', base, '--',
+    ...PICTURES.map(p => ':(top,literal)' + p)], at)
+
+  const tree = git(['write-tree'], at).trim()
+  const notIn = of => list(git(['diff-tree', '-r', '-z', '--name-only',
+    '--no-renames', '--diff-filter=d', of, tree], at))
+
+  const read = notIn('HEAD').filter(p => !pictured(p))
+  const goes = [...new Set([...notIn(base), ...read])]
+
   /* the one look. Links: every path that is not the public commit's, saved long ago or just now (git takes a folder behind a link for this
      folder's own once it is added). A second name, and the text: every path not saved in a commit yet, which is what this send read. */
-  ownNow(top, notIn(base.stdout.trim()), notIn('HEAD').filter(p => !pictured(p)), paths => list(git(['-c', 'core.fsmonitor=false', 'ls-files', '-m', '-z', '--', ...paths], at)))
-  const commit = seal(git, at, tree, base.stdout.trim(), files, id, ms)
-  const unsaved = pairs(git(['diff-tree', '-r', '-z', '--name-status', '--no-renames', 'HEAD', tree], at))
-  return { commit, left, top, unsaved: unsaved.filter(([, p]) => !pictured(p)).map(p => p.join(' ')), branch: real(['branch', '--show-current']) || 'no branch' }
+  ownNow(top, [...new Set([...code, ...goes])], read,
+    paths => list(git(['-c', 'core.fsmonitor=false',
+      'ls-files', '-m', '-z', '--', ...paths], at)))
+
+  judged(goes, allowed)
+
+  const commit = seal(git, at, tree, base, files, id, ms)
+  const unsaved = pairs(git(['diff-tree', '-r', '-z',
+    '--name-status', '--no-renames', 'HEAD', tree], at))
+
+  return {
+    commit, left, top,
+    unsaved: unsaved.filter(([, p]) => !pictured(p)).map(p => p.join(' ')),
+    branch: real(['branch', '--show-current']) || 'no branch'
+  }
 }
 
 const mine = () => process.env.CLAUDE_CODE_HOST_SESSION_ID || process.env.CLAUDE_CODE_SESSION_ID || 'unknown'
-const defaults = { typedIn, now: Date.now, log: console.log, note: line => note(recordRoot(), { ...line, session: mine() }), sleep: ms => new Promise(r => setTimeout(r, ms)), snapshot, times: readTimes,
+const defaults = { typedIn, now: Date.now, log: console.log, note: line => note(recordRoot(), { ...line, session: mine() }), sleep: ms => new Promise(r => setTimeout(r, ms)), snapshot: take, remove: rmSync, times: readTimes,
   run: (cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: HERE, encoding: 'utf8', windowsHide: true, timeout: 180_000, maxBuffer: 1 << 28, ...opts }) }
 /** Every program of a send is started through this: git's ways of telling this PC another history (replace refs, a grafts file) are not
  *  believed, since a push sends the true one. */
 export const trueRun = run => (cmd, args, opts = {}) => run(cmd, args, { ...opts, env: { ...(opts.env ?? gitEnv()), GIT_NO_REPLACE_OBJECTS: '1', GIT_GRAFT_FILE: join(tmpdir(), 'raptor-no-grafts') } })
 
 /* Everything after the command line is read. Gives the verdict; what must be undone goes on `after`. */
-async function send({ chat, files, dry, from }, { run, log, sleep, now, snapshot, times }, own, after) {
+async function send({ chat, files, dry, from }, { run, log, sleep, now, snapshot, times }, own, after, place) {
   const none = tally => ({ word: 'NO RESULT', tally })
   const minutes = minutesFor(files, times())
   if (files.includes(PRIVATE_FILES)) refuse(`${PRIVATE_FILES} reads git's own list of files, and GitHub's is not this PC's: run it on this PC, and send the others without it`)
   if (tooWide(files, minutes)) refuse(`about ${Math.round(minutes)} minutes on one machine: ${files.length > 1 ? 'split it in two' : 'more than it is given'}`)
   const id = sendId(chat, now())
-  const { commit, left, unsaved, top, branch, changed, patch } = snapshot(run, own, files, id, now(), from)
+  const { commit, left, unsaved, top, branch, changed, patch } =
+    snapshot(run, own, files, id, now(), place)
+
+  if (place) {
+    const original = run
+    run = (cmd, args, opts = {}) => {
+      // After capture the source may be edited or moved. Only the
+      // repository executing this operation still has to be the same.
+      place.own.check('repository')
+      return original(cmd, args, { ...opts, cwd: place.own.top })
+    }
+  }
   // it ends in its own commit's number: work put on it later has another, and is never taken for this tool's
   const ref = 'refs/heads/tests/' + id.slice(0, -8) + commit
   after.whose = `Whose code: ${top.replaceAll('\\', '/')} (${branch}).`
   log(`SNAPSHOT TAKEN: you may edit now. ${files.length} test files from ${top} (${branch}).`)
-  if (from) log(changed.length ? `${dry ? 'A send would put public' : 'This goes public with this send'}, beside the commit it was made from:\n  ${changed.join('\n  ')}\n` + (patch.length > PRINTED ? `(${patch.split('\n').length} lines: git -C "${join(HERE, '..').replaceAll('\\', '/').replace(/\/$/, '')}" show ${commit})` : patch.trimEnd()) : 'The copy\'s code is the public commit\'s own.')
+  const host = place?.own.top ?? dirname(HERE)
+  const show = safePlace(host)
+    ? `git -C "${slashed(host)}" show ${commit}`
+    : `ask your chat to show commit ${commit} in its checkout`
+  if (from) log(changed.length ? `${dry ? 'A send would put public' : 'This goes public with this send'}, beside the commit it was made from:\n  ${changed.join('\n  ')}\n` + (patch.length > PRINTED
+    ? `(${patch.split('\n').length} lines: ${show})`
+    : patch.trimEnd()) : 'The copy\'s code is the public commit\'s own.')
   else log(unsaved.length ? 'Unsaved work sent too:\n  ' + unsaved.join('\n  ') : 'No unsaved work.')
   const leftOut = left.length ? (from ? 'New files LEFT OUT (only code goes from a copy):' : 'New files LEFT OUT (git add one to send it):') + '\n  ' + left.join('\n  ') : ''
   if (leftOut) log(leftOut)
@@ -454,23 +718,41 @@ export async function main(argv, deps = {}) {
   d.run = trueRun(d.run)
   /* `tested`: the raptor-port whose code this send is for, known only once the first question has let it through. The ways back are
      printed from it and from nothing typed: unsettled, or refused for its folder, a send gives no line that would run one. */
-  let own, v, command, tested
+  let own, v, command, tested, place
   const began = d.now()
   try {
     command = readCommand(argv)
-    const elsewhere = d.typedIn(d.run, process.cwd(), command.from)
+    const elsewhere = d.typedIn(d.run, process.cwd(), command.from,
+      p => { place = p })
     if (elsewhere) refuse(elsewhere)
-    tested = command.from ? join(command.from.copy, 'raptor-port') : HERE
+
+    if (place) {
+      tested = place.port
+    } else if (deps.typedIn && deps.snapshot) {
+      // The existing simulated world supplies both halves of the send.
+      // Neither real half may consume a missing decision.
+      tested = command.from ? join(command.from.copy, 'raptor-port') : HERE
+    } else {
+      throw Error('the sender could not establish whose folder this is')
+    }
+
     own = mkdtempSync(join(tmpdir(), 'raptor-tests-send-'))
-    v = await send(command, d, own, after)
+    v = await send(command, d, own, after, place)
   } catch (e) { v = e instanceof Wrong ? { word: 'WRONG COMMAND', tally: e.message + '. Nothing sent.' } : { word: 'NO RESULT', tally: String(e?.message ?? e) } }
   // nothing from here on may take the answer, the record or whose code it was
   const tidy = undo => { try { undo() } catch (e) { d.log('Tidying up: ' + (e?.message ?? e)) } }
   for (const undo of after.reverse()) tidy(undo)
   if (typeof v.tally === 'function') v.tally = v.tally(after.left)
-  if (own) tidy(() => rmSync(join(own, 'index'), { recursive: true, force: true }))   // about 19 MB
+  if (own) tidy(() => d.remove(join(own, 'index'),
+    { recursive: true, force: true }))
   if (own && v.word === 'FAILED') d.log('The report is kept in ' + own)
-  else if (own) tidy(() => rmSync(own, { recursive: true, force: true }))
+  else if (own) tidy(() => d.remove(own, { recursive: true, force: true }))
+
+  // The snapshot may be valid even though the folder has since gone.
+  // In that case retain its verdict but offer no local command.
+  if (tested && place) {
+    try { place.check() } catch { tested = undefined }
+  }
   // never "one at a time" alone: a slow file would only be sent back here
   if (v.word === 'NO RESULT' && !command?.dry) d.log('Neither a pass nor a failed test: send again.' + (tested ? ' Or run it on this PC, one file at a time, each so:\n' + say.oneHere(command.files[0], tested) : ''))
   else if (v.word === 'WRONG COMMAND' && command?.from && tested) d.log('Where GitHub cannot be given this version, run it from the copy, one file at a time, each so:\n' + say.oneHere(command.files[0], tested))

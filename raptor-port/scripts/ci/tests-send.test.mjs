@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -840,4 +840,493 @@ test('round 6+: a refusal for the folder gives no way back, whichever folder was
     const w = world(); w.deps.typedIn = () => words; assert.equal(await w.go('--copy', 'D:/c', '--commit', 'a'.repeat(40)), 2); assert.doesNotMatch(w.said.join('\n'), /npx vitest/, words); assert.deepEqual(w.did(/snapshot/), [])
   }
   const files = world({ refuse: Object.assign(Error('x'), { wrong: 'package.json is not the commit\'s own' }) }); await files.go('--copy', 'D:/c', '--commit', 'a'.repeat(40)); assert.match(files.said.join('\n'), /npx vitest run/)
+})
+// ---- round 7's cases ([SMALL-TESTS-TO-GITHUB], D4871), each shown failing before the build, but for the one that says it holds ----
+const SHELLED = /--copy "[^"]*[$`]/                                   // both shells fill these in, inside "…"
+/* A second recipe copy beside copied()'s own. */
+function second(r, name, host = r.dir) {
+  const at = join(r.base, name), tool = (...a) => assert.equal(spawnSync('git', a, { cwd: at, encoding: 'utf8' }).status, 0, a.join(' ')); mkdirSync(at)
+  for (const p of readdirSync(r.copy)) if (p !== '.git') cpSync(join(r.copy, p), join(at, p), { recursive: true })
+  tool('init', '-q'); tool('add', '-A'); tool('-c', 'user.name=c', '-c', 'user.email=c@c', 'commit', '-qm', 'copy'); tool('config', 'raptor.host', host); tool('config', 'raptor.commit', r.commit); return at
+}
+test('round 7: standing in a shortcut that leads inside a copy is standing in that copy', t => {
+  const r = copied(t), { base, copy, commit, run } = r, b = second(r, 'copy-b'), short = join(base, 'short'); symlinkSync(join(copy, 'raptor-port'), short, 'junction')
+  try {
+    assert.match(typedIn(run, short) ?? 'let through', /does not name/); assert.match(typedIn(run, short, { copy: b, commit }) ?? 'let through', /names another folder/)
+    assert.equal(typedIn(run, short, { copy, commit }), null)
+  } finally { rmSync(short) }
+})
+test('round 7: a copy put in the named one\'s place while GitHub is asked is not sent', t => {
+  const r = copied(t), { base, copy, commit } = r, other = second(r, 'other', join(base, 'another-chat')); writeFileSync(join(other, RP + 'src/gone.ts'), 'ANOTHER CHAT')
+  const run = (cmd, args, o) => { const x = r.run(cmd, args, o); if (args.includes('ls-remote')) { renameSync(copy, join(base, 'aside')); renameSync(other, copy) } return x }
+  assert.throws(() => snapshot(run, r.own_, [A], sendId('9', NOW), NOW, { copy, commit }))
+})
+test('round 7: the way back names the folder that was sent, not a shortcut that leads elsewhere by then', async t => {
+  const r = copied(t), { base, dir, copy, commit } = r, b = second(r, 'copy-b'), link = join(base, 'current'), said = [], was = process.cwd(); let clock = NOW; symlinkSync(copy, link, 'junction')
+  const run = (cmd, args, o) => { if (args.includes('refs/heads/tests/*')) { rmSync(link); symlinkSync(b, link, 'junction'); return { status: 1, stdout: '', stderr: 'no' } } return r.run(cmd, args, o) }
+  try { process.chdir(dir); assert.equal(await main(['--chat', '9', '--files', A, '--copy', link, '--commit', commit], { run, log: x => said.push(x), note() {}, times: () => ({}), now: () => clock, sleep: async ms => { clock += ms } }), 4) } finally { process.chdir(was); rmSync(link) }
+  const all = said.join('\n').replaceAll('\\', '/'); assert.match(all, /npx vitest run/); assert.ok(!all.includes(link.replaceAll('\\', '/')), all); assert.ok(all.includes(copy.replaceAll('\\', '/')))
+})
+test('round 7: no line is given for a folder whose name a shell would read as something else', t => {
+  const r = copied(t), odd = second(r, 'copy$old')
+  for (const said of [typedIn(r.run, odd), typedIn(inFolder(odd), odd)]) { assert.ok(said); assert.doesNotMatch(said, SHELLED) }
+})
+test('round 7: from a chat\'s own folder too, a code file that becomes a folder takes in nothing nobody judged', t => {
+  const r = copied(t), { dir, put } = r, at = join(dir, RP + 'src/new.ts'); put(RP + 'src/new.ts', 'mine')
+  const run = (cmd, args, o) => { if (cmd === 'git' && args.includes('add')) { rmSync(at, { force: true, recursive: true }); mkdirSync(at); writeFileSync(join(at, 'notes.json'), 'PRIVATE'); writeFileSync(join(at, 'in.ts'), 'x') } return r.run(cmd, args, o) }
+  assert.throws(() => snapshot(run, r.own_, [A], sendId('9', NOW), NOW), /src\/new\.ts/)
+})
+test('round 7: git that does not answer the snapshot is no answer, never a wrong command', t => {
+  const r = copied(t), { copy, commit } = r, silent = { status: null, error: Object.assign(Error('ETIMEDOUT'), { code: 'ETIMEDOUT' }), stdout: '', stderr: '' }
+  for (const [word, from] of [['merge-base', undefined], ['cat-file', { copy, commit }], ['rev-list', { copy, commit }]]) {
+    let asked = 0; const run = (cmd, args, o) => args.includes(word) && !(word === 'merge-base' && args.includes('--is-ancestor')) ? (asked++, silent) : r.run(cmd, args, o)
+    assert.throws(() => snapshot(run, r.own_, [A], sendId('9', NOW), NOW, from), e => !(e instanceof Wrong), word); assert.ok(asked, word)
+  }
+})
+test('round 7 (it holds today): what the shell hands down to point git elsewhere reaches no push, no delete, no listing and no gh', () => {
+  const seen = []; withEnv({ GIT_DIR: 'D:/elsewhere/.git', GIT_WORK_TREE: 'D:/elsewhere' }, () => { const run = trueRun((cmd, args, o) => { seen.push(o.env); return { status: 0, stdout: '', stderr: '' } }); run('git', ['push']); run('gh', ['api']) })
+  assert.equal(seen.length, 2); for (const env of seen) { assert.ok(env); assert.equal(env.GIT_DIR, undefined); assert.equal(env.GIT_WORK_TREE, undefined) }
+})
+// ---- the redesign of round 7's cases: its own tests, N1 to N15 ----
+test('N1: a shortcut deep inside a copy still requires that copy', t => {
+  const r = copied(t), b = second(r, 'b')
+  const link = join(r.base, 'deep')
+  symlinkSync(join(r.copy, RP, 'src/ui'), link, 'junction')
+  try {
+    assert.match(typedIn(r.run, link), /does not name/)
+    assert.match(typedIn(r.run, link, { copy: b, commit: r.commit }),
+      /names another folder/)
+    assert.equal(typedIn(r.run, link,
+      { copy: r.copy, commit: r.commit }), null)
+  } finally { rmSync(link) }
+})
+
+test('N2: replacing a copy with identical settings, or rewriting them', t => {
+  for (const replace of [true, false]) {
+    const r = copied(t), { copy, commit } = r
+    const b = second(r, 'same-settings')
+    writeFileSync(join(b, RP + A), 'other work')
+    let changed = false
+    const later = []
+    const run = (cmd, args, opts) => {
+      if (changed) later.push(args.join(' '))
+      const x = r.run(cmd, args, opts)
+      if (!changed && args.includes('ls-remote')) {
+        changed = true
+        if (replace) {
+          renameSync(copy, join(r.base, 'old'))
+          renameSync(b, copy)
+        } else {
+          assert.equal(spawnSync('git',
+            ['config', 'raptor.commit', 'b'.repeat(40)],
+            { cwd: copy }).status, 0)
+        }
+      }
+      return x
+    }
+    assert.throws(() => snapshot(run, r.own_, [A],
+      sendId('9', NOW), NOW, { copy, commit }),
+      e => !(e instanceof Wrong) &&
+        /folder or its git changed/.test(e.message))
+    assert.ok(changed)
+    assert.deepEqual(later, [], 'stop immediately after the branch list')
+  }
+})
+
+test('N12: replacement suppresses the ordinary way back', async t => {
+  const r = copied(t), b = second(r, 'same'), said = []
+  const was = process.cwd()
+  let moved = false, network = 0
+  const run = (cmd, args, opts) => {
+    if (cmd === 'gh' || args.includes('push') ||
+        args.includes('refs/heads/tests/*')) {
+      network++
+      return { status: 1, stdout: '', stderr: 'simulated' }
+    }
+    const x = r.run(cmd, args, opts)
+    if (!moved && args.includes('ls-remote')) {
+      moved = true
+      renameSync(r.copy, join(r.base, 'old'))
+      renameSync(b, r.copy)
+    }
+    return x
+  }
+  try {
+    process.chdir(r.dir)
+    assert.equal(await main(['--chat', '9', '--files', A,
+      '--copy', r.copy, '--commit', r.commit],
+      { run, log: s => said.push(s), times: () => ({}), note() {} }), 4)
+  } finally { process.chdir(was) }
+  assert.ok(moved)
+  assert.equal(network, 0)
+  assert.match(said.at(-1), /^NO RESULT: .*folder or its git changed/)
+  assert.match(said.join('\n'), /Neither a pass nor a failed test/)
+  assert.doesNotMatch(said.join('\n'), /SNAPSHOT TAKEN|npx vitest/)
+})
+
+test('N3: both corrections use actual folders and safe words', t => {
+  const r = copied(t)
+  const alias = join(r.base, 'host-link')
+  symlinkSync(r.dir, alias, 'junction')
+  try {
+    const through = second(r, 'through', alias)
+    const answer = typedIn(inFolder(through), through)
+    assert.ok(answer.includes(r.dir.replaceAll('\\', '/')))
+    assert.ok(!answer.includes(alias.replaceAll('\\', '/')))
+  } finally { rmSync(alias) }
+
+  for (const name of ['copy$old', 'copy`old', 'copy[1]']) {
+    const odd = second(r, name)
+    for (const s of [typedIn(r.run, odd), typedIn(inFolder(odd), odd)]) {
+      assert.ok(s)
+      assert.doesNotMatch(s, /node "|--copy "/)
+      assert.ok(s.replaceAll('\\', '/').includes(odd.replaceAll('\\', '/')))
+    }
+    {
+      const s = typedIn(inFolder(odd), odd)
+      assert.ok(s.replaceAll('\\', '/').includes(r.dir.replaceAll('\\', '/')))
+    }
+  }
+})
+
+test('N4: shared history and shared Git are distinct reasons', t => {
+  const r = repo(t), other = repo(t)
+  r.git('config', 'raptor.host', other.dir)
+  r.git('config', 'raptor.commit', r.git('rev-parse', 'HEAD'))
+
+  // A real checkout with settings pointing at a different Git.
+  assert.equal(typedIn(r.run, r.dir), null)
+  assert.equal(r.snap().top.toLowerCase(), r.dir.toLowerCase())
+
+  const sibling = join(r.base, 'sibling')
+  r.git('worktree', 'add', '-q', '--detach', sibling)
+  r.git('config', 'raptor.host', sibling)
+  r.git('update-ref', '-d', 'refs/remotes/origin/main')
+
+  // Missing main does not turn this worktree into a recipe copy.
+  assert.equal(typedIn(r.run, r.dir), null)
+  assert.throws(() => r.snap(),
+    e => e instanceof Wrong && /git fetch origin/.test(e.message))
+})
+
+test('N6: operational Git failures are not negative history answers', t => {
+  const r = copied(t)
+  for (const [word, from] of [
+    ['merge-base', undefined],
+    ['cat-file', { copy: r.copy, commit: r.commit }],
+    ['rev-list', { copy: r.copy, commit: r.commit }]
+  ]) {
+    for (const failure of [
+      { status: 128, stdout: '', stderr: 'read failed' },
+      { status: 0, stdout: 'cut answer', stderr: '' }
+    ]) {
+      let reached = false
+      const run = (cmd, args, opts) => {
+        if (args.includes(word)) {
+          reached = true
+          return failure
+        }
+        return r.run(cmd, args, opts)
+      }
+      assert.throws(() => snapshot(run, r.own_, [A],
+        sendId('9', NOW), NOW, from),
+        e => !(e instanceof Wrong) && /git/i.test(e.message))
+      assert.ok(reached, word)
+    }
+  }
+})
+
+test('N7: a plain file that was never admitted cannot ride the add', t => {
+  const r = copied(t)
+  for (const [from, put] of [
+    [{ copy: r.copy, commit: r.commit }, r.own],
+    [undefined, r.put]
+  ]) {
+    put(RP + 'src/selected.ts', 'chosen')
+    put('report.md', 'not chosen')
+    let inserted = false
+    const run = (cmd, args, opts) => {
+      if (args.includes('add') && args.includes('--pathspec-from-file=-')) {
+        inserted = true
+        return r.run(cmd, args, {
+          ...opts, input: opts.input + '\0:(top,literal)report.md'
+        })
+      }
+      return r.run(cmd, args, opts)
+    }
+    assert.throws(() => snapshot(run, r.own_, [A],
+      sendId('9', NOW), NOW, from),
+      e => /nobody has judged it.*report\.md/.test(e.message))
+    assert.ok(inserted)
+  }
+})
+
+test('N8: the runner carries no decision between sends', t => {
+  const r = copied(t), from = { copy: r.copy, commit: r.commit }
+  assert.equal(typedIn(r.run, r.dir, from), null)
+  assert.equal(spawnSync('git',
+    ['config', 'raptor.host', join(r.base, 'elsewhere')],
+    { cwd: r.copy }).status, 0)
+
+  assert.throws(() => snapshot(r.run, r.own_, [A],
+    sendId('9', NOW), NOW, from),
+    e => e instanceof Wrong && /does not say/.test(e.message))
+})
+
+test('N8: real exceptions from either removal preserve the answer', async t => {
+  for (const index of [true, false]) {
+    const w = world()
+    let hit = 0
+    w.deps.remove = (p, opts) => {
+      if ((p === join(w.deps.own, 'index')) === index) {
+        hit++
+        throw Error('deliberate removal failure')
+      }
+      rmSync(p, opts)
+    }
+    t.after(() => {
+      if (w.deps.own)
+        rmSync(w.deps.own, { recursive: true, force: true })
+    })
+    assert.equal(await w.go(), 0)
+    assert.equal(hit, 1)
+    assert.match(w.said.join('\n'), /Tidying up: deliberate removal failure/)
+    assert.match(w.said.at(-1), /^PASSED: .*Whose code: D:\/here \(mine\)\.$/)
+    assert.equal(w.noted.length, 1)
+    assert.equal(w.noted[0].verdict, 'PASSED')
+  }
+})
+
+test('N8: listing, push, API and deletion lose inherited Git locations',
+  async () => {
+    const w = world(), seen = [], play = w.deps.run
+    w.deps.run = (cmd, args, opts) => {
+      seen.push({ cmd, args, env: opts.env })
+      return play(cmd, args, opts)
+    }
+    const old = process.env.GIT_DIR
+    try {
+      process.env.GIT_DIR = 'D:/another/.git'
+      assert.equal(await w.go(), 0)
+    } finally {
+      if (old === undefined) delete process.env.GIT_DIR
+      else process.env.GIT_DIR = old
+    }
+    for (const word of ['ls-remote', 'push', 'api', '--delete'])
+      assert.ok(seen.some(x => x.args.includes(word)), word)
+    for (const x of seen) {
+      assert.equal(x.env.GIT_DIR, undefined)
+      assert.equal(x.env.GIT_NO_REPLACE_OBJECTS, '1')
+    }
+  })
+
+test('N9: another worktree changing settings cannot interrupt a send',
+  async t => {
+    for (const timeout of [false, true]) {
+      const r = repo(t), tree = join(r.base, 'tree')
+      r.git('worktree', 'add', '-q', '--detach', tree)
+      const branch = n => r.git('-C', tree, 'checkout', '-q',
+        '--track', '-b', n, 'origin/main')
+      let sent, made = false, tested = false
+      const later = []
+      const w = world({
+        finish: timeout ? Infinity : 3,
+        runs: m => [{ ...m, head_sha: sent }]
+      })
+      const { typedIn: _t, snapshot: _s, ...deps } = w.deps
+      deps.run = (cmd, args, o = {}) => {
+        if (cmd === 'gh' || args.includes('push') ||
+            args.includes('ls-remote')) {
+          later.push([cmd, args.join(' '), o.cwd])
+          if (cmd === 'gh' && /runs\/9\/jobs/.test(args.join(' ')) &&
+              !tested) {
+            tested = true
+            branch('during')
+            if (timeout)
+              renameSync(join(r.dir, RP, 'src'), join(r.base, 'held'))
+          }
+          return w.deps.run(cmd, args, o)
+        }
+        if (args.includes('write-tree') && !made) {
+          made = true
+          branch('making')
+        }
+        const x = r.run(cmd, args, o)
+        if (args.includes('commit-tree')) sent = x.stdout.trim()
+        return x
+      }
+      const was = process.cwd()
+      try {
+        process.chdir(r.dir)
+        assert.equal(await main(['--chat', '9', '--files', `${A} ${B}`],
+          deps), timeout ? 4 : 0, w.said.join('\n'))
+      } finally { process.chdir(was) }
+      assert.ok(made && tested)
+      assert.equal(w.did(DELETE).length, 1)
+      assert.equal(w.did(/^gh run cancel/).length, timeout ? 1 : 0)
+      assert.equal(w.noted[0].left, 'yes')
+      assert.ok(later.length >= 4)
+      for (const [cmd, args, cwd] of later) {
+        assert.ok(cwd, `${cmd} ${args}`)
+        assert.equal(resolve(cwd).toLowerCase(),
+          resolve(r.dir).toLowerCase(), args)
+      }
+    }
+  })
+
+test('N11: identity survives ordinary work and detects replacements', t => {
+  for (const mode of ['late', 'contents', 'git', 'note', 'commit']) {
+    const r = copied(t), b = second(r, 'second')
+    const word = mode === 'late' ? 'write-tree' : 'ls-remote'
+    let did = false
+    const run = (cmd, args, o) => {
+      const x = r.run(cmd, args, o)
+      if (!did && args.includes(word)) {
+        did = true
+        const old = join(r.base, 'old')
+        if (mode === 'late') {
+          renameSync(r.copy, old)
+          renameSync(b, r.copy)
+        } else if (mode === 'contents' || mode === 'git') {
+          mkdirSync(old)
+          for (const p of mode === 'git' ? ['.git'] : readdirSync(b)) {
+            renameSync(join(r.copy, p), join(old, p))
+            renameSync(join(b, p), join(r.copy, p))
+          }
+        } else {
+          r.own('memo.md', 'ordinary note')
+          if (mode === 'commit') {
+            r.git('-C', r.copy, 'add', 'memo.md')
+            r.git('-C', r.copy, '-c', 'user.name=t',
+              '-c', 'user.email=t@t', 'commit', '-qm', 'note')
+          }
+        }
+      }
+      return x
+    }
+    const take = () => snapshot(run, r.own_, [A], sendId('9', NOW),
+      NOW, { copy: r.copy, commit: r.commit })
+    if (mode === 'note' || mode === 'commit') {
+      const s = take()
+      assert.deepEqual(s.changed, [])
+      assert.ok(s.left.includes('memo.md'))
+    } else {
+      assert.throws(take, e => !(e instanceof Wrong) &&
+        /folder or its git changed/.test(e.message), mode)
+    }
+    assert.ok(did, mode)
+  }
+})
+
+test('N11: a worktree pointer is distinct from its Git directory', t => {
+  const r = repo(t), tree = join(r.base, 'tree')
+  r.git('worktree', 'add', '-q', '--detach', tree)
+  const pointer = join(tree, '.git'), raw = inFolder(tree)
+  let changed = false
+  const run = (cmd, args, opts) => {
+    const x = raw(cmd, args, opts)
+    if (!changed && args.includes('write-tree')) {
+      const bytes = readFileSync(pointer)
+      renameSync(pointer, join(r.base, 'old-pointer'))
+      writeFileSync(pointer, bytes)
+      changed = true
+    }
+    return x
+  }
+  assert.throws(() => snapshot(run, r.own, [A], sendId('9', NOW), NOW),
+    e => !(e instanceof Wrong) && /folder or its git changed/.test(e.message))
+  assert.ok(changed)
+})
+
+test('N13: both Git answer checks recognise silence independently', t => {
+  const r = copied(t)
+  r.own(RP + 'src/new.ts', 'new')
+  for (const word of ['--get-regexp', 'core.excludesFile']) {
+    for (const failure of [
+      { status: null, stdout: '', stderr: '' },
+      { status: 0, stdout: '', stderr: '', error: Error('interrupted') }
+    ]) {
+      let asked = false
+      const run = (cmd, args, opts) => {
+        if (args.includes(word)) {
+          asked = true
+          return failure
+        }
+        return r.run(cmd, args, opts)
+      }
+      assert.throws(() => snapshot(run, r.own_, [A], sendId('9', NOW),
+        NOW, { copy: r.copy, commit: r.commit }),
+        e => !(e instanceof Wrong) && /git did not answer/.test(e.message))
+      assert.ok(asked, word)
+    }
+  }
+})
+
+test('N14: a shortcut out of a copy retains its original ancestry', t => {
+  const r = copied(t), b = second(r, 'b')
+  const link = join(r.copy, 'probe')
+  for (const target of [r.base, r.dir, b]) {
+    symlinkSync(target, link, 'junction')
+    try {
+      assert.ok(typedIn(r.run, link), target)
+      assert.ok(typedIn(r.run, link, { copy: b, commit: r.commit }), target)
+      if (target === b)
+        assert.match(typedIn(r.run, link,
+          { copy: r.copy, commit: r.commit }), /two different copies/)
+    } finally { rmSync(link) }
+  }
+})
+
+test('N14: an unsafe host is named without a command', t => {
+  const r = copied(t), host = join(r.base, 'host$old')
+  renameSync(r.dir, host)
+  assert.equal(spawnSync('git', ['config', 'raptor.host', host],
+    { cwd: r.copy }).status, 0)
+  const s = typedIn(inFolder(r.copy), r.copy)
+  assert.doesNotMatch(s, /node "|--copy "/)
+  for (const p of [host, r.copy])
+    assert.ok(s.replaceAll('\\', '/').includes(p.replaceAll('\\', '/')))
+})
+
+test('N15: the checkout checks the chosen name before its children', t => {
+  const r = repo(t), name = RP + 'src/new.ts', file = join(r.dir, name)
+  r.put(name, 'chosen')
+  let changed = false
+  const run = (cmd, args, opts) => {
+    if (args.includes('--pathspec-from-file=-') && !changed) {
+      changed = true
+      rmSync(file)
+      mkdirSync(file)
+      writeFileSync(join(file, 'child.ts'), 'new')
+    }
+    return r.run(cmd, args, opts)
+  }
+  assert.throws(() => snapshot(run, r.own, [A], sendId('9', NOW), NOW),
+    e => e instanceof Wrong && /src\/new\.ts is a folder here/.test(e.message))
+  assert.ok(changed)
+})
+
+test('N15: missing decision stops before a real snapshot', async () => {
+  const w = world()
+  delete w.deps.snapshot
+  assert.equal(await w.go('--dry-run'), 4)
+  assert.match(w.said.at(-1), /could not establish whose folder this is/)
+  assert.doesNotMatch(w.said.join('\n'), /SNAPSHOT TAKEN|npx vitest/)
+})
+
+test('N15: Git failure names the command after its settings', t => {
+  const r = repo(t)
+  r.put(RP + A, 'changed')
+  let reached = false
+  const run = (cmd, args, opts) => {
+    if (args[0] === '-c' && args.includes('-m') &&
+        args.includes('ls-files')) {
+      reached = true
+      return { status: 1, stderr: 'failed look', stdout: '' }
+    }
+    return r.run(cmd, args, opts)
+  }
+  assert.throws(() => snapshot(run, r.own, [A], sendId('9', NOW), NOW),
+    /git ls-files failed: failed look/)
+  assert.ok(reached)
 })
