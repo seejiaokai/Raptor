@@ -20,18 +20,13 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
-<!-- now:claude/mystifying-chaum-ea3c9b -->
-### CHAT 686 (after "Astra bug fix token cost"): the trial of ten bugs after a failed fix (his D4870), pull request 1115 — THE NIGHT OF 31 DEC 26 — written 31 Dec 26, 04:35 — verify before use
-- **After a compaction: re-read this block, the overnight guide and the files of the step in hand before the next change; note the compaction here with its time, read from the clock (`date`).**
-- **His word for the night,** typed 31 Dec 26, about 04:00: *"/overnight 6 can u auto merge live once completed. Medium"*. "Auto merge live" covers this one job, once its reads are answered and its full check is green (D1093).
-- **Where it stands:** the guides follow the trial, both reads and the check of the mended lines are answered (`raptor-port/docs/superpowers/briefs/2026-12-31-failed-fix-guides-reads.md`). Pull request 1115 merges on his word for the night once its full check is green; then the live check (`live-check.mjs`) and one line to every running chat (D4401). If `main` does not hold it, start there.
-- **In force from then:** the trial's page, `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md`; the ten are counted in `OUTSTANDING.md` [FAILED-FIX-TRIAL], none so far.
-- **Next, no hurry:** whether a check can stop an Opus build order after a failed fix ([FAILED-FIX-TRIAL], "See if it can be made"). After the ten: the report, and he decides.
-- **To tell him, his to change:** five readings the reads made necessary, at the end of D4870's row. Told before, no objection so far: every bug meanwhile, not only the ten; counted across all chats, multi-squadron too; a refused design gets one more go.
-- **Questions waiting for him:** none.
-- **Limit raised:** `OUTSTANDING.md` 5788 to 5979 lines; `main` already stood about 180 over. People & accounts' page 70886 to 70893 bytes.
-- **Rulings:** D4870 (this chat holds D4870 to D4874; D4871 to D4874 are free) · **Walk:** none, no app change · **Not checked:** the trial has not been used on a bug yet · **Reads owed:** none · **Next chat number:** 687 or the next free one by the live titles.
-- **Work files:** `D:/raptor-work/686/` (the reads), `D:/raptor-work/interesting-bhabha/` (the figures, Astra's three answers).
+<!-- now:claude/new-order-stays-686 -->
+### CHAT 686 (after "Astra bug fix token cost"): the new order after a failed fix stays, with no end (his D4871) — written 31 Dec 26, 10:45 — verify before use
+- **His words, 31 Dec 26, about 10:20:** *"B actually just continue using the new bug check. Just give me info on how it turns out vs the old one."* Recorded as D4871, which replaces D4870 (the trial of ten, live in pull request 1115) and D4597 (the pair).
+- **Where it stands:** built, read by Astra and a fresh Opus, both answered (`raptor-port/docs/superpowers/briefs/2026-12-31-failed-fix-guides-reads.md`). He said *"merge live when ready"* (31 Dec 26, about 10:29): it merges once its full check is green; then the live check, the main folder brought level and one line to every running chat (D4401). If `main` does not hold it, start there.
+- **After it:** the comparison goes to him once the first ten bugs that reach Fable have each ended. None so far.
+- **Rulings:** D4871 (this chat holds to D4874) · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 688 or the next free one by the live titles.
+- **Work files:** `D:/raptor-work/686/`, `D:/raptor-work/interesting-bhabha/` (the old order's figures).
 <!-- /now -->
 <!-- now:claude/users-small-644 -->
 ### CHAT 667 (after 664, 663, 661, 659, 644): THREE SMALL FAULTS OF ADMIN → USERS, AND HIS D4812 ([FIRST-ADMIN-WALK-LEADS] 5, 21, 22, 40) — written 31 Dec 26, 03:27 — verify before use
