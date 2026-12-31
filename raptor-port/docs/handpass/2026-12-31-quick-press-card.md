@@ -145,5 +145,18 @@ code: for every other user of that function the half second still runs from the 
 ordinary use straight after. Order: `docs/superpowers/briefs/2026-12-31-quick-press-walk-c.md`. Its result: below, once in.
 
 ## What the readers found
+Two blind reads of the redesign (31 Dec 26), one Astra, one fresh Opus, each on a copy without the walks' reports or the host's notes; each held the work against V-d7d0ac6d. **No test weakened, no typed words lost, no other user of the shared code changed.**
+Every find was a failing test on GitHub before it counted (runs 52919720635, 52921293330: 8 failed as their readers said, all 6 controls passed).
+| Find | By | New or live too |
+|---|---|---|
+| 1. The question comes up again inside one run of presses: the second Keep editing looks afresh and forgets what came. A man is suspended | both | live too |
+| 2. The open Filter's own half second hears a press first, so the run is measured from an older one. A man is suspended | Astra | live too |
+| 3. A stalled phone: "Discard" tapped, two taps beside the card, then the first tap's late click falls on what came. A man is suspended | Astra | live too |
+| 4. A press exactly 48 pixels from the first, on a thing that never moved, is lost | Astra | new |
+| 5. A press exactly half a second after the let-go is lost | Astra | new |
+| 6. An input's coloured square, then its name, two parts of one button, the list moved 4 pixels: the second press is lost | Astra | new |
+
+**The same fault is still there (1 and 2), so the Fable's redesign has failed too:** a fresh Astra alone, on extra thinking, redesigns it, and a fresh Opus lists how a cure could fail before it sees the design, then accepts or refuses it (D4871, step 3).
+Reports: `D:/raptor-work/697/report-read-ASTRA.md`, `report-read-OPUS.md`; proofs: `proofs/` beside them.
 
 ## Not checked
