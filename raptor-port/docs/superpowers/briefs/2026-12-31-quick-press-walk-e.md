@@ -146,10 +146,12 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Outlaw 
 
 **How long is half a second here.** Give every press's own time from your listener, not from your script's waits. A press meant to be too soon goes down no later than 0.40 s after the let-go before it, one meant to count no sooner than 0.65 s. What falls between is RECORDED, never judged.
 
+**When a try is void.** Read what lies at the spot BEFORE B. If the very button, box or day a later press is meant to hit already lies under B, that button is the thing pressed first, a second press on it rightly acts (rule 3), and the try proves nothing: scroll the form out of sight, or choose another spot, and do it again. Only B2 (a), B3 (b), B5 (b) and (c), and B6 (c) press the same thing twice on purpose.
+
 **The Leave War's own half second (D4790):** on a phone a window that has just come up ignores a finger's tap for about half a second. It is live already and not this job's: allow for it before you call a press dead.
 
 **B1. The Leave War's one-day window** · Saber (142's master admin) · P, L and D
-- **Setup:** the Leave War, a day already past in JAN - DEC 26 on a person's row; its window open, its Duration changed to AM and Remarks typed; Remarks scrolled out of sight where the window is long enough (add documents or open **Grant OIL** if it must be longer).
+- **Setup:** the Leave War, a day already past in JAN - DEC 26 on a person's row; its window open, its Duration changed to AM and Remarks typed; the window made long enough to scroll (documents added, or **Grant OIL** open: about a dozen on P, twenty on D) and Remarks scrolled out of sight, so that Keep editing moves what lies under the finger.
 - **Presses:** (a) its ✕ raises the question; B on the dimmed page beside the window, then two quick presses, 30 and 100 px apart, where days of the grid lie. (b) B inside the window at the spot where **LL** or **OL** comes to stand, then two quick presses there, then REST and one press. (c) three at 0.3 s at that button.
 - **EXPECTED:** the words kept, no leave placed and no other day opened inside the wait. After the REST one press places one leave; one **Undo** takes it off.
 - **RECORD (a):** the dimmed layer is one thing, so a quick press on it is heard and may ask the question again: say what a person sees.
@@ -159,13 +161,13 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Outlaw 
 **B2. Selected days, a day of the grid, and a pinch** · Saber · P, L and D; the pinch and the hold in the installed Chrome by its touch input
 - **Setup:** several days of one row picked so that the panel for picked days is up, two of its boxes changed, a day with letters on it in sight behind.
 - **Presses:** (a) the panel's ✕ raises the question. B on a day's letters, the bare edge of that same day at 0.1 s; again with B on the edge and then the letters. (b) B on a day, then the day NEXT to it at 0.1 s, REST, that next day once. (c) two fingers put down beside the question, spread, lifted; then with one finger a hold on a day to pick days, 1 s later. (d) B, then two fingers put down at 0.1 s, spread, lifted; the same hold after.
-- **EXPECTED:** (a) the same day answers at once, by either part (D3286). (b) the early press nothing, the late one acts. (c), (d) no leave filed, no days picked by the two fingers; the grid comes to rest at its size, neither stretched nor stuck, and the hold picks days at the first try.
+- **EXPECTED:** (a) the same day answers at once, by either part (D3286): with two boxes changed, its answer is the question again. (b) the early press nothing; the late one answers, with the question again. (c), (d) no leave filed, no days picked by the two fingers; the grid comes to rest at its size, neither stretched nor stuck, and the hold picks days at the first try.
 - **DISPROVED BY:** letters and edge treated as two days; another man's day opened; the grid left stretched.
 - **DECIDES:** a, b, c, d.
 
 **B3. The OIL tracker** · Saber · P and D
 - **Setup:** Leave War → OIL. Give one person two awards by hand, with different reasons. OIL is earned leave.
-- **Presses:** (a) the first award opened, its reason and its amount changed, another award or a name pressed: the question. B on the open award's own Reason box, then its **Delete** at 0.1 s, its **Save** at 0.1 s, REST, **Save** once. (b) a name picked and a reason typed in the bar that credits OIL; its ✕ or another way out raises the question. B on ANOTHER name, that name again at 0.1 s, the name below it at 0.1 s. (c) B on bare ground, two quick presses where an award's **Delete** or **Save** stands.
+- **Presses:** (a) the first award opened, its reason and its amount changed, another award or a name pressed: the question. B on the open award's own Reason box, then its **Delete** at 0.1 s, its **Save** at 0.1 s, REST, **Save** once. (b) a name picked and a reason typed in the bar that credits OIL; an award pressed, or the tracker's own ✕, raises the question (that bar has no ✕ of its own). B on ANOTHER name, that name again at 0.1 s, the name below it at 0.1 s. (c) B on bare ground, two quick presses where an award's **Delete** or **Save** stands.
 - **EXPECTED:** (a) neither **Delete** nor **Save** answers inside the wait, not even an armed look; one **Save** after it. (b) the very name pressed first answers at once; the name below does nothing. (c) nothing.
 - **DISPROVED BY:** an award deleted, armed, saved or given to the wrong person; two credits for one press.
 - **DECIDES:** a, b, c; the balances after a reload.
@@ -178,28 +180,29 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Outlaw 
 - **DECIDES:** each of the four doors once; b; d.
 
 **B5. The Input window: the question that waits and the two that do not** · Saber on D, Ranger on P
-- **Setup:** an input of several people, opened; Remarks typed. On D open it over Edit Schedule too.
+- **Setup:** an input of several people, opened on the Inputs page; Remarks typed. On D do (b) once more with the same input opened from Edit Schedule, where its window is a pop-up with its own dimmed surround.
 - **Presses:** (a) "Discard what you typed?" by picking 149 or by **Logout**: B, two quick presses where a person's puck, a date or **Save** comes, REST, one ordinary press. (b) its ✕: "Close it and lose them?": one press beside it on a button or box that does not move, that same place again at 0.1 s. (c) (a)'s B, REST, then (b). (d) three quick presses ON **Keep editing** of "Discard what you typed?", at a place where nothing dangerous comes.
 - **EXPECTED:** (a) nothing inside the wait. (b) the second press is an ordinary one at once: no wait here (D4941). (c) the same as (b). (d) the second does nothing, the third is an ordinary press (D4941).
 - **DISPROVED BY:** a wait after the Input window's own questions; a person or a date changed in (a).
 - **DECIDES:** a, b, c, d.
 
 **B6. Drags, holds and the right button inside the wait** · Saber · D
-- **Setup:** Edit Schedule with an input's window open and changed, moved aside so that pucks are in sight; the question raised by picking 149.
-- **Presses:** (a) B, at 0.15 s a drag of a puck to another seat; REST; the drag again; **Undo**. (b) B, at 0.15 s a drag of the window by its title; REST; again. (c) B ON the window's title, at 0.15 s a drag begun on that same title, let go over a button. (d) B with the RIGHT button, at 0.15 s the left button on a puck. (e) B, then the wheel at once.
+- **Setup for (b), (c), (e):** the Inputs page, the calendar; an input's window open and changed; the question raised by picking 149. **For (a) and (d):** the Calendar window with its **Add a holiday** form (name and a date typed), left open and moved aside while you go to Edit Schedule; the question raised by **Logout**. If that window does not stay up over Edit Schedule, or no question comes, write how far you got and NOT DONE for (a) and (d).
+- **Presses:** (a) B on bare page, at 0.15 s a drag of a puck to another seat; REST; the drag again; **Undo**. (b) B on bare page, at 0.15 s a drag of the window by its title; REST; again. (c) B ON the window's title, at 0.15 s a drag begun on that same title, let go over a button. (d) B with the RIGHT button, at 0.15 s the left button on a puck. (e) B, then the wheel at once.
 - **EXPECTED:** (a), (b) nothing moves early, each moves at the first try after the REST. (c) the window follows (the very thing pressed first), stops where the mouse is let go, and the button is not pressed. (d) nothing. (e) RECORD whether the page scrolls.
 - **DISPROVED BY:** a puck stuck to the pointer or left faded; a window that goes on following; a drag that needs two tries.
 - **DECIDES:** a, b, c.
 
 **B7. The Tracker** · Saber · P and D
 - **Setup:** the Tracker, a student with a course; an event opened, **Edit details**, two boxes changed.
-- **Presses:** (a) Escape on D, the dimmed page on P, raises the question. B on bare chart beside the card, then an event's ball at 0.1 s, then **Undo** at 0.1 s, REST, the ball once. (b) the flex settings with two values changed, its ✕; B, two quick presses where its buttons come. (c) **Show All**, a row's editor with two boxes changed, another row's **Edit**; B, two quick presses where **Save** or another row's **Edit** comes.
-- **EXPECTED:** nothing opened, marked, saved or undone inside the wait; bare chart pressed first spares no event on it (rule 3). After the REST one press opens the event.
+- **Presses:** (a) Escape on D, a tap on the dark surround on P, raises the question. The surround covers the chart and stays. B on the dark surround, two quick presses there. Raised again: B inside the window on a box or its bare ground, **Save** at 0.1 s, **Save** at 0.1 s, REST, **Save** once; **Undo**. (b) the flex settings with two values changed, its ✕; B, two quick presses where its buttons come. (c) **Show All**, a row's editor with two boxes changed, another row's **Edit**; B, two quick presses where **Save** or another row's **Edit** comes.
+- **RECORD (a):** the surround is one thing, so a quick press on it is heard and may ask the question again: say what a person sees.
+- **EXPECTED:** nothing marked, saved or undone inside the wait. (a) the early **Save** nothing, the late one saves both boxes, once.
 - **DISPROVED BY:** a mark set or an event moved; the chart sliding with the pointer; a control dead after the REST.
 - **DECIDES:** a, b, c.
 
 **B8. A member on his phone** · Ranger · P
-- **Presses:** (a) Help: a kind chosen and a few words typed for a report, then ☰ and another page: the question. B, two quick presses where **Send report** comes, REST, **Send report** once. (b) the Leave War, VIEW period JAN - DEC 27, his own row, a day where he may bid: AM and Remarks; ✕; B, two quick presses where a leave kind comes, REST, one press; **Undo**.
+- **Presses:** (a) Help: a kind chosen and a few words typed for a report, then ☰ and another page: the question. B, two quick presses where **Send report** comes, REST, **Send report** once. (b) the Leave War, VIEW period JAN - DEC 27, his own row, a day where he may bid: AM and Remarks, the window long enough to scroll and Remarks out of sight as in B1; ✕; B on something else, two quick presses where a leave kind comes, REST, one press; **Undo**.
 - **EXPECTED:** no report and no bid inside the wait; one report, one bid after it.
 - **DISPROVED BY:** a report sent early or twice; a bid nobody meant.
 - **DECIDES:** a, b.
@@ -213,6 +216,7 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Outlaw 
 - **DECIDES:** one picture a door, after the early press.
 
 **B10. The last press after a switch, then a round of your own** · Saber, then Ranger · P, then D · about 15 minutes
+- **Setup:** Admin → Users, Ranger's row with two boxes changed; the question raised by another name.
 - **Presses:** (a) B, REST, go to another page by one press (the question again: **Discard**), and there press three different things at a person's own pace. (b) B, then nothing for 1 s, then **Logout**, **Discard**, sign in as Ranger, and press three things. (c) B, REST, pick 149, **Discard**, press three things there.
 - **EXPECTED:** every one of those presses acts at the first try: nothing of the wait is left on another page, for another person or in another squadron.
 - **A round of your own:** at least three paths no scenario above names, each aimed at a quick press doing something nobody meant, or at a press that ought to act and does not. Write for each: why you thought of it, the presses, what came.

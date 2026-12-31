@@ -146,6 +146,8 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Outlaw 
 
 **How long is half a second here.** Give every press's own time from your listener, not from your script's waits. A press meant to be too soon goes down no later than 0.40 s after the let-go before it, one meant to count no sooner than 0.65 s. What falls between is RECORDED, never judged.
 
+**When a try is void.** Read what lies at the spot BEFORE B. If the very button, box or day a later press is meant to hit already lies under B, that button is the thing pressed first, a second press on it rightly acts (rule 3), and the try proves nothing: scroll the form out of sight, or choose another spot, and do it again. Only A4 and A7 (b) press the same thing twice on purpose.
+
 **A1. The fault itself, everywhere under the finger** · Saber (142's master admin) · P, D and L
 - **Setup:** Admin → Users, Ranger's (142's member's) row open, his Role and his access to 149 changed, not saved. Scroll to the top of the list (P and L: a finger's flick; D: the wheel). Raise: another person's name pressed.
 - **Presses,** each line in a fresh raise, 80 to 150 ms apart:
@@ -174,7 +176,7 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Outlaw 
 
 **A3. A slow page** · Saber · P's size and D, both in the installed Chrome, slowed by its own setting (`Emulation.setCPUThrottlingRate`), four times, then six
 - **Setup:** A1's, the search empty. Again with a search typed that hides Ranger's row before the question is raised.
-- **Presses:** (a) B, then **Suspend**'s spot every 0.2 s for 2 s. (b) B, then one press about 0.1 s after a picture or your reading shows the row back in sight; the same at about 0.35 s. (c) B, one press while the old page still shows. (d) B, wait until the row has been in sight for 1 s, one press.
+- **Presses,** B each time on bare page or on a thing that is not pressed again: (a) B, then **Suspend**'s spot every 0.2 s for 2 s. (b) B, then one press about 0.1 s after a picture or your reading shows the row back in sight; the same at about 0.35 s. (c) B, one press at **Suspend**'s spot while the old page still shows. (d) B, wait until the row has been in sight for 1 s, one press.
 - **EXPECTED:** (a), (b), (c) nothing (D4940: "If the page is slow to move, the half second starts once it has moved"). (d) it suspends him.
 - **RECORD:** for each, B's let-go, the moment the row came into sight, the press.
 - **DISPROVED BY:** he is suspended less than half a second after the row could be seen; the button dead 1 s after it.
@@ -195,36 +197,39 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Outlaw 
 - **DECIDES:** a, b, d.
 
 **A6. The open Filter and the question take turns** · Saber · P and D
-- **Presses:** (a) his row changed, **Filter** open, a name outside its panel pressed (it only shuts the panel, D4812), 0.7 s, the name again (the question), B on bare page at **Suspend**'s spot, two quick presses there. (b) the same, but only 0.1 s between shutting the panel and a DIFFERENT name well away, which raises the question; wait 0.7 s; B, two quick presses at **Suspend**'s spot. (c) no question at all: **Filter** open, a press outside, at once a different control well away.
+- **Setup:** A1's, both boxes changed.
+- **Presses:** (a) **Filter** open, a name outside its panel pressed (it only shuts the panel, D4812), 0.7 s, the name again (the question), B on bare page at **Suspend**'s spot, two quick presses there. (b) the same, but only 0.1 s between shutting the panel and a DIFFERENT name well away, which raises the question; wait 0.7 s; B, two quick presses at **Suspend**'s spot. (c) no question at all: **Filter** open, a press outside, at once a different control well away.
 - **EXPECTED:** (a), (b) nobody suspended. (c) the second press acts: the Filter's own half second is for the same spot only (D4812).
 - **RECORD:** (c) the button and the time.
 - **DISPROVED BY:** a person changed; controls far from the Filter frozen in (c).
 - **DECIDES:** a, b, c.
 
 **A7. Undo, the bell, Logout and another part of Admin as the next press** · Saber · P and D
-- **Setup:** first save a harmless change on another person (his Role to Admin, kept), then A1's two boxes on Ranger.
+- **Setup:** first save one change on Ranger himself (his Role to Admin), then open his row again and change two of its boxes, not saved. An Undo of that save would close his form, so it asks.
 - **Presses:** (a) B on bare page, **Undo** at 0.1 s, **Undo** at 0.3 s, REST, **Undo** once: the question comes; **Discard**. (b) B on the bell itself, the bell again at 0.1 s. (c) B on bare page, the bell at 0.1 s, **Logout** at 0.1 s (P: the ☰ at 0.1 s), REST, each once. (d) with his row changed, go to Admin's **Squadrons**, then press the squadron picker and 149: the question; B at the spot where **Archive** will stand once Users is back, two quick presses there, REST, **Squadrons** once.
-- **EXPECTED:** (a) nothing undone inside the wait; after it one press asks, and **Discard** takes back exactly one step (D3413). (b) the bell answers at once (D3286). (c) neither acts early; each acts at one press later. (d) Users comes back with his box in sight (D3442), nobody archived, **Squadrons** opens at one press.
+- **EXPECTED:** (a) nothing undone inside the wait; after it one press on **Undo** asks "Discard what you typed?", and **Discard** takes back exactly one step, the saved Role (D3413). (b) the bell answers at once (D3286). (c) neither acts early. After the REST one press opens the bell; it is shut again; then one press on **Logout** asks "Discard what you typed?" (two boxes are changed), and he stays signed in until it is answered. (d) Users comes back with his box in sight (D3442), nobody archived, **Squadrons** opens at one press.
 - **DISPROVED BY:** two steps undone; signed out; the arrows, the bell or a part's name dead after the REST.
 - **DECIDES:** a, c, d.
 
 **A8. Who waits, who was archived, the smaller forms of Admin** · Saber · P and D
-- **Setup:** two people ASKED; one person archived.
-- **Presses:** (a) **Give access** open on the first, two of its boxes changed; the other's **Give access** pressed; PAIR THRICE at the place where a **Refuse** comes to stand. (b) an archived person's row, two boxes changed, another archived row pressed; two quick presses where **Restore …** comes. (c) **+ New squadron** with two boxes filled, another squadron's row pressed; two quick presses where a button comes. (d) **+ Add a person**, two boxes filled, a person's row pressed; two quick presses where **Add** comes, REST, **Add** once.
+- **Setup:** two people ASKED; two people archived. In (a), (b) and (c) the half-filled form is scrolled out of sight before the question is raised.
+- **Presses:** (a) **Give access** open on the first, two of its boxes changed; the other's **Give access** pressed; PAIR THRICE at the place where a **Refuse** comes to stand. (b) an archived person's row, two boxes changed, another archived row pressed; two quick presses where **Restore …** comes. (c) **+ New squadron** with two boxes filled, another squadron's row pressed; two quick presses where a button comes. (d) **+ Add a person** with a new callsign, initials, seat and CAT filled, scrolled out of sight; the question raised by picking 149 (another person's row asks nothing here, and that is right); B, two quick presses where **Add** comes, REST, **Add** once.
 - **EXPECTED:** nobody refused, restored, added or given anything inside the wait (D4940); after it one press does its one thing. (d) one person added, not two.
 - **DISPROVED BY:** any of these done unasked; a request gone.
 - **DECIDES:** a, b, c, d.
 
 **A9. Fingers, and typing** · Saber · P's size in the installed Chrome by its touch input; (c) on P and D
+- **Setup:** A1's.
 - **Presses:** (a) first finger down beside the question and kept down; 0.7 s later a second finger on **Suspend**; both lift; one tap on **Suspend** 0.1 s on; REST; one tap. (b) B as a flick that becomes a scroll of 150 px, the finger kept moving 0.7 s, then lifted; a tap on a button in sight 0.1 s on; REST; the tap again. (c) his sign-in box typed in LAST in the setup: B, then at 0.2 s a press on another box of the row, then at once three letters typed.
-- **EXPECTED:** (a) nothing until the REST, then the tap suspends him. (b) the page scrolls; the early tap nothing, the late one acts.
+- **EXPECTED:** (a) nothing until the REST, then the tap suspends him. (b) the early tap nothing, the late one acts.
+- **RECORD (b):** whether the page scrolls under the finger.
 - **RECORD (c):** into which box the letters go, exactly what each box then holds, and whether anything on screen tells him. No earlier word may be lost: if one is, that is a FAIL (rule 6).
 - **DISPROVED BY:** a second finger pressing anything; a button dead after all fingers have been off for 0.7 s.
 - **DECIDES:** a, b, c.
 
 **A10. The plain round, then a round of your own** · Saber · D, then P · about 15 minutes
 - **The plain round,** at your own pace, none of it told where to click, nothing here about the wait: Ranger's sign-in is changing and he is becoming an admin; halfway through you remember to look at another person; you decide to finish Ranger first, then look at the other one. Something you just saved was wrong: take it back. Put it right, sign out, sign in again and check all of it. Double-press once or twice where a person well might.
-- **EXPECTED:** every task done; no press has to be made twice; every word kept, or given up by your own **Discard**; what was saved is there after signing in again.
+- **EXPECTED:** every task done. No press has to be made twice, but one that only closed a question or the open Filter (as it should), or one made within half a second after it. Every word kept, or given up by your own **Discard**; what was saved is there after signing in again.
 - **RECORD:** every press you had to repeat, with the time since the press before it.
 - **A round of your own:** at least three paths no scenario above names, each aimed at a quick press doing something nobody meant, or at a press that ought to act and does not. Write for each: why you thought of it, the presses, what came.
 - **DECIDES:** the end of each task; whatever you found.
