@@ -1,0 +1,124 @@
+// @vitest-environment jsdom
+/* THE CHECK'S OWN TRIALS, part 8 (order-check-3, 31 Dec 26), on the engine: the second trial's new rule. A road that writes a list without
+   the door, a door too strict, repairs that never land, an untouched course that stores something. */
+import { afterEach, beforeEach, expect, it } from 'vitest'
+import * as core from './app/core.js'
+import * as FMT from './app/fileFormat.js'
+import { setStorageImpl, storage } from './storage.js'
+import { wireTrackerPeople } from './peoplewire'
+import { PEOPLE, indexCallsigns } from '../engine/people'
+import { notify } from '../state/store'
+import { commandStream } from '../command/commit'
+import { Whiteboard } from '../storage/whiteboard'
+import { trackerTarget } from '../storage/adapters'
+
+const C: any = core, F: any = FMT, P: any = PEOPLE
+const MEN = ['zzp1', 'zzp2', 'zzp3', 'zzp4', 'zzp5', 'zzp6', 'zzp7', 'zzp8', 'zzp9'], CS = ['Raven', 'Merlin', 'Newman', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth']
+let wb: Whiteboard, board: HTMLDivElement
+const tick = () => new Promise(r => setTimeout(r, 0))
+const settle = async () => { await C.whenLoaded(); for (let i = 0; i < 4; i++) await tick() }
+const crossed = async () => { indexCallsigns(); notify(); await settle() }
+const del = async (id: string) => { Object.assign(P[id], { archived: true, archivedBy: 'del', deleted: true, deletedFrom: '2026-12-31' }); await crossed() }
+const restart = async () => { C.resetInitForTests(); await C.rehydrateForTests(); await C.init(); await settle() }
+async function job(go: () => any, ans: (m: string) => any = () => true) {
+  const said: string[] = []; let over = false, err: any = null
+  const p = (async () => go())().catch(e => { err = e }).then(() => { over = true })
+  for (let i = 0; i < 4000 && !over; i++) { if (C.dlg) { const m = String(C.dlg.msg); said.push(m); C.dlgClose(ans(m)) } await tick() }
+  if (!over) throw new Error('it never ended'); await p; if (err) throw err
+  await settle(); while (C.dlg) { said.push(String(C.dlg.msg)); C.dlgClose(true); await tick() }
+  return said
+}
+const pick = (pid: string) => job(() => C.addStudent(), m => (/crew member/i.test(m) ? { pick: pid } : true))
+const go = async (y: string) => { await job(() => C.switchSyllabus(y)); expect(C.curSylId()).toBe(y) }
+const charts = () => C.orderedSylIds() as string[]
+const course = async (name: string) => { await job(() => C.addCourse(), m => (/name/i.test(m) ? name : true)); return C.course as string }
+const list = async (c: string, y: string) => JSON.parse((await C.storedRecordForTests(`v3:${c}:${y}:roster`)) || '[]') as any[]
+const rows = () => { const t = (wb.snapshot() as any).tracker as Record<string, string>; return Object.fromEntries(Object.entries(t).filter(([k]) => !k.endsWith(':plan')).sort()) }
+// eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- a backup is a file
+const file = async (withCharts: any = undefined) => JSON.parse(JSON.stringify(F.buildFile({ savedAt: '2026-12-31T00:00:00Z', ...(withCharts ? { charts: await C.collectCharts(withCharts) } : {}), students: await C.collectStudents() })))
+async function bring(f: any, ans?: (m: string) => any) { (window as any).__pickOpenForTests = async () => ({ name: 'b.json', text: JSON.stringify(f) }); try { return await job(() => C.importClick(), ans) } finally { delete (window as any).__pickOpenForTests } }
+/* + Add works here and now: nothing refused, he is on it, and nobody left the stored list */
+async function adds(pid: string, where: string) {
+  const c = C.course, y = C.curSylId(), was = await list(c, y), said = await pick(pid)
+  expect(said, where).not.toContain(C.NOT_SAVED); const now = await list(c, y)
+  expect(now.map(e => e.pid), where).toEqual([...was.map(e => e.pid), pid]); expect(now.slice(0, was.length).map(e => e.id), where).toEqual(was.map(e => e.id)); expect(C.roster, where).toEqual(now)
+}
+const two = async () => { const a = C.curSylId() as string, b = charts().find(x => x !== a); if (b) return [a, b] as [string, string]; await job(() => C.dupSyl(), m => (/name/i.test(m) ? 'TWO' : true)); return [a, C.curSylId()] as [string, string] }
+const seed = { ...P }
+const get0 = storage.get, list0 = storage.list
+beforeEach(async () => {
+  for (const k of MEN) delete P[k]
+  MEN.forEach((k, i) => { P[k] = { cs: CS[i], seat: 'FCP', q: 'OCU' } })
+  try { localStorage.clear() } catch { /* none */ }
+  wb = new Whiteboard(); setStorageImpl(trackerTarget(wb))
+  board = document.createElement('div'); board.id = 'board'; document.body.appendChild(board)
+  while (C.dlg) C.dlgClose(null)
+  wireTrackerPeople(); await crossed(); await restart()
+})
+afterEach(() => { storage.get = get0; storage.list = list0; board.remove(); for (const k of Object.keys(P)) if (!(k in seed)) delete P[k]; document.body.innerHTML = '' })
+
+it('E1 every honest road that ends on a list, then + Add: course made, renamed, deleted, restored, chart copied, deleted, Crew order, Remove, Import, opened again', async () => {
+  const c = await course('ZZ ONE'); await adds(MEN[0]!, 'a new course'); await adds(MEN[1]!, 'the second man'); const first = C.curSylId()
+  await job(() => C.renCourse(), m => (/Rename/i.test(m) ? 'ZZ RENAMED' : true)); await adds(MEN[2]!, 'renamed')
+  await job(() => C.dupSyl(), m => (/name/i.test(m) ? 'COPY' : true)); expect(C.curSylName()).toBe('COPY'); const copy = C.curSylId(); await adds(MEN[0]!, 'on the copy'); await adds(MEN[3]!, 'on the copy, a new man')
+  await job(() => C.saveCrewOrder(C.roster.map((r: any) => r.id).reverse())); await adds(MEN[1]!, 'after Crew order')
+  await job(() => C.removeStudent(C.roster[0].id)); await adds(MEN[4]!, 'after Remove')
+  const f = await file([copy]); await job(() => C.delSyl()); expect(charts()).not.toContain(copy); await go(first); await adds(MEN[5]!, 'after a chart was deleted')
+  expect((await bring(f)).join('|')).toMatch(/students & marks restored/i); await go(copy); expect(C.roster.length).toBe(3); await adds(MEN[6]!, 'the deleted chart brought back by Import')
+  await go(first); await adds(MEN[7]!, 'the other chart after the Import')
+  await job(() => C.delCourse()); expect(C.course).not.toBe(c); await adds(MEN[8]!, 'the course shown after a delete'); await job(() => C.restoreCourse(c)); await job(() => C.switchCourse(c)); await go(first); await adds(MEN[8]!, 'the course restored')
+  await restart(); await job(() => C.switchCourse(c)); await go(copy); await adds(MEN[8]!, 'opened again')
+}, 60_000)
+
+it('E2 opened, and every chart of every course looked at: nothing stored, no command, no Undo, nothing to save', async () => {
+  await course('ZZ ONE'); await adds(MEN[0]!, 'one'); const y = charts()[0]!; await go(y); await restart()
+  const was = rows(), n = commandStream().length
+  for (const c of C.COURSES.map((e: any) => e.id)) { await job(() => C.switchCourse(c)); for (const s of charts()) { await go(s); expect([C.canUndo(), C.sylDirty], s).toEqual([false, false]) } }
+  await go(y); expect(rows()).toEqual(was); expect(commandStream().slice(n).filter(e => e.changes.some(x => !String(x.id).endsWith(':plan')))).toEqual([]); await restart(); expect(rows()).toEqual(was)
+}, 60_000)
+
+it('E3 a chart with a ball that has no place: put right once and stored, nothing to undo or save, and looked at again it stores nothing', async () => {
+  await course('ZZ ONE'); await job(() => C.dupSyl(), m => (/name/i.test(m) ? 'COPY' : true)); const copy = C.curSylId(), k = 'v3:master:lay:' + copy, other = charts().find(s => s !== copy)!; await adds(MEN[0]!, 'one')
+  const l = JSON.parse((await C.storedRecordForTests(k))!), ball = Object.keys(l).find(x => !x.startsWith('__'))!; delete l[ball]; await go(other); await C.storeRecordForTests(k, JSON.stringify(l)); await settle()
+  let n = commandStream().length; const was = rows(); await go(copy); expect(JSON.parse((await C.storedRecordForTests(k))!)[ball], 'put right').toBeTruthy(); expect(commandStream().length - n).toBe(1); const now = rows(); expect(Object.keys(now).filter(x => now[x] !== was[x])).toEqual([k]); expect([C.canUndo(), C.sylDirty]).toEqual([false, false])
+  n = commandStream().length; const real = () => commandStream().slice(n).filter(e => e.changes.some(x => !String(x.id).endsWith(':plan'))).length; await go(other); await go(copy); expect(real()).toBe(0); await restart(); await go(copy); expect(real()).toBe(0); await adds(MEN[1]!, 'then + Add')
+}, 60_000)
+
+it.each([['another chart', false], ['this chart', true]])('E4 one row of the list of %s cannot be read (no road writes one today): + Add, Import, Export and the chart left; what is said', async (_n, here) => {
+  const c = await course('ZZ ONE'); const [a, b] = await two(); await go(a); await adds(MEN[0]!, 'a'); await adds(MEN[1]!, 'a'); await go(b); await adds(MEN[2]!, 'b'); await adds(MEN[3]!, 'b'); const f = await file()
+  const at = `v3:${c}:${b}:enr:${C.roster[0].id}`, t = trackerTarget(wb); await go(a); t.set(at, '{broken'); await restart(); await job(() => C.switchCourse(c)); await go(here ? b : a)
+  let threw = ''; const say = async (g: () => Promise<string[]>) => { threw = ''; try { return (await g()).join(' | ') } catch (e: any) { threw = 'THREW ' + (e?.message || e); return threw } }
+  const seen = C.roster.length, add = await say(() => pick(MEN[4]!)), exp = await say(async () => { await file(); return ['exported'] }), imp = await say(() => bring(f)); const left = await say(async () => { await go(here ? a : b); return ['left, ' + C.roster.length + ' on it'] })
+  console.log('E4', _n, JSON.stringify({ seen, add, exp, imp, left, row: t.get(at) })); expect(t.get(at) === '{broken' || String(t.get(at)).includes('"id"'), 'never silently gone').toBe(true)
+  expect([add, exp, imp].filter(x => x.startsWith('THREW')), 'a press that failed without a word').toEqual([])
+}, 60_000)
+
+it('E5 a man deleted, then + Add, Crew order and Import there: he alone is gone from the stored lists, and nothing is refused', async () => {
+  const c = await course('ZZ ONE'); const [a, b] = await two(); await go(a); await adds(MEN[0]!, 'a'); await adds(MEN[1]!, 'a'); await go(b); await adds(MEN[0]!, 'b'); await adds(MEN[2]!, 'b'); const f = await file()
+  await del(MEN[0]!); expect((await list(c, a)).map(e => e.pid)).toEqual([MEN[1]]); expect((await list(c, b)).map(e => e.pid)).toEqual([MEN[2]]); await adds(MEN[3]!, 'after he left'); await job(() => C.saveCrewOrder(C.roster.map((r: any) => r.id).reverse()))
+  const said = await bring(f); expect(said).not.toContain(C.NOT_SAVED); for (const y of [a, b]) expect((await list(c, y)).map(e => e.pid)).not.toContain(MEN[0]); expect((await list(c, b)).map(e => e.pid).sort()).toEqual([MEN[2], MEN[3]].sort()); await adds(MEN[4]!, 'after the Import'); await go(a); await adds(MEN[4]!, 'the other chart')
+}, 60_000)
+
+it('E6 presses run together, none waited for (forced): a pick of a chart, + Add, Crew order, Remove, a pick back; the stored lists whole', async () => {
+  const c = await course('ZZ ONE'); const [a, b] = await two(); for (const y of [a, b]) { await go(y); for (const m of MEN.slice(0, 3)) await adds(m, y) }
+  await go(a); const ids = C.roster.map((r: any) => r.id); let n = 0
+  const said = await job(() => Promise.all([C.switchSyllabus(b), C.addStudent(), C.saveCrewOrder(ids.slice().reverse()), C.switchSyllabus(a), C.addStudent(), C.switchSyllabus(b)]), m => (/crew member/i.test(m) ? { pick: MEN[3 + n++] } : true))
+  const la = await list(c, a), lb = await list(c, b); console.log('E6', JSON.stringify({ said, a: la.map(e => e.pid), b: lb.map(e => e.pid) })); expect(said).not.toContain(C.NOT_SAVED); for (const l of [la, lb]) { expect(l.map(e => e.pid)).toEqual(expect.arrayContaining(MEN.slice(0, 3))); expect(new Set(l.map(e => e.pid)).size).toBe(l.length) } expect(la.length + lb.length).toBe(8); await adds(MEN[5]!, 'after all of it')
+}, 60_000)
+
+it('E7 a reading is over before the browser can take another press', async () => {
+  await course('ZZ ONE'); const [a, b] = await two(); await go(a); await adds(MEN[0]!, 'a'); await go(b); await adds(MEN[1]!, 'b'); void C.switchSyllabus(a)
+  let over = 0; void C.whenLoaded().then(() => { over = 1 }); await new Promise(r => { const m = new MessageChannel(); m.port1.onmessage = () => { m.port1.close(); r(0) }; m.port2.postMessage(0) }); expect([over, C.curSylId(), C.roster.map((e: any) => e.pid)]).toEqual([1, a, [MEN[0]]]); await settle()
+}, 60_000)
+
+it('E8 the list changed under the sheet (another window\'s, forced): + Add refused once and said, the list as stored then on screen, and the next press works', async () => {
+  const c = await course('ZZ ONE'); await adds(MEN[0]!, 'one'); const y = C.curSylId(), k = `v3:${c}:${y}:roster`, l = await list(c, y); await C.storeRecordForTests(k, JSON.stringify([...l, { id: 'sother', name: 'Merlin', pid: MEN[1] }])); await settle(); expect(C.roster.length).toBe(1)
+  expect(await pick(MEN[2]!)).toContain(C.NOT_SAVED); expect((await list(c, y)).map(e => e.pid)).toEqual([MEN[0], MEN[1]]); expect(C.roster.length).toBe(2); await adds(MEN[2]!, 'the next press')
+}, 60_000)
+
+it('E9 the store cannot be read for one press (forced), + Add and Remove: said to him, nothing lost, and the next press works', async () => {
+  const c = await course('ZZ ONE'); const [a, b] = await two(); await go(b); await adds(MEN[0]!, 'b'); await go(a); await adds(MEN[1]!, 'a'); let bad = true; const out: string[] = []
+  storage.list = async (p: string) => { if (bad && p.includes(':enr:')) throw new Error('away'); return list0.call(storage, p) }
+  for (const g of [() => pick(MEN[2]!), () => job(() => C.removeStudent(C.roster[0].id))]) { try { out.push((await g()).join(' | ')) } catch (e: any) { out.push('THREW ' + e.message) } } bad = false
+  console.log('E9', JSON.stringify(out)); expect((await list(c, a)).length).toBeGreaterThan(0); await adds(MEN[3]!, 'the next press'); expect(out.filter(x => x.startsWith('THREW')), 'a press that failed without a word').toEqual([])
+}, 60_000)

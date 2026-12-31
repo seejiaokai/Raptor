@@ -3549,3 +3549,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** One person's record could be taken by another because a name stood in for an identity. A first fix and a redesign each closed one road and a reader found the next. The backlog held an approved, unbuilt decision that removed the states the fault comes from, named in the orders only as "a cure may not lean on it". The owner saw it within a minute of a short, plain explanation with one example.
 **Suggested improvement:** Before ordering a redesign, search the backlog and the rulings for an approved change that would make the faulty state impossible, and put building it first to the owner in five plain lines with one example.
 **Principle:** When fixes keep closing roads into a bad state, look for a decision that removes the state, and ask the person who owns the product early: the simplest cure is often a feature nobody needs.
+
+### Observation 1674: A check that runs out of time is compared with its own ordinary length first
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** the Tracker's break tests, chat 698 (numbered past every branch's log, 1673)
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** finding the cause of a timeout
+
+**Issue:** Four break tests ended "out of time" twice. The notes carried the guess that a test waited for good once the code was broken, and asked for shorter waits. Run alone, the case failed cleanly in 4 seconds. The test file simply took longer than the runner allows, broken or not; its ordinary time stood in an earlier log.
+**Suggested improvement:** In the first phase, for any timeout, read the ordinary duration of the same command from a passing run and compare it with the limit before looking for a hang. If it is near or over, split the work.
+**Principle:** A timeout says only that the work was longer than the limit. Rule out ordinary length before searching for a hang.
