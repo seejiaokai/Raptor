@@ -108,10 +108,9 @@ function launcherAt(w, here) {
  *    run), or { no: why there is none }; `own`: a lock or record set in front of that; `loop`: it stands in one. */
 export function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, launcher = null, left = false, leaves = false, given = false, there = null, lost: lostIn = '', stood: stoodIn = null } = {}) {
   const out = [], ps = /powershell/i.test(tool || ''), isCmd = /^cmd$/i.test(tool || ''), all = parse(cmd, tool), amp = leftRunning(all, tool)
-  // `cleared`: where each step that took CI out stands: the groups open around it, and, where it stands on the arm of a && or a || and so
-  // may not have run, the && line it is in: only what is joined to it by && knows that it did. `chain` counts those lines.
+  // `cleared`: the ( … )s each step that took CI out stands in. Whether it really ran (`false && unset CI`) is not worked out: a known gap
+  // (round 9: a mend that tried refused ordinary commands and still missed one). What a $( … ) runs is held as if CI were still set.
   const known = { ...vars }, cleared = []
-  let chain = 0, arm = ''
   // The folder: `before` is where Bash's `cd -` goes back to, `kept` what popd does. The three are one thing: `shells` holds them as
   // each open ( … ) found them, and its end puts them back whole.
   // `lost`: why the folder is no longer known, or ''. `stood`: where the shell stands instead if the step into an unseen folder failed, or
@@ -121,17 +120,17 @@ export function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = nul
   /* One step's words. `more`: what the launcher in front of them adds. */
   function read({ w, q, sub = [], pipeIn, ends, starts, in: stands = [] }, { place: outside, launcher, left, leaves = false, front = {}, cwd = here, unsure = lost, stay = stood, whole = true }) {
     const inner = (text, tool, more) => { if (depth < 3) out.push(...steps(text, more.cwd ?? cwd, tool, { depth: depth + 1, place: outside, launcher, left, leaves: leaves || left, given, there, lost: more.unsure ?? unsure, stood: more.stay === undefined ? stay : more.stay, ...more })); return depth < 3 }
-    const ciGone = cleared.some(c => c.stands.every(g => stands.includes(g)) && (c.chain == null || c.chain === chain)) ? { '-ci': '1' } : {}
-    for (const t of sub) inner(t, tool, { vars: { ...known, ...ciGone }, place: outside ?? { no: 'the step stands inside $( … )' } })
+    for (const t of sub) inner(t, tool, { vars: known, place: outside ?? { no: 'the step stands inside $( … )' } })
     if (!w.length) return
-    if (whole && takesOutCI(w, ps)) cleared.push({ stands, chain: arm === '&&' ? chain : arm === '||' ? -1 : null })
+    const groups = stands.filter(g => g.k === '(')
+    if (whole && takesOutCI(w, ps)) cleared.push(groups)
     // a variable set by an earlier step is remembered, so `B=main; git push origin $B` is read as the push to main it is
     // (PowerShell's names ignore case: $b and $B are one variable — the fix's read)
     const assigned = whole ? assignments(w) : null, program = whole && ps ? programSetting(w) : null
     for (const [name, value] of assigned ?? []) known[ps ? name.toLowerCase() : isCmd && /^ci$/i.test(name) ? 'CI' : name] = fill(value)
     if (program) known['env:' + program.toLowerCase()] = '1'
-    // CI is out for this step where one before it, in this group or around it, took it out, or its own env does
-    const noCI = envDropsCI(w) ? { '-ci': '1' } : ciGone
+    // CI is out for this step where one before it, in this ( … ) or around it, took it out, or its own env does
+    const noCI = cleared.some(gs => gs.every(g => groups.includes(g))) || envDropsCI(w) ? { '-ci': '1' } : {}
     const set = { ...known, ...front, ...noCI }
     if (!assigned) for (const m of w.slice(0, commandIndex(w)).map((x) => /^([A-Za-z_]\w*)=([^]*)$/.exec(x))) if (m) set[/^ci$/i.test(m[1]) ? 'CI' : m[1]] = m[2]
     // The PC's key is inherited from `exec`, never typed (ownership plan piece 7, his D4032): typed for a program, or in a step of its
@@ -190,8 +189,6 @@ export function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = nul
     // a ( … ) that has ended takes its folder steps with it: the folder, the one before it and the kept ones, whole
     while (shells.length && !one.in.includes(shells.at(-1)[0])) [, here, before, kept, lost, stood] = shells.pop()
     for (const g of one.in) if (g.k === '(' && !shells.some(([x]) => x === g)) shells.push([g, here, before, [...kept], lost, stood])
-    arm = all[n - 1]?.by ?? ''
-    if (arm !== '&&') chain++
     read(one, { place: outer, launcher, left: left || given && amp.has(n), leaves: leaves || amp.has(n) })
   }
   return out;

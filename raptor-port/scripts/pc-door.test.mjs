@@ -1317,13 +1317,14 @@ test('N5: a host shortcut is printed as the real checkout', t => {
   } finally { fs.rmSync(short) }
 })
 test('round 8: a copy\'s files that need more than three sends get the first three, and are told to ask again for the rest', () => {
-  const slow = Object.entries(readTimes()).filter(([f, ms]) => ms >= 4 * 60_000 && slowFile(f)).map(([f]) => f)
-  const files = Object.keys(readTimes()).filter(f => slowFile(f)); assert.ok(files.length > 40, 'slow files to make up four sends of')
-  assert.equal(splitSends(files), null, slow.length + ' very slow')
+  const files = Object.keys(readTimes()).filter(f => slowFile(f)).sort(); assert.ok(files.length > 40, 'slow files to make up four sends of')
+  assert.equal(splitSends(files), null)
   const facts = { files, copy: 'D:/c', commit: 'a'.repeat(40), host: 'D:/h', port: 'D:/c/raptor-port', tested: 'D:/c/raptor-port' }
   const said = say.refused('unit files', 'send', facts), lines = said.split('\n').filter(l => /^Send them/.test(l))
-  assert.equal(lines.length, 3, said.slice(0, 600)); assert.match(said, /ask again with the other \d+/); assert.doesNotMatch(said, /pull request/)
+  assert.equal(lines.length, 3, said.slice(0, 600)); assert.match(said, /ask again with the other \d+, every one not named above/); assert.doesNotMatch(said, /pull request/)
   const named = lines.join(' ').match(/src\/[^ "]+/g); assert.deepEqual(named, files.slice(0, named.length)); assert.match(said, RegExp(`the other ${files.length - named.length}\\b`))
+  // the test program finds them in another order each time, and the same three come first (round 9)
+  assert.equal(say.refused('unit files', 'send', { ...facts, files: [...files].reverse() }), said)
   // a chat's own folder: saved and pushed, the pull request runs them all
   assert.match(say.refused('unit files', 'send', { ...facts, copy: undefined }), /pull request's own run/)
 })

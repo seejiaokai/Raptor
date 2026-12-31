@@ -549,9 +549,11 @@ export const say = {
     'Cannot push from here? List them in your report for the host. After NO RESULT, run them one at a time here (each is a small job, a slow one with PC_ONE_FILE=no-result set).',
     ...facts.warning ? [facts.warning] : [], say.again(facts, TYPED)].join('\n'),
   refused(kind, route, facts) {
-    const { filtered } = facts, files = facts.files?.filter(f => f !== PRIVATE_FILES)
-    // no pull request can test a copy's unsaved work, so where it needs more sends than one ask gives, it gets the first of them (round 8)
-    const all = route === 'send' && splitSends(files, undefined, facts.copy ? Infinity : SPLIT_SENDS), sends = all && all.slice(0, SPLIT_SENDS)
+    const { filtered } = facts; let files = facts.files?.filter(f => f !== PRIVATE_FILES)
+    // no pull request can test a copy's unsaved work, so where it needs more sends than one ask gives, it gets the first of them (round 8),
+    // by name: the test program finds them in another order each time
+    let sends = route === 'send' && splitSends(files)
+    if (route === 'send' && !sends && facts.copy) sends = splitSends(files = [...files].sort(), undefined, Infinity).slice(0, SPLIT_SENDS)
     const lines = []
     if (kind === 'slow unit file') {
       let min = 1
@@ -571,7 +573,7 @@ export const say = {
       try { times = readTimes() } catch {}
       for (const group of sends) lines.push(`Send them, in the background (about ${Math.ceil(minutesFor(group, times))} min): ` + say.send(facts, group))
       const later = files.length - sends.flat().length
-      if (later) lines.push(`These are the first ${files.length - later}. Once their answers are in, ask again with the other ${later}, those after ${sends.at(-1).at(-1)}.`)
+      if (later) lines.push(`These are the first ${files.length - later}. Once their answers are in, ask again with the other ${later}, every one not named above.`)
       if (files.length < facts.files.length) lines.push(`Not among them, since it reads this PC's own list of files: run ${PRIVATE_FILES} here by itself.`)
       lines.push('This puts this folder\'s code, unsaved work too, on a public branch, and what was sent stays public. If anything in it must stay private, run the files one at a time here instead, a slow one with PC_ONE_FILE=private set.')
       if (filtered) lines.push('A test-name filter is not sent: the whole files run.')

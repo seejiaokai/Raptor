@@ -1542,13 +1542,12 @@ test('round 7: CI is out only for the step it was taken out of, by every ordinar
     assert.equal(inherited(c), 'let through', c)
   for (const c of [`del env:CI; ${T}`, `Remove-Item env:ci; ${T}`, `Remove-Item -Path Env:\\CI -ErrorAction SilentlyContinue; ${T}`, `Remove-Item Env:CI; if ($?) { ${T} }`]) assert.equal(inherited(c, 'PowerShell'), 'let through', c)
 })
-test('round 8: CI is out for what a $( … ) runs too, and not where the step that takes it out may not have run', t => {
+test('round 9: the ordinary ways of taking CI out first are believed, in a block, a group or a joined line; what a $( … ) runs is held', t => {
   const { port, deps } = checkouts(t), T = BOTH_PART
   const inherited = (command, tool_name = 'Bash') => verdict({ tool_name, cwd: port, tool_input: { command, run_in_background: true } }, { ...deps, ci: () => true })?.refuse ?? 'let through'
-  for (const c of [`unset CI; out=$(${T})`, `unset CI; echo "$(${T})"`, `cd . && unset CI && ${T}`, `if true; then unset CI; ${T}; fi`]) assert.equal(inherited(c), 'let through', c)
-  assert.equal(inherited(`Remove-Item Env:CI; $out = $(${T})`, 'PowerShell'), 'let through')
-  for (const c of [`false && unset CI; ${T}`, `true || unset CI; ${T}`, `true || unset CI && ${T}`, `if false; then unset CI; fi; ${T}`, `out=$(${T}); unset CI`, `(unset CI); out=$(${T})`, `env -u CI echo $(${T})`]) assert.match(inherited(c), /would not be counted/, c)
-  assert.match(inherited(`if ($false) { Remove-Item Env:CI }; ${T}`, 'PowerShell'), /would not be counted/)
+  for (const c of [`{ unset CI; }; ${T}`, `cd . && unset CI; ${T}`, `cd . && (unset CI; ${T})`, `cd . && unset CI && (echo tests; ${T})`, `if true; then unset CI; ${T}; fi`]) assert.equal(inherited(c), 'let through', c)
+  assert.equal(inherited(`if (Test-Path Env:CI) { Remove-Item Env:CI }; ${T}`, 'PowerShell'), 'let through')
+  for (const c of [`if false; then unset CI; else out=$(${T}); fi`, `unset CI; out=$(${T})`, `(unset CI); out=$(${T})`]) assert.match(inherited(c), /would not be counted/, c)
 })
 test('round 8: a command whose one known word is yarn is read too', t => {
   const { port, ask } = checkouts(t)

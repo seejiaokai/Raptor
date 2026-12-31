@@ -1350,14 +1350,15 @@ test('D4855: the refusal names the real folder and says to go there, and what is
   // the disk does not tell capitals apart on Windows, and a shell keeps them as they were typed
   if (process.platform === 'win32') { assert.equal(typedIn(run, dir.toUpperCase()), null); assert.equal(typedIn(run, copy.toLowerCase(), { copy, commit }), null) }
 })
-test('D4855: the shell\'s own address reaches the question, and nothing is sent from a shortcut', t => {
+test('D4855: the shell\'s own address reaches the question, and nothing is sent from a shortcut', async t => {
   if (process.platform !== 'win32') return                               // there a program is always told the real one
-  const r = copied(t), link = join(r.base, 'short'); symlinkSync(r.dir, link, 'junction')
-  const sender = join(import.meta.dirname, 'tests-send.mjs')
+  const r = copied(t), link = join(r.base, 'short'), said = [], asked = [], was = process.cwd(); symlinkSync(r.dir, link, 'junction')
+  const run = (cmd, args, o) => { asked.push(args.join(' ')); return r.run(cmd, args, o) }
   try {
-    const x = spawnSync(process.execPath, [sender, '--chat', '9', '--files', A, '--dry-run'], { cwd: join(link, 'raptor-port'), encoding: 'utf8' })
-    assert.equal(x.status, 2, x.stdout + x.stderr); assert.match(x.stdout, /WRONG COMMAND: [^]*shortcut/)
-  } finally { rmSync(link) }
+    process.chdir(join(link, 'raptor-port'))
+    assert.equal(await main(['--chat', '9', '--files', A], { run, log: x => said.push(x), note() {}, times: () => ({}) }), 2, said.join('\n'))
+  } finally { process.chdir(was); rmSync(link) }
+  assert.match(said.at(-1), /^WRONG COMMAND: [^]*shortcut/); assert.ok(!asked.some(x => /push|write-tree|ls-remote/.test(x)), asked.join(' | '))
 })
 test('round 8: the sender started by a shortcut\'s address runs, and never ends as a pass with nothing said', t => {
   const r = repo(t), link = join(r.base, 'to-app'); symlinkSync(join(import.meta.dirname, '../..'), link, 'junction')
