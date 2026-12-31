@@ -35,12 +35,14 @@ the later merge keeps both (D78).
 <!-- /now -->
 <!-- now:claude/elastic-noether-204974 -->
 ### CHAT 690 (after 667): A QUICK DOUBLE PRESS BESIDE A QUESTION CARD ([FIRST-ADMIN-WALK-LEADS] (45)) — written 31 Dec 26 — verify before use
-- **Where it stands:** started. The fault repeated on GitHub first (`scripts/handpass/cardjump.mjs`), then a failing test, then the mend. WALK, medium risk: the question cards' shared code.
-- **The cause:** a press beside a card is its "Keep editing" (`ui/AskCard.tsx useOffCard`), which brings the form back into sight (`ui/DiscardCard.tsx backToHisBox`, the one body of all three such cards: "Discard what you typed?", the Input window's ✕ card and its "Open the other input" card). No second-press guard follows it.
-- **The mend planned:** in `backToHisBox`, before anything moves, note what stands round the press (`ui/stoodthere.ts`), then `eatAnswerTwin` with that note: what came under the finger is not pressed for half a second, what stood there unmoved is (D3286).
+- **Where it stands:** repeated, test written, mended; types and code style clean. **Not yet proved after the mend:** the chosen tests and the browser script on GitHub. Not walked, not read, not live.
+- **The cause:** a press beside a card is its "Keep editing" (`ui/AskCard.tsx useOffCard`), which moves the page to his form (`ui/DiscardCard.tsx backToHisBox`, the one body of all three such cards); no second-press guard followed.
+- **The mend:** `backToHisBox` first asks `ui/stoodthere.ts eatWhatComes`, which notes what stands round the press, then arms the app's one guard (`AskCard.tsx eatAnswerTwin`, asked as the press goes down: `landing`): for half a second what came there, or what the card covered, is not pressed; what stands unmoved is (D3286). "Keep editing" itself pressed three times is covered too: a plain ask for the same press no longer replaces a guard that knows what stood there (`knowing`). That line reaches Users' and the Leave War's guards also: the readers and the walk look there.
+- **Next, in order:** (1) the full check of the pull request read, and `cardjump.mjs` run again on GitHub (the command: `node scripts/ci/walk-send.mjs --chat 690 --scripts "scripts/handpass/cardjump.mjs" --pictures docs/img/handpass/cardjump --out D:/raptor-work/690/cj-after --anyway`): all but `suspend-late` must read NOTHING CHANGED; (2) scenarios by Astra and a fresh Opus, blind; the walk sized, its briefs cleared; two fresh Opus in Claude's cloud, phone and desktop; (3) then the reads: one Astra, one fresh Opus, blind; (4) the sheet closed, (45) archived, his look, his "merge live".
 - **His wish** (31 Dec 26, for this job too): no test or walk on his PC; GitHub or the cloud; ask him first if something cannot run there. Nothing live without his "merge live".
-- **Work files:** `D:/raptor-work/690/`. **Chat 667's** job, pull request 1105, is live; that chat is archived.
-- **Rulings:** none new · **Next chat number:** 691 or the next free one by the live titles · **Model:** Opus 5.6, high.
+- **To tell him:** the third press on "Keep editing" itself was the same hole and is mended with it; a control within 8 pixels of a card's edge may need one more press.
+- **The evidence sheet:** `raptor-port/docs/handpass/2026-12-31-quick-press-card.md`. **Work files:** `D:/raptor-work/690/`. **Chat 667's** job, pull request 1105, is live; that chat is archived.
+- **Rulings:** none new · **Reads owed:** none · **Next chat number:** 691 or the next free one by the live titles · **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/changes-list-669 -->

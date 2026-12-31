@@ -160,17 +160,21 @@ if (typeof window !== 'undefined') window.addEventListener('keydown', forgetLast
    list: leavewar/ui/gridguard.ts eatSecondTap). Then the time runs from when he can see it: the page had spent the press's own half second
    drawing it, and "Delete" pressed twice in the day's list placed a leave (the walk of 25 Dec 26). And only what came is spared the press: it
    answers whether the thing pressed next stood there all along. There a third press in that time is eaten as the second is: "Refuse" tapped
-   three times placed leave (a blind read, 25 Dec 26). After a card's answer a third is his own */
+   three times placed leave (a blind read, 25 Dec 26). After a card's answer a third is his own,
+   but after a Keep editing that moved the page (`landing`'s other caller, below): that answer's own guard stands, and the plain one asked after it changes nothing.
+   `landing`: asked as the press goes DOWN, by one that did its work then: a press beside a card that brings his form back (ui/stoodthere.ts eatWhatComes) */
 const ANSWER_TWIN_MS = 500
 let answerOff: (() => void) | null = null
+/* the press whose guard stands knowing what stood there (`stood`), while it does */
+let knowing: Press | null = null
 /* the control an event is on */
 const CONTROL = 'button, a, input, select, textarea, label, [role="button"]'
 const controlOf = (n: unknown): Element | null => (n instanceof Element ? n.closest(CONTROL) ?? n : null)
 // eslint-disable-next-line react-doctor/only-export-components -- the question cards' one second-tap rule, beside the rest of a press they eat (swallowRest); the Leave War's windows and the app's Escape list ask it too
-export function eatAnswerTwin(stood?: (e: MouseEvent) => boolean): void {
+export function eatAnswerTwin(stood?: (e: MouseEvent) => boolean, landing = false): void {
   /* (asked again for the same answer, or after its press is over: nothing changes) */
   const p = pressNow()
-  if (!p || p.up === null) return
+  if (!p || (p.up === null && !landing) || (!stood && knowing === p)) return
   answerOff?.()
   /* THE SECOND TAP MAY ALREADY BE DOWN (29 Dec 26; ui/presses.ts): on a busy page it is heard before the click that answered, so there is no press to
      come for the listener below. It is refused by its number, but on the control it went down on: where that stands under it yet it is pressed as ever
@@ -180,14 +184,14 @@ export function eatAnswerTwin(stood?: (e: MouseEvent) => boolean): void {
   for (const q of stood ? down2 : down2.slice(0, 1)) refuse(q, e => controlOf(e.target) === controlOf(q.path[0]) || !!stood?.(e))
   if (down2.length && !stood) return
   const last = down2.at(-1) ?? p
-  let until = p.up + ANSWER_TWIN_MS
+  let until = 0
   if (stood) {
     const seen = () => { until = performance.now() + ANSWER_TWIN_MS }
     seen(); requestAnimationFrame(seen)
   }
   const down = (e: PointerEvent) => {
     if (e.isPrimary === false || (e.pointerType || 'mouse') !== last.kind || e.button !== last.button || stood?.(e)
-      || madeAt(e) > until || Math.hypot(e.clientX - last.x, e.clientY - last.y) >= DOUBLE_PX) return off()
+      || madeAt(e) > Math.max(until, (p.up ?? p.down) + ANSWER_TWIN_MS) || Math.hypot(e.clientX - last.x, e.clientY - last.y) >= DOUBLE_PX) return off()
     if (!stood) off()
     /* (immediate: a card the answer brought up — the Tracker's question after Discard — never takes it as a press off it) */
     e.stopImmediatePropagation()
@@ -199,11 +203,11 @@ export function eatAnswerTwin(stood?: (e: MouseEvent) => boolean): void {
   const key = () => off()
   const off = () => {
     if (answerOff !== off) return
-    answerOff = null
+    answerOff = null; knowing = null
     window.removeEventListener('pointerdown', down, true)
     window.removeEventListener('keydown', key, true)
   }
-  answerOff = off
+  answerOff = off; knowing = stood ? p : null
   window.addEventListener('pointerdown', down, true)
   window.addEventListener('keydown', key, true)
 }

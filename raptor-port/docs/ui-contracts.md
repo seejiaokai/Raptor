@@ -2216,6 +2216,13 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   saying the same, and nothing gone or moved from the points round it (so not a name that lay behind the Filter's panel, nor an armed "Delete"
   that slid under the finger; a control showing under 8 pixels is not heard either); "Add person" pressed
   twice itself adds once and its receipt stands. Where something came, a third quick press is not heard by it either.
+- **Keep editing, however a pointer gives it, is one press where it brings his form back into sight** (31 Dec 26, [FIRST-ADMIN-WALK-LEADS] (45)): a press beside a
+  question card is its Keep editing (D3225), the page moves to his form (D3349), and the second press of a quick pair fell on what had come there: "Suspend",
+  "Archive", a third on "Delete". Every such card goes through `DiscardCard.tsx backToHisBox` ("Discard what you typed?", the Input window's cross and its
+  "Open the other input"), which first notes what stands round the press (`ui/stoodthere.ts eatWhatComes`): for half a second from the let-go, or from when he
+  can see the page moved if later, a press at that spot presses nothing that came or that the card covered, a third no more than a second. What stands
+  there unmoved is pressed, the thing pressed first too: "a second press on it is an ordinary press" (D3286). A control within 8 pixels of the card's edge may need
+  one more press. The other question cards move nothing and are as they were. Pins: `ui/askcard-off-press-moves.test.tsx`, `e2e/users-fit.spec.ts`.
 - **A press that closes what took the page away is one press, however fast he makes it twice** (lesson 51): the list says a question, a sheet or a shaded
   window was closed by a press in it, and the second half of that double tap is eaten (`AskCard.tsx eatAnswerTwin`), judged by when he pressed,
   not by when a busy page heard it. **Which press did what is asked of the app's one record of presses (`ui/presses.ts`, which says how a click

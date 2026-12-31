@@ -25,6 +25,7 @@ import { requestAdminUsers, requestAdminSquadrons } from '../state/view'
 import { notify } from '../state/store'
 import { usersOutOfSight, squadronsOutOfSight } from './guard'
 import { AskCard } from './AskCard'
+import { eatWhatComes } from './stoodthere'
 import { useVersion } from './useStore'
 import { discardStanding, discardStale } from './discard'
 import { oneName } from './discard-names'
@@ -119,6 +120,8 @@ function caretBox(els: readonly (HTMLElement | null)[]): { box: HTMLElement; for
  *  card's, and the Input window's own two questions' (InputWindow.tsx), which left the box out of sight and the keys on the cross */
 // eslint-disable-next-line react-doctor/only-export-components -- the one body of "Keep editing", beside the card it was made for; the Input window's own two questions call it too
 export function backToHisBox(forms: readonly (HTMLElement | null)[], at: HTMLElement | null): void {
+  /* (first, while all stands as he saw it: a second quick press beside the card presses nothing that this brings under it) */
+  eatWhatComes()
   const to = caretBox(forms)
   if (to) {
     /* THE ☰ MENU IT WAS ASKED FROM CLOSED FIRST (the fix round's item 3, chat 325 — Astra's finding 4; Keep editing closes the

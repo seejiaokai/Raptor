@@ -588,6 +588,47 @@ test('a quick press on the control beside the first, which has not moved, is hea
   await expect(page.locator('#accList .od-row-on')).toHaveAttribute('data-person', upper!)
 })
 
+/* A QUICK SECOND PRESS BESIDE "DISCARD WHAT YOU TYPED?" ([FIRST-ADMIN-WALK-LEADS] (45), the walk of 31 Dec 26): the first is Keep editing and brings his row
+   back into sight; the second fell on the "Suspend" it had moved there, a third on "Delete" (ui/stoodthere.ts eatWhatComes; the rest:
+   ui/askcard-off-press-moves.test.tsx) */
+for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const) {
+  test(`quick presses beside "Discard what you typed?" press nothing in the row it brings back; what has not moved is pressed (${tag})`, async ({ page }) => {
+    await page.setViewportSize({ width: w, height: h })
+    await login(page)
+    await users(page)
+    const row = '#accList .acc-row[data-person="bane"]', card = page.getByTestId('discard-card')
+    await page.locator(`${row} .acc-tap`).click()
+    await page.selectOption('#accEdRole', 'admin'); await page.locator('[aria-label="Access to 149"] [data-line="view"]').click()
+    /* the question raised by another name, from the top of the list, his row far below */
+    const raise = async () => {
+      await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300)
+      const at = await page.locator('#accList .acc-tap').evaluateAll(els => { const b = els.map(x => x.getBoundingClientRect()).find(r => r.top > innerHeight / 2)!; return [b.left + 40, b.top + b.height / 2] })
+      await page.mouse.click(at[0]!, at[1]!); await expect(card).toBeVisible(); await page.waitForTimeout(600)
+    }
+    await raise()
+    await page.mouse.click(w - 8, h - 60); await expect(card).toHaveCount(0); await page.waitForTimeout(600)
+    for (const [sel, presses] of [['#accEdOnOff', 2], ['#accEdArchive', 2], ['#accEdDel', 3]] as const) {
+      const b = (await page.locator(sel).boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2
+      expect(y, `premise: ${sel} is in sight once his row is back`).toBeLessThan(h)
+      await raise()
+      expect(await page.evaluate(([px, py]) => !!document.elementFromPoint(px!, py!)?.closest('[data-testid="discard-card"]'), [x, y]), 'premise: beside the card').toBe(false)
+      for (let k = 0; k < presses; k++) { await page.mouse.click(x, y); await page.waitForTimeout(80) }
+      await expect(card).toHaveCount(0)
+      expect(await page.evaluate(([px, py, q]) => document.elementFromPoint(px as number, py as number)?.closest(q as string) !== null, [x, y, sel]), `premise: ${sel} came there`).toBe(true)
+      await expect(page.locator(`${row} #accEdSave`), 'his row open, he is as he was').toBeVisible()
+      await expect(page.locator('#accEdDel')).not.toContainText('again')
+      await page.waitForTimeout(700)
+    }
+    /* his D3286: where "Filter" has not moved, a second press on it is an ordinary one; where the page carried it off, nothing is pressed */
+    await raise()
+    const f = (await page.locator('#accFilter').boundingBox())!
+    await page.mouse.click(f.x + f.width / 2, f.y + f.height / 2)
+    const still = Math.abs((await page.locator('#accFilter').boundingBox())!.y - f.y) < 0.5
+    await page.mouse.click(f.x + f.width / 2, f.y + f.height / 2)
+    await expect(page.locator('#accFilterPanel')).toHaveCount(still ? 1 : 0)
+  })
+}
+
 /* D672'S READING 6 — "in view" is WHOLLY on screen — on Users itself; a refused request put back; an archived man's name (chat 644, 29 Dec 26) */
 const topBar = (page: Page, word: string) => page.locator(`.topbar button[aria-label="${word}"]`).click()
 const wholeOn = (page: Page, sel: string) => page.locator(sel).first().evaluate(r => {
