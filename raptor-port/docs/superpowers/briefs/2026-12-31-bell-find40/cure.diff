@@ -1,0 +1,54 @@
+diff --git a/raptor-port/src/engine/overlay.ts b/raptor-port/src/engine/overlay.ts
+index f44e775..94c4a9b 100644
+--- a/raptor-port/src/engine/overlay.ts
++++ b/raptor-port/src/engine/overlay.ts
+@@ -450,7 +450,7 @@ function landRequests(days: any[], ctx: ViewCtx, info: ViewDayInfo[], taken?: Se
+     /* a week read that is not on screen: the loaded week's own rows stand too */
+     if (!ctx.loaded && stands(DAYS as any[], id)) continue
+     /* …and every other saved week's (the finder never lands, so this cannot recurse); unreadable fails closed */
+-    if (rowElsewhere(id, r) !== null) continue
++    if (rowElsewhere(id, r, unit) !== null) continue
+     /* a PUBLISHED day: not a request its current issued version PLACED ON THIS DAY (its row is in the issued day — only
+        the holder's Accept puts that one back, with its issued id: a read never undoes a load of an older version, D98),
+        nor one it TOOK OFF ('r' at issue — D174 / D176: woken since, it stays unlanded, as before). Any other lands as a
+diff --git a/raptor-port/src/engine/weekstash.ts b/raptor-port/src/engine/weekstash.ts
+index a14b05c..ff434d3 100644
+--- a/raptor-port/src/engine/weekstash.ts
++++ b/raptor-port/src/engine/weekstash.ts
+@@ -21,7 +21,7 @@
+    answered (a schedule that remembered while its inputs forgot) cannot
+    recur because inputs, people, the plan layer and every week now persist
+    together or not at all. */
+-import { weekBundle } from './weeks-data'
++import { weekBundle, weekDatesAbs } from './weeks-data'
+ import { CURWEEK } from './waves'
+ import { dayIso } from './verid'
+ import { INPUTS, inputCoversDate } from './inputs'
+@@ -235,7 +235,7 @@ function stashRowsBySrc(v:any):SrcCands|null{
+   try{
+     const p=JSON.parse(String(blob));
+     if(p&&typeof p==='object'&&Array.isArray(p.d)){
+-      const dates=weekBundle(wkOf(v)).dates;
++      const dates=weekDatesAbs(wkOf(v));
+       rows=new Map();
+       p.d.forEach((d:any,di:number)=>{ for(const r of ((d||{}).ground||[])){ const s=r&&String(r.src||''); if(!s)continue;
+         let l=rows!.get(s); if(!l)rows!.set(s,l=[]); l.push({row:r,di,dt:dates[di]}); } });
+@@ -269,13 +269,13 @@ export function stashGroundBySrc(v:any):Map<string,{row:any,di:number}>|null{
+    could not be read and none was found readable, or null when it stands nowhere else. `inp` (the request) narrows the
+    unknown to the weeks it could have a row in — a row stands only on a day its request covers (its card is drawn there)
+    — so one unreadable saved week never blocks every other request in the app. Without it, any unreadable week counts. */
+-export function rowElsewhere(id:any,inp?:any):{week:string,di:number,iso:string,row:any}|'unreadable'|null{
++export function rowElsewhere(id:any,inp?:any,unit:string=UNIT):{week:string,di:number,iso:string,row:any}|'unreadable'|null{
+   const want=String(id||''); if(!want)return null;
+   let unread=false;
+-  for(const k of stashKeys()){
+-    if(k===CURWEEK)continue;
+-    const hit=standingRowIn(k,want,inp);
+-    if(hit==='unreadable'){ if(!inp||(weekBundle(k).dates||[]).some((dt:any)=>inputCoversDate(inp,dt)))unread=true; continue; }
++  for(const k of stashUnitKeys(unit)){
++    if(unit===UNIT&&k===CURWEEK)continue;
++    const hit=standingRowIn(qualify(unit,k),want,inp);
++    if(hit==='unreadable'){ if(!inp||weekDatesAbs(k).some((dt:any)=>inputCoversDate(inp,dt)))unread=true; continue; }
+     if(hit)return {week:k,di:hit.di,iso:dayIso(k,hit.di),row:hit.row};
+   }
+   return unread?'unreadable':null;

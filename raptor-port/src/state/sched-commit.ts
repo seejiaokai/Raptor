@@ -48,13 +48,14 @@ import { keyDay } from '../engine/keys'
 import { CURWEEK } from '../engine/waves'
 import { isPreservedWeek } from '../engine/weekstash'
 import { UNIT, inView } from '../engine/unitview'
+import type { OilWorld } from '../engine/oilev'
 import { split } from '../storage/unitid'
 import { HIST, histSnap, histRestore, setSchedResync } from './history'
 import { setSchedEpilogueHook, HOOKS } from '../engine/hooks'
 import { issuedDisclosed, discloseIssued } from './disclosure'
 import { PLANPUCKS, DAYRMK } from './plan'
 import { storedPlanJoined } from './plan-foreign'
-import { NOTICES, noticePass, quietOilOf, replacedBidsOf, APP_ACTS, notePassMade, noticeSqInp, sqInpLinesOwed } from './notices'
+import { NOTICES, noticePass, oilGivenOf, quietOilOf, replacedBidsOf, APP_ACTS, notePassMade, noticeSqInp, sqInpLinesOwed } from './notices'
 import { sqInpActor } from './perms'
 import { schedulersAsSaved } from './acctlines'
 import { WARNOFF, DPREV, prunePreviews } from './view'
@@ -492,7 +493,7 @@ function applyEnd(): void {
    Leave War command but a posting (which keeps telling, with no name) and a filing (a course, an overseas duty — no war
    leave of its own) */
 const warDoor = (type: string): boolean => type.startsWith('lw.') && !APP_ACTS.has(type) && type !== 'lw.file'
-const TOLD = new WeakMap<object, { before: Map<string, any>; made: Set<string> }>()
+const TOLD = new WeakMap<object, { before: Map<string, any>; was: OilWorld; made: Set<string> }>()
 /* whose commands tell: a person's own, and the app's own acts on a man whatever raised them — never a restore, a seed
    or a change arriving from another device */
 const tells = (env: { origin: string; type: string }): boolean =>
@@ -503,6 +504,10 @@ const tells = (env: { origin: string; type: string }): boolean =>
    he is given an input of his own, then it is saved) had moved the baseline before any end ran, so the first end saw
    the cut already made and the two people left in the shared leave were told nothing — found by the older tests
    re-expressed, 12 Oct 26. */
+/* …AND THE WORLD THE CHANGE WAS MADE IN (`was` — 30 Dec 26, his D4766 to D4768): the loaded week's days beside the inputs, from the
+   same records, so the bell can ask who an input earned for before the save as it stood then (engine/oilev.ts inputEarns): read of the
+   world after, one who had stood behind its ALL AVAIL and was added by name was busy with it already. Pointers to what is already
+   read, never copies. Of a week not on screen its stored copy serves both sides: no command that changes an input writes one. */
 function tellBegin(rebase = false): void {
   const env = activeEnvelope()
   if (!env || !tells(env)) return
@@ -510,9 +515,9 @@ function tellBegin(rebase = false): void {
   /* (rebase: an input command that starts a command of its own takes the image again once the resync has taken up what
      was written outside every command — fix read 8, fault W, commitInputsWith below; never once a pass has told) */
   if (had && !(rebase && !had.made.size)) return
-  const before = new Map<string, any>()
-  for (const r of schedRecords().values()) if (r.collection === 'inputs') before.set(r.id, r.value)
-  TOLD.set(env, { before, made: had ? had.made : new Set() })
+  const before = new Map<string, any>(), days: any[] = []
+  for (const r of schedRecords().values()) if (r.collection === 'inputs') before.set(r.id, r.value); else if (r.collection === 'days') days.push(r.value)
+  TOLD.set(env, { before, was: { unit: UNIT, wk: CURWEEK, days, inputs: [...before.values()] }, made: had ? had.made : new Set() })
 }
 function tellPass(): void {
   const env = activeEnvelope()
@@ -526,7 +531,7 @@ function tellPass(): void {
   const pid = env.actor && env.actor.personId != null ? String(env.actor.personId) : null
   const from = NOTICES.length
   const list: readonly any[] = INPUTS                  // read once, for the two passes below
-  noticePass(t.before, list, { actor: pid, app: APP_ACTS.has(env.type), skipLw: warDoor(env.type), replaced: replacedBidsOf(env), quiet: quietOilOf(env) })
+  noticePass(t.before, list, { actor: pid, app: APP_ACTS.has(env.type), skipLw: warDoor(env.type), replaced: replacedBidsOf(env), quiet: quietOilOf(env), was: t.was, given: oilGivenOf(env) })
   /* …AND THE SQUADRON'S SCHEDULERS, OF A SHARED INPUT DELETED (his D4347, D4490, D4495), AND OF SOMEONE A MEMBER
      WHO MAY CHANGE IT TOOK OFF IT (D4663): worked out from the same two images, taken back and written afresh with the rest at a later end, so a command tells
      each of them once */

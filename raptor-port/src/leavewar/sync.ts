@@ -440,7 +440,7 @@ export function installAbsenceDoor(): void {
      real date, and who an ALL / ALL AVAIL puck stands for ([ALL-AVAIL-REDEF]).
      Same seam, same reason — the engine cannot ask a war anything. */
   HOOKS.oilDayISO = (di: number) => labelToISO(DATES[di]) || ''
-  HOOKS.oilSentinel = (iso: string, win: [number, number], day: Day) => availableFor(iso, win, day)
+  HOOKS.oilSentinel = (iso: string, win: [number, number], day: Day, unit?: string, inputs?: readonly WarInput[]) => availableFor(iso, win, day, unit, inputs)
   /* WHICH YEAR'S PERIOD IS MISSING (owner's ruling D19, 22 Sep 26). A weekend
      COUNTS as a day that earns whether or not a war holds it — that is the
      calendar, and the predicate above says so. But the credit can only be
@@ -2383,10 +2383,12 @@ export function withUsOn(unit: string, iso: string) {
 
    The war grid needs no separate read: an approved war-side leave exists as an
    Input too, so INPUTS is the one absence record this consults. */
-export function availableFor(iso: string, win: [number, number], day?: Day): string[] {
+/* (`inputs` — whose own commitments keep them out: the inputs as they stand, unless they are asked of as they stood before a
+   command — engine/oilev.ts inputEarns) */
+export function availableFor(iso: string, win: [number, number], day?: Day, unit: string = UNIT, inputs: readonly WarInput[] = warInputs()): string[] {
   const out: string[] = []
   const isoOrd = +iso.replace(/-/g, '')
-  const present = withUsOn(UNIT, iso)
+  const present = withUsOn(unit, iso)
   /* computed ONCE for the whole walk, not per person: dayEngaged is a full pass
      over the day, and this loop runs sixty times per sentinel window. */
   const engaged = day ? dayEngaged(day) : null
@@ -2402,7 +2404,7 @@ export function availableFor(iso: string, win: [number, number], day?: Day): str
      INPUT (its filing, its kind, its dates, its hours) — and then read as LINES, one a named person (engine/inputs.ts
      inputLines): a man's own line is his commitment over the window, whoever else is in the input, and an input for
      ALL AVAIL / ALL has no line and so keeps nobody out. */
-  const keptOut = new Set<string | undefined>(warLines(warInputs().filter(inp => {
+  const keptOut = new Set<string | undefined>(warLines(inputs.filter(inp => {
     /* A REMOVED REQUEST IS SILENT EVERYWHERE (Astra, 21 Sep 26). The dormant
        test used to sit on the `commit` branch only, so a Training or Meeting
        the scheduler had turned down correctly stopped speaking — while a
@@ -2421,9 +2423,9 @@ export function availableFor(iso: string, win: [number, number], day?: Day): str
     if (!away && !commit) return false
     return covers(inp) && hits(inp)
   })).map(l => l.person))
-  /* the people of the schedule this day belongs to — the one in view (multi-squadron step 3, engine/roster.ts): another
+  /* the people of the schedule this day belongs to — `unit`, the one in view unless it is said (multi-squadron step 3, engine/roster.ts): another
      squadron's men are never in this squadron's ALL AVAIL crowd (borrowing, batch 3, brings them in by name) */
-  for (const id of rosterOf(UNIT, iso)) {
+  for (const id of rosterOf(unit, iso)) {
     const p = rosterBody(id)
     if (!p || p.special || p.pers) continue
     const { ours, sans } = present(id)
