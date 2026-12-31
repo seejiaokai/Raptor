@@ -20,18 +20,18 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
-<!-- now:claude/infallible-volhard-a93a35 -->
-### CHAT 702 (after 700): is this the clean point to move to the new repo? NOT YET — written 31 Dec 26, about 14:20 — verify before use
-- **What it is:** he asked how far each chat is, when a clean point comes to move to another repo, and which feature first (chat 700); chat 702 looked at the list. Notes only, no app change; it holds no job of the app. The branch changes a working guide and the general rulings page, so it waits for his "merge live".
-- **The two reads owed are done** (31 Dec 26, Astra and a fresh Opus, high, blind, on `raptor-port/docs/bug-check-order.md` §5): Astra held the line; the Opus found that it had lost "not held for a batch", put back in the reader's words; both named the same old wording in [ASTRA-LOOK-BACK] and Astra its plan's too, both put right. Reports: `D:/raptor-work/702/astra-report.md`; the Opus's in the pull request.
-- **THE CLEAN-POINT LIST, as looked at 31 Dec 26, about 14:00:** 1104 live, `main`'s own check green (13:55). Not live: 1088 (chat 680, its new design not tried yet), 1109 (698, its design back with Astra for its one try), 1111 (666, a cloud walk running), 1114 (682), 1116 (701, a fix being made), 1117 (697, two cloud walks running). [LW-WINDOWS-ABOVE-KEYS] waits for his answer to four questions (chat 699). The limits test waits for his try (chat 657), best before about 7 Jan. Drafts 884, 1021, 1022, 1076 still open. What stands on a branch or his PC alone: [MOVE-CARRY-OVER].
-- **At the move itself:** run `D:/raptor-work/702/only-copies.mjs` again; every open branch merged or named there.
+<!-- now:claude/repo-move-702 -->
+### CHAT 702 (after 700): the move to the new repo is TALON, [GITHUB-SHRINK]; not yet the clean point — written 31 Dec 26, about 14:50 — verify before use
+- **What it is:** he asked when the clean point comes to move to the new repo. Asked A, his own copy, or B, the IT side's, he answered **"A"** (31 Dec 26). The agent's reading: that is **talon** (D3376, 6 Dec 26), planned to revision 5 and rehearsed on 8 Dec 26: `raptor-port/docs/superpowers/plans/2026-12-06-github-shrink-talon-plan.md`. Never write a second plan. Chats 700 and 702 both asked him this without finding it; told to him.
+- **Live:** pull request 1119, on his "merge live" of 31 Dec 26 (D4910, D4911, the guide's line, [MOVE-CARRY-OVER]).
+- **THE CLEAN-POINT LIST, as looked at 31 Dec 26, about 14:00:** 1104 live. Not live: 1088 (chat 680, its new design not proven), 1109 (698, its design back with Astra for its one try), 1111 (666, a cloud walk running), 1114 (682), 1116 (701, a fix being made), 1117 (697, two cloud walks running). [LW-WINDOWS-ABOVE-KEYS] waits for his answer to four questions (chat 699). The limits test waits for his try (chat 657), best before about 7 Jan. Drafts 884, 1021, 1022, 1076 still open. Clean point: about 4 to 6 Jan, chat 700's loose guess.
+- **Next:** from 4 Jan 27, or once no more than two open jobs are left: the plan brought up to date, points (a) to (g) in its last section. Then the plan's step 1, the quiet day: list the chats, run `D:/raptor-work/702/only-copies.mjs` again, push what is on his PC alone, both backups, the keep list, and his go (step 1.6, one message, four choices).
 - **The 11 harmful jobs put to him, NOT YET ANSWERED ("Should detachments start once these 11 harmful fixes are done, whatever small faults turn up?"):** the list stands at the head of `OUTSTANDING.md`. By D4911 they may come after the move.
 - **To ask him, by D4910:** [FIRST-ADMIN-WALK-LEADS] (44), a pen or finger put down while the right mouse button is held can take a person off a calendar note; it does harm and he named that kind as low. Recommended: leave it last.
-- **Not settled:** whether the new repo is his own copy or the IT side's (asked again by 702; the move is not planned before he says); what expanding SANS means. **Not compared by anybody:** the look-back's seven walks, listed as not started, against the full check of 27 Dec 26.
+- **Not settled:** what expanding SANS means. **Not compared by anybody:** the look-back's seven walks, listed as not started, against the full check of 27 Dec 26.
 - **His "Yes tell them", 31 Dec 26, about 12:35:** every chat finishes its one job and starts nothing new until the move, [LW-WINDOWS-ABOVE-KEYS] stopping at its drawings. All nine chats received it.
 - **From chat 696's block, its job live:** [PH-PUBLISH-AGAIN-BELL] (D4830) may now be built, after the move; `D:/raptor-work/692/read-a1` and `read-a2` stay until [REQ-ROW-REVIVES] is built.
-- **Rulings:** D4910, D4911 · **Walk:** none, no app change · **Reads owed:** none · **Work files:** `D:/raptor-work/702/` · **Next chat number:** 703 or the next free one by the live titles (D1744) · **Model:** Opus 5.6, high.
+- **Rulings:** none new · **Walk:** none, no app change · **Reads owed:** none · **Work files:** `D:/raptor-work/702/` · **Next chat number:** 703 or the next free one by the live titles (D1744) · **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/event-save-foot-660 -->
