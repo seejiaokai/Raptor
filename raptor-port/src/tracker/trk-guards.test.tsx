@@ -121,9 +121,10 @@ it('Export, his marks coming back short: said, and no file; read whole, the file
   whole(); const b = await exported(); expect(b.text).toContain('marg')
 }, 60_000)
 
-it('a chart brought in while another is still loading (forced): it waits its turn, and nothing is refused', async () => {
-  await course('ZZ ONE'); const [a, b] = await two(); const f = await file([a]); await go(a)
-  const said = await job(async () => { const p = C.switchSyllabus(b), q = C.applyCharts(f.charts, { ids: [a], mode: 'add', rename: { from: a, to: 'sczzcopy', label: 'ZZ COPY' } }); await p; await q })
+it('a chart brought in while another is still being read (forced): it waits its turn, and nothing is refused', async () => {
+  await course('ZZ ONE'); const [a, b] = await two(); await go(b); await adds(MEN[0]!, 'b'); const f = await file([a]); await go(a); let q: any = null
+  const ran = amid(`:${b}:m:`, () => { q = C.applyCharts(f.charts, { ids: [a], mode: 'add', rename: { from: a, to: 'sczzcopy', label: 'ZZ COPY' } }).catch((e: any) => String(e?.message || e)) })
+  const said = await job(async () => { await C.switchSyllabus(b); await q }); whole(); expect(ran(), 'the premise: in the middle of the reading').toBe(1)
   expect(said).not.toContain(C.NOT_SAVED); expect(C.curSylId()).toBe(b); expect(C.SYL.length).toBeGreaterThan(0); expect(charts()).toContain('sczzcopy')
 }, 60_000)
 

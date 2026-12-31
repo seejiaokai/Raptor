@@ -54,7 +54,7 @@ D4822 (the button and window go, Import made safe, the three costs), D122 (an im
 **The door check:** no new control, so no new door. One goes: its tool strip closes up, and the windows' lists other code asks about lose it.
 
 ## The five sizing lines
-(after the read's fixes)
+Of the whole job, the window that went and the students: the last section of this sheet, "The walk, sized".
 
 ## The host's press of the main route, before the read
 31 Dec 26, the built app, desktop 1440 and phone 390, the script turned from the window to Import and the + buttons; pictures in `D:/raptor-work/676/walks/2026-12-31-host/`. No error on any page.
@@ -240,3 +240,60 @@ Chrome draws each row 0.6 taller, so the test there allows 5. The built pictures
 **Kept test that turned in Task 5 (D4503):** `tracker.test`, "a linked student's chip says so": a blue dot and "On the squadron roster as Ranger"; now no student wears either (D4901).
 
 **Not looked at yet:** the open crew list on a real Windows screen (its lines are given their own colours); his iPhone.
+
+**Task 6, the kept tests, the browser suites and the records (chat 713, 31 Dec 26).**
+- **The Tracker's browser suite** picks its students from the roster: the + Add window looked at (no box to type a name in, no OK, a search finding nobody), the puck, no pencil, no dot, the file's students known by their person.
+- **Two routes** in the guide, each pressed at both sizes: adding a student; the callsign he shows.
+- **`trk-import-list` Y5,** the refusal Task 4 owed: something here changed while the file's students were matched, so nothing of it is written.
+- **`byName` is gone** from `core.js`; the tests that used it find a student by his number.
+- **Two finds of the scenario designers mended, red first:** Crew order open, and a man on it deleted: a row stayed with a number and no name; Failures, Down days, a lull period and Copy to… stayed up on nobody. Now his row goes and those windows shut (`trk-who` Z37, Z38). Both can be met today.
+- **The first full check** (run 52981829596): three parts red, each the test's own fault: the list of who may read every person (now with its reason), the browser suite's second import by bare names, and the bar's height at 402 with a 14-letter callsign, where GitHub's letters are wider. **The second** (run 52984975222): green, every part; the Tracker's browser suite 472 of 472.
+
+**The break list, 163 pieces** (128 before; 16 whose rule went are out, 7 refitted, 51 new). Runs 52981826324 and 52984974648: all but 18 of the new and refitted ones caught. The 18 are guards against a state no known press brings about, and no kept test noticed them gone: a new file, `trk-guards.test.tsx`, 16 cases, forces each state. Run on his PC, each guard broken alone: all 17 caught (31 Dec 26; 146 at the second try, its case asking a moment too early at first). 177 to 179, the two finds below, were caught on GitHub.
+- **One leaves the list, with no test: 143,** an import's leave to save taken back at its end. The leave is an object only the import itself holds, and it saves nothing after its end, so nothing can show the difference; the line stays, as the plan has it.
+- **Two set-ups of the new file were wrong at first, not the app:** a refusal by rights needs somebody signed in, so the save's own check refuses instead; and the opening reads the chart before the typed details, so its one repair (a missing ball's place, no detail touched) is stored even then. The guard is for a chart picked after.
+
+**The designers' other finds, judged:**
+| Find | Verdict |
+|---|---|
+| "0 days" of down days for a man of another squadron, brought in by a file | older, the live app the same: [TRK-FOREIGN-DOWN-DAYS] |
+| A member whose callsign is "Unknown": his marks name nobody, his place is not kept | older, the live app the same: [TRK-CALLSIGN-UNKNOWN] |
+| The card not refitted when a callsign changes while the Tracker is out of sight | by the code it is measured again as the page comes back (its width goes from nothing to something); W2 looks |
+| The big ball's words run into the next name | known, [TRK-BALL-NAMES-TOUCH]; W6 looks |
+| Import's report on a deleted man who had finished and stays | W15 and W18 read its words |
+| "No students on this course yet." while he is on another chart of it | older words; W20 records it |
+| The Delete question says nothing of the Tracker | ruled, filed: [TRK-GONE-OLD-BACKUP] 5a, 5b |
+
+## Roll-call: a student's name, his grey word, his puck
+Listed from every call of the five functions that give them (`fullName`, `nameOf`, `labelOf`, `goneWord`, `puckOf`) and of `Who`. Gesture: none of these is pressable but where said.
+| Place | Callsign of now | Grey word | Usable, and what else is painted there | Seen |
+|---|---|---|---|---|
+| Students card, each row | yes, in his puck | yes, whole; his own row on a phone | the ✕ only; a press on the puck must not do anything (D4901) | W1, W2 |
+| The same, a man the app does not hold, or a demo student | must not be a puck, because the app has none: his plain name | must not, because nobody knows | the ✕ | W1, W21 |
+| Big ball | yes | yes, under the name | a press picks him; the next man's name beside it | W6, W10 |
+| Crew box, closed | yes | yes, short: "arch", "del" | opens the list; two texts on one spot, the box's own made clear | W5 |
+| Crew box, its list | yes | yes, whole | a pick | W5 |
+| The bar put away (^) | yes | yes | | W5 |
+| Overall, Plannable now, Pace, Lull periods, their headings | yes | yes | | W9, W14 |
+| Failures, its card and its window; "No failures recorded for…" | yes | yes | its ✕; shut when he leaves | W11, W14 |
+| Down days' window | yes | yes | its ✕; shut when he leaves | W11, W14 |
+| The lull calendar; Copy to…, its heading, each tick, its foot | yes | yes | shut when he leaves; his tick goes | W11, W14 |
+| The marking window's title | yes | yes | shut when he leaves | W8, W9 |
+| The event bubble, the failure bubble | yes | yes | | W9 |
+| Show All, the hover of each mark | yes | yes | D | W9 |
+| Crew order | yes | yes; A to Z by the callsign alone | drag, ▲▼; his row goes when he leaves | W10, W11 |
+| The questions: Remove, remove a lull period | yes | yes | | W7, W15 |
+| Undo and Redo's hover words, on the app's top bar | yes | yes | D | W9, W23 |
+| Import's report, a man left out | yes | must not, because the sentence itself says he was deleted | | W18 |
+| Export's file | yes, as it is that day | must not, because the file is no screen, and Import asks the app here | | W17, W27 |
+| Who gave a mark (in the file alone) | must not, because it keeps the name as at the time (D1589) | must not | | W27 |
+| + Add's list | yes | must not, because it offers nobody archived or deleted | tap, Enter | W3 |
+
+**The door check.** To add: + Add, a tap or Enter on the one name left. To take off: the ✕. To order: Reorder. To change what he is called: Quals, or Users for an archived man, never here. Gone with no door left on purpose: typing a name, the student's pencil, OK (D4900, D4901).
+
+## The walk, sized (order §7.0; after the roll-call, 31 Dec 26)
+1. **The type:** B and D (the card anew, a name drawn in twenty places), C (+ Add without its box), E (the card's layout), G (Import, delete, Undo, a reload), and the window that went.
+2. **What only a walk could find:** the card, the crew box and the big ball in his phone's engine; a place that kept an old name or no grey word; what a double tap presses; a window behind another; what stands after Import and a reload. The tests hold the matching, the refusals and the forced readings.
+3. **The ledger:** the last three Tracker walks of this risk (26, 28 and 29 Dec) took two fresh Opus each, 18 to 24 scenarios, 14 to 36 minutes, and found none to four in the change; the drawn ones (3 and 8 Nov) found theirs in one engine alone. So both engines, and every place pressed.
+4. **The walk chosen:** two fresh Opus side by side on one frozen build, their own worlds: walker 1 what a person sees, walker 2 what is saved. The plain-user round and 27 scenarios, W1 to W27, from the two blind lists: `docs/superpowers/briefs/2026-12-31-trk-roster-only-walk.md`, which also gives every lesson its row, or why it cannot apply. 402 and 1536, with 360 for the crew box. The drawing check: the card's measures are `e2e/trk-students-card.spec.ts`, run on GitHub, and W1 sets the build beside the drawings. Left to tests, each named there: the readings no press can spoil.
+5. **After the walk:** its row in the ledger.
