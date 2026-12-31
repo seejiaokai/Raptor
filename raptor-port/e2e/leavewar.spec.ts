@@ -21,7 +21,7 @@
    people's own SXO flags match the seed's. */
 import { existsSync } from 'node:fs'
 import { chromium, expect, test, type Locator, type Page } from '@playwright/test'
-import { afterItCame, elevenCounters, fingerTap, login, openManning, pressMore, rearrangeOn, go, gridAtRest, lwRole, lwView, moveOneTo, openLeaveWar, raptorRole, scrollTo, calendarOnTop, dateBoxValue, pickDate, tapCalendarDate, openChip, datesWindow, openDatesWindow, closeDatesWindow, tapMonths, closeBidding, openMonths, expectPinned } from './app'
+import { afterItCame, elevenCounters, fingerTap, login, openManning, pressMore, rearrangeOn, go, gridAtRest, lwRole, lwView, moveOneTo, openLeaveWar, raptorRole, scrollTo, calendarOnTop, dateBoxValue, pickDate, tapCalendarDate, openChip, datesWindow, openDatesWindow, closeDatesWindow, tapMonths, closeBidding, openMonths, expectPinned, noteRefusals, refusedOn, timedPresses } from './app'
 
 /** Open the figure picker. The whole column header is the control — the two
  *  arrows it replaced were 13px glyphs the owner could not hit on a phone. */
@@ -10769,16 +10769,6 @@ async function decisionList(page: Page, less = false) {
   return { at, rows, count, ok, spot, tap, settle }
 }
 
-/** what a refused press had gone down on, as the page refuses it: its line, and the button where it met one */
-const refusals = (page: Page) => page.evaluate(() => {
-  const stop = Event.prototype.stopImmediatePropagation, met: string[] = (window as any).met = []
-  Event.prototype.stopImmediatePropagation = function () {
-    if (this.type === 'pointerdown') { const e = this.target as Element, l = e.closest('.appr-line'); met.push(`${e.closest('button')?.getAttribute('data-testid')} ${l?.getAttribute('data-testid')}${l?.textContent}`) }
-    stop.call(this)
-  }
-})
-const met = (page: Page): Promise<string[]> => page.evaluate(() => (window as any).met)
-
 test('D4062 1 and 3 double tap or mouse double-click on Approve decides only one', { tag: STEPPED }, async ({ page }) => {
   const { rows, ok, count, spot, tap, at, settle } = await decisionList(page)
   const p = await spot(ok(0))
@@ -10796,21 +10786,22 @@ test('D4062 1 and 3 double tap or mouse double-click on Approve decides only one
   await expect(rows).toHaveCount(count - 2)
 })
 
-/* (it began at 400 ms, which since D4891, 31 Dec 26, is his own: after one line's Approve the next waits 0.35 s from tap to tap. The presses are stamped as made, so a slow machine keeps their times.
+/* (it began at 400 ms, which since D4891, 31 Dec 26, is his own: after one line's Approve the next waits 0.35 s from tap to tap.
    Read 7: a click of its own, not the second of a double, on another button than the first, and what it met is read: the wait alone refuses it) */
 test('D4062 2 a press begun at 250 ms and lifted at 900 ms cannot decide', { tag: STEPPED }, async ({ page }) => {
   const { rows, ok, count, spot } = await decisionList(page, true)
   const next = await rows.nth(1).getAttribute('data-testid') + await rows.nth(1).textContent()
-  await refusals(page)
-  const first = await spot(ok(0)), second = await spot(rows.nth(0).getByTestId('appr-refuse')), cdp = await page.context().newCDPSession(page), t0 = Date.now(), all: Promise<unknown>[] = []
-  for (const [down, ms, p] of [[true, 0, first], [false, 50, first], [true, 250, second], [false, 900, second]] as const) {
-    await new Promise<void>(r => setTimeout(r, Math.max(0, t0 + ms - Date.now())))
-    const timestamp = (t0 + ms) / 1000
-    all.push(isPhone() ? cdp.send('Input.dispatchTouchEvent', { type: down ? 'touchStart' : 'touchEnd', touchPoints: down ? [p] : [], timestamp })
-      : cdp.send('Input.dispatchMouseEvent', { type: down ? 'mousePressed' : 'mouseReleased', x: p.x, y: p.y, button: 'left', clickCount: 1, timestamp }))
-  }
-  await Promise.all(all); await cdp.detach()
-  expect(await met(page), 'refused as it went down, on the next line\'s own Refuse').toEqual(['appr-refuse ' + next])
+  await noteRefusals(page)
+  await timedPresses(page, isPhone(), [{ p: await spot(ok(0)), at: 0, held: 50 }, { p: await spot(rows.nth(0).getByTestId('appr-refuse')), at: 250, held: 650 }])
+  expect(await refusedOn(page), 'refused as it went down, on the next line\'s own Refuse').toEqual(['appr-refuse ' + next])
+  await expect(rows).toHaveCount(count - 1)
+  await expect(page.getByTestId('appr-note')).toBeVisible()
+})
+
+/* …and as it was asked before (read 8): on the same spot, the lines sliding, a mouse's second click of a double */
+test('D4062 2 the same on the spot of the first, the lines sliding: a press begun at 250 ms and lifted at 900 ms cannot decide', { tag: STEPPED }, async ({ page }) => {
+  const { rows, ok, count, spot } = await decisionList(page), p = await spot(ok(0))
+  await timedPresses(page, isPhone(), [{ p, at: 0, held: 50 }, { p, at: 250, held: 650, n: 2 }])
   await expect(rows).toHaveCount(count - 1)
   await expect(page.getByTestId('appr-note')).toBeVisible()
 })
@@ -10911,11 +10902,16 @@ for (const less of [false, true]) {
     }))
     /* (the second at once: a line slid up is his 0.35 s after the tap that brought it, D4891) */
     const nine = await spot(ok(9)), next = await rows.nth(10).getAttribute('data-testid') + await rows.nth(10).textContent()
-    await refusals(page)
-    await tap(nine); await tap(nine)
+    await noteRefusals(page)
+    /* (with less motion the line come up is there at once; sliding, its button is pressed as it comes under the finger, still moving) */
+    if (less) await timedPresses(page, isPhone(), [{ p: nine, at: 0, held: 50 }, { p: nine, at: 250, held: 50 }])
+    else {
+      await timedPresses(page, isPhone(), [{ p: nine, at: 0, held: 50 }])
+      await page.waitForFunction(({ x, y }) => { const l = document.elementFromPoint(x, y)?.closest('.appr-ok')?.closest('.appr-line'); return !!l && getComputedStyle(l).transform !== 'none' }, nine, { polling: 'raf' })
+      await timedPresses(page, isPhone(), [{ p: nine, at: 0, held: 50 }])
+    }
     await expect(rows).toHaveCount(count - 1)
-    /* (with less motion the next line is there at once; one still sliding may be met beside its button) */
-    if (less) expect(await met(page), 'the second met the line come up').toEqual(['appr-approve ' + next])
+    expect(await refusedOn(page), 'the second met the line come up').toEqual(['appr-approve ' + next])
     await settle()
     const durations = await rows.evaluateAll(els => els.map(el => el.getAttribute('data-slide-ms')))
     expect(durations).toEqual(durations.map((_, i) => less || i < 9 ? null : '200'))
