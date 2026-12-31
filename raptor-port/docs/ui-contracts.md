@@ -12037,7 +12037,7 @@ screen:
   with one message; since 13 Sep 26 a syllabus or chart name may carry one (a label, not a key — [TRK-CSID] §8).
   Pins: `trk-add-window.test.tsx`, `trk-who.test.tsx`, `tracker.test.tsx`, the smoke suite. Wiring: `docs/data-schema.md`
   §The person link.
-- **What a student is called, and his place on the Students card (D4900, D4901, D4960, D4611, 31 Dec 26).** *[1 Jan 27, D4960, not built yet: the grey word below goes; his name itself is greyed wherever the Tracker draws it, and the word stays only where grey cannot be drawn.]* His callsign is
+- **What a student is called, and his place on the Students card (D4900, D4901, D4960, D4611, 31 Dec 26).** *[1 Jan 27, D4960, not built yet: the grey word below goes, and with it his row to himself on a phone; his name itself is greyed wherever the Tracker draws it, and the word stays only where grey cannot be drawn.]* His callsign is
   read live from the app, in capitals everywhere but on the puck, so a change on Quals (an archived man's, on Admin → Users)
   shows at once on every course; nothing in the Tracker renames him. On the card he is his number, the app's own puck with his
   CAT (`peoplewire.ts puckForTracker`, less what makes a puck pressable: a press on it does nothing) and the ✕, in one
