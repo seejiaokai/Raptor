@@ -146,6 +146,16 @@ it('149’s input in a week nobody opened: worked out as 149’s, with 142 in vi
   expect(inView).toEqual(got); expect(from142).toEqual(got)
 })
 
+it('149’s own flying week, never saved, asked with 142 in view: 149’s programme says who is free, never 142’s of the same dates', () => {
+  const isos = ['2026-07-13', '2026-07-14', '2026-07-15', '2026-07-16', '2026-07-17']
+  signInAs('kestrel')
+  isos.forEach((start, i) => expect(commitInput(null, draft({ type: 'Meeting', start, title: `Brief ${i}`, sTime: '09:00', eTime: '15:00' }), [AVAIL])).toBe(true))
+  const open = isos.map((iso, i) => held(iso, `Brief ${i}`))
+  expect(new Set(open.map(x => x.length)).size, 'the premise: its programme keeps somebody busy on some day').toBeGreaterThan(1)
+  signInAs('saber'); enterSquadron('u142'); stashDrop('u149@13/07/2026')
+  expect(isos.map((iso, i) => held(iso, `Brief ${i}`))).toEqual(open)
+})
+
 it('asking twice reads the same, and leaves the week’s own days as they were', () => {
   const sat = '2026-08-01', week = '27/07/2026'
   signInAs('saber'); loadWeek(HOME)
