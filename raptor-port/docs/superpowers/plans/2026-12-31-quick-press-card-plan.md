@@ -12,8 +12,8 @@ Two cures were built and failed (one by the walk, one by both code reads), and a
 and each time a rarer road went between the two. The guard rail asks neither (D2404). His answers: "1A" (D4920), then "Leave both alone" (D4921).
 
 ## What changes
-1. **After a press beside "Discard what you typed?" closes it, nothing else can be pressed until he has stopped pressing for half a second.** The half second runs from the let-go of his last press, held or
-   not; or from when he can see the page moved, if that is later (the first frame drawn after the press). Every press made sooner is held and starts it again: wherever it lands, by whatever button, finger, mouse or pen.
+1. **After a press beside "Discard what you typed?" closes it, nothing else can be pressed until he has stopped pressing for half a second.** The half second runs from the newest let-go of every press he made since, held or
+   not; a second finger put down while the first is still on the glass never ends it; or from when he can see the page moved, if that is later (the first frame drawn after the press). Every press made sooner is held and starts it again: wherever it lands, by whatever button, finger, mouse or pen.
    A press made exactly half a second after, or later, is his.
 2. **Only the very thing that press landed on answers at once** (D3286), moved or not, whatever it now says, by any part of it: known by being the same one, never by its like. The click a phone hands on to
    something else is not heard. Drawn afresh, it is no longer the same one and waits like the rest.
@@ -28,14 +28,18 @@ No word, size, colour or place changes, and nothing new is seen, so nothing is d
 ## How it is built
 - **`presses.ts`, one gate.** Its own press listener is the first the page has. After it has recorded a press it asks the one gate set, if any: `gate?.(p, e)`. So no other listener (the open Filter's, a card's, a Leave War window's) can hear a press before the
   wait does (the readers' find 2). `setGate(fn | null)`; `resetPresses` clears it. The record itself, and how a click finds its press, are not touched.
-- **`AskCard.tsx`, `waitForPause(p, card)`,** beside `eatPress`. It keeps: `spare`, the control the press went down on (its closest button, link, box, label or `role="button"`; a label is its box), or the bare thing itself; and `seen`, null until the first frame.
+- **`AskCard.tsx`, `waitForPause(p, card)`,** beside `eatPress`. It keeps: `spare`, the control the press went down on (its closest button, link, box, label or `role="button"`; a label is its box), or, where it has none, the bare thing itself; `seen`, null until the first frame; and every press since, `p` among them.
+  A later press is on `spare` when its own nearest control, or its own bare thing, IS `spare`; never because it is only inside it, or bare page pressed first would spare every button on it.
   It refuses, by number, each press on record that went down on the card and still waits for its click (`pressesOn(card)`). The gate then asks of each later press `q`:
-  - made half a second or more after both the last press's let-go (its down, where the let-go never came, or a scroll took the press) and `seen`: the wait is over, the gate is taken down, `q` goes on. While `seen` is null nothing is over;
-  - on `spare`: `q` goes on, its lift and its click heard only on `spare` (`refuse`); it is the last press now;
-  - else held: `stopImmediatePropagation`, then `eatPress`; a second finger's by its number alone, so the first finger's own rest is still eaten. It is the last press now.
+  - a second finger of the same touch (not primary): never ends the wait. Held, or let on where it is on `spare`;
+  - made half a second or more after both `seen` and the newest let-go of all those presses: the wait is over, the gate is taken down, `q` goes on. While `seen` is null nothing is over. A press whose let-go never came, or that a scroll took, counts from its down: a new first finger means no older one is still on the glass;
+  - on `spare`: `q` goes on. A finger's or a pen's click is heard only on `spare` (`refuse`), for a phone hands a tap's click on; never its lift, and nothing of a mouse's, so a drag begun on it ends where he lets go;
+  - else held: `stopImmediatePropagation`, then `eatPress`; a second finger's by its number alone, so the first finger's own rest is still eaten.
 - **`AskCard`, a word `pauses`,** set by `DiscardCard` alone and handed to `useOffCard`: only where a press off the card was eaten whole and answers it (its last line) is `waitForPause` called, before the answer, so before anything moves.
 - **No timer, no place, no look at the page.** The gate is asked only at a press. With no such question closed since the last press it costs one comparison a press.
 - **The question raised again inside the wait** (he presses the same name again, find 1): the press beside it can only be on `spare` again, so the wait goes on with the same one thing spared. A press on that new card is held too, until he has stopped.
+
+**What a swipe or a pinch the app reads itself does inside the wait:** it waits too, like a press; the browser's own scroll does not.
 
 ## What it costs
 Any other button, name or box pressed within half a second of the last press needs one more: "Save" too. He was told (question 1).
@@ -49,10 +53,10 @@ Any other button, name or box pressed within half a second of the last press nee
 6. What stood unmoved, "Save" among it: waits, then is his after half a second. This turns this branch's own never-live tests that said "pressed as ever" (D4920; named in the closing report, D4503). A test of `main` that presses on at once
    after a press beside this card is turned only by D4920, each named to him; the full unit run on GitHub finds them.
 7. Not touched: typing, Enter on a button, a scroll begun inside the wait; Escape's Keep editing; "Keep editing" pressed twice and three times; the Input window's two questions, as `main` has them; every other question card; the Filter's own half second (D4812) with no question; a question in front (D3292).
-8. A second finger; a lost let-go; a press taken back by the browser; the gate gone after half a second, on another page too, and between tests.
+8. Two fingers: the first held down, the second put down 0.7 s later, both lifted, then a tap 0.09 s on: held; and the second lifted first. A drag begun on the spared thing, by mouse and finger, ends where he lets go. Bare page pressed first spares no button on it. A lost let-go; a press taken back by the browser; the gate gone after half a second, on another page too, and between tests.
 
 ## The check
-WALK, medium risk (the question cards' shared code and the one record of presses): walk first, then the reads (D4692). A re-walk in Claude's cloud, phone and desktop, by two fresh Opus (D4342, D4365), its order made from walk c's, the 30-pixel road and
-the slow page in it. Then one Astra and one fresh Opus read the code, blind (D4341). No test or walk on his PC (his wish, 31 Dec 26). If this form fails too: stop and tell him (D4871). The evidence sheet: `raptor-port/docs/handpass/2026-12-31-quick-press-card.md`.
+WALK, high risk since 31 Dec 26 (a safety guard, D4341; two cures of it have failed): this plan read by a fresh Opus and by Astra, blind to each other (D1760); walk first, then the reads (D4692). A re-walk in Claude's cloud, phone and desktop, by two fresh Opus (D4342, D4365), its order made from walk c's, the 30-pixel road and
+the slow page in it. Then two separate Astras and one fresh Opus read the code, blind (D4341). No test or walk on his PC (his wish, 31 Dec 26). If this form fails too: stop and tell him (D4871). The evidence sheet: `raptor-port/docs/handpass/2026-12-31-quick-press-card.md`.
 
 The three earlier forms' plan: this file at commit `51634101a2`.
