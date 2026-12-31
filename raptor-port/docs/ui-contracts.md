@@ -12045,7 +12045,7 @@ screen:
   (`SidePanel.jsx fitPucks`). A demo student, or a man the app does not hold, shows the plain name he came with. While he is
   archived or deleted his name is grey wherever the Tracker draws it, no word after it (`components/Who.jsx`, `core.js
   nameHtml`; the picked student stays blue on the ball), and on this card his whole puck fades instead, his number, the ✕ and
-  his place as they were. Where grey cannot be drawn the word is said, "RECON · archived" (`core.fullName`): the crew box's
+  his place as they were. In Copy to…'s list and the marking window's title, whose other words are grey, a man still here is in the full ink. Where grey cannot be drawn the word is said, "RECON · archived" (`core.fullName`): the crew box's
   open list, questions, hovers, Undo. Pins: `trk-students-card.test.tsx`, `e2e/trk-students-card.spec.ts`, `trk-who.test.tsx`.
 - **The question box never takes a cursor it already has (25 Sep 26 —
   [TRK-SMOKE-ADD-RACE], D190).** `DlgModal` — every question the Tracker asks —
