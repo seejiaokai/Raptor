@@ -171,7 +171,7 @@ for (const [size, viewport] of [['a phone', { width: 402, height: 874 }], ['a de
 
 /* THE CREW BOX IN HIS PHONE'S ENGINE (the re-walk's find, 1 Jan 27): Safari made a gone man's closed box as wide as the longest
    line of its list, "RECON · archived", so on a phone 360 to 390 wide the bar took a third row for him alone. */
-test('Safari: the closed crew box of a gone man is as wide as his name, whole, and the bar no taller than for a man still here (D4960)', async ({ baseURL }) => {
+test('Safari: the closed crew box of a gone man shows his name whole where a man still here has his whole, as wide as his, and the bar no taller (D4960)', async ({ baseURL }) => {
   test.skip(!existsSync(webkit.executablePath()), 'this machine has no WebKit'); test.setTimeout(120_000)
   const safari = await webkit.launch(), bad: string[] = []
   try {
@@ -181,10 +181,37 @@ test('Safari: the closed crew box of a gone man is as wide as his name, whole, a
       await told(page, [cs], [0]); await expect(page.locator('.crewnow')).toHaveText(cs.toUpperCase()); const c = await crew(page), at = `${width} wide, ${cs}`
       if (width === 360) await shot(page, `safari-bar-${cs}`, '#page-tracker header')
       if (c.left < 4 || c.right < 14 || Math.abs(c.mid) > 1.5) bad.push(`${at}: his name ${c.left} from the left, ${c.right} from the right, ${c.mid} off the middle`)
-      if (c.left + c.right > 45) bad.push(`${at}: the box is ${c.w} wide, ${c.left + c.right} more than his name`)
+      if (Math.abs(c.w - here.w) > 0.6) bad.push(`${at}: the box ${here.w} wide for a man still here, ${c.w} for him`)
       if (c.bar > here.bar || c.h !== here.h) bad.push(`${at}: the bar ${here.bar} to ${c.bar}, the box ${here.h} to ${c.h} tall`)
     }
   } finally { await safari.close() }
+  expect(bad).toEqual([])
+})
+
+/* THE BAR STANDS STILL (the last re-walk's find, 1 Jan 27): with one man gone the box was as wide as "RECON · archived" for the
+   others and as his bare name for him, so picking him threw every control beside it to the left. It is as wide as the longest
+   callsign on the list, whoever is picked, as it is with nobody gone. */
+for (const engine of ['Chrome', 'Safari'] as const) test(`${engine}: the crew box is one width whoever is picked, gone or not, and nothing beside it moves (D4960, D1171)`, async ({ browser, baseURL }) => {
+  test.skip(engine === 'Safari' && !existsSync(webkit.executablePath()), 'this machine has no WebKit'); test.setTimeout(150_000)
+  const b = engine === 'Safari' ? await webkit.launch() : browser, bad: string[] = []
+  const bar = (page: Page) => page.evaluate(() => { const r = (q: string) => document.querySelector(q)!.getBoundingClientRect(); return [r('#activeSel').width, r('#activeSel').height, r('#courseSel').left, r('#courseSel').top, r('#sylSel').left, r('#page-tracker header').height].map(x => Math.round(x * 10) / 10).join(' ') })
+  try {
+    for (const width of [1536, 402, 360]) {
+      const ctx = await b.newContext({ baseURL, viewport: { width, height: 864 }, hasTouch: width < 600 }), page = await ctx.newPage(); await card(page, 3)
+      for (const names of [['Recon', 'Ace', 'Zulu'], ['Ace', 'Sidewinder', 'Zulu'], ['Sidewinder', 'Ace', 'Zulu'], ['Fourteenletter', 'Ace', 'Zulu']]) {
+        await told(page, names); await page.selectOption('#activeSel', { index: 1 }); const before = await bar(page)
+        for (const gone of [[0], [0, 1], [0, 1, 2]]) {
+          await told(page, names, gone); await expect(page.locator('.c-students .chip.gone')).toHaveCount(gone.length)
+          for (const index of [0, 1, 2]) {
+            await page.selectOption('#activeSel', { index }); await expect(page.locator('.crewnow')).toHaveCount(gone.includes(index) ? 1 : 0); const now = await bar(page)
+            if (now !== before) bad.push(`${width} wide, ${names.join(' ')}, ${gone.length} gone, no. ${index + 1} picked: ${before} is now ${now}`)
+          }
+        }
+        if (SHOTS) { await told(page, names, [0]); await page.selectOption('#activeSel', { index: 0 }); await shot(page, `crew-${engine}-${width}-${names[0]}`, '#page-tracker header'); await page.selectOption('#activeSel', { index: 1 }); await shot(page, `crew-${engine}-${width}-${names[0]}-other`, '#page-tracker header') }
+      }
+      await ctx.close()
+    }
+  } finally { if (engine === 'Safari') await b.close() }
   expect(bad).toEqual([])
 })
 

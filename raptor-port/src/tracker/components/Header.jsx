@@ -247,8 +247,10 @@ export default function Header() {
 
   /* THE CLOSED CREW BOX OF AN ARCHIVED OR DELETED MAN (D4960): it says "RECON" in grey, its open list "RECON · archived", as a
      phone's own list cannot be counted on to show grey. A closed native box shows its option's own words, so his name is drawn
-     over it and takes no press. */
-  const gone = core.goneWord(core.active);
+     over it and takes no press. While anyone on the list is gone the box is measured by a twin nobody sees, a native box of the
+     callsigns alone: so it is one width whoever is picked, as with nobody gone, and nothing beside it moves. Its key is the names: Chrome
+     does not measure such a box again as a name in it changes. */
+  const gone = core.goneWord(core.active), anyGone = core.roster.some(r => core.goneWord(r.id)), names = core.roster.map(r => core.nameOf(r.id));
   return (
     <header>
       <div>
@@ -263,10 +265,11 @@ export default function Header() {
             checks scope to "header .controls" and a sibling would silently
             drop out of them. */}
         <label className="sub"><span className="lbltx">Crew</span>{' '}
-          <span className={gone ? 'crewbox gone' : 'crewbox'}>
+          <span className={'crewbox' + (anyGone ? ' sized' : '') + (gone ? ' gone' : '')}>
             <select id="activeSel" value={core.active || ''} onChange={e => core.setActive(e.target.value)}>
               {core.roster.map(r => <option key={r.id} value={r.id}>{core.fullName(r.id)}</option>)}
             </select>
+            {anyGone ? <select key={JSON.stringify(names)} className="crewsize" aria-hidden="true" tabIndex={-1} disabled>{core.roster.map((r, i) => <option key={r.id}>{names[i]}</option>)}</select> : null}
             {gone ? <span className="crewnow" aria-hidden="true"><Who id={core.active} /></span> : null}
           </span>
         </label>
