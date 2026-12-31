@@ -369,7 +369,7 @@ other part of this guide points here.
 | `fix due` | Its one fix. At the dispatch: `fix sent` |
 | `fix sent` | The verdict. Addressed: `closed`. Still there: `Fable due` |
 | `Fable due` (fix failed, or design called wrong) | The Fable step (D4340). At the builder's dispatch: `redesign sent` |
-| `redesign sent` | The verdict. Addressed: `closed`. Still there: `with human`, its line saying "simpler way offered before Astra": stop, offer one, such as refusing the case, and wait (D4856). Their no: `Astra due`. A simpler way chosen: built by the Fable step's steps 2 and 3, `redesign sent` |
+| `redesign sent` | The verdict. Addressed: `closed`. Still there: `with human`, its line saying "simpler way offered before Astra": stop, offer one, such as refusing the case, and wait (D4856). Their no: `Astra due`. A simpler way chosen: a `with human` line with their answer and the path of its design, then built by the Fable step's steps 2 and 3, `redesign sent` |
 | `Astra due` (they said no to a simpler way) | The Astra step (D4856). At the builder's dispatch: `Astra sent` |
 | `Astra sent` | The verdict. Addressed: `closed`. Still there: `with human`: stop, and say what was tried, what keeps defeating it and what you recommend (D4856) |
 | `ruling due` (no fault found, or rounds used) | Your ruling, and no more building: `closed` or `with human` |
@@ -386,7 +386,8 @@ fix means a second patch. The first line states the finding and who raised it. A
 model and thinking level (D4486).
 
 **The first mark** depends on the fault's history, so look for the same fault in
-the whole ledger, other tasks included. A closed finding that comes back is
+the whole ledger, other tasks included, and in `OUTSTANDING.md` [FAILED-FIX-TRIAL]
+for earlier jobs. A closed finding that comes back is
 entered as a new finding of the task in hand, its line naming the one it
 continues. Take the first that fits:
 
@@ -400,12 +401,14 @@ continues. Take the first that fits:
    reading of D4340).
 
 **Order and rounds.** Each time you act: the verdicts that are due, then the
-rulings (a load-bearing finding stops the plan), then one build dispatch for
-everything marked `fix due`, `Fable due` or `Astra due` (two builders in the same files
+rulings (a load-bearing finding stops the plan), then, where nothing in this
+task or review is `with human` unanswered, one build dispatch for
+everything marked `fix due`, `Fable due` or `Astra due`, a simpler way they chose too (two builders in the same files
 collide). That dispatch and its verdicts are a round. A task has five, and the
 final review five of its own (the agent's reading); after the fifth, every
 finding still due a fix or a Fable step becomes `ruling due`, and one still due
-the Astra step goes `with human`.
+the Astra step or a simpler way goes `with human`: say the rounds are used and ask
+whether to go on.
 
 **Its one fix.** Resume the implementer that last built the task with every
 `fix due` finding, verbatim: its context is intact. If your harness cannot
