@@ -2216,18 +2216,15 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   saying the same, and nothing gone or moved from the points round it (so not a name that lay behind the Filter's panel, nor an armed "Delete"
   that slid under the finger; a control showing under 8 pixels is not heard either); "Add person" pressed
   twice itself adds once and its receipt stands. Where something came, a third quick press is not heard by it either.
-- **To be replaced, not built yet, for "Discard what you typed?" (his D4940, 31 Dec 26):** after a press beside it, nothing but the very thing that press landed on can be pressed until the
-  presses have stopped for half a second, counted from when the page has moved if that is later. The Input window's two questions and a press on "Keep editing" itself stay as in the live app (his D4941). Until it is built the next entry says what this branch does.
-- **A press beside a question card is one press where it brings his form back into sight** (31 Dec 26, [FIRST-ADMIN-WALK-LEADS] (45)): a press beside a
-  question card is its Keep editing (D3225), the page moves to his form (D3349), and the second press of a quick pair fell on what had come there: "Suspend",
-  "Archive", a third on "Delete". Every such card goes through `DiscardCard.tsx backToHisBox` ("Discard what you typed?", the Input window's cross and its
-  "Open the other input"), which first notes what stands round the press, 48 pixels each way (`ui/stoodthere.ts eatWhatComes`). **From then on his quick presses are one run:** one
-  within 24 pixels of the press before it and within half a second of that press's let-go (the second: or of when he can see the page moved, if later) presses nothing that came or
-  that the card covered, however many there are and however far they have drifted from the first. Measured from the first alone, a third press that had drifted 32 pixels, or one a third of a
-  second after the second, suspended a man (the walk of 31 Dec 26). The run ends at a press 24 pixels or more from the one before, at half a second without one, at a key, or at another button or
-  kind of pointer: that press is his own. A second finger ends nothing, and a guard set meanwhile by a press the run let through stands beside this one. What stands there unmoved is pressed, as far as was looked at, at the screen's very edge too. A phone hands a tap's click to a control a few pixels off: the click is asked again
-  where it lands, so bare ground tapped twice never presses the "Refuse" that came up beside it. The very control he pressed first is pressed wherever it still lies under his finger, moved a little or not, whatever it now says: "a second
-  press on it is an ordinary press" (D3286). Another control within 8 pixels of the card's edge may need one more press. The card's own "Keep editing" keeps the rule of every answer: the second press is eaten, a third is his own. The other question cards move nothing and are as they were. Pins: `ui/askcard-off-press-moves.test.tsx`, `e2e/users-fit.spec.ts`.
+- **After a press beside "Discard what you typed?" nothing else can be pressed until he has stopped pressing for half a second** (his D4940, D4941, 31 Dec 26,
+  [FIRST-ADMIN-WALK-LEADS] (45)). That press is Keep editing (D3225) and the page moves to his form (D3349), so the second press of a quick pair fell on what had come there: "Suspend",
+  "Archive", a third on "Delete". Every press made within half a second of the newest let-go of his presses since, or of the first frame drawn after the first, if that is later, is held, wherever it
+  lands and whatever he presses with, "Save" too, and starts the half second again. A press exactly half a second on is his. **Only the very thing that press landed on answers at once** (D3286), by any part of it, moved or not,
+  whatever it now says: a control, a label's box, a day of the Leave War's grid, an award or a name of the OIL tracker, else the bare thing itself. Known by being the same one: drawn afresh it waits. A finger's or a pen's
+  click is heard on it alone. A second finger never ends the wait and presses nothing; a pinch of the grid zooms, keys and scrolling do not wait. A tap on the card not answered yet as it goes (a stalled phone's late "Discard")
+  is refused. **It starts no wait:** Escape, a press ON the card ("Keep editing" keeps the rule of every answer: the second press is eaten, a third is his own), the raising press made again at once, a press on a question in front (D3292). Every other
+  question card is without it, the Input window's two among them, whose Keep editing brings the form back too: he accepts that a quick second press there may hit what came (D4941). `ui/AskCard.tsx waitForPause`, asked through the one gate
+  of the app's record of presses (`ui/presses.ts setGate`) before anything else hears the press. A guard rail (D2404): two cures that asked what had stood there and how near a press was failed. Pins: `ui/askcard-off-press-moves.test.tsx`, `e2e/users-fit.spec.ts`.
 - **A press that closes what took the page away is one press, however fast he makes it twice** (lesson 51): the list says a question, a sheet or a shaded
   window was closed by a press in it, and the second half of that double tap is eaten (`AskCard.tsx eatAnswerTwin`), judged by when he pressed,
   not by when a busy page heard it. **Which press did what is asked of the app's one record of presses (`ui/presses.ts`, which says how a click

@@ -589,10 +589,10 @@ test('a quick press on the control beside the first, which has not moved, is hea
 })
 
 /* A QUICK SECOND PRESS BESIDE "DISCARD WHAT YOU TYPED?" ([FIRST-ADMIN-WALK-LEADS] (45), the walk of 31 Dec 26): the first is Keep editing and brings his row
-   back into sight; the second fell on the "Suspend" it had moved there, a third on "Delete" (ui/stoodthere.ts eatWhatComes; the rest:
+   back into sight; the second fell on the "Suspend" it had moved there, a third on "Delete". Nothing else is pressed until he stops for half a second (his D4940; ui/AskCard.tsx waitForPause; the rest:
    ui/askcard-off-press-moves.test.tsx) */
 for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const) {
-  test(`quick presses beside "Discard what you typed?" press nothing in the row it brings back; what has not moved is pressed (${tag})`, async ({ page }) => {
+  test(`quick presses beside "Discard what you typed?" press nothing in the row it brings back; the very thing pressed first is pressed (${tag})`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h })
     await login(page)
     await users(page)
@@ -607,8 +607,8 @@ for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const
     }
     await raise()
     await page.mouse.click(w - 8, h - 60); await expect(card).toHaveCount(0); await page.waitForTimeout(600)
-    /* the last two: a hand that drifts 16 pixels a press, and a slower one, whose third press falls past half a second from the first (the walk's own path) */
-    for (const [sel, presses, step, gap] of [['#accEdOnOff', 2, 0, 80], ['#accEdArchive', 2, 0, 80], ['#accEdDel', 3, 0, 80], ['#accEdOnOff', 3, 16, 80], ['#accEdOnOff', 3, 0, 270]] as const) {
+    /* the last three: a hand that drifts 16 pixels a press, a slower one, whose third press falls past half a second from the first, and a second press 30 pixels off (the walks' own paths) */
+    for (const [sel, presses, step, gap] of [['#accEdOnOff', 2, 0, 80], ['#accEdArchive', 2, 0, 80], ['#accEdDel', 3, 0, 80], ['#accEdOnOff', 3, 16, 80], ['#accEdOnOff', 3, 0, 270], ['#accEdOnOff', 2, 30, 80]] as const) {
       const b = (await page.locator(sel).boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2
       expect(y, `premise: ${sel} is in sight once his row is back`).toBeLessThan(h)
       await raise()

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { madeAt } from './madeat'
-import { ate, forgetLastPress, isFinger, noClick, pressNow, pressOf, pressesSince, refuse, resetPresses, type Press } from './presses'
+import { ate, forgetLastPress, isFinger, lastOffGlass, noClick, pressNow, pressOf, pressesOn, pressesSince, refuse, resetPresses, setGate, type Press } from './presses'
 import { onAnswered, useStands } from './sheetfocus'
 
 /* A QUESTION HANGS FROM THE CONTROL PRESSED (owner D1626, 3 Nov 26 — "if u want to close, you position your hand to reach
@@ -118,6 +118,58 @@ export function eatPress(e: PointerEvent): void {
   if (e.cancelable) e.preventDefault()
   swallowRest(e)
 }
+/* AFTER A PRESS BESIDE "DISCARD WHAT YOU TYPED?" NOTHING ELSE CAN BE PRESSED UNTIL HE HAS STOPPED PRESSING FOR HALF A SECOND (his D4940, D4941, 31 Dec 26;
+   [FIRST-ADMIN-WALK-LEADS] (45)). That press is Keep editing and brings his form back into sight, and the next of a quick two or three fell on what came
+   under the finger: it suspended, archived or deleted a man. Two cures asked what had stood there and how near a press was to the one before it, and a third
+   design with them: a finger that drifted, one 30 pixels off, a question raised again in the middle of it each found a road between. This asks neither. IT IS A
+   GUARD RAIL (D2404): do not build the look back.
+   - WHAT IS HELD: every press, by whatever finger, pen, mouse or button and wherever it lands, made sooner than half a second after the newest let-go of all
+     his presses since, that first one among them, or after he can see the page moved (the first frame drawn), if that is later. It starts the half second
+     again. Asked of the press as it goes down, by when he made it: no timer, no place, no look at the page.
+   - WHAT IS NOT: the very thing that first press landed on (`spare`), by any part of it, moved or not, whatever it says (D3286). It is known by being the same
+     one, never by its like, never for lying inside it: bare page pressed first would spare every button on it. A phone hands a tap's click to a control a
+     few pixels off, so a finger's or a pen's click is heard on that thing alone; its lift goes on, so a drag begun there ends where he lets go.
+   - A SECOND FINGER never ends the wait. Held with its first; where its first was let on it is heard going down, for a pinch on the Leave War's grid must be
+     heard as one (D1282), and refused from there on, wherever it lands: whoever heard it hears it taken away, so it presses, picks up and moves nothing.
+   - Keys, typing, the browser's own scroll and a pinch of the grid do not wait.
+   KNOWN LIMIT: a press whose let-go never came is timed from its going down, a mouse used beside a finger held on the glass with it: or one lost let-go
+   could leave a device dead */
+const WAIT_MS = 500
+/* the one thing a press is on, the innermost: a control, a label's own box, a day of the Leave War's grid, an award or a name of the OIL tracker; else the bare
+   thing itself. Never an award's open editor, whose "Save" and "Delete" are things of their own */
+const THING = `button, a, input, select, textarea, label, summary, [role="button"], ${['cell', 'event', 'req', 'avail'].map(d => `.mx td[data-testid^="${d}-"]`).join(', ')}, .oil-e:not(.editing), [data-oilpick]`
+const thingOf = (n: unknown): Element | null => {
+  const t = n instanceof Element ? n.closest(THING) ?? n : null
+  return t instanceof HTMLLabelElement ? t.control ?? t : t
+}
+/* `p`, the press beside the card, eaten and about to answer it */
+function waitForPause(p: Press, card: Element): void {
+  /* a press on the card not answered yet as the card goes: a stalled phone's late "Discard" fell on what came (a blind read, 31 Dec 26) */
+  for (const q of pressesOn(card)) if (q.click === 'waits') refuse(q)
+  const spare = thingOf(p.path[0]), since = [p]
+  let seen: number | null = null, letOn = false
+  requestAnimationFrame(() => { seen = performance.now() })
+  /* (a finger's press the browser took for a scroll has no lift, and its finger was still on the glass: from when the last one left it) */
+  const letGo = (q: Press) => q.up ?? (isFinger(q) ? Math.max(q.down, lastOffGlass()) : q.down)
+  setGate((q, e) => {
+    if (q.primary) {
+      if (seen !== null && q.down >= Math.max(seen, ...since.map(letGo)) + WAIT_MS) { setGate(null); return }
+      letOn = !!spare && thingOf(q.path[0]) === spare
+    }
+    since.push(q)
+    if (letOn) {
+      if (!q.primary) refuse(q)
+      else if (isFinger(q)) refuse(q, v => v.type === 'pointerup' || thingOf(v.target) === spare)
+      return
+    }
+    /* (at once: no card, no Filter and no window of the page's hears it) */
+    e.stopImmediatePropagation()
+    if (q.primary) { eatPress(e); return }
+    /* (a second finger's by its number alone: the rest of the first one's is still being eaten) */
+    if (e.cancelable) e.preventDefault()
+    ate(q)
+  })
+}
 /** does `t` stand on a question in front of `under`: another question card, or a question that blocks and does not hold `under` itself? A press there is
  *  that question's, one press and never two (D3287, D3292) */
 // eslint-disable-next-line react-doctor/only-export-components -- which press is a question's, beside the questions' own two names (QUESTION_CARD, BLOCKING_QUESTION)
@@ -160,27 +212,18 @@ if (typeof window !== 'undefined') window.addEventListener('keydown', forgetLast
    list: leavewar/ui/gridguard.ts eatSecondTap). Then the time runs from when he can see it: the page had spent the press's own half second
    drawing it, and "Delete" pressed twice in the day's list placed a leave (the walk of 25 Dec 26). And only what came is spared the press: it
    answers whether the thing pressed next stood there all along. There a third press in that time is eaten as the second is: "Refuse" tapped
-   three times placed leave (a blind read, 25 Dec 26). After a card's answer a third is his own.
-   `landing`: asked as the press goes DOWN, by one that did its work then: a press beside a card that brings his form back (ui/stoodthere.ts eatWhatComes).
-   There THE PRESSES ARE ONE RUN: each is measured, in place and in time, from the one before it, held back or let through, as ON THE CARD TOO above. Measured from
-   the first, a finger drifting 16 pixels a press suspended a man with its third (the walk of 31 Dec 26), and so did a third press 0.3 s after the second; a larger figure
-   would only have moved that to the next press. So a press let through ends nothing, nor does one more finger of the same touch. And a phone hands a tap's click to a control a few pixels off: ground tapped
-   twice beside a card would give its second click to the "Refuse" come up next to it (31 Dec 26), so that click is asked again, where it lands */
+   three times placed leave (a blind read, 25 Dec 26). After a card's answer a third is his own */
 const ANSWER_TWIN_MS = 500
 let answerOff: (() => void) | null = null
-/* the guard beside a card that brings his form back (`landing`) has a place of its own: armed again it is replaced, and nothing else ends it but its own run's end.
-   One armed meanwhile by a press it let through stands BESIDE it, never in its place: that one knows nothing of what stood before the first press */
-let comesOff: (() => void) | null = null
 /* the control an event is on */
 const CONTROL = 'button, a, input, select, textarea, label, [role="button"]'
 const controlOf = (n: unknown): Element | null => (n instanceof Element ? n.closest(CONTROL) ?? n : null)
 // eslint-disable-next-line react-doctor/only-export-components -- the question cards' one second-tap rule, beside the rest of a press they eat (swallowRest); the Leave War's windows and the app's Escape list ask it too
-export function eatAnswerTwin(stood?: (e: MouseEvent) => boolean, landing = false): void {
+export function eatAnswerTwin(stood?: (e: MouseEvent) => boolean): void {
   /* (asked again for the same answer, or after its press is over: nothing changes) */
   const p = pressNow()
-  if (!p || (p.up === null && !landing)) return
+  if (!p || p.up === null) return
   answerOff?.()
-  if (landing) comesOff?.()
   /* THE SECOND TAP MAY ALREADY BE DOWN (29 Dec 26; ui/presses.ts): on a busy page it is heard before the click that answered, so there is no press to
      come for the listener below. It is refused by its number, but on the control it went down on: where that stands under it yet it is pressed as ever
      (Undo pressed twice); where it does not, what he pressed has gone from under his finger. After a card's answer a third is his own, as ever; where
@@ -188,26 +231,15 @@ export function eatAnswerTwin(stood?: (e: MouseEvent) => boolean, landing = fals
   const down2 = pressesSince(p).filter(q => q.primary)
   for (const q of stood ? down2 : down2.slice(0, 1)) refuse(q, e => controlOf(e.target) === controlOf(q.path[0]) || !!stood?.(e))
   if (down2.length && !stood) return
-  /* the press the next one is measured from: the one that armed this, for good; beside a card the last one made (`landing`, above) */
-  let from = down2.at(-1) ?? p
-  let until = 0
+  const last = down2.at(-1) ?? p
+  let until = p.up + ANSWER_TWIN_MS
   if (stood) {
     const seen = () => { until = performance.now() + ANSWER_TWIN_MS }
     seen(); requestAnimationFrame(seen)
   }
-  /* (a press that was already down as this was armed never moved the half second: it runs from the press that armed it) */
-  const letGo = () => { const m = landing ? from : p; return m.up ?? m.down }
   const down = (e: PointerEvent) => {
-    if (landing && e.isPrimary === false) return
-    if (e.isPrimary === false || (e.pointerType || 'mouse') !== from.kind || e.button !== from.button
-      || madeAt(e) > Math.max(until, letGo() + ANSWER_TWIN_MS) || Math.hypot(e.clientX - from.x, e.clientY - from.y) >= DOUBLE_PX) return off()
-    const q = pressOf(e)
-    if (landing && q) from = q
-    if (stood?.(e)) {
-      if (!landing) return off()
-      if (q && isFinger(q)) refuse(q, v => v.type === 'pointerup' || controlOf(v.target) === controlOf(e.target) || stood(v))
-      return
-    }
+    if (e.isPrimary === false || (e.pointerType || 'mouse') !== last.kind || e.button !== last.button || stood?.(e)
+      || madeAt(e) > until || Math.hypot(e.clientX - last.x, e.clientY - last.y) >= DOUBLE_PX) return off()
     if (!stood) off()
     /* (immediate: a card the answer brought up — the Tracker's question after Discard — never takes it as a press off it) */
     e.stopImmediatePropagation()
@@ -218,14 +250,12 @@ export function eatAnswerTwin(stood?: (e: MouseEvent) => boolean, landing = fals
      is an ordinary one: a key ends it, as a key ends the raising press's twin above) */
   const key = () => off()
   const off = () => {
-    if ((landing ? comesOff : answerOff) !== off) return
-    if (landing) comesOff = null
-    else answerOff = null
+    if (answerOff !== off) return
+    answerOff = null
     window.removeEventListener('pointerdown', down, true)
     window.removeEventListener('keydown', key, true)
   }
-  if (landing) comesOff = off
-  else answerOff = off
+  answerOff = off
   window.addEventListener('pointerdown', down, true)
   window.addEventListener('keydown', key, true)
 }
@@ -240,7 +270,6 @@ onAnswered(() => eatAnswerTwin())
 // eslint-disable-next-line react-doctor/only-export-components -- the eater's own off switch, beside the eater whose state it ends (answerOff lives only here)
 export function resetAnswerTwin(): void {
   answerOff?.()
-  comesOff?.()
   restOff?.()
   /* …and every press: in the app one raises nothing once its turn of the page's work is over, and every click has a press of its own; one test
      follows another inside that turn, and some click with no press before it */
@@ -283,8 +312,8 @@ export function useNoTextUndoBehind(on: boolean): void {
 }
 
 /** a press anywhere off `card` answers the card so (its Cancel), and presses nothing else — while `cancel` is given. And the press that
- *  raised the card, made again at once, answers nothing, on it or off it */
-export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: (() => void) | null | undefined): void {
+ *  raised the card, made again at once, answers nothing, on it or off it. `pauses`: nothing else is pressed until he stops (`waitForPause`) */
+export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: (() => void) | null | undefined, pauses = false): void {
   const cancelRef = useRef(cancel)
   useLayoutEffect(() => { cancelRef.current = cancel })
   const on = !!cancel
@@ -342,11 +371,13 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
         twinChecked = true
         if (again(raiser, e, raiser?.up ?? 0, DOUBLE_MS)) { rep = pressOf(e); return }
       }
+      const now = pauses ? pressOf(e) : null
+      if (now) waitForPause(now, c)
       cancelRef.current?.()
     }
     window.addEventListener('pointerdown', down, true)
     return () => window.removeEventListener('pointerdown', down, true)
-  }, [on, card])
+  }, [on, card, pauses])
 }
 
 export interface AskCardProps {
@@ -356,6 +387,9 @@ export interface AskCardProps {
   onCancel: () => void
   /** the control lies outside the asking window: draw the card in the control's own window or page, over the rest */
   portal?: boolean
+  /** a press beside it brings his form back under the finger, so nothing else is pressed until he stops for half a second: "Discard what you typed?" alone (his
+   *  D4940, D4941) */
+  pauses?: boolean
   testid: string
   label: string
   question: ReactNode
@@ -378,8 +412,8 @@ export interface AskCardProps {
  *  scrolls, the browser then brought that head into sight as the button took the keys: a long one-day window jumped to its top as the
  *  question appeared, before he had answered. */
 // eslint-disable-next-line react-doctor/only-export-components -- the question cards' one body, beside the card it was made for; the Input window's own card calls it too
-export function useQuestion(card: React.RefObject<HTMLElement | null>, cancel: () => void, on = true): void {
-  useOffCard(card, on ? cancel : null)
+export function useQuestion(card: React.RefObject<HTMLElement | null>, cancel: () => void, on = true, pauses = false): void {
+  useOffCard(card, on ? cancel : null, pauses)
   useLayoutEffect(() => { if (on) card.current?.querySelector<HTMLElement>('.abtn.primary')?.focus({ preventScroll: true }) }, [on, card])
   /* A MOUSE PRESSED ON ITS WORDS OR ITS BARE SURFACE LEAVES THE KEYS ON ITS ANSWERS: the browser gave them to the window or the page
      behind, so Enter answered nothing and End moved no names (AskCard, below). A finger scrolling the names makes no such press, and one on
@@ -430,10 +464,10 @@ function lineOn(n: HTMLElement, way: 1 | -1, page: boolean): { to: number; side:
   return { to: lines[to]!.top, side: -1 }
 }
 
-export function AskCard({ at, onCancel, portal, testid, label, question, sub, warn, children }: AskCardProps) {
+export function AskCard({ at, onCancel, portal, pauses, testid, label, question, sub, warn, children }: AskCardProps) {
   const card = useRef<HTMLDivElement>(null)
   const placeNow = useRef<(() => void) | null>(null)
-  useQuestion(card, onCancel)
+  useQuestion(card, onCancel, true, pauses)
   const [pos, setPos] = useState<{ left: number; top: number; px: number; side: 'below' | 'above' | 'free'; cap: number | null } | null>(null)
   /* THE CARD ANSWERS A TAP ITSELF (the walk's P-F2, chat 246 — WebKit, his iPhone's engine): a finger on the card's words
      lands on something that answers no tap, and WebKit then moves the tap to the nearest thing near the finger that does

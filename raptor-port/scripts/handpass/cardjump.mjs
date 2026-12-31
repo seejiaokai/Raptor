@@ -59,6 +59,8 @@ await world('suspend-late', '#accEdOnOff', 2, 900)
 /* a hand that drifts, each press 16 pixels on from the last, and a slow one, a third of a second between (the walk of 31 Dec 26, walker a's own path) */
 await world('suspend-drift', '#accEdOnOff', 3, 90, false, 16)
 await world('suspend-slow', '#accEdOnOff', 3, 300)
+/* a second press 30 pixels from the first (the re-walk of 31 Dec 26) */
+await world('suspend-30', '#accEdOnOff', 2, 90, false, 30)
 /* the answer itself pressed three times:does the third fall on what it brought back? */
 await world('keep-thrice', '#accEdOnOff', 3, 90, true)
 await browser.close()

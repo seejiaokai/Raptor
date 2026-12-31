@@ -175,4 +175,12 @@ Rewritten to D4940 and D4941, ranked high risk (a safety guard, D4341). **A fres
 Leave War's grid must count as one thing, but an award's open editor must not. **A fresh Fable, blind to it,** (Astra's service stopped its read on its safeguard, D4644) accepted it with four finds: a finger that slides into a scroll counted as stopped while still on the glass; a
 question raised again inside the wait had no test; a pinch on the grid would have armed a selection (D1282); his iPhone's keys may move the page late, which only his phone can show. All are in the plan. Reports: `D:/raptor-work/697/report-plan-OPUS.md`, `report-plan-FABLE.md`.
 
+## The pause, built (chat 707, 31 Dec 26, evening)
+**The plan's own check** (a fresh Opus) held it on three points, all cured, then CLEARED it as V-bd736aab (`.claude/plan-clearances/V-bd736aab.md`): a second finger let on beside its first could itself press "Suspend" or move a row, so it is now heard
+going down and refused whole; two times of one test clashed; and an eaten press eats its fingers' touch ends, so a pinch of the Leave War's grid stayed stretched until the next touch (by reading, live too): `pinchzoom.ts` now hears them on the window.
+**The tests failed first** on the old form (run 52954608338): 30, 100 and 300 pixels off, ten presses 0.3 s apart, the slow page, a scroll, two fingers, the question raised again, the late "Discard", "Save" at once. The two for the second finger's drag and the pinch were written after that run and have NOT been seen failing.
+**After the build:** the pause's own, the pinch's and the press record's 191 (run 52956594239); every other question card and press guard 943, one skipped, not this branch's (52955396581); Admin → Users 235 (52956595341); the Discard card's doors and the Leave War's guards 921 (52956594567). One
+failure on the way was the test's own: it listened for the right button's menu on the window, where a stopped event is still heard.
+**The failed cure is out whole:** `stoodthere.ts` is `main`'s again word for word, `eatAnswerTwin` too.
+
 ## Not checked

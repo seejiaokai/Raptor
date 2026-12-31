@@ -33,6 +33,11 @@
    limit above: a press already down when what it would answer had not yet been seen, or one the app ate as it landed (`ate`). Whoever heard a refused
    press go down hears it end, as a press taken away: a lift that never came left a puck in the air, and a window's drag held.
 
+   ONE GATE (`setGate`), asked of each press as it goes down, before anything else on the page that acts on one has heard it: a listener of its own, wherever it was
+   added, came after some other's, and a press beside a question card was judged by the open Filter first (a blind read, 31 Dec 26). Only the wait after
+   "Discard what you typed?" sets it (AskCard.tsx waitForPause). `lastOffGlass`: when the last finger left the glass, which a page hears though the browser took
+   its press for a scroll.
+
    COSTS: a few comparisons over at most KEEP records at a press's down, lift, cancel and click; nothing on a move, a scroll or a drag
    (docs/performance.md Part 1). WHO ASKS: the Leave War grid's guard (leavewar/ui/gridguard.ts), the question cards (AskCard.tsx), the schedule's text boxes (textedit.ts), the app's one Escape
    list (sheetfocus.ts, which press closed a thing). */
@@ -84,6 +89,8 @@ let count = 0
 let now: Press | null = null
 let nowOff = 0
 let whose = new WeakMap<Event, Press>()
+let gate: ((p: Press, e: PointerEvent) => void) | null = null
+let offGlass = 0
 
 const kindOf = (e: Event): string => (e as PointerEvent).pointerType || 'mouse'
 /** a finger's or a pen's */
@@ -110,6 +117,7 @@ function down(e: PointerEvent): void {
   ring = [...ring.slice(1 - KEEP), p]
   whose.set(e, p)
   if (p.primary) setNow(p)
+  gate?.(p, e)
 }
 function up(e: PointerEvent): void {
   const p = held(e)
@@ -188,6 +196,7 @@ if (typeof window !== 'undefined') {
   window.addEventListener('mousedown', mouse, true)
   window.addEventListener('mouseup', mouse, true)
   window.addEventListener('click', click, true)
+  window.addEventListener('touchend', e => { if (!e.touches?.length) offGlass = madeAt(e) }, { capture: true, passive: true })
 }
 
 /** the press this event is of: its down, its lift, or the click it made; null for a key's click, and for a click no press here made */
@@ -207,6 +216,10 @@ export const pressesBefore = (p: Press): Press[] => ring.filter(q => q.n < p.n)
 export const pressesOn = (el: Element): Press[] => ring.filter(q => q.path.includes(el))
 /** the presses that went down after `p` and still wait for their click, the oldest first */
 export const pressesSince = (p: Press): Press[] => ring.filter(q => q.n > p.n && q.click === 'waits')
+/** the one gate, or none (above) */
+export const setGate = (fn: ((p: Press, e: PointerEvent) => void) | null): void => { gate = fn }
+/** when the last finger left the glass; 0, none has */
+export const lastOffGlass = (): number => offGlass
 /** its touch was refused, so the browser makes no click of it */
 export const noClick = (p: Press): void => { if (p.click === 'waits') p.click = 'none' }
 /** what is left of this press reaches nothing, but where `spare` says so of the event */
@@ -234,4 +247,4 @@ export function clickMadeAt(e: MouseEvent, before: number): number {
   return p.up === null || (isFinger(p) && !exactly(e, p)) ? p.down : p.up
 }
 /** for the tests alone: module state outlives a page, and one test follows another inside the same moment */
-export function resetPresses(): void { ring = []; whose = new WeakMap(); setNow(null) }
+export function resetPresses(): void { ring = []; whose = new WeakMap(); setNow(null); gate = null; offGlass = 0 }
