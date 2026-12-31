@@ -126,7 +126,7 @@ did not.
     |---|---|
     | `brainstorming` | Approval of a design first only for a big or unclear job; the description, the gate, "Too Simple", the checklist and the diagram follow. Questions in small rounds. The project's paths |
     | `writing-plans` | The chat chooses how the plan is built and says why; no announcement; the project's paths |
-    | `subagent-driven-development` | Model Selection follows Model C. One fix for a finding, then a fresh Fable and a redesign, then a fresh Opus and a fresh Astra, blind (D4597), in the loop, the diagram and the final review. Short updates. Ends at the shipping rules. Its three prompt files follow |
+    | `subagent-driven-development` | Model Selection follows Model C. One fix for a finding, then a fresh Fable and a redesign, then a fresh Astra, a fresh Opus checking (D4871), in the loop, the diagram and the final review. Short updates. Ends at the shipping rules. Its three prompt files follow |
     | `systematic-debugging` | Stops after one failed fix; steps 4 and 5, the Red Flags and the excuses follow. Said calmly |
     | `executing-plans` | When to use helpers instead; stops after one failed fix; ends at the shipping rules; no announcements |
     | `test-driven-development` | Code written before its test is kept and the test seen to fail without it. Said calmly |
@@ -145,10 +145,10 @@ did not.
     (spec reader), `writing-plans` (plan reader, and the sentence above its prompt), `requesting-code-review`, `subagent-driven-development` (implementer, task
     reader, re-review) and the examples of `dispatching-parallel-agents`.
 
-14. **Local change of 31 Dec 26, the trial of ten bugs after a failed fix** (D4870). Reapply on refresh while the trial runs; it
-    goes or stays by his answer after the ten. `systematic-debugging`: Phase 3 step 3, Phase 4 steps 1, 2, 4 and 5, and the excuses.
-    `subagent-driven-development`: Model Selection, the table, the first mark, the Fable step, "The trial of ten bugs" and
-    `implementer-prompt.md`. `test-driven-development`: Verify GREEN. Each points to
+14. **Local change of 31 Dec 26, the order after a failed fix** (D4871). Reapply on refresh.
+    `systematic-debugging`: Phase 3 step 3, Phase 4 steps 1, 2, 4 and 5, and the excuses.
+    `subagent-driven-development`: Model Selection, the table, the first mark, the Fable step, "Before any bug fix, and the count",
+    "The Astra step" and `implementer-prompt.md`. `test-driven-development`: Verify GREEN. Each points to
     `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md`, never a copy of it.
 
     **Where to read changes 3–8.** Open the local checks below for the task in hand. Project rulings and
