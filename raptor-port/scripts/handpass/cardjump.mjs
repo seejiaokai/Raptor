@@ -15,7 +15,7 @@ const state = page => page.evaluate(() => {
   return { card: !!document.querySelector('[data-testid="discard-card"]'), open: !!document.querySelector('#accEdOnOff'), listed: !!row, del: document.querySelector('#accEdDel')?.textContent ?? '', note: t && t.style.opacity !== '0' ? t.textContent : '', y: Math.round(scrollY) }
 })
 let failed = 0
-async function world(name, sel, presses, gap, keep = false) {
+async function world(name, sel, presses, gap, keep = false, step = 0) {
   const ctx = await browser.newContext({ viewport: { width: 1536, height: 864 }, baseURL: URL }), page = await ctx.newPage(), wait = ms => page.waitForTimeout(ms)
   page.setDefaultTimeout(15000)
   page.on('pageerror', e => console.log('PAGEERROR', e.message))
@@ -44,7 +44,7 @@ async function world(name, sel, presses, gap, keep = false) {
     await page.screenshot({ path: `${PICS}/${name}-1-up.png` })
     if (under.startsWith('THE CARD') !== keep) throw new Error(`the first press would be on "${under}"`)
     await page.mouse.move(...to)
-    for (let k = 0; k < presses; k++) { if (k) await wait(gap); await page.mouse.down(); await page.mouse.up() }
+    for (let k = 0; k < presses; k++) { if (k) await wait(gap); if (k && step) await page.mouse.move(to[0] + k * step, to[1]); await page.mouse.down(); await page.mouse.up() }
     await wait(700)
     const s = await state(page), now = await page.evaluate(([x, y]) => { const e = document.elementFromPoint(x, y); return (e?.closest('button') ?? e)?.textContent?.slice(0, 30) }, to)
     await page.screenshot({ path: `${PICS}/${name}-2-after.png` })
@@ -56,7 +56,10 @@ await world('suspend-twice', '#accEdOnOff', 2, 90)
 await world('archive-twice', '#accEdArchive', 2, 90)
 await world('delete-thrice', '#accEdDel', 3, 90)
 await world('suspend-late', '#accEdOnOff', 2, 900)
-/* the answer itself pressed three times: does the third fall on what it brought back? */
+/* a hand that drifts, each press 16 pixels on from the last, and a slow one, a third of a second between (the walk of 31 Dec 26, walker a's own path) */
+await world('suspend-drift', '#accEdOnOff', 3, 90, false, 16)
+await world('suspend-slow', '#accEdOnOff', 3, 300)
+/* the answer itself pressed three times:does the third fall on what it brought back? */
 await world('keep-thrice', '#accEdOnOff', 3, 90, true)
 await browser.close()
 process.exit(failed ? 1 : 0)

@@ -120,7 +120,19 @@ Its finds, the host's reading, each still to be repeated by the host:
 3. **Escape as Keep editing, then one press 0.12 s later where Suspend has just come:** suspends him. The plan's point 5: a key's Keep editing has no second half, one press is one press. Told to him, not mended.
 Known already: Delete pressed three times on his own unmoved row deletes him on a desktop (D4416, not built).
 
-**Walker b:** its report is in (`D:/raptor-work/697/walks/2026-12-31-quick-press-b/report.md`, 11 of 11; it says 859 pictures, 855 came: to be settled), NOT READ YET.
+**Walker b (the windows that float, bad data, what is saved; the same cloud and level, 04:34 to 06:01 UTC, 859 pictures, all here: four differ from their neighbours by capitals alone, which Windows keeps as one, and were brought over under names of
+their own): 11 of 11 walked.** Nobody was changed, deleted, approved, posted or saved by a quick second or third press where something had come under the finger, before and after the reloads. **Lead (a) is confirmed on the phone's engine:** 12 of 18 taps on bare
+ground had their click handed to a leave button 5 px off, and the app refused each. Both walkers ran on Opus 5.6 (each run's own record). Report: `D:/raptor-work/697/walks/2026-12-31-quick-press-b/`. Its finds, the host's reading:
+1. **B2's failed line, "the keys stay in Remarks":** where the ground he pressed is the window's own and has not moved, the second press is an ordinary one and takes the keys out of the box; the words stay. That is D3286 and the plan's point 2: the scenario
+   asked too much. The same rule let a second press fall on the "Delete" of the very award whose boxes were being typed in, which had not moved: his own press, known.
+2. **"Post out" pressed over typed words** turns the window without asking, and Keep editing then leaves the words nowhere on screen. No quick press in it, older than this job: filed, (47).
+3. The OIL tracker's "Delete" pressed twice deletes: D4416, not built. Three boxes in the browser's grey and two calendar oddities: (47).
+
+**NOT DONE, and why it is not walked again:** Refuse, Approve and Delete of the one-day window (they stay under its head) and the armed "Clear edit history" on a computer (always 400 px below its boxes): Keep editing cannot bring them under a finger, and the tests hold the rule at any place.
+
+## The drifting finger: the fix failed once, so a Fable redesigns it (D4871, D4340)
+Walker a's second find is this very fault, still there: a third quick press suspends a man. Entered as bug 2 of [FAILED-FIX-TRIAL]. Its nearby cases were listed and tested first (`ui/askcard-off-press-moves.test.tsx`, nine cases; `scripts/handpass/cardjump.mjs`, `suspend-drift` and
+`suspend-slow`), then a fresh Fable was given the order `D:/raptor-work/697/fable-brief.md`. What the tests showed before it, its design and what came of it: below, once in.
 
 ## What the readers found
 

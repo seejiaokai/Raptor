@@ -112,6 +112,39 @@ describe('beside "Discard what you typed?"', () => {
     await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Shift', bubbles: true })) })
     await at(500, 418); expect(s.suspend.n(), 'after a key').toBe(2)
   })
+  /* A FINGER DRIFTS (the walk of 31 Dec 26, walker a's own path: three presses a tenth of a second apart, each 16 pixels on from the last, suspended
+     Ranger, on a phone and a computer): a run of quick presses is one run, however far from its first the last one falls */
+  it.each([['mouse', 16, 0], ['touch', 16, 0], ['pen', 16, 0], ['touch', -16, 0], ['touch', 12, 12]])('quick presses, each a little on from the last (%s, %i and %i pixels): none presses what came', async (kind, dx, dy) => {
+    const s = await page()
+    layOut(() => [[card(), 300, 100, 320, 120], ...(card() ? [[s.relay.b, 300, 400, 600, 200]] as Box[] : [[s.suspend.b, 300, 400, 600, 200]] as Box[])])
+    await at(500, 418, kind); expect(s.answer(), 'premise: Keep editing').toBe(false)
+    for (const n of [1, 2, 3]) { await at(500 + n * dx, 418 + n * dy, kind); expect(s.suspend.n(), `press ${n + 1}`).toBe(0) }
+  })
+  it('quick presses, each a third of a second after the last: none presses what came', async () => {
+    const s = await page()
+    await at(500, 418)
+    for (const n of [2, 3, 4]) { await later(210); await at(500, 418); expect(s.suspend.n(), `press ${n}`).toBe(0) }
+  })
+  it('a press on what he pressed first, then one a little on from it, on what came beside it: not pressed', async () => {
+    const s = await page()
+    layOut(() => [[card(), 300, 200, 320, 120], [s.filter.b, 700, card() ? 20 : 34, 90, 36], ...(card() ? [] : [[s.suspend.b, 792, 20, 90, 60]] as Box[])])
+    await at(770, 44); expect(s.answer(), 'premise: Keep editing').toBe(false)
+    await at(784, 44); expect(s.filter.n(), 'his own').toBe(1)
+    await at(800, 44); expect(s.suspend.n(), 'what came').toBe(0)
+  })
+  it('after a press held back, one half a second on is his, and one well away from it is', async () => {
+    const s = await page()
+    await at(500, 418); await at(516, 418); expect(s.suspend.n(), 'premise: held back').toBe(0)
+    await later(600); await at(516, 418); expect(s.suspend.n(), 'half a second on').toBe(1)
+    await later(600); await s.up()
+    await at(500, 418); await at(516, 418); await at(560, 418); expect(s.suspend.n(), '44 px from the last').toBe(2)
+  })
+  it('drifted on to a button that stood there all along, unmoved: pressed as ever', async () => {
+    const s = await page()
+    layOut(() => [[card(), 300, 200, 320, 120], [s.sort.b, 524, 400, 90, 36], ...(card() ? [[s.relay.b, 300, 400, 220, 36]] as Box[] : [[s.suspend.b, 300, 400, 220, 36]] as Box[])])
+    await at(500, 418); await at(512, 418); expect(s.suspend.n(), 'premise: held back').toBe(0)
+    await at(535, 418); expect(s.sort.n()).toBe(1)
+  })
   /* his D3286: "a second press on it is an ordinary press" */
   it('what he pressed beside the card, unmoved, is pressed by the second press; so is what stood beside it', async () => {
     const s = await page()
