@@ -138,6 +138,12 @@ Walker a's second find is this very fault, still there: a third quick press susp
 nothing; the guard has a slot of its own, so one set by a press it let through stands beside it. Its six further tests all failed first as it said (13 in all, run 52916197496). One line kept from the old form, against its
 code: for every other user of that function the half second still runs from the press that armed it. **Left as it is, filed or his to say:** the same measure in the Leave War's, Admin → Users' and the Filter's own guards.
 
+**After it:** 250 tests in 10 files passed (run 52916729776): this file, every answer's guard, Admin → Users' own, the Leave War's. In a browser on GitHub (run 52916674024) the drift, the slower burst and the older tries all say
+"nothing changed", and two presses 0.9 s apart still suspend him, as a press of his own should. `e2e/users-fit.spec.ts` now presses both bursts too, at both sizes. `main` brought in after it, no clash.
+
+**The re-walk (D4692: what a fix touches is walked again):** 8 scenarios, one fresh Opus in Claude's cloud, about 80 minutes: runs that drift, slower runs, his own control and a drift off it, two fingers, the Leave War's one-day window, the Input window,
+ordinary use straight after. Order: `docs/superpowers/briefs/2026-12-31-quick-press-walk-c.md`. Its result: below, once in.
+
 ## What the readers found
 
 ## Not checked
