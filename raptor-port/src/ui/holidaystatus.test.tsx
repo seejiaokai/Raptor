@@ -385,10 +385,11 @@ describe('the messages swiped', () => {
     pick(jan(5)); swipe()
     fireEvent.change(el('hol-name'), { target: { value: 'New' } }); expect(said().green).not.toBeNull(); expect(top(), 'typing').toBe(40)
   })
-  it('it stays as the wait\'s own button changes its words, and Create pressed there saves and closes', () => {
+  /* it stayed until 31 Dec 26: his D4832, newer, has the messages back at their first line whenever the form says something new, and the button's words are part of what it says */
+  it('the wait\'s own button changes its words: from the top, and Create pressed there saves and closes', () => {
     pick(jan(4)); press('hol-save'); swipe()
-    act(() => { createWar('Later', '2028-03-01', '2028-04-30'); notify() }); expect(q('hol-wait-period')).not.toBeNull(); expect(top()).toBe(40)
-    act(() => { lwUndo(); notify() }); expect(q('hol-wait-create')).not.toBeNull(); expect(top()).toBe(40)
+    act(() => { createWar('Later', '2028-03-01', '2028-04-30'); notify() }); expect(q('hol-wait-period')).not.toBeNull(); expect(top()).toBe(0); swipe()
+    act(() => { lwUndo(); notify() }); expect(q('hol-wait-create')).not.toBeNull(); expect(top()).toBe(0); swipe()
     press('hol-wait-create'); expect(q('win-holiday')).toBeNull()
   })
 })

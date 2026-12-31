@@ -95,7 +95,7 @@ One fresh Astra, blind, high thinking, 31 Dec 26, on the branch at `a31148258b`:
 |---|---|---|---|
 | 1 | **NEW.** At the form's lowest, at the end, the LONGER button ("Add a leave period for 1 Jan – 29 Feb…") stands on two lines, the first cut at the top | yes: at 360 wide and on a computer whose bars show; not at 402. The mark's own room, kept free beside the words, made it wrap | cured: the button takes the whole width there, the words above it alone keep clear of the mark; red first |
 | 2 | **NEW, larger letters alone.** At the lowest, a reason Save did not save whose letters are larger than ours (18 px and up, ours are 12) is hidden whole, or the green line is looked for in its place | yes, 18 to 40 px, alone and with the others | cured: lines are taken as they stand on screen, and the very first shows as far as it goes; red first |
-| 3 | The amber button's words changing behind the form (a leave period made or undone elsewhere) leave him where he had swiped | seen in the walk (M4) | kept: `holidaystatus.test.tsx` holds it on `main` on purpose, and what changed is the thing in sight; a reading of D4832's "something new", told to him |
+| 3 | The amber button's words changing behind the form (a leave period made or undone elsewhere) leave him where he had swiped | seen in the walk (M4) | kept at first; cured with the redesign (§11): back to the first line, D4832 |
 | 4 | "↓ 1 more" while all the button's words show and only the amber box's foot is hidden | seen in the walk (M1) | no fault: D4832 counts messages "not yet wholly in sight" |
 | S | Dragged at the end of the messages, his place may be lost | no: five drags, both engines, his place kept to the pixel | none |
 | S | The keys on the longer button | with 1: a test, by focus, at both heights and widths | cured with 1 |
@@ -124,7 +124,7 @@ last 14 px its words stand whole while the mark, which went only as the scroll s
 | At the lowest the mark goes once the button's words are whole in sight, never the two together | as designed |
 | Where the strip is too low for the button's words and its foot, the foot gives way, never the words | as designed |
 | A button of two lines waits until its words are whole | as designed |
-| The button's words change while he looks: the form fitted anew, and back to its first line | **the first half alone.** His place stays: `holidaystatus.test.tsx` holds that on `main` on purpose (§10, find 3); the designer could not run it. The form's own measuring moved that place by 9 to 17 px (a new test found it): it is put back now |
+| The button's words change while he looks: the form fitted anew, and back to its first line | as designed, and it settles §10's find 3: D4832's own words, "when the form says something new". Kept out at first for a test on `main`, which was an agent's choice, older than the ruling; the walk order's checker said so. That test now expects the first line (D4503). Found on the way: the form's own measuring moved a swiped place by 9 to 17 px as it was dragged or resized; it is put back now |
 
 Its guard rail, not taken: the form stopped about 55 px higher than other windows. It would change what he approved (the drawing's last picture) and the cure does not need it.
 **A changed test (D4503):** `holStops` expected the mark at every stop short of the scroll's end; at the lowest strip alone it now expects none once the button's words are whole in sight, and never the two together. The

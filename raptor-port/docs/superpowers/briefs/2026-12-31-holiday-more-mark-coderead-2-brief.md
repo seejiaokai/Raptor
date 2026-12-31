@@ -11,7 +11,7 @@ React and TypeScript, under `raptor-port/`. The Holidays form (`HolidayForm` in 
 1. **At the lowest strip the button's words are whole at the end, all lines of them,** on every phone from 320 wide up and on a computer whose scroll bars take room, by a swipe and by the keys. The button takes the strip's whole width there. Where the strip is too low for its words and its foot together, the foot gives way (`--cut`, `data-cut`), never the words.
 2. **The mark lies over no words, ever.** At the lowest strip the mark and the button are never in sight together: the mark goes once the button's words are whole in sight, up to about 14 px before the scroll's end (the agent's reading of "it goes at the end"). In a higher strip it goes at the end, as before.
 3. **A button of two lines waits until it is whole** wherever its words fit the strip.
-4. **The button's words changing while he looks** (a leave period made or undone behind the form): the form is fitted anew and his place in the messages stays (`src/ui/holidaystatus.test.tsx` holds that on `main`, on purpose).
+4. **The button's words changing while he looks** (a leave period made or undone behind the form): that is something new said, so the messages go back to their first line with the full count (D4832), and the form is fitted anew. The test in `src/ui/holidaystatus.test.tsx` that expected his place to stay was turned for that ruling. A resize or a drag keeps his place.
 5. **Letters larger than ours:** why Save did not save is never hidden whole at the lowest strip, alone or with the other messages.
 6. Nothing else he sees changes; neither the dates, Save nor the window move as a message or the mark comes or goes (D4741).
 

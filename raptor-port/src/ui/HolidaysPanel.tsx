@@ -448,7 +448,7 @@ export function HolidayForm({ line, year, onClose }: {
      the war's signal); the moment a period holds its dates, the same Save is pressed for him. Refused by then for another reason
      (a period made inside its dates), it says so and stops waiting for good: a later change elsewhere never saves it unasked. */
   const gap = waiting ? gapOf(from) : null
-  /* the words of the way out. They change while he looks, when a period is made or undone that covers a part of the year: fitted anew then, his place kept (below) */
+  /* the words of the way out. They change while he looks, when a period is made or undone that covers a part of the year: said anew, so shown from the first line (his D4832) and fitted anew (below) */
   const wayOut = gap ? (wholeYear(gap) ? `Create the ${gap.from.slice(0, 4)} leave period` : `Add a leave period for ${gapSaid(gap)}…`) : ''
   /* only a public holiday moves OIL — an Off day earns nothing (D21) — and only on days that can take it: dates a Save would refuse
      (every Event row used, a period's edge inside them) put no day out of date. Dates no period covers yet are no such refusal, as they are
@@ -516,9 +516,7 @@ export function HolidayForm({ line, year, onClose }: {
   }, [])
   /* WHAT IS SAID ANEW IS SHOWN FROM ITS FIRST LINE, before the paint: swiped down, its place kept the swipe and why Save did not save came above what shows; and the box
      may stay just as tall while more is said in it, which no observer tells (the reads of 30 Dec 26). `save` and `remove` do it too, for a refusal that has not changed */
-  useLayoutEffect(() => { fitted.current(); toTop() }, [why, outdate, savedSaid, waiting])
-  /* the way out's other words may take a line more in a box just as tall: only the fit is asked again. What changed is what he looks at, so a swipe stays (holidaystatus.test.tsx) */
-  useLayoutEffect(() => { fitted.current() }, [wayOut])
+  useLayoutEffect(() => { fitted.current(); toTop() }, [why, outdate, savedSaid, waiting, wayOut])
 
   /* its ✕ and Escape ask "Discard what you typed?" at two boxes changed, Cancel never (his D3413 140 A — FloatWindow's `asks`) */
   return (

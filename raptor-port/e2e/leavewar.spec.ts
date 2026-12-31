@@ -5269,20 +5269,20 @@ test('the Holidays form 320 wide with the longer button, dragged to every height
   expect(await tid('hol-wait-period').evaluate(e => { const g = document.createRange(); g.selectNodeContents(e); return new Set([...g.getClientRects()].filter(b => b.width > 4).map(b => Math.round(b.top))).size }), 'the premise: its words take two lines').toBe(2)
   expect(high.some(h => h >= 45 && h <= 50) && high.some(h => h < 45), `the premise: boxes on both sides of the line, ${high}`).toBe(true)
 })
-/* the same redesign: the button's words change while he looks, when a period is made that covers a part of the year. His place stays, as on main (src/ui/holidaystatus.test.tsx, "it stays as
-   the wait's own button changes its words"), and the form is fitted anew: on a narrow phone they go from one line to two */
-test('the Holidays form at its lowest, a leave period made while a holiday waits: his place stays, and the button\'s new words are whole at the end', async ({ page }) => {
+/* the same redesign: the button's words change while he looks, when a period is made that covers a part of the year. Said anew, so shown from the first line (his D4832), and fitted anew: on a
+   narrow phone they go from one line to two */
+test('the Holidays form at its lowest, a leave period made while a holiday waits: the button\'s new words are said from the first line, and whole at the end', async ({ page }) => {
   test.slow()
   const { tid, press, drag, room, swipe } = await lowHolidayForm(page)
   for (let i = 0; i < 12 && !(await tid('holcal-day-2028-08-09').count()); i++) await press(tid('holcal-next'))
   await press(tid('holcal-day-2028-08-09')); await press(tid('hol-save')); await expect(tid('hol-wait-create')).toHaveText('Create the 2028 leave period')
   for (const [width, name, from, to, words] of [[page.viewportSize()!.width, 'One', '2028-01-01', '2028-03-31', 'Add a leave period for 1 Apr – 31 Dec…'], [320, 'Two', '2028-04-01', '2028-05-29', 'Add a leave period for 30 May – 31 Dec…']] as const) {
     await page.setViewportSize({ width, height: 700 }); await page.waitForTimeout(200); await drag(560); await press(tid('hol-save'))
-    const was = await swipe(); expect(was, `the premise: swiped, ${width} wide`).toBeGreaterThan(20); await expect(tid('hol-more')).toHaveCount(0)
+    const full = await tid('hol-more').textContent()
+    expect(await swipe(), `the premise: swiped, ${width} wide`).toBeGreaterThan(20); await expect(tid('hol-more')).toHaveCount(0)
     expect(await page.evaluate(([name, from, to]) => (window as any).lwCreateWar(name, from, to), [name, from, to] as const)).toBe('created')
     await expect(tid('hol-wait-period')).toHaveText(words)
-    expect.soft(Math.abs(await room.evaluate(e => e.scrollTop) - was), `his place, ${width} wide`).toBeLessThanOrEqual(8)   // no more than the foot now left out (`--cut`)
-    await page.waitForTimeout(100); expect.soft((await holStops(room, false)).faults, `where he was, ${width} wide`).toEqual([])
+    expect.soft([await room.evaluate(e => e.scrollTop), await tid('hol-more').textContent()], `from the first line, the full count, ${width} wide`).toEqual([0, full])
     expect.soft((await holStops(room)).faults, `${width} wide`).toEqual([])
     expect.soft(await holWayOut(room), `its new words whole at the end, ${width} wide`).toBe(true)
   }
