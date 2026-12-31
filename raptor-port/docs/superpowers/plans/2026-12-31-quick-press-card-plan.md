@@ -2,6 +2,9 @@
 
 Files it changes: raptor-port/src/ui/stoodthere.ts, raptor-port/src/ui/AskCard.tsx, raptor-port/src/ui/DiscardCard.tsx, raptor-port/src/ui/askcard-off-press-moves.test.tsx, raptor-port/e2e/users-fit.spec.ts, raptor-port/scripts/handpass/cardjump.mjs, raptor-port/scripts/handpass/menuback.mjs
 
+**HIS ANSWER, 31 Dec 26 (D4920, his "1A"): points 1, 2 and 5 below give way, for "Discard what you typed?", to a plain wait.** After a press beside it nothing but the very thing that press landed on can be
+pressed until the presses have stopped for half a second. This plan is to be rewritten to it and cleared again before anything is built; question 2 (the Input window's two questions) is asked first.
+
 ## The fault
 Saber (142's master admin), Admin → Users: Ranger's (142's member's) row open with two boxes changed, up to the top of the list, another name pressed, "Discard what you typed?" up, two
 quick presses beside it. The first is Keep editing (D3225) and brings the page back to Ranger's row (D3413, card 142 A). The second falls on "Suspend" or "Archive", whichever stands there now, and a

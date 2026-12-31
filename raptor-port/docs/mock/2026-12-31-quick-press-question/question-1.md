@@ -12,3 +12,6 @@
 You've ruled similar short waits for Approve and Refuse on the Leave War's Approvals page, and for the same spot after closing the Filter in Admin → Users. Neither covers this question, so it's yours to decide.
 
 **Please reply "1A" or "1B".**
+
+---
+HIS ANSWER, 31 Dec 26, in chat 697, word for word: "1A"
