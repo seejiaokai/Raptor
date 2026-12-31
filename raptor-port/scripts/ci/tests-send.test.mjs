@@ -681,7 +681,8 @@ test('round 4: a chat\'s own send refuses code behind a link, edited, added or c
   // a tracked folder swapped for a link, its file edited there
   put(RP + 'src/deep/e.ts', 'mine'); git('add', '-A'); git('commit', '-qm', 'deep'); git('push', '-q', 'origin', 'HEAD:main'); git('fetch', '-q', 'origin'); assert.ok(snap())
   writeFileSync(join(far, 'e.ts'), 'PRIVATE'); renameSync(join(dir, RP + 'src/deep'), join(base, 'was')); symlinkSync(far, join(dir, RP + 'src/deep'), 'junction')
-  try { assert.throws(() => snap(), /src\/deep/) } finally { rmSync(join(dir, RP + 'src/deep'), { force: true }) }
+  // Windows sees a folder there: refused. Linux sees one new file that is no code: left behind by its name, and nothing of the other folder goes
+  try { if (process.platform === 'win32') assert.throws(() => snap(), /src\/deep/); else { const sent = snap(); assert.ok(sent.left.includes(RP + 'src/deep')); assert.ok(!git('ls-tree', '-r', '--name-only', sent.commit).includes('src/deep')) } } finally { rmSync(join(dir, RP + 'src/deep'), { force: true }) }
 })
 test('round 4: a file with a second name elsewhere on the disk is not sent, from a copy or unsaved from a chat\'s own folder', t => {
   const { base, copy, dir, own, send, own_, run, put, git } = copied(t); writeFileSync(join(base, 'outside.ts'), 'PRIVATE')
@@ -712,7 +713,7 @@ test('round 4: git\'s answer on what is left out counts only when it is whole an
   assert.throws(() => go((cmd, args, opts) => args.includes('info/exclude') ? { status: 1, stdout: '', stderr: '' } : r.run(cmd, args, opts)), dumb, 'its own list cannot be found')
   const was = process.env.XDG_CONFIG_HOME, home = join(base, 'cfg'); mkdirSync(join(home, 'git/ignore'), { recursive: true })
   const plain = (cmd, args, opts = {}) => args.includes('core.excludesFile') && args.includes('--get') ? { status: 1, stdout: '', stderr: '' } : r.run(cmd, args, opts)
-  try { process.env.XDG_CONFIG_HOME = home; assert.throws(() => go(plain), dumb, 'this PC\'s default list is no file') } finally { if (was === undefined) delete process.env.XDG_CONFIG_HOME; else process.env.XDG_CONFIG_HOME = was }
+  try { process.env.XDG_CONFIG_HOME = home; assert.throws(() => go(plain), process.platform === 'win32' ? dumb : e => !(e instanceof Wrong), 'this PC\'s default list is no file: on Linux git itself stops, before it is asked') } finally { if (was === undefined) delete process.env.XDG_CONFIG_HOME; else process.env.XDG_CONFIG_HOME = was }
 })
 test('round 4: what the chat\'s own checkout leaves out is left out of its helper\'s copy too', t => {
   const { dir, own, send } = copied(t), list = join(dir, '.git/info/exclude'); mkdirSync(dirname(list), { recursive: true }); own(RP + 'src/mine.ts', 'KEY'); assert.ok(send())
