@@ -218,4 +218,13 @@ on its side and computer, about 115 and 125 minutes. 5. Its row in `docs/walk-le
 **The orders' own check:** two fresh Opus held them once each, d twice (steps the app's screens do not allow, a question it rightly does not ask, a try that proves nothing), all mended, then cleared: V-86b582c5, V-deb8aa68.
 **The first full check** (run 52968746841, on 2daa0a4826): green, nothing failed and then passed; `e2e/users-fit.spec.ts` at both sizes in it, and the Leave War's new guards beside this one.
 
+## The pause's walk: what it found (31 Dec 26, Claude's cloud, 13:25 to 14:30 UTC, thinking high)
+**Walker d (Admin → Users): 9 of 10 passed, A3 FAILED, so not signed off. Walker e (every other page): 10 of 10 passed.** 586 and 334 pictures, the counts matching: `D:/raptor-work/710/walks/2026-12-31-pause-d/`, `-e/`. At a page's ordinary speed no quick press changed anybody or anything at any door, near or far, and no button was left dead.
+**The fault (A3 (b)), D, slowed six times, a search hiding his row:** the page comes back in two steps, the list at 45 to 68 ms after the press beside the question, "Suspend" in sight at 336 to 361 ms; a press 340 to 345 ms after that suspends him, three of three (`SLO4-D-6x-search-340-try1` to `3`). The half second runs from the first step. Against D4940's "once
+it has moved". Four times slower it holds, and at a phone's size at both speeds; without a search the page moves in one step and it holds at 6, 12 and 20 times. At 20 times a phone's size fails too. Not repeated by the host yet; why the second step comes so late is not known (by reading, `UsersPanel.tsx reveal` does both at once).
+**Stopped, and put to him (D4871, step 4).**
+**Leads, the host's reading, none repeated yet:** (1) two quick presses on a button already in plain view beside the question act by the second: "Archive" archives him, three on "Delete" delete him on a computer: D3286 and D4940 as ruled, the very thing pressed first; he has not been told it reaches these buttons. (2) Escape on the question, then one press 0.1 s on
+where "Suspend" comes, suspends him: as built, told to him once. (3) "Undid: Ranger’s role" after an Undo that took back two changes: older, to file. (4) The Leave War: leave typed for several days is lost with no question when other days are picked: older, to file. (5) The same holiday saved twice, nothing said: older, to file. (6) Somebody who taps every 0.4 s never
+gets in, and nothing says why: D4940's cost.
+
 ## Not checked
