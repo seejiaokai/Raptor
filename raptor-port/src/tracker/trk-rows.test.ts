@@ -122,7 +122,7 @@ describe('order is kept across a reload', () => {
     const wb = new Whiteboard()
     const a = await client(wb)
     await addStudent(a, 'ALPHA'); await addStudent(a, 'BRAVO')
-    await a.saveCrewOrder(['BRAVO', 'STUDENT A', 'ALPHA', 'STUDENT B'].map(n => a.byName(n).id))   /* by each man's own number (D4900) */
+    await a.saveCrewOrder(['BRAVO', 'STUDENT A', 'ALPHA', 'STUDENT B'].map(n => a.roster.find((e: any) => e.name === n).id))   /* by each man's own number (D4900) */
     await addCourse(a, '27B'); await addCourse(a, '28C')
     await a.saveCourseOrder(['26ABSG', '28C', '27B'])
     const b = await client(wb)

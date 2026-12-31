@@ -129,7 +129,7 @@ describe('the roll-call: every save after boot carries its batch', () => {
     await trk.init()
     inTrkInit = false
     const Z = 'sROLLZ'
-    if (!(trk as any).byName('ROLL Z')) ((trk as any).roster as any).push({ id: Z, name: 'ROLL Z' })
+    if (!(trk as any).roster.some((e: any) => e.id === Z)) ((trk as any).roster as any).push({ id: Z, name: 'ROLL Z' })
     if (!(trk as any).marks[Z]) (trk as any).marks[Z] = {}
     await (trk as any).setEpw(Z, '4')
     await (trk as any).doUndo()

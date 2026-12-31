@@ -19,3 +19,5 @@ export async function addFromRoster(C: any, cs: string): Promise<string> {
   C.dlgClose({ pick: id }); await p; await C.whenLoaded()
   return id
 }
+/** the entry on the chart on screen that came with this callsign: a test's own look-up, as the Tracker itself finds nobody by a name */
+export const entryNamed = (C: any, name: string): any => (C.roster as any[]).find(e => e.name === name) || null

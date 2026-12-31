@@ -35,7 +35,7 @@ import { useSyncExternalStore } from 'react'
 import { GEAR_INNER, RESET_INNER } from '../ui/glyphs'
 import { drawnAs } from '../testing/drawn'
 import { answered, putEvents } from '../test-support/trk-put-events'
-import { addFromRoster, onRoster, pidFor } from '../test-support/trk-pick-student'
+import { addFromRoster, entryNamed, onRoster, pidFor } from '../test-support/trk-pick-student'
 /* a stored student list or course list read back as the Tracker reads it ([DB-READINESS] group A, phase 5b — D462: they
    are stored one row per enrolment / course now, so a raw read of the old key finds nothing) — the doorway's shape */
 const rec = async (k: string) => { const v = await (core as any).storedRecordForTests(k); return v == null ? null : { key: k, value: v } }
@@ -247,7 +247,7 @@ describe('undo / redo on the bar, for everyone (core.js)', () => {
   const Z = 'sTESTZ', Y = 'sTESTY'
   const seat = () => {
     for (const [id, name] of [[Z, 'STUDENT Z'], [Y, 'STUDENT Y']])
-      if (!core.byName(name)) (core.roster as any).push({ id, name })
+      if (!entryNamed(core, name)) (core.roster as any).push({ id, name })
   }
   const unseat = () => {
     for (const id of [Z, Y]) { const i = core.roster.findIndex((r: any) => r.id === id); if (i >= 0) (core.roster as any).splice(i, 1) }
@@ -379,7 +379,7 @@ describe('dated failures and the day an event was done (core.js)', () => {
   const Z = 'sTESTZ', Y = 'sTESTY'
   const seat = () => {
     for (const [id, name] of [[Z, 'STUDENT Z'], [Y, 'STUDENT Y']])
-      if (!core.byName(name)) (core.roster as any).push({ id, name })
+      if (!entryNamed(core, name)) (core.roster as any).push({ id, name })
   }
   beforeAll(async () => { vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-15T04:00:00Z') }); today = core.isoToday(); board = document.createElement('div'); board.id = 'board'; document.body.appendChild(board); await core.init(); seat() })
   afterAll(() => {
@@ -714,7 +714,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     expect(C.dlg.list).toEqual([{ key: 'p1', label: 'Ranger', sub: 'Pilot · OCU' }, { key: 'p2', label: 'Bravo', sub: 'WSO · D' }])
     C.dlgClose({ pick: 'p1' }); await p
     expect(C.roster.map((r: any) => r.name)).toContain('RANGER')
-    const r = C.byName('RANGER')!
+    const r = entryNamed(C, 'RANGER')!
     expect(C.active).toBe(r.id)
     expect(r.pid, 'the person rides the entry now, not a separate record').toBe('p1')
     expect(C.pidOf(r.id)).toBe('p1')
@@ -761,8 +761,8 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     const stored = await rec(`v3:${C.course}:${other}:roster`)
     expect(JSON.parse(stored!.value).map((e: any) => e.name), 'in the store, under the new syllabus').toContain('RACER')
     /* leave things as the tests around this one expect them */
-    const rm = C.removeStudent(C.byName('RACER')!.id); await tick(); C.dlgClose(true); await rm
-    expect(C.byName('RACER')).toBeNull()
+    const rm = C.removeStudent(entryNamed(C, 'RACER')!.id); await tick(); C.dlgClose(true); await rm
+    expect(entryNamed(C, 'RACER')).toBeNull()
     await C.switchSyllabus(orig)
     expect(C.curSyl()).toBe(orig)
   })
@@ -795,11 +795,11 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     expect(await val(`v3:${C.course}:${other}:m:${racer.id}`), 'no marks strayed under the new syllabus').toBeNull()
     expect(JSON.parse((await rec(`v3:${C.course}:${other}:roster`))?.value || '[]').map((e: any) => e.name)).not.toContain('RACER')
     expect(C.curSyl(), 'the switch landed afterwards').toBe(other)
-    expect(C.byName('RACER')).toBeNull()
+    expect(entryNamed(C, 'RACER')).toBeNull()
     /* leave things as the tests around this one expect them */
     await C.switchSyllabus(orig)
-    const rm = C.removeStudent(C.byName('RACER')!.id); await tick(); C.dlgClose(true); await rm
-    expect(C.byName('RACER')).toBeNull()
+    const rm = C.removeStudent(entryNamed(C, 'RACER')!.id); await tick(); C.dlgClose(true); await rm
+    expect(entryNamed(C, 'RACER')).toBeNull()
   })
 
   it("the by-stamp is omitted when Raptor's whoami is its 'Unknown' placeholder", async () => {
@@ -854,9 +854,9 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     expect(C.roster, 'every entry kept its id and its person').toEqual(before)
     expect((await storage.get(`v3:${C.course}:idmig`))!.value, 'and the course is flagged done again').toBe('1')
     const p = C.addStudent(); C.dlgClose({ pick: 'p2' }); await p; await C.whenLoaded()
-    expect(C.byName('BRAVO')!.pid).toBe('p2')
+    expect(entryNamed(C, 'BRAVO')!.pid).toBe('p2')
     const stored = JSON.parse((await rec(`v3:${C.course}:${C.curSyl()}:roster`))!.value)
-    expect(stored.find((e: any) => e.name === 'BRAVO')).toEqual(C.byName('BRAVO'))
+    expect(stored.find((e: any) => e.name === 'BRAVO')).toEqual(entryNamed(C, 'BRAVO'))
     /* leave the store as the tests around this one expect it */
     await storage.delete('v3:links')
   })
@@ -888,7 +888,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     await act(async () => { ($('#dlgList .dlg-item[data-key="p2"]') as HTMLElement).click() })
     expect(await p).toBeUndefined()
     expect(C.roster.map((r: any) => r.name)).toContain('BRAVO')
-    expect(C.pidOf(C.byName('BRAVO')!.id)).toBe('p2')
+    expect(C.pidOf(entryNamed(C, 'BRAVO')!.id)).toBe('p2')
     expect($('#dlgModal')).toBeNull()
     await act(async () => { root.unmount() }); host.remove()
   })
@@ -1056,7 +1056,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
        refusal (a course name is still shown in name reconcile). */
     if (C.sylDirty) await C.saveChangesClick()
     let p: Promise<any>; await addFromRoster(C, 'A:B')   /* picked, no longer typed (D4900) */
-    const ab = C.byName('A:B')!
+    const ab = entryNamed(C, 'A:B')!
     expect(ab, 'a colon in a student name is a label, not a key').toBeTruthy()
     expect((await storage.get(`v3:${C.course}:${C.curSyl()}:m:${ab.id}`))!.value, 'their marks file under the id').toBe('{}')
     const rm = C.removeStudent(ab.id); await answer(true); await rm
@@ -1127,7 +1127,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
      enrolment under one id, on every chart, whatever the callsign, is trk-who.test.tsx Z01 to Z05 by a callsign changed in the app. */
   it('a callsign changed in the app moves nothing the Tracker stores — the enrolment id, the person link and the id-keyed records stay put', async () => {
     const p: Promise<any> = C.addStudent(); C.dlgClose({ pick: 'p1' }); await p; await C.whenLoaded()
-    const before = { ...C.byName('RANGER')! }                 /* on the course, linked to p1 */
+    const before = { ...entryNamed(C, 'RANGER')! }                 /* on the course, linked to p1 */
     const markKey = `v3:${C.course}:${C.curSyl()}:m:${before.id}`, listKey = `v3:${C.course}:${C.curSyl()}:roster`
     const marksVal = (await storage.get(markKey))!.value, listVal = (await rec(listKey))!.value
     setPeople([{ ...P[0], cs: 'Viper' }, P[1]])
@@ -1142,22 +1142,22 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
   })
 
   it('removing the student takes their entry with them; renaming the course is a label change — the id and the records under it are untouched, the person survives', async () => {
-    const ranger = C.byName('RANGER')!, bravo = C.byName('BRAVO')!
+    const ranger = entryNamed(C, 'RANGER')!, bravo = entryNamed(C, 'BRAVO')!
     let p: Promise<any> = C.removeStudent(ranger.id); await answer(true); await p
     expect(C.roster.map((r: any) => r.name)).not.toContain('RANGER')
-    expect(C.byName('RANGER')).toBeNull()
+    expect(entryNamed(C, 'RANGER')).toBeNull()
     const old = C.course, oldName = C.courseName(old)   /* course ids (1B-i): rename is label-only, the id never moves */
     p = C.renCourse(); await answer('LINKTEST'); await p
     expect(C.course, 'the id is unchanged by a rename').toBe(old)
     expect(C.courseName(old), 'only the label changed').toBe('LINKTEST')
     /* the records stay under the id, and the person survives on the entry */
-    expect(C.byName('BRAVO')!.id, 'the same enrolment').toBe(bravo.id)
-    expect(C.byName('BRAVO')!.pid).toBe('p2')
+    expect(entryNamed(C, 'BRAVO')!.id, 'the same enrolment').toBe(bravo.id)
+    expect(entryNamed(C, 'BRAVO')!.pid).toBe('p2')
     expect((await storage.get(`v3:${old}:${C.curSyl()}:m:${bravo.id}`)), 'their marks stay under the id — a rename moves nothing').toBeTruthy()
     expect(C.linkedPerson(bravo.id)).toEqual(HELD(P[1]))
     p = C.renCourse(); await answer(oldName); await p
     expect(C.courseName(old)).toBe(oldName)
-    expect(C.byName('BRAVO')!.pid).toBe('p2')
+    expect(entryNamed(C, 'BRAVO')!.pid).toBe('p2')
     expect(await storage.get('v3:links'), 'and no separate links record was ever written back').toBeNull()
   })
 
@@ -1165,7 +1165,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/
     while (C.canUndo()) await C.doUndo()
     setWhoami(() => 'Tester')
-    const B = C.byName('BRAVO')!.id           /* a student is an enrolment id */
+    const B = entryNamed(C, 'BRAVO')!.id           /* a student is an enrolment id */
     C.setActive(B)
     C.openPop('ST-01', at); await C.popGrade('dco')
     const m1 = { ...(C.marks as any)[B]['ST-01'] }
@@ -1210,7 +1210,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     expect('links' in f, 'the separate links record is gone from the file').toBe(false)
     const syl = C.curSyl()
     const out = f.students.byCourse[C.course].bySyllabus[syl].roster
-    expect(out.find((e: any) => e.name === 'BRAVO')).toEqual({ id: C.byName('BRAVO')!.id, name: 'BRAVO', pid: 'p2' })
+    expect(out.find((e: any) => e.name === 'BRAVO')).toEqual({ id: entryNamed(C, 'BRAVO')!.id, name: 'BRAVO', pid: 'p2' })
     /* charts only: no names, no people */
     C.openCopy(); p = C.saveCopyClick(); await answer(true); await p
     f = JSON.parse(text)
@@ -1291,7 +1291,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     try {
       const n = C.roster.length
       const p = C.addStudent(); C.dlgClose({ pick: 'p1' }); await p; await C.whenLoaded()
-      const r = C.byName('RANGER')!
+      const r = entryNamed(C, 'RANGER')!
       expect(r.id, 'the same enrolment, not a second one').toBe(entry.id)
       expect(C.roster.length, 'one new row on this chart, one enrolment across the course').toBe(n + 1)
       expect(C.active).toBe(entry.id)
@@ -1305,11 +1305,11 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
   it('+ Add mints an entry that carries the person; the same person is not added twice', async () => {
     setPeople(P)
     let p = C.addStudent(); C.dlgClose({ pick: 'p1' }); await p; await C.whenLoaded()
-    const r = C.byName('RANGER')!
+    const r = entryNamed(C, 'RANGER')!
     expect(r).toEqual({ id: expect.stringMatching(/^s/), name: 'RANGER', pid: 'p1' })
     expect(C.active).toBe(r.id); expect(C.linkedPerson(r.id)).toEqual(HELD(P[0]))
     await addFromRoster(C, 'solo')
-    expect(C.byName('SOLO')).toEqual({ id: expect.stringMatching(/^s/), name: 'SOLO', pid: pidFor('solo') })   /* a typed name had no person (D4900) */
+    expect(entryNamed(C, 'SOLO')).toEqual({ id: expect.stringMatching(/^s/), name: 'SOLO', pid: pidFor('solo') })   /* a typed name had no person (D4900) */
     const n = C.roster.length
     p = C.addStudent(); C.dlgClose({ pick: 'p1' }); await p; await C.whenLoaded()
     await addFromRoster(C, 'SOLO')
@@ -1331,8 +1331,8 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
      interrupted conversion, a course nobody has opened since the upgrade, and
      the one-enrolment-per-person-per-course rule. */
   it('a mark files under the id, never the name; undo carries the id and the tooltip reads the name', async () => {
-    let r = C.byName('SOLO')
-    if (!r) { await addFromRoster(C, 'solo'); r = C.byName('SOLO')! }
+    let r = entryNamed(C, 'SOLO')
+    if (!r) { await addFromRoster(C, 'solo'); r = entryNamed(C, 'SOLO')! }
     C.setActive(r.id); C.openPop('ST-01', { clientX: 0, clientY: 0 }); await C.popGrade('dco')
     expect(C.gradeOf(r.id, 'ST-01')).toBe('dco')
     expect(JSON.parse((await storage.get(`v3:${C.course}:${C.curSyl()}:m:${r.id}`))!.value)['ST-01'].g).toBe('dco')
@@ -1342,7 +1342,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
   })
 
   it('removing a student drops the id-keyed records and prunes their undo steps', async () => {
-    const r = C.byName('SOLO')!; C.setActive(r.id)
+    const r = entryNamed(C, 'SOLO')!; C.setActive(r.id)
     /* this pin owns its own precondition rather than inheriting an empty stack
        from the one above it: drain first, so the only step in the history when
        the removal runs is the one this test just made for this student */
@@ -1350,7 +1350,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     C.openPop('ST-01', { clientX: 0, clientY: 0 }); await C.popGrade('dco')
     expect(C.canUndo(), 'a step to prune').toBe(true)
     const p = C.removeStudent(r.id); C.dlgClose(true); await p; await C.whenLoaded()
-    expect(C.byName('SOLO')).toBeNull(); expect((C.marks as any)[r.id]).toBeUndefined()
+    expect(entryNamed(C, 'SOLO')).toBeNull(); expect((C.marks as any)[r.id]).toBeUndefined()
     /* the store deletes for real here (storage.js has its own delete), so a
        dropped record reads back as null rather than as delKey's '' tombstone */
     for (const k of [C.curSyl() + ':m:' + r.id, C.curSyl() + ':d:' + r.id, 'pace:' + r.id, 'lulls:' + r.id, 'last:' + r.id])
@@ -1361,13 +1361,13 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
   it('a course rename is a label change and a syllabus duplicate copies the id-keyed records; the pid rides along', async () => {
     if (C.sylDirty) await C.saveChangesClick()   /* these tests answer ONE question per dialog */
     let p: Promise<any> = C.addStudent(); C.dlgClose({ pick: 'p2' }); await p; await C.whenLoaded()
-    const b = C.byName('BRAVO')!; C.setActive(b.id)
+    const b = entryNamed(C, 'BRAVO')!; C.setActive(b.id)
     C.openPop('ST-01', { clientX: 0, clientY: 0 }); await C.popGrade('dco')
     const old = C.course, oldName = C.courseName(old), syl = C.curSyl()
     p = C.renCourse(); await answer('IDTEST'); await p; await C.whenLoaded()
     expect(C.course, 'a course rename is label-only (1B-i): the id, and every record under it, stay put').toBe(old)
     expect(C.courseName(old)).toBe('IDTEST')
-    expect(C.byName('BRAVO')).toEqual(b)                                   // same id, same pid
+    expect(entryNamed(C, 'BRAVO')).toEqual(b)                                   // same id, same pid
     expect(C.gradeOf(b.id, 'ST-01')).toBe('dco')
     expect((await storage.get('v3:' + old + ':' + syl + ':m:' + b.id))!.value, 'the marks stay under the id').toContain('dco')
     expect((await storage.get('v3:' + old + ':idmig'))!.value).toBe('1')
@@ -1384,10 +1384,10 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     /* delSyl lands on firstOtherSylId; put the picker back on the source so the
        checks below read the roster this test built */
     if (C.curSylId() !== syl) { await C.switchSyllabus(syl); await C.whenLoaded() }
-    expect(C.byName('BRAVO'), 'the source chart still has BRAVO with their mark').toEqual(b)
+    expect(entryNamed(C, 'BRAVO'), 'the source chart still has BRAVO with their mark').toEqual(b)
     expect(C.gradeOf(b.id, 'ST-01')).toBe('dco')
     p = C.renCourse(); await answer(oldName); await p; await C.whenLoaded()
-    expect(C.courseName(old)).toBe(oldName); expect(C.byName('BRAVO')).toEqual(b)
+    expect(C.courseName(old)).toBe(oldName); expect(entryNamed(C, 'BRAVO')).toEqual(b)
   })
 
   it('the migration is a no-op on a second load, and an entry roster written by an import is left alone', async () => {
@@ -1467,21 +1467,21 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     const syl1 = C.curSyl()
     await addFromRoster(C, 'pilot one')
     p = C.addStudent(); C.dlgClose({ pick: 'p1' }); await p; await C.whenLoaded()
-    const s1 = C.byName('PILOT ONE')!.id, sR = C.byName('RANGER')!.id
+    const s1 = entryNamed(C, 'PILOT ONE')!.id, sR = entryNamed(C, 'RANGER')!.id
     p = C.addSyl(); await answer('XB TWO'); await p; await C.whenLoaded()
     const syl2 = C.curSylId()
     await addFromRoster(C, 'pilot one')
     p = C.addStudent(); C.dlgClose({ pick: 'p1' }); await p; await C.whenLoaded()
-    expect(C.byName('PILOT ONE')!.id, 'one enrolment on both charts').toBe(s1); expect(C.byName('RANGER')!.id).toBe(sR)
+    expect(entryNamed(C, 'PILOT ONE')!.id, 'one enrolment on both charts').toBe(s1); expect(entryNamed(C, 'RANGER')!.id).toBe(sR)
     /* the laptop's export: the same two under the ids minted THERE, the linked
        one renamed there too, on the one chart the laptop has */
     await C.applyStudents(withCat({ courses: ['XBROWSER'], byCourse: { XBROWSER: { plan: { sylId: syl1 }, lulls: {}, pace: { sLAPTOP: { epw: '3' } },
       bySyllabus: { [syl1]: { roster: [{ id: 'sLAPTOP', name: 'PILOT ONE', pid: pidFor('pilot one') }, { id: 'sLAPR', name: 'RANGER NEW', pid: 'p1' }], marks: { sLAPTOP: { 'ST-01': { g: 'dco' } }, sLAPR: { 'ST-01': { g: 'marg' } } }, dates: {} } } } } }), null)
     await C.whenLoaded()
     expect(C.course, 'the file reconciled to the store course by name').toBe(xid); expect(C.courseName(xid)).toBe('XBROWSER'); expect(C.curSyl()).toBe(syl1)
-    expect(C.byName('PILOT ONE')!.id, 'the store’s id, not the file’s').toBe(s1)
+    expect(entryNamed(C, 'PILOT ONE')!.id, 'the store’s id, not the file’s').toBe(s1)
     /* D4900 (31 Dec 26): the file's name has no vote; it was brought in, onto every chart */
-    expect(C.byName('RANGER')!.id, 'matched by the person, whatever the callsign').toBe(sR); expect(C.byName('RANGER NEW')).toBeNull()
+    expect(entryNamed(C, 'RANGER')!.id, 'matched by the person, whatever the callsign').toBe(sR); expect(entryNamed(C, 'RANGER NEW')).toBeNull()
     expect(C.gradeOf(s1, 'ST-01')).toBe('dco'); expect(C.gradeOf(sR, 'ST-01')).toBe('marg')
     expect(await storage.get('v3:' + xid + ':' + syl1 + ':m:sLAPTOP'), 'nothing filed under the file’s id').toBeNull()
     expect(C.paceOf(s1).epw, 'the file’s pace, under the one id').toBe('3')
@@ -1489,25 +1489,25 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
   })
   it('a student added since the export is still on the chart after the file comes in — added to what is here, not written over it', async () => {
     await addFromRoster(C, 'pilot two')
-    const s2 = C.byName('PILOT TWO')!.id, syl1 = C.curSyl()
+    const s2 = entryNamed(C, 'PILOT TWO')!.id, syl1 = C.curSyl()
     C.setActive(s2); C.openPop('ST-02', at); await C.popGrade('dpco')
     await C.applyStudents(withCat({ courses: ['XBROWSER'], byCourse: { XBROWSER: { plan: { sylId: syl1 }, lulls: {}, pace: {},
       bySyllabus: { [syl1]: { roster: [{ id: 'sLAPTOP', name: 'PILOT ONE', pid: pidFor('pilot one') }], marks: { sLAPTOP: { 'ST-01': { g: 'marg' } } }, dates: {} } } } } }), null)
     await C.whenLoaded()
     expect(C.roster.map((r: any) => r.name)).toEqual(['PILOT ONE', 'RANGER', 'PILOT TWO'])
-    expect(C.byName('PILOT TWO')!.id).toBe(s2)
+    expect(entryNamed(C, 'PILOT TWO')!.id).toBe(s2)
     expect(C.gradeOf(s2, 'ST-02'), 'their marks are untouched').toBe('dpco')
-    expect(C.gradeOf(C.byName('PILOT ONE')!.id, 'ST-01'), 'the file’s mark for its own student lands').toBe('marg')
+    expect(C.gradeOf(entryNamed(C, 'PILOT ONE')!.id, 'ST-01'), 'the file’s mark for its own student lands').toBe('marg')
   })
   it('a list of names alone, in a file whose charts are current, is refused whole — nothing filed under the students here is touched', async () => {
-    const s1 = C.byName('PILOT ONE')!.id, syl1 = C.curSyl(), xid = C.courseIdOf('XBROWSER')
+    const s1 = entryNamed(C, 'PILOT ONE')!.id, syl1 = C.curSyl(), xid = C.courseIdOf('XBROWSER')
     await storage.set('v3:' + xid + ':lulls:' + s1, JSON.stringify([{ start: '2026-01-01', end: '2026-01-02' }]))
     /* D4900 (31 Dec 26): a name says who nobody is. It was matched to the student here of that name, his marks written on him */
     const was = await storage.get(`v3:${xid}:${syl1}:m:${s1}`)
     await expect(C.applyStudents(withCat({ courses: ['XBROWSER'], byCourse: { XBROWSER: { plan: { sylId: syl1 },
       bySyllabus: { [syl1]: { roster: ['PILOT ONE'], marks: { 'PILOT ONE': { 'ST-03': { g: 'dco' } } }, dates: {} } } } } }), null)).rejects.toThrow('The students could not be brought in.')
     await C.loadCourse(xid); await C.whenLoaded()
-    expect(C.byName('PILOT ONE')!.id).toBe(s1)
+    expect(entryNamed(C, 'PILOT ONE')!.id).toBe(s1)
     expect(await storage.get(`v3:${xid}:${syl1}:m:${s1}`), 'his marks as they were').toEqual(was)
     expect(C.lulls[s1].length, 'the lull period filed under the id is still theirs').toBe(1)
     /* the XBROWSER trio (this and the two above) built on a course they created;
@@ -1523,7 +1523,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
       let p: Promise<any> = C.addCourse(); await answer('CLASH'); await p; await C.whenLoaded()
       const syl = C.curSyl()
       p = C.addStudent(); C.dlgClose({ pick: 'p1' }); await p; await C.whenLoaded()   // RANGER, linked to person p1
-      const sR = C.byName('RANGER')!.id
+      const sR = entryNamed(C, 'RANGER')!.id
       C.setActive(sR); C.openPop('ST-01', at); await C.popGrade('dco')
       /* a file bringing a DIFFERENT person also called RANGER (a different pid).
          Old behaviour: the store's RANGER silently dropped, its 'dco' orphaned. */
@@ -1531,7 +1531,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
         bySyllabus: { [syl]: { roster: [{ id: 'fZ', name: 'RANGER', pid: 'pZZ' }], marks: { fZ: { 'ST-01': { g: 'marg' } } }, dates: {} } } } } }), null)
       await bring()
       await C.whenLoaded()
-      expect(C.byName('RANGER')!.id, 'the student here is untouched').toBe(sR)
+      expect(entryNamed(C, 'RANGER')!.id, 'the student here is untouched').toBe(sR)
       expect(C.gradeOf(sR, 'ST-01'), 'their mark is intact, not orphaned').toBe('dco')
       const him = C.roster.find((r: any) => r.pid === 'pZZ')!
       expect(him.id, 'an enrolment of his own').not.toBe(sR); expect(C.gradeOf(him.id, 'ST-01')).toBe('marg'); expect(C.roster.length).toBe(2)
@@ -1556,7 +1556,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
        is touched — the whole point of the change. */
     if (C.sylDirty) await C.saveChangesClick()
     let p: Promise<any> = C.addStudent(); C.dlgClose({ pick: 'p2' }); await p; await C.whenLoaded()
-    const b = C.byName('BRAVO')!; C.setActive(b.id)
+    const b = entryNamed(C, 'BRAVO')!; C.setActive(b.id)
     C.openPop('ST-01', { clientX: 0, clientY: 0 }); await C.popGrade('dco')
     const old = C.course, oldName = C.courseName(old), syl = C.curSyl()
     const writes: string[] = []
@@ -1575,12 +1575,12 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
 
   it('the same student on a second chart of the course reuses the enrolment id; another man of the same callsign is another student (review finding 4, D4900)', async () => {
     let p: Promise<any> = C.addStudent(); C.dlgClose({ pick: 'p1' }); await p; await C.whenLoaded()
-    const r = C.byName('RANGER')!; await C.setEpw(r.id, '7')
+    const r = entryNamed(C, 'RANGER')!; await C.setEpw(r.id, '7')
     const first = C.curSyl(), other = (C.allSylIds() as string[]).find((n: string) => n !== first)!
     await C.switchSyllabus(other); await C.whenLoaded()
-    expect(C.byName('RANGER')).toBeNull()
+    expect(entryNamed(C, 'RANGER')).toBeNull()
     p = C.addStudent(); C.dlgClose({ pick: 'p1' }); await p; await C.whenLoaded()
-    expect(C.byName('RANGER')).toEqual(r); expect(C.paceOf(r.id).epw).toBe('7')             // one enrolment, one pace
+    expect(entryNamed(C, 'RANGER')).toEqual(r); expect(C.paceOf(r.id).epw).toBe('7')             // one enrolment, one pace
     p = C.addStudent(); C.dlgClose({ pick: 'p1' }); await p; await C.whenLoaded()
     expect(C.roster.filter((x: any) => x.pid === 'p1').length).toBe(1)                      // picked again: the same entry
     /* a different person on the roster whose callsign collides */

@@ -1776,7 +1776,6 @@ export function goneWord(id) { const e = entryOf(id), p = e && personFor(e.pid);
 export function fullName(id) { const w = goneWord(id); return nameOf(id) + (w ? ' · ' + w : ''); }
 export function puckOf(id) { return puckFor(pidOf(id)); }   /* the app's own puck of him, or '' (D4901) */
 export function pidOf(id) { const r = roster.find(x => x.id === id); return (r && r.pid) || null; }
-export function byName(name) { return roster.find(x => x.name === name) || null; }
 /* The app's person a student on the CURRENT course is, or null —
    null too when the pid names somebody the app does not hold. */
 export function linkedPerson(id) { return personFor(pidOf(id)) || null; }
@@ -8243,7 +8242,7 @@ function wirePageOnce() {
   if (typeof window !== 'undefined') {
     window.__coreForTests = { layoutSnapshotFor, collectCharts, collectStudents, applyCharts,
       applyStudents, whenLoaded, migrateAllCourses, migrateCourseIds, migrateSylIds, SYLLABI, DEFAULT_LAYOUTS,
-      rosterNow: () => roster, nameOf, byName, courseIdOf, courseName, curCourseName,
+      rosterNow: () => roster, nameOf, courseIdOf, courseName, curCourseName,
       curSylId, curSylName, sylName, sylIdOf, sylsNow: () => SYLS.slice(), pickKey,
       coursesNow: () => COURSES.slice(),
       /* a record as the browser has DURABLY stored it — read from localStorage itself, as the smoke suite's storage

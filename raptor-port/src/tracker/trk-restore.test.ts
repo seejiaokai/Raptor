@@ -11,7 +11,7 @@
      Now each is ONE restore command (`tracker.undo`, `tracker.redo`, origin `restore`): its records written inside it,
      saved as one group with one batch — a chart edit, one student's marks, a copy to several students, a redo, and a
      pace that had never been set, taken away again. */
-import { addFromRoster } from '../test-support/trk-pick-student'
+import { addFromRoster, pidFor } from '../test-support/trk-pick-student'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import * as core from './app/core.js'
 import { setStorageImpl } from './storage.js'
@@ -31,7 +31,7 @@ beforeAll(async () => {
   setStorageImpl(trackerTarget(wb))
   board = document.createElement('div'); board.id = 'board'; document.body.appendChild(board)
   await core.init()
-  for (const [id, name] of [[Z, 'RST Z'], [Y, 'RST Y']]) if (!(core as any).byName(name)) ((core as any).roster as any).push({ id, name })
+  for (const [id, name] of [[Z, 'RST Z'], [Y, 'RST Y']]) if (!(core as any).roster.some((e: any) => e.id === id)) ((core as any).roster as any).push({ id, name })
   /* a student the Tracker holds marks for (its Undo passes over a step whose student has none — liveEntry) */
   for (const id of [Z, Y]) if (!(core as any).marks[id]) (core as any).marks[id] = {}
   /* on the stored list too: the list on screen must be the one the Tracker holds, or a change to it is refused
@@ -86,12 +86,12 @@ describe('a list kept one row per thing, saved', () => {
     await addFromRoster(core, 'ROWS ONE'); await settle()
     off()
     /* his row is a Tracker record in the command's own change (`trk.roster`), so the one Undo and the stream see it */
-    const sid = (core as any).byName('ROWS ONE').id
+    const sid = (core as any).roster.find((e: any) => e.pid === pidFor('ROWS ONE')).id
     expect(envs.flatMap(e => e.changes).some((c: any) => c.collection === 'trk.roster' && String(c.id).endsWith(':enr:' + sid)), 'the command names his enrolment row').toBe(true)
     const g = groups.find(x => x.some(c => c.collection === 'tracker' && c.id.includes(':enr:')))!
     expect(g, 'the add is saved').toBeTruthy()
     const enr = trackerRows(g).filter(c => c.id.includes(':enr:'))
-    const id = (core as any).byName('ROWS ONE').id
+    const id = (core as any).roster.find((e: any) => e.pid === pidFor('ROWS ONE')).id
     /* his row alone: no student ALREADY stored has his row rewritten */
     const mine = enr.find(c => c.id.endsWith(':enr:' + id))
     expect(mine, 'his row').toBeTruthy()

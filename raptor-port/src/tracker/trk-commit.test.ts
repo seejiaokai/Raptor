@@ -17,7 +17,7 @@ let board: HTMLDivElement
 beforeAll(async () => {
   board = document.createElement('div'); board.id = 'board'; document.body.appendChild(board)
   await core.init()   // enables command routing at the end (after boot migrations)
-  if (!(core as any).byName('CMD Z')) ((core as any).roster as any).push({ id: Z, name: 'CMD Z' })
+  if (!(core as any).roster.some((e: any) => e.id === Z)) ((core as any).roster as any).push({ id: Z, name: 'CMD Z' })
 })
 afterAll(() => { board.remove() })
 
