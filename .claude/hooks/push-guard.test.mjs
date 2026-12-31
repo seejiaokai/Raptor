@@ -1530,6 +1530,23 @@ test('round 4: CI is seen by any spelling cmd takes, and where the chat\'s own s
     for (const k of ['GITHUB_ACTIONS', 'CLAUDE_CODE_REMOTE']) { process.env[k] = '1'; assert.equal(realDeps.ci(), false, k); delete process.env[k] }
   } finally { for (const k of ['CI', 'GITHUB_ACTIONS', 'CLAUDE_CODE_REMOTE']) if (was[k] === undefined) delete process.env[k]; else process.env[k] = was[k] }
 })
+test('round 7: CI is out only for the step it was taken out of, by every ordinary spelling', t => {
+  const { port, deps } = checkouts(t), T = BOTH_PART
+  const inherited = (command, tool_name = 'Bash') => verdict({ tool_name, cwd: port, tool_input: { command, run_in_background: true } }, { ...deps, ci: () => true })?.refuse ?? 'let through'
+  // CI still reaches the test program, which then asks nobody
+  for (const c of [`env -u CI node --version && ${T}`, `${T} && unset CI`, `${T}; unset CI`, `(unset CI); ${T}`, `git commit -m "guard: unset CI is read"; ${T}`, `echo "unset CI"; ${T}`, `bash -c 'unset CI'; ${T}`, `unset -f CI; ${T}`, `unset CI; CI=1 ${T}`])
+    assert.match(inherited(c), /would not be counted/, c)
+  assert.match(inherited(`${T}; Remove-Item Env:CI`, 'PowerShell'), /would not be counted/); assert.match(inherited(`Write-Output 'Remove-Item Env:CI'; ${T}`, 'PowerShell'), /would not be counted/)
+  // taken out for the test program itself
+  for (const c of [`env -u FOO -u CI ${T}`, `env --unset=CI ${T}`, `env -uCI ${T}`, `unset FOO CI; ${T}`, `unset -v CI && ${T}`, `(unset CI; ${T})`, `unset CI; (${T})`, `unset CI; bash -c '${T}'`, `bash -c 'unset CI; ${T}'`, `env -u CI bash -c '${T}'`, `unset CI; eval "${T}"`])
+    assert.equal(inherited(c), 'let through', c)
+  for (const c of [`del env:CI; ${T}`, `Remove-Item env:ci; ${T}`, `Remove-Item -Path Env:\\CI -ErrorAction SilentlyContinue; ${T}`, `Remove-Item Env:CI; if ($?) { ${T} }`]) assert.equal(inherited(c, 'PowerShell'), 'let through', c)
+})
+test('round 7: a listing of test files runs no test and is not held for CI; a plain list still is', t => {
+  const { port, deps } = checkouts(t), inherited = command => verdict({ tool_name: 'Bash', cwd: port, tool_input: { command, run_in_background: true } }, { ...deps, ci: () => true })?.refuse ?? 'let through'
+  for (const c of ['npx vitest list --filesOnly', 'npx vitest list --filesOnly src/ui', 'CI=1 npx vitest list --filesOnly']) assert.equal(inherited(c), 'let through', c)
+  for (const c of ['npx vitest list', 'npx vitest list -- --filesOnly']) assert.match(inherited(c), /would not be counted/, c)
+})
 test('round 4: an owner of the PC\'s lock that cannot be read lets no several files through uncounted', t => {
   const { port, top, deps } = checkouts(t), bad = { ...deps, lock: () => { throw Error('unreadable') } }, ask = (command, cwd = port) => verdict({ tool_name: 'Bash', cwd, tool_input: { command, run_in_background: true } }, bad)?.refuse ?? 'let through'
   for (const [c, from] of [[BOTH_WHOLE], [BOTH_WHOLE, top], ['CI=true ' + BOTH_WHOLE], ['CI=true ' + BOTH_PART], [BOTH_PART + ' --config x.ts']]) assert.match(ask(c, from), /cannot verify a heavy hold/, c)

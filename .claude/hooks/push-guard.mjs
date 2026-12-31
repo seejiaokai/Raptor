@@ -108,7 +108,7 @@ function launcherAt(w, here) {
  *    run), or { no: why there is none }; `own`: a lock or record set in front of that; `loop`: it stands in one. */
 export function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = null, launcher = null, left = false, leaves = false, given = false, there = null, lost: lostIn = '', stood: stoodIn = null } = {}) {
   const out = [], ps = /powershell/i.test(tool || ''), isCmd = /^cmd$/i.test(tool || ''), all = parse(cmd, tool), amp = leftRunning(all, tool)
-  const known = { ...vars }
+  const known = { ...vars }, cleared = []   // the ( … )s each step that took CI out stands in
   // The folder: `before` is where Bash's `cd -` goes back to, `kept` what popd does. The three are one thing: `shells` holds them as
   // each open ( … ) found them, and its end puts them back whole.
   // `lost`: why the folder is no longer known, or ''. `stood`: where the shell stands instead if the step into an unseen folder failed, or
@@ -120,12 +120,16 @@ export function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = nul
     const inner = (text, tool, more) => { if (depth < 3) out.push(...steps(text, more.cwd ?? cwd, tool, { depth: depth + 1, place: outside, launcher, left, leaves: leaves || left, given, there, lost: more.unsure ?? unsure, stood: more.stay === undefined ? stay : more.stay, ...more })); return depth < 3 }
     for (const t of sub) inner(t, tool, { vars: known, place: outside ?? { no: 'the step stands inside $( … )' } })
     if (!w.length) return
+    const groups = stands.filter(g => g.k === '(')
+    if (whole && takesOutCI(w, ps)) cleared.push(groups)
     // a variable set by an earlier step is remembered, so `B=main; git push origin $B` is read as the push to main it is
     // (PowerShell's names ignore case: $b and $B are one variable — the fix's read)
     const assigned = whole ? assignments(w) : null, program = whole && ps ? programSetting(w) : null
     for (const [name, value] of assigned ?? []) known[ps ? name.toLowerCase() : isCmd && /^ci$/i.test(name) ? 'CI' : name] = fill(value)
     if (program) known['env:' + program.toLowerCase()] = '1'
-    const set = { ...known, ...front }
+    // CI is out for this step where one before it, in this ( … ) or around it, took it out, or its own env does
+    const noCI = cleared.some(gs => gs.every(g => groups.includes(g))) || envDropsCI(w) ? { '-ci': '1' } : {}
+    const set = { ...known, ...front, ...noCI }
     if (!assigned) for (const m of w.slice(0, commandIndex(w)).map((x) => /^([A-Za-z_]\w*)=([^]*)$/.exec(x))) if (m) set[/^ci$/i.test(m[1]) ? 'CI' : m[1]] = m[2]
     // The PC's key is inherited from `exec`, never typed (ownership plan piece 7, his D4032): typed for a program, or in a step of its
     // own, it is refused outright; an argument that only names it counts for nothing.
@@ -157,7 +161,7 @@ export function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = nul
       lost = !plain ? said + ': the folder is not written out in plain letters' : gone ? said + ': no such folder can be seen from here now' : rooted(named) ? '' : lost
       return
     }
-    if (w[0] === 'eval' && w.length > 1 && inner(w.slice(1).join(' '), tool, { vars: known, place: outside ?? { no: 'the step stands inside eval' } })) return
+    if (w[0] === 'eval' && w.length > 1 && inner(w.slice(1).join(' '), tool, { vars: { ...known, ...noCI }, place: outside ?? { no: 'the step stands inside eval' } })) return
     const L = launcherAt(w, cwd)
     if (L) {
       const own = w.slice(L.p, L.dash), folder = own.includes('--in') ? own[own.indexOf('--in') + 1] : '', rest = w.slice(L.dash + 1)
@@ -369,8 +373,8 @@ function needAt(w, p, cwd, warn, seen) {
   if (t === 'npx') { let k = p + 1; while (k < w.length && w[k].startsWith('-')) { if (/^(-p|--package|--prefix|-C|-w|--workspace|--cache|--userconfig)$/.test(w[k])) k++; k++; } return needAt(w, k, cwd, warn, seen); }
   if (t === 'vitest') {
     const sub = w[p + 1];
-    // `vitest list` runs no test: its own setup says what to ask for
-    if (sub === 'list') { seen.byVitest = true; return 'free'; }
+    // `vitest list` runs no test: its own setup says what to ask for. --filesOnly opens none of them either: nothing to ask
+    if (sub === 'list') { const dash = w.indexOf('--', p), f = w.indexOf('--filesOnly', p); if (f > 0 && (dash < 0 || f < dash)) return null; seen.byVitest = true; return 'free'; }
     return unitNeed(files(w, sub === 'run' ? p + 2 : p + 1));
   }
   if (t === 'playwright') return w[p + 1] === 'test' ? browserNeed(w.slice(p+2)) : null;
@@ -467,8 +471,11 @@ function launcherFor(top) {
 const OWN_SETTINGS = /^(?:--(?:no-config|config|root|workspaces?|global-?setup)|-c|-r|-w)(?:=|$)/i
 /* Typed before it, or in a step before this one. A shell variable merely named ci reaches no program. */
 const hasCI = step => 'CI' in step.set || 'env:ci' in step.set
-/* The way the refusal gives, where the chat's own shell has it set: taken out in the command itself. */
-const CI_OUT = /(?:^|[\s;&|(])(?:env\s+(?:-\S+\s+)*?(?:-u\s*|--unset=)CI(?=\s)|unset\s+(?:-v\s+)?CI(?![\w]))|\b(?:Remove-Item|ri|del|rm)\s+(?:-Path\s+)?Env:[\\/]?CI(?![\w])/
+/* Where the chat's own shell has it set, the refusal says to take it out: a step that does so for the steps after it, or `env` for its own. */
+const takesOutCI = (w, ps) => ps ? /^(?:Remove-Item|ri|del|rm|erase)$/i.test(w[0]) && w.some(x => /^Env:[\\/]?CI$/i.test(x))
+  : w[0] === 'unset' && !w.includes('-f') && w.includes('CI')
+const envDropsCI = w => w.slice(0, commandIndex(w)).some((x, i, front) => /^(?:-u|--unset=)CI$/.test(x) || x === 'CI' && /^(?:-u|--unset)$/.test(front[i - 1]))
+const ciIsOut = step => '-ci' in step.set
 function hidesItself(step, build) {
   if (hasCI(step)) return true
   // What follows a build's `--` is the build's own; an option's value is not an option.
@@ -539,7 +546,7 @@ function lockVerdict(step, deps, typed, warn, waits) {
     need = 'held'
   }
   const { live, member, inside } = membership(deps.lock, step.member)
-  const hidden = need === 'free' && (hidesItself(step, seen.build) || !!deps.ci?.() && !CI_OUT.test(typed.cmd))
+  const hidden = need === 'free' && (hidesItself(step, seen.build) || !!deps.ci?.() && !ciIsOut(step))
   // A counted command rechecks before starting. Never send it back to
   // wait for an owner we could not read.
   // Nor let one through that nobody would count: it may be the whole suite.
