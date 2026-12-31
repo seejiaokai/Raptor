@@ -1852,6 +1852,7 @@ export function routeClick(e: MouseEvent) {
     const vsnap = daySnapOf(di, ver), current = String(dayCurVer(di)) === String(ver)
     if (current && nd === 0 && versionInputs(vsnap?.d).every(x => inputStands(di, x.id))) {
       view.setDayPreview(di, null)
+      leftOutWatch(di)(verLabel(ver), vsnap?.d)   // (it leaves nothing out, so the box of an older version loaded before it goes)
       /* …and when all that is pending is a member's input, "already at" alone reads untrue beside its "1 pending": say
          the input stays pending (Fable F5; found by the host's walk, 26 Sep 26 — the load never ran, so its own
          sentence could not say it) */

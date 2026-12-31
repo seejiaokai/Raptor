@@ -264,7 +264,13 @@ export function srcvOf(inp: any, year?: number): string {
    reload (a random id would change at every read). Never one another row of the week already holds (the holder's dead,
    `kept` row of the same request can carry it): a second copy would be re-minted by the next command's apply-end
    (rowids.ts ensureRowIds) — inside a member's command, a change to a day he may not make (§11) */
-export function landedRid(iid: string, days: any[], taken?: Set<string>, wentOut?: any): string {
+export function landedRid(iid: string, days: any[], taken?: Set<string>, wentOut?: any, di?: number): string {
+  /* NAMED BY ITS INPUT AND ITS DAY (1 Jan 27): the day it was moved from or to may hold a name of the input alone in its saved copy long after the line
+     has left, and the line that came home was then another line to the count: one off and one on, on a day nobody changed. Another day never holds this
+     name, and what holds it on this day is the line it takes the place of. (No year: a week is read with another year on screen too.) */
+  const at = di == null ? null : days[di], own = at && at.dt != null ? `r${iid}_${String(at.dt).replace(/\W/g, '')}` : ''
+  const mine = own && !((at.ground || []) as any[]).some(g => g && String(g.rid) === own && (g.kept || String(g.src || '') !== iid)) ? own : ''
+  if (mine && (!wentOut || String(wentOut) === own)) return mine
   /* …nor one a row of the days AS HANDED IN holds (`taken`): a request's row the view took away because the request moved
      to another day still sits in the holder's stored day with its id, and the holder base de-duplicates ids week-wide
      (rowids.ts ensureRowIds, first seen wins) — the landing would be re-minted at the new day's next save, and its marks
@@ -273,6 +279,7 @@ export function landedRid(iid: string, days: any[], taken?: Set<string>, wentOut
   for (const d of days || []) for (const g of ((d && d.ground) || [])) if (g && g.rid) held.add(String(g.rid))
   /* (the row of it that went out first: one that left and came back is that row again, never one off and one on) */
   if (wentOut && !held.has(String(wentOut))) return String(wentOut)
+  if (mine) return mine
   let rid = 'r' + iid, n = 2
   while (held.has(rid)) rid = 'r' + iid + 'x' + n++
   return rid
@@ -536,7 +543,7 @@ function landRequests(days: any[], ctx: ViewCtx, info: ViewDayInfo[], taken?: Se
        Keep the old default for unnumbered days with no explicit placement decision. */
     const snap = ctx.issued(di), out = issuedRowOf(snap, id), t = r.came?.t
     if (out && !t) continue
-    come[di]!.push({ ...asIssuedOrder(requestRowFields(r, ctx.year), out), src: id, srcv: srcvOf(r, ctx.year), ...(t && { arr: t }), rid: landedRid(id, days, taken, out?.rid) })
+    come[di]!.push({ ...asIssuedOrder(requestRowFields(r, ctx.year), out), src: id, srcv: srcvOf(r, ctx.year), ...(t && { arr: t }), rid: landedRid(id, days, taken, out?.rid, di) })
     info[di].landed.push(id); info[di].reqChanged = true
   }
   return come

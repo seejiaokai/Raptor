@@ -1354,8 +1354,8 @@ export function dayDiscardCount(di:any,toVer?:any):number{di=+di;
    ANOTHER loaded day (✕ on Monday, Accept onto Tuesday, then Monday's older version loaded: Astra's d114 read, Finding
    2). Installed whole, the request stood on two days' programmes, a later ✕ removed only the first, and the orphan left
    behind read two pending. acceptInput has always kept one row per request; this is that rule for the replacements:
-   the incoming day leaves such a row OUT, and the door names it — the way the load already leaves a filing it cannot
-   set as filed (LOADLEFT), and never by moving the other day (AM1). Returns, per request, the other loaded days its row
+   the incoming day leaves such a row OUT, and the door names it — a load in its box (ui/leftout.ts),
+   and never by moving the other day (AM1). Returns, per request, the other loaded days its row
    stands on (by index); empty when nothing would stand twice. Pure: the load and the switch apply it (drafts.ts), and
    the load's discard count above counts against it, so the confirm and the load agree. */
 /* …AND ON ANOTHER WEEK ([REQ-ORPHAN-ROW], 28 Sep 26 — Fable's G3, F15): a request covering Sun 19 – Mon 20 Jul has one row,

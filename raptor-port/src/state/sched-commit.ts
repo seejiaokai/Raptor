@@ -526,7 +526,7 @@ function tellBegin(rebase = false): void {
 }
 /* EVERY ARRIVAL ON THE PROGRAMME IS NUMBERED (D4882; engine/schema.ts Came), here, as the command that brought it ends: an input that is on the Ground or
    the Common Programme of its first day and was not on that one before, by the same before-image and list as the notices, whatever door brought it
-   (a filing, an Accept, a move, a change of its people, a load, a split). The filing says which, not a row on the screen: a member's command makes
+   (a filing, an Accept, a move, a change of its people, a split). The filing says which, not a row on the screen: a member's command makes
    none. A new time or other named people is no arrival. An Undo puts back the recorded number. One number a command, however often it ends. */
 const programmeOf = (r: any): string | undefined => (r && placeOf(r) === 'g' ? `${isPlaceholderInput(r) ? 'c' : 'g'}|${inputAtIso(r.date, r.yr)}` : undefined)
 function sheetAt(r: any, iso = inputAtIso(r.date, r.yr)) {

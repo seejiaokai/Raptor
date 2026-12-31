@@ -205,7 +205,7 @@ export const inputsSince = (di: any, snapDay: any): number => { const had = new 
    of the version that is out would count some of them again */
 export function inputsLeftSaid(di: any, since = ''): string {
   const items = dayPendingItems(+di)
-  const n = items.filter((x: any) => !!x.val && !x.inp).length
+  const n = items.filter((x: any) => (!!x.val || x.kind === 'input') && !x.inp).length   // (a red box is no value: penditems.ts, D760)
   /* …and an input filed since the day went out, which landed on the programme: a load leaves it there, and
      "already at the Original" beside its "1 pending" says why */
   /* …and one the day already held when it went out — under Unavailable, or parked — since moved onto the programme, which

@@ -24,6 +24,7 @@ import { sbInputsGroupPanel, sbUnavailPanel } from './board-html'
 import { common as noticeParts } from '../state/notices'
 import { inputsLeftSaid, loadVersionToWorkingCopy } from '../engine/drafts'
 import { dayCurVer } from '../engine/publish'
+import { landedRid } from '../engine/overlay'
 import { schedWrite, SCHED_TYPES } from '../state/sched-commit'
 import { afterSchedMutate } from '../state/view'
 import { baseReset, rederive, baseSnapshot } from '../state/holderbase'
@@ -210,7 +211,7 @@ describe("a load over a request moved onto the Ground Programme across three day
     press(WED, r(), 'x'); press(WED, r(), 'g')
     const rows = rowsOf(r())
     expect(rows.length, 'its one row on the programme').toBe(1)
-    expect(rows[0].rid, 'the row → Ground puts down carries the name the working-out gives a request row').toBe('r' + r().iid)
+    expect(rows[0].rid, 'the row → Ground puts down carries the name the working-out gives a request row').toBe(landedRid(r().iid, DAYS, undefined, undefined, WED))
     expect(dayPendingItems(WED).length, 'the day head: 1 pending').toBe(1)
     return rows[0].rid
   }
@@ -252,12 +253,12 @@ describe("a load over a request moved onto the Ground Programme across three day
     press(WED, cse(), 'x'); press(WED, cse(), 'g')
     expect(writeInputs(() => { cse().date = 'Jul 16' })).toBe(true)   // re-dated on the Inputs page: Thu 16 – Fri 17
     const dead = (baseSnapshot() as any).d[WED].ground.filter((x: any) => x && x.src === 'cse3').map((x: any) => x.rid)
-    expect(dead, "Wednesday's saved copy still holds the old row, under the request's name").toEqual(['rcse3'])
+    expect(dead, "Wednesday's saved copy still holds the old row, under the request's name and its own day's (1 Jan 27: overlay.ts landedRid)").toEqual(['rcse3_Jul15'])
     press(THU, cse(), 'x'); press(THU, cse(), 'u')
     publish(THU)
     press(THU, cse(), 'x'); press(THU, cse(), 'g')
     const rid = rowsOf(cse())[0].rid
-    expect(rid, 'named past the name the saved week holds, as the working-out names it').toBe('rcse3x2')
+    expect(rid, 'named past the name the saved week holds, as the working-out names it').toBe('rcse3_Jul16')
     expect(dayPendingItems(THU).length, '1 pending').toBe(1)
     expect(dayDiscardCount(THU), 'the load leaves the course on Thursday, the same row: nothing to throw away').toBe(0)
     noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(THU, dayCurVer(THU)); afterSchedMutate() })

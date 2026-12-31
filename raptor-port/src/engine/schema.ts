@@ -248,8 +248,7 @@ export type Input = {
   mod: string
   /** ITS LAST ARRIVAL ON THE GROUND OR THE COMMON PROGRAMME, engine (state/sched-commit.ts keepCame, in the write that brings it there). A
    *  member's write saves no day, so its row is worked out at every read and put where `over` and `under` say, and nothing done since moves it.
-   *  Absent on rejection or under Unavailable. Null when a load left the line off
-   *  (still a live input, not rejected); a version keeps that null in its own copy of the input, never a number. Neither state reserves a place. Never part of the printed details. */
+   *  Absent on rejection or under Unavailable, which reserves no place. Never part of the printed details. */
   came?: Came
   /** Landing state — engine (slots.ts acceptInput / unacceptInput). */
   acc?: InputAcc
@@ -366,9 +365,8 @@ export type GroundRow = AllhandsRow & {
    *  template's rows (engine/daytpl.ts), and read by ONE body: ui/pendlist.ts, for "came off with him" on a row issued
    *  before the build. Not canonical (restore.ts dayKeys). */
   srcg?: string
-  /** A row a whole-day replacement (a version loaded) brought back although its request is gone or cannot
-   *  stand on the day — the holder's to keep (D363); cleared in the view once its request can stand there again (phase 6 (c);
-   *  engine/drafts.ts markKept). Not canonical. */
+  /** A dead row: its request is gone or cannot stand on the day. A load made one until 1 Jan 27; nothing in the app does now (D4885), so only a day
+   *  saved before that holds one. Cleared in the view once its request can stand there again (phase 6 (c)). Not canonical. */
   kept?: boolean
 }
 

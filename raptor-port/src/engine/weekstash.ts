@@ -309,7 +309,7 @@ export function savedRowElsewhere(id:any,inp?:any,unit:string=UNIT):{week:string
 export function rowElsewhere(id:any,inp?:any,dt?:any):{iso:string}|'unreadable'|null{
   const hit=savedRowElsewhere(id,inp);
   if(hit||!inp?.came?.t||placeOf(inp)!=='g'||(inputUnitOf(inp)||UNIT)!==UNIT)return hit;
-  // Outside its dates a version can restore only a kept item, never take this arrival (D363).
+  // Outside its dates only a dead `kept` row of an older save can stand, and it never takes this arrival.
   if((dt!=null&&!inputCoversDate(inp,dt))||lineOn(DAYS as any[],String(id),inp))return null;
   const iso=inputSpanIso(inp)?.[0];
   return iso&&(iso<dayIso(String(CURWEEK),0)||iso>dayIso(String(CURWEEK),6))?{iso}:null;

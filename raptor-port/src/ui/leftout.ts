@@ -85,7 +85,8 @@ export function leftOut(di: number): LeftOut | null {
 }
 /** ✕: closed on both pages; it saves nothing and is no Undo step */
 export function shutLeftOut(di: number): void {
-  for (const m of MARKS.get(dayKey(di)) ?? []) if (m.box && !(m.seq != null && stepUndone(m.seq))) m.box.shut = true
+  const m = standing(dayKey(di))
+  if (m?.box) m.box.shut = true
 }
 
 /** …named for History, whose line for the load is the only thing kept of them */

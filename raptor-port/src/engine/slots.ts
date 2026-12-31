@@ -543,7 +543,7 @@ export function acceptInput(di:any,inp:any,dest:any){
   if(isOD(inp.type))inp.odGround=true;
   d.ground=d.ground||[];
   /* Never adopt a dormant copy. Even if handed an unreconciled sheet, Accept places one fresh
-     row on this day. An independent kept item is the scheduler's (D363). */
+     row on this day. A dead `kept` row of an older save is the scheduler's to remove. */
   if(inp.acc==='r')d.ground=d.ground.filter((g:any)=>!g||g.kept||g.src!==key);
   /* PUTTING AN ISSUED LANDING BACK IS A ROUND TRIP, NOT A NEW ROW ([HUMAN-RETEST] the amendment
      system, walk W4-F2, 24 Sep 26; register AM20). On a published day whose CURRENT issued
@@ -579,7 +579,7 @@ export function acceptInput(di:any,inp:any,dest:any){
   /* …and a row the day never held takes the name a landing on read gives it (overlay.ts landedRid: `r` + the request's
      id), not a fresh one ([LW-LOAD-RELAND-RID], 26 Oct 26): the working-out may land the row again,
      and the counts compare rows by that name — a fresh one read as one row taken off and one added. One request, one row, one name, however it got there. */
-  row.rid=rid||landedRid(key,DAYS,HOOKS.baseRowIds?HOOKS.baseRowIds():undefined);
+  row.rid=rid||landedRid(key,DAYS,HOOKS.baseRowIds?HOOKS.baseRowIds():undefined,undefined,+di);
   /* …past every name the SAVED week holds, not only the screen's (the code read's F1): a dead row of this request on a day it
      no longer covers stays in the saved copy, and the working-out names past it — so must this, or the saved week's "first
      seen wins" renames the row at random and the count reads it as one off and one on again */

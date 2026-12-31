@@ -3,7 +3,7 @@
    note and History say, and what the button counts. By the app's own controls. */
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { useMsqWorld } from '../test-support/msq-world'
-import { as, plainDay, useFriday } from '../test-support/waiting-doors'
+import { as, plainDay, redBox, useFriday } from '../test-support/waiting-doors'
 import { route } from '../test-support/waiting-kit'
 import { DAYS } from '../engine/data'
 import { ELOG } from '../engine/editlog'
@@ -100,6 +100,19 @@ it('a second one rejected after a load that named the first: at the Undo and the
   await line(FRI, 'BASE', '11:00'); await file(['pike'], FRI); await file(['anvil'], FRI, FRI, 'Prep', 12); await pub(FRI); await card('x', FRI); await line(FRI, 'NEW', '13:00'); await load(FRI, ver(FRI)); await card('x', FRI, 'Prep'); await load(FRI, ver(FRI))
   const two = ['the Original', 'REVIEW | Nomad | Rejected', 'PREP | Anvil | Rejected']; expect(box()).toEqual(two)
   for (let k = 0; k < 2 && !K.names(DAYS[FRI]).includes('PREP'); k++) await undo(); expect(box()).toEqual(two.slice(0, 2)); for (let k = 0; k < 2 && K.names(DAYS[FRI]).includes('PREP'); k++) await redo(); expect(box()).toEqual(two)
+})
+it('the version that is out loaded after an older one, nothing to bring back: the older one\'s box goes, and is back at no Undo of nothing', async () => {
+  await line(FRI, 'BASE', '11:00'); await file(['pike'], FRI); await pub(FRI); const o = ver(FRI); await card('x', FRI); expect(await amend(FRI)).toBe(true); await load(FRI, o); expect(box()).toEqual(['the Original', 'REVIEW | Nomad | Rejected'])
+  await load(FRI, ver(FRI)); expect(note()).toBe('Friday is already at AL1.'); expect([box(), leftOutHTML(FRI)]).toEqual([null, '']); await load(FRI, o); expect(box()).toEqual(['the Original', 'REVIEW | Nomad | Rejected'])
+})
+it('✕ closes the box that shows, not the one of the load before it', async () => {
+  await line(FRI, 'BASE', '11:00'); await file(['pike'], FRI); await pub(FRI); const o = ver(FRI); await file(['anvil'], FRI, FRI, 'Kit', 12); await line(FRI, 'NEW', '13:00'); expect(await amend(FRI)).toBe(true)
+  await card('x', FRI); await card('x', FRI, 'Kit'); await load(FRI, o); const first = ['the Original', 'REVIEW | Nomad | Rejected']; expect(box()).toEqual(first); await load(FRI, ver(FRI)); expect(box()?.length).toBe(3); shut(); expect(box()).toBe(null)
+  await undo(); expect(box()).toEqual(first); await redo(); expect(box()).toBe(null); await undo(); shut(); expect(box()).toBe(null)
+})
+it.each([[false, 'Friday is already at the Original.'], [true, 'Friday is back to the Original. Viewers still see the Original.']])('a red box on a member\'s input stays and is told, a line typed beside it %s', async (typed, says) => {
+  await line(FRI, 'BASE', '11:00'); await file(['pike'], FRI); await pub(FRI); await redBox(); expect(pend(FRI)).toBe(1); if (typed) await line(FRI, 'X', '13:00')
+  await load(FRI, ver(FRI)); expect(pend(FRI)).toBe(1); expect(note()).toBe(`${says} 1 change to a member's input stays pending. A load never puts back a member's own input.`)
 })
 it('a line goes when its input is accepted again, and is back at the Undo of that; rejected afresh it is not; with the last line the box goes', async () => {
   await loaded(); await card('g', FRI); expect(box()).toEqual([BOTH[0], BOTH[2]]); await undo(); expect(box()).toEqual(BOTH); await redo(); expect(box()).toEqual([BOTH[0], BOTH[2]]); await card('x', FRI); expect(box()).toEqual([BOTH[0], BOTH[2]])
