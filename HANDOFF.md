@@ -20,6 +20,20 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/infallible-volhard-a93a35 -->
+### CHAT 702 (after 700): is this the clean point to move to the new repo? NOT YET — written 31 Dec 26, about 14:20 — verify before use
+- **What it is:** he asked how far each chat is, when a clean point comes to move to another repo, and which feature first (chat 700); chat 702 looked at the list. Notes only, no app change; it holds no job of the app. The branch changes a working guide and the general rulings page, so it waits for his "merge live".
+- **The two reads owed are done** (31 Dec 26, Astra and a fresh Opus, high, blind, on `raptor-port/docs/bug-check-order.md` §5): Astra held the line; the Opus found that it had lost "not held for a batch", put back in the reader's words; both named the same old wording in [ASTRA-LOOK-BACK] and Astra its plan's too, both put right. Reports: `D:/raptor-work/702/astra-report.md`; the Opus's in the pull request.
+- **THE CLEAN-POINT LIST, as looked at 31 Dec 26, about 14:00:** 1104 live, `main`'s own check green (13:55). Not live: 1088 (chat 680, its new design not tried yet), 1109 (698, its design back with Astra for its one try), 1111 (666, a cloud walk running), 1114 (682), 1116 (701, a fix being made), 1117 (697, two cloud walks running). [LW-WINDOWS-ABOVE-KEYS] waits for his answer to four questions (chat 699). The limits test waits for his try (chat 657), best before about 7 Jan. Drafts 884, 1021, 1022, 1076 still open. What stands on a branch or his PC alone: [MOVE-CARRY-OVER].
+- **At the move itself:** run `D:/raptor-work/702/only-copies.mjs` again; every open branch merged or named there.
+- **The 11 harmful jobs put to him, NOT YET ANSWERED ("Should detachments start once these 11 harmful fixes are done, whatever small faults turn up?"):** the list stands at the head of `OUTSTANDING.md`. By D4911 they may come after the move.
+- **To ask him, by D4910:** [FIRST-ADMIN-WALK-LEADS] (44), a pen or finger put down while the right mouse button is held can take a person off a calendar note; it does harm and he named that kind as low. Recommended: leave it last.
+- **Not settled:** whether the new repo is his own copy or the IT side's (asked again by 702; the move is not planned before he says); what expanding SANS means. **Not compared by anybody:** the look-back's seven walks, listed as not started, against the full check of 27 Dec 26.
+- **His "Yes tell them", 31 Dec 26, about 12:35:** every chat finishes its one job and starts nothing new until the move, [LW-WINDOWS-ABOVE-KEYS] stopping at its drawings. All nine chats received it.
+- **From chat 696's block, its job live:** [PH-PUBLISH-AGAIN-BELL] (D4830) may now be built, after the move; `D:/raptor-work/692/read-a1` and `read-a2` stay until [REQ-ROW-REVIVES] is built.
+- **Rulings:** D4910, D4911 · **Walk:** none, no app change · **Reads owed:** none · **Work files:** `D:/raptor-work/702/` · **Next chat number:** 703 or the next free one by the live titles (D1744) · **Model:** Opus 5.6, high.
+<!-- /now -->
+
 <!-- now:claude/event-save-foot-660 -->
 ### CHAT 678 (after 677) — [EVENT-WINDOW-SAVE-FOOT], pull request 1113: his "merge live" given; the next design agreed — written 31 Dec 26, late morning — verify before use
 - **The job is done.** Save held at the Leave War event window's foot, the green words just above it (his D4747). The sheet, whole: `raptor-port/docs/handpass/2026-12-30-event-window-save-foot.md`. The item is in the archive.
@@ -59,17 +73,6 @@ the later merge keeps both (D78).
 - **Once it is live:** the copies and builds of this job in `D:/raptor-work/644`, `659`, `661`, `663`, `664` and `667` (`read-*`, `scen-*`, `served-*`, `cj-*`) deleted, links checked first; the walks' folders stay two weeks.
 - **The evidence sheet:** `raptor-port/docs/handpass/2026-12-29-users-small.md`. **Rulings:** D4812 (it replaces D4811, which replaced D4810) · **Walk:** the sheet's last line · **Not checked:** a real iPhone, a real pen, a tablet · **Reads owed:** none · **Next chat number:** the highest live title and one more · **Model:** Opus 5.6, high.
 - **Also open,** each its own chat's: 1114, 1113, 1111, 1109, 1104, 1088; 1076, 1022, 1021 (trials and full checks only) and 884 ([SEL-JUMP], records only).
-<!-- /now -->
-
-<!-- now:claude/changes-list-669 -->
-### CHAT 675 (after 672) — the calendar's keys (1112) and the list of changes (1110), both on his "merge live" of 31 Dec 26 — written 31 Dec 26, 03:20 — verify before use
-- **His words, 31 Dec 26:** "A merge live": the list ships as it is, its one rare move later; both jobs go live. A go-ahead, no ruling. 1112 merged 03:11 (`3aed9d09f0`). 1110 merges on the same word once its check with `main` in is green; then the live check (`live-check.mjs`).
-- **The sheets:** `raptor-port/docs/handpass/2026-12-30-calendar-keys.md`, `2026-12-30-changes-list-place.md`. Both items are in the archive; what is left is small and filed: [CALENDAR-KEYS-LEADS], [CHANGES-LIST-LEFT], [TWO-OWN-CALENDARS], [CALENDAR-CUT-LOW-WINDOW].
-- **Waiting for his look, no hurry:** the drawings of 30 Dec 26, https://claude.ai/artifact/JMyY7G6obsRtzPgbLwtpQ1 ([PH-MOVE-IMPORT-WARNS], [HOLIDAY-SIDEWAYS-MORE]); [PH-PUBLISH-AGAIN-BELL] is answered, to build. D4830 and D4831 are recorded; D4832 to D4839 were kept for these jobs and are free.
-- **For chat 653 (pull request 1088):** in `ChangesWindow.tsx` left as they were: the import from `./changesmodel`, `EntryLine`'s `who`, `anyDots`, the `cw-ghname` heading; `changesmodel.ts`, `changesjump.ts`, `pendlist.ts` untouched.
-- **Clean-up once both are live** (codex-guide, step 6), written results kept: `D:/raptor-work/672/list`, `read-keys-a`, `read-keys-o`; `D:/raptor-work/675/read-list-a`, `read-keys-a`, `read-keys-o`, and the walks' app builds.
-- **Rulings:** none new · **Not checked:** a real iPhone, a real Mac · **Reads owed:** none · **Work files:** `D:/raptor-work/675/`, `672/`, `669/` · **Next chat number:** 676 or the next free one by the live titles (D1744) · **Model:** Opus 5.6, high
-- **Opening line:** Chat 676, from 675 (a hint: take the next free number by the live chat titles). First list the live chats (`ListAgents`) and say where you are: `git branch --show-current`, `git status --short --untracked-files=no`, level with `origin/main` or not. If chat 675 is live, message it first. Read `HANDOFF.md`, the `claude/changes-list-669` block under `## Now`. If pull request 1110 is not merged, finish it from there: my "merge live" of 31 Dec 26 covers it. If it is, run its live check and the clean-up, then archive chat 675 once nothing is left only in its folder, `D:/raptor-work/chats/Raptor/objective-hopper-cf647f`, and tell me what you recommend next.
 <!-- /now -->
 
 <!-- now:claude/lw-approvals-phone-639 -->
@@ -156,27 +159,6 @@ the later merge keeps both (D78).
 - **To tell or ask him, not yet done:** [TURNED-TESTS-ASK] (three tests turned with no ruling; a list to be told), D27 and the other "his to decide" lines the trim filed, when he says (D994); the iPhone guide of 29 Oct seems lost ([REPO-TIDY]); an admin's bell line when a member files late ([TRIM-SMALL-LEADS]); on 4 Jan 27, that the doubled usage has ended (D4365).
 - **Tidying left:** the spare branches `claude/cloud-walk-614-*`; only the built copies (`built-*`, `node_modules`) in `D:/raptor-work/614/`, `614-s*` and `617/` (unlink a `node_modules` link first; pictures kept to 11 Jan, D3391). **Folders that hold an only copy and stay:** `D:/raptor-work/417/reads`, `434/drawcheck/run2`, `452/qpage/img`, `515`, `530/ask-buttons`, `564/walks`, `569/readers`, `570`, `614/reads`, `614/host`, `614/walks`, `617/host`; before deleting any folder, search `OUTSTANDING.md` for its path.
 - **Rulings:** D4638 (restates D4632); D4639, D4680, D4681 (28 Dec, afternoon); D4640 to D4659 chat 616's · **Walk:** job 1 none due (no app change); job 2 its sheet · **Reads owed:** none · **Next chat number:** 633 (629 and 630 are taken, 631 and 632 given above); check the live titles · **Model:** Opus 5.6, high.
-<!-- /now -->
-
-<!-- now:claude/info-only-bell-647 -->
-### CHAT 696 (from 692): THE BELL'S SMALL FIX — built, read and walked; the full check, his look and his "merge live" are left — written 31 Dec 26, 13:10 — verify before use
-- **HIS WORD for every chat, 31 Dec 26 ("Yes tell them", in the chat on branch `claude/infallible-volhard-a93a35`; D4911 there):** finish the current job, every check as it stands; then start and recommend NO next job until the move to the new repo. File what is found, leave nothing only on a branch, tell him it is done.
-- **Where it stands:** [INFO-ONLY-BELL] and [FILE-OTHERS-LINE], pull request **1104, a DRAFT**. His A to question 26 (find 40) is built. The small read of find 41's line is done: two Astras and a fresh Opus, blind, all hold it; finds 45 to 47 in the sheet `raptor-port/docs/handpass/2026-12-29-info-only-bell.md`, corrected or filed ([XFER], [REQ-AWAY-WORDS]). The host pressed finds 35 and 40 on both sizes on the walked build: right (`D:/raptor-work/696/walk-host/`). Merge nothing without his "merge live".
-- **Done:** the reads (all hold it), the walks (19: 11 of 11, it signs off; 20: 7 of 7, twenty orders of its own), the sheet, the ledger's row, the scores. One older find, words only: [LOAD-SAYS-ALREADY].
-- **Unfinished, in this order:**
-  1. **The full check** (`gh pr ready 1104`, after the last push's quick check has ended; `main` was level at 12:50): green on the last pushed commit.
-  2. **His look:** https://seejiaokai.github.io/Raptor/pr/1104/ (hold its bundle against the run's summary) and the pictures below; then his "merge live", the four merge steps, and what follows a merge.
-- **If this mend is shown wrong:** a fresh Fable finds the cause and redesigns (D4871), entered in [FAILED-FIX-TRIAL]. Find 38 is accepted (D4182), not to be mended.
-- **Branch:** `claude/info-only-bell-647`, held by `D:/raptor-work/chats/Raptor/intelligent-chatterjee-45ef75`; `main` brought in 31 Dec 26 (up to 1118).
-- **Gates:** on his PC, 31 Dec 26: `bell-row-finder` 32, `reqorphan` 20, break 9 caught, types, `docsize`: all green. GitHub's quick check green on b8d04289d3; the later pushes to be read. The full check: not run on these files.
-- **To show him with the build** (pictures at `D:/raptor-work/674/walk-host/`): `10-p/pics/host11-10-p-08-bell-11.10-hex.png` ("Now Sun 19 Jul – Sat 25 Jul, which earn no OIL, OIL answered", D4768's reading 5, never shown to him whole); `5-p/pics/host11-5-p-04-bell-11.5-saber.png` ("You were added, … filed under Unavailable"); the sheet, "Lines not on his page". His approved drawing of D4863: https://claude.ai/artifact/VEEEWNXGt97Go5afxyJajC.
-- **To tell him at the close:** find 41 was mended by Opus as a nearby case, not sent to Fable, and why (the plan, "Find 41"); this small round was read by one Astra, not two and an Opus, because no line the app runs changed; find 43 stays open in today's app, and why it is a job of its own; the half of find 40 with another squadron picked cannot be pressed today; the readings marked "to tell him" of D4762, D4765 to D4769 and D4863; the turned expectations, naming the ruling (three for find 30, five for finds 32 and 33, those of D4863 in `684/reports/build.md`); the OIL page's limit raised by 18 (D3601); that a count can still hide a person on lines that tell nothing of OIL (D2600). Told already: finds 30, 32 to 35, 38, 40, [HOLIDAY-GONE-SILENT], [OIL-ARCHIVE-NO-DATE], the raise by 20.
-- **Filed, not this job:** [REQ-ROW-REVIVES] (a duty on two days, in today's app: tell him), [PEEK-ROW-OTHER-WEEK], [OIL-SECOND-WEEK-STALE] (people lose OIL, in today's app), [BELL-OTHER-DUTY-OIL], [OIL-SWITCH-OWN-ROW], [OIL-SWITCH-SILENT], [BELL-OIL-SAYS-LITTLE], [HOLIDAY-GONE-SILENT], [OIL-ARCHIVE-NO-DATE], [MOUSE-HELD-KEY-PRESS], [REQ-NAME-PHONE], [REQ-AWAY-WORDS]. All wait for after the move.
-- **When 1104 is live, tell chat 685:** it builds [PH-PUBLISH-AGAIN-BELL] (D4830) in the same files, only then (it was not in the live list on 31 Dec 26: look for its block or branch).
-- **Open questions for him:** none.
-- **Running when written:** none; port 4601 given back.
-- **To clean up:** `D:/raptor-work/647/`, `649/`, `658/`, `670/`, `674/`, `684/`, `688/`, `692/`, `696/` keep reports, orders, tests and walks' pictures two weeks after merge live; the readers' copies (`674/read-*`, `684/read-*`, `688/read-*`, `692/read-*`, `696/read-*`, but `read-a1` and `read-a2` of 692 only once [REQ-ROW-REVIVES] is built) and builds go once live, `node_modules` links checked first. The scripts of `674/` name an archived chat's folder; those of `688/` name `chats/Raptor/interesting-bhabha-c374e8`: put your own folder in their place.
-- **Rulings:** none new · **Walk:** 19 and 20, 31 Dec 26, both held · **Not checked:** the full check, a real iPhone, another squadron picked (no press reaches it) · **Reads owed:** none · **Next chat number:** the next free one by the live titles (D1744) · **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/sel-jump-239 -->
