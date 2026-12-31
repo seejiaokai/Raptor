@@ -308,22 +308,37 @@ function useSheetDrag(enabled = true) {
        stands, over Approvals' slim bar or the screen's foot. Nothing is measured while no save has failed. */
     let low = 0, short = false, since = false          // `since`: he has moved it since the app put it down
     const topOf = () => panel.getBoundingClientRect().top - fixedOrigin().top
+    /* HELD SHORTER, ITS BOX NO LONGER CHANGES WITH WHAT IT HOLDS: the event window's calendar put away left it as tall as it was held, Save half way up
+       over an empty panel (30 Dec 26). So while it is held its parts are watched, and it is as tall as they are, never over what it was held to */
+    let held = 0, watched = new WeakSet<Element>()
+    const refit = () => {
+      if (!short) return
+      const at = panel.scrollTop
+      panel.style.height = ''
+      if (panel.getBoundingClientRect().height > held) panel.style.height = `${held}px`
+      if (panel.scrollTop !== at) panel.scrollTop = at
+      watch()
+    }
+    const parts = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(refit)
+    /* each part once (another view of the window brings others): to watch one again is told as a change, without end */
+    const watch = () => { for (const c of panel.children) if (!watched.has(c)) { watched.add(c); parts?.observe(c) } }
+    const unwatch = () => { parts?.disconnect(); watched = new WeakSet() }
     const clearOfWarning = () => {
       if (dragging) return
       const band = warningBand()
       if (!band && !low && !short) return
       /* let go while held short: as short until the warning goes, then its own size, its title where he put it */
-      if (band && since && short && topOf() >= band.bottom) return
+      if (band && since && short) { refit(); if (topOf() >= band.bottom) return }
       const at = since && short ? topOf() : null
       panel.style.removeProperty('--lw-warn')
-      if (short) panel.style.height = ''
+      if (short) { panel.style.height = ''; unwatch() }
       low = 0; short = since = false
       if (at != null) { dy += at - topOf(); setVars() }
       const h = panel.getBoundingClientRect().height, to = belowWarning(topOf(), h, band)
       if (to == null) return
       const slim = document.querySelector('[data-testid="appr-slim"]')?.getBoundingClientRect()
       const room = Math.max(0, (slim?.height ? slim.top - fixedOrigin().top - 8 : window.innerHeight - 14) - to)
-      if (h > room) { panel.style.height = `${room}px`; short = true }
+      if (h > room) { panel.style.height = `${room}px`; held = room; short = true; watch() }
       low = to - topOf()
       panel.style.setProperty('--lw-warn', `${low}px`)
     }
@@ -400,7 +415,7 @@ function useSheetDrag(enabled = true) {
       panel.style.removeProperty('--lw-dy')
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', soon)
-      sized?.disconnect()
+      sized?.disconnect(); parts?.disconnect()
       panel.style.removeProperty('--lw-warn')
       if (short) panel.style.height = ''
     }

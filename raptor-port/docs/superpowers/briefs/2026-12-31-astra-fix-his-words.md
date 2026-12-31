@@ -32,3 +32,8 @@ check and its homes are still owed.
 What he had been told: Astra already writes a fix in words for each bug and Opus builds it; Astra building fixes would
 cost about one more Astra run a fix round; his Astra week was at 21% after 17 hours; where Opus and Astra both
 redesigned a returned fault, the Opus design was picked far more often, by a chat that was itself Opus.
+
+## 31 Dec 26, about 10:20, to chat 686
+
+*"B actually just continue using the new bug check. Just give me info on how it turns out vs the old one."* To the agent's reading B in that night's
+report: "An eleventh bug goes back to the old order: Opus and Astra both redesign and the better design is built." Recorded as D4871.

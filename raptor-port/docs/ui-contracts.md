@@ -8927,9 +8927,8 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   typed it is no longer re-suggested); a **Kind** row — Public holiday, Off day, No leave, Work, Note — only under
   "Other…". This day / A range, the merge choice, the calendar, Save, Move and Delete are as they were. The header's
   button reads **Edit presets**; its view gives each preset a short-form box.
-- **A public holiday on days already published is said before Save (his D4740, D4742; 28 Dec 26).** In a
-  row of its own, whole width: directly above the Save row, as drawn for him, and with the calendar up directly above the
-  calendar. In the Holidays form's green, size and weight (`.evoutofdate`, as `.hol-saved`): "Thu 16 Jul is already published. Publish it again so the crew earn OIL."
+- **A public holiday on days already published is said before Save (his D4740, D4747).** In a
+  row of its own, whole width, directly above the buttons, always. In the Holidays form's green, size and weight (`.evoutofdate`, as `.hol-saved`): "Thu 16 Jul is already published. Publish it again so the crew earn OIL."
   — several days: "Wed 15 Jul and Thu 16 Jul are already published. Publish them again so the crews earn OIL."
   One sentence for both forms (`ui/oilday.ts outOfDateSaid` over `leavewar/sync.ts holidayOutOfDate`). It stands while
   what Save would write is a public holiday, by preset, by name or by "Other…" and its Kind (with no name yet, Save would
@@ -8938,13 +8937,29 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   writes (`kindSaved`), never worked out a second time. It names its own squadron's days only (D2195), never a weekend or
   a day already a holiday, and only days that WENT OUT as a working day or an Off day, read from the issued copy: a day
   published as a holiday, the holiday taken off and put back, is not one. Days Save would refuse (one merged bar over another, no Event row free, past the leave period's end) are not named, in either form; a box to put right does not silence it. It asks nothing
-  and Save is not held by it. Before it has shown no room is kept for it; once it has, its room stays until the window closes (D4742): the window
-  stands on its foot and grows upward, so only what is above the line moves as it comes, and the dates and Save stay under the finger (D2030).
-  **Where the window is already as tall as the screen lets it be** (an iPhone's browser with the calendar up) Save keeps its
-  place all the same: the contents are scrolled by what it moved, whatever was pressed; a letter typed scrolls nothing, as
-  the box he types in must stay (D1412; pins `ui/eventsheet-keys.test.tsx`) (`ui/keepbelow.ts
-  useKeepBelowStill`, its third argument). His own scroll is never taken back. Pin: `ui/eventsheet-outofdate.test.tsx`. The days are the writer's own answer for the place the
+  and Save is not held by it. Pin: `ui/eventsheet-outofdate.test.tsx`. The days are the writer's own answer for the place the
   window holds (`eventDays`, the same plan `saveEvent` runs), so none is named where Save would refuse it: an Event row taken away by Undo, another bar in the way.
+- **Save, with Move… and Delete, is held at the event window's foot, everything else sliding behind it, what is said just above it (his D4747;
+  30 Dec 26).** The green words, then a refusal, then the buttons (`.evfoot`; `eventsheet.css`). The style alone holds it (`position:sticky`): no
+  script scrolls the window for them, so his own swipe is never taken back and nothing slides from under his finger (D2030). What is said hangs over the
+  window's contents and takes no room in them, so no date moves as it comes, goes or wraps anew.
+  The one thing it is scrolled for is the box being typed in, brought clear of the title strip and of the words as he types and as the keys make the window
+  shorter, never at another press (`eventfoot.ts` `bring`; D1048; 31 Dec 26: "PH" typed with 300px above the keys brought the words over Name).
+  "Edit presets" and its "Done" change the view inside one window, and each stands where the other view's buttons come: what came takes nothing from the second
+  tap of a double tap (`gridguard.ts`), or "Done" twice saved, or deleted, the event.
+  A tap on the words is theirs: the foot listens for one, or the iPhone's engine gives a tap on their blank top to the date behind them. A near miss
+  within some 6px of Save still presses Save, the browsers' own help beside any button.
+  The title keeps the room of its longest dates while the calendar is up, before the first is picked too, so no date moves as they are written into it.
+  **The space above the foot** while the calendar is up: 42px on a phone, 26px on a computer, the words' usual height. Words taller than that make
+  it as tall as they are, left out of the window's own height: the window keeps its size, the words cover the lowest dates, a swipe brings them out.
+  With the calendar down there is none until words have shown; then theirs stays till the window closes.
+  **What only the window knows** is measured from it, never from the screen (`eventfoot.ts`): the room a computer's scroll bar takes, kept beside the
+  contents from the start, so nothing slides sideways as the bar comes; and the room between the title strip and the buttons. Where that is little (a
+  phone on its side) the words scroll inside themselves, the order the same, a refusal kept in sight just above the buttons. Under 74px of it (on its side with the keys up) the foot is let go
+  (`data-loose`) and stands at the end of the form: the box typed in stays in sight (D1048).
+  A box or a date Tab reaches (the arrow keys' date: `ui/sight.ts`) is brought clear of the title strip and the foot by `scroll-margin` on what slides, never by the window's own
+  `scroll-padding`: that slid the window to its end as the keys came to Save. Pin: `e2e/eventfoot-leavewar.spec.ts`; the bid windows keep
+  `ui/keepbelow.ts`.
 - **The Holidays form's messages stand just above its buttons, always in sight (his D4741; drawn in
   `docs/mock/2026-12-28-holiday-foot/`), and answer for now, not for the last press:** the green line names a day exactly
   when a Save pressed now, or the wait's own Save, puts it out of date; a refusal stands as long as it is true (an Event row
