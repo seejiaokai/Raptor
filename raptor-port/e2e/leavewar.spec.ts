@@ -10873,7 +10873,7 @@ for (const less of [false, true]) {
     /* (with less motion the line come up is there at once; sliding, its button is pressed as it comes under the finger, still moving) */
     if (less) await timedPresses(page, isPhone(), [{ p: nine, at: 0, held: 50 }, { p: nine, at: 250, held: 50 }])
     else {
-      /* (watched for before the first tap, held past 0.35 s: only the slide is left to refuse the second) */
+      /* (watched for before the first tap, held past 0.35 s: only the slide's 0.2 s is left to refuse the second) */
       const moving = page.waitForFunction(({ x, y }) => { const l = document.elementFromPoint(x, y)?.closest('.appr-ok')?.closest('.appr-line'); return !!l && getComputedStyle(l).transform !== 'none' }, nine, { polling: 'raf' })
       await timedPresses(page, isPhone(), [{ p: nine, at: 0, held: 350 }, { p: nine, at: 360, held: 50, after: moving }])
     }

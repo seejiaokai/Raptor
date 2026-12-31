@@ -339,7 +339,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     if (changed && !reset) eatSecondTap()
     if (changed || slide) {
       hand.current = 0
-      /* (read before it is cancelled, for then it says nothing more. One cut short ends now, one over ended then: a time and no new wait, so a press made after it counts) */
+      /* (read before it is cancelled, for then it says nothing more. One cut short ends now, one over ended then: a time and no new wait, so a press made after it counts. A slide that says nothing of itself, 0, takes nothing from an earlier one) */
       for (const [row, old] of animations.current) {
         const end = Math.min(over(old), performance.now())
         if (end > (stopped.current.get(row) ?? 0)) stopped.current.set(row, end)

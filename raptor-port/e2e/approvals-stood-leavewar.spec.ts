@@ -310,7 +310,7 @@ test('Approvals: Approve, Refuse, Refuse, Approve on the first line, 0.5 s apart
    buttons move inside them (read 7); in a narrower one the list scrolls sideways too, and from its right end the browser carries the whole lines (read 8). The test browser draws no scroll
    bar: its 17 px stand at the box's right, past the 18 there, while the first line is there, and go with it */
 for (const [width, how] of [[1280, 'its buttons move inside it'], [1000, 'the list, at its right end, carries the whole line']] as const) {
-  test(`Approvals: Refuse on a list that then needs no scroll bar, and the same spot 0.45 s later, where Approve has come (${how}): that leave is not approved; later it is (D4891, D4799)`, async ({ page }) => {
+  test(`Approvals: Refuse on a list that then needs no scroll bar, and the same spot 0.52 s later, where Approve has come (${how}): that leave is not approved; later it is (D4891, D4799)`, async ({ page }) => {
     test.skip(isPhone(), 'a PC\'s scroll bar')
     await approvals(page); await page.locator('.appr-line').first().evaluate(l => l.setAttribute('data-bar', '')); await page.addStyleTag({ content: '.appr-scroll:has([data-bar]){padding-right:35px!important}' })
     await page.setViewportSize({ width, height: 900 }); await page.waitForTimeout(800)
@@ -318,7 +318,8 @@ for (const [width, how] of [[1280, 'its buttons move inside it'], [1000, 'the li
     if (width === 1000) { const m = await page.locator('.appr-scroll').boundingBox(); await page.mouse.move(m!.x + 200, m!.y + 300); await page.mouse.wheel(900, 0); await page.waitForTimeout(1000) }
     const b = (await page.locator(T('appr-refuse')).first().boundingBox())!, p = { x: b.x + 3, y: b.y + b.height / 2 }, was = await lines(page), had = await requests(page), stood = await left()
     const next = await page.locator('.appr-line').nth(1).evaluate(l => `${l.getAttribute('data-testid')}${l.textContent}`)
-    await noteRefusals(page); await run(page, [p, p], [0, 450]); await page.waitForTimeout(400)
+    /* (0.52 s: past the slide even where the browser begins it late, and well inside the 0.6 s from its drawing) */
+    await noteRefusals(page); await run(page, [p, p], [0, 520]); await page.waitForTimeout(400)
     expect(Math.round(await left() - stood), 'the premise: the whole line carried, or not').toBe(width === 1000 ? 17 : 0)
     expect(await refusedOn(page), 'refused as it went down, on the next line\'s Approve').toEqual(['appr-approve ' + next])
     expect(await lines(page)).toEqual(was.slice(1)); await savedSo(page, had, was, ['refused'])

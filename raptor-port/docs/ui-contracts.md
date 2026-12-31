@@ -2326,7 +2326,7 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   not move is his at once (D262): the lines above one he decides, a line after his own scroll, the chips, "Pick dates…" and the bell. The lit chip pressed again leaves the
   list as it is: a PC's stays where he scrolled it, a phone keeps a month's dimmed button (D4091); only an "Approve all" that is asking stops (D1420). The note's Undo takes itself away: its second
   tap presses nothing at that spot. A line's button the note had covered waits the same time once the note has gone, by its clock or any road: he reached for Undo, and it stood there unseen. The wait is over once the time of day or the page's own clock says so: a device's clock put back holds no line. `leavewar/ui/apprmotion.ts`. Pins: `leavewar/ui/apprstood.test.tsx`, `leavewar/latetap-comes.test.tsx`, `e2e/leavewar.spec.ts`
-  ("Approvals just opened", "the top bar's Undo", "the chip already lit", "his own scroll"), `e2e/doubletap-more-leavewar.spec.ts`.
+  ("Approvals just opened", "the top bar's Undo", "the chip already lit", "his own scroll"), `e2e/doubletap-more-leavewar.spec.ts`, `e2e/approvals-stood-leavewar.spec.ts` (one by one: D4891).
 - **Where what he pressed takes itself away with no window closing** (a request's dates to the grid or a man's window,
   "+n pending in <the other period> ›", "Decide it in Approvals ›"), the second tap presses nothing at that place and one elsewhere is his at once: `leavewar/ui/gridguard.ts
   useCameUnderFinger`, called at the press. Never `guardShow`, which would drop his quick tap on another day (D262). A finger whose landing the app ate
