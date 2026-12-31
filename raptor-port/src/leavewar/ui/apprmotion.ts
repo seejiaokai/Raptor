@@ -9,9 +9,13 @@
 //   (A remembered place changes only as it is found moved, or by his own scroll: a creep under a pixel a step adds up. His PC draws at 125%.)
 // - ANOTHER LIST (a period, a squadron, a chip, the page back from behind the grid, the calendar of "Pick dates…" gone): none of its lines has stood, where they lie or not.
 // - ONE BY ONE, QUICKLY (D4891): a line that one line's own Approve or Refuse brought UP waits the shorter time, and the tap that decided is a first tap for no longer:
-//   `QUICK` from when he BEGAN that tap, as he counts it, never less than the slide. A line come down, new to the list or asking something else waits the whole time
-//   even then; so does a button found elsewhere in its line, the button the keys come to in a line that did not rise, and all that "Approve all" leaves.
-// - A LINE STILL SLIDING IS NOT WHERE IT WILL STAND: any slide begun, or begun afresh, holds its line until it is over.
+//   `QUICK` from when he BEGAN that tap, as he counts it, never less than the slide. BROUGHT UP IS STRAIGHT UP, AND NOTHING ELSE: the short time is his because what comes
+//   under a finger that stays where it is asks the same of the next man, and that is so only while every button keeps its own column of the screen. A line found to one
+//   side as well, by however little and whatever carried it (a PC's scroll bar gone, and a list scrolled sideways to its end goes over with it), waits the whole time,
+//   as does a line come down, new to the list or asking something else; so does a button found elsewhere in its line, the button the keys come to in a line that did
+//   not rise, and all that "Approve all" leaves.
+// - A LINE STILL SLIDING IS NOT WHERE IT WILL STAND, and only its slide knows when it is over (`over`): 0.2 s from when the browser BEGAN it, which a busy page does long
+//   after it was asked for. Asked of the slide as each press is judged, never counted from the asking: any slide, begun afresh too, holds its line until then.
 // - WHAT THE NOTE HAD COVERED has not stood in sight: a finger reaching for its Undo as it goes lands on a button that was there unseen.
 //
 // A PRESS IS AS OLD AS HIS FINGER. Each guarded thing keeps until when, and how many presses had gone down as it was set: a press counted by then, or begun before the
@@ -26,6 +30,8 @@ import { ageOf, ignore, isFinger, pressCount, pressOf, pressesJustDone, pressesO
 import { eatSecondTap, smallButton, usePicture } from './gridguard'
 
 const GUARD = 600, QUICK = 350, SLIDE = 200
+/* a slide the browser has still not begun this long after it was asked for holds its line no longer: no line is left refusing for good */
+const LATE = 2000
 /* until when what a decision brought up waits: he began the press that decided at `began`, and saw what it did at `seen` */
 const rested = (began: number, seen: number) => Math.max(began + QUICK, seen + SLIDE)
 const ROW = '.appr-line, .appr-aline'
@@ -94,7 +100,8 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
   const last = useRef<Spot | null>(null)
   const clickMade = useRef(0)   // when he made the click now being heard, on the clock of the day
   const under = useRef<DOMRect | null>(null)   // where the note stood when last looked at
-  const animations = useRef(new Map<HTMLElement, Animation>())
+  const animations = useRef(new Map<Element, Animation>())
+  const asked = useRef(0)   // when the slides now on record were asked for, all in one drawing, on the page's own clock
   const previous = useRef({ period, shown, filter, picking })
   usePicture(shown)
 
@@ -132,7 +139,8 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
         /* elsewhere on the screen: laid elsewhere by the page; or laid where it was, and carried by a scroll, his own or not */
         const x = now.left - was.left, y = now.top - was.top, rx = sx - was.sx, ry = sy - was.sy, moved = far(x, y), laid = far(x + rx, y + ry)
         if (moved && (laid || !his)) {
-          if (began !== null && y <= -1) { risen.add(it); const seen = performance.now(); protect(it, guardNow(rested(began, seen) - seen)) }
+          /* (brought up is straight up: one found to one side as well has another of its buttons under his finger, and waits the whole time) */
+          if (began !== null && y <= -1 && !far(x, 0)) { risen.add(it); const seen = performance.now(); protect(it, guardNow(rested(began, seen) - seen)) }
           else protect(it, laid ? guardNow() : by ?? guardNow())
         }
         else { now.left = was.left; now.top = was.top; if (his && !laid) { now.left -= rx; now.top -= ry } }
@@ -144,9 +152,11 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
         inside.current.set(b, at); protect(b)
       }
       const dy = was && slide && it.matches(ROW) ? was.drawn - now.top : 0
-      if (dy && !reduced && it.animate) {
+      /* (under a pixel it is slid nowhere: a line that did not move is his at once, D262, one drawn a creep off its remembered place too) */
+      if (far(0, dy) && !reduced && it.animate) {
         animations.current.set(it, it.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: SLIDE, easing: 'ease-out' }))
-        protect(it, guardNow(SLIDE))
+        /* (never less than a slide from its asking; when it is truly over, the slide itself says as each press is judged: `over`) */
+        protect(it, guardNow(SLIDE)); asked.current = performance.now()
       }
     }
     return risen
@@ -199,12 +209,20 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       /* (a press on a greyed button makes no click) */
       if (e.target instanceof Element && e.target.closest('button:disabled')) forgetNow()
     }
+    /** WHEN ITS SLIDE IS OVER, on the page's own clock, as the slide itself says: 0.2 s after the browser began it. One not yet begun cannot be over sooner than a
+     *  whole slide from now, nor hold its line later than `LATE` from its asking. (0: it has none, or one that says nothing of itself, counted from its asking: `look`) */
+    function over(row: Element): number {
+      const slide = animations.current.get(row), began = slide?.startTime
+      if (typeof began === 'number') return began + SLIDE
+      return slide?.pending ? Math.min(performance.now() + SLIDE, asked.current + LATE) : 0
+    }
     function start(e: Event) {
       const button = e.target instanceof Element && e.target.closest('button')
       if (!button || !el?.contains(button)) return null
-      const row = button.closest(ROW)
-      const refused = !button.matches('.appr-all:not(.armed)') && guarded(e, guards.current.get(button)) || !!row && guarded(e, guards.current.get(row))
-      return { button, refused, what: marked(button), at: performance.now() - ageOf(e, 0) }
+      const row = button.closest(ROW), at = performance.now() - ageOf(e, 0)
+      /* (its own wait, its line's, and its line's slide: a press begun before that was over) */
+      const refused = !button.matches('.appr-all:not(.armed)') && guarded(e, guards.current.get(button)) || !!row && (guarded(e, guards.current.get(row)) || at < over(row))
+      return { button, refused, what: marked(button), at }
     }
     function down(e: PointerEvent) {
       const on = e.target

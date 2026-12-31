@@ -675,6 +675,9 @@ describe('one by one: after one line\'s Approve or Refuse the lines that move up
   }
   const on = (what: 'approve' | 'refuse', i = 0) => within(lines()[i]!).getByTestId('appr-' + what)
   const top = (what: 'approve' | 'refuse') => () => on(what)
+  /* where his line `i` is laid, and where it is drawn, a slide apart. (Other men's lines stand above his in this world: his first is not at 120) */
+  const laidAt = (i = 0) => 120 + 60 * [...document.querySelectorAll('.appr-line')].indexOf(lines()[i]!) - box().scrollTop
+  const drawnAt = (i = 0) => lines()[i]!.getBoundingClientRect().top
   for (const what of ['approve', 'refuse'] as const) {
     it.each(['a finger', 'a pen', 'a mouse', 'Enter', 'Space'] as const)(`four, begun 0.4 s apart, by %s: "${what}" decides all four`, by => {
       open({ march: true }); go(1000); const had = steps(); work = 40
@@ -775,9 +778,9 @@ describe('one by one: after one line\'s Approve or Refuse the lines that move up
   it.each(['a finger', 'a mouse', 'Enter', 'Space'] as const)('the browser starts late, 0.35 s after, to slide the lines: by %s nothing at 0.45 s, the line still moving, and at 0.6 s, it at rest, it is decided', by => {
     open(); go(1000); if (by === 'Enter' || by === 'Space') on('approve').focus(); const back = slidesLate(350)
     try {
-      press(top('approve'), { by }).next(450); expect(lines()[0]!.getBoundingClientRect().top, 'the premise: moving').toBeGreaterThan(120)
+      press(top('approve'), { by }).next(450); expect(drawnAt(), 'the premise: moving').toBeGreaterThan(laidAt())
       press(top('approve'), { by }); expect(lines(), 'moving').toHaveLength(2)
-      go(150); expect(lines()[0]!.getBoundingClientRect().top, 'the premise: at rest').toBe(120); press(top('approve'), { by }); expect(lines(), 'at rest').toHaveLength(1)
+      go(150); expect(drawnAt(), 'the premise: at rest').toBe(laidAt()); press(top('approve'), { by }); expect(lines(), 'at rest').toHaveLength(1)
     } finally { back() }
   })
   it('…a press begun while it still moves and lifted once it is at rest decides nothing', () => {
@@ -860,5 +863,122 @@ describe('one by one: after one line\'s Approve or Refuse the lines that move up
     tap(all(), t, 40); expect(all().className).toMatch(/armed/); const was = now()
     go(400); tap(all(), t, 40); expect(now()).toEqual(was)
     go(250); tap(all(), t, 40); expect(lines()).toHaveLength(0)
+  })
+
+  /* THE NEARBY CASES (the redesign of 31 Dec 26). BROUGHT UP IS STRAIGHT UP: whatever else carries a line to one side as it rises, by however little */
+  const sideways = (px: number) => { send(box(), new Event('wheel', { bubbles: true })); box().scrollLeft = px; send(box(), new Event('scroll')) }
+  it.each(['Enter', 'Space'] as const)('a line carried sideways as it slides up, by %s: the keys come to its Refuse, which decides nothing at 0.45 s, and at 0.65 s it does', by => {
+    open(); go(1000); sideways(17); go(1000); on('refuse').focus()
+    off(); off = onCommit(() => { box().scrollLeft = 0 })
+    press(top('refuse'), { by }).next(450); expect([lines().length, document.activeElement], 'the premise').toEqual([2, on('refuse')]); press(top('refuse'), { by }); expect(lines()).toHaveLength(2)
+    go(200); press(top('refuse'), { by }); expect(lines()).toHaveLength(1)
+  })
+  it.each([[1, 0], [5, 0], [7, 10]])('carried %i px only as it slides up, the list near its right end, and stretched %i: not straight up, so 0.6 s', (px, stretch) => {
+    open(); go(1000); sideways(17); go(1000)
+    off(); off = onCommit(() => { box().scrollLeft = 17 - px; wide = stretch })
+    press(top('refuse')).next(450); expect(lines()).toHaveLength(2); press(top('approve')); expect(lines()).toHaveLength(2)
+    go(200); press(top('approve')); expect(lines()).toHaveLength(1)
+  })
+  it('the page itself carried sideways as the line slides up, the window\'s own scroll and not the list\'s: 0.6 s', () => {
+    open(); go(1000); let wx = 0; const lay = vi.mocked(HTMLElement.prototype.getBoundingClientRect).getMockImplementation()!
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) { const r = lay.call(this); return this.closest('.appr-line') ? new DOMRect(r.x - wx, r.y, r.width, r.height) : r })
+    Object.defineProperty(window, 'scrollX', { configurable: true, get: () => wx })
+    try {
+      send(window, new Event('wheel')); wx = 17; send(document, new Event('scroll')); go(1000)
+      off(); off = onCommit(() => { wx = 0 })
+      press(top('refuse')).next(450); expect(lines()).toHaveLength(2); press(top('approve')); expect(lines()).toHaveLength(2)
+      go(200); press(top('approve')); expect(lines()).toHaveLength(1)
+    } finally { Object.defineProperty(window, 'scrollX', { configurable: true, writable: true, value: 0 }) }
+  })
+  it('a line ABOVE the one decided, carried sideways with the rest: it did not rise, and waits 0.6 s as after any scroll the page makes', () => {
+    open(); go(1000); sideways(17); go(1000)
+    off(); off = onCommit(() => { box().scrollLeft = 0 })
+    press(() => on('refuse', 2), { y: 260 }).next(450); expect(lines()).toHaveLength(2); press(() => on('approve', 0)); expect(lines()).toHaveLength(2)
+    go(200); press(() => on('approve', 0)); expect(lines()).toHaveLength(1)
+  })
+  it('a line that grows as it comes up, its two buttons lower in it: they wait 0.6 s, found elsewhere in their line', () => {
+    open(); go(1000); let grown: Element | null = null; const next = lines()[1]!, lay = vi.mocked(HTMLElement.prototype.getBoundingClientRect).getMockImplementation()!
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) { const r = lay.call(this); return this !== grown && grown?.contains(this) ? new DOMRect(r.x, r.y + 9, r.width, r.height) : r })
+    off(); off = onCommit(() => { grown = next })
+    press(top('approve')).next(400); expect(lines()[0], 'the premise: that very line').toBe(next); press(top('approve')); expect(lines()).toHaveLength(2)
+    go(250); press(top('approve')); expect(lines()).toHaveLength(1)
+  })
+  it('at the foot the list comes down only part of the way: the line come down waits 0.6 s, and the one that still rose, straight up, is his at 0.45 s', () => {
+    open(); go(1000); send(box(), new Event('wheel', { bubbles: true })); scrolled(40); go(1000)
+    off(); off = onCommit(() => { box().scrollTop = 0 })
+    const was = [drawnAt(0), drawnAt(2)]
+    press(() => on('approve', 1), { y: 160 }).next(450); expect([drawnAt(0) - was[0]!, drawnAt(1) - was[1]!], 'the premise: one down 40, one up 20').toEqual([40, -20])
+    press(() => on('approve', 0), { y: 140 }); expect(lines(), 'come down').toHaveLength(2)
+    press(() => on('approve', 1), { y: 200 }); expect(lines(), 'risen').toHaveLength(1)
+  })
+
+  /* ONLY ITS SLIDE KNOWS WHEN IT IS OVER: whatever line slides, whenever the browser begins, however late the press is heard */
+  it('a line an Undo pushed down, its slide begun 0.5 s late: at 0.65 s it still moves and decides nothing; at rest it does', () => {
+    open(); go(1000); tap(on('approve'), t, 140); go(1000); const back = slidesLate(500)
+    try {
+      act(() => { expect(globalUndo().ok).toBe(true) }); expect(lines()).toHaveLength(3); const was = now()
+      go(650); expect(drawnAt(1), 'the premise: moving').not.toBe(laidAt(1)); tap(on('approve', 1), t, 200); expect(now()).toEqual(was)
+      go(60); expect(drawnAt(1), 'the premise: at rest').toBe(laidAt(1)); tap(on('approve', 1), t, 200); expect(lines()).toHaveLength(2)
+    } finally { back() }
+  })
+  it('a press MADE while the line still moves and heard only once it is at rest decides nothing; one made at rest and heard as late is his', () => {
+    open({ march: true }); go(1000); const back = slidesLate(350), began = t
+    const heardLate = (made: number) => {
+      const b = on('approve'), init = { bubbles: true, cancelable: true, isPrimary: true, button: 0, clientX: 200, clientY: 140, pointerId: ++fingers, pointerType: 'touch' }
+      send(b, at(new PointerEvent('pointerdown', init), made)); send(b, at(new PointerEvent('pointerup', init), made)); send(b, at(new PointerEvent('click', { ...init, detail: 1 }), made))
+    }
+    try {
+      press(top('approve')).next(700); expect(drawnAt(), 'the premise: at rest since 0.55 s').toBe(laidAt())
+      heardLate(began + 450); expect(lines(), 'made as it moved').toHaveLength(3)
+      heardLate(began + 560); expect(lines(), 'made at rest').toHaveLength(2)
+    } finally { back() }
+  })
+  it('a tap ignored while it moves makes no wait longer: tapped at 0.4, 0.45 and 0.5 s, the tap at 0.56 s decides', () => {
+    open(); go(1000); const back = slidesLate(350)
+    try {
+      const p = press(top('approve')); for (const ms of [400, 450, 500]) { p.next(ms); press(top('approve')) }
+      expect(lines()).toHaveLength(2); p.next(560); press(top('approve')); expect(lines()).toHaveLength(1)
+    } finally { back() }
+  })
+  it('a second decision while the lines still slide: their slide is cut short and begun again, as late, and they wait until THAT one is over', () => {
+    open({ march: true }); go(1000); const back = slidesLate(350)
+    try {
+      const p = press(() => on('approve', 1), { y: 200 }); expect(lines()).toHaveLength(3); p.next(400)
+      press(top('approve')); expect(lines(), 'the line above had not moved: his at once').toHaveLength(2)
+      p.next(800); expect(drawnAt(), 'the premise: moving, begun again at 0.75 s').toBeGreaterThan(laidAt()); press(top('approve')); expect(lines(), 'moving').toHaveLength(2)
+      p.next(960); expect(drawnAt(), 'the premise: at rest').toBe(laidAt()); press(top('approve')); expect(lines(), 'at rest').toHaveLength(1)
+    } finally { back() }
+  })
+  it('the tab sent to the back before the slide began and brought forward 10 s later: the line slides then, and waits while it does', () => {
+    open(); go(1000); const back = slidesLate(10_000)
+    try {
+      const p = press(top('approve')); p.next(10_100); expect(drawnAt(), 'the premise: moving').toBeGreaterThan(laidAt()); press(top('approve')); expect(lines()).toHaveLength(2)
+      p.next(10_210); press(top('approve')); expect(lines()).toHaveLength(1)
+    } finally { back() }
+  })
+  it('NO LINE IS LEFT REFUSING FOR GOOD: a slide the browser never begins holds its line at 0.5 s, and no longer than 2 s from its asking', () => {
+    open(); go(1000); const animate = HTMLElement.prototype.animate
+    HTMLElement.prototype.animate = function () { return { playState: 'running', pending: true, startTime: null, cancel() {} } as unknown as Animation }
+    try {
+      const p = press(top('approve')); p.next(500); press(top('approve')); expect(lines(), 'not begun').toHaveLength(2)
+      p.next(2050); press(top('approve')); expect(lines(), 'given up').toHaveLength(1)
+    } finally { HTMLElement.prototype.animate = animate }
+  })
+  it('WHAT DID NOT MOVE IS HIS AT ONCE (D262), a line drawn a fraction of a pixel off its remembered place too: it is slid nowhere, and waits for no slide', () => {
+    open(); go(1000); shift = 0.8; resize(); go(1000); const animate = HTMLElement.prototype.animate, slid: Element[] = [], above = lines()[0]!
+    HTMLElement.prototype.animate = function (this: HTMLElement) { slid.push(this); return { playState: 'running', pending: true, startTime: null, cancel() {} } as unknown as Animation }
+    try {
+      press(() => on('approve', 2), { y: 260 }).next(100); expect(lines()).toHaveLength(2)
+      press(() => on('approve', 0)); expect(slid, 'slid nowhere').not.toContain(above); expect(lines(), 'the line above, which did not move').toHaveLength(1)
+    } finally { HTMLElement.prototype.animate = animate }
+  })
+  it('a quick run stays quick on a slower page: a tap held 0.09 s, its drawing 0.04 s and the slide begun 0.06 s after that, it is over at 0.39 s, and four begun 0.4 s apart decide all four', () => {
+    open({ march: true }); go(1000); const back = slidesLate(60); work = 40
+    try { for (let n = 1; n <= 4; n++) { const p = press(top('refuse'), { held: 90 }); expect(lines(), 'tap ' + n).toHaveLength(4 - n); p.next(400) } } finally { back() }
+  })
+  it('less motion asked for: no slide is begun, late or not, and nothing waits for one', () => {
+    (window as any).matchMedia = (q: string) => ({ matches: /reduced-motion/.test(q), media: q, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} })
+    open({ march: true }); go(1000); const back = slidesLate(350); work = 40
+    try { for (let n = 1; n <= 4; n++) { const p = press(top('approve'), { held: 90 }); expect(lines(), 'tap ' + n).toHaveLength(4 - n); p.next(400) } } finally { back() }
   })
 })

@@ -482,7 +482,8 @@ describe('pending requests only', () => {
     function layout(foot = false) {
       vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
         const rows = [...document.querySelectorAll('.appr-line, .appr-aline')]
-        const index = rows.indexOf(this)
+        /* (a line's two buttons stand in it, and go with it) */
+        const index = rows.indexOf(this.matches('.appr-ok, .appr-no') ? this.closest('.appr-line, .appr-aline')! : this)
         if (index < 0) return new DOMRect(0, 0, 400, this.matches('.appr-scroll') ? 800 : 0)
         const higher = rows.slice(0, index).filter(l => l.querySelector('.appr-why')).length
         return new DOMRect(0, (foot ? 700 - rows.length * 60 : 120) + index * 60 + higher * 20, 400, 60)
