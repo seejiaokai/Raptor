@@ -371,4 +371,19 @@ Read on `7b160ff861`, fresh and blind: Astra 1 STOP, Astra 2 STOP, the Opus no S
 | G6. "Nothing was brought in" though the file's chart order was put back (older) | Astra | filed, [TRK-IMPORT-REFUSE] |
 | G7. Tests: a name in a bubble made safe; Import's two other saves; one left the sheet held | the Opus, both Astras | `trk-who` Z45, `trk-import-held` N6 and N7, mended |
 
-The design, what its readers changed and what was not taken: `docs/superpowers/plans/2027-01-01-trk-open-on-a-student-design.md`. Its tests: `trk-open-on.test.tsx` (O01 to O18; O01 to O09 and O11 to O15 seen red on the code before it) and a refused Remove in `msq-warfix-trk-refused.test.tsx`. Break pieces 206 to 224 new, 196 and 197 refitted, 177, 178 and 189 out (their lines went; 208, 211 and 212 hold the same). No test's meaning turned (D4503). Nothing new on screen.
+The design, what its readers changed and what was not taken: `docs/superpowers/plans/2027-01-01-trk-open-on-a-student-design.md`. Its tests: `trk-open-on.test.tsx` (O01 to O25; O01 to O09, O11 to O15 and O20 to O22 seen red on the code before them) and a refused Remove in `msq-warfix-trk-refused.test.tsx`. Break pieces 206 to 233 new, 196 and 197 refitted, 177, 178 and 189 out (their lines went; 208, 211 and 212 hold the same). No test's meaning turned (D4503). Nothing new on screen.
+
+**The read of the cure** (on `992973e1c3`, fresh and blind; reports `D:/raptor-work/713/read7/`, the Opus's in chat 713): Astra 1 STOP, Astra 2 STOP, the Opus no fault in the app's code.
+
+| Find | Who | What became of it |
+|---|---|---|
+| H1. A Connect begun on one chart is finished on the next | Astra 2 | seen here, mended in the same rule (`settleOpen`: a link, a merge or a line begun goes with its chart). O20 |
+| H2. A held Failures or Down days button becomes the next man's | Astra 2 | seen here, both keyed by the student. O21 |
+| H3. "Remove his lull period?" does not ask which course (this build's own slip; forced) | Astra 1 | seen here, mended. O22 |
+| H4. Tests that did not bite: Save order over another chart, a last day alone, the session's end, a mouse press under its 4 px | the Opus | O12 mended, O23 to O25, pieces 229 to 233; the breaks run had shown the first by itself |
+| H5. Two sentences that said too much | the Opus | mended |
+| H6. Import's "Replace it" names one chart and replaces another | Astra 1 | older, live, harmful: [TRK-REPLACE-WRONG-CHART] |
+| H7. Redo at minus on zero, and after a crew change; the chart's keys behind a hidden Failures | both Astras | older, live, small: [TRK-REDO-KEPT-OR-LOST] |
+| H8. Four that must be forced between two steps of one turn | both Astras | [TRK-SHORT-READS] |
+
+A slip of the host's, 1 Jan 27: a break script cut off by a time limit left Save order's check out of the app; committed (`0d7c9ed36c`), found by O12 on GitHub within minutes, put back (`23283429a0`); every break's line was then checked to be whole. Breaks run only on GitHub since.

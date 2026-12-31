@@ -55,8 +55,8 @@ export function subscribe(cb) { listeners.add(cb); return () => listeners.delete
 export function getVersion() { return version; }
 /* WHAT IS OPEN ON A STUDENT STANDS ONLY OVER THE SHEET IT WAS OPENED ON (a Fable's design, 1 Jan 27, after window by window
    had been mended six times: docs/superpowers/plans/2027-01-01-trk-open-on-a-student-design.md). The same course and chart,
-   not read again from the store, and he still on its list: else it shuts, a question about him is answered "cancelled",
-   and his tick in Copy to… goes. Asked at the one redraw door, so whatever changes the sheet need not know what is open:
+   not read again from the store, and he still on its list: else it shuts, and his tick in Copy to… goes. A question about him
+   is answered "cancelled" only once he is off the list: over another chart he is on too, it is judged at its turn. Asked at the one redraw door, so whatever changes the sheet need not know what is open:
    Copy to… left open as the chart changed wrote one man's lull periods, then read as none, over another's.
    Idle until the opening is over, and inside a command: that can still be refused, and he is then back on the list. */
 let sheetReads = 0;          /* raised as readCourse begins */

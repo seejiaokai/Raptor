@@ -165,7 +165,7 @@ it('O11 Crew order: a row in the hand as A–Z is pressed is let go: the list is
 it('O12 Save order pressed as another chart is on its way in, or as the session ends: no chart\'s order changes', async () => {
   const { y, z, a, b } = await twoCharts([B, A]); const orders = async () => [(await list(C.course, y)).map((r: any) => r.id), (await list(C.course, z)).map((r: any) => r.id)], was = await orders(); expect(was, 'the premise').toEqual([[a, b], [b, a]])
   const byChart: any[] = []; for (let n = 0; n < 40; n += 3) { C.openOrdCrew(); const sw = C.switchSyllabus(z); for (let i = 0; i < n; i++) await Promise.resolve(); const sv = C.saveCrewOrder(C.curSylId() === z ? [b, a] : [b, a].reverse()); await sw; for (let i = 0; i < 9 && C.dlg; i++) { C.dlgClose(true); await tick() } await sv; await settle(); while (C.dlg) { C.dlgClose(true); await tick() } byChart.push(await orders()); await go(y) }
-  C.openOrdCrew(); const s2 = C.saveCrewOrder([b, a]); endTrackerSession(); await s2; await settle(); expect({ byChart, bySession: await orders() }).toEqual({ byChart: byChart.map(() => was), bySession: was })
+  C.openOrdCrew(); const s2 = C.saveCrewOrder([b, a]); endTrackerSession(); await s2; await settle(); expect({ byChart, bySession: await orders(), corner: /crew order saved/.test(C.saveWords().text) }).toEqual({ byChart: byChart.map(() => was), bySession: was, corner: false })
 })
 it('O13 a button held on one man is not another man\'s button when he has gone: ✕ of a lull period, and the answer to a question', async () => {
   const { a } = await twoCharts([]); C.setActive(a); await settle(); const w = await live(SidePanel, { zoom: 1 }); const x = [...document.querySelectorAll('button')].filter(n => /lull/i.test(n.title || n.getAttribute('aria-label') || '') && /remove|delete/i.test(n.title || n.getAttribute('aria-label') || ''))
@@ -229,4 +229,22 @@ it('O22 "Remove his lull period?" answered as the course changes to one where an
   await C.storeRecordForTests(`v3:${c2}:${y2}:roster`, JSON.stringify([{ id: b, name: 'FOURTH', pid: M }])); await C.storeRecordForTests(`v3:${c2}:lulls:${b}`, JSON.stringify([{ start: '2027-01-18', end: '2027-01-19' }])); await C.switchCourse(c1); await settle(); expect(await lullsOf(b), 'the premise').toEqual(B1)
   const p = C.removeLull(b, 0); await tick(); expect(C.dlg, 'the premise').toBeTruthy(); const sw = C.switchCourse(c2); C.dlgClose(true); await sw; await tick(); const said = C.dlg && String(C.dlg.msg); while (C.dlg) { C.dlgClose(true); await tick() } await p; await settle()
   expect(C.course, 'the premise').toBe(c2); expect({ his: await lullsOf(b), said }).toEqual({ his: B1, said: C.NOT_SAVED })
+})
+it('O23 a period whose last day alone changes is a change, set or copied; and of two that begin on one day, the one asked about is the one removed', async () => {
+  const { a, b } = await twoCharts([]); C.openLullPicker(a, 0); await C.lullDayClick('2027-01-11'); await C.lullDayClick('2027-01-15'); await settle(); expect(await lullsOf(a)).toEqual(['2027-01-11>2027-01-15'])
+  await lull(b, '2027-01-11', '2027-01-13'); const p = C.removeLull(b, 1); await tick(); C.dlgClose(true); await p; await settle(); expect(await lullsOf(b), 'the premise: that one alone').toEqual(['2027-01-11>2027-01-13'])
+  C.openLullCopy(a); C.toggleLullCopy(b, true); await C.applyLullCopy(); await settle(); expect(await lullsOf(b)).toEqual(['2027-01-11>2027-01-15'])
+  await lull(b, '2027-01-11', '2027-01-20'); const l = await lullsOf(b); expect(l, 'the premise: two of one first day').toHaveLength(2); const q = C.removeLull(b, 1); await tick(); C.dlgClose(true); await q; await settle(); expect(await lullsOf(b)).toEqual([l[0]])
+})
+it('O24 "Remove his lull period?" answered yes, and the session ends before its turn: the period stays', async () => {
+  const { b } = await twoCharts([]); const p = C.removeLull(b, 0); await tick(); expect(C.dlg, 'the premise').toBeTruthy(); C.dlgClose(true); endTrackerSession(); await p; await settle(); expect(await lullsOf(b)).toEqual(B1)
+})
+it('O25 Crew order: the mouse pressed on a row and not yet moved, as the man above leaves: that press is over, and nobody moves', async () => {
+  const undo = boxes(), mouse = (type: string, y: number) => new PointerEvent(type, { bubbles: true, cancelable: true, clientX: 20, clientY: y, pointerId: 1, pointerType: 'mouse', isPrimary: true, button: 0, buttons: type === 'pointerup' ? 0 : 1 })
+  try {
+    await course(); for (const p of [A, B, M]) await pick(p); const [b, m] = [his(B), his(M)]; C.openOrdCrew(); const w = await live(OrdModal)
+    await act(async () => { ordRows()[1]!.querySelector('.onm')!.dispatchEvent(mouse('pointerdown', TOPY + ROW + 20)) }); await act(async () => { await del(A) })
+    for (const y of [TOPY + ROW + 34, TOPY + ROW + 36]) await act(async () => { window.dispatchEvent(mouse('pointermove', y)) }); await act(async () => { window.dispatchEvent(mouse('pointerup', TOPY + ROW + 36)) })
+    await act(async () => { fireEvent.click(document.querySelector('#ordSave')!); await settle() }); w.unmount(); expect(C.roster.map((r: any) => r.id)).toEqual([b, m])
+  } finally { undo() }
 })
