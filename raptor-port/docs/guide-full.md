@@ -720,6 +720,8 @@ D3413, 7 Dec 26, which also has ✕ and Escape ask the same); every menu and pic
   calendars (`InputsCal`, `WeekCal`) grow downward, arrows already fixed —
   unchanged (checked). General rule: keep a repeated-tap control's screen
   position invariant to the content it changes. Pin: `rangepicker.test.tsx`.
+  The calendar of "Pick dates…" on Approvals broke it: the list under it got
+  shorter and the page slid, so it stays still while it is open (D4794).
 
 ### The highlight menus read apart from their chips
 

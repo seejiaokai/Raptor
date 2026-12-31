@@ -28,7 +28,7 @@
 // still cancels the MOVE (D262) — that is the move, not this panel. The war's other windows keep blocking
 // (`OUTSTANDING.md` `[LW-WINDOWS-NONBLOCKING]`).
 
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent as ButtonClick } from 'react'
 import { formatCell, LEAVE_TYPES, type BidState, type Portion, type PostOutcome } from '../engine'
 import { OutcomeChips, PostAct, PostField, PostLine, PostWarn, usePostingFocus } from './OutcomeChips'
 import { useAppVersion } from './useStore'
@@ -78,7 +78,7 @@ import { PlacedLed } from './PlacedLine'
 import { replacedBids } from './refusedfacts'
 import { refusedBelowZero, refusedNote, type NoteFacts } from './refusedwords'
 import { useKeepBelowStill, useKeepRowStill } from './keepbelow'
-import { SECOND_TAP_MS, tapClock } from './secondtap'
+import { askedNow, tooSoon, type Asked } from './secondtap'
 import { BlockedNote } from './BlockedNote'
 import { sayOilLeft } from './oilleftsay'
 import { sheetCountAsks } from './sheetask'
@@ -89,7 +89,7 @@ const pressedRows = {
   acts: '.bp-acts', leave: '[aria-label="Which leave"]', extra: '.bp-extra', oil: '.oil-amount', post: '.po-foot',
 }
 /** the first press of a way out his words were refused at (D4276), kept in the note that told him: see `setBlocked` */
-type Told = { way: WayOut; draft: ReqDraft; at: number }
+type Told = Asked & { way: WayOut; draft: ReqDraft }
 type Blocked = { at: Slot; text: string; held: boolean; told?: Told }
 /** The words row hands back a fresh object as its box is left or Enter is pressed, changed or not. Copying his words is no edit. */
 const sameDraft = (a: ReqDraft, b: ReqDraft) =>
@@ -180,7 +180,10 @@ export function SelectSheet({
   }, [!!dayLine, sel, portion, st])
   const [note, setNote] = useState('')
   const [confirmDel, setConfirmDel] = useState(false)
-  const armedAt = useRef(0)
+  /* the question as he first sees it: its half second runs from the drawing, not from the press (secondtap.ts) */
+  const asked = useRef<Asked>({ at: 0, before: 0 })
+  useLayoutEffect(() => { if (confirmDel) asked.current = askedNow() }, [confirmDel])
+  const delEarly = (e: Event) => confirmDel && tooSoon(e, asked.current)
   /* what the below-zero ask SAID — the leave and each man's figure (D418) — the same leave tapped again goes ahead only
      while that still holds; any other control on the sheet (How much, Delete, Decide, PO) drops it (Astra's final read,
      F2, 29 Sep 26 — a portion changed away and back kept the ask armed) */
@@ -259,6 +262,8 @@ export function SelectSheet({
     waiting.current = next?.told ?? null
     setBlockedNote(next)
   }
+  /* (its half second too runs from when he can see the note) */
+  useLayoutEffect(() => { if (waiting.current) Object.assign(waiting.current, askedNow()) }, [blocked])
   const head = useRef<HTMLDivElement>(null)
   // D4276. Holding Enter on a button is still the first press.
   useEffect(() => {
@@ -514,14 +519,12 @@ export function SelectSheet({
   }
 
 
-  const del = () => {
-    const now = tapClock.now()
-    if (confirmDel && now - armedAt.current < SECOND_TAP_MS) return
+  const del = (e: ButtonClick<HTMLButtonElement>) => {
+    if (delEarly(e.nativeEvent)) return
     begin('acts')
     confirming.current = null
     setNoteAt('sel')
     if (!confirmDel) {
-      armedAt.current = now
       setConfirmDel(true)
       delAwardIds.current = awards.map(a => a.id)
       const incl = awards.length ? `, including ${awardsClause(awards, people)}` : ''
@@ -594,7 +597,8 @@ export function SelectSheet({
        typed?" has just been answered, at a tap on a day too (Sheet.tsx useGridDayClose asks by the same count): one press, one question */
     if (nPeople === 1 && sheetCountAsks(count) && wordsStopped(sel.cells)) { onClose(); return true }
     if (last && last.way === way && last.draft === words) {
-      if (tapClock.now() - last.at < SECOND_TAP_MS) return false
+      /* (the ways out hand over no press: it is the one being heard) */
+      if (tooSoon(window.event, last)) return false
     } else {
       const w = saveWords()
       if (w.kept === 'refused') {
@@ -604,7 +608,7 @@ export function SelectSheet({
         setPoOpen(false)
         setPiOpen(false)
         setDelArmed(false)
-        const text = sayBlocked('head', w.refusal, { remark: unsaved(), again: way }, false, { way, draft: words, at: tapClock.now() })
+        const text = sayBlocked('head', w.refusal, { remark: unsaved(), again: way }, false, { way, draft: words, ...askedNow() })
         if (!isLwOnScreen() || way === 'create') HOOKS.toast(text, 'blocked')
         return false
       }
@@ -756,7 +760,7 @@ export function SelectSheet({
             onClose()
             onMove(sel)
           }} />}
-          {canDelete && <DeleteChip testid="sel-delete" armed={confirmDel} held={blocked?.held} onClick={del} />}
+          {canDelete && <DeleteChip testid="sel-delete" armed={confirmDel} held={blocked?.held} onClick={del} early={delEarly} />}
         </div>
       )}
 

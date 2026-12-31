@@ -3575,3 +3575,68 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The user spoke of "the new repo". One chat wrote in its handoff that who would own it was not settled, and told the next chat to ask. The next chat asked, and the user had to have the two choices explained. The move had been ruled, named, planned over five revisions and rehearsed three weeks before, filed under another word ("shrink"), so a search for "repo" and "move" in the handoff did not meet it. The question checker, tried afterwards, did not list that ruling either.
 **Suggested improvement:** Before a handoff lists something as "not settled", or tells the next chat to ask it, search the backlog's headings and the rulings for the THING under two or three other names (what it does, why it was wanted), and write in the handoff what was searched. The next chat does the same search before asking, whatever the opening line says.
 **Principle:** An instruction to ask is not proof that the answer is missing. Look for the thing by its purpose, not only by the word used today.
+
+### Observation 1678: A test stand-in that remembers more than the browser hid the fault
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** The Leave War's Approvals, the shorter wait after one decision (chat 666)
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** Writing the failing test, choosing the stand-in
+
+**Issue:** A fake animation kept its start time after cancel(); a real one forgets it at once. The fault was exactly that forgetting, so every test on the fake stayed green while the app let a stray press decide. A second one: a WebKit case pressed 5 ms too early was refused by another rule, so it passed with the thing it named taken out. Two blind readers saw that; the green run did not.
+**Suggested improvement:** Before trusting a stand-in, ask the real thing the same questions in a real browser at each point of its life (asked for, begun, cancelled, over) and copy the answers. For each refusal a test expects, take out the one rule it names and see it fail.
+**Principle:** A stand-in is a claim about the real thing; a refusal proves only that something refused.
+
+### Observation 1679: The second failed fix ended when the next designer had not seen the first two, and the checker wrote the failures down first
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** The Leave War's Approvals, the shorter wait after one decision (chat 666)
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** A fix that fails twice
+
+**Issue:** Two cures of one timing fault each fell to a rarer order of the same events. The third came from a fresh designer working alone; another fresh reader first wrote 18 ways a cure could fail, before seeing it, then judged against that list and found a second road to the fault that nobody had pressed, already closed by the design.
+**Suggested improvement:** After a second failure: one fresh designer with the evidence but not the earlier designs, and a checker whose list of failures is written before the design is opened. Accept only with each line of that list met by a test that was run, or named as left.
+**Principle:** A list of ways to fail written before the answer is seen judges the answer; one written after it defends it.
+
+### Observation 1680: A fact told from a note hours old
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** The Leave War's Approvals, the shorter wait after one decision (chat 666)
+**Skill:** verification-before-completion
+**Type:** internal
+**Phase/Area:** What is told to him
+
+**Issue:** He was told that another chat was waiting on this one. The note was five hours old; that chat had moved on. He had to ask "Why didn't u check? I have to ask u".
+**Suggested improvement:** Any sentence about what another chat, a branch, a run or the live app is doing now is checked in the same turn it is said, and never taken from a handoff or a running note.
+**Principle:** A note says what was true when it was written; a report says what is true now.
+
+### Observation 1681: A timed browser test met its first slow machine at the last check of the day
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** The Leave War's Approvals, the last checks before his look (chat 666)
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** Writing a browser test that presses at fixed times
+
+**Issue:** New browser tests pressed 0.5 s apart and were green on a fast PC for ten hours. The small checks at each save leave the browser tests out, so the first slow machine they met was the full check at the end, where two of four presses came while the page was still drawing. The project had a switch that slows the browser three times; at that speed 21 titles of the file were red at once.
+**Suggested improvement:** Run each new browser test once on a slowed page before its first save, and let each press wait for the state it needs, with the time between them noted beside the result.
+**Principle:** A test that presses by the clock tests the machine; slow it on purpose before another machine does.
+
+### Observation 1682: A stand-in for a phone copied the very fault it was meant to rule out
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** The Leave War's Approvals, the last checks before his look (chat 666)
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** Ruling a cause out
+
+**Issue:** A walker met a lost tap in a test browser and tried to rule that browser out by giving each click its own tap's number. The browser gives every tap the number 0, so the stand-in handed 0 to every click, the loss stayed, and the report said the numbers were not the cause. They were: with a different number for each tap nothing was lost.
+**Suggested improvement:** Before a try rules a cause out, print what it really changed (here the numbers themselves) and see that they differ.
+**Principle:** A try that changed nothing proves nothing: look at the changed value before believing the result.

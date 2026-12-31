@@ -63,7 +63,7 @@ import { bidsReader, inputById, inputHours, restoreAbsencesOf, warUnitOn, warNot
 import { askApprStep, lwPage } from '../leavewar/ui/lwnav'
 import { addedLeaveHours, barsWrite, isLeaveCode, isSickCode, notation, overlaps, recContribs, requestWin, warHolding, winsOf, type Contrib, type RequestRec, type Win } from '../leavewar/engine'
 import { dm, onMedical, typeLabel } from '../leavewar/inputgate'
-import { inputDates, warCodeOf, warCounts, type InputRead } from '../leavewar/absences'
+import { inputDates, inputWindow, warCodeOf, warCounts, type InputRead } from '../leavewar/absences'
 import { DATES, inputCoversDate, isSansAvail, namedOf } from '../engine/inputs'
 import { UNIT_ROW_PREFIXES, GRANT_PFX, HOME_PFX, UNIT_PFX, UNITPLACE_PFX, PLACE_PFX } from './units-model'
 import { noticeDay, noticeLeftBell, isAcctNotice, isPlanLine, isSqInpLine, NOTICES, type Notice } from './notices'
@@ -115,7 +115,8 @@ function schedDayOf(entry: UndoEntry): number | null {
 /* Keep the date and person together. A block may cover several men's inputs, and the first man's leave
    need not be the one with the earliest changed day (D670, D672). */
 type WarLanding = { date: string; person: string | null; requestIds?: string[] }
-function lwLandingOf(entry: UndoEntry, offWar = false): WarLanding | null {
+/** `dir` — which way the step goes: with it, the day a bid comes back to is asked for before one it leaves (D672) */
+function lwLandingOf(entry: UndoEntry, offWar = false, dir?: 'undo' | 'redo'): WarLanding | null {
   const dayOnly = entry.type?.startsWith('lw.holiday.') || entry.type?.startsWith('lw.event.')
   if (dayOnly) {
     try {
@@ -123,40 +124,59 @@ function lwLandingOf(entry: UndoEntry, offWar = false): WarLanding | null {
       if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) return { date, person: null }
     } catch { /* no note */ }
   }
-  const side = (value: unknown) => {
-    const row = value as InputRead | null
-    const dates = new Set(row && warCounts(row) ? inputDates(row) : [])
-    const person = dates.size ? namedOf(row)[0]?.p : null
-    return { dates, person: person == null || person === '' ? null : String(person) }
+  /* THE FIRST DAY THE STEP CHANGES, of waiting bids, OIL given and approved leave alike, whatever order it wrote them in (29 Dec
+     26: a two-day leave approved, undone and approved again was written last day first, and its Undo brought the 13th to the
+     names with the 12th behind them). `back` — the step puts something on that day: those come before days it only empties, so
+     what was moved is met where it returns to. What stands there both before and after is no part of it, OVER THE WHOLE STEP AND ONE MAN AT
+     A TIME, whichever record holds it: a leave cut in two gives its last part a record of its own, and sick leave gives one man of three his
+     own, their days unchanged (Redo landed on the first of them); while leave given another kind or half on the Inputs page keeps its record
+     and its days, and has changed on every one. The same day is the same man's, kind and hours. */
+  const days: (WarLanding & { back: boolean })[] = []
+  let first: WarLanding | null = null
+  const ofWar = (ch: Change) => ch.collection === 'inputs' && (!!entry.type?.startsWith('lw.') || entry.scope?.module === 'inputs')
+  const leaveDays = (which: 'before' | 'after') => {
+    const all = new Map<string, WarLanding>()
+    for (const ch of entry.forward.filter(ofWar)) {
+      const row = ch[which] as InputRead | null
+      if (!row || !warCounts(row)) continue
+      const men = namedOf(row).map(n => n.p), win = inputWindow(row)
+      for (const date of inputDates(row)) for (const p of men.length ? men : [null])
+        all.set(JSON.stringify([p, date, row.type, win]), { date, person: p == null || p === '' ? null : String(p) })
+    }
+    return all
   }
-  let changed: WarLanding | null = null, first: WarLanding | null = null
+  const puts = (ch: Change) => dir === 'undo' ? [ch.before, ch.after] : dir === 'redo' ? [ch.after, ch.before] : [null, null]
   for (const ch of entry.forward) {
+    const [to, from] = puts(ch)
     /* A war id may contain a colon. The last two parts are always the man and day. */
     if (ch.collection === 'lw.cell') {
       const p = ch.id.split(':')
-      if (p.length >= 3) return { date: p[p.length - 1], person: dayOnly ? null : p[p.length - 2] || null }
+      if (p.length >= 3) {
+        const had = new Set(requests(from).map(r => JSON.stringify(r)))
+        days.push({ date: p[p.length - 1]!, person: dayOnly ? null : p[p.length - 2] || null, back: requests(to).some(r => !had.has(JSON.stringify(r))) })
+        continue
+      }
     }
     if (ch.collection === 'lw.ledger') {
       const award = (ch.after ?? ch.before) as { date?: string; personId?: string } | null
-      if (award?.date && /^\d{4}-\d{2}-\d{2}$/.test(award.date)) return { date: award.date, person: award.personId || null }
-    }
-    if (ch.collection !== 'inputs' || !(entry.type?.startsWith('lw.') || entry.scope?.module === 'inputs')) continue
-    /* LEAVE APPROVED ON THE WAR IS AN INPUT (the one absence record — no `lw.cell` is left for it). With Balances left
-       up, Undo of an Auto-approval from another page came forward on Balances, the day undone never shown (walker C
-       of [LW-RETURN-KEEPS-SEARCH]'s re-walk, 11 Dec 26, D672). Ask for the earliest day covered on just one side of
-       the step: a day cut from the end of a long leave otherwise lands at its start, the day put back out of view
-       (the fix's fresh Opus read, chat 358, D670). With only words changed (the drag window's remarks, `lw.reqmeta`)
-       there is no such day. On the war nothing moves (that fix's own read, F1 — the grid had jumped to the leave's
-       start). From another page its first day still brings the grid forward (D672). */
-    const before = side(ch.before), after = side(ch.after)
-    for (const [own, other] of [[before, after], [after, before]]) {
-      for (const date of own.dates) {
-        if (!other.dates.has(date) && (!changed || date < changed.date)) changed = { date, person: own.person }
-        if (offWar && (!first || date < first.date)) first = { date, person: own.person }
-      }
+      if (award?.date && /^\d{4}-\d{2}-\d{2}$/.test(award.date)) days.push({ date: award.date, person: award.personId || null, back: !!to })
     }
   }
-  return changed ?? first
+  /* LEAVE APPROVED ON THE WAR IS AN INPUT (the one absence record — no `lw.cell` is left for it). With Balances left
+     up, Undo of an Auto-approval from another page came forward on Balances, the day undone never shown (walker C
+     of [LW-RETURN-KEEPS-SEARCH]'s re-walk, 11 Dec 26, D672). Ask for the earliest day covered on just one side of
+     the step: a day cut from the end of a long leave otherwise lands at its start, the day put back out of view
+     (the fix's fresh Opus read, chat 358, D670). With only words changed (the drag window's remarks, `lw.reqmeta`)
+     there is no such day. On the war nothing moves (that fix's own read, F1 — the grid had jumped to the leave's
+     start). From another page its first day still brings the grid forward (D672). */
+  const stood = leaveDays('before'), stands = leaveDays('after')
+  for (const [own, other, back] of [[stood, stands, dir === 'undo'], [stands, stood, dir === 'redo']] as const) for (const [key, at] of own) {
+    if (!other.has(key)) days.push({ ...at, back })
+    if (offWar && (!first || at.date < first.date)) first = at
+  }
+  if (!days.length) return first
+  const { date, person } = days.reduce((a, b) => (b.back !== a.back ? b.back : b.date < a.date) ? b : a)
+  return { date, person }
 }
 
 // D4093. Keep the person's id for the timeline's own-change check.
@@ -362,7 +382,7 @@ function warDestination(entry: UndoEntry, land: Landing | null, from: string, di
   }
   const page = from === 'leavewar' ? lwPage() : null
   if (page === 'balances') return null
-  const landing = page === 'approvals' ? requestLanding(entry, dir) : lwLandingOf(entry, from !== 'leavewar')
+  const landing = page === 'approvals' ? requestLanding(entry, dir) : lwLandingOf(entry, from !== 'leavewar', dir)
   if (page === 'approvals' && !landing) return null
   // A shared weekday rule has no single day on the grid (D670).
   const date = landing?.date ?? flyDateOf(entry, land.primary !== 'leavewar')

@@ -310,6 +310,14 @@ describe('the rules already made for that weekday', () => {
     act(() => { globalUndo() })
     expect(rules().length).toBe(1); expect(t(`every-remove-${id}`).getAttribute('aria-label')).toBe('Remove: No fly from Thu 5 Nov 2026')
   })
+  /* his D4890 (31 Dec 26): a finger's double tap on Remove. The rest of its cases, on a clock of the test's: leavewar/justopened.test.tsx */
+  it('Remove tapped twice by a finger takes the rule away and changes nothing else: one step, the form open, the date come under the finger as it was', () => {
+    act(() => { setFlyRule({ wd: 3, cls: 'nf', from: '2026-11-05' }) }); openEvery(3); const before = steps()
+    const tap = (el: Element, pointerId: number) => { for (const type of ['pointerdown', 'pointerup', 'click']) act(() => { el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, isPrimary: true, button: 0, clientX: 340, clientY: 600, pointerId, pointerType: 'touch', detail: type === 'click' ? 1 : 0 })) }) }
+    tap(t(`every-remove-${rules()[0].id}`), 11); expect(rules()).toEqual([]); tap(t('days-n-2026-11-05'), 12)
+    expect([steps() - before, !!q('win-every'), pressed('days-d-2026-11-05')]).toEqual([1, true, 'true'])
+    act(() => { globalUndo() }); expect(rules().length).toBe(1)
+  })
   it('saving again for the same weekday and the same start replaces that rule — never two for one start', () => {
     act(() => { setFlyRule({ wd: 3, cls: 'nf', from: '2026-11-05' }) })
     openEvery(3)

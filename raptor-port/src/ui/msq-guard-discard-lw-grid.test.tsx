@@ -180,7 +180,7 @@ describe('G1-6a (1) — "Selected days", a click on another day (the second chec
         expect(tid('sel-blocked')?.textContent).toContain(grid ? 'Tap the day again' : 'Tap Open for bidding again')
         expect(tid('sel-remarks')).toHaveProperty('value', 'Family trip')
         expect(attempts).toBe(1)
-        clock.mockReturnValue(600)
+        clock.mockReturnValue(5000)
         await go()
         expect([closed, opened, !!tid('open-dates')]).toEqual([1, grid ? ['ranger-16'] : [], !grid])
         expect(attempts).toBe(1)
@@ -216,7 +216,7 @@ describe('G1-6a (1) — "Selected days", a click on another day (the second chec
         await click(tid('discard-go'), 'Discard')
         expect([closed, attempts]).toEqual([0, 1])
         expect(tid('sel-blocked')?.textContent).toContain('again to close without saving it.')
-        clock.mockReturnValue(600)
+        clock.mockReturnValue(5000)
         await go()
         if (answer !== 'Discard') {
           if (answer === 'Keep editing') await click(tid('discard-stay'), 'Keep editing')
@@ -231,7 +231,7 @@ describe('G1-6a (1) — "Selected days", a click on another day (the second chec
           expect([card(), closed, attempts], 'the card gone, the window as it was').toEqual([null, 0, 1])
           expect(tid('sel-remarks')).toHaveProperty('value', 'Family trip')
           expect(tid('sel-blocked')?.textContent).toContain('again to close without saving it.')
-          clock.mockReturnValue(1200)
+          clock.mockReturnValue(10000)
           await go()
         }
         await click(tid('discard-go'), 'Discard')

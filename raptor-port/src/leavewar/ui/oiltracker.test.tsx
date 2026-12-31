@@ -6,6 +6,7 @@ import { balanceOf } from '../engine'
 import { awardsOnDay, getState, grantTo, ingestDutyCredit, setDayAward, initStore, leaveFiguresOf, setCell, setDayEvent, setOilPolicy, setRole, setViewer } from '../state/store'
 import { setMemberTodayForTests } from '../engine'
 import { memoryBackend } from '../state/storage'
+import { hasStood } from '../testkit'
 import { Matrix } from './Matrix'
 import { askLw } from './lwnav'
 import { GEAR_INNER } from '../../ui/glyphs'
@@ -445,6 +446,8 @@ describe('crediting OIL (admin)', () => {
     it('a finger that holds arms the drag; a quick flick scrolls instead', async () => {
       setRole('admin')
       openTracker()
+      /* (a window just opened ignores a finger for half a second — his D4790, 29 Dec 26; ui/opened.ts) */
+      await hasStood()
       const rows = [...screen.getByTestId('oil-list').querySelectorAll('[data-oilrow]')] as HTMLElement[]
       document.elementFromPoint = () => rows[2]!
       const name = screen.getByTestId(`oil-name-${rows[0]!.getAttribute('data-oilrow')}`)

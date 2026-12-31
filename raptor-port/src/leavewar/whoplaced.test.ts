@@ -18,9 +18,9 @@ import { ELOG, elogClear } from '../engine/editlog'
 import { initStore as raptorInitStore, notify as raptorNotify, resetSession, writeInputs, writeInputsBatch } from '../state/store'
 import { accountsLoad, signIn, sessionFor } from '../state/accounts'
 import { deletePerson } from '../state/person-delete'
-import { installGlobalUndo } from '../state/undo-wire'
+import { _lwLandingOf, installGlobalUndo } from '../state/undo-wire'
 import { globalUndo, globalRedo } from '../undo'
-import { _resetTimeline } from '../undo/timeline'
+import { _resetTimeline, _timelineEntries } from '../undo/timeline'
 import { commitInput, commitNewInput, commitInputEdit, draftOf, setInpField, medKeptSegments, mintMedSegments, ordISO } from '../ui/inputedit'
 import { closeDates, clearCells, getState, initStore as lwInitStore, lwHistInit, moveCells, setBidStates, setCell, setPeople } from './state/store'
 import { memoryBackend } from './state/storage'
@@ -278,6 +278,8 @@ describe('the Leave War (§3.8 rows 5, 6 and 7)', () => {
     expect({ by: theirs.by, at: theirs.at }).toEqual({ by: 'stiff', at: t1 })
     expect(entries(theirs)).toEqual([{ p: 'ammo', by: 'stiff', at: t1 }, { p: 'bane', by: 'stiff', at: t1 }])
     expect(stamps(one('rocky', 'ATT C'))).toEqual(placed('rocky', t2))
+    /* …and its Undo and Redo bring the grid to the sick day, the one day that changed, never to the start of leave that stands (D670, D672) */
+    for (const dir of ['undo', 'redo'] as const) expect(_lwLandingOf(_timelineEntries().at(-1)!, false, dir), dir).toEqual({ date: '2026-02-12', person: 'rocky' })
     /* one Undo of the medical puts the one shared leave back as it was filed */
     T(15); expect(globalUndo().ok).toBe(true)
     expect(mine('rocky', 'ATT C')).toHaveLength(0)

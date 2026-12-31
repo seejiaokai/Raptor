@@ -170,6 +170,25 @@
 /* why Save did not save stands first where they do not all fit (`data-tight`, HolidaysPanel.tsx), and always on a phone held sideways (a finger, never a computer's window made low); else the published day does */
 .holwin .hol-room[data-tight] > .every-err{order:-1}
 @media (max-height:500px) and (pointer:coarse){.holwin .hol-room > .every-err{order:-1}}
+/* "↓ 2 more" (HolidaysPanel.tsx, `MoreSaid`; his D4832): the bell's small grey words under a hairline, stuck to the foot of the messages' own box and as tall as what it covers; its margin (set
+   with its height) gives back what it takes, the gap too, so the messages scroll as far as without it. Where one line alone fits it stands beside that line, and the words keep clear of it.
+   The keys bring the wait's button clear of the mark: that is the end of the messages, where the mark goes */
+.holwin .hol-room{scroll-padding-bottom:18px}
+.holwin .hol-room > .hol-more{position:sticky;bottom:0;display:flex;align-items:flex-end;background:var(--panel)}
+.hol-more > span{flex:1;height:18px;box-sizing:border-box;border-top:1px solid var(--edge);font-size:12px;line-height:16px;color:var(--ink-3);white-space:nowrap}
+.holwin .hol-room[data-low]{padding-right:64px}
+.holwin .hol-room[data-low] > .hol-more{margin-right:-64px}
+.hol-room[data-low] .hol-more > span{position:absolute;right:2px;border-top:0}
+/* there the box is lower than the wait's button: without this at the end of the messages the button's words were cut in half. The button takes the whole width, the mark being gone
+   whenever it shows (HolidaysPanel.tsx, `markOf`): in the mark's room "Add a leave period for 1 Apr – 31 Dec…" went to two lines, the first cut. The words above it alone keep clear */
+.holwin .hol-room[data-low] > .hol-wait{padding-bottom:0;margin-right:-64px}
+.hol-room[data-low] .hol-waiting{margin-right:64px}
+/* at the end of the messages the button's words stand whole, all lines of them: where the box is too low for them and the button's foot, so much of the foot (`--cut`, measured by
+   HolidaysPanel.tsx) is left out of what scrolls. Two lines of words, on a narrow phone at the form's lowest, stood with the first one cut (31 Dec 26). `clip`, never `hidden`: a
+   hidden box can itself be scrolled, and the keys reaching the button scrolled the amber box by what was cut, the first line out of sight again (measured the same day). `hidden`
+   stands first for a browser that knows no `clip` (an iPhone before iOS 16, and the 320-wide one is such a phone): a finger scrolls nothing there */
+.holwin .hol-room[data-cut] > .hol-wait{overflow:hidden;overflow:clip}
+.hol-room[data-cut] .hol-wait .abtn{display:block;margin-bottom:calc(0px - var(--cut))}
 /* a holiday that waits for a leave period: what is kept, and the way to make the period */
 .hol-wait{padding:9px 11px;border:1px solid rgba(229,168,59,.45);border-radius:10px;background:rgba(229,168,59,.08)}
 .hol-waiting{margin:0 0 8px;font-size:12.5px;line-height:1.4;color:var(--ink)}

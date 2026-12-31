@@ -14,7 +14,7 @@
    The phone project only (an iPhone by touch), as the built guard's; Open for bidding is also driven at a tablet's width
    by touch, the one place its window leaves the grid under its ✕. */
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { afterTheMoment, busyAfterItGoes, busyAtThePress, busyBeforeTheClick, elevenCounters, fingerDoubleTap, lwRole, openLeaveWar, openManning, raptorRole, secondClickHeard, secondHeardFirst, secondTapMet, tapTrace, type SecondTap } from './app'
+import { afterItCame, afterTheMoment, busyAfterItGoes, busyAtThePress, busyBeforeTheClick, elevenCounters, fingerDoubleTap, fingerTap, lwRole, openLeaveWar, openManning, raptorRole, secondClickHeard, secondHeardFirst, secondTapMet, tapTrace, untickApprove, type SecondTap } from './app'
 
 const T = (id: string) => `[data-testid="${id}"]`
 const isPhone = () => test.info().project.name === 'lw-phone'
@@ -106,8 +106,9 @@ async function pickBlock(page: Page, a: Locator, b: Locator) {
   await cdp.detach()
 }
 
+const MOUSE = '@mouse'
 test.beforeEach(async ({ page }) => {
-  test.skip(!isPhone(), 'a finger\'s double tap: the phone project; a mouse\'s double click is held by doubletap-more.test.tsx')
+  test.skip(isPhone() === test.info().tags.includes(MOUSE), 'a finger\'s double tap: the phone project; a mouse\'s double click is held by doubletap-more.test.tsx, but for those tagged')
   await openLeaveWar(page)
   await lwRole(page, 'admin')
   await raptorRole(page, 'admin')
@@ -220,7 +221,7 @@ test.describe('the move banners', () => {
   const LEAVE = 'cell-bruise-2026-01-08'   // the seed's approved LL — the leavewar spec's own move
   const pickUp = async (page: Page) => {
     await page.locator(T(LEAVE)).tap()
-    await page.locator(T('decide-shift')).tap()
+    await fingerTap(page.locator(T('decide-shift')))
     await expect(page.locator(T('move-banner'))).toBeVisible()
     /* past the move's own guard on the spot Move was pressed (D262, 400 ms) AND the closing window's (600 ms), so neither
        can stand in for the banner's own bit (Astra's read of 15 Nov 26) */
@@ -244,8 +245,8 @@ test.describe('the move banners', () => {
   const pickEvent = async (page: Page) => {
     await page.locator(T('event-0-2026-01-01')).scrollIntoViewIfNeeded()
     await page.locator('td.ev.has').first().tap()
-    await page.locator(T('event-peek-edit')).tap()
-    await page.locator(T('event-move')).tap()
+    await fingerTap(page.locator(T('event-peek-edit')))
+    await fingerTap(page.locator(T('event-move')))
     await expect(page.locator(T('event-move-banner'))).toBeVisible()
     await page.waitForTimeout(650)          // past the event box's closing guard too (600 ms), as the record's banner
   }
@@ -292,10 +293,10 @@ test.describe('New period', () => {
     for (let i = 0; i < 72; i++) {
       const at = await page.locator(T('war')).getAttribute('data-month')
       if (at === '2028-07') break
-      await page.locator(T(at! < '2028-07' ? 'war-next' : 'war-prev')).tap()
+      await fingerTap(page.locator(T(at! < '2028-07' ? 'war-next' : 'war-prev')))
     }
-    await page.locator(T('war-day-2028-07-01')).tap()
-    await page.locator(T('war-day-2028-07-31')).tap()
+    await fingerTap(page.locator(T('war-day-2028-07-01')))
+    await fingerTap(page.locator(T('war-day-2028-07-31')))
     await expect(page.locator(T('war-create'))).toBeEnabled()
     /* the grid under Create changes with the period it makes: the day there is read after the first tap */
     const r = await doubleTap(page, T('war-create'), 'eaten')
@@ -432,6 +433,7 @@ test('after the day panel\'s ✕ a quick tap on another day opens it, and the pl
   const x = await centre(page, T('win-lwday-x'))
   const far = { x: x.x - 150, y: x.y }
   expect(await behind(page, far.x, far.y), 'a day stands there too').toMatch(OPENS)
+  await afterItCame(page.locator(T('win-lwday-x')))
   await page.touchscreen.tap(x.x, x.y)
   await page.waitForTimeout(80)
   await page.touchscreen.tap(far.x, far.y)
@@ -473,6 +475,7 @@ test('at a tablet\'s size, Escape from the number pad after a finger pressed a d
 test('the slim "Back to Approvals" bar\'s ✕, double-tapped: nothing opens behind it', async ({ page }) => {
   await page.locator(T('lw-tab-approvals')).tap()
   await expect(page.locator(T('approvals-page'))).toBeVisible()
+  await page.waitForTimeout(700)   /* (Approvals just opened: its lines decide once they have stood their split second, D4796, D4036; leavewar/ui/apprmotion.ts) */
   await page.locator(`${T('approvals-page')} ${T('appr-dates')}`).first().tap()
   await expect(page.locator(T('appr-slim'))).toBeVisible()
   await page.waitForTimeout(650)          // past the Approvals page's own going, so only the bar's bit is tested
@@ -484,8 +487,476 @@ test('the slim "Back to Approvals" bar\'s ✕, double-tapped: nothing opens behi
 test('the Calendar window\'s ✕ (⚙ → Calendar…), double-tapped with the page scrolled: nothing opens behind it', async ({ page }) => {
   await page.locator(T('settings-open')).first().tap()
   await expect(page.locator(T('settings-sheet'))).toBeVisible()
-  await page.locator(T('settings-days')).tap()
+  await fingerTap(page.locator(T('settings-days')))
   await expect(page.locator(T('win-days'))).toBeVisible()
   await page.waitForTimeout(650)          // past the Settings window's own going
   await guarded(page, T('win-days-x'), 'the Calendar window\'s ✕', 'grid')
+})
+
+/* …and with the page at its top it is ⚙ itself that stands under that ✕ (his D4791: the second tap does nothing and never opens Settings; the unit tests:
+   src/leavewar/justopened.test.tsx). Tapped there once the moment is over, ⚙ is his */
+test('the Calendar window\'s ✕ double-tapped with ⚙ under it: Settings does not open; ⚙ tapped there after the moment does open it (D4791)', async ({ page }) => {
+  await page.locator(T('settings-open')).first().tap()
+  await expect(page.locator(T('settings-sheet'))).toBeVisible()
+  await fingerTap(page.locator(T('settings-days')))
+  await expect(page.locator(T('win-days'))).toBeVisible()
+  await page.waitForTimeout(650)          // past the Settings window's own going
+  const x = await centre(page, T('win-days-x'))
+  expect(await page.evaluate(p => document.elementsFromPoint(p.x, p.y).some(e => e.closest('.lw-gear')), x), 'the premise: ⚙ stands under the ✕').toBe(true)
+  const r = await doubleTap(page, T('win-days-x'))
+  const heard = (await tapTrace(page)).heard
+  expect([heard.filter(h => h.what === 'pointerdown').length, heard.filter(h => h.what === 'click').length], 'both taps heard, each with its click').toEqual([2, 2])
+  expect(r.opened, 'the Calendar gone, and nothing opened').toEqual([])
+  await afterTheMoment(page)
+  await page.touchscreen.tap(r.at.x, r.at.y)
+  await expect(page.locator(T('settings-sheet')), 'a tap of his own on ⚙').toBeVisible()
+})
+
+/* THE SECOND PRESS TAKES NOTHING EITHER, not only its click (a reader's find, 30 Dec 26; his D4791: "the second tap does nothing"). A browser's own mouse press,
+   just before that click, gives a box the keys: the Calendar opened from ⚙ over Balances, its ✕ over a figure's box, tapped twice, and the caret stood in the box, on a
+   phone with the keyboard up and the page moved. jsdom moves no focus by itself, so only a browser can see it */
+test.describe('the Calendar window\'s ✕, the second press begun where it stood (D4791)', () => {
+  const calendarOver = async (page: Page, tab: 'balances' | 'grid') => {
+    if (tab === 'balances') { await page.locator(T('lw-tab-balances')).tap(); await expect(page.locator(T('bal-scroll'))).toBeVisible() }
+    await page.locator(T('settings-open')).first().tap()
+    await expect(page.locator(T('settings-sheet'))).toBeVisible()
+    await fingerTap(page.locator(T('settings-days')))
+    await expect(page.locator(T('win-days'))).toBeVisible()
+    await page.waitForTimeout(650)          // past the Settings window's own going
+    return page.context().newCDPSession(page)
+  }
+  type Cdp = Awaited<ReturnType<typeof calendarOver>>
+  const touch = (cdp: Cdp, type: 'touchStart' | 'touchMove' | 'touchEnd', x = 0, y = 0) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] })
+  /* the window moved down by its title, as a finger moves it: where its ✕ then stands */
+  const movedDown = async (page: Page, cdp: Cdp) => {
+    const x = await centre(page, T('win-days-x'))
+    await touch(cdp, 'touchStart', x.x - 150, x.y)
+    for (let i = 1; i <= 10; i++) { await touch(cdp, 'touchMove', x.x - 150, x.y + i * 25); await page.waitForTimeout(16) }
+    await touch(cdp, 'touchEnd')
+    await page.waitForTimeout(200)
+    return centre(page, T('win-days-x'))
+  }
+  /* …and the list under it brought to where a figure's box stands under that ✕ */
+  const boxUnder = async (page: Page, cdp: Cdp) => {
+    const p = await movedDown(page, cdp)
+    await page.evaluate(p => {
+      const list = document.querySelector<HTMLElement>('[data-testid="bal-scroll"]')!
+      for (let i = 0; i < 2; i++) {
+        const b = [...list.querySelectorAll<HTMLElement>('input[data-testid^="bal-CCL-"]')].map(e => e.getBoundingClientRect()).find(r => r.top + r.height / 2 >= p.y)!
+        list.scrollLeft += b.left + b.width / 2 - p.x; list.scrollTop += b.top + b.height / 2 - p.y
+      }
+    }, p)
+    await page.waitForTimeout(400)
+    const box = await page.evaluate(p => document.elementsFromPoint(p.x, p.y).find(e => e instanceof HTMLInputElement)?.getAttribute('data-testid') ?? 'none', p)
+    expect(box, 'the premise: a figure\'s box under the ✕').toMatch(/^bal-CCL-/)
+    /* every box that takes the keys from here on, by name */
+    await page.evaluate(() => { const w = window as any; w.__keys = []; document.addEventListener('focusin', e => { if (e.target instanceof HTMLInputElement) w.__keys.push(e.target.dataset.testid ?? e.target.id) }) })
+    return { p, box }
+  }
+  const keys = (page: Page) => page.evaluate(() => ({ took: (window as any).__keys as string[], now: document.activeElement?.getAttribute('data-testid') ?? document.activeElement?.tagName }))
+
+  test('over a figure\'s box on Balances, double-tapped: the box takes no keys; tapped there after the moment it does', async ({ page }) => {
+    const cdp = await calendarOver(page, 'balances'), { p, box } = await boxUnder(page, cdp)
+    await fingerDoubleTap(page, p, T('win-days-x'))
+    await page.waitForTimeout(500)
+    const heard = (await tapTrace(page)).heard
+    expect(heard.filter(h => h.what === 'pointerdown').length, 'both taps heard').toBe(2)
+    await expect(page.locator(T('win-days'))).toHaveCount(0)
+    const got = await keys(page)
+    expect([got.took, got.now === box], 'boxes that took the keys').toEqual([[], false])
+    await afterTheMoment(page)
+    await page.touchscreen.tap(p.x, p.y)
+    await expect.poll(async () => (await keys(page)).now, { message: 'a tap of his own there' }).toBe(box)
+  })
+
+  test('…the same where the page is busy and hears the second finger land before the first tap\'s click', async ({ page }) => {
+    const cdp = await calendarOver(page, 'balances'), { p, box } = await boxUnder(page, cdp)
+    await afterItCame(page.locator(T('win-days-x')))
+    await busyAtThePress(page, 380)
+    await fingerDoubleTap(page, p, T('win-days-x'))
+    await page.waitForTimeout(700)
+    secondHeardFirst(await tapTrace(page), 'the Calendar\'s ✕')
+    await expect(page.locator(T('win-days'))).toHaveCount(0)
+    const got = await keys(page)
+    expect([got.took, got.now === box], 'boxes that took the keys').toEqual([[], false])
+  })
+
+  test('a swipe begun there at once still scrolls the list, and presses nothing', async ({ page }) => {
+    const cdp = await calendarOver(page, 'balances'), { p } = await boxUnder(page, cdp)
+    const top = () => page.evaluate(() => document.querySelector('[data-testid="bal-scroll"]')!.scrollTop)
+    const was = await top()
+    await afterItCame(page.locator(T('win-days-x')))
+    await touch(cdp, 'touchStart', p.x, p.y); await touch(cdp, 'touchEnd')
+    await expect(page.locator(T('win-days'))).toHaveCount(0)
+    await touch(cdp, 'touchStart', p.x, p.y)
+    for (let i = 1; i <= 8; i++) { await touch(cdp, 'touchMove', p.x, p.y - i * 15); await page.waitForTimeout(16) }
+    await touch(cdp, 'touchEnd')
+    await expect.poll(top, { message: 'the list went with the finger' }).toBeGreaterThan(was + 40)
+    expect((await keys(page)).took).toEqual([])
+  })
+
+  /* held there past the grid's own 0.18 s and drawn along: a pick of days would begin (select.ts) */
+  test('over a day of the grid, the second press held and drawn along picks no days; the same press after the moment does', async ({ page }) => {
+    const cdp = await calendarOver(page, 'grid')
+    const p = await movedDown(page, cdp)
+    /* (days a finger's width above and below it too: the page may settle by a little as the window goes) */
+    const days = async () => (await Promise.all([-60, -30, 0, 30, 60].map(dy => behind(page, p.x, p.y + dy)))).every(b => /^cell-/.test(b ?? ''))
+    for (let i = 0; i < 60 && !await days(); i++) { await page.evaluate(() => window.scrollBy(0, 19)); await page.waitForTimeout(40) }
+    expect(await days(), 'the premise: days under the ✕').toBe(true)
+    await page.evaluate(() => window.addEventListener('pointerdown', e => { (window as any).__pressed = (e.target as Element).closest('[data-testid]')?.getAttribute('data-testid') ?? '' }, true))
+    await afterItCame(page.locator(T('win-days-x')))
+    const drag = async () => {
+      await touch(cdp, 'touchStart', p.x, p.y); await page.waitForTimeout(260)
+      for (let i = 1; i <= 6; i++) { await touch(cdp, 'touchMove', p.x - i * 15, p.y); await page.waitForTimeout(20) }
+      const picking = await page.evaluate(() => document.querySelectorAll('#page-leavewar .selecting, #page-leavewar .selcell').length > 0)
+      await touch(cdp, 'touchEnd'); await page.waitForTimeout(500)
+      expect(await page.evaluate(() => (window as any).__pressed), 'the premise: it went down on a day').toMatch(/^cell-/)
+      return [picking ? 'days being picked' : 'no pick', ...await openNow(page)]
+    }
+    await touch(cdp, 'touchStart', p.x, p.y); await touch(cdp, 'touchEnd')
+    await expect(page.locator(T('win-days'))).toHaveCount(0)
+    expect(await drag(), 'the second press').toEqual(['no pick'])
+    await page.waitForTimeout(700)
+    expect(await drag(), 'the same press, the moment over').toEqual(['days being picked', 'select-sheet'])
+  })
+})
+
+/* APPROVALS AND THE CALENDAR, WHAT A SECOND TAP DECIDED OR SAVED (chat 666's walk, 30 Dec 26, every time on this build and the live one; the unit tests:
+   src/leavewar/justopened.test.tsx and latetap-comes.test.tsx). Each reached by pressing, and what is kept read again after the app is opened afresh. */
+test.describe('what is kept after a second quick tap', () => {
+  const NO = '[data-testid="approvals-page"] .appr-no'
+  /* (Approvals just opened: its lines decide once they have stood their split second, D4796, D4036; leavewar/ui/apprmotion.ts) */
+  const approvals = async (page: Page) => { await page.locator(T('lw-tab-approvals')).first().tap(); await expect(page.locator(T('approvals-page'))).toBeVisible(); await page.waitForTimeout(700) }
+  const lines = (page: Page) => page.locator(`${T('approvals-page')} .appr-line`).evaluateAll(all => all.map(l => l.getAttribute('data-testid') + ' ' + (l.querySelector('[data-testid="appr-dates"]')?.textContent ?? '')))
+  /* the app opened afresh, what was kept read from the store it was saved to */
+  const again = async (page: Page) => {
+    await page.waitForTimeout(700); await page.reload(); await openLeaveWar(page); await lwRole(page, 'admin'); await raptorRole(page, 'admin')
+  }
+  const at = (page: Page, p: { x: number; y: number }, sel: string) => page.evaluate(({ p, sel }) => !!document.elementFromPoint(p.x, p.y)?.closest(sel), { p, sel })
+
+  for (const gap of [150, 300]) test(`MY LEAVE closed over Approvals, its ✕ tapped twice ${gap} ms apart with a line's Refuse under it: no leave is refused (D4036)`, async ({ page }) => {
+    await page.evaluate(() => (window as any).lwSetViewer('bane'))
+    await approvals(page)
+    const was = await lines(page); expect(was.length).toBeGreaterThan(3)
+    await page.locator(T('my-leave')).tap()
+    await expect(page.locator(T('person-window'))).toBeVisible()
+    /* the page scrolled behind the window until a Refuse stands under its ✕ */
+    const x = await centre(page, T('pw-close'))
+    const under = () => page.evaluate(({ x, y }) => document.elementsFromPoint(x, y).some(e => e.closest('.appr-no')), x)
+    for (let i = 0; i < 80 && !await under(); i++) { await page.evaluate(() => window.scrollBy(0, 13)); await page.waitForTimeout(30) }
+    /* (brought there by the test's own scroll, which is the page's and not his: the lines first stand, or their own rule stops the second tap before what is asked here; apprmotion.ts) */
+    await page.waitForTimeout(700)
+    expect(await under(), 'the premise: a Refuse under the ✕').toBe(true)
+    await fingerDoubleTap(page, x, T('person-window'), gap)
+    await page.waitForTimeout(500)
+    expect((await tapTrace(page)).heard.filter(h => h.what === 'pointerdown').length, 'both taps heard').toBe(2)
+    await expect(page.locator(T('person-window'))).toHaveCount(0)
+    expect(await at(page, x, NO), 'the Refuse stands under the finger now').toBe(true)
+    expect(await lines(page), 'nothing decided').toEqual(was)
+    await afterTheMoment(page)
+    await page.touchscreen.tap(x.x, x.y)
+    await expect.poll(async () => (await lines(page)).length, { message: 'a later tap there is his own' }).toBe(was.length - 1)
+    const left = await lines(page)
+    await again(page); await approvals(page)
+    expect(await lines(page), 'kept: that one alone').toEqual(left)
+  })
+
+  for (const gap of [150, 300]) test(`"+n in the other period ›", then ${gap} ms later a tap where an Approve now stands: no leave of that period is approved (D4036)`, async ({ page }) => {
+    await approvals(page)
+    const link = page.locator(T('appr-elsewhere')).first(), period = page.locator(T('war-picker'))
+    const here = await period.inputValue()
+    /* where the other period's second Approve stands is learnt by going there and back, slowly */
+    await link.tap(); await expect(period).not.toHaveValue(here); await page.waitForTimeout(900)
+    const there = await period.inputValue(), was = await lines(page)
+    const p = await centre(page, `${T('approvals-page')} .appr-ok`)
+    await link.tap(); await expect(period).toHaveValue(here); await page.waitForTimeout(900)
+    const l = await centre(page, T('appr-elsewhere')), cdp = await page.context().newCDPSession(page)
+    expect(Math.hypot(l.x - p.x, l.y - p.y), 'elsewhere on the screen').toBeGreaterThan(60)
+    const touch = async (q: { x: number; y: number }) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [q] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) }
+    await touch(l); await page.waitForTimeout(gap); await touch(p)
+    await page.waitForTimeout(500)
+    await expect(period).toHaveValue(there)
+    expect(await at(page, p, '.appr-ok'), 'an Approve stands under the finger').toBe(true)
+    expect(await lines(page), 'nothing decided').toEqual(was)
+    await page.waitForTimeout(400); await touch(p)
+    await expect.poll(async () => (await lines(page)).length, { message: 'a later tap there is his own' }).toBe(was.length - 1)
+    const left = await lines(page)
+    await again(page); await approvals(page); await page.locator(T('appr-elsewhere')).first().tap(); await expect(period).toHaveValue(there)
+    expect(await lines(page), 'kept: that one alone').toEqual(left)
+  })
+
+  /* THE LIST OF ANOTHER CHOICE OF DATES (his D4798): he taps Feb, then quickly where Static's Approve was, and a leave of February was approved. (By a mouse, by the keys, New, and what stays
+     his at once: leavewar/latetap-comes.test.tsx) */
+  for (const [chip, from] of [['appr-m-2026-02', 'appr-all'], ['appr-all', 'appr-m-2026-02']] as const) for (const gap of [150, 300]) test(`"${chip === 'appr-all' ? 'All' : 'Feb'}" picked on Approvals, then ${gap} ms later a tap where an Approve of that list now stands: no leave is approved (D4798)`, async ({ page }) => {
+    await approvals(page)
+    const on = (id: string) => expect(page.locator(T(id))).toHaveAttribute('aria-pressed', 'true')
+    /* where that list's lines stand is learnt by picking it slowly */
+    await page.locator(T(chip)).tap(); await on(chip); await page.waitForTimeout(900)
+    const was = await lines(page), p = await centre(page, `${T('approvals-page')} .appr-ok`), c = await centre(page, T(chip)); expect(was.length).toBeGreaterThan(0)
+    await page.locator(T(from)).tap(); await on(from); await page.waitForTimeout(900)
+    expect(Math.hypot(c.x - p.x, c.y - p.y), 'elsewhere on the screen').toBeGreaterThan(60)
+    const cdp = await page.context().newCDPSession(page)
+    const touch = async (q: { x: number; y: number }) => { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [q] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }) }
+    await touch(c); await page.waitForTimeout(gap); await touch(p)
+    await page.waitForTimeout(500)
+    await on(chip); expect(await at(page, p, '.appr-ok'), 'an Approve stands under the finger').toBe(true)
+    expect(await lines(page), 'nothing decided').toEqual(was)
+    await page.waitForTimeout(400); await touch(p)
+    await expect.poll(async () => (await lines(page)).length, { message: 'a later tap there is his own' }).toBe(was.length - 1)
+    const left = await lines(page)
+    await again(page); await approvals(page); await page.locator(T(chip)).tap(); await on(chip)
+    expect(await lines(page), 'kept: that one alone').toEqual(left)
+  })
+
+  /* THE WHOLE OF THAT SPOT (his D4795: "a tap at that same spot is ignored", over Approvals, "for every window he closes there") */
+  for (const gap of [150, 300]) test(`MY LEAVE dragged up over Approvals, its ✕ tapped twice ${gap} ms apart with ⚙ under it: Settings does not open (D4795)`, async ({ page }) => {
+    await page.evaluate(() => (window as any).lwSetViewer('bane'))
+    await approvals(page); await page.evaluate(() => window.scrollTo(0, 0))
+    await page.locator(T('my-leave')).tap()
+    const win = page.locator(T('person-window')), gear = await centre(page, T('settings-open'))
+    await expect(win).toBeVisible()
+    /* by its title, as he moves it, till its ✕ lies on ⚙ */
+    const x0 = await centre(page, T('pw-close')), hd = (await win.locator('.bidsheet-hd').boundingBox())!, h = { x: hd.x + 30, y: x0.y }
+    await page.mouse.move(h.x, h.y); await page.mouse.down(); await page.mouse.move(h.x + gear.x - x0.x, h.y + gear.y - x0.y, { steps: 6 }); await page.mouse.up()
+    const x = await centre(page, T('pw-close'))
+    expect(await page.evaluate(({ x, y }) => document.elementsFromPoint(x, y).some(e => e.closest('[data-testid="settings-open"]')), x), 'the premise: ⚙ under the ✕').toBe(true)
+    await fingerDoubleTap(page, x, T('person-window'), gap)
+    await page.waitForTimeout(600)
+    expect((await tapTrace(page)).heard.filter(h => h.what === 'pointerdown').length, 'both taps heard').toBe(2)
+    await expect(win).toHaveCount(0)
+    expect(await at(page, x, T('settings-open')), '⚙ stands under the finger now').toBe(true)
+    expect(await openNow(page), 'nothing opened').toEqual([])
+    await afterTheMoment(page)
+    await page.touchscreen.tap(x.x, x.y)
+    await expect(page.locator(T('settings-sheet')), 'a later tap there is his own').toBeVisible()
+  })
+  for (const gap of [150, 300]) test(`Settings closed over Approvals by a tap beside it, on a line's Approve, tapped again ${gap} ms on: no leave is approved (D4795)`, async ({ page }) => {
+    await approvals(page)
+    const was = await lines(page); expect(was.length).toBeGreaterThan(3)
+    await page.locator(T('settings-open')).first().tap()
+    await expect(page.locator(T('settings-sheet'))).toBeVisible()
+    const beside = () => page.evaluate(() => {
+      for (const b of document.querySelectorAll('.appr-line .appr-ok')) {
+        const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2
+        if (document.elementFromPoint(x, y)?.closest('.appr-ok') === b) return { x, y }
+      }
+      return null
+    })
+    let p = await beside()
+    for (let i = 0; i < 40 && !p; i++) { await page.evaluate(() => window.scrollBy(0, 21)); await page.waitForTimeout(30); p = await beside() }
+    /* (brought there by the test's own scroll, which is the page's and not his: the lines first stand, or their own rule stops the second tap before what is asked here; apprmotion.ts) */
+    await page.waitForTimeout(700)
+    expect(p, 'the premise: an Approve in sight beside the window').not.toBeNull()
+    await fingerDoubleTap(page, p!, T('settings-sheet'), gap)
+    await page.waitForTimeout(500)
+    expect((await tapTrace(page)).heard.filter(h => h.what === 'pointerdown').length, 'both taps heard').toBe(2)
+    await expect(page.locator(T('settings-sheet')), 'the first tap closes it').toHaveCount(0)
+    expect(await at(page, p!, '.appr-ok'), 'the Approve stands under the finger').toBe(true)
+    expect(await lines(page), 'nothing decided').toEqual(was)
+    await afterTheMoment(page)
+    await page.touchscreen.tap(p!.x, p!.y)
+    await expect.poll(async () => (await lines(page)).length, { message: 'a later tap there is his own' }).toBe(was.length - 1)
+    const left = await lines(page)
+    await again(page); await approvals(page)
+    expect(await lines(page), 'kept: that one alone').toEqual(left)
+  })
+
+  /* THE NOTE "Approved … Undo" GONE BY ITS CLOCK (30 Dec 26, on a phone every time: he reaches for Undo as the six seconds end, and his finger lands a moment after the
+     note has gone, on a line's Refuse it had covered). And a finger already held on Undo as it goes ends on nothing (leavewar/ui/apprnote.ts) */
+  for (const held of [false, true]) test(`the note after a decision goes by its clock, ${held ? 'a finger held on its Undo, then lifted' : 'and a finger lands where its Undo was 0.1 s later'}: the line under it is not decided (D4036)`, async ({ page }) => {
+    await approvals(page)
+    const note = page.locator(T('appr-note')), cdp = await page.context().newCDPSession(page)
+    const down = (q: { x: number; y: number }) => cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [q] }), up = () => cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
+    await page.locator(`${T('approvals-page')} .appr-ok`).first().tap(); await expect(note).toBeVisible(); await page.waitForTimeout(400)
+    /* the page scrolled until a line's button stands under the note's Undo */
+    const u = await centre(page, T('appr-note-undo'))
+    const under = () => page.evaluate(({ x, y }) => document.elementsFromPoint(x, y).some(e => e.closest('.appr-ok, .appr-no')), u)
+    for (let i = 0; i < 60 && !await under(); i++) { await page.evaluate(() => window.scrollBy(0, 9)); await page.waitForTimeout(20) }
+    expect(await under(), 'the premise: a line\'s button under Undo').toBe(true)
+    const was = await lines(page)
+    if (held) { await down(u); await expect(note).toHaveCount(0, { timeout: 9000 }) }
+    else {
+      /* (asked of the page at each frame: `toHaveCount` may hear of it half a second late, and by 0.6 s the tap is his own) */
+      const gone = await page.waitForFunction(() => !document.querySelector('[data-testid="appr-note"]') && performance.now(), null, { polling: 'raf', timeout: 9000 }).then(h => h.jsonValue())
+      await page.evaluate(() => window.addEventListener('touchstart', () => { (window as any).__landed ??= performance.now() }, { capture: true, passive: true }))
+      await page.waitForTimeout(80); await down(u)
+      expect(await page.evaluate(() => (window as any).__landed) - Number(gone), 'the premise: the finger landed well inside the split second').toBeLessThan(500)
+    }
+    await page.waitForTimeout(50); await up(); await page.waitForTimeout(500)
+    expect(await lines(page), 'nothing decided').toEqual(was)
+    expect(await at(page, u, '.appr-ok, .appr-no'), 'the button stands under the finger now').toBe(true)
+    await page.waitForTimeout(700); await page.touchscreen.tap(u.x, u.y)
+    await expect.poll(async () => (await lines(page)).length, { message: 'a later tap there is his own' }).toBe(was.length - 1)
+  })
+
+  /* THE DOCUMENT VIEWER, CLOSED BY A TAP ON ITS DARK SURROUND (two readers, 30 Dec 26; D4795: "every window closed over Approvals"). On a wide touch screen it is narrower
+     than the list. The file is one really attached to a bid, and a line's own paperclip opens it */
+  for (const gap of [150, 300]) test(`a request's document, opened from its line's paperclip on a wide touch screen, closed by a tap beside it on a line's Approve, tapped again ${gap} ms on: no leave is approved (D4795)`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.locator(T('month-FEB')).click()
+    const cell = page.locator(T('cell-bane-2026-02-11'))
+    await cell.waitFor({ state: 'attached' }); await cell.scrollIntoViewIfNeeded(); await cell.click()
+    await expect(page.locator(T('bid-picker'))).toBeVisible()
+    await page.locator(`${T('bid-doc-row')} input[type=file]`).first().setInputFiles({ name: 'approval.pdf', mimeType: 'application/pdf', buffer: Buffer.from('%PDF-1.4\n%%EOF\n') })
+    await expect(page.locator(`${T('bid-doc-row')} .docchip`)).toHaveCount(1)
+    await untickApprove(page, 'bid'); await fingerTap(page.locator(T('bid-LL')))
+    await expect(page.locator(T('bid-picker'))).toHaveCount(0); await page.waitForTimeout(700)
+    await approvals(page)
+    const was = await lines(page), view = '#docViewPop:not([hidden])'
+    await page.locator(T('appr-clip')).first().scrollIntoViewIfNeeded(); await page.waitForTimeout(700)
+    await page.locator(T('appr-clip')).first().tap()
+    await expect(page.locator(`${view} .docviewbox`)).toBeVisible(); await page.waitForTimeout(700)
+    /* a line's Approve in sight beside the viewer's box, the dark surround over it */
+    const p = await page.evaluate(() => {
+      const box = document.querySelector('#docViewPop .docviewbox')!.getBoundingClientRect()
+      for (const b of document.querySelectorAll('.appr-line .appr-ok')) {
+        const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2
+        if (x > box.right + 40 && document.elementFromPoint(x, y)?.id === 'docViewPop' && document.elementsFromPoint(x, y).includes(b)) return { x, y }
+      }
+      return null
+    })
+    expect(p, 'the premise: an Approve under the dark surround').not.toBeNull()
+    await fingerDoubleTap(page, p!, view, gap)
+    await page.waitForTimeout(500)
+    expect((await tapTrace(page)).heard.filter(h => h.what === 'pointerdown').length, 'both taps heard').toBe(2)
+    await expect(page.locator(view), 'the first tap closes it').toHaveCount(0)
+    expect(await at(page, p!, '.appr-ok'), 'the Approve stands under the finger').toBe(true)
+    expect(await lines(page), 'nothing decided').toEqual(was)
+    await afterTheMoment(page)
+    await page.touchscreen.tap(p!.x, p!.y)
+    await expect.poll(async () => (await lines(page)).length, { message: 'a later tap there is his own' }).toBe(was.length - 1)
+  })
+
+  /* MY LEAVE OVER THE CALENDAR OVER APPROVALS (a reader, the same day; D4795). The Calendar is no part of the Leave War's page, so its dates were asked nothing */
+  for (const gap of [150, 300]) test(`MY LEAVE closed over the Calendar that stands over Approvals, its ✕ tapped twice ${gap} ms apart with a date's button under it: the date is not changed (D4795)`, async ({ page }) => {
+    await page.setViewportSize({ width: 820, height: 1180 })
+    await page.evaluate(() => (window as any).lwSetViewer('bane'))
+    await approvals(page)
+    await page.locator(T('settings-open')).first().tap(); await fingerTap(page.locator(T('settings-days')))
+    await expect(page.locator(T('win-days'))).toBeVisible(); await page.waitForTimeout(700)
+    await page.locator(T('my-leave')).tap()
+    const win = page.locator(T('person-window')); await expect(win).toBeVisible(); await page.waitForTimeout(700)
+    const days = () => page.locator('[data-testid^="days-step-"]').evaluateAll(all => all.map(b => `${b.getAttribute('data-testid')} ${b.getAttribute('data-cls')}`))
+    const was = await days(); expect(was.length).toBeGreaterThan(20)
+    /* the window moved by its title, as he moves it, till its ✕ lies on a date's button */
+    const step = await page.evaluate(() => {
+      const box = document.querySelector('[data-testid="win-days"]')!.getBoundingClientRect()
+      const r = [...document.querySelectorAll('[data-testid^="days-step-"]')].map(b => b.getBoundingClientRect()).find(r => r.top > box.top + box.height * 0.45 && r.bottom < box.bottom - 60)!
+      return { x: r.left + r.width / 2, y: r.top + r.height / 2 }
+    })
+    const x0 = await centre(page, T('pw-close')), hd = (await win.locator('.bidsheet-hd').boundingBox())!, h = { x: hd.x + 30, y: x0.y }
+    await page.mouse.move(h.x, h.y); await page.mouse.down(); await page.mouse.move(h.x + step.x - x0.x, h.y + step.y - x0.y, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(700)
+    const x = await centre(page, T('pw-close'))
+    expect(await page.evaluate(({ x, y }) => document.elementsFromPoint(x, y).some(e => e.closest('[data-testid^="days-step-"]')), x), 'the premise: a date under the ✕').toBe(true)
+    await fingerDoubleTap(page, x, T('person-window'), gap)
+    await page.waitForTimeout(500)
+    expect((await tapTrace(page)).heard.filter(h => h.what === 'pointerdown').length, 'both taps heard').toBe(2)
+    await expect(win).toHaveCount(0)
+    expect(await at(page, x, '[data-testid^="days-step-"]'), 'the date stands under the finger now').toBe(true)
+    expect(await days(), 'no date changed').toEqual(was)
+    await afterTheMoment(page)
+    await page.touchscreen.tap(x.x, x.y)
+    await expect.poll(async () => (await days()).filter((d, i) => d !== was[i]).length, { message: 'a later tap there is his own' }).toBe(1)
+  })
+
+  /* the date that lies under the form's button, whichever it is */
+  for (const gap of [150, 300, 450]) test(`the Calendar's "Every Monday", its Cancel tapped twice ${gap} ms apart: the date beneath it is not changed (D4791)`, async ({ page }) => {
+    await page.locator(T('settings-open')).first().tap()
+    await fingerTap(page.locator(T('settings-days')))
+    await expect(page.locator(T('win-days'))).toBeVisible()
+    const days = () => page.locator('[data-testid^="days-step-"]').evaluateAll(all => all.map(b => `${b.getAttribute('data-testid')} ${b.getAttribute('data-cls')}`))
+    const was = await days(); expect(was.length).toBeGreaterThan(20)
+    await fingerTap(page.locator(T('days-wd-0')))
+    await expect(page.locator(T('win-every'))).toBeVisible()
+    /* a point of the button with a date's own button beneath it */
+    const p = await page.locator(T('every-cancel')).evaluate(el => {
+      const r = el.getBoundingClientRect()
+      for (let x = r.left + 4; x < r.right - 4; x += 4) for (let y = r.top + 4; y < r.bottom - 4; y += 4) if (document.elementsFromPoint(x, y).some(e => e.closest('[data-testid^="days-step-"]'))) return { x, y }
+      return null
+    })
+    expect(p, 'the premise: a date under Cancel').not.toBeNull()
+    await fingerDoubleTap(page, p!, T('win-every'), gap)
+    await page.waitForTimeout(500)
+    expect((await tapTrace(page)).heard.filter(h => h.what === 'pointerdown').length, 'both taps heard').toBe(2)
+    await expect(page.locator(T('win-every'))).toHaveCount(0)
+    expect(await at(page, p!, '[data-testid^="days-step-"]'), 'the date stands under the finger now').toBe(true)
+    expect(await days(), 'no date changed').toEqual(was)
+    await afterTheMoment(page)
+    await page.touchscreen.tap(p!.x, p!.y)
+    await expect.poll(async () => (await days()).filter((d, i) => d !== was[i]).length, { message: 'a later tap there is his own' }).toBe(1)
+    const left = await days(), month = await page.locator(T('days-month')).textContent()
+    await again(page)
+    await page.locator(T('settings-open')).first().tap(); await fingerTap(page.locator(T('settings-days'))); await expect(page.locator(T('days-month'))).toHaveText(month!)
+    expect(await days(), 'kept: that one alone').toEqual(left)
+  })
+
+  /* REMOVE ON SUCH A FORM, WHICH STAYS OPEN (his D4890): the rule goes, the list closes up, and the date behind it stood under the second tap. On a wide touch screen the
+     form lies over the Calendar's first columns */
+  const everyMonday = async (page: Page, height: number) => {
+    await page.setViewportSize({ width: 1180, height }); await page.waitForTimeout(600)
+    await page.locator(T('settings-open')).first().tap(); await fingerTap(page.locator(T('settings-days'))); await expect(page.locator(T('win-days'))).toBeVisible()
+    await fingerTap(page.locator(T('days-wd-0'))); await fingerTap(page.locator(T('every-save'))); await expect(page.locator(T('win-every'))).toHaveCount(0); await page.waitForTimeout(800)
+    await fingerTap(page.locator(T('days-wd-0'))); await expect(page.locator('[data-testid^="every-remove-"]')).toHaveCount(1)
+  }
+  /** each day of the month as the Calendar says it: which of its three buttons is lit */
+  const lit = (page: Page) => page.locator('[data-testid^="days-cell-"]').evaluateAll(all => all.map(c => c.getAttribute('data-testid') + ' ' + [...c.querySelectorAll('button')].map(b => b.getAttribute('aria-pressed') === 'true' ? '1' : '0').join('')))
+  for (const gap of [150, 300, 450]) test(`the Calendar's "Every Monday", its Remove tapped twice ${gap} ms apart: the rule goes, the form stays, and the date beneath is not changed (D4890)`, async ({ page }) => {
+    await everyMonday(page, 820)
+    const DATE = '[data-testid^="days-d-"], [data-testid^="days-n-"], [data-testid^="days-nf-"]'
+    /* a point of the button with a date's own button beneath it, one that is not lit */
+    const p = await page.locator('[data-testid^="every-remove-"]').evaluate((el, DATE) => {
+      const r = el.getBoundingClientRect()
+      for (let x = r.left + 4; x < r.right - 4; x += 3) for (let y = r.top + 4; y < r.bottom - 4; y += 3) if (document.elementsFromPoint(x, y).some(e => e.closest(DATE)?.getAttribute('aria-pressed') === 'false')) return { x, y }
+      return null
+    }, DATE)
+    expect(p, 'the premise: a date under Remove').not.toBeNull()
+    /* (the rule gone, its own Mondays go back: what the Calendar says then is what the second tap must leave) */
+    await fingerDoubleTap(page, p!, '[data-testid^="every-remove-"]', gap); await page.waitForTimeout(500)
+    expect((await tapTrace(page)).heard.filter(h => h.what === 'pointerdown').length, 'both taps heard').toBe(2)
+    await expect(page.locator('[data-testid^="every-remove-"]')).toHaveCount(0); await expect(page.locator(T('win-every')), 'the form stays').toBeVisible()
+    expect(await at(page, p!, DATE), 'the date stands under the finger now').toBe(true)
+    const was = await lit(page); expect(was.length).toBeGreaterThan(20)
+    await page.locator('#undoBtn').tap(); await expect(page.locator('[data-testid^="every-remove-"]'), 'one Undo brings the rule back: nothing was changed after it').toHaveCount(1)
+    await fingerTap(page.locator('[data-testid^="every-remove-"]')); await expect(page.locator('[data-testid^="every-remove-"]')).toHaveCount(0); expect(await lit(page)).toEqual(was)
+    await page.waitForTimeout(800)
+    await page.touchscreen.tap(p!.x, p!.y)
+    await expect.poll(async () => (await lit(page)).filter((d, i) => d !== was[i]).length, { message: 'a later tap there is his own' }).toBe(1)
+    const left = await lit(page), month = await page.locator(T('days-month')).textContent()
+    await again(page)
+    await page.locator(T('settings-open')).first().tap(); await fingerTap(page.locator(T('settings-days'))); await expect(page.locator(T('days-month'))).toHaveText(month!)
+    expect(await lit(page), 'as saved: that one date alone').toEqual(left)
+  })
+  test('…by a mouse\'s double click: no date changes and the form stays in front, whole; a single click there a moment after a removal is his, the Calendar coming forward with it (D4890)', { tag: MOUSE }, async ({ page }) => {
+    await page.setViewportSize({ width: 1180, height: 820 }); await page.waitForTimeout(600)
+    const click = async (id: string) => { await page.locator(T(id)).first().click(); await page.waitForTimeout(800) }
+    await click('settings-open'); await click('settings-days'); await click('days-wd-0'); await click('every-save'); await click('days-wd-0')
+    const remove = page.locator('[data-testid^="every-remove-"]'), DATE = '[data-testid^="days-d-"], [data-testid^="days-n-"], [data-testid^="days-nf-"]', form = page.locator(T('win-every'))
+    const p = await remove.evaluate((el, DATE) => {
+      const r = el.getBoundingClientRect()
+      for (let x = r.left + 4; x < r.right - 4; x += 3) for (let y = r.top + 4; y < r.bottom - 4; y += 3) if (document.elementsFromPoint(x, y).some(e => e.closest(DATE)?.getAttribute('aria-pressed') === 'false')) return { x, y }
+      return null
+    }, DATE)
+    expect(p, 'the premise: a date under Remove').not.toBeNull()
+    await page.mouse.dblclick(p!.x, p!.y, { delay: 20 }); await page.waitForTimeout(400)
+    await expect(remove).toHaveCount(0); await expect(form).toHaveClass(/front/); expect(await at(page, p!, DATE), 'the date stands under the mouse now').toBe(true)
+    const was = await lit(page)
+    await page.locator('#undoBtn').click(); await expect(remove, 'one Undo brings the rule back').toHaveCount(1); await page.waitForTimeout(800)
+    await remove.click(); await expect(remove, 'and it can be pressed again: nothing lies over it').toHaveCount(0); expect(await lit(page)).toEqual(was)
+    /* (a click of its own, not the browser's double: so far from that press in time) */
+    await page.waitForTimeout(550); await page.mouse.click(p!.x, p!.y); await expect(page.locator(T('win-days'))).toHaveClass(/front/); expect((await lit(page)).filter((d, i) => d !== was[i])).toHaveLength(1)
+  })
+  test('…scrolled to its foot, so that its own Save comes where Remove stood: tapped twice, no rule is made and the form stays open; Save a moment later is his (D4890)', async ({ page }) => {
+    await everyMonday(page, 420)
+    /* (the form scrolls inside itself; the room it has over must be more than the list of rules is high) */
+    const p = await page.locator('[data-testid^="every-remove-"]').evaluate(el => {
+      let s = el.parentElement!; while (s && !(s.scrollHeight > s.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(s).overflowY))) s = s.parentElement!
+      s.scrollTop = s.scrollHeight; const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, over: s.scrollHeight - s.clientHeight }
+    })
+    expect(p.over, 'the premise: a form scrolled further than its list is high').toBeGreaterThan(100); await page.waitForTimeout(300)
+    await fingerDoubleTap(page, p, '[data-testid^="every-remove-"]', 200); await page.waitForTimeout(500)
+    expect((await tapTrace(page)).heard.filter(h => h.what === 'pointerdown').length, 'both taps heard').toBe(2)
+    await expect(page.locator(T('win-every')), 'the form stays').toBeVisible(); await expect(page.locator('[data-testid^="every-remove-"]')).toHaveCount(0)
+    expect(await at(page, p, T('every-save')), 'the premise: Save stands under the finger now').toBe(true)
+    await afterTheMoment(page); await page.touchscreen.tap(p.x, p.y); await expect(page.locator(T('win-every')), 'a later tap there is his own').toHaveCount(0)
+  })
 })

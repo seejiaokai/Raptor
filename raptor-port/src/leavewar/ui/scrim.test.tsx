@@ -405,7 +405,8 @@ describe('on a touch screen the finger falls through to the grid, and a tap is s
     touchScreen()
     openBid()
     const cell = screen.getByTestId('cell-dusk-2026-02-12')
-    const ts = new Event('touchstart', { bubbles: true, cancelable: true })
+    /* (with its finger, as every browser sends it: the grid's own listener reads where it landed) */
+    const ts = Object.assign(new Event('touchstart', { bubbles: true, cancelable: true }), { touches: [{ clientX: 0, clientY: 0 }] })
     const pd = new Event('pointerdown', { bubbles: true, cancelable: true })
     const md = new Event('mousedown', { bubbles: true, cancelable: true })
     cell.dispatchEvent(ts); cell.dispatchEvent(pd); cell.dispatchEvent(md)
