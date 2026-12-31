@@ -17,9 +17,9 @@ remains in `raptor-port/docs/archive/codex-arrangement-2026-10-07.md`.
 - A claim is a finding only with a concrete failure, its cause and its exact fix (D489). A problem that lives only in
   data already stored is not a finding (D56).
 - Give proof and a test that catches the bug before a long fix. List what is only suspected apart from the findings,
-  marked so (D4871).
+  marked so (D4856).
 - Called to redesign after a Fable's redesign has failed: follow step 3 of
-  `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md` (D4871). You alone redesign, a fresh Opus
+  `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md` (D4856). You alone redesign, a fresh Opus
   checks the design, and you build nothing.
 - Read-only: change no file. Never judge your own work. A separate fresh Astra session may read an Astra build (D4341).
 

@@ -185,7 +185,7 @@ for the detail and the jobs that keep their own readers. In short:
   Opus's to write, and a fresh Opus checks it before it is recorded (D4349).
 - **The Fable step** (when it is due is set in **4. The fix loop** and nowhere else): a fresh Fable finds the cause
   and redesigns, and a fresh Opus builds it (D4340). After a Fable's
-  redesign has failed, the Astra step there takes its place (D4871).
+  redesign has failed, your human partner is offered a simpler way first, and the Astra step there comes only on their no (D4856).
 - **A task review during the build, and its re-reviews:** a fresh Opus that did not write the code (the agent's reading).
 - **The final whole-branch review, and the re-review of its fixes:** this is the job's code read, so the number of
   readers and who they are follow the job's risk (D4341).
@@ -370,8 +370,8 @@ other part of this guide points here.
 | `fix sent` | The verdict. Addressed: `closed`. Still there: `Fable due` |
 | `Fable due` (fix failed, or design called wrong) | The Fable step (D4340). At the builder's dispatch: `redesign sent` |
 | `redesign sent` | The verdict. Addressed: `closed`. Still there: `Astra due` |
-| `Astra due` (a Fable's redesign failed) | The Astra step (D4871). At the builder's dispatch: `Astra sent` |
-| `Astra sent` | The verdict. Addressed: `closed`. Still there: `with human`: stop, and say what was tried, what keeps defeating it and what you recommend (D4871) |
+| `Astra due` (a Fable's redesign failed) | First offer your human partner a simpler way, such as refusing the case, and wait (D4856). Only on their no, the Astra step (D4856). At the builder's dispatch: `Astra sent` |
+| `Astra sent` | The verdict. Addressed: `closed`. Still there: `with human`: stop, and say what was tried, what keeps defeating it and what you recommend (D4856) |
 | `ruling due` (no fault found, or rounds used) | Your ruling, and no more building: `closed` or `with human` |
 | `with human` | Wait for their answer, dispatching nothing else in that task or review; it gives the next mark |
 | `closed` (addressed, or parked with a ruling) | None |
@@ -429,13 +429,14 @@ moves the fault instead of curing it.
    report-file path. It also makes the first fix of any `fix due` finding, since
    a redesign often replaces the code the breakage sits in.
 
-**Before any bug fix, and the count (D4871).** Open `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md` before the first
+**Before any bug fix, and the count (D4856).** Open `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md` before the first
 fix of any bug.
 - Before you dispatch any bug fix (a task whose own job is a fix, a finding's one fix, the build of a redesign), do the
   page's step 1. The brief carries the nearby cases. The builder writes their tests first, and keeps those already written.
 - When a finding is first marked `Fable due`, enter the bug in `OUTSTANDING.md` [FAILED-FIX-TRIAL].
 
-**The Astra step (D4871).** At `Astra due`, the page's step 3: a fresh Astra, on extra thinking, redesigns alone, and a
+**The Astra step (D4856).** At `Astra due`, the page's step 3. First the question: an `Astra due` line saying it is asked, then
+their answer; a simpler way they choose is built and marked `redesign sent` (D4856). On their no, a fresh Astra, on extra thinking, redesigns alone, and a
 fresh Opus only checks its design. Neither has built or read this piece. Astra gets the Fable step's hand-over and the
 Fable's failed redesign too.
 - The mark stays `Astra due` until the builder is dispatched. In the same message as each action, add an `Astra due` line
@@ -443,7 +444,7 @@ Fable's failed redesign too.
   before it sees a design; Astra asked for design 1 (or 2), not yet back; design 1 (or 2) back, not yet checked; design 1 refused, the evidence, back to
   Astra with it; design accepted. Only an accepted design goes on to the Fable step's steps 2 and 3, then `Astra sent`.
   Never write `Astra sent` before the builder goes.
-- Refused a second time, it counts as a failed redesign, one of Astra's first three only if Astra made it: `with human`.
+- Refused a second time, it counts as a failed redesign, Astra's only if Astra made it: `with human`.
 - Astra unable to run, at either design: a fresh Opus, not the one checking, takes its place in all of this, and the
   `Astra due` line says so. Astra finds no fault: `ruling due` if the Opus agrees; if not, that is a refusal (the
   agent's readings).

@@ -235,7 +235,7 @@ You MUST complete each phase before proceeding to the next.
    - Didn't work? Take the change back and form a NEW hypothesis
    - A change you decided beforehand to take back, whatever it shows, is an
      experiment, not a fix. A change you mean to keep is a fix: do Phase 4, step 1
-     before you make it (D4871). If the fault is still there after it, go to Phase 4,
+     before you make it (D4856). If the fault is still there after it, go to Phase 4,
      step 4 (the agent's reading of D4340)
    - DON'T add more fixes on top
    - An intermittent failure: a run of passes proves nothing until the old
@@ -277,12 +277,12 @@ You MUST complete each phase before proceeding to the next.
      action and asserts that the prediction equals what it did — the filed
      "right answer" was wrong once the real action ran
    - For every bug, before any fix: open `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md`
-     and do its step 1 (the nearby cases, their tests, known gaps; D4871). A case
+     and do its step 1 (the nearby cases, their tests, known gaps; D4856). A case
      filed apart, as above, is a known gap: tell your human partner
 
 2. **Implement Single Fix**
    - Address the root cause identified
-   - The simplest complete fix, never the smallest change (D4871)
+   - The simplest complete fix, never the smallest change (D4856)
    - ONE change at a time
    - No "while I'm here" improvements
    - No bundled refactoring
@@ -302,15 +302,15 @@ You MUST complete each phase before proceeding to the next.
      the box to the centre first) can pass a fix that does not cure. Instrument
      the events — every pointer, focus and change event on the elements
      involved, with their values — rather than re-reasoning the cause
-   - Hand it to a fresh Fable (after a Fable's redesign of this same fault, to the
-     Astra of step 5 instead, D4871), at high thinking, after one failed fix too (the
+   - Hand it to a fresh Fable (after a Fable's redesign of this same fault, to your
+     human partner first, then on their no to the Astra of step 5, D4856), at high thinking, after one failed fix too (the
      agent's reading); extra when a reader called the design wrong, the job is very
      hard and high-risk, the last Fable's work came back thin or wrong, or the fault
      has returned after a different model took it on; never max (D4486): the symptom,
      how to reproduce it, what was tried and what the evidence shows. It finds
      the cause and redesigns; Opus builds the redesign
    - At that first hand-over enter the bug in `OUTSTANDING.md` [FAILED-FIX-TRIAL],
-     as that item says (D4871)
+     as that item says (D4856)
    - A helper that cannot start one stops and reports this evidence to the chat
      that started it
 
@@ -328,13 +328,14 @@ You MUST complete each phase before proceeding to the next.
 
    Anything new a person will see in the redesign goes to your human partner
    first, as a mock-up (D1625). If the same fault
-   is still there or comes back after a Fable's redesign, a fresh Astra, on extra
-   thinking, redesigns alone, a fresh Opus only checks its design, and Opus builds
-   it: steps 3 and 4 of the page Phase 4, step 1 names (D4871). If that fails too, stop and tell them plainly what was
+   is still there or comes back after a Fable's redesign, stop, offer them a simpler way, such as
+   refusing the case, and wait. Only on their no, a fresh Astra, on extra thinking,
+   redesigns alone, a fresh Opus only checks its design, and Opus builds it:
+   steps 3 and 4 of the page Phase 4, step 1 names (D4856). If that fails too, stop and tell them plainly what was
    tried and what you recommend.
 
    **On a device you cannot run, a second miss means the stand-in is wrong.** Say
-   so to Astra and the Opus checking it (D4871). When the fix, the Fable's redesign and the one after it all pass a stand-in (an emulated phone, a
+   so to Astra and the Opus checking it (D4856). When the fix, the Fable's redesign and the one after it all pass a stand-in (an emulated phone, a
    model of its keyboard) and fail on the real device, stop before another round
    and put three options to your human partner: go back to the
    last build they called better; a guardrail that hides the symptom
@@ -384,7 +385,7 @@ If you catch yourself thinking:
 | "Multiple fixes at once saves time" | Can't isolate what worked. Causes new bugs. |
 | "Reference too long, I'll adapt the pattern" | Partial understanding guarantees bugs. Read it completely. |
 | "I see the problem, let me fix it" | Seeing symptoms ≠ understanding root cause. |
-| "One more fix attempt" (after one has failed) | The cause is not known yet. Stop patching: Phase 4, steps 4 and 5, say who finds it and redesigns (D4340, D4871). |
+| "One more fix attempt" (after one has failed) | The cause is not known yet. Stop patching: Phase 4, steps 4 and 5, say who finds it and redesigns (D4340, D4856). |
 
 ## Quick Reference
 

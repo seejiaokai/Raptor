@@ -37,7 +37,7 @@ Subagent (general-purpose):
     2. Write tests (following TDD if task says to). For a bug fix the tests come
        first: the bug and each nearby case the brief lists, each seen to fail or
        reported as already right. Then make the simplest complete fix, never the
-       smallest change (D4871)
+       smallest change (D4856)
     3. Verify implementation works
     4. Commit your work
     5. Self-review (see below)
