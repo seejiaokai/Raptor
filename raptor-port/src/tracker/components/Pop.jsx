@@ -212,7 +212,7 @@ export default function Pop() {
 
   return (
     <div className="pop" id="pop" ref={ref} style={style} role="dialog" aria-label={p.id + ' · ' + core.fullName(s)} onKeyDown={onKeyDown}>
-      <div className="t" id="popTitle">{p.id}  ·  <Who id={s} /></div>
+      <div className="t" id="popTitle">{p.id}  ·  <span className="who"><Who id={s} /></span></div>
       <div className="opts">
         <button data-g="0" onClick={() => core.popGrade('0')}><span className="dot" style={{ background: '#fff' }}></span>Not done</button>
         <button data-g="dco" onClick={() => core.popGrade('dco')}><span className="dot" style={{ background: '#000' }}></span>DCO</button>

@@ -588,6 +588,8 @@ svg.perf .edgehit{pointer-events:none}
 .chipnm{min-width:0;overflow-wrap:anywhere}
 /* AN ARCHIVED OR DELETED MAN (his D4960): his name grey wherever it is drawn, a card's heading with its dash; on the Students
    card his whole puck fades, name, colour and CAT together, his number and the ✕ as they are. */
+/* where the words round a name are grey already, a man still here is in the full ink, or the grey would tell nobody (his A to Question 5) */
+.lullpick:not(.lullall),.pop .t .who{color:var(--ink)}
 .gonenm,.card h3 .who:has(.gonenm){color:var(--muted)}
 .chip.gone .puck{opacity:.55}
 /* …and in the closed crew box, drawn over it (Header.jsx): the box is as wide as the words, its own letters clear (their

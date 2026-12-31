@@ -142,6 +142,33 @@ test.describe('desktop', () => {
   })
 })
 
+/* WHO HAS LEFT, IN EVERY WINDOW THAT NAMES A STUDENT (his "A" to Question 5, 1 Jan 27; the drawing docs/mock/2027-01-01-trk-grey-name-2/):
+   Copy to… and the marking window wrote every name in the grey a gone man's wears, so two RECONs read alike there. */
+for (const [size, viewport] of [['a phone', { width: 402, height: 874 }], ['a desktop', { width: 1536, height: 864 }]] as const)
+  test(`two students of one callsign, on ${size}: in every window the man who left is grey and the one still here is not (D4960)`, async ({ page }) => {
+    await page.setViewportSize(viewport); await card(page, 4); await told(page, ['Ace', 'Recon', 'Recon', 'Cobra'], [1])
+    const view = async (v: string) => { const b = page.locator(`#viewtabs button[data-view="${v}"]`); if (await b.isVisible()) await b.click() }
+    /* the colour each of his callsigns is painted in, and the two inks as this page has them */
+    const inks = (sel: string) => page.evaluate(sel => {
+      const e = [...document.querySelectorAll(sel)].filter(x => x.getClientRects().length), ink = (v: string) => { const i = document.createElement('i'); i.style.color = `var(${v})`; e[0]!.appendChild(i); const c = getComputedStyle(i).color; i.remove(); return c }
+      const said = { [ink('--ink')]: 'white', [ink('--muted')]: 'grey' }, out: string[] = []
+      for (const x of e) { const w = document.createTreeWalker(x, NodeFilter.SHOW_TEXT); while (w.nextNode()) { const t = w.currentNode.textContent!.trim(); if (/^(ACE|RECON|COBRA|Select all|ST-01)/.test(t)) { const c = getComputedStyle(w.currentNode.parentElement!).color; out.push(`${t.replace(/\s*·$/, '')} ${said[c] || c}`) } } }
+      return out
+    }, sel)
+    await view('info'); await page.selectOption('#activeSel', { index: 0 }); await page.click('#setLullBtn')
+    const days = await page.locator('#lullCal .day:not(.out)').evaluateAll(l => l.slice(14, 16).map(x => (x as HTMLElement).dataset.iso)); for (const d of days) await page.click(`#lullCal .day[data-iso="${d}"]`)
+    await page.locator('button:has-text("Copy to…")').filter({ visible: true }).first().click(); await expect(page.locator('#lullCopy label.lullpick')).toHaveCount(4)
+    expect(await inks('#lullCopy label.lullpick'), 'Copy to…').toEqual(['Select all grey', 'RECON grey', 'RECON white', 'COBRA white']); await shot(page, `copy-to-${viewport.width}`, '#lullCopy')
+    await told(page, [], []); expect(await inks('#lullCopy label.lullpick'), 'Copy to…, the first Recon restored').toEqual(['Select all grey', 'RECON white', 'RECON white', 'COBRA white'])
+    await told(page, [], [1]); await page.click('#lullCopyClose')
+    for (const [index, his] of [[1, 'RECON grey'], [2, 'RECON white']] as const) {
+      await view('info'); await page.selectOption('#activeSel', { index })
+      await page.click('#setLullBtn'); expect(await inks('#lullCal .lullhd b'), 'the lull window').toEqual([his]); await page.click('#lullClose')
+      await view('flow'); await page.locator('#flowSvg .ball').first().click(); await expect(page.locator('#pop')).toBeVisible()
+      expect(await inks('#popTitle'), 'the marking window').toEqual(['ST-01 grey', his]); await shot(page, `pop-${index}-${viewport.width}`, '#pop'); await page.keyboard.press('Escape')
+    }
+  })
+
 /* THE CREW BOX IN HIS PHONE'S ENGINE (the re-walk's find, 1 Jan 27): Safari made a gone man's closed box as wide as the longest
    line of its list, "RECON · archived", so on a phone 360 to 390 wide the bar took a third row for him alone. */
 test('Safari: the closed crew box of a gone man is as wide as his name, whole, and the bar no taller than for a man still here (D4960)', async ({ baseURL }) => {
