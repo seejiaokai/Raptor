@@ -499,9 +499,13 @@ export function loadsBooking(dir) {
       !readdirSync(dir).some(f => /^vitest\.(?:config|workspace|projects)\.\w+$/i.test(f))
   } catch { return false }
 }
-/** Of these words, the unit test files named whole: the one count the guard and the launcher go by (D4853). One named twice, or by a line of it, is one;
- *  a pattern the shell fills in is none. */
-export const wholeNames = words => [...new Set(words.map(f => String(f).replace(/(?<=[jt]sx?)(?::\d+)+$/, '')))].filter(f => /\.test\.[cm]?[jt]sx?$/i.test(f) && !/[*?]/.test(f))
+/** Of these words, the project's own unit test files named whole: the one count the guard and the launcher go by (D4853). One named twice, or by a line
+ *  of it, is one; a pattern the shell fills in is none. Named from src/, or from a folder that stands in it (`ui/x.test.ts`, typed in src). A file of
+ *  nobody's project, a reader's own test elsewhere, GitHub cannot take: it is not counted here, and is held to what stood before. */
+export const wholeNames = words => [...new Set(words.map(f => String(f).replace(/(?<=[jt]sx?)(?::\d+)+$/, '')))].filter(f => {
+  const n = sendName(f), top = /^([\w@-][\w.@-]*)\//.exec(n)?.[1]
+  return TEST_FILE.test(n) || !!top && top !== 'src' && TEST_FILE.test('src/' + n) && existsSync(join(PORT, 'src', top))
+})
 /** The unit test files named whole in one step of a command given to exec, where there are several; else null. Read only where the step starts the test
  *  program, or hands a shell a command that does: a search for such words is a search. */
 export function severalNamed(parts, depth = 0) {
