@@ -29,7 +29,7 @@ async function setUp(s, men) {
 }
 
 /* His idea of 1 Jan 27, 01:37: the whole puck fades, name, colour and CAT together, in place of a grey name on a full-colour puck */
-const WAYS = { puck: '' }, FADE = '.5'
+const WAYS = { puck: '' }, FADE = '.55'
 
 const draw = (s, way, mark) => s.page.evaluate(([way, css, mark, fade]) => {
   const c = [...document.querySelectorAll('.c-students')].find(e => e.offsetWidth), said = []
@@ -39,7 +39,7 @@ const draw = (s, way, mark) => s.page.evaluate(([way, css, mark, fade]) => {
     puck.style.cssText = puck.style.cssText.replace(/filter:[^;]*;?/, ''); name.style.color = ''; name.style.opacity = ''
     if (way === 'whole') puck.style.filter = 'grayscale(1) opacity(.55)'; else name.setAttribute('style', (name.getAttribute('style') || '') + ';' + css)
     said.push([name.className, getComputedStyle(name).color, getComputedStyle(puck).backgroundColor])
-    puck.style.opacity = fade; const at = puck.parentElement; at.style.display = 'flex'; at.style.borderRadius = '4px'; at.style.outline = mark ? '1.6px dashed #c084fc' : ''; at.style.outlineOffset = '2px'
+    puck.style.opacity = fade; chip.querySelectorAll('.mkc').forEach(x => x.remove()); if (mark) { chip.style.position = 'relative'; const m = document.createElement('i'), k = chip.offsetWidth / chip.getBoundingClientRect().width, a = puck.getBoundingClientRect(), z = chip.getBoundingClientRect(); m.className = 'mkc'; m.style.cssText = `position:absolute;pointer-events:none;box-sizing:border-box;border:1.6px dashed #c084fc;border-radius:5px;left:${(a.left - z.left) * k - 4}px;top:${(a.top - z.top) * k - 4}px;width:${a.width * k + 6}px;height:${a.height * k + 6}px`; chip.append(m) }
   }
   const svg = c.querySelector('.keyball svg')
   for (const w of [...svg.querySelectorAll('text')].filter(t => /^(archived|deleted)$/.test(t.textContent))) {
