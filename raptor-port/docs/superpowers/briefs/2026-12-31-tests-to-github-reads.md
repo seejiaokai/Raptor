@@ -134,3 +134,13 @@ Two Astras and one Opus. **THE SAME FAULT, whose folder, is back in narrow forms
 9. Safeguards no test notices when taken out: `trueRun`'s own `gitEnv()` (the only thing that keeps the shell's git variables from the push, the delete, the listing and `gh`); the wrap round the index's removal; in `whose` step 1, `!own.sends()` or the "same git" check alone; "nobody has judged it" in `copySnapshot`; the
    snapshot taking another send's settled answer.
 **The guard's own (first found here, the builder's to mend, a test first):** `CI_OUT` is read of the whole command, not of the step it stands before (`env -u CI node --version && T`, `T && unset CI` pass; `(unset CI); T` and a commit message that holds the words pass; PowerShell's `env:CI` in small letters, `env -u FOO -u CI T` and `unset FOO CI` are refused); `vitest list --filesOnly` with no name and CI inherited is refused; one file in two spellings of its capitals counts as two.
+
+# Round 8, Astra's redesign of the sender (copies at `1ed7492fc7`; orders and reports: `D:/raptor-work/682/read8/`; the host's runs: `D:/raptor-work/682/t8.mjs`, `t8d.mjs`)
+
+1. **THE SAME FAULT, whose folder (both code Astras, apart; reproduced by the host).** Two shortcuts, one inside the other: `outside/current` leads to copy A, `A/exit` leads out of it. Typed in `outside/current/exit`, the send with no `--copy` goes through and tests the chat's code; so does one from `current/toB` that names copy B. One shortcut alone is caught. PowerShell keeps such an address; Git Bash gives
+   the real one, so nothing is hidden there. The climb keeps only the first shortcut's parent and the last place. None of 314 real folders on his PC is reached through a link (the Opus's run). **By D4871, step 4: no fix is built; it goes to him.**
+2. Not a fault (Astra 1's A): the same chat's other copy put in the named one's place before the first look is sent; that is the folder standing there when the send began. Another chat's copy is refused.
+3. Small, reproduced: a copy whose `raptor-port` is itself a link is refused, but the way back named leads through that link.
+4. Small, reproduced: a file deleted, then put back just before the tree is written, goes as deleted (the send names it, `D …`); `changed while it was read` is due.
+5. The guard (the builder's): `false && unset CI; T` passes though CI stays; `unset CI; out=$(T)` and PowerShell's like are refused; `yarn test a b` passes, as the first screening does not know `yarn`.
+6. The guides (the Opus): "a `.log` is left out" reads as harmless, and it stops the send; "every changed file is named" holds only for those that go. No rule dropped.
