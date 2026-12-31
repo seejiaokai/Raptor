@@ -43,7 +43,6 @@ import {
   ACCOUNTS_LIST, ACCOUNT_PFX, accountByName, accountRowsNow, accountsReadFrom, adminNow, levelAcct, normName,
 } from '../state/accounts'
 import { RoleBox, RoleNote, SignInNote, SquadronLines, RolesFold } from './UserAccess'
-import { DRAWER, setDrawer } from './pops'
 import {
   accessLinesOf, alsoPlansOf, rolePickOf, actorIsMaster, shortRoleOf, holdsHereOf, noSignInWords, changedWhileOpenWords, unsavedLostWords,
   notAddedWords, memberNotAddedWords, newDayWords, accessMark, accessChangedSince, type RolePick, type AccessMark,
@@ -3029,9 +3028,6 @@ export function UsersPanel(p: { shown?: boolean; openNew?: number; ring?: Ring; 
      whether an iPhone raises it for a caret given just after the press is a question for a walk on his iPhone */
   const rowHidden = (): boolean => !!editing && !rowInView(view, editing, archOpenNow) && (!!q || filterCount(filt) > 0)
   const reveal = (pid: string) => {
-    /* (the ☰ menu the question came from gone FIRST, as backToHisBox does it (DiscardCard.tsx): closing, it puts the page's old place back, and it closed
-       after his row was shown and carried it out of sight; 31 Dec 26, [FIRST-ADMIN-WALK-LEADS] (45)) */
-    if (DRAWER) flushSync(() => { setDrawer(false); notify() })
     flushSync(() => {
       if (find) setFind('')
       if (filterCount(filt) > 0 && !listedWithoutSearch(pid, filt)) setFilt(NO_FILTER)

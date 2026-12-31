@@ -2222,8 +2222,7 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   "Open the other input"), which first notes what stands round the press (`ui/stoodthere.ts eatWhatComes`): for half a second from the let-go, or from when he
   can see the page moved if later, a press at that spot presses nothing that came or that the card covered, a third no more than a second, whatever the
   second was let do. What stands there unmoved is pressed, at the screen's very edge too. A phone hands a tap's click to a control a few pixels off: the click is asked again
-  where it lands, so bare ground tapped twice never presses the "Refuse" that came up beside it. A row his search hides, the question asked from the ☰ menu: the menu closes
-  first, then the row is shown (`UsersPanel.tsx reveal`), for the menu puts the page's old place back as it closes. The very control he pressed first is pressed wherever it still lies under his finger, moved a little or not, whatever it now says: "a second
+  where it lands, so bare ground tapped twice never presses the "Refuse" that came up beside it. The very control he pressed first is pressed wherever it still lies under his finger, moved a little or not, whatever it now says: "a second
   press on it is an ordinary press" (D3286). Another control within 8 pixels of the card's edge may need one more press. The card's own "Keep editing" keeps the rule of every answer: the second press is eaten, a third is his own. The other question cards move nothing and are as they were. Pins: `ui/askcard-off-press-moves.test.tsx`, `e2e/users-fit.spec.ts`.
 - **A press that closes what took the page away is one press, however fast he makes it twice** (lesson 51): the list says a question, a sheet or a shaded
   window was closed by a press in it, and the second half of that double tap is eaten (`AskCard.tsx eatAnswerTwin`), judged by when he pressed,
