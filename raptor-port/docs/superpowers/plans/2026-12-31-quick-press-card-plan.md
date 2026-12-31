@@ -1,4 +1,4 @@
-# Quick presses beside "Discard what you typed?": the plan ([FIRST-ADMIN-WALK-LEADS] (45); chats 690, 693, 697; rewritten 31 Dec 26 to his D4920 and D4921)
+# Quick presses beside "Discard what you typed?": the plan ([FIRST-ADMIN-WALK-LEADS] (45); chats 690, 693, 697; rewritten 31 Dec 26 to his D4940 and D4941)
 
 Files it changes: raptor-port/src/ui/presses.ts, raptor-port/src/ui/AskCard.tsx, raptor-port/src/ui/DiscardCard.tsx, raptor-port/src/ui/stoodthere.ts, raptor-port/src/ui/askcard-off-press-moves.test.tsx, raptor-port/e2e/users-fit.spec.ts, raptor-port/scripts/handpass/cardjump.mjs, raptor-port/scripts/handpass/menuback.mjs
 
@@ -9,7 +9,7 @@ on "Delete" makes it ask. In the live app; repeated on GitHub before any mend.
 
 ## Why this is the fourth form
 Two cures were built and failed (one by the walk, one by both code reads), and a third design was refused before it was built. Each asked **what stood where** and **how near** a press was to the one before it,
-and each time a rarer road went between the two. The guard rail asks neither (D2404). His answers: "1A" (D4920), then "Leave both alone" (D4921).
+and each time a rarer road went between the two. The guard rail asks neither (D2404). His answers: "1A" (D4940), then "Leave both alone" (D4941).
 
 ## What changes
 1. **After a press beside "Discard what you typed?" closes it, nothing else can be pressed until he has stopped pressing for half a second.** The half second runs from the newest let-go of every press he made since, held or
@@ -19,7 +19,7 @@ and each time a rarer road went between the two. The guard rail asks neither (D2
    something else is not heard. Drawn afresh, it is no longer the same one and waits like the rest.
 3. **A press on the card not yet answered as it closes is refused**: a stalled phone's late "Discard" (the readers' find 3).
 4. **What it leaves alone.** Keys and typing, scrolling, and the time after half a second. A press on a question standing in front of the card is that question's and starts no wait (D3292). Escape, and a press ON the card,
-   "Keep editing" itself with it, start none: after an answer the second quick press is ignored and a third counts, as in the live app (D4921). Every other question card, the Input window's two among them, is as in the live app (D4921, D3286).
+   "Keep editing" itself with it, start none: after an answer the second quick press is ignored and a third counts, as in the live app (D4941). Every other question card, the Input window's two among them, is as in the live app (D4941, D3286).
 5. **The guard built on this branch comes out whole:** `eatWhatComes`, the `landing` mode, its second slot and its 48-pixel look. `eatAnswerTwin` and `stoodthere.ts` go back to `main`'s own words. With them goes the one other thing this
    branch mended there, a name at the very foot of the screen not heard at a second press (one more press, nothing harmed): filed at (47).
 
@@ -50,8 +50,8 @@ Any other button, name or box pressed within half a second of the last press nee
 3. A drift; a slow burst; ten presses 0.3 s apart, then one after half a second.
 4. A slow page: busy 0.6 s, a press 0.03 s after the first frame, and one made before the frame but past half a second: held, both.
 5. The spared thing: unmoved, moved, reworded, greyed then live, by another part, a cell that is no button; its click handed on by a phone; drawn afresh: waits.
-6. What stood unmoved, "Save" among it: waits, then is his after half a second. This turns this branch's own never-live tests that said "pressed as ever" (D4920; named in the closing report, D4503). A test of `main` that presses on at once
-   after a press beside this card is turned only by D4920, each named to him; the full unit run on GitHub finds them.
+6. What stood unmoved, "Save" among it: waits, then is his after half a second. This turns this branch's own never-live tests that said "pressed as ever" (D4940; named in the closing report, D4503). A test of `main` that presses on at once
+   after a press beside this card is turned only by D4940, each named to him; the full unit run on GitHub finds them.
 7. Not touched: typing, Enter on a button, a scroll begun inside the wait; Escape's Keep editing; "Keep editing" pressed twice and three times; the Input window's two questions, as `main` has them; every other question card; the Filter's own half second (D4812) with no question; a question in front (D3292).
 8. Two fingers: the first held down, the second put down 0.7 s later, both lifted, then a tap 0.09 s on: held; and the second lifted first. A drag begun on the spared thing, by mouse and finger, ends where he lets go. Bare page pressed first spares no button on it. A lost let-go; a press taken back by the browser; the gate gone after half a second, on another page too, and between tests.
 

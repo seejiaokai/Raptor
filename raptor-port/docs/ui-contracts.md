@@ -2216,8 +2216,8 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   saying the same, and nothing gone or moved from the points round it (so not a name that lay behind the Filter's panel, nor an armed "Delete"
   that slid under the finger; a control showing under 8 pixels is not heard either); "Add person" pressed
   twice itself adds once and its receipt stands. Where something came, a third quick press is not heard by it either.
-- **To be replaced, not built yet, for "Discard what you typed?" (his D4920, 31 Dec 26):** after a press beside it, nothing but the very thing that press landed on can be pressed until the
-  presses have stopped for half a second, counted from when the page has moved if that is later. The Input window's two questions and a press on "Keep editing" itself stay as in the live app (his D4921). Until it is built the next entry says what this branch does.
+- **To be replaced, not built yet, for "Discard what you typed?" (his D4940, 31 Dec 26):** after a press beside it, nothing but the very thing that press landed on can be pressed until the
+  presses have stopped for half a second, counted from when the page has moved if that is later. The Input window's two questions and a press on "Keep editing" itself stay as in the live app (his D4941). Until it is built the next entry says what this branch does.
 - **A press beside a question card is one press where it brings his form back into sight** (31 Dec 26, [FIRST-ADMIN-WALK-LEADS] (45)): a press beside a
   question card is its Keep editing (D3225), the page moves to his form (D3349), and the second press of a quick pair fell on what had come there: "Suspend",
   "Archive", a third on "Delete". Every such card goes through `DiscardCard.tsx backToHisBox` ("Discard what you typed?", the Input window's cross and its
