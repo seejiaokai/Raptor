@@ -748,11 +748,11 @@ export async function timedPresses(page: Page, phone: boolean, presses: { p: { x
   }
   await Promise.all(all); await cdp.detach()
 }
-/** From now on, note what each press refused as it goes down had met on Approvals: the button, and its line. */
+/** From now on, note what each press refused as it goes down had met on Approvals: the button, its line, and "(moving)" where that line was still sliding. */
 export const noteRefusals = (page: Page) => page.evaluate(() => {
   const stop = Event.prototype.stopImmediatePropagation, met: string[] = (window as any).met = []
   Event.prototype.stopImmediatePropagation = function () {
-    if (this.type === 'pointerdown') { const e = this.target as Element, l = e.closest('.appr-line'); met.push(`${e.closest('button')?.getAttribute('data-testid')} ${l?.getAttribute('data-testid')}${l?.textContent}`) }
+    if (this.type === 'pointerdown') { const e = this.target as Element, l = e.closest('.appr-line'); met.push(`${e.closest('button')?.getAttribute('data-testid')} ${l?.getAttribute('data-testid')}${l?.textContent}${l && getComputedStyle(l).transform !== 'none' ? ' (moving)' : ''}`) }
     stop.call(this)
   }
 })

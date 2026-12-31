@@ -67,8 +67,10 @@ const unlaid = HTMLElement.prototype.getBoundingClientRect
 const laid = () => {
   HTMLElement.prototype.getBoundingClientRect = function (this: HTMLElement) {
     /* (a line's two buttons stand in it, and go with it) */
-    const i = [...document.querySelectorAll('.appr-line, .appr-aline')].indexOf((this.matches('.appr-ok, .appr-no') ? this.closest('.appr-line, .appr-aline') : this)!)
-    return i < 0 ? new DOMRect(0, 0, 0, 0) : new DOMRect(0, 120 + (document.querySelector('.appr-pickpop') ? 320 : 0) + i * 60, 400, 60)
+    const row = this.matches('.appr-line, .appr-aline, .appr-ok, .appr-no') && this.closest('.appr-line, .appr-aline')
+    if (!row) return new DOMRect(0, 0, 0, 0)
+    const i = [...document.querySelectorAll('.appr-line, .appr-aline')].indexOf(row)
+    return new DOMRect(0, 120 + (document.querySelector('.appr-pickpop') ? 320 : 0) + i * 60, 400, 60)
   }
 }
 afterEach(() => { HTMLElement.prototype.getBoundingClientRect = unlaid })

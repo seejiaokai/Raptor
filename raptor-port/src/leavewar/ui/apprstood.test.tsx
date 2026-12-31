@@ -769,9 +769,9 @@ describe('one by one: after one line\'s Approve or Refuse the lines that move up
     const lay = vi.mocked(HTMLElement.prototype.getBoundingClientRect).getMockImplementation()!
     vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) { const r = lay.call(this), row = this.closest('.appr-line'); return row && left(row) ? new DOMRect(r.x, r.y + 60 * left(row), r.width, r.height) : r })
     HTMLElement.prototype.animate = function (this: HTMLElement) {
-      const el = this, began = t + late, end = began + 200; ends.set(el, end)
-      return { get playState() { return ends.get(el) !== end ? 'idle' : t < end ? 'running' : 'finished' }, get pending() { return t < began }, get startTime() { return t < began ? null : 100_000 + began }, get currentTime() { return Math.max(0, Math.min(200, t - began)) },
-        effect: { getComputedTiming: () => ({ endTime: 200, duration: 200 }) }, cancel() { if (ends.get(el) === end) ends.delete(el) } } as unknown as Animation
+      const el = this, began = t + late, end = began + 200; let gone = false; ends.set(el, end)   // (`gone`: cancelled, it says nothing more of itself, as in a browser)
+      return { get playState() { return gone || ends.get(el) !== end ? 'idle' : t < end ? 'running' : 'finished' }, get pending() { return !gone && t < began }, get startTime() { return gone || t < began ? null : 100_000 + began }, get currentTime() { return Math.max(0, Math.min(200, t - began)) },
+        effect: { getComputedTiming: () => ({ endTime: 200, duration: 200 }) }, cancel() { gone = true; if (ends.get(el) === end) ends.delete(el) } } as unknown as Animation
     }
     return () => { HTMLElement.prototype.animate = animate; vi.unstubAllGlobals() }
   }
