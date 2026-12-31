@@ -183,4 +183,11 @@ going down and refused whole; two times of one test clashed; and an eaten press 
 failure on the way was the test's own: it listened for the right button's menu on the window, where a stopped event is still heard.
 **The failed cure is out whole:** `stoodthere.ts` is `main`'s again word for word, `eatAnswerTwin` too.
 
+## Chat 710: `main` in, the presses in a real browser (31 Dec 26, evening)
+**`main` brought in** (2fc5c4c759, the Leave War's landings with it): `ui/presses.ts` keeps both sides' additions side by side, its reset for the tests clears both; nothing else of the code clashed. On the joined code 798 tests in 29
+files passed (runs 52967874119, 52967873910), the Leave War's press guards still running when written (52967874364).
+**In a real browser on GitHub** (`scripts/handpass/cardjump.mjs`, run 52967822546, a computer's size; pictures `D:/raptor-work/710/cj-pause/`): two presses where "Suspend" or "Archive" comes, three where "Delete" comes, three drifting 16 pixels a press,
+three 0.3 s apart, and a second press 30 pixels off, the road every earlier form left: each time his row open, both changes kept, "Delete" not armed. Two presses 0.9 s apart suspend him, as a press of his own should. "Keep editing" three times: nothing here, by where it stands.
+The picture of the 30-pixel try opened by the host. The same at a phone's size: `e2e/users-fit.spec.ts`, in the full check.
+
 ## Not checked
