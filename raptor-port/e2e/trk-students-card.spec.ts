@@ -142,6 +142,25 @@ test.describe('desktop', () => {
   })
 })
 
+/* THE CREW BOX IN HIS PHONE'S ENGINE (the re-walk's find, 1 Jan 27): Safari made a gone man's closed box as wide as the longest
+   line of its list, "RECON · archived", so on a phone 360 to 390 wide the bar took a third row for him alone. */
+test('Safari: the closed crew box of a gone man is as wide as his name, whole, and the bar no taller than for a man still here (D4960)', async ({ baseURL }) => {
+  test.skip(!existsSync(webkit.executablePath()), 'this machine has no WebKit'); test.setTimeout(120_000)
+  const safari = await webkit.launch(), bad: string[] = []
+  try {
+    const ctx = await safari.newContext({ baseURL, viewport: { width: 402, height: 874 }, hasTouch: true, isMobile: true }), page = await ctx.newPage(); await card(page, 3)
+    for (const width of [360, 375, 390, 402]) for (const cs of ['Ace', 'Recon', 'Sidewinder', 'Fourteenletter']) {
+      await page.setViewportSize({ width, height: 874 }); await page.selectOption('#activeSel', { index: 0 }); await told(page, [cs]); const here = await crew(page)
+      await told(page, [cs], [0]); await expect(page.locator('.crewnow')).toHaveText(cs.toUpperCase()); const c = await crew(page), at = `${width} wide, ${cs}`
+      if (width === 360) await shot(page, `safari-bar-${cs}`, '#page-tracker header')
+      if (c.left < 4 || c.right < 14 || Math.abs(c.mid) > 1.5) bad.push(`${at}: his name ${c.left} from the left, ${c.right} from the right, ${c.mid} off the middle`)
+      if (c.left + c.right > 45) bad.push(`${at}: the box is ${c.w} wide, ${c.left + c.right} more than his name`)
+      if (c.bar > here.bar || c.h !== here.h) bad.push(`${at}: the bar ${here.bar} to ${c.bar}, the box ${here.h} to ${c.h} tall`)
+    }
+  } finally { await safari.close() }
+  expect(bad).toEqual([])
+})
+
 /* HIS PHONE'S OWN ENGINE (the walk's find, 1 Jan 27). The Info half is drawn at 80%, and Safari draws no letter smaller than 9
    where Chrome shrinks it with the puck: a name of ten letters, whole on the schedule, was cut on the card, two to a row and one.
    What "whole at the usual width" means is asked of a puck of the same man outside the Info half, where the schedule draws it. */

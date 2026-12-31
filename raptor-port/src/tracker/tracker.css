@@ -592,10 +592,11 @@ svg.perf .edgehit{pointer-events:none}
 .chip.gone .puck{opacity:.55}
 /* …and in the closed crew box, drawn over it (Header.jsx): the box is as wide as the words, its own letters clear (their
    fill, never `color`: Chrome draws the box's arrow in that). The open
-   list's lines say their own colours, or Windows would open them clear too. */
+   list's lines say their own colours, or Windows would open them clear too. `contain`: or Safari makes the box as wide as the
+   list's longest line. */
 .crewbox{display:contents}
 .crewbox.gone{display:inline-grid;vertical-align:middle}.crewbox.gone>*{grid-area:1/1}
-.controls .crewbox.gone #activeSel{width:0;min-width:100%;max-width:none;-webkit-text-fill-color:transparent}
+.controls .crewbox.gone #activeSel{contain:size;width:0;min-width:100%;max-width:none;-webkit-text-fill-color:transparent}
 .crewbox.gone option{-webkit-text-fill-color:currentcolor;color:var(--ink);background:var(--panel2)}
 .crewnow{align-self:center;padding:0 26px 0 14px;font-size:12.5px;white-space:nowrap;color:var(--muted);pointer-events:none}
 /* The + Add dialog's roster picker: search box, then a scrolling list of
