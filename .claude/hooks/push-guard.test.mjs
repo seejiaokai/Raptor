@@ -1542,6 +1542,18 @@ test('round 7: CI is out only for the step it was taken out of, by every ordinar
     assert.equal(inherited(c), 'let through', c)
   for (const c of [`del env:CI; ${T}`, `Remove-Item env:ci; ${T}`, `Remove-Item -Path Env:\\CI -ErrorAction SilentlyContinue; ${T}`, `Remove-Item Env:CI; if ($?) { ${T} }`]) assert.equal(inherited(c, 'PowerShell'), 'let through', c)
 })
+test('round 8: CI is out for what a $( … ) runs too, and not where the step that takes it out may not have run', t => {
+  const { port, deps } = checkouts(t), T = BOTH_PART
+  const inherited = (command, tool_name = 'Bash') => verdict({ tool_name, cwd: port, tool_input: { command, run_in_background: true } }, { ...deps, ci: () => true })?.refuse ?? 'let through'
+  for (const c of [`unset CI; out=$(${T})`, `unset CI; echo "$(${T})"`, `cd . && unset CI && ${T}`, `if true; then unset CI; ${T}; fi`]) assert.equal(inherited(c), 'let through', c)
+  assert.equal(inherited(`Remove-Item Env:CI; $out = $(${T})`, 'PowerShell'), 'let through')
+  for (const c of [`false && unset CI; ${T}`, `true || unset CI; ${T}`, `true || unset CI && ${T}`, `if false; then unset CI; fi; ${T}`, `out=$(${T}); unset CI`, `(unset CI); out=$(${T})`, `env -u CI echo $(${T})`]) assert.match(inherited(c), /would not be counted/, c)
+  assert.match(inherited(`if ($false) { Remove-Item Env:CI }; ${T}`, 'PowerShell'), /would not be counted/)
+})
+test('round 8: a command whose one known word is yarn is read too', t => {
+  const { port, ask } = checkouts(t)
+  for (const tool of ['Bash', 'PowerShell']) { assert.match(ask('yarn test src/ui/a.test.ts src/ui/b.test.ts', tool, port), SEVERAL); assert.equal(ask('yarn install', tool, port), 'let through') }
+})
 test('round 7: a listing of test files runs no test and is not held for CI; a plain list still is', t => {
   const { port, deps } = checkouts(t), inherited = command => verdict({ tool_name: 'Bash', cwd: port, tool_input: { command, run_in_background: true } }, { ...deps, ci: () => true })?.refuse ?? 'let through'
   for (const c of ['npx vitest list --filesOnly', 'npx vitest list --filesOnly src/ui', 'CI=1 npx vitest list --filesOnly']) assert.equal(inherited(c), 'let through', c)

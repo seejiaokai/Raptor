@@ -106,7 +106,7 @@ function watchFolder(top, home, gitDir, copy = false) {
           (scope === 'repository' ||
            JSON.stringify(read(source)) === sourceBefore)) return
     } catch { /* no longer possible to establish the same identity */ }
-    throw Error(`the folder or its git changed while it was read: ${top}. Send again`)
+    throw Error(`the folder or its git changed while it was read: ${top}. Look which folder stands there now, then send again`)
   }
 }
 
@@ -191,31 +191,22 @@ export function whose(run, cwd, from) {
     }
   }
 
-  // 2. The folder it was typed in, from both ends of a shortcut (round 7). A copy must be the one named.
+  /* 2. The folder it was typed in. One reached by a shortcut is refused, a correct send too (his D4855): two shortcuts, one inside the other,
+     got past three designs that worked out where a shortcut leads. So nothing is worked out: an address that is not the folder's own, a link,
+     a mapped drive letter or a short Windows name, goes no further. A copy must be the one named. */
   let typed
   if (cwd != null) {
     const real = realPlace(cwd)
     if (!real) throw Error('cannot find the real folder the command was typed in')
 
-    // A shortcut may lead into a copy or out of one. For the spelling,
-    // climb from the parent of its first shortcut, before following it.
-    const written = resolve(cwd)
-    let outside = written
-    for (let p = written; dirname(p) !== p; p = dirname(p)) {
-      if (lstatSync(p).isSymbolicLink()) outside = dirname(p)
-    }
+    if (!same(resolve(cwd), real))
+      return { no: `it is typed in a folder reached by a shortcut ` +
+        `(${cwd}), so whose code is meant is not worked out. ` +
+        `Go to the folder itself and send from there: ${real}` }
 
-    const roots = new Set([projectAbove(real), projectAbove(outside)])
-    for (const root of roots) {
-      if (!root) continue
-      const f = of(root)
-      if (!f.at) throw Error('the folder the command was typed in has moved')
-      if (ours(f)) continue
-      if (typed && !same(typed.at, f.at))
-        return { no: `the shortcut crosses two different copies, ` +
-          `${typed.at} and ${f.at}. Start in the intended copy directly` }
-      typed = f
-    }
+    const root = projectAbove(real), f = root && of(root)
+    if (f && !f.at) throw Error('the folder the command was typed in has moved')
+    if (f && !ours(f)) typed = f
   }
   const named = from && realPlace(from.copy)
   const copy = from
@@ -223,8 +214,7 @@ export function whose(run, cwd, from) {
       ? typed : of(from.copy)
     : null
 
-  if (typed && !ours(typed) &&
-      !(copy?.at && same(copy.at, typed.at))) {
+  if (typed && !(copy?.at && same(copy.at, typed.at))) {
     typed.check?.()
     const add = correction(typed.at, itsOwn(typed) && typed.commit)
     return { no: from
@@ -240,6 +230,11 @@ export function whose(run, cwd, from) {
     if (!copy.at || !existsSync(join(copy.at, 'raptor-port', 'src')))
       return { no: `${from.copy} is no copy of the project: ` +
         'it has no raptor-port folder with the app in it' }
+    // a way back to the PC would lead through the link, into another folder's code (round 8)
+    for (const part of ['raptor-port', 'raptor-port/src'])
+      if (!same(realPlace(join(copy.at, part)) ?? '', join(copy.at, part)))
+        return { no: `${from.copy} is no copy of the project: its ${part} ` +
+          'is a link to another folder' }
     if (!itsOwn(copy))
       return { no: `${from.copy} has no git of its own` +
         (copy.why ? ` that git will read here (${copy.why})` : '') +
@@ -328,13 +323,20 @@ const thereIn = top => p => lstatSync(join(top, p), { throwIfNoEntry: false })
  *  text was read from the disk in this send. `modified(paths)`: which of them git finds other on the disk than in the tree (ls-files -m).
  *  Each must now be a plain file in a real folder of this one (no link, none behind a link), each one read must have no second name, and
  *  the tree must hold exactly what stands there now: so a file that was another's while it was read and is put right before the look is
- *  caught too, unless it reads the same, and then what goes is this folder's own text. */
-function ownNow(top, goes, read, modified) {
+ *  caught too, unless it reads the same, and then what goes is this folder's own text. `gone`: what this send found missing, and so goes as
+ *  deleted: none may stand there again by now (round 8). */
+function ownNow(top, goes, read, modified, gone) {
   checkLinks(top, goes)
   checkNames(top, read)
-  const moved = []
+  const moved = gone.filter(p => plainFile(top, p))
   for (let i = 0; i < read.length; i += 50) moved.push(...modified(read.slice(i, i + 50).map(p => ':(top,literal)' + p)))   // a command line holds only so many names
   if (moved.length) throw Error(`changed while it was read, so what would go is not what stands there now: ${some(moved)}. Send again`)
+}
+/* Does a file of this folder's own stand there: not a folder, nor one seen through a link? */
+function plainFile(top, p) {
+  const file = lstatSync(join(top, p), { throwIfNoEntry: false })
+  return !!file && !file.isDirectory() &&
+    same(realPlace(dirname(join(top, p))) ?? '', join(realPlace(top) ?? '', dirname(p)))
 }
 /* Files of one folder alone may go: one that is a link, or stands behind one, is another folder's. */
 function checkLinks(top, paths) {
@@ -460,7 +462,8 @@ function copySnapshot(run, own, files, id, ms, place) {
   const tree = git(['write-tree']).trim(), difference = ['diff-tree', '-r', '--no-renames', commit, tree]
   const went = pairs(git([...difference, '-z', '--name-status'])), goes = went.filter(([how]) => how !== 'D').map(([, p]) => p)
   // the one look: of what the tree holds, and of every path given to the add (one that is a folder now took in files nobody judged)
-  ownNow(top, [...new Set([...code, ...goes])], goes, paths => list(git(['ls-files', '-m', '-z', '--', ...paths])))
+  ownNow(top, [...new Set([...code, ...goes])], goes, paths => list(git(['ls-files', '-m', '-z', '--', ...paths])),
+    went.filter(([how]) => how === 'D').map(([, p]) => p))
   judged(went.map(([, p]) => p), new Set(code))
   const sent = seal(git, at, tree, commit, files, id, ms)
   return { commit: sent, top, branch: 'a copy of ' + commit.slice(0, 10), left: fresh.filter(p => where.get(p) === 'stays'),
@@ -492,9 +495,12 @@ function take(run, own, files, id, ms, place) {
   }
 }
 
-/* Every file that goes was chosen by its name: git reads a chosen name that is a folder by then as all that lies in it (round 7). */
+/* Every file that goes was chosen by its name: git reads a chosen name that is a folder by then as all that lies in it (round 7). Where the
+   disk tells no capitals apart, neither does this: git gives a new file its folder's name as it was saved, whatever the disk says (round 8). */
 function judged(paths, allowed) {
-  const extra = paths.filter(p => !allowed.has(p))
+  const plain = p => process.platform === 'win32' ? p.toLowerCase() : p
+  const chosen = new Set([...allowed].map(plain))
+  const extra = paths.filter(p => !chosen.has(plain(p)))
   if (extra.length) throw Error(
     `came in while the folder was read, and nobody has judged it: ` +
     `${some(extra)}. Send again`)
@@ -527,7 +533,8 @@ function checkoutSnapshot(run, own, files, id, ms, place) {
     refuse('a merge here still has conflicts: settle them first')
 
   // both lists of what may go are made before the first add: what git already follows, and new code
-  const allowed = new Set(list(git(['ls-files', '--cached', '-z'], at)))
+  const tracked = list(git(['ls-files', '--cached', '-z'], at))
+  const allowed = new Set(tracked)
   const fresh = list(git(['ls-files', '-z', '--others',
     '--exclude-standard', '--', ':/'], at))
   const code = fresh.filter(p => CODE.test(p))
@@ -562,6 +569,10 @@ function checkoutSnapshot(run, own, files, id, ms, place) {
   const notIn = of => list(git(['diff-tree', '-r', '-z', '--name-only',
     '--no-renames', '--diff-filter=d', of, tree], at))
 
+  // followed when this began, and no more: what the add found missing
+  const still = new Set(list(git(['ls-files', '--cached', '-z'], at)))
+  const gone = tracked.filter(p => !still.has(p) && !pictured(p))
+
   const read = notIn('HEAD').filter(p => !pictured(p))
   const goes = [...new Set([...notIn(base), ...read])]
 
@@ -569,7 +580,7 @@ function checkoutSnapshot(run, own, files, id, ms, place) {
      folder's own once it is added). A second name, and the text: every path not saved in a commit yet, which is what this send read. */
   ownNow(top, [...new Set([...code, ...goes])], read,
     paths => list(git(['-c', 'core.fsmonitor=false',
-      'ls-files', '-m', '-z', '--', ...paths], at)))
+      'ls-files', '-m', '-z', '--', ...paths], at)), gone)
 
   judged(goes, allowed)
 
@@ -762,6 +773,7 @@ export async function main(argv, deps = {}) {
   return CODES[v.word]
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+// by the real place of both: started by a shortcut's address it would say nothing and end as a pass does (round 8)
+if (process.argv[1] && same(realPlace(resolve(process.argv[1])) ?? '', realPlace(fileURLToPath(import.meta.url)) ?? '-')) {
   main(process.argv.slice(2)).then(c => { process.exitCode = c }, e => { console.log('NO RESULT: ' + (e?.message ?? e)); process.exitCode = 4 })
 }

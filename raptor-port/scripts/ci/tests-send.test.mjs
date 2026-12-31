@@ -2,12 +2,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { cpSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, linkSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, renameSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { filesOf, judge, messageOf, minutesFor, readTimes, runHere } from './tests-form.mjs'
-import { PICTURES, RESTORED, Wrong, copyPlace, main, readCommand, sendId, snapshot, trueRun, typedIn } from './tests-send.mjs'
+import { PICTURES, RESTORED, Wrong, copyPlace, main, readCommand, sendId, snapshot, trueRun, typedIn, whose } from './tests-send.mjs'
 import { splitSends } from '../pc-door.mjs'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -88,7 +88,8 @@ test('the times come from GitHub\'s own list; a set too wide for one machine is 
 
 // ---- the snapshot, on real throwaway repositories ----
 function repo(t) {
-  const base = mkdtempSync(join(tmpdir(), 'tests-send-test-')), dir = join(base, 'work'), own = join(base, 'own')
+  // by its real address: GitHub's Windows machines give the temp folder a short name, which a send refuses (D4855)
+  const base = mkdtempSync(join(realpathSync.native(tmpdir()), 'tests-send-test-')), dir = join(base, 'work'), own = join(base, 'own')
   t.after(() => rmSync(base, { recursive: true, force: true }))
   mkdirSync(own); mkdirSync(dir)
   const raw = (...args) => spawnSync('git', args, { cwd: dir, encoding: 'utf8' })
@@ -656,9 +657,9 @@ test('D4854 a send typed in a helper\'s copy that does not name that copy is ref
 })
 test('D4854 a send typed in a chat\'s own checkout, another worktree of it, or no project folder at all goes through', t => {
   const { base, dir, copy, commit, git, run } = copied(t), tree = join(base, 'tree'); git('worktree', 'add', '-q', '--detach', tree)
-  for (const cwd of [dir, join(dir, 'raptor-port'), tree, join(tree, 'raptor-port/src'), base, tmpdir()]) { assert.equal(typedIn(run, cwd), null, cwd); assert.equal(typedIn(run, cwd, { copy, commit }), null, cwd) }
-  // reached through a link it is the same checkout
-  const link = join(base, 'to-work'); symlinkSync(dir, link, 'junction'); assert.equal(typedIn(run, join(link, 'raptor-port')), null); rmSync(link)
+  for (const cwd of [dir, join(dir, 'raptor-port'), tree, join(tree, 'raptor-port/src'), base, realpathSync.native(tmpdir())]) { assert.equal(typedIn(run, cwd), null, cwd); assert.equal(typedIn(run, cwd, { copy, commit }), null, cwd) }
+  // reached through a link it is the same checkout, and refused all the same: nobody works out where a link leads (D4855)
+  const link = join(base, 'to-work'); symlinkSync(dir, link, 'junction'); assert.match(typedIn(run, join(link, 'raptor-port')) ?? 'let through', /shortcut/); rmSync(link)
 })
 test('D4854 the sender asks where it was typed before anything is made, and a refusal sends nothing', async () => {
   const w = world(); w.deps.typedIn = (run, cwd, from) => { assert.equal(cwd, process.cwd()); assert.equal(from, undefined); return 'typed in a copy' }
@@ -824,7 +825,7 @@ test('round 6+: a send asks once whose folder it is; the snapshot takes that ans
 })
 test('round 6+: a copy\'s own sender whose settings name no checkout that can send gives no line; a copy named through a link is the copy', t => {
   const { base, dir, copy, commit, run } = copied(t), link = join(base, 'to-copy'); symlinkSync(copy, link, 'junction')
-  assert.equal(typedIn(run, copy, { copy: link, commit }), null); assert.equal(typedIn(run, join(link, 'raptor-port'), { copy, commit }), null)
+  assert.equal(typedIn(run, copy, { copy: link, commit }), null); assert.match(typedIn(run, join(link, 'raptor-port'), { copy, commit }) ?? 'let through', /shortcut/, 'D4855')
   const s = snapshot(run, join(base, 'own'), [A], sendId('9', NOW), NOW, { copy: link, commit }); assert.equal(resolve(s.top).toLowerCase(), resolve(copy).toLowerCase()); rmSync(link)
   assert.equal(spawnSync('git', ['config', 'raptor.host', join(base, 'gone')], { cwd: copy }).status, 0)
   const said = typedIn(inFolder(copy), copy); assert.match(said, /sends for no folder/); assert.doesNotMatch(said, /node "|--copy "/)
@@ -849,11 +850,10 @@ function second(r, name, host = r.dir) {
   for (const p of readdirSync(r.copy)) if (p !== '.git') cpSync(join(r.copy, p), join(at, p), { recursive: true })
   tool('init', '-q'); tool('add', '-A'); tool('-c', 'user.name=c', '-c', 'user.email=c@c', 'commit', '-qm', 'copy'); tool('config', 'raptor.host', host); tool('config', 'raptor.commit', r.commit); return at
 }
-test('round 7: standing in a shortcut that leads inside a copy is standing in that copy', t => {
+test('D4855: a send typed in a shortcut that leads inside a copy is refused, whatever it names', t => {
   const r = copied(t), { base, copy, commit, run } = r, b = second(r, 'copy-b'), short = join(base, 'short'); symlinkSync(join(copy, 'raptor-port'), short, 'junction')
   try {
-    assert.match(typedIn(run, short) ?? 'let through', /does not name/); assert.match(typedIn(run, short, { copy: b, commit }) ?? 'let through', /names another folder/)
-    assert.equal(typedIn(run, short, { copy, commit }), null)
+    for (const from of [undefined, { copy: b, commit }, { copy, commit }]) assert.match(typedIn(run, short, from) ?? 'let through', /shortcut/)
   } finally { rmSync(short) }
 })
 test('round 7: a copy put in the named one\'s place while GitHub is asked is not sent', t => {
@@ -888,16 +888,14 @@ test('round 7 (it holds today): what the shell hands down to point git elsewhere
   assert.equal(seen.length, 2); for (const env of seen) { assert.ok(env); assert.equal(env.GIT_DIR, undefined); assert.equal(env.GIT_WORK_TREE, undefined) }
 })
 // ---- the redesign of round 7's cases: its own tests, N1 to N15 ----
-test('N1: a shortcut deep inside a copy still requires that copy', t => {
+test('N1: a shortcut that leads deep inside a copy is refused too (D4855)', t => {
   const r = copied(t), b = second(r, 'b')
   const link = join(r.base, 'deep')
   symlinkSync(join(r.copy, RP, 'src/ui'), link, 'junction')
   try {
-    assert.match(typedIn(r.run, link), /does not name/)
-    assert.match(typedIn(r.run, link, { copy: b, commit: r.commit }),
-      /names another folder/)
-    assert.equal(typedIn(r.run, link,
-      { copy: r.copy, commit: r.commit }), null)
+    for (const copy of [null, b, r.copy])
+      assert.match(typedIn(r.run, link, copy && { copy, commit: r.commit }) ??
+        'let through', /shortcut/)
   } finally { rmSync(link) }
 })
 
@@ -1262,17 +1260,15 @@ test('N13: both Git answer checks recognise silence independently', t => {
   }
 })
 
-test('N14: a shortcut out of a copy retains its original ancestry', t => {
+test('N14: a shortcut out of a copy is refused, wherever it leads (D4855)', t => {
   const r = copied(t), b = second(r, 'b')
   const link = join(r.copy, 'probe')
   for (const target of [r.base, r.dir, b]) {
     symlinkSync(target, link, 'junction')
     try {
-      assert.ok(typedIn(r.run, link), target)
-      assert.ok(typedIn(r.run, link, { copy: b, commit: r.commit }), target)
-      if (target === b)
-        assert.match(typedIn(r.run, link,
-          { copy: r.copy, commit: r.commit }), /two different copies/)
+      for (const copy of [null, b, r.copy])
+        assert.match(typedIn(r.run, link, copy && { copy, commit: r.commit }) ??
+          'let through', /shortcut/, target)
     } finally { rmSync(link) }
   }
 })
@@ -1329,4 +1325,109 @@ test('N15: Git failure names the command after its settings', t => {
   assert.throws(() => snapshot(run, r.own, [A], sendId('9', NOW), NOW),
     /git ls-files failed: failed look/)
   assert.ok(reached)
+})
+
+// ---- a folder shortcut is refused (D4855), and round 8's small ones, each seen failing first ----
+const through = said => said ?? 'let through'
+test('D4855: two shortcuts one inside the other, a shortcut to a shortcut, and one in the middle of the address are each refused', t => {
+  const r = copied(t), { base, dir, copy, commit, run } = r, b = second(r, 'copy-b'), made = []
+  const link = (to, at) => { symlinkSync(to, at, 'junction'); made.push(at); return at }
+  mkdirSync(join(base, 'outside'))
+  const current = link(copy, join(base, 'outside/current'))
+  link(dir, join(copy, 'exit')); link(b, join(copy, 'to-b')); const again = link(current, join(base, 'again'))
+  try {
+    for (const at of [join(current, 'exit'), join(current, 'to-b'), join(current, 'exit/raptor-port'), again, join(again, 'exit'), join(current, 'raptor-port/src')])
+      for (const from of [undefined, { copy, commit }, { copy: b, commit }]) assert.match(through(typedIn(run, at, from)), /shortcut/, at)
+  } finally { for (const at of made.reverse()) rmSync(at) }
+})
+test('D4855: the refusal names the real folder and says to go there, and what is asked by its real address is judged as before', t => {
+  const r = copied(t), { base, dir, copy, commit, run } = r, link = join(base, 'short'); symlinkSync(copy, link, 'junction')
+  try {
+    const said = typedIn(run, join(link, 'raptor-port'), { copy, commit })
+    assert.ok(said.includes(join(copy, 'raptor-port')), said); assert.match(said, /Go to the folder itself/); assert.doesNotMatch(said, /node "|--copy "/)
+  } finally { rmSync(link) }
+  assert.equal(typedIn(run, join(copy, 'raptor-port'), { copy, commit }), null); assert.match(typedIn(run, copy), /does not name/); assert.equal(typedIn(run, dir), null)
+  // the disk does not tell capitals apart on Windows, and a shell keeps them as they were typed
+  if (process.platform === 'win32') { assert.equal(typedIn(run, dir.toUpperCase()), null); assert.equal(typedIn(run, copy.toLowerCase(), { copy, commit }), null) }
+})
+test('D4855: the shell\'s own address reaches the question, and nothing is sent from a shortcut', t => {
+  if (process.platform !== 'win32') return                               // there a program is always told the real one
+  const r = copied(t), link = join(r.base, 'short'); symlinkSync(r.dir, link, 'junction')
+  const sender = join(import.meta.dirname, 'tests-send.mjs')
+  try {
+    const x = spawnSync(process.execPath, [sender, '--chat', '9', '--files', A, '--dry-run'], { cwd: join(link, 'raptor-port'), encoding: 'utf8' })
+    assert.equal(x.status, 2, x.stdout + x.stderr); assert.match(x.stdout, /WRONG COMMAND: [^]*shortcut/)
+  } finally { rmSync(link) }
+})
+test('round 8: the sender started by a shortcut\'s address runs, and never ends as a pass with nothing said', t => {
+  const r = repo(t), link = join(r.base, 'to-app'); symlinkSync(join(import.meta.dirname, '../..'), link, 'junction')
+  try {
+    const x = spawnSync(process.execPath, [join(link, 'scripts/ci/tests-send.mjs'), '--chat', '9'], { cwd: r.base, encoding: 'utf8' })
+    assert.equal(x.status, 2, x.stdout + x.stderr); assert.match(x.stdout, /^WRONG COMMAND: /m)
+  } finally { rmSync(link) }
+})
+test('round 8: a copy whose raptor-port or src is a link is no copy, and no way back leads through it', async t => {
+  for (const part of ['raptor-port', 'raptor-port/src']) {
+    const r = copied(t), { base, dir, copy, commit, run } = r, far = join(base, 'far'), at = join(copy, part), said = [], was = process.cwd()
+    renameSync(at, far); symlinkSync(far, at, 'junction')
+    try {
+      process.chdir(dir)
+      assert.equal(await main(['--chat', '9', '--files', A, '--copy', copy, '--commit', commit], { run, log: x => said.push(x), note() {}, times: () => ({}) }), 2, said.join('\n'))
+      assert.match(said.at(-1), /link/, part); assert.doesNotMatch(said.join('\n'), /npx vitest/, part)
+    } finally { process.chdir(was); rmSync(at) }
+  }
+})
+test('round 8: a deleted file put back before the tree is written is no result, from a chat\'s folder and from a copy', t => {
+  const gone = RP + 'src/gone.ts'
+  for (const which of ['checkout', 'copy']) {
+    const r = copied(t), top = which === 'copy' ? r.copy : r.dir, from = which === 'copy' ? { copy: r.copy, commit: r.commit } : undefined
+    const text = readFileSync(join(top, gone)); rmSync(join(top, gone)); let back = false
+    const run = (cmd, args, o) => { if (args.includes('write-tree')) { back = true; writeFileSync(join(top, gone), text) } return r.run(cmd, args, o) }
+    assert.throws(() => snapshot(run, r.own_, [A], sendId('9', NOW), NOW, from), e => !(e instanceof Wrong) && /changed while it was read[^]*src\/gone\.ts/.test(e.message), which); assert.ok(back)
+    // still gone, it goes as deleted
+    rmSync(join(top, gone)); assert.ok(!r.names(snapshot(r.run, r.own_, [A], sendId('9', NOW), NOW, from)).includes(gone), which)
+  }
+  // taken out of git and left on the disk, or a folder where the file was: neither was put back
+  const r = repo(t); r.git('rm', '-q', '--cached', 'root.txt'); assert.ok(!r.names(r.snap()).includes('root.txt'))
+  rmSync(join(r.dir, gone)); mkdirSync(join(r.dir, gone)); r.put(gone + '/in.ts', 'x'); assert.ok(r.names(r.snap()).includes(gone + '/in.ts'))
+})
+test('round 8: a folder whose capitals on the disk are not git\'s stops no send', t => {
+  if (process.platform !== 'win32') return
+  const r = repo(t), at = n => join(r.dir, RP + 'src', n)
+  r.put(RP + 'src/panel/one.ts', '1'); r.git('add', '-A'); r.git('commit', '-qm', 'p')
+  renameSync(at('panel'), at('tmp_')); renameSync(at('tmp_'), at('Panel')); r.put(RP + 'src/Panel/two.ts', '2')
+  assert.ok(r.names(r.snap()).some(p => /src\/panel\/two\.ts$/i.test(p)))
+})
+test('round 8: another raptor-port or src in the same place is another folder', t => {
+  for (const part of ['raptor-port', 'raptor-port/src']) {
+    const r = copied(t), at = join(r.dir, part), spare = join(r.base, 'spare'); cpSync(at, spare, { recursive: true })
+    const place = whose(r.run, r.dir); place.check()
+    renameSync(at, join(r.base, 'was')); renameSync(spare, at)
+    assert.throws(() => place.check(), /changed while it was read/, part); place.own.check('repository')
+  }
+})
+test('round 8: a copy\'s settings rewritten in place are other settings, of another length or of another time', t => {
+  for (const how of ['size', 'time']) {
+    const r = copied(t), file = join(r.copy, '.git/config'), text = readFileSync(file, 'utf8'), then = new Date(NOW - 60_000); utimesSync(file, then, then)
+    const place = whose(r.run, r.copy, { copy: r.copy, commit: r.commit }); place.check()
+    writeFileSync(file, how === 'size' ? text + '# more\n' : text.replace(r.commit, r.commit.replace(/^./, c => c === 'a' ? 'b' : 'a')))
+    if (how === 'size') utimesSync(file, then, then)
+    assert.throws(() => place.check(), /changed while it was read/, how)
+  }
+})
+test('round 8: a list of GitHub\'s branches that is cut short is no answer', t => {
+  const r = copied(t)
+  const run = (cmd, args, o) => { const x = r.run(cmd, args, o); return args.includes('ls-remote') ? { ...x, stdout: x.stdout + 'abc123\trefs/hea' } : x }
+  assert.throws(() => snapshot(run, r.own_, [A], sendId('9', NOW), NOW, { copy: r.copy, commit: r.commit }), e => !(e instanceof Wrong) && /complete list of branches/.test(e.message))
+})
+test('round 8: a copy\'s own sender gives no line for a host that is a checkout but cannot send', t => {
+  const r = copied(t), host = join(r.base, 'host'), g = (...a) => assert.equal(spawnSync('git', a, { cwd: host, encoding: 'utf8' }).status, 0, a.join(' '))
+  mkdirSync(join(host, 'raptor-port/src'), { recursive: true }); writeFileSync(join(host, 'raptor-port/src/a.ts'), 'a')
+  g('init', '-q'); g('add', '-A'); g('-c', 'user.name=c', '-c', 'user.email=c@c', 'commit', '-qm', 'alone')
+  assert.equal(spawnSync('git', ['config', 'raptor.host', host], { cwd: r.copy }).status, 0)
+  const said = typedIn(inFolder(r.copy), r.copy); assert.match(said, /sends for no folder/); assert.doesNotMatch(said, /node "|--copy "/)
+})
+test('round 8: "send again" after a folder was swapped says to look first which folder stands there now', t => {
+  const r = copied(t), place = whose(r.run, r.dir); renameSync(join(r.dir, 'raptor-port'), join(r.base, 'was')); mkdirSync(join(r.dir, 'raptor-port/src'), { recursive: true })
+  assert.throws(() => place.check(), /[Ll]ook which folder stands there now[^]*send again/)
 })
