@@ -146,7 +146,7 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Outlaw 
 
 **How long is half a second here.** Give every press's own time from your listener, not from your script's waits. A press meant to be too soon goes down no later than 0.40 s after the let-go before it, one meant to count no sooner than 0.65 s. What falls between is RECORDED, never judged.
 
-**When a try is void.** Read what lies at the spot BEFORE B. If the very button, box or day a later press is meant to hit already lies under B, that button is the thing pressed first, a second press on it rightly acts (rule 3), and the try proves nothing: scroll the form out of sight, or choose another spot, and do it again. Only A4 and A7 (b) press the same thing twice on purpose.
+**When a try is void.** Read what lies at the spot BEFORE B. If the very button, box or day a later press is meant to hit already lies under B, that button is the thing pressed first, a second press on it rightly acts (rule 3), and the try proves nothing: scroll the form out of sight, or choose another spot, and do it again. Only A4, A5 (a) and (b), and A7 (b) press the same thing twice on purpose.
 
 **A1. The fault itself, everywhere under the finger** · Saber (142's master admin) · P, D and L
 - **Setup:** Admin → Users, Ranger's (142's member's) row open, his Role and his access to 149 changed, not saved. Scroll to the top of the list (P and L: a finger's flick; D: the wheel). Raise: another person's name pressed.
@@ -229,7 +229,7 @@ Hidden ids for a script: Ranger `bane`, Saber `stiff`, Hunter `prowler`, Outlaw 
 
 **A10. The plain round, then a round of your own** · Saber · D, then P · about 15 minutes
 - **The plain round,** at your own pace, none of it told where to click, nothing here about the wait: Ranger's sign-in is changing and he is becoming an admin; halfway through you remember to look at another person; you decide to finish Ranger first, then look at the other one. Something you just saved was wrong: take it back. Put it right, sign out, sign in again and check all of it. Double-press once or twice where a person well might.
-- **EXPECTED:** every task done. No press has to be made twice, but one that only closed a question or the open Filter (as it should), or one made within half a second after it. Every word kept, or given up by your own **Discard**; what was saved is there after signing in again.
+- **EXPECTED:** every task done. No press has to be made twice, but one that only closed a question or the open Filter (as it should), or one made before you had stopped pressing for half a second. Every word kept, or given up by your own **Discard**; what was saved is there after signing in again.
 - **RECORD:** every press you had to repeat, with the time since the press before it.
 - **A round of your own:** at least three paths no scenario above names, each aimed at a quick press doing something nobody meant, or at a press that ought to act and does not. Write for each: why you thought of it, the presses, what came.
 - **DECIDES:** the end of each task; whatever you found.
