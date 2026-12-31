@@ -9,7 +9,7 @@
    desktop cases in `lw-desktop`, each skipped in the other. Pictures are written only when G16A_WALK names a folder (the
    walk's own, never the project). */
 import { expect, test, type Page } from '@playwright/test'
-import { lwRole, lwView, openLeaveWar, raptorRole } from './app'
+import { fingerTap, lwRole, lwView, openLeaveWar, raptorRole } from './app'
 
 const CARD = '[data-testid="discard-card"]'
 const WALK = process.env.G16A_WALK
@@ -45,11 +45,11 @@ async function newWarTwo(page: Page, press: 'tap' | 'click') {
   await page.selectOption('[data-testid="war-picker"]', { label: '+ New period' })
   await expect(tid(page, 'war-sheet')).toBeVisible()
   const name = tid(page, 'war-name')
-  if (press === 'tap') await name.tap(); else await name.click()
+  if (press === 'tap') await fingerTap(name); else await name.click()
   await name.fill('Summer 31')
   const days = page.locator('[data-testid="war-sheet"] [data-testid^="war-day-"]:not([disabled])')
   const a = days.nth(3), b = days.nth(9)
-  if (press === 'tap') { await a.tap(); await b.tap() } else { await a.click(); await b.click() }
+  if (press === 'tap') { await fingerTap(a); await fingerTap(b) } else { await a.click(); await b.click() }
   await expect(tid(page, 'war-selection')).not.toHaveText('Pick a start date')
 }
 
@@ -60,7 +60,7 @@ test.describe('G1-6a on his iPhone (402 × 874, touch)', () => {
   test('case 1 — "New leave war" typed: its ✕ — the card under the ✕, right edges together, the middle of Keep editing is that button (picture 04)', async ({ page }) => {
     await openLeaveWar(page)
     await newWarTwo(page, 'tap')
-    await tid(page, 'war-cancel').tap()
+    await fingerTap(tid(page, 'war-cancel'))
     await page.waitForSelector(CARD)
     expect(await sub(page)).toBe('New leave war')
     const h = await hangOf(page, '[data-testid="war-cancel"]')
@@ -69,7 +69,7 @@ test.describe('G1-6a on his iPhone (402 × 874, touch)', () => {
     expect(h.onScreen, 'wholly on screen').toBe(true)
     await keepAndGoAreThemselves(page)
     await picture(page, 'c1-phone-war-x')
-    await tid(page, 'discard-stay').tap()
+    await fingerTap(tid(page, 'discard-stay'))
     await expect(page.locator(CARD)).toHaveCount(0)
     await expect(tid(page, 'war-sheet')).toBeVisible()
     await expect(tid(page, 'war-name')).toHaveValue('Summer 31')
@@ -89,7 +89,7 @@ test.describe('G1-6a on his iPhone (402 × 874, touch)', () => {
     expect(h.onScreen).toBe(true)
     await keepAndGoAreThemselves(page)
     await picture(page, 'c1-phone-sqn-button')
-    await tid(page, 'discard-stay').tap()
+    await fingerTap(tid(page, 'discard-stay'))
     await expect(page.locator(CARD)).toHaveCount(0)
     await expect(tid(page, 'war-sheet')).toBeVisible()
     await expect(tid(page, 'war-name')).toHaveValue('Summer 31')
@@ -102,14 +102,14 @@ test.describe('G1-6a on his iPhone (402 × 874, touch)', () => {
     await page.selectOption('[data-testid="war-picker"]', { label: '+ New period' })
     await expect(tid(page, 'war-sheet')).toBeVisible()
     const days = page.locator('[data-testid="war-sheet"] [data-testid^="war-day-"]:not([disabled])')
-    await days.nth(3).tap(); await days.nth(9).tap()
+    await fingerTap(days.nth(3)); await fingerTap(days.nth(9))
     /* the name typed last, by the keys — the box he typed in last (emptied first of the name the dates gave it) */
-    await tid(page, 'war-name').tap()
+    await fingerTap(tid(page, 'war-name'))
     await tid(page, 'war-name').fill('')
     await page.keyboard.type('Summer 31')
-    await tid(page, 'war-cancel').tap()
+    await fingerTap(tid(page, 'war-cancel'))
     await page.waitForSelector(CARD)
-    await tid(page, 'discard-stay').tap()
+    await fingerTap(tid(page, 'discard-stay'))
     expect(await page.evaluate(() => (document.activeElement as HTMLElement | null)?.dataset.testid), 'the caret in the name box').toBe('war-name')
     /* the keys still type into it — the keyboard is up on his phone */
     await page.keyboard.type('!')
@@ -123,7 +123,7 @@ test.describe('G1-6a on his iPhone (402 × 874, touch)', () => {
     await tid(page, 'cell-ammo-2026-01-13').tap()
     await expect(tid(page, 'bid-picker')).toBeVisible()
     const head = (await page.locator('[data-testid="bid-picker"] .bidsheet-hd').innerText()).replace(/\s+/g, ' ')
-    await tid(page, 'portion-am').tap()
+    await fingerTap(tid(page, 'portion-am'))
     await tid(page, 'bid-remarks').fill('Family trip')
     const other = tid(page, 'cell-slipway-2026-01-16')
     await other.scrollIntoViewIfNeeded()
@@ -141,7 +141,7 @@ test.describe('G1-6a on his iPhone (402 × 874, touch)', () => {
     expect(h.onScreen).toBe(true)
     await keepAndGoAreThemselves(page)
     await picture(page, 'c2-phone-grid-day')
-    await tid(page, 'discard-go').tap()
+    await fingerTap(tid(page, 'discard-go'))
     await expect(page.locator(CARD)).toHaveCount(0)
     await expect(tid(page, 'bid-picker')).toHaveCount(0)
     await page.waitForTimeout(300)
@@ -153,21 +153,21 @@ test.describe('G1-6a on his iPhone (402 × 874, touch)', () => {
     await lwRole(page, 'admin')
     await raptorRole(page, 'admin')
     expect(await page.evaluate(() => (window as any).lwCreateWar('Q1 31', '2031-01-01', '2031-03-31'))).toBe('created')
-    await tid(page, 'settings-open').tap(); await tid(page, 'settings-days').tap()
-    await tid(page, 'days-tab-holidays').tap()
-    for (let i = 0; i < 8 && (await tid(page, 'hol-year').textContent()) !== '2031'; i++) await tid(page, 'hol-next').tap()
-    await tid(page, 'hol-add').tap()
+    await tid(page, 'settings-open').tap(); await fingerTap(tid(page, 'settings-days'))
+    await fingerTap(tid(page, 'days-tab-holidays'))
+    for (let i = 0; i < 8 && (await tid(page, 'hol-year').textContent()) !== '2031'; i++) await fingerTap(tid(page, 'hol-next'))
+    await fingerTap(tid(page, 'hol-add'))
     await tid(page, 'hol-name').fill('National Day')
     const MONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
     const [m, y] = (await page.locator('[data-testid="holcal-title"] .dcal-my').textContent())!.trim().toLowerCase().split(/\s+/)
-    for (let d = 2031 * 12 + 7 - (+y * 12 + MONTHS.indexOf(m)); d > 0; d--) await tid(page, 'holcal-next').tap()
-    await tid(page, 'holcal-day-2031-08-09').tap()
-    await tid(page, 'hol-save').tap()
-    await tid(page, 'hol-wait-period').tap()
+    for (let d = 2031 * 12 + 7 - (+y * 12 + MONTHS.indexOf(m)); d > 0; d--) await fingerTap(tid(page, 'holcal-next'))
+    await fingerTap(tid(page, 'holcal-day-2031-08-09'))
+    await fingerTap(tid(page, 'hol-save'))
+    await fingerTap(tid(page, 'hol-wait-period'))
     await expect(tid(page, 'war-sheet')).toBeVisible()
     /* two boxes: a name of his own, and other dates picked (a day pressed starts a new span) */
     await tid(page, 'war-name').fill('Rest of 31')
-    await page.locator('[data-testid="war-sheet"] [data-testid^="war-day-"]:not([disabled])').nth(5).tap()
+    await fingerTap(page.locator('[data-testid="war-sheet"] [data-testid^="war-day-"]:not([disabled])').nth(5))
     /* a tap behind the sheet, on the Calendar's form above it */
     const pt = await page.evaluate(() => {
       const s = document.querySelector<HTMLElement>('[data-testid="war-sheet"]')!.getBoundingClientRect()
@@ -185,7 +185,7 @@ test.describe('G1-6a on his iPhone (402 × 874, touch)', () => {
     expect(h.onScreen).toBe(true)
     await keepAndGoAreThemselves(page)
     await picture(page, 'c6-phone-raised-sheet')
-    await tid(page, 'discard-stay').tap()
+    await fingerTap(tid(page, 'discard-stay'))
     await expect(page.locator(CARD)).toHaveCount(0)
     await expect(tid(page, 'war-sheet')).toBeVisible()
     await expect(tid(page, 'war-name')).toHaveValue('Rest of 31')

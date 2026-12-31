@@ -19,7 +19,7 @@ import { setFlyDays } from '../../state/flyplan'
 import { initStore, lwHistInit, setRole } from '../state/store'
 import { setLwOnScreen } from '../state/screen'
 import { memoryBackend } from '../state/storage'
-import { atOneMoment, elevenCounters, ownClock } from '../testkit'
+import { atOneMoment, elevenCounters, hasStood, ownClock } from '../testkit'
 import { setDaysWin } from '../../ui/pops'
 import { DaysWindow } from '../../ui/DaysWindow'
 import { DiscardCard } from '../../ui/DiscardCard'
@@ -51,7 +51,10 @@ const opens = (what: string) => {
   expect(picker(), `${what}: the tap on the day is his — it opens`).toBeTruthy()
 }
 /* the time between two taps is the test's own, never the machine's (testkit `ownClock`) */
-const { wait } = ownClock()
+const { wait, pass } = ownClock()
+/* THE WINDOW HAS STOOD HALF A SECOND BEFORE HE PRESSES IN IT (his D4790, 29 Dec 26: one just opened ignores a finger's tap; ui/opened.ts): drawn,
+   then the clock alone moves. The time between the tap that closes it and the tap after is what these tests are about, and is left as it was */
+const stood = () => hasStood(pass)
 /* a finger's tap with its lift: its press, its release and then its click (the guard counts a press's age from its lift)
    — at one moment, as a tap */
 const tapUp = (el: Element, x = 10, y = 10) => atOneMoment(() => {
@@ -102,6 +105,7 @@ describe('the Required rows\' windows ([LW-DOUBLETAP-MORE-WINDOWS])', () => {
   it('the selection panel\'s ✕', async () => {
     render(<Matrix />)
     await pickReq(MON, TUE)
+    await stood()
     tap(screen.getByTestId('req-panel-x'))
     expect(screen.queryByTestId('req-panel')).toBeNull()
     second('the selection panel\'s ✕')
@@ -110,6 +114,7 @@ describe('the Required rows\' windows ([LW-DOUBLETAP-MORE-WINDOWS])', () => {
   it('the selection panel\'s Apply', async () => {
     render(<Matrix />)
     await pickReq(MON, TUE)
+    await stood()
     fireEvent.change(screen.getByTestId('req-panel-num'), { target: { value: '14' } })
     tap(screen.getByTestId('req-panel-apply'))
     expect(screen.queryByTestId('req-panel'), 'applied and closed').toBeNull()
@@ -120,6 +125,7 @@ describe('the Required rows\' windows ([LW-DOUBLETAP-MORE-WINDOWS])', () => {
     setFlyDays([{ iso: MON, p: 12, w: 8 }])
     render(<Matrix />)
     await pickReq(MON, TUE)
+    await stood()
     tap(screen.getByTestId('req-panel-clear'))
     expect(screen.queryByTestId('req-panel'), 'cleared and closed').toBeNull()
     second('the selection panel\'s Clear')
@@ -131,6 +137,7 @@ describe('the Required rows\' windows ([LW-DOUBLETAP-MORE-WINDOWS])', () => {
   it('the selection panel\'s ✕ answered "Discard": the second tap opens nothing behind the panel', async () => {
     render(<><Matrix /><DiscardCard /></>)
     await pickReq(MON, TUE)
+    await stood()
     fireEvent.change(screen.getByTestId('req-panel-num'), { target: { value: '14' } })
     fireEvent.click(screen.getByTestId('req-panel-run'))
     tapUp(screen.getByTestId('req-panel-x'))
@@ -148,6 +155,7 @@ describe('the Required rows\' windows ([LW-DOUBLETAP-MORE-WINDOWS])', () => {
     render(<Matrix />)
     for (const [btn, what] of [['reqname-close', '✕'], ['reqname-save', 'Save'], ['reqname-cancel', 'Cancel']] as const) {
       fireEvent.click(screen.getByTestId('fly-name-req-p'))
+      await stood()
       expect(screen.getByTestId('req-name-form')).toBeTruthy()
       if (btn === 'reqname-save') fireEvent.change(screen.getByTestId('reqname-name'), { target: { value: `Pilots ${what}` } })
       tap(screen.getByTestId(btn))
@@ -169,18 +177,20 @@ describe('the Required rows\' windows ([LW-DOUBLETAP-MORE-WINDOWS])', () => {
 })
 
 describe('the day-details panel', () => {
-  it('its ✕', () => {
+  it('its ✕', async () => {
     render(<Matrix />)
     act(() => openDayPanel('2026-01-12'))
+    await stood()
     expect(screen.getByTestId('win-lwday')).toBeTruthy()
     tap(screen.getByTestId('win-lwday-x'))
     expect(screen.queryByTestId('win-lwday')).toBeNull()
     second('the day panel\'s ✕')
   })
 
-  it('its ‹ › step it and keep it up: a double tap on › steps twice, and arms nothing', () => {
+  it('its ‹ › step it and keep it up: a double tap on › steps twice, and arms nothing', async () => {
     render(<Matrix />)
     act(() => openDayPanel('2026-01-12'))
+    await stood()
     tap(screen.getByTestId('lwday-next'))
     tap(screen.getByTestId('lwday-next'))
     expect(screen.getByTestId('lwday-body').getAttribute('data-iso')).toBe('2026-01-14')
@@ -189,10 +199,11 @@ describe('the day-details panel', () => {
 })
 
 describe('the under-manned days list', () => {
-  it('a row tapped takes the grid to that day and closes the list: a second tap there opens nothing', () => {
+  it('a row tapped takes the grid to that day and closes the list: a second tap there opens nothing', async () => {
     elevenCounters()   // the red days come from the counters (undermanned.test.tsx); the app starts with none (D669)
     render(<Matrix />)
     fireEvent.click(screen.getByTestId('undermanned'))
+    await stood()
     tap(screen.getByTestId('undermanned-day-2026-01-08'))
     expect(screen.queryByTestId('undermanned-list')).toBeNull()
     second('the under-manned list\'s row')
@@ -209,6 +220,7 @@ describe('the move banners', () => {
   it('the move banner\'s Cancel', async () => {
     render(<Matrix />)
     pickUp()
+    await stood()
     await wait(450)   // past the move's own guard on the spot Move was pressed (D262)
     tap(screen.getByTestId('move-cancel'))
     expect(screen.queryByTestId('move-banner')).toBeNull()
@@ -225,6 +237,7 @@ describe('the move banners', () => {
     try {
       render(<Matrix />)
       pickUp()
+      await stood()
       act(() => { narrow = true; listeners.forEach(f => f()) })
       await wait(450)
       fireEvent.click(screen.getByTestId('cell-asics-2026-01-30'))
@@ -239,6 +252,7 @@ describe('the move banners', () => {
     fireEvent.click(screen.getByTestId('event-0-2026-01-01'))
     fireEvent.click(screen.getByTestId('event-peek-edit'))
     fireEvent.click(screen.getByTestId('event-move'))
+    await stood()
     expect(screen.getByTestId('event-move-banner')).toBeTruthy()
     await wait(450)
     tap(screen.getByTestId('event-move-cancel'))
@@ -253,17 +267,19 @@ describe('New period and Open for bidding', () => {
     expect(screen.getByTestId('war-sheet')).toBeTruthy()
   }
 
-  it('New period\'s ✕', () => {
+  it('New period\'s ✕', async () => {
     render(<><Topbar /><Matrix /></>)
     newPeriod()
+    await stood()
     tap(screen.getByTestId('war-cancel'))
     expect(screen.queryByTestId('war-sheet')).toBeNull()
     second('New period\'s ✕')
   })
 
-  it('New period\'s Create (the grid goes to the new period)', () => {
+  it('New period\'s Create (the grid goes to the new period)', async () => {
     render(<><Topbar /><Matrix /></>)
     newPeriod()
+    await stood()
     fireEvent.change(screen.getByTestId('war-name'), { target: { value: 'JUL 28' } })
     const goTo = (yyyymm: string) => {
       for (let i = 0; i < 72; i++) {
@@ -280,9 +296,10 @@ describe('New period and Open for bidding', () => {
     second('New period\'s Create', 'cell-asics-2028-07-10')
   })
 
-  it('Open for bidding\'s ✕', () => {
+  it('Open for bidding\'s ✕', async () => {
     render(<Matrix />)
     fireEvent.click(screen.getByTestId('open-chip'))
+    await stood()
     expect(screen.getByTestId('open-dates')).toBeTruthy()
     tap(screen.getByTestId('open-dates-close'))
     expect(screen.queryByTestId('open-dates')).toBeNull()
@@ -292,9 +309,10 @@ describe('New period and Open for bidding', () => {
 
 /* what the built guard lets through, it lets through here too */
 describe('what still goes through', () => {
-  it('a finger\'s quick tap on another day, away from the ✕, opens it', () => {
+  it('a finger\'s quick tap on another day, away from the ✕, opens it', async () => {
     render(<Matrix />)
     act(() => openDayPanel('2026-01-12'))
+    await stood()
     tap(screen.getByTestId('win-lwday-x'))
     tap(screen.getByTestId(CELL), 200, 300)
     expect(picker()).toBeTruthy()
@@ -303,14 +321,16 @@ describe('what still goes through', () => {
   it('a tap after the moment opens as ever', async () => {
     render(<Matrix />)
     act(() => openDayPanel('2026-01-12'))
+    await stood()
     tap(screen.getByTestId('win-lwday-x'))
     await wait(650)
     opens('after the moment')
   })
 
-  it('a window closed by Escape leaves no press to guard: a tap at once opens', () => {
+  it('a window closed by Escape leaves no press to guard: a tap at once opens', async () => {
     render(<Matrix />)
     act(() => openDayPanel('2026-01-12'))
+    await stood()
     tap(screen.getByTestId('lwday-body'))   // a press inside the window, at the old spot
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(screen.queryByTestId('win-lwday')).toBeNull()
@@ -359,6 +379,7 @@ describe('the reads\' faults: Escape from the pad, the slim Approvals bar, the C
   it('the slim "Back to Approvals" bar\'s ✕: the second tap opens nothing behind it, a tap after the moment opens', async () => {
     render(<LeaveWarPage />)
     act(() => setApprMode('bar'))
+    await stood()
     expect(screen.getByTestId('appr-slim')).toBeTruthy()
     tap(screen.getByTestId('appr-slim-x'))
     expect(screen.queryByTestId('appr-slim')).toBeNull()
@@ -371,6 +392,7 @@ describe('the reads\' faults: Escape from the pad, the slim Approvals bar, the C
   it('the Calendar window\'s ✕ (⚙ → Calendar…): the second tap opens nothing behind it', async () => {
     render(<><LeaveWarPage /><DaysWindow /></>)
     act(() => openDays('2026-01-12'))
+    await stood()
     expect(screen.getByTestId('win-days')).toBeTruthy()
     tap(screen.getByTestId('win-days-x'))
     expect(screen.queryByTestId('win-days')).toBeNull()
@@ -417,6 +439,7 @@ describe('the cases the reads found untested', () => {
   it('hand-over: the one-day window\'s Move hands over to the move banner — a landing tap more than 32 px away lands', async () => {
     render(<Matrix />)
     fireEvent.click(screen.getByTestId(PENDING))
+    await stood()
     tap(screen.getByTestId('decide-shift'))
     expect(screen.getByTestId('move-banner')).toBeTruthy()
     await wait(450)   // past the move's own guard on the spot Move was pressed (D262); the window's 600 ms not yet out
@@ -431,9 +454,10 @@ describe('the cases the reads found untested', () => {
     expect(picker()).toBeTruthy()
   })
 
-  it('the day panel\'s ✕, then at once the war\'s ⚙ at the same point: Settings opens', () => {
+  it('the day panel\'s ✕, then at once the war\'s ⚙ at the same point: Settings opens', async () => {
     render(<><Topbar /><Matrix /></>)
     act(() => openDayPanel('2026-01-12'))
+    await stood()
     tap(screen.getByTestId('win-lwday-x'))
     tap(screen.getAllByTestId('settings-open')[0]!)
     expect(screen.getByTestId('settings-sheet')).toBeTruthy()
@@ -455,6 +479,7 @@ describe('the cases the reads found untested', () => {
   it('a refused Apply, Clear and Done keep their window and arm nothing (the rename form\'s Save is refused only to a non-admin, who never has the form)', async () => {
     render(<Matrix />)
     await pickReq(MON, TUE)
+    await stood()
     fireEvent.change(screen.getByTestId('req-panel-num'), { target: { value: '14' } })
     setSession({ user: 'member-test', role: 'member' })
     tap(screen.getByTestId('req-panel-apply'))
@@ -465,6 +490,7 @@ describe('the cases the reads found untested', () => {
 
     setFlyDays([{ iso: MON, p: 12, w: 8 }])
     await pickReq(MON, TUE)
+    await stood()
     setSession({ user: 'member-test', role: 'member' })
     tap(screen.getByTestId('req-panel-clear'))
     expect(screen.getByTestId('req-panel'), 'a refused Clear keeps the panel').toBeTruthy()

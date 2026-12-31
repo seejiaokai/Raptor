@@ -13,6 +13,7 @@ import { AskCard } from './AskCard'
 import { getState, initStore, setPostOut, setRole } from '../leavewar/state/store'
 import { memoryBackend } from '../leavewar/state/storage'
 import { Matrix } from '../leavewar/ui/Matrix'
+import { hasStood } from '../leavewar/testkit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 afterEach(() => cleanup())
@@ -167,12 +168,14 @@ describe('D3225 — two cards up at once', () => {
    nothing is saved; the posting stays as it was. */
 describe('D3225 on the posting sheet', () => {
   beforeEach(() => { initStore(memoryBackend()) })
-  it('"Delete <name>?" up, a tap on SANS: the card goes, SANS is not saved, the posting as it was', () => {
+  it('"Delete <name>?" up, a tap on SANS: the card goes, SANS is not saved, the posting as it was', async () => {
     const id = getState().people[0]!.id
     setRole('admin')
     setPostOut(id, '2026-06-15', 'overseas')
     render(<Matrix />)
     fireEvent.click(screen.getByTestId(`cell-${id}-2026-06-15`))
+    /* (the sheet has stood for half a second: one just opened ignores a finger — his D4790, ui/opened.ts — and it is the card's own rule that is asked here) */
+    await hasStood()
     const p = () => getState().people.find(x => x.id === id)!
     act(() => { fireEvent.click(screen.getByTestId('postout-delete')) })
     expect(screen.getByTestId('postout-delete-ask'), 'premise: the card is up').toBeTruthy()

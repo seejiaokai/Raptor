@@ -222,7 +222,13 @@ describe('Undo of a weekend publish on Edit Schedule with another Leave War peri
   })
 })
 
+/* (the kit's press, by its own name: one group below gives its presses a clock) */
+const pressAtOnce = press
 describe('Approvals shows the decision brought back by Undo or Redo (D4006, D1421)', () => {
+  /* THE DAY'S CLOCK STANDS STILL IN THIS WORLD, and on Approvals a line decides only once it has stood where it stands for its split second (D4036, D4796;
+     leavewar/ui/apprstood.test.tsx): the list just opened, and the line an Undo or a Redo brought back, would never decide here. So each press in this group
+     comes 2 s after whatever went before it, as a person's does. What a press made sooner does is that file's to ask */
+  const press: typeof pressAtOnce = async (el, what) => { vi.setSystemTime(Date.now() + 2000); await pressAtOnce(el, what) }
   const day = '2026-02-12'
   const lines = (code: string) => [...document.querySelectorAll<HTMLElement>(`[data-testid="appr-line-${PID.ranger}"]`)]
     .filter(l => l.querySelector('[data-testid="appr-box"]')?.textContent === code)
@@ -690,7 +696,7 @@ describe('Approvals shows the decision brought back by Undo or Redo (D4006, D142
       setCell(PID.ranger, '2026-03-12', 'OL')
     })
     await press(tid('appr-approve-all'))
-    vi.setSystemTime(Date.now() + 601)
+    vi.setSystemTime(Date.now() + 5000)
     await press(tid('appr-approve-all'))
     await press(tid('appr-m-2026-01'))
 
@@ -957,12 +963,12 @@ describe('D4240 Selected days keeps the words before leaving the period', () => 
       await press(tid('discard-go'))
       expect(war()).toBe('y2026')
       expect(tid('sel-blocked')?.textContent).toContain('Choose that period again')
-      clock.mockReturnValue(600)
+      clock.mockReturnValue(5000)
       await tapLine(notice)
       await press(tid('discard-go'))
       expect([war(), remarks()?.value, isUnread(notice)]).toEqual(['y2026', 'Family trip', true])
       expect(tid('sel-blocked')?.textContent).toContain('Tap it again to go there without saving it.')
-      clock.mockReturnValue(1200)
+      clock.mockReturnValue(10000)
       await tapLine(notice)
       await press(tid('discard-go'))
       expect([war(), panel(), isUnread(notice)]).toEqual(['y2027', null, false])
@@ -1019,7 +1025,7 @@ describe('D4240 Selected days keeps the words before leaving the period', () => 
         const note = tid('sel-blocked')!.textContent!
         expect(note).toContain(create ? 'Press Create again to create the period' : 'Choose that period again to leave')
         expect(toastsSince(notes)).toEqual(create ? [note] : [])
-        clock.mockReturnValue(600)
+        clock.mockReturnValue(5000)
         await leave()
       }
     } finally { clock.mockRestore(); setConflictChecker(null) }
@@ -1415,6 +1421,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     await doing(() => { expect(setCell(PID.ranger, '2026-07-20', 'LL')).toBe(true) })
     await press(tid('lw-tab-approvals'))
     const button = () => tid('appr-line-' + PID.ranger)?.querySelector<HTMLElement>('[data-testid="appr-approve"]')
+    vi.setSystemTime(Date.now() + 2000)   // (the page just opened: its lines have stood their split second before the first press, D4796 as read; leavewar/ui/apprstood.test.tsx)
     await press(button()!)
     expect(button()).toBeFalsy()
     const landed = watchLanding()
@@ -1447,7 +1454,7 @@ describe('G1-fix4 item 8 — the Required panel at the Period picker (fix round 
     const lines = pending().map(l => l.getAttribute('data-testid'))
     expect(lines.length).toBeGreaterThanOrEqual(3)
     await press(tid('appr-approve-all'))
-    vi.setSystemTime(Date.now() + 601)
+    vi.setSystemTime(Date.now() + 5000)
     await press(tid('appr-approve-all'))
     expect(pending()).toHaveLength(0)
     await press($('#undoBtn'))
@@ -1824,7 +1831,7 @@ describe('G1-fix3 item 4 — the roll-call: every war switch asks first, or says
   const ROLL: Cell[] = [
     { file: 'leavewar/ui/Chrome.tsx', n: 3, cell: 'has it', because: 'the Period picker and a clash line (goClash → goClashWar) — askWarSwitch before each, the picker closing old windows even on a quiet switch (D4005)', holds: /askWarSwitch\(\{ differs: to !== period\.id,[^\n]*\}, \(\) => \{\s*\/\/[^\n]*\s*if \(to !== getState\(\)\.period\.id && closeWarWork\(\)\) selectWar\(to\)\s*\}\)[\s\S]*askWarSwitch\(\{ differs: !!c\.war && c\.war !== period\.id,[^\n]*\}, \(\) => goClashWar\(c\)\)/ },
     { file: 'leavewar/sync.ts', n: 2, cell: 'has it', because: 'openWarAt\'s go — askWarSwitch in openWarAt (item 7, one card with the page\'s forms: G1-fix3 item 3); showPeriodOf — its one caller, the schedule\'s "Create the period", asks first (G1-fix3 item 4)', holds: /askWarSwitch\(\{ differs: !!to && to\.period\.id !== rawState\(\)\.currentId,[^\n]*\}, enter\)/ },
-    { file: 'leavewar/ui/ApprovalsPage.tsx', n: 1, cell: 'has it', because: '"+N pending in …" — askWarSwitch at the button (G1-fix3 item 4)', holds: /askWarSwitch\(\{ differs: e\.warId !== getState\(\)\.period\.id,[^\n]*\}, \(\) => selectWar\(e\.warId\)\)/ },
+    { file: 'leavewar/ui/ApprovalsPage.tsx', n: 1, cell: 'has it', because: '"+N pending in …" — askWarSwitch at the button (G1-fix3 item 4)', holds: /askWarSwitch\(\{ differs: e\.warId !== getState\(\)\.period\.id,[^\n]*\}, \(\) => \{ came\(\); selectWar\(e\.warId\) \}\)/ },
     { file: 'leavewar/ui/WarSheet.tsx', n: 1, cell: 'has it', because: 'Create — askOtherSheets before anything is made (G1-fix3 item 4)', holds: /askOtherSheets\(\{ own: btn\.closest\('\.bidsheet'\)/ },
     { file: 'state/undo-wire.ts', n: 1, cell: 'has it', because: 'D4005: the step asks before a switch, closing windows at restore acceptance. Only requests move Approvals (D4006).', holds: /const target = warDestination\(entry, land, from, dir\)[\s\S]*if \(target\?\.switchTo\) selectWar\(target.switchTo\)[\s\S]*target\?\.switchTo \? \{ accept: \(\) => closeWarWork\(\) \? null : UNSAID, land: landOnWar \}[\s\S]*const warSwitch = !takesUnit && !awayToLand && !!warDestination\(entry, land, CURPAGE, dir\)\?\.switchTo[\s\S]*warSwitch \}[\s\S]*askFirst\(entry, dir, which\)/ },
   ]

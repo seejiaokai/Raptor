@@ -1,6 +1,6 @@
 /* D4036, D4062, D4092, D4094. A real visit, with a clock we can advance between presses. */
 import { Profiler, useLayoutEffect, useSyncExternalStore } from 'react'
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render as draw, screen, within } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { storeBackend, HOOKS } from '../engine/hooks'
 import { PEOPLE, indexCallsigns } from '../engine/people'
@@ -31,6 +31,12 @@ import { ApprovalsPage, SlimBar } from './ui/ApprovalsPage'
 import { LeaveWarPage } from './LeaveWarPage'
 import { isLwOnScreen } from './state/screen'
 import { apprMode, setApprMode, subscribeLwNav } from './ui/lwnav'
+
+/* THE PAGE JUST DRAWN HAS STOOD ITS SPLIT SECOND BEFORE THE FIRST PRESS (chat 666, 30 Dec 26; D4796 as read: the lines wait as Approvals itself is opened,
+   and since that day they do). So every drawing here moves the day's clock on by it: what these tests ask comes after */
+/* (2 s: a press is asked when it BEGAN, by the page's own clock, which runs on a few ms here while the day's stands) */
+const stood = () => { vi.setSystemTime(Date.now() + 2000) }
+const render: typeof draw = ((...a: Parameters<typeof draw>) => { const r = draw(...a); stood(); return r }) as typeof draw
 
 const mem: Record<string, string> = {}
 let PEOPLE0 = ''
@@ -97,12 +103,13 @@ describe('pending requests only', () => {
     expect(bulk().textContent).toBe('Approve all ' + n)
   }
   const ringed = () => [...document.querySelectorAll('.appr-line.lw-ring')]
-  const feb = () => press('m-2026-02')
+  /* (its list has stood its split second: D4798) */
+  const feb = () => { press('m-2026-02'); tick() }
   const picked = (id: string) => expect(screen.getByTestId('appr-' + id).getAttribute('aria-pressed')).toBe('true')
   const back = () => press('back')
   const grid = () => click(linesOf('splice')[0]!, 'dates')
   const other = () => expect(setCell('splice', MON, 'LL')).toBe(true)
-  const tick = () => vi.setSystemTime(Date.now() + 700)
+  const tick = () => vi.setSystemTime(Date.now() + 2000)
   const move = (date: string, delta: number) => expect(moveRecords([{ personId: 'bane', date, kind: 'request', id: reqs('bane', date)[0].id }], delta)).toBe('moved')
   function asOtherAdmin(body: () => void) {
     const session = SESSION, person = ME
@@ -291,7 +298,7 @@ describe('pending requests only', () => {
   it('round 14.3 cross-year Undo then grid Redo leaves the decision off the list', () => {
     other(); bid('LL'); show(); click(first(), 'approve')
     act(() => selectWar('y2027'))
-    undo(); grid(); redo(); back()
+    undo(); tick(); grid(); redo(); back()   // (the other period's list has just come: its lines wait out the split second first, D4036)
     expect(getState().views.bane![TUE]!.main?.kind).toBe('absence')
     expect(lines()).toHaveLength(0)
   })
@@ -475,7 +482,8 @@ describe('pending requests only', () => {
     function layout(foot = false) {
       vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
         const rows = [...document.querySelectorAll('.appr-line, .appr-aline')]
-        const index = rows.indexOf(this)
+        /* (a line's two buttons stand in it, and go with it) */
+        const index = rows.indexOf(this.matches('.appr-ok, .appr-no') ? this.closest('.appr-line, .appr-aline')! : this)
         if (index < 0) return new DOMRect(0, 0, 400, this.matches('.appr-scroll') ? 800 : 0)
         const higher = rows.slice(0, index).filter(l => l.querySelector('.appr-why')).length
         return new DOMRect(0, (foot ? 700 - rows.length * 60 : 120) + index * 60 + higher * 20, 400, 60)
@@ -486,23 +494,26 @@ describe('pending requests only', () => {
     }
     const decide = () => { bid('LL'); show(); click(first(), 'approve') }
 
+    /* 1 to 3: THE WAIT AFTER ONE LINE'S APPROVE OR REFUSE IS 0.35 s, FROM TAP TO TAP, SINCE D4891 (31 Dec 26: he wants to go one by one, fast). They asked 0.6 s, and of a
+       mouse's double click a second: tapped at 599 ms, from 400 ms and at 999 ms, nothing was decided. The same is asked now inside the shorter wait. (0.19 s, for here the time of
+       day alone is the test's and the page's own clock is real, so what the page took over the first tap counts too; to the millisecond: ui/apprstood.test.tsx, "one by one") */
     it.each(['approve', 'refuse', 'dates', 'clip'])('1 a second tap on the moved %s does nothing and leaves the original six seconds', name => {
       layout()
       bid('LL'); T(9); expect(setCell('bane', WED, 'OL', { docIds: ['d'] })).toBe(true)
       show()
       click(first(), 'approve')
-      step(599)
+      step(190)
       expect(fireEvent.click(button(0, name))).toBe(false)
       expect(apprMode()).toBe('page')
       expect(lines()).toHaveLength(1)
-      step(5400)
+      step(5809)
       expect(words()).toBe("Approved Ranger's LL · Tue 10 Feb")
       step(1)
       expect(note()).toBeNull()
     })
 
-    it('2 a finger held from 400 to 900 ms still cannot decide', () => {
-      layout(); pair(); click(first(), 'approve'); step(400)
+    it('2 a finger held from 190 to 690 ms still cannot decide', () => {
+      layout(); pair(); click(first(), 'approve'); step(190)
       fireEvent.pointerDown(button(), { pointerType: 'touch' })
       step(500)
       fireEvent.pointerUp(button())
@@ -513,8 +524,8 @@ describe('pending requests only', () => {
       expect(lines()).toHaveLength(0)
     })
 
-    it.each([[31, 999, 1], [33, 700, 0], [0, 1001, 0]])('3 mouse double click %i px away at %i ms leaves %i', (dx, ms, n) => {
-      pair()
+    it.each([[31, 190, 1], [31, 360, 0], [33, 700, 0], [0, 1001, 0]])('3 mouse double click %i px away at %i ms leaves %i', (dx, ms, n) => {
+      layout(); pair()
       fireEvent.click(button(), { detail: 1, clientX: 101, clientY: 72 })
       step(ms)
       fireEvent.click(button(), { detail: 2, clientX: 101 + dx, clientY: 72 })
@@ -598,6 +609,18 @@ describe('pending requests only', () => {
       } finally { setAbsenceDoor(door) }
     })
 
+    it('7 an Approve that is refused takes the note of the decision before away (Q3 A; since D4891 the decision itself does)', () => {
+      layout(); pair()
+      const door = absenceDoor()!
+      setAbsenceDoor({ ...door, approveWhy: q => q.date === WED ? 'Held' : null })
+      try {
+        click(first(), 'approve')
+        expect(note()).toBeTruthy()
+        step(700); click(first(), 'approve')
+        expect([by('why').textContent, note(), lines().length]).toEqual(['Held', null, 1])
+      } finally { setAbsenceDoor(door) }
+    })
+
     it('8 Undo is protected both at the click and at the start of a long press', () => {
       decide()
       fireEvent.click(rewind())
@@ -607,12 +630,19 @@ describe('pending requests only', () => {
       fireEvent.pointerDown(rewind()); fireEvent.click(rewind(), { detail: 1 })
       expect(lines()).toHaveLength(1)
     })
-    it('9 the second tap after note Undo cannot decide even a stationary row', () => {
+    /* THE OPPOSITE OF WHAT ITS FIRST HALF HELD (chat 666, 30 Dec 26; it read "9 the second tap after note Undo cannot decide even a stationary row", and a click
+       on the line above, which had not moved, decided nothing). The lines' guard is no longer armed by what happened (here: "the note's Undo, so every line") but asked
+       of each line: has it stood where it stands? The line the Undo brought back has not, and still decides nothing; the one above it did not move, and what did not
+       move is his at once (D262; D4036: "a tap on a line that has just moved up is ignored"). The double tap on the note's Undo itself, whose second half falls on
+       whatever line lies under the note, is refused at that spot: ui/apprstood.test.tsx, and "9 a browser double at the note Undo spot", below */
+    it('9 after the note\'s Undo the line it brought back decides nothing at once; a stationary row is his', () => {
       pair(); click(lines()[1]!, 'refuse'); step(600); fireEvent.click(rewind())
       expect(note()).toBeNull()
       expect(ringed()).toEqual([lines()[1]])
-      click(first(), 'approve'); click(lines()[1]!, 'approve')
-      expect(lines()).toHaveLength(2)
+      click(lines()[1]!, 'approve')
+      expect(lines(), 'the line come back').toHaveLength(2)
+      click(first(), 'approve')
+      expect(lines(), 'the line above it, which did not move').toHaveLength(1)
     })
 
     it('9 a browser double at the note Undo spot is still refused just beyond the row guard', () => {
@@ -645,6 +675,20 @@ describe('pending requests only', () => {
       fireEvent.click(old)
       expect(lines()).toHaveLength(0)
       expect(words()).toContain('Approved')
+    })
+
+    /* (the read of 29 Dec 26: the press on Undo found the note gone, and refused the bid it lifted over) */
+    it.each(['mouse', 'touch', 'Space'])('10 a %s press begun on Undo as the note goes decides nothing where it ends', kind => {
+      pair(); click(lines()[1]!, 'refuse'); step(5900)
+      const old = rewind(), under = button(0, 'refuse')
+      if (kind === 'Space') { old.focus(); fireEvent.keyDown(old, { key: ' ' }) } else fireEvent.pointerDown(old, { pointerType: kind })
+      step(200); expect(note()).toBeNull()
+      if (kind !== 'Space') fireEvent.pointerUp(under, { pointerType: kind })
+      fireEvent.click(under, { detail: kind === 'Space' ? 0 : 1 })
+      expect([lines().length, note()]).toEqual([1, null])
+      if (kind !== 'Space') fireEvent.pointerDown(under, { pointerType: kind })
+      fireEvent.click(under, { detail: 1 })
+      expect(lines(), 'a press of its own').toHaveLength(0)
     })
 
     it('11 two quick decisions on unmoved lines replace the note and restart both clocks', () => {
@@ -811,11 +855,13 @@ describe('pending requests only', () => {
       expect(pendingCount()).toBe(0)
     })
 
+    /* (a press and its click at one place, as a browser's are) */
     function bulkClick(detail: number, dx = 0, hold = 0) {
-      fireEvent.pointerDown(bulk(), { pointerId: 1 })
+      const spot = { clientX: 220 + dx, clientY: 110 }
+      fireEvent.pointerDown(bulk(), { pointerId: 1, ...spot })
       if (hold) step(hold)
-      fireEvent.pointerUp(bulk(), { pointerId: 1 })
-      fireEvent.click(bulk(), { detail, clientX: 220 + dx, clientY: 110 })
+      fireEvent.pointerUp(bulk(), { pointerId: 1, ...spot })
+      fireEvent.click(bulk(), { detail, ...spot })
     }
 
     it('D4062: a click the browser counts as a double never confirms Approve all', () => {
@@ -911,11 +957,19 @@ describe('pending requests only', () => {
       else act(() => bid('LL', june))
       expect(chip()?.classList.contains('dim')).toBe(false)
     })
-    it.each(['All', 'New', 'February', 'completed dates', 'automatic All', 'period', 'leave'])('D4091 look-only Back and cancelled dates keep June until %s', via => {
+    /* THE OPPOSITE OF WHAT ITS FIRST CASE HELD (chat 666, 30 Dec 26; the list began with 'All': "keep June until All", All being lit already, and pressing it let
+       June's dimmed button go). His D4091: the button stays "until a request returns, he changes the filter, dates or period, or he leaves Approvals". The lit chip
+       pressed again changes no filter, and now leaves the list as it is (the plan's check and three readers) */
+    it('D4091 look-only Back and cancelled dates keep June; and so does All, lit already, pressed again', () => {
       juneVisit(); click(first(), 'approve'); dim()
       grid(); back(); dim(); step(600)
       press('pick'); fireEvent.keyDown(document, { key: 'Escape' }); dim()
-      if (via === 'All') press('all')
+      press('all'); dim()
+    })
+    it.each(['New', 'February', 'completed dates', 'automatic All', 'period', 'leave'])('D4091 look-only Back and cancelled dates keep June until %s', via => {
+      juneVisit(); click(first(), 'approve'); dim()
+      grid(); back(); dim(); step(600)
+      press('pick'); fireEvent.keyDown(document, { key: 'Escape' }); dim()
       if (via === 'New') press('new')
       if (via === 'February') feb()
       if (via === 'completed dates') {
@@ -923,7 +977,9 @@ describe('pending requests only', () => {
         const days = () => by('range-grid').querySelectorAll('button:not([disabled])')
         fireEvent.click(days()[0]!); dim(); fireEvent.click(days()[2]!)
       }
-      if (via === 'automatic All') { grid(); act(() => bid('OL', WED)); back(); picked('all') }
+      /* (chat 666, 30 Dec 26: the calendar has just gone, by Escape, and every line moved by its height; a line's dates pressed in that split second is
+         ignored, as after anything that moves the lines (D4036; apprmotion.ts). This pressed them in the same instant: it waits the split second first) */
+      if (via === 'automatic All') { step(600); grid(); act(() => bid('OL', WED)); back(); picked('all') }
       if (via === 'period') { act(() => selectWar('y2027')); act(() => selectWar('y2026')) }
       if (via === 'leave') { cleanup(); show() }
       expect(chip()).toBeNull()

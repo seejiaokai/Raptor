@@ -179,7 +179,8 @@ export async function dragCells(w, [p1, a], [p2, z]) {
 }
 
 /* Approvals */
-export async function openApprovals(w) { await press(w, T('lw-tab-approvals')); await w.page.waitForSelector(T('approvals-page'), { state: 'visible' }); await w.page.waitForTimeout(500) }
+/* (0.7 s: a line of Approvals decides only once it has stood where it stands for its split second, D4036, D4796; leavewar/ui/apprmotion.ts) */
+export async function openApprovals(w) { await press(w, T('lw-tab-approvals')); await w.page.waitForSelector(T('approvals-page'), { state: 'visible' }); await w.page.waitForTimeout(700) }
 export async function openGrid(w) { await press(w, T('lw-tab-grid')); await w.page.waitForTimeout(500) }
 export const tabCount = page => txt(page, T('lw-approvals-count'))
 export const apprLines = page => page.evaluate(() => [...document.querySelectorAll('[data-testid="approvals-page"] [data-testid^="appr-line-"]')]
@@ -194,6 +195,8 @@ export async function apprPress(w, who, btn, n = 0, quickName = null) {
     b.setAttribute('data-sfpress', '1'); return '[data-sfpress="1"]'
   }, [who, btn, n])
   if (!sel) return false
+  /* (…and one a script has just scrolled into view has not stood: scrolled first, then 0.7 s, then pressed) */
+  await w.page.locator(sel).first().scrollIntoViewIfNeeded(); await w.page.waitForTimeout(700)
   await press(w, sel, quickName)
   await w.page.evaluate(() => document.querySelectorAll('[data-sfpress]').forEach(e => e.removeAttribute('data-sfpress')))
   await w.page.waitForTimeout(400)

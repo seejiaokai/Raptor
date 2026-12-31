@@ -39,8 +39,8 @@
    its press for a scroll.
 
    COSTS: a few comparisons over at most KEEP records at a press's down, lift, cancel and click; nothing on a move, a scroll or a drag
-   (docs/performance.md Part 1). WHO ASKS: the Leave War grid's guard (leavewar/ui/gridguard.ts), the question cards (AskCard.tsx), the schedule's text boxes (textedit.ts), the app's one Escape
-   list (sheetfocus.ts, which press closed a thing). */
+   (docs/performance.md Part 1). WHO ASKS: the Leave War grid's guard (leavewar/ui/gridguard.ts), the lines of Approvals (leavewar/ui/apprmotion.ts), the question cards (AskCard.tsx), the schedule's text boxes (textedit.ts), the app's one Escape
+   list (sheetfocus.ts, which press closed a thing), the windows' own moment (opened.ts: a press begun before he could see a window presses nothing in it). */
 import { madeAt } from './madeat'
 
 export interface Press {
@@ -69,8 +69,12 @@ export interface Press {
   click: 'waits' | 'none' | 'heard'
   /** refused (`refuse`): is this event of it? */
   refused?: (e: MouseEvent) => boolean
-  /** the app ate it as it landed (`ate`): the page never heard it go down */
+  /** the page never heard it go down: the app ate it as it landed (`ate`), or kept its down from the page (`unheard`) */
   eaten?: boolean
+  /** its click was heard and a guard gave it to nothing (`ignore`) */
+  ignored?: boolean
+  /** when its click had done its work (`after`) */
+  done?: number
 }
 
 const KEEP = 16
@@ -88,6 +92,9 @@ let count = 0
 /* the press whose own event is being heard, until the end of that turn of the page's work */
 let now: Press | null = null
 let nowOff = 0
+/* the press whose click is doing its work */
+let doing: Press | null = null
+let doingOff = 0
 let whose = new WeakMap<Event, Press>()
 let gate: ((p: Press, e: PointerEvent) => void) | null = null
 let offGlass = 0
@@ -104,11 +111,19 @@ const setNow = (p: Press | null): void => {
   window.clearTimeout(nowOff)
   if (p) nowOff = window.setTimeout(() => { now = null }, 0)
 }
+/* A CLICK HAS DONE ITS WORK, and what it did is drawn: as it leaves the page, heard on the window on the way up; where something stopped it on its way, at the end
+   of that turn, or as the next press or click is heard, if a busy page hears one before */
+function after(): void {
+  if (doing) doing.done = performance.now()
+  doing = null
+  window.clearTimeout(doingOff)
+}
 /* the press this lift or cancel ends: the newest of that pointer still down. Primary and all: a browser may give a retired number to a later finger, and
    one that lands while another is down is not a primary one */
 const held = (e: PointerEvent): Press | undefined => ring.filter(p => p.up === null && p.id === e.pointerId && p.kind === kindOf(e) && p.primary === (e.isPrimary !== false)).at(-1)
 
 function down(e: PointerEvent): void {
+  after()
   for (const q of ring) if (q.kind === 'mouse' && q.up !== null && q.click === 'waits') q.click = 'none'
   const p: Press = {
     n: ++count, id: e.pointerId, kind: kindOf(e), button: e.button, primary: e.isPrimary !== false, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY,
@@ -167,6 +182,7 @@ function owner(e: MouseEvent): Press | null {
   return of[0] ?? null
 }
 function click(e: MouseEvent): void {
+  after()
   /* (a key's click, `detail` 0, is no press's) */
   const p = whose.get(e) ?? (e.detail > 0 ? owner(e) : null)
   if (p) {
@@ -177,7 +193,7 @@ function click(e: MouseEvent): void {
   }
   /* (a click whose lift never came names no press for what it does: a question's times run from the lift) */
   setNow(p?.primary && p.up !== null ? p : null)
-  if (p?.refused?.(e)) { setNow(null); e.stopPropagation(); e.preventDefault() }
+  if (p?.refused?.(e)) { p.ignored = true; setNow(null); e.stopPropagation(); e.preventDefault() } else if (p) { doing = p; doingOff = window.setTimeout(after, 0) }
 }
 /* the mouse press and release a browser makes of a tap, just before its click: refused with it, so a box come under the finger takes no keys. A mouse's own
    are its own */
@@ -197,6 +213,7 @@ if (typeof window !== 'undefined') {
   window.addEventListener('mouseup', mouse, true)
   window.addEventListener('click', click, true)
   window.addEventListener('touchend', e => { if (!e.touches?.length) offGlass = madeAt(e) }, { capture: true, passive: true })
+  window.addEventListener('click', after)
 }
 
 /** the press this event is of: its down, its lift, or the click it made; null for a key's click, and for a click no press here made */
@@ -220,6 +237,17 @@ export const pressesSince = (p: Press): Press[] => ring.filter(q => q.n > p.n &&
 export const setGate = (fn: ((p: Press, e: PointerEvent) => void) | null): void => { gate = fn }
 /** when the last finger left the glass; 0, none has */
 export const lastOffGlass = (): number => offGlass
+/** HIS EARLIER TAPS THAT DID SOMETHING, the work of each done less than `ms` before `p` went down, or not yet: they went down before it, their click was heard
+ *  and no guard refused it (`ignore`). For whoever asks whether `p` is the second tap of one that pressed something else (leavewar/ui/apprmotion.ts) */
+export const pressesJustDone = (p: Press, ms: number): Press[] => ring.filter(q => q.n < p.n && !q.ignored && q.done !== undefined && p.down < q.done + ms)
+/** a guard gives this click to nothing: its press did nothing. (Not where a window or a list stops the click that closed it: that did something) */
+export const ignore = (e: Event): void => { const p = whose.get(e); if (p) p.ignored = true }
+/** the presses still owed something, the oldest first: down yet, or lifted and waiting for their click. For whoever must ask them all as something
+ *  comes that none of them could have been aimed at, with no press of its own to count from (ui/opened.ts) */
+export const pressesOwed = (): Press[] => ring.filter(q => q.up === null || q.click === 'waits')
+/** its down was kept from the page, so nobody is owed its end: refused, it is ended to no one. (Its click is still to come, and is asked as ever:
+ *  nothing is said here of whether the browser will make one) */
+export const unheard = (p: Press): void => { p.eaten = true }
 /** its touch was refused, so the browser makes no click of it */
 export const noClick = (p: Press): void => { if (p.click === 'waits') p.click = 'none' }
 /** what is left of this press reaches nothing, but where `spare` says so of the event */
@@ -246,5 +274,12 @@ export function clickMadeAt(e: MouseEvent, before: number): number {
   if (p.n <= before) return 0
   return p.up === null || (isFinger(p) && !exactly(e, p)) ? p.down : p.up
 }
+/** HOW LONG AGO HE BEGAN THE PRESS this event is of, for a guard that keeps a clock of its own: from its DOWN, so a press begun too soon is too soon
+ *  however long it is held; Infinity for one already down when `before` presses had gone down (`pressCount()` then); a key's, or a click's no press here
+ *  made, from its own stamp. An age, so that the page's clock and the time of day are never held against each other */
+export function ageOf(e: Event, before: number): number {
+  const p = pressOf(e)
+  return p && p.n <= before ? Infinity : Math.max(0, performance.now() - (p ? p.down : madeAt(e)))
+}
 /** for the tests alone: module state outlives a page, and one test follows another inside the same moment */
-export function resetPresses(): void { ring = []; whose = new WeakMap(); setNow(null); gate = null; offGlass = 0 }
+export function resetPresses(): void { after(); ring = []; whose = new WeakMap(); setNow(null); gate = null; offGlass = 0 }

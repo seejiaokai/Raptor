@@ -75,7 +75,8 @@ export async function signIn(page, who = 'admin') {
 export async function logout(page) { await page.evaluate(() => document.querySelector('#logout')?.click()); await page.waitForSelector('#luser', { timeout: 15000 }) }
 export async function openApprovals(page) {
   await page.locator(T('lw-tab-approvals')).first().click()
-  await page.waitForSelector(PAGE, { state: 'visible' }); await sleep(600)
+  /* (0.7 s: a line of Approvals decides only once it has stood where it stands for its split second, D4036, D4796; leavewar/ui/apprmotion.ts) */
+  await page.waitForSelector(PAGE, { state: 'visible' }); await sleep(700)
 }
 /* THE DRAWING'S WORLD (appr-scroll-draw.mjs stageWorld, the same doors): an admin's visit first, then the member files three
    bids of his own (they come back as new), then the admin places six more — 19 lines on Approvals. Returns the line count. */

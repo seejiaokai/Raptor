@@ -2,13 +2,14 @@
 /* GIVE PRESSED TWICE, FAST, GIVES ONCE AND TAKES NOTHING BACK (the look-back's OIL check, 28 Dec 26; his design lesson 51, D4491). The
    note that says who was left out came under the finger, and the second tap pressed its Undo. Each press carries the time it was made,
    so a slow redraw between the two does not turn a double tap into two presses. By a blind reader. */
-import { it,expect,afterEach } from 'vitest'
+import { it,expect,afterEach ,vi} from 'vitest'
 import {act,cleanup,fireEvent,render,screen} from '@testing-library/react'
 import { useMsqWorld,signInAs } from '../../test-support/msq-world'
 import { deletePerson } from '../../state/person-delete'
 import { notify } from '../../state/store'
 import { setLwOnScreen } from '../state/screen'
 import { awardsOnDay, recordsAt, setCell } from '../state/store'
+import { hasStood } from '../testkit'
 import { ApprovalsPage } from './ApprovalsPage'
 import { setApprMode } from './lwnav'
 import { Matrix } from './Matrix'
@@ -37,6 +38,8 @@ function ready(){
   expect(screen.queryByTestId('oil-left-undo')).toBeNull()
   expect(el('sel-oil-give').textContent).toBe('Give FO')
 }
+/* a finger waits until the window has stood for half a second (his D4790, 29 Dec 26: one just opened ignores its tap); a mouse is not asked to */
+const stood=async(kind:string)=>{if(kind!=='mouse')await hasStood()}
 let released=0
 const tap=async (id:string,n:number,x:number,y:number,kind='mouse',ptr=1)=>{
   const target=el(id)
@@ -64,6 +67,7 @@ it.each([[true,'mouse',2],[true,'mouse',1],[true,'touch',1],[false,'mouse',1]] a
   fireEvent.pointerUp(header,{...move,clientX:450})
   expect(el('select-sheet').style.getPropertyValue('--lw-dx')).toBe('100px')
   const x=window.innerWidth/2+200,y=window.innerHeight-47
+  await stood(kind)
   await tap('sel-oil-give',1,same?x:x-90,y,kind,kind==='touch'?7:1)
   expect(screen.queryByTestId('sel-oil-give')).toBeNull()
   expect(awards()).toEqual(granted)
@@ -118,6 +122,7 @@ it('Give pressed by the keyboard: the note is no second half of anything, and a 
 it.each(['mouse','touch'])('the Undo on the very spot, pressed on purpose 0.7 s after Give, takes it back (%s)',async kind=>{
   ready()
   const x=window.innerWidth/2+200,y=window.innerHeight-47
+  await stood(kind)
   await tap('sel-oil-give',1,x,y,kind,7)
   expect(awards()).toEqual(granted)
   await act(async()=>{await new Promise(resolve=>setTimeout(resolve,700))})
@@ -133,6 +138,7 @@ it.each([22,45])('Approvals: refused one line, and at once the line above it, %i
   setLwOnScreen(true)
   render(<ApprovalsPage shown={true}/>)
   fireEvent.click(el('appr-m-2026-07'))
+  vi.setSystemTime(Date.now()+1100)   // (its list has stood its split second as the first press, made 0.45 s ago, lands: D4798)
   const [above,below]=screen.getAllByTestId('appr-refuse')
   const states=()=>[20,22].map(d=>recordsAt('bane','2026-07-'+d).find(r=>r.kind==='request')?.state).sort()
   const start=performance.now()-450

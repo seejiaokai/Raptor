@@ -1,5 +1,5 @@
 import { test, expect, type Page } from '@playwright/test'
-import { login, go, expectPinned, pinShown } from './app'
+import { login, go, expectPinned, pinShown, fingerTap } from './app'
 
 /* THE FAILED-SAVE WARNING COVERS NOTHING, AND CAN BE SEEN ([SAVE-NOTE-COVERS], D586, D587 — 5 Oct 26).
    "Not saved — Retry" used to FLOAT under the top bar's right end, over whatever each page keeps there: the name search
@@ -88,7 +88,7 @@ async function failSaves(page: Page, shows: string = BAR) {
 async function pressRetry(page: Page, sel: string, touch: boolean) {
   await page.evaluate(() => { (window as any).__retryWrote = null })
   const l = page.locator(sel + ' button').first()
-  if (touch) await l.tap(); else await l.click()
+  if (touch) await fingerTap(l); else await l.click()   // (over the Leave War a window just opened ignores a tap for half a second: D4790)
   /* waited for only until it EXISTS — its value was fixed inside the press, so the wait lets nothing else in */
   await expect.poll(() => page.evaluate(() => (window as any).__retryWrote), { message: 'the press on Retry was read in the press itself' }).not.toBeNull()
   expect(await page.evaluate(() => (window as any).__retryWrote), 'the press on Retry made an attempt to save, itself').toBeGreaterThan(0)
