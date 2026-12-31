@@ -5350,6 +5350,50 @@ test('the Holidays form dragged low, the keys: at once in sight as the New perio
   expect(at).toEqual({ on: 'hol-save', sheet: false })
   await page.waitForTimeout(150); expect(await page.evaluate(() => (document.activeElement as HTMLElement).dataset.testid), 'and after').toBe('hol-save')
 })
+/* the redesign of 31 Dec 26 (Fable's). A second Enter already on its way as the first makes the period: sent by the browser's own keys, one behind the other without waiting for an
+   answer, as a hand's are. On the first cure the window opened again at 0, 10 and 40 ms. And within the very task of the press, nothing let through at all */
+test('the Holidays form dragged low, the keys: a second Enter close behind the one that makes a part of the year opens nothing', async ({ page }) => {
+  test.slow()
+  const { tid, press, drag } = await lowHolidayForm(page)
+  expect(await page.evaluate(() => (window as any).lwCreateWar('Jan', '2028-01-01', '2028-01-31'))).toBe('created')
+  for (let i = 0; i < 12 && !(await tid('holcal-day-2028-08-09').count()); i++) await press(tid('holcal-next'))
+  await press(tid('holcal-day-2028-08-09')); await press(tid('hol-save')); await drag(560); await press(tid('hol-save'))
+  const cdp = await page.context().newCDPSession(page)
+  const key = (type: 'keyDown' | 'keyUp') => cdp.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, ...(type === 'keyDown' ? { text: '\r' } : {}) })
+  const open = async (a: string, b: string, name: string) => {
+    await tid('hol-wait-period').focus(); await page.keyboard.press('Enter'); await expect(tid('war-sheet')).toHaveCount(1)
+    for (const d of [a, b]) { for (let i = 0; i < 12 && !(await tid('war-day-' + d).count()); i++) await press(tid('war-next')); await press(tid('war-day-' + d)) }
+    await tid('war-name').fill(name); await tid('war-create').focus()
+  }
+  for (const [gap, a, b] of [[0, '2028-02-01', '2028-02-29'], [40, '2028-03-01', '2028-03-31']] as const) {
+    await open(a, b, 'Gap ' + gap)
+    const sent = [key('keyDown'), key('keyUp')]; await new Promise(r => setTimeout(r, gap)); sent.push(key('keyDown'), key('keyUp')); await Promise.all(sent)
+    await page.waitForTimeout(700)
+    expect.soft([await tid('war-sheet').count(), await page.evaluate(() => (document.activeElement as HTMLElement).dataset.testid)], `a second Enter ${gap} ms behind`).toEqual([0, 'hol-save'])
+    await expect(tid('hol-waiting'), 'still kept').toHaveCount(1)
+  }
+  /* no task let through: read one microtask after the press, before the browser can hand the page another key */
+  await open('2028-04-01', '2028-04-30', 'April')
+  expect(await page.evaluate(async () => {
+    const q = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`)
+    q('war-create')!.click(); await Promise.resolve()
+    return { on: (document.activeElement as HTMLElement).dataset.testid, sheet: !!q('war-sheet') }
+  })).toEqual({ on: 'hol-save', sheet: false })
+})
+/* the same redesign: Tab forward reaches the button and brings it into sight, as Shift+Tab does; and the window dragged lower with the keys on the button, which puts it under the
+   fold, does not leave them there */
+test('the Holidays form, the keys: Tab forward brings the button into sight, and a window dragged lower does not leave them on it out of sight', async ({ page }) => {
+  const { tid, press, drag, room } = await lowHolidayForm(page)
+  const keys = () => page.evaluate(() => { const a = document.activeElement as HTMLElement, b = a.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return [a.dataset.testid ?? a.tagName, !!t && a.contains(t)] })
+  await press(tid('holcal-day-2028-01-04')); await press(tid('hol-save')); await expect(tid('hol-wait-create')).toHaveCount(1); await drag(560); await press(tid('hol-save'))
+  expect(await room.evaluate(e => e.scrollTop), 'the premise: from the first line').toBe(0)
+  await tid('hol-short').focus()
+  for (let i = 0; i < 60 && (await keys())[0] !== 'hol-wait-create'; i++) await page.keyboard.press('Tab')
+  await page.waitForTimeout(100); expect(await keys(), 'reached by Tab forward').toEqual(['hol-wait-create', true]); expect.soft(await holWayOut(room)).toBe(true)
+  /* dragged up, all in sight: they stay; dragged low again, the button goes under the fold */
+  await drag(70); await page.waitForTimeout(150); expect(await keys(), 'dragged up').toEqual(['hol-wait-create', true])
+  await drag(560); await page.waitForTimeout(150); expect.soft([await room.evaluate(e => e.scrollTop), ...await keys()], 'dragged low with the keys on it').toEqual([0, 'hol-save', true])
+})
 /* the same read, older than the mark: the wait ended by a refusal takes its button away, and the keys were on nothing */
 test('the Holidays form, the keys: a wait that ends in a refusal leaves them on Save, from its own button and from the New period window', async ({ page }) => {
   test.slow()
