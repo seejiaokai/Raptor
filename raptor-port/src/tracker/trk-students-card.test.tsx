@@ -131,19 +131,29 @@ it('D4960: a deleted student who had finished looks the same; a new man of his c
   expect(onBall().filter(x => x[0] === 'RAVEN').map(x => x[1])).toEqual([true, false])
 })
 it('D4960: the ball, 6 to 12 students, two gone side by side, one deleted, a 14-letter name at its foot: each gone name grey, the picked one blue, no word, every other name where it was', async () => {
-  const ids = Array.from({ length: 12 }, (_, k) => 'zzq' + k)
-  ids.forEach((id, k) => { P[id] = { cs: k === 5 ? 'Fourteenletter' : 'Man' + k, seat: 'FCP', q: 'OCU' } }); await crossed()
+  const ids = Array.from({ length: 12 }, (_, k) => 'zzq' + k)   /* 0, of 14 letters, will be archived, and 1 deleted */
+  ids.forEach((id, k) => { P[id] = { cs: k ? 'Man' + k : 'Fourteenletter', seat: 'FCP', q: 'OCU' } }); await crossed()
+  await putList(ids.map((id, k) => ({ id: 's' + k, name: 'X', pid: id, goneKept: true }))); const all = C.roster.slice(); expect(all).toHaveLength(12)
+  /* every size, the two at the top, at the foot, across the top's edge and one alone, somebody else picked and then each of them. A pick redraws the
+     whole chart, so each man is picked once and the list moved round him */
+  const cases = [6, 7, 8, 9, 10, 11, 12].flatMap(n => [[0, 1], [4, 5], [n - 1, 0], [2, n - 2]].flatMap(gone => [3, ...gone].map((on, who) => ({ n, gone, on, who, at: `${n} students, ${gone} gone, ${on} picked` })))).filter(c => c.who || !c.gone.includes(3))
   /* the course's name, in the middle, is drawn first */
-  const read = (on: number) => { C.setActive('s' + on); const d = document.createElement('div'); d.innerHTML = C.renderKeyBall(); return [...d.querySelectorAll('text')].slice(1).map(x => ({ t: x.textContent, x: x.getAttribute('x'), y: +x.getAttribute('y')!, grey: (x.getAttribute('style') || '').includes('var(--muted)'), size: x.getAttribute('font-size'), fill: x.getAttribute('fill') })) }
-  const all = Array.from({ length: 12 }, (_, k) => k)
-  await putList(ids.map((id, k) => ({ id: 's' + k, name: 'X', pid: id, goneKept: true })))
-  expect(C.roster).toHaveLength(12)
-  for (const n of [12, 11, 10, 9, 8, 7, 6]) { C.roster.length = n; const clean = all.slice(0, n).map(read); for (const gone of [[0, 1], [4, 5], [n - 1, 0], [2]]) { gone.forEach((g, k) => Object.assign(P[ids[g]!], { archived: true, deleted: k === 1 })); await crossed(); for (const on of [3, gone[0]!]) {
-    const was = clean[on]!; expect(was).toHaveLength(n)
-    const now = read(on), at = `${n} students, ${gone} gone, ${on} picked`
-    expect(now.map(x => x.t), at).toEqual(was.map(x => x.t)); expect(now.map((x, k) => (x.grey ? k : -1)).filter(k => k >= 0), at).toEqual(gone.filter(g => g !== on).sort((p, q) => p - q))
-    now.forEach((x, k) => { const w = was[k]!; expect([x.x, x.size, x.fill], at).toEqual([w.x, w.size, w.fill]); if (!gone.includes(k)) expect(x.y, at).toBe(w.y); else expect(x.y - w.y, at + ': raised only at the ring\'s top').toBe(w.y < 40 ? -13 : 0) })
-  } for (const g of gone) Object.assign(P[ids[g]!], { archived: false, deleted: false }); await crossed() } }
+  const read = ({ n, gone }: { n: number; gone: number[] }) => {
+    const rest = all.slice(3); C.roster.splice(0, C.roster.length, ...Array.from({ length: n }, (_, k) => (gone.includes(k) ? all[gone.indexOf(k)] : k === 3 ? all[2] : rest.shift())))
+    const d = document.createElement('div'); d.innerHTML = C.renderKeyBall()
+    return [...d.querySelectorAll('text')].slice(1).map(x => ({ t: x.textContent, x: x.getAttribute('x'), y: +x.getAttribute('y')!, grey: (x.getAttribute('style') || '').includes('var(--muted)'), size: x.getAttribute('font-size'), fill: x.getAttribute('fill') }))
+  }
+  const readAll = () => { const got: ReturnType<typeof read>[] = []; for (const [who, man] of [all[2], all[0], all[1]].entries()) { C.roster.splice(0, C.roster.length, ...all); C.setActive(man.id); cases.forEach((c, i) => { if (c.who === who) got[i] = read(c) }) } C.roster.splice(0, C.roster.length, ...all); return got }
+  const before = readAll()
+  Object.assign(P[ids[0]!], { archived: true, archivedBy: 'admin' }); Object.assign(P[ids[1]!], { archived: true, archivedBy: 'del', deleted: true, deletedFrom: '2026-12-31' }); await crossed()
+  expect(all.map((r: any) => C.goneWord(r.id)).slice(0, 3), 'the premise').toEqual(['archived', 'deleted', ''])
+  const after = readAll()
+  cases.forEach((c, i) => {
+    const was = before[i]!, now = after[i]!, { n, gone, on, at } = c
+    expect(was).toHaveLength(n); expect(was.findIndex(x => x.fill !== was[(on + 1) % n]!.fill), at + ': the premise, who is picked').toBe(on === 0 ? 0 : on); expect(was.some(x => x.grey), at).toBe(false); expect(now.map(x => x.t), at).toEqual(was.map(x => x.t))
+    expect(now.flatMap((x, k) => (x.grey ? [k] : [])), at).toEqual(gone.filter(g => g !== on).sort((p, q) => p - q))
+    now.forEach((x, k) => { const w = was[k]!; expect([x.x, x.size, x.fill], at).toEqual([w.x, w.size, w.fill]); expect(x.y - w.y, at + ': raised only when gone, at the ring\'s top').toBe(gone.includes(k) && w.y < 40 ? -13 : 0) })
+  })
 })
 it('D4960: the marking window, the collapsed bar and an event\'s bubble grey his name; questions, Undo and hovers, which cannot, say the word', async () => {
   const a = his(A); await act(async () => { C.setActive(a) }); await archive(A); const id = C.SYL[0].id
