@@ -351,7 +351,7 @@ fixes the prior record defers here:
    type; `shiftHardGround` (`events.ts:84-98`) falls back to `row.srcType` when `inpById(row.src)`
    is gone, so an orphaned `Other` keeps its hard-clash grade. Correct the stale `schema.ts:223`
    doc (`src` is the iid, not `inpKey`).
-2. **Off-week landings keep the refusal guard** (`landedOnUnloadedWeek`) — honest, live, and the
+2. *(Superseded 1 Oct 26: editing and deleting work across weeks.)* **Off-week landings keep the refusal guard** (`landedOnUnloadedWeek`) — honest, live, and the
    guardrail-over-cascade choice.
 
 **Dropped from Rev 1:** "`acc:'g'` fully derived" (FB-10). It is frozen into every issued
