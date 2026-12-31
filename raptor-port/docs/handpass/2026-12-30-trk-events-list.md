@@ -255,6 +255,15 @@ Chrome draws each row 0.6 taller, so the test there allows 5. The built pictures
 
 **Found by the reader who cleared a walker's order, mended red first (`trk-who` Z39):** in Crew order, in an event's bubble and in a failure's bubble the word "archived" or "deleted" stood in the name's own ink, not grey (D4610). The questions (Remove, a lull period) are the app's plain message box and keep one ink: to be named to him.
 
+**Walker C (this PC, a fresh Opus, 31 Dec 26 23:44 to 1 Jan 27 00:13, on `c44379817f`, his phone's engine and a desktop at 125%): 5 of 5 rows.** W1, W5 and W-look pass; two faults, both seen again by the host. Its pictures: `D:/raptor-work/713/walk-c/shots/`.
+
+| Find | What the host saw | What was done |
+|---|---|---|
+| C1. On an iPhone a ten-letter name (Sidewinder) is cut on the card, though the schedule shows it whole (D4901) | red in WebKit at 402 with 12, 10, 9 and 3 students and at 360 with 9 and 3: Safari draws no letter below 9px, so at the Info half's 80% the puck shrank and its letters did not; the fit asked the shrunk puck | mended: the fit asks a copy of the puck outside the half, and one to a row the pucks take the width that name needs. `e2e/trk-students-card.spec.ts` "Safari: …", every length from 4 to 14 letters, both widths, an archived man too: 8 of 8 in the file. The file ran in Chrome's engine only before: that is why it was missed |
+| C2. On the big ball with 8 or more students the grey word stands beside another man's name ("ECHO archived", the archived man being Sidewinder) (D4610) | the same on the host's own picture, `D:/raptor-work/713/safari-shots/safari-402-12-sidewinder-archived.png` | a new look, so drawn and put to him first (D1625). The names themselves ran together before this job: [TRK-BALL-NAMES-TOUCH] |
+
+For the record: with a name that long on it, a list of twelve stands twelve rows tall on his phone (told as D4901's first reading); at 360 wide twelve students always go one to a row in Safari; on its side a phone shows four to a row, no ruling on it; the name is grey with the word in the marking window and in Copy to…; one page error, "ResizeObserver loop completed with undelivered notifications", once while zooming and turning, nothing seen wrong.
+
 **The designers' other finds, judged:**
 | Find | Verdict |
 |---|---|

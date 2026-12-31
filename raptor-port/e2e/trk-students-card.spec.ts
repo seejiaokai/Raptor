@@ -4,7 +4,8 @@
    width, the card no taller than drawn, the ✕ its old size, and the closed crew box's words whole on a bar no taller.
    TRK_SHOTS=<folder> also saves the pictures put beside the drawings. The callsigns are set here, so a machine with wider
    letters than his measures the same rows. */
-import { expect, test, type Page } from '@playwright/test'
+import { existsSync } from 'node:fs'
+import { expect, test, webkit, type Page } from '@playwright/test'
 import { go, login } from './app'
 
 const SHOTS = process.env.TRK_SHOTS || ''
@@ -122,4 +123,48 @@ test.describe('desktop', () => {
     expect(c.left).toBeGreaterThan(4); expect(c.right).toBeGreaterThan(14); expect(c.bar).toBe(was.bar)
     expect((await look(page)).out).toBe(0)
   })
+})
+
+/* HIS PHONE'S OWN ENGINE (the walk's find, 1 Jan 27). The Info half is drawn at 80%, and Safari draws no letter smaller than 9
+   where Chrome shrinks it with the puck: a name of ten letters, whole on the schedule, was cut on the card, two to a row and one.
+   What "whole at the usual width" means is asked of a puck of the same man outside the Info half, where the schedule draws it. */
+test('Safari: a name the schedule shows whole is whole on the card, at every count and length (D4901)', async ({ baseURL }) => {
+  test.skip(!existsSync(webkit.executablePath()), 'this machine has no WebKit'); test.setTimeout(240_000)
+  const safari = await webkit.launch(), bad: string[] = [], modes: Record<string, string> = {}
+  try {
+    for (const width of [402, 360]) {
+      const ctx = await safari.newContext({ baseURL, viewport: { width, height: 874 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 }), page = await ctx.newPage()
+      await card(page, 12)
+      for (const n of [12, 10, 9, 3]) {
+        while (await page.locator('.c-students .chip').count() > n) {
+          const c = await page.locator('.c-students .chip').count()
+          await page.locator('.c-students .chip .x').last().click(); await page.click('#dlgOk'); await expect(page.locator('.c-students .chip')).toHaveCount(c - 1)
+        }
+        let row = ''
+        for (const cs of ['Recon', 'Wildcard', 'Sidewinder', ...Array.from({ length: 11 }, (_, k) => 'n'.repeat(k + 4)), 'Recon']) {
+          await told(page, [cs]); await expect(page.locator('.c-students .nm').first()).toHaveText(cs)
+          const usual = await page.evaluate(() => {
+            const p = document.querySelector('.c-students .puck')!.cloneNode(true) as HTMLElement; document.body.appendChild(p)
+            const x = p.querySelector('.nm')!, whole = x.scrollWidth <= x.clientWidth; p.remove(); return whole
+          })
+          const l = await look(page); row += l.one ? '1' : '2'
+          if (usual && l.cut.length) bad.push(`${width} wide, ${n} students, ${cs}: cut ${l.one ? 'one' : 'two'} to a row`)
+          if (!usual && l.one && row[0] === '2') bad.push(`${width} wide, ${n} students, ${cs}: one to a row for a name cut everywhere`)
+          if (l.spill > 0 || l.out || same(l.wide) > 0.6) bad.push(`${width} wide, ${n} students, ${cs}: spill ${l.spill}, out ${l.out}, widths ${same(l.wide)}`)
+          if (cs === 'Sidewinder') {
+            await shot(page, `safari-${width}-${n}-sidewinder`); await told(page, [cs], [0]); await expect(page.locator('.c-students .gonew')).toHaveText('archived')
+            const g = await look(page); await shot(page, `safari-${width}-${n}-sidewinder-archived`)
+            if (g.cut.length || g.spill > 0 || g.out || same(g.wide) > 0.6) bad.push(`${width} wide, ${n} students, Sidewinder archived: cut ${g.cut}, spill ${g.spill}, out ${g.out}, widths ${same(g.wide)}`)
+            await told(page, [cs])
+          }
+        }
+        modes[`${width}/${n}`] = row
+      }
+      await ctx.close()
+    }
+  } finally { await safari.close() }
+  console.log('two or one to a row, by name:', JSON.stringify(modes))
+  expect(bad).toEqual([])
+  /* short names stand two to a row on his phone, and the list goes back to two when the long name goes */
+  for (const k of ['402/12', '402/10', '402/9', '402/3']) { expect(modes[k]![0], k).toBe('2'); expect(modes[k]!.at(-1), k).toBe('2') }
 })

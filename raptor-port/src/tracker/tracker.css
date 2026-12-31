@@ -852,7 +852,7 @@ small.hint{color:var(--muted);font-size:11px}
   .c-students .chip.gone{grid-column:1/-1}.c-students .chip.gone .chipwho{flex:0 0 calc(50% - 22px)}.c-students .chip.gone .x{margin-left:auto}
   .c-students .chips.one{grid-template-columns:minmax(0,1fr)}
   .c-students .one .chip{justify-self:start}.c-students .one .chip .chipwho{flex:0 1 auto}.c-students .one .chip .x{margin-left:0}
-  .c-students .one .puckin .puck{flex:0 0 var(--puck-w);width:var(--puck-w)}
+  .c-students .one .puckin .puck{flex:0 0 var(--puck-one,var(--puck-w));width:var(--puck-one,var(--puck-w))}
  }
  .controls button.sm{padding:3px 6px}
  /* the bar's one height on a phone: its dropdowns' 26 (owner D1170) — the same buttons as the desktop's rule above */

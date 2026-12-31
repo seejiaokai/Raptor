@@ -303,16 +303,27 @@ function DownLog() {
 /* TWO TO A ROW ON A PHONE, ONE WHERE TWO WOULD CUT A NAME (his D4901): the puck there is narrower than the app's, so where it
    cuts a name that shows whole at the usual width, the list goes one to a row, each puck at that width. A name too long for
    the usual puck is cut everywhere in the app and changes nothing. Measured when the names or the card's width change, never
-   on another redraw. */
+   on another redraw.
+   Whether the usual puck shows it whole is asked of that puck itself, a copy drawn outside the Info half as the schedule draws
+   it: the half is drawn at 80%, and Safari shrinks the puck there but no letter below 9px, so a ten-letter name read as too
+   long for any puck and was cut on his phone, one to a row too (the walk, 1 Jan 27). So one to a row, the pucks are as wide as
+   the longest such name needs there, 3px more to keep its last letter out of the puck's fading edge. */
+const FADE = 3;
 function fitPucks(box) {
-  box.classList.remove('one');
+  box.classList.remove('one'); box.style.removeProperty('--puck-one');
   if (getComputedStyle(box).display !== 'grid') return;
-  const cut = [...box.querySelectorAll('.puck .nm')].some(n => {
-    if (n.scrollWidth <= n.clientWidth) return false;
-    const p = n.closest('.puck'), usual = parseFloat(getComputedStyle(p).getPropertyValue('--puck-w')) || 0;
-    return n.scrollWidth <= usual - (p.offsetWidth - n.offsetWidth);
-  });
-  box.classList.toggle('one', cut);
+  const cut = [...box.querySelectorAll('.puck .nm')].filter(n => n.scrollWidth > n.clientWidth).map(n => ({ n, p: n.closest('.puck') }));
+  if (!cut.length) return;
+  const aside = document.createElement('div'); aside.style.cssText = 'position:fixed;left:0;top:0;visibility:hidden;pointer-events:none';
+  for (const c of cut) aside.appendChild(c.copy = c.p.cloneNode(true));
+  document.body.appendChild(aside);
+  const whole = cut.filter(c => { const x = c.copy.querySelector('.nm'); return x.scrollWidth <= x.clientWidth; });
+  aside.remove();
+  if (!whole.length) return;
+  const usual = parseFloat(getComputedStyle(box).getPropertyValue('--puck-w')) || 0;
+  const need = Math.max(...whole.map(({ n, p }) => n.scrollWidth + p.offsetWidth - n.clientWidth));
+  if (need > usual) box.style.setProperty('--puck-one', need + FADE + 'px');
+  box.classList.add('one');
 }
 function StudentsCard() {
   const box = useRef(null);
