@@ -150,6 +150,9 @@ const scrolls = (a: Element) => {
    when it scrolls a thing into view there (25-inputs-calendar.css); Holidays' says nothing, and its row is found by measure. The
    lift measured the panel's bare edge, so a box brought to the panel's foot sat exactly behind the buttons. In screen pixels, as
    the panel's box is. "Keep editing" asks it too (sight.ts sightOf). */
+/* (a question card drawn inside the window is not its foot, though its last child: with "Discard what you typed?" up the Leave War event window's stuck Save was
+   not found, and "Keep editing" left Name behind it, 30 Dec 26; sight.ts sightOf leaves the card out too) */
+const lastPart = (a: Element) => { let c = a.lastElementChild; while (c?.matches('.askcard')) c = c.previousElementSibling; return c }
 export function keptClear(a: Element): { top: number, bottom: number } {
   const cs = getComputedStyle(a), k = scaleOf(a)
   const px = (v: string) => (parseFloat(v) || 0) * k
@@ -157,7 +160,7 @@ export function keptClear(a: Element): { top: number, bottom: number } {
      deep at most), held sticky to its foot — so a button row that wraps to two lines on an iPhone's wider letters is
      cleared whole */
   let foot = 0
-  for (let f = a.lastElementChild, d = 0; f && d < 3; f = f.lastElementChild, d++) {
+  for (let f = lastPart(a), d = 0; f && d < 3; f = lastPart(f), d++) {
     const s = getComputedStyle(f)
     if (s.position === 'sticky' && s.bottom !== 'auto') {
       /* from the top of what it draws: the Holidays form's messages hang above its buttons and cover as much (his D4741) */
