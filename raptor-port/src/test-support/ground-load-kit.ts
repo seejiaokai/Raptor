@@ -1,4 +1,4 @@
-/* the judge's own doors, thrown away at the end */
+/* THE GROUND PROGRAMME'S DOORS FOR TESTS: file, accept, reject, drag, publish, load, Undo, over two weeks, by the app's own controls. Used by tests alone. */
 import { expect } from 'vitest'
 import { PID, signInAs, on } from './msq-world'
 import { settle } from './waiting-doors'
