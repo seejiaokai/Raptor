@@ -281,7 +281,8 @@ add form / row editor / week cell / board cell / board panel adds *[GONE 10 Oct 
     `ui/reqrow.ts reqRowText` sends it to the REQUEST (one input command), and the row is re-made from it
                                                      → INPUTS CALENDAR / LIST / PERSONAL INPUTS / BOARD / WEEK
     a NEW writer of a typed box must ask that door first; `slots.ts txtSet` refuses a raw write there (the belt)
-  → ONE REQUEST, ONE ROW reads the STORED weeks too (`weekstash.ts rowElsewhere`, 28 Sep 26 — [REQ-ORPHAN-ROW]):
+  → ONE REQUEST, ONE ROW reads the STORED weeks too (`weekstash.ts rowElsewhere`, 28 Sep 26 — [REQ-ORPHAN-ROW];
+    a reader that works out another squadron's week names that squadron, 31 Dec 26 — the bell's OIL reads it):
     acceptInput refuses a second row, an 'r' request whose row stands on a loaded day is adopted, a load / plan
     switch leaves out a row standing elsewhere; a delete from another week is refused and names the day, and a
     delete where its row is loaded takes the row with it                                   → BOARD/WEEK/STASH

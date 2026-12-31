@@ -1,0 +1,7 @@
+[
+  {"n": 1, "name": "find 40, the row asked of the squadron in view's weeks, not of the week's own squadron: with 149 picked a second row is worked out", "file": "src/engine/overlay.ts", "find": "if (rowElsewhere(id, r, unit) !== null) continue", "put": "if (rowElsewhere(id, r) !== null) continue", "tests": ["src/state/bell-row-finder.test.ts"]},
+  {"n": 2, "name": "find 40, the remembered dates without their year: with 2027 on screen a row of 2026 is not found", "file": "src/engine/weekstash.ts", "find": "      const dates=weekDatesAbs(wkOf(v));", "put": "      const dates=weekBundle(wkOf(v)).dates;", "tests": ["src/state/bell-row-finder.test.ts"]},
+  {"n": 3, "name": "find 40, the week on screen left out for another squadron too: its saved copy is the only one there is", "file": "src/engine/weekstash.ts", "find": "if(unit===UNIT&&k===CURWEEK)continue;", "put": "if(k===CURWEEK)continue;", "tests": ["src/state/bell-row-finder.test.ts"]},
+  {"n": 4, "name": "find 40, an unreadable week held against the request by labels without their year", "file": "src/engine/weekstash.ts", "find": "weekDatesAbs(k).some(", "put": "(weekBundle(k).dates||[]).some(", "tests": ["src/state/bell-row-finder.test.ts"]},
+  {"n": 5, "name": "find 40, another squadron's saved copy read by its bare date, so as the one in view's", "file": "src/engine/weekstash.ts", "find": "standingRowIn(qualify(unit,k),want,inp)", "put": "standingRowIn(k,want,inp)", "tests": ["src/state/bell-row-finder.test.ts"]}
+]

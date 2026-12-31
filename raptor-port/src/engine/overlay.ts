@@ -449,8 +449,9 @@ function landRequests(days: any[], ctx: ViewCtx, info: ViewDayInfo[], taken?: Se
     if (stands(days, id)) continue
     /* a week read that is not on screen: the loaded week's own rows stand too */
     if (!ctx.loaded && stands(DAYS as any[], id)) continue
-    /* …and every other saved week's (the finder never lands, so this cannot recurse); unreadable fails closed */
-    if (rowElsewhere(id, r) !== null) continue
+    /* …and every other saved week's of THIS week's squadron, whichever is in view (the finder never lands, so this cannot
+       recurse); unreadable fails closed */
+    if (rowElsewhere(id, r, unit) !== null) continue
     /* a PUBLISHED day: not a request its current issued version PLACED ON THIS DAY (its row is in the issued day — only
        the holder's Accept puts that one back, with its issued id: a read never undoes a load of an older version, D98),
        nor one it TOOK OFF ('r' at issue — D174 / D176: woken since, it stays unlanded, as before). Any other lands as a

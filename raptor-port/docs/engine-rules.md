@@ -4059,7 +4059,8 @@ before accounts; evidence `docs/handpass/2026-09-25-req-one-row.md`).**
   closing Fable's G3):** the rule used to see the loaded days only, so a request spanning a week boundary could stand on
   both sides. Now every "one request, one row" reader also reads the weeks stored but not loaded
   (`weekstash.ts rowElsewhere` — a row by its request's id on another stored week, the day it stands on, or
-  'unreadable' when a week the request covers cannot be read; `stashGroundBySrc`, one memoised map per stored week, which
+  'unreadable' when a week the request covers cannot be read; it asks the stored weeks of the squadron whose week is being
+  worked out, whichever is in view, and holds their dates with the year, 31 Dec 26; `stashGroundBySrc`, one memoised map per stored week, which
   `oilev.ts` reads too): `acceptInput` refuses a second row (and the Accept says where the first stands); a request
   taken off ('r') whose row still stands on a loaded day is ADOPTED (acc 'g') rather than given a second row;
   `relandInputs` does not re-park such a request; a load or plan switch leaves out a row standing on another stored week
