@@ -1757,5 +1757,25 @@
   "tests": [
    "src/tracker/trk-who.test.tsx"
   ]
+ },
+ {
+  "n": 180,
+  "name": "the word in the bubbles in the name's own ink",
+  "file": "src/tracker/app/core.js",
+  "find": "escapeId(nameOf(id)) + (w ? '<span class=\"gonew\"> · ' + w + '</span>' : '')",
+  "put": "escapeId(fullName(id))",
+  "tests": [
+   "src/tracker/trk-who.test.tsx"
+  ]
+ },
+ {
+  "n": 181,
+  "name": "the word in Crew order in the name's own ink",
+  "file": "src/tracker/components/Modals.jsx",
+  "find": "label: id => <Who id={id} />,",
+  "put": "label: id => core.fullName(id),",
+  "tests": [
+   "src/tracker/trk-who.test.tsx"
+  ]
  }
 ]

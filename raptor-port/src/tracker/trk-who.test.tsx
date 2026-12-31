@@ -2,6 +2,7 @@
 /* WHO A TRACKER STUDENT IS (his D4900, 31 Dec 26 — [TRK-NO-TYPED-STUDENT]): one of the app's people, known by his fixed id
    alone, shown by the callsign he has in the app now. The people here are Raptor's own (PEOPLE through peoplewire.ts), so
    whatever crosses the bridge crosses here; a student is found by his person, never by a name. */
+import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -244,4 +245,16 @@ it('Z38 Failures, Down days, a lull period or Copy to… open on a man then dele
     if (!mine) expect(C.lullCopy.picked).toEqual([m])
     C.closeFailLog(); C.closeDownLog(); C.closeLullPicker(); C.closeLullCopy(); Object.assign(P[A], { archived: false, deleted: false }); delete P[A].archivedBy; await crossed()
   }
+})
+/* THE WORD IS GREY WHEREVER THE TRACKER DRAWS IT (D4610, D4611; found by the reader of the walk's order, 31 Dec 26): three places wrote it in the name's own ink */
+it('Z39 the grey word in Crew order, in an event\'s bubble and in a failure\'s bubble: a part of its own, for an archived and a deleted man, and none for a man here', async () => {
+  await course(); for (const p of [A, B, M]) await pick(p); const [a, b, m] = [his(A), his(B), his(M)], ev = C.SYL[0].id
+  for (const s of [a, b, m]) { C.setActive(s); await C.storeRecordForTests(`v3:${C.course}:${C.curSylId()}:m:${s}`, JSON.stringify(Object.fromEntries(C.SYL.map((e: any) => [e.id, { g: 'dco', f: 1 }])))) } await go(C.curSylId()); await archive(A); await del(B)
+  const words = (html: string) => { const d = document.createElement('div'); d.innerHTML = html; return [...d.querySelectorAll('.gonew')].map(x => x.textContent) }, chip = document.createElement('span'); document.body.appendChild(chip)
+  for (const [s, w] of [[a, [' · archived']], [b, [' · deleted']], [m, []]] as const) {
+    expect(C.gradeOf(s, ev), 'the premise').toBe('dco'); expect(words(C.markHtml(s, ev)), 'an event\'s bubble').toEqual(w); expect(C.markHtml(s, ev)).toContain(C.nameOf(s))
+    C.showFailBubble(s, ev, 0, chip); expect(words(document.getElementById('detailBubble')?.innerHTML || 'no bubble'), 'a failure\'s bubble').toEqual(w)
+  }
+  expect(readFileSync('src/tracker/tracker.css', 'utf8'), 'the bubble hangs outside the page, whose own rule for the word does not reach it').toMatch(/^#detailBubble \.gonew\{color:/m)
+  C.openOrdCrew(); const w = render(createElement(OrdModal as any)); expect([...document.querySelectorAll('#ordList .onm')].map(x => x.querySelector('.gonew')?.textContent || '')).toEqual([' · archived', ' · deleted', '']); w.unmount(); C.closeOrd(); chip.remove()
 })

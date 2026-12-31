@@ -1774,6 +1774,8 @@ export function nameOf(id) { return labelOf(entryOf(id)); }
 /* "archived" or "deleted" where he is gone from the app, else nothing (D4610, D4611) */
 export function goneWord(id) { const e = entryOf(id), p = e && personFor(e.pid); return p ? (p.deleted ? 'deleted' : p.archived ? 'archived' : '') : ''; }
 export function fullName(id) { const w = goneWord(id); return nameOf(id) + (w ? ' · ' + w : ''); }
+/* the same for what is built as a string: the word a grey part of its own, as components/Who.jsx draws it */
+const fullNameHtml = id => { const w = goneWord(id); return escapeId(nameOf(id)) + (w ? '<span class="gonew"> · ' + w + '</span>' : ''); };
 export function puckOf(id) { return puckFor(pidOf(id)); }   /* the app's own puck of him, or '' (D4901) */
 export function pidOf(id) { const r = roster.find(x => x.id === id); return (r && r.pid) || null; }
 /* The app's person a student on the CURRENT course is, or null —
@@ -2917,8 +2919,8 @@ export function markHtml(s, id) {
   const fd = failDates(s, id);
   if (!gl && !fd.length) return '';
   const rows = [];
-  if (gl) rows.push('<b>' + escapeId(fullName(s)) + ':</b> ' + gl + (DONE.has(g) && doneDate(s, id) ? ' on ' + fmt(parseD(doneDate(s, id))) : ''));
-  if (fd.length) rows.push('<b>Failed' + (gl ? '' : ' (' + escapeId(fullName(s)) + ')') + ':</b> ' + fd.map((d, i) => escapeId(failLabel(id, i)) + ' ' + (d ? fmt(parseD(d)) : 'date not recorded')).join(' · '));
+  if (gl) rows.push('<b>' + fullNameHtml(s) + ':</b> ' + gl + (DONE.has(g) && doneDate(s, id) ? ' on ' + fmt(parseD(doneDate(s, id))) : ''));
+  if (fd.length) rows.push('<b>Failed' + (gl ? '' : ' (' + fullNameHtml(s) + ')') + ':</b> ' + fd.map((d, i) => escapeId(failLabel(id, i)) + ' ' + (d ? fmt(parseD(d)) : 'date not recorded')).join(' · '));
   return '<div class="mkrec">' + rows.join('<br>') + '</div>';
 }
 /* Escapes for both text and attribute contexts: the result is interpolated into
@@ -6033,7 +6035,7 @@ export function showFailBubble(s, id, i, el, kept) {
   const nm = infoFor(id).name;
   const html = `<div class="dbId">${escapeId(failLabel(id, i))}</div>` +
     (nm ? `<div style="font-weight:600;margin-bottom:3px">${escapeId(nm)}</div>` : '') +
-    `<b>${escapeId(fullName(s))}:</b> ${ORD(i + 1)} failure of ${fd.length} on ${escapeId(id)}<br>` +
+    `<b>${fullNameHtml(s)}:</b> ${ORD(i + 1)} failure of ${fd.length} on ${escapeId(id)}<br>` +
     `<b>Failed on:</b> ${fd[i] ? fmt(parseD(fd[i])) : 'date not recorded'}`;
   showDetailBubble(id, el, html, kept);
 }

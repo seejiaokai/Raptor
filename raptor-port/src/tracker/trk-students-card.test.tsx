@@ -129,7 +129,7 @@ it('D4610: the marking window and the collapsed bar name him with the word; ques
   expect($('#popTitle').textContent).toBe(`${id}  ·  RAVEN · archived`); expect($('#popTitle .gonew').textContent).toBe(' · archived')
   expect($('#pop').getAttribute('aria-label')).toBe(`${id} · RAVEN · archived`)
   await act(async () => { await C.popGrade('dco'); await settle(); C.closePop() })
-  expect(C.undoWhat()).toMatch(/ for RAVEN · archived$/); expect(C.markHtml(a, id)).toContain('RAVEN · archived:')
+  expect(C.undoWhat()).toMatch(/ for RAVEN · archived$/); const rec = document.createElement('div'); rec.innerHTML = C.markHtml(a, id); expect(rec.textContent).toContain('RAVEN · archived:')
   expect((await job(() => C.removeStudent(a), () => false))[0]).toMatch(/^Remove RAVEN · archived from /)
   cleanup(); await act(async () => { C.toggleBar(); render(<App />); await settle() })
   expect($('.barpeek-who').textContent).toBe('RAVEN · archived'); expect($('.barpeek-who .gonew')).toBeTruthy()

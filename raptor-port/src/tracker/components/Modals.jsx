@@ -3,6 +3,7 @@ import * as core from '../app/core.js';
 import { useTrkWindow } from './useTrkWindow.js';
 import { isComposing } from './keys.js';
 import { DateBox } from './DateBox.jsx';
+import Who from './Who.jsx';
 import { useTrkFormCount } from './formcount.js';
 /* Restore wears the app's drawn Reset arrow in place of its typed one, as Reset layout does (owner D1792 (c), 8 Nov 26 — "put back") */
 import { ResetGlyph, SrchGlyph } from './Glyphs.jsx';
@@ -362,7 +363,7 @@ const ORD_MODES = {
     /* each row is the man's own number, shown by his name of now: two men of one callsign are two rows (D4900) */
     read: () => core.roster.map(r => r.id),
     here: id => core.roster.some(r => r.id === id),
-    label: id => core.fullName(id),
+    label: id => <Who id={id} />,
     sortBy: id => core.nameOf(id),   /* the callsign alone, never the word "archived" beside it */
     tag: (n, i) => '#' + (i + 1),
     save: l => core.saveCrewOrder(l),

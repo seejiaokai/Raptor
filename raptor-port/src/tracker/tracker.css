@@ -21,6 +21,7 @@
 body.tr-on{padding-bottom:0;overflow:hidden}
 #detailBubble{position:fixed;z-index:66;display:none;max-width:260px;background:var(--panel);border:1px solid var(--accent);border-radius:9px;padding:9px 11px;font-size:12.5px;line-height:1.5;color:var(--ink);box-shadow:0 8px 26px rgba(0,0,0,.6);pointer-events:none}
 #detailBubble .dbId{font-weight:700;font-size:12px;letter-spacing:.4px;color:var(--accent);margin-bottom:3px}
+#detailBubble .gonew{color:var(--ink-3);font-weight:500}   /* "archived", "deleted" after his name: the page's own .gonew does not reach here */
 /* The student's own record inside the bubble, under the event's details. It sat
    INSIDE the #page-tracker wrapper below, which made it "#page-tracker
    #detailBubble .mkrec" — a bubble hung off <body> never matched it, so the record
