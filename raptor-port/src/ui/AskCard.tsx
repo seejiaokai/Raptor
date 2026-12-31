@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { madeAt } from './madeat'
-import { ate, forgetLastPress, noClick, pressNow, pressOf, pressesSince, refuse, resetPresses, type Press } from './presses'
+import { ate, forgetLastPress, isFinger, noClick, pressNow, pressOf, pressesSince, refuse, resetPresses, type Press } from './presses'
 import { onAnswered, useStands } from './sheetfocus'
 
 /* A QUESTION HANGS FROM THE CONTROL PRESSED (owner D1626, 3 Nov 26 — "if u want to close, you position your hand to reach
@@ -161,7 +161,9 @@ if (typeof window !== 'undefined') window.addEventListener('keydown', forgetLast
    drawing it, and "Delete" pressed twice in the day's list placed a leave (the walk of 25 Dec 26). And only what came is spared the press: it
    answers whether the thing pressed next stood there all along. There a third press in that time is eaten as the second is: "Refuse" tapped
    three times placed leave (a blind read, 25 Dec 26). After a card's answer a third is his own.
-   `landing`: asked as the press goes DOWN, by one that did its work then: a press beside a card that brings his form back (ui/stoodthere.ts eatWhatComes) */
+   `landing`: asked as the press goes DOWN, by one that did its work then: a press beside a card that brings his form back (ui/stoodthere.ts eatWhatComes).
+   There a press let through ends nothing: the next one at that spot is asked as it was. And a phone hands a tap's click to a control a few pixels off: ground tapped
+   twice beside a card would give its second click to the "Refuse" come up next to it (31 Dec 26), so that click is asked again, where it lands */
 const ANSWER_TWIN_MS = 500
 let answerOff: (() => void) | null = null
 /* the control an event is on */
@@ -187,8 +189,14 @@ export function eatAnswerTwin(stood?: (e: MouseEvent) => boolean, landing = fals
     seen(); requestAnimationFrame(seen)
   }
   const down = (e: PointerEvent) => {
-    if (e.isPrimary === false || (e.pointerType || 'mouse') !== last.kind || e.button !== last.button || stood?.(e)
+    if (e.isPrimary === false || (e.pointerType || 'mouse') !== last.kind || e.button !== last.button
       || madeAt(e) > Math.max(until, (p.up ?? p.down) + ANSWER_TWIN_MS) || Math.hypot(e.clientX - last.x, e.clientY - last.y) >= DOUBLE_PX) return off()
+    if (stood?.(e)) {
+      if (!landing) return off()
+      const q = pressOf(e)
+      if (q && isFinger(q)) refuse(q, v => v.type === 'pointerup' || controlOf(v.target) === controlOf(e.target) || stood(v))
+      return
+    }
     if (!stood) off()
     /* (immediate: a card the answer brought up — the Tracker's question after Discard — never takes it as a press off it) */
     e.stopImmediatePropagation()

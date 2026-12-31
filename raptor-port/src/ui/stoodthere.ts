@@ -9,7 +9,8 @@
    2. at each of the four sample points round the second press there was, on top, before the first: the control itself, the ground it stands
       in, or a neighbour that is as it was and is on top there still.
    What that leaves, eaten though it stood: a control showing less than 8 pixels, and a place within 8 pixels of something that went or
-   changed, or of the window's edge.
+   changed. A sample point past the window's edge is read at the edge itself: nothing is ever there to look at, and a name at the screen's
+   foot that had not moved was not heard (31 Dec 26).
    The Leave War holds the same rule in leavewar/ui/gridguard.ts (`look`, `stoodThere`, `eatSecondTap`), by the first form; the two are to be
    made one, by this one, once both are live ([FIRST-ADMIN-WALK-LEADS] (38)). This page's own: the control pressed first is spared only where
    its press says so (`same`: a name, a heading, a jump, by what it is, for a row that closes is drawn again). "Add person" stays where it was
@@ -39,11 +40,13 @@ const asItIs = (el: Element): Was => {
   const b = el.getBoundingClientRect(), own = el instanceof HTMLElement && el.offsetWidth > 0 ? [el.offsetWidth, el.offsetHeight] : [b.width, b.height]
   return { x: b.left + b.width / 2, y: b.top + b.height / 2, w: own[0], h: own[1], says: says(el) }
 }
+const topAt = (x: number, y: number): Element | null =>
+  document.elementFromPoint(Math.min(Math.max(x, 0), window.innerWidth - 1), Math.min(Math.max(y, 0), window.innerHeight - 1))
 const lookRound = (x: number, y: number, target: EventTarget | null): Look => {
   const on = target instanceof Element ? thing(target) : null, tops: Look['tops'] = [], was: Look['was'] = new Map()
   if (on) was.set(on, asItIs(on))
   if (typeof document.elementFromPoint === 'function') for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) {
-    const top = document.elementFromPoint(x + i * STEP, y + j * STEP)
+    const top = topAt(x + i * STEP, y + j * STEP)
     tops[(i + N) * SIDE + j + N] = top
     if (!top) continue
     const d = thing(top)
@@ -85,7 +88,7 @@ const stoodThere = (l: Look, c: Element, e: Press): boolean => {
     if (!top) return false
     if (c.contains(top) || top.contains(c)) return true
     const d = thing(top)
-    return asItWas(l, d) && d.contains(document.elementFromPoint(l.x + a * STEP, l.y + b * STEP))
+    return asItWas(l, d) && d.contains(topAt(l.x + a * STEP, l.y + b * STEP))
   })
 }
 /** Called by a press that takes a row, a form, a button or the page's place away: its second half presses nothing that came. `same`: is this

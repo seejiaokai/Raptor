@@ -24,6 +24,7 @@ import { archivePerson } from '../leavewar/sync'
 import { units, places } from '../state/units'
 import { pageUnit } from '../state/perms'
 import { discardStanding } from './discard'
+import { DRAWER } from './pops'
 import { pickDate } from './datecal-testkit'
 import { $, tid, app, press, settle, typeIn, doing, guardTeardown, goAdmin, openArchRow, escape } from '../test-support/msq-guard-testkit'
 import { tapLine, line } from '../test-support/msq-guard-drops-kit'
@@ -457,6 +458,26 @@ describe('G1-5 (g) card 161 — Keep editing at a card naming a row his search h
     await press(tid('discard-stay'), 'Keep editing')
     await settle()
     expect([($('#accFind') as HTMLInputElement).value, openPid(), typedName()]).toEqual(['', HEX, TYPED])
+  })
+  /* THE ☰ MENU PUTS THE PAGE'S OLD PLACE BACK AS IT CLOSES (the scenario design of 31 Dec 26, [FIRST-ADMIN-WALK-LEADS] (45)): it closed after his row was shown,
+     and carried the row out of sight again. jsdom lays nothing out, so "shown" is the page put at 900 */
+  it('the same from the ☰ menu: the menu gone first, then Hex\'s row shown, and the page left there', async () => {
+    await app('hunter')
+    await hexTwoBoxes()
+    await typeIn('#accFind', 'outl')
+    const page = document.documentElement, had = Element.prototype.scrollIntoView
+    try {
+      Element.prototype.scrollIntoView = function (this: Element) { if (this.closest('[data-editing]')) page.scrollTop = 900 }
+      page.scrollTop = 40
+      await press($('#burger'), 'the ☰ button')
+      await press($('#drawerNav a[data-page="quals"]'), 'Quals, in the menu')
+      expect([cardSub(), !!card()?.closest('#drawer'), page.scrollTop], 'premise: the card, in the menu').toEqual(['Hex', true, 40])
+      await press(tid('discard-stay'), 'Keep editing')
+      await settle()
+      expect([($('#accFind') as HTMLInputElement).value, openPid(), DRAWER]).toEqual(['', HEX, false])
+      expect(page.scrollTop, 'the page stays where his row was shown').toBe(900)
+      expect($('[data-editing]')!.contains(document.activeElement), 'the keys in Hex\'s row').toBe(true)
+    } finally { Element.prototype.scrollIntoView = had; page.scrollTop = 0 }
   })
   it('(pin) Discard at that card: the search kept, Outlaw\'s row open', async () => {
     await app('hunter')

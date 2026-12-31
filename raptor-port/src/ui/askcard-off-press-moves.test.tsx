@@ -35,18 +35,19 @@ function layOut(now: () => Box[]) {
     const b = boxes().find(([el]) => el === this)
     return b ? new DOMRect(b[1], b[2], b[3], b[4]) : own.call(this)
   })
-  document.elementFromPoint = (x, y) => boxes().find(([el, l, t, w, h]) => el?.isConnected && x >= l && x < l + w && y >= t && y < t + h)?.[0] ?? document.body
+  document.elementFromPoint = (x, y) => (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) ? null : boxes().find(([el, l, t, w, h]) => el?.isConnected && x >= l && x < l + w && y >= t && y < t + h)?.[0] ?? document.body
 }
 const later = (ms: number) => act(async () => { vi.advanceTimersByTime(ms) })
 /* a press at a place, on whatever is on top there: down, up, click, as a browser sends them. `held`: how long before the let-go */
-async function at(x: number, y: number, kind = 'mouse', held = 0) {
+/* `handed`: a phone hands the tap's click to a control a few pixels off, though it went down and up on what lay under the finger */
+async function at(x: number, y: number, kind = 'mouse', held = 0, handed?: Element) {
   const el = document.elementFromPoint(x, y)!
   const p = (type: string) => new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: 1, pointerType: kind, isPrimary: true, button: 0 })
   await act(async () => { el.dispatchEvent(p('pointerdown')) })
   if (held) await later(held)
   /* (what he lets go on is what stands there by then) */
   const now = document.elementFromPoint(x, y)!
-  await act(async () => { now.dispatchEvent(p('pointerup')); now.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: x, clientY: y })) })
+  await act(async () => { now.dispatchEvent(p('pointerup')); ;(handed ?? now).dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: x, clientY: y })) })
   await later(90)
 }
 function button(words: string) {
@@ -150,6 +151,70 @@ describe('beside "Discard what you typed?"', () => {
     layOut(() => [[card(), 300, 200, 320, 120], [inside.b, 300, card() ? 1400 : 400, 600, 36], [panel, 280, 340, 700, 2000]])
     await at(500, 418); expect(document.elementFromPoint(500, 418), 'premise: it came there').toBe(inside.b)
     await at(500, 418); expect([s.answer(), inside.n()]).toEqual([false, 0])
+  })
+  /* BARE GROUND PRESSED FIRST, AND STILL THERE (both designers' lists, 31 Dec 26): the ground may stand while what it holds scrolls. A press on it is heard and
+     presses nothing; but a phone hands a tap's click to a control a few pixels off, and "Refuse" or "LL" had come up beside it */
+  const ground = async (moved: number) => {
+    const s = await page(), panel = document.createElement('div'); panel.dataset.made = ''; document.body.appendChild(panel)
+    const came = button('Refuse'), stood = button('Back'); panel.append(came.b, stood.b)
+    let n = 0; panel.addEventListener('click', e => { if (e.target === panel) n++ })
+    layOut(() => [[card(), 300, 200, 320, 120], [came.b, 300, card() ? 1400 : 424, 600, 36], [stood.b, 300, 372, 600, 36], [panel, 280, card() ? 340 : 340 - moved, 700, 2000]])
+    return { s, came, stood, clicks: () => n }
+  }
+  it.each([['touch', 0], ['touch', 15], ['pen', 0], ['pen', 15]] as const)('bare ground tapped twice (%s; the ground moved by %i): the click a phone hands to the button come up beside it is not heard, the ground’s own is', async (kind, moved) => {
+    const g = await ground(moved)
+    await at(500, 416, kind); expect(g.s.answer(), 'premise: Keep editing').toBe(false)
+    await at(500, 416, kind, 0, g.came.b); expect(g.came.n(), 'the second, handed on').toBe(0)
+    await later(600); await g.s.up(); await at(500, 416, kind)
+    await at(500, 416, kind); expect(g.clicks(), 'a press on the ground itself').toBe(1)
+  })
+  it('…and one it hands to the button that stood beside it all along is heard', async () => {
+    const g = await ground(0)
+    await at(500, 416, 'touch'); await at(500, 416, 'touch', 0, g.stood.b)
+    expect(g.stood.n()).toBe(1)
+  })
+  it.each(['mouse', 'touch', 'pen'])('ground, ground, then what came beside it, three quick presses (%s): the third is held as a second is', async kind => {
+    const g = await ground(0)
+    await at(500, 416, kind); await at(500, 416, kind)
+    expect(document.elementFromPoint(500, 428), 'premise: it came there').toBe(g.came.b)
+    await at(500, 428, kind); expect(g.came.n()).toBe(0)
+  })
+  it('what he pressed beside the card, pressed again, then what came beside it: not pressed; half a second on it is', async () => {
+    const s = await page(), came = button('Delete')
+    layOut(() => [[card(), 300, 200, 320, 120], [s.filter.b, 700, 20, 90, 36], [came.b, 700, card() ? 1400 : 58, 90, 36]])
+    await at(740, 50); await at(740, 50); await at(740, 60)
+    expect([s.filter.n(), came.n()]).toEqual([1, 0])
+    await later(600); await at(740, 60); expect(came.n()).toBe(1)
+  })
+  /* a cell of a grid, a day of a calendar: no button, and pressed all the same */
+  it('a cell he pressed beside the card, moved a little and still under his finger, is pressed by the second tap', async () => {
+    const s = await page(), cell = document.createElement('div'); cell.dataset.made = ''; document.body.appendChild(cell)
+    let n = 0; cell.addEventListener('click', () => { n++ })
+    layOut(() => [[card(), 300, 200, 320, 120], [cell, 700, card() ? 20 : 34, 90, 36]])
+    await at(740, 44, 'touch'); expect([s.answer(), n]).toEqual([false, 0])
+    await at(740, 44, 'touch'); expect(n).toBe(1)
+  })
+  /* A NAME AT THE SCREEN'S FOOT, ITS HEAD OR ITS SIDE (the design's find, 31 Dec 26): past the window's edge there is nothing to look at, and the press on a
+     name that had not moved was lost */
+  const W = innerWidth, H = innerHeight
+  it.each([
+    ['foot', [300, H - 14, 600, 36], [500, H - 21], [500, H - 3]], ['head', [300, -20, 600, 36], [500, 21], [500, 3]],
+    ['left side', [-20, 400, 36, 36], [21, 418], [3, 418]], ['right side', [W - 14, 400, 36, 36], [W - 21, 418], [W - 3, 418]],
+  ] as [string, [number, number, number, number], [number, number], [number, number]][])('what stood unmoved at the screen’s %s is pressed by the second press; what came there is not', async (_n, box, first, second) => {
+    const s = await page(), name = button('Hex')
+    layOut(() => [[card(), 300, 200, 320, 120], [name.b, ...box]])
+    await at(...first); expect(s.answer(), 'premise').toBe(false)
+    await at(...second); expect(name.n(), 'it stood there').toBe(1)
+    await later(600); await s.up()
+    layOut(() => [[card(), 300, 200, 320, 120], ...(card() ? [] : [[name.b, ...box]] as Box[])])
+    await at(...first); await at(...second); expect(name.n(), 'it came there').toBe(1)
+  })
+  it('a strip at the very foot that covered a name, gone with the press: the name it covered is not pressed', async () => {
+    const s = await page(), name = button('Hex'), strip = button('Saved')
+    layOut(() => [[card(), 300, 200, 320, 120], [strip.b, 0, H - 2, W, 2], [name.b, 300, H - 14, 600, 36]])
+    await at(500, H - 21); expect(s.answer(), 'premise').toBe(false)
+    strip.b.remove(); expect(document.elementFromPoint(500, H - 2), 'premise: the name is there now').toBe(name.b)
+    await at(500, H - 2); expect(name.n()).toBe(0)
   })
   it('a control the card itself covered is not pressed as the card goes', async () => {
     const s = await page(), hid = button('Delete')
