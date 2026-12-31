@@ -1,6 +1,6 @@
 # The new design for D4882: where a line of the Ground Programme stands (chat 680, Opus, 31 Dec 26, 13:20)
 
-Written whole before anything is built. It takes the place of `redesign-report-3.md` and `mend-report-4.md`. Start: `Q/try`, head `604384faf8`. READ ONCE, REVISED: **read Revision 1, at the foot, first; it holds.** Not tried yet.
+Written whole before anything is built. It takes the place of `redesign-report-3.md` and `mend-report-4.md`. Start: `Q/try`, head `604384faf8`. READ TWICE, REVISED TWICE: **read Revision 2, at the foot, first, then Revision 1; the later holds.** Not tried yet.
 
 ## The one idea
 Every arrival has a number, and a row carries the number of the arrival that put it there.
@@ -68,3 +68,20 @@ The read, whole: `2026-12-31-ground-order-arrivals-read-astra.md`, beside this f
 **The leak test:** two days alike but for the numbers: the print, the count, the four signatures, the discard count, the named history and a stored template are the same.
 
 **Next:** a fresh reader reads this revision (a fresh Astra, only the finds and what they touched, D4341's way), then the plan's own Opus through the gate; then the build, F1 to F3 first.
+
+---
+
+# REVISION 2 (chat 680, 31 Dec 26, 13:36), after a second fresh Astra read Revision 1 (`2026-12-31-ground-order-arrivals-read-astra-2.md`)
+
+Cured by Revision 1: F4 (with the safeguard below), F8, F9. Put right here, and this part holds over both above:
+
+1. **Undo (F1).** Two halves. (a) A step's before- and after-picture of a day is the SAVED day with its marks, for every command that saves one, a pick, a copy, a sign-off and a publish too, though the Ground list did not change. (b) An Undo or Redo puts that saved day down and stores it as it is: the working-out after it is for the screen alone and is NOT taken up into the saved day. So LUNCH's row waits in the saved day, unseen, till its input is back. Spent signatures are not revived. Hunter, signing in, gets Saber's saved day, not Saber's Undo.
+2. **What a load left off (F2).** One decision for the date, not one a sheet: `d.off` belongs to the working day, goes with it from plan to plan (`levelGround`, `dayFromPlan`, the look, the copy), and a parked sheet's own is never read. It holds the number the input had; **the number is therefore not deleted as an input leaves Ground: `came` loses its `over` and `under` and keeps `t`; the next arrival gives a new `t`.** An input that never had a number (Common, a seed) is given one by the load. A new time leaves it off; an Accept, or a real going away and coming back, ends it. A template carries neither `off` nor numbers.
+3. **The row's own id (F3).** One that comes to a date takes, in this order: the id it wears in that date's saved day or in the version that is out for it; else the usual one. An id another day of the saved week still holds, a historical row's too, is not taken: the usual second id then.
+4. **Order of work (F4):** the "before" is the list as it was when the whole action began, never a closed week worked out with the action's own inputs; one number an arrival, however often the action saves.
+5. **A load (F5):** a row the version held on the Common Programme, whose input is now on Ground, is an arrival on Ground: at its time. "Discard N edits" is counted on the finished result of the version chosen.
+6. **The number is not asked of what is published (F6).** The official check, the look at a version, the print: they ask as before. With point 2 the ordinary working-out no longer reads the version that is out for its number, so **an issued row carries none**: taken off at issue, as `came` is from the issued inputs. (Withdrawn: "`arr` stays on an issued row", and door 6 whole.) Then a load numbers its rows by their inputs' present ones, as said.
+7. **The name (F7):** the arrival is written in the day's own history as an act of whoever did it (accept, move, file, off Common), by input and number, and `waiting.ts` weighs it with the drags and sorts. What a parked plan already differed by as the day went out stays as D4780 has it.
+8. **Said once more:** a split's new piece has no number till it arrives; a posting that runs by itself has no maker; a historical (`kept`) row is seen and claims no place.
+
+**NEXT: no third read on paper.** This goes into the plan (§12, 8 (iv)), to the plan's own reader through the gate (D4171, one round each), then the build in `Q/try`, each of F1 to F7 and these eight points red first, F1, F2 and F3 before any other. If F1's half (b) cannot be had without changing how every Undo stores a day, stop and weigh that alone: it is the widest change here.
