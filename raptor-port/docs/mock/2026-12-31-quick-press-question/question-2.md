@@ -14,3 +14,5 @@ You've just chosen the wait for "Discard what you typed?". The Input window asks
 ---
 HIS ANSWER, 31 Dec 26, in chat 697, word for word: "Nvm no need to fix that not so dangerous"
 It came after question 2 and, below it in the same message, the note that three quick presses on Keep editing itself could still suspend someone. Which of the two "that" means is being asked; no ruling is written on it until he says.
+
+HIS NEXT ANSWER, 31 Dec 26, in chat 697, word for word: "Leave both alone" (the Input window's two questions, and quick presses on Keep editing itself; choice B, recommended).
