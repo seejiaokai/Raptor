@@ -16,7 +16,7 @@ Saber (142's master admin), Admin → Users, Ranger's (142's member's) row open 
 | twice, where "Archive" comes | "Ranger archived — his sign-in is suspended" |
 | three times, where "Delete" comes | "Ranger deleted" |
 | twice, 900 ms apart (a press of its own, to stay so) | "Ranger suspended" |
-| "Keep editing" itself three times | nothing here, by the luck of where it stands: its second press was guarded, its third was not. Cured with the rest |
+| "Keep editing" itself three times | nothing here, by where it stands: its second press is guarded, its third is his own. Left as it is: below |
 
 ## Roll-call: every question card, and whether its safe answer moves the page
 | Card | Moves the page | Guarded |
@@ -33,6 +33,13 @@ Saber (142's master admin), Admin → Users, Ranger's (142's member's) row open 
 `e2e/users-fit.spec.ts`: the same presses on a desktop and a phone's size, new. After the mend: see below.
 
 ## After the mend
+The same script on GitHub (run 52886739553), on the first form of the mend: two presses where "Suspend" or "Archive" comes, three where "Delete" comes, and "Keep editing" three times: each time his row
+open, his two changes kept, "Delete" not armed. Two presses 900 ms apart suspend him, as a press of its own should. The picture of the three presses opened by the host. Pictures:
+`D:/raptor-work/690/cj-after/`, before: `cj-before/`. The new test and its eight nearest files: 250 passed (run 52886301701).
+
+**Tried and taken out:** holding a third press after "Keep editing" itself too. The full check (run 52886724300) failed 5 tests: four in `msq-guard-answer-twin` and `msq-input-answers-double-tap`,
+which hold that a third tap after an answer is his own, and one in the Leave War's `dragoildeleted`. The app's tests stand; the addition went. Left: three quick presses ON "Keep editing", with "Suspend"
+come under that very spot, would press it. Filed at (45).
 
 ## What the walk found
 

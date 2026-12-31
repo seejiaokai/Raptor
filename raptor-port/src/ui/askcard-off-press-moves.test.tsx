@@ -126,13 +126,6 @@ describe('beside "Discard what you typed?"', () => {
     await at(625, 250); expect(s.answer(), 'premise').toBe(false)
     await at(610, 250); expect(hid.n()).toBe(0)
   })
-  it('the card’s own "Keep editing" three times quickly: neither the second nor the third presses what came there, or what the card covered', async () => {
-    const s = await page(), stay = () => document.querySelector<HTMLElement>('[data-testid="discard-stay"]'), hid = button('Delete')
-    const was = boxes; layOut(() => [[stay(), 470, 270, 140, 40], ...was(), [hid.b, 300, 200, 320, 120]])
-    for (let k = 0; k < 3; k++) await at(540, 290)
-    expect([s.answer(), hid.n()]).toEqual([false, 0])
-    await later(600); await at(540, 290); expect(hid.n(), 'half a second on').toBe(1)
-  })
   it('its words changed where it stands: not the thing he saw, so not pressed', async () => {
     const s = await page()
     await at(740, 38); s.filter.b.textContent = 'Clear'

@@ -99,11 +99,11 @@ export const eatSecondPress = (same?: (el: Element) => boolean): void =>
  *  card does it, BEFORE anything moves. A press beside the card is Keep editing and presses nothing (his D3225); the page then moved under it, and
  *  the second press of a quick pair suspended or archived a man, a third deleted him. For half a second a press at that spot presses nothing that came
  *  there. What stood there, unmoved, it presses as ever, and here the thing pressed first is no exception: that press only closed the card, and "a
- *  second press on it is an ordinary press" (his D3286). The same where he pressed the card's own button: what the card covered, or what came, is not
- *  pressed by a second press or a third. A key has no second half */
+ *  second press on it is an ordinary press" (his D3286). An answer pressed ON the card has its own rule, a third press his own
+ *  (AskCard.tsx eatAnswerTwin); a key has no second half */
 export const eatWhatComes = (): void => {
   const p = pressNow()
-  if (!p) return
+  if (!p || p.up !== null) return
   const l = lookRound(p.x, p.y, p.path[0] ?? null)
   eatAnswerTwin((e: Press) => {
     if (!(e.target instanceof Element)) return false
