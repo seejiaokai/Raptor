@@ -109,6 +109,19 @@ clock, posting date, message, count or compared value changed): 6 but for the ke
 
 ## What the walk found
 
+**Walker a (Admin → Users; Claude's cloud, thinking high, 04:34 to 05:48 UTC, 677 pictures, the count matching): 10 of 10 walked; SIGNED OFF for the quick presses.** About 140 quick tries, D, P and L: no second or third
+press changed a person, a request, a squadron or a place that had come under the finger, and none was lost that should have acted. A name showing 8 to 10 px at the screen's foot, pressed 2 to 4 px from the edge, is heard (lead (c)). His
+row hidden by a search and the question asked from the ☰ menu: in sight at once and a second later, on the phone's engine too, so **lead (b) is closed: no fault.** Report and pictures: `D:/raptor-work/697/walks/2026-12-31-quick-press-a/`.
+Its finds, the host's reading, each still to be repeated by the host:
+1. **A3's one failed line, not about a quick press:** his row hidden by a search or a tick, Role the box changed last: after Keep editing the keys stand in his sign-in box, not in Role, and a letter typed goes into his sign-in name (D and P, every time). The
+   hidden row is taken off the page, so the box typed in last is gone (`UsersPanel.tsx reveal`: "else its first box"). By the code older than this job. To file, not mended here.
+2. **A finger that drifts:** three presses 0.1 s apart, each 16 px on from the last: the third, 32 px from the first, suspends Ranger (twice of two, D and P). Within the plan's words (24 px from the FIRST press), against its aim ("a third press is held as a second
+   is"). The mend thought of: 24 px from any press held so far, for a press beside a card only (`AskCard.tsx eatAnswerTwin`, `last`); a failing test first; the plan's point 1 then names it and is cleared again.
+3. **Escape as Keep editing, then one press 0.12 s later where Suspend has just come:** suspends him. The plan's point 5: a key's Keep editing has no second half, one press is one press. Told to him, not mended.
+Known already: Delete pressed three times on his own unmoved row deletes him on a desktop (D4416, not built).
+
+**Walker b:** its report is in (`D:/raptor-work/697/walks/2026-12-31-quick-press-b/report.md`, 11 of 11; it says 859 pictures, 855 came: to be settled), NOT READ YET.
+
 ## What the readers found
 
 ## Not checked
