@@ -470,14 +470,14 @@ describe('switching drafts on a PUBLISHED day — rid-native', () => {
      unpublishAL is gone (undo-across-publish is Phase 3, no take-back), so the
      asserted state is no longer reachable. */
 
-  it('a manual ground move whose model order equals the issued model still records a mov: (Astra RID-REV-03)', () => {
-    /* issued auto-ordered [Late, Early] → displays [Early, Late] */
+  it('a manual ground move still records a mov: once the plan was left and come back to (Astra RID-REV-03)', () => {
+    /* issued [Late, Early], and shown so (D4880) */
     DAYS[0].ground = [{ prog: 'Late', str: '10:00', end: '', who: '', rmks: '' }, { prog: 'Early', str: '08:00', end: '', who: '', rmks: '' }]
     ensureRowIds(DAYS)
     sign(0); setDayApproved(0, 1)
     draftDup(0)
     const [d1, d2] = dayDrafts(0)
-    moveGroundRow(0, 0, 1)                                         // drag Late below — freezes display order, sets gman
+    moveGroundRow(0, 0, 1)                                         // drag Late below
     draftSelect(0, d1.id); draftSelect(0, d2.id)                   // away and back → rebase
     expect(Object.keys(SCHED.pending).some((k: any) => /^mov:0\.\d+\.ground$/.test(String(k))), 'the display-order move is recorded').toBe(true)
   })

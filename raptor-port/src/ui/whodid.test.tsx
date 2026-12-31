@@ -45,10 +45,10 @@ const notes = (l: string[]) => { as('saber', 9); while (day().notes.length < l.l
 const said = () => day().notes.map((x: any) => x.t)
 
 describe('the eleven faults of 28 Dec 26', () => {
-  it('F1 an In-time line deleted and typed again at the foot, after another\'s drag: the hand that typed it', () => {
+  it('F1 an In-time line deleted and typed again at the foot, after another\'s drag: both, the hand that typed it last (D4780)', () => {
     three(); as('saber', 10); drag(1); expect(orderBy()).toEqual(['Saber'])
     as('hunter', 11); route({ itdel: '0|0|0' }); route({ itadd: '0|0' }); type(2, A); expect(lines()).toEqual([C, B, A])
-    expect(orderBy()).toEqual(['Hunter'])
+    expect(orderBy()).toEqual(['Saber, Hunter'])
   })
   it('F1 In-time lines typed back as they went out, then two others swapped', () => {
     three(); as('saber', 10); drag(1)
@@ -58,7 +58,7 @@ describe('the eleven faults of 28 Dec 26', () => {
   it('F1 a day note deleted and typed again at the foot', () => {
     notes(['ALPHA', 'BRAVO', 'CHARLIE']); as('saber', 10); arrow('mv:n.0.1', 'mv:n.0.2'); expect(orderBy()).toEqual(['Saber'])
     as('hunter', 11); press({ ndel: '0.0' }); press({ nadd: '0' }); writeText('dn:0.2', 'ALPHA'); expect(said()).toEqual(['CHARLIE', 'BRAVO', 'ALPHA'])
-    expect(orderBy()).toEqual(['Hunter'])
+    expect(orderBy()).toEqual(['Saber, Hunter'])
   })
   it('F1 day notes typed back, then two others swapped', () => {
     notes(['ALPHA', 'BRAVO', 'CHARLIE']); as('saber', 10); arrow('mv:n.0.1', 'mv:n.0.2')

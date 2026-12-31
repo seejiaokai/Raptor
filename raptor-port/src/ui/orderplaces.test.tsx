@@ -145,10 +145,10 @@ describe('a wave\'s lines, followed through later changes', () => {
     markEdit('it:0.0', was.join(' / '), lines().join(' / ')); afterSchedMutate()
     expect(whoOf()).toEqual(['Saber'])
   })
-  it('two hands, two pairs: the newest, and before it once undone; both put back, nothing', () => {
+  it('two hands, two pairs: both, the newest last (D4780), and the first alone once undone; both put back, nothing', () => {
     three(); as('saber', 10); drag(0, 1)
     as('hunter', 11); drag(1, 2)
-    expect(whoOf()).toEqual(['Hunter'])
+    expect(whoOf()).toEqual(['Saber, Hunter'])
     expect(globalUndo().ok).toBe(true); expect(whoOf()).toEqual(['Saber'])
     drag(0, 1); expect(whoOf()).toEqual([])
   })
@@ -161,10 +161,10 @@ describe('a wave\'s lines, followed through later changes', () => {
     three(['VL / RU IN TIME 0900', 'IN TIME 0700 + NOTAMS']); as('hunter', 10); drag(0, 1)
     expect(['Hunter', 'earlier']).toContain(whoOf()[0])
   })
-  it('sorted by Sort all, then one list turned again by Saber: that one alone is his', () => {
+  it('sorted by Sort all, then one list turned again by Saber: that one alone has his name, beside the sorter\'s (D4780)', () => {
     as('saber', 9); day().waves[0].intimes = LINES.slice(); day().allhands[0].str = '20:00'; out()
     as('hunter', 10); askSortAll(di); sortAllCommit(); expect(new Set(whoOf())).toEqual(new Set(['Hunter']))
     as('saber', 11); const n = day().allhands.length; arrow(`mv:p.0.${n - 2}`, `mv:p.0.${n - 1}`)
-    expect(whoOf().sort().filter((w, i, a) => a.indexOf(w) === i)).toEqual(n > 2 ? ['Hunter', 'Saber'] : ['Hunter'])
+    expect(whoOf().sort().filter((w, i, a) => a.indexOf(w) === i)).toEqual(n > 2 ? ['Hunter', 'Hunter, Saber'] : ['Hunter'])
   })
 })

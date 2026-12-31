@@ -11,7 +11,7 @@ import { SCHED } from '../engine/publish'
 import { acceptInput, unacceptInput } from '../engine/slots'
 import { validate } from '../engine/validate'
 import { dayOff, slotBar } from '../engine/avail'
-import { filingRestorePlan, dayFilingFingerprint, dayDiscardCount, dayPendingItems, signOf, setDayApproved } from '../engine/publish'
+import { dayFilingFingerprint, dayDiscardCount, dayPendingItems, signOf, setDayApproved } from '../engine/publish'
 import { routeClick } from './interactions'
 import { availableFor } from '../leavewar/sync'
 import { PEOPLE } from '../engine/people'
@@ -22,12 +22,11 @@ import { warCounts } from '../leavewar/absences'
 import { dayHTML, accCtl } from './html'
 import { sbInputsGroupPanel, sbUnavailPanel } from './board-html'
 import { common as noticeParts } from '../state/notices'
-import { inputsLeftSaid, loadVersionToWorkingCopy, loadMovedNow } from '../engine/drafts'
-import { dayCurVer, daySnapOf } from '../engine/publish'
+import { inputsLeftSaid, loadVersionToWorkingCopy } from '../engine/drafts'
+import { dayCurVer } from '../engine/publish'
 import { schedWrite, SCHED_TYPES } from '../state/sched-commit'
 import { afterSchedMutate } from '../state/view'
 import { baseReset, rederive, baseSnapshot } from '../state/holderbase'
-import { txtSet } from '../engine/slots'
 import { noRecordAsked } from '../testing/record-rule'
 
 /* (testing/record-rule.ts: a step that leaves no line of its own says why) */
@@ -120,10 +119,12 @@ describe('Reject, then → Ground or → Unavail, as a course has (D1393)', () =
   }
   const freeOnMon = () => Object.keys(PEOPLE).find(id => !PEOPLE[id].special && !PEOPLE[id].archived && !(PEOPLE[id] as any).pers
     && !INPUTS.some((i: any) => i.date === 'Jul 13' && (i.person === id || (i.people || []).some((x: any) => x.p === id)))) as string
-  it('F1: a version loaded back puts it where the version had it — its Ground mark is its filing', () => {
-    const r = oneDayOD(freeOnMon(), { odGround: true })
-    const plan = filingRestorePlan(0, {})
-    expect(plan.put.find(p => p.inp === r), 'under Unavailable in the version: the load puts it back there').toMatchObject({ want: '' })
+  it('F1: a version it was under Unavailable in, loaded back, leaves it on the Ground Programme (turned 1 Jan 27: a load moves no input)', () => {
+    const r = oneDayOD(freeOnMon())
+    const g = signOf(0); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump'; setDayApproved(0, true)
+    unacceptInput(0, r); acceptInput(0, r, 'g')
+    expect(loadVersionToWorkingCopy(0, dayCurVer(0))).toBe(true)
+    expect([r.acc, r.odGround, DAYS[0].ground.some((x: any) => x.src === r.iid)]).toEqual(['g', true, true])
   })
   it('N2: the published filing record reads its Ground mark — a week that does not hold its row still records "on the programme"', () => {
     const r = oneDayOD(freeOnMon(), { odGround: true })
@@ -153,8 +154,8 @@ describe('Reject, then → Ground or → Unavail, as a course has (D1393)', () =
 
 /* [LW-OD-DISCARD-COUNT] — the M3 batch's third code read (26 Oct 26, PLAUSIBLE, filed): an overseas duty published under
    Unavailable, then Reject and → Ground on that day, read "1 pending" while "Load onto working copy" offered "Discard 2
-   edits". One change waiting is one edit discarded (D109, D114). Red first; a course, which has the same way out (D1381,
-   D1389), miscounted the same way. */
+   edits". A course, which has the same way out (D1381, D1389), miscounted the same way. TURNED 1 Jan 27: a load moves no
+   input, so it discards none of this. */
 describe("the load's count for a request moved onto the Ground Programme after publishing ([LW-OD-DISCARD-COUNT])", () => {
   const MON = 0
   const press = (di: number, r: any, dest: 'x' | 'g' | 'u') => {
@@ -172,14 +173,14 @@ describe("the load's count for a request moved onto the Ground Programme after p
     return () => INPUTS.find((x: any) => x.iid === row.iid) as any
   }
   for (const type of ['OD', 'CSE']) {
-    it(`a one-day ${type} published under Unavailable, then Reject and → Ground: 1 pending, and the load discards 1 edit`, () => {
+    it(`a one-day ${type} published under Unavailable, then Reject and → Ground: 1 pending, and the load discards none`, () => {
       const r = oneDay(type)
       publish(MON)
       expect(dayPendingItems(MON).length, 'nothing waiting once published').toBe(0)
       press(MON, r(), 'x'); press(MON, r(), 'g')
       expect(DAYS[MON].ground.filter((x: any) => x && x.src === r().iid).length, 'its one row on the programme').toBe(1)
       expect(dayPendingItems(MON).length, 'the day head: 1 pending').toBe(1)
-      expect(dayDiscardCount(MON), 'the load: Discard 1 edit').toBe(1)
+      expect(dayDiscardCount(MON), 'the load leaves it on').toBe(0)
     })
   }
 })
@@ -211,18 +212,17 @@ describe("a load over a request moved onto the Ground Programme across three day
     expect(rows.length, 'its one row on the programme').toBe(1)
     expect(rows[0].rid, 'the row → Ground puts down carries the name the working-out gives a request row').toBe('r' + r().iid)
     expect(dayPendingItems(WED).length, 'the day head: 1 pending').toBe(1)
-    expect(filingRestorePlan(WED, (daySnapOf(WED, dayCurVer(WED)) as any).fil).left, 'its filing covers Thursday and Friday too: the plan leaves it').toContain(r().iid)
     return rows[0].rid
   }
-  it("the seed's overseas duty: the load takes it back under Unavailable, so it discards 1 edit, not 2", () => {
-    moved(od)
-    expect(dayDiscardCount(WED), '"Discard 1 edit & load"').toBe(1)
+  it("the seed's overseas duty: it stays on the Ground Programme, on all three days, and the load discards nothing", () => {
+    const rid0 = moved(od)
+    expect(dayDiscardCount(WED), 'nothing to throw away').toBe(0)
     load()
-    expect(rowsOf(od()).length, 'its row went with the load').toBe(0)
-    expect([od().acc, od().odGround], 'back under Unavailable by its kind, on all three days').toEqual([undefined, undefined])
-    expect(dayPendingItems(WED).length, 'nothing pending: the day is back to the Original').toBe(0)
+    expect(rowsOf(od()).map((x: any) => x.rid), 'its one row, as it was').toEqual([rid0])
+    expect([od().acc, od().odGround]).toEqual(['g', true])
+    expect(dayPendingItems(WED).length, 'still 1 pending').toBe(1)
   })
-  it('a three-day course: it lands again, fresh, under the same name — the load throws nothing away', () => {
+  it('a three-day course: it stays, the same row — the load throws nothing away', () => {
     const who = Object.keys(PEOPLE).find(id => !PEOPLE[id].special && !PEOPLE[id].archived && !(PEOPLE[id] as any).pers
       && !INPUTS.some((i: any) => ['Jul 15', 'Jul 16', 'Jul 17'].includes(i.date) && (i.person === id || (i.people || []).some((x: any) => x.p === id)))) as string
     expect(writeInputs(() => { INPUTS.unshift({ iid: 'cse3', person: who, type: 'CSE', date: 'Jul 15', endDate: 'Jul 17', yr: 2026, allday: true, remarks: '', mod: '', acc: 'u' }) })).toBe(true)
@@ -259,37 +259,13 @@ describe("a load over a request moved onto the Ground Programme across three day
     const rid = rowsOf(cse())[0].rid
     expect(rid, 'named past the name the saved week holds, as the working-out names it').toBe('rcse3x2')
     expect(dayPendingItems(THU).length, '1 pending').toBe(1)
-    expect(dayDiscardCount(THU), 'the load takes the course off Thursday and lands it again, the same row: nothing to throw away').toBe(0)
+    expect(dayDiscardCount(THU), 'the load leaves the course on Thursday, the same row: nothing to throw away').toBe(0)
     noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(THU, dayCurVer(THU)); afterSchedMutate() })
     expect(rowsOf(cse()).map((x: any) => x.rid), 'after the load: the same row, the same name').toEqual([rid])
     expect(dayDiscardCount(THU), 'and still nothing to throw away').toBe(0)
   })
-  /* THE CODE READ'S F2: the load's note named a request "off Thursday and Friday too" from the moved list taken straight
-     after its reconcile, but the working-out after the load lands an unfiled activity again — the course is back on the
-     programme, and the note read "off" beside "moved onto the programme … stays there". Only what is still so is said. */
-  it("the code read's F2: a course the working-out lands again after the load is never said to be off its other days", () => {
-    expect(writeInputs(() => { INPUTS.unshift({ iid: 'cse4', person: Object.keys(PEOPLE).find(id => !PEOPLE[id].special && !PEOPLE[id].archived && !(PEOPLE[id] as any).pers
-      && !INPUTS.some((i: any) => ['Jul 15', 'Jul 16', 'Jul 17'].includes(i.date) && (i.person === id || (i.people || []).some((x: any) => x.p === id))))!, type: 'CSE', date: 'Jul 15', endDate: 'Jul 17', yr: 2026, allday: true, remarks: '', mod: '', acc: 'u' }) })).toBe(true)
-    const cse = () => INPUTS.find((x: any) => x.iid === 'cse4') as any
-    baseReset(); rederive({ live: false })
-    publish(WED)
-    press(WED, cse(), 'x'); press(WED, cse(), 'g')
-    schedWrite(SCHED_TYPES.mutate, () => { txtSet('wl:' + WED + '.0', 'Early go'); afterSchedMutate() })   // another edit, so the load runs
-    expect(dayDiscardCount(WED), 'the wave label is the one edit thrown away').toBe(1)
-    noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
-    expect(cse().acc, 'the course is back on the programme after the load').toBe('g')
-    expect(loadMovedNow().filter(m => m.id === 'cse4'), 'so the note never says it is off Thursday and Friday').toEqual([])
-  })
-  it("…while the overseas duty, which the load does take off the programme, is still named off Thursday and Friday", () => {
-    baseReset(); rederive({ live: false })
-    publish(WED)
-    press(WED, od(), 'x'); press(WED, od(), 'g')
-    schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
-    expect(loadMovedNow().filter(m => m.id === od().iid).map(m => [m.on, m.days]), 'off Thursday and Friday too').toEqual([[false, ['Thu', 'Fri']]])
-  })
-  /* …and the code read's F3 ([LOAD-MOVES-ROW-DAY], a question for him): a load of Thursday that cannot put a three-day course
-     back lands it on its start day, Wednesday — the note names that move, never silent and never "off" */
-  it("the code read's F3: a course a load lands on another day is named on that day, not said to be off it", () => {
+  /* …and the code read's F3 ([LOAD-MOVES-ROW-DAY]): a load of Thursday landed a three-day course on its start day, Wednesday. It stays where it is. */
+  it("the code read's F3: a course standing on Thursday stays on Thursday through a load of Thursday", () => {
     expect(writeInputs(() => { INPUTS.unshift({ iid: 'cse5', person: Object.keys(PEOPLE).find(id => !PEOPLE[id].special && !PEOPLE[id].archived && !(PEOPLE[id] as any).pers
       && !INPUTS.some((i: any) => ['Jul 15', 'Jul 16', 'Jul 17'].includes(i.date) && (i.person === id || (i.people || []).some((x: any) => x.p === id))))!, type: 'CSE', date: 'Jul 15', endDate: 'Jul 17', yr: 2026, allday: true, remarks: '', mod: '', acc: 'u' }) })).toBe(true)
     const cse = () => INPUTS.find((x: any) => x.iid === 'cse5') as any
@@ -298,8 +274,6 @@ describe("a load over a request moved onto the Ground Programme across three day
     publish(WED); publish(THU)
     press(THU, cse(), 'x'); press(THU, cse(), 'g')
     noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(THU, dayCurVer(THU)); afterSchedMutate() })
-    expect(rowsOf(cse()).length, 'its row now stands on its start day').toBe(1)
-    expect(DAYS[WED].ground.some((x: any) => x && x.src === 'cse5'), 'on Wednesday').toBe(true)
-    expect(loadMovedNow().filter(m => m.id === 'cse5').map(m => [m.on, m.moved, m.days]), 'named: on Wednesday now — never "again", it never stood there').toEqual([[true, true, ['Wed']]])
+    expect(DAYS.map((d: any, i: number) => ((d.ground || []).some((x: any) => x && x.src === 'cse5') ? i : -1)).filter((i: number) => i >= 0), 'on Thursday still').toEqual([THU])
   })
 })

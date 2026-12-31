@@ -9,7 +9,7 @@ import { createRoot } from 'react-dom/client'
 import { DAYS } from '../engine/data'
 import { INPUTS, inpId } from '../engine/inputs'
 import { acceptInput, unacceptInput } from '../engine/slots'
-import { loadVersionToWorkingCopy, LOADLEFT, LOADMOVED } from '../engine/drafts'
+import { loadVersionToWorkingCopy } from '../engine/drafts'
 import { SCHED, signOf, setSign, setDayApproved, dayDelta, dayDiscardCount, alCount, dayShownPendCount, dayCurVer, dayPendingItems } from '../engine/publish'
 import { validate, WARN } from '../engine/validate'
 import { HOOKS } from '../engine/hooks'
@@ -163,63 +163,52 @@ describe('item 3 — the Signed line names who signed the version on screen (D95
   })
 })
 
-describe('item 6 — "Load onto working copy" puts back what that version had filed (D98, AM6, AM20)', () => {
+/* TURNED 1 Jan 27 (his "Yes" to Question 8): a load used to put back what the version had filed (D98, D363). It leaves every filed input as it stands, on
+   that day and on every other it covers (engine/drafts.ts loadVersionToWorkingCopy; the presses: ui/load-inputs.test.tsx). */
+describe('item 6 — "Load onto working copy" changes no input\'s filing', () => {
   const req = () => {
     const inp: any = { person: 'bane', date: 'Jul 13', allday: true, type: 'Meeting', remarks: 'D98 test', mod: '2026-07-01' }
     INPUTS.push(inp); return inp
   }
-  it('a request taken off since is back on, the day reads exactly as the version, and the confirm counted it', () => {
+  const onMon = (inp: any) => ((DAYS[MON] as any).ground || []).some((g: any) => g.src === inpId(inp))
+  it('a request taken off since stays off; the day reads one waiting, and the confirm counts none', () => {
     const inp = req()
     acceptInput(MON, inp, 'g'); publishDay(MON)
     unacceptInput(MON, inp)                                    // off the programme since the Original
     expect(inp.acc).toBe('r')
-    /* the row taken off AND its filing, both put back — ONE edit since D114 ("6 yes", 25 Sep 26), as the day head reads */
-    expect(dayDiscardCount(MON), '"Discard N edits": the row and its filing are one act').toBe(1)
+    expect(dayDiscardCount(MON), '"Discard N edits": the load discards nothing of it').toBe(0)
     expect(loadVersionToWorkingCopy(MON, dayCurVer(MON))).toBe(true)
-    expect(inp.acc, 'on the programme again').toBe('g')
-    expect(dayDelta(MON), 'nothing pending').toEqual([])
-    expect(LOADLEFT).toEqual([])
+    expect([inp.acc, onMon(inp)], 'still rejected, no row').toEqual(['r', false])
+    expect(dayShownPendCount(MON), 'one waiting, as before the load').toBe(1)
   })
-  /* CHANGED 25 Sep 26 by the owner's D178 ("whenever there is a change, in terms of input from a member … the admin
-     should see the pending after the schedule is published"): a request FILED after the version is a member's input
-     change on a published day, so it reads pending until an AL (or Unpublish and publish again) takes it in. The load
-     still puts its filing back (fresh, as at the Original — D98's half that the load can do), but a load never deletes
-     a member's record, so the request itself stays pending: ONE item, its details — and nothing about its filing. */
-  it('a request filed AFTER the version comes off again and reads fresh — and stays pending as filed since (D178)', () => {
+  /* (D178: a request FILED after the version is a member's input change on a published day, so it reads pending until an AL takes it in) */
+  it('a request filed AFTER the version, under Unavailable, stays there — and stays pending as filed since (D178)', () => {
     publishDay(MON)
     const inp = req()
     acceptInput(MON, inp, 'u')                                  // filed under Unavailable on the working copy
     expect(loadVersionToWorkingCopy(MON, dayCurVer(MON))).toBe(true)
-    expect(inp.acc || '', 'fresh, as at the Original').toBe('')
-    expect(dayDelta(MON).map((e: any) => e.kind + ':' + String(e.addr).split('.')[0])).toEqual([`input:inv:${MON}`])
+    expect(inp.acc, 'as it was filed').toBe('u')
     expect(dayPendingItems(MON).length, 'one item — the request, filed since').toBe(1)
   })
-  it('a two-day request whose row the version PUTS BACK on this day is back on the programme — never "taken off" beside its own row (Fable’s code read #1)', () => {
+  it('a two-day request rejected since: Monday loaded puts it on neither day', () => {
     const inp: any = { person: 'bane', date: 'Jul 13', endDate: 'Jul 14', allday: true, type: 'Meeting', remarks: 'Fable two-day', mod: '2026-07-02' }
     INPUTS.push(inp)
     acceptInput(MON, inp, 'g')                                  // its one row lands on Monday
     publishDay(MON); publishDay(1)                              // both issued with it on the programme
     unacceptInput(MON, inp)                                     // ✕ — the row goes, the request reads "taken off"
-    expect(inp.acc).toBe('r')
+    const tue = JSON.stringify(dayDelta(1))
     expect(loadVersionToWorkingCopy(MON, dayCurVer(MON))).toBe(true)
-    expect(inp.acc, 'on the programme with its row').toBe('g')
-    expect(dayDelta(MON), 'Monday reads exactly as its Original').toEqual([])
-    expect(LOADMOVED.find(m => m.id === inpId(inp)), 'the load names Tuesday').toMatchObject({ on: true, days: ['Tue'] })
+    expect([inp.acc, onMon(inp), JSON.stringify(dayDelta(1))], 'rejected still, and Tuesday did not move').toEqual(['r', false, tue])
   })
-  it('a request whose one row the version takes away comes off the programme on the other day too — and the load NAMES it (walker B3)', () => {
+  it('a two-day request accepted since: Monday loaded, to a version from before it, leaves it on, and Tuesday as it reads', () => {
     publishDay(MON); publishDay(1)                              // both days issued before the request existed
     const inp: any = { person: 'bane', date: 'Jul 13', endDate: 'Jul 14', allday: true, type: 'Meeting', remarks: 'B3 two-day', mod: '2026-07-02' }
     INPUTS.push(inp)
     acceptInput(MON, inp, 'g')                                  // its one row lands on Monday; Tuesday now reads it too
-    expect(dayDelta(1).length, 'Tuesday waits on the filing').toBeGreaterThan(0)
     const tue = JSON.stringify(dayDelta(1))
-    void tue
+    expect(dayDelta(1).length, 'Tuesday waits on the filing').toBeGreaterThan(0)
     expect(loadVersionToWorkingCopy(MON, dayCurVer(MON))).toBe(true)
-    /* Monday's version never had the request's row, so the load takes it away (D98) — and a request "on the programme"
-       with no row anywhere is taken off (P2-REV2-05). Tuesday therefore reads it too: the truth, so it is NAMED */
-    expect(inp.acc || '', 'off the programme with its row').toBe('')
-    expect(LOADMOVED.map(m => m.id), 'the load names it').toContain(inpId(inp))
-    expect(LOADMOVED[0]!.days, 'and the other day').toEqual(['Tue'])
+    expect([inp.acc, onMon(inp), JSON.stringify(dayDelta(1))]).toEqual(['g', true, tue])
   })
   it('a request covering ANOTHER published day is left as filed — loading Monday never moves Tuesday (AM1; Fable F3, Astra 3)', () => {
     const inp: any = { person: 'bane', date: 'Jul 13', endDate: 'Jul 14', allday: true, type: 'LL', remarks: 'D98 two-day', mod: '2026-07-01' }
@@ -230,7 +219,6 @@ describe('item 6 — "Load onto working copy" puts back what that version had fi
     expect(loadVersionToWorkingCopy(MON, dayCurVer(MON))).toBe(true)
     expect(inp.acc, 'left as Tuesday was issued').toBe('u')
     expect(dayDelta(1).length, 'Tuesday did not move').toBe(tueBefore)
-    expect(LOADLEFT, 'and the load names it').toContain(inpId(inp))
   })
 })
 
@@ -360,7 +348,7 @@ describe('a request taken off (or put on) a published day is ONE change — its 
   })
   /* The roll-call's MISSING row (D114-1, 25 Sep 26): the load's "Discard N edits" counted the row it puts back and the
      filing it puts back apart, so the confirm read 2 beside the day head's 1 — D114 names that button. */
-  it('"Discard N edits" reads the same ONE, after ✕ and after Accept — and the load then puts both back', () => {
+  it('"Discard N edits" counts neither a ✕ nor an Accept, and the load leaves both (turned 1 Jan 27: it counted each and put both back)', () => {
     const inp = request()
     /* the second request is TAKEN OFF when the day is published — the state an Accept starts from since [DB-READINESS] phase 6
        (c): a request filed after publication is on the programme by itself (worked out on read), and a load never discards
@@ -368,14 +356,13 @@ describe('a request taken off (or put on) a published day is ONE change — its 
     const inp2: any = { person: 'stiff', date: 'Jul 13', allday: true, type: 'Meeting', remarks: 'D114 second', mod: '2026-07-01', acc: 'r' }
     INPUTS.push(inp2)
     acceptInput(MON, inp, 'g'); publishDay(MON); unacceptInput(MON, inp)
-    expect(dayDiscardCount(MON), '✕: beside the day head').toBe(dayShownPendCount(MON))
-    expect(dayDiscardCount(MON)).toBe(1)
+    expect([dayShownPendCount(MON), dayDiscardCount(MON)], '✕: one waiting, none discarded').toEqual([1, 0])
     expect(loadVersionToWorkingCopy(MON, dayCurVer(MON))).toBe(true)
-    expect(dayShownPendCount(MON), 'back to what was issued').toBe(0)
-    expect(inp.acc, 'on the programme again, with its row').toBe('g')
+    expect([dayShownPendCount(MON), inp.acc], 'still off').toEqual([1, 'r'])
     acceptInput(MON, inp2, 'g')
-    expect(dayDiscardCount(MON), 'Accept: beside the day head').toBe(dayShownPendCount(MON))
-    expect(dayDiscardCount(MON)).toBe(1)
+    expect([dayShownPendCount(MON), dayDiscardCount(MON)], 'Accept: another waiting, none discarded').toEqual([2, 0])
+    expect(loadVersionToWorkingCopy(MON, dayCurVer(MON))).toBe(true)
+    expect([dayShownPendCount(MON), inp.acc, inp2.acc]).toEqual([2, 'r', 'g'])
   })
   /* D114-2 (25 Sep 26): a request DELETED on the Inputs page — its row and its filing pair into one line, and with the
      request gone the line read only "A request · on the programme → not on the programme". The row still says whose

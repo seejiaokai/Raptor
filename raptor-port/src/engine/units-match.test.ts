@@ -515,7 +515,7 @@ const cases: [string, Day, Day, string[], string[]][] = [
   ], [
     'when gr:2.g.prog | gr:2.0.str 09:00>08:00 | gr:2.0.str | gr:2.g.str',
   ]],
-  ['D4165 G4 the same before Sort (by hand)', ground([G('g', '08:00'), G('h', '09:00')]), ground([G('h', '09:00'), G('g', '09:00')], { gman: true }),
+  ['D4165 G4 the same before Sort (by hand)', ground([G('g', '08:00'), G('h', '09:00')]), ground([G('h', '09:00'), G('g', '09:00')]),
   [
     'when gr:2.g.prog | gr:2.1.str 08:00>09:00 | gr:2.1.str | gr:2.g.str',
   ], [
@@ -527,7 +527,7 @@ const cases: [string, Day, Day, string[], string[]][] = [
   ], [
     'order mov:2.ground | mov:2.ground ["h","g"]>["g","h"] |  | ',
   ]],
-  ['D4165 G6 by hand before, retimed, sorted', ground([G('g', '08:00'), G('h', '09:00')], { gman: true }), ground([G('g', '10:00'), G('h', '09:00')]),
+  ['D4165 G6 by hand before, retimed, sorted', ground([G('g', '08:00'), G('h', '09:00')]), ground([G('g', '10:00'), G('h', '09:00')]),
   [
     'when gr:2.g.prog | gr:2.0.str 08:00>10:00 | gr:2.0.str | gr:2.g.str',
   ], [
@@ -752,7 +752,7 @@ const cases: [string, Day, Day, string[], string[]][] = [
     'remove note:d | dn:2.1* D>∅ |  | ',
     'remove note:e | dn:2.2* E>∅ |  | ',
   ]],
-  ['D4165 E1 against its own times, then level', ground([G('h', '09:00'), G('g', '08:00')], { gman: true }), ground([G('g', '09:00'), G('h', '09:00')]),
+  ['D4165 E1 against its own times, then level', ground([G('h', '09:00'), G('g', '08:00')]), ground([G('g', '09:00'), G('h', '09:00')]),
   [
     'order mov:2.ground | mov:2.ground ["h","g"]>["g","h"] |  | ',
     'when gr:2.g.prog | gr:2.0.str 08:00>09:00 | gr:2.0.str | gr:2.g.str',
@@ -760,15 +760,15 @@ const cases: [string, Day, Day, string[], string[]][] = [
     'order mov:2.ground | mov:2.ground ["g","h"]>["h","g"] |  | ',
     'when gr:2.g.prog | gr:2.1.str 09:00>08:00 | gr:2.1.str | gr:2.g.str',
   ]],
-  ['D109 E2 retimed past, dragged away and put back', ground([G('g', '08:00'), G('h', '09:00')]), ground([G('h', '09:00'), G('g', '10:00')], { gman: true }),
+  ['D109 E2 retimed past, dragged away and put back', ground([G('g', '08:00'), G('h', '09:00')]), ground([G('h', '09:00'), G('g', '10:00')]),
   [
     'when gr:2.g.prog | gr:2.1.str 08:00>10:00 | gr:2.1.str | gr:2.g.str',
   ], [
     'when gr:2.g.prog | gr:2.0.str 10:00>08:00 | gr:2.0.str | gr:2.g.str',
   ]],
-  ['D109 E3 dragged away and put back, nothing else', ground([G('g', '08:00'), G('h', '09:00')]), ground([G('g', '08:00'), G('h', '09:00')], { gman: true }),
+  ['D109 E3 dragged away and put back, nothing else', ground([G('g', '08:00'), G('h', '09:00')]), ground([G('g', '08:00'), G('h', '09:00')]),
   [], []],
-  ['D4165 E4 dragged against its times', ground([G('g', '08:00'), G('h', '09:00')]), ground([G('h', '09:00'), G('g', '08:00')], { gman: true }),
+  ['D4165 E4 dragged against its times', ground([G('g', '08:00'), G('h', '09:00')]), ground([G('h', '09:00'), G('g', '08:00')]),
   [
     'order mov:2.ground | mov:2.ground ["g","h"]>["h","g"] |  | ',
   ], [
@@ -1003,13 +1003,14 @@ it('D4167 lists of one kind put in a new order together: each line carries its o
 })
 
 it('D4165 six Ground rows, each with new remarks: each line leads to its own row', () => {
-  // Drawn by their start times, so storing them the other way round is no new order. Each stands elsewhere on the two days.
+  // The list turned round by hand: one new order beside them (D4880). Each row stands elsewhere on the two days.
   const rows = [0, 1, 2, 3, 4, 5].map(i => G('g' + i, `0${i + 1}:00`))
   const a = ground(rows), b = ground(rows.map((r, i) => ({ ...r, rmks: 'Hall ' + i })).reverse())
   const said = (at: (i: number) => number, box: (i: number) => string) =>
     rows.map((_, i) => `what gr:2.g${i}.prog | gr:2.${at(i)}.rmks ${box(i)} | gr:2.${at(i)}.rmks | gr:2.g${i}.rmks`)
-  expect(lines(a, b)).toEqual(said(i => 5 - i, i => `>Hall ${i}`))
-  expect(lines(b, a), 'backwards').toEqual(said(i => i, i => `Hall ${i}>`))
+  const ids = rows.map(r => r.rid), turned = (p: string[], q: string[]) => `order mov:2.ground | mov:2.ground ${JSON.stringify(p)}>${JSON.stringify(q)} |  | `
+  expect(lines(a, b)).toEqual([turned(ids, [...ids].reverse()), ...said(i => 5 - i, i => `>Hall ${i}`)])
+  expect(lines(b, a), 'backwards').toEqual([turned([...ids].reverse(), ids), ...said(i => i, i => `Hall ${i}>`)])
 })
 
 it('D4197 a wave moved and its lines retimed: each line leads to the place the wave has on the later day', () => {

@@ -1337,11 +1337,16 @@ export const FRESHADD=new Set<string>()
    fade class (.sb-fresh-out, a CSS animation to transparent) only to those in
    their last stretch — the steady hold never animates, only the dismissal. */
 export const FRESHOUT=new Set<string>()
+/* …and the keys that wear it on Edit Schedule too: an input accepted THERE, and nothing else (D4884) */
+export const FRESHWEEK=new Set<string>()
 export const FRESH_MS=6000
 export const FRESH_FADE_MS=550
+const FRESHOFF=new Map<string,Array<ReturnType<typeof setTimeout>>>()   // each ringed key's two timers
 export function flashAdded(key:any){
   if(!key)return
   const k=String(key); FRESHADD.add(k)
+  /* (ringed again while it is ringed: the whole time over again, not what was left of the first) */
+  FRESHOFF.get(k)?.forEach(clearTimeout); FRESHOUT.delete(k)
   /* re-hang the box, nothing more (5 Sep 26 — the owner's phone recording of
      a black screen after a fling). The box is a post-render DECORATION, hung
      by highlights.ts paintFreshAdds over the board's live nodes, so its fade
@@ -1351,14 +1356,16 @@ export function flashAdded(key:any){
      timers, and ~6s after the load a dozen full repaints ran back to back
      (seven day strings rebuilt each time, ~70ms at 4×) — a one-second stall
      on any device and, on a phone, where tiles are painted on that same
-     thread, a blank screen if a fling was landing just then. The week never
-     draws the box at all. */
+     thread, a blank screen if a fling was landing just then. The week draws
+     the box for an input accepted there alone (flashOnWeek). */
   const repaint=()=>HOOKS.paintFreshAdds()
   /* enter the fade for the last FRESH_FADE_MS, then remove entirely — two
      timers so the steady box holds static and only the tail animates out */
-  setTimeout(()=>{ if(FRESHADD.has(k)){ FRESHOUT.add(k); repaint() } },FRESH_MS-FRESH_FADE_MS)
-  setTimeout(()=>{ FRESHADD.delete(k); FRESHOUT.delete(k); repaint() },FRESH_MS)
+  FRESHOFF.set(k,[setTimeout(()=>{ if(FRESHADD.has(k)){ FRESHOUT.add(k); repaint() } },FRESH_MS-FRESH_FADE_MS),
+    setTimeout(()=>{ FRESHADD.delete(k); FRESHWEEK.delete(k); FRESHOUT.delete(k); FRESHOFF.delete(k); repaint() },FRESH_MS)])
 }
+/** the ring on a line of Edit Schedule as well: an input accepted on that screen (D4884) */
+export function flashOnWeek(key:string){ FRESHWEEK.add(key); flashAdded(key); HOOKS.paintFreshAdds() }
 export let ARM:any=null;                                   // {key, di, title} or null
 export function armedKey(){return ARM?ARM.key:'';}
 export function armSlot(key:any,el?:any){

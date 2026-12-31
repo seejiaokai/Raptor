@@ -283,8 +283,19 @@ function historyFor(di: number) {
   /* a step and a person: the inputs that step filed under them on THIS day (partGone) */
   const filed = new Map<string, ELogRow[]>()
 
+  /* …and, by the input, every line that put it on this day, oldest first (a new time moves no line: D4880) */
+  const gave = new Map<string, ELogRow[]>()
   const put = (r: ELogRow, k: string, a: string, b: string) => {
-    if (a !== b) facts.set(k, { row: r, value: b, from: facts.get(k)?.from ?? a })
+    if (a === b) return
+    facts.set(k, { row: r, value: b, from: facts.get(k)?.from ?? a })
+    const [kind, id, part] = JSON.parse(k) as string[]
+    if (kind === 'day' || kind === 'record' || (kind === 'input' && part === 'filed')) gave.set(id!, [...(gave.get(id!) || []), r])
+  }
+  /* (a line whose own step wrote the row is not asked on the plan it was done on: there the step's own act tells what it moved) */
+  const given = (rid: string, before?: ELogRow): ELogRow | null => {
+    const row: any = [DAYS[di], issued[di]].flatMap((d: any) => (d?.ground || []) as any[]).find(g => g?.src && String(g.rid) === rid), last = before ? rows.indexOf(before) : rows.length
+    const wrote = (r: ELogRow) => { const at = r.did?.[iso]?.at; return !!at && 'r|' + rid in at && acts.some(x => x.by === r) }
+    return (gave.get(String(row?.src)) || []).filter(r => rows.indexOf(r) < last && (before || !wrote(r))).at(-1) ?? null
   }
 
   const people = (r: ELogRow, id: string, a: string, b: string) => {
@@ -292,6 +303,8 @@ function historyFor(di: number) {
     if (!before || !after) return
     const left = new Set(before.map(personValue))
     const came = new Set(after.map(personValue))
+    /* (off ALL AVAIL and on to its people: it comes to the Ground Programme then, D4882) */
+    if ([...left].some(isSpecial) && ![...came].some(isSpecial)) gave.set(id, [...(gave.get(id) || []), r])
     for (const p of left) {
       if (!came.has(p)) put(r, placeKey('member', 'iu:' + id, p), '1', '')
     }
@@ -397,7 +410,7 @@ function historyFor(di: number) {
 
   const get = (key: string, value: string) => { const e = facts.get(key); return e?.value === value ? e.row : null }
   return { di, iso, issued, inputRows, whole: boundary >= 0 && wall <= boundary + 1, get, facts, own, marks, postings, personDays, posted, filed,
-    hands: handsOf(acts, issued[di], DAYS[di], di, dayActs(rows, iso, active, wall, boundary), r => r.pid ?? r.who) }
+    hands: handsOf(acts, issued[di], DAYS[di], di, dayActs(rows, iso, active, wall, boundary), r => r.pid ?? r.who, given) }
 }
 
 type PendingHistory = ReturnType<typeof historyFor>
@@ -656,6 +669,13 @@ function editRowOf(
       }
     }
     return newest(found)
+  }
+
+  /* A NEW ORDER IS EVERYBODY'S WHOSE PART OF IT STILL STANDS ("Saber, Hunter"), the time the newest's (D4780, D4880): two who each dragged a line
+     of their own both made the list what it is */
+  if (u.aspect === 'order') {
+    const by = h.hands.turned(u)
+    return by && by.length ? { t: Math.max(...by.map(r => r.t)), who: [...new Set(by.map(elogWho))].join(', ') } : null
   }
 
   return h.hands.unit(u)

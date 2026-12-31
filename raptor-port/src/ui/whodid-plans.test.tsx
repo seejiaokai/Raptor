@@ -87,13 +87,13 @@ describe('a switch', () => {
     plan(a); plan(b); expect(lines()).toEqual([])
     hand('saber', 11); t(0, '05:05'); plan(a); plan(b); expect(by()).toEqual({ 0: 'Saber' }); expect(when(0)).toBe('15/7 11:00')
   })
-  it('a line typed again on one plan: the hand that typed it, and still after another\'s look', () => {
+  it('a line typed again on one plan: the hand that typed it too, and still after another\'s look', () => {
     const A = 'IN TIME 09:00 + WX', B = 'IN TIME 07:00 + NOTAMS', C = 'IN TIME 08:00 + STEP'
     as('saber', 8); day().waves[0].intimes = [A, B, C]; const { a, b } = twoPlans(); out()
     const order = () => lines().filter(l => /order changed/i.test(l.where + l.what)).map(l => l.who)
     hand('saber', 9); arrow('mv:it.0.0.1', 'mv:it.0.0.2'); settleWorld(); expect(order()).toEqual(['Saber'])
-    hand('hunter', 10); route({ itdel: '0|0|0' }); route({ itadd: '0|0' }); writeIn(2, A); expect(day().waves[0].intimes).toEqual([C, B, A]); expect(order()).toEqual(['Hunter'])
-    hand('saber', 11); plan(a); expect(lines()).toEqual([]); plan(b); expect(order()).toEqual(['Hunter'])
+    hand('hunter', 10); route({ itdel: '0|0|0' }); route({ itadd: '0|0' }); writeIn(2, A); expect(day().waves[0].intimes).toEqual([C, B, A]); expect(order()).toEqual(['Saber, Hunter'])
+    hand('saber', 11); plan(a); expect(lines()).toEqual([]); plan(b); expect(order()).toEqual(['Saber, Hunter'])
   })
 })
 /* an In-time box typed in and left (ui/textedit.ts) */

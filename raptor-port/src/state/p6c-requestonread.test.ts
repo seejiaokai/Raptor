@@ -10,6 +10,7 @@
    board's Ground "+ Inputs") is his, inside his command, and is saved as always. Each case drives the app's own doors on a
    real saved store (the Memory backend behind the whiteboard) and reads what reached storage; a "reload" is a second boot
    from the same store. */
+import { layDeadRow } from '../test-support/dead-row'
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { inView } from '../engine/unitview'
 import { INPUTS, idsOf, inpId } from '../engine/inputs'
@@ -217,7 +218,7 @@ describe('phase 6 (c) — a filing, an edit, a delete and a hand-over write the 
     expect(rowOf(iid, WED)).toBeTruthy()
   })
 
-  it('D363 — a version loaded onto the working copy puts back a deleted request\'s row, and a reload keeps it', async () => {
+  it('a version loaded onto the working copy leaves a deleted request off, and so does a reload (turned 1 Jan 27: its row came back, D363)', async () => {
     const be = new MemoryBackend()
     await boot(be)
     const iid = file({})
@@ -225,9 +226,9 @@ describe('phase 6 (c) — a filing, an edit, a delete and a hand-over write the 
     expect(removeInput(reqOf(iid))).toBe(true)
     expect(rowOf(iid)).toBeNull()
     noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
-    expect(rowOf(iid, WED), 'the version\'s row is back').toBeTruthy()
+    expect(rowOf(iid)).toBeNull()
     await reload(be)
-    expect(rowOf(iid, WED), 'and still there after a reload — the holder brought it back').toBeTruthy()
+    expect(rowOf(iid), 'after a reload too').toBeNull()
   })
 
   it('a request whose row is on a saved week NOT on screen: edited from here (no "Load the week of…"), that week shows the change', async () => {
@@ -405,7 +406,7 @@ describe('phase 6 (c) v3 — the holder base: what a request does to its day is 
     expect(rowOf(iid, WED)!.row.rmks).toBe('B')   // a one-day duty or commitment prints no date (owner D951, D953)
   })
 
-  it('Astra 3 — kept\'s exit: deleted, the old version loaded (the row kept, D363), the delete undone, then the request edited — the row follows the edit', async () => {
+  it('Astra 3 — kept\'s exit: deleted, its row dead on the day as an older save holds it, the delete undone, then the request edited — the row follows the edit', async () => {
     const be = new MemoryBackend()
     await boot(be)
     member()
@@ -415,7 +416,7 @@ describe('phase 6 (c) v3 — the holder base: what a request does to its day is 
     member()
     expect(removeInput(reqOf(iid))).toBe(true)
     admin()
-    noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
+    layDeadRow(WED, dayCurVer(WED), iid)
     expect(rowOf(iid, WED)!.row.kept, 'the version\'s row, its request gone: kept').toBe(true)
     member()
     const u = globalUndo(); expect(u.ok, 'Ranger takes back his delete: ' + JSON.stringify(u)).toBe(true)
@@ -435,8 +436,8 @@ describe('phase 6 (c) v3 — the holder base: what a request does to its day is 
     publish(WED)
     edit(iid, { start: '2026-07-22' })                        // to Wed 22 Jul, week 2 — never opened
     expect(rowOf(iid), 'gone from week 1 at once').toBeNull()
-    noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
-    expect(rowOf(iid, WED)!.row.kept, 'the version put it back — kept').toBe(true)
+    layDeadRow(WED, dayCurVer(WED), iid)
+    expect(rowOf(iid, WED)!.row.kept, 'as an older save holds it').toBe(true)
     loadWeek(W2)
     expect(rowOf(iid, 2), 'on week 2, it lands on its own day').toBeTruthy()
     loadWeek(W1)
@@ -515,13 +516,13 @@ describe('phase 6 (c) v3 — the holder base: what a request does to its day is 
    A DEAD kept row — the holder's version row on a day its request cannot stand on (D363) — can now sit in the same week as
    the request's real row; every lookup that ACTS on "the request's row" must find the real one. ---- */
 const THU = 3, SAT = 5, SUN = 6
-/* the request's row on `di` published; the request moved to week 2; that day's version loaded (its row back, kept — D363);
+/* the request's row on `di` published; the request moved to week 2; its row dead on that day, as an older save holds it (D363);
    then the request moved back into week 1, onto `backIso`: the dead kept row on `di`, the real row landing on the new day */
 function deadKeptRow(iid: string, di: number, awayIso: string, backIso: string) {
   publish(di)
   edit(iid, { start: awayIso })
-  noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(di, dayCurVer(di)); afterSchedMutate() })
-  expect(rowOf(iid, di)!.row.kept, 'the version put it back — kept').toBe(true)
+  layDeadRow(di, dayCurVer(di), iid)
+  expect(rowOf(iid, di)!.row.kept, 'as an older save holds it').toBe(true)
   edit(iid, { start: backIso })
 }
 
@@ -622,7 +623,7 @@ describe('phase 6 (c) v3, round 3 — a dead kept row is never the request\'s ro
     member()
     edit(iid, { start: '2026-07-22' })
     admin()
-    noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
+    layDeadRow(WED, dayCurVer(WED), iid)
     member()
     edit(iid, { start: '2026-07-16' })
     const dead = rowOf(iid, WED)!.row, live = rowOf(iid, THU)!.row
@@ -708,8 +709,8 @@ describe('phase 6 (c) — the FULL check\'s walk: a request\'s new row on a publ
    scenarios-astra.md` §3 B): the load's filing restore (publish.ts filingRestorePlan) asked "is its row on any loaded day"
    of every row carrying the request's id — a DEAD kept row too (a version's row on a day the request no longer covers,
    D363). It is not the request's row, so a load that should put the issued filing back (D98) left it as filed. */
-describe('phase 6 (c) — the FULL check: a dead kept row never decides the load\'s filing (D98)', () => {
-  it('dead kept Wednesday, Thursday issued "taken off", now under Unavailable: loading Thursday\'s issue puts "taken off" back', async () => {
+describe('phase 6 (c) — the FULL check: a load never changes a filing, a dead kept row on the week or none (turned 1 Jan 27: it put the issued filing back, D98)', () => {
+  it('dead kept Wednesday, Thursday issued "taken off", now under Unavailable: loading Thursday\'s issue leaves it under Unavailable', async () => {
     const be = new MemoryBackend()
     await boot(be)
     const iid = file({})                                            // lands Wednesday
@@ -722,12 +723,12 @@ describe('phase 6 (c) — the FULL check: a dead kept row never decides the load
     schedWrite(SCHED_TYPES.mutate, () => { acceptInput(THU, reqOf(iid), 'u'); afterSchedMutate() })   // → Unavail
     expect(reqOf(iid).acc).toBe('u')
     schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(THU, dayCurVer(THU)); afterSchedMutate() })
-    expect(reqOf(iid).acc, 'the issued filing is back (D98) — the dead Wednesday row is not its row').toBe('r')
+    expect(reqOf(iid).acc, 'as he filed it').toBe('u')
     expect(rowOf(iid, WED)!.row.kept, 'the dead row stays').toBe(true)
     await reload(be)
-    expect(reqOf(iid).acc).toBe('r')
+    expect(reqOf(iid).acc).toBe('u')
   })
-  it('the control: the version\'s own row on the loaded day, the filing now Unavailable — the load puts it back on the programme', async () => {
+  it('the control: the version\'s own row on the loaded day, the filing now Unavailable — the load leaves it there', async () => {
     const be = new MemoryBackend()
     await boot(be)
     const iid = file({})
@@ -736,8 +737,8 @@ describe('phase 6 (c) — the FULL check: a dead kept row never decides the load
     schedWrite(SCHED_TYPES.mutate, () => { acceptInput(WED, reqOf(iid), 'u'); afterSchedMutate() })
     expect(reqOf(iid).acc).toBe('u')
     schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
-    expect(reqOf(iid).acc, 'on the programme again').toBe('g')
-    expect(rowOf(iid, WED), 'its row').toBeTruthy()
+    expect(reqOf(iid).acc, 'as he filed it').toBe('u')
+    expect(rowOf(iid, WED), 'no row').toBeNull()
   })
 })
 
@@ -763,8 +764,8 @@ describe('phase 6 (c) — the FULL check: a dead kept row does not silence the r
 })
 
 /* Astra's FINAL code read (1 Oct 26 — its findings 1–4): a DEAD kept row can also sit on a day its request COVERS — a version
-   loaded while the request is on another day, under Unavailable there, brings its row back dead (D363), and the request is
-   then moved back to the day. (Until D4781, 29 Dec 26, a plan switched in did it for any request, and
+   loaded while the request is on another day, under Unavailable there, brought its row back dead (D363; until 1 Jan 27, so the row is laid as an older save
+   holds it, test-support/dead-row.ts), and the request is then moved back to the day. (Until D4781, 29 Dec 26, a plan switched in did it for any request, and
    these three were driven that way; what each expects is unchanged.) The evidence sheet's
    "cannot happen" missed it. The one rule, everywhere: a row that carries `kept` is never the request's row — on the week
    on screen (the view clears `kept` from a row that can stand) and in an issued version (frozen as it was at issue). */
@@ -777,8 +778,8 @@ function deadUnavailRow(iid: string, di: number) {
   schedWrite(SCHED_TYPES.mutate, () => { acceptInput(di + 1, reqOf(iid), 'u'); afterSchedMutate() }) // → Unavail
   return ver
 }
-function bringBack(di: number, ver: any) {
-  noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(di, ver); afterSchedMutate() })
+function bringBack(di: number, ver: any, iid: string) {
+  layDeadRow(di, ver, iid)
   edit(String((DAYS[di] as any).ground.find((g: any) => g && g.kept).src), { start: `2026-07-${13 + di}` })   // and back
   expect(reqOf(String(((DAYS[di] as any).ground.find((g: any) => g && g.kept) || {}).src)).acc, 'filed under Unavailable').toBe('u')
 }
@@ -808,7 +809,7 @@ describe('phase 6 (c) — the FULL check\'s final read: a kept row on a day its 
     /* Bolt is taken out of the input: the issued version's row is the only place that still draws him */
     expect(commitInput(reqOf(iid), draftOf(reqOf(iid)), ['bane'], { sched: true })).toBe(true)
     expect(idsOf(reqOf(iid))).toEqual(['bane'])
-    bringBack(SAT, a)
+    bringBack(SAT, a, iid)
     const dead = rowOf(iid, SAT)!.row
     expect(dead.kept, 'the dead row is back').toBe(true)
     expect(dead.more, 'with Bolt on it').toContain('yeti')
@@ -817,25 +818,24 @@ describe('phase 6 (c) — the FULL check\'s final read: a kept row on a day its 
     expect(earnsFromIt('bane').length, 'Ranger, who IS in it, still earns').toBeGreaterThan(0)
     } finally { HOOKS.oilEarningDay = earning; HOOKS.oilDayISO = iso }
   })
-  it('Astra final #2 — a version issued with that dead row and "Unavailable": Accepted since, the load puts both back (D98)', async () => {
+  it('Astra final #2 — a version issued with that dead row and "Unavailable": Accepted since, the load leaves the request on, one row (turned 1 Jan 27: it put both back, D98)', async () => {
     const be = new MemoryBackend()
     await boot(be)
     const iid = file({})
     const a = deadUnavailRow(iid, WED)
-    bringBack(WED, a)
+    bringBack(WED, a, iid)
     sign(WED); expect((commitPublishALDay(WED) as any).ok, 'issued: the dead row, filed under Unavailable').toBe(true)
     schedWrite(SCHED_TYPES.mutate, () => { unacceptInput(WED, reqOf(iid)); afterSchedMutate() })   // out of Unavailable
     schedWrite(SCHED_TYPES.mutate, () => { acceptInput(WED, reqOf(iid), 'g'); afterSchedMutate() }) // Accept
     expect(reqOf(iid).acc).toBe('g')
-    /* the confirm counts it, or the load's button says the day "is already at" its version and never loads (walk K2) */
-    expect(dayDiscardCount(WED), 'the load counts the filing it puts back').toBeGreaterThan(0)
+    const was = dayShownPendCount(WED)
     schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
-    expect(reqOf(iid).acc, 'the issued filing is back').toBe('u')
-    expect(rowOf(iid, WED)!.row.kept, 'and its row, dead, as issued').toBe(true)
-    expect(dayShownPendCount(WED), 'nothing pending — the day is as issued').toBe(0)
+    expect(reqOf(iid).acc, 'still on').toBe('g')
+    expect([rowsOf(iid), !!rowOf(iid, WED)!.row.kept], 'one row, its own').toEqual([1, false])
+    expect(dayShownPendCount(WED), 'and it waits as before').toBe(was)
     await reload(be)
-    expect(reqOf(iid).acc).toBe('u')
-    expect(dayShownPendCount(WED)).toBe(0)
+    expect(reqOf(iid).acc).toBe('g')
+    expect([rowsOf(iid), dayShownPendCount(WED)]).toEqual([1, was])
   })
   it('Astra final #3 — an issued DEAD row did not place the request: deleted since, the request back on the day lands, pending', async () => {
     const be = new MemoryBackend()
@@ -843,8 +843,8 @@ describe('phase 6 (c) — the FULL check\'s final read: a kept row on a day its 
     const iid = file({})
     publish(WED)
     edit(iid, { start: '2026-07-22' })                                // away
-    noRecordAsked(NO_CONTROL); schedWrite(SCHED_TYPES.mutate, () => { loadVersionToWorkingCopy(WED, dayCurVer(WED)); afterSchedMutate() })
-    expect(rowOf(iid, WED)!.row.kept, 'the issued row back, dead').toBe(true)
+    layDeadRow(WED, dayCurVer(WED), iid)
+    expect(rowOf(iid, WED)!.row.kept, 'the issued row, dead').toBe(true)
     sign(WED)
     expect((commitPublishALDay(WED) as any).ok, 'AL1 issued WITH the dead row').toBe(true)
     expect(((daySnapOf(WED, dayCurVer(WED)) || {}).d.ground || []).some((g: any) => g.src === iid && g.kept), 'the issue holds it dead').toBe(true)
@@ -861,7 +861,7 @@ describe('phase 6 (c) — the FULL check\'s final read: a kept row on a day its 
     const iid = file({})
     const a = deadUnavailRow(iid, WED)
     sign(WED); expect((commitPublishALDay(WED) as any).ok, 'issued WITHOUT its row').toBe(true)
-    bringBack(WED, a)
+    bringBack(WED, a, iid)
     const rid = rowOf(iid, WED)!.row.rid
     const mine = () => Object.keys(SCHED.pending).filter(k => k.includes(`.${rid}`)).sort()
     const before = mine()

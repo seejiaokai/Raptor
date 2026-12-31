@@ -88,7 +88,7 @@ describe('Edit Schedule\'s week and View-only Sched', () => {
     expect(day.querySelector('.sec-prog .pl-inpnote')).toBeNull()
   })
   it('ALL AVAIL taken off, named people left: back on the Ground Programme; put back on, up again (D955 (2))', () => {
-    const { inp, ri } = allAvailMeeting()
+    const { inp, ri } = allAvailMeeting(), rid = DAYS[MON].ground[ri].rid
     expect(writeInputs(() => { inp.people = [{ p: 'bane' }] })).toBe(true); validate()
     let day = el(dayHTML(MON, true, true))
     expect(text(day.querySelector('.sec-grnd'))).toContain('Squadron brief')
@@ -97,7 +97,7 @@ describe('Edit Schedule\'s week and View-only Sched', () => {
     expect(writeInputs(() => { inp.people = [{ p: 'bane' }, { p: 'allavail' }] })).toBe(true); validate()
     day = el(dayHTML(MON, true, true))
     expect(text(day.querySelector('.sec-prog'))).toContain('Squadron brief')
-    expect(DAYS[MON].ground[ri]?.src, 'the same record underneath throughout').toBe(inp.iid)
+    expect(DAYS[MON].ground.find((g: any) => g.rid === rid)?.src, 'the same record underneath throughout').toBe(inp.iid)
   })
   it('the ⓘ panel counts it as squadron-wide, not as a ground item', () => {
     const before = el(dayInfoHTML(MON)).textContent || ''

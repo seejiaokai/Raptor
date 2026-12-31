@@ -44,7 +44,7 @@ export function pendItemsOf(base: Day, now: Day, di: number, found: InputChange[
 
   /* AN INPUT'S PEOPLE ARE ONE PLACE (D4166), under its id, whether or not its row stands on the day. Where its record names
      the same people on both days and its row is on both, dead or alive, the row's own cells speak: a row that says otherwise is
-     said. So do they where the input is gone and its row stands on without it (a load puts back the row of a deleted input): its
+     said. So do they where the input is gone and its row stands on without it (a load put back the row of a deleted input, till 1 Jan 27): its
      people are still there. */
   const stands = (d: Day, id: string) => rowOf(d, id) >= 0 || deadRow(d, id)
   const given = changes.flatMap((c): InputPeople[] => {
@@ -57,8 +57,7 @@ export function pendItemsOf(base: Day, now: Day, di: number, found: InputChange[
   })
 
   /* the input whose ground row a unit is about, '' for a row nobody filed. A dead row is the scheduler's own, but put on
-     or taken off with its input's filing it is one act with it (D114): a load hands its row in so, before it files it back
-     (drafts.ts dayAsLoadLeaves). */
+     or taken off with its input's filing it is one act with it (D114). */
   const inputOfRow = (u: Unit): string => {
     if (!u.item.startsWith('gr:')) return ''
     const whole = u.aspect === 'add' || u.aspect === 'remove'

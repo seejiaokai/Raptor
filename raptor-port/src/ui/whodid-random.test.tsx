@@ -108,7 +108,7 @@ describe('at random', { timeout: 60_000 }, () => {
         const on = said.filter(l => u.aspect === 'order' ? /order changed/.test(l[0]) && l[1].startsWith((JSON.parse(at.from!) as string[]).map(x => x.slice(0, 40)).join(', ')) : l[1].includes(String(at.to ?? at.from)))
         seen++
         if (on.some(l => l[2] === 'earlier' || l[2] === '')) bad.push([s, u.aspect, at, on])
-        if (on.length === 1 && !hands.includes(on[0]![2])) bad.push([s, u.aspect, at, on, hands])
+        if (on.length === 1 && !on[0]![2].split(', ').every(w => hands.includes(w))) bad.push([s, u.aspect, at, on, hands])   // (an order can have several names: each did it)
       }
     }
     expect(seen).toBeGreaterThan(120); expect(bad).toEqual([])

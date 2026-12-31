@@ -1,18 +1,20 @@
 // @vitest-environment jsdom
 /* AN INPUT'S ROW GOES BY THE INPUT, NEVER BY THE PLAN (D4781, D4783; engine/drafts.ts dayFromPlan). Picking another plan of a day never puts a
    meeting or any other input on the programme and never takes one off, on a day not out yet and on a published one; and "To go out" names
-   whoever filed, rejected, accepted, deleted or moved it. An older version loaded still brings back what it had (D363, D98). Pressed by the
+   whoever filed, rejected, accepted, deleted or moved it. Nor does an older version loaded (his "Yes" of 1 Jan 27,
+   changing D98 and D363: until then it brought back what it had). Pressed by the
    app's own controls (test-support/waiting-doors.ts); each case is the same on every plan, and there and back. */
 import { describe, expect, it, vi } from 'vitest'
 import { PID, useMsqWorld } from '../test-support/msq-world'
 import {
   accept, amend, as, copyPlan, file, FRI, friday, load, meeting, moveTo, plainDay, plan, publish, redBox, remove, said, save, seat, settle, two, type, useFriday, version, whoFor, withdraw,
 } from '../test-support/waiting-doors'
+import { layDeadRow } from '../test-support/dead-row'
 import { arrow, press } from '../test-support/waiting-kit'
 import { DAYS } from '../engine/data'
 import { elogLoad } from '../engine/editlog'
 import { HOOKS } from '../engine/hooks'
-import { groundOrder } from '../engine/order'
+import { drawnGround } from '../engine/order'
 import { dayShownPendCount, daySigned } from '../engine/publish'
 import { loadWeek } from '../state/store'
 import { DPREV, setDayPreview } from '../state/view'
@@ -115,71 +117,49 @@ describe('whose it is on a published day', () => {
   })
 })
 
-describe('a version loaded is as it was (D363, D98)', () => {
-  it('a deleted input’s row comes back with the version, named for who loaded it; it goes when another plan is picked, and does not come back with the plan', async () => {
+describe('a version loaded leaves every input as it is, as a plan picked does (turned 1 Jan 27: it brought back what it had, D363, D98)', () => {
+  it('a deleted input does not come back with the version, nor with a plan', async () => {
     plainDay(); as('saber', 7); await file(ONE); const { a, b } = await two(); await publish(); const v0 = version()
     as('saber', 8); await remove(); expect(await amend()).toBe(true)
-    as('hunter', 9); await load(v0); expect(onDay()).toBe(1); expect(whoFor(/Review/i)).toEqual(['Hunter'])
+    as('hunter', 9); await load(v0); expect(onDay()).toBe(0); expect(whoFor(/Review/i)).toEqual([])
     as('saber', 10); await plan(a); expect(onDay()).toBe(0); expect(said()).toEqual([])
     await plan(b); expect(onDay()).toBe(0); expect(said()).toEqual([])
   })
-  it('…and an amendment out with it: it goes as another plan is picked, and the picker is not named, for who deleted it did so before that amendment', async () => {
+  it('…and an amendment out after it: no line of it as another plan is picked', async () => {
     plainDay(); as('saber', 7); await file(ONE); const { a } = await two(); await publish(); const v0 = version()
-    as('hunter', 8); await remove(); as('saber', 9); await load(v0); await type(`ap:${FRI}.0.str`, '05:05'); expect(await amend()).toBe(true); expect(said()).toEqual([])
+    as('hunter', 8); await remove(); as('saber', 9); await load(v0); expect(whoFor(/Review/i)).toEqual(['Hunter']); await type(`ap:${FRI}.0.str`, '05:05'); expect(await amend()).toBe(true); expect(said()).toEqual([])
     as('hunter', 10); await plan(a)
-    expect(said().filter(l => /review/i.test(l.where))).toMatchObject([{ what: 'on the programme → removed', who: 'earlier' }])
+    expect(said().filter(l => /review/i.test(l.where))).toEqual([])
   })
-  it('a rejected input comes back with the version that had it, and is then on every plan', async () => {
+  it('a rejected input stays off with the version that had it, and on every plan', async () => {
     plainDay(); as('saber', 7); await file(ONE); const { a } = await two(); await publish(); const v0 = version()
     as('saber', 8); await accept('x'); expect(await amend()).toBe(true)
-    as('hunter', 9); await load(v0); expect(onDay()).toBe(1); const was = stands(); expect(whoFor(/Review/i)).toEqual(['Hunter'])
+    as('hunter', 9); await load(v0); expect(onDay()).toBe(0); const was = stands(); expect(was.filed).toBe('r'); expect(whoFor(/Review/i)).toEqual([])
     as('saber', 10); await plan(a); expect(stands()).toEqual(was)
   })
 })
-
-/* the last read's hidden change (29 Dec 26): the row is the scheduler's own once its input is gone */
-/* the mend before this one asked the live day where every input stood, and the live day cannot say on which side of a line it has not got (the read of the
-   mends, 29 Dec 26; the design: engine/drafts.ts levelPlans, D4785; pressed at random: ui/plan-place-random.test.tsx) */
-describe('a line typed by hand between two inputs of one start, on one plan alone', () => {
-  const names = () => groundOrder(friday().ground, friday().gman).map((x: any) => x.row.prog).filter((p: string) => ['REVIEW', 'MIDDLE', 'LUNCH'].includes(p))
-  const middle = async (t: string) => { press({ gradd: String(FRI) }); await settle(); const i = friday().ground.length - 1; await type(`gr:${FRI}.${i}.prog`, 'MIDDLE'); if (t) { await type(`gr:${FRI}.${i}.str`, t); await type(`gr:${FRI}.${i}.end`, '10:00') } }
-  it.each([['at 09:00', false], ['with no start', true]])('%s: another plan picked and this one again, the line where it was, nothing waits, the four names stand', async (_, allday) => {
-    plainDay(); as('saber', 7); await file(['pike']); if (allday) await save({ allday: true })
-    const { a, b } = await two(); await middle(allday ? '' : '09:00'); await file(['badger'], 'Lunch'); if (allday) await save({ allday: true }, 'Lunch')
-    for (const role of ['cur', 'sked', 'plan', 'appr']) writeSign(FRI, role, PID.saber)
-    await settle(); expect(names()).toEqual(['REVIEW', 'MIDDLE', 'LUNCH']); expect(daySigned(FRI)).toBe(true)
-    as('hunter', 8); await plan(a); expect(names()).toEqual(['REVIEW', 'LUNCH']); await plan(b); expect(names()).toEqual(['REVIEW', 'MIDDLE', 'LUNCH']); expect(daySigned(FRI)).toBe(true)
-    await publish(); await plan(a); await plan(b); expect(names()).toEqual(['REVIEW', 'MIDDLE', 'LUNCH']); expect([dayShownPendCount(FRI), said()]).toEqual([0, []])
-  })
-  it('taken off the other plan, it stays between them on this one', async () => {
-    plainDay(); as('saber', 7); await file(['pike']); await middle('09:00'); await file(['badger'], 'Lunch'); const { a } = await two()
-    press({ grdel: `${FRI}.${friday().ground.findIndex((g: any) => g.prog === 'MIDDLE')}` }); await settle(); expect(names()).toEqual(['REVIEW', 'LUNCH'])
-    await plan(a); expect(names()).toEqual(['REVIEW', 'MIDDLE', 'LUNCH'])
-  })
-})
-
-describe('typed on the row of a deleted input an older version brought back', () => {
+describe('typed on a deleted input’s dead row, as an older save holds it (test-support/dead-row.ts)', () => {
   const at = () => friday().ground.findIndex((g: any) => g.src)
   it.each([['start', 'str', '09:30', /09:?30/], ['remark', 'rmks', 'big room', /big room/i]] as const)('a new %s has a line and a count of its own, and goes out with the amendment', async (_, field, v, words) => {
-    plainDay(); as('saber', 7); await file(ONE); await publish(); const v0 = version(); await remove(); await load(v0); const had = dayShownPendCount(FRI)
+    plainDay(); as('saber', 7); await file(ONE); await publish(); const v0 = version(); const id = String(meeting().iid); await remove(); layDeadRow(FRI, v0, id); await settle(); const had = dayShownPendCount(FRI)
     as('hunter', 9); await type(`gr:${FRI}.${at()}.${field}`, v)
     expect(said().filter(l => words.test(l.what)).map(l => l.who)).toEqual(['Hunter']); expect(dayShownPendCount(FRI)).toBe(had + 1)
     expect(await amend()).toBe(true); expect(String(friday().ground[at()][field])).toMatch(words); expect(said()).toEqual([])
   })
   it('a person put on it is never named for whoever had put them in the meeting before', async () => {
     plainDay(); as('saber', 7); await file(ONE); await publish(); const v0 = version()
-    as('hunter', 8); await save({}, 'Review', TWO); as('saber', 9); await remove(); await load(v0); as('saber', 10); await seat(`g:${FRI}.${at()}`, 'badger')
+    as('hunter', 8); await save({}, 'Review', TWO); const id = String(meeting().iid); as('saber', 9); await remove(); layDeadRow(FRI, v0, id); await settle(); as('saber', 10); await seat(`g:${FRI}.${at()}`, 'badger')
     expect(whoFor(/replaces/)).toHaveLength(1); expect(whoFor(/replaces/)).not.toContain('Hunter')
   })
 })
 
-describe('where its row stands on the plan coming in: no new order, and none more in the count', () => {
+describe('where its row stands on a plan that never held it: at its time by that plan\'s own lines, and what differs from the day that went out waits as one order (D4882)', () => {
   const talk = (rid: string, prog: string, str: string) => ({ rid, prog, str, end: str && str.replace(':00', ':30'), who: '', rmks: '' })
   /* the day's Ground Programme as it is drawn, read off the page */
   const drawn = () => { const h = String(dayHTML(FRI, false, false)); return ['EARLY', 'REVIEW', 'LATE', 'LUNCH'].map(n => [n, h.lastIndexOf('>' + n)] as const).filter(x => x[1] >= 0).sort((x, y) => x[1] - y[1]).map(x => x[0]) }
   /* the day goes out from a plan that holds the meetings between the two talks; the plan picked was parked before they were filed */
-  const set = async (first: string, second: string, times: object, drag: boolean) => {
-    plainDay(); friday().ground = [talk('e', 'EARLY', first), talk('l', 'LATE', second)]; if (drag) friday().gman = true
+  const set = async (first: string, second: string, times: object) => {
+    plainDay(); friday().ground = [talk('e', 'EARLY', first), talk('l', 'LATE', second)]
     as('saber', 6); const { a, b } = await two()
     for (const t of ['Review', 'Lunch']) { await file(ONE, t); await save(times, t) }
     /* (the stored list as a drag before the day went out leaves it) */
@@ -188,21 +168,17 @@ describe('where its row stands on the plan coming in: no new order, and none mor
     return { a, b }
   }
   it.each([
-    ['the same start', '09:00', '09:00', { sTime: '09:00' }, false],
-    ['no time', '', '', { allday: true }, false],
-    ['a list dragged by hand before the copy', '11:00', '07:00', { sTime: '09:00' }, true],
-  ] as const)('%s', async (_, first, second, times, drag) => {
-    const { a, b } = await set(first, second, times, drag), was = drawn()
+    ['the same start', '09:00', '09:00', { sTime: '09:00' }],
+    ['no time', '', '', { allday: true }],
+    ['a list out of time order', '11:00', '07:00', { sTime: '09:00' }],
+  ] as const)('%s', async (_, first, second, times) => {
+    const { a, b } = await set(first, second, times), was = drawn()
     expect(was).toEqual(['EARLY', 'REVIEW', 'LUNCH', 'LATE'])
     as('hunter', 9); await plan(a)
-    expect(said()).toEqual([]); expect(dayShownPendCount(FRI)).toBe(0); expect(drawn()).toEqual(was)
-    await plan(b); expect(said()).toEqual([])
-  })
-  it('it stands where it stood among the rows of the same start, though the stored list has others between', async () => {
-    plainDay(); friday().ground = [talk('l', 'LATE', '09:00'), talk('e', 'EARLY', '08:00')]
-    as('saber', 6); const { a } = await two(); await file(ONE); const g = friday().ground
-    friday().ground = [g[2], g[0], g[1]]; await settle(); await publish(); const was = drawn(); expect(was).toEqual(['EARLY', 'REVIEW', 'LATE'])
-    as('hunter', 9); await plan(a); expect(drawn()).toEqual(was); expect(said()).toEqual([])
+    /* (the page with no pencil still shows the day that went out; the working copy is that plan) */
+    const working = () => drawnGround(friday()).map((x: any) => x.row.prog)
+    expect([drawn(), working()]).toEqual([was, ['EARLY', 'LATE', 'REVIEW', 'LUNCH']]); expect(said().map(l => [l.where, l.who])).toEqual([['Order changed', 'Hunter']]); expect(dayShownPendCount(FRI)).toBe(1)
+    await plan(b); expect(said()).toEqual([]); expect([drawn(), working(), dayShownPendCount(FRI)]).toEqual([was, was, 0])
   })
 })
 
@@ -231,8 +207,8 @@ describe('a row the plan already has is the input’s as it now stands', () => {
     as('hunter', 8); await save({ sTime: '09:00', remarks: 'bring maps' }); await plan(a)
     expect(order()).toEqual(dragged); expect(stamp().join()).toContain('bring maps');
   })
-  it.each([['', false], [', its list dragged by hand', true]] as const)('the look at the plan shows its name, time, people, remark and red box as they are now%s, and so does the pick', async (_, drag) => {
-    plainDay(); as('saber', 7); await file(TWO); if (drag) friday().gman = true; const { a } = await two(); await publish()
+  it('the look at the plan shows its name, time, people, remark and red box as they are now, and so does the pick', async () => {
+    plainDay(); as('saber', 7); await file(TWO); const { a } = await two(); await publish()
     as('hunter', 8); await save({ title: 'Breakfast', sTime: '09:20', remarks: 'bring maps' }, 'Review', ['bullet']); await redBox('Breakfast'); const now = stamp()
     let seen: string[] = []; withDaySnap(FRI, 'd:' + a, () => { seen = stamp() }); expect(seen).toEqual(now)
     setDayPreview(FRI, 'd:' + a); const html = String(dayPreviewHTML(FRI, DPREV.get(FRI), false)); setDayPreview(FRI, null)

@@ -970,24 +970,13 @@ describe('the scheduler-side controls', () => {
      their keys keep the MODEL index — reordering the array would rot every
      pending mark and published AL address that points into it. Sits in this
      signed-in block because the key check reads data-txt attributes. */
-  it('ground rows render in start-time order, keys pinned to the model', () => {
-    const d: any = DAYS[0]
-    /* the seed must actually be out of order for this to prove anything */
-    const mtimes = d.ground.map((r: any) => parseHM(r.str))
-    expect(mtimes.some((t: any, i: number) => i && t != null && mtimes[i - 1] != null && t < mtimes[i - 1]),
-      'seed day 0 ground is already sorted — pick a day that is not').toBe(true)
+  it('ground rows render as they are stored, whatever their starts (D4880), keys pinned to the model', () => {
+    const d: any = DAYS[0], saved = d.ground
+    d.ground = [...saved].reverse()
     const rows = dayHTML(0, true).slice(dayHTML(0, true).indexOf('sec-grnd'))
       .split('<div class="pl-row').slice(1)
-      .map(p => ({ ri: +(p.match(/data-txt="gr:0\.(\d+)\.str"/) || [])[1] }))
-      .filter(r => !isNaN(r.ri))
-    expect(rows.length).toBe(d.ground.length)
-    const rtimes = rows.map(r => parseHM(d.ground[r.ri].str))
-    const timed = rtimes.filter((t: any) => t != null)
-    expect(timed).toEqual([...timed].sort((a: any, b: any) => a - b))
-    /* time-less rows sink to the bottom */
-    rtimes.forEach((t: any, i: number) => {
-      if (t == null) expect(rtimes.slice(i).every((x: any) => x == null)).toBe(true)
-    })
+      .map(p => +(p.match(/data-txt="gr:0\.(\d+)\.str"/) || [])[1]).filter(ri => !isNaN(ri))
+    expect(rows).toEqual(d.ground.map((_: any, i: number) => i)); d.ground = saved
     /* a fresh, still-blank row lands at the bottom of the render too */
     d.ground.push({ prog: '', str: '', end: '', who: '' })
     const e2 = dayHTML(0, true)
@@ -996,26 +985,18 @@ describe('the scheduler-side controls', () => {
     d.ground.pop()
   })
 
-  /* finding #2 (whole-branch review, 9 Aug 26): groundOrder(grd,man) gained a
-     second parameter so a day frozen in manual order (moveGroundRow sets
-     d.gman) stops time-sorting at render — but this call site never passed
-     it, so the freeze-then-move machinery a scheduler just used was silently
-     undone by the very next redraw. Asserts the RENDERED order, not the
-     model array: the model is already permuted the moment gman is set, so a
-     model-only assertion (as engine/reorder.test.ts already has) cannot
-     catch a render call site that forgot the flag. */
-  it('a day frozen in manual ground order (gman) renders that order, not time order', () => {
+  /* the week draws the Ground Programme as it is stored, whatever the starts (D4880) */
+  it('a Ground Programme out of time order is drawn as it stands', () => {
     const d: any = DAYS[0]
-    const savedGround = d.ground, savedGman = d.gman
+    const savedGround = d.ground
     d.ground = [{ prog: 'GMAN-C', str: '1000' }, { prog: 'GMAN-A', str: '0800' }, { prog: 'GMAN-B', str: '0900' }]
-    d.gman = true
     try {
       const e = dayHTML(0, true)
       const gblk = e.slice(e.indexOf('sec-grnd'), e.indexOf('sec-inp'))
       const progs = [...gblk.matchAll(/data-txt="gr:0\.\d+\.prog"[^>]*>([^<]*)</g)].map(m => m[1])
       expect(progs).toEqual(['GMAN-C', 'GMAN-A', 'GMAN-B'])
     } finally {
-      d.ground = savedGround; d.gman = savedGman
+      d.ground = savedGround
     }
   })
 })

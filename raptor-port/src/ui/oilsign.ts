@@ -80,7 +80,7 @@ export function signPick(di: number, role: string, who: string): 'held' | 'signe
   if (who && !protectedWeek() && refuseForTime(di, 'sign')) return 'refused'
   const ask = who ? signAsks(di) : null     // a name taken OUT of a box signs nothing, so it asks nothing
   if (!ask) { writeSign(di, role, who); return 'signed' }
-  /* the list for that one day, as a put-back opens it (ui/oilputback.ts): a holiday named by its own name, a plain
+  /* the list for that one day, as the holiday's own notice opens it: a holiday named by its own name, a plain
      weekend saying nothing of a holiday; never the "is now a public holiday" lead — nothing was just declared */
   const ph = unitDayFacts(ask.unit, ask.iso).kind === 'ph'
   setOilList({ from: ask.iso, to: ask.iso, name: ph ? holidayOwnNameOf(ask.unit, ask.iso) : '', fresh: false, plain: !ph, unit: ask.unit, hold: { di, role, who, ...(planOf(di) ? { plan: planOf(di) } : {}) } })

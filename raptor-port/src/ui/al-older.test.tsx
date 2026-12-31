@@ -136,8 +136,11 @@ describe('[AL-LOOK] step 2 — the newest published amendment comes from the ver
   })
 
   it('4 — an AL that marks nothing (it only deletes a row): AL1 and AL2 are both older, nothing is newest (D2971)', () => {
+    /* (a typed row: an input's own is off a day by a rejection, never by its row alone, D4781) */
+    ;(DAYS[MON] as any).ground.push({ rid: 'typed', prog: 'TYRE CHECK', str: '1900', end: '1930', who: '' })
     stageMonday(false)
-    const last = (DAYS[MON] as any).ground.length - 1
+    const last = (DAYS[MON] as any).ground.findIndex((g: any) => g.rid === 'typed')
+    expect(last).toBeGreaterThan(-1)
     noRecordAsked("a row taken out by the store call alone: the board writes its line (ui/board.ts)"); writeDelete(() => { (DAYS[MON] as any).ground.splice(last, 1) }, MON, 'ground')
     publishAL(MON)
     expect(seq(MON)).toBe(3)

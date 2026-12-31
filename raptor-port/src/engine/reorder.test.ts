@@ -9,7 +9,7 @@ import {
   moveWave, moveFormation, moveAircraft, moveDutyRow, moveSimRow,
   moveGroundRow, moveProgRow, moveNote, applyMove,
 } from './reorder'
-import { groundOrder } from './order'
+import { drawnGround } from './order'
 import { ridKey, ensureRowIds } from './rowids'
 
 const rk = (k: string) => ridKey(k, DAYS)
@@ -226,41 +226,20 @@ describe('moveDutyRow / moveSimRow / moveProgRow / moveNote', () => {
   })
 })
 
-describe('moveGroundRow freezes the visible order first', () => {
-  it('the first move pins the order you can SEE, then moves within it', () => {
-    DAYS[0].ground = [
-      { prog: 'C', str: '1000' }, { prog: 'A', str: '0800' }, { prog: 'B', str: '0900' },
-    ]
-    /* rendered A,B,C. Dragging C (model 0) onto A (model 1) must leave C above
-       A — a naive model-index move would produce A,C,B and read as no change
-       at all on the row the scheduler grabbed. */
-    expect(moveGroundRow(0, 0, 1)).toBe(true)
-    expect(DAYS[0].gman).toBe(true)
-    expect(groundOrder(DAYS[0].ground, DAYS[0].gman).map(x => x.row.prog)).toEqual(['C', 'A', 'B'])
-  })
-
-  it('the freeze permutation moves the keys too', () => {
+describe('moveGroundRow moves that one line in the list as it stands (D4880)', () => {
+  it('it takes the place it is dropped on, whatever the starts, and its keys go with it', () => {
     DAYS[0].ground = [
       { prog: 'C', str: '1000' }, { prog: 'A', str: '0800' }, { prog: 'B', str: '0900' },
     ]
     SCHED.changes = { 'g:0.0': 'C', 'g:0.1': 'A', 'g:0.2': 'B' }
-    moveGroundRow(0, 0, 1)
-    expect(SCHED.changes['g:0.0']).toBe('C')
-    expect(SCHED.changes['g:0.1']).toBe('A')
-    expect(SCHED.changes['g:0.2']).toBe('B')
+    expect(moveGroundRow(0, 2, 0)).toBe(true)
+    expect(drawnGround(DAYS[0]).map(x => x.row.prog)).toEqual(['B', 'C', 'A'])
+    expect([SCHED.changes['g:0.0'], SCHED.changes['g:0.1'], SCHED.changes['g:0.2']]).toEqual(['B', 'C', 'A'])
   })
 
-  it('once manual, a later move is a plain model move', () => {
-    DAYS[0].ground = [{ prog: 'A', str: '0800' }, { prog: 'B', str: '0900' }]
-    DAYS[0].gman = true
-    expect(moveGroundRow(0, 0, 1)).toBe(true)
-    expect(DAYS[0].ground.map((r: any) => r.prog)).toEqual(['B', 'A'])
-  })
-
-  it('a no-op move does NOT switch the sort off', () => {
+  it('dropped where it stands, nothing', () => {
     DAYS[0].ground = [{ prog: 'A', str: '0800' }, { prog: 'B', str: '0900' }]
     expect(moveGroundRow(0, 1, 1)).toBe(false)
-    expect(DAYS[0].gman).toBeFalsy()
   })
 })
 

@@ -258,16 +258,16 @@ describe('the counts — on a day that earns no OIL (D736; the plan\'s T5) (GI16
 })
 
 describe('"Discard N edits" counts what a load of the issued version would really put back', () => {
-  it('a re-time made on the schedule: ONE waiting, NONE discarded (a load re-makes the row from the request); a whole take-off: one and one', async () => {
+  it('a re-time made on the schedule, a whole take-off, a delete: ONE waiting, NONE discarded (turned 1 Jan 27: a load leaves every input as it is)', async () => {
     await boot(); file(FOUR); publish(WED)
     retime()
     expect([waiting(), dayDiscardCount(WED)]).toEqual([1, 0])
     globalUndo()
     takeOffWhole()
-    expect([waiting(), dayDiscardCount(WED)]).toEqual([1, 1])
+    expect([waiting(), dayDiscardCount(WED)], 'it was one: a load put it back').toEqual([1, 0])
     globalUndo()
     deleteWhole()
-    expect([waiting(), dayDiscardCount(WED)], 'deleted whole: the load puts the version\'s row back — one edit').toEqual([1, 1])
+    expect([waiting(), dayDiscardCount(WED)], 'deleted whole: it stays deleted').toEqual([1, 0])
     globalUndo()
     /* (2) A NAMED RULING CHANGED THE RULE — D760 (built at step 4 of the one-rule build, 12 Oct 26): "a CX the scheduler
        puts on a row that came from an input cancels the INPUT itself". This line was `[1, 1]`: the CX was the ROW's

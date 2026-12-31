@@ -16,7 +16,8 @@ import type { Unit } from './units'
 import { unitsV2 } from './unitswitch'
 import { isOD, INPUTS, inputsOnDay, inputsOnFirstDay, inpId, inputCoversDate, inpDetailKey, inpWin, inputSilent, unavRowKey, unavRowKeys, frozenInputMatch, stableJson, idsOf, namedOf, goesOnProg, sansDayView, isSansAvail, placeOf } from './inputs'
 import { CURWEEK, isStandalone } from './waves'
-import { groundOrder } from './order'
+import { drawnGround, ruleOrder } from './order'
+import { onCommon } from './grouprows'
 import { dayIso, verId, parseVerId, verSeq, verSeqLabel, isValidVerId } from './verid'
 import { isPreservedWeek, rowElsewhere } from './weekstash'
 import { standsOn } from './overlay'   // functions only both ways
@@ -262,8 +263,8 @@ export type PendItem = PendUnit & { axis: 'content'|'filing'|'input'|'oil'|'warn
 /* WHICH BODY COUNTS ([DRAFT-COUNT-HANDOVER] step 2): the one place that reads the switch (unitswitch.ts). ON, as every
    build ships, both count through units.ts (penditems.ts); OFF, for tests alone, both are the bodies of before, kept whole. Every reader of
    a count comes through here and none asks which one answered. */
-type LoadEdits={di:number,after:any,put:any[],filOf:(p:any)=>any,relands:(id:any)=>boolean};
-const counting=()=>unitsV2()?{items:dayPendingItemsByUnit,load:loadEditsByUnit}:{items:dayPendingItemsBefore,load:loadEditsBefore};
+const counting=()=>unitsV2()?{items:dayPendingItemsByUnit,load:(after:any,di:number)=>pendItemsOf(after,DAYS[di],di,[]).length}
+  :{items:dayPendingItemsBefore,load:(after:any,di:number)=>canonicalUnits(after,DAYS[di],di).length};
 export function dayPendingItemsIn(sc:any,di:any,weekKey?:any):PendItem[]{return counting().items(sc,di,weekKey);}
 /* Only a holder that actually has a placeholder supplies evidence
    that a whole crowd came or went. Keep empty crowds in the map. */
@@ -773,9 +774,7 @@ function unitRequestSrc(u:any,issuedD:any,liveD:any):string{
 /* THE PAIRING, ONE BODY (D114): the content unit — a ground row's add or delete — that belongs to request `id`'s filing
    moving from `was` to `now`. The delete reads the ISSUED day's row at its own index and needs the request to LEAVE
    'g'; the add reads the LIVE day's row and needs it to ARRIVE at 'g'. A unit already paired (`inp` set) is never taken
-   twice. Both counts that meet a request's filing read this — the day's items above and the load's "Discard N edits"
-   (dayDiscardCount), which counted the row it puts back and the filing it puts back apart, reading 2 beside the day
-   head's 1 (the D114 check's roll-call, 25 Sep 26). */
+   twice. (A load discards no input's edit, so its count asks none of this: dayDiscardCount.) */
 export function requestRow(u:any,d:any):any{const m=/^gr:\d+\.(\d+)\.prog$/.exec(String((u&&u.entry&&u.entry.addr)||''));return m?((d&&d.ground)||[])[+m[1]]||null:null;}
 function requestRowUnit(units:any[],id:string,was:string,now:string,issuedD:any,liveD:any):any{
   return units.find((u:any)=>!u.inp&&(
@@ -913,15 +912,15 @@ export function daySnap(di:any){di=+di;
    included. The issued face reads THESE (engine/inputs.ts inputsOn, installed by ui/html.ts withDaySnap and the
    official pass, validate.ts withIssuedWeek), so a leave filed, edited, deleted or moved after publishing changes the
    working copy only; the comparison below (inputDelta) is what tells the admin, and the next AL (or Unpublish and
-   publish again) freezes the new state. `fil` stays beside it: the filing axis, the load's put-back and the signature
-   all read it, and it is the same states these copies carry. */
+   publish again) freezes the new state. `fil` stays beside it: the filing axis and the signature
+   read it, and it is the same states these copies carry. */
 export function dayInputsFrozen(di:any):any{di=+di;
   const dt=(DAYS[di]||{}).dt, out:any={};
   if(dt==null)return out;
   /* the schedule in view's own requests only: a version of 142's day freezes no 149 filing (multi-squadron step 3) */
   /* …a SANS record as the day shows it: only its men SANS that day (Astra's read #1, chat 152 — D2341) */
   const iso=dayIso(CURWEEK,di);
-  inputsOnDay(UNIT,iso).forEach((inp:any)=>{ if(inputCoversDate(inp,dt))out[inpId(inp)]=JSON.parse(JSON.stringify(sansDayView(inp,iso))); });
+  inputsOnDay(UNIT,iso).forEach((inp:any)=>{ if(inputCoversDate(inp,dt)){ const {came:_,...issued}=sansDayView(inp,iso); out[inpId(inp)]=JSON.parse(JSON.stringify(issued)); } });
   return out;}
 /* ---- Phase 2: the FILING FINGERPRINT (P2-R3-01 / P2-R4-01) ------------------
    The publication delta has a fourth axis — input filings — that day content
@@ -973,8 +972,8 @@ function issuedFilOf(di:any):any{di=+di;if(!dayApproved(di))return null;
    actioned, e.g. a leave). AND ITS MIRROR (owner, D176, 25 Sep 26 — "Question 1 make it 0"): a request the record holds
    "taken off", since deleted or re-dated off the day (`present` false — no longer in this day's filing), is no difference
    either: the published face showed it dormant, and nothing shows it now. The same request still on the day and woken
-   (retyped, so it flags again) stays a change. ONE rule, read by the comparison (filingDelta), the load's put-back
-   (filingRestorePlan) and the signature (filingKey), so none of them can disagree about it. */
+   (retyped, so it flags again) stays a change. ONE rule, read by the comparison (filingDelta) and the
+   signature (filingKey), so they cannot disagree about it. */
 function filingSame(was:any,id:any,now:string,present=true):boolean{
   const has=Object.prototype.hasOwnProperty.call(was||{},id), a=has?String(was[id]||''):'';
   return a===now||(!has&&now==='r')||(has&&a==='r'&&!present);}
@@ -1330,12 +1329,9 @@ export function notYetSigned(di:any):boolean{di=+di;return dayApproved(di)&&dayH
    the version loaded (the walk, 1 Oct 26: counted as every difference from that version, a look at the Original with
    nothing pending read "1 pending" and "Discard 1 edit & load"). The content half is unchanged. */
 export function dayDiscardCount(di:any,toVer?:any):number{di=+di;
-  /* CONTENT ONLY — the count of working-draft edits that "Load onto working copy"
-     actually DISCARDS. Recovery replaces DAYS (content) but NOT the global input
-     filing state, so the filing axis must be EXCLUDED here or the confirm claims
-     to discard a filing change it then leaves in place (P2-REREVIEW-08). Publish
-     eligibility (dayHasChanges/dayDelta) still counts filing — that IS a real
-     divergence — but it is retained across a recovery, not discarded. */
+  /* WHAT THE LOAD REALLY DISCARDS, AND NO INPUT (his "Yes" of 1 Jan 27): the day as it stands against the day the load leaves (drafts.ts dayAsLoadLeaves),
+     in the one unit the day head counts in (D109). A load leaves every filed input as it is, so one accepted, rejected, deleted, moved or changed since is
+     no edit it discards, though the day head counts it ("N pending"). */
   if(!dayApproved(di))return 0;
   const ver=dayCurVer(di), snap=ver!=null?daySnapOf(di,ver):null;
   if(!snap||!snap.d)return 0;
@@ -1344,55 +1340,7 @@ export function dayDiscardCount(di:any,toVer?:any):number{di=+di;
      projection, the frozen sentinel membership) is not: recovery re-derives it
      from the live inputs and roster, exactly as the filing axis is retained. */
   const decDrop=oilDecisionsKey((DAYS[di]||{}).oild)!==oilDecisionsKey((snap.d||{}).oild)?1:0;
-  /* counted in the ONE unit (D109): a man moved is one edit here too, as on the day head — and, since the load puts
-     back what the version had filed (D98, drafts.ts loadVersionToWorkingCopy), each request filing it will put back
-     is an edit it replaces too (the filing axis was excluded while the load left filings alone, P2-REREVIEW-08).
-     Only those it CAN put back: one it must leave (it also covers another published day, or its row is landed
-     elsewhere) is not replaced, so it is not counted. And a request's row and its filing, both put back, are ONE edit —
-     the pairing the day head counts in (D114; the D114 check found this read 2 beside the day head's 1). */
-  /* measured against the day as the load will LEAVE it (D175): a row whose request now stands on another day is not
-     put back, so the edit that took it off Monday is not replaced — counting it read "Discard 1 edit" for a load that
-     discards nothing */
-  /* …AND as the working-out after it leaves it ([DB-READINESS] phase 6 (c) — Fable's round-2 F5; drafts.ts dayAsLoadLeaves):
-     a deleted man stripped, the rows the holder brings back `kept`, a row re-made for what its request has changed since
-     the version (a hand-over), and a request filed since landed again — none of those is discarded by the load */
-  const after0=HOOKS.dayAsLoadLeaves?HOOKS.dayAsLoadLeaves(di,snap.d):(()=>{const left=rowsLeftOut(di,snap.d);return left.length?leaveRowsOut(JSON.parse(JSON.stringify(snap.d)),left.map((x:any)=>x.id)):snap.d;})();
-  /* the filings are planned against the version's day with its rows as they went out — a row issued `kept` (dead) is not
-     "landed" — exactly as the load plans them, before it marks `kept` anew (drafts.ts loadVersionToWorkingCopy; the FULL
-     check's walk K2: counted against the worked-out day, the filing it puts back went uncounted and the button said the
-     day "is already at" its version) */
-  const asIssued=(()=>{const left=rowsLeftOut(di,snap.d);const c=JSON.parse(JSON.stringify(snap.d));return left.length?leaveRowsOut(c,left.map((x:any)=>x.id)):c;})();
-  /* …AND WITH THE REQUESTS IT PUTS BACK OFF THE PROGRAMME, OFF IT ([LW-OD-DISCARD-COUNT] — the M3 batch's third code read,
-     26 Oct 26). The working-out above lands a row for a request still carrying its programme filing — it does not simulate
-     the filings the load puts back — so an overseas duty published under Unavailable and since moved onto the Ground
-     Programme (D1393) stood in that day as a stand-in row beside the real one: "1 pending", "Discard 2 edits"; a course
-     the same (D1381, D1389). The plan is built first, and each request it files back under Unavailable ('u'), parks ('r'),
-     or — an overseas duty, which stands under Unavailable with no mark — puts back unmarked, loses its standing rows from a
-     copy of the day; its row and its filing are then one edit, as the day head counts them (D109, D114). */
-  const plan0=filingRestorePlan(di,snap.fil,asIssued);
-  const offProg=new Set<string>(plan0.put.filter((p:any)=>{const w=String(p.want||'');return w==='u'||w==='r'||(w===''&&isOD(p.inp.type));}).map((p:any)=>String(inpId(p.inp))));
-  /* …AND EACH THE LOAD'S RECONCILE TAKES OFF THE PROGRAMME ([LW-LOAD-RELAND-RID], 26 Oct 26): a request on the programme
-     ('g') whose row no loaded day holds once the version's day is in is unfiled there (drafts.ts loadVersionToWorkingCopy →
-     slots.ts reconcileDayFiling — "on the programme with no row is a lie"), and an overseas duty loses its Ground mark with
-     it unless the version had it on the programme. One the plan leaves as filed — a three-day overseas duty, which covers
-     Thursday and Friday too — is unfiled all the same; where it can no longer stand on the programme it does not land
-     again, so its row goes with the load: one edit, never the 0 a landing simulated from its old filing gave (nor the 2 a
-     row re-landed under another name gave). An activity unfiled so lands again, fresh, and keeps its row. */
-  {const dt=(DAYS[di]||{}).dt; if(dt!=null)inputsOnFirstDay(UNIT).forEach((r:any)=>{   // the landing squadron's (Fable's read F1, 22 Nov 26)
-    if(!r||r.acc!=='g'||!inputCoversDate(r,dt)||inputProtected(r))return;
-    const id=String(inpId(r));
-    if(DAYS.some((d0:any,j:number)=>!!standsOn(j===di?asIssued:d0,id,r)))return;
-    const was=String(((snap.fil||{})[id])||'');
-    const left={...r}; delete left.acc; if(isOD(r.type)&&was!=='g')delete left.odGround;
-    if(!goesOnProg(left))offProg.add(id);
-  });}
-  const after=offProg.size&&after0&&Array.isArray(after0.ground)?{...after0,ground:after0.ground.filter((r:any)=>!(r&&!r.kept&&offProg.has(String(r.src))))}:after0;
-  const filOf=(p:any)=>({addr:`inp:${di}.${inpId(p.inp)}`,kind:'input',from:String(p.want||''),to:String(p.inp.acc||'')});
-  /* [DISCARD-FILING-NOOP] (the one-rule walk, F1/F8, 12 Oct 26): a request filed since the version, put back "fresh",
-     lands again in the working-out after the load (drafts.ts dayAsLoadLeaves — "a request filed since landed again"), so
-     the load discards nothing of it: counting it read "Discard 1 edit & load" for a load that changed nothing */
-  const relands=(id:any)=>['ground','allhands'].some((k:string)=>((after&&after[k])||[]).some((r:any)=>r&&r.src===id&&!r.kept));
-  const edits=counting().load({di,after,put:plan0.put,filOf,relands});
+  const edits=counting().load(HOOKS.dayAsLoadLeaves?HOOKS.dayAsLoadLeaves(di,snap.d):snap.d,di);
   /* …and each PENDING hide the load will undo: it puts the day's hides back to the LOADED version's (drafts.ts
      loadVersionToWorkingCopy, D98), so a hide or a flag-again not yet published is an edit it replaces — unless that
      version already has the warning the way the working copy has it ([WARN-HIDE-KEPT]). A saved plan carries no hides
@@ -1401,77 +1349,6 @@ export function dayDiscardCount(di:any,toVer?:any):number{di=+di;
   const twas=tsnap&&tsnap.w?new Set<string>(((tsnap.w.wo||[]) as any[]).map(String)):null;
   const hides=twas?hidePending(di).filter((x:any)=>twas.has(x.k)!==x.hidden).length:0;
   return edits+decDrop+hides;}
-/* a filing the load would "put back" and which lands again is nothing discarded ([DISCARD-FILING-NOOP], above) — an
-   overseas duty the load takes off the programme does not land again (D1393 — the narrow read's N4) */
-const staysAsIs=(p:any,relands:(id:any)=>boolean)=>String(p.want||'')===''&&relands(inpId(p.inp))&&!isOD(p.inp.type);
-/* OFF: the edits a load puts back, in the unit of before */
-function loadEditsBefore({di,after,put,filOf,relands}:LoadEdits):number{
-  const units:any[]=canonicalUnits(after,DAYS[di],di);
-  const lone=put.filter((p:any)=>{
-    if(staysAsIs(p,relands))return false;
-    const u=requestRowUnit(units,inpId(p.inp),String(p.want||''),String(p.inp.acc||''),after,DAYS[di]);
-    if(u){u.inp=filOf(p);return false;}
-    return true;});
-  /* …AND IN THE SAME UNIT AS THE DAY HEAD FOR A SHARED INPUT (owner D736; the plan §4.8 — "Discard N edits shares the
-     fold, not the number"): the same fold over what THIS load would really put back. A whole one row taken off since
-     is ONE edit discarded; a re-time made on the schedule is none (the load re-makes the row from the live request)
-     while it is one change waiting. */
-  const its:any[]=units.map((u:any)=>({...u,axis:'content'})).concat(lone.map((p:any)=>({kind:'input',axis:'filing',addr:'',jump:[],keys:[],entry:filOf(p)})));
-  /* (an input is one row now — the one-rule build, step 2 (e): there is nothing left to fold) */
-  return its.length;}
-/* ON: the same edits through the day head's own body — an input's record is not the load's to change, so only where it
-   stands moves */
-function loadEditsByUnit({di,after,put,filOf,relands}:LoadEdits):number{
-  return pendItemsOf(after,DAYS[di],di,put.filter((p:any)=>!staysAsIs(p,relands))
-    .map((p:any)=>({id:String(inpId(p.inp)),fil:filOf(p),was:{...p.inp,acc:String(p.want||'')},now:p.inp}))).length;}
-/* WHAT A LOAD CAN PUT BACK OF A VERSION'S FILINGS (owner, D98, 25 Sep 26 — "if the change results in going back to the
-   same as the published schedule … it shouldnt show as pending"). For every request covering this day: the state
-   the version froze (`fil`, snapshot's filing fingerprint; absent = fresh), set only where it can be true without
-   moving anything else — a request's filing is ONE value for every day it covers (INPUTS.acc), and loading one day
-   must never change another (AM1; Fable F3, Astra 3):
-     · "on the programme" ('g') only where its row is on a loaded day — the load has just put the version's rows back;
-     · never away from 'g' while its row stands on a loaded day (a request accepted onto another day stays there);
-     · never for a request that covers ANOTHER loaded day at all — its one filing value is that day's too.
-   Returns what to set (`put`) and what must be left as filed (`left`, by input id) — the load says so. Pure; the
-   load applies it (drafts.ts), and the discard count above counts it, so the confirm and the load agree. `dayAfter`
-   is this day as the load will leave it (the version's content) — the discard count asks BEFORE the load, when the
-   row it will put back is not on the live day yet; the load itself asks after, with the day already replaced. */
-export function filingRestorePlan(di:any,fil:any,dayAfter?:any):{put:Array<{inp:any,want:string}>,left:string[]}{di=+di;
-  const dt=(DAYS[di]||{}).dt, put:any[]=[], left:string[]=[];
-  if(dt==null)return {put,left};
-  inputsOnFirstDay(UNIT).forEach((inp:any)=>{   // the landing squadron's (Fable's read F1, 22 Nov 26)
-    if(!inputCoversDate(inp,dt))return;
-    /* an overseas duty on the Ground Programme keeps that by a mark (D1393 — engine/inputs.ts odOut): its filing is 'g'
-       with or without the week's own mark (the fresh code read's F1) */
-    const id=inpId(inp), want=String(((fil||{})[id])||''), cur=String(inp.acc||(isOD(inp.type)&&inp.odGround?'g':''));
-    if(filingSame(fil,id,cur))return;   // D174: a request the version never held, taken off since, stays taken off — never back to a fresh one that flags
-    if(inputProtected(inp))return;   // a quarantined week's request is never touched — in the one plan both callers read (Fable's read, #2)
-    /* ITS row — on a day it covers. A DEAD kept row (a version's row on a day the request no longer covers, D363) carries
-       its id but is not its row, and must not read as "landed" here: the load would leave the issued filing as filed
-       (D98). Its current filing is not asked — that is what this plan is about to set ([DB-READINESS] phase 6 (c), the
-       FULL check: Astra's scenario design §3 B). */
-    /* …and never a row carrying `kept` — on another day a dead one (the view clears the mark from a row that can stand);
-       in the incoming version its row as it went out, dead at issue — so a version issued with its row dead and the
-       request filed under Unavailable puts both back (the FULL check, Astra's final read #2) */
-    const has=(d:any)=>!!d&&inputCoversDate(inp,d.dt)&&((d.ground)||[]).some((g:any)=>g&&g.src===id&&!g.kept);
-    const landed=DAYS.some((d0:any,j:number)=>has((j===di&&dayAfter)?dayAfter:d0));
-    if(want==='g'?!landed:landed){left.push(id);return;}
-    /* AN OVERSEAS DUTY WHOSE ROW STANDS IN ANOTHER WEEK (D1393 — the third read's find): its Ground mark is one value for
-       every week, so taking it off here takes its row off there; one day's load never moves another (AM1) — left as filed */
-    if(isOD(inp.type)&&inp.odGround&&!inp.acc&&want!=='g'&&rowElsewhere(id,inp)!==null){left.push(id);return;}
-    /* the version's OWN row for it stands on this very day: "on the programme" is then the fact, whatever other day the
-       request also covers — leaving it "taken off" beside its standing row would be the dangling state P2-REV2-05
-       forbids the other way round, and the next AL would freeze it (Fable's code read, #1). The other day reads it too;
-       the load names that (LOADMOVED). */
-    if(want==='g'&&has((dayAfter||DAYS[di]))){put.push({inp,want});return;}
-    /* a request's filing is ONE value for every day it covers, so changing it changes every other loaded day it
-       covers too — their pending count, their flags, a waiting change on their working copy (walker B3, 25 Sep 26:
-       comparing only with the other day's ISSUED state let a load of Monday silently clear Tuesday's waiting change).
-       One day's load never moves another day (AM1): such a request is left as filed, and the load says so. */
-    if(DAYS.some((d:any,dj:number)=>dj!==di&&d&&inputCoversDate(inp,d.dt))){left.push(id);return;}
-    put.push({inp,want});
-  });
-  return {put,left};}
 /* ONE REQUEST, ONE ROW (owner, D175, 25 Sep 26 — "2. Ok"). A whole-day replacement — loading a version onto the working
    copy, switching to a parked plan — installs a day that may hold the row of a request that has since been put on
    ANOTHER loaded day (✕ on Monday, Accept onto Tuesday, then Monday's older version loaded: Astra's d114 read, Finding
@@ -1493,14 +1370,10 @@ export function rowsLeftOut(di:any,dayIn:any):Array<{id:string,days:number[],row
     const days=DAYS.map((d:any,dj:number)=>(dj!==di&&d&&standsOn(d,id))?dj:-1).filter((dj:number)=>dj>=0);   // STANDS there — a dead kept row does not
     if(days.length){out.push({id:String(id),days,row:r});return;}
     const inp=(INPUTS as any[]).find((x:any)=>x&&String(inpId(x))===String(id));
-    const w=rowElsewhere(id,inp);
+    const w=rowElsewhere(id,inp,DAYS[di]?.dt);
     if(w==='unreadable')out.push({id:String(id),days:[],row:r,away:'unreadable'});
     else if(w)out.push({id:String(id),days:[],row:r,away:w.iso});});
   return out;}
-/* take those rows out of a day object (a clone the caller owns — never an issued snapshot or a parked plan's record) */
-export function leaveRowsOut(d:any,ids:string[]){
-  if(d&&ids.length&&Array.isArray(d.ground))d.ground=d.ground.filter((r:any)=>!(r&&r.src&&ids.includes(String(r.src))));
-  return d;}
 /* THE ONE PLACE records are found by identity (§1, P2-R2-05/P2-R3-03). `ver` is
    a verId (`iso#seq`) — the Original is `iso#0`, an AL is `iso#seq`. It also
    still resolves a `d:<id>` DRAFT blob (unchanged). It MUST validate that the
@@ -1613,8 +1486,9 @@ export function markMove(di:any,kind:any){const key=moveKey(di,kind);markEdit(ke
 export function trackStructuralAdd(key:any){if(!key)return '';SCHED.added=SCHED.added||{};const rk=ridWriteKey(String(key),DAYS);SCHED.added[rk]=1;return rk;}
 /* flashAdded gets the POSITIONAL key untranslated — paintFreshAdds matches it
    against the row's data-bfld DOM attribute, which the renderer builds from the
-   loop index, never from a rid. */
-export function markStructuralAdd(key:any){const rk=trackStructuralAdd(key);markEdit(key);HOOKS.flashAdded(key);return rk;}
+   loop index, never from a rid. A line of the Ground Programme or the Common Programme by its rid all the same (paintFreshAdds reads both): a
+   drag, or another input's coming, moves it while it is still ringed (D4880). */
+export function markStructuralAdd(key:any){const rk=trackStructuralAdd(key);markEdit(key);HOOKS.flashAdded(/^(gr|ap):/.test(String(key))?rk:key);return rk;}
 export function structuralAddExists(key:any){
   /* the stored key is rid-anchored; resolve it to the CURRENT positional
      address first (null → the row is gone → it no longer exists). A NONROW
@@ -2108,11 +1982,11 @@ function currentBindNow(di:any){ const d=DAYS[di];
      positions), so "Sort" on a ground programme whose rows were STORED out of time order — it is always SHOWN in time
      order — changed both halves and took the four sign-offs down, while the day read "no changes to publish": a false
      re-sign for nothing he could see (D103 — only a change that shows takes them down). So the digest reads a COPY of the
-     day whose ground rows stand in their SHOWN order (`groundOrder`, the hand order honoured): position i is the i-th row
+     day whose ground rows stand in their SHOWN order (an input's on the Common Programme after them, in the order they have there): position i is the i-th row
      on screen, so the one digest binds content AND shown order together — a row moving on screen moves its content to
      another key and clears the four; a re-order only the array sees changes nothing. `gord` is retired (always ''): it
      only restated the order, and a binding stored while it existed re-signs once (demo data — D56). */
-  const shown=d&&Array.isArray(d.ground)&&d.ground.length?{...d,ground:groundOrder(d.ground,d.gman).map((x:any)=>x.row)}:d;
+  const shown=d&&Array.isArray(d.ground)&&d.ground.length?{...d,ground:[...drawnGround(d).map(x=>x.row),...d.ground.filter(onCommon).sort(ruleOrder)]}:d;
   /* …AND THE LOGIC VALUES THE SIGNED DAY'S OIL WAS WORKED OUT FROM (`orv` — [OIL-WORK-START], D592 (4); Astra's plan
      challenge, finding 1, 6 Oct 26). The pending axis above protects the ISSUED day against a Logic change; the four also
      sign a CANDIDATE — a day not yet published, or an amendment waiting — and a full-day line raised after they signed

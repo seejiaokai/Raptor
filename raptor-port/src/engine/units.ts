@@ -4,10 +4,9 @@ import {
   canonicalContent, canonicalDiff, entryJump, inputRowIds, isList, peopleOf, placeJump,
   type DeltaEntry,
 } from './canonical'
-import { onCommon } from './grouprows'
 import { match, matchLines, pairLines, pairOff, remembered, replaced, sameLines, type Entry } from './listmatch'
 import { noteText } from './note'
-import { groundOrder } from './order'
+import { drawnGround as drawnRows, ruleOrder } from './order'
 import { ROW_LISTS } from './orderplaces'
 import { whoId } from './people'
 import { intimeFold, lineRead, parseReportingLines } from './reporting'
@@ -190,7 +189,7 @@ function writtenNotes(base: Day, now: Day, di: number): Unit[] {
 // order. An input's row that becomes ALL AVAIL leaves that list (D955), and
 // nobody put the others in a new order by it.
 /** the Ground Programme's rows as it is drawn, less an input's row on the Common Programme */
-export const drawnGround = (d: Day): GroundRow[] => groundOrder(d.ground, d.gman).filter(x => !onCommon(x.row)).map(x => x.row)
+export const drawnGround = (d: Day): GroundRow[] => drawnRows(d).map(x => x.row)
 function groundOnBoth(base: Day, now: Day): [GroundRow[], GroundRow[]] {
   const drawn = drawnGround
   const before = drawn(base), after = drawn(now)
@@ -198,19 +197,13 @@ function groundOnBoth(base: Day, now: Day): [GroundRow[], GroundRow[]] {
   return [on(before, after), on(after, before)]
 }
 
-// D4165. The times explain two rows that changed places when they stand
-// differently to each other on the two days and neither day is drawn against
-// its own times. No start is last. The by-hand flag is not read: nobody can see
-// it, and with it a row dragged away and put back added a change (D109).
-type Timed = { str?: unknown }
-const side = (x: Timed, y: Timed) => {
-  const a = parseHM(x.str as any) ?? Infinity, b = parseHM(y.str as any) ?? Infinity
-  return a === b ? 0 : a < b ? -1 : 1
-}
+// D4165, D4880. A new time moves no line by itself, but Auto sort, and an input that comes to the day, put rows by their starts, so a
+// time typed and the list sorted is the time alone. Their times did it where the rule the sort goes by (order.ts) has the two as
+// they went out by the starts of that day, and as they stand now by today's. Anything else is an order somebody gave them.
 /** Two ground rows that changed places, x above y as the day went out: is it an order somebody gave them, or their times? */
-export const turnedByHand = (x: Timed, y: Timed, xNow: Timed, yNow: Timed): boolean => {
-  const was = side(x, y), is = side(xNow, yNow)
-  return was === is || was > 0 || is < 0
+export const turnedByHand = (x: GroundRow, y: GroundRow, xNow: GroundRow, yNow: GroundRow): boolean => {
+  const was = ruleOrder(x, y), is = ruleOrder(yNow, xNow)
+  return !(was <= 0 && is <= 0 && (was || is))   // (0 only where their ids do not say which came first: then one of the two days must)
 }
 function groundReordered(before: GroundRow[], after: GroundRow[]): boolean {
   const place = new Map(after.map((r, i) => [r.rid, i]))

@@ -267,7 +267,8 @@ function check(r: Rec, tally: Tally): string[] {
     else if (title && l.what === 'on the programme → removed') hold(l, { may: [], sure: false, why: 'a row a load had brought, gone as another plan was picked' }, 'a row a load brought')
     else if (title) {
       const k = (s: string) => `${title}.${s}`, out = last(r.issues).shared
-      const keys = /deleted|no longer/.test(l.what) ? [k('day')] : [...(/programme|Unavailable|taken off|filed/.test(l.what) ? (out[k('day')] === 'here' ? [k('acc')] : [k('day'), k('acc')]) : []), ...(/Start|End/.test(l.what) ? [k('time')] : []), ...(/flagged/.test(l.what) ? [k('flag')] : [])]
+      /* ("filed" and no more: it is on no programme, as a load left it, and what waits is that it is there at all, its filer's: D4780, D4781) */
+      const keys = /deleted|no longer|^filed$/.test(l.what) ? [k('day')] : [...(/programme|Unavailable|taken off|filed/.test(l.what) ? (out[k('day')] === 'here' ? [k('acc')] : [k('day'), k('acc')]) : []), ...(/Start|End/.test(l.what) ? [k('time')] : []), ...(/flagged/.test(l.what) ? [k('flag')] : [])]
       hold(l, wantShared(r, keys), 'meeting')
     } else if (l.where.startsWith('Ranger')) hold(l, wantShared(r, ['sans']), 'SANS')
     else if (/MASS BRIEF/.test(l.where)) hold(l, wantTimes(r), 'time')

@@ -44,7 +44,7 @@ import { commandStream, deferEffect, deriveActor } from '../command'
 import { setRecordKeyHook } from '../command/commit'
 import { weekOf, dayKeyOf, recordKeyIn, stampOf } from '../undo/derive'
 import { todayIso } from './units'
-import { schedStore, schedPostRestore } from './sched-commit'
+import { schedStore, schedPostRestore, undoesStep } from './sched-commit'
 import { weekstashStore, loadWeek, stepPage, notify } from './store'
 import { HIST } from './history'
 import { VIEW_RESET, armDrop, prunePreviews, SBDAY, CURPAGE, setBoardDay, focusQualsRow, requestAdminUsers, requestAdminSquadrons, setSecDefOffer, setInpView, setInpMode, setCalMonth, INPVIEW, CALMONTH, clearInpReveal, requestInpReveal, requestPlanReveal } from './view'
@@ -692,6 +692,7 @@ function postRestore(entry: UndoEntry, dir: 'undo' | 'redo', pulledBack: Array<{
   if (asking) { if (!entry.forward.every(ch => ch.collection === 'insights.role')) schedPostRestore(entry, dir, pulledBack); return }
   invalidateRoleTargets()
   if (entry.forward.every(ch=>ch.collection==='insights.role')) return
+  undoesStep(dir === 'undo' ? entry.seq : undefined)
   schedPostRestore(entry, dir, pulledBack)
   /* the "use this section order as the default?" offer asks about the drag just made — once any step is undone or
      redone it asks about an order no longer on screen (walker A1 O5: "Set as default" would have promoted the order

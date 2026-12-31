@@ -46,7 +46,7 @@ import {
   setDayEvent, setPeople, setRole, updateEventType,
 } from './state/store'
 import { memoryBackend } from './state/storage'
-import { holidaysIn, oilOpenOn, oilPendingFor, wireLeaveWarSync } from './sync'
+import { holidayOwnNameOf, holidaysIn, oilOpenOn, oilPendingFor, wireLeaveWarSync } from './sync'
 
 const toast = HOOKS.toast
 const ISNAP = JSON.stringify(INPUTS)
@@ -269,31 +269,15 @@ describe('the holiday tells the schedulers — never silent (D780), one notice a
       expect(tid('odl-lead')!.textContent).toBe('Thu 16 – Fri 17 Jul are now public holidays.')
     } finally { await act(async () => { root.unmount() }) }
   })
-  /* THE LIST OPENED BY A PUBLISHED VERSION LOADED BACK (owner D818, 13 Oct 26). The load can land on any non-working
-     day: on a public holiday the list names it, as the holiday's own list does; on a plain weekend it must not call
-     the day a public holiday (the scenario designer's Q8). The rule of the count is ui/oilwait.test.tsx (ON11). */
-  it('(D818) a published version loaded back on a public holiday: the note counts the input it put back, and the list opens NAMING the holiday — drawn "plain" (a weekend), it carries no "Public holiday" line', async () => {
+  /* THE LIST OPENED FOR ONE DAY, as a sign-off box opens it (ui/oilsign.ts). It can be any non-working day: on a public holiday the list names it, as the
+     holiday's own list does; on a plain weekend it must not call the day a public holiday (the scenario designer's Q8). (Turned 1 Jan 27: a published
+     version loaded back opened it so too, D818; a load puts no input back now and opens none: ui/oilwait.test.tsx ON11.) */
+  const openFor = (iso: string, plain: boolean) => pops.setOilList({ from: iso, to: iso, name: plain ? '' : holidayOwnNameOf('u142', iso), fresh: false, plain, unit: 'u142' })
+  it('the list of a public holiday is headed with its NAME — drawn "plain" (a weekend), it carries no "Public holiday" line', async () => {
     const id = file('Range brief', 'Training', ['bane'])
-    const FRI_DI = DAYS.findIndex((d: any) => d.dt === 'Jul 17')
-    const press = (set: (b: HTMLElement) => void) => {
-      const b = document.createElement('button'); set(b); document.body.appendChild(b)
-      try { routeClick({ target: b, stopPropagation() {}, preventDefault() {} } as any) } finally { b.remove() }
-    }
-    const onProg = () => DAYS[FRI_DI].ground.some((g: any) => String(g.src) === id)
-    expect(onProg(), 'the premise: on the programme of Friday').toBe(true)
-    setPage('editsched')                                                     // the load is Edit Schedule's
-    { const g = signOf(FRI_DI); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump' }
-    setDayApproved(FRI_DI, true)
     expect(holidayAdd(ph(FRI)).ok).toBe(true)
-    pops.setOilList(null)                                                    // the holiday's own list: left for later
-    press(b => { b.dataset.acc = 'x'; b.dataset.accd = String(FRI_DI); b.dataset.acck = id })
-    expect(onProg(), 'the premise: taken off the programme since it was published').toBe(false)
-    SAID = []
-    const ver = String(dayCurVer(FRI_DI))
-    for (let i = 0; i < 2 && !onProg(); i++) press(b => { b.dataset.restore = String(FRI_DI); b.dataset.rver = ver })
-    expect(onProg(), 'the load put its row back').toBe(true)
-    expect(SAID.join(' | '), 'the tail, in his words').toContain(' 1 input needs an OIL answer.')
-    expect(pops.OILLIST, 'the one list of that day, named for the holiday — and not marked plain').toEqual({ from: FRI, to: FRI, name: 'National Day', fresh: false, unit: 'u142', quiet: true })
+    openFor(FRI, false)
+    expect(pops.OILLIST).toEqual({ from: FRI, to: FRI, name: 'National Day', fresh: false, unit: 'u142' })
     ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
     const host = document.createElement('div'); document.body.appendChild(host)
     const root = createRoot(host)
@@ -302,37 +286,15 @@ describe('the holiday tells the schedulers — never silent (D780), one notice a
       await act(async () => { root.render(<App />) })
       expect(tid('win-oilday')!.textContent, 'headed as the holiday it is').toContain('Public holiday · National Day')
       expect(tid('odl-left')!.textContent, 'the schedulers were told of this holiday, so what is left IS on their bells').toBe('What is left goes to the schedulers’ bells')
-      expect(tid(`odl-yes-${id}`), 'the input it put back is on the list').toBeTruthy()
+      expect(tid(`odl-yes-${id}`), 'the input is on the list').toBeTruthy()
       await act(async () => { pops.setOilList({ from: FRI, to: FRI, name: '', fresh: false, plain: true }); notify() })
       expect(tid('win-oilday'), 'still the list').toBeTruthy()
       expect(tid('win-oilday')!.textContent, 'a plain weekend is not called a public holiday').not.toContain('Public holiday')
     } finally { await act(async () => { root.unmount() }) }
   })
-  /* (the fresh read of the finished code, F2 and F3 — 14 Oct 26) A holiday made while the input was OFF the programme
-     told no scheduler of it (it could earn nothing then). The load puts it back: the note counts it and the list opens —
-     headed "Public holiday" alone where the holiday has no name of its own (never the preset's word, "PH"), and with no
-     promise that what is left goes to the schedulers' bells: no bell carries a line for it. */
-  /* the same road as the test above, by its own controls: published, (a holiday made,) taken off, loaded back, the list drawn */
-  const loadedBack = async (iso: string, id: string, holiday: null | { name: string }, see: (tid: (t: string) => HTMLElement | null) => void) => {
-    const di = DAYS.findIndex((d: any) => d.dt === 'Jul ' + +iso.slice(8))
-    const press = (set: (b: HTMLElement) => void) => {
-      const b = document.createElement('button'); set(b); document.body.appendChild(b)
-      try { routeClick({ target: b, stopPropagation() {}, preventDefault() {} } as any) } finally { b.remove() }
-    }
-    const onProg = () => DAYS[di].ground.some((g: any) => String(g.src) === id)
-    expect(onProg(), 'the premise: on the programme').toBe(true)
-    setPage('editsched')
-    { const g = signOf(di); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump' }
-    setDayApproved(di, true)
+  const drawnFor = async (iso: string, holiday: null | { name: string }, see: (tid: (t: string) => HTMLElement | null) => void) => {
     if (holiday) expect(holidayAdd({ kind: 'ph', name: holiday.name, from: iso, to: iso }).ok).toBe(true)
-    pops.setOilList(null)
-    press(b => { b.dataset.acc = 'x'; b.dataset.accd = String(di); b.dataset.acck = id })
-    expect(onProg(), 'the premise: taken off since it was published').toBe(false)
-    SAID = []
-    const ver = String(dayCurVer(di))
-    for (let i = 0; i < 2 && !onProg(); i++) press(b => { b.dataset.restore = String(di); b.dataset.rver = ver })
-    expect(onProg(), 'the load put its row back').toBe(true)
-    expect(SAID.join(' | ')).toContain(' 1 input needs an OIL answer.')
+    openFor(iso, !holiday)
     ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
     const host = document.createElement('div'); document.body.appendChild(host)
     const root = createRoot(host)
@@ -342,12 +304,11 @@ describe('the holiday tells the schedulers — never silent (D780), one notice a
     } finally { await act(async () => { root.unmount() }) }
   }
   /* (the fresh read of the finished code, F2 — 14 Oct 26) a holiday with no name of its own is stored under the preset's
-     word; the list a load opens is headed "Public holiday" alone, as the holiday's own list and the bell's are */
-  it('(D818) a load on a holiday with NO name of its own: the list is headed "Public holiday" alone — never "Public holiday · PH"', async () => {
-    /* (on the Thursday: the published days of this file's world outlive a test, and Friday is the test above's) */
+     word; the list opened for it is headed "Public holiday" alone, as the holiday's own list and the bell's are */
+  it('a holiday with NO name of its own: the list is headed "Public holiday" alone — never "Public holiday · PH"', async () => {
     const id = file('Range brief', 'Training', ['bane'], { date: 'Jul 16' })
-    await loadedBack(THU, id, { name: '' }, tid => {
-      expect(pops.OILLIST, 'named by nothing').toEqual({ from: THU, to: THU, name: '', fresh: false, unit: 'u142', quiet: true })
+    await drawnFor(THU, { name: '' }, tid => {
+      expect(pops.OILLIST, 'named by nothing').toEqual({ from: THU, to: THU, name: '', fresh: false, unit: 'u142' })
       expect(tid('win-oilday')!.textContent).toContain('Public holiday')
       expect(tid('win-oilday')!.textContent).not.toContain('Public holiday ·')
       expect(tid(`odl-yes-${id}`)).toBeTruthy()
@@ -355,13 +316,13 @@ describe('the holiday tells the schedulers — never silent (D780), one notice a
   })
   /* (the read's F3) a scheduler's bell carries an OIL line only for a day that was MADE a holiday; a plain Saturday has
      none — so the list's foot does not promise that what is left goes to the schedulers' bells */
-  it('(D818) a load on a plain Saturday: the list says nothing of a holiday and promises no bell', async () => {
+  it('a plain Saturday: the list says nothing of a holiday and promises no bell', async () => {
     expect(commitInput(null, draftOf({ person: 'bane', type: 'Training', title: 'Saturday brief', date: 'Jul 18', yr: 2026, allday: false, s: 540, e: 600, remarks: '' }), ['bane'])).toBe(true)
     const id = String((INPUTS.find((x: any) => x.title === 'Saturday brief') as any).iid)
     expect(rec(id).oil, 'the premise: no answer').toBeUndefined()
-    await loadedBack(SAT, id, null, tid => {
-      expect(pops.OILLIST).toEqual({ from: SAT, to: SAT, name: '', fresh: false, plain: true, unit: 'u142', quiet: true })
-      expect(tid(`odl-yes-${id}`), 'the input it put back is on the list').toBeTruthy()
+    await drawnFor(SAT, null, tid => {
+      expect(pops.OILLIST).toEqual({ from: SAT, to: SAT, name: '', fresh: false, plain: true, unit: 'u142' })
+      expect(tid(`odl-yes-${id}`), 'the input is on the list').toBeTruthy()
       expect(tid('win-oilday')!.textContent).not.toContain('Public holiday')
       expect(tid('odl-left')!.textContent, 'nothing is promised').toBe('')
     })

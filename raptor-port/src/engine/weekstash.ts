@@ -24,8 +24,9 @@
 import { weekBundle, weekDatesAbs } from './weeks-data'
 import { CURWEEK } from './waves'
 import { dayIso } from './verid'
-import { INPUTS, inputCoversDate } from './inputs'
-import { viewOfWeek, standingRow } from './overlay'
+import { INPUTS, inputCoversDate, inputSpanIso, inputUnitOf, placeOf } from './inputs'
+import { DAYS } from './data'
+import { viewOfWeek, ownsRow, lineOn } from './overlay'
 import { dayCurVerIn, daySnapIn } from './publish'   // functions only both ways, so the import loop is safe
 import { UNIT } from './unitview'
 import { split, qualify } from '../storage/unitid'
@@ -207,7 +208,8 @@ export function stashDays(v:any){
 /* ONE REQUEST, ONE ROW — ACROSS WEEKS ([REQ-ORPHAN-ROW], 28 Sep 26; D175's rule, which acceptInput has always kept for
    the LOADED week only). A request can cover days in two weeks (Sun 19 – Mon 20 Jul); landed on Sunday, its row sits in
    week 1, and once week 2 was loaded its card offered Accept on Monday and made a SECOND row (Fable's G3, D175's
-   scenario round). The readers of "is this request's row somewhere else?" — acceptInput's guard, the card (html.ts accCtl), a load's leave-out (publish.ts rowsLeftOut) — ask it
+   scenario round). The readers of "is this request's row somewhere else?" — acceptInput's guard, the delete/edit refusal
+   (inputedit.tsx landedOnUnloadedWeek), the card (html.ts accCtl), a plan's leave-out (publish.ts rowsLeftOut) — ask it
    HERE, one body. READ-ONLY: it never writes a stash, and it never changes a request's filing (`acc` stays week-local —
    Astra 02: a filing read from another week would move a published day's pending count by navigation alone).
    The LOADED week's own entry is skipped, for its own squadron only: it is the stale copy written on the way out, never read back over DAYS (the
@@ -256,7 +258,22 @@ export function standingRowIn(v:any,id:any,inp?:any):{row:any,di:number}|'unread
   const want=String(id||''), cands=m.get(want);
   if(!cands)return null;
   const r=reqOf(want,inp);
-  for(const c of cands)if(standingRow(c.row,r,c.dt))return {row:c.row,di:c.di};
+  /* …AND WEARS ITS NUMBER (overlay.ts wearsNumber; D4882): a row that wears another is of a line that left that day, and the week's own working-out takes
+     it off (reconcileRequestRows). Asked here too, or this finder would hold a row "elsewhere" that no screen shows, and the input would land nowhere. */
+  for(const c of cands)if(ownsRow(c.row,r,c.dt))return {row:c.row,di:c.di};
+  return null;
+}
+/** WHERE AN INPUT'S LINE STANDS IN THE SAVED WEEKS OF SQUADRON `unit`, the week on screen left out (its saved days are the holder base's, state/holderbase.ts):
+ *  the day, yyyy-mm-dd, of the saved row that wears the number of `inp` on a day `inp` covers; null where no saved week has one. `inp` is the input as it is
+ *  asked about: its dates and its number may be those of before a change (state/sched-commit.ts keepCame). Only the weeks its dates reach are read. */
+export function lineSavedIn(unit:string,inp:any):string|null{
+  const id=String((inp&&inp.iid)||''), sp=inp?inputSpanIso(inp):null; if(!id||!sp)return null;
+  for(const k of stashUnitKeys(unit)){
+    if(unit===UNIT&&k===CURWEEK)continue;
+    if(dayIso(k,6)<sp[0]||dayIso(k,0)>sp[1])continue;
+    const hit=standingRowIn(qualify(unit,k),id,inp);
+    if(hit&&hit!=='unreadable')return dayIso(k,hit.di);
+  }
   return null;
 }
 /* every request's STANDING row in stashed week v — the first per request. null = stashed but unreadable. */
@@ -275,7 +292,7 @@ export function stashGroundBySrc(v:any):Map<string,{row:any,di:number}>|null{
    It asked the one in view's whatever week was worked out, so with 149 picked a 142 request's row on Monday was not found and
    a second one was worked out on its Saturday (find 40, as above). The week on screen is left out only for its own squadron:
    of any other squadron's week of those dates, the saved copy is the only one there is. */
-export function rowElsewhere(id:any,inp?:any,unit:string=UNIT):{week:string,di:number,iso:string,row:any}|'unreadable'|null{
+export function savedRowElsewhere(id:any,inp?:any,unit:string=UNIT):{week:string,di:number,iso:string,row:any}|'unreadable'|null{
   const want=String(id||''); if(!want)return null;
   let unread=false;
   for(const k of stashUnitKeys(unit)){
@@ -285,6 +302,17 @@ export function rowElsewhere(id:any,inp?:any,unit:string=UNIT):{week:string,di:n
     if(hit)return {week:k,di:hit.di,iso:dayIso(k,hit.di),row:hit.row};
   }
   return unread?'unreadable':null;
+}
+/* Accept, its card and a load must also respect a line nobody has saved yet (D175, D1751).
+   Without a saved row, a numbered arrival stands on its first day. Only the saved search
+   above is used while working out that day, or the line would keep itself out. */
+export function rowElsewhere(id:any,inp?:any,dt?:any):{iso:string}|'unreadable'|null{
+  const hit=savedRowElsewhere(id,inp);
+  if(hit||!inp?.came?.t||placeOf(inp)!=='g'||(inputUnitOf(inp)||UNIT)!==UNIT)return hit;
+  // Outside its dates a version can restore only a kept item, never take this arrival (D363).
+  if((dt!=null&&!inputCoversDate(inp,dt))||lineOn(DAYS as any[],String(id),inp))return null;
+  const iso=inputSpanIso(inp)?.[0];
+  return iso&&(iso<dayIso(String(CURWEEK),0)||iso>dayIso(String(CURWEEK),6))?{iso}:null;
 }
 /* "Sun 19 Jul" — a day named the way the day's list and the cards name it (UTC arithmetic, like dayIso) */
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];

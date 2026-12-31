@@ -336,6 +336,8 @@
    already solved this the same way: draw nothing outside the border box.
    z-index lifts the box over the next row's top border. */
 .sb-fresh{box-shadow:inset 0 0 0 2px #1E86FF;border-radius:6px;position:relative;z-index:4}
+/* (on Edit Schedule, D4884: over the thin edge an input's or a cancelled line wears there) */
+#eWeek :is(.pl-row,.ah-row).sb-fresh{box-shadow:inset 0 0 0 2px #1E86FF}
 .sb-fresh-out{animation:sbFreshOut .55s ease forwards}
 @keyframes sbFreshOut{to{box-shadow:inset 0 0 0 2px rgba(30,134,255,0)}}
 /* reduced-motion: no fade — the box simply holds, then is removed at 6s */

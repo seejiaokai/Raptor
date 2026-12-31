@@ -24,6 +24,7 @@ import { verSeq, dayIso, isValidVerId } from '../engine/verid'
 import { rosterOf } from '../engine/roster'
 import { UNIT } from '../engine/unitview'
 import { dayDrafts, curDraftId, dayFromPlan, isDraftVer, draftVerLabel } from '../engine/drafts'
+import { leftOutHTML } from './leftout'
 import { keyDay } from '../engine/keys'
 import { VCONF } from '../engine/rules'
 import { esc, escMsg, SBDAY, shownFocus, PFOCUS, DWOPEN, DPREV, AVSHUT, PIOPEN, VWORK, CURPAGE, lateShown, restArmed, unpubArmed, notePub, stSavedOn, displayedBundle, WARNOFF } from '../state/view'
@@ -36,7 +37,7 @@ import { chgDayHasLines } from './changesmodel'
 import { HOOKS } from '../engine/hooks'
 import { oilBarOf, oilItemOfKey, inputItemKey, oilSentinelSummary, oilFromWords } from './oilmode'
 import { oilReadPass } from '../engine/oilev'
-import { STORE_CFG, groundOrder, secOrder } from '../engine'
+import { STORE_CFG, drawnGround, ruleOrder, secOrder } from '../engine'
 import { glyphSvg, EYE_INNER, RESET_INNER, HIST_INNER } from './glyphs'
 import { weekLockReason } from '../engine/quarantine'
 import { CURWEEK } from '../engine/waves'
@@ -2208,6 +2209,7 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
          The sign-off block stays exactly as it was minus the two buttons: still
          edit-mode only, still excised wholesale by noSign (signoffHTML nests no
          <div>, so the lazy match runs to this wrapper's own close). */
+      +(ed&&!PV?leftOutHTML(di):'')
       +(ed?`<div class="signoff day-sign" data-signbar="${di}">${signoffHTML(di,false)}</div>`:'')
       +`<div class="day-body">`;
     /* warnings are live-model state — a snapshot is never validated */
@@ -2511,7 +2513,7 @@ function dayHTMLBody(di:any,ed:any,vsel?:any){
        `|| ed` for the same reason as Duties: the notes box must survive an
        empty section. */
     /* the rows it draws — an input filed for ALL / ALL AVAIL is drawn on the Common Programme instead (owner D955) */
-    const grdDrawn=groundOrder(d.ground||[],d.gman).filter(({row}:any)=>!onCommon(row));
+    const grdDrawn=drawnGround(d);
     /* …and where it draws none, its note may still be public (a note made public stands on View-only Sched — the job 2
        scenario designer's 2): the section stands for it */
     const grdNote=grdDrawn.length||ed?'':blkNoteHTML(di,d,ed,'gn','grndnotes');
@@ -2788,6 +2790,8 @@ export const unavMarkAtt=(di:any,inp:any)=>unavPendAtt(di,inp)||inpAlAttr(di,inp
    said so. One line under the heading, in the removed-input note's own small style, ONLY on a day where an input stands
    on the Ground Programme and only where it can be done (Edit Schedule's week, the Scheduler Board) — one wording for both. */
 export const GP_TAKEOFF_NOTE='To take an input off, press Reject on it in Personal Inputs below.';
+/* THE TIMES ARE OUT OF ORDER (owner, D4880): a new time moves no line, so the list can stand out of time order till somebody drags or sorts it. Beside the
+   heading on the two screens a scheduler edits on (the order itself is put right on the Scheduler Board); it stops nothing, and counts nowhere. */
 /* ==== AN INPUT FILED FOR ALL / ALL AVAIL STANDS ON THE COMMON PROGRAMME (owner D954, D955, D957 — 17 Oct 26) ====
    One rule: a row that came from an input (`src`) and holds ALL or ALL AVAIL among its people is DRAWN on the day's
    Common Programme, among its own rows by start time; without them it is drawn on the Ground Programme, as every input's
@@ -2803,7 +2807,7 @@ export { onCommon } from '../engine/grouprows'   // the rule itself lives in the
 export function commonOrder(ah:any[],grd:any[]):Array<{k:'a'|'g',x:any,ri:number}>{
   const mins=(v:any)=>{const m=parseHM(String(v??'').trim()); return m==null?null:m;};
   const reqs=(grd||[]).map((x:any,ri:number)=>({k:'g' as const,x,ri})).filter((e:any)=>onCommon(e.x))
-    .sort((a:any,b:any)=>{const ma=mins(a.x.str), mb=mins(b.x.str); return ma==null?(mb==null?a.ri-b.ri:1):mb==null?-1:ma-mb||a.ri-b.ri;});
+    .sort((a:any,b:any)=>ruleOrder(a.x,b.x)||a.ri-b.ri);   /* of one start as filed: their stored places turn with a drag of the Ground Programme (D4880) */
   const out:Array<{k:'a'|'g',x:any,ri:number}>=[];
   let q=0;
   (ah||[]).forEach((x:any,ri:number)=>{

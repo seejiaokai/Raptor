@@ -767,7 +767,7 @@ export interface PassOpts {
   given?: ReadonlyMap<string, ReadonlySet<string>>
 }
 /* ANSWERS NOBODY IS TOLD OF (his D781, D818, D865; D4762 tells of every other): those given in the OIL list that opened BY ITSELF, as a
-   day was made a holiday or a published version was loaded back. Noted by that list's save (ui/oilday.ts saveOilDay)
+   day was made a holiday. Noted by that list's save (ui/oilday.ts saveOilDay)
    inside its command and read by that command's pass, keyed by the command as the replaced bids below are. */
 const QUIET_OIL = new WeakMap<object, Set<string>>()
 export function noteQuietOil(cmd: object | null, iid: string): void {

@@ -622,7 +622,7 @@ describe('text edits carry amendment marks (area/atime commit + AL colouring)', 
    line and a programme row, and the no-edit gate) is covered in `ui/rowdrag.test.tsx`,
    and `applyMove`'s ground time-sort translation — the thing the old ▲ ground test
    pinned — is covered in `engine/audit-d-applymove.test.ts`. The live integration
-   (real board grip → drag → reorder, gman set) is exercised by the Playwright pass. */
+   (real board grip → drag → reorder) is exercised by the Playwright pass. */
 
 describe('the Auto sort buttons put a section back in order', () => {
   /* capture toasts without repainting anything, same idiom as drag.test.tsx */
@@ -658,31 +658,22 @@ describe('the Auto sort buttons put a section back in order', () => {
     expect(DAYS[0].dutywaves[0].rows.map((r: any) => r.role)).toEqual(['SDO', 'OPS-O'])
   })
 
-  it('sorts Ground by start time and clears gman, so the day resumes sorting itself', () => {
+  it('sorts Ground by start time', () => {
     DAYS[0].ground = [{ prog: 'LATER', str: '1500' }, { prog: 'EARLIER', str: '0800' }]
-    DAYS[0].gman = true
     act(() => notify())
     mountBoard(0)
     clickAttr('[data-sortsec="g.0"]')
     expect(handGround(0)).toEqual(['EARLIER', 'LATER'])
-    expect(DAYS[0].gman).toBeFalsy()
   })
 
-  /* review round 1: gman set, but the rows it was frozen into already read
-     in time order — sortGround reports true (the day DID un-freeze) and
-     the UI must say so, not the generic "Already in order" a pure identity
-     check would otherwise show for a click that changed nothing visible. */
-  it('tells the truth when Ground was manually frozen but already read in time order: something changed, and it says so', () => {
+  it('Ground in time order already: "Already in order", as any other list (D4880)', () => {
     DAYS[0].ground = [{ prog: 'EARLIER', str: '0800' }, { prog: 'LATER', str: '1500' }]
-    DAYS[0].gman = true
     act(() => notify())
     mountBoard(0)
     toasts = []
     clickAttr('[data-sortsec="g.0"]')
     expect(handGround(0)).toEqual(['EARLIER', 'LATER'])
-    expect(DAYS[0].gman).toBeFalsy()
-    expect(toasts).not.toContain('Already in order')
-    expect(toasts).toContain('Ground programme back to time order')
+    expect(toasts).toContain('Already in order')
   })
 
   it('sorts a flying wave by take-off time, without touching the jets inside a formation', () => {
@@ -741,7 +732,6 @@ describe('Sort all — every section, one confirm, one undo step (owner, 8 Aug 2
       ],
     }
     DAYS[di].ground = [{ prog: 'LATER', str: '1500', end: '' }, { prog: 'EARLIER', str: '0800', end: '' }]
-    DAYS[di].gman = false
   }
   /* the same day, already in each section's own order — a single row per
      collection makes "already sorted" unambiguous rather than relying on
@@ -757,7 +747,6 @@ describe('Sort all — every section, one confirm, one undo step (owner, 8 Aug 2
     DAYS[di].dutywaves = [{ label: '1st wave', rows: [{ role: 'SDO', id: 'x', str: '0700', end: '1300' }] }]
     DAYS[di].sims = { oft: [{ label: 'ONE', str: '0800', end: '0930', p: 'b' }] }
     DAYS[di].ground = [{ prog: 'ONE', str: '0800', end: '' }]
-    DAYS[di].gman = false
   }
   const runSortAll = (di: number) => {
     mountBoard(di)

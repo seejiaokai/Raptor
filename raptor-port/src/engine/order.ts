@@ -1,36 +1,58 @@
 import { parseHM } from './time'
+import { onCommon } from './grouprows'
+import { madeAt } from './newid'
 import { store } from './hooks'
 /* duty display order: SDO, then SXO, then OPS-O, then anything else. Moved
    out of ui/html.ts alongside groundOrder (8 Aug 26) — engine/reorder.ts's
    sortDutyBlock needs this table to sort a duty block itself, and the
    engine must not import from ui/. */
 export const DUTY_ORDER:any={'SDO':0,'SXO':1,'OPS-O':2,'OPS O':2,'RUNNER':3,'LOGCELL':4,'LOG CELL':4};
-/* Render-time ordering for the day's Ground Programme. It lived in ui/html.ts
-   until the board learned to reorder rows (8 Aug 26): engine/reorder.ts has to
-   freeze the order a scheduler can SEE before it moves anything within it, and
-   the engine must not import from ui/. Pure — parseHM and nothing else.
-   `man`: this day's list has been reordered by hand, so the time sort stands
-   down and the model order IS the order (owner, 8 Aug 26).
+/* THE GROUND PROGRAMME STANDS AS IT IS STORED (owner, D4880, 31 Dec 26: only a drag, Auto sort or Sort all moves a line). Until then it was
+   drawn by start time on every draw, so a line jumped away as its time was typed, a drag had to freeze the list, and what stood where had to
+   be worked out again wherever it was asked. Now the stored list is the order shown, as in every other list of the board. Nothing sorts at
+   drawing, and nothing remembers a drag. A new time moves no line, whoever gives it: a typed item's, or an input's from its window, the calendar or
+   a phone. An input that comes to the day goes to its time once (engine/overlay.ts placeRequestRow, placeRows). */
+/** the Ground Programme's rows as drawn, each with its place in the stored list (its address, g:di.ri): less an input's row that stands on the
+ *  Common Programme (owner D955) */
+export const drawnGround=(d:any):Array<{row:any,ri:number}>=>((d&&d.ground)||[]).map((row:any,ri:number)=>({row,ri})).filter((x:any)=>!onCommon(x.row));
+/** are its times out of order: a line that starts before a timed line above it. A line with no time is not asked: it says nothing of the times */
+export function timesAstray(d:any):boolean{
+  const t=drawnGround(d).map(x=>startOf(x.row)).filter(Number.isFinite);
+  return t.some((v,i)=>i>0&&v<t[i-1]!);
+}
+/* THE RULE AUTO SORT AND AN ARRIVING INPUT GO BY (D4880), asked nowhere at drawing: by start, none last; at one start the typed items as typed,
+   then the inputs as filed. An id begins with the moment it was made (newid.ts), and no edit, sort or drag alters it, so "as typed" and "as
+   filed" are read off the row: its stored place cannot say it, for a line typed first and sorted under another would be the later one from then
+   on. 0 for two whose ids do not say (the seeds'): the caller keeps them as they stand. */
+export const startOf=(r:any):number=>parseHM(r&&r.str)??Infinity;
+export function ruleOrder(a:any,b:any):number{
+  const s=startOf(a), t=startOf(b); if(s!==t)return s<t?-1:1;
+  if(!a.src!==!b.src)return a.src?1:-1;
+  const x=madeAt(a.src||a.rid), y=madeAt(b.src||b.rid); return x===y?0:x<y?-1:1;
+}
+/** where an arriving row goes in the stored list: the gap where the fewest rows stand against the rule to it, of gaps as good the lowest. In a
+ *  list in order that is its own place; in one out of time order, where it breaks the order least. One drawn on the Common Programme: the foot */
+export function ruledPlace(list:any[],row:any):number{
+  if(onCommon(row))return list.length;
+  const drawn=drawnGround({ground:list}); let best=list.length, least=Infinity;
+  for(let n=0;n<=drawn.length;n++){
+    const against=drawn.filter((x,j)=>j<n?ruleOrder(row,x.row)<0:ruleOrder(x.row,row)<0).length;
+    if(against<=least){least=against; best=n<drawn.length?drawn[n]!.ri:list.length;}
+  }
+  return best;
+}
 
-   Ground Programme reads in start-time order (owner, Aug 26) — but ONLY at
-   render. ri is the row's slot key (g:di.ri / gr:di.ri) and pending marks, AL
-   colouring and published amendments all address through it, so the MODEL
-   array is never reordered; each entry keeps its original index for key
-   building. parseHM reads both the seed's '1020' and accept's '10:20' forms.
-   Time-less rows (all-day accepts, fresh "+ Item" blanks) sink to the bottom —
-   which is also where the model appends them, so a new row never jumps away
-   from under the scheduler typing into it. Ties keep model order; the
-   explicit fallback matters because Infinity-Infinity is NaN, which sort
-   treats as "equal" inconsistently. */
-export function groundOrder(grd:any[],man?:any){
-  const rows=grd||[];
-  const ix=rows.map((row:any,ri:number)=>({row,ri}));
-  if(man)return ix;
-  return ix.sort((a:any,b:any)=>{
-    const ta=parseHM(a.row.str), tb=parseHM(b.row.str)
-    if(ta==null||tb==null)return ta==null&&tb==null?a.ri-b.ri:(ta==null?1:-1)
-    return (ta-tb)||(a.ri-b.ri)
-  })
+/** a line's name: a typed item's own id; an input's row by its input and the number of the arrival that put it there (schema.ts Came), so one that
+ *  left and came back is another line */
+export const nameOf=(x:any):string=>x&&x.src?`${x.src}@${x.arr||''}`:String((x&&x.rid)||'');
+/** where a line goes by the names that stood over and under it as it came, the nearest first on either side: NEXT TO ITS NEIGHBOUR, under the
+ *  nearest line that stood over it and is here, else over the nearest that stood under it; null where none of them is here. (By the nearest
+ *  neighbour, never by the first of them the list happens to hold: in a list dragged since it is still put beside the line it stood by.) */
+export function placeBack(list:any[],was:{over:string[],under:string[]}):number|null{
+  const at=(name:string):number=>list.findIndex((x:any)=>!!x&&!onCommon(x)&&nameOf(x)===name);
+  for(let n=was.over.length-1;n>=0;n--){const i=at(was.over[n]!); if(i>=0)return i+1;}
+  for(const name of was.under){const i=at(name); if(i>=0)return i;}
+  return null;
 }
 
 /* ===== the SCHEDULE SECTION ORDER (owner, 29 Aug 26) ==========================
@@ -46,7 +68,7 @@ export function groundOrder(grd:any[],man?:any){
    after. That orthogonality is the whole reason the owner's "don't corrupt the
    rules" requirement is met — keep secOrder out of the key grammar and out of
    SCHED.*. It rides undo and week navigation for free because history.ts:histSnap
-   and weekstash both serialise DAYS wholesale (the d.gman precedent, reorder.ts).
+   and weekstash both serialise DAYS wholesale .
    Its one write path is state/store.ts:moveSection (histPush + notify, no
    markEdit). Persistence of a chosen order is via the DAY TEMPLATE
    (engine/daytpl.ts), not localStorage of the live day — session-only like the

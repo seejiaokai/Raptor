@@ -98,10 +98,15 @@ function requestAddMarks(di: number): void {
   }
 }
 
+/** a published day's marks, made again from what it differs by from the version that went out */
+export function remarkDay(di: number): void { if (dayApproved(di)) { rebaseDayPending(di); requestAddMarks(di) } }
+
 /** the base is for THIS loaded week (a load or a boot set it) */
 export function baseActive(): boolean { return !!BASE && BASE_WEEK === String(CURWEEK) }
+/** Only read this day. An input writer needs to know whether its row is already on the saved sheet. */
+export function baseGroundDay(di: number) { return baseActive() ? BASE![di]?.d : undefined }
 /** every row name the saved week holds, a day left out by `skip` — the names the after-command pass's working-out names a
- *  landed row past (overlay.ts viewOfWeek's `taken`), for → Ground and the load's count ([LW-LOAD-RELAND-RID], the code
+ *  landed row past (overlay.ts viewOfWeek's `taken`), for → Ground ([LW-LOAD-RELAND-RID], the code
  *  read's F1). Empty while no week's base is set. */
 export function baseRowIds(skip?: number): Set<string> {
   const out = new Set<string>()
@@ -132,15 +137,27 @@ export function baseSnapshot(): { d: any[]; marks: { c: any; p: any; ad: any } }
   return { d: BASE!.map(b => b.d), marks }
 }
 
+/* THE SAVED DAY AN UNDO GIVES BACK (D4882, "an Undo puts the list back as it was"). A meeting is deleted on the Inputs page: its row goes from the
+   screen, and the saved day still holds it, where it was dragged. The day is then changed, and so saved without it. Both are undone: the first
+   Undo puts back the day as it was on the SCREEN, without the row, and taken for the saved day it would lose the row's place before the second
+   Undo brings its input back. So where a command takes up a day whose saved copy was another, that copy is kept under the command, and is the
+   saved day again once the command is undone, IF IT PROVES ITSELF: worked out with the inputs as they now are it must give the very day the Undo
+   put back. Otherwise nothing is different. In memory, as Undo itself is. */
+const KEPT = new Map<number, { week: string; days: Map<number, Base> }>()
+const KEPT_MOST = 200
+const weekNow = () => `${UNIT}|${String(CURWEEK)}`
+const inOrder = (_k: string, v: any) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v)
+const reads = (d: any) => JSON.stringify(d, inOrder)
+
 /** THE PASS — work the week on screen out from its base. `absorb`: the days a command's rows name (the after-command pass);
  *  `live`: said to the person (a command) or not (a load). Returns whether anything on screen changed. */
-export function rederive(opts: { absorb?: Iterable<number>; live?: boolean } = {}): boolean {
+export function rederive(opts: { absorb?: Iterable<number>; live?: boolean; step?: number; undoes?: number } = {}): boolean {
   if (!baseActive()) return false
   /* a read-only (byte-preserved) week is shown as it is saved — nothing worked out on it (as (d), store.ts applyWeekModel) */
   if (isPreservedWeek(String(CURWEEK)) || protectedWeek()) { LAST = DAYS.map((_d: any, di: number) => sigOf(di)); return false }
   const base = BASE!
   const want = new Set<number>(opts.absorb || [])
-  const absorbed = new Set<number>()
+  const absorbed = new Set<number>(), before = base.slice(), wasShown = LAST.slice()
   for (let di = 0; di < DAYS.length; di++) {
     if (!base[di] || want.has(di) || LAST[di] == null || sigOf(di) !== LAST[di]) {
       base[di] = { d: clone(DAYS[di]), m: marksOf(di) }
@@ -155,16 +172,22 @@ export function rederive(opts: { absorb?: Iterable<number>; live?: boolean } = {
   /* the view, over a copy of the base; the book it strips a deleted man from (his sign-off, his seat in a parked plan) is
      the live one — a change there is a change on screen too (Fable's final read F2) */
   const bookWas = JSON.stringify([SCHED.sign, SCHED.signBind, SCHED.drafts])
-  const days = base.map(b => clone(b.d))
-  const info = viewOfWeek(String(CURWEEK), days, {
+  const seen = {
     loaded: true,
     issued: (di: number) => {
       if (!dayApproved(di)) return null
       const ver = dayCurVer(di)
       return (ver != null ? daySnapOf(di, ver) : null) || {}
     },
-    book: { sign: SCHED.sign, signBind: SCHED.signBind, drafts: SCHED.drafts },
-  })
+  }
+  const kept = opts.undoes == null ? undefined : KEPT.get(opts.undoes)
+  if (kept && kept.week === weekNow()) {
+    const trial = base.map((b, di) => clone((kept.days.get(di) || b).d))
+    viewOfWeek(String(CURWEEK), trial, seen)
+    for (const [di, b] of kept.days) if (absorbed.has(di) && reads(trial[di]) === reads(DAYS[di])) { base[di] = clone(b); absorbed.delete(di) }
+  }
+  const days = base.map(b => clone(b.d))
+  const info = viewOfWeek(String(CURWEEK), days, { ...seen, book: { sign: SCHED.sign, signBind: SCHED.signBind, drafts: SCHED.drafts } })
   /* install it — only where the view differs, and IN PLACE: the day object keeps its identity (a caller holding
      `DAYS[di]` across a command writes to the day on screen, not to a copy no one reads); its fields are the view's. The
      screen before the pass is kept, shallow, for the messages below. */
@@ -194,7 +217,7 @@ export function rederive(opts: { absorb?: Iterable<number>; live?: boolean } = {
   for (let di = 0; di < DAYS.length; di++) {
     const before = JSON.stringify(marksOf(di))
     if (!info[di].reqChanged) setMarks(di, base[di].m)
-    else if (dayApproved(di)) { rebaseDayPending(di); requestAddMarks(di) }
+    else if (dayApproved(di)) remarkDay(di)
     else {
       const m = clone(base[di].m) as Marks
       for (const [f] of MARKS) for (const k of Object.keys(m[f])) if (posKey(k, DAYS) == null) delete m[f][k]
@@ -214,6 +237,11 @@ export function rederive(opts: { absorb?: Iterable<number>; live?: boolean } = {
     else if (!on && r.acc) { delete r.acc; changed = true }
   }
   /* the days this command's rows name: their base is now what the row writer will store — the view */
+  if (opts.step != null) {
+    const held = [...absorbed].filter(di => before[di] && wasShown[di] && !wasShown[di]!.startsWith('{"d":' + JSON.stringify(before[di]!.d) + ',"m":'))
+    if (held.length) KEPT.set(opts.step, { week: weekNow(), days: new Map(held.map(di => [di, before[di]!])) })
+    if (KEPT.size > KEPT_MOST) KEPT.delete(KEPT.keys().next().value!)
+  }
   for (const di of absorbed) base[di] = { d: clone(DAYS[di]), m: marksOf(di) }
   LAST = DAYS.map((_d: any, di: number) => sigOf(di))
   /* said once, when it happens (never at a load, and never again at the next pass): a row taken away because its request

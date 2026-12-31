@@ -24,7 +24,7 @@ import { UNIT, BOOT_UNIT, setUnitInView, inView } from '../engine/unitview'
 import { isUnitId } from '../storage/unitid'
 import { insightsLoad } from '../engine/insights-config'
 import { registerMissionRoles } from './mission-roles'
-import { mintInpIds, INPUTS, inputsOnFirstDay, inputsOnDay, inputAtIso, DATES, baseYear, dateIx, inputCoversDate, inpId, shapeProblem, tillSettle } from '../engine/inputs'
+import { mintInpIds, INPUTS, inputsOnFirstDay, inputsOnDay, inputAtIso, DATES, baseYear, inputCoversDate, shapeProblem, tillSettle } from '../engine/inputs'
 import { DAYS } from '../engine/data'
 import { PEOPLE } from '../engine/people'
 import { ensureRowIds, backfillSnapshotIds, migrateBookKeys, migrateLegacyIds } from '../engine/rowids'
@@ -66,7 +66,7 @@ import type { CommitEnvelope } from '../command/types'
 import { cmdAuthorize, ownershipViolation, elogUnitAllowed, elogWriteProblem, elogLetIn, elogOwnUnit } from './perms'
 import type { EnlistableStore, RecordEntry, CommitResult } from '../command'
 import { snapshotStash, restoreStash, stashEntries, writeStashRecords } from '../engine/weekstash'
-import { registerSchedCommandLayer, commitSchedVoid, commitSchedValue, commitInputs, commitInputsProjection, commitInputsWith, SCHED_TYPES, resyncSchedBaseline } from './sched-commit'
+import { registerSchedCommandLayer, commitSchedVoid, commitSchedValue, commitInputs, commitInputsProjection, commitInputsWith, SCHED_TYPES, resyncSchedBaseline, seedGroundPlaces } from './sched-commit'
 import { resyncPeopleBaseline, mintPeopleOrd, reloadUnitSettings, setElogWriteGuard } from './people-settings-commit'
 import { registerPeopleSettingsCommandLayer } from './people-settings-wire'
 import { mintOrd } from '../command/ord'
@@ -1909,6 +1909,9 @@ export function initStore(policy: { seedDemo: boolean } = { seedDemo: true }) {
      boot (a modern book is already rid-keyed, and re-running would let a
      leftover positional-fallback key re-bind to a later row). */
   if (wasLegacy) migrateBookKeys(SCHED, DAYS)
+  /* the demo's own filings get the numbers of their arrivals (D4882) before the week is worked out, so that its rows wear them; once only: a week worked
+     out again from the screen would take its landed rows for saved ones */
+  if (!isHydrated() && policy.seedDemo) seedGroundPlaces()
   /* the week as stored (or the seed) becomes the holder base, and is worked out — the seed week's requests land here, a
      deleted man goes (phase 6 (c), (d)) */
   workOutLoadedWeek()

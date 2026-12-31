@@ -67,7 +67,7 @@ describe('ⓘ info-only — the engine seams', () => {
   it('marks nobody engaged in the palette (dayEngaged)', () => {
     expect(dayEngaged(DAYS[0]).has('dj')).toBe(true)
     DAYS[0].ground[0].info = true
-    DAYS[0].ground[4].info = true   // dj's second ground row, TRAINING CMD VISIT
+    DAYS[0].ground[5].info = true   // dj's second ground row, TRAINING CMD VISIT
     expect(dayEngaged(DAYS[0]).has('dj')).toBe(false)
   })
 

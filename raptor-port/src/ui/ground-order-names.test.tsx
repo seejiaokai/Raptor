@@ -1,0 +1,41 @@
+// @vitest-environment jsdom
+/* WHOSE AN "ORDER CHANGED" IS, ONCE AN INPUT THAT COMES AGAIN GOES TO ITS TIME (D4882, D4780, D4781, D4785; engine/waiting.ts). An input that comes
+   on is its bringer's act on the order of every pair it is in; a drag, a sort, or the pick that brought in a plan on which the lines already stood so
+   are their makers'. One that comes back to the place it went out in turns nothing. By the app's own controls. */
+import { beforeEach, describe, expect, it } from 'vitest'
+import { useMsqWorld } from '../test-support/msq-world'
+import { accept, as, file, FRI, friday, moveTo, plainDay, plan, plans, publish, said, settle, two, type, useFriday } from '../test-support/waiting-doors'
+import { arrow, press } from '../test-support/waiting-kit'
+import { DAYTPL_CFG } from '../engine/daytpl'
+import { drawnGround } from '../engine/order'
+import { dayApproved, dayShownPendCount } from '../engine/publish'
+
+useMsqWorld(); useFriday()
+const rows = () => drawnGround(friday()).map(x => x.row.prog).join(' ')
+const at = (p: string) => friday().ground.findIndex((g: any) => g.prog === p)
+const count = () => (dayApproved(FRI) ? dayShownPendCount(FRI) : 0)
+const order = () => said().filter(l => /order changed/i.test(`${l.where} ${l.what}`)).map(l => l.who).join()
+const drag = async (p: string, q: string) => { arrow(`mv:g.${FRI}.${at(p)}`, `mv:g.${FRI}.${at(q)}`); await settle() }
+const line = async (p: string, t = '09:00') => { press({ gradd: String(FRI) }); await settle(); const i = friday().ground.length - 1; await type(`gr:${FRI}.${i}.prog`, p); if (t) await type(`gr:${FRI}.${i}.str`, t); await type(`gr:${FRI}.${i}.end`, '16:00') }
+let clock = 0
+const by = (who: 'saber' | 'hunter') => { clock += 5; as(who, 8 + Math.floor(clock / 60), clock % 60) }
+beforeEach(() => { plainDay(); friday().ground = []; clock = 0; as('saber', 7); DAYTPL_CFG.splice(0) })
+
+describe('"Order changed" is whoever turned two lines, an input put on again among them', () => {
+  const four = async () => { await line('STORES'); await file(['pike']); await line('BRIEF', '10:00'); await line('BUS', '11:00'); expect(rows()).toBe('STORES REVIEW BRIEF BUS'); await publish() }
+  it.each([
+    ['rejects and accepts it', () => accept('x'), () => accept('g')],
+    ['moves it to another day and back', () => moveTo(FRI - 1), () => moveTo(FRI)],
+  ] as [string, () => Promise<unknown>, () => Promise<unknown>][])('Hunter %s, Saber drags BUS to the top meanwhile: Saber for the lines that stood, Hunter for the one he put under BUS; BUS dragged back, nobody', async (_n, off, on) => {
+    await four(); by('hunter'); await off(); by('saber'); await drag('BUS', 'STORES'); by('hunter'); await on()
+    expect([rows(), count(), order()]).toEqual(['BUS STORES REVIEW BRIEF', 1, 'Saber, Hunter'])
+    by('saber'); await drag('BUS', 'BRIEF'); expect([rows(), count(), order()]).toEqual(['STORES REVIEW BRIEF BUS', 0, ''])
+  })
+  it('5. a turn that stood on Plan B as the day went out, a meeting among the two, rejected and accepted on A since: at its time on B too, no order for anybody', async () => {
+    await line('STORES'); await file(['pike']); expect(rows()).toBe('STORES REVIEW'); const { a, b } = await two(); await drag('REVIEW', 'STORES'); expect(rows()).toBe('REVIEW STORES')
+    await plan(a); expect(rows()).toBe('STORES REVIEW'); await publish()
+    by('saber'); await accept('x'); await accept('g'); expect([rows(), count(), order()]).toEqual(['STORES REVIEW', 0, ''])
+    by('hunter'); await plan(b); expect([rows(), count(), order()]).toEqual(['STORES REVIEW', 0, ''])
+    expect(plans()).toContain(a)
+  })
+})

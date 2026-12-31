@@ -59,7 +59,7 @@ function plain() {
   roster.bane.sxo = false; roster.bane.quals.sxo = false
   for (const [di, d] of (DAYS as any[]).entries()) {
     Object.assign(d, { waves: [], dutywaves: [], ground: [], allhands: [], sims: { amt: [], oft: [] }, notes: [], simnotes: '', prognotes: '', dutynotes: '', grndnotes: '' })
-    for (const k of ['npub', 'gman', 'oild', 'oilev']) delete d[k]
+    for (const k of ['npub', 'gwas', 'oild', 'oilev']) delete d[k]
     if (di < WED || di > FRI) continue
     const id = (s: string) => s + di
     d.waves.push({ rid: id('w'), label: 'WAVE 1', night: false, intimes: [], traffic: [], formations: [line(id('f1'), 'VL', 'BFM', '09:00', [jet(id('j1'), 'bane')]), line(id('f2'), 'RU', '', '10:00', [jet(id('j2'), 'pike')]),

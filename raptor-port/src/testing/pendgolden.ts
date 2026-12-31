@@ -25,7 +25,9 @@ export function issued(): { al: any, retired: any } {
   const al = JSON.parse(JSON.stringify((SCHED.als as any[])[0]))
   unpublishDay(WED)
   // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- the record as it is saved: a structuredClone would keep a key left undefined, which a saved one does not have
-  return { al, retired: JSON.parse(JSON.stringify(Object.values(SCHED.retired as any)[0])) }
+  /* (an input's row carries the number of its arrival, a fresh id at every run: engine/schema.ts GroundRow.arr, D4882) */
+  const sansArr = (x: any) => JSON.parse(JSON.stringify(x, (k, v) => (k === 'arr' ? undefined : v)))
+  return { al: sansArr(al), retired: sansArr(Object.values(SCHED.retired as any)[0]) }
 }
 export function goldenCase(name: string) {
   runCase(name)

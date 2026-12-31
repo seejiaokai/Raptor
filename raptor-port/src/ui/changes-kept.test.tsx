@@ -320,7 +320,6 @@ const board = async () => {
   d().sims = { amt: [], oft: [{ label: 'EP-9', str: '14:00', end: '15:00' }, { label: 'EP-6', str: '09:00', end: '10:00' }] }
   d().allhands = [{ prog: 'SODB', str: '10:00', end: '11:00', who: '' }, { prog: 'MET', str: '08:00', end: '08:30', who: '' }]
   d().ground = [{ prog: 'PLANNING', str: '11:00', end: '12:00', who: '' }, { prog: 'ACADEMICS', str: '09:00', end: '10:00', who: '' }]
-  d().gman = true                                 // his own order, as a drag leaves it
   ensureRowIds(DAYS); afterSchedMutate(); await settle(); as('hunter')
 }
 
@@ -352,10 +351,8 @@ describe('one section\'s Auto sort writes one line, "‹list› · Auto sorted" 
     expect(d().waves[0].intimes).toEqual(['VL IN TIME 07:00', 'RU IN TIME 09:00'])
     expect(ELOG.rows.at(-1)!.lbl).toBe('AM · Auto sorted')
   })
-  it('the Ground Programme with no row moved on screen writes none: back to time order with the rows already in it, or stored out of an order it was drawn in', async () => {
+  it('the Ground Programme in order already writes none (D4880)', async () => {
     await board(); const n = ELOG.rows.length
-    d().ground.reverse(); press({ sortsec: `g.${FRI}` }); await settle()
-    expect(d().gman).toBe(false); expect(ELOG.rows).toHaveLength(n)
     d().ground.reverse(); press({ sortsec: `g.${FRI}` }); await settle()
     expect(d().ground.map((r: any) => r.prog)).toEqual(['ACADEMICS', 'PLANNING']); expect(ELOG.rows).toHaveLength(n)
   })

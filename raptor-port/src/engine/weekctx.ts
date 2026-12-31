@@ -292,6 +292,9 @@ export function datedRestSeed(curWeek:any,index:number){
    against. Bounded to Monday — one lookahead day, like the crew-rest trace. */
 /* next week's Monday as the world reads it — whose own "Max days worked in a row" decides a run breaking there (D2005) */
 export function nextMondayDay(curWeek:any){ return bundle(shiftWeekKey(curWeek,1)).days[0]; }
+/** a week that is not on screen, its days as they are worked out now: as saved, else as never saved (state/sched-commit.ts keepCame: where an input that
+ *  comes to one of them goes) */
+export function workedDays(v:any):any[]{ return bundle(v).days||[]; }
 export function nextMondayWorked(curWeek:any){
   const nextKey=shiftWeekKey(curWeek,1), nextBundle=bundle(nextKey), sc=stashSched(nextKey);
   return workedSet(nextBundle.days[0],0,!!((sc&&sc.dayOK)||{})[0]);

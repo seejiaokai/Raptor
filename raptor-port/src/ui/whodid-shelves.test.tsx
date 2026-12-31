@@ -66,12 +66,14 @@ describe('the meeting itself', () => {
   })
   /* row 27: moved off the day and back with a plan picked between, it stays off a day that went out with it; an amendment then goes out without it, and the
      app puts it on by itself ([APP-PUTS-MEETING-ON]) */
-  it('put on by the app as an amendment goes out: nobody did it, so no name, whoever picks a plan next; re-timed since, theirs who did that', async () => {
+  /* (TURNED ROUND, 31 Dec 26: a meeting that comes back to a day it stood on is back in its own place at once (the reading of D4880; D98), with a plan
+     picked between too. So it never stays off the day that went out with it, no amendment goes out without it, and the app has nothing to put on by
+     itself. Before, this read: an amendment goes out, then "not on the programme → on the programme" with no name.) */
+  it('moved off the day and back with a plan picked between: back at once, nothing waits, whoever picks a plan next; re-timed since, theirs who did that', async () => {
     const { a, b } = await out()
-    as('hunter', 8); await moveTo(3); await plan(a); as('saber', 9); await moveTo(FRI); as('hunter', 10); expect(await amend()).toBe(true)
-    expect(said()).toMatchObject([{ what: 'not on the programme → on the programme', who: '', when: '' }])
-    as('hunter', 11); await plan(b); expect(who(/on the programme$/)).toEqual([''])
-    as('saber', 12); await save({ sTime: '09:20' }); expect(who(/on the programme.*Start/)).toEqual(['Saber'])
+    as('hunter', 8); await moveTo(3); await plan(a); as('saber', 9); await moveTo(FRI); expect(said()).toEqual([])
+    as('hunter', 11); await plan(b); expect(said()).toEqual([]); await plan(a); expect(said()).toEqual([])
+    as('saber', 12); await save({ sTime: '09:20' }); expect(who(/Start/)).toEqual(['Saber'])
   })
   it('re-timed on one plan, and a version loaded that has it as it was: who re-timed it', async () => {
     await out(); const v0 = version()

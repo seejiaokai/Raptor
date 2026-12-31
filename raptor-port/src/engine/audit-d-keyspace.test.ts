@@ -14,7 +14,7 @@ import { SCHED, markStructuralAdd, structuralAddExists, markDeletion, deletionWa
 import { shiftKeys } from './keys'
 import { applyMove, sortDay, sortWaves, sortDutyBlocks, sortGround, moveGroundRow, popReorderedDay } from './reorder'
 import { dayKeys } from './restore'
-import { groundOrder } from './order'
+import { drawnGround } from './order'
 import { makeStandalone, waveDutyBlock, saDutyIx } from './waves'
 import { ridKey, posKey, ensureRowIds } from './rowids'
 
@@ -80,7 +80,6 @@ function scrambleDay0() {
     { prog: 'G-NONE', str: '', end: '', rmks: 'gm2', who: 'gw2', more: [] },
     { prog: 'G-EARLY', str: '0600', end: '0700', rmks: 'gm3', who: 'gw3', more: [] },
   ]
-  d.gman = false
   d.allhands = [
     { prog: 'A-LATE', sub: 'as1', str: '1000', end: '1100', who: ['n1', 'n2'] },
     { prog: 'A-MID', sub: 'as2', str: '0900', end: '0930', who: 'n3' },
@@ -289,49 +288,37 @@ describe('labels are NOT renumbered (scenario 9 — documented-deliberate, HANDO
   })
 })
 
-describe('Ground: manual freeze vs Sort all vs a time-less add (scenario 8)', () => {
-  it('drag freezes model=render, Sort all unfreezes, and a new time-less row lands last in BOTH model and render', () => {
+describe('Ground: a drag vs Sort all vs a time-less add (scenario 8; owner D4880: the stored list is the order shown)', () => {
+  it('a drag moves its one line, Sort all puts all in time order, and a new time-less row lands last in BOTH model and render', () => {
     const d = scrambleDay0()
-    /* drag model row 0 (G-LATE, renders second) onto model row 2 (G-EARLY,
-       renders first): the first move freezes the render order (EARLY, LATE,
-       NONE) into the model, translates both indices into it, and puts LATE
-       where EARLY sat — top of the list */
     expect(moveGroundRow(0, 0, 2)).toBe(true)
-    expect(d.gman).toBe(true)
-    expect(d.ground.map((r: any) => r.prog)).toEqual(['LATE', 'EARLY', 'NONE'].map(x => 'G-' + x))
-    /* frozen: render order IS model order, time sort stood down */
-    expect(groundOrder(d.ground, d.gman).map((x: any) => x.row.prog)).toEqual(d.ground.map((r: any) => r.prog))
+    expect(d.ground.map((r: any) => r.prog)).toEqual(['G-NONE', 'G-EARLY', 'G-LATE'])
+    expect(drawnGround(d).map((x: any) => x.row.prog)).toEqual(d.ground.map((r: any) => r.prog))
 
-    /* Sort all — the way back: gman clears and the rows return to time order */
     expect(sortDay(0)).toBe(true)
-    expect(d.gman).toBe(false)
     expect(d.ground.map((r: any) => r.prog)).toEqual(['G-EARLY', 'G-LATE', 'G-NONE'])
 
     /* a fresh + Item row (no time) appends to the model AND renders last, so
        it never jumps away from under the scheduler typing into it */
     d.ground.push({ prog: 'G-NEW', str: '', end: '', rmks: '', who: '', more: [] })
-    const render = groundOrder(d.ground, d.gman).map((x: any) => x.row.prog)
+    const render = drawnGround(d).map((x: any) => x.row.prog)
     expect(render[render.length - 1]).toBe('G-NEW')
     expect(render).toEqual(['G-EARLY', 'G-LATE', 'G-NONE', 'G-NEW'])
     /* and its address is its model index — the key the funnel will write */
-    expect(groundOrder(d.ground, d.gman).find((x: any) => x.row.prog === 'G-NEW')!.ri).toBe(3)
+    expect(drawnGround(d).find((x: any) => x.row.prog === 'G-NEW')!.ri).toBe(3)
   })
 
-  it('Auto sort on a frozen-but-already-tidy day flips only the flag: rows untouched, still marked as a change, no stale-arm signal', () => {
+  it('Auto sort on an already-tidy day changes nothing and marks nothing (D4880: no by-hand flag is left to clear)', () => {
     const d = scrambleDay0()
     d.ground = [
       { prog: 'G-A', str: '0700', end: '', rmks: '', who: '', more: [] },
       { prog: 'G-B', str: '0900', end: '', rmks: '', who: '', more: [] },
     ]
-    d.gman = true
     const rowsRef = d.ground
     popReorderedDay()
-    expect(sortGround(0)).toBe(true)          // the flag flipping IS a change
-    expect(d.gman).toBe(false)
-    expect(d.ground).toBe(rowsRef)             // same array object — no permutation
-    expect(SCHED.pending[rk('gr:0.0.prog')]).toBe(1)
-    /* no permutation happened, so no row changed identity and the armed-slot
-       disarm signal must NOT fire for this path */
+    expect(sortGround(0)).toBe(false)
+    expect(d.ground).toBe(rowsRef)             // same array object: no permutation
+    expect(SCHED.pending[rk('gr:0.0.prog')]).toBeUndefined()
     expect(popReorderedDay()).toBe(null)
   })
 })

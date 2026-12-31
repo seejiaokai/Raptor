@@ -28,6 +28,9 @@ beforeEach(() => {
 })
 
 const findInp = (t: string) => INPUTS.find((x: any) => x.type === t && x.date === 'Jul 13')
+/* the row an accepted input landed on: it stands at its time, not at the foot (D4880) */
+const landedAt = (inp: any) => DAYS[0].ground.findIndex((g: any) => g.src === inp.iid)
+const landed = (inp: any) => DAYS[0].ground[landedAt(inp)]
 const sign = (di: number) => { const g = signOf(di); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump' }
 
 describe('an unsupported (protected) week refuses input landings/removals (P2-IMPL-03)', () => {
@@ -56,11 +59,10 @@ describe('an unsupported (protected) week refuses input landings/removals (P2-IM
   })
 })
 
-/* D98 (owner, 25 Sep 26) REPLACES P2-REREVIEW-08's "recovery replaces content only": a load now puts back what the
-   version had filed too (publish.ts filingRestorePlan), so a filing it will put back IS an edit the load replaces,
-   and "Discard N edits" counts it — the confirm and the load agree, as before, on the new behaviour. */
-describe('recovery discard count counts the filings the load puts back (D98, replacing P2-REREVIEW-08)', () => {
-  it('a filing-only change is publishable AND counted as an edit the load replaces', () => {
+/* TURNED 1 Jan 27 (his "Yes" to Question 8, changing D98): from 25 Sep 26 a load put back what the version had filed too, so a filing
+   was an edit it replaced and "Discard N edits" counted it. A load leaves every filed input as it is now, so it counts none. */
+describe('recovery discard count never counts a filing: a load leaves it', () => {
+  it('a filing-only change is publishable, and is no edit the load replaces', () => {
     const inp = findInp('Meeting')!                 // covers Jul 13 (day 0)
     expect(acceptInput(0, inp, 'u')).toBe(true)      // file the person unavailable
     sign(0); setDayApproved(0, true)                 // freezes the filing fingerprint with 'u'
@@ -68,7 +70,7 @@ describe('recovery discard count counts the filings the load puts back (D98, rep
     expect(unacceptInput(0, inp)).toBe(true)         // unfile → acc 'r': a filing-only change
     expect(inp.acc).toBe('r')
     expect(dayHasChanges(0), 'still publishable — the filing IS a real divergence').toBe(true)
-    expect(dayDiscardCount(0), 'the load puts the filing back, so it is one edit it replaces').toBe(1)
+    expect(dayDiscardCount(0), 'the load leaves the filing').toBe(0)
   })
 })
 
@@ -79,7 +81,7 @@ describe('accepting a personal input', () => {
     const before = DAYS[0].ground.length
     expect(acceptInput(0, inp, 'g')).toBe(true)
     expect(DAYS[0].ground.length).toBe(before + 1)
-    const row = DAYS[0].ground[DAYS[0].ground.length - 1]
+    const row = landed(inp)
     /* who is the stable person ID since ARCH-STACK 1C, like every other person
        write — the renderers resolve id→cs (whoId). Title is the bare type; the
        submitter's remarks travel to the row's own rmks cell. */
@@ -104,9 +106,9 @@ describe('accepting a personal input', () => {
     HOOKS.flashAdded = (k: any) => flashed.push(k)
     try {
       const inp = findInp('Meeting')!
-      const ri = DAYS[0].ground.length
       expect(acceptInput(0, inp, 'g')).toBe(true)
-      expect(flashed).toEqual([`gr:0.${ri}.prog`])
+      const ri = landedAt(inp)
+      expect(flashed).toEqual([rk(`gr:0.${ri}.prog`)])   // by the row's own id, so that a row that moves keeps its ring
       expect(SCHED.added[rk(`gr:0.${ri}.prog`)]).toBe(1)
     } finally { HOOKS.flashAdded = orig }
   })
@@ -118,7 +120,7 @@ describe('accepting a personal input', () => {
     INPUTS.push({ person: 'haowen', date: 'Jul 13', allday: false, s: 600, e: 660, type: 'Appointment', remarks: 'x' })
     const inp = INPUTS[INPUTS.length - 1]
     expect(acceptInput(0, inp, 'g')).toBe(true)
-    const ri = DAYS[0].ground.length - 1
+    const ri = landedAt(inp)
     expect(DAYS[0].ground[ri].who).toBe('haowen')
     expect(slotVal(`g:0.${ri}`)).toBe('haowen')
   })
@@ -131,8 +133,8 @@ describe('accepting a personal input', () => {
      AL-amended tint (alAttr) reach the row's own prog field now. */
   it('marks the new row pending so it reaches the next AL (AM21b)', () => {
     const inp = findInp('Meeting')!
-    const ri = DAYS[0].ground.length
     acceptInput(0, inp, 'g')
+    const ri = landedAt(inp)
     expect(SCHED.pending[rk(`gr:0.${ri}.prog`)]).toBe(1)
   })
 
@@ -140,7 +142,7 @@ describe('accepting a personal input', () => {
     const inp = findInp('Attach')!
     expect(inp.allday).toBe(true)
     acceptInput(0, inp, 'g')
-    const row = DAYS[0].ground[DAYS[0].ground.length - 1]
+    const row = landed(inp)
     expect(row.str).toBe('')
     expect(row.end).toBe('')
   })
@@ -157,6 +159,15 @@ describe('accepting a personal input', () => {
     const inp = findInp('Meeting')!
     acceptInput(0, inp, 'g')
     const n = DAYS[0].ground.length
+    expect(acceptInput(0, inp, 'g')).toBe(false)
+    expect(DAYS[0].ground.length).toBe(n)
+  })
+
+  it('nor one whose line stands though its filing says nothing: never a second row', () => {
+    const inp = findInp('Meeting')!
+    acceptInput(0, inp, 'g')
+    const n = DAYS[0].ground.length
+    inp.came = { t: '1', over: [], under: [] }; DAYS[0].ground.find((r: any) => r.src === inpId(inp)).arr = '1'; delete inp.acc
     expect(acceptInput(0, inp, 'g')).toBe(false)
     expect(DAYS[0].ground.length).toBe(n)
   })
@@ -459,7 +470,7 @@ describe('an Other input reads by its TITLE, and its remarks are remarks', () =>
     const inp = INPUTS[INPUTS.length - 1]
     expect(inpLabel(inp)).toBe('Range clearance run')
     expect(acceptInput(0, inp, 'g')).toBe(true)
-    const row = DAYS[0].ground[DAYS[0].ground.length - 1]
+    const row = landed(inp)
     expect(row.prog).toBe('RANGE CLEARANCE RUN')
     expect(row.rmks).toBe('bring ear defenders')   // a one-day duty or commitment prints no date (owner D951, D953)
     expect(row.srcType).toBe('Other')
@@ -470,7 +481,7 @@ describe('an Other input reads by its TITLE, and its remarks are remarks', () =>
     const inp = INPUTS[INPUTS.length - 1]
     expect(inpLabel(inp)).toBe('Other')
     expect(acceptInput(0, inp, 'g')).toBe(true)
-    const row = DAYS[0].ground[DAYS[0].ground.length - 1]
+    const row = landed(inp)
     expect(row.prog).toBe('OTHER')
     expect(row.rmks).toBe('Range clearance run')   // a one-day duty or commitment prints no date (owner D951, D953)
     expect(inpLabel({ type: 'Other', remarks: '' })).toBe('Other')

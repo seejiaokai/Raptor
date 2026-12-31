@@ -13,7 +13,7 @@
    the LIVE week uses (SCHED.changes/SCHED.pending are addressed by keys like
    `ff:0.0.0`), so calling them for a peek day would paint THIS week's amendment
    marks and warn rings onto NEXT week's preview. The few helpers reused below
-   (dayCount, isStandalone, mColor, groundOrder, storesView, rowCls, cxTag,
+   (dayCount, isStandalone, mColor, drawnGround, storesView, rowCls, cxTag,
    flagTag, plCols, areaText/atimeText, fmtT, lCell-with-no-fillKey, esc) are
    pure functions of the day/row object handed to them — verified by reading
    each one — so reusing them cannot leak live state either. No `data-slot`,
@@ -33,7 +33,7 @@ import { rosterOf } from '../engine/roster'
 import { dayIso } from '../engine/verid'
 import { noteText } from '../engine/note'
 import { isStandalone, saFlies, saAnyFlies, mColor, dayCount, CURWEEK } from '../engine/waves'
-import { groundOrder } from '../engine/order'
+import { drawnGround } from '../engine/order'
 import { whoArr } from '../engine/slots'
 import { minus, parseHM } from '../engine/time'
 import { ruleFor, withFaceAttrs, withDrawDay, faceKeptOn, personShown } from '../engine/faceattrs'
@@ -245,7 +245,7 @@ function peekGrRow(d: any, x: any, ri: number): string {
 }
 function peekGround(d: any): string {
   /* the rows it draws — an input filed for ALL / ALL AVAIL is drawn on the Common Programme (owner D955) */
-  const drawn = groundOrder(d.ground || [], d.gman).filter(({ row }: any) => !onCommon(row))
+  const drawn = drawnGround(d)
   if (!drawn.length) return ''
   let h = `<div class="sub plist one sec sec-grnd"><div class="sub-h">Ground Programme</div>` + plCols()
   /* a shared input is one row here too (D661 — engine/grouprows.ts, read off the rows alone: the peek looks no input up) */

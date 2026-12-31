@@ -180,11 +180,11 @@ describe('a list put in another order', () => {
     for (; i > 0; i--) arrow(`mv:p.0.${i}`, `mv:p.0.${i - 1}`, false)
     expect(whoOf(/Order changed/)).toEqual(['Saber'])
   })
-  it('Hunter turns another pair after: the newest hand; his Undo gives Saber', () => {
+  it('Hunter turns another pair after: both, the newest last (D4780); his Undo gives Saber', () => {
     as('saber', 9); out(); expect(day().allhands.length).toBeGreaterThan(2)
     as('saber', 10); arrow('mv:p.0.0', 'mv:p.0.1')
     as('hunter', 11); arrow('mv:p.0.1', 'mv:p.0.2')
-    expect(whoOf(/Order changed/)).toEqual(['Hunter'])
+    expect(whoOf(/Order changed/)).toEqual(['Saber, Hunter'])
     expect(globalUndo().ok).toBe(true); expect(whoOf(/Order changed/)).toEqual(['Saber'])
   })
   it('Auto sort keeps its words, and "To go out" names its hand; one that moves nothing writes nothing', () => {

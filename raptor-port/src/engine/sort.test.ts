@@ -231,28 +231,16 @@ describe('sortSims', () => {
 })
 
 describe('sortGround', () => {
-  it('orders by start time and sets gman to a falsy value, so the day resumes sorting itself', () => {
+  it('puts every line by its start (D4880)', () => {
     DAYS[0].ground = [{ prog: 'B', str: '1000' }, { prog: 'A', str: '0800' }]
-    DAYS[0].gman = true
     expect(sortGround(0)).toBe(true)
     expect(DAYS[0].ground.map((r: any) => r.prog)).toEqual(['A', 'B'])
-    expect(DAYS[0].gman).toBeFalsy()
   })
 
-  /* the one combination review round 1 found untested: gman was set, but
-     the rows it was frozen into already happened to read in time order.
-     Nothing about the row array needs to move — yet the day WAS just
-     un-frozen, so this must report true, not the silence a pure identity
-     check would otherwise report. `.not.toBe` on the reference (not just
-     .toEqual on the content) is what actually proves the array was never
-     reassigned — matching content alone would pass even if reorder.ts
-     rebuilt a new, coincidentally-identical array. */
-  it('reports a change and clears gman when the flag was set but the rows already read in time order', () => {
+  it('on a list in order already it says so and touches nothing (D4880: no by-hand flag is left to clear)', () => {
     DAYS[0].ground = [{ prog: 'A', str: '0800' }, { prog: 'B', str: '0900' }]
-    DAYS[0].gman = true
     const before = DAYS[0].ground
-    expect(sortGround(0)).toBe(true)
-    expect(DAYS[0].gman).toBeFalsy()
+    expect(sortGround(0)).toBe(false)
     expect(DAYS[0].ground).toBe(before)
     expect(DAYS[0].ground.map((r: any) => r.prog)).toEqual(['A', 'B'])
   })
@@ -272,7 +260,6 @@ describe('the no-op property — an already-sorted section marks nothing', () =>
     DAYS[0].dutywaves[0].rows = [{ role: 'SDO', str: '0700' }, { role: 'SXO', str: '0800' }, { role: 'OPS-O', str: '0900' }]
     DAYS[0].sims = { amt: [{ label: 'A', str: '0800' }], oft: [{ label: 'B', str: '0900' }] }
     DAYS[0].ground = [{ prog: 'A', str: '0800' }]
-    DAYS[0].gman = false
     DAYS[0].allhands = [{ prog: 'A', str: '0800' }]
     expect(sortWave(0, 0)).toBe(false)
     expect(sortDutyBlock(0, 0)).toBe(false)
@@ -312,7 +299,6 @@ describe('sortDay', () => {
     DAYS[di].dutywaves[0].rows = [{ role: 'OPS-O', str: '1300' }, { role: 'SDO', str: '0700' }]
     DAYS[di].sims = { amt: [{ label: 'B', str: '1000' }, { label: 'A', str: '0800' }], oft: [] }
     DAYS[di].ground = [{ prog: 'B', str: '1000' }, { prog: 'A', str: '0800' }]
-    DAYS[di].gman = true
     DAYS[di].allhands = [{ prog: 'B', str: '1000' }, { prog: 'A', str: '0800' }]
     DAYS[di].notes = ['second', 'first']
     expect(sortDay(di)).toBe(true)
@@ -320,7 +306,6 @@ describe('sortDay', () => {
     expect(DAYS[di].dutywaves[0].rows.map((r: any) => r.role)).toEqual(['SDO', 'OPS-O'])   // by TIME now, 0700 before 1300
     expect(DAYS[di].sims.amt.map((r: any) => r.label)).toEqual(['A', 'B'])
     expect(DAYS[di].ground.map((r: any) => r.prog)).toEqual(['A', 'B'])
-    expect(DAYS[di].gman).toBeFalsy()
     expect(DAYS[di].allhands.map((x: any) => x.prog)).toEqual(['A', 'B'])
     expect(DAYS[di].notes).toEqual(['second', 'first'])
   })
@@ -373,7 +358,6 @@ describe('sortDay', () => {
     DAYS[di].dutywaves = [{ label: 'DUTY', rows: [{ role: 'SDO' }, { role: 'SXO' }] }]
     DAYS[di].sims = { amt: [{ label: 'A', str: '0800' }], oft: [] }
     DAYS[di].ground = [{ prog: 'A', str: '0800' }]
-    DAYS[di].gman = false
     DAYS[di].allhands = [{ prog: 'A', str: '0800' }]
     expect(sortDay(di)).toBe(false)
     expect(SCHED.pending).toEqual({})

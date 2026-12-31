@@ -16,15 +16,18 @@
    and extras, sim seats / passengers / extras, a ground row's name and extras, a Common Programme name and extras — the
    same roll-call as state/person-delete.ts personKeysOnDay), a ground row landed from one of his requests goes, his OIL
    switches go, and the day's working sign-offs and its saved plans lose him. Days before it keep him (D297). */
+import { onCommon } from './grouprows'
+import { drawnGround, nameOf, placeBack, ruledPlace, ruleOrder } from './order'
+import type { Came } from './schema'
 import { PEOPLE, whoId } from './people'
 import { whoArr } from './slots'
 import { dayIso } from './verid'
 import { UNIT } from './unitview'
 import { unitOf } from '../storage/unitid'
-import { goesOnProg, INPUTS, inputOnDay, inputAtIso, inpId, inpLabel, isPersonal, inputCoversDate, dateOrd, idsOf, leadOf, onlyNamed, remarksShown } from './inputs'
+import { goesOnProg, INPUTS, inputOnDay, inputAtIso, inpId, inpLabel, isPersonal, inputCoversDate, dateOrd, idsOf, leadOf, onlyNamed, remarksShown, inputUnitOf } from './inputs'
 import { hhmm } from './time'
 import { inputProtected } from './quarantine'
-import { rowElsewhere } from './weekstash'
+import { savedRowElsewhere } from './weekstash'
 import { DAYS } from './data'
 import { rowsOf } from './rowids'
 import { homesSig } from './roster'
@@ -261,13 +264,15 @@ export function srcvOf(inp: any, year?: number): string {
    reload (a random id would change at every read). Never one another row of the week already holds (the holder's dead,
    `kept` row of the same request can carry it): a second copy would be re-minted by the next command's apply-end
    (rowids.ts ensureRowIds) — inside a member's command, a change to a day he may not make (§11) */
-export function landedRid(iid: string, days: any[], taken?: Set<string>): string {
+export function landedRid(iid: string, days: any[], taken?: Set<string>, wentOut?: any): string {
   /* …nor one a row of the days AS HANDED IN holds (`taken`): a request's row the view took away because the request moved
      to another day still sits in the holder's stored day with its id, and the holder base de-duplicates ids week-wide
      (rowids.ts ensureRowIds, first seen wins) — the landing would be re-minted at the new day's next save, and its marks
      lost with its old id (the FULL check, Fable's final read F1) */
   const held = new Set<string>(taken || [])
   for (const d of days || []) for (const g of ((d && d.ground) || [])) if (g && g.rid) held.add(String(g.rid))
+  /* (the row of it that went out first: one that left and came back is that row again, never one off and one on) */
+  if (wentOut && !held.has(String(wentOut))) return String(wentOut)
   let rid = 'r' + iid, n = 2
   while (held.has(rid)) rid = 'r' + iid + 'x' + n++
   return rid
@@ -288,22 +293,32 @@ function requestsById(): Map<string, any> {
 export function landingRequests(unit: string): any[] {
   return (INPUTS as any[]).filter((r: any) => { const d = r ? inputAtIso(r.date, r.yr) : undefined; return !!d && inputOnDay(r, unit, d) })
 }
-/* may a row for request `r` stand on a day dated `dt`: the request is an activity (a meeting, an appointment — isPersonal),
-   covers the day, and is not filed under Unavailable. A request taken off ('r') still qualifies: its row stands as it is. */
+/* Can the version's row belong to this input after filing is restored? This is about type and dates.
+   Rejection and the arrival number are checked separately for every working row. */
 export const rowMayStand = (r: any, dt: any): boolean => !!r && (isPersonal(r.type) || goesOnProg(r)) && r.acc !== 'u' && inputCoversDate(r, dt)
-/* is this row its request's row, for "one request, one row": every row with `src` whose request can stand on its day —
-   never a DEAD one (its request gone, or a `kept` row on a day its request cannot stand on: D363 keeps it on the day the
-   version had it, but it is not the request's row). A read-only request's rows are left exactly as they are. */
+/* A rejection owns no row (D4781).
+   Only an eligible input may match by number, including an unnumbered seed pair.
+   NEW is a placement by the command in progress. The command replaces it before saving. */
+const offProgramme = (r: any): boolean => r.acc === 'r'
+export const wearsNumber = (row: any, r: any): boolean =>
+  !!r && !offProgramme(r) && (row.arr === NEW || (row.arr || '') === (r.came?.t || ''))
+
+/* A resolved day, including an issued one. The frozen input has no arrival number. Never apply
+   the live arrival test to it or it can report a conflict with its own row. */
 export function standingRow(row: any, r: any, dt: any): boolean {
   if (!row || !row.src || !r) return false
   if (inputProtected(r)) return true
   return rowMayStand(r, dt)
 }
 
+/** Raw saved days may still contain departed rows. Only this input's current arrival can claim one. */
+export const ownsRow = (row: any, r: any, dt: any): boolean =>
+  standingRow(row, r, dt) && (inputProtected(r) || wearsNumber(row, r))
+
 /* THE REQUEST'S STANDING ROW ON ONE DAY — the row that is its row there, or undefined. Never a dead `kept` row (the holder's
    version row on a day its request cannot stand on — D363), which can sit in the same week as the request's real row once
    the request has come back to another day: every lookup that ACTS on "the request's row" (Accept's one-row guard, ✕, the
-   OIL evidence, a load's leave-out) asks this, never the first row carrying its id (Astra's round-3 read, finding 1: the
+   OIL evidence, a plan's leave-out) asks this, never the first row carrying its id (Astra's round-3 read, finding 1: the
    OIL evidence found the dead row, cancelled, first and credited nothing for the live one). `r`: the request, when the caller
    has it (found by id otherwise). */
 export function standsOn(d: any, id: any, r?: any): any {
@@ -319,8 +334,7 @@ export function standsOn(d: any, id: any, r?: any): any {
    that types there is changing the REQUEST, and the row follows by the re-make rule. `requestOfBox` answers, for one
    row of one day, WHOSE they are: the request, when this is its standing row and the request can be changed from the
    schedule — else null, and the boxes are the row's own, written as any ground row's are: a row nobody filed, a dead
-   `kept` row (D363), a row whose request is gone, a request taken off the programme whose row stands again (a version
-   loaded, a plan switched in — rule 4 leaves it as it is), and a read-only request's. ONE predicate for the door that
+   `kept` row (D363), a row whose request is gone, and a read-only request's. ONE predicate for the door that
    sends the typing to the request (ui/reqrow.ts) and the belt that refuses a raw write (slots.ts txtSet), so the two
    cannot disagree about a row. ITS PEOPLE ARE THE REQUEST'S TOO since the one-rule build (owner D755; the plan
    2026-10-11-one-rule-plan.md §4.4): the same predicate answers for the door a hand on a puck asks (ui/reqdoor.ts)
@@ -340,7 +354,7 @@ export type ViewDayInfo = {
   reqChanged: boolean
   /* rows taken away, with why: the request gone, retyped to a kind that never goes on the programme, no longer covering
      the day, filed under Unavailable, or a second row for one request */
-  gone: Array<{ src: string; why: 'gone' | 'type' | 'cover' | 'u' | 'dup' }>
+  gone: Array<{ src: string; why: 'gone' | 'type' | 'cover' | 'u' | 'dup' | 'left' }>
   /* a re-made row whose new holder stood among its extras — blanked there (D271) */
   blanked: Array<{ src: string; who: string }>
   landed: string[]
@@ -354,38 +368,60 @@ export type ViewCtx = {
   book?: { sign?: any; signBind?: any; drafts?: any }
   /* the year of the week's Monday — set by viewOfWeek: its rows print their "till" date in their own week's year */
   year?: number
-  /* row names held besides the days handed in — the saved week's, when the days are a copy of the screen
-     ([LW-LOAD-RELAND-RID], the code read's F1: drafts.ts dayAsLoadLeaves) */
-  taken?: Iterable<string>
 }
 
+/** Does this input have a working line on these days? Also used with the saved days before a change. */
+export const lineOn = (days: any[], id: string, r: any): boolean =>
+  !!r && (days || []).some((d: any) => ((d && d.ground) || []).some((g: any) => g && String(g.src || '') === id && ownsRow(g, r, d.dt)))
+
 /* ---- reconcile: each row with `src`, against its request (plan §3 (c) rules 1–7) ---- */
-function reconcileRequestRows(days: any[], info: ViewDayInfo[], ctx: ViewCtx): void {
+function reconcileRequestRows(days: any[], info: ViewDayInfo[], ctx: ViewCtx, saved: any[][], unit: string): Map<any, any>[] {
   const reqs = requestsById()
   const first = new Set<string>()                         // rule 7: the first standing row per request, in day order
+  const sent = days.map(() => new Map<any, any>())        // each day's rows that go to another place, with each as it was saved (placeRows)
+  /* does its line stand somewhere, by its number: on a day handed in (as they came in, before any is changed), on the week on screen where another of its
+     squadron's is read, or in another saved week of that squadron (unreadable fails closed, as the landing does) */
+  const lined = new Map<string, boolean>()
+  const hasLine = (id: string, r: any): boolean => {
+    if (!lined.has(id)) lined.set(id, lineOn(saved.map((ground, j) => ({ ground, dt: days[j] && days[j].dt })), id, r) || (!ctx.loaded && unit === UNIT && lineOn(DAYS as any[], id, r)) || savedRowElsewhere(id, r, unit) !== null)
+    return lined.get(id)!
+  }
   days.forEach((d: any, di: number) => {
     if (!d || !Array.isArray(d.ground) || !d.ground.some((g: any) => g && g.src)) return
     const keep: any[] = []
-    for (const row of d.ground) {
+    for (const [ri, row] of d.ground.entries()) {
       if (!row || !row.src) { keep.push(row); continue }
-      const id = String(row.src), r = reqs.get(id)
+      const id = String(row.src), r = reqs.get(id), old = saved[di]![ri]
       if (r && inputProtected(r)) { keep.push(row); first.add(id); continue }   // a read-only request: left as it is
       const may = rowMayStand(r, d.dt)
       /* 3. kept: while its request is gone or cannot stand here, the holder's version choice stands (a dead row); once
          the request can stand here again the row is its row again — the flag clears in the view (the stored row keeps
          it until the holder next saves the day) */
       if (row.kept) {
-        if (!may) { keep.push(row); continue }
+        if (!may || offProgramme(r)) { keep.push(row); continue }
         delete row.kept                                   // not canonical: no mark rebuilt for it
       }
       if (!r) { info[di].gone.push({ src: id, why: 'gone' }); info[di].reqChanged = true; continue }            // 1.
       if (!may) {                                                                                                  // 2.
         info[di].gone.push({ src: id, why: !(isPersonal(r.type) || goesOnProg(r)) ? 'type' : r.acc === 'u' ? 'u' : 'cover' }); info[di].reqChanged = true; continue
       }
+      if (offProgramme(r)) { info[di].gone.push({ src: id, why: 'left' }); info[di].reqChanged = true; continue }
+      /* A ROW THAT DOES NOT WEAR ITS INPUT'S NUMBER IS OF A LINE THAT LEFT THIS DAY (wearsNumber, above; D4882), on whichever day it is. It is not the
+         input's line, so it claims nothing: it goes. ONE CASE KEEPS THE ROW ITSELF: on the day the input starts, where the input has no line anywhere
+         and so comes here now, the same row (its id, its marks) is sent to its time with the new number, so that nothing reads as one row off and one
+         on. (Until 31 Dec 26 the number was asked on the first day alone: a row left behind on another day the input covered counted as its line, so
+         a meeting moved away and stretched back over the day jumped to its old dragged place: the plan's reader, find 2.) */
+      const t = r.came?.t
+      if (row.arr === NEW) { if (t) row.arr = t; else delete row.arr }
+      let anew = false
+      if (!wearsNumber(row, r)) {
+        anew = !first.has(id) && dateOrd(r.date, r.yr) === dateOrd(d.dt) && !hasLine(id, r)
+        if (!anew) { info[di].gone.push({ src: id, why: 'left' }); info[di].reqChanged = true; continue }
+      }
       if (first.has(id)) { info[di].gone.push({ src: id, why: 'dup' }); info[di].reqChanged = true; continue }     // 7.
       first.add(id)
       keep.push(row)
-      if (r.acc === 'r') continue                                                                                 // 4.
+      if (anew) { if (t) row.arr = t; else delete row.arr; sent[di].set(row, old); info[di].reqChanged = true }
       const sv = srcvOf(r, ctx.year)
       /* (the same people as went out, in the order they went out in — asIssuedOrder, above) */
       const f: any = asIssuedOrder(requestRowFields(r, ctx.year), issuedRowOf(ctx.issued(di), id))
@@ -411,27 +447,71 @@ function reconcileRequestRows(days: any[], info: ViewDayInfo[], ctx: ViewCtx): v
       delete row.srcg
       Object.assign(row, f); row.srcv = sv
       if (shows(row) !== was) info[di].reqChanged = true
+      /* (its place too, whatever start it has now: D4882. Only one that goes on to the Common Programme or comes off it is asked where it goes) */
+      if (sentAnew(old, row)) { sent[di].set(row, old); info[di].reqChanged = true }
     }
     if (keep.length !== d.ground.length) d.ground = keep
   })
+  return sent
 }
 
-/* ---- WHERE A REQUEST'S NEW ROW GOES ON ITS DAY — at the end, for the two doors that put one there: a landing on read
-   (landRequests, below) and a scheduler's Accept (slots.ts acceptInput). Returns the index used. *(Until the one-rule
-   build a record of a shared input went straight after its entry's last row and took that row's marks — one row a man,
-   drawn as one. An input is one row now.)* ---- */
-export function placeRequestRow(d: any, row: any): number {
-  d.ground = d.ground || []
-  d.ground.push(row)
-  return d.ground.length - 1
+/* ---- WHERE AN INPUT'S ROW GOES AS IT COMES TO THE GROUND PROGRAMME (owner, D4882) — ONE BODY, comeTo, for the three doors that put one there: a
+   scheduler's Accept (placeRequestRow), the working-out (viewOfWeek) and a plan's sheet brought level with the live day (drafts.ts levelGround).
+   AT ITS TIME, by the lines that stand there and no others, the first time or again (order.ts ruledPlace); from then on it stands where it is. No
+   place is kept for a line that has left. ONE THING IS REMEMBERED, and only of a line that is on: an input a member files or moves saves no day
+   (D1751), so its row is worked out at every read, and it is put each time between the lines it came between (Input.came), or a new time given it
+   before the day is saved would move it. Once the day is saved its row is in the list. ---- */
+/** An Accept's newly placed row, till the command ends and its arrival is numbered (state/sched-commit.ts keepCame) */
+export const NEW = 'new'
+const inputOf = (id: any): any => (INPUTS as any[]).find((r: any) => r && String(r.iid || '') === String(id))
+function comeTo(d: any, row: any, came?: Came | null): number {
+  const list: any[] = d.ground = d.ground || []
+  const at = onCommon(row) ? list.length : (came ? placeBack(list, came) : null) ?? ruledPlace(list, row)
+  list.splice(at, 0, row)
+  return at
 }
+export const placeRequestRow = (d: any, row: any): number => comeTo(d, row)
+/** THE ROWS THAT COME TO THE GROUND PROGRAMME OF `d`: `sent`, those it holds that go to another place (one that goes on to the Common Programme keeps
+ *  its stored place: nothing on screen asks for another), and `come`, those it has not. Each sees the ones that arrived before it. `asCame`: beside
+ *  the lines they came between, if they are here. */
+export function placeRows(d: any, sent: Iterable<any>, come: any[] = [], asCame = false): void {
+  const off = new Set([...sent].filter(row => !onCommon(row)))
+  if (off.size) d.ground = d.ground.filter((x: any) => !off.has(x))
+  const first = (a: any, b: any) => (a.arr && b.arr ? (a.arr < b.arr ? -1 : a.arr > b.arr ? 1 : 0) : a.arr ? -1 : b.arr ? 1 : 0) || ruleOrder(a, b)
+  for (const row of [...off, ...come].sort(first)) comeTo(d, row, asCame ? inputOf(row.src)?.came : null)
+}
+/** An input's arrival, numbered `t`, on `d` (dayNow's copy, which takes its row so that the next to arrive finds it there) */
+export function arrives(r: any, d: any, t: string): Came {
+  const id = String(inpId(r)), row = { ...requestRowFields(r), src: id, arr: t }, own = (g: any): boolean => !!g && !g.kept && String(g.src || '') === id
+  if (!d || onCommon(row)) return { t, over: [], under: [] }
+  const stands = d.ground.find((g: any) => own(g) && !onCommon(g))   // (put there by the same press, an Accept: that place)
+  if (stands) stands.arr = t
+  else { d.ground = d.ground.filter((g: any) => !own(g)); comeTo(d, row) }
+  const rows = drawnGround(d).map(x => x.row), k = rows.findIndex(own), names = (part: any[]) => part.map(nameOf).filter(Boolean)
+  return { t, over: names(rows.slice(0, k)), under: names(rows.slice(k + 1)) }
+}
+/** a day as an arrival finds it: a copy of its list, each input's line as its input now is, less those whose input is off the day (they left in the same
+ *  command) */
+export function dayNow(day: any): any {
+  if (!day) return day
+  const now = (g: any) => { if (!g) return []; if (!g.src || g.kept) return [g]; const x = inputOf(g.src); return standingRow(g, x, day.dt) ? [{ ...g, more: undefined, ...requestRowFields(x) }] : [] }
+  return { ground: ((day.ground || []) as any[]).flatMap(now) }
+}
+/** A template put on: the inputs of the day go by the times it then shows, not beside the lines they once came between. This squadron's alone: the other's
+ *  stand on a day of their own, which nobody touched, and its inputs are not this day's holder's to write */
+export function forgetPlaces(dt: any): void {
+  for (const r of INPUTS as any[]) if (r?.came && (r.came.over.length || r.came.under.length) && dateOrd(r.date, r.yr) === dateOrd(dt) && (inputUnitOf(r) || UNIT) === UNIT) r.came = { t: r.came.t, over: [], under: [] }
+}
+/** does the row go on to the Common Programme, or come off it */
+export const sentAnew = (was: any, now: any): boolean => onCommon(was) !== onCommon(now)
 
 /* ---- land: an activity request with no row standing anywhere goes on its START day, if that day is in this week ---- */
-function landRequests(days: any[], ctx: ViewCtx, info: ViewDayInfo[], taken?: Set<string>, unit: string = UNIT): void {
+function landRequests(days: any[], ctx: ViewCtx, info: ViewDayInfo[], taken?: Set<string>, unit: string = UNIT): any[][] {
+  const come: any[][] = days.map(() => [])
   const ordOf = days.map((d: any) => (d && d.dt != null ? dateOrd(d.dt) : null))
   const reqs = requestsById()
-  const stands = (ds: any[], id: string) => ds.some((d: any) =>
-    ((d && d.ground) || []).some((g: any) => g && String(g.src || '') === id && standingRow(g, reqs.get(id), d.dt)))
+  /* (its LINE: a row that wears another number than its input's is of a line that left, and holds no landing back — wearsNumber) */
+  const stands = (ds: any[], id: string) => lineOn(ds, id, reqs.get(id))
   /* OLDEST FIRST: a filing goes to the FRONT of the request list, so the list read backwards lands each request after the
      ones filed before it — a row never moves down a line because someone else filed (the board's "nothing re-orders
      itself", 10 Aug 26; the build before (c) appended each landing at its filing). Found by the FULL check's walk. */
@@ -440,33 +520,26 @@ function landRequests(days: any[], ctx: ViewCtx, info: ViewDayInfo[], taken?: Se
   const mine = landingRequests(unit)
   for (let i = mine.length - 1; i >= 0; i--) {
     const r = mine[i]
-    if (!r || !r.iid || !goesOnProg(r) || r.acc === 'r' || r.acc === 'u' || inputProtected(r)) continue
+    if (!r || !r.iid || !goesOnProg(r) || offProgramme(r) || r.acc === 'u' || inputProtected(r)) continue
     const s0 = dateOrd(r.date, r.yr)
     if (s0 == null) continue
     const di = ordOf.indexOf(s0)
     if (di < 0) continue
     const id = String(r.iid)
-    if (stands(days, id)) continue
+    if (stands(days, id) || come.some(rows => rows.some(x => x.src === id))) continue
     /* a week read that is not on screen: the loaded week's own rows stand too, where it is this squadron's */
     if (!ctx.loaded && unit === UNIT && stands(DAYS as any[], id)) continue
     /* …and every other saved week's of THIS week's squadron, whichever is in view (the finder never lands, so this cannot
        recurse); unreadable fails closed */
-    if (rowElsewhere(id, r, unit) !== null) continue
-    /* a PUBLISHED day: not a request its current issued version PLACED ON THIS DAY (its row is in the issued day — only
-       the holder's Accept puts that one back, with its issued id: a read never undoes a load of an older version, D98),
-       nor one it TOOK OFF ('r' at issue — D174 / D176: woken since, it stays unlanded, as before). Any other lands as a
-       pending change: one filed since (the 16 Sep 26 rule, after a reload too), and one the issued day held unplaced
-       while its row stood on another day it covers — re-dated onto this day since, it moves here, as the old re-link
-       moved it (Fable's round-3 F2: keyed on the filing record alone, a request shortened onto a published day it already
-       covered fell off the programme). */
-    const snap = ctx.issued(di)
-    /* (an issued row carrying `kept` was dead when it went out — the version did not place the request with it: the FULL
-       check, Astra's final read #3) */
-    if (snap && (((snap.d && snap.d.ground) || []).some((g: any) => g && String(g.src || '') === id && !g.kept) || (snap.fil || {})[id] === 'r')) continue
-    const d = days[di]
-    placeRequestRow(d, { ...requestRowFields(r, ctx.year), src: id, srcv: srcvOf(r, ctx.year), rid: landedRid(id, days, taken) })
+    if (savedRowElsewhere(id, r, unit) !== null) continue
+    /* The issue supplies identity and people order, never a veto on a fresh arrival. The load's
+       Keep the old default for unnumbered days with no explicit placement decision. */
+    const snap = ctx.issued(di), out = issuedRowOf(snap, id), t = r.came?.t
+    if (out && !t) continue
+    come[di]!.push({ ...asIssuedOrder(requestRowFields(r, ctx.year), out), src: id, srcv: srcvOf(r, ctx.year), ...(t && { arr: t }), rid: landedRid(id, days, taken, out?.rid) })
     info[di].landed.push(id); info[di].reqChanged = true
   }
+  return come
 }
 
 /** A WEEK'S DAYS WITH THEIR REQUEST ROWS WORKED OUT — (i) reconcile, (ii) the deleted men stripped (d), (iii) land. `v` is
@@ -476,13 +549,15 @@ export function viewOfWeek(v: string, days: any[], ctx: ViewCtx): ViewDayInfo[] 
   if (!Array.isArray(days)) return info
   const taken = new Set<string>()
   for (const d of days) for (const r of rowsOf(d || {})) if (r && r.rid) taken.add(String(r.rid))
-  for (const t of ctx.taken || []) taken.add(String(t))
   /* every row is written in its OWN week's year (D1095 — the fresh read's F1, 20 Oct 26): a week read while another is on
      screen comes out as it does when it is loaded itself */
   const own = { ...ctx, year: +String(v).split('/')[2] || undefined }
-  reconcileRequestRows(days, info, own)
+  const saved = days.map((d: any) => (d && Array.isArray(d.ground) ? d.ground.map((g: any) => (g && g.src ? { ...g, ...(g.more && { more: [...g.more] }) } : g)) : []))
+  const unit = unitOf(String(v)) ?? UNIT
+  const sent = reconcileRequestRows(days, info, own, saved, unit)
   overlayDeletedWeek(String(v), days, ctx.book)
-  landRequests(days, own, info, taken, unitOf(String(v)) ?? UNIT)
+  const come = landRequests(days, own, info, taken, unit)
+  days.forEach((day, di) => { if (day && (sent[di]!.size || come[di]!.length)) placeRows(day, sent[di]!.keys(), come[di], true) })
   return info
 }
 /* would a week read need the view's landing — some activity request, not taken off or filed, starts on one of its days.
@@ -490,7 +565,7 @@ export function viewOfWeek(v: string, days: any[], ctx: ViewCtx): ViewDayInfo[] 
 export function landingDue(v: string): boolean {
   const lo = +dayIso(String(v), 0).replace(/-/g, ''), hi = +dayIso(String(v), 6).replace(/-/g, '')
   for (const r of landingRequests(unitOf(String(v)) ?? UNIT)) {
-    if (!r || !goesOnProg(r) || r.acc === 'r' || r.acc === 'u') continue
+    if (!r || !goesOnProg(r) || offProgramme(r) || r.acc === 'u') continue
     const s0 = dateOrd(r.date, r.yr)
     if (s0 != null && s0 >= lo && s0 <= hi) return true
   }
@@ -499,11 +574,11 @@ export function landingDue(v: string): boolean {
 /* the activity requests' signature — what a memo of a week's worked-out rows must also key on (the peek) */
 export function requestsSig(): string {
   let s = ''
-  for (const r of INPUTS as any[]) if (r && (isPersonal(r.type) || r.odGround)) s += `${r.iid}|${r.acc || ''}|${r.odGround ? 'o' : ''}|${r.date}|${r.endDate || ''}|${r.yr || ''}|${srcvOf(r)};`
+  for (const r of INPUTS as any[]) if (r && (isPersonal(r.type) || r.odGround)) s += `${r.iid}|${r.acc || ''}|${r.odGround ? 'o' : ''}|${r.date}|${r.endDate || ''}|${r.yr || ''}|${srcvOf(r)}|${r.came?.t || ''};`
   return s
 }
 /* the loaded week's ground rows, by the request each came from (`src`) — a request with a row there lands nowhere else in its own squadron's weeks
-   (weekstash.ts rowElsewhere), so a memo of another week's worked-out rows keys on it too: the peek (ui/peek.ts), and the
+   (weekstash.ts savedRowElsewhere), so a memo of another week's worked-out rows keys on it too: the peek (ui/peek.ts), and the
    SANS reminder's weeks held (leavewar/sansunfiled.ts — moved here from the peek, round 2 of the reads of f73602f9f) */
 /* ONLY THE ROWS A REQUEST LANDED (round 3 of the reads of the SANS words — the Opus read's O3-2): every row once wrote an
    entry, an empty one where no request made it, so a plain briefing row added to or taken off the week on screen changed

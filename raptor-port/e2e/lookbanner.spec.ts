@@ -727,10 +727,10 @@ for (const onBoard of [false, true]) {
   })
 }
 
-/* (1) THE OIL LIST A KEYBOARD LOAD OPENS (his D818, D862): a published Friday whose load puts back a Training that needs an
-   OIL answer (the day made a holiday after it was published — set up as e2e/oil-uncancel-load.spec.ts "D818", through the
-   app's own controls; the read's proof P2 of chat 374). The list's window takes the keys; when it closes, its opener —
-   the pressed confirm — has gone with the look, so the keys go to the day's plans selector on the surface pressed. */
+/* (1) THE BOX A KEYBOARD LOAD LEAVES (ui/leftout.ts; his "Yes" of 1 Jan 27): a published Friday with a Training rejected since (the day made a holiday after
+   it was published — set up as e2e/oil-uncancel-load.spec.ts, through the app's own controls). The pressed button has gone with the look, so the keys go to
+   the day's plans selector on the surface pressed; and so they do when the box is closed by the keys. (Until then a load put the Training back and opened
+   the day's OIL list, D818, D862, and these held where the keys went as that list closed, D4004.) */
 const OMONTHS = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december']
 async function toMonth(p: Page, sel: { mon: string; prev: string; next: string }, y: number, m: number) {
   for (let i = 0; i < 240; i++) {
@@ -748,7 +748,7 @@ async function boardOn(p: Page, di: number) {
   await p.locator('#schedBoard .sb-sec').first().waitFor({ state: 'attached' })
 }
 /* Friday 17 Jul published with a Training on its Ground Programme; the day then made a holiday (its OIL left unanswered by
-   Later) and the Training taken off the working copy — so loading the published version puts it back, needing an answer */
+   Later) and the Training taken off the working copy — so loading the published version leaves it out */
 async function oilLoadReady(p: Page, savePlan = false) {
   test.setTimeout(150_000)
   p.setDefaultTimeout(15_000)
@@ -819,28 +819,25 @@ async function oilLoadReady(p: Page, savePlan = false) {
 for (const onBoard of [false, true]) {
   const where = onBoard ? 'the board' : "Edit Schedule's week"
   const surface = onBoard ? '#schedBoard' : '#eWeek'
-  for (const way of ['Escape', 'Later']) {
-    test(`LOOK-CLOSE-OTHER-KEYS ${where}: the OIL list a keyboard load opens, closed by ${way} — the keys on the day's plans selector`, async ({ page }) => {
-      await oilLoadReady(page)
-      if (!onBoard) await page.locator('#sbDone').click()
-      await page.locator(`${surface} [data-planmenu="4"]`).first().click()
-      const pv = page.locator('[data-planpv]').first()
-      const ver = await pv.getAttribute('data-planpv')
-      await pv.click()
-      const load = page.locator(`${surface} button[data-restore="4"][data-rver="${ver}"]`).first()
-      await load.click()                                // arms (a mouse press — L1 untouched)
-      await load.focus()
-      await page.keyboard.press('Enter')                // the armed confirm, by the keys
-      const win = tid(page, 'win-oilday')
-      await expect(win).toBeVisible()
-      await expect.poll(() => win.evaluate((w: HTMLElement) => w.contains(document.activeElement)), 'the list took the keys').toBe(true)
-      if (way === 'Escape') await page.keyboard.press('Escape')
-      else { await tid(page, 'odl-later').focus(); await page.keyboard.press('Enter') }
-      await expect(win).toHaveCount(0)
-      await expect.poll(() => keysOn(page, 4), 'the list closed: the keys on the day\'s plans selector, on the surface pressed')
-        .toEqual({ planMenu: true, onBoard })
-    })
-  }
+  test(`LOOK-CLOSE-OTHER-KEYS ${where}: a keyboard load that leaves an input out, and its box closed by the keys — the keys on the day's plans selector`, async ({ page }) => {
+    await oilLoadReady(page)
+    if (!onBoard) await page.locator('#sbDone').click()
+    await page.locator(`${surface} [data-planmenu="4"]`).first().click()
+    const pv = page.locator('[data-planpv]').first()
+    const ver = await pv.getAttribute('data-planpv')
+    await pv.click()
+    const load = page.locator(`${surface} button[data-restore="4"][data-rver="${ver}"]`).first()
+    await load.focus()
+    await page.keyboard.press('Enter')                // (one press: a Reject is no edit it discards)
+    const box = page.locator(`${surface} .leftout`)
+    await expect(box).toBeVisible()
+    await expect(tid(page, 'win-oilday')).toHaveCount(0)
+    await expect.poll(() => keysOn(page, 4), 'the look gone: the keys on the day\'s plans selector, on the surface pressed').toEqual({ planMenu: true, onBoard })
+    await box.locator('.lo-x').focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('.leftout')).toHaveCount(0)
+    await expect.poll(() => keysOn(page, 4), 'the box closed: the same').toEqual({ planMenu: true, onBoard })
+  })
 }
 
 /* A switch of plans puts no input back (D4781, 29 Dec 26, narrowing D865 and D4004), so it opens no OIL list, from any of its doors. Until then
@@ -876,51 +873,6 @@ for (const door of ['banner', 'plans menu', 'Manage plans', 'Manage plans on the
     if (door === 'banner') await selectorInSight(page, surface, 4)
   })
 }
-/* …and the load's own list, closed another way than by its Later (the switch's list held these until D4781) */
-for (const door of ['No for all, Save', '✕', 'keys moved', 'empty list', 'bell'] as const) {
-  test(`LOOK-CLOSE-OTHER-KEYS the OIL list a keyboard load opens (${door}) — it returns the keys to the plans only when it still has them`, async ({ page }) => {
-    await oilLoadReady(page)
-    const menu = page.locator('#schedBoard [data-planmenu="4"]').first()
-    await menu.click()
-    const pv = page.locator('[data-planpv]').first(), ver = await pv.getAttribute('data-planpv')
-    await pv.click()
-    const load = page.locator(`#schedBoard button[data-restore="4"][data-rver="${ver}"]`).first()
-    await load.click(); await load.focus(); await page.keyboard.press('Enter')
-    const list = tid(page, 'win-oilday')
-    await expect(list).toBeFocused()
-    if (door === 'No for all, Save') {
-      await tid(page, 'odl-noall').press('Enter')
-      await tid(page, 'odl-save').press('Enter')
-    } else if (door === 'keys moved') {
-      await page.locator('#sbDone').focus()
-      await page.keyboard.press('Escape')
-    } else if (door === 'empty list') {
-      // Someone else answered while the window was up. Its foot has just Close now.
-      await list.evaluate(el => {
-        const w = window as any
-        for (const no of el.querySelectorAll<HTMLElement>('[data-testid^="odl-no-"]')) {
-          const id = no.dataset.testid!.slice('odl-no-'.length)
-          const input = w.INPUTS.find((x: any) => String(x.iid) === id)
-          input.oil = { ...input.oil, '2026-07-17': 0 }
-        }
-        w.renderScheduler()
-      })
-      await tid(page, 'odl-close').press('Enter')
-    } else if (door === 'bell') {
-      // The same dates keep the same window. The holiday notice must not inherit the load's return.
-      await page.locator('#sbBell').press('Enter')
-      await page.locator('.bell-list .bl-line').filter({ hasText: 'Walk holiday' }).first().press('Enter')
-      await expect(tid(page, 'bell-list')).toHaveCount(0)
-      await tid(page, 'odl-later').press('Enter')
-    } else await tid(page, 'win-oilday-x').press('Enter')
-    await expect(list).toHaveCount(0)
-    await settled(page)
-    if (door === 'bell') await expect(menu).not.toBeFocused()
-    else if (door === 'keys moved') await expect(page.locator('#sbDone')).toBeFocused()
-    else await selectorInSight(page, '#schedBoard', 4)
-  })
-}
-
 /* (4) THE BANNER'S OWN LANDINGS UNDER THE FOLDED CREW TAB (the fresh read of [LOOK-CLOSE-KEYS] fix round 3, H1's sibling):
    Thursday published with an edit waiting, the crew panel folded, the day placed so its banner's Load sits under the CREW
    tab. Load armed by the keys puts them on Keep editing ([BANNER-OLD-FINDS] L1) — the browser's own focus scroll counts a
@@ -988,67 +940,6 @@ test('LOOK-CLOSE-OTHER-KEYS folded week: Keep editing by the keys — Load lands
   await expect(page.locator(back)).toBeFocused()
   await expect.poll(() => clearOfRail(page, back), 'Load, its ring too, clear of the CREW tab and the arrows')
     .toEqual({ under: false, onTop: true, focused: true })
-})
-
-/* The fresh blind Opus read of Astra's build 1 (chat 377, 13 Dec 26), F1 and F2, reproduced by the host; written red
-   before fix round 1. The keyboard's confirmed load on the WEEK's Friday, which opens the OIL list. */
-async function keyboardLoadOnWeek(page: Page) {
-  await oilLoadReady(page)
-  await page.locator('#sbDone').click()
-  await page.locator('#eWeek [data-planmenu="4"]').first().click()
-  const pv = page.locator('[data-planpv]').first()
-  const ver = await pv.getAttribute('data-planpv')
-  await pv.click()
-  const load = page.locator(`#eWeek button[data-restore="4"][data-rver="${ver}"]`).first()
-  await load.click()                                // arms (a mouse press)
-  await load.focus()
-  await page.keyboard.press('Enter')                // the armed confirm, by the keys
-  const win = tid(page, 'win-oilday')
-  await expect(win).toBeVisible()
-  await expect.poll(() => win.evaluate((w: HTMLElement) => w.contains(document.activeElement))).toBe(true)
-  return { win, ver: ver! }
-}
-/* F1: the list a keyboard load opened, closed by a MOUSE press of Later after the week was moved to Monday (the page
-   behind works while the list is up — D641). A mouse press is left as it was: the week stays, the selector takes no keys */
-test('LOOK-CLOSE-OTHER-KEYS: a MOUSE Later on the list a keyboard load opened moves neither the week nor the keys', async ({ page }) => {
-  const { win } = await keyboardLoadOnWeek(page)
-  /* narrower than oilLoadReady's 1440, so Monday at the front leaves Friday off screen on any machine's letters (at 1440
-     GitHub's narrower font kept Friday in sight, and the set-up below failed — pull request 966's run, 13 Dec 26) */
-  await page.setViewportSize({ width: 1000, height: 900 })
-  await settled(page)
-  /* Monday to the front, again until it stays: on a slower machine the load's own glide to Friday can still be running
-     and pull the week back after one scroll (GitHub's run, 13 Dec 26) */
-  const fridayHidden = () => page.locator('#eWeek [data-planmenu="4"]').evaluate((el: HTMLElement) =>
-    el.getBoundingClientRect().left >= document.querySelector('#eWeek')!.getBoundingClientRect().right)
-  await expect.poll(async () => {
-    await page.evaluate(() => {
-      const w = document.querySelector('#eWeek') as HTMLElement
-      w.scrollLeft = 0
-      w.dispatchEvent(new Event('scroll'))
-    })
-    await settled(page)
-    /* at the far left, not on the way there: a smooth scroll still sliding was read at 163 on GitHub's run, then came to
-       rest at 0 after the press and read as the week moved */
-    return (await fridayHidden()) && await page.evaluate(() => (document.querySelector('#eWeek') as HTMLElement).scrollLeft === 0)
-  }, 'the setup: Friday out of sight, the week at rest on Monday').toBe(true)
-  const left = await page.evaluate(() => (document.querySelector('#eWeek') as HTMLElement).scrollLeft)
-  await tid(page, 'odl-later').click()
-  await expect(win).toHaveCount(0)
-  await settled(page); await settled(page)
-  expect(await page.evaluate(() => (document.querySelector('#eWeek') as HTMLElement).scrollLeft), 'the week not moved by a mouse press').toBe(left)
-  await expect(page.locator('#eWeek [data-planmenu="4"]')).not.toBeFocused()
-})
-/* F2: a look opened on Friday while the list is up (the keys: out of the list, Friday's plans menu, a version, back into
-   the list), then Later by the keys: Friday's selector is drawn as the look's (class pv) — it takes the keys */
-test("LOOK-CLOSE-OTHER-KEYS: a look opened on the day while the list is up — Later by the keys still lands on the day's selector", async ({ page }) => {
-  const { win, ver } = await keyboardLoadOnWeek(page)
-  await page.evaluate((ver) => { const w = window as any; w.setDayPreview(4, ver) }, ver)
-  await expect(page.locator('#eWeek [data-planmenu="4"].pv')).toHaveCount(1)
-  await tid(page, 'odl-later').focus()
-  await page.keyboard.press('Enter')
-  await expect(win).toHaveCount(0)
-  await expect.poll(() => page.evaluate(() => !!document.activeElement?.matches('#eWeek [data-planmenu="4"]')),
-    "the keys on Friday's plans selector, the one drawn").toBe(true)
 })
 
 /* ---- L5: the plans rename window's Done on one press -------------------------------------------------------------- */
@@ -1437,41 +1328,5 @@ for (const size of [{ width: 1000, height: 450 }, { width: 874, height: 402 }]) 
     await expect(page.locator(load)).toBeFocused()
     await expect.poll(() => clearOfFootBar(page, load), 'Load, its ring too, clear of the foot scroll bar')
       .toEqual({ under: false, onTop: true, focused: true })
-  })
-}
-
-/* ---- his D4004 (13 Dec 26, "Q1 yes" — it restates D3999, question C1 "B"; its keyboard switch of plans ended with D4781): ✓ Done with
-   the OIL list still up, then the list closed by the keys ---------------------------------------------------------------
-   A keyboard load on the board opens the OIL list; the board is closed by ✓ Done with the
-   list still up; the list is then closed by the keys. The board's selector is gone with the board: the keys go to that
-   day's plans selector on Edit Schedule's week, with the cyan ring (before D3999 they fell to the page — chat 377's walk,
-   C8). Every keyboard close of the list is read the same (the agent's reading); a mouse close still moves nothing. */
-for (const way of ['Later', 'Escape', 'mouse Later'] as const) {
-  test(`D4004 (load): ✓ Done with the OIL list up, then ${way} — ${way === 'mouse Later' ? 'the keys not moved' : "the keys on the day's plans selector on the week"}`, async ({ page }) => {
-    await oilLoadReady(page)
-    await page.locator('#schedBoard [data-planmenu="4"]').first().click()
-    const pv = page.locator('[data-planpv]').first()
-    const ver = await pv.getAttribute('data-planpv')
-    await pv.click()
-    const load = page.locator(`#schedBoard button[data-restore="4"][data-rver="${ver}"]`).first()
-    await load.click()                                // arms (a mouse press — L1 untouched)
-    await load.focus()
-    await page.keyboard.press('Enter')                // the armed confirm, by the keys
-    const win = tid(page, 'win-oilday')
-    await expect(win).toBeVisible()
-    await page.locator('#sbDone').click()             // the board closed with the list still up
-    await expect(page.locator('#schedBoard')).toBeHidden()
-    await expect(win).toBeVisible()
-    if (way === 'mouse Later') await tid(page, 'odl-later').click()
-    else if (way === 'Later') { await tid(page, 'odl-later').focus(); await page.keyboard.press('Enter') }
-    else { await win.focus(); await page.keyboard.press('Escape') }
-    await expect(win).toHaveCount(0)
-    await settled(page); await settled(page)
-    if (way === 'mouse Later') await expect(page.locator('#eWeek [data-planmenu="4"]')).not.toBeFocused()
-    else {
-      await expect.poll(() => keysOn(page, 4), "the keys on Friday's plans selector, on the week").toEqual({ planMenu: true, onBoard: false })
-      await expect(page.locator('#eWeek [data-planmenu="4"]')).toBeFocused()
-      expect(await page.locator('#eWeek [data-planmenu="4"]').evaluate(e => e.matches(':focus-visible')), 'with the cyan ring (the keys\' ring)').toBe(true)
-    }
   })
 }

@@ -156,14 +156,12 @@ it('the phone is told to tap a gold dot only where one is left: not once the onl
   press({ pdel: '0.0' }); expect(anyDot()).toBe(false)
   press({ pflag: '0.0' }); expect(anyDot()).toBe(true)
 })
-it("Sort all says what it did to a Ground list set by hand that stands in time order, as Ground's own Auto sort does", () => {
+it('Sort all on a Ground list dragged and dragged back, in time order: "Already in order", as any other (D4880)', () => {
   const told: string[] = [], was = HOOKS.toast; HOOKS.toast = ((m: string) => { told.push(m) }) as any
   try {
     as('saber', 9); askSortAll(di); sortAllCommit()
-    arrow('mv:g.0.0', 'mv:g.0.1'); arrow('mv:g.0.0', 'mv:g.0.1'); expect(day().gman).toBeTruthy()
+    arrow('mv:g.0.0', 'mv:g.0.1'); arrow('mv:g.0.0', 'mv:g.0.1')
     const n = ELOG.rows.length; told.length = 0
-    askSortAll(di); sortAllCommit()
-    expect(day().gman).toBeFalsy(); expect(told).toEqual(['Ground programme back to time order']); expect(ELOG.rows.length).toBe(n)
-    told.length = 0; askSortAll(di); sortAllCommit(); expect(told).toEqual(['Already in order'])
+    askSortAll(di); sortAllCommit(); expect(told).toEqual(['Already in order']); expect(ELOG.rows.length).toBe(n)
   } finally { HOOKS.toast = was }
 })

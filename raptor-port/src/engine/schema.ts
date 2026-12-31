@@ -199,6 +199,10 @@ export type InputPerson = {
   h?: number
 }
 
+/** AN ARRIVAL ON THE PROGRAMME (D4882). `t`: its number, a fresh id, one an arrival; the row it puts there wears it (GroundRow.arr), so the app
+ *  can tell a line that stands from one that left and came back. `over`, `under`: the lines over and under the place it was given (order.ts
+ *  nameOf), asked only while no saved day has its row. */
+export type Came = { t: string; over: string[]; under: string[] }
 /** One filed input (leave / away / medical / activity). */
 export type Input = {
   /** Stable opaque id (`newId('i')`, engine/newid.ts), minted at creation — engine (`mintInpIds` at boot, `inpId` on add). What filing/accept/undo/edit address by (13 Sep 26, ARCH-STACK 1A). Absent only inside a seed literal before boot. */
@@ -242,6 +246,11 @@ export type Input = {
   to?: string
   /** Last-modified stamp for the lateness mark: ISO 'yyyy-mm-dd', or the literal 'now' the Inputs page writes — seed; screen. */
   mod: string
+  /** ITS LAST ARRIVAL ON THE GROUND OR THE COMMON PROGRAMME, engine (state/sched-commit.ts keepCame, in the write that brings it there). A
+   *  member's write saves no day, so its row is worked out at every read and put where `over` and `under` say, and nothing done since moves it.
+   *  Absent on rejection or under Unavailable. Null when a load left the line off
+   *  (still a live input, not rejected); a version keeps that null in its own copy of the input, never a number. Neither state reserves a place. Never part of the printed details. */
+  came?: Came
   /** Landing state — engine (slots.ts acceptInput / unacceptInput). */
   acc?: InputAcc
   /** The squadron an input of ALL AVAIL / ALL alone was filed on (`u142`) — it stays there when its filer moves (the
@@ -347,6 +356,9 @@ export type GroundRow = AllhandsRow & {
   /** What the row was last made or re-made from — a short hash of the six fields its request writes ([DB-READINESS] phase 6
    *  (c); engine/overlay.ts srcvOf); a row re-made on read when it differs. Not canonical (restore.ts dayKeys). */
   srcv?: string
+  /** The number of the arrival that put it there (Input.came.t; D4882), engine (overlay.ts). Not its input's present one: the input left and came
+   *  back since, and the row goes to its time. Not canonical, no reader sees it. */
+  arr?: string
   /** NOT WRITTEN ANY MORE (the one-rule build, 12 Oct 26 — D755, D756): an input is ONE record and its row ONE row, so
    *  there is no entry mark. A row stored or issued before that build may still carry it — the old entry's identity, the
    *  group's id and a short hash of every shared field ([GROUP-INPUT-ONE-ROW], D661; engine/inputentry.ts entryIdOf,
@@ -536,8 +548,6 @@ export type Day = {
   npub?: string[]
   /** Section display order override; absent = house default — engine (order.ts). */
   secOrder?: string[]
-  /** Ground list frozen to hand order — engine (reorder.ts). */
-  gman?: boolean
   /** THE SCHEDULER'S OIL DECISIONS ([OIL-AUTO-REMOVE] §9.3, engine/oilev.ts):
    *  the whole-day blanket, the per-item marks and the three-state per-person
    *  decisions. Day CONTENT — it rides the snapshot, a parked plan and an undo

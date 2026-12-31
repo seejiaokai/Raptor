@@ -13,7 +13,7 @@ import { setPage, setBoardDay } from '../state/view'
 import { DAYS } from '../engine/data'
 import { ELOG, elogLoad } from '../engine/editlog'
 import { ensureRowIds } from '../engine/rowids'
-import { groundOrder } from '../engine/order'
+import { drawnGround } from '../engine/order'
 import { INPUTS } from '../engine/inputs'
 import { stashClear } from '../engine/weekstash'
 import { globalUndo } from '../undo/timeline'
@@ -67,11 +67,11 @@ describe('the day\'s notes', () => {
     elogLoad(); expect(whoOf()).toEqual(['Hunter'])
     expect(globalUndo().ok).toBe(true); expect(whoOf()).toEqual([])
   })
-  it('two hands, two pairs: the newest', () => {
+  it('two hands, two pairs: both, the newest last (D4780, D4880)', () => {
     as('saber', 9); three()
     as('saber', 10); arrow('mv:n.0.0', 'mv:n.0.1')
     as('hunter', 11); arrow('mv:n.0.1', 'mv:n.0.2')
-    expect(whoOf()).toEqual(['Hunter'])
+    expect(whoOf()).toEqual(['Saber, Hunter'])
     expect(globalUndo().ok).toBe(true); expect(whoOf()).toEqual(['Saber'])
   })
 })
@@ -96,13 +96,13 @@ describe('a wave\'s In-time lines', () => {
   })
 })
 
-describe('Sort all where nothing anyone sees moves', () => {
-  it('a Ground row added last that is drawn first by its time: no line, as Ground\'s own Auto sort', () => {
+describe('Sort all and a Ground row added last with the first time (D4880)', () => {
+  it('it stands where it was added till Sort all takes it to its time: one line, and none when pressed again', () => {
     as('saber', 9); askSortAll(di); sortAllCommit()
     press({ gradd: '0' }); const i = day().ground.length - 1
     expect(writeText(`gr:0.${i}.str`, '04:00')).toBe(true); expect(writeText(`gr:0.${i}.end`, '04:30')).toBe(true)
-    const drawn = () => groundOrder(day().ground, day().gman).map((x: any) => x.row.rid), before = drawn(), n = ELOG.rows.length
-    askSortAll(di); sortAllCommit()
-    expect(drawn()).toEqual(before); expect(said(n)).toEqual([])
+    const drawn = () => drawnGround(day()).map((x: any) => x.row.rid), before = drawn(); let n = ELOG.rows.length
+    askSortAll(di); sortAllCommit(); expect(drawn()).toEqual([before.at(-1), ...before.slice(0, -1)]); expect(said(n)).toHaveLength(1); n = ELOG.rows.length
+    askSortAll(di); sortAllCommit(); expect(said(n)).toEqual([])
   })
 })

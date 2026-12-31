@@ -99,10 +99,12 @@ const eachPart = (addr: string, from: string | null | undefined, to: string | nu
 
 type Crowd = Map<string, Map<string, string>>
 /* EVERY LIST OF A DAY THAT CAN BE PUT IN ANOTHER ORDER, under the very name the count gives a new order of it (Unit.item) */
+/* (an input's line with the number of its arrival, schema.ts Came: one that left and came back since an act no longer stands where that act put it) */
+const plainRow = (x: string): string => x.split('@')[0]!
 function listsOf(d: Day, di: number, crowd: Crowd): Map<string, string[]> {
   const out = new Map<string, string[]>()
   const rows = (name: string, list: { rid?: string }[] | undefined) => out.set(`mov:${di}.${name}`, asList(list).map(r => String(r?.rid || '')))
-  rows('wave', d.waves); rows('programme', d.allhands); rows('dutyblock', d.dutywaves); rows('ground', drawnGround(d))
+  rows('wave', d.waves); rows('programme', d.allhands); rows('dutyblock', d.dutywaves); out.set(`mov:${di}.ground`, drawnGround(d).map(r => String(r.rid || '') + (r.arr ? '@' + r.arr : '')))
   for (const [kind, list] of Object.entries(d.sims || {})) rows('sim.' + kind, list as { rid?: string }[])
   for (const w of asList(d.waves)) {
     rows('formation.' + w.rid, w.formations)
@@ -178,15 +180,17 @@ export function whatChanged(was: Day, now: Day, di: number): Did | null {
 /* ---- whose act a waiting change is ---- */
 /** null: something changed it since and left no record, so nobody can be named. undefined: no act here tells of it. */
 type Hand = number | null | undefined
-/** `put`: the act is a plan put in, and tells what that plan brought */
-export type Act<R> = { by: R; did: Did; put?: true; lines?: Placed; sort?: true }
+/** `put`: the act is a plan put in: with `base` it tells what that plan brought, else what the putting-in altered of it */
+export type Act<R> = { by: R; did: Did; put?: true; base?: true; lines?: Placed; sort?: true }
 /** WHICH LINE OF A WAVE'S LIST A PRESS TOUCHED, as the control that did it says (a line has no id, and two can read the same): `from`, for
  *  each line after it, the place it stood at before (-1: a new line); `key`, the list. (`sort`, on the act: Auto sort and Sort all keep lines that
  *  read the same in their own order) */
 export type Placed = { key: string; from: number[] }
 export interface Hands<R> {
-  /** whose a line of "To go out" is: a box, a row, a line, a note or an order. */
+  /** whose a line of "To go out" is: a box, a row, a line or a note; of an order, whoever turned something last. */
   unit(u: Unit): R | null
+  /** whose a new order is: everybody whose turn of two of its entries still stands, the newest last; null where one of them cannot be told. */
+  turned(u: Unit): R[] | null
   /** the act by which a person came to a place, or left it (`other`: who the line says left it, or came, for them). null: changed since
    *  with no record. undefined: no act here tells of it. `doubt`: it is one of several people's, and this is the newest it can be. */
   person(u: Unit, place: string, person: string, came: boolean, other?: string): (Act<R> & { doubt?: true }) | null | undefined
@@ -258,7 +262,7 @@ export function lineOf<T extends Told>(rows: readonly T[], iso: string, active: 
 export function actsOf<T extends Told>(rows: readonly T[], iso: string, line: { put: number; at: number[] }, out: number, issue?: number): Act<T>[] {
   const acts: Act<T>[] = [], put = line.put > out ? rows[line.put]!.did![iso]!.put! : undefined
   const base = put && (issue == null || put.vs == null || put.vs === issue ? put.base : put.back?.[issue])
-  if (base && (base.at || base.of)) acts.push({ by: rows[line.put]!, did: base, put: true })
+  if (base && (base.at || base.of)) acts.push({ by: rows[line.put]!, did: base, put: true, base: true })
   for (const i of line.at) {
     const { at, of, put: puts } = rows[i]!.did![iso]!
     const lines = placedBy(rows[i]!), sort = isSort(rows[i]!)
@@ -361,8 +365,9 @@ function passOn({ lines, gone }: Way, out: readonly string[], next: readonly str
 const readsAs = ({ lines, gone }: Way) => JSON.stringify([lines, [...gone].sort((x, y) => x.at - y.at)], (_, x: unknown) => x === undefined ? 'none' : x)
 
 /** `acts`: those that built this day since it went out, in the order they built it (actsOf). `whole`: the whole day's (dayActs).
- *  `whose`: the person an act is by, for of several acts that can each have made a change all may be one person's. */
-export function handsOf<R>(acts: readonly Act<R>[], issued: Day, live: Day, di: number, whole: readonly Act<R>[] = acts, whose: (by: R) => unknown = by => by): Hands<R> {
+ *  `whose`: the person an act is by, for of several acts that can each have made a change all may be one person's.
+ *  `given`: whoever last put the input of this row on the day (`before` that act, else with no act on the day). */
+export function handsOf<R>(acts: readonly Act<R>[], issued: Day, live: Day, di: number, whole: readonly Act<R>[] = acts, whose: (by: R) => unknown = by => by, given: (row: string, before?: R) => R | null = () => null): Hands<R> {
   const inputs = inputRowIds(issued, live), crowds = [peopleOf(issued, di, inputs), peopleOf(live, di, inputs)]
   const lists = [listsOf(issued, di, crowds[0]), listsOf(live, di, crowds[1])], days = [dayAt(issued, di), dayAt(live, di)]
   const rowsNow = rowPaths(live)
@@ -581,37 +586,58 @@ export function handsOf<R>(acts: readonly Act<R>[], issued: Day, live: Day, di: 
      so which pairs of them stood the other way round is read the same way at every step as it is today: the newest act after which a
      pair did, and before which it did not (one of them was not there, or they stood as they went out). By the entry, never its words:
      of two lines alike each has its own place. */
-  const orderHand = (u: Unit): Hand => {
-    const key = u.item, [a, b] = lists.map(l => l.get(key) ?? [])
+  type Turn = { i: number; by: R } | null | undefined
+  /* A TURN IS WHOEVER'S ACT MADE IT (D4780, D4785): a drag, a sort, an Accept (its input goes to its time: D4882), the pick that brought in a plan on
+     which it stood. One filed, or moved to the day, goes to its time with no act on the day at all: then it is whoever put the input there last
+     (`given`). So it is too where a pick altered the plan it brought in: what a plan held as the day went out is its picker's (`base`), but what the
+     pick then moves on it is an input that came on again since, on every plan alike (D4781), and the picker did nothing to it. An input that has stood
+     on the day since it went out has done nothing: where the plan never held it, the order is that plan's, and its picker's.
+     Where both are inputs' and two people did so, it cannot be told. */
+  const numbers = [issued, live].map(d => new Map(asList(d.ground).map(r => [String(r.rid || ''), r.arr])))
+  const turnOf = (i: number | null, ids: string[]): Turn => {
+    const act = i == null ? undefined : acts[i]!, own = ids.filter(id => inputs.has(id)), again = own.filter(id => numbers[0]!.get(id) !== numbers[1]!.get(id))
+    if (act && !(act.put && !act.base && again.length)) return { i: i!, by: act.by }
+    const last = (act ? again : own).map(id => given(id, act?.by)).filter(x => x != null) as R[]
+    return last.length && last.every(x => whose(x) === whose(last[0]!)) ? { i: i ?? acts.length, by: last[0]! } : null
+  }
+  const orderHands = (u: Unit): Turn[] => {
+    const key = u.item, [wentOut, stands] = lists.map(l => l.get(key) ?? []), [a, b] = [wentOut!.map(plainRow), stands!.map(plainRow)]
     const row = (d: Day) => new Map(asList(d.ground).map(r => [r.rid, r])), ground = key === `mov:${di}.ground` ? [row(issued), row(live)] : null
     /* (each list matched once, however many acts left it so) */
     const known = new Map<string, Map<number, number>>()
     const placesIn = (list: string[]): Map<number, number> => {
       const k = list.join(U)
-      if (!known.has(k)) known.set(k, new Map(stoodIn(key, a, list, issued, live)))
+      if (!known.has(k)) known.set(k, new Map(stoodIn(key, a, list.map(plainRow), issued, live)))
       return known.get(k)!
     }
     const crossed = (places: Map<number, number>, i: number, p: number) => (places.get(i) ?? -1) > (places.get(p) ?? Infinity)   // a[i] went out above a[p], and stands below it
     const steps: { i: number; was: Map<number, number>; now: Map<number, number> }[] = []
-    const pair = (i: number, p: number): Hand => {
+    const pair = (i: number, p: number): Turn => {
       for (const [n, x] of changes(key).entries()) {
         const s = steps[n] ??= { i: x.i, was: placesIn(x.was), now: placesIn(x.now) }
-        if (!crossed(s.now, i, p)) return null
-        if (!crossed(s.was, i, p)) return s.i
+        if (!crossed(s.now, i, p)) return turnOf(null, ground ? [a[i]!, a[p]!] : [])
+        /* (one of the two left after this act and came back: its coming put them so) */
+        const since = ground ? [a[i]!, a[p]!].filter(r => (x.now.find(y => plainRow(y) === r) ?? r) !== stands!.find(y => plainRow(y) === r)) : []
+        if (since.length) return turnOf(null, since)
+        if (!crossed(s.was, i, p)) return turnOf(s.i, ground ? [a[i]!, a[p]!] : [])
       }
-      return undefined
+      return turnOf(null, ground ? [a[i]!, a[p]!] : [])
     }
-    const today = placesIn(b), stood = [...today.keys()].sort((x, y) => x - y), hands: Hand[] = []
+    const today = placesIn(b), stood = [...today.keys()].sort((x, y) => x - y), hands: Turn[] = []
     for (const [k, i] of stood.entries()) for (const p of stood.slice(k + 1)) {
       if (!crossed(today, i, p)) continue
       const [x, y] = [b[today.get(i)!]!, b[today.get(p)!]!]
       if (ground && !turnedByHand(ground[0].get(a[i])!, ground[0].get(a[p])!, ground[1].get(x)!, ground[1].get(y)!)) continue
       hands.push(pair(i, p))
     }
-    if (hands.length) return newest(hands)
+    if (hands.length) return hands
     /* nobody passed anybody: only an empty box more or less among the same people */
     const last = changes(key)[0]
-    return last && last.now.join(U) === b.join(U) ? last.i : null
+    return [last && last.now.join(U) === stands!.join(U) ? { i: last.i, by: acts[last.i]!.by } : null]
+  }
+  const turned = (u: Unit): R[] | null => {
+    const its = orderHands(u)
+    return its.some(t => t == null) ? null : [...new Set((its as { i: number; by: R }[]).sort((x, y) => x.i - y.i).map(t => t.by))]
   }
 
   const said = (i: Hand): R | null => (i == null ? null : acts[i].by)
@@ -626,8 +652,9 @@ export function handsOf<R>(acts: readonly Act<R>[], issued: Day, live: Day, di: 
       const last = whole.filter(x => x.did.at?.['h|' + warning]).at(-1)
       return last?.did.at!['h|' + warning]![1] === (hidden ? 'h' : '') ? last.by : null
     },
+    turned,
     unit: u => {
-      if (u.aspect === 'order') return said(orderHand(u))
+      if (u.aspect === 'order') return turned(u)?.at(-1) ?? null
       const boxes = u.boxes.filter(b => !b.addr.startsWith('iu:'))
       if (boxes.length && /^(dn|it|tr):/.test(boxes[0].addr)) return said(lineHand(u))
       if (u.aspect === 'add' || u.aspect === 'remove') {
