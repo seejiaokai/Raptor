@@ -184,10 +184,36 @@ failure on the way was the test's own: it listened for the right button's menu o
 **The failed cure is out whole:** `stoodthere.ts` is `main`'s again word for word, `eatAnswerTwin` too.
 
 ## Chat 710: `main` in, the presses in a real browser (31 Dec 26, evening)
-**`main` brought in** (2fc5c4c759, the Leave War's landings with it): `ui/presses.ts` keeps both sides' additions side by side, its reset for the tests clears both; nothing else of the code clashed. On the joined code 798 tests in 29
-files passed (runs 52967874119, 52967873910), the Leave War's press guards still running when written (52967874364).
+**`main` brought in** (2fc5c4c759, the Leave War's landings with it): `ui/presses.ts` keeps both sides' additions side by side, its reset for the tests clears both; nothing else of the code clashed. On the joined code 1,581 tests in 43
+files passed (runs 52967874119, 52967873910, 52967874364), every press guard of the app and the Leave War among them.
 **In a real browser on GitHub** (`scripts/handpass/cardjump.mjs`, run 52967822546, a computer's size; pictures `D:/raptor-work/710/cj-pause/`): two presses where "Suspend" or "Archive" comes, three where "Delete" comes, three drifting 16 pixels a press,
 three 0.3 s apart, and a second press 30 pixels off, the road every earlier form left: each time his row open, both changes kept, "Delete" not armed. Two presses 0.9 s apart suspend him, as a press of his own should. "Keep editing" three times: nothing here, by where it stands.
 The picture of the 30-pixel try opened by the host. The same at a phone's size: `e2e/users-fit.spec.ts`, in the full check.
+
+## The pause's walk: its scenarios and its size (31 Dec 26, chat 710)
+**Two lists, each blind to the other:** Astra 18 with a table of doors, a fresh Opus 18 with one (`D:/raptor-work/710/report-scen-ASTRA.md`, `report-scen-OPUS.md`). Neither named a fault. Joined into walker d (Admin → Users and the plain round, A1 to A10; signs off) and walker e
+(every other page, B1 to B10): `docs/superpowers/briefs/2026-12-31-quick-press-walk-d.md`, `-e.md`. S = Astra's, O = the Opus's.
+| Here | From | | Here | From |
+|---|---|---|---|---|
+| A1 | S1, O1 | | B1 | S11, O7 |
+| A2 | S1, S3, O3 | | B2 | S10, O7 (c), O12 |
+| A3 | S2, O4 | | B3 | S12, O8 |
+| A4 | S14, O9 | | B4 | S6, O5 |
+| A5 | S4, O10 | | B5 | S17, O11 |
+| A6 | S5, O9 (c) | | B6 | S14, S16, O13 |
+| A7 | S7, O6, O15 | | B7 | S13, O16 |
+| A8 | S15, O14 | | B8 | S6 (the member), O17 |
+| A9 | S8, S9, O2, O12 | | B9 | S15, O17 (c) |
+| A10 | S18, O18, a round of his own | | B10 | the last press after a switch (the host's), a round of his own |
+
+**Set aside, each with its reason:** S3's and S16's 499, 500 and 501 thousandths, S8's pen beside a finger and S16's late "Discard" on a stalled phone: tests with a set clock, which no browser driver can place so exactly. S15's every form: all come back by one function and one card
+(`DiscardCard.tsx`, the only card that says `pauses`), and the older browser tests open each door (`msq-guard-discard*.spec.ts`); B9 walks five of the seldom used. One changed box, one put back, a file: whether the question comes at all is untouched. S13's chart question, S17's other cards: untouched, held by
+their own tests; B5 walks the Input window's two. S6's bell routes but two: one list, one closing. S10's drag over three days: B2 (c), (d). O10's Enter and Escape: open readings, held by tests as built; typing after a held press is A9 (c), recorded.
+**The five lines.** 1. Type C (what a quick press does) with D (every door of the one card). No look changed, no drawing. 2. Only a walk finds: where each page really brings its form and what comes under the finger; what a phone's browser does with a held tap; a button left dead afterwards; whether the pause lives with the
+Filter's and the Leave War's own half seconds, which came from `main`. 3. The ledger: this job's own three walks, 40 to 87 minutes each: one fault that failed a cure (the drift), then the 30-pixel road, which no test had. 4. Two fresh Opus in Claude's cloud at once (high risk: d signs off, e breaks), 10 scenarios each, phone, phone
+on its side and computer, about 115 and 125 minutes. 5. Its row in `docs/walk-ledger.md` after it.
+**The lessons of §7.11:** as held for the first walk above, with these places: 1, 20, 30, 51, 55: A1, A2, B1. 2: A9, B6. 4, 12, 19: B1, B2, B5. 5, 34, 38: A3, A4. 10, 46: A7 (d). 14, 36: A9 (c). 17, 66: A1 (c), A7, B10. 25, 57: B3. 33: every question's words read, in the order. 35, 45, 52: A4, B6. 49: A3. 60: B5. 63: A2 (one Undo for one Save).
+21, 47: his iPhone, named to him. What cannot apply is as listed there, and 67 to 69 with it: no right, no note naming two things, no figure changed.
+**Guide:** none: nothing people set out to do was added.
 
 ## Not checked
