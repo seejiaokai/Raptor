@@ -15,3 +15,16 @@
 | 6 | **A press outside to look at another day** closes the window, or asks | Left as it is (D1985) | |
 
 **Put to him:** 1 and 2 drawn, 3 told as the next to draw, 4 in one line.
+
+## After Fable's review (the same day; its report: `2026-12-31-event-window-fable-review.md`)
+
+**Taken and drawn** (`v2.mjs`, `page-3.py` in `raptor-port/docs/mock/2026-12-31-lw-windows-keys/`), each put to him:
+- The computer's window 420 wide, not 547 to 560: everything already fits a phone's 402. It hides less and lands at the left less often.
+- On an event already several days long, the two buttons read "Only Fri 18 Dec" and "Whole event", and Delete reads "Delete Fri 18 Dec" or "Delete whole event". "Whole event", not Fable's "All 5 days": it stays true when the dates are changed on the calendar. The amber line is then only for fewer days picked. A new or one-day event keeps "This day", "A range", "Delete".
+- The mark in the app's own brighter picked look (`.mx-wrap.selecting .mx td.selcell`), shown with no yellow box over it.
+- The five Kinds on one row (8 of padding at each side, 6 between), so "This day" and "A range" stand in sight above Save with the keys up.
+- Told to him as readings: a middle day splits the event in two; "Only" with nothing changed leaves one bar; an event opened from the Events list has no tapped day, so no "Only" button.
+
+**Left, and why:**
+- A click on the grid while the window is open, on a computer (D641's wish): it is [LW-WINDOWS-NONBLOCKING]'s, waiting on his choice there; said to him in one line.
+- The window going back down when a preset is tapped with the keys up: for his iPhone (D4751); said on the page.
