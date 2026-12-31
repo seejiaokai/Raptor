@@ -11861,8 +11861,8 @@ screen:
   (seat, then the category when there is one). Order is OCU first, pilots
   before WSOs, then callsign — the trainees the card is for come first. The
   search narrows by callsign as you type; Enter in the search picks a sole
-  match; a click picks. *[8 Nov 26, D1931 (replaces D191): no student can be
-  added by a typed name — the typed adds below go when [TRK-NO-TYPED-STUDENT]
+  match; a click picks. *[31 Dec 26, D4900: no student can be
+  added by a typed name nor renamed in the Tracker — the typed adds below, and the pencil, go when [TRK-NO-TYPED-STUDENT]
   is built; until then they stand as described.]* **A callsign typed into the search that matches
   NOBODY, with "Or type a callsign" empty, is the name to add (D191, 25 Sep
   26):** the line under the search reads "Nobody on the roster matches “…”.
@@ -12119,7 +12119,7 @@ His "As recommended" to the four questions of `docs/mock/2026-10-17-tracker-r1/i
   A built-in chart an import put away holds him after its Restore only if he had finished it, and takes him off no other
   chart. A student given his callsign with the pencil on one chart and picked from the list on another is one man, and leaves
   both. (26 Dec 26, chat 599 — pins `src/tracker/gone-kept.test.ts`, `src/tracker/gone-random.test.ts`.) One road is left,
-  until the build of D1931 removes it: his callsign typed in "+ Add" puts him on a chart until the next start.
+  until the build of D4900 removes it: his callsign typed in "+ Add" puts him on a chart until the next start.
   Each squadron's Tracker is told of every squadron's deleted men, by id alone: a file of 142's course imported on 149 holds 142's men (26 Dec 26, chat 599).
 - **D982.** As ruled.
 - **Landing.** Coming back to the Tracker (a Log out and in, a member's first visit) lands as a pick does, on the last

@@ -143,7 +143,7 @@ label (`core.js:renameStudent`, 10 Sep 26 — everyone may, like + Add and
 Remove; refuses a name another enrolment on the course already holds; the id
 and every id-keyed record are untouched). **The Tracker lives in Raptor for good (D1538):** no change has to
 keep a standalone Tracker working, and the code kept only for one is gone ([TRK-STANDALONE-LEFTOVERS], 5 Nov 26). With
-nobody on the roster to offer, + Add is still the plain "Student callsign:" box (pinned in `tracker.test.tsx`) until [TRK-NO-TYPED-STUDENT] removes it (D1931).
+nobody on the roster to offer, + Add is still the plain "Student callsign:" box (pinned in `tracker.test.tsx`) until [TRK-NO-TYPED-STUDENT] removes it, and the pencil on a student's chip with it: a student is one of the app's people, by his fixed id (D4900).
 Raptor's roster and sign-in reach the Tracker only through `people.js` and `role.js`, wired by `peoplewire.ts` (`state/store.ts` and
 `ui/logout.ts` also call `role.js`, for the session's end and the logout question); its screens
 may use Raptor's own `ui/` parts. Design:
