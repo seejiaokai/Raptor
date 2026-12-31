@@ -46,7 +46,7 @@ never needs his yes.
 | §The rules diet | 16,500 |
 | §The platform and the database | 14,650 |
 | §Readers and checks | 10,133 |
-| §Order of work | 16,700 |
+| §Order of work | 17,150 |
 | §Multi-squadron reads and one-offs | 10,654 |
 | §Mock-ups and question pages | 7,200 |
 
@@ -56,6 +56,8 @@ which job's lines came in, and who compared before and after.
 **Last tidied:** 31 Dec 26 (chat 683, again), as D4870's lines came in from `main` beside D4861's, the page 306 bytes over: D4861's line on what the shorter print shows, needed only by the job that builds it, moved word for word to §Readers and checks, marked there as not built, that figure raised by its size; three phrases there shortened. On the page a pointer and half a line on the full rows, each said at the top of the page or in `doc-structure.md`, taken out. Compared before and after by a fresh Opus, which worded the mark and saw the two cuts.
 
 **Before that:** 31 Dec 26 (chats 679 and 683), for D4861's line: seven "When-needed guide" pointers and one sentence on walks, each said elsewhere on the page, taken out, and two lines that leaned on a pointer now name their section; no figure raised. Compared before and after by a fresh Opus.
+
+**Beside it, on `main`:** 31 Dec 26, for the lines of D4910 and D4911 in §Order of work: D23's line there joined into it and the new line cut to what a chat choosing its next job needs, its other readings left in the full row; still 421 bytes over, so its figure goes from 16,700 to 17,150. A fresh Opus compared before and after, its three changes made; in §Readers and checks two small words cut from D23's line for D4911's number.
 
 **Before that:** 29 Dec 26 (chat 657), as the database limits test's rulings came in from its branch: its own rules (eighteen lines, two halves of another and the line on how the IT side's kit is run once) moved whole to `raptor-port/docs/superpowers/specs/2026-12-29-db-limits-test-rules.md`, one pointer line left in §The platform and the database; that section's figure not raised, with room made for what every chat on the database needs (Teams messages, old data, the full test before the hand-over, the IT side's kit, the hidden bar). On the page the held room is used and its row out: 151 bytes of the 4,850 taken, the figure down to 41,754. A fresh Opus compared before and after.
 
