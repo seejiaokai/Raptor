@@ -89,3 +89,18 @@ Part 9 of `../mock/2026-12-30-holiday-drawings/`, five views side by side (`D:/r
 - **The import preview and "Every …day":** untouched, by the code only.
 
 ## 10. The code read
+One fresh Astra, blind, high thinking, 31 Dec 26, on the branch at `a31148258b`: the order `../superpowers/briefs/2026-12-31-holiday-more-mark-coderead-brief.md`, the report
+`D:/raptor-work/687/read-astra-report.md`. Four finds, six suspicions; the host pressed what could be a fault (`D:/raptor-work/687/walk/host/`).
+| # | The find | Pressed by the host | Disposition |
+|---|---|---|---|
+| 1 | **NEW.** At the form's lowest, at the end, the LONGER button ("Add a leave period for 1 Jan – 29 Feb…") stands on two lines, the first cut at the top | yes: at 360 wide and on a computer whose bars show; not at 402. The mark's own room, kept free beside the words, made it wrap | cured: the button takes the whole width there, the words above it alone keep clear of the mark; red first |
+| 2 | **NEW, larger letters alone.** At the lowest, a reason Save did not save whose letters are larger than ours (18 px and up, ours are 12) is hidden whole, or the green line is looked for in its place | yes, 18 to 40 px, alone and with the others | cured: lines are taken as they stand on screen, and the very first shows as far as it goes; red first |
+| 3 | The amber button's words changing behind the form (a leave period made or undone elsewhere) leave him where he had swiped | seen in the walk (M4) | kept: `holidaystatus.test.tsx` holds it on `main` on purpose, and what changed is the thing in sight; a reading of D4832's "something new", told to him |
+| 4 | "↓ 1 more" while all the button's words show and only the amber box's foot is hidden | seen in the walk (M1) | no fault: D4832 counts messages "not yet wholly in sight" |
+| S | Dragged at the end of the messages, his place may be lost | no: five drags, both engines, his place kept to the pixel | none |
+| S | The keys on the longer button | with 1: a test, by focus, at both heights and widths | cured with 1 |
+| S | Fractions of a pixel; a swipe begun on the mark | walked: M8 at eight real scales, M9 | none |
+| S | The mark's own letters enlarged past its 64 px; letters changing size while the form stands | not pressed: nothing in the app changes them | none |
+
+**The walk missed 1:** it walked the longer button on a computer at a height where it fits on one line (M4, dragged low), never at the lowest. The order's lesson list has its kind: §7.11 (1), a surface with
+more than one state, each state at each size; the state left out was the button's other words.

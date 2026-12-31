@@ -5234,6 +5234,44 @@ test('the Holidays form, days published one after another: a long message stoppe
     expect.soft(await holWayOut(room), `the button's words whole at the end, ${width} by ${height}`).toBe(true)
   }
 })
+/* the code read of 31 Dec 26: the LONGER button took the mark's room as its own at the form's lowest, wrapped to two lines and stood with the first one cut at the end */
+test('the Holidays form dragged low, a year covered in part: the words of "Add a leave period for…" are whole at the end, by a swipe and by the keys', async ({ page }) => {
+  test.slow()
+  const { tid, press, drag, room } = await lowHolidayForm(page)
+  expect(await page.evaluate(() => (window as any).lwCreateWar('Exercise', '2028-03-01', '2028-04-30'))).toBe('created')
+  for (const width of [page.viewportSize()!.width, 360]) {
+    await page.setViewportSize({ width, height: 700 }); await page.waitForTimeout(200); await drag(70)
+    await press(tid('holcal-day-2028-01-05')); await press(tid('holcal-day-2028-01-04')); await press(tid('hol-save'))
+    await expect(tid('hol-wait-period')).toHaveText('Add a leave period for 1 Jan – 29 Feb…')
+    for (const y of [456, 580]) {
+      await drag(y); await press(tid('hol-save'))
+      expect.soft((await holStops(room)).faults, `${width} wide, dragged to ${y}`).toEqual([])
+      expect.soft(await holWayOut(room), `its words whole at the end, ${width} wide, ${y}`).toBe(true)
+      await room.evaluate(e => { e.scrollTop = 0 }); await tid('hol-wait-period').focus(); await page.waitForTimeout(100)
+      expect.soft(await holWayOut(room), `its words whole as the keys reach it, ${width} wide, ${y}`).toBe(true)
+    }
+    /* the words before it still keep clear of the mark beside them */
+    await press(tid('hol-save')); const { over } = await holSaidSeen(page); expect.soft(over, `the mark lies over no words, ${width} wide`).toBe(false)
+    await room.evaluate(e => { e.scrollTop = e.querySelector('.hol-waiting')!.getBoundingClientRect().top - e.getBoundingClientRect().top - 6 }); await page.waitForTimeout(100)
+    expect.soft([(await holSaidSeen(page)).over, await tid('hol-more').textContent()], `nor over the amber words, ${width} wide`).toEqual([false, '↓ 1 more'])
+  }
+})
+/* the same read: letters larger than ours in the lowest strip. The line is shorter than the room but begins below its top, so it was judged to fit by waiting, and hidden whole; with the green line
+   said too, the line looked for was the green one, first in the page though red stands first on screen */
+test('the Holidays form at its lowest with larger letters: why Save did not save is never hidden, alone or with the others', async ({ page }) => {
+  const { tid, press, drag, room } = await lowHolidayForm(page)
+  const first = () => room.evaluate(e => { const red = e.querySelector('.every-err')!, g = document.createRange(), b = e.getBoundingClientRect(); g.selectNodeContents(red); const l = g.getClientRects()[0]
+    const foot = Math.min(l.bottom, b.bottom); return [l.top + 5, (l.top + foot) / 2, foot - 3].map(y => { const t = document.elementFromPoint(l.left + 3, y); return !!t && red.contains(t) }) })
+  for (const [size, line] of [[18, 22], [22, 26], [26, 30], [40, 56]]) {
+    await page.addStyleTag({ content: `.hol-room > .every-err,.hol-room > .hol-outdate{font-size:${size}px!important;line-height:${line}px!important}` })
+    await drag(70); await press(tid('holcal-day-2028-01-04')); await drag(580); await press(tid('hol-save')); await expect(tid('hol-waiting')).toHaveCount(1); await page.waitForTimeout(100)
+    expect.soft(await first(), `with the others, letters ${size}`).toEqual([true, true, true])
+    /* alone: a short form that is none */
+    await drag(70); await tid('hol-short').fill('#'); await press(tid('holcal-day-2028-01-18')); await drag(580); await press(tid('hol-save')); await expect(tid('hol-waiting')).toHaveCount(0); await expect(tid('hol-outdate')).toHaveCount(0); await page.waitForTimeout(100)
+    expect.soft(await first(), `alone, letters ${size}`).toEqual([true, true, true])
+    await drag(70); await tid('hol-short').fill('PH')
+  }
+})
 test('the Holidays form on a phone held sideways: what is said ends on a whole line, with the mark', async ({ page }) => {
   test.skip(!isPhone(), 'a phone held sideways')
   const { tid, press, room } = await lowHolidayForm(page)

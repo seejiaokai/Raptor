@@ -316,11 +316,11 @@ function markOf(room: HTMLElement): Mark | null {
   const boxes = said.map(e => lineOf(e.getBoundingClientRect())), more = boxes.filter(l => l.end > foot + 1).length
   if (!more) return null
   /* until he swipes, a message that does not fit whole waits whole; swiped, or where not one fits, what shows goes line by line */
-  const whole = room.scrollTop < 1 ? boxes.filter(fits) : [], lines = said.flatMap(linesOf)
+  const top = room.scrollTop < 1, whole = top ? boxes.filter(fits) : [], lines = said.flatMap(linesOf).sort((a, b) => a.top - b.top)   // as they stand on screen: red may be drawn before green
   const last = Math.max(0, ...(whole.length ? whole : lines.filter(fits)).map(l => l.end + 1))
-  /* no line whole in sight, between two of them: the next waits as well, unless it is taller than the room, when a part of it is better than nothing */
+  /* no line whole in sight, between two of them: the next waits as well, unless it is taller than the room, or the very first (nothing brings that one higher), when a part of it is better than nothing */
   const next = lines.find(l => l.words > foot + 1)
-  const from = Math.min(foot, last || (next && next.words - next.top <= foot - box.top + 1 ? next.top : foot)), tall = Math.ceil(box.bottom - from)
+  const from = Math.min(foot, last || (!top && next && next.words - next.top <= foot - box.top + 1 ? next.top : foot)), tall = Math.ceil(box.bottom - from)
   return { more, tall, up: Math.min(tall, room.clientHeight - MARK) }
 }
 function MoreSaid({ room, count }: { room: RefObject<HTMLElement | null>; count: { current: () => void } }) {
