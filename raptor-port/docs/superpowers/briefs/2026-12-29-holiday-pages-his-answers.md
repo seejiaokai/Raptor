@@ -86,3 +86,13 @@ What he was told (a fresh Opus read it twice; scripts, numbers and pictures `D:/
 "all windows" answers: should "just above the keyboard" cover every Leave War window, or only the event window? He was told it means those that float over the grid, and that either reply is
 also his yes to the changes from Astra's review, listed to him in the same message (`2026-12-31-event-window-phone-astra-review.md`), with the new parts drawn for him before they are built.
 "merge live" is for pull request 1113.
+
+# His answer to the event window's drawings (chat 699)
+
+**His exact words, 31 Dec 26, about 12:30, in the opening message to chat 699:** "My answer to the drawings: yes to all"
+The page he answered: https://claude.ai/artifact/VsvmsTSabCf6wNBFeUXz99 (its copy: `raptor-port/docs/mock/2026-12-31-lw-windows-keys/page.html`), its three drawings, 1 the cyan mark, 2 the Kinds
+coming up with the keys, 3 the amber line, and its list of the agent's readings. He was told beside it: "You only need to answer those if one is wrong", and that a merged event just opened says Delete's half from the start.
+
+**TAKEN BACK by him the same day. Nothing on that page is approved.** His exact words, 31 Dec 26, to chat 699, with a picture of drawing 1's "On a computer" (14 to 17 Dec picked, the window left of them):
+"Confirm, how does it react on desktop if I select an event on the left side of the desktop will the window show on the right side or will the grid auto scroll to be in view?"
+Then: "I'm answer to the drawings is not yes to all yet. Show me the mock up first with the fixes I mentioned"
