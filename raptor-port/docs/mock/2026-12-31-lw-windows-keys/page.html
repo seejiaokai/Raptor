@@ -33,13 +33,14 @@ dialog img{width:auto;max-width:100%;margin:68px auto 20px}
 
 <h1>The Leave War's event window, drawn</h1>
 <div class="now">
-<p><b>Three drawings to approve.</b> I recommend yes to all three.</p>
+<p><b>Four questions.</b> I recommend yes to 1, 2 and 4, and A for 3. <b>3 and 4 are new,</b> from looking at the design again.</p>
 <ol>
 <li><a href="#mark">The day you tapped is marked cyan</a></li>
 <li><a href="#kinds">Tapping Name brings up the Kinds with the keyboard</a></li>
-<li><a href="#words">An amber line before Save or Delete takes other days away</a></li>
+<li><a href="#split"><b>New:</b> "This day" changes that day alone</a></li>
+<li><a href="#desk"><b>New:</b> on a computer the window opens at the side, clear of your days</a></li>
 </ol>
-<p>Answer in the chat: "yes to all", or the number and what to change.</p>
+<p>Answer in the chat: "all as recommended", or the number and what to change.</p>
 </div>
 <p class="dim">Every picture is the real app with the new part drawn on it. Yellow boxes only show you where to look. The ones headed "Today" have nothing new drawn on them. The phone pictures are as wide as your iPhone; some are cut at the foot. Tap a picture to make it larger.</p>
 
@@ -48,9 +49,9 @@ dialog img{width:auto;max-width:100%;margin:68px auto 20px}
 <div class="pair three">
 <figure><button class="pic"><img src="img/today.jpg" width="804" height="1380" alt="Phone today: the keyboard up at once, the window at the top, 18 Dec out of sight"></button><figcaption><b>Today</b>You tap Fri 18 Dec. The keyboard comes up at once, the window covers the grid, and nothing marks the day.</figcaption></figure>
 <figure><button class="pic"><img src="img/mark.jpg" width="804" height="1380" alt="Phone, drawn: the event window at the foot with no keyboard, Fri 18 Dec marked cyan on the Event 1 row"></button><figcaption><b>New: an empty day</b>You tap Fri 18 Dec. The window opens at the foot with no keyboard, and the day stays marked while it is open.</figcaption></figure>
-<figure><button class="pic"><img src="img/words.jpg" width="804" height="1380" alt="Phone, drawn: a merged event on 14 to 18 Dec, only Fri 18 Dec marked, the grid moved up above the window"></button><figcaption><b>New: one day of a merged event</b>Exercise runs 14 to 18 Dec. You tapped 18 Dec, then Edit, then "This day". Only that day is marked, and the grid has moved up so you can see it.</figcaption></figure>
+<figure><button class="pic"><img src="img/oneday.jpg" width="804" height="1140" alt="Phone, drawn: a merged event on 14 to 18 Dec, only Fri 18 Dec marked, the grid moved up above the window"></button><figcaption><b>New: one day of a merged event</b>Exercise runs 14 to 18 Dec. You tapped 18 Dec, then Edit, then "This day". Only that day is marked, and the grid has moved up so you can see it.</figcaption></figure>
 </div>
-<div class="wide"><figure><button class="pic"><img src="img/markdesk.jpg" width="1500" height="1069" alt="Computer, drawn: 14 to 17 Dec picked on the calendar and all four days marked on the grid"></button><figcaption><b>On a computer</b>The window opens ready to type, as today. Pick several days and all of them are marked.</figcaption></figure></div>
+<p>On a computer the window opens ready to type, as today, and the days are marked there too: the pictures are in 4.</p>
 
 <h2 id="kinds">2. Tapping Name brings up the Kinds with the keyboard. Build it like this?</h2>
 <p>When it happens: on a phone, every time an admin types a name of their own for a new event instead of pressing a preset. The Kinds are the buttons Public holiday, Off day, No leave, Work and Note.</p>
@@ -61,23 +62,35 @@ dialog img{width:auto;max-width:100%;margin:68px auto 20px}
 </div>
 <p class="dim" style="margin-top:12px">The keyboard is a grey block here. "This day" and "A range" are a swipe up inside the window.</p>
 
-<h2 id="words">3. An amber line before Save or Delete takes other days away. Build it like this?</h2>
-<p>When it happens: now and then, when an admin changes one day of an event saved as "One merged bar". Today Save leaves the event on one day only, and Delete removes all of it, with no warning. "This day" also means the event's first day today, not the day you tapped. That is put right too. The line only tells you. It asks nothing, and one press still does it.</p>
-<div class="pair three">
-<figure><button class="pic"><img src="img/today3.jpg" width="804" height="1380" alt="Phone today: This day pressed, the title says 14 Dec, no warning"></button><figcaption><b>Today</b>You tapped 18 Dec, then Edit, then "This day". The window says 14 Dec, and nothing warns you.</figcaption></figure>
-<figure><button class="pic"><img src="img/opens.jpg" width="804" height="1380" alt="Phone, drawn: the merged event just opened, the line says Delete removes the whole event, 14–18 Dec."></button><figcaption><b>New: just opened</b>All five days are still picked, so Save takes none away. The line speaks of Delete only. (Swiped up here to show the dates.)</figcaption></figure>
-<figure><button class="pic"><img src="img/words3.jpg" width="804" height="1380" alt="Phone, drawn: the amber line above Save: Save takes this event off 14–17 Dec. Delete removes the whole event, 14–18 Dec."></button><figcaption><b>New: "This day" pressed</b>The line stands just above the buttons and names the days that go.</figcaption></figure>
+<h2 id="split">3. "This day" on a merged event: should it change that day alone?</h2>
+<p>When it happens: now and then. Exercise is saved as "One merged bar" on 14 to 18 Dec. An admin taps 18 Dec, then Edit, then "This day", types "Recovery" and presses Save.</p>
+<div class="pair">
+<figure><button class="pic"><img src="img/split-today.jpg" width="804" height="380" alt="Phone today, after Save: only one day is left on the Event row, on 14 Dec"></button><figcaption><b>Today</b>Exercise is gone from all five days. Recovery is on 14 Dec, not the 18 Dec you tapped.</figcaption></figure>
+<figure><button class="pic"><img src="img/split-new.jpg" width="804" height="380" alt="Phone, what A leaves after Save: Exercise on 14 to 17 Dec and Recovery on 18 Dec"></button><figcaption><b>A. That day alone (recommended)</b>Exercise stays on 14 to 17 Dec, and Recovery is on 18 Dec. Delete with "This day" lit takes 18 Dec alone.</figcaption></figure>
 </div>
-<div class="wide"><figure><button class="pic"><img src="img/wordsdesk.jpg" width="1500" height="597" alt="Computer, drawn: the amber line on one line above Save, and Fri 18 Dec marked on the bar"></button><figcaption><b>On a computer</b>The same words, on one line.</figcaption></figure></div>
-<div class="pair phone wide"><figure><button class="pic"><img src="img/both.jpg" width="804" height="1380" alt="Phone, drawn: the amber line with the green line about a published day under it, above Save"></button><figcaption><b>New: with the green line too</b>Here Exercise runs 13 to 15 Jan. You tapped 13 Jan, then Edit, then "This day", then PH, and that day is already published. The green line keeps its place just above Save, and the amber line stands over it.</figcaption></figure>
-<figure><button class="pic"><img src="img/fewer.jpg" width="804" height="1280" alt="Phone, drawn: 14 to 16 Dec picked on the calendar, the line says Save takes this event off 17–18 Dec"></button><figcaption><b>New: fewer days picked on the calendar</b>14 to 16 Dec picked instead of 14 to 18, swiped up here to show them. The line shows here too. That is my reading of what you asked.</figcaption></figure></div>
+<div class="pair">
+<figure><button class="pic"><img src="img/amber.jpg" width="804" height="940" alt="Phone, drawn: the amber line above Save and Delete"></button><figcaption><b>B. Warn, as I drew it before</b>The other days still go. An amber line above the buttons says so first.</figcaption></figure>
+</div>
+<p>I recommend A. "This day" then does what it says, and nobody has to read a warning to avoid losing the other days. It changes what you told us on 31 December, that the other days still go. It also takes longer to build, because Save has to split the bar.</p>
+<p>With A, picking fewer days on the calendar still shortens the event, and Delete with "A range" lit still removes all of it.</p>
+
+<h2 id="desk">4. On a computer the window opens at the side, clear of your days. Build it like this?</h2>
+<p>When it happens: every time an admin on a computer adds or changes an event. The grid never moves.</p>
+<div class="wide"><figure><button class="pic"><img src="img/desk-middle-today.jpg" width="1500" height="746" alt="Computer today: the event window in the middle of the screen, over the days picked"></button><figcaption><b>Today</b>The window always opens in the middle. You picked 20 to 23 Jun, and the window covers them.</figcaption></figure>
+</div>
+<div class="wide"><figure><button class="pic"><img src="img/desk-middle-now.jpg" width="1500" height="746" alt="Computer, drawn: the event window at the right of the screen, the days picked marked cyan"></button><figcaption><b>New: it opens at the right</b>Your days, the names and most of the month stay in view.</figcaption></figure>
+</div>
+<div class="wide"><figure><button class="pic"><img src="img/desk-right-now.jpg" width="1500" height="746" alt="Computer, drawn: the days picked at the right, marked cyan, the event window at the left beside the names"></button><figcaption><b>New: your days are at the right</b>So it opens at the left, beside the names.</figcaption></figure>
+</div>
+<p>I recommend moving the window, not the grid. A grid that slides would take the days from under your mouse.</p>
 
 <h2>How I read the rest</h2>
 <p>You agreed to the design. These are the details I filled in myself. Nothing to answer unless one is wrong.</p>
 <ul class="rest">
 <li><b>The Kinds come up with the keyboard on a phone only.</b> On a computer they appear as you type, as today.</li>
-<li><b>The amber line shows on a computer too,</b> and "This day" means the day you tapped there as well.</li>
-<li><b>An event saved as "Repeat each day" and opened from the Events list:</b> Save takes no day away there, but Delete removes it from every day. So the line says only: "Delete removes the whole event, 14–18 Dec."</li>
+<li><b>On a computer the window picks its side as it opens,</b> so nothing moves when you press "A range". Days you add later can still go behind it, and you can drag it, as today.</li>
+<li><b>If your days reach both sides, or the browser window is narrow,</b> it opens at the right.</li>
+<li><b>"This day" means the day you tapped on a computer too,</b> in A and in B.</li>
 <li><b>If you scroll the tapped day away yourself,</b> the grid doesn't pull it back.</li>
 <li><b>Moving from Name to On grid</b> keeps the window still. Tapping "A range" closes the keyboard and keeps the dates you picked.</li>
 <li><b>A keyboard that takes no room</b> (a Bluetooth one, or a floating one) doesn't lift the window.</li>
@@ -102,6 +115,9 @@ document.getElementById('shut').addEventListener('click', () => big.close())
 big.addEventListener('click', e => { if (e.target === big) big.close() })
 }</script>
 <!--
-RULINGS
+D4750, D4751, D4752, D4747, D4437, D4749, D1289, D1290, D1412, D2030, D4740, D1264, D1511, D1625, D2439, D2920, D853, D4035: follows
+D4742, D3165, D2164, D1237, D634, D645, D1985, D641, D997, D1480, D1498, D754, D821, D1363: follows
+D4413, D4416, D4744, D673, D332, D2037, D4360, D4483, D676, D1387, D4410, D1395, D4480, D4241, D3613, D4611, D4741, D2403: does not touch this
+Gone through for 699-2: 3 now asks A or B (A changes D4752's "the other days still go", said on the page), 4 the computer's window at the side; 1 and 2 unchanged
 -->
 </body></html>
