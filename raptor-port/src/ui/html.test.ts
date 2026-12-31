@@ -970,7 +970,7 @@ describe('the scheduler-side controls', () => {
      their keys keep the MODEL index — reordering the array would rot every
      pending mark and published AL address that points into it. Sits in this
      signed-in block because the key check reads data-txt attributes. */
-  it('ground rows render as they are stored, whatever their starts (D4880), keys pinned to the model', () => {
+  it('ground rows render as they are stored, whatever their starts (D4882), keys pinned to the model', () => {
     const d: any = DAYS[0], saved = d.ground
     d.ground = [...saved].reverse()
     const rows = dayHTML(0, true).slice(dayHTML(0, true).indexOf('sec-grnd'))
@@ -985,7 +985,7 @@ describe('the scheduler-side controls', () => {
     d.ground.pop()
   })
 
-  /* the week draws the Ground Programme as it is stored, whatever the starts (D4880) */
+  /* the week draws the Ground Programme as it is stored, whatever the starts (D4882) */
   it('a Ground Programme out of time order is drawn as it stands', () => {
     const d: any = DAYS[0]
     const savedGround = d.ground

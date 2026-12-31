@@ -87,7 +87,7 @@ export function recs(w: any) {
    sim `label`/`rmks` — leaving times, ids and structure untouched (they were
    already identical, which is why parity passed before).
    …AND THE ENDS THE DEMO WEEK WAS GIVEN ([END-TIME-GUARD], his D2616: the demo is remade to fit the rules — engine/data.ts
-   names the seven rows): a programme or ground row's `end`, and a ground row's `str` (its rows are stored in time order now, D4880), are copied too, so both engines read the same remade week. */
+   names the seven rows): a programme or ground row's `end`, and a ground row's `str` (its rows are stored in time order now, D4882), are copied too, so both engines read the same remade week. */
 export function reground(w: any) {
   const refn = w.eval('DAYS.length')
   DAYS.slice(0, refn).forEach((d: any, i: number) => {

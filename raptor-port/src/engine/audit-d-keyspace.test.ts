@@ -288,7 +288,7 @@ describe('labels are NOT renumbered (scenario 9 — documented-deliberate, HANDO
   })
 })
 
-describe('Ground: a drag vs Sort all vs a time-less add (scenario 8; owner D4880: the stored list is the order shown)', () => {
+describe('Ground: a drag vs Sort all vs a time-less add (scenario 8; owner D4882: the stored list is the order shown)', () => {
   it('a drag moves its one line, Sort all puts all in time order, and a new time-less row lands last in BOTH model and render', () => {
     const d = scrambleDay0()
     expect(moveGroundRow(0, 0, 2)).toBe(true)
@@ -308,7 +308,7 @@ describe('Ground: a drag vs Sort all vs a time-less add (scenario 8; owner D4880
     expect(drawnGround(d).find((x: any) => x.row.prog === 'G-NEW')!.ri).toBe(3)
   })
 
-  it('Auto sort on an already-tidy day changes nothing and marks nothing (D4880: no by-hand flag is left to clear)', () => {
+  it('Auto sort on an already-tidy day changes nothing and marks nothing (D4882: no by-hand flag is left to clear)', () => {
     const d = scrambleDay0()
     d.ground = [
       { prog: 'G-A', str: '0700', end: '', rmks: '', who: '', more: [] },

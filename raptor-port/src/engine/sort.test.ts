@@ -231,13 +231,13 @@ describe('sortSims', () => {
 })
 
 describe('sortGround', () => {
-  it('puts every line by its start (D4880)', () => {
+  it('puts every line by its start (D4882)', () => {
     DAYS[0].ground = [{ prog: 'B', str: '1000' }, { prog: 'A', str: '0800' }]
     expect(sortGround(0)).toBe(true)
     expect(DAYS[0].ground.map((r: any) => r.prog)).toEqual(['A', 'B'])
   })
 
-  it('on a list in order already it says so and touches nothing (D4880: no by-hand flag is left to clear)', () => {
+  it('on a list in order already it says so and touches nothing (D4882: no by-hand flag is left to clear)', () => {
     DAYS[0].ground = [{ prog: 'A', str: '0800' }, { prog: 'B', str: '0900' }]
     const before = DAYS[0].ground
     expect(sortGround(0)).toBe(false)

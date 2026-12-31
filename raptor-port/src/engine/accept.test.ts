@@ -28,7 +28,7 @@ beforeEach(() => {
 })
 
 const findInp = (t: string) => INPUTS.find((x: any) => x.type === t && x.date === 'Jul 13')
-/* the row an accepted input landed on: it stands at its time, not at the foot (D4880) */
+/* the row an accepted input landed on: it stands at its time, not at the foot (D4882) */
 const landedAt = (inp: any) => DAYS[0].ground.findIndex((g: any) => g.src === inp.iid)
 const landed = (inp: any) => DAYS[0].ground[landedAt(inp)]
 const sign = (di: number) => { const g = signOf(di); g.cur = 'ignite'; g.sked = 'bane'; g.plan = 'stiff'; g.appr = 'pump' }

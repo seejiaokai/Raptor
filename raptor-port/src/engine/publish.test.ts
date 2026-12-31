@@ -165,7 +165,7 @@ describe('publishing an AL (tfin B49 / B26)', () => {
   it('a reorder that nobody can see is NOT publishable (P2-IMPL-07 — dayHasChanges derives only from the canonical delta)', () => {
     /* an ALL AVAIL input's row is drawn on the Common Programme, by its time: where it stands in the stored Ground list flips the positional
        digest, while the order drawn and every rid-joined value are unchanged. The old digest fast-path read that as a change; the delta
-       correctly reads none. (Two rows of the Ground Programme the other way round are an order since D4880.) */
+       correctly reads none. (Two rows of the Ground Programme the other way round are an order since D4882.) */
     DAYS[0].ground = [
       { rid: 'gA', prog: 'ALPHA', str: '10:00', who: '' },
       { rid: 'gB', prog: 'BRAVO', str: '09:00', who: 'allavail', src: 'inB', kept: true },

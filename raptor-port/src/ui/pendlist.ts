@@ -283,7 +283,7 @@ function historyFor(di: number) {
   /* a step and a person: the inputs that step filed under them on THIS day (partGone) */
   const filed = new Map<string, ELogRow[]>()
 
-  /* …and, by the input, every line that put it on this day, oldest first (a new time moves no line: D4880) */
+  /* …and, by the input, every line that put it on this day, oldest first (a new time moves no line: D4882) */
   const gave = new Map<string, ELogRow[]>()
   const put = (r: ELogRow, k: string, a: string, b: string) => {
     if (a === b) return
@@ -672,7 +672,7 @@ function editRowOf(
     return newest(found)
   }
 
-  /* A NEW ORDER IS EVERYBODY'S WHOSE PART OF IT STILL STANDS ("Saber, Hunter"), the time the newest's (D4780, D4880): two who each dragged a line
+  /* A NEW ORDER IS EVERYBODY'S WHOSE PART OF IT STILL STANDS ("Saber, Hunter"), the time the newest's (D4780, D4882): two who each dragged a line
      of their own both made the list what it is */
   if (u.aspect === 'order') {
     const by = h.hands.turned(u)

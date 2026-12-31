@@ -471,7 +471,7 @@ describe('switching drafts on a PUBLISHED day — rid-native', () => {
      asserted state is no longer reachable. */
 
   it('a manual ground move still records a mov: once the plan was left and come back to (Astra RID-REV-03)', () => {
-    /* issued [Late, Early], and shown so (D4880) */
+    /* issued [Late, Early], and shown so (D4882) */
     DAYS[0].ground = [{ prog: 'Late', str: '10:00', end: '', who: '', rmks: '' }, { prog: 'Early', str: '08:00', end: '', who: '', rmks: '' }]
     ensureRowIds(DAYS)
     sign(0); setDayApproved(0, 1)

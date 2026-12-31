@@ -10,7 +10,7 @@
    module so any engine file can mint an id without an import cycle. The
    module-local `newId`s still in daytpl/drafts/dutytpl/wavetpl are template and
    draft ids — a later slice folds them onto this one; they are out of 1A. */
-/* …AND TWO IDS STAND IN THE ORDER THEY WERE MADE (D4880: typed items of one start as typed, inputs as filed): the moment first, then a count,
+/* …AND TWO IDS STAND IN THE ORDER THEY WERE MADE (D4882: typed items of one start as typed, inputs as filed): the moment first, then a count,
    for several made in one moment on one device; the random tail tells two devices apart. */
 let MADE = 0
 export function newId(prefix: string): string {

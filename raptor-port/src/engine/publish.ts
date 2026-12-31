@@ -1487,7 +1487,7 @@ export function trackStructuralAdd(key:any){if(!key)return '';SCHED.added=SCHED.
 /* flashAdded gets the POSITIONAL key untranslated — paintFreshAdds matches it
    against the row's data-bfld DOM attribute, which the renderer builds from the
    loop index, never from a rid. A line of the Ground Programme or the Common Programme by its rid all the same (paintFreshAdds reads both): a
-   drag, or another input's coming, moves it while it is still ringed (D4880). */
+   drag, or another input's coming, moves it while it is still ringed (D4882). */
 export function markStructuralAdd(key:any){const rk=trackStructuralAdd(key);markEdit(key);HOOKS.flashAdded(/^(gr|ap):/.test(String(key))?rk:key);return rk;}
 export function structuralAddExists(key:any){
   /* the stored key is rid-anchored; resolve it to the CURRENT positional

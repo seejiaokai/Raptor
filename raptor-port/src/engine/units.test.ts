@@ -670,7 +670,7 @@ it('D4165 equal words swapped add nothing beside a real note edit', () => {
   check(a, b, line('what', box('dn:2.2', 'Last', 'Last2')))
 })
 
-it.each([true, false])('D4880 a new start is the start alone, the line left where it is or sorted past its neighbour, input = %s', input => {
+it.each([true, false])('D4882 a new start is the start alone, the line left where it is or sorted past its neighbour, input = %s', input => {
   const a = busy()
   if (!input) delete a.ground[0].src
   const b = structuredClone(a)
@@ -1050,7 +1050,7 @@ it('D109 D4165 move into a new row or back to a surviving seat keeps the structu
     line('who', earlier('a:2.1.0', 'pike', ''), box(seat, '', 'pike')))
 })
 
-it('D4880 a list out of time order, the same on both days, is no change', () => {
+it('D4882 a list out of time order, the same on both days, is no change', () => {
   const a = busy()
   a.ground[0].str = '10:00'
   check(a, structuredClone(a))

@@ -1,11 +1,11 @@
-/* The Ground Programme stands as it is stored (owner, D4880); the rule Auto sort and an arriving input go by; the sections' display order. */
+/* The Ground Programme stands as it is stored (owner, D4882); the rule Auto sort and an arriving input go by; the sections' display order. */
 import { describe, expect, it } from 'vitest'
 import { drawnGround, ruledPlace, ruleOrder, secOrder, moveSectionModel, SECTIONS } from './order'
 
 const ROWS = [{ prog: 'C', str: '1000' }, { prog: 'A', str: '0800' }, { prog: 'B', str: '0900' }]
 const names = (l: any[]) => l.map(x => x.prog).join('')
 
-describe('drawnGround (D4880)', () => {
+describe('drawnGround (D4882)', () => {
   it('gives the rows as they are stored, each with its place, whatever their starts', () => {
     expect(drawnGround({ ground: ROWS }).map(x => [x.row.prog, x.ri])).toEqual([['C', 0], ['A', 1], ['B', 2]])
   })
@@ -17,7 +17,7 @@ describe('drawnGround (D4880)', () => {
   })
 })
 
-describe('ruleOrder: by start, none last; at one start typed items as typed, then inputs as filed (D4880)', () => {
+describe('ruleOrder: by start, none last; at one start typed items as typed, then inputs as filed (D4882)', () => {
   const id = (p: string, n: number) => p + 'mrl97q8' + n + '000' + n + 'aaaaaa'
   const sorted = (l: any[]) => names([...l].sort(ruleOrder))
   it('by start, a row with none last', () => { expect(sorted([{ prog: 'X' }, ...ROWS])).toBe('ABCX') })

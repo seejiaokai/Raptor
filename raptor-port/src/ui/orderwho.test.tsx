@@ -67,7 +67,7 @@ describe('the day\'s notes', () => {
     elogLoad(); expect(whoOf()).toEqual(['Hunter'])
     expect(globalUndo().ok).toBe(true); expect(whoOf()).toEqual([])
   })
-  it('two hands, two pairs: both, the newest last (D4780, D4880)', () => {
+  it('two hands, two pairs: both, the newest last (D4780, D4882)', () => {
     as('saber', 9); three()
     as('saber', 10); arrow('mv:n.0.0', 'mv:n.0.1')
     as('hunter', 11); arrow('mv:n.0.1', 'mv:n.0.2')
@@ -96,7 +96,7 @@ describe('a wave\'s In-time lines', () => {
   })
 })
 
-describe('Sort all and a Ground row added last with the first time (D4880)', () => {
+describe('Sort all and a Ground row added last with the first time (D4882)', () => {
   it('it stands where it was added till Sort all takes it to its time: one line, and none when pressed again', () => {
     as('saber', 9); askSortAll(di); sortAllCommit()
     press({ gradd: '0' }); const i = day().ground.length - 1

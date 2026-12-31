@@ -1,5 +1,5 @@
-/* AUTO SORT AND THE FOUR SIGN-OFFS ([AMEND-SMALL-SEEN] 9, 28 Sep 26; owner D103, D4880). D103: any change that SHOWS takes the four down, and one
-   that does not must not. Until D4880 the Ground Programme was always shown in time order whatever order its rows were stored in, so its Sort
+/* AUTO SORT AND THE FOUR SIGN-OFFS ([AMEND-SMALL-SEEN] 9, 28 Sep 26; owner D103, D4882). D103: any change that SHOWS takes the four down, and one
+   that does not must not. Until D4882 the Ground Programme was always shown in time order whatever order its rows were stored in, so its Sort
    changed nothing seen and kept the four. Now it is shown as it is stored: an Auto sort that moves a line takes them down, one with nothing
    to move does not, and a start typed takes them down though no line moves. */
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -77,7 +77,7 @@ describe('Sort on a PUBLISHED day with ground rows waiting to go out', () => {
   const shownP = () => SIGN_ROLES.map((r: any) => signShown(P)[r[0]])
   const heldP = () => shownP().every((w: string, i: number) => w === WHO[SIGN_ROLES[i][0]])
   const publishP = () => { ensureRowIds(DAYS); const g = signOf(P); Object.assign(g, WHO); setDayApproved(P, true) }
-  it('two rows added in the wrong order: the count holds, and the four fall, for the two change places on screen (D4880)', () => {
+  it('two rows added in the wrong order: the count holds, and the four fall, for the two change places on screen (D4882)', () => {
     publishP()
     DAYS[P].ground.push({ prog: 'SF LATE ROW', str: '10:00', end: '', who: '', rmks: '' })
     DAYS[P].ground.push({ prog: 'SF EARLY ROW', str: '08:00', end: '', who: '', rmks: '' })

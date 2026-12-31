@@ -78,7 +78,7 @@ describe('three plans, one without the typed line ([PLAN-ORDER-THIRD])', () => {
 })
 
 /* told him 29 Dec 26, 19:38 and 20:33 (D4785) */
-describe('an order dragged on one plan is that plan’s own, till Auto sort there (D4880)', () => {
+describe('an order dragged on one plan is that plan’s own, till Auto sort there (D4882)', () => {
   const start = async () => { plainDay(); as('saber', 7); await file(['pike']); await file(['badger'], 'Lunch'); const { a, b } = await two(); const c = await copyPlan(); await plan(b); expect(names()).toBe('REVIEW LUNCH'); return { a, b, c } }
   const roads = async (ps: string[], want: Record<string, string>) => { for (const p of ps) { await plan(p); expect(names()).toBe(want[p]) } }
   it('two meetings of one time dragged on B: A and C keep theirs, B keeps its own, there and back by any road', async () => {
@@ -122,8 +122,8 @@ describe('an order dragged on one plan is that plan’s own, till Auto sort ther
   })
   it.each([['', false], [', then Auto sort', true]] as const)('a meeting away from their time, the plans passed, the list then dragged and the meeting given its time back%s: it is back where it stood on every plan, nothing waits', async (_, sorted) => {
     const { a, b, c } = await start(); await publish(); await save({ sTime: '10:00', eTime: '11:00' }, 'Lunch'); await plan(a); await plan(b)
-    /* (a new time moves no line, D4880 in the place of D4840: with no Auto sort the drag stands on B, B's own and one change waiting there; the
-       other plans are the day that went out. Before D4880 the meeting given its time back went to its time by itself, and this read 'REVIEW LUNCH', 0.) */
+    /* (a new time moves no line, D4882 in the place of D4840: with no Auto sort the drag stands on B, B's own and one change waiting there; the
+       other plans are the day that went out. Before D4882 the meeting given its time back went to its time by itself, and this read 'REVIEW LUNCH', 0.) */
     await drag('REVIEW', 'LUNCH'); await save({ sTime: '09:00', eTime: '10:00' }, 'Lunch'); if (sorted) await sort(); const onB = sorted ? 'REVIEW LUNCH' : 'LUNCH REVIEW'; expect(names()).toBe(onB)
     for (const p of [a, c, b, c, a]) { await plan(p); expect([names(), dayShownPendCount(FRI)]).toEqual(p === b ? [onB, sorted ? 0 : 1] : ['REVIEW LUNCH', 0]) }
   })

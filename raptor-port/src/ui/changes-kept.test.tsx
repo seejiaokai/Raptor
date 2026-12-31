@@ -351,7 +351,7 @@ describe('one section\'s Auto sort writes one line, "‹list› · Auto sorted" 
     expect(d().waves[0].intimes).toEqual(['VL IN TIME 07:00', 'RU IN TIME 09:00'])
     expect(ELOG.rows.at(-1)!.lbl).toBe('AM · Auto sorted')
   })
-  it('the Ground Programme in order already writes none (D4880)', async () => {
+  it('the Ground Programme in order already writes none (D4882)', async () => {
     await board(); const n = ELOG.rows.length
     d().ground.reverse(); press({ sortsec: `g.${FRI}` }); await settle()
     expect(d().ground.map((r: any) => r.prog)).toEqual(['ACADEMICS', 'PLANNING']); expect(ELOG.rows).toHaveLength(n)

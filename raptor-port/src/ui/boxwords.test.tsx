@@ -156,7 +156,7 @@ it('the phone is told to tap a gold dot only where one is left: not once the onl
   press({ pdel: '0.0' }); expect(anyDot()).toBe(false)
   press({ pflag: '0.0' }); expect(anyDot()).toBe(true)
 })
-it('Sort all on a Ground list dragged and dragged back, in time order: "Already in order", as any other (D4880)', () => {
+it('Sort all on a Ground list dragged and dragged back, in time order: "Already in order", as any other (D4882)', () => {
   const told: string[] = [], was = HOOKS.toast; HOOKS.toast = ((m: string) => { told.push(m) }) as any
   try {
     as('saber', 9); askSortAll(di); sortAllCommit()

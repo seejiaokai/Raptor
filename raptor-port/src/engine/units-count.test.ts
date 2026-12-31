@@ -378,7 +378,7 @@ function rowCount(a: any, b: any) {
   const flights = (d: any): Row[] => d.waves[0]?.formations ?? []
   for (const x of flights(a)) n += Number(flights(b).find(y => y.rid === x.rid)?.cs !== x.cs)
   n += flights(b).filter(y => !flights(a).some(x => x.rid === y.rid)).length + moved(flights(a), flights(b))
-  /* the Ground list as drawn: as it is stored (D4880). An input for ALL or ALL AVAIL is drawn on the Common Programme instead. */
+  /* the Ground list as drawn: as it is stored (D4882). An input for ALL or ALL AVAIL is drawn on the Common Programme instead. */
   /* the rule's own rank: by start, none last, and at one start a typed row before an input's */
   const at = (r: Row) => (minutes(r.str) ?? 9999) * 2 + (r.src ? 1 : 0)
   const drawn = (d: any): Row[] => {

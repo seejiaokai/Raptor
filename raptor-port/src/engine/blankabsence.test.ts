@@ -521,7 +521,7 @@ describe('the crew list on a seat with no times, for a whole-day activity', () =
   it('a whole-day request’s own landed row, its hours cleared, is not advised against itself', () => {
     const inp = file('Training', { allday: false, s: 0, e: 1439, remarks: 'CRM' })
     expect(acceptInput(TUE, inp, 'g')).toBe(true)
-    const gi = day().ground.findIndex((g: any) => g.src === String(inp.iid)), row: any = day().ground[gi]   // (it goes to its time, D4880)
+    const gi = day().ground.findIndex((g: any) => g.src === String(inp.iid)), row: any = day().ground[gi]   // (it goes to its time, D4882)
     row.str = ''; row.end = ''; validate()
     expect(slotBar(X, `g:${TUE}.${gi}`)).toBe('')
     expect(slotBar(Y, `g:${TUE}.${gi}`), 'another man is not on that course').toBe('')

@@ -490,7 +490,7 @@ describe('duty / sim / ground panels on the board (owner request, Aug 26)', () =
   /* the render-time sort (owner, Aug 26): rows read in start-time order but
      keep their MODEL index as key, so a delete on a visually re-ordered row
      must remove the row it names, not the one in that screen position */
-  it('ground rows render as they are stored, whatever their starts (D4880); delete removes the model row', async () => {
+  it('ground rows render as they are stored, whatever their starts (D4882); delete removes the model row', async () => {
     const d: any = DAYS[SBDAY], n = d.ground.length
     /* two temp rows with the first starts, at the model's bottom */
     d.ground.push({ prog: 'ZTEMP-A', str: '0100', end: '0130', who: '' })
@@ -586,7 +586,7 @@ describe('duty / sim / ground panels on the board (owner request, Aug 26)', () =
     expect(document.querySelector('#sbBoard .sb-panel.duty .sb-arow.cx')).toBeFalsy()
   })
 
-  /* the board draws the Ground Programme as it is stored, whatever the starts (D4880). Asserts the RENDERED order (the data-bfld values), not the
+  /* the board draws the Ground Programme as it is stored, whatever the starts (D4882). Asserts the RENDERED order (the data-bfld values), not the
      model. */
   it('a Ground Programme out of time order is drawn as it stands on the board', async () => {
     const d: any = DAYS[SBDAY], savedGround = d.ground
@@ -1297,7 +1297,7 @@ describe('reorder grips — the ▲▼ nudge was removed 31 Aug 26 (owner, 8 Aug
     const h = boardHTML(0)
     const order = [...h.matchAll(/data-move="mv:g\.0\.(\d+)"/g)].map(m => +m[1])
     expect(order.length).toBe(DAYS[0].ground.length)
-    expect(order).toEqual([0, 1, 2, 3, 4, 5])   // as stored (D4880)
+    expect(order).toEqual([0, 1, 2, 3, 4, 5])   // as stored (D4882)
     /* prove the row-to-address correspondence, not just the sequence */
     const pairs = [...h.matchAll(/data-move="mv:g\.0\.(\d+)"[\s\S]*?data-bfld="gr:0\.\d+\.prog"[^>]*>\n([^<]*)/g)]
       .map(m => [+m[1], m[2]] as const)

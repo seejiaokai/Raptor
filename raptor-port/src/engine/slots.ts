@@ -588,7 +588,7 @@ export function acceptInput(di:any,inp:any,dest:any){
   if(rid){
     /* the restored row is the ISSUED one, not a draft addition: mark the edit (so the funnel's
        history + reconcile run) without registering a structural add, which would make a later
-       removal of it read as "never issued" (the ring alone, as on any accepted row: D4880) */
+       removal of it read as "never issued" (the ring alone, as on any accepted row: D4882) */
     markEdit(`gr:${di}.${ri}.prog`);
     HOOKS.flashAdded(`gr:${di}.${row.rid}.prog`);
     return true;

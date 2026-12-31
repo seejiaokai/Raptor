@@ -197,7 +197,7 @@ function groundOnBoth(base: Day, now: Day): [GroundRow[], GroundRow[]] {
   return [on(before, after), on(after, before)]
 }
 
-// D4165, D4880. A new time moves no line by itself, but Auto sort, and an input that comes to the day, put rows by their starts, so a
+// D4165, D4882. A new time moves no line by itself, but Auto sort, and an input that comes to the day, put rows by their starts, so a
 // time typed and the list sorted is the time alone. Their times did it where the rule the sort goes by (order.ts) has the two as
 // they went out by the starts of that day, and as they stand now by today's. Anything else is an order somebody gave them.
 /** Two ground rows that changed places, x above y as the day went out: is it an order somebody gave them, or their times? */

@@ -459,7 +459,7 @@ describe('one lift, every drag — the board (6 Sep 26)', () => {
     try {
       DAYS[0].ground = [{ prog: 'B', str: '1000' }, { prog: 'A', str: '0800' }, { prog: 'C', str: '0900' }]
       host.innerHTML = boardHTML(0)
-      /* drawn B, A, C, as stored (D4880); B dropped on A */
+      /* drawn B, A, C, as stored (D4882); B dropped on A */
       down(host.querySelector('[data-move="mv:g.0.0"] .sb-grip')!); over(host.querySelector('[data-move="mv:g.0.1"]')!); up()
       expect(DAYS[0].ground.map((r: any) => r.prog), 'B is second now').toEqual(['A', 'B', 'C'])
       expect(pendingLand()!.sel, 'the flash goes to the row B landed on').toMatch(/\[data-move="mv:g\.0\.1"\]$/)

@@ -234,7 +234,7 @@ export function moveInTime(di:any,gi:any,from:any,to:any){
   markInTimes(di,gi,was,at);
   REORDERED_DI=di; return true;
 }
-/* the Ground Programme moves as every list does (D4880): the stored list is the order shown (order.ts), so a drag moves that one line */
+/* the Ground Programme moves as every list does (D4882): the stored list is the order shown (order.ts), so a drag moves that one line */
 export function moveGroundRow(di:any,from:any,to:any){
   const d=DAYS[di]||{}, rows=d.ground; if(!ok(rows,from,to))return false;
   slide(rows,from,to);
@@ -421,7 +421,7 @@ export function sortSims(di:any,kind:any){
   [`s:${di}.${kind}.`,`sr:${di}.${kind}.`].forEach((h:any)=>permuteKeys(h,0,oldOf));
   return done(sortedKey(oldOf,n=>`sr:${di}.${kind}.${n}.label`),di);
 }
-/* The Ground Programme by its rule (order.ts ruleOrder; D4880): every line, a dragged one too. A row drawn on the Common Programme keeps its
+/* The Ground Programme by its rule (order.ts ruleOrder; D4882): every line, a dragged one too. A row drawn on the Common Programme keeps its
    stored place and is not asked. */
 export function sortGround(di:any){
   const d=DAYS[di]; const rows=d&&d.ground; if(!Array.isArray(rows))return false;

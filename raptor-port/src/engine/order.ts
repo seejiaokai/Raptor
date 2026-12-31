@@ -7,7 +7,7 @@ import { store } from './hooks'
    sortDutyBlock needs this table to sort a duty block itself, and the
    engine must not import from ui/. */
 export const DUTY_ORDER:any={'SDO':0,'SXO':1,'OPS-O':2,'OPS O':2,'RUNNER':3,'LOGCELL':4,'LOG CELL':4};
-/* THE GROUND PROGRAMME STANDS AS IT IS STORED (owner, D4880, 31 Dec 26: only a drag, Auto sort or Sort all moves a line). Until then it was
+/* THE GROUND PROGRAMME STANDS AS IT IS STORED (owner, D4882, 31 Dec 26: only a drag, Auto sort or Sort all moves a line). Until then it was
    drawn by start time on every draw, so a line jumped away as its time was typed, a drag had to freeze the list, and what stood where had to
    be worked out again wherever it was asked. Now the stored list is the order shown, as in every other list of the board. Nothing sorts at
    drawing, and nothing remembers a drag. A new time moves no line, whoever gives it: a typed item's, or an input's from its window, the calendar or
@@ -20,7 +20,7 @@ export function timesAstray(d:any):boolean{
   const t=drawnGround(d).map(x=>startOf(x.row)).filter(Number.isFinite);
   return t.some((v,i)=>i>0&&v<t[i-1]!);
 }
-/* THE RULE AUTO SORT AND AN ARRIVING INPUT GO BY (D4880), asked nowhere at drawing: by start, none last; at one start the typed items as typed,
+/* THE RULE AUTO SORT AND AN ARRIVING INPUT GO BY (D4882), asked nowhere at drawing: by start, none last; at one start the typed items as typed,
    then the inputs as filed. An id begins with the moment it was made (newid.ts), and no edit, sort or drag alters it, so "as typed" and "as
    filed" are read off the row: its stored place cannot say it, for a line typed first and sorted under another would be the later one from then
    on. 0 for two whose ids do not say (the seeds'): the caller keeps them as they stand. */

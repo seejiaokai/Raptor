@@ -66,7 +66,7 @@ describe('the meeting itself', () => {
   })
   /* row 27: moved off the day and back with a plan picked between, it stays off a day that went out with it; an amendment then goes out without it, and the
      app puts it on by itself ([APP-PUTS-MEETING-ON]) */
-  /* (TURNED ROUND, 31 Dec 26: a meeting that comes back to a day it stood on is back in its own place at once (the reading of D4880; D98), with a plan
+  /* (TURNED ROUND, 31 Dec 26: a meeting that comes back to a day it stood on is back in its own place at once (the reading of D4882; D98), with a plan
      picked between too. So it never stays off the day that went out with it, no amendment goes out without it, and the app has nothing to put on by
      itself. Before, this read: an amendment goes out, then "not on the programme → on the programme" with no name.) */
   it('moved off the day and back with a plan picked between: back at once, nothing waits, whoever picks a plan next; re-timed since, theirs who did that', async () => {

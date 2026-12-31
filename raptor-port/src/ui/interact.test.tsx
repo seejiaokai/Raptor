@@ -666,7 +666,7 @@ describe('the Auto sort buttons put a section back in order', () => {
     expect(handGround(0)).toEqual(['EARLIER', 'LATER'])
   })
 
-  it('Ground in time order already: "Already in order", as any other list (D4880)', () => {
+  it('Ground in time order already: "Already in order", as any other list (D4882)', () => {
     DAYS[0].ground = [{ prog: 'EARLIER', str: '0800' }, { prog: 'LATER', str: '1500' }]
     act(() => notify())
     mountBoard(0)

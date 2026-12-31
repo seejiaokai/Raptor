@@ -187,7 +187,7 @@ describe('the drag door (ui/drag applyDrop)', () => {
     const d: any = DAYS[0]
     d.ground.push({ prog: 'ROW A', str: '1300', end: '1400', who: 'bane' })
     await act(async () => { view.armSlot(`a:0.${FS}.+`); view.placeArmed('beams') })
-    const g = d.ground.findIndex((x: any) => x.prog === 'ROW A')   // (an input of the day comes in at its time, D4880: this row need not be the last)
+    const g = d.ground.findIndex((x: any) => x.prog === 'ROW A')   // (an input of the day comes in at its time, D4882: this row need not be the last)
     SCHED.pending = {}; elogClear(); toasts = []
     const row = JSON.stringify(crowd()); markHist()
     for (const [attr, key] of [['data-fill', `a:0.${FS}.+`], ['data-slot', `a:0.${FS}.1`]] as const) {
@@ -204,7 +204,7 @@ describe('the drag door (ui/drag applyDrop)', () => {
     const d: any = DAYS[0]
     d.ground.push({ prog: 'ROW A', str: '1300', end: '1400', who: 'beams' })
     await act(async () => { view.armSlot(`a:0.${FS}.+`); view.placeArmed('beams') })   // [Ranger, Comet]
-    const g = d.ground.findIndex((x: any) => x.prog === 'ROW A')   // (an input of the day comes in at its time, D4880: this row need not be the last)
+    const g = d.ground.findIndex((x: any) => x.prog === 'ROW A')   // (an input of the day comes in at its time, D4882: this row need not be the last)
     SCHED.pending = {}; elogClear(); toasts = []
     const row = JSON.stringify(crowd()); markHist()
     setDrag({ kind: 'slot', key: `g:0.${g}`, id: 'beams' })

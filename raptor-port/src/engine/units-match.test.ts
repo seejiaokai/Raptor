@@ -1003,7 +1003,7 @@ it('D4167 lists of one kind put in a new order together: each line carries its o
 })
 
 it('D4165 six Ground rows, each with new remarks: each line leads to its own row', () => {
-  // The list turned round by hand: one new order beside them (D4880). Each row stands elsewhere on the two days.
+  // The list turned round by hand: one new order beside them (D4882). Each row stands elsewhere on the two days.
   const rows = [0, 1, 2, 3, 4, 5].map(i => G('g' + i, `0${i + 1}:00`))
   const a = ground(rows), b = ground(rows.map((r, i) => ({ ...r, rmks: 'Hall ' + i })).reverse())
   const said = (at: (i: number) => number, box: (i: number) => string) =>

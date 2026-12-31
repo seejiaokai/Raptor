@@ -226,7 +226,7 @@ describe('moveDutyRow / moveSimRow / moveProgRow / moveNote', () => {
   })
 })
 
-describe('moveGroundRow moves that one line in the list as it stands (D4880)', () => {
+describe('moveGroundRow moves that one line in the list as it stands (D4882)', () => {
   it('it takes the place it is dropped on, whatever the starts, and its keys go with it', () => {
     DAYS[0].ground = [
       { prog: 'C', str: '1000' }, { prog: 'A', str: '0800' }, { prog: 'B', str: '0900' },
