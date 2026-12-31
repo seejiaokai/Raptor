@@ -159,4 +159,15 @@ Every find was a failing test on GitHub before it counted (runs 52919720635, 529
 **The same fault is still there (1 and 2), so the Fable's redesign has failed too:** a fresh Astra alone, on extra thinking, redesigns it, and a fresh Opus lists how a cure could fail before it sees the design, then accepts or refuses it (D4871, step 3).
 Reports: `D:/raptor-work/697/report-read-ASTRA.md`, `report-read-OPUS.md`; proofs: `proofs/` beside them.
 
+## The re-walk (walker c, Claude's cloud, Opus 5.6, thinking high, 06:49 to 07:29 UTC, 403 pictures, the count matching)
+On the Fable's form (f2b23ab469): **8 of 8 passed**, phone, phone on its side and computer; no run suspended, archived, deleted, saved, added or picked anything, and after 0.7 s of rest each button worked at the first press. It was not sent down the readers' rarer roads, which are proved
+by tests. **Its lead that matters:** a second press 30 pixels from the first, 0.1 s later, suspends Ranger, on the phone and the computer (`C8-jump-30px-*`): the 24-pixel rule itself lets it through, in every form so far and in Astra's design. Older leads, to file with (47): too many files refused only at the
+leave button; "Couldn't save that document" on the phone's engine. Report and pictures: `D:/raptor-work/697/walks/2026-12-31-quick-press-c/`.
+
+## The third design, and the guard rail to be asked first (D4871, D2404)
+Astra's design (`D:/raptor-work/697/design-ASTRA/design.md`, 77 new cases written, none run): the run moves into the app's one record of presses, the first look is kept and only ever narrowed, and a question that goes takes its unfinished clicks with it. Large: it changes the shared record of presses, every question
+card's listener and the Filter. The checking Opus wrote 36 ways a cure could fail before it saw it (`report-check1-OPUS.md`). **Before it is built the guard rail is put to him, as D2404 asks when one place keeps breeding faults; it was not asked before the first two cures, which it should have been:** after a press
+beside a question, until he stops for half a second, only the very thing he pressed first answers (D3286 kept to the letter); everything else on the page waits. It needs no distance and no look at what stood where, and closes the 30-pixel road, which no other form does. Its cost: any other button pressed within
+half a second of the last press needs one more. The late click on a stalled phone needs its own small mend in either case.
+
 ## Not checked
