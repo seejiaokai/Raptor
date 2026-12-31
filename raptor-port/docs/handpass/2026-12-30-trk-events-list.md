@@ -127,7 +127,7 @@ D4822 (the button and window go, Import made safe, the three costs), D122 (an im
 
 ## The build of [TRK-NO-TYPED-STUDENT] (his D4900, D4901; plan V-1b0cd3a4), chat 705, from 31 Dec 26
 
-Tier FULL, walk first (a new look on the Students card; order §5). Built so far: Task 1, and Task 2 but for Import's own leave.
+Tier FULL, walk first (a new look on the Students card; order §5). Built so far: Tasks 1 and 2.
 
 **A reading of a chart, its states against who else acts (order §6, waits and reloads).** Every cell a named test.
 
@@ -141,10 +141,22 @@ Tier FULL, walk first (a new look on the Students card; order §5). Built so far
 | a man deleted meanwhile | he stays due, and leaves after the next good reading | `trk-reading-app` K4; `trk-list-door`, a deleted man whose leaving is refused |
 | the store answers short (a man, or his marks) | the job that asked stops and says so; nothing is dropped | `trk-list-door`, Export, Remove, a deleted man, a chart |
 
-**Red on the code before it:** Z01, Z05; E3, E8, both refused Removes, the refused leaving, Export, the short marks (two); all three of `trk-reading`; K4.
+**Import's leave, who may save on a chart that could not be read:**
+
+| Who | May he? | Test |
+|---|---|---|
+| Import's own saves, till its end | yes | `trk-import-leave` L03; `trk-import-held` N2, N3 |
+| any press, while a question or the report of the import is up | no | `trk-import-leave` L01 |
+| any press after the import: answered No, refused, or stopped by an error | no | `trk-import-leave` L02, L04, L05 |
+| Import, his typed details unread | no, refused before a file is asked for | `trk-opening-held` |
+
+A save of the import refused: it saves nothing more, the refusal is said once, and the report names only what came in (L05, N5).
+
+**Red on the code before it:** L01, L05, N5; Z01, Z05; E3, E8, both refused Removes, the refused leaving, Export, the short marks (two); all three of `trk-reading`; K4.
 
 **Kept tests that turned (D4503), old answer to new:**
 - `tracker.test.tsx`, four lines on who a student is linked to: the line + Add offers (seat, CAT), now his line among all the app's people (callsign, archived, deleted). D4900.
 - `tracker.test.tsx`, the corrupt links record: a course converted by reading it again; now by opening the app again, as the opening alone converts. The accepted design, part D.
 - `gone-kept.test.ts`, two cases: named with the pencil on one chart and picked on another; now picked on both. D4900.
+- The parked cases, changed as they became the project's: L02 threw after a refusal, a place an import no longer reaches, so it throws on a chart skipped; `zz-held`'s two are L01 and L02, so not kept twice; L05 asserts the whole report.
 - Set-ups only, no answer changed: `trk-restore` (its two students stored, not in memory alone), `tracker.test.tsx` (a hidden chart's list written through the Tracker's own door), `trk-batch-ui` (the man whose down days are counted is one of the app's people).

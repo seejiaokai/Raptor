@@ -882,15 +882,32 @@ let refusedLatch = false, refusedBox = false, refusedQuiet = 0;
    from that would be saved over the real records. So while a hold stands EVERY write is refused, whichever the record and
    whatever pressed it, here at the one door they all go through: no list of records or buttons, for each such list had a hole.
      - `sheetHeld`: from the start of each reading of a course and chart to its good end (loadCourseNow). One that fails leaves
-       it standing, so picking another chart or course is the way out, and Import goes through it (`importing`, for its own writes alone:
-       put down while one of its questions is up, _dlgShow).
+       it standing, so picking another chart or course is the way out, and Import goes through it (its ticket, below).
      - `detailsHeld`: his typed details could not be read (loadEventInfo). Only a reading of them that works lifts it.
    A pick needs no leave: a signed-in person's chart is his own place, no record of the Tracker (readCourse). The boot's own
    writes come before commands are on. */
-let sheetHeld = false, detailsHeld = false, importing = false;
-const held = () => TRK_COMMANDS && (detailsHeld || (sheetHeld && !importing));
+let sheetHeld = false, detailsHeld = false;
+const held = () => TRK_COMMANDS && (detailsHeld || sheetHeld);
+/* IMPORT'S LEAVE IS A TICKET, HANDED TO ITS OWN SAVES ALONE ([TRK-NO-TYPED-STUDENT], the design's part D, 31 Dec 26). It is
+   what mends a held sheet, so its saves pass one. It was a switch, thrown for the whole import and put down while a question
+   of its was up; an answer given late, or an import that stopped early, threw it again, and the next press wrote over the
+   chart that could not be read. A ticket is made at the press (importClick), good for the session and the squadron it began
+   in, known to nothing but the saves it is passed to, and taken back in `finally`. His details unread still stop it. */
+let importTicket = null;
+const live = t => !!t && t === importTicket && t.serial === sessionSerial && t.door === storageUnit();
 /* a command as the door takes it: held, its body never runs, and the refusal puts back what its caller had changed in hand */
-const atDoor = cmd => (held() ? { ...cmd, apply: txn => { txn.enlist(trkStore); throw new Error(NOT_SAVED); } } : cmd);
+const atDoor = (cmd, ticket) => ((ticket ? live(ticket) && !detailsHeld : !held()) ? cmd : { ...cmd, apply: txn => { txn.enlist(trkStore); throw new Error(NOT_SAVED); } });
+/* ONE SAVE OF AN IMPORT: one command, in its turn on the load queue, so none lands inside a reading. What it changes in hand it
+   changes inside `body`, so a refusal puts that back too. Refused (it was said), or the session or squadron gone, it throws
+   IMPORT_STOPPED, and the import saves nothing more. */
+const IMPORT_STOPPED = new Error(NOT_SAVED);
+async function importWrite(ticket, body, type) {
+  await onChain(() => {
+    if (ticket && !live(ticket)) throw IMPORT_STOPPED;
+    const done = trkGesture(body, type, ticket);
+    if (done && done.ok === false) throw IMPORT_STOPPED;
+  });
+}
 /* did the write just asked for go through? a command does not go on to open what it did not save */
 const refusedSince = n => TRK_REFUSED_N !== n;
 function trkRefused() {
@@ -903,8 +920,8 @@ function trkRefused() {
   }
   notify();
 }
-function trkCommit(cmd) {
-  const r = cmdCommit(atDoor(cmd));
+function trkCommit(cmd, ticket) {
+  const r = cmdCommit(atDoor(cmd, ticket));
   if (r && r.ok === false) trkRefused(); else refusedLatch = false;
   return r;
 }
@@ -1235,7 +1252,7 @@ function flushGesture(pending) {
    passes a sync fn. Nested (or already committing) ⇒ just run, joining the open
    transaction. The storage flush is raised as a boundary effect (M4). */
 /* `type` names the command — a gesture's own, or (the row door above) the record a whole-record write was named for */
-function trkGesture(fn, type) {
+function trkGesture(fn, type, ticket) {
   if (TRK_GESTURE_PENDING || cmdIsCommitting() || !TRK_COMMANDS) { fn(); return undefined; }
   const pending = new Map();
   TRK_GESTURE_PENDING = pending;
@@ -1244,7 +1261,7 @@ function trkGesture(fn, type) {
       type: type || 'trk.gesture',
       scope: { module: 'trk', courseId: course, sylId: curSylId() },
       apply: (txn) => { txn.enlist(trkStore); fn(); cmdDeferEffect(() => flushGesture(pending)); },
-    });
+    }, ticket);
   } finally { TRK_GESTURE_PENDING = null; }
 }
 
@@ -2505,20 +2522,16 @@ async function readCourseBlock(c, withNames) {
   }
   return { block: { plan, lulls, pace, bySyllabus }, names: withNames ? [...names] : [] };
 }
-async function writeCourseBlock(c, block) {
-  if (block.plan && Object.keys(block.plan).length) await sSet(kPlan(c), JSON.stringify(block.plan));
-  // eslint-disable-next-line react-doctor/async-await-in-loop -- Import writes the course's records one after another in the file's order (D464: never a reordered write)
-  for (const s in (block.lulls || {})) await sSet(kLulls(c, s), JSON.stringify(block.lulls[s]));
-  // eslint-disable-next-line react-doctor/async-await-in-loop -- Import writes the course's records one after another in the file's order (D464: never a reordered write)
-  for (const s in (block.pace || {})) await sSet(kPace(c, s), JSON.stringify(block.pace[s]));
+/* runs inside one command (importWrite): every save of it is asked for in the one body, in the file's order (D464) */
+function writeCourseBlock(c, block) {
+  if (block.plan && Object.keys(block.plan).length) sSet(kPlan(c), JSON.stringify(block.plan));
+  for (const s in (block.lulls || {})) sSet(kLulls(c, s), JSON.stringify(block.lulls[s]));
+  for (const s in (block.pace || {})) sSet(kPace(c, s), JSON.stringify(block.pace[s]));
   for (const n in (block.bySyllabus || {})) {
     const b = block.bySyllabus[n];
-    // eslint-disable-next-line react-doctor/async-await-in-loop -- Import writes the course's records one after another in the file's order (D464: never a reordered write)
-    await sSet(kRosterFor(c, n), JSON.stringify(b.roster || []));
-    // eslint-disable-next-line react-doctor/async-await-in-loop -- Import writes the course's records one after another in the file's order (D464: never a reordered write)
-    for (const s in (b.marks || {})) await sSet(kMarksFor(c, n, s), JSON.stringify(b.marks[s]));
-    // eslint-disable-next-line react-doctor/async-await-in-loop -- Import writes the course's records one after another in the file's order (D464: never a reordered write)
-    for (const s in (b.dates || {})) await sSet(kDatesFor(c, n, s), JSON.stringify(b.dates[s]));
+    sSet(kRosterFor(c, n), JSON.stringify(b.roster || []));
+    for (const s in (b.marks || {})) sSet(kMarksFor(c, n, s), JSON.stringify(b.marks[s]));
+    for (const s in (b.dates || {})) sSet(kDatesFor(c, n, s), JSON.stringify(b.dates[s]));
   }
 }
 /* restoreLastSyllabus is OFF by default and ON only from init(). loadCourse
@@ -2803,12 +2816,7 @@ function _dlgShow(msg, { input = false, def = '', cancel = true, cancelLabel = '
     if (dlg || _dlgQueue.length) { _dlgQueue.push({ shape, res }); return; }
     _dlgOpen(shape, res);
   });
-  /* IMPORT'S LEAVE TO WRITE ON A HELD SHEET IS FOR ITS OWN WRITES, never for the time a question of its is up, when another
-     press can land: put down as one is asked, taken up as it is answered. No box outlives the Import it came up in: it
-     waits for its own questions, and what ends it early answers every box first (closeOpen, endSession). */
-  if (!importing) return asked;
-  importing = false;
-  return asked.then(v => { importing = true; return v; });
+  return asked;
 }
 export function setDlgDate(v) { if (!dlg || !dlg.date || !isWholeDay(v)) return; dlg.date.value = v; notify(); }
 export function dlgClose(val) {
@@ -5263,7 +5271,7 @@ export function mayChangeFlex() { return trackerIsAdmin(); }
 /* Change the setting — an admin's alone (D1014). Validated before anything is written; nothing written when nothing
    changed. Resolves { ok } or { ok: false, message } in the window's words. The write is one command (`trk.flex`),
    which the command gate may still refuse — then the stored row is unchanged and so is the screen. */
-export async function setFlexSetting(next) {
+export async function setFlexSetting(next, ticket) {
   if (!mayChangeFlex()) return { ok: false, message: 'Only an admin can change the flex settings.' };
   const n = next && typeof next === 'object' ? next : {};
   const want = { on: n.on !== false, from: Array.isArray(n.from) ? n.from.slice() : FLEX.from.slice() };
@@ -5271,7 +5279,8 @@ export async function setFlexSetting(next) {
   if (bad) return { ok: false, message: bad };
   if (want.on === FLEX.on && want.from.every((v, i) => v === FLEX.from[i])) return { ok: true };
   const json = JSON.stringify(want);
-  await trkQuietly(() => sSet(kFlex(), json));   /* (its refusal is said in the window's own words, just below) */
+  /* (its refusal is said in the window's own words, just below; from an import, in its closing report) */
+  await trkQuietly(() => (ticket ? importWrite(ticket, () => { sSet(kFlex(), json); }, 'trk.flex').catch(() => {}) : sSet(kFlex(), json)));
   if (memGet(kFlex()) !== json) { flexFromMem(); notify(); return { ok: false, message: 'The flex settings could not be saved. Try again.' }; }
   FLEX = flexOf(want);
   renderSide(); notify();
@@ -7562,13 +7571,14 @@ function upsertSylEntry(id, label, fileEntry, isAddNew) {
      never overwrites a local one. */
   if (fileUserNamed && label) { e.name = ensureUniqueLabel(id, label); e.userNamed = true; }
 }
-export async function applyCharts(charts, opts) {
+export async function applyCharts(charts, opts, ticket) {
   const o = opts || {};
   const list = (o.ids && o.ids.length) ? o.ids : (charts.order || Object.keys(charts.syllabi || {}));
   const catById = new Map((charts.sylcat || []).map(e => [e.id, e]));
   const applied = [], pairs = [];
+  await importWrite(ticket, () => {
   /* a sheet that could not be read may hold no chart's events in hand: added to those, every other chart would go */
-  if (sheetHeld) customDefs = sParse(await sGet(kSyls(course)), {}, 'object');
+  if (sheetHeld) customDefs = sParse(memGet(kSyls(course)), {}, 'object');
   for (const src of list) {
     const events = (charts.syllabi || {})[src];
     if (!events) continue;
@@ -7587,8 +7597,7 @@ export async function applyCharts(charts, opts) {
        back brings them back (owner, 23 Sep 26 — D132; the D124 wipe is a
        ✓ Save changes / Revert thing only). */
     const lay = (charts.layouts || {})[src];
-    // eslint-disable-next-line react-doctor/async-await-in-loop -- Import writes each chart's layout in turn, in the file's chart order (D464: his charts must never be lost to a reordered write)
-    if (lay) await sSet(kLayoutFor(course, target), JSON.stringify(lay));
+    if (lay) sSet(kLayoutFor(course, target), JSON.stringify(lay));
     if (SYL_TOMB[target]) delete SYL_TOMB[target];
     if (SYL_HIDDEN.indexOf(target) >= 0) SYL_HIDDEN = SYL_HIDDEN.filter(x => x !== target);
     const label = (o.mode === 'add' && o.rename && o.rename.from === src) ? o.rename.label : (catById.get(src) ? catById.get(src).name : null);
@@ -7603,7 +7612,7 @@ export async function applyCharts(charts, opts) {
     const rest = SYL_ORDER.filter(id => !inFile.includes(id));
     SYL_ORDER = [...inFile, ...rest];
   }
-  await sSet(kSyls(course), JSON.stringify(customDefs));
+  sSet(kSyls(course), JSON.stringify(customDefs));
   /* Event details: ONLY the charts brought in, and never wiping a detail typed
      here (D122, D126). A file carries each chart's own edits; the file's edit
      wins where it speaks, everything else typed on the chart stays. A file
@@ -7635,8 +7644,9 @@ export async function applyCharts(charts, opts) {
     if (Object.keys(merged).length) eventInfo[target] = merged; else delete eventInfo[target];
     infoTouched = true;
   }
-  if (infoTouched) await saveEventInfo();
-  await saveSylCat(); await saveSylPrefs(); await saveSylOrder();
+  if (infoTouched) saveEventInfo();
+  saveSylCat(); saveSylPrefs(); saveSylOrder();
+  });
   await loadCourse(course);
   refreshSyl(); renderBoard(); renderSide();
   return { applied };
@@ -7708,7 +7718,7 @@ async function courseHasRecords(c) {
   try { return ((await storage.list('v3:' + c + ':')).keys || []).length > 0; } catch (_) { return true; }
 }
 /* People only. Never writes a syllabus or layout key. */
-export async function applyStudents(students, links, version) {
+export async function applyStudents(students, links, version, ticket) {
   /* GUARDRAIL FIRST (§19): refuse a pre-v3 / unresolved student block outright,
      before any write; reconcile+remap syllabus ids for a valid v3 block. The
      file version (when known — the import path) is the id/name provenance. */
@@ -7827,7 +7837,9 @@ export async function applyStudents(students, links, version) {
     /* A COURSE ALREADY HERE takes from the file's plan its chart alone: the plan's own pace, end dates and lulls are what a
        student with none of his own reads, so they would reach students the file never names (D132) */
     if (await courseHasRecords(c)) block.plan = block.plan && block.plan.sylId ? { ...sParse(await sGet(kPlan(c)), {}, 'object'), sylId: block.plan.sylId } : {};
-    await writeCourseBlock(c, block);
+    /* a course new here is born converted, as + Add course's is: there is no older record of it to convert */
+    const fresh = ![...COURSES, ...DELCOURSES].some(x => isCourseEntry(x) && x.id === c) && !(await sGet(kRoster(c)));
+    await importWrite(ticket, () => { writeCourseBlock(c, block); if (fresh) { sSet(kRosterMig(c), '1'); sSet(kIdMig(c), '1'); } });
     /* the chart the file's course is on is the one the person bringing it in now sees there: the course's plan takes the
        file's chart, and so does HIS OWN place on that course (D376) — no one else's ([DB-READINESS] group A, phase 5b:
        his chart is no longer the course's plan, so the reload below would otherwise keep him where he was) */
@@ -7838,7 +7850,7 @@ export async function applyStudents(students, links, version) {
       // eslint-disable-next-line react-doctor/async-await-in-loop -- Import relabels each other chart's student list in turn, reading and writing it in one step (D464: never a reordered write)
       const rr = sParse(await sGet(kRosterFor(c, n)), [], 'array'); let changed = false;
       for (const e of rr) if (isEntry(e) && has(label, e.id) && e.name !== label[e.id]) { e.name = label[e.id]; changed = true; }
-      if (changed) await sSet(kRosterFor(c, n), JSON.stringify(rr));
+      if (changed) await importWrite(ticket, () => { sSet(kRosterFor(c, n), JSON.stringify(rr)); });
     }
     /* THE IMPORT CONVERTS THE COURSE; IT DOES NOT DECLARE IT CONVERTED. Stamping
        the flag here was a claim about the whole COURSE made on the strength of
@@ -7876,7 +7888,7 @@ export async function applyStudents(students, links, version) {
     const mine = COURSES.slice();
     const haveId = new Set(mine.map(c => c.id));
     const merged = [...mine, ...courseEntries.filter(e => !haveId.has(e.id))];
-    await sSet(kCourses, JSON.stringify(merged));
+    if (merged.length !== mine.length) await importWrite(ticket, () => { sSet(kCourses, JSON.stringify(merged)); });
   }
   await reloadFromStore();
   return { courses: courseEntries.slice() };
@@ -8025,7 +8037,7 @@ export async function importClick() {
      hands a file in through window.__pickOpenForTests instead. */
   const pick = (typeof window !== 'undefined' && window.__pickOpenForTests) || FS.pickOpen;
   /* the session as the press found it: a move to another squadron while the file picker was up ends the import (D2395) */
-  const serial = sessionSerial, ended = () => serial !== sessionSerial;
+  const ticket = { serial: sessionSerial, door: storageUnit() }, ended = () => ticket.serial !== sessionSerial || ticket.door !== storageUnit();
   const picked = await pick();                 /* no await before this — gesture */
   if (!picked || ended()) return;
   /* An import reloads the chart on screen from the store, so its unsaved flow
@@ -8036,10 +8048,11 @@ export async function importClick() {
   let obj; try { obj = JSON.parse(picked.text); } catch (_) { await uiAlert('That file is not readable as JSON.'); return; }
   let parsed; try { parsed = FMT.readFile(obj); } catch (e) { await uiAlert(e.message); return; }
   let norm; try { norm = normalizeImport(parsed); } catch (e) { await uiAlert(e.message); return; }
-  /* its own writes go through a held sheet, from here to its end and no further: it is what mends one */
-  importing = true; try { await bringFileIn(parsed, norm, ended); } finally { importing = false; }
+  /* its own saves go through a held sheet, from here to its end and no further: it is what mends one */
+  importTicket = ticket;
+  try { await bringFileIn(parsed, norm, ended, ticket); } finally { if (importTicket === ticket) importTicket = null; }
 }
-async function bringFileIn(parsed, norm, ended) {
+async function bringFileIn(parsed, norm, ended, ticket) {
   const charts = norm.charts;
   const hasCharts = !!(charts && Array.isArray(charts.order) && charts.order.length && charts.syllabi);
   if (!hasCharts && !parsed.contains.students) { await uiAlert('That file holds no charts and no students.'); return; }
@@ -8048,13 +8061,17 @@ async function bringFileIn(parsed, norm, ended) {
   const done = [], skipped = [], keptDeleted = [];
   const wanted = Object.create(null);     /* store id → the name the file gives it */
   let flexIn = '';                        /* the flex settings the backup carries: '' / 'restored' / 'refused' (D1006) */
+  const settled = new Set();              /* the file's charts brought in, skipped or turned away, by the file's id */
+  let people = false;
+  /* one of its saves refused, it saves nothing more and goes to its report, which names what did come in and no more */
+  try {
   if (hasCharts) {
     for (const id of charts.order) {
       if (ended()) return;   /* the session ended under a question: nothing more is asked (F6) */
       if (!(charts.syllabi || {})[id]) continue;
       const label = catById.get(id) ? catById.get(id).name : (sylName(id) || id);
       if (!sylEntry(id)) {   /* new here — bring it straight in (colon allowed, §8) */
-        await applyCharts(charts, { ids: [id], mode: 'replace' }); done.push(label); wanted[id] = label; continue;
+        await applyCharts(charts, { ids: [id], mode: 'replace' }, ticket); done.push(label); settled.add(id); wanted[id] = label; continue;
       }
       /* The third answer SKIPS this chart and the import carries on. It read
          "Cancel", so a person pressing it to stop the whole import saw it keep
@@ -8063,18 +8080,18 @@ async function bringFileIn(parsed, norm, ended) {
       const c = await uiChoice(
         '“' + label + '” already exists.\n\nReplace it, or add the incoming one under a new name?',
         'Replace it', 'Add as new', 'Skip this one');
-      if (c === 'cancel') { skipped.push(label); continue; }
+      if (c === 'cancel') { skipped.push(label); settled.add(id); continue; }
       if (c === 'ok') {
-        await applyCharts(charts, { ids: [id], mode: 'replace' }); done.push(label);
+        await applyCharts(charts, { ids: [id], mode: 'replace' }, ticket); done.push(label); settled.add(id);
         if (catById.get(id) && catById.get(id).userNamed) wanted[id] = label;
         continue;
       }
       const to = ((await uiPrompt('Name for the incoming syllabus:', label + ' (new)')) || '').trim();
       if (ended()) return;
-      if (!to || SYLS.some(e => e.name === to)) { await uiAlert('That name is blank or already taken.'); continue; }
+      if (!to || SYLS.some(e => e.name === to)) { settled.add(id); await uiAlert('That name is blank or already taken.'); continue; }
       const newId = mintSylId();
-      await applyCharts(charts, { ids: [id], mode: 'add', rename: { from: id, to: newId, label: to } });
-      addAsNew[id] = newId; done.push(to);
+      await applyCharts(charts, { ids: [id], mode: 'add', rename: { from: id, to: newId, label: to } }, ticket);
+      addAsNew[id] = newId; done.push(to); settled.add(id);
     }
     if (ended()) return;   /* …and under the last one: his squadron or his session is another now, and the rest below is written */
     /* THE FILE'S ORDER. Each chart above comes in on its own (applyCharts with
@@ -8091,32 +8108,32 @@ async function bringFileIn(parsed, norm, ended) {
        (a renamed built-in whose old name a copy now wears: [HUMAN-RETEST] W1-6).
        Once every chart is in, give each the name the file gives it if that name
        is free now. */
-    let relabelled = false;
-    for (const id of Object.keys(wanted)) {
-      const e = sylEntry(id), want = wanted[id];
-      if (e && e.name !== want && !SYLS.some(x => x.id !== id && x.name === want)) { e.name = want; relabelled = true; }
+    const freed = id => { const e = sylEntry(id), want = wanted[id]; return !!e && e.name !== want && !SYLS.some(x => x.id !== id && x.name === want); };
+    if (Object.keys(wanted).some(freed)) {
+      await importWrite(ticket, () => { for (const id of Object.keys(wanted)) if (freed(id)) sylEntry(id).name = wanted[id]; saveSylCat(); });
+      refreshSyl();
     }
-    if (relabelled) { await saveSylCat(); refreshSyl(); }
     /* the built-ins the backup names as deleted stay deleted (D127): hidden and
        tombstoned exactly as ⇅ Reorder's delete leaves one, so ↺ Restore brings it
        back. Nothing filed under it is swept — a chart import never touches a mark
        (the rule applyCharts keeps) — and the last chart is never taken away. */
     const delInfo = charts.eventInfoBySyl && typeof charts.eventInfoBySyl === 'object' ? charts.eventInfoBySyl : {};
-    let delInfoTouched = false;
-    for (const id of (Array.isArray(charts.deleted) ? charts.deleted : [])) {
-      if (!isBuiltinSylId(id)) continue;
-      /* its typed details come home with it, whatever happens to the chart */
-      if (delInfo[id]) {
-        const shipped = x => shippedDetails(EVENT_INFO, EVENT_INFO_BY_SYL, builtinBaseOf(id), x);
-        const merged = mergeBlock(eventInfo[id], delInfo[id], shipped);
+    const gone = (Array.isArray(charts.deleted) ? charts.deleted : []).filter(isBuiltinSylId);
+    /* its typed details come home with it, whatever happens to the chart */
+    if (gone.some(id => delInfo[id])) await importWrite(ticket, () => {
+      for (const id of gone) {
+        if (!delInfo[id]) continue;
+        const merged = mergeBlock(eventInfo[id], delInfo[id], x => shippedDetails(EVENT_INFO, EVENT_INFO_BY_SYL, builtinBaseOf(id), x));
         if (Object.keys(merged).length) eventInfo[id] = merged; else delete eventInfo[id];
-        delInfoTouched = true;
       }
+      saveEventInfo();
+    });
+    for (const id of gone) {
       if (!sylEntry(id) || orderedSylIds().length <= 1) continue;
       const nm = sylName(id);
       // eslint-disable-next-line react-doctor/async-await-in-loop -- sequential on purpose: the chart on screen is switched away before that chart is deleted and the next one is handled
       if (curSylId() === id) await switchSylNow(firstOtherSylId(id));
-      trkGesture(() => {
+      await importWrite(ticket, () => {
         SYLS = SYLS.filter(e => e.id !== id);
         if (!isHidden(id)) SYL_HIDDEN.push(id); SYL_TOMB[id] = 1;
         SYL_ORDER = SYL_ORDER.filter(x => x !== id);
@@ -8124,13 +8141,12 @@ async function bringFileIn(parsed, norm, ended) {
       });
       keptDeleted.push(nm);
     }
-    if (delInfoTouched) await saveEventInfo();
     if (keptDeleted.length) refreshSyl();
     const fileIds = charts.order.filter(id => (charts.syllabi || {})[id]);
     if (fileIds.length > 1) {
       const inFile = fileIds.map(id => (has(addAsNew, id) ? addAsNew[id] : id)).filter(id => sylEntry(id));
-      SYL_ORDER = [...inFile, ...SYL_ORDER.filter(id => !inFile.includes(id))];
-      await saveSylOrder(); refreshSyl();
+      await importWrite(ticket, () => { SYL_ORDER = [...inFile, ...SYL_ORDER.filter(id => !inFile.includes(id))]; saveSylOrder(); });
+      refreshSyl();
     }
     /* THE FLEX SETTINGS a whole backup carries (D1006) come home with it — but they are an admin's alone to change
        (D1014): a member's import leaves this Tracker's as they are, and the closing report says so. A file whose
@@ -8139,13 +8155,12 @@ async function bringFileIn(parsed, norm, ended) {
       const f = flexOf(charts.flex), cur = flexSetting();
       if (f.on !== cur.on || f.from.some((v, i) => v !== cur.from[i])) {
         if (!mayChangeFlex()) flexIn = 'refused';
-        else if ((await setFlexSetting(f)).ok) flexIn = 'restored';
+        else if ((await setFlexSetting(f, ticket)).ok) flexIn = 'restored';
         else flexIn = 'failed';      /* said in the closing note, not swallowed (the fresh read of job 7, 3) */
       }
     }
   }
   if (ended()) return;
-  let people = false;
   if (parsed.contains.students && parsed.students) {
     people = await uiConfirm('This file also contains students and marks.\n\nBring them in too? A student already here who is ALSO in the file will have their marks replaced by the file’s. Anyone the file does not name keeps theirs, untouched.');
     if (ended()) return;
@@ -8170,9 +8185,16 @@ async function bringFileIn(parsed, norm, ended) {
            refuse the students as a name clash (review CSID-B01). */
         if (Array.isArray(block.sylcat)) block = { ...block, sylcat: block.sylcat.map(e => (sylEntry(e.id) ? { ...e, name: sylName(e.id) } : e)) };
       }
-      try { await applyStudents(block, parsed.links, norm.version); }
-      catch (e) { await uiAlert((e && e.message) || 'The students could not be brought in.'); people = false; }
+      try { await applyStudents(block, parsed.links, norm.version, ticket); }
+      catch (e) { people = false; if (e === IMPORT_STOPPED) throw e; await uiAlert((e && e.message) || 'The students could not be brought in.'); }
     }
+  }
+  } catch (e) {
+    if (e !== IMPORT_STOPPED) throw e;
+    if (ended()) return;
+    /* the refusal's own box was said as it happened; the file's students did not come in, and nor did the charts not reached */
+    if (parsed.contains.students) await uiAlert('The students could not be brought in.');
+    if (hasCharts) for (const id of charts.order) if ((charts.syllabi || {})[id] && !settled.has(id) && sylEntry(id)) skipped.push(sylName(id));
   }
   if (ended()) return;   /* the closing report is the ended session's, not the next person's */
   const what = [done.length ? 'brought in ' + done.join(', ') : null, people ? 'students & marks restored' : null, flexIn === 'restored' ? 'flex settings restored' : null].filter(Boolean).join(' · ');
