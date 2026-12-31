@@ -1281,6 +1281,14 @@ describe('one by one: after one line\'s Approve or Refuse the lines that move up
       open(); go(1000); const was = now(); closesBeside(); stray(list(), list()); go(200); closesBeside(); stray(list(), list())
       go(450); tap(on('approve'), t, 140); expect(now()).toEqual(was); go(200); tap(on('approve'), t, 140); expect(lines()).toHaveLength(2)
     })
+    it('elsewhere, not where the decided button was: no double tap, so a line at THAT spot waits from it', () => {
+      open({ march: true }); go(1000); const p = press(top('approve'), { held: 50 }); p.next(150); stray(list(), list(), { y: 250 })
+      p.next(500); press(() => on('approve', 1), { y: 250 }); expect(lines(), 'waits').toHaveLength(3); p.next(800); press(() => on('approve', 1), { y: 250 }); expect(lines()).toHaveLength(2)
+    })
+    it('gone down on the bare list, its click given to something outside this page: that did what that does, so the next there waits', () => {
+      open({ march: true }); go(1000); const p = press(top('approve'), { held: 50 }); p.next(150); stray(list(), button())
+      p.next(500); press(top('approve')); expect(lines(), 'waits').toHaveLength(3); p.next(800); press(top('approve')); expect(lines()).toHaveLength(2)
+    })
     it('by another hand, a mouse deciding and a finger straying: no double tap, so the next there waits', () => {
       open({ march: true }); go(1000); const p = press(top('approve'), { by: 'a mouse', held: 50 }); p.next(150); stray(list(), list())
       p.next(500); press(top('approve')); expect(lines(), 'waits').toHaveLength(3); p.next(800); press(top('approve')); expect(lines()).toHaveLength(2)
