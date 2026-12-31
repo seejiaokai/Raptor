@@ -239,6 +239,27 @@ for (const [name, key, when, his] of [['Shift between them', 'Shift', 'between',
 /** presses at one spot, a thumb's, the clicks of a PC's mouse counted as a quick run; or each at a spot of its own */
 const run = (page: Page, where: Spot | Spot[], times: number[], held = 90) =>
   timedPresses(page, isPhone(), times.map((at, i) => ({ p: Array.isArray(where) ? where[i]! : where, at, held, n: Array.isArray(where) ? 1 : i + 1 })))
+/** from now on, when each press was lifted, and how many lines stood before the first */
+const noteLifts = (page: Page) => page.evaluate(() => { const w = window as unknown as { __ups: number[]; __n0: number }; w.__ups = []; w.__n0 = document.querySelectorAll('.appr-line').length; window.addEventListener('pointerup', e => w.__ups.push(e.timeStamp), true) })
+/** ONE BY ONE: press `i` goes down `gap` ms after press `from`, and never before press `from` has taken its line off the list and the lines have come to rest: a slow machine draws the list
+ *  later, and a press made while a line still slides is rightly ignored (D4891; what it waits for, never a longer time: D87). A press lost is not made up for: after 6 s the next goes down all the same,
+ *  and the count at the end is one short. The times between them stand in the report */
+async function oneByOne(page: Page, where: Spot | Spot[], n: number, gap = 500, held = 90) {
+  await noteLifts(page)
+  await timedPresses(page, isPhone(), Array.from({ length: n }, (_, i) => ({ p: Array.isArray(where) ? where[i]! : where, at: i * gap, held, n: Array.isArray(where) ? 1 : i + 1, after: i ? atRest(page, i, i, gap - held) : undefined })))
+  const ups = await page.evaluate(() => (window as unknown as { __ups: number[] }).__ups)
+  test.info().annotations.push({ type: 'from press to press', description: ups.slice(1).map((t, i) => Math.round(t - ups[i]!)).join(', ') + ' ms' })
+}
+/** `lifts` presses lifted, the last of them `ms` ago, `gone` lines decided, and none still sliding; with less motion set nothing slides, and the line keeps the slide's 0.2 s from its drawing all the same (Step 9.1) */
+const atRest = (page: Page, lifts: number, gone: number, ms: number) => page.evaluate(([lifts, gone, ms]) => new Promise<void>(ok => {
+  const w = window as unknown as { __ups: number[]; __n0: number }, t0 = performance.now(), still = matchMedia('(prefers-reduced-motion: reduce)').matches ? 220 : 0; let drawn = Infinity
+  const look = () => {
+    const l = [...document.querySelectorAll('.appr-line')], now = performance.now(), last = w.__ups[lifts! - 1]
+    if (l.length === w.__n0 - gone!) drawn = Math.min(drawn, now)
+    if ((last !== undefined && now - last >= ms! && now - drawn >= still && l.every(e => !e.getAnimations().length)) || now - t0 > 6000 * lifts!) ok(); else requestAnimationFrame(look)
+  }
+  look()
+}), [lifts, gone, ms])
 /** which lines stood as each press was lifted, just before its click: which press decided, and whom, not only how many did (a lift, for the page stops a press it refuses before this could hear it) */
 async function linesAtEach(page: Page): Promise<() => Promise<string[][]>> {
   await page.evaluate(() => { const w = window as unknown as { __at: string[][] }; w.__at = []; window.addEventListener('pointerup', () => w.__at.push([...document.querySelectorAll('.appr-line')].map(l => `${l.getAttribute('data-testid')} ${l.querySelector('.appr-dlink')!.textContent}`)), true) })
@@ -272,13 +293,13 @@ async function savedSo(page: Page, had: string[], was: string[], how: string[], 
   const no = less(now, had); expect(no.map(x => x.split(' ')[0]).sort(), 'and those refused alone are kept, as refused').toEqual(whose.filter((_, k) => how[k] === 'refused').sort())
   expect(no.every(x => gone.includes(x.replace(/refused$/, 'pending'))), 'each the very one').toBe(true)
 }
-/** a list longer than the screen, at its top */
-async function longList(page: Page) { for (let d = 1; d <= 29; d += 2) await bid(page, `2026-06-${String(d).padStart(2, '0')}`, 'LL'); await approvals(page) }
+/** a list longer than the screen, at its top (fifteen bids: most of a test's 30 s on a slow machine, so it is given three times that) */
+async function longList(page: Page) { test.slow(); for (let d = 1; d <= 29; d += 2) await bid(page, `2026-06-${String(d).padStart(2, '0')}`, 'LL'); await approvals(page) }
 for (const [name, way] of [['approve', 'approved'], ['refuse', 'refused']] as const) {
   test(`Approvals: four quick presses on the first line's ${name}, begun 0.5 s apart, a thumb that stays where it is: four leaves decided, the next left as they were (D4891)`, async ({ page }) => {
     await longList(page)
     const p = await middle(page, `.appr-line ${T('appr-' + name)}`), was = await lines(page), had = await requests(page)
-    await run(page, p, [0, 500, 1000, 1500])
+    await oneByOne(page, p, 4)
     await expect(page.locator('.appr-line')).toHaveCount(was.length - 4); expect(await lines(page)).toEqual(was.slice(4))
     await savedSo(page, had, was, Array(4).fill(way))
   })
@@ -295,7 +316,7 @@ for (const [name, way] of [['approve', 'approved'], ['refuse', 'refused']] as co
     expect([b.y + b.height <= note.y, under.y < note.y + note.height && under.y + under.height > note.y], `the premise: this one clear of the note, the next under it (${JSON.stringify({ i, b, under, note })})`).toEqual([true, true])
     const was = await lines(page), had = await requests(page)
     await expect(page.locator(T('appr-note')), 'the premise: the note still there').toBeVisible()
-    await run(page, { x: b.x + b.width / 2, y: b.y + b.height / 2 }, [0, 500, 1000, 1500])
+    await oneByOne(page, { x: b.x + b.width / 2, y: b.y + b.height / 2 }, 4)
     await expect(page.locator('.appr-line')).toHaveCount(was.length - 4); expect(await lines(page)).toEqual([...was.slice(0, i), ...was.slice(i + 4)])
     await savedSo(page, had, was, Array(4).fill(way), i)
   })
@@ -308,13 +329,13 @@ for (const [name, way] of [['approve', 'approved'], ['refuse', 'refused']] as co
   for (const less of [false, true]) test(`Approvals: a double tap on the first line's ${name}, then a tap he means 0.7 s after the first${less ? ', with less motion set' : ''}: two leaves, and the stray tap costs nothing (D4892, D4891)`, async ({ page }) => {
     if (less) await page.emulateMedia({ reducedMotion: 'reduce' })
     await longList(page); const p = await middle(page, `.appr-line ${T('appr-' + name)}`), was = await lines(page), had = await requests(page)
-    const met = await linesAtEach(page); await run(page, p, [0, 150, 700], 60); await expect(page.locator('.appr-line')).toHaveCount(was.length - 2); expect(await met(), 'the first decided one, the stray one none').toEqual([was, was.slice(1), was.slice(1)]); expect(await lines(page)).toEqual(was.slice(2)); await savedSo(page, had, was, [way, way])
+    const met = await linesAtEach(page); await noteLifts(page); await timedPresses(page, isPhone(), [0, 150, 700].map((at, i) => ({ p, at, held: 60, n: i + 1, after: i === 2 ? atRest(page, 2, 1, 490) : undefined }))); await expect(page.locator('.appr-line')).toHaveCount(was.length - 2); expect(await met(), 'the first decided one, the stray one none').toEqual([was, was.slice(1), was.slice(1)]); expect(await lines(page)).toEqual(was.slice(2)); await savedSo(page, had, was, [way, way])
   })
 }
 for (const less of [false, true]) test(`Approvals: Approve, a stray tap where Refuse stood, then Refuse there 0.7 s after the first${less ? ', with less motion set' : ''}: two leaves, each its own way (D4892, D4891)`, async ({ page }) => {
   if (less) await page.emulateMedia({ reducedMotion: 'reduce' })
   await longList(page); const a = await middle(page, `.appr-line ${T('appr-approve')}`), b = await middle(page, `.appr-line ${T('appr-refuse')}`), was = await lines(page), had = await requests(page)
-  const met = await linesAtEach(page); await timedPresses(page, isPhone(), [{ p: a, at: 0, held: 60, n: 1 }, { p: b, at: 150, held: 60, n: 1 }, { p: b, at: 700, held: 60, n: 2 }])
+  const met = await linesAtEach(page); await noteLifts(page); await timedPresses(page, isPhone(), [{ p: a, at: 0, held: 60, n: 1 }, { p: b, at: 150, held: 60, n: 1 }, { p: b, at: 700, held: 60, n: 2, after: atRest(page, 2, 1, 490) }])
   await expect(page.locator('.appr-line')).toHaveCount(was.length - 2); expect(await met(), 'the first decided one, the stray one none').toEqual([was, was.slice(1), was.slice(1)]); expect(await lines(page)).toEqual(was.slice(2)); await savedSo(page, had, was, ['approved', 'refused'])
 })
 /* what D4892 costs, as he was told: the bell's list goes as a finger lands beside it, and a second tap there decides that leave, as on the live app; Undo brings it back */
@@ -338,7 +359,7 @@ for (const [name, way] of [['approve', 'approved'], ['refuse', 'refused']] as co
 })
 test('Approvals: Approve, Refuse, Refuse, Approve on the first line, 0.5 s apart: each its own way, and the note\'s Undo takes back the last alone (D4891, D4062)', async ({ page }) => {
   await longList(page); const [yes, no] = [await middle(page, `.appr-line ${T('appr-approve')}`), await middle(page, `.appr-line ${T('appr-refuse')}`)], was = await lines(page), had = await requests(page)
-  await run(page, [yes, no, no, yes], [0, 500, 1000, 1500])
+  await oneByOne(page, [yes, no, no, yes], 4)
   await expect(page.locator('.appr-line')).toHaveCount(was.length - 4); const how = ['approved', 'refused', 'refused', 'approved']; await savedSo(page, had, was, how)
   await expect(page.locator(T('appr-note'))).toContainText('Approved'); await page.waitForTimeout(400); await press(page, await middle(page, T('appr-note-undo')))
   await expect(page.locator('.appr-line')).toHaveCount(was.length - 3); expect(await lines(page)).toEqual(was.slice(3)); await savedSo(page, had, was, how.slice(0, 3))   // (the fourth alone back)
@@ -355,8 +376,8 @@ for (const [width, how] of [[1280, 'its buttons move inside it'], [1000, 'the li
     if (width === 1000) { const m = await page.locator('.appr-scroll').boundingBox(); await page.mouse.move(m!.x + 200, m!.y + 300); await page.mouse.wheel(900, 0); await page.waitForTimeout(1000) }
     const b = (await page.locator(T('appr-refuse')).first().boundingBox())!, p = { x: b.x + 3, y: b.y + b.height / 2 }, was = await lines(page), had = await requests(page), stood = await left()
     const next = await page.locator('.appr-line').nth(1).evaluate(l => `${l.getAttribute('data-testid')}${l.textContent}`)
-    /* (0.52 s: past the slide even where the browser begins it late, and well inside the 0.6 s from its drawing) */
-    await noteRefusals(page); await run(page, [p, p], [0, 520]); await page.waitForTimeout(400)
+    /* (0.52 s, or on a page that draws later as the slide ends: well inside the 0.6 s from its drawing) */
+    await noteRefusals(page); await noteLifts(page); await timedPresses(page, isPhone(), [{ p, at: 0, held: 90 }, { p, at: 520, held: 90, after: atRest(page, 1, 1, 430) }]); await page.waitForTimeout(400)
     expect(Math.round(await left() - stood), 'the premise: the whole line carried, or not').toBe(width === 1000 ? 17 : 0)
     expect(await refusedOn(page), 'refused as it went down, on the next line\'s Approve').toEqual(['appr-approve ' + next])
     expect(await lines(page)).toEqual(was.slice(1)); await savedSo(page, had, was, ['refused'])

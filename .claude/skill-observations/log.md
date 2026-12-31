@@ -3614,3 +3614,29 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** He was told that another chat was waiting on this one. The note was five hours old; that chat had moved on. He had to ask "Why didn't u check? I have to ask u".
 **Suggested improvement:** Any sentence about what another chat, a branch, a run or the live app is doing now is checked in the same turn it is said, and never taken from a handoff or a running note.
 **Principle:** A note says what was true when it was written; a report says what is true now.
+
+### Observation 1681: A timed browser test met its first slow machine at the last check of the day
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** The Leave War's Approvals, the last checks before his look (chat 666)
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** Writing a browser test that presses at fixed times
+
+**Issue:** New browser tests pressed 0.5 s apart and were green on a fast PC for ten hours. The small checks at each save leave the browser tests out, so the first slow machine they met was the full check at the end, where two of four presses came while the page was still drawing. The project had a switch that slows the browser three times; at that speed 21 titles of the file were red at once.
+**Suggested improvement:** Run each new browser test once on a slowed page before its first save, and let each press wait for the state it needs, with the time between them noted beside the result.
+**Principle:** A test that presses by the clock tests the machine; slow it on purpose before another machine does.
+
+### Observation 1682: A stand-in for a phone copied the very fault it was meant to rule out
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** The Leave War's Approvals, the last checks before his look (chat 666)
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** Ruling a cause out
+
+**Issue:** A walker met a lost tap in a test browser and tried to rule that browser out by giving each click its own tap's number. The browser gives every tap the number 0, so the stand-in handed 0 to every click, the loss stayed, and the report said the numbers were not the cause. They were: with a different number for each tap nothing was lost.
+**Suggested improvement:** Before a try rules a cause out, print what it really changed (here the numbers themselves) and see that they differ.
+**Principle:** A try that changed nothing proves nothing: look at the changed value before believing the result.
