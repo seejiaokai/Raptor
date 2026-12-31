@@ -2217,7 +2217,7 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   saying the same, and nothing gone or moved from the points round it (so not a name that lay behind the Filter's panel, nor an armed "Delete"
   that slid under the finger; a control showing under 8 pixels is not heard either); "Add person" pressed
   twice itself adds once and its receipt stands. Where something came, a third quick press is not heard by it either.
-- **After a press beside "Discard what you typed?" nothing else can be pressed until he has stopped pressing for half a second** (his D4940, D4941, 31 Dec 26,
+- **TO CHANGE (his D4942, 1 Jan 27): a press beside this question is to do nothing at all, the question staying up; not built. Until then, on this branch:** **After a press beside "Discard what you typed?" nothing else can be pressed until he has stopped pressing for half a second** (his D4940, D4941, 31 Dec 26,
   [FIRST-ADMIN-WALK-LEADS] (45)). That press is Keep editing (D3225) and the page moves to his form (D3349), so the second press of a quick pair fell on what had come there: "Suspend",
   "Archive", a third on "Delete". Every press made within half a second of the newest let-go of his presses since, or of the first frame drawn after the first, if that is later, is held, wherever it
   lands and whatever he presses with, "Save" too, and starts the half second again. A press exactly half a second on is his. **Only the very thing that press landed on answers at once** (D3286), by any part of it, moved or not,
