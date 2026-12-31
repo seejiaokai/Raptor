@@ -540,6 +540,7 @@ export function readFile(obj) {
        a v1/v2 syllabus key is a NAME whatever it is spelled, a v3 key is an id
        (§10, review CSID-REV-04); never guess from the spelling. */
     version: obj.version,
+    savedAt: obj.savedAt || null,   /* the day it was made, for Import's question (D4611) */
     contains: {
       charts: !!(obj.contains && obj.contains.charts),
       students: !!(obj.contains && obj.contains.students),

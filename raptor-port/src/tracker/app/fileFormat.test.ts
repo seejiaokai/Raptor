@@ -8,7 +8,7 @@
    · `links` — course → student name → Raptor person id — rides beside charts
      and students, is checked like them, and survives the round trip. */
 import { describe, expect, it, vi } from 'vitest'
-import { buildFile, readFile, FILE_VERSION, suggestedFileName } from './fileFormat.js'
+import { madeOn, buildFile, readFile, FILE_VERSION, suggestedFileName } from './fileFormat.js'
 
 const chart = (name: string) => ({ order: [name], syllabi: { [name]: [{ id: 'ST-01', type: 'acad', prereqs: [] }] }, layouts: {}, eventInfo: {} })
 const people = (course: string, syl: string, who: string) => ({
@@ -58,12 +58,20 @@ describe('the roster shape (stable ids, 10 Sep 26)', () => {
     for (const bad of ['oops', 5, {}, true])
       expect(() => readFile(file({ students: entries('C', 'S', bad as any) })), JSON.stringify(bad)).toThrow(/crew list for “S”/)
   })
-  it('conflicts are refused, naming them: one id twice on a roster, one name twice on a roster, one id under two names across syllabi (review finding 5)', () => {
+  it('one id twice on a roster and one bare name twice are refused, naming them; two men of one callsign, and one man under two, are not (D4900, 31 Dec 26: refused till then)', () => {
     expect(() => readFile(file({ students: entries('C', 'S', [{ id: 's1', name: 'A' }, { id: 's1', name: 'B' }]) }))).toThrow(/id s1 twice on “S”/)
-    expect(() => readFile(file({ students: entries('C', 'S', [{ id: 's1', name: 'A' }, { id: 's2', name: 'A' }]) }))).toThrow(/“A” twice on “S”/)
+    expect(() => readFile(file({ students: entries('C', 'S', [{ id: 's1', name: 'A' }, { id: 's2', name: 'A' }]) }))).not.toThrow()
     expect(() => readFile(file({ students: entries('C', 'S', ['A', 'A']) }))).toThrow(/“A” twice on “S”/)
     const two: any = entries('C', 'S', [{ id: 's1', name: 'A' }]); two.byCourse.C.bySyllabus.T = { roster: [{ id: 's1', name: 'Z' }], marks: {}, dates: {} }
-    expect(() => readFile(file({ students: two }))).toThrow(/id s1 .*two names/)
+    expect(() => readFile(file({ students: two }))).not.toThrow()
+  })
+  it('the day a file was made, as Import says it (D4611): the squadron\'s day; the year only when it is another; no date, nothing', () => {
+    expect(madeOn('2026-08-03T02:00:00.000Z', '2026-08-12')).toBe('Mon 3 Aug')
+    expect(madeOn('2026-08-02T18:30:00.000Z', '2026-08-12'), 'past midnight in Singapore').toBe('Mon 3 Aug')
+    expect(madeOn('2025-08-03T02:00:00.000Z', '2026-08-12')).toBe('3 Aug 25')
+    expect(madeOn('2025-12-31T17:00:00.000Z', '2026-01-02'), 'already the new year there').toBe('Thu 1 Jan')
+    expect(madeOn('2026-09-09T02:00:00.000Z', '2026-09-10'), 'three letters').toBe('Wed 9 Sep')
+    for (const none of [null, undefined, '', 'x', 5, {}]) expect(madeOn(none, '2026-08-12')).toBe('')
   })
 })
 

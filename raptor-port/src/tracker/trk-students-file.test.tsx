@@ -111,6 +111,8 @@ it('off one chart\'s list and on another\'s: that chart alone is brought in; his
 }, 60_000)
 it('the file knows him by another id, and holds a record under this browser\'s own id for him: his listed one is brought in', async () => {
   const { c, y, a, id, f } = await two(), cv = f.students.byCourse[c], r = cv.bySyllabus[y].roster.find((x: any) => x.id === a)
+  /* his person says who he is, there and here (D4900, 31 Dec 26; it was the name) */
+  const l = structuredClone(C.roster) as any[]; l.find(x => x.id === a).pid = P1; await act(async () => { await C.storeRecordForTests(key(c, y, 'roster'), JSON.stringify(l)) }); await settle(); await again(); r.pid = P1
   r.id = 'sfromafar'; cv.bySyllabus[y].marks = { sfromafar: { [id]: { g: 'dpco', f: 0 } }, [a]: {} }; cv.lulls = {}; cv.pace = {}; cv.bySyllabus[y].dates = {}
   await bringIn(f); expect(C.gradeOf(a, id)).toBe('dpco')
 }, 60_000)
@@ -146,7 +148,6 @@ it.each<[string, (plan: any) => void]>([
 }, 60_000)
 /* WHO AN ENTRY IS: the enrolment's own id first. Matched by name first, an older backup laid the renamed man's marks over the
    new man who has his old name now (Astra, 31 Dec 26) */
-const names = () => Object.fromEntries(C.roster.map((r: any) => [r.id, r.name]))
 it.each<[string, any, any]>([
   ['its own values', { epw: 7, target: '2027-01-01', target2: '2027-02-01' }, { epw: 7, target: '2027-01-01', target2: '2027-02-01' }],
   ['values that are none', { epw: { a: 1 }, target: { a: 1 }, target2: [1] }, { epw: null, target: null, target2: null }],
@@ -170,16 +171,18 @@ it('whether the course holds records cannot be asked: taken as held, and the fil
   vi.spyOn(storage, 'list').mockImplementation((async (p: string) => { if (p === 'v3:' + c + ':' && String(new Error('where').stack).includes('courseHasRecords')) { asked++; throw new Error('cannot be asked') } return real(p) }) as any)
   expect((await bringIn(f)).join('\n')).toMatch(/students & marks restored/i); expect(asked, 'the premise').toBeGreaterThan(0); expect(JSON.parse((await C.storedRecordForTests(key(c, 'plan')))!)).toEqual({ ...plan, sylId: y })
 }, 60_000)
-/* WHOSE ENROLMENT: a chart's list may link him to his person and another's not, so it is asked of all the course's charts */
+/* WHOSE ENROLMENT (his D4900, 31 Dec 26): a file's id is a reference inside the file, his person says who he is. An id linked on
+   one chart and not on another, or a real man's id with no person in the file, says two things: refused, nothing guessed. Until
+   then the ids were matched first: the first case was refused, and the three that name no person were taken. */
 const P1 = 'person-one', P2 = 'person-two'
-it.each<[string, 'refused' | 'taken', (o: { a: string, b: string, link: (id: string, p: string, on?: 'before' | 'after') => void, entry: (id: string) => any }) => void]>([
-  ['the file\'s entry is another person\'s, linked here on the chart in the file', 'refused', o => { o.link(o.a, P1); o.entry(o.a).pid = P2 }],
+it.each<[string, 'refused' | 'taken' | 'another', (o: { a: string, b: string, link: (id: string, p: string, on?: 'before' | 'after') => void, entry: (id: string) => any }) => void]>([
+  ['the file\'s entry is another person\'s, linked here on the chart in the file', 'another', o => { o.link(o.a, P1); o.entry(o.a).pid = P2 }],
   ['the same, linked here on another chart alone, one before it', 'refused', o => { o.link(o.a, P1, 'before'); o.entry(o.a).pid = P2 }],
   ['the same, on one after it', 'refused', o => { o.link(o.a, P1, 'after'); o.entry(o.a).pid = P2 }],
   ['the file\'s person is linked here to another enrolment of the course', 'refused', o => { o.link(o.b, P1); o.entry(o.a).pid = P1 }],
-  ['the file names no person', 'taken', o => { o.link(o.a, P1); delete o.entry(o.a).pid }],
-  ['the file names no person, linked here on another chart alone, one before it', 'taken', o => { o.link(o.a, P1, 'before'); delete o.entry(o.a).pid }],
-  ['the file names no person, linked here on one after it', 'taken', o => { o.link(o.a, P1, 'after'); delete o.entry(o.a).pid }],
+  ['the file names no person', 'refused', o => { o.link(o.a, P1); delete o.entry(o.a).pid }],
+  ['the file names no person, linked here on another chart alone, one before it', 'refused', o => { o.link(o.a, P1, 'before'); delete o.entry(o.a).pid }],
+  ['the file names no person, linked here on one after it', 'refused', o => { o.link(o.a, P1, 'after'); delete o.entry(o.a).pid }],
   ['another browser\'s file, its own ids, the person the same', 'taken', o => { o.link(o.a, P1); Object.assign(o.entry(o.a), { id: 'sfromafar', pid: P1, name: 'AS HE IS THERE' }) }],
 ])('%s: %s', async (_n, want, set) => {
   const { c, y, a, b, id, f } = await two(), cv = f.students.byCourse[c], ids = C.SYLS.map((x: any) => x.id) as string[], at = ids.indexOf(y), list = structuredClone(C.roster) as any[], far = [{ ...list.find(r => r.id === a) }]
@@ -188,23 +191,20 @@ it.each<[string, 'refused' | 'taken', (o: { a: string, b: string, link: (id: str
   set({ a, b, link: (s, p, on) => { if (on) { far[0].pid = p; there = ids[on === 'before' ? at - 1 : at + 1]! } else list.find(r => r.id === s).pid = p }, entry: s => entries[s] })
   await act(async () => { await C.storeRecordForTests(key(c, y, 'roster'), JSON.stringify(list)); if (there) await C.storeRecordForTests(key(c, there, 'roster'), JSON.stringify(far)) }); await settle(); await again()
   const e = entries[a]; cv.bySyllabus[y].marks = { [e.id]: { [id]: { g: 'dco', f: 0 } } }; const was = await his(c, a, y), said = (await bringIn(f)).join('\n')
-  if (want === 'refused') { expect(said).toMatch(/names a different person/i); expect(await his(c, a, y)).toEqual(was); expect(C.gradeOf(a, id)).toBe('marg') } else {
+  if (want === 'refused') { expect(said).toContain('The students could not be brought in.'); expect(said).not.toContain('It is saved.'); expect(await his(c, a, y)).toEqual(was); expect(C.gradeOf(a, id)).toBe('marg') } else if (want === 'another') {
+    expect(said).toMatch(/students & marks restored/i); expect(await his(c, a, y)).toEqual(was); expect(C.gradeOf(a, id)).toBe('marg'); expect(C.gradeOf(C.roster.find((r: any) => r.pid === P2).id, id)).toBe('dco') } else {
     expect(said).toMatch(/students & marks restored/i); expect(C.gradeOf(a, id)).toBe('dco'); expect(C.roster.filter((r: any) => r.pid === P1).map((r: any) => r.id), 'his link stays, on him alone').toEqual([a]) }
-  await again(); expect(C.roster.length, 'nobody twice').toBe(list.length)
+  await again(); expect(C.roster.length, 'nobody twice').toBe(list.length + (want === 'another' ? 1 : 0))
 }, 60_000)
 /* HIS OWN BACKUP IS TAKEN, whatever ordinary presses came before it (three readers, 31 Dec 26) */
-const add = async (answer: (l: any[]) => any) => { let said: string[] = []; await act(async () => { said = await answered(C, async () => { await C.addStudent(); await C.whenLoaded(); for (let i = 0; i < 50 && !C.dlg; i++) await new Promise(r => setImmediate(r)) }, m => (/crew member/.test(m) ? answer(C.dlg?.listFn ? C.dlg.listFn() : []) : true)) }); await settle(); return said }
-const rename = async (who: string, to: string) => { await act(async () => { await answered(C, () => C.renameStudent(who), () => to) }); await settle(); expect(C.roster.find((r: any) => r.id === who)?.name).toBe(to) }
 const go = async (y: string) => { await act(async () => { await C.switchSyllabus(y) }); await settle(); expect(C.curSylId()).toBe(y) }
 /* one list of every name each enrolment of the course has, over all its charts */
-const labels = async (c: string) => { const o: Record<string, Set<string>> = {}; for (const e of C.SYLS) for (const r of JSON.parse((await C.storedRecordForTests(key(c, e.id, 'roster'))) || '[]')) (o[r.id] ??= new Set()).add(r.name); return Object.values(o).map(x => x.size) }
-const taken = async () => { const f = await students(); expect((await bringIn(f)).join('\n')).toMatch(/students & marks restored/i) }
 it('the file links him to his person on one chart alone, and that is not the man here: refused', async () => {
   const { c, y, a, f } = await two(), cv = f.students.byCourse[c], other = C.orderedSylIds().find((s: string) => s !== y), list = structuredClone(C.roster) as any[], was = await his(c, a, y)
   list.find(r => r.id === a).pid = 'person-one'; await act(async () => { await C.storeRecordForTests(key(c, y, 'roster'), JSON.stringify(list)) }); await settle(); await again()
   const e = cv.bySyllabus[y].roster.find((r: any) => r.id === a); delete e.pid; cv.bySyllabus = { [y]: cv.bySyllabus[y], [other]: { roster: [{ ...e, name: e.name, pid: 'person-two' }], marks: {}, dates: {} } }
   if (!f.students.sylcat.some((x: any) => x.id === other)) f.students.sylcat.push({ id: other, name: C.sylName(other) }); cv.bySyllabus[y].roster = cv.bySyllabus[y].roster.map((r: any) => (r.id === a ? { ...r, id: 'sfromafar' } : r)); cv.bySyllabus[other].roster[0].id = 'sfromafar'; cv.bySyllabus[y].marks = { sfromafar: {} }
-  expect((await bringIn(f)).join('\n')).toMatch(/names a different person/i); expect(await his(c, a, y)).toEqual(was)
+  expect((await bringIn(f)).join('\n')).toContain('The students could not be brought in.'); expect(await his(c, a, y)).toEqual(was)
 }, 60_000)
 it('his own full backup, brought back into a Tracker that has nothing of it: every student\'s record byte for byte', async () => {
   await two(); await act(async () => { await answered(C, () => C.renCourse(), () => 'HIS OWN COURSE') }); await settle()

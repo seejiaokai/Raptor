@@ -74,7 +74,8 @@ const count = { runs: 0, presses: 0, deletes: 0, kept: 0, left: 0, imports: 0, o
 function judge(unit: string, dead: Set<string>, op: Op, log: string[]) {
   const b = books[unit], was = b.lists, now = read(unit), bad: string[] = []
   const fileAt: Record<string, FileRow> = {}
-  for (const r of op.file || []) fileAt[at(r.c, r.n, r.p)] = r
+  /* a deleted man's entry counts only where the file says he had finished and stayed (D4591, 31 Dec 26; it counted by its marks) */
+  for (const r of op.file || []) if (!dead.has(r.p) || r.kept) fileAt[at(r.c, r.n, r.p)] = r
   const off = op.off || (() => false)
   const courses = new Set([...Object.keys(was), ...Object.keys(now), ...(op.file || []).map(r => r.c)])
   for (const c of courses) {

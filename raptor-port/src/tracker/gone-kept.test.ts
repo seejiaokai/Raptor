@@ -135,27 +135,31 @@ describe('a deleted man who had FINISHED is never lost (D981, D299)', () => {
     await restart(); expect(await his(a)).toEqual(was); expect(await namesOn(c, s)).toEqual(['MAN4', 'MAN5'])
   })
 
-  it('FAULT — a backup from after he finished comes in "Add as new" and the old chart is then deleted: he is on the new one', async () => {
+  /* D4591 (26 Dec 26, built 31 Dec 26): the file is from before his delete, so it never adds him back, and he is named. It was: on the new chart too, and he stayed there */
+  it('D4591 — a backup from after he finished, before his delete, comes in "Add as new": he keeps the chart he finished and is not on the new one, and is named', async () => {
     const c = await newCourse('FOUR'), s = await dup('CHART 4'); await addMember('p6'); await addMember('p7'); await finish('p6')
-    const file = await backup(); await del('p6'); await imp(file, '__alt__', 'CHART 4 NEW')
-    const n = C.sylIdOf('CHART 4 NEW'); expect(await namesOn(c, s)).toEqual(['MAN6', 'MAN7']); expect(await namesOn(c, n)).toEqual(['MAN6', 'MAN7'])
+    const file = await backup(); await del('p6'); const said = await imp(file, '__alt__', 'CHART 4 NEW')
+    expect(said.at(-1)).toContain('Not brought in, deleted since the backup was made: MAN6 (FOUR).')
+    const n = C.sylIdOf('CHART 4 NEW'); expect(await namesOn(c, s)).toEqual(['MAN6', 'MAN7']); expect(await namesOn(c, n)).toEqual(['MAN7'])
     await C.switchCourse(c); await chart(s); await delChart(); await restart()
-    expect(await namesOn(c, n)).toEqual(['MAN6', 'MAN7'])
+    expect(await namesOn(c, n)).toEqual(['MAN7'])
   })
 
-  it('FAULT — he had finished the course; a backup then brings him on two charts new to him, one all done and one not: on the first, not on the second', async () => {
+  /* D4591 (26 Dec 26, built 31 Dec 26): as above. It was: on the new chart, all done by the file */
+  it('D4591 — he had finished the course; a backup from before his delete has him on two charts new to him: on neither, his own place as it was', async () => {
     const c = await newCourse('FOUR B', 'p36', 'p37'), s = C.curSylId(), y = otherChart(s)
     await finish('p36'); await chart(y); await addMember('p36'); await addMember('p37'); await chart(s); const file = await backup()
     await chart(y); await remove('p36'); await chart(s); await del('p36'); expect(await namesOn(c, s)).toEqual(['MAN36', 'MAN37'])
     await imp(file, '__alt__', 'CHART 4B NEW')
-    expect(await namesOn(c, C.sylIdOf('CHART 4B NEW')), 'the new chart, all done by the file').toEqual(['MAN36', 'MAN37'])
+    expect(await namesOn(c, C.sylIdOf('CHART 4B NEW')), 'the new chart, all done by the file').toEqual(['MAN37'])
     expect(await namesOn(c, y), 'the chart he was taken off, with events to do').toEqual(['MAN37']); expect(await namesOn(c, s)).toEqual(['MAN36', 'MAN37'])
   })
 
-  it('FAULT — his chart is deleted and made again under its name, then the backup from after he finished: he is on it', async () => {
+  /* D4591 (26 Dec 26, built 31 Dec 26): as above. It was: he was on it again */
+  it('D4591 — his chart is deleted and made again under its name, then the backup from before his delete: he is not on it', async () => {
     const c = await newCourse('FIVE'), s = await dup('CHART 5'); await addMember('p8'); await addMember('p9'); await finish('p8')
     const file = await backup(); await del('p8'); await delChart(); expect(await dup('CHART 5')).not.toBe(s)
-    await imp(file); expect(await namesOn(c, C.sylIdOf('CHART 5'))).toEqual(['MAN8', 'MAN9'])
+    await imp(file); expect(await namesOn(c, C.sylIdOf('CHART 5'))).toEqual(['MAN9'])
   })
 
   it('FAULT — he had finished a built-in chart that a backup put away; deleted; the chart restored: he is on it', async () => {
@@ -170,11 +174,12 @@ describe('a deleted man who had FINISHED is never lost (D981, D299)', () => {
     await imp(f); expect(await namesOn(id, s)).toEqual(['MAN12', 'MAN13']); await restart(); expect(await namesOn(id, s)).toEqual(['MAN12', 'MAN13'])
   })
 
-  it('FAULT — a course new here by its older file, in which he had events to do, then by its newer one, in which he had finished: he is on it', async () => {
+  /* D4591 (26 Dec 26, built 31 Dec 26): as above. It was: the newer file put him on it */
+  it('D4591 — a course new here by its older file, then by its newer one, in which he had finished, both from before his delete: he is on it by neither', async () => {
     const c = await newCourse('EIGHT', 'p14', 'p15'), s = C.curSylId(), old = asNewCourse(await backup(), c, 'EIGHT ON 149')
     await finish('p14'); const newer = asNewCourse(await backup(), c, 'EIGHT ON 149', old.id); await del('p14')
     await imp(old.f); expect(await namesOn(old.id, s), 'the older file').toEqual(['MAN15'])
-    await imp(newer.f); expect(await namesOn(old.id, s), 'the newer file').toEqual(['MAN14', 'MAN15'])
+    await imp(newer.f); expect(await namesOn(old.id, s), 'the newer file').toEqual(['MAN15'])
   })
 
   /* D4900 (31 Dec 26): nobody is given a callsign with a pencil any more; he is picked on each chart, and each entry says who he is.
@@ -255,10 +260,11 @@ describe('a deleted man with EVENTS TO DO never stays and never comes back (D981
     await del('p27'); expect(await namesOn(c0, y)).not.toContain('MAN27'); expect(await namesOn(c0, s)).not.toContain('MAN27')
   })
 
-  it('KEEP — a course new here, by a file from before his delete: judged by the file’s marks as it lands', async () => {
+  /* D4591 (26 Dec 26, built 31 Dec 26): as above. It was: judged by the file's marks, so the man who had finished was on it */
+  it('D4591 — a course new here, by a file from before two men’s delete, one finished: neither is on it', async () => {
     const c = await newCourse('SIXTEEN', 'p28', 'p29'), s = C.curSylId(); await finish('p28')
     const { id, f } = asNewCourse(await backup(), c, 'SIXTEEN ON 149'); await del('p28', 'p29'); await imp(f)
-    expect(await namesOn(id, s)).toEqual(['MAN28']); await restart(); expect(await namesOn(id, s)).toEqual(['MAN28'])
+    expect(await namesOn(id, s)).toEqual([]); await restart(); expect(await namesOn(id, s)).toEqual([])
   })
 })
 

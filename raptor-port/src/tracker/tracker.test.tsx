@@ -1203,7 +1203,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     while (C.canUndo()) await C.doUndo()
   })
 
-  it('Export carries the person on the entry; a LEGACY file’s string roster and links block import as entries with a pid', async () => {
+  it('Export carries the person on the entry; a file\'s entries come in with theirs, and a list of names alone stays in the backup', async () => {
     let text = ''
     ;(window as any).__pickSaveForTests = async (name: string) => ({ name, createWritable: async () => ({ write: async (t: string) => { text = t }, close: async () => {} }) })
     C.openCopy(); C.setCopyOpt('students', true)
@@ -1220,11 +1220,9 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     expect(f.contains.students).toBe(false); expect(f.contains.links).toBe(false); expect('students' in f).toBe(false)
     delete (window as any).__pickSaveForTests
 
-    /* a v3 file (id-keyed syllabus + sylcat, passing the guardrail) whose
-       ENROLMENT layer is the legacy string roster + links block: the converter
-       lands both as entries carrying their pid, and drops a link naming somebody
-       on no roster of that course. */
-    const students = { courses: ['LINKIMP'], sylcat: [{ id: syl, name: C.sylName(syl) }], byCourse: { LINKIMP: { plan: { sylId: syl }, lulls: {}, pace: {}, bySyllabus: { [syl]: { roster: ['ALPHA'], marks: {}, dates: {} } } } } }
+    /* a v3 file whose list is names alone, with the old links block beside it, says who nobody is: left in the backup, and said
+       (D4900, 31 Dec 26; it was converted, each name linked by that block). Entries come in with their person. */
+    const students: any = { courses: ['LINKIMP'], sylcat: [{ id: syl, name: C.sylName(syl) }], byCourse: { LINKIMP: { plan: { sylId: syl }, lulls: {}, pace: {}, bySyllabus: { [syl]: { roster: ['ALPHA'], marks: {}, dates: {} } } } } }
     const links = { LINKIMP: { ALPHA: 'p1', GHOST: 'p2' } }
     const feed = () => { (window as any).__pickOpenForTests = async () => ({ name: 'x.json', text: JSON.stringify(F.buildFile({ students, links, savedAt: 'x' })) }) }
     feed(); p = C.importClick()
@@ -1233,11 +1231,17 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     expect(C.courseIdOf('LINKIMP'), 'no course by that name yet').toBeNull()
     feed(); p = C.importClick()
     await until(() => C.dlg && /students and marks/.test(C.dlg.msg)); C.dlgClose(true)
+    await until(() => C.dlg && C.dlg.msg === 'The students could not be brought in.'); C.dlgClose(true)
+    await until(() => C.dlg && /Nothing was brought in/.test(C.dlg.msg)); C.dlgClose(true); await p
+    expect(C.courseIdOf('LINKIMP'), 'nothing of it was written').toBeNull()
+    students.byCourse.LINKIMP.bySyllabus[syl].roster = [{ id: 'sthere', name: 'ALPHA', pid: 'p1' }]
+    feed(); p = C.importClick()
+    await until(() => C.dlg && /students and marks/.test(C.dlg.msg)); C.dlgClose(true)
     await until(() => C.dlg && /restored/.test(C.dlg.msg)); C.dlgClose(true); await p
     const limp = C.courseIdOf('LINKIMP')
     expect(limp, 'the imported course exists, under a minted id').toBeTruthy()
     const r = JSON.parse((await rec(`v3:${limp}:${syl}:roster`))!.value)
-    expect(r, 'GHOST is on no roster of that course').toEqual([{ id: expect.stringMatching(/^s/), name: 'ALPHA', pid: 'p1' }])
+    expect(r, 'the entry, its person on it').toEqual([{ id: 'sthere', name: 'ALPHA', pid: 'p1' }])
     expect((await storage.get(`v3:${limp}:idmig`))!.value, 'the imported course is already id-keyed').toBe('1')
     delete (window as any).__pickOpenForTests
   })
@@ -1460,7 +1464,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
      course already has (ids.js reconcileIds), adds to the chart instead of
      writing it over, and carries the label to the charts the file did not
      touch. */
-  it('an import from another browser lands on the enrolments already here — one id each, by name for a typed student and by person for a linked one, marks reachable, every chart agreeing', async () => {
+  it('an import from another browser lands on the enrolments already here — one id each, by person, whatever name the file gives, marks reachable', async () => {
     let p: Promise<any> = C.addCourse(); await answer('XBROWSER'); await p; await C.whenLoaded()
     const xid = C.course                    /* the minted course id (course ids, 1B-i) */
     const syl1 = C.curSyl()
@@ -1475,39 +1479,39 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     /* the laptop's export: the same two under the ids minted THERE, the linked
        one renamed there too, on the one chart the laptop has */
     await C.applyStudents(withCat({ courses: ['XBROWSER'], byCourse: { XBROWSER: { plan: { sylId: syl1 }, lulls: {}, pace: { sLAPTOP: { epw: '3' } },
-      bySyllabus: { [syl1]: { roster: [{ id: 'sLAPTOP', name: 'PILOT ONE' }, { id: 'sLAPR', name: 'RANGER NEW', pid: 'p1' }], marks: { sLAPTOP: { 'ST-01': { g: 'dco' } }, sLAPR: { 'ST-01': { g: 'marg' } } }, dates: {} } } } } }), null)
+      bySyllabus: { [syl1]: { roster: [{ id: 'sLAPTOP', name: 'PILOT ONE', pid: pidFor('pilot one') }, { id: 'sLAPR', name: 'RANGER NEW', pid: 'p1' }], marks: { sLAPTOP: { 'ST-01': { g: 'dco' } }, sLAPR: { 'ST-01': { g: 'marg' } } }, dates: {} } } } } }), null)
     await C.whenLoaded()
     expect(C.course, 'the file reconciled to the store course by name').toBe(xid); expect(C.courseName(xid)).toBe('XBROWSER'); expect(C.curSyl()).toBe(syl1)
     expect(C.byName('PILOT ONE')!.id, 'the store’s id, not the file’s').toBe(s1)
-    expect(C.byName('RANGER NEW')!.id, 'matched by the person, whatever the callsign').toBe(sR); expect(C.byName('RANGER')).toBeNull()
+    /* D4900 (31 Dec 26): the file's name has no vote; it was brought in, onto every chart */
+    expect(C.byName('RANGER')!.id, 'matched by the person, whatever the callsign').toBe(sR); expect(C.byName('RANGER NEW')).toBeNull()
     expect(C.gradeOf(s1, 'ST-01')).toBe('dco'); expect(C.gradeOf(sR, 'ST-01')).toBe('marg')
     expect(await storage.get('v3:' + xid + ':' + syl1 + ':m:sLAPTOP'), 'nothing filed under the file’s id').toBeNull()
     expect(C.paceOf(s1).epw, 'the file’s pace, under the one id').toBe('3')
-    expect(JSON.parse((await rec('v3:' + xid + ':' + syl2 + ':roster'))!.value), 'the chart the file did not carry reads the label it brought').toEqual([{ id: s1, name: 'PILOT ONE', pid: pidFor('pilot one') }, { id: sR, name: 'RANGER NEW', pid: 'p1' }])
+    expect(JSON.parse((await rec('v3:' + xid + ':' + syl2 + ':roster'))!.value), 'the chart the file did not carry is as it was').toEqual([{ id: s1, name: 'PILOT ONE', pid: pidFor('pilot one') }, { id: sR, name: 'RANGER', pid: 'p1' }])
   })
   it('a student added since the export is still on the chart after the file comes in — added to what is here, not written over it', async () => {
     await addFromRoster(C, 'pilot two')
     const s2 = C.byName('PILOT TWO')!.id, syl1 = C.curSyl()
     C.setActive(s2); C.openPop('ST-02', at); await C.popGrade('dpco')
     await C.applyStudents(withCat({ courses: ['XBROWSER'], byCourse: { XBROWSER: { plan: { sylId: syl1 }, lulls: {}, pace: {},
-      bySyllabus: { [syl1]: { roster: [{ id: 'sLAPTOP', name: 'PILOT ONE' }], marks: { sLAPTOP: { 'ST-01': { g: 'marg' } } }, dates: {} } } } } }), null)
+      bySyllabus: { [syl1]: { roster: [{ id: 'sLAPTOP', name: 'PILOT ONE', pid: pidFor('pilot one') }], marks: { sLAPTOP: { 'ST-01': { g: 'marg' } } }, dates: {} } } } } }), null)
     await C.whenLoaded()
-    expect(C.roster.map((r: any) => r.name)).toEqual(['PILOT ONE', 'RANGER NEW', 'PILOT TWO'])
+    expect(C.roster.map((r: any) => r.name)).toEqual(['PILOT ONE', 'RANGER', 'PILOT TWO'])
     expect(C.byName('PILOT TWO')!.id).toBe(s2)
     expect(C.gradeOf(s2, 'ST-02'), 'their marks are untouched').toBe('dpco')
     expect(C.gradeOf(C.byName('PILOT ONE')!.id, 'ST-01'), 'the file’s mark for its own student lands').toBe('marg')
   })
-  it('an older, name-keyed backup restored over a converted course lands on the existing ids — nothing filed under them is orphaned', async () => {
+  it('a list of names alone, in a file whose charts are current, is refused whole — nothing filed under the students here is touched', async () => {
     const s1 = C.byName('PILOT ONE')!.id, syl1 = C.curSyl(), xid = C.courseIdOf('XBROWSER')
     await storage.set('v3:' + xid + ':lulls:' + s1, JSON.stringify([{ start: '2026-01-01', end: '2026-01-02' }]))
-    /* the SYLLABUS layer is v3 (an id + sylcat); the ENROLMENT layer is the
-       legacy string form still supported — reconcileIds lands 'PILOT ONE' on the
-       existing enrolment id s1 (the "older backup lands on existing ids" case). */
-    await C.applyStudents(withCat({ courses: ['XBROWSER'], byCourse: { XBROWSER: { plan: { sylId: syl1 },
-      bySyllabus: { [syl1]: { roster: ['PILOT ONE'], marks: { 'PILOT ONE': { 'ST-03': { g: 'dco' } } }, dates: {} } } } } }), null)
-    await C.whenLoaded()
+    /* D4900 (31 Dec 26): a name says who nobody is. It was matched to the student here of that name, his marks written on him */
+    const was = await storage.get(`v3:${xid}:${syl1}:m:${s1}`)
+    await expect(C.applyStudents(withCat({ courses: ['XBROWSER'], byCourse: { XBROWSER: { plan: { sylId: syl1 },
+      bySyllabus: { [syl1]: { roster: ['PILOT ONE'], marks: { 'PILOT ONE': { 'ST-03': { g: 'dco' } } }, dates: {} } } } } }), null)).rejects.toThrow('The students could not be brought in.')
+    await C.loadCourse(xid); await C.whenLoaded()
     expect(C.byName('PILOT ONE')!.id).toBe(s1)
-    expect(C.gradeOf(s1, 'ST-03')).toBe('dco')
+    expect(await storage.get(`v3:${xid}:${syl1}:m:${s1}`), 'his marks as they were').toEqual(was)
     expect(C.lulls[s1].length, 'the lull period filed under the id is still theirs').toBe(1)
     /* the XBROWSER trio (this and the two above) built on a course they created;
        hand the current course back to the block's home so the order-dependent
@@ -1515,7 +1519,7 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
     await C.loadCourse(homeCourse); await C.whenLoaded()
   })
 
-  it('an import naming a DIFFERENT person under an existing callsign is REFUSED whole — the student here keeps their id and marks (bug-check 11 Sep 26)', async () => {
+  it('an import with a DIFFERENT person under a callsign already here brings him in as another student — the one here keeps their id and marks (D4591; refused whole until 31 Dec 26)', async () => {
     const prevCourse = C.course, prevCourses = (C.COURSES as string[]).slice()
     const prevList = await (core as any).storedRecordForTests('v3:courses')
     try {
@@ -1528,11 +1532,12 @@ describe('the person bridge and the link (peoplewire.ts → people.js → core.j
          Old behaviour: the store's RANGER silently dropped, its 'dco' orphaned. */
       const bring = () => C.applyStudents(withCat({ courses: ['CLASH'], byCourse: { CLASH: { plan: { sylId: syl }, lulls: {}, pace: {},
         bySyllabus: { [syl]: { roster: [{ id: 'fZ', name: 'RANGER', pid: 'pZZ' }], marks: { fZ: { 'ST-01': { g: 'marg' } } }, dates: {} } } } } }), null)
-      await expect(bring()).rejects.toThrow(/different person/)
+      await bring()
       await C.whenLoaded()
       expect(C.byName('RANGER')!.id, 'the student here is untouched').toBe(sR)
       expect(C.gradeOf(sR, 'ST-01'), 'their mark is intact, not orphaned').toBe('dco')
-      expect(await storage.get('v3:CLASH:' + syl + ':m:fZ'), 'nothing was written under the file id').toBeNull()
+      const him = C.roster.find((r: any) => r.pid === 'pZZ')!
+      expect(him.id, 'an enrolment of his own').not.toBe(sR); expect(C.gradeOf(him.id, 'ST-01')).toBe('marg'); expect(C.roster.length).toBe(2)
     } finally {
       ;(C.COURSES as string[]).splice(0, (C.COURSES as string[]).length, ...prevCourses)
       if (prevList != null) await (core as any).storeRecordForTests('v3:courses', prevList)

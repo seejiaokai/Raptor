@@ -195,6 +195,23 @@ Its simpler idea, reading from what the Tracker already holds once it is open, i
 - `trk-down-days`: with no roster a typed student got the date box; now the plain message alone.
 - `gone-kept`, the backup from before he was relabelled: the pencil step is out, the rest as it was. `gone-random`: the pencil's press is out.
 - `trk-students-file`, taken out, as only the pencil or a typed callsign could make them: "a callsign typed on one chart… renamed" (two), "a typed student linked on another chart" (now `trk-who` Z02, Z03, Z09, Z13). **Owed in Task 4, by a callsign changed in the app** (parked `zz-c2-import`): "an older backup, and since then a student renamed" (two), "a backup, then a student of it added to a second chart and renamed", "a renamed student and a new man of his old name" (two).
-- `tracker.test.tsx`: its first five are turned; the rest are not yet (the handoff lists them).
+- `tracker.test.tsx` (chat 712): the typed add, D191's four and five cases on the pencil are out; the first render and the late cursor are kept on the question box and + Add's search; the same person twice is one entry; a man of the same callsign was refused, now he is another student (D4591).
 
 **Not explained:** one run of `trk-who`, beside five other checks on his PC, had 4 of 35 fail, its output not kept; alone and again under load, 35 of 35.
+
+**Task 4, Import by person (chat 712, 31 Dec 26).** Red on the code before it, 15: `trk-import-who` I03 to I08, I11 to I13, I16, A2, U3, U4; `trk-import-list` Y2; `trk-import-held`, the unused course. The rest of those files, and the 12 histories of `trk-histories`, are guards that passed before.
+
+| What the file says | What happens | Test |
+|---|---|---|
+| a man here, under any callsign or any id of its own | his record here takes the file's | `trk-import-who` I01 to I03, I10, I11, I24; `ids.test` |
+| a man deleted here, from before his delete | left out with all of his, and named with his course, once | I04, U3, D4611; `gone-kept`, five |
+| the same, all the file holds | "Nothing was brought in.", never "It is saved." | D4611 |
+| a man deleted here whom the file says had finished and stayed | on it | `gone-kept` |
+| two things of one man (an id with two people, a person with two ids, an unlinked entry under a real man's id) | "The students could not be brought in.", nothing written | `ids.test`; Y2; I18; `trk-students-file`, six |
+| a list of names alone | the same | I14, C1; `tracker.test`, two |
+| something here changed while it was matched | refused and said, nothing written | Y4 (a man added in the same moment stays); no test yet has the refusal itself: Task 6 |
+
+**Kept tests that turned in Task 4 (D4503), old answer to new:**
+- D4591, `gone-kept`, five: a backup from before his delete brought a finished man back on a chart or a course new to him; now it never does, and he is named. In "Add as new" and "two charts new to him" he had never left the course: both are to be named to him. `gone-random`: its judge, the same.
+- D4900, `tracker.test`, five: a list of names was matched by name, now refused; the file's callsign was brought in onto every chart, now it has no vote; another man under a callsign already here was refused, now he is another student. `trk-students-file`, seven: another person under the id of a man here was refused, now another student; an entry with no person under a real man's id was taken, now refused; the words of the refusal; one set-up. `ids.test`: matching by name, a kept label, a refused callsign. `fileFormat.test`: two entries of one name, one id under two names, no longer damage.
+- The callsign changed in the app that Task 3 owed to this one: I01, I02, I03, I11, I24.

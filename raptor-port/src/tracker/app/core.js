@@ -7696,8 +7696,7 @@ export async function applyStudents(students, links, version, ticket) {
     /* a course here whose old records are not converted yet: its students still stand under names */
     // eslint-disable-next-line react-doctor/async-await-in-loop -- one course after another, each read whole before any is written (D464); the storage under it is synchronous, so reading together would gain nothing
     if ([...COURSES, ...DELCOURSES].some(x => isCourseEntry(x) && x.id === c) && !(await sGet(kIdMig(c)))) fail();
-    const lists = new Map();
-    for (const n of await storeSylIds(c)) lists.set(n, await wholeList(c, n));
+    const lists = new Map(await Promise.all((await storeSylIds(c)).map(async n => [n, await wholeList(c, n)])));
     const existing = [...lists.values()].flat(), present = await courseHasRecords(c);
     const { block: matched, conflicts } = reconcileIds(up, existing, !present);
     if (conflicts.length) fail();

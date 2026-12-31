@@ -133,7 +133,7 @@ it('I13 an older file by names alone, one of the names now another man\'s callsi
   await course(); await pick(A); await grade(his(A), 'dco'); const f = byNames(await file()); await callsign({ [A]: 'Osprey' }); await off(A); await callsign({ [N]: 'Raven' }); await pick(N); await grade(his(N), 'marg'); await bring(f); await restart(); expect(has(N)).toBe('marg')
 }, 30_000)
 it('I14 an older file by names alone, nobody\'s callsign moved since: his grade is either brought in or said to be left out, never dropped in silence', async () => {
-  await course(); await pick(A); const a = his(A); await grade(a, 'dco'); const f = byNames(await file()); await grade(a, 'marg'); const said = (await bring(f)).join('|'); await restart(); const g = C.roster.map((r: any) => C.gradeOf(r.id, ev())); if (!g.includes('dco')) expect(said).toMatch(/left out|not brought in|could not be brought/i)
+  await course(); await pick(A); const a = his(A); await grade(a, 'dco'); const f = byNames(await file()); await grade(a, 'marg'); const said = (await bring(f)).join('|'); await restart(); const g = C.roster.map((r: any) => C.gradeOf(r.id, ev())); expect(g, 'a list of names alone stays in the backup').toEqual(['marg']); expect(said).toContain('The students could not be brought in.'); expect(said).not.toContain('It is saved.')
 }, 30_000)
 it('I15 the callsign in the file never becomes the name shown or the name the next export carries for him', async () => {
   await course(); await pick(A); const f = await file(); await off(A); await callsign({ [A]: 'Osprey' }); await pick(A); expect(C.nameOf(his(A)).toUpperCase(), 'the premise').toBe('OSPREY'); await bring(f); await restart(); expect(C.nameOf(his(A)).toUpperCase()).toBe('OSPREY'); expect(chips()[0]!.toUpperCase()).toContain('OSPREY')
@@ -188,8 +188,17 @@ it('C1 names alone in a file of the newest version, brought in twice: what is th
   await course(); await pick(A); await grade(his(A), 'dco'); const f = byNames(await file()); await bring(f); await bring(f); await restart(); expect(has(A)).toBe('dco'); expect(C.roster.length, 'nobody added twice').toBeLessThanOrEqual(2)
 }, 30_000)
 it('U3 a deleted man left out of an import: somebody is told', async () => {
-  await course(); await pick(A); await pick(B); await grade(his(A), 'dco'); const f = await file(); await del(A); const said = (await bring(f)).join('|'); expect(said).toMatch(/raven/i)
+  await course(); await pick(A); await pick(B); await grade(his(A), 'dco'); const f = await file(); await del(A); const said = (await bring(f)).join('|'); expect(said).toContain('Not brought in, deleted since the backup was made: RAVEN (ZZ COURSE).')
 }, 30_000)
 it('U4 (U1, asserted) Crew order changed since the backup: after the import it is the order here', async () => {
   await course(); for (const p of [A, B, M]) await pick(p); const f = await file(); await C.saveCrewOrder([...C.roster].reverse().map((r: any) => r.id)); await settle(); expect(C.roster.map((r: any) => C.pidOf(r.id)), 'the premise').toEqual([M, B, A]); await bring(f); await restart(); expect(C.roster.map((r: any) => C.pidOf(r.id))).toEqual([M, B, A])
+}, 30_000)
+it('D4611 the question says the day the file was made; a man on two charts, deleted since, is named once a course; with nobody else in the file, nothing is said to be saved', async () => {
+  await course(); const [x, y] = charts(); await go(x!); await pick(A); await go(y!); await pick(A); const f = await file(); f.savedAt = '2025-08-03T02:00:00.000Z'; await del(A)
+  f.students.courses = f.students.courses.filter((e: any) => e.id === C.course); f.students.byCourse = { [C.course]: cvOf(f) }
+  const said = await bring(f); expect(said[0]).toMatch(/^This file also contains students and marks\. It was made on 3 Aug 25\.\n\nBring them in too\? /)
+  expect(said.at(-1)).toBe('Nothing was brought in.\n\nNot brought in, deleted since the backup was made: RAVEN (ZZ COURSE).'); expect(all(A)).toEqual([])
+}, 30_000)
+it('D4611 a file with no date: the question says nothing of one', async () => {
+  await course(); await pick(A); const f = await file(); f.savedAt = null; expect((await bring(f))[0]).toMatch(/^This file also contains students and marks\.\n\nBring them in too\? /)
 }, 30_000)
