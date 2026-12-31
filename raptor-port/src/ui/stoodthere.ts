@@ -24,13 +24,16 @@ import { pressNow } from './presses'
 export const manOf = (el: Element | null): string | undefined => el?.closest('.acc-tap')?.closest<HTMLElement>('.acc-row')?.dataset.person
 const controlAt = (n: EventTarget | null): Element | null => (n instanceof Element ? n.closest('button, a, input, select, textarea, label, summary') : null)
 /* the sample points: every 8 pixels, as far as a second press may fall and still be the first's (AskCard.tsx DOUBLE_PX) */
-const STEP = 8, N = 3, SIDE = 2 * N + 1
+const STEP = 8, N = 3
+/* beside a question card a run of quick presses may drift: looked at as far as a THIRD press of it may fall (twice DOUBLE_PX). Past that nothing is proved to have
+   stood, and only the very control he pressed first is pressed */
+const N_CARD = 6
 /* is Users on his screen? Off it this page's guard holds back no press: nothing is noted there to prove one by */
 let on = false
 type Was = { x: number; y: number; w: number; h: number; says: string }
 /* round one press: where it was, on what, what was on top at each point, and each thing met there as it was */
-interface Look { x: number; y: number; on: Element | null; tops: (Element | null)[]; was: Map<Element, Was> }
-const NOTHING: Look = { x: 0, y: 0, on: null, tops: [], was: new Map() }
+interface Look { x: number; y: number; n: number; on: Element | null; tops: (Element | null)[]; was: Map<Element, Was> }
+const NOTHING: Look = { x: 0, y: 0, n: N, on: null, tops: [], was: new Map() }
 /* the last press on Users */
 let last = NOTHING
 const thing = (el: Element): Element => controlAt(el) ?? el
@@ -42,17 +45,17 @@ const asItIs = (el: Element): Was => {
 }
 const topAt = (x: number, y: number): Element | null =>
   document.elementFromPoint(Math.min(Math.max(x, 0), window.innerWidth - 1), Math.min(Math.max(y, 0), window.innerHeight - 1))
-const lookRound = (x: number, y: number, target: EventTarget | null): Look => {
-  const on = target instanceof Element ? thing(target) : null, tops: Look['tops'] = [], was: Look['was'] = new Map()
+const lookRound = (x: number, y: number, target: EventTarget | null, n = N): Look => {
+  const on = target instanceof Element ? thing(target) : null, tops: Look['tops'] = [], was: Look['was'] = new Map(), side = 2 * n + 1
   if (on) was.set(on, asItIs(on))
-  if (typeof document.elementFromPoint === 'function') for (let i = -N; i <= N; i++) for (let j = -N; j <= N; j++) {
+  if (typeof document.elementFromPoint === 'function') for (let i = -n; i <= n; i++) for (let j = -n; j <= n; j++) {
     const top = topAt(x + i * STEP, y + j * STEP)
-    tops[(i + N) * SIDE + j + N] = top
+    tops[(i + n) * side + j + n] = top
     if (!top) continue
     const d = thing(top)
     if (!was.has(d)) was.set(d, asItIs(d))
   }
-  return { x, y, on, tops, was }
+  return { x, y, n, on, tops, was }
 }
 const look = (e: PointerEvent): void => { if (e.isPrimary !== false) last = lookRound(e.clientX, e.clientY, e.target) }
 /** Listening for each press while Users is on his screen, and only then. On the document: the question of the second press is asked on the window, before it, so it
@@ -81,10 +84,10 @@ const asItWas = (l: Look, el: Element): boolean => {
 /* did `c`, which `e` presses, stand at that very place at the look `l`? */
 const stoodThere = (l: Look, c: Element, e: Press): boolean => {
   if (!asItWas(l, c)) return false
-  const i = Math.floor((e.clientX - l.x) / STEP), j = Math.floor((e.clientY - l.y) / STEP)
-  if (i < -N || i >= N || j < -N || j >= N) return false
+  const n = l.n, side = 2 * n + 1, i = Math.floor((e.clientX - l.x) / STEP), j = Math.floor((e.clientY - l.y) / STEP)
+  if (i < -n || i >= n || j < -n || j >= n) return false
   return [[i, j], [i + 1, j], [i, j + 1], [i + 1, j + 1]].every(([a, b]) => {
-    const top = l.tops[(a + N) * SIDE + b + N]
+    const top = l.tops[(a + n) * side + b + n]
     if (!top) return false
     if (c.contains(top) || top.contains(c)) return true
     const d = thing(top)
@@ -100,8 +103,8 @@ export const eatSecondPress = (same?: (el: Element) => boolean): void =>
   })
 /** KEEP EDITING BRINGS HIS FORM BACK INTO SIGHT (31 Dec 26, [FIRST-ADMIN-WALK-LEADS] (45)): asked by `backToHisBox` (DiscardCard.tsx), the one way every
  *  card does it, BEFORE anything moves. A press beside the card is Keep editing and presses nothing (his D3225); the page then moved under it, and
- *  the second press of a quick pair suspended or archived a man, a third deleted him. For half a second a press at that spot presses nothing that came
- *  there. What stood there, unmoved, it presses as ever. AND THE VERY CONTROL HE PRESSED BESIDE THE CARD IS HIS WHEREVER IT STILL LIES UNDER HIS FINGER,
+ *  the second press of a quick pair suspended or archived a man, a third deleted him. From then on quick presses are ONE RUN: one within 24 pixels and half a
+ *  second of the press before it presses nothing that came there, however many there are and however far they have drifted from the first (AskCard.tsx eatAnswerTwin, `landing`). What stood there, unmoved, it presses as ever. AND THE VERY CONTROL HE PRESSED BESIDE THE CARD IS HIS WHEREVER IT STILL LIES UNDER HIS FINGER,
  *  moved a little or not, whatever it now says ("Filter · 1" reads "Filter" once Keep editing has cleared the tick that hid his row, D3492): that press only closed the card, and "a second press on it is an ordinary press ... in an input's
  *  window too, where ... a second press puts the cursor in" (his D3286): a form brought back by 15 pixels left the box he pressed under his finger, and
  *  the second press on it was lost (the plan's check, 31 Dec 26). It is known by being the same one, never by its like: another man's "Suspend" come
@@ -110,7 +113,7 @@ export const eatSecondPress = (same?: (el: Element) => boolean): void =>
 export const eatWhatComes = (): void => {
   const p = pressNow()
   if (!p || p.up !== null) return
-  const l = lookRound(p.x, p.y, p.path[0] ?? null)
+  const l = lookRound(p.x, p.y, p.path[0] ?? null, N_CARD)
   eatAnswerTwin((e: Press) => {
     if (!(e.target instanceof Element)) return false
     const c = thing(e.target)

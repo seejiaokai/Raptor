@@ -11,6 +11,7 @@ import { $, app, doing, guardTeardown, press, tid, typeIn } from '../test-suppor
 import { HOOKS } from '../engine/hooks'
 import { INPUTS } from '../engine/inputs'
 import { setInpView, setPage } from '../state/view'
+import { eatAnswerTwin } from './AskCard'
 import { DiscardCard } from './DiscardCard'
 import { askDiscard, discardStanding } from './discard'
 import { commitInput, draftOf } from './inputedit'
@@ -218,6 +219,44 @@ describe('beside "Discard what you typed?"', () => {
     await at(740, 50); await at(740, 50); await at(740, 60)
     expect([s.filter.n(), came.n()]).toEqual([1, 0])
     await later(600); await at(740, 60); expect(came.n()).toBe(1)
+  })
+  /* THE RUN OF QUICK PRESSES, further cases of the redesign (31 Dec 26) */
+  it('…and a third of a second between each: not pressed either', async () => {
+    const s = await page(), came = button('Delete')
+    layOut(() => [[card(), 300, 200, 320, 120], [s.filter.b, 700, 20, 90, 36], [came.b, 700, card() ? 1400 : 58, 90, 36]])
+    await at(740, 50); await later(210); await at(740, 50); await later(210); await at(740, 60)
+    expect([s.filter.n(), came.n()]).toEqual([1, 0])
+  })
+  it('…and where its own press closes something, which sets a guard of its own: the presses after it still press nothing that came', async () => {
+    const s = await page(), came = button('Delete')
+    s.filter.b.addEventListener('click', () => eatAnswerTwin()) // as a window's own button does when its press closes it (sheetfocus.ts onAnswered)
+    layOut(() => [[card(), 300, 200, 320, 120], [s.filter.b, 700, 20, 90, 36], [came.b, 700, card() ? 1400 : 58, 90, 36]])
+    await at(740, 50); await at(740, 50); expect(s.filter.n(), 'his own').toBe(1)
+    await at(740, 60); expect(came.n(), 'the third').toBe(0)
+    await at(740, 60); expect(came.n(), 'the fourth').toBe(0)
+    await later(600); await at(740, 60); expect(came.n(), 'half a second on').toBe(1)
+  })
+  it.each(['touch', 'pen'])('bare ground tapped three times, each 20 pixels on (%s): the click a phone hands from the third to the button come up beside it is not heard', async kind => {
+    const g = await ground(0)
+    await at(500, 416, kind); await at(520, 416, kind); await at(540, 416, kind, 0, g.came.b)
+    expect(g.came.n()).toBe(0)
+  })
+  it('a second finger put down while the first is still down ends nothing: the next quick tap does not press what came', async () => {
+    const s = await page()
+    const fin = (type: string, x: number, y: number, id: number, primary: boolean) => new PointerEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerId: id, pointerType: 'touch', isPrimary: primary, button: 0 })
+    await act(async () => { document.elementFromPoint(500, 418)!.dispatchEvent(fin('pointerdown', 500, 418, 1, true)) })
+    expect(s.answer(), 'premise: Keep editing').toBe(false)
+    await act(async () => { document.body.dispatchEvent(fin('pointerdown', 650, 300, 2, false)) })
+    await act(async () => { document.elementFromPoint(500, 418)!.dispatchEvent(fin('pointerup', 500, 418, 1, true)); document.body.dispatchEvent(fin('pointerup', 650, 300, 2, false)) })
+    await later(90)
+    await at(500, 418, 'touch'); expect(s.suspend.n()).toBe(0)
+  })
+  /* the limit, pinned so that nobody takes it for a fault */
+  it('further than 48 pixels from the first press, where nothing was looked at: held though it stood there; half a second on it is his', async () => {
+    const s = await page()
+    layOut(() => [[card(), 300, 200, 320, 120], [s.sort.b, 540, 400, 200, 36], ...(card() ? [[s.relay.b, 300, 400, 220, 36]] as Box[] : [[s.suspend.b, 300, 400, 220, 36]] as Box[])])
+    await at(500, 418); await at(516, 418); await at(532, 418); await at(549, 418); expect(s.sort.n(), 'past the look').toBe(0)
+    await later(600); await at(549, 418); expect(s.sort.n()).toBe(1)
   })
   /* a cell of a grid, a day of a calendar: no button, and pressed all the same */
   it('a cell he pressed beside the card, moved a little and still under his finger, is pressed by the second tap', async () => {

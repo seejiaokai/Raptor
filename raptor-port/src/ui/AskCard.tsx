@@ -162,10 +162,15 @@ if (typeof window !== 'undefined') window.addEventListener('keydown', forgetLast
    answers whether the thing pressed next stood there all along. There a third press in that time is eaten as the second is: "Refuse" tapped
    three times placed leave (a blind read, 25 Dec 26). After a card's answer a third is his own.
    `landing`: asked as the press goes DOWN, by one that did its work then: a press beside a card that brings his form back (ui/stoodthere.ts eatWhatComes).
-   There a press let through ends nothing: the next one at that spot is asked as it was. And a phone hands a tap's click to a control a few pixels off: ground tapped
+   There THE PRESSES ARE ONE RUN: each is measured, in place and in time, from the one before it, held back or let through, as ON THE CARD TOO above. Measured from
+   the first, a finger drifting 16 pixels a press suspended a man with its third (the walk of 31 Dec 26), and so did a third press 0.3 s after the second; a larger figure
+   would only have moved that to the next press. So a press let through ends nothing, nor does one more finger of the same touch. And a phone hands a tap's click to a control a few pixels off: ground tapped
    twice beside a card would give its second click to the "Refuse" come up next to it (31 Dec 26), so that click is asked again, where it lands */
 const ANSWER_TWIN_MS = 500
 let answerOff: (() => void) | null = null
+/* the guard beside a card that brings his form back (`landing`) has a place of its own: armed again it is replaced, and nothing else ends it but its own run's end.
+   One armed meanwhile by a press it let through stands BESIDE it, never in its place: that one knows nothing of what stood before the first press */
+let comesOff: (() => void) | null = null
 /* the control an event is on */
 const CONTROL = 'button, a, input, select, textarea, label, [role="button"]'
 const controlOf = (n: unknown): Element | null => (n instanceof Element ? n.closest(CONTROL) ?? n : null)
@@ -175,6 +180,7 @@ export function eatAnswerTwin(stood?: (e: MouseEvent) => boolean, landing = fals
   const p = pressNow()
   if (!p || (p.up === null && !landing)) return
   answerOff?.()
+  if (landing) comesOff?.()
   /* THE SECOND TAP MAY ALREADY BE DOWN (29 Dec 26; ui/presses.ts): on a busy page it is heard before the click that answered, so there is no press to
      come for the listener below. It is refused by its number, but on the control it went down on: where that stands under it yet it is pressed as ever
      (Undo pressed twice); where it does not, what he pressed has gone from under his finger. After a card's answer a third is his own, as ever; where
@@ -182,18 +188,23 @@ export function eatAnswerTwin(stood?: (e: MouseEvent) => boolean, landing = fals
   const down2 = pressesSince(p).filter(q => q.primary)
   for (const q of stood ? down2 : down2.slice(0, 1)) refuse(q, e => controlOf(e.target) === controlOf(q.path[0]) || !!stood?.(e))
   if (down2.length && !stood) return
-  const last = down2.at(-1) ?? p
+  /* the press the next one is measured from: the one that armed this, for good; beside a card the last one made (`landing`, above) */
+  let from = down2.at(-1) ?? p
   let until = 0
   if (stood) {
     const seen = () => { until = performance.now() + ANSWER_TWIN_MS }
     seen(); requestAnimationFrame(seen)
   }
+  /* (a press that was already down as this was armed never moved the half second: it runs from the press that armed it) */
+  const letGo = () => { const m = landing ? from : p; return m.up ?? m.down }
   const down = (e: PointerEvent) => {
-    if (e.isPrimary === false || (e.pointerType || 'mouse') !== last.kind || e.button !== last.button
-      || madeAt(e) > Math.max(until, (p.up ?? p.down) + ANSWER_TWIN_MS) || Math.hypot(e.clientX - last.x, e.clientY - last.y) >= DOUBLE_PX) return off()
+    if (landing && e.isPrimary === false) return
+    if (e.isPrimary === false || (e.pointerType || 'mouse') !== from.kind || e.button !== from.button
+      || madeAt(e) > Math.max(until, letGo() + ANSWER_TWIN_MS) || Math.hypot(e.clientX - from.x, e.clientY - from.y) >= DOUBLE_PX) return off()
+    const q = pressOf(e)
+    if (landing && q) from = q
     if (stood?.(e)) {
       if (!landing) return off()
-      const q = pressOf(e)
       if (q && isFinger(q)) refuse(q, v => v.type === 'pointerup' || controlOf(v.target) === controlOf(e.target) || stood(v))
       return
     }
@@ -207,12 +218,14 @@ export function eatAnswerTwin(stood?: (e: MouseEvent) => boolean, landing = fals
      is an ordinary one: a key ends it, as a key ends the raising press's twin above) */
   const key = () => off()
   const off = () => {
-    if (answerOff !== off) return
-    answerOff = null
+    if ((landing ? comesOff : answerOff) !== off) return
+    if (landing) comesOff = null
+    else answerOff = null
     window.removeEventListener('pointerdown', down, true)
     window.removeEventListener('keydown', key, true)
   }
-  answerOff = off
+  if (landing) comesOff = off
+  else answerOff = off
   window.addEventListener('pointerdown', down, true)
   window.addEventListener('keydown', key, true)
 }
@@ -227,6 +240,7 @@ onAnswered(() => eatAnswerTwin())
 // eslint-disable-next-line react-doctor/only-export-components -- the eater's own off switch, beside the eater whose state it ends (answerOff lives only here)
 export function resetAnswerTwin(): void {
   answerOff?.()
+  comesOff?.()
   restOff?.()
   /* …and every press: in the app one raises nothing once its turn of the page's work is over, and every click has a press of its own; one test
      follows another inside that turn, and some click with no press before it */

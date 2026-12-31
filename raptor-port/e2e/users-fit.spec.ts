@@ -607,12 +607,13 @@ for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const
     }
     await raise()
     await page.mouse.click(w - 8, h - 60); await expect(card).toHaveCount(0); await page.waitForTimeout(600)
-    for (const [sel, presses] of [['#accEdOnOff', 2], ['#accEdArchive', 2], ['#accEdDel', 3]] as const) {
+    /* the last two: a hand that drifts 16 pixels a press, and a slower one, whose third press falls past half a second from the first (the walk's own path) */
+    for (const [sel, presses, step, gap] of [['#accEdOnOff', 2, 0, 80], ['#accEdArchive', 2, 0, 80], ['#accEdDel', 3, 0, 80], ['#accEdOnOff', 3, 16, 80], ['#accEdOnOff', 3, 0, 270]] as const) {
       const b = (await page.locator(sel).boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2
       expect(y, `premise: ${sel} is in sight once his row is back`).toBeLessThan(h)
       await raise()
       expect(await page.evaluate(([px, py]) => !!document.elementFromPoint(px!, py!)?.closest('[data-testid="discard-card"]'), [x, y]), 'premise: beside the card').toBe(false)
-      for (let k = 0; k < presses; k++) { await page.mouse.click(x, y); await page.waitForTimeout(80) }
+      for (let k = 0; k < presses; k++) { await page.mouse.click(x + (k - 1) * step, y); await page.waitForTimeout(gap) }
       await expect(card).toHaveCount(0)
       expect(await page.evaluate(([px, py, q]) => document.elementFromPoint(px as number, py as number)?.closest(q as string) !== null, [x, y, sel]), `premise: ${sel} came there`).toBe(true)
       await expect(page.locator(`${row} #accEdSave`), 'his row open, he is as he was').toBeVisible()

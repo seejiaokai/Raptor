@@ -132,7 +132,11 @@ ground had their click handed to a leave button 5 px off, and the app refused ea
 
 ## The drifting finger: the fix failed once, so a Fable redesigns it (D4871, D4340)
 Walker a's second find is this very fault, still there: a third quick press suspends a man. Entered as bug 2 of [FAILED-FIX-TRIAL]. Its nearby cases were listed and tested first (`ui/askcard-off-press-moves.test.tsx`, nine cases; `scripts/handpass/cardjump.mjs`, `suspend-drift` and
-`suspend-slow`), then a fresh Fable was given the order `D:/raptor-work/697/fable-brief.md`. What the tests showed before it, its design and what came of it: below, once in.
+`suspend-slow`), then a fresh Fable was given the order `D:/raptor-work/697/fable-brief.md`. **Before it:** 7 of the nine failed, the two that must stay his passed (run 52914206926); in a browser on GitHub (run 52914467126)
+"Ranger suspended" both for the drift and for three presses 0.3 s apart, the older tries unchanged. **The cause it found:** how one burst of presses is told, not a number: every press was measured from the FIRST.
+**Its design, built:** each press is measured from the one before it (`AskCard.tsx eatAnswerTwin`, `landing`); the look reaches 48 pixels, so what stood there further out is still pressed; a second finger ends
+nothing; the guard has a slot of its own, so one set by a press it let through stands beside it. Its six further tests all failed first as it said (13 in all, run 52916197496). One line kept from the old form, against its
+code: for every other user of that function the half second still runs from the press that armed it. **Left as it is, filed or his to say:** the same measure in the Leave War's, Admin → Users' and the Filter's own guards.
 
 ## What the readers found
 

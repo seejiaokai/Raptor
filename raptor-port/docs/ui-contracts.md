@@ -2219,9 +2219,11 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
 - **A press beside a question card is one press where it brings his form back into sight** (31 Dec 26, [FIRST-ADMIN-WALK-LEADS] (45)): a press beside a
   question card is its Keep editing (D3225), the page moves to his form (D3349), and the second press of a quick pair fell on what had come there: "Suspend",
   "Archive", a third on "Delete". Every such card goes through `DiscardCard.tsx backToHisBox` ("Discard what you typed?", the Input window's cross and its
-  "Open the other input"), which first notes what stands round the press (`ui/stoodthere.ts eatWhatComes`): for half a second from the let-go, or from when he
-  can see the page moved if later, a press at that spot presses nothing that came or that the card covered, a third no more than a second, whatever the
-  second was let do. What stands there unmoved is pressed, at the screen's very edge too. A phone hands a tap's click to a control a few pixels off: the click is asked again
+  "Open the other input"), which first notes what stands round the press, 48 pixels each way (`ui/stoodthere.ts eatWhatComes`). **From then on his quick presses are one run:** one
+  within 24 pixels of the press before it and within half a second of that press's let-go (the second: or of when he can see the page moved, if later) presses nothing that came or
+  that the card covered, however many there are and however far they have drifted from the first. Measured from the first alone, a third press that had drifted 32 pixels, or one a third of a
+  second after the second, suspended a man (the walk of 31 Dec 26). The run ends at a press 24 pixels or more from the one before, at half a second without one, at a key, or at another button or
+  kind of pointer: that press is his own. A second finger ends nothing, and a guard set meanwhile by a press the run let through stands beside this one. What stands there unmoved is pressed, as far as was looked at, at the screen's very edge too. A phone hands a tap's click to a control a few pixels off: the click is asked again
   where it lands, so bare ground tapped twice never presses the "Refuse" that came up beside it. The very control he pressed first is pressed wherever it still lies under his finger, moved a little or not, whatever it now says: "a second
   press on it is an ordinary press" (D3286). Another control within 8 pixels of the card's edge may need one more press. The card's own "Keep editing" keeps the rule of every answer: the second press is eaten, a third is his own. The other question cards move nothing and are as they were. Pins: `ui/askcard-off-press-moves.test.tsx`, `e2e/users-fit.spec.ts`.
 - **A press that closes what took the page away is one press, however fast he makes it twice** (lesson 51): the list says a question, a sheet or a shaded
