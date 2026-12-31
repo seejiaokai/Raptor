@@ -11,7 +11,7 @@ const CSS = `.toast, .toasts, #toast, #toastEl { display: none !important; }
 .mk-list { display: grid; gap: 4px 14px; margin-top: 2px; }
 .mk-row { display: flex; align-items: center; gap: 7px; min-width: 0; }
 .mk-row svg.mk-ring { width: 22px; height: 22px; flex: none; }
-.mk-row .x { padding: 0 2px; color: var(--muted); } .mk-row .x svg { width: 11px; height: 11px; }`
+.mk-row .x { padding: 0 2px; color: var(--muted) !important; } .mk-row .x svg { width: 11px; height: 11px; }`
 
 async function one(sz) {
   const s = await world(sz), { page } = s, out = {}
