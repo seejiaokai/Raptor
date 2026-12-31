@@ -1004,4 +1004,180 @@ describe('one by one: after one line\'s Approve or Refuse the lines that move up
     open({ march: true }); go(1000); const back = slidesLate(350); work = 40
     try { for (let n = 1; n <= 4; n++) { const p = press(top('approve'), { held: 90 }); expect(lines(), 'tap ' + n).toHaveLength(4 - n); p.next(400) } } finally { back() }
   })
+
+  describe('the time of each slide belongs to its line', () => {
+    /* A change to the first request draws the list again without changing the last request or its place. */
+    const words = (remarks: string) => act(() => {
+      expect(setRequestWords(HIM, TUE, recordsAt(HIM, TUE)[0]!.id, { remarks })).toBe(true)
+    })
+    it.each(['touch', 'pen', 'mouse', 'Enter', 'Space'])('a resize, another request changed and undone, then two late presses by %s, just before rest and at rest', by => {
+      open(); go(1000); const back = slidesLate(350), began = t
+      try {
+        const b = on('refuse', 2), p = press(() => on('approve', 1), { y: 200 })
+        p.next(430); resize(); expect(drawnAt(1)).toBeGreaterThan(laidAt(1))
+        p.next(570); words('Trip'); p.next(610); act(() => { expect(globalUndo().ok).toBe(true) })
+        p.next(900); expect(on('refuse', 1)).toBe(b); expect(drawnAt(1)).toBe(laidAt(1))
+        const hear = (made: number) => {
+          if (by === 'Enter' || by === 'Space') {
+            if (send(b, at(new KeyboardEvent('keydown', { key: by === 'Enter' ? by : ' ', bubbles: true, cancelable: true }), began + made))) keyClick(b)
+          } else {
+            const f = finger(200, by)
+            f.down(b, began + made); f.up(b, began + made); f.click(b, began + made)
+          }
+        }
+        const was = now(), n = steps()
+        hear(549); expect(now()).toEqual(was)
+        hear(550); expect(steps()).toBe(n + 1); expect(states()[3]).toMatch(/refused/)
+      } finally { back() }
+    })
+    it.each([500, 555])('a press already heard at %i ms and held across cancellation keeps its own time', made => {
+      open(); go(1000); const back = slidesLate(350)
+      try {
+        const p = press(() => on('approve', 1), { y: 200 }), f = finger(200), b = on('approve', 1)
+        p.next(made); f.down(b); p.next(570); words('Trip'); p.next(1200)
+        const n = steps(); f.up(b); f.click(b); expect(steps()).toBe(n + Number(made >= 550))
+      } finally { back() }
+    })
+    it.each([600, 2300])('a pending slide stopped at %i ms remembers the wait up to cancellation or its own 2 s, whichever came first', cut => {
+      open(); go(1000); const animate = HTMLElement.prototype.animate, began = t
+      let pending = true
+      HTMLElement.prototype.animate = () => ({ get pending() { return pending }, startTime: null, cancel() { pending = false } }) as unknown as Animation
+      try {
+        const p = press(() => on('approve', 1), { y: 200 })
+        p.next(cut); expect(pending).toBe(true); words('Trip'); expect(pending).toBe(false)
+        p.next(cut + 700); const end = began + Math.min(2000, cut), was = now()
+        tap(on('approve', 1), end - 1, 200); expect(now()).toEqual(was)
+        tap(on('approve', 1), end, 200); expect(lines()).toHaveLength(1)
+      } finally { HTMLElement.prototype.animate = animate }
+    })
+    it.each([false, true])('the time spent asking for the slide counts too (still pending %s)', pending => {
+      open(); go(1000); const animate = HTMLElement.prototype.animate, first = lines()[1]!, began = t
+      HTMLElement.prototype.animate = function (this: HTMLElement) {
+        const startTime = pending ? null : performance.now()
+        if (this === first) go(220)
+        return { startTime, pending, cancel() {} } as unknown as Animation
+      }
+      try {
+        press(top('approve')); expect(lines()[0]).toBe(first)
+        const end = began + (pending ? 2000 : 350)
+        go(end - t - 1); tap(on('approve'), t, 200); expect(lines()).toHaveLength(2)
+        go(1); tap(on('approve'), t, 200); expect(lines()).toHaveLength(1)
+      } finally { HTMLElement.prototype.animate = animate }
+    })
+    it('the earlier decision finished bubbling late, the next press at the same spot at 400 ms is his', () => {
+      open(); go(1000); const back = slidesLate(20)
+      const delay = (e: Event) => e.stopPropagation()
+      document.addEventListener('click', delay, { once: true })
+      try {
+        const p = press(top('approve')); expect(lines()).toHaveLength(2)
+        p.next(400); expect(drawnAt()).toBe(laidAt()); press(top('approve')); expect(lines()).toHaveLength(1)
+      } finally { document.removeEventListener('click', delay); back() }
+    })
+    it('Space down before a move of its own button, and released long after the slide, cannot decide', () => {
+      open(); go(1000); const back = slidesLate(350), b = on('refuse', 2)
+      try {
+        b.focus(); expect(key(b, ' ')).toBe(true)
+        go(50); act(() => { clearCells([{ personId: HIM, date: THU }]) })
+        expect(on('refuse', 1)).toBe(b); expect(document.activeElement).toBe(b)
+        go(450); expect(drawnAt(1)).toBeGreaterThan(laidAt(1))
+        go(450); const was = now(); keyClick(b); expect(now()).toEqual(was)
+        press(() => b, { by: 'Space' }); expect(lines()).toHaveLength(1)
+      } finally { back() }
+    })
+    it('the grid hides the list mid-slide, then the same button returns with a fresh wait', () => {
+      open(); go(1000); const back = slidesLate(350)
+      try {
+        const p = press(top('approve')), b = on('approve')
+        p.next(420); act(() => setApprMode('bar')); p.next(700); act(() => setApprMode('page'))
+        expect(on('approve')).toBe(b)
+        const was = now(); p.next(1350); tap(b, t - 51); expect(now()).toEqual(was)
+        tap(b, t - 50); expect(lines()).toHaveLength(1)
+      } finally { back() }
+    })
+  })
+
+  /* A SLIDE THROWN AWAY IS NOT FORGOTTEN: the ways a cure could still have failed, listed before it was seen, by number (31 Dec 26) */
+  describe('a slide cancelled, and a press heard after', () => {
+    /* A blocked and saying why, B decided at 0, C slid up from 350 to 550: what each case below starts from */
+    function blockedAbove(late: number, run: (began: number, p: { next: (ms: number) => void }) => void) {
+      const door = absenceDoor()!; setAbsenceDoor({ ...door, approveWhy: q => q.date === TUE ? 'Held' : null }); let back = () => {}
+      try {
+        open(); go(1000); press(top('approve')); expect(lines(), 'the premise: blocked').toHaveLength(3); go(1000); back = slidesLate(late)
+        const began = t, p = press(() => on('approve', 1), { y: 200 }); expect(lines(), 'the premise: B decided').toHaveLength(2)
+        run(began, p)
+      } finally { back(); setAbsenceDoor(door) }
+    }
+    const whole = (b: Element, made: number, y: number) => { const f = finger(y); f.down(b, made); f.up(b, made); f.click(b, made) }
+
+    it.each([[500, 2], [555, 1]])('2: A down, C down at %i ms and heard at once, A clicked (the redraw, 570 ms), C clicked: %i left', (made, count) => {
+      blockedAbove(350, (_, p) => {
+        const a = finger(140), c = finger(200), A = on('approve', 0), C = on('approve', 1)
+        p.next(450); a.down(A); a.up(A); p.next(made); c.down(C); c.up(C)
+        p.next(570); a.click(A); expect(lines(), 'the premise: blocked still').toHaveLength(2)
+        p.next(600); c.click(C); expect(lines()).toHaveLength(count)
+      })
+    })
+    it.each([[4900, 1], [549, 2]])('3: the list drawn again at 5 s, a press made at %i ms heard after: %i left', (made, count) => {
+      blockedAbove(350, (began, p) => { p.next(5000); whole(on('approve', 0), t, 140); p.next(5010); whole(on('approve', 1), began + made, 200); expect(lines()).toHaveLength(count) })
+    })
+    it.each([[500, 2], [555, 1]])('4: two redraws, 570 and 580 ms, before the press made at %i ms is heard: %i left', (made, count) => {
+      blockedAbove(350, (began, p) => {
+        p.next(570); whole(on('approve', 0), began + 450, 140); p.next(580); whole(on('approve', 0), began + 460, 140)
+        p.next(590); whole(on('approve', 1), began + made, 200); expect(lines()).toHaveLength(count)
+      })
+    })
+    it.each([[650, 3], [705, 2]])('5a: Undo twice, the second at 0.71 s leaving the line where it is; a press on it made at %i ms, its slide 500 to 700 ms: %i left', (made, count) => {
+      open(); go(1000); tap(on('approve', 2), t, 260); expect(lines()).toHaveLength(2); go(1000); tap(on('approve', 0), t, 140); expect(lines()).toHaveLength(1); go(2000)
+      const back = slidesLate(500), began = t
+      try {
+        act(() => { expect(globalUndo().ok).toBe(true) }); expect(lines()).toHaveLength(2); const C = on('approve', 1)
+        go(710); const y = laidAt(1); act(() => { expect(globalUndo().ok).toBe(true) }); expect([lines().length, laidAt(1), on('approve', 1) === C], 'the premise: it did not move').toEqual([3, y, true])
+        go(10); whole(C, began + made, 200); expect(lines()).toHaveLength(count)
+      } finally { back() }
+    })
+    it.each([[500, 2], [555, 1]])('5b: the line above decided at the foot, the box come down by just its height; C pressed at %i ms: %i left', (made, count) => {
+      open({ march: true }); go(1000); send(box(), new Event('wheel', { bubbles: true })); scrolled(60); go(1000); const back = slidesLate(350), began = t
+      try {
+        const p = press(() => on('approve', 1), { y: 200 }); expect(lines()).toHaveLength(3); const C = on('approve', 1), y = laidAt(1)
+        off(); off = onCommit(() => { box().scrollTop = 0 })
+        p.next(560); press(() => on('approve', 0), { y: 140 }); expect([lines().length, laidAt(0), on('approve', 0) === C], 'the premise: it did not move').toEqual([2, y, true])
+        p.next(575); whole(C, began + made, 200); expect(lines()).toHaveLength(count)
+      } finally { back() }
+    })
+    it('6 and 7a: Undo before the slide has begun puts the line back where it is drawn: it stands still, and is his 0.6 s after the Undo, not 2 s after an asking', () => {
+      open(); go(1000); const back = slidesLate(350)
+      try {
+        const p = press(top('approve')); expect(lines()).toHaveLength(2); p.next(250); act(() => { expect(globalUndo().ok).toBe(true) }); expect(lines()).toHaveLength(3)
+        for (const ms of [251, 400, 500, 840]) { p.next(ms); expect(drawnAt(1), 'still, at ' + ms).toBe(laidAt(1)) }
+        tap(on('approve', 1), t, 200); expect(lines(), 'at 0.59 s').toHaveLength(3); p.next(860); tap(on('approve', 1), t, 200); expect(lines(), 'at 0.61 s').toHaveLength(2)
+      } finally { back() }
+    })
+    it('9: a slide counted from its asking once the page is free (WebKit): a tap ignored while it was pending makes no wait longer', () => {
+      open(); go(1000); const animate = HTMLElement.prototype.animate, began = t
+      HTMLElement.prototype.animate = function () { const asked = t; return { get pending() { return t < began + 350 }, get startTime() { return t < began + 350 ? null : 100_000 + asked }, cancel() {} } as unknown as Animation }
+      try {
+        const p = press(top('approve'), { held: 40 }); p.next(345); press(top('approve')); expect(lines(), 'pending').toHaveLength(2)
+        p.next(400); press(top('approve')); expect(lines()).toHaveLength(1)
+      } finally { HTMLElement.prototype.animate = animate }
+    })
+    it.each([['Enter', 500, 2], ['Enter', 555, 1], [' ', 500, 2], [' ', 555, 1]] as const)('12: the key %j on C made at %i ms, heard after the redraw at 570 ms: %i left', (k, made, count) => {
+      blockedAbove(350, (began, p) => {
+        p.next(570); whole(on('approve', 0), began + 450, 140); p.next(580); const C = on('approve', 1)
+        if (send(C, at(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }), began + made))) keyClick(C)
+        expect(lines()).toHaveLength(count)
+      })
+    })
+    it('Space down on C at rest and let go after a redraw that left it where it is: his', () => {
+      blockedAbove(350, (_, p) => { const C = on('approve', 1); p.next(555); expect(key(C, ' ')).toBe(true); p.next(570); whole(on('approve', 0), t, 140); p.next(900); keyClick(C); expect(lines()).toHaveLength(1) })
+    })
+    it.each([[349, 3], [400, 2]])('the same spot: B decided by a tap held 0.25 s, then at %i ms the line above, which did not move, 29 px away: %i left', (ms, count) => {
+      open({ march: true }); go(1000); const y = laidAt(1), above = lines()[0]!
+      const p = press(() => on('approve', 1), { held: 250, y: y + 14 }); expect(lines()).toHaveLength(3); p.next(ms)
+      expect(lines()[0], 'the premise').toBe(above); press(() => on('approve', 0), { y: y - 15 }); expect(lines()).toHaveLength(count)
+    })
+    it('the same spot: B decided by a tap held 0.25 s, then the line that came up there at 400 ms: nothing, its own wait holds it to 450', () => {
+      open({ march: true }); go(1000); const p = press(top('approve'), { held: 250 }); expect(lines()).toHaveLength(3)
+      p.next(400); press(top('approve')); expect(lines()).toHaveLength(3); p.next(460); press(top('approve')); expect(lines()).toHaveLength(2)
+    })
+  })
 })

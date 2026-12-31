@@ -11,27 +11,37 @@
 // - ONE BY ONE, QUICKLY (D4891): a line that one line's own Approve or Refuse brought UP waits the shorter time, and the tap that decided is a first tap for no longer:
 //   `QUICK` from when he BEGAN that tap, as he counts it, never less than the slide. BROUGHT UP IS STRAIGHT UP, AND NOTHING ELSE: the short time is his because what comes
 //   under a finger that stays where it is asks the same of the next man, and that is so only while every button keeps its own column of the screen. A line found to one
-//   side as well, by however little and whatever carried it (a PC's scroll bar gone, and a list scrolled sideways to its end goes over with it), waits the whole time,
+//   side as well, by a pixel or more and whatever carried it (a PC's scroll bar gone, and a list scrolled sideways to its end goes over with it), waits the whole time,
 //   as does a line come down, new to the list or asking something else; so does a button found elsewhere in its line, the button the keys come to in a line that did
 //   not rise, and all that "Approve all" leaves.
 // - A LINE STILL SLIDING IS NOT WHERE IT WILL STAND, and only its slide knows when it is over (`over`): 0.2 s from when the browser BEGAN it, which a busy page does long
-//   after it was asked for. Asked of the slide as each press is judged, never counted from the asking: any slide, begun afresh too, holds its line until then.
+//   after it was asked for. Asked of the slide as each press is judged, and of each line its own; and before a slide is cancelled, when it ended stays with its line
+//   (`stopped`): a press made while it moved may be heard long after.
 // - WHAT THE NOTE HAD COVERED has not stood in sight: a finger reaching for its Undo as it goes lands on a button that was there unseen.
 //
 // A PRESS IS AS OLD AS HIS FINGER. Each guarded thing keeps until when, and how many presses had gone down as it was set: a press counted by then, or begun before the
 // time was over, is refused on that thing however late it is heard, and on nothing else (ui/presses.ts). An ignored tap makes no wait longer.
 // A PRESS BELONGS TO THE DECISION IT BEGAN ON: it ends on that same button, asking what it asked then, or does nothing. Each asking of "Approve all" is another.
-// A SECOND TAP WHERE THE FIRST PRESSED SOMETHING ELSE DECIDES NOTHING, with no list of what may have closed (D4795): a tap, or a mouse's double click, at the spot
+// A SECOND TAP WHERE THE FIRST PRESSED SOMETHING ELSE DECIDES NOTHING, with no list of what may have closed (D4795; after one line's own Approve or Refuse for `QUICK`
+// from when that tap began, no longer: what came up there has its own wait): a tap, or a mouse's double click, at the spot
 // of an earlier tap of his, anywhere in the app, that did something less than the same time ago and had not gone down on this line or button. A mouse's single
 // click, a tap elsewhere, one begun after an Enter, Space or Escape that came once the first was lifted (never another key, nor one later), an ignored tap, a scroll
 // or a touch that only stopped the page are his.
 import { useEffectEvent, useLayoutEffect, useRef, type RefObject } from 'react'
+import { madeAt } from '../../ui/madeat'
 import { ageOf, ignore, isFinger, pressCount, pressOf, pressesJustDone, pressesOwed, type Press } from '../../ui/presses'
 import { eatSecondTap, smallButton, usePicture } from './gridguard'
 
 const GUARD = 600, QUICK = 350, SLIDE = 200
 /* a slide the browser has still not begun this long after it was asked for holds its line no longer: no line is left refusing for good */
 const LATE = 2000
+type Slide = { animation: Animation; asked: number }
+/* WHEN A SLIDE IS OVER, on the page's own clock: 0.2 s after the browser began it, however late; one not begun holds its line no later than `LATE` from its own asking.
+   (0: one that says nothing of itself, held for the 0.2 s from its asking alone: `look`) */
+function over({ animation, asked }: Slide): number {
+  const began = animation.startTime
+  return typeof began === 'number' ? began + SLIDE : animation.pending ? asked + LATE : 0
+}
 /* until when what a decision brought up waits: he began the press that decided at `began`, and saw what it did at `seen` */
 const rested = (began: number, seen: number) => Math.max(began + QUICK, seen + SLIDE)
 const ROW = '.appr-line, .appr-aline'
@@ -66,17 +76,14 @@ const decisions = new WeakSet<Press>()
 /* was this press at the spot of one that had just pressed something else: 32 px round it, or anywhere on the small button that one went down on? `parted`: the key that
    came before this press went down, for a tap after such a key is no second one */
 const secondOf = (p: Press, on: Element, parted: Parted | undefined): boolean => pressesJustDone(p, GUARD).some(q => {
-  if ((parted && q.n <= parted.by && !parted.held.has(q)) || q.path.includes(on) || (decisions.has(q) && p.down >= rested(q.down, q.done!))) return false
+  /* (the line itself keeps its slide's time) */
+  if ((parted && q.n <= parted.by && !parted.held.has(q)) || q.path.includes(on) || (decisions.has(q) && p.down >= q.down + QUICK)) return false
   const r = smallButton(q)
   return Math.hypot(p.x - q.x, p.y - q.y) <= 32 || (!!r && p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom)
 })
 
-const guardNow = (ms = GUARD): Guard => ({ until: Date.now() + ms, end: performance.now() + ms, before: pressCount() })
+const guardNow = (ms = GUARD, now = performance.now()): Guard => ({ until: Date.now() + ms, end: now + ms, before: pressCount() })
 const left = (g: Guard | undefined) => (g ? Math.min(g.until - Date.now(), g.end - performance.now()) : 0)
-const guarded = (e: Event, g: Guard | null | undefined) => {
-  const age = g ? ageOf(e, g.before) : 0
-  return !!g && Date.now() - age < g.until && performance.now() - age < g.end
-}
 /* (under a pixel is the browser's rounding of a scroll) */
 const far = (x: number, y: number) => Math.abs(x) >= 1 || Math.abs(y) >= 1
 
@@ -100,8 +107,8 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
   const last = useRef<Spot | null>(null)
   const clickMade = useRef(0)   // when he made the click now being heard, on the clock of the day
   const under = useRef<DOMRect | null>(null)   // where the note stood when last looked at
-  const animations = useRef(new Map<Element, Animation>())
-  const asked = useRef(0)   // when the slides now on record were asked for, all in one drawing, on the page's own clock
+  const animations = useRef(new Map<Element, Slide>())
+  const stopped = useRef(new WeakMap<Element, number>())   // when each line's last slide ended, or was cut short, of those thrown away
   const previous = useRef({ period, shown, filter, picking })
   usePicture(shown)
 
@@ -109,7 +116,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
   function protect(el: Element, g = guardNow()) { if (!(left(guards.current.get(el)) > left(g))) guards.current.set(el, g) }
   /* how far a line still sliding is from where it is laid */
   function sliding(row: HTMLElement): number {
-    if (animations.current.get(row)?.playState !== 'running') return 0
+    if (animations.current.get(row)?.animation.playState !== 'running') return 0
     const m = getComputedStyle(row).transform
     return m && m !== 'none' && typeof DOMMatrixReadOnly === 'function' ? new DOMMatrixReadOnly(m).m42 : 0
   }
@@ -140,7 +147,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
         const x = now.left - was.left, y = now.top - was.top, rx = sx - was.sx, ry = sy - was.sy, moved = far(x, y), laid = far(x + rx, y + ry)
         if (moved && (laid || !his)) {
           /* (brought up is straight up: one found to one side as well has another of its buttons under his finger, and waits the whole time) */
-          if (began !== null && y <= -1 && !far(x, 0)) { risen.add(it); const seen = performance.now(); protect(it, guardNow(rested(began, seen) - seen)) }
+          if (began !== null && y <= -1 && !far(x, 0)) { risen.add(it); const seen = performance.now(); protect(it, guardNow(rested(began, seen) - seen, seen)) }
           else protect(it, laid ? guardNow() : by ?? guardNow())
         }
         else { now.left = was.left; now.top = was.top; if (his && !laid) { now.left -= rx; now.top -= ry } }
@@ -152,11 +159,13 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
         inside.current.set(b, at); protect(b)
       }
       const dy = was && slide && it.matches(ROW) ? was.drawn - now.top : 0
-      /* (under a pixel it is slid nowhere: a line that did not move is his at once, D262, one drawn a creep off its remembered place too) */
+      /* (under a pixel it is slid nowhere: a line that did not move is his at once, D4799, one drawn a creep off its remembered place too) */
       if (far(0, dy) && !reduced && it.animate) {
-        animations.current.set(it, it.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: SLIDE, easing: 'ease-out' }))
-        /* (never less than a slide from its asking; when it is truly over, the slide itself says as each press is judged: `over`) */
-        protect(it, guardNow(SLIDE)); asked.current = performance.now()
+        /* (never less than a slide from its asking, taken before the browser is asked: that may take a while) */
+        const asked = performance.now(), wait = guardNow(SLIDE, asked)
+        const animation = it.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: SLIDE, easing: 'ease-out' })
+        animations.current.set(it, { animation, asked })
+        protect(it, wait)
       }
     }
     return risen
@@ -209,20 +218,23 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       /* (a press on a greyed button makes no click) */
       if (e.target instanceof Element && e.target.closest('button:disabled')) forgetNow()
     }
-    /** WHEN ITS SLIDE IS OVER, on the page's own clock, as the slide itself says: 0.2 s after the browser began it. One not yet begun cannot be over sooner than a
-     *  whole slide from now, nor hold its line later than `LATE` from its asking. (0: it has none, or one that says nothing of itself, counted from its asking: `look`) */
-    function over(row: Element): number {
-      const slide = animations.current.get(row), began = slide?.startTime
-      if (typeof began === 'number') return began + SLIDE
-      return slide?.pending ? Math.min(performance.now() + SLIDE, asked.current + LATE) : 0
-    }
-    function start(e: Event) {
+    /* `keyAt`: a key's click, judged by when that key went down */
+    function start(e: Event, keyAt?: number) {
       const button = e.target instanceof Element && e.target.closest('button')
       if (!button || !el?.contains(button)) return null
-      const row = button.closest(ROW), at = performance.now() - ageOf(e, 0)
-      /* (its own wait, its line's, and its line's slide: a press begun before that was over) */
-      const refused = !button.matches('.appr-all:not(.armed)') && guarded(e, guards.current.get(button)) || !!row && (guarded(e, guards.current.get(row)) || at < over(row))
-      return { button, refused, what: marked(button), at }
+      const row = button.closest(ROW), press = pressOf(e)
+      const at = keyAt ?? press?.down ?? madeAt(e)
+      const age = keyAt === undefined ? ageOf(e, 0) : Math.max(0, performance.now() - keyAt)
+      const day = Date.now() - age
+      const guarded = (target: Element) => {
+        const g = guards.current.get(target)
+        return !!g && ((!!press && press.n <= g.before) || (at < g.end && day < g.until))
+      }
+      const slide = row && animations.current.get(row)
+      /* (its own wait, its line's, and its line's slide, thrown away since or not: a press begun before that was over) */
+      const refused = !button.matches('.appr-all:not(.armed)') && guarded(button) ||
+        !!row && (guarded(row) || at < (stopped.current.get(row) ?? 0) || (!!slide && at < over(slide)))
+      return { button, refused, what: marked(button), at, day }
     }
     function down(e: PointerEvent) {
       const on = e.target
@@ -263,7 +275,8 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     }
     function judge(e: MouseEvent) {
       lookNow()
-      const p = start(e), press = pressOf(e), landing = press && landed.get(press), key = e.detail === 0 ? enter ?? space : null
+      const key = e.detail === 0 ? enter ?? space : null
+      const p = start(e, key?.at), press = pressOf(e), landing = press && landed.get(press)
       if (key && key === enter) enter = null
       else if (key) space = null
       /* a press begun on the note's Undo ends on that same button or does nothing: the note may go, or be replaced, while it is held. So does one begun on a
@@ -278,8 +291,8 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       const on = e.target instanceof Element ? e.target.closest(ROW) ?? e.target.closest('.appr-all.armed') : null
       if (press && on && el!.contains(on) && (isFinger(press) || e.detail >= 2) && secondOf(press, on, landing?.parted)) { ignore(e); return stop(e) }
       if (!p) { if (refused) ignore(e); return }
-      clickMade.current = Date.now() - ageOf(e, 0)
-      pressedAt.current = key ? key.at : p.at
+      clickMade.current = p.day
+      pressedAt.current = p.at
       const prev = last.current
       const double = e.detail >= 2 && prev && clickMade.current - prev.at <= 1000 &&
         Math.hypot(e.clientX - prev.x, e.clientY - prev.y) <= 32
@@ -326,7 +339,12 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     if (changed && !reset) eatSecondTap()
     if (changed || slide) {
       hand.current = 0
-      for (const animation of animations.current.values()) animation.cancel()
+      /* (read before it is cancelled, for then it says nothing more. One cut short ends now, one over ended then: a time and no new wait, so a press made after it counts) */
+      for (const [row, old] of animations.current) {
+        const end = Math.min(over(old), performance.now())
+        if (end > (stopped.current.get(row) ?? 0)) stopped.current.set(row, end)
+        old.animation.cancel()
+      }
       animations.current.clear()
     }
     if (!el || !shown) return
