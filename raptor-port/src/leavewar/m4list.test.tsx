@@ -608,6 +608,18 @@ describe('pending requests only', () => {
       } finally { setAbsenceDoor(door) }
     })
 
+    it('7 an Approve that is refused takes the note of the decision before away (Q3 A; since D4891 the decision itself does)', () => {
+      layout(); pair()
+      const door = absenceDoor()!
+      setAbsenceDoor({ ...door, approveWhy: q => q.date === WED ? 'Held' : null })
+      try {
+        click(first(), 'approve')
+        expect(note()).toBeTruthy()
+        step(700); click(first(), 'approve')
+        expect([by('why').textContent, note(), lines().length]).toEqual(['Held', null, 1])
+      } finally { setAbsenceDoor(door) }
+    })
+
     it('8 Undo is protected both at the click and at the start of a long press', () => {
       decide()
       fireEvent.click(rewind())
