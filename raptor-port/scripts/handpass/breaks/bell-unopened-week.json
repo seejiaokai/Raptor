@@ -1,0 +1,6 @@
+[
+  {"n": 1, "name": "find 35, a week with no saved copy read as empty again: a SANS person on its programme is told he earns nothing", "file": "src/engine/oilev.ts", "find": "stashHas(held) ? stashDays(held)?.days || [] : unsavedWeek(held).days", "put": "(stashHas(held) && stashDays(held)?.days) || []", "tests": ["src/state/bell-unopened-week.test.ts"]},
+  {"n": 2, "name": "find 35, the week's own seed alone, no request's row landed on it", "file": "src/engine/weekctx.ts", "find": "  if(!deletedOverlayDue(v)&&!landingDue(v))return bundleCache[ck];", "put": "  if(v)return bundleCache[ck];", "tests": ["src/state/bell-unopened-week.test.ts"]},
+  {"n": 3, "name": "find 35, the week asked of the squadron in view, not of the input's own", "file": "src/engine/oilev.ts", "find": "unsavedWeek(held).days", "put": "unsavedWeek(wk).days", "tests": ["src/state/bell-unopened-week.test.ts"]},
+  {"n": 4, "name": "a changed Yes that earns him none told as a first Yes (Astra 2's read, 31 Dec 26: both judges let it pass)", "file": "src/state/notices.ts", "find": "?? { ...part }", "put": "?? { ...part, first: true as const }", "tests": ["src/state/bell-oil-grid.test.ts", "src/state/bell-oil-model.test.ts"]}
+]

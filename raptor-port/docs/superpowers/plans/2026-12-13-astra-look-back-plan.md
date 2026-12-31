@@ -23,7 +23,8 @@ in `focus.md` + the rules pages the rules loader added (D3942).
 | R7 | Accounts and who may do what inside a squadron (his ask) | the member / guest build, the Leave War's who-may-write rows, sign-in's React Doctor fixes |
 
 Each finding: reproduced by the host with a test that fails first before it counts. Faults in OIL, permissions, the
-published record or saved data are fixed at once (the agent's reading of D490): multi-squadron faults handed to the chat
+published record or saved data are fixed before other faults, not held for a batch; at once only when people use the app
+(the agent's readings, D490, D4911): multi-squadron faults handed to the chat
 holding the batch (388), the rest fixed in this chat's line of work by the risk rules (D2258, D3991).
 
 ## The walks — live, on his PC, one at a time (D1797, D4008), each two Sonnet walkers + Astra (D4001)

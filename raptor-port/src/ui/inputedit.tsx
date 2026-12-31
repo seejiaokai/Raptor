@@ -35,7 +35,7 @@ import { hearGateCuts } from '../state/inputgate-hook'
 import { oilAskPlan } from '../leavewar/sync'
 import { leaveKey } from '../leavewar/absences'
 import { voidedOil, repricedOil } from '../engine/oil'
-import { CmdRefused } from '../command'
+import { CmdRefused, activeEnvelope } from '../command'
 import { PLANPUCKS, DAYRMK } from '../state/plan'
 import { CURWEEK } from '../engine/waves'
 import { rosterOf, rosterToday } from '../engine/roster'
@@ -46,7 +46,7 @@ import { me, isMe, mayEditInput, mayDeleteInput, mayFileInputFor, membersFileOn,
 import { accountOfPid, isAdminAccount } from '../state/accounts'
 import { unitById, homeOn, homeChangesOn } from '../state/units'
 import { pageIsHome } from '../state/inputsqn'
-import { noticeDay, noticeRun, sansDaysWords } from '../state/notices'
+import { noteOilGiven, noticeDay, noticeRun, sansDaysWords } from '../state/notices'
 import { isUnitId } from '../storage/unitid'
 import { INPEDIT, setInpEdit, setOilAsk, setMedMove } from './pops'
 import { oilDayWords } from './oildaywords'
@@ -953,8 +953,12 @@ export function stayThenJoin(have: readonly string[], want: readonly string[]): 
  *  signed over them, and an answer for a day the input no longer covers. Every save that writes a given answer goes
  *  through it; where nobody the input held remains the old ones are taken off first, so it never brings one back.
  *  Answers that all say what stands leave the record's own as they are (oilStands); where any of them turns, every one given
- *  is written at the amount its question showed, so the history never sets half a day beside a full one for two Yeses. */
+ *  is written at the amount its question showed, so the history never sets half a day beside a full one for two Yeses.
+ *  …AND IT TELLS THE BELL WHICH DAYS WERE ANSWERED (state/notices.ts noteOilGiven): the days whose Yes or No is another than the
+ *  input holds as this runs, or that then have none — never one handed back as it stands. */
 export function mergeOil(r: any, answers: Readonly<Record<string, number>>): Record<string, number> {
+  const cmd = activeEnvelope()
+  if (cmd && r?.iid) for (const iso of Object.keys(answers)) if (oilYes(r.oil?.[iso]) !== oilYes(answers[iso])) noteOilGiven(cmd, String(r.iid), iso)
   return oilStands(r, answers) ? { ...(r && r.oil) } : { ...(r && r.oil), ...answers }
 }
 /** …and an answer that says only what the record says already is NO CHANGE: nothing is written, nobody is stamped, and no Undo
@@ -963,9 +967,10 @@ export function mergeOil(r: any, answers: Readonly<Record<string, number>>): Rec
  *  hours give the amount wherever OIL is counted (engine/oilev.ts claimDefault; the read by four of 22 Dec 26). A Yes the
  *  input's new hours no longer price has been dropped by then (engine/oil.ts voidedOil), so it is written afresh. */
 export function oilStands(r: any, answers: Readonly<Record<string, number>>): boolean {
-  const said = (v: any) => (v == null ? null : Number(v) > 0)
-  return Object.keys(answers).every(k => said(r?.oil?.[k]) === said(answers[k]))
+  return Object.keys(answers).every(k => oilYes(r?.oil?.[k]) === oilYes(answers[k]))
 }
+/* a stored answer as Yes, No or none */
+const oilYes = (v: any): boolean | null => (v == null ? null : Number(v) > 0)
 
 /** AN INPUT'S OIL ANSWERS AS ONE VALUE TO COMPARE: has one been given, changed or taken back since a question about it was put?
  *  Its own answer then belongs to other circumstances, and is not written (22 Dec 26 — the window's question; D4356).

@@ -1,0 +1,229 @@
+// @vitest-environment jsdom
+import { it, expect, beforeEach } from 'vitest'
+import { withThird, signInAs, signOut, PID } from '../test-support/msq-world'
+import { draft, ALL, AVAIL, HEX, RANGER, TALLY, SABER, KESTREL, told } from '../test-support/shareddelete-bell-kit'
+import { acceptInput } from '../engine/slots'
+import { INPUTS, idsOf } from '../engine/inputs'
+import { PEOPLE } from '../engine/people'
+import { DAYS } from '../engine/data'
+import { CURWEEK } from '../engine/waves'
+import { stashHas, stashDrop, stashPut, stashWeekState } from '../engine/weekstash'
+import { daySnap } from '../engine/publish'
+import { dayIso } from '../engine/verid'
+import { inputEarners, oilEarnedWork } from '../engine/oilev'
+import { addAccount } from '../state/accounts'
+import { deletePerson } from '../state/person-delete'
+import { postOut, dayFacts, holidaysIn } from '../leavewar/sync'
+import { holidayAdd } from '../leavewar/state/store'
+import { NOTICES } from '../state/notices'
+import { enterSquadron, loadWeek } from '../state/store'
+import { accCtl } from '../ui/html'
+import { stampChanged } from '../state/inputstamp'
+import { afterSchedMutate } from '../state/view'
+import { unsavedWeek } from '../engine/weekctx'
+import { pageUnit, mayEditInput } from '../state/perms'
+import { UNIT } from '../engine/unitview'
+import { rowElsewhere, standingRowIn, stashDays } from '../engine/weekstash'
+import { commitInput, draftOf, oilGate, mergeOil, saveBatchX, markMoved } from '../ui/inputedit'
+import { setOilBlanket } from '../ui/oilmode'
+
+withThird()
+const home='13/07/2026', july='20/07/2026', aug='27/07/2026', dec='28/12/2026', jan='04/01/2027'
+const d='2026-08-01', y='2027-01-02', j='2027-01-09', title='A1 meeting'
+beforeEach(()=>{
+  signInAs('saber'); loadWeek(home)
+  for(const u of ['u142','u149']) for(const k of [july,aug,dec,jan]) stashDrop(u+'@'+k)
+  NOTICES.length=0
+})
+const row=(name=title):any=>INPUTS.find(r=>r.title===name)
+const file=(who:string, start:string, ids:string[], value=0, over={})=>{
+  signInAs(who)
+  expect(commitInput(null,draft({title,start,...over}),ids,{oil:{[start]:value}}),'file').toBe(true)
+}
+const change=(start:string, value?:number, actor='saber', over={})=>{
+  signInAs(actor); NOTICES.length=0
+  const r=row()
+  expect(commitInput(r,{...draftOf(r),start,...over},idsOf(r),value==null?undefined:{oil:{[start]:value}}),'edit').toBe(true)
+  expect(told(actor==='saber'?SABER:KESTREL)).toEqual([])
+}
+const gate=(start:string,p=TALLY,over={})=>file('saber',start,[p],0,{type:'Duty',title:'other',sTime:'14:00',eTime:'15:00',...over})
+const check=(iso:string,name=title)=>{
+  const e=inputEarners(row(name),iso,true)
+  return Object.keys(PEOPLE).filter(p=>e.own(p)===true).sort()
+}
+const credit=(di:number,name=title)=>{
+  const {d}=daySnap(di), work=oilEarnedWork(d,d.oilev)
+  return Object.keys(work).filter(p=>work[p]!.some(w=>w.item==='i:'+row(name).iid)).sort()
+}
+const unopened=(wk:string)=>{expect(CURWEEK).not.toBe(wk);expect(stashHas(wk)).toBe(false)}
+const verify=(wk:string,iso:string,person:string,earns:boolean)=>{
+  const before=check(iso), lines=told(person)
+  unopened(wk); loadWeek(wk)
+  const after=credit(5)
+  expect(after.includes(person),iso).toBe(earns)
+  expect(before).toEqual(after)
+  expect(lines).toHaveLength(1)
+  expect(lines[0]).toContain('OIL answer changed to Yes')
+  expect(lines[0]!.includes('for others, not you')).toBe(!earns)
+}
+for(const ph of [ALL,AVAIL]) {
+  for(const side of ['screen','saved','unsaved']) for(const target of ['with duty','without duty']){
+    it(ph+' move both ways '+side+' '+target,()=>{
+      expect(addAccount('tally',TALLY,'main')).toBeNull()
+      const active=target==='with duty'
+      gate(active?y:d)
+      file('tally',d,[ph,HEX],0.5)
+      signInAs('saber')
+      if(side!=='unsaved'){
+        loadWeek(aug)
+        expect(credit(5).includes(TALLY)).toBe(!active)
+        if(side==='saved'){setOilBlanket(4,true);loadWeek(home);expect(stashHas(aug)).toBe(true)}
+      } else unopened(aug)
+      change(y,0.5); unopened(dec)
+      expect(told(TALLY)[0]?.includes('for others, not you')).toBe(!active)
+      const line=told(TALLY)[0]
+      for(const [iso,earns] of [[d,!active],[y,active]] as const){
+        change(iso);unopened(dec)
+        const msg=told(TALLY)
+        expect(msg).toHaveLength(1)
+        expect(msg[0]).toContain(earns?'so it earns OIL again':'which earns OIL for others, not you')
+        expect(told(HEX)).toHaveLength(1)
+        expect(told(HEX)[0]).not.toContain('OIL')
+      }
+      const a=check(y)
+      loadWeek(dec);expect(credit(5)).toEqual(a);expect(a.includes(TALLY)).toBe(active)
+      expect(a).toContain(HEX)
+      change(d)
+      const b=check(d);loadWeek(aug);expect(credit(5)).toEqual(b);expect(b.includes(TALLY)).toBe(!active)
+      expect(line).toContain('OIL answered: Yes')
+    })
+  }
+  for(const [wk,iso,from] of [[jan,j,home],[dec,y,jan],[aug,d,jan],[dec,y,home]] as const)
+    it(ph+' year '+wk+' viewed from '+from,()=>{
+      expect(addAccount('tally',TALLY,'main')).toBeNull()
+      loadWeek(from);gate(iso)
+      file('tally',iso,[ph,RANGER]);change(iso,0.5)
+      verify(wk,iso,TALLY,true)
+    })
+  for(const status of ['sans','overseas','delete','tomorrow','named','busy','works','erased']){
+    it(ph+' roster '+status,()=>{
+      if(status==='erased')expect(deletePerson(HEX)).toBeNull()
+      else if(status!=='busy')expect(postOut(RANGER,status==='tomorrow'?'2026-08-02':d,status==='overseas'||status==='delete'?status:'sans')).toBe(true)
+      if(status==='works')gate(d,RANGER)
+      if(status==='busy'||status==='named')gate(d,RANGER,{sTime:'09:00',eTime:'10:00'})
+      file('ranger',d,[ph,...(status==='named'?[RANGER]:[])]);change(d,0.5)
+      verify(aug,d,RANGER,['named','tomorrow','works','erased'].includes(status))
+      if(status==='erased')expect(credit(5)).not.toContain(HEX)
+    })
+  }
+  it(ph+' 149 seen from 142',()=>{
+    file('osprey',d,[ph,KESTREL]);change(d,0.5,'kestrel')
+    const before=check(d);unopened(aug)
+    signInAs('saber');enterSquadron('u142')
+    expect(check(d)).toEqual(before)
+    signInAs('kestrel');verify(aug,d,PID.osprey,true)
+  })
+}
+for(const where of ['closed','saved','loaded']){
+  it('a duty over two weeks, first day '+where,()=>{
+    expect(addAccount('tally',TALLY,'main')).toBeNull()
+    const start='2026-07-26'
+    expect(commitInput(null,draft({type:'Duty',title:'other',start,end:d,allday:true,sTime:'',eTime:''}),[TALLY,RANGER],{oil:{[start]:1,[d]:1}})).toBe(true)
+    if(where!=='closed'){
+      loadWeek(july);expect(credit(6,'other')).toContain(TALLY)
+      expect(DAYS[6].ground.some((g:any)=>g.src===row('other').iid)).toBe(true)
+      if(where==='saved'){setOilBlanket(3,true);loadWeek(home);expect(stashHas(july)).toBe(true)}
+    }
+    file('tally',d,[AVAIL,HEX]);change(d,0.5)
+    const b=check(d,'other');verify(aug,d,TALLY,false)
+    expect(credit(5)).not.toContain(RANGER)
+    expect(credit(5,'other')).toEqual(b)
+  })
+}
+it('unreadable saved week is never substituted with new programme',()=>{
+  expect(addAccount('tally',TALLY,'main')).toBeNull()
+  gate(d);file('tally',d,[AVAIL],0.5);expect(check(d)).toContain(TALLY)
+  stashPut(aug,'{bad')
+  expect(stashWeekState(aug)).toBe('unreadable')
+  expect(check(d)).not.toContain(TALLY)
+})
+it('real aircraft, sims and desks in the unopened programme, holiday for the credit',()=>{
+  signInAs('hunter')
+  const seen=new Set<string>(), before:string[][]=[]
+  for(let di=0;di<5;di++){
+    const start=dayIso(july,di)
+    expect(dayFacts(start).covered).toBe(true)
+    expect(holidayAdd({kind:'ph',name:'July break '+di,from:start,to:start}).ok).toBe(true)
+    expect(dayFacts(start).kind,start+JSON.stringify(holidaysIn(2026).filter(x=>x.from.startsWith('2026-07')))).toBe('ph')
+    expect(commitInput(null,draft({title:title+di,start,sTime:'00:01',eTime:'23:58'}),[AVAIL],{oil:{[start]:1}})).toBe(true)
+    before.push(check(start,title+di))
+  }
+  unopened(july); loadWeek(july)
+  for(let di=0;di<5;di++){
+    const a=credit(di,title+di), day=DAYS[di]
+    expect(daySnap(di).d.oilev.earns,JSON.stringify(dayFacts(dayIso(july,di)))).toBe(true);expect(a.length).toBeGreaterThan(0);expect(a).toEqual(before[di])
+    const busy=(kind:string,p:string)=>{if(p&&PEOPLE[p]&&!PEOPLE[p].special&&!a.includes(p))seen.add(kind)}
+    for(const w of day.waves)for(const f of w.formations)if(!f.cx&&f.to)for(const ac of f.aircraft)if(!ac.cx)busy('flight',ac.p)
+    for(const s of [...day.sims.amt,...day.sims.oft])if(s.str&&!s.cx)busy('sim',s.p||s.w||s.pax?.[0])
+    for(const block of day.dutywaves)for(const desk of block.rows)if(!desk.cx&&desk.str)busy('desk',desk.id)
+  }
+  expect([...seen].sort()).toEqual(['desk','flight','sim'])
+})
+for(const ph of [AVAIL,ALL])for(const mode of ['saved','other','loaded','saved target','next year','other same week','move 149','move year'] as const){
+  it('later row '+mode+' '+ph,()=>{
+    const later='03/08/2026',last='2026-08-03'
+    expect(addAccount('tally',TALLY,'main')).toBeNull()
+    expect(commitInput(null,draft({type:'Duty',title:'other',start:d,end:last,sTime:'14:00',eTime:'15:00'}),[TALLY],{oil:{[d]:0,['2026-08-02']:0}})).toBe(true)
+    loadWeek(later)
+    const r=row('other')
+    expect(accCtl(0,r)).toContain('→ Ground')
+    expect(acceptInput(0,r,'g')).toBe(true)
+    markMoved(r); afterSchedMutate()
+    expect(DAYS[0].ground.some((g:any)=>g.src===r.iid)).toBe(true)
+    if(mode!=='loaded'){
+      loadWeek(home)
+      expect(stashHas(later)).toBe(true)
+      if(mode!=='next year'&&!mode.startsWith('move'))expect(rowElsewhere(r.iid,r)).toMatchObject({iso:last})
+    }
+    if(mode==='saved target'){loadWeek(aug);setOilBlanket(4,true);loadWeek(home)}
+    signOut()
+    const move=mode.startsWith('move')
+    file('tally',d,[ph,RANGER],move?0.5:0)
+    if(move)change('2026-08-08',0.5,'ranger')
+    signOut()
+    signInAs('ranger')
+    if(mode==='next year'||mode==='move year')loadWeek(jan)
+    if(mode==='other same week'){loadWeek(later);enterSquadron('u149',false,true)}
+    const local=move||mode==='next year'||mode==='other same week'?null:check(d)
+    if(mode==='move 149'||mode==='other'||mode==='saved target')enterSquadron('u149',false,true)
+    expect(pageUnit('own')).toBe('u142')
+    expect(UNIT).toBe(mode==='move 149'||mode==='other'||mode==='other same week'||mode==='saved target'?'u149':'u142')
+    expect(stashHas('u142@'+aug)).toBe(mode==='saved target')
+    NOTICES.length=0
+    const m=row()
+    expect(mayEditInput(m)).toBe(true)
+    if(move){
+      const draft={...draftOf(m),start:d}
+      expect(m.oil[d]).toBe(0.5)
+      expect(oilGate(draft,m,idsOf(m)).kind).toBe('none')
+      expect(commitInput(m,draft,idsOf(m))).toBe(true)
+    }else{
+    expect(oilGate(draftOf(m),m,idsOf(m),{force:true})).toMatchObject({kind:'ask',plan:[{iso:d,amt:0.5}]})
+    expect(saveBatchX(()=>{m.oil=mergeOil(m,{[d]:0.5});stampChanged(m);return true}).ok).toBe(true)
+    }
+    const b=check(d), lines=told(TALLY)
+    const ghost=(mode==='saved target'?stashDays('u142@'+aug)!:unsavedWeek('u142@'+aug)).days[5].ground.some((g:any)=>g.src===r.iid)
+    const found=mode==='loaded'||!!standingRowIn('u142@'+later,r.iid,r)
+    expect(told(RANGER)).toEqual([])
+    if(UNIT==='u149')enterSquadron('u142',false,true)
+    if(mode!=='saved target')unopened(aug)
+    loadWeek(aug)
+    expect(DAYS[5].ground.some((g:any)=>g.src===r.iid)).toBe(false)
+    const a=credit(5)
+    expect(a).toContain(RANGER);expect(a).not.toContain(TALLY)
+    if(local)expect(local).toEqual(a)
+    if(mode==='next year')expect(standingRowIn('u142@'+later,r.iid,r)).toMatchObject({di:0})
+    expect({lines,ghost,found,creditedByBell:b.includes(TALLY)}).toEqual({lines:[move?'Now Sat 1 Aug · Ranger':'OIL answer changed to Yes, which earns OIL for others, not you · Ranger'],ghost:false,found:true,creditedByBell:false})
+    expect(b).toEqual(a)
+  })
+}
