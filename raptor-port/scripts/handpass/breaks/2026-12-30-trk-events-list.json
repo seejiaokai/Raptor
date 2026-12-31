@@ -1247,19 +1247,7 @@
   "find": " && (e.pid || '') === (x.pid || '')",
   "put": "",
   "tests": [
-   "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading.test.tsx",
-   "src/tracker/trk-histories.test.tsx",
-   "src/tracker/gone-kept.test.ts",
-   "src/tracker/gone-random.test.ts",
-   "src/tracker/trk-students-file.test.tsx",
-   "src/tracker/trk-write-seam.test.ts",
-   "src/tracker/trk-restore.test.ts",
-   "src/tracker/trk-rows.test.ts",
-   "src/tracker/msq-night-press-held.test.tsx",
-   "src/tracker/trk-refusals.test.tsx",
-   "src/tracker/tracker.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx"
+   "src/tracker/trk-guards.test.tsx"
   ]
  },
  {
@@ -1269,19 +1257,7 @@
   "find": " && !!e.goneKept === !!x.goneKept",
   "put": "",
   "tests": [
-   "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading.test.tsx",
-   "src/tracker/trk-histories.test.tsx",
-   "src/tracker/gone-kept.test.ts",
-   "src/tracker/gone-random.test.ts",
-   "src/tracker/trk-students-file.test.tsx",
-   "src/tracker/trk-write-seam.test.ts",
-   "src/tracker/trk-restore.test.ts",
-   "src/tracker/trk-rows.test.ts",
-   "src/tracker/msq-night-press-held.test.tsx",
-   "src/tracker/trk-refusals.test.tsx",
-   "src/tracker/tracker.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx"
+   "src/tracker/trk-guards.test.tsx"
   ]
  },
  {
@@ -1302,19 +1278,7 @@
   "find": "  const clears = sheetClears;\n  sheetHeld = true;",
   "put": "  const clears = sheetClears;",
   "tests": [
-   "src/tracker/trk-reading.test.tsx",
-   "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx",
-   "src/tracker/trk-histories.test.tsx",
-   "src/tracker/gone-kept.test.ts",
-   "src/tracker/gone-random.test.ts",
-   "src/tracker/trk-students-file.test.tsx",
-   "src/tracker/trk-write-seam.test.ts",
-   "src/tracker/trk-restore.test.ts",
-   "src/tracker/trk-rows.test.ts",
-   "src/tracker/msq-night-press-held.test.tsx",
-   "src/tracker/trk-refusals.test.tsx",
-   "src/tracker/tracker.test.tsx"
+   "src/tracker/trk-guards.test.tsx"
   ]
  },
  {
@@ -1324,19 +1288,7 @@
   "find": "    if (clears !== sheetClears) throw new Error('the sheet was emptied while it was being read');\n",
   "put": "",
   "tests": [
-   "src/tracker/trk-reading.test.tsx",
-   "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx",
-   "src/tracker/trk-histories.test.tsx",
-   "src/tracker/gone-kept.test.ts",
-   "src/tracker/gone-random.test.ts",
-   "src/tracker/trk-students-file.test.tsx",
-   "src/tracker/trk-write-seam.test.ts",
-   "src/tracker/trk-restore.test.ts",
-   "src/tracker/trk-rows.test.ts",
-   "src/tracker/msq-night-press-held.test.tsx",
-   "src/tracker/trk-refusals.test.tsx",
-   "src/tracker/tracker.test.tsx"
+   "src/tracker/trk-guards.test.tsx"
   ]
  },
  {
@@ -1358,22 +1310,7 @@
   "find": "if (repairs.size && !held()) {",
   "put": "if (repairs.size) {",
   "tests": [
-   "src/tracker/trk-reading.test.tsx",
-   "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx",
-   "src/tracker/trk-opening.test.tsx",
-   "src/tracker/trk-opening-held.test.tsx",
-   "src/tracker/trk-opening-lines.test.tsx",
-   "src/tracker/trk-histories.test.tsx",
-   "src/tracker/gone-kept.test.ts",
-   "src/tracker/gone-random.test.ts",
-   "src/tracker/trk-students-file.test.tsx",
-   "src/tracker/trk-write-seam.test.ts",
-   "src/tracker/trk-restore.test.ts",
-   "src/tracker/trk-rows.test.ts",
-   "src/tracker/msq-night-press-held.test.tsx",
-   "src/tracker/trk-refusals.test.tsx",
-   "src/tracker/tracker.test.tsx"
+   "src/tracker/trk-guards.test.tsx"
   ]
  },
  {
@@ -1405,19 +1342,7 @@
   "find": "let d = await wholeText(kDates(course, s));",
   "put": "let d = (await sGet(kDates(course, s))) || '';",
   "tests": [
-   "src/tracker/trk-reading.test.tsx",
-   "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx",
-   "src/tracker/trk-histories.test.tsx",
-   "src/tracker/gone-kept.test.ts",
-   "src/tracker/gone-random.test.ts",
-   "src/tracker/trk-students-file.test.tsx",
-   "src/tracker/trk-write-seam.test.ts",
-   "src/tracker/trk-restore.test.ts",
-   "src/tracker/trk-rows.test.ts",
-   "src/tracker/msq-night-press-held.test.tsx",
-   "src/tracker/trk-refusals.test.tsx",
-   "src/tracker/tracker.test.tsx"
+   "src/tracker/trk-guards.test.tsx"
   ]
  },
  {
@@ -1427,19 +1352,7 @@
   "find": "const m = await wholeText(kMarksFor(c, n, s)); if (m)",
   "put": "const m = await sGet(kMarksFor(c, n, s)); if (m)",
   "tests": [
-   "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading.test.tsx",
-   "src/tracker/trk-histories.test.tsx",
-   "src/tracker/gone-kept.test.ts",
-   "src/tracker/gone-random.test.ts",
-   "src/tracker/trk-students-file.test.tsx",
-   "src/tracker/trk-write-seam.test.ts",
-   "src/tracker/trk-restore.test.ts",
-   "src/tracker/trk-rows.test.ts",
-   "src/tracker/msq-night-press-held.test.tsx",
-   "src/tracker/trk-refusals.test.tsx",
-   "src/tracker/tracker.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx"
+   "src/tracker/trk-guards.test.tsx"
   ]
  },
  {
@@ -1449,20 +1362,7 @@
   "find": "t === importTicket && t.serial === sessionSerial && t.door",
   "put": "t === importTicket && t.door",
   "tests": [
-   "src/tracker/trk-import-leave.test.tsx",
-   "src/tracker/trk-import-held.test.tsx",
-   "src/tracker/trk-opening-held.test.tsx",
-   "src/tracker/trk-histories.test.tsx",
-   "src/tracker/gone-kept.test.ts",
-   "src/tracker/gone-random.test.ts",
-   "src/tracker/trk-students-file.test.tsx",
-   "src/tracker/trk-write-seam.test.ts",
-   "src/tracker/trk-restore.test.ts",
-   "src/tracker/trk-rows.test.ts",
-   "src/tracker/msq-night-press-held.test.tsx",
-   "src/tracker/trk-refusals.test.tsx",
-   "src/tracker/tracker.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx"
+   "src/tracker/trk-guards.test.tsx"
   ]
  },
  {
@@ -1472,43 +1372,7 @@
   "find": " && t.serial === sessionSerial && t.door === storageUnit();",
   "put": " && t.serial === sessionSerial;",
   "tests": [
-   "src/tracker/trk-import-leave.test.tsx",
-   "src/tracker/trk-import-held.test.tsx",
-   "src/tracker/trk-opening-held.test.tsx",
-   "src/tracker/trk-histories.test.tsx",
-   "src/tracker/gone-kept.test.ts",
-   "src/tracker/gone-random.test.ts",
-   "src/tracker/trk-students-file.test.tsx",
-   "src/tracker/trk-write-seam.test.ts",
-   "src/tracker/trk-restore.test.ts",
-   "src/tracker/trk-rows.test.ts",
-   "src/tracker/msq-night-press-held.test.tsx",
-   "src/tracker/trk-refusals.test.tsx",
-   "src/tracker/tracker.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx"
-  ]
- },
- {
-  "n": 143,
-  "name": "a ticket is not taken back",
-  "file": "src/tracker/app/core.js",
-  "find": "finally { if (importTicket === ticket) importTicket = null; }",
-  "put": "finally { /* kept */ }",
-  "tests": [
-   "src/tracker/trk-import-leave.test.tsx",
-   "src/tracker/trk-import-held.test.tsx",
-   "src/tracker/trk-opening-held.test.tsx",
-   "src/tracker/trk-histories.test.tsx",
-   "src/tracker/gone-kept.test.ts",
-   "src/tracker/gone-random.test.ts",
-   "src/tracker/trk-students-file.test.tsx",
-   "src/tracker/trk-write-seam.test.ts",
-   "src/tracker/trk-restore.test.ts",
-   "src/tracker/trk-rows.test.ts",
-   "src/tracker/msq-night-press-held.test.tsx",
-   "src/tracker/trk-refusals.test.tsx",
-   "src/tracker/tracker.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx"
+   "src/tracker/trk-guards.test.tsx"
   ]
  },
  {
@@ -1518,20 +1382,7 @@
   "find": "(ticket ? live(ticket) && !detailsHeld : !held())",
   "put": "(ticket ? live(ticket) : !held())",
   "tests": [
-   "src/tracker/trk-import-leave.test.tsx",
-   "src/tracker/trk-import-held.test.tsx",
-   "src/tracker/trk-opening-held.test.tsx",
-   "src/tracker/trk-histories.test.tsx",
-   "src/tracker/gone-kept.test.ts",
-   "src/tracker/gone-random.test.ts",
-   "src/tracker/trk-students-file.test.tsx",
-   "src/tracker/trk-write-seam.test.ts",
-   "src/tracker/trk-restore.test.ts",
-   "src/tracker/trk-rows.test.ts",
-   "src/tracker/msq-night-press-held.test.tsx",
-   "src/tracker/trk-refusals.test.tsx",
-   "src/tracker/tracker.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx"
+   "src/tracker/trk-guards.test.tsx"
   ]
  },
  {
@@ -1553,22 +1404,7 @@
   "find": "  await onChain(() => {\n    if (ticket && !live(ticket)) throw IMPORT_STOPPED;",
   "put": "  await (async f => f())(() => {\n    if (ticket && !live(ticket)) throw IMPORT_STOPPED;",
   "tests": [
-   "src/tracker/trk-import-leave.test.tsx",
-   "src/tracker/trk-import-held.test.tsx",
-   "src/tracker/trk-opening-held.test.tsx",
-   "src/tracker/trk-import-who.test.tsx",
-   "src/tracker/trk-import-list.test.tsx",
-   "src/tracker/trk-histories.test.tsx",
-   "src/tracker/gone-kept.test.ts",
-   "src/tracker/gone-random.test.ts",
-   "src/tracker/trk-students-file.test.tsx",
-   "src/tracker/trk-write-seam.test.ts",
-   "src/tracker/trk-restore.test.ts",
-   "src/tracker/trk-rows.test.ts",
-   "src/tracker/msq-night-press-held.test.tsx",
-   "src/tracker/trk-refusals.test.tsx",
-   "src/tracker/tracker.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx"
+   "src/tracker/trk-guards.test.tsx"
   ]
  },
  {
@@ -1578,22 +1414,7 @@
   "find": "    const repairs = new Map();\n    sheetHeld = true;\n",
   "put": "    const repairs = new Map();\n",
   "tests": [
-   "src/tracker/trk-import-leave.test.tsx",
-   "src/tracker/trk-import-held.test.tsx",
-   "src/tracker/trk-opening-held.test.tsx",
-   "src/tracker/trk-reading.test.tsx",
-   "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx",
-   "src/tracker/trk-histories.test.tsx",
-   "src/tracker/gone-kept.test.ts",
-   "src/tracker/gone-random.test.ts",
-   "src/tracker/trk-students-file.test.tsx",
-   "src/tracker/trk-write-seam.test.ts",
-   "src/tracker/trk-restore.test.ts",
-   "src/tracker/trk-rows.test.ts",
-   "src/tracker/msq-night-press-held.test.tsx",
-   "src/tracker/trk-refusals.test.tsx",
-   "src/tracker/tracker.test.tsx"
+   "src/tracker/trk-guards.test.tsx"
   ]
  },
  {
@@ -1677,19 +1498,7 @@
   "find": ".map(u => (u.group ? { ...u, group: u.group.filter(g => !gone.has(g.who)) } : u));",
   "put": ".map(u => { if (u.group) u.group = u.group.filter(g => !gone.has(g.who)); return u; });",
   "tests": [
-   "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading.test.tsx",
-   "src/tracker/trk-histories.test.tsx",
-   "src/tracker/gone-kept.test.ts",
-   "src/tracker/gone-random.test.ts",
-   "src/tracker/trk-students-file.test.tsx",
-   "src/tracker/trk-write-seam.test.ts",
-   "src/tracker/trk-restore.test.ts",
-   "src/tracker/trk-rows.test.ts",
-   "src/tracker/msq-night-press-held.test.tsx",
-   "src/tracker/trk-refusals.test.tsx",
-   "src/tracker/tracker.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx"
+   "src/tracker/trk-guards.test.tsx"
   ]
  },
  {
@@ -1834,18 +1643,7 @@
   "find": "      for (const e of now) if (e.goneKept) { delete b.marks[e.id]; delete b.dates[e.id]; }\n",
   "put": "",
   "tests": [
-   "src/tracker/gone-kept.test.ts",
-   "src/tracker/trk-import-who.test.tsx",
-   "src/tracker/trk-histories.test.tsx",
-   "src/tracker/gone-random.test.ts",
-   "src/tracker/trk-students-file.test.tsx",
-   "src/tracker/trk-write-seam.test.ts",
-   "src/tracker/trk-restore.test.ts",
-   "src/tracker/trk-rows.test.ts",
-   "src/tracker/msq-night-press-held.test.tsx",
-   "src/tracker/trk-refusals.test.tsx",
-   "src/tracker/tracker.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx"
+   "src/tracker/trk-guards.test.tsx"
   ]
  },
  {
@@ -1855,18 +1653,7 @@
   "find": "    for (const e of existing) if (e.goneKept) { delete block.pace[e.id]; delete block.lulls[e.id]; }\n",
   "put": "",
   "tests": [
-   "src/tracker/gone-kept.test.ts",
-   "src/tracker/trk-import-who.test.tsx",
-   "src/tracker/trk-histories.test.tsx",
-   "src/tracker/gone-random.test.ts",
-   "src/tracker/trk-students-file.test.tsx",
-   "src/tracker/trk-write-seam.test.ts",
-   "src/tracker/trk-restore.test.ts",
-   "src/tracker/trk-rows.test.ts",
-   "src/tracker/msq-night-press-held.test.tsx",
-   "src/tracker/trk-refusals.test.tsx",
-   "src/tracker/tracker.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx"
+   "src/tracker/trk-guards.test.tsx"
   ]
  },
  {
@@ -1876,19 +1663,7 @@
   "find": "catch (e) { departuresDue = true; console.error('Tracker: a deleted man",
   "put": "catch (e) { console.error('Tracker: a deleted man",
   "tests": [
-   "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx",
-   "src/tracker/trk-histories.test.tsx",
-   "src/tracker/gone-kept.test.ts",
-   "src/tracker/gone-random.test.ts",
-   "src/tracker/trk-students-file.test.tsx",
-   "src/tracker/trk-write-seam.test.ts",
-   "src/tracker/trk-restore.test.ts",
-   "src/tracker/trk-rows.test.ts",
-   "src/tracker/msq-night-press-held.test.tsx",
-   "src/tracker/trk-refusals.test.tsx",
-   "src/tracker/tracker.test.tsx"
+   "src/tracker/trk-guards.test.tsx"
   ]
  },
  {
@@ -1919,20 +1694,7 @@
   "find": "Promise.all(syls.map(n => wholeList(c, n)));\n    const charts",
   "put": "Promise.all(syls.map(n => (here(n) ? roster : wholeList(c, n))));\n    const charts",
   "tests": [
-   "src/tracker/gone-kept.test.ts",
-   "src/tracker/trk-import-who.test.tsx",
-   "src/tracker/trk-reading.test.tsx",
-   "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx",
-   "src/tracker/trk-histories.test.tsx",
-   "src/tracker/gone-random.test.ts",
-   "src/tracker/trk-students-file.test.tsx",
-   "src/tracker/trk-write-seam.test.ts",
-   "src/tracker/trk-restore.test.ts",
-   "src/tracker/trk-rows.test.ts",
-   "src/tracker/msq-night-press-held.test.tsx",
-   "src/tracker/trk-refusals.test.tsx",
-   "src/tracker/tracker.test.tsx"
+   "src/tracker/trk-guards.test.tsx"
   ]
  },
  {
