@@ -87,6 +87,8 @@ Part 9 of `../mock/2026-12-30-holiday-drawings/`, five views side by side (`D:/r
 - **On a computer M3 to M6 and M9 to M14 at the pretended 125% alone;** M8 walked the strip itself, scrolled each way, dragged and saved, at eight real scales.
 - **A member and a guest:** they have no such form, and nothing of who may open it changed.
 - **The import preview and "Every …day":** untouched, by the code only.
+- **Two older roads to the amber button out of sight, left as they are** ([EVENT-WINDOW-LEADS] (40), (41)). Asked: file them, or have a fresh Astra design a cure before this goes live? The risk he was told: Enter pressed with the form held low makes the period and saves the holiday
+  from a button he cannot see; Enter after "Discard what you typed?" in a browser made very low opens the New period window again; both are in the live app already. **His choice, 31 Dec 26: "A"** (file them for after the move).
 
 ## 10. The code read
 One fresh Astra, blind, high thinking, 31 Dec 26, on the branch at `a31148258b`: the order `../superpowers/briefs/2026-12-31-holiday-more-mark-coderead-brief.md`, the report
