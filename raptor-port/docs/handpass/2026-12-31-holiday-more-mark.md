@@ -1,4 +1,4 @@
-# "↓ 2 more" in the Holidays form — the evidence sheet (chats 685, 687 and 689, 31 Dec 26)
+# "↓ 2 more" in the Holidays form — the evidence sheet (chats 685, 687, 689 and 694, 31 Dec 26)
 
 [HOLIDAY-SIDEWAYS-MORE] (D4746, D4748, D4832). Branch `claude/musing-germain-677029`, pull request 1116. The plan, cleared after the code:
 `../superpowers/plans/2026-12-31-holiday-more-mark-plan.md`. OIL is earned leave, never pay.
@@ -104,3 +104,14 @@ One fresh Astra, blind, high thinking, 31 Dec 26, on the branch at `a31148258b`:
 
 **The walk missed 1:** it walked the longer button on a computer at a height where it fits on one line (M4, dragged low), never at the lowest. The order's lesson list has its kind: §7.11 (1), a surface with
 more than one state, each state at each size; the state left out was the button's other words.
+
+## 11. The cure of the read's find 1 failed (chat 694, 31 Dec 26)
+Before the fresh read of the two cures the host pressed the longer button through every pixel of its last stretch, on the build of `37962c5cfb` (`D:/raptor-work/694/host/over.mjs`; the pictures `over-sheet.png` there).
+| Where | What stood there |
+|---|---|
+| 402 wide; a computer with its bars showing | right: one line, whole at the end, the mark clear of it |
+| 360 wide | whole at the end; for 14 px before it "↓ 1 more" lay over the button's last letter. **NEW, made by the cure** |
+| 320 wide | **the same fault as before:** two lines, the first cut at the end; for 18 px before it the mark over its words |
+
+**Why it was missed:** the reader had named 320 wide; the cure was tested at 402 and 360 alone. And no test looked for the mark over a button's words: `holStops` does now, at every stop.
+By D4871 no second patch: number 10 of [FAILED-FIX-TRIAL], a fresh Fable's redesign, order `../superpowers/briefs/2026-12-31-holiday-more-mark-redesign-order.md`. The other cure (a refusal in larger letters) stands, its fresh read owed with the redesign's.

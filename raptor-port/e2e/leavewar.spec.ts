@@ -5152,9 +5152,14 @@ const holStops = (room: Locator, sweep = true) => room.evaluate(async (e, sweep)
     const mark = e.querySelector('[data-testid="hol-more"]'), words = mark?.querySelector('span')?.getBoundingClientRect()
     if (!words) faults.push(`${to}: no mark, ${Math.round(end - to)} to go`)
     else if (words.top < box.top - 1 || words.bottom > box.bottom + 1) faults.push(`${to}: the mark is cut, ${Math.round(words.top - box.top)} to ${Math.round(words.bottom - box.top)} of ${Math.round(box.height)}`)
+    const m = document.createRange(); if (mark) m.selectNodeContents(mark)
+    const own = mark ? m.getBoundingClientRect() : null
     for (const kid of e.children) if (kid !== mark) for (const part of kid.children.length ? kid.children : [kid]) {
       const g = document.createRange(); g.selectNodeContents(part)
       for (const b of g.getClientRects()) if (b.width > 4 && b.top >= box.top && at(kid, b.left + 3, b.top + 4) && !at(kid, b.left + 3, b.bottom - 4)) faults.push(`${to}: cut at its foot: ${part.textContent!.slice(0, 24)}`)
+      /* the mark's own letters over the words of a message, both in sight */
+      if (own) for (const b of g.getClientRects()) { const top = Math.max(b.top, box.top), foot = Math.min(b.bottom, box.bottom)
+        if (b.width > 4 && b.right > own.left + 1 && b.left < own.right - 1 && foot > own.top + 2 && top < own.bottom - 2 && at(kid, b.left + 3, (top + foot) / 2)) faults.push(`${to}: the mark over words: ${part.textContent!.slice(0, 24)}`) }
     }
   }
   if (sweep) { e.scrollTop = end + 9; await drawn() }
@@ -5206,7 +5211,7 @@ test('the Holidays form dragged low, a year covered in part: the words of "Add a
   test.slow()
   const { tid, press, drag, room } = await lowHolidayForm(page)
   expect(await page.evaluate(() => (window as any).lwCreateWar('Exercise', '2028-03-01', '2028-04-30'))).toBe('created')
-  for (const width of [page.viewportSize()!.width, 360]) {
+  for (const width of [page.viewportSize()!.width, 375, 360, 320]) {
     await page.setViewportSize({ width, height: 700 }); await page.waitForTimeout(200); await drag(70)
     await press(tid('holcal-day-2028-01-05')); await press(tid('holcal-day-2028-01-04')); await press(tid('hol-save'))
     await expect(tid('hol-wait-period')).toHaveText('Add a leave period for 1 Jan – 29 Feb…')
@@ -5221,6 +5226,24 @@ test('the Holidays form dragged low, a year covered in part: the words of "Add a
     await press(tid('hol-save')); const { over } = await holSaidSeen(page); expect.soft(over, `the mark lies over no words, ${width} wide`).toBe(false)
     await room.evaluate(e => { e.scrollTop = e.querySelector('.hol-waiting')!.getBoundingClientRect().top - e.getBoundingClientRect().top - 6 }); await page.waitForTimeout(100)
     expect.soft([(await holSaidSeen(page)).over, await tid('hol-more').textContent()], `nor over the amber words, ${width} wide`).toEqual([false, '↓ 1 more'])
+  }
+})
+/* the first cure held at 402 and 360 wide alone: at 320 the button still went to two lines with the first one cut, and at 360 the mark lay over its last letter (31 Dec 26, its own fresh check) */
+test('the Holidays form at its lowest, the longest words the button has, and letters a little wider: whole at the end, the mark over none of them', async ({ page }) => {
+  test.slow()
+  const { tid, press, drag, room } = await lowHolidayForm(page)
+  expect(await page.evaluate(() => { const w = window as any; return [w.lwCreateWar('One', '2028-01-01', '2028-05-29'), w.lwCreateWar('Two', '2028-12-01', '2028-12-31')] })).toEqual(['created', 'created'])
+  for (let i = 0; i < 12 && !(await tid('holcal-day-2028-08-09').count()); i++) await press(tid('holcal-next'))
+  for (const wider of [false, true]) {
+    if (wider) await page.addStyleTag({ content: '.hol-room .hol-wait .abtn,.hol-room .hol-waiting{letter-spacing:.6px!important}' })
+    for (const width of [page.viewportSize()!.width, 402, 360, 320]) {
+      await page.setViewportSize({ width, height: 700 }); await page.waitForTimeout(200); await drag(70)
+      await press(tid('holcal-day-2028-08-10')); await press(tid('holcal-day-2028-08-09')); await press(tid('hol-save'))
+      await expect(tid('hol-wait-period')).toHaveText('Add a leave period for 30 May – 30 Nov…')
+      await drag(560); await press(tid('hol-save'))
+      expect.soft((await holStops(room)).faults, `${width} wide${wider ? ', wider letters' : ''}`).toEqual([])
+      expect.soft(await holWayOut(room), `its words whole at the end, ${width} wide${wider ? ', wider letters' : ''}`).toBe(true)
+    }
   }
 })
 /* the same read: letters larger than ours in the lowest strip. The line is shorter than the room but begins below its top, so it was judged to fit by waiting, and hidden whole; with the green line
