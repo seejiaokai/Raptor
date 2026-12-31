@@ -73,6 +73,7 @@ function settleOpen() {
     if (lullPick && shuts(lullPick.student)) lullPick = null;
     if (lullCopy && shuts(lullCopy.from)) lullCopy = null;
     if (lullCopy && lullCopy.picked.some(off)) lullCopy = { ...lullCopy, picked: lullCopy.picked.filter(s => !off(s)) };
+    if (moved) { connectSrc = null; mergeFirst = null; drawing = null; }   /* a link, a merge or a line begun on the chart that went */
     if (moved && ordMode === 'crew') ordMode = null;      /* the Syllabus and Course order windows hold no student */
     if (pop && (moved || popWho !== active)) closePop();  /* it marks whoever is picked: another now, and it is not his */
     dlgCancelOf(off);
@@ -5490,12 +5491,14 @@ export async function setTarget2(s, v) { if ((paceOf(s).target2 || '') === (v ||
    (28 Sep 26) it IS a step ↶ takes back; the question stays. */
 export async function removeLull(s, i) {
   const l = (lulls[s] || [])[i]; if (!l) return;
-  const his = pressedBy();
+  const c = course, his = pressedBy();
   if (!await uiConfirm(() => 'Remove ' + fullName(s) + '’s lull period ' + fmt(parseD(l.start)) + ' → ' + fmt(parseD(l.end)) + '?', s)) return;
   /* at its turn, behind whatever is on its way: his delete, another chart. The period is found by its dates: his list may
      have been read afresh under the question */
   await onChain(async () => {
-    if (!his() || !roster.some(x => x.id === s)) return;   /* he has left: his periods stay on record */
+    if (!his()) return;
+    if (c !== course) { trkRefused(); return; }            /* the period is one course's: another's student may wear his number (a file can bring that) */
+    if (!roster.some(x => x.id === s)) return;   /* he has left: his periods stay on record */
     const now = lulls[s] || [], at = now.findIndex(x => x.start === l.start && x.end === l.end); if (at < 0) return;   /* gone already: what he asked for */
     pushMarkUndo(s, 'the lull periods');
     now.splice(at, 1); await saveLulls(s); renderSide();
@@ -5522,6 +5525,7 @@ export function openLullPicker(s, index) {
 }
 export function closeLullPicker() { lullPick = null; notify(); }
 export async function lullDayClick(iso) {
+  settleOpen();   /* a new sheet not redrawn yet: the window is shut, not refused (a refusal empties the chart being read) */
   if (!lullPick) return;
   if (!lullPick.start) { lullPick = { ...lullPick, start: iso }; notify(); return; }
   let a = lullPick.start, b = iso;
@@ -5557,6 +5561,7 @@ export function setLullCopyAll(on) {
   lullCopy = { ...lullCopy, picked: on ? roster.map(r => r.id).filter(id => id !== lullCopy.from) : [] }; notify();
 }
 export async function applyLullCopy() {
+  settleOpen();   /* as lullDayClick */
   if (!lullCopy) return;
   const src = (lulls[lullCopy.from] || []).map(l => ({ start: l.start, end: l.end }));
   /* only who changes is written, and is in the step: nobody, and there is no step (D4590) */

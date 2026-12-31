@@ -204,12 +204,29 @@ it('O19 two questions about one man, one behind the other, and he leaves: both a
   const { b } = await twoCharts([]); const p = C.uiConfirm('one', b), q = C.uiConfirm('two', b); expect(C.dlg.msg, 'the premise').toBe('one'); let up = ''; const un = C.subscribe(() => queueMicrotask(() => { if (C.dlg && !C.roster.some((r: any) => r.id === b)) up = C.dlg.msg }))
   await del(B); un(); expect({ up: up === 'two' ? 'left up' : '', dlg: C.dlg, got: [await p, await q] }).toEqual({ up: '', dlg: null, got: [false, false] }); expect(await lullsOf(b)).toEqual(B1)
 })
-it('O18 Copy and a second day pressed at every step of a chart change: both men\'s periods as they were', async () => {
+it('O18 Copy and a second day pressed at every step of a chart change: both men\'s periods as they were, no box says a change was not saved, and the new chart shows its list', async () => {
   const { y, z, a, b } = await twoCharts([B]); let hit = 0
   for (const press of ['copy', 'day']) for (let n = 0; n < 40; n += 3) {
     await go(y); if (press === 'copy') { C.openLullCopy(a); C.toggleLullCopy(b, true) } else { C.openLullPicker(a); await C.lullDayClick('2027-01-25') }
     const s = C.switchSyllabus(z); for (let i = 0; i < n; i++) await Promise.resolve(); if (C.curSylId() !== z) { shutAll(); await s; await settle(); continue }
-    hit++; await (press === 'copy' ? C.applyLullCopy() : C.lullDayClick('2027-01-26')); await s; await settle(); shutAll(); expect([await lullsOf(a), await lullsOf(b)], press + ' ' + n).toEqual([A1, B1])
+    hit++; await (press === 'copy' ? C.applyLullCopy() : C.lullDayClick('2027-01-26')); await s; await settle(); const box = C.dlg && String(C.dlg.msg); while (C.dlg) { C.dlgClose(true); await tick() } shutAll(); expect([await lullsOf(a), await lullsOf(b), box, C.roster.map((r: any) => r.id)], press + ' ' + n).toEqual([A1, B1, null, [b]])
   }
   expect(hit, 'some press landed on the new chart').toBeGreaterThan(0)
 }, 30_000)
+/* the last read of the cure (1 Jan 27) */
+it('O20 a Connect begun on one chart is not finished on the next: the first ball pressed there begins one, and links nothing', async () => {
+  const { y, z } = await twoCharts([B]); if (!C.arrangeMode) await job(() => C.toggleArrange()); C.setTool('connect'); const press = async (id: string) => { const g = [...board.querySelectorAll('[data-id]')].find(n => (n as any).dataset.id === id)!; expect(g, 'the premise: the ball is drawn').toBeTruthy(); g.dispatchEvent(new MouseEvent('click', { bubbles: true })); await settle() }
+  const from = ev(0); await press(from); await go(z); const pre = () => JSON.stringify(C.SYL.map((e: any) => [e.id, e.prereqs])), was = pre(); await press(ev(1)); const linked = pre() !== was, dirty = C.sylDirty
+  if (C.arrangeMode) await job(() => C.toggleArrange()); await job(() => C.switchSyllabus(y)); expect({ linked, dirty }).toEqual({ linked: false, dirty: false })
+})
+it('O21 the Failures and the Down days button held on one man, and he leaves: neither is the next man\'s', async () => {
+  const { a } = await twoCharts([]); C.setActive(a); await settle(); const w = await live(SidePanel, { zoom: 1 }), of = (re: RegExp) => [...document.querySelectorAll('button')].filter(n => re.test((n.textContent || '').trim()) || re.test(n.title || '') || re.test(n.getAttribute('aria-label') || ''))
+  const fails = of(/^Failures$|Every failure/), down = of(/down days/i); expect([fails.length > 0, down.length > 0], 'the premise: both are drawn').toEqual([true, true])
+  await act(async () => { await del(A) }); expect({ fails: fails.some(n => n.isConnected), down: down.some(n => n.isConnected) }).toEqual({ fails: false, down: false }); w.unmount()
+})
+it('O22 "Remove his lull period?" answered as the course changes to one where another man has his number and those dates (a file can bring that): that man\'s period stays, and it is said', async () => {
+  const { b } = await twoCharts([]), c1 = C.course; await course('ZZ SECOND'); const c2 = C.course as string, y2 = C.curSylId() as string
+  await C.storeRecordForTests(`v3:${c2}:${y2}:roster`, JSON.stringify([{ id: b, name: 'FOURTH', pid: M }])); await C.storeRecordForTests(`v3:${c2}:lulls:${b}`, JSON.stringify([{ start: '2027-01-18', end: '2027-01-19' }])); await C.switchCourse(c1); await settle(); expect(await lullsOf(b), 'the premise').toEqual(B1)
+  const p = C.removeLull(b, 0); await tick(); expect(C.dlg, 'the premise').toBeTruthy(); const sw = C.switchCourse(c2); C.dlgClose(true); await sw; await tick(); const said = C.dlg && String(C.dlg.msg); while (C.dlg) { C.dlgClose(true); await tick() } await p; await settle()
+  expect(C.course, 'the premise').toBe(c2); expect({ his: await lullsOf(b), said }).toEqual({ his: B1, said: C.NOT_SAVED })
+})

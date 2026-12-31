@@ -394,7 +394,7 @@ function CurrencyCard({ s, today }) {
         <div className="field"><span className="flbl">Last Flown (Syllabus)</span><DateBox key={s + ':lastSyll'} id="lastSyll" title="Last Flown (Syllabus)" noFuture clearable={!!core.dates[s].handSyll} value={core.dates[s].lastSyll || ''} onCommit={v => core.setLastSyll(s, v)} /></div>
         <div className="field"><span className="flbl">Last Flown (Currency)</span><DateBox key={s + ':lastCurr'} id="lastCurr" title="Last Flown (Currency)" noFuture clearable={!!core.dates[s].handCurr} value={core.dates[s].lastCurr || ''} onCommit={v => core.setLastCurr(s, v)} /></div>
         <div className="field"><span className="flbl">Course start</span><DateBox key={s + ':courseStart'} id="courseStart" title="Course start" clearable={false} value={core.courseStartOf(s)} onCommit={v => core.setCourseStart(s, v)} /></div>
-        <div className="field"><span className="flbl">No. of Down Days</span><DownDays s={s} /></div>
+        <div className="field"><span className="flbl">No. of Down Days</span><DownDays key={s} s={s} /></div>
       </div>
       <div className="curKv">
         {flexOn ? <div className="kv"><span>Days since syllabus</span><b>{dSyll == null ? '—' : dSyll + 'd'}</b></div> : null}
@@ -642,9 +642,9 @@ export default function SidePanel({ zoom }) {
       </div>
       <CurrencyCard s={s} today={today} />
       <PaceCard s={s} st={st} today={today} />
-      <FailsCard s={s} />
+      {/* keyed by the student, as Down days is: a button held as he leaves is not the next man's */}
+      <FailsCard key={s + ':fails'} s={s} />
 
-      {/* keyed by the student: a ✕ held on his period as he leaves is not the next man's */}
       <LullCard key={s + ':lull'} s={s} />
       </div>
       <ChartNet at={core.getVersion()} win="lullPick">{core.lullPick ? <LullCalendar /> : null}</ChartNet>
