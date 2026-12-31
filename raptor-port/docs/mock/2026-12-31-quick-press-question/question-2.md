@@ -10,3 +10,7 @@ You've just chosen the wait for "Discard what you typed?". The Input window asks
 - **B. No, leave these two as already built, not yet live.** Quick presses at almost the same spot are already stopped, but not one a little to the side, as in the picture. The complicated guard stays for these two alone.
 
 **Please reply "2A" or "2B".**
+
+---
+HIS ANSWER, 31 Dec 26, in chat 697, word for word: "Nvm no need to fix that not so dangerous"
+It came after question 2 and, below it in the same message, the note that three quick presses on Keep editing itself could still suspend someone. Which of the two "that" means is being asked; no ruling is written on it until he says.
