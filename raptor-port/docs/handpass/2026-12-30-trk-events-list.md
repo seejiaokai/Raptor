@@ -83,6 +83,8 @@ D4822 (the button and window go, Import made safe, the three costs), D122 (an im
 
 **Break tests, second run,** 31 Dec, 93 pieces with the mends': 89 caught; 5, 48 and 72 not, 16 out of time; closed with the redesign.
 
+**The four that ran out of time (75, 109, 114, 127): the cause, 31 Dec 26 (chat 698).** Not a test that waits for good: `trk-opening` alone took 4 min 22 s on GitHub, past the break run's limit. 75, tried on this PC on its own case, is caught in 4 s. The file is split in three, no case dropped (73: 15, 31, 27), and every break that named it names all three. To be proved by the next break run.
+
 **Break tests, third run,** 31 Dec, 120 pieces with the redesign's (run 52865685496): 115 caught; 72, 95, 102, 113 and 117 not, all gaps in the tests, each with a test now. Eight more pieces for the third read's mends: 128.
 
 **Break tests, first run:** `scripts/handpass/breaks/2026-12-30-trk-events-list.json`, 63 pieces, on GitHub's machines. 60 caught at once. The other three were gaps in the tests, none in the app, and are caught now: a chart that borrows a shipped map (its turned test went in by a road that stores the places first; mended, caught on GitHub), and a student's marks and last-flown days read back from memory, when a save is refused and rolled back or a record is put back (no test; one added to `trk-write-seam`, caught on this PC).
@@ -106,6 +108,7 @@ D4822 (the button and window go, Import made safe, the three costs), D122 (an im
 | `msq-guard-discard-tracker` | the surround closes both editors | the poke-ball editor alone |
 | `msq-guard-rollcall` | 9 frames, 8 mapped | 8 frames, 7 mapped |
 | `trk-events-list`, `trk-events-list-app`, `trk-chart-sound`, `trk-any-name`, `trk-chart-net` (new on this branch, never live) | refused or mended through the window | through Import, or a + button and ✓ Save changes |
+| `msq-fix2-trksave`, "(a known gap) a ball added, its place refused by the squadron" (new on this branch, never live) | no step more to take back, though the ball stood there | the ball stays as unsaved work, ✓ Save changes lit, one step more: a gap the plan of 31 Dec leaves (§5), not a design; no ruling of his names it |
 | `trk-any-name`, "What he types himself wins" | the event's hidden order number is the one typed | it stays the file's: no box sets it now |
 
 **Gone with the window, because what they proved is gone:** `gone-kept` BLANK N (the window refuses a code) and the half of BLANK M about a code typed as a bare number (Import refuses a number, a + button gives text); `tracker.test`'s "opens for a member"; the window's line in `msq-trk-follows-pick`; its case in `msq-guard-closers` and in `msq-guard-discard-tracker`; and, new on this branch and never live, the window's own sentences, its keeping of the typed text, and `respeltNumbers`.
