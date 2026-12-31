@@ -111,11 +111,11 @@ describe('TRKSAVE — a refused chart move leaves no step behind, and "✓ Save 
     expect(C.sylDirty, 'no ✓ Save changes').toBe(false)
     expect(C.canUndo(), 'no step left for it').toBe(canUndo0)
   })
-  it('a ball added, which has no place yet, refused: no step of it is left, and nothing is stored', async () => {
+  it('a ball added, its place refused by the squadron: nothing is stored, and it stays on screen as unsaved work, with the one step that takes it back (the redesign plan of 31 Dec 26, §5)', async () => {
     if (!C.arrangeMode) C.toggleArrange()
-    C.renderBoard(); await tick(); const stored = JSON.stringify(mem), canUndo0 = C.canUndo(); setTrkUnitProbe(() => 'u149')
+    C.renderBoard(); await tick(); const stored = JSON.stringify(mem), steps = () => (window as any).__undoForTests(), was = steps(); setTrkUnitProbe(() => 'u149')
     const p = C.addModule('sim'); C.dlgClose('NEW-9'); expect(await said()).toBe(NOT_SAVED); await p; await tick()
-    expect(JSON.stringify(mem), 'nothing stored').toBe(stored); expect(C.canUndo(), 'no step left for it').toBe(canUndo0)
+    expect(JSON.stringify(mem), 'nothing stored').toBe(stored); expect(C.SYL.some((e: any) => e.id === 'NEW-9'), 'in hand').toBe(true); expect(C.sylDirty).toBe(true); expect([steps().undo, steps().redo]).toEqual([was.undo + 1, was.redo])
   })
   it('(control) an unsaved edit made before stays to be saved, and its step stays, when a later move is refused', async () => {
     if (!C.arrangeMode) C.toggleArrange()

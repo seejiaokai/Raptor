@@ -111,8 +111,8 @@ describe('the net: what cannot be read makes the Tracker view-only until a readi
   const cannot = () => { bad = true; vi.stubGlobal('structuredClone', (v: any, o: any) => { if (bad && Array.isArray(v) && v.some(e => e && e.id === 'ONLY-HERE')) throw new Error('a reason nobody thought of'); return real(v, o) }) }
   const grade = async (g: string) => { const id = C.SYL[0].id; await act(async () => { C.openPop(id, { clientX: 1, clientY: 1 }); await C.popGrade(g) }); await settle(); return id }
   const add = async (i: number) => { await act(async () => { await answered(C, () => C.addStudent(), () => { const l = C.dlg.listFn ? C.dlg.listFn() : C.dlg.list; return { pick: l[i].key } }) }); await settle() }
-  async function world() {
-    await start()
+  async function world(by: 'hunter' | 'saber' = 'hunter') {
+    await start(by)
     const other = await mine('OTHER ONE'); await add(0); const who = C.active; await grade('marg')
     const held = await mine('HELD'); await add(0); expect(C.active, 'the same enrolment').toBe(who); await grade('dpco')
     await trkDo(() => C.toggleArrange()); await act(async () => { await addEvent(C, 'ONLY-HERE') }); await act(async () => { await C.saveChangesClick() }); await settle(); if (C.arrangeMode) await trkDo(() => C.toggleArrange())
@@ -161,7 +161,8 @@ describe('the net: what cannot be read makes the Tracker view-only until a readi
   }, 60_000)
 
   it('a course that cannot be read even before its charts are: Import on it keeps every other chart', async () => {
-    const { other, held, good } = await world(), was = JSON.stringify((await defs())[other]); trap.at = 'readCourse '; await again(); empty(); trap.at = ''
+    const { other, held, good } = await world('saber'), was = JSON.stringify((await defs())[other]); trap.at = 'readCourse '
+    for (const u of ['u149', 'u142']) { await topPick(u); await settle(); await C.whenUnitSettled(); await settle() } expect(storageUnit()).toBe('u142'); empty(); trap.at = ''
     expect((await bringIn(good)).at(-1)).toMatch(/It is saved/); await settle(); expect(Object.keys(await defs()).sort()).toEqual([other, held].sort()); expect(JSON.stringify((await defs())[other])).toBe(was); expect(page().balls).toBeGreaterThan(5)
   }, 60_000)
 
@@ -197,7 +198,7 @@ describe('the net: what cannot be read makes the Tracker view-only until a readi
   const saidBy = async (job: () => Promise<unknown>, answer?: (m: string) => any) => { let said: string[] = []; await act(async () => { said = await answered(C, async () => { await job(); await soon(); for (let i = 0; i < 2000 && C.dlg; i++) await soon() }, answer) }); await settle(); return said }
   const typed = async () => { const id = C.SYL[0].id; await act(async () => { await answered(C, () => C.saveInfoFor(id, { ...C.infoFor(id), name: 'TYPED BY HIM' })) }); await settle() }
   it.each<[string, () => Promise<unknown>]>([
-    ['a grade', async () => { C.openPop(C.SYL[0].id, { clientX: 1, clientY: 1 }); await C.popGrade('dco') }], ['+ Sim', () => addEvent(C, 'NEW-9')], ['the pace', async () => { await C.setEpw('7') }],
+    ['a grade', async () => { C.openPop(C.SYL[0].id, { clientX: 1, clientY: 1 }); await C.popGrade('dco') }], ['+ Sim', () => addEvent(C, 'NEW-9')], ['the pace', async () => { await C.setEpw(C.active, '7') }],
     ['the font box', async () => { await C.setFont(12) }], ['Connect', () => connect(C.SYL[0].id, C.SYL.at(-1).id)], ['✓ Save changes', async () => { await C.persistSyl() }],
   ])('his typed details still unreadable as he presses %s: refused and said, nothing of it in hand', async (_n, press) => {
     await start(); await typed(); trap.at = DETAILS; await again(); await trkDo(() => C.toggleArrange())
@@ -216,6 +217,24 @@ describe('the net: what cannot be read makes the Tracker view-only until a readi
     trap.at = 'trkLoadStudentsFromMem'; await act(async () => { C.trkStore.restore(C.trkStore.capture()) }); await settle(); empty(); expect(store()).toBe(kept); expect(loose).toEqual([])
   }, 60_000)
 
+  it('the roll back meets something nobody thought of, or cannot be drawn: never thrown on', async () => {
+    await start(); await act(async () => { await answered(C, () => C.addCourse(), () => 'SECOND') }); await settle(); await act(async () => { await answered(C, () => C.delCourse()) }); await settle(); expect(C.deletedCourses().length, 'the premise').toBe(1); const kept = store()
+    const real = document.querySelectorAll.bind(document); let on = false, asked = 0; vi.spyOn(document, 'querySelectorAll').mockImplementation(((s: string) => { if (on && s === '#flowSvg .ball') { asked++; throw new Error('not to be drawn') } return real(s) }) as any)
+    await act(async () => { on = true; try { C.trkStore.restore(C.trkStore.capture()) } finally { on = false } }); await settle(); expect(asked, 'the premise: the drawing was tried').toBeGreaterThan(0); expect(page().balls).toBe(C.SYL.length)
+    trap.at = 'putBack'; await act(async () => { C.trkStore.restore(C.trkStore.capture()) }); await settle(); trap.at = ''; empty(); expect(await saidBy(() => C.addCourse(), () => 'NEVER')).toContain(C.NOT_SAVED); expect(store()).toBe(kept)
+  }, 60_000)
+
+  it('Connect refused with the first ball already picked: the pick is dropped', async () => {
+    await start(); await typed(); await trkDo(() => C.toggleArrange()); const [a, z] = [C.SYL[0].id, C.SYL.at(-1).id], tap = async (id: string) => { ballOf(id).dispatchEvent(new MouseEvent('click', { bubbles: true })) }
+    await act(async () => { C.setTool('connect') }); await settle(); const plain = ballOf(a).innerHTML; await act(async () => { await tap(a) }); await settle(); expect(ballOf(a).innerHTML, 'the premise: ringed as picked').not.toBe(plain)
+    trap.at = DETAILS; await act(async () => { C.trkStore.restore(C.trkStore.capture()) }); await settle(); expect(await saidBy(() => tap(z))).toEqual([C.NOT_SAVED]); expect(ballOf(a).innerHTML, 'picked no longer').toBe(plain)
+  }, 60_000)
+
+  it('the flex settings that cannot be read again as a Save of theirs is refused: said, never thrown', async () => {
+    await start('saber'); await typed(); trap.at = DETAILS; await act(async () => { C.trkStore.restore(C.trkStore.capture()) }); await settle(); const kept = store(); trap.at = 'flexFromMem'; let r: any
+    await saidBy(async () => { r = await C.setFlexSetting({ on: false, from: [8, 14, 21, 31, 60, 120] }) }); trap.at = ''; expect(r).toEqual({ ok: false, message: 'The flex settings could not be saved. Try again.' }); expect(store()).toBe(kept)
+  }, 60_000)
+
   it('Undo under a hold: refused and said, his step not taken back', async () => {
     await start(); await typed(); const id = await grade('dco'), who = C.active, kept = store()
     trap.at = DETAILS; await act(async () => { C.trkStore.restore(C.trkStore.capture()) }); await settle(); expect(undos(), 'the premise: a step to take back').toBeGreaterThan(0)
@@ -225,7 +244,7 @@ describe('the net: what cannot be read makes the Tracker view-only until a readi
   it('a record of no command (the crew member picked last), and records put back from memory: held as the rest', async () => {
     const { who } = await world(); await add(1); const second = C.active; expect(second).not.toBe(who); await typed()
     trap.at = DETAILS; await again(); const kept = store(), k = 'v3:' + C.course + ':pace:' + who
-    await act(async () => { C.setActive(C.active === who ? second : who) }); await settle(); while (C.dlg) await act(async () => { C.dlgClose(true) }); expect(store(), 'the pick is not stored').toBe(kept)
+    await act(async () => { C.setActive(C.active === who ? second : who); void C.storeRecordForTests('v3:' + C.course + ':lastStudent', 'x') }); await settle(); while (C.dlg) await act(async () => { C.dlgClose(true) }); expect(store(), 'the pick is not stored').toBe(kept)
     expect(() => C.trkStore.write([{ collection: 'trk.pace', id: k, op: 'put', value: '{"epw":9}' }])).toThrow(C.NOT_SAVED); expect(C.trkStore.records().get('trk.pace/' + k)?.value).not.toBe('{"epw":9}')
   }, 60_000)
 
@@ -237,7 +256,7 @@ describe('the net: what cannot be read makes the Tracker view-only until a readi
   }, 60_000)
 
   it('Delete course on a held sheet: refused, and he stays on it', async () => {
-    await world(); await act(async () => { await answered(C, () => C.addCourse(), () => 'SECOND') }); await settle(); const c = C.course; await add(0); await act(async () => { await C.switchCourse(C.COURSES[0].id) }); await settle()
+    await world(); await act(async () => { await answered(C, () => C.addCourse(), () => 'SECOND') }); await settle(); const c = C.COURSES.at(-1).id; await act(async () => { await C.switchCourse(C.COURSES[0].id) }); await settle(); expect(C.course, 'the premise: not the first of the list').not.toBe(c)
     trap.at = 'loadStudent'; await act(async () => { await C.switchCourse(c) }); await settle(); trap.at = ''; expect(C.course).toBe(c); empty(); const kept = store(); expect(await saidBy(() => C.delCourse())).toContain(C.NOT_SAVED); await settle()
     expect(C.course).toBe(c); expect(C.COURSES.some((x: any) => x.id === c)).toBe(true); empty(); expect(store()).toBe(kept)
   }, 60_000)

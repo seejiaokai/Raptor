@@ -135,6 +135,15 @@ describe('reconcileIds', () => {
     f.bySyllabus.A.roster.push({ id: 'fC', name: 'ALPHA' })   // someone else took the old callsign where the file came from
     expect(reconcileIds(f, [{ id: 'sA', name: 'ALPHA' }]).remapped).toEqual({})
   })
+  it.each([['the renamed man listed first', false], ['the new man listed first', true]])('a renamed man and a new man of his old name, the course made again and the first man picked from the roster: %s, each keeps his own', (_n, turned) => {
+    const f = file(), r = [{ id: 'fA', name: 'CURRENT', pid: 'p1' }, { id: 'fC', name: 'ALPHA' }]; f.bySyllabus.A.roster = turned ? r.reverse() : r; f.bySyllabus.A.marks = { fA: { X: 1 }, fC: { X: 2 } }
+    const { block, conflicts, remapped } = reconcileIds(f, [{ id: 'sA', name: 'ALPHA', pid: 'p1' }]); expect(conflicts).toEqual([]); expect(remapped).toEqual({ fA: 'sA' })
+    expect(block.bySyllabus.A.roster.map((e: any) => [e.id, e.name]).sort()).toEqual([['fC', 'ALPHA'], ['sA', 'CURRENT']]); expect(block.bySyllabus.A.marks).toEqual({ sA: { X: 1 }, fC: { X: 2 } })
+  })
+  it('a name its holder would give up for one another man here still wears is not free: refused', () => {
+    const f = file(); f.bySyllabus.A.roster = [{ id: 'sA', name: 'TAKEN' }, { id: 'fC', name: 'ALPHA' }]
+    expect(reconcileIds(f, [{ id: 'sA', name: 'ALPHA' }, { id: 'sB', name: 'TAKEN' }]).conflicts).toEqual([{ name: 'ALPHA', fileId: 'fC', storeId: 'sA' }])
+  })
   it('a legacy file, once upgraded, lands on the existing ids; nothing to match leaves the block as it is; the input is untouched', () => {
     const up = upgradeCourseBlock({ bySyllabus: { A: { roster: ['ALPHA'], marks: { ALPHA: { 'ST-01': { g: 'dco' } } }, dates: {} } } }, null).block
     const { block } = reconcileIds(up, [{ id: 'sA', name: 'ALPHA' }])

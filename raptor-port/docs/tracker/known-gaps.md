@@ -121,8 +121,8 @@
 >   courses) — restore it first to back it up. Export carries the entries (no `links` block); Import
 >   reads both the entry shape and a legacy string roster with its `links`.
 >   **Import matches the file's students to the enrolments the course already
->   has (bug-check, 10 Sep 26 — `ids.js reconcileIds`):** by person id first,
->   then by name — the store's id wins, the file's label rides onto every
+>   has (bug-check, 10 Sep 26 — `ids.js reconcileIds`):** by the enrolment's
+>   own id first, then by person id, then by name (31 Dec 26) — the store's id wins, the file's label rides onto every
 >   chart, a link the store knows is kept — and it ADDS to a chart rather than
 >   writing it over, so a student added since the export stays. Before this a
 >   laptop's export brought into the phone (the two browsers minted different

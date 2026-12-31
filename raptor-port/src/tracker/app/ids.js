@@ -122,11 +122,13 @@ export function reconcileIds(block, existing) {
   const map = Object.create(null);   // file id → store id
   const taken = new Set();           // ids no other file entry may be mapped onto
   for (const syl of Object.keys(syls)) for (const e of ((syls[syl] || {}).roster || [])) if (isEntry(e)) taken.add(e.id);
-  for (const syl of Object.keys(syls)) for (const e of ((syls[syl] || {}).roster || [])) {
+  /* every entry known by his person first, and only then the rest by name: a new man who wears another's old callsign must
+     not be given that man's enrolment because the file lists him first */
+  for (const byWho of [true, false]) for (const syl of Object.keys(syls)) for (const e of ((syls[syl] || {}).roster || [])) {
     if (!isEntry(e) || has(map, e.id) || has(storeOf, e.id)) continue;
     let t = null; const pid = personOf(e);
     if (pid && has(byPid, pid)) t = byPid[pid];
-    else if (has(byName, e.name) && !(pid && herePid[byName[e.name].id] && herePid[byName[e.name].id] !== pid)) t = byName[e.name];
+    else if (!byWho && has(byName, e.name) && !(pid && herePid[byName[e.name].id] && herePid[byName[e.name].id] !== pid)) t = byName[e.name];
     if (!t || t.id === e.id || taken.has(t.id)) continue;
     map[e.id] = t.id; taken.add(t.id);
   }
@@ -144,9 +146,13 @@ export function reconcileIds(block, existing) {
      enrolment linked here to somebody else, or whose person is linked here to
      another enrolment of the course, would write one man's record as another's. */
   const conflicts = [], seenC = new Set(), re = id => has(map, id) ? map[id] : id;
+  /* a name here is free where the man who holds it takes from this file a name nobody here has (31 Dec 26: renamed, a new
+     man given his old name, both exported; the first given his old name back here since, and his own backup was refused) */
+  const leaves = new Set();
+  for (const syl of Object.keys(syls)) for (const e of ((syls[syl] || {}).roster || [])) if (isEntry(e) && has(storeOf, re(e.id)) && !has(byName, e.name)) leaves.add(re(e.id));
   for (const syl of Object.keys(syls)) for (const e of ((syls[syl] || {}).roster || [])) {
     if (!isEntry(e) || seenC.has(e.name)) continue;
-    const at = re(e.id), pid = personOf(e), known = herePid[at], mate = has(byName, e.name) ? byName[e.name] : null;
+    const at = re(e.id), pid = personOf(e), known = herePid[at], mate = has(byName, e.name) && !leaves.has(byName[e.name].id) ? byName[e.name] : null;
     const clash = pid && known && pid !== known ? at
       : pid && has(byPid, pid) && byPid[pid].id !== at ? byPid[pid].id
       : mate && mate.id !== at && !has(storeOf, at) ? mate.id : null;

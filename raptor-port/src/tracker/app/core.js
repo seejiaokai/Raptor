@@ -875,7 +875,7 @@ let refusedLatch = false, refusedBox = false, refusedQuiet = 0;
      - `detailsHeld`: his typed details could not be read (loadEventInfo). Only a reading of them that works lifts it.
    A pick needs no leave: a signed-in person's chart is his own place, no record of the Tracker (openSylHere). The boot's own
    writes come before commands are on. */
-let sheetHeld = false, detailsHeld = false, importing = false, importRun = 0;
+let sheetHeld = false, detailsHeld = false, importing = false;
 const held = () => TRK_COMMANDS && (detailsHeld || (sheetHeld && !importing));
 /* a command as the door takes it: held, its body never runs, and the refusal puts back what its caller had changed in hand */
 const atDoor = cmd => (held() ? { ...cmd, apply: txn => { txn.enlist(trkStore); throw new Error(NOT_SAVED); } } : cmd);
@@ -1086,7 +1086,7 @@ function trkReloadGlobalsFromMem() {
   try { eventInfo = sParse(memGet(kEventInfo()), {}, 'object') || {}; if (!isDetailsTable(eventInfo)) eventInfo = {}; }
   catch (e) { console.error('Tracker: the event details could not be read', e); eventInfo = {}; detailsHeld = true; }
   /* the flex settings (D1006) — a change from another person, or a refused one rolled back */
-  try { flexFromMem(); } catch (e) { flexUnread(e); }
+  flexFromMem();
 }
 /* [CMDL-FINISH] §3 (F8/GU-007, M1/R4-003/R4-004) — the batch, delete-aware,
    per-collection record write for the undo seam, driven by the key-grammar→scope
@@ -2748,11 +2748,11 @@ function _dlgShow(msg, { input = false, def = '', cancel = true, cancelLabel = '
     _dlgOpen(shape, res);
   });
   /* IMPORT'S LEAVE TO WRITE ON A HELD SHEET IS FOR ITS OWN WRITES, never for the time a question of its is up, when another
-     press can land: put down as one is asked, taken up as it is answered. An answer that comes once that Import has ended
-     takes nothing up. */
+     press can land: put down as one is asked, taken up as it is answered. No box outlives the Import it came up in: it
+     waits for its own questions, and what ends it early answers every box first (closeOpen, endSession). */
   if (!importing) return asked;
-  const run = importRun; importing = false;
-  return asked.then(v => { if (run === importRun) importing = true; return v; });
+  importing = false;
+  return asked.then(v => { importing = true; return v; });
 }
 export function setDlgDate(v) { if (!dlg || !dlg.date || !isWholeDay(v)) return; dlg.date.value = v; notify(); }
 export function dlgClose(val) {
@@ -5188,7 +5188,7 @@ export function flexOf(v) {
   const o = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
   return { on: o.on !== false, from: flexProblem(o.from) ? FLEX_DEFAULT_FROM.slice() : o.from.slice() };
 }
-function flexFromMem() { FLEX = flexOf(sParse(memGet(kFlex()), null, 'object')); }
+function flexFromMem() { try { FLEX = flexOf(sParse(memGet(kFlex()), null, 'object')); } catch (e) { flexUnread(e); } }
 async function loadFlex() {
   try { FLEX = flexOf(sParse(await sGet(kFlex()), null, 'object')); }
   catch (e) { flexUnread(e); }
@@ -6049,17 +6049,20 @@ export function closeShowAll() { showAllOpen = false; notify(); }
    name — and the existing entry's name is kept so every chart agrees. Every
    syllabus the STORE knows, not the visible ones: somebody enrolled only on a
    chart that is currently hidden is still enrolled, and minting them a second
-   id would split their pace and lull periods off their marks. */
+   id would split their pace and lull periods off their marks.
+   WHO HE IS IS ASKED OF EVERY CHART TOO (31 Dec 26): a callsign typed on one chart and picked from the roster on another
+   leaves the first entry linked to nobody, and the first match alone let a second person onto his enrolment. */
 export async function findEnrolment(pid, name) {
-  let byPid = null, byNm = null;
+  let byPid = null, byNm = null; const person = Object.create(null);
   const c = course, syls = await storeSylIds(c), cur = curSylId();
   /* the stored rosters read together (reads only), then searched in the same chart order, so the first match still wins */
   const stored = await Promise.all(syls.map(n => (n === cur ? null : sGet(kRosterFor(c, n)))));
   syls.forEach((n, i) => {
     const r = (n === cur) ? roster : sParse(stored[i], [], 'array').filter(isEntry);
-    for (const e of r) { if (pid && e.pid === pid && !byPid) byPid = e; if (e.name === name && !byNm) byNm = e; }
+    for (const e of r) { if (pid && e.pid === pid && !byPid) byPid = e; if (e.name === name && !byNm) byNm = e; if (e.pid && !person[e.id]) person[e.id] = e.pid; }
   });
-  return { byPid, byNm };
+  const whole = e => (e && !e.pid && person[e.id] ? { ...e, pid: person[e.id] } : e);
+  return { byPid: whole(byPid), byNm: whole(byNm) };
 }
 export async function addStudent() {
   /* the guard is a BARE read, not an awaited helper: every entry point here
@@ -7730,7 +7733,12 @@ export async function applyStudents(students, links, version) {
        name keeps their place, after the file's people; a bare string (a course
        whose conversion has not finished) rides along the same way and the
        migration below converts it. The file's marks and dates are written per
-       student, so a student it does not carry keeps theirs untouched. */
+       student, so a student it does not carry keeps theirs untouched.
+       ONE LABEL PER ENROLMENT ACROSS THE COURSE (the rule renameStudent keeps): the name the file brings in goes onto
+       every chart, one kept here on a chart the file holds without him included (31 Dec 26: he kept his old name there,
+       and the next backup was refused for one student of two names), or findEnrolment would read two students. */
+    const label = Object.create(null);
+    for (const n in block.bySyllabus) for (const e of (block.bySyllabus[n].roster || [])) if (isEntry(e) && !has(label, e.id)) label[e.id] = e.name;
     for (const n in block.bySyllabus) {
       const b = block.bySyllabus[n], roster = b.roster || [];
       const ids = new Set(roster.map(e => isEntry(e) ? e.id : e)), names = new Set(roster.map(e => isEntry(e) ? e.name : e));
@@ -7739,7 +7747,8 @@ export async function applyStudents(students, links, version) {
           const i = roster.findIndex(x => isEntry(x) && x.id === e.id);
           roster[i] = { ...e, name: roster[i].name }; delete b.marks[e.id]; delete b.dates[e.id]; continue;
         }
-        if (isEntry(e) ? (!ids.has(e.id) && !names.has(e.name)) : (typeof e === 'string' && e && !names.has(e))) roster.push(e);
+        const nm = isEntry(e) && has(label, e.id) ? label[e.id] : e && e.name;
+        if (isEntry(e) ? (!ids.has(e.id) && !names.has(nm)) : (typeof e === 'string' && e && !names.has(e))) roster.push(isEntry(e) && e.name !== nm ? { ...e, name: nm } : e);
       }
       b.roster = roster;
     }
@@ -7751,11 +7760,7 @@ export async function applyStudents(students, links, version) {
        file's chart, and so does HIS OWN place on that course (D376) — no one else's ([DB-READINESS] group A, phase 5b:
        his chart is no longer the course's plan, so the reload below would otherwise keep him where he was) */
     if (whoamiId() && block.plan && block.plan.sylId && sylSource(block.plan.sylId)) prefSet(placePick('lastSyl:' + c), block.plan.sylId);
-    /* One label per enrolment across the course (the rule renameStudent keeps):
-       the name the file brought in goes onto every chart it did NOT write too,
-       or the charts would disagree and findEnrolment would read two students. */
-    const label = Object.create(null);
-    for (const n in block.bySyllabus) for (const e of (block.bySyllabus[n].roster || [])) if (isEntry(e) && !has(label, e.id)) label[e.id] = e.name;
+    /* …and onto every chart the file did NOT write */
     for (const n of await storeSylIds(c)) {
       if (has(block.bySyllabus, n)) continue;
       // eslint-disable-next-line react-doctor/async-await-in-loop -- Import relabels each other chart's student list in turn, reading and writing it in one step (D464: never a reordered write)
@@ -7953,7 +7958,7 @@ export async function importClick() {
   let parsed; try { parsed = FMT.readFile(obj); } catch (e) { await uiAlert(e.message); return; }
   let norm; try { norm = normalizeImport(parsed); } catch (e) { await uiAlert(e.message); return; }
   /* its own writes go through a held sheet, from here to its end and no further: it is what mends one */
-  importRun++; importing = true; try { await bringFileIn(parsed, norm, ended); } finally { importing = false; importRun++; }
+  importing = true; try { await bringFileIn(parsed, norm, ended); } finally { importing = false; }
 }
 async function bringFileIn(parsed, norm, ended) {
   const charts = norm.charts;
