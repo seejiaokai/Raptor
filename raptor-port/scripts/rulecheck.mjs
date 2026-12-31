@@ -389,7 +389,7 @@ const RULES = {
   OR41: 'a cancelled input stays listed and counted (D760, R8)',
   OR42: 'its own window says it is cancelled, and nothing in the window cancels it or brings it back (D771)',
   OR43: 'who the bell tells: the people in it and its filer — never the maker, the crowd, the archived (D755 (3), D757)',
-  OR44: 'what tells, in its words, an OIL answer too (D4762); the red box, info only and a no-change save tell nobody (D760)',
+  OR44: 'what tells, in its words, an OIL answer too (D4762), and info only where a Yes hangs on it (D4763); the red box and a no-change save tell nobody (D760)',
   OR45: 'one save tells a person ONCE, what touches him first (R32)',
   OR46: 'an unread notice lights the bell; a tap goes first to an OIL question, an access request or a bug report (D769)',
   OR47: 'a tap on a line opens the input and reads it; "Mark all read"; his newest thirty; "Nothing new" (D769)',

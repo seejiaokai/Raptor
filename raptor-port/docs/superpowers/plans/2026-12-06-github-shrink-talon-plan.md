@@ -1797,3 +1797,17 @@ line would have stopped decoding `%20` beside a code that does not decode (findi
 **Next:** rehearsal 2 on a copy, from these files — its press-every-control script written there; nothing reaches
 GitHub before it passes and he says go; the switch after 826 is merged live. Revision 5's scripts have had no
 reader; a further read only on his word.
+
+## What has changed since 8 Dec 26, to fold in before the day (31 Dec 26, chat 702)
+
+**What has changed since the plan was last touched (8 Dec 26), to fold in before the day, by a fresh Fable (D3421) and the Opus host:**
+
+- (a) `main` has 6,927 more commits. Its history less the pictures was 1.80 GB of the 2 GB GitHub takes in one push: measure it again, the push in stretches (4.3) is likely needed for real.
+- (b) 117,169 pictures under the walk folders on `main` (101,186 then), 16,394 of them added since; the keep list and the hand read (1.5) are due on more.
+- (c) 181 branches not wholly on `main` (110 then); 44 branches and about 58 working folders with unsaved changes on his PC alone (1.3; [MOVE-CARRY-OVER]).
+- (d) `.gitleaksignore` has 90 lines (21 then), and the secrets scan is switched off and no longer a required check (D3988): steps 3.8, 5 and 6.5 to match. The scan before anything becomes public stays.
+- (e) Workflows the plan never read: `breaks.yml`, `tests-send.yml`, `walk-trial.yml`; `pages.yml`'s address now stands on lines 4, 7, 142, 164, 218 and 240. Walks in Claude's cloud and the sending of tests to GitHub (D4424, D4430) must be tried once in talon.
+- (f) Choice (c) of step 1.6: the second account with write access is his IT side's (D4140), so the question to him can say so.
+- (g) Rehearsal 2's five lines still "not run" (an old walk fetched from the archive, the agent's edits in a separate clone, the way back, the old copies after the swap); `talon-rehearsal` is deleted, that line is done.
+
+**When:** (a) to (g) from 4 Jan 27, or once no more than two of the open jobs are left, so the counts are not done twice; the switch itself is about half a day with no other chat running.
