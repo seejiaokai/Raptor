@@ -159,13 +159,13 @@ the later merge keeps both (D78).
 <!-- /now -->
 
 <!-- now:claude/info-only-bell-647 -->
-### CHAT 696 (from 692): THE BELL'S SMALL FIX — read and held by all; the two cloud walks and the close are left — written 31 Dec 26, 12:35 — verify before use
+### CHAT 696 (from 692): THE BELL'S SMALL FIX — built, read and walked; the full check, his look and his "merge live" are left — written 31 Dec 26, 13:10 — verify before use
 - **HIS WORD for every chat, 31 Dec 26 ("Yes tell them", in the chat on branch `claude/infallible-volhard-a93a35`; D4911 there):** finish the current job, every check as it stands; then start and recommend NO next job until the move to the new repo. File what is found, leave nothing only on a branch, tell him it is done.
 - **Where it stands:** [INFO-ONLY-BELL] and [FILE-OTHERS-LINE], pull request **1104, a DRAFT**. His A to question 26 (find 40) is built. The small read of find 41's line is done: two Astras and a fresh Opus, blind, all hold it; finds 45 to 47 in the sheet `raptor-port/docs/handpass/2026-12-29-info-only-bell.md`, corrected or filed ([XFER], [REQ-AWAY-WORDS]). The host pressed finds 35 and 40 on both sizes on the walked build: right (`D:/raptor-work/696/walk-host/`). Merge nothing without his "merge live".
+- **Done:** the reads (all hold it), the walks (19: 11 of 11, it signs off; 20: 7 of 7, twenty orders of its own), the sheet, the ledger's row, the scores. One older find, words only: [LOAD-SAYS-ALREADY].
 - **Unfinished, in this order:**
-  1. **Done:** the round after that read, held by one fresh Astra (`696/reports/read-b3.md`), its wordings in. **Walk 19, 31 Dec 26: 11 of 11, "it may go to the owner", no finds**; copied to `D:/raptor-work/696/walks/2026-12-31-bell-19` (337 pictures, count right), six deciding ones opened by the host: as written. It is not in the sheet yet.
-  2. **The walks, in Claude's cloud since 12:15 (D4424):** orders `raptor-port/docs/superpowers/briefs/2026-12-31-bell-walk/walk-19.md` (signs off) and `walk-20.md` (the breaker), of commit 92ba762d8d; tasks `trig_01WRshjBnQ5GwBD7qcneyk9Y` and `trig_015Rayy3LUFzGLNpT525Xabo` (`RemoteTrigger list_runs`). Their reports come on `claude/cloud-walk-696-bell-19` and `-20`: copy each to `D:/raptor-work/696/walks/`, check the count of pictures, open the deciding ones, repeat every find on this PC, then delete those branches and `claude/cloud-walk-696-orders`.
-  3. **Close:** the sheet (walks, "Not walked, and why"), the row of `docs/walk-ledger.md` (types F, D, G; walkers 11 on), a line each in `D:/raptor-work/cloud-walks-2/score.md`, `main` in, `gh pr ready 1104`, the full check, https://seejiaokai.github.io/Raptor/pr/1104/ and the pictures, his look, his "merge live".
+  1. **The full check** (`gh pr ready 1104`, after the last push's quick check has ended; `main` was level at 12:50): green on the last pushed commit.
+  2. **His look:** https://seejiaokai.github.io/Raptor/pr/1104/ (hold its bundle against the run's summary) and the pictures below; then his "merge live", the four merge steps, and what follows a merge.
 - **If this mend is shown wrong:** a fresh Fable finds the cause and redesigns (D4871), entered in [FAILED-FIX-TRIAL]. Find 38 is accepted (D4182), not to be mended.
 - **Branch:** `claude/info-only-bell-647`, held by `D:/raptor-work/chats/Raptor/intelligent-chatterjee-45ef75`; `main` brought in 31 Dec 26 (up to 1118).
 - **Gates:** on his PC, 31 Dec 26: `bell-row-finder` 32, `reqorphan` 20, break 9 caught, types, `docsize`: all green. GitHub's quick check green on b8d04289d3; the later pushes to be read. The full check: not run on these files.
@@ -174,9 +174,9 @@ the later merge keeps both (D78).
 - **Filed, not this job:** [REQ-ROW-REVIVES] (a duty on two days, in today's app: tell him), [PEEK-ROW-OTHER-WEEK], [OIL-SECOND-WEEK-STALE] (people lose OIL, in today's app), [BELL-OTHER-DUTY-OIL], [OIL-SWITCH-OWN-ROW], [OIL-SWITCH-SILENT], [BELL-OIL-SAYS-LITTLE], [HOLIDAY-GONE-SILENT], [OIL-ARCHIVE-NO-DATE], [MOUSE-HELD-KEY-PRESS], [REQ-NAME-PHONE], [REQ-AWAY-WORDS]. All wait for after the move.
 - **When 1104 is live, tell chat 685:** it builds [PH-PUBLISH-AGAIN-BELL] (D4830) in the same files, only then (it was not in the live list on 31 Dec 26: look for its block or branch).
 - **Open questions for him:** none.
-- **Running when written:** the two cloud walks; Astra on step 1; the frozen build `692/build` served on port 4601 (stop it and give the port back).
+- **Running when written:** none; port 4601 given back.
 - **To clean up:** `D:/raptor-work/647/`, `649/`, `658/`, `670/`, `674/`, `684/`, `688/`, `692/`, `696/` keep reports, orders, tests and walks' pictures two weeks after merge live; the readers' copies (`674/read-*`, `684/read-*`, `688/read-*`, `692/read-*`, `696/read-*`, but `read-a1` and `read-a2` of 692 only once [REQ-ROW-REVIVES] is built) and builds go once live, `node_modules` links checked first. The scripts of `674/` name an archived chat's folder; those of `688/` name `chats/Raptor/interesting-bhabha-c374e8`: put your own folder in their place.
-- **Rulings:** none new · **Walk:** the host's presses; the two cloud walks under way · **Not checked:** the walks, the full check, a real iPhone · **Reads owed:** none · **Next chat number:** the next free one by the live titles (D1744) · **Model:** Opus 5.6, high.
+- **Rulings:** none new · **Walk:** 19 and 20, 31 Dec 26, both held · **Not checked:** the full check, a real iPhone, another squadron picked (no press reaches it) · **Reads owed:** none · **Next chat number:** the next free one by the live titles (D1744) · **Model:** Opus 5.6, high.
 <!-- /now -->
 
 <!-- now:claude/sel-jump-239 -->

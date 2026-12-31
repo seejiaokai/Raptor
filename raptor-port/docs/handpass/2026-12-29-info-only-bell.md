@@ -334,6 +334,12 @@ Two fresh Opus, orders cleared first (V-fd45bfc5, V-5083c97a; their checkers men
 
 **The lessons of §7.11, against these rows:** 1: 19.1 to 19.5, 20.1, 20.5. 3, 22, 30: the picture after each press. 23, 28: 19.0. 23b, 33: every line read as its reader. 25: 20.1, 20.6, where the demo has nothing. 32: 19.2, 19.4. 42, 53, 62: 20.7. 59, 61: the finder's askers, 19.5, 19.9, 19.10, 20.6. 63: read after each save, 19.3, 20.1. 65: 20.3. 68: 20.7, two Gates of one day. 69: 19.6. Cannot apply, nothing of the kind changed: the gestures, windows, pinned or measured parts, today's date, guards and timed buttons, as listed for D4863's walk.
 
+**Walked 31 Dec 26 in Claude's cloud by two fresh Opus, side by side, thinking high, on 92ba762d8d (`index-DTmtYgV3.js`, the bundle the chat pressed too).** Kept: `D:/raptor-work/696/walks/2026-12-31-bell-19` (337 pictures) and `-20` (747), counts right; the chat opened the deciding ones (nine), four kept in `docs/handpass/kept/2026-12-31-info-only-bell/`.
+- **19, the one who signs off: 11 of 11, "it may go to the owner", no finds.** Phone: 19.0, 19.8; both sizes: 19.1, 19.2, 19.3, 19.5; desktop: 19.4, 19.6, 19.7, 19.9, 19.10. The preview's row has a control of the walker's own: the same duty with its row not moved is drawn there. Tally's half day of 1 Aug read in the OIL tracker after a publish.
+- **20, the breaker: 7 of 7**, twenty orders of its own among them (14 desktop, 6 phone) and four more: "no reader was told he earns when he does not, or the other way, and no request stood on two days or on none". Four orders ended by publishing, each credit agreeing with Tally's last word. One find, 48.
+- **The chat's own presses** on the same bundle, both sizes: finds 35 (the credit too, and the kept Yes both ways on the desktop) and 40, each line and count right (`D:/raptor-work/696/walk-host/`).
+- **Plain-user remarks, older, filed nowhere as faults:** on a phone "+ Input" stands on the list, or on a day tapped, not on the calendar; the OIL answer's "Change…" is below the calendar in the input's window. A lead, not judged: somebody with an overseas duty 06:00 to 18:00 still stands under "Available all day" ([LOAD-SAYS-ALREADY], its last line).
+
 ## Carried by a test
 
 | Case | Test | What it proves |
@@ -392,6 +398,7 @@ Pressed by the host before the walk, from the designers' finds (29 Dec 26, 12:07
 | 45 (Astra 1 of the small read; its test run again by chat 696, 2 red of 7) | nobody today (`man-moved`): somebody moves to 149 part-way through a duty, and the bell asks 142's switches about both days: "OIL answer changed to Yes" while neither day earns him anything, or the other way round | older; filed under [XFER], its test kept (`docs/superpowers/briefs/2026-12-31-bell-walk/moved-person.test.ts.txt`) |
 | 46 (Astra 2 of the small read; the tests, not the app) | two rows on ONE day passed all 32 tests: their helper counted days that hold a row, not rows | the helper counts every row, in `bell-row-finder.test.ts` and `reqorphan.test.ts`; break 9 |
 | 47 (the fresh Opus of the small read; words) | the card of a duty standing in another week still says "load that week to change it", though it can be changed from there since 1 Oct 26; five sentences of the documents said too much or the old thing | the documents corrected; the words on screen older, filed, [REQ-AWAY-WORDS] |
+| 48 (walker 20; pressed again by the chat on this build and on one of `main` without this job: the same words) | "Monday is already at the Original." while that Monday reads "1 pending" and "AL1 WAITING": an overseas duty over several days, one of them published, its row put on another day | older; words only, nothing saved wrong; filed, [LOAD-SAYS-ALREADY] |
 
 ## The reads
 
@@ -434,6 +441,7 @@ None: no console error, page error or failed request in any of the walks.
 - Tally's bell row by row in the first walks (the demo gives Tally no sign-in; read in the later ones). The calendar drag on a phone was made with the test browser's mouse, not a finger. The OIL tracker was held against the bell on published days only in 2.8, 6.3, 8.2 and 10.5.
 - Rows set for one size were not walked at the other.
 - Whoever filed it, in it himself, on an input of the other squadron (tests only); a real iPhone.
+- Finds 35 and 40 with another squadron picked: no press reaches it today (tests only). Not walked with them: a row dragged to another day; an amendment published after the first; the bells of anyone but Tally in 20.3 to 20.7; two devices at once.
 
 ## Gates
 - Pull request 1104, a draft: quick check green on `a1d38a74ab`, 29 Dec 26. Its first full check (on `9f115d5ed6`) was red in one part, a tap on the new line that opened nothing, mended in `a1d38a74ab`.
@@ -441,7 +449,7 @@ None: no console error, page error or failed request in any of the walks.
 - The new tests seen failing before the change (16, two of them only too slow on a busy PC). Typecheck and changed-files lint clean, 29 Dec 26. The 278 neighbouring test files on GitHub in three parts, 29 Dec 26: 277 green whole; in `sharedinput-keeps-bell.test.ts` two of the new tests failed on their own set-up (a switch an earlier test had left on; a person who was not behind ALL AVAIL at those hours), mended in the tests, the app unchanged. Run again with D4767 in (30 Dec 26, on GitHub, four parts): all 278 files green, 6,044 tests, 7 skipped; `sharedinput-keeps-bell.test.ts` 68 of 68 on this PC too.
 
 - The one rule and the second cure: `sharedinput-keeps-bell` 124 tests, `bell-oil-facts` 18, the grid of every mix 5, the random saves 13, run again on the PC with `main` in (30 Dec 26, 12:11): all passed. 264 neighbouring test files, 7,702 tests, on GitHub before the last two commits (tests and one line of a document): passed. Types, lint of the changed files and the document check clean.
-- **Not yet:** the full check of pull request 1104 on its last files. It stays a draft until he has answered.
+- **The full check** of pull request 1104 on its last files: read from GitHub before his look is asked for, and named in the report to him.
 
 ## The host's own press (D4692's first look), 29 Dec 26, 12:05
 On the built app (`index-BrTA_zfp.js`, before find 1's fix), desktop 1229 and phone 402 at once: Ranger files the Saturday duty for Hex, Outlaw and Tally, OIL Yes; Saber marks it on the board, then takes the mark off. Hex and Ranger read each line word for word, Saber nothing; the tap opens the input. 4 of 4 on each size, no page error. Pictures `D:/raptor-work/649/walks/host/`.
