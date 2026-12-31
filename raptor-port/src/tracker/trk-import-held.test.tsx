@@ -63,10 +63,16 @@ it('N5 the chart is in and the student save is then refused: nothing of the stud
 /* each of Import's own saves goes in while the chart on screen is held: the order, a chart the file names as deleted, the flex settings, the students */
 it('N6 a whole backup on a held sheet, every chart skipped, its order turned round, one built-in put away and other flex settings: all in, and no box says a change could not be saved', async () => {
   const { whole, held, other, who, id } = await world(false), c = whole.charts, away = c.order.find((x: string) => x !== held && x !== other)
-  c.order = c.order.filter((x: string) => x !== away).reverse(); delete c.syllabi[away]; c.deleted = [away]; c.flex = { ...c.flex, on: !c.flex.on }; whole.students.byCourse[C.course].bySyllabus[held].marks[who][id].g = 'dpco'
+  const e0 = c.syllabi[away][0].id; c.eventInfoBySyl = { ...c.eventInfoBySyl, [away]: { [e0]: { name: 'ZZ TYPED ON IT' } } }; c.order = c.order.filter((x: string) => x !== away).reverse(); delete c.syllabi[away]; c.deleted = [away]; c.flex = { ...c.flex, on: !c.flex.on }; whole.students.byCourse[C.course].bySyllabus[held].marks[who][id].g = 'dpco'
   const g = await bring(whole, m => !/already exists/.test(m)); expect(g).not.toContain(C.NOT_SAVED); expect(g.at(-1)).toMatch(/students & marks restored/i); expect(g.at(-1)).toMatch(/flex settings restored/i)
   expect(C.flexSetting().on).toBe(c.flex.on); expect(C.orderedSylIds()).not.toContain(away); expect(C.orderedSylIds().filter((x: string) => c.order.includes(x))).toEqual(c.order)
   expect(JSON.parse(await C.storedRecordForTests(`v3:${C.course}:${held}:m:${who}`))[id]?.g).toBe('dpco')
+}, 60_000)
+it('N7 two charts that wear each other\'s names in the file, both replaced while the chart on screen is held and skipped: each ends with the name the file gives it, and no box says a change could not be saved', async () => {
+  const { whole, held, other } = await world(false), c = whole.charts, third = c.order.find((x: string) => x !== held && x !== other), a = C.sylName(other), b = C.sylName(third)
+  for (const e of c.sylcat) if (e.id === other) Object.assign(e, { name: b, userNamed: true }); else if (e.id === third) Object.assign(e, { name: a, userNamed: true })
+  c.order = [held, other, third]; delete whole.students; whole.contains.students = false; const g = await bring(whole, m => !m.includes('“' + C.sylName(held) + '”')); expect(g).not.toContain(C.NOT_SAVED); expect([C.sylName(other), C.sylName(third)]).toEqual([b, a])
+  const cat = JSON.parse(await C.storedRecordForTests('v3:master:sylcat')), named = (id: string) => cat.find((e: any) => e.id === id)?.name; expect([named(other), named(third)]).toEqual([b, a])
 }, 60_000)
 /* the design's condition 4 (31 Dec 26): only a course that never held a record may keep the file's numbers */
 it('an unused course keeps the incoming numbers. Emptying it does not make it unused again', async()=>{

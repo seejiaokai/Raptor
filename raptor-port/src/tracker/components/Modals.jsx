@@ -148,8 +148,8 @@ export function DlgModal() {
      and Ctrl+Z, until the user clicked into the box (TRK-SMOKE review).
      IT NEVER TAKES A CURSOR THE BOX ALREADY HAS. The 30ms is a minimum, not a
      promise: on a busy machine the timer fires late — after the user (or the
-     smoke suite, typing at machine speed) has already clicked into "Or type a
-     callsign" and started typing. Moving the cursor then sent the rest of the
+     smoke suite, typing at machine speed) has already clicked into the text box
+     (+ Add's "Or type a callsign" then, gone since D4901) and started typing. Moving the cursor then sent the rest of the
      name into the SEARCH box, left the callsign blank, and OK added nobody,
      silently; on the plain prompt, the select() alone made the next key wipe
      what was typed. Three stops on GitHub's checks on 25 Sep 26, after "+ Add"

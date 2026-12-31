@@ -212,8 +212,8 @@ it('W01 a chart skipped, its students brought in: the report says the chart is u
   await grade(his(A), 'marg')
   let said = await skipAll(one, false); expect(said.at(-1)).toBe('Nothing was brought in.\n\nSkipped, left as they are here: ' + nm + '.'); expect(has(A), 'his mark here').toBe('marg')
   said = await skipAll(one, true); expect(has(A), 'the file\'s mark, as the question said').toBe('dco')
-  expect(said.at(-1)).toBe('Students & marks restored.\n\nIt is saved.\n\nSkipped: ' + nm + '. The chart itself is unchanged, but any student the file lists on it now has the file’s marks there, unless the student has been deleted.')
-  said = await skipAll(two, true); expect(said.at(-1)).toMatch(/\n\nSkipped: [^,.]+, [^,.]+\. The charts themselves are unchanged, but any student the file lists on one of them now has the file’s marks there, unless the student has been deleted\.$/)
+  expect(said.at(-1)).toBe('Students & marks restored.\n\nIt is saved.\n\nSkipped: ' + nm + '. The chart itself is unchanged, but students the file lists on it may now have the file’s marks.')
+  said = await skipAll(two, true); expect(said.at(-1)).toMatch(/\n\nSkipped: [^,.]+, [^,.]+\. The charts themselves are unchanged, but students the file lists on them may now have the file’s marks\.$/)
 })
 /* THE QUESTION BEFORE A STUDENT GOES SAYS WHAT GOES (walker B's find 3, 1 Jan 27): pace and lull periods are the course's, and
    stay while he is on another chart of it. */
@@ -231,10 +231,11 @@ it('W03 a backup made before a man was deleted: he is left out, and so is every 
   const was = Object.keys(rows()); expect((await bring(f)).join('|')).toMatch(OK); expect(Object.keys(rows()).filter(k => !was.includes(k))).toEqual([])
 })
 /* the same report with a deleted man in the file (the third read, 1 Jan 27): it said of everyone the file lists that the file's marks were in */
-it('W04 a chart skipped, its students brought in: a man deleted since is left out and named; a deleted finisher\'s grade put right here stays; the report says neither has the file\'s marks', async () => {
-  await course(); const y = C.curSylId() as string, open = / now has the file’s marks there, unless the student has been deleted\.$/; for (const p of [A, B]) { await pick(p); await grade(his(p), 'dco') } let f = await whole([y]); await del(B)
+it('W04 a chart skipped, its students brought in: a man deleted since is left out and named; a deleted finisher\'s grade put right here stays, and one off the chart since comes back with the file\'s; the report is true of all three', async () => {
+  await course(); const y = C.curSylId() as string, open = / may now have the file’s marks\.$/; for (const p of [A, B]) { await pick(p); await grade(his(p), 'dco') } let f = await whole([y]); await del(B)
   let said = (await skipAll(f, true)).at(-1)!; expect(said).toMatch(/deleted since the backup was made: MERLIN/); expect(said).toMatch(open); expect(all(B)).toEqual([])
   await finish(A); await del(A); f = await whole([y]); await grade(his(A), 'marg'); said = (await skipAll(f, true)).at(-1)!; expect(has(A), 'as it is here').toBe('marg'); expect(said).toMatch(open)
+  await off(A); expect(all(A), 'the premise').toEqual([]); said = (await skipAll(f, true)).at(-1)!; expect(has(A), 'back, with the mark of the file').toBe('dco'); expect(said).toMatch(open)
 })
 /* a guard only old stored data can reach: a course here whose students still stand under names takes nothing of a file */
 it('W05 a course here not converted yet: the file\'s students are refused and said, and what is stored of the course is as it was', async () => {

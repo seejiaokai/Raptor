@@ -2797,8 +2797,8 @@ async function saveDates(s) { await sSet(kDates(course, s), JSON.stringify(dates
 export let dlg = null; export let dlgSerial = 0;
 let _dlgRes = null;
 /* `list` + `filter` (9 Sep 26): a searchable list of { key, label, sub }
-   drawn ABOVE the text box; a click on an entry resolves { pick: key }, OK
-   still resolves the typed text. Without a list the dialog is the old prompt
+   drawn IN PLACE OF the text box and OK (D4901); a click on an entry resolves
+   { pick: key }. Without a list the dialog is the old prompt
    to the byte — the extra fields are null/false/'' and DlgModal draws nothing
    for them. */
 /* ONE QUESTION AT A TIME, IN ORDER ([TRK-DLG-LEFTOVERS], 28 Sep 26). A question asked
@@ -8089,9 +8089,10 @@ async function bringFileIn(parsed, norm, ended, ticket) {
   const what = [done.length ? 'brought in ' + done.join(', ') : null, people ? 'students & marks restored' : null, flexIn === 'restored' ? 'flex settings restored' : null].filter(Boolean).join(' · ');
   if (what) setSaveStatus(what, 'ok');
   const skip = (leftOut.length ? '\n\nNot brought in, deleted since the backup was made: ' + leftOut.join(', ') + '.' : '')
-    /* with the students in, a skipped chart is not left as it is: whoever the file lists on it has the file's marks there now */
+    /* with the students in, a skipped chart is not left as it is. "May": a deleted man is left out, a deleted finisher on the chart keeps
+       the marks here, one off it comes back with the file's (D4591), and one added here since keeps his own */
     + (skipped.length ? (people
-      ? '\n\nSkipped: ' + skipped.join(', ') + (skipped.length === 1 ? '. The chart itself is unchanged, but any student the file lists on it' : '. The charts themselves are unchanged, but any student the file lists on one of them') + ' now has the file’s marks there, unless the student has been deleted.'
+      ? '\n\nSkipped: ' + skipped.join(', ') + (skipped.length === 1 ? '. The chart itself is unchanged, but students the file lists on it' : '. The charts themselves are unchanged, but students the file lists on them') + ' may now have the file’s marks.'
       : '\n\nSkipped, left as they are here: ' + skipped.join(', ') + '.') : '')
     /* Restore and Reorder by their words alone, as the course delete's question (D1860) */
     + (keptDeleted.length ? '\n\nDeleted, as in the backup: ' + keptDeleted.join(', ') + ' (Restore in Reorder brings ' + (keptDeleted.length === 1 ? 'it' : 'them') + ' back).' : '')

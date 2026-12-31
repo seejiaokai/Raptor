@@ -603,7 +603,7 @@ svg.perf .edgehit{pointer-events:none}
 .crewnow{align-self:center;padding:0 26px 0 14px;font-size:12.5px;white-space:nowrap;color:var(--muted);pointer-events:none}
 /* The + Add dialog's roster picker: search box, then a scrolling list of
    plain rows (the base button recipe is reset — these are list entries, not
-   buttons), then the free-text box the dialog always had. */
+   buttons). It has no box to type a name in and no OK (D4900, D4901). */
 .dlg-findbox{display:flex;width:100%;box-sizing:border-box;margin-bottom:8px}
 #dlgFilter{width:100%;flex:1 1 auto;padding:0;border:0;background:transparent;min-width:0}
 #dlgFilter:focus,#saSearch:focus{outline:none}

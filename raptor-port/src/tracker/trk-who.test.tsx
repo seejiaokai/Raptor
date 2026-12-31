@@ -293,6 +293,12 @@ it('Z43 an event\'s bubble, a failure\'s and Remove\'s question left open: his n
   }
   el.remove()
 })
+it('Z45 a callsign with markup in it is plain text wherever his name is drawn as a string: an event\'s bubble and a failure\'s, here and archived', async () => {
+  const el = document.createElement('i'); document.body.appendChild(el); await course(); await pick(A); const a = his(A), e0 = ev(); await C.storeRecordForTests(`v3:${C.course}:${C.curSylId()}:m:${a}`, JSON.stringify({ [e0]: { g: 'dco', f: 1 } })); await go(C.curSylId()); C.setActive(a)
+  await callsign({ [A]: '<img id="zzpwn">' })
+  for (const gone of [false, true]) { if (gone) await archive(A); for (const show of [() => C.showEventBubble(e0, el, true), () => C.showFailBubble(a, e0, 0, el, true)]) { show(); const b = document.getElementById('detailBubble')!; expect(b.textContent!.toUpperCase(), 'the premise: he is named in it').toContain('ZZPWN'); expect(document.querySelector('#detailBubble img')).toBe(null); C.hideDetailBubble() } }
+  el.remove()
+})
 it('Z44 the hover on his puck says archived or deleted, and on a man still here says neither (D4960\'s fourth reading)', async () => {
   await course(); for (const p of [A, B, M]) await pick(p); for (const p of [A, B]) await C.storeRecordForTests(`v3:${C.course}:${C.curSylId()}:m:${his(p)}`, JSON.stringify(Object.fromEntries(C.SYL.map((e: any) => [e.id, { g: 'dco', f: 0 }])))); await go(C.curSylId()); await archive(A); await del(B)
   const d = document.createElement('div'); d.innerHTML = renderToStaticMarkup(createElement(SidePanel as any)); const t = [...d.querySelectorAll('.chips .puck')].map(x => x.getAttribute('title') || '')

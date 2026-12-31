@@ -12053,8 +12053,8 @@ screen:
   "+ Add" lists the roster, otherwise into the text box with its default
   selected. It stands down when the cursor is ALREADY in one of the box's
   typing fields (an input or a textarea inside `#dlgModal`), because on a busy
-  machine the beat lands late — after someone has clicked into "Or type a
-  callsign" and started typing — and moving it then sent the rest of the name
+  machine the beat lands late — after someone has clicked into the text box
+  (+ Add's "Or type a callsign" then, gone since D4901) and started typing — and moving it then sent the rest of the name
   into the search (OK added nobody, or a cut-off name) or selected what was
   typed (the next key wiped it). From anywhere else — the button that opened
   it, a button inside the box, nowhere — it moves the cursor as before. Holds
