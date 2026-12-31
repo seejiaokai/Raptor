@@ -22,6 +22,8 @@
      { type: selector, text }       type into it
      { pick: selector, option }     choose from a list (a number is the option's place, 0 the first)
      rest: 'YYYY-MM-DD'             after it, wait until the Leave War's grid stands still at that date
+     stood: true                    after it, wait the split second a list just opened asks before one of its lines decides
+                                    (Approvals: D4796, D4036 — a person takes longer to find the line than the check does)
      only: 'desk' | 'phone'         a step only that size has
    A drag or a swipe is not a step: gestures are walked by hand.
    A selector names the first VISIBLE match, as several controls are drawn twice (a desktop copy and a phone copy).
@@ -422,7 +424,7 @@ export const ROUTES = [
   {
     id: 'approve-leave', area: 'leave', task: 'Approve leave that is waiting', who: 'admin', start: 'leavewar',
     steps: [
-      { tap: T('lw-tab-approvals'), say: 'Press **Approvals**' },
+      { tap: T('lw-tab-approvals'), stood: true, say: 'Press **Approvals**' },
       { tap: `${T('appr-line-wolf')} ${T('appr-approve')}`, say: 'Press **Approve** on the person\'s line (here Static\'s)' },
     ],
     shows: {
@@ -434,7 +436,7 @@ export const ROUTES = [
   {
     id: 'refuse-leave', area: 'leave', task: 'Refuse leave that is waiting', who: 'admin', start: 'leavewar',
     steps: [
-      { tap: T('lw-tab-approvals'), say: 'Press **Approvals**' },
+      { tap: T('lw-tab-approvals'), stood: true, say: 'Press **Approvals**' },
       { tap: `${T('appr-line-slipway')} ${T('appr-refuse')}`, say: 'Press **Refuse** on the person\'s line (here Drifter\'s)' },
     ],
     shows: {

@@ -112,9 +112,12 @@ async function foldManning(P) {
 function doors(p, phone) {
   const item = id => p.getByTestId(id).filter({ visible: true })
   const press = async id => { const e = typeof id === 'string' ? item(id) : id; await (phone ? e.tap() : e.click()) }
+  /* a line of Approvals decides only once it has stood where it stands for its split second (D4036, D4796; leavewar/ui/apprmotion.ts), and one a script has just
+     scrolled into view has not: scrolled first, then 0.7 s, then pressed */
+  const decide = async e => { await e.scrollIntoViewIfNeeded(); await sleep(700); await press(e) }
   const sheet = p.locator('.bidsheet:visible')
   const d = {
-    item, press, sheet,
+    item, press, decide, sheet,
     async sign(admin = false) {
       await p.goto(p.__origin + '/')
       await p.locator('#luser').waitFor()
@@ -160,7 +163,7 @@ function doors(p, phone) {
       const line = item('appr-line-bane').filter({ has: item('appr-dates').filter({ hasText: dates }) })
       const n = await line.count()
       if (n !== 1) return `Approvals listed ${n} lines of Ranger's for ${dates} (the drawing refused exactly one)`
-      await press(line.getByTestId('appr-refuse'))
+      await decide(line.getByTestId('appr-refuse'))
       await sleep(400)
       await press('lw-tab-grid')
       await d.grid()
@@ -226,7 +229,7 @@ async function pair(page, origin, phone) {
   await d.press('bid-LL'); await d.sheet.waitFor({ state: 'hidden' })
   await d.sign(true); await d.press('lw-tab-approvals')
   const row = d.item('appr-line-bane').filter({ hasText: /10 Feb/ }); await row.waitFor()
-  await d.press(row.getByTestId('appr-refuse'))
+  await d.decide(row.getByTestId('appr-refuse'))
   await d.press('lw-tab-grid'); await d.grid()
   await d.press('cell-bane-' + TUE); await d.item('bid-placed').waitFor(); await sleep(200)
   await d.cancel()
@@ -307,7 +310,7 @@ export default {
       await d.press('lw-tab-approvals'); await d.item('approvals-page').waitFor()
       const adjacent = d.item('appr-line-bane').filter({ hasText: /12.*13 Feb/ })
       if (await adjacent.count() !== 1) return 'Approvals did not list Ranger\'s demo 12–13 Feb bid, which the drawing approved first'
-      await d.press(adjacent.getByTestId('appr-approve')); await sleep(500)
+      await d.decide(adjacent.getByTestId('appr-approve')); await sleep(500)
       await d.press('lw-tab-grid')
       const why = await d.bidAndRefuse({ first: MON, range: true, dates: /9.*11 Feb/ }); if (why) return why
       await d.sign(); await d.grid(); await d.open()

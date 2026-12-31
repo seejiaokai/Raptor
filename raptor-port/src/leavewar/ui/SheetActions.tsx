@@ -46,9 +46,12 @@ export function MoveChip({ testid, onClick, title = 'Pick this up and put it on 
   )
 }
 
-export function DeleteChip({ testid, onClick, armed = false, held = false }: {
+export function DeleteChip({ testid, onClick, early, armed = false, held = false }: {
   testid: string
-  onClick: () => void
+  /* (the press handed over: the drag window asks when he made it) */
+  onClick: (e: MouseEvent<HTMLButtonElement>) => void
+  /** was this key pressed too soon after the question? Asked as it goes down: Space presses the button only at its lift */
+  early?: (e: Event) => boolean
   /** the second tap of a Delete that asks first (a block, an award it names) */
   armed?: boolean
   /** A blocked Delete keeps the question's height while the button goes back to plain Delete. */
@@ -60,7 +63,7 @@ export function DeleteChip({ testid, onClick, armed = false, held = false }: {
        the button"): "Delete —" over "sure?", the button growing a little taller, never wider, so the row beside it never
        moves and an iPhone's wider letters still fit (drawn: lw-m3n-draw.mjs d5, option C) */
     <button className={`dchip del${armed ? ' armed' : held ? ' held' : ''}`} data-testid={testid} onClick={onClick}
-      onKeyDown={e => { if (e.repeat && e.key === 'Enter') e.preventDefault() }}>
+      onKeyDown={e => { if ((e.key === 'Enter' || e.key === ' ') && (e.repeat || early?.(e.nativeEvent))) e.preventDefault() }}>
       {armed ? question : held ? <><span className="del-ghost" aria-hidden="true">{question}</span><span>Delete</span></> : 'Delete'}
     </button>
   )

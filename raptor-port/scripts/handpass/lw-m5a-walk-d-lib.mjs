@@ -104,7 +104,8 @@ export const notes = page => page.evaluate(() => [...document.querySelectorAll('
 export async function apprLinesFull(w) { return L.apprLines(w.page) }
 export const lineLoc = (page, dates) => page.locator('.appr-line', { has: page.locator('.appr-dlink', { hasText: dates }) }).first()
 export async function pressLoc(w, loc, quickName = null) {
-  await loc.scrollIntoViewIfNeeded()
+  /* a line of Approvals a script has just scrolled into view decides nothing till it has stood there for its split second (D4036; leavewar/ui/apprmotion.ts) */
+  await loc.scrollIntoViewIfNeeded(); await w.page.waitForTimeout(700)
   const b = await loc.boundingBox()
   if (!b) throw new Error('no box')
   await L.finger(w, b.x + b.width / 2, b.y + b.height / 2, quickName)

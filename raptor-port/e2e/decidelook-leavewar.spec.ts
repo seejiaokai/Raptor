@@ -139,9 +139,12 @@ test('1536 wide: Approvals pending buttons stay 100 wide and inside the edge as 
   for (const d of ['2026-02-10', '2026-02-12', '2026-02-16']) await place(page, d, 'LL')
   await page.getByTestId('lw-tab-approvals').click()
   await expect(page.getByTestId('approvals-page')).toBeVisible()
+  await page.waitForTimeout(700)   /* (Approvals just opened: its lines decide once they have stood their split second, D4796, D4036; leavewar/ui/apprmotion.ts) */
   const lines = page.locator(`${T('approvals-page')} ${T(`appr-line-${P}`)}`)
   const one = lines.filter({ hasText: /10 Feb/ }), two = lines.filter({ hasText: /12 Feb/ })
   await expect(one).toHaveCount(1); await expect(two).toHaveCount(1)
+  /* (brought into view by the test's own scroll, which is the page's and not his: the lines it carried decide once they have stood, D4036; apprmotion.ts) */
+  await one.scrollIntoViewIfNeeded(); await page.waitForTimeout(700)
   const widths = async (why: string) => {
     for (const b of await page.locator(`${T('approvals-page')} .appr-ok, ${T('approvals-page')} .appr-no`).all()) {
       expect(Math.round((await look(b)).width), why).toBe(100)
@@ -171,6 +174,7 @@ test('390 wide: Approvals on a phone — no tick or cross, a half-day date on on
   await page.setViewportSize({ width: 390, height: 844 })
   await page.getByTestId('lw-tab-approvals').click()
   await expect(page.getByTestId('approvals-page')).toBeVisible()
+  await page.waitForTimeout(700)   /* (Approvals just opened: its lines decide once they have stood their split second, D4796, D4036; leavewar/ui/apprmotion.ts) */
   const half = page.locator(`${T('approvals-page')} [data-testid^="appr-line-"]`).filter({ has: page.locator(T('appr-dates'), { hasText: / (AM|PM)/ }) }).first()
   await expect(half, 'the demo holds a half-day request').toHaveCount(1)
   await half.scrollIntoViewIfNeeded()

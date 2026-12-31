@@ -185,7 +185,7 @@ describe('D4240 Selected days at Logout', () => {
         expect(trackerAsk).not.toHaveBeenCalled()
         expect(queue.status).toBe('unsaved')
         expect(sent).not.toHaveBeenCalled()
-        clock.mockReturnValue(600)
+        clock.mockReturnValue(5000)
         await logout()
         if (other) await press(tid('discard-go'))
         if (route === 'away') {
@@ -248,7 +248,7 @@ describe('D4240 Selected days at Logout', () => {
       expect(SESSION, 'still signed in').not.toBeNull()
       expect([report(), remark(), reloads]).toEqual([['The week will not open', picked], 'Old', 0])
       expect(tid('sel-remarks')).toHaveProperty('value', 'Private')
-      clock.mockReturnValue(600)
+      clock.mockReturnValue(5000)
       await barLogout()
       await press(tid('discard-go'))
       await vi.waitFor(() => expect(SESSION).toBeNull())

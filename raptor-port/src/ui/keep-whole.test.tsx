@@ -4,7 +4,7 @@
    they were, ordinary spaces and all, so a copy or a search finds "24 Jul". What a browser does with the span: the stylesheet, below. */
 import { readFileSync } from 'node:fs'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { app, doing, guardTeardown, settle } from '../test-support/msq-guard-testkit'
 import { signInAs, useMsqWorld } from '../test-support/msq-world'
 import { notify, writeInputs } from '../state/store'
@@ -94,6 +94,7 @@ describe('where the lines are drawn', () => {
   it('Approvals’ red words, a leave holding the bid’s time', () => {
     pair('pending')
     render(<ApprovalsPage shown />)
+    vi.setSystemTime(Date.now() + 2000)   // (the page just opened: its lines have stood their split second before the first press, D4796 as read; leavewar/ui/apprstood.test.tsx)
     fireEvent.click(within(el(`appr-line-${R}`)).getByTestId('appr-approve'))
     expect(el('appr-why').textContent).toBe('LL (AM) holds 24 Jul, so the bid can’t be approved')
     expect(whole(el('appr-why'))).toEqual(['LL (AM)', '24 Jul'])
