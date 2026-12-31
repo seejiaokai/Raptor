@@ -63,7 +63,10 @@ eventmark.ts (all in leavewar/ui), raptor-port/src/ui/kbscroll.ts if part 1 need
   today's "pinned to the top" and "ready to type at a tap": both change by those rulings.
 
 ## Other chats
-Pull request 1111 (chat 666) changes `Sheet.tsx` (one block, for a window just opened) and `Matrix.tsx`. Told on 31 Dec 26 what this job changes and leaves; its answer is awaited.
+Pull request 1111 (chat 666) changes `Sheet.tsx` (one block, for a window just opened) and `Matrix.tsx`. Its answer, 31 Dec 26: nothing here is in its way. It does not touch
+`useKeyboardInset`, `useSheetDrag`, the event window's files, or where `Matrix.tsx` opens it; about 700 other lines of `Matrix.tsx` move, so take line numbers with it in. Two things to know:
+a window whose test name or label changes while it is up counts as just opened and ignores a finger for half a second (D4790); a browser test waits about 0.65 s after a window opens before a
+finger's press. Its `doubletap*.test.tsx` files stay whole.
 
 ## Open points
 1. **On a computer, the window over the day picked** (his question of 31 Dec 26): being drawn: the window opens beside the days picked, on the side with more room, the grid not moving. It joins this build once he approves it.
