@@ -34,10 +34,11 @@ async function world(noPlace: boolean) {
   const held = await chart('HELD'); await addNth(0); await addNth(0); expect(C.roster.length).toBe(2)
   const id = C.SYL[0].id, who = C.active; await act(async () => { C.openPop(id, { clientX: 1, clientY: 1 }); await C.popGrade('dco') }); await settle()
   const good = copy(F.buildFile({ savedAt: '2026-12-31T00:00:00Z', charts: await C.collectCharts([held]), students: await C.collectStudents() }))
+  const whole = copy(F.buildFile({ savedAt: '2026-12-31T00:00:00Z', charts: await C.collectCharts(undefined, { deleted: true }), students: await C.collectStudents() }))
   await trkDo(() => C.toggleArrange()); await act(async () => { await addEvent(C, 'ONLY-HERE') }); await act(async () => { await C.saveChangesClick() }); await settle(); if (C.arrangeMode) await trkDo(() => C.toggleArrange())
   if (noPlace) { const l = JSON.parse(await C.storedRecordForTests(layKey(other))), k = Object.keys(l).find(x => !x.startsWith('__'))!; delete l[k]; await act(async () => { await C.storeRecordForTests(layKey(other), JSON.stringify(l)) }); await settle() }
   cannot(); await again(); if (C.curSylId() !== held) await go(held); expect(C.SYL, 'the premise: held').toEqual([]); expect(C.roster).toEqual([])
-  return { other, held, good, n, who, id }
+  return { other, held, good, whole, n, who, id }
 }
 it.each([['every ball has its place', false], ['one ball has no stored place', true]])('N1 another chart picked from a held sheet, %s: that chart whole, its students on it, and one added there leaves the others on the stored list', async (_n, noPlace) => {
   const { other, n } = await world(noPlace), before = await listOf(other); expect(before.length).toBe(2)
@@ -58,6 +59,14 @@ it('N4 the sheet still held after it (its chart skipped), the students said yes 
 }, 60_000)
 it('N5 the chart is in and the student save is then refused: nothing of the students written, and what was and was not brought in is said', async () => {
   const { good, held, who, id } = await world(false), key = `v3:${C.course}:${held}:m:${who}`; good.students.byCourse[C.course].bySyllabus[held].marks[who][id].g = 'dpco'; const g = await bring(good, m => { if (/also contains students/.test(m)) setTrkUnitProbe(() => 'u149'); return true }); const kept = await C.storedRecordForTests(key); bootTrkProbe(); expect(g, 'the premise: refused').toContain(C.NOT_SAVED); expect(g.filter(m => m === 'The students could not be brought in.')).toHaveLength(1); expect(JSON.parse(kept)[id].g).toBe('dco'); expect(g.at(-1)).not.toMatch(/students & marks restored/i); expect(g.some(m => /Brought in HELD/i.test(m)), 'that the chart is in, is said').toBe(true); expect((await listOf(held)).length).toBe(2)
+}, 60_000)
+/* each of Import's own saves goes in while the chart on screen is held: the order, a chart the file names as deleted, the flex settings, the students */
+it('N6 a whole backup on a held sheet, every chart skipped, its order turned round, one built-in put away and other flex settings: all in, and no box says a change could not be saved', async () => {
+  const { whole, held, other, who, id } = await world(false), c = whole.charts, away = c.order.find((x: string) => x !== held && x !== other)
+  c.order = c.order.filter((x: string) => x !== away).reverse(); delete c.syllabi[away]; c.deleted = [away]; c.flex = { ...c.flex, on: !c.flex.on }; whole.students.byCourse[C.course].bySyllabus[held].marks[who][id].g = 'dpco'
+  const g = await bring(whole, m => !/already exists/.test(m)); expect(g).not.toContain(C.NOT_SAVED); expect(g.at(-1)).toMatch(/students & marks restored/i); expect(g.at(-1)).toMatch(/flex settings restored/i)
+  expect(C.flexSetting().on).toBe(c.flex.on); expect(C.orderedSylIds()).not.toContain(away); expect(C.orderedSylIds().filter((x: string) => c.order.includes(x))).toEqual(c.order)
+  expect(JSON.parse(await C.storedRecordForTests(`v3:${C.course}:${held}:m:${who}`))[id]?.g).toBe('dpco')
 }, 60_000)
 /* the design's condition 4 (31 Dec 26): only a course that never held a record may keep the file's numbers */
 it('an unused course keeps the incoming numbers. Emptying it does not make it unused again', async()=>{

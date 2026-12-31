@@ -199,6 +199,11 @@ it('the charts record comes back short of one chart for one reading, then anothe
   expect(C.SYL, 'held').toEqual([]); const third = () => job(() => C.dupSyl(), m => (/name/i.test(m) ? 'THIRD' : true)); await third(); expect(await defs()).toEqual(expect.arrayContaining([y1, y2]))
   await go(y2); const n = (await defs()).length; await third(); expect(await defs()).toEqual(expect.arrayContaining([y1, y2])); expect((await defs()).length, 'read whole, it is copied').toBe(n + 1)
 }, 60_000)
+it('the list of courses comes back short of one while an import is read back, then another course is made: the first is still there', async () => {
+  const one = await course('ZZ ONE'); await adds(MEN[0]!, 'one'); const two = await course('ZZ TWO'); await adds(MEN[1]!, 'two'); const f = await file(), ids = async () => JSON.parse((await C.storedRecordForTests('v3:courses'))!).map((x: any) => x.id)
+  await bring(f, m => { if (/also contains students/.test(m)) storage.get = async (q: string) => { const r: any = await get0.call(storage, q); return q === 'v3:courses' && r ? { ...r, value: JSON.stringify(JSON.parse(r.value).filter((x: any) => x.id !== one)) } : r }; return true }); storage.get = get0
+  await job(() => C.addCourse(), m => (/name/i.test(m) ? 'ZZ THREE' : true)); expect(await ids()).toEqual(expect.arrayContaining([one, two]))
+}, 60_000)
 it('a pace that comes back short for one reading, then the pace changed: his course start and end date stay', async () => {
   await course('ZZ ONE'); const [a, b] = await two(); await go(a); await adds(MEN[0]!, 'a'); const id = C.roster[0].id; await C.setTarget(id, '2027-05-05'); await C.setCourseStart(id, '2026-01-01'); await go(b)
   const real = Object.keys(rows()).find(x => x.includes(':pace') && x.includes(id))!; 

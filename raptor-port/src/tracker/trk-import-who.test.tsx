@@ -224,3 +224,9 @@ it('W02 Remove\'s question: his marks and dates on this syllabus go, his pace an
   expect(await C.storedRecordForTests(paceKey), 'on the other chart still: kept').toBeTruthy()
   await go(y); await off(A); expect(await C.storedRecordForTests(paceKey), 'off the last one: gone').toBeFalsy()
 })
+/* A DELETED MAN LEFT OUT OF AN IMPORT leaves nothing behind (the third read's Opus, 1 Jan 27: with his marks, dates and pace stored
+   under a number nobody holds, every test stayed green) */
+it('W03 a backup made before a man was deleted: he is left out, and so is every record of his', async () => {
+  await course(); for (const p of [A, B]) await pick(p); await grade(his(A), 'dco'); await C.setEpw(his(A), '3'); await settle(); const f = await file(); await del(A); expect(all(A), 'the premise: he left').toEqual([])
+  const was = Object.keys(rows()); expect((await bring(f)).join('|')).toMatch(OK); expect(Object.keys(rows()).filter(k => !was.includes(k))).toEqual([])
+})
