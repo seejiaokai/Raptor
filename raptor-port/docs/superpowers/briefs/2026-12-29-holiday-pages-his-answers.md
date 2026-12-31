@@ -40,3 +40,17 @@ Recorded as D4744 to D4747. Fable's opinion whole: `D:/raptor-work/639/mock/fabl
 > It happens only when the form is dragged low and a message shows, mostly while a holiday waits. A would also cover an upright phone with the form dragged low. Everywhere else the form stays as it is.
 
 Told beside it: the "2 more" mark comes later. Recorded as D4748.
+
+# His words on the event window dragged down (chat 678)
+
+**His exact words, 31 Dec 26, about 09:40, to chat 678:** "So u are saying to always show the save button? Seems like on the phone u wont be able to see the calendar."
+With it a picture of the page's Question 1, choice A, the phone.
+
+**His exact words, 31 Dec 26, about 09:43, to chat 678:** "1B actually this is the behaviour of the window currently on a phone. I'll send u another photo of my ideal setup"
+With it two pictures from his iPhone, the pull request's preview: the grid at December; then an empty cell of Event 1, 18 Dec 26, tapped. The keyboard is
+up, the window stands at the top with Save in sight, and the grid's dates and event rows are out of sight.
+
+The question was: when you drag the event window down, what should it do? 1 A: shorten it so Save stays in sight, the calendar a swipe away. 1 B
+(recommended by then): leave it as it is, Save below the screen until the window is dragged back up. The page: https://claude.ai/artifact/WHhJefxTd9KqvhzAMxJuF6.
+
+**Not recorded as a ruling yet:** his ideal setup is still to come, and it may change 1 B.
