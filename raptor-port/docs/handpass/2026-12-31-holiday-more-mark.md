@@ -129,3 +129,29 @@ last 14 px its words stand whole while the mark, which went only as the scroll s
 Its guard rail, not taken: the form stopped about 55 px higher than other windows. It would change what he approved (the drawing's last picture) and the cure does not need it.
 **A changed test (D4503):** `holStops` expected the mark at every stop short of the scroll's end; at the lowest strip alone it now expects none once the button's words are whole in sight, and never the two together. The
 agent's reading of D4832's "it goes at the end", told to him with its picture.
+
+## 12. The read and the re-walk of the redesign (chat 701, 31 Dec 26)
+**The re-walk:** one fresh Opus on his PC, 13:45 to 14:46, on `38cdf7b363`; its order `D:/raptor-work/694/walk/n.md`, cleared at its second check; its report, 2,382 pictures, log and scripts `D:/raptor-work/694/walk/out/`.
+**7 of 7 scenarios, no fault in the cures**, phone and desktop, 320, 360 and 402 wide, nine heights, a computer really started at 125%. The host opened the 68 deciding pictures (`D:/raptor-work/701/host/c1.png` to `c4.png`).
+| What the walk found | The host | Disposition |
+|---|---|---|
+| A holiday saved in another year than the list shows, without a word | known | [EVENT-WINDOW-LEADS] (17) |
+| 320 wide, at the lowest, the messages at their end, the phone turned and turned back: the strip holds no words, only "↓ 1 more", until he swipes | seen in its pictures, twice of two; §6's state between two lines, met by a turn | [EVENT-WINDOW-LEADS] (38); told to him |
+| A row of hidden letters one pixel high | at a pretended 125% alone, as in §6 | not the app |
+
+**The read:** one fresh Astra, blind, on the same commit: the order `../superpowers/briefs/2026-12-31-holiday-more-mark-coderead-2-brief.md`, the report `D:/raptor-work/701/read/astra-report.md`.
+| # | The find | Pressed by the host (`D:/raptor-work/701/host/`) | Disposition |
+|---|---|---|---|
+| 1 | **NEW, the keys alone.** A leave period made from the amber button by the keys: its new words take the messages to their first line, and the closing window gives the keys back to the button, now out of sight; Enter opens that window again unseen | yes | the first cure failed: §13 |
+| 2 | A button of two lines shown in part at strips of 45 to 51 px, its letters larger than ours | with the app's own letters no: 15 heights in the phone's engine at 320 wide, none; with a line of 16 px, at one height | nobody can meet it: a phone keeps the app's letters (`text-size-adjust`), and two lines need a phone's width |
+| 3 | Letters that change size while the form stands | no way to press it | none |
+| 4 | Two checks in the tests could pass without the button's words, or with one line of two | read | made stricter |
+| 5 | The test of larger letters never enlarged the green message (a class that is not there) | read | cured, its premise asserted; it passes |
+| S | A browser that knows no `overflow: clip`: the keys reaching a two-line button scroll its box by the 7 px cut | yes, `hidden` forced | left: an iPhone before iOS 16 with a keyboard |
+| S | His place lost as the form is dragged; a press on the button's last pixel | no: his place is kept as far as there is room; the last pixel is the button's | none |
+
+## 13. The keys on a button out of sight: the first cure failed too (chat 701)
+Number 11 of [FAILED-FIX-TRIAL]. The first cure (commit `1005b87aea`) sent the keys to Save where the button is out of sight, one frame after the button took them. Its own fresh, blind Astra
+(`../superpowers/briefs/2026-12-31-holiday-more-mark-coderead-3-brief.md`, `D:/raptor-work/701/read/astra3-report.md`) named that frame, and the host pressed it: a second Enter 0, 10 and 40 ms behind the first, and 120 on a computer slowed six times, still opened the
+window (`fast-*.txt`). Its other finds: a wait ended by a refusal leaves the keys on nothing (older, on `main` too; pressed; goes with the redesign); a Leave War window that opens leaves the keys behind it (older, every such window:
+[EVENT-WINDOW-LEADS] (39)); a stop the test skipped (cured). **A fresh Fable redesigns it:** `../superpowers/briefs/2026-12-31-holiday-keys-redesign-order.md`. The nearby cases, each seen to fail first: `e2e/leavewar.spec.ts`, the tests whose names hold "the keys".

@@ -5149,7 +5149,7 @@ const holStops = (room: Locator, sweep = true) => room.evaluate(async (e, sweep)
   let stops = 0
   /* every 3 px, and the last stop of all before the end */
   const tos: number[] = []; for (let to = sweep ? 0 : e.scrollTop; to < end - 1; to += sweep ? 3 : 9999) tos.push(to)
-  if (sweep && end > 4 && tos.at(-1)! < end - 2) tos.push(end - 2)
+  if (sweep && end > 2 && tos.at(-1)! < end - 2) tos.push(end - 2)
   const letters = (n: Element) => { const g = document.createRange(); g.selectNodeContents(n); return [...g.getClientRects()].filter(b => b.width > 4) }
   for (const to of tos) {
     stops++; e.scrollTop = to; await drawn()
@@ -5326,6 +5326,50 @@ test('the Holidays form dragged low, the keys: they stay on the button that make
   /* dragged up, where every message is in sight, they stay */
   await drag(70); await tid('hol-wait-period').focus(); expect(await make('July', '2028-07-01', '2028-07-31')).toBe('created'); await expect(tid('hol-wait-period')).toHaveText('Add a leave period for 1 Aug – 31 Dec…'); await page.waitForTimeout(100)
   expect.soft(await keys(), 'all in sight').toEqual(['hol-wait-period', true])
+})
+/* the read of that cure, 31 Dec 26: for one frame the keys were on the button out of sight all the same, and a quick second Enter opened the window again (pressed: 40 ms behind, and 120 on a slow
+   computer). No frame is let through here: where the keys are at once is where the next press goes */
+test('the Holidays form dragged low, the keys: at once in sight as the New period window closes, before anything is drawn', async ({ page }) => {
+  const { tid, press, drag } = await lowHolidayForm(page)
+  expect(await page.evaluate(() => (window as any).lwCreateWar('Quarter', '2028-01-01', '2028-03-31'))).toBe('created')
+  for (let i = 0; i < 12 && !(await tid('holcal-day-2028-08-09').count()); i++) await press(tid('holcal-next'))
+  await press(tid('holcal-day-2028-08-09')); await press(tid('hol-save')); await drag(560); await press(tid('hol-save'))
+  await tid('hol-wait-period').focus(); await page.keyboard.press('Enter'); await expect(tid('war-sheet')).toHaveCount(1)
+  for (const d of ['2028-04-01', '2028-05-31']) { for (let i = 0; i < 12 && !(await tid('war-day-' + d).count()); i++) await press(tid('war-next')); await press(tid('war-day-' + d)) }
+  await tid('war-name').fill('Spring')
+  const at = await page.evaluate(async () => {
+    const q = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`), real = window.requestAnimationFrame, held: FrameRequestCallback[] = []
+    window.requestAnimationFrame = f => { held.push(f); return 0 }
+    q('war-create')!.focus(); q('war-create')!.click()
+    for (let i = 0; i < 40 && q('war-sheet'); i++) await new Promise(r => setTimeout(r, 5))
+    await new Promise(r => setTimeout(r, 30))
+    const on = (document.activeElement as HTMLElement).dataset.testid, sheet = !!q('war-sheet')
+    window.requestAnimationFrame = real; for (const f of held) real(f)
+    return { on, sheet }
+  })
+  expect(at).toEqual({ on: 'hol-save', sheet: false })
+  await page.waitForTimeout(150); expect(await page.evaluate(() => (document.activeElement as HTMLElement).dataset.testid), 'and after').toBe('hol-save')
+})
+/* the same read, older than the mark: the wait ended by a refusal takes its button away, and the keys were on nothing */
+test('the Holidays form, the keys: a wait that ends in a refusal leaves them on Save, from its own button and from the New period window', async ({ page }) => {
+  test.slow()
+  const { tid, press, drag } = await lowHolidayForm(page)
+  const keys = () => page.evaluate(() => { const a = document.activeElement as HTMLElement, b = a.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return [a.dataset.testid ?? a.tagName, !!t && a.contains(t)] })
+  const to = async (d: string) => { for (let i = 0; i < 40 && !(await tid('holcal-day-' + d).count()); i++) await press(tid('holcal-next')); await press(tid('holcal-day-' + d)) }
+  /* a period of a part of the year, made in the window, that ends inside his dates */
+  expect(await page.evaluate(() => (window as any).lwCreateWar('Quarter', '2028-01-01', '2028-03-31'))).toBe('created')
+  await to('2028-08-07'); await to('2028-08-11'); await press(tid('hol-save')); await drag(560); await press(tid('hol-save'))
+  await tid('hol-wait-period').focus(); await page.keyboard.press('Enter'); await expect(tid('war-sheet')).toHaveCount(1)
+  for (const d of ['2028-04-01', '2028-08-09']) { for (let i = 0; i < 12 && !(await tid('war-day-' + d).count()); i++) await press(tid('war-next')); await press(tid('war-day-' + d)) }
+  await tid('war-name').fill('Cut'); await tid('war-create').focus(); await page.keyboard.press('Enter'); await expect(tid('war-sheet')).toHaveCount(0); await expect(tid('hol-waiting')).toHaveCount(0)
+  await page.waitForTimeout(100); expect.soft(await keys(), 'the window made a period that ends inside his dates').toEqual(['hol-save', true])
+  /* the whole year made, over dates that run into the next: high and low */
+  await drag(70)
+  for (const [y, a, b] of [[70, '2029-12-31', '2030-01-02'], [560, '2031-12-31', '2032-01-02']] as const) {
+    await drag(70); await to(a); await to(b); await press(tid('hol-save')); await expect(tid('hol-wait-create')).toHaveCount(1); await drag(y); await press(tid('hol-save'))
+    await tid('hol-wait-create').focus(); await page.keyboard.press('Enter'); await expect(tid('hol-waiting')).toHaveCount(0); await expect(tid('hol-err')).toContainText('run past')
+    await page.waitForTimeout(100); expect.soft(await keys(), `the year made, the form at ${y}`).toEqual(['hol-save', true])
+  }
 })
 /* the same read: letters larger than ours in the lowest strip. The line is shorter than the room but begins below its top, so it was judged to fit by waiting, and hidden whole; with the green line
    said too, the line looked for was the green one, first in the page though red stands first on screen */
