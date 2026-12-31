@@ -3536,3 +3536,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** The list of guides to change was made by searching for the old rule's number. Two guides that never cite it ordered the opposite in their own words ("the smallest change", "test fails? fix the code"), and a third keeps a ledger whose marks could not say where a chat stood inside the new step. The search found none of the three. The readers did, by walking four cases through the guides.
 **Suggested improvement:** Before writing, search for what the new rule forbids, in ordinary words, beside the old rule's number. Then follow one case from start to end through every guide, and at each step ask what a chat that has lost its memory would do from the written record alone.
 **Principle:** A rule's opponents seldom cite it; look for the behaviour it forbids as well as for its name.
+
+### Observation 1672: An unbuilt ruling already held the cure; three fixes were tried before anyone looked for it
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** chat 683, the Tracker's students file ([TRK-NO-TYPED-STUDENT], his D1931, now D4900)
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** finding the cause, before a redesign is ordered
+
+**Issue:** One person's record could be taken by another because a name stood in for an identity. A first fix and a redesign each closed one road and a reader found the next. The backlog held an approved, unbuilt decision that removed the states the fault comes from, named in the orders only as "a cure may not lean on it". The owner saw it within a minute of a short, plain explanation with one example.
+**Suggested improvement:** Before ordering a redesign, search the backlog and the rulings for an approved change that would make the faulty state impossible, and put building it first to the owner in five plain lines with one example.
+**Principle:** When fixes keep closing roads into a bad state, look for a decision that removes the state, and ask the person who owns the product early: the simplest cure is often a feature nobody needs.
