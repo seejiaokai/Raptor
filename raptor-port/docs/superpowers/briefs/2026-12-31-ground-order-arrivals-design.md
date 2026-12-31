@@ -1,6 +1,6 @@
 # The new design for D4882: where a line of the Ground Programme stands (chat 680, Opus, 31 Dec 26, 13:20)
 
-Written whole before anything is built. It takes the place of `redesign-report-3.md` and `mend-report-4.md`. Start: `Q/try`, head `604384faf8`. READ TWICE, REVISED TWICE: **read Revision 2, at the foot, first, then Revision 1; the later holds.** Not tried yet.
+Written whole before anything is built. It takes the place of `redesign-report-3.md` and `mend-report-4.md`. Start: `Q/try`, head `604384faf8`. READ TWICE, REVISED THREE TIMES: **read Revision 3, at the foot, first; the later holds.** Not tried yet.
 
 ## The one idea
 Every arrival has a number, and a row carries the number of the arrival that put it there.
@@ -85,3 +85,17 @@ Cured by Revision 1: F4 (with the safeguard below), F8, F9. Put right here, and 
 8. **Said once more:** a split's new piece has no number till it arrives; a posting that runs by itself has no maker; a historical (`kept`) row is seen and claims no place.
 
 **NEXT: no third read on paper.** This goes into the plan (§12, 8 (iv)), to the plan's own reader through the gate (D4171, one round each), then the build in `Q/try`, each of F1 to F7 and these eight points red first, F1, F2 and F3 before any other. If F1's half (b) cannot be had without changing how every Undo stores a day, stop and weigh that alone: it is the widest change here.
+
+---
+
+# REVISION 3 (chat 680, 31 Dec 26, 13:50), after the code itself was read through for Revision 2. It holds over all above
+
+Revision 2 answered the readers' cases by adding records (a saved day in every step, `d.off`, a rule for ids). Read against the code, three of them need nothing stored. The cases stay as they were found; only the cures are smaller. **To be tried in `Q/try` first, each case red first, and only then written into the plan and read.**
+
+1. **A line with an old number is MOVED, never taken off and put on again (F3, F6).** In the working-out, a saved row whose `arr` is not its input's `came.t`, on the day its input STARTS, is the same row (its id, its marks) given a new place and the new number, in the very way a row that comes off the Common Programme is already re-placed (`sent`). So no "one off, one on". On any other day the input covers (a scheduler accepted it there, D175) the row is left as today: no other place in the app asks the number, no week can lose its row, the official check asks nothing new. A row that is not in the saved day at all lands as today, with the id it went out with if that is free, its people in the order they went out in.
+2. **Undo (F1): the saved day is kept beside the step, in memory.** As the after-command pass takes a worked-out day up into the saved one, and the two differ, it keeps the saved day as it was, with its marks, under that command. As that command is Undone, the kept day becomes the saved day again, on one condition, tested at that moment: worked out with the inputs as they now are, it gives exactly the day the Undo put on the screen. If not, all is as today. Nothing more is stored; the step, the history, the names and the row in the store are untouched. (Undo itself lives only till sign-out.) Redo is an ordinary save.
+3. **What a load left off (F2): read from the version that is out, no `d.off`.** An input the version that is out places is not landed by itself while that version's row wears the input's present number; so a load of a version without it holds, on every plan, looked at, picked or copied. Moved away and back, it has a new number: it lands. An Accept that puts a row where none stands is always a new arrival (the row says so, and is numbered as the command ends).
+4. **The number:** one an arrival, one a command, on the Ground Programme and the Common one alike (a change from one to the other is an arrival); gone when the input leaves the programme. `came = { t, over, under }`; the names of inputs' rows carry their number, so one that left and came back is no neighbour. The places are worked out with the lines that left in the same command taken off first (F4). A load or a template empties `over` and `under` of the day's inputs, so one the version has not is placed by the times that then show (F5).
+5. **The name (F7):** where a row wears another number than at the older act, that act no longer tells why the pair stands so: whoever put the input on does.
+
+Kept from the revisions above: F8, F9, the template, the member's rights, the leak test. Withdrawn: `d.off`, the saved day in the step's own picture, the number asked wherever a row stands, "an issued row carries none".
