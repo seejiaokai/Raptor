@@ -120,6 +120,37 @@ describe('beside "Discard what you typed?"', () => {
     await at(785, 38); await at(805, 38)
     expect([s.filter.n(), s.sort.n()], 'the one beside it').toEqual([1, 1])
   })
+  /* THE VERY CONTROL HE PRESSED, MOVED A LITTLE (the plan's check, 31 Dec 26): D3286 asks no more than that it is the same one. Wherever it still lies under
+     his finger the second press is on it */
+  it.each(['mouse', 'touch', 'pen'])('what he pressed beside the card, moved a little and still under his finger (%s), is pressed by the second press and a third', async kind => {
+    const s = await page()
+    layOut(() => [[card(), 300, 200, 320, 120], [s.filter.b, 700, card() ? 20 : 34, 90, 36]])
+    await at(740, 44, kind); expect([s.answer(), s.filter.n()], 'the first only closes the card').toEqual([false, 0])
+    await at(740, 44, kind); expect(s.filter.n(), 'the second').toBe(1)
+    await at(740, 44, kind); expect(s.filter.n(), 'the third').toBe(2)
+  })
+  it('its like, come there from another row, is not what he pressed', async () => {
+    const s = await page(), his = button('Suspend')
+    layOut(() => [[card(), 300, 200, 320, 120], ...(card() ? [[his.b, 300, 400, 600, 36], [s.suspend.b, 300, 1400, 600, 36]] as Box[] : [[his.b, 300, 440, 600, 36], [s.suspend.b, 300, 400, 600, 36]] as Box[])])
+    await at(500, 418); expect(document.elementFromPoint(500, 418), 'premise: another man’s came there').toBe(s.suspend.b)
+    await at(500, 418); await at(500, 418)
+    expect([s.suspend.n(), his.n()]).toEqual([0, 0])
+  })
+  it('greyed as he pressed it, live once it moved: not the thing he saw, so not pressed', async () => {
+    const s = await page()
+    s.filter.b.disabled = true
+    layOut(() => [[card(), 300, 200, 320, 120], [s.filter.b, 700, card() ? 20 : 34, 90, 36]])
+    await at(740, 44); expect(s.answer(), 'premise').toBe(false)
+    s.filter.b.disabled = false
+    await at(740, 44); expect(s.filter.n()).toBe(0)
+  })
+  it('bare ground pressed first, a control of that same panel come there: not pressed', async () => {
+    const s = await page(), panel = document.createElement('div'); panel.dataset.made = ''; document.body.appendChild(panel)
+    const inside = button('Archive'); panel.appendChild(inside.b)
+    layOut(() => [[card(), 300, 200, 320, 120], [inside.b, 300, card() ? 1400 : 400, 600, 36], [panel, 280, 340, 700, 2000]])
+    await at(500, 418); expect(document.elementFromPoint(500, 418), 'premise: it came there').toBe(inside.b)
+    await at(500, 418); expect([s.answer(), inside.n()]).toEqual([false, 0])
+  })
   it('a control the card itself covered is not pressed as the card goes', async () => {
     const s = await page(), hid = button('Delete')
     const was = boxes; layOut(() => [...was(), [hid.b, 300, 200, 316, 100]])
@@ -152,5 +183,17 @@ describe.each([
       await at(x, y); expect(b.n(), b.b.textContent!).toBe(want)
       await later(600)
     }
+  })
+  /* his D3286, its own words: "in an input's window too, where a press on a text box closes the card and a second press puts the cursor in" */
+  it('a text box of the window pressed beside the card, the form moved a little under it: the second press is on that box', async () => {
+    await app('saber')
+    await doing(() => { INPUTS.length = 0; setPage('inputs'); setInpView('table'); file('ammo', 'Range'); file('rocky', 'Trip') })
+    await doing(() => setInpEdit(named('Trip'))); await typeIn('#inpEditRmk', 'mine')
+    const box = $('#inpEditOwnTitle') as HTMLInputElement
+    let n = 0; box.addEventListener('click', () => { n++ })
+    await raise(); expect(tid(id), 'premise: the card stands').not.toBeNull()
+    layOut(() => [[box, 300, tid(id) ? 400 : 385, 400, 36]])
+    await at(500, 410); expect([tid(id), n], 'the first only closes the card').toEqual([null, 0])
+    await at(500, 410); expect(n, 'the second').toBe(1)
   })
 })

@@ -98,8 +98,11 @@ export const eatSecondPress = (same?: (el: Element) => boolean): void =>
 /** KEEP EDITING BRINGS HIS FORM BACK INTO SIGHT (31 Dec 26, [FIRST-ADMIN-WALK-LEADS] (45)): asked by `backToHisBox` (DiscardCard.tsx), the one way every
  *  card does it, BEFORE anything moves. A press beside the card is Keep editing and presses nothing (his D3225); the page then moved under it, and
  *  the second press of a quick pair suspended or archived a man, a third deleted him. For half a second a press at that spot presses nothing that came
- *  there. What stood there, unmoved, it presses as ever, and here the thing pressed first is no exception: that press only closed the card, and "a
- *  second press on it is an ordinary press" (his D3286). An answer pressed ON the card has its own rule, a third press his own
+ *  there. What stood there, unmoved, it presses as ever. AND THE VERY CONTROL HE PRESSED BESIDE THE CARD IS HIS WHEREVER IT STILL LIES UNDER HIS FINGER,
+ *  moved a little or not, while it says the same: that press only closed the card, and "a second press on it is an ordinary press ... in an input's
+ *  window too, where ... a second press puts the cursor in" (his D3286): a form brought back by 15 pixels left the box he pressed under his finger, and
+ *  the second press on it was lost (the plan's check, 31 Dec 26). It is known by being the same one, never by its like: another man's "Suspend" come
+ *  there is not it. An answer pressed ON the card has its own rule, a third press his own
  *  (AskCard.tsx eatAnswerTwin); a key has no second half */
 export const eatWhatComes = (): void => {
   const p = pressNow()
@@ -108,6 +111,6 @@ export const eatWhatComes = (): void => {
   eatAnswerTwin((e: Press) => {
     if (!(e.target instanceof Element)) return false
     const c = thing(e.target)
-    return (c === l.on && asItWas(l, c)) || stoodThere(l, c, e)
+    return (c === l.on && l.was.get(c)?.says === says(c)) || stoodThere(l, c, e)
   }, true)
 }
