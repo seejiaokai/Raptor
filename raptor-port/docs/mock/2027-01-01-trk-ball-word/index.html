@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracker: an archived student on a full ball</title>
+<meta name="claude:search" content="One question with pictures: on the Tracker's Students card, how an archived student's name is shown on the big ball when a course has many students. Dark look.">
+<style>
+  :root { color-scheme: dark; --bg:#0d1014; --card:#171b22; --line:#2a303a; --ink:#e8ecf2; --dim:#a3adbb; --cy:#39c5e8; }
+  * { box-sizing: border-box; min-width: 0; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  main { max-width:1000px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:26px; line-height:1.25; margin:0 0 12px; text-wrap:balance; } h2 { font-size:18px; margin:0 0 8px; }
+  p { margin:0 0 12px; max-width:68ch; } a { color:var(--cy); }
+  .ask { padding:16px; margin:0 0 20px; border:2px solid var(--cy); border-radius:12px; background:var(--card); } .ask p:last-child { margin:0; }
+  .q { font-size:18px; font-weight:600; }
+  .rec { display:inline-block; font-size:14px; font-weight:600; color:var(--bg); background:var(--cy); border-radius:6px; padding:1px 8px; }
+  section { border:1px solid var(--line); border-radius:12px; background:var(--card); padding:16px; margin:0 0 16px; } section.pick { border:2px solid var(--cy); }
+  .row { display:flex; flex-wrap:wrap; gap:16px 24px; align-items:flex-start; } figure { margin:0; max-width:100%; } figcaption { font-size:14px; color:var(--dim); margin:0 0 6px; }
+  img { display:block; max-width:100%; height:auto; border:1px solid var(--line); border-radius:8px; } .p { width:270px; } .d { width:400px; } .w { width:100%; }
+  .small { font-size:14px; color:var(--dim); }
+  img { cursor:zoom-in; } #big { position:fixed; inset:0; background:#000d; display:none; overflow:auto; padding:64px 8px 16px; } #big.on { display:block; } #big img { width:auto; max-width:none; margin:0 auto; cursor:auto; }
+  #big button { position:fixed; top:12px; right:12px; min-height:44px; padding:0 18px; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--cy); border-radius:8px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Tracker: an archived student on a full ball</h1>
+<div class="ask">
+<p class="q">Question 3. When the word “archived” has no room on the big ball, turn his name grey instead: A or B?</p>
+<p><b>When it happens:</b> a course has about eight students or more, and one of them has been archived or deleted. Anyone who opens that course’s Students card sees it.</p>
+<p><b>An example:</b> twelve students are on the course. An admin has archived Recon and Tally.</p>
+<p><span class="rec">I recommend A</span> Nobody can then look archived who isn’t. The word still stands beside his puck in the list just above the ball.</p>
+</div>
+
+<section>
+<h2>Today, in this build (not live yet)</h2>
+<p>You approved the small word under his name on a drawing of a course with four students. With twelve it runs into the next man. Here it reads “COBRA archived”, but Cobra is not archived: Recon is. Lower down, Ace’s name covers part of Tally’s word.</p>
+<div class="row"><figure><figcaption>Phone, twelve students</figcaption><img class="p" src="img/now-12-p.png" alt="The big ball on a phone. The word archived stands between Cobra and Talisman, under Recon; a second one is partly covered by Ace"></figure>
+<figure><figcaption>Desktop, twelve students</figcaption><img class="d" src="img/now-12-d.png" alt="The same on a desktop"></figure></div>
+</section>
+
+<section class="pick">
+<h2>A. No room for the word: his name turns grey</h2>
+<p>Where the word would touch or stand beside another man’s name, it is left off and his own name turns grey. If he is the student picked in the Crew box, his name stays blue, and the Crew box says “arch” or “del”.</p>
+<div class="row"><figure><figcaption>Phone, twelve students</figcaption><img class="p" src="img/A-12-p.png" alt="The big ball on a phone. Recon and Tally are grey, with no word beside them"></figure>
+<figure><figcaption>Desktop, twelve students</figcaption><img class="d" src="img/A-12-d.png" alt="The same on a desktop"></figure></div>
+<p style="margin-top:12px">Where the word has room, nothing changes. It stays as you approved it:</p>
+<div class="row"><figure><figcaption>Phone, six students</figcaption><img class="p" src="img/A-6-p.png" alt="The big ball with six students. The word archived stands under Recon and under Tally, clear of every other name"></figure></div>
+</section>
+
+<section>
+<h2>B. Leave it as it is in this build</h2>
+<p>The word always stands under his name, as in the first two pictures. On a full ball it can be read as the next man’s.</p>
+</section>
+
+<p class="small">Names on a full ball already touch each other today, on the live app too. That is a separate job, and neither choice changes it. The purple dashed lines only mark the place; they are not part of the app. The pictures are the real app, with A drawn on it. The phone pictures come from a test browser at your iPhone’s size, so its letters differ a little. Tap a picture to see it larger.</p>
+</main>
+<div id="big" role="dialog" aria-label="Picture"><button type="button">Close</button><img src="img/A-12-p.png" alt=""></div>
+<script>
+{
+  const big = document.getElementById('big'), im = big.querySelector('img')
+  const shut = () => { big.classList.remove('on'); document.body.style.overflow = '' }
+  for (const p of document.querySelectorAll('main img')) p.addEventListener('click', () => {
+    im.src = p.src; im.alt = p.alt; im.style.width = p.classList.contains('w') ? '1100px' : Math.min(innerWidth - 16, 600) + 'px'
+    big.classList.add('on'); document.body.style.overflow = 'hidden'; big.scrollTop = 0; big.scrollLeft = 9999; big.querySelector('button').focus()
+  })
+  big.addEventListener('click', e => { if (e.target !== im) shut() })
+  addEventListener('keydown', e => { if (e.key === 'Escape') shut() })
+}
+</script>
+</body>
+</html>
+<!--
+D4610, D4611: differs: it is left off and his own name turns grey
+D4901, D4900, D4592, D4348, D1625, D853, D541, D3121, D2920, D2439, D2841, D3263, D2164, D1496, D487: follows
+D286, D2628, D3329, D2638, D2639, D2646, D2655, D4822, D372, D981, D871, D474, D376, D844, D1118, D124, D727, D1667, D1564, D130: does not touch this
+Gone through for 66e04370: first version
+-->
