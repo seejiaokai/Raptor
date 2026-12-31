@@ -393,6 +393,8 @@ It checks the mistakes of helpers that mean well. It stops where telling more wo
 
 **To tell him, as changes he would notice:** (a) a copy with missing or wrong settings is now refused before anything is made, and no longer gets the "run it from the copy" line; (b) a send can end "changed while it was read: send again" if a file changes in the moment of reading; (c) git variables of the shell that point elsewhere no longer reach any git call of a send. Sign-in ones are kept by name; if his sign-in to GitHub rested on one not named (`GIT_KEPT`), a push would fail, never leak. A chat's shell on his PC sets only `GIT_EDITOR` and `GIT_CEILING_DIRECTORIES` (looked at in this helper's shell).
 
+6. **A copy that is a full clone** (its own commit shared with `origin/main`) sends by its own sender, its own code, and the last line names it. The recipe makes none (added at the plan's check, 31 Dec 26).
+
 ## 5. What was run, and what is only believed
 
 **Run, on Windows, in the probe copy** (the real test file, unchanged, against the prototype; one file a run, by name pattern):

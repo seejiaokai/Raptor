@@ -242,17 +242,48 @@ export function noteBroke(root, owner, last) {
    said, never guessed: another folder's code would go public, and its verdict be taken for this one's
    (docs/superpowers/plans/2026-12-31-tests-to-github-redesign-3.md). */
 export const COPY_RULES = 'COPY RULES 2'
+/* THE ONE ENVIRONMENT every git of the door and of the sender is asked in (round 6). What a shell hands down that points git at another
+   folder, index or history (GIT_DIR, GIT_WORK_TREE, GIT_INDEX_FILE, GIT_CEILING_DIRECTORIES and the rest) is left behind: the folder asked
+   is the folder named. Its settings stay (GIT_CONFIG…: they may be what lets git read a folder at all), and so does how a server is
+   reached and signed in to. Whatever git gains later is left behind until it is named here. */
+const GIT_KEPT = /^GIT_(?:CONFIG|ASKPASS$|SSH|TERMINAL_PROMPT$|SSL_|HTTP_|PROXY_)/i
+export const gitEnv = (env = process.env) => Object.fromEntries(Object.entries(env).filter(([k]) => !/^GIT_/i.test(k) || GIT_KEPT.test(k)))
+const plainGit = (cmd, args, opts) => spawnSync(cmd, args, { encoding: 'utf8', windowsHide: true, timeout: 10_000, ...opts })
+/** ONE FOLDER AS ITS GIT HAS IT (round 6): the only reader of these facts, for the door's line (`sendFrom`) and for the sender
+ *  (tests-send.mjs `whose`). `folder`: any folder, or null for the one `run` starts in. { at: its real place (null: not there; undefined: not
+ *  asked), top: its git's top folder by its real place, said: the same in git's own words, inside: where the folder lies in it ('' at the
+ *  top, 'raptor-port/'), home: that git's shared folder (one for all its worktrees), host and commit: what that git's OWN settings say (raptor.host as written; raptor.commit only when it is a whole number),
+ *  sends(): has it a commit shared with origin/main, which a sender needs }. Where git says no (no repository, another user's folder):
+ *  { at, why: git's first line }, with no top. Where git does not answer at all (it could not start, or ran out of time) it throws: nobody
+ *  may take silence for "no git". */
+export function folderOf(folder, run = plainGit, env = gitEnv()) {
+  const at = folder == null ? undefined : realPlace(folder)
+  if (at === null) return { at, why: 'it is not there' }
+  const git = (...args) => {
+    const r = run('git', args, { env, ...at && { cwd: at } })
+    if (typeof r?.status !== 'number') throw Error(`git did not answer for ${at ? slash(at) : 'the sender\'s own folder'}${r?.error?.code ? ` (${r.error.code})` : ''}`)
+    return r
+  }
+  const where = git('rev-parse', '--show-toplevel', '--path-format=absolute', '--git-common-dir', '--show-prefix')
+  const [said, common, inside = ''] = where.status === 0 ? String(where.stdout).split('\n').map(l => l.trim()) : []
+  const top = said ? realPlace(said) : null, home = common ? realPlace(common) : null
+  if (!top || !home) return { at, why: String(where.stderr ?? '').trim().split('\n')[0] || 'git names no folder for it' }
+  const set = git('config', '--local', '-z', '--get-regexp', '^raptor\\.(host|commit)$')
+  const its = Object.fromEntries(String(set.status === 0 ? set.stdout : '').split('\0').filter(Boolean).map(w => { const n = w.indexOf('\n'); return n < 0 ? [w, ''] : [w.slice(0, n), w.slice(n + 1)] }))
+  return { at, top, said, home, inside, host: its['raptor.host'] ?? '', commit: /^[0-9a-f]{40}$/.test(its['raptor.commit'] ?? '') ? its['raptor.commit'] : '',
+    sends: () => git('merge-base', 'HEAD', 'refs/remotes/origin/main').status === 0 }
+}
 function sendFrom(cwd) {
   if (!cwd) return null
-  const git = (...args) => spawnSync('git', args, { cwd, encoding: 'utf8', windowsHide: true, timeout: 10_000 })
-  const top = git('rev-parse', '--show-toplevel')
-  if (top.status !== 0) return null
-  const copy = top.stdout.trim(), sender = 'scripts/ci/tests-send.mjs', own = join(copy, 'raptor-port')
-  if (existsSync(join(own, sender)) && git('merge-base', 'HEAD', 'origin/main').status === 0) return { port: own }
-  const set = key => (git('config', '--local', '--get', key).stdout ?? '').trim(), host = set('raptor.host'), commit = set('raptor.commit')
-  if (!host || !/^[0-9a-f]{40}$/.test(commit)) return null
-  const port = join(host, 'raptor-port')
-  try { return readFileSync(join(port, sender), 'utf8').includes(COPY_RULES) ? { port, copy, commit } : null } catch { return null }
+  try {
+    const f = folderOf(cwd), copy = f.said, sender = 'scripts/ci/tests-send.mjs'
+    if (!f.top) return null
+    const own = join(copy, 'raptor-port')
+    if (existsSync(join(own, sender)) && f.sends()) return { port: own }
+    if (!f.host || !f.commit) return null
+    const port = join(f.host, 'raptor-port')
+    return readFileSync(join(port, sender), 'utf8').includes(COPY_RULES) ? { port, copy, commit: f.commit } : null
+  } catch { return null }   // git that does not answer, or a host with no sender: no line
 }
 /* One folder or file by its real place, however it was named: d: or D:, Git Bash's /d/…, a link to it. */
 export const realPlace = p => { try { return realpathSync.native(process.platform === 'win32' ? String(p).replace(/^\/([a-zA-Z])(?=\/|$)/, '$1:') : p) } catch { return null } }

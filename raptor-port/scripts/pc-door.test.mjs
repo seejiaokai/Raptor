@@ -1250,3 +1250,8 @@ test('round 4: the way back printed for a refused slow file runs that very file,
     assert.equal(r.stdout.trim().replaceAll('\\', '/').toLowerCase(), `no-result|${real}|${SLOW}`.toLowerCase(), r.stderr)
   }
 })
+test('round 6+: the door reads a folder\'s git as the sender does: what the shell hands down points it at no other folder', t => {
+  const own = checkout(t), other = resolve(checkout(t, 'origin/main'), '..'), was = process.env.GIT_DIR
+  try { process.env.GIT_DIR = join(other, '.git'); assert.match(door('unit files', { tested: own, files: three }).text ?? '', /tests-send\.mjs" --chat/) } finally { if (was === undefined) delete process.env.GIT_DIR; else process.env.GIT_DIR = was }
+  assert.deepEqual(Object.keys(doorway.gitEnv({ GIT_DIR: 'x', GIT_WORK_TREE: 'x', GIT_INDEX_FILE: 'x', GIT_CEILING_DIRECTORIES: 'x', GIT_NAMESPACE: 'x', GIT_OBJECT_DIRECTORY: 'x', GIT_CONFIG_COUNT: '1', GIT_ASKPASS: 'a', GIT_SSH_COMMAND: 's', PATH: 'p' })), ['GIT_CONFIG_COUNT', 'GIT_ASKPASS', 'GIT_SSH_COMMAND', 'PATH'])
+})

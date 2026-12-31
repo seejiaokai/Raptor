@@ -733,3 +733,110 @@ test('round 5: a copy\'s own sender says that its chat\'s checkout sends for it,
   const { copy, dir, commit } = copied(t), own = trueRun((cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: join(copy, 'raptor-port'), encoding: 'utf8', ...opts })), said = typedIn(own, copy)
   assert.ok(said.includes(`${dir.replaceAll('\\', '/')}/raptor-port/scripts/ci/tests-send.mjs`) && said.includes(`--commit ${commit}`), said)
 })
+// ---- round 6's cases ([SMALL-TESTS-TO-GITHUB], D4871), each shown failing before the build ----
+const inFolder = at => trueRun((cmd, args, opts = {}) => spawnSync(cmd, args, { cwd: join(at, 'raptor-port'), encoding: 'utf8', ...opts }))
+const withEnv = (set, f) => { const was = Object.fromEntries(Object.keys(set).map(k => [k, process.env[k]])); Object.assign(process.env, set); try { return f() } finally { for (const [k, v] of Object.entries(was)) if (v === undefined) delete process.env[k]; else process.env[k] = v } }
+test('round 6: a copy\'s two settings, typed for a worktree of the chats\' git, stop no chat\'s own send', t => {
+  const { base, dir, git, commit, run } = copied(t), helper = join(base, 'helper'), chat = join(base, 'chat')
+  git('worktree', 'add', '-q', '-b', 'helper', helper); git('worktree', 'add', '-q', '-b', 'chat', chat)
+  for (const [k, v] of [['raptor.host', dir], ['raptor.commit', commit]]) assert.equal(spawnSync('git', ['config', k, v], { cwd: helper }).status, 0)
+  assert.equal(typedIn(run, dir), null, 'the chat those settings name'); assert.equal(typedIn(inFolder(chat), chat), null, 'another chat, by its own sender'); assert.equal(typedIn(inFolder(helper), helper), null, 'the worktree\'s own')
+})
+test('round 6: a copy\'s own sender never sends for itself nor for another copy, whatever it is given, and names the chat\'s', t => {
+  const { base, copy, dir, commit } = copied(t), other = join(base, 'other'); mkdirSync(join(other, 'raptor-port/src'), { recursive: true })
+  for (const from of [undefined, { copy, commit }, { copy: other, commit }]) {
+    const said = typedIn(inFolder(copy), copy, from); assert.ok(said, 'refused at once: ' + from?.copy)
+    assert.ok(said.includes(`${dir.replaceAll('\\', '/')}/raptor-port/scripts/ci/tests-send.mjs`) && said.includes(`--copy "${copy.replaceAll('\\', '/')}" --commit ${commit}`) && !said.includes(resolve(other).replaceAll('\\', '/')), said)
+  }
+})
+test('round 6: a copy git may read only by a setting it was given is asked first and sent after, by the same setting', t => {
+  const r = copied(t), { copy, commit } = r, foreign = (cmd, args, o = {}) => r.run(cmd, args, String(o.cwd ?? '').startsWith(copy) ? { ...o, env: { ...o.env ?? process.env, GIT_TEST_ASSUME_DIFFERENT_OWNER: '1' } } : o)
+  assert.match(typedIn(foreign, copy, undefined) ?? '', /--copy "/)
+  withEnv({ GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'safe.directory', GIT_CONFIG_VALUE_0: '*' }, () => {
+    assert.equal(typedIn(foreign, copy, { copy, commit }), null); assert.deepEqual(snapshot(foreign, r.own_, [A], sendId('9', NOW), NOW, { copy, commit }).changed, [])
+  })
+})
+test('round 6: where nobody could say whose folder it was typed in, no line is given that would run one', async t => {
+  for (const more of [[], ['--copy', 'D:/c', '--commit', 'a'.repeat(40)]]) {
+    const w = world(); w.deps.typedIn = () => { throw Error('git cannot say whose checkout this is') }
+    assert.equal(await w.go(...more), 4); assert.match(w.said.at(-1), /^NO RESULT: git cannot say/); assert.doesNotMatch(w.said.join('\n'), /npx vitest|D:\/c/i, more.join(' '))
+  }
+})
+test('round 6: a file that gets a second name between the look and the add is refused, from a copy and from a chat\'s own folder', t => {
+  const r = copied(t), { base, copy, dir, own, put, commit } = r; writeFileSync(join(base, 'outside.ts'), 'PRIVATE'); own(RP + 'src/new.ts', 'mine'); put(RP + 'src/new.ts', 'mine')
+  for (const [from, top] of [[{ copy, commit }, copy], [undefined, dir]]) {
+    const at = join(top, RP + 'src/new.ts'), run = (cmd, args, opts) => { if (cmd === 'git' && args.includes('add')) { rmSync(at, { force: true }); linkSync(join(base, 'outside.ts'), at) } return r.run(cmd, args, opts) }
+    assert.throws(() => snapshot(run, r.own_, [A], sendId('9', NOW), NOW, from), /src\/new\.ts has a second name/, top)
+  }
+})
+test('round 6: a clean-up that fails takes neither the answer nor whose code it was', async () => {
+  const w = world(), take = w.deps.snapshot; w.deps.snapshot = (run, own, ...more) => { const s = take(run, own, ...more); rmSync(join(own, 'index')); mkdirSync(join(own, 'index')); return s }
+  assert.equal(await w.go(), 0); assert.match(w.said.at(-1), /^PASSED: [^]*Whose code: D:\/here \(mine\)\.$/); assert.equal(w.noted.length, 1)
+})
+// ---- round 6, the cases beside its six ([SMALL-TESTS-TO-GITHUB], D4871): whose folder, by one place; every file its own, at one moment ----
+test('round 6+: a checkout of the sender\'s own git is never taken as a copy, whatever the settings all its worktrees share say', t => {
+  const { base, dir, git, commit, run } = copied(t), other = join(base, 'chat-b'); git('worktree', 'add', '-q', '-b', 'b', other)
+  for (const [k, v] of [['raptor.host', dir], ['raptor.commit', commit]]) git('config', k, v)
+  assert.match(typedIn(run, dir, { copy: other, commit }) ?? '', /checkout of this sender's own git/)
+  assert.throws(() => snapshot(run, join(base, 'own'), [A], sendId('9', NOW), NOW, { copy: other, commit }), e => e instanceof Wrong && /checkout of this sender's own git/.test(e.message))
+})
+test('round 6+: git that does not answer settles nothing, so no words and no line; a git that says no has answered', t => {
+  const { dir, copy, run } = copied(t), silent = { status: null, error: Object.assign(Error('spawnSync git ETIMEDOUT'), { code: 'ETIMEDOUT' }), stdout: '', stderr: '' }
+  const dead = which => (cmd, args, o = {}) => which(o.cwd) ? silent : run(cmd, args, o)
+  assert.throws(() => typedIn(dead(cwd => !cwd), dir), /git did not answer/, 'for the sender\'s own folder')
+  assert.throws(() => typedIn(dead(cwd => cwd), copy), /git did not answer/, 'for the folder typed in')
+  assert.throws(() => typedIn(dead(cwd => cwd), dir, { copy, commit: HASH }), /git did not answer/, 'for the copy named')
+  assert.match(typedIn((cmd, args, o = {}) => o.cwd ? { status: 128, stdout: '', stderr: 'fatal: not a git repository' } : run(cmd, args, o), copy), /--copy "/)
+})
+test('round 6+: where git will not read the sender\'s own folder, nobody knows whose it is, and git\'s own words say why', t => {
+  const { dir, run } = copied(t), foreign = (cmd, args, o = {}) => run(cmd, args, { ...o, env: { ...o.env ?? process.env, GIT_TEST_ASSUME_DIFFERENT_OWNER: '1' } })
+  assert.throws(() => typedIn(foreign, dir), /git cannot say whose checkout this is: [^]*dubious ownership/)
+})
+test('round 6+: what the shell hands down to point git elsewhere reaches no git of a send, a chat\'s own or a copy\'s; its settings do', t => {
+  const r = copied(t), { dir, copy, commit, own_ } = r, seen = [], run = (cmd, args, o = {}) => { if (cmd === 'git') seen.push([args.join(' '), o.env]); return r.run(cmd, args, o) }
+  withEnv({ GIT_DIR: join(copy, '.git'), GIT_WORK_TREE: copy, GIT_INDEX_FILE: join(copy, '.git/index'), GIT_CEILING_DIRECTORIES: dirname(dir), GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'raptor.seen', GIT_CONFIG_VALUE_0: 'yes' }, () => {
+    const s = snapshot(run, own_, [A], sendId('9', NOW), NOW); assert.equal(resolve(s.top).toLowerCase(), resolve(dir).toLowerCase()); assert.ok(s.unsaved.includes('M ' + RP + B), 'the chat\'s own unsaved work')
+    const c = snapshot(run, own_, [A], sendId('9', NOW), NOW, { copy, commit }); assert.deepEqual(c.changed, []); assert.equal(resolve(c.top).toLowerCase(), resolve(copy).toLowerCase())
+    assert.equal(typedIn(run, dir), null)
+  })
+  assert.ok(seen.length > 20)
+  for (const [line, env] of seen) { assert.ok(env, 'every git of a send is given the one environment: ' + line); assert.equal(env.GIT_CONFIG_COUNT, '1', line); assert.equal(env.GIT_CEILING_DIRECTORIES, undefined, line); assert.notEqual(env.GIT_DIR, join(copy, '.git'), line); assert.notEqual(env.GIT_INDEX_FILE, join(copy, '.git/index'), line) }
+})
+test('round 6+: a file that was another\'s while it was read, and is put right before the look, is not sent', t => {
+  const r = copied(t), { base, copy, dir, own, put, commit } = r; writeFileSync(join(base, 'outside.ts'), 'PRIVATE'); own(RP + 'src/new.ts', 'mine'); put(RP + 'src/new.ts', 'mine')
+  for (const [from, top] of [[{ copy, commit }, copy], [undefined, dir]]) {
+    const at = join(top, RP + 'src/new.ts'), swap = to => { rmSync(at, { force: true }); if (to) linkSync(to, at); else writeFileSync(at, 'mine') }
+    const run = (cmd, args, opts) => { if (cmd === 'git' && args.includes('add')) swap(join(base, 'outside.ts')); if (cmd === 'git' && args.includes('write-tree')) swap(); return r.run(cmd, args, opts) }
+    assert.throws(() => snapshot(run, r.own_, [A], sendId('9', NOW), NOW, from), e => !(e instanceof Wrong) && /changed while it was read[^]*src\/new\.ts/.test(e.message), top)
+  }
+})
+test('round 6+: a code file that becomes a folder between the look and the add takes in nothing nobody judged', t => {
+  const r = copied(t), { copy, own, commit } = r, at = join(copy, RP + 'src/new.ts'); own(RP + 'src/new.ts', 'mine')
+  const run = (cmd, args, opts) => { if (cmd === 'git' && args.includes('add')) { rmSync(at, { force: true }); mkdirSync(at); writeFileSync(join(at, 'notes.json'), '{"private":1}'); writeFileSync(join(at, 'in.ts'), 'x') } return r.run(cmd, args, opts) }
+  assert.throws(() => snapshot(run, r.own_, [A], sendId('9', NOW), NOW, { copy, commit }), /src\/new\.ts is a folder here/); rmSync(at, { recursive: true })
+})
+test('round 6+: a send asks once whose folder it is; the snapshot takes that answer, and the last line names the folder', async t => {
+  const r = repo(t), was = process.cwd(), asked = [], said = []
+  const run = (cmd, args, opts = {}) => { if (cmd === 'git' && args[0] === 'rev-parse' && !opts.cwd && args.some(a => a === '--show-toplevel' || a === '--git-common-dir')) asked.push(args.join(' ')); return r.run(cmd, args, opts) }
+  try { process.chdir(r.dir); assert.equal(await main(['--chat', '9', '--files', A, '--dry-run'], { run, log: s => said.push(s), note() {}, times: () => ({}) }), 4, said.join(' | ')) } finally { process.chdir(was) }
+  assert.equal(asked.length, 1, asked.join(' | ')); assert.match(said.at(-1), /^NO RESULT: a dry run, nothing sent\. Whose code: [^]*work \(main\)\.$/)
+})
+test('round 6+: a copy\'s own sender whose settings name no checkout that can send gives no line; a copy named through a link is the copy', t => {
+  const { base, dir, copy, commit, run } = copied(t), link = join(base, 'to-copy'); symlinkSync(copy, link, 'junction')
+  assert.equal(typedIn(run, copy, { copy: link, commit }), null); assert.equal(typedIn(run, join(link, 'raptor-port'), { copy, commit }), null)
+  const s = snapshot(run, join(base, 'own'), [A], sendId('9', NOW), NOW, { copy: link, commit }); assert.equal(resolve(s.top).toLowerCase(), resolve(copy).toLowerCase()); rmSync(link)
+  assert.equal(spawnSync('git', ['config', 'raptor.host', join(base, 'gone')], { cwd: copy }).status, 0)
+  const said = typedIn(inFolder(copy), copy); assert.match(said, /sends for no folder/); assert.doesNotMatch(said, /node "|--copy "/)
+  assert.match(typedIn(run, dir, { copy, commit }), /does not say that it is this checkout's copy/, 'and the chat\'s own sender refuses it before anything is made')
+})
+test('round 6+: a sender that stands in a folder with no git of its own sends for nobody, though a checkout lies around it', t => {
+  const { base, dir } = copied(t), inner = join(dir, 'inner'); mkdirSync(join(inner, 'raptor-port/src'), { recursive: true })
+  for (const cwd of [dir, inner]) assert.match(typedIn(inFolder(inner), cwd) ?? '', /no git of its own[^]*sends for nobody/, cwd)
+  assert.throws(() => snapshot(inFolder(inner), join(base, 'own'), [A], sendId('9', NOW), NOW), e => e instanceof Wrong && /sends for nobody/.test(e.message)); rmSync(inner, { recursive: true })
+})
+test('round 6+: a refusal for the folder gives no way back, whichever folder was named; a refusal for its files does', async () => {
+  for (const words of ['D:/c is no copy of the project', 'D:/c has no git of its own', 'D:/c is a checkout of this sender\'s own git', 'D:/c does not say that it is this checkout\'s copy']) {
+    const w = world(); w.deps.typedIn = () => words; assert.equal(await w.go('--copy', 'D:/c', '--commit', 'a'.repeat(40)), 2); assert.doesNotMatch(w.said.join('\n'), /npx vitest/, words); assert.deepEqual(w.did(/snapshot/), [])
+  }
+  const files = world({ refuse: Object.assign(Error('x'), { wrong: 'package.json is not the commit\'s own' }) }); await files.go('--copy', 'D:/c', '--commit', 'a'.repeat(40)); assert.match(files.said.join('\n'), /npx vitest run/)
+})
