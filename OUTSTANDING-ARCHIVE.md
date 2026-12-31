@@ -10207,3 +10207,27 @@ evidence sheet `raptor-port/docs/handpass/2026-12-09-msq-guard-g1/README.md` §1
 **Where it stands:** the main fault is cured (12 changes of 12 keep the lines, 7 of 12 on the live app). Stopped after its second redesign (D4597), as the last read found one list the change makes worse than the live app: "To go out" on Week in a small window, a day published pushes the days down by one button; and a remark longer than a very small window's list still moves. The cure proposed, the routes and the evidence: on that branch, `raptor-port/docs/handpass/2026-12-30-changes-list-place.md`, its section STOPPED; the short of it in chat 669's block in `HANDOFF.md`.
 **Where:** Scheduler — `ui/ChangesWindow.tsx` (`useListPlace`, `.cw-body`); the walker's script and pictures `D:/raptor-work/660/walk/outx/` (`x3u.mjs`).
 
+
+*Moved here 2026-12-31 by backlog-archive.mjs ([TOAST-TIMER-AFTER-TEST]). Forward facts: `raptor-port/docs/gates-and-deploy.md`.*
+
+### [TOAST-TIMER-AFTER-TEST] A pop-up message's timer ends a unit run red with every test green (23 Dec 26, chat 537) — CURED, live 28 Dec 26
+**What:** `main`'s own run of `673e156bd0` (pull request 1039, no app code), group "unit (raptor 5/6)", job 158256574326: 2084 of 2084 tests passed, then "document is not defined" from the timer in `raptor-port/src/ui/toast.ts` that takes a message down, reported while `src/ui/quals.test.tsx` ran. Green on the pull request just before; that group re-run once.
+**Cause, read and not tried:** a test raises a message and ends inside its 2.6 seconds or more; the timer then fires with the test page gone. The same kind as `flashAdded` (`raptor-port/docs/gates-and-deploy.md`, "Errors 1").
+**To do:** end the timer quietly when there is no page, or have the test clear it; a test that fails first. Small, nothing on screen.
+**Found already done, 30 Dec 26 (branch `claude/steady-tests-670`):** the timer ends quietly when there is no page since `712915b575` (27 Dec 26, met again in run 52067014252), live with pull request 826. Its test in `raptor-port/src/ui/toastbatch.test.ts` was seen to fail again with that line taken out. Left: the move to the archive.
+
+
+*Moved here 2026-12-31 by backlog-archive.mjs ([INFO-ONLY-BELL]). Forward facts: `raptor-port/docs/handpass/2026-12-29-info-only-bell.md`.*
+
+### [INFO-ONLY-BELL] Should the bell say when an admin marks a duty info only? (filed 29 Dec 26, chat 647) — ANSWERED: 14A, yes, both ways (D4763)
+**What:** Ranger (a member) filed a Saturday duty for Hex, Outlaw and Tally, its OIL answer Yes. Saber (an admin) presses the ⓘ on its row of the schedule: it earns nobody any OIL from then on, and nobody is told; taken off again, the Yes earns again, and nobody is told. D4762 has the bell tell when a change of the INPUT ends a Yes; the mark is on the schedule and its words are new, so it was put to him.
+**Recommended:** yes, both ways, to those named and whoever filed it: "Marked info only, which earns no OIL · Saber" and "No longer info only, so it earns OIL again · Saber". Drawn: `D:/raptor-work/647/draw/pics/A-*.png`, on the page https://claude.ai/artifact/SB3nnYjphSZSSE4APE36WX (29 Dec 26, 09:40; its source `D:/raptor-work/647/page/`). The place for it: `state/notices.ts oilTold`, asked where the mark is written; the unanswered case (no Yes, no No) tells nothing. Not built.
+**Where it stands (30 Dec 26, 21:30, chat 670):** built on `claude/info-only-bell-647`, pull request 1104, a draft, D4763 to D4769 in it. **His answer of 30 Dec to questions 20 and 21: the small fix, and the three lines as they read (D4769).** **Built 30 Dec 26 (chat 674), each case failing first:** the plan's part "The small fix, his D4769"; its records with it. **Walked 30 Dec 26** by two: one line mended (whoever filed it, in it himself and earning nothing, read "earns OIL again"). **Since:** that mend walked and read twice; his answers to questions 22 to 24, 31 Dec 26 (D4863): the lines of whoever filed it and earns nothing from it, while others do, end "for others, not you", drawn and approved. **Left:** the plan's part, its build, walk and reads, the full check, his look. **Done when:** cases 1 and 4 and the gap on his page read right on a phone and a desktop, and no fault is open that lets someone think he earns OIL when he does not.
+
+
+*Moved here 2026-12-31 by backlog-archive.mjs ([FILE-OTHERS-LINE]). Forward facts: `raptor-port/docs/handpass/2026-12-29-info-only-bell.md`.*
+
+### [FILE-OTHERS-LINE] What else the setting "Members may file duties for others" switches off (filed 29 Dec 26, chat 647) — ANSWERED: 15A, the short line (D4764)
+**What:** Inputs calendar, the gear. Off, it now also stops the people named in an input for several from changing it (D4760); the setting says only "Never leave, medical or SANS."
+**Recommended:** one line more, "With this off, only an admin can change an input for several people."; the longer one adds "and those in it can only take themselves out." Drawn: `D:/raptor-work/647/draw/pics/B-*.png`, the same page, https://claude.ai/artifact/SB3nnYjphSZSSE4APE36WX. Not built.
+
