@@ -4864,17 +4864,19 @@ for (const width of [1536, 640, 620, 500, 390]) test(`the Holidays form on a com
 
 /* a control brought up by the scroll of the box it lies in, as a swipe brings it: is it, top and foot, the thing under the finger there? `middle`: is its middle? */
 const HOL_CONTROLS = ['hol-kind-off', 'hol-name', 'hol-short', 'holcal-day-2028-01-04', 'holcal-day-2028-01-31', 'hol-wait-create']
-const reached = (page: Page, id: string, middle = false) => page.evaluate(([id, middle]) => {
+const reached = (page: Page, id: string, middle = false) => page.evaluate(async ([id, middle]) => {
   const e = document.querySelector<HTMLElement>(`[data-testid="${id}"]`)!
   let box = e.parentElement!
   while (box.scrollHeight <= box.clientHeight + 1 || !/auto|scroll/.test(getComputedStyle(box).overflowY)) { if (box === document.body) return 'no box that scrolls'; box = box.parentElement! }
   const from = box.scrollTop
+  /* "↓ 2 more" stands over the foot of the messages until they are drawn at their new place: looked at then, as a person does */
+  const to = async (y: number) => { box.scrollTop = y; if (box.dataset.testid === 'hol-room') await new Promise(r => requestAnimationFrame(() => setTimeout(r))) }
   for (let y = 0; y <= box.scrollHeight; y += 2) {
-    box.scrollTop = y
+    await to(y)
     const b = e.getBoundingClientRect(), hit = (v: number) => { const t = document.elementFromPoint(b.left + b.width / 2, v); return !!t && (t === e || e.contains(t)) }
-    if (middle ? hit(b.top + b.height / 2) : hit(b.top + 3) && hit(b.bottom - 3)) { box.scrollTop = from; return 'reached' }
+    if (middle ? hit(b.top + b.height / 2) : hit(b.top + 3) && hit(b.bottom - 3)) { await to(from); return 'reached' }
   }
-  box.scrollTop = from
+  await to(from)
   return 'never'
 }, [id, middle] as const)
 
@@ -4900,9 +4902,10 @@ test('the Holidays form on a phone held sideways: a holiday kept waiting leaves 
       const w = document.querySelector('[data-testid="win-holiday"]')!.getBoundingClientRect(), s = document.querySelector('[data-testid="hol-save"]')!.getBoundingClientRect()
       /* why Save did not save is what he must read first: whole, its foot too */
       const seen = (id: string) => { const e = document.querySelector(`[data-testid="${id}"]`)!, b = e.getBoundingClientRect(); return [b.top + 3, b.bottom - 3].map(y => document.elementFromPoint(b.left + 20, y) === e) }
-      return { save: s.bottom <= w.bottom, why: seen('hol-err'), named: seen('hol-outdate')[0] }
+      return { save: s.bottom <= w.bottom, why: seen('hol-err'), named: seen('hol-outdate'), more: document.querySelector('[data-testid="hol-more"]')?.textContent }
     })
-    expect(whole, `${height} high`).toEqual({ save: true, why: [true, true], named: true })
+    /* the published day whole, or, where only its first line would fit, waiting whole under "↓ 2 more" (his D4832, 31 Dec 26; its first line showed there before) */
+    expect(whole, `${height} high`).toEqual(height === 402 ? { save: true, why: [true, true], named: [true, true], more: '↓ 1 more' } : { save: true, why: [true, true], named: [false, false], more: '↓ 2 more' })
   }
 })
 
@@ -5083,6 +5086,367 @@ test('the Holidays form dragged low: why Save did not save is in sight at every 
   expect.soft(await red(), 'swiped, then Save').toEqual([true, true])
   expect(await swipe(), 'the premise: swiped again').toBeGreaterThan(20)
   await press(tid('hol-save')); expect.soft(await red(), 'swiped again, Save again').toEqual([true, true])
+})
+
+/* WHAT SHOWS ENDS ON A WHOLE LINE, WITH "↓ 2 more" (his D4746, D4748; the drawing docs/mock/2026-12-30-holiday-drawings/, part 9, agreed 31 Dec 26: his ruling, ask him before changing). The mark
+   counts the messages not yet wholly in sight and goes at the end; where one line alone fits it stands beside that line; a press on it does nothing, though the wait's button may lie behind it */
+/** what a person sees of the messages: each line of words seen in part, how many messages are not wholly in sight, the mark's words, and whether it stands beside a line */
+const holSaidSeen = (page: Page) => page.evaluate(() => {
+  const room = document.querySelector<HTMLElement>('[data-testid="hol-room"]')!, mark = room.querySelector<HTMLElement>('[data-testid="hol-more"]')
+  const lines = (e: Element) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()].filter(b => b.width > 4) }
+  const at = (e: Element, x: number, y: number) => { const t = document.elementFromPoint(x, y); return !!t && e.contains(t) }
+  const kids = [...room.children].filter(e => e !== mark), cut: string[] = [], part: string[] = []
+  let hidden = 0
+  for (const e of kids) {
+    const seen = lines(e).map(b => [b.top + 2, b.bottom - 2].map(y => at(e, b.left + 3, y)))
+    if (seen.some(([a, b]) => a !== b)) cut.push(e.textContent!.slice(0, 30))
+    if (!seen.every(([a, b]) => a && b)) { hidden++; if (seen.some(([a, b]) => a || b)) part.push(e.textContent!.slice(0, 30)) }
+  }
+  const words = mark?.querySelector('span')?.getBoundingClientRect()
+  const beside = !!words && kids.some(e => lines(e).some(b => at(e, b.left + 3, b.top + b.height / 2) && words.top < b.bottom - 4 && words.bottom > b.top + 4))
+  const over = !!words && kids.some(e => lines(e).some(b => at(e, b.left + 3, b.top + b.height / 2) && words.top < b.bottom - 1 && words.bottom > b.top + 1 && words.left < b.right && words.right > b.left))
+  return { cut, part, hidden, mark: mark?.textContent ?? '', beside, over, high: room.clientHeight }
+})
+test('the Holidays form dragged low: what is said ends on a whole line, and "↓ 2 more" counts the messages out of sight', async ({ page }) => {
+  const { tid, press, drag, room, swipe, red } = await lowHolidayForm(page)
+  await press(tid('holcal-day-2028-01-04')); await press(tid('hol-save')); await expect(tid('hol-waiting')).toHaveCount(1)
+  expect.soft((await holSaidSeen(page)).mark, 'all three fit: no mark').toBe('')
+  const shapes = new Set<string>()
+  for (let y = 400; y <= 580; y += 15) {
+    await drag(y)
+    const s = await holSaidSeen(page), where = `dragged to ${y}, ${s.high} high`
+    expect.soft([s.cut, s.part], `no line cut, and a message that does not fit waits whole, ${where}`).toEqual([[], []])
+    expect.soft(s.mark, `the mark, ${where}`).toBe(s.hidden ? `↓ ${s.hidden} more` : '')
+    expect.soft(s.over, `the mark lies over no words, ${where}`).toBe(false)
+    expect.soft(await red(), `why Save did not save, whole, ${where}`).toEqual([true, true])
+    if (s.mark) shapes.add(`${s.mark}${s.beside ? ' beside' : ''}`)
+  }
+  expect(shapes.has('↓ 2 more') && shapes.has('↓ 2 more beside'), `the premise: met both under and beside the line, ${[...shapes]}`).toBe(true)
+  for (const y of [456, 580]) {
+    await drag(y); await press(tid('hol-save'))
+    const full = (await holSaidSeen(page)).mark
+    expect(full, `the premise: a mark at ${y}`).not.toBe('')
+    /* pressed: nothing happens, whatever lies behind it */
+    const m = (await tid('hol-more').locator('span').boundingBox())!, was = await room.evaluate(e => e.scrollTop)
+    if (isPhone()) await page.touchscreen.tap(m.x + 20, m.y + m.height / 2); else await page.mouse.click(m.x + 20, m.y + m.height / 2)
+    await page.waitForTimeout(150)
+    expect.soft([await tid('hol-waiting').count(), await room.evaluate(e => e.scrollTop) - was, (await holSaidSeen(page)).mark], `the mark pressed at ${y}`).toEqual([1, 0, full])
+    /* swiped to the end the mark is gone and the way out whole; Save again: from the first line, the full count */
+    await swipe(); await expect(tid('hol-more'), `at the end, ${y}`).toHaveCount(0)
+    await press(tid('hol-save')); expect.soft((await holSaidSeen(page)).mark, `Save again at ${y}`).toBe(full)
+  }
+  /* a small swipe: the count goes down as a message comes wholly into sight */
+  await drag(456); await room.evaluate(e => { e.scrollTop += Math.ceil(e.querySelector('[data-testid="hol-outdate"]')!.getBoundingClientRect().bottom - e.getBoundingClientRect().bottom + 18) }); await page.waitForTimeout(150)
+  const part = await holSaidSeen(page)
+  expect.soft([part.mark, part.hidden > 0], 'swiped a little').toEqual(['↓ 1 more', true])
+})
+/* scrolled slowly and stopped at any place (the walk's scenario design, 31 Dec 26): with the form at its lowest the mark went out of sight between two messages, the strip blank, with the way out
+   still to come, and a line, or the button's words, stood cut at the foot. `sweep`: every stop from here to the end, and what is wrong at each */
+const holStops = (room: Locator, sweep = true) => room.evaluate(async (e, sweep) => {
+  const drawn = () => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r))))
+  const at = (n: Element, x: number, y: number) => { const t = document.elementFromPoint(x, y); return !!t && n.contains(t) }
+  const box = e.getBoundingClientRect(), end = e.scrollHeight - e.clientHeight, faults: string[] = []
+  let stops = 0
+  /* every 3 px, and the last stop of all before the end */
+  const tos: number[] = []; for (let to = sweep ? 0 : e.scrollTop; to < end - 1; to += sweep ? 3 : 9999) tos.push(to)
+  if (sweep && end > 2 && tos.at(-1)! < end - 2) tos.push(end - 2)
+  const letters = (n: Element) => { const g = document.createRange(); g.selectNodeContents(n); return [...g.getClientRects()].filter(b => b.width > 4) }
+  for (const to of tos) {
+    stops++; e.scrollTop = to; await drawn()
+    const mark = e.querySelector('[data-testid="hol-more"]'), words = mark?.querySelector('span')?.getBoundingClientRect()
+    /* at the form's lowest the mark stands beside a line and the wait's button takes the whole width, so the two are never in sight together: there, and there alone, the mark goes before
+       the end, once the button's words are whole in sight and nothing is left to come but the button's own foot (the redesign of 31 Dec 26) */
+    const way = e.hasAttribute('data-low') ? e.querySelector('.hol-wait button') : null
+    const said = way ? letters(way) : []
+    if (way && !said.length) faults.push(`${to}: the button has no words`)
+    /* at any height the button's words come into sight together, never one line of two (the read of 31 Dec 26) */
+    const btn = e.querySelector('.hol-wait button'), each = btn ? letters(btn) : [], seen = each.flatMap(b => [b.top + 3, b.bottom - 3].map(y => at(btn!, b.left + 3, y)))
+    if (each.length && each[0]!.top >= box.top && seen.some(Boolean) && !seen.every(Boolean)) faults.push(`${to}: the button's words in part`)
+    if (words && said.some(b => b.bottom > box.top && b.top < box.bottom && at(way!, b.left + 3, (Math.max(b.top, box.top) + Math.min(b.bottom, box.bottom)) / 2))) faults.push(`${to}: the mark, with the button in sight`)
+    if (!words) { if (!said.length || !said.every(b => at(way!, b.left + 3, b.top + 3) && at(way!, b.left + 3, b.bottom - 3))) faults.push(`${to}: no mark, ${Math.round(end - to)} to go`) }
+    else if (words.top < box.top - 1 || words.bottom > box.bottom + 1) faults.push(`${to}: the mark is cut, ${Math.round(words.top - box.top)} to ${Math.round(words.bottom - box.top)} of ${Math.round(box.height)}`)
+    const m = document.createRange(); if (mark) m.selectNodeContents(mark)
+    const own = mark ? m.getBoundingClientRect() : null
+    for (const kid of e.children) if (kid !== mark) for (const part of kid.children.length ? kid.children : [kid]) {
+      const g = document.createRange(); g.selectNodeContents(part)
+      for (const b of g.getClientRects()) if (b.width > 4 && b.top >= box.top && at(kid, b.left + 3, b.top + 4) && !at(kid, b.left + 3, b.bottom - 4)) faults.push(`${to}: cut at its foot: ${part.textContent!.slice(0, 24)}`)
+      /* the mark's own letters over the words of a message, both in sight */
+      if (own) for (const b of g.getClientRects()) { const top = Math.max(b.top, box.top), foot = Math.min(b.bottom, box.bottom)
+        if (b.width > 4 && b.right > own.left + 1 && b.left < own.right - 1 && foot > own.top + 2 && top < own.bottom - 2 && at(kid, b.left + 3, (top + foot) / 2)) faults.push(`${to}: the mark over words: ${part.textContent!.slice(0, 24)}`) }
+    }
+  }
+  if (sweep) { e.scrollTop = end + 9; await drawn() }
+  return { stops, faults }
+}, sweep)
+/** the button's words at the end of what is said: each seen whole */
+const holWayOut = (room: Locator) => room.evaluate(e => {
+  const btn = e.querySelector('.hol-wait button')!, g = document.createRange(); g.selectNodeContents(btn)
+  const lines = [...g.getClientRects()].filter(b => b.width > 4)
+  return lines.length > 0 && lines.every(b => [b.top + 3, b.bottom - 3].every(y => { const t = document.elementFromPoint(b.left + 3, y); return !!t && btn.contains(t) }))
+})
+test('the Holidays form dragged low: stopped anywhere on the way to the end of what is said, no line is cut at its foot, and the mark is whole until the end', async ({ page }) => {
+  test.slow()
+  const { tid, press, drag, room } = await lowHolidayForm(page)
+  await press(tid('holcal-day-2028-01-04')); await press(tid('hol-save')); await expect(tid('hol-waiting')).toHaveCount(1)
+  for (const y of [430, 456, 480, 580]) {
+    await drag(y); await press(tid('hol-save'))
+    const { stops, faults } = await holStops(room)
+    expect(stops, `the premise: many stops at ${y}`).toBeGreaterThan(15)
+    expect.soft(faults, `dragged to ${y}`).toEqual([])
+    await expect(tid('hol-more'), `at the end, ${y}`).toHaveCount(0)
+    expect.soft(await holWayOut(room), `the button's words whole at the end, ${y}`).toBe(true)
+  }
+  /* dragged while it is swiped part of the way */
+  await drag(456); await press(tid('hol-save')); await room.evaluate(e => { e.scrollTop = 60 })
+  for (const y of [500, 580, 456]) { await drag(y); expect.soft((await holStops(room, false)).faults, `swiped to 60, then dragged to ${y}`).toEqual([]) }
+  /* letters so large that one line is taller than the room: a part of it shows, never nothing */
+  await drag(580); await page.addStyleTag({ content: '.hol-room .every-err{font-size:40px!important;line-height:56px!important}' }); await page.waitForTimeout(150); await press(tid('hol-save'))
+  expect.soft(await room.evaluate(e => { const b = e.getBoundingClientRect(), t = document.elementFromPoint(b.left + 12, b.bottom - 4); return !!t?.closest('.every-err') }), 'a line taller than the room').toBe(true)
+})
+test('the Holidays form, days published one after another: a long message stopped anywhere ends on a whole line, with the mark', async ({ page }) => {
+  test.slow()
+  const { tid, press, drag, room } = await lowHolidayForm(page)
+  await press(tid('holcal-day-2028-01-03')); await press(tid('holcal-day-2028-01-14'))
+  await expect(tid('hol-outdate')).toContainText('Fri 14 Jan')
+  /* alone, longer than the room: one message, so "1 more" to its very end */
+  await drag(580); await page.waitForTimeout(150)
+  await expect(tid('hol-more')).toHaveText('↓ 1 more'); expect.soft((await holStops(room)).faults, 'the green line alone').toEqual([]); await expect(tid('hol-more')).toHaveCount(0)
+  await press(tid('hol-save')); await expect(tid('hol-waiting')).toHaveCount(1); await expect(tid('hol-more')).toHaveText('↓ 2 more')
+  for (const y of [456, 580]) { await drag(y); await press(tid('hol-save')); expect.soft((await holStops(room)).faults, `with the two others, dragged to ${y}`).toEqual([]) }
+  if (!isPhone()) return
+  for (const [width, height] of [[874, 402], [740, 340]] as const) {
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(300); await press(tid('hol-save'))
+    expect.soft((await holStops(room)).faults, `on its side, ${width} by ${height}`).toEqual([])
+    expect.soft(await holWayOut(room), `the button's words whole at the end, ${width} by ${height}`).toBe(true)
+  }
+})
+/* the code read of 31 Dec 26: the LONGER button took the mark's room as its own at the form's lowest, wrapped to two lines and stood with the first one cut at the end */
+test('the Holidays form dragged low, a year covered in part: the words of "Add a leave period for…" are whole at the end, by a swipe and by the keys', async ({ page }) => {
+  test.slow()
+  const { tid, press, drag, room } = await lowHolidayForm(page)
+  expect(await page.evaluate(() => (window as any).lwCreateWar('Exercise', '2028-03-01', '2028-04-30'))).toBe('created')
+  for (const width of [page.viewportSize()!.width, 375, 360, 320]) {
+    await page.setViewportSize({ width, height: 700 }); await page.waitForTimeout(200); await drag(70)
+    await press(tid('holcal-day-2028-01-05')); await press(tid('holcal-day-2028-01-04')); await press(tid('hol-save'))
+    await expect(tid('hol-wait-period')).toHaveText('Add a leave period for 1 Jan – 29 Feb…')
+    for (const y of [456, 580]) {
+      await drag(y); await press(tid('hol-save'))
+      expect.soft((await holStops(room)).faults, `${width} wide, dragged to ${y}`).toEqual([])
+      expect.soft(await holWayOut(room), `its words whole at the end, ${width} wide, ${y}`).toBe(true)
+      await room.evaluate(e => { e.scrollTop = 0 }); await tid('hol-wait-period').focus(); await page.waitForTimeout(100)
+      expect.soft(await holWayOut(room), `its words whole as the keys reach it, ${width} wide, ${y}`).toBe(true)
+    }
+    /* the words before it still keep clear of the mark beside them */
+    await press(tid('hol-save')); const { over } = await holSaidSeen(page); expect.soft(over, `the mark lies over no words, ${width} wide`).toBe(false)
+    await room.evaluate(e => { e.scrollTop = e.querySelector('.hol-waiting')!.getBoundingClientRect().top - e.getBoundingClientRect().top - 6 }); await page.waitForTimeout(100)
+    expect.soft([(await holSaidSeen(page)).over, await tid('hol-more').textContent()], `nor over the amber words, ${width} wide`).toEqual([false, '↓ 1 more'])
+  }
+})
+/* the first cure held at 402 and 360 wide alone: at 320 the button still went to two lines with the first one cut, and at 360 the mark lay over its last letter (31 Dec 26, its own fresh check) */
+test('the Holidays form at its lowest, the longest words the button has, and letters a little wider: whole at the end, the mark over none of them', async ({ page }) => {
+  test.slow()
+  const { tid, press, drag, room } = await lowHolidayForm(page)
+  expect(await page.evaluate(() => { const w = window as any; return [w.lwCreateWar('One', '2028-01-01', '2028-05-29'), w.lwCreateWar('Two', '2028-12-01', '2028-12-31')] })).toEqual(['created', 'created'])
+  for (let i = 0; i < 12 && !(await tid('holcal-day-2028-08-09').count()); i++) await press(tid('holcal-next'))
+  for (const wider of [false, true]) {
+    if (wider) await page.addStyleTag({ content: '.hol-room .hol-wait .abtn,.hol-room .hol-waiting{letter-spacing:.6px!important}' })
+    for (const width of [page.viewportSize()!.width, 402, 360, 320]) {
+      await page.setViewportSize({ width, height: 700 }); await page.waitForTimeout(200); await drag(70)
+      await press(tid('holcal-day-2028-08-10')); await press(tid('holcal-day-2028-08-09')); await press(tid('hol-save'))
+      await expect(tid('hol-wait-period')).toHaveText('Add a leave period for 30 May – 30 Nov…')
+      await drag(560); await press(tid('hol-save'))
+      expect.soft((await holStops(room)).faults, `${width} wide${wider ? ', wider letters' : ''}`).toEqual([])
+      expect.soft(await holWayOut(room), `its words whole at the end, ${width} wide${wider ? ', wider letters' : ''}`).toBe(true)
+    }
+  }
+})
+/* the redesign of 31 Dec 26. A box just too high for the mark to stand beside a line (45 to 50 high) took a button of two lines for a line taller than its room, and showed it in part, the
+   second line cut at the mark; and at the form's lowest the two lines never stood whole at the end */
+test('the Holidays form 320 wide with the longer button, dragged to every height near its lowest: no stop cuts a line at its foot, and the button\'s words are whole at the end', async ({ page }) => {
+  test.slow()
+  const { tid, press, drag, room } = await lowHolidayForm(page)
+  expect(await page.evaluate(() => (window as any).lwCreateWar('Quarter', '2028-01-01', '2028-03-31'))).toBe('created')
+  await page.setViewportSize({ width: 320, height: 700 }); await page.waitForTimeout(200); await drag(70)
+  for (let i = 0; i < 12 && !(await tid('holcal-day-2028-08-09').count()); i++) await press(tid('holcal-next'))
+  await press(tid('holcal-day-2028-08-09')); await press(tid('hol-save')); await expect(tid('hol-wait-period')).toHaveText('Add a leave period for 1 Apr – 31 Dec…')
+  const high: number[] = []
+  for (let y = 464; y <= 540; y += 4) {
+    await drag(y); await press(tid('hol-save')); high.push(await room.evaluate(e => e.clientHeight))
+    expect.soft((await holStops(room)).faults, `dragged to ${y}`).toEqual([])
+    expect.soft(await holWayOut(room), `its words whole at the end, ${y}`).toBe(true)
+    /* one pixel before the end the mark is gone already, and the words are as whole */
+    await room.evaluate(e => { e.scrollTop = e.scrollHeight - e.clientHeight - 1 }); await page.waitForTimeout(60)
+    expect.soft([await tid('hol-more').count(), await holWayOut(room)], `a pixel before the end, ${y}`).toEqual([0, true])
+  }
+  expect(await tid('hol-wait-period').evaluate(e => { const g = document.createRange(); g.selectNodeContents(e); return new Set([...g.getClientRects()].filter(b => b.width > 4).map(b => Math.round(b.top))).size }), 'the premise: its words take two lines').toBe(2)
+  expect(high.some(h => h >= 45 && h <= 50) && high.some(h => h < 45), `the premise: boxes on both sides of the line, ${high}`).toBe(true)
+})
+/* the same redesign: the button's words change while he looks, when a period is made that covers a part of the year. Said anew, so shown from the first line (his D4832), and fitted anew: on a
+   narrow phone they go from one line to two */
+test('the Holidays form at its lowest, a leave period made while a holiday waits: the button\'s new words are said from the first line, and whole at the end', async ({ page }) => {
+  test.slow()
+  const { tid, press, drag, room, swipe } = await lowHolidayForm(page)
+  for (let i = 0; i < 12 && !(await tid('holcal-day-2028-08-09').count()); i++) await press(tid('holcal-next'))
+  await press(tid('holcal-day-2028-08-09')); await press(tid('hol-save')); await expect(tid('hol-wait-create')).toHaveText('Create the 2028 leave period')
+  for (const [width, name, from, to, words] of [[page.viewportSize()!.width, 'One', '2028-01-01', '2028-03-31', 'Add a leave period for 1 Apr – 31 Dec…'], [320, 'Two', '2028-04-01', '2028-05-29', 'Add a leave period for 30 May – 31 Dec…']] as const) {
+    await page.setViewportSize({ width, height: 700 }); await page.waitForTimeout(200); await drag(560); await press(tid('hol-save'))
+    const full = await tid('hol-more').textContent()
+    expect(await swipe(), `the premise: swiped, ${width} wide`).toBeGreaterThan(20); await expect(tid('hol-more')).toHaveCount(0)
+    expect(await page.evaluate(([name, from, to]) => (window as any).lwCreateWar(name, from, to), [name, from, to] as const)).toBe('created')
+    await expect(tid('hol-wait-period')).toHaveText(words)
+    expect.soft([await room.evaluate(e => e.scrollTop), await tid('hol-more').textContent()], `from the first line, the full count, ${width} wide`).toEqual([0, full])
+    expect.soft((await holStops(room)).faults, `${width} wide`).toEqual([])
+    expect.soft(await holWayOut(room), `its new words whole at the end, ${width} wide`).toBe(true)
+  }
+})
+/* the read of the redesign, 31 Dec 26. The words back at their first line, the button they stand on is out of sight; the New period window gave it the keys all the same as it closed, and
+   Enter opened that window again unseen. The keys are always seen (the design guide, part 2): out of sight, they go to Save */
+test('the Holidays form dragged low, the keys: they stay on the button that makes a part of the year while it is in sight, and go to Save where its new words are not', async ({ page }) => {
+  const { tid, press, drag, room } = await lowHolidayForm(page)
+  const keys = () => page.evaluate(() => { const a = document.activeElement as HTMLElement, b = a.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return [a.dataset.testid ?? a.tagName, !!t && a.contains(t)] })
+  const make = (name: string, from: string, to: string) => page.evaluate(([name, from, to]) => (window as any).lwCreateWar(name, from, to), [name, from, to] as const)
+  expect(await make('Quarter', '2028-01-01', '2028-03-31')).toBe('created')
+  for (let i = 0; i < 12 && !(await tid('holcal-day-2028-08-09').count()); i++) await press(tid('holcal-next'))
+  await press(tid('holcal-day-2028-08-09')); await press(tid('hol-save')); await drag(560); await press(tid('hol-save'))
+  const full = await tid('hol-more').textContent()
+  /* closed with nothing made: the same words, the same place, the keys back on the button */
+  await tid('hol-wait-period').focus(); await page.keyboard.press('Enter'); await expect(tid('war-sheet')).toHaveCount(1)
+  await page.keyboard.press('Escape'); await expect(tid('war-sheet')).toHaveCount(0); await page.waitForTimeout(100)
+  expect(await keys(), 'nothing made').toEqual(['hol-wait-period', true]); expect(await holWayOut(room)).toBe(true)
+  /* a part of the year made in that window */
+  await page.keyboard.press('Enter'); await expect(tid('war-sheet')).toHaveCount(1)
+  for (const d of ['2028-04-01', '2028-05-31']) { for (let i = 0; i < 12 && !(await tid('war-day-' + d).count()); i++) await press(tid('war-next')); await press(tid('war-day-' + d)) }
+  await tid('war-name').fill('Spring'); await tid('war-create').focus(); await page.keyboard.press('Enter'); await expect(tid('war-sheet')).toHaveCount(0)
+  await expect(tid('hol-wait-period')).toHaveText('Add a leave period for 1 Jun – 31 Dec…'); await page.waitForTimeout(100)
+  expect.soft([await room.evaluate(e => e.scrollTop), await tid('hol-more').textContent()], 'from the first line, the full count').toEqual([0, full])
+  expect.soft(await keys(), 'a part of the year made').toEqual(['hol-save', true])
+  /* the keys go back to it, and it comes into sight */
+  await tid('hol-save').focus(); for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+Tab')
+  await page.waitForTimeout(100); expect.soft(await keys(), 'reached by the keys again').toEqual(['hol-wait-period', true]); expect.soft(await holWayOut(room)).toBe(true)
+  /* its words change under the keys, by a period made elsewhere */
+  await tid('hol-wait-period').focus(); expect(await make('June', '2028-06-01', '2028-06-30')).toBe('created'); await expect(tid('hol-wait-period')).toHaveText('Add a leave period for 1 Jul – 31 Dec…'); await page.waitForTimeout(100)
+  expect.soft([await room.evaluate(e => e.scrollTop), ...await keys()], 'changed under the keys').toEqual([0, 'hol-save', true])
+  /* dragged up, where every message is in sight, they stay */
+  await drag(70); await tid('hol-wait-period').focus(); expect(await make('July', '2028-07-01', '2028-07-31')).toBe('created'); await expect(tid('hol-wait-period')).toHaveText('Add a leave period for 1 Aug – 31 Dec…'); await page.waitForTimeout(100)
+  expect.soft(await keys(), 'all in sight').toEqual(['hol-wait-period', true])
+})
+/* the read of that cure, 31 Dec 26: for one frame the keys were on the button out of sight all the same, and a quick second Enter opened the window again (pressed: 40 ms behind, and 120 on a slow
+   computer). No frame is let through here: where the keys are at once is where the next press goes */
+test('the Holidays form dragged low, the keys: at once in sight as the New period window closes, before anything is drawn', async ({ page }) => {
+  const { tid, press, drag } = await lowHolidayForm(page)
+  expect(await page.evaluate(() => (window as any).lwCreateWar('Quarter', '2028-01-01', '2028-03-31'))).toBe('created')
+  for (let i = 0; i < 12 && !(await tid('holcal-day-2028-08-09').count()); i++) await press(tid('holcal-next'))
+  await press(tid('holcal-day-2028-08-09')); await press(tid('hol-save')); await drag(560); await press(tid('hol-save'))
+  await tid('hol-wait-period').focus(); await page.keyboard.press('Enter'); await expect(tid('war-sheet')).toHaveCount(1)
+  for (const d of ['2028-04-01', '2028-05-31']) { for (let i = 0; i < 12 && !(await tid('war-day-' + d).count()); i++) await press(tid('war-next')); await press(tid('war-day-' + d)) }
+  await tid('war-name').fill('Spring')
+  const at = await page.evaluate(async () => {
+    const q = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`), real = window.requestAnimationFrame, held: FrameRequestCallback[] = []
+    window.requestAnimationFrame = f => { held.push(f); return 0 }
+    q('war-create')!.focus(); q('war-create')!.click()
+    for (let i = 0; i < 40 && q('war-sheet'); i++) await new Promise(r => setTimeout(r, 5))
+    await new Promise(r => setTimeout(r, 30))
+    const on = (document.activeElement as HTMLElement).dataset.testid, sheet = !!q('war-sheet')
+    window.requestAnimationFrame = real; for (const f of held) real(f)
+    return { on, sheet }
+  })
+  expect(at).toEqual({ on: 'hol-save', sheet: false })
+  await page.waitForTimeout(150); expect(await page.evaluate(() => (document.activeElement as HTMLElement).dataset.testid), 'and after').toBe('hol-save')
+})
+/* the redesign of 31 Dec 26 (Fable's). A second Enter already on its way as the first makes the period: sent by the browser's own keys, one behind the other without waiting for an
+   answer, as a hand's are. On the first cure the window opened again at 0, 10 and 40 ms. And within the very task of the press, nothing let through at all */
+test('the Holidays form dragged low, the keys: a second Enter close behind the one that makes a part of the year opens nothing', async ({ page }) => {
+  test.slow()
+  const { tid, press, drag } = await lowHolidayForm(page)
+  expect(await page.evaluate(() => (window as any).lwCreateWar('Jan', '2028-01-01', '2028-01-31'))).toBe('created')
+  for (let i = 0; i < 12 && !(await tid('holcal-day-2028-08-09').count()); i++) await press(tid('holcal-next'))
+  await press(tid('holcal-day-2028-08-09')); await press(tid('hol-save')); await drag(560); await press(tid('hol-save'))
+  const cdp = await page.context().newCDPSession(page)
+  const key = (type: 'keyDown' | 'keyUp') => cdp.send('Input.dispatchKeyEvent', { type, key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, ...(type === 'keyDown' ? { text: '\r' } : {}) })
+  const open = async (a: string, b: string, name: string) => {
+    await tid('hol-wait-period').focus(); await page.keyboard.press('Enter'); await expect(tid('war-sheet')).toHaveCount(1)
+    for (const d of [a, b]) { for (let i = 0; i < 12 && !(await tid('war-day-' + d).count()); i++) await press(tid('war-next')); await press(tid('war-day-' + d)) }
+    await tid('war-name').fill(name); await tid('war-create').focus()
+  }
+  for (const [gap, a, b] of [[0, '2028-02-01', '2028-02-29'], [40, '2028-03-01', '2028-03-31']] as const) {
+    await open(a, b, 'Gap ' + gap)
+    const sent = [key('keyDown'), key('keyUp')]; await new Promise(r => setTimeout(r, gap)); sent.push(key('keyDown'), key('keyUp')); await Promise.all(sent)
+    await page.waitForTimeout(700)
+    expect.soft([await tid('war-sheet').count(), await page.evaluate(() => (document.activeElement as HTMLElement).dataset.testid)], `a second Enter ${gap} ms behind`).toEqual([0, 'hol-save'])
+    await expect(tid('hol-waiting'), 'still kept').toHaveCount(1)
+  }
+  /* no task let through: read one microtask after the press, before the browser can hand the page another key */
+  await open('2028-04-01', '2028-04-30', 'April')
+  expect(await page.evaluate(async () => {
+    const q = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`)
+    q('war-create')!.click(); await Promise.resolve()
+    return { on: (document.activeElement as HTMLElement).dataset.testid, sheet: !!q('war-sheet') }
+  })).toEqual({ on: 'hol-save', sheet: false })
+})
+/* the same redesign: Tab forward reaches the button and brings it into sight, as Shift+Tab does; and the window dragged lower with the keys on the button, which puts it under the
+   fold, does not leave them there */
+test('the Holidays form, the keys: Tab forward brings the button into sight, and a window dragged lower does not leave them on it out of sight', async ({ page }) => {
+  const { tid, press, drag, room } = await lowHolidayForm(page)
+  const keys = () => page.evaluate(() => { const a = document.activeElement as HTMLElement, b = a.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return [a.dataset.testid ?? a.tagName, !!t && a.contains(t)] })
+  await press(tid('holcal-day-2028-01-04')); await press(tid('hol-save')); await expect(tid('hol-wait-create')).toHaveCount(1); await drag(560); await press(tid('hol-save'))
+  expect(await room.evaluate(e => e.scrollTop), 'the premise: from the first line').toBe(0)
+  await tid('hol-short').focus()
+  for (let i = 0; i < 60 && (await keys())[0] !== 'hol-wait-create'; i++) await page.keyboard.press('Tab')
+  await page.waitForTimeout(100); expect(await keys(), 'reached by Tab forward').toEqual(['hol-wait-create', true]); expect.soft(await holWayOut(room)).toBe(true)
+  /* dragged up, all in sight: they stay; dragged low again, the button goes under the fold */
+  await drag(70); await page.waitForTimeout(150); expect(await keys(), 'dragged up').toEqual(['hol-wait-create', true])
+  await drag(560); await page.waitForTimeout(150); expect.soft([await room.evaluate(e => e.scrollTop), ...await keys()], 'dragged low with the keys on it').toEqual([0, 'hol-save', true])
+})
+/* the same read, older than the mark: the wait ended by a refusal takes its button away, and the keys were on nothing */
+test('the Holidays form, the keys: a wait that ends in a refusal leaves them on Save, from its own button and from the New period window', async ({ page }) => {
+  test.slow()
+  const { tid, press, drag } = await lowHolidayForm(page)
+  const keys = () => page.evaluate(() => { const a = document.activeElement as HTMLElement, b = a.getBoundingClientRect(), t = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return [a.dataset.testid ?? a.tagName, !!t && a.contains(t)] })
+  const to = async (d: string) => { for (let i = 0; i < 40 && !(await tid('holcal-day-' + d).count()); i++) await press(tid('holcal-next')); await press(tid('holcal-day-' + d)) }
+  /* a period of a part of the year, made in the window, that ends inside his dates */
+  expect(await page.evaluate(() => (window as any).lwCreateWar('Quarter', '2028-01-01', '2028-03-31'))).toBe('created')
+  await to('2028-08-07'); await to('2028-08-11'); await press(tid('hol-save')); await drag(560); await press(tid('hol-save'))
+  await tid('hol-wait-period').focus(); await page.keyboard.press('Enter'); await expect(tid('war-sheet')).toHaveCount(1)
+  for (const d of ['2028-04-01', '2028-08-09']) { for (let i = 0; i < 12 && !(await tid('war-day-' + d).count()); i++) await press(tid('war-next')); await press(tid('war-day-' + d)) }
+  await tid('war-name').fill('Cut'); await tid('war-create').focus(); await page.keyboard.press('Enter'); await expect(tid('war-sheet')).toHaveCount(0); await expect(tid('hol-waiting')).toHaveCount(0)
+  await page.waitForTimeout(100); expect.soft(await keys(), 'the window made a period that ends inside his dates').toEqual(['hol-save', true])
+  /* the whole year made, over dates that run into the next: high and low */
+  await drag(70)
+  for (const [y, a, b] of [[70, '2029-12-31', '2030-01-02'], [560, '2031-12-31', '2032-01-02']] as const) {
+    await drag(70); await to(a); await to(b); await press(tid('hol-save')); await expect(tid('hol-wait-create')).toHaveCount(1); await drag(y); await press(tid('hol-save'))
+    await tid('hol-wait-create').focus(); await page.keyboard.press('Enter'); await expect(tid('hol-waiting')).toHaveCount(0); await expect(tid('hol-err')).toContainText('run past')
+    await page.waitForTimeout(100); expect.soft(await keys(), `the year made, the form at ${y}`).toEqual(['hol-save', true])
+  }
+})
+/* the same read: letters larger than ours in the lowest strip. The line is shorter than the room but begins below its top, so it was judged to fit by waiting, and hidden whole; with the green line
+   said too, the line looked for was the green one, first in the page though red stands first on screen */
+test('the Holidays form at its lowest with larger letters: why Save did not save is never hidden, alone or with the others', async ({ page }) => {
+  const { tid, press, drag, room } = await lowHolidayForm(page)
+  const first = () => room.evaluate(e => { const red = e.querySelector('.every-err')!, g = document.createRange(), b = e.getBoundingClientRect(); g.selectNodeContents(red); const l = g.getClientRects()[0]
+    const foot = Math.min(l.bottom, b.bottom); return [l.top + 5, (l.top + foot) / 2, foot - 3].map(y => { const t = document.elementFromPoint(l.left + 3, y); return !!t && red.contains(t) }) })
+  for (const [size, line] of [[18, 22], [22, 26], [26, 30], [40, 56]]) {
+    await page.addStyleTag({ content: `.hol-room > .every-err,.hol-room > [data-testid="hol-outdate"]{font-size:${size}px!important;line-height:${line}px!important}` })
+    await drag(70); await press(tid('holcal-day-2028-01-04')); await drag(580); await press(tid('hol-save')); await expect(tid('hol-waiting')).toHaveCount(1); await page.waitForTimeout(100)
+    for (const id of ['hol-err', 'hol-outdate']) expect(await tid(id).evaluate(e => getComputedStyle(e).fontSize), `the premise: the letters of ${id}`).toBe(`${size}px`)
+    expect.soft(await first(), `with the others, letters ${size}`).toEqual([true, true, true])
+    /* alone: a short form that is none */
+    await drag(70); await tid('hol-short').fill('#'); await press(tid('holcal-day-2028-01-18')); await drag(580); await press(tid('hol-save')); await expect(tid('hol-waiting')).toHaveCount(0); await expect(tid('hol-outdate')).toHaveCount(0); await page.waitForTimeout(100)
+    expect.soft(await first(), `alone, letters ${size}`).toEqual([true, true, true])
+    await drag(70); await tid('hol-short').fill('PH')
+  }
+})
+test('the Holidays form on a phone held sideways: what is said ends on a whole line, with the mark', async ({ page }) => {
+  test.skip(!isPhone(), 'a phone held sideways')
+  const { tid, press, room } = await lowHolidayForm(page)
+  await press(tid('holcal-day-2028-01-04')); await press(tid('hol-save')); await expect(tid('hol-waiting')).toHaveCount(1)
+  for (const [width, height] of [[874, 402], [740, 340]] as const) {
+    await page.setViewportSize({ width, height }); await page.waitForTimeout(300)
+    await room.evaluate(e => { e.scrollTop = 0 }); await page.waitForTimeout(100)
+    const s = await holSaidSeen(page)
+    expect.soft([s.cut, s.part], `no line cut, and a message that does not fit waits whole, ${width} by ${height}`).toEqual([[], []])
+    expect.soft(s.mark, `the mark, ${width} by ${height}, ${s.high} high`).toBe(s.hidden ? `↓ ${s.hidden} more` : '')
+    if (height === 402) expect.soft(s.mark, 'two fit there, as drawn').toBe('↓ 1 more')
+  }
 })
 
 /* one published day: the height at which its green line just fits is worked out from the room its messages have (a pixel lower, a pixel less), then each height about it is pressed: the fault stood at two of them on a phone */
