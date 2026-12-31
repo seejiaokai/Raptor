@@ -149,3 +149,21 @@ FULL, high risk (approving leave, saved data). The plan: `docs/superpowers/plans
 **Tests that ask something else (D4503), to be named to him:** two that let "Approve all" keep its question through "Pick dates…" (`pickdates.test.tsx`, `leavewar.spec.ts`; D4416); `apprstood`'s "a key between two taps", any key before, only Enter, Space or Escape now (D4890, reading 5); several that wait longer before a press on a line (D4799).
 
 **Pictures kept:** `kept/2026-12-31-lw-double-taps/`. **Not walked, and why:** "Approved 2 of 3 bids" (seven ways tried: a medical over a waiting day takes the request away; its unit test holds it); a real iPhone and an iPad's pencil (no device); dragging the page's scroll bar (the test browser draws none).
+
+## 16. The third part: one by one, quickly (his D4891; chat 666, 31 Dec 26)
+
+**What:** after one line's own Approve or Refuse the lines that move up wait about 0.35 s from tap to tap, no longer 0.6 s; every other wait on Approvals stays. Plan: Step 9. Tier FULL: it decides who gets leave.
+**The size of the walk, before it starts (D607):**
+1. *Type:* E and C (a control answers sooner; the note is replaced in one drawing); high risk, for a stray press approves a leave.
+2. *Only a walk can find:* whether a thumb's run feels whole on a phone, a PC, by the keys, just above the note and at the foot; what a real browser's slide, scroll bar and iPhone-named clicks do to it. The tests hold the times to the millisecond (`apprstood` "one by one"), each saved leave (`approvals-stood-leavewar.spec.ts`) and what a refused press met.
+3. *The ledger:* walks A to E of this job, about an hour each, 378 to 645 pictures; what they found was always a second press on something just come, twice after a first cure.
+4. *Chosen:* one walk, F, by one fresh Opus in Claude's cloud: ten ordinary minutes and nine scenarios (F9, a real scroll bar gone with the line, added after the reads), phone and desktop, his iPhone's names, a slowed phone, both builds; about an hour. Order: `../superpowers/briefs/2026-12-31-lw-landings-walk-f.md`.
+5. *After it:* below, and the ledger's row.
+
+**The reads, all blind** (read first, then the walk: it changes when a press counts, and draws nothing new, D4692):
+- *Read 7* (two Astras, an Opus) on the build: four gaps in the app, each shown in a failing test: Approve sliding where Refuse stood as a PC's scroll bar goes; a slide begun afresh; the keys on a line that did not rise; the wait counted again at each line. Mended.
+- *Read 8* (the same seats, fresh) on those mends: two of them fell short. In a narrower PC window (about 701 to 1206 wide) the whole line is carried sideways and Approve still comes where Refuse stood (all three); a slide the browser begins late outlasts its 0.2 s (both Astras). By D4871 a fresh Fable, alone, redesigned: brought up is straight up, and a slide itself says when it is over. Its bug: [FAILED-FIX-TRIAL] 9.
+- *Not a fault, the host's judgement:* a line "Approve all" could not approve answers at once (Astra 2): it did not move (D4799).
+- *Read 9* on the redesign: below.
+
+**The host's own presses:** Refuse twice 3 px inside its left edge as a real 15 px scroll bar goes, at 1000 and at 1280 wide: the next line's Approve comes under the spot both times; at 0.45 s nobody is approved, at 0.8 s he is. The slide's own clock, measured in Chromium 151 and WebKit 26.5 on a page busy 0.3 s: Chromium begins it late and says when, WebKit counts it from the asking.
