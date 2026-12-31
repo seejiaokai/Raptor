@@ -1,0 +1,94 @@
+﻿// @vitest-environment jsdom
+import { it, expect } from 'vitest'
+import { withThird, third, signInAs, signOut, at, moveMan } from '../test-support/msq-world'
+import { draft, TALLY, RANGER, AVAIL, ALL, HEX, OUTLAW, told } from '../test-support/shareddelete-bell-kit'
+import { stashDrop } from '../engine/weekstash'
+import { INPUTS, idsOf } from '../engine/inputs'
+import { addAccount } from '../state/accounts'
+import { enterSquadron, loadWeek } from '../state/store'
+import { UNIT } from '../engine/unitview'
+import { acceptInput } from '../engine/slots'
+import { afterSchedMutate } from '../state/view'
+import { schedWrite, SCHED_TYPES } from '../state/sched-commit'
+import { commitInput, draftOf, saveBatchX, mergeOil, markMoved } from '../ui/inputedit'
+import { stampChanged } from '../state/inputstamp'
+import { NOTICES } from '../state/notices'
+import { globalUndo, globalRedo } from '../undo'
+import { daySnap } from '../engine/publish'
+import { oilEarnedWork } from '../engine/oilev'
+import { toggleOilPerson, setOilBlanket } from '../ui/oilmode'
+withThird()
+const sat='2026-08-01',sun='2026-08-02',mon='2026-08-03',a='27/07/2026',b='03/08/2026'
+const rec=(title:string):any=>INPUTS.find((r:any)=>r.title===title)
+const turn=(unit:string)=>{if(UNIT!==unit)enterSquadron(unit,false,true);expect(UNIT).toBe(unit)}
+function credit(title:string,di=5){
+  const {d}=daySnap(di),w=oilEarnedWork(d,d.oilev)
+  return Object.keys(w).filter(p=>w[p]!.some(x=>x.item==='i:'+rec(title).iid))
+}
+for(const ph of [ALL,AVAIL]) for(const moved of [false,true]) it(ph+': answer with 149 Monday showing, transfer '+moved,()=>{
+  signInAs('saber');loadWeek('10/08/2026')
+  expect(addAccount('tally',TALLY,'main')).toBeNull()
+  at(sat)
+  if(moved)expect(moveMan(TALLY,'u149')).toMatchObject({ok:true})
+  expect(commitInput(null,draft({title:'Gate',type:'Duty',start:sat,end:mon,sTime:'14:00',eTime:'15:00'}),[TALLY],{oil:{[sat]:0,[sun]:0}})).toBe(true)
+  if(moved)turn('u149')
+  loadWeek(b)
+  schedWrite(SCHED_TYPES.mutate,()=>{
+    const g=rec('Gate')
+    expect(acceptInput(0,g,'g')).toBe(true);markMoved(g);afterSchedMutate()
+  })
+  expect(daySnap(0).d.ground.some((g:any)=>g.src===rec('Gate').iid)).toBe(true)
+  signOut();signInAs('tally')
+  expect(commitInput(null,draft({start:sat,title:'Brief'}),[ph,RANGER],{oil:{[sat]:0}})).toBe(true)
+  signOut();signInAs('ranger');loadWeek(b);turn('u149')
+  NOTICES.length=0
+  expect(saveBatchX(()=>{const r=rec('Brief');r.oil=mergeOil(r,{[sat]:0.5});stampChanged(r);return true}).ok).toBe(true)
+  expect(told(TALLY)).toEqual(['OIL answer changed to Yes'+(moved?'':', which earns OIL for others, not you')+' · Ranger'])
+  expect(told(RANGER)).toEqual([])
+  turn(third.u150);turn('u142');loadWeek(a)
+  expect(credit('Brief').includes(TALLY)).toBe(moved)
+  expect(credit('Brief')).toContain(RANGER)
+})
+it('two switched off and one earning, after changing squadron, then Undo and Redo the answer',()=>{
+  signInAs('ranger');loadWeek(a)
+  expect(commitInput(null,draft({type:'Duty',start:sat,title:'Cover'}),[RANGER,HEX,OUTLAW],{oil:{[sat]:0.5}})).toBe(true)
+  signOut();signInAs('saber');loadWeek(a)
+  for(const p of [RANGER,HEX]) toggleOilPerson(5,p,'i:'+rec('Cover').iid)
+  expect(credit('Cover')).toEqual([OUTLAW])
+  const save=(v:number)=>{const r=rec('Cover');expect(commitInput(r,draftOf(r),idsOf(r),{oil:{[sat]:v}})).toBe(true)}
+  save(0);turn(third.u150);turn('u142');loadWeek(b)
+  NOTICES.length=0;save(0.5)
+  const lines=()=>[RANGER,HEX,OUTLAW].map(p=>told(p))
+  const off=['OIL answer changed to Yes, which earns OIL for others, not you · Saber']
+  const want=[off,off,['OIL answer changed to Yes · Saber']]
+  expect(lines()).toEqual(want)
+  expect(globalUndo().ok).toBe(true);expect(lines()).toEqual([[],[],[]])
+  expect(globalRedo().ok).toBe(true);expect(lines()).toEqual(want)
+  loadWeek(a);expect(credit('Cover')).toEqual([OUTLAW])
+})
+
+// No screen transfer yet. The same duty, different programme switches either side of midnight.
+for (const secondOff of [true,false]) it('transfer between two non-working days, new squadron stops Sunday '+secondOff,()=>{
+  signInAs('saber');at(sat);loadWeek(b)
+  for(const u of ['u142','u149'])stashDrop(u+'@'+a)
+  expect(moveMan(RANGER,'u149')).toMatchObject({ok:true})
+  expect(commitInput(null,draft({type:'Duty',start:sat,end:sun,title:'Two days'}),[RANGER],{oil:{[sat]:0,[sun]:0}})).toBe(true)
+  loadWeek(a)
+  setOilBlanket(5,true)
+  if(!secondOff)setOilBlanket(6,true)
+  loadWeek(b);turn('u149');loadWeek(a)
+  if(secondOff)setOilBlanket(6,true)
+  turn('u142');loadWeek(b)
+  NOTICES.length=0
+  const r=rec('Two days')
+  expect(commitInput(r,draftOf(r),idsOf(r),{oil:{[sat]:0.5,[sun]:0.5}}),'answer both days').toBe(true)
+  const lines=told(RANGER)
+  loadWeek(a)
+  expect(credit('Two days',5)).toEqual([])
+  loadWeek(b);turn('u149');loadWeek(a)
+  expect(daySnap(6).d.oilev.inputs.some((i:any)=>i.iid===r.iid && i.ans===0.5)).toBe(true)
+  const ev=daySnap(6).d.oilev
+  expect(credit('Two days',6),JSON.stringify([ev.d,ev.earns,ev.inputs.find((i:any)=>i.iid===r.iid),lines])).toEqual(secondOff?[]:[RANGER])
+  expect(lines).toEqual(['OIL answer changed to Yes'+(secondOff?', which earns no OIL':'')+' · Saber'])
+})
+
