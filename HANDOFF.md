@@ -20,6 +20,21 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/lw-windows-keys-678 -->
+### CHAT 699 (after 695, 678): the Leave War's windows and the phone's keyboard, [LW-WINDOWS-ABOVE-KEYS]: the drawings APPROVED, the build after the move — written 31 Dec 26, afternoon — verify before use
+- **Approved:** "2A", then "Yes to all" (31 Dec 26), to https://claude.ai/artifact/VsvmsTSabCf6wNBFeUXz99, version 1798699317-a407; ruled D4920 (replaces D4752), D4921, D4922. The approved page and its pictures: `raptor-port/docs/mock/2026-12-31-lw-windows-keys/page.html`, `img`. His words: `raptor-port/docs/superpowers/briefs/2026-12-29-holiday-pages-his-answers.md`, its last section.
+- **STOPS HERE until the move to the new repo** (his "Yes tell them", 31 Dec 26): no plan, no build. This branch holds notes and drawings only and goes live on his "merge live".
+- **After the move, in order:** (1) the item [LW-WINDOWS-ABOVE-KEYS] whole, then the full rows of D4749 to D4751 and D4920 to D4922. (2) Drawn for him, told to him as the next: a merged bar saved over an Off day or a holiday wipes it unsaid ([EVENT-WINDOW-LEADS] 27, 28). (3) The plan, a draft written before the drawings changed: `raptor-port/docs/superpowers/plans/2026-12-31-lw-windows-above-keys-plan.md` (its head says what to rewrite), read twice; ranked HIGH, tier FULL (which day a merged event is saved on decides who earns OIL). (4) Build, checks, his look on his own iPhone.
+- **Other chats:** told on 31 Dec what this job changes and leaves, its answer in the plan: 666 (pull request 1111, a draft) changes `leavewar/ui/Sheet.tsx` and `doubletap*.test.tsx`: settle it with that chat before building; whoever merges second runs `e2e/eventfoot-leavewar.spec.ts` with both in. 689 (after 687 and 685; pull request 1116) builds the holiday drawings in `EventSheet.tsx`, free to go on now 1113 is in.
+- **Beside it, one after the other, same file:** [EVENT-PICKED-PRESET], the wrong kind of event saved, live: step 3 of D4871, a fresh Astra designs it, a fresh Opus checks. [EVENT-WINDOW-LEADS] 35, "This day" on a merged bar: with this job.
+- **Kept for the new windows' combined drawing:** two leaves, a remark typed in each, one Save pressed: does it save both?
+- **Walk pictures** of 1113 kept till 14 Jan 27: `D:/raptor-work/677/walks`, `678/walks`.
+- **Folders:** walk pictures kept till 13 Jan 27 (D3391): `D:/raptor-work/660/walk` (its `outx` is named by [CHANGES-LIST-JUMPS]). To go, looked at first: `D:/raptor-work/695/draw` once built; `D:/raptor-work/678/main`, `678/readers/{astra,opus}*` (the folders, never the reports), `D:/raptor-work/652/readers/`, `651/readers/`, `639/readers/` `639/mock/app`. Kept: `D:/raptor-work/569/walks/` till 7 Jan 27; the three read copies of chat 585 (`D:/raptor-work/585/read3-*`), which link to its old folder's packages.
+- **Look-back jobs:** `raptor-port/docs/superpowers/briefs/2026-12-22-look-back-fix-briefs.md` (Part A), `2026-12-23-look-back-walks-prompt.md` beside it. **Still open:** [AWARD-EDIT-STALE-DAYS] (needs a second device), [CUT-INPUT-OIL-DOUBLE] (after 1088), [LW-SILENT-DROPS] (D4622). **D26** is held by him.
+- **Kept from chat 660, still true:** the two pages he answered: https://claude.ai/artifact/VHM3z8BmHhNevnFbvvoYMr (the look), https://claude.ai/artifact/5D4axPW44qPBLi6H8jv3sY (the drawings); his answers: `raptor-port/docs/superpowers/briefs/2026-12-29-holiday-pages-his-answers.md`.
+- **Rulings:** D4749 to D4751, D4920 to D4922 · **Limits raised:** the Leave War page 141794 to 144616, `OUTSTANDING.md` 6053 to 6071 lines · **Walk:** none yet · **Next chat number:** by the live titles (D1744) · **Model:** Opus 5.6, high
+<!-- /now -->
+
 <!-- now:claude/repo-move-702 -->
 ### CHAT 702 (after 700): the move to the new repo is TALON, [GITHUB-SHRINK]; not yet the clean point — written 31 Dec 26, about 14:50 — verify before use
 - **What it is:** he asked when the clean point comes to move to the new repo. Asked A, his own copy, or B, the IT side's, he answered **"A"** (31 Dec 26). The agent's reading: that is **talon** (D3376, 6 Dec 26), planned to revision 5 and rehearsed on 8 Dec 26: `raptor-port/docs/superpowers/plans/2026-12-06-github-shrink-talon-plan.md`. Never write a second plan. Chats 700 and 702 both asked him this without finding it; told to him.
@@ -32,23 +47,6 @@ the later merge keeps both (D78).
 - **His "Yes tell them", 31 Dec 26, about 12:35:** every chat finishes its one job and starts nothing new until the move, [LW-WINDOWS-ABOVE-KEYS] stopping at its drawings. All nine chats received it.
 - **From chat 696's block, its job live:** [PH-PUBLISH-AGAIN-BELL] (D4830) may now be built, after the move; `D:/raptor-work/692/read-a1` and `read-a2` stay until [REQ-ROW-REVIVES] is built.
 - **Rulings:** none new · **Walk:** none, no app change · **Reads owed:** none · **Work files:** `D:/raptor-work/702/` · **Next chat number:** 703 or the next free one by the live titles (D1744) · **Model:** Opus 5.6, high.
-<!-- /now -->
-
-<!-- now:claude/event-save-foot-660 -->
-### CHAT 678 (after 677) — [EVENT-WINDOW-SAVE-FOOT], pull request 1113: his "merge live" given; the next design agreed — written 31 Dec 26, late morning — verify before use
-- **The job is done.** Save held at the Leave War event window's foot, the green words just above it (his D4747). The sheet, whole: `raptor-port/docs/handpass/2026-12-30-event-window-save-foot.md`. The item is in the archive.
-- **His "merge live. all windows." (31 Dec 26, about 10:35):** 1113 merges once its full check is green with `main` in (1118, notes only); then the live check, and one line to 685 and 666. If `main` does not hold it, start there.
-- **"all windows" is his yes to the next design:** its rulings D4749 to D4752, its job [LW-WINDOWS-ABOVE-KEYS] and all that was talked through are on the branch `claude/lw-windows-keys-678`, pushed, not merged. Next there: the drawings for him first.
-- **The design, his words and all he was told:** `raptor-port/docs/superpowers/briefs/2026-12-29-holiday-pages-his-answers.md`, its last section; Astra's review and what each point was found to be: `2026-12-31-event-window-phone-astra-review.md` beside it; scripts and pictures `D:/raptor-work/678/idea`.
-- **"This day" on a merged event ([EVENT-WINDOW-LEADS] 35):** he could not repeat it on his phone. Pressed again on the live link and the preview, an iPhone's engine and Chromium: it needs a run made as "One merged bar"; "Repeat each day" keeps each day its own and is right (`replicate.mjs`).
-- **Filed by this job:** [EVENT-PICKED-PRESET] (recommended next: the wrong kind of event saved, live; two cures fell short; the first bug of the order after a failed fix, D4871, at its step 3: a fresh Astra designs it, a fresh Opus checks); [EVENT-WINDOW-LEADS] (27) to (36); [CALENDAR-KEYS-LEADS] (9).
-- **Other chats:** 685 builds the holiday drawings and leaves `EventSheet.tsx` and `eventsheet.css` alone until 1113 is live (told of the one overlap, `e2e/leavewar.spec.ts` at 4863). The branch also holds chat 660's steadied `leavewar/ui/doubletap.test.tsx` (`4792601c26`). Chat 666 (pull request 1111) changes the same file and `leavewar/ui/Sheet.tsx`: whoever merges second keeps 666's test file whole and runs `e2e/eventfoot-leavewar.spec.ts` again with both in.
-- **Browser tests of this file on his PC:** `node scripts/gatelock.mjs exec "…" -- npx playwright test e2e/eventfoot-leavewar.spec.ts` (the guard refuses it bare until it is on `main`).
-- **Clean-up:** two previews (ports 4604, 4605; `gatelock.mjs port --release` both). Once live: `D:/raptor-work/678/main`, the readers' copies `678/readers/{astra,opus}*` (written results kept). Walk pictures kept two weeks past merge: `677/walks`, `678/walks`.
-- **Folders:** walk pictures kept till 13 Jan 27 (D3391): `D:/raptor-work/660/walk` (its `outx` is named by [CHANGES-LIST-JUMPS]). To go, looked at first: `D:/raptor-work/652/readers/`, `651/readers/`, `639/readers/` and, once this job is live, `639/mock/app`. Kept: `D:/raptor-work/569/walks/` till 7 Jan 27; the three read copies of chat 585 (`D:/raptor-work/585/read3-*`), which link to its old folder's packages.
-- **Look-back jobs:** `raptor-port/docs/superpowers/briefs/2026-12-22-look-back-fix-briefs.md` (Part A), `2026-12-23-look-back-walks-prompt.md` beside it. **Still open:** [AWARD-EDIT-STALE-DAYS] (needs a second device), [CUT-INPUT-OIL-DOUBLE] (after 1088), [LW-SILENT-DROPS] (D4622). **D26** is held by him.
-- **Kept from chat 660, still true:** the two pages he answered: https://claude.ai/artifact/VHM3z8BmHhNevnFbvvoYMr (the look), https://claude.ai/artifact/5D4axPW44qPBLi6H8jv3sY (the drawings); his answers: `raptor-port/docs/superpowers/briefs/2026-12-29-holiday-pages-his-answers.md`.
-- **Rulings:** D4749 to D4752, on the other branch · **Next chat number:** by the live titles (D1744) · **Model:** Opus 5.6, high
 <!-- /now -->
 
 <!-- now:claude/new-order-stays-686 -->

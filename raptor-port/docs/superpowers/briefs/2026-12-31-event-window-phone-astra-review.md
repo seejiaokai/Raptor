@@ -2,6 +2,7 @@
 
 His words, 31 Dec 26: "/impeccable Astra Any other areas u foresee to be an issue and how's the design opus made?". The design it judged and what he was told of it:
 `2026-12-29-holiday-pages-his-answers.md`, its last section. Order, script and pictures: `D:/raptor-work/678/idea`.
+His answer, "all windows", the same day: D4750, D4751 and D4752. The job: [LW-WINDOWS-ABOVE-KEYS].
 
 ## What the host found of each point
 | Point | Found | What it changes |
