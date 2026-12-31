@@ -399,6 +399,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [INTIME-WALK-SMALL-FINDS] — small things met while walking the In-time lines: the History bubble stays after Escape closes its window, a formation renamed leaves its time to the whole wave, a hidden note comes back when its line number changes — placed by the agent, low.
 - [OIL-DECISION-NAME] — "What this day earns · changed" in "To go out" names nobody, even where one press on the OIL Earn page did it.
 - [WAITING-NAMES-RARE] — "To go out" names the wrong person, or says "earlier", in a few rare orders of presses: things that look alike, rows an older version brought back.
+- [GROUND-LOAD-SMALL-FINDS] — small finds of the Ground Programme and load work: a plan picked does not say where a meeting went when its new week was never opened; six more.
 - [REFILED-READS-PENDING] — a meeting deleted from a published day and filed again just the same reads "2 pending" though nothing differs; on the live app too.
 - [RETIMED-THEN-DRAGGED] — an item given another's start on a published day and then dragged past it: "To go out" says the time, not the new order. Older than pull request 1088, and mended in it: leaves the list once that is live.
 - [MIDNIGHT-CLASHES] — warnings round midnight and round a meeting of two days: true clashes told by nobody, false ones told, a published day's count and four names with them. On the live app; the next warnings job, a design first.
@@ -695,6 +696,17 @@ Filed under his D4782: a rare wrong name is written down and mended later. The l
 4. **The last filer named for another's move and time** (29 Dec 26, chat 653, Astra 2's read of D4785; pressed by the host). Friday is out, a Thursday-Friday Review has its row on Thursday. Hunter moves the row to Friday, Ranger gives it 09:10, Saber rejects it and accepts it again on Friday: the one line for the move and the time names Saber, not Ranger. The other way round (away from Friday and back) is right.
    `engine/waiting.ts handsOf` (`loaded`) takes the last act that put the row on Friday; cure, the reader's: an Accept back onto the day it was on keeps the name of whoever put it there.
 **Place:** the next job on "To go out"; high risk (the published record's list). One answer to "whose row is this" for a row an older version brought back would end 2 (c) and its kind.
+
+### [GROUND-LOAD-SMALL-FINDS] Small finds of the Ground Programme's order and the load of a published version (found 31 Dec 26 and 1 Jan 27, chat 680) — OPEN
+Low harm each; none changes the count or a published day.
+1. **A plan picked says nothing of a meeting that went to a week nobody opened** (older; Astra 1, 1 Jan 27, seen failing in `D:/raptor-work/680/pub/c12-astra1`, `zz-reader/message.test.tsx`). File Review on Friday 17 Jul, copy Plan A to B, move it to Friday 24 Jul in its window, pick A: "Friday is now "Plan A"." and no word of Review, though a move within the week is told. Cause: `engine/publish.ts rowsLeftOut` asks for a saved row; cure: the day it starts, as `ui/leftout.ts whyOff` does for a load, one body for both.
+2. **"Discard N edits" for an older version** is counted against the version that is out, so it can say 1 for a load that changes nothing (older).
+3. **An input put back under Unavailable** wears no just-added ring: D4884 names the Ground Programme alone. Put to him with a picture when that list is next touched.
+4. **The passing note after a load** says part of what the box "Left out" shows: hold it against D850 when it is next touched.
+5. **A meeting of several days whose first day is moved earlier** follows it where its day was never saved, and stays where it stood once saved (D175 allows both).
+6. **Code nobody can reach now:** `adopts` and `strays` in `ui/interactions.ts` (an Accept that finds its row standing) and their note: for the code-tidiness audit.
+7. **At the shared database:** an Accept, or a template, writes `came` on the member's own input, so his save at the same moment could be refused over something he cannot see: keep `came` out of that comparison, or on a record of its own ([DB-STEP], [DB-SYNC-MODEL]).
+**Place:** 1 with the next job on plans; 2 to 5 with the next job on loads; 6 with the audit; 7 with the database step.
 
 ### [REFILED-READS-PENDING] A meeting deleted and filed again just the same: "2 pending", nothing differs (found 29 Dec 26, chat 650, by an Opus reader of pull request 1088) — OPEN
 **What happens:** Friday is out with Nomad's Review, 09:00 to 10:00. Hunter deletes it (1 pending, right), then files the very same meeting again. "To go out" says "Review, on the programme" and "REVIEW, on the programme → removed", 2 pending; an amendment would go out for nothing. The same presses with a leave give 0.
