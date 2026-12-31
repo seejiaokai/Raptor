@@ -3,7 +3,9 @@
    "The row finder"). A request over several days has its one row where a scheduler put it. The finder (engine/weekstash.ts rowElsewhere) missed
    that row when another squadron was picked, or when the week on screen was of another year, and a second one was worked out on the request's first
    day: Tally, a SANS person whose duty stands on the Monday, was told that he earns OIL on the Saturday, and earned none. The first cases are
-   Astra's (chat 688's read), moved in: each is saved by the app's own doors, then held against what the day credits once it is opened. */
+   Astra's (chat 688's read), moved in: each is saved by the app's own doors, then held against what the day credits once it is opened.
+   (Turned 1 Jan 27 by D4882, D175: a filed input has its line on its first day before anybody opens that week, so Accept on a later day is refused,
+   and the duty here comes to its Monday by its dates; the finder of saved rows, asked here, is `savedRowElsewhere` now.) */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { at, moveMan, withThird, signInAs, signOut } from '../test-support/msq-world'
 import { ALL, AVAIL, KESTREL, RANGER, TALLY, draft, told } from '../test-support/shareddelete-bell-kit'
@@ -11,12 +13,13 @@ import { INPUTS, idsOf } from '../engine/inputs'
 import { rosterOf } from '../engine/roster'
 import { CURWEEK } from '../engine/waves'
 import { UNIT } from '../engine/unitview'
+import { dayIso } from '../engine/verid'
 import { DAYS } from '../engine/data'
-import { acceptInput } from '../engine/slots'
+import { acceptInput, unacceptInput } from '../engine/slots'
 import { daySnap } from '../engine/publish'
 import { unsavedWeek } from '../engine/weekctx'
 import { inputEarners, oilEarnedWork } from '../engine/oilev'
-import { rowElsewhere, stashDays, stashDrop, stashHas, stashPut } from '../engine/weekstash'
+import { savedRowElsewhere as rowElsewhere, stashDays, stashDrop, stashHas, stashPut } from '../engine/weekstash'
 import { addAccount } from './accounts'
 import { stampChanged } from './inputstamp'
 import { NOTICES } from './notices'
@@ -36,13 +39,16 @@ beforeEach(() => {
 const the = (title: string): any => INPUTS.find((r: any) => r.title === title)
 /** the day of every row it has: two on one day read [5, 5] */
 const rows = (days: any[], r: any): number[] => days.flatMap((d: any, i: number) => ((d?.ground || []) as any[]).filter(g => g.src === r.iid).map(() => i))
-/** Tally's duty over these days, answered No, put on the programme of the week's `di`th day by a scheduler */
+/** Tally's duty over these days, answered No, its row on the programme of the week's `di`th day: filed for that day alone, put there by a scheduler, then
+ *  given the other days, which leaves its line where it stands (D4882) */
 const duty = (start: string, end: string, week: string, di: number, who = TALLY): any => {
-  expect(commitInput(null, draft({ type: 'Duty', title: 'Gate', start, end, sTime: '14:00', eTime: '15:00' }), [who], { oil: { [start]: 0 } })).toBe(true)
+  const on = dayIso(week, di), o = { type: 'Duty', title: 'Gate', sTime: '14:00', eTime: '15:00' }
+  expect(commitInput(null, draft({ ...o, start: on, end: on }), [who])).toBe(true)
   loadWeek(week)
   const r = the('Gate')
-  expect(acceptInput(di, r, 'g'), 'the premise: put on the programme there').toBe(true)
+  expect(unacceptInput(di, r)).toBe(true); afterSchedMutate(); expect(acceptInput(di, r, 'g'), 'the premise: put on the programme there').toBe(true)
   markMoved(r); afterSchedMutate()
+  expect(commitInput(r, { ...draftOf(r), start, end }, [who], { oil: { [start]: 0 } })).toBe(true); afterSchedMutate()
   expect(rows(DAYS, r)).toEqual([di])
   return r
 }
