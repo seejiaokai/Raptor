@@ -21,14 +21,15 @@ the later merge keeps both (D78).
 
 ## Now
 <!-- now:claude/infallible-volhard-a93a35 -->
-### THE CHAT OF 31 DEC 26, NOON: every chat's progress, and what to build after the move to a new repo — written 31 Dec 26 — verify before use
+### CHAT 700: every chat's progress, and what to build after the move to a new repo — written 31 Dec 26 — verify before use
 - **What it is:** he asked how far each chat is, when a clean point comes to move to another repo, and which feature first. Notes only, no app change; it holds no job of the app.
 - **Recorded:** D4910, low-priority fixes last (cleared by two fresh Opus readers in turn), D23 marked narrowed; his words on SANS, the Tracker and the Leave War, [FEATURE-WISHLIST]. The branch changes a working guide, so it waits for his "merge live"; no pull request yet.
 - **Told him, estimates only:** the open jobs live 1 to 4 Jan; a clean point 3 to 4 Jan with known faults left, 10 to 14 Jan with the harmful ones done.
 - **The 11 harmful jobs put to him, NOT YET ANSWERED ("Should detachments start once these 11 harmful fixes are done, whatever small faults turn up?"):** the five detachments rest on: [OIL-SECOND-WEEK-STALE] with [OIL-SWITCH-OWN-ROW]; [REQ-ROW-REVIVES]; [MIDNIGHT-CLASHES]; [CUT-INPUT-OIL-DOUBLE] with [LOAD-VOID-REFUSAL] and [LOAD-CUT-INPUT-PLACE]; [SIGNED-DAY-NAMES]. The six beside them: [FIRST-ADMIN-WALK-LEADS] (34); [UNDO-BOXES-FOLLOW]; [EVENT-PICKED-PRESET]; [TRK-IMPORT-REFUSE]; [TRK-LINE-LOSES-LINK]; D2 of [MSQ-LATER-LIST] (on his hold) with [LW-SILENT-DROPS] (2). Several of these items stand on the open branches of pull requests 1088, 1104 and 1109.
 - **To ask him, by D4910:** [FIRST-ADMIN-WALK-LEADS] (44), a pen or finger put down while the right mouse button is held can take a person off a calendar note; it does harm and he named that kind as low. Recommended: leave it last.
 - **Not settled:** whether the new repo is his own copy or the IT side's; what expanding SANS means. **Not compared by anybody:** the look-back's seven walks, listed as not started, against the full check of 27 Dec 26.
-- **Later the same day, D4911:** nobody uses the app yet, so the move waits only for a clean point, about 3 to 4 Jan; the eleven can be done after it. **Asked, not answered:** shall the chats finish their one job and start nothing new until the move (recommended, [LW-WINDOWS-ABOVE-KEYS] stopping at its drawings)?
+- **Later the same day, D4911:** nobody uses the app yet, so the move waits only for a clean point, about 3 to 4 Jan; the eleven can be done after it. **His "Yes tell them", 31 Dec 26, about 12:35:** every chat finishes its one job and starts nothing new until the move, [LW-WINDOWS-ABOVE-KEYS] stopping at its drawings. Sent to 657, 666, 680, 682, 694, 696, 697, 698 and 699; five were busy, so look that each has read it.
+- **At the clean point, before the move, look:** those seven pull requests live; no branch holding the only copy of a note (`claude/nostalgic-tu-23cd72`, the Tracker line job, has no pull request and no live chat; `claude/lw-windows-keys-678`; the limits test's own branch; this one); drafts 884, 1021, 1022, 1076 closed or listed; `main`'s own check green.
 - **Rulings:** D4910, D4911 · **Walk:** none, no app change · **Reads owed:** Astra and a fresh Opus on the one line changed in `raptor-port/docs/bug-check-order.md` §5 (D4349) · **Model:** Opus 5.6, high.
 <!-- /now -->
 
