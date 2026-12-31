@@ -70,9 +70,9 @@ Subagent (general-purpose):
     that no existing run answers — and then a focused test, never a
     package-wide suite, race detector run, or repeated/high-count loop. If
     heavy validation seems warranted, recommend it in your report instead of
-    running it. Several unit test files, or a slow one, go to GitHub by this
-    exact line, all but the files filled in (none given: list them for your
-    host, D4854): [SEND LINE]. If you cannot run commands in this environment,
+    running it. Several unit test files, or a whole slow one, you list for your
+    host, who sends them: a send takes the whole folder, another helper's
+    half-done work too (D4851). If you cannot run commands in this environment,
     name the test you would run.
 
     Warnings or other noise in the implementer's reported test output are

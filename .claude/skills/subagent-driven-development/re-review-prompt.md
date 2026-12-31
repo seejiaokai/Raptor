@@ -70,9 +70,9 @@ Subagent (general-purpose):
     and verify the claims against the diff. Do not re-run the suite to
     confirm their report. Run a test only when reading the code raises a
     specific doubt that no existing run answers — and then a focused test,
-    never a package-wide suite. Several unit test files, or a slow one, go to
-    GitHub by this exact line, all but the files filled in (none given: list
-    them for your host, D4854): [SEND LINE]
+    never a package-wide suite. Several unit test files, or a whole slow one,
+    you list for your host, who sends them: a send takes the whole folder,
+    another helper's half-done work too (D4851).
 
     [FINAL_REVIEW_ONLY: when this re-reviews the final review's fixes and you
     are an Astra reader, run every test in the affected areas and name the file
