@@ -28,3 +28,19 @@ carrying it out.
 - The reviewer's template saying "How to fix (if not obvious)" (Astra's finding 10): Astra reads the Codex guide before any review, and that asks for
   the exact fix, the proof and the test.
 - Two chats entering a tenth bug at the same minute (Astra's suspicion): each searches the open branches first, and the later merge sees the clash.
+
+## The second change, the same day: the order has no end (D4871)
+
+What was read: commit `fd0fc65d79`. One round, Astra and a fresh Opus, both on high, blind to each other, the Opus also checking the new rule lines and
+that nothing D4870 or D4597 required is lost (D4349, D3244). The brief and the reports: `D:/raptor-work/686/`. Both said the ruling matches his words.
+
+| What | Found by | What was done |
+|---|---|---|
+| "Astra sent" was both a mark (the builder has gone) and a note (Astra has been asked) | Opus | The note reworded; the mark never written before the builder goes |
+| D4340's row and the open job [STANDBY-FLIES-STRIP-START] still ordered the pair | both | Both follow D4871 |
+| An older ledger's `pair due` and `pair sent` had no meaning left | both | One line under the table |
+| A stand-in's design refused twice could start the step again | both | The first mark's rule 1 |
+| The general page read as if only bugs that reach Astra are entered | Opus | "when it first goes to Fable" |
+| What is recorded could not be set beside the old figures | both | App or tool, built or not, held or failed and why, how it ended |
+| A bug redesigned by a Fable before 31 Dec 26 had no place in the count | Opus | Entered apart; counts among Astra's first three (the agent's reading) |
+| The stand-in's thinking level, and that nothing is owed | both | Stated |
