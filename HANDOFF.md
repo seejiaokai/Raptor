@@ -23,12 +23,10 @@ the later merge keeps both (D78).
 <!-- now:claude/new-order-stays-686 -->
 ### CHAT 686 (after "Astra bug fix token cost"): the new order after a failed fix stays, with no end (his D4871) — written 31 Dec 26, 10:45 — verify before use
 - **His words, 31 Dec 26, about 10:20:** *"B actually just continue using the new bug check. Just give me info on how it turns out vs the old one."* Recorded as D4871, which replaces D4870 (the trial of ten, live in pull request 1115) and D4597 (the pair).
-- **Done:** the full row, the pages, the steps' page, every guide in [FAILED-FIX-TRIAL]'s list, all on this branch.
-- **Pick up here:** (1) a fresh Opus checks D4871's lines and that nothing D4870 or D4597 still required is lost (D4349, D3244); (2) the guides' one round, Astra and a fresh Opus (D1761), the two jobs may be one Opus; (3) the pull request and its full check; (4) his "merge live": his "auto merge live" covered the night of 31 Dec only; (5) one line to every running chat (D4401) and the main folder brought level.
-- **After it:** the comparison goes to him after the first ten bugs that reach Fable. None so far.
-- **Rulings:** D4871 (this chat holds to D4874) · **Walk:** none, no app change · **Reads owed:** the two above · **Next chat number:** 688 or the next free one by the live titles.
+- **Where it stands:** built, read by Astra and a fresh Opus, both answered (`raptor-port/docs/superpowers/briefs/2026-12-31-failed-fix-guides-reads.md`). He said *"merge live when ready"* (31 Dec 26, about 10:29): it merges once its full check is green; then the live check, the main folder brought level and one line to every running chat (D4401). If `main` does not hold it, start there.
+- **After it:** the comparison goes to him once the first ten bugs that reach Fable have each ended. None so far.
+- **Rulings:** D4871 (this chat holds to D4874) · **Walk:** none, no app change · **Reads owed:** none · **Next chat number:** 688 or the next free one by the live titles.
 - **Work files:** `D:/raptor-work/686/`, `D:/raptor-work/interesting-bhabha/` (the old order's figures).
-- **Opening line:** Read HANDOFF.md on the branch claude/new-order-stays-686, the block of chat 686. First git fetch, then git switch claude/new-order-stays-686; if it is refused, tell me and stop. Then pick up where "Pick up here" says.
 <!-- /now -->
 <!-- now:claude/users-small-644 -->
 ### CHAT 667 (after 664, 663, 661, 659, 644): THREE SMALL FAULTS OF ADMIN → USERS, AND HIS D4812 ([FIRST-ADMIN-WALK-LEADS] 5, 21, 22, 40) — written 31 Dec 26, 03:27 — verify before use

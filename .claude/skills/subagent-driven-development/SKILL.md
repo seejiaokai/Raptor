@@ -368,6 +368,8 @@ other part of this guide points here.
 | `with human` | Wait for their answer, dispatching nothing else in that task or review; it gives the next mark |
 | `closed` (addressed, or parked with a ruling) | None |
 
+In an older ledger `pair due` reads as `Astra due` and `pair sent` as `Astra sent`.
+
 Write the line in the same message as the dispatch, verdict or ruling that moved
 the mark: a step that left no line is repeated after a compaction, which for a
 fix means a second patch. The first line states the finding and who raised it. A
@@ -379,7 +381,7 @@ the whole ledger, other tasks included. A closed finding that comes back is
 entered as a new finding of the task in hand, its line naming the one it
 continues. Take the first that fits:
 
-1. it has a `Astra sent` line, or a design of Astra's refused twice: `with human`;
+1. its mark has been `Astra sent`, or a design was refused twice at the Astra step: `with human`;
 2. it has a `redesign sent` line: `Astra due`;
 3. it has a `fix sent` line, or fixing it was a task's own job: `Fable due` (a
    fault that comes back later is a fix that failed: the agent's reading of D4340);
@@ -430,8 +432,9 @@ fresh Opus only checks its design. Neither has built or read this piece. Astra g
 Fable's failed redesign too.
 - The mark stays `Astra due` until the builder is dispatched. In the same message as each action, add an `Astra due` line
   saying what is done, the file it is saved in and the one next action: the Opus's list of how a cure could fail, saved
-  before it sees a design; Astra sent; design 1 (or 2) back, not yet checked; design 1 refused, the evidence, back to
+  before it sees a design; Astra asked for design 1 (or 2), not yet back; design 1 (or 2) back, not yet checked; design 1 refused, the evidence, back to
   Astra with it; design accepted. Only an accepted design goes on to the Fable step's steps 2 and 3, then `Astra sent`.
+  Never write `Astra sent` before the builder goes.
 - Refused a second time, it counts as a failed redesign, one of Astra's first three only if Astra made it: `with human`.
 - Astra unable to run, at either design: a fresh Opus, not the one checking, takes its place in all of this, and the
   `Astra due` line says so. Astra finds no fault: `ruling due` if the Opus agrees; if not, that is a refusal (the
