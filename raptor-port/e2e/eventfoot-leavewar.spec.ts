@@ -82,7 +82,7 @@ test('Save is whole, in sight and on one pixel whatever is pressed or typed, the
     ['A range', () => press(tid('event-scope-range'))],
     ['Repeat each day', () => press(tid('event-mode-repeat'))],
     ['PH', () => press(tid(PH))],
-    ['Edit presets, and Done', async () => { await press(tid('event-edit-types')); await stands(page); await press(tid('types-done')) }],
+    ['Edit presets, and Done', async () => { await press(tid('event-edit-types')); await stands(page); await press(tid('types-done')); await stands(page) }],
     ['a short form it refuses, and Save', async () => { await tid('event-short').fill('#'); await press(tid('event-apply')); await expect(tid('event-problem')).toBeVisible() }],
     ['This day', () => press(tid('event-scope-day'))],
   ]
