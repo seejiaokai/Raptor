@@ -21,7 +21,7 @@
    answered (a schedule that remembered while its inputs forgot) cannot
    recur because inputs, people, the plan layer and every week now persist
    together or not at all. */
-import { weekBundle } from './weeks-data'
+import { weekBundle, weekDatesAbs } from './weeks-data'
 import { CURWEEK } from './waves'
 import { dayIso } from './verid'
 import { INPUTS, inputCoversDate } from './inputs'
@@ -207,11 +207,10 @@ export function stashDays(v:any){
 /* ONE REQUEST, ONE ROW — ACROSS WEEKS ([REQ-ORPHAN-ROW], 28 Sep 26; D175's rule, which acceptInput has always kept for
    the LOADED week only). A request can cover days in two weeks (Sun 19 – Mon 20 Jul); landed on Sunday, its row sits in
    week 1, and once week 2 was loaded its card offered Accept on Monday and made a SECOND row (Fable's G3, D175's
-   scenario round). The readers of "is this request's row somewhere else?" — acceptInput's guard, the delete/edit refusal
-   (inputedit.tsx landedOnUnloadedWeek), the card (html.ts accCtl), a load's leave-out (publish.ts rowsLeftOut) — ask it
+   scenario round). The readers of "is this request's row somewhere else?" — acceptInput's guard, the card (html.ts accCtl), a load's leave-out (publish.ts rowsLeftOut) — ask it
    HERE, one body. READ-ONLY: it never writes a stash, and it never changes a request's filing (`acc` stays week-local —
    Astra 02: a filing read from another week would move a published day's pending count by navigation alone).
-   The LOADED week's own entry is skipped: it is the stale copy written on the way out, never read back over DAYS (the
+   The LOADED week's own entry is skipped, for its own squadron only: it is the stale copy written on the way out, never read back over DAYS (the
    same rule oilev.ts stashStanding keeps). A week never visited has no entry, so it holds no row. A stash that cannot
    be read FAILS CLOSED for a caller that would otherwise make a second row: 'unreadable' (Fable F7). */
 /* THE FINDER READS STANDING ROWS ONLY ([DB-READINESS] group A, phase 6 (c) — Fable's round-2 F2). A row stands in a saved
@@ -235,7 +234,10 @@ function stashRowsBySrc(v:any):SrcCands|null{
   try{
     const p=JSON.parse(String(blob));
     if(p&&typeof p==='object'&&Array.isArray(p.d)){
-      const dates=weekBundle(wkOf(v)).dates;
+      /* dated WITH the year: this is remembered, and a label without one is read by whichever year is on screen when it is
+         asked (the bell's sheet of 29 Dec 26, find 40: with a 2027 week on screen a row of 3 Aug 26 read as one of 2027, and
+         was not found) */
+      const dates=weekDatesAbs(wkOf(v));
       rows=new Map();
       p.d.forEach((d:any,di:number)=>{ for(const r of ((d||{}).ground||[])){ const s=r&&String(r.src||''); if(!s)continue;
         let l=rows!.get(s); if(!l)rows!.set(s,l=[]); l.push({row:r,di,dt:dates[di]}); } });
@@ -268,14 +270,18 @@ export function stashGroundBySrc(v:any):Map<string,{row:any,di:number}>|null{
 /* the request's row on a week OTHER than the loaded one: where it stands, or 'unreadable' when a stashed week it COVERS
    could not be read and none was found readable, or null when it stands nowhere else. `inp` (the request) narrows the
    unknown to the weeks it could have a row in — a row stands only on a day its request covers (its card is drawn there)
-   — so one unreadable saved week never blocks every other request in the app. Without it, any unreadable week counts. */
-export function rowElsewhere(id:any,inp?:any):{week:string,di:number,iso:string,row:any}|'unreadable'|null{
+   — so one unreadable saved week never blocks every other request in the app. Without it, any unreadable week counts.
+   `unit` — WHOSE SAVED WEEKS ARE ASKED: the squadron in view's, or that of the week being worked out (overlay.ts landRequests).
+   It asked the one in view's whatever week was worked out, so with 149 picked a 142 request's row on Monday was not found and
+   a second one was worked out on its Saturday (find 40, as above). The week on screen is left out only for its own squadron:
+   of any other squadron's week of those dates, the saved copy is the only one there is. */
+export function rowElsewhere(id:any,inp?:any,unit:string=UNIT):{week:string,di:number,iso:string,row:any}|'unreadable'|null{
   const want=String(id||''); if(!want)return null;
   let unread=false;
-  for(const k of stashKeys()){
-    if(k===CURWEEK)continue;
-    const hit=standingRowIn(k,want,inp);
-    if(hit==='unreadable'){ if(!inp||(weekBundle(k).dates||[]).some((dt:any)=>inputCoversDate(inp,dt)))unread=true; continue; }
+  for(const k of stashUnitKeys(unit)){
+    if(unit===UNIT&&k===CURWEEK)continue;
+    const hit=standingRowIn(qualify(unit,k),want,inp);
+    if(hit==='unreadable'){ if(!inp||weekDatesAbs(k).some((dt:any)=>inputCoversDate(inp,dt)))unread=true; continue; }
     if(hit)return {week:k,di:hit.di,iso:dayIso(k,hit.di),row:hit.row};
   }
   return unread?'unreadable':null;

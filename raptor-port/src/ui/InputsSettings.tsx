@@ -109,7 +109,8 @@ function Body({ unit }: { unit: string }) {
           <input type="checkbox" data-testid="iset-memberfile" checked={members} onChange={e => { setMembers(e.target.checked); setErr('') }} />
           <span>Members may file duties for others</span>
         </label>
-        <p className="sset-hint">Never leave, medical or SANS.</p>
+        {/* (what the switch off also stops: his D4764) */}
+        <p className="sset-hint">Never leave, medical or SANS. With this off, only an admin can change an input for several people.</p>
 
         {err && <p className="sset-err" data-testid="iset-err" role="alert">{err}</p>}
         <div className="sset-foot">
