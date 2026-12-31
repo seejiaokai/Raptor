@@ -246,6 +246,17 @@ it('Z38 Failures, Down days, a lull period or Copy to… open on a man then dele
     C.closeFailLog(); C.closeDownLog(); C.closeLullPicker(); C.closeLullCopy(); Object.assign(P[A], { archived: false, deleted: false }); delete P[A].archivedBy; await crossed()
   }
 })
+it('Z40 the marking window open on one man as another is deleted with events to do: it stays, on him, and his grade is his; open on the man who leaves, it shuts and marks nobody', async () => {
+  for (const mine of [false, true]) {
+    await course('ZZ pop ' + mine); for (const p of [A, B, M]) await pick(p); const a = his(A), b = his(B), m = his(M), on = mine ? a : b, ev = C.SYL[0].id
+    C.setActive(on); C.openPop(ev, { clientX: 1, clientY: 1 }); expect(C.pop?.id, 'the premise').toBe(ev)
+    await del(A); expect(C.roster.map((r: any) => r.id), 'he has left').toEqual([b, m])
+    expect([C.pop ? C.pop.id : null, C.active]).toEqual(mine ? [null, b] : [ev, b])
+    if (!mine) { await C.popGrade('dco'); await settle(); C.closePop() }
+    expect([b, m].map(s => C.gradeOf(s, ev) || '0')).toEqual(mine ? ['0', '0'] : ['dco', '0'])
+    Object.assign(P[A], { archived: false, deleted: false }); delete P[A].archivedBy; await crossed()
+  }
+})
 /* THE NAME IS GREY WHEREVER THE TRACKER DRAWS IT, NO WORD AFTER IT (D4960; the three places the reader of the walk's order found writing the old word in the name's own ink) */
 it('Z39 the grey name in Crew order, in an event\'s bubble and in a failure\'s bubble, for an archived and a deleted man, and not for a man here', async () => {
   await course(); for (const p of [A, B, M]) await pick(p); const [a, b, m] = [his(A), his(B), his(M)], ev = C.SYL[0].id

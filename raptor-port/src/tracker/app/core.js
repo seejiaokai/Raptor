@@ -6324,7 +6324,7 @@ async function leaveCoursesOf(gone) {
         const leaving = new Set(list.filter(e => goes(ch, e)).map(e => e.id));
         roster = keep; for (const v of leaving) { delete marks[v]; delete dates[v]; }
         dropUndoOf(leaving);
-        if (pop && leaving.size) closePop();
+        if (pop && leaving.has(active)) closePop();   /* the marking window is the picked man's: another who leaves shuts nothing */
         shutWindowsOf(leaving);
         if (leaving.has(active)) active = roster[0] ? roster[0].id : null;
         sSet(kRosterFor(c, n), JSON.stringify(roster));

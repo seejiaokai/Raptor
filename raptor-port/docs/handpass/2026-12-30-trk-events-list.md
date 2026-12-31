@@ -292,6 +292,18 @@ For the record: with a name that long on it, a list of twelve stands twelve rows
 
 **Turned tests (D4503), all by D4960, none live before:** what drew "RECON · archived" or "· arch", "· del" (the card, headings, the closed crew box, the marking window, the bar put away, Crew order, both bubbles) now expects the name alone, grey; the word under the name on the ball, now none; an archived man's row to himself on a phone, now his place in the two to a row. Kept as they were: the word in the crew box's open list, in questions, hovers and Undo.
 
+**The re-walk (1 Jan 27, on `842d2f8750`; orders `docs/superpowers/briefs/2027-01-01-trk-grey-name-rewalk-1.md` and `-2.md`).** 1, a fresh Opus on this PC, 02:25 to 03:01, 6 of 6 rows, 330 pictures (`D:/raptor-work/713/rewalk-1/shots/`): the look beside its drawing, the ball, every place a name stands, his going and coming back. 2, a fresh Opus in Claude's cloud, thinking high, 02:34 to 03:08, 5 of 5 rows, 222 pictures (`D:/raptor-work/713/walks/2027-01-01-trk-rewalk-2/`): both mended messages true in every case tried, a window left open at a posting's midnight, two men of one callsign, double taps and reloads; no grade lost or moved.
+
+| Find | What the host saw | What is done |
+|---|---|---|
+| E1 (both walkers). In Copy to… every name is grey already, and in the marking window's title: a gone man's cannot be told; two RECONs in Copy to… are alike, and the wrong man's lull periods can be replaced (Undo brings them back) | the same, on `r5-copy-two-recons-p.png`; the word told them apart until D4960 | a look, so drawn and put to him first: Question 5 |
+| E2. In Safari's engine the closed crew box of a gone man is as wide as its list's longest line (RECON 132, his name 71), so at 360 to 390 the bar takes a third row | the same, both engines at four widths (`D:/raptor-work/713/probe/crew.txt`); 402 only with 14 letters | mended: `contain:size` on that box, the one of five ways that keeps its height and place in both engines. `e2e/trk-students-card.spec.ts` "Safari: the closed crew box…", red first. Missed because the file measured this box in Chrome's engine alone |
+| E3. The marking window shuts as another man is deleted at midnight | the same, by the code and a test: anyone who left shut it | mended: only the picked man's leaving shuts it. `trk-who` Z40, red first; break piece 189 |
+| E4. A gone man alone at the top of a ball of 6 to 9 stands 8 to 14 px off it, the lift drawn for twelve | true on the walker's pictures | his to decide: Question 6 |
+| RECORD: after an Import that brings something in, the Tracker shows another chart, its crew box empty; the crew box moves to the first student without a word when the picked man leaves; an emptied Students card has no line on a phone; a live man's crew box in Safari's engine grows to its 124 limit while anyone gone is on the list | not run by the host, nor on the live app | filed, [TRK-WALK-SMALL-ONES] 5 to 8 |
+
+Walker 1's own slip: a lookup printed the demo passwords in its own output, in no file or picture.
+
 ## Roll-call: a student's name, his grey, his puck
 (Its "grey word" column is the grey name since D4960; where grey cannot be drawn, the word: the rows that say so.)
 Listed from every call of the five functions that give them (`fullName`, `nameOf`, `labelOf`, `goneWord`, `puckOf`) and of `Who`. Gesture: none of these is pressable but where said.

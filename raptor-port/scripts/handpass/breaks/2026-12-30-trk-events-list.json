@@ -1784,5 +1784,6 @@
  {"n":185,"name":"nobody grey on the ball","file":"src/tracker/app/core.js","find":"${gone && !on ? ","put":"${false ? ","tests":["src/tracker/trk-students-card.test.tsx"]},
  {"n":186,"name":"a gone name at the ball's top not raised","file":"src/tracker/app/core.js","find":"gone && y < 33 ? -6 : 7","put":"7","tests":["src/tracker/trk-students-card.test.tsx"]},
  {"n":187,"name":"the crew box's open list without the word","file":"src/tracker/components/Header.jsx","find":"{core.fullName(r.id)}</option>","put":"{core.nameOf(r.id)}</option>","tests":["src/tracker/trk-students-card.test.tsx"]},
- {"n":188,"name":"his puck not marked to fade","file":"src/tracker/components/SidePanel.jsx","find":"core.goneWord(r.id) ? 'chip gone' : 'chip'","put":"'chip'","tests":["src/tracker/trk-students-card.test.tsx"]}
+ {"n":188,"name":"his puck not marked to fade","file":"src/tracker/components/SidePanel.jsx","find":"core.goneWord(r.id) ? 'chip gone' : 'chip'","put":"'chip'","tests":["src/tracker/trk-students-card.test.tsx"]},
+ {"n":189,"name":"another man leaving shuts the marking window","file":"src/tracker/app/core.js","find":"if (pop && leaving.has(active)) closePop();","put":"if (pop && leaving.size) closePop();","tests":["src/tracker/trk-who.test.tsx"]}
 ]
