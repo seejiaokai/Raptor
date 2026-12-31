@@ -1180,4 +1180,51 @@ describe('one by one: after one line\'s Approve or Refuse the lines that move up
       p.next(400); press(top('approve')); expect(lines()).toHaveLength(3); p.next(460); press(top('approve')); expect(lines()).toHaveLength(2)
     })
   })
+
+  /* A TAP THAT MET NO BUTTON DID NOTHING, SO IT IS NO FIRST TAP (walk F, 31 Dec 26: a stray tap beside the buttons as the lines slid, and his next proper one was lost, 9 of 9;
+     on a slow phone, whose list is drawn late, every second tap of a quick run falls so) */
+  describe('a tap on the list that met no button takes nothing from the next one', () => {
+    const list = () => document.querySelector<HTMLElement>('.appr-list')!
+    /* went down on `a`, its click given to `b`. (As the lines slide up, the place just left is the bare list: the next line is still drawn lower) */
+    const stray = (a: Element, b: Element, { by = 'a finger' as By, y = 140, n = 1 } = {}) => {
+      const init = { bubbles: true, cancelable: true, isPrimary: true, button: 0, clientX: 200, clientY: y, pointerId: by === 'a mouse' ? 1 : ++fingers, pointerType: by === 'a mouse' ? 'mouse' : by === 'a pen' ? 'pen' : 'touch' }
+      send(a, at(new PointerEvent('pointerdown', init), t)); send(b, at(new PointerEvent('pointerup', init), t)); send(b, at(new PointerEvent('click', { ...init, detail: by === 'a mouse' ? n : 1 }), t))
+    }
+    for (const what of ['approve', 'refuse'] as const) it.each(['a finger', 'a pen', 'a mouse'] as const)(`"${what}", a second tap 0.15 s after that falls on the bare list as the lines slide up, by %s: the third, 0.5 s after the first, is his`, by => {
+      open({ march: true }); go(1000); const p = press(top(what), { by, held: 50 }); p.next(150); stray(list(), list(), { by, n: 2 }); expect(lines()).toHaveLength(3)
+      p.next(500); press(top(what), { by, held: 50, n: 3 }); expect(lines()).toHaveLength(2)
+    })
+    it('…but not sooner than 0.35 s after the one that decided', () => {
+      open({ march: true }); go(1000); const p = press(top('approve')); p.next(150); stray(list(), list()); p.next(349); press(top('approve')); expect(lines()).toHaveLength(3)
+      p.next(400); press(top('approve')); expect(lines()).toHaveLength(2)
+    })
+    it('a run of six on a phone that slides late, every second tap on the bare list: each of the others decides', () => {
+      open({ march: true }); go(1000); const back = slidesLate(150)
+      try { for (let n = 1; n <= 3; n++) { const p = press(top('approve'), { held: 50 }); expect(lines(), 'tap ' + n).toHaveLength(4 - n); p.next(400); stray(list(), list()); p.next(800) } } finally { back() }
+    })
+    it('a bare tap on the line below, at rest, then the one above just beside it: his at once', () => {
+      open(); go(1000); stray(lines()[1]!, lines()[1]!, { y: 185 }); go(150); tap(on('approve'), t, 165); expect(lines()).toHaveLength(2)
+    })
+    it('gone down on a line\'s Approve and slid off it: nothing pressed, so the next tap is his', () => {
+      open(); go(1000); stray(on('approve', 1), list(), { y: 185 }); expect(lines()).toHaveLength(3); go(150); tap(on('approve'), t, 165); expect(lines()).toHaveLength(2)
+    })
+    /* WHAT STAYS: the tap before it is still asked, and a tap that did something without a button is one */
+    const over = (type: string) => { const b = document.createElement('div'); document.body.append(b); b.addEventListener(type, () => b.remove()); return b }
+    it('something closed, a stray tap, then a line there 0.45 s after the first: nothing; at 0.65 s it decides', () => {
+      open(); go(1000); const was = now(), first = t; tap(over('click'), t, 140); go(150); stray(list(), list())
+      go(300); tap(on('approve'), t, 140); expect(now()).toEqual(was); go(first + 650 - t); tap(on('approve'), t, 140); expect(lines()).toHaveLength(2)
+    })
+    it('something that went as the finger came DOWN on it, the click given to the bare list: that tap did something, and the next there decides nothing', () => {
+      open(); go(1000); const was = now(), b = over('pointerdown'); stray(b, list()); expect(b.isConnected).toBe(false)
+      go(200); tap(on('approve'), t, 140); expect(now()).toEqual(was); go(450); tap(on('approve'), t, 140); expect(lines()).toHaveLength(2)
+    })
+    it('with "Pick dates…" up a tap on the page\'s heading closes it: that did something, and a line there waits', () => {
+      open(); go(1000); tap(id('appr-pick'), t, 400); go(1000); const was = now(), bare = document.querySelector('.appr-title')!; stray(bare, bare); expect(id('appr-pick').getAttribute('aria-expanded')).toBe('false')
+      go(200); tap(on('approve'), t, 140); expect(now()).toEqual(was); go(450); tap(on('approve'), t, 140); expect(lines()).toHaveLength(2)
+    })
+    it('"Approve all" asking, a stray tap takes the question back, and a line there 0.2 s later is his, for nothing moved', () => {
+      open(); go(1000); tap(id('appr-approve-all'), t, 400); go(1000); expect(id('appr-approve-all').matches('.armed')).toBe(true); stray(list(), list()); expect(id('appr-approve-all').matches('.armed')).toBe(false)
+      go(200); tap(on('approve'), t, 140); expect(lines()).toHaveLength(2)
+    })
+  })
 })

@@ -290,7 +290,9 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       const refused = !!(key ?? landing)?.refused || (!!p && !!(key ?? asked) && asked !== p.what) || elsewhere
       const on = e.target instanceof Element ? e.target.closest(ROW) ?? e.target.closest('.appr-all.armed') : null
       if (press && on && el!.contains(on) && (isFinger(press) || e.detail >= 2) && secondOf(press, on, landing?.parted)) { ignore(e); return stop(e) }
-      if (!p) { if (refused) ignore(e); return }
+      /* A TAP ON THE PAGE ITSELF THAT MET NO BUTTON DID NOTHING, so it is no first tap for `secondOf`: as the lines slide up, a quick second tap falls on the bare list, and his next
+         proper one was lost. (With "Pick dates…" up it closes that; one that went down on something else, gone since, did what that does) */
+      if (!p) { if (refused || (press?.path.includes(el!) && e.target instanceof Node && el!.contains(e.target) && !previous.current.picking)) ignore(e); return }
       clickMade.current = p.day
       pressedAt.current = p.at
       const prev = last.current

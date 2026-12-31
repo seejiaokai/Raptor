@@ -299,6 +299,11 @@ for (const [name, way] of [['approve', 'approved'], ['refuse', 'refused']] as co
     await run(page, p, [0, 200], 60); await page.waitForTimeout(500)
     expect(await lines(page)).toEqual(was.slice(1)); await savedSo(page, had, was, [way])
   })
+  /* (as the lines slide up, the second of the three falls on the bare list or on a line still moving: it decides nothing, and took the third with it) */
+  test(`Approvals: a double tap on the first line's ${name}, then a tap he means 0.7 s after the first: two leaves, and the stray tap costs nothing (D4891, D4795)`, async ({ page }) => {
+    await longList(page); const p = await middle(page, `.appr-line ${T('appr-' + name)}`), was = await lines(page), had = await requests(page)
+    await run(page, p, [0, 150, 700], 60); await expect(page.locator('.appr-line')).toHaveCount(was.length - 2); expect(await lines(page)).toEqual(was.slice(2)); await savedSo(page, had, was, [way, way])
+  })
 }
 test('Approvals: Approve, Refuse, Refuse, Approve on the first line, 0.5 s apart: each its own way, and the note\'s Undo takes back the last alone (D4891, D4062)', async ({ page }) => {
   await longList(page); const [yes, no] = [await middle(page, `.appr-line ${T('appr-approve')}`), await middle(page, `.appr-line ${T('appr-refuse')}`)], was = await lines(page), had = await requests(page)
