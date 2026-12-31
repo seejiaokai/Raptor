@@ -96,3 +96,13 @@ coming up with the keys, 3 the amber line, and its list of the agent's readings.
 **TAKEN BACK by him the same day. Nothing on that page is approved.** His exact words, 31 Dec 26, to chat 699, with a picture of drawing 1's "On a computer" (14 to 17 Dec picked, the window left of them):
 "Confirm, how does it react on desktop if I select an event on the left side of the desktop will the window show on the right side or will the grid auto scroll to be in view?"
 Then: "I'm answer to the drawings is not yes to all yet. Show me the mock up first with the fixes I mentioned"
+
+# His answers to the page after the design look (chat 699, 31 Dec 26)
+
+The page: the same address, version 1798693002-6476, four questions: 1 the window at the side on a computer, 2 "This day", 3 the cyan mark, 4 the Kinds. **The round is still open: 1, 3 and 4 not answered; the rules are written together at its end (D4172).**
+
+- On the whole page: "Fable can u review the mock up. I don't understand 2 tho". A fresh Fable reviews it on that call.
+- **2: "2A".** Asked again in the chat, in these words: "you change one day of a five-day event. Should the other four days stay?", Exercise on Mon 14 to Fri 18 Dec, Friday tapped, "Edit", "This day", "Recovery" typed, "Save".
+  A, recommended, "The other days stay": Exercise Monday to Thursday, Recovery on Friday. B, "The other days still go, but you're warned". Told that A "does change what you told us earlier today, that the other days still go, and it takes longer to build",
+  and that Fable's review might change the recommendation. On the page, A also says: Delete with "This day" lit takes that day alone; fewer days picked on the calendar, and Delete with "A range" lit, still take other days, the amber line saying so first.
+  **To rule at the round's end: it changes D4752's "The other days still go, as today".**
