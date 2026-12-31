@@ -299,7 +299,7 @@ for (const [name, way] of [['approve', 'approved'], ['refuse', 'refused']] as co
     await run(page, p, [0, 200], 60); await page.waitForTimeout(500)
     expect(await lines(page)).toEqual(was.slice(1)); await savedSo(page, had, was, [way])
   })
-  /* (as the lines slide up, the second of the three falls on the bare list or on a line still moving: it decides nothing, and took the third with it: without the cure this failed 4 of 4, 31 Dec 26) */
+  /* (as the lines slide up, the second of the three falls on the bare list or on a line still moving: it decides nothing, and took the third with it: before D4892 this failed 4 of 4) */
   test(`Approvals: a double tap on the first line's ${name}, then a tap he means 0.7 s after the first: two leaves, and the stray tap costs nothing (D4891, D4795)`, async ({ page }) => {
     await longList(page); const p = await middle(page, `.appr-line ${T('appr-' + name)}`), was = await lines(page), had = await requests(page)
     await run(page, p, [0, 150, 700], 60); await expect(page.locator('.appr-line')).toHaveCount(was.length - 2); expect(await lines(page)).toEqual(was.slice(2)); await savedSo(page, had, was, [way, way])
@@ -310,8 +310,8 @@ test('Approvals: Approve, a stray tap where Refuse stood, then Refuse there 0.7 
   await timedPresses(page, isPhone(), [{ p: a, at: 0, held: 60, n: 1 }, { p: b, at: 150, held: 60, n: 1 }, { p: b, at: 700, held: 60, n: 2 }])
   await expect(page.locator('.appr-line')).toHaveCount(was.length - 2); expect(await lines(page)).toEqual(was.slice(2)); await savedSo(page, had, was, ['approved', 'refused'])
 })
-/* the bell's list goes as a finger lands beside it, on bare Approvals too: that tap did something, so a second within 32 px, on another line's button, decides nothing (the live app: 6 of 6 decided, 31 Dec 26) */
-test('Approvals: the bell\'s list closed by a tap beside it, a second 0.2 s later at that spot decides nothing; at 0.7 s it does (D4795)', async ({ page }) => {
+/* what D4892 costs, as he was told: the bell's list goes as a finger lands beside it, and a second tap there decides that leave, as on the live app; Undo brings it back */
+test('Approvals: the bell\'s list closed by a tap beside it, a second 0.2 s later on a button there decides that leave alone, and the note\'s Undo brings it back (D4892)', async ({ page }) => {
   test.skip(!isPhone(), 'a finger: a mouse\'s single click elsewhere is his')
   await longList(page); await page.waitForTimeout(700); await page.locator('.bellbtn').first().tap(); await expect(page.locator(T('bell-list'))).toBeVisible()
   const spot = await page.evaluate(() => {
@@ -326,8 +326,8 @@ test('Approvals: the bell\'s list closed by a tap beside it, a second 0.2 s late
     return null
   })
   expect(spot, 'the premise: a bare place within 32 px of a button').not.toBeNull(); const was = await lines(page)
-  await run(page, [spot!.bare, spot!.button], [0, 200], 60); await expect(page.locator(T('bell-list'))).toHaveCount(0); await page.waitForTimeout(500); expect(await lines(page)).toEqual(was)
-  await run(page, [spot!.button], [0], 60); await expect(page.locator('.appr-line')).toHaveCount(was.length - 1)
+  await run(page, [spot!.bare, spot!.button], [0, 200], 60); await expect(page.locator(T('bell-list'))).toHaveCount(0); await expect(page.locator('.appr-line')).toHaveCount(was.length - 1)
+  await page.waitForTimeout(700); await press(page, await middle(page, T('appr-note-undo'))); await expect(page.locator('.appr-line')).toHaveCount(was.length); expect(await lines(page)).toEqual(was)
 })
 test('Approvals: Approve, Refuse, Refuse, Approve on the first line, 0.5 s apart: each its own way, and the note\'s Undo takes back the last alone (D4891, D4062)', async ({ page }) => {
   await longList(page); const [yes, no] = [await middle(page, `.appr-line ${T('appr-approve')}`), await middle(page, `.appr-line ${T('appr-refuse')}`)], was = await lines(page), had = await requests(page)

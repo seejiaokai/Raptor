@@ -92,14 +92,6 @@ let doing: Press | null = null
 let doingOff = 0
 let whose = new WeakMap<Event, Press>()
 
-/** At the boundary between events, before pressNow changes and before any outside-press listener. */
-type Listener = (p: Press, e: MouseEvent) => void
-const listeners = new Set<Listener>()
-export function onPressEvent(fn: Listener): () => void {
-  listeners.add(fn)
-  return () => { listeners.delete(fn) }
-}
-
 const kindOf = (e: Event): string => (e as PointerEvent).pointerType || 'mouse'
 /** a finger's or a pen's */
 export const isFinger = (p: Pick<Press, 'kind'>): boolean => p.kind === 'touch' || p.kind === 'pen'
@@ -132,7 +124,6 @@ function down(e: PointerEvent): void {
   }
   ring = [...ring.slice(1 - KEEP), p]
   whose.set(e, p)
-  for (const fn of listeners) fn(p, e)
   if (p.primary) setNow(p)
 }
 function up(e: PointerEvent): void {
@@ -142,7 +133,6 @@ function up(e: PointerEvent): void {
   p.up = madeAt(e); p.heard = performance.now(); p.lx = e.clientX; p.ly = e.clientY
   if (far && isFinger(p)) noClick(p)
   whose.set(e, p)
-  for (const fn of listeners) fn(p, e)
   if (p.primary) setNow(p)
   if (!p.refused?.(e)) return
   e.stopPropagation()
@@ -190,7 +180,6 @@ function click(e: MouseEvent): void {
   if (p) {
     p.click = 'heard'
     whose.set(e, p)
-    for (const fn of listeners) fn(p, e)
     /* (a finger's own name says nothing of the others: they may be named out of their order) */
     if (!names(e, p) || !isFinger(p)) for (const q of ring) if (q.n < p.n && q.kind === p.kind && q.up !== null && q.click === 'waits') q.click = 'none'
   }
