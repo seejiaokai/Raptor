@@ -705,6 +705,24 @@ No OIL list opens after any load, also where an input left out is on a weekend a
 
 ---
 
+### RET-1. Away and back is no change, and one load after another
+
+**PC · S → H · Friday: BASE 11:00 typed, REVIEW 09:00 for Ranger, issued as Original. Found by the code's readers, 1 Jan 27.** D98, D4165, D4885, D4780.
+
+| Press | EXPECTED |
+|---|---|
+| S moves REVIEW to Thursday on the Calendar. Types a remark on Friday's BASE and takes it off. Types a line on Thursday. | Fri BASE, **1** removal S. |
+| S moves REVIEW back to Friday. | Fri REVIEW, BASE. **0**. No Order, no removal, To go out empty. ORIG, its four names back. Publish AL1 not offered. |
+| Opens the next week, comes back. Loads Original. Undo. Redo. | **0** each time, the same two lines. |
+| S rejects REVIEW, signs, publishes AL1. Loads Original, then AL1. | At Original the box: REVIEW, Ranger, Rejected. At AL1 no box; note "Friday is already at AL1." |
+| S accepts REVIEW, puts it out as AL2. Rejects it. Loads Original, then AL2. Presses ✕. Undo. | A box at each load. ✕ closes AL2's alone. At the Undo Original's box is back. |
+| Fresh copy: S puts the red box on REVIEW. Loads Original. | The red box stays. **1**. The note says one change to a member's input stays pending. |
+| Fresh copy with LATE 12:00 and LAST 13:00 typed, REVIEW dragged under BASE before issue. S moves REVIEW away and back; H drags LAST onto LATE. | REVIEW, BASE, LAST, LATE. **1 Order**, "Saber, Hunter": the newest last. |
+
+**Picture:** Friday at 0 after the return, beside Thursday; the ✕ and the Undo; the two names.
+
+---
+
 ### SIGN — approved 31 Dec 26 (D4883)
 
 **Sign up** means **Auto sort?** on the Ground Programme's Board button. Amber words, question mark, arrows and edge only. No amber fill, second label or confirmation. **Sign gone** means plain **Auto sort** in its usual colour. On PC hover for “Times out of order. Sort this section.” and “Sort this section” respectively. Only compare starts which show. A timed line below any later start brings it up even across a blank. Include a cancelled line while its start shows. Other sections' buttons stay plain. No sign on Edit Schedule, View-only Sched, an issued copy or print. It adds no waiting change or History line, clears no signature and stops no issue.
@@ -940,25 +958,26 @@ These are minutes of walking with prepared starting copies, a working route guid
 | RING-2 | W1 | PC 5, phone 7 | 12 |
 | BOX-1 | W1 | PC 8, phone 6 | 14 |
 | BOX-2 | W3 | Phone 7, PC 4 | 11 |
+| RET-1 | W2 | PC | 8 |
 | 3-11 | W3 | PC, parts 1 / 2 / 3 at 5 / 7 / 6 | 18 |
 | Task 1 | W4 | Phone | 5 |
 | Task 2 | W4 | PC | 4 |
 | Task 3 | W4 | Phone 4, PC 3 | 7 |
-| **This page** | **All four** | **31 numbered cases and three tasks** | **438** |
+| **This page** | **All four** | **32 numbered cases and three tasks** | **446** |
 
-**Ground work by walker** comes to W1 94, W2 80, W3 95 (including 18 for 3-11) and W4 169. The date cases alone take 139. No fifth walker.
+**Ground work by walker** comes to W1 94, W2 88, W3 95 (including 18 for 3-11) and W4 169. The date cases alone take 139. No fifth walker.
 
 | Walker | Work carried over from the host plan | Minutes carried over | With this page |
 |---|---|---:|---:|
 | W1, signs off | W1-1 to W1-12, both widths, ordinary use, marks, History, grips, templates and output | 80 | 174 |
-| W2 | W2-1 to W2-12, both widths as assigned, several hands, postings, publication, withdrawal and five-minute hunt | 85 | 165 |
+| W2 | W2-1 to W2-12, both widths as assigned, several hands, postings, publication, withdrawal and five-minute hunt | 85 | 173 |
 | W3 | 3-1 to 3-10, PC and 3-1 on phone too, inputs, OIL, postings, loads and ten-minute hunt. Count 3-11 only above. | 78 | 173 |
 | W4 | All this walker's work is above | 0 | 169 |
 | Host | PC-1 to PC-6, appearance, fit, wrapping and actual output, comparing the phone pictures too | 25 | 25 |
 
-**Whole walk** — 24 + 11 + 23 + 3 SIGN + 2 RING + 2 BOX = **65 numbered cases**, three tasks and six host cases. **681 walker-minutes**, **706 person-minutes** with the host. With all four starting together and the host alongside, allow **174 minutes elapsed**, plus 5–10 to get going. These are estimates. Making the worlds, clearing orders, fixes, retries and sign-off after evidence is in are extra. Log actual times. If the cloud cannot start, use the permitted PC fallback and recalculate.
+**Whole walk** — 24 + 11 + 23 + 3 SIGN + 2 RING + 2 BOX + 1 RET = **66 numbered cases**, three tasks and six host cases. **689 walker-minutes**, **714 person-minutes** with the host. With all four starting together and the host alongside, allow **174 minutes elapsed**, plus 5–10 to get going. These are estimates. Making the worlds, clearing orders, fixes, retries and sign-off after evidence is in are extra. Log actual times. If the cloud cannot start, use the permitted PC fallback and recalculate.
 
-**If time is cut**, drop 4-15 first (6, W2, the clean load is also in 4-21), 4-2 next (5, W3, the same lower-gap choice is in 4-1), then 4-5 (6, W4, two hands also in task 3) and 4-4 (7, W4, time and sort also in 4-6). That leaves 174 / 159 / 168 / 156 minutes before start-up; W1's BOX-1 and W3's BOX-2 stay, being new and approved by him. The ✕ note, the precise surviving times and the disappearing drag name would lose coverage. Keep all four cases unless time is cut.
+**If time is cut**, drop 4-15 first (6, W2, the clean load is also in 4-21), 4-2 next (5, W3, the same lower-gap choice is in 4-1), then 4-5 (6, W4, two hands also in task 3) and 4-4 (7, W4, time and sort also in 4-6). That leaves 174 / 167 / 168 / 156 minutes before start-up; W1's BOX-1 and W3's BOX-2 stay, being new and approved by him. The ✕ note, the precise surviving times and the disappearing drag name would lose coverage. Keep all four cases unless time is cut.
 
 If the ceiling is **160 person-minutes for this page alone**, keep one clean Here and one Away run per date case, including H and R between them, both doors, the intermediate checks, Undo and Redo. Allow 14 + 20 + 15 + 17 = 66 minutes. Keep all six 4-21 runs (30), 4-22 (9), SIGN-1 to SIGN-3 (19), RING-1 and RING-2 (26) and 4-9 (10). That is **160**, a partial walk only. Defer the other cases and duplicate endings. Record exactly which combinations went unpressed.
 
