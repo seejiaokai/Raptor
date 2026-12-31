@@ -1,6 +1,6 @@
 // Step 2 measurement and port formats remain readable by older branches.
 import { atomic, createPC, endRefused, enterHold, noteInside, ownExclusive, startLightJob, startHeavy } from './pc-places.mjs'
-import { DoorRefused } from './pc-door.mjs'
+import { breakRun, door, DoorRefused, isSlow, namesOf, noteRefused, oneFileWord, unitTarget } from './pc-door.mjs'
 import { appendFileSync, linkSync, mkdirSync, readdirSync, readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
@@ -87,7 +87,7 @@ export function endLight(id) {
 
 // Both projects extend the root. Vitest always sets up that root, even when
 // only the other project's tests matched. Its parsed filters omit option values.
-export default async function setup(project, pc) {
+export default async function setup(project, pc, targetOf = unitTarget) {
   if (!project.isRootProject() || process.env.CI !== undefined) return
   const { vitest } = project
   const filters = vitest.filenamePattern, { config } = vitest
@@ -108,19 +108,39 @@ export default async function setup(project, pc) {
       return endRefused(e)
     }
   } else if (filters?.length || chosen) {
+    // Without vitest's own list the typed words only say how much to book, never what a send names.
     const hits = chosen ? vitest.state.getPaths().map(moduleId => ({ moduleId }))
       : vitest.globTestSpecifications ? await vitest.globTestSpecifications(filters) : null
     files = hits ? [...new Set(hits.map(h => h.moduleId))] : filters
     kind = files.length === 1 && (hits || /\.test\.tsx?$/.test(files[0])) ? 'unit file' : 'unit files'
   }
   // The door knows vitest's own list of files, never the words typed ([PC-DOOR]): a folder or part of a name is counted here.
-  const facts = { files, filtered: !!vitest.config?.testNamePattern, command: ['npx', 'vitest', ...typed ?? ['run', ...filters ?? []]] }
+  // a test's name, or its line (a.test.ts:12), asks for a part of a file
+  /* Whose code it is: this checkout's own, every file of it, or nobody's to send (`unitTarget`). A list of tests is never sent. */
+  const target = files?.length && files !== filters && typed?.[0] !== 'list' ? targetOf({ root: config?.root, dir: config?.dir, projects: vitest.projects?.map(p => p.config?.root), files, named: filters }) : null
+  if (target) files = target.files
+  const facts = { ...target && { cwd: target.tested, tested: target.tested }, files, filtered: !!vitest.config?.testNamePattern || !!filters?.some(f => /:\d+$/.test(f)), command: ['npx', 'vitest', ...typed ?? ['run', ...filters ?? []]] }
+  /* One file known to be slow goes to GitHub at once, even with the PC free (D4851). Not a part of one, nor a list of its tests; and a break
+     list (handpass/breaks.mjs) marks its own runs, which stay as they are. */
+  const one = kind === 'unit file', breaks = breakRun()
+  const slow = one && !breaks && typed?.[0] !== 'list' && !facts.filtered && isSlow(files[0])
   let finish
   try {
-    if (ownExclusive()) return kind === 'unit file' ? noteInside(pc?.root, kind) : enterHold(kind, pc, facts)
-    finish = kind === 'unit file' ? await startLightJob(kind, pc, undefined, files) : await startHeavy(kind, pc, facts)
+    // the word is for a small job of its own: inside a hold it says nothing
+    if (ownExclusive()) return one && !slow ? noteInside(pc?.root, kind, facts) : enterHold(slow ? 'slow unit file' : kind, pc, facts)
+    if (one) facts.why = breaks ? 'breaks' : oneFileWord()
+    if (slow && !facts.why) askSlow(pc, facts)
+    finish = kind === 'unit file' ? await startLightJob(kind, pc, undefined, files, undefined, facts) : await startHeavy(kind, pc, facts)
   } catch (e) { if (pc) throw e; endRefused(e) }
   return () => finish?.(!process.exitCode && !vitest.getTestModules?.().some(m => m.state() === 'failed'))
+}
+
+/* Refused before it books: it throws, and nothing was held. What the door lets through is a small job, as it was. */
+function askSlow(pc = createPC(), facts) {
+  const kind = 'slow unit file', { branch, root } = pc, asked = (pc.door ?? door)(kind, { branch, tested: facts.tested, files: facts.files })
+  if (asked.run) return
+  noteRefused(root, { kind, way: asked.way, what: facts.command, branch, session: mySession(), ...namesOf(facts) })
+  throw new DoorRefused(asked.text)
 }
 
 const portFile = port => join(folder('ports'), port + '.json')

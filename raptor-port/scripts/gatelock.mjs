@@ -48,7 +48,7 @@ import { fileURLToPath } from 'node:url'
 import { homedir, tmpdir } from 'node:os'
 import { createServer, connect } from 'node:net'
 import { howToStart, startWords } from './start-words.mjs'
-import { booksItself, door, firstWaiting, hidesByCI, InvalidBooking, isWaiting, joinLine, leaveLine, masked, movedTo, noteAsk, noteBroke, noteRefused, PcBusy, readLine, recordRoot, say, touchLine, unvalued, whose, WAIT, waitLimit, wholeCheck } from './pc-door.mjs'
+import { asksItself, booksItself, door, severalNamed, firstWaiting, hidesByCI, InvalidBooking, isWaiting, joinLine, leaveLine, masked, movedTo, noteAsk, noteBroke, noteRefused, PcBusy, readLine, recordRoot, say, touchLine, unvalued, whose, WAIT, waitLimit, wholeCheck } from './pc-door.mjs'
 
 export const LOCK = process.env.RAPTOR_GATE_LOCK || join(homedir(), '.raptor-gates-lock')
 export const STALE_MS = 2 * 60 * 60 * 1000
@@ -141,7 +141,7 @@ export function noteChild(p, lock = LOCK, holderPid = process.pid) {
     })
   } catch (e) { console.error('Cannot record the heavy command: '+e.message); return false }
 }
-const NO_ACCESS = 'Cannot take the PC lock from this sandbox. Run its test files one at a time (each is a small job), or list the command in your report for the host.'
+const NO_ACCESS = 'Cannot take the PC lock from this sandbox. Run a single short unit test file here (a small job), and name several, a slow one or this command in your report for the host.'
 /* A move another program can refuse for a moment: every look at the lock opens a file in it, and Windows then refuses to move
    that file or its folder. `still`: asked before each new try, false when there is nothing left to move. */
 function move(from, to, still = () => true) {
@@ -195,14 +195,14 @@ export function tryTake(who, lock = LOCK, holderPid = null, kind = null, session
 // What a chat reads while another holds the PC: the guard's refusal and `status` both say it, so neither sends it to
 // wait (his "yes to both", 23 Dec 26: a chat that knew D4424 waited because the guard said only "retry").
 export const HEAVY_ELSEWHERE = 'Heavy checks go to GitHub first (D3994): the pull request\'s own run, or '
-  + 'raptor-port/scripts/ci/tests-send.mjs for several unit test files.'
+  + 'raptor-port/scripts/ci/tests-send.mjs for several unit test files or a slow one.'
 export const ELSEWHERE = 'Do not just wait. A live walk expected to take over about 15 minutes, and a medium- or high-risk '
   + 'walk\'s extra Opus walker, go to Claude\'s cloud at once. A shorter live walk goes there when its wait is known to be '
   + 'over 5 minutes or reaches 5, counted from the first refusal, an install or a build for it included (D4424): '
   + 'raptor-port/docs/superpowers/plans/2026-12-22-cloud-walks-how-to.md. A finished desktop walk script goes to GitHub '
   + 'when this PC will not be free within about 2½ minutes or that cannot be known (D3993): '
   + 'raptor-port/scripts/ci/walk-send.mjs. ' + HEAVY_ELSEWHERE + ' The rest tries again here once this check finishes: a '
-  + 'lone build, install, unit test file or browser test, a phone script or one still being written or fixed, a look at fit, wrapping or '
+  + 'lone build, install, short unit test file or browser test, a phone script or one still being written or fixed, a look at fit, wrapping or '
   + 'exact looks, and any walk the cloud or GitHub refused or did not start.'
 export const historyFile = (lock = LOCK) => process.env.RAPTOR_GATE_HISTORY || `${lock}.history.jsonl`
 export const kindOf = s => { const m = s && /^kind: (.+)$/m.exec(s.owner); return m ? m[1].trim() : null }
@@ -920,12 +920,15 @@ async function main() {
     if (membership().inside) { ran = true; ran = await runPlain(how); return }
     const { browserRequest } = await import('./pc-places.mjs')
     const oneBrowserFile = args => browserRequest(args, 1).type === 'browser'
-    if (typed === undefined && booksItself(parts, { oneBrowserFile })) { ran = true; ran = await runPlain(how); return }
+    // Several unit test files with no reason go on only where the test program is known to ask the door for them (D4854): asked first, for a command
+    // that seems to book for itself may be led elsewhere by an option.
+    const named = typed === undefined && !asksItself(parts) && severalNamed(parts)
+    if (typed === undefined && !named && booksItself(parts, { oneBrowserFile })) { ran = true; ran = await runPlain(how); return }
     const kind = wholeCheck(parts)
     // A frozen copy has no branch: the words the chat gave say whose it is.
     const branch = branchName(process.cwd(), ownerBranch(who)), told = { kind, what: parts.length > 1 ? parts : cmd, branch, session: mySession(), chat }
-    const asked = door(kind, { why: typed, cwd: movedTo(parts), branch, from: 'exec' })
-    if (!asked.run) { noteRefused(recordRoot(), { ...told, way: asked.way }); console.error(asked.text); process.exitCode = asked.code; return }
+    const asked = named ? door('unit files', { typed: true, files: named, filtered: /(?:^|\s)(?:-t|--testNamePattern)(?:[\s=]|$)/.test(parts.join(' ')), branch, from: 'exec' }) : door(kind, { why: typed, cwd: movedTo(parts), branch, from: 'exec' })
+    if (!asked.run) { noteRefused(recordRoot(), { ...told, ...named && { kind: 'unit files' }, way: asked.way }); console.error(asked.text); process.exitCode = asked.code; return }
     // Given with no reason, the PC is asked for again by each runner inside, and with CI set none asks: CI is not passed on.
     const unasked = asked.why === 'no-route', ci = unasked && Object.keys(process.env).filter(k => /^CI$/i.test(k))
     if (unasked && hidesByCI(parts)) {

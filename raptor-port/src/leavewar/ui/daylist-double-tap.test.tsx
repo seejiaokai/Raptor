@@ -15,7 +15,7 @@ import { globalRedo, globalUndo } from '../../undo'
 import { resetAnswerTwin } from '../../ui/AskCard'
 import { changeAbsenceById, lwEditLists, openDates, placeApproved, recordsAt } from '../state/store'
 import { leaveInputsAt } from '../sync'
-import { ownClock } from '../testkit'
+import { hasStood, ownClock } from '../testkit'
 import { Matrix } from './Matrix'
 
 useMsqWorld()
@@ -101,8 +101,12 @@ describe('an entry keeps its place while the list is open', () => {
 describe('the second tap of a double tap presses nothing on what took the listâ€™s place', () => {
   const beside = () => { world(); leave('Dentist', 480, 540); leave('Bank', 600, 660); refuse('Dentist'); open(); expect(names()).toEqual(['Dentist', 'Bank']) }
   const onDay = () => [...leaveInputsAt(R, D).map(r => `${r.type} ${r.remarks}`), ...recordsAt(R, D).map(r => `${(r as any).state} ${(r as any).remarks}`)]
+  /* THE LIST HAS STOOD HALF A SECOND BEFORE HE PRESSES IN IT (his D4790, 29 Dec 26: a window just opened ignores a finger's tap; ui/opened.ts): drawn,
+     then the clock alone moves. The time between the two taps on "Delete" is what these are about, and is left as it was */
+  const stood = () => hasStood(pass)
   it.each([['at once', 0, 'mouse'], ['on a page that took 0.3 s to draw it', 300, 'mouse'], ['on a slow phone', 300, 'touch']] as const)('"Delete", again 0.35 s later, %s: no leave is placed', async (_how, ms, kind) => {
     beside()
+    await stood()
     busy = ms
     tap(button('Bank', 'delete'), 300, 700, kind)
     busy = 0
@@ -115,8 +119,9 @@ describe('the second tap of a double tap presses nothing on what took the listâ€
   /* THE SECOND FINGER DOWN BEFORE THE FIRST TAP'S CLICK IS HEARD (the cause read of 29 Dec 26, chat 648; ui/presses.ts): a finger's click is made
      only once the page has answered its touch, so on a busy phone the second press is heard, down on "Delete", before the first click takes the
      list away. The newest press was asked whether it had let go: it had not, nothing was armed, and its click placed leave. */
-  it('"Delete", the second finger down on it before the first tap\'s click is heard: its lift and its click fall on the window come under it and place nothing', () => {
+  it('"Delete", the second finger down on it before the first tap\'s click is heard: its lift and its click fall on the window come under it and place nothing', async () => {
     beside()
+    await stood()
     const del = button('Bank', 'delete')
     const f = (id: number) => ({ bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', isPrimary: true, button: 0, clientX: 300, clientY: 700 })
     const clicked = (at: Element) => act(() => { at.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, button: 0, clientX: 300, clientY: 700 })) })
@@ -237,6 +242,7 @@ describe('the second tap of a double tap presses nothing on what took the listâ€
   const windowCame = () => expect([has('daylist'), has('bid-picker')], 'the one-day window came in its place').toEqual([false, true])
   it('"Delete" tapped three times, the third heard 0.65 s after it was made: it places nothing', async () => {
     beside()
+    await stood()
     tap(button('Bank', 'delete'), 300, 700, 'touch')
     windowCame()
     tap(el('bid-CCL'), 300, 700, 'touch')
@@ -248,6 +254,7 @@ describe('the second tap of a double tap presses nothing on what took the listâ€
   })
   it('"Delete", its click heard 0.3 s after its lift, the page\'s timers running on between: a tap 0.35 s after that places nothing', async () => {
     beside()
+    await stood()
     hear(button('Bank', 'delete'), finger('pointerdown'), finger('pointerup'))
     await wait(300)
     hear(button('Bank', 'delete'), finger('click'))
@@ -258,6 +265,7 @@ describe('the second tap of a double tap presses nothing on what took the listâ€
   })
   it.each(['mouse', 'touch'])('"Delete", the window first drawn 0.3 s after it is put up (%s): a tap 0.35 s after that places nothing', async kind => {
     beside()
+    await stood()
     tap(button('Bank', 'delete'), 300, 700, kind)
     windowCame()
     pass(300)
@@ -265,8 +273,9 @@ describe('the second tap of a double tap presses nothing on what took the listâ€
     tap(el('bid-CCL'), 302, 701, kind)
     expect(onDay()).toEqual(['refused Dentist'])
   })
-  it('"Delete" on a page that took 0.3 s to draw it, again 0.35 s later and before its first frame: no leave is placed', () => {
+  it('"Delete" on a page that took 0.3 s to draw it, again 0.35 s later and before its first frame: no leave is placed', async () => {
     beside()
+    await stood()
     busy = 300
     tap(button('Bank', 'delete'), 300, 700, 'touch')
     busy = 0

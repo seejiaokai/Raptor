@@ -3,16 +3,18 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import cp from 'node:child_process'
-import { join, resolve } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import * as doorway from './pc-door.mjs'
-import { createPC, requireExclusive, startHeavy, tryWriter } from './pc-places.mjs'
+import { createPC, requireExclusive, startHeavy, startLightJob, tryWriter } from './pc-places.mjs'
 import setupBrowser from './pc-places.mjs'
 import setupUnits from './pc-record.mjs'
 import { status, tryTake } from './gatelock.mjs'
+import { readTimes, slowFile } from './ci/tests-form.mjs'
+import { verdict } from '../../.claude/hooks/push-guard.mjs'
 
-const { booksItself, door, insideDoor, launches, opensBrowser, parse, REASONS, ROUTES, say, splitSends, wholeCheck } = doorway
+const { booksItself, door, insideDoor, launches, opensBrowser, parse, REASONS, ROUTES, say, sendName, splitSends, wholeCheck } = doorway
 const PORT = resolve(fileURLToPath(new URL('../', import.meta.url)))
 const here = name => pathToFileURL(join(PORT, 'scripts', name)).href
 
@@ -45,21 +47,26 @@ function pcWorld(t, extra = {}) {
   const dir = folder(t), old = process.env
   const env = { RAPTOR_GATE_LOCK: join(dir, 'lock'), RAPTOR_PC_RECORD: join(dir, 'record'), RAPTOR_GATE_HISTORY: join(dir, 'history') }
   process.env = { ...old, ...env, ...extra }
-  for (const k of ['CI', 'RAPTOR_GATE_HOLDER', 'RAPTOR_LIGHT_TICKET', 'RAPTOR_WALK_GROUP', 'WALK_BROWSERS'])
+  for (const k of ['CI', 'RAPTOR_GATE_HOLDER', 'RAPTOR_LIGHT_TICKET', 'RAPTOR_WALK_GROUP', 'WALK_BROWSERS', 'PC_ONE_FILE', 'PC_BREAK_RUN', 'CLAUDE_CODE_REMOTE'])
     if (!(k in extra)) delete process.env[k]
   t.after(() => { process.env = old })
   return { dir, lock: env.RAPTOR_GATE_LOCK, root: env.RAPTOR_PC_RECORD }
 }
 const quiet = { sample: async () => 0, busy: async () => false, log() {}, branch: 'claude/job', session: 'one' }
-const at = cwd => (kind, facts) => door(kind, { ...facts, cwd })
-const units = (files, extra = {}) => ({ isRootProject: () => true, vitest: { filenamePattern: ['src/ui'], config: {},
-  globTestSpecifications: async () => files.map(f => ({ moduleId: join(PORT, f).replaceAll('\\', '/') })), ...extra } })
+const at = cwd => (kind, facts) => door(kind, { ...facts, files: facts?.files?.map(sendName), cwd, tested: cwd })
+/* a stand-in vitest; with a root of its own, its files are there on disk */
+const units = (files, extra = {}) => {
+  const root = extra.config?.root
+  if (root) for (const f of files) { fs.mkdirSync(dirname(join(root, f)), { recursive: true }); if (!fs.existsSync(join(root, f))) fs.writeFileSync(join(root, f), '') }
+  return { isRootProject: () => true, vitest: { filenamePattern: ['src/ui'], config: {},
+    globTestSpecifications: async () => files.map(f => ({ moduleId: join(root ?? PORT, f).replaceAll('\\', '/') })), ...extra } }
+}
 const three = ['src/ui/a.test.tsx', 'src/ui/b.test.tsx', 'src/c.test.ts']
 
 test('the door: what GitHub can run is refused, the rest runs with its reason found', t => {
   const cwd = checkout(t)
   for (const kind of ['unit files', 'unit suite', 'browser suite', 'the full gate set', 'Tracker smoke', 'speed check', 'adapted probes', 'document self-test']) {
-    const a = door(kind, { cwd, files: three })
+    const a = door(kind, { cwd, tested: cwd, files: three })
     assert.equal(a.run, false, kind)
     assert.match(a.text, /^PC DOOR — NOT RUN HERE \(D4430\)/, kind)
     assert.match(a.text, /--why <private\|windows\|timing>/, kind)
@@ -82,13 +89,13 @@ test('the door: a typed reason runs any kind; any other word is refused with the
 })
 for (const missing of ['git', 'origin/main', 'sender']) test('the door: a folder GitHub cannot take runs as a copy: no ' + missing, t => {
   const cwd = checkout(t, missing)
-  assert.deepEqual(door('unit files', { cwd, files: three }), { run: true, why: 'copy' })
+  assert.deepEqual(door('unit files', { tested: cwd, files: three }), { run: true, why: 'copy' })
   assert.deepEqual(door('unit suite', { cwd }), { run: true, why: 'copy' })
 })
 test('the door: the send line names the files as GitHub takes them, split at ten minutes, three at most', t => {
   const cwd = checkout(t)
-  const text = (files, facts = {}) => door('unit files', { cwd, files, ...facts }).text
-  assert.match(text(['.\\src\\ui\\a.test.tsx', join(cwd, 'src/c.test.ts')]), /--files "src\/ui\/a\.test\.tsx src\/c\.test\.ts"/)
+  const text = (files, facts = {}) => door('unit files', { tested: cwd, files, ...facts }).text
+  assert.match(text(['src\\ui\\a.test.tsx', 'src/c.test.ts']), /--files "src\/ui\/a\.test\.tsx src\/c\.test\.ts"/)
   assert.match(text(three), /in the background \(about \d+ min\): node "[^"]*raptor-port\/scripts\/ci\/tests-send\.mjs" --chat <your chat's number>/)
   assert.doesNotMatch(text(three), /test-name filter/)
   assert.match(text(three, { filtered: true }), /test-name filter is not sent/)
@@ -102,10 +109,10 @@ test('the door: the send line names the files as GitHub takes them, split at ten
   const tooMany = Object.fromEntries(Array.from({ length: 40 }, (_, i) => [`src/m${i}.test.ts`, 5 * 60_000]))
   assert.equal(splitSends(Object.keys(tooMany), tooMany), null)
   // a unit file the sender would not take has no way to GitHub
-  assert.deepEqual(door('unit files', { cwd, files: ['src/a.test.ts', 'tools/b.test.ts'] }), { run: true, why: 'no-route' })
+  assert.deepEqual(door('unit files', { tested: cwd, files: ['src/a.test.ts', 'tools/b.test.ts'] }), { run: true, why: 'no-route' })
 })
 test('inside a hold: only one given to a command nobody could read asks again', t => {
-  const cwd = checkout(t), facts = { cwd, files: three }
+  const cwd = checkout(t), facts = { tested: cwd, files: three }
   assert.equal(insideDoor('unit files', facts, 'x\nwhy: no-route').run, false)
   assert.equal(insideDoor('one probe', facts, 'x\nwhy: no-route').run, true)
   for (const why of ['private', 'windows', 'timing', 'copy']) assert.equal(insideDoor('unit suite', facts, 'x\nwhy: ' + why).run, true)
@@ -145,7 +152,7 @@ test('a whole check named by its own command meets the door before the PC is clo
 test('several unit files outside a hold: refused, nothing runs, the send line holds vitest\'s own files', async t => {
   const { lock } = pcWorld(t), cwd = checkout(t)
   const pc = createPC({ ...quiet, door: at(cwd) })
-  await assert.rejects(setupUnits(units(three), pc), e => {
+  await assert.rejects(setupUnits(units(three, { config: { root: cwd } }), pc), e => {
     assert.match(e.message, /^PC DOOR — NOT RUN HERE/)
     assert.match(e.message, /these 3 unit test files/)
     assert.match(e.message, /--files "src\/ui\/a\.test\.tsx src\/ui\/b\.test\.tsx src\/c\.test\.ts"/)
@@ -182,7 +189,7 @@ for (const why of ['no-route', 'windows']) test('inside a hold given for ' + why
   assert.ok(tryTake('claude/job — x', lock, process.pid, 'x', 'one', false, why))
   process.env.RAPTOR_GATE_HOLDER = String(process.pid)
   const pc = createPC({ ...quiet, door: at(cwd) })
-  const units3 = setupUnits(units(three), pc)
+  const units3 = setupUnits(units(three, { config: { root: cwd } }), pc)
   if (why === 'windows') await units3
   else await assert.rejects(units3, /PC DOOR — NOT RUN HERE/)
   assert.equal(status(lock).owner.includes('claude/job — x'), true, 'the hold is left as it was')
@@ -293,20 +300,28 @@ test('the booking code itself never reads as a script that opens a browser', () 
   assert.equal(launches('"chromium.launch()"'), false, 'a quoted example')
 })
 test('every kind a runner names has its row', () => {
-  for (const kind of ['unit files', 'unit suite', 'browser suite', 'chosen browser files', 'the full gate set', 'Tracker smoke', 'speed check', 'adapted probes', 'one probe', 'document self-test', 'break tests', 'other'])
+  for (const kind of ['unit files', 'slow unit file', 'unit suite', 'browser suite', 'chosen browser files', 'the full gate set', 'Tracker smoke', 'speed check', 'adapted probes', 'one probe', 'document self-test', 'break tests', 'other'])
     assert.ok(kind in ROUTES, kind)
 })
 
 // ---- the read of step 1 (chat 542, 23 Dec 26): each finding with its own input ------------------------------------------
 const node = (args, opts = {}) => {
-  const r = cp.spawnSync(process.execPath, args, { cwd: PORT, encoding: 'utf8', env: process.env, windowsHide: true, timeout: 60_000, ...opts })
+  const env = { ...(opts.env ?? process.env) }
+  const r = cp.spawnSync(process.execPath, args, { cwd: PORT, encoding: 'utf8', windowsHide: true, timeout: 60_000, ...opts, env })
   return { ...r, all: r.stdout + r.stderr }
 }
 const TWO = [ONE, 'src/engine/keys.test.ts']
+/* The real vitest on this project's own files, its setup told that they stand in `cwd`: this checkout may share no commit with main (GitHub's). */
+function realVitest(t, cwd) {
+  const dir = folder(t), setup = join(dir, 'setup.mjs'), config = join(dir, 'vitest.config.mjs')
+  fs.writeFileSync(setup, `import setup from ${JSON.stringify(here('pc-record.mjs'))}\nimport { unitTarget } from ${JSON.stringify(here('pc-door.mjs'))}\nexport default p => setup(p, undefined, x => { const own = unitTarget(x); return own && { ...own, tested: ${JSON.stringify(cwd)} } })\n`)
+  fs.writeFileSync(config, `export default { test: { name: 'raptor', include: ['src/**/*.test.{ts,tsx}'], globalSetup: [${JSON.stringify(setup)}] } }\n`)
+  return ['--root', PORT, '--config', config]
+}
 test('read 1: the real vitest, refused, says only the door\'s words and ends with 2, never a failed test\'s 1', t => {
   const cwd = checkout(t)
   pcWorld(t)
-  const r = node([join(PORT, 'node_modules/vitest/vitest.mjs'), 'run', '--root', PORT, ...TWO], { cwd })
+  const r = node([join(PORT, 'node_modules/vitest/vitest.mjs'), 'run', ...realVitest(t, cwd), ...TWO], { cwd })
   assert.equal(r.status, 2, r.all)
   assert.match(r.stderr, /PC DOOR — NOT RUN HERE \(D4430\): GitHub can run these 2 unit test files\./)
   assert.doesNotMatch(r.all, /No test files found|Unhandled Error|\n\s+at /)
@@ -321,7 +336,7 @@ test('read 1: a refused browser suite says only the door\'s words and ends with 
   assert.doesNotMatch(r.all, /it runs|\n\s+at /)
 })
 test('read 2: refused inside a hold, the way out is a reason on the command that was given the PC', t => {
-  const facts = { cwd: checkout(t), files: three, command: 'npx vitest run x' }
+  const where = checkout(t), facts = { cwd: where, tested: where, files: three, command: 'npx vitest run x' }
   for (const kind of ['unit files', 'browser suite']) {
     const { text } = insideDoor(kind, facts, 'x\nwhy: no-route')
     assert.match(text, /start that command again with --why <private\|windows\|timing>/)
@@ -394,8 +409,11 @@ test('read 8: an interrupted small job is given time to hand its place back', { 
   }
 })
 test('read 9: a checkout under another folder named raptor-port is read by its own', t => {
-  const cwd = checkout(t)
-  assert.equal(door('unit files', { cwd, files: ['D:/raptor-port/x/raptor-port/src/a.test.ts', 'D:/raptor-port/x/raptor-port/src/b.test.ts'] }).run, false)
+  const top = join(folder(t), 'raptor-port/x'), port = join(top, 'raptor-port'); fs.mkdirSync(join(port, 'src'), { recursive: true }); git(top, 'init', '-q')
+  for (const f of ['src/a.test.ts', 'src/b.test.ts']) fs.writeFileSync(join(port, f), '')
+  assert.deepEqual(doorway.unitTarget({ root: port, files: [join(port, 'src/a.test.ts'), join(port, 'src/b.test.ts')] })?.files, ['src/a.test.ts', 'src/b.test.ts'])
+  // the door itself shortens nothing: a name with another folder in front is no name of this one's
+  assert.deepEqual(door('unit files', { tested: checkout(t), files: ['D:/raptor-port/x/raptor-port/src/a.test.ts', 'src/b.test.ts'] }), { run: true, why: 'no-route' })
 })
 test('read 10: with CI set the preload books nothing; inside a hold with no reason the scripts and browser runs ask again', async t => {
   const cwd = checkout(t), { root, lock } = pcWorld(t, { CI: 'true' }), cli = join(folder(t), 'npm/bin/npm-cli.js')
@@ -429,7 +447,7 @@ function heldByOther(lock, why = 'no-route', kind = 'node tests x') {
 }
 const later = (args, opts = {}) => new Promise(res => {
   let all = ''
-  const p = cp.spawn(process.execPath, args, { cwd: PORT, env: process.env, windowsHide: true, ...opts })
+  const p = cp.spawn(process.execPath, args, { cwd: PORT, windowsHide: true, ...opts, env: { ...(opts.env ?? process.env) } })
   p.stdout.on('data', d => { all += d }); p.stderr.on('data', d => { all += d }); p.on('close', status => res({ status, all }))
 })
 const VITEST = join(PORT, 'node_modules/vitest/vitest.mjs'), GATELOCK = join(PORT, 'scripts/gatelock.mjs')
@@ -465,7 +483,7 @@ test('final 2.2: a busy record is said in the door\'s words by exec and by the r
   fs.writeFileSync(setup, `import setup from ${JSON.stringify(here('pc-places.mjs'))}\nprocess.argv = [process.argv[0], 'x', 'test', 'a.spec.ts', 'b.spec.ts']\nawait setup({ workers: 1, projects: [], configFile: 'x' })\nconsole.log('it runs')\n`)
   try {
     const [exec, unit, browser] = await Promise.all([later([GATELOCK, 'exec', 'claude/x — y', '--', 'node --version']),
-      later([VITEST, 'run', '--root', PORT, ...TWO], { cwd: copy }), later([setup], { cwd: copy })])
+      later([VITEST, 'run', ...realVitest(t, copy), ...TWO], { cwd: copy }), later([setup], { cwd: copy })])
     for (const [name, r] of Object.entries({ exec, unit, browser })) {
       assert.equal(r.status, 75, name + ': ' + r.all)
       assert.match(r.all, /^PC BUSY — NOT RUN: the PC's record is being written[^]*ask again/m, name)
@@ -482,7 +500,7 @@ test('final 2.2: no access to the lock is said in the door\'s words by exec and 
   fs.writeFileSync(deny, `import fs from 'node:fs'\nimport { syncBuiltinESMExports } from 'node:module'\nconst real = fs.mkdirSync\nfs.mkdirSync = (p, ...a) => { if (String(p).includes('.taking-')) throw Object.assign(Error('EPERM: operation not permitted'), { code: 'EPERM' }); return real(p, ...a) }\nsyncBuiltinESMExports()\n`)
   process.env.RAPTOR_GATE_LOCK = join(dir, 'lock')
   const pre = ['--import', pathToFileURL(deny).href]
-  const [exec, unit] = await Promise.all([later([...pre, GATELOCK, 'exec', 'claude/x — y', '--', 'node --version']), later([...pre, VITEST, 'run', '--root', PORT, ...TWO], { cwd: copy })])
+  const [exec, unit] = await Promise.all([later([...pre, GATELOCK, 'exec', 'claude/x — y', '--', 'node --version']), later([...pre, VITEST, 'run', ...realVitest(t, copy), ...TWO], { cwd: copy })])
   for (const [name, r] of Object.entries({ exec, unit })) {
     assert.equal(r.status, 2, name + ': ' + r.all)
     assert.match(r.all, /^PC DOOR — NOT RUN: Cannot take the PC lock from this sandbox/m, name)
@@ -546,7 +564,7 @@ test('final 2.9: a break list outside the checkout is told to go where GitHub ca
 test('final 2.10: vitest list and related are known for what they run, and the refusal gives the words to put in front', { timeout: 90_000 }, async t => {
   const cwd = checkout(t), { root } = pcWorld(t)
   const [list, all, named] = await Promise.all([later([VITEST, 'list', ONE]), later([VITEST, 'list', '--root', PORT], { cwd }),
-    later([VITEST, 'run', '--root', PORT, ...TWO, '-t', 'a b', '--project', 'raptor'], { cwd })])
+    later([VITEST, 'run', ...realVitest(t, cwd), ...TWO, '-t', 'a b', '--project', 'raptor'], { cwd })])
   assert.equal(list.status, 0, list.all)
   assert.match(fs.readFileSync(join(root, 'light-history.jsonl'), 'utf8'), /"kind":"unit file"/, 'a small job, counted')
   assert.equal(all.status, 2, all.all)
@@ -556,8 +574,8 @@ test('final 2.10: vitest list and related are known for what they run, and the r
   // `related` and --changed choose the files: vitest's own list is taken, never "the whole suite" (the real `related` takes
   // vitest half a minute before its setup; tried by hand)
   for (const config of [{ changed: true }, { related: ['src/c.ts'] }]) {
-    const chose = files => ({ isRootProject: () => true, vitest: { config, state: { getPaths: () => files.map(f => join(PORT, f).replaceAll('\\', '/')) } } })
-    const pc = createPC({ ...quiet, door: at(cwd) })
+    const chose = files => ({ isRootProject: () => true, vitest: { ...units(files, { config: { root: cwd } }).vitest, filenamePattern: [], config: { ...config, root: cwd }, state: { getPaths: () => files.map(f => join(cwd, f).replaceAll('\\', '/')) } } })
+    const pc = createPC({ ...quiet })
     await assert.rejects(setupUnits(chose(three), pc), /these 3 unit test files/)
     const done = await setupUnits(chose(three.slice(0, 1)), pc)
     assert.equal(pc.snapshot().light.length, 1, 'one file is a small job')
@@ -916,4 +934,400 @@ test('again 1.5: a port asked for while the record stays busy is given up once, 
   assert.equal(await givePort('a', async () => { asked++; release ??= tryWriter(root, 'writer'); return false }), null)
   assert.ok(Date.now() - began < 7500, `${Date.now() - began} ms`)
   assert.equal(asked, 1)
+})
+
+// ---- one test file known to be slow goes to GitHub at once ([SMALL-TESTS-TO-GITHUB] part 2, his D4851) ----------------------
+const times = readTimes(), SLOW = Object.keys(times).find(f => times[f] >= 60_000 && times[f] < 9 * 60_000), QUICK = Object.keys(times).find(f => times[f] < 5000)
+const PRIVATE = 'src/powerapps/private-files.test.ts'
+/* what one ask came to: the refusal's words, or how it is booked and what the record says of it */
+async function ask(t, files, { cwd = checkout(t), config = {}, typed, env = {}, filters = ['src/ui'] } = {}) {
+  const { root, lock } = pcWorld(t, env), pc = createPC({ ...quiet }), argv = process.argv
+  if (typed) process.argv = [argv[0], 'D:/x/node_modules/vitest/vitest.mjs', ...typed]
+  try {
+    const done = await setupUnits(units(files, { config: { ...config, root: cwd }, filenamePattern: filters, state: { getPaths: () => files.map(f => join(cwd, f)) } }), pc)
+    const booked = pc.snapshot().light.map(x => [x.kind, x.why])
+    await done?.()
+    return { booked, alone: !fs.existsSync(lock) }
+  } catch (e) {
+    if (!(e instanceof doorway.DoorRefused)) throw e
+    const refused = fs.readFileSync(join(root, 'door.jsonl'), 'utf8').trim().split('\n').map(x => JSON.parse(x)).find(x => x.event === 'refused')
+    return { text: e.message, refused, light: pc.snapshot().light.length }
+  } finally { process.argv = argv }
+}
+test('slow: a minute of GitHub\'s own time is slow, a file with no time is not, nor one GitHub could not run', () => {
+  const t = { 'src/a.test.ts': 60_000, 'src/b.test.ts': 59_900, 'src/c.test.ts': 11.7 * 60_000, 'src/d.test.ts': 19 * 60_000, [PRIVATE]: 90_000, 'tools/e.test.ts': 90_000 }
+  assert.deepEqual([...Object.keys(t), 'src/new.test.ts'].filter(f => slowFile(f, t)), ['src/a.test.ts', 'src/c.test.ts'])
+  assert.ok(Object.keys(times).filter(f => slowFile(f, times)).length > 20)
+  // a list that cannot be read means the PC does as it always did
+  assert.equal(doorway.isSlow('src/new.test.ts'), false); assert.equal(doorway.isSlow('C:\\x\\raptor-port\\' + SLOW.replaceAll('/', '\\')), true)
+})
+test('slow: refused before it books, in its own words, with the line that sends it and the way back', async t => {
+  const got = await ask(t, [SLOW])
+  assert.match(got.text, /^PC DOOR — NOT RUN HERE \(D4430\)/); assert.ok(got.text.includes(`--files "${SLOW}"`)); assert.equal(got.light, 0)
+  assert.deepEqual([got.refused.kind, got.refused.way, got.refused.file], ['slow unit file', 'send', SLOW])
+  assert.match(got.text, /must stay private[^\n]*private/); assert.match(got.text, /Cannot push from here\? List it [^\n]*host/)
+  assert.doesNotMatch(got.text, /one at a time/, 'it would be refused again')
+  assert.match(got.text, new RegExp(`\\n {2}Bash: cd "[^"]+" \\|\\| exit 1; PC_ONE_FILE=no-result npx vitest run ${SLOW}\\n {2}PowerShell: Set-Location -ErrorAction:Stop -LiteralPath "[^"]+"; cmd /c "set PC_ONE_FILE=no-result&& npx vitest run ${SLOW}"$`))
+  assert.ok(got.text.split('\n').length <= 7, 'whole within the last lines a chat reads')
+})
+test('slow: everything else stays a small job here', async t => {
+  const small = async (files, more) => { const got = await ask(t, files, more); assert.ok(got.booked, got.text); assert.equal(got.alone, true); return got.booked }
+  assert.deepEqual(await small([QUICK]), [['unit file', undefined]]); assert.deepEqual(await small(['src/not-listed.test.ts']), [['unit file', undefined]])
+  assert.deepEqual(await small([SLOW], { config: { testNamePattern: /one/ } }), [['unit file', undefined]], 'a run of one named test')
+  assert.deepEqual(await small([SLOW], { filters: [SLOW + ':12'] }), [['unit file', undefined]], 'or of the test on one line')
+  assert.deepEqual(await small([PRIVATE]), [['unit file', undefined]]); assert.deepEqual(await small([SLOW], { typed: ['list', SLOW] }), [['unit file', undefined]])
+  assert.deepEqual(await small([SLOW], { env: { PC_BREAK_RUN: '1' } }), [['unit file', 'breaks']]); assert.deepEqual(await small([SLOW], { env: { CLAUDE_CODE_REMOTE: 'true' } }), [['unit file', undefined]])
+  for (const missing of ['git', 'origin/main', 'sender']) assert.deepEqual(await small([SLOW], { cwd: checkout(t, missing) }), [['unit file', undefined]], 'a folder that cannot send and names no host: ' + missing)
+  for (const word of ['no-result', 'private', 'windows', 'timing']) assert.deepEqual(await small([SLOW], { env: { PC_ONE_FILE: word } }), [['unit file', word]])
+  assert.match((await ask(t, [SLOW], { env: { PC_ONE_FILE: 'yes' } })).text, /no-result[^]*private \([^]*windows \([^]*timing \(/)
+})
+test('slow: "no-result" is for one test file alone, never for the whole PC', async t => {
+  assert.deepEqual(Object.keys(REASONS), ['private', 'windows', 'timing'])
+  const cwd = checkout(t), { dir } = pcWorld(t, { PC_ONE_FILE: 'no-result' })
+  for (const kind of ['unit files', 'unit suite', 'the full gate set', 'browser suite']) assert.equal(door(kind, { cwd, tested: cwd, files: three }).run, false, kind)
+  assert.match(door('unit files', { tested: cwd, files: three }).text, /PC_ONE_FILE is for one file alone/)
+  for (const args of [['exec', 't — x', '--why', 'no-result', '--', 'node', '-e', '0'], ['run', '--why', 'no-result', '--from', cwd]]) {
+    const r = node([join(PORT, 'scripts/gatelock.mjs'), ...args], { cwd: dir }); assert.equal(r.status, 2, r.all); assert.match(r.all, /--why takes one of private/)
+  }
+})
+test('slow: inside a hold given with no reason it is refused, whatever word is set; inside one with a reason it runs', async t => {
+  const cwd = checkout(t)
+  for (const word of [undefined, 'no-result']) for (const [why, runs] of [['no-route', false], ['timing', true], ['copy', true]]) {
+    pcWorld(t, word ? { PC_ONE_FILE: word } : {})
+    const pc = createPC({ ...quiet, door: at(cwd) }), done = await startHeavy('other', { ...pc, door: () => ({ run: true, why }) }, { command: 'bash x.sh' })
+    const got = await setupUnits(units([SLOW], { config: { root: cwd } }), pc).then(() => 'ran', e => e.message)
+    done(true)
+    if (runs) assert.equal(got, 'ran', why)
+    else { assert.match(got, /^PC DOOR — NOT RUN HERE/); assert.match(got, /inside a command that was given the PC with no reason/) }
+  }
+  const { root } = pcWorld(t), pc = createPC({ ...quiet, door: at(cwd) }), done = await startHeavy('other', { ...pc, door: () => ({ run: true, why: 'timing' }) }, { command: 'x' })
+  await setupUnits(units([SLOW], { config: { root: cwd } }), pc); done(true)
+  const line = fs.readFileSync(join(root, 'door.jsonl'), 'utf8').trim().split('\n').map(x => JSON.parse(x)).find(x => x.event === 'inside')
+  assert.deepEqual([line.kind, line.file], ['unit file', SLOW], 'a small job to the summary, as before')
+})
+/* a helper's copy: a folder with its own git and no commit shared, whose settings may say whose it is */
+function copyOf(t, { host, commit = 'a'.repeat(40) } = {}) {
+  const port = checkout(t, 'origin/main'), top = resolve(port, '..')
+  if (host) git(top, 'config', 'raptor.host', host)
+  if (commit) git(top, 'config', 'raptor.commit', commit)
+  return port
+}
+test('slow: a helper\'s copy that names its chat\'s folder is given the whole line, for one slow file and for several', async t => {
+  const host = resolve(checkout(t), '..'), slash = p => p.replaceAll('\\', '/'); fs.writeFileSync(join(host, 'raptor-port/scripts/ci/tests-send.mjs'), '// ' + doorway.COPY_RULES)
+  const cwd = copyOf(t, { host }), top = fs.realpathSync.native(resolve(cwd, '..'))
+  for (const files of [[SLOW], [QUICK, SLOW]]) {
+    const { text } = await ask(t, files, { cwd }), [, sender, folder, commit] = /node "([^"]+)" --chat <your chat's number> --copy "([^"]+)" --commit ([0-9a-f]{40}) --files "/.exec(text) ?? assert.fail(text)
+    assert.equal(sender, slash(join(host, 'raptor-port/scripts/ci/tests-send.mjs'))); assert.equal(fs.realpathSync.native(folder).toLowerCase(), top.toLowerCase()); assert.equal(commit, 'a'.repeat(40))
+  }
+  assert.ok((await ask(t, [QUICK], { cwd })).booked, 'a quick one stays here')
+  // naming no host it can use, it runs as it does today
+  const empty = folder(t), older = resolve(checkout(t), '..')
+  for (const more of [{ host: join(host, 'gone') }, { host: empty }, { host: older }, { host, commit: '' }, { host, commit: 'abc' }, {}]) assert.ok((await ask(t, [SLOW], { cwd: copyOf(t, more) })).booked, JSON.stringify(more))
+  assert.deepEqual(door('unit files', { tested: copyOf(t), files: three }), { run: true, why: 'copy' })
+  // a chat's own checkout sends by itself, whatever settings it has
+  const own = checkout(t); git(resolve(own, '..'), 'config', 'raptor.host', host); git(resolve(own, '..'), 'config', 'raptor.commit', 'a'.repeat(40)); assert.doesNotMatch(door('unit files', { tested: own, files: three }).text, /--copy/)
+})
+test('slow: the test that reads the PC\'s own list of files is left out of a group\'s send and named as one to run here', t => {
+  const { text } = door('unit files', { tested: checkout(t), files: [...three, PRIVATE] })
+  assert.match(text, /--files "src\/ui\/a\.test\.tsx src\/ui\/b\.test\.tsx src\/c\.test\.ts"/); assert.match(text, /run src\/powerapps\/private-files\.test\.ts here by itself/)
+})
+test('slow: a long file goes in a send of its own', () => {
+  const t = { 'src/a.test.ts': 11.7 * 60_000, 'src/b.test.ts': 10.6 * 60_000, 'src/c.test.ts': 60_000 }
+  assert.deepEqual(splitSends(['src/a.test.ts'], t), [['src/a.test.ts']]); assert.deepEqual(splitSends(['src/a.test.ts', 'src/b.test.ts'], t), [['src/a.test.ts'], ['src/b.test.ts']])
+})
+test('slow: the real vitest, refused, ends with 2; its way back runs, in both shells\' forms, past the guard', t => {
+  const cwd = checkout(t); pcWorld(t)
+  const r = node([join(PORT, 'node_modules/vitest/vitest.mjs'), 'run', ...realVitest(t, cwd), SLOW], { cwd })
+  assert.equal(r.status, 2, r.all); assert.match(r.stderr, /PC DOOR — NOT RUN HERE \(D4430\)/); assert.ok(doorway.notRun(r)); assert.doesNotMatch(r.all, /No test files found|\n\s+at /)
+  const forms = say.oneHere(QUICK, PORT).split('\n').map(l => /^ {2}(\w+): (.+)$/.exec(l).slice(1))
+  assert.deepEqual(forms.map(f => f[0]), ['Bash', 'PowerShell'])
+  for (const [tool, command] of forms) assert.equal(verdict({ tool_name: tool, cwd: PORT, tool_input: { command } }, { hasPC: () => false, branch: () => 'claude/one', top: () => resolve(PORT, '..'), config: () => null, remoteSha: () => null, runs: () => [], lock: () => null, note() {} })?.refuse, undefined, command)
+})
+test('slow: a break list marks its own runs, so its test files stay as they were', t => {
+  const cwd = checkout(t), { dir } = pcWorld(t), list = join(dir, 'list.json'), fake = join(cwd, 'node_modules/vitest/vitest.mjs')
+  fs.mkdirSync(resolve(fake, '..'), { recursive: true }); fs.writeFileSync(fake, 'console.log("marked: " + process.env.PC_BREAK_RUN)\nprocess.exitCode = 1\n')
+  fs.writeFileSync(list, JSON.stringify([{ n: 1, name: 'a', file: '../a.txt', find: 'a', put: 'b', tests: [SLOW] }]))
+  assert.match(node([join(PORT, 'scripts/handpass/breaks.mjs'), list], { cwd }).all, /marked: 1/)
+})
+
+// ---- the first reads of [SMALL-TESTS-TO-GITHUB] (31 Dec 26): each finding, first shown failing -----------------------------------
+const hostOf = t => { const host = resolve(checkout(t), '..'); fs.writeFileSync(join(host, 'raptor-port/scripts/ci/tests-send.mjs'), '// ' + doorway.COPY_RULES); return host }
+test('reads 1: a copy\'s settings send its chosen unit files alone; its break lists and whole checks stay as they were', t => {
+  const cwd = copyOf(t, { host: hostOf(t) })
+  for (const kind of ['break tests', 'unit suite', 'browser suite', 'the full gate set', 'Tracker smoke']) assert.deepEqual(door(kind, { cwd, tested: cwd, files: three }), { run: true, why: 'copy' }, kind)
+  assert.equal(door('unit files', { tested: cwd, files: three }).run, false)
+})
+test('reads 2: the way back names the folder it is for, in both forms', async t => {
+  const cwd = checkout(t), top = fs.realpathSync.native(cwd), got = (await ask(t, [SLOW], { cwd })).text
+  for (const form of ['Bash: cd "', 'PowerShell: Set-Location -ErrorAction:Stop -LiteralPath "']) { const at = got.indexOf(form); assert.ok(at > 0, form); assert.equal(fs.realpathSync.native(got.slice(at + form.length).split('"')[0]), top) }
+})
+test('reads 3: a wait given up offers no public send to a run kept here by a word, nor for a part of a file', t => {
+  const words = more => say.gaveUp({ job: 'light', kind: 'unit file', on: { who: 'x' }, waited: 300_000, files: [SLOW], tested: checkout(t), ...more })
+  assert.match(words({}), /tests-send/, 'or the rest proves nothing')
+  for (const more of [{ why: 'private' }, { why: 'no-result' }, { why: 'breaks' }, { filtered: true }]) assert.doesNotMatch(words(more), /tests-send/, JSON.stringify(more))
+})
+test('reads 4: the folder tested decides where a send comes from, not the folder the command was typed in', async t => {
+  const typedIn = checkout(t), tested = copyOf(t, { host: hostOf(t) }), { root } = pcWorld(t), old = process.cwd()
+  process.chdir(typedIn); t.after(() => process.chdir(old))
+  const pc = createPC({ ...quiet })
+  await assert.rejects(setupUnits(units([SLOW], { config: { root: tested }, globTestSpecifications: async () => [{ moduleId: join(tested, SLOW) }] }), pc), e => { assert.match(e.message, /--copy "[^"]+" --commit a{40}/); return true })
+  assert.ok(fs.existsSync(join(root, 'door.jsonl')))
+  process.chdir(old)
+})
+test('reads 2-E: the search for a polluting test never calls a test clean that did not run', t => {
+  const dir = folder(t), key = Object.keys(process.env).find(k => /^path$/i.test(k)), bin = join(dir, 'bin'), work = join(dir, 'work'); fs.mkdirSync(bin); fs.mkdirSync(join(work, 'src'), { recursive: true })
+  for (const f of ['a', 'b']) fs.writeFileSync(join(work, `src/${f}.test.ts`), '')
+  const slash = p => p.replaceAll('\\', '/'), look = (code, status) => {
+    fs.writeFileSync(join(bin, 'npm'), `#!/usr/bin/env bash\necho "$PC_ONE_FILE" >> "${slash(dir)}/word"\ncase "$*" in *b.test.ts) ${code} ;; esac\n`, { mode: 0o755 })
+    const r = cp.spawnSync('bash', ['-c', `bash "${slash(join(PORT, '../.claude/skills/systematic-debugging/find-polluter.sh'))}" bad.tmp 'src/*.test.ts'`], { cwd: work, encoding: 'utf8', env: { ...process.env, [key]: bin + (process.platform === 'win32' ? ';' : ':') + process.env[key] } })
+    assert.equal(r.status, status, r.stdout + r.stderr); return r.stdout
+  }
+  for (const code of [2, 75]) { const out = look(`echo "PC BUSY — NOT RUN: x"; exit ${code}`, code); assert.doesNotMatch(out, /all tests clean/); assert.match(out, /PC BUSY — NOT RUN: x\n(?:.*\n)*INCOMPLETE: \.\/src\/b\.test\.ts did not run/) }
+  assert.match(look('exit 1', 0), /all tests clean/, 'a failing test ran')
+  assert.match(look('touch bad.tmp', 1), /FOUND POLLUTER/)
+  assert.match(fs.readFileSync(join(dir, 'word'), 'utf8'), /^private\n/, 'it looks at this PC\'s own files, so a slow one runs here')
+})
+/* a full PC: another job is ahead and stays there, so the wait is given up at its first look */
+const FULL = { ...quiet, waitMs: 0, sample: async () => 0 }
+test('redesign 1a: a wait given up offers the folder tested, never the one the command was typed in; with no folder known, none', async t => {
+  const typedIn = checkout(t), tested = copyOf(t, { host: hostOf(t) }), old = process.cwd(), on = { who: 'x' }
+  process.chdir(typedIn); t.after(() => process.chdir(old))
+  const words = more => say.gaveUp({ job: 'light', kind: 'unit file', on, waited: 300_000, files: [QUICK], ...more })
+  assert.match(words({ tested }), /--copy "[^"]+" --commit a{40}/); assert.doesNotMatch(words({}), /tests-send/)
+  // the whole way: vitest's own root, a small job, four of them ahead, the wait given up
+  pcWorld(t); const first = []
+  for (let i = 0; i < 12; i++) try { first.push(await startLightJob('unit file', createPC(FULL))) } catch { break }
+  await assert.rejects(setupUnits(units([QUICK], { config: { root: tested } }), createPC(FULL)), e => { assert.match(e.message, /--copy "[^"]+" --commit a{40}/, e.message); return true })
+  for (const done of first) await done()
+  process.chdir(old)
+})
+test('round 3: every offer of a send says it stays public, and none is made once the door\'s own table says no send', t => {
+  const cwd = checkout(t), busy = () => say.gaveUp({ job: 'light', kind: 'unit file', on: { who: 'x' }, waited: 300_000, files: [QUICK], tested: cwd }), was = ROUTES['unit files']
+  for (const text of [door('unit files', { tested: cwd, files: three }).text, door('slow unit file', { tested: cwd, files: [SLOW] }).text, busy()]) { assert.match(text, /tests-send/); assert.match(text, /stays public/); assert.doesNotMatch(text, /few minutes/) }
+  try { ROUTES['unit files'] = null; assert.doesNotMatch(busy(), /tests-send/) } finally { ROUTES['unit files'] = was }
+})
+test('trial I: a file that lies outside vitest\'s own root is never offered as that root\'s send', async t => {
+  const stood = checkout(t), other = checkout(t); pcWorld(t)
+  const got = await setupUnits(units([SLOW], { config: { root: stood }, globTestSpecifications: async () => [{ moduleId: join(other, SLOW).replaceAll('\\', '/') }] }), createPC({ ...quiet })).then(async done => { await done?.(); return 'ran' }, e => e.message)
+  assert.ok(!got.includes(fs.realpathSync.native(resolve(stood, '..')).replaceAll('\\', '/') + '/raptor-port/scripts/ci/tests-send'), got)
+})
+test('trial, the checker\'s 5: files from another folder get no send of this one, several of them or after the wait', async t => {
+  const stood = checkout(t), other = checkout(t), name = fs.realpathSync.native(resolve(stood, '..')).replaceAll('\\', '/') + '/raptor-port/scripts/ci/tests-send'; pcWorld(t)
+  for (const files of [three, [QUICK, SLOW]]) {
+    const got = await setupUnits(units(files, { config: { root: stood }, globTestSpecifications: async () => files.map((f, i) => ({ moduleId: join(i ? other : stood, f).replaceAll('\\', '/') })) }), createPC({ ...quiet })).then(async done => { await done?.(); return 'ran' }, e => e.message)
+    assert.ok(!got.includes(name), got)
+  }
+})
+test('build 3: the words a copy\'s door looks for stand in the real sender', () => {
+  assert.ok(fs.readFileSync(join(PORT, 'scripts/ci/tests-send.mjs'), 'utf8').includes(doorway.COPY_RULES))
+})
+test('build 1: whose code a run tests is told by real places, however they are named; anything elsewhere, and nobody\'s is sent', async t => {
+  const own = checkout(t), other = checkout(t), { unitTarget } = doorway, put = (d, f) => { fs.mkdirSync(dirname(join(d, f)), { recursive: true }); fs.writeFileSync(join(d, f), ''); return join(d, f) }
+  const a = put(own, 'src/a.test.ts'), b = put(own, 'src/b.test.ts'), far = put(other, 'src/b.test.ts'), real = fs.realpathSync.native(own), names = ['src/a.test.ts', 'src/b.test.ts'], base = { root: own, files: [a, b] }
+  const link = join(folder(t), 'link'); fs.symlinkSync(resolve(own, '..'), link, 'junction'); t.after(() => fs.rmSync(link, { force: true }))
+  const same = [base, { root: join(link, 'raptor-port'), files: [join(link, 'raptor-port/src/a.test.ts'), b] }, { ...base, dir: 'src' }, { ...base, projects: [own, own] }, { ...base, named: ['src/a.test.ts', b, a + ':12', 'b.test'] }]
+  if (process.platform === 'win32') same.push({ root: own[0].toLowerCase() + own.slice(1), files: [a[0].toUpperCase() + a.slice(1), b.toUpperCase()] }, { root: '/' + own[0].toLowerCase() + own.slice(2).replaceAll('\\', '/'), files: [a, b] })
+  for (const x of same) { const got = unitTarget(x); assert.equal(got?.tested, real, JSON.stringify(x)); assert.deepEqual(got.files, names) }
+  fs.symlinkSync(join(other, 'src'), join(own, 'src/link'), 'junction')
+  for (const x of [{ ...base, files: [a, far] }, { ...base, files: [join(own, 'src/link/b.test.ts')] }, { ...base, files: [join(own, 'src/gone.test.ts')] }, { ...base, files: [] }, { ...base, root: undefined }, { ...base, root: resolve(own, '..') }, { ...base, root: join(own, 'src') },
+    { ...base, dir: join(other, 'src') }, { ...base, projects: [own, other] }, { ...base, projects: [undefined] }, { ...base, named: ['a.test', far] }, { ...base, named: ['a.test', '../../x/b.test.ts'] }]) assert.equal(unitTarget(x), null, JSON.stringify(x))
+  fs.rmSync(join(own, 'src/link'), { force: true })
+  // one short file from elsewhere is still a small job, and a list of tests is offered no send, however long it waited
+  const { root } = pcWorld(t), pc = createPC({ ...quiet }), done = await setupUnits(units([QUICK], { config: { root: own }, globTestSpecifications: async () => [{ moduleId: far }] }), pc); assert.equal(pc.snapshot().light.length, 1); await done(); assert.ok(root)
+  const argv = process.argv, first = []; process.argv = [argv[0], 'D:/x/node_modules/vitest/vitest.mjs', 'list', QUICK]
+  for (let i = 0; i < 12; i++) try { first.push(await startLightJob('unit file', createPC(FULL))) } catch { break }
+  try { await assert.rejects(setupUnits(units([QUICK], { config: { root: own }, state: { getPaths: () => [join(own, QUICK)] } }), createPC(FULL)), e => { assert.match(e.message, /^PC BUSY/); assert.doesNotMatch(e.message, /tests-send/); return true }) } finally { process.argv = argv; for (const f of first) await f() }
+})
+test('trial, the checker\'s 22: a host whose folder name a shell reads gets no line to paste', () => {
+  assert.doesNotMatch(say.send({ port: 'D:/x/host$old/raptor-port', copy: 'D:/x/c', commit: 'a'.repeat(40) }, [QUICK]) ?? '', /node "[^"]*\$/)
+})
+test('trial IV: a copy whose folder name a shell reads gets no line to paste that would send another folder', t => {
+  const top = join(folder(t), 'copy$old'), port = join(top, 'raptor-port'); fs.mkdirSync(port, { recursive: true }); git(top, 'init', '-q'); git(top, 'config', 'raptor.host', hostOf(t)); git(top, 'config', 'raptor.commit', 'a'.repeat(40))
+  for (const [kind, files] of [['unit files', three], ['slow unit file', [SLOW]]]) assert.doesNotMatch(door(kind, { tested: port, files }).text ?? '', /--copy "[^"]*\$/, kind)
+})
+test('redesign 1c: the way back stops where its folder is gone, in both shells; a name a shell reads gets no line to paste', { skip: process.platform !== 'win32' }, t => {
+  const gone = join(folder(t), 'gone'), [bash, ps] = say.oneHere(QUICK, gone).split('\n').map(l => l.replace(/^ {2}\w+: /, '').replace(/npx vitest/g, 'echo STARTED'))
+  const a = cp.spawnSync('bash', ['-c', bash], { encoding: 'utf8' }), b = cp.spawnSync('powershell.exe', ['-NoProfile', '-Command', ps], { encoding: 'utf8' })
+  for (const r of [a, b]) { assert.notEqual(r.status, 0); assert.doesNotMatch(r.stdout, /STARTED/) }
+  const odd = say.oneHere(QUICK, 'D:/a[1]'); assert.doesNotMatch(odd, /Bash:|PowerShell:/); assert.ok(odd.includes('D:/a[1]') && odd.includes('PC_ONE_FILE=no-result') && odd.includes(QUICK))
+})
+test('redesign 1d: no place that speaks of a send works out the folder for itself', t => {
+  const src = fs.readFileSync(join(PORT, 'scripts/pc-door.mjs'), 'utf8'), body = (from, to) => src.slice(src.indexOf(from), src.indexOf(to))
+  assert.doesNotMatch(body('function sendFrom(', '/* One folder or file by its real place'), /process\.cwd/); assert.doesNotMatch(src.slice(src.indexOf('export const say = {')).split(/\n\}\r?\n/)[0], /process\.cwd/)
+  assert.deepEqual(door('unit files', { cwd: checkout(t), files: three }), { run: true, why: 'copy' }, 'the folder typed in is not the folder tested')
+  for (const f of ['pc-places.mjs', 'pc-record.mjs']) assert.doesNotMatch(fs.readFileSync(join(PORT, 'scripts', f), 'utf8'), /dir: process\.cwd\(\)/, f)
+})
+test('redesign 2a: a break list\'s own run stays where its broken line is, a step of two test files too, in a helper\'s copy and in a chat\'s own checkout', async t => {
+  const cwd = copyOf(t, { host: hostOf(t) }), own = checkout(t)
+  for (const value of [undefined, '']) { pcWorld(t, value === undefined ? {} : { PC_BREAK_RUN: value }); assert.match(door('unit files', { tested: cwd, files: three }).text, /--copy/); assert.match(door('unit files', { tested: own, files: three }).text, /tests-send/) }
+  const { root } = pcWorld(t, { PC_BREAK_RUN: '1' })
+  for (const port of [cwd, own]) {
+    for (const [kind, files] of [['unit files', three], ['slow unit file', [SLOW]]]) assert.deepEqual(door(kind, { tested: port, files }), { run: true, why: 'breaks' })
+    assert.deepEqual(insideDoor('unit files', { tested: port, files: three }, 'a\nwhy: no-route\n'), { run: true, why: 'breaks' }, 'inside a hold too')
+    const done = await setupUnits(units([QUICK, SLOW], { config: { root: port } }), createPC({ ...quiet })); assert.ok(done); await done()
+  }
+  assert.doesNotMatch(say.gaveUp({ job: 'light', kind: 'unit file', on: { who: 'x' }, waited: 300_000, files: [QUICK], tested: own }), /tests-send/, 'nor after the wait')
+  assert.deepEqual(fs.readFileSync(join(root, 'door.jsonl'), 'utf8').trim().split('\n').map(x => JSON.parse(x)).filter(x => x.event === 'ask').map(x => x.why), ['breaks', 'breaks'], 'its own reason in the record')
+  assert.match(say.needsLock({ found: 'breaks' }), /broken line/); assert.equal(door('break tests', { cwd: own, tested: own }).way, 'breaks', 'the list itself still goes to GitHub\'s break job')
+})
+test('reads 5: every break script marks its runs, so a slow test file of its list is not sent away while the line is broken', () => {
+  const dir = join(PORT, 'scripts/handpass'), all = fs.readdirSync(dir, { recursive: true }).map(String).filter(f => /\.(?:mjs|py)$/.test(f) && f !== 'not_run.py')
+  const runners = all.filter(f => { const s = fs.readFileSync(join(dir, f), 'utf8'); return /vitest/.test(s) && /mustRun|stopIfNotRun|must_run/.test(s) })
+  assert.ok(runners.length >= 17)
+  assert.match(fs.readFileSync(join(dir, 'not_run.py'), 'utf8'), /os\.environ\['PC_BREAK_RUN'\] = '1'/)
+  for (const f of runners) assert.match(fs.readFileSync(join(dir, f), 'utf8'), /\.py$/.test(f) ? /not_run import/ : /PC_BREAK_RUN/, f)
+})
+
+// ---- D4854: several files named whole, and round 4's smaller faults, each seen failing first ----
+const PAIR = `${QUICK} ${three.find(f => f !== QUICK)}`, SETTINGS = "export default {\n  globalSetup: ['./scripts/pc-record.mjs'],\n}\n"
+/* A folder as vitest would find it: `books`, its settings load the booking. */
+const settled = (port, books = true) => { fs.mkdirSync(join(port, 'scripts'), { recursive: true }); fs.mkdirSync(join(port, 'src/ui'), { recursive: true }); fs.writeFileSync(join(port, 'vite.config.ts'), books ? SETTINGS : 'export default {}\n'); fs.writeFileSync(join(port, 'scripts/pc-record.mjs'), ''); return port }
+test('D4854 several files known by typed words alone are refused in words, whatever the folder, with nothing filled in', t => {
+  const facts = { typed: true, files: ['src/a.test.ts', 'D:/x/raptor-port/src/b.test.ts'], cwd: checkout(t) }, got = door('unit files', facts)
+  assert.equal(got.run, false); assert.equal(got.way, 'send'); assert.match(got.text, /^PC DOOR — NOT RUN HERE \(D4430, D4854\): /); assert.doesNotMatch(got.text, /a\.test\.ts|b\.test\.ts|--copy "D:|tests-send\.mjs" --chat/)
+  assert.match(got.text, /last line of a send says whose code it was/); assert.equal(door('unit files', { ...facts, why: 'windows' }).run, true)
+  const was = ROUTES['unit files'], cloud = process.env.CLAUDE_CODE_REMOTE
+  try { ROUTES['unit files'] = null; assert.deepEqual(door('unit files', facts), { run: true, why: 'no-route' }) } finally { ROUTES['unit files'] = was }
+  try { process.env.CLAUDE_CODE_REMOTE = '1'; assert.deepEqual(door('unit files', facts).run, true) } finally { if (cloud === undefined) delete process.env.CLAUDE_CODE_REMOTE; else process.env.CLAUDE_CODE_REMOTE = cloud }
+})
+test('D4854 the launcher with no reason refuses several whole names in every form but the plain one, and starts nothing', t => {
+  const base = folder(t), port = settled(join(base, 'mine/raptor-port')), old = settled(join(base, 'old/raptor-port'), false), { lock, root } = pcWorld(t), started = join(base, 'started')
+  for (const p of [port, old]) { const v = join(p, 'node_modules/vitest'); fs.mkdirSync(v, { recursive: true }); fs.writeFileSync(join(v, 'vitest.mjs'), `require('fs').writeFileSync(${JSON.stringify(started)}, '')`) }
+  const exec = (cwd, ...words) => node([join(PORT, 'scripts/gatelock.mjs'), 'exec', 'claude/one — two', '--', ...words], { cwd }), S = p => p.replaceAll('\\', '/'), two = PAIR.split(' '), wrong = []
+  for (const [cwd, ...words] of [
+    [resolve(port, '..'), 'npx', 'vitest', 'run', ...two], [join(port, 'src'), 'npx', 'vitest', 'run', ...two], [old, 'npx', 'vitest', 'run', ...two], [port, `cd "${S(old)}" && npx vitest run ${PAIR}`], [port, `cd src; npx vitest run ${PAIR}`],
+    [port, 'npx', 'vitest', 'run', ...two, '--config', 'x.ts'], [port, 'npx', 'vitest', 'run', ...two, '--no-config'], [port, 'npx', 'vitest', 'run', ...two, '--root', S(old)], [port, 'npm', '--prefix', S(old), 'test', '--', ...two], [port, 'npm', `--prefi=${S(old)}`, 'test', '--', ...two],
+    [port, 'npm', 'test', ...two, `--prefi=${S(old)}`], [port, 'npx', 'vitest', 'run', ...two, '--some-new-option'], [port, 'env', '-C', S(old), 'npx', 'vitest', 'run', ...two], [port, 'bash', '-c', `cd ${S(old)} && npx vitest run ${PAIR}`], [port, `bash -c "cd ${S(old)} && npx vitest run ${PAIR}"`], [port, `npx vitest run ${PAIR} | tail -5`], [port, 'node', 'node_modules/vitest/vitest.mjs', 'run', ...two]]) {
+    const r = exec(cwd, ...words); if (r.status !== 2 || !(/PC DOOR — NOT RUN HERE \(D4430, D4854\)/.test(r.stderr) || /;|\|/.test(words[0]) && /^gatelock: a quoted command line is run by the system's own shell/m.test(r.stderr)) || fs.existsSync(started) || fs.existsSync(lock)) wrong.push([words.join(' '), r.status, r.all.slice(0, 300)])
+  }
+  assert.deepEqual(wrong, []); assert.match(node([join(PORT, 'scripts/gatelock.mjs'), 'exec', 'claude/one — two', '--', 'npx', 'vitest', 'run', ...two], { cwd: resolve(port, '..') }).stderr, /start the same command again with --why/)
+  assert.ok(fs.readFileSync(join(root, 'door.jsonl'), 'utf8').trim().split('\n').map(x => JSON.parse(x)).some(x => x.event === 'refused' && x.kind === 'unit files'))
+  // round 5: from the launcher's own folder too, where a command may be thought to book for itself; and the filter is spoken of
+  for (const words of [['npm', 'test', '--prefi=src', '--', ...two], ['npx', 'vitest', 'run', ...two, '--some-new-option'], ['npx', 'vitest', 'run', ...two, 'ui/c', '--mode', 'test']]) { const r = exec(PORT, ...words, '-t', 'hello'); assert.equal(r.status, 2, words.join(' ')); assert.match(r.stderr, /^PC DOOR — NOT RUN HERE \(D4430, D4854\)[^]*test-name filter is not sent/m, words.join(' ')); assert.ok(!fs.existsSync(lock)) }
+})
+test('D4854 the launcher lets the plain form go on where the test program asks for itself, and any form with a true reason', t => {
+  const base = folder(t), port = settled(join(base, 'mine/raptor-port')), old = settled(join(base, 'old/raptor-port'), false), { asksItself, severalNamed } = doorway, S = p => p.replaceAll('\\', '/')
+  for (const c of [`npx vitest run ${PAIR}`, `vitest run ${PAIR}`, `npm test -- ${PAIR}`, `npm run test -- ${PAIR}`, `npx vitest run ${PAIR} > out.log 2>&1`, `npx vitest run --project raptor ${PAIR} -t name --reporter=verbose`]) { assert.equal(asksItself([c], port), true, c); assert.equal(asksItself([`cd "${S(port)}" && ${c}`], old), true, c); assert.equal(asksItself([c], old), false, c) }
+  assert.deepEqual(severalNamed(['npx', 'vitest', 'run', ...PAIR.split(' ')]), PAIR.split(' '))
+  for (const c of [`npx vitest run ${QUICK}`, 'npx vitest run ui/a ui/b', `node --test scripts/a.test.mjs scripts/b.test.mjs`, `git add ${PAIR}`, `npx vitest run ${QUICK} && npx vitest run ${QUICK}`, `git grep -F "npx vitest run ${PAIR}" -- x`, `echo "npx vitest run ${PAIR}"`,
+    // a reader's own tests, outside the project's: GitHub cannot take them
+    'npx vitest run --config D:/x/v.ts D:/x/a.test.ts D:/x/b.test.ts', 'npx vitest run --config probe/v.ts probe/a.test.ts probe/b.test.ts', 'npx vitest run "$S/a.test.ts" "$S/b.test.ts"']) assert.equal(severalNamed([c]), null, c)
+  for (const c of ['npx vitest list src/ui/a.test.ts src/ui/b.test.ts', 'npx vitest run src/ui/a.test.ts:12 ./src/ui/a.test.ts:21']) assert.equal(severalNamed([c]), null, c)
+  assert.match(door('unit files', { typed: true, files: ['src/ui/a.test.ts:12', 'src/ui/b.test.ts'] }).text, /whole files run/)
+  assert.deepEqual(severalNamed(['npx vitest run ui/a.test.ts ./src/ui/b.test.ts D:/x/c.test.ts']), ['ui/a.test.ts', './src/ui/b.test.ts'])
+  // his answer C (D4854): a test command inside another command, and the two other ways of starting it
+  for (const c of [['bash', '-c', `out=$(npx vitest run ${PAIR}); echo "$out"`], [`echo "$(npx vitest run ${PAIR})"`], ['bash', '-c', `eval "npx vitest run ${PAIR}"`], ['bash', '-c', `eval npx vitest run ${PAIR}`], ['bash', '-c', 'out=`npx vitest run ' + PAIR + '`'], ['powershell', '-Command', `Start-Job { npx vitest run ${PAIR} }`], [`npx -c "vitest run ${PAIR}"`], ['npx', '-c', `vitest run ${PAIR}`], [`yarn vitest run ${PAIR}`], ['yarn', 'run', 'vitest', 'run', ...PAIR.split(' ')]]) assert.deepEqual(severalNamed(c), PAIR.split(' '), c.join(' '))
+  for (const c of [`echo "$(git add ${PAIR})"`, `npx -c "echo ${PAIR}"`, `yarn add ${PAIR}`]) assert.equal(severalNamed([c]), null, c)
+  assert.equal(severalNamed(['git', 'grep', '-F', `npx vitest run ${PAIR}`]), null); for (const c of [['bash', '-c', `npx vitest run ${PAIR}`], ['cmd', '/c', 'npx', 'vitest', 'run', ...PAIR.split(' ')], ['npx', 'vitest@latest', 'run', ...PAIR.split(' '), '--mode', 'test']]) assert.deepEqual(severalNamed(c), PAIR.split(' '), c.join(' '))
+  const { lock } = pcWorld(t), out = join(base, 'ran'); fs.writeFileSync(join(old, 'vitest.mjs'), `import { writeFileSync } from 'node:fs'; writeFileSync(${JSON.stringify(out)}, 'x')\n`)
+  const r = node([join(PORT, 'scripts/gatelock.mjs'), 'exec', 'claude/one — two', '--why', 'windows', '--', 'node', 'vitest.mjs', 'run', ...PAIR.split(' ')], { cwd: old }); assert.equal(r.status, 0, r.all); assert.ok(fs.existsSync(out)); assert.ok(!fs.existsSync(lock))
+})
+test('D4854 the real launcher and the real vitest give the exact line, in a chat\'s checkout and in a helper\'s copy', t => {
+  pcWorld(t); const run = cwd => node([join(PORT, 'scripts/gatelock.mjs'), 'exec', 'claude/one — two', '--', 'npx', 'vitest', 'run', 'src/engine/keys.test.ts', 'src/engine/elogwho.test.ts'], { cwd })
+  const r = run(PORT); assert.notEqual(r.status, 0); assert.match(r.all, RegExp(`tests-send\\.mjs" --chat <your chat's number> --files "src/engine/(?:keys|elogwho)\\.test\\.ts src/engine/(?:keys|elogwho)\\.test\\.ts"`)); assert.doesNotMatch(r.all, /--copy "/)
+  // the copy: the launcher lets the plain form go on there, and the real test program, started in it, names it
+  const copy = copyOf(t, { host: hostOf(t) }), files = [QUICK, SLOW], c = node([join(PORT, 'node_modules/vitest/vitest.mjs'), 'run', ...realVitest(t, copy), ...files], { cwd: copy })
+  assert.notEqual(c.status, 0); assert.match(c.all, /--copy "[^"]+" --commit [0-9a-f]{40} --files "/); settled(copy); assert.equal(doorway.asksItself([`npx vitest run ${files.join(' ')}`], copy), true)
+})
+test('round 4: a settings file vitest would read before the project\'s own is seen: that run does not book for itself', t => {
+  const port = settled(join(folder(t), 'raptor-port')), { loadsBooking } = doorway; assert.equal(loadsBooking(port), true); assert.equal(loadsBooking(PORT), true)
+  for (const f of ['vitest.config.ts', 'vitest.config.mjs', 'vitest.workspace.ts', 'vitest.projects.json']) { fs.writeFileSync(join(port, f), ''); assert.equal(loadsBooking(port), false, f); fs.rmSync(join(port, f)) }
+  assert.equal(loadsBooking(join(port, 'src')), false); fs.rmSync(join(port, 'scripts/pc-record.mjs')); assert.equal(loadsBooking(port), false)
+  for (const c of [`npx vitest run ${QUICK}`, 'npm test']) { assert.equal(booksItself([c], { cwd: PORT, env: {}, oneBrowserFile: () => false }), true); assert.equal(booksItself([c], { cwd: PORT, env: {}, oneBrowserFile: () => false, loads: () => false }), false, c) }
+})
+test('round 4: where vitest gives no list of its files, the typed words are never offered as a send', async t => {
+  const cwd = checkout(t); pcWorld(t)
+  const got = await setupUnits(units(three, { config: { root: cwd }, globTestSpecifications: undefined, filenamePattern: three }), createPC({ ...quiet })).then(async done => { await done?.(); return 'ran' }, e => e.message); assert.doesNotMatch(got, /tests-send/)
+})
+test('round 4: the way back printed for a refused slow file runs that very file, past the guard, in the shell it is for', t => {
+  const cwd = checkout(t); pcWorld(t)
+  const text = door('slow unit file', { tested: cwd, files: [SLOW] }).text, real = fs.realpathSync.native(cwd).replaceAll('\\', '/')
+  const forms = [...text.matchAll(/^ {2}(Bash|PowerShell): (.+)$/gm)].map(m => m.slice(1)); assert.deepEqual(forms.map(f => f[0]), ['Bash', 'PowerShell'])
+  for (const [tool, command] of forms) {
+    assert.ok(command.includes(SLOW) && command.toLowerCase().includes(real.toLowerCase()), command)
+    assert.equal(verdict({ tool_name: tool, cwd: PORT, tool_input: { command } }, { hasPC: () => false, branch: () => 'claude/one', top: () => resolve(cwd, '..'), config: () => null, remoteSha: () => null, runs: () => [], lock: () => null, note() {} })?.refuse, undefined, command)
+    // with a stand-in for the test program, to see the word, the folder and the file it is started with
+    if (process.platform !== 'win32' && tool === 'PowerShell') continue
+    const say_ = command.replace('npx vitest run', `node "${join(cwd, 'said.mjs').replaceAll('\\', '/')}"`); fs.writeFileSync(join(cwd, 'said.mjs'), 'console.log([process.env.PC_ONE_FILE, process.cwd(), ...process.argv.slice(2)].join("|"))\n')
+    const quoted = tool === 'PowerShell' ? command.replace('npx vitest run', 'node said.mjs') : say_, r = tool === 'Bash' ? cp.spawnSync('bash', ['-c', quoted], { encoding: 'utf8' }) : cp.spawnSync('powershell.exe', ['-NoProfile', '-Command', quoted], { encoding: 'utf8' })
+    assert.equal(r.stdout.trim().replaceAll('\\', '/').toLowerCase(), `no-result|${real}|${SLOW}`.toLowerCase(), r.stderr)
+  }
+})
+test('round 6+: the door reads a folder\'s git as the sender does: what the shell hands down points it at no other folder', t => {
+  const own = checkout(t), other = resolve(checkout(t, 'origin/main'), '..'), was = process.env.GIT_DIR
+  try { process.env.GIT_DIR = join(other, '.git'); assert.match(door('unit files', { tested: own, files: three }).text ?? '', /tests-send\.mjs" --chat/) } finally { if (was === undefined) delete process.env.GIT_DIR; else process.env.GIT_DIR = was }
+  assert.deepEqual(Object.keys(doorway.gitEnv({ GIT_DIR: 'x', GIT_WORK_TREE: 'x', GIT_INDEX_FILE: 'x', GIT_CEILING_DIRECTORIES: 'x', GIT_NAMESPACE: 'x', GIT_OBJECT_DIRECTORY: 'x', GIT_CONFIG_COUNT: '1', GIT_ASKPASS: 'a', GIT_SSH_COMMAND: 's', PATH: 'p' })), ['GIT_CONFIG_COUNT', 'GIT_ASKPASS', 'GIT_SSH_COMMAND', 'PATH'])
+})
+test('round 7: whose code a run tests is asked in the one environment too: git bisect run and rebase --exec hand down a GIT_DIR', t => {
+  const port = checkout(t), was = process.env.GIT_DIR; fs.mkdirSync(join(port, 'src'), { recursive: true }); fs.writeFileSync(join(port, 'src/a.test.ts'), '')
+  const want = doorway.unitTarget({ root: port, files: [join(port, 'src/a.test.ts')] }); assert.ok(want)
+  try { process.env.GIT_DIR = join(resolve(port, '..'), '.git'); assert.deepEqual(doorway.unitTarget({ root: port, files: [join(port, 'src/a.test.ts')] }), want) } finally { if (was === undefined) delete process.env.GIT_DIR; else process.env.GIT_DIR = was }
+})
+test('round 7: one file in two spellings of its capitals is one file where the disk says so', () => {
+  const two = ['src/engine/keys.test.ts:12', './src/engine/Keys.test.ts:21'], names = doorway.wholeNames(two)
+  assert.deepEqual(names, process.platform === 'win32' ? two.slice(0, 1) : two)
+  assert.equal(doorway.wholeNames(['src/engine/keys.test.ts', 'src/engine/elogwho.test.ts']).length, 2)
+})
+test('N10: Git unavailable means an exclusive local group', async t => {
+  const root = checkout(t), { lock } = pcWorld(t)
+  const project = units(three, { config: { root } })
+  const files = three.map(f => join(root, f))
+  assert.ok(doorway.unitTarget({ root, files }))
+  const keys = Object.keys(process.env).filter(k => /^path$/i.test(k))
+  const saved = keys.map(k => process.env[k])
+  let done
+  try {
+    const empty = folder(t)
+    for (const k of keys) process.env[k] = empty
+    assert.equal(doorway.unitTarget({ root, files }), null)
+    assert.deepEqual(door('unit files', { tested: root, files: three }),
+      { run: true, why: 'copy' })
+    done = await setupUnits(project, createPC({ ...quiet }))
+    assert.match(fs.readFileSync(join(lock, 'owner.txt'), 'utf8'),
+      /^why: no-route$/m)
+  } finally {
+    keys.forEach((k, i) => { process.env[k] = saved[i] })
+    await done?.()
+  }
+  assert.equal(fs.existsSync(lock), false)
+})
+
+test('N5: the booking itself still refuses a group with inherited Git location',
+  async t => {
+    const cwd = checkout(t)
+    const gitDir = join(resolve(cwd, '..'), '.git')
+    const result = await ask(t, three, {
+      cwd, env: { GIT_DIR: gitDir }
+    })
+    assert.match(result.text, /tests-send\.mjs" --chat/)
+    assert.equal(result.refused.way, 'send')
+    assert.equal(result.light, 0)
+  })
+
+test('N5: a host shortcut is printed as the real checkout', t => {
+  const host = hostOf(t), short = join(folder(t), 'host-shortcut')
+  fs.symlinkSync(host, short, 'junction')
+  try {
+    const cwd = copyOf(t, { host: short })
+    const result = door('unit files', { tested: cwd, files: three })
+    assert.equal(result.run, false)
+    const text = result.text.replaceAll('\\', '/')
+    assert.ok(text.includes(fs.realpathSync.native(host).replaceAll('\\', '/')))
+    assert.ok(!text.includes(short.replaceAll('\\', '/')))
+  } finally { fs.rmSync(short) }
+})
+test('round 8: a copy\'s files that need more than three sends get the first three, and are told to ask again for the rest', () => {
+  const files = Object.keys(readTimes()).filter(f => slowFile(f)).sort(); assert.ok(files.length > 40, 'slow files to make up four sends of')
+  assert.equal(splitSends(files), null)
+  const facts = { files, copy: 'D:/c', commit: 'a'.repeat(40), host: 'D:/h', port: 'D:/c/raptor-port', tested: 'D:/c/raptor-port' }
+  const said = say.refused('unit files', 'send', facts), lines = said.split('\n').filter(l => /^Send them/.test(l))
+  assert.equal(lines.length, 3, said.slice(0, 600)); assert.match(said, /ask again with the other \d+, every one not named above/); assert.doesNotMatch(said, /pull request/)
+  const named = lines.join(' ').match(/src\/[^ "]+/g); assert.deepEqual(named, files.slice(0, named.length)); assert.match(said, RegExp(`the other ${files.length - named.length}\\b`))
+  // the test program finds them in another order each time, and the same three come first (round 9)
+  assert.equal(say.refused('unit files', 'send', { ...facts, files: [...files].reverse() }), said)
+  // nor does the order say whether three sends are enough: by the times of 31 Dec 26 these four fit in three only where the two short ones stand together (round 10)
+  const four = ['histbubble', 'histjump', 'histlist', 'msq-guard-open'].map(n => `src/ui/${n}.test.tsx`), other = [1, 3, 0, 2].map(i => four[i])
+  assert.equal(say.refused('unit files', 'send', { ...facts, files: other }), say.refused('unit files', 'send', { ...facts, files: four }))
+  // a chat's own folder: saved and pushed, the pull request runs them all
+  assert.match(say.refused('unit files', 'send', { ...facts, copy: undefined }), /pull request's own run/)
 })

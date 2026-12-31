@@ -23,6 +23,7 @@ import { followVisible } from '../../ui/vvfollow'
 import { belowWarning, holdPageScroll, titleRoom, warningBand } from '../../ui/floatwin'
 import { fixedOrigin, screenBox } from '../../ui/kbscroll'
 import { escToTop, inNewer, tabHeldOver, useGivesBack, useTurn } from '../../ui/sheetfocus'
+import { openedAgain } from '../../ui/opened'
 import { lwEscCloses } from './lwescape'
 import { usePhone } from './phone'
 import { askSheet, blurIn, closeForDay, gridDay, pressAgain, sheetCountAsks, tappedControl } from './sheetask'
@@ -308,22 +309,37 @@ function useSheetDrag(enabled = true) {
        stands, over Approvals' slim bar or the screen's foot. Nothing is measured while no save has failed. */
     let low = 0, short = false, since = false          // `since`: he has moved it since the app put it down
     const topOf = () => panel.getBoundingClientRect().top - fixedOrigin().top
+    /* HELD SHORTER, ITS BOX NO LONGER CHANGES WITH WHAT IT HOLDS: the event window's calendar put away left it as tall as it was held, Save half way up
+       over an empty panel (30 Dec 26). So while it is held its parts are watched, and it is as tall as they are, never over what it was held to */
+    let held = 0, watched = new WeakSet<Element>()
+    const refit = () => {
+      if (!short) return
+      const at = panel.scrollTop
+      panel.style.height = ''
+      if (panel.getBoundingClientRect().height > held) panel.style.height = `${held}px`
+      if (panel.scrollTop !== at) panel.scrollTop = at
+      watch()
+    }
+    const parts = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(refit)
+    /* each part once (another view of the window brings others): to watch one again is told as a change, without end */
+    const watch = () => { for (const c of panel.children) if (!watched.has(c)) { watched.add(c); parts?.observe(c) } }
+    const unwatch = () => { parts?.disconnect(); watched = new WeakSet() }
     const clearOfWarning = () => {
       if (dragging) return
       const band = warningBand()
       if (!band && !low && !short) return
       /* let go while held short: as short until the warning goes, then its own size, its title where he put it */
-      if (band && since && short && topOf() >= band.bottom) return
+      if (band && since && short) { refit(); if (topOf() >= band.bottom) return }
       const at = since && short ? topOf() : null
       panel.style.removeProperty('--lw-warn')
-      if (short) panel.style.height = ''
+      if (short) { panel.style.height = ''; unwatch() }
       low = 0; short = since = false
       if (at != null) { dy += at - topOf(); setVars() }
       const h = panel.getBoundingClientRect().height, to = belowWarning(topOf(), h, band)
       if (to == null) return
       const slim = document.querySelector('[data-testid="appr-slim"]')?.getBoundingClientRect()
       const room = Math.max(0, (slim?.height ? slim.top - fixedOrigin().top - 8 : window.innerHeight - 14) - to)
-      if (h > room) { panel.style.height = `${room}px`; short = true }
+      if (h > room) { panel.style.height = `${room}px`; held = room; short = true; watch() }
       low = to - topOf()
       panel.style.setProperty('--lw-warn', `${low}px`)
     }
@@ -400,7 +416,7 @@ function useSheetDrag(enabled = true) {
       panel.style.removeProperty('--lw-dy')
       cancelAnimationFrame(frame)
       window.removeEventListener('resize', soon)
-      sized?.disconnect()
+      sized?.disconnect(); parts?.disconnect()
       panel.style.removeProperty('--lw-warn')
       if (short) panel.style.height = ''
     }
@@ -739,6 +755,17 @@ export function Sheet({
     if (!modal) escToTop(`lw-${turn}`)
   }, [asked, modal, turn])
   const pressed = modal ? undefined : (e: React.PointerEvent) => { if (e.currentTarget.contains(e.target as Node)) escToTop(`lw-${turn}`) }
+  /* ITS NAME CHANGES WHERE IT STANDS: ANOTHER WINDOW HAS COME IN ITS PLACE, and a window just opened ignores a finger's tap for half a second (his
+     D4790; ui/opened.ts, which notes every window as it joins the app's one list). An event and its presets, the OIL tracker and its settings and the
+     one-day window turned posting form are each ONE of these wrappers showing another window: nothing joins, so it is said here, once, for all of
+     them, by the two names every sheet must give (the tests' and the screen's). A redraw changes neither */
+  const named = useRef(`${testid}\n${label}`)
+  useLayoutEffect(() => {
+    const now = `${testid}\n${label}`
+    if (named.current === now) return
+    named.current = now
+    openedAgain(panelRef.current)
+  }, [testid, label, panelRef])
   /* TAB STAYS IN THE SHEET (the absence-record re-test, W5-F3, 26 Sep 26 — found by the orders walker). The scrim
      keeps a MOUSE off the war behind an open sheet; the keyboard was never held — Tab walked out to the Period picker,
      Stage advance and the rest, and a war switched there left this sheet open and live, its next bid landing in the war

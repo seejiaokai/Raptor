@@ -22,7 +22,8 @@ import { rowsLeftSentences } from '../engine/drafts'
 import { removeInput } from '../ui/inputedit'
 import { accCtl } from '../ui/html'
 
-const rowsOf = (inp: any) => DAYS.map((d: any, i: number) => ((d && d.ground) || []).some((g: any) => g && g.src === inpId(inp)) ? i : -1).filter(i => i >= 0)
+/** the day of every row it has: two on one day read [6, 6] */
+const rowsOf = (inp: any) => DAYS.flatMap((d: any, i: number) => ((d && d.ground) || []).filter((g: any) => g && g.src === inpId(inp)).map(() => i))
 const W1 = '13/07/2026', W2 = '20/07/2026'
 beforeEach(() => {
   stashClear()

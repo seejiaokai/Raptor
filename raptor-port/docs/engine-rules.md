@@ -4060,13 +4060,14 @@ before accounts; evidence `docs/handpass/2026-09-25-req-one-row.md`).**
   closing Fable's G3):** the rule used to see the loaded days only, so a request spanning a week boundary could stand on
   both sides. Now every "one request, one row" reader also reads the weeks stored but not loaded
   (`weekstash.ts rowElsewhere` — a row by its request's id on another stored week, the day it stands on, or
-  'unreadable' when a week the request covers cannot be read; `stashGroundBySrc`, one memoised map per stored week, which
+  'unreadable' when a week the request covers cannot be read; it asks the stored weeks of the squadron whose week is being
+  worked out, whichever is in view, and holds their dates with the year, 31 Dec 26; `stashGroundBySrc`, one memoised map per stored week, which
   `oilev.ts` reads too): `acceptInput` refuses a second row (and the Accept says where the first stands); a request
   taken off ('r') whose row still stands on a loaded day is ADOPTED (acc 'g') rather than given a second row;
-  `relandInputs` does not re-park such a request; a load or plan switch leaves out a row standing on another stored week
-  and names its day; a request whose row stands on a stored, unloaded week cannot be edited or deleted from here
-  (`inputedit.tsx landedOnUnloadedWeek` — "Load the week of Sun 19 Jul to delete this accepted input"); deleted where
-  its row is loaded, the row goes with it — an 'r' request's row included (`dropInputRow`, through `unacceptInput`).
+  a load or plan switch leaves out a row standing on another stored week
+  and names its day; a request whose row stands on a stored, unloaded week can be edited or deleted
+  from here, and its row follows when that week is read (the working copy follows the request; on a published day, what differs from the issued copy waits to go out; a row put back while its request stays rejected stands by itself; loading an older version can bring back the row of a deleted request without the request, D363);
+  deleted where its row is loaded, the row goes with it — an 'r' request's row included (`overlay.ts viewOfWeek`, both).
   **A saved week the request covers that cannot be read fails closed** (Astra's final read #1): a load or plan switch
   leaves the incoming row out and says the week could not be read (`rowsLeftOut` → `away` 'unreadable', `drafts.ts
   rowsLeftSaid`); the edit, the delete and the week switch's re-filing are refused or skipped by the older lock on an

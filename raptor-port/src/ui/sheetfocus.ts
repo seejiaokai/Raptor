@@ -27,6 +27,7 @@
    accident. Every other sheet still lands on its box. */
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { blocks, drawnAt, drawOrder, frameOf } from './layers'
+import { joined, sightIs } from './opened'
 import { forgetLastPress, pressNow, pressOf, type Press } from './presses'
 
 /* WHO HAS THE KEYS AS A THING OPENS, to be given them back as it closes. A control pressed with the caret in a schedule box leaves the box first, then
@@ -50,12 +51,35 @@ export const nextTurn = (): number => ++lastJoined
    thing in front of what opened over it. With it, what had the keys then (a box that takes them as it is drawn has not yet), and the way back
    to it: a button of a menu or a window that goes as this one opens leads on to where that one would have given them */
 interface Turn { at: number; keys: HTMLElement | null; back: (() => HTMLElement | null) | null }
+/* WHERE THE KEYS REST IN A BOX WHOSE OWN CONTROLS GO, OR GO OUT OF SIGHT, WHILE IT STANDS (the redesign of 31 Dec 26). What closes gives the keys back to what had
+   them, without scrolling: right for a button that stays where it was, and wrong for one its form has since scrolled away or taken down. Such a form says here
+   where they go instead (`useKeysRest`), and is asked AS THEY ARE GIVEN, never after: `had` is the control that had them, null once it is gone. Until then the
+   form found out a frame later, by the button's own focus, and a second Enter within that frame pressed the button unseen; and a button gone left the keys on
+   nothing. The Holidays form's way out of a wait is the one such control (ui/HolidaysPanel.tsx). Tab and a press are the browser's own, and never ask */
+type Rest = (had: HTMLElement | null) => HTMLElement | null
+const rests = new Map<HTMLElement, Rest>()
+export function useKeysRest(box: RefObject<HTMLElement | null>, rest: Rest): void {
+  const now = useRef(rest)
+  useLayoutEffect(() => { now.current = rest })
+  useLayoutEffect(() => {
+    const b = box.current
+    if (!b) return
+    rests.set(b, had => now.current(had))
+    return () => { rests.delete(b) }
+  }, [box])
+}
+const restOf = (keys: HTMLElement): { box: HTMLElement; rest: Rest } | null => {
+  for (const [box, rest] of rests) if (box.contains(keys)) return { box, rest }
+  return null
+}
 const turnOf = (open: unknown): Turn & { open: unknown } => {
   const keys = keysNow()
   if (!keys) return { open, at: nextTurn(), keys, back: null }
-  const its = locate(keys), round = [...escs].reverse().find(x => x.box()?.contains(keys))
+  const its = locate(keys), home = restOf(keys), round = [...escs].reverse().find(x => x.box()?.contains(keys))
   const on = round ? round.back ?? (round.from ? locate(round.from) : null) : null
-  return { open, at: nextTurn(), keys, back: () => its() ?? on?.() ?? null }
+  /* (its box gone too, the form closed: as before, where that one would have given them) */
+  const at = () => { const had = its(); return home?.box.isConnected ? home.rest(had) : had }
+  return { open, at: nextTurn(), keys, back: () => at() ?? on?.() ?? null }
 }
 export function useTurn(open: unknown): Turn {
   const [mine, setMine] = useState(() => turnOf(open))
@@ -270,6 +294,10 @@ export interface EscMore {
   /** it keeps Tab though it draws no shade (one that does keeps it unsaid: `holding`): `true`, here (keepKeys); 'each', here, every step of it
    *  (a question card's answers); 'itself', by its own listener (leavewar/ui/Sheet.tsx) */
   holds?: true | 'each' | 'itself'
+  /** IT IS THE ONE THAT JUST LEFT UNDER THIS NAME, DRAWN AGAIN, never a new opening (ui/opened.ts, his D4790): the Leave War's number pad is made
+   *  anew for each day, its keys where they stood. (And by that name that file leaves the pad out: READING D4790, open, its UNASKED.) Left
+   *  out, every joining is an opening, and a window just opened ignores a finger's tap */
+  same?: string
 }
 type EscEntry = EscMore & { at: number; box: () => HTMLElement | null; close: () => void; from: HTMLElement | null }
 const escs: EscEntry[] = []                       // oldest first, by `at`
@@ -284,6 +312,7 @@ export const subscribeEscOrder = (fn: () => void): (() => void) => { watchers.ad
 const hidden: ((b: Element) => boolean)[] = []
 export const hidesPart = (is: (b: Element) => boolean): void => { hidden.push(is) }
 export const inSight = (b: Element): boolean => b.isConnected && !b.closest('[hidden], .page:not(.on):not(.trk-askonly)') && !hidden.some(is => is(b))
+sightIs(inSight)
 const seen = (x: EscEntry): HTMLElement | null => { const b = x.box(); return b && inSight(b) && x.shown?.() !== false ? b : null }
 /** the newest in sight of those that pass `is` */
 function newest(is: (x: EscEntry, box: HTMLElement) => boolean = () => true): { entry: EscEntry; box: HTMLElement } | null {
@@ -399,7 +428,11 @@ export function escCloses(box: () => HTMLElement | null, close: () => void, from
   while (i > 0 && escs[i - 1]!.at > entry.at) i--
   escs.splice(i, 0, entry)
   moved()
+  /* WHEN HE COULD FIRST SEE IT IS NOTED HERE, ONCE, FOR EVERYTHING THAT OPENS (his D4790; ui/opened.ts says which of them are windows, and asks
+     every press): so a window written tomorrow is covered because it joins, with nothing said. Never a row or a mark of the page */
+  const gone = entry.inPlace ? null : joined(box, more.same)
   return () => {
+    gone?.()
     const j = escs.indexOf(entry)
     if (j < 0) return
     /* (by the press being heard, never the newest: a second finger may be down by then. A key's answer has no second half) */

@@ -753,12 +753,12 @@ export type DayRmk = Record<string, string>
 
 /** ONE THING A NOTICE SAYS HAPPENED — data, never a sentence (state/notices.ts writes the words on read). */
 export type NoticePartRec = {
-  /** in / out — HE was put in or taken out · del — deleted · cx / uncx — cancelled / brought back · off / on — taken
+  /** in / out — HE was put in or taken out · del — deleted · cx / uncx — cancelled / brought back (`oil`) · off / on — taken
    *  off the programme / put back · unav / unavoff — filed under Unavailable / taken out of it (D815) · when — its
    *  day(s) or hours moved · add / rem — others put in or taken out · kind — its kind changed (D2521: "LL changed to
    *  OL") · title — renamed, its title's own words changed · rmk — its remark changed · oil — its OIL answer given or changed
-   *  (D4762). */
-  k: 'del' | 'in' | 'out' | 'cx' | 'uncx' | 'off' | 'on' | 'unav' | 'unavoff' | 'when' | 'add' | 'rem' | 'kind' | 'title' | 'rmk' | 'oil'
+   *  (D4762) · info — marked information only, or the mark taken off, where a Yes hangs on it (D4763; `on`). */
+  k: 'del' | 'in' | 'out' | 'cx' | 'uncx' | 'off' | 'on' | 'unav' | 'unavoff' | 'when' | 'add' | 'rem' | 'kind' | 'title' | 'rmk' | 'oil' | 'info'
     /** oilhol — a day made a public holiday after inputs stood on it ([OIL-ASK-NOTIFY], D780): the notice is about no one
      *  input (its `iid` is ''), its `name` is the holiday's ('' where it has none of its own) and `a`..`b` the run of
      *  dates as they were when it was made. It stores no count: how many inputs still need an answer is read live. */
@@ -792,12 +792,22 @@ export type NoticePartRec = {
   was?: string
   /** kind: the kind it is now — screen. */
   now?: string
-  /** when / kind: the change ended a Yes to the OIL question — what it is now earns none (D4762) — screen. */
+  /** when / kind: the change ended a Yes to the OIL question, or its reader's own OIL (D4768), or, on when, a Yes is told that earns nobody any (D4863) — what it is now earns none (D4762) · oil: the
+   *  Yes told earns nobody any (D4863) — screen. */
   noil?: true
+  /** It earns OIL for others, not for whoever reads it (D4863): uncx / on / unav / when, beside `oil` 'again' · info, with `on` false ·
+   *  when / kind, by itself, where the change ended his own (or, on when, where a Yes is told that earns him none) · oil, a Yes told that earns him none. Never beside `noil` — screen. */
+  oth?: true
   /** oil: the input's whole answer as it now stands, every day Yes, every day No, or neither — screen. */
   v?: 'y' | 'n' | 'mix'
-  /** oil: given for the first time, or for a day that had none, not changed — screen. */
+  /** oil: given for the first time, for a day that had none, or the same again for new days, not changed — screen. */
   first?: true
+  /** uncx / on / unav: how its OIL stands for whoever reads it (D4765, D4768) — it earns again, or it is marked information only;
+   *  none where it earns that reader none for any other reason · when: its new days bring back OIL for whoever reads it, by an answer it had
+   *  kept (D4767) — 'again', never beside `noil` — screen. */
+  oil?: 'again' | 'info'
+  /** info: marked information only, or the mark taken off — screen. */
+  on?: boolean
 }
 /** A LINE OF A PERSON'S BELL — someone else changed an input he is in (the one-rule build's step 7, 12 Oct 26 — owner
  *  D755 (3), D760, D769; state/notices.ts). Made inside the command that changed the input; never rewritten. */

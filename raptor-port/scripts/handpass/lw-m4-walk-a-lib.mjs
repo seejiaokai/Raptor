@@ -55,7 +55,8 @@ import path from 'node:path'
 /* a line, found by the text of its dates link (a line's own testid is only the person) */
 export const lineLoc = (page, dates) => page.locator('.appr-line', { has: page.locator('.appr-dlink', { hasText: dates }) }).first()
 export async function pressLoc(w, loc, quickName = null) {
-  await loc.scrollIntoViewIfNeeded()
+  /* (…and one a script has just scrolled into view has not stood: scrolled first, then 0.7 s, then pressed) */
+  await loc.scrollIntoViewIfNeeded(); await w.page.waitForTimeout(700)
   const b = await loc.boundingBox()
   if (!b) throw new Error('no box')
   const x = b.x + b.width / 2, y = b.y + b.height / 2

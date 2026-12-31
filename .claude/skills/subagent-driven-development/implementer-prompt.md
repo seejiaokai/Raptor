@@ -37,19 +37,25 @@ Subagent (general-purpose):
     2. Write tests (following TDD if task says to). For a bug fix the tests come
        first: the bug and each nearby case the brief lists, each seen to fail or
        reported as already right. Then make the simplest complete fix, never the
-       smallest change (D4871)
+       smallest change (D4856)
     3. Verify implementation works
     4. Commit your work
     5. Self-review (see below)
     6. Report back
 
     Work from: [directory]
+    The line that sends unit test files to GitHub, all but the files filled in (from a copy
+    of its own, with `--copy` and `--commit`; from a worktree, that worktree's own sender): [SEND LINE]
 
     **While you work:** If you encounter something unexpected or unclear, **ask questions**.
     It's always OK to pause and clarify. Don't guess or make assumptions.
 
     While iterating, run the focused test for what you're changing; before
-    committing run the test files you touched, one at a time. The full suite is GitHub's
+    committing run the unit test files you touched: a single short one here, several or a
+    slow one as one send to GitHub, by the exact line given above (D4854)
+    (`raptor-port/docs/shipping-steps.md` §The checks, D4851; browser and Node tests by their own rules
+    there). If you cannot push, or share your folder with another helper that writes,
+    send nothing and list them for your host. The full suite is GitHub's
     run of the pull request (D4430).
 
     The brief is the requirement, but check it against the code it touches:

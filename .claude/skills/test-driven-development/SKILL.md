@@ -197,7 +197,7 @@ Confirm:
 - Output pristine (no errors, warnings)
 - A new or changed test file passes the pipeline's own type check, and that check is confirmed to include it — a runner that strips types without checking them (Vitest, esbuild) runs a mistyped test green; a test folder the check does not cover is named in the report as not type-checked, never called checked
 
-**The bug's own test, or a nearby case's, still fails after a fix you meant to keep?** Stop patching: systematic-debugging, Phase 4, steps 4 and 5 (D4340, D4871; a nearby case counting is the agent's reading). One that fails for a different cause is filed apart, as Phase 4, step 1 says.
+**The bug's own test, or a nearby case's, still fails after a fix you meant to keep?** Stop patching: systematic-debugging, Phase 4, steps 4 and 5 (D4340, D4856; a nearby case counting is the agent's reading). One that fails for a different cause is filed apart, as Phase 4, step 1 says.
 
 **Any other test you wrote fails?** Fix code, not test.
 

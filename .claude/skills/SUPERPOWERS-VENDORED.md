@@ -126,22 +126,27 @@ did not.
     |---|---|
     | `brainstorming` | Approval of a design first only for a big or unclear job; the description, the gate, "Too Simple", the checklist and the diagram follow. Questions in small rounds. The project's paths |
     | `writing-plans` | The chat chooses how the plan is built and says why; no announcement; the project's paths |
-    | `subagent-driven-development` | Model Selection follows Model C. One fix for a finding, then a fresh Fable and a redesign, then a fresh Astra, a fresh Opus checking (D4871), in the loop, the diagram and the final review. Short updates. Ends at the shipping rules. Its three prompt files follow |
+    | `subagent-driven-development` | Model Selection follows Model C. One fix for a finding, then a fresh Fable and a redesign, then a simpler way offered to your human partner and, on their no, a fresh Astra, a fresh Opus checking (D4856), in the loop, the diagram and the final review. Short updates. Ends at the shipping rules. Its three prompt files follow |
     | `systematic-debugging` | Stops after one failed fix; steps 4 and 5, the Red Flags and the excuses follow. Said calmly |
     | `executing-plans` | When to use helpers instead; stops after one failed fix; ends at the shipping rules; no announcements |
     | `test-driven-development` | Code written before its test is kept and the test seen to fail without it. Said calmly |
     | `verification-before-completion`, `receiving-code-review` | The same rules said calmly, each with its reason |
     | `using-git-worktrees` | The project's folder for copies, packages in `raptor-port/`, no unbooked full test run, no announcement |
 
-12. **Local change of 23 Dec 26, his PC's one door** (D4430; two blind readers of the guides asked for it). Reapply on refresh.
-    - `using-git-worktrees` Step 3 and `subagent-driven-development/implementer-prompt.md`: a helper runs the test files it touched,
-      one at a time; the full suite is GitHub's run, and his PC refuses it without a true reason.
+12. **Local change of 23 Dec 26, his PC's one door** (D4430; two blind readers of the guides asked for it), as changed on 31 Dec 26 (D4851, D4854). Reapply on refresh.
+    - `using-git-worktrees` Step 3, `subagent-driven-development/SKILL.md` (machine rules) and its `implementer-prompt.md`, and
+      `dispatching-parallel-agents` (machine resources): of the unit test files it touched a helper runs a single short one on his PC;
+      several, or a slow one, go as one send to GitHub, by the exact line in its order, or to its host's list where it cannot push; the full suite is GitHub's run,
+      and his PC refuses it without a true reason. `re-review-prompt.md` (the final reader's hand-back) and the dispatching guide's
+      worked brief say the same.
+    - `systematic-debugging/find-polluter.sh` keeps a slow test on his PC (`PC_ONE_FILE=private`) and stops, in the PC's own
+      words and with its code, at a test the PC did not run, never calling it clean.
 
 13. **Local change of 28 Dec 26, what a start says of itself** (D4643). Reapply on refresh: the first line `Not a walk: …` in the prompts of `brainstorming`
     (spec reader), `writing-plans` (plan reader, and the sentence above its prompt), `requesting-code-review`, `subagent-driven-development` (implementer, task
     reader, re-review) and the examples of `dispatching-parallel-agents`.
 
-14. **Local change of 31 Dec 26, the order after a failed fix** (D4871). Reapply on refresh.
+14. **Local change of 31 Dec 26, the order after a failed fix** (D4856). Reapply on refresh.
     `systematic-debugging`: Phase 3 step 3, Phase 4 steps 1, 2, 4 and 5, and the excuses.
     `subagent-driven-development`: Model Selection, the table, the first mark, the Fable step, "Before any bug fix, and the count",
     "The Astra step" and `implementer-prompt.md`. `test-driven-development`: Verify GREEN. Each points to

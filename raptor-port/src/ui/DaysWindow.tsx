@@ -52,6 +52,7 @@ import { initSideSwipe, slideIn } from './sideswipe'
 import { formsAtRisk, discardName } from './guard'
 import { askDiscard } from './discard'
 import { bringForward } from './winorder'
+import { useGuardOnClose, watchGrid } from '../leavewar/ui/gridguard'
 
 const KEYS: Array<{ k: 'd' | 'n' | 'nf'; cls: FlyCls; text: string }> = [
   { k: 'd', cls: 'day', text: 'D' }, { k: 'n', cls: 'night', text: 'N' }, { k: 'nf', cls: 'nf', text: 'NF' },
@@ -144,6 +145,14 @@ function useMonthAsked(at: string, ask: number): [YM, React.Dispatch<React.SetSt
   return [ym, setYm]
 }
 
+/* A FORM CLOSED BY A BUTTON OF ITS OWN, TAPPED TWICE, PRESSES NOTHING OF THIS WINDOW BENEATH IT (chat 666, 30 Dec 26: "Every Monday", Cancel twice, and the
+   date under it was changed and saved; his D4791). The Leave War's one guard, by its own table (leavewar/ui/gridguard.ts UNDER), run from here too, for
+   other pages open this window. One bit a form */
+function useFormGuard(side: Side): void {
+  useLayoutEffect(watchGrid, [])
+  useGuardOnClose(side ? (side.k === 'every' ? 1 : 2) : 0)
+}
+
 function DaysBody({ at, ask, unit }: { at: string; ask: number; unit: string }) {
   useVersion()
   useWarFacts()
@@ -156,6 +165,7 @@ function DaysBody({ at, ask, unit }: { at: string; ask: number; unit: string }) 
   const [holYear, setHolYear] = useState(() => +at.slice(0, 4))
   const [side, setSide] = useState<Side>(null)
   const every = side && side.k === 'every' ? side.wd : null
+  useFormGuard(side)
   const dates = monthDates(ym.y, ym.m)
   const answers = flyMonth(ym.y, ym.m, unit)   // the squadron it edits — its plan, never the war loaded's
   const today = isoToday()

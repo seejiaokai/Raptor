@@ -38,7 +38,7 @@
    holiday BY ITSELF the moment a leave period covers its first day — however that period came to be (the plan §3.4:
    "the holiday being added is kept and saved once that period exists"). An edit, Cancel or ✕ ends the wait: what is
    saved is only ever what the form held when he pressed Save. */
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { FloatWin } from './FloatWindow'
 import {
   createOilPeriodFor, holidayOutOfDate, holidayAdd, holidayChange, holidayCheck, holidayRemove, holidayShortHint, holidaySheetRows, holidayStands, holidayWhere, holidayWord, holidaysImport,
@@ -51,6 +51,7 @@ import { RangePicker, type Range } from '../leavewar/ui/RangePicker'
 import { addDays, validIso, weekdayOf } from '../state/flyplan-model'
 import { MONTHS, WD, isoToday, sayDate } from './daysfmt'
 import { useGuardWork, useGuardCount, type FormCount } from './guard'
+import { useKeysRest } from './sheetfocus'
 
 type Kind = 'ph' | 'off'
 const KIND_SAID: Record<Kind, string> = { ph: 'public holiday', off: 'Off day' }
@@ -290,6 +291,77 @@ export function HolidaysPanel({ year, setYear, onOpen }: {
   )
 }
 
+/* WHAT SHOWS OF THE FORM'S MESSAGES ENDS ON A WHOLE LINE, WITH "↓ 2 more" (his D4746, D4748, D4832; as drawn: docs/mock/2026-12-30-holiday-drawings/, part 9). The bell's cue by its own rule
+   (D1788: the messages not wholly in sight are counted, a press does nothing, gone at the end), with a counter of its own: `ui/morebelow.ts` counts under a foot that stands outside its
+   list, and here there is no room for one. The mark lies INSIDE the messages' box, stuck to its foot and taking no room in it (ui/scheduler/23-days.css `.hol-more`): a swipe on it scrolls
+   the messages, a press on it never reaches the wait's button behind it, and nothing in the form moves as it comes and goes. It is as tall as what it must cover */
+/** under this much room the mark has no line of its own (9 above the words, 17 a line, 18 the mark, and a hair): it stands beside the last line instead (`data-low`) */
+const ONE_LINE = 45
+const MARK = 18
+/** a line of what is said, as it is drawn: from `top` to `end`, its letters from `said` to `words`. The wait's button is one line (`way`), all its words together, in sight once they are:
+ *  it is taller than the lowest room */
+type Line = { top: number; said: number; words: number; end: number; way?: boolean }
+const lineOf = (b: DOMRect, words = b): Line => ({ top: b.top, said: words.top, words: words.bottom, end: b.bottom })
+const linesOf = (e: Element): Line[] => (e.children.length ? Array.from(e.children) : [e]).flatMap(part => {
+  const g = document.createRange()
+  g.selectNodeContents(part)
+  return part.tagName === 'BUTTON' ? [{ ...lineOf(part.getBoundingClientRect(), g.getBoundingClientRect()), way: true }] : Array.from(g.getClientRects(), b => lineOf(b))
+})
+type Mark = { more: number; tall: number; up: number }
+/** the mark for the messages in `room` as they are scrolled now: how much of the box's foot it covers and, where it stands beside a line, how far up from that foot (never out of the box);
+ *  null where all that is left is in sight */
+function markOf(room: HTMLElement): Mark | null {
+  if (!room.hasAttribute('data-tight') || room.scrollTop + room.clientHeight >= room.scrollHeight - 1) return null
+  const low = room.hasAttribute('data-low'), box = room.getBoundingClientRect(), foot = box.bottom - (low ? 0 : MARK)
+  const said = Array.from(room.children).filter(e => !e.classList.contains('hol-more'))
+  const fits = (l: Line) => l.words <= foot + 1 && l.end > box.top + 1
+  const boxes = said.map(e => lineOf(e.getBoundingClientRect())), more = boxes.filter(l => l.end > foot + 1).length
+  if (!more) return null
+  /* until he swipes, a message that does not fit whole waits whole; swiped, or where not one fits, what shows goes line by line */
+  const top = room.scrollTop < 1, whole = top ? boxes.filter(fits) : [], lines = said.flatMap(linesOf).sort((a, b) => a.top - b.top)   // as they stand on screen: red may be drawn before green
+  const last = Math.max(0, ...(whole.length ? whole : lines.filter(fits)).map(l => l.end + 1))
+  /* no line whole in sight, between two of them: the next waits as well, unless its letters are taller than the room, or it is the very first (nothing brings that one higher), when a part of it is better than nothing */
+  const next = lines.find(l => l.words > foot + 1)
+  const from = Math.min(foot, last || (!top && next && next.words - next.said <= foot - box.top + 1 ? next.top : foot)), tall = Math.ceil(box.bottom - from)
+  /* BESIDE A LINE THE MARK HAS NO ROOM OF ITS OWN (`data-low`). The lines of words keep clear of it; the wait's button does not: it is the last of what is said and its words take the
+     whole width (ui/scheduler/23-days.css). So the two are never in sight together: once the button shows (its words whole or, taller than the room, a part of it with nothing over it)
+     the mark goes, as nothing is left to come but the button's own foot. The first build kept the mark's room free beside the button, whose words then took two lines; the first cure
+     gave the button the width and left the mark over its last letters (31 Dec 26) */
+  const way = low && !top ? lines.find(l => l.way) : undefined
+  if (way && (fits(way) || (from >= foot && way.top < foot - 1 && way.end > box.top + 1))) return null
+  return { more, tall, up: Math.min(tall, room.clientHeight - MARK) }
+}
+/** are the words of the wait's button in sight, as the messages are scrolled now? Asked by where the words lie, not by the mark as drawn, which follows a scroll a moment later */
+function waySeen(room: HTMLElement | null, way: HTMLElement): boolean {
+  if (!room) return false
+  if (!room.hasAttribute('data-tight')) return true
+  const g = document.createRange()
+  g.selectNodeContents(way)
+  const words = g.getBoundingClientRect(), box = room.getBoundingClientRect()
+  return words.top < box.bottom - (markOf(room)?.tall ?? 0) - 1 && words.bottom > box.top + 1
+}
+/** the keys on the wait's button where the form has just put it out of sight: to Save, without a scroll (HolidayForm says when) */
+function keysSeen(room: HTMLElement | null, way: HTMLElement | null, save: HTMLElement | null): void {
+  if (way && document.activeElement === way && !waySeen(room, way)) save?.focus({ preventScroll: true })
+}
+function MoreSaid({ room, count }: { room: RefObject<HTMLElement | null>; count: { current: () => void } }) {
+  const [mark, setMark] = useState<Mark | null>(null)
+  /* after every drawing, before the paint; the form asks again (`count`) whenever its window or its words change */
+  useLayoutEffect(() => {
+    count.current = () => {
+      const is = room.current && markOf(room.current)
+      setMark(was => (is?.more === was?.more && is?.tall === was?.tall && is?.up === was?.up ? was : is))
+    }
+    count.current()
+  })
+  useEffect(() => {
+    const r = room.current, moved = () => count.current()
+    r?.addEventListener('scroll', moved, { passive: true })
+    return () => r?.removeEventListener('scroll', moved)
+  }, [room, count])
+  return mark && <div className="hol-more" data-testid="hol-more" style={{ height: mark.tall, marginTop: -mark.tall - 8 }}><span style={{ bottom: mark.up }}>↓ {mark.more} more</span></div>
+}
+
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function -- one form for a new holiday and a changed one, its Save, "Save and add another" and the wait for a period to cover it share one set of state; split, the wait could press a Save of a form that no longer holds what he pressed
 export function HolidayForm({ line, year, onClose }: {
   /** the line being changed; null = a new one */
@@ -379,6 +451,7 @@ export function HolidayForm({ line, year, onClose }: {
   }
   /* eslint-enable react-doctor/no-adjust-state-on-prop-change */
   const remove = () => {
+    toTop()
     if (!line) return
     const r = holidayRemove(line)
     if (r.ok) onClose()
@@ -389,6 +462,8 @@ export function HolidayForm({ line, year, onClose }: {
      the war's signal); the moment a period holds its dates, the same Save is pressed for him. Refused by then for another reason
      (a period made inside its dates), it says so and stops waiting for good: a later change elsewhere never saves it unasked. */
   const gap = waiting ? gapOf(from) : null
+  /* the words of the way out. They change while he looks, when a period is made or undone that covers a part of the year: said anew, so shown from the first line (his D4832) and fitted anew (below) */
+  const wayOut = gap ? (wholeYear(gap) ? `Create the ${gap.from.slice(0, 4)} leave period` : `Add a leave period for ${gapSaid(gap)}…`) : ''
   /* only a public holiday moves OIL — an Off day earns nothing (D21) — and only on days that can take it: dates a Save would refuse
      (every Event row used, a period's edge inside them) put no day out of date. Dates no period covers yet are no such refusal, as they are
      kept and saved once one is made; nor is a box to put right (a name, On grid), so the dates alone are asked */
@@ -409,8 +484,27 @@ export function HolidayForm({ line, year, onClose }: {
      With it, the two things only the form's OWN WINDOW knows and the style cannot ask: `--left`, the room it leaves above the buttons (it is held shorter the lower
      it is dragged), which says how much may show before what is said scrolls inside itself (`data-tight` while it does: his D4746, D4748); and `--bar`, the room the browser
      keeps in it for a scroll bar. No message changes either */
-  const form = useRef<HTMLDivElement>(null), room = useRef<HTMLDivElement>(null), fitted = useRef(() => {})
-  const toTop = () => { if (room.current) room.current.scrollTop = 0 }
+  const form = useRef<HTMLDivElement>(null), room = useRef<HTMLDivElement>(null), fitted = useRef(() => {}), marked = useRef(() => {})
+  /* THE KEYS ARE NEVER LEFT ON THE WAY OUT WHERE THE FORM HAS PUT IT OUT OF SIGHT, NOR ON NOTHING WHERE THE FORM HAS TAKEN IT DOWN (the design guide, part 2; the redesign of
+     31 Dec 26). The way out is the one control here that lives in what scrolls by itself (`toTop`: his D4832), that the form's own fitting may put under the fold (`fit`), and
+     that comes and goes with what is said. So the form says where the keys rest, Save, always in sight, and sees to it at every moment the FORM could leave them wrong, each
+     before the next key can land:
+     - as it puts what is said back to its first line (`toTop`), or fits it anew to a window dragged lower (`fit`), with the keys on the way out (`keysSeen`);
+     - as it takes the way out down with the keys on it (`hadWay`, read while it is drawn, before the button goes: a button taken off the page leaves them on nothing);
+     - as a window opened from the way out closes and gives them back (ui/sheetfocus.ts useKeysRest), the way out by then out of sight or gone.
+     Tab and Shift+Tab are the browser's own: it brings the button into sight as it gives it the keys. His own swipe of the messages is his own too, as on any page.
+     The first cure asked a frame after the button took the keys, since a browser tells the button first and scrolls after; within that frame a second Enter opened the
+     New period window again, unseen */
+  const wayAt = useRef<HTMLButtonElement>(null), saveAt = useRef<HTMLButtonElement>(null)
+  const hadWay = typeof document !== 'undefined' && !!document.activeElement?.closest('.hol-wait')
+  const toTop = (went = false) => {
+    if (room.current) room.current.scrollTop = 0
+    marked.current()
+    const on = document.activeElement
+    if (wayAt.current) keysSeen(room.current, wayAt.current, saveAt.current)
+    else if (went && (!on || on === document.body)) saveAt.current?.focus({ preventScroll: true })
+  }
+  useKeysRest(form, had => (had && (had !== wayAt.current || waySeen(room.current, had)) ? had : saveAt.current))
   useLayoutEffect(() => {
     const f = form.current, r = room.current
     if (!f || !r || typeof ResizeObserver === 'undefined') return
@@ -421,8 +515,33 @@ export function HolidayForm({ line, year, onClose }: {
     const fit = () => {
       put(body, '--bar', body.offsetWidth - body.clientWidth)
       if (body.clientHeight) put(f, '--left', Math.max(0, body.clientHeight - foot.offsetHeight))
+      /* asked without the room the mark takes beside a line, or a message that wraps only for that room would keep it there; and with the way out's foot whole (next), so that the
+         answer is the same however he came here */
+      const at = r.scrollTop
+      r.removeAttribute('data-low'); r.removeAttribute('data-cut')
+      const tight = r.scrollHeight > r.clientHeight + 1
+      r.toggleAttribute('data-tight', tight)
+      r.toggleAttribute('data-low', tight && r.clientHeight < ONE_LINE)
+      /* THE END OF WHAT IS SAID SHOWS THE WAY OUT'S WORDS WHOLE, ALL LINES OF THEM. Swiped to its end, the box shows its last pixels: the button's words, and under them the button's
+         own foot and the amber box's. Where the box is too low for both, the foot gives way and not the words: so much of it (`--cut`, `data-cut`: ui/scheduler/23-days.css) is left
+         out of what scrolls. At its lowest the box has 29: one line of ours and the foot ask for 28, nothing is cut; two lines, on a narrow phone, ask for 36, and 7 of the foot's 8 go.
+         Measured as it will stand (`data-low` has taken the amber box's own space under the button away) */
+      const way = tight ? r.querySelector('.hol-wait .abtn') : null
+      let cut = 0
+      if (way) {
+        const g = document.createRange()
+        g.selectNodeContents(way)
+        const words = g.getBoundingClientRect(), end = way.parentElement!.getBoundingClientRect().bottom
+        cut = Math.max(0, Math.min(Math.floor(end - words.bottom), Math.ceil(end - words.top - r.clientHeight)))
+      }
+      put(r, '--cut', cut)
+      r.toggleAttribute('data-cut', cut > 0)
+      /* asked so, the messages are shorter for a moment, and the browser pulls a swipe near their end up by as much (9 to 17px, 31 Dec 26) */
+      if (r.scrollTop !== at) r.scrollTop = at
       if (r.offsetHeight > tallest) { tallest = r.offsetHeight; put(f, '--room', tallest) }
-      r.toggleAttribute('data-tight', r.scrollHeight > r.clientHeight + 1)
+      marked.current()
+      /* (a window dragged lower puts the way out under the fold: the keys are not left on it) */
+      keysSeen(r, wayAt.current, saveAt.current)
     }
     fit()   // before the first paint
     fitted.current = fit
@@ -431,8 +550,9 @@ export function HolidayForm({ line, year, onClose }: {
     return () => ro.disconnect()
   }, [])
   /* WHAT IS SAID ANEW IS SHOWN FROM ITS FIRST LINE, before the paint: swiped down, its place kept the swipe and why Save did not save came above what shows; and the box
-     may stay just as tall while more is said in it, which no observer tells (the reads of 30 Dec 26). `save` does it too, for a refusal that has not changed */
-  useLayoutEffect(() => { fitted.current(); toTop() }, [why, outdate, savedSaid, waiting])
+     may stay just as tall while more is said in it, which no observer tells (the reads of 30 Dec 26). `save` and `remove` do it too, for a refusal that has not changed */
+  // eslint-disable-next-line react-hooks/exhaustive-deps, react-doctor/exhaustive-deps -- on what is SAID alone: `hadWay` is this drawing's own reading of where the keys are, and listed here the messages would go back to their first line whenever the keys came or went
+  useLayoutEffect(() => { fitted.current(); toTop(hadWay) }, [why, outdate, savedSaid, waiting, wayOut])
 
   /* its ✕ and Escape ask "Discard what you typed?" at two boxes changed, Cancel never (his D3413 140 A — FloatWindow's `asks`) */
   return (
@@ -499,11 +619,12 @@ export function HolidayForm({ line, year, onClose }: {
             {/* his D2900 (settling D2837's words): the waiting holiday is held only by this open form — its ✕, the Calendar's ✕
                 and a squadron switch all drop it — so the line says "only while this window stays open", never "kept here" */}
             <p className="hol-waiting" data-testid="hol-waiting" role="status">It is kept only while this window stays open, and saved by itself as soon as a leave period covers it.</p>
-            {wholeYear(gap)
-              ? <button type="button" className="abtn" data-testid="hol-wait-create" onClick={createYear}>Create the {gap.from.slice(0, 4)} leave period</button>
-              : <button type="button" className="abtn" data-testid="hol-wait-period" onClick={() => openNewPeriod(gap.from, gap.to)}>Add a leave period for {gapSaid(gap)}…</button>}
+            {/* one button, whichever it says: the keys stay on it as a leave period made elsewhere changes its words */}
+            <button ref={wayAt} type="button" className="abtn" data-testid={wholeYear(gap) ? 'hol-wait-create' : 'hol-wait-period'}
+              onClick={() => (wholeYear(gap) ? createYear() : openNewPeriod(gap.from, gap.to))}>{wayOut}</button>
           </div>
         )}
+        <MoreSaid room={room} count={marked} />
       </div>
       <div className="every-acts three hol-acts">
         {line
@@ -512,7 +633,7 @@ export function HolidayForm({ line, year, onClose }: {
         {line
           ? <button type="button" className="abtn" data-testid="hol-cancel" onClick={onClose}>Cancel</button>
           : <button type="button" className="abtn" data-testid="hol-save-more" onClick={() => save(true)}>Save and add another</button>}
-        <button type="button" className="abtn primary" data-testid="hol-save" onClick={() => save(false)}>Save</button>
+        <button ref={saveAt} type="button" className="abtn primary" data-testid="hol-save" onClick={() => save(false)}>Save</button>
       </div>
       </div>
       </div>

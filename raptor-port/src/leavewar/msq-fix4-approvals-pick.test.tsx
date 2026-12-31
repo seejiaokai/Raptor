@@ -38,6 +38,7 @@ describe('Approvals open, the other squadron picked: the page shows the picked s
       expect(loadWars([makeWar(id, name, start, end)], id)).toBe(true)
       expect(setCell(PID.ranger, '2026-06-10', 'LL')).toBe(true)
       const page = render(<ApprovalsPage shown />)
+      vi.setSystemTime(Date.now() + 2000)   // (the page just opened: its lines have stood their split second before the first press, D4796 as read; leavewar/ui/apprstood.test.tsx)
       act(() => page.getByTestId('appr-refuse').click())
       expect(page.getByTestId('appr-m-2026-06').classList.contains('dim')).toBe(true)
       expect(page.getByTestId('appr-note')).toBeTruthy()

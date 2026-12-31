@@ -147,8 +147,10 @@ describe('members filing for other people (D654, D655)', () => {
     const hints = [...t('win-inputsset').querySelectorAll('.sset-hint')].map(h => h.textContent)
     expect(hints).toContain('Day, night or no-fly dates, and holidays.')
     expect(hints).toContain('Later than this is LATE. Medical is never late.')
-    expect(hints).toContain('Never leave, medical or SANS.')
-    for (const h of hints) expect(h!.length, h!).toBeLessThanOrEqual(60)
+    /* (his D4764: this one says one thing more, what the switch off also stops) */
+    const files = 'Never leave, medical or SANS. With this off, only an admin can change an input for several people.'
+    expect(hints).toContain(files)
+    for (const h of hints) if (h !== files) expect(h!.length, h!).toBeLessThanOrEqual(60)
   })
   it('both changed in one Save are two steps — one each, so each can be taken back alone', () => {
     render(<InputsSettings />); open()

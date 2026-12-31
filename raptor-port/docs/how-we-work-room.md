@@ -46,18 +46,19 @@ never needs his yes.
 | §The rules diet | 16,500 |
 | §The platform and the database | 14,650 |
 | §Readers and checks | 9,700 |
-| §Order of work | 16,700 |
+| §Order of work | 17,200 |
 | §Multi-squadron reads and one-offs | 10,654 |
 | §Mock-ups and question pages | 7,200 |
+| §Walks and his PC | 6,700 |
 
 A figure goes up, or held room is taken, only with this line rewritten in the same change: the date, what was tidied or
 which job's lines came in, and who compared before and after.
 
-**Last tidied:** 29 Dec 26 (chat 657), as the database limits test's rulings came in from its branch: its own rules (eighteen lines, two halves of another and the line on how the IT side's kit is run once) moved whole to `raptor-port/docs/superpowers/specs/2026-12-29-db-limits-test-rules.md`, one pointer line left in §The platform and the database; that section's figure not raised, with room made for what every chat on the database needs (Teams messages, old data, the full test before the hand-over, the IT side's kit, the hidden bar). On the page the held room is used and its row out: 151 bytes of the 4,850 taken, the figure down to 41,754. A fresh Opus compared before and after.
+**Last tidied:** 31 Dec 26, for the lines of D4910 and D4911 in §Order of work: D23's line there joined into it and the new line cut to what a chat choosing its next job needs, its other readings left in the full row; still 421 bytes over, so its figure goes from 16,700 to 17,150. A fresh Opus compared before and after, its three changes made; in §Readers and checks two small words cut from D23's line for D4911's number. The same day (the chat on his PC's load, with [SMALL-TESTS-TO-GITHUB]), for the lines of D4851 and D4852 in §Walks and his PC: the three lines on the PC's one door joined into one, the line on a waiting heavy check joined to the one on booked places, the Bitdefender line shortened, 246 bytes; then its figure raised from 6,000 to 6,300; the same day, for D4854, its rule joined to D4851's line, the line on the checks lock pointed to `.claude/rules/shipping.md`, which says it whole in every chat, and the figure raised to 6,700; in §Order of work D4851's two notes on a slow file shortened at the join with `main`, and its figure raised from 17,150 to 17,200 for what is left. A fresh Opus compares before and after with that job's guide read, before it goes live.
+
+**Before that:** 29 Dec 26 (chat 657), as the database limits test's rulings came in from its branch: its own rules (eighteen lines, two halves of another and the line on how the IT side's kit is run once) moved whole to `raptor-port/docs/superpowers/specs/2026-12-29-db-limits-test-rules.md`, one pointer line left in §The platform and the database; that section's figure not raised, with room made for what every chat on the database needs (Teams messages, old data, the full test before the hand-over, the IT side's kit, the hidden bar). On the page the held room is used and its row out: 151 bytes of the 4,850 taken, the figure down to 41,754. A fresh Opus compared before and after.
 
 **Before that:** 28 Dec 26 (chat 634), for D4770's eight lines in §The platform and the database: three lines there shortened (looking at his work environment, React Doctor, February 2027), 297 bytes, then its figure raised from 12,000 to 14,650, no more room seen that drops no rule. One fresh Opus worded the shorter lines; another compared them before and after.
-
-**Before that:** 28 Dec 26 (chat 641), as `main` came in with D4701's words, §Walks and his PC standing 66 bytes over: the line of the one-off D4690 and the line on where a refusal points chats shortened; no figure raised. Compared before and after by a fresh Opus, 28 Dec 26.
 
 **Before that:** 28 Dec 26 (chat 628), for D4692's line, the page standing full: the line on where a live walk runs moved word for word to §Walks and his PC, which the page's top list opens before a walk; the two lines on a fault he finds joined into one, shorter, its first half pointing to `.claude/rules/bug-check.md`, which every chat loads too; no figure raised. Compared before and after by a fresh Opus, 28 Dec 26, whose words the joined line now has.
 

@@ -523,8 +523,8 @@ test('creation and deletion require the expected branch state', async t => {
   const branch = f.calls.find(c => c[1] === 'workflow')[5]
   const ref = 'refs/heads/' + branch
   assert.deepEqual(f.pushes(), [
-    ['git', 'push', '--porcelain', '--force-with-lease=' + ref + ':', 'origin', commit + ':' + ref],
-    ['git', 'push', '--force-with-lease=' + ref + ':' + commit, 'origin', '--delete', ref],
+    ['git', 'push', '--no-follow-tags', '--porcelain', 'origin', '--force-with-lease=' + ref + ':', commit + ':' + ref],
+    ['git', 'push', '--no-follow-tags', '--porcelain', 'origin', '--force-with-lease=' + ref + ':' + commit, '--delete', ref],
   ])
 })
 

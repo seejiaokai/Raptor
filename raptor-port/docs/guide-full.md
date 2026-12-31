@@ -334,7 +334,7 @@ older text below says otherwise, these win.
   and prefer a 2-line `curl | grep` over a full API object when checking one
   field. Never read `reference/` whole (6.6k lines) — `grep` it; same for any
   file over ~300 lines (Grep or offset/limit Reads). While iterating run only
-  the affected test file (`npx vitest run <file>`); the full gate set when the job is
+  the affected test file (`npx vitest run <file>`; several, or a slow one, go to GitHub, D4851); the full gate set when the job is
   built and once more on its final files, a quick check at each fix between (D4701) — GitHub's run of the pull request while the
   repo is public (D1086), on his PC once it is private — not between the sub-changes of a batch. Four full passes is
   ~20 wasted minutes, and that is a real reading from 10 Aug 26, not a
@@ -720,6 +720,8 @@ D3413, 7 Dec 26, which also has ✕ and Escape ask the same); every menu and pic
   calendars (`InputsCal`, `WeekCal`) grow downward, arrows already fixed —
   unchanged (checked). General rule: keep a repeated-tap control's screen
   position invariant to the content it changes. Pin: `rangepicker.test.tsx`.
+  The calendar of "Pick dates…" on Approvals broke it: the list under it got
+  shorter and the page slid, so it stays still while it is open (D4794).
 
 ### The highlight menus read apart from their chips
 

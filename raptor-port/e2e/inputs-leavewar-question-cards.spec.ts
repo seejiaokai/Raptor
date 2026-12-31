@@ -7,7 +7,7 @@
    cards below was 36 tall on a desktop and 44 at 402 and at 320. The cards were 300 wide, their buttons at the right: "Delete" 62
    and "Keep" 55.3, "Discard and close" 128.7 and "Keep editing" 98. */
 import { expect, test, type Browser, type Page } from '@playwright/test'
-import { go, login, openLeaveWar, pressMore } from './app'
+import { afterItCame, fingerTap, go, login, openLeaveWar, pressMore } from './app'
 
 const WIN = '[data-testid="win-inputedit"]', ISO = '2026-07-15', TITLE = 'Range safety brief'
 const FIVE = ['Drifter', 'Hex', 'Outlaw', 'Ranger', 'Tally']
@@ -19,7 +19,7 @@ async function at(browser: Browser, baseURL: string | undefined, width: number, 
   const context = await browser.newContext({ baseURL, viewport: { width, height }, ...(phone ? { isMobile: true, hasTouch: true } : {}) })
   await context.clock.setFixedTime(new Date('2026-07-06T09:00:00+08:00'))
   const page = await context.newPage()
-  const press = (sel: string) => (phone ? page.locator(sel).first().tap() : page.locator(sel).first().click())
+  const press = (sel: string) => (phone ? fingerTap(page.locator(sel).first()) : page.locator(sel).first().click())
   return { context, page, press, tall: phone ? TODAY.phone : TODAY.desktop }
 }
 type World = Awaited<ReturnType<typeof at>>
@@ -183,6 +183,7 @@ test('D287 (3) on a phone 568 by 240: Post out tapped twice and three times quic
   for (const times of [2, 3]) {
     await post.evaluate(e => e.scrollIntoView({ block: 'end' }))
     const b = (await post.boundingBox())!, x = Math.round(b.x + 32), y = Math.round(b.y + 7)
+    await afterItCame(post)
     for (let i = 0; i < times; i++) await page.touchscreen.tap(x, y)
     await expect(ask, `${times} taps`).toBeVisible(); await expect(page.locator(t('po-delete-cancel'))).toBeVisible()
     expect(await page.evaluate(([px, py]) => !!document.elementFromPoint(px!, py!)?.closest('[data-testid="po-delete-go"]'), [x, y]), 'the premise: the card\'s Delete lies under the point tapped').toBe(true)

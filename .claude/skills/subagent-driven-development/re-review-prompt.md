@@ -70,11 +70,18 @@ Subagent (general-purpose):
     and verify the claims against the diff. Do not re-run the suite to
     confirm their report. Run a test only when reading the code raises a
     specific doubt that no existing run answers — and then a focused test,
-    never a package-wide suite.
+    never a package-wide suite. Several unit test files, or a whole slow one,
+    you list for your host, who sends them, unless you can push and your order
+    gives a send line for a copy of your own: a send takes the whole folder,
+    another helper's half-done work too (`raptor-port/docs/shipping-steps.md`
+    §The checks). Name them in your report: your verdict is unsigned until you
+    have read the answers.
 
     [FINAL_REVIEW_ONLY: when this re-reviews the final review's fixes and you
     are an Astra reader, run every test in the affected areas and name the file
-    and function for each finding (D4341). Otherwise the controller deletes this
+    and function for each finding (D4341). You cannot push: a single short unit
+    test file you run here; several, or a slow one, you list for your host, and
+    your report is unsigned until you have read the answers (D4851). Otherwise the controller deletes this
     paragraph.]
 
     ## Output Format

@@ -37,3 +37,9 @@ redesigned a returned fault, the Opus design was picked far more often, by a cha
 
 *"B actually just continue using the new bug check. Just give me info on how it turns out vs the old one."* To the agent's reading B in that night's
 report: "An eleventh bug goes back to the old order: Opus and Astra both redesign and the better design is built." Recorded as D4871.
+
+## 31 Dec 26, about 21:40, to chat 682
+
+*"A"*, to the report's "Question 2 (this can wait): what should happen when Fable's redesign of a fault fails too? Today it goes to Astra next, and you're asked only if that fails. You ruled that the order is rethought if two of Astra's first three redesigns fail (D4871). Four of the five built so far have failed. The three whose endings I know, two here and one on Approvals, ended when you chose something simpler."
+The choices: **"A. Ask you first (recommended). The chat offers you a simpler way, such as 'just refuse it'. Astra redesigns only if you say no."** B. Keep today's order. C. "Drop Astra's redesign. The chat stops and comes to you as soon as Fable's fails."
+The same message's Question 1 ("shall I merge this job live?", its choices "merge live" and "Hold it") was not answered by it. Recorded as D4856.
