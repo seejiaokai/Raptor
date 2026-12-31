@@ -675,8 +675,10 @@ function editRowOf(
   /* A NEW ORDER IS EVERYBODY'S WHOSE PART OF IT STILL STANDS ("Saber, Hunter"), the time the newest's (D4780, D4882): two who each dragged a line
      of their own both made the list what it is */
   if (u.aspect === 'order') {
-    const by = h.hands.turned(u)
-    return by && by.length ? { t: Math.max(...by.map(r => r.t)), who: [...new Set(by.map(elogWho))].join(', ') } : null
+    /* (oldest first by the clock, each person once, at his latest: an input that came again is no act on the day, so where it stands among those acts says
+       nothing of when) */
+    const by = h.hands.turned(u)?.sort((a, b) => a.t - b.t || a.seq - b.seq), names = (by ?? []).map(elogWho)
+    return by && by.length ? { t: Math.max(...by.map(r => r.t)), who: names.filter((n, k) => names.lastIndexOf(n) === k).join(', ') } : null
   }
 
   return h.hands.unit(u)

@@ -31,6 +31,16 @@ describe('"Order changed" is whoever turned two lines, an input put on again amo
     expect([rows(), count(), order()]).toEqual(['BUS STORES REVIEW BRIEF', 1, 'Saber, Hunter'])
     by('saber'); await drag('BUS', 'BRIEF'); expect([rows(), count(), order()]).toEqual(['STORES REVIEW BRIEF BUS', 0, ''])
   })
+  const pair = async () => { await line('BASE', '11:00'); await file(['pike']); await drag('REVIEW', 'BASE'); await line('LATE', '12:00'); await line('LAST', '13:00'); expect(rows()).toBe('BASE REVIEW LATE LAST'); await publish() }
+  it.each([[true, 'Saber, Hunter'], [false, 'Hunter, Saber']])('the newest stands last, by the clock: Saber moves the meeting away and back, Hunter drags another pair (Saber first: %s)', async (first, who) => {
+    await pair(); const back = async () => { by('saber'); await moveTo(FRI - 1); await moveTo(FRI) }, move = async () => { by('hunter'); await drag('LAST', 'LATE') }
+    await (first ? back : move)(); await (first ? move : back)(); expect([rows(), count(), order()]).toEqual(['REVIEW BASE LAST LATE', 1, who])
+  })
+  it('three pairs, Saber, Hunter, Saber again: his latest is the newest, and he stands once', async () => {
+    for (const s of 'ABCDEF') await line(s, '10:00')
+    await publish(); by('saber'); await drag('A', 'B'); by('hunter'); await drag('C', 'D'); expect(order()).toBe('Saber, Hunter')
+    by('saber'); await drag('E', 'F'); expect([rows(), count(), order()]).toEqual(['B A D C F E', 1, 'Hunter, Saber'])
+  })
   it('5. a turn that stood on Plan B as the day went out, a meeting among the two, rejected and accepted on A since: at its time on B too, no order for anybody', async () => {
     await line('STORES'); await file(['pike']); expect(rows()).toBe('STORES REVIEW'); const { a, b } = await two(); await drag('REVIEW', 'STORES'); expect(rows()).toBe('REVIEW STORES')
     await plan(a); expect(rows()).toBe('STORES REVIEW'); await publish()
