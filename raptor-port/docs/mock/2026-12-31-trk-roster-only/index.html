@@ -28,7 +28,7 @@
   figcaption { font-size:14px; color:var(--dim); margin:0 0 6px; }
   .pic { display:block; max-width:100%; padding:0; border:0; background:none; cursor:zoom-in; font:inherit; }
   .pic img { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:8px; }
-  .pic.ph { width:300px; } .pic.dk { width:440px; }
+  .pic.ph { width:300px; } .pic.dk { width:440px; } .pic.card { width:320px; }
   .pic:focus-visible, #big button:focus-visible, a:focus-visible { outline:2px solid var(--cy); outline-offset:3px; }
   table { border-collapse:collapse; width:100%; font-size:15px; } th, td { text-align:left; vertical-align:top; padding:8px 12px 8px 0; border-top:1px solid var(--line); } th { color:var(--dim); font-weight:600; }
   .small { font-size:14px; color:var(--dim); }
@@ -44,13 +44,13 @@
 
 <div class="ask">
 <p class="q">Question 1. Shall I build it as drawn?</p>
-<p><span class="rec">I recommend yes</span></p>
+<p><b>When it happens:</b> at the start of each course, when someone adds its students, and now and then when a name on it needs changing.</p>
 <p>It has four parts: <a href="#p1">the + Add window</a>, <a href="#p2">a search that finds nobody</a>, <a href="#p3">the Students card</a> and <a href="#p4">a squadron with no aircrew yet</a>.</p>
+<p><span class="rec">I recommend yes</span></p>
 </div>
 
-<p><b>When it happens:</b> at the start of each course, when someone adds its students, and now and then when a name on it needs changing.</p>
-<p>You ruled today: “No typed students too” and “We should remove the ability to rename students.” These pictures show what goes from the screen, and the two lines of words that change.</p>
-<p class="small">Every picture is the real app with demo names. In the “Proposed” ones I hid the parts that go and changed the two lines. Pink numbers point to the parts named beside them. Tap a picture to see it larger.</p>
+<p>You ruled on 31 December: “No typed students too” and “We should remove the ability to rename students.” These pictures show what goes from the screen, and the two lines of words that change.</p>
+<p class="small">Every picture is the real app with demo names. In the “Proposed” ones I hid the parts that go and changed the two lines. Each change is named in pink on the picture. Tap a picture to see it larger.</p>
 
 <h2 id="p1">Part 1. The + Add window</h2>
 <p>You press + Add and tap Recon. He is added at once, as today. The box <span class="m">1</span> and the OK button <span class="m">2</span> only served typed names, so both go. Cancel <span class="m">3</span> stays, in the corner.</p>
@@ -76,15 +76,15 @@
 </div>
 
 <h2 id="p3">Part 3. The Students card</h2>
-<p>The pencil <span class="m">6</span> beside each name goes, for everyone. The ✕ that takes a student off the course stays. A student’s callsign is changed on Quals by an admin. Today the Tracker keeps the old one. Proposed, it shows the new one by itself, on every course he is on.</p>
+<p>The pencil <span class="m">6</span> beside each name goes, for everyone. The ✕ that takes a student off the course stays. An admin changes a student’s callsign on Quals (an archived man’s, on Admin → Users).</p>
 <p>On the phone the six names here take three rows, not five. The desktop card stays the same height.</p>
 <div class="two">
 <section><h3>Today</h3>
-<figure><figcaption>Phone</figcaption><button type="button" class="pic ph"><img src="img/chips-today-p.png" alt="Phone, today: six students, each with a pencil and a cross; the first pencil is marked 6"></button></figure>
-<figure><figcaption>Desktop</figcaption><button type="button" class="pic dk"><img src="img/chips-today-d.png" alt="Desktop, today: the Students card with a pencil on each name"></button></figure></section>
+<figure><figcaption>Phone</figcaption><button type="button" class="pic card"><img src="img/chips-today-p.png" alt="Phone, today: six students, each with a pencil and a cross; the first pencil is marked 6"></button></figure>
+<figure><figcaption>Desktop</figcaption><button type="button" class="pic card"><img src="img/chips-today-d.png" alt="Desktop, today: the Students card with a pencil on each name"></button></figure></section>
 <section class="pick"><h3>Proposed</h3>
-<figure><figcaption>Phone</figcaption><button type="button" class="pic ph"><img src="img/chips-new-p.png" alt="Phone, proposed: six students, each with a cross only"></button></figure>
-<figure><figcaption>Desktop</figcaption><button type="button" class="pic dk"><img src="img/chips-new-d.png" alt="Desktop, proposed: the Students card without pencils"></button></figure></section>
+<figure><figcaption>Phone</figcaption><button type="button" class="pic card"><img src="img/chips-new-p.png" alt="Phone, proposed: six students, each with a cross only"></button></figure>
+<figure><figcaption>Desktop</figcaption><button type="button" class="pic card"><img src="img/chips-new-d.png" alt="Desktop, proposed: the Students card without pencils"></button></figure></section>
 </div>
 
 <h2 id="p4">Part 4. A squadron with no aircrew yet</h2>
@@ -112,7 +112,8 @@
 <ul>
 <li>The pencils that rename a course or a syllabus stay.</li>
 <li>In the search box, Enter still adds the man when only one name is left.</li>
-<li>The phone pictures come from a test browser at your iPhone’s size. Its letters differ, and it cuts the words in the three boxes at the top. Your iPhone shows those whole.</li>
+<li>Not pictured: when an admin changes a student’s callsign, the Tracker will show the new one by itself, on every course he is on. Today it keeps the old one.</li>
+<li>The phone pictures come from a test browser at your iPhone’s size. Its letters and the search box’s clear button differ, and it cuts the words in the three boxes at the top. Your iPhone shows those whole.</li>
 </ul>
 </main>
 <div id="big" role="dialog" aria-label="Picture"><button type="button">Close</button><img src="img/add-today-p.png" alt=""></div>
@@ -124,7 +125,7 @@
   for (const p of document.querySelectorAll('.pic')) p.addEventListener('click', () => {
     from = p
     const s = p.querySelector('img')
-    im.src = s.src; im.alt = s.alt; im.style.width = p.classList.contains('ph') ? '520px' : '900px'
+    im.src = s.src; im.alt = s.alt; im.style.width = p.classList.contains('ph') ? '520px' : p.classList.contains('card') ? '600px' : '900px'
     big.classList.add('on'); document.body.style.overflow = 'hidden'; big.scrollTop = 0; big.querySelector('button').focus()
   })
   big.addEventListener('click', e => { if (e.target !== im) shut() })
@@ -134,7 +135,7 @@
 </body>
 </html>
 <!--
-D4900, D1005, D1018, D1625, D541, D853, D4343, D2920, D2439, D1237, D2164, D2644, D1127, D3121: follows
-D4821, D376, D4610, D4611, D2074, D1841, D4591, D3492, D3452, D2597, D3442, D3413, D4674, D4812, D2628: does not touch this
-Gone through for 759da4aa: the pencils hidden in part 4's phone picture; how often, the callsign's change, what goes from the empty window and the demo's two names said
+D4900, D1005, D1018, D1625, D541, D853, D1222, D3165, D3263, D2920, D2439, D1237, D2164, D1127: follows
+D4821, D376, D4610, D4611, D2074, D1841, D4591, D3492, D3452, D2597, D3442, D3413, D4674, D4812, D2628, D4343, D2644, D3121: does not touch this
+Gone through for 0c5813c7: the time it happens first, each change named in words on its picture, part 3 cut to the card, the callsign's change said as not pictured
 -->

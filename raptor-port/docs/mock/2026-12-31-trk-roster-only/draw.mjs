@@ -27,7 +27,7 @@ async function one(sz) {
   await page.addStyleTag({ content: CSS })
 
   // marks: [selector, number, side]; hides: selectors; words: [selector, text]
-  const dress = o => page.evaluate(({ marks = [], hides = [], words = [] }) => {
+  const dress = o => page.evaluate(({ marks = [], hides = [], words = [], only }) => {
     const seen = e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 }
     for (const h of hides) {
       const els = [...document.querySelectorAll(h)].filter(seen)
@@ -43,18 +43,29 @@ async function one(sz) {
       if (e.textContent !== t) throw new Error('words did not take: ' + e.textContent)
       e.dataset.mqWords = '1'
     }
+    if (only) {
+      const r = [...document.querySelectorAll(only)].filter(seen)[0].getBoundingClientRect()
+      for (const [x, y, w, h] of [[0, 0, innerWidth, r.top], [0, r.bottom, innerWidth, innerHeight], [0, r.top, r.left, r.height], [r.right, r.top, innerWidth, r.height]]) {
+        const c = document.createElement('div'); c.className = 'mkq-cover'
+        c.style.cssText = `position:fixed;z-index:2147483646;background:#0d1014;left:${x}px;top:${y}px;width:${w}px;height:${h}px`
+        document.body.appendChild(c)
+      }
+    }
     for (const [q, label, side] of marks) {
-      const e = [...document.querySelectorAll(q)].filter(seen)[0]
+      const all = [...document.querySelectorAll(q)].filter(seen), e = all[0]
       if (!e) throw new Error('nothing to mark: ' + q)
       const a = e.getBoundingClientRect()
-      e.classList.add('mkq')
+      if (side !== 'title') e.classList.add('mkq')
       const b = e.getBoundingClientRect()
       if (Math.abs(a.x - b.x) + Math.abs(a.y - b.y) + Math.abs(a.width - b.width) + Math.abs(a.height - b.height) > 0.5) throw new Error('the mark moved ' + q)
+      if (side === 'card') all.forEach(x => x !== document.querySelector(only) && x.classList.add('mkq'))
       const t = document.createElement('span')
       t.className = 'mkq-tag'; t.textContent = label
       document.body.appendChild(t)
       const w = t.offsetWidth, h = t.offsetHeight
+      const k = side === 'card' && [...document.querySelectorAll(only)].filter(seen)[0].getBoundingClientRect()
       const at = {
+        card: [k.left, k.top - h - 6], title: [b.left - 14, Math.max(0, b.top - h - 18)],
         above: [b.right - w, b.top - h - 6], left: [b.left - w - 8, b.top + b.height / 2 - h / 2],
         right: [b.right + 8, b.top + b.height / 2 - h / 2], below: [b.right - w, b.bottom + 6], in: [b.right - w - 6, b.bottom - h - 6],
       }[side]
@@ -64,7 +75,7 @@ async function one(sz) {
     }
   }, o)
   const undress = () => page.evaluate(() => {
-    document.querySelectorAll('.mkq-tag').forEach(e => e.remove())
+    document.querySelectorAll('.mkq-tag, .mkq-cover').forEach(e => e.remove())
     document.querySelectorAll('.mkq').forEach(e => e.classList.remove('mkq'))
     document.querySelectorAll('[data-mq-hid]').forEach(e => { e.style.removeProperty('display'); delete e.dataset.mqHid })
     document.querySelectorAll('[data-mq-words]').forEach(e => { e.mqOld.forEach(([n, v]) => { n.nodeValue = v }); delete e.dataset.mqWords })
@@ -73,12 +84,13 @@ async function one(sz) {
   const shot = async (name, sel, pad = 46) => {
     await sleep(150)
     let clip
-    if (!s.phone) {
+    if (sel === '.c-students') { const r = await vis(s, sel).first().boundingBox(); clip = { x: r.x - 8, y: r.y - 30, width: r.width + 16, height: r.height + 38 } }
+    else if (!s.phone) {
       const r = await vis(s, sel).first().boundingBox()
       const x = Math.max(0, r.x - pad), y = Math.max(0, r.y - pad)
       clip = { x, y, width: Math.min(1536, r.x + r.width + pad) - x, height: Math.min(864, r.y + r.height + pad) - y }
     }
-    else if (sel === '.c-students') { const r = await vis(s, sel).first().boundingBox(); clip = { x: 0, y: 0, width: 402, height: Math.min(874, r.y + r.height + 20) } }
+    
     await page.screenshot({ path: `${OUT}/${name}-${sz}.png`, ...(clip ? { clip } : {}) })
     const b = await vis(s, sel).first().boundingBox()
     note(name, `${Math.round(b.width)} x ${Math.round(b.height)}`)
@@ -101,16 +113,16 @@ async function one(sz) {
 
     await hit(s, '#addStu', 700)
     note('windowTitle', await text('#dlgMsg'))
-    await dress({ marks: [['#dlgInput', '1', 'above'], ['#dlgOk', '2', 'below']] })
+    await dress({ marks: [['#dlgInput', '1 This box goes', 'in'], ['#dlgOk', '2 OK goes', 'below']] })
     await shot('add-today', '#dlgModal'); await undress()
-    await dress({ hides: ['#dlgInput', '#dlgOk'], marks: [['#dlgCancel', '3', 'left']] })
+    await dress({ hides: ['#dlgInput', '#dlgOk'], marks: [['#dlgCancel', '3 Cancel stays', 'left']] })
     await shot('add-new', '#dlgModal'); await undress()
 
     await setVal('#dlgFilter', 'Zzyx'); await sleep(350)
     note('nomatchToday', await text('#dlgList .dlg-none'))
-    await dress({ marks: [['#dlgList', '4', 'in'], ['#dlgOk', '2', 'below']] })
+    await dress({ marks: [['#dlgList', '4 These words go', 'in'], ['#dlgOk', '2 OK goes', 'below']] })
     await shot('nomatch-today', '#dlgModal'); await undress()
-    await dress({ hides: ['#dlgInput', '#dlgOk'], words: [['#dlgList .dlg-none', W_NOMATCH]], marks: [['#dlgList', '5', 'in']] })
+    await dress({ hides: ['#dlgInput', '#dlgOk'], words: [['#dlgList .dlg-none', W_NOMATCH]], marks: [['#dlgList', '5 New words', 'in']] })
     await shot('nomatch-new', '#dlgModal'); await undress()
     await hit(s, '#dlgCancel', 500)
 
@@ -121,10 +133,10 @@ async function one(sz) {
     if (chips.length !== HOW_MANY) throw new Error('students on the card: ' + chips.length)
     note('pencils', await vis(s, '.c-students .ren').count())
     if (s.phone) await page.touchscreen.tap(200, 20); else await page.mouse.move(700, 700)
-    await dress({ marks: [['.c-students .ren', '6', 'above']] })
+    await dress({ only: '.c-students', marks: [['.c-students .ren', '6 Pencil goes, on every name', 'card']] })
     note('chipRowsToday', await page.evaluate(() => new Set([...document.querySelectorAll('.c-students .chip')].map(e => Math.round(e.getBoundingClientRect().top))).size))
     await shot('chips-today', '.c-students', 14); await undress()
-    await dress({ hides: ['.c-students .ren'] })
+    await dress({ only: '.c-students', hides: ['.c-students .ren'], marks: [['.c-students h3', '6 No pencils', 'title']] })
     note('chipRowsNew', await page.evaluate(() => new Set([...document.querySelectorAll('.c-students .chip')].map(e => Math.round(e.getBoundingClientRect().top))).size))
     await shot('chips-new', '.c-students', 14); await undress()
 
@@ -147,9 +159,9 @@ async function one(sz) {
     await info()
     await hit(s, '#addStu', 600)
     note('emptyToday', await text('#dlgMsg'))
-    await dress({ marks: [['#dlgInput', '7', 'above']] })
+    await dress({ marks: [['#dlgInput', '7 This box goes', 'in']] })
     await shot('empty-today', '#dlgModal'); await undress()
-    await dress({ hides: ['.dlg-date', '#dlgInput', '#dlgCancel', '.c-students .ren'], words: [['#dlgMsg', W_EMPTY]], marks: [['#dlgMsg', '8', 'above']] })
+    await dress({ hides: ['.dlg-date', '#dlgInput', '#dlgCancel', '.c-students .ren'], words: [['#dlgMsg', W_EMPTY]], marks: [['#dlgMsg', '8 New message', 'above']] })
     await shot('empty-new', '#dlgModal'); await undress()
     await hit(s, '#dlgCancel', 300)
   } catch (e) {
