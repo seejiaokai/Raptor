@@ -195,7 +195,7 @@ In this section "the guide" is the design guide, `raptor-port/docs/design-practi
 - At every level each reader has a main job and checks the host's list of past misses after its own open read. Mark each fix "fixed", "still broken" or "fixed but broke something else" [D4341].
 - A helper ends each fault it reports with one line: who is signed in, on which screen and what they press, or that nobody can do this today; it is handed the shapes as it starts. An automatic check holds the main chat to those lines [D4573, D4594]. The agent's readings: an order that carries a report on names its file or the helper's id, and for each find marked "not today" or "ruled, not built" carries a line with its list name or ruling number: `LEAVE <it>` (no work on it), `BUILDS <it>` (this order works on that step or ruling) or `HIS WORD <it>: "<three or more of his words>"` (he raised it). A find marked wrongly is put right by a new report, ordered with `BUILDS <it>`.
 - The code read of an ordinary change the agent ranks low risk, touching none of the high-risk subjects above, is Astra's alone, covering both Astra jobs. A large build is ranked at least medium risk. Every other change keeps its required readers [D3471, D4341].
-- A reviewer's open findings outrank the planned job list [D23]; a reviewer's claim is a finding only with a concrete failure, its cause and its fix; the final code read carries a tidiness note — three questions of the changed lines, no size number, never the rules engine, filed not fixed [D489].
+- A reviewer's open findings, low-priority ones aside [D4910], outrank the planned job list [D23]; a reviewer's claim is a finding only with a concrete failure, its cause and its fix; the final code read carries a tidiness note — three questions of the changed lines, no size number, never the rules engine, filed not fixed [D489].
 - A review of a day's merged work starts with a handful of checks; Fable reads wider only on his word [D1934].
 
 ### Arranging a plan's or a working guide's readers
@@ -307,7 +307,7 @@ In this section "the guide" is the design guide, `raptor-port/docs/design-practi
 
 ### What comes next, and rules for any job
 
-- A reviewer's open findings outrank the planned job list [D23].
+- A reviewer's open findings, low-priority ones aside, outrank the planned job list [D23]; low-priority fixes, such as those for an iPad pen and a finger used together, are done last among the fixes [D4910]. The agent's readings: low means rare or small, no work lost, nobody shown the wrong thing, nothing blocked. A fault that harms, someone able to change what he may not included, is fixed at once, however rare [D490, D4802]; if a pen-and-finger one harms, tell him and ask. An area's low ones ride with its feature batch; otherwise none starts while another fix can, but one he finds that a walk missed is still fixed the same day [D4057, D4182]. Nothing is dropped.
 - The next suitable new medium-risk job is built twice, by Opus and by Astra. Before starting a new medium-risk job, open §Readers and checks, "Choosing and comparing models" [D4124, D4340, D4871].
 - Finished jobs that close together merge as one pull request, checked once, each keeping its own check and evidence, and the record files are to merge without clashing [D822].
 - The backlog's priority list shows only what is open, one line an item, grouped by area; finished work leaves it for the archive, the stories staying in git, the evidence sheets and the archive [D1024].

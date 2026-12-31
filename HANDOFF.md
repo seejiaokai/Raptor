@@ -20,6 +20,17 @@ its work merged and its open residue is filed in `OUTSTANDING.md`. Two parallel 
 the later merge keeps both (D78).
 
 ## Now
+<!-- now:claude/infallible-volhard-a93a35 -->
+### THE CHAT OF 31 DEC 26, NOON: every chat's progress, and what to build after the move to a new repo — written 31 Dec 26 — verify before use
+- **What it is:** he asked how far each chat is, when a clean point comes to move to another repo, and which feature first. Notes only, no app change; it holds no job of the app.
+- **Recorded:** D4910, low-priority fixes last (cleared by two fresh Opus readers in turn), D23 marked narrowed; his words on SANS, the Tracker and the Leave War, [FEATURE-WISHLIST]. The branch changes a working guide, so it waits for his "merge live"; no pull request yet.
+- **Told him, estimates only:** the open jobs live 1 to 4 Jan; a clean point 3 to 4 Jan with known faults left, 10 to 14 Jan with the harmful ones done.
+- **The 11 harmful jobs put to him, NOT YET ANSWERED ("Should detachments start once these 11 harmful fixes are done, whatever small faults turn up?"):** the five detachments rest on: [OIL-SECOND-WEEK-STALE] with [OIL-SWITCH-OWN-ROW]; [REQ-ROW-REVIVES]; [MIDNIGHT-CLASHES]; [CUT-INPUT-OIL-DOUBLE] with [LOAD-VOID-REFUSAL] and [LOAD-CUT-INPUT-PLACE]; [SIGNED-DAY-NAMES]. The six beside them: [FIRST-ADMIN-WALK-LEADS] (34); [UNDO-BOXES-FOLLOW]; [EVENT-PICKED-PRESET]; [TRK-IMPORT-REFUSE]; [TRK-LINE-LOSES-LINK]; D2 of [MSQ-LATER-LIST] (on his hold) with [LW-SILENT-DROPS] (2). Several of these items stand on the open branches of pull requests 1088, 1104 and 1109.
+- **To ask him, by D4910:** [FIRST-ADMIN-WALK-LEADS] (44), a pen or finger put down while the right mouse button is held can take a person off a calendar note; it does harm and he named that kind as low. Recommended: leave it last.
+- **Not settled:** whether the new repo is his own copy or the IT side's; what expanding SANS means. **Not compared by anybody:** the look-back's seven walks, listed as not started, against the full check of 27 Dec 26.
+- **Rulings:** D4910 · **Walk:** none, no app change · **Reads owed:** none · **Model:** Opus 5.6, high.
+<!-- /now -->
+
 <!-- now:claude/event-save-foot-660 -->
 ### CHAT 678 (after 677) — [EVENT-WINDOW-SAVE-FOOT], pull request 1113: his "merge live" given; the next design agreed — written 31 Dec 26, late morning — verify before use
 - **The job is done.** Save held at the Leave War event window's foot, the green words just above it (his D4747). The sheet, whole: `raptor-port/docs/handpass/2026-12-30-event-window-save-foot.md`. The item is in the archive.
