@@ -136,13 +136,13 @@ describe('beside "Discard what you typed?"', () => {
     await at(500, 418); await at(500, 418)
     expect([s.suspend.n(), his.n()]).toEqual([0, 0])
   })
-  it('greyed as he pressed it, live once it moved: not the thing he saw, so not pressed', async () => {
+  it('greyed as he pressed it, live once it moved: his all the same, pressed by the second press', async () => {
     const s = await page()
     s.filter.b.disabled = true
     layOut(() => [[card(), 300, 200, 320, 120], [s.filter.b, 700, card() ? 20 : 34, 90, 36]])
     await at(740, 44); expect(s.answer(), 'premise').toBe(false)
     s.filter.b.disabled = false
-    await at(740, 44); expect(s.filter.n()).toBe(0)
+    await at(740, 44); expect(s.filter.n()).toBe(1)
   })
   it('bare ground pressed first, a control of that same panel come there: not pressed', async () => {
     const s = await page(), panel = document.createElement('div'); panel.dataset.made = ''; document.body.appendChild(panel)
@@ -157,10 +157,15 @@ describe('beside "Discard what you typed?"', () => {
     await at(625, 250); expect(s.answer(), 'premise').toBe(false)
     await at(610, 250); expect(hid.n()).toBe(0)
   })
-  it('its words changed where it stands: not the thing he saw, so not pressed', async () => {
+  /* Keep editing itself changes what a control says: it clears a tick that hides his row (D3492), and "Filter · 1", pressed beside the card, reads "Filter" */
+  it('what he pressed beside the card is his whatever it now says; the one beside it, its words changed, is not what he saw', async () => {
     const s = await page()
-    await at(740, 38); s.filter.b.textContent = 'Clear'
-    await at(740, 38); expect(s.filter.n()).toBe(0)
+    s.filter.b.textContent = 'Filter · 1'
+    await at(740, 38); s.filter.b.textContent = 'Filter'
+    await at(740, 38); expect(s.filter.n(), 'his').toBe(1)
+    await later(600); await s.up()
+    await at(785, 38); s.sort.b.textContent = 'Delete'
+    await at(805, 38); expect(s.sort.n(), 'the one beside it').toBe(0)
   })
 })
 

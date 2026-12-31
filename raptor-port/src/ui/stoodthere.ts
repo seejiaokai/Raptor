@@ -99,7 +99,7 @@ export const eatSecondPress = (same?: (el: Element) => boolean): void =>
  *  card does it, BEFORE anything moves. A press beside the card is Keep editing and presses nothing (his D3225); the page then moved under it, and
  *  the second press of a quick pair suspended or archived a man, a third deleted him. For half a second a press at that spot presses nothing that came
  *  there. What stood there, unmoved, it presses as ever. AND THE VERY CONTROL HE PRESSED BESIDE THE CARD IS HIS WHEREVER IT STILL LIES UNDER HIS FINGER,
- *  moved a little or not, while it says the same: that press only closed the card, and "a second press on it is an ordinary press ... in an input's
+ *  moved a little or not, whatever it now says ("Filter · 1" reads "Filter" once Keep editing has cleared the tick that hid his row, D3492): that press only closed the card, and "a second press on it is an ordinary press ... in an input's
  *  window too, where ... a second press puts the cursor in" (his D3286): a form brought back by 15 pixels left the box he pressed under his finger, and
  *  the second press on it was lost (the plan's check, 31 Dec 26). It is known by being the same one, never by its like: another man's "Suspend" come
  *  there is not it. An answer pressed ON the card has its own rule, a third press his own
@@ -111,6 +111,6 @@ export const eatWhatComes = (): void => {
   eatAnswerTwin((e: Press) => {
     if (!(e.target instanceof Element)) return false
     const c = thing(e.target)
-    return (c === l.on && l.was.get(c)?.says === says(c)) || stoodThere(l, c, e)
+    return c === l.on || stoodThere(l, c, e)
   }, true)
 }

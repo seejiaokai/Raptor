@@ -47,9 +47,11 @@ come under that very spot, would press it. Filed at (45).
 ## The plan's check, and the mend it asked for (chat 693, 31 Dec 26)
 A fresh Opus held the plan: the very control pressed beside the card was pressed again only if it had not moved by half a pixel, where D3286 says "a second press on it is an ordinary press", an input
 window's text box named. True, and shown first: 5 new cases failed as they should (run 52891639767: the same control moved 14 pixels, by mouse, finger and pen; a text box of the Input window
-moved 15, beside both its cards). **The mend:** one condition in `eatWhatComes`: the same control, saying the same, wherever it still lies under his finger. Its dangerous neighbours, each a test, passed
-before and after: another man's "Suspend" come to the spot, a control greyed as he pressed it, bare ground of a panel whose button comes up. After it: 416 tests in 16 files passed (runs
-52891791212, 52891792497). Not a failed fix (D4871): the fault, a press on what came, was not there again; the guard held back one press too many.
+moved 15, beside both its cards). **The mend:** one condition in `eatWhatComes`: the same control, wherever it still lies under his finger. Its dangerous neighbours, each a test, passed
+before and after: another man's "Suspend" come to the spot, bare ground of a panel whose button comes up. After it: 416 tests in 16 files passed (runs
+52891791212, 52891792497). **The check's second look** held it once more: "saying the same" was asked too, and "Filter · 1" turns "Filter" as Keep editing clears the tick that hid his row (D3492), so the
+second press on it was lost. Dropped for that one control, kept for its neighbours. Two of this branch's own tests, never live, had expected the opposite (its words changed; greyed as pressed): turned by
+D3286, and failing before (run 52893762544); after it, all 16 files again (runs 52893959329, 52893959720). Not a failed fix (D4871): the fault, a press on what came, was not there again; the guard held back one press too many.
 
 **Is any control drawn afresh as the card goes,** and so not known again? A throwaway look, not committed (`D:/raptor-work/693/probe.mjs`): every control on the page noted as Keep editing was given, and
 looked for right after, in 26 test files that raise the card at each of its doors (runs 52891878865, 52892239377). 238 tests: none. 11: only lines and squadron buttons of the bell's list, which Keep
