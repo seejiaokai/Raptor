@@ -288,6 +288,7 @@ function historyFor(di: number) {
   const put = (r: ELogRow, k: string, a: string, b: string) => {
     if (a === b) return
     facts.set(k, { row: r, value: b, from: facts.get(k)?.from ?? a })
+    // react-doctor-disable-next-line react-doctor/no-unsafe-json-parse -- the key is this function's own JSON.stringify of three strings, never stored
     const [kind, id, part] = JSON.parse(k) as string[]
     if (kind === 'day' || kind === 'record' || (kind === 'input' && part === 'filed')) gave.set(id!, [...(gave.get(id!) || []), r])
   }

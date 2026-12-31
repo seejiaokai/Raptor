@@ -117,7 +117,7 @@ it('ALL AVAIL and named again on an unopened day, a reload between: the input as
     await save({}, 'Review', ['allavail'])
     const list = () => drawnGround(workedDays('03/08/2026')[FRI]).map(x => x.row.prog).join(' '), was = JSON.parse(wb.get('inputs', id)!)
     expect(list()).toBe('LUNCH')
-    hydrate(wb); expect(JSON.parse(JSON.stringify(meeting()))).toEqual(was); expect(list()).toBe('LUNCH')
+    hydrate(wb); expect(structuredClone(meeting())).toEqual(was); expect(list()).toBe('LUNCH')
     await save({}, 'Review', ['pike'])
     expect(list()).toBe('LUNCH REVIEW'); hydrate(wb); expect(list()).toBe('LUNCH REVIEW')
   } finally { setStoredRowProbe(null) }

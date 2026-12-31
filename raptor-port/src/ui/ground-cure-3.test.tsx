@@ -148,7 +148,7 @@ describe('V. two away together, the line over them deleted, two typed', () => {
 /* the app opened for the very first time: no input and no row has a number, till the opening gives them */
 const firstTime = () => { for (const r of INPUTS as any[]) delete r.came; for (const d of DAYS as any[]) for (const g of d.ground || []) delete g.arr; initStore() }
 /* a day as it is shown: an input's row without the number of its arrival, which nobody sees */
-const plainDayOf = (d: any) => { const x = JSON.parse(JSON.stringify(d)); for (const g of x.ground || []) delete g.arr; return x }
+const plainDayOf = (d: any) => { const x = structuredClone(d); for (const g of x.ground || []) delete g.arr; return x }
 /* THE FIRST PLAIN EDIT OF A DAY that holds inputs no saved day has yet, on the demo as it opens for the first time (no day saved yet), and on a published day with one filed since: one press of a person's Undo takes it back whole, one Redo brings it back. */
 describe('W. the first plain edit, one Undo, one Redo', () => {
   const br = (di: number) => `ff:${di}.0.0.br`

@@ -280,7 +280,7 @@ describe('where it comes is given by the day as it then stands, and new times le
     })
     it('a deletion while away and its Undo bring the same input back, whole; moved back, it goes to its time', async () => {
       await ends(); await file(['pike']); await moveTo(FRI - 1); await retime('14:00')
-      const before = JSON.parse(JSON.stringify(meeting()))
+      const before = structuredClone(meeting())
       await remove(); expect(meeting()).toBeUndefined(); await undo()
       expect(meeting()).toEqual(before); await moveTo(FRI); expect(rows()).toBe('STORES BRIEF REVIEW')
     })

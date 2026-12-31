@@ -29,7 +29,7 @@ const undo = async () => { globalUndo(); await settle() }, redo = async () => { 
 const reload = async () => { const w = CURWEEK; loadWeek('20/07/2026'); await settle(); loadWeek(w); await settle() }
 const drag = async () => { arrow('mv:g.' + FRI + '.' + at('BRIEF'), 'mv:g.' + FRI + '.' + at('STORES')); await settle() }
 const sort = async () => { press({ sortsec: 'g.' + FRI }); await settle() }
-const state = () => JSON.parse(JSON.stringify({ live: live(), plans: plans(), ground: friday().ground, input: meeting() }))
+const state = () => structuredClone({ live: live(), plans: plans(), ground: friday().ground, input: meeting() })
 const reversible = async (run: () => Promise<unknown>) => {
   const before = state()
   await run()
@@ -191,7 +191,7 @@ it('away, the list sorted and saved, reloaded from storage, moved back while ano
   try {
     await two(); await file(['pike']); await away(); await late()
     /* (whether it reads as accepted is worked out as its day's week is opened, never stored) */
-    const whole = () => { const { acc: _, ...r } = JSON.parse(JSON.stringify(meeting())); return r }, old = whole()
+    const whole = () => { const { acc: _, ...r } = structuredClone(meeting()); return r }, old = whole()
     await drag(); await sort(); expect(rows()).toBe('STORES BRIEF')
     loadWeek('20/07/2026'); await settle()
     hydrate(wb)
