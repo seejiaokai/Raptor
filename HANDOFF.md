@@ -32,7 +32,7 @@ the later merge keeps both (D78).
 - **Folders:** walk pictures kept till 13 Jan 27 (D3391): `D:/raptor-work/660/walk` (its `outx` is named by [CHANGES-LIST-JUMPS]). To go, looked at first: `D:/raptor-work/695/draw` once built; `D:/raptor-work/678/main`, `678/readers/{astra,opus}*` (the folders, never the reports), `D:/raptor-work/652/readers/`, `651/readers/`, `639/readers/` `639/mock/app`. Kept: `D:/raptor-work/569/walks/` till 7 Jan 27; the three read copies of chat 585 (`D:/raptor-work/585/read3-*`), which link to its old folder's packages.
 - **Look-back jobs:** `raptor-port/docs/superpowers/briefs/2026-12-22-look-back-fix-briefs.md` (Part A), `2026-12-23-look-back-walks-prompt.md` beside it. **Still open:** [AWARD-EDIT-STALE-DAYS] (needs a second device), [CUT-INPUT-OIL-DOUBLE] (after 1088), [LW-SILENT-DROPS] (D4622). **D26** is held by him.
 - **Kept from chat 660, still true:** the two pages he answered: https://claude.ai/artifact/VHM3z8BmHhNevnFbvvoYMr (the look), https://claude.ai/artifact/5D4axPW44qPBLi6H8jv3sY (the drawings); his answers: `raptor-port/docs/superpowers/briefs/2026-12-29-holiday-pages-his-answers.md`.
-- **Rulings:** D4749 to D4751, D4920 to D4922 · **Limits raised:** the Leave War page 141794 to 144616, `OUTSTANDING.md` 6053 to 6090 lines · **Walk:** none yet · **Next chat number:** by the live titles (D1744) · **Model:** Opus 5.6, high
+- **Rulings:** D4749 to D4751, D4920 to D4922 · **Limits raised:** the Leave War page 141794 to 144616, `OUTSTANDING.md` 6053 to 6071 lines · **Walk:** none yet · **Next chat number:** by the live titles (D1744) · **Model:** Opus 5.6, high
 <!-- /now -->
 
 <!-- now:claude/repo-move-702 -->
