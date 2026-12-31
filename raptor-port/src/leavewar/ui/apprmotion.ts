@@ -24,7 +24,7 @@
 // A PRESS BELONGS TO THE DECISION IT BEGAN ON: it ends on that same button, asking what it asked then, or does nothing. Each asking of "Approve all" is another.
 // A SECOND TAP WHERE THE FIRST PRESSED SOMETHING ELSE DECIDES NOTHING, with no list of what may have closed (D4795; after one line's own Approve or Refuse for `QUICK`
 // from when that tap began, no longer: what came up there has its own wait): a tap, or a mouse's double click, at the spot
-// of an earlier tap of his, anywhere in the app, that did something less than the same time ago and had not gone down on this line or button. A mouse's single
+// of an earlier tap of his, anywhere in the app, that did something less than the same time ago, whatever line it had landed on. A mouse's single
 // click, a tap elsewhere, one after a tap on this page itself that decided no line (D4892: so the bell's list, closed by a tap beside it here, guards no spot),
 // one begun after an Enter, Space or Escape that came once the first was lifted (never another key, nor one later), an ignored tap, a scroll
 // or a touch that only stopped the page are his.

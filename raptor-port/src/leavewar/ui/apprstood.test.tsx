@@ -1230,6 +1230,10 @@ describe('one by one: after one line\'s Approve or Refuse the lines that move up
       open({ march: true }); go(1000); const p = press(top('approve'), { by }); p.next(360); stray(on('refuse'), gap(), { by, y: 210 }); expect(lines()).toHaveLength(3)
       p.next(460); press(top('approve'), { by }); expect(lines()).toHaveLength(2); p.next(900); press(top('refuse'), { by, y: 210 }); expect(lines()).toHaveLength(1)
     })
+    it.each(['a finger', 'a pen'] as const)('(an ignored press) the same, the press on Refuse made too early, by %s', by => {
+      open({ march: true }); go(1000); const p = press(top('approve'), { by }); p.next(300); stray(on('refuse'), gap(), { by, y: 210 }); expect(lines()).toHaveLength(3)
+      p.next(400); press(top('approve'), { by }); expect(lines()).toHaveLength(2); p.next(800); press(top('refuse'), { by, y: 210 }); expect(lines()).toHaveLength(1)
+    })
     it.each(['a finger', 'a pen'] as const)('a miss in the gap of a line at rest, by %s, then the line above, close beside it: his', by => {
       open(); go(1000); stray(gap(1), gap(1), { by, y: 185 }); go(150); tap(on('approve'), t, 165); expect(lines()).toHaveLength(2)
     })
