@@ -283,8 +283,9 @@ add form / row editor / week cell / board cell / board panel adds *[GONE 10 Oct 
     a NEW writer of a typed box must ask that door first; `slots.ts txtSet` refuses a raw write there (the belt)
   → ONE REQUEST, ONE ROW reads the STORED weeks too (`weekstash.ts rowElsewhere`, 28 Sep 26 — [REQ-ORPHAN-ROW];
     a reader that works out another squadron's week names that squadron, 31 Dec 26 — the bell's OIL reads it):
-    acceptInput refuses a second row, an 'r' request whose row stands on a loaded day is adopted, a load / plan
-    switch leaves out a row standing elsewhere; a delete from another week takes the row off when that week is
+    acceptInput refuses a second row, an 'r' request has no row anywhere, so its Accept puts one down afresh at its
+    time (D4781, D4882), a plan switch leaves out a row standing elsewhere and its note says so, a load leaves it out
+    and its box "Left out" names it (D4885); a delete from another week takes the row off when that week is
     read, and a delete where its row is loaded takes the row with it                                   → BOARD/WEEK/STASH
   → SINCE 8 Oct 26: who placed or changed it is stamped at EVERY door (state/inputstamp.ts stampPlaced /
     stampChanged); one input may be filed for SEVERAL people — commitGroup / removeEntry (inputedit.tsx) write
@@ -393,7 +394,8 @@ edit a signed day       → the canonical dayDelta vs the issued snapshot become
 edit back to issued     → reconcileIssuedMarks (afterSchedMutate) drops the now-matching pending key
                           (skips inert del:/mov:/inp: keys by name — a reorder's mov: tombstone survives)
 load a version onto WC   → loadVersionToWorkingCopy (16 Aug 26; NOT a rollback — leaves SCHED.cur, so
-                            viewers keep the issued AL; rebases pending vs issued, like a draft switch)
+                            viewers keep the issued AL; rebases pending vs issued, like a draft switch;
+                            the filed inputs stay as they are, D4885)
 apply a day template     → applyDayTpl          (same direct-write + refuse-on-published shape)
 duplicate / switch a draft → draftDup / draftSelect (same shape; the live day IS the selected draft;
                             on a PUBLISHED day the switch ends in rebaseDayPending — the diff vs
@@ -403,11 +405,12 @@ load a version onto the working copy
                            restoreDayVersion was REMOVED at Phase 2 — it is not in src at all,
                            not even for the probe bridge, which exposes
                            loadVersionToWorkingCopy instead. Loading does NOT move SCHED.cur.
+                           No input's filing moves, on that day or any other (D4885): the inputs' rows come
+                           from the live day (dayFromPlan, as at a plan's pick)          → THE BOX "LEFT OUT"
 ```
-**A load can put inputs back that still need an OIL answer — it says so (owner D818, built 14 Oct 26).** The load's door
-(`ui/interactions.ts`, `data-restore` — the week's preview bar and the board's own both route there) reads the day's
-open OIL questions before and after `loadVersionToWorkingCopy`; what is newly open goes into the note's tail and opens
-the day's one list (`ui/OilDayList.tsx`). A new door that puts inputs back onto a day reads the same two lists rather than counting by itself (a saved plan switched to puts none back: D4781). **And a mark taken off an
+**Neither a load nor a plan switch puts an input back, so neither owes an OIL answer (D4885, D4781).** What a load leaves out is named
+in the box `ui/leftout.ts`, which reads what stands from the newest step on that day not undone (`leftOutWatch`, asked before a load or
+a pick): a new door that puts a whole day in place of another asks it too, or an old box stays up. **And a mark taken off an
 input is a change that waits on the OIL question (owner D816):** `ui/reqdoor.ts rowMark` is the one door for the
 cancel and the ⓘ mark on an input's row; any new place that offers an un-cancel goes through it, never writes `cx`.
 

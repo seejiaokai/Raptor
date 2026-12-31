@@ -189,6 +189,17 @@ export const ROUTES = [
     trap: 'The board has its own Undo and Redo. The top bar\'s pair is behind it.',
   },
   {
+    id: 'auto-sort', area: 'schedule', task: 'Put the Ground Programme back in time order', who: 'admin', start: 'editsched',
+    steps: [
+      openBoard,
+      { type: '#sbBoard [data-bfld="gr:4.1.str"]', text: '0800', say: 'Give a line on GROUND PROGRAMME a time that is out of order (here the second line, **0800**, earlier than the first)' },
+      { tap: '#sbBoard [data-bfld="gr:4.1.end"]', say: 'Leave the box: the line stays where it is, and **Auto sort** turns amber and reads **Auto sort?**' },
+      { tap: '#sbBoard [data-sortsec="g.4"]', say: 'Press **Auto sort?** beside GROUND PROGRAMME' },
+    ],
+    shows: { gone: '#sbBoard [data-sortsec="g.4"].astray', say: 'The lines in start-time order, and the button plain **Auto sort** again', also: [{ see: '#sbBoard [data-sortsec="g.4"]', text: 'Auto sort' }] },
+    trap: 'A new time never moves a line by itself. The amber button stops nothing: the day can go out as it stands. One press sorts every line there, one dragged by hand too.',
+  },
+  {
     id: 'add-wave', area: 'schedule', task: 'Add a flying wave', who: 'admin', start: 'editsched',
     steps: [
       openBoard,
@@ -253,6 +264,23 @@ export const ROUTES = [
     ],
     shows: { see: '#schedBoard .verchip', text: 'AL1', say: '**AL1** where ORIG was' },
     trap: 'That button is there only once something has changed. Publishing used up the four names, so the amendment is signed afresh. Make every change first: a change after signing means signing again (only the answer to an OIL question still open when they signed leaves the names).',
+  },
+  {
+    id: 'left-out', area: 'schedule', task: 'Go back to a published version, and see which inputs it left out', who: 'admin', start: 'editsched',
+    steps: [
+      { tap: '#eWeek [data-sbday="3"]', say: 'Press the day\'s **date** in its heading (here **Jul 16**, Thursday, which has an input on its Ground Programme)' },
+      { pick: '#schedBoard [data-sign="cur"]', option: 1, say: 'Publish the day, if it is not out yet: **CUR CK**' },
+      { pick: '#schedBoard [data-sign="sked"]', option: 1, say: '**SKED CK**' },
+      { pick: '#schedBoard [data-sign="plan"]', option: 1, say: '**PLANNED BY**' },
+      { pick: '#schedBoard [data-sign="appr"]', option: 1, say: '**APPROVED BY**' },
+      { tap: '#schedBoard [data-beak="3"]', say: '**Publish day**' },
+      { tap: '#sbBoard [data-grdel="3.2"]', say: 'Reject the input: the **✕** on its line on GROUND PROGRAMME (here APPOINTMENT, the last)' },
+      { tap: '#schedBoard [data-planmenu="3"]', say: 'Press **Live working copy ▾**' },
+      { tap: '[data-planpv]', say: 'Press the published version (here **Original**)' },
+      { tap: '#schedBoard button[data-restore="3"]', say: 'Press **Load onto working copy**' },
+    ],
+    shows: { see: '#schedBoard .leftout', text: 'Rejected', say: 'The box **Left out when the Original was loaded**, at the top of the checks: the input, its people and why it is off' },
+    trap: 'A load never puts an input back or takes one off. To have a rejected one back, press **Accept** on it; a deleted one is filed again. The box goes at its **✕**, or by itself when the day is published or unpublished, at another load or plan picked, at Undo of the load, at a reload or a sign-out; a line goes once its input is back on. It is on Edit Schedule too, above the sign-off, and only the scheduler who loaded sees it. If the button then reads **Discard N edits & load — confirm**, press it again to go on.',
   },
   {
     id: 'alt-plan', area: 'schedule', task: 'Make a second plan for a day', who: 'admin', start: 'editsched',
