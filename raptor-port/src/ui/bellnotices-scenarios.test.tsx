@@ -46,6 +46,8 @@ import { settingsAdapter } from '../storage/adapters'
 import { MemoryBackend } from '../storage/memory'
 import { SCHEMA_VERSION } from '../storage/reset'
 import { globalUndo, globalRedo, undoState } from '../undo'
+import { oilAskPlan } from '../leavewar/sync'
+import { setOilPlan } from '../state/inputgate-hook'
 import { _resetTimeline } from '../undo/timeline'
 import { installGlobalUndo } from '../state/undo-wire'
 import { _resetDisclosure } from '../state/disclosure'
@@ -281,7 +283,7 @@ describe('someone leaves, or is swapped (D755 (3), D763; the plan §4.10 "who is
     expect(NOTICES.map(line)).toEqual([`${TITLE} · Wed 15 Jul — Cancelled — WX · ${cs(SABER)}`])
     expect(NOTICES.map(n => n.to)).toEqual([RANGER])
   })
-  it('D760: the red box and "information only" are shown on the schedule only — they tell nobody (OR44)', async () => {
+  it('D760: the red box tells nobody, nor does "information only" where no Yes hangs on it (D4763) (OR44)', async () => {
     await boot()
     file([RANGER, HEX]); tick()
     const m = mark()
@@ -289,6 +291,21 @@ describe('someone leaves, or is swapped (D755 (3), D763; the plan §4.10 "who is
     expect(rowMark(rowKey(), 'info', true)).toBe('done')
     expect(rec().flag).toBe(true); expect(rec().info).toBe(true)
     expect(since(m)).toEqual([])
+  })
+  it('D4763: the schedule row\'s own ⓘ on a Saturday duty answered Yes tells those in it, on and off; the red box still nobody (OR44)', async () => {
+    await boot()
+    const SAT = 5
+    expect(commitInput(null, DRAFT(SAT, { type: 'Duty' }), [RANGER, HEX], { oil: { '2026-07-18': 0.5 } } as any), 'filed').toBe(true); tick()
+    const key = () => `g:${SAT}.${riOf(SAT, TITLE)}`
+    const said = (what: 'flag' | 'info', on: boolean) => { const m = mark(); expect(rowMark(key(), what, on)).toBe('done'); tick(); return since(m).map(n => [n.to, line(n).split(' — ')[1]]).sort() }
+    const both = (w: string) => [HEX, RANGER].sort().map(p => [p, `${w} · ${cs(SABER)}`])
+    /* (which days ask for OIL is the Leave War's to say, and this file wires no war: the one line of it) */
+    setOilPlan(oilAskPlan)
+    try {
+      expect(said('flag', true)).toEqual([])
+      expect(said('info', true)).toEqual(both('Marked info only, which earns no OIL'))
+      expect(said('info', false)).toEqual(both('No longer info only, so it earns OIL again'))
+    } finally { setOilPlan(null) }
   })
 })
 
@@ -412,10 +429,14 @@ describe('what is nobody\'s act tells nobody, and never takes a notice away (OR5
     pops.setOilAsk(null); pops.setInpEdit(null); tick()
     const m = mark()
     const iso = '2026-07-18'
-    expect(commitInput(rec(), draftOf(rec()), [RANGER, HEX], { oil: { [iso]: 0.5 } } as any)).toBe(true)
-    expect(rec().oil, 'the answer is on the input').toMatchObject({ [iso]: 0.5 })
-    expect(commitInput(rec(), draftOf(rec()), [RANGER, HEX], { oil: { [iso]: 0 } } as any)).toBe(true)
-    expect(since(m)).toEqual([])
+    /* (told since 29 Dec 26, his D4762; it said nobody was, and with no Leave War wired here nobody could be) */
+    setOilPlan(oilAskPlan)
+    try {
+      expect(commitInput(rec(), draftOf(rec()), [RANGER, HEX], { oil: { [iso]: 0.5 } } as any)).toBe(true)
+      expect(rec().oil, 'the answer is on the input').toMatchObject({ [iso]: 0.5 })
+      expect(commitInput(rec(), draftOf(rec()), [RANGER, HEX], { oil: { [iso]: 0 } } as any)).toBe(true)
+    } finally { setOilPlan(null) }
+    for (const p of [RANGER, HEX]) expect(sinceTo(m, p).map(x => x.split(' — ')[1]).sort()).toEqual([`OIL answer changed to No · ${cs(SABER)}`, `OIL answered: Yes · ${cs(SABER)}`])
   })
   it('the same time typed again on its row, and the same remark', async () => {
     await boot()

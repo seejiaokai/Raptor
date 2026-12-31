@@ -57,7 +57,7 @@ The question was: when you drag the event window down, what should it do? 1 A: s
 With it two pictures from his iPhone, the same preview: (1) the window at the foot of the screen, no keyboard, the grid's dates and event rows in sight above
 it, "+" in every cell and nothing marking 18 Dec; (2) the name box tapped, the keyboard up, the window just above it with names of the grid in sight over it.
 
-**Not recorded as a ruling yet:** he put it as a question ("Idk should"); it is answered in the chat and is recorded with 1 B once he says yes.
+**Recorded since as D4749 and D4750.** At the time: he put it as a question ("Idk should"); it is answered in the chat and is recorded with 1 B once he says yes.
 
 **His exact words, 31 Dec 26, to chat 678:** "/impeccable what do u think", then "Did u take into account if some admins add 1 more event row, so now there's 3. This will still work".
 What he was told, each picture and answer checked by a fresh Opus (drawn over the running app, 402 x 690; pictures and scripts `D:/raptor-work/678/idea`):
@@ -77,4 +77,35 @@ What he was told (a fresh Opus read it twice; scripts, numbers and pictures `D:/
 - Android: works both where the keys shrink only what is seen (Chrome) and where they shrink the whole page (Firefox and Edge, by Google's page). A floating keyboard cannot be seen by the app.
 - For the build: a tap in the window never moves the button just tapped, even if the tap closes the keys (D2030, D2031; to be tried on his iPhone); while "Not saved" shows
   the window stops under it (D4437); it rises in step with the keys (D1412).
-**Asked, not answered yet:** "just above the keyboard" for every Leave War window that floats over the grid (recommended) or the event window only.
+**Asked, and answered below ("all windows"), recorded as D4750 to D4752:** "just above the keyboard" for every Leave War window that floats over the grid (recommended) or the event window only.
+
+**His exact words, 31 Dec 26, to chat 678:** "thats weird. I cant repllicate the fault of pressing the wrong date on my phone"; "which is faster, doing this job first then merge together or merge first then do the new design" (told: merge first); then, his answer:
+
+> merge live. all windows. make sure u save what we discussed on the various other areas of the design from astra and opus
+
+"all windows" answers: should "just above the keyboard" cover every Leave War window, or only the event window? He was told it means those that float over the grid, and that either reply is
+also his yes to the changes from Astra's review, listed to him in the same message (`2026-12-31-event-window-phone-astra-review.md`), with the new parts drawn for him before they are built.
+"merge live" is for pull request 1113.
+
+# His answer to the event window's drawings (chat 699)
+
+**His exact words, 31 Dec 26, about 12:30, in the opening message to chat 699:** "My answer to the drawings: yes to all"
+The page he answered: https://claude.ai/artifact/VsvmsTSabCf6wNBFeUXz99 (its copy: `raptor-port/docs/mock/2026-12-31-lw-windows-keys/page.html`), its three drawings, 1 the cyan mark, 2 the Kinds
+coming up with the keys, 3 the amber line, and its list of the agent's readings. He was told beside it: "You only need to answer those if one is wrong", and that a merged event just opened says Delete's half from the start.
+
+**TAKEN BACK by him the same day. Nothing on that page is approved.** His exact words, 31 Dec 26, to chat 699, with a picture of drawing 1's "On a computer" (14 to 17 Dec picked, the window left of them):
+"Confirm, how does it react on desktop if I select an event on the left side of the desktop will the window show on the right side or will the grid auto scroll to be in view?"
+Then: "I'm answer to the drawings is not yes to all yet. Show me the mock up first with the fixes I mentioned"
+
+# His answers to the page after the design look (chat 699, 31 Dec 26)
+
+The page: the same address, version 1798693002-6476, four questions: 1 the window at the side on a computer, 2 "This day", 3 the cyan mark, 4 the Kinds. **The round is closed: "Yes to all", below.**
+
+- On the whole page: "Fable can u review the mock up. I don't understand 2 tho". A fresh Fable reviews it on that call.
+- **2: "2A".** Asked again in the chat, in these words: "you change one day of a five-day event. Should the other four days stay?", Exercise on Mon 14 to Fri 18 Dec, Friday tapped, "Edit", "This day", "Recovery" typed, "Save".
+  A, recommended, "The other days stay": Exercise Monday to Thursday, Recovery on Friday. B, "The other days still go, but you're warned". Told that A "does change what you told us earlier today, that the other days still go, and it takes longer to build",
+  and that Fable's review might change the recommendation. On the page, A also says: Delete with "This day" lit takes that day alone; fewer days picked on the calendar, and Delete with "A range" lit, still take other days, the amber line saying so first.
+  **To rule at the round's end: it changes D4752's "The other days still go, as today".**
+- **"Yes to all"** (31 Dec 26, about 14:45, to chat 699), to the page redrawn after Fable's review: the same address, version 1798699317-a407 (its copy: `raptor-port/docs/mock/2026-12-31-lw-windows-keys/page.html`, its pictures `D:/raptor-work/699/page-final/`), its four questions:
+  1 the computer's window at the side and narrower; 2 the buttons "All 5 days" and "Fri 18", Save, "Move…" and Delete following the lit one, the amber line only for dates picked that leave some of the event's days out; 3 the brighter cyan mark; 4 the Kinds with the keyboard, on one row.
+  Its list "How I read the rest" stood under them: "Nothing to answer unless one is wrong". Told beside it in the chat: changing a middle day splits the event in two, each part then moved, renamed or deleted by itself.

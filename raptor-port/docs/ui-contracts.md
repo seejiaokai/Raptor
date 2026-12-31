@@ -1673,7 +1673,7 @@ week that is stored but not loaded is now read (`engine/weekstash.ts rowElsewher
 stands ("Bane's Meeting is already on the programme — on Sun 19 Jul; load that week to change it"; a stored week that cannot
 be read: "Can't tell whether … already has a row on another week — load that week first"), the day's accept control on
 such a request says where it is instead ("On Sun 19 Jul"), a load or plan switch leaves such a row out and names the
-day; and a request whose row stands on a week that is not loaded cannot be deleted (or edited) from here — it says where to go ("Load the week of Sun 19 Jul to delete this accepted input"), and deleted from that week its row goes with it, so nothing is ever left with no request behind it. A request taken off ('r') whose row still stands on
+day; and a request whose row stands on a week that is not loaded can be edited or deleted from here, its row following when that week is read (the working copy follows the request; on a published day, what differs from the issued copy waits to go out; a row put back while its request stays rejected stands by itself; loading an older version can bring back the row of a deleted request without the request, D363). (The note's "load that week to change it" is older than that: [REQ-AWAY-WORDS].) A request taken off ('r') whose row still stands on
 a loaded day is adopted back rather than duplicated ("… is on the ground programme again — its row was already there").
 The button that takes an accepted request off — **"Reject" since 16 Oct 26** (owner D945; it read "Undo") — names its
 day when the row is on another loaded day ("Reject · Tue"; pressed: "… taken off Tuesday's programme"). On a phone an
@@ -5914,7 +5914,8 @@ That guide is written FIRST, and the interface jobs after it are judged against 
 
 **A filing under Unavailable has its own two lines (`[BELL-UNAVAIL-WORDS]`; owner D815, 13 Oct 26):** "Filed under Unavailable" when a scheduler files a
 member's input there, "Taken out of Unavailable" when it is taken out — the parts `unav` / `unavoff` (`state/notices.ts`), tested
-ahead of "Taken off the programme" / "Back on the programme", which read wrongly for both until then.
+ahead of "Taken off the programme" / "Back on the programme", which read wrongly for both until then. A rejected input filed there says how
+its OIL stands (his D4768; §The OIL answer, below).
 
 *The pictures of record: `docs/mock/2026-10-12-one-rule/bell-desk-list-shorter.png`, `bell-phone-list-shorter.png`,
 `bell-desk-empty.png`. Built: `ui/topbits.tsx` (`bellTap`, `BellList`, `openNotice`), `state/notices.ts`,
@@ -5975,13 +5976,20 @@ ahead of "Taken off the programme" / "Back on the programme", which read wrongly
 - **The OIL answer (his D4762, D4761, drawing 11; built 29 Dec 26, [SHARED-INPUT-KEEPS]):** given or changed, on an input of one person or of
   several, everyone named in it and whoever filed it reads it, never whoever did it: "OIL answered: Yes", "OIL answer changed to No", or, where its days
   differ, "OIL answered" / "OIL answer changed". A change that ends a Yes says so on its own part: "Duty changed to Personal, which earns no OIL"; not where
-  a day is asked again, nor where another day's Yes stands. The date and the OIL are the two the line names, before anything else in the save. Whoever filed it
+  a day is asked again, nor where another day's Yes stands. The date, its OIL and the answer come first and are all said; the count covers only the rest, and on such a line
+  never whether and where the input stands, nor who was taken off it (D4663, D815, D4765, D4768). The same answer given for a day the input did not ask about
+  just before is told too; given again for a day still asked about, it is no news. Whoever filed it
   and is taken off, or put in, by that save reads the OIL on his one line. The amount is never said, and a document tells nobody. Silent: the answers given in the
   list that opens BY ITSELF as a day is made a holiday, or a version or a plan is loaded back (D781, D818, D865) — its opener marks it (`ui/pops.ts OILLIST`
   `quiet`), its save notes its inputs on the running command (`state/notices.ts noteQuietOil`); the same list opened from the bell or a sign-off box tells, and so does
-  an input opened from it and answered in its own window. Also silent, his to answer: a Yes ended by a scheduler's "information only" mark. One pure function decides
-  (`state/notices.ts oilTold`), so every door that writes an answer tells by it. A tap opens the input. Pins:
-  `state/sharedinput-keeps-bell.test.ts`, `ui/oilanswer-told.test.tsx`.
+  an input opened from it and answered in its own window. A Yes ended by a scheduler's "information only" mark on the schedule is told too, and again when the mark is taken off (his D4763, D4766, built 29 Dec 26): to each person named whose OWN OIL it ends or brings back, by OIL Earn's switches too, and to whoever filed it where it is anybody's. A cancel taken off says how the OIL stands, by the same test (his D4765): "Un-cancelled, so it earns OIL again" / "Un-cancelled, but info only, so it earns no OIL", else the bare "Un-cancelled". So does its new date, where its days changed and an answer it had kept earns the reader OIL again (his D4767): "Now Sat 18 Jul, so it earns OIL again". So does an input put back on the programme, or a rejected one filed under Unavailable (his D4768): "Back on the programme, so it earns OIL again" / "…, but info only, so it earns no OIL", "Filed under Unavailable, and it earns OIL again" or "…, but info only, so it earns no OIL". A new date or kind that ends the reader's own OIL while no Yes ends, or another day's Yes stands, says "which earns no OIL" to him, and to whoever filed it where nobody earns any more or his own ends (in the words below while others earn on), though everybody in it was replaced by that save: on the date, where its days changed and its kind can still earn; else on the new kind, one that can earn too ("Duty changed to Meeting, which earns no OIL", the only one who earned taken off by the same save). An answer told in that save is said after it; a plain No is said alone; and where his own OIL goes against a plain answer, the answer is said first, then "but": "OIL answer changed to Yes, but now Sun 19 Jul, which earns no OIL", "OIL answered: No, but now Sat 18 Jul – Sun 19 Jul, so it earns OIL again" (`firstTwo` works the "but" out from the order of the two parts; nothing is saved for it). While a day waits for its answer, no ending is said; an answer given for another day, and a kept answer that earns again, are. Where a new date or kind ends a Yes (his D4769), the ending goes to each person named whom it then earns nothing, one switched off all along too, and to whoever filed it only where nobody earns any more or his own OIL ends, though that save replaced everybody in it; one who still earns by his own switch reads the date or the kind alone, and one it makes begin to earn "so it earns OIL again", as does whoever filed it where nobody earned just before or his own begins; in every other case whoever filed it reads the date or the kind alone. Whoever filed an input and is put into it by the save that files it under Unavailable reads "You were added, filed under Unavailable", every part named and none counted. Whoever filed it, where after the change he is named in it or it is for ALL AVAIL or ALL, and it earns others OIL and him none on any of its days, whether he is busy, away, never free, switched off or in it under a No with others switched on, reads any of these lines with the ending "for others, not you" (his D4863): "Un-cancelled, so it earns OIL again for others, not you", the info mark coming off, a put-back, a filing and a new date the same; and where a new date or kind ends his own, "Now Sat 18 Jul, which earns OIL for others, not you". Anyone named in it, and whoever filed it where it is his as above, who is told that the answer is now Yes and earns nothing from it, reads that ending on the answer, "OIL answer changed to Yes, which earns OIL for others, not you", or, moved by the same save, on the new date, "OIL answered: Yes, but now Sat 18 Jul, which earns OIL for others, not you"; and everyone told of that Yes reads "which earns no OIL" there where it earns nobody any. It is said once on a line: a cancel off, a put-back or a new kind beside that Yes says no more of the OIL, but the info mark coming off, where it brings a kept Yes back for others, says it itself. Who did not file it and is told no Yes reads as before; so does whoever filed it by name for other people only, but for a Yes that earns nobody any, "which earns no OIL" to him too. One pure function decides what is told of an answer
+  (`state/notices.ts oilTold`), so every door that writes one tells by it; and since 30 Dec 26 one rule picks every word about the OIL on a line
+  (`oilSay`, which returns the part that tells it or the named reason why it is not told; `oilWords` sets the order), from what the save did to each reader's OIL (`oilFacts`): who it earned for is read in the world before the save (`state/sched-commit.ts
+  tellBegin`: the loaded week's days and the inputs as they stood), and a day's answer counts as kept only where that save did not give it (`noteOilGiven`, noted
+  by the one body that writes answers, `ui/inputedit.tsx mergeOil`). A tap opens the input. Pins:
+  `state/sharedinput-keeps-bell.test.ts`, `state/bell-oil-facts.test.ts`, `state/bell-oil-grid.test.ts` (every mix of changes in one save),
+  `state/bell-oil-model.test.ts` (random saves held against the OIL credit),
+  `ui/oilanswer-told.test.tsx`.
 - **ALL AVAIL is never counted as a person (his D4668; built 28 Dec 26):** where a line would name three or more put in or taken
   off, ALL AVAIL or ALL among them, it counts the people and names it beside the count, "2 people and ALL AVAIL taken off", "2
   people and ALL AVAIL added"; up to two are named as before, ALL AVAIL one of them.
@@ -9583,6 +9591,9 @@ The Inputs / SANS redesign, plan §3.4. `ui/DaysWindow.tsx`, on the windows shel
   `ui/dayswindow.test.tsx`, `ui/everyweekday.test.tsx`, `ui/holidayspanel.test.tsx`, `leavewar/ui/warask.test.tsx`.
 
 ## The event sheet on a phone keyboard (owner, 31 Aug 26)
+
+**To change, not built (D4750, D4751, 31 Dec 26; [LW-WINDOWS-ABOVE-KEYS]):** it opens with no keyboard for one day too, and every Leave War window over the grid
+is held by its foot just above the keys, not by its top. What follows is the app as it is.
 
 The event sheet autofocused its name field, so a phone raised the on-screen
 keyboard and — because the panel is `position:fixed; bottom:14px` (LAYOUT

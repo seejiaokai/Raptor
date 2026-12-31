@@ -3524,6 +3524,32 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Suggested improvement:** Before building the chosen design, write a short list of everything the other one has that it lacks (a place covered, a test, a warning), each marked taken or left with a reason. The build's brief and the walk's order both get the list.
 **Principle:** When two independent designs agree, the value left in the second is where it differs; list the differences and settle each one before the first line is written.
 
+### Observation 1667: A handoff stopped readers at work, and he was not told they were running
+
+**Status:** OPEN
+**Date:** 30 Dec 26
+**Session context:** the night of 30 Dec, chat 658 handing over to 670 (numbered past every open branch's entries)
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** before the ready-to-paste opening line is given
+
+**Issue:** Three independent code readers had been started 15 minutes before the handoff message. The opening line asked the next chat to fetch "the three readers' reports", but the message to the owner did not say that anything was still running, nor that a handoff would stop it. The old chat then stopped them and set out to archive itself; none left a report, and all three reads had to be started again. The owner's words: he did not know there were three readers still at work.
+**Suggested improvement:** before the opening line, list every helper and background run still at work, in the message to the owner: what each is, how long it still needs, and what the handoff does to it. Then choose one and say it: wait for them, or hand off while the old chat stays open until they have reported. Never archive or stop while one is running unless he was told what is lost.
+**Principle:** A handover names the work in flight, not only the work done: whoever approves it can only weigh what he has been told.
+
+### Observation 1670: The big tests left out the very mix the code forgot
+
+**Status:** OPEN
+**Date:** 30 Dec 26
+**Session context:** [INFO-ONLY-BELL], the second redesign (chat 670)
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** building an exhaustive or random test for a rule
+
+**Issue:** A test of every mix of changes and a random model were built beside a new rule and found nothing. Two blind readers then met a fault in one mix. Both tests skipped that mix, for the same reason the code gave for saying nothing there: the exemption had been copied from the code's own assumption.
+**Suggested improvement:** Every case an exhaustive or random test leaves out is listed by name, and each is held against the ruling, not against the code, by someone who did not write the rule, before the test is trusted.
+**Principle:** A test that borrows the code's exemptions cannot find the fault inside them.
+
 ### Observation 1671: A rule put into the guides that name it, while the guides that order the opposite were missed
 
 **Status:** OPEN
@@ -3537,7 +3563,20 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Suggested improvement:** Before writing, search for what the new rule forbids, in ordinary words, beside the old rule's number. Then follow one case from start to end through every guide, and at each step ask what a chat that has lost its memory would do from the written record alone.
 **Principle:** A rule's opponents seldom cite it; look for the behaviour it forbids as well as for its name.
 
-### Observation 1673: A test stand-in that remembers more than the browser hid the fault
+### Observation 1673: Two chats asked who owns "the new repo" while its plan, name and rehearsal stood in the backlog
+
+**Status:** OPEN
+**Date:** 31 Dec 26 (numbered past the open branches' highest, 1672)
+**Session context:** Chats 700 and 702, looking for the clean point before a move to a new repo
+**Skill:** session-handoff
+**Type:** open-source
+**Phase/Area:** The opening line and the "not settled" list of a handoff
+
+**Issue:** The user spoke of "the new repo". One chat wrote in its handoff that who would own it was not settled, and told the next chat to ask. The next chat asked, and the user had to have the two choices explained. The move had been ruled, named, planned over five revisions and rehearsed three weeks before, filed under another word ("shrink"), so a search for "repo" and "move" in the handoff did not meet it. The question checker, tried afterwards, did not list that ruling either.
+**Suggested improvement:** Before a handoff lists something as "not settled", or tells the next chat to ask it, search the backlog's headings and the rulings for the THING under two or three other names (what it does, why it was wanted), and write in the handoff what was searched. The next chat does the same search before asking, whatever the opening line says.
+**Principle:** An instruction to ask is not proof that the answer is missing. Look for the thing by its purpose, not only by the word used today.
+
+### Observation 1678: A test stand-in that remembers more than the browser hid the fault
 
 **Status:** OPEN
 **Date:** 31 Dec 26
@@ -3550,7 +3589,7 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Suggested improvement:** Before trusting a stand-in, ask the real thing the same questions in a real browser at each point of its life (asked for, begun, cancelled, over) and copy the answers. For each refusal a test expects, take out the one rule it names and see it fail.
 **Principle:** A stand-in is a claim about the real thing; a refusal proves only that something refused.
 
-### Observation 1674: The second failed fix ended when the next designer had not seen the first two, and the checker wrote the failures down first
+### Observation 1679: The second failed fix ended when the next designer had not seen the first two, and the checker wrote the failures down first
 
 **Status:** OPEN
 **Date:** 31 Dec 26
@@ -3563,7 +3602,7 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Suggested improvement:** After a second failure: one fresh designer with the evidence but not the earlier designs, and a checker whose list of failures is written before the design is opened. Accept only with each line of that list met by a test that was run, or named as left.
 **Principle:** A list of ways to fail written before the answer is seen judges the answer; one written after it defends it.
 
-### Observation 1675: A fact told from a note hours old
+### Observation 1680: A fact told from a note hours old
 
 **Status:** OPEN
 **Date:** 31 Dec 26
