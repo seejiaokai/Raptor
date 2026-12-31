@@ -238,24 +238,28 @@ for (const [name, key, when, his] of [['Shift between them', 'Shift', 'between',
 /* ------------------------------------------------------- one by one, quickly (step 9; D4891) ------------------------------------------------------- */
 /** presses at one spot, each BEGUN at its own time and held `held` ms, as a thumb is, stamped as made, so a slow machine keeps their pace: a phone's finger, or a PC's mouse with its
  *  clicks counted as the browser counts a quick run */
-async function run(page: Page, p: Spot, times: number[], held = 90) {
+async function run(page: Page, where: Spot | Spot[], times: number[], held = 90) {
   const cdp = await page.context().newCDPSession(page), t0 = Date.now(), all: Promise<unknown>[] = []
   for (const [i, ms] of times.entries()) for (const [down, when] of [[true, ms], [false, ms + held]] as const) {
+    const p = Array.isArray(where) ? where[i]! : where, count = Array.isArray(where) ? 1 : i + 1
     await new Promise<void>(r => setTimeout(r, Math.max(0, t0 + when - Date.now())))
     const timestamp = (t0 + when) / 1000
     all.push(isPhone() ? cdp.send('Input.dispatchTouchEvent', { type: down ? 'touchStart' : 'touchEnd', touchPoints: down ? [p] : [], timestamp })
-      : cdp.send('Input.dispatchMouseEvent', { type: down ? 'mousePressed' : 'mouseReleased', x: p.x, y: p.y, button: 'left', clickCount: i + 1, timestamp }))
+      : cdp.send('Input.dispatchMouseEvent', { type: down ? 'mousePressed' : 'mouseReleased', x: p.x, y: p.y, button: 'left', clickCount: count, timestamp }))
   }
   await Promise.all(all); await cdp.detach()
 }
+/** how many requests are SAVED as refused, and how many as waiting: an approval and a refusal both take the line away, and only the first makes a leave of it */
+const tally = async (page: Page) => { const s = await saved(page); return [(s.match(/refused/g) ?? []).length, (s.match(/pending/g) ?? []).length] }
 /** a list longer than the screen, at its top */
 async function longList(page: Page) { for (let d = 1; d <= 29; d += 2) await bid(page, `2026-06-${String(d).padStart(2, '0')}`, 'LL'); await approvals(page) }
 for (const name of ['approve', 'refuse'] as const) {
   test(`Approvals: four quick presses on the first line's ${name}, begun 0.5 s apart, a thumb that stays where it is: four leaves decided, the next left as they were (D4891)`, async ({ page }) => {
     await longList(page)
-    const p = await middle(page, `.appr-line ${T('appr-' + name)}`), was = await lines(page), kept = await saved(page)
+    const p = await middle(page, `.appr-line ${T('appr-' + name)}`), was = await lines(page), [no, wait] = await tally(page)
     await run(page, p, [0, 500, 1000, 1500])
-    await expect(page.locator('.appr-line')).toHaveCount(was.length - 4); expect(await lines(page)).toEqual(was.slice(4)); expect(await saved(page)).not.toBe(kept)
+    await expect(page.locator('.appr-line')).toHaveCount(was.length - 4); expect(await lines(page)).toEqual(was.slice(4))
+    expect(await tally(page), 'saved, and which way').toEqual([no! + (name === 'refuse' ? 4 : 0), wait! - 4])
   })
   /* The next line's button lay under the note "Approved … Undo": the note went and came again as two drawings, and that line, slid up under his thumb, waited as one the note had uncovered */
   test(`Approvals: the same on the line just above the note, by ${name}: four decided there too (D4891)`, async ({ page }) => {
@@ -268,12 +272,34 @@ for (const name of ['approve', 'refuse'] as const) {
     await page.waitForTimeout(800)
     const at = async (n: number) => (await page.locator(T('appr-' + name)).nth(n).boundingBox())!, b = await at(i), under = await at(i + 1), note = (await page.locator('.appr-note').boundingBox())!
     expect([b.y + b.height <= note.y, under.y < note.y + note.height && under.y + under.height > note.y], `the premise: this one clear of the note, the next under it (${JSON.stringify({ i, b, under, note })})`).toEqual([true, true])
-    const was = await lines(page); await run(page, { x: b.x + b.width / 2, y: b.y + b.height / 2 }, [0, 500, 1000, 1500])
+    const was = await lines(page), [no, wait] = await tally(page)
+    await expect(page.locator(T('appr-note')), 'the premise: the note still there').toBeVisible()
+    await run(page, { x: b.x + b.width / 2, y: b.y + b.height / 2 }, [0, 500, 1000, 1500])
     await expect(page.locator('.appr-line')).toHaveCount(was.length - 4); expect(await lines(page)).toEqual([...was.slice(0, i), ...was.slice(i + 4)])
+    expect(await tally(page), 'saved, and which way').toEqual([no! + (name === 'refuse' ? 4 : 0), wait! - 4])
   })
   test(`Approvals: a quick double tap on the first line's ${name}, 0.2 s apart: that one leave alone (D4036, D4891)`, async ({ page }) => {
-    await longList(page); const p = await middle(page, `.appr-line ${T('appr-' + name)}`), was = await lines(page)
+    await longList(page); const p = await middle(page, `.appr-line ${T('appr-' + name)}`), was = await lines(page), [no, wait] = await tally(page)
     await run(page, p, [0, 200], 60); await page.waitForTimeout(500)
-    expect(await lines(page)).toEqual(was.slice(1))
+    expect(await lines(page)).toEqual(was.slice(1)); expect(await tally(page)).toEqual([no! + (name === 'refuse' ? 1 : 0), wait! - 1])
   })
 }
+test('Approvals: Approve, Refuse, Refuse, Approve on the first line, 0.5 s apart: each its own way, and the note\'s Undo takes back the last alone (D4891, D4062)', async ({ page }) => {
+  await longList(page); const [yes, no] = [await middle(page, `.appr-line ${T('appr-approve')}`), await middle(page, `.appr-line ${T('appr-refuse')}`)], was = await lines(page), had = await tally(page)
+  await run(page, [yes, no, no, yes], [0, 500, 1000, 1500])
+  await expect(page.locator('.appr-line')).toHaveCount(was.length - 4); await page.waitForTimeout(700); await press(page, await middle(page, T('appr-note-undo')))
+  await expect(page.locator('.appr-line')).toHaveCount(was.length - 3); expect(await lines(page)).toEqual(was.slice(3)); expect(await tally(page)).toEqual([had[0]! + 2, had[1]! - 3])
+})
+/* A PC'S SCROLL BAR GOES WITH THE LINE THAT NEEDED IT: the lines rise and their buttons move right at once, so Approve stands where Refuse was (read 7) */
+test('Approvals: Refuse on a list that then needs no scroll bar, and the same spot 0.45 s later, where Approve has come: that leave is not approved; later it is (D4891, D4799)', async ({ page }) => {
+  test.skip(isPhone(), 'a PC\'s scroll bar')
+  /* (the lines are 1128 wide at least and 1240 at most, so a window between; the test browser draws no scroll bar: its 17 px stand at the box's right, past the 18 there, while the first
+     line is there, and go with it) */
+  await approvals(page); await page.locator('.appr-line').first().evaluate(l => l.setAttribute('data-bar', '')); await page.addStyleTag({ content: '.appr-scroll:has([data-bar]){padding-right:35px!important}' })
+  await page.setViewportSize({ width: 1280, height: 900 }); await page.waitForTimeout(800)
+  const b = (await page.locator(T('appr-refuse')).first().boundingBox())!, p = { x: b.x + 3, y: b.y + b.height / 2 }, was = await lines(page), had = await tally(page)
+  await run(page, [p, p], [0, 450]); await page.waitForTimeout(400)
+  expect(await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('button')?.getAttribute('data-testid'), p), 'the premise: Approve has come there').toBe('appr-approve')
+  expect(await lines(page)).toEqual(was.slice(1)); expect(await tally(page)).toEqual([had[0]! + 1, had[1]! - 1])
+  await press(page, p); await expect(page.locator('.appr-line')).toHaveCount(was.length - 2)
+})

@@ -10,7 +10,8 @@
 // - ANOTHER LIST (a period, a squadron, a chip, the page back from behind the grid, the calendar of "Pick dates…" gone): none of its lines has stood, where they lie or not.
 // - ONE BY ONE, QUICKLY (D4891): a line that one line's own Approve or Refuse brought UP waits the shorter time, and the tap that decided is a first tap for no longer:
 //   `QUICK` from when he BEGAN that tap, as he counts it, never less than the slide. A line come down, new to the list or asking something else waits the whole time
-//   even then, and so does all that "Approve all" leaves.
+//   even then; so does a button found elsewhere in its line, the button the keys come to in a line that did not rise, and all that "Approve all" leaves.
+// - A LINE STILL SLIDING IS NOT WHERE IT WILL STAND: any slide begun, or begun afresh, holds its line until it is over.
 // - WHAT THE NOTE HAD COVERED has not stood in sight: a finger reaching for its Undo as it goes lands on a button that was there unseen.
 //
 // A PRESS IS AS OLD AS HIS FINGER. Each guarded thing keeps until when, and how many presses had gone down as it was set: a press counted by then, or begun before the
@@ -106,10 +107,12 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     return m && m !== 'none' && typeof DOMMatrixReadOnly === 'function' ? new DOMMatrixReadOnly(m).m42 : 0
   }
   /** WHERE EACH STANDS NOW, held against where it stood when last looked at. `slide`: a decision or another change of the leave has just been drawn,
-   *  so the lines it moved slide to their places. `wait`: how long what it brought up waits */
-  function look(slide = false, wait = GUARD) {
+   *  so the lines it moved slide to their places. `began`: it is one line's own Approve or Refuse, begun then. Says which lines it
+   *  brought up */
+  function look(slide = false, began: number | null = null): Set<Element> {
+    const risen = new Set<Element>()
     const el = page.current
-    if (!shown || !el || el.hidden) return
+    if (!shown || !el || el.hidden) return risen
     const box = el.querySelector('.appr-scroll'), wx = window.scrollX || 0, wy = window.scrollY || 0
     const { own, page: by } = whose.current, his = own && !by
     whose.current = { own: false, page: null }
@@ -123,27 +126,30 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     for (const it of el.querySelectorAll<HTMLElement>(STANDS)) {
       const r = it.getBoundingClientRect(), boxed = !!box && box.contains(it)
       const sx = wx + (boxed ? box.scrollLeft : 0), sy = wy + (boxed ? box.scrollTop : 0)
-      let ms = GUARD
       const now: Place = { left: r.left, top: r.top - sliding(it), sx, sy, drawn: r.top, what: it.dataset.what ?? '' }, was = places.current.get(it)
       if (!was || was.what !== now.what) protect(it)
       else {
         /* elsewhere on the screen: laid elsewhere by the page; or laid where it was, and carried by a scroll, his own or not */
         const x = now.left - was.left, y = now.top - was.top, rx = sx - was.sx, ry = sy - was.sy, moved = far(x, y), laid = far(x + rx, y + ry)
-        if (y <= -1) ms = wait
-        if (moved && (laid || !his)) protect(it, laid ? guardNow(ms) : by ?? guardNow(ms))
+        if (moved && (laid || !his)) {
+          if (began !== null && y <= -1) { risen.add(it); const seen = performance.now(); protect(it, guardNow(rested(began, seen) - seen)) }
+          else protect(it, laid ? guardNow() : by ?? guardNow())
+        }
         else { now.left = was.left; now.top = was.top; if (his && !laid) { now.left -= rx; now.top -= ry } }
       }
       places.current.set(it, now)
       for (const b of it.querySelectorAll('.appr-ok, .appr-no')) {
         const p = b.getBoundingClientRect(), stood = inside.current.get(b), at = { x: p.left - r.left, y: p.top - r.top }
         if (stood && !far(at.x - stood.x, at.y - stood.y)) continue
-        inside.current.set(b, at); protect(b, guardNow(ms))
+        inside.current.set(b, at); protect(b)
       }
       const dy = was && slide && it.matches(ROW) ? was.drawn - now.top : 0
       if (dy && !reduced && it.animate) {
         animations.current.set(it, it.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: SLIDE, easing: 'ease-out' }))
+        protect(it, guardNow(SLIDE))
       }
     }
+    return risen
   }
   const lookNow = useEffectEvent(() => look())
   const forgetNow = useEffectEvent(() => forget())
@@ -284,7 +290,7 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
     previous.current = { period, shown, filter, picking }
     const slide = slides.current
     slides.current = false
-    const wait = quick.current === null ? GUARD : rested(quick.current, performance.now()) - performance.now()
+    const began = quick.current
     quick.current = null
     const target = focus.current
     focus.current = null
@@ -306,13 +312,14 @@ export function useListMotion(page: RefObject<HTMLElement | null>, shown: boolea
       animations.current.clear()
     }
     if (!el || !shown) return
-    look(slide && !changed, changed ? GUARD : wait)
+    const risen = look(slide && !changed, changed ? null : began)
     if (target && !reset) {
       const buttons = el.querySelectorAll<HTMLElement>(target.column)
       const next = buttons[Math.min(target.index, buttons.length - 1)] ?? el.querySelector<HTMLElement>('[data-testid="appr-all"]')
       if (next) {
-        /* (the keys have just come to it: where it stands or not, it is no older than that) */
-        protect(next, guardNow(buttons[target.index] === next ? wait : GUARD))
+        /* (the keys have just come to it: where it stands or not, it is no older than that; its own line slid up under them, it waits as that line does: D4891) */
+        const row = next.closest(ROW)
+        protect(next, row && risen.has(row) ? guards.current.get(row) : guardNow())
         next.focus({ preventScroll: true })
       }
     }

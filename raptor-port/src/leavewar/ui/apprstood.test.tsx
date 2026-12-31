@@ -16,7 +16,7 @@ import { toast } from '../../ui/toast'
 import { globalRedo, globalUndo } from '../../undo'
 import { _timelineEntries } from '../../undo/timeline'
 import { setPage } from '../../state/view'
-import { clearCells, recordsAt, setCell, setRequestWords } from '../state/store'
+import { absenceDoor, clearCells, recordsAt, setAbsenceDoor, setCell, setRequestWords } from '../state/store'
 import { setLwOnScreen } from '../state/screen'
 import { ApprovalsPage, SlimBar } from './ApprovalsPage'
 import { useListMotion } from './apprmotion'
@@ -683,7 +683,7 @@ describe('one by one: after one line\'s Approve or Refuse the lines that move up
         if (by === 'Enter' || by === 'Space') expect(document.activeElement).toBe(on(what))
         const p = press(top(what), { by, held: 90, n }); expect(lines(), 'tap ' + n).toHaveLength(4 - n); p.next(400)
       }
-      expect(steps()).toBe(had + 4)
+      expect(steps()).toBe(had + 4); expect(states().filter(s => /refused/.test(s)), 'which way').toHaveLength(what === 'refuse' ? 4 : 0); expect(states().filter(s => /pending/.test(s))).toEqual([])
     })
   }
   it.each([[200, 3], [349, 3], [350, 2]])('a second tap begun %i ms after the first leaves %i: a double tap decides one', (ms, left) => {
@@ -704,7 +704,52 @@ describe('one by one: after one line\'s Approve or Refuse the lines that move up
   it('a tap put down at 0.3 s and lifted at 0.5 s decides nothing: judged by when it began', () => {
     open(); go(1000); press(top('approve')).next(300); press(top('approve'), { held: 200 }); expect(lines()).toHaveLength(2)
   })
+  it('a mix, 0.4 s apart: Approve, Refuse, Refuse, Approve, each its own way, and the note\'s Undo takes back the last alone', () => {
+    open({ march: true }); go(1000); work = 40
+    for (const what of ['approve', 'refuse', 'refuse', 'approve'] as const) press(top(what), { held: 90 }).next(400)
+    const way = states().map(s => /refused/.test(s) ? 'refused' : /pending/.test(s) ? 'pending' : 'approved'); expect(way).toEqual(['approved', 'refused', 'refused', 'approved'])
+    go(1000); tap(id('appr-note-undo'), t, 500); expect(lines()).toHaveLength(1); expect(states()[3]).toMatch(/pending/); expect(states()[2]).toMatch(/refused/)
+  })
+  it.each([[349, 'page'], [350, 'bar']])('the dates of a line slid up, tapped at %i ms: the %s', (ms, mode) => {
+    open(); go(1000); press(top('approve')).next(ms); press(() => within(lines()[0]!).getByTestId('appr-dates')); expect(apprMode()).toBe(mode)
+  })
+  it.each(['a finger', 'a mouse', 'Enter', 'Space'] as const)('the page slow to measure the new list, 0.07 s: a run 0.4 s apart by %s loses none, for the wait is one time and is not begun again at each line', by => {
+    open(); go(1000); work = 20; if (by === 'Enter' || by === 'Space') on('approve').focus()
+    const lay = vi.mocked(HTMLElement.prototype.getBoundingClientRect).getMockImplementation()!; let slow = false, seen = 0
+    off(); off = onCommit(() => { go(work); slow = true; seen = 0 })
+    /* (the time goes by between one line and the next: each line's place is asked for, then its two buttons') */
+    vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) { if (slow && this.matches('.appr-ok') && ++seen === 1) { slow = false; go(70) } return lay.call(this) })
+    const p = press(top('approve'), { by, held: 60 }); expect(lines()).toHaveLength(2); p.next(400); press(top('approve'), { by, held: 60, n: 2 }); expect(lines()).toHaveLength(1)
+  })
   /* WHAT STILL WAITS 0.6 s */
+  it('a button that moves INSIDE its line as the line slides up, a PC\'s scroll bar gone: Approve where Refuse stood decides nothing at 0.4 s, and at 0.65 s it does', () => {
+    open(); go(1000); off(); off = onCommit(() => { wide = 17 })
+    press(top('refuse')).next(400); expect(lines()).toHaveLength(2); press(top('approve')); expect(lines()).toHaveLength(2)
+    go(250); press(top('approve')); expect(lines()).toHaveLength(1)
+  })
+  it.each(['Enter', 'Space'] as const)('the second-last decided at the very foot by %s: the last stays where it is and the keys come to it; at 0.4 s nothing, at 0.65 s it is decided', by => {
+    open(); go(1000); send(box(), new Event('wheel', { bubbles: true })); scrolled(60); go(1000); on('approve', 1).focus(); const y = lines()[2]!.getBoundingClientRect().top
+    off(); off = onCommit(() => { box().scrollTop = 0 })
+    press(() => on('approve', 1), { by }).next(400); expect([lines()[1]!.getBoundingClientRect().top, document.activeElement], 'the premise').toEqual([y, on('approve', 1)])
+    press(() => on('approve', 1), { by }); expect(lines()).toHaveLength(2)
+    go(250); press(() => on('approve', 1), { by }); expect(lines()).toHaveLength(1)
+  })
+  it('a blocked Approve pressed again while a line slides starts its slide afresh: that line waits until it is over', () => {
+    const door = absenceDoor()!, animate = HTMLElement.prototype.animate, style = window.getComputedStyle.bind(window)
+    setAbsenceDoor({ ...door, approveWhy: q => q.date === TUE ? 'Held' : null }); let drawn = 0; const slides: number[] = []
+    vi.stubGlobal('DOMMatrixReadOnly', class { m42: number; constructor(m: string) { this.m42 = Number(m) } })
+    try {
+      open(); go(1000); press(top('approve')); expect(lines()).toHaveLength(3); go(1000); const last = lines()[2]!
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((el, p) => (el === last ? { transform: String(drawn) } as CSSStyleDeclaration : style(el, p)))
+      const lay = vi.mocked(HTMLElement.prototype.getBoundingClientRect).getMockImplementation()!
+      vi.mocked(HTMLElement.prototype.getBoundingClientRect).mockImplementation(function (this: HTMLElement) { const r = lay.call(this); return last.contains(this) ? new DOMRect(r.x, r.y + drawn, r.width, r.height) : r })
+      HTMLElement.prototype.animate = function (this: HTMLElement) { if (this === last) slides.push(t); return { playState: 'running', cancel() { drawn = 0 } } as unknown as Animation }
+      const began = t, p = press(() => on('approve', 1), { held: 200, y: 200 }); expect(lines()).toHaveLength(2); p.next(280)
+      drawn = 25; press(top('approve'), { held: 20 }); expect(slides.map(s => s - began), 'the premise: slid afresh at 0.3 s').toEqual([200, 300])
+      p.next(460); drawn = 3; press(() => on('approve', 1), { y: 200 }); expect(lines(), 'still sliding').toHaveLength(2)
+      p.next(560); drawn = 0; press(() => on('approve', 1), { y: 200 }); expect(lines(), 'at rest').toHaveLength(1)
+    } finally { HTMLElement.prototype.animate = animate; vi.unstubAllGlobals(); setAbsenceDoor(door) }
+  })
   it('at the foot of the list the line come DOWN under the finger is one he had passed over: at 0.45 s nothing, at 0.65 s his', () => {
     open(); go(1000); send(box(), new Event('wheel', { bubbles: true })); scrolled(60); go(1000); const last = () => on('approve', lines().length - 1)
     off(); off = onCommit(() => { box().scrollTop = 0 })
