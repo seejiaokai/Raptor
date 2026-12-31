@@ -71,7 +71,9 @@ import { discardStanding } from '../../ui/discard'
 import { outOfDateSaid } from '../../ui/oilday'
 import { holidayOutOfDate } from '../sync'
 import { shortSpan } from './dates'
-import { useKeepBelowStill } from './keepbelow'
+import { useEventFoot } from './eventfoot'
+import { useFootNoteGuard } from './gridguard'
+import { pressNow } from '../../ui/presses'
 import { useVersion } from './useStore'
 import './eventsheet.css'
 
@@ -164,6 +166,18 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     fresh ? null : band ? { from: band.from, to: band.to } : { from: date, to: to ?? date },
   )
   const [view, setView] = useState<'event' | 'types'>(presets ? 'types' : 'event')
+  /* ONE VIEW COME IN THE OTHER'S PLACE at a press: "Done" stands where Save and Delete come, so pressed twice quickly it saved, or deleted, the event
+     (a blind read, 31 Dec 26). What came takes nothing from the second tap (gridguard.ts); to the grid it is one window, so it is told here */
+  useFootNoteGuard(view)
+  /* …and by the keys the press leaves them on nothing, its button gone: they go to the button that leads back. Asked as the view turns, of the last press
+     wherever it was: "‹" by the mouse and its question answered by Enter is the keys' */
+  const byKeys = useRef(false)
+  const turn = (to: 'event' | 'types') => { byKeys.current = !pressNow(); setView(to) }
+  useLayoutEffect(() => {
+    if (!byKeys.current) return
+    byKeys.current = false
+    document.querySelector<HTMLElement>(`[data-testid="${view === 'types' ? 'types-back' : 'event-edit-types'}"]`)?.focus({ preventScroll: true })
+  }, [view])
   const [problem, setProblem] = useState('')
   /* THE PRESETS' WAY BACK — to the event, or, opened from the Events list's "Edit presets", to the list (the code read's
      R3 and its fix read, 29 Oct 26). A name or short form is saved as its box loses focus, and the press that leaves is
@@ -231,7 +245,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     leaving.current = false
     typesErr.current = ''
     if (hold) return
-    if (presets) onClose(); else setView('event')
+    if (presets) onClose(); else turn('event')
   }
 
   // THIS event's own tag (owner, 18 Aug 26 — "I don't want u to save it as a
@@ -338,27 +352,15 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const days = savesHoliday ? eventDays(place()) : null, written = new Set(days)
   const outOfDate = days?.length ? outOfDateSaid(holidayOutOfDate(days[0]!, days[days.length - 1]!).map(x => ({ ...x, days: x.days.filter(iso => written.has(iso)) }))) : ''
 
-  /* SAVE KEEPS ITS PLACE. The window stands on its foot and grows upward until it is as tall as the screen lets it be (an iPhone's browser: about
-     690px with the calendar up); from there whatever comes above Save — the calendar, the published days' line, a preset's words, a refusal, the
-     event's own rows back from the presets — would push it below the foot, out of sight, so the contents are scrolled by just that much, whatever
-     was pressed and in any order (the bid windows' own part: D2031, D4185). His own scroll is never taken back. */
-  const saveRef = useRef<HTMLButtonElement>(null)
-  /* THE LINE'S ROOM: none before it has shown; from then on as tall as it has been, till the window closes, above the calendar or above Save alike
-     (his D4742), so a date that takes the line away never lifts the dates, even with the window swiped to its very top. Set before Save's place is read */
-  const pastRow = useRef<HTMLParagraphElement>(null), pastRoom = useRef(0)
-  useLayoutEffect(() => {
-    if (!pastRow.current) return
-    pastRoom.current = Math.max(pastRoom.current, pastRow.current.offsetHeight)
-    pastRow.current.style.minHeight = `${pastRoom.current}px`
-  })
-  useKeepBelowStill(saveRef, [view, scope, pick, otherKind, outOfDate, problem, range?.from, range?.to].join('|'), true)
-  /* THE PUBLISHED DAYS this holiday puts out of date, a row of its own, whole width: directly above Save, and with the calendar up directly above
-     the calendar (his D4742). The window grows upward, so only what stands above the line moves as it comes or grows; the dates and Save stay
-     under the finger (D2030). */
-  const pastLine = <p className="evoutofdate" data-testid="event-outofdate" ref={pastRow}>{outOfDate}</p>
+  /* SAVE IS HELD AT THE WINDOW'S FOOT, and what is said stands just above it, always (his D4747): why, and what is measured for it, is eventfoot.ts and
+     eventsheet.css `.evfoot`. `tries`: a Save refused again for the same reason shows its reason again, whatever was swiped */
+  const said = useRef<HTMLDivElement>(null)
+  const [tries, setTries] = useState(0)
+  useEventFoot(said, `${outOfDate}|${problem}|${tries}`, !!problem, view === 'event')
 
   const apply = () => {
     setProblem('')
+    setTries(n => n + 1)
     if (pick === null) return setProblem('Pick a preset, or type a name.')
     if (pick === 'other' && !text.trim()) return setProblem('Type a name for it.')
     /* rule B, kept at the save as well as on screen: "Note" is never paired with a preset's name */
@@ -419,9 +421,9 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
               window's own close, typesBack. Opened from an event it goes back to the event, the event's draft kept: it asks
               only for the add row's own count, the card at "‹". "Done" stays quiet (a Cancel, D3413 140 A) */}
           {presets
-            ? <SheetX testid="types-back" label="Back" glyph="‹" />
+            ? <SheetX key="back" testid="types-back" label="Back" glyph="‹" />
             : (
-              <button className="x" data-testid="types-back" aria-label="Back"
+              <button key="back" className="x" data-testid="types-back" aria-label="Back"
                 onClick={e => askTypesBack(e.currentTarget)}>
                 ‹
               </button>
@@ -510,13 +512,16 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     <Sheet testid="event-sheet" label="Edit event" onClose={onClose} count={count}>
       <div className="bidsheet-hd">
         <span className="who">{fresh ? 'NEW EVENT' : `EVENT ${line + 1}`}</span>
-        <span className="dt">{scope === 'range' && range ? shortSpan(range.from, range.to) : fresh ? '' : shortSpan(date, date)}</span>
-        <button className="evtypes-open" data-testid="event-edit-types" onClick={() => setView('types')}>
+        <span className={scope === 'range' ? 'dt evdt' : 'dt'}><span>{scope === 'range' && range ? shortSpan(range.from, range.to) : fresh ? '' : shortSpan(date, date)}</span></span>
+        {/* (a key of its own: with the presets' "‹" one button to the page, a double tap's second half was let through to "‹") */}
+        <button key="edit" className="evtypes-open" data-testid="event-edit-types" onClick={() => turn('types')}>
           Edit presets
         </button>
         <SheetX testid="event-cancel" label="Cancel" />
       </div>
 
+      {/* all that slides behind the foot, and the foot itself, its last part */}
+      <div className={`evform${scope === 'range' ? ' cal' : ''}`}>
       {/* PRESETS — the squadron's ready-made events, the picked one lit; then "Other…". */}
       <div className="evlab" id="ev-presets-lab">Presets</div>
       <div className="bidsheet-row evquick" data-testid="event-quickpicks" role="group" aria-labelledby="ev-presets-lab">
@@ -649,7 +654,6 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
               Repeat each day
             </button>
           </div>
-          {pastLine}
           <div className="bidsheet-row">
             <RangePicker
               testid="event"
@@ -663,16 +667,20 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
         </>
       )}
 
-      {scope !== 'range' && pastLine}
-
+      {/* the space kept above the foot, so the last dates can be swiped out from under what is said */}
+      <div className="evgap" />
+      <div className="evfoot">
+      {/* WHAT THE WINDOW SAYS: the published days this holiday puts out of date, then why Save did not save. Nothing said, nothing drawn */}
+      <div className="evsaid" ref={said}>
+        {outOfDate && <p className="evoutofdate" data-testid="event-outofdate">{outOfDate}</p>}
+        {problem && <span className="note warn" data-testid="event-problem">{problem}</span>}
+      </div>
       {/* Save + Delete sit at the RIGHT of the footer, Save in the app's cyan
           (owner, 31 Aug 26 — "move the save and delete buttons to the right …
           Save … make it blue cyan like how it is usually"). Save is `dchip save`,
           not the green `approve` the scope toggles use, so it reads as the one
-          commit button. A problem note keeps its place on the LEFT (margin-right
-          :auto) so the error never shoves the buttons around. */}
+          commit button. */}
       <div className="bidsheet-row evactions">
-        {problem && <span className="note warn" data-testid="event-problem">{problem}</span>}
         {/* MOVE an existing event (owner, 31 Aug 26 — "drag an existing event to
             move it, like LL"). Shown only for a placed event/band; it hands the
             event's own span to the matrix, which runs the same drag-to-a-day move
@@ -690,7 +698,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
             Move…
           </button>
         )}
-        <button ref={saveRef} className="dchip save" data-testid="event-apply" onClick={apply}>
+        <button className="dchip save" data-testid="event-apply" onClick={apply}>
           Save
         </button>
         {!fresh && (band || (day && day.events[line])) && (
@@ -698,6 +706,8 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
             Delete
           </button>
         )}
+      </div>
+      </div>
       </div>
     </Sheet>
   )
