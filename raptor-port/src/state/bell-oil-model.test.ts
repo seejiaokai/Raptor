@@ -130,6 +130,11 @@ function judge(by: string, was: Side, now: Side, keeps: readonly string[], quiet
   /* the answers to tell (D4762): given for a day it did not ask about just before, or saying another thing now; of one whose people are all new, each is a first */
   const news = gave.filter(d => asked(a).includes(d) && (nobody || !asked(b).includes(d) || was.book[d] !== now.book[d]))
   const vals = asked(a).map(d => now.book[d]), whole = vals.every(v => v === true) ? 'Yes' : vals.every(v => v === false) ? 'No' : ''
+  /* "answered" or "changed to" (D4762), of the days alone: changed where a day it asked about, answered before, says another thing now; or
+     where every day it asked about was answered, it asks about none of them any more, and what it says as a whole is another thing */
+  const sayAll = (ds: readonly string[], k: Side): string => { const v = ds.map(d => (d in k.book ? k.book[d] : null)); return v.every(x => x === true) ? 'Yes' : v.every(x => x === false) ? 'No' : v.join() }
+  const oldDays = asked(b), changed = !nobody && (news.some(d => oldDays.includes(d) && d in was.book)
+    || (oldDays.length > 0 && oldDays.every(d => d in was.book) && !asked(a).some(d => oldDays.includes(d)) && sayAll(oldDays, was) !== sayAll(asked(a), now)))
   /* one answer, the same on every line that tells it, whatever ending each reader's own copy bears (D4863) */
   if (new Set(NOTICES.flatMap(n => n.what).flatMap(x => (x.k === 'oil' ? [`${x.v} ${x.first}`] : []))).size > 1) bad.push('two readers of one save hold two answers')
   const yesEnded = !news.length && !silent(a) && asked(b).some(d => was.book[d]) && asked(a).every(d => now.book[d] === false)
@@ -153,7 +158,8 @@ function judge(by: string, was: Side, now: Side, keeps: readonly string[], quiet
     const comes = (w: string): boolean => !earns(was.credit, w) && earns(now.credit, w)
     const ended = readers.some(w => earns(was.credit, w) && !earns(now.credit, w)), back = readers.some(comes)
     if (answer !== news.length > 0) say(answer ? 'an answer told, and none was given' : `an answer given for ${news.join()} is not told`)
-    else if (answer) { HELD.answers++; const v = /OIL answer(?:ed: | changed to )(Yes|No)/.exec(line)?.[1] ?? ''; if (v !== whole) say(`the answer is ${whole || 'neither'}`) }
+    else if (answer) { HELD.answers++; const v = /OIL answer(?:ed: | changed to )(Yes|No)/.exec(line)?.[1] ?? ''; if (v !== whole) say(`the answer is ${whole || 'neither'}`)
+      if (/OIL answer changed/.test(line) !== changed) say(changed ? 'a changed answer told as a first' : 'a first answer told as a changed one') }
     if (/earns? (?:no OIL|OIL for others, not you), OIL answer(ed: | changed to )Yes|earns OIL again(?: for others, not you)?, OIL answer(ed: | changed to )No/.test(line)) say('the answer has the last word against his own')
     if (info !== (lifted && a.info && earns(now.unmarked, own) ? 1 : 0)) say('"but info only", and the mark alone does not stop it; or it does, and that is not said')
     /* it ends: said, but for what is named; a Yes that ends, to each whom it earns nothing now, everybody replaced or not (D4769) */

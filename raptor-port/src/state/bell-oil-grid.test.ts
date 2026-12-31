@@ -31,7 +31,7 @@ interface Mix {
 const ON_OFF = [[0, 0], [1, 0], [0, 1], [1, 1]] as const
 /** its row: on the programme (g), rejected (r), filed under Unavailable (u) */
 const ROWS = [['g', 'g'], ['r', 'g'], ['g', 'r'], ['r', 'r'], ['r', 'u'], ['g', 'u']] as const
-const ANSWERS: readonly Told[] = [null, { k: 'oil', v: 'n' }, { k: 'oil', v: 'y', first: true }, { k: 'oil', v: 'mix', first: true }]
+const ANSWERS: readonly Told[] = [null, { k: 'oil', v: 'n' }, { k: 'oil', v: 'y', first: true }, { k: 'oil', v: 'y' }, { k: 'oil', v: 'mix', first: true }]
 /** every mix for this kind, a Duty before: what cannot be together is left out (nobody is asked, or answers, while it is silent) */
 function each(kind: Kind, fn: (m: Mix) => void): void {
   const people = [HEX, OUTLAW, RANGER].map(p => ({ p })), asks = kind !== 'Personal'
