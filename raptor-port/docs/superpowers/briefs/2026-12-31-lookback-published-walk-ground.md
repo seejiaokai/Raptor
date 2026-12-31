@@ -1,24 +1,24 @@
 # [ASTRA-LOOK-BACK-FAULTS]: walker four on the Ground Programme, and the walk's size (31 Dec 26, chat 680)
 
-Written by a fresh Astra (his D4690) from the two designers' lists of 31 Dec 26, blind to each other; checked by the host against D4880. **Not walked, not cleared.** It takes the place of three parts of
+Revised 31 Dec 26 for D4882, D4883 and D4884. **Cases written, not walked or cleared.** This page replaces three parts of
 `2026-12-29-lookback-published-walk-host.md`: §1 (the size), §3b (walker four) and case 3-11. All else on that page stands, with "Corrections elsewhere" below.
-**The host's changes:** in 4-3 the last RECORD has its answer, by the rule (so §E 1 below is no question for him). The sign's block is in, by his answer to Question 2 (D4881); the ring of a meeting that leaves the Common Programme waits for his answer to Question 3.
-**Before a walker starts:** the cases held once more against the design as it is built, the starting routes driven once by the host, each walker's order cleared by `plan-gate.mjs`, the firm size told to him.
+Use the names plan of 28 Dec, §12, 8 (iv), with today's rulings. Give W4 the three unaided tasks in §C first. Each walker starts the numbered work with their date case, using 4-17's common instructions. The division of work and minutes are in §C.
+**Before starting**, the host proves the starting routes on the frozen build, checks the saved forks and clears each complete order through `plan-gate.mjs`.
 
-## A. §3b. Walker four — Where a Ground Programme line stands, and whose change it is
+## A. §3b. Walker four's cases — Where a Ground Programme line stands, and whose change it is
 
-**TO BE PUT RIGHT BEFORE IT IS WALKED (31 Dec 26): D4882 has replaced D4880.** An input that comes back (accepted again, from another day, Unavailable or ALL AVAIL) goes to its time, on every plan, with the ring; no line off the list keeps a place. Every expected order below that rests on "its own place" is to be worked out again; the rest of D4880 stands in D4882.
+**D4882.** Follow the day the line actually stands on. A change of dates that still covers it leaves it standing. Cut that day off and the line goes to the new first day, at its time. Test both with the week open and from a different week.
 
-**D4880 replaces D4806 and D4840.** Sixteen cases, and three marked SIGN (D4881).
+**D4883 and D4884.** SIGN tests the Board's own **Auto sort?**. RING tests Accept on Edit Schedule. Check these on both widths.
 
 ### Before starting
 
-- **S** = Saber (142's master admin). **H** = Hunter (142's second admin). **R** = Ranger (142's member).
+- **S** = Saber (master admin, working on 142). **H** = Hunter (142's second admin). **R** = Ranger (142's member). **K** = Kestrel (149's admin). Use one squadron's own people throughout each filing.
 - **PC** = 1536 × 864, mouse and keys. **Phone** = 402 × 874, by finger. Sideways = 874 × 402.
 - Use one saved world at a time. Start the clock on Wednesday 15 July 2026 at 08:00, Singapore time. Leave it running. Use Thursday 23 and Friday 24 July. Check the dates on screen.
 - The host prepares each starting day once. Keep a saved copy at each fork. Reopen that copy for the other ending. Make the typed lines, filings, plans, drags, signatures and issues by the app's controls. Do not use old demo rows to establish which came first.
-- Give the people no other commitments that change these counts. Keep the other lists in time order unless a case says otherwise. Answer any outstanding OIL question before signing.
-- **Board** = Edit Schedule → press the date. **Week** = Done, the blue tick on a phone. Change people by Done → Logout → sign in. Finish Undo and Redo before Logout.
+- Give the people no other commitments that change these counts. Keep the other lists in time order unless a case says otherwise. Answer any outstanding OIL question before signing. Keep the switch allowing members to file commitments for another person on for 4-11 and 4-16.
+- **Board** = Edit Schedule → press the date. **Week** = Done, the blue tick on a phone. Change people by Done → Logout → sign in. Finish Undo and Redo before Logout. One browser, one tab. R changes his own inputs, checks his filing and the issued face. Where R cannot read the working list, keep a separate run to each stopping point, then sign in as H to read it. Never try to use R's Undo as H.
 - **File** = Inputs → List → + Input → Person → Type → Title → first date → last date → Duration → Add. For one day press its date twice. **Change** = press the input, change the named boxes, Save. Choose **All dates** if needed.
 - **Accept** = open Personal Inputs and press **→ Ground** on the rejected input, or **Accept** where shown. **Reject** = press **Reject** there. The ✕ at the end of an input's Ground row takes the row off. **Delete** in its window deletes the filing.
 - **Pick** = press the current plan's name, then the wanted plan. **Copy** = Live working copy, or the current plan's name → **+ Alt Plan**. **Look** = choose the saved plan on View-only Sched without making it live. Use **Switch to this plan** where offered.
@@ -32,20 +32,21 @@ The following expectations apply to every row below.
 
 | Check | EXPECTED |
 |---|---|
-| Order, D4880 | Read the actual rows from top to bottom. The Board and Week agree. A time, cleared time, remark or change of people moves no standing Ground row. A drag moves that row alone. |
-| Arrival, D4880 | A new input takes its place among the times showing when it arrives. It stays there. A returning input takes the place it would have had if it had stayed, including intervening drags. A sort that actually moved Ground rows while it was away sends it to its current time instead. |
-| Sorting, D4880 | Earliest first. At one start, typed lines in creation order, then inputs in filing order. No start last, in the same order. A dragged line has no exemption. |
-| Ring, D4880 | **Ring X** means the blue just-added ring on X, on the person's own Board, fading after about six seconds. With no ring named, expect no fresh ring. A landing flash is separate. Check immediately, then settled. Week pages carry no ring. |
+| Order, D4882 | Read the actual rows from top to bottom. The Board and Week agree. A new Start or End anywhere, cleared time, remark or change of people moves no standing Ground row. A drag moves that row alone. A new typed row stays at the foot until moved by hand or sorted. |
+| Arrival, D4882 | File, Accept, move here, return from Unavailable or replace ALL AVAIL with names. On each plan insert by the rule below among the rows showing there now. Count later rows above the gap and earlier rows below it, including the tie rule. Take the fewest wrong, the lowest gap if tied. Ignore departed lines. Keep every other pair in place. |
+| Sorting, D4882 | Earliest first. At one start, typed lines in creation order, then inputs in filing order. No start last, in the same order. A dragged line has no exemption. |
+| Ring, D4882, D4884 | **Ring X** means the actor's cyan box on the Board around X, including an issued input coming back. Check immediately and after about six seconds. ALL or ALL AVAIL rings on Common. A second arrival starts its own full six seconds. On the Week only Accept **there** rings. No fresh ring from a time, drag, sort, Undo, Redo, pick, look, load or template. None on View-only Sched or an issued copy. A picked plan never lights a line afresh. Keep the drag flash and amendment marks separate. |
 | Count, D4165, D4166, D4167 | **1**, **2**, etc. mean that many pending. Open **N pending → To go out**. Check every line, name and time. An addition or removal counts once. Only retained rows can make a further Order difference. All times on one retained item count together. |
-| Names, D4780, D4781 | **Order S, H** means one Order line naming both, newest last, with the newest surviving move's time. Whoever only takes a meeting off or puts it back contributes no turn. A pre-existing difference on a picked plan names whoever brought it in. A later change keeps its maker. A copy contributes no name. |
+| Order changed, D4882 | Compare each retained pair with issue. If reversed, excuse it only if the sort rule puts it in issued order at the issued starts **and** in today's order at today's starts. Count the remaining turns once per list. A time alone never turns a pair. |
+| Names, D4780, D4781 | **Order S, H** means one line, both surviving makers, newest last, at the newest surviving turn's time. Removing turns nothing. A return can turn a pair. Name whoever put it back for that pair, even on a parked plan. Keep the other pairs' makers. A picker owns only differences already belonging to that plan at issue. A copy inherits the names. Check History against each name and time. |
 | History, D4078, D4135 | Open **History → All changes**, by **Item** and **Who**. One genuine drag writes one order line. A moving section sort writes **Ground · Auto sorted**. A moving day sort writes **Every section on Fri sorted**. A sort that moves nothing says **Already in order** and writes nothing. Check the latter as the promised behaviour of this build. |
-| Restoration, D98, D103, D178 | **0** means no waiting line, count or amendment. Restoring signed working content restores its four names. Publishing uses the working names. The issued face keeps its issued rows, times and signatures until the next issue. |
+| Restoration, D98, D103, D178 | **0** means no waiting line, count or amendment. Restoring signed working content restores its four names. Publishing uses the working names. Undo restores the whole previous list on each plan, including a dragged place. Redo restores the whole result. Neither inserts afresh. The issued face keeps its issued rows, times and signatures until the next issue. |
 | Plans, D4781, D4783, D4785 | One input on every plan or none. Each plan keeps its own typed lines and order. A look writes nothing. Picks and loads give no ring. A draft has History and no pending count. |
 | Marks, D2619 | A changed time waits with a dotted underline. On the newest issued amendment it has a solid underline. Returning the value clears its waiting mark. |
 
-Read an unchanged count even when the order changes. Check for an extra line as carefully as a missing one. A mere opening, look or confirmation question leaves the working day unchanged.
+Read an unchanged count even when the order changes. Check for an extra line as carefully as a missing one. A mere opening, look or confirmation question leaves the working day unchanged. Apply the ring rules even in rows that only give the order and count. A Board + Item also rings when added. For an arrival from Inputs go straight to the destination Board inside six seconds. Repeat from the saved start for the lists if necessary. A member cannot see his Board ring. A later sign-in never inherits it.
 
-After each case, finish the Undo sequence, leave and return, reload, then sign out and back in. Compare the saved day, plan, filings, times, marks, names and both lists with the last picture. Include a departure to another week and back in 4-9.
+After each case, finish the Undo sequence, leave and return, reload, then sign out and back in. Compare the saved day, plan, filings, times, marks, names and both lists with the last picture. Include a departure to another week and back in 4-9. When actions must fit inside a ring, take a continuous picture sequence first. Use a separate run stopped at each press for the lists and History.
 
 On the phone take a picture within 100 ms of lifting the finger and another once settled. Inspect the pictures. Three genuine failed attempts at a gesture → picture the obstruction, mark **NOT DONE**, carry on with independent cases.
 
@@ -63,51 +64,53 @@ All unspecified typed rows end half an hour after their start. REVIEW belongs to
 | **Top** | REVIEW meeting 09:00, EARLY typed 08:00, BRIEF typed 10:00 |
 | **Ties** | STORES typed 09:00, REVIEW meeting 09:00, LUNCH meeting 09:00 |
 
-Make Early first. Copy it before dragging REVIEW onto EARLY to make Top. Keep both draft and issued starting copies. Make Stores before adding a fourth row. Make Ties from a copy with STORES and REVIEW, filing LUNCH second. A case starts issued on A unless stated otherwise.
+Make Early first. Save a separate starting copy before dragging REVIEW onto EARLY to make Top. Keep both draft and issued starting copies. Make Stores before adding a fourth row. Make Ties from a copy with STORES and REVIEW, filing LUNCH second. A case starts issued on A unless stated otherwise.
 
 ### 4-1. A line comes back after another crossed its place
 
-**PC · H → S → H · Bus, issued.** For the first two runs give STORES 09:00 before issue. D4880, D4780, D4781, D98, D175.
+**PC · H → S → H · Bus, issued.** For both runs give STORES 09:00–09:30 before issue. D4882, D4780, D4781, D98, D175.
 
 | Press | EXPECTED |
 |---|---|
 | H rejects REVIEW. | STORES, BRIEF, BUS. **1** removal H. |
 | S drags BUS onto STORES. | BUS, STORES, BRIEF. **2** removal H and Order S. |
-| H accepts REVIEW. | **BUS, STORES, REVIEW, BRIEF. 1 Order S. Ring REVIEW.** |
+| H accepts REVIEW. | **BUS, STORES, REVIEW, BRIEF. 1 Order S, H. Ring REVIEW.** H’s acceptance time. |
 | H drags BUS onto BRIEF. | STORES, REVIEW, BRIEF, BUS. **0**. |
 
-Reopen the issued start. H changes REVIEW's date to Thursday and saves. Thursday has KIT 08:00 and VAN 12:00, issued.
+Reopen the issued start. H opens REVIEW to change its date. Thursday has KIT 08:00 and VAN 12:00, issued.
 
 | Press | EXPECTED |
 |---|---|
 | H saves Thursday. | Friday STORES, BRIEF, BUS. **1** H. Thursday KIT, REVIEW, VAN. **1** H. Ring REVIEW on Thursday. |
 | S drags Friday's BUS onto STORES. | Friday BUS, STORES, BRIEF. **2** H and Order S. Thursday KIT, REVIEW, VAN. **1** H. |
-| H changes REVIEW back to Friday and saves. | Thursday KIT, VAN. **0**. Friday BUS, STORES, REVIEW, BRIEF. **1 Order S**. Ring REVIEW on Friday. |
+| H changes REVIEW back to Friday and saves. | Thursday KIT, VAN. **0**. Friday BUS, STORES, REVIEW, BRIEF. **1 Order S, H** at H’s return. Ring REVIEW on Friday. |
 | H drags BUS onto BRIEF. | Friday STORES, REVIEW, BRIEF, BUS. **0**. Thursday KIT, VAN. **0**. |
 
-**Picture:** the return between STORES and BRIEF, the sole Order name and time, then both restored days. REVIEW at the top fails.
+From the top the four gaps cost 1, 2, 1, 2. Top puts REVIEW ahead of STORES at the same start. The lower winning gap puts it behind BUS. S turned BUS against STORES and BRIEF. H put REVIEW behind BUS.
+
+**Picture:** both returns between STORES and BRIEF, both names on one Order line and both restored days.
 
 ### 4-2. The cross and Reject must agree
 
-**PC · H → S → H · Early, issued.** D945, D947, D4880, D4780, D98.
+**PC · H → S → H · Early, issued.** D945, D947, D4882, D4780, D98.
 
 | Press | EXPECTED |
 |---|---|
 | H presses ✕ on REVIEW's Ground row. | EARLY, BRIEF. **1** removal H. The note says it is back under Personal Inputs. |
 | H opens Personal Inputs. | EARLY, BRIEF. **1** H. REVIEW is still filed and offers acceptance. |
 | S drags BRIEF onto EARLY. | BRIEF, EARLY. **2** removal H and Order S. |
-| H accepts REVIEW. | **BRIEF, EARLY, REVIEW. 1 Order S. Ring REVIEW.** |
+| H accepts REVIEW. | **BRIEF, EARLY, REVIEW. 1 Order S, H. Ring REVIEW.** |
 | After the ring fades H rejects REVIEW. | BRIEF, EARLY. **2** removal H and Order S. |
-| H accepts REVIEW again. | BRIEF, EARLY, REVIEW. **1 Order S**. Ring REVIEW. |
+| H accepts REVIEW again. | BRIEF, EARLY, REVIEW. **1 Order S, H**. Ring REVIEW. |
 | H presses Auto sort. | EARLY, REVIEW, BRIEF. **0**. |
 
-The full list before the drag was EARLY, REVIEW, BRIEF. Moving BRIEF immediately above EARLY leaves REVIEW below EARLY.
+Above BRIEF puts REVIEW ahead of EARLY. Below EARLY puts it behind BRIEF. One wrong each, so take the lower gap. S turned BRIEF against EARLY. H put REVIEW behind BRIEF.
 
-**Picture:** ✕'s note, the filing still present, both returns, S's original order time and the clean sort.
+**Picture:** ✕'s note, the filing still present, both returns, both names at each fresh acceptance time and the clean sort.
 
 ### 4-3. File into a gap opened by somebody else's change
 
-**PC · R → S · Early, BRIEF at 12:00, issued.** D4880, D174, D178, D4780, D4165.
+**PC · R → S · Early, BRIEF at 12:00, issued.** D4882, D174, D178, D4780, D4165.
 
 | Press | EXPECTED |
 |---|---|
@@ -116,7 +119,7 @@ The full list before the drag was EARLY, REVIEW, BRIEF. Moving BRIEF immediately
 | S opens Friday's Board. | EARLY, DRILL, REVIEW, BRIEF. **2** R. No ring for S. |
 | S rejects DRILL. | EARLY, REVIEW, BRIEF. **1** time R. |
 | S presses Board **+ Inputs**, files SAFETY for a different person at 10:00–10:30, Add. | **EARLY, SAFETY, REVIEW, BRIEF. 2** time R, SAFETY S. Ring SAFETY. |
-| S accepts DRILL. | EARLY, both 10:00 meetings, REVIEW, BRIEF. **3** time R, SAFETY S, acceptance S. Ring DRILL. **DRILL before SAFETY** (the host, 31 Dec: a line that is off keeps its place among the others, so SAFETY, filed after it at the same time, stands under it; D4880). |
+| S accepts DRILL. | EARLY, DRILL, SAFETY, REVIEW, BRIEF. **3** time R, SAFETY S, DRILL S. Ring DRILL. Filing order breaks the tie even before sorting. |
 | S presses Auto sort. | EARLY, DRILL, SAFETY, REVIEW, BRIEF. **3**, no Order. |
 | S types REVIEW back to 09:00–10:00. | EARLY, DRILL, SAFETY, REVIEW, BRIEF. **2** additions only. No line follows REVIEW to a new place. |
 
@@ -124,9 +127,9 @@ Also use the saved start with S making the 11:00 change and filing DRILL through
 
 **Picture:** both first arrivals against the visible 11:00, the two meetings immediately after Accept, then their filing order after Auto sort. An arrival below REVIEW fails.
 
-### 4-4. A time explains somebody else's drag — to show the owner
+### 4-4. A time explains somebody else's drag
 
-**PC · S → R → H · Stores, issued.** D4880, D4165, D4780, D98.
+**PC · S → R → H · Stores, issued.** D4882, D4165, D4780, D98.
 
 | Press | EXPECTED |
 |---|---|
@@ -151,7 +154,7 @@ Reverse which line was carried.
 
 ### 4-5. Two people turn different pairs
 
-**Phone · S → H → S · issued.** STORES, KIT, RADIO, BUS, all typed at 09:00 in that order. D4780, D4785, D4165, D98, D4880.
+**Phone · S → H → S · issued.** STORES, KIT, RADIO, BUS, all typed at 09:00 in that order. D4780, D4785, D4165, D98, D4882.
 
 | Press | EXPECTED |
 |---|---|
@@ -170,7 +173,7 @@ Reverse which line was carried.
 
 ### 4-6. A member changes the time on two unlike plans
 
-**PC · H → R → S → R → H · Stores, A and B alike, A issued.** D4880, D4785, D4780, D98, D178.
+**PC · H → R → S → R → H · Stores, A and B alike, A issued.** D4882, D4785, D4780, D98, D178.
 
 | Press | EXPECTED |
 |---|---|
@@ -190,21 +193,21 @@ Reverse which line was carried.
 
 ### 4-7. What a sort did while a meeting was off
 
-**Phone · H → S → H · Top, issued.** Common Programme has PARADE 12:00 above BUS 07:00. Every other list is tidy. D4880, D4167, D4780, D98.
+**Phone · H → S → H · Top, issued.** Common Programme has PARADE 12:00 above BUS 07:00. Every other list is tidy. D4882, D4167, D4780, D98.
 
 | Press | EXPECTED |
 |---|---|
 | H rejects REVIEW. | Ground EARLY, BRIEF. Common PARADE, BUS. **1** removal H. |
 | S presses ⋯ → Sort all → Sort all. | Ground EARLY, BRIEF. Common BUS, PARADE. **2** removal H and Common Order S. |
-| H accepts REVIEW. | Ground **REVIEW, EARLY, BRIEF**. Common BUS, PARADE. **1** Common Order S. Ring REVIEW. |
+| H accepts REVIEW. | Ground **EARLY, REVIEW, BRIEF**. Common BUS, PARADE. **2** Common Order S and Ground Order H at Accept. Ring REVIEW. |
 | H rejects REVIEW. | Ground EARLY, BRIEF. **2** removal H and Common Order S. |
 | H drags BRIEF onto EARLY. | Ground BRIEF, EARLY. **3** removal H, Ground Order H, Common Order S. |
 | H presses Ground Auto sort. | Ground EARLY, BRIEF. **2** removal H and Common Order S. |
 | H accepts REVIEW. | Ground **EARLY, REVIEW, BRIEF**. **2** Common Order S and Ground Order H. Ring REVIEW. |
 
-Reopen the start. H rejects REVIEW. S presses Ground Auto sort without a preceding drag. Expect EARLY, BRIEF, **1** removal H, Already in order. H accepts REVIEW. Expect REVIEW, EARLY, BRIEF, **0**, ring REVIEW.
+Reopen the start. H rejects REVIEW. S presses Ground Auto sort without a preceding drag. Expect EARLY, BRIEF, **1** removal H, Already in order. H accepts REVIEW. Expect EARLY, REVIEW, BRIEF, **1 Ground Order H**, ring REVIEW. Common stays PARADE, BUS. Drag REVIEW onto EARLY for **0**.
 
-**PC · S · draft Top copied to B.** Both plans start REVIEW, EARLY, BRIEF. D4781, D4785, D4880.
+**PC · S · draft Top copied to B.** Both plans start REVIEW, EARLY, BRIEF. D4781, D4785, D4882.
 
 | Press | EXPECTED |
 |---|---|
@@ -212,72 +215,80 @@ Reopen the start. H rejects REVIEW. S presses Ground Auto sort without a precedi
 | Drag BRIEF onto EARLY on B. | BRIEF, EARLY. Draft. |
 | Auto sort. | EARLY, BRIEF. Draft. |
 | Accept REVIEW. | B EARLY, REVIEW, BRIEF. Draft. Ring REVIEW. |
-| Pick A. | REVIEW, EARLY, BRIEF. Draft. |
+| Pick A. | EARLY, REVIEW, BRIEF. Draft. No new ring. |
 | Pick B. Reload. | After each, EARLY, REVIEW, BRIEF. Draft. |
 
-Repeat the moving sort on B with **Sort all** in place of Auto sort. Expect EARLY, BRIEF after sorting, EARLY, REVIEW, BRIEF on acceptance, REVIEW, EARLY, BRIEF on A.
+Repeat the moving sort on B with **Sort all** in place of Auto sort. Expect EARLY, BRIEF after sorting, EARLY, REVIEW, BRIEF on acceptance, EARLY, REVIEW, BRIEF on A.
 
-**Picture:** Common alone moving, both Order lines, the no-motion sort and the different saved Ground orders after one plan was sorted.
+From the same point just **before** sorting B, accept instead. B BRIEF, EARLY, REVIEW (the lower tied gap), ring REVIEW. Look at A, then pick it. A EARLY, REVIEW, BRIEF both times. Undo the pick, B BRIEF, EARLY, REVIEW. Undo Accept, B BRIEF, EARLY and A EARLY, BRIEF. Redo twice, first B with REVIEW last, then A with REVIEW in the middle. Draft throughout, no new ring on a look, pick or reversal.
+
+**Picture:** Common alone moving, both Order lines, the no-motion sort and both saved Ground orders after one plan was sorted.
 
 ### 4-8. Back through a different door
 
-**Phone · H → R → S · draft.** A REVIEW, EARLY, BRIEF. B EARLY, REVIEW, BRIEF. A live. D1399, D4781, D4783, D4785, D4880.
+**Phone · H → R → S · draft.** A REVIEW, EARLY, BRIEF. B EARLY, REVIEW, BRIEF. A live. D1399, D4781, D4783, D4785, D4882.
 
 | Press | EXPECTED |
 |---|---|
 | H rejects REVIEW. | A EARLY, BRIEF. Draft. |
 | R opens REVIEW on Inputs, changes Type to Event, keeps title and hours, Save. | A EARLY, BRIEF. Draft. The filing says Event and stays rejected. |
 | S looks at B. | B EARLY, BRIEF. A still live. Draft. |
-| S opens the rejected input under Personal Inputs, changes Type to Meeting, Save. | A REVIEW, EARLY, BRIEF. Draft. Ring REVIEW. |
+| S opens the rejected input under Personal Inputs, changes Type to Meeting, Save. | A EARLY, REVIEW, BRIEF. Draft. Ring REVIEW. |
 | S picks B. | EARLY, REVIEW, BRIEF. Draft. |
-| S picks A. | REVIEW, EARLY, BRIEF. Draft. |
+| S picks A. | EARLY, REVIEW, BRIEF. Draft. |
 
-**PC · S · issued Top.** D98, D4880, D4783.
+**PC · S · issued Top.** D98, D4882, D4783.
 
 | Press | EXPECTED |
 |---|---|
 | Open REVIEW's filing → Delete → Delete. | EARLY, BRIEF. **1** removal S. No REVIEW filing. |
-| Board Undo. | REVIEW, EARLY, BRIEF. **0**. Filing and hours restored. **RECORD** the ring on Undo. |
+| Board Undo. | REVIEW, EARLY, BRIEF. **0**. Filing and hours restored. No ring. |
 | Redo. | EARLY, BRIEF. **1** removal S. |
 | Undo. | REVIEW, EARLY, BRIEF. **0**. |
-| Change the active meeting to LL. Save, answer **No document** if asked. | EARLY, BRIEF. REVIEW off Ground. The absence appears under Unavailable. Check the changed input and its waiting line, S. No Ground Order. |
-| Change it back to Meeting, restore REVIEW and 09:00–10:00, Save. | REVIEW, EARLY, BRIEF. **0**. Ring REVIEW. The LL is gone. |
+| Change the active meeting to LL. Save, answer **No document** if asked. | EARLY, BRIEF. REVIEW off Ground. The absence appears under Unavailable. **1** changed filing S. No Ground Order. |
+| Change it back to Meeting, restore REVIEW and 09:00–10:00, Save. | EARLY, REVIEW, BRIEF. **1 Order S**. Ring REVIEW. The LL is gone. |
+| Undo. Redo. | EARLY, BRIEF and LL, **1** S. Then EARLY, REVIEW, BRIEF, **1 Order S**. No fresh ring. |
 
-Use an issued copy with **Other** titled REVIEW, originally filed to Ground and dragged first. D2954, D4783, D4880.
+Use an issued copy with **Other** titled REVIEW, originally filed to Ground and dragged first. D2954, D4783, D4882.
 
 | Press | EXPECTED |
 |---|---|
 | Reject. | EARLY, BRIEF. **1** removal S. |
-| Personal Inputs → → Unavail. | EARLY, BRIEF. REVIEW under Unavailable only. **RECORD** the count and wording. No Ground Order. |
+| Personal Inputs → → Unavail. | EARLY, BRIEF. REVIEW under Unavailable only. **1** changed placement S. No programme ring. No Ground Order. |
 | Reject on its Unavailable row. | EARLY, BRIEF. **1** removal S. No Unavailable row. |
-| Personal Inputs → → Ground. | REVIEW, EARLY, BRIEF. **0**. Ring REVIEW. |
+| Personal Inputs → → Ground. | EARLY, REVIEW, BRIEF. **1 Order S**. Ring REVIEW. |
+| Drag REVIEW onto EARLY. | REVIEW, EARLY, BRIEF. **0**. |
+| Open the Other's filing, change **Goes to** to Unavailable, Save. Change it back to Ground, Save. | EARLY, BRIEF, **1** placement S. Then EARLY, REVIEW, BRIEF, **1 Order S**. Ring REVIEW on Ground. |
 
-**Picture:** the member's changed kind still rejected, the scheduler's Save restoring it, both plans, the restored filing after Undo, and each return to first place.
+**Picture:** the member's changed kind still rejected, the scheduler's Save restoring it, both plans, the restored filing after Undo, and the difference between Undo and a real return.
 
 ### 4-9. Out by the Calendar, back through the window
 
-**PC · S → H · both days issued.** Thursday KIT 08:00, BUS 12:00. Friday A EARLY 08:00, BRIEF 10:00, REVIEW 09:00 dragged last before issue. B EARLY, REVIEW, BRIEF. D175, D4780, D4785, D4880, D98, D2619.
+**PC · S → H · both days issued.** Thursday KIT 08:00, BUS 12:00. Friday A EARLY 08:00, BRIEF 10:00, REVIEW 09:00 dragged last before issue. B EARLY, REVIEW, BRIEF. Copy B before dragging on A. D175, D4780, D4785, D4882, D98, D2619.
 
 | Press | EXPECTED |
 |---|---|
 | S opens Inputs → Calendar. Drag Friday's REVIEW bar onto Thursday. | Thursday KIT, REVIEW, BUS. **1** arrival S. Ring REVIEW on S's Thursday Board. Friday EARLY, BRIEF. **1** removal S. |
-| H picks Friday B. | EARLY, BRIEF. **1** removal S. The note identifies REVIEW left on Thursday. |
-| H picks Friday A. | EARLY, BRIEF. **1** removal S. Thursday KIT, REVIEW, BUS. **1** S. |
-| H opens REVIEW from Thursday's Personal Inputs, changes Start time to 07:00, Save. | Thursday KIT, REVIEW, BUS. **1** addition. Friday EARLY, BRIEF. **1** removal S. No Order or fresh ring. |
-| H opens Inputs → List → REVIEW, presses Friday twice, Save. | Thursday KIT, BUS. **0**. Friday **EARLY, BRIEF, REVIEW at 07:00**. **1** time H. Ring REVIEW. Dotted time. |
-| H types 09:00 back on Friday's Ground row. | EARLY, BRIEF, REVIEW. **0**. No dotted time. |
-| H picks B. | EARLY, REVIEW, BRIEF. **1 Order H**, the pre-existing difference H brought in. |
-| H picks A. | EARLY, BRIEF, REVIEW. **0**. |
+| S undoes the drop and redoes it. | Thu KIT, BUS **0**, Fri EARLY, BRIEF, REVIEW **0**. Then Thu KIT, REVIEW, BUS and Fri EARLY, BRIEF **1** each S. No fresh ring. |
+| H picks Friday B. | EARLY, BRIEF. **1** removal S. On this first pick the note identifies REVIEW left on Thursday. |
+| H picks Friday A. | EARLY, BRIEF. **1** removal S. A was live when the row left. No second removal. Thursday KIT, REVIEW, BUS. **1** S. |
+| H opens REVIEW from Thursday's Personal Inputs, changes Start time to 07:00, Save. | Thursday KIT, REVIEW, BUS. **1** addition S, now at 07:00. Friday EARLY, BRIEF. **1** removal S. No Order or fresh ring. |
+| H opens Inputs → List → REVIEW, presses Friday twice, Save. | Thursday KIT, BUS. **0**. Friday **REVIEW 07:00, EARLY, BRIEF**. **2** time H and Order H. Ring REVIEW. Dotted start. |
+| In a repeat H presses Undo, then Redo before typing. | Undo to Thu KIT, REVIEW at 07:00, BUS, **1** addition S and Fri EARLY, BRIEF **1** removal S. Redo to Thu **0** and Fri REVIEW, EARLY, BRIEF **2** time H and Order H. No fresh ring. |
+| H types 09:00 back on Friday's Ground row. | REVIEW, EARLY, BRIEF. **1 Order H** at the return. Dots gone. Amber **Auto sort?**. |
+| H picks B. | EARLY, REVIEW, BRIEF. **1 Order H** at the return, no fresh ring. B had to take REVIEW again, at the start now showing as A is left. |
+| H picks A. | REVIEW, EARLY, BRIEF. **1 Order H** at the return. |
+| H drags REVIEW onto BRIEF. | EARLY, BRIEF, REVIEW. **0**. |
 
-Leave the week and return. One REVIEW across the two days.
+At 07:00 the time explains passing EARLY. It cannot explain passing BRIEF since Friday went out with 10:00 above 09:00. Check B by **Look** straight after the 07:00 Save in another run. Expect REVIEW, EARLY, BRIEF there. Close without picking. Leave the week and return. One REVIEW across the two days.
 
-From the saved first arrival also drag the Calendar bar straight back. Expect Thursday KIT, BUS, **0**, Friday EARLY, BRIEF, REVIEW, **0**, ring REVIEW on Friday. No second filing.
+From S's first Calendar drop, S drags the bar straight back. Thursday KIT, BUS, **0**. Friday EARLY, REVIEW, BRIEF, **1 Order S**, ring REVIEW. Undo gives Thursday KIT, REVIEW, BUS and Friday EARLY, BRIEF, **1** each S. Redo gives Thursday **0**, Friday **1 Order S** as above, no new ring.
 
-**Picture:** both days, the left-out note, 07:00 still between KIT and BUS, then 07:00 last on Friday, and B's Order after restoration.
+**Picture:** both days, the note, 07:00 between KIT and BUS, then first on Friday, the two counts and B before and after restoring 09:00.
 
 ### 4-10. Two meetings off at once
 
-**PC · H → R → S → R → H · issued.** LUNCH 09:00 dragged first, STORES 09:00, REVIEW 09:00, BRIEF 10:00. REVIEW was filed before LUNCH. Thursday KIT 08:00, BUS 12:00, issued. D4880, D4780, D175, D98.
+**PC · H → R → S → R → H · issued.** LUNCH 09:00 dragged first, STORES 09:00, REVIEW 09:00, BRIEF 10:00. REVIEW was filed before LUNCH. Thursday KIT 08:00, BUS 12:00, issued. D4882, D4780, D175, D98.
 
 | Press | EXPECTED |
 |---|---|
@@ -285,16 +296,19 @@ From the saved first arrival also drag the Calendar bar straight back. Expect Th
 | R moves REVIEW to Thursday on Inputs. | Friday STORES, BRIEF. **2** LUNCH H and REVIEW R. Thursday KIT, REVIEW, BUS. **1** R. |
 | S types BRIEF's Start 09:15. | STORES, BRIEF. **3** LUNCH H, REVIEW R, BRIEF time S. |
 | R moves REVIEW back to Friday. | Friday STORES, REVIEW, BRIEF. **2** LUNCH H, BRIEF time S. Thursday KIT, BUS. **0**. |
-| H accepts LUNCH. | **LUNCH, STORES, REVIEW, BRIEF. 1** BRIEF time S. Ring LUNCH. |
-| H restores BRIEF 10:00. | LUNCH, STORES, REVIEW, BRIEF. **0**. |
+| H accepts LUNCH. | **STORES, REVIEW, LUNCH, BRIEF. 2** BRIEF time S and one Order. H turned LUNCH against STORES. Check the two inputs as below. Ring LUNCH. |
+| H restores BRIEF 10:00. | STORES, REVIEW, LUNCH, BRIEF. **1** same Order. |
+| H drags LUNCH onto STORES. | LUNCH, STORES, REVIEW, BRIEF. **0**. |
 
-Reopen the point after S's typing. H accepts LUNCH first. Expect LUNCH, STORES, BRIEF, **2** REVIEW R and BRIEF time S, ring LUNCH. R returns REVIEW. Expect LUNCH, STORES, REVIEW, BRIEF, **1** BRIEF time S. Thursday KIT, BUS, **0**.
+Reopen after S's typing. H accepts LUNCH first. STORES, LUNCH, BRIEF, **3** REVIEW off R, BRIEF time S and Order H. Ring LUNCH. Thursday KIT, REVIEW, BUS, **1** R. R returns REVIEW. Friday STORES, REVIEW, LUNCH, BRIEF, **2** BRIEF time S and the same two turned pairs as above. Thursday KIT, BUS, **0**.
 
-**Picture:** both orders of return, with the two original removals' names. No Order line at any step.
+**Read the pairs separately** (§12, 8 (iv)). STORES against LUNCH is H's in both. For REVIEW against LUNCH both inputs have come back by different hands. Where the two arrivals compete, §12 gives **earlier** for that pair. Keep H for the known turn. Never name S for typing BRIEF. Keep the exact line and time. Repeat the two returns with H moving REVIEW back too. Orders and counts stay the same and **Order H** alone is certain.
+
+**Picture:** both orders of return, both original removals, one Order line and its makers.
 
 ### 4-11. The member's time, four signatures and a shared meeting
 
-**Phone · H → R → H → R → H · Stores, issued.** D4880, D178, D103, D98, D4165, D2619.
+**Phone · H → R → H → R → H · Stores, issued.** D4882, D178, D103, D98, D4165, D2619.
 
 | Press | EXPECTED |
 |---|---|
@@ -305,8 +319,8 @@ Reopen the point after S's typing. H accepts LUNCH first. Expect LUNCH, STORES, 
 | R ticks **all day**, Save. | STORES, REVIEW, BRIEF, FOD WALK. REVIEW has no start. **2** R and H. |
 | R clears all day and restores 09:00–10:00, Save. | STORES, REVIEW, BRIEF, FOD WALK. **1** FOD WALK H. |
 | H opens Friday. | STORES, REVIEW, BRIEF, FOD WALK. **1** H. All four working names back. |
-| R files an Appointment 09:30–09:45. | STORES, REVIEW, Appointment, BRIEF, FOD WALK. **2** appointment R, FOD WALK H. |
-| H opens Friday. | STORES, REVIEW, Appointment, BRIEF, FOD WALK. **2**. No arrival ring for H. Record what tells H it is new. |
+| R files an Appointment for another free person 09:30–09:45. | STORES, REVIEW, Appointment, BRIEF, FOD WALK. **2** appointment R, FOD WALK H. |
+| H opens Friday. | STORES, REVIEW, Appointment, BRIEF, FOD WALK. **2** R and H. No arrival ring for H. Record what tells H it is new. |
 
 **Phone · R → S → R · issued Early with BRIEF 11:00.** REVIEW for Ranger and Hex, filed by Ranger. D739, D4165, D4166, D2619, D4780.
 
@@ -324,7 +338,7 @@ Reopen the point after S's typing. H accepts LUNCH first. Expect LUNCH, STORES, 
 
 ### 4-12. Common Programme keeps its own rule
 
-**PC · H · issued Stores.** Common SODB 07:45, SAFETY 14:00–14:30 for ALL AVAIL, SQN PT 15:00, MASS DEBRIEF 17:00. Keep the people behind ALL AVAIL unchanged. D955, D4880, D4620, D4165.
+**PC · H · issued Stores.** Common SODB 07:45, SAFETY 14:00–14:30 for ALL AVAIL, SQN PT 15:00, MASS DEBRIEF 17:00. Keep the people behind ALL AVAIL unchanged. D955, D4882, D4620, D4165.
 
 | Press | EXPECTED |
 |---|---|
@@ -337,28 +351,37 @@ Reopen the point after S's typing. H accepts LUNCH first. Expect LUNCH, STORES, 
 | Drag SQN PT onto SODB. | SAFETY, SQN PT, SODB, MASS DEBRIEF. **1** Common Order H. |
 | Undo. | SODB, SAFETY, SQN PT, MASS DEBRIEF. **0**. |
 
-Ground stays STORES, REVIEW, BRIEF throughout. If the people behind ALL AVAIL really differ, inspect their separate line under D4620.
+Ground stays STORES, REVIEW, BRIEF throughout. Check ALL AVAIL's actual people at both times. If they differ, D4620 adds one line for the people. Fix the starting commitments and repeat.
 
 **PC · S → H · draft.** Typed EARLY 08:00 and BRIEF 10:00. File REVIEW 09:00 for Ranger, then SAFETY 09:00 for ALL AVAIL. Common has PARADE typed 09:00. A REVIEW, BRIEF, EARLY. B REVIEW, EARLY, BRIEF. A live.
 
 | Press | EXPECTED |
 |---|---|
-| S changes REVIEW's Person to ALL AVAIL, Save. | Ground BRIEF, EARLY. Common PARADE, REVIEW, SAFETY. Draft. Check the Common ring. No grip on either meeting. |
-| S types REVIEW's Start 11:00 and a suitable End. | Ground BRIEF, EARLY. Common PARADE, SAFETY, REVIEW. Draft. No fresh ring. |
+| S changes REVIEW's Person to ALL AVAIL, Save. | Ground BRIEF, EARLY. Common PARADE, REVIEW, SAFETY. Draft. Ring REVIEW on Common. No grip on either meeting. |
+| S types REVIEW's End 12:00, then Start 11:00. | Ground BRIEF, EARLY. Common PARADE, REVIEW, SAFETY after End, PARADE, SAFETY, REVIEW after Start. Draft. No fresh ring. |
 | S presses Ground Auto sort. | Ground EARLY, BRIEF. Common PARADE, SAFETY, REVIEW. Draft. |
 | H picks B. | Ground EARLY, BRIEF. Common PARADE, SAFETY, REVIEW. Draft. |
-| H changes REVIEW back to Ranger, Save. | Ground **REVIEW, EARLY, BRIEF**. Common PARADE, SAFETY. Draft. **RECORD** Ground ring. |
+| H changes REVIEW back to Ranger, Save. | Ground **EARLY, BRIEF, REVIEW**. Common PARADE, SAFETY. Draft. Ring REVIEW on Ground. |
 | H picks A. | Ground **EARLY, BRIEF, REVIEW**. Common PARADE, SAFETY. Draft. |
-| H picks B. | Ground REVIEW, EARLY, BRIEF. Common PARADE, SAFETY. Draft. |
-| H gives REVIEW 12:00–12:30. | Ground REVIEW, EARLY, BRIEF. Common PARADE, SAFETY. Draft. No fresh ring. |
+| H picks B. | Ground EARLY, BRIEF, REVIEW. Common PARADE, SAFETY. Draft. |
+| H gives REVIEW End 12:30, then Start 12:00. | Ground EARLY, BRIEF, REVIEW. Common PARADE, SAFETY. Draft. No fresh ring. |
 
-Use the saved point before the 11:00 change for the same-start check. Reverse the two meetings by grip on one plan while both are named Ground meetings. Give both ALL AVAIL. Issue that plan. Pick the other plan, then the issued plan. Expect Common PARADE, REVIEW, SAFETY on both, **0**, irrespective of their former Ground order. Reject SAFETY and accept it. Expect Common PARADE, REVIEW, **1** removal H, then PARADE, REVIEW, SAFETY, **0**, ring SAFETY.
+Use the saved point just after REVIEW went to Common. H on A, draft. Keep PARADE 09:00 on both. Use a free second person for SAFETY.
 
-**Picture:** SAFETY moving past SQN PT, the two meetings in filing order, each plan's different 11:00 return, and the row staying put when retimed again.
+| Press | EXPECTED |
+|---|---|
+| H names Ranger on REVIEW. Then names the second person on SAFETY. | Ground BRIEF, EARLY, REVIEW then BRIEF, EARLY, REVIEW, SAFETY. Common PARADE, SAFETY then PARADE. Ring each on Ground in turn. |
+| H drags SAFETY onto REVIEW. | Ground BRIEF, EARLY, SAFETY, REVIEW. Common PARADE. |
+| H gives REVIEW ALL AVAIL, then SAFETY ALL AVAIL. | Ground BRIEF, EARLY, SAFETY then BRIEF, EARLY. Common PARADE, REVIEW then PARADE, REVIEW, SAFETY. Ring each on Common. |
+| H presses Ground Auto sort. Issue A. | Ground EARLY, BRIEF. Common PARADE, REVIEW, SAFETY. **0** at issue. |
+| H picks B, then A. | After each, Ground EARLY, BRIEF. Common PARADE, REVIEW, SAFETY. **0**. |
+| H rejects SAFETY. Accept again. | Common PARADE, REVIEW, **1** removal H. Then PARADE, REVIEW, SAFETY, **0**, ring SAFETY on Common. |
+
+**Picture:** SAFETY moving past SQN PT, the two meetings in filing order, the 11:00 return on each plan, and the row staying put when retimed again.
 
 ### 4-13. A hand still in a time box
 
-**PC · S → H · Bus, issued.** Give REVIEW an End of 13:00 before issue for the first sequence. D4880, D739, D740, D4165, D4135.
+**PC · S → H · Bus, issued.** Give REVIEW an End of 13:00 before issue for the first sequence. D4882, D739, D740, D4165, D4135.
 
 | Press | EXPECTED |
 |---|---|
@@ -369,7 +392,7 @@ Use the saved point before the 11:00 change for the same-start check. Reverse th
 | H types REVIEW's Start 09:00 on the Week. Press outside. | BUS, STORES, REVIEW, BRIEF. **1 Order S**. |
 | H opens the Board and presses Auto sort. | STORES, REVIEW, BRIEF, BUS. **0**. |
 
-**PC · S · Stores, issued.** D4880, D739, D740, D4078, D98.
+**PC · S · Stores, issued.** D4882, D739, D740, D4078, D98.
 
 | Press | EXPECTED |
 |---|---|
@@ -382,15 +405,15 @@ Use the saved point before the 11:00 change for the same-start check. Reverse th
 | Type REVIEW 08:00 under Personal Inputs. | STORES, REVIEW, BRIEF. **1** time S. |
 | Type REVIEW 09:00 on Edit Schedule's week. | STORES, REVIEW, BRIEF. **0**. |
 
-Before issue in a saved variant put a free person on STORES. On the Week drag his puck onto REVIEW's Ground row. Expect STORES, REVIEW, BRIEF, one person moved, no Order. Check both rows and the meeting's actual people. Undo restores STORES, REVIEW, BRIEF, **0**.
+Before issue in a saved variant put a free person on STORES. On the Week drag his puck onto REVIEW's Ground row. Expect STORES, REVIEW, BRIEF, **1** person moved S, no Order. Check both rows and the meeting's actual people. Undo restores STORES, REVIEW, BRIEF, **0**.
 
-**Time first, drag second.** On Bus, S types STORES 09:00. Expect STORES, REVIEW, BRIEF, BUS, **1** time S. H drags STORES onto REVIEW. Expect REVIEW, STORES, BRIEF, BUS, **2** time S and Order H. H presses Auto sort. Expect STORES, REVIEW, BRIEF, BUS, **1** time S. Restore STORES 08:00. Expect STORES, REVIEW, BRIEF, BUS, **0**.
+**Time first, drag second.** On Bus with STORES ending 09:30 before issue, S types STORES 09:00. Expect STORES, REVIEW, BRIEF, BUS, **1** time S. H drags STORES onto REVIEW. Expect REVIEW, STORES, BRIEF, BUS, **2** time S and Order H. H presses Auto sort. Expect STORES, REVIEW, BRIEF, BUS, **1** time S. Restore STORES 08:00. Expect STORES, REVIEW, BRIEF, BUS, **0**.
 
 **Picture:** the carried row with the time committed, Escape's result, the successful drag's sole History line, both Undo steps and the two different counts after time then drag.
 
 ### 4-14. New typed lines, a long finger drag and the ring
 
-**PC · H · Stores, issued.** D4880, D4165, D98.
+**PC · H · Stores, issued.** D4882, D4165, D98.
 
 | Press | EXPECTED |
 |---|---|
@@ -402,20 +425,20 @@ Before issue in a saved variant put a free person on STORES. On the Week drag hi
 | Drag REVIEW onto STORES. | REVIEW, STORES, BRIEF. **1 Order H**. |
 | Sort all → Sort all. | STORES, REVIEW, BRIEF. **0**. One day-sort History line. |
 
-**Phone · H · issued.** STORES, REVIEW, BRIEF, ONE 11:00, TWO 12:00, THREE 13:00, FOUR 14:00, FIVE 15:00, SIX 16:00. All six extras typed in that order. D4880, D4780, D4165.
+**Phone · H · issued.** STORES, REVIEW, BRIEF, ONE 11:00, TWO 12:00, THREE 13:00, FOUR 14:00, FIVE 15:00, SIX 16:00. All six extras typed in that order. D4882, D4780, D4165.
 
 | Press | EXPECTED |
 |---|---|
 | Carry SIX by its grip. Hold near the top until the list scrolls. Drop onto STORES. | SIX, STORES, REVIEW, BRIEF, ONE, TWO, THREE, FOUR, FIVE. **1 Order H**. Flash on SIX. One History line. |
 | Drag SIX onto FIVE. | STORES, REVIEW, BRIEF, ONE, TWO, THREE, FOUR, FIVE, SIX. **0**. |
 | Carry SIX onto the Ground Programme heading. Repeat onto empty space, then release outside the Board. | After each STORES, REVIEW, BRIEF, ONE, TWO, THREE, FOUR, FIVE, SIX. **0**. No drag history. |
-| Try an ordinary thumb scroll beginning over the grips. | **RECORD** whether a line moves accidentally. Restore the starting order before continuing. |
+| Try an ordinary thumb scroll beginning over the grips. | **RECORD** the gesture. With no carry expect the same nine rows, **0**. Picture any accidental carry, then Undo it. |
 | + Inputs → Meeting → REVIEW2, 11:00–11:15 → Add. | STORES, REVIEW, BRIEF, ONE, REVIEW2, TWO, THREE, FOUR, FIVE, SIX. **1** addition H. Ring REVIEW2. |
 | While it rings drag TWO onto ONE. | STORES, REVIEW, BRIEF, TWO, ONE, REVIEW2, THREE, FOUR, FIVE, SIX. **2** addition H and Order H. Ring stays on REVIEW2. |
 | Undo the drag. | STORES, REVIEW, BRIEF, ONE, REVIEW2, TWO, THREE, FOUR, FIVE, SIX. **1** addition H. No neighbour rings. |
 | Reject REVIEW2. Accept it before its first ring would have expired. | First STORES, REVIEW, BRIEF, ONE, TWO, THREE, FOUR, FIVE, SIX, **0**. Then STORES, REVIEW, BRIEF, ONE, REVIEW2, TWO, THREE, FOUR, FIVE, SIX, **1** H. A fresh full ring on REVIEW2. |
 
-During that ring add **+ Item** KIT. It stands after SIX. **2** additions H. KIT's ring starts independently. Watch REVIEW2 fade first. Remove KIT, then reject REVIEW2. Expect the original nine rows, **0**.
+During that ring add **+ Item** KIT. It stands after SIX. **2** additions H. KIT's ring starts independently. Watch REVIEW2 fade first. Remove KIT. The ten rows after Accept remain, **1** REVIEW2 H. Then reject REVIEW2. Expect the original nine rows, **0**.
 
 Reopen the long issued start. Repeat the first drag and return at ordinary speed, quickly, sideways, then **⋯ → Desktop layout**. Each outward drag gives SIX, STORES, REVIEW, BRIEF, ONE, TWO, THREE, FOUR, FIVE, **1 Order H**. Each return gives STORES, REVIEW, BRIEF, ONE, TWO, THREE, FOUR, FIVE, SIX, **0**.
 
@@ -446,26 +469,28 @@ Look at Original again. It remains STORES, REVIEW, LUNCH, with its issued signat
 
 ### 4-16. A version without the meeting, then an order-only amendment
 
-**PC · R → H → S · Stores, issued as Original.** Give R permission to file a meeting for another person in this starting world. D363, D98, D4780, D4781, D4880, D4165.
+**PC · R → H → S · Stores, issued as Original.** Turn on the members' switch for filing a commitment for someone else (D654). Use a free member. Make a copy B before issue for the extra picks below. D363, D98, D4780, D4781, D4882, D4165.
 
 | Press | EXPECTED |
 |---|---|
 | R files LUNCH for that person alone, 09:00–09:30. | STORES, REVIEW, LUNCH, BRIEF. **1** filing R. |
 | H drags BRIEF onto STORES. | BRIEF, STORES, REVIEW, LUNCH. **2** filing R and Order H. |
 | H signs and publishes AL1. | BRIEF, STORES, REVIEW, LUNCH. **0**. Original still STORES, REVIEW, BRIEF. |
-| S looks at Original, then loads it onto the working copy. | The look leaves AL1 live. The load gives STORES, REVIEW, BRIEF. **2** LUNCH off and Order S. No ring. LUNCH waits for acceptance. |
-| S accepts LUNCH. | STORES, REVIEW, BRIEF, LUNCH. **1 Order S** for BRIEF's remaining difference. Ring LUNCH. No LUNCH change. |
+| S looks at Original, then loads it onto the working copy. | The look leaves AL1 live. The load gives STORES, REVIEW, BRIEF. **2** LUNCH off S and Order S. No ring. LUNCH waits for acceptance. Stop at each load confirmation before accepting it. A look or a question leaves the live count alone. |
+| S accepts LUNCH. | STORES, REVIEW, LUNCH, BRIEF. **1 Order S** for BRIEF against all three. Ring LUNCH. No LUNCH change. |
 | S drags BRIEF onto STORES. | BRIEF, STORES, REVIEW, LUNCH. **0**. |
 
 **Isolate the return.** Reopen the point immediately after R filed LUNCH. H drags LUNCH onto BRIEF. Expect STORES, REVIEW, BRIEF, LUNCH, **1** addition R. H signs and publishes AL1, **0**.
 
-S loads Original. Expect STORES, REVIEW, BRIEF, **1** missing LUNCH. S accepts LUNCH. Expect **STORES, REVIEW, BRIEF, LUNCH, 0**, ring LUNCH. It takes its issued last place even at 09:00.
+S loads Original. Expect STORES, REVIEW, BRIEF, **1** missing LUNCH S. S accepts LUNCH. Expect **STORES, REVIEW, LUNCH, BRIEF, 1 Order S** at Accept, ring LUNCH. Drag LUNCH onto BRIEF for STORES, REVIEW, BRIEF, LUNCH, **0**.
+
+From that loaded Original before Accept, H looks at B, picks B, copies to C and picks A. Each shows STORES, REVIEW, BRIEF. Live **1** missing LUNCH S throughout. H accepts LUNCH. STORES, REVIEW, LUNCH, BRIEF, **1 Order H**. Ring LUNCH. Pick C then B. Same rows, **1 Order H** each time.
 
 **Also prove a sort while the loaded version has it off.** Reopen the loaded Original before acceptance. S drags BRIEF onto STORES, then presses Auto sort.
 
-- After the drag — BRIEF, STORES, REVIEW. **2** missing LUNCH and Order S.
-- After Auto sort — STORES, REVIEW, BRIEF. **1** missing LUNCH.
-- Accept LUNCH — STORES, REVIEW, LUNCH, BRIEF. **1 Order S**. Ring LUNCH. This time a real Ground sort displaced its former place.
+- After the drag — BRIEF, STORES, REVIEW. **2** missing LUNCH S and Order S.
+- After Auto sort — STORES, REVIEW, BRIEF. **1** missing LUNCH S.
+- Accept LUNCH — STORES, REVIEW, LUNCH, BRIEF. **1 Order S**. Ring LUNCH. Same return as without the sort.
 
 **Order alone.** Reopen Stores as issued, with B copied before issue.
 
@@ -481,15 +506,172 @@ S loads Original. Expect STORES, REVIEW, BRIEF, **1** missing LUNCH. S accepts L
 | S signs and publishes AL2. | STORES, REVIEW, BRIEF. H owns the Order until issue. **0** after. |
 | S picks B. R looks at AL2. | STORES, REVIEW, BRIEF. **0**. AL1 remains BRIEF, STORES, REVIEW. |
 
-From the saved first AL1 also load Original, Undo the load, then **Unpublish → Withdraw — confirm** where offered. Expect STORES, REVIEW, BRIEF, **1 Order** for the loader. Undo gives BRIEF, STORES, REVIEW, **0**. Withdrawal leaves BRIEF, STORES, REVIEW, **1 Order S** against Original. Drag BRIEF onto REVIEW. Expect STORES, REVIEW, BRIEF, **0**.
+From the saved order-only AL1 have S load Original, Undo the load, then **Unpublish → Withdraw — confirm** where offered. Expect STORES, REVIEW, BRIEF, **1 Order S**. Undo gives BRIEF, STORES, REVIEW, **0**. Withdrawal leaves BRIEF, STORES, REVIEW, **1 Order S** against Original. Drag BRIEF onto REVIEW. Expect STORES, REVIEW, BRIEF, **0**.
 
-**Picture:** the row absent on Original, its last place after Accept, the different return after a real sort, both issued versions, the actual printed page and the surviving name at withdrawal.
+**Picture:** the row absent on Original, the same timed return with and without a sort, both issued versions, the actual printed page and the surviving name at withdrawal.
 
 ---
 
-### SIGN — approved 31 Dec 26 (D4881)
+### 4-17. DATES — Friday becomes the first day
 
-**The sign is the Ground Programme's own Auto sort button on the Board, amber in its words and its edge while the times are out of order (D4881).** Wherever an EXPECTED cell says "Sign" or "sign", look at that button; where it says "Week", "both" or "both editable faces", Edit Schedule shows NO sign, and that is checked too. Pointed at on a PC: "Times out of order. Sort this section." The other sections' Auto sort buttons never change. A line with no time never brings it up: the two **RECORD** steps of SIGN-3 expect none. No sign on View-only Sched. It adds no pending change or History line and blocks no signature or issue. D4880, D1625.
+**PC · H, then R on a fresh copy · Wed 22 to Fri 24 July.** D4882, D175, D98, D114, D189, D953, D4785. Use the same starts for 4-17 to 4-20.
+
+- Wednesday has typed MAP 08:00, CAR 12:00. Thursday has typed KIT 08:00, BUS 12:00. Friday has typed EARLY 08:00, BRIEF 10:00. No other inputs, duties, warnings or outstanding questions for Ranger. All three dates go out separately **after** setting up the filing and row. Leave the ordinary till-date tick at its default. Use distinct saved worlds.
+- **Three days.** File Ranger's REVIEW 09:00–10:00 Wed–Fri. If it lands Wednesday, Reject there. On Friday press Accept in Personal Inputs. Expect EARLY, REVIEW, BRIEF, ring REVIEW. Drag REVIEW onto BRIEF. Copy Friday to B, pick A and issue the three days. Both Friday plans now EARLY, BRIEF, REVIEW, the filing says Wed–Fri and prints till Friday. On Wed and Thu check Personal Inputs refers to Friday. Neither has a programme row for REVIEW.
+- **One day.** Make the same start with REVIEW filed for Friday alone. Same Friday drag, copy and issues. No printed till. No Wed or Thu filing. Both starts read **0** on each day.
+- **Here** means the schedule open at Mon 20–Sun 26. **Away** means open Mon 13–Sun 19 and leave it there. Find 22–24 July in Inputs without bringing up next week's schedule. Check the week heading before leaving for Inputs. For an Away sequence **do all its edits before opening the target week**, with no pick, sort or save of a schedule between. Use a fresh run stopped at each intermediate result to inspect it. Repeat the whole sequence without looking in between, then open the week and reload.
+- **Window** = Inputs → List → REVIEW → dates, first then last (twice on one day) → Save. **Bar** = Inputs → Calendar → carry the bar from its first day to the named date, release and check both ends. It keeps its length. Use the window for a cut or stretch. **M** in these tables means whoever made this run, H or R. R edits his own filing. In R’s runs read “ring” as the expected arrival on his own action, invisible to him. Confirm its appearance on H’s matching run, never by signing in as H after R. Use the same hand for the whole run unless a pick is assigned to H.
+- **After every Save or drop in 4-17 to 4-20, including every repeat**, read the range in Inputs. Check Wed, Thu, Fri and any day touched on either side. Only the stated day has a programme row, exactly one on the live plan and one in its place on each alternative when looked at. On every other day the two typed lines stay in the order above. Check the filing on each covered date, none outside, and no duplicate on Common or under Unavailable. A disappeared row fails even if the count is right. Compare all three **To go out** lists with issue. Unmentioned issued dates read **0**. A covered date with the row elsewhere still has its filing. Losing that filing counts once (D114). A change to printed till words counts once on a retained item (D189, D953). Never add those words a second time to a whole item arriving or leaving. No Order for a date or till change alone.
+- **Undo and Redo at every step.** On Inputs, before changing hands, Undo once to the **whole preceding row of the table** (first step to the issued start), Redo once to this row. Check dates, each list, count, makers, marks and both plans again. Neither rings. For Away or R use separate repeats ending just after Undo and just after Redo, then open the week as H for each comparison. Keep a clean straight-through run as well. Check a fresh arrival's ring in a separate immediate pass by H. Wait out any previous ring first. Opening a week late never starts the timer.
+
+| Press | EXPECTED |
+|---|---|
+| Here, H, Window. Change Wed–Fri to Thu–Fri. | Wed MAP, CAR, **1** filing gone H. Thu KIT, BUS, **0**. Fri EARLY, BRIEF, REVIEW, **0**. Same printed till Friday. No ring. |
+| Window, make Friday alone. | Wed MAP, CAR and Thu KIT, BUS, **1** filing gone H on each. Fri **EARLY, BRIEF, REVIEW**, **1** till Friday gone H. No Order. No ring. |
+| Window, restore Wed–Fri. | MAP, CAR. KIT, BUS. EARLY, BRIEF, REVIEW. **0** all three. Till Friday back. No ring. |
+
+**Direct cut.** From Three days, Window straight to Friday alone. Same result as the middle row, all three changes M. Undo straight to Three days, Redo to Friday alone. Run Here and Away, H and R each. Also do this on a fresh Here copy with the Friday line dragged **first** before issue. It stays REVIEW, EARLY, BRIEF through cut, Undo and Redo. Same counts.
+
+**Bar, Here H and Away R.** From Three days carry Wed 22 to Fri 24. Check Fri–Sun 26, Friday now first. Leave Sat and Sun draft. Wed MAP, CAR and Thu KIT, BUS, **1** filing gone M each. Friday EARLY, BRIEF, REVIEW, **1** till Sunday M. No Order, no ring. No row on either weekend day. Carry Friday back to Wednesday. Three days restored, **0** on each issued day, no ring. Check both reversals.
+
+**Picture:** the Friday grip's result before issue, the dates before and after, Friday still last, the till words and the three lists. Keep Friday's untouched B beside A.
+
+### 4-18. DATES — Thursday holds it until Friday alone
+
+**PC · One day · Window Here and Away, each as H and as R.** Start again for each run. For the first press use Thursday twice. On the next use Thu then Fri. Finish with Friday twice.
+
+| Press | EXPECTED |
+|---|---|
+| Move Fri to Thu. | Wed MAP, CAR **0**. Thu **KIT, REVIEW, BUS**, **1** addition M. Ring REVIEW on Thu. Fri EARLY, BRIEF, **1** removal M. |
+| Stretch Thu to Thu–Fri. | Thu **KIT, REVIEW, BUS**, till Friday, **1** addition M. Fri EARLY, BRIEF, **1** REVIEW on Thursday M. It is covered again but its row stays on Thursday. No ring. |
+| Cut to Fri alone. | Thu KIT, BUS **0**. Fri **EARLY, REVIEW, BRIEF**, **1 Order M**. Ring REVIEW on Fri. No till, no missing meeting and no time change. |
+| Undo the cut, Undo the stretch, Undo the move. | Thu middle with till, then Thu middle without, counts **1** each day M both times as above. Then Thu empty of REVIEW, Fri EARLY, BRIEF, REVIEW. **0** both. |
+| Redo three times. | Thu middle, Thu middle with till, Fri middle. Read the three rows above in order, no rings. |
+
+Keep Wed **0** throughout. For the first three steps, Thu shows **1** while the row is there even when its words change, since that whole item is new to Thursday. After the final Redo look at B, pick B and pick A. Friday EARLY, REVIEW, BRIEF, **1 Order M** at the cut after each. For R's run H does the picks after sign-in. Drag REVIEW onto BRIEF on A for **0** there. B still shows EARLY, REVIEW, BRIEF.
+
+**Bar and window together.** Here R, Away H. Move by bar on the first press, stretch and cut by window. Same three rows. On a separate copy drag BUS onto REVIEW on Thursday after the first move as H. KIT, BUS, REVIEW, **1** addition H. The stretch leaves that precise order and count. The cut restores KIT, BUS **0** and puts REVIEW between EARLY and BRIEF, **1 Order H**. Undo the cut restores the dragged Thursday.
+
+**Picture:** Thursday before and after the stretch, Friday covered but without its row, the final return on both plans and the two different Undo results.
+
+### 4-19. DATES — next Friday out and back without opening its week
+
+**PC · One day · Away first.** Keep the week of Wed 15 on the schedule. Run the two presses together from Inputs. First H by Bar, then R by Bar on a clean copy. Repeat by Window for H and R. Repeat the Bar as H Here. Take the separate stopping pictures described in 4-17.
+
+| Press | EXPECTED |
+|---|---|
+| Move Fri 24 to Thu 23. | Thu KIT, REVIEW, BUS, **1** addition M. Fri EARLY, BRIEF, **1** removal M. Ring REVIEW on Thu. |
+| Move Thu 23 straight back to Fri 24. Only now open next week. | Thu KIT, BUS **0**. Fri **EARLY, REVIEW, BRIEF**, **1 Order M**, at the return. Ring REVIEW on Fri inside its six seconds. The old last place fails. |
+| In a repeat still Away, Undo once, then again. | First Thu KIT, REVIEW, BUS and Fri EARLY, BRIEF, **1** each M. Then Thu KIT, BUS and Fri EARLY, BRIEF, REVIEW, **0** each. |
+| Redo once, then again. | First the Thursday move above. Then the Friday return above. No ring from either. |
+| H looks at B, picks B, picks A. Leave the week, return and reload. | Each Fri EARLY, REVIEW, BRIEF, **1 Order M**. Thu KIT, BUS **0**, Wed MAP, CAR **0**. No new ring or change of name. |
+
+**Picture:** the week left open, both bar ends on each drop, the very first opening of next Friday and the returner's time after a pick.
+
+### 4-20. DATES — the first date did not change
+
+**PC · Three days · Window Here and Away, H and R each.** Leave the first press on Wed 22. End on Thu 23.
+
+| Press | EXPECTED |
+|---|---|
+| Cut Wed–Fri to Wed–Thu. | Wed **MAP, REVIEW, CAR**, **1** REVIEW now here M. Ring REVIEW on Wed. Thu KIT, BUS, **1** till Thursday M. Fri EARLY, BRIEF, **1** removal M. The filing prints till Thursday. No Order. |
+| Undo. | Wed MAP, CAR. Thu KIT, BUS. Fri **EARLY, BRIEF, REVIEW**. Wed–Fri again. **0** on each. No ring. |
+| Redo. | Wed MAP, REVIEW, CAR. Thu KIT, BUS. Fri EARLY, BRIEF. **1** each M as on the cut. No ring. |
+| Extend back to Wed–Fri by Save. | Wed MAP, REVIEW, CAR, **1** placement M. Thu KIT, BUS, **0**. Fri EARLY, BRIEF, **1** on Wednesday M. No ring. The Wednesday row stays. |
+| Undo and Redo the extension. | First the cut, then the extension with those exact lists and counts. Neither puts a line on Friday. |
+
+**Bar across Friday's edge.** Here R and Away H, clean Three days each time. Leave Tuesday 21 draft with typed VAN 08:00 and BOX 11:00. Carry Wed to Tue. Tue–Thu, Tuesday VAN, REVIEW, BOX, ring REVIEW there, draft. Wed MAP, CAR and Thu KIT, BUS, **1** till Thursday M on each. Fri EARLY, BRIEF **1** removal M. Carry Tue back to Wed. Tuesday VAN, BOX, draft. Wed MAP, REVIEW, CAR, **1** placement M, ring REVIEW there. Thu KIT, BUS **0**. Fri EARLY, BRIEF **1** on Wednesday M. Undo each drop and Redo by 4-17.
+
+**Picture:** both windows with Wednesday still first, the old Friday last, the new Wednesday middle and the exact old list on Undo. Keep the three names, the till change and the first look at B.
+
+### 4-21. One date in two squadrons
+
+**PC · Fri 24 · three runs of each table.** D96, D98, D175, D4882, names plan §12, 8 (iv). Use the same browser store for both squadrons. Start afresh for each cell below. S selects **142** for his presses. Sign out to check the other squadron as its own admin, after the Undo checks. Use separate repeats stopped at each result for that check.
+
+| Act on | Who presses Load and, on a fresh draft, Templates | Other day to inspect |
+|---|---|---|
+| 142 | H | K checks 149 |
+| 142 | S | K checks 149 |
+| 149 | K | H checks 142 |
+
+**Other day each time.** In the other squadron only, type WATCH 08:00 and COACH 10:00. File its own member's MEET 09:00–09:30. Drag MEET onto COACH. Copy B, pick A and issue A. Both show WATCH, COACH, MEET. Put CHECK in WATCH's remark as that squadron's admin. Live A **1** remark K on 149 or H on 142. Sign the four again without publishing. Photograph both plans, time, filing, count, name, change time, four names, issued copy and last History entry.
+
+**After every press below** that other day keeps exactly that picture. In particular MEET stays last, once, and never appears on the day being worked on. No new History line, ring, Order or changed signatures there. Also leave Friday and come back, then reload and check both squadrons. A refusal for the other squadron's input fails just as a silent move does.
+
+**Load.** In the squadron being worked on, make Top with a local person's REVIEW, issue Original. P = H, S or K from the table.
+
+| Press | EXPECTED |
+|---|---|
+| P rejects REVIEW. | EARLY, BRIEF. **1** removal P. |
+| Original → Load onto working copy. | Original REVIEW, EARLY, BRIEF. Confirmation for **1** edit. Still EARLY, BRIEF, **1** P on working copy. |
+| Confirm discard and load. | Load goes through. **REVIEW, EARLY, BRIEF**, **0**. No ring. The version had REVIEW first. |
+| Undo. Redo. | EARLY, BRIEF, **1** removal P. Then REVIEW, EARLY, BRIEF, **0**. No ring. |
+
+**Day template.** In the target squadron make a separate draft Thursday with only typed PACK 08:00, VAN 11:00 on Ground. Save by **+ Save this day as a template** as KIT RUN. Start Friday on draft Top with its own local REVIEW. Use a separate world from the load. A published day refuses templates.
+
+| Press | EXPECTED |
+|---|---|
+| Friday Board → Templates → KIT RUN. Stop at confirmation. | Still REVIEW, EARLY, BRIEF. Draft. |
+| Confirm application. | Goes through. **PACK, REVIEW, VAN**. Draft. No ring. REVIEW absent from the template goes to its time among the new rows. |
+| Undo. Redo. | REVIEW, EARLY, BRIEF. Then PACK, REVIEW, VAN. Draft, no ring. |
+| From the fresh draft reject REVIEW. Apply KIT RUN and confirm. | EARLY, BRIEF until confirmation, then PACK, VAN. REVIEW still rejected. Draft. |
+| Accept REVIEW. | PACK, REVIEW, VAN. Ring REVIEW. Draft. |
+
+**Picture:** the squadron and Friday above both lists, the successful load and template, and the untouched signed change in the other squadron each time.
+
+### 4-22. Saber puts it back on B. Hunter only picks A.
+
+**PC · S → H · Top, A and B alike, issued on A.** D4780, D4781, D4785, D4882. Keep the times of the acceptance and the pick distinct in History. Do the two Looks on a separate repeat, leaving the first run as Reject → Accept → change hands → pick A with nothing in between.
+
+| Press | EXPECTED |
+|---|---|
+| S picks B. | REVIEW, EARLY, BRIEF. **0**. |
+| S rejects REVIEW on B. | EARLY, BRIEF. **1** removal S. Look at A. EARLY, BRIEF there too. |
+| S accepts REVIEW on B. | **EARLY, REVIEW, BRIEF. 1 Order S** at Accept. Ring REVIEW. No removal. |
+| S looks at A and closes the look. | EARLY, REVIEW, BRIEF. B stays live, **1 Order S**. |
+| H signs in and only picks A. | **EARLY, REVIEW, BRIEF. 1 Order S**, same acceptance time. H on the pick in All changes only. No ring. |
+| H presses Undo, then Redo. | B then A. Same order, **1 Order S** at the same time after each. |
+| H drags REVIEW onto EARLY. | REVIEW, EARLY, BRIEF. **0**. |
+| H picks B. | EARLY, REVIEW, BRIEF. **1 Order S**. |
+
+From S's rejection, Undo, Redo. Expect REVIEW, EARLY, BRIEF **0**, then EARLY, BRIEF **1** removal S. On a separate run accept, Undo, Undo again. Expect EARLY, BRIEF **1** removal S then REVIEW, EARLY, BRIEF **0**. Redo twice. Removal S then Order S in the middle order. No fresh ring on either reversal.
+
+**Control for an older difference.** Make A Early, copy B, drag REVIEW first on B, issue B. H picks A. EARLY, REVIEW, BRIEF, **1 Order H**, because that difference stood at issue. Pick B, REVIEW, EARLY, BRIEF, **0**. Repeat with A made of EARLY, BRIEF **before** there was a filing, B copied from A and REVIEW filed and dragged first on B before issue. Same results at H's two picks. No return since issue.
+
+**Picture:** S's acceptance and time, H's bare pick in History, the single name before and after, then the control naming H.
+
+### 4-23. A load while REVIEW is away
+
+**PC · S · One day from 4-17.** D175, D98, D4882. Use the Window. Watch the note while it lasts.
+
+| Press | EXPECTED |
+|---|---|
+| S moves REVIEW to Thursday. | Thu KIT, REVIEW, BUS, **1** S. Ring REVIEW. Fri EARLY, BRIEF **1** removal S. |
+| On Friday choose Original, then Load onto working copy and confirm. | Original EARLY, BRIEF, REVIEW. Friday working EARLY, BRIEF, **1** missing REVIEW S. The note identifies REVIEW left on Thursday. Thursday KIT, REVIEW, BUS, **1** S. No ring. |
+| Look at B, pick B, copy C and pick A. | Every Friday list EARLY, BRIEF. **1** missing REVIEW S. Check B's first left-out note. Thu KIT, REVIEW, BUS, **1** S. |
+| S moves REVIEW back to Friday. | Thu KIT, BUS **0**. Fri **EARLY, REVIEW, BRIEF**, **1 Order S**. Ring REVIEW. |
+| Undo the move. Redo. | Thu middle and Fri without, **1** each S. Then Thu **0**, Fri middle **1 Order S**. No fresh ring. |
+| Pick C, B, A. | EARLY, REVIEW, BRIEF, **1 Order S** on each. Thu KIT, BUS **0**. |
+
+Also return directly after the load without looking at another plan. Same Friday middle, **1 Order S**, ring REVIEW. No second Accept. Wednesday MAP, CAR **0** throughout.
+
+**Picture:** the note, both days directly after Load and the single returned row on first opening each plan.
+
+---
+
+### SIGN — approved 31 Dec 26 (D4883)
+
+**Sign up** means **Auto sort?** on the Ground Programme's Board button. Amber words, question mark, arrows and edge only. No amber fill, second label or confirmation. **Sign gone** means plain **Auto sort** in its usual colour. On PC hover for “Times out of order. Sort this section.” and “Sort this section” respectively. Only compare starts which show. A timed line below any later start brings it up even across a blank. Include a cancelled line while its start shows. Other sections' buttons stay plain. No sign on Edit Schedule, View-only Sched, an issued copy or print. It adds no waiting change or History line, clears no signature and stops no issue.
+
+**PC and phone, before SIGN-1 and SIGN-2 respectively.** Compare `D:/raptor-work/680/pub/qm/question-6.png` and `D:/raptor-work/680/pub/g2/` (desk and phone, board-in-order and board-amber). Use draft Stores on each. Align both pictures at the Ground heading. Measure the left, top, width and height of the button, and the gaps to **+ Inputs** and **+ Item**, at the same width and scroll. Expect no shift or resize. Ground stays about 6 CSS pixels wider than another section's Auto sort in **both** states. Use CSS pixels, not doubled phone picture pixels. Neither neighbour clips, wraps unexpectedly or loses a press.
+
+| Press | EXPECTED |
+|---|---|
+| Put the caret in BRIEF Start at 10:00. | STORES, REVIEW, BRIEF. Plain. |
+| Type 08:00. Picture the completed start with the caret still inside Ground, before tapping outside. If focus advances to End, keep it there. | Same rows. Amber **Auto sort?** already. Keep the keyboard in the phone picture. |
+| Still inside Ground, type 10:00 back. | Same rows. Plain already. No lost digit or jump. |
+| On the Week change BRIEF to 08:00. Reopen the Board. | Same rows. No sign on Week. Amber **Auto sort?** on opening the Board. |
+| Press once. | BRIEF, STORES, REVIEW. Plain immediately. One sort in History. Draft throughout. |
 
 #### SIGN-1. A sign appears, clears and survives publication
 
@@ -497,32 +679,32 @@ From the saved first AL1 also load Original, Undo the load, then **Unpublish →
 
 | Press | EXPECTED |
 |---|---|
-| Type BRIEF's Start 08:00. | STORES, REVIEW, BRIEF. Draft. Sign on Board and Week. |
+| Type BRIEF's Start 08:00. | STORES, REVIEW, BRIEF. Draft. Sign up on Board. None on Week. |
 | Drag BRIEF onto STORES. | BRIEF, STORES, REVIEW. Draft. Sign gone. |
 | Drag BRIEF onto REVIEW. | STORES, REVIEW, BRIEF. Draft. Sign back. |
-| CX → WX → Cancel line on BRIEF. | STORES, REVIEW, BRIEF. Draft. **RECORD** the sign with only the cancelled line out of order. |
+| CX → WX → Cancel line on BRIEF. | STORES, REVIEW, BRIEF. Draft. Sign stays up while the cancelled 08:00 still shows. |
 | CX → Un-cancel. | STORES, REVIEW, BRIEF. Draft. Sign up. |
-| Sign the four. Publish day. | STORES, REVIEW, BRIEF. ORIG, **0**. Sign still up on both editable faces. |
+| Sign the four. Publish day. | STORES, REVIEW, BRIEF. ORIG, **0**. Sign still up on Board only. |
 | Auto sort. | BRIEF, STORES, REVIEW. **1 Order S**. Sign gone. |
 
-On the Week inspect what a scheduler can press while the sign shows. The Ground row has no grip or section Auto sort there. Press the date to reach the Board.
+Done → Week. Check there is no Ground row grip, Auto sort or sign. Press the date to reach the Board. Check View-only Sched at issue before sorting.
 
 **Picture:** both editable headings, cancelled and restored line, the signed day, the issued face without the sign and the sorted day.
 
 #### SIGN-2. An early meeting still last on the phone
 
-**Phone · R → S → R · issued EARLY 08:00, BRIEF 10:00, REVIEW 11:00.**
+**Phone · R → S → R → S · issued EARLY 08:00, BRIEF 10:00, REVIEW 11:00.**
 
 | Press | EXPECTED |
 |---|---|
 | R saves REVIEW at 07:00–08:00. | Working EARLY, BRIEF, REVIEW. **1** time R. Issued 11:00. |
-| S opens Edit Schedule, then the Board. | EARLY, BRIEF, REVIEW. **1** R. Sign on both. |
+| S opens Edit Schedule, then the Board. | EARLY, BRIEF, REVIEW. **1** R. No sign on the Week. Sign up on the Board. |
 | Rotate sideways and back. | EARLY, BRIEF, REVIEW. **1** R. Sign, + Inputs, Auto sort and + Item whole and reachable. |
-| Open + Inputs and close. Open + Item and remove the empty line. | EARLY, BRIEF, REVIEW on return. **1** R. Sign stays. |
-| Press Auto sort. | REVIEW, EARLY, BRIEF. **1** time R. Sign gone. |
+| Open + Inputs and close. Open + Item, type KIT, then remove it. | EARLY, BRIEF, REVIEW, **1** R after closing. KIT at foot, ring KIT, **2** time R and KIT S when named. Back to **1** R after removal. Sign stays. |
+| Press Auto sort? once. | REVIEW, EARLY, BRIEF. **1** time R. Sign gone. |
 | Undo. | EARLY, BRIEF, REVIEW. **1** R. Sign back. |
 | Choose CUR CK, SKED CK, PLANNED BY, APPROVED BY. | After each, EARLY, BRIEF, REVIEW. **1** R. Each chosen name stands. Sign stays. |
-| Publish AL1. | EARLY, BRIEF, REVIEW. **0**. Sign stays on both editable faces. |
+| Publish AL1. | EARLY, BRIEF, REVIEW. **0**. Sign stays on the Board alone. |
 | R opens AL1 as issued. | EARLY, BRIEF, REVIEW at 07:00. Solid amendment underline. No sign. |
 | S presses Auto sort. | REVIEW, EARLY, BRIEF. **1 Order S**. Sign gone. |
 | Undo. | EARLY, BRIEF, REVIEW. **0**. Sign back. |
@@ -537,9 +719,9 @@ On the Week inspect what a scheduler can press while the sign shows. The Ground 
 |---|---|
 | Drag LUNCH onto STORES. | LUNCH, STORES, REVIEW, FOD. No sign. |
 | + Item → KIT, times blank. | LUNCH, STORES, REVIEW, FOD, KIT. Ring KIT. No sign. |
-| Drag KIT onto REVIEW. | LUNCH, STORES, KIT, REVIEW, FOD. **RECORD** sign. Proposed answer absent. |
+| Drag KIT onto REVIEW. | LUNCH, STORES, KIT, REVIEW, FOD. Plain. No sign. |
 | Type KIT Start 10:00, then End 11:00. | LUNCH, STORES, KIT, REVIEW, FOD after each. Sign from the Start change. |
-| Clear KIT's Start. | LUNCH, STORES, KIT, REVIEW, FOD. **RECORD** sign. Proposed answer absent. |
+| Clear KIT's Start. | LUNCH, STORES, KIT, REVIEW, FOD. Plain again while the caret remains in Ground. |
 | Set KIT Start 09:00. | LUNCH, STORES, KIT, REVIEW, FOD. No sign. |
 | Auto sort. | STORES, FOD, KIT, REVIEW, LUNCH. No sign. |
 | Undo. | LUNCH, STORES, KIT, REVIEW, FOD. No sign. |
@@ -547,7 +729,47 @@ On the Week inspect what a scheduler can press while the sign shows. The Ground 
 
 Draft throughout. No pending count. Neither equal starts nor moving equal-start rows creates a time inversion.
 
+From the blank KIT between STORES and REVIEW, type REVIEW 08:00. Same order, sign up across KIT. Undo. Plain. On that blank copy file REST for a free person other than the two meeting holders, all day. LUNCH, STORES, KIT, REVIEW, FOD, REST. Ring REST. Plain. Auto sort gives STORES, FOD, REVIEW, LUNCH, KIT, REST. Plain. Undo restores LUNCH, STORES, KIT, REVIEW, FOD, REST. Clear times on an existing input by setting REVIEW all day. It stays between KIT and FOD. Auto sort gives STORES, FOD, LUNCH, KIT, REVIEW, REST. All three untimed items come last, typed first, then filing order.
+
 **Picture:** one blank between timed rows, the same line at 10:00, cleared and restored, then both sorts.
+
+---
+
+### RING — Accept on Edit Schedule (D4884)
+
+**PC then phone · H · press on Week unless the row says Board.** Compare the last panel of `D:/raptor-work/680/pub/ring/question-5.png` and both `g2/desk-week-ring.png` and `g2/phone-week-ring.png` under the same pub folder. Check a thin cyan box round the whole accepted line, including its people. No new box on a neighbour or on Personal Inputs. Picture at once, just before six seconds and after seven. No scrolling to fetch the row. Check counts at once and again after fading.
+
+#### RING-1. First acceptance and another acceptance
+
+| Press | EXPECTED |
+|---|---|
+| Start issued Early. On Week reject REVIEW. | EARLY, BRIEF. **1** removal H. |
+| On Week accept REVIEW. | EARLY, REVIEW, BRIEF. **0**. Ring REVIEW on Week. |
+| Reject, then accept there again about three seconds into the first ring. | EARLY, BRIEF **1** removal H. Then EARLY, REVIEW, BRIEF **0**. Fresh full ring. Still there at the first expiry, gone about six seconds after the second Accept. |
+| Undo the second Accept after fading. Redo. | EARLY, BRIEF **1** removal H. Then EARLY, REVIEW, BRIEF **0**. No fresh ring. |
+| Reopen Early, reject. In the filing change Start to 08:30, Save, then Accept on Week. | Until Accept EARLY, BRIEF, **1** removal H. Then EARLY, REVIEW, BRIEF, **1** time H. Ring REVIEW around the row, dotted 08:30 under the changed words. The dots last after the ring. |
+| Restore 09:00. | EARLY, REVIEW, BRIEF **0**. No new ring or dots. |
+
+On a fresh draft type EARLY 08:00 and BRIEF 10:00. File an **Other** called TRIP 09:00 to Unavailable. Reject it there and press **→ Ground** under Personal Inputs on Week. Until that press EARLY, BRIEF, no programme ring. Then EARLY, TRIP, BRIEF, ring TRIP on Week **for its first programme acceptance**. Reject and choose **→ Unavail**. EARLY, BRIEF each time, no Week ring. Draft throughout.
+
+From issued Top reject on Week, scroll so only the control and no part of Ground is in view. Accept. No jump. Bring Ground into view at once by hand. EARLY, REVIEW, BRIEF, ring REVIEW, **1 Order H**. In separate repeats open View-only Sched and Original during the ring. No ring there, issued REVIEW, EARLY, BRIEF. S signing in afterwards sees EARLY, REVIEW, BRIEF **1 Order H**, no ring.
+
+#### RING-2. Common, and the arrivals that do not light up the Week
+
+**Both widths.** Use 4-12's issued Stores with SAFETY, keeping its people constant. Then use fresh drafts as indicated.
+
+| Press | EXPECTED |
+|---|---|
+| Reject SAFETY on Week. | Common SODB, SQN PT, MASS DEBRIEF. **1** removal H. Ground STORES, REVIEW, BRIEF. |
+| Accept SAFETY on Week. | Common SODB, SAFETY, SQN PT, MASS DEBRIEF. **0**. Ring SAFETY on Common alone. Ground unchanged. |
+| On draft Early with that same Common list, change SAFETY from ALL AVAIL to one free named person. Save and go straight to Week. | Ground EARLY, REVIEW, BRIEF, SAFETY. Common SODB, SQN PT, MASS DEBRIEF. **No Week ring**. Repeat to Board for ring SAFETY on Ground. |
+| Restore ALL AVAIL by Save. | Ground EARLY, REVIEW, BRIEF. Common SODB, SAFETY, SQN PT, MASS DEBRIEF. No Week ring. On the Board ring SAFETY on Common. |
+| Fresh draft Early, Board + Item → KIT. Done straight away. | EARLY, REVIEW, BRIEF, KIT. Ring KIT on Board, none on Week. |
+| Fresh draft Early, file DRILL 08:30–08:45 for a free person from Inputs. Open Week at once. | EARLY, DRILL, REVIEW, BRIEF. No Week ring. Repeat to Board for ring DRILL. |
+| Move DRILL to Thursday's draft KIT 08:00, BUS 12:00 by its dates. | Fri EARLY, REVIEW, BRIEF. Thu KIT, DRILL, BUS. No Week ring. Repeat to Board for ring DRILL there. |
+| Fresh draft Early, reject REVIEW on Board. Accept on Board, press Done straight away. | EARLY, BRIEF, then EARLY, REVIEW, BRIEF. Ring REVIEW on Board only. No transferred box on Week. |
+
+**Picture:** both acceptance routes on each width, the Common line, the restart across expiry, the waiting dots alone, the unchanged scroll and the same line on the issued face.
 
 ---
 
@@ -555,7 +777,7 @@ Draft throughout. No pending count. Neither equal starts nor moving equal-start 
 
 ### 3-11. The missing middle line, by two plans and by three
 
-**PC · S, H, R · Friday, draft at first.** D4880, D4785, D4781, D4780, D739, D740, D4165, D4167, D98, D103.
+**PC · S, H, R · Friday, draft at first.** D4882, D4785, D4781, D4780, D739, D740, D4165, D4167, D98, D103.
 
 Use a clear Ground Programme. REVIEW and LUNCH are meetings for different people, filed in that order. All starts 09:00. All ends 09:30. H types MIDDLE with **+ Item**. Save the starting day at each fork.
 
@@ -576,7 +798,7 @@ Use a clear Ground Programme. REVIEW and LUNCH are meetings for different people
 | H picks A. | REVIEW, LUNCH. **1** MIDDLE missing, H. No Order. |
 | H picks B. | REVIEW, MIDDLE, LUNCH. **0**. |
 
-Check the issued signatures throughout. To check *working* signatures, make an independent remark on B, sign again, pick A then B. B must recover that signed content and its four working names. Restore the remark.
+Check the issued signatures throughout. For working names, H puts ROOM 2 on MIDDLE on B, **1** remark H. Sign again, still **1**. Pick A, REVIEW, LUNCH, **1** MIDDLE missing H. Pick B, REVIEW, MIDDLE, LUNCH, **1** remark H and all four working names back. Clear ROOM 2, **0**.
 
 **Picture:** MIDDLE where it was typed, its sorted place, its dragged place, the single missing-item line on A and the clean return to B.
 
@@ -587,15 +809,17 @@ Reopen draft B at REVIEW, MIDDLE, LUNCH before the sort. A has REVIEW, LUNCH. H 
 | Press | EXPECTED |
 |---|---|
 | S rejects REVIEW on B. | MIDDLE, LUNCH. Draft. |
-| S accepts REVIEW. | REVIEW, MIDDLE, LUNCH. Draft. Ring REVIEW. |
-| S signs and publishes B. | REVIEW, MIDDLE, LUNCH. **0**. |
-| S picks C directly, then B. | After each REVIEW, MIDDLE, LUNCH. **0**. |
+| S looks at C. | MIDDLE, LUNCH. B still live. Draft. |
+| S accepts REVIEW. | MIDDLE, REVIEW, LUNCH. Draft. Ring REVIEW. |
+| S looks at C. Undo the acceptance on B. Redo. | C MIDDLE, REVIEW, LUNCH. Undo leaves MIDDLE, LUNCH on both. Redo gives both MIDDLE, REVIEW, LUNCH. Draft. No fresh ring. |
+| S signs and publishes B. | MIDDLE, REVIEW, LUNCH. **0**. |
+| S picks C directly, then B. | After each MIDDLE, REVIEW, LUNCH. **0**. |
 | H picks A. | REVIEW, LUNCH. **1** MIDDLE missing, H. |
-| H picks C. | REVIEW, MIDDLE, LUNCH. **0**. |
-| H picks B. | REVIEW, MIDDLE, LUNCH. **0**. |
-| H presses Undo. | C REVIEW, MIDDLE, LUNCH. **0**. |
+| H picks C. | MIDDLE, REVIEW, LUNCH. **0**. |
+| H picks B. | MIDDLE, REVIEW, LUNCH. **0**. |
+| H presses Undo. | C MIDDLE, REVIEW, LUNCH. **0**. |
 | H presses Undo again. | A REVIEW, LUNCH. **1** MIDDLE missing, H. |
-| H presses Redo twice. | C then B. Each REVIEW, MIDDLE, LUNCH. **0**. |
+| H presses Redo twice. | C then B. Each MIDDLE, REVIEW, LUNCH. **0**. |
 
 Repeat from the saved draft B **after Auto sort**, with C copied from that B. Reject and accept on B. Expect MIDDLE, LUNCH while off, MIDDLE, REVIEW, LUNCH on return. Issue B. H picks A, C, B. Expect REVIEW, LUNCH, **1** MIDDLE missing H. Then MIDDLE, REVIEW, LUNCH, **0** on C and on B.
 
@@ -628,7 +852,7 @@ Reload and sign back in. B remains MIDDLE, REVIEW, LUNCH. Original still shows B
 
 ### The five sizing lines
 
-1. **Type — FULL, high risk. G, D, A, C and H.** Saved plans, publication, signatures, Undo, shared calculations, real drags, independently drawn marks and different roles. E also applies, for the sign (D4881).
+1. **Type — FULL, high risk. G, D, A, C and H.** Saved plans, publication, signatures, Undo, shared calculations, real drags, independently drawn marks and different roles. E also applies, for the sign (D4883).
 2. **What only the walk can find.** A lost last keystroke, the wrong row carried, a hidden meeting, a wrong flash or ring, a control that cannot be reached, a false name after changing people, a plan that differs after reopening, or a disagreement between the working, issued and printed day.
 3. **What the ledger says.** The December pending handover found 19 faults across 45 scenarios. Its later release took 86 and 61 minutes for two walkers. The 28 December shared-input walk took four walkers 34–43 minutes each for 56 scenarios. The next shared-input walk took four walkers 47 minutes for 42 rows and found three faults in passing notes. The 30 December changes-list walk took 69 minutes for eleven rows and a plain-user round. Allow more per joined case here for signatures, multiple people and repeated saved comparisons.
 4. **Chosen walk.** Four fresh Opus 5.6, high thinking, one frozen build, separate saved worlds, blind to one another. W1 signs off. The host does the exact appearance checks on his PC. Three unaided Ground tasks come before any explanation.
@@ -636,33 +860,68 @@ Reload and sign back in. B remains MIDDLE, REVIEW, LUNCH. Original still shows B
 
 ### Allocation and time
 
-A press below means a meaningful operation to check. A completed form, a drag, a plan pick, an Undo and a confirmation each count. Opening and closing the lists, individual characters, preparation and photography add time. These are estimates, not measured presses.
+These are minutes of walking with prepared starting copies, a working route guide and picture capture ready. Allow for the changes of hand, reading both lists, watching the ring fade, the reload and pictures. For DATES allow separate endings as well as the straight run. Each walker gets 4-17's starting days and reversal instructions. Give the tasks to W4 before any cases. W1 starts at 4-17, W2 at 4-18, W3 at 4-20 and W4 at 4-19. Then take the remaining assigned cases in order.
 
-| Walker | Assignment | Cases | Estimated presses | Minutes |
-|---|---|---:|---:|---:|
-| W1, signs off | W1-1 to W1-12. Ordinary use, marks, every history entrance, grips, sorts, notes, templates, stores, brief settings and output. Both widths. | 12 | 230–280 | 70–85 |
-| W2 | W2-1 to W2-12. Several hands, duplicate lines, displaced filings, absence, postings, publication, withdrawal, the last press after switching. Five-minute hunt. | 12 | 220–270 | 75–90 |
-| W3 | 3-1 to 3-11, including the replacement above. Attribution across plans, inputs, OIL, postings, loading and three-plan returns. Ten-minute hunt. | 11 | 155–195 | 85–100 |
-| W4, first part | 4-1 to 4-8. Returns, arrivals, two hands, two plans, sorts and changed kinds. | 8 | 75–90 | 45–55 |
-| W4, second part | 4-9 to 4-16. Calendar, shared inputs, Common Programme, typing, touch, loads and amendments. | 8 | 100–125 | 55–65 |
-| W4, the sign | SIGN-1 to SIGN-3. Both sizes and sideways. | 3 | 30–40 | 15–20 |
-| W4, first of all | Three unaided Ground tasks. | 3 | 20–35 | 10–15 |
-| Host, PC | PC-1 to PC-6. Appearance, fit, wrapping, actual output and any touch route the cloud could not deliver. | 6 | 40–60 | 20–30 |
+| Case | Walker | Where | Minutes |
+|---|---|---|---:|
+| 4-1 | W3 | PC | 7 |
+| 4-2 | W3 | PC | 5 |
+| 4-3 | W1 | PC | 7 |
+| 4-4 | W4 | PC | 7 |
+| 4-5 | W4 | Phone | 6 |
+| 4-6 | W4 | PC | 7 |
+| 4-7 | W4 | Phone 6, PC 5 | 11 |
+| 4-8 | W4 | Phone 4, PC 7 | 11 |
+| 4-9 | W4 | PC | 10 |
+| 4-10 | W4 | PC | 10 |
+| 4-11 | W4 | Phone | 10 |
+| 4-12 | W4 | PC | 11 |
+| 4-13 | W4 | PC | 10 |
+| 4-14 | W4 | PC 4, phone 10 | 14 |
+| 4-15 | W2 | PC | 6 |
+| 4-16 | W4 | PC | 16 |
+| 4-17 | W1 | PC | 28 |
+| 4-18 | W2 | PC | 44 |
+| 4-19 | W4 | PC | 30 |
+| 4-20 | W3 | PC | 37 |
+| 4-21 | W2 | PC, 3 loads × 4 and 3 templates × 6 | 30 |
+| 4-22 | W3 | PC | 9 |
+| 4-23 | W3 | PC | 8 |
+| SIGN-1 | W1 | PC, including caret | 6 |
+| SIGN-2 | W1 | Phone, including caret and sideways | 8 |
+| SIGN-3 | W1 | PC | 5 |
+| RING-1 | W1 | PC 6, phone 8 | 14 |
+| RING-2 | W1 | PC 5, phone 7 | 12 |
+| 3-11 | W3 | PC, parts 1 / 2 / 3 at 5 / 7 / 6 | 18 |
+| Task 1 | W4 | Phone | 5 |
+| Task 2 | W4 | PC | 4 |
+| Task 3 | W4 | Phone 4, PC 3 | 7 |
+| **This page** | **All four** | **29 numbered cases and three tasks** | **413** |
 
-**Total:** 54 numbered walker cases, three additional unaided tasks and six host cases. About **870–1,095 meaningful operations**.
+**Ground work by walker** comes to W1 80, W2 80, W3 84 (including 18 for 3-11) and W4 169. The date cases alone take 139. No fifth walker.
 
-**Elapsed time:** allow **125–155 minutes**, plus roughly 5–10 minutes to start. These figures assume the starting days are ready. They exclude fixes and repeated walks.
+| Walker | Work carried over from the host plan | Minutes carried over | With this page |
+|---|---|---:|---:|
+| W1, signs off | W1-1 to W1-12, both widths, ordinary use, marks, History, grips, templates and output | 80 | 160 |
+| W2 | W2-1 to W2-12, both widths as assigned, several hands, postings, publication, withdrawal and five-minute hunt | 85 | 165 |
+| W3 | 3-1 to 3-10, PC and 3-1 on phone too, inputs, OIL, postings, loads and ten-minute hunt. Count 3-11 only above. | 78 | 162 |
+| W4 | All this walker's work is above | 0 | 169 |
+| Host | PC-1 to PC-6, appearance, fit, wrapping and actual output, comparing the phone pictures too | 25 | 25 |
 
-All four walkers can start together. W4 does the unaided round first, then its two parts separately. No fifth walker. The host's appearance pass can run alongside them. If the cloud cannot start, use the permitted PC fallback and report the revised time.
+**Whole walk** — 24 + 11 + 23 + 3 SIGN + 2 RING = **63 numbered cases**, three tasks and six host cases. **656 walker-minutes**, **681 person-minutes** with the host. With all four starting together and the host alongside, allow **169 minutes elapsed**, plus 5–10 to get going. These are estimates. Making the worlds, clearing orders, fixes, retries and sign-off after evidence is in are extra. Log actual times. If the cloud cannot start, use the permitted PC fallback and recalculate.
+
+**If time is cut**, drop 4-15 first (6, W2, the clean load is also in 4-21), 4-2 next (5, W3, the same lower-gap choice is in 4-1), then 4-5 (6, W4, two hands also in task 3) and 4-4 (7, W4, time and sort also in 4-6). That leaves 160 / 159 / 157 / 156 minutes before start-up. The ✕ note, the precise surviving times and the disappearing drag name would lose coverage. Keep all four cases unless time is cut.
+
+If the ceiling is **160 person-minutes for this page alone**, keep one clean Here and one Away run per date case, including H and R between them, both doors, the intermediate checks, Undo and Redo. Allow 14 + 20 + 15 + 17 = 66 minutes. Keep all six 4-21 runs (30), 4-22 (9), SIGN-1 to SIGN-3 (19), RING-1 and RING-2 (26) and 4-9 (10). That is **160**, a partial walk only. Defer the other cases and duplicate endings. Record exactly which combinations went unpressed.
 
 ### Corrections elsewhere in the existing walk
 
 - **W1-7:** a newly typed 07:00 Ground item stays at the foot until Auto sort or Sort all. Check it in place before each sort. Preserve the existing cancel, repeat and signed-day checks.
 - **W2-2:** where both original turns stand, expect both names, newest last. When one pair is restored, retain only the maker of the other.
-- **3-1:** returning by date restores the row at its own place. A new pending rejection on an otherwise restored day fails the new expectation. Keep the older separate amendment problem on the evidence sheet.
+- **3-1.** Start the inputs in time order on both plans, typed then filed at ties. Keep the original meeting tied with its typed line. Give the other inputs distinct starts. Accept and → Ground put them at their times, ring each. The date return does the same. No change for a row fully restored, no second Accept. An outstanding rejection after a return by date fails. Keep the older separate amendment problem on the evidence sheet.
 - **3-5:** press H's Undo before signing H out. Use another saved ending to check S's subsequent pick.
-- **3-9:** use genuinely indistinguishable old rows for the no-motion case. Separately create two distinct equal-time typed rows. Reverse them, then Auto sort. They return to creation order. S does not retain an Order difference that the sort removed.
-- **3-10:** use the actual button shown to place the two-day meeting. A Meeting gets no move to Unavailable. Check both dates and the note identifying the day already holding its row.
+- **3-6 and 3-9.** Omit only the rare names listed in §D. For the no-motion case make indistinguishable rows afresh in creation order. Separately create two distinct equal-time typed rows. Reverse them, then Auto sort. They return to creation order. S loses the Order difference that the sort removed.
+- **3-10:** use Accept on the destination date to place the two-day meeting. A Meeting gets no move to Unavailable. Check both dates and the note identifying the day already holding its row.
 - **All walkers:** the Ground order rules in this section replace every older expectation of automatic movement while typing or of a same-start drag surviving Auto sort.
 
 ### Plain-user round — send these three tasks alone
@@ -672,132 +931,47 @@ Give W4 only the starting sign-in, date and task. Withhold the remaining cases, 
 | Task given to the walker | Starting state kept by the host | What to record afterwards |
 |---|---|---|
 | **1. Phone, Hunter.** “Ranger's REVIEW has moved to 07:00. Find it, tell me what everyone currently sees, then check Friday and publish the change.” | EARLY 08:00, BRIEF 10:00, REVIEW issued 11:00 and now 07:00, still last. | First place searched. Whether the walker mistakes the issued time for the new one, files it again, misses it or publishes without noticing its place. |
-| **2. PC, Hunter, starting on Edit Schedule.** “Take REVIEW off Friday without deleting Ranger's filing. Put it back. Put STORES CHECK last and leave the other lines in their present order.” | STORES CHECK, REVIEW, BRIEF, BUS. Issued. | First press, confusion between ✕, Reject, CX and Delete, how acceptance is found, whether the ring looks like an amendment, the search for a grip, and any accidental sort. |
+| **2. PC, Hunter, starting on Edit Schedule.** “Take REVIEW off Friday without deleting Ranger's filing. Put it back. Put STORES CHECK last and leave the other lines in their present order.” | Bus with STORES called STORES CHECK. Issued. | First press, confusion between ✕, Reject, CX and Delete, how acceptance is found, whether the ring looks like an amendment, the search for a grip, and any accidental sort. |
 | **3. Phone, Saber.** “You have taken over Friday. Make a spare plan. Tell me what is waiting, who changed the order, and put the order back.” | STORES, KIT, RADIO, BUS issued at 09:00. S has turned KIT and STORES. H has turned BUS and RADIO. Both turns stand. | Whether the walker can identify both people, distinguish the copy from a change, find the issued order and restore it. Whether the walker thinks Auto sort remains switched on. |
 
-For the third task also give the walker the PC version of Friday with REVIEW restored to 09:00 after Ranger saved 11:00 and Hunter sorted. Ask only “Friday says 1 pending. What is it, who did it, and put it back.” This is the second ending of task 3.
+For the third task also give the walker the PC Early copy of Friday with REVIEW restored to 09:00 after Ranger saved 11:00 and Hunter sorted. Ask only “Friday says 1 pending. What is it, who did it, and put it back.” This is the second ending of task 3.
 
 Keep their first explanation before helping. Capture each wrong turn. Have them open and close the windows they encounter, including Close, ✕, Escape and outside where offered. Check the result on Inputs, the schedule, the person's details and bell where applicable. Then release the numbered instructions.
+
+**Host's check after the unaided round.** Task 1 shows 11:00 issued, 07:00 working, **1** time R. If H sorts before issue, REVIEW, EARLY, BRIEF, still **1** R. Either order may go out, **0** after AL1. Task 2 gives STORES CHECK, BRIEF, BUS **1** removal H, then STORES CHECK, REVIEW, BRIEF, BUS **0**, ring REVIEW on the accepting face. Finish REVIEW, BRIEF, BUS, STORES CHECK **1 Order H**. Task 3 starts KIT, STORES, BUS, RADIO **1 Order S, H**, same on the copy. STORES, KIT, RADIO, BUS **0**. The PC ending starts EARLY, BRIEF, REVIEW **1 Order H** at the sort. EARLY, REVIEW, BRIEF **0**.
 
 ### Coverage before dispatch
 
 - Keep the existing roll-call and the 69-lesson check. Add Ground order, ring, return, sort, plan preview, issued face and History to the relevant rows. Give W4 the lessons on real gestures, passing feedback, pinned controls, focus, saved results, changed input kinds and a second press inside a mark's lifetime.
 - Exercise Ground addition, editing, acceptance, dragging, both sorts, the changes window and the issued face at both widths across the four assignments. Use a short phone, sideways phone and 700-pixel-high laptop for fit. For SIGN, also check the narrowest desktop just above the phone layout and a middle width.
-- The host first proves each starting route on the frozen build. Check the actual control wording, the permission for R to file for somebody else, where the plan look opens, and the weekly dates. Check the saved order before relying on a starting copy.
-- Keep W1's crowded weekend and adjacent days. Compare the signed and issued content, including after Undo of publication. Keep the older-build saved-data comparison and reset route.
-- The host checks the approved mark and bubble drawings at both sizes. For SIGN, add its drawing and measured parts before walking it. Name any drawing with no corresponding measurement record.
+- The host first proves each starting route on the frozen build. Check the actual control wording, the permission for R to file commitments for somebody else, where the plan look opens, and the weekly dates. Check the saved order before relying on a starting copy.
+- Keep W1's crowded weekend and adjacent days. Compare the signed and issued content, including after Undo of publication. Keep the reset route on fresh days.
+- The host compares both approved drawings and the g2 pictures with the new evidence. Record measured parts, both widths and any missing comparison. Keep the approved mark and bubble checks too.
 - Use the existing route guide after the unaided round. No new user task needs a new route solely because a line now stays still.
 - Clear each walker's complete order independently before starting. The host checks this plan against the rulings, examines the deciding pictures and reproduces each finding. W1 alone signs off once the combined evidence is complete.
 
-### Repetitions for tests
+### What the pictures cannot prove
 
-These are the checks to verify on the final build before counting their coverage. No test result is claimed here.
-
-| Repetition | Named check and exact claim | Limit |
-|---|---|---|
-| Many orders of typed times, arrivals, drags and restores | **Ground order**, including its random rounds. Only an allowed move changes a standing row's place. | Calculation and simulated actions. Does not prove a grip works. |
-| A genuine drag compared with the old arrow action | **Drag named**. A mouse drag in each covered list writes the right history line and maker. | Simulated pointer route. W1, W2 and W4 still carry real grips. |
-| Every parked sheet after each input change | **Plan sheets** and **Plan inputs**. A pick, copy, removal and reversal preserve the right input and each sheet's order. | Saved records and simulated controls. The walk checks visible previews, picks and the reloaded result. |
-| Identical wording, exact ties and competing histories | **Who did it — lines alike**, **Order who**, and **Ground order names**. Preserve each known maker. Use “earlier” only when the record cannot tell. | Prepared records and comparisons. Confirm each named case exists on the final build. |
-| Exact ring expiry and repeated expiry | **Ground order**. Check the same row a second time, the old expiry firing, and another row arriving meanwhile. | Controlled clock. The walk checks what the person sees. |
-| Sign's repeated combinations | **Ground times out of order**. Timed inversion, equality, missing time, Undo, the Board alone, exclusion from counts and signatures. | Simulated rendering. The walk checks actual fit, appearance and neighbouring presses. |
-
-Exact simultaneous creation, damaged records, cancelled browser gestures, two fingers, and a redraw during a carry need their own named checks if claimed. Where the host cannot identify one, mark the claim uncovered. Do not substitute an invented control.
+A visible ring fading does not measure an exact timer boundary. A saved look is evidence of the rows shown, not of what is held out of sight. Mark simultaneous creation, exact expiry, cancelled browser gestures, two fingers and a redraw mid-carry uncovered unless separately shown. Do not manufacture controls or infer a result from a different route.
 
 ---
 
 ## D. What changed or was left out
 
-| Source | Disposition |
+| Cases | Disposition |
 |---|---|
-| Opus 1 | 4-1. Kept both Reject and moving the date. S alone owns the turn. The proposed jump to the top contradicts D4880. |
-| Opus 2 | 4-4. The time alone waits while it explains the drag. Show the owner the disappearance and return of the name. |
-| Opus 3a | 4-2. Combined the row's ✕ with the second rejection and return. |
-| Opus 3b | 4-8. Use Other. D2954 rules out putting a Meeting under Unavailable, even if an older control still offers it. |
-| Opus 3c, 3f | 4-8. Kept Delete, Undo and the change to LL and back. The kind-change return rings. Record Undo's ring separately. |
-| Opus 3d | 4-9. Kept both Calendar directions and the return through the input window. |
-| Opus 3e | 4-12. Combined the change to ALL AVAIL with two unlike plans. The same-day return ring remains open. |
-| Opus 4 | 4-12. D955 keeps Common's time placement. Control the people behind ALL AVAIL so D4620 cannot create an unexplained second count. |
-| Opus 5 | 4-13. Kept every time box, the immediate grip or sort, the Week puck and the section grip. |
-| Opus 6 | 4-11. Kept the signed amendment, all day, member's issued face and fresh appointment. |
-| Opus 7 | 4-6. Kept the preview, both unlike plans and S's surviving sort. |
-| Opus 8 | 4-7. Kept the draft and both sorts, beside a no-motion sort and Common-only movement. |
-| Opus 9 | 4-16. Separated LUNCH's return from BRIEF's independent order. Restoring LUNCH alone cannot erase BRIEF's remaining difference under D98. Added an isolated return that must give zero. |
-| Opus 10 | 4-14. Kept long, quick, refused and sideways drops, thumb scrolling, Desktop layout and the ring during another drag. |
-| Opus 11 | 4-14. A new typed item is last until sorted. Moving only that addition produces no separate Order. |
-| Opus 12 | 4-10. Kept the two absences and added both return orders. |
-| Opus 13–14 | SIGN-1 and SIGN-2. Separate approval block. Kept cancelled rows, reachability and publication. |
-| Astra 1 | 4-4. Combined with the opposite drag. Replaced RECORD for the count with the settled expectation. |
-| Astra 2 | 4-3. The two filing doors have one expected place. Only the relative order of the returning 10:00 meetings is RECORD. |
-| Astra 3 | 4-5. Kept both names, the surviving time, plan copy, Undo and added Redo. |
-| Astra 4 | 4-2. **BRIEF, EARLY, REVIEW**, S alone. REVIEW first and H sharing credit contradict the settled readings of D4880 and D4780. |
-| Astra 5 | 4-7. Kept the Common-only sort and the moving Ground sort. The Order belongs to the sorter when his turn survives. |
-| Astra 6 | 4-8. A member's kind change leaves the rejection standing under D1399. The scheduler's restoring Save rings. |
-| Astra 7 | 3-11. Joined the three-plan journey to the missing typed line. Press Auto sort to establish typed-first where that is the intended start. |
-| Astra 8 | 4-13. Kept Escape before release and the actual Week section grip. Allowed an End later than the changed Start. |
-| Astra 9 | 4-9. The pre-existing B difference belongs to H at the pick. The input's return itself earns no Order name. |
-| Astra 10 | 4-11. Kept all three editing places, both people, the changed remark and waiting underline. |
-| Astra 11 | 4-12. Retained Common's filing order and A's actual Ground sort. B keeps the earlier place. |
-| Astra 12 | 4-15. A load and a pick give no ring. Kept both confirmation answers and three Undo steps. |
-| Astra 13 | SIGN-2. Combined with the phone appearance check. Kept both sides of publication. |
-| Astra 14 | SIGN-3. Equal starts never raise the proposed sign. Missing starts never raise it (D4881). |
-| Both plain-user lists | Three joined tasks. The third has two endings. Every distinct misunderstanding has a prompt or observation. |
-| Older 4-1, 4-4, 4-5, 4-8, 4-9 | Replaced automatic time movement and preserved same-start drags after sorting. Both contradict D4880. Their remaining dangers are in 4-4 to 4-7, 4-11, 4-13 and 4-14. |
-| Older 4-6 and 4-7 | Retained the order-only amendments, withdrawal, issued copies and actual print in 4-16. |
-| Older 4-10 and 4-11 | Retained Common and blank-time coverage in 4-12 and SIGN-3. W1-10 carries the template route. In W1-10 also save a draft containing three typed Ground rows, reorder them, apply the template to another draft and check the saved order. |
-| Ground arrows or a Week Ground-row grip | Unreachable. No walker is to manufacture either. |
-| Another person's ring on an already open Board | **NOT TODAY — DB-STEP.** Signing in afterwards is a different case. A second tab proves nothing. |
-| Simultaneous creations, hidden sheet contents and exact timer boundaries | Tests only. A person cannot inspect those facts on screen. |
-| Old demo data alone | Excluded by D56. New damage to a freshly made day remains in scope. |
+| 4-1 to 4-3, 4-7 to 4-10, 4-12, 4-16, 3-11 | Remove every expectation of a reserved place after a line left. Keep the tied gaps, two return orders, real and idle sorts, changed kinds, loads and third plan. DRILL still precedes SAFETY by filing order. Common to Ground rings on Board. |
+| 4-4 to 4-6, 4-11, 4-13 to 4-15 | Keep the disappearing and surviving names, shared people, signatures, time boxes, drags, both widths and full reversal. Give the early appointment to another free person to keep Ranger out of a clash. |
+| 4-17 to 4-23 | Dates, separate squadrons, acceptance on B and loading while away. A date that leaves the row standing may still change printed words. Undo restores the saved order. |
+| SIGN and RING | The approved button replaces the proposed extra label. The Week ring is settled for acceptance there alone. No proposal to put to the owner. |
+| Old data alone, D56 | No stored demo order, old identifiers, migration or old-build-only comparison. Reopen fresh work to check for new damage. |
+| Impossible today, docs/cannot-happen-today.md | No arrival by someone else while signed in, shared Undo through sign-in, second device or tab, transfer, borrowed person or mixed-squadron filing. No Ground arrows, Week Ground row grip or Meeting moved to Unavailable. No reliance on an unsaved open box following Undo. |
+| [WAITING-NAMES-RARE] | Leave out the two-placeholder removal and replacement puzzles, the loaded identical In-time or Traffic lines, names after staffing or reissuing a deleted input's loaded row, the two hands behind the Thursday/Friday removal wording and the later acceptance taking credit for an earlier move and time. Keep ordinary loads, distinct rows and picks. |
 
-### Other contradictions to remove before dispatch
+## E. For the host
 
-- D4880's typed-first rule applies at sorting and to incoming placement. It does not lift a newly typed line through an existing meeting.
-- A change of time followed by a deliberate sort can leave an Order when the time is restored. The promise of nothing waiting applies when the day really matches the issue.
-- A plan's missing typed line is a separate difference. Passing through that plan cannot reverse the other plans' rows.
-- A published day's four issued signatures are permanent on that version. They are not four working signatures ready for a new amendment.
-- A scheduler's change to a single-person request's times or remark reaches Inputs under D740. Adding a puck to its programme row does not by itself prove the original filing acquired that person.
-- The two older readings that named the person who merely restored an input, or used the last saved times to place a new filing, are superseded for this walk.
+- **4-10.** The design gives “earlier” when two different arrivals compete. It does not spell out the combined line or time when one return is an explicit Accept and a second pair has a known maker. Keep H for STORES against LUNCH. Record the mixed line and timestamp in each direction. The single-hand control must say H.
+- **4-17 to 4-20.** Check the Away route on the frozen build. The older note in `docs/ui-contracts.md` under the one-row rule describes a refusal to edit an accepted input from another week. Today's design requires the off-week edits. If refused, picture the words and week, report that route blocked and keep the Here results separate.
+- **Before dispatch** prove the chosen dates, till defaults, permission and template routes, and that the saved worlds have no extra clashes. Check 4-4's three pictures against History. The cancelled timed line in SIGN-1 follows the stated reading of D4883.
 
----
-
-## E. For the owner
-
-### 1. Two meetings competing for the same place
-
-DRILL was filed first for 10:00. A scheduler rejects it. SAFETY is filed for 10:00. The scheduler accepts DRILL again.
-
-- **A. DRILL, SAFETY.** Keep their filing order.
-- **B. SAFETY, DRILL.** Put DRILL immediately before the next line that used to follow it.
-
-**Recommend A.** The earlier filing keeps its place among meetings of the same time. Auto sort then leaves the pair alone.
-
-### 2. The amber sign — ANSWERED 31 Dec 26 (D4881)
-
-A meeting at the foot of Friday changes from 11:00 to 07:00.
-
-- **A.** Show **Times out of order** beside Ground Programme on the Board and Edit Schedule. Ignore blank starts. Include a cancelled line while its time is still shown.
-- **B.** Change the wording, position or which lines bring the sign up.
-
-**Recommend A**, with the proposed drawing and real phone and PC pictures. A blank start gives no time to compare. A visible cancelled line can still make the list read out of sequence. Keep the sign out of the issued schedule, signatures, History and pending count.
-
-**Answered:** the Auto sort button itself turns amber, on the Board alone; a blank start never brings it up. The choices above are the old proposal. That a cancelled line counts is the agent's reading, to be told him.
-
-### 3. A meeting comes from Common to Ground
-
-A scheduler opens an ALL AVAIL meeting, replaces ALL AVAIL with named people and presses Save. Its row leaves Common and appears on Ground.
-
-- **A.** Give it the same six-second ring as a newly accepted meeting.
-- **B.** Give it no ring because the meeting was already on that day.
-
-**Recommend A.** The scheduler has to find it in a different list. The ring tells him where it went. It adds no pending change of its own.
-
-### To show the owner — no decision needed for this walk
-
-A scheduler drags REVIEW above STORES. A member gives REVIEW an earlier time. **To go out** then shows the time alone. The member restores the old time. The original scheduler's Order and time appear again.
-
-Keep this as the expected result. Show all three pictures beside the original History line. Do not reopen the settled rule about where a retimed meeting stands.
-
-**Rulings:** none recorded this session. D4690 and D4880 applied with the eight supplied clarifications.
-
-**Not checked:** Planning only. No browser, tests, running build, saved records, pictures or physical phone checked. Press counts and times are estimates. The host still needs to prove the starting routes and clear the orders. No files changed.
+**Planning only.** Worked from the rulings, the design, the walk papers and the supplied pictures. No app source or tests read, no walk run, no verdict on the build.
