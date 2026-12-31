@@ -2831,7 +2831,7 @@ await pg.waitForSelector('#flowSvg .ball', { timeout: 15000 });
   const merged = await pg.evaluate(async () => {
     const t = window.__coreForTests, id = t.sylIdOf('2026');   /* a v3 block (id + sylcat), per the §19 guardrail */
     await t.applyStudents({ courses: ['THEIRS'], sylcat: [{ id, name: t.sylName(id) }], byCourse: { THEIRS: {
-      plan: { sylId: id }, bySyllabus: { [id]: { roster: ['VISITOR'], marks: {}, dates: {} } } } } });
+      plan: { sylId: id }, bySyllabus: { [id]: { roster: [{ id: 'ssmokevis', name: 'VISITOR' }], marks: {}, dates: {} } } } } });
     return [...document.querySelectorAll('#courseSel option')].map(o => o.textContent);
   });
   ok('opening a file adds its courses without deleting yours',

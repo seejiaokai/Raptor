@@ -1248,7 +1248,18 @@
   "put": "",
   "tests": [
    "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading.test.tsx"
+   "src/tracker/trk-reading.test.tsx",
+   "src/tracker/trk-histories.test.tsx",
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/gone-random.test.ts",
+   "src/tracker/trk-students-file.test.tsx",
+   "src/tracker/trk-write-seam.test.ts",
+   "src/tracker/trk-restore.test.ts",
+   "src/tracker/trk-rows.test.ts",
+   "src/tracker/msq-night-press-held.test.tsx",
+   "src/tracker/trk-refusals.test.tsx",
+   "src/tracker/tracker.test.tsx",
+   "src/tracker/trk-reading-app.test.tsx"
   ]
  },
  {
@@ -1259,7 +1270,18 @@
   "put": "",
   "tests": [
    "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading.test.tsx"
+   "src/tracker/trk-reading.test.tsx",
+   "src/tracker/trk-histories.test.tsx",
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/gone-random.test.ts",
+   "src/tracker/trk-students-file.test.tsx",
+   "src/tracker/trk-write-seam.test.ts",
+   "src/tracker/trk-restore.test.ts",
+   "src/tracker/trk-rows.test.ts",
+   "src/tracker/msq-night-press-held.test.tsx",
+   "src/tracker/trk-refusals.test.tsx",
+   "src/tracker/tracker.test.tsx",
+   "src/tracker/trk-reading-app.test.tsx"
   ]
  },
  {
@@ -1282,7 +1304,17 @@
   "tests": [
    "src/tracker/trk-reading.test.tsx",
    "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx"
+   "src/tracker/trk-reading-app.test.tsx",
+   "src/tracker/trk-histories.test.tsx",
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/gone-random.test.ts",
+   "src/tracker/trk-students-file.test.tsx",
+   "src/tracker/trk-write-seam.test.ts",
+   "src/tracker/trk-restore.test.ts",
+   "src/tracker/trk-rows.test.ts",
+   "src/tracker/msq-night-press-held.test.tsx",
+   "src/tracker/trk-refusals.test.tsx",
+   "src/tracker/tracker.test.tsx"
   ]
  },
  {
@@ -1294,7 +1326,17 @@
   "tests": [
    "src/tracker/trk-reading.test.tsx",
    "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx"
+   "src/tracker/trk-reading-app.test.tsx",
+   "src/tracker/trk-histories.test.tsx",
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/gone-random.test.ts",
+   "src/tracker/trk-students-file.test.tsx",
+   "src/tracker/trk-write-seam.test.ts",
+   "src/tracker/trk-restore.test.ts",
+   "src/tracker/trk-rows.test.ts",
+   "src/tracker/msq-night-press-held.test.tsx",
+   "src/tracker/trk-refusals.test.tsx",
+   "src/tracker/tracker.test.tsx"
   ]
  },
  {
@@ -1321,7 +1363,17 @@
    "src/tracker/trk-reading-app.test.tsx",
    "src/tracker/trk-opening.test.tsx",
    "src/tracker/trk-opening-held.test.tsx",
-   "src/tracker/trk-opening-lines.test.tsx"
+   "src/tracker/trk-opening-lines.test.tsx",
+   "src/tracker/trk-histories.test.tsx",
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/gone-random.test.ts",
+   "src/tracker/trk-students-file.test.tsx",
+   "src/tracker/trk-write-seam.test.ts",
+   "src/tracker/trk-restore.test.ts",
+   "src/tracker/trk-rows.test.ts",
+   "src/tracker/msq-night-press-held.test.tsx",
+   "src/tracker/trk-refusals.test.tsx",
+   "src/tracker/tracker.test.tsx"
   ]
  },
  {
@@ -1355,7 +1407,17 @@
   "tests": [
    "src/tracker/trk-reading.test.tsx",
    "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx"
+   "src/tracker/trk-reading-app.test.tsx",
+   "src/tracker/trk-histories.test.tsx",
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/gone-random.test.ts",
+   "src/tracker/trk-students-file.test.tsx",
+   "src/tracker/trk-write-seam.test.ts",
+   "src/tracker/trk-restore.test.ts",
+   "src/tracker/trk-rows.test.ts",
+   "src/tracker/msq-night-press-held.test.tsx",
+   "src/tracker/trk-refusals.test.tsx",
+   "src/tracker/tracker.test.tsx"
   ]
  },
  {
@@ -1366,7 +1428,18 @@
   "put": "const m = await sGet(kMarksFor(c, n, s)); if (m)",
   "tests": [
    "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading.test.tsx"
+   "src/tracker/trk-reading.test.tsx",
+   "src/tracker/trk-histories.test.tsx",
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/gone-random.test.ts",
+   "src/tracker/trk-students-file.test.tsx",
+   "src/tracker/trk-write-seam.test.ts",
+   "src/tracker/trk-restore.test.ts",
+   "src/tracker/trk-rows.test.ts",
+   "src/tracker/msq-night-press-held.test.tsx",
+   "src/tracker/trk-refusals.test.tsx",
+   "src/tracker/tracker.test.tsx",
+   "src/tracker/trk-reading-app.test.tsx"
   ]
  },
  {
@@ -1378,7 +1451,18 @@
   "tests": [
    "src/tracker/trk-import-leave.test.tsx",
    "src/tracker/trk-import-held.test.tsx",
-   "src/tracker/trk-opening-held.test.tsx"
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-histories.test.tsx",
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/gone-random.test.ts",
+   "src/tracker/trk-students-file.test.tsx",
+   "src/tracker/trk-write-seam.test.ts",
+   "src/tracker/trk-restore.test.ts",
+   "src/tracker/trk-rows.test.ts",
+   "src/tracker/msq-night-press-held.test.tsx",
+   "src/tracker/trk-refusals.test.tsx",
+   "src/tracker/tracker.test.tsx",
+   "src/tracker/trk-reading-app.test.tsx"
   ]
  },
  {
@@ -1390,7 +1474,18 @@
   "tests": [
    "src/tracker/trk-import-leave.test.tsx",
    "src/tracker/trk-import-held.test.tsx",
-   "src/tracker/trk-opening-held.test.tsx"
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-histories.test.tsx",
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/gone-random.test.ts",
+   "src/tracker/trk-students-file.test.tsx",
+   "src/tracker/trk-write-seam.test.ts",
+   "src/tracker/trk-restore.test.ts",
+   "src/tracker/trk-rows.test.ts",
+   "src/tracker/msq-night-press-held.test.tsx",
+   "src/tracker/trk-refusals.test.tsx",
+   "src/tracker/tracker.test.tsx",
+   "src/tracker/trk-reading-app.test.tsx"
   ]
  },
  {
@@ -1402,7 +1497,18 @@
   "tests": [
    "src/tracker/trk-import-leave.test.tsx",
    "src/tracker/trk-import-held.test.tsx",
-   "src/tracker/trk-opening-held.test.tsx"
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-histories.test.tsx",
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/gone-random.test.ts",
+   "src/tracker/trk-students-file.test.tsx",
+   "src/tracker/trk-write-seam.test.ts",
+   "src/tracker/trk-restore.test.ts",
+   "src/tracker/trk-rows.test.ts",
+   "src/tracker/msq-night-press-held.test.tsx",
+   "src/tracker/trk-refusals.test.tsx",
+   "src/tracker/tracker.test.tsx",
+   "src/tracker/trk-reading-app.test.tsx"
   ]
  },
  {
@@ -1414,7 +1520,18 @@
   "tests": [
    "src/tracker/trk-import-leave.test.tsx",
    "src/tracker/trk-import-held.test.tsx",
-   "src/tracker/trk-opening-held.test.tsx"
+   "src/tracker/trk-opening-held.test.tsx",
+   "src/tracker/trk-histories.test.tsx",
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/gone-random.test.ts",
+   "src/tracker/trk-students-file.test.tsx",
+   "src/tracker/trk-write-seam.test.ts",
+   "src/tracker/trk-restore.test.ts",
+   "src/tracker/trk-rows.test.ts",
+   "src/tracker/msq-night-press-held.test.tsx",
+   "src/tracker/trk-refusals.test.tsx",
+   "src/tracker/tracker.test.tsx",
+   "src/tracker/trk-reading-app.test.tsx"
   ]
  },
  {
@@ -1440,7 +1557,18 @@
    "src/tracker/trk-import-held.test.tsx",
    "src/tracker/trk-opening-held.test.tsx",
    "src/tracker/trk-import-who.test.tsx",
-   "src/tracker/trk-import-list.test.tsx"
+   "src/tracker/trk-import-list.test.tsx",
+   "src/tracker/trk-histories.test.tsx",
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/gone-random.test.ts",
+   "src/tracker/trk-students-file.test.tsx",
+   "src/tracker/trk-write-seam.test.ts",
+   "src/tracker/trk-restore.test.ts",
+   "src/tracker/trk-rows.test.ts",
+   "src/tracker/msq-night-press-held.test.tsx",
+   "src/tracker/trk-refusals.test.tsx",
+   "src/tracker/tracker.test.tsx",
+   "src/tracker/trk-reading-app.test.tsx"
   ]
  },
  {
@@ -1455,7 +1583,17 @@
    "src/tracker/trk-opening-held.test.tsx",
    "src/tracker/trk-reading.test.tsx",
    "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx"
+   "src/tracker/trk-reading-app.test.tsx",
+   "src/tracker/trk-histories.test.tsx",
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/gone-random.test.ts",
+   "src/tracker/trk-students-file.test.tsx",
+   "src/tracker/trk-write-seam.test.ts",
+   "src/tracker/trk-restore.test.ts",
+   "src/tracker/trk-rows.test.ts",
+   "src/tracker/msq-night-press-held.test.tsx",
+   "src/tracker/trk-refusals.test.tsx",
+   "src/tracker/tracker.test.tsx"
   ]
  },
  {
@@ -1540,7 +1678,18 @@
   "put": ".map(u => { if (u.group) u.group = u.group.filter(g => !gone.has(g.who)); return u; });",
   "tests": [
    "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading.test.tsx"
+   "src/tracker/trk-reading.test.tsx",
+   "src/tracker/trk-histories.test.tsx",
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/gone-random.test.ts",
+   "src/tracker/trk-students-file.test.tsx",
+   "src/tracker/trk-write-seam.test.ts",
+   "src/tracker/trk-restore.test.ts",
+   "src/tracker/trk-rows.test.ts",
+   "src/tracker/msq-night-press-held.test.tsx",
+   "src/tracker/trk-refusals.test.tsx",
+   "src/tracker/tracker.test.tsx",
+   "src/tracker/trk-reading-app.test.tsx"
   ]
  },
  {
@@ -1686,7 +1835,17 @@
   "put": "",
   "tests": [
    "src/tracker/gone-kept.test.ts",
-   "src/tracker/trk-import-who.test.tsx"
+   "src/tracker/trk-import-who.test.tsx",
+   "src/tracker/trk-histories.test.tsx",
+   "src/tracker/gone-random.test.ts",
+   "src/tracker/trk-students-file.test.tsx",
+   "src/tracker/trk-write-seam.test.ts",
+   "src/tracker/trk-restore.test.ts",
+   "src/tracker/trk-rows.test.ts",
+   "src/tracker/msq-night-press-held.test.tsx",
+   "src/tracker/trk-refusals.test.tsx",
+   "src/tracker/tracker.test.tsx",
+   "src/tracker/trk-reading-app.test.tsx"
   ]
  },
  {
@@ -1697,7 +1856,17 @@
   "put": "",
   "tests": [
    "src/tracker/gone-kept.test.ts",
-   "src/tracker/trk-import-who.test.tsx"
+   "src/tracker/trk-import-who.test.tsx",
+   "src/tracker/trk-histories.test.tsx",
+   "src/tracker/gone-random.test.ts",
+   "src/tracker/trk-students-file.test.tsx",
+   "src/tracker/trk-write-seam.test.ts",
+   "src/tracker/trk-restore.test.ts",
+   "src/tracker/trk-rows.test.ts",
+   "src/tracker/msq-night-press-held.test.tsx",
+   "src/tracker/trk-refusals.test.tsx",
+   "src/tracker/tracker.test.tsx",
+   "src/tracker/trk-reading-app.test.tsx"
   ]
  },
  {
@@ -1709,7 +1878,17 @@
   "tests": [
    "src/tracker/trk-list-door.test.tsx",
    "src/tracker/trk-reading.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx"
+   "src/tracker/trk-reading-app.test.tsx",
+   "src/tracker/trk-histories.test.tsx",
+   "src/tracker/gone-kept.test.ts",
+   "src/tracker/gone-random.test.ts",
+   "src/tracker/trk-students-file.test.tsx",
+   "src/tracker/trk-write-seam.test.ts",
+   "src/tracker/trk-restore.test.ts",
+   "src/tracker/trk-rows.test.ts",
+   "src/tracker/msq-night-press-held.test.tsx",
+   "src/tracker/trk-refusals.test.tsx",
+   "src/tracker/tracker.test.tsx"
   ]
  },
  {
@@ -1744,7 +1923,16 @@
    "src/tracker/trk-import-who.test.tsx",
    "src/tracker/trk-reading.test.tsx",
    "src/tracker/trk-list-door.test.tsx",
-   "src/tracker/trk-reading-app.test.tsx"
+   "src/tracker/trk-reading-app.test.tsx",
+   "src/tracker/trk-histories.test.tsx",
+   "src/tracker/gone-random.test.ts",
+   "src/tracker/trk-students-file.test.tsx",
+   "src/tracker/trk-write-seam.test.ts",
+   "src/tracker/trk-restore.test.ts",
+   "src/tracker/trk-rows.test.ts",
+   "src/tracker/msq-night-press-held.test.tsx",
+   "src/tracker/trk-refusals.test.tsx",
+   "src/tracker/tracker.test.tsx"
   ]
  },
  {

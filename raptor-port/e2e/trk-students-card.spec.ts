@@ -103,8 +103,9 @@ for (const width of [402, 360]) {
         expect(c.left, cs).toBeGreaterThan(4); expect(c.right, `${cs}: clear of the arrow`).toBeGreaterThan(14); expect(Math.abs(c.mid), cs).toBeLessThan(1.5)
         expect(c.clear).toBe('rgba(0, 0, 0, 0)'); expect(c.arrow, 'the arrow keeps its colour').toBe(was.arrow); expect(c.h).toBe(was.h); 
         /* 360 wide in Chrome holds two rows only while the box is 93 wide or less: a longer callsign takes the third row there
-           today, and "RECON · arch" does too (put to him, 31 Dec 26). His phone, 402, keeps its two. */
-        if (width === 402) expect(c.bar, `${cs}: the bar takes no more room`).toBe(was.bar); else expect(c.bar).toBeLessThanOrEqual(was.bar + 33)
+           today, and "RECON · arch" does too (put to him, 31 Dec 26). 402 keeps its two, but for the longest callsign there can
+           be (14 letters), which takes a third where the letters are wide: GitHub's machines, not this PC's. */
+        if (width === 402 && cs.length < 14) expect(c.bar, `${cs}: the bar takes no more room`).toBe(was.bar); else expect(c.bar).toBeLessThanOrEqual(was.bar + 33)
       }
     })
   })
