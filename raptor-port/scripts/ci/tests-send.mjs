@@ -71,7 +71,7 @@ export function readCommand(argv) {
   return { chat: chatNumber(v.chat[0]), files, dry: !!v['dry-run'], ...copy.length && { from: { copy: resolve(copy[0]), commit: commit[0] } } }
 }
 
-/** WHERE A SEND WAS TYPED (D4853). A helper stands in a copy of the project; left without --copy, a send tests its chat's code and tells the helper that
+/** WHERE A SEND WAS TYPED (D4854). A helper stands in a copy of the project; left without --copy, a send tests its chat's code and tells the helper that
  *  its own passed. So the nearest project folder at or above the shell's is asked for its git: another one than this checkout's, or none, is a copy, and
  *  must be the one named. What to say, or null. Another worktree of this git goes through: a chat's background shell starts in the folder the chat was
  *  opened in. Not seen: a helper whose shell stands in its chat's folder, as a Claude helper's does at the start of every command; the last line of a send says whose code it was. */
@@ -82,7 +82,7 @@ const slashed = p => p.replaceAll('\\', '/')
 const SENDER = 'raptor-port/scripts/ci/tests-send.mjs', NUMBER = '<the 40-character number of the commit it was made from>'
 /* What the first question settled for a send, by the send's own runner (`main` makes one a send): its snapshot takes it and asks nothing again. */
 const SETTLED = new WeakMap()
-/** WHOSE FOLDER (D4853; round 6) — THE ONE PLACE. Three folders are in play: the sender's own checkout, the project folder the command was
+/** WHOSE FOLDER (D4854; round 6) — THE ONE PLACE. Three folders are in play: the sender's own checkout, the project folder the command was
  *  typed in (the nearest at or above `cwd` that holds raptor-port/src; none, or `cwd` null: not asked), and the copy named by --copy. Each is
  *  read once, by `folderOf` (pc-door.mjs), in one environment, and judged here in this order. Nothing else in this file asks git whose a
  *  folder is: the snapshot is handed the answer, and the ways back and the last line follow from it.

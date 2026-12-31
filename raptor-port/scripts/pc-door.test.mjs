@@ -1178,19 +1178,19 @@ test('reads 5: every break script marks its runs, so a slow test file of its lis
   for (const f of runners) assert.match(fs.readFileSync(join(dir, f), 'utf8'), /\.py$/.test(f) ? /not_run import/ : /PC_BREAK_RUN/, f)
 })
 
-// ---- D4853: several files named whole, and round 4's smaller faults, each seen failing first ----
+// ---- D4854: several files named whole, and round 4's smaller faults, each seen failing first ----
 const PAIR = `${QUICK} ${three.find(f => f !== QUICK)}`, SETTINGS = "export default {\n  globalSetup: ['./scripts/pc-record.mjs'],\n}\n"
 /* A folder as vitest would find it: `books`, its settings load the booking. */
 const settled = (port, books = true) => { fs.mkdirSync(join(port, 'scripts'), { recursive: true }); fs.mkdirSync(join(port, 'src/ui'), { recursive: true }); fs.writeFileSync(join(port, 'vite.config.ts'), books ? SETTINGS : 'export default {}\n'); fs.writeFileSync(join(port, 'scripts/pc-record.mjs'), ''); return port }
-test('D4853 several files known by typed words alone are refused in words, whatever the folder, with nothing filled in', t => {
+test('D4854 several files known by typed words alone are refused in words, whatever the folder, with nothing filled in', t => {
   const facts = { typed: true, files: ['src/a.test.ts', 'D:/x/raptor-port/src/b.test.ts'], cwd: checkout(t) }, got = door('unit files', facts)
-  assert.equal(got.run, false); assert.equal(got.way, 'send'); assert.match(got.text, /^PC DOOR — NOT RUN HERE \(D4430, D4853\): /); assert.doesNotMatch(got.text, /a\.test\.ts|b\.test\.ts|--copy "D:|tests-send\.mjs" --chat/)
+  assert.equal(got.run, false); assert.equal(got.way, 'send'); assert.match(got.text, /^PC DOOR — NOT RUN HERE \(D4430, D4854\): /); assert.doesNotMatch(got.text, /a\.test\.ts|b\.test\.ts|--copy "D:|tests-send\.mjs" --chat/)
   assert.match(got.text, /last line of a send says whose code it was/); assert.equal(door('unit files', { ...facts, why: 'windows' }).run, true)
   const was = ROUTES['unit files'], cloud = process.env.CLAUDE_CODE_REMOTE
   try { ROUTES['unit files'] = null; assert.deepEqual(door('unit files', facts), { run: true, why: 'no-route' }) } finally { ROUTES['unit files'] = was }
   try { process.env.CLAUDE_CODE_REMOTE = '1'; assert.deepEqual(door('unit files', facts).run, true) } finally { if (cloud === undefined) delete process.env.CLAUDE_CODE_REMOTE; else process.env.CLAUDE_CODE_REMOTE = cloud }
 })
-test('D4853 the launcher with no reason refuses several whole names in every form but the plain one, and starts nothing', t => {
+test('D4854 the launcher with no reason refuses several whole names in every form but the plain one, and starts nothing', t => {
   const base = folder(t), port = settled(join(base, 'mine/raptor-port')), old = settled(join(base, 'old/raptor-port'), false), { lock, root } = pcWorld(t), started = join(base, 'started')
   for (const p of [port, old]) { const v = join(p, 'node_modules/vitest'); fs.mkdirSync(v, { recursive: true }); fs.writeFileSync(join(v, 'vitest.mjs'), `require('fs').writeFileSync(${JSON.stringify(started)}, '')`) }
   const exec = (cwd, ...words) => node([join(PORT, 'scripts/gatelock.mjs'), 'exec', 'claude/one — two', '--', ...words], { cwd }), S = p => p.replaceAll('\\', '/'), two = PAIR.split(' '), wrong = []
@@ -1198,14 +1198,14 @@ test('D4853 the launcher with no reason refuses several whole names in every for
     [resolve(port, '..'), 'npx', 'vitest', 'run', ...two], [join(port, 'src'), 'npx', 'vitest', 'run', ...two], [old, 'npx', 'vitest', 'run', ...two], [port, `cd "${S(old)}" && npx vitest run ${PAIR}`], [port, `cd src; npx vitest run ${PAIR}`],
     [port, 'npx', 'vitest', 'run', ...two, '--config', 'x.ts'], [port, 'npx', 'vitest', 'run', ...two, '--no-config'], [port, 'npx', 'vitest', 'run', ...two, '--root', S(old)], [port, 'npm', '--prefix', S(old), 'test', '--', ...two], [port, 'npm', `--prefi=${S(old)}`, 'test', '--', ...two],
     [port, 'npm', 'test', ...two, `--prefi=${S(old)}`], [port, 'npx', 'vitest', 'run', ...two, '--some-new-option'], [port, 'env', '-C', S(old), 'npx', 'vitest', 'run', ...two], [port, 'bash', '-c', `cd ${S(old)} && npx vitest run ${PAIR}`], [port, `bash -c "cd ${S(old)} && npx vitest run ${PAIR}"`], [port, `npx vitest run ${PAIR} | tail -5`], [port, 'node', 'node_modules/vitest/vitest.mjs', 'run', ...two]]) {
-    const r = exec(cwd, ...words); if (r.status !== 2 || !(/PC DOOR — NOT RUN HERE \(D4430, D4853\)/.test(r.stderr) || /;|\|/.test(words[0]) && /^gatelock: a quoted command line is run by the system's own shell/m.test(r.stderr)) || fs.existsSync(started) || fs.existsSync(lock)) wrong.push([words.join(' '), r.status, r.all.slice(0, 300)])
+    const r = exec(cwd, ...words); if (r.status !== 2 || !(/PC DOOR — NOT RUN HERE \(D4430, D4854\)/.test(r.stderr) || /;|\|/.test(words[0]) && /^gatelock: a quoted command line is run by the system's own shell/m.test(r.stderr)) || fs.existsSync(started) || fs.existsSync(lock)) wrong.push([words.join(' '), r.status, r.all.slice(0, 300)])
   }
   assert.deepEqual(wrong, []); assert.match(node([join(PORT, 'scripts/gatelock.mjs'), 'exec', 'claude/one — two', '--', 'npx', 'vitest', 'run', ...two], { cwd: resolve(port, '..') }).stderr, /start the same command again with --why/)
   assert.ok(fs.readFileSync(join(root, 'door.jsonl'), 'utf8').trim().split('\n').map(x => JSON.parse(x)).some(x => x.event === 'refused' && x.kind === 'unit files'))
   // round 5: from the launcher's own folder too, where a command may be thought to book for itself; and the filter is spoken of
-  for (const words of [['npm', 'test', '--prefi=src', '--', ...two], ['npx', 'vitest', 'run', ...two, '--some-new-option'], ['npx', 'vitest', 'run', ...two, 'ui/c', '--mode', 'test']]) { const r = exec(PORT, ...words, '-t', 'hello'); assert.equal(r.status, 2, words.join(' ')); assert.match(r.stderr, /^PC DOOR — NOT RUN HERE \(D4430, D4853\)[^]*test-name filter is not sent/m, words.join(' ')); assert.ok(!fs.existsSync(lock)) }
+  for (const words of [['npm', 'test', '--prefi=src', '--', ...two], ['npx', 'vitest', 'run', ...two, '--some-new-option'], ['npx', 'vitest', 'run', ...two, 'ui/c', '--mode', 'test']]) { const r = exec(PORT, ...words, '-t', 'hello'); assert.equal(r.status, 2, words.join(' ')); assert.match(r.stderr, /^PC DOOR — NOT RUN HERE \(D4430, D4854\)[^]*test-name filter is not sent/m, words.join(' ')); assert.ok(!fs.existsSync(lock)) }
 })
-test('D4853 the launcher lets the plain form go on where the test program asks for itself, and any form with a true reason', t => {
+test('D4854 the launcher lets the plain form go on where the test program asks for itself, and any form with a true reason', t => {
   const base = folder(t), port = settled(join(base, 'mine/raptor-port')), old = settled(join(base, 'old/raptor-port'), false), { asksItself, severalNamed } = doorway, S = p => p.replaceAll('\\', '/')
   for (const c of [`npx vitest run ${PAIR}`, `vitest run ${PAIR}`, `npm test -- ${PAIR}`, `npm run test -- ${PAIR}`, `npx vitest run ${PAIR} > out.log 2>&1`, `npx vitest run --project raptor ${PAIR} -t name --reporter=verbose`]) { assert.equal(asksItself([c], port), true, c); assert.equal(asksItself([`cd "${S(port)}" && ${c}`], old), true, c); assert.equal(asksItself([c], old), false, c) }
   assert.deepEqual(severalNamed(['npx', 'vitest', 'run', ...PAIR.split(' ')]), PAIR.split(' '))
@@ -1215,11 +1215,14 @@ test('D4853 the launcher lets the plain form go on where the test program asks f
   for (const c of ['npx vitest list src/ui/a.test.ts src/ui/b.test.ts', 'npx vitest run src/ui/a.test.ts:12 ./src/ui/a.test.ts:21']) assert.equal(severalNamed([c]), null, c)
   assert.match(door('unit files', { typed: true, files: ['src/ui/a.test.ts:12', 'src/ui/b.test.ts'] }).text, /whole files run/)
   assert.deepEqual(severalNamed(['npx vitest run ui/a.test.ts ./src/ui/b.test.ts D:/x/c.test.ts']), ['ui/a.test.ts', './src/ui/b.test.ts'])
+  // his answer C (D4854): a test command inside another command, and the two other ways of starting it
+  for (const c of [['bash', '-c', `out=$(npx vitest run ${PAIR}); echo "$out"`], [`echo "$(npx vitest run ${PAIR})"`], ['bash', '-c', `eval "npx vitest run ${PAIR}"`], ['bash', '-c', `eval npx vitest run ${PAIR}`], ['bash', '-c', 'out=`npx vitest run ' + PAIR + '`'], ['powershell', '-Command', `Start-Job { npx vitest run ${PAIR} }`], [`npx -c "vitest run ${PAIR}"`], ['npx', '-c', `vitest run ${PAIR}`], [`yarn vitest run ${PAIR}`], ['yarn', 'run', 'vitest', 'run', ...PAIR.split(' ')]]) assert.deepEqual(severalNamed(c), PAIR.split(' '), c.join(' '))
+  for (const c of [`echo "$(git add ${PAIR})"`, `npx -c "echo ${PAIR}"`, `yarn add ${PAIR}`]) assert.equal(severalNamed([c]), null, c)
   assert.equal(severalNamed(['git', 'grep', '-F', `npx vitest run ${PAIR}`]), null); for (const c of [['bash', '-c', `npx vitest run ${PAIR}`], ['cmd', '/c', 'npx', 'vitest', 'run', ...PAIR.split(' ')], ['npx', 'vitest@latest', 'run', ...PAIR.split(' '), '--mode', 'test']]) assert.deepEqual(severalNamed(c), PAIR.split(' '), c.join(' '))
   const { lock } = pcWorld(t), out = join(base, 'ran'); fs.writeFileSync(join(old, 'vitest.mjs'), `import { writeFileSync } from 'node:fs'; writeFileSync(${JSON.stringify(out)}, 'x')\n`)
   const r = node([join(PORT, 'scripts/gatelock.mjs'), 'exec', 'claude/one — two', '--why', 'windows', '--', 'node', 'vitest.mjs', 'run', ...PAIR.split(' ')], { cwd: old }); assert.equal(r.status, 0, r.all); assert.ok(fs.existsSync(out)); assert.ok(!fs.existsSync(lock))
 })
-test('D4853 the real launcher and the real vitest give the exact line, in a chat\'s checkout and in a helper\'s copy', t => {
+test('D4854 the real launcher and the real vitest give the exact line, in a chat\'s checkout and in a helper\'s copy', t => {
   pcWorld(t); const run = cwd => node([join(PORT, 'scripts/gatelock.mjs'), 'exec', 'claude/one — two', '--', 'npx', 'vitest', 'run', 'src/engine/keys.test.ts', 'src/engine/elogwho.test.ts'], { cwd })
   const r = run(PORT); assert.notEqual(r.status, 0); assert.match(r.all, RegExp(`tests-send\\.mjs" --chat <your chat's number> --files "src/engine/(?:keys|elogwho)\\.test\\.ts src/engine/(?:keys|elogwho)\\.test\\.ts"`)); assert.doesNotMatch(r.all, /--copy "/)
   // the copy: the launcher lets the plain form go on there, and the real test program, started in it, names it

@@ -25,8 +25,8 @@ function world({ branch = 'claude/job', cfg = {}, sha = { 'origin/claude/job': '
 }
 const refused = (v) => !!(v && v.refuse);
 const PORT = join(HERE, '../../raptor-port');
-/* how several whole test file names are refused (D4853) */
-const SEVERAL = /^PC DOOR — NOT RUN HERE \(D4430, D4853\): /
+/* how several whole test file names are refused (D4854) */
+const SEVERAL = /^PC DOOR — NOT RUN HERE \(D4430, D4854\): /
 
 test('refuses a push that names main, however it is written', () => {
   for (const c of [
@@ -731,7 +731,7 @@ test('D4430 a script file is read one level deep: only one hiding several node t
     assert.equal(at(c), null, 'cannot be read, or not run: ' + c)
 })
 
-test('D4853 several whole test file names are refused with the PC free or not, in words and with no line of their own; names in part are vitest\'s to count', () => {
+test('D4854 several whole test file names are refused with the PC free or not, in words and with no line of their own; names in part are vitest\'s to count', () => {
   const two = 'npx vitest run src/engine/elogwho.test.ts src/testing/pc-record.test.ts'
   for (const deps of [world(), busy()]) for (const c of [two, 'npm test -- raptor-port/src/engine/elogwho.test.ts src/testing/pc-record.test.ts -t "a b"']) {
     const { refuse } = verdict(call(c, PORT), deps)
@@ -1462,7 +1462,7 @@ function checkouts(t) {
   return { top, port: top + '/raptor-port', old: base + '/old/raptor-port', deps, ask }
 }
 const BOTH_WHOLE = 'npx vitest run src/ui/a.test.ts src/ui/b.test.ts', BOTH_PART = 'npx vitest run ui/a ui/b'
-/* Every way a chat was seen, or thought, to type its folder: no answer may lean on any of them (D4853). [command, shell, where it is typed] */
+/* Every way a chat was seen, or thought, to type its folder: no answer may lean on any of them (D4854). [command, shell, where it is typed] */
 function ways({ top, port, old }, T, named) {
   const PS = 'PowerShell'
   return [
@@ -1485,27 +1485,29 @@ function ways({ top, port, old }, T, named) {
     [`cd raptor-port && ${T} -t "a b" > out.txt`, 'Bash', top], [`cd raptor-port; if ($?) { ${T} }`, PS, top], [`Set-Location "${port}"; ${T} | Select-Object -Last 20`, PS, old], [`npm test ${named}`], [`npm test -- ${named}`, 'Bash', port + '/src'], [`npm --prefix="${port}" test -- ${named}`, 'Bash', old], [`npx -y vitest run ${named}`],
     // round 5: another word beside them, by whatever way it came to read as a name
     ...['ui/c', 'src/engine', '--mode test', '--fileParallelism false', '--silent true', 'src/ui/a.test.ts:12', 'src/ui/c.test.ts'].map(x => [`${T} ${x}`]), [`npx vitest run --mode test ${named}`, PS], [`npx vitest watch ${named}`], [`npx vitest@latest run ${named}`], [`pnpm vitest run ${named}`],
+    // his answer C (D4854): two more ways of starting it, and then no more
+    [`yarn vitest run ${named}`], [`yarn run vitest run ${named}`], [`npx -c "vitest run ${named}"`], [`npx -c "vitest run ${named}"`, PS], [`npx --call="vitest run ${named}"`],
     ['npx vitest run ui/a.test.ts ui/b.test.ts', 'Bash', port + '/src'], [`cmd /c "SET CI=1&& ${T}"`, PS],
     [`node node_modules/vitest/vitest.mjs run ${named}`], [`for i in 1 2; do ${T}; done`], [`echo "$(${T})"`],
   ].map(([c, tool = 'Bash', from = port]) => [c, tool, from])
 }
-test('D4853 several whole test file names are refused however and wherever they are typed, with no send worked out', t => {
+test('D4854 several whole test file names are refused however and wherever they are typed, with no send worked out', t => {
   const w = checkouts(t), wrong = [], named = 'src/ui/a.test.ts src/ui/b.test.ts'
   for (const T of [BOTH_WHOLE, `npx vitest run "${w.port}/src/ui/a.test.ts" "${w.port}/src/ui/b.test.ts"`]) for (const way of ways(w, T, named)) {
     const text = w.ask(...way); if (!SEVERAL.test(text) || /tests-send\.mjs" --chat|--files "src|--copy "[^<]/.test(text)) wrong.push([...way, text.slice(0, 200)])
   }
   assert.deepEqual(wrong, [])
 })
-test('D4853 the launcher with a true reason takes them, and with none it is let through to ask', t => {
+test('D4854 the launcher with a true reason takes them, and with none it is let through to ask', t => {
   const { port, ask } = checkouts(t), L = `node ${PORT.replaceAll('\\', '/')}/scripts/gatelock.mjs exec "x — y" `
   for (const why of ['', '--why windows ']) assert.equal(ask(`${L}${why}-- ${BOTH_WHOLE}`, 'Bash', port), 'let through', why)
   assert.match(ask(`${L}-- env CI=1 ${BOTH_WHOLE}`, 'Bash', port), /^LOCK GUARD[^]*CI is set/)
 })
-test('D4853 one whole name, and names in part, a folder or --changed, pass from any folder as before', t => {
+test('D4854 one whole name, and names in part, a folder or --changed, pass from any folder as before', t => {
   const w = checkouts(t), wrong = []
   for (const from of [w.port, w.old, w.port + '/src', w.top]) for (const T of ['npx vitest run src/ui/a.test.ts', BOTH_PART, 'npx vitest run src/ui --project raptor', 'npx vitest run --changed', 'npx --offline vitest run ui/a ui/b', 'npx vitest run src/ui/a.test.ts ui/b', 'npx vitest run src/ui/a.test.ts --exclude src/ui/b.test.ts', 'npx vitest run src/ui/a.test.ts src/ui/a.test.ts:12', 'npx vitest run src/ui/a.test.ts:12 ./src/ui/a.test.ts:21',
     // it runs nothing: vitest's own setup says what to ask for
-    'npx vitest list src/ui/a.test.ts src/ui/b.test.ts', 'npx vitest list --filesOnly src/ui/a.test.ts src/ui/b.test.ts']) for (const tool of ['Bash', 'PowerShell']) {
+    'npx vitest list src/ui/a.test.ts src/ui/b.test.ts', 'npx vitest list --filesOnly src/ui/a.test.ts src/ui/b.test.ts', 'yarn install', 'yarn vitest run src/ui/a.test.ts', 'npx -c "vitest run src/ui/a.test.ts"', 'npx -c "echo src/ui/a.test.ts src/ui/b.test.ts"']) for (const tool of ['Bash', 'PowerShell']) {
     const text = w.ask(T, tool, from); if (text !== 'let through') wrong.push([T, tool, from, text.slice(0, 160)])
   }
   assert.deepEqual(wrong, [])

@@ -320,7 +320,7 @@ export const namesOf = ({ files, filtered } = {}) => {
 /** May this check have the whole PC? { run: true, why } or { run: false, code, text, way (GitHub's, when that is the answer) }.
  *  facts: files (unit test files, from their folder), tested (that folder, by `unitTarget`: without it no send is offered), why (typed), cwd,
  *  branch, command (to run it here all the same), filtered (a test-name filter). typed: several unit test files read from the words of a command,
- *  by the guard or the launcher: refused in words alone, for words do not say whose files they are (D4853). */
+ *  by the guard or the launcher: refused in words alone, for words do not say whose files they are (D4854). */
 export function door(kind, facts = {}) {
   const { why } = facts
   if (why != null) {
@@ -449,9 +449,9 @@ export const say = {
     `LOCK GUARD (D4430): another chat's check has the PC (${say.holder(held)}), and this command would not be counted beside it: it sets CI, ` +
     'names its own settings, or runs outside this project\'s raptor-port. Run it plainly from raptor-port, in the background, and it waits its turn; or do other work and ask again later.') +
     '\nIf it cannot run plainly, it needs the PC to itself. ' + say.again(facts),
-  /* Several unit test files, known by their typed names alone (D4853). Words, with no folder and no name filled in: a line made here named the wrong
+  /* Several unit test files, known by their typed names alone (D4854). Words, with no folder and no name filled in: a line made here named the wrong
      folder's code three designs running. The exact line comes from the test program, which has the files. */
-  grouped: facts => [`PC DOOR — NOT RUN HERE (D4430, D4853): several unit test files go to GitHub as one send (or the few the sender says they need), wherever they are typed. Only words were read, so nobody here can say whose code they are, and no line is given.`,
+  grouped: facts => [`PC DOOR — NOT RUN HERE (D4430, D4854): several unit test files go to GitHub as one send (or the few the sender says they need), wherever they are typed. Only words were read, so nobody here can say whose code they are, and no line is given.`,
     'Send them, in the background: node, then raptor-port/scripts/ci/tests-send.mjs of your chat\'s own checkout, by its full address, then --chat <its number> --files "<the names, from src/>". ' +
       'A helper in a copy of its own uses the line in its order, with --copy "<the copy>" --commit <the commit it was made from>: without them your chat\'s code is tested, not yours, unless the send is typed in the copy, where it is refused. ' +
       'A helper in a worktree of this git uses that worktree\'s own tests-send.mjs, with neither. The last line of a send says whose code it was.',
@@ -531,7 +531,7 @@ export function loadsBooking(dir) {
       !readdirSync(dir).some(f => /^vitest\.(?:config|workspace|projects)\.\w+$/i.test(f))
   } catch { return false }
 }
-/** Of these words, the project's own unit test files named whole: the one count the guard and the launcher go by (D4853). One named twice, by a line
+/** Of these words, the project's own unit test files named whole: the one count the guard and the launcher go by (D4854). One named twice, by a line
  *  of it or in another spelling, is one, given back as it was typed; a pattern the shell fills in is none. Named from src/, or from a folder that stands in it (`ui/x.test.ts`, typed in src). A file of
  *  nobody's project, a reader's own test elsewhere, GitHub cannot take: it is not counted here, and is held to what stood before. */
 export function wholeNames(words) {
@@ -543,16 +543,29 @@ export function wholeNames(words) {
   }
   return [...own.values()]
 }
+/** The command npx is given to run by a shell of its own (`npx -c "vitest run a b"`), or null: its -c stands before any program's name, whose own -c is
+ *  another thing (vitest's names its settings). */
+export function npxCall(w, p = commandIndex(w)) {
+  if (!/^npx(?:\.cmd)?$/i.test(basename(slash(w[p] ?? '')))) return null
+  for (let k = p + 1; k < w.length && w[k].startsWith('-'); k++) {
+    if (/^(?:-c|--call)$/.test(w[k])) return w[k + 1] ?? null
+    if (w[k].startsWith('--call=')) return w[k].slice(7)
+    if (/^(?:-p|--package|--prefix|-C|-w|--workspace|--cache|--userconfig)$/.test(w[k])) k++
+  }
+  return null
+}
 /** The unit test files named whole in one step of a command given to exec, where there are several; else null. Read only where the step starts the test
  *  program, or hands a shell a command that does: a search for such words is a search. */
 export function severalNamed(parts, depth = 0) {
   const tool = x => basename(slash(x ?? '')).toLowerCase().replace(/\.(?:cmd|exe)$/, '')
-  for (const { w } of parts.length > 1 ? [{ w: parts }] : parse(String(parts[0] ?? ''))) {
-    const p = Math.max(0, commandIndex(w)), starts = tool(w[p])
-    if (!/^(?:npx|p?npm|node|vitest(?:@.*)?|env|timeout|bash|sh|zsh|cmd|pwsh|powershell)$/.test(starts)) continue
+  for (const { w, sub = [] } of parts.length > 1 ? [{ w: parts }] : parse(String(parts[0] ?? ''))) {
+    // a command inside this one: what stands in a $( … ), and what npx is given to run (his answer C, D4854; more ways are not looked for)
+    const p = Math.max(0, commandIndex(w)), starts = tool(w[p]), within = depth < 3 && [...sub, npxCall(w, p)].filter(Boolean).map(x => severalNamed([x], depth + 1)).find(Boolean)
+    if (within) return within
+    if (!/^(?:npx|p?npm|yarn|node|vitest(?:@.*)?|env|timeout|eval|start-job|bash|sh|zsh|cmd|pwsh|powershell)$/.test(starts)) continue
     const at = w.findIndex((x, i) => i >= p && /^(?:vitest(?:\.mjs)?(?:@.*)?|test|t)$/.test(tool(x))), names = at < 0 || w[at + 1] === 'list' ? [] : wholeNames(files(w, at + 1))   // `vitest list` runs none
     if (names.length > 1) return names
-    const deeper = depth < 3 && w.some(x => /^(?:bash|sh|zsh|cmd|pwsh|powershell)$/.test(tool(x))) && w.slice(p + 1).filter(x => /\s/.test(x)).map(x => severalNamed([x], depth + 1)).find(Boolean)
+    const deeper = depth < 3 && (starts === 'eval' || w.some(x => /^(?:bash|sh|zsh|cmd|pwsh|powershell)$/.test(tool(x)))) && w.slice(p + 1).filter(x => /\s/.test(x)).map(x => severalNamed([x], depth + 1)).find(Boolean)
     if (deeper) return deeper
   }
   return null
@@ -580,7 +593,7 @@ export function movedTo(parts, cwd = process.cwd()) {
   for (let m; (m = MOVED.exec(text)); text = text.slice(m[0].length)) cwd = resolve(cwd, m[1] ?? m[2])
   return cwd
 }
-/** Several unit test files given to exec with no reason (D4853): will the test program ask the door for them itself? Only for a command read whole,
+/** Several unit test files given to exec with no reason (D4854): will the test program ask the door for them itself? Only for a command read whole,
  *  after any `cd … &&` it opens with, with no word that moves it or names other settings, in a folder whose own settings load the booking. A short
  *  list of what is known to ask: anything else is refused, never guessed at, an option too (npm takes `--prefi=` for its --prefix). exec passes no CI on. */
 const HARMLESS = /^(?:--|-t|--(?:testNamePattern|project|reporter|bail|testTimeout)(?:=.*)?)$/

@@ -920,7 +920,7 @@ async function main() {
     if (membership().inside) { ran = true; ran = await runPlain(how); return }
     const { browserRequest } = await import('./pc-places.mjs')
     const oneBrowserFile = args => browserRequest(args, 1).type === 'browser'
-    // Several unit test files with no reason go on only where the test program is known to ask the door for them (D4853): asked first, for a command
+    // Several unit test files with no reason go on only where the test program is known to ask the door for them (D4854): asked first, for a command
     // that seems to book for itself may be led elsewhere by an option.
     const named = typed === undefined && !asksItself(parts) && severalNamed(parts)
     if (typed === undefined && !named && booksItself(parts, { oneBrowserFile })) { ran = true; ran = await runPlain(how); return }

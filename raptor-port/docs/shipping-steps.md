@@ -274,7 +274,7 @@ lands on the short form, which names the section here. The rulings behind each l
   **Several unit test files, or one slow one, saved or not** ([TESTS-SEND], D4851): the files that test one version go as one
   send, grouped before you start, never one by one; if the sender says to split them, as it says. A file of a minute or more by GitHub's own times
   (`src/testing/unit-times.ts`) goes the same way, alone too: the PC refuses it and prints the line. Two or more files named in full in one test run it refuses
-  wherever they are typed, with no ready line (D4853): write the send yourself. In the background:
+  wherever they are typed, but for the known gaps below (D4854), with no ready line (D4854): write the send yourself. In the background:
   `node "<this checkout>/raptor-port/scripts/ci/tests-send.mjs" --chat <n> --files "<src/a.test.ts src/b.test.tsx>"`.
   Change nothing until it prints `SNAPSHOT TAKEN`. It sends this checkout as it is on disk, unsaved work too, on a spare
   public branch, and changes nothing in it. New code under `src/` and `scripts/` goes too. Any other new file goes only after
@@ -287,7 +287,7 @@ lands on the short form, which names the section here. The rulings behind each l
   output: look before you send, for it goes at once. If anything in it must stay private, send nothing: run the files one at a
   time on the PC, a slow one by the way back, below, with `private`. `--dry-run` lists the unsaved work and sends
   nothing; what is committed here and not yet on `main` goes too, unlisted: `git diff --stat origin/main...HEAD` shows it (a helper's copy
-  shows everything). Read the last line, which, once the code was taken, ends with `Whose code:` and a folder (D4853: is it the one you mean?): `PASSED` (exit 0), `FAILED` (3, each test named),
+  shows everything). Read the last line, which, once the code was taken, ends with `Whose code:` and a folder (D4854: is it the one you mean?): `PASSED` (exit 0), `FAILED` (3, each test named),
   `WRONG COMMAND` (2, nothing sent) or `NO RESULT` (4). Exit 1, or no such line, is also no result. No result is neither
   a pass nor a failed test: send again, or run the files one at a time on the PC, a slow one by the way back, below. A before-and-after proof is two sends: the first must say `FAILED`
   and name the test you mean, the second `PASSED`
@@ -297,7 +297,7 @@ lands on the short form, which names the section here. The rulings behind each l
   Ten sends may be out at once over all chats, four for one chat, and three while two of the pull requests' check runs (`deploy.yml`, quick ones too) are going or queued, or GitHub does not say. With no place
   free the sender looks every 30 seconds for 5 minutes, then ends as no result (D4851).
   **A helper's copy** cannot send by itself; its chat's checkout sends for it, run by the helper, or by the host for Astra, which
-  cannot push. The host writes this whole line into the helper's order, all but the files filled in (D4853): `node "<the chat's checkout>/raptor-port/scripts/ci/tests-send.mjs" --chat <n> --copy "<the copy>" --commit
+  cannot push. The host writes this whole line into the helper's order, all but the files filled in (D4854): `node "<the chat's checkout>/raptor-port/scripts/ci/tests-send.mjs" --chat <n> --copy "<the copy>" --commit
   <the whole number of the commit it was made from> --files "…"`. In a copy made by the recipe (`codex-guide.md`) vitest prints this
   line, all but the chat's number, once its packages are in (several files named in full: with the launcher in front, below); without them fill it in yourself: the send needs none there. Typed in a copy with no `--copy`, or with another folder's, the sender
   refuses; so it does where the copy's two settings are missing or name another chat's folder or commit, or where `--copy` names a worktree of this git. `changed while it was read` is no result: a file moved while it was taken, so send again. **It sees only the folder the command stands in, and a Claude helper's shell starts every command in its chat's folder:** there a line without `--copy` tests the chat's code and says `PASSED`. So use the line in your order
@@ -315,7 +315,7 @@ lands on the short form, which names the section here. The rulings behind each l
   PowerShell, `cmd /c "set PC_ONE_FILE=no-result&& npx vitest run <file>"`. Use it only after `NO RESULT`, or where GitHub cannot be
   given the version. With a true reason put `private`, `windows` or `timing` in its place. The summary he reads counts each.
 - **The PC's one door (D4430).** `PC DOOR — NOT RUN HERE` means nothing ran and GitHub can do it, even with the PC
-  free. Several test files named in full are refused however they are typed, in a folder GitHub cannot take too, in words alone, for the guard cannot know whose code they are (D4853): write the send as above. Unsure of the line? Type it plainly in the tests' own `raptor-port/`
+  free. Several test files named in full are refused however they are typed, but for the known gaps below (D4854), in a folder GitHub cannot take too, in words alone, for the guard cannot know whose code they are (D4854): write the send as above. Unsure of the line? Type it plainly in the tests' own `raptor-port/`
   (`npx vitest run <files>`, no other settings) with `gatelock.mjs exec` in front and no reason: vitest, which knows the files, prints it, or, where GitHub cannot take them, runs them here with the PC to itself. In any
   other form or folder the launcher refuses them without a true reason. One file, names in part, a folder or `--changed` are counted only in
   `raptor-port/` itself: type them there. The chosen-tests sender never takes a break list's own runs. Otherwise follow the way it prints: the send line for several unit test files or a slow one; for the full suite, all browser tests,
@@ -324,6 +324,9 @@ lands on the short form, which names the section here. The rulings behind each l
   A heavy check GitHub cannot run yet (several chosen browser files, one probe, several `node --test` files, any other
   command) runs with `node scripts/gatelock.mjs exec "<branch> — <what>" --chat <n> -- <command>` (D976). It asks no
   reason and records that GitHub had no way. `--in <folder>` runs it in another folder.
+  **Known gaps, left open on his word (D4854):** the guard does not read, nor mostly the launcher, several names held in a variable or an array, joined by commas in PowerShell, written with braces, fed by `xargs`, with a redirect between them or before the command, or typed as a bare name, `./name` or `../folder/name`; a test program started in a way the guard does not know (`npm exec -c`, `pnpx`, `bunx`, `corepack`, `node` with vitest's inner file or `-e`, `iex`, `Start-Process`, `npx.ps1`); names in a script, a file or `<<`, or made while the command runs.
+  In the app's own `raptor-port` the test program still counts such a run; from another folder or an older copy nothing does. So type the names in full, `src/` in front, after a plain `npx vitest run`.
+  A way found later is added here; nothing is built for it unless chats come to use one, and then it is put to him (the agent's reading).
   When a check GitHub can run must run here, put a true reason before the `--`: `--why private` (needs files or a
   sign-in only this PC has), `windows` (tests how Windows itself behaves) or `timing` (measures speed). `run`, the whole
   gate set, needs one too. The PC takes the chat's word, and the summary he reads lists each one with its command.

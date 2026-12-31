@@ -31,7 +31,7 @@ import { LOCK, holderGone, membership, startedOf, status } from '../../raptor-po
 import { browserRequest } from '../../raptor-port/scripts/pc-places.mjs'
 import { npmCommand, npmInstall, targetsPackage } from '../../raptor-port/scripts/pc-install.mjs'
 import { NODE_VALUED, REDIRECT, ROUTES, VALUED, commandFlag, commandIndex, door, fedScript, files, launchAt, launches, leftRunning, nodeTests, opensBrowser, parse, redirectAt, runsSelfTest, safe, say,
-  scriptLeaves, scriptNeedsLock, scriptOf, sendName, startsAndLeaves, note, recordRoot, wholeNames } from '../../raptor-port/scripts/pc-door.mjs'
+  scriptLeaves, scriptNeedsLock, scriptOf, sendName, startsAndLeaves, note, npxCall, recordRoot, wholeNames } from '../../raptor-port/scripts/pc-door.mjs'
 import { TEST_FILE } from '../../raptor-port/scripts/ci/tests-form.mjs'
 // install-guard.mjs and script-guard.mjs read a command through this file
 export { parse }
@@ -175,6 +175,8 @@ export function steps(cmd, cwd, tool, { depth = 0, vars = {}, place: outer = nul
     const ci = si < 0 ? -1 : /^(?:bash|sh|zsh)$/.test(shell) ? commandFlag(w, si) : w.findIndex((x, j) => j > si && /^(-c|-command|\/\/?c)$/i.test(x));
     // What a shell sets is its own: `steps` works on a copy.
     if (ci > 0 && w[ci + 1] && inner(w.slice(ci + 1).join(' '), /^(pwsh|powershell)$/.test(shell) ? 'PowerShell' : shell === 'cmd' ? 'cmd' : 'Bash', { vars: set, place, left: step.left, given: true })) return
+    const call = npxCall(w)
+    if (call && inner(call, 'Bash', { vars: set, place, left: step.left, given: true })) return
     out.push(step)
   }
   for (const [n, one] of all.entries()) {
@@ -330,7 +332,7 @@ function needAt(w, p, cwd, warn, seen) {
     const name = nativePath(names[0] ?? '')
     const one = names.length === 1 && /\.test\.[cm]?[jt]sx?$/.test(name) && !/[*?[\]{}]/.test(name.replace(/\$\{\w+\}/g, '')) &&
       (isAbsolute(name) || /^[A-Za-z]:[\\/]/.test(name) || (name.includes('$') ? /^(?:\.[\\/])?[\w@${}-]+[\\/]/.test(name) : existsSync(resolve(cwd ?? '.', name))))
-    /* Several files named whole are refused wherever they are typed (D4853). Three designs tried to tell from the words in which folder they
+    /* Several files named whole are refused wherever they are typed (D4854). Three designs tried to tell from the words in which folder they
        would start, to let through what the test program counts, and each was beaten by one more way of typing a folder. What else stands beside them does not matter: any other word may read as a name. */
     seen.byVitest = !whole && !one
     if (several.length < 2) return 'free'
@@ -359,6 +361,10 @@ function needAt(w, p, cwd, warn, seen) {
     if (kind) return held(kind);
     if (['build','build:powerapps','pc'].includes(script)) { seen.build = true; return 'free'; }
     return null;
+  }
+  if (t === 'yarn') {
+    const k = w[p + 1] === 'run' ? p + 2 : p + 1;
+    return w[k] === 'vitest' ? needAt(w, k, cwd, warn, seen) : w[k] === 'test' ? unitNeed(files(w, k + 1)) : null;
   }
   if (t === 'npx') { let k = p + 1; while (k < w.length && w[k].startsWith('-')) { if (/^(-p|--package|--prefix|-C|-w|--workspace|--cache|--userconfig)$/.test(w[k])) k++; k++; } return needAt(w, k, cwd, warn, seen); }
   if (t === 'vitest') {

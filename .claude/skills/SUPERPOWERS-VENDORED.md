@@ -133,7 +133,7 @@ did not.
     | `verification-before-completion`, `receiving-code-review` | The same rules said calmly, each with its reason |
     | `using-git-worktrees` | The project's folder for copies, packages in `raptor-port/`, no unbooked full test run, no announcement |
 
-12. **Local change of 23 Dec 26, his PC's one door** (D4430; two blind readers of the guides asked for it), as changed on 31 Dec 26 (D4851, D4853). Reapply on refresh.
+12. **Local change of 23 Dec 26, his PC's one door** (D4430; two blind readers of the guides asked for it), as changed on 31 Dec 26 (D4851, D4854). Reapply on refresh.
     - `using-git-worktrees` Step 3, `subagent-driven-development/SKILL.md` (machine rules) and its `implementer-prompt.md`, and
       `dispatching-parallel-agents` (machine resources): of the unit test files it touched a helper runs a single short one on his PC;
       several, or a slow one, go as one send to GitHub, by the exact line in its order, or to its host's list where it cannot push; the full suite is GitHub's run,

@@ -1,5 +1,7 @@
 # The old way with the extra check ([SMALL-TESTS-TO-GITHUB], his D4853, after D4870's step 4)
 
+**Since then, his D4854 (31 Dec 26), which replaces D4853:** three more ways of typing are closed (`npx -c`, `yarn`, and for the launcher a test command inside another command); the rest are listed in `../../shipping-steps.md` as known gaps and left open.
+
 31 Dec 26, chat 682. His words and what he was told: `../briefs/2026-12-31-tests-to-github-his-words.md`, 9. The faults: `../briefs/2026-12-31-tests-to-github-reads.md` §"Round 4". It replaces section 1.A of
 `2026-12-31-tests-to-github-redesign-3.md` (what the shell guard lets through) and conditions of its checker that rest on it; the rest of that design stands as built.
 

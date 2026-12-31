@@ -119,3 +119,14 @@ Three Astras and two Opus, as before. No test weakened without a ruling; no rule
 
 **The sender's redesign is built** as cleared (`../plans/2026-12-31-tests-to-github-sender.md`), 31 Dec 26: sixteen tests seen failing first or standing ("round 6", "round 6+"), whole files green after it (`ci/tests-send` 97, `pc-door` 105, `pc-line` 40; `push-guard` 142 before it, its files unchanged since). The checker's one addition to its section 4: a copy that is a full
 clone (its own commit shared with `origin/main`) sends by its own sender, its own code, and the last line names it; the recipe makes none. **His question on the typed forms:** Astra, asked by him, 31 Dec: close the simple three (`npx -c`, `yarn`, and for the launcher a test command inside another), list the rest, then stop (`D:/raptor-work/682/ask-astra2.report.md`).
+
+# Round 7, Fable's redesign of the sender (copies at `4a4cae7876`; orders and reports: `D:/raptor-work/682/read7/`)
+
+Two Astras and one Opus. **THE SAME FAULT, whose folder, is back in narrow forms** (proved by the host on real throwaway folders, `D:/raptor-work/682/t-tests.mjs`), so by D4871, step 3: a fresh Astra alone, on extra thinking, a fresh Opus only checking; no mend by the builder. The cases its design must meet:
+1. Standing in a shortcut (a junction) that leads INSIDE copy A (its `raptor-port`): the send goes through with no `--copy`, or with copy B named: the climb looks at the shortcut's parents before asking where it leads.
+2. The copy's folder swapped for another chat's while GitHub is asked for its branches: the other's edit goes (the code before the redesign asked the copy's settings after that wait).
+3. A way back or a correction that names the folder by the typed shortcut, turned to another folder since; and a correction whose folder name holds a `$`, which PowerShell and Bash fill in, so another copy is named (the door already prints no line for such a name).
+4. A new code file of the chat's OWN checkout turned into a folder between the look and the add: code nobody judged goes (the copy has that check, the chat's own send not).
+5. `unitTarget` (`pc-door.mjs`) still asks git in the shell's own environment: with `GIT_DIR` set to the checkout's own, the booking loses whose folder it is and lets a group run here as `no-route`.
+6. The clean-up test makes no clean-up fail (removing an empty folder succeeds).
+**The guard's own (first found here, the builder's to mend, a test first):** `CI_OUT` is read of the whole command, not of the step it stands before (`env -u CI node --version && T`, `T && unset CI` pass; PowerShell's `env:CI` in small letters is refused); `vitest list --filesOnly` with no name and CI inherited is refused; one file in two spellings of its capitals counts as two.

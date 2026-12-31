@@ -637,8 +637,8 @@ test('one file longer than ten minutes goes alone, inside the machine\'s twenty;
   assert.equal(await go(`${A} ${B}`, { [A]: 11.7 * 60_000, [B]: 10.6 * 60_000 }), 2)
 })
 
-// ---- D4853: the extra check, and round 4's smaller faults, each seen failing first ----
-test('D4853 a send typed in a helper\'s copy that does not name that copy is refused, with settings, with none, and with no git at all', t => {
+// ---- D4854: the extra check, and round 4's smaller faults, each seen failing first ----
+test('D4854 a send typed in a helper\'s copy that does not name that copy is refused, with settings, with none, and with no git at all', t => {
   const { base, dir, copy, commit, run } = copied(t), here = (cwd, from) => typedIn(run, cwd, from), its = resolve(copy).replaceAll('\\', '/')
   for (const cwd of [copy, join(copy, 'raptor-port'), join(copy, 'raptor-port/src/ui')]) {
     assert.match(here(cwd), /copy/); assert.ok(here(cwd).includes(`--copy "${its}" --commit ${commit}`), here(cwd)); assert.equal(here(cwd, { copy, commit }), null)
@@ -654,19 +654,19 @@ test('D4853 a send typed in a helper\'s copy that does not name that copy is ref
   // laid inside the chat's own checkout, with no git of its own: that one's must not answer for it
   const inside = join(dir, 'inner'); mkdirSync(join(inside, 'raptor-port/src'), { recursive: true }); assert.match(here(join(inside, 'raptor-port')), /--copy "/); rmSync(inside, { recursive: true })
 })
-test('D4853 a send typed in a chat\'s own checkout, another worktree of it, or no project folder at all goes through', t => {
+test('D4854 a send typed in a chat\'s own checkout, another worktree of it, or no project folder at all goes through', t => {
   const { base, dir, copy, commit, git, run } = copied(t), tree = join(base, 'tree'); git('worktree', 'add', '-q', '--detach', tree)
   for (const cwd of [dir, join(dir, 'raptor-port'), tree, join(tree, 'raptor-port/src'), base, tmpdir()]) { assert.equal(typedIn(run, cwd), null, cwd); assert.equal(typedIn(run, cwd, { copy, commit }), null, cwd) }
   // reached through a link it is the same checkout
   const link = join(base, 'to-work'); symlinkSync(dir, link, 'junction'); assert.equal(typedIn(run, join(link, 'raptor-port')), null); rmSync(link)
 })
-test('D4853 the sender asks where it was typed before anything is made, and a refusal sends nothing', async () => {
+test('D4854 the sender asks where it was typed before anything is made, and a refusal sends nothing', async () => {
   const w = world(); w.deps.typedIn = (run, cwd, from) => { assert.equal(cwd, process.cwd()); assert.equal(from, undefined); return 'typed in a copy' }
   assert.equal(await w.go(), 2); assert.match(w.said.at(-1), /^WRONG COMMAND: typed in a copy\. Nothing sent\.$/); assert.deepEqual(w.did(/snapshot|git push/), [])
   const c = world({ made: { commit: HASH, left: [], changed: [], patch: '', top: 'D:/c', branch: 'x' } }); let asked; c.deps.typedIn = (run, cwd, from) => { asked = from; return null }
   await c.go('--copy', 'D:/c', '--commit', 'a'.repeat(40)); assert.deepEqual(asked, { copy: resolve('D:/c'), commit: 'a'.repeat(40) })
 })
-test('D4853 the last line says whose code was tested, whatever came of it', async () => {
+test('D4854 the last line says whose code was tested, whatever came of it', async () => {
   for (const [w, word] of [[world(), 'PASSED'], [world({ report: whole(one(A, ['x', 'failed', 'no']), one(B, ['y', 'passed'])) }), 'FAILED'], [world({ push: 1 }), 'NO RESULT']]) { await w.go(); assert.match(w.said.at(-1), RegExp(`^${word}: [^]*Whose code: D:/here \\(mine\\)\\.$`)) }
   const dry = world(); await dry.go('--dry-run'); assert.match(dry.said.at(-1), /^NO RESULT: a dry run, nothing sent\. Whose code: D:\/here \(mine\)\.$/)
   const typo = world(); await main(['--chat', '9', '--files', 'x'], typo.deps); assert.doesNotMatch(typo.said.at(-1), /Whose code/)

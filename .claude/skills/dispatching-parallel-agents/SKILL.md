@@ -181,7 +181,7 @@ brief:
   several on one version, or a slow one, as one send to GitHub, grouped before
   they start (`raptor-port/docs/shipping-steps.md` §The checks, D4851; browser
   and Node tests by their own rules there). The order gives the exact send line,
-  all but the files filled in (D4853; for a worktree, that worktree's own
+  all but the files filled in (D4854; for a worktree, that worktree's own
   sender); an agent that cannot push lists the files for its host, and so do
   agents that share one checkout: a send takes the whole folder, another's
   half-done work too, so the host sends once all have stopped. They
