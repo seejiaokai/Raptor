@@ -6006,7 +6006,7 @@ function settleLastFlown(s) {
    an Escape meant for them closed the window behind instead (his D2112; the read of 23 Dec 26, F5). The ones that follow the pointer do not:
    they go with it. */
 let bubbleKept = null;
-let bubbleHtml = null;   /* what the open bubble says, asked again when somebody on it changes or leaves */
+let bubbleHtml = null;   /* what the open bubble says, asked again when somebody in the app changes; as he leaves, the chart drawn anew takes it down (renderBoard) */
 function redrawBubble() {
   if (!bubbleHtml || !detailBubbleShown()) return;
   const now = bubbleHtml(), b = document.getElementById('detailBubble');
@@ -6347,7 +6347,6 @@ async function leaveCoursesOf(gone) {
         if (pop && leaving.has(active)) closePop();   /* the marking window is the picked man's: another who leaves shuts nothing */
         shutWindowsOf(leaving);
         if (leaving.has(active)) active = roster[0] ? roster[0].id : null;
-        redrawBubble();
         sSet(kRosterFor(c, n), JSON.stringify(roster));
       }
       if (lastS && off.has(lastS)) delKey(kLastStudent(c));

@@ -313,7 +313,7 @@ Walker 1's own slip: a lookup printed the demo passwords in its own output, in n
 | F3. A chart skipped, its students brought in: the report says every one the file lists has the file's marks; not so of a man deleted since, or a deleted finisher | both Astras | mended, words only: "…, unless the student has been deleted." (a fresh Opus's). W04, W01 |
 | F4. A bubble or Remove's question left open as he is archived keeps the bare name | Astra 2 | mended: both say what he is now. Z43 |
 | F5. The hover on a faded puck has no "archived" or "deleted"; Remove's second sentence names him bare | Astra 2, the Opus | mended: the word in the hover (Z44); "unless this student is also on another syllabus…" (the same Opus's; W02) |
-| F6. Five guards of Import and the reading back that no test noticed | the Opus | tests: W03, W05, `trk-import-held` N6, `trk-list-door` "the list of courses…"; break pieces 190 to 194, 202 |
+| F6. Five guards of Import and the reading back that no test noticed | the Opus | tests: W03, W05, `trk-import-held` N6, `trk-list-door` "the list of courses…"; break pieces 190 to 194, 202. F1 to F5 hold theirs, 183, 195 to 198, 200 and 201 (199 went with a line that did nothing: the chart drawn anew takes a bubble down already) |
 | F7. Comments and documents this build made false | the Opus | put right; the People page's two "(not built)" go with the closing records |
 | F8. A backup made after an app's chart was put away by a file refuses all students | Astra 1 | filed before, [TRK-BACKUP-HIDDEN-CHART]; not this job's |
 | F9. His own chart, named as an app's chart he deleted, is lost when its backup comes in | Astra 1; seen here | older than this job, harmful: filed, [TRK-BACKUP-SAME-NAME], told to him |

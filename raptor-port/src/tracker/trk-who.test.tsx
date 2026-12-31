@@ -276,6 +276,7 @@ it('Z42 "Remove his lull period?" open as he is deleted: shut, and his period st
     const first = way === 'waiting' ? C.uiConfirm('another question') : null, p = C.removeLull(b, 0); await tick()
     if (way === 'archived') await archive(B); else await del(way === 'another' ? A : B)
     expect(C.dlg ? String(C.dlg.msg).split('’s lull')[0] : null, way).toBe(({ deleted: null, archived: 'Remove MERLIN · archived', another: 'Remove MERLIN', waiting: 'another question' } as any)[way])
+    if (way === 'waiting') { C.dlgClose(true); await tick(); expect(C.dlg, 'the one behind it went with him').toBe(null) }
     while (C.dlg) { C.dlgClose(true); await tick() } await first; await p; await settle(); if (way === 'deleted' || way === 'waiting') expect(await C.storedRecordForTests(key), way).toBe(was); else expect(JSON.parse((await C.storedRecordForTests(key))!), way).toEqual([])
     for (const x of [A, B]) await back(x)
   }

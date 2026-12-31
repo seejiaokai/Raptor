@@ -203,7 +203,9 @@ it('the list of courses comes back short of one while an import is read back, th
   const one = await course('ZZ ONE'); await adds(MEN[0]!, 'one'); const two = await course('ZZ TWO'); await adds(MEN[1]!, 'two'); const f = await file(), ids = async () => JSON.parse((await C.storedRecordForTests('v3:courses'))!).map((x: any) => x.id)
   /* each course is a record of its own, found by the listing */
   await bring(f, m => { if (/also contains students/.test(m)) storage.list = async (p: string) => { const l = await list0.call(storage, p); return { ...l, keys: (l.keys || []).filter((k: string) => k !== 'v3:master:course:' + one) } }; return true }); storage.list = list0
-  await job(() => C.addCourse(), m => (/name/i.test(m) ? 'ZZ THREE' : true)); expect(await ids()).toEqual(expect.arrayContaining([one, two]))
+  const third = () => job(() => C.addCourse(), m => (/name/i.test(m) ? 'ZZ THREE' : true)); await third(); expect(await ids()).toEqual(expect.arrayContaining([one, two]))
+  /* read whole, it is made, and both are there still */
+  await go(C.curSylId()); const n = (await ids()).length; await third(); expect(await ids()).toEqual(expect.arrayContaining([one, two])); expect((await ids()).length).toBe(n + 1)
 }, 60_000)
 it('a pace that comes back short for one reading, then the pace changed: his course start and end date stay', async () => {
   await course('ZZ ONE'); const [a, b] = await two(); await go(a); await adds(MEN[0]!, 'a'); const id = C.roster[0].id; await C.setTarget(id, '2027-05-05'); await C.setCourseStart(id, '2026-01-01'); await go(b)
