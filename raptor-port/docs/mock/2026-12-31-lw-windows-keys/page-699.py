@@ -95,9 +95,12 @@ s = s[:i] + '''<li><b>On a computer the window picks its side as it opens,</b> s
 <li><b>If your days reach both sides, or the browser window is narrow,</b> it opens at the right.</li>
 <li><b>"This day" means the day you tapped on a computer too,</b> in A and in B.</li>
 ''' + s[i:]
-once('RULINGS', '''D4750, D4751, D4752, D4747, D4437, D4749, D1289, D1290, D1412, D2030, D4740, D1264, D1511, D1625, D2439, D2920, D853, D4035: follows
+once('RULINGS', '''D4752: differs: It changes what you told us on 31 December
+D4750, D4751, D4747, D4437, D4749, D1289, D1290, D1412, D2030, D4740, D1264, D1511, D1625, D2439, D2920, D853, D4035: follows
 D4742, D3165, D2164, D1237, D634, D645, D1985, D641, D997, D1480, D1498, D754, D821, D1363: follows
 D4413, D4416, D4744, D673, D332, D2037, D4360, D4483, D676, D1387, D4410, D1395, D4480, D4241, D3613, D4611, D4741, D2403: does not touch this
-Gone through for 699-2: 3 now asks A or B (A changes D4752's "the other days still go", said on the page), 4 the computer's window at the side; 1 and 2 unchanged''')
+D4748, D1113, D652, D4411, D1514, D2151, D2627, D2295, D2332, D3413, D373, D3416, D1413, D3364, D4433: does not touch this
+D1048, D3121: follows
+Gone through for 18f357e0: 3 now asks A or B (A changes D4752's "the other days still go", said on the page), 4 the computer's window at the side; 1 and 2 unchanged''')
 open(O + 'index.html', 'w', encoding='utf8', newline='').write(s)
 print('page', len(s), sorted(os.listdir(O + 'img')))
