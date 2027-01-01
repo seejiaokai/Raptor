@@ -83,7 +83,7 @@
   "n": 9,
   "name": "a question whose list left the page is left standing",
   "file": "src/ui/DiscardCard.tsx",
-  "find": "(!s.at!.isConnected || (!DRAWER && host.closest('#drawer')))",
+  "find": "(!host.isConnected || (!DRAWER && host.closest('#drawer')))",
   "put": "(!DRAWER && host.closest('#drawer'))",
   "tests": [
    "src/ui/askcard-off-press-moves.test.tsx"
@@ -93,8 +93,8 @@
   "n": 10,
   "name": "a question in the side menu, shut, is left standing",
   "file": "src/ui/DiscardCard.tsx",
-  "find": "(!s.at!.isConnected || (!DRAWER && host.closest('#drawer')))",
-  "put": "!s.at!.isConnected",
+  "find": "(!host.isConnected || (!DRAWER && host.closest('#drawer')))",
+  "put": "!host.isConnected",
   "tests": [
    "src/ui/askcard-off-press-moves.test.tsx"
   ]

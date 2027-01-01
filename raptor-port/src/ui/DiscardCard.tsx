@@ -173,9 +173,10 @@ export function DiscardCard() {
   const s = discardStanding()
   const host = s?.at?.closest<HTMLElement>(MENU_HOSTS) ?? null
   /* read again on every change of the store: no longer standing for what it asked → Keep editing, dropped (ui/discard.ts). So is one whose menu has gone with
-     the card in it: left standing unseen, it held the text-undo keys and heard no press. Nothing is brought back into sight: he pressed no answer. (A list goes
-     with its rows; the ☰ menu stays on the page while it is shut) */
-  useEffect(() => { if (s && (discardStale() || (host && (!s.at!.isConnected || (!DRAWER && host.closest('#drawer')))))) s.answer(false) })
+     the card in it: left standing unseen, it held the text-undo keys and heard no press. Nothing is brought back into sight: he pressed no answer. ASKED OF THE
+     BOX IT IS DRAWN IN, NEVER OF THE LINE HE PRESSED: a line may leave a list that stays (read elsewhere, his right to 149 taken), and the question is then
+     still in sight and still his to answer (five older tests, 1 Jan 27). (The ☰ menu stays on the page while it is shut) */
+  useEffect(() => { if (s && (discardStale() || (host && (!host.isConnected || (!DRAWER && host.closest('#drawer')))))) s.answer(false) })
   /* (Escape is Keep editing: every question card's own, AskCard.tsx useQuestion) */
   /* NOTHING MOVES BEHIND IT BEFORE HIS ANSWER (G1-fix2 item 14): the text-undo keys are held while the card stands — since
      G1-fix3 item 6 by the card itself, as every question card holds them (AskCard.tsx useNoTextUndoBehind) */

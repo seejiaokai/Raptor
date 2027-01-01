@@ -64,5 +64,62 @@ await world('suspend-slow', '#accEdOnOff', 3, 300)
 await world('suspend-30', '#accEdOnOff', 2, 90, false, 30)
 /* the answer itself pressed three times:does the third fall on what it brought back? */
 await world('keep-thrice', '#accEdOnOff', 3, 90, true)
+/* THE ROAD THAT BROKE THE HALF-SECOND WAIT (walk d of 31 Dec 26, A3): the page slowed six times, a search hiding his row, so it came back late and in two steps. Ten presses over two
+   seconds where "Suspend" comes, then "Keep editing", a rest, and ONE press there: that one must suspend him, or the ten proved nothing */
+async function slowSearch(name, rate) {
+  const ctx = await browser.newContext({ viewport: { width: 1536, height: 864 }, baseURL: URL }), page = await ctx.newPage(), wait = ms => page.waitForTimeout(ms)
+  page.setDefaultTimeout(30000)
+  page.on('pageerror', e => console.log('PAGEERROR', e.message))
+  try {
+    await page.goto('/')
+    await page.waitForSelector('#luser'); await page.fill('#luser', 'ad'); await page.fill('#lpass', 'a'); await page.click('#loginForm button[type=submit]')
+    await page.waitForSelector('#vWeek .day', { state: 'attached' }); await wait(800)
+    await page.locator('.nav a[data-page="admin"]').click(); await wait(500)
+    await page.locator('.adm-cat:has-text("Users")').first().click(); await wait(600)
+    const row = '#page-admin .acc-row[data-person="bane"]', shown = sel => page.locator(sel).first().isVisible()
+    await page.locator(`${row} .acc-tap`).first().click(); await page.waitForSelector('#accEdSave'); await wait(400)
+    await page.selectOption('#accEdRole', 'admin'); await page.locator('[aria-label="Access to 149"] [data-line="view"]').click(); await wait(200)
+    const raise = async () => {
+      await page.evaluate(() => scrollTo(0, 0)); await wait(300)
+      let hid = false
+      for (const word of ['o', 'k', 'v', 'z']) {
+        await page.fill('#accFind', word); await wait(500)
+        if (!await shown(row) && await page.locator('#page-admin .acc-tap:visible').count() > 1) { hid = true; break }
+      }
+      if (!hid) throw new Error('no search hides his row and leaves others')
+      const at = await page.evaluate(() => { const b = [...document.querySelectorAll('#page-admin .acc-tap')].map(x => x.getBoundingClientRect()).filter(r => r.height > 0 && r.top > 150 && r.bottom < innerHeight - 20).pop(); return [b.left + 40, b.top + b.height / 2] })
+      await page.mouse.click(...at); await page.waitForSelector('[data-testid="discard-card"]'); await wait(700)
+    }
+    const keep = async () => {
+      await page.locator('[data-testid="discard-stay"]').click(); await page.waitForSelector('[data-testid="discard-card"]', { state: 'detached' })
+      await page.locator('#accEdOnOff').waitFor({ state: 'visible' }); await wait(1200)
+    }
+    /* rehearsed: where "Suspend" comes to stand once his row is back */
+    await raise(); await keep()
+    const b = await page.locator('#accEdOnOff').boundingBox(), to = [b.x + b.width / 2, b.y + b.height / 2]
+    if (to[1] < 0 || to[1] > 864) throw new Error('"Suspend" does not come into sight')
+    await raise()
+    if (await page.evaluate(([x, y]) => !!document.elementFromPoint(x, y)?.closest('[data-testid="discard-card"]'), to)) throw new Error('that spot is on the card: the try would prove nothing')
+    await (await ctx.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate })
+    await page.screenshot({ path: `${PICS}/${name}-1-up.png` })
+    await page.mouse.move(...to)
+    const y0 = await page.evaluate(() => scrollY)
+    for (let k = 0; k < 10; k++) { if (k) await wait(200); await page.mouse.down(); await page.mouse.up() }
+    await wait(1500)
+    const s = await state(page), still = s.card && !await shown(row) && s.y === y0
+    await page.screenshot({ path: `${PICS}/${name}-2-after.png` })
+    await keep()
+    const word = await page.locator('#accEdOnOff').textContent(), role = await page.inputValue('#accEdRole'), now = await page.locator('#accEdOnOff').boundingBox()
+    await page.screenshot({ path: `${PICS}/${name}-3-kept.png` })
+    console.log(`${name}: ten presses, slowed ${rate} times, a search hiding his row: ${JSON.stringify(s)}; after Keep editing his button reads "${word}", his role "${role}"`)
+    console.log(`${still && word === 'Suspend' && role === 'admin' ? 'NOTHING CHANGED' : 'CHANGED'} ${name}`)
+    await page.mouse.click(now.x + now.width / 2, now.y + now.height / 2); await wait(2500)
+    const after = await state(page)
+    await page.screenshot({ path: `${PICS}/${name}-4-one-press.png` })
+    console.log(`${name}: one press on it after a rest: "${after.note}"; it stood ${Math.round(Math.hypot(now.x + now.width / 2 - to[0], now.y + now.height / 2 - to[1]))} pixels from where the ten fell`)
+    if (!/suspended/i.test(after.note)) throw new Error('the press that must act did nothing: the ten prove nothing')
+  } catch (e) { failed++; console.log('ERR', name, e.message.slice(0, 300)) } finally { await ctx.close() }
+}
+await slowSearch('slow-search-6x', 6)
 await browser.close()
 process.exit(failed ? 1 : 0)

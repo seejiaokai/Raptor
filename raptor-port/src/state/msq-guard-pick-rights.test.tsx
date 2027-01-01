@@ -25,6 +25,7 @@ import { setEntryChecker, type EntryChecker } from './guard'
 import { INSTALLED } from '../testing/entry-checker'
 import { setDaysWin } from '../ui/pops'
 import { $, tid, app, press, settle, typeIn, guardTeardown, openAddForm, goTracker, chartEdit, C } from '../test-support/msq-guard-testkit'
+import { drawerPick } from '../test-support/msq-guard-drops-kit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 withThird()
@@ -77,6 +78,22 @@ describe('G1-6d (c) — a pick answered Discard after his right to that squadron
     } finally { seen.done() }
     expect(seen.to, 'the pick itself stops: no entry of 149 by his press').not.toContain('u149')
     expect(UNIT, 'still 142').toBe('u142')
+  })
+  /* the same, asked from the menu of a phone: the list goes, the menu stays open, and so does the question (D4942: only an answer closes it) */
+  it('asked from the ☰ menu, his Plan of 149 taken while the card stands: it stays on the page, and Discard enters nothing', async () => {
+    await app('hunter')
+    await openAddForm()
+    await typeIn('#accAddCs', 'Bandit')
+    await typeIn('#accAddIni', 'BK')
+    await drawerPick('u149')
+    expect(tid('discard-card'), 'the premise: the card stands').not.toBeNull()
+    await act(async () => { dropHuntersPlanOf149(); notify() })
+    await settle()
+    expect($('#drawerSqnList'), 'the premise: the list is gone').toBeNull()
+    expect(tid('discard-card'), 'the card still stands').not.toBeNull()
+    await press(tid('discard-go'), 'Discard')
+    await settle()
+    expect([tid('discard-card'), UNIT]).toEqual([null, 'u142'])
   })
   it('(control) his Plan of 149 still his: Discard enters 149, as before', async () => {
     await pickAsked()
