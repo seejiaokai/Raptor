@@ -208,5 +208,17 @@ The mends alone, read by two fresh Astras (high) and a fresh Opus (security besi
 Readings to tell him with his look, met by the Opus: one day of a repeated public holiday opened, named Camp, made Work and ranged over the next days takes them with it, no word (they are its own event); a preset renamed by mistake and renamed back BY HAND leaves its earlier events standing on their own.
 Done, and not in the plan: [EVENT-WINDOW-LEADS] 1 (an Off day named PH, the preset PH pressed, Save) now becomes a public holiday; it wants a test, and its line closed.
 
+**THE SECOND SHORT READ, of S1 to S10 alone, 2 Jan 27, 04:00 to 04:09: two fresh Astras and a fresh Opus, each alone: CHANGES REQUIRED by all three.** Reports: `D:/raptor-work/730/reports/report-FIXB1.md`, `report-FIXB2.md`, `report-FIXBO.md`. Each find was run by the host and is true; S1, S2, S3 and S5 to S9 hold, no security fault.
+
+| | What | Whose | Found by | Done |
+|---|---|---|---|---|
+| T1 | The red words of "Edit presets" go while Done is still held, and Done moves | S10 as widened | both Astras, and three older tests on GitHub | a fresh Fable's redesign |
+| T2 | They come when the very press deletes the preset they are about | S10's gap | all three | the same |
+| T3 | "ph", the Name emptied, PH pressed, the letters typed: one box counted, not two; an Undo loses both with no question | S4's gap | both Astras | the same redesign; three more roads closed |
+| T4 | A holiday's name over 40 letters, left alone, cannot be saved in the Holidays form | older | the Opus | mended, as S8 |
+| T5 | The event window left open while he is on the Inputs page: its Delete or Save takes a public holiday made there meanwhile | older; a guard against it went with S1 | the Opus | **not patched: a question for him** |
+
+T1 to T3: `raptor-port/docs/superpowers/briefs/2027-01-02-preset-words-and-count-fable.md` ([FAILED-FIX-TRIAL] 20 and 21); tests `src/leavewar/ui/eventpreset-words.test.tsx` (20). The Fable's second part, one more press on ✕ over refused words, is not built: told to him with his look.
+
 ## 8. The reads · 9. Not checked · 10. Gates
 To come.

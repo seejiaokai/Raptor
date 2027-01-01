@@ -53,6 +53,7 @@ import {
   standsAlone,
   shortOf,
   type EventDef,
+  updateEventDef,
   type EventKind,
 } from '../engine'
 import {
@@ -129,6 +130,10 @@ const otherRowSaid = ({ inWay, line, moves }: EventLanding): string => {
 }
 const presetNamed = (defs: EventDef[], text: string): number =>
   (defKey(text) ? defs.findIndex(d => defKey(d.name) === defKey(text)) : -1)
+
+/* what either view refuses, and the presets its words were said over: at another list of them the words have had their day */
+type Refused = { event: string; types: string; of: readonly EventDef[] }
+const stale = (r: Refused): Refused => (r.types && r.of !== getState().eventDefs ? { ...r, types: '' } : r)
 
 // eslint-disable-next-line react-doctor/no-high-complexity-react-function, react-doctor/no-giant-component -- the event window and its presets view share one draft (name, kind, days, scope); split, its hooks and the order its effects run in would move
 export function EventSheet({ line, date, to, fresh = false, presets = false, run = false, onClose, onMove, onSaved }: {
@@ -212,12 +217,13 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     document.querySelector<HTMLElement>(`[data-testid="${view === 'types' ? 'types-back' : 'event-edit-types'}"]`)?.focus({ preventScroll: true })
   }, [view])
   /* WHY SOMETHING WAS NOT SAVED, each view its own: a refusal of "Edit presets" is about a preset, never said above the event's Save, and goes as that view is left;
-     the event's waits behind it, for a look at the presets puts nothing right. What is said of the presets is said of them as they stood (`of`): "PH is already an event
-     type" goes with that PH, deleted, reset or undone away */
-  const [refused, setRefused] = useState({ event: '', types: '', of: defs })
+     the event's waits behind it, for a look at the presets puts nothing right. What is said of the presets is said over them as they stood (`of`): at their next
+     change it goes, "PH is already an event type" with that PH deleted, reset or undone away, and never comes back by itself. TAKEN AWAY, never only hidden, and never under a
+     press (`tell`, below): hidden as the presets changed, it went from under a mouse held on Done, and Done moved (2 Jan 27) */
+  const [refused, setRefused] = useState<Refused>({ event: '', types: '', of: defs })
   const says = useRef(0)
   const setProblem = (why: string) => { says.current++; setRefused(r => ({ ...r, [view]: why, ...(view === 'types' ? { of: getState().eventDefs } : {}) })) }
-  const problem = view === 'types' && refused.of !== defs ? '' : refused[view]
+  const problem = refused[view]
   /* THE PRESETS' WAY BACK — to the event, or, opened from the Events list's "Edit presets", to the list (the code read's
      R3 and its fix read, 29 Oct 26). A name or short form is saved as its box loses focus, and the press that leaves is
      usually what takes the focus; from the list, the window used to close over a refusal and the rename was lost with no
@@ -238,7 +244,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     if (view !== 'types') return
     let t = 0
     /* (and with it the press's own hold: one that closed nothing holds no later press, nor "Discard") */
-    const tell = () => { const w = waits.current; waits.current = null; w?.(); typesErr.current = ''; leaving.current = false }
+    const tell = () => { const w = waits.current; waits.current = null; w?.(); setRefused(stale); typesErr.current = ''; leaving.current = false }
     /* ESCAPE IN A BOX PUTS ITS OLD WORDS BACK FIRST, and only the next one closes: the app's one list (ui/sheetfocus.ts, `data-stands`) tells the box so. Left to the
        window's close, half a name was saved as it went, and every event of that preset with it */
     const revert = (e: Event) => { const box = e.target as HTMLInputElement; if (box.matches('[data-saves-itself]')) box.value = box.dataset.stands ?? '' }
@@ -278,27 +284,36 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     }
   }, [view])
   /* THE BOX LEFT BY THE PRESS THAT ASKS "DISCARD WHAT YOU TYPED?" (23 Dec 26): the sentence waits for his answer. Keep editing
-     shows it, for the name is back as it was; Discard closes the window, and nothing is said while he signs out (D2825) */
-  const sayProblem = (err: string) => {
+     shows it, for the name is back as it was; Discard closes the window, and nothing is said while he signs out (D2825).
+     `still`: would it be refused now? The very press may have deleted what was in its way, and then there is nothing to say (the old words stand in the box; what he typed
+     is not saved behind him: it would rename every event of that name) */
+  const sayProblem = (err: string, still?: () => boolean) => {
+    if (err && still && !still()) return
     const card = err ? discardStanding() : null
     if (!card) { setProblem(err); return }
     /* (the question holds the window: a second hold on top of his "Discard" would keep it open) */
     typesErr.current = ''
-    void card.done.then(gone => { if (!gone) setProblem(err) })
+    void card.done.then(gone => { if (!gone && (!still || still())) setProblem(err) })
   }
   /* show a box's refusal, or take it away: at once, or — mid-press — once the press is over (`gone`, `click`, above), so nothing moves under the pointer. The last
      box left speaks alone, and one that saved takes nothing away that the press itself has said since (＋ with no name) */
-  const showProblem = (err: string) => {
+  const showProblem = (err: string, still?: () => boolean) => {
     const said = says.current
-    waits.current = pressing.current ? () => { if (err || said === says.current) sayProblem(err) } : null
-    if (!pressing.current) sayProblem(err)
+    waits.current = pressing.current ? () => { if (err || said === says.current) sayProblem(err, still) } : null
+    if (!pressing.current) sayProblem(err, still)
   }
-  const boxDone = (err: string | null | undefined) => {
+  /* (no press going on: a button's own click, Undo, the keys) */
+  useLayoutEffect(() => { if (view === 'types' && !pressing.current) setRefused(stale) }, [view, defs])
+  const stillRefused = (name: string, patch: Partial<EventDef>, err: string | null) => () => {
+    const now = getState().eventDefs
+    return updateEventDef(now, now.findIndex(x => x.name === name), patch) === err
+  }
+  const boxDone = (err: string | null | undefined, still?: () => boolean) => {
     /* A DOOR GOING THROUGH (step KR — his D2825; the plan §3, Astra 6): a refused name is dropped silently, its box already
        put back, and the window is not held for a sentence nobody is left to read (state/guard.ts closingForDoor) */
     if (closingForDoor()) { typesErr.current = ''; return }
     typesErr.current = err && leaving.current ? err : ''
-    showProblem(err ?? '')
+    showProblem(err ?? '', still)
   }
   const heldOnce = (): boolean => {
     // a box still holding what is being typed: saved (or refused) first, as a press that leaves
@@ -379,8 +394,9 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      EACH CONTROL BY WHAT IT SHOWS (the fix round's item 4, chat 325 — Astra's finding 5; his D3613 Q-B, one control one box,
      counted if changed from how it opened): never the window's own working values (`pressed`, `otherKind`), which an
      already-lit preset pressed again changed twice while the preset shown and the event saved stayed the same —
-     - the Name: what he typed, but a preset's own name is the preset's (rule B, above: "it was never a name of this event's
-       own"), so typing one lights its preset and counts once, and pressing another preset, which empties it, counts once;
+     - the Name: where Save would write another name than the event opened with (its capitals and its spaces too, and the preset's own spelling under an empty box), unless that
+       is the preset row's doing alone (`rowsName`): typing a preset's name lights it and counts once, and pressing another preset, which empties the box, counts once. Asked
+       of what Save writes, not of what the box shows: three roads where the two part lost what he typed with no question (2 Jan 27; the redesign's page names them);
      - the preset row: the preset it lights, once he has pressed one or the Name lights one; else as it opened;
      - the Kind row: only while it is shown, under "Other…", and only once it differs from the kind the app last put there —
        as it opened, or carried in from the preset lit when "Other…" was pressed (D3613's row, told on his page and not
@@ -391,14 +407,16 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const openPick = pickFor(openText, startedOn, kindOf(orig))
   const [hisKindAt, setKindAt] = useState<EventKind | null | undefined>(undefined)
   const kindAt = hisKindAt !== undefined ? hisKindAt : kindOf(orig)
-  /* (the Name and On grid against how they opened, read by the presets of now: one renamed here is no change of the Name) */
-  const nameBox = (t: string) => (presetNamed(defs, t) >= 0 ? '' : t)
-  /* (its spelling alone, "PH" typed over as "ph": Save writes it, so it counts) */
-  const respelt = !!openText && !!text.trim() && defKey(text) === defKey(openText) && text.trim() !== openText.trim()
+  /* (the Name against how it opened, both read by the presets of now: one renamed here is no change of the Name) */
+  const openLit = typeof openPick === 'number' ? defs[openPick] : undefined
+  const nameWas = openText.trim() || (openLit ? openLit.name : '')
+  const rowBox = (pressed !== null || named >= 0) && pick !== openPick
+  const rowsName = rowBox && !!preset && (text.trim() ? named === pick : presetNamed(defs, openText) >= 0 || !openText.trim())
   const evBoxes: unknown[] = [
-    nameBox(text) !== nameBox(openText) || respelt,
-    (pressed !== null || named >= 0) && pick !== openPick,
-    pick === 'other' && otherKind !== kindAt,
+    textNow !== nameWas && !rowsName,
+    rowBox,
+    /* (an event that opened under "Other…" against its own kind, as Save does: PH pressed and "Other…" again would write a holiday) */
+    pick === 'other' && otherKind !== (openPick === 'other' ? kindOf(orig) : kindAt),
     (gridTyped ? grid : openGrid) !== openGrid, scope, mode, range,
   ]
   const [evOpened] = useState(() => evBoxes)
@@ -555,8 +573,8 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
                 aria-label={`Name of event type ${i + 1}`}
                 data-testid={`evtype-name-${i}`}
                 onBlur={e => {
-                  const err = updateEventType(i, { name: e.target.value })
-                  boxDone(err)
+                  const patch = { name: e.target.value }, err = updateEventType(i, patch)
+                  boxDone(err, stillRefused(d.name, patch, err))
                   if (err) e.target.value = d.name
                 }}
                 onKeyDown={e => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}
@@ -575,8 +593,8 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
                 aria-label={`What the grid prints for ${d.name}`}
                 data-testid={`evtype-short-${i}`}
                 onBlur={e => {
-                  const err = updateEventType(i, { short: e.target.value })
-                  boxDone(err)
+                  const patch = { short: e.target.value }, err = updateEventType(i, patch)
+                  boxDone(err, stillRefused(d.name, patch, err))
                   if (err) e.target.value = d.short ?? ''
                 }}
                 onKeyDown={e => e.key === 'Enter' && (e.target as HTMLInputElement).blur()}

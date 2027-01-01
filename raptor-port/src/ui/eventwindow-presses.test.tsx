@@ -70,6 +70,11 @@ describe('Save with nothing changed writes nothing', () => {
     await change(); expect([dayFacts(a).name, steps() - n]).toEqual(['Founders  Day', 0])
     await change({ from: b, to: b }); expect(dayFacts(b).name).toBe('Founders  Day')
   })
+  it('…a name longer than that form takes, left alone: its date can be changed all the same; another name so long is refused', async () => {
+    await start(); const long = 'X'.repeat(45); await put(a, long, { kind: 'off' }); const h = holidaysIn(2026).find(x => x.from === a)!
+    await doing(() => { expect(holidayChange(h, { kind: h.kind, name: long, from: b, to: b })).toEqual({ ok: true }) }); expect([dayFacts(a).name, dayFacts(b).name]).toEqual(['', long])
+    const g = holidaysIn(2026).find(x => x.from === b)!; await doing(() => { expect(holidayChange(g, { kind: g.kind, name: long + 'Y', from: b, to: b }).ok).toBe(false) })
+  })
   it.each([['its name', { name: 'New' }, 'New'], ['its letters', { short: 'XY' }, 'First'], ['its dates', { to: '2026-07-16' }, 'First']] as const)(
     'of two holidays on the same days the calendars go on naming the first, %s changed in the Holidays form', async (_w, more, name) => {
       await start(); const span = { scope: 'merge' as const, from: a, to: b, kind: 'off' as const }

@@ -5327,11 +5327,12 @@ function holidayPlan(h: HolidayDraft, replacing: HolidayRef | null, wars: LeaveW
     if (!source || !cleared) return holFail('gone', 'That holiday is no longer there — it was changed on the Leave War.')
   }
   const typed = typeof h.name === 'string' ? h.name.trim().replace(/\s+/g, ' ') : ''
-  if (typed.length > MAX_HOLIDAY_NAME) return holFail('bad', `A holiday's name is at most ${MAX_HOLIDAY_NAME} letters.`)
+  const nameAsIs = !!replacing?.name && h.name === replacing.name
+  if (typed.length > MAX_HOLIDAY_NAME && !nameAsIs) return holFail('bad', `A holiday's name is at most ${MAX_HOLIDAY_NAME} letters.`)
   /* no name typed: the squadron's own word for the kind (its first event type of that kind), else the standard one */
   const kind = h.kind === 'ph' ? 'off' : 'free'
-  /* (the name as the form opened with it is the holiday's own, its spaces too: nothing of his to tidy) */
-  const name = replacing?.name && h.name === replacing.name ? replacing.name : typed || state.eventDefs.find(d => d.kind === kind)?.name || (h.kind === 'ph' ? 'PH' : 'Off day')
+  /* (the name as the form opened with it is the holiday's own, its spaces and its length too, which the event window does not limit: nothing of his to tidy) */
+  const name = nameAsIs ? h.name : typed || state.eventDefs.find(d => d.kind === kind)?.name || (h.kind === 'ph' ? 'PH' : 'Off day')
   /* its short form ("On grid" — the plan §3.12, D652): one typed must be a short form; none typed stores none. (The dot, for a name with no letter or digit alone:
      the app's own sheet writes it, and it prints that anyway) */
   if (badShort(h.short) && (derivedShort(name) || !normShort(h.short))) return holFail('bad', SHORT_RULE)
