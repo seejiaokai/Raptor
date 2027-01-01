@@ -3,7 +3,7 @@ import { SCHED, dayApproved, approvedDays, verLabel, dayCurVer, daySnapOf, delet
 import { inputProtected } from './quarantine'
 import { isOD, INPUTS, inputsOnDay, inputCoversDate, inpId, inpLabel, goneRequestName, idsOf } from './inputs'
 import { UNIT } from './unitview'
-import { PEOPLE } from './people'
+import { PEOPLE, whoId } from './people'
 import { dayKeys } from './restore'
 import { keyDay } from './keys'
 import { drawnGround } from './order'
@@ -11,7 +11,7 @@ import { parseHM } from './time'
 import { HOOKS } from './hooks'
 import { ridKey, posKey, rowsOf, ensureRowIds } from './rowids'
 import { isoDayWords } from './weekstash'
-import { standingRow, standsOn, placeRows, sentAnew } from './overlay'
+import { requestRowFields, standingRow, standsOn, placeRows, sentAnew } from './overlay'
 import { onCommon, rowPeopleDrawn } from './grouprows'
 import { CURWEEK } from './waves'
 import { dayIso, verSeq } from './verid'
@@ -435,6 +435,36 @@ export function draftSelect(di: any, id: any) {
   return true
 }
 
+/* A REQUEST'S NEW ROW ON A PUBLISHED DAY WEARS THE MARKS ITS ACCEPT GIVES IT — the add, on its item (engine/slots.ts
+   acceptInput → markStructuralAdd `gr:di.ri.prog`). The rebuild against the issued version (rebaseDayPending)
+   marks every box of a row the issued day lacks, so the same filing read one way as a member's (a pending outline on its
+   start, end and remarks, a hollow ALn tag on its puck) and another as the scheduler's Accept, and the build before (c)
+   drew the filing as Accept does. A box the scheduler has since set apart from what the request makes (his own time or
+   words, a man of his on the row) keeps its mark: it is his change. Found by the FULL check's walk (P), 1 Oct 26.
+   Every rebuild ends here since 1 Jan 27: a load and a pick of a plan left it out, and the times and people of a meeting filed since went out marked. */
+function requestAddMarks(di: number): void {
+  const ver = dayCurVer(di), snap: any = ver != null ? daySnapOf(di, ver) : null
+  const issued = new Set((((snap && snap.d && snap.d.ground) || []) as any[]).map((g: any) => g && g.rid).filter(Boolean))
+  const d: any = DAYS[di]
+  for (const row of ((d && d.ground) || []) as any[]) {
+    if (!row || !row.src || !row.rid || row.kept || issued.has(row.rid)) continue
+    const r = (INPUTS as any[]).find((x: any) => x && String(x.iid || '') === String(row.src))
+    /* its STANDING row only: a dead kept row is the holder's addition, and keeps every mark it has (the FULL check, Astra's
+       final read #4) */
+    if (!r || inputProtected(r) || !standingRow(row, r, d.dt)) continue
+    const f: any = requestRowFields(r)
+    const drop: string[] = []
+    for (const k of ['str', 'end', 'rmks']) if (String(row[k] || '') === String(f[k] || '')) drop.push(`gr:${di}.${row.rid}.${k}`)
+    /* …and its PEOPLE, where they are what the request writes (the one-rule build, step 2 (b)): a row the issued day
+       lacks is ONE addition, marked once on its name — the pucks of the people it arrived with wear none. (A person
+       added to a row the issued day HELD is not this loop's: that row is not new, and his puck's own mark is the
+       sign that he is what is waiting — D93, D736.) */
+    if (whoId(row.who) === String(f.who ?? '')) drop.push(`g:${di}.${row.rid}`)
+    ;((row.more || []) as any[]).forEach((v: any, n: number) => { if (String(whoId(v) || '') === String((f.more || [])[n] ?? '\u0000')) drop.push(`g:${di}.${row.rid}.x${n}`) })
+    for (const k of drop) delete SCHED.pending[k]
+  }
+}
+
 /* ---- the published-day pending rebase (owner, 15 Aug 26) ------------------
    After a wholesale content swap on a published day, per-key pending marks
    recorded against the OLD content stop meaning anything — but wiping them
@@ -616,6 +646,7 @@ export function rebaseDayPending(di: any) {
   } })
   const bWas = byRid(wasD.dutywaves)
   ;(nowD.dutywaves || []).forEach((b: any) => { const wb = b.rid && bWas.get(b.rid); if (wb) movIf('duty', b.rows, wb.rows) })
+  requestAddMarks(di)
 }
 
 /* the key whose presence in the live walk means a was-only key's ROW is still

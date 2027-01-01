@@ -69,37 +69,8 @@ const sigOf = (di: number) => {
       (S.correcting || {})[di], (S.drafts || {})[di], (S.orig || {})[di]] })
 }
 
-/* A REQUEST'S NEW ROW ON A PUBLISHED DAY WEARS THE MARKS ITS ACCEPT GIVES IT — the add, on its item (engine/slots.ts
-   acceptInput → markStructuralAdd `gr:di.ri.prog`). The rebuild against the issued version (drafts.ts rebaseDayPending)
-   marks every box of a row the issued day lacks, so the same filing read one way as a member's (a pending outline on its
-   start, end and remarks, a hollow ALn tag on its puck) and another as the scheduler's Accept, and the build before (c)
-   drew the filing as Accept does. A box the scheduler has since set apart from what the request makes (his own time or
-   words, a man of his on the row) keeps its mark: it is his change. Found by the FULL check's walk (P), 1 Oct 26. */
-function requestAddMarks(di: number): void {
-  const ver = dayCurVer(di), snap: any = ver != null ? daySnapOf(di, ver) : null
-  const issued = new Set((((snap && snap.d && snap.d.ground) || []) as any[]).map((g: any) => g && g.rid).filter(Boolean))
-  const d: any = DAYS[di]
-  for (const row of ((d && d.ground) || []) as any[]) {
-    if (!row || !row.src || !row.rid || row.kept || issued.has(row.rid)) continue
-    const r = (INPUTS as any[]).find((x: any) => x && String(x.iid || '') === String(row.src))
-    /* its STANDING row only: a dead kept row is the holder's addition, and keeps every mark it has (the FULL check, Astra's
-       final read #4) */
-    if (!r || inputProtected(r) || !standingRow(row, r, d.dt)) continue
-    const f: any = requestRowFields(r)
-    const drop: string[] = []
-    for (const k of ['str', 'end', 'rmks']) if (String(row[k] || '') === String(f[k] || '')) drop.push(`gr:${di}.${row.rid}.${k}`)
-    /* …and its PEOPLE, where they are what the request writes (the one-rule build, step 2 (b)): a row the issued day
-       lacks is ONE addition, marked once on its name — the pucks of the people it arrived with wear none. (A person
-       added to a row the issued day HELD is not this loop's: that row is not new, and his puck's own mark is the
-       sign that he is what is waiting — D93, D736.) */
-    if (whoId(row.who) === String(f.who ?? '')) drop.push(`g:${di}.${row.rid}`)
-    ;((row.more || []) as any[]).forEach((v: any, n: number) => { if (String(whoId(v) || '') === String((f.more || [])[n] ?? '\u0000')) drop.push(`g:${di}.${row.rid}.x${n}`) })
-    for (const k of drop) delete SCHED.pending[k]
-  }
-}
-
 /** a published day's marks, made again from what it differs by from the version that went out */
-export function remarkDay(di: number): void { if (dayApproved(di)) { rebaseDayPending(di); requestAddMarks(di) } }
+export function remarkDay(di: number): void { if (dayApproved(di)) rebaseDayPending(di) }
 
 /** the base is for THIS loaded week (a load or a boot set it) */
 export function baseActive(): boolean { return !!BASE && BASE_WEEK === String(CURWEEK) }

@@ -267,8 +267,9 @@ export function srcvOf(inp: any, year?: number): string {
 export function landedRid(iid: string, days: any[], taken?: Set<string>, wentOut?: any, di?: number): string {
   /* NAMED BY ITS INPUT AND ITS DAY (1 Jan 27): the day it was moved from or to may hold a name of the input alone in its saved copy long after the line
      has left, and the line that came home was then another line to the count: one off and one on, on a day nobody changed. Another day never holds this
-     name, and what holds it on this day is the line it takes the place of. (No year: a week is read with another year on screen too.) */
-  const at = di == null ? null : days[di], own = at && at.dt != null ? `r${iid}_${String(at.dt).replace(/\W/g, '')}` : ''
+     name, and what holds it on this day is the line it takes the place of. (Month and day alone: the label of a week read with
+     another year on screen carries its year, its own does not.) */
+  const at = di == null ? null : days[di], on = at && /^([A-Za-z]{3}) *(\d{1,2})/.exec(String(at.dt)), own = on ? `r${iid}_${on[1]}${on[2]}` : ''
   const mine = own && !((at.ground || []) as any[]).some(g => g && String(g.rid) === own && (g.kept || String(g.src || '') !== iid)) ? own : ''
   if (mine && (!wentOut || String(wentOut) === own)) return mine
   /* …nor one a row of the days AS HANDED IN holds (`taken`): a request's row the view took away because the request moved
