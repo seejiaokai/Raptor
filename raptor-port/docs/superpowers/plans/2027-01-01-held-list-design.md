@@ -115,3 +115,60 @@ FIND 7 | TODAY | 142 admin ; Add a person ; change two boxes, open menu, hold Lo
 FIND 8 | TODAY | 142 admin ; Tracker All events ; edit two boxes, scroll away, hold, Escape
 ---
 Chat 723's note: the fresh Astra's design for his D4981, unaltered above. A fresh Opus wrote first how any cure could fail (`D:/raptor-work/723/report-fail81.md`) and judges this; its verdict and amendments are added here before anything is built. Filed from [FIRST-ADMIN-WALK-LEADS] (45).
+
+## The checker's verdict (a fresh Opus, 1 Jan 27), unaltered
+
+**ACCEPT WITH** the seven amendments below. I read the design and the code and ran nothing.
+
+**AMENDMENTS**
+1. **Move button.** Strike "Cancel both `wireMove` previews… including between clicks". D4981's reading: a record picked up with Move "is no drag and goes on". As designed, Move → Alt+Tab → back loses the pick-up. Cancel only a press-and-drag under way inside it (`dragOff`'s gesture) and keep the move.
+2. **Half-drawn Tracker line.** Strike `finishLine(false)`. The line is made by two separate clicks (`core.js` 4297–4317), so nothing is held between them.
+3. **Tracker finger saves.** "Clear deferred first-finger work without saving" loses finished work. With a finger, Delete, Merge and a finished line act at the touch and wait for the lift to save (`saveLayout`, 1579). With no drag live, `cancelGestures` drops that save and restores nothing, so the change shows on screen but is unsaved. Use `cancelGestures` only when a gesture is live, otherwise `releaseFirstFinger()`.
+4. **Windows and edges.** Strike the restoring in `floatwin.ts`, `FloatWindow.tsx`, `Sheet.tsx`, both `board.ts` splitters and `tracker/App.jsx`. D4981's readings leave a window where it stands and a resized edge as it is. Stop the following and end as at a let-go. Only if he answers the open question the other way do windows go back.
+5. **Order of hearing.** `holds.ts` hears a down before `presses.ts` has recorded it, so "a reference to its originating press" is empty then. Keep the down event and look the press up later with `pressOf`. `presses.ts` must pass on the click it has matched.
+6. **The raiser.** Count the `mousedown` the browser makes of that same down as the raising press too. Today `pressNow()` covers it; "a down currently being dispatched" alone does not, and a control acting there would be refused by its own press. I found no such control that asks today.
+7. **State the limit.** After a real cancel (a scroll), a finger still on the glass no longer counts as held. Nothing is carried then, but the card can come, so he must be told.
+
+**MY 20 LINES**
+
+| Line | Judgement |
+|---|---|
+| 1 not yet lifted | HANDLED, §2 "when the gesture starts waiting" |
+| 2 made-up cancel | HANDLED, "never simulate", and a callback for each file |
+| 3 two buttons | HANDLED, §1 mask and moves |
+| 4 left let go, right down | HANDLED, §2 and test 1 |
+| 5 keyboard-only return | HANDLED, side named in test 2 |
+| 6 finger taken by scroll | NOT HANDLED, amendment 7 |
+| 7 detached target | HANDLED, §1 |
+| 8 refusal as "no" | HANDLED, §1, `null` kept, callers tested |
+| 9 nothing in hand | HANDLED but for amendments 1–3 |
+| 10 wrong blur | HANDLED, §1 table |
+| 11 iPhone switch | HANDLED, hidden and `pagehide` |
+| 12 late let-go | HANDLED, §2, by press number. "Where necessary" must mean every abandoned press whose click could act |
+| 13 eater left standing | HANDLED, §2 |
+| 14 carry restarting | HANDLED, ownership check, test 2 |
+| 15 who raises | HANDLED with amendments 5 and 6 |
+| 16 swallowed lifts | HANDLED, next move reading zero, or a fresh down |
+| 17 pointers apart | HANDLED, §1. App-made cancels are not named, but come after the lift is counted |
+| 18 another pointer's lift | HANDLED, ownership in releases |
+| 19 small ones | HANDLED, §3 step 4 |
+| 20 real browser | NOT HANDLED as a build step, only "verification risks". The walk must press two buttons, Alt+Tab and a scrollbar |
+
+**FILES**
+- **Covered:** every carry and bar I named, and `caldays.ts`. `edgescroll`, `edgeTurn` and `followEdge` are covered through their owners.
+- **Rightly left:** `DisplayPanel.tsx` (the browser's own slider). Also `BidBits.tsx`, `EventSheet.tsx`, `SettingsSheet.tsx`'s palette and `topbits.tsx`: on reading, they watch a press and carry nothing. I was wrong to list them as hold timers.
+- **Missing:** none found.
+
+**MORE THAN NEEDED**
+- The separate entry for an accepted native drag: `drag.ts` refuses every real one, so leave it out.
+- The rest is large but each part answers a listed fault.
+
+**ORDINARY USE**
+- Beyond amendments 1–3 and 6 I found nothing broken.
+- One new dependence: a drag now ends if a browser reports no button on a move. The Tracker's reorder and the day strip already rely on this.
+
+**NOT CHECKED:** browser behaviour, every caller of the question, and the design's own FIND lines.
+
+FIND 1 | NOT THE APP | report-design81.md §2, the Move pick-up and the half-drawn line cancelled at a switch | D4981: breaks it
+FIND 2 | NOT THE APP | report-design81.md §2, `core.js` row, a finished finger action left unsaved
+FIND 3 | NOT THE APP | report-design81.md §2, windows and edges put back against the readings in force | D4981: breaks it
