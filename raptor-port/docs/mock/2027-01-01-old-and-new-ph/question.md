@@ -4,7 +4,7 @@ The page: https://claude.ai/artifact/5XwJXTQhi1NbKxsybdYo5M, version 1798806781-
 
 **Question 1. When an old PH and a new PH stand on next-door days, may the app treat them as two events?**
 
-**HE ANSWERED A, 1 Jan 27, about 20:50, to chat 725, whole: *"As recommended"*.**
+**HE ANSWERED A, 1 Jan 27, about 20:50, to chat 725, whole: *"As recommended"*.** Recorded as D4971.
 
 ## All he was told of A
 - "Yes, as two events." The Events list shows a line for each, so he opens and changes one at a time. The new PH made Work: only its own day changes, the old one stays a public holiday.

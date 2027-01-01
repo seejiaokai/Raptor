@@ -142,6 +142,8 @@ No Save lost an event, skipped a day or wrote where a line had not said, in any 
 | T4 | The Holidays form joins days by name and kind, not letters: such a line saved untouched prints the new letters on the old day | his question; its letters part was lead 53 |
 | T5 | An old bar, its name typed "ph", opened again, Undo, Save: a second event "ph", a note, on the next row: the window compares names without capitals, the planner exactly | the job's own; one comparison cures it, tried |
 | T6 | A name with no letter or digit, its preset's letters emptied before the rename: the event prints a dot, and a later preset of that name gives it letters | the job's own, rare; to settle with his answer |
+
+**He answered A, 1 Jan 27 (D4971): an event standing on its own and one following a preset are two events.** To be built by the next chat, failing tests first from T1 to T6; what to build: `raptor-port/docs/mock/2027-01-01-old-and-new-ph/question.md`.
 **The simpler way, tried in memory and in a trial copy (`725/simple/alone.mts`):** an event that stands on its own (a kind AND letters written on it) is never one event with one that follows a preset. T1 to T5 then leave the old day as it was; `eventover-store.test.ts` 51 of 53, the two that say such an event is the same one, as they would have to change. Its cost: two lines in the Events list and the Holidays list, two rows where one is laid over the other. His page: `raptor-port/docs/mock/2027-01-01-old-and-new-ph/`.
 Every expected answer of the re-walk's order t pressed first, by the same script: as written there.
 
