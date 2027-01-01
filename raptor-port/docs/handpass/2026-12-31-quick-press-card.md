@@ -425,6 +425,17 @@ So no second walk is due: no mend followed this one.
 
 Seen failing by the readers' own tests before, green after (53187280618, 53187781952, 53188422491).
 
+### The last ten lines, read by one fresh Astra (2 Jan 27, on 79b75f9493; its tests, 53190474900), and the third full check: PASSED WHOLE on that commit (53188841120)
+
+| | What | Now |
+|---|---|---|
+| Z1 | NEW, by Y3: Connect, an event tapped, a finger on the chart's margin, Escape, a second finger and a zoom: the connection Escape had dropped came back, and the next tap could add a link | MENDED: for Escape the line is again what the live app has (`core.js`, the pinch's key listener); `tracker/held-chart-escape-pinch.test.tsx`. Read by nobody since: it puts the live behaviour of that one key back |
+| Z2 | NEW, by Y1, only on purpose: empty chart double-tapped and a ball dragged at once; the late double tap puts the ball back | LEFT: drag again; nothing is saved. To be told him |
+| Z3 | older: a ball dragged, a second finger that touches beside the chart first, then a pinch: the half-made move is saved | LEFT, filed at (47) |
+| Z4 | older, only where no let-go is told: a long sweep over faces goes on picking at the list's edge | LEFT, filed at (47) |
+
+No further mends, as he was told: what is left is rare, and each round of mends brought one or two of its own.
+
 ## Not checked
 
 - **Safari's engine and a real iPhone** for D4981's build: both walkers had Chrome with touch alone. So how an iPhone takes a finger away, its keyboard, and a phone that really leaves the app. To ask at his look: one person and one row dragged in the secured browser at work too.

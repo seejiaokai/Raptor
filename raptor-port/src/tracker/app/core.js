@@ -4712,7 +4712,7 @@ function enablePinchZoom(el) {
   /* A key, or a press anywhere off the chart (or by a mouse), while the first
      finger is held is somebody doing something else — it ends the take-back
      window before it runs (walked: E20 Ctrl+Z, E20b a click on ↶). */
-  window.addEventListener('keydown', e => { if (firstFinger && !IDLE_KEYS.includes(e.key)) releaseFirstFinger(); }, true);   /* (a key that does nothing ends nothing: a pinch after it still puts the ball back) */
+  window.addEventListener('keydown', e => { if (firstFinger && (e.key === 'Escape' || !IDLE_KEYS.includes(e.key))) releaseFirstFinger(); }, true);   /* (a key that does nothing ends nothing: a pinch after it still puts the ball back. Escape does something: it drops a half-made connection, which the pinch then brought back) */
   window.addEventListener('pointerdown', e => { if (firstFinger && (e.pointerType === 'mouse' || !el.contains(e.target))) releaseFirstFinger(); }, true);
 }
 /* Left/right scrolling for the flow board. */

@@ -32,7 +32,7 @@ const ALIAS = /['"`]Esc['"`]|(?:keyCode|which)\s*===?\s*27|=\s*['"`]Escape['"`]\
 const NAMES: Table = {
   'leavewar/ui/BalancesPage.tsx': [1, 'a box: the phone\'s search, cleared and put away'],
   'leavewar/ui/apprmotion.ts': [2, '"Approve all" asking for its second tap asks no more, as at any press elsewhere (D4416); and it is one of the three keys that part two taps (D4890): nothing is closed, and the key goes on'],
-  'tracker/app/core.js': [2, 'a sliding list leaves the key alone; a key pressed with an event of the chart in the hand puts that back first, never Escape (D4981)'],
+  'tracker/app/core.js': [3, 'a sliding list leaves the key alone; a key pressed with an event of the chart in the hand puts that back first, never Escape (D4981); and a pinch after it brings back nothing it dropped: no key is taken'],
   'tracker/components/Header.jsx': [1, 'a box: the Tracker\'s search, cleared'],
   'ui/InputsCal.tsx': [1, 'a box: the day\'s title, put back'],
   'ui/SchedBoard.tsx': [1, 'a box: a quick cancel reason\'s name, put back'],
