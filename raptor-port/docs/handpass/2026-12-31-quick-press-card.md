@@ -370,4 +370,17 @@ Three fresh, blind readers. Each claim was run on GitHub first: Opus 53166870321
 
 Their tests are `ui/held-*.test.*`, `tracker/held-chart.test.tsx` and `leavewar/ui/held-grid.test.ts`; green, with every neighbour: `D:/raptor-work/723/f81*.txt`, `g81*.txt`, `h81*.txt`.
 
+**The short read of those mends** (2 Jan 27, f02a23bc96; three fresh, blind; their tests on GitHub: Opus by reading, then its own run green after the mend, 53170723695; Astra 2 53171534412; Astra 1 53171709305). No find says the design is wrong; each but V2 is done only on purpose.
+
+| | Who | What | Now |
+|---|---|---|---|
+| V1 | all three | Tracker: Delete, Save, Select all, a tool or Done pressed by the keys with something of the chart in the hand: a half-done drag saved or left unstored (live too) | MENDED by one guard in `core.js` (`meanwhile`: a key, a click or a typed value while something is held puts it back first), in place of U10's six |
+| V2 | Astra 1 | a note or a run of months carried off its place, and a browser that cancels the press just before the window loses the keys: it stayed in the hand, and the next click saved it (live too; whether a browser does so on a PC is not known) | MENDED for every drag: a press taken away is put back where nobody heard of it (`holds.ts cancelled`) |
+| V3 | both Astras | U8's mend: after nine seconds held the month changed (live too); with the right button held, a fresh click was lost (new) | MENDED |
+| V4 | both Astras | a sweep over faces, then Enter on another face within 0.4 s: Enter lost (live too) | MENDED |
+| V5 | Astra 2 | a second finger steers the first one's sweep of months (live too) | MENDED |
+| V6 | Opus | a made-up right press in a test said the left button too; an Apple Pencil's drag over a month's turn given up by U12's mend | MENDED; U12 is held by the list instead |
+| V7 | Astra 1 | a finger resting on a Leave War sheet, the sheet closed by Escape, then lifted: the next hold on the grid is refused once (live too) | LEFT: hold again |
+| V8 | Astra 2 | a finger kept on the glass through a switch of app, then a pinch may pick days (whether a phone keeps it is not known) | LEFT |
+
 ## Not checked

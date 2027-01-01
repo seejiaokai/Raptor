@@ -86,7 +86,7 @@ function putBack(of: readonly Hold[], more?: Set<Carry>): void {
     try { c.putBack() } catch (err) { queueMicrotask(() => { throw err }) }
   }
 }
-/* let go on an element that has left the page: whoever follows the finger there drops what it carries in this very turn; what nobody dropped is in no hand (a person
+/* let go on an element that has left the page, or taken away: whoever follows the finger there drops what it carries in this very turn; what nobody dropped is in no hand (a person
    held as the Board's day was changed by the keys). A switch meanwhile puts it back at once */
 let owed: Hold[] = []
 function unheard(gone: readonly Hold[]): void {
@@ -147,7 +147,9 @@ function cancelled(ev: Event): void {
   if (!h) return
   /* (an Apple Pencil has touch events too; a pen without them ends at its next move, or at a switch) */
   if (h.kind !== 'mouse' && h.on instanceof Node && !h.on.isConnected) return
-  drop([h])
+  /* (a press taken away is heard by whoever carries it, but for one who listens on a part of the page the pointer has left: the note, or the months, then
+     stayed in the hand) */
+  unheard([h])
 }
 /* heard on the element itself, for one that has left the page: the last finger on it is up */
 function touchGone(ev: Event): void {

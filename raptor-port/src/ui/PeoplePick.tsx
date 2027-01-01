@@ -227,6 +227,7 @@ export function PeoplePick({ people, several, type, sansOnly, lockOne, readOnly,
       <span className="inped-k">{several ? 'People' : 'Person'}</span>
       {/* eslint-disable-next-line react-doctor/click-events-have-key-events -- not a control: the capture only swallows the one click that ends a finger's drag across the pucks; every puck inside is a button the keyboard reaches and presses */}
       <div className="pp-body" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
+        onKeyDownCapture={() => { swallow.current = 0 /* a key's click is no drag's */ }}
         onClickCapture={e => {
           /* the click that follows a drag belongs to the drag — once, and only straight after it */
           if (swallow.current && Date.now() - swallow.current < 400 && (e.target as HTMLElement).closest('.pp-pucks')) { swallow.current = 0; e.stopPropagation(); e.preventDefault() }

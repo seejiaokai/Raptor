@@ -156,7 +156,7 @@ function owner(e: MouseEvent): Press | null {
   const made = e.timeStamp > 0 && e.timeStamp <= t ? e.timeStamp : null
   const named = (p: Press) => names(e, p), byName = ring.some(p => isFinger(p) && named(p))
   /* 1. whose it can be, the oldest first. Each of these is a fact of the click; none is a choice between presses that may both be owed one */
-  let of = ring.filter(p => p.click !== 'heard' && t - p.heard <= KEEP_MS && (made === null || made >= p.down)
+  let of = ring.filter(p => p.click !== 'heard' && (t - p.heard <= KEEP_MS || (p.anywhere && p.up === null)) && (made === null || made >= p.down)
     && (byName ? named(p) : p.click === 'waits' && ((p.anywhere && p.up === null) || away(p, e) <= CLICK_PX)))
   const only = (is: (p: Press) => boolean) => { const yes = of.filter(is); if (yes.length) of = yes }
   only(p => p.click === 'waits')
@@ -197,6 +197,10 @@ function click(e: MouseEvent): void {
 /* the mouse press and release a browser makes of a tap, just before its click: refused with it, so a box come under the finger takes no keys. A mouse's own
    are its own */
 function mouse(e: MouseEvent): void {
+  /* (a button gone down again is a press of its own, though another is held and the page hears no `pointerdown`: the press put back before it is over.
+     Not the one a browser makes of a finger's tap, beside a mouse still held) */
+  const newest = ring.at(-1), tap = !!newest && isFinger(newest) && newest.click === 'waits'
+  if (e.type === 'mousedown' && e.button === 0 && !tap) for (const q of ring) if (q.anywhere) { q.anywhere = false; if (q.up === null) noClick(q) }
   if (!ring.some(p => p.refused && p.click !== 'heard')) return
   const last = ring.at(-1)
   if (last?.kind === 'mouse' && last.click !== 'heard' && !last.refused) return

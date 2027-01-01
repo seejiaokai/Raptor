@@ -78,7 +78,7 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
   }
 
   /* ---- the month buttons: a tap, or a held drag across them ---- */
-  const drag = useRef<{ start: number; cur: number; closing: boolean; armed: boolean; moved: boolean; x: number; y: number; timer: number | null; by: Hold | null; done: () => void } | null>(null)
+  const drag = useRef<{ start: number; cur: number; closing: boolean; armed: boolean; moved: boolean; x: number; y: number; timer: number | null; id: number; by: Hold | null; done: () => void } | null>(null)
   const swallowClick = useRef(false)
   const [span, setSpan] = useState<{ lo: number; hi: number; closing: boolean } | null>(null)
   const stripRef = useRef<HTMLDivElement>(null)
@@ -120,7 +120,7 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
     if (!admin || e.button !== 0 || isPast(ix)) return
     const closing = monthState(shown, live(months[ix]!)) === 'open'
     const touch = e.pointerType === 'touch'
-    const d = { start: ix, cur: ix, closing, armed: !touch, moved: false, x: e.clientX, y: e.clientY, timer: null as number | null, by: holdOf(e), done: () => {} }
+    const d = { start: ix, cur: ix, closing, armed: !touch, moved: false, x: e.clientX, y: e.clientY, timer: null as number | null, id: e.pointerId, by: holdOf(e), done: () => {} }
     if (touch) d.timer = window.setTimeout(() => { if (drag.current === d && !d.moved) { d.armed = true; sweep(d, ix) } }, HOLD_MS)
     drag.current = d
     /* NO POINTER CAPTURE: captured, a mouse's click went to the strip and never reached the month pressed (the test
@@ -133,7 +133,7 @@ export function OpenDatesSheet({ onClose }: { onClose: () => void }) {
   }
   const onMove = (e: React.PointerEvent) => {
     const d = drag.current
-    if (!d) return
+    if (!d || e.pointerId !== d.id) return       // another finger's is not this sweep's
     if (!d.armed) {
       const dx = Math.abs(e.clientX - d.x), dy = Math.abs(e.clientY - d.y)
       if (dx <= 8 && dy <= 8) return
