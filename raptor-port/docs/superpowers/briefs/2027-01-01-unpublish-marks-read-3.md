@@ -707,3 +707,43 @@ I took the patch off twice to compare and put it back each time. The app's files
 - A posting out on its date by a test of my own. I relied on `marks-doors`, which covers it and passes.
 
 FIND 1 | TODAY | an admin (Saber) ; on the Scheduler Board, a published day ; CX on a row already cancelled "WX", then Save reason with the words unchanged
+
+---
+
+# Question 14, and his question on a position tagged to each line (2 Jan 2027, just after midnight): what Astra was asked and said
+
+His words: "Astra what do u think. Anyway does setting like a line position on the app make sense to fix all these position problems? Like in the tables, each input on the schedule also has a position tagged to it." Astra advises B; the host still recommends A. Not yet answered.
+
+## 1. I recommend B — mend it now.
+
+An amendment’s colour tells someone what changed when. Renaming a formation later should never change that answer.
+
+I reproduced the fault with two 06:00 lines. After the rename, both wore the old amendment’s colour. Comparing the saved versions correctly picked out only the edited line.
+
+Use each amendment’s saved words and callsigns alongside the preceding version’s. Keep the existing counting rules. Compare the working copy with the published version separately.
+
+A is cheaper, but leaves known mistakes. I think the fresh design check, build and three reads are worth it for a record people rely on.
+
+## 2. Would tagging every line help?
+
+**A position number — no.** The app already knows which line is first, second or third. Saving that number could help identify an edit where nothing moves. But deleting the first line changes every position below it. Dragging and Auto sort do the same. It would add bookkeeping without curing the rename fault.
+
+**A permanent hidden tag — yes, for tracking lines.** It could follow a line through sorting, distinguish identical copies and tell which copy was deleted. It would help with both In-time and Traffic.
+
+But using tags alone to decide colours brings back the notes problem.
+
+- Delete and retype the same words and the new tag suggests a change.
+- Type two lines’ words over each other and the tags suggest two edits.
+- The count could say nothing changed, or only the order changed, while the colours say otherwise.
+
+Tags alone also cannot stop earlier words being read using today’s callsigns.
+
+**I would add tags at the shared database move.** The current table design keeps both lists as text within each wave. The separate plan for bringing back “New to you” already provides for lasting tags before the table format is settled.
+
+That deserves its own checked step. Copies and templates need fresh tags. Saved plans, Undo and restored versions need to retain them. Older published versions need to remain readable without inventing identities.
+
+**Keep words in charge of what changed. Use tags to help identify which line.**
+
+Rulings: None this session.
+
+Not checked: The running app, full tests or database. I read the code and ran isolated comparisons. No files changed.
