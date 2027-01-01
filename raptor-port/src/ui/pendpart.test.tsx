@@ -185,6 +185,13 @@ describe('parts over several days', () => {
     as('hunter', 11); expect(sick('2026-07-15')).toBe(true); await settle()
     expect(timed(THU)).toEqual(['Saber15/7 10:00'])
   })
+  it('…and the first piece then changed by Hunter: on Thursday still Saber', async () => {
+    await share(LL, THU, [HEX])
+    as('saber', 10); expect(setInpField(duties()[0], 'rmks', 'Exercise X back Thursday')).toBe(true); await settle()
+    as('hunter', 11); expect(sick('2026-07-15')).toBe(true); await settle(); expect(timed(THU)).toEqual(['Saber15/7 10:00'])
+    as('hunter', 12); expect(setInpField(piece('Jul 13'), 'rmks', 'Exercise X at home')).toBe(true); await settle()
+    expect(timed(THU)).toEqual(['Saber15/7 10:00'])
+  })
   it('a piece of one day, nothing of it changed: nothing waits', async () => {
     await share({ ...LL, end: '2026-07-16' }, THU, [HEX])
     as('hunter', 11); expect(sick('2026-07-15')).toBe(true); await settle()
