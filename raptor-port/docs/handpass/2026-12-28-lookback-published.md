@@ -18,59 +18,204 @@ Written as the check goes; a blank cell is a place nobody has looked at yet.
 ## 2. The rulings, each checked on the running build
 | Ruling | What must be seen | Seen |
 |---|---|---|
-| D98 | Stores ticked and unticked back to what went out: nothing pending | |
-| D103 | Anything waiting takes the four names down; put back, they return | |
-| D186, D4205 | A changed brief setting waits only where the day printed a suggested brief, once a day, naming the flights | |
-| D99, D119, D4585 | "To go out" names whoever made the change that stands | |
-| D4135 | "red box off → on", "information only no → yes", "‹list› · order changed" | |
-| D4078 | A section's sort "‹list› · Auto sorted"; Sort all one line for the day | |
-| D4572 | A mark stands under its row's own name and a press goes to the row, as a cancel does | |
-| D4203 | An Inputs calendar note's order alone writes nothing | |
-| D4204 | The new lines stand under "Affects schedule" | |
+| D98 | Stores ticked and unticked back to what went out: nothing pending | PASS: W1-11 at both sizes, W2-5, W2-9 to W2-11, RET-1; an order or a time put back too (W1-7, 4-4). Beside it, all older and filed: a person put back on a shared item (3-9, and w5-a's own path: line 5), an overseas duty put back (W2-7: line 6) |
+| D103 | Anything waiting takes the four names down; put back, they return | PASS: W1-7, W1-11, W1-12, 4-11, 3-11 (1) |
+| D186, D4205 | A changed brief setting waits only where the day printed a suggested brief, once a day, naming the flights | PASS: W1-12 at both sizes; one line, Monday only, naming VL BFM and RU BFM |
+| D99, D119, D4585 | "To go out" names whoever made the change that stands | FAIL on the build walked, in four cases: W2-8, 4-20, 4-23 (mended since) and W2-7 (older, line 6). Every other case right. TO FILL: the re-walk |
+| D4135 | "red box off → on", "information only no → yes", "‹list› · order changed" | PASS: W1-3, W1-5, W1-6, W1-7. In "To go out" the same mark reads "SODB → SODB · flagged" or "not flagged → flagged" (line 16) |
+| D4078 | A section's sort "‹list› · Auto sorted"; Sort all one line for the day | PASS: W1-7, W1-8 |
+| D4572 | A mark stands under its row's own name and a press goes to the row, as a cancel does | PASS for the heading and the press: W1-4, W2-1, W2-12. Not with OIL Earn on (§12, 11), seen again in W1-6 |
+| D4203 | An Inputs calendar note's order alone writes nothing | PASS: W1-9 |
+| D4204 | The new lines stand under "Affects schedule" | PASS: W1-3, W1-10; a member opens on "Everything" (W2-12) |
 
 ## 3. The roll-call
 Shows it = the line, name or count is right there. Usable = the press works there. Painted = what else stands on the same spot.
 
 | Place | Shows it | Usable | Painted there |
 |---|---|---|---|
-| "N pending" on the day heading, Edit Schedule | | | |
-| "N pending", the Scheduler Board | | | |
-| "N pending", View-only Sched's working copy | | | |
-| The four sign-off names, Edit Schedule and the Board | | | |
-| "To go out": who and when, a mark | | | |
-| "To go out": who and when, a new order | | | |
-| "To go out": who, a person's own part gone | | | |
-| "To go out": a store by its name | | | |
-| "All changes", by Item | | | |
-| "All changes", by Who | | | |
-| "All changes" on View-only Sched, a member | | | |
-| The bubble, the Board | | | |
-| The bubble, Edit Schedule's week | | | |
-| The gold dot, each marked box and day note | | | |
-| The phone's "Tap a gold dot" hint | | | |
-| Red box: flying line, duty, sim, Common Programme, Ground row | | | |
-| Information only: Common Programme, Ground row | | | |
-| Red box and information only on an input's own row (one line, not two) | | | |
-| Order by drag: jet, flying line, wave, duty row, sim, Common Programme, Ground, day note | | | |
-| Order by a section's Auto sort, and by Sort all | | | |
-| A day note: deleted, dragged, Undo, a day template, another plan | | | |
+| "N pending" on the day heading, Edit Schedule | yes: u, 4-10, W2-12 | yes: opens "To go out"; ✕ and Escape close it, a press outside leaves it open | the first change adds a line to the heading and what is below moves 24 px ([SCHED-PRESS-ODDITIES]) |
+| "N pending", the Scheduler Board | yes: every case of W2, 4-3, 4-18 | yes: W2-12 | the window it opens lies over the right-hand buttons of the top rows; it can be dragged away |
+| "N pending", View-only Sched's working copy | yes, a member's too: `W2-12-member-09-working-draft-DECIDES` | yes: opens "To go out", nothing to edit | the line "Viewing Working draft" |
+| The four sign-off names, Edit Schedule and the Board | yes, the two pages alike: W1-12 and its walker's own path 1 | yes: W1-7, W1-11, W1-12, 4-11 | nothing named. After an Undo of a publish they come back empty: known, [PUBLISH-UNDO-EMPTIES-SIGNS] |
+| "To go out": who and when, a mark | yes: W2-1, 3-3 | NOT READ here: its presses were read in "All changes" (W2-1, W2-12) | nothing named |
+| "To go out": who and when, a new order | yes: W1-7, W2-2, W2-3, 4-5. Wrong on a plan picked after a copy (4-23), mended. TO FILL: the re-walk | NO: the line is not a button; two unaided tasks pressed it (u, 3 and 4) | nothing named |
+| "To go out": who, a person's own part gone | yes: W2-6, 3-5, W2-9. Wrong on what is left of a leave cut by sick leave (W2-8), mended. TO FILL: the re-walk; a posting out that cuts a meeting | NOT READ here: w2-a pressed lines of this list in two paths of its own only | nothing named |
+| "To go out": a store by its name | yes: "Stores · 2 TKS", W1-11, W2-5, 3-5 | NOT READ: no report says this line was pressed | nothing named |
+| "All changes", by Item | yes: W1-1 to W1-10 | yes: W1-3, W1-4 | nothing named |
+| "All changes", by Who | yes: 4-5, W1-11, W2-12 | NOT READ: ordered in W1-4, its report does not say | nothing named |
+| "All changes" on View-only Sched, a member | yes: W2-12, both sizes | yes: a press goes to the working draft and says so; an order line does not press | nothing named |
+| The bubble, the Board | yes: W1-3, W1-4 | yes | nothing named |
+| The bubble, Edit Schedule's week | yes: W1-3, every kind of row. On Plan A it also tells a change made only on Plan B (W1-10; §12, 49) | yes | it stands over the line above its row |
+| The gold dot, each marked box and day note | yes, but MISSING on an emptied box with a waiting change on the Board (W1-3): older, line 9. None on an input's own programme row: its Personal Inputs line has it (W1-5) | yes | the emptied box's own mark lies over it (line 9) |
+| The phone's "Tap a gold dot" hint | yes, gone with the last dot (W1-2). It also stands where no dot is in sight (W1-1): older, line 13 | not a button | nothing named |
+| Red box: flying line, duty, sim, Common Programme, Ground row | yes, all five: W1-3, pictures `W1-3-D-bubble-week-…` | yes, on and off | nothing named |
+| Information only: Common Programme, Ground row | yes: W1-3, W1-6, W2-1 | yes | nothing named |
+| Red box and information only on an input's own row (one line, not two) | yes, one line a press: W1-5 | yes | nothing named |
+| Order by drag: jet, flying line, wave, duty row, sim, Common Programme, Ground, day note | yes: W1-4 (jet, line, wave), W1-7 (duty, sims, Common, Ground), W1-9 (day note) | yes; going down, the blue line shows one place too high: older, line 4 | nothing named |
+| Order by a section's Auto sort, and by Sort all | yes: W1-7, W1-8, both sizes | yes | nothing named |
+| A day note: deleted, dragged, Undo, a day template, another plan | yes: W1-9, W1-10; another plan's change is told without its plan's name (§12, 49) | yes; a deleted note's lines do not press (W1-2) | nothing named |
 
 ## 4. The size of the walk
 Planned by Astra on his word, "astra can plan the walk" (D4690, 28 Dec 26): its brief `D:/raptor-work/628/walk-plan-brief.md`, thinking level high.
 The order on this job, on his word as read in D4691: the code reads, their fixes, then the walk.
 No new route is owed to `find-your-way.md`: every button, drag and window here was there before; only what they leave behind changes.
 
+**Added 2 Jan 27, chat 729: the walk as it was sized and run.** The lines above stand for the day they were written; the size grew with D4882 to D4885 and D4964.
+1. **The type of change:** G, D, A, C and H (saved history and publication; the same facts drawn in several places; shared calculations; real drags; each role's own face), E for the "Auto sort?" sign.
+2. **What only a walk could find:** the wrong person named after the people change hands, a hidden or wrong row, a missing ring, a control out of reach, a plan that differs once reopened.
+3. **What the ledger says:** the wider pending release took 86 and 61 minutes for two walkers; joined cases of several hands need more time each. Where: `../superpowers/briefs/2026-12-31-lookback-published-walk-ground.md` §C.
+4. **The walk chosen:** FULL, high risk, after the reads (D4692). Ten fresh walkers in Claude's cloud on five orders, each order shared by two in worlds of their own; an eleventh for the four unaided tasks. 84 cases, the ten-minute hunt and N-3 counted; 985 minutes expected, side by side.
+5. **After:** the row in `../walk-ledger.md`. Expected 985 walker-minutes; the run logs add up to about 482, all over in 82.
+**No new route:** two went into `../find-your-way.md` with the build. None was added for the walk. TO FILL: the `Guide:` line of the closing report.
+
 ## 5. Orders walked
+**The build walked:** `5a9d9d06d5`, 2 Jan 27, 02:22 to 03:44, in Claude's cloud; eleven fresh walkers, Opus 5.6, thinking high, blind to each other, all accepted by the host. Orders: `../superpowers/briefs/2027-01-02-lookback-walk-w1.md` to `w5.md` and `-u.md`.
+Reports: `D:/raptor-work/729/walks/reports/`. D = a desktop, 1536 by 864; P = a phone, 402 by 874. "Line n" is that line of [LOOKBACK-WALK-FINDS] in `OUTSTANDING.md`.
+
+**84 cases: 68 PASS, 15 FAIL, the hunt done.** Of the 15: five mended, seven older and filed by a test or the code of both builds, one filed (line 18), one a look left to tell him, one a wrong order.
+**NOT SIGNED OFF** on this build: the first walker, who alone signs off, said so for W1-3 (w1-a) and RING-1 (w1-b). TO FILL: the sign-off after the re-walk.
+
+| Case | What | Walker | Size | Verdict on `5a9d9d06d5` | Deciding picture | What became of it |
+|---|---|---|---|---|---|---|
+| W1-1 | An ordinary scheduler's round | w1-a | D, P | PASS | `W1-1-P-51-inputs-DECIDES` | Beside it, the phone's hint with no dot in sight: older, line 13 |
+| W1-2 | One dot, then none | w1-a | P | PASS | `W1-2-P-21-reopened-DECIDES` | — |
+| W1-3 | Every mark and its own history | w1-a | D, P | **FAIL** both: no gold dot on an emptied box | `W1-3-D-dots-SC-marked`, `W1-3-P-13-no-dot-DECIDES` | Older, filed: line 9 |
+| W1-4 | Two identical flights, one jet | w1-a | D, P | PASS | `W1-4-D-18-wave-back-out-DECIDES` | — |
+| W1-5 | A meeting changes programmes | w1-a | D, P | PASS | `W1-5-D-18-one-item-DECIDES` | Beside it, a note naming the wrong programme (line 10) and "→ Unavail" cut (line 11): older |
+| W1-6 | A Saturday and its unanswered question | w1-a | D, P | PASS | `W1-6-D-28-no-DECIDES-b` | — |
+| W1-7 | Each grip and each section sort | w1-a | D, P | PASS | `W1-7-D-04-restored-DECIDES` | — |
+| W1-8 | Everything sorted at once | w1-a | D, P | PASS | `W1-8-D-07-out-DECIDES` | — |
+| W1-9 | The two kinds of notes | w1-a | D, P | PASS | `W1-9-D-04-out-DECIDES` | Beside it, a person dropped on another note's person: as D689, his to decide, line 14 |
+| 4-17 | Dates: Friday becomes the first day | w1-b | D | PASS | `4-17-table-step1-DECIDES` | — |
+| 4-3 | Filed into a gap somebody else opened | w1-b | D | PASS | `4-3-7-sorted-DECIDES` | — |
+| SIGN-1 | "Auto sort?" comes, goes and outlives the publishing | w1-b | D (the caret on P too) | PASS | `SIGN-1-1-up-DECIDES` | — |
+| SIGN-2 | An early meeting still last on the phone | w1-b | P | PASS | `SIGN-2-7-AL1-DECIDES` | — |
+| SIGN-3 | Equal times and missing starts | w1-b | D | PASS | `SIGN-3-9-sorted-DECIDES` | — |
+| RING-1 | First acceptance, and another | w1-b | D, P | **FAIL** D, "No jump": the page below slides 62 px. P: PASS | `jump-D-chrome-off110-before`, `jump-D-chrome-off110-after-at` | Filed: line 18. Nothing found shows it pressed on the live app |
+| RING-2 | Common, and the arrivals that do not ring on the week | w1-b | D, P | PASS | `RING-2-D-d-1-board-DECIDES` | — |
+| BOX-1 | "Left out": his drawing, and all that ends it | w1-b | D, P | PASS | `BOX-1-D-main-2-load-board-DECIDES` | — |
+| W1-10 | Template and draft plans | w1-b | D, P | PASS | `W1-10-D-template-6-board-refusal-DECIDES` | Beside it, its walker's find 2, `W1-10-D-plans-3-A-bubble1`: **not sorted yet**, §12, 49 |
+| W1-11 | Stores there and back | w1-b | D, P | PASS | `W1-11-D-loaded-both-off-DECIDES` | — |
+| W1-12 | Which brief was actually printed | w1-b | D, P | PASS | `W1-12-D-2-after-90-DECIDES` | — |
+| W2-1 | The last hand on a mark | w2-a | D, P | PASS | `w1/W2-1a-D-3-Sclear-out-DECIDES` | — |
+| W2-2 | Who reversed which pair | w2-a | D, P | PASS | `w2/W2-2b-D-2-later-back-by-S-out-DECIDES` | — |
+| W2-3 | In-times by three doors | w2-a | D, P | PASS | `w3/W2-3e-D-6-back-DECIDES` | — |
+| W2-4 | A drag, then another edit | w2-a | D, P | PASS | `w4/W2-4a-D-8-retyped-out-DECIDES` | — |
+| W2-5 | Store names and list order | w2-a | D | PASS | `w5/W2-5c-D-2-H-B-off-out-DECIDES` | — |
+| W2-6 | One person's own part deleted | w2-a | D, P | PASS | `w6/W2-6a-D-5-deleted-out-DECIDES` | — |
+| W2-7 | Reject, restore, delete or move | w2-a | D, P | **FAIL** both: an overseas duty rejected and put back still waits, named for whoever put it back | `own/OWN1c-D-3-H-back-out-DECIDES` | Older, filed: line 6 |
+| W2-8 | Two people, sick leave and a member | w2-a | D, P | **FAIL** both: Thursday's change, Saber's, turns to Hunter, who filed sick leave for Wednesday alone | `own/OWN2d-D-2-H-attc-Thu-out-DECIDES` | Mended, `f5693235f0`; TO FILL: walked again |
+| 4-18 | Dates: Thursday holds it until Friday alone | w2-b | D | PASS | `4-18-here-H-123-03-state3-day4-DECIDES` | — |
+| 4-15 | The issued day loaded over a drag and a rejection | w2-b | D | PASS | `4-15-11-loaded-note-and-box-DECIDES` | — |
+| 4-21 | One date in two squadrons | w2-b | D | **FAIL**: no question before a template replaces a draft day | `4-21-ask-142-03-one-press-at-once-DECIDES` | **The order was wrong:** a draft day takes a template at one press (D96). All else passed |
+| RET-1 | Away and back is no change; one load after another | w2-b | D | PASS | `RET-1-05-back-DECIDES` | — |
+| RET-2 | An amendment withdrawn: the marks made again | w2-b | D; P, the first row to the withdrawal | PASS | `RET-2-r1-05-withdrawn-board-DECIDES` | — |
+| W2-9 | A posting's removal against one by hand | w2-b | D | PASS | `W2-9-autorun-02-ran-out-DECIDES` | — |
+| W2-10 | Plans, and an issued version loaded back | w2-b | D; P in part | PASS | `W2-10-load-07-load-note-DECIDES` | — |
+| W2-11 | Publish, take back, publish again | w2-b | D; P in part | PASS | `W2-11-14-AL1-withdrawn-out-DECIDES` | — |
+| W2-12 | A member, switches and the last press | w2-b | D, P | D PASS, P **FAIL**: on a phone on its side the list of changes is 16 px high | `W2-12-turn-webkit-01-board-sideways-DECIDES` | Older, filed: line 12 |
+| 3-1 | Inputs taken away and put back | w3-a | D, P | PASS | `3-1-12-04-H-on-B-list-DECIDES` | — |
+| 3-2 | The same on a day never published | w3-a | D | PASS | `3-2-04-3-on-B-ground` | — |
+| 3-3 | An input changed while a plan is parked | w3-a | D | PASS | `3-3a-12-4-S-on-B-list-DECIDES` | — |
+| 3-4 | A plan's own changes, and AL1 from the other | w3-a | D | PASS | `3-4-17-7-H-on-A-list-DECIDES` | — |
+| 3-5 | Two hands on one thing | w3-a | D | PASS | `3-5-1-09-4-H-accepts-on-B-list-DECIDES` | — |
+| 3-6 | An older version loaded, then a plan picked | w3-a | D | PASS | `3-6a-05-box-after-the-load-DECIDES` | — |
+| 3-7 | The Saturday: OIL | w3-a | D | **FAIL**: "What this day earns" goes once the crowd behind ALL AVAIL moves too | `3-7a-15-4-S-rejects-the-meeting-list-DECIDES` | Older, filed: line 3 |
+| 3-8 | Postings | w3-a | D | PASS | `3-8-1-13-2-H-moved-it-to-today-16-Jul-list-DECIDES` | — |
+| 3-9 | Lines alike | w3-a | D | **FAIL**: an ALL AVAIL taken off and put back leaves "order changed" | `3-9-avail-again-10-2-H-put-one-back-list-DECIDES` | Older, filed: line 5 |
+| 3-10 | A clash on the issued day; a two-day meeting | w3-a | D | PASS | `3-10-1-12-at-the-end` | A meeting clashing with itself: known, [MIDNIGHT-CLASHES] 1 |
+| Hunt | Does it ever name the wrong person? | w3-a | D | DONE | `hunt6-05-h6-S-puts-Cinder-in-the-jet-list-DECIDES` | No wrong name; one more road to 3-7's fault |
+| 4-20 | Dates: the first date did not change | w3-b | D | **FAIL**: dates put back, both days say "earlier" for whoever did it | `t420-Hh-d2--4-20-H-here-d-cut-ext-Wed` | Mended, `e85818423b`, `b1eb9cc5ef`, `2965fbbb1f`; TO FILL: walked again |
+| 4-1 | A line comes back after another crossed its place | w3-b | D | PASS | `t41-a--4-1a-3-H-accepts-DECIDES` | — |
+| 4-2 | The cross and Reject agree | w3-b | D | PASS | `t42--4-2-7-sort-DECIDES` | — |
+| 4-22 | Saber puts it back on B, Hunter only picks A | w3-b | D | PASS | `t422-a--4-22a-5-H-picks-A-DECIDES-head` | — |
+| 4-23 | A load while REVIEW is away | w3-b | D | **FAIL**: a plan picked after a copy gives the picker's time, and his name | `p7-hcopies--p7-hcopies-3-H-picks-B-DECIDES-head` | Mended, `28341fc9d7`; TO FILL: walked again |
+| BOX-2 | The long "Left out" list | w3-b | P, D | **FAIL** both, "About five show": three on a phone, one on a desktop | `box-pc--BOX-2-pc-3-at-rest-DECIDES` | New with this job, built to its order; not changed, to tell him (§12, 47) |
+| 3-11 | The missing middle line, two plans and three | w3-b | D | (1) and (2) PASS, (3) **FAIL**: on a plan not picked since, a new time moves REVIEW to the top | `t311-parkedout--3-11-parkedout-02-H-picks-C` | New with this job; mended, `c39d2fba32`; TO FILL: walked again |
+| 4-19 | Dates: next Friday out and back, its week not open | w4-a | D | **FAIL**, the ring alone: none when the week is opened inside the six seconds | `4-19-bar-away-back-ring-DECIDES`, beside `4-19-bar-here-back-ring-DECIDES` | A gap of this job; mended, `7d606e9b71`; TO FILL: walked again |
+| 4-4 | A time explains somebody else's drag | w4-a | D | PASS | `4-4a-06-togo-DECIDES` | — |
+| 4-5 | Two people turn different pairs | w4-a | P | PASS | `4-5-03-togo-DECIDES` | — |
+| 4-6 | A member's new time on two unlike plans | w4-a | D | PASS | `4-6-07-togo-DECIDES` | — |
+| 4-7 | What a sort did while a meeting was off | w4-a | P, D | PASS | `4-7a-07-togo-DECIDES` | — |
+| 4-8 | Back through a different door | w4-a | P, D | PASS | `4-8b-07-board-DECIDES` | Beside it, an untrue note after an Undo: older, line 8 |
+| 4-9 | Out by the Calendar, back through the window | w4-a | D | PASS | `4-9a-09-togo-DECIDES` | — |
+| 4-10 | Two meetings off at once | w4-b | D | PASS | `4-10b-5-DECIDES-fri-list` | — |
+| 4-11 | The member's time, four signatures, a shared meeting | w4-b | P | PASS | `4-11a-7-DECIDES-head` | — |
+| 4-12 | Common Programme keeps its own rule | w4-b | D | PASS | `4-12b-7-DECIDES-b` | — |
+| 4-13 | A hand still in a time box | w4-b | D | PASS | `4-13b-6-DECIDES-a` | — |
+| 4-14 | New typed lines, a long finger drag and the ring | w4-b | D, P | PASS | `4-14pc-8-DECIDES-b`, `4-14ring-7-DECIDES-both` | Beside it, the blue line: older, line 4 |
+| 4-16 | A version without the meeting; an order-only amendment | w4-b | D | PASS | `4-16c-12-DECIDES-R-AL2` | — |
+| A-1 | The transport instruction follows the right note | w5-a | D, P | PASS | `A1D-07-B-DECIDES` | Beside it, the note after Unpublish: older, line 16. In a path of its own, a person put back on a shared item: older, line 5 |
+| A-2 | A spare aircraft does not change the booking | w5-a | D | PASS | `A2D-08-B-DECIDES` | — |
+| O-10 | Three amendments, one pulled back in the middle | w5-a | D | PASS | `O10D-14-V-DECIDES` | — |
+| A-11 | Hunter's correction between two of Saber's | w5-a | D | PASS | `A11D-09-B-DECIDES` | — |
+| A-7 | Two desks of one name, a relief who comes off | w5-a | D | PASS | `A7D-08-W-DECIDES` | — |
+| A-5 | A wave replaced by a saved pattern | w5-a | D | PASS | `A5D-07-W-DECIDES` | — |
+| A-6 | Standby desks added, then not needed | w5-a | D | PASS | `A6D-07-W-DECIDES` | — |
+| N-3 | A new callsign keeps every In-time line's colour | w5-b | D; P, the first table | PASS | `N3a-D-15-DECIDES` | — |
+| N-1 | The day's notes go by their words | w5-b | D; P, three rows | PASS | `N1-D-27-DECIDES` | — |
+| N-2 | Four presses that once left a mark wrong | w5-b | D | **FAIL**, row 4: a person who stayed in a shared meeting wears a mark | `N2-r4-05-DECIDES` | Older, filed: line 1 |
+| O-4 | Standby crews added, then adjusted | w5-b | D | PASS | `O4-D-16-DECIDES` | — |
+| A-8 | Ranger reads the reporting order and booking | w5-b | D, P | PASS | `A8-D-19-DECIDES` | — |
+| A-9 | An AMT session built, the OFT undisturbed | w5-b | D | PASS | `A9-D-16-DECIDES` | — |
+| A-10 | Stores, the red box and the weather cancellation | w5-b | D | **FAIL**, steps 6 and 7: a cancelled line's changed stores go grey | `OWN-cxstores-05-DECIDES` | Older, filed: line 15 |
+| A-12 | The duty holder moved to tomorrow | w5-b | D | PASS | `A12-D-09-DECIDES` | — |
+| O-11 | Lines and ground items out of order and back | w5-b | D | PASS | `O11-D-39-DECIDES` | Step 5 with Ryder in place of Torch |
+
+**The four everyday tasks, without help (walker u): 4 of 4 done.**
+| Task | Size | Right at the end? | First wrong turns | Picture |
+|---|---|---|---|---|
+| 1. REVIEW moved to 07:00: find it, say what everyone sees, publish | P | yes: 11:00 to 12:00 named as issued, AL1 out | four swipes reached only Wednesday (line 17); pressed the grey Publish AL1, nothing said why | `t1-d-01-one-pending`, `t1-j-02-publish` |
+| 2. REVIEW off and back on, STORES CHECK last | D | yes, left waiting: 1, the order | looked for a remove button and for "Accept"; let go under the last line, nothing moved (line 4) | `t2-n-05-back-on`, `t2-o-05-moved-again` |
+| 3. A spare plan; what waits, who did it; the order put back | P | yes: both people named, 0 at the end | thought "+ Alt Plan" would set the spare aside; pressed the order line, which does not press; could not see who moved which | `t3-c-03-all-changes`, `t3-f-02-friday-ground` |
+| 4. What is the 1 pending, who did it, put it back | D | yes: Hunter; "Auto sort?" put it right | pressed the order line; ↶ is grey for another person's change | `t4-a-03-pending`, `t4-e-03-auto-sorted` |
+
+**TO FILL: the re-walk on the last build:** its commit, its walkers, its cases (4-20, 4-23, 4-19, W2-8, 3-11 (3), a posting out that cuts a meeting, and what the last fixes touch), each with its verdict and picture.
 
 ## 6. Cases carried by a test
+| Case | Test, in `raptor-port/src` | What it proves |
+|---|---|---|
+| Dates of a meeting changed and put back, in every week, and a posting that cuts it | `ui/whodid-dates-back.test.tsx` | who is named on each day. TO FILL: the posting's cases after the redesign |
+| A member's own line let into another squadron | `ui/whodid-dates-foreign.test.tsx` | it is not refused. Nobody can reach it today |
+| What is left of a leave cut by sick leave | `ui/pendpart.test.tsx` | the change stays its maker's; nothing changed, nothing waits |
+| The ring on a week opened late | `ui/ground-ring-late.test.tsx` | it shows for what is left of its six seconds, never longer, not for a new time |
+| A plan picked later, the input given a new time since | `ui/ground-load.test.tsx` | it stands where it came, at the new time |
+| The In-time lines' colours | `ui/marks-intimes.test.tsx` | each line keeps its own amendment's colour; N-3 walked the main roads |
+| The marks after an Unpublish | `ui/marks-words.test.tsx`, `ui/marks-notes.test.tsx`, `ui/al-gaps.test.tsx` | A-1 to O-11 and RET-2 walked the main roads |
+These read the page drawn in a test, not the app pressed by a person. Each mended road is still to be pressed: §5, the re-walk.
 
 ## 7. Pictures
+9,094, all in `D:/raptor-work/729/walks/<walker>/`, kept until two weeks after the job is live: u 305, w1-a 627, w1-b 715, w2-a 1,124, w2-b 912, w3-a 706, w3-b 1,176, w4-a 1,054, w4-b 748, w5-a 845, w5-b 882.
+Kept with the project, `kept/2027-01-02-lookback-published/`: `N2-r4-05`, `own-unpublish-fast-01`, `t2-j-04-before-drop`, `t2-j-05-dropped`. TO FILL: those the host adds, one of them the day with most kinds of row.
+TO FILL: which deciding pictures the host opened.
 
 ## 8. Break tests
+| List, in `raptor-port/scripts/handpass/breaks/` | Breaks | Result |
+|---|---|---|
+| `2027-01-01-lookback-ground.json`, the 59 | 56 now; three guarded nothing that can happen | first run: 7 not caught, 12 timed out, 2 stale. Eight tests added. The 56: 53 caught, 3 (26, 27, 30) found no line to break and are aimed again. TO FILL: the whole list on the last build |
+| `2027-01-02-intime-colours.json` | 9 | all caught |
+| `2027-01-02-row-moved.json` | 24 now | 22 run: 21 caught, number 16 had no test, added since. TO FILL: the 24 on the last build, 9 to 12 aimed again once the posting's cut is rebuilt |
 
 ## 9. Errors seen
+**On the page:** none, in every world whose errors a walker read (two of the eleven read them at the end, or in the final runs, only).
+**Of the walk, not of the app:** a saved demo day sometimes opened with records missing (u, 2 of 105 openings; w2-b; w3-b): the test kit's putting-back, found by the sorting. Day notes laid by the script lose what is typed over them (w3-a, w5-a). 44 commands were refused by guards on the walkers' machines; only 4 were read to see why.
 
 ## 10. What was not walked, and why
+- **The mends made since** (five cases above) and the posting out being redesigned: TO FILL, the re-walk.
+- **A real iPhone,** its letters, its on-screen keyboard (w4-b, a row typed in) and a finger in Safari's engine: the test browser has none. Finger drags ran in Chrome.
+- **Fit, wrapping and exact looks:** no walker judged them, by their order. They were read from pictures only, never measured. No report shows the host's six cases PC-1 to PC-6 (looks beside the drawings, short screens, the real print); BOX-2 beside its drawing is one of them. TO FILL: done, or named in the report.
+- **The ring fading:** no walker judged how it looks (motion was off in w3-a).
+- **On the phone, not asked or not done:** W2-2 with the hands reversed and with titles alike; Ground's Auto sort with a new 07:00 line, Hunter's Ground drag sorted by Saber, the house order of waves and the OIL tracker (w1-a); RET-2 past the withdrawal; W2-10 and W2-11 from days dragged on a desktop; W2-12's waiting presses; N-2, O-4, A-9, A-10, A-12, O-11. So the faults of N-2, A-10 and the person put back were not tried on a phone.
+- **Ranger's person window** (W1-1) was not opened; walker u found none to open. **His own ring** in 4-19: a member has no Board.
+- **"Switch to this plan"** (3-7): offered nowhere the walker could reach.
+- **O-11 step 5 with Torch:** he is not on the list (posted out in the demo data).
+- **The ground order on the printed page** (4-16): the PDF holds flying lines alone, [PRINT-FLYING-ONLY-ASK]. **A real printer:** not used.
+- **W2-2 on a draft; the ⓘ beside every list; an issued day with a renamed or removed store** (w2-a). **4-18 read on the Board only** (w2-b). **The ✕ of "Left out"** in 4-16 (w4-b); it was pressed in BOX-1.
+- **A CAT change put back** on a day signed but not out; **the solid underline** of a changed time after an amendment (w3-b); **A-10's stores as Ranger** (w5-b).
+- **Whether a control was hard to find** is known for a few only: several scripts brought it into sight first. **That a tap outside alone saves on a phone,** and **drop-down lists pressed open,** are not shown (w2-a).
+- **Undo after every row, All changes after every press, and passing cases a second time** (w4-a): only where a case asks. **Not every picture was opened** (w2-a, w5-a, w5-b).
+- **Not closed in every way** (u): the day window's own Close and ✕, the folded bar's Show and ✕. Publishing in tasks 2 to 4 was not asked. u had seen the later tasks before the first.
+- **Two people at once, a second device, a person moved between squadrons:** nobody can do these today.
 
 ## 11. Gates
 On his PC, one file a run, 28 Dec 26: `lint:changed` no new finding; `rulecheck` OK; `intimesplit`, `intimehide`, `putback-marks`, `rowdrag`,
@@ -80,6 +225,19 @@ After the mends, on his PC: `vconf-readers` (2), `marklines` (12), `interact` (5
 After the redesign (finds 4 to 10), 21 files, one a run, all green: `orderplaces` (23), `orderwho` (6), `marktold` (3), `marklines`, `notelines`, `pendpart`, `pendwho`, `pendprint`,
 `changes-kept`, `interact`, `histbubble`, `changesmodel`, `unitswitch-words`, `-lines`, `-doors`, `units`, `editlog`, `audit-a-editlog`, `restore`, `storesback`, `stores-edit`, `vconf-readers`.
 Not run here since: `histjump`, `changes-doors`, `putback-marks`, `intimesplit`, `intimehide`, `rowdrag` and the whole suite: GitHub's run.
+
+**From here, 1 and 2 Jan 27 (chats 717 to 729):**
+GitHub's full check: red on `60a474411b` (19 unit tests and one browser test, none a fault of the app; mended); green on `65a4c41fb1`; **green on `5a9d9d06d5`, the build walked.**
+The whole unit suite at GitHub after the first mend (`e85818423b`): four of its five parts green, the fifth gave no result. After the next (chat 729's "f2" run): four parts green; in the fifth 2 failed, both tests of the plan picked after a copy, whose code was not yet in the snapshot.
+On his PC, one file a run: the tests of each mend green (chat 729's notes).
+
+| Still to come | Result |
+|---|---|
+| The unit suite on the last build | TO FILL |
+| The break lists on the last build (§8) | TO FILL |
+| The last reads: three blind readers on everything since `fc31ad2457` | TO FILL |
+| The re-walk (§5) | TO FILL |
+| `main` in, pull request 1088 ready, GitHub's full check on the last commit | TO FILL |
 
 ## 12. What the check found, and what became of it
 | # | Found by | What | What became of it |
@@ -122,6 +280,27 @@ Not run here since: `histjump`, `changes-doors`, `putback-marks`, `intimesplit`,
 | 36 | The last read, its second Astra; its proofs run by the host on the live code and here | Eight round midnight: a meeting in conflict with itself on an issued day, a sim's debrief judged on the wrong morning, one clash told on two days, two told as one, ALL AVAIL, SC MAIN's evening before | The parts made by rows 26 and 28 are gone with them; the rest is on the live app, the same tests failing there: filed as one job, a design first, [MIDNIGHT-CLASHES] |
 | 37 | The last read, its first Astra | Nothing new on the pick; the random test checks less than it says (no road by a third plan, not the four names one by one, nothing on a dragged list) | Told to the designers of row 32 |
 | 38 | Himself, 29 Dec 26, evening | Row 32, how it should work: each plan a sheet of paper, pasted as saved | D4785; to be built |
+| 39 | The readers and the walk's planners, 30 Dec 26 to 2 Jan 27 | What they found on the Ground Programme's order, the loads, the marks after an Unpublish (D4964) and the In-time colours | Closed before the walk, by the handoff. Not told one by one here. TO FILL: a line for each, or the pages that hold them |
+| 40 | A checker of the walk's orders, then walker w3-b (4-20) | A meeting's dates cut and put back by one person: both days say "earlier" | Red first; mended (`e85818423b`). Its three readers found rare neighbours, mended too (`b1eb9cc5ef`, `2965fbbb1f`) |
+| 41 | Three readers of that mend, in three rounds | A posting out that cuts a meeting short names the wrong person, or nobody | The same kind of fault a third time: patching stopped (D4856), a fresh Fable redesigned it and Opus built it (`8966dce4d0`; the names plan, §13): the run keeps what it did to each input. Three blind readers (round 7): the design right. One slip of the build, both of two people out of one meeting named for the last posting, mended (`c2f4139fe9`). One case left, with the OTHER squadron on screen as the day turns: filed, line 23, nothing more patched there (D4856), his to choose |
+| 42 | The last round's readers | One Accept on a meeting that runs over the weekend: the other week's day says "earlier"; "till" unticked, dates cut and put back: "earlier"; a move with a blank name | Mended with row 41, `ui/whodid-weeks.test.tsx` |
+| 43 | Walker w2-a (W2-8) | Sick leave filed by Hunter for Wednesday puts his name on Saber's change of Thursday | Red first; mended (`f5693235f0`) |
+| 44 | Walker w3-b (4-23) | A plan picked after "+ Alt Plan" names its picker for an order another person left | Red first; mended (`28341fc9d7`) |
+| 45 | Walker w4-a (4-19) | No just-added ring on a week opened inside the six seconds | A gap of this job (D4882); red first; mended (`7d606e9b71`) |
+| 46 | Walker w3-b (3-11) | New with this job: a plan not picked since an input came on put it at the time given later | Red first; it keeps the time it came with (`c39d2fba32`). **Two readers of round 7:** with two such inputs, one given a new time between, a pick swapped them and "1 pending" showed; its mirror image is older; a version loaded the same. A mend that failed once: a fresh Fable redesigns it (D4340). TO FILL: the design, the build, its read |
+| 47 | Walker w3-b (BOX-2) | New with this job: "Left out" shows few whole lines where titles are long; at its end it loses a line's height; "ALL AVAIL" breaks over two lines | Built to its order (about five lines of text, the agent's reading in D4885). Not changed; to tell him, recommended: taller, one line of styling |
+| 48 | The walkers; each pressed in a test on both builds, or read in both | Seventeen older finds. First for him: taking a person off a shared meeting marks those who stayed (1); two quick Unpublish take back two versions (2); an OIL decision hidden in "To go out" (3) | Filed: [LOOKBACK-WALK-FINDS] 1 to 17; its line 18 is RING-1's slide. Lines added to [UNDO-NAMES-PART], [BOARD-COUNT-HELD], [ASK-TWICE-AMBER], [SCHED-PRESS-ODDITIES], [LOGIN-OPENS-TODAY] and [MIDNIGHT-CLASHES]. Two of them his to decide: 13 and 14 |
+| 49 | Walker w1-b (W1-10), its find 2, both sizes, every time | On Plan A the note still reads "Bravo", but its bubble, and All changes, tell "Bravo → Bravo changed on B", a change made on Plan B alone, no plan named | Pressed on both builds: older. Filed, line 22: the bubble to end with what the box holds now. All changes tells every plan's changes, as he was told (D4780) |
+| 50 | Several walkers | Looked at, no fault: a template replaces a draft day at one press (D96); a thumb on a grip carries the row; Torch not on the list; missing people on a reopened day (the test kit) | None needed; the kit's cure is to be told to the next walkers |
+| 51 | The helper who drew up the second walk's order, in a proof run | A meeting put back onto a day after its person was posted out with Delete from that day stands there twice. New with this job | Red first; mended (`c2f4139fe9`, `engine/overlay.ts viewOfWeek`) |
+| 52 | The three readers of round 7 | Older or rare: lines 23 to 27 of the item; first of them, a leave cut in two on the Leave War loses the names of what waited on it (27) | Filed: [LOOKBACK-WALK-FINDS], [POSTING-RUN-LINES] |
+| 53 | The same | Four kept tests could pass on nothing | Tightened (`d997bf0344`) |
+
+**Since those rows were written:** rows 32 and 38 are built, D4785 and then D4882 to D4885 (`6a16ce887e` on), and were walked in 3-11, 4-1 to 4-23 and BOX-1.
 
 **How often, counted 29 Dec 26:** the Opus reader's random rounds 601 to 700, 27,726 names, one published Friday changed by three people without pause. The app live today: the wrong person 563 times, nobody 3,528 times where one was known.
 This build: 19 and 20. The rounds hold no posting, no placeholder and no version loaded over lines alike.
+
+**For the closing report:**
+`Walk: docs/handpass/2026-12-28-lookback-published.md · 9,094 pictures (TO FILL: + the re-walk) · 20 surfaces · 84 cases and 4 tasks · MISSING: 1, filed` (the gold dot on an emptied box). TO FILL: its final form.
+`Not checked:` a real iPhone and its keyboard; fit and wrapping, by pictures only; what §10 lists. TO FILL: what the re-walk leaves.
