@@ -12,7 +12,7 @@ import { EventSheet } from './EventSheet'
 beforeEach(() => { initStore(memoryBackend()); setRole('admin') })
 afterEach(cleanup)
 
-const D = (n: number) => `2026-12-${n}`
+const D = (n: number) => `2026-12-${String(n).padStart(2, '0')}`
 const press = (id: string) => fireEvent.click(screen.getByTestId(id))
 const line = () => screen.queryByTestId('event-otherrow')?.textContent ?? null
 const open = (from: number, to: number, name = 'Exercise', extra = {}) => {
