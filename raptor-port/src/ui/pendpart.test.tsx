@@ -147,6 +147,54 @@ describe('parts over several days', () => {
     as('hunter', 12); await drop(late)
     expect(who(THU)).toEqual(['Hunter'])
   })
+  /* A PIECE THE SICK LEAVE LEFT BEHIND IS NO NEW FILING (the walk, 2 Jan 27, case W2-8; D4780, D4782): Hunter's sick leave for Wednesday cuts Hex's own leave in two.
+     Thursday's piece is a record of its own, filed in Hunter's step, and its line there is still Saber's remark: it named Hunter. */
+  const timed = (di: number) => { const d = document.createElement('div'); d.innerHTML = pendListHTML(di); return [...d.querySelectorAll('.pl-who')].map(x => (x.textContent || '').replace(/\s+/g, ' ')) }
+  const piece = (date: string) => duties().find(r => idsOf(r).length === 1 && String(idsOf(r)[0]) === HEX && r.date === date)
+  it('his remark changed by Saber, then sick leave filed by Hunter for the day before: on Thursday still Saber', async () => {
+    await share(LL, THU); await cut()
+    expect(timed(THU)).toEqual(['Saber15/7 10:00'])
+    as('hunter', 11); expect(sick('2026-07-15')).toBe(true); await settle()
+    expect(piece('Jul 16')).toBeTruthy(); expect(timed(THU)).toEqual(['Saber15/7 10:00'])
+    globalUndo(); await settle(); expect(timed(THU)).toEqual(['Saber15/7 10:00'])
+    globalRedo(); await settle(); expect(timed(THU)).toEqual(['Saber15/7 10:00'])
+  })
+  it('…and two sick leaves, one after the other: a piece of a piece', async () => {
+    await share({ ...LL, end: '2026-07-19' }, THU); await cut()
+    as('hunter', 11); expect(sick('2026-07-13')).toBe(true); await settle()
+    as('hunter', 12); expect(sick('2026-07-15')).toBe(true); await settle()
+    expect(piece('Jul 16')).toBeTruthy(); expect(timed(THU)).toEqual(['Saber15/7 10:00'])
+  })
+  it('…the piece changed since by Hunter: Hunter, at that change', async () => {
+    await share(LL, THU); await cut()
+    as('hunter', 11); expect(sick('2026-07-15')).toBe(true); await settle()
+    as('hunter', 12); expect(setInpField(piece('Jul 16'), 'rmks', 'Exercise X back Friday')).toBe(true); await settle()
+    expect(timed(THU)).toEqual(['Hunter15/7 12:00'])
+  })
+  it('…the first piece changed since by Hunter: Thursday\'s is another, still Saber\'s', async () => {
+    await share(LL, THU); await cut()
+    as('hunter', 11); expect(sick('2026-07-15')).toBe(true); await settle()
+    as('hunter', 12); expect(setInpField(piece('Jul 13'), 'rmks', 'Exercise X at home')).toBe(true); await settle()
+    expect(timed(THU)).toEqual(['Saber15/7 10:00'])
+  })
+  it('a leave of his own, out as one: its remark changed by Saber, then the sick leave by Hunter: still Saber; nothing changed: nothing waits', async () => {
+    await share(LL, THU, [HEX])
+    as('hunter', 9); expect(sick('2026-07-14')).toBe(true); await settle(); expect(timed(THU)).toEqual([])
+    as('saber', 10); expect(setInpField(piece('Jul 15'), 'rmks', 'Exercise X back Thursday')).toBe(true); await settle()
+    expect(timed(THU)).toEqual(['Saber15/7 10:00'])
+    as('hunter', 11); expect(sick('2026-07-15')).toBe(true); await settle()
+    expect(timed(THU)).toEqual(['Saber15/7 10:00'])
+  })
+  it('a piece of one day, nothing of it changed: nothing waits', async () => {
+    await share({ ...LL, end: '2026-07-16' }, THU, [HEX])
+    as('hunter', 11); expect(sick('2026-07-15')).toBe(true); await settle()
+    expect(piece('Jul 16')).toBeTruthy(); expect(timed(THU)).toEqual([])
+  })
+  it('the sick leave takes the last day off his leave: its "till" on Tuesday is Hunter\'s', async () => {
+    await share(LL, 1); await cut()
+    as('hunter', 11); expect(sick('2026-07-15')).toBe(true); await settle()
+    expect(timed(1)).toEqual(['Hunter15/7 11:00'])
+  })
   it('a posting out to be deleted takes his part by itself: nobody is named, never the one who gave it him', async () => {
     await share({ start: '2026-07-16' }, THU); await cut()
     at('2026-07-16', 9); notify()

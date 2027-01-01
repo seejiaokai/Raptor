@@ -273,6 +273,8 @@ function historyFor(di: number) {
   const { active, out: boundary, wall } = elogStanding(di, iso)
 
   const facts = new Map<string, Evidence>()
+  /* every one of them by its key, oldest first, and each line that took an input's dates off this day (passedOn) */
+  const trail = new Map<string, Evidence[]>(), cutOff: ELogRow[] = []
   const own = new Map<string, ELogRow>()
   const marks = new Map<string, ELogRow>()
   const postings = new Map<string, ELogRow>()
@@ -287,7 +289,8 @@ function historyFor(di: number) {
   const gave = new Map<string, ELogRow[]>()
   const put = (r: ELogRow, k: string, a: string, b: string) => {
     if (a === b) return
-    facts.set(k, { row: r, value: b, from: facts.get(k)?.from ?? a })
+    const e = { row: r, value: b, from: facts.get(k)?.from ?? a }
+    facts.set(k, e); trail.set(k, [...(trail.get(k) || []), e])
     // react-doctor-disable-next-line react-doctor/no-unsafe-json-parse -- the key is this function's own JSON.stringify of three strings, never stored
     const [kind, id, part] = JSON.parse(k) as string[]
     if (kind === 'day' || kind === 'record' || (kind === 'input' && part === 'filed')) gave.set(id!, [...(gave.get(id!) || []), r])
@@ -351,6 +354,7 @@ function historyFor(di: number) {
         else coverage(r, id, true, false)
       } else if (f === 'dates') {
         coverage(r, id, oldDay, newDay)
+        if (oldDay && !newDay) cutOff.push(r)
         const start = firstDay(runs.was) || firstDay(runs.now)
         /* (one day or several: what turns "till <date>" on or off, whichever end was moved for it) */
         const many = (rs: readonly DayRun[]) => !rs.length ? '' : firstDay(rs) === lastDay(rs) ? 'one' : 'more'
@@ -406,6 +410,28 @@ function historyFor(di: number) {
     /* …and whose step brought an input's line to this day by its dates: that, and no line that only made this day one of its days again, is its coming here */
     for (const [k, v] of Object.entries(r.did?.[iso]?.at ?? {})) if (k.startsWith('m|') && v[1] === '1') gave.set(k.slice(2), [...(gave.get(k.slice(2)) || []), r])
   }
+
+  /* A PIECE LEFT BEHIND IS NO NEW FILING (2 Jan 27; D4780, D4782). Sick leave filed inside a person's own leave cuts it in two, and the part after it becomes a
+     record of its own, filed in that step, of the same kind, title and person, on days the first one lost in the same step. Nothing of it changed there, so
+     what is known of it is what was known of the one it was cut from, till a later line of its own. (Leave alone is cut so, and its "till <date>" stays the same.) */
+  const passedOn = (off: ELogRow, piece: ELogRow) => {
+    const a = String(off.iid), b = String(piece.iid), here = (e: Evidence) => e.row.step === piece.step
+    const keys = (id: string) => [...trail.keys()].flatMap(k => {
+      // react-doctor-disable-next-line react-doctor/no-unsafe-json-parse -- the key is put()'s own, never stored
+      const [kind, at, ...part] = JSON.parse(k) as string[]
+      return at === id || at === 'iu:' + id ? [placeKey(kind!, at === id ? b : 'iu:' + b, ...part)] : []
+    })
+    const from = (k: string) => {
+      // react-doctor-disable-next-line react-doctor/no-unsafe-json-parse -- as above
+      const [kind, at, ...part] = JSON.parse(k) as string[]
+      return (trail.get(placeKey(kind!, at === b ? a : 'iu:' + a, ...part)) || []).filter(e => !here(e) && rows.indexOf(e.row) < rows.indexOf(piece)).at(-1)
+    }
+    for (const k of new Set([...keys(a), ...keys(b)])) {
+      const first = from(k), all = [...(first ? [first] : []), ...(trail.get(k) || []).filter(e => !here(e))], last = all.at(-1)
+      trail.set(k, all); if (last) facts.set(k, last); else facts.delete(k)
+    }
+  }
+  for (const off of cutOff) if (off.step && off.sub) for (const piece of filed.get(placeKey(off.step, off.sub)) || []) if (piece.iid !== off.iid && kindThen(piece) === kindThen(off)) passedOn(off, piece)
 
   /* the acts that built the live day, in the order they built it: with several plans that is not the order they were pressed in,
      and the plan put in brought its own with it (engine/waiting.ts lineOf) */
