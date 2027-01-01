@@ -383,4 +383,23 @@ Their tests are `ui/held-*.test.*`, `tracker/held-chart.test.tsx` and `leavewar/
 | V7 | Astra 1 | a finger resting on a Leave War sheet, the sheet closed by Escape, then lifted: the next hold on the grid is refused once (live too) | LEFT: hold again |
 | V8 | Astra 2 | a finger kept on the glass through a switch of app, then a pinch may pick days (whether a phone keeps it is not known) | LEFT |
 
+### The walk of D4981's build (2 Jan 27, Claude's cloud, two fresh Opus 5.6, thinking high, side by side, on 8833a98d57)
+
+**Walker i (every carry and a switch away; signs off; 17:40 to 18:33 UTC, 703 pictures, the count right; `D:/raptor-work/723/walks/2027-01-02-held-i/`): 8 of 8 passed, no find.** What was carried on the schedule, the Board, Quals, Inputs, the Leave War and the Tracker went back at the switch with nothing saved, landed when done whole, and one Undo took it back; no question while a button or a finger was down; the first Escape or tap after the let-go asked. The host opened the deciding pictures of K2, K4, K5 and K7: as written.
+**Walker j (breaks; 17:40 to 18:37 UTC, 439 pictures, the count right; `-held-j/`): 8 of 8 walked, 7 passed.** No press, key or drag got past the question, nobody was left stuck. What it marks or leaves, each weighed by the host, nothing mended:
+
+| | What | Settled |
+|---|---|---|
+| W1, its FAIL (J2) | the right button pressed on the question's OWN words brings up the browser's menu over "Keep editing"; Escape shuts it, the question stands | no fault: the browser's own menu, as on any words of the app; no ruling speaks of it, the line was the walk order's own |
+| W2 | a button held on bare page and Tab pressed on past the page's last control: the keys go to the browser, which counts as another window, so the question comes with the button down; nothing is lost | accepted, nobody does it in real use; to be told him |
+| W3 | a third quick press on "Discard" presses what has come under it (a person's row, "People"); never "Suspend", "Archive" or "Delete" in some sixty tries | filed at (47); by reading live too |
+| W4 | the browser's own Back with the question up leaves the app and what was typed is gone | filed at (47); nothing of this change |
+
+So no second walk is due: no mend followed this one.
+
 ## Not checked
+
+- **Safari's engine and a real iPhone** for D4981's build: both walkers had Chrome with touch alone. So how an iPhone takes a finger away, its keyboard, and a phone that really leaves the app. To ask at his look: one person and one row dragged in the secured browser at work too.
+- **A second finger's TAP** beside the question, as proof: this Chrome makes no click of it with no question up either (its drags do count).
+- **A bell line about 149** pressed after a switch of squadron (J6 (d)), and **the name badge by the keys** with All events open: neither could be reached.
+- **A bar on the SANS calendar, and a grade list with a grip:** none found to carry.
