@@ -163,5 +163,26 @@ Every expected answer of the re-walk's order t pressed first, by the same script
 
 **Recorded (§4, 4 to 7):** 4 is W2; 5 is W1; 6, a press on a bar while "Move…" waits does nothing and says nothing (filed, 50); 7, Delete then took Visit, its name in the amber line above the button (D4360).
 
+### The three code reads, 2 Jan 27, chat 730, on `9d04d36022`: changes required
+Two Astras (high) and a fresh Opus, blind, each on its own sealed copy; their reports and tests whole: `D:/raptor-work/730/reports/`. Astra 1 signed after GitHub's answers (9 failing as it said, the other 15 files passing). No security fault. Every find below was run again by the host as a failing test, but R7 to R10, run by the Astra named alone.
+
+| | What a person meets | New or older | Found by | What is done |
+|---|---|---|---|---|
+| R1 | A phone or tablet: a run of two days open, Undo makes its SECOND day another event again (a public holiday, an Off day); Save or Delete takes that one too, no amber line; a leave day charged again | older; the mend of D4971, 4 (`stillIts`) misses it | all three | the same fault back after the simpler way he chose (D4856): put to him, below |
+| R2 | The green words name a published day that Save leaves a working day: a run whose days store different kinds, its preset made Work in the window | new | both Astras | to mend: the planner hands back the days that become a public holiday |
+| R3 | The Holidays form saved unchanged, or its date alone changed, writes the kind on the event, which then stands on its own | older | all three | to mend |
+| R4 | A merged bar saved unchanged goes to the end of the list: an Undo step that does nothing, and another holiday's name on the calendars | older | all three | to mend: kept in its place |
+| R5 | "PH" and "ph" side by side, opened and saved unchanged: the second's spelling changes | new | both Astras | to mend |
+| R6 | A typed dot is taken as letters for the grid | new | all three | to mend: refused where typed, still read where stored or in the app's own sheet |
+| R7 | An old Off day given another name keeps OFF; an old PH does not keep PH | new | Opus | to mend for the standard presets; a squadron's own cannot be told apart, so told to him |
+| R8 | An event named "#", its letters typed, taken away by Undo behind the window: Save asks for letters the box shows | new | Opus | to mend |
+| R9 | "Edit presets" opened from an event, a name refused by a press outside: the window closes over the reason | older | Astra 2 | to mend: held open once, as from the Events list |
+| R10 | ＋ with no name: its reason stays while he types one | older | Astra 2 | to mend: gone at his next change |
+| R11 | The mouse held on Done for over 1.5 seconds: the refusal shows before he lets go | older; left by the first redesign | both Astras | the same fault after a Fable's redesign: put to him, "leave it" |
+| R12 | The Events list: "Visit deleted · Undo" still stands after the top bar's Undo brought Visit back; its Undo then takes back another event | older, another window | Astra 2 | filed, [EVENT-WINDOW-LEADS] 60 |
+
+Readings to tell him with his look, met by the Opus: one day of a repeated public holiday opened, named Camp, made Work and ranged over the next days takes them with it, no word (they are its own event); a preset renamed by mistake and renamed back BY HAND leaves its earlier events standing on their own.
+Done, and not in the plan: [EVENT-WINDOW-LEADS] 1 (an Off day named PH, the preset PH pressed, Save) now becomes a public holiday; it wants a test, and its line closed.
+
 ## 8. The reads · 9. Not checked · 10. Gates
 To come.
