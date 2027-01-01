@@ -81,6 +81,7 @@ export type ELogRow = {
   wdays?: string[]    //   before the runs (23 Dec 26). Read by lineRuns and rowTouches alone, below
   all?: 1             // the line is about the input as a WHOLE (several people, or ALL AVAIL): it belongs to the input, whoever
                       //   is in it now, and `sub` is only the name this squadron's copy is kept under (engine/lineinput.ts)
+  po?: string         // on a line of an act nobody pressed (no name, D2808): the person whose posting out, run on its date, did it (`unsigned`, below)
   sub?: string        // the PERSON a Quals, Leave War or absence line is about, by his id (a rename never loses it — Astra 03)
   fld?: string        //   and which of his details (q, seat, pers, san, sxo, archived, deleted, cs, a qualification's key;
                       //   'roster' — added to the roster; 'posting' — a posting out or in, [CHG-BY-ITEM]; 'whose' — an input of one
@@ -212,12 +213,16 @@ export function elogInputDays(days: string[]): Map<string, string[]> {
   }
   return live
 }
+/** What a posting out did to an INPUT as it ran by itself: kept for "To go out" to read (`po`, above), and listed nowhere else, in no window, dot or bubble
+ *  (its seats' lines are, as ever). Whether All changes should list them is his to say: nothing new is put before him unseen (D1625). */
+export const unlisted = (r: ELogRow): boolean => !!(r.po && r.iid)
 export function inputDetail(r: ELogRow): string | undefined {
   return r.iid && r.pl?.startsWith('inp:' + r.iid + ':') ? 'inp:' + r.iid : undefined
 }
 export function elogRowsForDates(days: string[]): ELogRow[] {
   const live = elogInputDays(days), steps = new Map<string, ELogRow[]>()
   return ELOG.rows.filter(r => {
+    if (unlisted(r)) return false
     const input = inputDetail(r)
     if (input && live.has(input)) {
       if (r.step) {
@@ -371,6 +376,8 @@ export function elogLoad(): void {
     if (typeof x.grp === 'string' && x.grp) r.grp = x.grp
     if (typeof x.sect === 'string' && x.sect) r.sect = x.sect
     if (typeof x.sub === 'string' && x.sub) { r.sub = x.sub; if (typeof x.fld === 'string' && x.fld) r.fld = x.fld }
+    /* whose posting out did it: on a line with no name alone */
+    if (typeof x.po === 'string' && x.po && !r.who && r.pid == null) r.po = x.po
     /* …and the mark that the line is about ONE person put into or taken out of an input (logAction, below) — it was
        saved and never read back, so a reload undid what the mark is for (Fable's second read, finding 1 — 12 Oct 26;
        pinned across a save and a load in ui/reqdoor.test.tsx) */
@@ -690,13 +697,15 @@ export const elogMayFile = (unit: string, row: LineAt & { pid?: string | null; w
    refused command burns none and the order is the order kept; kept with no command running, it goes through the door
    (a saved group of its own, with its batch). */
 function push(row: Omit<ELogRow, 'seq' | 'lineId'>, unit?: string, war?: string, was?: HistKind) {
+  const r0 = row as ELogRow
+  if (PO?.length && !row.who && row.pid == null) r0.po = (row as any).one && r0.sub && PO.includes(r0.sub) ? r0.sub : PO.at(-1)!
   const u = elogUnitFor(row, unit, war)
   if (u == null) return
   const keep = () => {
     /* the step it is a line of, asked as it is kept — inside its command (the state layer answers: state/store.ts) */
     const st = row.rv ? null : HOOKS.elogStep()
     /* (a line let into a squadron its giver holds no rights in, of what is their own alone (D4512), may hold only what elogMayFile was asked of: it goes without) */
-    const did = row.rv || u !== UNIT || !HOOKS.elogUnitOk(u) ? null : HOOKS.elogDid(row.pid ?? null)
+    const did = row.rv || u !== UNIT || !HOOKS.elogUnitOk(u) ? null : HOOKS.elogDid(row.pid ?? null, r0.po ? r0.iid : undefined)
     const r = { ...row, u, lineId: mintLineId(), seq: ELOG.next++, ...(st != null ? { step: elogStepId(st) } : {}), ...(did && { did }) } as ELogRow
     /* THE STAMP, from the line itself — the one place it is written, so no writer can forget it (D4204). `was`: what an
        Undo's line takes back, where that wrote no line to read it from (LineAt) — read here, never saved */
@@ -759,11 +768,14 @@ export function logEdit(key: any, from: any, to: any, field?: EditField) {
   push(row)
 }
 
-/* LINES OF AN ACT NOBODY PRESSED (a posting out that runs by itself on its date, D2808): they carry no name. */
-export function unsigned(write: () => void): void {
-  const { whoami, whoamiId } = HOOKS
-  HOOKS.whoami = () => ''; HOOKS.whoamiId = () => null
-  try { write() } finally { HOOKS.whoami = whoami; HOOKS.whoamiId = whoamiId }
+/* LINES OF AN ACT NOBODY PRESSED (a posting out that runs by itself on its date, D2808): they carry no name. `po`: the people whose postings did it, the
+   last of them last. Each such line keeps one (ELogRow.po: a line about one of them, theirs), so "To go out" names whoever set that posting from what the
+   run itself says it did, never from how things look afterwards (ui/pendlist.ts setOf). */
+let PO: readonly string[] | undefined
+export function unsigned(write: () => void, po?: readonly string[]): void {
+  const { whoami, whoamiId } = HOOKS, was = PO
+  HOOKS.whoami = () => ''; HOOKS.whoamiId = () => null; PO = po
+  try { write() } finally { HOOKS.whoami = whoami; HOOKS.whoamiId = whoamiId; PO = was }
 }
 
 /* Record something that is not a value change — a line, wave, row or note

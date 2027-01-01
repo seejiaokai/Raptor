@@ -1,5 +1,5 @@
 import { HOOKS } from '../engine/hooks'
-import { elogAllFor, elogWhen, elogWho, elogVal, elogKeySet, ELOG, keyLabel, rowTouches, dateOfDi } from '../engine/editlog'
+import { elogAllFor, elogWhen, elogWho, elogVal, elogKeySet, ELOG, keyLabel, rowTouches, dateOfDi, unlisted } from '../engine/editlog'
 import { lineIds, lineIsOneMans, lineNames } from '../engine/lineinput'
 import { posKey, ridKey } from '../engine/rowids'
 import { seatRow, iuParts } from '../engine/keys'
@@ -314,7 +314,7 @@ export function storyOf(el: HTMLElement): ELogRow[] {
        one person put in or taken out (`one`) is on that person's row alone; a line written before the build, which
        says `iu:<iid>` with its man in `sub`, lands on his row the same way (Fable's read of the one-rule plan, F16) */
     const at = iuParts(key)!, iid = at.iid, day = dayOfCell(el)
-    return ELOG.rows.filter(r => lineNames(r, iid) && (!day || rowTouches(r, day)) && onHisRow(r, iid, at.person))
+    return ELOG.rows.filter(r => !unlisted(r) && lineNames(r, iid) && (!day || rowTouches(r, day)) && onHisRow(r, iid, at.person))
   }
   /* …and a seat of a row that CAME from an input tells the input's lines about the man standing on it too, in the
      order they were written (seatInputLines, below) */
@@ -339,7 +339,7 @@ function seatInputLines(key: string, el: HTMLElement, rows?: (iid: string) => EL
   const v = slotVal(key), who = String(whoId(v) || v || '')
   if (!who) return []
   const day = dayOfCell(el)
-  const of = rows ? rows(iid) : ELOG.rows.filter(r => lineNames(r, iid))
+  const of = rows ? rows(iid) : ELOG.rows.filter(r => !unlisted(r) && lineNames(r, iid))
   /* (`one` — put in or taken out; `whose` — the hand-over line of a man dropped on the input's ONLY person, who
      replaces him: the other way onto the row, and it carries the new man in `sub` — the Opus read, F3) */
   return of.filter(r => (!!(r as any).one || r.fld === 'whose') && String(r.sub || '') === who && (!day || rowTouches(r, day)))
@@ -519,7 +519,7 @@ export function refreshHistDots(root: ParentNode | null | undefined) {
   const set = elogKeySet()
   /* an input's lines, by the input (a row's `iu:` key finds them — storyOf's rule, as a lookup) */
   const byInp = new Map<string, ELogRow[]>()
-  for (const r of ELOG.rows) for (const id of lineIds(r)) byInp.set(id, [...(byInp.get(id) || []), r])
+  for (const r of ELOG.rows) if (!unlisted(r)) for (const id of lineIds(r)) byInp.set(id, [...(byInp.get(id) || []), r])
   /* ONE dot per detail in a day: a jet's store chips and its bombs box all answer for its one `st:` line (Fable F8) —
      the first of them wears it */
   const seen = new Set<string>()

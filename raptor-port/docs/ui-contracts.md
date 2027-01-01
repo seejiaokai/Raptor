@@ -1629,8 +1629,13 @@ history).
     another had moved an input first. Archived by hand: whoever did it. A SANS availability a posting hides or shows again: whoever changed that (29 Dec 26).
   - **A meeting's line on another day** (2 Jan 27, D4780, D4782): a line saved with its day stays there while the meeting's dates hold that day; else it goes to the meeting's first
     day. The step that changed the meeting says on its own history line which days the line left and reached, whatever week is open (`m|<input>`; `state/sched-commit.ts linesMoved`,
-    `state/changelines.ts rowsMoved`), and whoever moved it last is named, whoever filed it, its dates put back since or not; so is whoever brought it back into another order. **A posting out with
-    Delete that cuts a meeting short** (`pendlist.ts cutBy`) names whoever set it, on every day it changed, and counts from the day it runs: newer than what was typed before that night.
+    `state/changelines.ts rowsMoved`), and whoever moved it last is named, whoever filed it, its dates put back since or not; so is whoever brought it back into another order. Also of a
+    week that does not hold the line: every day of it reads "not on the programme", so each of those days that is out names whoever put the line in the other week, or brought it.
+  - **A posting out with Delete that runs by itself** (2 Jan 27, D4780, D2808) keeps what it did to each input on that input's own history lines, as a person's command does (taken out, cut short, deleted,
+    given a part of their own, where its line went), with no name and with whose posting it was (`ELogRow.po`; `state/deletiondid.ts`). "To go out" names whoever last set that posting, and it counts from when
+    it ran: newer than what was typed before that night, older than what is typed after (`pendlist.ts setOf`). Never work the cut out from how the meeting looks now: an edit before the night or after it makes
+    that guess wrong. Those lines stand in no list, dot or bubble (`editlog.ts unlisted`) until he says whether All changes should show them. A history kept before this: "earlier".
+  - **"till" comes back by itself** as a meeting of one day is made several again: whoever made it several (2 Jan 27).
   - **A person in a meeting and elsewhere:** they left the meeting by the earliest of three things that still says so (taken out, the meeting moved or rejected), and came by the newest.
   - **A change saved before its line was given** (words typed in the Traffic window, saved by something else before the box is left) waits for
     its maker's next line; another's change to that day, an Undo or a publish ends the wait.

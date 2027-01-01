@@ -14,7 +14,7 @@
    · GROUP BY WHO — by person, then by SITTING: one person's changes with no gap over 30 minutes; its lines item-first.
    · THE COUNTS — the window counts entries. No count of what is "new" to anyone: his D4585 took it out, and how it was
      worked out is in git history (f07762b24b). */
-import { ELOG, elogInputDays, inputDetail, elogRowsForDates, elogWeekRows, elogKeySet, lineKey, rowTouches, weekDates, elogWho, elogVal, isPersonKey, TXT_FLD, NOTE_LBL, jetOf, type ELogRow } from '../engine/editlog'
+import { ELOG, elogInputDays, inputDetail, elogRowsForDates, elogWeekRows, elogKeySet, unlisted, lineKey, rowTouches, weekDates, elogWho, elogVal, isPersonKey, TXT_FLD, NOTE_LBL, jetOf, type ELogRow } from '../engine/editlog'
 import { CURWEEK } from '../engine/waves'
 import { REPORTING_LABEL } from '../engine/reporting'
 import { MARKS, type Mark } from './rowlines'
@@ -447,6 +447,7 @@ export function chgDayHasLines(di: number): boolean {
     const v = new Set<string>(), days = weekDates(CURWEEK)
     const live = elogInputDays(days)
     for (const r of ELOG.rows) {
+      if (unlisted(r)) continue
       for (const d of days) if (rowTouches(r, d)) v.add(d)
       const input = inputDetail(r)
       if (input) for (const d of live.get(input) || []) v.add(d)

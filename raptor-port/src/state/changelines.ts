@@ -34,7 +34,7 @@
    The subscriber is registered once, at boot (initStore). */
 import { onCommit, activeEnvelope } from '../command'
 import type { CommitEnvelope, Change } from '../command/types'
-import { logAction, keyLabel, elogMayFile, elogStepId, elogStepUnits, elogStandIn, elogUnitFor, joinRuns, lineDays, lineRuns, ELOG, elogPutOut, elogStanding, type DayRun as Run, type ELogRow, type LineAt } from '../engine/editlog'
+import { logAction, unsigned, keyLabel, elogMayFile, elogStepId, elogStepUnits, elogStandIn, elogUnitFor, joinRuns, lineDays, lineRuns, ELOG, elogPutOut, elogStanding, type DayRun as Run, type ELogRow, type LineAt } from '../engine/editlog'
 import { HOOKS } from '../engine/hooks'
 import type { HistKind } from '../engine/histclass'
 import { stepSeqs } from '../undo/timeline'
@@ -58,6 +58,7 @@ import { lineOf, whatChanged, type DayDid, type Did, type Put } from '../engine/
 import { isoDayWords } from '../engine/weekstash'
 import { qualColsOf } from '../engine/qualcols'
 import { actorIsAdmin, lwUnitNow, setAppsWords } from './perms'
+import { deletionDid } from './deletiondid'
 import { rowDocIds } from './docs'
 import { localOf, split } from '../storage/unitid'
 import { contribsOfInput, warLines as inputPeople, warVisible, type WarInput } from '../leavewar/absences'
@@ -1322,18 +1323,21 @@ type Plans = { pid: string; put?: NonNullable<DayDid['put']>; park?: NonNullable
    says so (state/sched-commit.ts linesMoved), for the days of every week, open or not: a later move of another's with that week closed has to end the earlier
    one's. Told with the same step's next line, or never: it is known before that step's lines are kept. */
 const UNTOLD = { days: new Map<string, Untold>(), off: new Map<string, Untold>(), plan: new Map<string, Plans>() }     // each by the day's own record
-let MOVED: { pid: string; step: number; days: Map<string, NonNullable<DayDid['at']>> } | null = null
+/* (`pid` null: a posting out that ran by itself, whose lines carry no name) */
+let MOVED: { pid: string | null; step: number; days: Map<string, NonNullable<DayDid['at']>> } | null = null
+const ranByItself = (env: CommitEnvelope): boolean => env.origin === 'projection' && env.type === 'lw.postoutRun'
 export function rowsMoved(env: CommitEnvelope, moves: readonly LineMove[]): void {
-  const pid = env.origin === 'user' ? env.actor?.personId : null
+  const pid = env.origin === 'user' ? env.actor?.personId ?? null : null
   MOVED = null
-  if (pid == null || !moves.length) return
+  if ((pid == null && !ranByItself(env)) || !moves.length) return
   const days = new Map<string, NonNullable<DayDid['at']>>()
   const tell = (day: string | undefined, input: string, it: [string, string]) => {
-    const [unit, iso] = (day ?? '').split('|'), di = weekDates(CURWEEK).indexOf(iso!)
-    if (unit === UNIT && iso && (di < 0 || dayApproved(di))) days.set(iso, { ...days.get(iso), ['m|' + input]: it })
+    const [unit, iso] = (day ?? '').split('|')
+    /* (on a day that is not out too: another day of its week may be, and reads by which week holds the line) */
+    if (unit === UNIT && iso) days.set(iso, { ...days.get(iso), ['m|' + input]: it })
   }
   for (const m of moves) { tell(m.from, m.input, ['1', '']); tell(m.to, m.input, ['', '1']) }
-  if (days.size) MOVED = { pid: String(pid), step: env.seq, days }
+  if (days.size) MOVED = { pid: pid == null ? null : String(pid), step: env.seq, days }
 }
 const TAKEN = new WeakSet<CommitEnvelope>()
 function takeIn(env: CommitEnvelope): void {
@@ -1428,9 +1432,15 @@ function planPutIn(from: any, untold: string | undefined, di: number, iso: strin
   delete back[issue]
   return { of: ticket, vs: issue, ...(base && (base.at || base.of) && { base }), ...(Object.keys(back).length && { back }) }
 }
-/** for a line of this person's, now being kept: all he did to the days that are out that no line has told */
-export function elogDidNow(pid: string | null): Record<string, DayDid> | null {
+/** for a line of this person's, now being kept: all he did to the days that are out that no line has told. `ran`: for a line, with no name, of a posting
+ *  out that ran by itself, about this input: where its line went, told once */
+export function elogDidNow(pid: string | null, ran?: string): Record<string, DayDid> | null {
   const env = activeEnvelope()
+  if (env && ran && MOVED && MOVED.pid === null && MOVED.step === elogStepNow()) {
+    const k = 'm|' + ran, out: Record<string, DayDid> = {}
+    for (const [iso, at] of MOVED.days) if (at[k]) { out[iso] = { at: { [k]: at[k]! } }; delete at[k] }
+    return Object.keys(out).length ? out : null
+  }
   if (!env || pid == null || env.origin === 'restore') return null
   if (env.type !== 'elog.line') takeIn(env)
   const out: Record<string, DayDid> = {}, its = new Set(env.changes.map(c => String(c.id)))
@@ -1467,6 +1477,13 @@ export function elogDidNow(pid: string | null): Record<string, DayDid> | null {
 /* ---- the subscriber ---- */
 export function changeLinesFor(env: CommitEnvelope): void {
   try {
+    /* A POSTING OUT THAT RUNS BY ITSELF ON ITS DATE keeps what it did to each input, as a person's command does, with no name (D2808), each line saying whose
+       posting it was (state/deletiondid.ts): "To go out" reads it there */
+    if (ranByItself(env)) {
+      const did = deletionDid(env), liveOf = liveInputs()
+      for (const c of env.changes) { const whose = c.collection === 'inputs' ? did.get(String(c.id)) : undefined; if (whose) unsigned(() => inputLines(c, false, liveOf), whose) }
+      return
+    }
     if (env.origin !== 'user') return
     keepLineUnit(env)
     const war = !!(env.scope && (env.scope as any).module === 'lw')
