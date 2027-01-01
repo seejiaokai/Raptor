@@ -66,7 +66,7 @@ import { schedulersAsSaved } from './acctlines'
 import { WARNOFF, DPREV, prunePreviews } from './view'
 import { canEditSched } from './auth'
 import { deriveActor, isCommitting, isEnlisted, activeEnvelope } from '../command'
-import { rederive, daysNamed, baseGroundDay } from './holderbase'
+import { rederive, daysNamed, baseGroundDay, remarkDay } from './holderbase'
 import { commitAs } from '../command/commit'
 import { systemActor } from '../command/actor'
 
@@ -942,12 +942,12 @@ export function commitUnpublish(di: number): CommitResult {
       const actor = deriveActor()
       const id = unpublishDay(di, { by: actor.personId ?? actor.id, disclosed })
       if (!id) throw new CmdRefused(`unpublish: day ${di} has no retractable latest version`)
-      /* the marks re-opened from the retracted AL are re-checked against the version that is
-         current NOW (AM20 — a mark means "differs from what was issued"): a change already
-         put back to that version's value must not come back as a dotted mark while the head,
-         the sign line and the panel say otherwise ([HUMAN-RETEST] walk S1, Fable 5-3, 24 Sep
-         26). The same reconcile every edit runs, inside this one command, so it undoes with it. */
-      reconcileIssuedMarks([+di])
+      /* a mark means "differs from what was issued" (AM20), and the version that is current has just changed: the day's
+         marks are made again against the one under it, inside this one command, so they undo with it. Taking stale ones
+         off alone ([HUMAN-RETEST] walk S1, 24 Sep 26) left a meeting the withdrawn amendment had taken off, and back since
+         at a new time, with no mark on the time and one on its unchanged name, and lost the earlier amendment's own marks
+         ([UNPUBLISH-MARKS], 1 Jan 27). The Original withdrawn leaves a draft: nothing to compare with, nothing done. */
+      remarkDay(+di)
       txn.boundary({ kind: 'unpublish', ids: [id], crossable: !disclosed })
       applyEnd()
       cmdDeferEffect(() => { prunePreviews(); HOOKS.reflow(); HOOKS.histPush() })
