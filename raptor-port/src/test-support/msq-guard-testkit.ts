@@ -376,7 +376,6 @@ export const TRK_OPENERS: Record<string, () => Promise<void>> = {
   bubble: () => trkDo(() => C.showEventBubble(ev0(), $('#board'))),
   infoId: async () => { await trkDo(() => C.openPop(ev0(), { clientX: 5, clientY: 5 })); await press($('#popEditInfo'), 'the marking window\'s ✎ Edit details') },
   editId: () => trkDo(() => C.openEdit(ev0())),
-  sylModalOpen: () => trkDo(() => C.openModal()),
   ordMode: () => trkDo(() => C.openOrdCrew()),
   copyOpen: () => trkDo(() => { void C.openCopy() }),
   flexWinOpen: () => press($('#flexBtn'), 'the flex settings gear'),

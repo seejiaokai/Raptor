@@ -106,3 +106,16 @@ describe('W3-F4 — a Tracker save the gate refuses', () => {
     expect(gradeOf(flight())).toBe(0)
   })
 })
+
+describe('what is open on a student, and a Remove the gate refuses (1 Jan 27, core.js settleOpen)', () => {
+  it('a refused Remove leaves him on the list and all that is open on him open; the same Remove let through shuts it', async () => {
+    const s = C.active, open = () => [C.failLog, C.lullPick && C.lullPick.student, C.lullCopy && C.lullCopy.from, C.pop && C.pop.id], ev = flight()
+    C.openPop(ev, { clientX: 5, clientY: 5 }); C.openFailLog(s); C.openLullPicker(s); C.openLullCopy(s); expect(open(), 'the premise').toEqual([s, s, s, ev])
+    setTrkUnitProbe(() => 'u149')
+    const p = C.removeStudent(s); expect(await said()).toMatch(/^Remove /); expect(await said()).toBe(NOT_SAVED); await p
+    expect(C.roster.some((x: any) => x.id === s)).toBe(true); expect(open(), 'refused').toEqual([s, s, s, ev])
+    setTrkUnitProbe(null)
+    const q = C.removeStudent(s); expect(await said()).toMatch(/^Remove /); await q; await tick()
+    expect(C.roster.some((x: any) => x.id === s)).toBe(false); expect(open(), 'gone').toEqual([null, null, null, null])
+  })
+})

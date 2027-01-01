@@ -7,6 +7,7 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { spawnSync } from 'node:child_process'
 import { stopIfNotRun } from '../pc-door.mjs'
+process.env.PC_BREAK_RUN = '1'   // a slow test file of this list is not sent away while the line is broken (D4851)
 
 const BREAKS = [
   ['tracker.css: the sim token back to the old yellow', 'src/tracker/tracker.css', '--sim:#E5A83B;', '--sim:#ffe000;'],

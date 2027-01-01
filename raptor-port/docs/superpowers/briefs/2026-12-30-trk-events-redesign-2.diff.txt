@@ -1,0 +1,1312 @@
+diff --git a/raptor-port/docs/data-schema.md b/raptor-port/docs/data-schema.md
+index 0d541d95..0a44c0ef 100644
+--- a/raptor-port/docs/data-schema.md
++++ b/raptor-port/docs/data-schema.md
+@@ -1048,7 +1048,8 @@ him his place on 142's.
+ charts   = { order: string[],
+              syllabi:  { name: event[] },        // event = { id, type, seq, prereqs: string[], phase, _b, label?, num? }
+              // prereqs may be left out or null in a file (none); what an event must hold: ui-contracts.md, "What a readable chart is"
+-             layouts:  { name: object },
++             layouts:  { name: object },         // { [code]: {x,y}, __lines, __edgeMeta, __merges, __unmerges, __font, __derived }
++             // a code that itself begins with two underscores is filed with a ~ before it ("~__lines"), here and in __font
+              eventInfoBySyl: { sylId: { eventId: { name?, fmt?, hrs?, crew?, pre? } } },  // D126: each chart's OWN edits
+              deleted: sylId[] }   // D127: a backup of EVERY chart names the built-ins deleted when written
+              // a file written before D126 carries `eventInfo: { eventId: fields }` (one table)
+diff --git a/raptor-port/docs/file-map.md b/raptor-port/docs/file-map.md
+index 7c71e2eb..5266e524 100644
+--- a/raptor-port/docs/file-map.md
++++ b/raptor-port/docs/file-map.md
+@@ -3640,4 +3640,4 @@ Chat 646, 29 Dec 26 (a deleted man on a Tracker chart with no events yet leaves
+ 
+ Chat 646, 29 Dec 26 (both small Tracker fixes: the readers' finds cured, the plan, the walk). **New:** `docs/superpowers/plans/2026-12-29-trk-small-plan.md`, `docs/handpass/2026-12-29-trk-small.md` (the evidence), `scripts/handpass/trk-1102-route.mjs` (the host's route: the base world, Export with one tick, a delete, the empty chart), `docs/mock/2026-12-28-tracker-export/index.html` (the drawing he answered, D4670). **Changed:** `scripts/find-your-way/routes.mjs` (the route `tracker-backup`).
+ 
+-Chat 668, 30 Dec 26 (one rule for a readable Tracker chart, asked by Edit events, Import and the opening of a stored chart — [TRK-EVENTS-LIST-UNCHECKED]). **New:** `src/tracker/trk-chart-sound.test.ts` (the rule alone, with random lists), `src/tracker/trk-events-list.test.ts` (the three doors on the real engine), `src/tracker/trk-events-list-app.test.tsx` (the windows, and the way back into a chart stored broken), `src/test-support/trk-chart-random.ts` (their random lists), `docs/superpowers/plans/2026-12-30-tracker-edit-events-refusals-plan.md`, `docs/superpowers/briefs/2026-12-30-trk-events-redesign.diff.txt` (Fable's tried code). **Changed:** `src/tracker/app/fileFormat.js` (`eventFault`, `chartFault`, `openable`, `respeltNumbers`, `checkCharts`), `src/tracker/app/core.js` (`saveSylText`, `sylSource`, `escapeId`).
++Chat 668, 30 Dec 26 (one rule for a readable Tracker chart, asked by Edit events, Import and the opening of a stored chart — [TRK-EVENTS-LIST-UNCHECKED]). **New:** `src/tracker/trk-chart-sound.test.ts` (the rule alone, with random lists), `src/tracker/trk-events-list.test.ts` (the three doors on the real engine), `src/tracker/trk-events-list-app.test.tsx` (the windows, and the way back into a chart stored broken), `src/test-support/trk-chart-random.ts` (their random lists), `docs/superpowers/plans/2026-12-30-tracker-edit-events-refusals-plan.md`, `docs/superpowers/briefs/2026-12-30-trk-events-redesign.diff.txt` (Fable's tried code). **Changed:** `src/tracker/app/fileFormat.js` (`eventFault`, `chartFault`, `openable`, `respeltNumbers`, `checkCharts`), `src/tracker/app/core.js` (`saveSylText`, `sylSource`, `escapeId`). **Redesigned the same day (any code a good code):** new `src/tracker/components/ChartNet.jsx`, `src/tracker/trk-any-name.test.ts`, `src/tracker/trk-chart-net.test.tsx`; changed `fileFormat.js` (`fileable`, `keepUnshown`, `placeKey`, `placeOf`, `openLayout`), `core.js` (`ekey`/`ends`, `mkey`/`halves`, `indexEvents`, `takeLayout`, `chartDrawing`, `undrawnAt`, `renderBoard`, `linksTyped`), `eventOrder.js`, `App.jsx`, `src/test-support/trk-chart-random.ts`.
+diff --git a/raptor-port/docs/ui-contracts.md b/raptor-port/docs/ui-contracts.md
+index eca0e4d1..d1af8ec5 100644
+--- a/raptor-port/docs/ui-contracts.md
++++ b/raptor-port/docs/ui-contracts.md
+@@ -11862,13 +11862,19 @@ screen:
+     re-added until the save (+ Add and 📋 Edit events alike).
+     **What a readable chart is, said once** (`fileFormat.js` `eventFault`, `chartFault`, `openable`;
+     [TRK-EVENTS-LIST-UNCHECKED], 30 Dec 26): each event a record with a code (text, once, never a word every browser
+-    table carries, as `constructor`); `prereqs` a list of codes, left out meaning none; a label text; type, number
++    table carries, as `constructor`, nor a character a page or a stored key cannot hold; **any other text is a good code**,
++    `__lines`, `A,B` and `A▸B` among them, and the app keeps it apart from its own words: `placeKey` for a layout's
++    settings, `ekey`/`ends` and `mkey`/`halves` for the arrows' keys, `linksTyped` for the links box); `prereqs` a list of codes, left out meaning none; a label text; type, number
+     and order plain values; nothing waiting for itself. **Edit events** refuses a list that is not one before anything
+     changes, in its one line "Event 1 needs id and type" (the place counted from 0), the window and its text staying; a bare
+-    number the browser would respell (`1.10`) is refused as a code. **Import** refuses only what cannot be filed and
++    number the browser would respell (`1.10`) is refused as a code or a label; and a list no rule faults is drawn once out of
++    sight first (`undrawnAt`), so one the chart cannot draw is refused the same way. **Import** refuses only what cannot be filed and
+     stores the rest as it came, one code twice included ([TRK-IMPORT-CODE-TWICE], his to decide). **A stored chart always
+-    opens**, put right in the copy in hand, so it can be mended in Edit events. Pinned by `trk-chart-sound.test.ts`,
+-    `trk-events-list.test.ts` and `trk-events-list-app.test.tsx`. An IMPORT never
++    opens**, put right in the copy in hand (its layout too, `openLayout`), so it can be mended in Edit events; what the app
++    cannot show stays in an export and through a save (`fileable`, `keepUnshown`). One that still cannot be drawn is an
++    empty sheet, and a panel that fails draws nothing (`ChartNet`): the page never goes. Pinned by
++    `trk-chart-sound.test.ts`, `trk-events-list.test.ts`, `trk-events-list-app.test.tsx`, `trk-any-name.test.ts` and
++    `trk-chart-net.test.tsx`. An IMPORT never
+     deletes a mark: a ball the imported chart lacks keeps its marks out of sight
+     (D132). ↶ ↷ keep the chart's view. A lull period's × asks first;
+     Copy to… has a Select all row.
+diff --git a/raptor-port/src/test-support/trk-chart-random.ts b/raptor-port/src/test-support/trk-chart-random.ts
+index 3fc7d685..c20a1a3d 100644
+--- a/raptor-port/src/test-support/trk-chart-random.ts
++++ b/raptor-port/src/test-support/trk-chart-random.ts
+@@ -5,6 +5,20 @@ import { rng } from './undo-rng'
+ export const ODD_CODES = ['A', 'B', 'C', 'D', 'E', '101', 'ST-01', 'A B', 'A\rB', 'A\nB', '', 'constructor', 'toString', '__proto__', 'valueOf', 'hasOwnProperty']
+ export const ODD_VALUES: any[] = [null, undefined, true, false, 0, 7, 1.5, '', 'word', [], ['A'], [7], [null], {}, { a: 1 }, { toString: null }, { toString: null, valueOf: null }]
+ const plain = (e: any) => !!e && typeof e === 'object' && !Array.isArray(e)
++/* THE WORST CODES THERE ARE (tracker/trk-any-name.test.ts): the words the app itself writes beside the codes, the 12 every
++   browser table carries, the marks the app joins codes with, and whatever a page, a key or a search could misread */
++export const APP_WORDS = ['__lines', '__edgeMeta', '__merges', '__unmerges', '__font', '__derived', '__all']
++export const BROWSER_WORDS = Object.getOwnPropertyNames(Object.prototype)
++const MARKS = ['▸', '|', ',', ', ', ' → ', '\u0001', '\u0001a', '\u0000L', ':', '~', '-', '/', '#', '.ball', '[data-id="x"]']
++const TEXTS = ['A', 'B', 'ST', 'ST-01', '1', '007', '1.10', '-0', '1e3', ' ', '  A', 'A ', '\t', '\n', '\r', '\r\n', '\u00a0', '\u2028', '"', "'", '`', '\\', '&amp;', '&#13;', '</text>', '<b>', '${x}', '%', '%E0', '\ud800', '\u202eAB', '😀', 'é', 'null', 'undefined', 'NaN', 'true', '[object Object]', 'x', 'y', 'id', 'length', 'v3:master:lay:sb2026']
++export function nastyCode(r: ReturnType<typeof rng>): string {
++  const word = () => r.of([APP_WORDS, APP_WORDS, BROWSER_WORDS, MARKS, TEXTS, TEXTS, TEXTS][r.n(7)]!)
++  const how = r.n(12)
++  if (how === 0) return word().repeat(400)
++  if (how < 5) return word() || 'A'
++  if (how < 8) return word() + '-' + r.n(4)
++  return Array.from({ length: 2 + r.n(3) }, word).join('')
++}
+ export function randomList(r: ReturnType<typeof rng>, breakIt: boolean): any[] {
+   const n = 1 + r.n(6), codes = ['A', 'B', 'C', 'D', 'E', '101', 'ST-01'].slice(0, n), list: any[] = []
+   codes.forEach((id, i) => {
+diff --git a/raptor-port/src/tracker/App.jsx b/raptor-port/src/tracker/App.jsx
+index 28708265..ab7b4371 100644
+--- a/raptor-port/src/tracker/App.jsx
++++ b/raptor-port/src/tracker/App.jsx
+@@ -6,6 +6,7 @@ import ArrangeTools from './components/ArrangeTools.jsx';
+ import SidePanel from './components/SidePanel.jsx';
+ import Pop from './components/Pop.jsx';
+ import ShowAllPanel from './components/ShowAllPanel.jsx';
++import ChartNet from './components/ChartNet.jsx';
+ import { EditModal, InfoModal, SylModal, OrdModal, CopyModal, DlgModal } from './components/Modals.jsx';
+ import { SideZoomCtl, FlowZoomCtl } from './components/ZoomControls.jsx';
+ import { useTrkWindow } from './components/useTrkWindow.js';
+@@ -269,16 +270,18 @@ export default function App({ active = true, locked = false }) {
+         </div>
+         <Resizer />
+         <div className="sidecol">
+-          <SidePanel zoom={sideZoom} />
++          <ChartNet at={core.getVersion()}><SidePanel zoom={sideZoom} /></ChartNet>
+           <SideZoomCtl zoom={sideZoom} setZoom={setSideZoom} />
+         </div>
+       </div>
+-      <Pop />
+-      <ShowAllPanel />
+-      <InfoModal />
++      <ChartNet at={core.getVersion()}>
++        <Pop />
++        <ShowAllPanel />
++        <InfoModal />
++      </ChartNet>
+       <OrdModal />
+       <CopyModal />
+-      <EditModal />
++      <ChartNet at={core.getVersion()}><EditModal /></ChartNet>
+       <SylModal />
+       <DlgModal />
+     </div>
+diff --git a/raptor-port/src/tracker/app/core.js b/raptor-port/src/tracker/app/core.js
+index 7053d441..fd0f2b6c 100644
+--- a/raptor-port/src/tracker/app/core.js
++++ b/raptor-port/src/tracker/app/core.js
+@@ -15,7 +15,7 @@ import { storage, flushNow, loadLatest, saveHealth, onSaveHealth, storageKept, m
+ import * as FMT from './fileFormat.js';
+ import * as FS from './fileStore.js';
+ import { normalizeImport as normalizeFile, STUDENT_GUARD_MSG, STUDENT_CHART_MSG, sameDef, remapStudentsSyl } from './fileTransfer.js';
+-import { findEvents } from './eventOrder.js';
++import { findEvents, groupByCategory } from './eventOrder.js';
+ import { onTrackerSessionEnd, onBeforeTrackerLogout, onBeforeTrackerSwitch, trackerIsAdmin, onTrackerWindows, onTrackerAsking, onTrackerCloseShown, onTrackerCloseOpen, onTrackerStay, onTrackerEndArrange, onTrackerFormCount, onTrackerFormWindow, trackerDiscardAsk, trackerCardStanding } from '../role.js';
+ /* Raptor's one edge feel (D899) */
+ import { edgePan } from '../../ui/edgescroll';
+@@ -469,7 +469,7 @@ function emptyForMove() {
+   for (const k of Object.keys(mem)) { delete mem[k]; bumpMemGen(k); }
+   TRK_SIG++;
+   COURSES = []; course = null; active = null; DELCOURSES = [];
+-  SYL = []; byid = {}; roster = []; marks = {}; dates = {}; plan = {}; lulls = {}; lastEdit = {}; pace = {};
++  SYL = []; indexEvents(); roster = []; marks = {}; dates = {}; plan = {}; lulls = {}; lastEdit = {}; pace = {};
+   eventInfo = {}; customDefs = {}; SYLS = []; SYL_ORDER = DEFAULT_SYL_ID_ORDER.slice(); SYL_HIDDEN = []; SYL_TOMB = {};
+   FLEX = { on: true, from: FLEX_DEFAULT_FROM.slice() };
+   layout = {}; AUTO = {}; BORROW = null; edgeMeta = {}; merges = new Set(); unmerges = new Set();
+@@ -925,7 +925,7 @@ export const trkStore = {
+        Astra #3) */
+     trkReloadGlobalsFromMem();
+     DELCOURSES = sParse(memGet(kDelCourses), [], 'array').filter(c => isCourseEntry(c) && !COURSES.some(x => isCourseEntry(x) && x.id === c.id));
+-    SYL = snap.syl; byid = {}; SYL.forEach(e => byid[e.id] = e);
++    SYL = snap.syl; indexEvents();
+     TRK_SIG++;
+     trkReloadCurrentFromMem(false);
+     renderBoard(); renderSide(); notify();
+@@ -997,12 +997,12 @@ function trkReloadCurrentFromMem(rebuildSyl) {
+     let __src = sylSource(plan.sylId);
+     if (!__src) { plan.sylId = firstSylId(); __src = sylSource(plan.sylId) || DEFAULT_SYLLABUS; }
+     SYL = __src ? structuredClone(__src) : [];
+-    byid = {}; SYL.forEach(e => byid[e.id] = e);
++    indexEvents();
+   }
+   roster = sParse(memGet(kRosterFor(c, plan.sylId)), [], 'array').filter(isEntry);
+   const onRoster = id => !!id && roster.some(r => r.id === id);
+   if (!onRoster(active)) active = roster[0] ? roster[0].id : null;
+-  layout = sParse(memGet(kLayout()), {}, 'object'); loadLineDefaults(); loadEdgeMeta();
++  takeLayout(memGet(kLayout()));
+   trkLoadStudentsFromMem();
+ }
+ function trkLoadStudentsFromMem() {
+@@ -1082,7 +1082,7 @@ function trkWriteRecords(entries) {
+       else if ((e.collection === 'trk.marks' || e.collection === 'trk.dates') && p[1] === c && p[2] === syl) studentsTouched = true;
+       else if ((e.collection === 'trk.pace' || e.collection === 'trk.lulls') && p[1] === c) studentsTouched = true;
+       else if (e.collection === 'trk.plan' && p[1] === c) { plan = sParse(memGet(e.id), null, 'object') || plan; plan.sylId = syl; }
+-      else if (e.collection === 'trk.layout' && p[p.length - 1] === syl) { layout = sParse(memGet(e.id), {}, 'object'); loadLineDefaults(); loadEdgeMeta(); }
++      else if (e.collection === 'trk.layout' && p[p.length - 1] === syl) takeLayout(memGet(e.id));
+     }
+     if (rosterTouched) {
+       roster = sParse(memGet(kRosterFor(c, syl)), [], 'array').filter(isEntry);
+@@ -1096,7 +1096,7 @@ function trkWriteRecords(entries) {
+     if (afterDef !== beforeDef) {
+       const __src = sylSource(curSylId());
+       SYL = __src ? structuredClone(__src) : [];
+-      byid = {}; SYL.forEach(e => byid[e.id] = e);
++      indexEvents();
+     }
+   }
+   TRK_SIG++;
+@@ -1262,7 +1262,10 @@ export function curCourseName() { return courseName(course); }
+    change, and `pid` is the Raptor PEOPLE id the student was picked off the
+    squadron roster with (absent for a typed name). Every map below keys by that
+    ID, never by the name, and `active` is an id. app/ids.js is the converter. */
+-export let SYL = [], byid = {}, roster = [], marks = {}, dates = {}, plan = {};
++export let SYL = [], byid = Object.create(null), roster = [], marks = {}, dates = {}, plan = {};
++/* the chart's events by code, made again whenever the list changes: a table with no words of its own, so a name typed in a
++   box, or one a file's drawn line hangs on, finds an event of this chart or nothing */
++function indexEvents() { byid = Object.create(null); SYL.forEach(e => byid[e.id] = e); }
+ export let lulls = {};   /* {studentId: [{start,end}]} for the current course */
+ export let lastEdit = {};   /* {studentId: {syl, event}} for the current course */
+ export let pace = {};   /* {studentId: {epw, target, target2}} for the current course */
+@@ -1329,8 +1332,18 @@ export let arrangeMode = false, layout = {}, drag = null, AUTO = {}, BORROW = nu
+ let arrangeFlips = 0;
+ /* ---- per-edge routing metadata layered on top of the prereq graph ---- */
+ let edgeMeta = {}, merges = new Set(), unmerges = new Set(), selEdge = null, mergeFirst = null, selBalls = new Set(), redoStack = [], alignGuides = [];
+-function ekey(p, c) { return p + '▸' + c; }
+-function mkey(a, b) { return [a, b].sort().join('|'); }
++/* TWO CODES IN ONE KEY ([TRK-EVENTS-LIST-UNCHECKED]). An arrow is filed under its two codes joined by ▸ and a crossing under
++   its two routes joined by |, and both are taken apart again (the links a drawn line makes, a delete). A code is free
++   text and may hold either mark, and then it came apart in the wrong place and the line linked the wrong events. So a
++   mark INSIDE a part is written as U+0001 and a letter: ekey and mkey join, ends and halves take apart, nothing else
++   does either. A part holding none of them is written as it always was, so every stored layout reads as before. */
++const SOH = '\u0001', VEILED = new RegExp(SOH + '([^])', 'g');
++const veil = (s, mark, as) => (s.includes(mark) || s.includes(SOH) ? s.split(SOH).join(SOH + SOH).split(mark).join(SOH + as) : s);
++const unveil = s => (s.includes(SOH) ? s.replace(VEILED, (_, c) => (c === 'a' ? '▸' : c === 'b' ? '|' : c)) : s);
++function ekey(p, c) { return veil(p, '▸', 'a') + '▸' + veil(c, '▸', 'a'); }
++function ends(k) { return k.split('▸').map(unveil); }
++function mkey(a, b) { const [x, y] = [a, b].sort(); return veil(x, '|', 'b') + '|' + veil(y, '|', 'b'); }
++function halves(mk) { return mk.split('|').map(unveil); }
+ /* --- crossing hops: see original comments --- */
+ const LK = '\u0000L';
+ function lkey(id) { return LK + id; }
+@@ -1359,7 +1372,7 @@ function loadEdgeMeta() {
+   unmerges = new Set(un || []);
+ }
+ function saveEdgeMeta() { layout.__edgeMeta = edgeMeta; layout.__merges = [...merges]; layout.__unmerges = [...unmerges]; }
+-function ballFontFor(id) { const f = layout.__font || {}; return f[id] || f.__all || 8.5; }
++function ballFontFor(id) { const f = layout.__font || {}; return f[FMT.placeKey(id)] || f.__all || 8.5; }
+ export function rowOf(id) { return Math.round((nodePos(id).y || 0) / 92); }
+ 
+ /* ---------- hint bar (arrhint) ---------- */
+@@ -1416,9 +1429,9 @@ const kLayout = () => SYL_NS + ':lay:' + curSylId();
+    these paths; loadLayout no longer adopts them (the reset owns the fold). */
+ const kLayoutOwnFor = (c, name) => 'v3:lay:' + c + ':' + name;
+ const kLayoutOldMasterFor = name => 'v3:lay:SYLLABUS EDIT:' + name;
+-async function loadLayout() {
+-  layout = sParse(await sGet(kLayout()), {}, 'object'); loadLineDefaults(); loadEdgeMeta();
+-}
++async function loadLayout() { takeLayout(await sGet(kLayout())); }
++/* a stored layout put in hand, as the drawing may read it (fileFormat.js openLayout) */
++function takeLayout(r) { layout = FMT.openLayout(sParse(r, {}, 'object')); loadLineDefaults(); loadEdgeMeta(); }
+ /* Adopt shipped default __lines / __derived only when the key is ABSENT. */
+ function loadLineDefaults() {
+   const dl = defaultLayoutOf(curSylId());
+@@ -1461,7 +1474,7 @@ function layoutNodeCount(lay) {
+ /* Pick the built-in default layout that shares the most event IDs with a chart's
+    events (the one on screen by default). */
+ function bestDefaultLayout(evs) {
+-  const ids = new Set((evs || SYL).map(e => e.id)); let best = null, bestN = 0;
++  const ids = new Set((evs || SYL).map(e => FMT.placeKey(e.id))); let best = null, bestN = 0;
+   for (const k in DEFAULT_LAYOUTS) { const dl = DEFAULT_LAYOUTS[k]; if (!dl) continue; let n = 0; for (const id in dl) if (ids.has(id)) n++; if (n > bestN) { bestN = n; best = dl; } }
+   return best;
+ }
+@@ -1486,11 +1499,14 @@ export async function layoutSnapshotFor(sylId, events) {
+   const live = (sylId === curSylId() && layout) ? layout : null;
+   const evs = JSON.parse(JSON.stringify(events || []));      /* computeFlow scribbles on what it is given */
+   const map = own || bestDefaultLayout(evs);
+-  const auto = computeFlow(evs).pos;
++  /* a chart too much for the drawing (renderBoard's last net) has no automatic places either, and this is asked at its
++     opening, at Export and at ⧉ Duplicate: thrown on, the Tracker never opened. Its events that have no place of their own
++     are then left out, so the ones he puts right are laid out afresh, not stacked in one corner. */
++  let auto = null; try { auto = computeFlow(evs).pos; } catch (e) { console.error('Tracker: this chart could not be laid out', e); }
+   evs.forEach(e => {
+-    const p = (live && live[e.id]) || (saved && saved[e.id]) || (map && map[e.id])
+-      || auto[e.id] || { x: 60, y: 60 };
+-    out[e.id] = { x: p.x, y: p.y };
++    const p = FMT.placeOf(live, e.id) || FMT.placeOf(saved, e.id) || FMT.placeOf(map, e.id)
++      || (auto && (auto[e.id] || { x: 60, y: 60 }));
++    if (p) out[FMT.placeKey(e.id)] = { x: p.x, y: p.y };
+   });
+   for (const k of ['__edgeMeta', '__merges', '__unmerges', '__font', '__lines', '__derived']) {
+     const v = (live && live[k]) || (saved && saved[k]) || (own && own[k]);
+@@ -1539,7 +1555,14 @@ export function builtinOf(id) { return (isBuiltinSylId(id) && sylEntry(id)) ? id
+    Export, the "deleted and not saved yet" guards, ✓ Save changes — so here the stored list is made one the app can
+    draw (fileFormat.js openable). It never refuses: a chart that would not draw left no way to reach Edit events and
+    mend it. A sound chart comes back as the very list stored; the store itself is not written. */
+-function sylSource(id) { if (customDefs && has(customDefs, id) && sylEntry(id)) return FMT.openable(customDefs[id]); const b = baseOf(id); return b ? SYLLABI[b] : null; }
++function sylSource(id) { if (sylHasOwnDef(id) && sylEntry(id)) return FMT.openable(customDefs[id]); const b = baseOf(id); return b ? SYLLABI[b] : null; }
++/* …and the same chart for a file: what it was stored with, one the app cannot show too (fileFormat.js fileable) */
++function sylBackup(id) { return sylHasOwnDef(id) && sylEntry(id) ? FMT.fileable(customDefs[id]) : sylSource(id); }
++/* the chart on screen as ✓ Save changes and ⧉ Duplicate store it */
++function defToSave(id) {
++  // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- this copy becomes the saved chart: the ball editor clears a name or number by setting it undefined, and JSON drops those keys as the stored chart does
++  return FMT.keepUnshown(JSON.parse(JSON.stringify(SYL)), sylHasOwnDef(id) ? customDefs[id] : null);
++}
+ export function allSylIds() { return SYLS.map(e => e.id).filter(id => !isHidden(id)); }
+ export function orderedSylIds() {
+   const all = allSylIds(), allSet = new Set(all);
+@@ -2485,7 +2508,7 @@ async function loadCourseNow(c, restoreLastSyllabus) {
+      loadCourse half-way and left the app looking broken. An empty board is the
+      correct state here: the user has simply not opened their file yet. */
+   SYL = __src ? structuredClone(__src) : [];
+-  byid = {}; SYL.forEach(e => byid[e.id] = e);
++  indexEvents();
+   await migrateRosters(c);
+   await migrateIds(c);
+   /* ONE RETRY ON THIS SAME LOAD (legacy enrolment-id migration; a no-op once
+@@ -2532,7 +2555,7 @@ async function loadCourseNow(c, restoreLastSyllabus) {
+   if (SYL.length && !defaultLayoutOf(plan.sylId)) {
+     const bd = bestDefaultLayout();
+     if (bd && layoutNodeCount(layout) < SYL.length) {
+-      layout = await snapshotLayout(plan.sylId);
++      layout = FMT.openLayout(await snapshotLayout(plan.sylId));   /* (it takes a setting this chart has none of from the store as it stands) */
+       await saveLayout();
+     }
+   }
+@@ -2764,9 +2787,7 @@ export function availableNow(s) { return SYL.filter(e => isAvail(s, e)).sort((a,
+ function trunc(s, n) { s = (s == null ? '' : '' + s); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
+ function detScale() { return { sx: 1, sy: 1 }; }
+ function nodePos(id) {
+-  let b;
+-  if (layout[id]) b = layout[id];
+-  else { const dl = defaultLayoutOf(curSylId()) || BORROW; b = (dl && dl[id]) ? dl[id] : (AUTO[id] || { x: 60, y: 60 }); }
++  const b = FMT.placeOf(layout, id) || FMT.placeOf(defaultLayoutOf(curSylId()) || BORROW, id) || AUTO[id] || { x: 60, y: 60 };
+   const sc = detScale();
+   return (sc.sx === 1 && sc.sy === 1) ? b : { x: b.x * sc.sx, y: b.y * sc.sy };
+ }
+@@ -3212,7 +3233,7 @@ function refreshLine(id) {
+   const P = linePts(L); if (P.length < 2) return;
+   let d;
+   const kk = lkey(id);
+-  if ([...unmerges].some(mk => (mk + '').split('|').indexOf(kk) >= 0)) {
++  if ([...unmerges].some(mk => halves(mk).includes(kk))) {
+     const routes = allRoutes(), vs = vertSegs(routes), me = routes.filter(r => r.k === kk)[0];
+     d = me ? edgePath(me, vs) : P.map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' ');
+   } else d = P.map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' ');
+@@ -3311,13 +3332,13 @@ function deriveLineLinks() {
+   for (let i = der.length - 1; i >= 0; i--) {
+     const k = der[i];
+     if (want.has(k)) continue;
+-    const p = k.split('▸')[0], c = k.split('▸')[1];
++    const [p, c] = ends(k);
+     if (byid[c]) byid[c].prereqs = (byid[c].prereqs || []).filter(x => x !== p);
+     der.splice(i, 1);
+   }
+   /* then add what it implies now; hand-entered prerequisites are never claimed */
+   want.forEach(k => {
+-    const p = k.split('▸')[0], c = k.split('▸')[1];
++    const [p, c] = ends(k);
+     byid[c].prereqs = byid[c].prereqs || [];
+     if (byid[c].prereqs.indexOf(p) >= 0) return;
+     if (wouldCycle(p, c)) return;
+@@ -3549,7 +3570,7 @@ function pushMarkUndo(s, what, field) {
+    records a step puts back are written to `mem` SYNCHRONOUSLY inside it (each save helper's write happens at the call —
+    nothing is awaited between them, so nothing escapes the command), and the command saves them (the rows subscriber);
+    what is only on screen — the redraw, the picker — follows it. The helpers below are the DATA half of each kind. */
+-function applyHistData(u) { SYL = JSON.parse(u.syl); byid = {}; SYL.forEach(e => byid[e.id] = e); layout = JSON.parse(u.lay); loadEdgeMeta(); selEdge = null; markDirty(); saveLayout(); }
++function applyHistData(u) { SYL = JSON.parse(u.syl); indexEvents(); layout = JSON.parse(u.lay); loadEdgeMeta(); selEdge = null; markDirty(); saveLayout(); }
+ /* put one student's snapshot back — marks, dates, pace and lull periods — and save
+    what it holds (a snapshot taken before D372 carries no pace or lulls: those stay) */
+ function restoreSnap(u) {
+@@ -3716,9 +3737,10 @@ export function fitView() {
+   const cw = board.clientWidth - 24, ch = board.clientHeight - 24;
+   view.k = Math.min(cw / b.W, ch / b.H, 1.4); view.x = (cw - b.W * view.k) / 2; view.y = 8; applyView();
+ }
+-export function renderBoard() {
+-  const board = document.getElementById('board');
+-  if (!board) return;
++/* THE CHART'S DRAWING, WORKED OUT WHOLE AND PUT NOWHERE: its size and its three layers. Apart from the page, so that Edit
++   events can know a list draws before it changes anything (undrawnAt) and a chart that will not draw cannot take the
++   page with it (renderBoard). */
++function chartDrawing() {
+   BORROW = null;
+   if (!defaultLayoutOf(curSylId())) BORROW = bestDefaultLayout();
+   const hasPlaced = layoutNodeCount(layout) > 0;
+@@ -3726,14 +3748,42 @@ export function renderBoard() {
+   const bd = bounds(); const W = Math.max(f.W, bd.W), H = (hasPlaced || defaultLayoutOf(curSylId()) || BORROW) ? bd.H : Math.max(f.H, bd.H);
+   const s = active;
+   let nodes = ''; SYL.forEach(e => { nodes += ballGroup(e, isAvail(s, e)); });
+-  let svgW = W, svgH = H;
++  return { W, H, nodes, edges: buildEdges(), over: buildOverlay() };
++}
++/* TRY BEFORE CHANGING ([TRK-EVENTS-LIST-UNCHECKED]): where a typed list stops the chart being drawn — its event's place —
++   or -1 when it draws. The rule (fileFormat.js chartFault) knows the faults somebody has thought of; this one asks the
++   chart itself, whatever the reason: the list is put in hand, all that the board, the side panel, Show All and Find work
++   out from it is worked out, and what was in hand is put back, in one step nothing else can see. A chart that cannot be
++   drawn with no events at all is not the list's fault, and is never refused for it: that would shut the only way to mend it. */
++function undrawnAt(list) {
++  const draws = l => {
++    const was = [SYL, byid, layout, AUTO, BORROW];
++    try {
++      // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- the list exactly as it would be stored is what is tried
++      SYL = JSON.parse(JSON.stringify(l)); indexEvents(); layout = structuredClone(layout);
++      chartDrawing(); ballPorts(); stats(active); availableNow(active); groupByCategory(SYL); findEvents(SYL, 'a');
++      return true;
++    } catch (_) { return false; } finally { [SYL, byid, layout, AUTO, BORROW] = was; }
++  };
++  if (draws(list) || !draws([])) return -1;
++  let good = 0, bad = list.length;   /* the first so many events draw, so many do not */
++  while (bad - good > 1) { const n = (good + bad) >> 1; if (draws(list.slice(0, n))) good = n; else bad = n; }
++  return bad - 1;
++}
++export function renderBoard() {
++  const board = document.getElementById('board');
++  if (!board) return;
++  /* THE LAST NET: a chart that cannot be drawn, for a reason nobody thought of, is an empty sheet. The bar, Edit events and
++     both Undo lists are then still there to mend it; thrown on, it took the whole app, at every opening. */
++  let d; try { d = chartDrawing(); } catch (e) { console.error('Tracker: this chart could not be drawn', e); d = { W: 480, H: 480, nodes: '', edges: '', over: '' }; }
++  let svgW = d.W, svgH = d.H;
+   if (arrangeMode) { const cv = canvasSize(board); svgW = cv.w; svgH = cv.h; }
+   else { view = { x: 0, y: 0, k: 1 }; }
+   /* a press held on a ball, a group or the box ends with the element this removes (endPressesOnRedraw) */
+   endPressesOnRedraw();
+   board.innerHTML = `<div class="flowwrap"><svg id="flowSvg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" class="${arrangeMode ? 'arrange' : ''}">
+    <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="5.5" refY="3" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 Z" fill="#5a6172"/></marker></defs>
+-   <g id="viewport"><g id="bandLayer"></g><g id="edgeLayer">${buildEdges()}</g><g id="nodeLayer">${nodes}</g><g id="overlayLayer">${buildOverlay()}</g></g></svg></div>`;
++   <g id="viewport"><g id="bandLayer"></g><g id="edgeLayer">${d.edges}</g><g id="nodeLayer">${d.nodes}</g><g id="overlayLayer">${d.over}</g></g></svg></div>`;
+   applyView();
+   wireBoard();
+   hideDetailBubble();
+@@ -4216,7 +4266,7 @@ function cancelGestures() {
+   for (const stop of live) { try { stop(); } catch (_) { /* the next one still stops */ } }
+   alignGuides = [];
+   if (!s || s.course !== course || s.sylId !== curSylId()) return true;
+-  SYL = JSON.parse(s.syl); byid = {}; SYL.forEach(e => byid[e.id] = e);
++  SYL = JSON.parse(s.syl); indexEvents();
+   layout = JSON.parse(s.lay); loadEdgeMeta();
+   undoStack = s.undo; redoStack = s.redo; sylDirty = s.dirty; lastPush = null;
+   return true;
+@@ -4253,7 +4303,7 @@ function takeBackFirstFinger() {
+   if (!same) {
+     /* the chart the way the Tracker's own undo restores one (applyHist) */
+     const sylChanged = JSON.stringify(SYL) !== f.syl;
+-    SYL = JSON.parse(f.syl); byid = {}; SYL.forEach(e => byid[e.id] = e);
++    SYL = JSON.parse(f.syl); indexEvents();
+     layout = JSON.parse(f.lay); loadEdgeMeta();
+     undoStack = f.undo; redoStack = f.redo; sylDirty = f.dirty;
+     selBalls = new Set(f.sel ? f.sel.split('\u0000') : []); selLine = f.selLine; selEdge = f.selEdge;
+@@ -4759,7 +4809,8 @@ function connectClick(id) {
+ export async function addModule(type) {
+   let id = ((await uiPrompt('Name for the new ' + type + ' event:')) || '').trim();
+   if (!id) return;
+-  if (byid[id]) { await uiAlert('An event with that name already exists.'); return; }
++  /* (…or one the app cannot carry: a word of the browser's own — fileFormat.js isCode — told as it always was) */
++  if (byid[id] || !FMT.isCode(id)) { await uiAlert('An event with that name already exists.'); return; }
+   /* A code deleted from this chart and not saved yet still has its marks filed
+      (they go at ✓ Save changes — D124). A new ball given it now would come up
+      graded with the deleted ball's marks, so it waits for the save. */
+@@ -4770,9 +4821,9 @@ export async function addModule(type) {
+   pushUndo();
+   const maxSeq = SYL.reduce((m, e) => Math.max(m, e.seq || 0), 0);
+   SYL.push({ id, type, seq: maxSeq + 1, prereqs: [], phase: 'Custom' });
+-  byid = {}; SYL.forEach(e => byid[e.id] = e);
++  indexEvents();
+   const board = document.getElementById('board');
+-  layout[id] = { x: (board.clientWidth / 2 - view.x) / view.k, y: (board.clientHeight / 2 - view.y) / view.k };
++  layout[FMT.placeKey(id)] = { x: (board.clientWidth / 2 - view.x) / view.k, y: (board.clientHeight / 2 - view.y) / view.k };
+   markDirty(); await saveLayout(); renderBoard(); renderSide();
+ }
+ let groupDrag = null, marquee = null;
+@@ -4810,7 +4861,9 @@ function startMarquee(e, svg) {
+ function startGroupDrag(ev) {
+   perfOn(); ev.preventDefault(); const g = ev.currentTarget, id = g.dataset.id; if (!selBalls.has(id)) selBalls = new Set([id]);
+   const p = svgPt(ev), start = {}; selBalls.forEach(bid => { const bp = nodePos(bid); start[bid] = { x: bp.x, y: bp.y }; });
+-  groupDrag = { px: p.x, py: p.y, start, moved: false, snap: { syl: JSON.stringify(SYL), lay: JSON.stringify(layout) }, pushed: false }; try { g.setPointerCapture(ev.pointerId); } catch (e) {}
++  /* its balls found once, by their own codes: put raw into a page search, a code holding a line break or a quote stopped the drag */
++  const els = new Map(); document.querySelectorAll('#flowSvg .ball').forEach(b => els.set(b.dataset.id, b));
++  groupDrag = { els, px: p.x, py: p.y, start, moved: false, snap: { syl: JSON.stringify(SYL), lay: JSON.stringify(layout) }, pushed: false }; try { g.setPointerCapture(ev.pointerId); } catch (e) {}
+   groupDrag.fe = followEdge(ev, moveGroup);
+   g.addEventListener('pointermove', onGroupDrag); g.addEventListener('pointerup', endGroupDrag); g.addEventListener('pointercancel', endGroupDrag);
+   /* (its own press by name, so a stop run late — by a redraw, after another press began — ends this one only) */
+@@ -4827,8 +4880,8 @@ function moveGroup(ev) {
+   if (!groupDrag.moved && !groupDrag.pushed) { pushChartStep(groupDrag.snap); groupDrag.pushed = true; }
+   groupDrag.moved = true;
+   selBalls.forEach(bid => {
+-    const st = groupDrag.start[bid]; const nx = st.x + dx, ny = st.y + dy; layout[bid] = { x: nx, y: ny };
+-    const el = document.querySelector('#flowSvg .ball[data-id="' + bid + '"]'); if (el) el.setAttribute('transform', `translate(${(nx - 29).toFixed(1)},${(ny - 29).toFixed(1)})`);
++    const st = groupDrag.start[bid]; const nx = st.x + dx, ny = st.y + dy; layout[FMT.placeKey(bid)] = { x: nx, y: ny };
++    const el = groupDrag.els.get(bid); if (el) el.setAttribute('transform', `translate(${(nx - 29).toFixed(1)},${(ny - 29).toFixed(1)})`);
+   });
+   schedDragPaint();
+ }
+@@ -4862,7 +4915,7 @@ function moveBall(ev) {
+   });
+   if (gx !== null) alignGuides.push({ v: true, p: gx }); if (gy !== null) alignGuides.push({ v: false, p: gy });
+   nx = Math.max(BALL_HALF, nx); ny = Math.max(BALL_HALF, ny);   /* never before the chart's start (onChart) */
+-  layout[drag.id] = { x: nx, y: ny }; drag.moved = true; drag.g.setAttribute('transform', `translate(${(nx - 29).toFixed(1)},${(ny - 29).toFixed(1)})`);
++  layout[FMT.placeKey(drag.id)] = { x: nx, y: ny }; drag.moved = true; drag.g.setAttribute('transform', `translate(${(nx - 29).toFixed(1)},${(ny - 29).toFixed(1)})`);
+   schedDragPaint();
+ }
+ function drawGuides() {
+@@ -4880,12 +4933,29 @@ function endDrag(ev) {
+ export let editId = null;
+ export function openEdit(id) { const ev = byid[id]; if (!ev) return; editId = id; notify(); }
+ export function closeEdit() { editId = null; notify(); }
++/* THE EVENTS THE LINKS BOX NAMES. It prints the codes joined by ", ", and a code may hold a comma or a blank of its own:
++   split at every comma, an event waiting for "A,B" was saved waiting for A and B though nobody had touched the box. Left
++   as it opened, it means the links the event has, and with more typed after them, those and the more. Typed otherwise, each stretch is read as the longest code on the chart it
++   spells; a piece that spells none stands by itself, to be told as no such event. */
++function linksTyped(text, ev) {
++  const own = ev.prereqs || [];
++  const shown = own.join(', '), kept = own.length > 0 && (text === shown || text.startsWith(shown + ','));
++  const rest = kept ? text.slice(shown.length + 1) : text, out = new Set(kept ? own : []);
++  const parts = rest.split(',');
++  let most = 1; SYL.forEach(e => { most = Math.max(most, e.id.split(',').length); });
++  for (let i = 0; i < parts.length;) {
++    let n = Math.min(most, parts.length - i), code = '';
++    for (; n > 0 && !code; n--) { const t = parts.slice(i, i + n).join(','); code = [i || kept ? t.replace(/^ /, '') : t, t.trim()].find(x => x && byid[x]) || ''; }
++    out.add(code || parts[i].trim()); i += code ? n + 1 : 1;
++  }
++  out.delete('');
++  return [...out];
++}
+ /* Values from the modal; returns an error string, or null on success. */
+ export async function saveEdit(vals) {
+   const ev = byid[editId]; if (!ev) { closeEdit(); return null; }
+   /* --- validate the prereq links before touching anything --- */
+-  const raw = vals.links;
+-  const list = [...new Set(raw.split(',').map(s => s.trim()).filter(Boolean))];
++  const list = linksTyped(vals.links, ev);
+   const bad = list.filter(p => !byid[p]);
+   if (bad.length) return 'No such event: ' + bad.join(', ');
+   if (list.includes(ev.id)) return 'An event cannot be its own prerequisite.';
+@@ -6532,12 +6602,12 @@ export async function saveSylText(text) {
+     const respelt = FMT.respeltNumbers(text);
+     const code = x => typeof x === 'number' && !respelt.has(x) ? String(x) : x;
+     /* what has only one meaning is put right first, on this parsed copy: a number for a code, prerequisites left out
+-       (none), a number for a label (its text, as for a code) */
++       (none), a number for a label (its text, kept as typed or refused, as for a code) */
+     arr.forEach((e, i) => {
+       if (!e || typeof e !== 'object' || Array.isArray(e)) return;
+       e.id = code(e.id);
+       if (Array.isArray(e.prereqs)) e.prereqs = e.prereqs.map(code);
+-      if (typeof e.label === 'number') e.label = String(e.label);
++      if (typeof e.label === 'number') e.label = code(e.label);
+       e.phase = e.phase || 'Unphased'; e.seq = (e.seq != null) ? e.seq : i; e.prereqs = e.prereqs || [];
+     });
+     /* THE GUARD RAIL (D2404): the list must be a sound chart — the one rule, fileFormat.js chartFault — before
+@@ -6547,7 +6617,9 @@ export async function saveSylText(text) {
+        line this window has always had, with the event's place in the list: a new sentence here, even one another window
+        says, is drawn and shown to him first (D1625). */
+     const bad = FMT.chartFault(arr, e => e.type ? null : 'type');
+-    if (bad) throw new Error('Event ' + bad.at + ' needs id and type');
++    /* …and then the chart itself, for what no rule names (undrawnAt) */
++    const at = bad ? bad.at : undrawnAt(arr);
++    if (at >= 0) throw new Error('Event ' + at + ' needs id and type');
+     /* the same refusal as + Add (D124): a code deleted from this chart and not
+        saved yet still has its marks filed, so putting it back through the list
+        would bring them back with it (the two code reads, Fable F-B) */
+@@ -6555,7 +6627,7 @@ export async function saveSylText(text) {
+     const goneSet = new Set(gone);
+     const back = arr.map(e => e.id).filter(x => goneSet.has(x));
+     if (back.length) throw new Error('“' + back.join(', ') + '” was deleted from this chart and that is not saved yet. Press ✓ Save changes first (its marks are removed then), or Undo to bring it back.');
+-    pushUndo(); SYL = arr; byid = {}; SYL.forEach(e => byid[e.id] = e); markDirty(); closeModal(); refreshSyl(); renderBoard(); renderSide();
++    pushUndo(); SYL = arr; indexEvents(); markDirty(); closeModal(); refreshSyl(); renderBoard(); renderSide();
+     return null;
+   } catch (err) { return err.message; }
+ }
+@@ -6599,8 +6671,7 @@ export async function persistSyl() {
+      export → import. The same rule the import follows ([HUMAN-RETEST] F7; the
+      re-walk found this second writer, 23 Sep 26). */
+   const shipped = isBuiltinSylId(id) ? SYLLABI[builtinBaseOf(id)] : null;
+-  // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- this copy becomes the saved chart: the ball editor clears a name or number by setting it undefined, and JSON drops those keys as the stored chart does
+-  const def = JSON.parse(JSON.stringify(SYL));
++  const def = defToSave(id);
+   /* the chart itself saved INSIDE the sweep's gesture: its marks and the chart they went with, one saved group */
+   const refusedBefore = TRK_REFUSED_N;
+   await sweepChart(id, new Set(gone), saved, SYL, () => {
+@@ -6769,8 +6840,7 @@ export async function dupSyl() {
+      is best-effort at the gesture boundary (the status line shows "local only" on
+      failure), so the old mid-sequence rollback is neither reachable nor needed. */
+   const id = mintSylId();
+-  // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- this copy becomes the new chart's saved record: the ball editor clears a name or number by setting it undefined, and JSON drops those keys as the stored chart does
+-  const defCopy = JSON.parse(JSON.stringify(SYL));
++  const defCopy = defToSave(srcId);
+   const layoutSnap = await snapshotLayout(srcId);
+   /* The copy reads exactly as the chart it came from, details included
+      (D126: details belong to a chart, so the copy takes this chart's). A copy is
+@@ -7064,12 +7134,12 @@ export function selectAllClick() {
+ export function currentFont() {
+   const f = layout.__font || {};
+   const id = selBalls.size ? [...selBalls][0] : null;
+-  return (id && f[id]) || f.__all || 8.5;
++  return (id && f[FMT.placeKey(id)]) || f.__all || 8.5;
+ }
+ export function setFont(v) {
+   v = parseFloat(v) || 8.5;
+   pushUndo(); layout.__font = layout.__font || {};
+-  if (selBalls.size) selBalls.forEach(id => layout.__font[id] = v); else layout.__font.__all = v;
++  if (selBalls.size) selBalls.forEach(id => layout.__font[FMT.placeKey(id)] = v); else layout.__font.__all = v;
+   markDirty(); saveLayout(); renderBoard();
+ }
+ export async function resetLayoutClick() {
+@@ -7108,21 +7178,16 @@ async function deleteEvents(ids) {
+       else if (an.t === 'edge' && (kill.has(an.p) || kill.has(an.c))) L[k] = null;
+     });
+   });
+-  if (layout.__derived) layout.__derived = layout.__derived.filter(k => { const p = k.split('▸')[0], c = k.split('▸')[1]; return !kill.has(p) && !kill.has(c); });
+-  byid = {}; SYL.forEach(e => byid[e.id] = e);
++  const live = ek => isLineKey(ek) || !ends(ek).some(x => kill.has(x));   /* free-line keys aren't event pairs */
++  if (layout.__derived) layout.__derived = layout.__derived.filter(live);
++  indexEvents();
+   kill.forEach(id => {
+-    delete layout[id];
+-    if (layout.__font) delete layout.__font[id];
++    delete layout[FMT.placeKey(id)];
++    if (layout.__font) delete layout.__font[FMT.placeKey(id)];
+   });
+-  for (const k in edgeMeta) { const parts = k.split('▸'); if (kill.has(parts[0]) || kill.has(parts[1])) delete edgeMeta[k]; }
+-  {
+-    const live = ek => {
+-      if (isLineKey(ek)) return true;   /* free-line keys aren't event pairs */
+-      const parts = ek.split('▸'); return !kill.has(parts[0]) && !kill.has(parts[1]);
+-    };
+-    merges = new Set([...merges].filter(mk => (mk + '').split('|').every(live)));
+-    unmerges = new Set([...unmerges].filter(mk => (mk + '').split('|').every(live)));
+-  }
++  for (const k in edgeMeta) if (!live(k)) delete edgeMeta[k];
++  merges = new Set([...merges].filter(mk => halves(mk).every(live)));
++  unmerges = new Set([...unmerges].filter(mk => halves(mk).every(live)));
+   selBalls = new Set();
+   markDirty(); await saveLayout(); refreshSyl(); renderBoard(); renderSide();
+   setSaveStatus(list.length + ' event' + (list.length === 1 ? '' : 's') + ' deleted — Undo restores them', 'ok');
+@@ -7252,13 +7317,13 @@ export async function collectCharts(ids, opts) {
+   const list = (ids && ids.length) ? ids : orderedSylIds();
+   const syllabi = {}, layouts = {}, order = [], sylcat = [];
+   for (const id of list) {
+-    const src = sylSource(id); if (!src) continue;
++    const src = sylBackup(id); if (!src) continue;
+     order.push(id);
+     syllabi[id] = structuredClone(src);
+     sylcat.push(sylcatEntryOf(id));
+   }
+   /* every chart's layout read together (an export only reads), then filed in the charts' order */
+-  const snaps = await Promise.all(order.map(id => layoutSnapshotFor(id, syllabi[id])));
++  const snaps = await Promise.all(order.map(id => layoutSnapshotFor(id, sylSource(id))));
+   order.forEach((id, i) => { layouts[id] = snaps[i]; });
+   /* each exported chart's OWN detail edits, keyed by the chart (D126), and
+      nothing else: the file used to carry the whole baked table, and an import
+diff --git a/raptor-port/src/tracker/app/eventOrder.js b/raptor-port/src/tracker/app/eventOrder.js
+index 4e1408a1..f68234e8 100644
+--- a/raptor-port/src/tracker/app/eventOrder.js
++++ b/raptor-port/src/tracker/app/eventOrder.js
+@@ -33,7 +33,8 @@ export function compareIds(a, b) {
+ /* Groups in course order — the category whose first event comes soonest leads,
+    which puts ST before ACG exactly as the syllabus does. */
+ export function groupByCategory(events) {
+-  const order = [], byCat = {};
++  /* a table with no words of its own: "constructor-1" is a good code, and its group is "constructor" */
++  const order = [], byCat = Object.create(null);
+   (events || []).forEach((e, i) => {
+     const c = categoryOf(e.id);
+     if (!byCat[c]) { byCat[c] = { cat: c, events: [], at: (e.seq != null ? e.seq : i) }; order.push(byCat[c]); }
+diff --git a/raptor-port/src/tracker/app/fileFormat.js b/raptor-port/src/tracker/app/fileFormat.js
+index 039d3ab6..51a909c2 100644
+--- a/raptor-port/src/tracker/app/fileFormat.js
++++ b/raptor-port/src/tracker/app/fileFormat.js
+@@ -204,13 +204,17 @@ function checkCharts(c, version, otherCat) {
+      - no code twice: marks are filed under the code, so two events would share one mark (D124);
+      - no event that waits for itself, alone or round a circle.
+    A code is also never one of the words every table in the browser already carries ("constructor", "toString"…):
+-   the app looks codes up in plain tables, where such a word finds the browser's own entry instead of an event.
++   the app looks codes up in plain tables, where such a word finds the browser's own entry instead of an event. And
++   never one holding a NUL or half of a two-part character: a page gives the first back as another character and a
++   stored key cannot hold the second, so a press or a detail would reach no event.
++   EVERY OTHER TEXT IS A GOOD CODE, and it is the app's business to keep it apart from its own words, never a door's to
++   know them all: placeKey below (the layout's settings) and core.js ekey / ends, mkey / halves (the joins).
+    THREE DOORS let a chart in, and each asks here:
+      Edit events (core.js saveSylText) — chartFault: refuses, before anything changes;
+      Import (checkCharts above) — eventFault and firstCycle: refuses what cannot be filed, takes the rest;
+      a stored chart being opened (core.js sylSource) — openable: never refuses, the app must open so it can be mended. */
+-const isName = c => typeof c === 'string' && !(c in Object.prototype);
+-const isCode = c => isName(c) && c !== '';
++const isName = c => typeof c === 'string' && !(c in Object.prototype) && !c.includes('\0') && !/[\ud800-\udfff]/u.test(c);
++export const isCode = c => isName(c) && c !== '';
+ const isPlainValue = v => v == null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean';
+ const PLAIN_FIELDS = ['type', 'num', 'seq'];
+ 
+@@ -236,8 +240,8 @@ export function chartFault(events, more) {
+     if (what) return { what, at, id: isPlainObject(e) && isCode(e.id) ? e.id : null };
+     seen.add(e.id);
+   }
+-  const loop = firstCycle(events);
+-  return loop ? { what: 'loop', at: events.findIndex(e => loop.startsWith(e.id + ' → ')), loop } : null;
++  const loop = cycleOf(events);
++  return loop ? { what: 'loop', at: events.findIndex(e => e.id === loop[0]), loop: loop.join(' → ') } : null;
+ }
+ 
+ /* A STORED chart as the app may open it. This door cannot refuse: a chart that will not draw leaves no way to reach
+@@ -248,19 +252,64 @@ export function chartFault(events, more) {
+    left as they are: the drawing copes with both, nothing says which event or link he meant to keep, and Edit events
+    refuses the next Save there until he has chosen. A sound chart comes back as the very list given: same bytes. */
+ export function openable(events) {
+-  if (!Array.isArray(events)) return [];
+-  const sound = e => eventFault(e) === null && Array.isArray(e.prereqs);
+-  if (events.every(sound)) return events;
+-  return events.filter(e => isPlainObject(e) && isCode(e.id)).map(e => {
++  const list = fileable(events), sound = e => eventFault(e) === null && Array.isArray(e.prereqs);
++  if (list.every(sound)) return list;
++  return list.map(e => {
+     if (sound(e)) return e;
+-    const c = { ...e };
+-    c.prereqs = Array.isArray(e.prereqs) ? e.prereqs.filter(isName) : (isCode(e.prereqs) ? [e.prereqs] : []);
++    const c = { ...e, prereqs: e.prereqs || [] };
+     if (typeof c.label === 'number') c.label = String(c.label);
+-    else if (c.label != null && typeof c.label !== 'string') delete c.label;
+-    for (const f of PLAIN_FIELDS) if (!isPlainValue(c[f])) delete c[f];
++    for (const f of SHOWN_FIELDS) if (unshown(c, f)) delete c[f];
+     return c;
+   });
+ }
++/* The same chart as a BACKUP carries it: only what Import would refuse is put right (so the file can come back), and
++   every other value stays as it was stored, one the app cannot show too: read for the screen first, a label a file
++   brought as a record left the next export for good. */
++export function fileable(events) {
++  if (!Array.isArray(events)) return [];
++  const taken = e => { const what = eventFault(e); return what === null || what === 'field'; };
++  if (events.every(taken)) return events;
++  return events.filter(e => isPlainObject(e) && isCode(e.id)).map(e => taken(e) ? e
++    : { ...e, prereqs: Array.isArray(e.prereqs) ? e.prereqs.filter(isName) : (isCode(e.prereqs) ? [e.prereqs] : []) });
++}
++/* …and ✓ Save changes writes the chart from the screen's reading, so what that left out goes back on its event, unless
++   he has given the event one of his own since. Writes on `events`, the copy about to be stored. */
++export function keepUnshown(events, stored) {
++  const was = new Map(fileable(stored).map(e => [e.id, e]));
++  for (const e of events) for (const f of SHOWN_FIELDS) { const o = was.get(e.id); if (o && e[f] === undefined && unshown(o, f)) e[f] = o[f]; }
++  return events;
++}
++const SHOWN_FIELDS = ['label', ...PLAIN_FIELDS];
++const unshown = (e, f) => (f === 'label' ? e.label != null && typeof e.label !== 'string' && typeof e.label !== 'number' : !isPlainValue(e[f]));
++
++/* ============ A CHART'S LAYOUT: PLACES AND SETTINGS IN ONE RECORD ============
++   It holds each ball's place under the event's code, and the chart's own settings (its drawn lines, arrow shapes, merged
++   crossings, letter sizes…) under words that begin with two underscores. The settings' table of letter sizes is the
++   same: codes, and "__all". So an event called "__lines" took the drawn lines' place, and the chart never drew again.
++   placeKey is the ONE road from a code to its key in either: a code that begins as a setting does is filed with a ~
++   before it (and one that begins with ~ and then so, with one more), so a code never reads as a setting, today's or a
++   later one. Every other code is its own key, as every stored layout and exported file has it. */
++export const placeKey = id => (/^~*__/.test(id) ? '~' + id : id);
++const isPlace = p => isPlainObject(p) && Number.isFinite(p.x) && Number.isFinite(p.y);
++/* the place a layout gives an event, or null: one that is no two numbers is none, and the ball goes where one never moved goes */
++export function placeOf(layout, id) { const p = layout ? layout[placeKey(id)] : null; return isPlace(p) ? p : null; }
++/* A STORED LAYOUT AS THE APP MAY OPEN IT, the twin of openable: a setting, or a part of one, that is not what the drawing
++   reads (a file made by hand) is left out of the copy in hand, the rest kept. A sound one comes back as the very record given. */
++const isText = v => typeof v === 'string';
++const isTie = a => a == null || (isPlainObject(a) && [a.id, a.p, a.c].every(v => v == null || isText(v))
++  && (a.t !== 'edge' || (isText(a.p) && isText(a.c))) && (a.u == null || Number.isFinite(a.u)));
++const isLine = L => isPlainObject(L) && isText(L.id) && Array.isArray(L.pts) && L.pts.every(isPlace) && isTie(L.a) && isTie(L.b);
++const isShape = m => isPlainObject(m) && (m.mid == null || isPlace(m.mid));
++const LISTS = { __lines: isLine, __derived: isText, __merges: isText, __unmerges: isText }, TABLES = { __edgeMeta: isShape, __font: Number.isFinite };
++export function openLayout(layout) {
++  if (!isPlainObject(layout)) return {};
++  const out = { ...layout };
++  let mended = false;
++  const read = (k, right, some) => { if (out[k] == null) return; const v = right(out[k]) ? some(out[k]) : null; if (v === out[k]) return; mended = true; if (v) out[k] = v; else delete out[k]; };
++  for (const [k, ok] of Object.entries(LISTS)) read(k, Array.isArray, v => (v.every(ok) ? v : v.filter(ok)));
++  for (const [k, ok] of Object.entries(TABLES)) read(k, isPlainObject, v => (Object.values(v).every(ok) ? v : Object.fromEntries(Object.entries(v).filter(([, x]) => ok(x)))));
++  return mended ? out : layout;
++}
+ 
+ /* The bare numbers in a typed list that the browser does not give back as typed: 1.10 reads as 1.1, 1.0 as 1, a
+    17-digit number as its neighbour. A code typed so would become another code and leave its marks behind (D124), and
+@@ -277,12 +326,15 @@ export function respeltNumbers(text) {
+ 
+ /* A prerequisite loop makes the chart's own level-finder recurse until the
+    stack gives out, which kills every later render. Cheaper to refuse the file. */
+-export function firstCycle(events) {
++export function firstCycle(events) { const loop = cycleOf(events); return loop && loop.join(' → '); }
++/* …the same as the codes it runs through, the first told again at its end: which event it starts at is never read back
++   out of the sentence, since another event's code may begin it too. */
++function cycleOf(events) {
+   const by = {}; (events || []).forEach(e => { if (e && e.id) by[e.id] = e; });
+   const state = {};   /* 1 = being visited, 2 = finished */
+   const walk = (id, trail) => {
+     if (state[id] === 2) return null;
+-    if (state[id] === 1) return trail.slice(trail.indexOf(id)).concat(id).join(' → ');
++    if (state[id] === 1) return trail.slice(trail.indexOf(id)).concat(id);
+     state[id] = 1;
+     for (const p of (by[id].prereqs || [])) {
+       if (!by[p]) continue;
+diff --git a/raptor-port/src/tracker/components/ChartNet.jsx b/raptor-port/src/tracker/components/ChartNet.jsx
+new file mode 100644
+index 00000000..8b41aaaa
+--- /dev/null
++++ b/raptor-port/src/tracker/components/ChartNet.jsx
+@@ -0,0 +1,12 @@
++import React from 'react';
++
++/* THE LAST NET ON THE PAGE ([TRK-EVENTS-LIST-UNCHECKED]). The side panel and the windows work things out from the chart as
++   they are drawn, and one that fails there takes React's whole page with it: a blank app, at every opening. Inside this
++   net a part that fails draws nothing, and is tried again at the next change (`at`, the store's version), so the bar, the
++   chart and Edit events stay in reach to mend it. The chart's own net is core.js renderBoard. */
++export default class ChartNet extends React.Component {
++  state = { failed: false };
++  static getDerivedStateFromError() { return { failed: true }; }
++  componentDidUpdate(was) { if (this.state.failed && was.at !== this.props.at) this.setState({ failed: false }); }
++  render() { return this.state.failed ? null : this.props.children; }
++}
+diff --git a/raptor-port/src/tracker/trk-any-name.test.ts b/raptor-port/src/tracker/trk-any-name.test.ts
+new file mode 100644
+index 00000000..10092352
+--- /dev/null
++++ b/raptor-port/src/tracker/trk-any-name.test.ts
+@@ -0,0 +1,412 @@
++// @vitest-environment jsdom
++/* [TRK-EVENTS-LIST-UNCHECKED] AN EVENT'S CODE IS FREE TEXT, AND NONE OF IT IS EVER A WORD OF THE APP'S OWN. A list that
++   blanked the app was closed twice by listing what a chart may not hold, and twice another name was found, because the
++   fault was never the name: the app filed codes among its own words (a chart's settings), split them at marks they may
++   hold (the arrow's ▸, the links box's comma) and changed the chart before it knew the chart would draw. So this holds
++   the other end: any code at all, through every door, draws, is marked, moved, linked, deleted, undone, saved, exported,
++   brought back and opened again as itself. The rule for what a sound chart is: trk-chart-sound.test.ts; its three
++   doors: trk-events-list.test.ts; the windows themselves: trk-events-list-app.test.tsx. */
++import fs from 'node:fs'
++import { afterAll, beforeAll, describe, expect, it } from 'vitest'
++import * as core from './app/core.js'
++import * as FMT from './app/fileFormat.js'
++import { groupByCategory, findEvents } from './app/eventOrder.js'
++import { setStorageImpl, setSaveHealth } from './storage.js'
++import { setPeople } from './people.js'
++import { Whiteboard } from '../storage/whiteboard'
++import { trackerTarget } from '../storage/adapters'
++import { wireRows } from '../state/persist'
++import { rng } from '../test-support/undo-rng'
++import { APP_WORDS, BROWSER_WORDS, nastyCode } from '../test-support/trk-chart-random'
++const C: any = core, F: any = FMT
++let board: HTMLDivElement
++const tick = () => new Promise(r => setTimeout(r, 0))
++const until = async (f: () => any) => { for (let i = 0; i < 800; i++) { if (f()) return; await tick() } throw new Error('timed out') }
++const settle = async () => { await C.whenLoaded(); await tick(); await tick() }
++const raw = (k: string) => C.storedRecordForTests(k)
++const SYLS = 'v3:master:syls', layKey = (s: string) => 'v3:master:lay:' + s
++const storedChart = async (s: string) => JSON.parse((await raw(SYLS)) || '{}')[s]
++const storedLayout = async (s: string) => JSON.parse((await raw(layKey(s))) || '{}')
++async function answer(go: () => Promise<any>, a: any = true) { const p = go(); await until(() => C.dlg); C.dlgClose(a); await p; await settle() }
++const restart = async () => { C.resetInitForTests(); await C.init(); await settle() }
++/* Import by the app's own button; `replies` answers its questions in turn (left out: yes) */
++async function imp(file: any, replies: any[] = []) {
++  ;(window as any).__pickOpenForTests = async () => ({ name: 'b.json', text: JSON.stringify(file) })
++  const said: string[] = []
++  try {
++    let over = false; const p = C.importClick().then(() => { over = true })
++    while (!over) { await until(() => C.dlg || over); if (over) break
++      said.push(String(C.dlg.msg)); C.dlgClose(replies.length ? replies.shift() : true); await tick() }
++    await p
++  } finally { delete (window as any).__pickOpenForTests }
++  await settle(); return said
++}
++async function out(full = false) {
++  await C.openCopy()
++  if (full) C.setCopyOpt('students', true)
++  let wrote = ''
++  ;(window as any).__pickSaveForTests = async (name: string) => ({ name, createWritable: async () => ({ write: async (s: string) => { wrote += s }, close: async () => {} }) })
++  try { await answer(() => C.saveCopyClick()) } finally { delete (window as any).__pickSaveForTests }
++  expect(wrote).toBeTruthy()
++  return JSON.parse(wrote)
++}
++beforeAll(async () => {
++  const wb = new Whiteboard(); wireRows(wb); setStorageImpl(trackerTarget(wb))
++  board = document.createElement('div'); board.id = 'board'; document.body.appendChild(board)
++  Object.defineProperty(board, 'clientWidth', { configurable: true, get: () => 800 }); Object.defineProperty(board, 'clientHeight', { configurable: true, get: () => 600 })
++  setPeople(Array.from({ length: 90 }, (_, i) => ({ id: 'p' + i, cs: 'MAN' + i, seat: 'FCP', q: 'OCU', sxo: false })) as any)
++  await C.init(); await settle()
++})
++afterAll(() => { board.remove(); setStorageImpl(null); setSaveHealth(null) })
++
++/* a course and an empty chart of its own, one student picked */
++async function make(n: number) {
++  if (C.arrangeMode) C.toggleArrange()
++  C.closeModal(); C.closeEdit(); if (C.pop) C.closePop(); if (C.sylDirty) { await C.saveChangesClick(); await settle() }
++  await answer(() => C.addCourse(), 'COURSE' + n); const c = C.course as string
++  await answer(() => C.addSyl(), 'CHART' + n); const s = C.curSylId() as string
++  await answer(() => C.addStudent(), { pick: 'p' + n })
++  const id = C.roster.find((r: any) => r.pid === 'p' + n).id
++  C.setActive(id); await settle()
++  return { c, s, id, marks: async () => JSON.parse((await raw('v3:' + c + ':' + s + ':m:' + id)) || '{}') }
++}
++const ev = (id: any, more: any = {}) => ({ id, type: 'sim', seq: 1, phase: 'P', prereqs: [], ...more })
++const typed = async (l: any) => { C.openModal(); return C.saveSylText(typeof l === 'string' ? l : JSON.stringify(l)) }
++const save = async () => { await C.saveChangesClick(); await settle(); expect(C.sylDirty).toBe(false) }
++async function edit(l: any) { expect(await typed(l), JSON.stringify(l).slice(0, 300)).toBeNull(); await save() }
++async function mark(code: string, grade = 'dco') { C.openPop(code, { clientX: 1, clientY: 1 }); await C.popGrade(grade); await settle() }
++async function add(name: string, type = 'acad') { const p = C.addModule(type); await until(() => C.dlg); C.dlgClose(name); await tick(); const said = C.dlg ? String(C.dlg.msg) : ''; if (C.dlg) C.dlgClose(true); await p; await settle(); return said }
++const balls = () => [...board.querySelectorAll('.ball')] as HTMLElement[]
++const ballOf = (code: string) => balls().find(b => b.dataset.id === code)!
++const at = (b: HTMLElement) => { const m = /^translate\((-?[\d.]+),(-?[\d.]+)\)$/.exec(b.getAttribute('transform') || ''); return m ? { x: +m[1]! + 29, y: +m[2]! + 29 } : null }
++const codes = () => C.SYL.map((e: any) => e.id)
++const bare = (l: any[]) => l.map((e: any) => { const c = { ...e }; delete c._b; return c })
++/* EVERY EVENT IS DRAWN AS ITSELF: its ball, under its own code, at a real place, on a sheet of a real size, with no
++   number that is none anywhere — and what the side panel, Show All and Find work out from the chart runs */
++function drawn(why: string) {
++  C.renderBoard()
++  expect(balls().map(b => b.dataset.id), why + ': every event has its own ball').toEqual(codes())
++  for (const b of balls()) expect(at(b), why + ': ' + JSON.stringify(b.dataset.id) + ' at ' + b.getAttribute('transform')).not.toBeNull()
++  const svg = board.querySelector('#flowSvg')!
++  for (const a of ['width', 'height']) expect(Number.isFinite(+svg.getAttribute(a)!), why + ': its ' + a).toBe(true)
++  expect(/NaN|undefined|Infinity/.test([...svg.querySelectorAll('path,circle,rect,line')].map(x => ['d', 'cx', 'cy', 'x', 'y'].map(k => x.getAttribute(k) || '').join()).join()), why + ': every line has real numbers').toBe(false)
++  C.availableNow(C.active); C.stats(C.active); C.nextOfCat(C.active, () => true)
++  expect(groupByCategory(C.SYL).reduce((n: number, g: any) => n + g.events.length, 0), why + ': Show All lists every event').toBe(C.SYL.length)
++}
++const stacks = () => { const u = (window as any).__undoForTests(); return [u.undo, u.redo] }
++const state = async () => ({ chart: JSON.stringify(C.SYL), store: await raw(SYLS), layout: JSON.stringify(C.layout), laid: await raw(layKey(C.curSylId())), unsaved: C.sylDirty, stacks: stacks(), window: C.sylModalOpen, editing: C.editId, balls: balls().map(b => b.dataset.id + ' ' + b.getAttribute('transform')) })
++const ptr = (type: string, x: number, y: number) => { const e = new MouseEvent(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, buttons: 1 }); for (const [k, v] of Object.entries({ pointerType: 'mouse', pointerId: 7, isPrimary: true })) Object.defineProperty(e, k, { value: v }); return e }
++/* Edit chart layout, with a tool in hand */
++function canvas(tool: string) { if (!C.arrangeMode) C.toggleArrange(); C.setTool(tool) }
++const press = (x: number, y: number) => { const svg = document.getElementById('flowSvg')!; svg.dispatchEvent(ptr('pointerdown', x, y)); document.getElementById('flowSvg')!.dispatchEvent(ptr('pointerup', x, y)) }
++const onScreen = (p: { x: number, y: number }) => { const v = /translate\((-?[\d.]+),(-?[\d.]+)\) scale\((-?[\d.]+)\)/.exec(document.getElementById('viewport')!.getAttribute('transform')!)!; return { x: p.x * +v[3]! + +v[1]!, y: p.y * +v[3]! + +v[2]! } }
++/* the Line tool: from the foot of one ball to the head of another, by two clicks */
++function drawLine(a: string, b: string) {
++  canvas('line')
++  const p = onScreen({ x: at(ballOf(a))!.x, y: at(ballOf(a))!.y + 30 }); press(p.x, p.y)
++  const q = onScreen({ x: at(ballOf(b))!.x, y: at(ballOf(b))!.y - 30 }); press(q.x, q.y)
++}
++const NEED = (i: number) => 'Event ' + i + ' needs id and type'
++const fileOf = (name: string, events: any, layout?: any) => ({ format: 'ocu-tracker', version: 2, contains: { charts: true }, charts: { order: [name], syllabi: { [name]: events }, ...(layout ? { layouts: { [name]: layout } } : {}) } })
++
++describe('a code that reads as one of the app\'s own words is only a code', () => {
++  it('each of a chart\'s setting words, by Edit events: drawn in both modes, marked, moved, saved, exported, brought back, opened again — and the settings stay', async () => {
++    const { s, marks } = await make(1)
++    const names = [...APP_WORDS, '~__lines', '~~__font', '__not yet a word']
++    await edit([ev('A'), ev('B', { prereqs: ['A'] })])
++    drawLine('A', 'B'); C.setFont(11); await save()
++    const tied = () => JSON.stringify(C.layout.__lines.map((l: any) => [l.id, l.a, l.b])), lines = tied(); expect(C.layout.__lines.length, 'the premise: a drawn line').toBe(1)
++    await edit([ev('A'), ev('B', { prereqs: ['A'] }), ...names.map(w => ev(w, { prereqs: ['A'] }))])
++    drawn('on the editing canvas'); C.toggleArrange(); drawn('on the chart')
++    for (const w of names) await mark(w)
++    expect(Object.keys(await marks()).sort()).toEqual(names.slice().sort())
++    /* a ball moved keeps its place, and its own size of letters */
++    canvas('move')
++    const places: Record<string, any> = {}
++    for (const [i, w] of names.entries()) {
++      const p = onScreen(at(ballOf(w))!), to = { x: 700 + i * 90, y: 400 + i * 40 }
++      const b = ballOf(w); b.dispatchEvent(ptr('pointerdown', p.x, p.y)); b.dispatchEvent(ptr('pointermove', to.x, to.y)); b.dispatchEvent(ptr('pointerup', to.x, to.y))
++      places[w] = at(ballOf(w))
++    }
++    await settle()
++    const whole = () => { expect(tied()).toBe(lines); expect(C.layout.__font.__all).toBe(11); for (const w of names) expect(at(ballOf(w)), w + ' where he left it').toEqual(places[w]) }
++    C.renderBoard(); whole(); C.toggleArrange(); await save()
++    await restart(); expect(C.curSylId()).toBe(s); drawn('opened again'); whole()
++    const f = await out(true)
++    expect(f.charts.syllabi[s].map((e: any) => e.id)).toEqual(['A', 'B', ...names])
++    expect((await imp(f)).join('\n')).toMatch(/Brought in/); drawn('brought back'); whole()
++    await restart(); drawn('brought back, opened again'); whole()
++    for (const w of names) expect(C.gradeOf(C.active, w), w + ': its mark').toBe('dco')
++    expect(JSON.stringify((await out(true)).charts), 'exported again, the same file').toBe(JSON.stringify(f.charts))
++  }, 120_000)
++  it('+ Sim given such a name on a shipped chart: the chart keeps its drawn lines, on screen and in the store', async () => {
++    await answer(() => C.addCourse(), 'SHIPPED'); await answer(() => C.addStudent(), { pick: 'p2' })
++    const s = C.orderedSylIds().find((x: string) => C.sylName(x) === '2026'); if (C.curSylId() !== s) { await C.switchSyllabus(s); await settle() }
++    const before = JSON.stringify(C.layout.__lines), n = C.SYL.length; expect(C.layout.__lines.length, 'the premise').toBeGreaterThan(50)
++    canvas('move')
++    for (const w of APP_WORDS) { expect(await add(w, 'sim'), w).toBe(''); expect(C.layout.__lines.length, w).toBe(JSON.parse(before).length) }
++    expect(C.SYL.length).toBe(n + APP_WORDS.length); drawn('the shipped chart')
++    expect((await storedLayout(s)).__lines.length, 'the store holds them too').toBe(JSON.parse(before).length)
++    for (const _ of APP_WORDS) await C.doUndo()
++    await settle(); expect(C.SYL.length).toBe(n); expect(JSON.stringify(C.layout.__lines)).toBe(before)
++    C.toggleArrange(); await save()
++  }, 60_000)
++  it('a chart whose only event has such a name is no copy of a shipped one: opening it writes nothing', async () => {
++    const { s } = await make(18); await edit([ev('__lines'), ev('__font')]); const laid = await raw(layKey(s))
++    await restart(); expect(C.curSylId()).toBe(s); drawn('opened again'); expect(await raw(layKey(s)), 'its stored layout as it was').toBe(laid)
++  }, 30_000)
++  it('the letters\' size set for one ball called __all is that ball\'s alone', async () => {
++    await make(3); await edit([ev('A'), ev('__all')]); canvas('select'); C.setFont(9)
++    C.selectAllClick(); C.selectAllClick(); expect(C.currentFont()).toBe(9)
++    const p = onScreen(at(ballOf('__all'))!); ballOf('__all').dispatchEvent(ptr('pointerdown', p.x, p.y)); ballOf('__all').dispatchEvent(ptr('pointerup', p.x, p.y))
++    C.setFont(20); C.setTool('move')
++    const size = (c: string) => (ballOf(c).querySelector('text.lbl') as HTMLElement).getAttribute('style')
++    expect(size('__all')).toBe('font-size:20px'); expect(size('A'), 'every other ball as it was').toBe('font-size:9px')
++    C.toggleArrange(); await save()
++  }, 30_000)
++})
++
++describe('Show All groups by the part before the dash', () => {
++  it.each(BROWSER_WORDS)('%s-1 is an event of its own group', w => {
++    const g: any[] = groupByCategory([ev('ST-01'), ev(w + '-2'), ev(w + '-1')])
++    expect(g.map(x => [x.cat, x.events.map((e: any) => e.id)])).toEqual([['ST', ['ST-01']], [w, [w + '-1', w + '-2']]])
++  })
++})
++
++describe('Edit events knows the chart will draw before it changes anything', () => {
++  it('a list that passes every rule and still cannot be drawn: refused at its event, nothing moved, ✓ Save changes lit or not', async () => {
++    await make(5); await edit([ev('A')])
++    const l = [ev('A'), ev('B'), ev('C', { prereqs: Array(150_000).fill('A') }), ev('D')]
++    for (const lit of [false, true]) {
++      if (lit) { expect(await typed([ev('A'), ev('B')])).toBeNull(); expect(await typed([ev('A'), ev('B'), ev('E')])).toBeNull(); await C.doUndo(); await settle(); expect(stacks()).toEqual([1, 1]) }
++      C.openModal(); const before = await state()
++      expect(await C.saveSylText(JSON.stringify(l)), 'told at the event it stops at').toBe(NEED(2)); await settle()
++      expect(await state()).toEqual(before); drawn('after the refusal')
++    }
++    C.closeModal(); await save()
++  }, 120_000)
++  it('a code deleted and not saved yet is told last: after every fault of the list, and after a chart that will not draw', async () => {
++    await make(6); await edit([ev('A'), ev('B')]); expect(await typed([ev('A')])).toBeNull()
++    expect(await typed([ev('A'), ev('B')])).toMatch(/“B” was deleted from this chart and that is not saved yet/)
++    expect(await typed([ev('B'), ev('A'), ev('A')])).toBe(NEED(2))
++    expect(await typed([ev('B', { prereqs: ['A'] }), ev('A', { prereqs: ['B'] })])).toBe(NEED(0))
++    expect(await typed([ev('B'), ev('C', { prereqs: Array(150_000).fill('B') })])).toBe(NEED(1))
++    C.closeModal(); await save()
++  }, 60_000)
++  it('a circle is told at the event it starts at, though another code reads as the start of its sentence', () => {
++    expect(F.chartFault([ev('A'), ev('A → B', { prereqs: ['C'] }), ev('C', { prereqs: ['A → B'] })])).toMatchObject({ what: 'loop', at: 1 })
++  })
++  it('a label typed as a number the browser respells is refused, as a code is', async () => {
++    await make(7); await edit([ev('A')])
++    expect(await typed('[{"id":"A","type":"sim","label":1.10}]')).toBe(NEED(0))
++    expect(await typed('[{"id":"A","type":"sim","label":1.1}]')).toBeNull(); expect(C.SYL[0].label).toBe('1.1')
++    await save()
++  }, 30_000)
++})
++
++describe('what a file brought is stored as it came, exported as it came, and not lost by a later save', () => {
++  it('a label, a badge or an order the app cannot show; prerequisites left out or null', async () => {
++    const { s } = await make(8); await edit([ev('A'), ev('B'), ev('D')]); const f = await out()
++    const odd = [ev('A', { label: { en: 'Alpha' }, num: [3], seq: { a: 1 } }), { id: 'B', type: 'sim', seq: 2, prereqs: null }, { id: 'D', type: 'sim', seq: 3 }]
++    f.charts.syllabi[s] = odd; expect((await imp(f)).join('\n')).toMatch(/Brought in/)
++    expect(await storedChart(s)).toEqual(odd); drawn('brought in')
++    expect((await out()).charts.syllabi[s], 'exported as it came').toEqual(odd)
++    /* he changes something else, and saves: what the app could not show is still there */
++    canvas('move'); expect(await add('E')).toBe(''); C.toggleArrange(); await save()
++    const kept = await storedChart(s)
++    expect([kept[0].label, kept[0].num, kept[0].seq]).toEqual([{ en: 'Alpha' }, [3], { a: 1 }]); expect(kept.map((e: any) => e.id)).toEqual(['A', 'B', 'D', 'E'])
++    expect((await out()).charts.syllabi[s][0].label).toEqual({ en: 'Alpha' })
++    /* …and what he types himself wins */
++    expect(await typed(C.SYL.map((e: any) => e.id === 'A' ? { ...e, label: 'Mine', num: 7 } : e))).toBeNull(); await save()
++    expect([(await storedChart(s))[0].label, (await storedChart(s))[0].num, (await storedChart(s))[0].seq]).toEqual(['Mine', 7, 0])
++  }, 60_000)
++  it('brought in as new, and in a full backup: the same', async () => {
++    const { s, marks } = await make(9); await edit([ev('A'), ev('__merges')]); await mark('A'); await mark('__merges')
++    const f = await out(true); f.charts.syllabi[s][0].label = { en: 'Alpha' }
++    expect((await imp(f)).join('\n')).toMatch(/Brought in[\s\S]*It is saved/); drawn('a full backup')
++    expect(Object.keys(await marks()).sort()).toEqual(['A', '__merges'])
++    const one = structuredClone(f); one.contains.students = false; delete one.students; one.charts.order = [s]; one.charts.syllabi = { [s]: f.charts.syllabi[s] }; one.charts.layouts = { [s]: f.charts.layouts[s] }
++    expect((await imp(one, ['__alt__', 'AS NEW'])).join('\n')).toMatch(/Brought in AS NEW/)
++    const n = C.orderedSylIds().find((x: string) => C.sylName(x) === 'AS NEW'); expect(n).toBeTruthy(); expect(n).not.toBe(s)
++    expect(await storedChart(n)).toEqual(f.charts.syllabi[s]); await C.switchSyllabus(n); await settle(); drawn('the new one')
++    await C.switchSyllabus(s); await settle()
++  }, 60_000)
++})
++
++describe('the links box of Edit poke-ball', () => {
++  const vals = (links: string) => ({ text: C.byid[C.editId].label || C.editId, type: 'sim', num: '', crew: '', pre: '', links })
++  const shown = (c: string) => (C.byid[c].prereqs || []).join(', ')
++  it('left as it opened, it changes no link: codes with commas, blanks and a line break in them', async () => {
++    await make(10)
++    const names = ['A', 'B', 'A,B', 'A, B', ' A', 'B ', 'x\ny', ',', 'a|b', 'p▸q']
++    await edit([...names.map(n => ev(n)), ...names.map((n, i) => ev('needs' + i, { prereqs: [n] })), ev('all', { prereqs: names })])
++    for (const c of [...names.map((_, i) => 'needs' + i), 'all']) {
++      const was = C.byid[c].prereqs.slice(); C.openEdit(c)
++      expect(await C.saveEdit(vals(shown(c))), c).toBeNull(); expect(C.byid[c].prereqs, c).toEqual(was)
++    }
++    await save()
++  }, 60_000)
++  it('one more link typed after those shown: the ones it had are never read again', async () => {
++    await make(88); await edit([ev('A'), ev('B'), ev('A, B'), ev('A,B'), ev('C'), ev('D', { prereqs: ['A', 'B'] }), ev('E', { prereqs: ['A, B'] })])
++    for (const [c, now] of [['D', ['A', 'B', 'C']], ['E', ['A, B', 'C']]] as const) {
++      C.openEdit(c); expect(await C.saveEdit(vals(shown(c) + ', C')), c).toBeNull(); expect(C.byid[c].prereqs, c).toEqual(now)
++      C.openEdit(c); expect(await C.saveEdit(vals(shown(c) + ',')), c).toBeNull(); expect(C.byid[c].prereqs, c).toEqual(now)
++    }
++    C.openEdit('D'); expect(await C.saveEdit(vals('C'))).toBeNull(); expect(C.byid.D.prereqs, 'the rest taken off').toEqual(['C'])
++    await save()
++  }, 60_000)
++  it('typed in, each code is read as the chart has it; a word of the browser\'s own is no event, and nothing changes', async () => {
++    await make(11); await edit([ev('A'), ev('B'), ev('A,B'), ev('C'), ev('D', { prereqs: ['C'] })])
++    const typeLinks = async (t: string) => { C.openEdit('D'); expect(await C.saveEdit(vals(t)), t).toBeNull(); return C.byid.D.prereqs }
++    expect(await typeLinks('A,B')).toEqual(['A,B']); expect(await typeLinks('A, B')).toEqual(['A', 'B'])
++    expect(await typeLinks('A,B, C')).toEqual(['A,B', 'C']); expect(await typeLinks(' C ,,A')).toEqual(['C', 'A']); expect(await typeLinks('')).toEqual([])
++    await save(); C.openEdit('D')
++    for (const w of [...BROWSER_WORDS, 'nobody']) { const before = await state(); expect(await C.saveEdit(vals('A, ' + w)), w).toBe('No such event: ' + w); expect(await state(), w).toEqual(before) }
++    expect(await C.saveEdit(vals('D'))).toBe('An event cannot be its own prerequisite.'); C.closeEdit()
++  }, 60_000)
++  it('+ Acad given a word of the browser\'s own: refused as today, nothing changes', async () => {
++    await make(12); await edit([ev('A')]); canvas('move')
++    for (const w of [...BROWSER_WORDS, 'A']) { const before = await state(); expect(await add(w), w).toBe('An event with that name already exists.'); expect(await state(), w).toEqual(before) }
++    C.toggleArrange()
++  }, 60_000)
++})
++
++describe('a link is two codes, whatever is in them', () => {
++  it('a line drawn between two events links those two, and its delete takes that link and no other', async () => {
++    const pairs = [['A▸B', 'C'], ['A', 'B▸C'], ['▸', '▸▸'], ['a|b', 'c|d'], ['\u0001a', '\u0001'], ['A,B', '__lines']]
++    await make(13); await edit([...new Set(pairs.flat())].map(n => ev(n)).concat([ev('B'), ev('b')]))
++    for (const [a, b] of pairs as [string, string][]) {
++      canvas('line'); C.renderBoard()
++      /* the two put one under the other, clear of the rest */
++      C.setTool('move'); for (const [c, y] of [[a, 900], [b, 1200]] as [string, number][]) { const p = onScreen(at(ballOf(c))!), to = onScreen({ x: 1500, y }); const g = ballOf(c); g.dispatchEvent(ptr('pointerdown', p.x, p.y)); g.dispatchEvent(ptr('pointermove', to.x, to.y)); g.dispatchEvent(ptr('pointerup', to.x, to.y)) }
++      const before = C.SYL.map((e: any) => [e.id, e.prereqs.slice()])
++      drawLine(a, b)
++      expect(C.SYL.map((e: any) => [e.id, e.prereqs]), a + ' → ' + b).toEqual(before.map(([id, p]: any) => [id, id === b ? [...p, a] : p]))
++      drawn('linked ' + a + ' → ' + b)
++      await C.toolButtonClick('delball'); await settle()
++      expect(C.SYL.map((e: any) => [e.id, e.prereqs]), 'the line deleted: ' + a + ' → ' + b).toEqual(before)
++      for (const c of [a, b]) { C.setTool('move'); const p = onScreen(at(ballOf(c))!), to = onScreen({ x: 100 + 97 * codes().indexOf(c), y: 60 }); const g = ballOf(c); g.dispatchEvent(ptr('pointerdown', p.x, p.y)); g.dispatchEvent(ptr('pointermove', to.x, to.y)); g.dispatchEvent(ptr('pointerup', to.x, to.y)) }
++    }
++    C.toggleArrange(); await save()
++  }, 60_000)
++  it('deleting one event leaves the shape and the crossings of the others\' arrows', async () => {
++    const { s } = await make(14); await edit([ev('A▸B'), ev('C', { prereqs: ['A▸B'] }), ev('B'), ev('x|B'), ev('D', { prereqs: ['x|B'] })])
++    /* as they are stored: a ▸ or a | inside a code is written apart from the joins */
++    const k1 = 'A\u0001aB▸C', k2 = 'x|B▸D', both = 'A\u0001\u0001aB▸C|x\u0001bB▸D'
++    /* the two arrows merged by the Merge tool, and each given a head of its own */
++    canvas('merge'); const hit = (p: string) => [...document.querySelectorAll('#flowSvg .edgehit')].find(x => (x as HTMLElement).dataset.p === p)!.dispatchEvent(new MouseEvent('click', { bubbles: true }))
++    hit('A▸B'); await tick(); hit('x|B'); await tick()
++    C.setTool('editlines'); hit('A▸B'); await tick(); C.arrowClick(); hit('x|B'); await tick(); C.arrowClick(); C.arrowClick(); await save(); await restart(); drawn('styled')
++    expect((await storedLayout(s)).__merges, 'as they are stored').toEqual([both])
++    canvas('move'); C.openEdit('B'); await answer(() => C.deleteFromEditModal())
++    expect(codes()).not.toContain('B')
++    expect(C.layout.__edgeMeta).toEqual({ [k1]: { arrow: 1 }, [k2]: { arrow: 2 } }); expect(C.layout.__merges).toEqual([both])
++    C.openEdit('A▸B'); await answer(() => C.deleteFromEditModal())
++    expect(C.layout.__edgeMeta).toEqual({ [k2]: { arrow: 2 } }); expect(C.layout.__merges).toEqual([])
++    C.toggleArrange(); await save()
++  }, 30_000)
++  it('a selected group drags whatever its codes hold: a line break, a quote, a backslash', async () => {
++    const names = ['x\ny', 'q"r', 's\\t', ']', '\'']; await make(15); await edit(names.map(n => ev(n))); canvas('select'); C.selectAllClick()
++    const was = names.map(n => at(ballOf(n))!), p = onScreen(was[0]!), g = ballOf(names[0]!)
++    g.dispatchEvent(ptr('pointerdown', p.x, p.y)); g.dispatchEvent(ptr('pointermove', p.x + 50, p.y + 40))
++    expect(names.map(n => at(ballOf(n))), 'under the finger').toEqual(was.map(q => ({ x: q.x + 50, y: q.y + 40 })))
++    g.dispatchEvent(ptr('pointerup', p.x + 50, p.y + 40)); await settle()
++    expect(names.map(n => at(ballOf(n))), 'where they were let go').toEqual(was.map(q => ({ x: q.x + 50, y: q.y + 40 })))
++    C.toggleArrange(); await save()
++  }, 30_000)
++})
++
++describe('a chart already stored always opens, and Edit events mends it', () => {
++  it('a layout made by hand with settings or places that are none: the chart draws, the sound rest of it kept', async () => {
++    /* (ST-01 is on the shipped charts too: a chart that shares one has its places filled in as it opens, from the store) */
++    const { s } = await make(16); await edit([ev('A'), ev('B', { prereqs: ['A'] }), ev('ST-01')]); const f = await out()
++    const good = { id: 'L1', pts: [{ x: 10, y: 10 }, { x: 10, y: 90 }], a: null, b: null }
++    for (const [why, lay] of Object.entries({
++      'null among the lines': { __lines: [null, good] }, 'a line with no points': { __lines: [{ id: 'x' }, good] }, 'a line whose points are none': { __lines: [{ id: 'x', pts: [null, { x: 'a', y: 1 }] }, good] },
++      'a line hung on nothing': { __lines: [{ ...good, id: 'x', a: 5, b: { t: 'edge', p: {}, c: { toString: null } } }, { ...good, id: 'y', a: { t: 'ball', id: 'constructor' } }, good] },
++      'merges a number': { __merges: 5, __unmerges: { a: 1 }, __derived: 'x', __lines: [good] }, 'settings that are words': { __edgeMeta: 'x', __font: 7, __lines: [good] },
++      'a bend that is none': { __edgeMeta: { 'A▸B': { mid: { x: 'q' } } }, __font: { A: 'big', __all: null }, __lines: [good] },
++      'a letter size that writes on the page': { __font: { A: '8px"><img class="wrote">' }, __lines: [good] },
++      'places that are none': { A: { x: '12', y: 3 }, B: { x: null, y: 1 }, __lines: [good] }, 'more that are none': { A: [1, 2], B: 'here', __lines: [good] },
++    }) as [string, any][]) {
++      const g = structuredClone(f); g.charts.layouts[s] = lay
++      expect((await imp(g)).join('\n'), why).toMatch(/Brought in/); drawn(why); canvas('editlines'); drawn(why + ', on the editing canvas'); C.toggleArrange()
++      expect(F.openLayout(C.layout), why + ': nothing unsound left in hand').toBe(C.layout)
++      expect(C.layout.__lines.some((l: any) => l.id === 'L1'), why + ': the sound line').toBe(true); expect(board.querySelector('.wrote'), why).toBeNull()
++      await restart(); expect(C.curSylId()).toBe(s); drawn(why + ', opened again'); expect(() => JSON.stringify(C.layout)).not.toThrow(); await out()
++    }
++    const g = structuredClone(f); g.charts.layouts[s] = 'x'; expect((await imp(g)).join('\n')).toMatch(/Brought in/); await restart(); drawn('no layout at all')
++  }, 120_000)
++  it('one that passes every reading and still cannot be drawn: the app opens on an empty sheet, says nothing untrue, and the mend draws', async () => {
++    const { s, marks } = await make(17); await edit([ev('A'), ev('B', { prereqs: ['A'] })]); await mark('A')
++    const defs = JSON.parse((await raw(SYLS)) || '{}'); defs[s] = [ev('A'), ev('B', { prereqs: Array(150_000).fill('A') })]
++    await C.storeRecordForTests(SYLS, JSON.stringify(defs)); await settle(); await restart()
++    expect(C.ready).toBe(true); expect(C.curSylId()).toBe(s); expect(balls()).toEqual([]); expect(board.querySelector('#flowSvg')).toBeTruthy()
++    C.toggleArrange(); expect(balls()).toEqual([]); C.toggleArrange()
++    expect(await typed(C.SYL.map((e: any) => ({ ...e, prereqs: [...new Set(e.prereqs)] })))).toBeNull(); drawn('mended'); await save()
++    await restart(); drawn('opened after the mend'); expect(Object.keys(await marks())).toEqual(['A'])
++  }, 120_000)
++})
++
++/* THE CLASS, NOT THE LIST: a code is filed among the app's own words, or taken apart, in ONE place each. A line that does
++   it by hand anywhere else is where the next name would be found, so it fails here. */
++describe('the source files a code by its one road', () => {
++  const src = fs.readFileSync('src/tracker/app/core.js', 'utf8').replace(/\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).split('\n')
++  const lines = (re: RegExp) => src.map((t, i) => [i + 1, t.trim()] as [number, string]).filter(([, t]) => re.test(t))
++  it('no place or letter size is read or written under a bare code', () => {
++    /* ([k]: the two walks over a layout's own keys, which are keys already) */
++    expect(lines(/\b(layout|lay|dl|live|own|__font)\[(?!FMT\.placeKey\(|k\])|\b(saved|map)\[e\.id\]|\bf\[id\]/).map(([, t]) => t)).toEqual([])
++  })
++  it('an arrow\'s key and a crossing\'s are joined and taken apart by their own functions alone (the old layouts\' one-time conversion aside)', () => {
++    expect(lines(/split\('[▸|]'\)|join\('[▸|]'\)|\+ '[▸|]' \+/).map(([, t]) => t.slice(0, 20))).toEqual(['function ekey(p, c) ', 'function ends(k) { r', 'function mkey(a, b) ', 'function halves(mk) ', 'for (const ek in em)'])
++  })
++})
++
++/* ---- RANDOM, FIXED SEEDS: the worst codes there are, through every door ---- */
++const SEEDS = 40
++describe('random codes, fixed seeds, through every door and every press', () => {
++  it('whatever the codes: refused with nothing moved, or drawn, listed, found, marked, linked, deleted, undone, saved, exported, brought back and opened again as themselves', async () => {
++    let taken = 0, turned = 0, added = 0
++    for (let seed = 1; seed <= SEEDS; seed++) {
++      const r = rng(seed), { s, marks } = await make(20 + (seed % 60)), why = 'seed ' + seed
++      const names = [...new Set(Array.from({ length: 3 + r.n(6) }, () => nastyCode(r)))]
++      const list = names.map((n, i) => ev(n, { type: r.of(['sim', 'flight', 'acad', 'test', 'device']), seq: i, prereqs: names.slice(0, i).filter(() => r.n(3) === 0) }))
++      await edit([ev('A')]); C.openModal(); const before = await state(), said = await C.saveSylText(JSON.stringify(list))
++      const barred = names.findIndex(n => !F.isCode(n))
++      if (said) { turned++; expect(said, why).toBe(NEED(barred)); expect(await state(), why).toEqual(before); C.closeModal()
++        const g = await out(); g.charts.syllabi[s] = list; const b4 = await state(); expect((await imp(g)).join('\n'), why).toMatch(/has not been opened/); expect(await state(), why + ': Import too').toEqual(b4); continue }
++      taken++; expect(barred, why).toBe(-1); drawn(why); expect(codes(), why).toEqual(names)
++      for (const n of names) if (n.trim()) expect(findEvents(C.SYL, n).length, why + ': found').toBeGreaterThan(0)
++      await save()
++      /* + Acad: the name as the box gives it back */
++      canvas('move'); const extra = nastyCode(r).trim()
++      if (extra && !names.includes(extra)) { const no = await add(extra); if (F.isCode(extra)) { expect(no, why).toBe(''); names.push(extra); added++ } else expect(no, why).toBe('An event with that name already exists.') }
++      drawn(why + ', added to'); expect(codes(), why).toEqual(names)
++      /* a line between two that wait for nothing of each other, then its Undo and Redo */
++      const from = names[0]!, to = names[names.length - 1]!, had = C.byid[to].prereqs.includes(from)
++      if (from !== to && !had) {
++        const links = JSON.stringify(C.SYL.map((e: any) => e.prereqs)); drawLine(from, to)
++        const now = JSON.stringify(C.SYL.map((e: any) => e.prereqs)); drawn(why + ', a line drawn')
++        await C.doUndo(); expect(JSON.stringify(C.SYL.map((e: any) => e.prereqs)), why).toBe(links); await C.doRedo(); expect(JSON.stringify(C.SYL.map((e: any) => e.prereqs)), why).toBe(now); drawn(why + ', redone')
++      }
++      C.toggleArrange(); await save()
++      /* each ball pressed opens its own event, and its mark is its own */
++      for (const n of names) { ballOf(n).dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 1, clientY: 1 })); expect(C.pop && C.pop.id, why).toBe(n); await C.popGrade('dco'); await settle() }
++      expect(Object.keys(await marks()).sort(), why + ': a mark each').toEqual(names.slice().sort())
++      await C.saveInfoFor(names[0], { name: 'typed on ' + seed }); await settle()
++      /* the ball editor's Save with nothing touched changes no link */
++      for (const n of names) { const b = JSON.stringify(C.byid[n].prereqs); C.openEdit(n); const no = await C.saveEdit({ text: C.byid[n].label || n, type: C.byid[n].type, num: '', crew: '', pre: '', links: C.byid[n].prereqs.join(', ') }); expect(no, why).toBeNull(); expect(JSON.stringify(C.byid[n].prereqs), why).toBe(b) }
++      await save()
++      /* one deleted, undone, redone, undone */
++      const gone = r.of(names); canvas('move'); const all = JSON.stringify(bare(C.SYL)); C.openEdit(gone); await answer(() => C.deleteFromEditModal())
++      expect(codes(), why).toEqual(names.filter(n => n !== gone)); drawn(why + ', one deleted'); await C.doUndo(); expect(JSON.stringify(bare(C.SYL)), why).toBe(all); drawn(why + ', back'); await C.doRedo(); drawn(why + ', gone again'); await C.doUndo(); C.toggleArrange(); await save()
++      /* out, back in, opened again: the same chart, the same marks */
++      await restart(); expect(C.curSylId(), why).toBe(s); drawn(why + ', opened again'); const places = balls().map(b => b.getAttribute('transform'))
++      const f = await out(true); expect((await imp(f)).join('\n'), why).toMatch(/Brought in/); await restart(); drawn(why + ', brought back')
++      expect(codes(), why).toEqual(names); expect(balls().map(b => b.getAttribute('transform')), why + ': each where it was').toEqual(places)
++      for (const n of names) expect(C.gradeOf(C.active, n), why).toBe('dco')
++      expect(C.infoFor(names[0]).name, why).toBe('typed on ' + seed)
++    }
++    expect(taken).toBeGreaterThan(SEEDS / 2); expect(turned).toBeGreaterThan(SEEDS / 12); expect(added).toBeGreaterThan(SEEDS / 3)
++  }, 220_000)
++})
+diff --git a/raptor-port/src/tracker/trk-chart-net.test.tsx b/raptor-port/src/tracker/trk-chart-net.test.tsx
+new file mode 100644
+index 00000000..da836fc2
+--- /dev/null
++++ b/raptor-port/src/tracker/trk-chart-net.test.tsx
+@@ -0,0 +1,112 @@
++// @vitest-environment jsdom
++/* [TRK-EVENTS-LIST-UNCHECKED] THE LAST NET, in the whole app: a chart that cannot be drawn, or a panel that cannot be
++   worked out from it, for a reason no rule names, leaves the bar, Edit events and the way to mend it on screen. Thrown on,
++   either took the page with it, at every opening. The doors that keep such a chart out: trk-any-name.test.ts. */
++import { afterEach, expect, it, vi } from 'vitest'
++import { act, cleanup, render } from '@testing-library/react'
++import { createElement } from 'react'
++import { withThird } from '../test-support/msq-world'
++import { $, app, press, typeIn, settle, goTracker, trkDo, C } from '../test-support/msq-guard-testkit'
++import { APP_WORDS, BROWSER_WORDS } from '../test-support/trk-chart-random'
++import { App } from '../ui/App'
++;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
++withThird()
++/* each test on a page of its own: one left standing draws every window again beside the next one's */
++afterEach(() => { vi.restoreAllMocks(); if (C.arrangeMode) C.toggleArrange(); cleanup(); document.body.innerHTML = '' })
++const SYLS = 'v3:master:syls'
++const page = () => ({ bar: !!$('#hSearch'), board: !!$('#page-tracker #flowSvg'), balls: document.querySelectorAll('#flowSvg .ball').length, panel: !!$('#page-tracker .sidecol .card') })
++async function again() {
++  cleanup(); document.body.innerHTML = ''; C.resetInitForTests(); await C.rehydrateForTests()
++  render(createElement(App)); await settle(); await act(async () => { await new Promise(x => setTimeout(x, 200)) })
++  await goTracker()
++}
++
++it('a stored chart that will not draw: the app opens, Edit events is reached by the menu\'s own way and mends it', async () => {
++  vi.spyOn(console, 'error').mockImplementation(() => {})
++  await app('hunter'); await goTracker()
++  const good = structuredClone(C.SYL), whole = page(), s = C.curSylId()
++  expect(whole).toEqual({ bar: true, board: true, balls: good.length, panel: true })
++  /* nothing on it is against any rule; it is only more than the drawing can hold */
++  const defs = JSON.parse((await C.storedRecordForTests(SYLS)) || '{}')
++  defs[s] = good.map((e: any, i: number) => i === 1 ? { ...e, prereqs: Array(150_000).fill(good[0].id) } : e)
++  await act(async () => { await C.storeRecordForTests(SYLS, JSON.stringify(defs)) }); await settle(); await again()
++  expect(page(), 'an empty sheet, and all the rest of the page').toEqual({ ...whole, balls: 0 })
++  await trkDo(() => C.toggleArrange()); await trkDo(() => C.openModal())
++  expect(($('#sylText') as HTMLTextAreaElement).value.length).toBeGreaterThan(150_000)
++  await typeIn('#sylText', JSON.stringify(good)); await press($('#sylSave'), 'Save'); await press($('#saveChanges'), '✓ Save changes'); await settle()
++  expect(page().balls, 'mended, it draws').toBe(good.length)
++  await again(); expect(page()).toEqual(whole)
++}, 170_000)
++
++it('a panel that cannot be worked out draws nothing and comes back when it can; the bar, the chart and Edit events stay', async () => {
++  const said = vi.spyOn(console, 'error').mockImplementation(() => {})
++  await app('hunter'); await goTracker()
++  const whole = page(), who = C.active; expect(whole.panel).toBe(true); expect(who).toBeTruthy()
++  const pace = C.pace[who]
++  C.pace[who] = { get epw() { throw new Error('a reason nobody thought of') } }
++  await act(async () => { C.notify() })
++  expect(said, 'told to whoever looks for the cause').toHaveBeenCalled()
++  expect(page()).toEqual({ ...whole, panel: false })
++  await trkDo(() => C.toggleArrange()); await trkDo(() => C.openModal()); expect($('#sylText'), 'Edit events opens').toBeTruthy()
++  await trkDo(() => C.closeModal()); await trkDo(() => C.toggleArrange())
++  C.pace[who] = pace; await act(async () => { C.notify() })
++  expect(page()).toEqual(whole)
++}, 170_000)
++
++it('the worst codes and types there are, through the windows themselves: Show All, Find, the marking window, the ball editor, saved and opened again', async () => {
++  const wrong = vi.spyOn(console, 'error').mockImplementation(() => {})
++  await app('hunter'); await goTracker()
++  const s = C.curSylId(), codes = [...APP_WORDS, ...APP_WORDS.map(w => w + '-1'), ...BROWSER_WORDS.map(w => w + '-1'), '~__lines', 'A,B', 'A', 'B', 'p▸q', 'a|b', 'x\ny', 'q"r', "'", '\\', '<b>', '&amp;', ' ', 'z'.repeat(2000), '😀', '1.10', '0']
++  const kinds = ['sim', 'flight', 'acad', 'test', 'device', '__proto__', 'constructor', 'toString']
++  const list = codes.map((id, i) => ({ id, type: kinds[i % kinds.length], seq: i, phase: 'P', prereqs: i ? [codes[i - 1]] : [], ...(i % 9 === 0 ? { label: '__proto__', num: '__lines' } : {}) }))
++  await trkDo(() => C.toggleArrange()); await trkDo(() => C.openModal())
++  await typeIn('#sylText', JSON.stringify(list)); await press($('#sylSave'), 'Save'); expect($('#sylModal'), 'taken: ' + $('#sylErr')?.textContent).toBeNull()
++  await trkDo(() => C.toggleArrange()); await press($('#saveChanges'), '✓ Save changes'); await settle()
++  const whole = { bar: true, board: true, balls: codes.length, panel: true }
++  const round = async (why: string) => {
++    expect(page(), why).toEqual(whole)
++    await press($('#showAllBtn'), 'Show All'); expect(document.querySelectorAll('#saBody .sarow').length, why + ': Show All lists each').toBe(codes.length)
++    for (const q of ['constructor', '__', 'A,', '"']) { await typeIn('#saSearch', q); expect(document.querySelectorAll('#saBody .sarow').length, why + ' ' + q).toBeGreaterThan(0) }
++    await press($('#saClose'), 'Close')
++    for (const q of ['__proto__-1', '__lines', 'a|b']) { await act(async () => { ($('#hSearch') as any).focus() }); await typeIn('#hSearch', q); expect([...document.querySelectorAll('.findrow')].length, why + ' ' + q).toBeGreaterThan(0) }
++    await typeIn('#hSearch', '')
++  }
++  await round('saved')
++  for (const c of ['__lines', '__font', 'constructor-1', 'x\ny', 'q"r']) {
++    const b = [...document.querySelectorAll('#flowSvg .ball')].find(x => (x as HTMLElement).dataset.id === c)!
++    await act(async () => { b.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 5, clientY: 5 })) }); await settle()
++    expect($('#pop'), 'the marking window on ' + c).toBeTruthy(); await act(async () => { await C.popGrade('dco') }); await settle()
++    expect(C.gradeOf(C.active, c)).toBe('dco')
++    const was = C.byid[c].prereqs.slice(); await trkDo(() => C.toggleArrange()); await trkDo(() => C.openEdit(c))
++    await press($('#edSave'), 'the ball editor\'s Save'); expect($('#editModal'), c).toBeNull(); expect(C.byid[c].prereqs, c).toEqual(was); await trkDo(() => C.toggleArrange())
++  }
++  await act(async () => { await C.saveChangesClick() }); await settle(); await again(); expect(C.curSylId()).toBe(s); await round('opened again')
++  for (const c of ['__lines', '__font', 'constructor-1', 'x\ny', 'q"r']) expect(C.gradeOf(C.active, c), c).toBe('dco')
++  expect(wrong.mock.calls.map(c => String(c[0]).slice(0, 160)).filter(t => /could not be drawn|error occurred|Uncaught/.test(t)), 'no net was needed').toEqual([])
++}, 170_000)
++
++/* the same by Import, on a chart of his own that shares a code with a shipped one: its missing places are worked out at the
++   opening, before anything is drawn, and that threw past the net (the plan's check, 30 Dec 26) */
++it.each(['ST-01', 'ZZ-9'])('a file whose chart will not draw, its first event %s: taken, opened again, exported, copied and mended', async first => {
++  vi.spyOn(console, 'error').mockImplementation(() => {})
++  await app('hunter'); await goTracker()
++  const name = 'HEAVY-' + first, events = [{ id: first, type: 'sim', seq: 1, prereqs: [] }, { id: 'LAST', type: 'sim', seq: 2, prereqs: Array(150_000).fill(first) }]
++  const answer = async (go: () => Promise<any>, a: any) => { const p = go(); for (let i = 0; i < 400 && !C.dlg; i++) await new Promise(r => setTimeout(r, 5)); const m = String(C.dlg?.msg); C.dlgClose(a); await new Promise(r => setTimeout(r, 30)); while (C.dlg) { C.dlgClose(true); await new Promise(r => setTimeout(r, 30)) } await p; return m }
++  ;(window as any).__pickOpenForTests = async () => ({ name: 'b.json', text: JSON.stringify({ format: 'ocu-tracker', version: 2, contains: { charts: true }, charts: { order: [name], syllabi: { [name]: events } } }) })
++  try { await act(async () => { expect(await answer(() => C.importClick(), true)).toContain('Brought in ' + name) }) } finally { delete (window as any).__pickOpenForTests }
++  await settle()
++  const s = C.SYLS.find((e: any) => e.name === name).id
++  await act(async () => { await C.switchSyllabus(s) }); await settle()
++  expect(page()).toMatchObject({ bar: true, board: true, balls: 0, panel: true })
++  await again(); expect(C.curSylId()).toBe(s); expect(page(), 'opened again').toMatchObject({ bar: true, board: true, balls: 0, panel: true })
++  const file = await C.collectCharts([s]); expect(file.syllabi[s][1].prereqs.length, 'exported whole').toBe(150_000)
++  await act(async () => { await answer(() => C.dupSyl(), name + ' 2') }); await settle()
++  expect(page()).toMatchObject({ bar: true, board: true, balls: 0 })
++  await act(async () => { await C.switchSyllabus(s) }); await settle()
++  if (!C.arrangeMode) await trkDo(() => C.toggleArrange())
++  await trkDo(() => C.openModal())
++  await typeIn('#sylText', JSON.stringify([events[0], { ...events[1], prereqs: [first] }])); await press($('#sylSave'), 'Save'); await press($('#saveChanges'), '✓ Save changes'); await settle()
++  expect(page().balls, 'mended, it draws').toBe(2)
++  const at = [...document.querySelectorAll('#flowSvg .ball')].map(b => b.getAttribute('transform')); expect(new Set(at).size, 'and not stacked').toBe(2)
++  await again(); expect(page().balls).toBe(2)
++}, 170_000)

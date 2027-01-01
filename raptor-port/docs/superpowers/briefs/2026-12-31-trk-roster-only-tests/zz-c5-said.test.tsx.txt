@@ -1,0 +1,23 @@
+// @vitest-environment jsdom
+/* THE CHECK'S OWN TRIALS, part 5: what today's app says and does with four files, printed by failing on purpose is not needed — written to the
+   console of a failing case only, so each is asserted as it is today (order-check-1, 31 Dec 26). */
+import { expect, it } from 'vitest'
+import * as core from './app/core.js'
+import * as FMT from './app/fileFormat.js'
+import { setStorageImpl } from './storage.js'
+import { setPeople } from './people.js'
+import { Whiteboard } from '../storage/whiteboard'
+import { trackerTarget } from '../storage/adapters'
+const C: any = core, F: any = FMT
+const tick = () => new Promise(r => setTimeout(r, 0))
+async function job(go: () => any, ans: (m: string) => any = () => true) { const said: string[] = []; let over = false; const p = (async () => go())().then(() => { over = true }); for (let i = 0; i < 4000 && !over; i++) { if (C.dlg) { said.push(String(C.dlg.msg)); C.dlgClose(ans(said.at(-1)!)) } await tick() } await p; await C.whenLoaded(); return said.join(' || ') }
+async function bring(f: any) { (window as any).__pickOpenForTests = async () => ({ name: 'b.json', text: JSON.stringify(f) }); try { return await job(() => C.importClick()) } finally { delete (window as any).__pickOpenForTests } }
+it('S01 today: a file by names alone is taken only in a file of the newest version, which the app writes only for a course it could not convert; a file of an older version is refused', async () => {
+  document.body.innerHTML = '<div id="board"></div>'; setStorageImpl(trackerTarget(new Whiteboard())); setPeople([{ id: 'p1', cs: 'Raven', seat: 'FCP', q: 'OCU', sxo: false }] as any); C.resetInitForTests(); await C.rehydrateForTests(); await C.init(); await C.whenLoaded()
+  // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- a file is its JSON text
+  const f = JSON.parse(JSON.stringify(F.buildFile({ savedAt: '2026-12-31T00:00:00Z', students: await C.collectStudents() }))), y = C.curSylId(), cv = f.students.byCourse[C.course]
+  cv.bySyllabus = { [y]: { roster: ['STUDENT A'], marks: { 'STUDENT A': { [C.SYL[0].id]: { g: 'dco', f: 0 } } }, dates: {} } }; cv.pace = {}; cv.lulls = {}
+  const a = C.roster.find((r: any) => r.name === 'STUDENT A').id, old = structuredClone(f); old.version = 2
+  const saidOld = await bring(old); expect(saidOld).not.toMatch(/students & marks restored/i); expect(C.gradeOf(a, C.SYL[0].id)).toBe(0)
+  const said = await bring(f); expect(said).toMatch(/students & marks restored/i); expect(C.gradeOf(a, C.SYL[0].id)).toBe('dco')
+}, 30_000)

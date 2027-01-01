@@ -1,0 +1,14 @@
+
+/* ---- Astra 1's finds 1 and 2, seen here first (chat 713, 1 Jan 27): in the held test's file, on the whole app ---- */
+const gradeNow = async () => { const id = C.SYL[0].id, who = C.active; await act(async () => { C.openPop(id, { clientX: 1, clientY: 1 }); await C.popGrade('dco') }); await settle(); return [who, id] as const }
+const wholeFile = async () => copy(F.buildFile({ savedAt: '2026-12-31T00:00:00Z', charts: await C.collectCharts(undefined, { deleted: true }), students: await C.collectStudents() }))
+it('ZZQ2 a copy named as a deleted built-in: exported, the copy deleted, the built-in restored, the file brought in: the copy and its student\'s grade are back', async () => {
+  vi.spyOn(console, 'error').mockImplementation(() => {}); await app('hunter'); await goTracker(); keepClean()
+  const ids = C.orderedSylIds() as string[], away = ids.find(x => C.sylNameOf ? C.sylNameOf(x) === '2026' : /2026/.test(x))!, base = ids.find(x => x !== away)!
+  await go(away); const nm = C.curSylName(); const g0 = await run(() => C.delSyl()); console.log('q', JSON.stringify([nm, base, away, g0, C.orderedSylIds()]))
+  if (C.curSylId() !== base) await go(base)
+  const mine = await chart(nm); await addNth(0); const [who, id] = await gradeNow(); const f = await wholeFile(); console.log('file', JSON.stringify([f.charts.order, f.charts.deleted, f.charts.sylcat.map((e: any) => [e.id, e.name])]))
+  await run(() => C.delSyl()); await act(async () => { await C.restoreHiddenSyl(away) }); await settle(); console.log('now', JSON.stringify(C.orderedSylIds()))
+  const said = await bring(f); console.log('said', JSON.stringify(said)); console.log('after', JSON.stringify(C.orderedSylIds().map((x: string) => x)))
+  expect(C.orderedSylIds(), 'the copy').toContain(mine); expect(JSON.parse((await C.storedRecordForTests(`v3:${C.course}:${mine}:m:${who}`)) || '{}')[id]?.g).toBe('dco')
+}, 60_000)

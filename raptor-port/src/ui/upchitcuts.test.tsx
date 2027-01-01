@@ -11,7 +11,7 @@
    things the try must not do: change anything, or lose what was typed in an open window. */
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, afterAll, beforeAll, vi } from 'vitest'
 import { InputsPage } from './InputsPage'
 import { commitNewInput, giveBackCuts, upchitDeleteAsk } from './inputedit'
 import { InputEditor } from './InputWindow'
@@ -32,6 +32,10 @@ import { INPEDIT, MEDMOVE, setInpEdit, setMedMove } from './pops'
 import { docAdd } from '../state/docs'
 import { gateCuts, setInputGate } from '../state/inputgate-hook'
 import { CmdRefused } from '../command'
+
+/* read on a day of the app's own weeks, not on today's: left to the clock, it failed from 1 January 2027 on */
+beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 6, 13, 9)) })
+afterAll(() => { vi.useRealTimers() })
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 
 let host: HTMLDivElement, root: Root

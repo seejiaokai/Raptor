@@ -3,7 +3,10 @@
 A refusal of the PC's door, or a wait for the PC given up, is neither a pass nor a break caught: the script says so and
 stops there. It stops by SystemExit, so a `finally` around the run still puts the broken file back.
 """
-import re, sys
+import os, re, sys
+
+# Marked for every script that imports this: a slow test file of a break list is not sent away while the line is broken (D4851).
+os.environ['PC_BREAK_RUN'] = '1'
 
 NOT_RUN = re.compile(r'^PC (?:DOOR|BUSY) — NOT RUN', re.M)
 

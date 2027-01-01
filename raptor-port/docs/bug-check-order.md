@@ -219,9 +219,9 @@ Two scenario designers stay (D4056), Astra and a fresh Opus (D4345). Sonnet walk
 walks medium and high risk (D4342). Until he says to go back to Sonnet, a fresh Opus does Sonnet's walks and alone signs off (D4365). At low risk one Astra reads and covers both jobs. At medium risk one Astra and
 one Opus read, at high risk two Astras and one Opus, all blind. Opus covers security. Opus builds and fixes. When a
 fix fails once or a reader says the design is wrong, a fresh Fable finds the cause and redesigns (D4340). If the same fault
-is still there or comes back after that redesign, a fresh Astra, on extra thinking, redesigns alone, a fresh Opus only
-checks its design, and Opus builds it. If that fails too, stop and tell him. Open `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md`
-before the first fix of any bug (D4871). Keep the
+is still there or comes back after that redesign, stop, offer him a simpler way, such as refusing the case, and wait (D4856).
+Only if he says no, a fresh Astra, on extra thinking, redesigns alone, a fresh Opus only checks its design, and Opus builds it. If that fails too, stop and tell him. Open `raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md`
+before the first fix of any bug (D4856). Keep the
 multi-squadron and database limits exceptions. Record stopped multi-squadron fix reads as partial without replacing Astra (D2232).
 Open the Delegate and Review rows of `.claude/skills/SUPERPOWERS-VENDORED.md` change 10 at dispatch
 and on return. Apply the project's checks and reader rules throughout.
@@ -324,7 +324,7 @@ than dispositioned:
 > finding and this exclusion does not touch it.
 
 Also: demand **exact, step-by-step fix instructions per finding**, not a direction. From Astra, proof and a test that
-catches the bug come before a long fix, and what is only suspected is marked so (D4871). And demand
+catches the bug come before a long fix, and what is only suspected is marked so (D4856). And demand
 **explicit negatives** ("I checked X and found nothing") — a confident all-clear from one model on
 an area the other found a defect in is the cheapest possible pointer to a real bug.
 
@@ -374,7 +374,7 @@ and host check (automation filed as `[CHECK-TOOLS-HARDEN]` (g)).
   lost read goes on the reads-owed list (19 and 20 Nov 26: readers stopped by their provider in fix reads 5, 8, 9, 10,
   11 and 13; a re-run on a cut brief was refused).
 - A code reader's brief says where its proof tests go — its own scratch folder, never a test name under the app's
-  source (staging while helpers work: the dispatching guide's "Stage by explicit path") (8 Nov 26: a reader's
+  source, except in an exported copy of its own, where they go under `raptor-port/src/` so that they can be sent (`codex-guide.md`, step 3: D4851) (staging while helpers work: the dispatching guide's "Stage by explicit path") (8 Nov 26: a reader's
   deliberately failing test was swept into the builder's commit).
 - A recommended answer to a question parked for him is checked against his words in the full rows — not only that
   the question is still open.
@@ -640,7 +640,7 @@ handed; their faults becoming scenarios; the walk sized after their fixes; how t
 
 **Order of steps in FULL:** build → open the pull request into `main` (GitHub's run is the gates; it goes during the first
 check) → roll-call and door check → the walk and the required reads (the same brief under §4) in the order above, **the
-sizing step (§7.0)** before the walk; what the first finds is fixed before the second starts (the touched tests on his PC;
+sizing step (§7.0)** before the walk; what the first finds is fixed before the second starts (the touched tests, by `shipping-steps.md` §The checks;
 the fixes pushed as a draft once the run in progress has finished, D151, D4701) → fix what the second finds → re-walk only what the fixes
 touched → finish and push the sheet and the closing records → a draft marked ready (a job that needed no fix is ready already), GitHub's full check green on the last pushed commit (never the quick one, D4701) → the owner's look → his "merge live". Once the
 repo is private again, each "gates" step is the full set on his PC (D1086).
@@ -664,7 +664,7 @@ regression: a step whose premise the fix itself consumed (nothing unsaved is lef
 on top of the window it used to hide behind) is walked again with a fresh premise, not reported.
 
 **Before any fix,** list and test the bug's nearby cases, and order the simplest complete fix: step 1 of
-`raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md` (D4871).
+`raptor-port/docs/superpowers/specs/2026-12-31-failed-fix-trial-rules.md` (D4856).
 
 **A fix is new code.** Give fresh readers just the fix and the findings it answers, at the seats and rounds
 in How we work §Models and readers (D4341). Ask "is each fix right and complete, and what did it break beside it?"
@@ -672,7 +672,7 @@ Repeat on each round's fixes for at most about three rounds (the agent's cap). T
 was last and what carries the rest. At that point record what must be fixed, what can be filed and what
 must stay unchanged until proved. Keep every required final read. A fault still there after its fix, one that comes back, or any
 reader's design objection stops patching immediately for a fresh Fable rethink (D4340), or, for the same fault after
-a Fable's redesign, for the redesign §4 names (D4871). "All
+a Fable's redesign, for the question to him and, only on his no, the redesign §4 names (D4856). "All
 findings fixed" is a claim about the findings, not about the fixes. **A fix that turns a refusal into a skip, a block
 or a lasting state** lists every twin path (undo AND redo, add AND remove) and every step that can sit behind the blocked
 one and still pick it, each with a test, before it is called complete (22 Oct 26: the read's fix unjammed Undo; the

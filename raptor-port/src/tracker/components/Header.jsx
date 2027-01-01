@@ -4,6 +4,7 @@ import * as core from '../app/core.js';
 import { isComposing } from './keys.js';
 import Legend from './Legend.jsx';
 import FlexSettings from './FlexSettings.jsx';
+import ChartNet from './ChartNet.jsx';
 import { fixedOrigin } from '../../ui/kbscroll';
 import { useStands } from '../../ui/sheetfocus';
 
@@ -243,6 +244,12 @@ export default function Header() {
      every login now. The one thing an admin alone changes is the flex settings
      (D1014) — their ⚙ is drawn for everyone too, read-only for a member. */
 
+  /* THE CLOSED CREW BOX (D4960; a Fable's design, 1 Jan 27): an archived or deleted man's says "RECON" in grey, its open list
+     "RECON · archived", as a phone's own list cannot be counted on to show grey. A closed native box says only its option's own
+     words, so there are two, for everybody: the real one, pressed and opened, and over it one of the callsigns alone, which is
+     what is seen and what gives the width; it takes no press and no Tab. So his box differs from any other's by its grey alone.
+     Its key is the names: Chrome does not measure such a box again as a name in it changes. */
+  const gone = core.goneWord(core.active), names = core.roster.map(r => core.nameOf(r.id));
   return (
     <header>
       <div>
@@ -256,10 +263,16 @@ export default function Header() {
             separate phone rule. It stays INSIDE .controls because the header
             checks scope to "header .controls" and a sibling would silently
             drop out of them. */}
+        {/* eslint-disable-next-line react-doctor/html-label-has-single-control -- the second box is only what is seen: inert, no press, no Tab; the label's own is the first, the real one */}
         <label className="sub"><span className="lbltx">Crew</span>{' '}
-          <select id="activeSel" value={core.active || ''} onChange={e => core.setActive(e.target.value)}>
-            {core.roster.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
-          </select>
+          <span className={'crewbox' + (gone ? ' gone' : '')}>
+            <select id="activeSel" value={core.active || ''} onChange={e => core.setActive(e.target.value)}>
+              {core.roster.map(r => <option key={r.id} value={r.id}>{core.fullName(r.id)}</option>)}
+            </select>
+            <select key={JSON.stringify(names)} className="crewshow" aria-hidden="true" tabIndex={-1} inert value={core.active || ''} onChange={() => {}}>
+              {core.roster.map((r, i) => <option key={r.id} value={r.id}>{names[i]}</option>)}
+            </select>
+          </span>
         </label>
         {/* Course: pick from the dropdown; the ✎ pencil beside it holds add /
             rename / reorder / delete (owner, 9 Sep 26 — the wide "Course ▾"
@@ -341,7 +354,7 @@ export default function Header() {
 
         {/* The flex settings' ⚙ (owner D1014, D1018, 18 Oct 26 — the picture 02-topbar-proposed): after Find event, before
             the bar's own Hide; for everyone — an admin changes them, a member sees them read-only. */}
-        <FlexSettings />
+        <ChartNet at={core.getVersion()} win="flexWinOpen"><FlexSettings /></ChartNet>
 
         {/* Hide the whole bar to give the chart the column (owner phone ask,
             9 Sep 26). It sits at the END of the choose/act group, LEFT of the

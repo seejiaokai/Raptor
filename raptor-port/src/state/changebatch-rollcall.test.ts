@@ -15,7 +15,7 @@
    3. THE STAND-IN READER (plan §3 phase 4.2): a second client, holding the store as it stood when it last read, reads
       the batches written since its mark, re-reads EACH named row ONCE, and ends with the first client's view — an
       input, a day, a war record and a history line — without reading anything else. */
-import { describe, it, expect, beforeAll, afterAll } from 'vitest'
+import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest'
 import { inView } from '../engine/unitview'
 import { INPUTS, inpId } from '../engine/inputs'
 import { storeBackend, store } from '../engine/hooks'
@@ -50,6 +50,10 @@ import { PEOPLE } from '../engine/people'
 import { PERMS, T } from './perms'
 import { NOTICES } from './notices'
 import { unreadFor, markAllNoticesRead } from './noticeseen'
+
+/* read on a day of the app's own weeks, not on today's: left to the clock, it failed from 1 January 2027 on */
+beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 6, 13, 9)) })
+afterAll(() => { vi.useRealTimers() })
 
 let be: MemoryBackend
 let wb: Whiteboard
@@ -129,7 +133,7 @@ describe('the roll-call: every save after boot carries its batch', () => {
     await trk.init()
     inTrkInit = false
     const Z = 'sROLLZ'
-    if (!(trk as any).byName('ROLL Z')) ((trk as any).roster as any).push({ id: Z, name: 'ROLL Z' })
+    if (!(trk as any).roster.some((e: any) => e.id === Z)) ((trk as any).roster as any).push({ id: Z, name: 'ROLL Z' })
     if (!(trk as any).marks[Z]) (trk as any).marks[Z] = {}
     await (trk as any).setEpw(Z, '4')
     await (trk as any).doUndo()

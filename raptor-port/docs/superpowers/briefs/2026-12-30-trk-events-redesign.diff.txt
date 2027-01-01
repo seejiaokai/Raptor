@@ -1,0 +1,876 @@
+diff --git a/raptor-port/src/test-support/trk-chart-random.ts b/raptor-port/src/test-support/trk-chart-random.ts
+new file mode 100644
+index 0000000..3fc7d68
+--- /dev/null
++++ b/raptor-port/src/test-support/trk-chart-random.ts
+@@ -0,0 +1,33 @@
++/* [TRK-EVENTS-LIST-UNCHECKED] A chart's event list made at random from a fixed seed, sound until broken, then broken
++   at random in every way a typed list, a hand-made file or an old stored chart can be wrong. Shared by the rule's own
++   test (tracker/trk-chart-sound.test.ts) and the three doors' (tracker/trk-events-list.test.ts). */
++import { rng } from './undo-rng'
++export const ODD_CODES = ['A', 'B', 'C', 'D', 'E', '101', 'ST-01', 'A B', 'A\rB', 'A\nB', '', 'constructor', 'toString', '__proto__', 'valueOf', 'hasOwnProperty']
++export const ODD_VALUES: any[] = [null, undefined, true, false, 0, 7, 1.5, '', 'word', [], ['A'], [7], [null], {}, { a: 1 }, { toString: null }, { toString: null, valueOf: null }]
++const plain = (e: any) => !!e && typeof e === 'object' && !Array.isArray(e)
++export function randomList(r: ReturnType<typeof rng>, breakIt: boolean): any[] {
++  const n = 1 + r.n(6), codes = ['A', 'B', 'C', 'D', 'E', '101', 'ST-01'].slice(0, n), list: any[] = []
++  codes.forEach((id, i) => {
++    /* prerequisites only from earlier events: sound until broken */
++    const e: any = { id, type: r.of(['sim', 'flight', 'acad', 'test', 'device']), seq: i, prereqs: codes.slice(0, i).filter(() => r.n(3) === 0) }
++    if (r.n(4) === 0) e.label = 'L' + i
++    if (r.n(5) === 0) e.num = String(i)
++    if (r.n(6) === 0) e.prereqs.push('NOT-HERE')
++    list.push(e)
++  })
++  if (breakIt) for (let k = 1 + r.n(3); k > 0; k--) {
++    const i = r.n(list.length), how = r.n(9)
++    if (!plain(list[i])) break
++    if (how === 0) list[i] = r.of(ODD_VALUES)
++    else if (how === 1) list[i].id = r.of([...ODD_CODES, ...ODD_VALUES])
++    else if (how === 2) list[i].prereqs = r.of([...ODD_CODES, ...ODD_VALUES])
++    else if (how === 3) list[i].prereqs = [r.of([...ODD_CODES, ...ODD_VALUES]), r.of(ODD_CODES)]
++    else if (how === 4) list[i][r.of(['label', 'type', 'num', 'seq', 'phase', 'color', '_b'])] = r.of(ODD_VALUES)
++    else if (how === 5) list.push({ ...list[i] })
++    else if (how === 6) { if (Array.isArray(list[i].prereqs)) list[i].prereqs.push(list[i].id) }
++    else if (how === 7) { const j = r.n(list.length); if (plain(list[j]) && Array.isArray(list[i].prereqs) && Array.isArray(list[j].prereqs)) { list[i].prereqs.push(list[j].id); list[j].prereqs.push(list[i].id) } }
++    else delete list[i].prereqs
++  }
++  /* as a store or a file would hold it: nothing undefined */
++  return JSON.parse(JSON.stringify(list, (_k, v) => v === undefined ? null : v))
++}
+diff --git a/raptor-port/src/tracker/app/core.js b/raptor-port/src/tracker/app/core.js
+index 61d58ec..9f77699 100644
+--- a/raptor-port/src/tracker/app/core.js
++++ b/raptor-port/src/tracker/app/core.js
+@@ -1535,7 +1535,11 @@ export function builtinOf(id) { return (isBuiltinSylId(id) && sylEntry(id)) ? id
+    never as Object.prototype's (review CSID-REV-08). Resolve an override ONLY for
+    a live catalogue entry, so a stale/orphan customDefs id (no entry) does not
+    resurrect an identity the catalogue excludes (review CSID-B07). */
+-function sylSource(id) { if (customDefs && has(customDefs, id) && sylEntry(id)) return customDefs[id]; const b = baseOf(id); return b ? SYLLABI[b] : null; }
++/* THE OPENING DOOR ([TRK-EVENTS-LIST-UNCHECKED]): every reader of a stored chart comes through here — the three loads,
++   Export, the "deleted and not saved yet" guards, ✓ Save changes — so here the stored list is made one the app can
++   draw (fileFormat.js openable). It never refuses: a chart that would not draw left no way to reach Edit events and
++   mend it. A sound chart comes back as the very list stored; the store itself is not written. */
++function sylSource(id) { if (customDefs && has(customDefs, id) && sylEntry(id)) return FMT.openable(customDefs[id]); const b = baseOf(id); return b ? SYLLABI[b] : null; }
+ export function allSylIds() { return SYLS.map(e => e.id).filter(id => !isHidden(id)); }
+ export function orderedSylIds() {
+   const all = allSylIds(), allSet = new Set(all);
+@@ -2732,8 +2736,11 @@ export function markHtml(s, id) {
+ }
+ /* Escapes for both text and attribute contexts: the result is interpolated into
+    attribute values (e.g. data-id="…"), so quotes must be escaped too or a name
+-   containing one breaks out and injects arbitrary attributes. */
+-export function escapeId(s) { return (s + '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
++   containing one breaks out and injects arbitrary attributes. A carriage return
++   is written as its number: the page reads a bare one as a line feed, so two
++   codes a line break apart came back from data-id as one, and a press on either
++   ball graded the same event ([TRK-EVENTS-LIST-UNCHECKED]). */
++export function escapeId(s) { return (s + '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/\r/g, '&#13;'); }
+ 
+ /* annulus sector path (deg, clockwise, y-down) */
+ function sector(cx, cy, rO, rI, a0, a1) {
+@@ -6519,13 +6526,30 @@ export async function saveSylText(text) {
+     if (!Array.isArray(arr)) throw new Error('Must be a JSON array');
+     /* an event's code is TEXT, as Import requires: marks are filed under it, and a bare number (101 for "101") never matched
+        its own marks, so deleting the event left them stored (D124) */
+-    const code = x => typeof x === 'number' ? String(x) : x;
++    /* …but only a number the browser gives back as it was typed: 1.10 reads as 1.1 and a 17-digit number as its
++       neighbour, and that event would get another code and leave its marks behind. Such a number stays a number,
++       and the rule below refuses it ([TRK-EVENTS-LIST-UNCHECKED]) */
++    const respelt = FMT.respeltNumbers(text);
++    const code = x => typeof x === 'number' && !respelt.has(x) ? String(x) : x;
++    /* what has only one meaning is put right first, on this parsed copy: a number for a code, prerequisites left out
++       (none), a number for a label (its text, as for a code) */
+     arr.forEach((e, i) => {
+-      if (typeof e.id === 'number') e.id = code(e.id);
++      if (!e || typeof e !== 'object' || Array.isArray(e)) return;
++      e.id = code(e.id);
+       if (Array.isArray(e.prereqs)) e.prereqs = e.prereqs.map(code);
+-      if (!e.id || typeof e.id !== 'string' || !e.type) throw new Error('Event ' + i + ' needs id and type');
++      if (typeof e.label === 'number') e.label = String(e.label);
+       e.phase = e.phase || 'Unphased'; e.seq = (e.seq != null) ? e.seq : i; e.prereqs = e.prereqs || [];
+     });
++    /* THE GUARD RAIL (D2404): the list must be a sound chart — the one rule, fileFormat.js chartFault — before
++       anything changes. It used to be looked at for a code and a type only, so `"prereqs":"ST-01"` was put in place,
++       the window closed, and the drawing failed on every page from then on. A refusal here leaves the chart, the
++       store, ✓ Save changes, both Undo lists and the window with its text as they were. Only sentences the app
++       already says (D1625): the clearer ones, naming the event, wait for him. */
++    const bad = FMT.chartFault(arr, e => e.type ? null : 'type');
++    if (bad) throw new Error(bad.what === 'twice' ? 'An event with that name already exists.'
++      : bad.what === 'own' ? 'An event cannot be its own prerequisite.'
++      : bad.what === 'loop' ? 'Those links would create a loop.'
++      : 'Event ' + bad.at + ' needs id and type');
+     /* the same refusal as + Add (D124): a code deleted from this chart and not
+        saved yet still has its marks filed, so putting it back through the list
+        would bring them back with it (the two code reads, Fable F-B) */
+diff --git a/raptor-port/src/tracker/app/fileFormat.js b/raptor-port/src/tracker/app/fileFormat.js
+index 1c18c8c..0216010 100644
+--- a/raptor-port/src/tracker/app/fileFormat.js
++++ b/raptor-port/src/tracker/app/fileFormat.js
+@@ -178,10 +178,15 @@ function checkCharts(c, version, otherCat) {
+   for (const [name, events] of Object.entries(c.syllabi || {})) {
+     if (!Array.isArray(events))
+       throw new Error('The “' + name + '” chart in that file is damaged, so it has not been opened.');
++    /* IMPORT's door on the one rule below (eventFault). Refused, as before: an event with no usable code, and
++       prerequisites that are no list of codes — nothing can be filed under them. Taken as it came: a code twice (a
++       backup made from a chart that holds one must still come back whole) and a 'field' fault (a label or a number
++       typed as a list or a record), which the opening door puts right each time the chart is read (openable). */
+     for (const e of events) {
+-      if (!isPlainObject(e) || typeof e.id !== 'string' || !e.id)
++      const what = eventFault(e);
++      if (what === 'code')
+         throw new Error('The “' + name + '” chart in that file has an event with no name, so it has not been opened.');
+-      if (e.prereqs != null && (!Array.isArray(e.prereqs) || e.prereqs.some(p => typeof p !== 'string')))
++      if (what === 'prereqs')
+         throw new Error('The “' + name + '” chart in that file lists a bad prerequisite on ' + e.id + ', so it has not been opened.');
+     }
+     const bad = firstCycle(events);
+@@ -189,6 +194,85 @@ function checkCharts(c, version, otherCat) {
+   }
+ }
+ 
++/* ============ WHAT A SOUND CHART IS — said once, here ([TRK-EVENTS-LIST-UNCHECKED], 30 Dec 26) ============
++   The drawing, the grading and every window read a chart's events as this, and nothing checked it in one place: each
++   door had its own partial test, so a list one door took blanked the app at the next drawing. The rule:
++     - a list of plain records, each with a CODE: text, not empty;
++     - `prereqs`: a list of codes (left out or null means none);
++     - `label`, if given: text. `type`, `num`, `seq`: plain values (text, a number, true/false, nothing) — the app
++       prints them and sorts by them, and a list or a record there cannot be printed;
++     - no code twice: marks are filed under the code, so two events would share one mark (D124);
++     - no event that waits for itself, alone or round a circle.
++   A code is also never one of the words every table in the browser already carries ("constructor", "toString"…):
++   the app looks codes up in plain tables, where such a word finds the browser's own entry instead of an event.
++   THREE DOORS let a chart in, and each asks here:
++     Edit events (core.js saveSylText) — chartFault: refuses, before anything changes;
++     Import (checkCharts above) — eventFault and firstCycle: refuses what cannot be filed, takes the rest;
++     a stored chart being opened (core.js sylSource) — openable: never refuses, the app must open so it can be mended. */
++const isName = c => typeof c === 'string' && !(c in Object.prototype);
++const isCode = c => isName(c) && c !== '';
++const isPlainValue = v => v == null || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean';
++const PLAIN_FIELDS = ['type', 'num', 'seq'];
++
++/* What is wrong with ONE event taken alone — 'code', 'prereqs' or 'field' — or null. */
++export function eventFault(e) {
++  if (!isPlainObject(e) || !isCode(e.id)) return 'code';
++  if (e.prereqs != null && (!Array.isArray(e.prereqs) || !e.prereqs.every(isName))) return 'prereqs';
++  if ((e.label != null && typeof e.label !== 'string') || PLAIN_FIELDS.some(f => !isPlainValue(e[f]))) return 'field';
++  return null;
++}
++
++/* What is wrong with a whole chart, or null: the first event at fault in list order — its own shape, then `more`
++   (a door's own extra demand on an event: Edit events asks for a type), then a code met earlier, then itself among
++   its prerequisites — and, once every event is sound, a circle. `at` is the event's place in the list. */
++export function chartFault(events, more) {
++  if (!Array.isArray(events)) return { what: 'list' };
++  const seen = new Set();
++  for (let at = 0; at < events.length; at++) {
++    const e = events[at];
++    const what = eventFault(e) || (more && more(e)) || (seen.has(e.id) ? 'twice' : (e.prereqs || []).includes(e.id) ? 'own' : null);
++    if (what) return { what, at, id: isPlainObject(e) && isCode(e.id) ? e.id : null };
++    seen.add(e.id);
++  }
++  const loop = firstCycle(events);
++  return loop ? { what: 'loop', loop } : null;
++}
++
++/* A STORED chart as the app may open it. This door cannot refuse: a chart that will not draw leaves no way to reach
++   Edit events and mend it. So what has only one meaning is put right — prerequisites left out are none, one code
++   without its brackets is a list of that code, a number for a label is its text — and what has none is left out of
++   the copy in hand: a record with no usable code, a prerequisite that is no code, a label or a number that is a list
++   or a record. The store is not written here; it changes when he next saves the chart. A code twice and a circle are
++   left as they are: the drawing copes with both, nothing says which event or link he meant to keep, and Edit events
++   refuses the next Save there until he has chosen. A sound chart comes back as the very list given: same bytes. */
++export function openable(events) {
++  if (!Array.isArray(events)) return [];
++  const sound = e => eventFault(e) === null && Array.isArray(e.prereqs);
++  if (events.every(sound)) return events;
++  return events.filter(e => isPlainObject(e) && isCode(e.id)).map(e => {
++    if (sound(e)) return e;
++    const c = { ...e };
++    c.prereqs = Array.isArray(e.prereqs) ? e.prereqs.filter(isName) : (isCode(e.prereqs) ? [e.prereqs] : []);
++    if (typeof c.label === 'number') c.label = String(c.label);
++    else if (c.label != null && typeof c.label !== 'string') delete c.label;
++    for (const f of PLAIN_FIELDS) if (!isPlainValue(c[f])) delete c[f];
++    return c;
++  });
++}
++
++/* The bare numbers in a typed list that the browser does not give back as typed: 1.10 reads as 1.1, 1.0 as 1, a
++   17-digit number as its neighbour. A code typed so would become another code and leave its marks behind (D124), and
++   once the text is read the spelling is gone — so it is looked for in the text itself. Text in quotes is passed over
++   by the first half of the pattern; the list has already been read as JSON, so every other number is found whole. */
++export function respeltNumbers(text) {
++  const out = new Set();
++  for (const m of String(text).matchAll(/"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?/g)) {
++    const t = m[0];
++    if (t[0] !== '"' && String(Number(t)) !== t) out.add(Number(t));
++  }
++  return out;
++}
++
+ /* A prerequisite loop makes the chart's own level-finder recurse until the
+    stack gives out, which kills every later render. Cheaper to refuse the file. */
+ export function firstCycle(events) {
+diff --git a/raptor-port/src/tracker/trk-chart-sound.test.ts b/raptor-port/src/tracker/trk-chart-sound.test.ts
+new file mode 100644
+index 0000000..be11f95
+--- /dev/null
++++ b/raptor-port/src/tracker/trk-chart-sound.test.ts
+@@ -0,0 +1,134 @@
++/* [TRK-EVENTS-LIST-UNCHECKED] THE ONE RULE FOR A SOUND CHART (app/fileFormat.js: eventFault, chartFault, openable,
++   respeltNumbers), by itself, in plain Node — no page, no store. The three doors that use it are pressed in
++   trk-events-list.test.ts (the engine) and trk-events-list-app.test.tsx (the whole app). */
++import { describe, expect, it } from 'vitest'
++import * as FMT from './app/fileFormat.js'
++import { SYLLABI } from './data/syllabi.js'
++import { rng } from '../test-support/undo-rng'
++import { randomList } from '../test-support/trk-chart-random'
++const F: any = FMT
++const ev = (id: any, more: any = {}) => ({ id, type: 'sim', prereqs: [], ...more })
++const fileOf = (events: any) => ({ format: 'ocu-tracker', version: 2, contains: { charts: true }, charts: { order: ['X'], syllabi: { X: events } } })
++const importSays = (events: any): string | null => { try { F.readFile(fileOf(events)); return null } catch (e: any) { return String(e.message) } }
++/* every name a plain table in the browser already carries */
++const INHERITED = Object.getOwnPropertyNames(Object.prototype)
++
++describe('one event against the rule', () => {
++  it('a sound event has no fault', () => {
++    expect(F.eventFault(ev('A'))).toBeNull()
++    expect(F.eventFault({ id: 'A' }), 'prerequisites left out are none').toBeNull()
++    expect(F.eventFault({ id: 'A', prereqs: null })).toBeNull()
++    expect(F.eventFault(ev('A', { prereqs: ['NOT-ON-THE-CHART', ''] })), 'a prerequisite naming no event stays legal').toBeNull()
++    expect(F.eventFault(ev('A', { label: 'Alpha', num: '3', seq: 4, phase: ['kept', 'as', 'typed'], notes: { any: 1 } })), 'a field the app never reads may hold anything').toBeNull()
++  })
++  it.each([[null], ['word'], [7], [[]], [{}], [{ id: '' }], [{ id: 7 }], [{ id: true }], [{ id: ['A'] }], [{ id: { a: 1 } }]])('no usable code: %j', (e) => {
++    expect(F.eventFault(e)).toBe('code')
++  })
++  it.each(INHERITED)('the browser\'s own word %s is no code and no prerequisite', (w) => {
++    expect(F.eventFault(ev(w))).toBe('code')
++    expect(F.eventFault(ev('A', { prereqs: [w] }))).toBe('prereqs')
++  })
++  it.each([['ST-01'], [7], [true], [{ a: 1 }], [''], [0], [false], [[7]], [[true]], [[null]], [[['A']]], [[{ toString: null }]]])('prerequisites that are no list of codes: %j', (p) => {
++    expect(F.eventFault(ev('A', { prereqs: p }))).toBe('prereqs')
++  })
++  it.each([['label', 12], ['label', true], ['label', {}], ['label', ['x']], ['label', { toString: null }], ['type', {}], ['type', ['sim']], ['num', { a: 1 }], ['num', [1]], ['seq', {}], ['seq', [1]], ['seq', { toString: null, valueOf: null }]])('%s as %j cannot be printed', (f, v) => {
++    expect(F.eventFault(ev('A', { [f]: v }))).toBe('field')
++  })
++})
++
++describe('a whole chart against the rule', () => {
++  it('each shipped chart is sound, and opens as the very list shipped', () => {
++    const names = Object.keys(SYLLABI as any)
++    expect(names.length).toBeGreaterThanOrEqual(4)
++    for (const n of names) {
++      const list = (SYLLABI as any)[n], before = JSON.stringify(list)
++      expect(F.chartFault(list, (e: any) => e.type ? null : 'type'), n).toBeNull()
++      expect(F.openable(list), n + ': the same list, not a copy').toBe(list)
++      expect(JSON.stringify(list), n + ': untouched').toBe(before)
++      expect(importSays(list), n).toBeNull()
++    }
++  })
++  it('the first fault in list order is the one told', () => {
++    expect(F.chartFault('x')).toEqual({ what: 'list' })
++    expect(F.chartFault([ev('A'), null])).toEqual({ what: 'code', at: 1, id: null })
++    expect(F.chartFault([ev('A'), ev('B', { prereqs: 'A' })])).toEqual({ what: 'prereqs', at: 1, id: 'B' })
++    expect(F.chartFault([ev('A'), ev('B', { label: {} })])).toEqual({ what: 'field', at: 1, id: 'B' })
++    expect(F.chartFault([ev('A'), ev('B'), ev('A')])).toEqual({ what: 'twice', at: 2, id: 'A' })
++    expect(F.chartFault([ev('A', { prereqs: ['A'] })])).toEqual({ what: 'own', at: 0, id: 'A' })
++    expect(F.chartFault([ev('A', { prereqs: ['B'] }), ev('B', { prereqs: ['A'] })])).toEqual({ what: 'loop', loop: 'A → B → A' })
++    /* a door's own demand comes after the event's shape and before the code met earlier */
++    const type = (e: any) => e.type ? null : 'type'
++    expect(F.chartFault([ev('A'), { id: 'A' }], type)).toEqual({ what: 'type', at: 1, id: 'A' })
++    /* Astra's order: A needing itself first, A again second, null third — the first event at fault is told */
++    expect(F.chartFault([ev('A', { prereqs: ['A'] }), ev('A'), null]).what).toBe('own')
++    expect(F.chartFault([null, ev('A', { prereqs: ['A'] }), ev('A')]).what).toBe('code')
++  })
++})
++
++describe('a stored chart made openable', () => {
++  it('puts right what has one meaning, and leaves out what has none', () => {
++    expect(F.openable('x')).toEqual([])
++    expect(F.openable(null)).toEqual([])
++    expect(F.openable([{ id: 'A', type: 'sim' }])).toEqual([{ id: 'A', type: 'sim', prereqs: [] }])
++    expect(F.openable([{ id: 'A', prereqs: null }])).toEqual([{ id: 'A', prereqs: [] }])
++    expect(F.openable([ev('A'), ev('B', { prereqs: 'A' })])[1].prereqs, 'the brackets left off').toEqual(['A'])
++    for (const p of [7, true, { a: 1 }, '', 'constructor']) expect(F.openable([ev('B', { prereqs: p })])[0].prereqs, JSON.stringify(p)).toEqual([])
++    expect(F.openable([ev('B', { prereqs: ['A', true, 7, null, { a: 1 }, 'toString', 'C'] })])[0].prereqs).toEqual(['A', 'C'])
++    expect(F.openable([ev('A', { label: 12 })])[0].label).toBe('12')
++    for (const l of [{}, ['x'], true, { toString: null }]) expect('label' in F.openable([ev('A', { label: l })])[0], JSON.stringify(l)).toBe(false)
++    expect(F.openable([ev('A', { type: {}, num: [1], seq: { a: 1 } })])[0]).toEqual({ id: 'A', prereqs: [] })
++    expect(F.openable([null, 'word', 7, [], {}, { id: '' }, { id: 7 }, ev('constructor'), ev('__proto__'), ev('A')])).toEqual([ev('A')])
++  })
++  it('leaves a code twice and a circle as stored (nothing says which he meant), and never writes on the list given', () => {
++    const twice = [ev('A'), ev('A', { type: 'flight' })], loop = [ev('A', { prereqs: ['B'] }), ev('B', { prereqs: ['A'] })]
++    expect(F.openable(twice)).toBe(twice)
++    expect(F.openable(loop)).toBe(loop)
++    const broken = [ev('A'), { id: 'B', type: 'sim', prereqs: 'A', label: 12 }], before = JSON.stringify(broken)
++    const got = F.openable(broken)
++    expect(JSON.stringify(broken), 'the stored list is not written').toBe(before)
++    expect(got[0], 'a sound event is the same record').toBe(broken[0])
++    expect(got[1]).toEqual({ id: 'B', type: 'sim', prereqs: ['A'], label: '12' })
++  })
++})
++
++describe('the numbers the browser does not give back as typed', () => {
++  it.each([['4503599627370496.1', 4503599627370496], ['1e-400', 0], ['9007199254740993', 9007199254740992], ['1.10', 1.1], ['1.0', 1], ['1e2', 100], ['12345678901234567890', 12345678901234567000]])('%s is respelt', (typed, read) => {
++    const set = F.respeltNumbers('[{"id":' + typed + ',"type":"sim"}]')
++    expect(JSON.parse(typed)).toBe(read)
++    expect(set.has(read)).toBe(true)
++  })
++  it('a number kept as typed is not, and text in quotes is passed over', () => {
++    expect([...F.respeltNumbers('[{"id":101,"seq":2.5,"prereqs":[7,-3]}]')]).toEqual([])
++    expect([...F.respeltNumbers('[{"id":"1.10","label":"say \\"1.0\\" and 1e2","x":"\\\\"},{"id":"007"}]')]).toEqual([])
++    expect([...F.respeltNumbers('[{"id":"A\\"","seq":1.50}]')]).toEqual([1.5])
++    expect(F.respeltNumbers('[{"id":-0}]').has(0), 'minus nought reads as nought').toBe(true)
++  })
++})
++
++/* ---- RANDOM, FIXED SEEDS: lists made at random and broken at random, through the rule ---- */
++describe('random lists, fixed seeds', () => {
++  it('whatever the rule calls sound, Import takes; whatever is stored comes out openable', () => {
++    let sound = 0, faulty = 0, mended = 0
++    const kinds: Record<string, number> = {}
++    for (let seed = 1; seed <= 4000; seed++) {
++      const r = rng(seed), list = randomList(r, seed % 4 !== 0), before = JSON.stringify(list)
++      const bad = F.chartFault(list, (e: any) => e.type ? null : 'type')
++      if (bad) { faulty++; kinds[bad.what] = (kinds[bad.what] || 0) + 1 } else { sound++; expect(importSays(list), 'seed ' + seed + ' ' + before).toBeNull() }
++      /* the opening door: never throws, and what comes out is sound event by event, every list filled */
++      const got = F.openable(list)
++      expect(JSON.stringify(list), 'seed ' + seed + ': the list given is not written').toBe(before)
++      for (const e of got) { expect(F.eventFault(e), 'seed ' + seed + ' ' + JSON.stringify(e)).toBeNull(); expect(Array.isArray(e.prereqs), 'seed ' + seed).toBe(true) }
++      expect(F.openable(got), 'seed ' + seed + ': a second pass changes nothing').toBe(got)
++      if (got !== list) mended++
++      /* and a sound list is never touched (one whose prerequisites were left out has them filled in: none) */
++      if (!bad && list.every((e: any) => Array.isArray(e.prereqs))) expect(got, 'seed ' + seed).toBe(list)
++      if (!bad) expect(JSON.stringify(got.map((e: any) => ({ ...e, prereqs: undefined }))), 'seed ' + seed).toBe(JSON.stringify(list.map((e: any) => ({ ...e, prereqs: undefined }))))
++      /* what is left wrong after the opening door is only what nothing can put right */
++      const left = F.chartFault(got)
++      if (left) expect(['twice', 'own', 'loop'], 'seed ' + seed + ' ' + JSON.stringify(got)).toContain(left.what)
++    }
++    /* the generator reaches every kind of fault, or the test proves nothing */
++    expect(Object.keys(kinds).sort()).toEqual(['code', 'field', 'loop', 'own', 'prereqs', 'twice', 'type'])
++    expect(sound).toBeGreaterThan(900); expect(faulty).toBeGreaterThan(1500); expect(mended).toBeGreaterThan(800)
++  })
++})
+diff --git a/raptor-port/src/tracker/trk-events-list-app.test.tsx b/raptor-port/src/tracker/trk-events-list-app.test.tsx
+new file mode 100644
+index 0000000..55a941b
+--- /dev/null
++++ b/raptor-port/src/tracker/trk-events-list-app.test.tsx
+@@ -0,0 +1,93 @@
++// @vitest-environment jsdom
++/* [TRK-EVENTS-LIST-UNCHECKED] IN THE WHOLE APP, by the windows themselves: Edit events says its refusal in its own red
++   line and stays open with what was typed; Find and the ball editor read a label typed as a number; a chart stored
++   with the brackets left off (the blank app) opens, and Edit events is reached and mends it. The engine's side of the
++   three doors: trk-events-list.test.ts. */
++import { afterAll, expect, it } from 'vitest'
++import { act, cleanup, render } from '@testing-library/react'
++import { createElement } from 'react'
++import { withThird } from '../test-support/msq-world'
++import { $, app, press, typeIn, settle, goTracker, trkDo, C } from '../test-support/msq-guard-testkit'
++import { App } from '../ui/App'
++;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
++withThird()
++/* an error nobody caught is a blank page in the browser: none may be left */
++const loose: string[] = [], onLoose = (e: any) => { loose.push(String(e?.message || e).slice(0, 160)) }
++process.on('unhandledRejection', onLoose); process.on('uncaughtException', onLoose)
++afterAll(() => { process.off('unhandledRejection', onLoose); process.off('uncaughtException', onLoose) })
++const page = () => ({ board: !!$('#page-tracker #board'), bar: !!$('#hSearch'), balls: document.querySelectorAll('#flowSvg .ball').length })
++const SYLS = 'v3:master:syls'
++/* the app closed and opened again on what is stored */
++async function again() {
++  cleanup(); document.body.innerHTML = ''; C.resetInitForTests(); await C.rehydrateForTests()
++  render(createElement(App)); await settle(); await act(async () => { await new Promise(x => setTimeout(x, 200)) })
++  await goTracker()
++}
++async function editEvents(text: string) {
++  if (!C.arrangeMode) await trkDo(() => C.toggleArrange())
++  if (!$('#sylText')) await trkDo(() => C.openModal())
++  await typeIn('#sylText', text); await press($('#sylSave'), 'Save')
++}
++
++it('Edit events, Find, the ball editor and the way back into a chart stored broken', async () => {
++  await app('hunter'); await goTracker()
++  const good = JSON.parse(JSON.stringify(C.SYL)), n = good.length, before = page()
++  expect(before).toEqual({ board: true, bar: true, balls: n })
++  const id = good[1].id, withB = (more: any) => JSON.stringify(good.map((e: any, i: number) => i === 1 ? { ...e, ...more } : e))
++
++  /* 1. THE BLANK APP: one prerequisite typed without its brackets — refused in the window's red line, nothing changed */
++  const typed = withB({ prereqs: good[0].id })
++  await editEvents(typed)
++  expect($('#sylErr')!.textContent).toBe('Event 1 needs id and type')
++  expect(($('#sylText') as HTMLTextAreaElement).value, 'the window keeps what he typed').toBe(typed)
++  expect(JSON.stringify(C.SYL)).toBe(JSON.stringify(good)); expect(C.sylDirty).toBe(false); expect($('#saveChanges'), '✓ Save changes is not lit').toBeNull()
++  expect(page()).toEqual(before)
++
++  /* 2. A LABEL TYPED AS A RECORD: refused the same way; it used to blank the app the moment Find listed the event */
++  for (const l of [{}, { a: 1 }, ['x'], { toString: null }]) {
++    await editEvents(withB({ label: l }))
++    expect($('#sylErr')!.textContent, JSON.stringify(l)).toBe('Event 1 needs id and type')
++    expect(JSON.stringify(C.SYL)).toBe(JSON.stringify(good))
++  }
++  await trkDo(() => C.closeModal())
++  await act(async () => { ($('#hSearch') as any).focus() }); await typeIn('#hSearch', id)
++  expect(page(), 'Find lists the event').toEqual(before)
++  expect([...document.querySelectorAll('.findrow b')].map(b => b.textContent)).toContain(good[1].label || id)
++  await typeIn('#hSearch', '')
++
++  /* 3. A LABEL TYPED AS A NUMBER: taken as its text; Find shows it, and the ball editor's Save works, once */
++  await editEvents(withB({ label: 12 }))
++  expect($('#sylModal'), 'taken: the window closed').toBeNull()
++  expect(C.byid[id].label).toBe('12')
++  await act(async () => { ($('#hSearch') as any).focus() }); await typeIn('#hSearch', id)
++  expect([...document.querySelectorAll('.findrow b')].map(b => b.textContent)).toContain('12')
++  await typeIn('#hSearch', '')
++  const steps = (window as any).__undoForTests().undo
++  await trkDo(() => C.openEdit(id))
++  expect(($('#edText') as HTMLInputElement).value).toBe('12')
++  await press([...document.querySelectorAll('#editModal button')].find(b => /^Save/.test(b.textContent!.trim())) || null, 'the ball editor\'s Save')
++  expect($('#editModal'), 'the ball editor closed').toBeNull()
++  expect((window as any).__undoForTests().undo, 'one Undo step').toBe(steps + 1)
++  /* put back, and saved */
++  await act(async () => { expect(await C.saveSylText(JSON.stringify(good))).toBeNull(); await C.persistSyl() }); await settle()
++
++  /* 4. A CHART STORED WITH THE BRACKETS LEFT OFF, as an older build's Edit events left it: the app opens */
++  const defs = JSON.parse((await C.storedRecordForTests(SYLS)) || '{}'), s = C.curSylId()
++  const broken = good.map((e: any, i: number) => i === 1 ? { ...e, prereqs: good[0].id } : e)
++  defs[s] = broken
++  await act(async () => { await C.storeRecordForTests(SYLS, JSON.stringify(defs)) }); await settle()
++  await again()
++  expect(page(), 'opened again: the chart is drawn').toEqual(before)
++  expect(C.byid[id].prereqs, 'the event waits for the one he named').toEqual([good[0].id])
++  /* Edit events is reached, shows the list, and its Save and ✓ Save changes store the mended chart */
++  await trkDo(() => C.toggleArrange()); await trkDo(() => C.openModal())
++  const shown = JSON.parse(($('#sylText') as HTMLTextAreaElement).value)
++  expect(shown[1].prereqs).toEqual([good[0].id])
++  await press($('#sylSave'), 'Save')
++  expect($('#sylModal'), 'taken').toBeNull()
++  await press($('#saveChanges'), '✓ Save changes'); await settle()
++  expect(JSON.parse(await C.storedRecordForTests(SYLS))[s][1].prereqs, 'stored mended').toEqual([good[0].id])
++  await again()
++  expect(page(), 'opened once more').toEqual(before)
++  expect(loose, 'no error left uncaught anywhere').toEqual([])
++}, 170_000)
+diff --git a/raptor-port/src/tracker/trk-events-list.test.ts b/raptor-port/src/tracker/trk-events-list.test.ts
+new file mode 100644
+index 0000000..f8c6399
+--- /dev/null
++++ b/raptor-port/src/tracker/trk-events-list.test.ts
+@@ -0,0 +1,419 @@
++// @vitest-environment jsdom
++/* [TRK-EVENTS-LIST-UNCHECKED] THE THREE DOORS A CHART COMES IN BY, on the real engine: Edit events refuses a list that is
++   no sound chart before anything changes; Import refuses what cannot be filed and takes the rest; a stored chart
++   always opens, draws and can be mended in Edit events. The rule itself: trk-chart-sound.test.ts. The whole app
++   (Find, the ball editor, the page opened again): trk-events-list-app.test.tsx. */
++import { afterAll, beforeAll, describe, expect, it } from 'vitest'
++import * as core from './app/core.js'
++import * as FMT from './app/fileFormat.js'
++import { setStorageImpl, setSaveHealth } from './storage.js'
++import { setPeople } from './people.js'
++import { Whiteboard } from '../storage/whiteboard'
++import { trackerTarget } from '../storage/adapters'
++import { wireRows } from '../state/persist'
++import { rng } from '../test-support/undo-rng'
++import { randomList } from '../test-support/trk-chart-random'
++const C: any = core, F: any = FMT
++let board: HTMLDivElement
++const everyone = () => Array.from({ length: 90 }, (_, i) => ({ id: 'p' + i, cs: 'MAN' + i, seat: 'FCP', q: 'OCU', sxo: false })) as any
++const tick = () => new Promise(r => setTimeout(r, 0))
++const until = async (f: () => any) => { for (let i = 0; i < 800; i++) { if (f()) return; await tick() } throw new Error('timed out') }
++const settle = async () => { await C.whenLoaded(); await tick(); await tick() }
++const raw = (k: string) => C.storedRecordForTests(k)
++const SYLS = 'v3:master:syls'
++const storedChart = async (s: string) => JSON.parse((await raw(SYLS)) || '{}')[s]
++async function addMember(pid: string) { const p = C.addStudent(); await until(() => C.dlg); C.dlgClose({ pick: pid }); await p; await settle() }
++async function newCourse(name: string) { const p = C.addCourse(); await until(() => C.dlg); C.dlgClose(name); await p; await settle(); return C.course as string }
++const idOf = (pid: string) => C.roster.find((r: any) => r.pid === pid).id
++const restart = async () => { C.resetInitForTests(); await C.init(); await settle() }
++async function yes(go: () => Promise<any>, answer: any = true) { const p = go(); await until(() => C.dlg); C.dlgClose(answer); await p; await settle() }
++async function blank(name: string) { await yes(() => C.addSyl(), name); expect(C.SYL.length, 'the premise: no events').toBe(0); return C.curSylId() as string }
++/* Import a file by the app's own button, answering its questions; what it said, in order */
++async function imp(file: any) {
++  ;(window as any).__pickOpenForTests = async () => ({ name: 'b.json', text: JSON.stringify(file) })
++  const said: string[] = []
++  try {
++    let over = false; const p = C.importClick().then(() => { over = true })
++    while (!over) { await until(() => C.dlg || over); if (over) break
++      said.push(String(C.dlg.msg)); C.dlgClose(true); await tick() }
++    await p
++  } finally { delete (window as any).__pickOpenForTests }
++  await settle(); return said
++}
++/* Export the charts (and, when asked, the people) by the app's own button; the file it wrote */
++async function out(full = false) {
++  await C.openCopy()
++  if (full) C.setCopyOpt('students', true)
++  let wrote = ''
++  ;(window as any).__pickSaveForTests = async (name: string) => ({ name, createWritable: async () => ({ write: async (s: string) => { wrote += s }, close: async () => {} }) })
++  try { await yes(() => C.saveCopyClick()) } finally { delete (window as any).__pickSaveForTests }
++  expect(wrote).toBeTruthy()
++  return JSON.parse(wrote)
++}
++beforeAll(async () => {
++  const wb = new Whiteboard(); wireRows(wb); setStorageImpl(trackerTarget(wb))
++  board = document.createElement('div'); board.id = 'board'; document.body.appendChild(board)
++  setPeople(everyone())
++  await C.init(); await settle()
++})
++afterAll(() => { board.remove(); setStorageImpl(null); setSaveHealth(null) })
++
++/* a course of its own, an empty chart of its own, one student picked — so the drawing reads marks and prerequisites */
++async function make(n: number) {
++  /* an unsaved chart edit left by the test before would be asked about first */
++  C.closeModal(); if (C.sylDirty) { await C.saveChangesClick(); await settle() }
++  const c = await newCourse('COURSE' + n), s = await blank('CHART' + n), p = 'p' + n
++  await addMember(p)
++  const id = idOf(p)
++  C.setActive(id)
++  return { c, s, id, marks: async () => JSON.parse((await raw('v3:' + c + ':' + s + ':m:' + id)) || '{}') }
++}
++/* Edit events → Save, then ✓ Save changes */
++async function edit(text: string) {
++  C.openModal()
++  expect(await C.saveSylText(text)).toBeNull()
++  await C.saveChangesClick(); await settle()
++  expect(C.sylDirty).toBe(false)
++}
++async function mark(ev: string, grade = 'dco') { C.openPop(ev, { clientX: 1, clientY: 1 }); await C.popGrade(grade); await settle() }
++const balls = () => [...board.querySelectorAll('.ball')] as HTMLElement[]
++/* a chart without the working number the drawing writes on each event (_b), which is never part of what he typed */
++const bare = (l: any[]) => l.map((e: any) => { const c = { ...e }; delete c._b; return c })
++/* the chart is drawn, every event a ball, and what reads the prerequisites for the picked student runs */
++function drawn(why: string) {
++  C.renderBoard()
++  expect(balls().length, why + ': every event has its ball').toBe(C.SYL.length)
++  for (const e of C.SYL) C.isAvail(C.active, e)
++  C.availableNow(C.active); C.stats(C.active); C.nextOfCat(C.active, () => true)
++}
++/* all a refusal must leave alone */
++const stacks = () => { const u = (window as any).__undoForTests(); return [u.undo, u.redo] }
++const state = async () => ({ chart: JSON.stringify(C.SYL), store: await raw(SYLS), unsaved: C.sylDirty, stacks: stacks(), window: C.sylModalOpen })
++async function refused(text: string, words: string, why: string) {
++  C.openModal(); const before = await state()
++  expect(await C.saveSylText(text), why).toBe(words)
++  await settle()
++  expect(await state(), why + ': the chart, the store, ✓ Save changes, both Undo lists and the open window as they were').toEqual(before)
++  drawn(why)
++}
++const NEED = (i: number) => 'Event ' + i + ' needs id and type'
++const TWICE = 'An event with that name already exists.', OWN = 'An event cannot be its own prerequisite.', LOOP = 'Those links would create a loop.'
++const A = '{"id":"A","type":"sim"}', B = (more: string) => '{"id":"B","type":"sim"' + more + '}'
++const INHERITED = ['constructor', 'toString', 'valueOf', '__proto__', 'hasOwnProperty']
++
++/* every list Edit events must refuse, and the sentence (one the app has today) */
++const REFUSED: [string, string, string][] = [
++  ['null in the list', `[${A},null]`, NEED(1)],
++  ['the brackets left off a prerequisite', `[${A},${B(',"prereqs":"A"')}]`, NEED(1)],
++  ['prerequisites as a number', `[${A},${B(',"prereqs":7')}]`, NEED(1)],
++  ['prerequisites as true', `[${A},${B(',"prereqs":true')}]`, NEED(1)],
++  ['prerequisites as a record', `[${A},${B(',"prereqs":{"a":1}')}]`, NEED(1)],
++  ['a prerequisite that is true', `[${A},${B(',"prereqs":["A",true]')}]`, NEED(1)],
++  ['a prerequisite that is null', `[${A},${B(',"prereqs":[null]')}]`, NEED(1)],
++  ['a prerequisite that is a record', `[${A},${B(',"prereqs":[{"toString":null}]')}]`, NEED(1)],
++  ['a prerequisite that is a list', `[${A},${B(',"prereqs":[["A"]]')}]`, NEED(1)],
++  ['a code the browser rounds: a long fraction', '[{"id":4503599627370496.1,"type":"sim"}]', NEED(0)],
++  ['a code the browser rounds: too small', '[{"id":1e-400,"type":"sim"}]', NEED(0)],
++  ['a code the browser rounds: 17 digits', '[{"id":9007199254740993,"type":"sim"}]', NEED(0)],
++  ['a code the browser respells: 1.10', '[{"id":1.10,"type":"sim"}]', NEED(0)],
++  ['a code the browser respells: 1.0', '[{"id":1.0,"type":"sim"}]', NEED(0)],
++  ['a prerequisite the browser respells', `[{"id":"1.1","type":"sim"},${B(',"prereqs":[1.10]')}]`, NEED(1)],
++  ...INHERITED.map(w => [`a prerequisite named ${w}`, `[${A},${B(`,"prereqs":["${w}"]`)}]`, NEED(1)] as [string, string, string]),
++  ...INHERITED.map(w => [`an event named ${w}`, `[{"id":"${w}","type":"sim"},${A}]`, NEED(0)] as [string, string, string]),
++  ['a label that is a record', `[${A},${B(',"label":{}')}]`, NEED(1)],
++  ['a label that cannot be made text', `[${A},${B(',"label":{"toString":null}')}]`, NEED(1)],
++  ['a label that is a list', `[${A},${B(',"label":["x"]')}]`, NEED(1)],
++  ['a label that is true', `[${A},${B(',"label":true')}]`, NEED(1)],
++  ['a type that is a record', `[${A},{"id":"B","type":{"a":1}}]`, NEED(1)],
++  ['a number badge that is a list', `[${A},${B(',"num":[1]')}]`, NEED(1)],
++  ['an order that is a record', `[${A},${B(',"seq":{"toString":null}')}]`, NEED(1)],
++  ['one code twice', `[${A},{"id":"A","type":"flight"}]`, TWICE],
++  ['one code twice, once as a number', '[{"id":"101","type":"sim"},{"id":101,"type":"flight"}]', TWICE],
++  ['an event in its own prerequisites', `[{"id":"A","type":"sim","prereqs":["A"]}]`, OWN],
++  ['a circle of two', `[{"id":"A","type":"sim","prereqs":["B"]},${B(',"prereqs":["A"]')}]`, LOOP],
++  ['a circle of three', `[{"id":"A","type":"sim","prereqs":["C"]},${B(',"prereqs":["A"]')},{"id":"C","type":"sim","prereqs":["B"]}]`, LOOP],
++]
++/* refused today too, in the same words: kept so */
++const REFUSED_TODAY: [string, string, string][] = [
++  ['a word in the list', '["word"]', NEED(0)],
++  ['a list in the list', '[[]]', NEED(0)],
++  ['no code', '[{"type":"sim"}]', NEED(0)],
++  ['a code that is true', '[{"id":true,"type":"sim"}]', NEED(0)],
++  ['a code that is empty', '[{"id":"","type":"sim"}]', NEED(0)],
++  ['no type', `[${A},{"id":"B"}]`, NEED(1)],
++  ['not a list', '{"id":"A","type":"sim"}', 'Must be a JSON array'],
++]
++
++describe('Edit events refuses what is no sound chart, before anything changes', () => {
++  it('✓ Save changes unlit, nothing to undo: each list refused in its words, nothing moved', async () => {
++    await make(1); await edit(`[${A},${B(',"prereqs":["A"]')}]`)
++    expect(stacks()).toEqual([0, 0])
++    for (const [why, text, words] of REFUSED) await refused(text, words, why)
++    C.closeModal()
++  }, 60_000)
++  it('✓ Save changes lit, a step to undo and a step to redo: the same, and all three still there', async () => {
++    await make(2); await edit(`[${A}]`)
++    C.openModal(); expect(await C.saveSylText(`[${A},${B('')}]`)).toBeNull()
++    C.openModal(); expect(await C.saveSylText(`[${A},${B(',"prereqs":["A"]')}]`)).toBeNull()
++    await C.doUndo(); await settle()
++    expect(stacks(), 'the premise: one step each way').toEqual([1, 1]); expect(C.sylDirty).toBe(true)
++    for (const [why, text, words] of REFUSED) await refused(text, words, why)
++    expect(stacks()).toEqual([1, 1]); expect(C.sylDirty).toBe(true)
++    C.closeModal()
++  }, 60_000)
++  it('what it refused before, it refuses in the same words', async () => {
++    await make(3); await edit(`[${A}]`)
++    for (const [why, text, words] of REFUSED_TODAY) await refused(text, words, why)
++    C.closeModal()
++  }, 60_000)
++})
++
++describe('Edit events still takes', () => {
++  it('each shipped chart, saved untouched: the same list, and nothing stored for it', async () => {
++    await newCourse('SHIPPED'); await addMember('p9')
++    for (const s of C.orderedSylIds().filter((x: string) => C.builtinOf(x))) {
++      await C.switchSyllabus(s); await settle()
++      const list = JSON.stringify(C.SYL), store = await raw(SYLS)
++      C.openModal(); expect(await C.saveSylText(JSON.stringify(C.SYL, null, 1)), s).toBeNull()
++      expect(JSON.stringify(C.SYL), s).toBe(list)
++      await C.saveChangesClick(); await settle()
++      expect(await raw(SYLS), s + ': a shipped chart saved untouched stores nothing').toBe(store)
++      drawn(s)
++    }
++  }, 60_000)
++  it('numbers for codes and prerequisites (made text), prerequisites left out, one naming no event, a number for a label', async () => {
++    const { s } = await make(4)
++    await edit('[{"id":101,"type":"sim"},{"id":"B","type":"sim","prereqs":[101,"NOT-HERE"]},{"id":2.5,"type":"sim","prereqs":null},{"id":"D","type":"sim","prereqs":"","label":12},{"id":"E","type":"sim","prereqs":false},{"id":"F","type":"sim","prereqs":0}]')
++    expect(C.SYL.map((e: any) => [e.id, e.prereqs])).toEqual([['101', []], ['B', ['101', 'NOT-HERE']], ['2.5', []], ['D', []], ['E', []], ['F', []]])
++    expect(C.SYL[3].label, 'a number for a label is its text, as for a code').toBe('12')
++    drawn('taken')
++    expect(F.chartFault(await storedChart(s)), 'what it stored is sound').toBeNull()
++    /* and what it took, Import takes back */
++    const f = await out()
++    const said = await imp(f)
++    expect(said.join('\n')).toMatch(/Brought in/)
++    expect(C.SYL.map((e: any) => e.id)).toEqual(['101', 'B', '2.5', 'D', 'E', 'F'])
++    drawn('after the import')
++  }, 60_000)
++})
++
++describe('the readers\' cases', () => {
++  it('the quotes taken off a code the browser would respell: refused, and the event keeps its marks', async () => {
++    for (const [n, code] of [[11, '4503599627370496.1'], [12, '1e-400'], [13, '9007199254740993'], [14, '1.10']] as [number, string][]) {
++      const { marks } = await make(n); await edit(`[{"id":"${code}","type":"sim"}]`); await mark(code)
++      expect(Object.keys(await marks()), code).toEqual([code])
++      await refused(`[{"id":${code},"type":"sim"}]`, NEED(0), code)
++      C.closeModal(); await C.saveChangesClick(); await settle()
++      expect(C.SYL.map((e: any) => e.id), code).toEqual([code])
++      expect(Object.keys(await marks()), code + ': its marks are where they were').toEqual([code])
++    }
++  }, 60_000)
++  it('the quotes taken off a code the browser keeps: the same event, the same marks (D124)', async () => {
++    const { marks } = await make(15); await edit('[{"id":"101","type":"sim"},{"id":"2.5","type":"sim"}]'); await mark('101'); await mark('2.5')
++    await edit('[{"id":101,"type":"sim"},{"id":2.5,"type":"sim"}]')
++    expect(C.SYL.map((e: any) => e.id)).toEqual(['101', '2.5'])
++    expect(Object.keys(await marks()).sort()).toEqual(['101', '2.5'])
++  }, 60_000)
++  it('a number typed for a label: the ball editor\'s Save works, and adds one Undo step, not one each press', async () => {
++    await make(16); await edit('[{"id":"A","type":"sim","label":12}]')
++    expect(C.SYL[0].label).toBe('12')
++    C.openEdit('A')
++    expect(await C.saveEdit({ text: C.SYL[0].label, type: 'sim', num: '', crew: '', pre: '', links: '' })).toBeNull()
++    expect(C.editId, 'the window closed').toBeNull()
++    expect(stacks()[0]).toBe(1)
++  }, 60_000)
++  it('two codes a line break apart: each ball carries its own code, and a press on each opens its own event', async () => {
++    const { marks } = await make(17); await edit('[{"id":"A\\rB","type":"sim"},{"id":"A\\nB","type":"sim"},{"id":"A\\r\\nB","type":"sim"}]')
++    drawn('three codes')
++    expect(balls().map(b => b.dataset.id)).toEqual(['A\rB', 'A\nB', 'A\r\nB'])
++    for (const [i, code] of [[0, 'A\rB'], [1, 'A\nB'], [2, 'A\r\nB']] as [number, string][]) {
++      balls()[i]!.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: 1, clientY: 1 }))
++      expect(C.pop && C.pop.id, 'the press on ball ' + i).toBe(code)
++      await C.popGrade(i === 1 ? 'marg' : 'dco'); await settle()
++      expect(Object.keys(await marks()).length, 'one more mark, its own').toBe(i + 1)
++    }
++    const m = await marks()
++    expect([m['A\rB'].g, m['A\nB'].g, m['A\r\nB'].g]).toEqual(['dco', 'marg', 'dco'])
++  }, 60_000)
++})
++
++describe('Import', () => {
++  it('an event with no prerequisites written, or null: taken as before, and now the chart draws, and draws when opened again', async () => {
++    const { s } = await make(21); await edit(`[${A},${B(',"prereqs":["A"]')}]`); await mark('A'); const f = await out()
++    for (const [why, v] of [['left out', undefined], ['null', null]] as [string, any][]) {
++      const g = structuredClone(f); g.charts.syllabi[s][0].prereqs = v; if (v === undefined) delete g.charts.syllabi[s][0].prereqs
++      const said = await imp(g)
++      expect(said.join('\n'), why).toMatch(/Brought in/)
++      expect(C.SYL[0].prereqs, why + ': none').toEqual([])
++      drawn(why)
++      expect('prereqs' in (await storedChart(s))[0] ? (await storedChart(s))[0].prereqs : undefined, why + ': stored as it came').toEqual(v)
++      await restart(); expect(C.curSylId()).toBe(s)
++      expect(C.SYL.map((e: any) => [e.id, e.prereqs]), why + ': opened again').toEqual([['A', []], ['B', ['A']]])
++      drawn(why + ', opened again')
++      /* Edit events opens on it and its Save is taken */
++      C.openModal(); expect(await C.saveSylText(JSON.stringify(C.SYL, null, 1)), why).toBeNull()
++      await C.saveChangesClick(); await settle()
++      expect((await storedChart(s))[0].prereqs, why + ': saved, the list is written').toEqual([])
++      expect(C.gradeOf(C.active, 'A'), why + ': the mark is still there').toBe('dco')
++    }
++  }, 60_000)
++  it('refuses, as before, prerequisites that are no list of codes, a circle, an event with no code — and now a word of the browser\'s own', async () => {
++    const { s } = await make(22); await edit(`[${A},${B(',"prereqs":["A"]')}]`); const f = await out(); const before = await state()
++    const tryIt = async (change: (l: any[]) => void) => { const g = structuredClone(f); change(g.charts.syllabi[s]); const said = (await imp(g)).join('\n'); expect(await state(), said).toEqual(before); return said }
++    expect(await tryIt(l => { l[1].prereqs = 'A' })).toMatch(/lists a bad prerequisite on B, so it has not been opened/)
++    expect(await tryIt(l => { l[1].prereqs = ['A', true] })).toMatch(/lists a bad prerequisite on B/)
++    expect(await tryIt(l => { l[0].prereqs = ['B'] })).toMatch(/runs in a circle \(A → B → A\)/)
++    expect(await tryIt(l => { l[0].prereqs = ['A'] })).toMatch(/runs in a circle \(A → A\)/)
++    expect(await tryIt(l => { l[0].id = 7 })).toMatch(/has an event with no name/)
++    expect(await tryIt(l => { l.push(null) })).toMatch(/has an event with no name/)
++    for (const w of INHERITED) {
++      expect(await tryIt(l => { l[1].prereqs = [w] }), w).toMatch(/lists a bad prerequisite on B/)
++      expect(await tryIt(l => { l[0].id = w; l[1].prereqs = [] }), w).toMatch(/has an event with no name/)
++    }
++    drawn('after the refusals')
++  }, 60_000)
++  it('still takes a backup holding one code twice (refusing it would lose him the backup); Edit events then asks for it to be mended', async () => {
++    const { s } = await make(23); await edit(`[${A}]`); const f = await out()
++    f.charts.syllabi[s].push({ id: 'A', type: 'flight', prereqs: [], seq: 2, phase: 'P' })
++    expect((await imp(f)).join('\n')).toMatch(/Brought in/)
++    expect(C.SYL.map((e: any) => e.id + ' ' + e.type)).toEqual(['A sim', 'A flight'])
++    drawn('one code twice')
++    await restart(); drawn('one code twice, opened again')
++    C.openModal(); expect(await C.saveSylText(JSON.stringify(C.SYL))).toBe(TWICE)
++    const mended = C.SYL.map((e: any, i: number) => i ? { ...e, id: 'A2' } : e)
++    expect(await C.saveSylText(JSON.stringify(mended))).toBeNull()
++    await C.saveChangesClick(); await settle()
++    expect((await storedChart(s)).map((e: any) => e.id)).toEqual(['A', 'A2'])
++  }, 60_000)
++  it('still takes a label or a number badge that is a record (a file made by hand): the chart opens with it left off', async () => {
++    const { s } = await make(24); await edit(`[${A},${B('')}]`); const f = await out()
++    Object.assign(f.charts.syllabi[s][1], { label: { a: 1 }, num: ['x'], seq: { toString: null } })
++    expect((await imp(f)).join('\n')).toMatch(/Brought in/)
++    expect(C.SYL[1]).toEqual({ id: 'B', type: 'sim', phase: 'Unphased', prereqs: [] })
++    drawn('left off')
++    expect((await storedChart(s))[1].label, 'stored as it came').toEqual({ a: 1 })
++  }, 60_000)
++})
++
++describe('a chart stored before the guard rail always opens, and can be mended', () => {
++  /* written straight into the store, as an older build's Edit events left it */
++  async function store(s: string, list: any) { const defs = JSON.parse((await raw(SYLS)) || '{}'); defs[s] = list; await C.storeRecordForTests(SYLS, JSON.stringify(defs)); await settle() }
++  it('the brackets left off (the blank app): it opens, draws, Edit events shows the list, the mend saves, the marks are kept', async () => {
++    const { s, marks } = await make(31); await edit(`[${A},${B(',"prereqs":["A"]')},{"id":"C","type":"sim"}]`); await mark('A'); await mark('C')
++    const broken = [{ id: 'A', type: 'sim', phase: 'Unphased', seq: 0, prereqs: [] }, { id: 'B', type: 'sim', phase: 'Unphased', seq: 1, prereqs: 'A' }, { id: 'C', type: 'sim', phase: 'Unphased', seq: 2, prereqs: [] }]
++    await store(s, broken)
++    await restart()
++    expect(C.curSylId(), 'the same chart').toBe(s)
++    expect(C.SYL.map((e: any) => [e.id, e.prereqs]), 'B waits for A, as he meant').toEqual([['A', []], ['B', ['A']], ['C', []]])
++    drawn('opened')
++    expect(C.isAvail(C.active, C.byid.B), 'A is done, so B is next').toBe(true)
++    expect(await storedChart(s), 'opening writes nothing').toEqual(broken)
++    expect(C.sylDirty).toBe(false)
++    /* the backup can be made, and comes back */
++    const f = await out(true)
++    expect(f.charts.syllabi[s][1].prereqs).toEqual(['A'])
++    expect(() => F.readFile(f)).not.toThrow()
++    /* Edit events: the list as the app holds it; Save and ✓ Save changes store the mended chart */
++    C.openModal(); const text = JSON.stringify(C.SYL, null, 1)
++    expect(await C.saveSylText(text)).toBeNull()
++    await C.saveChangesClick(); await settle()
++    expect((await storedChart(s)).map((e: any) => e.prereqs)).toEqual([[], ['A'], []])
++    await restart(); drawn('opened after the mend')
++    expect(Object.keys(await marks()).sort(), 'no mark lost').toEqual(['A', 'C'])
++  }, 60_000)
++  it('a circle, an own prerequisite, one code twice: it opens and draws as stored; any Save in Edit events is refused until it is mended', async () => {
++    const { s, marks } = await make(32); await edit(`[${A},${B('')},{"id":"C","type":"sim"}]`); await mark('C')
++    const ev = (id: string, prereqs: string[] = [], type = 'sim') => ({ id, type, phase: 'Unphased', seq: 0, prereqs })
++    for (const [why, list, words] of [
++      ['a circle', [ev('A', ['B']), ev('B', ['A']), ev('C')], LOOP],
++      ['an own prerequisite', [ev('A', ['A']), ev('B'), ev('C')], OWN],
++      ['one code twice', [ev('A'), ev('A', [], 'flight'), ev('B'), ev('C')], TWICE],
++    ] as [string, any[], string][]) {
++      await store(s, list); await restart()
++      expect(bare(C.SYL), why + ': as stored').toEqual(list)
++      drawn(why)
++      /* an edit that has nothing to do with the fault is refused too: the way out is to mend it */
++      const other = structuredClone(list); other[other.length - 1].label = 'Charlie'
++      await refused(JSON.stringify(other), words, why)
++      expect(await C.saveSylText(`[${A},${B('')},{"id":"C","type":"sim"}]`), why + ': mended').toBeNull()
++      await C.saveChangesClick(); await settle()
++      await restart(); drawn(why + ', mended and opened again')
++      expect(Object.keys(await marks()), why + ': the mark on the event nobody touched').toEqual(['C'])
++    }
++  }, 60_000)
++  it('anything else no door stores today — no list at all, a record with no code, a prerequisite that is no code, a word of the browser\'s own: it still opens', async () => {
++    const { s } = await make(33); await edit(`[${A}]`)
++    for (const list of ['x', null, 7, { a: 1 }, [null, 'word', 7, [], {}, { id: '' }, { id: 7, type: 'sim' }, { id: 'A', type: 'sim' }],
++      [{ id: 'A', type: 'sim', prereqs: ['constructor', true, null, { toString: null }, 'B'] }, { id: 'B', type: 'sim', prereqs: 7 }, { id: 'toString', type: 'sim' }, { id: '__proto__', type: 'sim' }],
++      [{ id: 'A', type: { a: 1 }, label: { toString: null }, num: [1], seq: { valueOf: null, toString: null }, prereqs: { a: 1 } }]] as any[]) {
++      await store(s, list)
++      if (list == null) continue   /* nothing stored for the chart: not this door */
++      await restart()
++      expect(C.curSylId()).toBe(s)
++      expect(bare(C.SYL), JSON.stringify(list)).toEqual(bare(F.openable(list)))
++      drawn(JSON.stringify(list))
++      C.openModal(); expect(() => JSON.parse(JSON.stringify(C.SYL, null, 1))).not.toThrow(); C.closeModal()
++    }
++  }, 60_000)
++})
++
++/* ---- RANDOM, FIXED SEEDS, THROUGH ALL THREE DOORS ---- */
++describe('random lists, fixed seeds, through the three doors', () => {
++  const importSays = (events: any): string | null => { try { F.readFile({ format: 'ocu-tracker', version: 2, contains: { charts: true }, charts: { order: ['X'], syllabi: { X: events } } }); return null } catch (e: any) { return String(e.message) } }
++  it('what Edit events takes draws, and Import takes; what it refuses changes nothing', async () => {
++    await make(41); await edit('[]')
++    let taken = 0, turned = 0
++    for (let seed = 1; seed <= 400; seed++) {
++      const list = randomList(rng(seed), seed % 3 !== 0), text = JSON.stringify(list)
++      C.openModal(); const before = await state(); const said = await C.saveSylText(text)
++      if (said) {
++        turned++
++        expect(said, 'seed ' + seed + ': a sentence the app has').toMatch(/^(Event \d+ needs id and type|An event with that name already exists\.|An event cannot be its own prerequisite\.|Those links would create a loop\.)$/)
++        expect(await state(), 'seed ' + seed + ' ' + text).toEqual(before)
++      } else {
++        taken++
++        drawn('seed ' + seed + ' ' + text)
++        expect(importSays(JSON.parse(JSON.stringify(C.SYL))), 'seed ' + seed + ': Import takes what Edit events took').toBeNull()
++        expect(F.chartFault(C.SYL, (e: any) => e.type ? null : 'type'), 'seed ' + seed + ' ' + text).toBeNull()
++      }
++      C.closeModal()
++    }
++    expect(taken).toBeGreaterThan(100); expect(turned).toBeGreaterThan(150)
++  }, 170_000)
++  it('whatever a file holds: Import refuses it and changes nothing, or takes it and the chart draws, now and opened again', async () => {
++    const { s } = await make(42); await edit(`[${A}]`); const f = await out()
++    let taken = 0, turned = 0
++    for (let seed = 1001; seed <= 1090; seed++) {
++      const list = randomList(rng(seed), seed % 4 !== 0), g = structuredClone(f); g.charts.syllabi[s] = list
++      const before = await state(); const said = (await imp(g)).join('\n')
++      if (/has not been opened/.test(said)) { turned++; expect(await state(), 'seed ' + seed).toEqual(before); expect(importSays(list), 'seed ' + seed).not.toBeNull(); continue }
++      taken++
++      expect(said, 'seed ' + seed + ' ' + JSON.stringify(list)).toMatch(/Brought in/)
++      expect(JSON.stringify(await storedChart(s)), 'seed ' + seed + ': stored as it came').toBe(JSON.stringify(list))
++      expect(bare(C.SYL), 'seed ' + seed).toEqual(bare(F.openable(list)))
++      drawn('seed ' + seed + ' ' + JSON.stringify(list))
++      await restart(); expect(C.curSylId()).toBe(s)
++      drawn('seed ' + seed + ', opened again')
++    }
++    expect(taken).toBeGreaterThan(25); expect(turned).toBeGreaterThan(25)
++  }, 170_000)
++  it('whatever is stored: the app opens, draws, and Edit events opens and says only what is still to be mended', async () => {
++    const { s } = await make(43); await edit(`[${A}]`)
++    let mended = 0, asked = 0
++    for (let seed = 2001; seed <= 2120; seed++) {
++      const list = randomList(rng(seed), seed % 5 !== 0)
++      const defs = JSON.parse((await raw(SYLS)) || '{}'); defs[s] = list; await C.storeRecordForTests(SYLS, JSON.stringify(defs)); await settle()
++      await restart()
++      expect(C.curSylId(), 'seed ' + seed).toBe(s)
++      drawn('seed ' + seed + ' ' + JSON.stringify(list))
++      expect(bare(C.SYL), 'seed ' + seed + ' ' + JSON.stringify(list)).toEqual(bare(F.openable(list)))
++      if (JSON.stringify(bare(C.SYL)) !== JSON.stringify(bare(list.filter ? list : []))) mended++
++      expect(JSON.stringify(await storedChart(s)), 'seed ' + seed + ': opening writes nothing').toBe(JSON.stringify(list))
++      C.openModal(); const text = JSON.stringify(C.SYL, null, 1); const said = await C.saveSylText(text)
++      if (said) { asked++; expect(said, 'seed ' + seed + ' ' + text).toMatch(/^(Event \d+ needs id and type|An event with that name already exists\.|An event cannot be its own prerequisite\.|Those links would create a loop\.)$/) }
++      else { drawn('seed ' + seed + ', saved in Edit events'); await C.saveChangesClick(); await settle(); expect(C.sylDirty).toBe(false) }
++      C.closeModal()
++    }
++    expect(mended).toBeGreaterThan(30); expect(asked).toBeGreaterThan(10)
++  }, 170_000)
++})

@@ -8,8 +8,7 @@
 > storage doorway's bare `ocu:` path (with nothing plugged in — only a unit test that never runs the boot — it keeps its
 > records in memory; a browser's old `ocu:` keys are still brought in once by the browser backend) and the bar's own
 > ↶ ↷ with the `hosted` flag that hid them inside Raptor. **Kept, each for a reason that is not the export:** + Add's
-> `Student callsign:` prompt with nobody to offer (Raptor's roster offers aircrew only, so a store whose one person is
-> ground crew hands over nobody); `role.js`'s and `people.js`'s no-import shape (Raptor's logout must not pull in the
+> prompt with nobody to offer, until 31 Dec 26 (D4900 took it out: no student is typed); `role.js`'s and `people.js`'s no-import shape (Raptor's logout must not pull in the
 > chart engine, and the Tracker reads nothing of Raptor's store — the three seams); the answers each bridge gives with
 > nothing wired (only a unit test reaches them). **Taken back to Raptor's own ([TRK-KEPT-COPIES], 8 Nov 26):** the
 > Tracker's pencil, Reorder, gear, Reset and list are the app's own icons, and its page colours link to Raptor's tokens
@@ -95,23 +94,15 @@
 >   9 Sep 26: "a person is also linked to the tracker and can be selected to
 >   be placed in a course"). `+ Add` in the Students card lists the squadron
 >   roster (via the no-import bridge `people.js`, fed by `TrackerPage.tsx`);
->   picking one adds an entry `{ id, name, pid }` under their callsign (the
+>   picking one adds an entry `{ id, name, pid }` (the
 >   9 Sep 26 `v3:links` record is folded into `pid` by the once-per-course
->   migration and gone). A typed name still adds an unlinked student *[8 Nov 26, D1931: no student can be
->   added by a typed name — filed as [TRK-NO-TYPED-STUDENT], to build]* — and with NO
->   roster handed over the dialog IS the old `Student callsign:` prompt, byte
->   for byte (kept since D1538 because Raptor can hand over nobody — aircrew only).
->   **That was the standalone rule** (owner, 9 Sep 26 — retired by D1538): the Tracker
->   goes back out to `seejiaokai/Tracker` one day, where a student is created
->   by typing a name and nothing feeds `people.js`; the picker, the link and
->   the `by` stamp exist only where Raptor hands people over, and everything
->   Raptor-specific about `+ Add` is the one `people.length` branch in
->   `core.js addStudent` (pinned in `tracker.test.tsx`). The roster,
+>   migration and gone). **Since 31 Dec 26 (D4900) that is the only way to add one by hand (Import brings in a file's):** no student is typed or
+>   renamed here, he is known by his fixed id in the app, and with no aircrew to offer + Add says so
+>   and adds nobody (`core.js addStudent`, pinned in `trk-add-window.test.tsx`). The roster,
 >   marks, dates, pace, lulls and undo are all keyed by the entry's id; the
->   name is a label (renamed by the pencil on each chip, `renameStudent`, id
->   and records untouched — 10 Sep 26) and may contain a colon. Nothing
->   flows back to Raptor yet (no pucks, no quals) — `pid` is the hook for
->   that. Deleting a course leaves its records in storage **and lists the course
+>   entry's `name` is only what he came with, his callsign being read live from the app (D4900). Nothing
+>   flows back to Raptor yet — `pid` is the hook for
+>   that; his puck is drawn on Raptor's side and crosses the people bridge as mark-up (D4901). Deleting a course leaves its records in storage **and lists the course
 >   in ⇅ Reorder courses under "Deleted courses", whose Restore (its drawn Reset arrow since D1792) brings it back
 >   under its own id, students and marks intact** (owner, 23 Sep 26 — D128;
 >   [HUMAN-RETEST] F12 found the old "(marks remain in storage)" with no door
@@ -119,16 +110,15 @@
 >   NEW, empty course; restoring the old one beside it names it "(restored)". A
 >   deleted course does NOT ride an Export (the students block carries the live
 >   courses) — restore it first to back it up. Export carries the entries (no `links` block); Import
->   reads both the entry shape and a legacy string roster with its `links`.
+>   brings in students from the entry shape alone; a legacy list of names, with or without `links`, brings in
+>   none (31 Dec 26).
 >   **Import matches the file's students to the enrolments the course already
->   has (bug-check, 10 Sep 26 — `ids.js reconcileIds`):** by person id first,
->   then by name — the store's id wins, the file's label rides onto every
->   chart, a link the store knows is kept — and it ADDS to a chart rather than
+>   has (bug-check, 10 Sep 26 — `ids.js reconcileIds`):** by person id alone since 31 Dec 26 (D4900), a demo student
+>   by his own id — the store's id wins and the file's callsign has no vote — and it ADDS to a chart rather than
 >   writing it over, so a student added since the export stays. Before this a
 >   laptop's export brought into the phone (the two browsers minted different
 >   ids for the same names) put the same student on the course twice, under
->   two ids. Two different people under one callsign (both linked, to
->   different people) are still not merged.
+>   two ids. Two different people under one callsign are two students.
 >   **A course whose id conversion cannot finish is HELD (10 Sep 26):** after
 >   one retry on the same load, `core.js` keeps `rosterHeld` and refuses
 >   `+ Add`, remove, reorder and duplicate-syllabus with a notice, so the old
@@ -137,13 +127,8 @@
 >   live until pressed. (A one-line notice in the card was the follow-up; it is
 >   moot under D120 — only OLDER stored data can end up held, and that is wiped
 >   before the database.) The
->   way out is a reload that converts (or an Import, which converts the
->   course through the same migration). Narrow edge of that Import route: if
->   the interrupted run had already moved a mark under its parked `idmap` id
->   and the file carries the same student under a DIFFERENT id, the
->   already-moved record is left as a dead key under the old id (nothing is
->   overwritten; the file's id wins the roster). Only after an interrupted
->   conversion followed by a restore.
+>   way out is a reload that converts. An Import no longer converts such a
+>   course: it refuses the file's students (D4900, 31 Dec 26).
 > - **Loads and roster writes share ONE queue (9 Sep 26).** `loadCourse`
 >   reads a dozen records with an await between each and then replaces the
 >   roster with what it fetched; a `+ Add` or a removal finishing inside that
@@ -324,7 +309,7 @@ he reports it again, ask which button he pressed and what the status line said.
 - **`#ordModal` serves syllabi, courses AND crew** — one `core.ordMode`, one set
   of ids, `data-ord` says which. Only one can ever be open.
 - **Target elements by ID in tests** (`#showAllBtn`, `#detailsBtn`,
-  `#saveChanges`, `#dupSyl`, `#addStu`, `#trUndoBtn`, `#editSyl`,
+  `#saveChanges`, `#dupSyl`, `#addStu`, `#trUndoBtn`,
   `#importFileBtn`, `#exportBtn`). Most sit inside a menu
   (`#courseMenuBtn`, `#sylMenuBtn`, `#fileMenuBtn`) — open it first.
   `#saveChanges` exists only while a flow edit is unsaved. The app uses its

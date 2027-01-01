@@ -24,6 +24,10 @@ import { SelectSheet } from '../leavewar/ui/SelectSheet'
 import { setDocView } from './pops'
 import { docBoot, docWarning, type DocDurable } from '../state/docs'
 
+/* read on a day of the app's own weeks, not on today's: left to the clock, it failed from 1 January 2027 on */
+beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 6, 13, 9)) })
+afterAll(() => { vi.useRealTimers() })
+
 const ISNAP = JSON.stringify(INPUTS)
 const TWO = "Couldn't save that document: scan1.jpg and photo2.jpg may be gone after a reload. Keep your own copies."
 const file = (name: string) => {

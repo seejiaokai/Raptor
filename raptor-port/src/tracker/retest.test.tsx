@@ -16,6 +16,8 @@ import Header from './components/Header.jsx'
 import ShowAllPanel from './components/ShowAllPanel.jsx'
 import { InfoModal } from './components/Modals.jsx'
 import { initStore, resetSession } from '../state/store'
+import { addEvent, putEvents } from '../test-support/trk-put-events'
+import { addFromRoster } from '../test-support/trk-pick-student'
 
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
 /* core.js is plain JS; TypeScript infers its `let`s from their initialisers, so
@@ -372,11 +374,12 @@ describe('[HUMAN-RETEST] the Tracker — event details belong to their chart (ro
     }))
     /* the board prints each place to a tenth of a pixel, off the ball's corner: within 1px is the same place */
     const far = (lay: any, want: any) => Object.keys(want).filter(id => !lay[id] || Math.abs(lay[id].x - want[id].x) > 1 || Math.abs(lay[id].y - want[id].y) > 1)
-    /* 1 — a chart filled through the event list, nothing dragged */
+    /* 1 — a chart filled by Import from a file that places neither event, nothing dragged (a + button gives a place at once) */
     const p = C.addSyl(); await answer('SKETCH W13'); await p; await C.whenLoaded()
     const sk = C.curSylId()
-    expect(await C.saveSylText(JSON.stringify([{ id: 'SK-01', type: 'acad' }, { id: 'SK-02', type: 'flight', prereqs: ['SK-01'] }]))).toBeNull()
-    await C.saveChangesClick()
+    await putEvents(C, FMT, [{ id: 'SK-01', type: 'acad' }, { id: 'SK-02', type: 'flight', prereqs: ['SK-01'] }])
+    expect(C.SYL.map((e: any) => e.id)).toEqual(['SK-01', 'SK-02'])
+    expect(['SK-01', 'SK-02'].filter(id => FMT.placeOf(C.layout, id)), 'the premise: neither has a place of its own').toEqual([])
     const onScreen = drawn()
     await on(y26())
     const off = (await C.collectCharts([sk])).layouts[sk]
@@ -632,15 +635,16 @@ describe('[HUMAN-RETEST] the Tracker — the two code reads (Fable + Astra, 23 S
     await grade('TR-2', null, '0')
   })
 
-  it('Fable F-B — 📋 Edit events cannot put back a deleted-but-unsaved code with its old marks (D124)', async () => {
+  it('Fable F-B — + Acad cannot put back a deleted-but-unsaved code with its old marks (D124)', async () => {
     const s = await on26()
     await grade('ACG-04', null, 'dco')
     C.toggleArrange(); C.openEdit('ACG-04')
     const d = C.deleteFromEditModal(); await answer(true); await d
-    const err = await C.saveSylText(JSON.stringify([...C.SYL, { id: 'ACG-04', type: 'acad' }]))
-    expect(err, 'refused, with the way on').toMatch(/not saved yet/)
-    expect(C.byid['ACG-04'], 'not put back').toBeFalsy()
-    C.closeModal(); await C.doUndo(); C.toggleArrange()
+    const chart = JSON.stringify(C.SYL)
+    expect(await addEvent(C, 'ACG-04', 'acad'), 'refused, with the way on').toEqual(['Name for the new acad event:',
+      '“ACG-04” was deleted from this chart and that is not saved yet. Press ✓ Save changes first (its marks are removed then), or Undo to bring it back.'])
+    expect(C.byid['ACG-04'], 'not put back').toBeFalsy(); expect(JSON.stringify(C.SYL), 'nothing else changed').toBe(chart)
+    await C.doUndo(); C.toggleArrange()
     expect(C.byid['ACG-04'], 'undo brings it back').toBeTruthy()
     expect(C.gradeOf(s, 'ACG-04'), '…with its mark').toBe('dco')
     await grade('ACG-04', null, '0'); if (C.sylDirty) await C.saveChangesClick(); await revert26()
@@ -718,7 +722,7 @@ describe('[HUMAN-RETEST] the Tracker — a deleted course can be restored (round
     const home = C.course
     const a = C.addCourse(); await answer('KEEP D128'); await a; await C.whenLoaded()
     const cid = C.course
-    const s1 = C.addStudent(); await answer('ALPHA D128'); await s1
+    await addFromRoster(C, 'ALPHA D128')   /* picked, no longer typed (D4900) */
     const s = C.roster.find((r: any) => r.name === 'ALPHA D128').id
     C.setActive(s); C.openPop('ST-01', at); await C.popGrade('dco')
     const d = C.delCourse()
@@ -880,7 +884,7 @@ describe('[HUMAN-RETEST] the Tracker — marking, Last Flown, deleting a ball, l
     const s = await setup()
     /* a course of three, so there are two others to tick (the + Add route) */
     let added: string | null = null
-    if (C.roster.length < 3) { const p = C.addStudent(); await answer('LULL THREE'); await p; added = C.roster.find((r: any) => r.name === 'LULL THREE')?.id || null; C.setActive(s) }
+    if (C.roster.length < 3) { await addFromRoster(C, 'LULL THREE'); added = C.roster.find((r: any) => r.name === 'LULL THREE')?.id || null; C.setActive(s) }
     expect(C.roster.length, 'the premise: three on the course').toBeGreaterThanOrEqual(3)
     const { default: SidePanel } = await import('./components/SidePanel.jsx')
     const Live = () => { useSyncExternalStore(C.subscribe, C.getVersion); return <SidePanel zoom={1} /> }
