@@ -172,3 +172,76 @@ Chat 723's note: the fresh Astra's design for his D4981, unaltered above. A fres
 FIND 1 | NOT THE APP | report-design81.md §2, the Move pick-up and the half-drawn line cancelled at a switch | D4981: breaks it
 FIND 2 | NOT THE APP | report-design81.md §2, `core.js` row, a finished finger action left unsaved
 FIND 3 | NOT THE APP | report-design81.md §2, windows and edges put back against the readings in force | D4981: breaks it
+
+## The final form (the same Astra, 1 Jan 27), unaltered
+
+**ONE ROAD: no.** Keep one shared way to interrupt a gesture. Calling the existing put-backs works. Sending a made-up `pointercancel` to every original target does not.
+
+### Evidence by file
+
+- `GradesSheet.tsx`, `Matrix.tsx` and both carries in `InputsCal.tsx` remove their window listeners and abandon the change. `QualsPage.tsx` clears the heading and scrolling. `Modals.jsx` abandons reordering. Their armed put-backs suffice. Several window listeners accept another pointer’s release.
+- `rowdrag.ts` clears highlights, scrolling and the held id. Its permanent listeners then do nothing. Its ordinary up accepts any pointer. `cancelRowDrags` clears every instance.
+- `drag.ts` clears the puck, timer and ghost. Before arming, its cancel needs the document. A detached target cannot reach it. Real native drags are refused.
+- `caldrag.ts` and `calpick.ts` stop their timers, month turns and painting. `caldays.ts` deliberately ignores a detached finger’s pointer cancel. A manufactured one could leave the wait alive. `caldrag` also installs a second click eater.
+- `select.ts` tears down the gesture, both timers, scrolling and paint. Its separate finger list survives pointer cancellation. Move’s hover scrolling runs independently. `OpenDatesSheet.tsx` clears its sweep and timer but leaves a window up listener. A trailing click can toggle a month.
+- `tracker/app/core.js` restores the chart and histories for all seven live gestures. A subsequent cancel finds their listeners removed. **A real cancel arriving first can save a moved ball or group.** With no live gesture, indiscriminate cancellation loses a completed finger edit’s deferred save.
+- The remaining followers are covered below. `pan.ts`, `sideswipe.ts` and `pinchzoom.ts` use touch events. A pointer cancel cannot finish them.
+- A manufactured cancel also reaches `presses.ts`, removing click ownership, and can tell `apprmotion.ts` a finger is scrolling. `sheetfocus.ts`’s `eatLetGo` can swallow Enter’s click indefinitely if no lift or fresh down arrives.
+
+### THE FINAL DESIGN
+
+Build in this order.
+
+**1. Tests first.** Bring in all seven `zz-readers` files. Require the following failures on `change` before fixing their causes.
+
+1. Left down → right down → left lifted and clicked → key. No card. Right-only movement cannot carry or drop. Right up → retry works.
+2. Down → switch → return still pressing → move. No resumed drag or card. Return without evidence of a hold permits the key.
+3. Hold → sixteen unrelated taps → key. No card. The original ordinary drag can still finish.
+4. Tap cross → hold again → first click arrives. Refuse until both lift. Repeat with delayed Undo.
+5. Turn month → detached cancel → detached touchend. Finish once. Next key works immediately.
+6. Lose lift → free movement or fresh down → click. Neither note nor person moves.
+
+Add switch tests before and after each arming threshold, real cancel before blur, repeated loss signals, unrelated fingers, immediate Enter, ordinary drops, unchanged drafts, histories and save counts. Include both smaller faults and the existing card-placement cases. Give simulated held moves realistic button masks without weakening expectations.
+
+**2. `ui/holds.ts`**, new. Install once in window capture. Keep current contacts by kind and id, with original down event, target, primary status, button mask and interruption cleanup. No history limit or timeout.
+
+Reconcile mouse and pen masks on down, move and up, including intermediate button changes. Losing the initiating bit interrupts its gesture immediately. Remaining bits still block. A positive returning move establishes a hold without starting a gesture. Zero clears that device. Fresh primary contacts replace stale contacts of their kind. Secondary fingers coexist.
+
+Observe matching ends on original targets too. Exclude browser-owned selects. Retire a browser-taken menu contact only when the menu takes over, preserving prevented menus and unrelated buttons.
+
+On window’s **own** blur, hidden or pagehide, detach the current batch, run armed put-backs first, then remaining cleanups once. Include waits. Use the same operation for one interrupted contact. Ordinary up retains its ordinary handler. Never dispatch a substitute event.
+
+**3. `presses.ts`, `discard.ts`.** Delete `heldBefore`, `over`, `gone`, `moved`, `still` and their wiring. Reset holds alongside presses. Pass the already matched original click to holds. Resolve stored downs later through `pressOf`. A matched physical click can retire its own missing lift only. Exempt only the synchronously raising down and its matching compatibility mousedown. Keys, delayed work and older clicks get no exemption for newer contacts.
+
+Gate before replacing a standing card or preparing its anchor. Return `Promise.resolve(false)` on refusal. Never queue, return `null`, or imply consent. Preserve ownership, shield and saves.
+
+**4. `sheetfocus.ts`.** Associate `escHeld`’s raw put-back with its originating contact. Disposal removes both registrations. Pending gestures use the same cleanup before joining Escape. Scope release suppression to that interrupted press’s physical click through existing refusal machinery. Remove blanket `eatLetGo` and `caldrag`’s extra interruption eater. Escape still puts back an armed carry without clearing its physical hold.
+
+**5. Connect existing cleanup**, with owner checks on move, up and cancel.
+
+- `caldays.ts` shares accepted detached endings with holds, matching touch identifiers and preserving stray-cancel handling. `caldrag.ts`, `calpick.ts`, `drag.ts`, `InputsCal.tsx`, `Modals.jsx` register from down. Remove redundant blur paths.
+- `rowdrag.ts` uses its instance clear. `GradesSheet.tsx`, `Matrix.tsx`, `QualsPage.tsx` supply owners. `OpenDatesSheet.tsx` disposes its up listener too. `select.ts` clears stale fingers and stops hover scrolling, retaining Move. Its shared users need nothing.
+- `core.js` intercepts owned real cancellation before saving handlers. Cancel live gestures only, otherwise `releaseFirstFinger()`. Clear pan, scroll and pinch tracking. Retain unfinished lines.
+- End in place through `floatwin.ts` (also AvailWindow and ChangesWindow), `FloatWindow.tsx`, `Sheet.tsx`, `board.ts` (both grips, strip and dots), `tracker/App.jsx`, `DateCal.tsx`, `PeoplePick.tsx`. Stop `SidePanel.jsx`’s timer and the three touch followers above. Reuse `AskCard.tsx`’s placement callback after interruption. `idle.ts` carries nothing.
+
+**6.** `Drawer.tsx` uses `closeToOpener` on refused closing paths, retaining open-list focus. `ShowAllPanel.jsx` moves scrolling into `trackerdiscard.ts`’s admitted anchor preparation. `tracker/role.js` fails closed on exceptions. Update `escape-rollcall.test.ts` for holds.
+
+**Limits.** An unreported release is unknowable until fresh evidence. After genuine scroll cancellation, a finger still touching glass no longer counts. Browser menu and detached-touch ordering need device checks.
+
+**Rulings:** D4980 and supplied D4981 readings retained.  
+**Not checked:** Read-only design. Nothing changed or run.
+
+FINDS: none
+
+## What is built of Astra's final design, and what is left out (the host's cut, 1 Jan 27)
+
+Astra's final form (`report-design81b.md`) stands whole but for its step 5, which is built only where a let-go can SAVE or OPEN something wrong. Read from the code:
+
+**A. Joined to `ui/sheetfocus.ts escHeld` from the down itself, so the one door puts them back at a switch, or as the contact's own button is lost, with no change of their own:** `GradesSheet.tsx`, `Matrix.tsx startRowDrag`, `InputsCal.tsx` (a section), `QualsPage.tsx`, `rowdrag.ts`, `tracker/app/core.js` (every live gesture).
+**B. Own window-loss handling today, moved to the shared one:** `ui/drag.ts` (pending and armed), `tracker/components/Modals.jsx` (pending and armed).
+**C. They WAIT before joining (a distance or a timer), so each registers its own existing clean-up from the down:** `ui/caldrag.ts`, `ui/calpick.ts`, `InputsCal.tsx startPkDrag`, `leavewar/ui/select.ts`, `leavewar/ui/OpenDatesSheet.tsx` (its up listener too).
+**D. `core.js`:** a real cancel of an owned contact puts back a live gesture before its saving handlers run; with none live, `releaseFirstFinger()`. `caldays.ts` tells the list of a detached finger's true end.
+**E. Left out of this build:** `floatwin.ts` (`AvailWindow`, `ChangesWindow`), `FloatWindow.tsx`, `leavewar/ui/Sheet.tsx`, `board.ts` (grips, strip, dots), `tracker/App.jsx`, `DateCal.tsx`, `PeoplePick.tsx`, `SidePanel.jsx`'s timer, `pan.ts`, `sideswipe.ts`, `pinchzoom.ts`, `select.ts wireMove`'s hover scrolling. Why: D4981's readings leave a window, an edge and a slid page where they stand, and nothing here is put back; each is as in the live app today. What a person could still see: a window or an edge that goes on following a mouse let go in another program, until the next click.
+**F. Left as in the live app:** another pointer's lift ending a carry in A's files (the checker's FIND 3), unless it can act behind the question.
+
+Everything else of the final form is built as written: `ui/holds.ts`, `presses.ts`, `discard.ts`, `sheetfocus.ts` (the let-go's click refused by its press, no blanket eater), `Drawer.tsx`, `ShowAllPanel.jsx` with `trackerdiscard.ts`, `tracker/role.js`, the tests first.
