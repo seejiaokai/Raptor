@@ -198,7 +198,7 @@ export const HOOKS = {
      with no extra wiring and a restore / AL replay (which never calls it) does
      not flash. Purely a UI affordance: no-op headless, wired to
      state/view.ts's flashAdded by store.ts. */
-  flashAdded: (_key: any): void => {},
+  flashAdded: (_key: any, _ms?: number): void => {},
   /* THE LOADED WEEK JUST SWAPPED (state/store.ts loadWeek — every caller).
      ui/pan.ts wires this to drop its arrow-burst corridor: the corridor is
      keyed by the CURWEEK string alone, so a calendar round-trip AWAY from a

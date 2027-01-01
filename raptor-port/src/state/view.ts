@@ -1343,7 +1343,8 @@ export const FRESHWEEK=new Set<string>()
 export const FRESH_MS=6000
 export const FRESH_FADE_MS=550
 const FRESHOFF=new Map<string,Array<ReturnType<typeof setTimeout>>>()   // each ringed key's two timers
-export function flashAdded(key:any){
+/* (`ms`: what is left of the time, for a line whose week comes on screen late) */
+export function flashAdded(key:any,ms:number=FRESH_MS){
   if(!key)return
   const k=String(key); FRESHADD.add(k)
   /* (ringed again while it is ringed: the whole time over again, not what was left of the first) */
@@ -1362,8 +1363,8 @@ export function flashAdded(key:any){
   const repaint=()=>HOOKS.paintFreshAdds()
   /* enter the fade for the last FRESH_FADE_MS, then remove entirely — two
      timers so the steady box holds static and only the tail animates out */
-  FRESHOFF.set(k,[setTimeout(()=>{ if(FRESHADD.has(k)){ FRESHOUT.add(k); repaint() } },FRESH_MS-FRESH_FADE_MS),
-    setTimeout(()=>{ FRESHADD.delete(k); FRESHWEEK.delete(k); FRESHOUT.delete(k); FRESHOFF.delete(k); repaint() },FRESH_MS)])
+  FRESHOFF.set(k,[setTimeout(()=>{ if(FRESHADD.has(k)){ FRESHOUT.add(k); repaint() } },Math.max(0,ms-FRESH_FADE_MS)),
+    setTimeout(()=>{ FRESHADD.delete(k); FRESHWEEK.delete(k); FRESHOUT.delete(k); FRESHOFF.delete(k); repaint() },ms)])
 }
 /** the ring on a line of Edit Schedule as well: an input accepted on that screen (D4884) */
 export function flashOnWeek(key:string){ FRESHWEEK.add(key); flashAdded(key); HOOKS.paintFreshAdds() }

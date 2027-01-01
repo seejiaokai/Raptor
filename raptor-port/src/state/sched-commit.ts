@@ -63,7 +63,7 @@ import { storedPlanJoined } from './plan-foreign'
 import { NOTICES, noticePass, oilGivenOf, quietOilOf, replacedBidsOf, APP_ACTS, notePassMade, noticeSqInp, sqInpLinesOwed } from './notices'
 import { sqInpActor } from './perms'
 import { schedulersAsSaved } from './acctlines'
-import { WARNOFF, DPREV, prunePreviews } from './view'
+import { WARNOFF, DPREV, FRESH_MS, prunePreviews } from './view'
 import { canEditSched } from './auth'
 import { deriveActor, isCommitting, isEnlisted, activeEnvelope } from '../command'
 import { rederive, daysNamed, baseGroundDay, marksOf } from './holderbase'
@@ -557,6 +557,17 @@ const lineDay = (img: any, t: string | undefined): string => savedLine(img, t) ?
 export function seedGroundPlaces(): void { keepCame(new Map(), new Map(), true) }
 
 const NUMBERED = new WeakMap<object, Map<string, string>>()
+/* …and kept by its number for the ring's six seconds (D4882): one that comes to a day of a week not on screen has no line to ring yet, so the
+   week that comes on screen in that time rings it, for what is left of them (state/store.ts enterWeek). */
+const CAME = new Map<string, { n: string; till: number }>()
+export function ringCame(which: (src: string) => boolean = () => true): void {
+  const now = Date.now()
+  CAME.forEach((c, src) => { if (c.till <= now) CAME.delete(src) })
+  if (CAME.size) (DAYS as any[]).forEach((d, di) => { for (const g of (d && d.ground) || []) {
+    const c = g && g.src && !g.kept && g.arr && which(String(g.src)) ? CAME.get(String(g.src)) : undefined
+    if (c && c.n === g.arr) HOOKS.flashAdded(`gr:${di}.${g.rid}.prog`, c.till - now)
+  } })
+}
 /* WHERE EACH INPUT'S LINE WENT IN A COMMAND (D4780; changelines.ts rowsMoved), by the rule just above: an input that came to the programme, or to the other
    of the two, is on the day it was accepted on, else the day it starts; one that stayed there is on the day lineDay reads, before and after */
 const MOVES = new WeakMap<object, LineMove[]>()
@@ -666,7 +677,7 @@ function afterCommandPass(): void {
     /* EACH INPUT THIS PERSON'S PRESS BROUGHT ONTO THE PROGRAMME WEARS THE JUST-ADDED RING there (D4882), so that nobody has to look for it: by its number,
        so by every door alike, and never for a new time, an Undo or a look */
     const came = env.origin === 'user' ? NUMBERED.get(env) : undefined
-    if (came?.size) (DAYS as any[]).forEach((d, di) => { for (const g of (d && d.ground) || []) if (g && g.src && !g.kept && g.arr && came.get(String(g.src)) === g.arr) HOOKS.flashAdded(`gr:${di}.${g.rid}.prog`) })
+    if (came?.size) { came.forEach((n, src) => CAME.set(src, { n, till: Date.now() + FRESH_MS })); ringCame(src => came.has(src)) }
     if (changed) HOOKS.reflow()
   })
 }

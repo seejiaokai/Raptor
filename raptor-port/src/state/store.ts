@@ -66,7 +66,7 @@ import type { CommitEnvelope } from '../command/types'
 import { cmdAuthorize, ownershipViolation, elogUnitAllowed, elogWriteProblem, elogLetIn, elogOwnUnit } from './perms'
 import type { EnlistableStore, RecordEntry, CommitResult } from '../command'
 import { snapshotStash, restoreStash, stashEntries, writeStashRecords } from '../engine/weekstash'
-import { registerSchedCommandLayer, commitSchedVoid, commitSchedValue, commitInputs, commitInputsProjection, commitInputsWith, SCHED_TYPES, resyncSchedBaseline, seedGroundPlaces } from './sched-commit'
+import { registerSchedCommandLayer, commitSchedVoid, commitSchedValue, commitInputs, commitInputsProjection, commitInputsWith, SCHED_TYPES, resyncSchedBaseline, ringCame, seedGroundPlaces } from './sched-commit'
 import { resyncPeopleBaseline, mintPeopleOrd, reloadUnitSettings, setElogWriteGuard } from './people-settings-commit'
 import { registerPeopleSettingsCommandLayer } from './people-settings-wire'
 import { mintOrd } from '../command/ord'
@@ -1341,6 +1341,7 @@ function enterWeek(v: any): void {
   weekBaseline = weekStashSnap()   // the stash-on-leave yardstick (see its comment)
   validate()
   histInit()                  // new baseline for this week — Undo starts here
+  ringCame()                  // an input that came here while another week was open (D4882)
   notify()
 }
 
@@ -1694,7 +1695,7 @@ export function wireStore() {
   HOOKS.remapViewKeys = (_move) => {}
   /* the just-added blue box (owner, 14 Aug 26): markStructuralAdd hands every
      add's key here, view.ts holds it for ~6s, highlights.ts hangs the box */
-  HOOKS.flashAdded = (key) => view.flashAdded(key)
+  HOOKS.flashAdded = (key, ms) => view.flashAdded(key, ms)
   /* the reference's isPhone() (matchMedia max-width:820px). It was never wired
      in the port, so the default `false` made every isPhone call site dead: a
      palette drag on a phone never parked the drawer — the drop could only land
