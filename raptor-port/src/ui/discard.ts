@@ -23,6 +23,10 @@ export type DiscardStanding = DiscardAsk & { answer: (go: boolean) => void; done
 let STANDING: DiscardStanding | null = null
 /** the card standing now, or null */
 export const discardStanding = (): DiscardStanding | null => STANDING
+/** does it hang from something inside `box`? A menu asks before it closes at a press outside itself: it would take the question with it unanswered, and the next
+ *  press would be an ordinary one (D4942). The card eats such a press, but the bell's list hears a mouse's click on the window itself, and a second finger's press
+ *  the card leaves to the page (D3288) */
+export const discardIn = (box: Element | null): boolean => !!STANDING?.at && !!box?.contains(STANDING.at)
 
 export function askDiscard(q: DiscardAsk): Promise<boolean> {
   STANDING?.answer(false)

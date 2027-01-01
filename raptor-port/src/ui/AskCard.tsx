@@ -1,8 +1,9 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { madeAt } from './madeat'
-import { ate, forgetLastPress, isFinger, lastOffGlass, noClick, pressNow, pressOf, pressesOn, pressesSince, refuse, resetPresses, setGate, type Press } from './presses'
+import { ate, forgetLastPress, noClick, pressNow, pressOf, pressesSince, refuse, resetPresses, type Press } from './presses'
 import { onAnswered, useStands } from './sheetfocus'
+import { WINDOWS, footUnder } from './layers'
 
 /* A QUESTION HANGS FROM THE CONTROL PRESSED (owner D1626, 3 Nov 26 — "if u want to close, you position your hand to reach
    it"; which questions, D1627 and D1628, 4 Nov 26). ONE STYLE FOR EVERY CARD (his D4346, 22 Dec 26: "dark card with big buttons";
@@ -117,58 +118,6 @@ export function eatPress(e: PointerEvent): void {
   e.stopPropagation()
   if (e.cancelable) e.preventDefault()
   swallowRest(e)
-}
-/* AFTER A PRESS BESIDE "DISCARD WHAT YOU TYPED?" NOTHING ELSE CAN BE PRESSED UNTIL HE HAS STOPPED PRESSING FOR HALF A SECOND (his D4940, D4941, 31 Dec 26;
-   [FIRST-ADMIN-WALK-LEADS] (45)). That press is Keep editing and brings his form back into sight, and the next of a quick two or three fell on what came
-   under the finger: it suspended, archived or deleted a man. Two cures asked what had stood there and how near a press was to the one before it, and a third
-   design with them: a finger that drifted, one 30 pixels off, a question raised again in the middle of it each found a road between. This asks neither. IT IS A
-   GUARD RAIL (D2404): do not build the look back.
-   - WHAT IS HELD: every press, by whatever finger, pen, mouse or button and wherever it lands, made sooner than half a second after the newest let-go of all
-     his presses since, that first one among them, or after he can see the page moved (the first frame drawn), if that is later. It starts the half second
-     again. Asked of the press as it goes down, by when he made it: no timer, no place, no look at the page.
-   - WHAT IS NOT: the very thing that first press landed on (`spare`), by any part of it, moved or not, whatever it says (D3286). It is known by being the same
-     one, never by its like, never for lying inside it: bare page pressed first would spare every button on it. A phone hands a tap's click to a control a
-     few pixels off, so a finger's or a pen's click is heard on that thing alone; its lift goes on, so a drag begun there ends where he lets go.
-   - A SECOND FINGER never ends the wait. Held with its first; where its first was let on it is heard going down, for a pinch on the Leave War's grid must be
-     heard as one (D1282), and refused from there on, wherever it lands: whoever heard it hears it taken away, so it presses, picks up and moves nothing.
-   - Keys, typing, the browser's own scroll and a pinch of the grid do not wait.
-   KNOWN LIMIT: a press whose let-go never came is timed from its going down, a mouse used beside a finger held on the glass with it: or one lost let-go
-   could leave a device dead */
-const WAIT_MS = 500
-/* the one thing a press is on, the innermost: a control, a label's own box, a day of the Leave War's grid, an award or a name of the OIL tracker; else the bare
-   thing itself. Never an award's open editor, whose "Save" and "Delete" are things of their own */
-const THING = `button, a, input, select, textarea, label, summary, [role="button"], ${['cell', 'event', 'req', 'avail'].map(d => `.mx td[data-testid^="${d}-"]`).join(', ')}, .oil-e:not(.editing), [data-oilpick]`
-const thingOf = (n: unknown): Element | null => {
-  const t = n instanceof Element ? n.closest(THING) ?? n : null
-  return t instanceof HTMLLabelElement ? t.control ?? t : t
-}
-/* `p`, the press beside the card, eaten and about to answer it */
-function waitForPause(p: Press, card: Element): void {
-  /* a press on the card not answered yet as the card goes: a stalled phone's late "Discard" fell on what came (a blind read, 31 Dec 26) */
-  for (const q of pressesOn(card)) if (q.click === 'waits') refuse(q)
-  const spare = thingOf(p.path[0]), since = [p]
-  let seen: number | null = null, letOn = false
-  requestAnimationFrame(() => { seen = performance.now() })
-  /* (a finger's press the browser took for a scroll has no lift, and its finger was still on the glass: from when the last one left it) */
-  const letGo = (q: Press) => q.up ?? (isFinger(q) ? Math.max(q.down, lastOffGlass()) : q.down)
-  setGate((q, e) => {
-    if (q.primary) {
-      if (seen !== null && q.down >= Math.max(seen, ...since.map(letGo)) + WAIT_MS) { setGate(null); return }
-      letOn = !!spare && thingOf(q.path[0]) === spare
-    }
-    since.push(q)
-    if (letOn) {
-      if (!q.primary) refuse(q)
-      else if (isFinger(q)) refuse(q, v => v.type === 'pointerup' || thingOf(v.target) === spare)
-      return
-    }
-    /* (at once: no card, no Filter and no window of the page's hears it) */
-    e.stopImmediatePropagation()
-    if (q.primary) { eatPress(e); return }
-    /* (a second finger's by its number alone: the rest of the first one's is still being eaten) */
-    if (e.cancelable) e.preventDefault()
-    ate(q)
-  })
 }
 /** does `t` stand on a question in front of `under`: another question card, or a question that blocks and does not hold `under` itself? A press there is
  *  that question's, one press and never two (D3287, D3292) */
@@ -312,8 +261,12 @@ export function useNoTextUndoBehind(on: boolean): void {
 }
 
 /** a press anywhere off `card` answers the card so (its Cancel), and presses nothing else — while `cancel` is given. And the press that
- *  raised the card, made again at once, answers nothing, on it or off it. `pauses`: nothing else is pressed until he stops (`waitForPause`) */
-export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: (() => void) | null | undefined, pauses = false): void {
+ *  raised the card, made again at once, answers nothing, on it or off it. `stays`: A PRESS BESIDE IT DOES NOTHING, the card stands until one of its own
+ *  answers or Escape ("Discard what you typed?" alone: his D4942, 1 Jan 27, a guard rail, D2404). Its Keep editing brings his form back into sight, so a press
+ *  beside it that answered moved the page, and the next of a quick two or three suspended, archived or deleted a man. Three cures asked of that next press how
+ *  near it was, what had stood there, how long he had waited, and each left a road. Nothing is asked now, for nothing moves. Do not build a look at whether the
+ *  card can be seen either: what opens last is drawn in front (ui/layers.ts), and any small thing over an answer would close it and move the page again */
+export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: (() => void) | null | undefined, stays = false): void {
   const cancelRef = useRef(cancel)
   useLayoutEffect(() => { cancelRef.current = cancel })
   const on = !!cancel
@@ -371,25 +324,22 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
         twinChecked = true
         if (again(raiser, e, raiser?.up ?? 0, DOUBLE_MS)) { rep = pressOf(e); return }
       }
-      const now = pauses ? pressOf(e) : null
-      if (now) waitForPause(now, c)
-      cancelRef.current?.()
+      if (!stays) cancelRef.current?.()
     }
     window.addEventListener('pointerdown', down, true)
     return () => window.removeEventListener('pointerdown', down, true)
-  }, [on, card, pauses])
+  }, [on, card, stays])
 }
 
 export interface AskCardProps {
   /** the control pressed — the card hangs from it */
   at: HTMLElement | null | undefined
-  /** the card's safe answer — its Cancel (Keep, Stay in, Keep editing): a press anywhere off the card answers so (D3225) */
+  /** the card's safe answer — its Cancel (Keep, Stay in, Keep editing): a press anywhere off the card answers so (D3225), but where it `stays` */
   onCancel: () => void
   /** the control lies outside the asking window: draw the card in the control's own window or page, over the rest */
   portal?: boolean
-  /** a press beside it brings his form back under the finger, so nothing else is pressed until he stops for half a second: "Discard what you typed?" alone (his
-   *  D4940, D4941) */
-  pauses?: boolean
+  /** a press beside it does nothing at all: "Discard what you typed?" alone (his D4942; useOffCard) */
+  stays?: boolean
   testid: string
   label: string
   question: ReactNode
@@ -412,8 +362,8 @@ export interface AskCardProps {
  *  scrolls, the browser then brought that head into sight as the button took the keys: a long one-day window jumped to its top as the
  *  question appeared, before he had answered. */
 // eslint-disable-next-line react-doctor/only-export-components -- the question cards' one body, beside the card it was made for; the Input window's own card calls it too
-export function useQuestion(card: React.RefObject<HTMLElement | null>, cancel: () => void, on = true, pauses = false): void {
-  useOffCard(card, on ? cancel : null, pauses)
+export function useQuestion(card: React.RefObject<HTMLElement | null>, cancel: () => void, on = true, stays = false): void {
+  useOffCard(card, on ? cancel : null, stays)
   useLayoutEffect(() => { if (on) card.current?.querySelector<HTMLElement>('.abtn.primary')?.focus({ preventScroll: true }) }, [on, card])
   /* A MOUSE PRESSED ON ITS WORDS OR ITS BARE SURFACE LEAVES THE KEYS ON ITS ANSWERS: the browser gave them to the window or the page
      behind, so Enter answered nothing and End moved no names (AskCard, below). A finger scrolling the names makes no such press, and one on
@@ -464,10 +414,10 @@ function lineOn(n: HTMLElement, way: 1 | -1, page: boolean): { to: number; side:
   return { to: lines[to]!.top, side: -1 }
 }
 
-export function AskCard({ at, onCancel, portal, pauses, testid, label, question, sub, warn, children }: AskCardProps) {
+export function AskCard({ at, onCancel, portal, stays, testid, label, question, sub, warn, children }: AskCardProps) {
   const card = useRef<HTMLDivElement>(null)
   const placeNow = useRef<(() => void) | null>(null)
-  useQuestion(card, onCancel, true, pauses)
+  useQuestion(card, onCancel, true, stays)
   const [pos, setPos] = useState<{ left: number; top: number; px: number; side: 'below' | 'above' | 'free'; cap: number | null } | null>(null)
   /* THE CARD ANSWERS A TAP ITSELF (the walk's P-F2, chat 246 — WebKit, his iPhone's engine): a finger on the card's words
      lands on something that answers no tap, and WebKit then moves the tap to the nearest thing near the finger that does
@@ -534,7 +484,10 @@ export function AskCard({ at, onCancel, portal, pauses, testid, label, question,
          off whatever reaches past it (the Leave War's), no more than that sheet shows */
       const holder = c.parentElement?.closest<HTMLElement>(FRAME) ?? null, hs = holder ? getComputedStyle(holder) : null
       const clip = holder && hs && hs.transform && hs.transform !== 'none' && hs.overflowY && hs.overflowY !== 'visible' ? holder.getBoundingClientRect().top + holder.clientTop : null
-      const up = clip == null ? EDGE : Math.max(EDGE, clip), down = clip == null ? vh - EDGE : Math.min(vh - EDGE, clip + holder!.clientHeight)
+      /* …and in a movable window, above what stands over every such window at the screen's foot, the phone's slim Changes bar: it lay over both answers of a
+         question asked from a window dragged low, and its own buttons are beside the question (a plan's read, 1 Jan 27) */
+      const vf = (c.closest(WINDOWS) ? footUnder() : vh) - EDGE
+      const up = clip == null ? EDGE : Math.max(EDGE, clip), down = clip == null ? vf : Math.min(vf, clip + holder!.clientHeight)
       /* where a card H tall stands: below its control where the whole of it is in the room there, else above, asked the same way. Both edges,
          each side (the second blind reads of 28 Dec 26): only the far one was asked, and a control scrolled out of sight took the card along */
       const stand = (H: number): { top: number; side: 'below' | 'above' | 'free'; cap: number | null } => {
@@ -546,7 +499,7 @@ export function AskCard({ at, onCancel, portal, pauses, testid, label, question,
            answers stood under the screen's edge. It is moved from below its control the least way that brings it whole into the room, 8 from the
            screen's edge or 4 inside its sheet's, over the control if it must be, and has no pointer, for it touches nothing now. Taller than that whole space, it is held to it and the names scroll inside
            it (27-ask-card.css .ac-tall), the question and the answers staying in view */
-        const lo = clip == null ? up : Math.max(EDGE, up + SIDE), hi = clip == null ? down : Math.min(vh - EDGE, down - SIDE), room = Math.max(0, hi - lo)
+        const lo = clip == null ? up : Math.max(EDGE, up + SIDE), hi = clip == null ? down : Math.min(vf, down - SIDE), room = Math.max(0, hi - lo)
         return H > room ? { top: lo, side: 'free', cap: room } : { top: Math.min(Math.max(below, lo), hi - H), side: 'free', cap: null }
       }
       /* its full height while it is held is what it stands at and what its names hide, so scrolling them, which is heard here too, changes

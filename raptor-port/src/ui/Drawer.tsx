@@ -18,7 +18,7 @@ import { waitingCount } from '../state/accounts'
 import { CURPAGE } from '../state/view'
 import { notify, setPage, switchRoleView } from '../state/store'
 import { logOut } from './logout'
-import { discardStanding } from './discard'
+import { discardIn, discardStanding } from './discard'
 import { DRAWER, setDrawer } from './pops'
 import { useVersion } from './useStore'
 import { clickedOutside } from './outside'
@@ -204,7 +204,7 @@ function DrawerSquadron() {
     if (!shown) return
     /* opened by the keys: the squadron in view takes the focus */
     if (open?.keyboard) (list.current?.querySelector<HTMLElement>('.sqm-row[aria-checked="true"]') ?? list.current?.querySelector<HTMLElement>('.sqm-row'))?.focus()
-    const outside = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node)) { PRESS_CLOSED_LIST = true; setOpen(null) } }
+    const outside = (e: PointerEvent) => { if (!wrap.current?.contains(e.target as Node) && !discardIn(wrap.current)) { PRESS_CLOSED_LIST = true; setOpen(null) } }
     const off = escCloses(() => list.current, () => { setOpen(null); btn.current?.focus() }, btn.current)
     document.addEventListener('pointerdown', outside)
     return () => { document.removeEventListener('pointerdown', outside); off() }

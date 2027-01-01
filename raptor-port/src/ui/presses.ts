@@ -33,11 +33,6 @@
    limit above: a press already down when what it would answer had not yet been seen, or one the app ate as it landed (`ate`). Whoever heard a refused
    press go down hears it end, as a press taken away: a lift that never came left a puck in the air, and a window's drag held.
 
-   ONE GATE (`setGate`), asked of each press as it goes down, before anything else on the page that acts on one has heard it: a listener of its own, wherever it was
-   added, came after some other's, and a press beside a question card was judged by the open Filter first (a blind read, 31 Dec 26). Only the wait after
-   "Discard what you typed?" sets it (AskCard.tsx waitForPause). `lastOffGlass`: when the last finger left the glass, which a page hears though the browser took
-   its press for a scroll.
-
    COSTS: a few comparisons over at most KEEP records at a press's down, lift, cancel and click; nothing on a move, a scroll or a drag
    (docs/performance.md Part 1). WHO ASKS: the Leave War grid's guard (leavewar/ui/gridguard.ts), the lines of Approvals (leavewar/ui/apprmotion.ts), the question cards (AskCard.tsx), the schedule's text boxes (textedit.ts), the app's one Escape
    list (sheetfocus.ts, which press closed a thing), the windows' own moment (opened.ts: a press begun before he could see a window presses nothing in it). */
@@ -96,8 +91,6 @@ let nowOff = 0
 let doing: Press | null = null
 let doingOff = 0
 let whose = new WeakMap<Event, Press>()
-let gate: ((p: Press, e: PointerEvent) => void) | null = null
-let offGlass = 0
 
 const kindOf = (e: Event): string => (e as PointerEvent).pointerType || 'mouse'
 /** a finger's or a pen's */
@@ -132,7 +125,6 @@ function down(e: PointerEvent): void {
   ring = [...ring.slice(1 - KEEP), p]
   whose.set(e, p)
   if (p.primary) setNow(p)
-  gate?.(p, e)
 }
 function up(e: PointerEvent): void {
   const p = held(e)
@@ -212,7 +204,6 @@ if (typeof window !== 'undefined') {
   window.addEventListener('mousedown', mouse, true)
   window.addEventListener('mouseup', mouse, true)
   window.addEventListener('click', click, true)
-  window.addEventListener('touchend', e => { if (!e.touches?.length) offGlass = madeAt(e) }, { capture: true, passive: true })
   window.addEventListener('click', after)
 }
 
@@ -233,10 +224,6 @@ export const pressesBefore = (p: Press): Press[] => ring.filter(q => q.n < p.n)
 export const pressesOn = (el: Element): Press[] => ring.filter(q => q.path.includes(el))
 /** the presses that went down after `p` and still wait for their click, the oldest first */
 export const pressesSince = (p: Press): Press[] => ring.filter(q => q.n > p.n && q.click === 'waits')
-/** the one gate, or none (above) */
-export const setGate = (fn: ((p: Press, e: PointerEvent) => void) | null): void => { gate = fn }
-/** when the last finger left the glass; 0, none has */
-export const lastOffGlass = (): number => offGlass
 /** HIS EARLIER TAPS THAT DID SOMETHING, the work of each done less than `ms` before `p` went down, or not yet: they went down before it, their click was heard
  *  and no guard refused it (`ignore`). For whoever asks whether `p` is the second tap of one that pressed something else (leavewar/ui/apprmotion.ts) */
 export const pressesJustDone = (p: Press, ms: number): Press[] => ring.filter(q => q.n < p.n && !q.ignored && q.done !== undefined && p.down < q.done + ms)
@@ -282,4 +269,4 @@ export function ageOf(e: Event, before: number): number {
   return p && p.n <= before ? Infinity : Math.max(0, performance.now() - (p ? p.down : madeAt(e)))
 }
 /** for the tests alone: module state outlives a page, and one test follows another inside the same moment */
-export function resetPresses(): void { after(); ring = []; whose = new WeakMap(); setNow(null); gate = null; offGlass = 0 }
+export function resetPresses(): void { after(); ring = []; whose = new WeakMap(); setNow(null) }

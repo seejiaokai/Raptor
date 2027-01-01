@@ -2207,7 +2207,7 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   one number and clicks though its down was refused, and that click, given to its tap on a greyed control, suspended a man where a finger went down before the pen was lifted. And what was
   pressed on the open panel or its button and is still owed its click as the panel goes, by any road (Escape and another page too), presses nothing: refused by
   its number (`ui/presses.ts pressesOn`), or a tick's late tap suspended the man under it. The button's own second press is spared where the button shut it. One
-  press beside both the panel and a question card raised by the keys shuts both, and the half second stands. A press the browser takes for a scroll closes
+  press beside both the panel and a question card raised by the keys shuts both, and the half second stands; but beside "Discard what you typed?" it shuts neither (D4942). A press the browser takes for a scroll closes
   the panel and scrolls, and starts no half second, nor does the right button's; a key's press is no press beside it. The press on the Filter's own button is guarded as the others are, the
   button spared. The panel shuts when Users leaves his screen (its ticks stay only where another part of Admin was opened, as before), and off Users the page's
   guard holds back no press (`ui/users-filter-closing.test.tsx`, `ui/users-filter-half-second.test.tsx`; in a browser, `e2e/users-fit.spec.ts`).
@@ -2217,15 +2217,12 @@ its turn for Escape and, with it, its number on the screen and its Tab where it 
   saying the same, and nothing gone or moved from the points round it (so not a name that lay behind the Filter's panel, nor an armed "Delete"
   that slid under the finger; a control showing under 8 pixels is not heard either); "Add person" pressed
   twice itself adds once and its receipt stands. Where something came, a third quick press is not heard by it either.
-- **TO CHANGE (his D4942, 1 Jan 27): a press beside this question is to do nothing at all, the question staying up; not built. Until then, on this branch:** **After a press beside "Discard what you typed?" nothing else can be pressed until he has stopped pressing for half a second** (his D4940, D4941, 31 Dec 26,
-  [FIRST-ADMIN-WALK-LEADS] (45)). That press is Keep editing (D3225) and the page moves to his form (D3349), so the second press of a quick pair fell on what had come there: "Suspend",
-  "Archive", a third on "Delete". Every press made within half a second of the newest let-go of his presses since, or of the first frame drawn after the first, if that is later, is held, wherever it
-  lands and whatever he presses with, "Save" too, and starts the half second again. A press exactly half a second on is his. **Only the very thing that press landed on answers at once** (D3286), by any part of it, moved or not,
-  whatever it now says: a control, a label's box, a day of the Leave War's grid, an award or a name of the OIL tracker, else the bare thing itself. Known by being the same one: drawn afresh it waits. A finger's or a pen's
-  click is heard on it alone. A second finger never ends the wait and presses nothing; a pinch of the grid zooms, keys and scrolling do not wait. A tap on the card not answered yet as it goes (a stalled phone's late "Discard")
-  is refused. **It starts no wait:** Escape, a press ON the card ("Keep editing" keeps the rule of every answer: the second press is eaten, a third is his own), the raising press made again at once, a press on a question in front (D3292). Every other
-  question card is without it, the Input window's two among them, whose Keep editing brings the form back too: he accepts that a quick second press there may hit what came (D4941). `ui/AskCard.tsx waitForPause`, asked through the one gate
-  of the app's record of presses (`ui/presses.ts setGate`) before anything else hears the press. A guard rail (D2404): two cures that asked what had stood there and how near a press was failed. Pins: `ui/askcard-off-press-moves.test.tsx`, `e2e/users-fit.spec.ts`.
+- **A press beside "Discard what you typed?" does nothing** (his D4942, 1 Jan 27, [FIRST-ADMIN-WALK-LEADS] (45)): the question stays, the page does not move, nothing under the press is pressed, however many or quick the presses and whatever he
+  presses with. Only "Discard", "Keep editing" or Escape answers it. Such a press was its Keep editing and moved the page to his form, so the next of a quick two or three fell on "Suspend", "Archive" or "Delete"; three cures that judged that next press each
+  left a road, so now nothing moves (a guard rail, D2404). `ui/AskCard.tsx useOffCard`, its word `stays`, set by `ui/DiscardCard.tsx` alone. Scrolling and a pinch of the grid are the browser's and the grid's own, as ever. A press on a question in front is that
+  question's, this one going as Keep editing (D3292). **What it hangs in stays with it:** the bell's list, the top bar's squadron list and the ☰ menu's each ask `ui/discard.ts discardIn` before closing at a press outside; the open Filter of Admin → Users leaves such a
+  press alone. A menu gone by another road drops the question with nothing moved. **It is never asked whether the card can be seen:** what opens last is drawn in front, and any question hanging in a movable window is placed 8 clear of the phone's slim Changes bar
+  (`ui/layers.ts footUnder`). Every other question card, the Input window's own two among them, still closes on a press beside it, with no wait after. Pins: `ui/askcard-off-press-moves.test.tsx`, `e2e/users-fit.spec.ts`.
 - **A press that closes what took the page away is one press, however fast he makes it twice** (lesson 51): the list says a question, a sheet or a shaded
   window was closed by a press in it, and the second half of that double tap is eaten (`AskCard.tsx eatAnswerTwin`), judged by when he pressed,
   not by when a busy page heard it. **Which press did what is asked of the app's one record of presses (`ui/presses.ts`, which says how a click

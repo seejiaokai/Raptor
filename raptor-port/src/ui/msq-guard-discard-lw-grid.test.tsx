@@ -190,7 +190,7 @@ describe('G1-6a (1) — "Selected days", a click on another day (the second chec
 
   /* D4276, D4339: the app's own card over a waiting close, answered each of its ways. It once read as "he did something
      else", so ✕ then Discard never closed the window however often he pressed. */
-  it.each(['✕', 'Escape'].flatMap(way => ['Discard', 'Keep editing', 'Escape', 'a press off the card'].map(answer => [way, answer] as const)))(
+  it.each(['✕', 'Escape'].flatMap(way => ['Discard', 'Keep editing', 'Escape', 'a press beside it, then Keep editing'].map(answer => [way, answer] as const)))(
     'D4276 D4339 %s refused, then its card answered by %s: the first press still counts', async (way, answer) => {
       expect(setCell(P, D1, 'LL')).toBe(true)
       selected()
@@ -226,7 +226,9 @@ describe('G1-6a (1) — "Selected days", a click on another day (the second chec
             const point = (kind: string, pointerId: number) => document.body.dispatchEvent(new PointerEvent(kind, { bubbles: true, cancelable: true, pointerId, pointerType: 'mouse', isPrimary: true }))
             await act(async () => { point('pointerdown', 5); point('pointerup', 5); fireEvent.click(document.body, { detail: 1 }) })
             await settle()
-            await act(async () => { point('pointerdown', 6) })
+            await act(async () => { point('pointerdown', 6); point('pointerup', 6) })
+            expect([!!card(), closed, attempts], 'a press beside it does nothing (D4942)').toEqual([true, 0, 1])
+            await click(tid('discard-stay'), 'Keep editing')
           }
           expect([card(), closed, attempts], 'the card gone, the window as it was').toEqual([null, 0, 1])
           expect(tid('sel-remarks')).toHaveProperty('value', 'Family trip')

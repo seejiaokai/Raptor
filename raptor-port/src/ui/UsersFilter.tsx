@@ -19,6 +19,7 @@ import { eatSecondPress } from './stoodthere'
 import { pressNow, pressOf, pressesBefore, pressesOn, refuse, type Press } from './presses'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { escCloses } from './sheetfocus'
+import { discardStanding } from './discard'
 import { screenBox } from './kbscroll'
 import {
   SEAT_TICKS, ROLE_TICKS, roleWord, filterCount, toggleTick, NO_FILTER, type UsersFilter, type FilterGroup,
@@ -97,6 +98,8 @@ export function UsersFilterBox(p: { f: UsersFilter; onChange: (f: UsersFilter) =
     const press = (e: PointerEvent) => {
       const t = e.target, el = panel.current
       if (e.isPrimary === false || !(t instanceof Element)) return
+      /* "Discard what you typed?" up over the open panel: a press beside it does nothing, here either (his D4942). This hears it first */
+      if (discardStanding() && !onQuestionInFront(t, el)) return
       const beside = !!el && !wrap.current?.contains(t), first = shutHere(e)
       if (beside) {
         if (el.contains(document.activeElement)) btn.current?.focus({ preventScroll: true })

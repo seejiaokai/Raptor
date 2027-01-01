@@ -588,45 +588,51 @@ test('a quick press on the control beside the first, which has not moved, is hea
   await expect(page.locator('#accList .od-row-on')).toHaveAttribute('data-person', upper!)
 })
 
-/* A QUICK SECOND PRESS BESIDE "DISCARD WHAT YOU TYPED?" ([FIRST-ADMIN-WALK-LEADS] (45), the walk of 31 Dec 26): the first is Keep editing and brings his row
-   back into sight; the second fell on the "Suspend" it had moved there, a third on "Delete". Nothing else is pressed until he stops for half a second (his D4940; ui/AskCard.tsx waitForPause; the rest:
-   ui/askcard-off-press-moves.test.tsx) */
+/* A PRESS BESIDE "DISCARD WHAT YOU TYPED?" DOES NOTHING (his D4942; [FIRST-ADMIN-WALK-LEADS] (45)): such a press was Keep editing and brought his row back into
+   sight, and the next fell on the "Suspend" it had moved there, a third on "Delete". Now the question stays and the page stands still (ui/AskCard.tsx `stays`; the
+   rest: ui/askcard-off-press-moves.test.tsx) */
 for (const [w, h, tag] of [[1536, 864, 'desktop'], [402, 874, 'phone']] as const) {
-  test(`quick presses beside "Discard what you typed?" press nothing in the row it brings back; the very thing pressed first is pressed (${tag})`, async ({ page }) => {
+  test(`presses beside "Discard what you typed?" do nothing: it stays, the page stands still, nobody is suspended, archived or deleted (${tag})`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: h })
     await login(page)
     await users(page)
-    const row = '#accList .acc-row[data-person="bane"]', card = page.getByTestId('discard-card')
+    const row = '#accList .acc-row[data-person="bane"]', card = page.getByTestId('discard-card'), stay = page.getByTestId('discard-stay')
     await page.locator(`${row} .acc-tap`).click()
     await page.selectOption('#accEdRole', 'admin'); await page.locator('[aria-label="Access to 149"] [data-line="view"]').click()
-    /* the question raised by another name, from the top of the list, his row far below */
     const raise = async () => {
       await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300)
       const at = await page.locator('#accList .acc-tap').evaluateAll(els => { const b = els.map(x => x.getBoundingClientRect()).find(r => r.top > innerHeight / 2)!; return [b.left + 40, b.top + b.height / 2] })
       await page.mouse.click(at[0]!, at[1]!); await expect(card).toBeVisible(); await page.waitForTimeout(600)
     }
-    await raise()
-    await page.mouse.click(w - 8, h - 60); await expect(card).toHaveCount(0); await page.waitForTimeout(600)
-    /* the last three: a hand that drifts 16 pixels a press, a slower one, whose third press falls past half a second from the first, and a second press 30 pixels off (the walks' own paths) */
-    for (const [sel, presses, step, gap] of [['#accEdOnOff', 2, 0, 80], ['#accEdArchive', 2, 0, 80], ['#accEdDel', 3, 0, 80], ['#accEdOnOff', 3, 16, 80], ['#accEdOnOff', 3, 0, 270], ['#accEdOnOff', 2, 30, 80]] as const) {
-      const b = (await page.locator(sel).boundingBox())!, x = b.x + b.width / 2, y = b.y + b.height / 2
-      expect(y, `premise: ${sel} is in sight once his row is back`).toBeLessThan(h)
-      await raise()
-      expect(await page.evaluate(([px, py]) => !!document.elementFromPoint(px!, py!)?.closest('[data-testid="discard-card"]'), [x, y]), 'premise: beside the card').toBe(false)
-      for (let k = 0; k < presses; k++) { await page.mouse.click(x + (k - 1) * step, y); await page.waitForTimeout(gap) }
-      await expect(card).toHaveCount(0)
-      expect(await page.evaluate(([px, py, q]) => document.elementFromPoint(px as number, py as number)?.closest(q as string) !== null, [x, y, sel]), `premise: ${sel} came there`).toBe(true)
-      await expect(page.locator(`${row} #accEdSave`), 'his row open, he is as he was').toBeVisible()
-      await expect(page.locator('#accEdDel')).not.toContainText('again')
-      await page.waitForTimeout(700)
+    const asHeWas = async () => {
+      await expect(page.locator(`${row} #accEdSave`), 'his row open').toHaveCount(1)
+      await expect(page.locator('#accEdOnOff')).toHaveText('Suspend'); await expect(page.locator('#accEdDel')).not.toContainText('again')
+      await expect(page.locator('#accEdRole')).toHaveValue('admin')
     }
-    /* his D3286: where "Filter" has not moved, a second press on it is an ordinary one; where the page carried it off, nothing is pressed */
+    /* where his own buttons come once "Keep editing" is pressed */
+    await raise(); await stay.click(); await expect(card).toHaveCount(0); await page.waitForTimeout(600)
+    const spots: [string, number, number][] = []
+    for (const sel of ['#accEdOnOff', '#accEdArchive', '#accEdDel']) { const b = (await page.locator(sel).boundingBox())!; expect(b.y + b.height / 2, `premise: ${sel} in sight once his row is back`).toBeLessThan(h); spots.push([sel, b.x + b.width / 2, b.y + b.height / 2]) }
     await raise()
-    const f = (await page.locator('#accFilter').boundingBox())!
-    await page.mouse.click(f.x + f.width / 2, f.y + f.height / 2)
-    const still = Math.abs((await page.locator('#accFilter').boundingBox())!.y - f.y) < 0.5
-    await page.mouse.click(f.x + f.width / 2, f.y + f.height / 2)
-    await expect(page.locator('#accFilterPanel')).toHaveCount(still ? 1 : 0)
+    const y0 = await page.evaluate(() => scrollY)
+    for (const [sel, x, y] of spots) {
+      expect(await page.evaluate(([px, py]) => !!document.elementFromPoint(px!, py!)?.closest('[data-testid="discard-card"]'), [x, y]), `premise: ${sel}'s place is beside the card`).toBe(false)
+      for (const [step, gap] of [[0, 80], [16, 80], [30, 80], [0, 700]] as const) for (let k = 0; k < 3; k++) { await page.mouse.click(x + (k - 1) * step, y); await page.waitForTimeout(gap) }
+      await expect(card).toBeVisible(); await expect(stay, 'the keys stay on its safe answer').toBeFocused()
+      expect(await page.evaluate(() => scrollY), 'the page stands still').toBe(y0)
+    }
+    await asHeWas()
+    await stay.click(); await expect(card).toHaveCount(0); await expect(page.locator('#accEdSave')).toBeInViewport(); await asHeWas()
+    await page.waitForTimeout(700)
+    /* the question asked with "Suspend" in plain view: pressed itself, three times quickly */
+    await page.locator(row).evaluate(r => window.scrollBy(0, r.getBoundingClientRect().top - 260)); await page.waitForTimeout(300)
+    const near = await page.locator('#accList .acc-row:not(.od-row-on) .acc-tap').evaluateAll(els => { const on = document.querySelector('#accEdOnOff')!.getBoundingClientRect(); const b = els.map(x => x.getBoundingClientRect()).filter(r => r.top > 150 && r.bottom < innerHeight - 20 && Math.abs(r.top - on.top) > 30).at(0); return b ? [b.left + 40, b.top + b.height / 2] : null })
+    expect(near, 'premise: another name in sight').not.toBeNull()
+    await page.mouse.click(near![0]!, near![1]!); await expect(card).toBeVisible(); await page.waitForTimeout(600)
+    const b = (await page.locator('#accEdOnOff').boundingBox())!, free = await page.evaluate(([x, y]) => !!document.elementFromPoint(x!, y!)?.closest('#accEdOnOff'), [b.x + b.width / 2, b.y + b.height / 2])
+    if (free) for (let k = 0; k < 3; k++) { await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2); await page.waitForTimeout(80) }
+    await expect(card).toBeVisible(); await asHeWas()
+    await page.keyboard.press('Escape'); await expect(card).toHaveCount(0); await asHeWas()
   })
 }
 

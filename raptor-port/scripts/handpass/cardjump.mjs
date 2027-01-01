@@ -1,5 +1,5 @@
-/* Two or three quick presses beside "Discard what you typed?", its card raised far from the row being edited: does the second fall on that row, which the first
-   brought back under the pointer? (the cloud walk of 31 Dec 26, part b's find; run on this branch and on the live version alike). Desktop only.
+/* Two or three quick presses beside "Discard what you typed?", its card raised far from the row being edited: does one fall on that row, which the first used to
+   bring back under the pointer (since D4942 it does nothing, so "card" reads true)? (the cloud walk of 31 Dec 26, part b's find; run on this branch and on the live version alike). Desktop only.
    node scripts/handpass/cardjump.mjs [D]    HP_URL the served build, HP_SHOTS the pictures' folder. Exit 0 when every try could be made, whatever it found. */
 import { createRequire } from 'node:module'
 import { existsSync, mkdirSync } from 'node:fs'
@@ -37,6 +37,7 @@ async function world(name, sel, presses, gap, keep = false, step = 0) {
     await page.mouse.click(1400, 700); await wait(500)
     const once = await state(page)
     const to = await page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] }, sel)
+    if (once.card) { await page.locator('[data-testid="discard-stay"]').click(); await wait(500) }
     console.log(`${name}: one press off: card ${once.card}, row open ${once.open}, page at ${y0} -> ${once.y}, "${sel}" now at ${to.map(Math.round)}`)
     await raise()
     if (keep) { const k = await page.locator('[data-testid="discard-stay"]').boundingBox(); to.splice(0, 2, k.x + k.width / 2, k.y + k.height / 2) }

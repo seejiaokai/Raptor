@@ -54,7 +54,8 @@ export const GROUND: readonly (readonly [selector: string, layer: number])[] = [
 ]
 /* the phone's slim Changes bar keeps its place above every movable window, an older or a newer one ([HIST-PHONE-HIDE]); a question asked
    since stands over it (`drawOrder`) */
-const BAR = '.chgwin.bar', BAR_AT = 437, WINDOWS = '.floatwin, .availwin, .chgwin'
+const BAR = '.chgwin.bar', BAR_AT = 437
+export const WINDOWS = '.floatwin, .availwin, .chgwin'
 /** …and its number and the two after it, a note with a button and the history bubble, are theirs alone: the list steps over them */
 const KEPT_TO = 439
 /** What is drawn just before a box (its shade) or just after it (its strip) and is part of it: it goes where its box goes. */
@@ -179,6 +180,15 @@ export const rises = (el: HTMLElement): boolean => frameOf(el) === el && !ownLay
 export const KEEP_CLEAR: readonly (readonly [selector: string, how: 'read' | 'over'])[] = [
   ['.topbar > .savestat.failed, .topbar > .savestat.nokeep, .saveband:not(.moveband)', 'read'], [BAR, 'over'],
 ]
+/** how far down a question inside a movable window may reach: to what stands over every such window at the screen's foot, or to the foot (ui/AskCard.tsx) */
+export function footUnder(): number {
+  let foot = window.innerHeight
+  for (const [sel, how] of KEEP_CLEAR) if (how === 'over') for (const n of document.querySelectorAll<HTMLElement>(sel)) {
+    const r = n.getBoundingClientRect()
+    if (r.width > 0 && r.height > 0) foot = Math.min(foot, r.top)
+  }
+  return foot
+}
 /** the layer a box stands on, given or its own, and null for a part of the page that never rises: for the tests and their checker
     (testing/escape-checker.ts) */
 export const standsAt = (el: HTMLElement): number | null => { const o = ownLayer(el); return o.still ? null : drawnAt(el) ?? o.own }
