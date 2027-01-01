@@ -36,8 +36,9 @@ async function world(name, sel, presses, gap, keep = false, step = 0) {
     await raise(); const y0 = (await state(page)).y
     await page.mouse.click(1400, 700); await wait(500)
     const once = await state(page)
-    const to = await page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] }, sel)
+    /* (the question stands since D4942: answered first, so that his row is back where the live version's press would have brought it) */
     if (once.card) { await page.locator('[data-testid="discard-stay"]').click(); await wait(500) }
+    const to = await page.evaluate(s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2] }, sel)
     console.log(`${name}: one press off: card ${once.card}, row open ${once.open}, page at ${y0} -> ${once.y}, "${sel}" now at ${to.map(Math.round)}`)
     await raise()
     if (keep) { const k = await page.locator('[data-testid="discard-stay"]').boundingBox(); to.splice(0, 2, k.x + k.width / 2, k.y + k.height / 2) }

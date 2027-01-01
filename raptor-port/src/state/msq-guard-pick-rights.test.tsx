@@ -86,7 +86,8 @@ describe('G1-6d (c) — a pick answered Discard after his right to that squadron
     ['the top bar', '#sqnMenu', async () => { await deskPress($('#sqnMenuBtn'), 'the squadron button'); await deskPress($('#sqnMenu .sqm-row[data-unit="u149"]'), 'the row of 149') }],
     ['the ☰ menu', '#drawerSqnList', () => drawerPick('u149')],
   ]
-  it.each(DOORS.flatMap(d => [['its row', ['u149']], ['the whole list', ['u149', third.u150]]].map(w => [d[0], w[0] as string, d[1], d[2], w[1] as string[]] as const)))('asked from %s, %s gone while the card stands: it stays on the page, and Discard enters nothing', async (_d, _w, list, ask, units) => {
+  it.each(DOORS.flatMap(d => ['its row', 'the whole list'].map(w => [d[0], w, d[1], d[2]] as const)))('asked from %s, %s gone while the card stands: it stays on the page, and Discard enters nothing', async (_d, what, list, ask) => {
+    const units = what === 'its row' ? ['u149'] : ['u149', third.u150]
     await app('hunter')
     await openAddForm()
     await typeIn('#accAddCs', 'Bandit')
