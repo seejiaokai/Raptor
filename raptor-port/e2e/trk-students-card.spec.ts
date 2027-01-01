@@ -275,6 +275,12 @@ for (const engine of ['Chrome', 'Safari'] as const) test(`${engine}: the crew bo
       await page.focus('#courseSel'); await page.keyboard.press('Shift+Tab'); const on = await page.evaluate(() => document.activeElement!.id); await page.keyboard.press('Shift+Tab')
       const still = await page.evaluate(() => !!document.activeElement!.closest('.crewbox'))
       if (on !== 'activeSel' || still) bad.push(`${width} wide: Shift+Tab from Course lands on "${on}"${still ? ', and once more is still in the crew box' : ''}`)
+        /* the phone's limits on it, and its label on the line of the others */
+        if (width === 360 || width === 700) {
+          await told(page, ['W'.repeat(14)]); await expect(page.locator('.crewshow option').first()).toHaveText('W'.repeat(14)); const [w] = await wide(page)
+          if (w !== (width === 360 ? 124 : 176)) bad.push(`${width} wide: with fourteen W's the box is ${w} wide`)
+        }
+        if (width === 1536) { const tops = await page.evaluate(() => [...new Set([...document.querySelectorAll('#page-tracker .controls .lbltx')].map(x => Math.round(x.getBoundingClientRect().top * 10) / 10))]); if (tops.length !== 1) bad.push('the labels stand at ' + tops.join(', ')) }
       await ctx.close()
     }
   } finally { if (engine === 'Safari') await b.close() }
