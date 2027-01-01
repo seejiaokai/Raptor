@@ -287,4 +287,9 @@ of the finds.
 **The mends, each seen failing first, on GitHub:** find 1, run 53110780926, exactly its two new tests red; after it 53110843380 and 53110843435, 39 files green. Finds 2 and 3, run 53113298041, exactly their two new tests red; after it 53113374820, 53113375010 and 53113374890, 44 files green. Their browser tests (the window
 narrow and wide over "Add a person" and over the Calendar's holiday form; two fingers over the Calendar on a phone) first run in the full check. Both rules hold for every question card that keeps the keys, not for this one alone.
 
+### The re-walk of the two mends (walker h, a fresh Opus 5.6, Claude's cloud, thinking high, 08:56 to 09:21 UTC, on a97bbf39f9; signs off)
+5 of 5, 531 pictures, the count matching. **Both mends hold, signed off:** Escape answers at the first press after narrow and wide, over his row, "Add a person", the holiday form and a day of the Leave War; no second finger brought a window in front of the question, upright and on its side, by four orders of lifting, a tap or a drag, over
+the Calendar, the picked days and the Required panel; windows with no question up still come forward at a press and close in their turn. All in Chrome: its machine had no iPhone's engine. The host opened its deciding pictures.
+Two faults met in passing, neither of the mends, both older by reading (the code they turn on is as on `main`; not pressed on the live app), filed at [FIRST-ADMIN-WALK-LEADS] (47): "Every Monday" wholly behind the Calendar and MON pressed again does nothing; "Keep editing" leaves a window he drew to the foot of the screen there, only its title showing.
+
 ## Not checked
