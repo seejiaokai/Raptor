@@ -712,7 +712,7 @@ FIND 1 | TODAY | an admin (Saber) ; on the Scheduler Board, a published day ; CX
 
 # Question 14, and his question on a position tagged to each line (2 Jan 2027, just after midnight): what Astra was asked and said
 
-His words: "Astra what do u think. Anyway does setting like a line position on the app make sense to fix all these position problems? Like in the tables, each input on the schedule also has a position tagged to it." Astra advises B; the host still recommends A. Not yet answered.
+His words: "Astra what do u think. Anyway does setting like a line position on the app make sense to fix all these position problems? Like in the tables, each input on the schedule also has a position tagged to it." Astra advises B; the host still recommended A. **His answer, word for word (2 Jan 2027, soon after midnight, to chat 726): "B".** Told with it: a position number would not help; a lasting hidden tag on each In-time and Traffic line would, beside the words and never instead of them, with the move to the shared database (`docs/data-model.md`, "lasting identities"). A choice for this job, so no ruling number.
 
 ## 1. I recommend B — mend it now.
 
