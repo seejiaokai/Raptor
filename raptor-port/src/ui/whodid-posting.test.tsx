@@ -110,10 +110,11 @@ it('two postings of one night, set by two people: a shared meeting\'s parts each
     expect.soft(of(r).length, `${r} ${JSON.stringify(its)}`).toBeGreaterThan(0); for (const x of of(r)) expect.soft(x).toContain(who)
   }
 })
-it.each([[['Dental', PID.ranger, WED], ['Sync', 'rocky', FRI]], [['Sync', 'rocky', FRI], ['Dental', PID.ranger, WED]]] as const)('two postings of one night, and one of two meetings moves by it: its move is theirs who set that one (%#)', async (a, b) => {
-  for (const [t, who, stands] of [a, b]) { await file([who], WED, FRI, t, 11); if (stands !== WED) { await card('x', WED, t); await card('g', stands, t) } }
+/* ("till" not shown too: then the move alone says whose it was) */
+it.each([[['Dental', PID.ranger, WED], ['Sync', 'rocky', FRI], true], [['Sync', 'rocky', FRI], ['Dental', PID.ranger, WED], true], [['Dental', PID.ranger, WED], ['Sync', 'rocky', FRI], false], [['Sync', 'rocky', FRI], ['Dental', PID.ranger, WED], false]] as const)('two postings of one night, and one of two meetings moves by it: its move is theirs who set that one (%#)', async (a, b, till) => {
+  for (const [t, who, stands] of [a, b]) { await file([who], WED, FRI, t, 11, { till }); if (stands !== WED) { await card('x', WED, t); await card('g', stands, t) } }
   await published(WED); posting(PID.ranger, FRI); posting('rocky', FRI, 'hunter', 11); await nights(2)
-  const its = await said(WED, /Dental|Sync/); expect(its).toHaveLength(2)
+  const its = await said(WED, /Dental|Sync/); expect(its).toHaveLength(till ? 2 : 1)
   for (const x of its) expect(x).toContain(/Sync/.test(x) ? 'Hunter15/7 11:00' : SABER)
 })
 it('two postings of one night take two people out of a meeting that stays: each by whoever set theirs', async () => {
