@@ -3,6 +3,7 @@ import { rowPeopleDrawn, inputRowSeveral, onCommon } from '../engine/grouprows'
 import { DAYS } from '../engine/data'
 import { ridKey, posKey } from '../engine/rowids'
 import { noteText } from '../engine/note'
+import { waveMatch } from '../engine/units'
 import { PEOPLE, isSpecial, whoId, QCHIP, QCLASS, LEVELNAME, byCrew, sansOn } from '../engine/people'
 import { personShown, briefLeadShown, withFaceAttrs, withDrawDay } from '../engine/faceattrs'
 import { odOut, isOD, listedPersonal, listedUnavail, INPUTS, sansFaceShown, idsOf, inputsOn, remarksShown, remarksTyped, tillOf, shortYear, inputOnAny, withFrozenInputs, inputReadPass, inputCoversDate, inpLabel, inpKindTag, inpId, inpTimeText, isOffType, offWord, isLeave, isDownchit, isPersonal, isUnavail, isSansAvail, isUpchit, sansBadge, sansAvailOn, sansWindow, sansLetters, isLateInput, lateNote, facesOf, facesDrawn, iuTail } from '../engine/inputs'
@@ -1556,29 +1557,27 @@ export function itMarks(di:any,gi:any,w:any):{block:string,lines:string[]}{
   /* the version whose sequence is s, and the lines this wave held in it (by the wave's row id, else its place) */
   const vers=dayVersions(di)
   const snapAt=(s:number):any=>{const v=vers.find((x:any)=>x!=='live'&&verSeq(x)===s);return v!=null?daySnapOf(di,v):null}
-  const linesIn=(snap:any)=>{const ws:any[]=(snap&&snap.d&&snap.d.waves)||[]
-    const bw=(w&&w.rid)?ws.find((x:any)=>x&&x.rid===w.rid):ws[+gi]
-    return ((bw&&bw.intimes)||[]).map((t:any)=>intimeFold(t,css))}   // the words shown, not the bold
+  const waveIn=(snap:any)=>{const ws:any[]=(snap&&snap.d&&snap.d.waves)||[]
+    return ((w&&w.rid)?ws.find((x:any)=>x&&x.rid===w.rid):ws[+gi])||{}}
+  const shown=(wave:any)=>(wave.intimes||[]).map((t:any)=>intimeFold(t,css))
   const cv=n?null:dayCurVer(di)
   let snap:any=n?snapAt(n-1):(cv!=null?daySnapOf(di,cv):null)
-  const shown=lines.map((t:any)=>intimeFold(t,css))
-  let base=linesIn(snap), rest:number[]=[]
-  const out=shown.map((t:string,i:number)=>{const j=base.indexOf(t);if(j<0)return a;base.splice(j,1);rest.push(i);return ''})
-  if(!out.some(Boolean))return {block:'',lines:lines.map(()=>a)}
-  /* [AL-LOOK] THE FIX READS' CASE A (1 Dec 26; docs/superpowers/briefs/2026-12-01-al-look-fix-reads.md, Fable's finding
-     1 and Opus's 2; the step-2 table's older mark, D2618): the book keeps ONE number per key, so once a later amendment
-     (or a waiting change) touches another line of the wave, a line changed at an earlier one is found unchanged in the
-     version before the key's mark and lost every mark. Each such line walks back: the version it was found in carries,
-     frozen at its issue, the key's mark as it stood then (k); the line is compared with the version before ALk, and the
-     first amendment it is not found before is its own — older or newest by the version on screen (publish.ts alcAttr).
-     Bounded by the day's versions (k falls at each step), and only reached when the wave's key is marked. */
-  const rk=ridKey(`it:${di}.${gi}`,DAYS)
-  let lim=n||Infinity   // each step's k must fall, so a malformed frozen book can never loop
-  while(rest.length&&snap){
-    const k=+((snap.c||{})[rk]||0);if(!(k>=1)||k>=lim)break;lim=k
-    const prev=snapAt(k-1);base=linesIn(prev)
-    rest=rest.filter((i:number)=>{const j=base.indexOf(shown[i]!);if(j<0){out[i]=alcAttr(di,k);return false}base.splice(j,1);return true})
-    snap=prev
+  /* The one key can cover several colours (D2618). Follow each surviving line through the count's pairing of
+     the two WHOLE lists at each issue. Taking the first equal word, or pairing only those left to paint, lets a
+     second copy take the first one's mark. A removal or reorder alone still marks the list (al-gaps). */
+  const rk=ridKey(`it:${di}.${gi}`,DAYS), out=lines.map(()=>'')
+  let rest=lines.map((_:any,i:number)=>i), wave=w, attr=a, lim=n||Infinity
+  while(rest.some(i=>i>=0)){
+    const prev=waveIn(snap)
+    const {kept}=waveMatch(true,prev,wave,shown(prev),shown(wave))
+    const list=kept.every(i=>i>=0)
+    rest=rest.map((at,i)=>{
+      if(at<0)return -1
+      if(!list&&kept[at]>=0)return kept[at]
+      out[i]=attr;return -1
+    })
+    const k=+(snap?.c?.[rk]||0);if(!(k>=1)||k>=lim)break
+    lim=k;wave=prev;snap=snapAt(k-1);attr=alcAttr(di,k)
   }
   return {block:'',lines:out}
 }

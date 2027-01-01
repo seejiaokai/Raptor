@@ -4,7 +4,7 @@ import {
   canonicalContent, canonicalDiff, entryJump, inputRowIds, isList, peopleOf, placeJump,
   type DeltaEntry,
 } from './canonical'
-import { match, matchLines, pairLines, pairOff, remembered, replaced, sameLines, type Entry } from './listmatch'
+import { match, matchLines, pairOff, remembered, replaced, sameLines, type Entry } from './listmatch'
 import { noteText } from './note'
 import { drawnGround as drawnRows, ruleOrder } from './order'
 import { ROW_LISTS } from './orderplaces'
@@ -158,17 +158,50 @@ export function waveMatch(intime: boolean, was: Wave, is: Wave, from: string[], 
   const like = remembered()
   const { places, whole } = sameLines(from, to, [worded, worded],
     intime ? [formationsNamed(was, is, from), formationsNamed(is, was, to)] : undefined, like, line => read.get(line)!.times, [apart, apart])
-  return { a, b, ...matchLines(a, b, places, like, whole) }
+  return withColours(a, b, matchLines(a, b, places, like, whole))
 }
 
 // D4165. Matched by their words, as a wave's lines are. Hidden ids and words
 // disagree as soon as a note is retyped, and nobody can see an id, so it never
 // moves the number: it only says which note a changed one was.
-function writtenNotes(base: Day, now: Day, di: number): Unit[] {
-  const prefix = 'dn:' + di
+export function noteMatch(base: Day, now: Day) {
   const list = (d: Day): Entry[] => (d.notes || []).map((n, at) => ({ word: noteText(n), at, id: n?.rid }))
   const a = list(base), b = list(now)
-  const { reordered, lines } = pairLines(a, b)
+  return withColours(a, b, matchLines(a, b))
+}
+// Only a painter asks for kept. The count and history take lines and stood unchanged.
+// D98, D2618: take the issued copies from the count's ordered pairs, and leave its changed
+// and added cells on the live side alone. Pair the rest of each word in order. The count
+// can trade two equal partners to name a cell, but that must never exchange their colours.
+function withColours(a: Entry[], b: Entry[], match: ReturnType<typeof matchLines>) {
+  return { a, b, ...match, get kept() {
+    const { stood, lines } = match
+    const changed = new Set(lines.map(([, j]) => j))
+    const sources = new Set(stood.filter(([i, j]) => a[i].word === b[j].word).map(([i]) => i))
+    const live = new Map(b.map((x, j) => [x.id, { word: x.word, changed: changed.has(j) }]))
+    // Notes alone can settle which copy was deleted. A missing note, or one now keeping
+    // a different issued word, yields to an identical survivor. Leave actual edits to the
+    // count's pairs. Never follow a mere exchange of identities between equal words.
+    a.forEach(({ id, word }, i) => {
+      if (!id || sources.has(i) || live.get(id)?.word !== word) return
+      const gone = [...sources].find(k => {
+        const now = live.get(a[k].id)
+        return a[k].word === word && !now?.changed && now?.word !== word
+      })
+      if (gone !== undefined) { sources.delete(gone); sources.add(i) }
+    })
+    const copies = new Map<string, number[]>()
+    a.forEach(({ word }, i) => {
+      if (!sources.has(i)) return
+      if (!copies.has(word)) copies.set(word, [])
+      copies.get(word)!.push(i)
+    })
+    return b.map(({ word }, j) => changed.has(j) ? -1 : copies.get(word)?.shift() ?? -1)
+  } }
+}
+function writtenNotes(base: Day, now: Day, di: number): Unit[] {
+  const prefix = 'dn:' + di
+  const { a, b, reordered, lines } = noteMatch(base, now)
   const result: Unit[] = lines.map(([i, j]) => {
     const old = i === undefined ? undefined : a[i], live = j === undefined ? undefined : b[j]
     // editlog's stable place (pl) and its positional key are distinct.

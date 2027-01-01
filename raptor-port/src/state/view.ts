@@ -11,6 +11,7 @@ import { slotBar, personCount, rowTwice } from '../engine/avail'
 import { validate, WARN, officialWarn, versionFaceWarn, workingWarn, clashItem } from '../engine/validate'
 import { markEdit, daySnapOf, dayApproved, dayCurVer } from '../engine/publish'
 import { curDraftId, reconcileIssuedMarks, isDraftVer } from '../engine/drafts'
+import { isCommitting } from '../command'
 import { isLead, isInstr, isOcu, isSpecial } from '../engine/people'
 import { HOOKS, runSchedEpilogue } from '../engine/hooks'
 import { hideKey } from '../engine/warnhide'
@@ -1520,12 +1521,8 @@ export function afterSchedMutate(){ runSchedEpilogue(rawSchedEpilogue); }
 export function rawSchedEpilogue(){
   /* an armed place whose row is no longer the row that was armed is put down (armStale, above) */
   if(armStale())disarmSlot();
-  /* an edit that restored a field to its issued value must not keep its dotted
-     "changed" mark (owner, 16 Aug 26). noteChange raised the mark before the
-     value landed; now the write is in, the marks of each published day it touched are
-     made again from what the day differs by (engine/drafts.ts — [UNPUBLISH-MARKS],
-     1 Jan 27), BEFORE markEdit's histPush so those marks are what undo captures. */
-  reconcileIssuedMarks();
+  /* Commands settle marks at applyEnd. The raw, pre-boot/probe path has no command. */
+  if(!isCommitting())reconcileIssuedMarks();
   markEdit();
   /* Delete a puck while its person is selected and the selection goes with it —
      for every day, not just the one you deleted from. Counting rather than

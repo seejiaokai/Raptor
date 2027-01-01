@@ -33,7 +33,6 @@ import { STORE_CFG, DUTYTPL_CFG, blockFromTpl, DAYTPL_CFG, applyDayTpl, addDayTp
 import { DAYTPL_PUBLISHED_MSG } from '../engine/daytpl'
 import { commit, isOk } from '../command'
 import { schedStore, SCHED_TYPES, schedWrite, schedWriteValue } from '../state/sched-commit'
-import { reconcileIssuedMarks } from '../engine/drafts'
 import { withFreshMissionRoles } from '../state/mission-roles'
 import { missionTracking } from '../engine/insights-config'
 import { resolveMissionRole } from '../engine/mission-role'
@@ -966,8 +965,6 @@ export function fileOnBoard(di: number, inp: any, dest: string) {
     const ok = dest === 'x' ? unacceptInput(di, inp) : acceptInput(di, inp, dest)
     if (!ok) return false
     markMoved(inp) // D1388
-    /* (the ending makes the marks of every published day this touched again, the day the row went to or left among them:
-       engine/drafts.ts reconcileIssuedMarks. Until 1 Jan 27 an Accept asked for the rebuild of `di` itself, beside it) */
     view.rawSchedEpilogue() // already inside sched.mutate
     return true
   })
@@ -1503,7 +1500,7 @@ export function boardChange(e: Event) {
     /* the write recorded as a text command NAMING its box, as the week's does (textedit.ts commitText), so Undo says what it
        took back — "a brief time", an SC line's B "an in-time" — not "a change to the schedule" (walker C, the batch's
        walk, 19 Oct 26 — [SC-B-CHANGE-SAYS-BRIEF]); the epilogue after it then finds nothing left to record */
-    schedWrite(SCHED_TYPES.text, () => { reconcileIssuedMarks(); markEdit() }, { key: p })
+    schedWrite(SCHED_TYPES.text, () => markEdit(), { key: p })
     afterSchedMutate()
     notify()
     /* THE BOX LEFT SHOWS THE TIME AS SAVED ([BOARD-TAB-FOLD], 20 Oct 26): a time typed "1000" is saved 10:00, but the box

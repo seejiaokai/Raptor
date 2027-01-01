@@ -1911,7 +1911,7 @@ export function unpublishDay(di:any,opts:any={}):any{di=+di;
     if(SCHED.cur)delete SCHED.cur[di];
   }else{
     /* retract AL n → the version under it is the one that is out again. THE DAY'S MARKS ARE NOT MOVED HERE ([UNPUBLISH-MARKS],
-       1 Jan 27): the command makes them again against that version (state/sched-commit.ts commitUnpublish → drafts.ts
+       1 Jan 27): the command's ending makes them again against that version (state/sched-commit.ts applyEnd → drafts.ts
        rebaseDayPending), the one working-out of what a day differs by. Until then this step re-opened AL n's own marks as
        waiting and put back the adds its record kept (`added`, still written by alIssue, read by nothing now): right only while
        nothing the amendment had marked had left the day and come back, and it could give no earlier amendment its mark back. */

@@ -391,9 +391,12 @@ sign off a day          → setDayApproved / SCHED
 edit a signed day       → the canonical dayDelta vs the issued snapshot becomes the AL
                            (alIssue stores it as the record's `diff`). CORRECTED 17 Sep 26:
                            NOT "the pending keys become an AL" — pending marks only tint.
-any edit of a published day → reconcileIssuedMarks (afterSchedMutate) makes the day's marks again from the day and the
-                          version that is out (drafts.ts rebaseDayPending — the ONE working-out, 1 Jan 27): an edit taken
-                          back keeps none, a move dragged back keeps none. Unpublish, a load, a pick and a filing end there too
+any edit of a published day → the command's ending (sched-commit.ts applyEnd → reconcileIssuedMarks) makes the day's marks
+                          again from the day and the version that is out (drafts.ts rebaseDayPending — the ONE working-out,
+                          1 Jan 27): an edit taken back keeps none, a move dragged back keeps none. Unpublish, a load and a
+                          pick end there too. A filing, a person deleted or posted out: holderbase.ts rederive, the same body.
+                          The day's notes go by their words, by the count's own match (units.ts noteMatch, D4964): a change to
+                          that match moves the number, "To go out" and the marks together
 load a version onto WC   → loadVersionToWorkingCopy (16 Aug 26; NOT a rollback — leaves SCHED.cur, so
                             viewers keep the issued AL; rebases pending vs issued, like a draft switch;
                             the filed inputs stay as they are, D4885)
@@ -851,8 +854,8 @@ check the other):
 #### A wave's Traffic: the button's mark and the lines' marks (his D3278, 4 Dec 26)
 The Traffic button is marked from the book (`tr:<day>.<wave>`, the whole list one key — `alAttr`); the lines inside the
 window from the day's kept versions (`engine/trafficmarks.ts`). Two sources for one fact, "did this amendment change the
-traffic": they agree because both compare the whole raw list (`restore.ts dayKeys` `tr:`; no trimming) and the edit
-epilogue marks `tr:` waiting only where the list differs from the issued one (`drafts.ts rebaseDayPending`). A change to
+traffic": they agree because both compare the whole raw list (`restore.ts dayKeys` `tr:`; no trimming) and the command's
+ending marks `tr:` waiting only where the list differs from the issued one (`drafts.ts rebaseDayPending`). A change to
 either — trimming lines, a writer that bypasses `airEdit`, a mark kept per line in the book — must keep the two in step
 (`ui/traffic-marks.test.tsx` M7). The window's version is its own (`AIRVER`), never the page's face (the week's paint
 has put `FACE` back by then).

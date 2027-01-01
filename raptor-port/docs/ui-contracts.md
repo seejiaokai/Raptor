@@ -1985,16 +1985,16 @@ panel.
 
 **A pending mark means "differs from the issued document", not "was touched".**
 `noteChange` raises the mark on every edit (it runs before the value lands, so
-it cannot tell), and `reconcileIssuedMarks` (`engine/drafts.ts`, called from
-`afterSchedMutate` after the write) makes the marks of each published day the
+it cannot tell), and every command's ending (`state/sched-commit.ts applyEnd` →
+`engine/drafts.ts reconcileIssuedMarks`) makes the marks of each published day the
 command touched again from the day and the version that is out (since 1 Jan 27,
 [UNPUBLISH-MARKS]; `docs/engine-rules.md` §Drafts, "The one working-out"): a field
 back at its issued value loses its dots and wears the AL tint it carried when
-issued. A writer that saves by a command of its own, with no
-`afterSchedMutate` in it, runs the sweep itself, AFTER its own mark is on (23 Dec
-26, `[INTIME-PUTBACK-MARK]`): `textedit.ts commitText` and the two store-chip
-presses in `interactions.ts`; `ui/putback-marks.test.tsx` presses every control
-there and back. A box that held nothing, typed in and cleared, is stored
+issued. No writer calls it by hand any more, `[INTIME-PUTBACK-MARK]`'s among them
+(23 Dec 26): only the raw epilogue outside a command (boot, the probes) does.
+`ui/putback-marks.test.tsx` presses every control there and back. The day's notes
+are marked by their words alone (D4964): dragged, swapped by typing or typed
+afresh word for word, a note wears no new mark. A box that held nothing, typed in and cleared, is stored
 differently from what went out and still waits (`[PUTBACK-EMPTY-VALUES]`). So editing 08:30→08:35 dots the cell and 08:35→08:30 clears it.
 A removal or a move mark stands only while the removal or the new order does; `inp:`
 marks are left alone by name. Three refinements (16 Aug

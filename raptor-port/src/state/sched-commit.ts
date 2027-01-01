@@ -48,7 +48,7 @@ import { refuseForTime } from './timeguard'
 import { dayIso, parseVerId } from '../engine/verid'
 import { splitParts, canonicalBook, issuedBook, parseVerN, dayIndexOf, BOOK_BY_KEY, BOOK_BY_DAY, type WeekParts } from './weekrows'
 import { mintOrd, sortByOrd } from '../command/ord'
-import { reconcileIssuedMarks, setTouchedDaysResolver } from '../engine/drafts'
+import { reconcileIssuedMarks } from '../engine/drafts'
 import { keyDay } from '../engine/keys'
 import { CURWEEK } from '../engine/waves'
 import { isPreservedWeek, lineSavedIn } from '../engine/weekstash'
@@ -66,7 +66,7 @@ import { schedulersAsSaved } from './acctlines'
 import { WARNOFF, DPREV, prunePreviews } from './view'
 import { canEditSched } from './auth'
 import { deriveActor, isCommitting, isEnlisted, activeEnvelope } from '../command'
-import { rederive, daysNamed, baseGroundDay, remarkDay } from './holderbase'
+import { rederive, daysNamed, baseGroundDay, marksOf } from './holderbase'
 import { commitAs } from '../command/commit'
 import { systemActor } from '../command/actor'
 
@@ -473,6 +473,8 @@ function applyEnd(): void {
      §2.3): only a row with none, or one a writer moved, takes a new one */
   mintOrd(PLANPUCKS, puckIdOf)
   tellPass()
+  // After the last write and id mint, while this command still owns both images and its one Undo step.
+  if (isCommitting() && !protectedWeek()) reconcileIssuedMarks(touchedDays())
   SCHED_BASELINE = histSnap()
   afterCommandPass()
 }
@@ -657,7 +659,7 @@ function afterCommandPass(): void {
      Monday of a row that stands on Thursday re-keyed Thursday's. The day that already held the id (the command's
      before-image) keeps it; the copy on the other day is cleared here and minted fresh by ensureRowIds. No production
      path is known to copy an id across days (a copy strips ids — engine/rowids.ts stripRowIds); this keeps it so.
-   - reconcileIssuedMarks swept every published day; it now takes the days the command touched (below). */
+   - applyEnd rebuilds marks only on the published days this command touched (touchedDays below). */
 const idsOf = (d: any): string[] => {
   const out: string[] = []
   for (const r of rowsOf(d || {})) if (r && typeof r === 'object' && typeof r.rid === 'string' && r.rid) out.push(r.rid)
@@ -682,15 +684,18 @@ function keepIdsOnTheirDays(): void {
     }
   }
 }
-/* the days whose content this command changed so far — the loaded week's live days against the command's before-image
-   (the baseline, not yet advanced). null outside a command: every published day, as before. */
-function touchedDays(): number[] | null {
-  if (!isCommitting()) return null
-  const before = schedRecords()
+/* The command can change the day, its marks alone (Save reason without changing it), or the version
+   it stands against (Unpublish). Never repair a neighbour's book as a side effect of this write. */
+function touchedDays(): number[] {
+  const before = schedRecords(), wk = inView(CURWEEK)
   const out: number[] = []
   for (let di = 0; di < DAYS.length; di++) {
-    const was = before.get(`days/${inView(CURWEEK)}#${di}`)?.value
-    if (was === undefined || JSON.stringify(was) !== JSON.stringify(DAYS[di])) out.push(di)
+    if (!dayApproved(di)) continue
+    const id = `${wk}#${di}`, was = before.get(`days/${id}`)?.value, book = before.get(`sched.book/${id}`)?.value as any
+    if (was === undefined || !book) continue
+    const marks = marksOf(di)
+    if (book.cv !== SCHED.cur?.[di] || JSON.stringify(was) !== JSON.stringify(DAYS[di])
+      || BOOK_BY_KEY.some(f => JSON.stringify(book[f] || {}) !== JSON.stringify(marks[f]))) out.push(di)
   }
   return out
 }
@@ -943,12 +948,7 @@ export function commitUnpublish(di: number): CommitResult {
       const actor = deriveActor()
       const id = unpublishDay(di, { by: actor.personId ?? actor.id, disclosed })
       if (!id) throw new CmdRefused(`unpublish: day ${di} has no retractable latest version`)
-      /* a mark means "differs from what was issued" (AM20), and the version that is current has just changed: the day's
-         marks are made again against the one under it, inside this one command, so they undo with it. Taking stale ones
-         off alone ([HUMAN-RETEST] walk S1, 24 Sep 26) left a meeting the withdrawn amendment had taken off, and back since
-         at a new time, with no mark on the time and one on its unchanged name, and lost the earlier amendment's own marks
-         ([UNPUBLISH-MARKS], 1 Jan 27). The Original withdrawn leaves a draft: nothing to compare with, nothing done. */
-      remarkDay(+di)
+      // applyEnd sees the change of current version even if the working day itself did not move.
       txn.boundary({ kind: 'unpublish', ids: [id], crossable: !disclosed })
       applyEnd()
       cmdDeferEffect(() => { prunePreviews(); HOOKS.reflow(); HOOKS.histPush() })
@@ -978,8 +978,6 @@ export function registerSchedCommandLayer(): void {
   // nothing). No current caller reaches those cases, but the safe form costs
   // nothing and removes the trap.
   setSchedEpilogueHook((raw) => { toastFail(commitSchedVoid(SCHED_TYPES.mutate, raw)) })
-  /* an edit's sweep of stale "changed" marks reaches only the days the command changed ([DB-READINESS] group A, 1.3) */
-  setTouchedDaysResolver(touchedDays)
   // permissive gate at Step 2 (see the file header) — the real gate is unchanged
   for (const t of Object.values(SCHED_TYPES)) definePermission(t, anyone)
   registerGuardedStore(schedStore)

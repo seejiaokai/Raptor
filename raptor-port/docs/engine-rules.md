@@ -4414,14 +4414,21 @@ scratch against the issued snapshot (`daySnapOf(di, dayCurVer(di))`), using
 `dayKeys` (§Version snapshots below).
 
 **The one working-out (1 Jan 27, [UNPUBLISH-MARKS]).** A published day's marks are a statement about two documents, the
-day as it stands and the version that is out (AM20, D98), and `rebaseDayPending` alone makes it. Every road ends there: each
-command on a published day (`reconcileIssuedMarks`, for the days the command touched), an amendment withdrawn
-(`commitUnpublish` → `remarkDay`), a version loaded, a plan picked, a request filed. A press still writes its own mark, and the
-pass replaces it in the same command. So a press and a rebuild cannot disagree (`ui/marks-rebuilt.test.tsx`). Before, a press
-made its marks and a sweep could only take stale ones off, while the rebuild was a second, coarser working-out. A new
-command that changes a published day must end in `afterSchedMutate` or call `reconcileIssuedMarks` itself. Things are joined by
-their ids: a row by its `rid`, a note by its own id (by place only where one has none), a line's area and area time by the
-line's own value and each jet on both sides. What it says:
+day as it stands and the version that is out (AM20, D98), and `rebaseDayPending` alone makes it. Every road ends there, by
+two doors. **Every command's own ending** (`state/sched-commit.ts applyEnd` → `reconcileIssuedMarks`) runs it for the
+published days the command touched: the day's content, its marks alone, or the version it is compared with (an Unpublish)
+differs from the command's before-image (`touchedDays`). **The pass that keeps rows in step with inputs and people**
+(`state/holderbase.ts rederive`) runs it for a published day whose view differs from the saved base: a request filed, or a
+person deleted or posted out, whose emptied places show as waiting. Nothing is saved by that second door. A press still writes
+its own mark, and the ending replaces it in the same command, so a press and a rebuild cannot disagree
+(`ui/marks-rebuilt.test.tsx`). A new command needs no call of its own. A command that changes nothing leaves no mark and makes
+no Undo step: "Save reason" with the reason unchanged, so Undo then takes back the action before it. Things are joined so: a
+row by its `rid`, a line's area and area time by the line's own value and each jet on both sides, and **a note by its words
+alone, by the count's own match (`engine/units.ts noteMatch`, D4165, D4964)**, never by its hidden id. A note whose words are
+on no note of the version that is out waits; one whose words are there wears no new mark, dragged, typed over another or typed
+afresh, and an earlier amendment's colour stays on its words. Of two notes with exactly the same words the colour, or the
+waiting mark of one copy too many, may land on either: accepted, not a fault (D4964). An in-time line takes its colour from the
+count's match too, followed back issue by issue (`ui/html.ts itMarks` → `units.ts waveMatch`). What it says:
 
 - a key whose value differs from the issued one → `SCHED.pending`;
 - a key matching the issued day → wears its issued `changes` mark again
@@ -4433,7 +4440,7 @@ line's own value and each jet on both sides. What it says:
   row via `deletionKey`, the same granularity the board's own delete
   buttons mint (never via `markDeletion`/`markEdit`, whose `histPush`
   would shred the one-undo-step contract);
-- a row or note the issued day lacks → its NAME box pending and its key in
+- a row the issued day lacks, or a note whose words it lacks → its NAME box pending and its key in
   `SCHED.added` (the `markStructuralAdd` vocabulary: `wl:`/`ff:`/`fr:`/
   `dn:`/`ap:.prog`/`dl:`/`dr:.role`/`sr:.label`/`gr:.prog`), so
   `deletionWasIssued` still answers "add-then-delete is a no-op"; any other

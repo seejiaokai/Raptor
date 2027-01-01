@@ -17,7 +17,7 @@ import { posKey } from '../engine/rowids'
 import { closePendList } from './pendlist'
 import { openChanges, doorTab } from './changesopen'
 import { weekDates } from '../engine/editlog'
-import { dayDrafts, loadVersionToWorkingCopy, ROWSLEFT, rowsLeftSentences, inputsLeftSaid, inputStands, inputsSince, versionInputs, reconcileIssuedMarks } from '../engine/drafts'
+import { dayDrafts, loadVersionToWorkingCopy, ROWSLEFT, rowsLeftSentences, inputsLeftSaid, inputStands, inputsSince, versionInputs } from '../engine/drafts'
 import { HOOKS } from '../engine/hooks'
 import { canEditSched } from '../state/auth'
 import * as view from '../state/view'
@@ -613,7 +613,6 @@ function openStoresMenu(anchor: HTMLElement, key: string) {
       const stWas = storesText(a.opts), svWas = storesValue(a.opts)
       a.opts[key2] = !a.opts[key2]
       markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(a.opts), { pl: 'stores', pv: [svWas, storesValue(a.opts)] })
-      reconcileIssuedMarks()   // a chip put back as it went out keeps no waiting mark (D98; no epilogue follows to do it)
     })
     paint()
     keepOn(`[data-cfg="${key2}"]`)
@@ -1251,11 +1250,6 @@ export function routeClick(e: MouseEvent) {
           if (!acceptInput(di, find(), dest)) { HOOKS.toast(refusalWords(find() || x), 'warn'); throw new CmdRefused('the put-back was refused') }
           /* a scheduler's move, marked in the same step (his D1388 — ui/inputedit.tsx markMoved) */
           markMoved(find())
-          /* …and the marks are settled inside the step: an issued row put back as it went out wears no "goes out" mark.
-             Every other Accept ends in afterSchedMutate, whose epilogue does this; this one is its own command and
-             has no such ending (the Opus read of the finished code, F1). The one working-out of a day's marks
-             ([UNPUBLISH-MARKS], 1 Jan 27): it was asked for twice here, once to take marks off and once to make them */
-          reconcileIssuedMarks([di])
           return true
         }).ok
       : fileOnBoard(di, inp, dest)
@@ -2113,9 +2107,7 @@ export function routeClick(e: MouseEvent) {
        from it (state/changelines.ts) — the press wrote none, only its Undo and Redo did — and Undo's words read it */
     const detail = JSON.stringify({ note: k, public: !view.notePub(k) })
     const ndi = +k.slice(k.lastIndexOf(':') + 1)
-    /* …and the sweep every schedule edit runs, which drops the note's pending mark once it stands as it went out (the code
-       read of 3 Nov 26: pressed twice, or an empty note made public, it kept "Edited — goes out as AL1" with nothing waiting) */
-    const on = schedWriteValue(SCHED_TYPES.notePub, () => { const v = view.toggleNotePub(k); noteChange(k); reconcileIssuedMarks([ndi]); return v }, { key: detail })
+    const on = schedWriteValue(SCHED_TYPES.notePub, () => { const v = view.toggleNotePub(k); noteChange(k); return v }, { key: detail })
     HOOKS.histPush()
     /* ON A PUBLISHED DAY THE CHOICE WAITS (D1592; the bug check of 3 Nov 26): "Note now shows on the view-only schedule" was
        untrue there — the view-only schedule keeps the day as it went out until the amendment. While it waits, the note
@@ -2329,7 +2321,6 @@ export function routeClick(e: MouseEvent) {
       a.opts = a.opts || {}
       const stWas = storesText(a.opts), svWas = storesValue(a.opts)   // before the toggle — see the popup's own branch
       a.opts[k!] = !a.opts[k!]; markEdit(`st:${di}.${gi}.${li}.${ai}`, stWas, storesText(a.opts), { pl: 'stores', pv: [svWas, storesValue(a.opts)] })
-      reconcileIssuedMarks()   // as the popup's own branch
     })
     notify()
   }

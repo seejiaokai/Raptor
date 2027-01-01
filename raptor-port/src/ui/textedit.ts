@@ -16,7 +16,6 @@ import { setInpField, rowInputOf } from './inputedit'
 import { reqRowText } from './reqrow'
 import { turnWave, typedTitle } from './turnwave'
 import { markEdit, markInTimes } from '../engine/publish'
-import { reconcileIssuedMarks } from '../engine/drafts'
 import { intimeFold } from '../engine/events'
 import { callsignsOf, reportingLinesTyped } from '../engine/reporting'
 import { storesText } from '../engine/stores'
@@ -159,20 +158,8 @@ export function noteWhileTyping(line:HTMLElement|null){
   feedback.textContent=typingNote(w,gi!,di!,ix!,itLines(line,w,(w.intimes||[])[ix]));
 }
 
-/* [ARCH-STACK] f/u#1 (F-05): a text mutation records SYNCHRONOUSLY through a
-   sched.text command, reconciling issued marks INSIDE the command — so an edit
-   that restores a published day's issued value drops its stale "changed" mark in
-   the SAME envelope, and the deferred txtCommit backstop is then the true no-op
-   the plan claims (it would otherwise emit a second envelope just to drop the
-   mark). THE MARK GOES ON FIRST, then the stale ones come off (23 Dec 26): the
-   boxes that mark themselves here (in-time, stores, area, area time) had theirs
-   put back on after the sweep, and the backstop, finding no day changed since,
-   swept none — "0 pending" with the line still underlined. Nothing reads the
-   state between the two: markEdit's history push is held to the command's end. The
-   preceding model mutation is captured by the lagging baseline. The caret-safe
-   repaint stays deferred in txtCommit. */
-/* `key` — the box it wrote, carried as a fact for Undo's words (the change-recording plan B8) */
-const commitText = (key: string, mark: () => void) => schedWrite(SCHED_TYPES.text, () => { mark(); reconcileIssuedMarks() }, { key })
+/* The press records the box for Undo. applyEnd settles its marks before the deferred caret-safe repaint. */
+const commitText = (key: string, mark: () => void) => schedWrite(SCHED_TYPES.text, mark, { key })
 
 /* THE BOX A CLICK IS TAKING THE CARET TO ([EDIT-SECOND-CLICK], the Codex stack check, 5 Oct 26). A changed box left by a
    click commits here, and the day redraws before the focus has arrived anywhere — between the two the page itself has it.
