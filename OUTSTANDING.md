@@ -398,6 +398,7 @@ Every item was checked against git and the code on 18 Oct 26. **Re-order this li
 - [WAVE-TURN-SMALL-FINDS] — small things met while walking a wave turned into SC or BB: two waves with one name, the day's heading late after Tab, a red ring from the plan in use on a plan only looked at, the BB label cut on a phone — placed by the agent, low.
 - [INTIME-WALK-SMALL-FINDS] — small things met while walking the In-time lines: the History bubble stays after Escape closes its window, a formation renamed leaves its time to the whole wave, a hidden note comes back when its line number changes — placed by the agent, low.
 - [OIL-DECISION-NAME] — "What this day earns · changed" in "To go out" names nobody, even where one press on the OIL Earn page did it.
+- [UNPUBLISH-MARKS] — after an Unpublish, the amendment put out again can mark the wrong words: a real new time unmarked, an unchanged name marked. The count is right; a one-line cure is known.
 - [WAITING-NAMES-RARE] — "To go out" names the wrong person, or says "earlier", in a few rare orders of presses: things that look alike, rows an older version brought back.
 - [GROUND-LOAD-SMALL-FINDS] — small finds of the Ground Programme and load work: a plan picked does not say where a meeting went when its new week was never opened; six more.
 - [REFILED-READS-PENDING] — a meeting deleted from a published day and filed again just the same reads "2 pending" though nothing differs; on the live app too.
@@ -696,6 +697,14 @@ Filed under his D4782: a rare wrong name is written down and mended later. The l
 4. **The last filer named for another's move and time** (29 Dec 26, chat 653, Astra 2's read of D4785; pressed by the host). Friday is out, a Thursday-Friday Review has its row on Thursday. Hunter moves the row to Friday, Ranger gives it 09:10, Saber rejects it and accepts it again on Friday: the one line for the move and the time names Saber, not Ranger. The other way round (away from Friday and back) is right.
    `engine/waiting.ts handsOf` (`loaded`) takes the last act that put the row on Friday; cure, the reader's: an Accept back onto the day it was on keeps the name of whoever put it there.
 **Place:** the next job on "To go out"; high risk (the published record's list). One answer to "whose row is this" for a row an older version brought back would end 2 (c) and its kind.
+
+### [UNPUBLISH-MARKS] Unpublish, then publish again: the amendment marks the wrong words (found 1 Jan 27, chat 680, by two fresh Astras, blind to each other) — OPEN
+Older than pull request 1088; the count and the published words are right, the colours are not. High: people read an amendment by its marks.
+1. **A real change unmarked.** Friday is out with REVIEW 09:00; Saber rejects it and publishes AL1; accepts it again, start 09:15; Unpublishes AL1: "1 pending", no mark on the name or the time. AL1 put out again marks REVIEW, which did not change, and not 09:15.
+2. **Two marks too many.** REVIEW filed after Friday went out, AL1; its time changed; Unpublish; AL1 again: the name and both times are marked, where a new line is marked once, on its name.
+3. **An earlier mark lost.** A second person added in AL1; REVIEW rejected, AL2; accepted again; AL2 unpublished; any other line typed, AL2 again: his AL1 mark is gone and REVIEW wears AL2.
+**Cause and cure, both readers the same:** `state/sched-commit.ts commitUnpublish` calls `reconcileIssuedMarks`, which takes marks off and never puts one on: where the day stays published, rebuild them there (`if (dayApproved(+di)) rebaseDayPending(+di); else reconcileIssuedMarks([+di])`), before the boundary is recorded. Tests, failing: `D:/raptor-work/680/pub/c14-astra1` and `c14-astra2`, `raptor-port/src/zz-reader/`; the reports `D:/raptor-work/680/pub/report14-astra1.md`, `-astra2.md`.
+**Place:** the next job on the published record; high risk, small. It may ride with pull request 1088 if that job's last read is not yet closed.
 
 ### [GROUND-LOAD-SMALL-FINDS] Small finds of the Ground Programme's order and the load of a published version (found 31 Dec 26 and 1 Jan 27, chat 680) — OPEN
 Low harm each; none changes the count or a published day.
