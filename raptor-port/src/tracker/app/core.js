@@ -3875,7 +3875,11 @@ function step(from, to, dir) {
 }
 /* (a press still held ends first, and never happened — cancelGestures, "a press never outlives its gesture"; the lists
    are read after it, since it puts them back as they stood before the press) */
-/* …and so does every edit of the chart the keys can make with a press still held: what is saved is never a half-done drag (D4981) */
+/* …AND SO DOES WHATEVER ELSE IS DONE WHILE A PRESS IS HELD: a key (Delete, a step of Font), a button pressed by the keys or by another finger. It ends the
+   press before its own work begins, so nothing it saves is a half-done drag (D4981; the reads of 2 Jan 27). Heard only while one is held. Escape puts back
+   by itself (escHeld), and the keys that change nothing leave it in the hand */
+const IDLE_KEYS = ['Escape', 'Tab', 'Shift', 'Control', 'Alt', 'Meta', 'CapsLock'];
+function meanwhile(e) { if (e.type !== 'keydown' || !IDLE_KEYS.includes(e.key)) endPressForStep(); }
 const endPressForStep = () => { if (cancelGestures()) { renderBoard(); notify(); } };
 export async function doUndo() { endPressForStep(); return step(undoStack, redoStack, 'undo'); }
 export async function doRedo() { endPressForStep(); return step(redoStack, undoStack, 'redo'); }
@@ -4437,13 +4441,20 @@ let firstFinger = null, fingerStop = null;
 const liveGestures = new Map();
 let pressSnap = null, inHand = null;
 function gestureBegan(stop, el = null) {
-  if (!liveGestures.size) { inHand?.(); inHand = escHeld(pressTaken); }
+  if (!liveGestures.size) {
+    inHand?.(); inHand = escHeld(pressTaken);
+    window.addEventListener('keydown', meanwhile, true); window.addEventListener('click', meanwhile, true); window.addEventListener('input', meanwhile, true);
+  }
   liveGestures.set(stop, el);
 }
 /* A PRESS TAKEN AWAY (Escape, another window, a call or another app on a phone: his D1581, D4981) never happened: a ball or a group held
    half-way was saved where it was by the browser's cancel, which ended it as a let-go */
 function pressTaken() { if (cancelGestures()) { renderBoard(); notify(); } }
-const handEmpty = () => { if (!liveGestures.size && inHand) { const off = inHand; inHand = null; off(); } };
+const handEmpty = () => {
+  if (liveGestures.size || !inHand) return;
+  const off = inHand; inHand = null; off();
+  for (const t of ['keydown', 'click', 'input']) window.removeEventListener(t, meanwhile, true);
+};
 function gestureEnded(stop) { liveGestures.delete(stop); handEmpty(); }
 function notePress() {
   if (liveGestures.size) return;
@@ -5001,7 +5012,6 @@ function connectClick(id) {
   markDirty(); renderBoard(); renderSide();
 }
 export async function addModule(type) {
-  endPressForStep();
   let id = ((await uiPrompt('Name for the new ' + type + ' event:')) || '').trim();
   if (!id) return;
   /* (…or one the app cannot carry: a word of the browser's own — fileFormat.js isCode — told as it always was) */
@@ -5150,7 +5160,6 @@ function linksTyped(text, ev) {
 }
 /* Values from the modal; returns an error string, or null on success. */
 export async function saveEdit(vals) {
-  endPressForStep();
   const ev = byid[editId]; if (!ev) { closeEdit(); return null; }
   /* --- validate the prereq links before touching anything --- */
   const list = linksTyped(vals.links, ev);
@@ -7261,7 +7270,6 @@ export async function toolButtonClick(t) {
   setTool(t);
 }
 export function arrowClick() {
-  endPressForStep();
   const FL = lineById(selLine);
   if (FL) {
     pushUndo(); FL.arrow = (lineArrow(FL) + 1) % 3;
@@ -7286,14 +7294,12 @@ export function currentFont() {
   return (id && f[FMT.placeKey(id)]) || f.__all || 8.5;
 }
 export function setFont(v) {
-  endPressForStep();
   v = parseFloat(v) || 8.5;
   pushUndo(); layout.__font = layout.__font || {};
   if (selBalls.size) selBalls.forEach(id => layout.__font[FMT.placeKey(id)] = v); else layout.__font.__all = v;
   markDirty(); saveLayout(); renderBoard();
 }
 export async function resetLayoutClick() {
-  endPressForStep();
   /* Name the lines. "Manual moves" read as "the boxes I dragged", but this
      empties the whole layout — every hand-drawn line goes with it, and once any
      later edit saves the empty state the shipped lines stop coming back. */
@@ -7307,7 +7313,6 @@ export async function resetLayoutClick() {
 }
 /* Resolves true when something was deleted, false when the user said no. */
 async function deleteEvents(ids) {
-  endPressForStep();
   const list = [...new Set((ids || []).filter(id => id && byid[id]))];
   if (!list.length) return false;
   const names = list.map(id => byid[id].label || id);

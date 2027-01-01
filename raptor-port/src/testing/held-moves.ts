@@ -17,7 +17,7 @@ if (typeof window !== 'undefined') {
     if (!Real) continue
     const Said: typeof Real = new Proxy(Real, {
       construct: (T, [type, init]: [string, Record<string, unknown> | undefined], N) =>
-        Reflect.construct(T, (type === 'pointerdown' || (type === 'pointermove' && down)) && init && init.buttons === undefined ? [type, { ...init, buttons: 1 }] : [type, init], N === Said ? T : N) as object,
+        Reflect.construct(T, (type === 'pointerdown' || (type === 'pointermove' && down)) && init && init.buttons === undefined ? [type, { ...init, buttons: type === 'pointerdown' ? [1, 4, 2, 8, 16, 32][(init.button as number) ?? 0] ?? 1 : 1 }] : [type, init], N === Said ? T : N) as object,
     })
     w[name] = Said
     ;(globalThis as unknown as typeof w)[name] = Said

@@ -32,7 +32,7 @@ const ALIAS = /['"`]Esc['"`]|(?:keyCode|which)\s*===?\s*27|=\s*['"`]Escape['"`]\
 const NAMES: Table = {
   'leavewar/ui/BalancesPage.tsx': [1, 'a box: the phone\'s search, cleared and put away'],
   'leavewar/ui/apprmotion.ts': [2, '"Approve all" asking for its second tap asks no more, as at any press elsewhere (D4416); and it is one of the three keys that part two taps (D4890): nothing is closed, and the key goes on'],
-  'tracker/app/core.js': [1, 'a sliding list leaves the key alone'],
+  'tracker/app/core.js': [2, 'a sliding list leaves the key alone; a key pressed with an event of the chart in the hand puts that back first, never Escape (D4981)'],
   'tracker/components/Header.jsx': [1, 'a box: the Tracker\'s search, cleared'],
   'ui/InputsCal.tsx': [1, 'a box: the day\'s title, put back'],
   'ui/SchedBoard.tsx': [1, 'a box: a quick cancel reason\'s name, put back'],
@@ -80,7 +80,7 @@ const HEARS: Table = {
   'leavewar/ui/apprmotion.ts': [1, 'any key: Enter and Space, what each began on; the keys that scroll; at Escape "Approve all" stops asking, and no key is taken for it'],
   'state/doorwait.ts': [1, 'any key: he is not waiting'],
   'tracker/App.jsx': [1, 'the Tracker\'s own shortcuts'],
-  'tracker/app/core.js': [2, 'the Tracker\'s chart'],
+  'tracker/app/core.js': [3, 'the Tracker\'s chart; any key but Escape, only while something of the chart is in the hand, which goes back first (D4981): no key is taken or stopped'],
   'ui/AskCard.tsx': [4, 'any key: the press that raised a card is over; the text-undo keys'],
   'ui/DateBox.tsx': [1, 'Tab kept in the calendar'],
   'ui/LogicPage.tsx': [1, 'a setting\'s box'],

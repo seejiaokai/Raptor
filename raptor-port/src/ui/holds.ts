@@ -145,14 +145,15 @@ function lifted(ev: Event): void {
 function cancelled(ev: Event): void {
   const e = ev as PointerEvent, h = find(e)
   if (!h) return
-  if (h.kind === 'touch' && h.on instanceof Node && !h.on.isConnected) return
+  /* (an Apple Pencil has touch events too; a pen without them ends at its next move, or at a switch) */
+  if (h.kind !== 'mouse' && h.on instanceof Node && !h.on.isConnected) return
   drop([h])
 }
 /* heard on the element itself, for one that has left the page: the last finger on it is up */
 function touchGone(ev: Event): void {
   const on = ev.currentTarget
   if (!(on instanceof Node) || on.isConnected || (ev as TouchEvent).targetTouches?.length) return
-  unheard(holds.filter(h => h.kind === 'touch' && h.on === on))
+  unheard(holds.filter(h => h.kind !== 'mouse' && h.on === on))
 }
 /** another window has the keys, or the page is out of sight */
 function away(): void {
