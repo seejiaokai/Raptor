@@ -110,6 +110,24 @@ it('two postings of one night, set by two people: a shared meeting\'s parts each
     expect.soft(of(r).length, `${r} ${JSON.stringify(its)}`).toBeGreaterThan(0); for (const x of of(r)) expect.soft(x).toContain(who)
   }
 })
+it.each([[['Dental', PID.ranger, WED], ['Sync', 'rocky', FRI]], [['Sync', 'rocky', FRI], ['Dental', PID.ranger, WED]]] as const)('two postings of one night, and one of two meetings moves by it: its move is theirs who set that one (%#)', async (a, b) => {
+  for (const [t, who, stands] of [a, b]) { await file([who], WED, FRI, t, 11); if (stands !== WED) { await card('x', WED, t); await card('g', stands, t) } }
+  await published(WED); posting(PID.ranger, FRI); posting('rocky', FRI, 'hunter', 11); await nights(2)
+  const its = await said(WED, /Dental|Sync/); expect(its).toHaveLength(2)
+  for (const x of its) expect(x).toContain(/Sync/.test(x) ? 'Hunter15/7 11:00' : SABER)
+})
+it('two postings of one night take two people out of a meeting that stays: each by whoever set theirs', async () => {
+  await file([PID.ranger, 'rocky', 'pike'], FRI); await published(FRI); posting(PID.ranger, THU); posting('rocky', THU, 'hunter', 11); await nights(1)
+  const its = await said(FRI), of = (cs: string) => its.filter(x => x.includes(cs))
+  expect([of('Ranger').length, of('Hex').length], JSON.stringify(its)).toEqual([1, 1])
+  expect(of('Ranger')[0]).toContain(SABER); expect(of('Hex')[0]).toContain('Hunter15/7 11:00')
+})
+it.each([[WED, FRI], [THU, FRI]])('its line on the day the posting ran on, cut, then its dates put back to day %i to %i: it stands there once', async (a, b) => {
+  await file([PID.ranger], WED, FRI); await card('x', WED); await card('g', THU); await published(WED, THU)
+  posting(PID.ranger, THU); await nights(1); signOut(); as('hunter', 9, 0, 16); expect(await span(WED, FRI)).toBe(true); if (a !== WED) expect(await span(a, b)).toBe(true)
+  await go(a); expect((DAYS as any[]).flatMap(d => d.ground).filter(g => g.src)).toHaveLength(1)
+  for (const n of [WED, THU]) for (const x of await said(n)) expect(x).not.toContain('earlier')
+})
 it('a meeting wholly after the date goes with them: whoever set the posting', async () => {
   await file([PID.ranger], FRI); await published(FRI); posting(PID.ranger, THU); await nights(1); expect(inp()).toBeUndefined()
   const its = await said(FRI); expect(its).toHaveLength(1); expect(its[0]).toContain(SABER)

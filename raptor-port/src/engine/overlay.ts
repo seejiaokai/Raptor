@@ -565,7 +565,8 @@ export function viewOfWeek(v: string, days: any[], ctx: ViewCtx): ViewDayInfo[] 
   const sent = reconcileRequestRows(days, info, own, saved, unit)
   overlayDeletedWeek(String(v), days, ctx.book)
   const come = landRequests(days, own, info, taken, unit)
-  days.forEach((day, di) => { if (day && (sent[di]!.size || come[di]!.length)) placeRows(day, sent[di]!.keys(), come[di], true) })
+  /* (a row to be sent to its time that a deletion has taken off the day since is not put back: its input lands as any other, once) */
+  days.forEach((day, di) => { if (day && (sent[di]!.size || come[di]!.length)) placeRows(day, [...sent[di]!.keys()].filter(row => day.ground.includes(row)), come[di], true) })
   return info
 }
 /* would a week read need the view's landing — some activity request, not taken off or filed, starts on one of its days.

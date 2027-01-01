@@ -161,7 +161,11 @@ describe('where its row stands on a plan that never held it: at its time by that
   const set = async (first: string, second: string, times: object) => {
     plainDay(); friday().ground = [talk('e', 'EARLY', first), talk('l', 'LATE', second)]
     as('saber', 6); const { a, b } = await two()
-    for (const t of ['Review', 'Lunch']) { await file(ONE, t); await save(times, t) }
+    /* (all day from its filing: one filed at nine and made all day after would stand where nine put it, for a new time moves no line) */
+    for (const t of ['Review', 'Lunch']) {
+      if (!('allday' in times)) { await file(ONE, t); await save(times, t); continue }
+      expect(commitInput(null, { ...draftOf({ person: ONE[0], type: 'Meeting', title: t, date: 'Jul 17', yr: 2026, allday: true, remarks: '' }), start: '2026-07-17', end: '2026-07-17' } as any, ONE)).toBe(true); await settle()
+    }
     /* (the stored list as a drag before the day went out leaves it) */
     const at = (t: string) => friday().ground.find((r: any) => r.prog === t)
     friday().ground = [at('EARLY'), at('REVIEW'), at('LUNCH'), at('LATE')]; await settle(); await publish()

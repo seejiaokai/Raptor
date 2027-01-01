@@ -33,5 +33,7 @@
 {"n": 32, "name": "a week that lost the line says nothing of it", "file": "src/ui/pendlist.ts", "find": "found.push(h.get(placeKey('week', id), now.acc ? '1' : ''))", "put": "found.push(null)", "tests": ["src/ui/whodid-weeks.test.tsx"]},
 {"n": 33, "name": "…nor who accepted it in the other week", "file": "src/ui/pendlist.ts", "find": "if (!now.acc && filed?.value === 'g') found.push(filed.row)", "put": "if (!now.acc && filed?.value === 'z') found.push(filed.row)", "tests": ["src/ui/whodid-weeks.test.tsx"]},
 {"n": 34, "name": "moved between weeks with a third open: nobody", "file": "src/ui/pendlist.ts", "find": "['record', 'day', 'week'].map", "put": "['record', 'day'].map", "tests": ["src/ui/whodid-weeks.test.tsx"]},
-{"n": 35, "name": "the tick that comes back by itself", "file": "src/ui/pendlist.ts", "find": "if (!till && tillShown(now) && x && y", "put": "if (till && tillShown(now) && x && y", "tests": ["src/ui/whodid-weeks.test.tsx"]}
+{"n": 35, "name": "the tick that comes back by itself", "file": "src/ui/pendlist.ts", "find": "if (!till && tillShown(now) && x && y", "put": "if (till && tillShown(now) && x && y", "tests": ["src/ui/whodid-weeks.test.tsx"]},
+{"n": 36, "name": "a line a deletion took off the day is put back beside the new one", "file": "src/engine/overlay.ts", "find": ".filter(row => day.ground.includes(row))", "put": "", "tests": ["src/ui/whodid-posting.test.tsx"]},
+{"n": 37, "name": "two people out in one night: each line tells of both", "file": "src/ui/pendlist.ts", "find": "!r.po || !(r as any).one || p === personValue(r.sub)", "put": "!!p || true", "tests": ["src/ui/whodid-posting.test.tsx"]}
 ]

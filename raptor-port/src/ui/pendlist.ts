@@ -307,13 +307,15 @@ function historyFor(di: number) {
     if (!before || !after) return
     const left = new Set(before.map(personValue))
     const came = new Set(after.map(personValue))
+    /* (each line of a posting's run that is about one person tells of them alone: two postings of one night, and each has its own setter) */
+    const its = (p: string | null) => !r.po || !(r as any).one || p === personValue(r.sub)
     /* (off ALL AVAIL and on to its people: it comes to the Ground Programme then, D4882) */
     if ([...left].some(isSpecial) && ![...came].some(isSpecial)) gave.set(id, [...(gave.get(id) || []), r])
     for (const p of left) {
-      if (!came.has(p)) put(r, placeKey('member', 'iu:' + id, p), '1', '')
+      if (!came.has(p) && its(p)) put(r, placeKey('member', 'iu:' + id, p), '1', '')
     }
     for (const p of came) {
-      if (!left.has(p)) put(r, placeKey('member', 'iu:' + id, p), '', '1')
+      if (!left.has(p) && its(p)) put(r, placeKey('member', 'iu:' + id, p), '', '1')
     }
   }
 

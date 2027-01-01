@@ -1,4 +1,4 @@
-/* WHAT A DELETION DID TO THE INPUTS, said as it does it (state/person-delete.ts applyDelete): each input it deleted, cut short, took the person out of, or
+/* WHAT A DELETION DID TO EACH INPUT, said as it does it (state/person-delete.ts applyDelete): each input it deleted, cut short, took the person out of, or
    gave them as a part of their own, by the command it ran in, with everyone whose deletion did it, the last one last (two can go in one night). The
    history's writer reads it for a posting out that runs by itself (state/changelines.ts). Nothing works it out afterwards from how the inputs look.
    A file of its own, so that neither of those two has to load the other. */
