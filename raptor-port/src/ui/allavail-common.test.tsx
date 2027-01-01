@@ -66,6 +66,11 @@ describe('the one rule (D955)', () => {
     const g = [{ src: 'a', who: 'allavail', str: '14:00' }, { src: 'b', who: 'allavail', str: '13:00' }, { src: 'c', who: 'all', str: '' }, { src: 'd', who: 'bane', str: '08:00' }]
     expect(commonOrder(ah, g).map(e => e.k === 'a' ? e.x.prog : e.x.src)).toEqual(['SODB', 'MET', 'OPEN', 'b', 'a', 'PT', 'c'])   // a row of its own with no time keeps its place
   })
+  /* (an input's id begins with the moment it was filed; where its row is stored turns with a drag or a sort of the Ground Programme, which does not show it) */
+  it('commonOrder: two inputs of one start stand as filed, wherever their rows are stored (D4882)', () => {
+    const filed = (n: number) => ({ src: `imrl97q8${n}000${n}aaaaaa`, prog: String(n), who: 'allavail', str: '09:00' })
+    for (const g of [[filed(1), filed(2)], [filed(2), filed(1)]]) expect(commonOrder([], g).map(e => e.x.prog)).toEqual(['1', '2'])
+  })
 })
 
 describe('Edit Schedule\'s week and View-only Sched', () => {

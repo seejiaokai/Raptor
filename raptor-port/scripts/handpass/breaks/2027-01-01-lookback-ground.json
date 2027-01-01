@@ -6,9 +6,7 @@
   "find": "  if(!a.src!==!b.src)return a.src?1:-1;\n",
   "put": "",
   "tests": [
-   "src/ui/ground-order.test.tsx",
-   "src/ui/ground-cure.test.tsx",
-   "src/ui/ground-cure-2.test.tsx"
+   "src/engine/order.test.ts"
   ]
  },
  {
@@ -18,9 +16,7 @@
   "find": "if(against<=least){",
   "put": "if(against<least){",
   "tests": [
-   "src/ui/ground-order.test.tsx",
-   "src/ui/ground-cure.test.tsx",
-   "src/ui/ground-cure-2.test.tsx"
+   "src/engine/order.test.ts"
   ]
  },
  {
@@ -30,9 +26,7 @@
   "find": "const at=drawnGround(d).map(x=>x.ri)",
   "put": "const at=rows.map((_:any,i:number)=>i)",
   "tests": [
-   "src/ui/ground-order.test.tsx",
-   "src/ui/ground-cure.test.tsx",
-   "src/ui/ground-cure-2.test.tsx"
+   "src/engine/sort.test.ts"
   ]
  },
  {
@@ -42,21 +36,17 @@
   "find": ".sort((a:any,b:any)=>ruleOrder(a.x,b.x)||a.ri-b.ri);",
   "put": ".sort((a:any,b:any)=>(ruleOrder(a.x,b.x)&&mins(a.x.str)!==mins(b.x.str)?ruleOrder(a.x,b.x):0)||a.ri-b.ri);",
   "tests": [
-   "src/ui/ground-order.test.tsx",
-   "src/ui/ground-cure.test.tsx",
-   "src/ui/ground-cure-2.test.tsx"
+   "src/ui/allavail-common.test.tsx"
   ]
  },
  {
   "n": 5,
-  "name": "saved day as now",
-  "file": "src/engine/overlay.ts",
-  "find": "days.map((d: any) => (d && Array.isArray(d.ground) ? d.ground.map((g: any) => (g && g.src ? { ...g, ...(g.more && { more: [...g.more] }) } : g)) : []))",
-  "put": "days.map((d: any) => (d && Array.isArray(d.ground) ? [...d.ground] : []))",
+  "name": "ALL AVAIL to its people is no arrival",
+  "file": "src/state/sched-commit.ts",
+  "find": "programmeOf(was)?.[0] !== on[0] || lineDay",
+  "put": "!programmeOf(was) || lineDay",
   "tests": [
-   "src/ui/ground-order.test.tsx",
-   "src/ui/ground-cure.test.tsx",
-   "src/ui/ground-cure-2.test.tsx"
+   "src/ui/ground-ring-week.test.tsx"
   ]
  },
  {
@@ -66,21 +56,7 @@
   "find": "=> onCommon(was) !== onCommon(now)",
   "put": "=> !onCommon(was) && onCommon(now)",
   "tests": [
-   "src/ui/ground-order.test.tsx",
-   "src/ui/ground-cure.test.tsx",
-   "src/ui/ground-cure-2.test.tsx"
-  ]
- },
- {
-  "n": 7,
-  "name": "to common unnoted",
-  "file": "src/engine/overlay.ts",
-  "find": "=> onCommon(was) !== onCommon(now)",
-  "put": "=> onCommon(was) && !onCommon(now)",
-  "tests": [
-   "src/ui/ground-order.test.tsx",
-   "src/ui/ground-cure.test.tsx",
-   "src/ui/ground-cure-2.test.tsx"
+   "src/ui/ground-arrive.test.tsx"
   ]
  },
  {
@@ -90,9 +66,7 @@
   "find": "  return !(was <= 0 && is <= 0 && (was || is))",
   "put": "  return !(was > 9 && is)",
   "tests": [
-   "src/ui/ground-order.test.tsx",
-   "src/ui/ground-cure.test.tsx",
-   "src/ui/ground-cure-2.test.tsx"
+   "src/ui/ground-order-names.test.tsx"
   ]
  },
  {
@@ -102,9 +76,7 @@
   "find": "  return !(was <= 0 && is <= 0 && (was || is))",
   "put": "  return was > 9 && !!is",
   "tests": [
-   "src/ui/ground-order.test.tsx",
-   "src/ui/ground-cure.test.tsx",
-   "src/ui/ground-cure-2.test.tsx"
+   "src/ui/ground-order-names.test.tsx"
   ]
  },
  {
@@ -114,21 +86,17 @@
   "find": ".sort((x, y) => x.i - y.i).map(t => t.by))]",
   "put": ".sort((x, y) => x.i - y.i).map(t => t.by).slice(-1))]",
   "tests": [
-   "src/ui/ground-order.test.tsx",
-   "src/ui/ground-cure.test.tsx",
-   "src/ui/ground-cure-2.test.tsx"
+   "src/ui/ground-order-names.test.tsx"
   ]
  },
  {
   "n": 11,
-  "name": "retimer named",
+  "name": "whoever gave new words named for the order",
   "file": "src/ui/pendlist.ts",
   "find": "(kind === 'input' && part === 'filed')",
   "put": "kind === 'input'",
   "tests": [
-   "src/ui/ground-order.test.tsx",
-   "src/ui/ground-cure.test.tsx",
-   "src/ui/ground-cure-2.test.tsx"
+   "src/ui/ground-order-names.test.tsx"
   ]
  },
  {
@@ -142,27 +110,13 @@
   ]
  },
  {
-  "n": 13,
-  "name": "no ring on accept",
-  "file": "src/engine/slots.ts",
-  "find": "    HOOKS.flashAdded(`gr:${di}.${row.rid}.prog`);\n",
-  "put": "",
-  "tests": [
-   "src/ui/ground-order.test.tsx",
-   "src/ui/ground-cure.test.tsx",
-   "src/ui/ground-cure-2.test.tsx"
-  ]
- },
- {
   "n": 14,
   "name": "common ring by place",
   "file": "src/engine/publish.ts",
   "find": "/^(gr|ap):/.test",
   "put": "/^gr:/.test",
   "tests": [
-   "src/ui/ground-order.test.tsx",
-   "src/ui/ground-cure.test.tsx",
-   "src/ui/ground-cure-2.test.tsx"
+   "src/state/freshflash.test.ts"
   ]
  },
  {
@@ -172,9 +126,7 @@
   "find": "  FRESHOFF.get(k)?.forEach(clearTimeout); FRESHOUT.delete(k)\n",
   "put": "",
   "tests": [
-   "src/ui/ground-order.test.tsx",
-   "src/ui/ground-cure.test.tsx",
-   "src/ui/ground-cure-2.test.tsx"
+   "src/state/freshflash.test.ts"
   ]
  },
  {
@@ -184,21 +136,17 @@
   "find": "for(let n=was.over.length-1;n>=0;n--)",
   "put": "for(let n=0;n<was.over.length;n++)",
   "tests": [
-   "src/ui/ground-order.test.tsx",
-   "src/ui/ground-cure.test.tsx",
-   "src/ui/ground-cure-2.test.tsx"
+   "src/ui/ground-order-names.test.tsx"
   ]
  },
  {
   "n": 17,
   "name": "accept unmarked",
-  "file": "src/ui/board.ts",
-  "find": "    if (dest === 'g') remarkDay(di)\n",
-  "put": "",
+  "file": "src/state/holderbase.ts",
+  "find": "JSON.stringify(base[di].d)) remarkDay(di)",
+  "put": "JSON.stringify(base[di].d)) void remarkDay",
   "tests": [
-   "src/ui/ground-order.test.tsx",
-   "src/ui/ground-cure.test.tsx",
-   "src/ui/ground-cure-2.test.tsx"
+   "src/ui/ground-return.test.tsx"
   ]
  },
  {
@@ -243,12 +191,12 @@
  },
  {
   "n": 22,
-  "name": "the id it went out with not taken",
+  "name": "a landing named by its input alone",
   "file": "src/engine/overlay.ts",
-  "find": "  if (wentOut && !held.has(String(wentOut))) return String(wentOut)\n",
-  "put": "",
+  "find": "own = on ? `r${iid}_${on[1]}${on[2]}` : ''",
+  "put": "own = on ? '' : ''",
   "tests": [
-   "src/ui/ground-arrive.test.tsx"
+   "src/ui/ground-return.test.tsx"
   ]
  },
  {
@@ -339,17 +287,17 @@
   "find": "  if (!isHydrated() && policy.seedDemo) seedGroundPlaces()",
   "put": "  if (!isHydrated() && policy.seedDemo) void seedGroundPlaces",
   "tests": [
-   "src/ui/ground-save.test.tsx"
+   "src/ui/ground-order-week.test.tsx"
   ]
  },
  {
   "n": 32,
-  "name": "an Accept is not numbered",
-  "file": "src/state/sched-commit.ts",
-  "find": "if (made.has(id) || put.has(id)) return true",
-  "put": "if (made.has(id)) return true",
+  "name": "an Accept's line is not known as an arrival",
+  "file": "src/engine/slots.ts",
+  "find": "srcv:srcvOf(inp), arr:NEW}",
+  "put": "srcv:srcvOf(inp)}",
   "tests": [
-   "src/ui/ground-arrive.test.tsx"
+   "src/ui/ground-load.test.tsx"
   ]
  },
  {
@@ -454,10 +402,10 @@
  },
  {
   "n": 43,
-  "name": "Edit Schedule rings one put under Unavailable",
+  "name": "Edit Schedule rings another line than the one accepted",
   "file": "src/ui/interactions.ts",
-  "find": "onWeek && dest === 'g' ?",
-  "put": "onWeek ?",
+  "find": "if (row?.rid) view.flashOnWeek(`gr:${di}.${row.rid}.prog`)",
+  "put": "if (row?.rid) view.flashOnWeek(`gr:${di}.${(DAYS[di] as any).ground[0].rid}.prog`)",
   "tests": [
    "src/ui/ground-ring-week.test.tsx"
   ]
@@ -470,16 +418,6 @@
   "put": "",
   "tests": [
    "src/ui/ground-ring-week.test.tsx"
-  ]
- },
- {
-  "n": 45,
-  "name": "a kept row goes as its dates come back",
-  "file": "src/engine/overlay.ts",
-  "find": "if (!may || offProgramme(r)) { keep.push(row); continue }",
-  "put": "if (!may) { keep.push(row); continue }",
-  "tests": [
-   "src/ui/ground-load.test.tsx"
   ]
  },
  {
@@ -520,9 +458,7 @@
   "find": "  if(hit||!inp?.came?.t||",
   "put": "  if(hit||inp||!inp?.came?.t||",
   "tests": [
-   "src/ui/ground-ownership.test.tsx",
-   "src/ui/ground-arrive.test.tsx",
-   "src/ui/ground-dates.test.tsx"
+   "src/ui/ground-load.test.tsx"
   ]
  },
  {
@@ -601,7 +537,7 @@
  {
   "file": "src/ui/leftout.ts",
   "name": "a line stays though its input is back",
-  "find": "if (inputStands(di, x.id)) { x.onAt ??= stepOf(lastEnv()); return false }",
+  "find": "if (inputStands(di, x.id)) { const step = stepOf(lastEnv()); x.onAt ??= { step, undone: stepUndone(step) }; return false }",
   "put": "",
   "tests": [
    "src/ui/leftout.test.tsx"

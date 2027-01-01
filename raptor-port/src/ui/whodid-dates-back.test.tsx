@@ -154,12 +154,34 @@ it('cut by hand to the day before a posting that comes later: the posting moved 
   signOut(); as('saber', 10); await post(17); await night(); await again()
   expect(PEOPLE[PID.ranger].deleted).toBe(true); expect(said(WED)[0]).toContain('Hunter15/7 09:05')
 })
-it.each([['one posted out', false], ['both, on two days', true]])('a shared meeting, %s: each part names who set its posting', async (_, two) => {
+it.each([['one posted out', false, {}], ['both, on two days', true, {}], ['one posted out, its "till" not shown', false, { till: false }]])('a shared meeting, %s: each part names who set its posting', async (_, two, shown) => {
   for (const n of [WED, THU, FRI]) await unpub(n)
-  await save({}, 'Review', [PID.ranger, 'rocky']); for (const n of [WED, THU, FRI]) await pub(n)
+  await save(shown, 'Review', [PID.ranger, 'rocky']); for (const n of [WED, THU, FRI]) await pub(n)
   as('hunter', 9); on(15, 9, 0); await post(16)
   if (two) { signOut(); as('saber', 10); expect(postOut('rocky', '2026-07-17', 'delete')).toBe(true); await K.settle() }
   await night(); if (two) await again()
   expect(said(WED).filter(x => /his own now/.test(x))).toEqual([expect.stringContaining('Hunter15/7 09:00')])
   for (const d of [WED, THU, FRI]) expect(said(d).join(' ')).not.toContain('earlier')
+})
+/* ANOTHER PLAN, WRITTEN BY A COPY MADE BETWEEN (the walk, 2 Jan 27, case 4-23): the copy writes what was done to the inputs on every plan's sheet; whoever
+   then picks one moved nothing on it */
+it.each(['rejected and accepted', 'moved away and back'])('%s by Saber on one plan, the plan copied, the other then picked by Hunter: on each, the order is Saber\'s', async how => {
+  for (const n of [WED, THU, FRI]) await unpub(n)
+  await K.drag(FRI, 'REVIEW', 'EARLY'); const b = await K.copyPlan(FRI), a = K.plans(FRI).find(x => x !== b)!
+  await K.plan(FRI, a); for (const n of [WED, THU, FRI]) await pub(n)
+  const order = () => said(FRI).filter(x => /order/i.test(x))
+  signOut(); as('saber', 9); await go(FRI)
+  if (how === 'moved away and back') { await span(THU); await span(FRI) } else { await card('x', FRI); await card('g', FRI) }
+  expect(order()).toEqual([expect.stringContaining('Saber15/7 09:00')])
+  on(15, 9, 5); await K.copyPlan(FRI); expect(order()).toEqual([expect.stringContaining('Saber15/7 09:00')])
+  signOut(); as('hunter', 10)
+  for (const p of [b, a, b]) { await K.plan(FRI, p); expect(order()).toEqual([expect.stringContaining('Saber15/7 09:00')]) }
+})
+it('…the other plan\'s own order, dragged before the day went out: whoever picked it', async () => {
+  for (const n of [WED, THU, FRI]) await unpub(n)
+  await line(FRI, 'LATE', '12:00'); const b = await K.copyPlan(FRI), a = K.plans(FRI).find(x => x !== b)!
+  await K.drag(FRI, 'LATE', 'EARLY'); await K.plan(FRI, a); for (const n of [WED, THU, FRI]) await pub(n)
+  signOut(); as('saber', 9); await go(FRI); await card('x', FRI); await card('g', FRI); on(15, 9, 5); await K.copyPlan(FRI)
+  signOut(); as('hunter', 10); await K.plan(FRI, b)
+  expect(said(FRI).filter(x => /order/i.test(x))).toEqual([expect.stringContaining('Hunter15/7 10:00')])
 })

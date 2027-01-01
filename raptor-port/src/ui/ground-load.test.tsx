@@ -59,6 +59,12 @@ it.each(['accepted', 'accepted, then rejected', 'nothing'])('out without it, sin
   await line(FRI, 'ZED', '12:00'); await load(FRI, ver(FRI)); expect([day(), pend(FRI), inp().acc]).toEqual([...is, on ? 'g' : 'r']); await K.undo(); await K.redo(); expect([day(), pend(FRI)]).toEqual(is)
   if (!on) await card('g', FRI); expect([day(), pend(FRI)]).toEqual(['REVIEW BASE.', 1])
 })
+/* A FILING SAVES NO DAY, so no saved day says where its line is. It stands on the day it starts all the same, and that is its one line (D175): on a later
+   day of it, in another week, the card says so and offers no Accept */
+it('one from this Friday to next Monday, no day saved with it: next Monday\'s card says where its line is, and takes no second one', async () => {
+  await go(7); await file(['pike'], FRI, 7); await go(7); expect(where()).toBe('Jul 17')
+  expect(K.cardHTML(7).textContent).toBe('On Fri 17 Jul'); expect(await card('g', 7)).toBe(false); expect(where()).toBe('Jul 17')
+})
 it('a version never keeps an arrival number', async () => {
   await line(FRI, 'BASE', '11:00'); await file(['pike'], FRI); await pub(FRI)
   const mine = () => daySnapOf(FRI, dayCurVer(FRI))!.inp[inp().iid]

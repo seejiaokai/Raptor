@@ -244,6 +244,16 @@ describe('sortGround', () => {
     expect(DAYS[0].ground).toBe(before)
     expect(DAYS[0].ground.map((r: any) => r.prog)).toEqual(['A', 'B'])
   })
+
+  /* an input for ALL AVAIL stands on the Common Programme (D955): this list does not draw it, so it is nothing to sort by, and a list in order beside
+     it must not be written over (a published day would read a change nobody can see) */
+  it('a row drawn on the Common Programme is not asked and keeps its stored place (D955, D4882)', () => {
+    const common = { prog: 'SAFETY', str: '0700', src: 'i1', who: 'allavail' }, names = () => DAYS[0].ground.map((r: any) => r.prog)
+    DAYS[0].ground = [{ prog: 'A', str: '0800' }, common, { prog: 'B', str: '0900' }]
+    expect(sortGround(0)).toBe(false); expect(names()).toEqual(['A', 'SAFETY', 'B'])
+    DAYS[0].ground = [{ prog: 'B', str: '0900' }, common, { prog: 'A', str: '0800' }]
+    expect(sortGround(0)).toBe(true); expect(names()).toEqual(['A', 'SAFETY', 'B'])
+  })
 })
 
 describe('sortProg', () => {

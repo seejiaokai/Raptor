@@ -51,6 +51,10 @@ describe('the ring on Edit Schedule (D4884)', () => {
   it('on the first time it is accepted onto the programme: taken out of Unavailable', async () => {
     await act(async () => { await file(['pike'], 'Review'); await accept('x'); await accept('u') }); await week(); quiet(); await own('x'); expect(ringed()).toEqual([]); await own('g'); expect(ringed()).toEqual(['ground REVIEW'])
   })
+  it('on its own line, never on one that stands above it', async () => {
+    await act(async () => { press({ gradd: String(FRI) }); await settle(); await type(`gr:${FRI}.0.prog`, 'BRIEF'); await type(`gr:${FRI}.0.str`, '08:00'); await file(['pike']) })
+    await week(); quiet(); await own('x'); await own('g'); expect(friday().ground.map((g: any) => g.prog)).toEqual(['BRIEF', 'REVIEW']); expect(ringed()).toEqual(['ground REVIEW'])
+  })
   it('on the Common Programme for ALL AVAIL', async () => {
     await act(async () => { await file(['allavail']) }); await week(); quiet(); await own('x'); await own('g'); expect(ringed()).toEqual(['common REVIEW'])
   })

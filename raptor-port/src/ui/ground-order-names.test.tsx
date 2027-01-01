@@ -4,7 +4,7 @@
    are their makers'. One that comes back to the place it went out in turns nothing. By the app's own controls. */
 import { beforeEach, describe, expect, it } from 'vitest'
 import { useMsqWorld } from '../test-support/msq-world'
-import { accept, as, file, FRI, friday, moveTo, plainDay, plan, plans, publish, said, settle, two, type, useFriday } from '../test-support/waiting-doors'
+import { accept, as, file, FRI, friday, moveTo, plainDay, plan, plans, publish, said, save, settle, two, type, useFriday } from '../test-support/waiting-doors'
 import { arrow, press } from '../test-support/waiting-kit'
 import { DAYTPL_CFG } from '../engine/daytpl'
 import { drawnGround } from '../engine/order'
@@ -40,6 +40,19 @@ describe('"Order changed" is whoever turned two lines, an input put on again amo
     for (const s of 'ABCDEF') await line(s, '10:00')
     await publish(); by('saber'); await drag('A', 'B'); by('hunter'); await drag('C', 'D'); expect(order()).toBe('Saber, Hunter')
     by('saber'); await drag('E', 'F'); expect([rows(), count(), order()]).toEqual(['B A D C F E', 1, 'Hunter, Saber'])
+  })
+  it('a new time is the time alone, before Auto sort and after, and names nobody for an order; put back once another has sorted, the order is the sorter\'s', async () => {
+    const retime = (h: string) => save({ sTime: `${h}:00`, eTime: `${h}:30` }), see = () => [rows(), count(), order()]
+    await line('STORES'); await file(['pike']); await line('BRIEF', '10:00'); await retime('09'); await publish()
+    by('saber'); await retime('11'); expect(see()).toEqual(['STORES REVIEW BRIEF', 1, ''])
+    by('hunter'); press({ sortsec: `g.${FRI}` }); await settle(); expect(see()).toEqual(['STORES BRIEF REVIEW', 1, ''])
+    by('saber'); await retime('09'); expect(see()).toEqual(['STORES BRIEF REVIEW', 1, 'Hunter'])
+  })
+  it('one Hunter moved away and back, given new words and then a new time by Saber: where it stands is still Hunter\'s', async () => {
+    await line('BRIEF', '10:00'); await file(['pike']); await drag('REVIEW', 'BRIEF'); expect(rows()).toBe('BRIEF REVIEW'); await publish()
+    by('hunter'); await moveTo(FRI - 1); await moveTo(FRI); expect([rows(), order()]).toEqual(['REVIEW BRIEF', 'Hunter'])
+    by('saber'); await save({ remarks: 'ROOM 4' }); expect([rows(), order()]).toEqual(['REVIEW BRIEF', 'Hunter'])
+    await save({ sTime: '08:00' }); expect([rows(), order()]).toEqual(['REVIEW BRIEF', 'Hunter'])
   })
   it('5. a turn that stood on Plan B as the day went out, a meeting among the two, rejected and accepted on A since: at its time on B too, no order for anybody', async () => {
     await line('STORES'); await file(['pike']); expect(rows()).toBe('STORES REVIEW'); const { a, b } = await two(); await drag('REVIEW', 'STORES'); expect(rows()).toBe('REVIEW STORES')

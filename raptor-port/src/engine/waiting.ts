@@ -592,14 +592,14 @@ export function handsOf<R>(acts: readonly Act<R>[], issued: Day, live: Day, di: 
   type Turn = { i: number; by: R } | null | undefined
   /* A TURN IS WHOEVER'S ACT MADE IT (D4780, D4785): a drag, a sort, an Accept (its input goes to its time: D4882), the pick that brought in a plan on
      which it stood. One filed, or moved to the day, goes to its time with no act on the day at all: then it is whoever put the input there last
-     (`given`). So it is too where a pick altered the plan it brought in: what a plan held as the day went out is its picker's (`base`), but what the
-     pick then moves on it is an input that came on again since, on every plan alike (D4781), and the picker did nothing to it. An input that has stood
+     (`given`). So it is too on a plan that a pick brought in: an input that came on again since the day went out did so on every plan alike (D4781),
+     whether the pick itself wrote that on its sheet or a copy or a pick before it had (2 Jan 27), and the picker did nothing to it. An input that has stood
      on the day since it went out has done nothing: where the plan never held it, the order is that plan's, and its picker's.
      Where both are inputs' and two people did so, it cannot be told. */
   const numbers = [issued, live].map(d => new Map(asList(d.ground).map(r => [String(r.rid || ''), r.arr])))
   const turnOf = (i: number | null, ids: string[]): Turn => {
     const act = i == null ? undefined : acts[i]!, own = ids.filter(id => inputs.has(id)), again = own.filter(id => numbers[0]!.get(id) !== numbers[1]!.get(id))
-    if (act && !(act.put && !act.base && again.length)) return { i: i!, by: act.by }
+    if (act && !(act.put && again.length)) return { i: i!, by: act.by }
     const last = (act ? again : own).map(id => given(id, act?.by)).filter(x => x != null) as R[]
     return last.length && last.every(x => whose(x) === whose(last[0]!)) ? { i: i ?? acts.length, by: last[0]! } : null
   }
