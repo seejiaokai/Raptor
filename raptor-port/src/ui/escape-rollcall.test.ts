@@ -52,6 +52,7 @@ const CARRIES: Record<string, string> = {
   'leavewar/ui/Sheet.tsx': 'a window moved by its bar: it stays where it is let go, as any window',
   'leavewar/ui/select.ts': 'joins',
   'state/idle.ts': 'any sign that he is there',
+  'testing/held-moves.ts': 'the tests\' own set-up: a made-up move says its button',
   'tracker/App.jsx': 'the bar between the chart and the panel',
   'tracker/app/core.js': 'joins',
   'tracker/components/Modals.jsx': 'joins',
@@ -67,8 +68,8 @@ const CARRIES: Record<string, string> = {
   'ui/caldrag.ts': 'joins',
   'ui/calpick.ts': 'joins',
   'ui/drag.ts': 'joins',
+  'ui/holds.ts': 'carries nothing: the list of what is held down now, a mouse\'s buttons read at its moves (D4980, D4981)',
   'ui/pan.ts': 'the page slid sideways',
-  'ui/presses.ts': 'carries nothing: a move with no button down says that a press whose let-go was never heard is over (D4980)',
   'ui/rowdrag.ts': 'joins',
 }
 /* EVERY LISTENER FOR KEYS: one that reads Escape is in the table above; the rest say what they hear */
@@ -116,6 +117,12 @@ describe('Escape is decided in one place', () => {
     const follows = Object.keys(FILES).filter(f => /['"`]pointermove['"`]|onPointerMove=/.test(FILES[f]!)).sort()
     expect(follows).toEqual(Object.keys(CARRIES).sort())
     expect(follows.filter(f => /\bescHeld\(/.test(FILES[f]!)), 'those that join').toEqual(follows.filter(f => CARRIES[f] === 'joins'))
+  })
+  /* WHAT WAITS BEFORE IT LIFTS SAYS SO FROM THE PRESS (his D4981): another window, or a let-go missed, ends the wait; else the first move of a free mouse picks it up.
+     One that lifts at the press itself joins by `escHeld` alone, and a file here that is in neither list is one or the other: look */
+  it('every file whose carry waits for a move or a hold registers the wait (ui/holds.ts carried)', () => {
+    expect(Object.keys(FILES).filter(f => /import \{ carried\b/.test(FILES[f]!)).sort()).toEqual(['leavewar/ui/OpenDatesSheet.tsx', 'leavewar/ui/select.ts', 'tracker/components/Modals.jsx', 'ui/InputsCal.tsx',
+      'ui/PeoplePick.tsx', 'ui/caldrag.ts', 'ui/calpick.ts', 'ui/drag.ts', 'ui/sheetfocus.ts'])
   })
   it('nothing writes a box\'s layer by hand but the list\'s own file, and what is named here (ui/layers.ts)', () => {
     expect(count(FILES, /\bzIndex\b/g)).toEqual({ 'ui/layers.ts': 7,

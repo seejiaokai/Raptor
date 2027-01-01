@@ -36,6 +36,7 @@ import { landOn, liftOn, markLand } from './lift'
 import { dayAtPoint, dayEl, heldOn, once, strayCancel } from './caldays'
 import { edgeTurn, TURN_SETTLE } from './edgescroll'
 import { escHeld } from './sheetfocus'
+import { carried, holdOf, type Hold } from './holds'
 
 /* drag.ts's own numbers, cited rather than re-derived (its tdArm/onPointerDown/
    onPointerMove, drag.ts ~240-338): 180ms of hold turns a touch into a
@@ -238,6 +239,8 @@ export function initCalDrag(root: HTMLElement, opts: {
     turn: ReturnType<typeof edgeTurn> | null, settle: any, lx: number, ly: number,
     /** the landed-on chip's own ears for this press (caldays.ts heldOn — Safari, after the month turned it away) */
     off: () => void,
+    /** the press that holds it, and the end of its waiting to be put back (ui/holds.ts; his D4981) */
+    hold: Hold | null, done: () => void,
   } | null = null
 
   /** the chip the press landed on — Safari's cancel for it, once a turn has drawn it away, is set aside (caldays.ts strayCancel) */
@@ -258,7 +261,7 @@ export function initCalDrag(root: HTMLElement, opts: {
   function arm() {
     if (!st || st.armed || st.fixed) return
     st.armed = true
-    letGo = escHeld(putBack)
+    letGo = escHeld(clearGesture, st.hold)
     const r = st.entry.el.getBoundingClientRect()
     const g = st.entry.el.cloneNode(true) as HTMLElement
     /* the app's ONE picked-up look (owner, 6 Sep 26 — src/ui/lift.ts,
@@ -301,6 +304,7 @@ export function initCalDrag(root: HTMLElement, opts: {
     clearTimeout(st.settle)
     st.turn?.stop()
     st.off()
+    st.done()
     if (st.ghost && st.ghost.parentNode) st.ghost.parentNode.removeChild(st.ghost)
     if (st.over) st.over.classList.remove('ic-over')
     if (st.armed) document.body.classList.remove('ic-dragging')
@@ -360,7 +364,10 @@ export function initCalDrag(root: HTMLElement, opts: {
       x0: e.clientX, y0: e.clientY, armed: false, ghost: null, over: null, timer: 0, fixed,
       ox: e.clientX, oy: e.clientY, gaveUp: false,
       turn: null, settle: 0, lx: e.clientX, ly: e.clientY, off: () => {},
+      hold: holdOf(e), done: () => {},
     }
+    /* from the press, not from the lift: one only waiting to move would be picked up by a free mouse after a switch */
+    st.done = carried(st.hold, clearGesture)
     st.off = heldOn(e.target, { move: onPointerMove, up: onPointerUp, cancel: onPointerCancel, touchmove: onTouchMove }, e.pointerType === 'mouse' ? undefined : e.pointerId)
     landed = e.target as Element
     if (!st.mouse) st.timer = setTimeout(arm, HOLD)
@@ -424,11 +431,8 @@ export function initCalDrag(root: HTMLElement, opts: {
   /* ESCAPE WHILE A BAR IS CARRIED PUTS IT BACK (owner D1581, 3 Nov 26): Escape cancelled nothing — the copy followed the
      pointer on, and letting go moved the input (Grit's ATT C, 13–17 Jul became 14–18 Jul). Now it ends the carry where it
      is: the copy goes, nothing moves, whatever is done after — the release that follows finds no gesture. Carried, it is the
-     newest thing there is (ui/sheetfocus.ts escHeld), so the window the month sits in is not closed by the same key. */
-  const putBack = () => {
-    clearGesture()
-    installClickEater()   // the release still to come must not open the bar it was carrying
-  }
+     newest thing there is (ui/sheetfocus.ts escHeld), so the window the month sits in is not closed by the same key; and the
+     release still to come does not open the bar: its click is refused there. */
 
   const onPointerUp = once((e: PointerEvent) => {
     if (!st || e.pointerId !== st.pointerId) return

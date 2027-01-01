@@ -33,9 +33,12 @@
    limit above: a press already down when what it would answer had not yet been seen, or one the app ate as it landed (`ate`). Whoever heard a refused
    press go down hears it end, as a press taken away: a lift that never came left a puck in the air, and a window's drag held.
 
-   COSTS: a few comparisons over at most KEEP records at a press's down, lift, cancel and click; on a move one comparison, and only while a mouse or a pen is down; nothing on a scroll
+   WHAT IS HELD DOWN NOW is not asked here: a record of sixteen presses, ended by their clicks, cannot say it (ui/holds.ts).
+
+   COSTS: a few comparisons over at most KEEP records at a press's down, lift, cancel and click; nothing on a move or a scroll
    (docs/performance.md Part 1). WHO ASKS: the Leave War grid's guard (leavewar/ui/gridguard.ts), the lines of Approvals (leavewar/ui/apprmotion.ts), the question cards (AskCard.tsx), the schedule's text boxes (textedit.ts), the app's one Escape
    list (sheetfocus.ts, which press closed a thing), the windows' own moment (opened.ts: a press begun before he could see a window presses nothing in it). */
+import { clickHeard, onPutBack, resetHolds } from './holds'
 import { madeAt } from './madeat'
 
 export interface Press {
@@ -70,8 +73,6 @@ export interface Press {
   ignored?: boolean
   /** when its click had done its work (`after`) */
   done?: number
-  /** its lift never reached the page, and it is down no more (`gone`): asked by `heldBefore` alone */
-  over?: boolean
 }
 
 const KEEP = 16
@@ -117,16 +118,8 @@ function after(): void {
    one that lands while another is down is not a primary one */
 const held = (e: PointerEvent): Press | undefined => ring.filter(p => p.up === null && p.id === e.pointerId && p.kind === kindOf(e) && p.primary === (e.isPrimary !== false)).at(-1)
 
-/* A LIFT THE PAGE NEVER HEARD (let go over another window, or in a list the browser draws itself): the press would stand as held for ever. It is over once the mouse
-   or the pen moves here with nothing down, once one of its kind goes down afresh (a mouse is one press, and a hand's first finger lands only when none is down), or
-   once another window takes the keys. The move is heard only while a mouse or a pen is down */
-const gone = (which: (p: Press) => boolean): void => { for (const p of ring) if (p.up === null && which(p)) p.over = true }
-const moved = (e: PointerEvent): void => { if (e.buttons === 0 && e.pointerType !== 'touch') { gone(p => p.kind === kindOf(e)); still() } }
-const still = (): void => { if (!ring.some(p => p.up === null && !p.over && p.kind !== 'touch')) window.removeEventListener('pointermove', moved, true) }
-
 function down(e: PointerEvent): void {
   after()
-  if (e.isPrimary !== false) gone(p => p.kind === kindOf(e))
   for (const q of ring) if (q.kind === 'mouse' && q.up !== null && q.click === 'waits') q.click = 'none'
   const p: Press = {
     n: ++count, id: e.pointerId, kind: kindOf(e), button: e.button, primary: e.isPrimary !== false, x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY,
@@ -134,7 +127,6 @@ function down(e: PointerEvent): void {
   }
   ring = [...ring.slice(1 - KEEP), p]
   whose.set(e, p)
-  if (p.kind !== 'touch') window.addEventListener('pointermove', moved, true)
   if (p.primary) setNow(p)
 }
 function up(e: PointerEvent): void {
@@ -144,7 +136,6 @@ function up(e: PointerEvent): void {
   p.up = madeAt(e); p.heard = performance.now(); p.lx = e.clientX; p.ly = e.clientY
   if (far && isFinger(p)) noClick(p)
   whose.set(e, p)
-  still()
   if (p.primary) setNow(p)
   if (!p.refused?.(e)) return
   e.stopPropagation()
@@ -156,7 +147,6 @@ function cancel(e: PointerEvent): void {
   const p = held(e)
   if (!p) return
   ring = ring.filter(q => q !== p)
-  still()
   if (now === p) setNow(null)
 }
 function owner(e: MouseEvent): Press | null {
@@ -191,6 +181,8 @@ function click(e: MouseEvent): void {
   /* (a key's click, `detail` 0, is no press's) */
   const p = whose.get(e) ?? (e.detail > 0 ? owner(e) : null)
   if (p) {
+    /* (a click of a press still down: its let-go never reached the page) */
+    if (p.up === null) clickHeard(d => whose.get(d) === p)
     p.click = 'heard'
     whose.set(e, p)
     /* (a finger's own name says nothing of the others: they may be named out of their order) */
@@ -218,7 +210,6 @@ if (typeof window !== 'undefined') {
   window.addEventListener('mouseup', mouse, true)
   window.addEventListener('click', click, true)
   window.addEventListener('click', after)
-  window.addEventListener('blur', () => { gone(() => true); still() })
 }
 
 /** the press this event is of: its down, its lift, or the click it made; null for a key's click, and for a click no press here made */
@@ -246,9 +237,6 @@ export const ignore = (e: Event): void => { const p = whose.get(e); if (p) p.ign
 /** the presses still owed something, the oldest first: down yet, or lifted and waiting for their click. For whoever must ask them all as something
  *  comes that none of them could have been aimed at, with no press of its own to count from (ui/opened.ts) */
 export const pressesOwed = (): Press[] => ring.filter(q => q.up === null || q.click === 'waits')
-/** IS SOMETHING HELD DOWN THAT WAS DOWN BEFORE `by`, the press that does what is happening now (none: a key does it, or nobody)? Any mouse button, a finger or a pen
- *  (the right one acts as it is let go too: a menu press takes a person off). Never a press whose click was heard, one on a list of choices (the browser's own takes its lift), or one that is over */
-export const heldBefore = (by: Press | null): boolean => ring.some(p => p.up === null && !p.over && p.click !== 'heard' && (!by || p.n < by.n) && p.path[0]?.tagName !== 'SELECT')
 /** its down was kept from the page, so nobody is owed its end: refused, it is ended to no one. (Its click is still to come, and is asked as ever:
  *  nothing is said here of whether the browser will make one) */
 export const unheard = (p: Press): void => { p.eaten = true }
@@ -259,6 +247,9 @@ export function refuse(p: Press, spare?: (e: MouseEvent) => boolean): void {
   const before = p.refused
   p.refused = e => !!before?.(e) || !spare?.(e)
 }
+/** the thing this press carried was put back (Escape, or ui/holds.ts): its click presses nothing. Its lift and its cancel are heard as ever */
+export const pressesNothing = (down: PointerEvent): void => { const p = whose.get(down); if (p) refuse(p, e => e.type !== 'click') }
+onPutBack(pressesNothing)
 /** the app ate it as it landed, and its touch: nothing of it is anybody's. A PEN'S OLDER PRESSES GO WITH IT, refused and owed no click (his Questions 4 and 5,
  *  30 and 31 Dec 26): a pen that hovers keeps one number and, on a computer, clicks though its down was refused, and a greyed control sends no click, so a tap
  *  on one waits still. The eaten press's click was given to that tap, and where another pointer had gone down before the pen was lifted, nobody was left
@@ -286,4 +277,4 @@ export function ageOf(e: Event, before: number): number {
   return p && p.n <= before ? Infinity : Math.max(0, performance.now() - (p ? p.down : madeAt(e)))
 }
 /** for the tests alone: module state outlives a page, and one test follows another inside the same moment */
-export function resetPresses(): void { after(); ring = []; still(); whose = new WeakMap(); setNow(null) }
+export function resetPresses(): void { after(); resetHolds(); ring = []; whose = new WeakMap(); setNow(null) }

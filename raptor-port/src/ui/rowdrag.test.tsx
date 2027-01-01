@@ -83,6 +83,19 @@ describe('wireRowDrag', () => {
     expect(after.defaultPrevented).toBe(false)
   })
 
+  it('another window taking the keys while a row is carried puts it back, and letting go moves nothing (his D4981)', () => {
+    const di = DAYS.findIndex((d: any) => (d.allhands || []).length > 1)
+    const was = JSON.stringify(DAYS[di].allhands)
+    host.innerHTML = rowsHTML([`mv:p.${di}.0`, `mv:p.${di}.1`])
+    const [a, b] = [...host.querySelectorAll('.sb-grip')]
+    down(a); over(b)
+    expect(host.querySelectorAll('.rowdrop').length, 'the premise: over the other row').toBe(1)
+    window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus'))
+    expect(host.querySelectorAll('.rowdrag,.rowdrop').length).toBe(0)
+    over(b); up()
+    expect(JSON.stringify(DAYS[di].allhands)).toBe(was)
+  })
+
   it('a press taken away (the browser\'s cancel, or the app\'s for a press it refuses) puts the row back and moves nothing', () => {
     const di = DAYS.findIndex((d: any) => (d.allhands || []).length > 1)
     const was = JSON.stringify(DAYS[di].allhands)

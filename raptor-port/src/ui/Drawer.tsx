@@ -51,7 +51,7 @@ export function Drawer() {
   /* THE SWITCH LINE (G1-2b — his D3349; card 154, picture 02; the Fable check F7): the door is pressed before the menu closes,
      so "Discard what you typed?" hangs from the line inside the open menu — closed once he answers, either way (after Discard
      the switch's own notes and the Tracker's question need it gone, D2627 A16); with no card it closes at once */
-  const switchLine = () => { void switchRoleView({ from: 'drawer' }); const s = discardStanding(); if (s && s.at?.closest('#drawer')) { void s.done.then(() => { if (!discardStanding()) { setDrawer(false); notify() } }); notify(); return } setDrawer(false); notify() }
+  const switchLine = () => { void switchRoleView({ from: 'drawer' }); const s = discardStanding(); if (s && s.at?.closest('#drawer')) { void s.done.then(() => { if (!discardStanding()) closeToOpener() }); notify(); return } closeToOpener() }
   /* THE PAGE BEHIND THE DRAWER DOES NOT SCROLL (owner's iPhone, 6 Sep 26 — "I
      should not be able to slide scroll when I'm on this page with a page
      behind me … sometimes instead of scrolling the side bar, it scrolls the
@@ -114,7 +114,7 @@ export function Drawer() {
       onClickCapture={e => { if (pressClosedList() && e.detail > 0) { e.stopPropagation(); e.preventDefault() } }}
       onClick={e => { if (clickedOutside(e, 'drawer')) closeToOpener() }}>
       <div className="drawer-panel">
-        <DrawerSquadron />
+        <DrawerSquadron closeMenu={closeToOpener} />
         <h4>Menu</h4>
         {/* role="button" + tabIndex + Enter/Space, same reason as the topbar nav
             in Shell.tsx (design critique, 15 Aug 26 — a hrefless <a> is not in the
@@ -162,7 +162,7 @@ export function Drawer() {
             answered, either way, and at once where nothing is asked (the G1-3 brief's F1, F2) */}
         {/* (no row at all in the Power Apps build — Microsoft's player signs in and out there: powerapps/signin.ts) */}
         {import.meta.env.MODE === 'powerapps' ? null : <div className="drawer-row"><button className="abtn" id="drawerLogout"
-          onClick={() => { void logOut({ menu: () => { setDrawer(false); notify() } }) }}>Logout</button></div>}
+          onClick={() => { void logOut({ menu: closeToOpener }) }}>Logout</button></div>}
       </div>
     </div>
   )
@@ -189,7 +189,7 @@ export function Drawer() {
 let PRESS_CLOSED_LIST = false
 const pressBegins = (): void => { PRESS_CLOSED_LIST = false }
 const pressClosedList = (): boolean => { const was = PRESS_CLOSED_LIST; PRESS_CLOSED_LIST = false; return was }
-function DrawerSquadron() {
+function DrawerSquadron({ closeMenu }: { closeMenu: () => void }) {
   useVersion()
   const rows = menuSquadrons()
   const num = sqnNum('schedule')
@@ -222,7 +222,7 @@ function DrawerSquadron() {
      Discard the menu stays open (D2384), the keys back on the list's button. A newer card (a second row pressed by the keys)
      keeps the list for itself. A pick refused for "Not saved" closes the menu first, as before */
   const pick = (u: string) => {
-    if (pickRefused(u)) { setOpen(null); setDrawer(false); notify(); void pickSquadron(u, { from: 'drawer' }); return }
+    if (pickRefused(u)) { setOpen(null); closeMenu(); void pickSquadron(u, { from: 'drawer' }); return }
     const willAsk = pickWillAsk(u)
     const r = pickSquadron(u, { from: 'drawer' })
     const s = discardStanding()
@@ -230,14 +230,14 @@ function DrawerSquadron() {
       void s.done.then(go => {
         if (discardStanding()) return
         setOpen(null)
-        if (!go || pickWillAsk(u)) { setDrawer(false); notify() }
+        if (!go || pickWillAsk(u)) closeMenu()
         else btn.current?.focus()
       })
       return
     }
     setOpen(null)
     const closesMenu = willAsk
-    if (closesMenu) { setDrawer(false); notify() }
+    if (closesMenu) closeMenu()
     if (!closesMenu) btn.current?.focus()
     /* …AND A PICK REFUSED LATE CLOSES IT TOO (KR's FULL check, 6 Dec 26 — the fresh Opus's F1): `closesMenu` is read before
        the door, but since his D2825 a pick can be refused after it — the save its own closing started (a box left as the

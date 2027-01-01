@@ -245,3 +245,51 @@ Astra's final form (`report-design81b.md`) stands whole but for its step 5, whic
 **F. Left as in the live app:** another pointer's lift ending a carry in A's files (the checker's FIND 3), unless it can act behind the question.
 
 Everything else of the final form is built as written: `ui/holds.ts`, `presses.ts`, `discard.ts`, `sheetfocus.ts` (the let-go's click refused by its press, no blanket eater), `Drawer.tsx`, `ShowAllPanel.jsx` with `trackerdiscard.ts`, `tracker/role.js`, the tests first.
+
+## The checker on the final form and the cut (2 Jan 27), unaltered; its three amendments are built
+
+**ACCEPT WITH** three small amendments. I read the final form, the cut and the code, and ran nothing.
+
+**AMENDMENTS**
+1. **Bring `PeoplePick.tsx` back into the build.** It is the only file in E that picks. At the down, register its own ending: stop the edge scroll, drop the drag, keep the faces already picked. Refuse that press's click, as for the other carries. By events:
+   - **Waiting or sweeping:** mouse down on a face, switch, let go there, come back. The free mouse then picks (or un-picks) every face it passes, because `onMove` never asks whether a button is down.
+   - **Held at the list's edge:** switch while the window stays in sight. The scroll goes on by itself and picks each face that slides under the still pointer.
+   - **Behind the question:** come back by keyboard alone, then a key raises "Discard what you typed?". The sweep is still alive, and the card's shield lets moves through.
+
+   The picks are only the form's draft, but his next Save writes them.
+2. **`refuse(p, spare)` must spare everything but the `click`.** Without `spare`, `presses.ts up` also stops the lift and sends a made-up `pointercancel`, which the final form forbids.
+3. **Correct E's "what a person could still see".** Add three things:
+   - The Tracker's chart pan and its mouse drag-scroll can also go on following.
+   - Where a board edge was following, the click that ends it is swallowed once (`board.ts swallowNextClick`), even on "Keep editing".
+   - The side panel's new width is remembered.
+
+**(1) MY SEVEN:** all are in the final form.
+
+**(2) THE CUT**
+- **List A is true.** All six join at the down, with no waiting stage, and no put-back saves. In `core.js` that covers the ball, group, selection box and four handles, not the pan. `rowdrag.ts` does save a text box he was typing in, but at the down itself, not by the put-back.
+- **List C**, with B, is complete but for `PeoplePick.tsx`. `select.ts` also covers the drag inside Move, the OIL rows and the Required rows.
+
+**(3) LISTS E AND F**
+- **`board.ts`, `tracker/App.jsx`, `floatwin.ts`, `FloatWindow.tsx`, `Sheet.tsx`:** view only. The side panel's width goes to this browser alone, never to a record.
+- **`DateCal.tsx`:** ends itself at the first move with no button. It then chooses the month or year shown. I did not follow that call further.
+- **`SidePanel.jsx` timer:** shows a details bubble, nothing else.
+- **`wireMove`:** hovering only previews. Landing needs a click, and the shield refuses one outside the card.
+- **`pan.ts`, `sideswipe.ts`, `pinchzoom.ts`:** taken from the design's account, not read through again.
+- **F can stay out.** While the carry is held no card can rise, and once it is interrupted there is nothing left to drop. A second finger's lift can still save a carry, as live today.
+
+**(4) THE REFUSED CLICK against `eatLetGo`**
+- **Mouse:** yes.
+- **Finger:** better. Today's eater goes as the lift ends, before a phone's later click.
+- **Let-go never heard:** better. Enter's click belongs to no press, so it is never refused, and a new press's click finds the new press.
+- **One gap, to write down as accepted:** the record keeps 16 presses. Hold, sixteen other taps, Escape, let go on the same thing: that click is no longer known, so it acts. On a calendar note it opens the note, and nothing is saved by that alone.
+
+**(5) ORDINARY DRAGGING AND ESCAPE**
+I found nothing that breaks, provided two things the final form already says are kept:
+- On a real lift, `holds.ts` must let the ordinary drop run and not treat the lost button as an interruption.
+- A carry that joins Escape later, by a timer or a distance, must name the press noted at its down, never the newest.
+
+After Escape puts a thing back, a second Escape does nothing until he lets go. That is D4980.
+
+**NOT CHECKED:** any browser behaviour.
+
+FIND 1 | TODAY | 142's admin ; Inputs, a new input for several people ; drag across the faces to the foot of the list, hold there, switch program with the window still in sight: faces go on being picked (read in the code, not run) | D4981: ruled, not built

@@ -4436,9 +4436,12 @@ let firstFinger = null, fingerStop = null;
 const liveGestures = new Map();
 let pressSnap = null, inHand = null;
 function gestureBegan(stop, el = null) {
-  if (!liveGestures.size) { inHand?.(); inHand = escHeld(() => { if (cancelGestures()) { renderBoard(); notify(); } }); }
+  if (!liveGestures.size) { inHand?.(); inHand = escHeld(pressTaken); }
   liveGestures.set(stop, el);
 }
+/* A PRESS TAKEN AWAY (Escape, another window, a call or another app on a phone: his D1581, D4981) never happened: a ball or a group held
+   half-way was saved where it was by the browser's cancel, which ended it as a let-go */
+function pressTaken() { if (cancelGestures()) { renderBoard(); notify(); } }
 const handEmpty = () => { if (!liveGestures.size && inHand) { const off = inHand; inHand = null; off(); } };
 function gestureEnded(stop) { liveGestures.delete(stop); handEmpty(); }
 function notePress() {
@@ -5057,10 +5060,10 @@ function startGroupDrag(ev) {
   const els = new Map(); document.querySelectorAll('#flowSvg .ball').forEach(b => els.set(b.dataset.id, b));
   groupDrag = { els, px: p.x, py: p.y, start, moved: false, snap: { syl: JSON.stringify(SYL), lay: JSON.stringify(layout) }, pushed: false }; try { g.setPointerCapture(ev.pointerId); } catch (e) {}
   groupDrag.fe = followEdge(ev, moveGroup);
-  g.addEventListener('pointermove', onGroupDrag); g.addEventListener('pointerup', endGroupDrag); g.addEventListener('pointercancel', endGroupDrag);
+  g.addEventListener('pointermove', onGroupDrag); g.addEventListener('pointerup', endGroupDrag); g.addEventListener('pointercancel', pressTaken);
   /* (its own press by name, so a stop run late — by a redraw, after another press began — ends this one only) */
   const gd = groupDrag;
-  gd.stop = () => { gestureEnded(gd.stop); gd.fe.stop(); g.removeEventListener('pointermove', onGroupDrag); g.removeEventListener('pointerup', endGroupDrag); g.removeEventListener('pointercancel', endGroupDrag); if (groupDrag === gd) { groupDrag = null; perfOff(); } };
+  gd.stop = () => { gestureEnded(gd.stop); gd.fe.stop(); g.removeEventListener('pointermove', onGroupDrag); g.removeEventListener('pointerup', endGroupDrag); g.removeEventListener('pointercancel', pressTaken); if (groupDrag === gd) { groupDrag = null; perfOff(); } };
   gestureBegan(gd.stop, g);
   if (ev.pointerType !== 'mouse') fingerStop = groupDrag.stop;
 }
@@ -5079,7 +5082,7 @@ function moveGroup(ev) {
 }
 function endGroupDrag(ev) {
   if (!groupDrag) return; const g = ev.currentTarget; gestureEnded(groupDrag.stop); if (fingerStop === groupDrag.stop) fingerStop = null; groupDrag.fe.stop();
-  g.removeEventListener('pointermove', onGroupDrag); g.removeEventListener('pointerup', endGroupDrag); g.removeEventListener('pointercancel', endGroupDrag);
+  g.removeEventListener('pointermove', onGroupDrag); g.removeEventListener('pointerup', endGroupDrag); g.removeEventListener('pointercancel', pressTaken);
   const moved = groupDrag.moved; groupDrag = null; flushDragPaint(); perfOff(); if (moved) { saveLayout(); renderBoard(); }
 }
 function startDrag(ev) {
@@ -5087,10 +5090,10 @@ function startDrag(ev) {
   ev.preventDefault(); const g = ev.currentTarget, id = g.dataset.id, p = svgPt(ev), cur = nodePos(id);
   drag = { id, g, dx: p.x - cur.x, dy: p.y - cur.y, moved: false, snap: { syl: JSON.stringify(SYL), lay: JSON.stringify(layout) }, pushed: false }; perfOn(); try { g.setPointerCapture(ev.pointerId); } catch (e) {}
   drag.fe = followEdge(ev, moveBall);
-  g.addEventListener('pointermove', onDrag); g.addEventListener('pointerup', endDrag); g.addEventListener('pointercancel', endDrag);
+  g.addEventListener('pointermove', onDrag); g.addEventListener('pointerup', endDrag); g.addEventListener('pointercancel', pressTaken);
   /* only a finger's gesture is the pinch's to stop — a mouse drag carries on (Fable F4) */
   const d = drag;
-  d.stop = () => { gestureEnded(d.stop); d.fe.stop(); g.removeEventListener('pointermove', onDrag); g.removeEventListener('pointerup', endDrag); g.removeEventListener('pointercancel', endDrag); if (drag === d) { drag = null; alignGuides = []; perfOff(); } };
+  d.stop = () => { gestureEnded(d.stop); d.fe.stop(); g.removeEventListener('pointermove', onDrag); g.removeEventListener('pointerup', endDrag); g.removeEventListener('pointercancel', pressTaken); if (drag === d) { drag = null; alignGuides = []; perfOff(); } };
   gestureBegan(d.stop, g);
   if (ev.pointerType !== 'mouse') fingerStop = drag.stop;
 }
@@ -5116,7 +5119,7 @@ function drawGuides() {
 }
 function endDrag(ev) {
   if (!drag) return; const g = drag.g; gestureEnded(drag.stop); if (fingerStop === drag.stop) fingerStop = null; drag.fe.stop();
-  g.removeEventListener('pointermove', onDrag); g.removeEventListener('pointerup', endDrag); g.removeEventListener('pointercancel', endDrag);
+  g.removeEventListener('pointermove', onDrag); g.removeEventListener('pointerup', endDrag); g.removeEventListener('pointercancel', pressTaken);
   /* wired again for the lines the drag redrew — and only those (wireOnce, [TRK-WIREBOARD-REPEAT]) */
   const moved = drag.moved; drag = null; alignGuides = []; flushDragPaint(); const gl = document.getElementById('bandLayer'); if (gl) gl.innerHTML = ''; perfOff(); if (moved) { saveLayout(); wireBoard(); }
 }

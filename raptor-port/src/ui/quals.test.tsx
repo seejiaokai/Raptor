@@ -1187,6 +1187,18 @@ describe('Edit quals', () => {
     expect(qualCols()).toEqual(before)
   })
 
+  it('another window taking the keys while a heading is carried puts it back, and letting go moves nothing (his D4981)', async () => {
+    await on()
+    const before = qualCols()
+    await pointer('pointerdown', $(`#qtbl thead th[data-col="${before[before.length - 1]}"]`))
+    await pointer('pointermove', $(`#qtbl thead th[data-col="${before[0]}"]`))
+    expect($$('.qdragging').length, 'the premise: carried').toBeGreaterThan(0)
+    await act(async () => { window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus')) })
+    expect($$('.qdragging').length).toBe(0)
+    await pointer('pointerup', document)
+    expect(qualCols()).toEqual(before)
+  })
+
   it('a cancel — or a release over no heading — leaves the frame hidden', async () => {
     await on()
     layOut()

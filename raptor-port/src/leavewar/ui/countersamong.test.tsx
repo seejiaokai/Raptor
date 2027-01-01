@@ -187,6 +187,16 @@ describe('the drag lands a counter among the four', () => {
     expect(manningBlockOrder()).toEqual(['a', 'b', 'c', RP, RW, AP, AW])
     await new Promise(r => setTimeout(r, 0))   // the let-go is over: the next test's first click is its own
   })
+  it('another window taking the keys while it is carried puts it back, and letting go moves nothing (D4981)', async () => {
+    arrange()
+    press('a'); over(REQ_W); moveTo()
+    expect(screen.getByTestId(REQ_W).className).toMatch(/\bdragover\b/)
+    act(() => { window.dispatchEvent(new Event('blur')); window.dispatchEvent(new Event('focus')) })
+    expect(screen.getByTestId(REQ_W).className).not.toMatch(/\bdragover\b/)
+    lift()
+    expect(manningBlockOrder()).toEqual(['a', 'b', 'c', RP, RW, AP, AW])
+    await new Promise(r => setTimeout(r, 0))
+  })
   it('a fixed row cannot be picked up: it has nothing to press, and a drop on itself moves nothing', () => {
     arrange()
     expect(document.querySelector('[data-testid^="manning-drag-@"]')).toBeNull()

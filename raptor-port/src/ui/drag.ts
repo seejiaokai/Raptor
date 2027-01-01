@@ -29,6 +29,7 @@ import { edgeStep, EDGE, TOUCH_EDGE, shownTop } from './edgescroll'
 import { panDays } from './pan'
 import { scaleOf } from './pinchzoom'
 import { escHeld } from './sheetfocus'
+import { carried, holdOf } from './holds'
 
 const editMode = () => HOOKS.editMode()
 
@@ -692,7 +693,7 @@ const TD_SLOP = 8, TD_GIVEUP = 26, TD_HOLD = 180, TD_EDGE = 52, TD_SPEED = 16, T
 function tdClear() {
   if (!TD) return
   clearTimeout(TD.timer)
-  TD.letGo?.()
+  TD.letGo?.(); TD.done?.()
   if (TD.raf) cancelAnimationFrame(TD.raf)
   if (TD.ghost && TD.ghost.parentNode) TD.ghost.parentNode.removeChild(TD.ghost)
   if (TD.armed) { document.body.classList.remove('tdrag', 'mdrag'); dndOff(); DRAG = null }
@@ -890,7 +891,7 @@ function tdArm() {
   const d = dragFrom(TD.src); if (!d) { tdClear(); return }
   DRAG = d; TD.armed = true
   /* the newest thing there is while it is in the hand: Escape puts him back and letting go writes nothing (his D1581, walk W3's E-17) */
-  TD.letGo = escHeld(dropDragInHand)
+  TD.letGo = escHeld(dropDragInHand, TD.hold)
   DBG.arm()
   TD.scroller = tdScrollerFor(TD.src)
   TD.wide = !TD.mouse ? TD.src.closest('#schedBoard.sb-wide') : null
@@ -940,7 +941,9 @@ function onPointerDown(e: PointerEvent) {
      and the calendar run their own pointer machines) is left alone. */
   if (mouse && (e.button !== 0 || !dragFrom(src))) return
   tdClear()
-  TD = { src, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, armed: false, ghost: null, over: null, id: e.pointerId, mouse, ox: 0, oy: 0 }
+  TD = { src, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, armed: false, ghost: null, over: null, id: e.pointerId, mouse, ox: 0, oy: 0, hold: holdOf(e) }
+  /* given up where another window takes the keys or his let-go was missed, lifted or not yet (his D4981, ui/holds.ts) */
+  TD.done = carried(TD.hold, tdClear)
   DBG.pd(e.clientX, e.clientY, mouse ? 'mouse' : e.pointerType)
   if (!mouse) TD.timer = setTimeout(tdArm, TD_HOLD)
 }
@@ -1022,7 +1025,7 @@ function onPointerUp(e: PointerEvent) {
    secured browser could silently kill a drop mid-gesture) */
 /* (only the drag's own press: another finger taken away, by the browser or by the app that refused it, leaves what this one holds) */
 function onPointerCancel(e: PointerEvent) { if (TD && e.pointerId !== TD.id) return; DBG.can(); tdClear() }
-function onWindowBlur() { DBG.blur(); tdClear() }
+function onWindowBlur() { DBG.blur() }   // (ui/holds.ts puts the puck back)
 
 /* attach the whole block to the document, exactly as the reference does;
    returns the detach for React's effect cleanup */

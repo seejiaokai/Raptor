@@ -195,7 +195,7 @@ export function setTrackerDiscardAsk(fn) { discardAskFn = typeof fn === 'functio
 /** @param {string} win @param {Element | null} [at] @returns {Promise<boolean> | null} */
 export function trackerDiscardAsk(win, at) {
   if (!discardAskFn) return null
-  try { const p = discardAskFn(win, at || null); return p && typeof p.then === 'function' ? p : null } catch (_) { return null }
+  try { const p = discardAskFn(win, at || null); return p && typeof p.then === 'function' ? p : null } catch (_) { return Promise.resolve(false) }   // it could not be asked: the form stays, nothing typed is lost
 }
 /* ANY "DISCARD WHAT YOU TYPED?" CARD STANDING, WHICHEVER PRESS ASKED IT (the fix round's item 1, chat 325 — Astra's finding 1):
    a door's card (a squadron picked, the view switch, the bell, an Undo, Logout) as well as one the Tracker asked itself. The

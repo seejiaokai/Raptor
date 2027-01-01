@@ -28,7 +28,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { blocks, drawnAt, drawOrder, frameOf } from './layers'
 import { joined, sightIs } from './opened'
-import { forgetLastPress, pressNow, pressOf, type Press } from './presses'
+import { carried, holdNow, type Hold } from './holds'
+import { forgetLastPress, pressesNothing, pressNow, pressOf, type Press } from './presses'
 
 /* WHO HAS THE KEYS AS A THING OPENS, to be given them back as it closes. A control pressed with the caret in a schedule box leaves the box first, then
    acts (ui/textedit.ts boxToLeave), so by then nothing has them: it is the control pressed, named by that press for as long as it acts. Its redraw
@@ -461,15 +462,12 @@ if (typeof window !== 'undefined') window.addEventListener('pointerdown', e => {
   if (p) pressedOn.set(p, new Set(escs.filter(x => { const b = seen(x); return !!b && !!holding(x, b) && b.contains(e.target as Node) })))
 }, true)
 /** A THING CARRIED IN THE HAND (a bar, a note, a row, a puck): newer than anything on the page while it is held, so Escape puts it back, and
-    letting go afterwards presses nothing. */
-export const escHeld = (putBack: () => void): (() => void) => escCloses(() => document.body, () => { eatLetGo(); putBack() }, null, { inPlace: true })
-/* the click a browser sends as he lets go, where he pressed and let go on one thing: not a press. It comes at once after the let-go, or not
-   at all, and the next press is his own */
-function eatLetGo(): void {
-  const eat = (e: Event) => { e.stopPropagation(); e.preventDefault(); off() }
-  const off = () => { window.removeEventListener('click', eat, true); window.removeEventListener('pointerdown', off, true); window.removeEventListener('pointerup', soon, true) }
-  const soon = () => { setTimeout(off, 0) }
-  window.addEventListener('click', eat, true); window.addEventListener('pointerdown', off, true); window.addEventListener('pointerup', soon, true)
+    letting go afterwards presses nothing. AND A SWITCH TO ANOTHER WINDOW PUTS IT BACK (his D4981), as the loss of the button that carries it does
+    (ui/holds.ts). `by`: the hold that carries it, which whoever lifts it by a timer, or after a wait, keeps from its going down; else the one being heard */
+export const escHeld = (putBack: () => void, by: Hold | null = holdNow()): (() => void) => {
+  const off = escCloses(() => document.body, () => { if (by?.down) pressesNothing(by.down); putBack() }, null, { inPlace: true })
+  const done = carried(by, putBack, true)
+  return () => { off(); done() }
 }
 /** Is anything up that Escape would close? Asked by the Scheduler Board, the ground everything opens over (ui/boardescape.ts). */
 export const escUp = (): boolean => !!front()
