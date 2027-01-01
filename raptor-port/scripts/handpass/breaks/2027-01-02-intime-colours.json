@@ -1,0 +1,11 @@
+[
+{"n": 1, "name": "the amendment is held against itself", "file": "src/ui/html.ts", "find": "const before=n?snapAt(n-1):", "put": "const before=n?snapAt(n):", "tests": ["src/ui/marks-intimes.test.tsx", "src/ui/al-gaps.test.tsx"]},
+{"n": 2, "name": "the wave on screen stands for the amendment", "file": "src/ui/html.ts", "find": "wave=n?waveIn(snapAt(n)):w\n", "put": "wave=w\n", "tests": ["src/ui/marks-intimes.test.tsx", "src/ui/al-gaps.test.tsx"]},
+{"n": 3, "name": "a wave found by its place", "file": "src/ui/html.ts", "find": "return w.rid?ws.find(x=>x.rid===w.rid):ws[+gi]}", "put": "return ws[+gi]}", "tests": ["src/ui/marks-intimes.test.tsx", "src/ui/al-gaps.test.tsx"]},
+{"n": 4, "name": "a new order marks nothing", "file": "src/ui/html.ts", "find": "const list=(reordered||kept.length", "put": "const list=(kept.length", "tests": ["src/ui/marks-intimes.test.tsx", "src/ui/al-gaps.test.tsx"]},
+{"n": 5, "name": "a line removed marks nothing", "file": "src/ui/html.ts", "find": "const list=(reordered||kept.length<(prev.intimes||[]).length)&&", "put": "const list=reordered&&", "tests": ["src/ui/marks-intimes.test.tsx", "src/ui/al-gaps.test.tsx"]},
+{"n": 6, "name": "the whole list marked beside a changed line", "file": "src/ui/html.ts", "find": "(prev.intimes||[]).length)&&kept.every(i=>i>=0)\n", "put": "(prev.intimes||[]).length)\n", "tests": ["src/ui/marks-intimes.test.tsx", "src/ui/al-gaps.test.tsx"]},
+{"n": 7, "name": "a line keeps its own place going back", "file": "src/ui/html.ts", "find": "if(!list&&kept[at]>=0)return kept[at]\n", "put": "if(!list&&kept[at]>=0)return at\n", "tests": ["src/ui/marks-intimes.test.tsx", "src/ui/al-gaps.test.tsx"]},
+{"n": 8, "name": "a wave the amendment before did not have", "file": "src/ui/html.ts", "find": "if(!prev){rest.forEach((at,i)=>{if(at>=0)out[i]=attr});break}", "put": "if(!prev)break", "tests": ["src/ui/marks-intimes.test.tsx", "src/ui/al-gaps.test.tsx"]},
+{"n": 9, "name": "an older colour reads as the newest", "file": "src/ui/html.ts", "find": "n=k;attr=alcAttr(di,k)\n", "put": "n=k\n", "tests": ["src/ui/marks-intimes.test.tsx", "src/ui/al-gaps.test.tsx"]}
+]
