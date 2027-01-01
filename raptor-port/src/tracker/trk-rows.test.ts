@@ -20,11 +20,13 @@ import { bootStorage } from '../storage/boot'
 import { FOLD_FORMAT, targetFormat } from '../storage/fold'
 import { SCHEMA_VERSION } from '../storage/reset'
 import { readSchema } from '../storage/schema'
+import { addEvent } from '../test-support/trk-put-events'
 import '../boot'   /* the app's own boot module: every converter the fold needs is registered by what it imports */
 
 const tick = () => new Promise(r => setTimeout(r, 0))
 const until = async (f: () => any) => { for (let i = 0; i < 800; i++) { if (f()) return; await tick() } throw new Error('timed out waiting for the Tracker') }
 
+const peopleOf = new Map<any, any>()   /* each browser's own copy of the roster */
 /* ONE CLIENT: a fresh copy of the Tracker (its own memory, its own command layer), on the shared store — a browser */
 async function client(wb: Whiteboard, who?: string): Promise<any> {
   vi.resetModules()
@@ -33,22 +35,25 @@ async function client(wb: Whiteboard, who?: string): Promise<any> {
   const people: any = await import('./people.js')
   st.setStorageImpl(trackerTarget(wb))
   if (who) people.setWhoamiId(() => who)
+  peopleOf.set(core, people)
   await core.init()
   await core.whenLoaded()
   return core
 }
 async function addStudent(core: any, name: string) {
-  const p = core.addStudent(); await until(() => core.dlg); core.dlgClose(name); await p; await core.whenLoaded()
+  const id = 'zz' + name.toLowerCase(), ppl = peopleOf.get(core); ppl.setPeople([...ppl.getPeople(), { id, cs: name, seat: 'FCP', q: 'OCU', sxo: false }])   /* picked from the roster, never typed (D4900) */
+  const p = core.addStudent(); await until(() => core.dlg); core.dlgClose({ pick: id }); await p; await core.whenLoaded()
 }
 async function addCourse(core: any, name: string) {
   const p = core.addCourse(); await until(() => core.dlg); core.dlgClose(name); await p; await core.whenLoaded()
 }
-/* a structural chart edit — one ball added through the chart's own list editor — then ✓ Save changes */
+/* a structural chart edit — one ball added by + Sim in Edit chart layout — then ✓ Save changes */
 async function addBall(core: any, id: string) {
-  const arr = structuredClone(core.SYL)
-  arr.push({ id, type: 'sim', seq: 999, prereqs: [], phase: arr.length ? arr[0].phase : 'P' })
-  expect(await core.saveSylText(JSON.stringify(arr))).toBeNull()
-  await core.persistSyl()
+  core.toggleArrange()
+  expect(await addEvent(core, id)).toEqual(['Name for the new sim event:'])
+  core.toggleArrange()
+  expect(core.sylDirty, 'an edit for ✓ Save changes').toBe(true)
+  expect(await core.persistSyl()).toBe(true)
   await core.whenLoaded()
 }
 const names = (core: any) => core.roster.map((r: any) => r.name)
@@ -117,7 +122,7 @@ describe('order is kept across a reload', () => {
     const wb = new Whiteboard()
     const a = await client(wb)
     await addStudent(a, 'ALPHA'); await addStudent(a, 'BRAVO')
-    await a.saveCrewOrder(['BRAVO', 'STUDENT A', 'ALPHA', 'STUDENT B'])
+    await a.saveCrewOrder(['BRAVO', 'STUDENT A', 'ALPHA', 'STUDENT B'].map(n => a.roster.find((e: any) => e.name === n).id))   /* by each man's own number (D4900) */
     await addCourse(a, '27B'); await addCourse(a, '28C')
     await a.saveCourseOrder(['26ABSG', '28C', '27B'])
     const b = await client(wb)

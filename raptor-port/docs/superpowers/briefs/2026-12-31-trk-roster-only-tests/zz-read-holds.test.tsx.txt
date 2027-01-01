@@ -1,0 +1,199 @@
+// @vitest-environment jsdom
+/* Use the refusal reader’s app harness and setup. */
+import { afterEach, expect, it, vi } from 'vitest'
+import { act } from '@testing-library/react'
+import { withThird } from '../test-support/msq-world'
+import { app, bootTrkProbe, settle, goTracker, trkDo, C } from '../test-support/msq-guard-testkit'
+import { again, keepClean, loose, spoiltFile } from '../test-support/trk-spoilt-kit'
+import { addEvent, answered } from '../test-support/trk-put-events'
+import { setTrkUnitProbe } from '../state/perms'
+import * as F from './app/fileFormat.js'
+withThird()
+spoiltFile()
+const real = globalThis.structuredClone
+let bad = false
+afterEach(() => { bad = false; vi.unstubAllGlobals(); bootTrkProbe() })
+const soon = () => new Promise(r => setImmediate(r))
+const cannot = () => { bad = true; vi.stubGlobal('structuredClone', (v: any, o: any) => { if (bad && Array.isArray(v) && v.some(e => e && e.id === 'ONLY-HERE')) throw new Error('a reason nobody thought of'); return real(v, o) }) }
+// eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- a file is its JSON text
+const copy = (v: any) => JSON.parse(JSON.stringify(v))
+const layKey = (s: string) => 'v3:master:lay:' + s
+const listOf = async (y: string) => JSON.parse((await C.storedRecordForTests(`v3:${C.course}:${y}:roster`)) || '[]')
+const said: string[] = []
+const run = async (go: () => any, ans: (m: string) => any = () => true) => { let over = false; const got: string[] = []; await act(async () => { const p = (async () => go())().catch((e: any) => { loose.push(String(e?.message || e)) }).then(() => { over = true }); for (let i = 0; i < 2500 && (!over || C.dlg); i++) { if (C.dlg) { const m = String(C.dlg.msg); got.push(m); C.dlgClose(ans(m)) } await soon() } await p; await C.whenLoaded(); for (let i = 0; i < 10; i++) await soon(); while (C.dlg) { got.push(String(C.dlg.msg)); C.dlgClose(true); await soon() } }); await settle(); said.push(...got); return got }
+const addNth = (n: number) => run(() => C.addStudent(), m => { if (!/crew member/i.test(m)) return true; const on = new Set(C.roster.map((r: any) => C.pidOf(r.id))); const l = (C.dlg.listFn ? C.dlg.listFn() : C.dlg.list).filter((p: any) => !on.has(p.key)); return { pick: l[n].key } })
+const chart = async (name: string) => { await act(async () => { await answered(C, () => C.dupSyl(), () => name) }); await settle(); expect(C.curSylName()).toBe(name); return C.curSylId() as string }
+const bring = async (f: any, ans: (m: string) => any = () => true) => { (window as any).__pickOpenForTests = async () => ({ name: 'b.json', text: JSON.stringify(f) }); try { return await run(() => C.importClick(), ans) } finally { delete (window as any).__pickOpenForTests } }
+const go = async (y: string) => { const g = await run(() => C.switchSyllabus(y)); expect(C.curSylId()).toBe(y); return g }
+
+/* OTHER: his chart with two students, one ball with no stored place. HELD: a chart that cannot be read, two students, one graded */
+async function world(noPlace: boolean) {
+  vi.spyOn(console, 'error').mockImplementation(() => {}); loose.length = 0; said.length = 0; await app('hunter'); await goTracker(); keepClean()
+  const other = await chart('OTHER ONE'); await addNth(0); await addNth(0); const n = C.SYL.length
+  const held = await chart('HELD'); await addNth(0); await addNth(0); expect(C.roster.length).toBe(2)
+  const id = C.SYL[0].id, who = C.active; await act(async () => { C.openPop(id, { clientX: 1, clientY: 1 }); await C.popGrade('dco') }); await settle()
+  const good = copy(F.buildFile({ savedAt: '2026-12-31T00:00:00Z', charts: await C.collectCharts([held]), students: await C.collectStudents() }))
+  await trkDo(() => C.toggleArrange()); await act(async () => { await addEvent(C, 'ONLY-HERE') }); await act(async () => { await C.saveChangesClick() }); await settle(); if (C.arrangeMode) await trkDo(() => C.toggleArrange())
+  if (noPlace) { const l = JSON.parse(await C.storedRecordForTests(layKey(other))), k = Object.keys(l).find(x => !x.startsWith('__'))!; delete l[k]; await act(async () => { await C.storeRecordForTests(layKey(other), JSON.stringify(l)) }); await settle() }
+  cannot(); await again(); if (C.curSylId() !== held) await go(held); expect(C.SYL, 'the premise: held').toEqual([]); expect(C.roster).toEqual([])
+  return { other, held, good, n, who, id }
+}
+it('the list needs its own check, even without a hold: Add, Remove and Reorder cannot save the rest of a truncated list', async () => {
+  const {other} = await world(false)
+  await go(other)
+  const orig = await listOf(other)
+  for (const press of [() => addNth(1), () => run(() => C.removeStudent(C.roster[0].id)), () => run(() => C.saveCrewOrder([C.roster[0].id]))]) {
+    expect(C.roster.length).toBe(2)
+    C.roster.pop()
+    const g = await press()
+    expect(g).toContain(C.NOT_SAVED)
+    expect(await listOf(other)).toEqual(orig)
+    expect(C.roster).toEqual(orig)
+  }
+  expect(loose).toEqual([])
+},60000)
+
+it('a genuine refusal of a repair leaves the stored list and layout alone, holds the page and retries on a sound reading',async()=>{
+  const {other,n}=await world(true)
+  const before=await listOf(other), layout=await C.storedRecordForTests(layKey(other))
+  setTrkUnitProbe(()=>'u149')
+  const g=await run(()=>C.switchSyllabus(other))
+  bootTrkProbe()
+  expect(g).toContain(C.NOT_SAVED)
+  expect(C.SYL).toEqual([])
+  expect(await addNth(0)).toContain(C.NOT_SAVED)
+  expect(await listOf(other)).toEqual(before)
+  expect(await C.storedRecordForTests(layKey(other))).toBe(layout)
+  await go(other)
+  expect(C.SYL.length).toBe(n)
+  expect(C.roster).toEqual(before)
+  expect(await C.storedRecordForTests(layKey(other))).not.toBe(layout)
+  expect(loose).toEqual([])
+},60000)
+
+it('a refused press empties a sheet in mid-read: the old read cannot unlock it',async()=>{
+  const {other}=await world(false)
+  const {storage}=await import('./storage.js'), get=storage.get
+  const before=await listOf(other)
+  let struck=false
+  try {
+    storage.get=async (k:string)=>{
+      const got=await get.call(storage,k)
+      if(!struck && k===layKey(other)) {
+        struck=true
+        C.setFont(12)
+        await soon()
+      }
+      return got
+    }
+    expect(await go(other)).toContain(C.NOT_SAVED)
+  } finally {storage.get=get}
+  expect(struck).toBe(true)
+  expect(C.roster).toEqual([])
+  expect(await addNth(0)).toContain(C.NOT_SAVED)
+  expect(await listOf(other)).toEqual(before)
+  await go(other)
+  expect(C.roster).toEqual(before)
+  expect(loose).toEqual([])
+},60000)
+
+it('an unused course keeps the incoming numbers. Emptying it does not make it unused again', async()=>{
+  const {good,held,who,id}=await world(false)
+  bad=false
+  await go(held)
+  const file=copy(good), course='cbrandnew'
+  delete file.charts
+  file.contains.charts=false
+  const s=file.students, block=s.byCourse[C.course]
+  s.courses=[{id:course,name:'NEVER USED'}]
+  s.byCourse={[course]:block}
+  block.bySyllabus={[held]:block.bySyllabus[held]}
+  const pid=block.bySyllabus[held].roster.find((r:any)=>r.id===who).pid
+  expect((await bring(file)).join('|')).toMatch(/students & marks restored/i)
+  await run(()=>C.switchCourse(course))
+  await go(held)
+  expect(C.pidOf(who)).toBe(pid)
+  expect(C.gradeOf(who,id)).toBe('dco')
+  for(const r of [...C.roster]) await run(()=>C.removeStudent(r.id))
+  expect(await listOf(held)).toEqual([])
+  expect((await bring(file)).join('|')).toMatch(/students & marks restored/i)
+  expect(C.course).toBe(course)
+  const stored=await listOf(held)
+  expect(stored).toHaveLength(2)
+  expect(stored.find((r:any)=>r.pid===pid).id).not.toBe(who)
+  await go(held)
+  const back=C.roster.find((r:any)=>r.pid===pid)
+  expect(back.id).toBe(stored.find((r:any)=>r.pid===pid).id)
+  expect(back.id).not.toBe(who)
+  expect(C.gradeOf(back.id,id)).toBe('dco')
+  expect(loose).toEqual([])
+},60000)
+
+it.each([4871, 4900, 4611])('history: %i interleave holds, readings, good and bad charts and blocked saves',async seed=>{
+  const {other,held,good,who,id}=await world(true)
+  const old=copy(good), mend=copy(good)
+  old.charts.syllabi[held]=JSON.parse(await C.storedRecordForTests('v3:master:syls'))[held]
+  const places=mend.charts.layouts[held]
+  delete places[Object.keys(places).find(k=>!k.startsWith('__'))!]
+  delete mend.students;mend.contains.students=false
+  const lists=[held,other]
+  const seen=new Map<string,Map<string,string>>()
+  const check=async(where:string)=>{
+    for(const y of lists) {
+      const rows=await listOf(y)
+      const ids=new Map<string,string>(rows.map((e:any)=>[e.id,e.pid]))
+      expect(ids.size,where).toBe(rows.length)
+      expect(new Set(ids.values()).size,where).toBe(rows.length)
+      expect(ids.size,where).toBeGreaterThanOrEqual(2)
+      for(const [id,pid] of seen.get(y)||[]) expect(ids.get(id),where+' '+id).toBe(pid)
+      seen.set(y,ids)
+      if(C.curSylId()===y && C.SYL.length) expect(C.roster,where).toEqual(rows)
+    }
+    expect(loose,where).toEqual([])
+  }
+  let state=seed, denied=0, blank=0, added=0
+  const next=()=>state=(Math.imul(state,1664525)+1013904223)>>>0
+  await check('opened')
+  for(let pass=0;pass<3;pass++) {
+    const bag=['fail','heal','bad file','replace','skip chart','refuse chart','refuse students','pick held','pick other','add','reorder','add']
+    while(bag.length) {
+      const op=bag.splice(next()%bag.length,1)[0]
+      const prev=C.roster.length
+      let msg:string[]=[]
+      try {
+        switch(op) {
+          case 'fail':bad=true;msg=await go(held);break
+          case 'heal':bad=false;msg=await go(held);break
+          case 'bad file':bad=true;msg=await bring(old);break
+          case 'replace':msg=await bring(mend);break
+          case 'skip chart':msg=await bring(good,m=>!/already exists/.test(m));break
+          case 'refuse chart': {
+            const different=copy(mend)
+            different.charts.layouts[held].__font=17+pass
+            const was=await C.storedRecordForTests(layKey(held))
+            msg=await bring(different,m=>{if(/already exists/.test(m))setTrkUnitProbe(()=>'u149');return true})
+            expect(await C.storedRecordForTests(layKey(held))).toBe(was)
+            break
+          }
+          case 'refuse students': {
+            const different=copy(good)
+            different.students.byCourse[C.course].bySyllabus[held].marks[who][id].g='marg'
+            msg=await bring(different,m=>{if(/also contains/.test(m))setTrkUnitProbe(()=>'u149');return true})
+            const key='v3:'+C.course+':'+held+':m:'+who
+            expect(JSON.parse(await C.storedRecordForTests(key))[id].g).toBe('dco')
+            break
+          }
+          case 'pick held':msg=await go(held);break
+          case 'pick other':msg=await go(other);break
+          case 'add':msg=await addNth(0);if(C.roster.length>prev)added++;break
+          case 'reorder':msg=await run(()=>C.saveCrewOrder(C.roster.map((r:any)=>r.id).reverse()));break
+        }
+      }finally{bootTrkProbe()}
+      if(op.startsWith('refuse')) {expect(msg,op+JSON.stringify(msg)).toContain(C.NOT_SAVED);denied++}
+      if(!C.SYL.length)blank++
+      await check(seed+' '+pass+' '+op)
+    }
+  }
+  console.log('history:',seed,{denied,blank,added})
+  expect(denied).toBe(6);expect(blank).toBeGreaterThan(0)
+},150000)

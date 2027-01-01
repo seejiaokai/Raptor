@@ -1,0 +1,57 @@
+/* The host's ten cases of the fourth read (chat 683, 31 Dec 26), parked: put after the text of src/tracker/trk-students-file.test.tsx in a
+   file src/tracker/zz-r5.test.tsx they run with -t "R5". On c95ccb09b4 eight fail. Written BEFORE his D4900: several type or rename a student in
+   the Tracker, which goes. What each guards still stands and is turned to what a person can then do: a callsign changed on Quals, a chart
+   deleted, a backup from before a change. */
+
+/* WHO A STUDENT IS, AND WHAT HE IS CALLED, whatever chart he was linked on, renamed on or taken off since (the fourth read, 31 Dec 26) */
+const person = async (c: string, id: string) => { const o = new Set<string>(); for (const e of C.SYLS) for (const r of JSON.parse((await C.storedRecordForTests(key(c, e.id, 'roster'))) || '[]')) if (r.id === id && r.pid) o.add(r.pid); return [...o] }
+const free = async () => { let p: any[] = []; await act(async () => { await answered(C, () => C.addStudent(), m => { if (/crew member/.test(m)) { const on = new Set(C.roster.map((r: any) => r.name)); p = (C.dlg?.listFn ? C.dlg.listFn() : []).filter((q: any) => !on.has(String(q.label).toUpperCase())) } return null }) }); await settle(); return p }
+const off = async (id: string) => { await act(async () => { await answered(C, () => C.removeStudent(id)) }); await settle(); expect(C.roster.some((r: any) => r.id === id)).toBe(false) }
+const mark = async (c: string, y: string, id: string, ev: string, g: string) => { await act(async () => { await C.storeRecordForTests(key(c, y, 'm', id), JSON.stringify({ [ev]: { g, f: 0 } })) }); await settle() }
+const gradeIn = async (c: string, y: string, id: string, ev: string) => JSON.parse((await C.storedRecordForTests(key(c, y, 'm', id))) || '{}')[ev]?.g
+const callsigns = () => Object.fromEntries(C.roster.map((r: any) => [r.id, r.name]))
+/* typed on X and graded, picked on Y, given another callsign and taken off Y: Y alone knew who he was */
+const lone = async (alias: (p: any[]) => string, before?: (p: any[]) => Promise<void>) => {
+  const { c, id: ev } = await two(), [x, y] = C.orderedSylIds() as string[]; await go(x!); const p = await free(); await before?.(p); await add(() => String(p[0].label)); const id = C.active; await mark(c, x!, id, ev, 'dco')
+  await go(y!); await add(() => ({ pick: p[0].key })); expect(C.active, 'the premise: the same enrolment').toBe(id); return { c, x: x!, y: y!, p, id, ev, end: async () => { await rename(id, alias(p)); await off(id); await go(x!); expect(await gradeIn(c, x!, id, ev), 'the premise').toBe('dco') } }
+}
+it('R5 taken off the one chart that knew who he is, and a second man of the callsign he was given picked on the other: refused, his grade his own', async () => {
+  const o = await lone(p => String(p[1].label).toUpperCase()); await o.end(); await add(() => ({ pick: o.p[1].key })); expect(await person(o.c, o.id)).toEqual([o.p[0].key]); expect(await gradeIn(o.c, o.x, o.id, o.ev)).toBe('dco'); await taken()
+}, 90_000)
+it('R5 the same, and he himself picked there again: one enrolment, his grade on it', async () => {
+  const o = await lone(() => 'HIS OTHER NAME'); await o.end(); const n = C.roster.length; await add(() => ({ pick: o.p[0].key })); expect(C.roster.length).toBe(n); expect(C.active).toBe(o.id); expect(await person(o.c, o.id)).toEqual([o.p[0].key])
+}, 90_000)
+it('R5 the same, and a backup in which another man wears that name: his grade is not written over', async () => {
+  let f: any; const o = await lone(() => 'HIS OTHER NAME', async p => { await add(() => ({ pick: p[1].key })); const b = C.active; await rename(b, 'HIS OTHER NAME'); f = await students(); await off(b) }); await o.end()
+  await bringIn(f); await again(); expect(await gradeIn(o.c, o.x, o.id, o.ev)).toBe('dco'); expect([[], [o.p[0].key]]).toContainEqual(await person(o.c, o.id))
+}, 90_000)
+it('R5 typed on one chart, picked on another: who he is, is known on both', async () => {
+  const o = await lone(() => 'X'); for (const y of [o.x, o.y]) expect(JSON.parse((await C.storedRecordForTests(key(o.c, y, 'roster')))!).find((r: any) => r.id === o.id).pid).toBe(o.p[0].key)
+}, 90_000)
+it('R5 typed on one chart, picked on another, and that chart deleted: who he is stays known', async () => {
+  const { c } = await two(), x = C.curSylId(), p = await free(); await add(() => String(p[0].label)); const id = C.active
+  await act(async () => { await answered(C, () => C.addSyl(), m => (/name/i.test(m) ? 'TO GO' : true)) }); await settle(); expect(C.curSylId(), 'the premise: a chart of his own').not.toBe(x)
+  await add(() => ({ pick: p[0].key })); expect(C.active).toBe(id); await act(async () => { await answered(C, () => C.delSyl()) }); await settle(); await go(x); expect(await person(c, id)).toEqual([p[0].key])
+}, 90_000)
+it.each([
+  ['three names moved along one', ['RED', 'GREEN', 'BLUE'], 2, [[1, 'BLUE'], [0, 'GREEN']]],
+  ['two names moved along one, nobody taken off', ['RED', 'GREEN'], -1, [[1, 'BLUE'], [0, 'GREEN']]],
+] as [string, string[], number, [number, string][]][])('R5 %s since the backup: taken, each his name of then and his own grade', async (_n, then, gone, since) => {
+  const { c, y, id: ev } = await two(), p = await free(), ids: string[] = []; for (let i = 0; i < then.length; i++) { await add(() => ({ pick: p[i].key })); ids.push(C.active) }
+  for (let i = 0; i < ids.length; i++) await rename(ids[i]!, then[i]!); await mark(c, y, ids.at(-1)!, ev, 'dco'); await again(); const f = await students(), want = callsigns()
+  if (gone >= 0) await off(ids[gone]!); for (const [i, n] of since) await rename(ids[i]!, n)
+  expect((await bringIn(f)).join('\n')).toMatch(/students & marks restored/i); await again(); expect(callsigns()).toEqual(want); expect(await gradeIn(c, y, ids.at(-1)!, ev)).toBe('dco'); await taken()
+}, 90_000)
+it('R5 two men\'s names exchanged since the backup: taken, the names stay as they are here', async () => {
+  await two(); const p = await free(), ids: string[] = []; for (const i of [0, 1]) { await add(() => ({ pick: p[i].key })); ids.push(C.active) } await rename(ids[0]!, 'RED'); await rename(ids[1]!, 'GREEN'); const f = await students()
+  await rename(ids[0]!, 'T'); await rename(ids[1]!, 'RED'); await rename(ids[0]!, 'GREEN'); const now = callsigns(); await taken(); expect((await bringIn(f)).join('\n')).toMatch(/students & marks restored/i); await again(); expect(callsigns()).toEqual(now); await taken()
+}, 90_000)
+it('R5 two men\'s names exchanged, the first picked from the roster on another chart: his own enrolment, under his name here', async () => {
+  await two(); const [x, y] = C.orderedSylIds() as string[]; await go(x!); const p = await free(), ids: string[] = []; for (const i of [0, 1]) { await add(() => ({ pick: p[i].key })); ids.push(C.active) }
+  const [a, b] = [0, 1].map(i => String(p[i].label).toUpperCase()); await rename(ids[0]!, 'T'); await rename(ids[1]!, a!); await rename(ids[0]!, b!); await go(y!); await add(() => ({ pick: p[0].key })); expect(callsigns()[ids[0]!]).toBe(b); expect(C.active).toBe(ids[0])
+}, 90_000)
+it('R5 a renamed man and a new man of his old name on two charts, the first since given it back and added beside: both on the list, his grade there kept', async () => {
+  const { c, id: ev } = await two(), [x, y] = C.orderedSylIds() as string[]; await go(x!); await add(() => 'ALPHA'); const a = C.active; await rename(a, 'CURRENT'); await go(y!); await add(() => 'ALPHA'); const b = C.active, f = await students()
+  await off(b); await go(x!); await rename(a, 'ALPHA'); await go(y!); await add(() => 'ALPHA'); expect(C.active).toBe(a); await mark(c, y!, a, ev, 'dco'); await again()
+  expect((await bringIn(f)).join('\n')).toMatch(/students & marks restored/i); await go(y!); expect(callsigns()).toMatchObject({ [a]: 'CURRENT', [b]: 'ALPHA' }); expect(await gradeIn(c, y!, a, ev)).toBe('dco')
+}, 90_000)

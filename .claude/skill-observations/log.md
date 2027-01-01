@@ -3576,6 +3576,58 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Suggested improvement:** Before a handoff lists something as "not settled", or tells the next chat to ask it, search the backlog's headings and the rulings for the THING under two or three other names (what it does, why it was wanted), and write in the handoff what was searched. The next chat does the same search before asking, whatever the opening line says.
 **Principle:** An instruction to ask is not proof that the answer is missing. Look for the thing by its purpose, not only by the word used today.
 
+### Observation 1672: An unbuilt ruling already held the cure; three fixes were tried before anyone looked for it
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** chat 683, the Tracker's students file ([TRK-NO-TYPED-STUDENT], his D1931, now D4900)
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** finding the cause, before a redesign is ordered
+
+**Issue:** One person's record could be taken by another because a name stood in for an identity. A first fix and a redesign each closed one road and a reader found the next. The backlog held an approved, unbuilt decision that removed the states the fault comes from, named in the orders only as "a cure may not lean on it". The owner saw it within a minute of a short, plain explanation with one example.
+**Suggested improvement:** Before ordering a redesign, search the backlog and the rulings for an approved change that would make the faulty state impossible, and put building it first to the owner in five plain lines with one example.
+**Principle:** When fixes keep closing roads into a bad state, look for a decision that removes the state, and ask the person who owns the product early: the simplest cure is often a feature nobody needs.
+
+### Observation 1674: A check that runs out of time is compared with its own ordinary length first
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** the Tracker's break tests, chat 698 (numbered past every branch's log, 1673)
+**Skill:** systematic-debugging
+**Type:** open-source
+**Phase/Area:** finding the cause of a timeout
+
+**Issue:** Four break tests ended "out of time" twice. The notes carried the guess that a test waited for good once the code was broken, and asked for shorter waits. Run alone, the case failed cleanly in 4 seconds. The test file simply took longer than the runner allows, broken or not; its ordinary time stood in an earlier log.
+**Suggested improvement:** In the first phase, for any timeout, read the ordinary duration of the same command from a passing run and compare it with the limit before looking for a hang. If it is near or over, split the work.
+**Principle:** A timeout says only that the work was longer than the limit. Rule out ordinary length before searching for a hang.
+
+### Observation 1676: An accepted technical design had moved an approved sentence to another window
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** chat 703, the Tracker's build plan ([TRK-NO-TYPED-STUDENT]; numbered past every branch's log, 1675)
+**Skill:** writing-plans
+**Type:** open-source
+**Phase/Area:** From the accepted design to the plan
+
+**Issue:** A design passed two rounds of hard checking for lost data. Its trial put an approved line of words in the closing report where the drawing had it in the question, and dropped the capitals every drawing shows. The checkers' orders spoke of data, so neither was asked to look. Opening the drawings beside the trial, while writing the plan, showed both in minutes.
+**Suggested improvement:** Before a plan is written from a design that touches a screen, open each approved drawing beside the design and list every difference with a decision, as the plan's own table.
+**Principle:** A design checked for one danger is unchecked for the others. Hold it against each approved source before building from it.
+
+### Observation 1677: A chat that waits on a plan's reads fills itself with the build it cannot start
+
+**Status:** OPEN
+**Date:** 31 Dec 26
+**Session context:** Chat 704, hosting the two blind reads of a high-risk build plan
+**Skill:** executing-plans
+**Type:** open-source
+**Phase/Area:** before the first task
+
+**Issue:** While two readers worked, the host read the whole trial change and the code to be changed, to be ready to build. That, and the rules pages those files bring with them, took the chat from 27% to 67% full. The mending and records then took it past 80%, so the build went to a fresh chat, which must read it all again.
+**Suggested improvement:** While a plan is being read by others, open only what judging the finds needs. Read the code to be changed in the chat that will build, after the plan is cleared.
+**Principle:** Preparing for a step costs the same whether or not you take it. Load a step's material when the step is certain to be yours.
+
 ### Observation 1678: A test stand-in that remembers more than the browser hid the fault
 
 **Status:** OPEN
@@ -3640,3 +3692,16 @@ Met again 16 Dec 26, chat 452 (the retry under his D4220): the run's log shows N
 **Issue:** A walker met a lost tap in a test browser and tried to rule that browser out by giving each click its own tap's number. The browser gives every tap the number 0, so the stand-in handed 0 to every click, the loss stayed, and the report said the numbers were not the cause. They were: with a different number for each tap nothing was lost.
 **Suggested improvement:** Before a try rules a cause out, print what it really changed (here the numbers themselves) and see that they differ.
 **Principle:** A try that changed nothing proves nothing: look at the changed value before believing the result.
+
+### Observation 1690: a break test cut off by a time limit leaves the broken line in the code
+
+**Status:** OPEN
+**Date:** 1 Jan 2027
+**Session context:** chat 713, [TRK-NO-TYPED-STUDENT], proving tests by breaking one line at a time
+**Skill:** test-driven-development
+**Type:** open-source
+**Phase/Area:** seeing a test fail by breaking the code
+
+**Issue:** a throwaway script broke a line, ran the test and restored the line in a `finally`. It ran under a shell time limit and a `head`; the limit killed the script itself, so the `finally` never ran, and the broken line was committed and pushed with the next save. The size of the diff was printed and looked right; only the strengthened test, run elsewhere, showed it.
+**Suggested improvement:** break a copy, never the working code, or send breaks to the project's own runner. If the working code must be broken by hand, commit first, and after the run compare the file with that commit (`git diff --exit-code <file>`) before anything else; never put a time limit or a pipe that closes early round a script that restores.
+**Principle:** a clean-up step inside a process does not survive the process being killed; check the state from outside it.

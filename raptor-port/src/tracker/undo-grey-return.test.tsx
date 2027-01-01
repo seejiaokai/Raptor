@@ -2,6 +2,7 @@
 /* "PICK 142 TO UNDO YOUR LAST CHANGE THERE." IS TRUE ON THE TRACKER TOO (his D2593, D4248). A squadron's steps are given back only on the course and
    chart they were made on (tracker/app/core.js giveBackHist), so the pick back must open those: pressed in the whole app, on a course and a chart that
    are not the first ones, from the Tracker and with another page on screen meanwhile. */
+import { addFromRoster } from '../test-support/trk-pick-student'
 import { afterEach, expect, it, vi } from 'vitest'
 import { act } from '@testing-library/react'
 import { $, C, app, doing, goTracker, guardTeardown, press, settle, topPick } from '../test-support/msq-guard-testkit'
@@ -24,7 +25,7 @@ it.each([['the Tracker', 'tracker'], ['the Quals page', 'quals']] as const)('a b
   await answer(() => C.addCourse(), 'GREYCRS' + ++n)
   await act(async () => { await C.switchCourse(mine); await C.switchSyllabus(C.orderedSylIds().find((s: string) => s !== C.orderedSylIds()[0] && s !== C.curSylId())) })
   await quiet()
-  if (!C.active) await answer(() => C.addStudent(), 'GREY STU' + n)
+  if (!C.active) await addFromRoster(C, 'GREY STU' + n)
   const at = () => [C.course, C.curSylId(), C.active], place = at()
   expect([C.COURSES[0].id === place[0], C.orderedSylIds()[0] === place[1], !!place[2]], 'the premise: neither is the first, and a student is up').toEqual([false, false, true])
   const ev = C.SYL[1].id, was = C.gradeOf(place[2], ev)

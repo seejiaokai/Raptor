@@ -13,6 +13,7 @@ import { pickSquadron } from '../state/pick'
 import { globalUndo, undoState } from '../undo'
 import { wireTrackerPeople } from './peoplewire'
 import { trackerWaitsOn } from './undo-bridge.js'
+import { addFromRoster } from '../test-support/trk-pick-student'
 
 const C: any = core
 const S: any = st
@@ -22,7 +23,7 @@ const settle = async () => { for (let i = 0; i < 4; i++) { await C.whenUnitSettl
 let clock = 0
 const later = () => on(15, 10, ++clock)
 const pick = async (u: string) => { later(); await act(async () => { await pickSquadron(u); await settle() }); expect(S.storageUnit(), 'the Tracker follows the pick').toBe(u) }
-const student = async () => { const p = C.addStudent(); for (let i = 0; i < 400 && !C.dlg; i++) await tick(); C.dlgClose('GREY STU'); await p; await C.whenLoaded() }
+const student = async () => { await addFromRoster(C, 'GREY STU') }
 const gone = async (id: string) => { const p = C.removeStudent(id); for (let i = 0; i < 400 && !C.dlg; i++) await tick(); if (C.dlg) C.dlgClose(true); await p; await C.whenLoaded() }
 /* a mark for the student picked: never adds one by itself, so what is on 151 is what the test put there */
 const mark = async (n: number) => {

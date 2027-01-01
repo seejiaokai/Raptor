@@ -1,0 +1,11 @@
+
+/* a look, not part of the app (chat 668): an event added by the ordinary buttons, graded before the chart is saved, deleted, added again */
+import { writeFileSync } from 'node:fs'
+it('added by the button, graded, deleted, added again', async () => {
+  const { stored } = await make(65); const lines: string[] = [], say = (...a: any[]) => { lines.push(a.map(x => typeof x === 'string' ? x : JSON.stringify(x)).join(' | ')); writeFileSync('D:/raptor-work/668/events/draft-mark.txt', lines.join('\n') + '\n') }
+  C.toggleArrange(); await yes(() => C.addModule('sim'), 'SIM-9'); say('added', C.SYL.map((e: any) => e.id), 'saved chart', C.sylDirty); C.toggleArrange(); await settle()
+  await mark('SIM-9'); say('graded', await stored(), 'still unsaved', C.sylDirty)
+  C.toggleArrange(); C.openEdit('SIM-9'); const p = C.deleteFromEditModal(); await tick(); await tick(); say('delete asks', C.dlg ? String(C.dlg.msg) : 'nothing'); if (C.dlg) C.dlgClose(true); await p; await settle(); say('deleted', C.SYL.length, await stored())
+  await yes(() => C.addModule('flight'), 'SIM-9'); say('added again as a flight', await stored(), 'done?', C.isDone(C.active, 'SIM-9'))
+  C.openEdit('SIM-9'); const q = C.deleteFromEditModal(); await tick(); await tick(); if (C.dlg) C.dlgClose(true); await q; await settle(); await C.saveChangesClick(); await settle(); say('deleted, chart saved: marks left', await stored(), 'unsaved', C.sylDirty)
+}, 60_000)

@@ -15,13 +15,13 @@ import { storage, flushNow, loadLatest, saveHealth, onSaveHealth, storageKept, m
 import * as FMT from './fileFormat.js';
 import * as FS from './fileStore.js';
 import { normalizeImport as normalizeFile, STUDENT_GUARD_MSG, STUDENT_CHART_MSG, sameDef, remapStudentsSyl } from './fileTransfer.js';
-import { findEvents } from './eventOrder.js';
+import { findEvents, groupByCategory } from './eventOrder.js';
 import { onTrackerSessionEnd, onBeforeTrackerLogout, onBeforeTrackerSwitch, trackerIsAdmin, onTrackerWindows, onTrackerAsking, onTrackerCloseShown, onTrackerCloseOpen, onTrackerStay, onTrackerEndArrange, onTrackerFormCount, onTrackerFormWindow, trackerDiscardAsk, trackerCardStanding } from '../role.js';
 /* Raptor's one edge feel (D899) */
 import { edgePan } from '../../ui/edgescroll';
 /* the app's one Escape list: what of this page is hidden, and an event's details he opened */
 import { escCloses, escHeld, hidesPart } from '../../ui/sheetfocus';
-import { getPeople, onPeople, whoami, whoamiId, getGonePeople, onGonePeople, getMedInputs, onMedInputs } from '../people.js';
+import { getPeople, personFor, puckFor, onPeople, whoami, whoamiId, getGonePeople, onGonePeople, getMedInputs, onMedInputs } from '../people.js';
 import { setTrackerUndo, pingTrackerUndo } from '../undo-bridge.js';
 /* the Tracker one piece per thing ([DB-READINESS] group A, phase 5b — D462): the student lists, the course list and the
    chart records are STORED one row per thing, through the door below (sGet / sSet / memGet / delKey) */
@@ -43,7 +43,7 @@ import {
 } from '../../command';
 /* the Tracker's own Undo / Redo is a RESTORE — the internal door the global undo uses too ([DB-READINESS] group A,
    phase 4.1, P4.1-TRACKER-RESTORE): origin `restore`, never a new step of anyone's */
-import { commitAs as cmdCommitAs } from '../../command/commit';
+import { commitAs as cmdCommitAs, isInReducer as cmdInReducer } from '../../command/commit';
 
 export { SYLLABI, SYL_NAMES, DEFAULT_SYL_NAME, DEFAULT_SYL_ORDER, DEFAULT_LAYOUTS, EVENT_INFO };
 export { mintId };
@@ -53,7 +53,33 @@ let version = 0;
 const listeners = new Set();
 export function subscribe(cb) { listeners.add(cb); return () => listeners.delete(cb); }
 export function getVersion() { return version; }
-export function notify() { version++; listeners.forEach(f => { try { f(); } catch (e) {} }); }
+/* WHAT IS OPEN ON A STUDENT STANDS ONLY OVER THE SHEET IT WAS OPENED ON (a Fable's design, 1 Jan 27, after window by window
+   had been mended six times: docs/superpowers/plans/2027-01-01-trk-open-on-a-student-design.md). The same course and chart,
+   not read again from the store, and he still on its list: else it shuts, and his tick in Copy to… goes. A question about him
+   is answered "cancelled" only once he is off the list: over another chart he is on too, it is judged at its turn. Asked at the one redraw door, so whatever changes the sheet need not know what is open:
+   Copy to… left open as the chart changed wrote one man's lull periods, then read as none, over another's.
+   Idle until the opening is over, and inside a command: that can still be refused, and he is then back on the list. */
+let sheetReads = 0;          /* raised as readCourse begins */
+let sheetSeen = null, settling = false;
+function settleOpen() {
+  if (settling || !ready || cmdInReducer()) return;
+  settling = true;
+  try {
+    const sheet = JSON.stringify([course, curSylId(), sheetReads]), moved = sheetSeen !== null && sheetSeen !== sheet;
+    sheetSeen = sheet;
+    const off = s => !roster.some(r => r.id === s), shuts = s => moved || off(s);
+    if (failLog && shuts(failLog)) failLog = null;
+    if (downLog && shuts(downLog)) downLog = null;
+    if (lullPick && shuts(lullPick.student)) lullPick = null;
+    if (lullCopy && shuts(lullCopy.from)) lullCopy = null;
+    if (lullCopy && lullCopy.picked.some(off)) lullCopy = { ...lullCopy, picked: lullCopy.picked.filter(s => !off(s)) };
+    if (moved) connectSrc = null;                         /* a link begun on the chart that went (the other tools' half-made things: [TRK-EDIT-TOOLS-CROSS]) */
+    if (moved && ordMode === 'crew') ordMode = null;      /* the Syllabus and Course order windows hold no student */
+    if (pop && (moved || popWho !== active)) closePop();  /* it marks whoever is picked: another now, and it is not his */
+    dlgCancelOf(off);
+  } finally { settling = false; }
+}
+export function notify() { settleOpen(); version++; listeners.forEach(f => { try { f(); } catch (e) {} }); }
 /* the original called these to repaint the header/side panel; in React they
    are all just "something changed, re-render from state" */
 const renderSide = notify;
@@ -177,7 +203,6 @@ export const TRK_WINDOWS = Object.freeze([
   { id: 'bubble', open: () => detailBubbleShown(), counts: 'closes' },
   { id: 'infoId', open: () => infoId != null, counts: 'window' },
   { id: 'editId', open: () => editId != null, counts: 'window' },
-  { id: 'sylModalOpen', open: () => !!sylModalOpen, counts: 'window' },
   { id: 'ordMode', open: () => !!ordMode, counts: 'window' },
   { id: 'copyOpen', open: () => !!copyOpen, counts: 'window' },
   { id: 'flexWinOpen', open: () => !!flexWinOpen, counts: 'window' },
@@ -255,12 +280,13 @@ const FORM_CLOSE = { infoId: () => closeInfo(), editId: () => closeEdit(), copyO
 export function leaveForm(win, at = null) { closeAsking(win, at, FORM_CLOSE[win]); }
 /* THE ONE CLOSER of the windows that only show things — each by its own way of closing, as a press outside or ✕ closes it;
    `id` one of them, or none for all. A door calls it only once its change is going through (ui/guard.ts closeShown). */
-onTrackerCloseShown(id => {
+const closeShown = id => {
   if ((!id || id === 'bubble') && detailBubbleShown()) hideDetailBubble();
   if ((!id || id === 'pop') && pop) closePop();
   if ((!id || id === 'downLog') && downLog) closeDownLog();
   if ((!id || id === 'failLog') && failLog) closeFailLog();
-});
+};
+onTrackerCloseShown(closeShown);
 /* bumped at every session end: a job that asks more than one question (an import) stops
    between them once its session has ended, so the next person never gets the next one
    (Fable's final read F6) */
@@ -275,19 +301,26 @@ let sessionSerial = 0;
    prompt's own Cancel. Every other job that asks is a single question, or stops at a cancelled answer by itself (the KR-1a
    report lists them). Never the unsaved-edits question a door itself asks (`switchAsking`: D2825 keeps it, the `trkask`
    row). No door calls it yet — KR-2's closing step will, after its own question is settled. */
-onTrackerCloseOpen(id => {
+const closeOpen = id => {
   const want = k => !id || id === k;
   if (want('dlg') && !switchAsking && (dlg || _dlgQueue.length)) { sessionSerial++; dlgCancelAll(); }
   if (want('infoId') && infoId != null) closeInfo();
   if (want('editId') && editId != null) closeEdit();
-  if (want('sylModalOpen') && sylModalOpen) closeModal();
   if (want('ordMode') && ordMode) closeOrd();
   if (want('copyOpen') && copyOpen) closeCopy();
   if (want('flexWinOpen') && flexWinOpen) closeFlexWin();
   if (want('showAllOpen') && showAllOpen) closeShowAll();
   if (want('lullPick') && lullPick) closeLullPicker();
   if (want('lullCopy') && lullCopy) closeLullCopy();
-});
+};
+onTrackerCloseOpen(closeOpen);
+/* a window that could not be drawn (components/ChartNet.jsx) is shut by the same closers; the question of a squadron pick is
+   answered as its own Stay. Only while it is open: a part that failed when shut would be shut again without end. */
+export function shutWindow(id) {
+  const w = TRK_WINDOWS.find(x => x.id === id); if (!w || !w.open()) return;
+  if (id === 'dlg' && switchAsking) { dlgClose(_dlgCancelled(dlg)); return; }
+  (w.counts === 'closes' ? closeShown : closeOpen)(id);
+}
 /* THE QUESTION STANDING ANSWERED STAY (step KR-2 — the plan docs/superpowers/plans/2026-11-27-msq-s1-kr-no-blocks-plan.md
    §5 step 4): a door pressed while the unsaved-edits question is up (by the keys — its shade covers the bar) answers it as
    its own Stay does, the box closed with the cancelled answer, so the door that asked it does nothing; the new door then
@@ -316,7 +349,7 @@ function endSession() {
   dlgCancelAll();                     /* a half-answered question, and any waiting: cancelled */
   pop = null; popDoneDate = ''; popFailDate = ''; popMsg = null;
   failLog = null; downLog = null; lullPick = null; lullCopy = null;
-  infoId = null; editId = null; ordMode = null; sylModalOpen = false; showAllOpen = false; copyOpen = false; flexWinOpen = false;
+  infoId = null; editId = null; ordMode = null; showAllOpen = false; copyOpen = false; flexWinOpen = false;
   showDetails = false; hideDetailBubble(); toolsOpen = false;
   /* the keyboard's place on the chart is the person leaving's too (D980 — the fresh code read's finding 4) */
   kbdShown = false; popByKey = false; infoByKey = false; kbdCame = null; paintKbdRing();
@@ -469,7 +502,7 @@ function emptyForMove() {
   for (const k of Object.keys(mem)) { delete mem[k]; bumpMemGen(k); }
   TRK_SIG++;
   COURSES = []; course = null; active = null; DELCOURSES = [];
-  SYL = []; byid = {}; roster = []; marks = {}; dates = {}; plan = {}; lulls = {}; lastEdit = {}; pace = {};
+  SYL = []; indexEvents(); roster = []; marks = {}; dates = {}; plan = {}; lulls = {}; lastEdit = {}; pace = {};
   eventInfo = {}; customDefs = {}; SYLS = []; SYL_ORDER = DEFAULT_SYL_ID_ORDER.slice(); SYL_HIDDEN = []; SYL_TOMB = {};
   FLEX = { on: true, from: FLEX_DEFAULT_FROM.slice() };
   layout = {}; AUTO = {}; BORROW = null; edgeMeta = {}; merges = new Set(); unmerges = new Set();
@@ -477,7 +510,7 @@ function emptyForMove() {
   lastPush = null; undoStack = []; redoStack = []; sylDirty = false; rosterHeld = false;
   kbdId = null; copyPick = {}; popMsg = null; pickOwner = null; view = { x: 0, y: 0, k: 1 };
   refusedLatch = false; saveStat = { text: '', cls: '' };
-  bootError = null;
+  bootError = null; sheetHeld = false; detailsHeld = false; departuresDue = false;
 }
 /* 3. READ — the whole boot path, on the new door; the page is shown again by runFollow */
 async function readSquadron() {
@@ -538,11 +571,17 @@ const shippedOfSyl = sylId => id => shippedFor(sylId, id);
    bring back the old one-table details below on the next boot. A one-time flag, like the other upgrades'. */
 const kEventInfoMig = 'v3:eventinfomig';
 async function loadEventInfo() {
+  /* unread, they are not shown, and nothing may be saved: the next one typed would be saved over them all (the hold, lifted
+     only by a reading that worked) */
+  try { await readEventInfo(); detailsHeld = false; } catch (e) { console.error('Tracker: the event details could not be read', e); eventInfo = {}; detailsHeld = true; }
+}
+async function readEventInfo() {
   const r = await sGet(kEventInfo());
   if (r != null && r !== '') { eventInfo = sParse(r, {}, 'object'); if (!isDetailsTable(eventInfo)) eventInfo = {}; }
   else if (await sGet(kEventInfoMig)) eventInfo = {};
-  else { eventInfo = await convertFlatEventInfo(); if (Object.keys(eventInfo).length) await saveEventInfo(); }
-  if (!(await sGet(kEventInfoMig))) await sSet(kEventInfoMig, '1');
+  else { eventInfo = await convertFlatEventInfo(); if (!held() && Object.keys(eventInfo).length) await saveEventInfo(); }
+  /* the conversion is the opening's own work: read again under a hold, nothing is stored and the next opening converts */
+  if (!held() && !(await sGet(kEventInfoMig))) await sSet(kEventInfoMig, '1');
   for (const sid of Object.keys(eventInfo)) {
     eventInfo[sid] = scrubBlock(eventInfo[sid], shippedOfSyl(sid));
     if (!Object.keys(eventInfo[sid]).length) delete eventInfo[sid];
@@ -679,6 +718,17 @@ function memGet(k) {
   const j = TRKROWS.joinRows(L, familyFromMem(L.prefix));
   return j != null ? j : TRKROWS.emptyOf(L);
 }
+/* A RECORD READ WHOLE, OR NOT AT ALL ([TRK-NO-TYPED-STUDENT], 31 Dec 26). A reading that comes back short of what the Tracker
+   already holds is no answer: a man missing from it would be dropped at the next save, his marks taken for none. The two are
+   compared, and a difference throws, for the one job that asked. A row spoilt in the store is spoilt in both and stops nobody.
+   Before commands are on there is nothing held yet to compare with. */
+async function wholeText(k) {
+  const got = (await sGet(k)) || '', had = memGet(k) || '';
+  if (TRK_COMMANDS && got !== had) throw new Error(NOT_SAVED);
+  return got;
+}
+/* the student list of one chart, whole */
+async function wholeList(c, n) { return sParse(await wholeText(kRosterFor(c, n)), [], 'array').filter(isEntry); }
 /* THE DOOR TO THE RECORDS KEPT ONE ROW PER THING ([DB-READINESS] group A, phase 5b — owner D462, 30 Sep 26; plan §3
    phase 5b; app/rows.js holds the one conversion). A course and chart's student list, the course list and the deleted
    courses, and the chart records (definitions, names, order, hidden and deleted marks, the details typed on each ball)
@@ -853,6 +903,39 @@ function trkCollectionOf(k) {
 export const NOT_SAVED = 'This change could not be saved.';
 let TRK_REFUSED_N = 0;
 let refusedLatch = false, refusedBox = false, refusedQuiet = 0;
+/* WHAT COULD NOT BE READ MAKES THE TRACKER VIEW-ONLY, WHOLE, UNTIL IT READS AGAIN ([TRK-EVENTS-LIST-UNCHECKED], 31 Dec 26).
+   A reading that throws for a reason nobody thought of leaves an empty sheet (or his typed details unread), and anything saved
+   from that would be saved over the real records. So while a hold stands EVERY write is refused, whichever the record and
+   whatever pressed it, here at the one door they all go through: no list of records or buttons, for each such list had a hole.
+     - `sheetHeld`: from the start of each reading of a course and chart to its good end (loadCourseNow). One that fails leaves
+       it standing, so picking another chart or course is the way out, and Import goes through it (its ticket, below).
+     - `detailsHeld`: his typed details could not be read (loadEventInfo). Only a reading of them that works lifts it.
+   A pick needs no leave: a signed-in person's chart is his own place, no record of the Tracker (readCourse). The boot's own
+   writes come before commands are on. */
+let sheetHeld = false, detailsHeld = false;
+const held = () => TRK_COMMANDS && (detailsHeld || sheetHeld);
+/* IMPORT'S LEAVE IS A TICKET, HANDED TO ITS OWN SAVES ALONE ([TRK-NO-TYPED-STUDENT], the design's part D, 31 Dec 26). It is
+   what mends a held sheet, so its saves pass one. It was a switch, thrown for the whole import and put down while a question
+   of its was up; an answer given late, or an import that stopped early, threw it again, and the next press wrote over the
+   chart that could not be read. A ticket is made at the press (importClick), good for the session and the squadron it began
+   in, known to nothing but the saves it is passed to, and taken back in `finally`. His details unread still stop it. */
+let importTicket = null;
+const live = t => !!t && t === importTicket && t.serial === sessionSerial && t.door === storageUnit();
+/* a command as the door takes it: held, its body never runs, and the refusal puts back what its caller had changed in hand */
+const atDoor = (cmd, ticket) => ((ticket ? live(ticket) && !detailsHeld : !held()) ? cmd : { ...cmd, apply: txn => { txn.enlist(trkStore); throw new Error(NOT_SAVED); } });
+/* ONE SAVE OF AN IMPORT: one command, in its turn on the load queue, so none lands inside a reading. What it changes in hand it
+   changes inside `body`, so a refusal puts that back too. Refused (it was said), or the session or squadron gone, it throws
+   IMPORT_STOPPED, and the import saves nothing more. */
+const IMPORT_STOPPED = new Error(NOT_SAVED);
+async function importWrite(ticket, body, type) {
+  await onChain(() => {
+    if (ticket && !live(ticket)) throw IMPORT_STOPPED;
+    const done = trkGesture(body, type, ticket);
+    if (done && done.ok === false) throw IMPORT_STOPPED;
+  });
+}
+/* did the write just asked for go through? a command does not go on to open what it did not save */
+const refusedSince = n => TRK_REFUSED_N !== n;
 function trkRefused() {
   TRK_REFUSED_N++; refusedLatch = true;
   saveStat = { text: '● ' + NOT_SAVED, cls: 'err' };
@@ -863,8 +946,8 @@ function trkRefused() {
   }
   notify();
 }
-function trkCommit(cmd) {
-  const r = cmdCommit(cmd);
+function trkCommit(cmd, ticket) {
+  const r = cmdCommit(atDoor(cmd, ticket));
   if (r && r.ok === false) trkRefused(); else refusedLatch = false;
   return r;
 }
@@ -872,7 +955,7 @@ async function trkQuietly(fn) { refusedQuiet++; try { return await fn(); } final
 /* A COURSE CONVERSION'S OWN RECORDS — its flags, its in-progress name → id map, the old links record ([DB-READINESS]
    group A, the group-wide walk — Astra's finding A, W5 finding 1, 30 Sep 26). They stay raw writes (not records of any
    command: a conversion is bookkeeping, never an undo step), and at the first mount they are the named exempt writer.
-   But written AFTER it — an Import bringing a course this browser never converted runs the conversion — each went out as
+   But written AFTER it — an Import bringing a course this browser never converted ran the conversion until D4900 (31 Dec 26) — each went out as
    a bare group with no change-log batch, so another reader of the log would never learn the conversion is done. Now,
    outside every command, the raw write runs inside a command of its own (`trk.meta`): one saved group, one batch. */
 function isMetaKey(k) {
@@ -912,6 +995,16 @@ export const trkStore = {
     for (const kk of Object.keys(mem)) delete mem[kk];
     Object.assign(mem, snap.mem);
     for (const kk of Object.keys(mem)) bumpMemGen(kk);
+    /* THE ROLL BACK NEVER THROWS (31 Dec 26): thrown, the refusal went unsaid and the press stayed in hand. What it reads
+       again and cannot holds the sheet, as at the opening. */
+    try { trkStore.putBack(snap, sheetHeld || detailsHeld); } catch (e) { holdSheet(e); }
+    try { renderBoard(); renderSide(); } catch (e) { console.error('Tracker: the roll back could not be drawn', e); }
+    notify();
+  },
+  /* `viewOnly`: a hold stood before the press. Nothing in hand under one is work that could be saved, and the snapshot was
+     taken at the door, after the press had changed the chart in hand: so nothing of it is kept, and the sheet is read afresh.
+     A hold this very reading sets is the other case: unsaved work may be in hand, and it stays on screen. */
+  putBack: (snap, viewOnly) => {
     undoStack = snap.undo.slice(); redoStack = snap.redo.slice(); active = snap.active; sylDirty = snap.sylDirty;
     // [CMDL-FINISH] CMDLF-005/006/Fable#9 — restore the course POINTER and the exact
     // in-editor flow DRAFT (SYL/byid). A rejected gesture must leave an unsaved flow
@@ -919,16 +1012,17 @@ export const trkStore = {
     // the persisted def and discarded the draft. Re-derive the REST of the course
     // layer (plan/roster/marks/dates/layout) from the restored mem with
     // rebuildSyl=false, so SYL/byid survive.
-    course = snap.course; COURSES = snap.courses.slice();
+    course = snap.course;
+    /* the list from the records, never the entries in hand: a rename changes its entry before it saves, and a refused one stayed */
+    COURSES = snap.courses.slice(); { const l = sParse(memGet(kCourses), null, 'array'); if (l && l.length === COURSES.length) COURSES = l; }
     /* the GLOBAL lets too — the catalogue, the event details, the deleted
        courses — or a rolled-back change stayed on screen (the two code reads,
        Astra #3) */
     trkReloadGlobalsFromMem();
     DELCOURSES = sParse(memGet(kDelCourses), [], 'array').filter(c => isCourseEntry(c) && !COURSES.some(x => isCourseEntry(x) && x.id === c.id));
-    SYL = snap.syl; byid = {}; SYL.forEach(e => byid[e.id] = e);
+    if (viewOnly) { undoStack = []; redoStack = []; lastPush = null; sylDirty = false; } else { SYL = snap.syl; indexEvents(); }
     TRK_SIG++;
-    trkReloadCurrentFromMem(false);
-    renderBoard(); renderSide(); notify();
+    trkReloadCurrentFromMem(viewOnly);
   },
   records: () => {
     const m = new Map();
@@ -988,6 +1082,11 @@ function trkRegisterCommands() {
    PRESERVE an unsaved flow draft when the current syllabus's def did not change
    (R4-003). */
 function trkReloadCurrentFromMem(rebuildSyl) {
+  /* a held sheet stays one; and a reading that throws here holds it, as at the opening */
+  if (sheetHeld) { customDefs = sParse(memGet(kSyls(course)), {}, 'object'); emptySheet(); return; }
+  try { readCourseFromMem(rebuildSyl); } catch (e) { holdSheet(e); }
+}
+function readCourseFromMem(rebuildSyl) {
   const c = course;
   customDefs = sParse(memGet(kSyls(c)), {}, 'object');
   plan = sParse(memGet(kPlan(c)), null, 'object') || { lulls: [], mode: 'pace', epw: 2, target: null, sylId: firstSylId() };
@@ -997,25 +1096,27 @@ function trkReloadCurrentFromMem(rebuildSyl) {
     let __src = sylSource(plan.sylId);
     if (!__src) { plan.sylId = firstSylId(); __src = sylSource(plan.sylId) || DEFAULT_SYLLABUS; }
     SYL = __src ? structuredClone(__src) : [];
-    byid = {}; SYL.forEach(e => byid[e.id] = e);
+    indexEvents();
   }
   roster = sParse(memGet(kRosterFor(c, plan.sylId)), [], 'array').filter(isEntry);
   const onRoster = id => !!id && roster.some(r => r.id === id);
   if (!onRoster(active)) active = roster[0] ? roster[0].id : null;
-  layout = sParse(memGet(kLayout()), {}, 'object'); loadLineDefaults(); loadEdgeMeta();
+  takeLayout(memGet(kLayout())); letLinksGo();
   trkLoadStudentsFromMem();
 }
+/* the pace a student with none of his own starts on: the course plan's, else 2 a week */
+const coursePace = () => FMT.readPace({ epw: plan.epw ?? 2, target: plan.target ?? null, target2: plan.target2 ?? null });
 function trkLoadStudentsFromMem() {
   marks = {}; dates = {}; lulls = {}; lastEdit = {}; pace = {};
   for (const { id: s } of roster) {
-    marks[s] = sParse(memGet(kMarks(course, s)), {}, 'object');
-    dates[s] = sParse(memGet(kDates(course, s)), null, 'object') || { lastSyll: null, lastCurr: null };
+    marks[s] = FMT.readMarks(sParse(memGet(kMarks(course, s)), {}, 'object'));
+    dates[s] = FMT.readDates(sParse(memGet(kDates(course, s)), null, 'object')) || { lastSyll: null, lastCurr: null };
     try { lastEdit[s] = JSON.parse(memGet(kLast(course, s)) || 'null') || null; } catch (_) { lastEdit[s] = null; }
     let pr = null; try { pr = JSON.parse(memGet(kPace(course, s)) || 'null'); } catch (_) {}
-    pace[s] = pr || { epw: plan.epw ?? 2, target: plan.target ?? null, target2: plan.target2 ?? null };
+    pace[s] = FMT.readPace(pr) || coursePace();
     const l = memGet(kLulls(course, s));
-    if (l == null || l === '') lulls[s] = (plan.lulls || []).map(x => ({ start: x.start, end: x.end }));
-    else { try { lulls[s] = JSON.parse(l); } catch (_) { lulls[s] = []; } }
+    if (l == null || l === '') lulls[s] = FMT.lullList(plan.lulls).map(x => ({ start: x.start, end: x.end }));
+    else { try { lulls[s] = FMT.lullList(JSON.parse(l)); } catch (_) { lulls[s] = []; } }
   }
 }
 /* [CMDL-FINISH] §3 (CMDLF-004) — re-derive the GLOBAL catalogue + event-info live
@@ -1036,9 +1137,11 @@ function trkReloadGlobalsFromMem() {
   SYL_HIDDEN = Array.isArray(hid) ? hid.filter(isSylId) : [];
   const tomb = sParse(memGet(kSylTomb()), {}, 'object');
   SYL_TOMB = (tomb && typeof tomb === 'object') ? tomb : {};
-  eventInfo = sParse(memGet(kEventInfo()), {}, 'object') || {};
-  if (!isDetailsTable(eventInfo)) eventInfo = {};
-  flexFromMem();   /* the flex settings (D1006) — a change from another person, or a refused one rolled back */
+  /* the nets their readings at the opening have (loadEventInfo, loadFlex) */
+  try { eventInfo = sParse(memGet(kEventInfo()), {}, 'object') || {}; if (!isDetailsTable(eventInfo)) eventInfo = {}; }
+  catch (e) { console.error('Tracker: the event details could not be read', e); eventInfo = {}; detailsHeld = true; }
+  /* the flex settings (D1006) — a change from another person, or a refused one rolled back */
+  flexFromMem();
 }
 /* [CMDL-FINISH] §3 (F8/GU-007, M1/R4-003/R4-004) — the batch, delete-aware,
    per-collection record write for the undo seam, driven by the key-grammar→scope
@@ -1054,6 +1157,7 @@ function trkReloadGlobalsFromMem() {
    Repaint releases at the transaction boundary via cmdDeferEffect (Q2). Called
    only from a reducer that already enlisted trkStore. */
 function trkWriteRecords(entries) {
+  if (held()) throw new Error(NOT_SAVED);
   const beforeSyl = curSylId();
   const beforeDef = JSON.stringify(customDefs && customDefs[beforeSyl]);
   for (const e of entries) { if (e.op === 'delete') delete mem[e.id]; else mem[e.id] = e.value; bumpMemGen(e.id); }
@@ -1075,14 +1179,14 @@ function trkWriteRecords(entries) {
     trkReloadCurrentFromMem(true);   // whole per-syllabus layer (SYL/byid rebuilt — the old draft is abandoned by design)
   } else {
     const c = course, syl = curSylId();
-    let rosterTouched = false, studentsTouched = false;
+    let rosterTouched = false, studentsTouched = false, laid = false;
     for (const e of entries) {
       const p = String(e.id).split(':');
       if (e.collection === 'trk.roster' && p[1] === c && p[2] === syl) rosterTouched = true;
       else if ((e.collection === 'trk.marks' || e.collection === 'trk.dates') && p[1] === c && p[2] === syl) studentsTouched = true;
       else if ((e.collection === 'trk.pace' || e.collection === 'trk.lulls') && p[1] === c) studentsTouched = true;
       else if (e.collection === 'trk.plan' && p[1] === c) { plan = sParse(memGet(e.id), null, 'object') || plan; plan.sylId = syl; }
-      else if (e.collection === 'trk.layout' && p[p.length - 1] === syl) { layout = sParse(memGet(e.id), {}, 'object'); loadLineDefaults(); loadEdgeMeta(); }
+      else if (e.collection === 'trk.layout' && p[p.length - 1] === syl) { takeLayout(memGet(e.id)); laid = true; }
     }
     if (rosterTouched) {
       roster = sParse(memGet(kRosterFor(c, syl)), [], 'array').filter(isEntry);
@@ -1096,8 +1200,9 @@ function trkWriteRecords(entries) {
     if (afterDef !== beforeDef) {
       const __src = sylSource(curSylId());
       SYL = __src ? structuredClone(__src) : [];
-      byid = {}; SYL.forEach(e => byid[e.id] = e);
+      indexEvents();
     }
+    if (laid) letLinksGo();   /* once the events are in hand too */
   }
   TRK_SIG++;
   cmdDeferEffect(() => {
@@ -1142,7 +1247,10 @@ function sSet(k, v) {
   const L = TRKROWS.logicalOf(k);
   return L ? doorSet(L, k, v) : sSetOne(k, v);
 }
+/* a record of no command (a conversion's flag, where he last marked): held as the rest are */
+const heldBare = k => held() && !cmdIsCommitting() && !TRK_GESTURE_PENDING && !trkCollectionOf(k);
 function sSetOne(k, v) {
+  if (heldBare(k)) { trkRefused(); return Promise.resolve(); }
   const saved = trkWrite(k, v);
   if (TRK_GESTURE_PENDING) { TRK_GESTURE_PENDING.set(k, v); return Promise.resolve(); }
   /* saved by its own command, or by the Undo / Redo restore it is part of ([DB-READINESS] group A, phase 4.1) — a
@@ -1170,16 +1278,16 @@ function flushGesture(pending) {
    passes a sync fn. Nested (or already committing) ⇒ just run, joining the open
    transaction. The storage flush is raised as a boundary effect (M4). */
 /* `type` names the command — a gesture's own, or (the row door above) the record a whole-record write was named for */
-function trkGesture(fn, type) {
-  if (TRK_GESTURE_PENDING || cmdIsCommitting() || !TRK_COMMANDS) { fn(); return; }
+function trkGesture(fn, type, ticket) {
+  if (TRK_GESTURE_PENDING || cmdIsCommitting() || !TRK_COMMANDS) { fn(); return undefined; }
   const pending = new Map();
   TRK_GESTURE_PENDING = pending;
   try {
-    trkCommit({
+    return trkCommit({
       type: type || 'trk.gesture',
       scope: { module: 'trk', courseId: course, sylId: curSylId() },
       apply: (txn) => { txn.enlist(trkStore); fn(); cmdDeferEffect(() => flushGesture(pending)); },
-    });
+    }, ticket);
   } finally { TRK_GESTURE_PENDING = null; }
 }
 
@@ -1258,11 +1366,15 @@ export function courseEntry(id) { return COURSES.find(c => isCourseEntry(c) && c
 export function courseIdOf(name) { const e = COURSES.find(c => isCourseEntry(c) && c.name === name); return e ? e.id : null; }
 export function curCourseName() { return courseName(course); }
 /* `roster` is [{ id, name, pid? }] since 10 Sep 26 (stable ids): the id is the
-   enrolment — minted once, never re-used — the name is a label the user can
-   change, and `pid` is the Raptor PEOPLE id the student was picked off the
-   squadron roster with (absent for a typed name). Every map below keys by that
+   enrolment — minted once, never re-used — and `pid` is the Raptor PEOPLE id
+   the student was picked off the squadron roster with (D4900: every student but
+   the demo's two); the name is the callsign of that day, shown only where
+   there is no such person. Every map below keys by that
    ID, never by the name, and `active` is an id. app/ids.js is the converter. */
-export let SYL = [], byid = {}, roster = [], marks = {}, dates = {}, plan = {};
+export let SYL = [], byid = Object.create(null), roster = [], marks = {}, dates = {}, plan = {};
+/* the chart's events by code, made again whenever the list changes: a table with no words of its own, so a name typed in a
+   box, or one a file's drawn line hangs on, finds an event of this chart or nothing */
+function indexEvents() { byid = Object.create(null); SYL.forEach(e => byid[e.id] = e); }
 export let lulls = {};   /* {studentId: [{start,end}]} for the current course */
 export let lastEdit = {};   /* {studentId: {syl, event}} for the current course */
 export let pace = {};   /* {studentId: {epw, target, target2}} for the current course */
@@ -1329,8 +1441,18 @@ export let arrangeMode = false, layout = {}, drag = null, AUTO = {}, BORROW = nu
 let arrangeFlips = 0;
 /* ---- per-edge routing metadata layered on top of the prereq graph ---- */
 let edgeMeta = {}, merges = new Set(), unmerges = new Set(), selEdge = null, mergeFirst = null, selBalls = new Set(), redoStack = [], alignGuides = [];
-function ekey(p, c) { return p + '▸' + c; }
-function mkey(a, b) { return [a, b].sort().join('|'); }
+/* TWO CODES IN ONE KEY ([TRK-EVENTS-LIST-UNCHECKED]). An arrow is filed under its two codes joined by ▸ and a crossing under
+   its two routes joined by |, and both are taken apart again (the links a drawn line makes, a delete). A code is free
+   text and may hold either mark, and then it came apart in the wrong place and the line linked the wrong events. So a
+   mark INSIDE a part is written as U+0001 and a letter: ekey and mkey join, ends and halves take apart, nothing else
+   does either. A part holding none of them is written as it always was, so every stored layout reads as before. */
+const SOH = '\u0001', VEILED = new RegExp(SOH + '([^])', 'g');
+const veil = (s, mark, as) => (s.includes(mark) || s.includes(SOH) ? s.split(SOH).join(SOH + SOH).split(mark).join(SOH + as) : s);
+const unveil = s => (s.includes(SOH) ? s.replace(VEILED, (_, c) => (c === 'a' ? '▸' : c === 'b' ? '|' : c)) : s);
+function ekey(p, c) { return veil(p, '▸', 'a') + '▸' + veil(c, '▸', 'a'); }
+function ends(k) { return k.split('▸').map(unveil); }
+function mkey(a, b) { const [x, y] = [a, b].sort(); return veil(x, '|', 'b') + '|' + veil(y, '|', 'b'); }
+function halves(mk) { return mk.split('|').map(unveil); }
 /* --- crossing hops: see original comments --- */
 const LK = '\u0000L';
 function lkey(id) { return LK + id; }
@@ -1359,7 +1481,7 @@ function loadEdgeMeta() {
   unmerges = new Set(un || []);
 }
 function saveEdgeMeta() { layout.__edgeMeta = edgeMeta; layout.__merges = [...merges]; layout.__unmerges = [...unmerges]; }
-function ballFontFor(id) { const f = layout.__font || {}; return f[id] || f.__all || 8.5; }
+function ballFontFor(id) { const f = layout.__font || {}; return f[FMT.placeKey(id)] || f.__all || 8.5; }
 export function rowOf(id) { return Math.round((nodePos(id).y || 0) / 92); }
 
 /* ---------- hint bar (arrhint) ---------- */
@@ -1416,8 +1538,22 @@ const kLayout = () => SYL_NS + ':lay:' + curSylId();
    these paths; loadLayout no longer adopts them (the reset owns the fold). */
 const kLayoutOwnFor = (c, name) => 'v3:lay:' + c + ':' + name;
 const kLayoutOldMasterFor = name => 'v3:lay:SYLLABUS EDIT:' + name;
-async function loadLayout() {
-  layout = sParse(await sGet(kLayout()), {}, 'object'); loadLineDefaults(); loadEdgeMeta();
+async function loadLayout() { takeLayout((await wholeText(kLayout())) || null); }
+/* a stored layout put in hand, as the drawing may read it (fileFormat.js openLayout) */
+function takeLayout(r) { const was = sParse(r, {}, 'object'); layout = FMT.openLayout(was); layoutMended = layout !== was; loadLineDefaults(); loadEdgeMeta(); }
+let layoutMended = false;   /* something of the layout in hand was put right, or left out, as it was read */
+/* A LINK THE DRAWING NO LONGER MAKES, BECAUSE SOMETHING IN ITS RECORD COULD NOT BE READ, IS LET GO, NEVER TAKEN BACK: it stays
+   on its event as a prerequisite of its own, and no later edit of another line touches it. Left owned, the next line he
+   deleted took it away (deriveLineLinks takes back what no line in hand makes). Asked once the events, the places and the
+   map are in hand, for a line with no arrowhead runs the way its balls stand; and only where something was put right or a
+   place supplied, so on any other chart the drawing owns what it owned. */
+function letLinksGo() {
+  const der = layout.__derived; if (!Array.isArray(der) || !der.length) return;
+  const own = !!defaultLayoutOf(curSylId()), unplaced = e => !FMT.placeOf(layout, e.id) && (!own || has(layout, FMT.placeKey(e.id)));
+  if (!layoutMended && !SYL.some(unplaced)) return;
+  BORROW = own ? null : bestDefaultLayout();
+  try { AUTO = computeFlow().pos; } catch (_) { AUTO = {}; }   /* too large to lay out: as layoutSnapshotFor */
+  const makes = pairsDrawn(); layout.__derived = der.filter(k => makes.has(k));
 }
 /* Adopt shipped default __lines / __derived only when the key is ABSENT. */
 function loadLineDefaults() {
@@ -1461,7 +1597,7 @@ function layoutNodeCount(lay) {
 /* Pick the built-in default layout that shares the most event IDs with a chart's
    events (the one on screen by default). */
 function bestDefaultLayout(evs) {
-  const ids = new Set((evs || SYL).map(e => e.id)); let best = null, bestN = 0;
+  const ids = new Set((evs || SYL).map(e => FMT.placeKey(e.id))); let best = null, bestN = 0;
   for (const k in DEFAULT_LAYOUTS) { const dl = DEFAULT_LAYOUTS[k]; if (!dl) continue; let n = 0; for (const id in dl) if (ids.has(id)) n++; if (n > bestN) { bestN = n; best = dl; } }
   return best;
 }
@@ -1482,15 +1618,19 @@ export async function layoutSnapshotFor(sylId, events) {
   const out = {};
   let saved = null;
   try { const r = await sGet(kLayoutFor(course, sylId)); if (r) saved = JSON.parse(r); } catch (_) {}
+  const places = FMT.openLayout(saved);   /* a place typed as text counts here too */
   const own = defaultLayoutOf(sylId);
   const live = (sylId === curSylId() && layout) ? layout : null;
   const evs = JSON.parse(JSON.stringify(events || []));      /* computeFlow scribbles on what it is given */
   const map = own || bestDefaultLayout(evs);
-  const auto = computeFlow(evs).pos;
+  /* a chart too much for the drawing (renderBoard's last net) has no automatic places either, and this is asked at its
+     opening, at Export and at ⧉ Duplicate: thrown on, the Tracker never opened. Its events that have no place of their own
+     are then left out, so the ones he puts right are laid out afresh, not stacked in one corner. */
+  let auto = null; try { auto = computeFlow(evs).pos; } catch (e) { console.error('Tracker: this chart could not be laid out', e); }
   evs.forEach(e => {
-    const p = (live && live[e.id]) || (saved && saved[e.id]) || (map && map[e.id])
-      || auto[e.id] || { x: 60, y: 60 };
-    out[e.id] = { x: p.x, y: p.y };
+    const p = FMT.placeOf(live, e.id) || FMT.placeOf(places, e.id) || FMT.placeOf(map, e.id)
+      || (auto && (auto[e.id] || { x: 60, y: 60 }));
+    if (p) out[FMT.placeKey(e.id)] = { x: p.x, y: p.y };
   });
   for (const k of ['__edgeMeta', '__merges', '__unmerges', '__font', '__lines', '__derived']) {
     const v = (live && live[k]) || (saved && saved[k]) || (own && own[k]);
@@ -1535,7 +1675,18 @@ export function builtinOf(id) { return (isBuiltinSylId(id) && sylEntry(id)) ? id
    never as Object.prototype's (review CSID-REV-08). Resolve an override ONLY for
    a live catalogue entry, so a stale/orphan customDefs id (no entry) does not
    resurrect an identity the catalogue excludes (review CSID-B07). */
-function sylSource(id) { if (customDefs && has(customDefs, id) && sylEntry(id)) return customDefs[id]; const b = baseOf(id); return b ? SYLLABI[b] : null; }
+/* THE OPENING DOOR ([TRK-EVENTS-LIST-UNCHECKED]): every reader of a stored chart comes through here — the three loads,
+   Export, the "deleted and not saved yet" guards, ✓ Save changes — so here the stored list is made one the app can
+   draw (fileFormat.js openable). It never refuses: a chart that would not draw left no way to reach the
+   menus that replace it. A sound chart comes back as the very list stored; the store itself is not written. */
+function sylSource(id) { if (sylHasOwnDef(id) && sylEntry(id)) return FMT.openable(customDefs[id]); const b = baseOf(id); return b ? SYLLABI[b] : null; }
+/* …and the same chart for a file: what it was stored with, one the app cannot show too (fileFormat.js fileable) */
+function sylBackup(id) { return sylHasOwnDef(id) && sylEntry(id) ? FMT.fileable(customDefs[id]) : sylSource(id); }
+/* the chart on screen as ✓ Save changes and ⧉ Duplicate store it */
+function defToSave(id) {
+  // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- this copy becomes the saved chart: the ball editor clears a name or number by setting it undefined, and JSON drops those keys as the stored chart does
+  return FMT.keepUnshown(JSON.parse(JSON.stringify(SYL)), sylHasOwnDef(id) ? customDefs[id] : null);
+}
 export function allSylIds() { return SYLS.map(e => e.id).filter(id => !isHidden(id)); }
 export function orderedSylIds() {
   const all = allSylIds(), allSet = new Set(all);
@@ -1624,33 +1775,44 @@ function translateLayoutKeys(lay, idSet) {
    entry object (review CSID-R2-01: the filter must handle BOTH shapes, because
    loadCourses runs before migrateCourseIds when entries are still strings) */
 const isRetiredCourse = c => (typeof c === 'string' ? c : (isCourseEntry(c) ? c.name : '')) === 'SYLLABUS EDIT';
-async function loadCourses() {
+async function loadCourses(opening = false) {
   const r = await sGet(kCourses);
   const none = SEED_DEMO ? [DEFAULT_COURSE_NAME] : [];   /* a shared store: no course until someone adds one (D463) */
   COURSES = sParse(r, none, 'array').filter(c => !isRetiredCourse(c));
   if (!COURSES.length) COURSES = none.slice();
   /* Left raw here (strings pre-migration, entries after) — migrateCourseIds owns
      the string → entry conversion so it rides the durable one-shot flag. Persist
-     only the retired-course filter, keeping the shape untouched otherwise. A shared store holding no list writes none. */
-  if (r != null || COURSES.length) await sSet(kCourses, JSON.stringify(COURSES));
+     only the retired-course filter, keeping the shape untouched otherwise. A shared store holding no list writes none.
+     The opening alone stores it: a reading after it writes nothing. */
+  if (opening && (r != null || COURSES.length)) await sSet(kCourses, JSON.stringify(COURSES));
 }
 async function saveCourses() { await sSet(kCourses, JSON.stringify(COURSES)); }
 
 /* THE PERSON ON THE ENTRY (10 Sep 26, stable ids — replaces the v3:links
    record of 9 Sep 26): a roster entry { id, name, pid? } carries the Raptor
-   PEOPLE id it was picked with; a typed student has none. app/ids.js is the
+   PEOPLE id it was picked with; only the demo's two have none. app/ids.js is the
    converter; migrateIds below folds an old links record in once per course. */
 const kLinks = 'v3:links';   /* legacy record, read by migrateIds only */
-export function nameOf(id) { const r = roster.find(x => x.id === id); return r ? r.name : ''; }
+/* WHAT A STUDENT IS CALLED (his D4900, 31 Dec 26): the callsign the app has for his person now, in the Tracker's capitals.
+   The name on his entry is only what he came with, shown where the app does not hold him, or he is linked to nobody. */
+export function labelOf(e) { const p = e && personFor(e.pid); return p ? p.cs.toUpperCase() : (e ? e.name : ''); }
+const entryOf = id => roster.find(x => x.id === id);
+export function nameOf(id) { return labelOf(entryOf(id)); }
+/* "archived" or "deleted" where he is gone from the app, else nothing. His name is then grey wherever it is drawn (D4960);
+   fullName, the word after it, is for what cannot be drawn grey: the crew box's open list, a question, a hover, Undo */
+export function goneWord(id) { const e = entryOf(id), p = e && personFor(e.pid); return p ? (p.deleted ? 'deleted' : p.archived ? 'archived' : '') : ''; }
+export function fullName(id) { const w = goneWord(id); return nameOf(id) + (w ? ' · ' + w : ''); }
+/* his name for what is built as a string, grey as components/Who.jsx draws it */
+const nameHtml = id => (goneWord(id) ? '<span class="gonenm">' + escapeId(nameOf(id)) + '</span>' : escapeId(nameOf(id)));
+export function puckOf(id) { return puckFor(pidOf(id)); }   /* the app's own puck of him, or '' (D4901) */
 export function pidOf(id) { const r = roster.find(x => x.id === id); return (r && r.pid) || null; }
-export function byName(name) { return roster.find(x => x.name === name) || null; }
-/* The bridge person a student on the CURRENT course is linked to, or null —
-   null too when the pid names somebody Raptor no longer offers. */
-export function linkedPerson(id) { const pid = pidOf(id); if (!pid) return null; return getPeople().find(p => p.id === pid) || null; }
+/* The app's person a student on the CURRENT course is, or null —
+   null too when the pid names somebody the app does not hold. */
+export function linkedPerson(id) { return personFor(pidOf(id)) || null; }
 /* The roster chips read linkedPerson on every paint, so a change to Raptor's
    people (a callsign edit, an archive) repaints them; the bridge's own guard
    already swallows every notify that changed nobody. */
-onPeople(() => notify());
+onPeople(() => { redrawBubble(); notify(); });
 /* a medical input filed, moved or cut on the Inputs page repaints the down days (D1002); the bridge's guard swallows
    every notify that changed nobody's medical days */
 onMedInputs(() => notify());
@@ -1917,7 +2079,10 @@ export async function migrateCourseIds() {
 }
 /* every course, at init (review finding 3): an export or a global syllabus
    rename must never meet a course nobody has opened since the upgrade */
-export async function migrateAllCourses() { for (const c of COURSES) await migrateIds(isCourseEntry(c) ? c.id : c); }
+export async function migrateAllCourses() {
+  // eslint-disable-next-line react-doctor/async-await-in-loop -- one course's conversion at a time, as before; one that throws does not stop the opening
+  for (const c of COURSES) { try { await migrateIds(isCourseEntry(c) ? c.id : c); } catch (e) { console.error('Tracker: a course could not be converted', e); } }
+}
 
 /* ============================================================================
    SYLLABUS NAMES → SYLLABUS IDS ([TRK-CSID] 1B-ii). "Keep charts, reset marks":
@@ -2365,42 +2530,39 @@ async function readCourseBlock(c, withNames) {
   const allSet = new Set(all), ranked = orderedSylIds().filter(n => allSet.has(n)), rankedSet = new Set(ranked);
   for (const n of [...ranked, ...all.filter(n => !rankedSet.has(n))]) {
     // eslint-disable-next-line react-doctor/async-await-in-loop -- the one course block Export and Import share (D464), built in one fixed pass in chart order; the storage under it is synchronous, so reading together would gain nothing
-    const roster = sParse(await sGet(kRosterFor(c, n)), [], 'array');
+    const roster = sParse(await wholeText(kRosterFor(c, n)), [], 'array');
     if (!roster.length) continue;
     const marks = {}, dates = {};
     for (const e of roster) {
       const s = isEntry(e) ? e.id : (typeof e === 'string' ? e : null); if (!s) continue;
       if (typeof e === 'string') names.add(e);
       // eslint-disable-next-line react-doctor/async-await-in-loop -- the one course block Export and Import share (D464), built in one fixed pass in chart order; the storage under it is synchronous, so reading together would gain nothing
-      const m = await sGet(kMarksFor(c, n, s)); if (m) { try { marks[s] = JSON.parse(m); } catch (_) {} }
-      const d = await sGet(kDatesFor(c, n, s)); if (d) { try { dates[s] = JSON.parse(d); } catch (_) {} }
+      const m = await wholeText(kMarksFor(c, n, s)); if (m) { try { marks[s] = JSON.parse(m); } catch (_) {} }
+      const d = await wholeText(kDatesFor(c, n, s)); if (d) { try { dates[s] = JSON.parse(d); } catch (_) {} }
     }
     bySyllabus[n] = { roster, marks, dates };
   }
-  let plan = {}; try { const p = await sGet(kPlan(c)); if (p) plan = JSON.parse(p); } catch (_) {}
+  const planText = await wholeText(kPlan(c));
+  let plan = {}; try { if (planText) plan = JSON.parse(planText); } catch (_) {}
   const lulls = {}, pace = {};
   for (const n in bySyllabus) for (const e of bySyllabus[n].roster) {
     const s = isEntry(e) ? e.id : e; if (lulls[s] || pace[s]) continue;
     // eslint-disable-next-line react-doctor/async-await-in-loop -- the one course block Export and Import share (D464), built in one fixed pass in chart order; the storage under it is synchronous, so reading together would gain nothing
-    const l = await sGet(kLulls(c, s)); if (l) { try { lulls[s] = JSON.parse(l); } catch (_) {} }
-    const pc = await sGet(kPace(c, s)); if (pc) { try { pace[s] = JSON.parse(pc); } catch (_) {} }
+    const l = await wholeText(kLulls(c, s)); if (l) { try { lulls[s] = JSON.parse(l); } catch (_) {} }
+    const pc = await wholeText(kPace(c, s)); if (pc) { try { pace[s] = JSON.parse(pc); } catch (_) {} }
   }
   return { block: { plan, lulls, pace, bySyllabus }, names: withNames ? [...names] : [] };
 }
-async function writeCourseBlock(c, block) {
-  if (block.plan && Object.keys(block.plan).length) await sSet(kPlan(c), JSON.stringify(block.plan));
-  // eslint-disable-next-line react-doctor/async-await-in-loop -- Import writes the course's records one after another in the file's order (D464: never a reordered write)
-  for (const s in (block.lulls || {})) await sSet(kLulls(c, s), JSON.stringify(block.lulls[s]));
-  // eslint-disable-next-line react-doctor/async-await-in-loop -- Import writes the course's records one after another in the file's order (D464: never a reordered write)
-  for (const s in (block.pace || {})) await sSet(kPace(c, s), JSON.stringify(block.pace[s]));
+/* runs inside one command (importWrite): every save of it is asked for in the one body, in the file's order (D464) */
+function writeCourseBlock(c, block) {
+  if (block.plan && Object.keys(block.plan).length) sSet(kPlan(c), JSON.stringify(block.plan));
+  for (const s in (block.lulls || {})) sSet(kLulls(c, s), JSON.stringify(block.lulls[s]));
+  for (const s in (block.pace || {})) sSet(kPace(c, s), JSON.stringify(block.pace[s]));
   for (const n in (block.bySyllabus || {})) {
     const b = block.bySyllabus[n];
-    // eslint-disable-next-line react-doctor/async-await-in-loop -- Import writes the course's records one after another in the file's order (D464: never a reordered write)
-    await sSet(kRosterFor(c, n), JSON.stringify(b.roster || []));
-    // eslint-disable-next-line react-doctor/async-await-in-loop -- Import writes the course's records one after another in the file's order (D464: never a reordered write)
-    for (const s in (b.marks || {})) await sSet(kMarksFor(c, n, s), JSON.stringify(b.marks[s]));
-    // eslint-disable-next-line react-doctor/async-await-in-loop -- Import writes the course's records one after another in the file's order (D464: never a reordered write)
-    for (const s in (b.dates || {})) await sSet(kDatesFor(c, n, s), JSON.stringify(b.dates[s]));
+    sSet(kRosterFor(c, n), JSON.stringify(b.roster || []));
+    for (const s in (b.marks || {})) sSet(kMarksFor(c, n, s), JSON.stringify(b.marks[s]));
+    for (const s in (b.dates || {})) sSet(kDatesFor(c, n, s), JSON.stringify(b.dates[s]));
   }
 }
 /* restoreLastSyllabus is OFF by default and ON only from init(). loadCourse
@@ -2408,7 +2570,47 @@ async function writeCourseBlock(c, block) {
    overwrote their choice the instant they made it — so on any course where
    something had been marked, the syllabus could not be changed at all. */
 export function loadCourse(c, restoreLastSyllabus = false) { return onChain(() => loadCourseNow(c, restoreLastSyllabus)); }
-async function loadCourseNow(c, restoreLastSyllabus) {
+/* A READING WRITES NOTHING ([TRK-NO-TYPED-STUDENT], the design's part D, 31 Dec 26). Whatever a reading would put right (a chart
+   that went, a ball with no place, a student's old dates) it saved as it went; one such save refused put the records back,
+   emptied the sheet under the reading, and the reading carried on as if it had worked: the next + Add saved one man over the
+   whole list. So the sheet is held from the start of a reading to its good end; what it would put right waits in `repairs`
+   (record key → text); and only then, the hold lifted, the repairs go as ONE ordinary command, with no leave of their own.
+   THE GOOD END: it did not throw, nothing emptied the sheet meanwhile, and the list on screen is the one the Tracker holds.
+   THE NET: a course that cannot be read, for a reason nobody thought of, is an empty sheet with nobody on it, the bar and the
+   menus there, and the Tracker view-only until a reading works. Thrown on, the page stayed on "Loading…" at every opening.
+   `picked`: the chart just picked, for this reading to open. */
+let sheetClears = 0;         /* how many times the sheet has been emptied */
+let departuresDue = false;   /* deleted men still to be taken off (leaveRunningCourses): a hold or a failure put it off */
+async function loadCourseNow(c, restoreLastSyllabus, picked = null, repairs = new Map()) {
+  const clears = sheetClears;
+  sheetHeld = true;
+  try {
+    await readCourse(c, restoreLastSyllabus, picked, repairs);
+    if (clears !== sheetClears) throw new Error('the sheet was emptied while it was being read');
+    if (TRK_COMMANDS && course != null && !rosterHeld) checkSheet();
+  } catch (e) { holdSheet(e); return; }
+  sheetHeld = false;
+  /* his typed details unread, nothing may be saved: the chart stays shown and the next reading works the repairs out again */
+  if (repairs.size && !held()) {
+    if (!TRK_COMMANDS) {
+      // eslint-disable-next-line react-doctor/async-await-in-loop -- the opening's own writes, one after another, before commands are on
+      for (const [k, v] of repairs) await sSet(k, v);
+    } else {
+      const done = trkGesture(() => { for (const [k, v] of repairs) sSet(k, v); });
+      if (done && done.ok === false) { holdSheet(NOT_SAVED); return; }
+    }
+  }
+  if (departuresDue && !held()) { departuresDue = false; await leaveRunningCoursesNow(new Set(getGonePeople())); }
+}
+function holdSheet(e) { console.error('Tracker: this chart could not be read', e); sheetHeld = true; loading = false; emptySheet(); }
+function emptySheet() {
+  sheetClears++;
+  SYL = []; indexEvents(); roster = []; marks = {}; dates = {}; lulls = {}; lastEdit = {}; pace = {}; active = null;
+  layout = {}; edgeMeta = {}; merges = new Set(); unmerges = new Set(); AUTO = {};
+  undoStack = []; redoStack = []; sylDirty = false; pop = null; popByKey = false;
+}
+async function readCourse(c, restoreLastSyllabus, picked, repairs) {
+  sheetReads++;
   /* NO COURSE AT ALL ([DB-READINESS] group A, phase 5 — D463): a shared store's Tracker starts with none, and the screen
      says so (App.jsx). Nothing is read or written for a course that does not exist — every per-course key would file
      under "undefined" — and nobody is on screen. */
@@ -2435,7 +2637,7 @@ async function loadCourseNow(c, restoreLastSyllabus) {
      went through clearDirty, so an Undo pressed afterwards stamped the old
      course's chart onto the new one's syllabus and saved it immediately. */
   undoStack = []; redoStack = [];
-  const pr = await sGet(kPlan(c)); plan = sParse(pr, null, 'object') || { lulls: [], mode: 'pace', epw: 2, target: null, sylId: firstSylId() };
+  const pr = await wholeText(kPlan(c)); plan = sParse(pr, null, 'object') || { lulls: [], mode: 'pace', epw: 2, target: null, sylId: firstSylId() };
   if (!plan.sylId) plan.sylId = firstSylId();
   const __storedSyl = plan.sylId;
   /* the id-keyed definition store is GLOBAL (v3:master:syls) — customs and
@@ -2444,7 +2646,7 @@ async function loadCourseNow(c, restoreLastSyllabus) {
      old-master def adoption and the plan.custom / SYL_RENAME / __oldSyl folds
      that used to live here are OWNED BY migrateSylIds now (§4/§5.2), which runs
      before any course opens — this path is purely id-native. */
-  customDefs = sParse(await sGet(kSyls(c)), {}, 'object');
+  customDefs = sParse(await wholeText(kSyls(c)), {}, 'object');
   /* Open on whatever was last marked (a syllabus id). Done before the roster and
      layout load so it costs no second pass. Only at app start; every other
      caller has already decided the syllabus. */
@@ -2456,7 +2658,7 @@ async function loadCourseNow(c, restoreLastSyllabus) {
   /* and on EVERY load, not only the first ([DB-READINESS] group A, phase 5b): his chart is no longer written into the
      course's shared plan (below), so a reload of the course — an import, discarded chart edits, a chart switch — reads
      his pick from his own place */
-  const __mySyl = mySylOn(c);
+  const __mySyl = (picked && sylSource(picked)) ? picked : mySylOn(c);
   if (__mySyl) plan.sylId = __mySyl;
   else if (__lastS && restoreLastSyllabus) {
     try {
@@ -2467,7 +2669,7 @@ async function loadCourseNow(c, restoreLastSyllabus) {
   let __src = sylSource(plan.sylId);
   if (!__src) { /* the chart vanished -> fall back cleanly */
     plan.sylId = firstSylId();
-    await savePlan(); __src = sylSource(plan.sylId) || DEFAULT_SYLLABUS;
+    repairs.set(kPlan(c), JSON.stringify(plan)); __src = sylSource(plan.sylId) || DEFAULT_SYLLABUS;
   }
   if (whoamiId()) prefSet(placePick('lastSyl:' + c), plan.sylId);   /* this person's chart here (F2) */
   /* THE COURSE'S PLAN NAMES THE COURSE'S CHART, NEVER ONE PERSON'S ([DB-READINESS] group A, phase 5b — the finding filed
@@ -2475,25 +2677,28 @@ async function loadCourseNow(c, restoreLastSyllabus) {
      but the plan is one record for the whole course, so on a shared store whoever opened the course last moved everyone
      else's chart. A signed-in person's chart is his own place (D376 reading 5, the line above) and every load reads it
      from there. With nobody signed in as a person (a pending account, or a test with nothing wired), the one shared answer is kept, as before. */
-  if (!whoamiId() && plan.sylId !== __storedSyl) await savePlan();
+  if (!whoamiId() && plan.sylId !== __storedSyl) repairs.set(kPlan(c), JSON.stringify(plan));
   /* With no charts shipped in the code and none opened yet, DEFAULT_SYLLABUS is
      undefined and JSON.parse(JSON.stringify(undefined)) throws, which aborted
      loadCourse half-way and left the app looking broken. An empty board is the
      correct state here: the user has simply not opened their file yet. */
   SYL = __src ? structuredClone(__src) : [];
-  byid = {}; SYL.forEach(e => byid[e.id] = e);
-  await migrateRosters(c);
-  await migrateIds(c);
-  /* ONE RETRY ON THIS SAME LOAD (legacy enrolment-id migration; a no-op once
-     migrateSylIds has reset+flagged the course, which is every store). */
-  if (!(await sGet(kIdMig(c)))) await migrateIds(c);
+  indexEvents();
+  /* the conversions are the opening's work, before commands are on: a reading after it converts nothing */
+  if (!TRK_COMMANDS) {
+    await migrateRosters(c);
+    await migrateIds(c);
+    /* ONE RETRY ON THIS SAME LOAD (legacy enrolment-id migration; a no-op once
+       migrateSylIds has reset+flagged the course, which is every store). */
+    if (!(await sGet(kIdMig(c)))) await migrateIds(c);
+  }
   const rr = await sGet(kRosterFor(c, plan.sylId));
   /* Only entries: a string here means the migration above could not finish
      (a write that did not land), and half a converted roster on screen is
      worse than none — the next load retries the whole thing. */
   roster = sParse(rr, [], 'array').filter(isEntry);
   /* AND THE ROSTER IS READ-ONLY UNTIL IT DOES FINISH. The course showing empty
-     was the trap: the first + Add called saveRoster, which writes whatever is
+     was the trap: the first + Add saved the list, which writes whatever is
      on screen — one entry — over a roster still holding everybody's NAMES. The
      names would then be on no roster at all, so the next migrateIds would not
      know them, would not carry their records, and would not even keep them in
@@ -2522,17 +2727,24 @@ async function loadCourseNow(c, restoreLastSyllabus) {
   const onRoster = id => !!id && roster.some(r => r.id === id);
   active = onRoster(__myS) ? __myS : (onRoster(__lastS2) ? __lastS2 : (roster[0] ? roster[0].id : null));
   await loadLayout();
-  await loadStudent();
-  /* self-heal: a custom syllabus whose stored layout doesn't cover its events
-     (a built-in resolves its default layout through base, so it is left alone) */
-  if (SYL.length && !defaultLayoutOf(plan.sylId)) {
-    const bd = bestDefaultLayout();
-    if (bd && layoutNodeCount(layout) < SYL.length) {
-      layout = await snapshotLayout(plan.sylId);
-      await saveLayout();
-    }
-  }
+  await loadStudent(repairs);
+  /* asked before the links are let go: that is done last of all, once every ball has its place */
+  const lacking = SYL.length > 0 && !defaultLayoutOf(plan.sylId) && SYL.some(e => !FMT.placeOf(layout, e.id));
+  letLinksGo();
+  if (lacking && bestDefaultLayout()) await healPlaces(repairs);
   loading = false;
+}
+/* self-heal: a chart of his own with an event whose place is missing, or cannot be read (a built-in takes its default
+   layout through base, so it is left alone). THE OPENING ADDS PLACES AND CHANGES NOTHING ELSE: the record is stored as it stood,
+   every setting and line in it, with the places worked out for those events; and, as a place was supplied, the list of
+   links the drawing owns as letLinksGo left it, or the next opening finds nothing to put right and owns them again. It stored
+   the drawing as read, once, a line it could not read gone from it (31 Dec 26). */
+async function healPlaces(repairs) {
+  const rec = { ...sParse(await wholeText(kLayout()), {}, 'object') }, all = await snapshotLayout(plan.sylId);
+  for (const e of SYL) { const k = FMT.placeKey(e.id); if (!FMT.placeOf(layout, e.id) && all[k]) rec[k] = all[k]; }
+  if (Array.isArray(rec.__derived)) rec.__derived = layout.__derived || [];
+  const text = JSON.stringify(rec);
+  repairs.set(kLayout(), text); takeLayout(text); letLinksGo();
 }
 /* Every write of the user's own work goes through one of the functions below,
    straight into the store — marking an event, a date, a pace, a lull, a student.
@@ -2547,8 +2759,25 @@ async function saveSyl() { await sSet(kSyl(course), JSON.stringify(SYL)); }
    it — a new caller cannot get past it by accident. */
 export let rosterHeld = false;
 const HELD_MSG = 'The crew list for this course is still being moved to the new student records, so it cannot be changed yet. Nothing has been lost — reload the page and it will finish, then try again.';
-async function saveRoster() { if (rosterHeld) return; await sSet(kRosterFor(course, curSylId()), JSON.stringify(roster)); }
-async function savePlan() { await sSet(kPlan(course), JSON.stringify(plan)); }
+/* THE ONE DOOR TO A STUDENT LIST ([TRK-NO-TYPED-STUDENT], 31 Dec 26): + Add, Remove and Crew order all save the whole list on
+   screen, so a list that had lost a man for whatever reason was saved without him, his grades then nobody's. Inside the
+   command and before anything is changed, the list in hand is compared with the one the Tracker holds. Not the same, the
+   command fails, and the refusal puts the stored list back on screen. */
+function checkSheet() {
+  const kept = sParse(memGet(kRosterFor(course, curSylId())), [], 'array').filter(isEntry);
+  const same = (e, x) => e.id === x.id && (e.pid || '') === (x.pid || '') && !!e.goneKept === !!x.goneKept;
+  if (kept.length !== roster.length || new Set(kept.map(e => e.id)).size !== kept.length || !kept.every((e, i) => same(e, roster[i])))
+    throw new Error(NOT_SAVED);
+}
+function changeRoster(change) {
+  return trkGesture(() => {
+    if (TRK_COMMANDS) checkSheet();
+    change();
+    /* nor is a list saved that names one man twice: the next reading would refuse it, and the chart would open for nobody */
+    if (new Set(roster.map(e => e.id)).size !== roster.length) throw new Error(NOT_SAVED);
+    sSet(kRosterFor(course, curSylId()), JSON.stringify(roster));
+  });
+}
 /* THE CHART A SIGNED-IN PERSON HAS OPEN ON A COURSE — his own place (owner D376 reading 5, confirmed D377), kept on his
    own browser under his own id, never in the course's shared plan ([DB-READINESS] group A, phase 5b). Null with
    nobody signed in as a person (a pending account, or a test with nothing wired), when he has none yet, or when his chart has since gone. */
@@ -2557,21 +2786,14 @@ function mySylOn(c) {
   const s = prefGet(placePick('lastSyl:' + c));
   return (s && sylSource(s)) ? s : null;
 }
-/* Open another chart on the course on screen: a signed-in person's own place; with nobody signed in as a person, the
-   course's plan, as it was always kept. Runs on the chain, with the load that follows. */
-async function openSylHere(id) {
-  plan.sylId = id;
-  if (whoamiId()) prefSet(placePick('lastSyl:' + course), id);
-  else await savePlan();
-}
-async function loadStudent() {
+async function loadStudent(repairs) {
   marks = {}; dates = {}; lulls = {}; lastEdit = {}; pace = {};
   for (const { id: s } of roster) {
-    // eslint-disable-next-line react-doctor/async-await-in-loop -- sequential on purpose: the loop also moves a student's old-style dates to the new key (a write) as it reads them
-    const m = await sGet(kMarks(course, s)); marks[s] = sParse(m, {}, 'object');
-    let d = await sGet(kDates(course, s));
-    if (d == null || d === '') { const od = await sGet(kDatesOld(course, s)); if (od) { d = od; await sSet(kDates(course, s), od); } }
-    dates[s] = sParse(d, null, 'object') || { lastSyll: null, lastCurr: null };
+    // eslint-disable-next-line react-doctor/async-await-in-loop -- one student's records after another, in the list's order; the storage under it is synchronous, so reading together would gain nothing
+    const m = await wholeText(kMarks(course, s)); marks[s] = FMT.readMarks(sParse(m, {}, 'object'));
+    let d = await wholeText(kDates(course, s));
+    if (d === '') { const od = await sGet(kDatesOld(course, s)); if (od) { d = od; repairs.set(kDates(course, s), od); } }
+    dates[s] = FMT.readDates(sParse(d, null, 'object')) || { lastSyll: null, lastCurr: null };
     /* Everyone inherits a copy of the old course-wide set the first time. The
        original is left in plan.lulls, unread, so an older saved file migrates
        exactly the same way when it is opened. */
@@ -2580,11 +2802,12 @@ async function loadStudent() {
        plan.epw / plan.target / plan.target2 are left in place, unread, so an
        older saved file migrates the same way when it is opened. */
     let pr = null;
-    try { pr = JSON.parse(await sGet(kPace(course, s)) || 'null'); } catch (_) {}
-    pace[s] = pr || { epw: plan.epw ?? 2, target: plan.target ?? null, target2: plan.target2 ?? null };
-    const l = await sGet(kLulls(course, s));
-    if (l == null || l === '') lulls[s] = (plan.lulls || []).map(x => ({ start: x.start, end: x.end }));
-    else { try { lulls[s] = JSON.parse(l); } catch (_) { lulls[s] = []; } }
+    const paceText = await wholeText(kPace(course, s));   /* outside the try: short, it stops the reading */
+    try { pr = JSON.parse(paceText || 'null'); } catch (_) {}
+    pace[s] = FMT.readPace(pr) || coursePace();
+    const l = await wholeText(kLulls(course, s));
+    if (l == null || l === '') lulls[s] = FMT.lullList(plan.lulls).map(x => ({ start: x.start, end: x.end }));
+    else { try { lulls[s] = FMT.lullList(JSON.parse(l)); } catch (_) { lulls[s] = []; } }
   }
 }
 async function saveLulls(s) { await sSet(kLulls(course, s), JSON.stringify(lulls[s] || [])); }
@@ -2601,8 +2824,8 @@ async function saveDates(s) { await sSet(kDates(course, s), JSON.stringify(dates
 export let dlg = null; export let dlgSerial = 0;
 let _dlgRes = null;
 /* `list` + `filter` (9 Sep 26): a searchable list of { key, label, sub }
-   drawn ABOVE the text box; a click on an entry resolves { pick: key }, OK
-   still resolves the typed text. Without a list the dialog is the old prompt
+   drawn IN PLACE OF the text box and OK (D4901); a click on an entry resolves
+   { pick: key }. Without a list the dialog is the old prompt
    to the byte — the extra fields are null/false/'' and DlgModal draws nothing
    for them. */
 /* ONE QUESTION AT A TIME, IN ORDER ([TRK-DLG-LEFTOVERS], 28 Sep 26). A question asked
@@ -2621,14 +2844,17 @@ function _dlgOpen(shape, res) { _dlgRes = res; dlg = shape; dlgSerial++; notify(
 /* `date` (18 Oct 26 — D1018, the course start in "+ Add"): { label, value } — a date box drawn ABOVE the list (a tap on
    a name answers at once, so the day has to be set before it). The asker keeps the object and reads `value` after the
    answer; the box writes into it through setDlgDate. Without it the dialog is as it was. */
-function _dlgShow(msg, { input = false, def = '', cancel = true, cancelLabel = 'Cancel', ok = 'OK', alt = null, list = null, listFn = null, filter = false, placeholder = '', listTitle = '', date = null } = {}) {
-  const shape = { msg, input, def, cancel, cancelLabel, ok, alt, list, listFn, filter, placeholder, listTitle, date };
+function _dlgShow(msg, { input = false, def = '', cancel = true, cancelLabel = 'Cancel', ok = 'OK', alt = null, list = null, listFn = null, filter = false, placeholder = '', listTitle = '', date = null, who = null } = {}) {
+  /* words given as a function are read as they are drawn, so a question left open names its student as he is now; `who` is
+     the student it is about: it goes when he is no longer on the list (settleOpen) */
+  const shape = { get msg() { return typeof msg === 'function' ? msg() : msg; }, who, input, def, cancel, cancelLabel, ok, alt, list, listFn, filter, placeholder, listTitle, date };
   /* the Tracker is moving to another squadron (D2395): a job of the old one asks nothing more, over either */
   if (unitLeaving) return Promise.resolve(_dlgCancelled(shape));
-  return new Promise(res => {
+  const asked = new Promise(res => {
     if (dlg || _dlgQueue.length) { _dlgQueue.push({ shape, res }); return; }
     _dlgOpen(shape, res);
   });
+  return asked;
 }
 export function setDlgDate(v) { if (!dlg || !dlg.date || !isWholeDay(v)) return; dlg.date.value = v; notify(); }
 export function dlgClose(val) {
@@ -2645,19 +2871,20 @@ function dlgCancelAll() {
   for (const q of waiting) q.res(_dlgCancelled(q.shape));
   if (dlg) dlgClose(_dlgCancelled(dlg));
 }
-export async function uiConfirm(msg) { return await _dlgShow(msg); }
+/* a question about a student who is off the list is answered "cancelled", and the next of his behind it; one waiting behind
+   another's goes the same way as it comes up */
+function dlgCancelOf(off) { while (dlg && dlg.who != null && off(dlg.who)) dlgClose(_dlgCancelled(dlg)); }
+export async function uiConfirm(msg, who) { return await _dlgShow(msg, { who }); }
 export async function uiPrompt(msg, def) { const v = await _dlgShow(msg, { input: true, def }); return v === null ? null : (v + ''); }
 export async function uiAlert(msg) { await _dlgShow(msg, { cancel: false }); }
-/* Pick from a list, or type: resolves { pick: key } for a click on an entry,
-   the typed string for OK, null for Cancel. */
-export async function uiPick(msg, list, { input = false, placeholder = '', listTitle = '', date = null } = {}) {
+/* Pick from a list: resolves { pick: key } for a click on an entry, null for Cancel. */
+export async function uiPick(msg, list, { listTitle = '', date = null } = {}) {
   /* a list given as a function is read LIVE by the box (listFn) — the + Add roster,
      so a person added or taken off while it is open shows at once ([TRK-RETEST-NOTES]
      C11); `list` keeps the list it opened with, for anything that reads it */
   const fn = typeof list === 'function' ? list : null;
-  const v = await _dlgShow(msg, { input, list: (fn ? fn() : list) || [], listFn: fn, filter: true, placeholder, listTitle, date });
-  if (v && typeof v === 'object' && 'pick' in v) return v;
-  return v === null ? null : (v + '');
+  const v = await _dlgShow(msg, { list: (fn ? fn() : list) || [], listFn: fn, filter: true, listTitle, date });
+  return v && typeof v === 'object' && 'pick' in v ? v : null;
 }
 /* Three-way ask: returns 'ok', 'alt' or 'cancel'. */
 export async function uiChoice(msg, okLabel, altLabel, cancelLabel) {
@@ -2726,14 +2953,17 @@ export function markHtml(s, id) {
   const fd = failDates(s, id);
   if (!gl && !fd.length) return '';
   const rows = [];
-  if (gl) rows.push('<b>' + escapeId(nameOf(s)) + ':</b> ' + gl + (DONE.has(g) && doneDate(s, id) ? ' on ' + fmt(parseD(doneDate(s, id))) : ''));
-  if (fd.length) rows.push('<b>Failed' + (gl ? '' : ' (' + escapeId(nameOf(s)) + ')') + ':</b> ' + fd.map((d, i) => escapeId(failLabel(id, i)) + ' ' + (d ? fmt(parseD(d)) : 'date not recorded')).join(' · '));
+  if (gl) rows.push('<b>' + nameHtml(s) + ':</b> ' + gl + (DONE.has(g) && doneDate(s, id) ? ' on ' + fmt(parseD(doneDate(s, id))) : ''));
+  if (fd.length) rows.push('<b>Failed' + (gl ? '' : ' (' + nameHtml(s) + ')') + ':</b> ' + fd.map((d, i) => escapeId(failLabel(id, i)) + ' ' + (d ? fmt(parseD(d)) : 'date not recorded')).join(' · '));
   return '<div class="mkrec">' + rows.join('<br>') + '</div>';
 }
 /* Escapes for both text and attribute contexts: the result is interpolated into
    attribute values (e.g. data-id="…"), so quotes must be escaped too or a name
-   containing one breaks out and injects arbitrary attributes. */
-export function escapeId(s) { return (s + '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;'); }
+   containing one breaks out and injects arbitrary attributes. A carriage return
+   is written as its number: the page reads a bare one as a line feed, so two
+   codes a line break apart came back from data-id as one, and a press on either
+   ball graded the same event ([TRK-EVENTS-LIST-UNCHECKED]). */
+export function escapeId(s) { return (s + '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/\r/g, '&#13;'); }
 
 /* annulus sector path (deg, clockwise, y-down) */
 function sector(cx, cy, rO, rI, a0, a1) {
@@ -2757,9 +2987,7 @@ export function availableNow(s) { return SYL.filter(e => isAvail(s, e)).sort((a,
 function trunc(s, n) { s = (s == null ? '' : '' + s); return s.length > n ? s.slice(0, n - 1) + '…' : s; }
 function detScale() { return { sx: 1, sy: 1 }; }
 function nodePos(id) {
-  let b;
-  if (layout[id]) b = layout[id];
-  else { const dl = defaultLayoutOf(curSylId()) || BORROW; b = (dl && dl[id]) ? dl[id] : (AUTO[id] || { x: 60, y: 60 }); }
+  const b = FMT.placeOf(layout, id) || FMT.placeOf(defaultLayoutOf(curSylId()) || BORROW, id) || AUTO[id] || { x: 60, y: 60 };
   const sc = detScale();
   return (sc.sx === 1 && sc.sy === 1) ? b : { x: b.x * sc.sx, y: b.y * sc.sy };
 }
@@ -2869,7 +3097,7 @@ function computeFlow(evs) {
      and B waits for A recurses until the stack gives out, and because
      renderBoard calls this every time, the board never draws again — the app
      looks dead. Files are refused before they get here (fileFormat.checkCharts)
-     but the JSON editor and older stored charts can still hold a loop, so the
+     but older stored charts can still hold a loop, so the
      engine treats one as "already placed" and carries on drawing. */
   const busy = {};
   function lvl(id) {
@@ -3205,16 +3433,20 @@ function refreshLine(id) {
   const P = linePts(L); if (P.length < 2) return;
   let d;
   const kk = lkey(id);
-  if ([...unmerges].some(mk => (mk + '').split('|').indexOf(kk) >= 0)) {
+  // eslint-disable-next-line react-doctor/js-set-map-lookups -- a crossing names two arrows: there is nothing to look up in a list of two
+  if ([...unmerges].some(mk => halves(mk).includes(kk))) {
     const routes = allRoutes(), vs = vertSegs(routes), me = routes.filter(r => r.k === kk)[0];
     d = me ? edgePath(me, vs) : P.map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' ');
   } else d = P.map((p, i) => (i ? 'L' : 'M') + p.x.toFixed(1) + ' ' + p.y.toFixed(1)).join(' ');
   const a = document.getElementById('lp_' + id), b = document.getElementById('lh_' + id);
   if (a) a.setAttribute('d', d); if (b) b.setAttribute('d', d);
+  /* found by the id they carry, never by a page search with it in: a line from a file may hold a quote in its id */
+  const mine = [...document.querySelectorAll('#flowSvg .lend, #flowSvg .lvert')].filter(x => x.dataset.lid === id);
+  const handle = (kind, i) => mine.find(x => x.classList.contains(kind) && x.dataset.i === String(i));
   P.forEach((p, i) => {
-    const h = document.querySelector('#flowSvg .lend[data-lid="' + id + '"][data-i="' + i + '"]');
+    const h = handle('lend', i);
     if (h) { h.setAttribute('cx', p.x.toFixed(1)); h.setAttribute('cy', p.y.toFixed(1)); }
-    const v = document.querySelector('#flowSvg .lvert[data-lid="' + id + '"][data-i="' + i + '"]');
+    const v = handle('lvert', i);
     if (v) { v.setAttribute('x', (p.x - 5).toFixed(1)); v.setAttribute('y', (p.y - 5).toFixed(1)); }
   });
 }
@@ -3292,26 +3524,31 @@ function lineCoveredPairs() {
 }
 /* prerequisite pairs the drawn lines created */
 function DERIVED() { if (!layout.__derived || !Array.isArray(layout.__derived)) layout.__derived = []; return layout.__derived; }
-function deriveLineLinks() {
-  const { comps } = lineComponents();
-  const want = new Set();
+/* every prerequisite the lines in hand make */
+function pairsDrawn() {
+  const { comps } = lineComponents(), want = new Set();
   Object.keys(comps).forEach(r => {
     const c = comps[r];
     c.src.forEach(p => { c.dst.forEach(q => { if (p !== q && byid[p] && byid[q]) want.add(ekey(p, q)); }); });
   });
+  return want;
+}
+function deriveLineLinks() {
+  const want = pairsDrawn();
   const added = []; const der = DERIVED();
   /* first take back line-created prerequisites the drawing no longer implies */
   for (let i = der.length - 1; i >= 0; i--) {
     const k = der[i];
     if (want.has(k)) continue;
-    const p = k.split('▸')[0], c = k.split('▸')[1];
+    const [p, c] = ends(k);
     if (byid[c]) byid[c].prereqs = (byid[c].prereqs || []).filter(x => x !== p);
     der.splice(i, 1);
   }
   /* then add what it implies now; hand-entered prerequisites are never claimed */
   want.forEach(k => {
-    const p = k.split('▸')[0], c = k.split('▸')[1];
+    const [p, c] = ends(k);
     byid[c].prereqs = byid[c].prereqs || [];
+    // eslint-disable-next-line react-doctor/js-set-map-lookups -- each event's own few prerequisites, and the list grows as this loop links
     if (byid[c].prereqs.indexOf(p) >= 0) return;
     if (wouldCycle(p, c)) return;
     byid[c].prereqs.push(p); der.push(k); added.push(p + ' → ' + c);
@@ -3463,7 +3700,7 @@ export let tool = 'move'; let connectSrc = null, undoStack = [], pan = null;
    main bar now, so it has to take back what EVERYONE does, not only what edit
    mode does:
    · a STRUCTURE entry {syl, lay} — the chart: events, prerequisites, lines,
-     arrows, fonts, moved balls, the JSON editor, Reset layout. Restoring one
+     arrows, fonts, moved balls, Reset layout. Restoring one
      marks the syllabus dirty (✓ Save changes lights) and writes the positions,
      exactly as the edit itself did.
    · a MARK entry {who, m, d, what} — one student's marks AND dates together
@@ -3542,7 +3779,7 @@ function pushMarkUndo(s, what, field) {
    records a step puts back are written to `mem` SYNCHRONOUSLY inside it (each save helper's write happens at the call —
    nothing is awaited between them, so nothing escapes the command), and the command saves them (the rows subscriber);
    what is only on screen — the redraw, the picker — follows it. The helpers below are the DATA half of each kind. */
-function applyHistData(u) { SYL = JSON.parse(u.syl); byid = {}; SYL.forEach(e => byid[e.id] = e); layout = JSON.parse(u.lay); loadEdgeMeta(); selEdge = null; markDirty(); saveLayout(); }
+function applyHistData(u) { SYL = JSON.parse(u.syl); indexEvents(); layout = JSON.parse(u.lay); loadEdgeMeta(); selEdge = null; markDirty(); saveLayout(); }
 /* put one student's snapshot back — marks, dates, pace and lull periods — and save
    what it holds (a snapshot taken before D372 carries no pace or lulls: those stay) */
 function restoreSnap(u) {
@@ -3593,8 +3830,8 @@ export function canRedo() { return !!liveEntry(redoStack); }
 /* What the next press takes back, for the buttons' tooltips. */
 function whatOf(u) {
   if (!u) return '';
-  if (u.group) return u.group.length === 1 ? (u.what || 'the lull periods') + ' for ' + nameOf(u.group[0].who) : (u.what || 'the lull periods') + ' for ' + u.group.length + ' students';
-  return u.who != null ? (u.what || 'a mark') + ' for ' + nameOf(u.who) : 'a chart edit';
+  if (u.group) return u.group.length === 1 ? (u.what || 'the lull periods') + ' for ' + fullName(u.group[0].who) : (u.what || 'the lull periods') + ' for ' + u.group.length + ' students';
+  return u.who != null ? (u.what || 'a mark') + ' for ' + fullName(u.who) : 'a chart edit';
 }
 export function undoWhat() { return whatOf(liveEntry(undoStack)); }
 export function redoWhat() { return whatOf(liveEntry(redoStack)); }
@@ -3615,11 +3852,11 @@ function step(from, to, dir) {
        every one of them back), and it saves exactly the records it put back */
     TRK_IN_RESTORE = true;
     try {
-      const r = cmdCommitAs({
+      const r = cmdCommitAs(atDoor({
         type: 'tracker.' + dir,
         scope: { module: 'trk', courseId: course, sylId: curSylId() },
         apply: (txn) => { txn.enlist(trkStore); apply(); },
-      }, { actor: cmdDeriveActor(), origin: 'restore' });
+      }), { actor: cmdDeriveActor(), origin: 'restore' });
       ok = !(r && r.ok === false);
     } finally { TRK_IN_RESTORE = false; }
   } else {
@@ -3709,9 +3946,9 @@ export function fitView() {
   const cw = board.clientWidth - 24, ch = board.clientHeight - 24;
   view.k = Math.min(cw / b.W, ch / b.H, 1.4); view.x = (cw - b.W * view.k) / 2; view.y = 8; applyView();
 }
-export function renderBoard() {
-  const board = document.getElementById('board');
-  if (!board) return;
+/* THE CHART'S DRAWING, WORKED OUT WHOLE AND PUT NOWHERE: its size and its three layers. Apart from the page, so
+   that a chart that will not draw cannot take the page with it (renderBoard). */
+function chartDrawing() {
   BORROW = null;
   if (!defaultLayoutOf(curSylId())) BORROW = bestDefaultLayout();
   const hasPlaced = layoutNodeCount(layout) > 0;
@@ -3719,14 +3956,23 @@ export function renderBoard() {
   const bd = bounds(); const W = Math.max(f.W, bd.W), H = (hasPlaced || defaultLayoutOf(curSylId()) || BORROW) ? bd.H : Math.max(f.H, bd.H);
   const s = active;
   let nodes = ''; SYL.forEach(e => { nodes += ballGroup(e, isAvail(s, e)); });
-  let svgW = W, svgH = H;
+  return { W, H, nodes, edges: buildEdges(), over: buildOverlay() };
+}
+export function renderBoard() {
+  const board = document.getElementById('board');
+  if (!board) return;
+  /* THE LAST NET: a chart that cannot be drawn, for a reason nobody thought of, is an empty sheet. The bar and the
+     Syllabus menus are then still there: another chart is picked, or this one is replaced by Import, deleted, or put
+     back as shipped. Thrown on, it took the whole app, at every opening. */
+  let d; try { d = chartDrawing(); } catch (e) { console.error('Tracker: this chart could not be drawn', e); d = { W: 480, H: 480, nodes: '', edges: '', over: '' }; }
+  let svgW = d.W, svgH = d.H;
   if (arrangeMode) { const cv = canvasSize(board); svgW = cv.w; svgH = cv.h; }
   else { view = { x: 0, y: 0, k: 1 }; }
   /* a press held on a ball, a group or the box ends with the element this removes (endPressesOnRedraw) */
   endPressesOnRedraw();
   board.innerHTML = `<div class="flowwrap"><svg id="flowSvg" width="${svgW}" height="${svgH}" viewBox="0 0 ${svgW} ${svgH}" class="${arrangeMode ? 'arrange' : ''}">
    <defs><marker id="arr" markerWidth="8" markerHeight="8" refX="5.5" refY="3" orient="auto-start-reverse"><path d="M0,0 L6,3 L0,6 Z" fill="#5a6172"/></marker></defs>
-   <g id="viewport"><g id="bandLayer"></g><g id="edgeLayer">${buildEdges()}</g><g id="nodeLayer">${nodes}</g><g id="overlayLayer">${buildOverlay()}</g></g></svg></div>`;
+   <g id="viewport"><g id="bandLayer"></g><g id="edgeLayer">${d.edges}</g><g id="nodeLayer">${d.nodes}</g><g id="overlayLayer">${d.over}</g></g></svg></div>`;
   applyView();
   wireBoard();
   hideDetailBubble();
@@ -4209,7 +4455,7 @@ function cancelGestures() {
   for (const stop of live) { try { stop(); } catch (_) { /* the next one still stops */ } }
   alignGuides = [];
   if (!s || s.course !== course || s.sylId !== curSylId()) return true;
-  SYL = JSON.parse(s.syl); byid = {}; SYL.forEach(e => byid[e.id] = e);
+  SYL = JSON.parse(s.syl); indexEvents();
   layout = JSON.parse(s.lay); loadEdgeMeta();
   undoStack = s.undo; redoStack = s.redo; sylDirty = s.dirty; lastPush = null;
   return true;
@@ -4246,7 +4492,7 @@ function takeBackFirstFinger() {
   if (!same) {
     /* the chart the way the Tracker's own undo restores one (applyHist) */
     const sylChanged = JSON.stringify(SYL) !== f.syl;
-    SYL = JSON.parse(f.syl); byid = {}; SYL.forEach(e => byid[e.id] = e);
+    SYL = JSON.parse(f.syl); indexEvents();
     layout = JSON.parse(f.lay); loadEdgeMeta();
     undoStack = f.undo; redoStack = f.redo; sylDirty = f.dirty;
     selBalls = new Set(f.sel ? f.sel.split('\u0000') : []); selLine = f.selLine; selEdge = f.selEdge;
@@ -4604,7 +4850,7 @@ function chartKey(e) {
   return true;
 }
 /* any Tracker window, question or list that sits over the chart */
-function windowUp() { return !!(dlg || infoId != null || editId != null || showAllOpen || ordMode || copyOpen || sylModalOpen || failLog || downLog || lullPick || lullCopy); }
+function windowUp() { return !!(dlg || infoId != null || editId != null || showAllOpen || ordMode || copyOpen || failLog || downLog || lullPick || lullCopy); }
 /* the keyboard goes back to the chart, on the same event, when the pop-up it was in closes (Escape, a grade, Close) */
 function kbdBack(holdView) {
   const bd = document.getElementById('board'); if (!bd) return;
@@ -4736,6 +4982,7 @@ const BALL_HALF = 29;
 function onChart(pt) { return { x: Math.max(0, pt.x), y: Math.max(0, pt.y) }; }
 function svgPtOnChart(ev) { return onChart(svgPt(ev)); }
 function connectClick(id) {
+  if (held()) { connectSrc = null; trkRefused(); renderBoard(); return; }   /* it changes the chart in hand and saves nothing itself, so the door is asked here */
   if (!connectSrc) { connectSrc = id; renderBoard(); notify(); return; }
   if (connectSrc === id) { connectSrc = null; renderBoard(); return; }
   const src = connectSrc, dst = id; connectSrc = null;
@@ -4752,7 +4999,8 @@ function connectClick(id) {
 export async function addModule(type) {
   let id = ((await uiPrompt('Name for the new ' + type + ' event:')) || '').trim();
   if (!id) return;
-  if (byid[id]) { await uiAlert('An event with that name already exists.'); return; }
+  /* (…or one the app cannot carry: a word of the browser's own — fileFormat.js isCode — told as it always was) */
+  if (byid[id] || !FMT.isCode(id)) { await uiAlert('An event with that name already exists.'); return; }
   /* A code deleted from this chart and not saved yet still has its marks filed
      (they go at ✓ Save changes — D124). A new ball given it now would come up
      graded with the deleted ball's marks, so it waits for the save. */
@@ -4761,11 +5009,13 @@ export async function addModule(type) {
     return;
   }
   pushUndo();
-  const maxSeq = SYL.reduce((m, e) => Math.max(m, e.seq || 0), 0);
+  /* last on the chart, whatever a file left of the others' order numbers: one with none stands by its row (eventOrder.js),
+     and one that is no number made the new one's no number either, stored as nothing (D4822: a new event goes last) */
+  const maxSeq = SYL.reduce((m, e) => { const n = Number(e.seq); return Number.isFinite(n) ? Math.max(m, n) : m; }, SYL.length - 1);
   SYL.push({ id, type, seq: maxSeq + 1, prereqs: [], phase: 'Custom' });
-  byid = {}; SYL.forEach(e => byid[e.id] = e);
+  indexEvents();
   const board = document.getElementById('board');
-  layout[id] = { x: (board.clientWidth / 2 - view.x) / view.k, y: (board.clientHeight / 2 - view.y) / view.k };
+  layout[FMT.placeKey(id)] = { x: (board.clientWidth / 2 - view.x) / view.k, y: (board.clientHeight / 2 - view.y) / view.k };
   markDirty(); await saveLayout(); renderBoard(); renderSide();
 }
 let groupDrag = null, marquee = null;
@@ -4803,7 +5053,9 @@ function startMarquee(e, svg) {
 function startGroupDrag(ev) {
   perfOn(); ev.preventDefault(); const g = ev.currentTarget, id = g.dataset.id; if (!selBalls.has(id)) selBalls = new Set([id]);
   const p = svgPt(ev), start = {}; selBalls.forEach(bid => { const bp = nodePos(bid); start[bid] = { x: bp.x, y: bp.y }; });
-  groupDrag = { px: p.x, py: p.y, start, moved: false, snap: { syl: JSON.stringify(SYL), lay: JSON.stringify(layout) }, pushed: false }; try { g.setPointerCapture(ev.pointerId); } catch (e) {}
+  /* its balls found once, by their own codes: put raw into a page search, a code holding a line break or a quote stopped the drag */
+  const els = new Map(); document.querySelectorAll('#flowSvg .ball').forEach(b => els.set(b.dataset.id, b));
+  groupDrag = { els, px: p.x, py: p.y, start, moved: false, snap: { syl: JSON.stringify(SYL), lay: JSON.stringify(layout) }, pushed: false }; try { g.setPointerCapture(ev.pointerId); } catch (e) {}
   groupDrag.fe = followEdge(ev, moveGroup);
   g.addEventListener('pointermove', onGroupDrag); g.addEventListener('pointerup', endGroupDrag); g.addEventListener('pointercancel', endGroupDrag);
   /* (its own press by name, so a stop run late — by a redraw, after another press began — ends this one only) */
@@ -4820,8 +5072,8 @@ function moveGroup(ev) {
   if (!groupDrag.moved && !groupDrag.pushed) { pushChartStep(groupDrag.snap); groupDrag.pushed = true; }
   groupDrag.moved = true;
   selBalls.forEach(bid => {
-    const st = groupDrag.start[bid]; const nx = st.x + dx, ny = st.y + dy; layout[bid] = { x: nx, y: ny };
-    const el = document.querySelector('#flowSvg .ball[data-id="' + bid + '"]'); if (el) el.setAttribute('transform', `translate(${(nx - 29).toFixed(1)},${(ny - 29).toFixed(1)})`);
+    const st = groupDrag.start[bid]; const nx = st.x + dx, ny = st.y + dy; layout[FMT.placeKey(bid)] = { x: nx, y: ny };
+    const el = groupDrag.els.get(bid); if (el) el.setAttribute('transform', `translate(${(nx - 29).toFixed(1)},${(ny - 29).toFixed(1)})`);
   });
   schedDragPaint();
 }
@@ -4855,7 +5107,7 @@ function moveBall(ev) {
   });
   if (gx !== null) alignGuides.push({ v: true, p: gx }); if (gy !== null) alignGuides.push({ v: false, p: gy });
   nx = Math.max(BALL_HALF, nx); ny = Math.max(BALL_HALF, ny);   /* never before the chart's start (onChart) */
-  layout[drag.id] = { x: nx, y: ny }; drag.moved = true; drag.g.setAttribute('transform', `translate(${(nx - 29).toFixed(1)},${(ny - 29).toFixed(1)})`);
+  layout[FMT.placeKey(drag.id)] = { x: nx, y: ny }; drag.moved = true; drag.g.setAttribute('transform', `translate(${(nx - 29).toFixed(1)},${(ny - 29).toFixed(1)})`);
   schedDragPaint();
 }
 function drawGuides() {
@@ -4873,13 +5125,31 @@ function endDrag(ev) {
 export let editId = null;
 export function openEdit(id) { const ev = byid[id]; if (!ev) return; editId = id; notify(); }
 export function closeEdit() { editId = null; notify(); }
+/* THE EVENTS THE LINKS BOX NAMES. It prints the codes joined by ", ", and a code may hold a comma or a blank of its own:
+   split at every comma, an event waiting for "A,B" was saved waiting for A and B though nobody had touched the box. Left
+   as it opened, it means the links the event has, and with more typed after them, those and the more. Typed otherwise, each stretch is read as the longest code on the chart it
+   spells; a piece that spells none stands by itself, to be told as no such event. */
+function linksTyped(text, ev) {
+  const own = ev.prereqs || [];
+  const shown = own.join(', '), kept = own.length > 0 && (text === shown || text.startsWith(shown + ','));
+  const rest = kept ? text.slice(shown.length + 1) : text, out = new Set(kept ? own : []);
+  const parts = rest.split(',');
+  let most = 1; SYL.forEach(e => { most = Math.max(most, e.id.split(',').length); });
+  for (let i = 0; i < parts.length;) {
+    let n = Math.min(most, parts.length - i), code = '';
+    for (; n > 0 && !code; n--) { const t = parts.slice(i, i + n).join(','); code = [i || kept ? t.replace(/^ /, '') : t, t.trim()].find(x => x && byid[x]) || ''; }
+    out.add(code || parts[i].trim()); i += code ? n + 1 : 1;
+  }
+  out.delete('');
+  return [...out];
+}
 /* Values from the modal; returns an error string, or null on success. */
 export async function saveEdit(vals) {
   const ev = byid[editId]; if (!ev) { closeEdit(); return null; }
   /* --- validate the prereq links before touching anything --- */
-  const raw = vals.links;
-  const list = [...new Set(raw.split(',').map(s => s.trim()).filter(Boolean))];
-  const bad = list.filter(p => !byid[p]);
+  const list = linksTyped(vals.links, ev);
+  /* (one the event has already may name an event a file left out: it was not typed here, and his other words are saved) */
+  const had = new Set(ev.prereqs || []), bad = list.filter(p => !byid[p] && !had.has(p));
   if (bad.length) return 'No such event: ' + bad.join(', ');
   if (list.includes(ev.id)) return 'An event cannot be its own prerequisite.';
   /* cycle guard: with the new links applied, ev must not reach itself */
@@ -4950,6 +5220,9 @@ export function nextOfCat(s, pred) {
 }
 export function stats(s) {
   const r = { buckets: {}, totDone: 0, totAct: 0 };
+  /* the total is every event on the chart, not the five rows' sum: one whose type is none of theirs (a file's) is on no
+     row, and the course read 100% complete with it still to do */
+  SYL.forEach(e => { const g = gradeOf(s, e.id); if (g === 'na') return; r.totAct++; if (DONE.has(g)) r.totDone++; });
   BUCKETS.forEach(b => {
     let total = 0, done = 0, na = 0;
     SYL.filter(e => b.types.includes(e.type)).forEach(e => {
@@ -4957,7 +5230,6 @@ export function stats(s) {
       if (g === 'na') { na++; return; } total++; if (DONE.has(g)) done++;
     });
     r.buckets[b.key] = { label: b.label, total, done, na, pct: total ? done / total : 0 };
-    r.totDone += done; r.totAct += total;
   });
   r.totPct = r.totAct ? r.totDone / r.totAct : 0;
   r.remaining = r.totAct - r.totDone;
@@ -5019,8 +5291,12 @@ export function flexOf(v) {
   const o = v && typeof v === 'object' && !Array.isArray(v) ? v : {};
   return { on: o.on !== false, from: flexProblem(o.from) ? FLEX_DEFAULT_FROM.slice() : o.from.slice() };
 }
-function flexFromMem() { FLEX = flexOf(sParse(memGet(kFlex()), null, 'object')); }
-async function loadFlex() { FLEX = flexOf(sParse(await sGet(kFlex()), null, 'object')); }
+function flexFromMem() { try { FLEX = flexOf(sParse(memGet(kFlex()), null, 'object')); } catch (e) { flexUnread(e); } }
+async function loadFlex() {
+  try { FLEX = flexOf(sParse(await sGet(kFlex()), null, 'object')); }
+  catch (e) { flexUnread(e); }
+}
+function flexUnread(e) { console.error('Tracker: the flex settings could not be read', e); FLEX = { on: true, from: FLEX_DEFAULT_FROM.slice() }; }
 /* the setting as it stands, a copy */
 export function flexSetting() { return { on: FLEX.on, from: FLEX.from.slice() }; }
 /* the settings window, opened by the ⚙ in the bar (D1014) — for everyone: a member sees it read-only (D1018). Held
@@ -5034,7 +5310,7 @@ export function mayChangeFlex() { return trackerIsAdmin(); }
 /* Change the setting — an admin's alone (D1014). Validated before anything is written; nothing written when nothing
    changed. Resolves { ok } or { ok: false, message } in the window's words. The write is one command (`trk.flex`),
    which the command gate may still refuse — then the stored row is unchanged and so is the screen. */
-export async function setFlexSetting(next) {
+export async function setFlexSetting(next, ticket) {
   if (!mayChangeFlex()) return { ok: false, message: 'Only an admin can change the flex settings.' };
   const n = next && typeof next === 'object' ? next : {};
   const want = { on: n.on !== false, from: Array.isArray(n.from) ? n.from.slice() : FLEX.from.slice() };
@@ -5042,7 +5318,8 @@ export async function setFlexSetting(next) {
   if (bad) return { ok: false, message: bad };
   if (want.on === FLEX.on && want.from.every((v, i) => v === FLEX.from[i])) return { ok: true };
   const json = JSON.stringify(want);
-  await trkQuietly(() => sSet(kFlex(), json));   /* (its refusal is said in the window's own words, just below) */
+  /* (its refusal is said in the window's own words, just below; from an import, in its closing report) */
+  await trkQuietly(() => (ticket ? importWrite(ticket, () => { sSet(kFlex(), json); }, 'trk.flex').catch(() => {}) : sSet(kFlex(), json)));
   if (memGet(kFlex()) !== json) { flexFromMem(); notify(); return { ok: false, message: 'The flex settings could not be saved. Try again.' }; }
   FLEX = flexOf(want);
   renderSide(); notify();
@@ -5167,12 +5444,12 @@ export async function setCourseStart(s, v) { if (courseStartOf(s) === (v || ''))
    today — the Tracker's own today (`isoToday`, the squadron's day), not Raptor's demo week; an input an upchit cut
    counts as cut (it is stored cut), and keeps the end it was filed with only where D999 kept it (`firstEnd`). The
    student is the man his roster entry is linked to (`pid`); a student with no link — none since D1005, but an older
-   record may carry one — and a student with no course start count nothing: `total` null, the panel's "—".
+   record may carry one — a student whose person the app does not hold, and a student with no course start count nothing: `total` null, the panel's "—".
    It feeds no bar: the currency bar counts only the days since his last currency flight (D1004). */
 const isoDay = iso => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || '')); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3]) / DAY : null; };
 export function downDaysOf(s) {
   const start = courseStartOf(s), pid = pidOf(s);
-  if (!pid) return { start, total: null, rows: [], why: 'unlinked' };
+  if (!personFor(pid)) return { start, total: null, rows: [], why: 'unlinked' };
   if (isoDay(start) == null) return { start: '', total: null, rows: [], why: 'nostart' };
   const today = isoToday(), s0 = isoDay(start), t = isoDay(today);
   const rows = [];
@@ -5214,10 +5491,18 @@ export async function setTarget2(s, v) { if ((paceOf(s).target2 || '') === (v ||
    (28 Sep 26) it IS a step ↶ takes back; the question stays. */
 export async function removeLull(s, i) {
   const l = (lulls[s] || [])[i]; if (!l) return;
-  if (!await uiConfirm('Remove ' + nameOf(s) + '’s lull period ' + fmt(parseD(l.start)) + ' → ' + fmt(parseD(l.end)) + '?')) return;
-  const now = lulls[s] || []; const at = now.indexOf(l); if (at < 0) return;
-  pushMarkUndo(s, 'the lull periods');
-  now.splice(at, 1); await saveLulls(s); renderSide();
+  const c = course, his = pressedBy();
+  if (!await uiConfirm(() => 'Remove ' + fullName(s) + '’s lull period ' + fmt(parseD(l.start)) + ' → ' + fmt(parseD(l.end)) + '?', s)) return;
+  /* at its turn, behind whatever is on its way: his delete, another chart. The period is found by its dates: his list may
+     have been read afresh under the question */
+  await onChain(async () => {
+    if (!his()) return;
+    if (c !== course) { trkRefused(); return; }            /* the period is one course's: another's student may wear his number (a file can bring that) */
+    if (!roster.some(x => x.id === s)) return;   /* he has left: his periods stay on record */
+    const now = lulls[s] || [], at = now.findIndex(x => x.start === l.start && x.end === l.end); if (at < 0) return;   /* gone already: what he asked for */
+    pushMarkUndo(s, 'the lull periods');
+    now.splice(at, 1); await saveLulls(s); renderSide();
+  });
 }
 export function calPrev() { calView = new Date(calView.getFullYear(), calView.getMonth() - 1, 1); notify(); }
 export function calNext() { calView = new Date(calView.getFullYear(), calView.getMonth() + 1, 1); notify(); }
@@ -5240,22 +5525,25 @@ export function openLullPicker(s, index) {
 }
 export function closeLullPicker() { lullPick = null; notify(); }
 export async function lullDayClick(iso) {
+  settleOpen();   /* a new sheet not redrawn yet: the window is shut, not refused (a refusal empties the chart being read) */
   if (!lullPick) return;
   if (!lullPick.start) { lullPick = { ...lullPick, start: iso }; notify(); return; }
   let a = lullPick.start, b = iso;
   if (parseD(b) < parseD(a)) { const t = a; a = b; b = t; }   /* clicked backwards */
-  const s = lullPick.student;
-  pushMarkUndo(s, 'the lull periods');   /* a period set or changed is one step (D372) */
-  lulls[s] = lulls[s] || [];
+  const s = lullPick.student, was = lulls[s] || [], next = was.slice();
   /* a period that is no longer there (an undo shortened the list under the calendar) is a
      new one — writing past the end left a hole, stored as null, and a null blanked the
      whole app on the next open (Fable's final read F1, 28 Sep 26) */
-  if (lullPick.index >= 0 && lullPick.index < lulls[s].length) lulls[s][lullPick.index] = { start: a, end: b };
-  else lulls[s].push({ start: a, end: b });
-  lulls[s].sort((x, y) => (x.start < y.start ? -1 : 1));
+  if (lullPick.index >= 0 && lullPick.index < next.length) next[lullPick.index] = { start: a, end: b };
+  else next.push({ start: a, end: b });
+  next.sort((x, y) => (x.start < y.start ? -1 : 1));
   lullPick = null;
+  if (sameLulls(was, next)) { renderSide(); return; }   /* nothing changed: no step, and Redo is kept (D4590) */
+  pushMarkUndo(s, 'the lull periods');   /* a period set or changed is one step (D372) */
+  lulls[s] = next;
   await saveLulls(s); renderSide();
 }
+const sameLulls = (x, y) => x.length === y.length && x.every((l, i) => l.start === y[i].start && l.end === y[i].end);
 
 /* ---------- copying periods between students ---------- */
 export let lullCopy = null;   /* {from, picked:[...]} while the tick-list is up */
@@ -5273,9 +5561,12 @@ export function setLullCopyAll(on) {
   lullCopy = { ...lullCopy, picked: on ? roster.map(r => r.id).filter(id => id !== lullCopy.from) : [] }; notify();
 }
 export async function applyLullCopy() {
+  settleOpen();   /* as lullDayClick */
   if (!lullCopy) return;
   const src = (lulls[lullCopy.from] || []).map(l => ({ start: l.start, end: l.end }));
-  const picked = lullCopy.picked;
+  /* only who changes is written, and is in the step: nobody, and there is no step (D4590) */
+  const picked = lullCopy.picked.filter(s => !sameLulls(lulls[s] || [], src));
+  if (!picked.length) { lullCopy = null; renderSide(); return; }
   pushGroupUndo(picked, 'the lull periods');   /* ONE step for every student ticked (D372) */
   // [CMDL-FINISH] §4 (Class B, R3-002) — copying the lull periods to every picked
   // student is ONE gesture = ONE envelope, not one save per student.
@@ -5322,8 +5613,11 @@ export function renderKeyBall() {
     const mid = (a0 + a1) / 2 * Math.PI / 180; const lr = rO + 10;
     const x = cx + lr * Math.cos(mid), y = cy + lr * Math.sin(mid);
     const anchor = Math.cos(mid) > 0.3 ? 'start' : Math.cos(mid) < -0.3 ? 'end' : 'middle';
-    const nm = r ? r.name : '', fs = keyFont(nm, anchor, x, on ? 21 : 19, on ? 800 : 700);
-    labels += `<text x="${x.toFixed(0)}" y="${(y + 7).toFixed(0)}" text-anchor="${anchor}" font-size="${fs.size}"${fs.squeeze ? ` textLength="${fs.squeeze}" lengthAdjust="spacingAndGlyphs"` : ''} font-weight="${on ? 800 : 700}" fill="${on ? PAL.accent : PAL.ink}">${escapeId(nm)}</text>`;
+    const nm = labelOf(r), fs = keyFont(nm, anchor, x, on ? 21 : 19, on ? 800 : 700);
+    /* an archived or deleted man's name is grey, but the picked man's keeps its blue; at the ring's top it stands a little
+       higher, clear of the two beside it (D4960, as drawn) */
+    const gone = !!r && !!goneWord(r.id), at = y + (gone && y < 33 ? -6 : 7);
+    labels += `<text x="${x.toFixed(0)}" y="${at.toFixed(0)}" text-anchor="${anchor}" font-size="${fs.size}"${fs.squeeze ? ` textLength="${fs.squeeze}" lengthAdjust="spacingAndGlyphs"` : ''} font-weight="${on ? 800 : 700}" fill="${on ? PAL.accent : PAL.ink}"${gone && !on ? ' style="fill:var(--muted)"' : ''}>${escapeId(nm)}</text>`;
   }
   /* Wide and short: the names run out to either side, so the box wants the shape
      of a name, not of a circle. The centre names the COURSE: `course` has been
@@ -5342,6 +5636,7 @@ export let pop = null;               /* {id, x, y} */
    so a grade lands dated the day it was pressed and the box can change it
    after. popFailDate is the day the next + records a failure on — today until
    the user picks another. Both are per pop-up, never stored on their own. */
+let popWho = null;                       /* the student picked as it opened (settleOpen) */
 export let popDoneDate = '';
 export let popFailDate = '';
 export function isoOf(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
@@ -5354,7 +5649,7 @@ export function openPop(id, evt) {
   /* the keyboard carries on from the event a pop-up was opened on, however it was opened (D980) */
   if (kbdId !== id) kbdCame = null;
   kbdId = id; popByKey = !!(evt && evt.byKey);
-  pop = { id, x: evt.clientX, y: evt.clientY };
+  pop = { id, x: evt.clientX, y: evt.clientY }; popWho = active;
   popDoneDate = doneDate(active, id) || isoToday();
   popFailDate = isoToday();
   popMsg = null; popDonePartial = false; popFailPartial = false;
@@ -5749,8 +6044,15 @@ function settleLastFlown(s) {
    an Escape meant for them closed the window behind instead (his D2112; the read of 23 Dec 26, F5). The ones that follow the pointer do not:
    they go with it. */
 let bubbleKept = null;
+let bubbleHtml = null;   /* what the open bubble says, asked again when somebody in the app changes; as he leaves, the chart drawn anew takes it down (renderBoard) */
+function redrawBubble() {
+  if (!bubbleHtml || !detailBubbleShown()) return;
+  const now = bubbleHtml(), b = document.getElementById('detailBubble');
+  if (now == null) hideDetailBubble(); else if (now !== b.trkHtml) b.innerHTML = b.trkHtml = now;
+}
 export function hideDetailBubble() {
   if (bubbleKept) { bubbleKept(); bubbleKept = null; }
+  bubbleHtml = null;
   const b = document.getElementById('detailBubble'); if (b) { b.style.display = 'none'; b.classList.remove('kept'); }
 }
 /* the bubble is up — its one element on the page body, shown by showDetailBubble (the guard's `bubble`, TRK_WINDOWS) */
@@ -5762,7 +6064,8 @@ function showDetailBubble(id, anchorEl, html, kept) {
   /* The event's details, then the selected student's own record on it (grade,
      the day, each failure's day) — so the bubble answers for the person the
      chart is showing, not only for the event. */
-  b.innerHTML = html != null ? html : `<div class="dbId">${escapeId(id)}</div>${infoHtml(id, 'bubble')}${markHtml(active, id)}`;
+  bubbleHtml = html || (() => (byid[id] ? `<div class="dbId">${escapeId(id)}</div>${infoHtml(id, 'bubble')}${markHtml(active, id)}` : null));
+  b.innerHTML = b.trkHtml = bubbleHtml() || '';
   b.style.display = 'block'; b.style.left = '-9999px'; b.style.top = '0px';
   const r = anchorEl.getBoundingClientRect();
   const bw = b.offsetWidth, bh = b.offsetHeight, gap = 8, vw = innerWidth, vh = innerHeight;
@@ -5787,10 +6090,10 @@ export function showFailBubble(s, id, i, el, kept) {
   if (!el) return;
   const fd = failDates(s, id); if (i < 0 || i >= fd.length) return;
   const nm = infoFor(id).name;
-  const html = `<div class="dbId">${escapeId(failLabel(id, i))}</div>` +
+  const html = () => (!roster.some(r => r.id === s) ? null : `<div class="dbId">${escapeId(failLabel(id, i))}</div>` +
     (nm ? `<div style="font-weight:600;margin-bottom:3px">${escapeId(nm)}</div>` : '') +
-    `<b>${escapeId(nameOf(s))}:</b> ${ORD(i + 1)} failure of ${fd.length} on ${escapeId(id)}<br>` +
-    `<b>Failed on:</b> ${fd[i] ? fmt(parseD(fd[i])) : 'date not recorded'}`;
+    `<b>${nameHtml(s)}:</b> ${ORD(i + 1)} failure of ${fd.length} on ${escapeId(id)}<br>` +
+    `<b>Failed on:</b> ${fd[i] ? fmt(parseD(fd[i])) : 'date not recorded'}`);
   showDetailBubble(id, el, html, kept);
 }
 /* Tapping a chip snaps the chart to that ball, whichever tab a phone is on, and
@@ -5854,40 +6157,25 @@ export function openShowAll() { showAllOpen = true; notify(); }
 export function closeShowAll() { showAllOpen = false; notify(); }
 
 /* ---------- roster / course ops ---------- */
-/* + Add (9 Sep 26): the same dialog it always was, with the squadron roster
-   above the text box. A PICK adds the person under their callsign — upper-
-   cased, as every roster name is — and records the link; a TYPED name adds an
-   unlinked student exactly as before (a visitor from another unit, or the
-   smoke suite's #dlgInput flow). Somebody already on the roster is not added
-   twice (the silent dedupe of old) but the link is recorded for them.
-   NO ROSTER = THE OLD PROMPT, byte for byte. Kept first for the standalone
-   app (owner, 9 Sep 26), which D1538 retired (31 Oct 26 — the Tracker is never
-   exported again); it stays because Raptor itself can hand over nobody: the
-   roster offers aircrew only (peoplewire.ts projectForTracker), so a new
-   shared store whose one person is ground crew, or a roster whose aircrew are
-   all archived, offers an empty list ([TRK-STANDALONE-LEFTOVERS], 5 Nov 26 —
-   pinned in tracker.test.tsx). An empty list must not draw an empty roster
-   section, a search box or a "nobody matches" line — so the picker only
-   exists when there is somebody to offer. */
-/* The enrolment belongs to the COURSE, not the chart: pace and lull periods
-   are filed under it, so the same person added to a second chart of the
-   course must land under the SAME id. Looked up across every roster of the
-   course — the person id first (a callsign can change in Raptor), then the
-   name — and the existing entry's name is kept so every chart agrees. Every
-   syllabus the STORE knows, not the visible ones: somebody enrolled only on a
-   chart that is currently hidden is still enrolled, and minting them a second
-   id would split their pace and lull periods off their marks. */
-export async function findEnrolment(pid, name) {
-  let byPid = null, byNm = null;
-  const c = course, syls = await storeSylIds(c), cur = curSylId();
-  /* the stored rosters read together (reads only), then searched in the same chart order, so the first match still wins */
-  const stored = await Promise.all(syls.map(n => (n === cur ? null : sGet(kRosterFor(c, n)))));
-  syls.forEach((n, i) => {
-    const r = (n === cur) ? roster : sParse(stored[i], [], 'array').filter(isEntry);
-    for (const e of r) { if (pid && e.pid === pid && !byPid) byPid = e; if (e.name === name && !byNm) byNm = e; }
-  });
-  return { byPid, byNm };
+/* WHO A STUDENT IS (his D4900, 31 Dec 26 — [TRK-NO-TYPED-STUDENT]): one of the app's people, picked from the roster and never
+   typed, known by his person's fixed id alone. A name finds nobody: two men of one callsign, a callsign changed, or one given
+   on to a new man, each gave one man's grades to another while it did.
+   HIS ENROLMENT BELONGS TO THE COURSE, not the chart: pace and lull periods are filed under it, so the same man added to a
+   second chart of the course lands under the SAME id. Every list of the course is asked, hidden charts too (somebody enrolled
+   only on a chart put away is still enrolled), and each must come back whole: one short could hide him, and he would be given
+   a second id, his pace and lull periods left on the first. The chart on screen is asked of the list in hand, which the save
+   itself compares with the one held (checkSheet): read again here, a man somebody else had just added to it, on another
+   browser, stopped every + Add of this one, where both are to stay (D462). */
+export async function findEnrolment(pid) {
+  const c = course, cur = curSylId(), lists = await Promise.all((await storeSylIds(c)).map(n => (n === cur ? roster : wholeList(c, n))));
+  for (const l of lists) { const e = l.find(x => x.pid === pid); if (e) return e; }
+  return undefined;
 }
+export const NO_AIRCREW = 'There are no aircrew on the squadron roster. An admin can add them on Admin → Users.';
+/* whose press it is: the session and the squadron it was made in. Another now, and it does nothing and says nothing */
+const pressedBy = () => { const s = sessionSerial, u = storageUnit(); return () => s === sessionSerial && u === storageUnit(); };
+/* + Add: the roster to pick from, the course start above it (owner D1003, D1018 — 18 Oct 26: today by default, and above
+   because a tap on a name adds him at once). With no aircrew to offer it says so, and there is no window (D4901). */
 export async function addStudent() {
   /* the guard is a BARE read, not an awaited helper: every entry point here
      raises its dialog before the first await (the browser spends the click),
@@ -5896,65 +6184,63 @@ export async function addStudent() {
   /* the list is read LIVE while the box is open: a person added or taken off the roster
      meanwhile shows at once ([TRK-RETEST-NOTES] C11 — it kept the list it opened with) */
   const people = () => getPeople().map(p => ({ key: p.id, label: p.cs, sub: seatWord(p.seat) + (p.q ? ' · ' + p.q : '') }));
-  /* THE COURSE START IS SET HERE (owner D1003, D1018 — 18 Oct 26): a date box above the list, today by default — above
-     it because a tap on a name adds him at once. The typed-name box (nobody on the roster to offer) carries it too. */
-  const start = { label: 'Course start', value: isoToday() };
-  let r;
-  if (people().length) r = await uiPick('Add a crew member', people, { input: true, placeholder: 'Or type a callsign', listTitle: 'From the squadron roster', date: start });
-  else { const t = await _dlgShow('Student callsign:', { input: true, date: start }); r = t === null ? null : (t + ''); }
-  let v, link = null;
-  if (r && typeof r === 'object') {
-    const p = getPeople().find(x => x.id === r.pick); if (!p) return;
-    v = String(p.cs || '').trim().toUpperCase(); link = p.id;
-  } else v = (r || '').trim().toUpperCase();
-  if (!v) return;
-  const { byPid, byNm } = await findEnrolment(link, v);
-  /* a picked person whose callsign is already on the course under SOMEBODY
-     ELSE is a conflict the user resolves, never a silent second id */
-  if (link && byNm && byNm.pid && byNm.pid !== link) { await uiAlert('A student named ' + v + ' is already on this course, linked to a different person on the roster. Remove them first, or pick the other name.'); return; }
-  const src = byPid || byNm;
-  /* on the chain: a switch still loading would throw this push away, and a
-     switch starting mid-way would re-key the saves below */
-  await onChain(async () => {
-    let r = src ? roster.find(x => x.id === src.id) : null;
-    const isNew = !r;
-    /* [CMDL-FINISH] §4 (Class B) — HOIST the reused-enrolment reads (an enrolment
-       REUSED from another chart of this course already has a pace and lull periods,
-       both hanging off the course not the syllabus — loadStudent only fills those
-       for the roster it loaded) BEFORE the sync gesture, so the mem they mirror is
-       in the gesture's before-image. Then the roster/marks/dates writes are ONE
-       envelope. */
-    let paceRead = null, lullsRead = null;
-    if (isNew) {
-      r = src ? { id: src.id, name: src.name } : { id: mintId(), name: v };
-      const pid = (src && src.pid) || link; if (pid) r.pid = pid;
-      if (src) { paceRead = await sGet(kPace(course, r.id)); lullsRead = await sGet(kLulls(course, r.id)); }
-    }
-    trkGesture(() => {
-      if (isNew) {
-        roster.push(r); marks[r.id] = {}; dates[r.id] = { lastSyll: null, lastCurr: null };
-        if (paceRead) { try { pace[r.id] = JSON.parse(paceRead); } catch (_) {} }
-        if (lullsRead) { try { lulls[r.id] = JSON.parse(lullsRead); } catch (_) {} }
-        saveRoster(); saveMarks(r.id); saveDates(r.id);
-        /* his course start, from the box (D1003): only where he has no pace yet — an enrolment reused from another chart
-           of this course already has his, course start and all, and keeps it; the rest of a new pace is the default
-           loadStudent gives a student with none (the course plan's pace, else 2 a week) */
-        if (!paceRead && isWholeDay(start.value)) { pace[r.id] = { epw: plan.epw ?? 2, target: plan.target ?? null, target2: plan.target2 ?? null, courseStart: start.value }; savePace(r.id); }
-        /* a pace already kept for him (another chart of the course, an older backup) with NO course start takes the day
-           picked here; one already set still wins (the fresh read of job 7, 1 — it was dropped without a word) */
-        else if (isWholeDay(start.value) && !(pace[r.id] && pace[r.id].courseStart)) { pace[r.id] = { ...paceOf(r.id), courseStart: start.value }; savePace(r.id); }
-      } else if (link && !r.pid) { r.pid = link; saveRoster(); }
-      active = r.id; refreshActive(); renderBoard(); renderSide();
-    });
-    /* the student just added is the one on screen, so it is this person's pick too —
-       it never was, and the next visit reopened on the one before (Fable A13) */
-    if (active) prefSet(placePick('lastCrew:' + course), active);
-  });
+  if (!people().length) { await uiAlert(NO_AIRCREW); return; }
+  const start = { label: 'Course start', value: isoToday() }, his = pressedBy();
+  const r = await uiPick('Add a crew member', people, { listTitle: 'From the squadron roster', date: start });
+  if (!r) return;
+  /* on the chain: a switch still loading would throw this push away, and a switch starting mid-way would re-key the saves.
+     The chart on screen when his turn comes is the one he goes on. */
+  await onChain(() => (his() ? addPicked(r.pick, start.value) : undefined));
 }
+async function addPicked(pid, startDay) {
+  /* asked again at his turn: archived meanwhile, or the list held by a conversion, he is not added, and it is said */
+  const p = getPeople().find(x => x.id === pid);
+  if (!p || rosterHeld) { trkRefused(); return; }
+  /* every read BEFORE the command ([CMDL-FINISH] §4, Class B), each whole or not at all: his pace and lull periods hang off
+     the course, so an enrolment reused from another chart has them already, and one read short would be saved over */
+  let src, paceRead = '', lullsRead = '';
+  try {
+    src = await findEnrolment(pid);
+    if (src) { paceRead = await wholeText(kPace(course, src.id)); lullsRead = await wholeText(kLulls(course, src.id)); }
+  } catch (_) { trkRefused(); return; }
+  const on = src && roster.find(x => x.id === src.id);
+  /* already on this chart: he is the one on screen, and nothing is saved but a person missing from his entry here */
+  const e = on || { id: src ? src.id : mintId(), name: src ? src.name : String(p.cs || '').trim().toUpperCase(), pid };
+  const done = (on && on.pid ? trkGesture : changeRoster)(() => {
+    if (!on) {
+      roster.push(e); marks[e.id] = {}; dates[e.id] = { lastSyll: null, lastCurr: null };
+      if (paceRead) pace[e.id] = FMT.readPace(sParse(paceRead, null, 'object')) || coursePace();
+      if (lullsRead) lulls[e.id] = FMT.lullList(sParse(lullsRead, [], 'array'));
+      saveMarks(e.id); saveDates(e.id);
+      /* the course start picked in the box, where he has none: a new pace is the course plan's (else 2 a week), one kept
+         from another chart stays as it is, and a start already set wins (D1003; the fresh read of job 7, 1) */
+      if (isWholeDay(startDay) && !(paceRead && pace[e.id].courseStart)) { pace[e.id] = { ...(paceRead ? pace[e.id] : coursePace()), courseStart: startDay }; savePace(e.id); }
+    } else if (!on.pid) on.pid = pid;
+    active = e.id; refreshActive(); renderBoard(); renderSide();
+  });
+  /* the student just added is the one on screen, so it is this person's pick too —
+     it never was, and the next visit reopened on the one before (Fable A13) */
+  if (!(done && done.ok === false) && active) prefSet(placePick('lastCrew:' + course), active);
+}
+/* The question names a course, a chart and a man, and only they are acted on: with another chart on screen by its turn (a
+   switch, an import) it is refused and said. It took his marks off whichever chart had come up meanwhile. */
 export async function removeStudent(v) {
   if (rosterHeld) { await uiAlert(HELD_MSG); return; }
-  if (!await uiConfirm('Remove ' + nameOf(v) + ' from ' + curSylName() + '?\n\nTheir marks, dates, pace and lull periods on this syllabus are deleted.')) return;
-  await onChain(() => removeStudentNow(v));
+  const c = course, syl = curSylId(), his = pressedBy();
+  const at = curSylName();
+  if (!await uiConfirm(() => 'Remove ' + fullName(v) + ' from ' + at + '?\n\nTheir marks and dates on this syllabus are deleted. Their pace and lull periods are deleted too, unless this student is also on another syllabus of this course. This cannot be undone.', v)) return;
+  await onChain(() => {
+    if (!his()) return undefined;
+    if (c !== course || syl !== curSylId()) { trkRefused(); return undefined; }
+    return roster.some(x => x.id === v) ? removeStudentNow(v) : undefined;   /* gone already: what he asked for */
+  });
+}
+/* THE UNDO STEPS OF WHO LEAVES go, and he leaves any "Copy to…" step he was part of (liveEntry drops a step left with nobody).
+   Such a step is REPLACED, never changed in place: a refused Remove puts back the steps it found, and one changed where it
+   stood came back without him ([TRK-NO-TYPED-STUDENT], 31 Dec 26). */
+function dropUndoOf(gone) {
+  const rest = stack => stack.filter(u => !gone.has(u.who)).map(u => (u.group ? { ...u, group: u.group.filter(g => !gone.has(g.who)) } : u));
+  undoStack = rest(undoStack); redoStack = rest(redoStack);
 }
 async function removeStudentNow(v) {
   const c = course, syl = curSylId();
@@ -5963,21 +6249,20 @@ async function removeStudentNow(v) {
      and lull periods are still needed elsewhere, and the last-marked pointer.
      Then the removal and all its deletes are ONE synchronous envelope. */
   let elsewhere = false;
-  for (const sn of await storeSylIds(c)) {
-    if (sn === syl) continue;
-    const rr = await sGet(kRosterFor(c, sn));
-    if (sParse(rr, [], 'array').some(x => isEntry(x) && x.id === v)) { elsewhere = true; break; }
-  }
+  /* a list that does not come back whole cannot say he is on no other chart, and his pace would go: refused, and said */
+  try {
+    for (const sn of await storeSylIds(c)) {
+      if (sn === syl) continue;
+      // eslint-disable-next-line react-doctor/async-await-in-loop -- one chart's list after another, stopping at the first he is on; the storage under it is synchronous
+      if ((await wholeList(c, sn)).some(x => x.id === v)) { elsewhere = true; break; }
+    }
+  } catch (_) { trkRefused(); return; }
   const wasLastStudent = (await sGet(kLastStudent(c))) === v;
-  trkGesture(() => {
+  changeRoster(() => {
     roster = roster.filter(x => x.id !== v); delete marks[v]; delete dates[v];
     /* Their undo steps go with them: an Undo that brought a removed student's
        mark back would put a mark on nobody's chart. */
-    undoStack = undoStack.filter(e => e.who !== v); redoStack = redoStack.filter(e => e.who !== v);
-    /* ...and they leave any "Copy to…" step they were part of (liveEntry drops a step
-       left with nobody) */
-    for (const e of [...undoStack, ...redoStack]) if (e.group) e.group = e.group.filter(g => g.who !== v);
-    saveRoster();
+    dropUndoOf(new Set([v]));
     /* Deleting the roster entry alone left their name and every mark sitting in
        storage — and on a shared tracker, in the file the whole team reads. Worse,
        adding the same callsign back handed them the old pace and lull periods
@@ -6024,7 +6309,12 @@ export function leaveRunningCourses() {
   if (!ready || bootError || !getGonePeople().length) return Promise.resolve(0);
   return onChain(() => leaveRunningCoursesNow(new Set(getGonePeople())));
 }
+/* put off by a hold, stopped by a list that could not be read whole, or refused: still due, done after the next good reading */
 async function leaveRunningCoursesNow(gone) {
+  if (held()) { departuresDue = true; return 0; }
+  try { return await leaveCoursesOf(gone); } catch (e) { departuresDue = true; console.error('Tracker: a deleted man\'s courses could not be read', e); return 0; }
+}
+async function leaveCoursesOf(gone) {
   let left = 0;
   const wasActive = active;
   /* the charts' definitions as stored — the boot runs this before any course is loaded (customDefs is the loaded course's) */
@@ -6039,15 +6329,14 @@ async function leaveRunningCoursesNow(gone) {
     if (!(await sGet(kIdMig(c)))) continue;
     const here = n => c === course && n === curSylId();
     /* every list of the course, read first, then written in ONE gesture */
-    const syls = await storeSylIds(c), onScreen = syls.map(here);
-    /* the stored lists read together (reads only — every write waits for the gesture below), kept in chart order */
-    const stored = await Promise.all(syls.map((n, i) => (onScreen[i] ? null : sGet(kRosterFor(c, n)))));
-    const charts = syls.map((n, i) => ({ n, list: onScreen[i] ? roster.slice() : sParse(stored[i], [], 'array').filter(isEntry), leaves: new Set() }));
-    /* one enrolment is one man on every chart of the course, though only one of its lists may name the person (picked in
-       + Add on a second chart after a pencil gave the first his callsign) */
-    const pidOf = Object.create(null);
-    for (const { list } of charts) for (const e of list) if (e.pid && !pidOf[e.id]) pidOf[e.id] = e.pid;
-    const isGone = e => gone.has(e.pid || pidOf[e.id]), untested = e => isGone(e) && !e.goneKept;
+    const syls = await storeSylIds(c);
+    /* the lists read together (reads only — every write waits for the gesture below), kept in chart order; from the store, the
+       chart on screen too: an empty sheet is no evidence that he is on none */
+    const lists = await Promise.all(syls.map(n => wholeList(c, n)));
+    const charts = syls.map((n, i) => ({ n, list: lists[i], leaves: new Set() }));
+    /* each entry says who he is (D4900). A man whose marks did not come back whole is not judged today: he stays due */
+    const unread = new Set();
+    const isGone = e => gone.has(e.pid) && !unread.has(e.id), untested = e => isGone(e) && !e.goneKept;
     if (!charts.some(({ list }) => list.some(untested))) continue;
     /* THE TEST (D981), by the course: an event to do on any chart that is there, and he leaves them all. A man already
        found to have finished the course is asked only about a list that is new to him, by that chart alone. */
@@ -6058,7 +6347,8 @@ async function leaveRunningCoursesNow(gone) {
       for (const e of ch.list) {
         if (!untested(e)) continue;
         // eslint-disable-next-line react-doctor/async-await-in-loop -- reads only, one man's marks on one chart at a time; every write waits for the gesture below
-        const m = here(ch.n) ? (marks[e.id] || {}) : sParse(await sGet(kMarksFor(c, ch.n, e.id)), {}, 'object');
+        let text; try { text = await wholeText(kMarksFor(c, ch.n, e.id)); } catch (_) { unread.add(e.id); departuresDue = true; continue; }
+        const m = FMT.readMarks(sParse(text, {}, 'object'));
         const todo = evs.some(ev => { const g = m[ev.id] && m[ev.id].g; return !DONE.has(g) && g !== 'na'; });
         /* finished: he stays. A chart with no events is finished only by marks of his still stored on it (D4591, D132) */
         if (!todo && (evs.length || Object.values(m).some(x => x && (DONE.has(x.g) || x.g === 'na')))) continue;
@@ -6072,24 +6362,24 @@ async function leaveRunningCoursesNow(gone) {
     for (const ch of charts) for (const e of ch.list) if (isGone(e)) (goes(ch, e) ? went : stays).add(e.id);
     const off = new Set([...went].filter(v => !stays.has(v)));
     const lastS = await sGet(kLastStudent(c));
-    trkGesture(() => {
+    const done = trkGesture(() => {
+      if (TRK_COMMANDS && c === course) checkSheet();
       for (const ch of charts) {
         /* who leaves goes; a deleted man who stays has his place closed on this list */
         const { n, list } = ch; let closed = false;
-        const keep = list.filter(e => !goes(ch, e)).map(e => (ch.readable && untested(e)) ? (closed = true, { ...e, pid: e.pid || pidOf[e.id], goneKept: true }) : e);
+        const keep = list.filter(e => !goes(ch, e)).map(e => (ch.readable && untested(e)) ? (closed = true, { ...e, goneKept: true }) : e);
         if (keep.length === list.length && !closed) continue;
         if (!here(n)) { sSet(kRosterFor(c, n), JSON.stringify(keep)); continue; }
         /* the chart on screen: as the Students card's Remove leaves it, but nothing of his record is deleted */
         const leaving = new Set(list.filter(e => goes(ch, e)).map(e => e.id));
         roster = keep; for (const v of leaving) { delete marks[v]; delete dates[v]; }
-        undoStack = undoStack.filter(u => !leaving.has(u.who)); redoStack = redoStack.filter(u => !leaving.has(u.who));
-        for (const u of [...undoStack, ...redoStack]) if (u.group) u.group = u.group.filter(g => !leaving.has(g.who));
-        if (pop && leaving.size) closePop();
+        dropUndoOf(leaving);
         if (leaving.has(active)) active = roster[0] ? roster[0].id : null;
         sSet(kRosterFor(c, n), JSON.stringify(roster));
       }
       if (lastS && off.has(lastS)) delKey(kLastStudent(c));
     });
+    if (done && done.ok === false) { departuresDue = true; break; }
     if (c === course && off.has(prefGet(placePick('lastCrew:' + c)))) prefSet(placePick('lastCrew:' + c), '');
     left += went.size;
   }
@@ -6101,54 +6391,6 @@ async function leaveRunningCoursesNow(gone) {
   return left;
 }
 onGonePeople(() => { leaveRunningCourses(); });
-/* RENAME A STUDENT (10 Sep 26). A student IS an enrolment id and the name is
-   only a label (stable ids), so a rename touches ONE thing — the entry's
-   `name` — and nothing filed under the id moves. The pencil on each chip opens
-   this. Everyone may rename, exactly as everyone may + Add and Remove; only the
-   file portion (Import / Export) is the admin's, so this is NOT gated on the
-   file lock. It IS held while the id-migration is still running, the same as
-   adding and removing are, because saveRoster is a no-op then. A colon is
-   allowed: a student name is never a storage-key segment, unlike a course or
-   syllabus name. */
-export async function renameStudent(id) {
-  if (rosterHeld) { await uiAlert(HELD_MSG); return; }
-  const cur = roster.find(x => x.id === id); if (!cur) return;
-  const v = ((await uiPrompt('Rename “' + cur.name + '” to:', cur.name)) || '').trim().toUpperCase();
-  if (!v || v === cur.name) return;
-  /* Two students on the course sharing a name is the ambiguity + Add refuses:
-     byName and the dropdown would then resolve one of them at random. Looked up
-     course-wide, hidden charts included, the same way + Add finds an enrolment
-     — but a match on THIS enrolment (its own name) is not a clash. */
-  const { byNm } = await findEnrolment(null, v);
-  if (byNm && byNm.id !== id) { await uiAlert('A student named ' + v + ' is already on this course. Pick a different name.'); return; }
-  await onChain(async () => {
-    /* [CMDL-FINISH] §4 (Class C) — HOIST the other syllabi's stored rosters (read
-       across the whole course, the SAME breadth findEnrolment used for the clash
-       check above) BEFORE the gesture, so relabelling every roster the id sits on
-       lands as ONE envelope. */
-    const c = course, syl = curSylId();
-    const otherSyls = (await storeSylIds(c)).filter(sn => sn !== syl);
-    const otherRosters = new Map();
-    const otherRaw = await Promise.all(otherSyls.map(sn => sGet(kRosterFor(c, sn))));   /* reads only; the writes are the gesture's */
-    otherSyls.forEach((sn, i) => otherRosters.set(sn, sParse(otherRaw[i], [], 'array')));
-    trkGesture(() => {
-      /* The name is the enrolment's ONE label, and findEnrolment relies on every
-         chart of the course agreeing on it (a person can sit on several syllabi
-         under the same id). So set it on every roster the id appears in — the
-         live roster here plus each other syllabus's stored one — not just the
-         visible chart. No per-student record moves: they are keyed by the id. */
-      let hit = false;
-      const r = roster.find(x => x.id === id); if (r) { r.name = v; hit = true; saveRoster(); }
-      for (const sn of otherSyls) {
-        const rr = otherRosters.get(sn);
-        let changed = false;
-        for (const e of rr) { if (isEntry(e) && e.id === id && e.name !== v) { e.name = v; changed = true; } }
-        if (changed) { sSet(kRosterFor(c, sn), JSON.stringify(rr)); hit = true; }
-      }
-      if (hit) { refreshActive(); renderBoard(); renderSide(); }
-    });
-  });
-}
 export function setActive(v, opts) {
   active = v;
   /* ballTap passes land:false — a pick made ON the chart stays put. */
@@ -6264,6 +6506,7 @@ async function delKey(k) {
   return delKeyOne(k);
 }
 async function delKeyOne(k) {
+  if (heldBare(k)) { trkRefused(); return; }
   const saved = trkDelete(k);
   /* [CMDL-FINISH] §4 — inside a gesture the mem drop above is synchronous (the
      trkDelete raw branch while committing); record the DELETE so its storage
@@ -6333,8 +6576,8 @@ export async function switchSyllabus(v) {
   if (!await leaveFlowEdits('Discard them and switch to “' + nm + '”?', true)) { refreshSyl(); return; }
   /* the id flip rides the chain with the load: kMarks/kDates key on curSylId(),
      so a flip landing inside a roster write's tail re-keyed its saves */
-  await onChain(async () => { await openSylHere(v); await loadCourseNow(course); });
-  refreshCourses(); refreshSyl(); refreshActive(); renderBoard(); renderSide(); setSaveStatus('switched to ' + nm, 'ok');
+  await onChain(() => loadCourseNow(course, false, v));
+  refreshCourses(); refreshSyl(); refreshActive(); renderBoard(); renderSide(); saySwitched(nm);
 }
 /* ---------- reorder syllabi, courses or crew (modal is <OrdModal/>) ----------
    One mode variable, so only one list can ever be open and the modal keeps a
@@ -6380,19 +6623,27 @@ export async function saveCourseOrder(list) {
 /* renderBoard is NOT optional: wedge(i,n) slices every ball's ring by roster
    index, so without it the key re-orders while the balls keep the old
    assignment until the next grade. */
-export async function saveCrewOrder(list) {
+export async function saveCrewOrder(ids) {
   if (rosterHeld) { closeOrd(); await uiAlert(HELD_MSG); return; }
-  await onChain(async () => {
-    /* the modal lists names; rank the entries by them, anyone it did not
-       name (added meanwhile) keeps their place after */
-    const byN = new Map(roster.map(r => [r.name, r]));
-    const ranked = list.map(n => byN.get(n)).filter(Boolean);
+  const c = course, syl = curSylId(), his = pressedBy();
+  let done, asked = false;
+  await onChain(() => {
+    /* at its turn: another session's, or another chart on the screen by then, and this order is not that one's */
+    if (!his()) return;
+    if (c !== course || syl !== curSylId()) { trkRefused(); return; }
+    asked = true;
+    done = changeRoster(() => {
+    /* the window hands over each man's own number, never his name (two may wear one callsign); anyone it did not
+       hold (added meanwhile) keeps his place after */
+    const byId = new Map(roster.map(r => [r.id, r]));
+    const ranked = ids.map(i => byId.get(i)).filter(Boolean);
     const rankedSet = new Set(ranked);
     roster = [...ranked, ...roster.filter(r => !rankedSet.has(r))];
-    await saveRoster();
+    });
   });
+  if (!asked) return;
   closeOrd(); refreshActive(); renderBoard(); renderSide();
-  setSaveStatus('crew order saved', 'ok');
+  if (!(done && done.ok === false)) setSaveStatus('crew order saved', 'ok');   /* refused, it was said already */
 }
 export async function restoreHiddenSyl(id) {
   /* takes an ID (§9 CSID2-09). A deleted built-in was swept + tombstoned +
@@ -6410,6 +6661,8 @@ export async function restoreHiddenSyl(id) {
   refreshSyl();
   setSaveStatus('restored built-in “' + sylName(id) + '”', 'ok');
 }
+/* a chart or course that could not be read is not one he was switched to */
+function saySwitched(nm) { if (sheetHeld) setSaveStatus('', 'ok'); else setSaveStatus('switched to ' + nm, 'ok'); }
 export async function switchCourse(v) {
   /* v is a course ID (the dropdown's option value since 1B-i). */
   const nm = courseName(v) || v;
@@ -6421,7 +6674,7 @@ export async function switchCourse(v) {
   await loadCourse(v, true); refreshCourses(); refreshSyl(); refreshActive(); renderBoard(); renderSide();
   /* Same words as a syllabus switch. Left alone, the status kept saying
      "unsaved flow edits" about a chart that had just been discarded. */
-  setSaveStatus('switched to ' + nm, 'ok');
+  saySwitched(nm);
 }
 export async function addCourse() {
   if (!await leaveFlowEdits('Discard them and add a course?')) return;
@@ -6437,6 +6690,7 @@ export async function addCourse() {
   // [CMDL-FINISH] §4 (Class B) — the whole course creation (entry + plan + empty
   // rosters + migration flags) is ONE gesture = ONE envelope; the load after is a
   // separate async read.
+  const n = TRK_REFUSED_N;
   trkGesture(() => {
     COURSES.unshift({ id, name: v }); saveCourses();
     sSet(kPlan(id), JSON.stringify({ lulls: [], mode: 'pace', epw: 2, target: null, sylId: useId }));
@@ -6444,6 +6698,7 @@ export async function addCourse() {
     sSet(kRosterMig(id), '1');   /* clean start: add students yourself, no marks carried over */
     sSet(kIdMig(id), '1');       /* born id-keyed — there is nothing to convert */
   });
+  if (refusedSince(n)) return;
   await loadCourse(id); refreshCourses(); refreshSyl(); refreshActive(); renderBoard(); renderSide();
   setSaveStatus('course ' + v + ' created on the ' + sylName(useId) + ' syllabus — add students to begin', 'ok');
 }
@@ -6486,10 +6741,12 @@ export async function delCourse() {
      message box cannot draw the app's marks, so the typed ↺ and ⇅ went (D1860, 8 Nov 26) */
   if (!await uiConfirm('Delete course ' + curCourseName() + '?\n\nIts students and marks are kept: Restore in Reorder courses brings it back in this browser.')) return;
   const gone = COURSES.find(c => c.id === course);
+  const n = TRK_REFUSED_N;
   trkGesture(() => {
     COURSES = COURSES.filter(c => c.id !== course); saveCourses();
     if (gone && isCourseEntry(gone)) { DELCOURSES = [...DELCOURSES.filter(c => c.id !== gone.id), { id: gone.id, name: gone.name }]; sSet(kDelCourses, JSON.stringify(DELCOURSES)); }
-  });
+  });  if (refusedSince(n)) return;
+
   await loadCourse(COURSES[0] && COURSES[0].id); refreshCourses(); refreshActive(); renderBoard(); renderSide();
 }
 /* Back into the dropdown, at the end, under its own id. A course made since
@@ -6500,47 +6757,19 @@ export async function restoreCourse(id) {
   if (COURSES.some(c => isCourseEntry(c) && c.id === id)) { DELCOURSES = DELCOURSES.filter(c => c.id !== id); await sSet(kDelCourses, JSON.stringify(DELCOURSES)); refreshCourses(); return; }
   let nm = e.name;
   if (COURSES.some(c => isCourseEntry(c) && c.name === nm)) { let n = 2; nm = e.name + ' (restored)'; while (COURSES.some(c => c.name === nm)) nm = e.name + ' (restored ' + (n++) + ')'; }
+  const n = TRK_REFUSED_N;
   trkGesture(() => {
     DELCOURSES = DELCOURSES.filter(c => c.id !== id); sSet(kDelCourses, JSON.stringify(DELCOURSES));
     COURSES = [...COURSES, { id, name: nm }]; saveCourses();
   });
+  if (refusedSince(n)) return;
   refreshCourses();
   setSaveStatus('restored course “' + nm + '”', 'ok');
 }
 
-/* ---------- syllabus editor (JSON modal) ---------- */
-export let sylModalOpen = false;
-export function openModal() { sylModalOpen = true; notify(); }
-export function closeModal() { sylModalOpen = false; notify(); }
-/* Returns an error string, or null on success. */
-export async function saveSylText(text) {
-  try {
-    const arr = JSON.parse(text);
-    if (!Array.isArray(arr)) throw new Error('Must be a JSON array');
-    /* an event's code is TEXT, as Import requires: marks are filed under it, and a bare number (101 for "101") never matched
-       its own marks, so deleting the event left them stored (D124) */
-    const code = x => typeof x === 'number' ? String(x) : x;
-    arr.forEach((e, i) => {
-      if (typeof e.id === 'number') e.id = code(e.id);
-      if (Array.isArray(e.prereqs)) e.prereqs = e.prereqs.map(code);
-      if (!e.id || typeof e.id !== 'string' || !e.type) throw new Error('Event ' + i + ' needs id and type');
-      e.phase = e.phase || 'Unphased'; e.seq = (e.seq != null) ? e.seq : i; e.prereqs = e.prereqs || [];
-    });
-    /* the same refusal as + Add (D124): a code deleted from this chart and not
-       saved yet still has its marks filed, so putting it back through the list
-       would bring them back with it (the two code reads, Fable F-B) */
-    const gone = (sylSource(curSylId()) || []).map(e => e && e.id).filter(x => x && !byid[x]);
-    const goneSet = new Set(gone);
-    const back = arr.map(e => e.id).filter(x => goneSet.has(x));
-    if (back.length) throw new Error('“' + back.join(', ') + '” was deleted from this chart and that is not saved yet. Press ✓ Save changes first (its marks are removed then), or Undo to bring it back.');
-    pushUndo(); SYL = arr; byid = {}; SYL.forEach(e => byid[e.id] = e); markDirty(); closeModal(); refreshSyl(); renderBoard(); renderSide();
-    return null;
-  } catch (err) { return err.message; }
-}
-
 /* ---------- arrange mode, editor tools, duplicate & save changes ---------- */
 /* STRUCTURE edits — adding or removing events, connecting prerequisites,
-   drawn lines, arrows, fonts, the JSON editor, undo/redo — are the ONE kind of
+   drawn lines, arrows, fonts, undo/redo — are the ONE kind of
    work that waits for ✓ Save changes: the editing session is a unit (undo runs
    back to the last save), so SYL is written on the press. A MOVED BALL is not
    one of them: endDrag saves its position on the drop (saveLayout), as marks,
@@ -6577,8 +6806,7 @@ export async function persistSyl() {
      export → import. The same rule the import follows ([HUMAN-RETEST] F7; the
      re-walk found this second writer, 23 Sep 26). */
   const shipped = isBuiltinSylId(id) ? SYLLABI[builtinBaseOf(id)] : null;
-  // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- this copy becomes the saved chart: the ball editor clears a name or number by setting it undefined, and JSON drops those keys as the stored chart does
-  const def = JSON.parse(JSON.stringify(SYL));
+  const def = defToSave(id);
   /* the chart itself saved INSIDE the sweep's gesture: its marks and the chart they went with, one saved group */
   const refusedBefore = TRK_REFUSED_N;
   await sweepChart(id, new Set(gone), saved, SYL, () => {
@@ -6588,7 +6816,7 @@ export async function persistSyl() {
   });
   /* THE SAVE WAS REFUSED (W3-F4): the edit stays as it is, still to be saved — never cleared, never "saved". The command
      layer put the chart's records back; the draft on screen and its Undo list are the ones he had (trkStore.restore). */
-  if (TRK_REFUSED_N !== refusedBefore) { sylDirty = true; notify(); return false; }
+  if (TRK_REFUSED_N !== refusedBefore) { notify(); return false; }   /* the roll back has set the button: lit over his edits, unlit under a hold */
   clearDirty(); refreshSyl(); renderBoard(); renderSide();
   setSaveStatus('syllabus “' + sylName(id) + '” saved' + (isBuiltinSylId(id) && sylHasOwnDef(id) ? ' (overrides the built-in)' : ''), 'ok');
   return true;
@@ -6599,9 +6827,8 @@ export async function persistSyl() {
    together, as switchSyllabus's do — see loadChain. */
 async function switchSylNow(id) {
   await onChain(async () => {
-    await openSylHere(id);
     if (typeof flushNow === 'function') { try { await flushNow(); } catch (_) {} }
-    clearDirty(); await loadCourseNow(course);
+    clearDirty(); await loadCourseNow(course, false, id);
   });
 }
 /* the first live syllabus id OTHER than `id` (a delete's landing chart). */
@@ -6686,13 +6913,14 @@ async function sweepChart(sylId, kill, before, after, also) {
     const pre = 'v3:' + c + ':' + sylId + ':m:';
     for (const k of ((await storage.list(pre)).keys || [])) {
       // eslint-disable-next-line react-doctor/async-await-in-loop -- gathers the sweep's keys in the fixed order its deletes and writes then run in, so they stay sequential
-      const m = sParse(await sGet(k), null, 'object'); if (!m) continue;
+      const stored = sParse(await sGet(k), null, 'object'); if (!stored) continue;
+      const m = { ...FMT.readMarks(stored) };   /* read as everywhere: these go back in hand below */
       const hit = Object.keys(m).filter(x => kill.has(x));
       const s = k.slice(pre.length);
       if (hit.length) { for (const x of hit) delete m[x]; writes.push({ k, v: JSON.stringify(m), c, s, m }); }
       if (typeMoved || hit.some(x => was.has(x))) {
         const dk = kDatesFor(c, sylId, s);
-        const d0 = sParse(await sGet(dk), null, 'object');
+        const d0 = FMT.readDates(sParse(await sGet(dk), null, 'object'));
         const d = settledDates(d0, latestFlown(m, isFlightNow));
         const same = d0 && (d0.lastSyll || null) === (d.lastSyll || null) && (d0.lastCurr || null) === (d.lastCurr || null) && !!d0.handSyll === !!d.handSyll && !!d0.handCurr === !!d.handCurr;
         if (!same) { stamp(d); writes.push({ k: dk, v: JSON.stringify(d), c, s, d }); }
@@ -6727,6 +6955,7 @@ async function sweepChart(sylId, kill, before, after, also) {
    under it, add the entry. NO mark copy — the student layer starts EMPTY on the
    copy (a change from before, acceptable under the reset, §6). Colon allowed (§8). */
 export async function dupSyl() {
+  if (held()) { trkRefused(); return; }   /* a copy of what could not be read is no copy */
   const srcId = curSylId();
   /* The copy is made from the chart AS IT IS ON SCREEN, and switching to it then
      dropped the original's unsaved edits without a word — the edits moved into
@@ -6747,8 +6976,7 @@ export async function dupSyl() {
      is best-effort at the gesture boundary (the status line shows "local only" on
      failure), so the old mid-sequence rollback is neither reachable nor needed. */
   const id = mintSylId();
-  // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- this copy becomes the new chart's saved record: the ball editor clears a name or number by setting it undefined, and JSON drops those keys as the stored chart does
-  const defCopy = JSON.parse(JSON.stringify(SYL));
+  const defCopy = defToSave(srcId);
   const layoutSnap = await snapshotLayout(srcId);
   /* The copy reads exactly as the chart it came from, details included
      (D126: details belong to a chart, so the copy takes this chart's). A copy is
@@ -6760,6 +6988,7 @@ export async function dupSyl() {
     const d = diffDetails(shippedDetails(EVENT_INFO, EVENT_INFO_BY_SYL, null, e.id), infoFor(e.id, srcId));
     if (d) infoCopy[e.id] = d;
   }
+  const n = TRK_REFUSED_N;
   trkGesture(() => {
     customDefs[id] = defCopy;
     sSet(kSyls(course), JSON.stringify(customDefs));
@@ -6768,6 +6997,7 @@ export async function dupSyl() {
     SYLS.push({ id, name: ensureUniqueLabel(id, nm) }); saveSylCat();
     if (!SYL_ORDER.includes(id)) { SYL_ORDER.push(id); saveSylOrder(); }
   });
+  if (refusedSince(n)) return;
   try {
     await switchSylNow(id);
     refreshSyl(); refreshActive(); renderBoard(); renderSide();
@@ -6790,6 +7020,7 @@ export async function addSyl() {
      layout are ONE envelope; the switch + reload after is a separate async step.
      (See dupSyl for why the old storage-error rollback is gone.) */
   const id = mintSylId();
+  const n = TRK_REFUSED_N;
   trkGesture(() => {
     customDefs[id] = [];                                   /* empty event list */
     sSet(kSyls(course), JSON.stringify(customDefs));
@@ -6797,6 +7028,7 @@ export async function addSyl() {
     SYLS.push({ id, name: ensureUniqueLabel(id, nm) }); saveSylCat();
     if (!SYL_ORDER.includes(id)) { SYL_ORDER.push(id); saveSylOrder(); }
   });
+  if (refusedSince(n)) return;
   try {
     await switchSylNow(id);
     refreshSyl(); refreshActive(); renderBoard(); renderSide();
@@ -6873,6 +7105,7 @@ export async function delSyl() {
        scans + reads) FIRST, then apply deletes + catalogue drop + plan repairs as
        ONE synchronous envelope. The switch + reload after is a separate step. */
     const { dels, planFixes } = await planSylSweep(id, fallback);
+    const n = TRK_REFUSED_N;
     trkGesture(() => {
       for (const k of dels) delKey(k);
       for (const f of planFixes) { sSet(f.key, f.value); if (f.c === course) plan = f.plan; }
@@ -6887,6 +7120,7 @@ export async function delSyl() {
       SYL_ORDER = SYL_ORDER.filter(x => x !== id);
       saveSylCat(); saveSylPrefs(); saveSylOrder();
     });
+    if (refusedSince(n)) return;
     await switchSylNow(fallback);
     refreshCourses(); refreshSyl(); refreshActive(); renderBoard(); renderSide();
     setSaveStatus('deleted syllabus “' + nm + '”', 'ok');
@@ -6999,7 +7233,7 @@ export async function handleDeleteKey(e) {
   if (!selBalls.size) return;
   const t = e.target, tag = (t && t.tagName || '').toLowerCase();
   if (tag === 'input' || tag === 'textarea' || tag === 'select' || (t && t.isContentEditable)) return;
-  if (editId != null || sylModalOpen) return;
+  if (editId != null) return;
   e.preventDefault();
   await deleteEvents([...selBalls]);
 }
@@ -7042,12 +7276,12 @@ export function selectAllClick() {
 export function currentFont() {
   const f = layout.__font || {};
   const id = selBalls.size ? [...selBalls][0] : null;
-  return (id && f[id]) || f.__all || 8.5;
+  return (id && f[FMT.placeKey(id)]) || f.__all || 8.5;
 }
 export function setFont(v) {
   v = parseFloat(v) || 8.5;
   pushUndo(); layout.__font = layout.__font || {};
-  if (selBalls.size) selBalls.forEach(id => layout.__font[id] = v); else layout.__font.__all = v;
+  if (selBalls.size) selBalls.forEach(id => layout.__font[FMT.placeKey(id)] = v); else layout.__font.__all = v;
   markDirty(); saveLayout(); renderBoard();
 }
 export async function resetLayoutClick() {
@@ -7086,21 +7320,16 @@ async function deleteEvents(ids) {
       else if (an.t === 'edge' && (kill.has(an.p) || kill.has(an.c))) L[k] = null;
     });
   });
-  if (layout.__derived) layout.__derived = layout.__derived.filter(k => { const p = k.split('▸')[0], c = k.split('▸')[1]; return !kill.has(p) && !kill.has(c); });
-  byid = {}; SYL.forEach(e => byid[e.id] = e);
+  const live = ek => isLineKey(ek) || !ends(ek).some(x => kill.has(x));   /* free-line keys aren't event pairs */
+  if (layout.__derived) layout.__derived = layout.__derived.filter(live);
+  indexEvents();
   kill.forEach(id => {
-    delete layout[id];
-    if (layout.__font) delete layout.__font[id];
+    delete layout[FMT.placeKey(id)];
+    if (layout.__font) delete layout.__font[FMT.placeKey(id)];
   });
-  for (const k in edgeMeta) { const parts = k.split('▸'); if (kill.has(parts[0]) || kill.has(parts[1])) delete edgeMeta[k]; }
-  {
-    const live = ek => {
-      if (isLineKey(ek)) return true;   /* free-line keys aren't event pairs */
-      const parts = ek.split('▸'); return !kill.has(parts[0]) && !kill.has(parts[1]);
-    };
-    merges = new Set([...merges].filter(mk => (mk + '').split('|').every(live)));
-    unmerges = new Set([...unmerges].filter(mk => (mk + '').split('|').every(live)));
-  }
+  for (const k in edgeMeta) if (!live(k)) delete edgeMeta[k];
+  merges = new Set([...merges].filter(mk => halves(mk).every(live)));
+  unmerges = new Set([...unmerges].filter(mk => halves(mk).every(live)));
   selBalls = new Set();
   markDirty(); await saveLayout(); refreshSyl(); renderBoard(); renderSide();
   setSaveStatus(list.length + ' event' + (list.length === 1 ? '' : 's') + ' deleted — Undo restores them', 'ok');
@@ -7183,7 +7412,7 @@ function isUiBusy() {
   try {
     if (arrangeMode) return true;
     if (drag) return true;
-    if (editId != null || sylModalOpen) return true;
+    if (editId != null) return true;
     if (pop) return true;
   } catch (e) {}
   return false;
@@ -7192,20 +7421,31 @@ function isUiBusy() {
 async function reloadFromStore() {
   const keepActive = active;
   const keepCal = calView;
-  await loadCourses();
-  await loadDelCourses();
-  try { await loadSylPrefs(); } catch (_) {}
-  await loadSylCat();
-  if (bootError) { notify(); return; }   /* an invalid stored id fails closed (CSID-B07); App shows the reload panel */
-  await reconcileBuiltins();
-  await loadSylOrder();
-  await loadEventInfo();
-  await loadFlex();
-  const c = COURSES.some(x => isCourseEntry(x) && x.id === course) ? course : (COURSES[0] && COURSES[0].id);
-  await loadCourse(c);
-  /* a file made before a man was deleted names him again: he leaves the courses still running for him here, as at a start
-     (D981) — after the chart on screen is loaded, whose list this reads */
-  await leaveRunningCourses();
+  /* one turn of the load queue, held from its start: a press between two of these readings would save half of one */
+  await onChain(async () => {
+    const repairs = new Map();
+    sheetHeld = true;
+    /* a file made before a man was deleted names him again: he leaves the courses still running for him here, as at a start
+       (D981) — after the chart on screen is loaded, whose list this reads; due from here, whichever reading gets there */
+    departuresDue = getGonePeople().length > 0;
+    try {
+      /* these are read by loaders that take a short answer for an empty one: asked for whole first */
+      // eslint-disable-next-line react-doctor/async-await-in-loop -- eight records, one after another; the storage under it is synchronous
+      for (const k of [kCourses, kDelCourses, kSylCat(), kSylOrder(), kSylHidden(), kSylTomb(), kFlex(), kEventInfo()]) await wholeText(k);
+      await loadCourses();
+      await loadDelCourses();
+      try { await loadSylPrefs(); } catch (_) {}
+      await loadSylCat();
+      if (bootError) return;   /* an invalid stored id fails closed (CSID-B07); App shows the reload panel */
+      if (reconcileBuiltinsSync()) repairs.set(kSylCat(), JSON.stringify(SYLS));
+      await loadSylOrder();
+      await loadEventInfo();
+      await loadFlex();
+    } catch (e) { holdSheet(e); return; }
+    const c = COURSES.some(x => isCourseEntry(x) && x.id === course) ? course : (COURSES[0] && COURSES[0].id);
+    await loadCourseNow(c, false, null, repairs);
+  });
+  if (bootError) { notify(); return; }
   if (keepActive && roster.some(r => r.id === keepActive)) active = keepActive;
   if (keepCal) calView = keepCal;
   refreshCourses(); refreshSyl(); refreshActive(); renderBoard(); renderSide();
@@ -7230,13 +7470,14 @@ export async function collectCharts(ids, opts) {
   const list = (ids && ids.length) ? ids : orderedSylIds();
   const syllabi = {}, layouts = {}, order = [], sylcat = [];
   for (const id of list) {
-    const src = sylSource(id); if (!src) continue;
+    const src = sylBackup(id); if (!src) continue;
     order.push(id);
-    syllabi[id] = structuredClone(src);
+    // eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- a file is its JSON text, and what Import could take as text Export must give: structuredClone fails on a value nested deep
+    syllabi[id] = JSON.parse(JSON.stringify(src));
     sylcat.push(sylcatEntryOf(id));
   }
   /* every chart's layout read together (an export only reads), then filed in the charts' order */
-  const snaps = await Promise.all(order.map(id => layoutSnapshotFor(id, syllabi[id])));
+  const snaps = await Promise.all(order.map(id => layoutSnapshotFor(id, sylSource(id))));
   order.forEach((id, i) => { layouts[id] = snaps[i]; });
   /* each exported chart's OWN detail edits, keyed by the chart (D126), and
      nothing else: the file used to carry the whole baked table, and an import
@@ -7273,6 +7514,8 @@ export async function collectStudents() {
   for (const cE of COURSES) {
     const c = cE.id;   /* export keys byCourse by the course id since 1B-i */
     const { block } = await readCourseBlock(c, false);
+    /* each student goes out under his callsign of now; one whose person the app does not hold, under the name he came with */
+    for (const b of Object.values(block.bySyllabus)) for (const e of b.roster) if (isEntry(e)) e.name = labelOf(e);
     /* a course the migration could not finish (a write that did not land)
        still exports whole: converted on the fly, its old links folded in */
     if (await sGet(kIdMig(c))) { byCourse[c] = block; continue; }
@@ -7332,11 +7575,14 @@ function upsertSylEntry(id, label, fileEntry, isAddNew) {
      never overwrites a local one. */
   if (fileUserNamed && label) { e.name = ensureUniqueLabel(id, label); e.userNamed = true; }
 }
-export async function applyCharts(charts, opts) {
+export async function applyCharts(charts, opts, ticket) {
   const o = opts || {};
   const list = (o.ids && o.ids.length) ? o.ids : (charts.order || Object.keys(charts.syllabi || {}));
   const catById = new Map((charts.sylcat || []).map(e => [e.id, e]));
   const applied = [], pairs = [];
+  await importWrite(ticket, () => {
+  /* a sheet that could not be read may hold no chart's events in hand: added to those, every other chart would go */
+  if (sheetHeld) customDefs = sParse(memGet(kSyls(course)), {}, 'object');
   for (const src of list) {
     const events = (charts.syllabi || {})[src];
     if (!events) continue;
@@ -7355,8 +7601,7 @@ export async function applyCharts(charts, opts) {
        back brings them back (owner, 23 Sep 26 — D132; the D124 wipe is a
        ✓ Save changes / Revert thing only). */
     const lay = (charts.layouts || {})[src];
-    // eslint-disable-next-line react-doctor/async-await-in-loop -- Import writes each chart's layout in turn, in the file's chart order (D464: his charts must never be lost to a reordered write)
-    if (lay) await sSet(kLayoutFor(course, target), JSON.stringify(lay));
+    if (lay) sSet(kLayoutFor(course, target), JSON.stringify(lay));
     if (SYL_TOMB[target]) delete SYL_TOMB[target];
     if (SYL_HIDDEN.indexOf(target) >= 0) SYL_HIDDEN = SYL_HIDDEN.filter(x => x !== target);
     const label = (o.mode === 'add' && o.rename && o.rename.from === src) ? o.rename.label : (catById.get(src) ? catById.get(src).name : null);
@@ -7371,7 +7616,7 @@ export async function applyCharts(charts, opts) {
     const rest = SYL_ORDER.filter(id => !inFile.includes(id));
     SYL_ORDER = [...inFile, ...rest];
   }
-  await sSet(kSyls(course), JSON.stringify(customDefs));
+  sSet(kSyls(course), JSON.stringify(customDefs));
   /* Event details: ONLY the charts brought in, and never wiping a detail typed
      here (D122, D126). A file carries each chart's own edits; the file's edit
      wins where it speaks, everything else typed on the chart stays. A file
@@ -7403,8 +7648,9 @@ export async function applyCharts(charts, opts) {
     if (Object.keys(merged).length) eventInfo[target] = merged; else delete eventInfo[target];
     infoTouched = true;
   }
-  if (infoTouched) await saveEventInfo();
-  await saveSylCat(); await saveSylPrefs(); await saveSylOrder();
+  if (infoTouched) saveEventInfo();
+  saveSylCat(); saveSylPrefs(); saveSylOrder();
+  });
   await loadCourse(course);
   refreshSyl(); renderBoard(); renderSide();
   return { applied };
@@ -7470,12 +7716,20 @@ function reconcileStudentsSyllabi(students, version) {
   return { ...s, byCourse };
 }
 
-/* People only. Never writes a syllabus or layout key. */
-export async function applyStudents(students, links, version) {
+/* IS THIS COURSE HERE? Asked of the records, never of the course list: a course deleted here keeps its students and their
+   records (D128), and one no list names may still hold some. A store that cannot be asked counts as holding it. */
+async function courseHasRecords(c) {
+  try { return ((await storage.list('v3:' + c + ':')).keys || []).length > 0; } catch (_) { return true; }
+}
+const STUDENTS_NOT_IN = 'The students could not be brought in.';
+/* People only. Never writes a syllabus or layout key. `omitted`: each deleted man left out, [course, person, callsign]. */
+export async function applyStudents(students, links, version, ticket) {
   /* GUARDRAIL FIRST (§19): refuse a pre-v3 / unresolved student block outright,
      before any write; reconcile+remap syllabus ids for a valid v3 block. The
      file version (when known — the import path) is the id/name provenance. */
   students = reconcileStudentsSyllabi(students, version);
+  /* only what it says of the students it lists, before any name or id of the file is matched to one here (listedOnly) */
+  if (students.byCourse) students = { ...students, byCourse: Object.fromEntries(Object.entries(students.byCourse).map(([c, cv]) => [c, FMT.listedOnly(cv)])) };
   /* COURSE-ID LAYER (stable ids 1B-i). A v1 file keys courses by NAME (and
      carries a name-keyed links block); a v2 file keys by course id. Upgrade to
      id-keyed, then reconcile the file's course ids against the store's — a
@@ -7499,143 +7753,63 @@ export async function applyStudents(students, links, version) {
     for (const e of ((b && b.roster) || [])) if (isEntry(e) && !goneHere.has(e.pid)) delete e.goneKept;
   const courseEntries = students.courses || [];       /* {id,name}[] */
   const courses = courseEntries.map(e => e.id);        /* course IDS to write */
-  const cName = id => { const e = courseEntries.find(x => x.id === id); return (e && e.name) || courseName(id) || id; };
-  /* REFUSE A FILE THAT NAMES TWO DIFFERENT PEOPLE UNDER ONE CALLSIGN (bug-check,
-     11 Sep 26 — Astra/Fable). applyStudents writes course-by-course; a clash
-     caught mid-loop would leave earlier courses written and the list unmerged,
-     and the old code silently DROPPED the store's student (name guard below),
-     orphaning their marks. So check EVERY course first — against the enrolments
-     already here (reconcileIds) AND the legacy names still carried under a link
-     (a course not yet id-converted) — and throw before anything is written. The
-     message reads like the conflict ids.js/fileFormat.js already hand the user;
-     importClick catches it and nothing is touched. This also hoists the
-     upgradeCourseBlock validation ahead of the first write, so a bad file
-     (empty name, etc.) no longer half-imports either. */
-  for (const c of courses) {
-    const pcs = (students.byCourse || {})[c] || {};
-    const pUp = upgradeCourseBlock({ plan: pcs.plan, lulls: pcs.lulls, pace: pcs.pace, bySyllabus: pcs.bySyllabus }, (links || {})[c] || null).block;
-    const pExisting = [], pSyls = await storeSylIds(c);
-    // eslint-disable-next-line react-doctor/async-await-in-loop -- Import's check of the students already here (D464), kept in one fixed pass beside the writes that follow; the storage under it is synchronous, so reading together would gain nothing
-    for (const n of pSyls) for (const e of sParse(await sGet(kRosterFor(c, n)), [], 'array')) if (isEntry(e)) pExisting.push(e);
-    const { conflicts } = reconcileIds(pUp, pExisting);
-    /* a course still on its legacy bare-string roster carries its people as
-       names with a v3:links link; reconcileIds cannot see them (not entries),
-       so match the file's linked people against those names by hand. Read the
-       per-syllabus rosters AND the pre-syllabus FLAT roster (v3:<c>:roster) —
-       a course never opened since the roster split still holds its people only
-       there, with empty per-syllabus rosters, and missing it let a conflicting
-       import write straight over them (bug-check, 12 Sep 26 — Astra 2nd pass). */
-    const storeLinks = sParse(await sGet(kLinks), {}, 'object')[c] || null;
-    const legacyPid = Object.create(null);
-    if (storeLinks) {
-      const legRosters = [await sGet(kRoster(c))];
-      // eslint-disable-next-line react-doctor/async-await-in-loop -- Import's check of the students already here (D464), kept in one fixed pass beside the writes that follow; the storage under it is synchronous, so reading together would gain nothing
-      for (const n of pSyls) legRosters.push(await sGet(kRosterFor(c, n)));
-      for (const raw of legRosters) for (const e of sParse(raw, [], 'array'))
-        if (typeof e === 'string' && e && has(storeLinks, e) && typeof storeLinks[e] === 'string' && storeLinks[e]) legacyPid[e] = storeLinks[e];
-    }
-    const clash = new Set(conflicts.map(x => x.name));
-    for (const n in pUp.bySyllabus) for (const e of (pUp.bySyllabus[n].roster || []))
-      if (isEntry(e) && e.pid && has(legacyPid, e.name) && legacyPid[e.name] !== e.pid) clash.add(e.name);
-    /* say "no students" rather than "nothing changed": charts import first, on
-       the user's own per-chart yes, so a chart may already be in — but the whole
-       student import is refused here before it writes a thing (Astra 2nd pass). */
-    if (clash.size) throw new Error('The students could not be brought in: “' + [...clash][0] + '” names a different person than the one already on ' + cName(c) + '. Rename one of them, then import again — no students or marks have been changed.');
-  }
+  /* EVERY COURSE IS PREPARED FIRST, NOTHING WRITTEN; THEN ONE COMMAND WRITES THEM ALL (his D4900, 31 Dec 26 —
+     [TRK-NO-TYPED-STUDENT]). It was written a course at a time, so one refused half-way left some of the file in. */
+  await whenLoaded();   /* a reading still putting something right would be a change under the preparing */
+  const was = TRK_SIG, plans = [], omitted = [];
+  const fail = () => { throw new Error(STUDENTS_NOT_IN); };
   for (const c of courses) {
     const cs = (students.byCourse || {})[c] || {};
-    /* an older file is name-keyed and may carry a links block; the converter
-       lands both as entries with pids — the same path the store's own data took */
-    const up = upgradeCourseBlock({ plan: cs.plan, lulls: cs.lulls, pace: cs.pace, bySyllabus: cs.bySyllabus }, (links || {})[c] || null).block;
-    /* THE FILE'S STUDENTS ARE MATCHED TO THE ENROLMENTS ALREADY HERE (bug-check,
-       10 Sep 26 — ids.js reconcileIds says why): every roster the store holds
-       for the course, so a chart the file does not carry still counts. */
-    const existing = [];
-    // eslint-disable-next-line react-doctor/async-await-in-loop -- Import's check of the students already here (D464), kept in one fixed pass beside the writes that follow; the storage under it is synchronous, so reading together would gain nothing
-    for (const n of await storeSylIds(c)) for (const e of sParse(await sGet(kRosterFor(c, n)), [], 'array')) if (isEntry(e)) existing.push(e);
-    const { block } = reconcileIds(up, existing);
-    /* A DELETED MAN WHO HAD FINISHED IS PASSED BY (D981 — leaveRunningCourses): on a chart where his entry is marked, the
-       entry, his marks and his dates stay as they are, and so do his pace and lull periods, which are the course's. The
-       file gives him its label alone, one label a course. On any other chart he comes in as everyone does and is tested
-       as the import ends. */
+    /* a list of names alone says who nobody is: it stays in the backup (the accepted design, settlement 3) */
+    for (const b of Object.values(cs.bySyllabus || {})) if (((b && b.roster) || []).some(e => !isEntry(e))) fail();
+    const up = upgradeCourseBlock({ plan: cs.plan, lulls: cs.lulls, pace: cs.pace, bySyllabus: cs.bySyllabus }, null).block;
+    /* a course here whose old records are not converted yet: its students still stand under names */
+    // eslint-disable-next-line react-doctor/async-await-in-loop -- one course after another, each read whole before any is written (D464); the storage under it is synchronous, so reading together would gain nothing
+    if ([...COURSES, ...DELCOURSES].some(x => isCourseEntry(x) && x.id === c) && !(await sGet(kIdMig(c)))) fail();
+    const lists = new Map(await Promise.all((await storeSylIds(c)).map(async n => [n, await wholeList(c, n)])));
+    const existing = [...lists.values()].flat(), present = await courseHasRecords(c);
+    const { block: matched, conflicts } = reconcileIds(up, existing, !present);
+    if (conflicts.length) fail();
+    /* A MAN DELETED HERE is left out, unless the file was made after he had finished and stayed (its entry says so): a backup
+       from before his delete never adds him back (D4591). His marks, dates, pace and lull periods go with him, and he is named. */
+    for (const b of Object.values(matched.bySyllabus)) b.roster = b.roster.filter(e => {
+      if (!goneHere.has(e.pid) || e.goneKept === true) return true;
+      omitted.push([c, e.pid, labelOf(e)]); return false;
+    });
+    const block = FMT.listedOnly(matched);
+    /* A DELETED MAN WHO HAD FINISHED HERE (D981 — leaveRunningCourses): where his place is closed, his entry, marks and dates
+       stay as they are, and so do his pace and lull periods, which are the course's */
     for (const e of existing) if (e.goneKept) { delete block.pace[e.id]; delete block.lulls[e.id]; }
-    /* ADDED TO WHAT IS HERE, NOT WRITTEN OVER IT — the promise the Import
-       dialog makes. Writing the file's roster whole dropped every student
-       added to that chart since the export (their marks stayed in storage,
-       reachable by nothing). Anyone on the chart now whom the file does not
-       name keeps their place, after the file's people; a bare string (a course
-       whose conversion has not finished) rides along the same way and the
-       migration below converts it. The file's marks and dates are written per
-       student, so a student it does not carry keeps theirs untouched. */
-    for (const n in block.bySyllabus) {
-      const b = block.bySyllabus[n], roster = b.roster || [];
-      const ids = new Set(roster.map(e => isEntry(e) ? e.id : e)), names = new Set(roster.map(e => isEntry(e) ? e.name : e));
-      for (const e of sParse(await sGet(kRosterFor(c, n)), [], 'array')) {
-        if (isEntry(e) && e.goneKept && ids.has(e.id)) {
-          const i = roster.findIndex(x => isEntry(x) && x.id === e.id);
-          roster[i] = { ...e, name: roster[i].name }; delete b.marks[e.id]; delete b.dates[e.id]; continue;
-        }
-        if (isEntry(e) ? (!ids.has(e.id) && !names.has(e.name)) : (typeof e === 'string' && e && !names.has(e))) roster.push(e);
-      }
-      b.roster = roster;
+    /* ADDED TO WHAT IS HERE, NOT WRITTEN OVER IT, the promise Import's question makes: everyone on a chart now keeps his entry
+       and his place, in the order here, whether the file lists him or not; its newcomers come last. */
+    for (const [n, b] of Object.entries(block.bySyllabus)) {
+      if (!b.roster.length) { delete block.bySyllabus[n]; continue; }
+      const now = lists.get(n) || [], on = new Set(now.map(e => e.id));
+      for (const e of now) if (e.goneKept) { delete b.marks[e.id]; delete b.dates[e.id]; }
+      b.roster = [...now, ...b.roster.filter(e => !on.has(e.id))];
     }
-    await writeCourseBlock(c, block);
-    /* the chart the file's course is on is the one the person bringing it in now sees there: the course's plan takes the
-       file's chart, and so does HIS OWN place on that course (D376) — no one else's ([DB-READINESS] group A, phase 5b:
-       his chart is no longer the course's plan, so the reload below would otherwise keep him where he was) */
-    if (whoamiId() && block.plan && block.plan.sylId && sylSource(block.plan.sylId)) prefSet(placePick('lastSyl:' + c), block.plan.sylId);
-    /* One label per enrolment across the course (the rule renameStudent keeps):
-       the name the file brought in goes onto every chart it did NOT write too,
-       or the charts would disagree and findEnrolment would read two students. */
-    const label = Object.create(null);
-    for (const n in block.bySyllabus) for (const e of (block.bySyllabus[n].roster || [])) if (isEntry(e) && !has(label, e.id)) label[e.id] = e.name;
-    for (const n of await storeSylIds(c)) {
-      if (has(block.bySyllabus, n)) continue;
-      // eslint-disable-next-line react-doctor/async-await-in-loop -- Import relabels each other chart's student list in turn, reading and writing it in one step (D464: never a reordered write)
-      const rr = sParse(await sGet(kRosterFor(c, n)), [], 'array'); let changed = false;
-      for (const e of rr) if (isEntry(e) && has(label, e.id) && e.name !== label[e.id]) { e.name = label[e.id]; changed = true; }
-      if (changed) await sSet(kRosterFor(c, n), JSON.stringify(rr));
-    }
-    /* THE IMPORT CONVERTS THE COURSE; IT DOES NOT DECLARE IT CONVERTED. Stamping
-       the flag here was a claim about the whole COURSE made on the strength of
-       one FILE, and the file only ever carries what somebody exported — never
-       whatever else the store is still holding under a name. Two upgrade-time
-       shapes lost people that way. A course caught HALF-CONVERTED (rosterHeld,
-       its flag still unset) took the stamp, so migrateIds never ran again: any
-       syllabus of it the file did not carry kept its string roster, which the
-       next load filters away to an empty crew list with the read-only block now
-       lifted — and the first + Add writes that empty list over their names. And
-       a course nobody had opened since the roster split took the stamp before
-       migrateRosters had even run, so the names that split later out of its flat
-       roster were forbidden from ever converting.
-       So: lend the flag only where it is honestly true — the roster split has
-       nothing left to do because there is no flat legacy roster to split — and
-       then run the real conversion. migrateIds takes the imported entries' own
-       ids as the mapping, moves whatever is still filed under a name, and sets
-       the flag itself; with nothing left to move it takes its no-names path and
-       sets the flag just the same. A course that still has a flat roster is left
-       unflagged on purpose: migrateIds refuses it until the split has run, and
-       that happens on the course's first open, which is where migrateRosters
-       lives — the same way such a course has always converted. */
-    if (!(await sGet(kRosterMig(c)))) {
-      const flat = await sGet(kRoster(c));
-      if (flat == null || flat === '' || flat === '[]') await sSet(kRosterMig(c), '1');
-    }
-    await migrateIds(c);
+    /* A COURSE ALREADY HERE takes from the file's plan its chart alone: the plan's own pace, end dates and lulls are what a
+       student with none of his own reads, so they would reach students the file never names (D132) */
+    if (present) block.plan = block.plan && block.plan.sylId ? { ...sParse(await wholeText(kPlan(c)), {}, 'object'), sylId: block.plan.sylId } : {};
+    plans.push({ c, block });
   }
-  /* Merge, never replace. Overwriting the list dropped every course of the
-     person doing the opening: their marks stayed in storage but the course was
-     no longer in the dropdown, so there was no way back to them. Their own
-     courses (entries) stay first; a file course that reconciled to one already
-     here keeps the store's entry, and a genuinely new one is appended. */
-  if (courseEntries.length) {
-    const mine = COURSES.slice();
-    const haveId = new Set(mine.map(c => c.id));
-    const merged = [...mine, ...courseEntries.filter(e => !haveId.has(e.id))];
-    await sSet(kCourses, JSON.stringify(merged));
-  }
+  /* The course list: merged, never replaced. A course here keeps its entry and its place; a new one is put last (D375). */
+  const mine = new Set(COURSES.map(e => e.id)), added = courseEntries.filter(e => !mine.has(e.id));
+  await importWrite(ticket, () => {
+    /* changed here since it was prepared (a man added, a grade, a man deleted): nothing of it is written */
+    if (TRK_SIG !== was || getGonePeople().some(pid => !goneHere.has(pid))) throw new Error(NOT_SAVED);
+    for (const { c, block } of plans) {
+      writeCourseBlock(c, block);
+      /* a course new here is born converted, as + Add course's is, or its students could not be changed */
+      sSet(kRosterMig(c), '1'); sSet(kIdMig(c), '1');
+    }
+    if (added.length) sSet(kCourses, JSON.stringify([...COURSES, ...added]));
+  });
+  /* the chart the file's course is on is the one the person bringing it in now sees there: the course's plan takes the
+     file's chart, and so does HIS OWN place on that course (D376) — no one else's */
+  for (const { c, block } of plans) if (whoamiId() && block.plan && block.plan.sylId && sylSource(block.plan.sylId)) prefSet(placePick('lastSyl:' + c), block.plan.sylId);
   await reloadFromStore();
-  return { courses: courseEntries.slice() };
+  return { courses: courseEntries.slice(), omitted, none: omitted.length > 0 && !added.length && !plans.some(p => Object.keys(p.block.bySyllabus).length) };
 }
 
 /* ---------- the File menu: Import, Export ----------
@@ -7670,6 +7844,7 @@ export let copyOpen = false, copyOpts = { charts: true, students: false }, copyP
    `before` is that list, `touched` that press; null while no tick has filled it. */
 let copyFill = null;
 export async function openCopy() {
+  if (held()) { trkRefused(); setSaveStatus('copy NOT saved', 'err'); return; }   /* a file that lacks what could not be read */
   /* Export writes what the STORE holds (collectCharts reads each chart's saved
      definition), so a ball added or linked and not yet saved was missing from
      the file with no word said — and that file is the one his charts reach the
@@ -7723,12 +7898,21 @@ export async function saveCopyClick() {
   if (pickSave) { handle = await pickSave(name); if (!handle || gone()) return; }
   else if (FS.canWriteInPlace()) { handle = await FS.pickSave(name); if (!handle || gone()) return; }
   if (gone()) return;
-  const charts = opts.charts ? await collectCharts(ids, { deleted: ids.length === orderedSylIds().length }) : null;
-  if (gone()) return;
-  const students = opts.students ? await collectStudents() : null;
-  if (gone()) return;
-  const text = JSON.stringify(FMT.buildFile({ charts, students, savedAt }), null, 2);
+  let charts = null, students = null;
+  /* a list that could not be read whole goes into no file: a backup short of a man is worse than none, and is said */
   try {
+    if (opts.charts) charts = await collectCharts(ids, { deleted: ids.length === orderedSylIds().length });
+    if (gone()) return;
+    if (opts.students) students = await collectStudents();
+  } catch (e) {
+    if (gone()) return;
+    console.error('Tracker: the export could not be read whole', e); closeCopy(); await uiAlert(NOT_SAVED); return;
+  }
+  if (gone()) return;
+  try {
+    /* indented, for he changes these files by hand; a value nested too deep for that goes out as the same text on one line */
+    const file = FMT.buildFile({ charts, students, savedAt });
+    let text; try { text = JSON.stringify(file, null, 2); } catch (_) { text = JSON.stringify(file); }
     /* (the writer asks too, before it writes and before it closes: gone, it aborts and the file stays as it was) */
     if (handle) await FS.writeTo(handle, text, gone); else FS.downloadInstead(name, text);
   } catch (err) {
@@ -7765,12 +7949,13 @@ export async function saveCopyClick() {
    nothing of the store, so the store's chart catalogue is handed in here. */
 export function normalizeImport(parsed) { return normalizeFile(parsed, SYLS); }
 export async function importClick() {
+  if (detailsHeld) { trkRefused(); return; }   /* it would save the details typed here as none: refused before a file is asked for */
   /* Playwright cannot drive the OS file picker and the bundled module
      namespace cannot be patched (its exports are getters), so the smoke suite
      hands a file in through window.__pickOpenForTests instead. */
   const pick = (typeof window !== 'undefined' && window.__pickOpenForTests) || FS.pickOpen;
   /* the session as the press found it: a move to another squadron while the file picker was up ends the import (D2395) */
-  const serial = sessionSerial, ended = () => serial !== sessionSerial;
+  const ticket = { serial: sessionSerial, door: storageUnit() }, ended = () => ticket.serial !== sessionSerial || ticket.door !== storageUnit();
   const picked = await pick();                 /* no await before this — gesture */
   if (!picked || ended()) return;
   /* An import reloads the chart on screen from the store, so its unsaved flow
@@ -7781,6 +7966,11 @@ export async function importClick() {
   let obj; try { obj = JSON.parse(picked.text); } catch (_) { await uiAlert('That file is not readable as JSON.'); return; }
   let parsed; try { parsed = FMT.readFile(obj); } catch (e) { await uiAlert(e.message); return; }
   let norm; try { norm = normalizeImport(parsed); } catch (e) { await uiAlert(e.message); return; }
+  /* its own saves go through a held sheet, from here to its end and no further: it is what mends one */
+  importTicket = ticket;
+  try { await bringFileIn(parsed, norm, ended, ticket); } finally { if (importTicket === ticket) importTicket = null; }
+}
+async function bringFileIn(parsed, norm, ended, ticket) {
   const charts = norm.charts;
   const hasCharts = !!(charts && Array.isArray(charts.order) && charts.order.length && charts.syllabi);
   if (!hasCharts && !parsed.contains.students) { await uiAlert('That file holds no charts and no students.'); return; }
@@ -7789,13 +7979,18 @@ export async function importClick() {
   const done = [], skipped = [], keptDeleted = [];
   const wanted = Object.create(null);     /* store id → the name the file gives it */
   let flexIn = '';                        /* the flex settings the backup carries: '' / 'restored' / 'refused' (D1006) */
+  const settled = new Set();              /* the file's charts brought in, skipped or turned away, by the file's id */
+  let people = false, leftOut = [];
+  const made = FMT.madeOn(parsed.savedAt, isoToday());
+  /* one of its saves refused, it saves nothing more and goes to its report, which names what did come in and no more */
+  try {
   if (hasCharts) {
     for (const id of charts.order) {
       if (ended()) return;   /* the session ended under a question: nothing more is asked (F6) */
       if (!(charts.syllabi || {})[id]) continue;
       const label = catById.get(id) ? catById.get(id).name : (sylName(id) || id);
       if (!sylEntry(id)) {   /* new here — bring it straight in (colon allowed, §8) */
-        await applyCharts(charts, { ids: [id], mode: 'replace' }); done.push(label); wanted[id] = label; continue;
+        await applyCharts(charts, { ids: [id], mode: 'replace' }, ticket); done.push(label); settled.add(id); wanted[id] = label; continue;
       }
       /* The third answer SKIPS this chart and the import carries on. It read
          "Cancel", so a person pressing it to stop the whole import saw it keep
@@ -7804,19 +7999,20 @@ export async function importClick() {
       const c = await uiChoice(
         '“' + label + '” already exists.\n\nReplace it, or add the incoming one under a new name?',
         'Replace it', 'Add as new', 'Skip this one');
-      if (c === 'cancel') { skipped.push(label); continue; }
+      if (c === 'cancel') { skipped.push(label); settled.add(id); continue; }
       if (c === 'ok') {
-        await applyCharts(charts, { ids: [id], mode: 'replace' }); done.push(label);
+        await applyCharts(charts, { ids: [id], mode: 'replace' }, ticket); done.push(label); settled.add(id);
         if (catById.get(id) && catById.get(id).userNamed) wanted[id] = label;
         continue;
       }
       const to = ((await uiPrompt('Name for the incoming syllabus:', label + ' (new)')) || '').trim();
       if (ended()) return;
-      if (!to || SYLS.some(e => e.name === to)) { await uiAlert('That name is blank or already taken.'); continue; }
+      if (!to || SYLS.some(e => e.name === to)) { settled.add(id); await uiAlert('That name is blank or already taken.'); continue; }
       const newId = mintSylId();
-      await applyCharts(charts, { ids: [id], mode: 'add', rename: { from: id, to: newId, label: to } });
-      addAsNew[id] = newId; done.push(to);
+      await applyCharts(charts, { ids: [id], mode: 'add', rename: { from: id, to: newId, label: to } }, ticket);
+      addAsNew[id] = newId; done.push(to); settled.add(id);
     }
+    if (ended()) return;   /* …and under the last one: his squadron or his session is another now, and the rest below is written */
     /* THE FILE'S ORDER. Each chart above comes in on its own (applyCharts with
        `ids`), and only a whole-block applyCharts ever applied the order the file
        saved — a path this button never takes, so export → wipe → import put his
@@ -7831,32 +8027,32 @@ export async function importClick() {
        (a renamed built-in whose old name a copy now wears: [HUMAN-RETEST] W1-6).
        Once every chart is in, give each the name the file gives it if that name
        is free now. */
-    let relabelled = false;
-    for (const id of Object.keys(wanted)) {
-      const e = sylEntry(id), want = wanted[id];
-      if (e && e.name !== want && !SYLS.some(x => x.id !== id && x.name === want)) { e.name = want; relabelled = true; }
+    const freed = id => { const e = sylEntry(id), want = wanted[id]; return !!e && e.name !== want && !SYLS.some(x => x.id !== id && x.name === want); };
+    if (Object.keys(wanted).some(freed)) {
+      await importWrite(ticket, () => { for (const id of Object.keys(wanted)) if (freed(id)) sylEntry(id).name = wanted[id]; saveSylCat(); });
+      refreshSyl();
     }
-    if (relabelled) { await saveSylCat(); refreshSyl(); }
     /* the built-ins the backup names as deleted stay deleted (D127): hidden and
        tombstoned exactly as ⇅ Reorder's delete leaves one, so ↺ Restore brings it
        back. Nothing filed under it is swept — a chart import never touches a mark
        (the rule applyCharts keeps) — and the last chart is never taken away. */
     const delInfo = charts.eventInfoBySyl && typeof charts.eventInfoBySyl === 'object' ? charts.eventInfoBySyl : {};
-    let delInfoTouched = false;
-    for (const id of (Array.isArray(charts.deleted) ? charts.deleted : [])) {
-      if (!isBuiltinSylId(id)) continue;
-      /* its typed details come home with it, whatever happens to the chart */
-      if (delInfo[id]) {
-        const shipped = x => shippedDetails(EVENT_INFO, EVENT_INFO_BY_SYL, builtinBaseOf(id), x);
-        const merged = mergeBlock(eventInfo[id], delInfo[id], shipped);
+    const gone = (Array.isArray(charts.deleted) ? charts.deleted : []).filter(isBuiltinSylId);
+    /* its typed details come home with it, whatever happens to the chart */
+    if (gone.some(id => delInfo[id])) await importWrite(ticket, () => {
+      for (const id of gone) {
+        if (!delInfo[id]) continue;
+        const merged = mergeBlock(eventInfo[id], delInfo[id], x => shippedDetails(EVENT_INFO, EVENT_INFO_BY_SYL, builtinBaseOf(id), x));
         if (Object.keys(merged).length) eventInfo[id] = merged; else delete eventInfo[id];
-        delInfoTouched = true;
       }
+      saveEventInfo();
+    });
+    for (const id of gone) {
       if (!sylEntry(id) || orderedSylIds().length <= 1) continue;
       const nm = sylName(id);
       // eslint-disable-next-line react-doctor/async-await-in-loop -- sequential on purpose: the chart on screen is switched away before that chart is deleted and the next one is handled
       if (curSylId() === id) await switchSylNow(firstOtherSylId(id));
-      trkGesture(() => {
+      await importWrite(ticket, () => {
         SYLS = SYLS.filter(e => e.id !== id);
         if (!isHidden(id)) SYL_HIDDEN.push(id); SYL_TOMB[id] = 1;
         SYL_ORDER = SYL_ORDER.filter(x => x !== id);
@@ -7864,13 +8060,12 @@ export async function importClick() {
       });
       keptDeleted.push(nm);
     }
-    if (delInfoTouched) await saveEventInfo();
     if (keptDeleted.length) refreshSyl();
     const fileIds = charts.order.filter(id => (charts.syllabi || {})[id]);
     if (fileIds.length > 1) {
       const inFile = fileIds.map(id => (has(addAsNew, id) ? addAsNew[id] : id)).filter(id => sylEntry(id));
-      SYL_ORDER = [...inFile, ...SYL_ORDER.filter(id => !inFile.includes(id))];
-      await saveSylOrder(); refreshSyl();
+      await importWrite(ticket, () => { SYL_ORDER = [...inFile, ...SYL_ORDER.filter(id => !inFile.includes(id))]; saveSylOrder(); });
+      refreshSyl();
     }
     /* THE FLEX SETTINGS a whole backup carries (D1006) come home with it — but they are an admin's alone to change
        (D1014): a member's import leaves this Tracker's as they are, and the closing report says so. A file whose
@@ -7879,15 +8074,14 @@ export async function importClick() {
       const f = flexOf(charts.flex), cur = flexSetting();
       if (f.on !== cur.on || f.from.some((v, i) => v !== cur.from[i])) {
         if (!mayChangeFlex()) flexIn = 'refused';
-        else if ((await setFlexSetting(f)).ok) flexIn = 'restored';
+        else if ((await setFlexSetting(f, ticket)).ok) flexIn = 'restored';
         else flexIn = 'failed';      /* said in the closing note, not swallowed (the fresh read of job 7, 3) */
       }
     }
   }
   if (ended()) return;
-  let people = false;
   if (parsed.contains.students && parsed.students) {
-    people = await uiConfirm('This file also contains students and marks.\n\nBring them in too? A student already here who is ALSO in the file will have their marks replaced by the file’s. Anyone the file does not name keeps theirs, untouched.');
+    people = await uiConfirm('This file also contains students and marks.' + (made ? ' It was made on ' + made + '.' : '') + '\n\nBring them in too? A student already here who is ALSO in the file will have their marks replaced by the file’s. Anyone the file does not name keeps theirs, untouched.');
     if (ended()) return;
     /* the student guardrail (§19) lives in applyStudents: a pre-v3 / unresolved
        student block is refused with a plain message; charts (above) still import.
@@ -7910,14 +8104,32 @@ export async function importClick() {
            refuse the students as a name clash (review CSID-B01). */
         if (Array.isArray(block.sylcat)) block = { ...block, sylcat: block.sylcat.map(e => (sylEntry(e.id) ? { ...e, name: sylName(e.id) } : e)) };
       }
-      try { await applyStudents(block, parsed.links, norm.version); }
-      catch (e) { await uiAlert((e && e.message) || 'The students could not be brought in.'); people = false; }
+      try {
+        const { omitted, none } = await applyStudents(block, parsed.links, norm.version, ticket);
+        people = !none;
+        /* each man once a course, however many of its charts he was on (D4611, drawing 4b) */
+        leftOut = [...new Map(omitted.map(([c, pid, cs]) => [c + ' ' + pid, cs + ' (' + courseName(c) + ')'])).values()];
+      }
+      catch (e) { people = false; if (e === IMPORT_STOPPED || (e && e.message === NOT_SAVED)) throw e; await uiAlert((e && e.message) || STUDENTS_NOT_IN); }
     }
+  }
+  } catch (e) {
+    if (ended()) return;
+    /* an error nobody thought of stops it as a refusal does, and is said the same way */
+    if (e !== IMPORT_STOPPED) { console.error('Tracker: the import stopped', e); await uiAlert(NOT_SAVED); }
+    /* a refusal's own box was said as it happened; the file's students did not come in, and nor did the charts not reached */
+    if (parsed.contains.students) await uiAlert(STUDENTS_NOT_IN);
+    if (hasCharts) for (const id of charts.order) if ((charts.syllabi || {})[id] && !settled.has(id) && sylEntry(id)) skipped.push(sylName(id));
   }
   if (ended()) return;   /* the closing report is the ended session's, not the next person's */
   const what = [done.length ? 'brought in ' + done.join(', ') : null, people ? 'students & marks restored' : null, flexIn === 'restored' ? 'flex settings restored' : null].filter(Boolean).join(' · ');
   if (what) setSaveStatus(what, 'ok');
-  const skip = (skipped.length ? '\n\nSkipped, left as they are here: ' + skipped.join(', ') + '.' : '')
+  const skip = (leftOut.length ? '\n\nNot brought in, deleted since the backup was made: ' + leftOut.join(', ') + '.' : '')
+    /* with the students in, a skipped chart is not left as it is. "May": a deleted man is left out, a deleted finisher on the chart keeps
+       the marks here, one off it comes back with the file's (D4591), and one added here since keeps his own */
+    + (skipped.length ? (people
+      ? '\n\nSkipped: ' + skipped.join(', ') + (skipped.length === 1 ? '. The chart itself is unchanged, but students the file lists on it' : '. The charts themselves are unchanged, but students the file lists on them') + ' may now have the file’s marks.'
+      : '\n\nSkipped, left as they are here: ' + skipped.join(', ') + '.') : '')
     /* Restore and Reorder by their words alone, as the course delete's question (D1860) */
     + (keptDeleted.length ? '\n\nDeleted, as in the backup: ' + keptDeleted.join(', ') + ' (Restore in Reorder brings ' + (keptDeleted.length === 1 ? 'it' : 'them') + ' back).' : '')
     + (flexIn === 'refused' ? '\n\nFlex settings not brought in: only an admin can change them.' : '')
@@ -7970,7 +8182,7 @@ async function bootFromStore() {
      the rows this copy of the Tracker has read, and the boot's own upgrades write through it too */
   await trkHydrateMem();
   await applyBundle();
-  await loadCourses();
+  await loadCourses(true);
   /* Course NAMES → course IDS, once per browser, BEFORE anything reads a
      per-course key (migrateAllCourses/enrolment migration key off the id). ONE
      retry on this boot — a half-done conversion is not a state to run in. If it
@@ -8031,6 +8243,13 @@ async function bootFirst() {
   /* WHOSE TRACKER (multi-squadron batch 1, step 4): the doorway binds the squadron of his own pages now, before the first
      read — every record below is that squadron's (storage.js) */
   markStorageLoaded();
+  /* any step that throws ends in the reload panel, never on "Loading…" for good */
+  try { await bootOnce(); } catch (e) {
+    console.error('Tracker: the opening stopped', e); loading = false;
+    setBootError('The Tracker could not finish upgrading your data. Reload to try again.');
+  }
+}
+async function bootOnce() {
   if (!(await bootFromStore())) return;
   ready = true;
   /* [ARCH-STACK] phase 5: enable command routing now that every boot migration
@@ -8045,8 +8264,8 @@ async function bootFirst() {
   refreshCourses(); refreshSyl(); refreshActive(); renderBoard(); renderSide();
   /* After the first paint, so the balls exist to measure. No last mark → the
      chart's first event, the same landing a crew pick makes. */
-  landChart();
   wirePageOnce();
+  landChart();
 }
 /* what a page life wires once, after its first good read of a squadron's records (the first boot's, or a move's) */
 function wirePageOnce() {
@@ -8094,7 +8313,7 @@ function wirePageOnce() {
   if (typeof window !== 'undefined') {
     window.__coreForTests = { layoutSnapshotFor, collectCharts, collectStudents, applyCharts,
       applyStudents, whenLoaded, migrateAllCourses, migrateCourseIds, migrateSylIds, SYLLABI, DEFAULT_LAYOUTS,
-      rosterNow: () => roster, nameOf, byName, courseIdOf, courseName, curCourseName,
+      rosterNow: () => roster, nameOf, courseIdOf, courseName, curCourseName,
       curSylId, curSylName, sylName, sylIdOf, sylsNow: () => SYLS.slice(), pickKey,
       coursesNow: () => COURSES.slice(),
       /* a record as the browser has DURABLY stored it — read from localStorage itself, as the smoke suite's storage

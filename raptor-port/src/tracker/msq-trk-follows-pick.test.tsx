@@ -489,7 +489,6 @@ describe('nothing of the old squadron stays live over the new one', () => {
     expect({ unit: UNIT, open: C.showAllOpen }, 'through, Show All closed').toEqual({ unit: 'u149', open: false })
     expect(C.showAllOpen).toBe(false)
     expect(C.editId).toBeNull()
-    expect(C.sylModalOpen).toBe(false)
     expect(C.copyOpen).toBe(false)
     expect(C.ordMode).toBeNull()
   })

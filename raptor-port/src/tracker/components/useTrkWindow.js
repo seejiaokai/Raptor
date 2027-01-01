@@ -23,7 +23,6 @@ const WINDOWS = {
   showAllPanel: { up: () => core.showAllOpen, close: () => core.leaveForm('showAllOpen', document.getElementById('saClose')) },
   ordModal: { up: () => core.ordMode, close: () => core.closeOrd() },
   editModal: { up: () => core.editId, close: () => core.leaveForm('editId') },
-  sylModal: { up: () => core.sylModalOpen, close: () => core.closeModal() },
   /* a question answers "no", and keeps Tab: from outside it too, which its own hold never heard (Modals.jsx trapTab) */
   dlgModal: { up: () => core.dlg, close: () => core.dlgClose(core.dlg && core.dlg.input ? null : false), more: { holds: true } },
   /* A THING HALF MADE ON THE CHART (a line, a Connect, a Merge): a mark of the page, not a window. Escape lets it go, in its turn: what opened

@@ -8,7 +8,7 @@
    pass (runOilPass), the warnings (validate / officialWarn), the board's OIL Earn figures (oilDayFigures) and the
    work-hours span Insights and the long day read (workSpan). Harness: leavewar/publishdoor.test.ts and
    leavewar/oilworkstart-published.test.ts, every day emptied first. */
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DAYS } from './data'
 import { INPUTS } from './inputs'
 import { HOOKS } from './hooks'
@@ -55,6 +55,8 @@ const oilHow = () => (lgChecks().flatMap((g: any) => g.items).find((c: any) => c
 let said: string[] = []
 
 beforeEach(() => {
+  /* the made-up week is of July 2026: the day it is read on is too (left to the clock, three of these failed from 1 Jan 2027, UTC, on) */
+  vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(2026, 6, 13, 9))
   INPUTS.splice(0)
   DAYS.splice(0, DAYS.length, ...JSON.parse(saved.d))
   DAYS.forEach((d: any) => Object.assign(d, { waves: [], sims: { amt: [], oft: [] }, ground: [], allhands: [], dutywaves: [] }))
@@ -73,6 +75,7 @@ beforeEach(() => {
   HOOKS.toast = ((m: any) => { said.push(String(m)) }) as any
 })
 afterEach(() => {
+  vi.useRealTimers()
   HOOKS.toast = saved.toast; _resetTimeline(); setSession(null)
   DAYS.splice(0, DAYS.length, ...JSON.parse(saved.d)); INPUTS.splice(0, INPUTS.length, ...JSON.parse(saved.i))
   Object.assign(VCONF, saved.v)
