@@ -92,7 +92,7 @@ const PERSON: Spec = {
   quals: QUALS,
   ord: 'number?',   // the roster's order, on each person ([DB-READINESS] group A, phase 2)
 }
-const CAME: Spec = { t: 'string', over: ['string'], under: ['string'] }
+const CAME: Spec = { t: 'string', over: ['string'], under: ['string'], at: 'string?' }
 const inputSpec = (booted: boolean, issued = false): Spec => ({
   ...(!issued && { came: { $opt: CAME } }),
   iid: booted ? 'string' : 'string?', person: 'string?', date: 'string',

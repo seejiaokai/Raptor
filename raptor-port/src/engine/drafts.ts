@@ -141,7 +141,7 @@ const inputRows = (d: any): Map<string, any> => {
 const inputOf = (id: any): any => (INPUTS as any[]).find((i: any) => i && String(i.iid || '') === String(id))
 /* THE GROUND PROGRAMME OF A SHEET, LEVEL WITH THE LIVE DAY (D4785, D4882): its own lines and its own order, not one of them moved. An input's row
    there takes the live row's words at the place it has, its new time too. One whose input is off the day goes. One the sheet has not, or has from
-   before its input left and came back (the numbers differ: schema.ts Came), comes in at its time. Nothing is asked of another plan's order.
+   before its input left and came back (the numbers differ: schema.ts Came), comes in at its time, the one it came with. Nothing is asked of another plan's order.
    `asOut`: a published version's sheet, loaded. Its order is a record of the day, and the load brings it back whole (D4885, D98): an input that is on
    goes where the version has it, though it left and came back since; only one the version has not goes to its time. */
 function levelGround(on: Map<string, any>, plan: any, asOut = false): any {
@@ -154,7 +154,11 @@ function levelGround(on: Map<string, any>, plan: any, asOut = false): any {
     if ((sentAnew(g, row) || (!asOut && g.arr !== row.arr)) && !onCommon(row)) come.push(row)
     else day.ground.push(row)
   }
-  placeRows(day, [], [...come, ...[...on.values()].filter((x: any) => !had.has(String(x.src))).map(clone)])
+  /* (by the time it came with, as the live day placed it: one it was given since moves no line, here as there) */
+  const comes = [...come, ...[...on.values()].filter((x: any) => !had.has(String(x.src))).map(clone)], now = new Map(comes.map(x => [x, x.str]))
+  for (const x of comes) { const came = inputOf(x.src)?.came; if (came?.at != null && came.t === x.arr) x.str = came.at }
+  placeRows(day, [], comes)
+  now.forEach((str, x) => { x.str = str })
   return day
 }
 /* THE LIVE DAY IS LEFT: every plan parked is brought level with it, and it is parked itself. One body for the switch and the copy, the two

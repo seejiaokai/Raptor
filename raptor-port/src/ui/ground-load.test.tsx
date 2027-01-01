@@ -71,3 +71,22 @@ it('a version never keeps an arrival number', async () => {
   expect(typeof inp().came.t).toBe('string'); expect('came' in mine()).toBe(false)
   await card('x', FRI); expect(await amend(FRI)).toBe(true); expect('came' in mine()).toBe(false)
 })
+/* A NEW TIME MOVES NO LINE, ON ANY PLAN (D4882; the walk, 2 Jan 27, case 3-11): an input that came on while a plan was parked goes onto that plan at the time it
+   came with, though it has been given another since: where it stands does not hang on when somebody last picked the plan */
+it.each(['rejected and accepted', 'filed'])('%s on one plan, then given a new time: on the plan picked after, it stands where it came, with the new time', async how => {
+  await go(FRI); await line(FRI, 'MIDDLE', '09:00'); if (how !== 'filed') await file(['pike'], FRI)
+  await line(FRI, 'LUNCH', '11:00'); const b = await K.copyPlan(FRI), a = K.plans(FRI).find(x => x !== b)!
+  if (how === 'filed') await file(['pike'], FRI); else { await card('x', FRI); await card('g', FRI) }
+  const rows = () => K.names(K.sheet(FRI)), str = () => K.sheet(FRI).ground.find((g: any) => g.src).str
+  expect(rows()).toBe('MIDDLE. REVIEW LUNCH.')
+  await K.save({ sTime: '07:00', eTime: '08:00' }); expect([rows(), str()]).toEqual(['MIDDLE. REVIEW LUNCH.', '07:00'])
+  for (const p of [a, b, a]) { await K.plan(FRI, p); expect([rows(), str()]).toEqual(['MIDDLE. REVIEW LUNCH.', '07:00']) }
+  await K.undo(3); expect([rows(), str()]).toEqual(['MIDDLE. REVIEW LUNCH.', '07:00'])
+  await K.undo(); expect([rows(), str()]).toEqual(['MIDDLE. REVIEW LUNCH.', '09:00'])
+})
+it('…given the new time first and then rejected and accepted: at the new time on both', async () => {
+  await go(FRI); await line(FRI, 'MIDDLE', '09:00'); await file(['pike'], FRI); const b = await K.copyPlan(FRI), a = K.plans(FRI).find(x => x !== b)!
+  await K.save({ sTime: '07:00', eTime: '08:00' }); expect(K.names(K.sheet(FRI))).toBe('MIDDLE. REVIEW')
+  await card('x', FRI); await card('g', FRI); expect(K.names(K.sheet(FRI))).toBe('REVIEW MIDDLE.')
+  await K.plan(FRI, a); expect(K.names(K.sheet(FRI))).toBe('REVIEW MIDDLE.')
+})

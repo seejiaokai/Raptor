@@ -490,13 +490,13 @@ export function placeRows(d: any, sent: Iterable<any>, come: any[] = [], asCame 
 }
 /** An input's arrival, numbered `t`, on `d` (dayNow's copy, which takes its row so that the next to arrive finds it there) */
 export function arrives(r: any, d: any, t: string): Came {
-  const id = String(inpId(r)), row = { ...requestRowFields(r), src: id, arr: t }, own = (g: any): boolean => !!g && !g.kept && String(g.src || '') === id
-  if (!d || onCommon(row)) return { t, over: [], under: [] }
+  const id = String(inpId(r)), row = { ...requestRowFields(r), src: id, arr: t }, at = String(row.str || ''), own = (g: any): boolean => !!g && !g.kept && String(g.src || '') === id
+  if (!d || onCommon(row)) return { t, over: [], under: [], at }
   const stands = d.ground.find((g: any) => own(g) && !onCommon(g))   // (put there by the same press, an Accept: that place)
   if (stands) stands.arr = t
   else { d.ground = d.ground.filter((g: any) => !own(g)); comeTo(d, row) }
   const rows = drawnGround(d).map(x => x.row), k = rows.findIndex(own), names = (part: any[]) => part.map(nameOf).filter(Boolean)
-  return { t, over: names(rows.slice(0, k)), under: names(rows.slice(k + 1)) }
+  return { t, over: names(rows.slice(0, k)), under: names(rows.slice(k + 1)), at }
 }
 /** a day as an arrival finds it: a copy of its list, each input's line as its input now is, less those whose input is off the day (they left in the same
  *  command) */
@@ -508,7 +508,7 @@ export function dayNow(day: any): any {
 /** A template put on: the inputs of the day go by the times it then shows, not beside the lines they once came between. This squadron's alone: the other's
  *  stand on a day of their own, which nobody touched, and its inputs are not this day's holder's to write */
 export function forgetPlaces(dt: any): void {
-  for (const r of INPUTS as any[]) if (r?.came && (r.came.over.length || r.came.under.length) && dateOrd(r.date, r.yr) === dateOrd(dt) && (inputUnitOf(r) || UNIT) === UNIT) r.came = { t: r.came.t, over: [], under: [] }
+  for (const r of INPUTS as any[]) if (r?.came && (r.came.over.length || r.came.under.length) && dateOrd(r.date, r.yr) === dateOrd(dt) && (inputUnitOf(r) || UNIT) === UNIT) r.came = { t: r.came.t, over: [], under: [], at: String(requestRowFields(r).str || '') }
 }
 /** does the row go on to the Common Programme, or come off it */
 export const sentAnew = (was: any, now: any): boolean => onCommon(was) !== onCommon(now)
