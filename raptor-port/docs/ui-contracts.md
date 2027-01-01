@@ -9062,7 +9062,7 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   one saved over it, which goes on a free Event row, the amber line first. **A Save never
   turns what an event carries into what its name looks up** (`eventPlan`): what he did not change is not handed in (`EventSave.kind`, `short` left out), so each day of a run
   keeps its own; one merged bar made of several, and a run changed in the Holidays form (`holidayPlan`), keeps what any of them carried. What the window opened on goes with the
-  save apart (`wasKind`, `wasShort`), for the days that hold nothing of the event by then; a day an Undo made another event meanwhile is kept, and in the way.
+  save apart (`wasKind`, `wasShort`), for the days that hold nothing of the event by then; another day of a run that an Undo made another event meanwhile is kept, and in the way (the very day it was opened on is taken for its own, until [UNDO-BOXES-FOLLOW]: D4360).
   **The event window open behind it** holds only his own presses and typing and shows the event as it stands now: what is written on it, or taken off again by Undo, shows by
   itself, is no change of his and is not handed in. At his own Undo what he typed stays, until [UNDO-BOXES-FOLLOW] (D4360). Undo and Redo
   stay on the period in view (`src/state/undo-wire.ts warDestination`). Pins: `eventpreset-keep.test.ts`, `eventpreset-runs.test.ts`, `eventpreset-alone.test.ts`, and the same three under `ui/`.
