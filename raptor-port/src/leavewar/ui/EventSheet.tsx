@@ -394,9 +394,9 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      EACH CONTROL BY WHAT IT SHOWS (the fix round's item 4, chat 325 — Astra's finding 5; his D3613 Q-B, one control one box,
      counted if changed from how it opened): never the window's own working values (`pressed`, `otherKind`), which an
      already-lit preset pressed again changed twice while the preset shown and the event saved stayed the same —
-     - the Name: where Save would write another name than the event opened with (its capitals and its spaces too, and the preset's own spelling under an empty box), unless that
-       is the preset row's doing alone (`rowsName`): typing a preset's name lights it and counts once, and pressing another preset, which empties the box, counts once. Asked
-       of what Save writes, not of what the box shows: three roads where the two part lost what he typed with no question (2 Jan 27; the redesign's page names them);
+     - the Name: what he typed, but a preset's own name is the preset's (rule B, above: "it was never a name of this event's
+       own"), so typing one lights its preset and counts once, and pressing another preset, which empties it, counts once. KNOWN TO MISCOUNT where the two part (a preset's
+       name in other capitals, or emptied): two cures of 2 Jan 27 each opened another road, and both are out ([EVENT-WINDOW-LEADS] 63: never a third before his answer);
      - the preset row: the preset it lights, once he has pressed one or the Name lights one; else as it opened;
      - the Kind row: only while it is shown, under "Other…", and only once it differs from the kind the app last put there —
        as it opened, or carried in from the preset lit when "Other…" was pressed (D3613's row, told on his page and not
@@ -407,16 +407,12 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const openPick = pickFor(openText, startedOn, kindOf(orig))
   const [hisKindAt, setKindAt] = useState<EventKind | null | undefined>(undefined)
   const kindAt = hisKindAt !== undefined ? hisKindAt : kindOf(orig)
-  /* (the Name against how it opened, both read by the presets of now: one renamed here is no change of the Name) */
-  const openLit = typeof openPick === 'number' ? defs[openPick] : undefined
-  const nameWas = openText.trim() || (openLit ? openLit.name : '')
-  const rowBox = (pressed !== null || named >= 0) && pick !== openPick
-  const rowsName = rowBox && !!preset && (text.trim() ? named === pick : presetNamed(defs, openText) >= 0 || !openText.trim())
+  /* (the Name and On grid against how they opened, read by the presets of now: one renamed here is no change of the Name) */
+  const nameBox = (t: string) => (presetNamed(defs, t) >= 0 ? '' : t)
   const evBoxes: unknown[] = [
-    textNow !== nameWas && !rowsName,
-    rowBox,
-    /* (an event that opened under "Other…" against its own kind, as Save does: PH pressed and "Other…" again would write a holiday) */
-    pick === 'other' && otherKind !== (openPick === 'other' ? kindOf(orig) : kindAt),
+    nameBox(text) !== nameBox(openText),
+    (pressed !== null || named >= 0) && pick !== openPick,
+    pick === 'other' && otherKind !== kindAt,
     (gridTyped ? grid : openGrid) !== openGrid, scope, mode, range,
   ]
   const [evOpened] = useState(() => evBoxes)

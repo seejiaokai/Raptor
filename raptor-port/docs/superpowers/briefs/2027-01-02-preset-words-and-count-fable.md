@@ -1,7 +1,6 @@
 # The red words of "Edit presets", and what counts as a changed box: a fresh Fable's redesign (chat 730, 2 Jan 27)
 
-Order: `D:/raptor-work/730/fable/order2.md`. Mends S10 (fault A) and S4 (fault B) of pull request 1122 had each failed once. **Built by Opus, 2 Jan 27:** A's parts 1 and 3, and B whole,
-its third line too; tests `src/leavewar/ui/eventpreset-words.test.tsx`. **Not built: A's part 2** (the press on ✕, "Reset to standard", a kind or ＋ held over refused words, one more press). It changes
+Order: `D:/raptor-work/730/fable/order2.md`. Mends S10 (fault A) and S4 (fault B) of pull request 1122 had each failed once. **Built by Opus, 2 Jan 27:** A's parts 1 and 3, and B whole, **B taken out again the same hour** (its fresh readers found a road it opened itself; [EVENT-WINDOW-LEADS] 63); tests `src/leavewar/ui/eventpreset-words.test.tsx`. **Not built: A's part 2** (the press on ✕, "Reset to standard", a kind or ＋ held over refused words, one more press). It changes
 what a press does, in a rare case, and A is cured without it; named to him with his look. Its FIND 6 is [EVENT-PICKED-PRESET], FIND 7 is [EVENT-WINDOW-LEADS] 62. The report, as handed back:
 
 **Redesign of the presets' red words (A) and of what counts as a changed Name (B). A design only: nothing in the project was changed, built, staged or committed. Thinking: high.**

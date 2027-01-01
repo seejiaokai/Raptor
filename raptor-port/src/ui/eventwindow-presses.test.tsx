@@ -120,15 +120,3 @@ describe('a refusal holds the press that met it, and no other', () => {
     await tap('evtype-add-btn'); await type('evtype-add-name', 'PH'); await tap('evtype-add-btn'); expect(red()).toBe(USED); await tap('types-reset'); expect(red()).toBeNull()
   })
 })
-
-describe('the name’s capitals alone are a change of it', () => {
-  it.each(['Undo', 'Redo'])('with its letters, %s: "Discard what you typed?" first', async how => {
-    await start(); await put(a, 'PH'); if (how === 'Redo') { await put(b, 'Visit'); await press($('#undoBtn')) }
-    await openLine(); await type('event-text', 'ph'); await type('event-short', 'XY'); await press($(how === 'Undo' ? '#undoBtn' : '#redoBtn'))
-    expect([up(), dayFacts(a).kind, getState().period.days.find(d => d.date === b)!.events[0] ?? '']).toEqual([['event-sheet', 'discard-card'], 'ph', ''])
-  })
-  it('alone, or typed back: closes with nothing asked', async () => {
-    await start(); await put(a, 'PH'); await openLine(); await type('event-text', 'ph'); await type('event-text', 'PH'); await type('event-short', 'XY'); await press($('#undoBtn'))
-    expect([up(), dayFacts(a).kind]).toEqual([['events-sheet'], null])
-  })
-})

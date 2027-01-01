@@ -1,11 +1,9 @@
 // @vitest-environment jsdom
-/* WHAT THE EVENT WINDOW SAYS OF A PRESET, AND WHEN: a reason is never in sight of a preset that is gone, and never comes or goes under a press. AND WHAT IT COUNTS AS CHANGED: what Save would
-   write otherwise, no more and no less (at two boxes an Undo or a ✕ asks first) */
+/* WHAT THE EVENT WINDOW SAYS OF A PRESET, AND WHEN: a reason is never in sight of a preset that is gone, and never comes or goes under a press */
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { warSheetCounts } from '../../state/guard'
 import { memoryBackend } from '../state/storage'
-import { addEventType, getState, initStore, saveEvent, setRole } from '../state/store'
+import { addEventType, getState, initStore, setRole } from '../state/store'
 import { EventSheet } from './EventSheet'
 
 const fresh = () => { cleanup(); initStore(memoryBackend()); setRole('admin') }
@@ -52,39 +50,4 @@ describe('the red words of "Edit presets"', () => {
   it('by the keys: the reason at once, and it goes with PH at Enter on its ✕', async () => {
     presets(); leave(type('Off day', 'PH')); expect(words()).toBe(USED); fireEvent.click(el('evtype-del-0')); expect([row('PH'), words()]).toEqual([-1, null])
   })
-})
-
-describe('what counts as changed is what Save would write otherwise', () => {
-  const boxes = () => warSheetCounts()[0]!.boxes
-  const name = (v: string) => () => fireEvent.change(el('event-text'), { target: { value: v } })
-  const press = (id: string) => () => { const b = screen.queryByTestId(id); if (b) fireEvent.click(b) }
-  const PH = press('event-quick-0'), SC = press('event-quick-3'), OTHER = press('event-other'), XY = () => fireEvent.change(el('event-short'), { target: { value: 'XY' } })
-  const put = (text: string, kind?: 'free' | 'work') => { expect(saveEvent({ line: 0, date: D, scope: 'day', text, ...(kind ? { kind } : {}), was: null }).ok).toBe(true) }
-  const day = () => { const d = getState().period.days.find(x => x.date === D)!; return JSON.stringify([d.events[0] ?? '', d.eventKinds?.[0] ?? null, d.eventShorts?.[0] ?? null]) }
-  const count = (...acts: Array<() => unknown>) => { open(); const n = acts.map(a => { a(); return boxes() }); cleanup(); return n }
-
-  it('"ph", the Name emptied, the preset pressed, the letters typed: two, for Save would write both', () => {
-    put('ph'); expect(count(name(''), PH, XY)).toEqual([1, 1, 2]); open(); name('')(); PH(); XY(); press('event-apply')(); expect(day()).toBe('["PH",null,"XY"]')
-  })
-  it('a space at either end is none, two inside are one; a preset pressed and the first again is none, but for "ph"', () => {
-    put('Visit'); expect(count(name(' Visit '), name('Vi  sit'), name('Visit'))).toEqual([0, 1, 0])
-    fresh(); put('PH'); expect(count(SC, PH)).toEqual([1, 0]); fresh(); put('ph'); expect(count(SC, PH)).toEqual([1, 1])
-  })
-  it('a name of his own typed over by a preset’s is one; the same emptied after the preset was pressed is two', () => {
-    put('Visit'); expect(count(name('PH'))).toEqual([1]); expect(count(PH, name(''))[0]).toBe(1)
-  })
-  it('PH pressed and "Other…" again over an event with no kind: counted, for Save would write a holiday', () => { put('Visit'); expect(count(PH, OTHER)[1]).toBeGreaterThan(0) })
-
-  /* THE TABLE: every order of two acts, from five events */
-  const ACTS = { PH, SC, OTHER, '"PH"': name('PH'), '"ph"': name('ph'), '"Visit"': name('Visit'), '"SC"': name('SC'), emptied: name('') }
-  it.each<[string, 'free' | 'work' | undefined]>([['PH', undefined], ['ph', undefined], ['Visit', undefined], ['PH', 'free'], ['Visit', 'work']])('%s, kind %s: one act is never two, and no act that Save would write is none', (text, kind) => {
-    const wrong: string[] = []
-    for (const [a, one] of Object.entries(ACTS)) for (const [b, two] of Object.entries(ACTS)) {
-      fresh(); put(text, kind); const was = day(); open(); one(); const first = boxes(); two(); const n = boxes(); press('event-apply')()
-      if (first > 1) wrong.push(`${a}: ${first}`)
-      if (n > 2) wrong.push(`${a}, ${b}: ${n}`)
-      if (day() !== was && n === 0) wrong.push(`${a}, ${b}: nothing counted, ${was} became ${day()}`)
-    }
-    expect([...new Set(wrong)]).toEqual([])
-  }, 60_000)
 })

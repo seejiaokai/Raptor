@@ -195,7 +195,7 @@ The mends alone, read by two fresh Astras (high) and a fresh Opus (security besi
 | S1 | PH on two days, one made in the Holidays form; in the window the preset PH made Work, then deleted or renamed; Save with nothing touched: the working day is a public holiday again (Delete: one day stays) | **new, by R1's second guard** | Astra 2, Opus | the guard is out: the close alone answers an Undo |
 | S2 | Escape in a preset's box saves the half-typed name, every event of it too, and closes | **new, by R9** | Astra 1, Opus | Escape puts the old words back, the next one closes |
 | S3 | By finger, Undo over a preset name that is refused: the event is undone and the window closes over the reason | **new, by R1** | Astra 2, Opus | that press only says why. The first mend passed its test and failed by a real tap (WebKit, Chromium), pressed by the host; a fresh Fable's redesign, [FAILED-FIX-TRIAL] 17, holds in both |
-| S4 | "PH" typed over as "ph" and On grid changed, then Undo: nothing asked, both lost | gap in R1 | both Astras | the capitals count as a changed box |
+| S4 | "PH" typed over as "ph" and On grid changed, then Undo: nothing asked, both lost | gap in R1 | both Astras | the capitals counted as a changed box; **taken out again, 04:55** (below) |
 | S5 | The mouse let go beside Done over a refusal: the next Escape, Done or "Discard" by the keys does nothing | **new, by R9 and R11** | both Astras | the hold ends with its press |
 | S6 | A squadron's own preset Camp (CP); an event Camp with letters CAM, renamed: CAM is lost | gap in R7 | Astra 1 | only the standard preset of its own name is left behind |
 | S7 | The Holidays form: one of two holidays on the same days changed; the calendars name the other | older | Astra 1, Opus | the bar keeps its place |
@@ -214,11 +214,13 @@ Done, and not in the plan: [EVENT-WINDOW-LEADS] 1 (an Off day named PH, the pres
 |---|---|---|---|---|
 | T1 | The red words of "Edit presets" go while Done is still held, and Done moves | S10 as widened | both Astras, and three older tests on GitHub | a fresh Fable's redesign |
 | T2 | They come when the very press deletes the preset they are about | S10's gap | all three | the same |
-| T3 | "ph", the Name emptied, PH pressed, the letters typed: one box counted, not two; an Undo loses both with no question | S4's gap | both Astras | the same redesign; three more roads closed |
+| T3 | "ph", the Name emptied, PH pressed, the letters typed: one box counted, not two; an Undo loses both with no question | S4's gap | both Astras | the same redesign, **taken out again** (below): a question for him |
 | T4 | A holiday's name over 40 letters, left alone, cannot be saved in the Holidays form | older | the Opus | mended, as S8 |
 | T5 | The event window left open while he is on the Inputs page: its Delete or Save takes a public holiday made there meanwhile | older; a guard against it went with S1 | the Opus | **not patched: a question for him** |
 
-T1 to T3: `raptor-port/docs/superpowers/briefs/2027-01-02-preset-words-and-count-fable.md` ([FAILED-FIX-TRIAL] 20 and 21); tests `src/leavewar/ui/eventpreset-words.test.tsx` (20). The Fable's second part, one more press on ✕ over refused words, is not built: told to him with his look.
+T1 and T2: `raptor-port/docs/superpowers/briefs/2027-01-02-preset-words-and-count-fable.md` ([FAILED-FIX-TRIAL] 20); tests `src/leavewar/ui/eventpreset-words.test.tsx`. The Fable's second part, one more press on ✕ over refused words, is not built: told to him with his look.
+
+**THE THIRD SHORT READ, of T1 to T4 alone, 2 Jan 27, from 04:46: two fresh Astras and a fresh Opus, each alone.** Reports: `D:/raptor-work/730/reports/report-FIXC1.md`, `report-FIXCO.md`, the second Astra's to come. T1, T2 and T4 hold. **T3 does not:** the redesigned count misses "Visit" with a kind of its own, PH typed over the name and PH pressed (both readers in so far, six failing tests), and asks for nothing at "SC", PH, "Other…". The same fault after a Fable's redesign, so it is not patched again (D4856): S4 and T3 are both out, the count is what it was before them, its tests with them (kept: `D:/raptor-work/730/count-tests/`), and he is offered a simpler way ([EVENT-WINDOW-LEADS] 63).
 
 ## 8. The reads · 9. Not checked · 10. Gates
 To come.
