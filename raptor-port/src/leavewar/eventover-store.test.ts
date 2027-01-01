@@ -8,7 +8,7 @@
    Everything is read back from the saved period. Dates keep clear of the demo year's seeded holidays. */
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  addEventBand, addEventRow, getState, holidayAdd, initStore, lwHistInit, lwRedo, lwUndo, MAX_EVENT_ROWS, moveEvent, moveEventProblem, saveEvent, setDayEvent, setRole, updateEventType,
+  addEventBand, addEventRow, eventLanding, getState, holidayAdd, initStore, lwHistInit, lwRedo, lwUndo, MAX_EVENT_ROWS, moveEvent, moveEventProblem, saveEvent, setDayEvent, setRole, updateEventType,
 } from './state/store'
 import { memoryBackend } from './state/storage'
 
@@ -125,6 +125,31 @@ describe('an event’s own days are never in its way', () => {
       expect([row(0), row(1)]).toEqual([['-', '-', '-', 'Off day', '-'], WEEK.map(() => 'Camp')])
       lwUndo()
     }
+  })
+  /* the walk's designer, 1 Jan 27: a repeated event tapped on a middle day is that day (D4920's reading), and the days he did not pick went without a word */
+  it.each(['repeat', 'merge'] as const)('a repeated one opened on a middle day, its new days over another (%s): the days not picked stay where they were', scope => {
+    for (const d of WEEK) setDayEvent(d, 0, 'Camp')
+    setDayEvent(SAT, 0, 'Off day', 'free')
+    const all = [...WEEK, SAT], e = { line: 0, date: WED, scope, from: WED, to: SAT, text: 'Camp', kind: null }
+    expect(eventLanding(e)).toMatchObject({ line: 1, moves: false })
+    expect(saveEvent(e).ok).toBe(true)
+    expect([row(0, all), row(1, all)]).toEqual([['Camp', 'Camp', '-', '-', '-', 'Off day'], ['-', '-', 'Camp', 'Camp', 'Camp', 'Camp']])
+    lwUndo()
+    expect([row(0, all), row(1, all)]).toEqual([['Camp', 'Camp', 'Camp', 'Camp', 'Camp', 'Off day'], all.map(() => '-')])
+  })
+  it('…renamed, the days not picked keep the old name; a holiday’s stay holidays', () => {
+    for (const d of WEEK) setDayEvent(d, 0, 'PH')
+    setDayEvent(SAT, 0, 'Off day', 'free')
+    expect(saveEvent({ line: 0, date: WED, scope: 'repeat', from: WED, to: SAT, text: 'Sports', kind: null }).ok).toBe(true)
+    expect([row(0), row(1)]).toEqual([['PH', 'PH', '-', '-', '-'], ['-', '-', 'Sports', 'Sports', 'Sports']])
+  })
+  it('the same with nothing in the way, and dates that leave all its days out: nothing of it goes', () => {
+    for (const d of [MON, TUE, WED]) setDayEvent(d, 0, 'Camp')
+    expect(saveEvent({ line: 0, date: TUE, scope: 'repeat', from: WED, to: THU, text: 'Camp', kind: null }).ok).toBe(true)
+    expect(row(0)).toEqual(['Camp', 'Camp', 'Camp', 'Camp', '-'])
+    setDayEvent(SAT, 0, 'Off day', 'free')
+    expect(saveEvent({ line: 0, date: MON, scope: 'repeat', from: FRI, to: SAT, text: 'Camp', kind: null }).ok).toBe(true)
+    expect([row(0), row(1)]).toEqual([['Camp', 'Camp', 'Camp', 'Camp', '-'], ['-', '-', '-', '-', 'Camp']])
   })
   it('an event of one day made longer over another moves whole too', () => {
     setDayEvent(MON, 0, 'Camp')

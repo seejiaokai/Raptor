@@ -73,6 +73,30 @@ describe('the amber line, before Save', () => {
     press('event-apply')
     expect([on(14, 0), on(14, 1)]).toEqual(['PH', 'Exercise'])
   })
+  /* the walk's designer, 1 Jan 27: its title names the five days, and Delete took the first alone */
+  it('a drag over exactly the days of a repeated event opens it whole, as the Events list does: Delete takes every day, no Move, "Repeat each day" lit', () => {
+    for (const n of [14, 15, 16]) setDayEvent(D(n), 0, 'Camp')
+    setDayEvent(D(17), 0, 'Visit')
+    open(14, 16, '')
+    expect(screen.queryByTestId('event-move')).toBeNull()
+    expect(screen.getByTestId('event-mode-repeat').className).toBe(screen.getByTestId('event-scope-range').className)
+    press('event-delete')
+    expect([14, 15, 16, 17].map(n => on(n, 0))).toEqual(['', '', '', 'Visit'])
+  })
+  it('…saved with nothing changed it stays a word a day, no bar made of it', () => {
+    for (const n of [14, 15, 16]) setDayEvent(D(n), 0, 'Camp')
+    const was = JSON.stringify([getState().period.bands, getState().period.days])
+    open(14, 16, '')
+    press('event-apply')
+    expect(JSON.stringify([getState().period.bands, getState().period.days])).toBe(was)
+  })
+  it('a drag over exactly a merged bar’s days keeps its Move and its Delete', () => {
+    addEventBand(0, D(14), D(16), 'Camp')
+    open(14, 16, '', { onMove: () => {} })
+    expect(screen.getByTestId('event-move')).not.toBeNull()
+    press('event-delete')
+    expect([14, 15, 16].map(n => on(n, 0))).toEqual(['', '', ''])
+  })
   it('a drag over exactly the days of one event opens that event; renamed, it stays on its row', () => {
     for (const n of [14, 15, 16]) setDayEvent(D(n), 0, 'Camp')
     open(14, 16, 'Camp 2')

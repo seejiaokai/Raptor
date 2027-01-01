@@ -9042,12 +9042,14 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
 - **A Save never deletes another event and never skips a day (his D4950, D4951; 1 Jan 27).** One planner decides (`state/store.ts eventPlan`); the window's
   amber line, its green words, the row the Events list rings and Save all read it. **Its own event** is the whole one on the cell the window was opened on
   (`engine/eventlist.ts eventAt`: the bar, or the run of next-door days of one word, tag and short form) and is never in its way. **Any other event** on that
-  row on the days asked for is, and then the whole event goes on the first row free on all of them, from the top, the whole of it leaving its old row. An
+  row on the days asked for is, and then the whole event goes on the first row free on all of them, from the top, leaving its old row on those days. **A repeated event tapped on one day is that day**
+  (D4920's reading): its days outside the dates picked stay where they stand, and the line then says "puts", not "moves" (1 Jan 27: they went without a word). An
   amber line over the green words says so before Save: "“Off day” is already on 16 Dec, so Save puts this event on the Event 2 row." ("moves … to" where it leaves
   a row; two are both named; from three, "Other events are already on 4 of these days, so …"). **The same event already there,** by name and kind, is not in the
   way: a repeat leaves it as it stands; a merged bar takes it in, one event there, and keeps its tag where it has none of its own; only a bar reaching outside the dates is in its way.
   **No row free:** nothing is saved, and the reason is given, in the Holidays form too: with six rows used, D4951's words. Every reason above Save is the Holidays form's red,
-  the amber line alone amber; "Edit presets" keeps its amber. **A drag** opens the event it swept exactly; a drag that only meets one opens a new event (no Move, no Delete), and
+  the amber line alone amber; "Edit presets" keeps its amber. **A drag** opens the event it swept exactly, a repeated one whole as the Events list does
+  ("Repeat each day" lit, Delete takes every day, no Move); a drag that only meets one opens a new event (no Move, no Delete), and
   the one it met stays. **An empty word** (the delete of a run) clears its own event's days alone and never changes rows. **"Move…"** of a bar onto an event of one day is refused.
   Pins: `eventover-store.test.ts`, `ui/eventover.test.tsx`, `ui/eventsheet-outofdate.test.tsx`.
 - **Save, with Move… and Delete, is held at the event window's foot, everything else sliding behind it, what is said just above it (his D4747;

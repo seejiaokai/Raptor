@@ -151,11 +151,11 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const dragged = to !== undefined && to !== date
   /* …AND IS A NEW EVENT, unless it swept exactly the days of one that is there (his D4950: a save never deletes another event): opened as the event on
      its first day, whichever way the finger went, Save wrote over that one. Settled as the window opens; an event it met stays, like any other in the way */
-  const [isNew] = useState(() => {
-    if (fresh || !dragged || run) return fresh
-    const at = eventAt(period, line, date)
-    return !(at && at.from === date && at.to === to)
-  })
+  const [swept] = useState(() => (fresh || !dragged || run ? null : eventAt(period, line, date)))
+  const exact = !!swept && swept.from === date && swept.to === to
+  const isNew = fresh || (dragged && !run && !exact)
+  /* a repeated event swept whole is opened whole, as its one line in the Events list opens it: its title names every day, and Delete took the first alone */
+  const whole = run || (exact && !swept.band)
   const band = isNew ? null : bandAt(period.bands, line, date)
   const day = isNew ? undefined : period.days.find(d => d.date === date)
 
@@ -178,7 +178,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   // word into each cell is the exception, and it is one tap away. An existing
   // band already opened merged, so this only changes the fresh-range case (a
   // plain click that is then ranged, or a drag-swept span).
-  const [mode, setMode] = useState<'merge' | 'repeat'>(run ? 'repeat' : 'merge')
+  const [mode, setMode] = useState<'merge' | 'repeat'>(whole ? 'repeat' : 'merge')
   const [range, setRange] = useState<Range | null>(
     fresh ? null : band ? { from: band.from, to: band.to } : { from: date, to: to ?? date },
   )
@@ -399,7 +399,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
 
   const del = () => {
     /* a run of one word (F1): every day of it, in one command — an empty word written over the run */
-    if (run && to && to !== date) saveEvent({ line, date, scope: 'repeat', from: date, to, text: '', kind: null })
+    if (whole && to && to !== date) saveEvent({ line, date, scope: 'repeat', from: date, to, text: '', kind: null })
     else deleteEvent(line, date)
     onClose()
   }
@@ -706,10 +706,10 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
             event's own span to the matrix, which runs the same drag-to-a-day move
             mode the roster uses. Closes the sheet first, exactly like the roster
             Move button. */}
-        {/* …but not for a run of one word on several days opened whole from the Events list (`run`, the walk's F1): a move
+        {/* …but not for a run of one word on several days opened whole, from the Events list or by a drag over all of it (`whole`, the walk's F1): a move
             takes one day or one band, so it would split the run (the code read's R2, 29 Oct 26) — its window offers
             Repeat and Delete over the run, as the spec lists. */}
-        {onMove && !isNew && !run && (band || (day && day.events[line])) && (
+        {onMove && !isNew && !whole && (band || (day && day.events[line])) && (
           <button
             className="dchip move"
             data-testid="event-move"

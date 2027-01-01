@@ -1,0 +1,91 @@
+# An event saved over another keeps both: the evidence sheet (chats 706 to 715, begun 1 Jan 27)
+
+[EVENT-WINDOW-LEADS] 27, 28 and 42 (his D4950, D4951). Branch `claude/event-over-event-706`, pull request 1122. The plan, its "AS BUILT" first: `../superpowers/plans/2027-01-01-event-over-event-plan.md` (cleared, V-5848abc9).
+OIL is earned leave, never pay. A = Astra's 28 scenarios (`D:/raptor-work/714/scen-astra-report.md`), O = the fresh Opus's 30 (`D:/raptor-work/715/scen-opus-report.md`), each blind to the other; H = added by the host or by him.
+
+## 1. The eight answers and the tier: FULL, risk high; the walk first, then the reads
+1. Money (OIL counts): **YES**, a public holiday decides earned leave and what a leave day costs. 2. The published record: read for the green words, never written: NO. 3. Saved data: **YES**, which Event row an event is saved on, and what goes from the old one.
+4. A shared drawer: NO. 5. A new gesture: a drag that only meets an event now opens a new one: YES. 6. A new surface: NO, but the amber line is a mark in a new place. 7. Roles: NO, members have no event window. 8. The warning list: NO. A mark in a new place, so the walk first (D4692).
+
+## 2. The rulings that apply
+| Ruling | What the running app must do | Seen |
+|---|---|---|
+| D4950 | No Save deletes another event or skips a day; the row tapped if free on all the days, else the first free from the top, the amber line first; none free, nothing saved and red says why | |
+| D4951 | Six rows used: its words, in both windows; every refusal above Save in the event window in the Holidays form's red; "Edit presets" keeps its amber | |
+| D4747, D2030 | The order amber, green, red, buttons; no date and no button moves as they come and go; the box typed in stays in sight | |
+| D4740, D2195 | The green words name only published days this save makes a holiday, of its own squadron | |
+| D21, D2, D3214 | A public holiday beats an Off day on any row and counts once; the leave charge follows at once, OIL only once the day goes out again | |
+| D1500, D1512, D1515 to D1517 | ＋ Event takes the first free row and its line is ringed; a repeated line's ✕ clears that run alone | |
+| D643 to D645, D652, D638, D4741 | Kinds, short forms and names of an event's own; one record for both windows; no holiday across periods in parts | |
+| D4920 (its reading) | A repeated event tapped on the grid is that one day; opened whole it is all its days | |
+| D4790, D4791, D4797 | A window just opened ignores the second tap of a quick pair | |
+| D148, D2593 | Undo takes back one's own change, in the squadron in view | |
+
+## 3. The roll-call: every place an event or its row shows
+Blank = not yet walked. W = the scenario that must show it.
+| Where | Shows it right? | Usable there? | What else is painted there |
+|---|---|---|---|
+| The grid's Event rows, 1 to 6: a word, a bar | W E2 to E5, F4 | tap, hold and drag: E3 | the ＋ of an empty day; the drag's paint; the small box |
+| The grid's column colour and date heading (holiday, Off day) | F1, F2 | must not: no press | the weekend, today's ring |
+| The event window: amber line, green words, red | G1, G2 | Save beside them: G1 | the calendar behind, the keys |
+| The small box of a tapped event | E4, F7 | Edit: E2 | |
+| ⚙ Settings, Events… : its lines, counts, ring | F7 | the line, pencil, ✕: F7 | the note with Undo |
+| Calendar…, Holidays: the list and its form | F5 | change, delete: F5 | the amber wait, "↓ n more" |
+| The Inputs calendar and the SANS calendar, a holiday's tag | F1, F5 | must not: looked at only | |
+| The leave charge: the grid's +LVE, a person's window, Balances, Days taken | F1, F2 | must not | |
+| The OIL tracker, the OIL question, the bell | F1, F3 | the question's answers: F3 | |
+| The schedule: the day's holiday mark, "publish this day again", the amendment | F1 | sign, publish: F1 | |
+| ⚙ Settings, ＋ / － Event row | F4 | F4 | off at six |
+| "Move…", its bar and banner | E6 | E6 | the slim Approvals bar |
+| A member's grid | G7 | must not: no Edit | |
+| A holiday sheet imported | F6 | F6 | |
+
+## 4. Found before the walk, by the two designers in the code, 1 Jan 27
+| # | Found by | What | So |
+|---|---|---|---|
+| 1 | O, find 1 | Camp, repeated Mon to Fri, tapped on Wed and ranged to Sat, where another event stands: Mon and Tue went with no word | **real: mended,** red first, with its nearby cases (`eventover-store.test.ts`: as a bar, as a repeat, renamed, a holiday's days, nothing in the way, all its own days left out) |
+| 2 | O, find 2 | A drag over exactly a repeated event's days: the title names all five, Delete and "Move…" took Monday alone, Save made a bar of it | **real (Delete and Move… older): mended,** red first: opened whole, as from the Events list (`ui/eventover.test.tsx`) |
+| 3 | O, find 3 | A repeated event opened whole and made shorter keeps the days left out | older; filed under [LW-WINDOWS-ABOVE-KEYS], with D4920's line |
+| 4 | O, find 4 | The red words stay once the dates picked are free again | known, filed: [EVENT-WINDOW-LEADS] 8. RECORD it in G2: D4951's words now ask for exactly this press |
+
+## 5. The size of the walk (D607, D4059)
+1. **Type:** G (what is saved, Undo, a reload), C (a drag that opens something else), D (the amber line, and the row said in two windows).
+2. **What only a walk can find:** what a finger's drag really opens beside each event; whether the line, the row it names and the grid agree in every state; three messages in a phone's room; the calendars, the balance and the OIL tracker after a holiday stands on two rows. The tests hold the planner's every shape (37 in `eventover-store`, 14 in `ui/eventover`, 2 in `eventover-twoph`), all by calling it.
+3. **The ledger:** the last five walks of this window and the Holidays form each found something, in the second state or the second press.
+4. **The walk:** 21 scenarios; three fresh Opus in Claude's cloud side by side (D4365, D4342, D4424), 7 each, about 60 minutes each: E signs off, F breaks what is saved, G the window, the phone and the orders. On his PC, by the host: the drawings beside the build, the exact looks, 125%.
+   No new route in `find-your-way.md`: nothing new to set out to do, and none of its routes opens the event window.
+5. **After the walk:** the ledger's row, and this job counted as the sixth of ten (D4692).
+
+| Walk | What | From |
+|---|---|---|
+| E1 | The plain-user round, no guide: plan September, change it, undo, reload | O30, A28 |
+| E2 | A one-day event, a bar and a repeated one made longer, shorter, shifted and changed in shape, each alone and with another event in the way; opened on its first, middle and last day; "This day" on each (29 and 35 known) | O1, O3, O9, O18, O19, A7, A13 |
+| E3 | Drags: exactly an event's days (then Delete, Save unchanged), one day less, one more, ending and beginning on a holiday or a bar, both ways, slow and quick, past the screen's edge | O2, O10, A1, A11 |
+| E4 | Two bars and a word under a new one; every kind beside every other, as words, repeats and bars | A2, A12, O6 |
+| E5 | The same event already there: by name in other letters, another kind, its own short form, a bar inside and one reaching out; **a PH made in the Holidays form, then a PH merged bar over it: one PH on one row, its list one line** | A14, A15, O13, H (his) |
+| E6 | "Move…": onto a one-day event, onto a bar, over its own days, off the period; left waiting while page, period and squadron change | O17, A27, A28 |
+| E7 | A round of its own: whatever E1 to E6 make it doubt | H |
+| F1 | A public holiday on one row, then on two: leave charge, OIL, the published day, the calendars; either copy deleted, then the last; Undo, Redo, reload | A3, A4, O5 |
+| F2 | Off day and PH on one date in both row orders, one a word and one a bar; which published days turn green | A5, A18 |
+| F3 | The OIL question open while the holiday is shortened, taken back, put back | A19 |
+| F4 | The Event rows, 2 to 6: room on every day but on no one row; the first free from the top; six used, in the three ways in; the red words followed; ＋ and － Event row | A6, A8, A9, O11, O12 |
+| F5 | The Holidays form and the event window on the same days, in both orders; the form open beside the grid while the other changes its holiday | A20, O21, O22 |
+| F6 | A period's first and last day, two periods, the sheet imported over used rows | A21, O20, O29 |
+| F7 | The Events list: ＋ Event, the ring, an event that changes row, ✕ twice, Undo on its note | A16, A17, O23 |
+| G1 | Each message alone and with the others, calendar up and down; each read as its reader | A24, O7 |
+| G2 | All three on a phone upright, on its side and back, with the keys up; the red after the dates are put right | A25, O4, O8 |
+| G3 | Undo and Redo after each shape of save, three in a row, from another page and period, a reload after each | O14 |
+| G4 | Undo and Redo under the open window: a row gone, a blocker back, the event renamed; then Save, then Delete | A10, O15 |
+| G5 | Quick double taps: Save, a refused Save, Delete, Done, Move…, Edit, a date, the ✕ | A26, O25 |
+| G6 | "Edit presets" left and come back to: renamed, its kind changed, removed, reset (the picked preset's fault is known: [EVENT-PICKED-PRESET]) | A22, A23, O16 |
+| G7 | A second squadron, a member and the member view; long names and two of one name in the line | A27, O24, O26, O28 |
+| Host | The red and amber beside the Holidays form's and the drawings; 125%, a low and a narrow window, the keys alone; `e2e/eventfoot-leavewar.spec.ts` after | A25, O27, H |
+
+**The lessons of §7.11:** both lists give each of the 69 its line (A's own table; O's "The lessons"), by their own numbers; the table above turns those into the walk's. Cannot apply, both agree: 7, 48, 67, and 58 (nobody can, today). Only his phone: 6, 21.
+
+## 6. The roads the host has pressed already (`D:/raptor-work/715/routes.mjs`, `routes-oil.mjs`; the build `80ecd8faf1`, 15 Jul 2026 on the clock, phone and computer)
+Publish a day (four boxes, **Publish day**); LL on Cinder, 14 Jul, then PH on that day: his line on Balances gives the leave day back; the drag over 13 to 16 Jul with PH on the 14th: a new window, no Move, no Delete, the amber line as drawn, both kept; ＋ / － Event row; the Events list; the Holidays form.
+The OIL road: Blade on a Ground item 08:00 to 17:00 on Tue 14 Jul, published; PH; signed again and **Publish AL1**: his tracker 3 to 4, "+1 14 Jul". **A trap:** on a day that became a holiday each signature first opens the OIL question; **Later** lets the name stand.
+
+## 7. The walk · 8. The reads · 9. Not checked · 10. Gates
+To come.

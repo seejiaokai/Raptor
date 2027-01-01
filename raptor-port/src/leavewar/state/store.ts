@@ -5079,7 +5079,7 @@ const rowsFull = () => state.eventRows >= MAX_EVENT_ROWS
  *  A SAVE NEVER DELETES ANOTHER EVENT AND NEVER SKIPS A DAY (his D4950). Its own event is the whole one on the cell it was opened on (engine/eventlist.ts
  *  eventAt) and is never in its way. Another event on that row, on the days asked for, is — unless it is the same event already there, by name and kind:
  *  a repeat leaves that as it stands, its own tag and short form with it; a bar takes it in, save a bar that reaches outside the days asked for. With one in the way
- *  the whole event goes on the first row free on all its days, from the top, leaving its old row; with none free nothing is written. */
+ *  the whole event goes on the first row free on all its days, from the top, leaving its old row on those days; with none free nothing is written. */
 function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { ok: true }> | (EventLanding & { run: () => void }) {
   const fail = (reason: EventSaveFail, message: string) => ({ ok: false as const, reason, message })
   if (state.role !== 'admin') return fail('forbidden', 'Only an admin can edit events.')
@@ -5124,7 +5124,8 @@ function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { 
   }
   const line = e.anyRow || inWay.length ? freeEventLine(p, state.eventRows, from, to) : e.line
   if (line < 0) return fail('full', rowsFull())
-  const moves = !!own && line !== e.line && (!!own.band || (own.from <= to && from <= own.to))
+  /* it moves where nothing of it stays behind: a repeated event tapped on one day is that day (D4920), and its days outside those picked stay where they are */
+  const moves = !!own && line !== e.line && (!!own.band || (from <= own.from && own.to <= to))
   if (line !== e.line) stays.clear()
   /* an empty word takes its own event's days away and touches nothing else */
   const days = range.filter(iso => (text ? !stays.has(iso) : ownDay(iso))), written = new Set(days)
@@ -5137,9 +5138,9 @@ function eventPlan(e: EventSave, placeOnly = false): Exclude<EventSaveResult, { 
       ...w.period,
       bands: [...w.period.bands.filter(b => !gone(b)), ...(e.scope === 'merge' ? [{ line, from, to, text, kind: kind ?? (line === e.line ? tag : null), ...(short ? { short } : {}) }] : [])],
       days: w.period.days.map(d => {
-        /* moved, the whole of it leaves its old row */
-        const left = moves && !own!.band && ownDay(d.date) ? writeDayEvent(d, e.line, '', null) : d
-        if (!written.has(d.date)) return left
+        if (!written.has(d.date)) return d
+        /* on another row, its own word leaves the old one on the days written: never a day he did not pick */
+        const left = line !== e.line && !own?.band && ownDay(d.date) ? writeDayEvent(d, e.line, '', null) : d
         /* the single words under a new bar go, as addEventBand clears them — their short forms with them */
         if (e.scope === 'merge') return left.events[line] ? writeDayEvent(left, line, '', null) : left
         return writeDayEvent(left, line, text, kind, short)
