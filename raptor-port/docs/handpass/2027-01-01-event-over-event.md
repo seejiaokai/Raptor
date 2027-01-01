@@ -111,6 +111,8 @@ No Save lost an event, skipped a day or wrote where a line had not said, in any 
 - **X2 (R6, path 2):** PH on Wed by the form, PH over Mon to Fri as a repeat, its pencil, "Edit presets", PH renamed, Done: the days no longer share a kind, so the run splits under the open window, the amber line names its OWN days 19 and 20, and Save leaves PH on two rows (one Undo takes it back). New with W1.
 - Older, filed: [EVENT-WINDOW-LEADS] 53 (the Holidays form's unchanged Save makes one bar of five days and drops a day's own "ND") and 54 (Done pushed down 23 px by its own refusal).
 
+**X1 and X2 MENDED by a fresh Fable's redesign (chat 722, 1 Jan 27; the plan's "AS BUILT", 9), each nearby case failing first:** `eventover-store.test.ts` (53), `ui/eventover.test.tsx` (29), a phone's test by touch in `e2e/eventfoot-leavewar.spec.ts` (failing with the window as it was; then the whole file, 30 passed, 12 skipped by size). Pressed on the build, an iPhone's engine at 402 x 874 and Chromium at 1536 x 864, beside the build before it, which showed both faults (`D:/raptor-work/722/fixes2.mjs`, pictures in `fixes2/`, `fixes2-old/`): one press on Done or ‹ goes back, from an event and from the Events list; the PH preset renamed in the open window, no amber line, Save leaves PH on one row, one line in the list; Delete takes all five days. Met beside it, older, filed 55.
+
 **Recorded (§4, 4 to 7):** 4 is W2; 5 is W1; 6, a press on a bar while "Move…" waits does nothing and says nothing (filed, 50); 7, Delete then took Visit, its name in the amber line above the button (D4360).
 
 ## 8. The reads · 9. Not checked · 10. Gates
