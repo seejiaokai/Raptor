@@ -24,6 +24,7 @@ import { notify } from './store'
 import { setEntryChecker, type EntryChecker } from './guard'
 import { INSTALLED } from '../testing/entry-checker'
 import { setDaysWin } from '../ui/pops'
+import { discardStanding } from '../ui/discard'
 import { $, tid, app, press, settle, typeIn, guardTeardown, openAddForm, goTracker, chartEdit, C } from '../test-support/msq-guard-testkit'
 import { drawerPick } from '../test-support/msq-guard-drops-kit'
 ;(globalThis as any).IS_REACT_ACT_ENVIRONMENT = true
@@ -80,13 +81,14 @@ describe('G1-6d (c) — a pick answered Discard after his right to that squadron
     expect(seen.to, 'the pick itself stops: no entry of 149 by his press').not.toContain('u149')
     expect(UNIT, 'still 142').toBe('u142')
   })
-  /* the same from either squadron list, its row of 149 alone gone or the whole list (one squadron left him): what it hangs in stays on the page, and so does the
-     question, for only an answer closes it (D4942) */
+  /* the same from either squadron list, its row of 149 alone gone or the whole list (one squadron left him). What it hangs in stays on the page, and so does the
+     question, for only an answer closes it (D4942): but for the top bar's with one squadron left, which goes whole, its button too; the question, unseen from then
+     on, goes with it as Keep editing */
   const DOORS: [string, string, () => Promise<void>][] = [
     ['the top bar', '#sqnMenu', async () => { await deskPress($('#sqnMenuBtn'), 'the squadron button'); await deskPress($('#sqnMenu .sqm-row[data-unit="u149"]'), 'the row of 149') }],
     ['the ☰ menu', '#drawerSqnList', () => drawerPick('u149')],
   ]
-  it.each(DOORS.flatMap(d => ['its row', 'the whole list'].map(w => [d[0], w, d[1], d[2]] as const)))('asked from %s, %s gone while the card stands: it stays on the page, and Discard enters nothing', async (_d, what, list, ask) => {
+  it.each(DOORS.flatMap(d => ['its row', 'the whole list'].map(w => [d[0], w, d[1], d[2]] as const)))('asked from %s, %s gone while the card stands: it stays on the page while its box does, and no answer enters 149', async (door, what, list, ask) => {
     const units = what === 'its row' ? ['u149'] : ['u149', third.u150]
     await app('hunter')
     await openAddForm()
@@ -97,6 +99,10 @@ describe('G1-6d (c) — a pick answered Discard after his right to that squadron
     await act(async () => { for (const u of units) dropHunters(u); notify() })
     await settle()
     expect([!!$(`${list} .sqm-row[data-unit="u149"]`), !!$(list)], 'the premise: what is gone').toEqual([false, units.length === 1])
+    if (door === 'the top bar' && what === 'the whole list') {
+      expect([$('.sqm-wrap'), tid('discard-card'), discardStanding(), UNIT, ($('#accAddCs') as HTMLInputElement | null)?.value]).toEqual([null, null, null, 'u142', 'Bandit'])
+      return
+    }
     expect(tid('discard-card'), 'the card still stands').not.toBeNull()
     await press(tid('discard-go'), 'Discard')
     await settle()
