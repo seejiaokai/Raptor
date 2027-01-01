@@ -8,11 +8,16 @@
    the card stands replaces it — the plan's F17, as §5 step 4's question is replaced). WHILE IT STANDS it is read again on
    every change of the store (DiscardCard): the person signed in changed, none of its forms still open, or the squadron in
    view moved under it (his midnight move, a squadron removed) → answered "Keep editing" and dropped, nothing given back. A
-   sign-out or sign-in closes it too, with every other window (ui/pops.ts POPS_RESET). A plain module — no component. */
+   sign-out or sign-in closes it too, with every other window (ui/pops.ts POPS_RESET). A plain module — no component.
+
+   NEVER WHILE SOMETHING IS HELD DOWN ON THE PAGE (his D4980, 1 Jan 27; READING D4980: wherever the app asks it, and any key, another press or the end of a save alike): a mouse's button, a finger or a pen down since before what asks (a key, another press, a save
+   waited for) → no card, and the caller is answered as by Keep editing, so nothing closes and nothing is lost; he lets go and presses again. Else what is held went on
+   acting behind the card, and each way of taking it from what held it left something half done: a calendar note moved at a later click, a person taken out of a note */
 import { UNIT } from '../engine/unitview'
 import { me } from '../state/perms'
 import { notify } from '../state/store'
 import { POPS_RESET } from './pops'
+import { heldBefore, pressNow } from './presses'
 
 /** a form the card asks about: its name on the second line, whether it is still open, and where it stands on the page
  *  (for "Keep editing" — the caret's box and bringing it into view) */
@@ -30,6 +35,7 @@ export const discardStanding = (): DiscardStanding | null => STANDING
 export const discardIn = (box: Element | null): boolean => !!STANDING?.at && !!box?.contains(STANDING.at)
 
 export function askDiscard(q: DiscardAsk): Promise<boolean> {
+  if (heldBefore(pressNow())) return Promise.resolve(false)
   STANDING?.answer(false)
   let resolve: (go: boolean) => void = () => {}
   const done = new Promise<boolean>(r => { resolve = r })

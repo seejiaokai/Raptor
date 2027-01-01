@@ -68,6 +68,7 @@ const CARRIES: Record<string, string> = {
   'ui/calpick.ts': 'joins',
   'ui/drag.ts': 'joins',
   'ui/pan.ts': 'the page slid sideways',
+  'ui/presses.ts': 'carries nothing: a move with no button down says that a press whose let-go was never heard is over (D4980)',
   'ui/rowdrag.ts': 'joins',
 }
 /* EVERY LISTENER FOR KEYS: one that reads Escape is in the table above; the rest say what they hear */

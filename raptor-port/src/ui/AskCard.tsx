@@ -51,9 +51,11 @@ const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select
    second is the next press, rule 3; of the first only its lift and its click are still refused, by its number
    (ui/presses.ts); the other choice, eating the second device's presses while the first is held, could leave a device dead
    after one lost let-go. */
-/* what a control beside the question that stays could act on (useOffCard's shield); and the bars a second finger still moves a window by (his D3288) */
+/* what a control beside the question that stays could act on (useOffCard's shield); and the bars a second finger still moves a window by (his D3288): never a button on one, nor the bar of a window
+   that stands by itself (FloatWindow.tsx `bystander`, the Timing bar: a press takes the keys into it, and Escape then folded it instead of answering) */
 const ACTS = ['mousedown', 'click', 'auxclick', 'dblclick', 'contextmenu', 'dragstart', 'drop'] as const
 const MOVES = '.win-bar, .bidsheet-hd'
+const movesBy = (t: Element): boolean => !!t.closest(MOVES) && !t.closest(CONTROL) && !t.closest('[data-bystander]')
 const LETS_GO = ['pointerup', 'pointercancel'] as const
 /* every question card: this file's, and the input window's own ✕ card */
 const QUESTION_CARD = '.askcard, .inped-xask'
@@ -295,9 +297,9 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
       return t instanceof Element && !c?.contains(t) && onQuestionInFront(t, c)
     }
     for (const q of early) refuse(q, inFront)
-    /* …and the question that stays (D4942): so is a press held since before it, a button's or a drag's, the question raised meanwhile by a key. Its drag ends
-       with no drop (ui/presses.ts makes a refused lift a cancel) */
-    if (stays) for (const q of pressesOwed()) if (q !== raiser) refuse(q, inFront)
+    /* …and the question that stays (D4942): so is a press let go before it whose click is still to come, a key having raised it on a busy page: that click may fall on
+       an answer. One still held there is none: the question does not come up then (D4980, ui/discard.ts) */
+    if (stays) for (const q of pressesOwed()) if (q !== raiser && q.up !== null) refuse(q, inFront)
     if (early.length) { rep = early.at(-1)!; twinChecked = true }
     const again = (p: Press | null, e: PointerEvent, from: number, ms: number): boolean =>
       !!p && p.up !== null && (e.pointerType || 'mouse') === p.kind && e.button === p.button
@@ -310,7 +312,7 @@ export function useOffCard(card: React.RefObject<HTMLElement | null>, cancel: ((
       if (e.isPrimary === false) {
         /* (the question that stays: a drag is made of a finger's own events, no click among them, and a second finger dragged a person out of a note and saved it.
            It is left the bars that move a window, his D3288; a pinch and a scroll are the touch's own events, never refused here) */
-        if (stays && t instanceof Element && !c.contains(t) && !t.closest(MOVES) && !onQuestionInFront(t, c)) {
+        if (stays && t instanceof Element && !c.contains(t) && !movesBy(t) && !onQuestionInFront(t, c)) {
           e.stopPropagation(); if (e.cancelable) e.preventDefault()
           const p = pressOf(e); if (p) ate(p)
         }

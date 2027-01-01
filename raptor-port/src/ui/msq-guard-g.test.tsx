@@ -52,9 +52,10 @@ afterEach(() => {
 const $ = (sel: string) => document.querySelector(sel) as HTMLElement | null
 const $$ = (sel: string) => [...document.querySelectorAll<HTMLElement>(sel)]
 const settle = async () => { await act(async () => { await Promise.resolve(); await Promise.resolve() }) }
+/* (it lets go: with something held down no question comes up, his D4980) */
 async function press(el: Element | null, what = 'the control') {
   expect(el, `${what} is drawn`).not.toBeNull()
-  await act(async () => { fireEvent.pointerDown(el!); fireEvent.mouseDown(el!); fireEvent.mouseUp(el!); fireEvent.click(el!) })
+  await act(async () => { fireEvent.pointerDown(el!); fireEvent.mouseDown(el!); fireEvent.pointerUp(el!); fireEvent.mouseUp(el!); fireEvent.click(el!) })
   await settle()
 }
 async function type(sel: string, value: string) {

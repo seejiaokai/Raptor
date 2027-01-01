@@ -43,22 +43,17 @@ describe('any control beside it', () => {
   const ask = () => act(async () => { const form = make('div').el as HTMLElement; void askDiscard({ forms: [{ name: 'Ranger', open: () => true, el: () => form }], at: null }) })
   const words = () => card()!.querySelector('.askcard-q')!
 
-  it('a button held since before it, let go on that button: not pressed, and a drag begun then ends with no drop', async () => {
-    render(<DiscardCard />); const b = make('button')
-    await send('pointerdown', b.el); await send('mousedown', b.el); await ask(); expect(card(), 'premise').not.toBeNull(); b.heard.length = 0
-    await send('pointerup', b.el); await send('click', b.el)
-    expect([b.heard.includes('pointerup'), b.heard.includes('click'), !!card()]).toEqual([false, false, true])
-  })
-  it('a tick box held by its words: not ticked', async () => {
-    render(<DiscardCard />); const l = make('label').el, box = document.createElement('input'); box.type = 'checkbox'; l.append(box)
-    await send('pointerdown', l); await ask(); await send('pointerup', l); await send('click', l)
-    expect([box.checked, !!card()]).toEqual([false, true])
-  })
   it('a mouse button held on its words and another pressed beside it: no click, no keys taken, no menu, no drag', async () => {
     render(<DiscardCard />); const b = make('button'); await ask()
     await send('pointerdown', words(), { button: 2 })
     for (const t of ['mousedown', 'click', 'auxclick', 'dblclick', 'contextmenu', 'dragstart', 'drop']) expect(await send(t, b.el), t).toBe(true)
     expect([b.heard, !!card(), document.activeElement === tid('discard-stay')]).toEqual([[], true, true])
+  })
+  it('a second finger, one resting on it, on a button in a window’s bar, or on the bar of a window that stands by itself (the Timing bar): neither hears it', async () => {
+    render(<DiscardCard />); const bar = make('div', 'win-bar'), by = make('div', 'win-bar'), cross = document.createElement('button'), inside = document.createElement('span'), win = document.createElement('div')
+    cross.append(inside); bar.el.append(cross); win.dataset.bystander = ''; document.body.append(win); made.push(win); win.append(by.el); await ask()
+    await send('pointerdown', words(), finger(7)); await send('pointerdown', inside, finger(8)); await send('pointerdown', by.el, finger(9))
+    expect([bar.heard, by.heard, !!card()]).toEqual([[], [], true])
   })
   it('a second finger, one resting on it: nothing beside it hears it land, but a window’s own bar, which it still moves (D3288)', async () => {
     render(<DiscardCard />); const b = make('div'), bar = make('div', 'win-bar'), head = make('div', 'bidsheet-hd'); await ask()
@@ -95,12 +90,6 @@ describe('in the app', () => {
   }
   const record = () => { const a = accountById(ACCT.ranger)!; return [a.name, a.role, a.on, _timelineEntries().length] }
 
-  it('"Save" held, the question raised by Escape, let go: nothing is saved, and his words are kept', async () => {
-    await row(); const before = record(), b = $('#accEdSave')!
-    await send('pointerdown', b); await send('mousedown', b); await escape(); expect(card(), 'premise').not.toBeNull()
-    await send('pointerup', b); await send('mouseup', b); await send('click', b); await settle()
-    expect([record(), !!card(), ($('#accEdName') as HTMLInputElement).value]).toEqual([before, true, 'updated@mail'])
-  })
   it('the right button held on its words, "Suspend" pressed with the left: nobody is suspended', async () => {
     await row(); await escape(); const before = record(), b = $('#accEdOnOff')!; expect(b.textContent).toBe('Suspend')
     await send('pointerdown', card()!.querySelector('.askcard-q')!, { button: 2, buttons: 2 })

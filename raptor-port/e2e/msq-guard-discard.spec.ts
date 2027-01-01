@@ -1856,8 +1856,9 @@ test.describe('the window made narrow and wide again under the question: both an
   })
 })
 
-/* A LEAVE WAR WINDOW CARRIED TO THE FOOT WITH THE QUESTION UP (the fixes' read, 1 Jan 27): its title held by the mouse since before Escape raised it */
-test('a Leave War window carried to the foot with the question up: both its answers are still on the screen', async ({ page }) => {
+/* A LEAVE WAR WINDOW'S TITLE HELD BY THE MOUSE (his D4980, 1 Jan 27: ask him before changing): no key brings the question up until he lets go; then it comes up whole, the window left at
+   the screen's foot */
+test('a Leave War window held by its title: Escape brings no question up; let go at the foot, it does, both answers on the screen', async ({ page }) => {
   await page.setViewportSize({ width: 1536, height: 864 })
   await login(page)
   await page.evaluate(() => (window as any).go('leavewar'))
@@ -1870,9 +1871,10 @@ test('a Leave War window carried to the foot with the question up: both its answ
   await page.mouse.move(x, y); await page.mouse.down()
   await page.keyboard.press('Escape')
   const card = page.locator('[data-testid="discard-card"]')
-  await expect(card).toBeVisible()
-  await page.mouse.move(x, 500, { steps: 5 }); await page.mouse.move(x, 860, { steps: 10 }); await page.mouse.up()
-  await page.waitForTimeout(500)
+  await page.waitForTimeout(300); await expect(card).toHaveCount(0)
+  await page.mouse.move(x, 500, { steps: 5 }); await page.keyboard.press('Escape'); await page.mouse.move(x, 860, { steps: 10 }); await page.mouse.up()
+  await page.waitForTimeout(500); await expect(card).toHaveCount(0)
+  await page.keyboard.press('Escape'); await expect(card).toBeVisible()
   await expect.poll(async () => (await page.locator('[data-testid="counter-form"] .bidsheet-hd').boundingBox())!.y, 'premise: the window is at the foot').toBeGreaterThan(740)
   for (const answer of ['discard-stay', 'discard-go']) {
     const met = await page.evaluate(s => {
