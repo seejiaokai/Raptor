@@ -4,6 +4,8 @@ Chat 714, 1 Jan 27. Risk: HIGH (a public holiday decides OIL; saved data). Rulin
 Drawings of record: `raptor-port/docs/mock/2026-12-31-event-over-event/` and `2026-12-31-event-six-rows/`. Everything he was told: `../briefs/2026-12-29-holiday-pages-his-answers.md`.
 Tests written first, failing on the app as it is: `src/leavewar/eventover-store.test.ts`, `src/leavewar/ui/eventover.test.tsx`.
 
+Files it changes: raptor-port/src/leavewar/state/store.ts, raptor-port/src/leavewar/ui/EventSheet.tsx, raptor-port/src/leavewar/engine/eventlist.ts, raptor-port/src/leavewar/ui/eventsheet.css
+
 ## AS BUILT, after the two reads (1 Jan 27). Where this differs from the text below, this stands
 Both readers, blind to each other, called the approach right and the plan not ready. What changed:
 1. **Its own event is the whole event on the cell** (`engine/eventlist.ts eventAt`, the Events list's own reading): a repeated event opened on any day of it is one event. No `runTo`. (Opus 1.)
