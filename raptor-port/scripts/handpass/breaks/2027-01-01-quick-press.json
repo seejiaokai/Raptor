@@ -1,0 +1,112 @@
+[
+ {
+  "n": 1,
+  "name": "a press beside the question answers it again (`stays` ignored)",
+  "file": "src/ui/AskCard.tsx",
+  "find": "      if (!stays) cancelRef.current?.()",
+  "put": "      cancelRef.current?.()",
+  "tests": [
+   "src/ui/askcard-off-press-moves.test.tsx"
+  ]
+ },
+ {
+  "n": 2,
+  "name": "the bell's list closes at a press outside it with the question in it (its `down`)",
+  "file": "src/ui/topbits.tsx",
+  "find": "if (!inside && !discardIn(ref.current)) closeBellList()",
+  "put": "if (!inside) closeBellList()",
+  "tests": [
+   "src/ui/askcard-off-press-moves.test.tsx"
+  ]
+ },
+ {
+  "n": 3,
+  "name": "the bell's list closes at the click of such a press (its `click`)",
+  "file": "src/ui/topbits.tsx",
+  "find": "if (fromBell || !(e.target instanceof Element) || discardIn(ref.current)) return",
+  "put": "if (fromBell || !(e.target instanceof Element)) return",
+  "tests": [
+   "src/ui/askcard-off-press-moves.test.tsx"
+  ]
+ },
+ {
+  "n": 4,
+  "name": "the top bar's squadron list closes with the question in it",
+  "file": "src/ui/SquadronMenu.tsx",
+  "find": "if (!wrap.current?.contains(e.target as Node) && !discardIn(wrap.current)) setOpen(null)",
+  "put": "if (!wrap.current?.contains(e.target as Node)) setOpen(null)",
+  "tests": [
+   "src/ui/askcard-off-press-moves.test.tsx"
+  ]
+ },
+ {
+  "n": 5,
+  "name": "the side menu's squadron list closes with the question in it",
+  "file": "src/ui/Drawer.tsx",
+  "find": "if (!wrap.current?.contains(e.target as Node) && !discardIn(wrap.current)) {",
+  "put": "if (!wrap.current?.contains(e.target as Node)) {",
+  "tests": [
+   "src/ui/askcard-off-press-moves.test.tsx"
+  ]
+ },
+ {
+  "n": 6,
+  "name": "the open Filter shuts at a press beside the question",
+  "file": "src/ui/UsersFilter.tsx",
+  "find": "      if (discardStanding() && !onQuestionInFront(t, el)) return",
+  "put": "",
+  "tests": [
+   "src/ui/askcard-off-press-moves.test.tsx"
+  ]
+ },
+ {
+  "n": 7,
+  "name": "a question in a dragged window may stand under the phone's Changes bar",
+  "file": "src/ui/AskCard.tsx",
+  "find": "const vf = (c.closest(WINDOWS) ? footUnder() : vh) - EDGE",
+  "put": "const vf = vh - EDGE",
+  "tests": [
+   "src/ui/askcard-off-press-moves.test.tsx"
+  ]
+ },
+ {
+  "n": 8,
+  "name": "the question does not hear the bell's list go",
+  "file": "src/ui/DiscardCard.tsx",
+  "find": "  useBellVersion()   //",
+  "put": "  //",
+  "tests": [
+   "src/ui/askcard-off-press-moves.test.tsx"
+  ]
+ },
+ {
+  "n": 9,
+  "name": "a question whose list left the page is left standing",
+  "file": "src/ui/DiscardCard.tsx",
+  "find": "(!s.at!.isConnected || (!DRAWER && host.closest('#drawer')))",
+  "put": "(!DRAWER && host.closest('#drawer'))",
+  "tests": [
+   "src/ui/askcard-off-press-moves.test.tsx"
+  ]
+ },
+ {
+  "n": 10,
+  "name": "a question in the side menu, shut, is left standing",
+  "file": "src/ui/DiscardCard.tsx",
+  "find": "(!s.at!.isConnected || (!DRAWER && host.closest('#drawer')))",
+  "put": "!s.at!.isConnected",
+  "tests": [
+   "src/ui/askcard-off-press-moves.test.tsx"
+  ]
+ },
+ {
+  "n": 11,
+  "name": "a pinch beside the question never hears its fingers lift",
+  "file": "src/ui/pinchzoom.ts",
+  "find": "    window.addEventListener('touchend', end, true)",
+  "put": "    document.addEventListener('touchend', end, true)",
+  "tests": [
+   "src/ui/askcard-off-press-moves.test.tsx"
+  ]
+ }
+]
