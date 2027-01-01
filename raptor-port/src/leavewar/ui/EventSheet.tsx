@@ -339,8 +339,8 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
        his words: READING D3613; `kindAt`, below). */
   const [openPick, setOpenPick] = useState(pick)
   const [kindAt, setKindAt] = useState(otherKind)
-  /* ITS PRESET RENAMED, DELETED OR RESET AWAY IN THIS VERY WINDOW wrote the event's kind and letters on the event (his D4970: engine/presetkeep.ts), read
-     here as "none" when the window opened: taken up, or Save would wipe them. What he has pressed himself stands; else the window shows the event as it
+  /* ITS PRESET RENAMED, DELETED OR RESET AWAY IN THIS VERY WINDOW wrote the event's kind and letters on the event (his D4970: engine/presetkeep.ts),
+     where the window had found none as it opened: taken up, or Save would wipe them. What he has pressed himself stands; else the window shows the event as it
      would open on it now, and that counts as no change of his. Its letters are shown and saved from `orig` while his own are not typed */
   if (orig && now && defKey(now.text) === defKey(orig.text) && (now.kind !== orig.kind || now.short !== orig.short)) {
     setOrig(now)
