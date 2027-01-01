@@ -1,0 +1,103 @@
+// @vitest-environment jsdom
+/* [TRK-EVENTS-LIST-UNCHECKED] THE TRACKER OPENS WHATEVER IS STORED, AND OPENING LOSES NOTHING, in the whole app (31 Dec 26,
+   the three mends of docs/superpowers/plans/2026-12-31-trk-three-mends-plan.md, (a) and (c)). A field no rule reads, nested
+   deep, stopped the Tracker at every opening; one odd value on a drawn line dropped the line, and an event then lost a
+   prerequisite. And the net under it: what cannot be read makes the Tracker view-only until a reading works. */
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { act } from '@testing-library/react'
+import { signInAs, withThird } from '../test-support/msq-world'
+import { app, doing, settle, goTracker, topPick, trkDo, C, TRK_WB } from '../test-support/msq-guard-testkit'
+import { again, bringIn, keepClean, loose, page, spoiltFile } from '../test-support/trk-spoilt-kit'
+import { addEvent, answered } from '../test-support/trk-put-events'
+import { commit as cmdCommit } from '../command'
+import { pickSquadron } from '../state/pick'
+import { storageUnit } from './storage.js'
+import { trackerCloseOpen } from './role.js'
+import * as F from './app/fileFormat.js'
+
+/* A REASON NOBODY THOUGHT OF: a helper that throws when it is asked from the function named (the call stack says so) */
+const trap = vi.hoisted(() => ({ at: '', gone: false }))
+const boom = vi.hoisted(() => () => { if (trap.at && trap.at.split('|').some(x => String(new Error('where').stack).includes(x))) throw new Error('a reason nobody thought of') })
+const guarded = vi.hoisted(() => (real: any, names: string[]) => ({ ...real, ...Object.fromEntries(names.map(n => [n, (...a: any[]) => { boom(); return real[n](...a) }])) }))
+vi.mock('./app/fileFormat.js', async real => guarded(await real(), ['readMarks', 'flexFromProblem']))
+vi.mock('./app/courseIds.js', async real => guarded(await real(), ['isCourseEntry']))
+vi.mock('./app/eventDetails.js', async real => guarded(await real(), ['isDetailsTable']))
+vi.mock('./people.js', async real => { const r: any = await real(); return { ...r, getGonePeople: () => (trap.gone ? ['nobody'] : r.getGonePeople()), whoamiId: () => { boom(); return r.whoamiId() } } })
+withThird()
+spoiltFile()
+beforeEach(() => { trap.at = ''; trap.gone = false })
+
+// eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- a file is its JSON text
+const copy = (v: any) => JSON.parse(JSON.stringify(v))
+const backup = async (ids: string[] | null = null) => copy(F.buildFile({ savedAt: '2026-12-31T00:00:00Z', charts: await C.collectCharts(ids || [C.curSylId()]), students: await C.collectStudents() }))
+const chart = async (s: string) => copy(F.buildFile({ savedAt: '2026-12-31T00:00:00Z', charts: await C.collectCharts([s]) }))
+const start = async (who: 'hunter' | 'saber' = 'hunter') => { vi.spyOn(console, 'error').mockImplementation(() => {}); loose.length = 0; await app(who); await goTracker(); keepClean() }
+const layKey = (s: string) => 'v3:master:lay:' + s
+const laid = async (s: string) => JSON.parse((await C.storedRecordForTests(layKey(s))) || '{}')
+const defs = async () => JSON.parse((await C.storedRecordForTests('v3:master:syls')) || '{}')
+const store = () => JSON.stringify(TRK_WB.snapshot())
+const mine = async (name: string) => { await act(async () => { await answered(C, () => C.dupSyl(), () => name) }); await settle(); return C.curSylId() as string }
+import {setTrkUnitProbe} from '../state/perms'
+import {bootTrkProbe} from '../test-support/msq-guard-testkit'
+const bomb = vi.hoisted(() => ({armed:false,fired:false}))
+vi.mock('../command', async original => {
+  const api:any = await original()
+  return {...api,commit:(...args:any[])=>{
+    const r=api.commit(...args)
+    if(!bomb.armed||r?.ok!==false)return r
+    return {...r,get ok(){
+      if(bomb.armed && C.dlg?.msg===C.NOT_SAVED && String(new Error().stack).includes('importWrite')){
+        bomb.fired=true;bomb.armed=false;throw Error('after refusal')
+      }
+      return false
+    }}
+  }}
+})
+describe('the net: what cannot be read makes the Tracker view-only until a reading works', () => {
+  /* two charts of his own beside the shipped ones, a student on both, marked on each; then the one named HELD cannot be read */
+  const real = globalThis.structuredClone
+  let bad = false
+  const cannot = () => { bad = true; vi.stubGlobal('structuredClone', (v: any, o: any) => { if (bad && Array.isArray(v) && v.some(e => e && e.id === 'ONLY-HERE')) throw new Error('a reason nobody thought of'); return real(v, o) }) }
+  const grade = async (g: string) => { const id = C.SYL[0].id; await act(async () => { C.openPop(id, { clientX: 1, clientY: 1 }); await C.popGrade(g) }); await settle(); return id }
+  const add = async (i: number) => { await act(async () => { await answered(C, () => C.addStudent(), () => { const l = C.dlg.listFn ? C.dlg.listFn() : C.dlg.list; return { pick: l[i].key } }) }); await settle() }
+  async function world(by: 'hunter' | 'saber' = 'hunter') {
+    await start(by)
+    const other = await mine('OTHER ONE'); await add(0); const who = C.active; await grade('marg')
+    const held = await mine('HELD'); await add(0); expect(C.active, 'the same enrolment').toBe(who); await grade('dpco')
+    await trkDo(() => C.toggleArrange()); await act(async () => { await addEvent(C, 'ONLY-HERE') }); await act(async () => { await C.saveChangesClick() }); await settle(); if (C.arrangeMode) await trkDo(() => C.toggleArrange())
+    const good = await chart(held); good.charts.syllabi[held] = good.charts.syllabi[held].filter((e: any) => e.id !== 'ONLY-HERE')
+    return { other, held, who, good }
+  }
+  const empty = () => { expect(page(), 'the bar and an empty sheet').toEqual({ bar: true, balls: 0, panel: true }); expect(C.roster).toEqual([]); expect(document.querySelector('#sylSel, #hSyl, #page-tracker select')).toBeTruthy() }
+it.each([false,true])('R5 hold: late refusal answer, forced throw %s',async throws=>{
+ const {held,good}=await world()
+ cannot();await again();empty()
+ const before=await C.storedRecordForTests(layKey(held));expect(before).toBeTruthy()
+ expect(good.charts.layouts[held]).toBeTruthy()
+ const tick=()=>new Promise(r=>setImmediate(r))
+ ;(window as any).__pickOpenForTests=async()=>({name:'b.json',text:JSON.stringify(good)})
+ let stopped=false,error='',injected=false
+ const saved=JSON.stringify
+ const spy=vi.spyOn(JSON,'stringify').mockImplementation(((...args:any[])=>{
+   if(throws && !injected && C.dlg?.msg===C.NOT_SAVED && String(new Error().stack).includes('applyCharts')){injected=true;throw new Error('after refusal')}
+   return (saved as any)(...args)
+ }) as any)
+ try {await act(async()=>{
+   const p=C.importClick().catch((e:any)=>{error=String(e)}).finally(()=>{stopped=true})
+   for(let i=0;i<150&&!C.dlg;i++)await tick()
+   expect(C.dlg?.msg).toMatch(/already exists/)
+   bomb.fired=false;bomb.armed=throws;setTrkUnitProbe(()=> 'u149');C.dlgClose(true)
+   for(let i=0;i<40;i++)await tick()
+   expect(C.dlg?.msg).toBe(C.NOT_SAVED)
+   if(throws){expect(stopped).toBe(true);expect(injected||bomb.fired).toBe(true);expect(error).toMatch(/after refusal/)}
+   bomb.armed=false;if(!throws&&stopped)void C.uiAlert('queued')
+   bootTrkProbe();C.dlgClose(true)
+   for(let i=0;i<5;i++)await tick()
+   expect(!!C.dlg).toBe(!throws)
+   await C.setFont(12);for(let i=0;i<6;i++)await tick()
+   const after=await C.storedRecordForTests(layKey(held))
+   for(let i=0;i<5&&C.dlg;i++){C.dlgClose(true);await tick()}await p
+   expect(after===before,'stored layout changed').toBe(true)
+ })}finally{bomb.armed=false;spy.mockRestore();bad=false;bootTrkProbe();delete (window as any).__pickOpenForTests}
+},60000)
+})

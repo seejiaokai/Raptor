@@ -520,7 +520,7 @@ describe('R7 — the scans catch a planted window', () => {
     expect(unlistedResets(reset)).toEqual(['newWin'])
     const files = TRK_FILES()
     expect(trkFrameProblems({ ...files, 'tracker/components/Modals.jsx': files['tracker/components/Modals.jsx'] + '\nconst X = () => <div className="modal" id="newModal" />\n' }, TRK_FRAMES, trkTable(core)))
-      .toEqual(['tracker/components/Modals.jsx: 9 frame(s), the census maps 8 — give the new one an id in core.js TRK_WINDOWS, or name it here with its reason'])
+      .toEqual(['tracker/components/Modals.jsx: 8 frame(s), the census maps 7 — give the new one an id in core.js TRK_WINDOWS, or name it here with its reason'])
     const unmarked = core.replace(`{ id: 'lullCopy', open: () => !!lullCopy, counts: 'window', panel: 'info' }`, `{ id: 'lullCopy', open: () => !!lullCopy, counts: 'window' }`)
     expect(unmarked, 'the premise: planted').not.toBe(core)
     expect(trkFrameProblems(files, TRK_FRAMES, trkTable(unmarked))).toEqual(['tracker/components/SidePanel.jsx #2: lullCopy is drawn in the Info panel and carries no panel: \'info\''])
@@ -589,7 +589,7 @@ const TRK_FRAMES: Record<string, string[]> = {
   'tracker/components/FlexSettings.jsx': ['trk flexWinOpen', 'trk flexWinOpen', 'trk flexWinOpen'],
   'tracker/components/Header.jsx': ['no a menu of the bar — a list, a press outside closes it (§3.2 (g))', 'no Find on a narrow screen — the search strip', 'no its matches — a list'],
   'tracker/components/Legend.jsx': ['no the Legend — a list, a press outside closes it (§3.2 (g))', 'no the Legend — a list, a press outside closes it (§3.2 (g))'],
-  'tracker/components/Modals.jsx': ['trk dlg', 'trk dlg', 'trk dlg', 'trk editId', 'trk infoId', 'trk sylModalOpen', 'trk ordMode', 'trk copyOpen'],
+  'tracker/components/Modals.jsx': ['trk dlg', 'trk dlg', 'trk dlg', 'trk editId', 'trk infoId', 'trk ordMode', 'trk copyOpen'],
   'tracker/components/Pop.jsx': ['trk pop', 'trk pop'],
   'tracker/components/ShowAllPanel.jsx': ['trk showAllOpen', 'trk showAllOpen'],
   'tracker/components/SidePanel.jsx': ['trk lullPick', 'trk lullCopy', 'trk failLog', 'trk downLog', 'trk downLog'],

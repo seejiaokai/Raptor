@@ -33,27 +33,23 @@ Many rules in force stand only in `raptor-port/docs/how-we-work-when-needed.md`.
 
 ## Records
 
-When-needed guide: §The rules diet and §Recording or changing a ruling.
-
 - Check all his messages for missed rulings before the first closing save, done report or handoff, then only new messages [D4058].
 - Records state the decision, not the transcript: his words only where the exact words matter, otherwise one line, the date and a pointer; a condensed record never changes what the original meant [D14, D138, D141, D390, D1735].
 - Every rule written anywhere is concise and clear, in few words [D1987].
 - For where to keep a choice about one screen's look, see `record-decisions.md` §The rule. For what to read first, see `doc-structure.md` §What a chat reads, and when [D3241, D3243, D1941, D3397, D3434, D3441, D4065].
-- Each ruling's full row is kept whole in `.claude/decisions-full/`, searched, never loaded, and opened before acting on a ruling's detail or asking him about it [D390, D1735]. The repo reads by relevance — a small general layer every chat, each area by itself — and keeps itself tidy, each new fact to its one home, what is finished leaving for an archive [D140, D141].
+- The repo reads by relevance — a small general layer every chat, each area by itself — and keeps itself tidy, each new fact to its one home, what is finished leaving for an archive [D140, D141, D390, D1735].
 - A rulings page states his standing rules and likes, and what a fresh model would get wrong untold. Built detail lives in the app and its tests, his words and the readings in the full rows. A new ruling rewrites the old line [D1941].
 - What a chat loads at its start is trimmed, never anything a job reads (D68, D4060) — the bug-check order, the design guide and the ripple map read by section from checklists naming when: the every-chat rulings a later one restates in full are archived, the screen-design rulings load only for screen work, the Codex guide is short; after an hour away from a chat past about 30% full, the agent suggests a fresh chat from the handoff [D1554, D1735].
 - A converted rulings page stays under the size of the one-line list it replaced: its size limit is a hard limit, which the agent raises without asking him (How we work's only after making room) whenever a line needs the room, a rules diet step included, never ahead, each raise named in the report, with what a diet step rewrites or shortens; a page is tightened in wording, never by dropping a rule [D1932, D3275, D3322, D3601, D4502, D3603, D3608, D1941, D141, D390, D1735].
-- Of the diet, in every chat: a step that only rewrites or shortens his rulings (the pages and their full rows) goes live without his "merge live" — the agent merges it once green and its blind reads find no meaning changed, and tells him what it rewrote or shortened; one that touches a rule file still waits for his "merge live" [D3603, D3608].
+- Of the rules diet, in every chat: a step that only rewrites or shortens his rulings (the pages and their full rows) goes live without his "merge live" — the agent merges it once green and its blind reads find no meaning changed, and tells him what it rewrote or shortened; one that touches a rule file still waits for his "merge live" [D3603, D3608].
 - Of the diet's reads, in every chat: a step that rewrites, shortens or summarises a rule is read by one fresh Opus that did not write it, for any change of meaning, and never goes on without it; text moved whole keeps one fresh Opus reader, and moved out of a working guide Astra reads it too [D4349, D1738, D1739, D1761, D1763].
 - Also of it: the scheduler's rulings stay one file [D611, D802, D976, D1944]; switching off one of his own settings stays his, and the skill-notes short form stands in for the full skill [D969, D976, D1740, D4391]; a Leave War job opens the scheduler's or People & accounts' page by hand before changing what either governs, nothing a job must read cut [D1949, D1960, D68, D4060, D1735, D1973]; the skills written here and the design guide are tightened with no rule dropped, outside skills as brought in [D1975, D1976, D1978, D1979, D1982].
 
 ## Models and readers
 
-When-needed guide: §Readers and checks.
-
 ### Who does what
 - Model C, no end date: Opus 5.6 hosts each chat, plans, builds and fixes at every risk, tough screens included. It runs commands, checks every helper's result against the real files, judges whether a finding is real, keeps records and speaks to him. Sonnet may build the small fixes below. Opus reads Codex plans. No chat or session reads its own work. The agent ranks each job's risk [D4340, D4856, D67, D353, D590, D601, D790, D3471, D4341, D903, D1761, D2085, D2255, D2257, D2258, D2440, D3472].
-- Sonnet 5.6 runs the checks and does document chores too. The host checks the results. Sonnet never reads code for bugs. A cheaper-model trial stays small and the agent tells him what it decided and why [D588, D3472, D595]. The host opens the walkers' pictures, reproduces every finding and may run a short look itself where the sizing step says a helper is not worth starting. No trial of a Sonnet against an Opus walker is run or offered. For now the walks are Opus's, until he says to go back to Sonnet [D4342, D4365].
+- Sonnet 5.6 runs the checks and does document chores too. The host checks the results. Sonnet never reads code for bugs. A cheaper-model trial stays small and the agent tells him what it decided and why [D588, D3472, D595]. The host opens the walkers' pictures, reproduces every finding and may run a short look itself where the sizing step says a helper is not worth starting. No trial of a Sonnet against an Opus walker is run or offered [D4342, D4365].
 - What stays off Sonnet: plans, a line stating a ruling or a rule, every build or fix but a small, fully specified one — a rename, a test's title, a records fix — which Opus reads, anything touching earned leave, permissions, sign-in, the published record, saved data or the rules engine, reading code to find bugs, deciding whether a finding is real, and the roll-call; Haiku is not opened [D588, D595, D3472, D4349].
 - Every Claude helper makes one wait in a step, 4 minutes at most, then takes a quick look and waits again: past 5 minutes its cache lapses and storing it all again costs about 12 looks. A wait likely to pass about 40 minutes is one wait, no looks. Which tests run does not change. The agent's readings: a wait is a command holding the step for minutes (quick ones may go together); start any run over 4 minutes in the background, one over 40 left until its finish notice; a look never stops, restarts or cuts short a run; every helper's order says this; the chat and Astra are not bound [D4550].
 
@@ -90,8 +86,6 @@ When-needed guide: §Readers and checks.
 
 ## Checking the running app (detail: `raptor-port/docs/bug-check-order.md`)
 
-When-needed guide: §Walks and his PC.
-
 ### What a check is
 - Do everything the chosen size of check requires [D4064]. Driving the running app is the bug test. A code read and green tests cannot replace it [D5]. WALK and FULL both need a walk of the running app, with a roll-call table first for every FULL and for WALK with a shared drawer. Scale the code read, automated tests and hand pass to the change. Before a walk the agent says what type of change it is and Opus sizes the walk. Record the type of change, walk size, cost and findings for every walk to show which changes benefit [D7, D607, D608].
 - The bug-check order is the one method [D8, D10]. It adapts to any kind of work [D12]. The old bug-testing list is retired. Nothing adds to it and no handoff checks it [D72]. The checklist sends a walk to the whole of §2a of the order [D1937].
@@ -108,20 +102,17 @@ When-needed guide: §Walks and his PC.
 ### A fault he finds, and the closing report
 - A fault he finds that a walk missed: the same day, as `.claude/rules/bug-check.md` §A fault he finds that the walk missed says. Any fault or finding that can cause harm only in parts of the web build that go at the move to the database on Microsoft's platform: no fix, no check, marked accepted with its reason where it is recorded. Still fix what would cause harm after the move [D4057, D4182].
 - Every closing report must say plainly under `Not checked:` what was not tested or looked at and why. The following are the agent's readings. Name gaps a person could meet. Leave out unrelated gaps. If none remain, say so and name what was covered. Claim only what the checks show [D4301].
+- A closing report's printed check is short, only what he can act on. It shows only when the report says a job is ready for his look or live, never on a progress message. Not built, today's print stands: [PRINT-RULES-OPENED]; the shorter one's lines: §Readers and checks [D4861, D4643, D4647, D4301].
 
 ## Secrets and the repo
 
-When-needed guide: §Secrets and the repo.
-
-- Of that section: the SWiFT kit's red flags, its rule against Vercel and its rule that the project be private stay set aside — the last until the handover to his IT side [D3904] — none put back to him unasked, and the kit's own files stay out of the public project (the agent's reading) [D1530]; every link for his look is GitHub's, Vercel's only when he asks; Vercel stays on the free plan (the agent's reading) and builds `main` only, the steps in `shipping.md` [D343, D2832, D2839, D59, D106, D2906, D2907, D3353, D3355, D3356, D3367, D1794, D2032, D143].
+- Of §Secrets and the repo: the SWiFT kit's red flags, its rule against Vercel and its rule that the project be private stay set aside — the last until the handover to his IT side [D3904] — none put back to him unasked, and the kit's own files stay out of the public project (the agent's reading) [D1530]; every link for his look is GitHub's, Vercel's only when he asks; Vercel stays on the free plan (the agent's reading) and builds `main` only, the steps in `shipping.md` [D343, D2832, D2839, D59, D106, D2906, D2907, D3353, D3355, D3356, D3367, D1794, D2032, D143].
 - What chats and helpers make goes in `D:\raptor-work\<chat>\`, never loose; once merged live a chat deletes its own copies and builds, never written results or another's; a weekly sweep deletes on his go; the main folder stays on C, chats' copies on D [D3373].
 - Copies leave out walk pictures, never the main folder, a task fetching its needs, `lean-copy.mjs get` [D2290, D2292]; walk pictures stay in the chat's D folder 2 weeks past merge live, never the project, which keeps approved drawings, each job's few deciding pictures and each walk's everything-day picture; sweeps report sizes [D3391].
 - Three guards stand — a backgrounded npm command must move into `raptor-port` [D162], the push-and-lock guard [D976] stays in force, and installs that would write through a `node_modules` link to another folder are refused. Remove only the link first, then install again [D4121].
 - When a chat makes a spare copy of the app for testing, that copy always gets its own installed packages, never a link to another folder’s. The agent’s readings also cover blind reads, walks and older builds. Copying the whole packages folder in counts. Leave links made before 22 Dec 26 until their job’s clean-up. Before archiving a chat, check for links into its folder [D4333, D4121, D4431].
 
 ## Showing him, asking him
-
-When-needed guide: §Mock-ups and question pages.
 
 ### Talking to him
 - He is never asked what he has already settled, nor about what the app's guard rails already stop. The agent's reading: hold each question and fault against his full rulings and what a person can do on screen today, by hand until he agrees that [ASK-GATE]'s checker replaces that [D4568, D4573, D4594, D4235].
@@ -149,8 +140,6 @@ When-needed guide: §Mock-ups and question pages.
 
 ## Design (the guide: `raptor-port/docs/design-practices.md`)
 
-When-needed guide: §Design jobs.
-
 - Before designing, drawing or changing anything people see in the app, find, refer to and follow the app's design for it, both what is built and what he has agreed but is not yet built. The agent's readings: search main and every open branch for the thing by name, in the rulings' full rows, the backlog and the mock-ups; when suggesting a different design, show the agreed one beside it and say what would change [D4348].
 - What the app is: an all-in-one that makes information flow and cross-checks; schedulers mostly at a desk, only occasionally on a phone for minor changes, and wanting to be as efficient as possible; members mostly on phones [D820]. The look: the Raptor style made cleaner the way Apple's are, intuitive enough to need few instructions [D821]; smooth motion counts as part of quality, a new design judged by it as well as by how it looks [D991]; button sizes do not change without his word [D487].
 - The app is not built for screen readers: no spoken words written, reviewed, tested or put to him; those built stay [D3162].
@@ -158,11 +147,9 @@ When-needed guide: §Design jobs.
 
 ## Order of work
 
-When-needed guide: §Order of work.
-
 - Limits test first [D4802]. Features first, grouped by area; an area's small finds and tidy-up ride with its batch; related features share one branch and one bug check for the lot, sized by its riskiest change; one whole-app check at the end [D490, D485]; architecture before individual bugs [D144]. A harmful fault — a wrong published record, wrong OIL, lost data — is fixed before other faults, not held for a batch; at once only when people use the app (the agent's readings) [D490, D4911].
 - Never weaken a test to pass; no reason excuses it. If a test now expects the opposite of before, say in plain words in the closing report what it used to expect and what it expects now. Name his decision that allowed the change. If there is none, ask him before the change goes live [D4503].
-- Jobs of their own listed in that section: the faults Fable's reads found outside the two-squadron work, the bell lines' rewording, the app's speed, the fewer-pictures walk trial, the history's shrink, the look for counts that could say the things themselves, one code-tidiness audit before the database step, the skill-notes reviews' jobs [D2268, D2392, D2393, D4438, D4599, D4345, D2563, D2480, D2481, D2482, D2483, D2484, D2485, D4260, D3375, D3376, D2603, D486, D811, D2230, D2231]; the backlog's priority list shows only what is open, one line an item, by area [D1024].
+- Jobs of their own listed in §Order of work: the faults Fable's reads found outside the two-squadron work, the bell lines' rewording, the app's speed, the fewer-pictures walk trial, the history's shrink, the look for counts that could say the things themselves, one code-tidiness audit before the database step, the skill-notes reviews' jobs [D2268, D2392, D2393, D4438, D4599, D4345, D2563, D2480, D2481, D2482, D2483, D2484, D2485, D4260, D3375, D3376, D2603, D486, D811, D2230, D2231]; the backlog's priority list shows only what is open, one line an item, by area [D1024].
 - Under §Order of work, without his word never install an outside skill or guide whole, install or adopt Vercel's agent-browser or take a version of a guide or self-running tool that models cannot read. Never run an outside guide's or a self-running tool's own updater. Impeccable stays on v4.1.1 until its move to v4.1.3 [D486, D491, D812, D835, D4231, D623, D625, D1734, D1738, D1739, D1761, D1770, D3471, D4341, D3464, D4644, D3468, D4349]. Codex alone uses the proportional framework [D499].
 
 ## The platform and the database
@@ -171,8 +158,6 @@ When-needed guide: §Order of work.
 - Of that section: work needing IT's confirmation waits for it, and he is told [D466, D465, D453, D473, D4547]; February 2027 is no deadline, no step rushed to a date [D1745].
 
 ## Long runs, compaction and handoff
-
-When-needed guide: §Compaction and §Overnight runs.
 
 - Write the state into the repo as you go; when the work closes, condense it in its own docs-only commit, never inside a fix — a saved context is a summary (decisions, state, next step), never the conversation [D69].
 - In the day the agent suggests a handoff to a fresh chat whenever the work is at a suitable point — clean, committed, little lost — mid-job included; the compaction set-up is for a big job that would fill the chat first [D874]. From about 80% full it picks that clean point itself — the work committed, the state written into the repo as a handoff would — so a big job compacts once; near a job's end while he is using the chat it offers a handoff instead [D868, D871, D874, D884].
@@ -189,6 +174,6 @@ When-needed guide: §Compaction and §Overnight runs.
 
 ## App-wide product rules (to move to their area pages)
 - A scheduler is always an admin: nothing is built, tested or walked for a scheduler who is not one, no walker's or reader's brief sets one up, and a finding of that shape is not a finding; a member, a guest and a person with no sign-in stay in scope as people who are not schedulers [D785].
-- Undo takes back only the signed-in person's own changes in the squadron in view, till sign-out; if someone else since changed the very same thing it refuses, saying who; for a step elsewhere the grey arrow names only the last squadron he changed and can still pick; a change to who may do what on another squadron ends for good Undo of the earlier one's, any real new change ends Redo there (not live) [D148, D2593, D4248, D4611, D4590]; not undone yet: adding a person, archive, restore, delete, a posting (the button says why) [D350].
+- Undo takes back only the signed-in person's own changes in the squadron in view, till sign-out; if someone else since changed the very same thing it refuses, saying who; for a step elsewhere the grey arrow names only the last squadron he changed and can still pick; a change to who may do what on another squadron ends for good Undo of the earlier one's, any real new change ends Redo there (not live) [D148, D2593, D4248, D4611, D4960, D4590]; not undone yet: adding a person, archive, restore, delete, a posting (the button says why) [D350].
 - At the database step Admin → Data's "Clear edit history…" is removed, so nobody erases the app's change history by hand; until then it stays as built, except that it must name the squadron in view on both taps and ask in amber; how long that history is kept is still set by the IT side's audit rule [D1752, D4218, D4416].
 - To the OIL page — a weekend day with a placeholder on a duty desk, sim seat or extras line shows "1 pending" if it was issued before the app began counting the people behind that placeholder for OIL. Leave it. He republishes the day once so they get the OIL they earned. The demo data will be cleared before the database step [D54].

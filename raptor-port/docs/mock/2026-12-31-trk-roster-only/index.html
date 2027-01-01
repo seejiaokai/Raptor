@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tracker: students picked, never typed</title>
+<meta name="claude:search" content="Before and after pictures of the Tracker's + Add window and Students card, on a phone and a desktop. The typed callsign box, the OK button and the rename pencils go. One question at the top asks whether to build it as drawn. A mock-up page in a dark look, with pictures that open larger.">
+<style>
+  :root { color-scheme: dark; --bg:#0d1014; --card:#171b22; --line:#2a303a; --ink:#e8ecf2; --dim:#a3adbb; --cy:#39c5e8; --mk:#ff5fae; }
+  * { box-sizing: border-box; min-width: 0; }
+  html { scroll-padding-top: 12px; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; overflow-x:clip; }
+  main { max-width:1000px; margin:0 auto; padding:24px 16px 48px; }
+  h1 { font-size:26px; line-height:1.25; margin:0 0 12px; text-wrap:balance; }
+  h2 { font-size:20px; line-height:1.35; margin:40px 0 8px; }
+  h3 { font-size:16px; line-height:1.35; margin:0 0 10px; }
+  p { margin:0 0 12px; max-width:68ch; }
+  ul { padding-left:20px; margin:0 0 12px; max-width:68ch; } li { margin:0 0 6px; }
+  a { color:var(--cy); text-underline-offset:3px; }
+  .ask { padding:16px; margin:0 0 20px; border:2px solid var(--cy); border-radius:12px; background:var(--card); }
+  .ask p { margin:0 0 8px; } .ask p:last-child { margin:0; } .ask .q { font-size:18px; font-weight:600; }
+  .rec { display:inline-block; font-size:14px; line-height:1.4; font-weight:600; color:var(--bg); background:var(--cy); border-radius:6px; padding:1px 8px; }
+  .m { color:var(--mk); font-weight:700; }
+  .two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:12px 0 16px; }
+  section { border:1px solid var(--line); border-radius:12px; background:var(--card); padding:16px; }
+  section.pick { border:2px solid var(--cy); padding:15px; }
+  figure { margin:0 0 16px; } figure:last-child { margin:0; }
+  figcaption { font-size:14px; color:var(--dim); margin:0 0 6px; }
+  .pic { display:block; max-width:100%; padding:0; border:0; background:none; cursor:zoom-in; font:inherit; }
+  .pic img { display:block; width:100%; height:auto; border:1px solid var(--line); border-radius:8px; }
+  .pic.ph { width:300px; } .pic.dk { width:440px; } .pic.card { width:320px; }
+  .pic:focus-visible, #big button:focus-visible, a:focus-visible { outline:2px solid var(--cy); outline-offset:3px; }
+  table { border-collapse:collapse; width:100%; font-size:15px; } th, td { text-align:left; vertical-align:top; padding:8px 12px 8px 0; border-top:1px solid var(--line); } th { color:var(--dim); font-weight:600; }
+  .small { font-size:14px; color:var(--dim); }
+  #big { position:fixed; inset:0; background:#000d; display:none; overflow:auto; padding:64px 8px 16px; }
+  #big.on { display:block; } #big img { display:block; margin:0 auto; height:auto; max-width:100%; border-radius:8px; }
+  #big button { position:fixed; z-index:1; top:12px; right:12px; min-height:44px; padding:0 18px; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--cy); border-radius:8px; }
+  @media (max-width:720px) { .two { grid-template-columns:minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<main>
+<h1>Tracker: students are picked, never typed or renamed</h1>
+
+<div class="ask">
+<p class="q">Question 1. Shall I build it as drawn?</p>
+<p><b>When it happens:</b> at the start of each course, when someone adds its students, and now and then when a name on it needs changing.</p>
+<p>It has four parts: <a href="#p1">the + Add window</a>, <a href="#p2">a search that finds nobody</a>, <a href="#p3">the Students card</a> and <a href="#p4">a squadron with no aircrew yet</a>.</p>
+<p><span class="rec">I recommend yes</span></p>
+</div>
+
+<p>You ruled on 31 December: “No typed students too” and “We should remove the ability to rename students.” These pictures show what goes from the screen, and the two lines of words that change.</p>
+<p class="small">Every picture is the real app with demo names. In the “Proposed” ones I hid the parts that go and changed the two lines. Each change is named in pink on the picture. Tap a picture to see it larger.</p>
+
+<h2 id="p1">Part 1. The + Add window</h2>
+<p>You press + Add and tap Recon. He is added at once, as today. The box <span class="m">1</span> and the OK button <span class="m">2</span> only served typed names, so both go. Cancel <span class="m">3</span> stays, in the corner.</p>
+<div class="two">
+<section><h3>Today</h3>
+<figure><figcaption>Phone</figcaption><button type="button" class="pic ph"><img src="img/add-today-p.png" width="1206" height="2622" alt="Phone, today: the + Add window with the box Or type a callsign marked 1 and OK marked 2"></button></figure>
+<figure><figcaption>Desktop</figcaption><button type="button" class="pic dk"><img src="img/add-today-d.png" width="1024" height="1192" alt="Desktop, today: the same window with the typed box and OK"></button></figure></section>
+<section class="pick"><h3>Proposed</h3>
+<figure><figcaption>Phone</figcaption><button type="button" class="pic ph"><img src="img/add-new-p.png" width="1206" height="2622" alt="Phone, proposed: the + Add window with the list and Cancel, marked 3"></button></figure>
+<figure><figcaption>Desktop</figcaption><button type="button" class="pic dk"><img src="img/add-new-d.png" width="1024" height="1112" alt="Desktop, proposed: the same window with the list and Cancel"></button></figure></section>
+</div>
+
+<h2 id="p2">Part 2. A search that finds nobody</h2>
+<p>You mistype and search for “Zzyx”. Today the line <span class="m">4</span> says OK <span class="m">2</span> will add him, and it does: a student who is nobody in the app. Proposed, the line <span class="m">5</span> says nobody matches, and nothing can be added.</p>
+<p>It says “aircrew” because the list holds pilots and WSOs only. Search for a ground crew callsign and “nobody on the roster” would be untrue.</p>
+<div class="two">
+<section><h3>Today</h3>
+<figure><figcaption>Phone</figcaption><button type="button" class="pic ph"><img src="img/nomatch-today-p.png" width="1206" height="2622" alt="Phone, today: Nobody on the roster matches Zzyx. OK adds them as a new crew member."></button></figure>
+<figure><figcaption>Desktop</figcaption><button type="button" class="pic dk"><img src="img/nomatch-today-d.png" width="1024" height="774" alt="Desktop, today: the same line, marked 4, and OK, marked 2"></button></figure></section>
+<section class="pick"><h3>Proposed</h3>
+<figure><figcaption>Phone</figcaption><button type="button" class="pic ph"><img src="img/nomatch-new-p.png" width="1206" height="2622" alt="Phone, proposed: No aircrew on the roster match Zzyx."></button></figure>
+<figure><figcaption>Desktop</figcaption><button type="button" class="pic dk"><img src="img/nomatch-new-d.png" width="1024" height="662" alt="Desktop, proposed: the same line, marked 5, and Cancel"></button></figure></section>
+</div>
+
+<h2 id="p3">Part 3. The Students card</h2>
+<p>The pencil <span class="m">6</span> beside each name goes, for everyone. The ✕ that takes a student off the course stays. An admin changes a student’s callsign on Quals (an archived man’s, on Admin → Users).</p>
+<p>On the phone the six names here take three rows, not five. The desktop card stays the same height.</p>
+<div class="two">
+<section><h3>Today</h3>
+<figure><figcaption>Phone</figcaption><button type="button" class="pic card"><img src="img/chips-today-p.png" alt="Phone, today: six students, each with a pencil and a cross; the first pencil is marked 6"></button></figure>
+<figure><figcaption>Desktop</figcaption><button type="button" class="pic card"><img src="img/chips-today-d.png" alt="Desktop, today: the Students card with a pencil on each name"></button></figure></section>
+<section class="pick"><h3>Proposed</h3>
+<figure><figcaption>Phone</figcaption><button type="button" class="pic card"><img src="img/chips-new-p.png" alt="Phone, proposed: six students, each with a cross only"></button></figure>
+<figure><figcaption>Desktop</figcaption><button type="button" class="pic card"><img src="img/chips-new-d.png" alt="Desktop, proposed: the Students card without pencils"></button></figure></section>
+</div>
+
+<h2 id="p4">Part 4. A squadron with no aircrew yet</h2>
+<p>This one is rare. A master admin has just made squadron 151, nobody has been added to it, and someone presses + Add in its Tracker. Today a box <span class="m">7</span> asks for a callsign to type. Proposed, a short message <span class="m">8</span> says why nobody can be added and who can put that right. The Course start box and Cancel go from this window too, as there is nobody to add.</p>
+<p class="small">Student A and Student B behind the window are made-up names the demo puts on its first course. They are not people in 151.</p>
+<div class="two">
+<section><h3>Today</h3>
+<figure><figcaption>Phone</figcaption><button type="button" class="pic ph"><img src="img/empty-today-p.png" width="1206" height="2622" alt="Phone, today: Student callsign, with an empty box marked 7"></button></figure>
+<figure><figcaption>Desktop</figcaption><button type="button" class="pic dk"><img src="img/empty-today-d.png" alt="Desktop, today: the same box"></button></figure></section>
+<section class="pick"><h3>Proposed</h3>
+<figure><figcaption>Phone</figcaption><button type="button" class="pic ph"><img src="img/empty-new-p.png" width="1206" height="2622" alt="Phone, proposed: There are no aircrew on the squadron roster. An admin can add them on Admin, Users."></button></figure>
+<figure><figcaption>Desktop</figcaption><button type="button" class="pic dk"><img src="img/empty-new-d.png" alt="Desktop, proposed: the same message with OK"></button></figure></section>
+</div>
+
+<h2>What you agreed, against the drawings</h2>
+<table>
+<tr><th>What you agreed</th><th>In the drawings</th></tr>
+<tr><td>A student is picked from the roster, never typed</td><td>Follows: parts 1, 2 and 4</td></tr>
+<tr><td>Nobody renames a student in the Tracker</td><td>Follows: part 3</td></tr>
+<tr><td>The course start is set in + Add, above the names</td><td>Follows: unchanged, in part 1</td></tr>
+<tr><td>A grey “archived” or “deleted” after such a student’s name</td><td>Waits: not on the card today, and nobody pictured is either</td></tr>
+</table>
+
+<h2>What stays, and what the pictures cannot show</h2>
+<ul>
+<li>The pencils that rename a course or a syllabus stay.</li>
+<li>In the search box, Enter still adds the man when only one name is left.</li>
+<li>Not pictured: when an admin changes a student’s callsign, the Tracker will show the new one by itself, on every course he is on. Today it keeps the old one.</li>
+<li>The phone pictures come from a test browser at your iPhone’s size. Its letters and the search box’s clear button differ, and it cuts the words in the three boxes at the top. Your iPhone shows those whole.</li>
+</ul>
+</main>
+<div id="big" role="dialog" aria-label="Picture"><button type="button">Close</button><img src="img/add-today-p.png" alt=""></div>
+<script>
+{
+  const big = document.getElementById('big'), im = big.querySelector('img')
+  let from = null
+  const shut = () => { big.classList.remove('on'); document.body.style.overflow = ''; if (from) from.focus() }
+  for (const p of document.querySelectorAll('.pic')) p.addEventListener('click', () => {
+    from = p
+    const s = p.querySelector('img')
+    im.src = s.src; im.alt = s.alt; im.style.width = p.classList.contains('ph') ? '520px' : p.classList.contains('card') ? '600px' : '900px'
+    big.classList.add('on'); document.body.style.overflow = 'hidden'; big.scrollTop = 0; big.querySelector('button').focus()
+  })
+  big.addEventListener('click', e => { if (e.target !== im) shut() })
+  addEventListener('keydown', e => { if (e.key === 'Escape' && big.classList.contains('on')) shut() })
+}
+</script>
+</body>
+</html>
+<!--
+D4900, D1005, D1018, D1625, D541, D853, D1222, D3165, D3263, D2920, D2439, D1237, D2164, D1127: follows
+D4821, D376, D4610, D4611, D2074, D1841, D4591, D3492, D3452, D2597, D3442, D3413, D4674, D4812, D2396, D2628, D4343, D2644, D3121: does not touch this
+Gone through for 0c5813c7: the time it happens first, each change named in words on its picture, part 3 cut to the card, the callsign's change said as not pictured
+-->

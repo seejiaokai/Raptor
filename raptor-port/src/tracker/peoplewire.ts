@@ -12,7 +12,8 @@ import { PEOPLE } from '../engine/people'
 import { storageUnit, onStorageDoorMoved } from './storage.js'
 import { medStartOrd, medEndOrd, firstEndOrd, firstEndIso, ordShift } from '../engine/medical'
 import { subscribe, notify as raptorNotify } from '../state/store'
-import { setPeople, setWhoami, setWhoamiId, setGonePeople, setMedInputs } from './people.js'
+import { puck } from '../ui/html'
+import { setPeople, setPuckOf, setWhoami, setWhoamiId, setGonePeople, setMedInputs } from './people.js'
 import { setTrackerAdmin } from './role.js'
 import { roleOf, pageUnit } from '../state/perms'
 
@@ -37,6 +38,26 @@ export function projectForTracker(people: any): TrackerPerson[] {
     || (seatRank(a.seat) - seatRank(b.seat))
     || a.cs.localeCompare(b.cs))
   return out
+}
+
+/* EVERY PERSON THE APP HOLDS, by his fixed id, with the callsign he has now (his D4900, 31 Dec 26 — [TRK-NO-TYPED-STUDENT]):
+   what names a student already on a course, whichever squadron he is on, archived and deleted men too. Never who is offered:
+   that is projectForTracker's list alone. Only the sentinels (ALL, ALL AVAIL) are left out: they are nobody. */
+export type TrackerName = { id: string; cs: string; archived: boolean; deleted: boolean; face: string }
+export function directoryForTracker(people: any): TrackerName[] {
+  return Object.keys(people || {}).filter(id => people[id] && !people[id].special)
+    .map(id => { const p = people[id]
+      return { id, cs: String(p.cs || id), archived: !!p.archived, deleted: !!p.deleted, face: [p.seat, p.q, !!p.pers, !!p.san, !!p.sxo].join() } })
+}
+
+/* HIS PUCK ON THE STUDENTS CARD (his D4901, 31 Dec 26: "build the two per row pucks"): the app's own, with his CAT, less the
+   two things that make it pressable. With them a press lights that man all over the app (ui/interactions.ts), and there a
+   press does nothing. */
+export function puckForTracker(id: string): string {
+  const p = PEOPLE[id], word = p && p.deleted ? 'deleted' : p && p.archived ? 'archived' : ''
+  return puck(id, false, true, false).replace(/ (?:tabindex="0"|data-person="[^"]*")/g, '')
+    /* a hover cannot be grey, so it says the word (D4960's fourth reading) */
+    .replace(/ title="([^"]*)"/, (all, t) => (word ? ` title="${t} · ${word}"` : all))
 }
 
 /* The men deleted through Post out (D290's hidden mark — state/person-delete.ts), for the Tracker's D981 */
@@ -110,6 +131,7 @@ export function wireTrackerPeople(): void {
   if (wired) return
   wired = true
   setTrackerAdmin(trackerAdminForTracker)
+  setPuckOf(puckForTracker)
   setWhoami(whoamiForTracker)
   setWhoamiId(whoamiIdForTracker)
   /* the medical days ride the same push: an input filed, moved or cut on the Inputs page reaches the Tracker's number
@@ -124,7 +146,7 @@ export function wireTrackerPeople(): void {
        A-ii): his own, a master admin's or Plan holder's following his pick (D2197). */
     const unit = storageUnit() || pageUnit('own')
     const people = unitPeople(unit, rosterToday())
-    setPeople(projectForTracker(people)); setGonePeople(deletedForTracker(PEOPLE)); setMedInputs(medForTracker(inputsTouching(unit)))
+    setPeople(projectForTracker(people), directoryForTracker(PEOPLE)); setGonePeople(deletedForTracker(PEOPLE)); setMedInputs(medForTracker(inputsTouching(unit)))
   }
   subscribe(push)
   /* the door moved to another squadron (his D2395): its roster, down days and gone men at once, before its records are

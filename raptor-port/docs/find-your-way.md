@@ -545,6 +545,30 @@ From **Leave War**, as an admin. Route `open-bidding`.
 
 ## The Tracker
 
+### Add a student to a course
+
+From **Tracker**. Route `add-student`.
+
+1. *phone:* Press **Info** — `[data-view="info"]`
+2. On the **Students** card press **+ Add** — `#addStu`
+3. Press his name in the list (here **Ace**); set **Course start** first if it is not today — `#dlgList [data-key="dj"]`
+
+**Shows:** The window closes and his puck stands on the Students card — `.c-students .puckin`
+
+**Trap:** One press on a name adds him at once, to the course and syllabus on screen. A student is picked, never typed: someone missing from the list is added first on **Admin → Users**.
+
+### Change the callsign a student shows
+
+From **Quals**, as an admin. Route `student-callsign`.
+
+1. Press **Edit** — `#qEdit`
+2. Type the new callsign on his row (here Ace's) — `[data-cs="dj"]`
+3. Press **Done** — `#qSave`
+
+**Shows:** The new callsign on his row; the Tracker shows it on every course he is on — `#qtbl tr:has([data-person="dj"])`
+
+**Trap:** The Tracker itself renames nobody. An archived man's callsign is changed on **Admin → Users**, in the Archived group.
+
 ### Mark a student's event done
 
 From **Tracker**. Route `mark-event`.

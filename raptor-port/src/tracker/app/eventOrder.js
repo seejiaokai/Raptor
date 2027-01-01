@@ -33,7 +33,8 @@ export function compareIds(a, b) {
 /* Groups in course order — the category whose first event comes soonest leads,
    which puts ST before ACG exactly as the syllabus does. */
 export function groupByCategory(events) {
-  const order = [], byCat = {};
+  /* a table with no words of its own: "constructor-1" is a good code, and its group is "constructor" */
+  const order = [], byCat = Object.create(null);
   (events || []).forEach((e, i) => {
     const c = categoryOf(e.id);
     if (!byCat[c]) { byCat[c] = { cat: c, events: [], at: (e.seq != null ? e.seq : i) }; order.push(byCat[c]); }

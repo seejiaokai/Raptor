@@ -84,15 +84,16 @@ once, which projects Raptor's `PEOPLE` into the bridge on every notify
 rider on this seam, not a fourth: `peoplewire.ts medForTracker` works his downchits out on Raptor's side into plain ISO
 days (`people.js setMedInputs`, its own guard), and the Info panel counts his down days from them since his course start
 (`pace.courseStart`); the Tracker reads nothing of Raptor's store.]* That is how a person from the squadron roster is picked into
-a course (the Students card's `+ Add` lists the roster above the free-text box)
+a course (the Students card's `+ Add` lists the roster, the only way to add one by hand; Import brings in a file's)
 and how every mark and date write is stamped `by`/`at`. **A student is an
 ENROLMENT ID (stable ids, 10 Sep 26)**: a roster entry is `{ id, name, pid? }`,
 every per-student key (`:m:`, `:d:`, `pace:`, `lulls:`, `last:`, `lastStudent`)
-takes the id, `nameOf`/`byName`/`pidOf`/`linkedPerson` read the entry, and the
+takes the id, `nameOf`/`pidOf`/`linkedPerson` read the entry, and the
 `v3:links` record is gone (folded into `pid` by `migrateIds`, once per course,
 resumable and read-back-verified — `app/ids.js` is the one converter, shared
-with Import). Same person or same name on the course = the same enrolment
-(`findEnrolment`, course-wide, hidden charts included). **A COURSE is a
+with Import). Who a student is comes from his `pid` alone (D4900, 31 Dec 26): the same person on
+the course = the same enrolment (`findEnrolment`, course-wide, hidden charts included), a name finds nobody, and
+`nameOf` reads his callsign of now through the people bridge, the entry's `name` only where the app does not hold him. **A COURSE is a
 COURSE ID too (stable ids, 13 Sep 26 — ARCH-STACK 1B-i)**: `COURSES` is
 `{ id, name }[]`, `course` is the current course's id, every per-course key
 files under the id (`v3:<courseId>:…`), so **renaming a course is a label
@@ -137,13 +138,10 @@ ONLY from an id-native v3 file carrying a `sylcat`** — a pre-v3 or unresolved
 student block is REFUSED with a plain message (no name→built-in guessing in the
 file path; charts still import). File version → 3. **Colon relaxed (owner):
 syllabus and chart names MAY contain a colon now** (a label, like a student name);
-COURSE names keep the refusal. A student name is a label and may carry one. The
-pencil on each Students-card chip renames that
-label (`core.js:renameStudent`, 10 Sep 26 — everyone may, like + Add and
-Remove; refuses a name another enrolment on the course already holds; the id
-and every id-keyed record are untouched). **The Tracker lives in Raptor for good (D1538):** no change has to
+COURSE names keep the refusal. A student wears the callsign he has in
+the app, never renamed here (D4900). **The Tracker lives in Raptor for good (D1538):** no change has to
 keep a standalone Tracker working, and the code kept only for one is gone ([TRK-STANDALONE-LEFTOVERS], 5 Nov 26). With
-nobody on the roster to offer, + Add is still the plain "Student callsign:" box (pinned in `tracker.test.tsx`) until [TRK-NO-TYPED-STUDENT] removes it (D1931).
+no aircrew on the roster to offer, + Add says so and adds nobody (D4900, D4901).
 Raptor's roster and sign-in reach the Tracker only through `people.js` and `role.js`, wired by `peoplewire.ts` (`state/store.ts` and
 `ui/logout.ts` also call `role.js`, for the session's end and the logout question); its screens
 may use Raptor's own `ui/` parts. Design:

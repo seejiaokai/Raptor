@@ -111,7 +111,7 @@ await page.locator('#setLullBtn').scrollIntoViewIfNeeded(); await page.click('#s
 const u0 = (await undoState(page)).undo.t
 await page.locator('.c-students .chip', { hasText: 'OPS:1' }).locator('[data-rm]').click(); await sleep(300)
 const rq = await dlg(page, { ok: true }); await sleep(800)
-L.ok('3.1 × asks "Remove OPS:1 from 2026? Their marks, dates, pace and lull periods on this syllabus are deleted."', /Remove OPS:1 from 2026\?/.test(rq.text) && /Their marks, dates, pace and lull periods on this syllabus are deleted\./.test(rq.text), rq.text.replace(/\s+/g, ' '))
+L.ok('3.1 × asks "Remove OPS:1 from 2026? Their marks, dates, pace and lull periods on this syllabus are deleted."', /Remove OPS:1 from 2026\?/.test(rq.text) && /Their marks and dates on this syllabus are deleted\. Their pace and lull periods are deleted too, unless OPS:1 is also on another syllabus of this course\./.test(rq.text), rq.text.replace(/\s+/g, ' '))
 const u1 = await undoState(page)
 L.ok('3.2 their undo steps go with them (↶ no longer names OPS:1)', /OPS:1/.test(u0) && !/OPS:1/.test(u1.undo.t), `${u0} → ${u1.undo.t}`)
 await page.click('#addStu'); await sleep(350)

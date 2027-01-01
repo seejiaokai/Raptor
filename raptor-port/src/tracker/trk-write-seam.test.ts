@@ -10,6 +10,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import * as core from './app/core.js'
 import { commit, definePermission, anyone, isOk, onCommit } from '../command'
 import type { RecordEntry, CommitResult, CommitEnvelope } from '../command'
+import { addEvent, answered } from '../test-support/trk-put-events'
 
 let board: HTMLDivElement
 
@@ -42,6 +43,38 @@ describe('Tracker write() — marks record round-trips into the live let', () =>
   })
 })
 
+/* the road back from memory (core.js trkLoadStudentsFromMem: a record put back, a save refused and rolled back) reads a
+   student's records as the opening does ([TRK-EVENTS-LIST-UNCHECKED]) */
+describe('Tracker write() and restore() — a student\'s records are read, never trusted', () => {
+  it('a count no one could reach, days, pace and lulls that are none: each read as it can be, put back or rolled back', () => {
+    const C = core as any, c = C.course, syl = C.curSylId(), s = C.active, bad = { toString: 1, valueOf: 1 }, store = C.trkStore
+    const at: [string, string, unknown][] = [['trk.marks', `v3:${c}:${syl}:m:${s}`, { 'ST-01': { g: 0, f: 2000 }, 'ST-02': 'x' }], ['trk.dates', `v3:${c}:${syl}:d:${s}`, { lastSyll: bad, lastCurr: bad }],
+      ['trk.pace', `v3:${c}:pace:${s}`, { epw: bad, target: bad, courseStart: 5 }], ['trk.lulls', `v3:${c}:lulls:${s}`, { a: 1 }]]
+    const asRead = (what: string) => {
+      expect(C.marks[s], what).toEqual({ 'ST-01': { g: 0, f: 99 } })
+      expect([C.dates[s].lastSyll, C.dates[s].lastCurr], what).toEqual([null, null])
+      expect([C.pace[s].epw, C.pace[s].target, C.pace[s].courseStart], what + ': pace').toEqual([null, null, null]); expect(C.lulls[s], what + ': lulls').toEqual([])
+    }
+    expect(isOk(restore(at.map(([collection, id, v]) => ({ collection, id, value: JSON.stringify(v), op: 'put' }) as RecordEntry)))).toBe(true)
+    asRead('put back'); const snap = store.capture()
+    expect(isOk(restore(at.map(([collection, id]) => ({ collection, id, op: 'delete' }) as RecordEntry)))).toBe(true)
+    expect(C.marks[s], 'the premise: taken away').toEqual({})
+    store.restore(snap); asRead('rolled back')
+    expect(isOk(restore(at.map(([collection, id]) => ({ collection, id, op: 'delete' }) as RecordEntry)))).toBe(true)
+  })
+})
+
+describe('Tracker write() — a chart and its layout put back together', () => {
+  it('a link its lines do not make is let go once the events are in hand too', async () => {
+    const C = core as any, home = C.curSylId(); await answered(C, () => C.dupSyl(), () => 'MINE'); await addEvent(C, 'PUT-BACK'); await C.persistSyl()
+    const syl = C.curSylId(), rows = [...C.trkStore.records().values()].filter((r: any) => (r.collection === 'trk.syls' || r.collection === 'trk.layout') && r.id.includes(syl)).map((r: any) => ({ ...r, op: 'put' })), lay = rows.find((r: any) => r.collection === 'trk.layout')
+    expect(new Set(rows.map((r: any) => r.collection)).size, 'the premise: both').toBe(2); C.openEdit('PUT-BACK'); await answered(C, () => C.deleteFromEditModal()); await C.persistSyl(); expect(C.byid['PUT-BACK']).toBeUndefined()
+    const v = JSON.parse(lay.value), first = C.SYL[0].id; delete v['PUT-BACK']; v.__lines = []; v.__derived = [first + '▸PUT-BACK']; lay.value = JSON.stringify(v)
+    expect(isOk(restore([lay, ...rows.filter((r: any) => r !== lay)]))).toBe(true); expect(C.byid['PUT-BACK'], 'the event is back').toBeTruthy(); expect(C.layout.__derived).toEqual([])
+    C.openEdit('PUT-BACK'); await answered(C, () => C.deleteFromEditModal()); await C.persistSyl(); await C.switchSyllabus(home); await C.whenLoaded(); expect(C.active).toBeTruthy()
+  })
+})
+
 describe('Tracker capture/restore — selection + signature (R3-005/C9)', () => {
   it('restore() puts back the selection captured before a mutation', () => {
     const store = (core as any).trkStore
@@ -57,17 +90,23 @@ describe('Tracker capture/restore — selection + signature (R3-005/C9)', () => 
 
   it('restore() preserves an unsaved flow DRAFT (SYL), not a rebuild from the persisted def (CMDLF-005/006)', async () => {
     const store = (core as any).trkStore
-    // an unsaved structural edit: SYL diverges from the persisted def, dirty flag up
-    await (core as any).saveSylText(JSON.stringify([{ id: 'DRAFT-EV', type: 'flight' }]))
-    expect((core as any).SYL.map((e: any) => e.id)).toEqual(['DRAFT-EV'])
+    const ids = () => (core as any).SYL.map((e: any) => e.id), saved = ids()
+    // an unsaved structural edit, by + Flight: SYL diverges from the persisted def, dirty flag up
+    await addEvent(core, 'DRAFT-EV', 'flight')
+    expect(ids()).toEqual([...saved, 'DRAFT-EV'])
+    expect((core as any).sylDirty).toBe(true)
     const snap = store.capture()
     // the draft moves on (as a rejected gesture's interim state might)
-    await (core as any).saveSylText(JSON.stringify([{ id: 'OTHER-EV', type: 'flight' }]))
-    expect((core as any).SYL.map((e: any) => e.id)).toEqual(['OTHER-EV'])
+    // (taken off in Edit poke-ball, then + Flight again: a delete makes a new list, which is what a snapshot is held against)
+    ;(core as any).openEdit('DRAFT-EV')
+    await answered(core, () => (core as any).deleteFromEditModal())
+    await addEvent(core, 'OTHER-EV', 'flight')
+    expect(ids()).toEqual([...saved, 'OTHER-EV'])
     // rollback restores the EXACT draft, not the def rebuilt from mem
     store.restore(snap)
-    expect((core as any).SYL.map((e: any) => e.id)).toEqual(['DRAFT-EV'])
+    expect(ids()).toEqual([...saved, 'DRAFT-EV'])
     expect((core as any).byid['DRAFT-EV']).toBeTruthy()
+    expect((core as any).byid['OTHER-EV']).toBeUndefined()
   })
 
   it('the durable-version signature advances on a write', () => {
@@ -94,18 +133,8 @@ describe('Tracker gesture grouping — one gesture = one envelope (§4, Class A)
   })
 })
 
-describe('Tracker gesture grouping — a cross-syllabus relabel is ONE envelope (§4, Class C)', () => {
-  it('renameStudent emits ONE trk.gesture envelope for the whole relabel', async () => {
-    const id = (core as any).active
-    expect(id).toBeTruthy()
-    const caught: CommitEnvelope[] = []
-    const unsub = onCommit(e => caught.push(e))
-    const p = (core as any).renameStudent(id)          // opens the rename prompt synchronously
-    ;(core as any).dlgClose('RENAMED ' + Date.now())   // answer it (unique — no name clash)
-    await p
-    unsub()
-    const gestures = caught.filter(e => e.type === 'trk.gesture')
-    expect(gestures.length).toBe(1)                    // the whole relabel, not one write per roster
-    expect(gestures[0].changes.some(c => c.collection === 'trk.roster')).toBe(true)
+describe('Tracker gesture grouping — a student is never relabelled here', () => {
+  it('there is no renaming of a student: his callsign is the app\'s own, changed on Quals (D4900; until 31 Dec 26 renameStudent relabelled every list in one envelope)', () => {
+    expect((core as any).renameStudent).toBeUndefined()
   })
 })

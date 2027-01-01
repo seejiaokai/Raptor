@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import * as core from './app/core.js';
 import Header from './components/Header.jsx';
+import Who from './components/Who.jsx';
 import { InfoGlyph, ListGlyph, MapGlyph, DownGlyph, UploadGlyph } from './components/Glyphs.jsx';
 import ArrangeTools from './components/ArrangeTools.jsx';
 import SidePanel from './components/SidePanel.jsx';
 import Pop from './components/Pop.jsx';
 import ShowAllPanel from './components/ShowAllPanel.jsx';
-import { EditModal, InfoModal, SylModal, OrdModal, CopyModal, DlgModal } from './components/Modals.jsx';
+import ChartNet from './components/ChartNet.jsx';
+import { EditModal, InfoModal, OrdModal, CopyModal, DlgModal } from './components/Modals.jsx';
 import { SideZoomCtl, FlowZoomCtl } from './components/ZoomControls.jsx';
 import { useTrkWindow } from './components/useTrkWindow.js';
 
@@ -192,7 +194,7 @@ export default function App({ active = true, locked = false }) {
             <button data-testid="trk-first-import" onClick={core.importClick}><UploadGlyph /> Import a file…</button>
           </div>
         </div>
-        <DlgModal />
+        <ChartNet at={core.getVersion()} win="dlg"><DlgModal /></ChartNet>
       </div>
     );
   return (
@@ -211,7 +213,7 @@ export default function App({ active = true, locked = false }) {
       {core.barHidden
         ? <button className="barpeek" id="barShowBtn" title="Show the bar" onClick={core.toggleBar}>
             <span className="barpeek-chev" aria-hidden="true"><DownGlyph /></span>
-            <span className="barpeek-who">{core.nameOf(core.active)}</span>
+            <span className="barpeek-who"><Who id={core.active} /></span>
             <span className="barpeek-lbl">Show bar</span>
           </button>
         : <Header />}
@@ -269,18 +271,18 @@ export default function App({ active = true, locked = false }) {
         </div>
         <Resizer />
         <div className="sidecol">
-          <SidePanel zoom={sideZoom} />
+          <ChartNet at={core.getVersion()}><SidePanel zoom={sideZoom} /></ChartNet>
           <SideZoomCtl zoom={sideZoom} setZoom={setSideZoom} />
         </div>
       </div>
-      <Pop />
-      <ShowAllPanel />
-      <InfoModal />
-      <OrdModal />
-      <CopyModal />
-      <EditModal />
-      <SylModal />
-      <DlgModal />
+      {/* a net each, so one that cannot be drawn does not take the others */}
+      <ChartNet at={core.getVersion()} win="pop"><Pop /></ChartNet>
+      <ChartNet at={core.getVersion()} win="showAllOpen"><ShowAllPanel /></ChartNet>
+      <ChartNet at={core.getVersion()} win="infoId"><InfoModal /></ChartNet>
+      <ChartNet at={core.getVersion()} win="ordMode"><OrdModal /></ChartNet>
+      <ChartNet at={core.getVersion()} win="copyOpen"><CopyModal /></ChartNet>
+      <ChartNet at={core.getVersion()} win="editId"><EditModal /></ChartNet>
+      <ChartNet at={core.getVersion()} win="dlg"><DlgModal /></ChartNet>
     </div>
   );
 }

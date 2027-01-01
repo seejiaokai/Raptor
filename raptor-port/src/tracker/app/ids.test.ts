@@ -29,12 +29,13 @@ describe('upgradeCourseBlock', () => {
     expect(block.pace).toEqual({ [b]: { epw: '3' } })
     expect(block.plan).toEqual({ sylName: 'A' })
   })
-  it('an entry already an object is kept as it is, its id reused for the same name elsewhere', () => {
+  it('an entry already an object is kept as it is, and lends its id to no bare name (D4900, 31 Dec 26: lent till then)', () => {
     const src: any = legacy(); src.bySyllabus.A.roster[0] = { id: 'sfixed', name: 'STUDENT A' }
     const { block, ids } = upgradeCourseBlock(src, null)
-    expect(ids['STUDENT A']).toBe('sfixed')
-    expect(block.bySyllabus.B.roster[0]).toEqual({ id: 'sfixed', name: 'STUDENT A' })
-    expect(block.bySyllabus.B.marks).toEqual({ sfixed: { 'ST-02': { g: 'dpco' } } })
+    expect(block.bySyllabus.A.roster[0]).toEqual({ id: 'sfixed', name: 'STUDENT A' })
+    expect(ids['STUDENT A']).not.toBe('sfixed')
+    expect(block.bySyllabus.B.roster[0]).toEqual({ id: ids['STUDENT A'], name: 'STUDENT A' })
+    expect(block.bySyllabus.B.marks).toEqual({ [ids['STUDENT A']!]: { 'ST-02': { g: 'dpco' } } })
   })
   it('a link for a name not on any roster is ignored; a non-string entry is dropped', () => {
     const src: any = legacy(); src.bySyllabus.A.roster.push(7)
@@ -49,9 +50,9 @@ describe('upgradeCourseBlock', () => {
   it('re-keys ONLY a syllabus whose roster was strings; an entry-keyed syllabus and its maps are left exactly as they are (review finding 5)', () => {
     const src: any = legacy()
     src.bySyllabus.B = { roster: [{ id: 'sfixed', name: 'STUDENT A' }], marks: { sfixed: { 'ST-02': { g: 'dpco' } }, 'STUDENT A': { stray: 1 } }, dates: {} }
-    const { block } = upgradeCourseBlock(src, null)
+    const { block, ids } = upgradeCourseBlock(src, null)
     expect(block.bySyllabus.B.marks).toEqual({ sfixed: { 'ST-02': { g: 'dpco' } }, 'STUDENT A': { stray: 1 } })
-    expect(block.bySyllabus.A.marks).toEqual({ sfixed: { 'ST-01': { g: 'dco' } } })
+    expect(block.bySyllabus.A.marks).toEqual({ [ids['STUDENT A']!]: { 'ST-01': { g: 'dco' } } })
   })
   it('a prototype-named key never leaks through the lookup', () => {
     const src: any = legacy(); src.bySyllabus.A.marks.constructor = { x: 1 }; src.bySyllabus.A.marks.__proto__ = { y: 2 }
@@ -60,15 +61,17 @@ describe('upgradeCourseBlock', () => {
     expect(block.bySyllabus.A.marks.constructor).toEqual({ x: 1 })
     expect(Object.keys(block.bySyllabus.A.marks).sort()).toEqual([ids['STUDENT A'], 'constructor'].sort())
   })
-  it('refuses a conflict: two entries with one id on a roster, one id with two names across syllabi, two entries with one name on a roster', () => {
+  it('refuses a conflict: two entries with one id on a roster, a bare name twice, a bare name that is an entry\'s id; names alone say nothing between entries (D4900)', () => {
     const dup: any = legacy(); dup.bySyllabus.A.roster = [{ id: 's1', name: 'X' }, { id: 's1', name: 'Y' }]
     expect(() => upgradeCourseBlock(dup, null)).toThrow(/id .*s1.* twice on “A”/)
     const two: any = legacy(); two.bySyllabus.A.roster = [{ id: 's1', name: 'X' }]; two.bySyllabus.B.roster = [{ id: 's1', name: 'Z' }]
-    expect(() => upgradeCourseBlock(two, null)).toThrow(/s1.* two names/)
+    expect(() => upgradeCourseBlock(two, null)).not.toThrow()
     const nm: any = legacy(); nm.bySyllabus.A.roster = [{ id: 's1', name: 'X' }, { id: 's2', name: 'X' }]
-    expect(() => upgradeCourseBlock(nm, null)).toThrow(/“X” twice on “A”/)
+    expect(() => upgradeCourseBlock(nm, null)).not.toThrow()
     const mixed: any = legacy(); mixed.bySyllabus.A.roster = ['X', 'X']
     expect(() => upgradeCourseBlock(mixed, null)).toThrow(/“X” twice on “A”/)
+    const both: any = legacy(); both.bySyllabus.A.roster = [{ id: 's1', name: 'X' }]; both.bySyllabus.B.roster = ['s1']
+    expect(() => upgradeCourseBlock(both, null)).toThrow(/s1.* also a name/)
   })
   it('a syllabus literally named "__proto__" round-trips as data, and a mark keyed "__proto__" on an entry-keyed syllabus survives', () => {
     // Object.defineProperty, not assignment: `obj.__proto__ = x` or an
@@ -102,44 +105,35 @@ describe('upgradeCourseBlock', () => {
   })
 })
 
-/* The store's ids win on import (bug-check, 10 Sep 26): a file from another
-   browser, or an older name-keyed backup, must land on the enrolments the
-   course already has — one id per person — never a second id beside them. */
+/* WHO A FILE'S STUDENT IS (his D4900, 31 Dec 26). By his person's fixed id, never by a name: the cases that matched by name, kept
+   the file's label or refused a shared callsign went with that ruling. */
 describe('reconcileIds', () => {
   const file = (): any => ({ plan: {}, lulls: { fA: [1] }, pace: { fA: { epw: '3' }, fB: { epw: '4' } }, bySyllabus: {
-    A: { roster: [{ id: 'fA', name: 'ALPHA' }, { id: 'fB', name: 'BRAVO', pid: 'p2' }], marks: { fA: { 'ST-01': { g: 'dco' } }, fB: {} }, dates: { fA: { lastSyll: '2026-01-01' } } } } })
-  it('matches by name and rewrites the id everywhere; a link the store knows rides onto the entry', () => {
-    const { block, remapped } = reconcileIds(file(), [{ id: 'sA', name: 'ALPHA', pid: 'p1' }])
-    expect(remapped).toEqual({ fA: 'sA' })
-    expect(block.bySyllabus.A.roster[0]).toEqual({ id: 'sA', name: 'ALPHA', pid: 'p1' })
-    expect(block.bySyllabus.A.marks).toEqual({ sA: { 'ST-01': { g: 'dco' } }, fB: {} })
-    expect(block.bySyllabus.A.dates).toEqual({ sA: { lastSyll: '2026-01-01' } })
-    expect(block.lulls).toEqual({ sA: [1] }); expect(block.pace).toEqual({ sA: { epw: '3' }, fB: { epw: '4' } })
+    A: { roster: [{ id: 'fA', name: 'ALPHA', pid: 'p1' }, { id: 'fB', name: 'BRAVO', pid: 'p2' }], marks: { fA: { 'ST-01': { g: 'dco' } }, fB: {} }, dates: { fA: { lastSyll: '2026-01-01' } } } } })
+  const on = (b: any) => b.bySyllabus.A.roster.map((e: any) => [e.id, e.pid || null])
+  it('a man here by his person takes the file\'s record whole, whatever either side calls him; the other gets an id of his own', () => {
+    const { block, conflicts } = reconcileIds(file(), [{ id: 'sA', name: 'ANOTHER NAME', pid: 'p1' }, { id: 'sX', name: 'BRAVO', pid: 'p9' }]), b = block.bySyllabus.A.roster[1].id
+    expect(conflicts).toEqual([]); expect(on(block)).toEqual([['sA', 'p1'], [b, 'p2']]); expect(['fA', 'fB', 'sA', 'sX']).not.toContain(b)
+    expect(block.bySyllabus.A.marks).toEqual({ sA: { 'ST-01': { g: 'dco' } }, [b]: {} }); expect(block.bySyllabus.A.dates).toEqual({ sA: { lastSyll: '2026-01-01' } })
+    expect(block.lulls).toEqual({ sA: [1] }); expect(block.pace).toEqual({ sA: { epw: '3' }, [b]: { epw: '4' } })
   })
-  it('matches by person id before name — a callsign renamed on one side is still one person — and keeps the file’s label', () => {
-    const { block, remapped } = reconcileIds(file(), [{ id: 'sB', name: 'BRAVO OLD', pid: 'p2' }])
-    expect(remapped).toEqual({ fB: 'sB' })
-    expect(block.bySyllabus.A.roster[1]).toEqual({ id: 'sB', name: 'BRAVO', pid: 'p2' })
+  it('the file\'s ids crossed with those here: each record follows its man', () => {
+    const { block, conflicts } = reconcileIds(file(), [{ id: 'fB', name: 'X', pid: 'p1' }, { id: 'fA', name: 'Y', pid: 'p2' }])
+    expect(conflicts).toEqual([]); expect(on(block)).toEqual([['fB', 'p1'], ['fA', 'p2']]); expect(block.bySyllabus.A.marks).toEqual({ fB: { 'ST-01': { g: 'dco' } }, fA: {} }); expect(block.pace).toEqual({ fB: { epw: '3' }, fA: { epw: '4' } })
   })
-  it('two different people under one callsign are NOT merged, and are REPORTED as a conflict (bug-check 11 Sep 26)', () => {
-    const r = reconcileIds(file(), [{ id: 'sX', name: 'BRAVO', pid: 'p9' }])
-    expect(r.remapped).toEqual({})
-    expect(r.conflicts).toEqual([{ name: 'BRAVO', fileId: 'fB', storeId: 'sX' }])
+  it('a course that never held a record keeps the file\'s ids, but for one no key may hold; the input is untouched', () => {
+    const src = file(), copy = structuredClone(src); expect(reconcileIds(src, [], true)).toEqual({ block: copy, remapped: {}, conflicts: [] }); expect(src).toEqual(copy)
+    for (const id of ['a:b', '__proto__', 'constructor']) { const f = file(); f.bySyllabus.A.roster[0].id = id; expect(reconcileIds(f, [], true).block.bySyllabus.A.roster[0].id).toMatch(/^s[0-9a-z]+$/) }
   })
-  it('a clean reconcile reports no conflicts', () => {
-    expect(reconcileIds(file(), [{ id: 'sA', name: 'ALPHA', pid: 'p1' }]).conflicts).toEqual([])
-    expect(reconcileIds(file(), [{ id: 'sB', name: 'BRAVO OLD', pid: 'p2' }]).conflicts).toEqual([])
+  it('one linked to nobody keeps his id and matches only one linked to nobody under it, never a man of his name', () => {
+    const f = file(); delete f.bySyllabus.A.roster[0].pid
+    expect(on(reconcileIds(f, [{ id: 'fA', name: 'ELSE' }, { id: 'sR', name: 'ALPHA', pid: 'p7' }]).block)[0]).toEqual(['fA', null])
   })
-  it('a store id the file already carries is that entry’s own — nobody else is mapped onto it', () => {
-    const f = file(); f.bySyllabus.A.roster[0] = { id: 'sA', name: 'NEW NAME' }; f.bySyllabus.A.marks = { sA: {}, fB: {} }
-    f.bySyllabus.A.roster.push({ id: 'fC', name: 'ALPHA' })   // someone else took the old callsign where the file came from
-    expect(reconcileIds(f, [{ id: 'sA', name: 'ALPHA' }]).remapped).toEqual({})
-  })
-  it('a legacy file, once upgraded, lands on the existing ids; nothing to match leaves the block as it is; the input is untouched', () => {
-    const up = upgradeCourseBlock({ bySyllabus: { A: { roster: ['ALPHA'], marks: { ALPHA: { 'ST-01': { g: 'dco' } } }, dates: {} } } }, null).block
-    const { block } = reconcileIds(up, [{ id: 'sA', name: 'ALPHA' }])
-    expect(block.bySyllabus.A.roster).toEqual([{ id: 'sA', name: 'ALPHA' }]); expect(Object.keys(block.bySyllabus.A.marks)).toEqual(['sA'])
-    const src = file(), copy = structuredClone(src)
-    expect(reconcileIds(src, []).block).toEqual(copy); expect(src).toEqual(copy)
-  })
+  it.each<[string, (f: any) => void, any[]]>([
+    ['the file: an id bound to two people on two charts', f => { f.bySyllabus.B = { roster: [{ id: 'fA', name: 'ALPHA', pid: 'p5' }] } }, []],
+    ['the file: a person bound to two ids', f => { f.bySyllabus.B = { roster: [{ id: 'fC', name: 'ALPHA', pid: 'p1' }] } }, []],
+    ['the file: linked on one chart alone', f => { f.bySyllabus.B = { roster: [{ id: 'fA', name: 'ALPHA' }] } }, []],
+    ['here: a person bound to two ids', () => {}, [{ id: 's1', name: 'Q', pid: 'p8' }, { id: 's2', name: 'Q', pid: 'p8' }]],
+    ['the file\'s unlinked student under a real man\'s id here', f => { delete f.bySyllabus.A.roster[0].pid }, [{ id: 'fA', name: 'ALPHA', pid: 'p1' }]],
+  ])('it says two things, so it is a conflict: %s', (_n, spoil, here) => { const f = file(); spoil(f); expect(reconcileIds(f, here).conflicts.length).toBeGreaterThan(0) })
 })

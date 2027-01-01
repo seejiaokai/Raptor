@@ -1,0 +1,128 @@
+// @vitest-environment jsdom
+/* THE CHECK'S OWN TRIALS, part 9, his three choices and what the design leaves unsaid (order-check-2) (order-check-1, 31 Dec 26): how a cure of "who a student is" could fail. The people are Raptor's
+   own (PEOPLE through peoplewire.ts), so whatever crosses the bridge crosses here; a student is found by his person alone. */
+import { afterEach, beforeEach, expect, it } from 'vitest'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { cleanup, fireEvent, render } from '@testing-library/react'
+import * as core from './app/core.js'
+import * as FMT from './app/fileFormat.js'
+import { setStorageImpl } from './storage.js'
+import { getPeople } from './people.js'
+import { wireTrackerPeople } from './peoplewire'
+import { PEOPLE, indexCallsigns } from '../engine/people'
+import { notify } from '../state/store'
+import { Whiteboard } from '../storage/whiteboard'
+import { trackerTarget } from '../storage/adapters'
+import SidePanel from './components/SidePanel.jsx'
+import Header from './components/Header.jsx'
+import { OrdModal } from './components/Modals.jsx'
+
+const C: any = core, F: any = FMT, P: any = PEOPLE
+const A = 'zzpa', B = 'zzpb', N = 'zzpn', M = 'zzpm'
+let wb: Whiteboard, board: HTMLDivElement
+const tick = () => new Promise(r => setTimeout(r, 0))
+const settle = async () => { await C.whenLoaded(); for (let i = 0; i < 4; i++) await tick() }
+const crossed = async () => { indexCallsigns(); notify(); await settle() }
+const man = (id: string, cs: string) => { P[id] = { cs, seat: 'FCP', q: 'OCU' } }
+const callsign = async (o: Record<string, string>) => { for (const k in o) P[k].cs = o[k]; await crossed() }
+const archive = async (id: string) => { Object.assign(P[id], { archived: true, archivedBy: 'admin' }); await crossed() }
+const del = async (id: string) => { Object.assign(P[id], { archived: true, archivedBy: 'del', deleted: true, deletedFrom: '2026-12-31' }); await crossed() }
+const restart = async () => { C.resetInitForTests(); await C.rehydrateForTests(); await C.init(); await settle() }
+/* one job, each question answered as it comes */
+async function job(go: () => any, ans: (m: string) => any = () => true) {
+  const said: string[] = []; let over = false, err: any = null
+  const p = (async () => go())().catch(e => { err = e }).then(() => { over = true })
+  for (let i = 0; i < 4000 && !over; i++) { if (C.dlg) { const m = String(C.dlg.msg); said.push(m); C.dlgClose(ans(m)) } await tick() }
+  if (!over) throw new Error('it never ended'); await p; if (err) throw err
+  await settle(); while (C.dlg) { said.push(String(C.dlg.msg)); C.dlgClose(true); await tick() }
+  return said
+}
+const pick = (pid: string) => job(() => C.addStudent(), m => (/crew member/i.test(m) ? { pick: pid } : true))
+const all = (pid: string) => C.roster.filter((r: any) => (C.pidOf(r.id) || r.pid) === pid)
+const his = (pid: string) => { const l = all(pid); expect(l.length, pid + ' is on this chart, once').toBe(1); return l[0].id as string }
+const off = (pid: string) => job(() => C.removeStudent(his(pid)))
+const go = async (y: string) => { await C.switchSyllabus(y); await settle(); expect(C.curSylId()).toBe(y) }
+const ev = (i = 0) => C.SYL[i].id as string
+async function grade(id: string, g: string, i = 0) { C.setActive(id); C.openPop(ev(i), { clientX: 1, clientY: 1 }); await C.popGrade(g); await settle(); C.closePop(); expect(C.gradeOf(id, ev(i)) || '0').toBe(g) }
+const has = (pid: string, i = 0) => C.gradeOf(his(pid), ev(i))
+const charts = () => C.orderedSylIds() as string[]
+// eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- a backup is a file
+const file = async () => JSON.parse(JSON.stringify(F.buildFile({ savedAt: '2026-12-31T00:00:00Z', students: await C.collectStudents() })))
+async function bring(f: any) { (window as any).__pickOpenForTests = async () => ({ name: 'b.json', text: JSON.stringify(f) }); try { return await job(() => C.importClick()) } finally { delete (window as any).__pickOpenForTests } }
+const OK = /students & marks restored/i
+const course = async (name = 'ZZ COURSE') => { await job(() => C.addCourse(), m => (/name/i.test(m) ? name : true)); await settle(); expect(C.roster).toEqual([]); return C.course as string }
+const chips = () => { const d = document.createElement('div'); d.innerHTML = renderToStaticMarkup(createElement(SidePanel as any)); return [...d.querySelectorAll('.chips .chip')].map(x => (x.textContent || '').trim()) }
+const drop = () => { const d = document.createElement('div'); d.innerHTML = renderToStaticMarkup(createElement(Header as any)); return [...d.querySelectorAll('option')].map(x => (x.textContent || '').trim()) }
+const rows = () => { const t = (wb.snapshot() as any).tracker as Record<string, string>; return Object.fromEntries(Object.entries(t).sort()) }
+/* the store's list of a chart, a row put in by hand (a state only a file or old data can bring today) */
+const list = async (c: string, y: string) => JSON.parse((await C.storedRecordForTests(`v3:${c}:${y}:roster`)) || '[]')
+const putList = async (c: string, y: string, l: any[]) => { await C.storeRecordForTests(`v3:${c}:${y}:roster`, JSON.stringify(l)); await restart() }
+
+const seed = { ...P }
+beforeEach(async () => {
+  for (const k of [A, B, N, M]) delete P[k]
+  man(A, 'Raven'); man(B, 'Merlin'); man(N, 'Newman'); man(M, 'Fourth')
+  try { localStorage.clear() } catch { /* none */ }
+  wb = new Whiteboard(); setStorageImpl(trackerTarget(wb))
+  board = document.createElement('div'); board.id = 'board'; document.body.appendChild(board)
+  while (C.dlg) C.dlgClose(null)
+  wireTrackerPeople(); await crossed(); await restart()
+})
+afterEach(() => { cleanup(); board.remove(); for (const k of Object.keys(P)) if (!(k in seed)) delete P[k]; document.body.innerHTML = '' })
+
+/* his marks as the store holds them on the chart on screen, whoever is on the list */
+const kept = async (id: string) => JSON.parse((await C.storedRecordForTests(`v3:${C.course}:${C.curSylId()}:m:${id}`)) || '{}')[ev()]?.g || 0
+const finish = async (pid: string) => { const id = his(pid), m = Object.fromEntries(C.SYL.map((e: any) => [e.id, { g: 'dco', f: 0 }])); await C.storeRecordForTests(`v3:${C.course}:${C.curSylId()}:m:${id}`, JSON.stringify(m)); await restart() }
+const cvOf = (f: any) => f.students.byCourse[C.course], on = (f: any) => cvOf(f).bySyllabus[C.curSylId()]
+/* the same file as another browser made it: every enrolment id its own */
+const afar = (f: any) => { let t = JSON.stringify(f); const ids = new Set<string>(); for (const cv of Object.values(f.students.byCourse) as any[]) for (const b of Object.values(cv.bySyllabus) as any[]) for (const e of b.roster) ids.add(e.id); for (const i of ids) t = t.split(i).join('sfar' + i.slice(1)); return JSON.parse(t) }
+/* the same as an older file: names alone */
+const byNames = (f: any) => { const g = structuredClone(f); for (const cv of Object.values(g.students.byCourse) as any[]) { const nm: any = {}; for (const b of Object.values(cv.bySyllabus) as any[]) for (const e of b.roster) nm[e.id] = e.name; const re = (o: any) => Object.fromEntries(Object.entries(o || {}).map(([k, v]) => [nm[k] || k, v])); for (const b of Object.values(cv.bySyllabus) as any[]) { b.roster = b.roster.map((e: any) => e.name); b.marks = re(b.marks); b.dates = re(b.dates) } cv.pace = re(cv.pace); cv.lulls = re(cv.lulls) } return g }
+
+const seen = () => C.roster.map((r: any) => [C.nameOf(r.id), C.pidOf(r.id) || null, C.gradeOf(r.id, ev())])
+it('A1 the demo course\'s own backup over itself, twice: two students still, each his grade', async () => {
+  const s = C.roster.find((r: any) => r.name === 'STUDENT A'); await grade(s.id, 'dco'); const f = await file(); await bring(f); await bring(f); await restart(); expect(seen()).toEqual([['STUDENT A', null, 'dco'], ['STUDENT B', null, 0]])
+}, 30_000)
+it('A2 the demo course of another squadron\'s Tracker brought in here, twice: how many STUDENT A there are, and with which grades', async () => {
+  await grade(C.roster[0].id, 'dco'); const c = C.course, f = await file(); setStorageImpl(trackerTarget(new Whiteboard())); await restart(); await grade(C.roster[0].id, 'marg'); await bring(f); const once = seen(); await bring(f); await restart(); const l = seen(); (globalThis as any).process.stderr.write(['A2', c === C.course, JSON.stringify(l)].join(' ') + '\n')
+  expect(l.filter((x: any) => x[0] === 'STUDENT A').map((x: any) => x[2]).sort(), 'neither grade lost').toEqual(['dco', 'marg']); expect(l.length, 'the second time adds nobody').toBe(once.length)
+}, 30_000)
+it('B1 a person this app does not hold: whose grades they are can still be told from what is stored and from the next backup', async () => {
+  await course(); await pick(B); const f = await file(); on(f).roster.push({ id: 'sfar', name: 'FARMAN', pid: 'nobodyhere' }); on(f).marks.sfar = { [ev()]: { g: 'marg', f: 0 } }; expect((await bring(f)).join('|')).toMatch(OK); await restart(); const l = await list(C.course, C.curSylId()), next = await file(); (globalThis as any).process.stderr.write(['B1 stored', JSON.stringify(l), 'shown', JSON.stringify(seen()), 'next file', JSON.stringify(on(next).roster)].join(' ') + '\n')
+  expect(l.find((e: any) => e.pid === 'nobodyhere').name).toBe('FARMAN'); expect(on(next).roster.find((e: any) => e.pid === 'nobodyhere').name).toBe('FARMAN')
+}, 30_000)
+it('B2 the same person added to the app afterwards under his fixed id: his callsign shows, and picked he is the same enrolment', async () => {
+  await course(); await pick(B); const f = await file(); on(f).roster.push({ id: 'sfar', name: 'FARMAN', pid: 'zzfar' }); on(f).marks.sfar = { [ev()]: { g: 'marg', f: 0 } }; await bring(f); await restart(); const id = his('zzfar'); man('zzfar', 'Farman'); await crossed(); expect(C.nameOf(id).toUpperCase()).toBe('FARMAN'); await pick('zzfar'); expect(his('zzfar')).toBe(id); expect(has('zzfar')).toBe('marg')
+}, 30_000)
+it('C1 names alone in a file of the newest version, brought in twice: what is there after', async () => {
+  await course(); await pick(A); await grade(his(A), 'dco'); const f = byNames(await file()); await bring(f); await bring(f); await restart(); (globalThis as any).process.stderr.write(['C1', JSON.stringify(seen())].join(' ') + '\n'); expect(has(A)).toBe('dco'); expect(C.roster.length, 'nobody added twice').toBeLessThanOrEqual(2)
+}, 30_000)
+it('U1 Crew order changed since the backup, the backup over itself: the order here, or the file\'s?', async () => {
+  await course(); for (const p of [A, B, M]) await pick(p); const f = await file(); await C.saveCrewOrder(C.roster.map((r: any) => r.id).reverse()); await settle(); const mine = C.roster.map((r: any) => C.pidOf(r.id)); await bring(f); await restart(); (globalThis as any).process.stderr.write(['U1 reordered here', mine, 'after the import', C.roster.map((r: any) => C.pidOf(r.id))].join(' ') + '\n'); expect(C.roster.length).toBe(3)
+}, 30_000)
+it('U2 old demo data, a man linked on one chart of a course and not on another: any students file into that course', async () => {
+  const c = await course(); const [x, y] = charts(); await go(x!); await pick(A); await grade(his(A), 'dco'); await go(y!); await pick(A); const l = await list(c, y!); await putList(c, y!, l.map((e: any) => ({ id: e.id, name: e.name }))); const f = await file(), said = await bring(f); (globalThis as any).process.stderr.write(['U2', JSON.stringify(said.map(m => m.slice(0, 90)))].join(' ') + '\n'); expect(said.join('|')).toMatch(OK)
+}, 30_000)
+it('U3 a deleted man left out of an import: somebody is told', async () => {
+  await course(); await pick(A); await pick(B); await grade(his(A), 'dco'); const f = await file(); await del(A); const said = (await bring(f)).join('|'); (globalThis as any).process.stderr.write(['U3', said.slice(-120)].join(' ') + '\n'); expect(said).toMatch(/raven/i)
+}, 30_000)
+/* the store slowed on the list of the chart being opened, so the press lands inside the switch (as tracker.test.tsx does it) */
+it.each([['the switch pressed first, the man picked while it still loads', true], ['the man picked first, the switch pressed inside it', false]])('D1 %s: he is on one of the two charts, never on neither, or it is said', async (_n, first) => {
+  const c = await course(); const [x, y] = charts(); await go(x!); const { storage } = await import('./storage.js') as any, get = storage.get, slow = async (k: string) => { const v = await get(k); for (let i = 0; i < 3; i++) await tick(); return v }
+  storage.get = slow; let said: string[] = []
+  try {
+    const add = () => job(async () => { const p = C.addStudent(); await p }, m => (/crew member/i.test(m) ? { pick: A } : true))
+    if (first) { const sw = C.switchSyllabus(y); await tick(); said = await add(); await sw } else { const p = add(); for (let i = 0; i < 3; i++) await tick(); const sw = C.switchSyllabus(y); said = await p; await sw }
+    await settle()
+  } finally { storage.get = get }
+  const on = [(await list(c, x!)).length, (await list(c, y!)).length]; (globalThis as any).process.stderr.write(['D1', _n, JSON.stringify(on), JSON.stringify(said)].join(' ') + '\n'); expect(on[0]! + on[1]!).toBe(1)
+}, 30_000)
+it('P1 (Z07 without its word) opened before the app\'s people have crossed: nobody off a list, nothing written, the callsign right once they have', async () => {
+  await course(); await pick(A); await grade(his(A), 'dco'); const a = his(A), keep = { ...P }, was = rows()
+  for (const k of Object.keys(P)) delete P[k]; await crossed(); await restart(); expect(C.roster.map((r: any) => r.id)).toEqual([a]); expect(rows()).toEqual(was)
+  Object.assign(P, keep); await crossed(); expect(C.nameOf(a).toUpperCase()).toBe('RAVEN'); expect(has(A)).toBe('dco'); expect(rows()).toEqual(was)
+}, 30_000)
+it('U4 (U1, asserted) Crew order changed since the backup: after the import it is the order here', async () => {
+  await course(); for (const p of [A, B, M]) await pick(p); const f = await file(); await C.saveCrewOrder([...C.roster].reverse().map((r: any) => r.id)); await settle(); expect(C.roster.map((r: any) => C.pidOf(r.id)), 'the premise').toEqual([M, B, A]); await bring(f); await restart(); expect(C.roster.map((r: any) => C.pidOf(r.id))).toEqual([M, B, A])
+}, 30_000)

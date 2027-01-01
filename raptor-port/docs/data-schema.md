@@ -1076,8 +1076,10 @@ him his place on 142's.
 
 ```
 charts   = { order: string[],
-             syllabi:  { name: event[] },        // event = { id, type, seq, prereqs: string[], phase, _b }
-             layouts:  { name: object },
+             syllabi:  { name: event[] },        // event = { id, type, seq, prereqs: string[], phase, _b, label?, num? }
+             // prereqs may be left out or null in a file (none); what an event must hold: ui-contracts.md, "What a readable chart is"
+             layouts:  { name: object },         // { [code]: {x,y}, __lines, __edgeMeta, __merges, __unmerges, __font, __derived }
+             // a code that itself begins with two underscores is filed with a ~ before it ("~__lines"), here and in __font
              eventInfoBySyl: { sylId: { eventId: { name?, fmt?, hrs?, crew?, pre? } } },  // D126: each chart's OWN edits
              deleted: sylId[] }   // D127: a backup of EVERY chart names the built-ins deleted when written
              // a file written before D126 carries `eventInfo: { eventId: fields }` (one table)
@@ -1094,13 +1096,11 @@ students = { courses: string[],
 
 **A student is an enrolment id since 10 Sep 26 (stable ids).** A roster entry
 is `{ id, name, pid? }` — `id` opaque (`s` + base-36 time + random, minted
-when the student is added), `name` the typed callsign (a label; the pencil on
-each Students-card chip renames it — `core.js:renameStudent`, 10 Sep 26,
-everyone may, refused if another enrolment on the course holds that name; the id
-and every id-keyed record are untouched), `pid` the Raptor `PEOPLE` id when the
-student was picked off the roster. Every per-student record files under the
+when the student is added), `name` the callsign he came with (31 Dec 26, D4900: never who he is, nor what he is
+called; shown only where the app does not hold his person, or he is linked to nobody), `pid` the Raptor `PEOPLE` id he
+was picked with, which alone says who he is; only the demo's own students have none. Every per-student record files under the
 id: `v3:<course>:<syl>:m:<id>`, `:d:<id>`, `v3:<course>:pace:<id>`,
-`lulls:<id>`, `last:<id>`, and `lastStudent` holds an id. The same name on
+`lulls:<id>`, `last:<id>`, and `lastStudent` holds an id. The same person on
 two syllabi of one course is ONE enrolment (pace and lulls are per course).
 Existing browser data converts once per course — `v3:<course>:idmig` = `'1'`
 marks it done — by `core.js migrateIds` through the one converter
@@ -1110,7 +1110,7 @@ moves, reused if the run is interrupted so a retry lands every record under
 the same id), each record is written under the id and read back before its
 name key is deleted, the roster is written last and the flag after it; the
 map is deleted with the flag. Run at the first mount they are the Tracker's one exempt writer; run AFTER it (an
-Import bringing a course this browser never converted) the flags, the map and the old `v3:links` record are each saved
+Import bringing a course this browser never converted, until D4900, 31 Dec 26: it now refuses those students) the flags, the map and the old `v3:links` record are each saved
 as a command of their own (`trk.meta`) with its change-log batch (the group-wide walk's W5 finding 1, 30 Sep 26 — they
 had gone out bare). A course whose conversion did not finish
 (the roster still a string list after the retry) refuses roster writes
@@ -1154,13 +1154,13 @@ when he has none) and changed in the Info panel. It travels in a backup inside `
 The Raptor `PEOPLE` id a student was picked with (the Students card's
 `+ Add` lists the roster via the no-import bridge `src/tracker/people.js`,
 fed by `TrackerPage.tsx` → `src/tracker/peoplewire.ts`) rides the roster
-entry as `pid` since 10 Sep 26. Picking the same person again, or typing a
-name already on the course, lands on the existing enrolment (a pid that
-already belongs to a differently named entry, or a name already linked to
-another person, is refused with a message). The 9 Sep 26 record
+entry as `pid` since 10 Sep 26. Picking the same person again lands on the
+existing enrolment; since 31 Dec 26 (D4900) he is found by `pid` alone, so two
+people of one callsign are two students. The 9 Sep 26 record
 `v3:links` = `{ [course]: { [studentName]: personId } }` is read once by
 the migration, folded into `pid`, and deleted; a file's `links` block is
-read the same way on Import and never written by Export.
+checked for damage on Import but links nobody (31 Dec 26: a list of names alone
+brings in no student), and Export never writes one.
 
 **The medical rider (18 Oct 26 — D1002, D1003, D1018): the down days are read, never stored.** The same bridge carries
 a third channel, each man's downchits (HL, OML, ATT C, ATT B) worked out on Raptor's side by `peoplewire.ts
@@ -1175,7 +1175,7 @@ gets nothing and shows "—".
 `<syl>` segment above is a syllabus id: built-ins carry a deterministic
 shipped id from `app/sylIds.js:BUILTIN_SYL` (`sb…`), user charts a minted
 `sc…`; the global catalogue is `v3:master:sylcat` (`{id,name,base?,userNamed?}[]`),
-definitions `v3:master:syls` and layouts `v3:master:lay:<sylId>` are id-keyed,
+definitions `v3:master:syls` and layouts `v3:master:lay:<sylId>` (which opening a chart may add missing places to, nothing else) are id-keyed,
 and `plan.sylId` replaces `plan.sylName`. `migrateSylIds` converts the
 catalogue in place (payload journal, flags `v3:sylcatmig`/`v3:sylreset`) and
 RESETS the per-(course,syllabus) student layer ("keep charts, reset marks").
@@ -1191,9 +1191,12 @@ a label now and may contain a colon.
 — a FORMAT, not a store (9 Sep 26): ⤓ Export writes one from the store, ⇪ Import
 reads one back in (charts always; students & marks — and the links that ride
 with them — only after a yes; the file's students are matched to the
-enrolments the course already has, by person id then by name, so the store's
-id wins and a student it does not carry keeps their place — `ids.js
-reconcileIds`, 10 Sep 26). Nothing
+enrolments the course already has by person id alone, a demo student by his own
+id (D4900): no name in a file has a vote. A man already here keeps his id and his
+place, and a student the file does not carry keeps theirs; a man deleted here
+since the file was made is left out and named (D4591, D4611); a file of names
+alone, or one where one man is two or two are one, brings in no student —
+`ids.js reconcileIds`, `core.js applyStudents`, 31 Dec 26). Nothing
 binds a file; the store above is the record. The database migration's recipe
 is exactly this shape: Export (both boxes ticked) → wipe → Import, answer yes.
 

@@ -162,8 +162,8 @@ const activeName = () => pg.evaluate(() => {
   return o ? o.textContent : '';
 });
 const pickStudent = name => pg.selectOption('#activeSel', { label: name });
-/* The id the app itself would use for that name on the course now loaded. */
-const idOf = name => pg.evaluate(n => { const e = window.__coreForTests.byName(n); return e ? e.id : null; }, name);
+/* The id behind a name on the course now loaded, as the crew box holds it: its option's value. */
+const idOf = name => pg.evaluate(n => { const o = [...document.querySelectorAll('#activeSel option')].find(x => x.textContent === n); return o ? o.value : null; }, name);
 
 const execPath = process.env.CHROMIUM_PATH
   || (existsSync('/opt/pw-browsers/chromium') ? '/opt/pw-browsers/chromium' : undefined);
@@ -235,19 +235,17 @@ const arr = async (page = pg) => {
 };
 
 /* (a helper both parts use, moved above them — the night of 20 Oct 26) */
-const addStudent = async name => {
-  await pg.click('#addStu'); await pg.waitForSelector('#dlgInput');
-  await pg.fill('#dlgInput', name);
-  /* CONFIRM the value actually LANDED before clicking OK. The dialog input is a
-     controlled field; a store notify (an async save, a hint flash) landing between
-     the fill and the click can re-render it back to stale React state, submitting a
-     BLANK and making the add a silent no-op — the residual behind the intermittent
-     TRK-SMOKE timeout after the reset-on-render fix closed the open-time clear.
-     Waiting on the DOM value closes that window deterministically: if it were ever
-     wiped, this fails HERE (proving the app clear) rather than 15s later at the
-     option wait with no clue why. */
-  await pg.waitForFunction(v => document.querySelector('#dlgInput')?.value === v, name, { timeout: 5000 });
-  await pg.click('#dlgOk');
+/* A student is PICKED from the squadron's roster, never typed (his D4900, 31 Dec 26): this adds the first of its aircrew not
+   yet on the chart, by a press on his name, and gives back his callsign as the Tracker writes it. */
+const addStudent = async () => {
+  const here = await rosterNames();
+  await pg.click('#addStu'); await pg.waitForSelector('#dlgList .dlg-item');
+  const man = await pg.evaluate(on => {
+    const b = [...document.querySelectorAll('#dlgList .dlg-item')].find(x => !on.includes(x.querySelector('.dlg-lbl').textContent.toUpperCase()));
+    return b ? { key: b.dataset.key, name: b.querySelector('.dlg-lbl').textContent.toUpperCase() } : null;
+  }, here);
+  if (!man) throw new Error('everyone in + Add is on this chart already: ' + here.join(', '));
+  await pg.click(`#dlgList .dlg-item[data-key="${man.key}"]`);
   /* wait for the roster to SHOW the name, not a fixed 700ms: the add itself now
      waits for any syllabus load still in flight, and on a slow runner that took
      longer than the pause (9 Sep 26 — one student where two were added).
@@ -255,10 +253,10 @@ const addStudent = async name => {
      after the e2e suite) that in-flight load can exceed 15s and lose a good run to
      pure contention. The add still completes — give it the room rather than flake.
      The name is the option's TEXT since stable ids — its value is the minted
-     enrolment id, which this helper cannot know and would never match. */
-  await pg.waitForFunction(n => [...document.querySelectorAll('#activeSel option')].some(o => o.textContent === n),
-    name.trim().toUpperCase(), { timeout: 30000 });
+     enrolment id. */
+  await pg.waitForFunction(n => [...document.querySelectorAll('#activeSel option')].some(o => o.textContent === n), man.name, { timeout: 30000 });
   await pg.waitForTimeout(300);
+  return man.name;
 };
 
 /* TWO PARTS, ONE SCRIPT (D1089 — the night of 20 Oct 26): SMOKE_PART=1 runs the checks up to the clean slate below,
@@ -823,13 +821,13 @@ const stApplied = await pg.evaluate(async () => {
   const t = window.__coreForTests; if (!t) return null;
   const id = t.sylIdOf('2026');
   /* a v3 student block (id-keyed syllabus + a sylcat) — the guardrail (§19)
-     requires it; the ENROLMENT layer here is the legacy string roster, which the
-     converter lands as { id, name } entries with the mark under the minted id. */
+     requires it; each student is an entry with his own id, as Export
+     writes him: a list of bare names is refused since his D4900 (31 Dec 26). */
   await t.applyStudents({ courses: ['SMOKE COURSE'], sylcat: [{ id, name: t.sylName(id) }], byCourse: { 'SMOKE COURSE': {
     plan: { sylId: id },
-    bySyllabus: { [id]: { roster: ['STUDENT Z'],
-      marks: { 'STUDENT Z': { 'ST-01': { g: 'dco', f: 3 } } },
-      dates: { 'STUDENT Z': { lastSyll: '2026-02-03', lastCurr: null } } } } } } });
+    bySyllabus: { [id]: { roster: [{ id: 'ssmokez1', name: 'STUDENT Z' }],
+      marks: { ssmokez1: { 'ST-01': { g: 'dco', f: 3 } } },
+      dates: { ssmokez1: { lastSyll: '2026-02-03', lastCurr: null } } } } } } });
   await new Promise(r => setTimeout(r, 600));   // wait for the write-behind postman to flush to raptor:tracker/*
   /* The COURSE is id-keyed (course ids, 1B-i) and an imported course new here
      gets a MINTED course id — read under that + the syllabus id, via the bridge. */
@@ -924,10 +922,10 @@ await pg.setViewportSize({ width: 1440, height: 900 });
 await pg.waitForTimeout(300);
 const headerShape = () => pg.evaluate(() => ({
   ids: [...document.querySelectorAll('header .controls button, header .controls select')]
-    .filter(e => e.getBoundingClientRect().width > 0).map(e => e.id).join(','),
+    .filter(e => e.getBoundingClientRect().width > 0 && !e.inert).map(e => e.id).join(','),
   markingTop: Math.round(document.getElementById('activeSel').getBoundingClientRect().top),
   rows: new Set([...document.querySelectorAll('header .controls button, header .controls select')]
-    .filter(e => e.getBoundingClientRect().width > 0)
+    .filter(e => e.getBoundingClientRect().width > 0 && !e.inert)
     .map(e => Math.round(e.getBoundingClientRect().top))).size,
 }));
 const headerBefore = await headerShape();
@@ -1060,7 +1058,7 @@ const crewFirst = await pg.evaluate(() => {
      invisible to every assertion below. The File menu's tick-boxes are inputs
      as well, but they measure 0 wide while the menu is shut. */
   const vis = [...document.querySelectorAll('header .controls select, header .controls button, header .controls input')]
-    .filter(e => e.getBoundingClientRect().width > 0);
+    .filter(e => e.getBoundingClientRect().width > 0 && !e.inert);
   const ids = vis.map(e => e.id);
   const r = id => document.getElementById(id).getBoundingClientRect();
   return { ids, first: ids[0], crewLeft: Math.round(r('activeSel').left),
@@ -2117,11 +2115,12 @@ ok('the lull calendar is shut until it is asked for', await pg.locator('#lullCal
 
 /* ---- the person → Tracker link (9 Sep 26) ----
    Raptor's squadron roster reaches the + Add dialog through the people bridge
-   (tracker/people.js, wired by TrackerPage.tsx): it is listed above the text
-   box, a pick adds the person under their callsign and links them, a typed
-   name still adds an unlinked student (the helper above), and the export file
-   carries the links beside the students. Both are removed again at the end so
-   the lull checks below see the roster they always did. */
+   (tracker/people.js, wired by TrackerPage.tsx): a pick adds the person under
+   the callsign he has in the app, and the export file carries who he is. There
+   is no other way in and no renaming: the typed box and the pencil went with
+   his D4900, the blue dot with his D4901, which put the app's own puck on the
+   card (31 Dec 26). Both men are removed again at the end so the lull checks
+   below see the roster they always did. */
 {
   await pg.click('#addStu'); await pg.waitForSelector('#dlgList');
   const first = await pg.evaluate(() => {
@@ -2129,12 +2128,15 @@ ok('the lull calendar is shut until it is asked for', await pg.locator('#lullCal
     return b ? { key: b.dataset.key, label: b.querySelector('.dlg-lbl').textContent, sub: (b.querySelector('.dlg-sub') || {}).textContent || '' } : null;
   });
   const dlgText = ((await pg.textContent('#dlgModal')) || '').replace(/\s+/g, ' ');
-  ok('+ Add opens with the squadron roster listed above the text box',
-    !!first && /Add a crew member/.test(dlgText) && /From the squadron roster/.test(dlgText) && await pg.locator('#dlgInput').count() === 1, dlgText.slice(0, 90));
+  ok('+ Add opens with the squadron roster listed',
+    !!first && /Add a crew member/.test(dlgText) && /From the squadron roster/.test(dlgText), dlgText.slice(0, 90));
   ok('a roster entry reads callsign, then seat and category', !!first && !!first.label && /^(Pilot|WSO)/.test(first.sub), JSON.stringify(first));
-  ok('the text box says it is the other way in', (await pg.getAttribute('#dlgInput', 'placeholder')) === 'Or type a callsign');
-  ok('the list sits above the text box', await pg.evaluate(() =>
-    [...document.querySelectorAll('#dlgModal #dlgList, #dlgModal #dlgInput')].map(e => e.id).join('>') === 'dlgList>dlgInput'));
+  ok('it has no box to type a name in, and no OK', await pg.locator('#dlgInput').count() === 0 && await pg.locator('#dlgOk').count() === 0);
+  const before = await rosterNames();
+  await pg.fill('#dlgFilter', 'ZZZZ'); await pg.waitForTimeout(150);
+  ok('a search that finds nobody says so', /No aircrew on the roster match “ZZZZ”/.test((await pg.textContent('#dlgList')) || ''), await pg.textContent('#dlgList'));
+  await pg.press('#dlgFilter', 'Enter'); await pg.waitForTimeout(300);
+  ok('and Enter there adds nobody', await pg.locator('#dlgList').count() === 1 && (await rosterNames()).join() === before.join());
   await pg.fill('#dlgFilter', first.label); await pg.waitForTimeout(150);
   const narrowed = await pg.evaluate(lbl =>
     [...document.querySelectorAll('#dlgList .dlg-item .dlg-lbl')].map(e => e.textContent).every(t => t.toLowerCase().includes(lbl.toLowerCase())), first.label);
@@ -2143,26 +2145,15 @@ ok('the lull calendar is shut until it is asked for', await pg.locator('#lullCal
   const picked = first.label.toUpperCase();
   const rosterNow = rosterNames;
   ok('picking a person adds them under their callsign, upper-cased', (await rosterNow()).includes(picked), (await rosterNow()).join(', '));
-  ok('and marks their chip as linked to the squadron roster',
-    await pg.locator(`.c-students .chip.linked[title="On the squadron roster as ${first.label}"]`).count() === 1);
-  await addStudent('STUDENT SMOKE3');
-  ok('a typed callsign still adds an unlinked crew member',
-    (await rosterNow()).includes('STUDENT SMOKE3') && await pg.locator('.c-students .chip.linked').count() === 1);
-  /* Rename (10 Sep 26): the pencil on a chip renames the LABEL only — the
-     enrolment id and the squadron link ride along untouched. */
-  const linkedId = await idOf(picked);
-  await pg.locator('.c-students .chip', { hasText: picked }).locator('.ren').click();
-  await pg.waitForSelector('#dlgInput'); await pg.fill('#dlgInput', 'RENAMED SMOKE'); await pg.click('#dlgOk');
-  await pg.waitForFunction(() => [...document.querySelectorAll('#activeSel option')].some(o => o.textContent === 'RENAMED SMOKE'), null, { timeout: 4000 }).catch(() => {});
-  ok('the pencil renames a student — new label on the dropdown, old one gone',
-    (await rosterNow()).includes('RENAMED SMOKE') && !(await rosterNow()).includes(picked));
-  ok('a rename keeps the enrolment id and the squadron link',
-    await idOf('RENAMED SMOKE') === linkedId
-    && await pg.locator(`.c-students .chip.linked[title="On the squadron roster as ${first.label}"]`).count() === 1);
-  /* rename back so the Export and removal checks below still find the callsign */
-  await pg.locator('.c-students .chip', { hasText: 'RENAMED SMOKE' }).locator('.ren').click();
-  await pg.waitForSelector('#dlgInput'); await pg.fill('#dlgInput', picked); await pg.click('#dlgOk');
-  await pg.waitForFunction(n => [...document.querySelectorAll('#activeSel option')].some(o => o.textContent === n), picked, { timeout: 4000 }).catch(() => {});
+  const pickedId = await idOf(picked);
+  const chipOf = id => pg.locator('.c-students .chip').filter({ has: pg.locator(`.x[data-rm="${id}"]`) });
+  ok("and he wears the app's own puck on the card", await chipOf(pickedId).locator('.puckin .puck').count() === 1
+    && ((await chipOf(pickedId).textContent()) || '').toUpperCase().includes(picked), await chipOf(pickedId).textContent());
+  ok('no pencil and no dot on the card: a student is never renamed here',
+    await pg.locator('.c-students .ren').count() === 0 && await pg.locator('.c-students .chip.linked').count() === 0);
+  const second = await addStudent(), secondId = await idOf(second);
+  ok('a second pick is a second student',
+    !!secondId && secondId !== pickedId && (await rosterNow()).includes(picked) && (await rosterNow()).includes(second), `${picked}, ${second}`);
   /* the file, through the real Export button: the OS save picker cannot be
      driven, so a fake handle (window.__pickSaveForTests) collects what the
      app wrote — the twin of the Import hook at the end of this suite */
@@ -2180,24 +2171,20 @@ ok('the lull calendar is shut until it is asked for', await pg.locator('#lullCal
      the new home AND that the old one is gone, or the block could quietly come
      back beside it and nothing would notice. */
   const rosterOut = ((((((exported || {}).students || {}).byCourse || {})[courseNow] || {}).bySyllabus || {})[sylNow] || {}).roster;
-  const pickedOut = (rosterOut || []).find(r => r && r.name === picked);
+  const pickedOut = (rosterOut || []).find(r => r && r.id === pickedId), secondOut = (rosterOut || []).find(r => r && r.id === secondId);
   ok('the export file carries the link ON the student, not in a block of its own',
     !!pickedOut && pickedOut.pid === first.key
     && !!exported && exported.contains.links === false && !exported.links,
     exported ? JSON.stringify(pickedOut || rosterOut || null) : 'no file was written');
-  ok('an unlinked crew member has no link in it',
-    !!(rosterOut || []).find(r => r && r.name === 'STUDENT SMOKE3')
-    && !((rosterOut || []).find(r => r && r.name === 'STUDENT SMOKE3') || {}).pid);
+  ok('and the second man carries his own', !!secondOut && !!secondOut.pid && secondOut.pid !== first.key, JSON.stringify(secondOut || null));
   if (await pg.locator('#dlgOk').count()) { await pg.click('#dlgOk'); await pg.waitForTimeout(300); }
   await pg.evaluate(() => { delete window.__pickSaveForTests; delete window.__exportedForTests; });
-  /* The × carries data-rm = the enrolment id now, so reach the chip by the name
-     printed on it — the same way the trainer finds the person to remove. */
-  for (const n of [picked, 'STUDENT SMOKE3']) {
-    await pg.locator('.c-students .chip', { hasText: n }).locator('.x').click();
+  for (const id of [pickedId, secondId]) {
+    await chipOf(id).locator('.x').click();
     await pg.waitForSelector('#dlgOk'); await pg.click('#dlgOk'); await pg.waitForTimeout(700);
   }
-  ok('removing a linked crew member takes the link with them',
-    !(await rosterNow()).includes(picked) && await pg.locator('.c-students .chip.linked').count() === 0);
+  ok('removing them takes both off, pucks and all',
+    !(await rosterNow()).includes(picked) && !(await rosterNow()).includes(second) && await pg.locator('.c-students .puckin').count() === 0);
 
   /* ---- a store written BEFORE stable ids converts itself on load (10 Sep 26) ----
      Every other check here runs on data this suite created, which the app has
@@ -2235,7 +2222,7 @@ ok('the lull calendar is shut until it is asked for', await pg.locator('#lullCal
       /^s[bc]/.test(idn.cur || '') && !!idn.name && idn.name !== idn.cur, (idn.cur || '') + ' -> ' + (idn.name || ''));
   }
 }
-if ((await pg.locator('#activeSel option').count()) < 2) await addStudent('STUDENT SMOKE2');
+if ((await pg.locator('#activeSel option').count()) < 2) await addStudent();
 const roster0 = await rosterNames();
 ok('the course has two students to test lull periods against', roster0.length >= 2, roster0.join(', '));
 /* Adding a student makes them the one being marked, so say explicitly who this
@@ -2388,8 +2375,8 @@ ok('these checks run against a chart taller than the screen',
    grading is deliberately a no-op with no students, which silently made this
    whole block measure nothing. */
 if ((await pg.locator('#activeSel option').count()) < 2) {
-  await addStudent('STUDENT TALL1');
-  await addStudent('STUDENT TALL2');
+  await addStudent();
+  await addStudent();
 }
 ok('the tall syllabus has students to mark',
   (await pg.locator('#activeSel option').count()) >= 2,
@@ -2509,7 +2496,7 @@ if (two.length >= 2) {
      item"). Park the board well down first, so the landing is a real move.
      (Adding a student selects them and redraws, so pick a marked student
      again before parking.) */
-  await addStudent('STUDENT FRESH');
+  const fresh = await addStudent();
   await pickStudent(marker); await pg.waitForTimeout(600);
   await pg.evaluate(() => { const bd = document.getElementById('board'); bd.scrollTop = Math.round(bd.scrollHeight * 0.6); bd.scrollLeft = 0; });
   await pg.waitForTimeout(200);
@@ -2518,7 +2505,7 @@ if (two.length >= 2) {
     const balls = [...document.querySelectorAll('#flowSvg .ball')];
     return balls.map(g => ({ id: g.dataset.id, y: g.getBBox().y })).sort((a, b) => a.y - b.y)[0].id;
   });
-  await pickStudent('STUDENT FRESH'); await pg.waitForTimeout(600);
+  await pickStudent(fresh); await pg.waitForTimeout(600);
   const onFirst = await ballView(firstId);
   ok("picking a crew member with no marks yet lands on the chart's first event — at the chart's top, no empty space above it (D984)",
     parked > 100 && onFirst.found && onFirst.inView && onFirst.scrollTop < parked && onFirst.held,
@@ -2844,7 +2831,7 @@ await pg.waitForSelector('#flowSvg .ball', { timeout: 15000 });
   const merged = await pg.evaluate(async () => {
     const t = window.__coreForTests, id = t.sylIdOf('2026');   /* a v3 block (id + sylcat), per the §19 guardrail */
     await t.applyStudents({ courses: ['THEIRS'], sylcat: [{ id, name: t.sylName(id) }], byCourse: { THEIRS: {
-      plan: { sylId: id }, bySyllabus: { [id]: { roster: ['VISITOR'], marks: {}, dates: {} } } } } });
+      plan: { sylId: id }, bySyllabus: { [id]: { roster: [{ id: 'ssmokevis', name: 'VISITOR' }], marks: {}, dates: {} } } } } });
     return [...document.querySelectorAll('#courseSel option')].map(o => o.textContent);
   });
   ok('opening a file adds its courses without deleting yours',
@@ -3013,41 +3000,38 @@ await pg.waitForSelector('#flowSvg .ball', { timeout: 15000 });
     carried.stale === 0, `${carried.stale} keys still under 26ABSG${carried.staleKeys ? ': ' + carried.staleKeys : ''}`);
 
   await wipe();
-  const paceB = await idOf('STUDENT B');
+  const manB = await addStudent(), paceB = await idOf(manB);   /* one of the roster: only such a man can be picked again */
   await pg.evaluate(id => {
     const c = document.getElementById('courseSel').value;
     localStorage.setItem('raptor:tracker/u142@v3:' + c + ':pace:' + id, JSON.stringify({ epw: '9.9' }));
   }, paceB);
   await openTracker(pg); await pg.waitForSelector('#flowSvg .ball'); await pg.waitForTimeout(700);
-  await pickStudent('STUDENT B'); await pg.waitForTimeout(300);
+  await pickStudent(manB); await pg.waitForTimeout(300);
   await clickBall('ST-01'); await pg.waitForSelector('#pop');
   await pg.locator('#pop .opts button', { hasText: 'DCO' }).click(); await pg.waitForTimeout(600);
   await pg.keyboard.press('Escape'); await pg.waitForTimeout(200);
   /* Their id is re-read here: the reload above re-minted nothing, but reading
      it from the live roster is what makes the sweep below name the right keys. */
-  const bId = await idOf('STUDENT B');
-  await pg.locator('.c-students .chip', { hasText: 'STUDENT B' }).locator('.x').click();
+  const bId = await idOf(manB);
+  await pg.locator(`.c-students .x[data-rm="${bId}"]`).click();
   await pg.waitForTimeout(300);
   if (await pg.isVisible('#dlgOk')) { await pg.click('#dlgOk'); await pg.waitForTimeout(800); }
-  /* Sweep for the NAME and the ID both. The name alone stopped proving anything
-     the moment records moved to id keys — a whole abandoned mark file would sit
-     there under an id and the check would still read "nothing left behind". */
+  /* Sweep the Tracker's own keys for his ID: it files his marks, dates, pace and lull periods. */
   const leftBehind = await pg.evaluate(id =>
-    Object.keys(localStorage).filter(k => k.includes('STUDENT B') || (id && k.includes(id))), bId);
-  ok('removing a crew member takes their name and their work with them',
-    leftBehind.length === 0, leftBehind.join(' | ') || 'nothing left behind');
-  await pg.click('#addStu'); await pg.waitForTimeout(250);
-  await pg.fill('#dlgInput', 'STUDENT B'); await pg.click('#dlgOk'); await pg.waitForTimeout(800);
-  /* The same callsign back is a NEW enrolment with a new id, so read the pace
-     under whatever id they have now — reading the old one would pass by
+    Object.keys(localStorage).filter(k => k.startsWith('raptor:tracker/') && k.includes(id)), bId);
+  ok('removing a crew member takes them and their work off',
+    !!bId && leftBehind.length === 0 && !(await rosterNames()).includes(manB), leftBehind.join(' | ') || 'nothing left behind');
+  const again = await addStudent();                      /* the first not on the chart: the same man */
+  /* The same man back is a NEW enrolment with a new id, so read the pace
+     under whatever id he has now — reading the old one would pass by
      accident, on a key the app can no longer reach at all. */
-  const newBId = await idOf('STUDENT B');
+  const newBId = await idOf(again);
   const revived = await pg.evaluate(id => {
     const c = document.getElementById('courseSel').value;
     return localStorage.getItem('raptor:tracker/u142@v3:' + c + ':pace:' + id);
   }, newBId);
-  ok('adding the same callsign back starts them clean',
-    !revived || !revived.includes('9.9'), `pace after re-adding: ${revived}`);
+  ok('picking the same man again starts him clean',
+    again === manB && !!newBId && newBId !== bId && (!revived || !revived.includes('9.9')), `pace after re-adding: ${revived}`);
 
   /* 7. The saved chart order comes back. */
   await wipe();
@@ -3224,14 +3208,10 @@ await pg.waitForTimeout(800);
 /* The clean slate leaves Tx with nobody on it, and a tap on a ball with nobody
    to mark opens no pop-up ([HUMAN-RETEST] F9) — so put someone on Tx the way a
    trainer does (+ Add), and the pop-up's ✎ Edit details is there to press.
-   Through the addStudent helper, not a bare fill + a fixed 600ms: this is the
-   step that stopped GitHub's checks three times on 25 Sep 26 — the box's late
-   cursor move sent the typed name into the roster SEARCH, OK added nobody, and
-   the ball's pop-up never came ([TRK-SMOKE-ADD-RACE], fixed in the app —
-   Modals.jsx). The helper proves the name landed in the box before OK and waits
-   for the student to show, so a lost name would stop HERE, saying so. */
+   This is the step that stopped GitHub's checks three times on 25 Sep 26 ([TRK-SMOKE-ADD-RACE]): the helper waits for the
+   student to show, so an add that did nothing stops HERE, saying so. */
 if (await pg.evaluate(() => !document.querySelectorAll('.c-students .chip').length)) {
-  await addStudent('SMOKE TX');
+  await addStudent();
 }
 await clickBall('BFM-5'); await pg.waitForTimeout(300);
 await pg.click('#popEditInfo'); await pg.waitForSelector('#infoModal');
@@ -4570,7 +4550,7 @@ await openTracker(pg); await pg.waitForSelector('#flowSvg .ball'); await pg.wait
 {
   await openTracker(pg); await pg.waitForSelector('#flowSvg .ball'); await pg.waitForTimeout(300);
   /* the date boxes only exist while someone is on the roster */
-  if (!(await pg.locator('#lastCurr').count())) { await addStudent('STUDENT FLOWN'); await pg.waitForSelector('#lastCurr'); }
+  if (!(await pg.locator('#lastCurr').count())) { await addStudent(); await pg.waitForSelector('#lastCurr'); }
   const flights = await pg.evaluate(() => [...document.querySelectorAll('#flowSvg .ball')]
     .filter(g => !!g.querySelector('.core [stroke-linejoin="round"]'))
     .map(g => g.dataset.id).slice(0, 2));
@@ -4612,7 +4592,7 @@ await openTracker(pg); await pg.waitForSelector('#flowSvg .ball'); await pg.wait
    crew and prerequisites; on a phone a long press shows the same bubble. */
 {
   await openTracker(pg); await pg.waitForSelector('#flowSvg .ball'); await pg.waitForTimeout(300);
-  if (!(await pg.locator('.c-plan .chip').count())) { await addStudent('STUDENT CHIP'); await pg.waitForTimeout(300); }
+  if (!(await pg.locator('.c-plan .chip').count())) { await addStudent(); await pg.waitForTimeout(300); }
   const where = () => pg.evaluate(() => {
     const id = document.getElementById('hSearch').value;
     const g = document.querySelector(`#flowSvg .ball[data-id="${id}"]`); if (!g) return { id, found: false };
@@ -5046,7 +5026,7 @@ await openTracker(pg); await pg.waitForSelector('#flowSvg .ball'); await pg.wait
   const charts = { order: [SID], syllabi: { [SID]: [
     { id: 'SI-01', type: 'acad', seq: 0, prereqs: [], phase: 'P' }, { id: 'SI-02', type: 'flight', seq: 1, prereqs: ['SI-01'], phase: 'P' }] }, layouts: {}, eventInfo: {}, sylcat: [{ id: SID, name: 'SMOKE IMP' }] };
   const students = { courses: ['SMOKE IMP COURSE'], sylcat: [{ id: SID, name: 'SMOKE IMP' }], byCourse: { 'SMOKE IMP COURSE': { plan: { sylId: SID }, lulls: {}, pace: {},
-    bySyllabus: { [SID]: { roster: ['SMOKE IMP STU'], marks: {}, dates: {} } } } } };
+    bySyllabus: { [SID]: { roster: [{ id: 'ssmokeimp', name: 'SMOKE IMP STU' }], marks: {}, dates: {} } } } } };
   const courses = () => pg.evaluate(() => [...document.querySelectorAll('#courseSel option')].map(o => o.textContent));
   const marksBefore = await pg.evaluate(() => Object.keys(localStorage).filter(k => k.includes(':m:')).length);
 

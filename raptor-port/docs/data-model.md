@@ -268,8 +268,8 @@ branch.**
 |---|---|---|---|
 | `courseId` | ref Course | yes | |
 | `syllabusId` | ref Syllabus | yes | |
-| `personId` | ref Person | yes at target | the link. Nullable during migration only — an unlinked student exists today and imports with null (since D1931, 8 Nov 26, no new one can be added by a typed name — filed as [TRK-NO-TYPED-STUDENT]). A visitor from another unit is a `Person` with `isExternal`, not a null link (decided; see Person) |
-| `studentName` | string | yes | the typed callsign; today the key, from here a display attribute |
+| `personId` | ref Person | yes at target | who the student is: this id alone (D4900, 31 Dec 26 — picked from the roster, never typed). Nullable during migration only: the demo's own students have none and import with null. A visitor from another unit is a `Person` with `isExternal`, not a null link (decided; see Person) |
+| `studentName` | string | yes | the callsign he came with, never who he is nor what he is called: his callsign is read from `Person` (D4900) |
 | `sortIndex` | int | yes | roster order |
 | `lastSyllDate`, `lastCurrDate` | date | no | `dates[student].lastSyll` / `lastCurr` |
 | `downDays` | int | no | **GONE 18 Oct 26 (D1002, D1005) — not needed:** the down days are worked out from the man's medical `Input` rows (HL, OML, ATT C, ATT B) since his course start (`CoursePlan.courseStartDate`), never typed or stored. *As it was:* `dates[student].downDays` |
@@ -283,8 +283,8 @@ Relationships: n–1 `Person`, `Course`, `Syllabus`; 1–n `Attempt`; 0–1
 From today: the roster key `v3:<course>:<syl>:roster` — an array of
 `{ id, name, pid? }` since 10 Sep 26 — the `dates` container keyed by that
 id, and `pid` (the person). The row's id IS the entry's `id` (the
-migration key); `studentName` is `name`; `personId` is `pid` (null where
-the student was typed). The 9 Sep 26 `v3:links` record is already folded
+migration key); `studentName` is `name`; `personId` is `pid` (null for the
+demo's own students). The 9 Sep 26 `v3:links` record is already folded
 into `pid` by the app's own migration and is gone from every converted
 browser. App change: none — the re-key is done. **Stored one row per enrolment since 30 Sep 26** (`[DB-READINESS]`
 group A phase 5b — D462): `raptor:tracker/v3:<course>:<syl>:enr:<id>` = `{ id, name, pid?, ord, goneKept? }` (`ord` =

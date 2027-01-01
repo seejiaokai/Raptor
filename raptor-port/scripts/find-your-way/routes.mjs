@@ -500,6 +500,26 @@ export const ROUTES = [
 
   /* ---------- the Tracker ---------- */
   {
+    id: 'add-student', area: 'tracker', task: 'Add a student to a course', who: 'member', start: 'tracker',
+    steps: [
+      { tap: '[data-view="info"]', only: 'phone', say: 'Press **Info**' },
+      { tap: '#addStu', say: 'On the **Students** card press **+ Add**' },
+      { tap: '#dlgList [data-key="dj"]', say: 'Press his name in the list (here **Ace**); set **Course start** first if it is not today' },
+    ],
+    shows: { see: '.c-students .puckin', text: 'Ace', say: 'The window closes and his puck stands on the Students card', also: [{ gone: '#dlgList' }] },
+    trap: 'One press on a name adds him at once, to the course and syllabus on screen. A student is picked, never typed: someone missing from the list is added first on **Admin → Users**.',
+  },
+  {
+    id: 'student-callsign', area: 'tracker', task: 'Change the callsign a student shows', who: 'admin', start: 'quals',
+    steps: [
+      { tap: '#qEdit', say: 'Press **Edit**' },
+      { type: '[data-cs="dj"]', text: 'Acer', say: 'Type the new callsign on his row (here Ace\'s)' },
+      { tap: '#qSave', say: 'Press **Done**' },
+    ],
+    shows: { see: '#qtbl tr:has([data-person="dj"])', text: 'Acer', say: 'The new callsign on his row; the Tracker shows it on every course he is on' },
+    trap: 'The Tracker itself renames nobody. An archived man\'s callsign is changed on **Admin → Users**, in the Archived group.',
+  },
+  {
     id: 'mark-event', area: 'tracker', task: 'Mark a student\'s event done', who: 'member', start: 'tracker',
     steps: [
       { pick: '#activeSel', option: 'STUDENT B', say: 'Choose the student in the first box' },

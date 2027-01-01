@@ -12041,7 +12041,7 @@ screen:
   header's saved/saving indicator is the storage seam's), and so does a MOVED
   BALL (its position is written on the drop); ✓ Save changes appears only
   while a STRUCTURE edit (an added/removed event, a changed prerequisite, a
-  drawn line, a font, the JSON editor, undo) is unsaved, and writes it to the
+  drawn line, a font, undo) is unsaved, and writes it to the
   store — never a file. The
   File menu is TWO one-way moves (owner: "is it possible to just have 1
   button?"): ⇪ Import (reads what the file holds — charts go in chart by
@@ -12084,7 +12084,7 @@ screen:
   (`#trUndoBtn` / `#trRedoBtn`, `.sm.icon`, right after ⓘ) left the edit
   strip; ONE history holds two kinds of step (`core.js`, the undo section):
   a **chart step** (events, prerequisites, drawn lines, arrows, fonts, a moved
-  ball, the JSON editor, Reset layout — restoring one lights ✓ Save changes
+  ball, Reset layout — restoring one lights ✓ Save changes
   and writes the positions, as the edit did) and a **mark step** — one
   student's grade, failure count or a date box (Last Flown ×2, down days,
   upchit *[the down days and Upchit boxes went 18 Oct 26 — D1002; the course start, D1003, is a mark step]*), marks AND dates snapshotted together because a flight graded done
@@ -12104,7 +12104,7 @@ screen:
   from inside a text box or under a question dialog. Both stacks clear when
   the chart changes (course/syllabus switch, Import) and on ✓ Save changes;
   a removed student's steps go with them. NOT undoable, deliberately: adding
-  / removing / renaming students, courses and syllabi, event details, Import
+  / removing students, adding / removing / renaming courses and syllabi, event details (undoable in the event list once it is built: D4824, [TRK-EVENT-LIST]), Import
   — each asks first or has its own editor. Pins: `tracker.test.tsx` (the
   history's cases) and the smoke suite (a grade undone from the bar outside
   edit mode, the greyed ↷ after a chart change).
@@ -12124,44 +12124,38 @@ screen:
   (`.on` shows it). Pins: `tracker.test.tsx`, the smoke suite (desktop and
   phone, hit-tested).
 - **`+ Add` in the Students card offers the squadron roster (9 Sep 26).** The
-  dialog is the same `DlgModal`, now with a list section ABOVE the free-text
-  box when the people bridge holds anyone: a heading "From the squadron
+  dialog is the same `DlgModal`, with the date box "Course start" and a list: a heading "From the squadron
   roster", a search box (`#dlgFilter`), and one `button.dlg-item[data-key]`
   per person — the callsign, then a muted "Pilot · OCU" / "WSO · C" sub-line
   (seat, then the category when there is one). Order is OCU first, pilots
   before WSOs, then callsign — the trainees the card is for come first. The
   search narrows by callsign as you type; Enter in the search picks a sole
-  match; a click picks. *[8 Nov 26, D1931 (replaces D191): no student can be
-  added by a typed name — the typed adds below go when [TRK-NO-TYPED-STUDENT]
-  is built; until then they stand as described.]* **A callsign typed into the search that matches
-  NOBODY, with "Or type a callsign" empty, is the name to add (D191, 25 Sep
-  26):** the line under the search reads "Nobody on the roster matches “…”.
-  OK adds them as a new crew member." while that is true, and OK — or Enter in
-  the search — adds it as an unlinked student, exactly as if typed below. A
-  name in the box below always wins (the line then makes no promise); a search
-  that still matches someone adds nothing by itself. Pins: `tracker.test.tsx`
-  (the four D191 tests); the walk `scripts/handpass/trk-add-race-walk.mjs`.
-  A pick adds the person under their callsign
-  (upper-cased, as every roster name is) and records the link; the free-text
-  box below ("Or type a callsign") still adds an unlinked name exactly as
-  before, so the old flow and the smoke suite's `#dlgInput` path are
-  unchanged. With nobody in the bridge (a standalone Tracker) the dialog is
-  byte-identical to the old prompt. A linked student's roster chip carries
-  `.linked` (a small accent dot before the name) and the title "On the
-  squadron roster as <callsign>". A course name containing a colon is refused
-  with one message; since 13 Sep 26 a student, syllabus or chart name may carry
-  one (a label, not a key — [TRK-CSID] §8). Pins: `tracker.test.tsx` (the live
-  dialog render, order, narrowing, the linked chip, the refusal), the smoke
-  suite (12 checks after the `addStudent` helper, incl. a real Export
-  carrying `links`). Wiring: `docs/data-schema.md` §The person link.
+  match; a click picks, and the window has no box to type a name in and no OK (D4900, D4901, built 31 Dec 26; D191's typed add is gone). A
+  search that matches nobody says "No aircrew on the roster match “…”." and adds nobody. With no aircrew on the roster there is
+  no window: "There are no aircrew on the squadron roster. An admin can add them on Admin → Users." in the plain message box.
+  The pick is matched by the person's fixed id alone, on every chart of the course (`core.js findEnrolment`): the same man is
+  one enrolment on two charts, and two men of one callsign are two students. A course name containing a colon is refused
+  with one message; since 13 Sep 26 a syllabus or chart name may carry one (a label, not a key — [TRK-CSID] §8).
+  Pins: `trk-add-window.test.tsx`, `trk-who.test.tsx`, `tracker.test.tsx`, the smoke suite. Wiring: `docs/data-schema.md`
+  §The person link.
+- **What a student is called, and his place on the Students card (D4900, D4901, D4960, D4611, 31 Dec 26).** His callsign is
+  read live from the app, in capitals everywhere but on the puck, so a change on Quals (an archived man's, on Admin → Users)
+  shows at once on every course; nothing in the Tracker renames him. On the card he is his number, the app's own puck with his
+  CAT (`peoplewire.ts puckForTracker`, less what makes a puck pressable: a press on it does nothing) and the ✕, in one
+  outline; two to a row on a phone as on a desktop, one to a row where two would cut a name the usual puck shows whole
+  (`SidePanel.jsx fitPucks`). A demo student, or a man the app does not hold, shows the plain name he came with. While he is
+  archived or deleted his name is grey wherever the Tracker draws it, no word after it (`components/Who.jsx`, `core.js
+  nameHtml`, and the closed Crew box's seen half, `.crewshow` in `Header.jsx`; the picked student stays blue on the ball), and on this card his whole puck fades instead, his number, the ✕ and
+  his place as they were. In Copy to…'s list and the marking window's title, whose other words are grey, a man still here is in the full ink. What is open on a student stands only over the sheet it was opened on (the same course and chart, not read again from the store) and while he is on its list: Failures, Down days, the lull window, Copy to… (a ticked man who leaves loses his tick), and the marking window shut without a word; Crew order shuts as the sheet changes, and as a man leaves only his row goes; a link begun with Connect goes with its chart; a question about a man off the list is answered "cancelled", one waiting behind another as it comes up (`core.js settleOpen`, asked at every redraw, never inside a command that can still be refused); the cursor in Set pace, a held ✕ and a held answer never pass to the next man. Left open while he is archived or restored, a bubble and a question say it (`redrawBubble`). Where grey cannot be drawn the word is said, "RECON · archived" (`core.fullName`): the crew box's
+  open list, questions, hovers, Undo. Pins: `trk-students-card.test.tsx`, `e2e/trk-students-card.spec.ts`, `trk-who.test.tsx`, `trk-open-on.test.tsx`.
 - **The question box never takes a cursor it already has (25 Sep 26 —
   [TRK-SMOKE-ADD-RACE], D190).** `DlgModal` — every question the Tracker asks —
   moves the cursor a beat after it opens (30ms): into the roster search when
   "+ Add" lists the roster, otherwise into the text box with its default
   selected. It stands down when the cursor is ALREADY in one of the box's
   typing fields (an input or a textarea inside `#dlgModal`), because on a busy
-  machine the beat lands late — after someone has clicked into "Or type a
-  callsign" and started typing — and moving it then sent the rest of the name
+  machine the beat lands late — after someone has clicked into the text box
+  (+ Add's "Or type a callsign" then, gone since D4901) and started typing — and moving it then sent the rest of the name
   into the search (OK added nobody, or a cut-off name) or selected what was
   typed (the next key wiped it). From anywhere else — the button that opened
   it, a button inside the box, nowhere — it moves the cursor as before. Holds
@@ -12265,7 +12259,41 @@ screen:
     middle and shuts the Tools set (the walk's c-F1/F5 and the re-walk's R2). Deleting a ball says its marks go at ✓ Save changes, and they
     do, in every course (D124), with the details typed on it (D130) and any
     student's "last worked" pointer to it; a deleted-but-unsaved code cannot be
-    re-added until the save (+ Add and 📋 Edit events alike). An IMPORT never
+    re-added until the save (the five + buttons).
+    **The Edit events button and its window, where a whole chart was typed as code, are gone** (D4822, 30 Dec 26), until
+    the event list takes its place ([TRK-EVENT-LIST]): a new event goes last in the order, and many are changed at once by
+    Export, the file, Import. **What a readable chart is, said once** (`fileFormat.js` `eventFault`, `openable`;
+    [TRK-EVENTS-LIST-UNCHECKED], 30 Dec 26): each event a record with a code (text, once, never a word every browser
+    table carries, as `constructor`, nor a character a page or a stored key cannot hold; **any other text is a good code**,
+    `__lines`, `A,B` and `A▸B` among them, and the app keeps it apart from its own words: `placeKey` for a layout's
+    settings, `ekey`/`ends` and `mkey`/`halves` for the arrows' keys, `linksTyped` for the links box); `prereqs` a list of codes, left out meaning none; a label text; every
+    other field, whatever its name, a plain value (31 Dec 26: one nested deep could not be copied, and the Tracker never
+    opened again); nothing waiting for itself. **Import** refuses only what cannot be filed and
+    stores the rest as it came, one code twice included ([TRK-IMPORT-CODE-TWICE]: told to him, D4822; still taken, D4860). **A stored chart always
+    opens**, put right in the copy in hand (its layout too, `openLayout`); what the app
+    cannot show stays in an export and through a save (`fileable`, `keepUnshown`). One that still cannot be drawn is an
+    empty sheet, and a panel that fails draws nothing (`ChartNet`): the page never goes, and
+    another chart is picked, or this one replaced by Import, deleted, or put back as shipped ("Revert edits only").
+    Every window of `TRK_WINDOWS` has a net of its own and is shut when it fails (`shutWindow`). **What could not be READ
+    makes the Tracker view-only, whole, until a reading works** (31 Dec 26, the hold at `core.js` `trkCommit`): an empty
+    sheet, every write refused at the one door ("This change could not be saved."), Export and Duplicate refused; another
+    chart or course picked lifts it, and Import's own writes go through it, never a press made while one of its questions is up; typed details unread hold it, Import too, until they read.
+    **A refused press leaves nothing in hand under it** (`trkStore.putBack`: the sheet read afresh, no Undo step, ✓ Save changes unlit), and the roll back never throws, so the refusal is always said.
+    **Import stops where the app itself shuts its question** (a bell message pressed, a squadron picked): nothing more of it is written.
+    **Opening a chart adds missing places and changes nothing else in its stored layout** (`healPlaces`): a drawn line's end is
+    read by its kind, one odd value never costs the line, and a link whose line or place could not be read stays on its
+    event as a prerequisite of its own (`letLinksGo`).
+    **A students file writes only for the students it lists** (`listedOnly`, D132), and a course whose records are here, a
+    deleted one too (D128), takes from its plan the chart alone (`courseHasRecords`). **Who an entry is** (`ids.js` `reconcileIds`): an id held here is that student, then his person,
+    then his name. A backup from before a rename, or before two swapped names, is taken, each under his name here; an entry linked to another person than the one here, or a person
+    already on the course as somebody else, refuses the students whole.
+    **A student's records are read, never trusted** (`readMarks`, `readDates`, `readPace`, `lullList`, wherever `core.js` takes
+    one from the store to use it, ✓ Save changes' sweep too): what a file made by hand left unreadable counts as none, a
+    failure count is the failures its list of days holds, or at most 99 where a bare number claims more (the + never stops), and the store keeps what came until that record is next written. **A typed
+    detail in a file that is neither text nor a number says nothing**, and his own under it stays (D122). Pinned by
+    `trk-opening.test.tsx`, `trk-window-nets.test.tsx`, `trk-students-file.test.tsx`, `trk-spoilt-*.test.ts`, `trk-no-edit-events.test.tsx`, `trk-chart-escapes.test.tsx`,
+    `trk-chart-sound.test.ts`, `trk-events-list.test.ts`, `trk-events-list-app.test.tsx`, `trk-any-name.test.ts` and
+    `trk-chart-net.test.tsx`. An IMPORT never
     deletes a mark: a ball the imported chart lacks keeps its marks out of sight
     (D132). ↶ ↷ keep the chart's view. A lull period's × asks first;
     Copy to… has a Select all row.
@@ -12302,7 +12330,7 @@ His "As recommended" to the four questions of `docs/mock/2026-10-17-tracker-r1/i
 - **D980 — the chart by keyboard (desktop), built and live 17 Oct 26 (pull request 530).** One Tab into the chart; → the next event along a line, ← back to the
   event it needs first, ↑ ↓ the event above or below; Enter opens the marking pop-up with the keyboard inside it; Escape back
   to the same event; the event the keyboard is on wears the plain blue ring (D876). Not a Tab stop per event.
-- **D981 — a deleted man's Tracker courses, built and live 17 Oct 26 (pull request 530).** (D4591, 26 Dec 26: he also leaves a chart with no events yet, built 29 Dec 26, below; not built: a backup made before his delete never adds him back; a new man with his callsign may join a course he is on.) Deleted through Post out, he leaves every course on which he still
+- **D981 — a deleted man's Tracker courses, built and live 17 Oct 26 (pull request 530).** (D4591, 26 Dec 26: he also leaves a chart with no events yet, built 29 Dec 26, below; a backup made before his delete never adds him back, and a new man with his callsign may join a course he is on, both built 1 Jan 27 with D4900.) Deleted through Post out, he leaves every course on which he still
   has an event neither done (DCO, DPCO, Marginal) nor N.A., and stays, his record kept, where all of his are — what D299's
   "a course still running" means; tested at the delete, by his own marks, course by course: on two charts of one course with an
   event to do on either, he leaves both.
@@ -12344,8 +12372,8 @@ His "As recommended" to the four questions of `docs/mock/2026-10-17-tracker-r1/i
   keeps him if any mark of his there, done or N.A., is still stored (D132): he is on it when the full chart comes back.
   **An open fault, [TRK-GONE-EMPTIED-PART]:** a man who had done only some of its events stays too, as the app cannot tell
   him from one who had finished; so does one marked done on an event drawn and never saved (a mark saves itself at once).
-  Events deleted by hand and saved take their marks with them (D124), so there he leaves; a code typed as a bare number in
-  Edit events is kept as text, or its marks would be missed. An archived man stays (D4592) — pinned by the last block of
+  Events deleted by hand and saved take their marks with them (D124), so there he leaves; a code is always text
+  (Import refuses a bare number), or its marks would be missed. An archived man stays (D4592) — pinned by the last block of
   `src/tracker/gone-kept.test.ts`.
   Where he stays, his entry on that chart's list is marked (`goneKept`). A chart that later gains an event never takes him
   off, and an import passes him by: "Replace it" leaves his marks, dates, pace and lull periods as they are, though the
@@ -12353,9 +12381,7 @@ His "As recommended" to the four questions of `docs/mock/2026-10-17-tracker-r1/i
   delete, and into a backup; brought in from one, it counts only where he is deleted too. That he left is not kept: a newer
   file in which he had finished puts him on, "+ Add" never does.
   A built-in chart an import put away holds him after its Restore only if he had finished it, and takes him off no other
-  chart. A student given his callsign with the pencil on one chart and picked from the list on another is one man, and leaves
-  both. (26 Dec 26, chat 599 — pins `src/tracker/gone-kept.test.ts`, `src/tracker/gone-random.test.ts`.) One road is left,
-  until the build of D1931 removes it: his callsign typed in "+ Add" puts him on a chart until the next start.
+  chart. (26 Dec 26, chat 599 — pins `src/tracker/gone-kept.test.ts`, `src/tracker/gone-random.test.ts`.)
   Each squadron's Tracker is told of every squadron's deleted men, by id alone: a file of 142's course imported on 149 holds 142's men (26 Dec 26, chat 599).
 - **D982.** As ruled.
 - **Landing.** Coming back to the Tracker (a Log out and in, a member's first visit) lands as a pick does, on the last

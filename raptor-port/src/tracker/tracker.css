@@ -21,6 +21,7 @@
 body.tr-on{padding-bottom:0;overflow:hidden}
 #detailBubble{position:fixed;z-index:66;display:none;max-width:260px;background:var(--panel);border:1px solid var(--accent);border-radius:9px;padding:9px 11px;font-size:12.5px;line-height:1.5;color:var(--ink);box-shadow:0 8px 26px rgba(0,0,0,.6);pointer-events:none}
 #detailBubble .dbId{font-weight:700;font-size:12px;letter-spacing:.4px;color:var(--accent);margin-bottom:3px}
+#detailBubble .gonenm{color:var(--ink-3)}   /* an archived or deleted man's name (D4960): the page's own .gonenm does not reach here */
 /* The student's own record inside the bubble, under the event's details. It sat
    INSIDE the #page-tracker wrapper below, which made it "#page-tracker
    #detailBubble .mkrec" — a bubble hung off <body> never matched it, so the record
@@ -123,8 +124,8 @@ header h1{font-size:16px;margin:0;letter-spacing:.5px}
    round 3 of the consistency look; 05-quals.css .qtablehead .seglab): 10px, 700, .1em, upper case, the grey (--muted is
    the app's --ink-3). The phone hides them (.controls .lbltx, the last @media block). */
 .lbltx{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
-/* the Students card's rename pencil and remove ✕ (D1134, D1135) as big as the chip's 11px letters */
-.chip .ren .trkglyph,.chip .x .trkglyph{width:11px;height:11px;vertical-align:-1px}
+/* the Students card's remove ✕ (D1135) as big as the chip's 11px letters */
+.chip .x .trkglyph{width:11px;height:11px;vertical-align:-1px}
 /* The bar now starts with Crew and ends with the save slot, with .hspacer
    holding the two groups apart. margin-left:auto moved onto the spacer, so the
    left group can sit next to the title instead of the whole bar being pushed
@@ -346,7 +347,7 @@ button.datebox.trpopdate.is-notyet .datebox-txt{color:var(--muted)}
 .saedit-btns button:first-child{margin-right:auto}
 @media(max-width:560px){.saedit{grid-template-columns:1fr}}
 #infoModal .field label{min-width:96px}
-/* five short fields — the generic 300px .modal textarea is for the raw-JSON editor */
+/* five short fields: the generic .modal textarea is 300px tall, a size only the window of code that is gone needed (D4822) */
 #infoModal textarea{width:100%;height:52px;min-height:34px;resize:vertical;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:7px;padding:7px;font:inherit}
 /* touch-action:pan-x pan-y — a finger scrolls the chart by the phone's own scrolling, at its own frame rate, with its own glide,
    bounce and touch-to-stop (D992, replacing the app's own glide of D985–D989, held near 60 frames on an iPhone); the
@@ -580,13 +581,27 @@ svg.perf .edgehit{pointer-events:none}
 .cal .lull{background:var(--red-wash);color:var(--red-ink)}.cal .end{background:var(--on)}.cal .ls{background:#2a3550}.cal .lc{background:#203a2a}
 .chips{display:flex;flex-wrap:wrap;gap:5px}.chip{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:3px 9px;font-size:12px;display:flex;align-items:center;gap:6px}
 .chip b{font-weight:600}.chip .x{cursor:pointer;color:var(--muted)}.chip .x:hover{color:var(--red)}
-.chip .ren{cursor:pointer;color:var(--muted);font-size:11px}.chip .ren:hover{color:var(--accent)}
-/* A student linked to the squadron roster (9 Sep 26): a small accent dot
-   before the number; the chip's title says who they are on the roster. */
-.chip.linked::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);flex:0 0 auto}
+/* THE STUDENTS CARD (his D4901, 31 Dec 26): number, the app's own puck, ✕. The puck keeps the app's size; only a phone's two
+   columns set its width (the last @media block). It takes no press, so no hand over it. */
+.chipwho{display:flex;align-items:center;gap:inherit;min-width:0}.chipwho b{font-variant-numeric:tabular-nums}
+.puckin{display:contents}.puckin .puck,.puckin .puck *{cursor:default}
+.chipnm{min-width:0;overflow-wrap:anywhere}
+/* AN ARCHIVED OR DELETED MAN (his D4960): his name grey wherever it is drawn, a card's heading with its dash; on the Students
+   card his whole puck fades, name, colour and CAT together, his number and the ✕ as they are. */
+/* where the words round a name are grey already, a man still here is in the full ink, or the grey would tell nobody (his A to Question 5) */
+.lullpick:not(.lullall),.pop .t .who{color:var(--ink)}
+.gonenm,.card h3 .who:has(.gonenm){color:var(--muted)}
+.chip.gone .puck{opacity:.55}
+/* …and in the closed crew box (Header.jsx): `.crewshow`, a native box of the callsigns alone, lies over the real one and is what
+   is seen; his is grey, by the letters' fill, never `color`: Chrome draws the arrow in that. Its edge is clipped, so the rim,
+   the corners and the focus ring, which Chrome draws inside the edge, are the real box's own. */
+.crewbox{position:relative;display:inline-grid;vertical-align:baseline}
+.controls .crewbox #activeSel{position:absolute;inset:0;width:100%;height:100%;max-width:none}
+.crewshow{position:relative;pointer-events:none;clip-path:inset(3px round 6px)}
+.crewbox.gone .crewshow{-webkit-text-fill-color:var(--muted)}
 /* The + Add dialog's roster picker: search box, then a scrolling list of
    plain rows (the base button recipe is reset — these are list entries, not
-   buttons), then the free-text box the dialog always had. */
+   buttons). It has no box to type a name in and no OK (D4900, D4901). */
 .dlg-findbox{display:flex;width:100%;box-sizing:border-box;margin-bottom:8px}
 #dlgFilter{width:100%;flex:1 1 auto;padding:0;border:0;background:transparent;min-width:0}
 #dlgFilter:focus,#saSearch:focus{outline:none}
@@ -825,10 +840,21 @@ small.hint{color:var(--muted);font-size:11px}
     every student read "STUDEN…" ([TRK-RETEST-NOTES] C10): it gets the room a callsign
     needs (measured: the bar stays two rows at 390px). The Course box keeps its 88px —
     at 76 a six-letter course read "26ABS…". */
- .controls #activeSel{max-width:124px}
+ .controls .crewshow{max-width:124px}
  /* ...and where the bar has the room (a phone on its side, a tablet), a 14-letter callsign
     (D226) reads whole — at 124px it read 12 of 14 (the leftovers' walk, F4) */
- @media(min-width:600px){ .controls #activeSel{max-width:176px} }
+ @media(min-width:600px){ .controls .crewshow{max-width:176px} }
+ /* A PHONE'S STUDENTS CARD (his D4901): two equal columns, less empty room inside each outline, every puck one width.
+    `one`: SidePanel.jsx fitPucks. */
+ @media(max-width:600px){
+  .c-students .chips{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .c-students .chip{padding:2px 4px;gap:4px;min-width:0}
+  .c-students .chipwho{flex:1 1 0}.c-students .chipwho b{min-width:1ch;text-align:center}.c-students .ten .chipwho b{min-width:2ch}
+  .c-students .puckin .puck{flex:1 1 0;min-width:0;width:auto;max-width:none}
+  .c-students .chips.one{grid-template-columns:minmax(0,1fr)}
+  .c-students .one .chip{justify-self:start}.c-students .one .chip .chipwho{flex:0 1 auto}.c-students .one .chip .x{margin-left:0}
+  .c-students .one .puckin .puck{flex:0 0 var(--puck-one,var(--puck-w));width:var(--puck-one,var(--puck-w))}
+ }
  .controls button.sm{padding:3px 6px}
  /* the bar's one height on a phone: its dropdowns' 26 (owner D1170) — the same buttons as the desktop's rule above */
  header .controls>button.sm,header .controls>.menu>button.sm,header .findwrap>button.sm,header .findpanel>button.sm,

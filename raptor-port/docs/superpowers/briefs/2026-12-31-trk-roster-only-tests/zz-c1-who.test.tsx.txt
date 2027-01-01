@@ -1,0 +1,170 @@
+// @vitest-environment jsdom
+/* THE CHECK'S OWN TRIALS, part 1 (order-check-1, 31 Dec 26): how a cure of "who a student is" could fail. The people are Raptor's
+   own (PEOPLE through peoplewire.ts), so whatever crosses the bridge crosses here; a student is found by his person alone. */
+import { afterEach, beforeEach, expect, it } from 'vitest'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { cleanup, fireEvent, render } from '@testing-library/react'
+import * as core from './app/core.js'
+import * as FMT from './app/fileFormat.js'
+import { setStorageImpl } from './storage.js'
+import { getPeople } from './people.js'
+import { wireTrackerPeople } from './peoplewire'
+import { PEOPLE, indexCallsigns } from '../engine/people'
+import { notify } from '../state/store'
+import { setHomeResolver } from '../engine/roster'
+import { Whiteboard } from '../storage/whiteboard'
+import { trackerTarget } from '../storage/adapters'
+import SidePanel from './components/SidePanel.jsx'
+import Header from './components/Header.jsx'
+import { OrdModal } from './components/Modals.jsx'
+
+const C: any = core, F: any = FMT, P: any = PEOPLE
+const A = 'zzpa', B = 'zzpb', N = 'zzpn', M = 'zzpm'
+let wb: Whiteboard, board: HTMLDivElement
+const tick = () => new Promise(r => setTimeout(r, 0))
+const settle = async () => { await C.whenLoaded(); for (let i = 0; i < 4; i++) await tick() }
+const crossed = async () => { indexCallsigns(); notify(); await settle() }
+const man = (id: string, cs: string) => { P[id] = { cs, seat: 'FCP', q: 'OCU' } }
+const callsign = async (o: Record<string, string>) => { for (const k in o) P[k].cs = o[k]; await crossed() }
+const archive = async (id: string) => { Object.assign(P[id], { archived: true, archivedBy: 'admin' }); await crossed() }
+const del = async (id: string) => { Object.assign(P[id], { archived: true, archivedBy: 'del', deleted: true, deletedFrom: '2026-12-31' }); await crossed() }
+const restart = async () => { C.resetInitForTests(); await C.rehydrateForTests(); await C.init(); await settle() }
+/* one job, each question answered as it comes */
+async function job(go: () => any, ans: (m: string) => any = () => true) {
+  const said: string[] = []; let over = false, err: any = null
+  const p = (async () => go())().catch(e => { err = e }).then(() => { over = true })
+  for (let i = 0; i < 4000 && !over; i++) { if (C.dlg) { const m = String(C.dlg.msg); said.push(m); C.dlgClose(ans(m)) } await tick() }
+  if (!over) throw new Error('it never ended'); await p; if (err) throw err
+  await settle(); while (C.dlg) { said.push(String(C.dlg.msg)); C.dlgClose(true); await tick() }
+  return said
+}
+const pick = (pid: string) => job(() => C.addStudent(), m => (/crew member/i.test(m) ? { pick: pid } : true))
+const all = (pid: string) => C.roster.filter((r: any) => (C.pidOf(r.id) || r.pid) === pid)
+const his = (pid: string) => { const l = all(pid); expect(l.length, pid + ' is on this chart, once').toBe(1); return l[0].id as string }
+const off = (pid: string) => job(() => C.removeStudent(his(pid)))
+const go = async (y: string) => { await C.switchSyllabus(y); await settle(); expect(C.curSylId()).toBe(y) }
+const ev = (i = 0) => C.SYL[i].id as string
+async function grade(id: string, g: string, i = 0) { C.setActive(id); C.openPop(ev(i), { clientX: 1, clientY: 1 }); await C.popGrade(g); await settle(); C.closePop(); expect(C.gradeOf(id, ev(i)) || '0').toBe(g) }
+const has = (pid: string, i = 0) => C.gradeOf(his(pid), ev(i))
+const charts = () => C.orderedSylIds() as string[]
+// eslint-disable-next-line react-doctor/no-json-parse-stringify-clone -- a backup is a file
+const file = async () => JSON.parse(JSON.stringify(F.buildFile({ savedAt: '2026-12-31T00:00:00Z', students: await C.collectStudents() })))
+async function bring(f: any) { (window as any).__pickOpenForTests = async () => ({ name: 'b.json', text: JSON.stringify(f) }); try { return await job(() => C.importClick()) } finally { delete (window as any).__pickOpenForTests } }
+const OK = /students & marks restored/i
+const course = async (name = 'ZZ COURSE') => { await job(() => C.addCourse(), m => (/name/i.test(m) ? name : true)); await settle(); expect(C.roster).toEqual([]); return C.course as string }
+const chips = () => { const d = document.createElement('div'); d.innerHTML = renderToStaticMarkup(createElement(SidePanel as any)); return [...d.querySelectorAll('.chips .chip')].map(x => (x.textContent || '').trim()) }
+const drop = () => { const d = document.createElement('div'); d.innerHTML = renderToStaticMarkup(createElement(Header as any)); return [...d.querySelectorAll('option')].map(x => (x.textContent || '').trim()) }
+const rows = () => { const t = (wb.snapshot() as any).tracker as Record<string, string>; return Object.fromEntries(Object.entries(t).sort()) }
+/* the store's list of a chart, a row put in by hand (a state only a file or old data can bring today) */
+const list = async (c: string, y: string) => JSON.parse((await C.storedRecordForTests(`v3:${c}:${y}:roster`)) || '[]')
+const putList = async (c: string, y: string, l: any[]) => { await C.storeRecordForTests(`v3:${c}:${y}:roster`, JSON.stringify(l)); await restart() }
+
+const seed = { ...P }
+beforeEach(async () => {
+  for (const k of [A, B, N, M]) delete P[k]
+  man(A, 'Raven'); man(B, 'Merlin'); man(N, 'Newman'); man(M, 'Fourth')
+  try { localStorage.clear() } catch { /* none */ }
+  wb = new Whiteboard(); setStorageImpl(trackerTarget(wb))
+  board = document.createElement('div'); board.id = 'board'; document.body.appendChild(board)
+  while (C.dlg) C.dlgClose(null)
+  wireTrackerPeople(); await crossed(); await restart()
+})
+afterEach(() => { setHomeResolver(null); cleanup(); board.remove(); for (const k of Object.keys(P)) if (!(k in seed)) delete P[k]; document.body.innerHTML = '' })
+
+/* ---------- the callsign is the app's ---------- */
+it('Z01 a callsign changed on Quals: shown at once on both charts, in the list, the picker and the card heads; his grade on him; no enrolment more', async () => {
+  await course(); const [x, y] = charts(); await go(x!); await pick(A); const id = his(A); await grade(id, 'dco'); await go(y!); await pick(A)
+  await callsign({ [A]: 'Osprey' })
+  for (const k of [y!, x!]) { await go(k); expect(C.nameOf(his(A)).toUpperCase()).toBe('OSPREY'); expect(chips().join('|').toUpperCase()).toContain('OSPREY'); expect(drop().join('|').toUpperCase()).toContain('OSPREY'); expect(chips().join('|').toUpperCase()).not.toContain('RAVEN') }
+  expect(has(A)).toBe('dco'); await restart(); expect(C.nameOf(his(A)).toUpperCase()).toBe('OSPREY')
+})
+it('Z02 two men\'s callsigns exchanged on Quals, both on X, the first graded; he is then picked on Y: his own enrolment, the other\'s untouched, each shown by his callsign of now', async () => {
+  await course(); const [x, y] = charts(); await go(x!); await pick(A); await pick(B); const [a, b] = [his(A), his(B)]; await grade(a, 'dco'); await grade(b, 'marg')
+  await callsign({ [A]: 'Merlin', [B]: 'Raven' }); await go(y!); await pick(A); expect(his(A)).toBe(a); expect(all(B)).toEqual([])
+  await go(x!); expect([has(A), has(B)]).toEqual(['dco', 'marg']); expect([a, b].map(i => C.nameOf(i).toUpperCase())).toEqual(['MERLIN', 'RAVEN'])
+})
+it('Z03 a callsign changed, the old one given to a new man, and he is picked on the same chart: added, his own, ungraded; the first keeps his grade', async () => {
+  await course(); await pick(A); const a = his(A); await grade(a, 'dco'); await callsign({ [A]: 'Osprey' }); await callsign({ [N]: 'Raven' })
+  await pick(N); expect(his(N)).not.toBe(a); expect([has(A), has(N)]).toEqual(['dco', 0]); expect(C.nameOf(his(N)).toUpperCase()).toBe('RAVEN')
+})
+it.each([['archived', archive], ['deleted, his course finished', del]])('Z04 a student %s, his callsign given to a new man, who is picked on the course, the same chart and another: both there, each with his own marks, over a restart', async (_n, end) => {
+  await course(); const [x, y] = charts(); await go(x!); await pick(A); const a = his(A); await grade(a, 'dco')
+  if (end === del) for (let i = 0; i < C.SYL.length; i++) if (C.gradeOf(a, ev(i)) === 0) { C.marks[a][ev(i)] = { g: 'na', f: 0 } } ; if (end === del) await C.storeRecordForTests(`v3:${C.course}:${x}:m:${a}`, JSON.stringify(C.marks[a]))
+  await end(A); await callsign({ [N]: 'Raven' }); expect(his(A), 'the premise: he keeps his place').toBe(a)
+  await pick(N); expect(his(N)).not.toBe(a); expect([has(A), has(N)]).toEqual(['dco', 0]); await grade(his(N), 'marg')
+  await go(y!); await pick(N); expect(C.roster.length).toBe(1); await go(x!); await restart(); if (C.curSylId() !== x) await go(x!)
+  expect([has(A), has(N)]).toEqual(['dco', 'marg'])
+})
+it('Z05 archived, and his callsign then changed on Admin → Users: the course shows it', async () => { await course(); await pick(A); await archive(A); expect(C.nameOf(his(A)).toUpperCase()).toBe('RAVEN'); await callsign({ [A]: 'Osprey' }); expect(C.nameOf(his(A)).toUpperCase()).toBe('OSPREY') })
+it('Z06 + Add never offers an archived, a deleted or a ground man, whatever crosses for the names', async () => {
+  P.zzgnd = { cs: 'Ground', seat: 'GND', pers: true }; await archive(B); await del(M); const ids = getPeople().map((p: any) => p.id); expect(ids).toContain(A)
+  let shown: string[] = []; await job(() => C.addStudent(), () => { shown = (C.dlg.listFn ? C.dlg.listFn() : C.dlg.list).map((p: any) => p.key); return null }); expect(shown).toContain(A); for (const x of [B, M, 'zzgnd']) expect(shown).not.toContain(x)
+})
+it('Z07 the Tracker opened before the app\'s people have crossed: nobody blank, nobody off a list, nothing written; the names right once they have', async () => {
+  await course(); await pick(A); await grade(his(A), 'dco'); const a = his(A), keep = { ...P }, was = rows()
+  for (const k of Object.keys(P)) delete P[k]; await crossed(); await restart(); expect(C.roster.map((r: any) => r.id)).toEqual([a]); expect(C.nameOf(a), 'something to call him').not.toBe(''); expect(chips()[0]).toMatch(/[A-Za-z]{2}/); expect(rows()).toEqual(was)
+  Object.assign(P, keep); await crossed(); expect(C.nameOf(a).toUpperCase()).toBe('RAVEN'); expect(has(A)).toBe('dco'); expect(rows()).toEqual(was)
+})
+it('Z08 a person the app does not hold at all (another browser\'s): shown by a name, never blank, never another man', async () => {
+  const c = await course(); await pick(B); const y = C.curSylId(), l = await list(c, y); await putList(c, y, [...l, { id: 'sfar', name: 'FARMAN', pid: 'nobodyhere' }]); expect(C.roster.length).toBe(2); expect(C.nameOf('sfar')).toMatch(/\w/); expect(chips()[1]).toMatch(/[A-Za-z]{2}/)
+})
+/* ---------- picked by his person, never by a name ---------- */
+it('Z09 a man whose callsign is STUDENT A is picked on the demo course: his own enrolment; the demo\'s STUDENT A keeps its grade and stays linked to nobody', async () => {
+  const s = C.roster.find((r: any) => r.name === 'STUDENT A'); expect(s, 'the premise').toBeTruthy(); await grade(s.id, 'dco'); await callsign({ [A]: 'Student A' })
+  await pick(A); expect(his(A)).not.toBe(s.id); expect(has(A)).toBe(0); expect(C.pidOf(s.id)).toBeNull(); expect(C.gradeOf(s.id, ev())).toBe('dco')
+})
+it('Z10 on X and Y, taken off X where he was picked first, then picked there again: the same enrolment, X clean, Y and his pace as they were', async () => {
+  await course(); const [x, y] = charts(); await go(x!); await pick(A); const a = his(A); await grade(a, 'dco'); await C.storeRecordForTests(`v3:${C.course}:pace:${a}`, JSON.stringify({ epw: 7, target: '2027-03-03' })); await restart(); if (C.curSylId() !== x) await go(x!); await go(y!); await pick(A); await grade(a, 'marg'); await go(x!); const pace = JSON.stringify(C.paceOf(a))
+  await off(A); await pick(A); expect(his(A)).toBe(a); expect(has(A)).toBe(0); expect(JSON.stringify(C.paceOf(a))).toBe(pace); await go(y!); expect(has(A)).toBe('marg')
+})
+it('Z11 off every chart of the course, then picked again: a fresh start, nothing of his old grades, end dates or course start', async () => {
+  const c = await course(); await pick(A); const a = his(A); await grade(a, 'dco'); await C.storeRecordForTests(`v3:${c}:pace:${a}`, JSON.stringify({ epw: 9, target: '2027-01-01', courseStart: '2020-01-01' })); await restart(); await off(A); await pick(A)
+  expect(has(A)).toBe(0); const p = C.paceOf(his(A)); expect(p.target).toBeFalsy(); expect(p.courseStart).not.toBe('2020-01-01')
+})
+it('Z12 his only chart deleted, then picked on another: the course start asked in + Add is the one he gets (D1018), no old pace', async () => {
+  const c = await course(); await job(() => C.addSyl(), m => (/name/i.test(m) ? 'TO GO' : true)); await pick(A); const a = his(A); await C.storeRecordForTests(`v3:${c}:pace:${a}`, JSON.stringify({ epw: 9, target: '2027-01-01', courseStart: '2020-01-01' })); await restart(); if (C.curSylName() !== 'TO GO') await go(C.sylIdOf('TO GO'))
+  await job(() => C.delSyl()); await pick(A); const p = C.paceOf(his(A)); expect([p.epw, p.courseStart === '2020-01-01', p.target || null]).toEqual([2, false, null])
+})
+it('Z13 on two charts, the one he was picked on first deleted: picked nowhere again he is still himself, and a new man of his old callsign is another', async () => {
+  await course(); await job(() => C.addSyl(), m => (/name/i.test(m) ? 'TO GO' : true)); await pick(A); const a = his(A); const y = charts()[0]!; await go(y); await pick(A); await grade(his(A), 'dco'); await go(C.sylIdOf('TO GO')); await job(() => C.delSyl()); await go(y)
+  expect(his(A)).toBe(a); await callsign({ [A]: 'Osprey' }); await callsign({ [N]: 'Raven' }); await pick(N); expect(his(N)).not.toBe(a); expect([has(A), has(N)]).toEqual(['dco', 0])
+})
+it('Z14 on a chart since put away, picked on another: the same enrolment and pace', async () => {
+  await course(); const [x, y] = charts(); await go(x!); await pick(A); const a = his(A); await C.storeRecordForTests('v3:master:sylhidden', JSON.stringify([x])); await go(y!); await pick(A); expect(his(A)).toBe(a)
+})
+it('Z15 a chart duplicated: the copy has nobody on it, and he is picked there as himself', async () => {
+  await course(); await pick(A); const a = his(A); await grade(a, 'dco'); await job(() => C.dupSyl(), m => (/name/i.test(m) ? 'COPY' : true)); expect(C.roster).toEqual([]); await pick(A); expect(his(A)).toBe(a); expect(has(A)).toBe(0)
+})
+it('Z16 the course deleted, his callsign changed and given on, the course restored: his grade on him, his callsign of now, and the new man is another', async () => {
+  const c = await course(); await pick(A); const a = his(A); await grade(a, 'dco'); await job(() => C.delCourse()); await callsign({ [A]: 'Osprey' }); await callsign({ [N]: 'Raven' }); await C.restoreCourse(c); await C.switchCourse(c); await settle()
+  expect(has(A)).toBe('dco'); expect(C.nameOf(a).toUpperCase()).toBe('OSPREY'); await pick(N); expect(his(N)).not.toBe(a)
+})
+it('Z17 the name of whoever gave a mark stays as it was (D1589); ↶ takes the grade back off the same man after his callsign changed', async () => {
+  await course(); await pick(A); const a = his(A); await grade(a, 'dco'); const m = JSON.stringify(C.marks[a]); await callsign({ [A]: 'Osprey' }); expect(JSON.stringify(C.marks[a])).toBe(m); await C.doUndo(); await settle(); expect(has(A)).toBe(0)
+})
+it('Z19 opened again and again, charts switched: an untouched course stores what it stored, students linked and not', async () => {
+  await job(() => C.switchCourse(C.COURSES[0].id)); await pick(A); await grade(his(A), 'dco'); await restart(); const was = rows(); await restart(); for (const s of charts().slice(0, 3)) await go(s); await go(charts()[0]!); await restart()
+  const now = rows(); const moved = Object.keys({ ...was, ...now }).filter(k => was[k] !== now[k] && !/:plan$/.test(k)); expect(moved).toEqual([])
+})
+it('Z20 Crew order with two men of one callsign: the window saved as it opens, then with a row moved: each man once, in the order shown', async () => {
+  const c = await course(); await pick(A); await pick(B); await pick(M); await archive(A); const y = C.curSylId(), [a, b, m] = [his(A), his(B), his(M)]; await callsign({ [M]: 'Raven' }); await putList(c, y, (await list(c, y)).map((e: any) => (e.id === m ? { ...e, name: 'RAVEN' } : e)))
+  expect(C.roster.map((r: any) => r.id), 'the premise').toEqual([a, b, m]); const save = async (move: boolean) => { C.openOrdCrew(); const w = render(createElement(OrdModal as any)); if (move) { const down = [...w.container.ownerDocument.querySelectorAll('#ordList .ordrow button')].filter(x => /▼|down/i.test((x.textContent || '') + (x.getAttribute('title') || '') + (x.getAttribute('aria-label') || ''))); fireEvent.click(down[0]!) } const s = [...document.querySelectorAll('#ordModal button')].find(x => /save/i.test(x.textContent || ''))!; fireEvent.click(s); await settle(); w.unmount() }
+  await save(false); expect(C.roster.map((r: any) => r.id)).toEqual([a, b, m]); await save(true); expect(C.roster.map((r: any) => r.id)).toEqual([b, a, m]); await restart(); expect(C.roster.map((r: any) => r.id)).toEqual([b, a, m])
+})
+it('Z21 + Add asked twice before the first is done (forced): one enrolment', async () => {
+  await course(); let n = 0; const p = [C.addStudent(), C.addStudent()]; let over = false; void Promise.all(p).then(() => { over = true }); for (let i = 0; i < 200 && !over; i++) { while (C.dlg && n < 2) { n++; C.dlgClose({ pick: A }) } await tick() } await settle(); expect(all(A).length).toBe(1)
+})
+it('Z22 a student since posted to another squadron: still on the course under his callsign, one changed since then too; not offered in + Add; a man here given his old callsign is another', async () => {
+  await course(); await pick(A); const a = his(A); await grade(a, 'dco'); setHomeResolver(p => (p === A ? 'u149' : 'u142')); await crossed(); expect(getPeople().map((p: any) => p.id)).not.toContain(A); expect(C.nameOf(his(A)).toUpperCase()).toBe('RAVEN')
+  await callsign({ [A]: 'Osprey' }); await callsign({ [N]: 'Raven' }); await pick(N); expect([has(A), has(N)]).toEqual(['dco', 0]); expect(C.nameOf(his(A)).toUpperCase()).toBe('OSPREY')
+})
+it('Z23 changes in the app that are not about a student\'s name: the Tracker is told nothing, and draws nothing', async () => {
+  await course(); await pick(A); await archive(B); let n = 0; const end = C.subscribe(() => { n++ }); for (let i = 0; i < 5; i++) notify(); end(); expect(n).toBe(0)
+})
+it('Z24 two of one callsign on a chart: the question names him, and ✕ takes off the one pressed', async () => {
+  const c = await course(); await pick(A); await pick(M); const y = C.curSylId(), m = his(M); await grade(his(A), 'dco'); await archive(A); await callsign({ [M]: 'Raven' }); await putList(c, y, (await list(c, y)).map((e: any) => (e.id === m ? { ...e, name: 'RAVEN' } : e))); await off(M); expect(all(M)).toEqual([]); expect(has(A)).toBe('dco')
+})
+it('Z25 a deleted man with events to do leaves; a new man of his callsign, on the course already or picked after, stays', async () => {
+  const c = await course(); await pick(A); await pick(N); await grade(his(N), 'marg'); await del(A); expect(all(A)).toEqual([]); await callsign({ [N]: 'Raven' }); expect(has(N)).toBe('marg'); await restart(); expect(has(N)).toBe('marg'); expect((await list(c, C.curSylId())).length).toBe(1)
+})

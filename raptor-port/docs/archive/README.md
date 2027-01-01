@@ -38,3 +38,4 @@ where they are (`OUTSTANDING-ARCHIVE.md`, `DECISIONS-ARCHIVE.md`, `HANDOFF-ARCHI
 | `handoff-chat-567-night-2026-12-24.md` | Chat 567's working block of the night of 23 to 24 Dec 26 ([INTIME-ONE-RULE]) | 24 Dec 26, from `HANDOFF.md` |
 | `handoff-draft-count-chats-598-600-2026-12-26.md` | The day count's handoff block of chats 598 and 600, whole: the last try of "N new", the A, B, C page | 26 Dec 26, from `HANDOFF.md` |
 | `handoff-draft-count-chats-360-590-2026-12-25.md` | The day count's handoff lines of chats 360 to 590, mostly the exact count parked by D4567 | 25 Dec 26, from `HANDOFF.md` |
+| `tracker-typed-students-2026-12-31.md` | How the Tracker's documents described a student typed by name, his pencil and the typed-name link, 25 passages whole, before D4900 was built | 31 Dec 26, from `ui-contracts.md`, `data-schema.md`, `data-model.md`, `tracker/known-gaps.md`, `feature-impact.md` and the Tracker's two rules pages |
