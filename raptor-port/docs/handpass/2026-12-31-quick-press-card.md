@@ -316,5 +316,14 @@ for the reason meant (a tenth was the test's own slip). Opus's three weak tests 
 | S2 | Opus | a Tracker ball held while a key other than Escape raises the question: its place is saved as the press is taken away | live too, no presses known | filed, (47) |
 | S3 | Opus | a finger on Admin → Display's colour slider beside the question may move it; not saved, and dropped | live too, suspected | filed, (47) |
 | S4 | Opus | the Days window's side form brought forward for a question taken away unanswered | no presses known | mended, `ui/DaysWindow.tsx` asks `his` |
+| S5 | Astra 1 | a note of the Inputs calendar held by the mouse, Escape raises the question, the mouse carried off the month and let go, **Keep editing**: the next click on another date moves the note there and saves it | NEW, made by the mend of R5: a held press's lift is turned into a cancel where the mouse is, and the calendar (`ui/caldrag.ts`) hears a cancel on the month alone | STOPPED, his choice asked (D4856): passes at 00a3659636 (run 53129986591), fails after the mend (run 53129764729) |
+| S6 | Astra 1 | a finger held on the only person of a wordless note, the question raised by Enter, a second finger moves the day's window: the person is taken off and the note goes | live too | with S5, the same kind |
+| S7 | both Astras | as S1 | live too | mended with S1: their own tests pass (runs 53129626630, 53129764729) |
+| S8 | both Astras | `?timing` open, one finger on the question, a second on the Timing bar's cross: the keys go to that bar, and Escape folds it instead of answering | live too | open: to mend with S5 (the bars a second finger may press: never a button on one, never a bystander's) |
+| S9 | Astra 2 | two windows up, a finger on each, the first lifted: the second's swipe may scroll nothing, question or none | live too | filed, (47) |
+| S10 | Astra 1 | the Tracker's chart does not zoom by a pinch while the question stands | live too | filed, (47) |
+| S11 | Astra 1 | a swipe that closes another question card ("Close it and lose them?") now scrolls the window as well | new, from the mend of R1 | kept: the swipe does what it does anywhere else in that window, and the card closes as before; to be told him |
+
+**Verdicts:** Opus yes, once S1 is mended; both Astras hold until theirs are. **S5 and S6 are the fault this guard is for, by a press held since before the question, back after a fresh Fable's redesign: no further patch until he has chosen (D4856).**
 
 ## Not checked
