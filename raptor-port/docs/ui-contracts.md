@@ -9033,12 +9033,23 @@ its day from about 20 px to 33 px and made the Event row two lines tall.
   One sentence for both forms (`ui/oilday.ts outOfDateSaid` over `leavewar/sync.ts holidayOutOfDate`). It stands while
   what Save would write is a public holiday, by preset, by name or by "Other…" and its Kind (with no name yet, Save would
   write nothing and it says nothing), for the days Save would write: this day, or the dates picked, less the days a
-  "Repeat each day" skips because another merged event stands on them in that row. The kind is the one value Save itself
+  "Repeat each day" finds the same event on already. The kind is the one value Save itself
   writes (`kindSaved`), never worked out a second time. It names its own squadron's days only (D2195), never a weekend or
   a day already a holiday, and only days that WENT OUT as a working day or an Off day, read from the issued copy: a day
-  published as a holiday, the holiday taken off and put back, is not one. Days Save would refuse (one merged bar over another, no Event row free, past the leave period's end) are not named, in either form; a box to put right does not silence it. It asks nothing
+  published as a holiday, the holiday taken off and put back, is not one. Days Save would refuse (no Event row free, past the leave period's end) are not named, in either form; a box to put right does not silence it. It asks nothing
   and Save is not held by it. Pin: `ui/eventsheet-outofdate.test.tsx`. The days are the writer's own answer for the place the
-  window holds (`eventDays`, the same plan `saveEvent` runs), so none is named where Save would refuse it: an Event row taken away by Undo, another bar in the way.
+  window holds (`eventLanding`, the same plan `saveEvent` runs), so none is named where Save would refuse it: an Event row taken away by Undo, no Event row free.
+- **A Save never deletes another event and never skips a day (his D4950, D4951; 1 Jan 27).** One planner decides (`state/store.ts eventPlan`); the window's
+  amber line, its green words, the row the Events list rings and Save all read it. **Its own event** is the whole one on the cell the window was opened on
+  (`engine/eventlist.ts eventAt`: the bar, or the run of next-door days of one word, tag and short form) and is never in its way. **Any other event** on that
+  row on the days asked for is, and then the whole event goes on the first row free on all of them, from the top, the whole of it leaving its old row. An
+  amber line over the green words says so before Save: "“Off day” is already on 16 Dec, so Save puts this event on the Event 2 row." ("moves … to" where it leaves
+  a row; two are both named; from three, "Other events are already on 4 of these days, so …"). **The same event already there,** by name and kind, is not in the
+  way: a repeat leaves it as it stands; a merged bar takes it in only where nothing of it is lost (the same tag and short form; a bar, wholly inside the dates).
+  **No row free:** nothing is saved, and the reason is given, in the Holidays form too: with six rows used, D4951's words. Every reason above Save is the Holidays form's red,
+  the amber line alone amber; "Edit presets" keeps its amber. **A drag** opens the event it swept exactly; a drag that only meets one opens a new event (no Move, no Delete), and
+  the one it met stays. **An empty word** (the delete of a run) clears its own event's days alone and never changes rows. **"Move…"** of a bar onto an event of one day is refused.
+  Pins: `eventover-store.test.ts`, `ui/eventover.test.tsx`, `ui/eventsheet-outofdate.test.tsx`.
 - **Save, with Move… and Delete, is held at the event window's foot, everything else sliding behind it, what is said just above it (his D4747;
   30 Dec 26).** The green words, then a refusal, then the buttons (`.evfoot`; `eventsheet.css`). The style alone holds it (`position:sticky`): no
   script scrolls the window for them, so his own swipe is never taken back and nothing slides from under his finger (D2030). What is said hangs over the

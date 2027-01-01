@@ -43,7 +43,7 @@ import {
   dayEventKind,
   dayEventShort,
   defKey,
-  freeEventLine,
+  eventAt,
   EVENT_KINDS,
   EVENT_KIND_WORDS,
   normShort,
@@ -54,14 +54,16 @@ import {
 import {
   addEventType,
   deleteEvent,
-  eventDays,
+  eventLanding,
   getState,
   removeEventType,
   resetEventTypes,
   saveEvent,
   updateEventType,
-  type EventPlace,
+  type EventLanding,
+  type EventSave,
 } from '../state/store'
+import { compactSpan } from '../engine/compactspan'
 import { RangePicker, type Range } from './RangePicker'
 import { Sheet, SheetX } from './Sheet'
 import { changedBoxes, formsOneByOne } from './sheetcount'
@@ -111,6 +113,14 @@ const KIND_READOUT: Record<EventKind | 'note', string> = {
 /* the preset an event of this text and kind IS: its name matches (the fold a kind is matched on) AND its kind is `kind` */
 const presetOf = (defs: EventDef[], text: string, kind: EventKind | null): number =>
   defs.findIndex(d => defKey(d.name) === defKey(text) && d.kind === kind)
+/* THE EVENT GOES ON ANOTHER ROW: what is in its way, then where Save puts it (his D4950; the words as drawn) */
+const otherRowSaid = ({ inWay, line, moves }: EventLanding): string => {
+  const at = inWay.map(x => compactSpan(x.from, x.to))
+  const why = inWay.length === 1 ? `“${inWay[0]!.text}” is already on ${at[0]}`
+    : inWay.length === 2 ? `“${inWay[0]!.text}” is already on ${at[0]} and “${inWay[1]!.text}” on ${at[1]}`
+      : `Other events are already on ${inWay.reduce((n, x) => n + Math.round((Date.parse(x.to) - Date.parse(x.from)) / 864e5) + 1, 0)} of these days`
+  return `${why}, so Save ${moves ? 'moves' : 'puts'} this event ${moves ? 'to' : 'on'} the Event ${line + 1} row.`
+}
 const presetNamed = (defs: EventDef[], text: string): number =>
   (defKey(text) ? defs.findIndex(d => defKey(d.name) === defKey(text)) : -1)
 
@@ -136,11 +146,18 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
   const { period, eventDefs: defs, eventRows } = getState()
   // The band (if any) that owns this cell. Editing it means replacing it, so
   // it is captured up front and removed on apply/delete.
-  const band = fresh ? null : bandAt(period.bands, line, date)
-  const day = fresh ? undefined : period.days.find(d => d.date === date)
   // A DRAG opens the sheet already ranged from the swept span (owner, 27 Aug
   // 26); a plain click leaves `to` undefined and opens on the one day.
   const dragged = to !== undefined && to !== date
+  /* …AND IS A NEW EVENT, unless it swept exactly the days of one that is there (his D4950: a save never deletes another event): opened as the event on
+     its first day, whichever way the finger went, Save wrote over that one. Settled as the window opens; an event it met stays, like any other in the way */
+  const [isNew] = useState(() => {
+    if (fresh || !dragged || run) return fresh
+    const at = eventAt(period, line, date)
+    return !(at && at.from === date && at.to === to)
+  })
+  const band = isNew ? null : bandAt(period.bands, line, date)
+  const day = isNew ? undefined : period.days.find(d => d.date === date)
 
   /* THE EVENT AS IT WAS SAVED — its text, its own tag and its own short form — read once, when the sheet opens. Null
      for an empty cell. Everything below starts from it and nothing is worked out again from a preset: opening an
@@ -340,23 +357,30 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
      less those a repeat skips (another merged bar on this line; one merged over it is refused, so nothing). Its own squadron's days alone (D2195 —
      holidayOutOfDate). A line, never a question: Save is not held by it. */
   const savesHoliday = !!textNow && (kindSaved ?? classifyEvent(defs, textNow)) === 'off'
-  /* WHERE IT IS TO STAND, one draft for the line and for Save alike: a new event from the list takes the first row free across its dates (engine/holidays.ts
-     freeEventLine — the Holidays list's own finder), and one day picked saves as that day, a run as the merge or repeat chosen; null with no dates yet */
-  const place = (): EventPlace | null => {
+  /* THE SHORT FORM SAVED ON THE EVENT: what he typed in "On grid"; untouched, the one it had while its name stands;
+     else none — it then prints its preset's or one from its name, and follows them if they change. */
+  const short = gridTyped ? grid : sameText ? orig!.short : null
+  /* ONE DRAFT for what the window says and for Save alike: one day picked saves as that day, a run as the merge or repeat chosen; null with no dates yet.
+     The row is the writer's to settle (state/store.ts eventPlan): a new event from the list has none, an event that meets another gets a free one */
+  const draft = ((): EventSave | null => {
     if ((fresh || scope !== 'day') && !range) return null
     const oneDay = fresh && range!.from === range!.to
-    return { line: fresh ? freeEventLine(period, eventRows, range!.from, range!.to) : line, date: fresh ? range!.from : date, scope: scope === 'day' || oneDay ? 'day' : mode, from: range?.from, to: range?.to }
-  }
-  /* the days are the writer's own answer (`eventDays`): none where it would refuse the place. A box to put right — a short form that is none — does not silence
-     the line: the same Save goes through a moment later on the same days */
-  const days = savesHoliday ? eventDays(place()) : null, written = new Set(days)
+    return {
+      line: fresh ? 0 : line, anyRow: fresh, was: orig ? orig.text : null, date: fresh ? range!.from : date,
+      scope: scope === 'day' || oneDay ? 'day' : mode, from: range?.from, to: range?.to, text: textNow, kind: kindSaved, short,
+    }
+  })()
+  /* the writer's own answer (`eventLanding`): none where it would refuse the place. A box to put right — a short form that is none — does not silence
+     what is said: the same Save goes through a moment later on the same days and row */
+  const landing = eventLanding(draft), otherRow = landing?.inWay.length ? otherRowSaid(landing) : ''
+  const days = savesHoliday && landing ? landing.days : null, written = new Set(days)
   const outOfDate = days?.length ? outOfDateSaid(holidayOutOfDate(days[0]!, days[days.length - 1]!).map(x => ({ ...x, days: x.days.filter(iso => written.has(iso)) }))) : ''
 
   /* SAVE IS HELD AT THE WINDOW'S FOOT, and what is said stands just above it, always (his D4747): why, and what is measured for it, is eventfoot.ts and
      eventsheet.css `.evfoot`. `tries`: a Save refused again for the same reason shows its reason again, whatever was swiped */
   const said = useRef<HTMLDivElement>(null)
   const [tries, setTries] = useState(0)
-  useEventFoot(said, `${outOfDate}|${problem}|${tries}`, !!problem, view === 'event')
+  useEventFoot(said, `${otherRow}|${outOfDate}|${problem}|${tries}`, !!problem, view === 'event')
 
   const apply = () => {
     setProblem('')
@@ -365,16 +389,11 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
     if (pick === 'other' && !text.trim()) return setProblem('Type a name for it.')
     /* rule B, kept at the save as well as on screen: "Note" is never paired with a preset's name */
     if (pick === 'other' && kindSaved === null && named >= 0) return setProblem(`“${defs[named]!.name}” is a preset — pick it above, or choose its kind here.`)
-    /* THE SHORT FORM SAVED ON THE EVENT: what he typed in "On grid"; untouched, the one it had while its name stands;
-       else none — it then prints its preset's or one from its name, and follows them if they change. */
-    const short = gridTyped ? grid : sameText ? orig!.short : null
     if (fresh && !range) return setProblem('Pick its day — or its first and last day — on the calendar.')
     if (scope !== 'day' && !range) return setProblem('Pick the dates first.')
-    const at = place()
-    if (!at) return setProblem('Pick the dates first.')
-    if (at.line < 0) return setProblem('Every Event row is already used on those dates — add an Event row in the Leave War’s ⚙ Settings, then try again.')
-    const r = saveEvent({ ...at, text: textNow, kind: kindSaved, short })
-    if (r.ok) { if (fresh) onSaved?.(at.line, range!.from); return onClose() }
+    if (!draft) return setProblem('Pick the dates first.')
+    const r = saveEvent(draft)
+    if (r.ok) { if (fresh && landing) onSaved?.(landing.line, range!.from); return onClose() }
     setProblem(r.message)
   }
 
@@ -670,8 +689,9 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
       {/* the space kept above the foot, so the last dates can be swiped out from under what is said */}
       <div className="evgap" />
       <div className="evfoot">
-      {/* WHAT THE WINDOW SAYS: the published days this holiday puts out of date, then why Save did not save. Nothing said, nothing drawn */}
+      {/* WHAT THE WINDOW SAYS: that the event goes on another row (his D4950), the published days this holiday puts out of date, then why Save did not save. Nothing said, nothing drawn */}
       <div className="evsaid" ref={said}>
+        {otherRow && <p className="evotherrow" data-testid="event-otherrow">{otherRow}</p>}
         {outOfDate && <p className="evoutofdate" data-testid="event-outofdate">{outOfDate}</p>}
         {problem && <span className="note warn" data-testid="event-problem">{problem}</span>}
       </div>
@@ -689,7 +709,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
         {/* …but not for a run of one word on several days opened whole from the Events list (`run`, the walk's F1): a move
             takes one day or one band, so it would split the run (the code read's R2, 29 Oct 26) — its window offers
             Repeat and Delete over the run, as the spec lists. */}
-        {onMove && !fresh && !run && (band || (day && day.events[line])) && (
+        {onMove && !isNew && !run && (band || (day && day.events[line])) && (
           <button
             className="dchip move"
             data-testid="event-move"
@@ -701,7 +721,7 @@ export function EventSheet({ line, date, to, fresh = false, presets = false, run
         <button className="dchip save" data-testid="event-apply" onClick={apply}>
           Save
         </button>
-        {!fresh && (band || (day && day.events[line])) && (
+        {!isNew && (band || (day && day.events[line])) && (
           <button className="dchip refuse" data-testid="event-delete" onClick={del}>
             Delete
           </button>

@@ -46,12 +46,12 @@ describe('the amber line, before Save', () => {
     expect(line()).toBe('“Off day” is already on 15 Dec and “PH” on 17 Dec, so Save puts this event on the Event 2 row.')
   })
   it('counts the days from three events on', () => {
-    setDayEvent(D(14), 0, 'Off day', 'free'); setDayEvent(D(15), 0, 'PH'); addEventBand(0, D(16), D(17), 'Camp')
+    setDayEvent(D(15), 0, 'Off day', 'free'); setDayEvent(D(16), 0, 'PH'); addEventBand(0, D(17), D(18), 'Camp')
     open(14, 18)
     expect(line()).toBe('Other events are already on 4 of these days, so Save puts this event on the Event 2 row.')
   })
   it('says "moves" for an event made longer', () => {
-    addEventBand(0, D(7), D(8), 'Camp'); setDayEvent(D(10), 0, 'Off day', 'free')
+    expect(addEventBand(0, D(7), D(8), 'Camp')).toBe('set'); setDayEvent(D(10), 0, 'Off day', 'free')
     render(<EventSheet line={0} date="2026-12-07" onClose={() => {}} />)
     expect(line(), 'its own days are not in its way').toBeNull()
     press('event-day-2026-12-07'); press('event-day-2026-12-11')
@@ -63,10 +63,22 @@ describe('the amber line, before Save', () => {
     press('event-mode-repeat')
     expect(line()).toBeNull()
   })
-  it('stands over the green words', () => {
-    const src = readFileSync('src/leavewar/ui/EventSheet.tsx', 'utf8')
-    expect(src.indexOf('data-testid="event-otherrow"')).toBeGreaterThan(0)
-    expect(src.indexOf('data-testid="event-otherrow"')).toBeLessThan(src.indexOf('data-testid="event-outofdate"'))
+  it('a drag that only meets an event opens a new one, without Move or Delete; that event stays', () => {
+    setDayEvent(D(14), 0, 'PH')
+    open(14, 18, '')
+    expect((screen.getByTestId('event-text') as HTMLInputElement).value).toBe('')
+    expect([screen.queryByTestId('event-delete'), screen.queryByTestId('event-move')]).toEqual([null, null])
+    fireEvent.change(screen.getByTestId('event-text'), { target: { value: 'Exercise' } })
+    expect(line()).toBe('“PH” is already on 14 Dec, so Save puts this event on the Event 2 row.')
+    press('event-apply')
+    expect([on(14, 0), on(14, 1)]).toEqual(['PH', 'Exercise'])
+  })
+  it('a drag over exactly the days of one event opens that event; renamed, it stays on its row', () => {
+    for (const n of [14, 15, 16]) setDayEvent(D(n), 0, 'Camp')
+    open(14, 16, 'Camp 2')
+    expect([screen.getByTestId('event-delete') !== null, line()]).toEqual([true, null])
+    press('event-apply')
+    expect([14, 15, 16].map(n => on(n, 0))).toEqual(['Camp 2', 'Camp 2', 'Camp 2'])
   })
 })
 

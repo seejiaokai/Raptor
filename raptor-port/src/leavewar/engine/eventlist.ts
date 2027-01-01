@@ -11,7 +11,8 @@
    ITS KIND is the event's own tag, else the kind of the preset its word matches (`classifyEvent`) — the fold the grid's
    colour and the event peek already use, so the list never names a kind the grid does not show. */
 import { classifyEvent, type EventDef, type EventKind } from './eventdefs'
-import { bandAt, dayEventKind, dayEventShort, type Period } from './period'
+import { normShort } from './eventshort'
+import { bandAt, dayEventKind, dayEventShort, type EventBand, type Period } from './period'
 
 export interface EventLine {
   /** the Event row (0-based) it is on */
@@ -27,6 +28,25 @@ export interface EventLine {
 
 const nextDay = (iso: string): string => {
   const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + 1); return d.toISOString().slice(0, 10)
+}
+
+/** THE ONE EVENT ON A CELL, whole: the merged bar over it, else the run of next-door days on that row with the same word, tag
+ *  and short form — one line of the list below. Null for an empty cell. `kind` is its own tag, not its preset's. */
+export interface EventHere { from: string; to: string; text: string; kind: EventKind | null; short: string | null; band: EventBand | null }
+export function eventAt(period: Period, line: number, date: string): EventHere | null {
+  const band = bandAt(period.bands, line, date)
+  if (band) return { from: band.from, to: band.to, text: band.text, kind: band.kind ?? null, short: normShort(band.short), band }
+  const days = period.days, at = days.findIndex(d => d.date === date), text = days[at]?.events[line] ?? ''
+  if (!text) return null
+  const kind = dayEventKind(days[at]!, line), short = dayEventShort(days[at]!, line)
+  const like = (i: number) => {
+    const d = days[i]
+    return !!d && d.events[line] === text && dayEventKind(d, line) === kind && dayEventShort(d, line) === short && !bandAt(period.bands, line, d.date)
+  }
+  let a = at, b = at
+  while (like(a - 1) && nextDay(days[a - 1]!.date) === days[a]!.date) a--
+  while (like(b + 1) && nextDay(days[b]!.date) === days[b + 1]!.date) b++
+  return { from: days[a]!.date, to: days[b]!.date, text, kind, short, band: null }
 }
 
 export function eventLines(period: Period, rows: number, defs: EventDef[], today: string): EventLine[] {

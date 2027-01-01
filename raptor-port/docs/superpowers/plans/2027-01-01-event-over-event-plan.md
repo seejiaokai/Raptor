@@ -4,6 +4,16 @@ Chat 714, 1 Jan 27. Risk: HIGH (a public holiday decides OIL; saved data). Rulin
 Drawings of record: `raptor-port/docs/mock/2026-12-31-event-over-event/` and `2026-12-31-event-six-rows/`. Everything he was told: `../briefs/2026-12-29-holiday-pages-his-answers.md`.
 Tests written first, failing on the app as it is: `src/leavewar/eventover-store.test.ts`, `src/leavewar/ui/eventover.test.tsx`.
 
+## AS BUILT, after the two reads (1 Jan 27). Where this differs from the text below, this stands
+Both readers, blind to each other, called the approach right and the plan not ready. What changed:
+1. **Its own event is the whole event on the cell** (`engine/eventlist.ts eventAt`, the Events list's own reading): a repeated event opened on any day of it is one event. No `runTo`. (Opus 1.)
+2. **A drag is a new event,** unless it swept exactly the days of one that is there: else a drag that began on a public holiday, or ended on one leftwards, wrote over it with no word. `was: null`. Settled by D4950 ("never deletes another event"), shown to him at his look. (Astra 1, Opus 4.)
+3. **The name the window was opened on goes with the save** (`was`): if another event stands there by now, that one is kept. An empty word clears only its own event's days, so a run changed under an open window loses nothing else. (Astra 4.)
+4. **The same event there** keeps its own tag and short form under a repeat; a bar takes it in only where nothing is lost. A repeat leaves a bar of the same event whole wherever it ends. (Astra 2, 3; Opus 6.)
+5. **`eventDays` is gone:** `eventLanding` reads the whole draft, name and kind too, and passes over the short form alone. (Both.)
+6. Tests put right: the count from three, the dates, the delete as it is really called, Undo with Redo, both lines rendered together. Older tests changed by D4950, each named: `eventshort-store` "a replacement REFUSED…" (both rows used now) and "a merged bar clears the single words under it" (now: keeps another event; takes in its own); `ui/eventsheet-outofdate` "Repeat each day names no day it would skip" (now: skips none, names all), "One merged bar over another merged bar, which Save refuses…" (now: no row free), "at every place…" (reads the row landed on).
+Still owed from the reads: PH on two rows, one removed, Undo and Redo, with the calendar, the leave charge and the published OIL watched throughout (a test and a walk step).
+
 ## The cause
 `eventPlan` (`leavewar/state/store.ts`) checks a save only against other merged bars, and only for "One merged bar". A one-day event is written over by a bar or a repeat; a repeat skips the days under a bar.
 `moveEventProblem` checks a moved bar against bars alone. The full-rows sentence is typed twice and says to add a row when six is the most.
@@ -41,7 +51,7 @@ Tests written first, failing on the app as it is: `src/leavewar/eventover-store.
 ## Nearby cases for the readers to attack
 Two bars and a word on one row; a run shortened, or moved off its first day; a one-day event opened and ranged to days that leave its own day out (today the old day stays: kept); "This day" on a bar; the same name under another kind; a renamed preset; a leave period's first and last day; a row taken away by Undo under the open window; the squadron in view changed; Undo then Redo; a public holiday on two rows counted once by OIL, leave charging and the calendars (`sync.ts`), and removed from one of them.
 
-## Readings (the agent's; the first four go in the closing report)
+## Readings (the agent's; the first four, and the drag above, go in the closing report)
 1. A same-named bar that reaches outside the dates picked is in the way. 2. The line names only the days inside the dates picked. 3. No amber line before the event has a name. 4. "Moves" is said only when the old place is left. The rest were told to him on the page.
 
 ## Steps

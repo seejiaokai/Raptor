@@ -8,7 +8,7 @@
    Everything is read back from the saved period. Dates keep clear of the demo year's seeded holidays. */
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
-  addEventBand, addEventRow, getState, initStore, lwHistInit, lwUndo, MAX_EVENT_ROWS, moveEvent, moveEventProblem, saveEvent, setDayEvent, setRole,
+  addEventBand, addEventRow, getState, initStore, lwHistInit, lwRedo, lwUndo, MAX_EVENT_ROWS, moveEvent, moveEventProblem, saveEvent, setDayEvent, setRole,
 } from './state/store'
 import { memoryBackend } from './state/storage'
 
@@ -65,11 +65,23 @@ describe('another event in the way: both are kept, the new one whole on a free r
     expect(row(1)).toEqual(WEEK.map(() => 'Exercise'))
     expect(row(0)).toEqual(WEEK.map(() => '-'))
   })
-  it('one Undo takes all of it back', () => {
+  it('one Undo takes all of it back, one Redo puts it there again', () => {
     setDayEvent(WED, 0, 'Off day', 'free')
     const before = snap()
-    put(); expect(snap()).not.toBe(before)
+    put(); const after = snap()
+    expect([on(WED, 0), on(WED, 1)]).toEqual(['Off day', 'Exercise'])
     lwUndo(); expect(snap()).toBe(before)
+    lwRedo(); expect(snap()).toBe(after)
+  })
+  it('a new event swept over days that begin on another one keeps that too (`was: null`)', () => {
+    setDayEvent(MON, 0, 'PH')
+    expect(put({ text: 'Off day', kind: 'free', was: null }).ok).toBe(true)
+    expect([row(0), row(1)]).toEqual([['PH', '-', '-', '-', '-'], WEEK.map(() => 'Off day')])
+  })
+  it('the event the window was opened on is another by now: it is kept', () => {
+    setDayEvent(WED, 0, 'PH')
+    expect(put({ date: WED, scope: 'day', was: 'Camp' }).ok).toBe(true)
+    expect([on(WED, 0), on(WED, 1)]).toEqual(['PH', 'Exercise'])
   })
 })
 
@@ -94,7 +106,7 @@ describe('an event’s own days are never in its way', () => {
   })
   it('a run of one word renamed whole stays on its row', () => {
     for (const d of WEEK) setDayEvent(d, 0, 'Camp')
-    expect(put({ scope: 'repeat', text: 'Camp 2', runTo: FRI }).ok).toBe(true)
+    expect(put({ scope: 'repeat', text: 'Camp 2' }).ok).toBe(true)
     expect(row(0)).toEqual(WEEK.map(() => 'Camp 2'))
     expect(row(1)).toEqual(WEEK.map(() => '-'))
   })
@@ -104,6 +116,15 @@ describe('an event’s own days are never in its way', () => {
     expect(put({ text: 'Camp' }).ok).toBe(true)
     expect(row(0)).toEqual(['-', '-', '-', 'Off day', '-'])
     expect(row(1)).toEqual(WEEK.map(() => 'Camp'))
+  })
+  it('a repeated one made longer over another, opened on any day of it, moves whole and leaves no day behind', () => {
+    for (const d of [MON, TUE]) setDayEvent(d, 0, 'Camp')
+    setDayEvent(THU, 0, 'Off day', 'free')
+    for (const date of [MON, TUE]) {
+      expect(put({ date, text: 'Camp' }).ok).toBe(true)
+      expect([row(0), row(1)]).toEqual([['-', '-', '-', 'Off day', '-'], WEEK.map(() => 'Camp')])
+      lwUndo()
+    }
   })
   it('an event of one day made longer over another moves whole too', () => {
     setDayEvent(MON, 0, 'Camp')
@@ -120,6 +141,32 @@ describe('the same event already on a day of that row', () => {
     expect(put({ scope: 'repeat', text: 'PH' }).ok).toBe(true)
     expect(row(0)).toEqual(WEEK.map(() => 'PH'))
     expect(row(1)).toEqual(WEEK.map(() => '-'))
+  })
+  it('a repeat leaves it as it stands, its own tag and short form with it', () => {
+    setDayEvent(WED, 0, 'PH', 'off', 'ND')
+    expect(put({ scope: 'repeat', text: 'PH' }).ok).toBe(true)
+    const d = getState().period.days.find(x => x.date === WED)!
+    expect([d.events[0], d.eventKinds?.[0], d.eventShorts?.[0]]).toEqual(['PH', 'off', 'ND'])
+    expect(row(0)).toEqual(WEEK.map(() => 'PH'))
+  })
+  it('a bar that would lose those goes on a free row', () => {
+    setDayEvent(WED, 0, 'PH', 'off', 'ND')
+    expect(put({ text: 'PH' }).ok).toBe(true)
+    expect([row(0), row(1)]).toEqual([['-', '-', 'PH', '-', '-'], WEEK.map(() => 'PH')])
+  })
+  it('a repeat over its bar fills the days beside it, wherever the bar ends, every other row used', () => {
+    addEventBand(0, THU, SAT, 'PH'); addEventBand(1, MON, SAT, 'X')
+    expect(put({ scope: 'repeat', text: 'PH' }).ok).toBe(true)
+    expect(row(0, [...WEEK, SAT])).toEqual([...WEEK, SAT].map(() => 'PH'))
+    expect(getState().period.bands.find(b => b.line === 0)).toMatchObject({ from: THU, to: SAT })
+  })
+  it('a bar takes in one wholly inside it, and never cuts one that reaches outside', () => {
+    addEventBand(0, TUE, WED, 'Camp')
+    put({ text: 'Camp' })
+    expect(getState().period.bands).toEqual([{ line: 0, from: MON, to: FRI, text: 'Camp', kind: null }])
+    lwUndo(); addEventBand(0, FRI, SAT, 'Camp')
+    put({ text: 'Camp' })
+    expect([on(SAT, 0), row(1)]).toEqual(['Camp', WEEK.map(() => 'Camp')])
   })
   it('the same name of another kind is another event', () => {
     setDayEvent(WED, 0, 'PH', 'free')
@@ -157,9 +204,15 @@ describe('a delete written as an empty word over a run never moves to another ro
   it('takes the run off its own row and touches nothing else', () => {
     for (const d of WEEK) setDayEvent(d, 0, 'Camp')
     setDayEvent(WED, 1, 'Off day', 'free')
-    expect(put({ scope: 'repeat', text: '', runTo: FRI }).ok).toBe(true)
+    expect(put({ scope: 'repeat', text: '' }).ok, 'no row is free, and none is needed').toBe(true)
     expect(row(0)).toEqual(WEEK.map(() => '-'))
     expect(row(1)).toEqual(['-', '-', 'Off day', '-', '-'])
+  })
+  it('a day of the run that is another event by now is not taken', () => {
+    for (const d of WEEK) setDayEvent(d, 0, 'PH')
+    setDayEvent(WED, 0, 'Off day', 'free')
+    put({ scope: 'repeat', text: '' })
+    expect(row(0)).toEqual(['-', '-', 'Off day', 'PH', 'PH'])
   })
 })
 

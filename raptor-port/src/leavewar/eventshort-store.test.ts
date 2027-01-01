@@ -168,10 +168,10 @@ describe('the Event sheet’s Save is one command', () => {
   })
   it('a replacement REFUSED leaves the band it would have replaced exactly as it was — short form and all', () => {
     save({ scope: 'merge', from: '2026-05-12', to: '2026-05-14' })
-    addEventBand(0, '2026-05-18', '2026-05-20', 'Exercise', 'work', 'EX2')
+    for (const l of [0, 1]) addEventBand(l, '2026-05-18', '2026-05-20', 'Exercise', 'work', 'EX2')
     const was = bands(), step = undoState().undoLabel
     const r = save({ scope: 'merge', from: '2026-05-12', to: '2026-05-19', text: 'Longer' })
-    expect(r).toMatchObject({ ok: false, reason: 'overlap' })
+    expect(r).toMatchObject({ ok: false, reason: 'full' })
     expect(bands()).toEqual(was)
     /* and it left no Undo step of its own behind */
     expect(undoState().undoLabel).toBe(step)
@@ -186,10 +186,16 @@ describe('the Event sheet’s Save is one command', () => {
     expect(ev('2026-05-13')).toEqual(['National Day', 'off', 'NAT'])
     expect(ev('2026-05-12')).toEqual(['', null, null])
   })
-  it('a merged bar clears the single words under it, short forms with them', () => {
+  it('a merged bar over another event of one day keeps it, short form and all, and goes on the next row (his D4950)', () => {
     setDayEvent('2026-05-13', 0, 'Visit', 'work', 'VIS')
     save({ scope: 'merge', from: '2026-05-12', to: '2026-05-14' })
-    expect(ev('2026-05-13')).toEqual(['', null, null])
+    expect(ev('2026-05-13')).toEqual(['Visit', 'work', 'VIS'])
+    expect(bands()).toMatchObject([{ line: 1, from: '2026-05-12', to: '2026-05-14', text: 'National Day' }])
+  })
+  it('a merged bar takes in the single words of its own event, short forms with them', () => {
+    for (const d of ['2026-05-12', '2026-05-13']) setDayEvent(d, 0, 'National Day', 'off', 'NAT')
+    save({ scope: 'merge', from: '2026-05-12', to: '2026-05-14' })
+    expect([ev('2026-05-12'), ev('2026-05-13'), bands()[0]!.line]).toEqual([['', null, null], ['', null, null], 0])
   })
   it('refuses a short form that breaks the rule, with the sentence', () => {
     expect(save({ short: 'NATL' })).toEqual({ ok: false, reason: 'short', message: SHORT_RULE })
